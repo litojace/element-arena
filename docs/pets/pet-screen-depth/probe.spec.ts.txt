@@ -1,0 +1,175 @@
+// TEMPORARY probe (not committed): a pet next to Bamboo Dojo's folding screen.
+import { test, type Page } from "@playwright/test";
+import {
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  startPractice,
+  exposeBattleGame,
+} from "./helpers";
+
+const OUT = process.env.PROBE_OUT ?? "/tmp/probe";
+
+async function practice(page: Page, skin: string, species: string) {
+  await exposeBattleGame(page, "__petGame");
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("practice", {
+      arena: "classic",
+      pos: [640, 330, 1300, 760],
+      character: "voltkit",
+    }),
+  );
+  await page.evaluate(
+    ([skin, species]) => {
+      const me = (window as any).__snap.players.find(
+        (p: any) => p.id === "me",
+      );
+      me.pet = { species, skin, power: false };
+    },
+    [skin, species],
+  );
+  await openPlayPanel(page);
+  await startPractice(page);
+  await pushUntilBattle(page);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__snap.phase = "playing";
+    w.__snap.remaining = 300;
+    w.__push();
+  });
+  await page.waitForTimeout(1500);
+}
+
+type Case = {
+  name: string;
+  me: [number, number];
+  side?: 1 | -1;
+  petAt?: [number, number];
+  /** Walk the pet there through the real stroll (stops at walls). */
+  walkTo?: [number, number];
+  fix?: boolean;
+  face?: number;
+};
+const CASES: Case[] = [
+  // Its champion stands beside the screen's right end, facing right: the pet at heel (to its left).
+  { name: "heel-right-end", me: [766, 240] },
+  // Same, champion lower (its feet past the screen's front edge): the pet in front, for comparison.
+  { name: "heel-right-end-front", me: [766, 300] },
+  // The mirrored screen (860..1060 x 620..680): champion at its left end, facing left.
+  { name: "heel-left-end-mirror", me: [834, 640], face: Math.PI },
+];
+
+for (const size of [
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+  { width: 852, height: 393 },
+  { width: 1280, height: 720 },
+])
+  for (const pet of [
+    { skin: "pet-shellkin-classic", species: "shellkin" },
+    { skin: "pet-quillpup-cometking", species: "quillpup" },
+  ])
+    test(`probe ${pet.species} ${size.width}`, async ({ browser }) => {
+      test.setTimeout(240_000);
+      const phone = size.height < 500;
+      const context = await browser.newContext({
+        viewport: size,
+        isMobile: phone,
+        hasTouch: phone,
+        deviceScaleFactor: 2,
+      });
+      const page = await context.newPage();
+      await practice(page, pet.skin, pet.species);
+      for (const c of CASES) {
+        const info = await page.evaluate(async (c) => {
+          const w = window as any,
+            scene = w.__petGame.scene.getScene("arena"),
+            f = scene.pets.get("me"),
+            me = w.__snap.players.find((p: any) => p.id === "me");
+          f.roam.reset();
+          f.roam.step = () => null;
+          // Teleport (> 260 px) so the pet snaps to heel.
+          me.x = 100;
+          me.y = 100;
+          w.__push();
+          await new Promise((r) => setTimeout(r, 200));
+          me.x = c.me[0];
+          me.y = c.me[1];
+          me.vx = me.vy = 0;
+          w.__push();
+          await new Promise((r) => setTimeout(r, 100));
+          if (c.side) f.side = c.side;
+          if (!f.__orig) f.__orig = f.update.bind(f);
+          const face = c.face ?? 0;
+          f.update = (fr: any) => f.__orig({ ...fr, angle: face, speed: 0 });
+          if (c.walkTo) {
+            const [px, py] = c.walkTo;
+            f.roam.step = () => ({
+              x: px,
+              y: py,
+              walking: true,
+              trick: null,
+              faceOwner: false,
+            });
+          }
+          if (c.petAt) {
+            const [px, py] = c.petAt;
+            f.roam.step = () => ({
+              x: px,
+              y: py,
+              walking: false,
+              trick: null,
+              faceOwner: true,
+            });
+            f.x = px;
+            f.y = py;
+          }
+          await new Promise((r) => setTimeout(r, 1600));
+          const list = scene.courtBlocks.get(scene.activeBlocks) ?? [];
+          const blocks = list.map((b: any) => ({
+            o: b.o,
+            depth: b.img.depth,
+            visible: b.img.visible,
+          }));
+          const imgs = [f.image, ...(f.images?.values() ?? [])].filter(
+            (i: any) => i?.visible,
+          );
+          const cam = scene.cameras.main;
+          const canvas = scene.game.canvas.getBoundingClientRect();
+          const toScreen = (x: number, y: number) => ({
+            x:
+              canvas.left +
+              ((x - cam.worldView.x) * cam.zoom * canvas.width) /
+                scene.scale.width,
+            y:
+              canvas.top +
+              ((y - cam.worldView.y) * cam.zoom * canvas.height) /
+                scene.scale.height,
+          });
+          return {
+            pet: f.where(),
+            petDepth: imgs.map((i: any) => i.depth)[0],
+            graphicsDepth: scene.graphics.depth,
+            screens: blocks.filter((b: any) => b.o.w === 200),
+            tl: toScreen(c.me[0] - 160, c.me[1] - 110),
+            br: toScreen(c.me[0] + 90, c.me[1] + 70),
+          };
+        }, c);
+        console.log(size.width, pet.species, c.name, JSON.stringify(info));
+        const clip = {
+          x: Math.max(0, info.tl.x),
+          y: Math.max(0, info.tl.y),
+          width: Math.min(size.width, info.br.x) - Math.max(0, info.tl.x),
+          height: Math.min(size.height, info.br.y) - Math.max(0, info.tl.y),
+        };
+        await page.screenshot({
+          path: `${OUT}/${size.width}-${pet.species}-${c.name}.png`,
+          clip,
+        });
+        await page.screenshot({
+          path: `${OUT}/full/${size.width}-${pet.species}-${c.name}.png`,
+        });
+      }
+      await context.close();
+    });
