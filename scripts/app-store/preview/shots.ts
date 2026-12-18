@@ -25,14 +25,18 @@ import type { PreviewDevice } from "./devices";
  * What a player's thumbs are on, hidden in the film only (the game is
  * unchanged), as scripts/pvp-video's phone view: the touch controls, the
  * settings button and ping, toasts, chat, the Plaza's Dash and Jump, the
- * Wardrobe stage's Hold to compare. What a viewer reads stays: names,
- * health, score and clock. The store build has no beta mark either.
+ * Wardrobe stage's Hold to compare, and a PvP match's score badge (names,
+ * scores, clock, round: owner, 18 Dec: "Bỏ thanh tỉ số trong video apple
+ * ra đi"; a raid's and the Spire's boss bars stay, they are no score).
+ * What a viewer reads stays: the names and health over the fighters. The
+ * store build has no beta mark either.
  */
 export const FILM_CSS = `
   #mobile-controls, #abilities, #battle-menu, .ping-badge, #toast,
   #spectate, .mobile-howto, .brief-keys, #chat-button, #battle-chat,
   .pz-actions, .pz-joy, .beta-tag,
-  [data-preview-compare="hold"] { display: none !important; }
+  [data-preview-compare="hold"],
+  #hud.hud-badge { display: none !important; }
 `;
 
 export type Shot = {

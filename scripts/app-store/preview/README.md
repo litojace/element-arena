@@ -81,7 +81,7 @@ upload, the table moves:
   cast.
 - `shots.ts`: what each shot stages. The touch controls, the settings
   button and the ping are hidden in the film only (as `scripts/pvp-video`'s
-  phone view); names, health, the score and the clock stay. The Fitting
+  phone view), and so is a PvP match's score badge (names, scores, the clock: owner, 18 Dec); the names and health over the fighters and a raid's or the Spire's boss bar stay. The Fitting
   Room is its Wardrobe, which shows only skins the player owns: no price
   is on screen.
 - `overlays.ts`: the words in Anton capitals, ink on a cream plate whose
