@@ -52,9 +52,11 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [-380, -110],
       [360, -130],
     ],
+    // Not Frost's (Tidefin's Riptide Wave): it rolls up from the bottom
+    // and lies across the boss in every frame, a flat cyan band that read
+    // as a glitch.
     __ults: [
       [0, 4],
-      [1, 7],
       [2, 10],
       [3, 13],
       [4, 13],
@@ -128,6 +130,9 @@ const PICK: Record<string, number> = {
   // drawn over the battle, crosses it).
   teams: 5,
   ffa: 5,
+  // The raid: Lumiwick whole with its flame pillar going up; the iPad's
+  // brightest frame had Mind Maze's eye over the boss's head.
+  raid: 6,
   ...Object.fromEntries(
     (process.env.PICK ?? "")
       .split(",")

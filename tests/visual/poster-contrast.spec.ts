@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hubMenu, openHub, skipTour, leaveRaids } from "./helpers";
+import { expectNewInShop, pinShopClock } from "./shop-clock";
 
 // Poster's chrome is fixed (cream, ink, gold and red), and the Lobby's field,
 // name plate and seats take the Lobby fighter's element colour (--fighter).
@@ -217,6 +218,9 @@ test("Poster: words keep AA contrast in every element colour", async ({
   test.setTimeout(600_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
+  // The Shop's Today tab follows the Shop's clock ("New in the Shop"):
+  // measure the same words whatever the date (issue #1200).
+  await pinShopClock(page);
   await openHub(page);
   await page.evaluate(() => document.fonts.ready);
   const failures: string[] = [];
@@ -251,6 +255,7 @@ test("Poster: words keep AA contrast in every element colour", async ({
         )
         .last();
       await expect(panel).toBeVisible();
+      if (action === "shop") await expectNewInShop(page);
       await page.waitForTimeout(500);
       failures.push(...(await measure(page, `${name} ${action}`)));
       if (shots)

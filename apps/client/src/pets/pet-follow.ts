@@ -23,6 +23,7 @@ import {
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
 import { PET_VIEWS, colorNumber, petShadowSpan, type PetView } from "./pet-art";
+import { heelSpot } from "./pet-heel";
 import {
   PET_STILL_BOX,
   PET_TEXTURE as TEXTURE,
@@ -65,12 +66,6 @@ import { reducedMotion } from "../reduced-motion";
  */
 export const PET_SIZE = Math.round(44 * PET_FOLLOW_SCALE);
 /**
- * How far behind and beside its champion it stands (world px): just
- * outside the champion's ground ring, never on its feet.
- */
-const BEHIND = 44,
-  BESIDE = 10;
-/**
  * Its victory routine while its side has taken a round (owner, 4 Dec:
  * "cho pet trong trận cũng làm trò khi thắng nha"; only between rounds,
  * not the match's win, which the results sheet covers), until the next
@@ -87,7 +82,7 @@ export const PET_VICTORY: readonly PetTrick[] = [
  * Its errands while its champion stands (pet-roam.ts): good as gold at
  * heel (owner, 4 Dec: "đứng ngoan ngoãn hơn"), its first errand after 6 s
  * still and then one every 10–18 s: a few steps to a spot 46–66 world px
- * round it (outside its ground ring, as BEHIND) to sniff or do something
+ * round it (outside its ground ring, as HEEL_BEHIND in pet-heel.ts) to sniff or do something
  * cute, and back; back to heel the moment it moves.
  */
 export const PET_BATTLE_ROAM = {
@@ -138,7 +133,11 @@ export interface PetFrame {
   /** Scene clock (ms) and the frame's length (ms). */
   now: number;
   delta: number;
-  depth: number;
+  /**
+   * Its depth among the scene's objects, from the ground point it stands
+   * on: sorted by where it stands, not where its champion does (#1431).
+   */
+  depth: (groundY: number) => number;
   alpha: number;
   reduced: boolean;
   /** Effects engine, and whether this pet may give off particles. */
@@ -159,7 +158,7 @@ export class PetFollower {
   private image?: Phaser.GameObjects.Image;
   private x = NaN;
   private y = NaN;
-  private side = -1;
+  private side: -1 | 1 = -1;
   private flip = false;
   private procAt = -Infinity;
   private procColor = 0xffffff;
@@ -363,8 +362,16 @@ export class PetFollower {
     if (turn > 0.35) this.roam.reset();
     this.lastAngle = f.angle;
     if (Math.abs(facingX) > 0.3) this.side = facingX > 0 ? -1 : 1;
-    const tx = f.x + this.side * BEHIND,
-      ty = f.feetY + BESIDE * 0.4;
+    // Its heel, on open ground: never inside a court block (pet-heel.ts).
+    const heel = heelSpot({
+        x: f.x,
+        feetY: f.feetY,
+        side: this.side,
+        free: f.free,
+        at: { x: this.x, y: this.y },
+      }),
+      tx = heel.x,
+      ty = heel.y;
     if (
       !Number.isFinite(this.x) ||
       Math.hypot(tx - this.x, ty - this.y) > 260
@@ -585,7 +592,7 @@ export class PetFollower {
         .setPosition(this.x, this.y - lift)
         .setScale(((spun?.flip ?? this.flip) ? -1 : 1) * sx * scale, sy * scale)
         .setRotation(tilt)
-        .setDepth(f.depth);
+        .setDepth(f.depth(this.y));
       if (proc) img.setTint(mixTint(this.procColor, proc * 0.8));
       else img.clearTint();
     }
@@ -720,6 +727,7 @@ export class PetFollower {
       this.shown?.forEach((p) => this.images.get(p)?.setVisible(false));
       this.shown = parts;
     }
+    const depth = f.depth(this.y);
     let i = 0;
     for (const part of partsInOrder(parts, this.anim, this.order)) {
       const bone = mats[part.layer];
@@ -741,7 +749,7 @@ export class PetFollower {
         .setPosition(d.x, d.y)
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy)
-        .setDepth(f.depth + i++ * 1e-7);
+        .setDepth(depth + i++ * 1e-7);
       if (tint) image.setTint(tint);
       else image.clearTint();
     }
