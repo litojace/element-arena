@@ -32,7 +32,7 @@ is a panel here.
 | T7       | panels 13–14 (the Keeper)                                  | T8   |           |
 | T8       | panels 15–20, the cliffhanger 21–22, the next-chapter card |      | chapter 6 |
 
-S1 and S2 open as side stops, each with a one-panel set-up: Lemon at the
+S1 and S2 open as side stops, each with a one-panel set-up: Twirl at the
 edge of the Shade, too bright to nap (S1); Trinket on its doorstep with
 Halcyra's monocle on a cushion (S2). The side quests' errands, the
 collectibles and their pages wait for the region (04-systems.md, step 11);
@@ -69,7 +69,7 @@ and that is the chapter's work.
  |   reflecting rill ~~~~~~~~~~~~~+       THE LANCER'S COURT  +--+-----+ |
  |                                |       [T5]  (c7)          | ATRIUM | |
  |  THE SHADE: a vine pergola,    |                           | DOORS  | |
- |  hammocks, Ash's stall [S1]    +---- the long colonnade ---+ [T6]   | |
+ |  hammocks, Fern's stall [S1]    +---- the long colonnade ---+ [T6]   | |
  |  (c8, under the last hammock)         [T7]                 | [T8]   | |
  +-----------------+-----------------+-----------------+--------+--------+
    ==  the main road      G1 G2 G3  glare walls (lifted by main quests 2, 3, 5)
@@ -85,7 +85,7 @@ and that is the chapter's work.
 | **The Lancer's Court** | A sunken marble court before the colonnade, held by an Echo Captain                                                                                    | main quest 4 (G2)            |
 | **The colonnade**      | The long walk of columns to the doors                                                                                                                  | main quest 5 (G3)            |
 | **The Atrium Doors**   | Bronze doors, ajar; light pours out of the gap like water                                                                                              | main quest 6                 |
-| **The Shade**          | The one dim corner: a vine pergola where the town naps in shifts, in hammocks. Ash sells shade here                                                    | always (off the road)        |
+| **The Shade**          | The one dim corner: a vine pergola where the town naps in shifts, in hammocks. Fern sells shade here                                                   | always (off the road)        |
 | Hidden: the rooftop    | The glass roof's ridge over the garden, reached from a bounce pad (side quest 1)                                                                       | side quest 1                 |
 
 How the Promenade shows the trouble: it is midnight and it looks like noon.
@@ -110,12 +110,12 @@ by another chapter (agreed with the chapters 2–4 session; see section 14).
 | **Halcyra**        | the champion                    | arrives at T4                 | "Longest reach in the arena. Iconic, I know." A second main character. Polishes its beak daily. vi: "mình"                               |
 | Wombolder, Tidefin | the champions                   | the opening and the stinger   | the hunt from chapter 4; they go home to watch the Plaza's fountain                                                                      |
 | **Madame Sunny**   | Sproutling, Sunflower Sovereign | her doorstep, Glasshouse Row  | "Turns to face you like the sun." Has turned to face the Atrium for weeks and has a crick in her stem. The Row's oldest; calls you "con" |
-| **Lemon**          | Sproutling, Lemon Zest          | the Shade's edge              | "Sunny, sour and full of beans." A kid who can't nap and won't admit it                                                                  |
+| **Twirl**          | Sproutling, Rose Waltz          | the Shade's edge              | "Twirls a petal scarf on every turn." A kid who can't nap and won't admit it; twirls instead                                             |
 | **Gilt**           | Shellkin, Golden Fortress       | the photo spot                | "A shell of solid gold, set with gems. Iconic." Prismell's biggest fan. Runs its fan club. Owns nine pairs of sunglasses                 |
 | **Trinket**        | Shellkin, Treasure Shell        | its house of shiny things     | "Gems grew on its shell. Pirates are jealous." Collects anything that sparkles, including things still attached to people                |
 | **Flash**          | Quillpup, Party Pup             | the West Arch                 | "Always dressed for a party, invited or not." Hands out sunglasses. Treats the Glare as a party nobody else came to                      |
 | **Sir Gleam**      | Quillpup, Sky Paladin           | the Atrium Doors              | "Gold helm, white fur, a vow to the light." Guards the doors. Has stared into the light on duty for weeks and sees spots                 |
-| **Ash**            | Quillpup, Ash                   | the Shade                     | "Quiet, gray and always watching." Sells shade. Has run out. The only grey thing on the Promenade, and it has noticed                    |
+| **Fern**           | Quillpup, Mossy                 | the Shade                     | "Naps in the forest so long it grew moss." Sells shade. Has run out, and now there's no room in its own shop for a nap                   |
 | **Prismell**       | the raid boss                   | the Sun Atrium                | "A sparkly, main-character snail" (`raid-roster.ts`). A star giving an interview. "Darling." vi: "ta", and "cưng" to everyone else       |
 
 Residents speak in short bubbles when you stand near and press the Plaza's
@@ -141,28 +141,28 @@ Four. Each tells one piece of the Promenade's past and pays 30 coins and
 20 XP once, plus its page and, where it has one, its side stage's first
 clear.
 
-### 1. Lights Down (errand) · from Ash
+### 1. Lights Down (errand) · from Fern
 
-- **Starts:** after main quest 2. Ash has sold its last parasol. The Shade
+- **Starts:** after main quest 2. Fern has sold its last parasol. The Shade
   is full and the rest of the town is awake.
 - **Steps:** (1) Ride the bounce pad by the garden wall to the glass roof's
   ridge (the Plaza's bounce pad: `packages/shared/src/plaza.ts`, "a bounce
   pad throws you higher"). (2) On the ridge, three roof mirrors face the
   town. Hit each to turn it away. (3) Come down: the Row's west end has a
-  shadow, the first in weeks, and Ash has customers.
+  shadow, the first in weeks, and Fern has customers.
 - **Tells:** the Promenade used to have **Lights Down**, an hour after
   sunset when Prismell dimmed its shell and the whole street went to bed.
-  Ash is the only one who saw the last one end: "It started like always.
-  Then the rainbow on the wall went grey. One second. Then the light came
-  up and never went down."
+  Fern napped through every one of them, and woke for the last: "I opened
+  one eye. The rainbow on the wall went grey. One second. Then the light
+  came up and never went down."
 - **Pays:** 30 coins, 20 XP, the page **"Lights Down"**, and the rooftop's
   rainbow drop (c5).
 
-### 2. The Shade (side stage S1) · from Lemon
+### 2. The Shade (side stage S1) · from Twirl
 
-- **Starts:** after main quest 2. Lemon can't nap: Echoes keep wandering
+- **Starts:** after main quest 2. Twirl can't nap: Echoes keep wandering
   into the Shade, and every one of them is shiny.
-- **Steps:** (1) Find Lemon at the Shade's edge, pretending to be wide
+- **Steps:** (1) Find Twirl at the Shade's edge, pretending to be wide
   awake. (2) Lumoth offers to guard the hammocks. It is, after all, a
   night-light. (3) Clear the Shade with Lumoth, quietly (S1).
 - **Tells:** Lumoth isn't drawn to light because it likes to look. It
@@ -437,7 +437,9 @@ fires three lanes even after misses.
 - **The questions** ([02-chapters.md](02-chapters.md), "The mystery
   thread"):
   - **Answered:** chapter 4's short loop, _where do we start looking?_
-    Panel 3: Madame Sunny: "The night the rainbows went grey, Prismell
+    Chapter 4 ends with Auralynx pointing south, "Start where nobody's
+    slept in weeks.", at a light on the horizon that never sets; panel 2
+    arrives under it and quotes it back. Panel 3 says what the light saw: Madame Sunny: "The night the rainbows went grey, Prismell
     turned its light all the way up." / "Something's been hiding from it
     ever since." (vi: "Cái đêm cầu vồng hóa xám, Prismell vặn đèn lên hết
     cỡ." / "Từ đó tới giờ có thứ gì cứ trốn ánh sáng đó hoài.") Start with
@@ -462,7 +464,7 @@ fires three lanes even after misses.
   Lumoth says nothing about fighting; it is the only one who looks at the
   grey band and smiles.
 - **Left for hindsight, never pointed at:** in the Shade (S1's set-up
-  panel) Lemon, half asleep, hums one note, and the hammocks sway in time
+  panel) Twirl, half asleep, hums one note, and the hammocks sway in time
   with it. No colour, no word on it.
 - **The moment:** the comic, drawn all chapter in the Glare's white wash,
   turns to full colour for one page, and the colour is grey: the grey
@@ -542,13 +544,14 @@ wave, holding out the glasses. 1.0 s: Wombolder's bubble. 2.4 s:
 Tidefin's. 3.2 s: a sunglasses band appears over each of your faces with a
 quick fade (0.2 s). Lettered sound at 3.2 s: **clik clik clik**, small,
 cream with a gold shadow. Shake: none. Sound: three small clicks.
-EN: **Wombolder:** So. We hunt the wrong note. Where does a hunt even start?
-<br> **Tidefin:** Somewhere bright. Things that hide, hide from something.
-VI: **Wombolder:** Rồi. Mình đi săn nốt sai. Mà săn thì bắt đầu từ đâu?
-<br> **Tidefin:** Chỗ nào sáng nhất. Thứ biết trốn thì phải trốn cái gì đó.
+EN: **Wombolder:** "Start where nobody's slept in weeks." Well. Nobody's slept.
+<br> **Tidefin:** Sunglasses. At midnight. Somebody here saw something.
+VI: **Wombolder:** "Bắt đầu từ chỗ cả tháng nay không ai ngủ được." Đúng chỗ
+rồi. <br> **Tidefin:** Kính râm. Lúc nửa đêm. Chắc ở đây có ai thấy gì đó.
 
-Note: Wombolder says "Mình" here (meaning "we", the party), which reads
-fine beside its own "tui"; it keeps "tui" when it means itself.
+Wombolder quotes Auralynx's last words in chapter 4 ("Start where nobody's
+slept in weeks.", vi "Bắt đầu từ chỗ cả tháng nay không ai ngủ được."),
+which sent the party here.
 
 #### Panel 3 · close · slightly low · 4 s
 
@@ -577,9 +580,9 @@ Motion: camera holds wide. 0.3 s: both play walk, away. Bubbles at 0.8 s
 (Wombolder) and 2.2 s (Tidefin). 3.0 s: they're through the arch; the
 night outside closes round them. Shake: none. Sound: footsteps going.
 EN: **Wombolder:** The fountain back home dipped again. Somebody should watch it.
-<br> **Tidefin:** I'll go. Fast. You ask the snail.
+<br> **Tidefin:** I'll go. Fast. …I'll wait for you there.
 VI: **Wombolder:** Đài phun nước ở nhà lại tụt nữa. Phải có ai canh chứ.
-<br> **Tidefin:** Mình về. Lẹ. Bạn đi hỏi con ốc đi.
+<br> **Tidefin:** Mình về. Lẹ. …Rồi mình đợi bạn ở đó.
 
 #### Panel 5 · medium · eye level, tracking · 3.5 s
 
@@ -647,7 +650,7 @@ sáng đang cô đơn á.
 Draw: the Mirror Garden, the last mirror just turned by your hit (you at
 right, basic pose finished, idle). Its beam leaves the garden and, for a
 moment, a rainbow lies across the hedge wall at left; one of its seven
-bands is grey. Lemon (Lemon Zest) at the hedge's foot, pointing up. Madame
+bands is grey. Twirl (Rose Waltz) at the hedge's foot, pointing up. Madame
 Sunny beside it, turning away. Far: the glass roof; middle: the rainbow
 on the hedge; near: a mirror's post, right.
 Motion: camera tilts up from the mirror to the hedge (2 s). 2.0 s: the
@@ -655,9 +658,9 @@ rainbow fades in on the hedge (0.5 s). 3.5 s: the Glare swells and the
 rainbow fades out under it (0.6 s, an alpha ramp: no snap). Bubbles at
 2.6 s and 3.6 s. Shake: none. Sound: a glassy chime, then the shimmer
 swelling over it.
-EN: **Lemon:** Did the rainbow just go…? <br> **Madame Sunny:** Hush, con.
+EN: **Twirl:** Did the rainbow just go…? <br> **Madame Sunny:** Hush, con.
 We don't talk about that.
-VI: **Lemon:** Ủa cái cầu vồng vừa bị…? <br> **Bà Sunny:** Suỵt, con. Chuyện
+VI: **Twirl:** Ủa cái cầu vồng vừa bị…? <br> **Bà Sunny:** Suỵt, con. Chuyện
 đó mình hổng nhắc tới.
 
 #### Panel 9 · full width · low angle · 4 s
@@ -890,7 +893,10 @@ back half to us, facing the fountain as if listening: it is an Echo of
 **you**, your champion's shape in the Echoes' washed, wavering look. Under
 the lamp by a bench, Tidefin and Wombolder, focus mood, very still. You
 come in from the left. Far: the Plaza's buildings, dark windows; middle:
-the fountain and the Echo; near: the bench's arm, right.
+the fountain and the Echo; near: the bench's arm, right. The Plaza's travellers from earlier chapters are
+where their chapters left them: Wick the lamplighter (chapter 3)
+relighting a lamp that's already lit, Skye (chapter 4) asleep on the
+fountain's bench; both stop and look.
 Motion: camera holds wide (2 s). 2.0 s: you play walk towards the Echo.
 3.0 s: the Echo turns its head to you; then it pops like a soap bubble
 (a ring that fades over 0.5 s). Lettered sound at 3.0 s: **plip**, small,
@@ -923,7 +929,7 @@ the grey rainbow are backdrop layers. Nothing else is new.
 | West Arch, the Mirror Garden, the Promenade, the Lancer's Court, the colonnade, the Atrium Doors, the Shade, the rooftop                                    | (working) Cổng Tây, Vườn Gương, Đại Lộ, Sân Thương Kỵ, Hàng Cột, Cửa Sân Mặt Trời, Bóng Râm, Nóc Kính                                                   | places            | plain descriptions; "the Shade" is the one shady place: translate as shade, not as a ghost         |
 | glare wall                                                                                                                                                  | bức tường chói                                                                                                                                          | term              | a wall of light you can't see through                                                              |
 | Ooh, Shiny · The Glare · The Mirror Garden · Spotlight · Prism Lances · From Very Far Away · The Atrium Doors · Main Character · The Shade · Costume Change | (working) Ồ, Lấp Lánh · Chói Lòa · Vườn Gương · Ánh Đèn Sân Khấu · Giáo Lăng Kính · Từ Thật Xa · Cửa Sân Mặt Trời · Nhân Vật Chính · Bóng Râm · Thay Đồ | stage names       | "Main Character" is the chapter's Gen Z joke (main-character energy): keep the idea, not the words |
-| Madame Sunny, Lemon, Gilt, Trinket, Flash, Sir Gleam, Ash                                                                                                   | Bà Sunny, Lemon, Gilt, Trinket, Flash, Hiệp Sĩ Gleam, Ash                                                                                               | residents         | each is a Shop look's name or pun on it (`pets.ts`); keep the pun's idea                           |
+| Madame Sunny, Twirl, Gilt, Trinket, Flash, Sir Gleam, Fern                                                                                                  | Bà Sunny, Twirl, Gilt, Trinket, Flash, Hiệp Sĩ Gleam, Fern                                                                                              | residents         | each is a Shop look's name or pun on it (`pets.ts`); keep the pun's idea                           |
 | rainbow drop                                                                                                                                                | giọt cầu vồng                                                                                                                                           | item              |                                                                                                    |
 | monocle                                                                                                                                                     | kính một mắt                                                                                                                                            | item              | Halcyra's polishing lens                                                                           |
 | Notebook pages: Lights Down, Night-Light, Fan Mail, The Kingfisher Pane, Rainbow Drops                                                                      | (working) Giờ Tắt Đèn, Đèn Ngủ, Thư Fan, Ô Kính Bói Cá, Giọt Cầu Vồng                                                                                   | Notebook pages    | "Lights Down" is the old bedtime hour on the Promenade                                             |
@@ -1019,17 +1025,21 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   (`world-art/sun-atrium.ts`).
 - Rules (`MUTATORS`, `packages/shared/src/index.ts`): Glass cannon, Orb
   rain, Fighter roulette, with their lines.
-- Pet looks and Shop lines (`pets.ts`): Sunflower Sovereign, Lemon Zest,
-  Golden Fortress, Treasure Shell, Party Pup, Sky Paladin, Ash.
+- Pet looks and Shop lines (`pets.ts`): Sunflower Sovereign, Rose Waltz,
+  Golden Fortress, Treasure Shell, Party Pup, Sky Paladin, Mossy.
 - The Plaza's bounce pad and fishing (`packages/shared/src/plaza.ts`).
+- With the chapters 2–4 session (its messages, 18 Dec, 12:11 and 12:33 PM
+  PT): no resident clashes after Twirl and Fern replaced the Lemon Zest
+  and Ash looks, which its chapters 4 and 3 use; its chapter 4's last
+  panels (the party, Wombolder and Tidefin in it, named the wrong note;
+  Auralynx: "Start where nobody's slept in weeks."; the Plaza's fountain
+  dipping), which panels 2–4 pick up; its Plaza travellers Wick (chapter 3) and Skye (chapter 4), in panel 22; Tidefin's arc ("now it waits for
+  others"), in panel 4. Read from its messages, not from its branches.
 - Rig poses and moods (`animation/controller.ts`, `creature-design.ts`).
 - Bubble lengths, by script on this file.
 
 Not checked:
 
-- That the chapters 2–4 session hasn't also used these pet looks: claimed
-  by message to that session (18 Dec); its answer is in my report to the
-  lead.
 - How long each stage takes (pars are starting points); whether the party
   rule's numbers balance at Prismell (no raid simulation run).
 - That the window, as the relay's end, fits the Sun Atrium's court: the
