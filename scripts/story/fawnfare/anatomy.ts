@@ -1,0 +1,567 @@
+// Fawnfare's body, shared by every design option: where its legs, body,
+// neck, head, ears and antlers are in each view and each growth stage, and
+// the order the parts are drawn in. An option (options.ts) dresses it: its
+// palette, ears, antlers, coat of leaves, spots and tail.
+//
+// The art box is the champions' (creature-design.ts): 200 units wide, the
+// creature centred on x = 100, its hooves on the ground at y = 169. Side
+// views are drawn facing left; the right view is the left one mirrored.
+//
+// Draw order, by what is nearer the camera (CLAUDE.md, "Layer each piece by
+// where it really is in each view"):
+// - front: hind legs, tail, body, forelegs, the coat at the neck, the ears
+//   (their roots are behind the head), the head, the antlers, the eyes;
+// - side: the far legs, the far ear and far antler, the tail, the neck (its
+//   root tucks under the body's edge), the body, the near legs, the coat, the head, the near ear and near antler,
+//   the eye;
+// - back: the forelegs (far), the head, the ears and antlers (their roots
+//   face us), the body, the hind legs, then the coat and the tail, which are
+//   on the back and so drawn over the head.
+import {
+  bare,
+  ell,
+  eye,
+  gradients,
+  highlight,
+  line,
+  limb,
+  n,
+  path,
+  type FawnPalette,
+  type Fills,
+  type Layer,
+} from "./kit";
+
+export type View = "down" | "left" | "up";
+export type Stage = "newborn" | "tuned" | "grown";
+export type Mood = "open" | "shut" | "wide";
+
+/** A growth stage's proportions, in art units. */
+export interface Geometry {
+  /** Leg length, hoof to where it meets the body. */
+  L: number;
+  /** Body: half height, half width from the front, half length from the side. */
+  B: number;
+  Bf: number;
+  Bx: number;
+  /** Head half width and half height. */
+  hrx: number;
+  hry: number;
+  neck: number;
+  /** Eye size against a champion's (1 = a champion's eye on this head). */
+  eyeS: number;
+  /** How wobbly the legs are (knock knees): 1 newborn, 0 steady. */
+  wob: number;
+  legW: number;
+}
+export const STAGES: Record<Stage, Geometry> = {
+  // A champion's head is about 48 units across the face at battle size
+  // (creature-design.ts, head rx 41 at the face scale 1.17): the newborn's
+  // is near it, so it stands as tall as a champion.
+  newborn: {
+    L: 22,
+    B: 22,
+    Bf: 27,
+    Bx: 34,
+    hrx: 41,
+    hry: 35,
+    neck: 0,
+    eyeS: 1.04,
+    wob: 1,
+    legW: 6.4,
+  },
+  tuned: {
+    L: 25,
+    B: 22,
+    Bf: 27,
+    Bx: 35,
+    hrx: 40,
+    hry: 34,
+    neck: 3,
+    eyeS: 1,
+    wob: 0.2,
+    legW: 6.8,
+  },
+  grown: {
+    L: 54,
+    B: 27,
+    Bf: 32,
+    Bx: 50,
+    hrx: 31,
+    hry: 26,
+    neck: 26,
+    eyeS: 0.7,
+    wob: 0,
+    legW: 8.6,
+  },
+};
+export const HOOF_Y = 169;
+
+/** Everything an option's dressing needs to place itself. */
+export interface Ctx {
+  p: FawnPalette;
+  f: Fills;
+  g: Geometry;
+  stage: Stage;
+  view: View;
+  /** Body centre y; head centre x and y; the side view's body centre x. */
+  cy: number;
+  hx: number;
+  hy: number;
+  cx: number;
+  /** Head scale against the newborn's (x and y). */
+  u: number;
+  v: number;
+  legTop: number;
+}
+
+/** One design option's dressing of the shared body. */
+export interface Dress {
+  palette: FawnPalette;
+  /** An ear from its root (x, y), pointing at angle `a` (deg). */
+  ear(
+    c: Ctx,
+    x: number,
+    y: number,
+    a: number,
+    len: number,
+    side: "near" | "far" | "back",
+  ): string;
+  /** An antler (or the fork) from its root; `lean` tips it sideways. */
+  antler(c: Ctx, x: number, y: number, lean: number, far: boolean): string;
+  /** A mark on the face (the tuning fork), in the head's layer. */
+  faceMark(c: Ctx): string;
+  coat(c: Ctx): string;
+  spots(c: Ctx): string;
+  tail(c: Ctx): string;
+  /** An option with one fork in the middle of its brow, not two antlers. */
+  oneFork?: boolean;
+}
+
+/**
+ * A neck from the body's point `a` (half width `wa`) to the head's point
+ * `b` (half width `wb`), its sides gently bowed: a filled shape, so the
+ * body's gradient spreads over it.
+ */
+function neckShape(
+  a: [number, number],
+  b: [number, number],
+  wa: number,
+  wb: number,
+  fill: string,
+) {
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len,
+    ny = dx / len;
+  const P = (p: [number, number], w: number, s: number) =>
+    `${n(p[0] + nx * w * s)} ${n(p[1] + ny * w * s)}`;
+  const m: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const wm = (wa + wb) / 2 - 1;
+  return path(
+    `M${P(a, wa, 1)}Q${P(m, wm, 1)} ${P(b, wb, 1)}L${P(b, wb, -1)}Q${P(m, wm, -1)} ${P(a, wa, -1)}Z`,
+    fill,
+  );
+}
+
+/** From the front or behind, a grown neck between body and head. */
+function neckFront(c: Ctx) {
+  const { g, cy, hy, f } = c;
+  if (g.neck < 4) return "";
+  return neckShape(
+    [100, cy - g.B * 0.5],
+    [100, hy + g.hry * 0.6],
+    g.Bf * 0.5,
+    g.hrx * 0.42,
+    f.body,
+  );
+}
+
+const hoof = (x: number, y: number, w: number, fill: string, edge: string) =>
+  path(
+    `M${n(x - w * 0.72)} ${n(y - 4)}L${n(x + w * 0.72)} ${n(y - 4)}Q${n(x + w * 0.98)} ${n(y + 1)} ${n(x + w * 0.74)} ${n(y + 2.2)}L${n(x - w * 0.74)} ${n(y + 2.2)}Q${n(x - w * 0.98)} ${n(y + 1)} ${n(x - w * 0.72)} ${n(y - 4)}Z`,
+    fill,
+  ) +
+  line(`M${n(x)} ${n(y - 3)}V${n(y + 1.6)}`, edge, 1, 0.5) +
+  line(`M${n(x - w * 0.5)} ${n(y - 2.4)}h${n(w * 0.25)}`, "#ffffff", 1.1, 0.45);
+
+function context(dress: Dress, stage: Stage, view: View, prefix: string): Ctx {
+  const g = STAGES[stage];
+  const p = dress.palette;
+  const f = gradients(prefix, p);
+  const cy = HOOF_Y - g.L - 0.6 * g.B;
+  const hy = cy - g.B - 0.9 * g.hry - g.neck;
+  const cx = 100 + (stage === "grown" ? 12 : 16);
+  const u = g.hrx / 34,
+    v = g.hry / 29;
+  const hx = view === "left" ? cx - g.Bx * 1.08 - g.neck * 0.45 : 100;
+  return { p, f, g, stage, view, cy, hx, hy, cx, u, v, legTop: cy + 0.6 * g.B };
+}
+
+/** The front (facing the camera). */
+function front(d: Dress, c: Ctx, mood: Mood): Layer[] {
+  const { p, f, g, cy, hy, legTop } = c;
+  const mid = (legTop + HOOF_Y) / 2;
+  const hindLeg = (s: number) => {
+    const x = 100 + s * g.Bf * 0.6;
+    return (
+      limb(
+        [
+          [x, legTop - 8],
+          [x + s * 1.5, mid],
+          [x + s * (1 + g.wob * 2), HOOF_Y - 4],
+        ],
+        g.legW * 0.9,
+        c.f.farLimb,
+        p.dark,
+      ) + hoof(x + s * (1 + g.wob * 2), HOOF_Y, g.legW * 0.95, p.hoof, p.dark)
+    );
+  };
+  const foreLeg = (s: number) => {
+    const x = 100 + s * g.Bf * 0.38;
+    const foot = x + s * g.wob * 3.5;
+    return (
+      limb(
+        [
+          [x, legTop - 6],
+          [x - s * g.wob * 4.5, mid + 1],
+          [foot, HOOF_Y - 4],
+        ],
+        g.legW,
+        f.limb,
+        p.dark,
+      ) + hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark)
+    );
+  };
+  const body =
+    neckFront(c) +
+    ell(100, cy, g.Bf, g.B, f.body) +
+    bare(ell(100, cy + g.B * 0.3, g.Bf * 0.56, g.B * 0.58, f.cream)) +
+    d.spots(c) +
+    highlight(100 - g.Bf * 0.72, cy - g.B * 0.5, g.Bf * 0.5);
+  const earLen = g.hrx * 0.86;
+  const ears =
+    d.ear(c, 100 - g.hrx * 0.78, hy - g.hry * 0.32, 188, earLen, "near") +
+    d.ear(c, 100 + g.hrx * 0.78, hy - g.hry * 0.32, -8, earLen, "near");
+  const nose = hy + g.hry * 0.5;
+  const head =
+    ell(100, hy, g.hrx, g.hry, f.face) +
+    ell(100, hy + g.hry * 0.6, g.hrx * 0.46, g.hry * 0.4, f.cream) +
+    d.faceMark(c) +
+    ell(100, nose, 4.8 * c.u + 0.6, 3.4 * c.v + 0.4, "#3a2a22") +
+    bare(ell(98.4, nose - 1, 1.6, 0.9, "#ffffff", ' opacity=".6"')) +
+    line(
+      `M${n(100 - 4.6 * c.u)} ${n(nose + 5.4)}Q${n(100 - 2.3 * c.u)} ${n(nose + 8.4)} 100 ${n(nose + 5.4)}Q${n(100 + 2.3 * c.u)} ${n(nose + 8.4)} ${n(100 + 4.6 * c.u)} ${n(nose + 5.4)}`,
+      p.dark,
+      1.6,
+    ) +
+    bare(
+      ell(
+        100 - g.hrx * 0.62,
+        hy + g.hry * 0.42,
+        6.6 * c.u,
+        3.9 * c.v,
+        "#ff8fb0",
+        ' opacity=".5"',
+      ),
+    ) +
+    bare(
+      ell(
+        100 + g.hrx * 0.62,
+        hy + g.hry * 0.42,
+        6.6 * c.u,
+        3.9 * c.v,
+        "#ff8fb0",
+        ' opacity=".5"',
+      ),
+    ) +
+    highlight(100 - g.hrx * 0.7, hy - g.hry * 0.42, 15 * c.u);
+  const ex = g.hrx * 0.5,
+    ew = 10.4 * g.eyeS * c.u,
+    eh = 12.6 * g.eyeS * c.v;
+  const eyes =
+    eye(100 - ex, hy + 1, ew, eh, p.glow, 1, true, mood) +
+    eye(100 + ex, hy + 1, ew, eh, p.glow, -1, true, mood);
+  const antlerY = hy - g.hry * 0.86;
+  const antlers = d.oneFork
+    ? d.antler(c, 100, antlerY, 0, false)
+    : d.antler(c, 100 - g.hrx * 0.3, antlerY + 1, -1, false) +
+      d.antler(c, 100 + g.hrx * 0.3, antlerY + 1, 1, false);
+  return [
+    ["legHindL", hindLeg(-1)],
+    ["legHindR", hindLeg(1)],
+    ["tail", d.tail(c)],
+    ["body", body],
+    ["legForeL", foreLeg(-1)],
+    ["legForeR", foreLeg(1)],
+    ["coat", d.coat(c)],
+    ["ears", ears],
+    ["head", head],
+    ["antlers", antlers],
+    ["eyes", eyes],
+  ];
+}
+
+/** The head's profile outline, facing left, round a centre (hx, hy). */
+function profileHead(c: Ctx) {
+  const { hx, hy, u, v } = c;
+  const P = (x: number, y: number) => `${n(hx + x * u)} ${n(hy + y * v)}`;
+  return (
+    `M${P(16, 24)}C${P(34, 10)} ${P(30, -26)} ${P(2, -29)}` +
+    `C${P(-18, -30)} ${P(-30, -16)} ${P(-33, -2)}` +
+    `C${P(-36, 6)} ${P(-44, 7)} ${P(-46, 13)}` +
+    `C${P(-48, 21)} ${P(-40, 27)} ${P(-30, 26)}` +
+    `C${P(-18, 30)} ${P(4, 30)} ${P(16, 24)}Z`
+  );
+}
+
+/** The side, facing left. */
+function side(d: Dress, c: Ctx, mood: Mood): Layer[] {
+  const { p, f, g, cy, cx, hx, hy, u, v, legTop } = c;
+  const knee = legTop + (HOOF_Y - legTop) * 0.48;
+  const fx = cx - g.Bx * 0.56,
+    bx = cx + g.Bx * 0.56;
+  const leg = (pts: [number, number][], fill: string, w = g.legW) =>
+    limb(pts, w, fill, p.dark) +
+    hoof(pts[pts.length - 1][0], HOOF_Y, w, p.hoof, p.dark);
+  const farFore = leg(
+    [
+      [fx + 7, legTop - 6],
+      [fx + 9 + g.wob * 3, knee],
+      [fx + 5, HOOF_Y - 4],
+    ],
+    f.farLimb,
+    g.legW * 0.92,
+  );
+  const farHind = leg(
+    [
+      [bx - 6, legTop - 6],
+      [bx + 2, knee - 2],
+      [bx - 4, HOOF_Y - 4],
+    ],
+    f.farLimb,
+    g.legW * 0.92,
+  );
+  const nearFore = leg(
+    [
+      [fx, legTop - 6],
+      [fx - g.wob * 4 + 1, knee],
+      [fx - 1.5 + g.wob * 2, HOOF_Y - 4],
+    ],
+    f.limb,
+  );
+  const nearHind =
+    ell(bx - 3, cy + 1, g.Bx * 0.42, g.B * 0.84, f.body) +
+    leg(
+      [
+        [bx, legTop - 2],
+        [bx + 7, knee - 1],
+        [bx + 2, HOOF_Y - 4],
+      ],
+      f.limb,
+    );
+  const body =
+    ell(cx, cy, g.Bx, g.B * 0.92, f.body) +
+    bare(ell(cx - 3, cy + g.B * 0.46, g.Bx * 0.66, g.B * 0.34, f.cream)) +
+    d.spots(c) +
+    highlight(cx - g.Bx * 0.6, cy - g.B * 0.62, g.Bx * 0.45);
+  const neck = neckShape(
+    [cx - g.Bx * 0.62, cy - g.B * 0.15],
+    [hx + 6 * u, hy + 14 * v],
+    g.B * 0.62,
+    9 * u,
+    f.body,
+  );
+  const outline = profileHead(c);
+  const nose: [number, number] = [hx - 45 * u, hy + 12.5 * v];
+  const head =
+    path(outline, f.face) +
+    bare(
+      path(
+        `M${n(hx - 24 * u)} ${n(hy + 5 * v)}Q${n(hx - 36 * u)} ${n(hy + 5 * v)} ${n(hx - 45 * u)} ${n(hy + 12 * v)}Q${n(hx - 47 * u)} ${n(hy + 24 * v)} ${n(hx - 30 * u)} ${n(hy + 26 * v)}Q${n(hx - 18 * u)} ${n(hy + 28 * v)} ${n(hx - 14 * u)} ${n(hy + 20 * v)}Q${n(hx - 16 * u)} ${n(hy + 9 * v)} ${n(hx - 24 * u)} ${n(hy + 5 * v)}Z`,
+        f.cream,
+      ),
+    ) +
+    d.faceMark(c) +
+    path(outline, "none") +
+    ell(nose[0], nose[1], 3.6 * u + 0.4, 3.6 * v + 0.3, "#3a2a22") +
+    line(
+      `M${n(hx - 41 * u)} ${n(hy + 20.5 * v)}Q${n(hx - 36 * u)} ${n(hy + 23 * v)} ${n(hx - 31 * u)} ${n(hy + 20 * v)}`,
+      p.dark,
+      1.6,
+    ) +
+    bare(
+      ell(hx - 10 * u, hy + 15 * v, 6 * u, 3.6 * v, "#ff8fb0", ' opacity=".5"'),
+    ) +
+    highlight(hx - 14 * u, hy - 20 * v, 14 * u);
+  const earLen = g.hrx * 0.86;
+  const nearEar = d.ear(c, hx + 13 * u, hy - 13 * v, -14, earLen, "near");
+  const farEar = d.ear(c, hx + 6 * u, hy - 20 * v, -38, earLen * 0.94, "far");
+  const eyeSvg = eye(
+    hx - 15 * u,
+    hy + 1,
+    8.6 * g.eyeS * u,
+    12.6 * g.eyeS * v,
+    p.glow,
+    -1,
+    true,
+    mood,
+  );
+  const nearAntler = d.oneFork
+    ? d.antler(c, hx - 7 * u, hy - 27 * v, -0.6, false)
+    : d.antler(c, hx - 9 * u, hy - 26 * v, -0.6, false);
+  const farAntler = d.oneFork
+    ? ""
+    : d.antler(c, hx + 2 * u, hy - 28.5 * v, 0.4, true);
+  return [
+    ["legFarHind", farHind],
+    ["legFarFore", farFore],
+    ["earFar", farEar],
+    ["antlerFar", farAntler],
+    ["tail", d.tail(c)],
+    ["neck", neck],
+    ["body", body],
+    ["legNearHind", nearHind],
+    ["legNearFore", nearFore],
+    ["coat", d.coat(c)],
+    ["head", head],
+    ["ear", nearEar],
+    ["antlers", nearAntler],
+    ["eyes", eyeSvg],
+  ];
+}
+
+/** The back (walking away). */
+function back(d: Dress, c: Ctx): Layer[] {
+  const { p, f, g, cy, hy, legTop } = c;
+  const mid = (legTop + HOOF_Y) / 2;
+  const foreLeg = (s: number) => {
+    const x = 100 + s * g.Bf * 0.34;
+    return (
+      limb(
+        [
+          [x, legTop - 8],
+          [x - s * g.wob * 3, mid],
+          [x + s * g.wob * 2, HOOF_Y - 4],
+        ],
+        g.legW * 0.9,
+        f.farLimb,
+        p.dark,
+      ) + hoof(x + s * g.wob * 2, HOOF_Y, g.legW * 0.95, p.hoof, p.dark)
+    );
+  };
+  const hindLeg = (s: number) => {
+    const x = 100 + s * g.Bf * 0.52;
+    const foot = x - s * (1 - g.wob * 2.5);
+    return (
+      ell(x, cy + g.B * 0.28, g.Bf * 0.44, g.B * 0.7, f.body) +
+      limb(
+        [
+          [x, legTop - 3],
+          [x + s * 1.5, mid - 2],
+          [foot, HOOF_Y - 4],
+        ],
+        g.legW,
+        f.limb,
+        p.dark,
+      ) +
+      hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark)
+    );
+  };
+  const head =
+    neckFront(c) +
+    ell(100, hy, g.hrx, g.hry, f.face) +
+    line(
+      `M${n(100 - 6 * c.u)} ${n(hy + g.hry * 0.55)}q${n(6 * c.u)} ${n(5 * c.v)} ${n(12 * c.u)} 0`,
+      p.dark,
+      1.4,
+      0.35,
+    ) +
+    highlight(100 - g.hrx * 0.62, hy - g.hry * 0.45, 16 * c.u);
+  const earLen = g.hrx * 0.86;
+  const ears =
+    d.ear(c, 100 - g.hrx * 0.76, hy - g.hry * 0.36, 190, earLen * 0.9, "back") +
+    d.ear(c, 100 + g.hrx * 0.76, hy - g.hry * 0.36, -10, earLen * 0.9, "back");
+  const antlerY = hy - g.hry * 0.84;
+  const antlers = d.oneFork
+    ? d.antler(c, 100, antlerY, 0, false)
+    : d.antler(c, 100 - g.hrx * 0.3, antlerY + 1, -1, false) +
+      d.antler(c, 100 + g.hrx * 0.3, antlerY + 1, 1, false);
+  const body =
+    ell(100, cy + 1, g.Bf * 1.04, g.B * 1.02, f.body) +
+    d.spots(c) +
+    highlight(100 - g.Bf * 0.78, cy - g.B * 0.55, g.Bf * 0.45);
+  const rump = bare(
+    path(
+      `M100 ${n(cy - g.B * 0.62)}C${n(100 + g.Bf * 0.5)} ${n(cy - g.B * 0.66)} ${n(100 + g.Bf * 0.46)} ${n(cy + g.B * 0.25)} 100 ${n(cy + g.B * 0.5)}C${n(100 - g.Bf * 0.46)} ${n(cy + g.B * 0.25)} ${n(100 - g.Bf * 0.5)} ${n(cy - g.B * 0.66)} 100 ${n(cy - g.B * 0.62)}Z`,
+      f.cream,
+    ),
+  );
+  return [
+    ["legForeL", foreLeg(-1)],
+    ["legForeR", foreLeg(1)],
+    ["head", head],
+    ["ears", ears],
+    ["antlers", antlers],
+    ["body", body + rump],
+    ["legHindL", hindLeg(-1)],
+    ["legHindR", hindLeg(1)],
+    ["coat", d.coat(c)],
+    ["tail", d.tail(c)],
+  ];
+}
+
+/**
+ * The top of the back in the side view at x: along the neck, then over the
+ * body's curve. A mane or a collar sits its leaves on it.
+ */
+export function backline(c: Ctx, x: number) {
+  const { g, cx, cy, hx, hy, u, v } = c;
+  const x0 = hx + 12 * u,
+    y0 = hy + 6 * v;
+  const x1 = cx - g.Bx * 0.62,
+    y1 = cy - g.B * 0.15 - g.B * 0.62;
+  if (x <= x1) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0 || 1);
+  const t = Math.min(1, Math.abs((x - cx) / g.Bx));
+  return Math.min(y1 + 2, cy - g.B * 0.92 * Math.sqrt(1 - t * t));
+}
+
+/**
+ * The ring its buds give when it is startled (the world bible: they "ring
+ * when it is startled"), front view: two arcs either side of the buds, in
+ * the hum's colour. In a fight the arcs fade in and out (CLAUDE.md, "Effects
+ * fade in and out"); a comic panel shows one moment of them.
+ */
+export function startledRings(stage: Stage, glow: string) {
+  const g = STAGES[stage];
+  const cy = HOOF_Y - g.L - 0.6 * g.B;
+  const hy = cy - g.B - 0.9 * g.hry - g.neck;
+  const y = hy - g.hry * 1.12;
+  const arc = (s: number, dx: number, h: number) => {
+    const x = 100 + s * dx;
+    return `M${n(x)} ${n(y - h)}Q${n(x + s * h * 0.62)} ${n(y)} ${n(x)} ${n(y + h)}`;
+  };
+  const d = [-1, 1]
+    .map((s) => arc(s, g.hrx * 0.52, 7) + arc(s, g.hrx * 0.52 + 7, 11))
+    .join("");
+  return `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="#1b1636" stroke-width="5.4"/><path d="${d}" stroke="${glow}" stroke-width="2.6"/></g>`;
+}
+
+/** The layers of one view of one stage, dressed by an option. */
+export function fawnLayers(
+  dress: Dress,
+  stage: Stage,
+  view: View,
+  prefix: string,
+  mood: Mood = "open",
+) {
+  const c = context(dress, stage, view, prefix);
+  const layers =
+    view === "down"
+      ? front(dress, c, mood)
+      : view === "left"
+        ? side(dress, c, mood)
+        : back(dress, c);
+  return { layers, defs: c.f.defs, ctx: c };
+}
