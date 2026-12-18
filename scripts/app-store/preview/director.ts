@@ -121,7 +121,7 @@ const CLEAR = {
   /** Share of the gap the eased move closes a frame. */
   ease: 0.15,
   /** Rounds of correct-and-check before giving up. */
-  rounds: 16,
+  rounds: 32,
   /** The last easing of the camera's whole move, share of the gap a frame. */
   settle: 0.3,
   /** How far the camera draws back a try, as a share of the game's zoom. */
@@ -130,7 +130,7 @@ const CLEAR = {
   pan: 160,
   panStep: 4,
   /** A 1 % draw back costs as much as a move of this many world units. */
-  zoomCost: 150,
+  zoomCost: 250,
 };
 
 /**
