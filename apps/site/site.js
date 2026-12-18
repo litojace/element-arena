@@ -80,7 +80,10 @@
   function showMotion() {
     root.dataset.motion = paused ? "paused" : "on";
     for (const b of $$("[data-motion-toggle]"))
-      b.setAttribute("aria-label", paused ? T("Play motion") : T("Pause motion"));
+      b.setAttribute(
+        "aria-label",
+        paused ? T("Play motion") : T("Pause motion"),
+      );
     syncVideos();
   }
   const watch =
@@ -779,7 +782,8 @@
     box.append(head, el("p", "move-desc", m.description));
     const facts = el("ul", "move-facts");
     if (m.damage) facts.append(el("li", "", T("{n} damage", { n: m.damage })));
-    if (m.interval) facts.append(el("li", "", T("every {n}s", { n: m.interval })));
+    if (m.interval)
+      facts.append(el("li", "", T("every {n}s", { n: m.interval })));
     if (m.cooldown && !m.ult)
       facts.append(el("li", "", T("{n}s cooldown", { n: m.cooldown })));
     if (m.ult) facts.append(el("li", "", T("Charges from the ultimate meter")));
@@ -813,9 +817,12 @@
             skin: skin.name,
             plays: PLAYS[skin.rarity] ?? T("in the game's fitting room"),
           })
-        : T("{name}, the Classic look, playing its entrance and then its victory", {
-            name: c.name,
-          }),
+        : T(
+            "{name}, the Classic look, playing its entrance and then its victory",
+            {
+              name: c.name,
+            },
+          ),
     );
     const look = $("#champ-look");
     look.replaceChildren(
@@ -856,7 +863,9 @@
     }
     const passive = $("#champ-passive");
     passive.hidden = !c.passive;
-    passive.textContent = c.passive ? T("Passive: {text}", { text: c.passive }) : "";
+    passive.textContent = c.passive
+      ? T("Passive: {text}", { text: c.passive })
+      : "";
 
     const tabs = $("#champ-tabs");
     tabs.replaceChildren();
@@ -868,11 +877,7 @@
       t.setAttribute("aria-controls", "champ-move");
       t.append(
         skillIcon(m, "mv-i"),
-        el(
-          "span",
-          "mv-k",
-          m.ult ? T("Ult") : m.basic ? T("Basic") : String(j),
-        ),
+        el("span", "mv-k", m.ult ? T("Ult") : m.basic ? T("Basic") : String(j)),
         el("span", "mv-n", m.name),
       );
       t.addEventListener("click", () => showMove(c, j));
@@ -900,7 +905,11 @@
           height: 384,
           decoding: "async",
         }),
-        el("span", "skin-n", s ? `${s.name}, ${RARITY[s.rarity]}` : T("Classic")),
+        el(
+          "span",
+          "skin-n",
+          s ? `${s.name}, ${RARITY[s.rarity]}` : T("Classic"),
+        ),
       );
       b.addEventListener("click", () => {
         if (b.getAttribute("aria-pressed") === "true") return;
@@ -911,11 +920,13 @@
       li.append(b);
       skins.append(li);
     }
-    $("#champ-count").textContent =
-      T("Showing {shown} of {total} skins · see them all in the Shop", {
+    $("#champ-count").textContent = T(
+      "Showing {shown} of {total} skins · see them all in the Shop",
+      {
         shown: c.skins.length,
         total: c.skinCount,
-      });
+      },
+    );
     wear(c, null);
     // Their element's colour washes over the stage (polish.css).
     const stage = $(".champ-stage");

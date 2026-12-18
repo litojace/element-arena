@@ -15,7 +15,9 @@ const LANGS = ["vi", "es", "zh-Hans", "ja", "ko"] as const;
 const SECTIONS = ["#top", "#champions", "#play", "#shop", "#mobile"];
 
 const data = (lang: string) =>
-  JSON.parse(readFileSync(path.join(SITE, lang, "data/champions.json"), "utf8"));
+  JSON.parse(
+    readFileSync(path.join(SITE, lang, "data/champions.json"), "utf8"),
+  );
 
 async function eachSection(page: Page, look: (name: string) => Promise<void>) {
   for (const sel of SECTIONS) {
@@ -43,7 +45,9 @@ test.describe("website languages", () => {
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         // The select screen shows the first champion in this language.
-        await expect(page.locator("#champ-role")).toHaveText(data(lang)[0].role);
+        await expect(page.locator("#champ-role")).toHaveText(
+          data(lang)[0].role,
+        );
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth - innerWidth,
