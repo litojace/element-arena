@@ -132,10 +132,22 @@ export function leaf(
   return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)})"><path d="M0 0Q${n(len * 0.42)} ${n(-w + c)} ${n(len)} ${n(c * 0.6)}Q${n(len * 0.5)} ${n(w * 0.95 + c)} 0 0Z" fill="${fill}"/><path d="M${n(len * 0.06)} 0Q${n(len * 0.5)} ${n(c * 0.5)} ${n(len * 0.86)} ${n(c * 0.55)}" fill="none" stroke="${vein}" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></g>`;
 }
 
+/** How an open eye looks: its pupil, where it looks, its upper lid. */
+export interface EyeLook {
+  /** Two lashes on the outer top edge (a newborn's). */
+  lashes?: boolean;
+  /** The pupil's size against the usual (scared: small). */
+  pupil?: number;
+  /** Where the iris and pupil look, in eye widths and heights. */
+  look?: [number, number];
+  /** A flattened upper lid sloping down to the nose (determined). */
+  flat?: boolean;
+}
+
 /**
- * The champions' round glossy eye (creature-design.ts styledEye, "round"),
- * with two lashes on its outer top edge for a newborn. `k` is +1 when the
- * nose is to the right of the eye, -1 when to the left.
+ * The champions' round glossy eye (creature-design.ts styledEye, "round",
+ * and "fierce" for a flattened lid). `k` is +1 when the nose is to the
+ * right of the eye, -1 when to the left.
  */
 export function eye(
   x: number,
@@ -144,33 +156,47 @@ export function eye(
   h: number,
   ring: string,
   k: number,
-  lashes = true,
-  mood: "open" | "shut" | "wide" = "open",
+  o: EyeLook = {},
 ) {
-  if (mood === "shut")
-    return `<path d="M${n(x - w * 0.95)} ${n(y + 2)}Q${n(x)} ${n(y + h * 0.55)} ${n(x + w * 0.95)} ${n(y + 2)}" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
   const iris = irisColour(ring);
-  const sc = mood === "wide" ? 0.78 : 1;
+  const sc = o.pupil ?? 1;
+  const [lx, ly] = o.look ?? [0, 0];
+  const cx = x + lx * w,
+    cy = y + ly * h;
   const none = ' stroke="none"';
+  const white = o.flat
+    ? `<path d="M${n(x - k * w)} ${n(y)}A${n(w)} ${n(h)} 0 0 ${k === 1 ? 0 : 1} ${n(x + k * w)} ${n(y)}Q${n(x + k * w)} ${n(y - h * 0.42)} ${n(x + k * w * 0.55)} ${n(y - h * 0.52)}L${n(x - k * w * 0.5)} ${n(y - h * 0.9)}Q${n(x - k * w)} ${n(y - h * 0.82)} ${n(x - k * w)} ${n(y)}Z" fill="${INK}"/>`
+    : ell(x, y, w, h, INK);
   const round =
-    ell(x, y, w, h, INK) +
-    ell(x, y + h * 0.3, w * 0.74, h * 0.52, iris, none) +
-    irisDepthSvg(x, y + h * 0.3, w * 0.74, h * 0.52, iris, 2) +
-    ell(x, y + h * 0.22, w * 0.42 * sc, h * 0.4 * sc, INK, none);
+    white +
+    ell(cx, cy + h * 0.3, w * 0.74, h * 0.52, iris, none) +
+    irisDepthSvg(cx, cy + h * 0.3, w * 0.74, h * 0.52, iris, 2) +
+    ell(cx, cy + h * 0.22, w * 0.42 * sc, h * 0.4 * sc, INK, none);
+  const top = o.flat ? 0.6 : 1;
   const glints =
-    ell(x - w * 0.3, y - h * 0.36, w * 0.44, h * 0.38, "#ffffff", none) +
-    `<circle cx="${n(x + w * 0.38)}" cy="${n(y + h * 0.34)}" r="${n(w * 0.17)}" fill="#fff" stroke="none"/>` +
-    `<circle cx="${n(x + w * 0.42)}" cy="${n(y - h * 0.5)}" r="${n(w * 0.09)}" fill="#fff" stroke="none"/>`;
-  const lash = lashes
-    ? [0.35, 0.75]
-        .map((t) => {
-          const a = Math.PI + t,
-            dx = k * Math.cos(a),
-            dy = Math.sin(a);
-          return `M${n(x + dx * w * 0.96)} ${n(y + dy * h * 0.96)}l${n(dx * 3.4)} ${n(dy * 3)}`;
-        })
-        .join("")
-    : "";
+    ell(
+      cx - w * 0.3,
+      cy - h * 0.36 * top + (o.flat ? h * 0.1 : 0),
+      w * 0.4,
+      h * 0.34 * top,
+      "#ffffff",
+      none,
+    ) +
+    `<circle cx="${n(cx + w * 0.38)}" cy="${n(cy + h * 0.34)}" r="${n(w * 0.17)}" fill="#fff" stroke="none"/>` +
+    (o.flat
+      ? ""
+      : `<circle cx="${n(cx + w * 0.42)}" cy="${n(cy - h * 0.5)}" r="${n(w * 0.09)}" fill="#fff" stroke="none"/>`);
+  const lash =
+    o.lashes !== false
+      ? [0.35, 0.75]
+          .map((t) => {
+            const a = Math.PI + t,
+              dx = k * Math.cos(a),
+              dy = Math.sin(a);
+            return `M${n(x + dx * w * 0.96)} ${n(y + dy * h * (o.flat ? 0.8 : 0.96))}l${n(dx * 3.4)} ${n(dy * 3)}`;
+          })
+          .join("")
+      : "";
   return (
     round +
     glints +

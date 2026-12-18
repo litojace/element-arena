@@ -7,12 +7,13 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import { fawnSvg } from "./fawnfare";
 import { OPTIONS, type OptionId } from "./options";
-import type { Mood, Stage, View } from "./anatomy";
+import type { Stage, View } from "./anatomy";
+import type { Expression } from "./face";
 
 const [, , outDir = "out", only = "", stagesArg = "newborn"] = process.argv;
 mkdirSync(outDir, { recursive: true });
 const SCALE = Number(process.env.SCALE ?? 4);
-const MOOD = (process.env.MOOD ?? "open") as Mood;
+const EXPRESSION = (process.env.EXPRESSION ?? "calm") as Expression;
 const ids = (Object.keys(OPTIONS) as OptionId[]).filter(
   (id) => !only || only.split(",").includes(id),
 );
@@ -33,7 +34,7 @@ for (const id of ids)
         height: vb[3] * SCALE,
       });
       await page.setContent(
-        `<!doctype html><style>body{margin:0;background:#c9d4df}svg{display:block;width:${vb[2] * SCALE}px;height:${vb[3] * SCALE}px}</style>${fawnSvg(id, stage, view, { mood: MOOD })}`,
+        `<!doctype html><style>body{margin:0;background:#c9d4df}svg{display:block;width:${vb[2] * SCALE}px;height:${vb[3] * SCALE}px}</style>${fawnSvg(id, stage, view, { expression: EXPRESSION })}`,
       );
       await page.screenshot({ path: `${outDir}/${id}-${stage}-${view}.png` });
     }

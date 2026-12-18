@@ -1,6 +1,7 @@
 // One finished picture of Fawnfare: an option, a growth stage, a view and a
-// mood, its layers at the game's line weight (kit.ts `picture`).
-import { fawnLayers, type Mood, type Stage, type View } from "./anatomy";
+// expression, its layers at the game's line weight (kit.ts `picture`).
+import { fawnLayers, type Stage, type View } from "./anatomy";
+import type { Expression } from "./face";
 import { picture } from "./kit";
 import { OPTIONS, type OptionId } from "./options";
 
@@ -14,7 +15,7 @@ export function fawnSvg(
   stage: Stage,
   view: View,
   opts: {
-    mood?: Mood;
+    expression?: Expression;
     viewBox?: string;
     omit?: string[];
     prefix?: string;
@@ -27,7 +28,7 @@ export function fawnSvg(
     stage,
     view,
     prefix,
-    opts.mood,
+    opts.expression,
   );
   const kept = layers.filter(
     ([part, svg]) => svg && !opts.omit?.includes(part),

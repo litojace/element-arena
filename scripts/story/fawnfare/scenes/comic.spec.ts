@@ -35,15 +35,18 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
       }, lang);
       await skipTour(page);
       await openLobby(page);
-      const side = fawnSvg(id, "newborn", "left", { prefix: `c3-${id}` });
+      const side = fawnSvg(id, "newborn", "left", {
+        expression: "determined",
+        prefix: `c3-${id}`,
+      });
       const pictures = {
         startled: fawnSvg(id, "newborn", "down", {
-          mood: "wide",
+          expression: "scared",
           prefix: `c1-${id}`,
           extra: startledRings("newborn", HUM),
         }),
         humming: fawnSvg(id, "newborn", "down", {
-          mood: "shut",
+          expression: "humming",
           prefix: `c2-${id}`,
         }),
         // Facing right, leaning into the headbutt from its hind hooves.
@@ -65,5 +68,40 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
         root: ".ff-comic",
       });
       await page.screenshot({ path: `${OUT}/comic-${id}-${lang}.png` });
+      // A motion comic's panel changes expression as it plays (owner,
+      // 18 Dec): panel 1's three frames, calm, curious, then scared with its
+      // buds ringing (the last is the page above).
+      if (lang === "en")
+        for (const [frame, expression] of [
+          [1, "calm"],
+          [2, "curious"],
+          [3, "scared"],
+        ] as const) {
+          const startled = fawnSvg(id, "newborn", "down", {
+            expression,
+            prefix: `f${frame}-${id}`,
+            extra: expression === "scared" ? startledRings("newborn", HUM) : "",
+          });
+          await page.evaluate(
+            async ([path, lang, pictures]) => {
+              const m = await import(path as string);
+              await m.showComic(lang, pictures);
+            },
+            [
+              PAGE,
+              lang,
+              {
+                ...pictures,
+                startled,
+                sound: { calm: "", curious: "hm?", scared: "hm?!" }[expression],
+              },
+            ] as const,
+          );
+          await page.waitForTimeout(200);
+          await page
+            .locator(".ff-panel")
+            .first()
+            .screenshot({ path: `${OUT}/comic-${id}-frame${frame}.png` });
+        }
       await context.close();
     });

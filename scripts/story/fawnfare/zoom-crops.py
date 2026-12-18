@@ -100,6 +100,8 @@ for opt in ["birchling", "fernfawn", "chime"]:
         shot(c, (1240, 150, 1500, 340), 2),  # DO!
         shot(c, (1240, 460, 1500, 720), 2),  # the headbutt
         shot(c, (1540, 680, 1640, 740), 4),  # the "you" tag
+        whole(f"{dict(birchling='A', fernfawn='B', chime='C')[opt]}-{opt}-faces.png", 2),  # every expression
+        whole(f"comic-{opt}-frame2.png", 2),  # the curious frame
         whole(f"court-{opt}-zoom.png", 3),  # Fawnfare and you on the court
         whole(f"plaza-{opt}-zoom.png", 3),  # and in the Plaza
     ]

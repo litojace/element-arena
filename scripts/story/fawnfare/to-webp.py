@@ -18,6 +18,10 @@ for letter, name in OPTIONS:
     KEEP += [
         f"board-{letter}-{name}",
         f"{letter}-{name}",
+        f"{letter}-{name}-faces",
+        f"comic-{name}-frame1",
+        f"comic-{name}-frame2",
+        f"comic-{name}-frame3",
         f"court-{name}",
         f"court-{name}-zoom",
         f"plaza-{name}",

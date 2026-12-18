@@ -20,9 +20,16 @@
 //   head, the ears (their roots face us), the body, the hind legs, then the
 //   coat and the tail, which are on the back and so drawn over the head.
 import {
+  browIn,
+  eyeIn,
+  FACES,
+  mouthIn,
+  profileMouthIn,
+  type Expression,
+} from "./face";
+import {
   bare,
   ell,
-  eye,
   gradients,
   highlight,
   line,
@@ -36,7 +43,6 @@ import {
 
 export type View = "down" | "left" | "up";
 export type Stage = "newborn" | "tuned" | "grown";
-export type Mood = "open" | "shut" | "wide";
 
 /** A growth stage's proportions, in art units. */
 export interface Geometry {
@@ -202,7 +208,8 @@ function context(dress: Dress, stage: Stage, view: View, prefix: string): Ctx {
 }
 
 /** The front (facing the camera). */
-function front(d: Dress, c: Ctx, mood: Mood): Layer[] {
+function front(d: Dress, c: Ctx, expression: Expression): Layer[] {
+  const face = FACES[expression];
   const { p, f, g, cy, hy, legTop } = c;
   const mid = (legTop + HOOF_Y) / 2;
   const hindLeg = (s: number) => {
@@ -244,8 +251,22 @@ function front(d: Dress, c: Ctx, mood: Mood): Layer[] {
     highlight(100 - g.Bf * 0.72, cy - g.B * 0.5, g.Bf * 0.5);
   const earLen = g.hrx * 0.86;
   const ears =
-    d.ear(c, 100 - g.hrx * 0.78, hy - g.hry * 0.32, 188, earLen, "near") +
-    d.ear(c, 100 + g.hrx * 0.78, hy - g.hry * 0.32, -8, earLen, "near");
+    d.ear(
+      c,
+      100 - g.hrx * 0.78,
+      hy - g.hry * 0.32,
+      188 + face.ears + (face.earSplit ?? 0),
+      earLen,
+      "near",
+    ) +
+    d.ear(
+      c,
+      100 + g.hrx * 0.78,
+      hy - g.hry * 0.32,
+      -8 - face.ears,
+      earLen,
+      "near",
+    );
   const nose = hy + g.hry * 0.5;
   const head =
     ell(100, hy, g.hrx, g.hry, f.face) +
@@ -253,38 +274,36 @@ function front(d: Dress, c: Ctx, mood: Mood): Layer[] {
     d.faceMark(c) +
     ell(100, nose, 4.8 * c.u + 0.6, 3.4 * c.v + 0.4, "#3a2a22") +
     bare(ell(98.4, nose - 1, 1.6, 0.9, "#ffffff", ' opacity=".6"')) +
-    line(
-      `M${n(100 - 4.6 * c.u)} ${n(nose + 5.4)}Q${n(100 - 2.3 * c.u)} ${n(nose + 8.4)} 100 ${n(nose + 5.4)}Q${n(100 + 2.3 * c.u)} ${n(nose + 8.4)} ${n(100 + 4.6 * c.u)} ${n(nose + 5.4)}`,
-      p.dark,
-      1.6,
-    ) +
-    bare(
-      ell(
-        100 - g.hrx * 0.62,
-        hy + g.hry * 0.42,
-        6.6 * c.u,
-        3.9 * c.v,
-        "#ff8fb0",
-        ' opacity=".5"',
-      ),
-    ) +
-    bare(
-      ell(
-        100 + g.hrx * 0.62,
-        hy + g.hry * 0.42,
-        6.6 * c.u,
-        3.9 * c.v,
-        "#ff8fb0",
-        ' opacity=".5"',
-      ),
-    ) +
     highlight(100 - g.hrx * 0.7, hy - g.hry * 0.42, 15 * c.u);
   const ex = g.hrx * 0.5,
     ew = 10.4 * g.eyeS * c.u,
     eh = 12.6 * g.eyeS * c.v;
   const eyes =
-    eye(100 - ex, hy + 1, ew, eh, p.glow, 1, true, mood) +
-    eye(100 + ex, hy + 1, ew, eh, p.glow, -1, true, mood);
+    eyeIn(face, 100 - ex, hy + 1, ew, eh, p.glow, 1) +
+    eyeIn(face, 100 + ex, hy + 1, ew, eh, p.glow, -1);
+  const brows =
+    browIn(face, 100 - ex, hy + 1, ew, eh, 1, p.dark) +
+    browIn(face, 100 + ex, hy + 1, ew, eh, -1, p.dark);
+  const cheeks = [-1, 1]
+    .map((s) =>
+      bare(
+        ell(
+          100 + s * g.hrx * 0.62,
+          hy + g.hry * 0.42,
+          6.6 * c.u,
+          3.9 * c.v,
+          "#ff8fb0",
+          ` opacity="${face.blush}"`,
+        ),
+      ),
+    )
+    .join("");
+  const mouth = mouthIn(face, 100, nose + 2.6, c.u * 1.25, p.dark);
+  // The head turns about the top of the neck; everything on it turns too.
+  const tilt = (svg: string) =>
+    face.tilt
+      ? `<g transform="rotate(${face.tilt} 100 ${n(hy + g.hry * 0.85)})">${svg}</g>`
+      : svg;
   const antlerY = hy - g.hry * 0.86;
   const antlers = d.oneFork
     ? d.antler(c, 100, antlerY, 0, false)
@@ -298,10 +317,13 @@ function front(d: Dress, c: Ctx, mood: Mood): Layer[] {
     ["legForeL", foreLeg(-1)],
     ["legForeR", foreLeg(1)],
     ["coat", d.coat(c)],
-    ["ears", ears],
-    ["antlers", antlers],
-    ["head", head],
-    ["eyes", eyes],
+    ["ears", tilt(ears)],
+    ["antlers", tilt(antlers)],
+    ["head", tilt(head)],
+    ["cheeks", tilt(cheeks)],
+    ["mouth", tilt(mouth)],
+    ["eyes", tilt(eyes)],
+    ["brows", tilt(brows)],
   ];
 }
 
@@ -319,7 +341,8 @@ function profileHead(c: Ctx) {
 }
 
 /** The side, facing left. */
-function side(d: Dress, c: Ctx, mood: Mood): Layer[] {
+function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
+  const face = FACES[expression];
   const { p, f, g, cy, cx, hx, hy, u, v, legTop } = c;
   const knee = legTop + (HOOF_Y - legTop) * 0.48;
   const fx = cx - g.Bx * 0.56,
@@ -388,28 +411,39 @@ function side(d: Dress, c: Ctx, mood: Mood): Layer[] {
     d.faceMark(c) +
     path(outline, "none") +
     ell(nose[0], nose[1], 3.6 * u + 0.4, 3.6 * v + 0.3, "#3a2a22") +
-    line(
-      `M${n(hx - 41 * u)} ${n(hy + 20.5 * v)}Q${n(hx - 36 * u)} ${n(hy + 23 * v)} ${n(hx - 31 * u)} ${n(hy + 20 * v)}`,
-      p.dark,
-      1.6,
-    ) +
-    bare(
-      ell(hx - 10 * u, hy + 15 * v, 6 * u, 3.6 * v, "#ff8fb0", ' opacity=".5"'),
-    ) +
     highlight(hx - 14 * u, hy - 20 * v, 14 * u);
   const earLen = g.hrx * 0.86;
-  const nearEar = d.ear(c, hx + 13 * u, hy - 13 * v, -14, earLen, "near");
-  const farEar = d.ear(c, hx + 6 * u, hy - 20 * v, -38, earLen * 0.94, "far");
-  const eyeSvg = eye(
-    hx - 15 * u,
-    hy + 1,
-    8.6 * g.eyeS * u,
-    12.6 * g.eyeS * v,
-    p.glow,
-    -1,
-    true,
-    mood,
+  const nearEar = d.ear(
+    c,
+    hx + 13 * u,
+    hy - 13 * v,
+    -14 - face.ears,
+    earLen,
+    "near",
   );
+  const farEar = d.ear(
+    c,
+    hx + 6 * u,
+    hy - 20 * v,
+    -38 - face.ears,
+    earLen * 0.94,
+    "far",
+  );
+  const ew = 8.6 * g.eyeS * u,
+    eh = 12.6 * g.eyeS * v;
+  const eyeSvg = eyeIn(face, hx - 15 * u, hy + 1, ew, eh, p.glow, -1);
+  const brow = browIn(face, hx - 15 * u, hy + 1, ew, eh, -1, p.dark);
+  const cheek = bare(
+    ell(
+      hx - 10 * u,
+      hy + 15 * v,
+      6 * u,
+      3.6 * v,
+      "#ff8fb0",
+      ` opacity="${face.blush}"`,
+    ),
+  );
+  const mouth = profileMouthIn(face, hx - 41 * u, hy + 20.5 * v, u, p.dark);
   const nearAntler = d.oneFork
     ? d.antler(c, hx - 7 * u, hy - 27 * v, -0.6, false)
     : d.antler(c, hx - 9 * u, hy - 26 * v, -0.6, false);
@@ -429,13 +463,17 @@ function side(d: Dress, c: Ctx, mood: Mood): Layer[] {
     ["coat", d.coat(c)],
     ["antlers", nearAntler],
     ["head", head],
+    ["cheeks", cheek],
+    ["mouth", mouth],
     ["ear", nearEar],
     ["eyes", eyeSvg],
+    ["brows", brow],
   ];
 }
 
 /** The back (walking away). */
-function back(d: Dress, c: Ctx): Layer[] {
+function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
+  const face = FACES[expression];
   const { p, f, g, cy, hy, legTop } = c;
   const mid = (legTop + HOOF_Y) / 2;
   const foreLeg = (s: number) => {
@@ -491,8 +529,22 @@ function back(d: Dress, c: Ctx): Layer[] {
     highlight(100 - g.hrx * 0.62, hy - g.hry * 0.45, 16 * c.u);
   const earLen = g.hrx * 0.86;
   const ears =
-    d.ear(c, 100 - g.hrx * 0.76, hy - g.hry * 0.36, 190, earLen * 0.9, "back") +
-    d.ear(c, 100 + g.hrx * 0.76, hy - g.hry * 0.36, -10, earLen * 0.9, "back");
+    d.ear(
+      c,
+      100 - g.hrx * 0.76,
+      hy - g.hry * 0.36,
+      190 + face.ears,
+      earLen * 0.9,
+      "back",
+    ) +
+    d.ear(
+      c,
+      100 + g.hrx * 0.76,
+      hy - g.hry * 0.36,
+      -10 - face.ears - (face.earSplit ?? 0),
+      earLen * 0.9,
+      "back",
+    );
   const antlerY = hy - g.hry * 0.84;
   const antlers = d.oneFork
     ? d.antler(c, 100, antlerY, 0, false)
@@ -564,14 +616,14 @@ export function fawnLayers(
   stage: Stage,
   view: View,
   prefix: string,
-  mood: Mood = "open",
+  expression: Expression = "calm",
 ) {
   const c = context(dress, stage, view, prefix);
   const layers =
     view === "down"
-      ? front(dress, c, mood)
+      ? front(dress, c, expression)
       : view === "left"
-        ? side(dress, c, mood)
-        : back(dress, c);
+        ? side(dress, c, expression)
+        : back(dress, c, expression);
   return { layers, defs: c.f.defs, ctx: c };
 }

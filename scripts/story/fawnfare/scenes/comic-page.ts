@@ -126,6 +126,8 @@ export interface FawnPictures {
   humming: string;
   /** The headbutt (side, facing right). */
   headbutt: string;
+  /** Panel 1's lettered sound (it grows as the panel plays: "", "hm?", "hm?!"). */
+  sound?: string;
   /** The hum's colour (options.ts HUM), for its notes. */
   glow: string;
 }
@@ -166,7 +168,7 @@ export async function showComic(lang: Lang, fawn: FawnPictures) {
         <div class="ff-ground"></div>
         <img src="${pangrove}" style="left:2%;bottom:12%;height:40%">
         <img src="${url(fawn.startled)}" style="right:2%;bottom:4%;height:58%">
-        <span class="ff-sfx is-soft" style="right:2%;top:30%;transform:rotate(8deg)">hm?!</span>
+        <span class="ff-sfx is-soft" style="right:2%;top:30%;transform:rotate(8deg)">${fawn.sound ?? "hm?!"}</span>
         <div class="ff-bubble" style="left:5%;right:5%;max-width:none;top:10%;--tail:22%;--who:var(--el-nature)">
           <span class="ff-who">Pangrove</span>${t.pangrove}
         </div>

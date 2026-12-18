@@ -105,6 +105,8 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
       Every option has the tuning fork on its face: a pale yoke across the brow between the buds, and a blaze down the nose for the stem.</p>
       <h2>From the front, the side and behind · newborn (the finale), after “DO!” (the Plaza), grown (a look ahead)</h2>
       <figure><img src="${png(`${SHEETS}/${o.letter}-${id}.png`)}" style="width:1280px"></figure>
+      <h2>Its faces · calm, curious, scared, happy, determined, humming, and a blink (for the motion comics)</h2>
+      <figure><img src="${png(`${SHEETS}/${o.letter}-${id}-faces.png`)}" style="width:1268px"></figure>
       <h2>On a court at battle size, beside two champions in a live duel (844 × 390 phone)</h2>
       <div class="row">
         <figure><img src="${png(`${OUT}/court-${id}.png`)}" style="width:844px">
@@ -123,6 +125,12 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
       <div class="row">
         <figure><img src="${png(`${OUT}/comic-${id}-en.png`)}" style="width:774px"></figure>
         <figure><img src="${png(`${OUT}/comic-${id}-vi.png`)}" style="width:774px"></figure>
+      </div>
+      <h2>Panel 1 as it plays in the motion comic: calm, then curious, then scared, its buds ringing</h2>
+      <div class="row">
+        <figure><img src="${png(`${OUT}/comic-${id}-frame1.png`)}" style="width:420px"><figcaption>Frame 1 · calm</figcaption></figure>
+        <figure><img src="${png(`${OUT}/comic-${id}-frame2.png`)}" style="width:420px"><figcaption>Frame 2 · curious: head tilted, one ear up, “hm?”</figcaption></figure>
+        <figure><img src="${png(`${OUT}/comic-${id}-frame3.png`)}" style="width:420px"><figcaption>Frame 3 · scared: ears down, buds ringing, “hm?!”</figcaption></figure>
       </div>
       <p>Panels: Pangrove finds it, its buds ring; Terradon remembers who planted it while it hums; its first tussle lands: DO!</p>`;
     await board(browser, html, `board-${o.letter}-${id}`);

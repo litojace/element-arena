@@ -9,16 +9,18 @@ champions at battle size, in the Plaza, and in a page of the comic.
 
 Start with the boards, one picture per option:
 
-| Board                                       | What it is                                                                                   |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [board-0-compare](board-0-compare.webp)     | The three newborns beside Pangrove, Mossloth and Terradon, one scale, front, side and behind |
-| [board-A-birchling](board-A-birchling.webp) | Option A, every view and stage, the court, the Plaza, the comic in English and Vietnamese    |
-| [board-B-fernfawn](board-B-fernfawn.webp)   | Option B, the same                                                                           |
-| [board-C-chime](board-C-chime.webp)         | Option C, the same                                                                           |
+| Board                                       | What it is                                                                                                      |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [board-0-compare](board-0-compare.webp)     | The three newborns beside Pangrove, Mossloth and Terradon, one scale, front, side and behind                    |
+| [board-A-birchling](board-A-birchling.webp) | Option A: every view and stage, its expressions, the court, the Plaza, the comic (EN, VI) and its motion frames |
+| [board-B-fernfawn](board-B-fernfawn.webp)   | Option B, the same                                                                                              |
+| [board-C-chime](board-C-chime.webp)         | Option C, the same                                                                                              |
 
 The pictures on the boards are also here one by one: the turnarounds
-(`A-birchling.webp`, …), `court-*`, `plaza-*`, `comic-*-en`, `comic-*-vi`,
-the three lineups, and the close-ups in [zoom/](zoom/).
+(`A-birchling.webp`, …), the expressions (`A-birchling-faces.webp`, …),
+`court-*`, `plaza-*`, `comic-*-en`, `comic-*-vi`, panel 1's three frames
+(`comic-*-frame1` to `3`), the three lineups, and the close-ups in
+[zoom/](zoom/).
 
 ## What all three share
 
@@ -58,6 +60,30 @@ Plaza and in a panel; its brown fawn coat stands apart from every
 champion; and "the eighth note is a tuning fork" is the story in one
 picture. Its one departure from the bible is that the two buds are the two
 tines of one fork; if the owner wants two buds exactly, A keeps them.
+
+## Its faces, for the motion comics
+
+The story's comics are motion comics built from the game's rigs (owner,
+18 Dec): a panel breathes, blinks and changes expression as it plays. So
+Fawnfare's face is made of parts the rig swaps, never redrawn
+(`scripts/story/fawnfare/face.ts`, one table, `FACES`):
+
+| Expression     | Eyes                                 | Brows                 | Mouth                  | Ears and head                       |
+| -------------- | ------------------------------------ | --------------------- | ---------------------- | ----------------------------------- |
+| **calm**       | open, round, two catchlights         | none                  | a small "w" smile      | as drawn                            |
+| **curious**    | open, looking up and aside           | none                  | a small "o"            | head tilted 9°, one ear up          |
+| **scared**     | open, pupils small                   | worried (inner up)    | a wobble               | both ears dropped 30°; buds ring    |
+| **happy**      | closed in upward arcs                | none                  | an open grin, a tongue | ears up, a little tilt, rosier      |
+| **determined** | open, the upper lid flat and sloping | set, down to the nose | a firm line            | ears back a little                  |
+| **humming**    | closed, soft downward curves         | none                  | pursed, puffed cheeks  | ears relaxed, a little tilt, rosier |
+| **blink**      | closed (one frame between open ones) | none                  | as before              | as before                           |
+
+Each option's sheet (`A-birchling-faces.webp`, …) shows all seven from
+the front and the side. Breathing is the body's and the head's layers
+moving apart a little, which the parts already allow. Panel 1 of the comic
+is shown as it would play, in three frames: calm, then curious ("hm?"),
+then scared with its buds ringing ("hm?!"). Panel 2 is humming and panel 3
+determined. Reduce motion keeps still panels with fades.
 
 ## Its stages, as the story uses them
 
@@ -151,6 +177,9 @@ Every close-up is in [zoom/](zoom/) (`marks-birchling`, `marks-fernfawn`,
   buds, hm?!, the notes and mmm…, Terradon's and Mossloth's tags and
   bubbles, DO!, the headbutt (fork, ear, eye, hooves, tail), the "BẠN"
   tag's dot.
+- **The expressions** at 2×: every face from the front and the side (eyes,
+  brows, lids, mouths, the tilt, the dropped and lifted ears), and the
+  curious frame of panel 1.
 - **The court and the Plaza** close-ups at 3×: Fawnfare and the champion
   beside it, whole, standing on the ground line.
 
@@ -170,4 +199,4 @@ sat under a bubble in Vietnamese.
   leaned forward, and its "hum" is the front view with its eyes shut.
 - **The eye** is a copy of the champions' recipe; the rig shares theirs.
 - After approval: `DESIGN.md` here, with the chosen design, its parts list
-  for the rig and its four poses.
+  for the rig (the expression parts above among them) and its four poses.
