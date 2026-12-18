@@ -1,0 +1,22 @@
+Ultimate names against the HUD and the captions, every filmed frame (record.spec.ts, clearance.ts; 6 px apart).
+From the films in these videos:
+iphone ffa camera: view 1333 x 615, 0 frames moved to keep ultimates' names clear
+iphone ffa callouts: 90 frames with a callout, 0 clashes
+iphone teams camera: view 1333 x 615, 0 frames moved to keep ultimates' names clear
+iphone teams callouts: 70 frames with a callout, 0 clashes
+iphone spire camera: view 1721 x 794, 0 frames moved to keep ultimates' names clear
+iphone spire callouts: 66 frames with a callout, 0 clashes
+ipad ffa camera: view 1000 x 750, 0 frames moved to keep ultimates' names clear
+ipad ffa callouts: 90 frames with a callout, 0 clashes
+ipad duel camera: view 1000 x 750, 0 frames moved to keep ultimates' names clear
+ipad duel callouts: 35 frames with a callout, 0 clashes
+ipad teams camera: view 1000 x 750, 0 frames moved to keep ultimates' names clear
+ipad teams callouts: 70 frames with a callout, 0 clashes
+ipad raid camera: view 1600 x 1200, 0 frames moved to keep ultimates' names clear
+ipad raid callouts: 70 frames with a callout, 0 clashes
+ipad spire camera: view 1600 x 1200, 0 frames moved to keep ultimates' names clear
+ipad spire callouts: 66 frames with a callout, 0 clashes
+iphone duel camera: view 1333 x 615, 96 frames moved to keep ultimates' names clear
+iphone duel callouts: 35 frames with a callout, 0 clashes
+iphone raid camera: view 1721 x 794, 157 frames moved to keep ultimates' names clear
+iphone raid callouts: 70 frames with a callout, 0 clashes

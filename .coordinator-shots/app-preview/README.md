@@ -1,16 +1,22 @@
-# App Store app previews: fifth cut, for the owner's approval
+# App Store app previews: sixth cut, for the owner's approval
 
 Nothing is uploaded. Made by `scripts/app-store/preview/` (PR #1438,
 branch `claude/app-preview-videos`), in the real client, frame by frame.
 
 | File | Size | Length | Video | Audio |
 | --- | --- | --- | --- | --- |
-| `iphone/tussletails-preview-iphone.mp4` | 1920 x 886, filmed at that size | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.41 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
-| `ipad/tussletails-preview-ipad.mp4` | 1600 x 1200, the game's iPad layout | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.42 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
+| `iphone/tussletails-preview-iphone.mp4` | 1920 x 886, filmed at that size | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.47 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
+| `ipad/tussletails-preview-ipad.mp4` | 1600 x 1200, the game's iPad layout | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.37 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
 
 Apple's specification, read from the page's own HTML on 18 Dec 2026: 1920 x 886
 landscape (2868 x 1320 iPhones), 1600 x 1200 (2752 x 2064 iPads), High Profile
 Level 4.0, 30 fps max, 10–12 Mbps, 256 kbps AAC at 44.1 or 48 kHz, 15–30 s, 500 MB.
+
+Since the fifth cut:
+- **Ultimates' names keep clear of the HUD and the captions.** In the iPhone raid, Hoot's RADIANT FLARE ran under the raid clock ("RADIANT FLA0:08", ~16.8–17.3 s). Every filmed frame is now checked in the page: each name's box against every HUD element (words, bars, timers, the party list) and the caption and wordmark over that shot, 6 px apart. Two more turned up and are fixed the same way: on the iPhone duel, CHESTNUT STORM on the "Wait for the ult." plate, and on the iPhone 2v2, SKYLINE LANCE on the "Duo up or free-for-all" plate. All 10 fight shots now read 0 clashes (`checks/callouts.txt`; `checks/iphone-raid-clock-16.4-17.8s.png` is the crop the lead used, every 0.1 s; `zoom/iphone-*-caption-*.png`, `zoom/iphone-raid-radiant-flare-17.0s.png`).
+- **How:** while a name is up, the camera draws back a little, and moves up or down where the court's edge stops it, eased in about 0.4 s before and out after. The iPhone raid goes from 1.29x to about 1.10x from 15.7 s (1.15x by the cut's end; the plain framing was 1.20x there). The iPhone duel's move is about 1 %. Nothing else moves.
+- **Names over their casters:** the film's camera patch steered the camera but not the scene's own view, which places the names, so a name drifted off its caster as the camera pushed in. Now it sits over its caster, as in the game.
+- Same casts (seeds) and the same cuts as the fifth cut; the fight shots were filmed again. The motion is unchanged (same fighters' paths; jerk within run-to-run variation), so the motion table below stands. The Plaza, Wardrobe and end card are unchanged. `checks/*-topedge.png`: the PvP shots' top edge every 0.5 s, no score badge.
 
 Since the fourth cut:
 - **No scoreboard:** the PvP score badge is hidden from the first frame of every duel, 2v2 and free-for-all shot (`checks/*-topedge.png`: the top edge of each PvP shot). The raid and Spire boss bars stay.
@@ -47,7 +53,7 @@ Measured on the iPhone films (drawn jerk = change of a fighter's on-screen step 
 What's left is knockback, dashes and hit shake: the raid's ±9 px wobble is a hit reaction, and Moss's steps of −15/−19 px are knockback, both drawn as the game draws them.
 
 Since the third cut:
-- **The PvP clock runs live:** it starts at 3:00 (the game's round length) and counts down in every duel, 2v2 and free-for-all clip (`checks/*-pvp-clock.png`). It was frozen at 01:24 by a stills trick in the fight code; a test now guards it.
+- **The PvP clock runs live:** it starts at 3:00 (the game's round length) and counts down. It was frozen at 01:24 by a stills trick in the fight code; a test now guards it. (Since the fifth cut, the PvP clock is hidden with the score badge.)
 - **One coin balance:** 2,340 on every screen (Plaza and Wardrobe).
 - **No game text under a caption:** the Wardrobe's Hold to compare (a touch control) is hidden in the film like the joystick; on the iPad the plate sits in the stage's empty band (`zoom/ipad-fits-surround.png`).
 
