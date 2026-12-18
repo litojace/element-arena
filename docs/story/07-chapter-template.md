@@ -204,9 +204,9 @@ The longest section. Two parts.
   `packages/shared/src/raid.ts`: `RAID_PERKS` holds Cragmuff's,
   `RAID_BOSS_PERKS` the other Keepers'), and when each fires on cue with
   its callout line. A lead with no trick against this Keeper just fights.
-- **The Keeper's story AI:** list every behaviour the allies need in this
+- **The Keeper's story AI:** list every behavior the allies need in this
   raid, from 04-systems.md section 3a's table for your Keeper, and add any
-  your phase needs. Each is one scripted behaviour, not a smarter bot.
+  your phase needs. Each is one scripted behavior, not a smarter bot.
   Say which already exist on origin/main (the stand-ins' `botInput` in the
   raid's file) and which are new.
 - Everything the raid teaches stays, and the fight sets up the phase: the
@@ -325,7 +325,7 @@ VI: **Wombolder:** Tui đào nguyên cái hầm để chào bạn. Chào. †
 - **Angle:** eye level; low (looking up: big, strong, the Keeper's
   entrance); high (looking down: small, lost); over the shoulder (one
   character looking at another); a tilted frame only for a shock.
-- **Composition:** where each figure sits (left, centre, right; the
+- **Composition:** where each figure sits (left, center, right; the
   thirds), who is in front, and that the speaker faces into the frame
   with room for its bubble. Keep who stands where from panel to panel
   (a character on the left stays on the left in a conversation).

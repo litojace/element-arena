@@ -432,7 +432,7 @@ Draw: Stonewool Vale from the west road, morning. Far: the Coliseum on
 the horizon, small, its gates shut, amber seams in the cliffs either side.
 Middle: the road running east between pale grass and two pines, and a
 round boulder lying right across it. Near: a tuft of grass and a pebble,
-bottom left, framing the shot. You, small, centre left, idle, facing the
+bottom left, framing the shot. You, small, center left, idle, facing the
 boulder. Warm low sun from behind you, long shadows pointing east.
 Motion: camera pans slowly right along the road from you to the boulder
 (4 s, easing out); the far layer barely moves, the near one slides most.

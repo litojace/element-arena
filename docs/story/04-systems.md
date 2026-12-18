@@ -344,7 +344,7 @@ tricks today.
 
 **The story hint.** Beside each raid's `botHint`, a `storyHint` for the
 allies: the one or two teamwork beats the chapter is about, and the
-phase's scripted moves. Each is one behaviour. What exists today is the
+phase's scripted moves. Each is one behavior. What exists today is the
 stand-ins' (`botHint` in each raid's file, origin/main):
 
 | Keeper (id)                 | The stand-ins today                                                                                  | The story hint adds                                                                                                                                                                                   |
@@ -474,7 +474,7 @@ all read the Plaza's constants directly.
    ground painter on 17 Dec): out of `plaza-scene.ts` into `apps/client/src/walk/` come the
    camera and zoom, the touch stick and tap-to-walk, the interact button,
    drawing a walker (sprite, rig, pet, name, bubble), depth-sorted drawing,
-   and the day and night light. The Plaza imports them back. No behaviour
+   and the day and night light. The Plaza imports them back. No behavior
    changes; the Plaza's visual specs are the proof.
 2. **A map type.** `WalkMap` in shared: size, ground areas, paths, props
    (kind, place, options), round obstacles (the Plaza's `PlazaObstacle`),

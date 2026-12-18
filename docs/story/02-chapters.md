@@ -413,7 +413,7 @@ vi: "Lúc Triều Rút" · Keeper: Tidelotl
 - **Arc.** Tidefin wants this done alone and fast, and would rather nobody
   mentioned the family resemblance. It keeps racing ahead and having to
   swim back for the party. Glacelle freezes one flood into a slide and
-  becomes the town's favourite. The quiet beat: Tidelotl, stranded on an
+  becomes the town's favorite. The quiet beat: Tidelotl, stranded on an
   island, small and floppy ("It flops onto the island instead of the
   water", the raid guide's own line): "When the tide's out, everybody
   leaves." Tidefin, who always leaves first, stays: "Tide comes back. So
