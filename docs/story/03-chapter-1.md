@@ -666,7 +666,9 @@ VI: _Chú thích:_ Đêm đó, dưới Đấu Trường, mặt đất ngân đá
 
 #### Panel 17 · medium · high angle, down at the well · 4.5 s
 
-Draw: morning. Pillarfoot's dry well is full to the brim with seawater.
+Draw: morning. Pillarfoot's dry well is full to the brim with seawater
+(the Vale's wells run to the sea: chapter 2 says so, and sends Terradon's
+bottle back the same way).
 A bubble bobs on it, a royal seal on it and a scroll inside. Mayor Plod
 and Wombolder lean over the rim. Near: a dripping bucket.
 Motion: camera tilts down to the bubble (1.5 s); the bubble bobs. 1.6 s:
