@@ -7,15 +7,15 @@ point), in English and in Vietnamese. The strip under each picture says
 what it is.
 
 The code that made them is on a throwaway branch, never to be merged:
-`claude/story-mock-code` (commit `17536cd`), in
+`claude/story-mock-code` (commit `68ed7ed`), in
 `tests/visual/harness/story-*.ts` and `tests/visual/story-mock.spec.ts`.
 
-| Picture                                                                          | Shows                                                               | Drawn by the game                                                                                                                                                                                                                                                                        | New in the mock                                                                                                                                                                  |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [01-comic-panel-en](01-comic-panel-en.webp) · [vi](01-comic-panel-vi.webp)       | One comic page: chapter 1, panels 2 and 3 with the reply choice     | Terradon, Wombolder and "you" (Voltkit) from the battle rig in its own poses (idle, victory, hurt: `animation/rig.ts`); Wombolder's close-up is the game's mood art (happy: `creature-design.ts`); the rocks are the Plaza's (`hub-art/gfx.ts`); Poster's fonts and tokens               | The panel frames, bubbles with their tails, lettered sound, the reply buttons, the page's layout                                                                                 |
-| [02-region-corner-en](02-region-corner-en.webp) · [vi](02-region-corner-vi.webp) | A corner of chapter 1's region: Pillarfoot's square, Stonewool Vale | Houses, pines, rocks from the Plaza's art kit; cobbles, grit and tufts from its ground art; champions from the rig at the Plaza's size; residents from the pets' painter in Shop looks (Gentleman, Cinnamon, Acorn Scout); the Plaza's own coins, gear, clock, Map, Emote, Dash and Jump | The sand ground and the layout; the Humming Pillar, the notice board, the amber; the red Map button, the region's name plate, stars, the quest chip, Talk, the resident's bubble |
-| [03-world-map-en](03-world-map-en.webp) · [vi](03-world-map-vi.webp)             | The world map                                                       | The Raids screen's backdrop and masthead, with its red Back, its tabs and the kit's gold button (real classes: `raid-screen.css`, `play-modes.css`, `kit.css`); the seven Keepers' splash art; their roster colours; Wombolder's and Terradon's avatars                                  | The map itself: stops, trail, the Spire's bands, the chapter card; the colour `--mode-story`                                                                                     |
-| [04-plaza-gate-en](04-plaza-gate-en.webp) · [vi](04-plaza-gate-vi.webp)          | The Plaza's south gate as the Trailhead                             | Everything: it is the real Plaza scene, running, with its HUD                                                                                                                                                                                                                            | The words over the arch (the Photo Spot's own sign recipe, `signWords`), the signpost, and one more spot ("Story")                                                               |
+| Picture                                                                          | Shows                                                               | Drawn by the game                                                                                                                                                                                                                                                                        | New in the mock                                                                                                                                                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01-comic-panel-en](01-comic-panel-en.webp) · [vi](01-comic-panel-vi.webp)       | One comic page: chapter 1, panels 2 and 3 with the reply choice     | Terradon, Wombolder and "you" (Voltkit) from the battle rig in its own poses (idle, victory, hurt: `animation/rig.ts`); Wombolder's close-up is the game's mood art (happy: `creature-design.ts`); the rocks are the Plaza's (`hub-art/gfx.ts`); Poster's fonts and tokens               | The panel frames, bubbles with their tails, lettered sound, the reply buttons, the page's layout                                                                                   |
+| [02-region-corner-en](02-region-corner-en.webp) · [vi](02-region-corner-vi.webp) | A corner of chapter 1's region: Pillarfoot's square, Stonewool Vale | Houses, pines, rocks from the Plaza's art kit; cobbles, grit and tufts from its ground art; champions from the rig at the Plaza's size; residents from the pets' painter in Shop looks (Gentleman, Cinnamon, Acorn Scout); the Plaza's own coins, gear, clock, Map, Emote, Dash and Jump | The sand ground and the layout; the Humming Pillar, the notice board, the amber; the red World button, the region's name plate, stars, the quest chip, Talk, the resident's bubble |
+| [03-world-map-en](03-world-map-en.webp) · [vi](03-world-map-vi.webp)             | The world map                                                       | The Raids screen's backdrop and masthead, with its red Back, its tabs and the kit's gold button (real classes: `raid-screen.css`, `play-modes.css`, `kit.css`); the seven Keepers' splash art; their roster colours; Wombolder's and Terradon's avatars                                  | The map itself: stops, trail, the Spire's bands, the chapter card; the colour `--mode-story`                                                                                       |
+| [04-plaza-gate-en](04-plaza-gate-en.webp) · [vi](04-plaza-gate-vi.webp)          | The Plaza's south gate as the Trailhead                             | Everything: it is the real Plaza scene, running, with its HUD                                                                                                                                                                                                                            | The words over the arch (the Photo Spot's own sign recipe, `signWords`), the signpost, and one more spot ("Story")                                                                 |
 
 ## Design check
 
@@ -24,8 +24,9 @@ How the mocks map to the design rules in CLAUDE.md.
 - **Rule 1, Poster only.** Every new style is under
   `:root[data-ui="poster"]`, in Poster's fonts and tokens.
 - **Rule 2, colour has a meaning.**
-  - Red is leaving: the region's **Map** button (it leaves the region) and
-    the world map's **Back** (the game's own `is-leave`).
+  - Red is leaving: the region's **World** button (it leaves the region
+    for the world map) and the world map's **Back** (the game's own
+    `is-leave`).
   - Gold is what to press, and progress on ink: **Continue**; the star
     counts; the gold edge on Talk and on the quest chip (the Plaza's own
     interact button has that edge).
@@ -39,7 +40,16 @@ How the mocks map to the design rules in CLAUDE.md.
 - **Rule 3, one thing, one colour.** A Keeper's stop wears the colour its
   raid already has. The story itself had no colour: `--mode-story`, a leaf
   green (`#a6e06e`), is proposed for it in 04-systems.md and is the only
-  new colour in the mocks. It is the owner's to accept or change.
+  new colour in the mocks. It is on the world map's rays and on its
+  **Story** tag (the tag was gold in the first render; gold is for
+  Continue, so the tag took the mode's colour). The gate in mock 4 carries
+  no mode colour: its words are drawn by the Photo Spot's own sign recipe.
+  The colour is the owner's to accept or change.
+- **Rule 7, one control for one job.** The region has two maps and each
+  has one button: the red **World** button goes out to the world map; the
+  **Map** icon on the right is the Plaza's own and opens this region's map
+  (where the quests and stage doors are). In the first render both were
+  called Map.
 - **Rule 4, ink boxes dropped.** Lettered sound (KRUMP!, Zzz, mm~), the
   residents' and champions' names in the region, and a stop's star count
   are bare words with an ink edge. Kept: boxes that are controls or panels
@@ -82,7 +92,9 @@ How the mocks map to the design rules in CLAUDE.md.
     with the element's colour as its shadow); the gate's words crossed by
     the lamp string, then hidden under the Plaza's event line; a resident
     hidden behind the Talk button; a stop's name touching the chosen stop's
-    ring.
+    ring; two buttons both called
+    Map; a gold tag that wasn't the main action; Terradon's name sitting
+    nearer the mayor than Terradon (the last three found by the lead).
 
 ## What a mock is not
 

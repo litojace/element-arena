@@ -298,7 +298,7 @@ canvas on a 4 GB Android (docs/performance-sweep-2026-11-25.md, L7). So:
   `WalkMap`).
 - **The region's HUD** (mock 2): the Plaza's, with the Plaza-only pieces
   out (Today, gifts, the album, the Lobby | Plaza switch, chat) and the
-  story's in: a red **Map** button (leaving the region), the region's name
+  story's in: a red **World** button (leaving the region for the world map), the region's name
   plate with its chapter and element, the chapter's stars, the quest chip,
   and **Talk** where the Plaza's interact button sits. Coins, the gear, the
   clock, the region's Map, Emote, Dash and Jump stay where players know
