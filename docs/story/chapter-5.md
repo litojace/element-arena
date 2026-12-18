@@ -338,7 +338,7 @@ refraction lane, and one of them walks to a mirror and hits it until its
 arrow points onward; in the third chapter, with a party, they split two
 ways (`botHint`, `apps/server/src/raid-prismatail.ts`). New for the story:
 
-| Behaviour                                                                                 | Exists on main?      |
+| Behavior                                                                                  | Exists on main?      |
 | ----------------------------------------------------------------------------------------- | -------------------- |
 | Look away on the Glare; leave lance and refraction lanes                                  | yes (`botHint`)      |
 | Turn a mirror that points the wrong way                                                   | yes, one stand-in    |
