@@ -8,11 +8,13 @@
  * night relight) draws the same look, never another picture of it: the
  * relight used to stamp the upright sprite over a body drawn on its rig, so
  * a Runway Model posing on the star showed twice, offset (owner, 19 Dec).
+ * Drawn again part way (an alpha under 1), the look goes through a
+ * FigureStamp: put together whole first, so its parts overlap solid.
  */
 
 import { drawPlazaRig, type PlazaRig } from "./plaza-rig";
 import type { EmotePose } from "./plaza-emote-moves";
-import { placeSprite } from "./plaza-sprite";
+import { placeSprite, spriteRect } from "./plaza-sprite";
 import { PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
 
 /** How a body was drawn in one frame (drawFigure draws it again). */
@@ -57,6 +59,83 @@ export function drawFigure(g: CanvasRenderingContext2D, look: FigureLook) {
       look.sq,
     );
 }
+
+/** Room round the sprite's frame for a rig's pose (a lean, an arm up),
+ *  in sprite widths. */
+const POSE_ROOM = 0.25;
+
+/**
+ * Draws a look part way (alpha under 1) as one picture: the look is put
+ * together at full strength in a scratch canvas, then stamped once. Each
+ * rig part stamped part way by itself let the parts behind show through
+ * those in front (a back piece through the head, the garment through the
+ * tail), so a figure on its rig read see-through.
+ *
+ * The scratch canvas is drawn on the same pixel grid as the canvas it
+ * stamps into (the same transform, moved by whole pixels), so the stamp
+ * lines up with the body under it to the pixel. It is the size of one
+ * figure, kept and reused (it only grows).
+ */
+export function figureStamp() {
+  const scratch = document.createElement("canvas");
+  let q: CanvasRenderingContext2D | null = null;
+  /** Stamp `look` into `g` at `alpha` (g's transform: world to pixels). */
+  function stamp(g: CanvasRenderingContext2D, look: FigureLook, alpha: number) {
+    const m = g.getTransform();
+    // The figure's box in the world, from the feet: the sprite's frame,
+    // mirrored either way, with room for a pose.
+    const r = spriteRect(PLAZA_SPRITE_PX),
+      room = PLAZA_SPRITE_PX * POSE_ROOM,
+      half = Math.max(-r.x, r.x + r.w) + room,
+      top = look.feet + r.y - room,
+      bottom = look.feet + r.y + r.h + room;
+    // That box on the canvas's pixels (any transform: its four corners).
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
+    for (const [wx, wy] of [
+      [look.x - half, top],
+      [look.x + half, top],
+      [look.x - half, bottom],
+      [look.x + half, bottom],
+    ]) {
+      const px = m.a * wx + m.c * wy + m.e,
+        py = m.b * wx + m.d * wy + m.f;
+      x0 = Math.min(x0, px);
+      y0 = Math.min(y0, py);
+      x1 = Math.max(x1, px);
+      y1 = Math.max(y1, py);
+    }
+    const ix = Math.floor(x0),
+      iy = Math.floor(y0),
+      w = Math.ceil(x1) - ix,
+      h = Math.ceil(y1) - iy;
+    if (w <= 0 || h <= 0) return;
+    if (scratch.width < w || scratch.height < h) {
+      scratch.width = Math.max(scratch.width, w);
+      scratch.height = Math.max(scratch.height, h);
+      q = null;
+    }
+    q ??= scratch.getContext("2d");
+    if (!q)
+      throw new Error(
+        `plaza-figure: no 2D context for the relight's scratch canvas (${scratch.width}x${scratch.height})`,
+      );
+    q.setTransform(1, 0, 0, 1, 0, 0);
+    q.globalAlpha = 1;
+    q.clearRect(0, 0, w, h);
+    q.setTransform(m.a, m.b, m.c, m.d, m.e - ix, m.f - iy);
+    drawFigure(q, look);
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = alpha;
+    g.drawImage(scratch, 0, 0, w, h, ix, iy, w, h);
+    g.restore();
+  }
+  return { stamp, canvas: scratch };
+}
+export type FigureStamp = ReturnType<typeof figureStamp>;
 
 /**
  * A sprite `s` px wide with its feet at (x, y). The front art carries its

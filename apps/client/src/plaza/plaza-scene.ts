@@ -95,7 +95,7 @@ import {
   pictureName,
 } from "./plaza-album";
 import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
-import { drawFigure, drawSprite } from "./plaza-figure";
+import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -4989,6 +4989,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (let i = SMOKE.length - 1; i >= 0; i--)
       if (SMOKE[i].t > SMOKE[i].life) SMOKE.splice(i, 1);
   }
+  /** The night relight's stamp: each star put together whole, then lit. */
+  const relight = figureStamp();
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
   function spotRig(time: number) {
@@ -5061,10 +5063,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     });
     g.globalCompositeOperation = "source-over";
     for (const b of [...stars].sort((a, c) => a.y - c.y)) {
-      // (Not drawn this frame: nothing to light.)
-      if (b.look?.time !== time) continue;
-      g.globalAlpha = 0.6 * n;
-      drawFigure(g, b.look);
+      // (Not drawn this frame: nothing to light.) One picture, put
+      // together whole, so the parts of a body on its rig stay solid.
+      if (b.look?.time === time) relight.stamp(g, b.look, 0.6 * n);
     }
     g.restore();
   }
