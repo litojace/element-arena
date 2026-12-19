@@ -20,5 +20,11 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.rockOkay": "…저 바위, 괜찮아요?",
   "story.ch1.opening.itsFine":
     "저건 Terradon이에요. 괜찮아요. 이백 년째 괜찮아요.",
+
+  "story.keeper.holding": "{title} · 버티는 중",
+  "story.line.notLooking": "이제 너를 보고 있지 않아.",
+  "story.line.formsAgain":
+    "그게 그들 위로 떨어진다. 그들이 일어서자, 다시 생겨난다.",
+  "story.line.sitsDown": "Cragmuff가 털썩 앉는다.",
 };
 export default lines;

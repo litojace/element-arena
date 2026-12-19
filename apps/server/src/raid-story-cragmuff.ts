@@ -24,6 +24,7 @@ import {
   type Input,
 } from "../../../packages/shared/src/index.js";
 import { GRUMBLECRAG } from "../../../packages/shared/src/raid.js";
+import { STORY_LINES } from "../../../packages/shared/src/story/lines.js";
 import { raidChargeKind } from "./raid-ai.js";
 import type {
   RaidStoryContext,
@@ -124,11 +125,11 @@ export function holdTheMountain(
     arena.events[arena.events.length - 1].raidRadius = w.radius;
     if (inside.some((p) => p.id === playerId)) {
       ctx.finish(true);
-      arena.raid.message = "Cragmuff sits down.";
+      arena.raid.message = STORY_LINES.sitsDown;
       return;
     }
     if (arena.raid.story) arena.raid.story.tries++;
-    arena.raid.message = "It lands on them. They stand, and it forms again.";
+    arena.raid.message = STORY_LINES.formsAgain;
     nextCircle = arena.time + n.again;
   };
   return {
@@ -136,7 +137,10 @@ export function holdTheMountain(
     begin(ctx) {
       circleAt = undefined;
       nextCircle = undefined;
-      ctx.arena.raid.message = "It isn't looking at you anymore.";
+      ctx.arena.raid.message = STORY_LINES.notLooking;
+      // The fight's closing ring (chapter 3 at peril 3) stops with it: no
+      // warning but the circle (03-chapter-1.md, "It stops").
+      ctx.arena.raid.closingRadius = undefined;
       // The fighting stops: whoever is down gets up (nobody kneels to
       // revive in this phase, and it waits for the player on their feet).
       for (const p of ctx.arena.heroes())
@@ -197,7 +201,15 @@ export function holdTheMountain(
         return { ...still, dx: d.x, dy: d.y };
       }
       // The allies hold still until their moment, then walk in and sit.
-      const out = { ...blankInput(), aimX: input.aimX, aimY: input.aimY };
+      // Once it has landed without the player, they look at them (their
+      // aim turns them: the design's "the second time the allies look at
+      // you").
+      const player = ctx.arena.players.find((p) => p.id === playerId);
+      const look =
+        player && (ctx.arena.raid.story?.tries ?? 0) >= 1
+          ? { aimX: player.x, aimY: player.y }
+          : { aimX: input.aimX, aimY: input.aimY };
+      const out = { ...blankInput(), ...look };
       const due =
         circleAt !== undefined &&
         ctx.arena.time >= circleAt + (n.allyAt[i] ?? 0);

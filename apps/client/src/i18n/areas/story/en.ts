@@ -25,4 +25,10 @@ export const story = {
   "story.ch1.opening.rockOkay": "…Is the rock okay?",
   "story.ch1.opening.itsFine":
     "That's Terradon. It's fine. It's been fine for two hundred years.",
+
+  // The Keeper's phase in a story raid (raid-hud.ts; story/story-lines.ts).
+  "story.keeper.holding": "{title} · HOLDING",
+  "story.line.notLooking": "It isn't looking at you anymore.",
+  "story.line.formsAgain": "It lands on them. They stand, and it forms again.",
+  "story.line.sitsDown": "Cragmuff sits down.",
 };

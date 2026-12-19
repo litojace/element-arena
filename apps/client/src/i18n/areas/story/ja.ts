@@ -17,5 +17,11 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.bringIt": "かかってきな。",
   "story.ch1.opening.rockOkay": "…その岩、大丈夫？",
   "story.ch1.opening.itsFine": "あれはTerradon。平気だよ。二百年ずっと平気。",
+
+  "story.keeper.holding": "{title} · 踏ん張り中",
+  "story.line.notLooking": "もう、きみを見ていない。",
+  "story.line.formsAgain":
+    "それは彼らの上に落ちた。立ち上がると、また形になる。",
+  "story.line.sitsDown": "Cragmuffは座りこんだ。",
 };
 export default lines;

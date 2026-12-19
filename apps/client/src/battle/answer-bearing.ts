@@ -8,6 +8,7 @@ import { outsideView } from "../follow-camera";
 import { setHudHidden, setHudStyle } from "../hud-dom";
 import { reducedMotion } from "../reduced-motion";
 import { underControls, type ControlSides } from "../raid-camera";
+import { keeperAnswer } from "../story/keeper-phase";
 
 /** What the phone's raid camera shows this frame (game px), and what covers it. */
 export interface AnswerViewport {
@@ -42,6 +43,25 @@ export function answerTarget(
     );
   };
   return offScreenAnswer(raid, now, from, seen);
+}
+
+/**
+ * What the answer arrow points at this frame: a story Keeper's circle once
+ * the player has let it land without them (story/keeper-phase.ts), on every
+ * screen; else, on a phone's following camera (`follow`), a court-wide
+ * attack's answer out of sight (answerTarget).
+ */
+export function raidAnswer(
+  raid: RaidState,
+  now: number,
+  from: AnswerSpot,
+  v: AnswerViewport,
+  follow: boolean,
+): AnswerSpot | undefined {
+  return (
+    keeperAnswer(raid, from) ??
+    (follow ? answerTarget(raid, now, from, v) : undefined)
+  );
 }
 
 /**

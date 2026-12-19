@@ -34,6 +34,7 @@ import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
+import { sharePipsLit } from "./story/keeper-phase";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
@@ -89,6 +90,9 @@ import {
   fillLiveCountdown,
   fillLiveNumber,
 } from "./overlay";
+
+/** The highest a Shared Meteor's pips are drawn (world y): above it, off the court. */
+const SHARE_PIPS_TOP = 40;
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -613,11 +617,17 @@ export function drawRaidArena(
             iy + Math.sin(a - 0.5) * 10,
           );
         }
-        // One pip per raider standing in it (up to four).
+        // One pip per raider standing in it (up to four); a story
+        // Keeper's phase circle lights the boss's own too.
+        // Over the circle; inside its bottom edge when over it is off the
+        // court (a story Keeper's circle against the north wall).
+        const lit = sharePipsLit(r, w),
+          over = w.y - w.radius - 16,
+          pipY = over >= SHARE_PIPS_TOP ? over : w.y + w.radius - 22;
         for (let i = 0; i < 4; i++)
-          g.fillStyle(i < (w.sharers ?? 0) ? 0xffd65b : 0x3a3020, 1).fillCircle(
+          g.fillStyle(i < lit ? 0xffd65b : 0x3a3020, 1).fillCircle(
             w.x - 27 + i * 18,
-            w.y - w.radius - 16,
+            pipY,
             6,
           );
       } else if (locked)

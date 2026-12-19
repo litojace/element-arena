@@ -624,6 +624,38 @@ it("plays Hold the Mountain: the Keeper holds, the allies walk in, the player's 
   expect(s.receipts[0]).toMatchObject({ stageId: "c1-t8", stars: 0b111 });
 });
 
+it("in Hold the Mountain, ends the closing ring and turns the allies to the player after a go without them", async () => {
+  const s = await start(TO_T8);
+  const { a, boss, allies } = await keeper(s);
+  // Its last chapter at peril 3 closes a ring round the court.
+  a.raid.phase = 3;
+  s.server.step();
+  until(() => a.raid.closingRadius !== undefined, 5);
+  boss.hp = a.raid.maxHp * 0.06;
+  a.damage(boss, 99999, me(a).id);
+  s.server.step();
+  expect(a.raid.story?.holding).toBe(true);
+  // No warning but the circle: the ring is gone.
+  expect(a.raid.closingRadius).toBeUndefined();
+  Object.assign(me(a), { x: 1400, y: 800 });
+  const facing = (ally: Fighter) => {
+    const want = Math.atan2(me(a).y - ally.y, me(a).x - ally.x);
+    return Math.abs(
+      Math.atan2(Math.sin(ally.angle - want), Math.cos(ally.angle - want)),
+    );
+  };
+  // The first go: they walk in and sit, not yet looking at the player.
+  until(() => a.raid.warnings.some((w) => w.kind === "share"), 15);
+  until(() => (a.raid.story?.tries ?? 0) >= 1, 12);
+  // The next circle: seated again, they look at the player.
+  until(
+    () => (a.raid.warnings.find((w) => w.kind === "share")?.sharers ?? 0) >= 2,
+    12,
+  );
+  s.server.step();
+  for (const ally of allies) expect(facing(ally)).toBeLessThan(0.05);
+});
+
 it("stands a downed player up when the phase begins", async () => {
   const s = await start(TO_T8);
   const { a, boss } = await keeper(s);

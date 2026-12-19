@@ -1,0 +1,248 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Locale } from "../../apps/client/src/i18n/all";
+import {
+  createRoom,
+  exposeBattleGame,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  snap,
+} from "./helpers";
+import { expectNoFontFallback } from "./font-fallback";
+import { expectMarksWhole } from "./marks-cut";
+import { ISLAND, setInsets } from "./ui-measure";
+
+/*
+ * Chapter 1's Keeper phase, "Hold the Mountain" (story/keeper-phase.ts),
+ * in the real raid scene, on the real story room: the server's Keeper
+ * stage (c1-t8) runs in the page (harness/story-keeper-demo.ts). Cragmuff
+ * holds at the north wall, its bar reads HOLDING, the allies sit in the
+ * circle (three pips lit: theirs and the boss's own), and after two goes
+ * without you the green answer arrow points at it, on every screen.
+ */
+const SIZES = [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  { name: "844x390", width: 844, height: 390, phone: true },
+  { name: "852x393", width: 852, height: 393, phone: true, island: true },
+  { name: "desktop", width: 1440, height: 900, phone: false },
+];
+/** Where you stand, out of the circle: the court's south-east. */
+const AWAY = { x: 1250, y: 700 };
+/** What each language's bar and callout read (i18n/areas/story). */
+const READS: Record<string, { holding: string; again: string }> = {
+  es: {
+    holding: "AGUANTANDO",
+    again: "Les cae encima. Se levantan, y se vuelve a formar.",
+  },
+  vi: {
+    holding: "ĐANG GỒNG",
+    again: "Nó rơi trúng tụi họ. Tụi họ đứng dậy, và nó lại tụ lên.",
+  },
+  en: {
+    holding: "HOLDING",
+    again: "It lands on them. They stand, and it forms again.",
+  },
+};
+
+/** The raid scene, then the Keeper's story room in its place. */
+async function openKeeper(
+  page: Page,
+  size: (typeof SIZES)[number],
+  lang: Locale,
+) {
+  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+  await exposeBattleGame(page, "__keeperGame");
+  const errors = await openHub(page);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__room("raid", { boss: "grumblecrag" });
+    // The harness starts the raid already in play, where the server
+    // refuses the Lobby fighter the client sends on entering ("browse").
+    const reply = w.__reply;
+    w.__reply = (ev: string, data: unknown) =>
+      ev === "browse" ? { ok: true } : reply(ev, data);
+  });
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  if (size.island) await setInsets(page, ISLAND);
+  await page.evaluate(async () => {
+    const w = window as any;
+    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
+    w.__keeper = createStoryKeeperDemo((w.__raidArena?.serial ?? 0) + 1000);
+    w.__keeper.snapshot();
+  });
+  return errors;
+}
+
+/** Run the room on, a few drawn frames after. */
+async function run(page: Page, seconds: number, at?: { x: number; y: number }) {
+  await page.evaluate(
+    ([seconds, at]) => (window as any).__keeper.step(seconds, at),
+    [seconds, at] as const,
+  );
+  await page.waitForTimeout(300);
+}
+
+/** Into the phase, then `goes` landings without you, the next circle up with both allies in it. */
+async function toGoes(page: Page, goes: number) {
+  await page.evaluate(() => (window as any).__keeper.hold());
+  const state = () =>
+    page.evaluate(() => {
+      const a = (window as any).__keeper.arena;
+      const w = a.raid.warnings.find((q: any) => q.kind === "share");
+      return {
+        tries: a.raid.story?.tries ?? 0,
+        circle: !!w,
+        sharers: w?.sharers ?? 0,
+        holding: !!a.raid.story?.holding,
+      };
+    });
+  expect((await state()).holding).toBe(true);
+  for (let i = 0; i < 400; i++) {
+    const s = await state();
+    if (s.tries >= goes && s.circle && s.sharers >= 2) break;
+    await page.evaluate((at) => (window as any).__keeper.step(0.25, at), AWAY);
+  }
+  const s = await state();
+  expect(s).toMatchObject({ tries: goes, circle: true, sharers: 2 });
+  await run(page, 0.1, AWAY);
+}
+
+/** What the HUD and the arrow show. */
+function reads(page: Page) {
+  return page.evaluate(() => {
+    const text = (sel: string) =>
+      document.querySelector<HTMLElement>(sel)?.textContent ?? "";
+    const cue = document.querySelector<HTMLElement>('[data-hud="cue"]');
+    const mark = document.querySelector<HTMLElement>(".answer-bearing");
+    return {
+      title: text('[data-hud="title"]'),
+      cue: cue?.textContent ?? "",
+      cueCut: cue ? cue.scrollWidth > cue.clientWidth + 1 : true,
+      arrow: mark
+        ? {
+            shown: !mark.hidden,
+            opacity: Number(getComputedStyle(mark).opacity),
+            color: getComputedStyle(mark.querySelector("span")!, "::before")
+              .borderLeftColor,
+          }
+        : null,
+    };
+  });
+}
+
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`Hold the Mountain: HOLDING, the pips and the answer arrow (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openKeeper(page, size, lang);
+        // One go without you: no arrow yet (the allies look at you).
+        await toGoes(page, 1);
+        let r = await reads(page);
+        expect(r.title).toContain(READS[lang].holding);
+        expect(r.cue).toBe(READS[lang].again);
+        expect(r.arrow?.shown ?? false).toBe(false);
+        await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
+        // Two goes: the green arrow points at the circle, on every screen.
+        await toGoes(page, 2);
+        await expect
+          .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
+          .toBe(1);
+        r = await reads(page);
+        expect(r.arrow).toMatchObject({
+          shown: true,
+          color: "rgb(62, 224, 122)",
+        });
+        expect(r.cueCut).toBe(false);
+        await expectMarksWhole(page, `story-keeper-2-${lang}-${size.name}`);
+        await expectNoFontFallback(
+          page,
+          `story-keeper-2-${lang}-${size.name}`,
+          {
+            root: "#raid-hud",
+          },
+        );
+        await snap(page, info, `story-keeper-2-${lang}-${size.name}`);
+        // You walk in: the arrow fades, it lands split four ways, and the
+        // stage is won.
+        await page.evaluate(() => {
+          const k = (window as any).__keeper,
+            boss = k.arena.boss();
+          Object.assign(k.me, { x: boss.x, y: boss.y + 120 });
+          k.snapshot();
+        });
+        await expect
+          .poll(async () => (await reads(page)).arrow?.shown ?? false)
+          .toBe(false);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+// The landing's dust, with and without Reduce motion (no shake; the dust a
+// still frame that fades): a landing without you, so the fight goes on.
+for (const reduced of [false, true])
+  test(`Hold the Mountain: the dust when it lands${reduced ? " (Reduce motion)" : ""}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: reduced ? "reduce" : "no-preference",
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openKeeper(page, SIZES[1], "en");
+      const tag = reduced ? "reduced" : "motion";
+      // It braces against the wall (its first circle forms): dust falls.
+      await page.evaluate(() => (window as any).__keeper.hold());
+      for (let i = 0; i < 40; i++) {
+        const formed = await page.evaluate(() =>
+          (window as any).__keeper.arena.raid.warnings.some(
+            (w: any) => w.kind === "share",
+          ),
+        );
+        if (formed) break;
+        await page.evaluate(
+          (at) => (window as any).__keeper.step(0.25, at),
+          AWAY,
+        );
+      }
+      await page.waitForTimeout(1000);
+      await snap(page, info, `story-keeper-hold-dust-${tag}`);
+      await toGoes(page, 0);
+      // Run on to just after it lands on them (you stay out).
+      await page.evaluate((at) => {
+        const k = (window as any).__keeper,
+          a = k.arena;
+        for (let i = 0; i < 900 && (a.raid.story?.tries ?? 0) < 1; i++)
+          k.step(1 / 30, at);
+      }, AWAY);
+      await page.waitForTimeout(350);
+      await snap(page, info, `story-keeper-landing-${tag}`);
+      await page.waitForTimeout(600);
+      await snap(page, info, `story-keeper-landing-${tag}-later`);
+      // Faded out: the dust is gone a while after.
+      await page.waitForTimeout(1500);
+      await snap(page, info, `story-keeper-landing-${tag}-gone`);
+      expect(
+        await page.evaluate(() => (window as any).__keeper.arena.phase),
+      ).toBe("playing");
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
