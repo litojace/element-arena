@@ -159,7 +159,7 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 80, bottom: 9, height: 34 },
+              spot: { x: 80, bottom: 12, height: 31 },
               // Knocked a step back: surprised, not hurt (big eyes).
               beats: [{ at: 600, pose: "hurt" }],
               moods: [{ at: 600, mood: "focus" }],

@@ -324,6 +324,40 @@ function comicProblems(page: Page, inset: Insets | undefined) {
               `sound under a bubble: ${words(sfx)} (${Math.round(Math.min(a.right, d.right) - Math.max(a.left, d.left))}x${Math.round(Math.min(a.bottom, d.bottom) - Math.max(a.top, d.top))} of ${Math.round(a.width)}x${Math.round(a.height)})`,
             );
         }
+      // "You" under your fighter: its top clear of the feet, and over the
+      // live figures' canvas, which would cover a capital's mark (Spanish
+      // "TÚ" read "TU", 19 Dec).
+      for (const tag of panel.querySelectorAll<HTMLElement>(".sc-you")) {
+        const fig = panel.querySelector<HTMLCanvasElement>(
+          '.sc-actor[data-who="you"]',
+        );
+        if (fig) {
+          // The painted feet: the last row with solid pixels.
+          const { width, height } = fig;
+          const px = fig
+            .getContext("2d")!
+            .getImageData(0, 0, width, height).data;
+          let last = height - 1;
+          rows: for (; last > 0; last--)
+            for (let x = 0; x < width; x++)
+              if (px[(last * width + x) * 4 + 3] >= 200) break rows;
+          const box = R(fig);
+          const feet = box.top + (box.height * (last + 1)) / height;
+          if (R(tag).top < feet + 3)
+            out.push(
+              `"${words(tag)}" touches your fighter's feet (${Math.round(R(tag).top - feet)} px)`,
+            );
+        }
+        const live = panel.querySelector<HTMLElement>(".sc-live");
+        if (
+          live &&
+          !(
+            Number(getComputedStyle(tag).zIndex) >
+            (Number(getComputedStyle(live).zIndex) || 0)
+          )
+        )
+          out.push(`"${words(tag)}" is under the live figures`);
+      }
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
         if (!within(R(c), box))
           out.push(`words leave their panel: ${words(c)}`);

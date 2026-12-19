@@ -358,6 +358,12 @@
   text-align: center;
 }
 :root[data-ui="poster"] .story-comic .sc-you {
+  /* Its line box (1.3em) ends 8px under its fighter's feet, and at least
+     4.5% off the panel's foot (a camera's 1.08 zoom pushes the foot ~4%
+     further out); over the live figures' canvas, which would cover the
+     mark on a capital (Spanish "TÚ" read "TU"; owner's LEAD, 19 Dec). */
+  bottom: max(4.5%, calc(var(--feet, 0%) - 1.3em - 8px));
+  z-index: 1;
   translate: -50% 0;
   color: var(--paper);
   text-shadow: var(--bare-word-edge);

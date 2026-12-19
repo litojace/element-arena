@@ -100,8 +100,9 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   if (a.tag) {
     const tag = el("span", "sc-you", {
       left: `${a.spot.x}%`,
-      // Clear of the panel's foot even when the camera zooms in.
-      bottom: `${Math.max(4, a.spot.bottom - 8)}%`,
+      // Its top a fixed gap under the feet (story.css), so a mark over a
+      // capital (Spanish "TÚ") never meets them.
+      "--feet": `${a.spot.bottom}%`,
       // Once its fighter has walked in.
       "--at": `${a.walkIn?.ms ?? 0}ms`,
     });
