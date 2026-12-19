@@ -94,7 +94,8 @@ import {
   photoDay,
   pictureName,
 } from "./plaza-album";
-import { bakeSprite, bakeView, placeSprite, cardSprite } from "./plaza-sprite";
+import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
+import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -4383,32 +4384,23 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawSprite(g, sp, tr.x, tr.y - tr.z, s, b.face, 0, 0);
     }
     g.globalAlpha = 1;
-    if (move) {
-      // A pair steps toward each other (drawn only: where they stand
-      // doesn't change), so a hug reaches and a high five meets.
-      const step = move.step * b.face;
-      drawPlazaRig(
-        g,
-        b.rig as PlazaRig,
-        move.pose,
-        b.x + step,
-        b.y - b.z - bob,
-        s,
-        PLAZA_SPRITE_TOP,
-        b.face,
-      );
-    } else if (gait)
-      drawPlazaRig(
-        g,
-        gait.rig,
-        gait.pose,
-        b.x,
-        b.y - b.z - bob,
-        s,
-        PLAZA_SPRITE_TOP,
-        b.face,
-      );
-    else drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
+    // The body itself, kept for whatever draws it again this frame (the
+    // runway's night relight). A pair steps toward each other (drawn only:
+    // where they stand doesn't change), so a hug reaches and a high five
+    // meets.
+    b.look = {
+      time,
+      sprite: sp,
+      rig: move
+        ? { rig: b.rig as PlazaRig, pose: move.pose }
+        : gait && { rig: gait.rig, pose: gait.pose },
+      x: b.x + (move ? move.step * b.face : 0),
+      feet: b.y - b.z - bob,
+      face: b.face,
+      rot,
+      sq,
+    };
+    drawFigure(g, b.look);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -4606,26 +4598,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.gaitPose ?? restPose(),
     );
     return { rig, pose: b.gaitPose };
-  }
-  // The front art carries its tail, lantern or staff on its right side, so
-  // as drawn it reads as walking left: mirror it to walk right (it was
-  // mirrored to walk left, and everyone seemed to walk backwards).
-  function drawSprite(
-    g: CanvasRenderingContext2D,
-    im: CanvasImageSource,
-    x: number,
-    y: number,
-    s: number,
-    face: number,
-    rot: number,
-    sq: number,
-  ) {
-    g.save();
-    g.translate(x, y);
-    if (rot) g.rotate(rot);
-    g.scale((face > 0 ? -1 : 1) * (1 + sq), 1 - sq);
-    placeSprite(g, im, s);
-    g.restore();
   }
   function drawBall(g: CanvasRenderingContext2D) {
     if (ball.lock > 0 && ball.lock < 1.3) return;
@@ -5017,6 +4989,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (let i = SMOKE.length - 1; i >= 0; i--)
       if (SMOKE[i].t > SMOKE[i].life) SMOKE.splice(i, 1);
   }
+  /** The night relight's stamp: each star put together whole, then lit. */
+  const relight = figureStamp();
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
   function spotRig(time: number) {
@@ -5060,8 +5034,9 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** After the night grading: the spotlights shine (they were drawn with
    *  everything else and darkened with it), and whoever stands in one is
-   *  lit — their sprite again over the darkened one, part way to daylight,
-   *  so they read clearly without glaring. */
+   *  lit — the body as drawn this frame (its `look`: sprite or rig, posed)
+   *  again over the darkened one, part way to daylight, so they read
+   *  clearly without glaring. */
   function drawSpotlightsNight(
     g: CanvasRenderingContext2D,
     time: number,
@@ -5088,11 +5063,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     });
     g.globalCompositeOperation = "source-over";
     for (const b of [...stars].sort((a, c) => a.y - c.y)) {
-      const sp = spriteOf(b);
-      if (!sp) continue;
-      const { bob, rot, sq } = bodyPose(b, time);
-      g.globalAlpha = 0.6 * n;
-      drawSprite(g, sp, b.x, b.y - b.z - bob, 84, b.face, rot, sq);
+      // (Not drawn this frame: nothing to light.) One picture, put
+      // together whole, so the parts of a body on its rig stay solid.
+      if (b.look?.time === time) relight.stamp(g, b.look, 0.6 * n);
     }
     g.restore();
   }

@@ -10,6 +10,7 @@ import type { SkinLook } from "../creature-design";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { PlazaTitleArt } from "./plaza-title-art";
 import type { BakedSprite } from "./plaza-sprite";
+import type { FigureLook } from "./plaza-figure";
 import type { petFor } from "./plaza-pets";
 import type { PLAZA_PAIR_EMOTES } from "../../../../packages/shared/src/plaza";
 
@@ -151,6 +152,8 @@ export interface Figure extends PlazaViewState, Wearer {
   pose?: EmotePose;
   gaitPose?: EmotePose;
   rigStep?: number;
+  /** How the body itself was last drawn, and in which frame (plaza-figure.ts). */
+  look?: FigureLook;
   bobT?: number;
   breathPh?: number;
   wWalk?: number;
