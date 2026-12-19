@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
+import { holdRequests } from "./hold-requests";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /**
@@ -27,6 +28,41 @@ const SIZES = [
   { name: "852x393-island", width: 852, height: 393, phone: true },
 ];
 const art = "#lobby-fighter-art";
+
+/**
+ * The still fighter has stepped aside for the live rig (no double fighter).
+ *
+ * A rig that is ready only after the still has shown (past ARRIVE_MS, as on
+ * a slow phone or runner) first fades in over it, and the still stays drawn
+ * under the canvas until that fade is over (`.is-swapping`: lobby-screen.ts
+ * swapToRig, at least REVEAL_FRAMES frames; battle-cover.spec.ts checks its
+ * frames). Read once, right after "is-ready", the still was "visible" in
+ * the middle of that fade whenever the rig came about when the startup
+ * curtain lifted (the issue #1478, 19 Dec 2026; first tries of main's full
+ * runs 50418974866 and 50455906926 before it). So this waits for the fade
+ * to end, then judges that same reading: ready, no fade, the still hidden.
+ */
+async function stillSteppedAside(page: Page) {
+  const read = () =>
+    page.evaluate((s) => {
+      const stage = document.querySelector(s)!;
+      return {
+        ready: stage.classList.contains("is-ready"),
+        swapping: stage.classList.contains("is-swapping"),
+        still: getComputedStyle(stage.querySelector(".fighter-character")!)
+          .visibility,
+      };
+    }, art);
+  let seen = await read();
+  await expect
+    .poll(async () => (seen = await read()).swapping, {
+      timeout: 20_000,
+      message:
+        "the rig's fade over the still fighter (is-swapping) never ended",
+    })
+    .toBe(false);
+  expect(seen).toEqual({ ready: true, swapping: false, still: "hidden" });
+}
 
 for (const size of SIZES)
   test(`the Lobby fighter is the live rig, sized like its artwork, at ${size.name}`, async ({
@@ -102,14 +138,7 @@ for (const size of SIZES)
       expect([fx, fw, fh]).toEqual([-20, 240, 250]);
       expect(fy + 40).toBeCloseTo(boxes.ground - (0.9307 * 202 - 12), 2);
       // The still fighter steps aside once the rig is drawn (no double fighter).
-      expect(
-        await page.evaluate(
-          (s) =>
-            getComputedStyle(document.querySelector(`${s} .fighter-character`)!)
-              .visibility,
-          art,
-        ),
-      ).toBe("hidden");
+      await stillSteppedAside(page);
       // No empty band above the fighter: the party row takes the stage's
       // free height, and the fighter grows until the row's height, the room
       // beside a seat's width on each side (36% of the fighter: the INVITE
@@ -218,6 +247,49 @@ for (const size of SIZES)
       await context.close();
     }
   });
+
+// The rig can be ready only after the startup curtain has lifted (a slow
+// phone; CI's runners now and then: the issue #1478). The still fighter
+// shows meanwhile, the rig fades in over it, and only then does the still
+// step aside: never a double fighter left standing, and never a still read
+// as gone while the fade is still on it.
+test("a rig ready only after the curtain lifted fades in over the still fighter, which then steps aside", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  // The live rig can't load until released.
+  const release = await holdRequests(page, /\/shop-preview\.ts/);
+  // Whether the Lobby faded the rig in over the still (.is-swapping).
+  await page.addInitScript(() => {
+    const w = window as unknown as { __swapSeen: boolean };
+    w.__swapSeen = false;
+    new MutationObserver(() => {
+      if (document.querySelector("#lobby-fighter-art.is-swapping"))
+        w.__swapSeen = true;
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  });
+  const errors = await openLobby(page);
+  const stage = page.locator(art);
+  // The curtain has lifted on the still artwork: past ARRIVE_MS it no
+  // longer waits hidden for the rig.
+  await expect(stage).not.toHaveClass(/is-arriving/, { timeout: 10_000 });
+  await expect(stage).not.toHaveClass(/is-ready/);
+  await expect(stage.locator(".fighter-character").first()).toBeVisible();
+  release();
+  await expect(stage).toHaveClass(/is-ready/, { timeout: 30_000 });
+  await stillSteppedAside(page);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __swapSeen: boolean }).__swapSeen,
+    ),
+  ).toBe(true);
+  expect(await stage.locator(":scope > canvas").count()).toBe(1);
+  expect(errors).toEqual([]);
+});
 
 // Party members as the server sends them: the skin saved on their champion
 // and their raid look, read from their own accounts.
