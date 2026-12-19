@@ -32,19 +32,34 @@ function painted(name: string, p: ScenePicture) {
   return canvas;
 }
 
-/** `source` blurred by `blur` px and kept at SOFT_SCALE of its size. */
+/**
+ * `source` blurred by `blur` px and kept at SOFT_SCALE of its size. Its
+ * edge pixels are first stretched out past each side, so the blur takes
+ * in more of the same and the picture keeps its edges solid (blurred with
+ * nothing beyond, a layer's sides and foot went see-through).
+ */
 function soft(source: HTMLCanvasElement, blur: number, opaque: boolean) {
   const w = Math.round(source.width * SOFT_SCALE),
     h = Math.round(source.height * SOFT_SCALE);
+  const pad = Math.ceil(blur * 3);
+  const W = source.width,
+    H = source.height;
+  const big = canvasFor(W + pad * 2, H + pad * 2, opaque);
+  const b = big.c;
+  b.drawImage(source, pad, pad);
+  // Left, right and foot: the edge column or row stretched over the pad.
+  b.drawImage(source, 0, 0, 1, H, 0, pad, pad, H);
+  b.drawImage(source, W - 1, 0, 1, H, W + pad, pad, pad, H);
+  b.drawImage(source, 0, H - 1, W, 1, pad, H + pad, W, pad);
+  b.drawImage(source, 0, 0, W, 1, pad, 0, W, pad);
+  const blurred = canvasFor(W, H, opaque);
+  blurred.c.filter = `blur(${blur}px)`;
+  blurred.c.drawImage(big.canvas, -pad, -pad);
+  blurred.c.filter = "none";
   const { canvas, c } = canvasFor(w, h, opaque);
-  // Blur at full size (no hard edge at the borders: the picture is drawn
-  // again past them), then scale down.
-  const big = canvasFor(source.width, source.height, opaque);
-  big.c.filter = `blur(${blur}px)`;
-  big.c.drawImage(source, 0, 0);
-  big.c.filter = "none";
-  c.drawImage(big.canvas, 0, 0, w, h);
+  c.drawImage(blurred.canvas, 0, 0, w, h);
   big.canvas.width = big.canvas.height = 0;
+  blurred.canvas.width = blurred.canvas.height = 0;
   return canvas;
 }
 

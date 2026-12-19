@@ -322,7 +322,7 @@ export function verge(c: Ctx) {
 }
 
 /** The near tuft's picture size (anchored to the panel's left foot). */
-export const NEAR_SIZE = { w: 640, h: 900 } as const;
+export const NEAR_SIZE = { w: 800, h: 900 } as const;
 
 /**
  * Near: a big tuft of woolly grass, a few seed heads and flowers, bottom
@@ -333,7 +333,9 @@ export const NEAR_SIZE = { w: 640, h: 900 } as const;
 export function nearTuft(c: Ctx) {
   const r = rng(7);
   const foot = NEAR_SIZE.h + 6;
-  const x0 = 60;
+  // In from the picture's left edge by more than any blade leans, so no
+  // blade is cut by it when the camera slides the near layer.
+  const x0 = 150;
   const blade = (
     x: number,
     len: number,

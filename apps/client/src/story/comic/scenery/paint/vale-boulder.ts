@@ -113,23 +113,27 @@ export function boulder(c: Ctx) {
     w = x1 - x0,
     h = y1 - y0;
   const r = rng(BOULDER_ROCK.seed);
-  // Its shade on the ground, long and east.
+  // Its shade on the ground, long and east, ending well inside the
+  // picture (its blur too), so no edge of the picture shows.
+  const blur = h * 0.04;
+  const east = x1 + (c.canvas.width - x1) * 0.8 - blur * 2;
+  const west = x0 + w * 0.3;
   castShade(
     c,
-    (s) => {
-      s.beginPath();
-      s.ellipse(
-        cx + w * 0.32,
+    (g) => {
+      g.beginPath();
+      g.ellipse(
+        (west + east) / 2,
         y1 - h * 0.02,
-        w * 0.58,
-        h * 0.09,
+        (east - west) / 2,
+        h * 0.08,
         0,
         0,
         Math.PI * 2,
       );
-      s.fill();
+      g.fill();
     },
-    h * 0.05,
+    blur,
   );
   // The stone, painted on a picture of its own, then cut to its mask.
   const stone = document.createElement("canvas");
@@ -145,6 +149,8 @@ export function boulder(c: Ctx) {
     // The east face, turned away: a soft turn, not a cut.
     const edge = 0.15 + (fbm(y / 40, 0, 32, 2) - 0.5) * 0.25;
     light -= 0.3 * clamp01((u - edge) / 0.3);
+    // Darker toward the ground, where the light can't reach under it.
+    light -= clamp01((v - 0.78) / 0.22) * 0.25;
     let col = tone(mix(VALE.pebble, VALE.stone, 0.25), light);
     // Grit and pores.
     col = tone(col, (fbm(x / 3.5, y / 3.5, 33, 2) - 0.5) * 0.28);

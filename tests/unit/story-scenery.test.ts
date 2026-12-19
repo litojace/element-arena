@@ -14,7 +14,13 @@ import {
   SOFT_PICTURES,
   VALE_PICTURES,
 } from "../../apps/client/src/story/comic/scenery/paint/vale";
-import { BACKDROP_PIECES } from "../../apps/client/src/story/comic/comic-backdrops";
+import {
+  BACKDROP_PIECES,
+  propPicturesFor,
+} from "../../apps/client/src/story/comic/comic-backdrops";
+import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
+import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
 // shipped as pictures (docs/story-scenery.md), as the dens are: painting it
@@ -60,6 +66,20 @@ describe("the story comic's painted scenery", () => {
             painted.has(piece.picture),
             `${backdrop}: ${piece.picture}`,
           ).toBe(true);
+  });
+
+  it("paints the boulder the opening's panels place, at the rock's height", () => {
+    for (const name of Object.values(PAINTED_ROCKS))
+      expect(Object.keys(VALE_PICTURES), name).toContain(name);
+    // Every rock chapter 1's opening places has its painted picture.
+    const rocks = CHAPTER_1_OPENING.pages.flatMap((p) =>
+      p.panels.flatMap((panel) => panel.props ?? []),
+    );
+    expect(rocks.length).toBeGreaterThan(0);
+    expect(propPicturesFor(CHAPTER_1_OPENING)).toHaveLength(rocks.length);
+    // As tall as the kit's sprite it replaces (GFX.rock(7, 90): 72 units),
+    // so a panel's spot.height gives the stone the same size.
+    expect(BOULDER_SIZE.h / 5).toBe(90 * 0.8);
   });
 
   it("draws every line with the dens' pen (INK_LINE)", () => {

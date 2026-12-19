@@ -30,9 +30,11 @@
   height: 50%;
   object-position: 50% 0;
 }
-/* What frames the shot from the panel's left foot (the near tuft). */
+/* What frames the shot from the panel's left foot (the near tuft): a
+   little past the edge, so the camera sliding the near layer never shows
+   the picture's own edge. */
 :root[data-ui="poster"] .story-comic .sc-scene.is-left {
-  left: 0;
+  left: -3%;
 }
 /* A few birds, small and high, a little left of the middle. */
 :root[data-ui="poster"] .story-comic .sc-scene.is-flock {

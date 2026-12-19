@@ -70,7 +70,11 @@ function buildLayer(comic: Comic, stage: ComicStage) {
     );
     node.append(
       ...page.panels.map((panel, i) =>
-        buildPanel(panel, { pose: (a) => stage.still(a) }, i),
+        buildPanel(
+          panel,
+          { pose: (a) => stage.still(a), prop: (rock) => stage.prop(rock) },
+          i,
+        ),
       ),
     );
     box.append(node);

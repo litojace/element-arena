@@ -34,6 +34,11 @@ import type {
 export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
   pose(actor: ComicActor): HTMLCanvasElement | undefined;
+  /**
+   * A rock's picture painted in the scenery's look (scenery/props.ts), or
+   * undefined: the art kit's sprite stands instead.
+   */
+  prop?(rock: number): HTMLCanvasElement | undefined;
 }
 
 /** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
@@ -178,7 +183,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const p of panel.props ?? [])
     shot.append(
       placed(
-        GFX.rock(p.rock, ROCK_UNITS).c,
+        cast.prop?.(p.rock) ?? GFX.rock(p.rock, ROCK_UNITS).c,
         p.soft ? "sc-prop is-soft" : "sc-prop",
         p.spot,
         p.tilt,

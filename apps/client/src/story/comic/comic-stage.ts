@@ -63,6 +63,9 @@ export class ComicStage {
     private readonly scenery: ReadonlyMap<string, HTMLImageElement>,
   ) {}
 
+  /** Painted rocks drawn as canvases for the panels, by rock (prop()). */
+  private readonly props = new Map<number, HTMLCanvasElement>();
+
   /** Whether panels play their live rigs. */
   get live() {
     return !!this.rigs;
@@ -111,9 +114,23 @@ export class ComicStage {
     return this.stills.get(poseKey(orderFor(a, this.you)))?.canvas;
   }
 
-  /** A panel rock's painted picture (scenery/props.ts), if it has one. */
-  prop(rock: number): HTMLImageElement | undefined {
-    return paintedRock(rock, this.scenery);
+  /**
+   * A panel rock's painted picture (scenery/props.ts) as a canvas, if it
+   * has one: a panel copies it where the rock stands (comic-panel.ts
+   * placed), as it does the kit's sprite. Drawn from the decoded picture
+   * once, when first asked.
+   */
+  prop(rock: number): HTMLCanvasElement | undefined {
+    const known = this.props.get(rock);
+    if (known) return known;
+    const picture = paintedRock(rock, this.scenery);
+    if (!picture) return undefined;
+    const canvas = document.createElement("canvas");
+    canvas.width = picture.naturalWidth;
+    canvas.height = picture.naturalHeight;
+    canvas.getContext("2d")?.drawImage(picture, 0, 0);
+    this.props.set(rock, canvas);
+    return canvas;
   }
 
   /**
@@ -163,5 +180,7 @@ export class ComicStage {
     this.rigs?.destroy();
     for (const p of this.stills.values()) p.canvas.width = p.canvas.height = 0;
     this.stills.clear();
+    for (const c of this.props.values()) c.width = c.height = 0;
+    this.props.clear();
   }
 }
