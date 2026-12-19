@@ -1,3 +1,4 @@
+import { dismissToast } from "../app/toast";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
@@ -676,6 +677,7 @@ function syncPlaza(want: boolean, hub = want) {
       );
     },
     toast,
+    dismissToast,
     onCoins: () => void accountsUI().loadEconomy(),
     onClose: (failed) => {
       plaza = undefined;
