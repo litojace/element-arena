@@ -99,7 +99,7 @@ Now (`apps/client/src/court-paint/`):
   between its parts, and returns the picture's drawing. The battle runs a
   part a frame, then draws the picture in one step: the same canvas calls
   in the same order as painting it in one go (`finish`, which every other
-  caller uses), so the pixels are the same on any browser. Done so far:
+  caller uses), so the picture is the one painted in one go. Done so far:
   Sandstorm Canyon's floor (its sand's texels, about half its time) and the
   Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel and
   shade).
@@ -110,6 +110,9 @@ Now (`apps/client/src/court-paint/`):
   likely, on some phones). `court-paint-pixels.spec.ts` checks that a
   picture's steps before its last make no canvas call, and attaches the
   shown, expected and diff pictures to a test that finds one different.
+- **The same to the bit, checked in memory.** That difference comes from
+  the GPU (see "Two GPU paintings are not the same to the bit", below), so
+  the pixel test draws every canvas in memory.
 - **Not in a worker.** A worker would paint on an OffscreenCanvas, which
   never antialiases a clip (Chromium reads that setting only for a page's
   canvas), and the painters clip hundreds of times: slab, snow-cap and
@@ -126,6 +129,53 @@ court shows; `court-paint-pixels.spec.ts` that every picture is the same to
 the bit as its painter's, also on a 1 ms budget at a 6x CPU throttle (each
 picture painted and added in frames of its own); `battle-cover.spec.ts`
 that a briefing whose court stops painting lets "I'm ready" go in seconds.
+
+### Two GPU paintings are not the same to the bit
+
+Found on 18 Dec 2026, when `court-paint-pixels.spec.ts` turned main red
+(the issue #1447): Tide Pools' surround read back from the battle differed
+from the same painting made a moment later by 18,701 bytes, then 19,458 on
+the retry, of its 6.7 million. The game was right both times; the browser
+is why.
+
+- **CI's Chromium draws a 2D canvas on its emulated GPU** (it reports
+  "2d_canvas: enabled"; the cloud container's reports "software only" with
+  the same flags, so nothing differs there). Most phones draw on the GPU
+  too.
+- **On the GPU, the same canvas calls don't always give the same pixels.**
+  The browser queues a canvas's drawing and sends it to the GPU when it
+  sees fit, and where the picture's drawing is cut changes how small
+  shapes are anti-aliased, by one level. Measured on CI by forcing the
+  queue out part way through Tide Pools' surround (10,436 fills and 1,722
+  strokes, most of them small: reeds, willow twigs, lily pads): every 4,000
+  draws, 24,356 bytes change, 17,434 of the 17,491 pixels by one level,
+  along thin strokes; every 40 draws, 48,531. Left alone, two paintings of
+  the Coliseum's surround, one right after the other, came out 3 bytes
+  apart. To the eye they are one picture.
+- **What moves the cut is the page itself.** A big picture's drawing
+  reaches the browser's GPU process in parts. When the page's own raster
+  (the tiles of the HTML over the game: the loading screen, the HUD) is
+  scheduled between two parts, it flushes the GPU's drawing, and the
+  picture's is cut there. Seen in browser traces in the cloud container
+  (Chromium 158 with its GPU switched on): of 4 paintings of Tide Pools'
+  surround in a battle, 2 were cut that way, after 9,830 and 9,909 of the
+  picture's 12,478 draws, and each came out its own picture; the 2 that
+  went through in one piece matched a fresh painting to the bit. Nothing
+  in the game can keep the page's raster out of a picture's drawing.
+- **In memory they do.** With every 2D canvas of the page drawn in memory
+  (`willReadFrequently`), the picture from the battle, its fresh painting
+  and the paintings with the queue forced out every 40 to 4,000 draws are
+  the same to the bit, on CI and here, GPU on or off. (Forced out after
+  every single draw, one byte changes.) The helper canvases count: a
+  picture in memory that draws a GPU helper canvas comes out as the GPU
+  draws it (378,115 bytes from the picture all in memory, on CI).
+
+So a test that holds a canvas to the bit calls `canvasesInMemory(page)`
+(`tests/visual/memory-canvases.ts`) before the page opens, as
+`court-paint-pixels.spec.ts` does; that spec fails on a picture whose
+canvas isn't one drawn in memory. What it proves is what it is for: the
+court painted across frames makes the same canvas calls as the court
+painted in one go. No test can hold two GPU paintings to the bit.
 
 ## A slow device
 

@@ -8,6 +8,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "./helpers";
+import { canvasesInMemory } from "./memory-canvases";
 
 /**
  * The court painted across frames is the court painted before
@@ -17,6 +18,9 @@ import {
  * texture and compared with the same picture painted straight onto a new
  * canvas by the court's own painter, as the scene painted it in one frame
  * before. They must be the same to the bit.
+ *
+ * Every 2D canvas of these pages is drawn in memory (canvasesInMemory): on
+ * a GPU the same calls don't give the same pixels twice, in memory they do.
  */
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const COURTS = [
@@ -34,10 +38,11 @@ const COURTS = [
  * Each ground texture the scene has, against its picture painted afresh:
  * differing bytes. A picture that differs is attached to the test (shown,
  * expected, and the expected dimmed with every differing pixel in magenta),
- * so a failure on CI can be looked at.
+ * so a failure on CI can be looked at. Fails on a picture whose canvas isn't
+ * one drawn in memory: on a GPU the comparison would hold only by luck.
  */
 async function compare(page: Page) {
-  const { out, pictures } = await page.evaluate(async (root) => {
+  const { out, pictures, notInMemory } = await page.evaluate(async (root) => {
     const src = `/@fs${root}/apps/client/src`;
     const jobs = await import(`${src}/court-paint/jobs.ts`);
     const courts = await import(`${src}/arena-courts.ts`);
@@ -45,6 +50,10 @@ async function compare(page: Page) {
     const scene = (window as any).__pixelGame.scene.getScene("arena");
     const out: Record<string, number> = {};
     const pictures: Record<string, string> = {};
+    const notInMemory: string[] = [];
+    const inMemory = (canvas: HTMLCanvasElement) =>
+      canvas.getContext("2d")?.getContextAttributes().willReadFrequently ===
+      true;
     for (const key of scene.textures.getTextureKeys() as string[]) {
       const density = scene.floorScale.get(key) ?? 1;
       let job: unknown;
@@ -86,11 +95,11 @@ async function compare(page: Page) {
         x.drawImage(image, 0, 0);
         return x.getImageData(0, 0, width, height).data;
       };
-      const painted = (options?: CanvasRenderingContext2DSettings) => {
+      const painted = () => {
         const fresh = document.createElement("canvas");
         fresh.width = width;
         fresh.height = height;
-        jobs.paintJob(fresh.getContext("2d", options), job);
+        jobs.paintJob(fresh.getContext("2d"), job);
         return read(fresh);
       };
       const differing = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
@@ -98,15 +107,11 @@ async function compare(page: Page) {
         for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++;
         return n;
       };
-      const shown = read(scene.textures.get(key).getSourceImage());
-      // Chromium draws a canvas on the GPU or in memory as it sees fit (GPU
-      // memory in use, its size), and an image smoothed up comes out a
-      // little different in each: the picture matches its painter in one
-      // of the two, as the court painted in one frame did.
+      const source = scene.textures.get(key).getSourceImage();
+      if (!inMemory(source)) notInMemory.push(key);
+      const shown = read(source);
       const expected = painted();
-      let differ = differing(shown, expected);
-      if (differ)
-        differ = differing(shown, painted({ willReadFrequently: true }));
+      const differ = differing(shown, expected);
       out[key] = differ;
       if (!differ) continue;
       const png = (data: Uint8ClampedArray) => {
@@ -134,8 +139,12 @@ async function compare(page: Page) {
       pictures[`${key}-expected`] = png(expected);
       pictures[`${key}-diff`] = png(marked);
     }
-    return { out, pictures };
+    return { out, pictures, notInMemory };
   }, ROOT);
+  expect(
+    notInMemory,
+    "pictures not drawn in memory (canvasesInMemory before the page opens)",
+  ).toEqual([]);
   for (const [name, base64] of Object.entries(pictures))
     await test.info().attach(`${name}.png`, {
       body: Buffer.from(base64, "base64"),
@@ -163,6 +172,7 @@ const groundShows = (page: Page, prefix: string) =>
  * they are compared).
  */
 async function courtsMatch(page: Page, courts: readonly string[], slow = 1) {
+  await canvasesInMemory(page);
   await page.setViewportSize({ width: 844, height: 390 });
   await exposeBattleGame(page, "__pixelGame");
   await openHub(page);
@@ -267,10 +277,11 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
   // (GroundTextures.step): a picture is added only once its last step has
   // drawn it. Here the budget is 1 ms, so every picture, and every step of
   // one, is in a frame of its own and added in the next, on a CPU six times
-  // slower: the most a court is ever split. Tide Pools first (its surround
-  // differed on CI on 17 Dec), then the Coliseum (its floor and surround
-  // worked out over frames), the court with the most blocks, and Sandstorm
-  // Canyon (its floor in five steps).
+  // slower: the most a court is ever split. Tide Pools first (its surround,
+  // thousands of reeds, is the picture a GPU draws least alike twice: the
+  // issue #1447), then the Coliseum (its floor and surround worked out over
+  // frames), the court with the most blocks, and Sandstorm Canyon (its floor
+  // in five steps).
   test.setTimeout(480_000);
   await page.route("**/court-paint/ground-textures.ts*", async (route) => {
     const response = await route.fetch(),
@@ -322,6 +333,7 @@ test("a raid's floor and world are the same to the bit as painted in one frame",
   page,
 }) => {
   test.setTimeout(180_000);
+  await canvasesInMemory(page);
   await page.setViewportSize({ width: 844, height: 390 });
   await exposeBattleGame(page, "__pixelGame");
   await openHub(page);
