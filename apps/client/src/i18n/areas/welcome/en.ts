@@ -71,15 +71,10 @@ export const welcome = {
     "That name isn't allowed. Please choose another.",
   "welcome.auth.wait": "One sec…",
   "welcome.auth.created": "Account created! You're signed in.",
-  "welcome.auth.confirmEmail":
-    "Check your email to confirm your account, then log in.",
-  "welcome.auth.forgot.sent":
-    "If this email has an account, a recovery link will arrive shortly.",
   "welcome.auth.reset.needLink":
     "Open the password recovery link from your email first.",
   "welcome.auth.reset.done": "Password updated.",
   "welcome.auth.failed": "Sign-in didn't work.",
-  "welcome.auth.emailConfirmed": "Email confirmed! You can log in now.",
   "welcome.auth.profileFailed": "Couldn't load your profile.",
 
   // The account corner.
@@ -97,8 +92,6 @@ export const welcome = {
     "Guest accounts can't be recovered after logging out: your records and titles would be lost. Save your account with an email first to keep them.",
   "welcome.guestLogout.save": "Save my account",
   "welcome.guestLogout.leave": "Log out anyway",
-  "welcome.save.sent":
-    "Check your inbox and confirm the email. Then choose a password with “Forgot password?” on the login screen, or keep playing here.",
 
   // Blocking and pictures.
   "welcome.block.kicker": "Block player",
@@ -449,4 +442,74 @@ export const welcome = {
   "welcome.controls.pad.menu": "Menu",
   "welcome.controls.pad.move": "Move",
   "welcome.controls.pad.aim": "Aim (centered: aims at the nearest opponent)",
+
+  // "Check your email" after a step that sends a link (auth/email-sent.ts).
+  "welcome.sent.kicker.signup": "Almost there",
+  "welcome.sent.kicker.reset": "Password reset",
+  "welcome.sent.kicker.change": "New email",
+  "welcome.sent.kicker.save": "Save your account",
+  "welcome.sent.kicker.unconfirmed": "Not confirmed yet",
+  "welcome.sent.title.signup": "Check your email",
+  "welcome.sent.title.reset": "Check your email",
+  "welcome.sent.title.change": "Confirm your new email",
+  "welcome.sent.title.unconfirmed": "Confirm your email first",
+  "welcome.sent.to.signup": "We sent a confirmation link to",
+  "welcome.sent.to.reset":
+    "If an account uses this address, a reset link is on its way to",
+  "welcome.sent.to.change": "We sent a link to",
+  "welcome.sent.to.unconfirmed":
+    "Your account is waiting on the link we sent to",
+  "welcome.sent.note.signup":
+    "Tap it to confirm your account, then log in. On a phone with the app, the link opens TussleTails.",
+  "welcome.sent.note.reset": "Tap it to choose a new password.",
+  "welcome.sent.note.change":
+    "Tap it to finish the change. If your old address gets a link too, confirm both. Until then, log in with your current email.",
+  "welcome.sent.note.save":
+    "Confirm it, then pick a password with “Forgot password?” on the login screen. Keep playing meanwhile!",
+  "welcome.sent.note.unconfirmed":
+    "Tap the link in that email, then log in. Can't find it? Send it again.",
+  "welcome.sent.spam": "Not there? Peek in spam or promotions.",
+  "welcome.sent.resend": "Resend",
+  "welcome.sent.resendIn": "Resend in {seconds}s",
+  "welcome.sent.sending": "Sending…",
+  "welcome.sent.again": "Sent again! Check your inbox.",
+  "welcome.sent.failed": "Couldn't send it. Try again in a bit.",
+  "welcome.sent.ok": "Got it",
+
+  // The page an email link opens on the web (auth/landing.ts).
+  "welcome.link.checking": "Checking your link…",
+  "welcome.link.confirmed.kicker": "Email confirmed",
+  "welcome.link.confirmed.title": "You're in!",
+  "welcome.link.confirmed.text":
+    "Your TussleTails account is ready. See you in the arena.",
+  "welcome.link.changed.kicker": "Email changed",
+  "welcome.link.changed.title": "All set!",
+  "welcome.link.changed.text":
+    "Your account uses this address now. Log in with it next time.",
+  "welcome.link.halfway.kicker": "Email change",
+  "welcome.link.halfway.title": "One more link",
+  "welcome.link.halfway.text":
+    "This address is confirmed. Open the link we sent to your other address to finish the change.",
+  "welcome.link.reset.kicker": "Password reset",
+  "welcome.link.reset.title": "Choose a new password",
+  "welcome.link.reset.save": "Save password",
+  "welcome.link.reset.short": "Make it at least 8 characters.",
+  "welcome.link.resetDone.kicker": "Password changed",
+  "welcome.link.resetDone.title": "New password saved!",
+  "welcome.link.resetDone.text": "Use it the next time you log in.",
+  "welcome.link.expired.kicker": "Link expired",
+  "welcome.link.expired.title": "This link has expired",
+  "welcome.link.expired.text":
+    "Email links work once, and only for a while. Already confirmed? Just log in. If not, ask for a new link in the game.",
+  "welcome.link.failed.kicker": "Link problem",
+  "welcome.link.failed.title": "That didn't go through",
+  "welcome.link.failed.text": "Check your connection and try again.",
+  "welcome.link.app.login":
+    "Playing in the app? Go back to TussleTails and log in.",
+  "welcome.link.app.newEmail":
+    "Playing in the app? Go back to TussleTails and log in with your new email.",
+  "welcome.link.app.newPassword":
+    "Playing in the app? Go back to TussleTails and log in with your new password.",
+  "welcome.link.play": "Play on the web",
+  "welcome.link.retry": "Try again",
 };

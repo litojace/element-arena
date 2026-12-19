@@ -59,14 +59,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "その名前は使えないよ。別の名前にしてね。",
   "welcome.auth.wait": "ちょっと待ってね…",
   "welcome.auth.created": "アカウントができたよ。ログイン済み！",
-  "welcome.auth.confirmEmail":
-    "メールを確認してアカウントを有効にしてから、ログインしてね。",
-  "welcome.auth.forgot.sent":
-    "このメールのアカウントがあれば、すぐに再設定リンクが届くよ。",
   "welcome.auth.reset.needLink": "先にメールの再設定リンクを開いてね。",
   "welcome.auth.reset.done": "パスワードを更新したよ。",
   "welcome.auth.failed": "ログインに失敗したよ。",
-  "welcome.auth.emailConfirmed": "メールを確認できたよ。ログインしてね。",
   "welcome.auth.profileFailed": "プロフィールを読み込めなかったよ。",
   "welcome.nav.shopCoins": "ショップ：{coins}コイン",
   "welcome.nav.shopUnlimited": "ショップ：コイン無制限",
@@ -80,8 +75,6 @@ const lines: Lines<typeof welcome> = {
     "ゲストアカウントはログアウトすると戻せないよ。記録も称号もなくなっちゃう。残したいなら先にメールで保存してね。",
   "welcome.guestLogout.save": "アカウントを保存",
   "welcome.guestLogout.leave": "それでもログアウト",
-  "welcome.save.sent":
-    "受信箱を見てメールを確認してね。そのあとログイン画面の「パスワードを忘れた？」でパスワードを決めるか、このまま遊び続けてね。",
   "welcome.block.kicker": "プレイヤーをブロック",
   "welcome.block.title": "{name}をブロックする？",
   "welcome.block.friends": "フレンド",
@@ -415,5 +408,72 @@ const lines: Lines<typeof welcome> = {
   "welcome.controls.pad.menu": "メニュー",
   "welcome.controls.pad.move": "移動",
   "welcome.controls.pad.aim": "照準（中央：一番近い相手を狙う）",
+
+  "welcome.sent.kicker.signup": "あと少し",
+  "welcome.sent.kicker.reset": "パスワード再設定",
+  "welcome.sent.kicker.change": "新しいメール",
+  "welcome.sent.kicker.save": "アカウントを保存",
+  "welcome.sent.kicker.unconfirmed": "まだ未確認",
+  "welcome.sent.title.signup": "メールをチェック！",
+  "welcome.sent.title.reset": "メールをチェック！",
+  "welcome.sent.title.change": "新しいメールを確認してね",
+  "welcome.sent.title.unconfirmed": "先にメールを確認してね",
+  "welcome.sent.to.signup": "確認リンクを送ったよ：",
+  "welcome.sent.to.reset":
+    "このアドレスのアカウントがあれば、再設定リンクが届くよ：",
+  "welcome.sent.to.change": "リンクを送ったよ：",
+  "welcome.sent.to.unconfirmed":
+    "アカウントはこのアドレスに送ったリンク待ちだよ：",
+  "welcome.sent.note.signup":
+    "リンクをタップしてアカウントを確認したら、ログインしてね。アプリが入ったスマホなら、リンクでTussleTailsが開くよ。",
+  "welcome.sent.note.reset": "リンクをタップして新しいパスワードを決めてね。",
+  "welcome.sent.note.change":
+    "リンクをタップすると変更完了。前のアドレスにもリンクが来たら、両方確認してね。それまでは今のメールでログインしてね。",
+  "welcome.sent.note.save":
+    "確認したら、ログイン画面の「パスワードを忘れた？」でパスワードを決めてね。その間も遊び続けてOK！",
+  "welcome.sent.note.unconfirmed":
+    "そのメールのリンクをタップしてからログインしてね。見つからない？もう一度送るよ。",
+  "welcome.sent.spam": "届いてない？迷惑メールやプロモーションも見てみてね。",
+  "welcome.sent.resend": "再送信",
+  "welcome.sent.resendIn": "{seconds}秒後に再送信",
+  "welcome.sent.sending": "送信中…",
+  "welcome.sent.again": "もう一度送ったよ！受信箱を見てね。",
+  "welcome.sent.failed": "送れなかったよ。少ししてからもう一度試してね。",
+  "welcome.sent.ok": "OK",
+  "welcome.link.checking": "リンクを確認中…",
+  "welcome.link.confirmed.kicker": "メール確認完了",
+  "welcome.link.confirmed.title": "準備OK！",
+  "welcome.link.confirmed.text":
+    "TussleTailsのアカウントができたよ。アリーナで会おうね。",
+  "welcome.link.changed.kicker": "メール変更完了",
+  "welcome.link.changed.title": "ばっちり！",
+  "welcome.link.changed.text":
+    "アカウントはこのアドレスになったよ。次からはこれでログインしてね。",
+  "welcome.link.halfway.kicker": "メール変更",
+  "welcome.link.halfway.title": "あとリンク1つ",
+  "welcome.link.halfway.text":
+    "このアドレスは確認できたよ。もう一方のアドレスに送ったリンクを開くと変更完了。",
+  "welcome.link.reset.kicker": "パスワード再設定",
+  "welcome.link.reset.title": "新しいパスワードを決めてね",
+  "welcome.link.reset.save": "パスワードを保存",
+  "welcome.link.reset.short": "8文字以上にしてね。",
+  "welcome.link.resetDone.kicker": "パスワード変更完了",
+  "welcome.link.resetDone.title": "新しいパスワードを保存したよ！",
+  "welcome.link.resetDone.text": "次のログインから使ってね。",
+  "welcome.link.expired.kicker": "リンク期限切れ",
+  "welcome.link.expired.title": "このリンクは期限切れだよ",
+  "welcome.link.expired.text":
+    "メールのリンクは1回だけ、しかも少しの間だけ使えるよ。確認済みならそのままログインしてね。まだなら、ゲームで新しいリンクをもらってね。",
+  "welcome.link.failed.kicker": "リンクの問題",
+  "welcome.link.failed.title": "うまくいかなかったよ",
+  "welcome.link.failed.text": "通信を確認して、もう一度試してね。",
+  "welcome.link.app.login":
+    "アプリで遊んでる？TussleTailsに戻ってログインしてね。",
+  "welcome.link.app.newEmail":
+    "アプリで遊んでる？TussleTailsに戻って、新しいメールでログインしてね。",
+  "welcome.link.app.newPassword":
+    "アプリで遊んでる？TussleTailsに戻って、新しいパスワードでログインしてね。",
+  "welcome.link.play": "Webで遊ぶ",
+  "welcome.link.retry": "もう一度",
 };
 export default lines;
