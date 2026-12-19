@@ -133,9 +133,66 @@ async function relit(page: Page, frames = 4): Promise<Relit> {
   );
 }
 
+/** Where you stand and are drawn, and the camera, for a failure's message. */
+const youNow = (page: Page) =>
+  page.evaluate(() => {
+    const p = (window as any).__plaza,
+      b = p.P,
+      v = p.view(),
+      l = b.look,
+      r = (n: number) => Math.round(n);
+    return (
+      `you at (${r(b.x)}, ${r(b.y)}), drawn at ` +
+      (l ? `(${r(l.x)}, ${r(l.feet)})` : "nowhere") +
+      `, view x ${r(v.x0)}–${r(v.x1)} y ${r(v.y0)}–${r(v.y1)}, gait ${b.gait}`
+    );
+  });
+
+/**
+ * Waits until you are drawn on the star, on your walking rig, with the
+ * camera still. Your `gait` flag alone isn't enough: it stays true from
+ * frames drawn before the teleport, and while the camera eases over you
+ * are off the view, not drawn, so nothing is relit (a CI runner whose rig
+ * was ready before the teleport recorded those frames: no stamps, 19 Dec).
+ */
+async function settleOnStar(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          ([sx, sy]) => {
+            const w = window as any,
+              p = w.__plaza,
+              b = p.P,
+              v = p.view(),
+              l = b.look,
+              cam = `${Math.round(v.x0 * 2)},${Math.round(v.y0 * 2)}`,
+              still = w.__runwayNightCam === cam;
+            w.__runwayNightCam = cam;
+            const drawnHere =
+              !!l && Math.abs(l.x - sx) < 1 && Math.abs(l.feet - sy) < 12;
+            const inView =
+              b.x > v.x0 + 100 &&
+              b.x < v.x1 - 100 &&
+              b.y - 100 > v.y0 &&
+              b.y + 20 < v.y1;
+            return (
+              drawnHere && inView && still && p.rigReady(b) && b.gait === true
+            );
+          },
+          [STAR.x, STAR.y] as const,
+        ),
+      { timeout: 20_000, message: "you, drawn on the star, camera still" },
+    )
+    .toBe(true);
+}
+
 async function expectWholeRelight(page: Page, what: string) {
   const r = await relit(page);
-  expect(r.stamps, `${what}: the star is relit at night`).toBeGreaterThan(0);
+  expect(
+    r.stamps,
+    `${what}: the star is relit at night (${await youNow(page)})`,
+  ).toBeGreaterThan(0);
   expect(
     r.notWhole,
     `${what}: relight stamps that aren't one whole picture`,
@@ -157,18 +214,7 @@ test("the runway's night relight draws the body it lights, whole, not a second p
     },
     [STAR.x, STAR.y, NIGHT] as const,
   );
-  // You stand on the star on your walking rig (you are always in the
-  // gait set), breathing on your own parts.
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const p = (window as any).__plaza;
-          return p.rigReady(p.P) && p.P.gait === true;
-        }),
-      { timeout: 20_000 },
-    )
-    .toBe(true);
+  await settleOnStar(page);
   await expectWholeRelight(page, "standing");
 
   // Posing on the star, as a Runway Model does (😎: a lean back, on the rig).
