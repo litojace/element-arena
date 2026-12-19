@@ -130,6 +130,13 @@ const lines: Lines<typeof server> = {
   "server.raid.practice": "首领练习已下线，请刷新游戏。",
   "server.raid.spireSaved": "要爬过第 1 区，需要你已保存的进度。",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "剧情模式还没开放哦。",
+  "server.story.notOut": "这个剧情关卡还没上线。",
+  "server.story.locked": "先通关前面的关卡吧。",
+  "server.story.update": "更新应用才能玩这个剧情关卡。",
+  "server.story.encore": "先拿满三颗星，才能挑战 Encore。",
+
   "server.friends.choose": "请选择一位好友。",
   "server.friends.chooseInvite": "请选择要邀请的好友。",
   "server.friends.choosePlayer": "请选择一名玩家。",
@@ -300,5 +307,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "这笔购买没有关联账号。",
   "server.founder.notSetUp": "此服务器尚未开通购买。",
   "server.founder.refused": "无法向商店核实这笔购买。",
+  "server.founder.otherAccount":
+    "此商店账号已为另一个游戏账号买过礼包，礼包在那个账号里。请登录那个账号，再点“恢复购买”。",
 };
 export default lines;

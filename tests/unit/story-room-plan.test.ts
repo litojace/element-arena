@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
+import { SPIRE_ZONES } from "../../packages/shared/src/spire";
+import { STORY_ALLY } from "../../packages/shared/src/story/allies";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
+import {
+  echoChampion,
+  storyRoomPlan,
+  storyStageRequestSchema,
+} from "../../packages/shared/src/story/room-plan";
+import type { StoryStage } from "../../packages/shared/src/story/types";
+
+const stage = (id: string) => storyStage(id)!.stage;
+const every = STORY_CHAPTERS.flatMap((c) => c.stages);
+
+describe("story room plans", () => {
+  it.each(every.map((s) => [s.id, s] as const))(
+    "%s has a room, with only its own rules",
+    (_id, s) => {
+      for (const encore of [false, true]) {
+        const plan = storyRoomPlan(s, encore, 7);
+        expect(plan.stageId).toBe(s.id);
+        const own = (s.rules ?? []).flatMap((r) =>
+          r.kind === "mutator" ? [r.id] : [],
+        );
+        // Nothing of an arcade event's weekly mutators but Crown Chase's crown.
+        for (const m of plan.mutators)
+          expect(
+            own.includes(m) || (m === "crown" && plan.arcade === "crown-chase"),
+          ).toBe(true);
+        expect(plan.foes.every((f) => f.champion)).toBe(true);
+        if (encore)
+          expect(plan.foes.every((f) => f.level === "hard")).toBe(true);
+        expect(plan.allies.map((a) => a.champion)).toEqual(s.allies ?? []);
+        expect(plan.allies.every((a) => a.level === STORY_ALLY.level)).toBe(
+          true,
+        );
+      }
+    },
+  );
+
+  it("plays chapter 1's stages in the rooms the design names", () => {
+    expect(storyRoomPlan(stage("c1-t1"), false)).toMatchObject({
+      room: "match",
+      mode: "duel",
+      court: "sandstorm-canyon",
+      rounds: 2,
+      mutators: [],
+      noUltimate: false,
+    });
+    expect(storyRoomPlan(stage("c1-t2"), false)).toMatchObject({
+      room: "match",
+      mode: "ffa",
+      court: "crystal-hollow",
+      noUltimate: true,
+    });
+    expect(storyRoomPlan(stage("c1-t3"), false)).toMatchObject({
+      room: "spire",
+      mode: "raid",
+      spireZone: 1,
+      rounds: null,
+    });
+    // Rockfall: the arcade room on the stage's own court, two rounds, and
+    // none of Meteor Mayhem's weekly Quick match and Orb rain.
+    const t5 = storyRoomPlan(stage("c1-t5"), false);
+    expect(ARCADE_EVENTS["meteor-mayhem"].mutators.length).toBeGreaterThan(0);
+    expect(t5).toMatchObject({
+      room: "arcade",
+      arcade: "meteor-mayhem",
+      court: "sandstorm-canyon",
+      mutators: [],
+      rounds: 2,
+      mode: "teams",
+    });
+    expect(storyRoomPlan(stage("c1-t7"), false)).toMatchObject({
+      room: "match",
+      mode: "ffa",
+      court: "classic",
+      mutators: ["crown"],
+      rounds: null,
+    });
+    expect(storyRoomPlan(stage("c1-t8"), false)).toMatchObject({
+      room: "raid",
+      boss: "grumblecrag",
+      foes: [],
+    });
+  });
+
+  it("keeps Crown Chase's crown, and nothing else of its week", () => {
+    const s: StoryStage = {
+      ...stage("c1-t4"),
+      rules: [{ kind: "arcade", event: "crown-chase" }],
+    };
+    expect(storyRoomPlan(s, false)).toMatchObject({
+      room: "arcade",
+      arcade: "crown-chase",
+      mutators: ["crown"],
+    });
+  });
+
+  it("gives role-only Echoes a face from the zone's kin, turned by the seed", () => {
+    const foe = { role: "front" as const, level: "easy" as const };
+    const kin = SPIRE_ZONES[1].kin;
+    const faces = new Set(
+      [0, 1, 2].map((seed) => echoChampion(foe, 1, 0, seed)),
+    );
+    expect([...faces].sort()).toEqual([...kin].sort());
+    expect(echoChampion({ ...foe, champion: "voltkit" }, 1, 0, 2)).toBe(
+      "voltkit",
+    );
+    expect(echoChampion(foe, 1, 0, -5)).toBeTruthy();
+  });
+
+  it("refuses rows that can't be played in their room", () => {
+    const t1 = stage("c1-t1");
+    expect(() => storyRoomPlan({ ...t1, foes: [] }, false)).toThrow(/someone/);
+    expect(() => storyRoomPlan({ ...t1, allies: ["terradon"] }, false)).toThrow(
+      /one against one/,
+    );
+    expect(() =>
+      storyRoomPlan({ ...stage("c1-t4"), allies: [] }, false),
+    ).toThrow(/same size/);
+    expect(() =>
+      storyRoomPlan({ ...stage("c1-t8"), place: { court: "classic" } }, false),
+    ).toThrow(/raid/);
+    expect(() =>
+      storyRoomPlan({ ...stage("c1-t3"), place: { court: "classic" } }, false),
+    ).toThrow(/Spire/);
+  });
+});
+
+describe("the story-stage request", () => {
+  it("takes a stage, a fighter, a name and the app's content", () => {
+    expect(
+      storyStageRequestSchema.parse({
+        stageId: "c1-t1",
+        character: "terradon",
+        name: "Ana",
+        content: 1,
+      }),
+    ).toMatchObject({ stageId: "c1-t1", character: "terradon" });
+  });
+  it.each([
+    [{ stageId: "C1 T1", character: "terradon", name: "Ana", content: 1 }],
+    [{ stageId: "c1-t1", character: "nobody", name: "Ana", content: 1 }],
+    [{ stageId: "c1-t1", character: "terradon", name: "", content: 1 }],
+    [{ stageId: "c1-t1", character: "terradon", name: "Ana", content: -1 }],
+    // A client never names its stars or a win.
+    [
+      {
+        stageId: "c1-t1",
+        character: "terradon",
+        name: "Ana",
+        content: 1,
+        stars: 7,
+      },
+    ],
+  ])("refuses %j", (bad) => {
+    expect(storyStageRequestSchema.safeParse(bad).success).toBe(false);
+  });
+});

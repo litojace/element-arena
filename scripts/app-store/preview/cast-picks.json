@@ -1,0 +1,52 @@
+{
+  "_doc": "The bot seed of each preview fight, picked by cast.ts (the best score of the seeds tried), and the score of the fight it dumped. The recorder films the dumps (app-preview/dumps/), so these are what is on film.",
+  "picks": {
+    "ffa": 40,
+    "duel": 59,
+    "teams": 8,
+    "raid": 11,
+    "spire": 1
+  },
+  "scores": {
+    "duel": {
+      "seed": 59,
+      "score": 47.93103448275862,
+      "damage": 201,
+      "ultDamage": 76,
+      "crowd": 1,
+      "flips": 1.9
+    },
+    "ffa": {
+      "seed": 40,
+      "score": 156.58045977011497,
+      "damage": 337,
+      "ultDamage": 226,
+      "crowd": 2.86,
+      "flips": 2.5
+    },
+    "teams": {
+      "seed": 8,
+      "score": 88.84913960449535,
+      "damage": 117,
+      "ultDamage": 77,
+      "crowd": 2.05,
+      "flips": 3.1
+    },
+    "raid": {
+      "seed": 11,
+      "score": 649.8181818181823,
+      "damage": 916,
+      "ultDamage": 842,
+      "crowd": 4,
+      "flips": 2
+    },
+    "spire": {
+      "seed": 1,
+      "score": 98.12191836734702,
+      "damage": 49,
+      "ultDamage": 38,
+      "crowd": 3,
+      "flips": 1.1
+    }
+  }
+}
