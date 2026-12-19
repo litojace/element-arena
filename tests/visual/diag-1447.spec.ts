@@ -601,7 +601,19 @@ test(`diag: trace of ${COURT}'s surround`, async ({ page }, info) => {
     }
     return { out, key: D.key };
   });
-  const trace = JSON.parse((await browser.stopTracing()).toString());
+  const raw = await browser.stopTracing();
+  if (process.env.DIAG_TRACE_OUT) {
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(
+      `${process.env.DIAG_TRACE_OUT}-${info.repeatEachIndex}.json`,
+      raw,
+    );
+    writeFileSync(
+      `${process.env.DIAG_TRACE_OUT}-${info.repeatEachIndex}.hashes.json`,
+      JSON.stringify(hashes),
+    );
+  }
+  const trace = JSON.parse(raw.toString());
   const events: any[] = trace.traceEvents ?? trace;
   const marks: Record<string, number> = {};
   for (const e of events)
