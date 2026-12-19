@@ -25,5 +25,7 @@ const lines: Lines<typeof story> = {
   "story.line.notLooking": "Ya no te está mirando.",
   "story.line.formsAgain": "Les cae encima. Se levantan, y se vuelve a formar.",
   "story.line.sitsDown": "Cragmuff se sienta.",
+  "story.rule.noUltimate":
+    "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
 };
 export default lines;

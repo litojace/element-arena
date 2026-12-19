@@ -31,4 +31,6 @@ export const story = {
   "story.line.notLooking": "It isn't looking at you anymore.",
   "story.line.formsAgain": "It lands on them. They stand, and it forms again.",
   "story.line.sitsDown": "Cragmuff sits down.",
+  // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
+  "story.rule.noUltimate": "No ultimates here. Shh, don't wake the mountain.",
 };

@@ -23,5 +23,6 @@ const lines: Lines<typeof story> = {
   "story.line.formsAgain":
     "それは彼らの上に落ちた。立ち上がると、また形になる。",
   "story.line.sitsDown": "Cragmuffは座りこんだ。",
+  "story.rule.noUltimate": "ここでは必殺技なし。しーっ、山を起こさないで。",
 };
 export default lines;

@@ -26,5 +26,7 @@ const lines: Lines<typeof story> = {
   "story.line.formsAgain":
     "Nó rơi trúng tụi họ. Tụi họ đứng dậy, và nó lại tụ lên.",
   "story.line.sitsDown": "Cragmuff ngồi xuống.",
+  "story.rule.noUltimate":
+    "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
 };
 export default lines;
