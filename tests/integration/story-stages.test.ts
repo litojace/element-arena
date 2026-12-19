@@ -459,7 +459,7 @@ it("plays a wave stage as the one floor of a Spire room, and saves no Spire floo
   clearWaves(a);
   const run = storyRunOf(a)!;
   expect(run.facts.won).toBe(true);
-  // Three waves (2, 3 and 3 Echoes), each beaten as it came.
+  // Three waves (1, 2 and 3 Echoes), each beaten as it came.
   expect(run.facts.waves).toHaveLength(3);
   expect(run.facts.rounds).toEqual([]);
   await expect.poll(() => s.receipts.length).toBe(1);

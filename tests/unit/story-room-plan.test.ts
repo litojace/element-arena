@@ -169,14 +169,14 @@ describe("a story stage as a Spire floor", () => {
     const t3 = storySpireFloor(storyRoomPlan(stage("c1-t3"), false));
     expect(t3.floor).toBe(1);
     expect(t3.def).toMatchObject({ kind: "wave", zone: 1, floor: 1 });
-    expect(t3.def.waves.map((w) => w.length)).toEqual([2, 3, 3]);
+    expect(t3.def.waves.map((w) => w.length)).toEqual([1, 2, 3]);
     expect(t3.def.waves.flat().every((e) => e.level === "easy")).toBe(true);
     const s1 = storySpireFloor(storyRoomPlan(stage("c1-s1"), false));
     expect(s1.def.waves.map((w) => w.map((e) => e.level))).toEqual([
       ["easy"],
       ["easy"],
-      ["normal"],
-      ["normal"],
+      ["normal", "normal"],
+      ["normal", "normal"],
     ]);
     // Its Encore: every Echo at Hard.
     const encore = storySpireFloor(storyRoomPlan(stage("c1-s1"), true));
