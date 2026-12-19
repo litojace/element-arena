@@ -24,6 +24,7 @@ import battle from "../areas/battle/ko";
 import shop from "../areas/shop/ko";
 import raid from "../areas/raid/ko";
 import spire from "../areas/spire/ko";
+import story from "../areas/story/ko";
 
 const lines: Messages = {
   ...settings,
@@ -46,5 +47,6 @@ const lines: Messages = {
   ...shop,
   ...raid,
   ...spire,
+  ...story,
 };
 export default lines;

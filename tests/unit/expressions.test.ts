@@ -7,7 +7,11 @@ import {
   creatureSvg,
 } from "../../apps/client/src/creature-design";
 import { moodKey, rigAssets } from "../../apps/client/src/animation/assets";
-import { moodFor, squashFor } from "../../apps/client/src/animation/expression";
+import {
+  expressionFor,
+  moodFor,
+  squashFor,
+} from "../../apps/client/src/animation/expression";
 import { AnimationController } from "../../apps/client/src/animation/controller";
 
 const pose = { hp: 100, speed: 0, angle: 0, dash: false, jump: false };
@@ -51,6 +55,16 @@ describe("expressions", () => {
     expect(moodFor("idle", { ultReady: true })).toBe("focus");
     expect(moodFor("run", { charging: true })).toBe("focus");
     expect(moodFor("idle", {})).toBe("normal");
+  });
+  it("shows a caller's own face (a story comic), else the moment's; none from behind", () => {
+    // Fights and stages give no mood: the state's face, as before.
+    expect(expressionFor("down", "victory", {})).toBe("happy");
+    expect(expressionFor("left", "idle", { ultReady: true })).toBe("focus");
+    // A comic's actor changes mood in its panel, whatever it plays.
+    expect(expressionFor("down", "idle", { mood: "dizzy" })).toBe("dizzy");
+    expect(expressionFor("right", "victory", { mood: "focus" })).toBe("focus");
+    // Seen from behind there is no face to change.
+    expect(expressionFor("up", "victory", { mood: "happy" })).toBe("normal");
   });
   it("squashes on landing, stretches on take-off and settles back", () => {
     const [lx, ly] = squashFor("land", 0, 0, 0);
