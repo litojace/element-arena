@@ -158,6 +158,22 @@ const lines: Lines<typeof server> = {
   "server.raid.spireSaved":
     "Para subir más allá de la zona 1 necesitas tu avance guardado.",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "El modo historia aún no está abierto.",
+  "server.story.notOut": "Esa fase de la historia todavía no ha salido.",
+  "server.story.locked": "Primero supera las fases anteriores.",
+  "server.story.update":
+    "Actualiza la app para jugar esta fase de la historia.",
+  "server.story.encore": "Consigue las tres estrellas para jugar el Encore.",
+  "server.story.again": "Vuelve a jugar la fase desde la historia.",
+  "server.story.choose":
+    "Elige una fase de la historia, un luchador y un nombre.",
+  "server.story.signIn":
+    "Inicia sesión para jugar la historia: así se guardan tus estrellas.",
+  "server.story.unchecked":
+    "Ahora no se pudo comprobar la historia. Inténtalo de nuevo.",
+  "server.story.notReady": "Esta fase de la historia aún no se puede jugar.",
+
   "server.friends.choose": "Elige a un amigo.",
   "server.friends.chooseInvite": "Elige a un amigo para invitar.",
   "server.friends.choosePlayer": "Elige a un jugador.",
@@ -346,5 +362,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notSetUp":
     "Las compras aún no están configuradas en este servidor.",
   "server.founder.refused": "No pudimos verificar esta compra con la tienda.",
+  "server.founder.otherAccount":
+    "Esta cuenta de la tienda ya compró el pack para otra cuenta del juego, así que está allí. Inicia sesión en esa cuenta y toca Restaurar compras.",
 };
 export default lines;

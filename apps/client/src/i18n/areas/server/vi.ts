@@ -141,6 +141,19 @@ const lines: Lines<typeof server> = {
   "server.raid.practice": "Tập đánh boss không còn nữa. Tải lại game nha.",
   "server.raid.spireSaved": "Muốn leo quá khu 1 thì cần tiến độ đã lưu nha.",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "Chế độ cốt truyện chưa mở đâu nha.",
+  "server.story.notOut": "Màn cốt truyện này chưa ra mắt đâu.",
+  "server.story.locked": "Qua các màn trước đã rồi mới tới màn này nha.",
+  "server.story.update": "Cập nhật app để chơi màn cốt truyện này nha.",
+  "server.story.encore": "Lấy đủ ba sao trước rồi mới chơi Encore nha.",
+  "server.story.again": "Muốn chơi lại thì vào màn đó từ cốt truyện nha.",
+  "server.story.choose": "Chọn màn cốt truyện, tướng và tên hiển thị nha.",
+  "server.story.signIn":
+    "Đăng nhập để chơi cốt truyện nha: sao của bạn được lưu lại đó.",
+  "server.story.unchecked": "Giờ chưa kiểm tra được cốt truyện. Thử lại nha.",
+  "server.story.notReady": "Màn cốt truyện này chưa chơi được đâu nha.",
+
   "server.friends.choose": "Chọn một người bạn nha.",
   "server.friends.chooseInvite": "Chọn một người bạn để mời nha.",
   "server.friends.choosePlayer": "Chọn một người chơi nha.",
@@ -316,5 +329,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",
   "server.founder.notSetUp": "Máy chủ này chưa bật mua hàng.",
   "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
+  "server.founder.otherAccount":
+    "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
 };
 export default lines;

@@ -104,6 +104,21 @@
   --display: "Anton", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
   --body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --bar-h: 60px;
+  /* The page's side margin, shared by the bar and the hero's words so they
+     start on one edge (owner, 18 Dec: the page read as pushed right): 20 px
+     on a phone, 4% of a wide window, and centred past 1600 px. In vw, so
+     the hero's paintings can reckon with it too. */
+  --gutter: max(20px, 4vw, calc((100vw - 1600px) / 2));
+  /* The gutter, or the notch's safe area where that is wider: where the
+     page's content starts and ends on each side. */
+  --edge-l: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --edge-r: max(var(--gutter), env(safe-area-inset-right, 0px));
+  /* backdrop.css: where the glyphs' margin ends, clear of the column. */
+  --drift-edge: calc(var(--gutter) - 16px);
+  /* How wide the hero's words run, and where they end: the ink behind them
+     reaches past that edge, and the paintings keep faces clear of it. */
+  --words-w: min(46vw, 640px);
+  --words-end: calc(var(--edge-l) + var(--words-w));
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
   /* Halftone: the Lobby's dots. */
@@ -196,11 +211,11 @@ button {
 .skip:focus {
   top: calc(12px + env(safe-area-inset-top, 0px));
 }
+/* Every section's column runs from gutter to gutter, the same edge as the
+   bar and the hero's words (owner, 18 Dec: the page read as pushed right). */
 .wrap {
-  max-width: 1180px;
-  margin-inline: auto;
-  padding-left: max(20px, env(safe-area-inset-left, 0px));
-  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-left: var(--edge-l);
+  padding-right: var(--edge-r);
 }
 .vh {
   position: absolute;
@@ -234,10 +249,8 @@ body::before {
   align-items: center;
   gap: 12px;
   height: calc(var(--bar-h) - 3px);
-  max-width: 1180px;
-  margin-inline: auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: var(--edge-l);
+  padding-right: var(--edge-r);
 }
 .brand {
   display: flex;
@@ -266,7 +279,7 @@ body::before {
   place-items: center;
   min-height: 44px;
   padding: 0 12px;
-  color: var(--dim);
+  color: var(--paper);
   text-decoration: none;
   font: 400 1.02rem/1 var(--display);
   letter-spacing: 0.06em;
@@ -447,9 +460,9 @@ body::before {
    (owner, 18 Dec: "A kết hợp C", the cinematic page.) The game's paintings
    cover the whole first screen at every size and cross-fade behind the
    title (the gallery, below); an ink gradient lies under the words, so they
-   read on any painting, and each painting is placed by its own focal point
-   (--fx, --fy) so its fighters stand beside the words on a wide screen and
-   under them on a phone held upright. */
+   read on any painting, and each painting is placed by where its fighters
+   are (--left, --right, --fy) so they stand beside the words on a wide
+   screen and under them on a phone held upright. */
 .hero {
   position: relative;
   isolation: isolate;
@@ -470,12 +483,14 @@ body::before {
   z-index: -1;
 }
 .hero-art {
-  --zoom: 1;
   position: absolute;
   inset: 0;
   display: block;
   overflow: hidden;
   background: var(--ink);
+  /* Its slides size the painting from the frame's own width and height
+     (cqw, cqh: "Hero gallery", below). */
+  container-type: size;
 }
 /* The ink under the words: down from the top on a phone held upright,
    across from the left elsewhere; and a fade at the foot into the page. */
@@ -500,7 +515,7 @@ body::before {
   position: absolute;
   z-index: 3;
   top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 14px);
-  right: max(16px, env(safe-area-inset-right, 0px));
+  right: var(--edge-r);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -529,8 +544,8 @@ body::before {
 .hero > .fine {
   position: relative;
   z-index: 4;
-  padding-left: max(20px, env(safe-area-inset-left, 0px));
-  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-left: var(--edge-l);
+  padding-right: var(--edge-r);
 }
 /* The wordmark with its "CREATURE BATTLES" ribbon (marketing art, owner's
    pick, 8 Dec 2026; scripts/wordmark/build.py). */
@@ -659,7 +674,7 @@ body::before {
     padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 62px);
   }
   .stickers {
-    left: max(20px, env(safe-area-inset-left, 0px));
+    left: var(--edge-l);
     right: auto;
   }
   /* Room for the fighters: the bar names the game, and the Mobile band
@@ -689,27 +704,40 @@ body::before {
   .hero {
     align-content: center;
     padding-bottom: 76px;
+    /* A window taller than a painting (3:2), as a 1694 x 1270 one: the
+       hero keeps the painting's own shape, so the painting fills it edge to
+       edge with none of its width cut off, and every fighter in it shows
+       (owner, 18 Dec); the page's next section starts under it. */
+    min-height: min(100svh, max(640px, 100vw / 1.5));
+  }
+  /* Words that run taller than that (a long language) never make the
+     painting taller than its own shape at the window's width, which would
+     draw it wider than the window and cut its fighters: below it the hero
+     is the ink, its foot fading into it. */
+  .hero-frame {
+    bottom: auto;
+    height: min(100%, 100vw / 1.5);
   }
   .hero-in,
   .hero > .new,
   .hero > .fine {
-    max-width: min(46%, 640px);
-    padding-left: max(
-      20px,
-      env(safe-area-inset-left, 0px),
-      calc((100% - 1140px) / 2)
-    );
+    max-width: var(--words-w);
     padding-right: 0;
     box-sizing: content-box;
   }
+  /* Behind the words, an ombre into the page's black ink (owner, 18 Dec:
+     "the text part soft, blurred ombre, easy to read"; black, never grey):
+     deepest at the window's edge, even behind the words, gone well past
+     their right edge, with no line where it ends. */
   .hero-art::after {
     background:
       linear-gradient(
         to right,
-        rgb(13 13 15 / 0.94) 0%,
-        rgb(13 13 15 / 0.82) 34%,
-        rgb(13 13 15 / 0.25) 58%,
-        transparent 70%
+        rgb(13 13 15 / 0.84) 0,
+        rgb(13 13 15 / 0.76) calc(var(--words-end) - var(--words-w)),
+        rgb(13 13 15 / 0.62) calc(var(--words-end) - var(--words-w) * 0.25),
+        rgb(13 13 15 / 0.3) calc(var(--words-end) + 6vw),
+        rgb(13 13 15 / 0) calc(var(--words-end) + 20vw)
       ),
       linear-gradient(to top, var(--ink) 0%, transparent 16%);
   }
@@ -723,8 +751,8 @@ body::before {
     padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 12px);
     padding-bottom: 14px;
   }
-  .hero-in {
-    max-width: min(58%, 560px);
+  :root {
+    --words-w: min(58vw, 560px);
   }
   /* What's new on one row, left of the gallery's controls. */
   .hero > .new {
@@ -778,15 +806,59 @@ body::before {
 
 /* ---------- Hero gallery: the game's loading paintings in turn ----------
    (owner, 29 Nov). The one on show fades in over the last and drifts a
-   little closer. The first keeps its own framing above; the others fill
-   the frame, scaled just enough to cover it, never more (owner: "zoom in
-   just enough to fill the frame", no blur at the sides). */
+   little closer. Each fills the whole frame, edge to edge (owner, 18 Dec:
+   "the painting spread full, not gathered in"), scaled just enough to
+   cover it times its own --z. */
 .hero-slide {
   position: absolute;
   inset: 0;
   display: block;
   opacity: 0;
   transition: opacity 1.1s var(--ease-out);
+  /* Its own ink under it, so the painting before it, which stays until the
+     next turn, never shows at a sub-pixel edge. */
+  background: var(--ink);
+  /* The painting as drawn (every painting is 3:2): just big enough to
+     cover the frame, times --z (owner, 4 Dec: "some have too much left
+     over at the bottom; fix the crop"), so the fighters fill it with room
+     above their heads and their feet in it (docs/website.md, Round 8). */
+  --wp: calc(max(var(--z, 1) * 100cqh, var(--z, 1) * 100cqw / 1.5) * 1.5);
+  --hp: calc(var(--wp) / 1.5);
+  /* Sideways it is placed by its fighters (lead, 18 Dec: none cut by the
+     window's edge, none under the words where there is room). Each slide
+     says where they are, as shares of the painting's width: --left, where
+     its leftmost fighter starts, and --right, where its rightmost ends
+     (ears, wings, tails and what they hold too). In order:
+     - it always covers the frame;
+     - within that, every fighter stands whole inside the window;
+     - within that, the group stands in the middle of the room beside the
+       words (wide) or of the frame (a phone held upright), else as near
+       it as covering allows, its leftmost fighter partly under the words'
+       ink. */
+  --room-l: 2cqw;
+  --room-r: calc(100cqw - 2cqw);
+  /* How far left the painting may sit with its leftmost fighter still
+     inside the window (--in-l), and how far right with its rightmost
+     inside (--in-r); a group wider than the window sits midway, both ends
+     cut alike. */
+  --in-l: calc(2cqw - var(--left, 0) * var(--wp));
+  --in-r: calc(100cqw - 2cqw - var(--right, 1) * var(--wp));
+  --in-mid: calc((var(--in-l) + var(--in-r)) / 2);
+  --x: clamp(
+    100cqw - var(--wp),
+    clamp(
+      min(var(--in-l), var(--in-mid)),
+      max(
+        var(--room-l) - var(--left, 0) * var(--wp),
+        (var(--room-l) + var(--room-r)) / 2 -
+          (var(--left, 0) + var(--right, 1)) / 2 * var(--wp)
+      ),
+      max(var(--in-r), var(--in-mid))
+    ),
+    0px
+  );
+  /* Up and down, --fy: 0 its top edge in the window, 1 its bottom. */
+  --y: calc(var(--fy, 0.5) * (100cqh - var(--hp)));
 }
 .hero-slide.is-on {
   z-index: 1;
@@ -797,50 +869,40 @@ body::before {
   opacity: 1;
   transition: none;
 }
-/* Each painting framed round its fighters (owner, 4 Dec: "some have too
-   much left over at the bottom; fix the crop"). The frame is 1.9:1, wider
-   than a painting (3:2), so the painting covers it by width and shows about
-   four fifths of its height; --fy is where that window sits (0 the top, 1
-   the bottom), --fx where it sits sideways once zoomed, and --z a little
-   zoom (at most 1.15, so a 1536 px painting is never drawn past its own
-   pixels on a 2x desktop) where the fighters are small. The values are
-   picked per painting so the fighters fill the frame with room above their
-   heads and their feet in it (docs/website.md, Round 8). */
 .hero-slide img {
   position: absolute;
-  width: calc(100% * var(--zoom, var(--z, 1)));
-  height: calc(100% * var(--zoom, var(--z, 1)));
+  left: var(--x);
+  top: var(--y);
+  width: var(--wp);
+  height: var(--hp);
   max-width: none;
-  left: calc((1 - var(--zoom, var(--z, 1))) * var(--fx, 0.5) * 100%);
-  top: calc((1 - var(--zoom, var(--z, 1))) * var(--fy, 0.5) * 100%);
-  object-fit: cover;
-  /* Its focal point: where its fighters are, so a crop keeps them. */
-  object-position: calc(var(--fx, 0.5) * 100%) calc(var(--fy, 0.5) * 100%);
+  /* A painting whose fighters stand at its left, where the words would
+     cover their faces, is shown mirrored (--flip: 1; owner, 18 Dec: "if the
+     words cover a face, flip the painting"), at every width; its --left and
+     --right are measured on the mirrored painting. */
+  transform: scaleX(calc(1 - 2 * var(--flip, 0)));
 }
-:root:not([data-motion="paused"]) .hero-slide.is-on img,
-:root:not([data-motion="paused"]) .hero-slide.was-on img {
+:root:not([data-motion="paused"]) .hero-slide.is-on,
+:root:not([data-motion="paused"]) .hero-slide.was-on {
   animation: hero-drift 9s linear both;
 }
 :root[data-motion="paused"] .hero-slide {
   transition: none;
 }
-/* Wide screens and phones held sideways: the words take the left, so a
-   painting slides right until its fighters' middle (--mid on each slide,
-   from make-images.py GALLERY) stands at 72% of the frame (80% on a phone
-   held sideways), its faces clear of the words (lead, 18 Dec). A wide pair
-   has its own point for a phone held sideways (--mid-land), so both stay
-   in its narrower frame. Its left edge fades into the ink there. */
+/* Wide screens and phones held sideways: the room is right of the words. */
 @media (min-width: 760px), (orientation: landscape) and (max-height: 500px) {
-  .hero-slide img {
-    translate: max(0%, calc((0.72 - var(--mid, 0.72)) * 100%)) 0;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%);
-    mask-image: linear-gradient(to right, transparent 0, #000 16%);
+  .hero-slide {
+    --room-l: calc(var(--words-end) + 1cqw);
   }
 }
-/* A phone held sideways: the words reach nearly half way, so further. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .hero-slide img {
-    translate: max(0%, calc((0.8 - var(--mid-land, var(--mid, 0.72))) * 100%)) 0;
+/* A wide window: the steps on the page's right edge, as Play now in the
+   bar above them (a phone keeps them in its corner, beside What's new). */
+@media (min-width: 1000px) {
+  .hero-nav {
+    right: var(--edge-r);
+  }
+  .hero-art > .motion {
+    right: calc(var(--edge-r) + 160px);
   }
 }
 @keyframes hero-drift {
@@ -1230,7 +1292,7 @@ a.btn-play:focus-visible::before {
     gap: 8px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: max(20px, env(safe-area-inset-left, 0px));
+    scroll-padding-inline: var(--edge-l);
     padding-block: 6px 10px;
     scrollbar-width: none;
   }
@@ -1247,8 +1309,8 @@ a.btn-play:focus-visible::before {
 .chips {
   display: flex;
   gap: 6px;
-  margin: 0 calc(-1 * max(20px, env(safe-area-inset-left, 0px))) 16px;
-  padding: 0 max(20px, env(safe-area-inset-left, 0px)) 4px;
+  margin: 0 calc(-1 * var(--edge-r)) 16px calc(-1 * var(--edge-l));
+  padding: 0 var(--edge-r) 4px var(--edge-l);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1421,6 +1483,15 @@ a.btn-play:focus-visible::before {
 @media (min-width: 640px) {
   .way:not(.way-raids, .way-plaza) {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+/* From 1180 px the page's column runs gutter to gutter (.wrap), wider
+   than the 1180 px it had. The picture keeps the size it had then, sharp
+   from its file (the sizes attribute in index.html says the same), and
+   the words beside it take the extra room. */
+@media (min-width: 1180px) {
+  .way:not(.way-raids, .way-plaza) {
+    grid-template-columns: minmax(0, 650px) minmax(0, 1fr);
   }
 }
 #duels {
@@ -1645,6 +1716,7 @@ a.btn-play:focus-visible::before {
   font-size: clamp(2rem, 4.4vw, 3rem);
 }
 .extra-tx p {
+  max-width: 44em;
   color: var(--dim);
 }
 .extra-note {
@@ -1807,6 +1879,16 @@ a.btn-play:focus-visible::before {
   line-height: 1.3;
   font-weight: 700;
 }
+/* From 1180 px the pet or den on show, and its picks under the words,
+   keep the sizes they had in the old 1180 px column (see .way). */
+@media (min-width: 1180px) {
+  .extra {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
+  }
+  .extra .plaza-picks {
+    max-width: 460px;
+  }
+}
 /* Wider screens: the splash and the words side by side, never on top of each
    other, so no word covers a boss's face. --fx keeps the boss's face in view
    where the picture is cut. */
@@ -1870,6 +1952,16 @@ a.btn-play:focus-visible::before {
   .raid[data-side="left"] .raid-tx::after {
     inset: 0 -56px 0 auto;
     clip-path: polygon(56px 0, 64px 0, 12px 100%, 4px 100%);
+  }
+}
+/* From 1180 px a raid's splash keeps the size it had in the old 1180 px
+   column (see .way). */
+@media (min-width: 1180px) {
+  .raid {
+    grid-template-columns: minmax(0, 720px) minmax(260px, 1fr);
+  }
+  .raid[data-side="left"] {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 720px);
   }
 }
 @media (min-width: 1000px) {
@@ -2047,6 +2139,12 @@ a.btn-play:focus-visible::before {
   .plaza-picks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* Two picks a row, about 66 px each at 760 px: the longest names
+     (Clubhouse, Treehouse) fit with less air round them. */
+  .plaza-pick span {
+    padding-inline: 2px;
+    letter-spacing: 0;
+  }
 }
 .plaza-pick {
   position: relative;
@@ -2157,6 +2255,13 @@ a.btn-play:focus-visible::before {
     align-items: stretch;
   }
 }
+/* From 1180 px the skin's stage keeps the size it had in the old 1180 px
+   column (see .way). */
+@media (min-width: 1180px) {
+  .spot {
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  }
+}
 .spot-tx {
   display: grid;
   gap: 8px;
@@ -2193,6 +2298,7 @@ a.btn-play:focus-visible::before {
   color: var(--dim);
 }
 .spot-note {
+  max-width: 60ch;
   font-size: 0.95rem;
   color: var(--dim);
 }
@@ -2469,6 +2575,13 @@ a.btn-play:focus-visible::before {
 @media (min-width: 600px) {
   .app-in {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+/* From 1180 px the phone keeps the size it had in the old 1180 px
+   column (see .way). */
+@media (min-width: 1180px) {
+  .app-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 598px);
   }
 }
 @media (min-width: 600px) and (max-height: 500px) {
@@ -2785,6 +2898,13 @@ a.btn-play:focus-visible::before {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
 }
+/* From 1180 px the champion's stage (its clips are 720 px) keeps the
+   size it had in the old 1180 px column (see .way). */
+@media (min-width: 1180px) {
+  .champ-in {
+    grid-template-columns: minmax(0, 366px) minmax(0, 1fr);
+  }
+}
 /* A wide screen: the cards in a column beside the panel, as a fighting
    game's select screen. */
 @media (min-width: 1100px) {
@@ -2828,18 +2948,29 @@ a.btn-play:focus-visible::before {
   .champ-h {
     display: none;
   }
-  /* Play beside the name, so the panel is a screen tall. */
+  /* Play up top, beside the element, so the panel is a screen tall. Beside
+     the name it covered it (16 of 18 names at 667 px; a name runs to about
+     5 em, the panel's words about 300 px), so the name has its own row
+     under them, the whole width; slightly tighter rows and padding pay
+     for that row (the page's screenful budget at 844x390). */
   .select {
     gap: 10px;
   }
-  .champ-info {
-    position: relative;
-    padding-block: 16px 18px;
+  /* .champ: the panel's own rule (.champ-info, below) comes later. */
+  .champ .champ-info {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding-block: 12px 14px;
+  }
+  .champ-info > * {
+    grid-column: 1 / -1;
+  }
+  .champ-info > .champ-el {
+    grid-area: 1 / 1;
+    align-self: center;
   }
   .champ-info > .champ-play {
-    position: absolute;
-    top: 16px;
-    right: max(20px, env(safe-area-inset-right, 0px));
+    grid-area: 1 / 2;
     margin: 0;
   }
   .mv {
@@ -2861,10 +2992,10 @@ a.btn-play:focus-visible::before {
   .select {
     grid-template-areas: "stage" "roster" "panel";
     gap: 12px;
-    margin-inline: calc(-1 * max(20px, env(safe-area-inset-left, 0px)));
+    margin-inline: calc(-1 * var(--edge-l)) calc(-1 * var(--edge-r));
   }
   .select > .roster {
-    padding-inline: max(20px, env(safe-area-inset-left, 0px));
+    padding-inline: var(--edge-l) var(--edge-r);
   }
   .champ,
   .champ-in {
@@ -2978,6 +3109,12 @@ a.btn-play:focus-visible::before {
   gap: 6px;
   width: min(100%, 440px);
   justify-self: center;
+}
+/* A phone's stage is narrow: tighter gaps keep each skin 44 px wide. */
+@media (max-width: 759px) {
+  .skins {
+    gap: 4px;
+  }
 }
 .skin {
   --r: var(--paper);
@@ -3186,6 +3323,12 @@ a.btn-play:focus-visible::before {
   .mv {
     position: relative;
     min-height: 52px;
+  }
+  /* Each tab at least as wide as its key's longest word (Vietnamese
+     "Đánh thường" in a 55 px tab at 667 px); where every key fits, as in
+     most languages, the five stay equal. */
+  .moves {
+    grid-template-columns: repeat(5, minmax(min-content, 1fr));
   }
 }
 /* Each move's icon, the game's own (img/skills/, gen-data.ts), in the
@@ -4033,15 +4176,20 @@ button.btn-play:disabled {
     visibility 0s linear 0.2s;
 }
 /* Room under the footer's last line: at the very bottom of the page the
-   button sits below the footer's links, never on them. From 1300 px the
-   button is clear of the footer's column (1180 px at most), so it needs
-   none. */
+   button sits below the footer's links, never on them. From 1300 px it
+   needs no line of its own: the footer's rows end 76 px from the window's
+   edge (the button's 16 + 48 px and 12 px of air) where the gutter is
+   narrower than that, so the page grows no taller (its screenful budget;
+   website.spec.ts, "keeps off the footer"). */
 .foot {
   padding-bottom: calc(48px + 28px + env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 1300px) {
   .foot {
     padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  .foot-in {
+    padding-right: max(var(--edge-r), 76px);
   }
 }
 .to-top.is-shown {
@@ -4063,8 +4211,8 @@ button.btn-play:disabled {
   display: block;
 }
 /* Off the select screen's skill tabs (site.js "is-picking") where the
-   stage reaches the corner. */
-@media (max-width: 1259px) {
+   panel reaches the corner: below 1760 px, as the footer above. */
+@media (max-width: 1759px) {
   :root.is-picking .to-top {
     opacity: 0;
     visibility: hidden;

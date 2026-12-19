@@ -14,11 +14,8 @@ import {
 } from "../../../packages/shared/src/apple-device";
 import "./apple-sign-in.css";
 import { carriedSession } from "./domain-move";
-import {
-  confirmedRead,
-  sessionCookieStorage,
-  sessionDomain,
-} from "../../../packages/shared/src/session-cookie";
+import { confirmedRead } from "../../../packages/shared/src/session-cookie";
+import { remember, sharedCookie, storage, storageKey } from "./auth-storage";
 import {
   nameAllowed,
   NAME_NOT_ALLOWED,
@@ -203,48 +200,6 @@ const PRELOAD_GAP_MS = 4000;
  * hub anyway (they then arrive a moment later, as before).
  */
 const PROFILE_EXTRAS_MS = 4000;
-const storageKey = "parena-auth";
-/**
- * On tussletails.com (and the old elementarenausa.com) the session lives in
- * a cookie for the whole domain, shared with the website's account area and
- * its Play button (packages/shared/src/session-cookie.ts,
- * docs/website-accounts.md). Anywhere
- * else (other hosts, local dev, the iPhone app) it stays in this origin's
- * storage as before.
- */
-const ownStorage = {
-  getItem: (key: string) =>
-    localStorage.getItem(key) ?? sessionStorage.getItem(key),
-  setItem: (key: string, value: string) => {
-    (localStorage.getItem("parena-remember") === "yes"
-      ? localStorage
-      : sessionStorage
-    ).setItem(key, value);
-  },
-  removeItem: (key: string) => {
-    localStorage.removeItem(key);
-    sessionStorage.removeItem(key);
-  },
-};
-/** A session too big to share (MAX_SHARED) stays in ownStorage, unshared. */
-const cookieDomain =
-  typeof document !== "undefined" && !isNativeApp()
-    ? sessionDomain(location.hostname)
-    : null;
-const sharedCookie = cookieDomain
-  ? sessionCookieStorage(document, ownStorage, cookieDomain)
-  : null;
-sharedCookie?.adopt(storageKey);
-const storage = sharedCookie ?? ownStorage;
-
-function remember(value: boolean) {
-  if (value) localStorage.setItem("parena-remember", "yes");
-  else localStorage.removeItem("parena-remember");
-  if (sharedCookie) return sharedCookie.remember(value, storageKey);
-  const token = storage.getItem(storageKey);
-  storage.removeItem(storageKey);
-  if (token) storage.setItem(storageKey, token);
-}
 // A session carried from the game's old address (domain-move.ts): out of
 // the address bar before anything else reads it, and "Remember me" set
 // before Supabase stores the session it is swapped for (AccountUI).

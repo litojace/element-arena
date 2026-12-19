@@ -166,6 +166,19 @@ export const server = {
     "Boss practice is no longer available. Refresh the game.",
   "server.raid.spireSaved": "Climbing past zone 1 needs your saved progress.",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "Story mode isn't open yet.",
+  "server.story.notOut": "That story stage isn't out yet.",
+  "server.story.locked": "Clear the stages before this one first.",
+  "server.story.update": "Update the app to play this story stage.",
+  "server.story.encore": "Win all three stars first to play the Encore.",
+  "server.story.again": "Play the stage again from the story.",
+  "server.story.choose": "Choose a story stage, a fighter and a display name.",
+  "server.story.signIn": "Sign in to play the story: it saves your stars.",
+  "server.story.unchecked":
+    "The story couldn't be checked right now. Try again.",
+  "server.story.notReady": "This story stage isn't ready to play yet.",
+
   // Friends, invitations and the party.
   "server.friends.choose": "Choose a friend.",
   "server.friends.chooseInvite": "Choose a friend to invite.",
@@ -347,4 +360,6 @@ export const server = {
   "server.founder.notLinked": "This purchase isn't linked to an account.",
   "server.founder.notSetUp": "Purchases aren't set up on this server yet.",
   "server.founder.refused": "This purchase couldn't be checked with the store.",
+  "server.founder.otherAccount":
+    "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
 };

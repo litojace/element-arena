@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PlazaWorld } from "../../apps/server/src/plaza";
-import { plazaTicker } from "../visual/harness/plaza-ticks";
+import {
+  PLAZA_STARVED_MS,
+  plazaClock,
+  plazaTicker,
+} from "../visual/harness/plaza-ticks";
 
 const T0 = Date.parse("2026-12-05T18:00:00Z");
 /** The real clock (ms after T0): when an input reaches the server. */
@@ -90,5 +94,69 @@ describe("the harness's server ticks (plaza-ticks.ts)", () => {
     tickTo(T0);
     tickTo(T0 + 3_600_000);
     expect(steps).toBe(2);
+  });
+});
+
+// A page whose frames fill its thread starves its timers, and the harness's
+// server with them: a test's teleport reached the browser 27 s late while
+// the Plaza drew a frame every 1.4 s (the issue #1458). The frames run a
+// starved tick themselves.
+describe("the harness's server clock (plazaClock)", () => {
+  function clock() {
+    const ran: [number, boolean][] = [];
+    let now = 1000,
+      timer = () => {},
+      frame = () => {};
+    plazaClock((at, snapshot) => ran.push([at - 1000, snapshot]), {
+      every: (ms, run) => {
+        expect(ms).toBe(50);
+        timer = run;
+      },
+      eachFrame: (run) => (frame = run),
+      now: () => now,
+    });
+    return {
+      ran,
+      timer: (at: number) => ((now = 1000 + at), timer()),
+      frame: (at: number) => ((now = 1000 + at), frame()),
+    };
+  }
+
+  it("ticks on the timer, a snapshot every second tick; frames leave it alone", () => {
+    const c = clock();
+    for (let t = 50; t <= 200; t += 50) {
+      c.frame(t - 34);
+      c.frame(t - 17);
+      c.timer(t);
+    }
+    expect(c.ran).toEqual([
+      [50, false],
+      [100, true],
+      [150, false],
+      [200, true],
+    ]);
+  });
+
+  it("a frame runs a tick the timer is two ticks late with, snapshot and all", () => {
+    const c = clock();
+    c.timer(50);
+    // The timer starves: frames every 1.4 s still tick and send.
+    c.frame(149);
+    c.frame(1400);
+    c.frame(2800);
+    expect(c.ran).toEqual([
+      [50, false],
+      [1400, true],
+      [2800, true],
+    ]);
+    expect(PLAZA_STARVED_MS).toBe(100);
+    // The timer comes back: frames stand down again.
+    c.timer(2850);
+    c.frame(2860);
+    c.timer(2900);
+    expect(c.ran.slice(3)).toEqual([
+      [2850, true],
+      [2900, false],
+    ]);
   });
 });
