@@ -162,6 +162,15 @@ export function storyRoomPlan(
   if (kind === "waves" || kind === "elite") {
     if (!("spireZone" in place))
       throw new Error(`${where}: a ${kind} stage is fought in the Spire`);
+    const captains = stage.foes.filter((f) => f.borrows).length;
+    if (kind === "elite" ? captains !== 1 : captains !== 0)
+      throw new Error(
+        `${where}: an elite stage has one captain who borrows a move, a wave stage none`,
+      );
+    // Waves 0, 1, 2…: every number up to the last has its Echoes.
+    const waves = new Set(stage.foes.map((f) => f.wave ?? 0));
+    if (kind === "waves" && [...waves].some((w) => w > 0 && !waves.has(w - 1)))
+      throw new Error(`${where}: its waves skip a number`);
     return { ...plan, room: "spire", spireZone: place.spireZone, rounds: null };
   }
   if ("raid" in place)

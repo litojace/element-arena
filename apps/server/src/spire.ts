@@ -217,13 +217,31 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.raid.name = "The Spire";
       this.raid.message = "Climb the Spire: beat the Echoes on every floor.";
     }
+    /**
+     * A floor its caller gave this room instead of the climb's (a story
+     * stage: playOwnFloor), with the floor number whose tuning it fights at.
+     */
+    private ownFloor?: { floor: number; def: SpireFloor };
     /** A floor of this room's climb (every room reads its floors here). */
     protected floorDef(floor: number): SpireFloor | undefined {
-      return SPIRE_FLOORS[floor];
+      return this.ownFloor?.floor === floor
+        ? this.ownFloor.def
+        : SPIRE_FLOORS[floor];
     }
     /** The waves a party of this size fights on a floor of this room. */
     protected floorWaves(floor: number, partySize: number): SpireEcho[][] {
-      return spireWaves(floor, partySize);
+      return this.ownFloor?.floor === floor
+        ? this.ownFloor.def.waves.map((w) => [...w])
+        : spireWaves(floor, partySize);
+    }
+    /**
+     * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
+     * stage's waves or elite: docs/story/04-systems.md, section 3). The climb
+     * starts and ends on it, so no blessing is dealt and no checkpoint moves.
+     */
+    playOwnFloor(floor: number, def: SpireFloor) {
+      this.ownFloor = { floor, def };
+      this.configureSpire({ startFloor: floor, ceiling: floor });
     }
     /** The zone's boss floor (or the top that is built). */
     zoneTop() {
@@ -581,7 +599,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         id,
         new BotBrain(
           id,
-          scale.difficulty,
+          echo.level ?? scale.difficulty,
           ((this.spire.seed + this.echoSerial * 7919) % 999983) + 1,
         ),
       );

@@ -13,7 +13,9 @@
  *
  * STORY_SEED (default 9000) picks another set of seeded games;
  * STORY_ALLY_OVERRIDE (JSON, e.g. {"targetWeight":0.2}) tries other numbers
- * for the ally rule (packages/shared/src/story/allies.ts) in this run.
+ * for the ally rule (packages/shared/src/story/allies.ts) in this run;
+ * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
+ * {"c1-t3":{"foes":[…]}}) tries other rows for a stage.
  */
 import { FIGHTER_IDS } from "../../packages/shared/src/index.ts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog.ts";
@@ -34,6 +36,13 @@ const only = listed?.length ? listed : undefined;
 const encore = process.argv[5] === "encore";
 const base = +(process.env.STORY_SEED ?? 9000);
 Object.assign(STORY_ALLY, JSON.parse(process.env.STORY_ALLY_OVERRIDE ?? "{}"));
+const rows = JSON.parse(process.env.STORY_STAGE_OVERRIDE ?? "{}") as Record<
+  string,
+  object
+>;
+for (const chapter of STORY_CHAPTERS)
+  for (const stage of chapter.stages)
+    if (rows[stage.id]) Object.assign(stage, rows[stage.id]);
 
 for (const chapter of STORY_CHAPTERS)
   for (const stage of chapter.stages) {

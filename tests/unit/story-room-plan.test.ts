@@ -11,6 +11,7 @@ import {
   storyRoomPlan,
   storyStageRequestSchema,
 } from "../../packages/shared/src/story/room-plan";
+import { storySpireFloor } from "../../packages/shared/src/story/spire-floor";
 import type { StoryStage } from "../../packages/shared/src/story/types";
 
 const stage = (id: string) => storyStage(id)!.stage;
@@ -160,5 +161,63 @@ describe("the story-stage request", () => {
     ],
   ])("refuses %j", (bad) => {
     expect(storyStageRequestSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("a story stage as a Spire floor", () => {
+  it("makes a wave stage the zone's first floor, its waves as the row's, each Echo at its level", () => {
+    const t3 = storySpireFloor(storyRoomPlan(stage("c1-t3"), false));
+    expect(t3.floor).toBe(1);
+    expect(t3.def).toMatchObject({ kind: "wave", zone: 1, floor: 1 });
+    expect(t3.def.waves.map((w) => w.length)).toEqual([2, 3, 3]);
+    expect(t3.def.waves.flat().every((e) => e.level === "easy")).toBe(true);
+    const s1 = storySpireFloor(storyRoomPlan(stage("c1-s1"), false));
+    expect(s1.def.waves.map((w) => w.map((e) => e.level))).toEqual([
+      ["easy"],
+      ["easy"],
+      ["normal"],
+      ["normal"],
+    ]);
+    // Its Encore: every Echo at Hard.
+    const encore = storySpireFloor(storyRoomPlan(stage("c1-s1"), true));
+    expect(encore.def.waves.flat().every((e) => e.level === "hard")).toBe(true);
+  });
+
+  it("makes an elite stage the zone's elite floor: the captain who borrows, the rest its escort", () => {
+    const s2 = storySpireFloor(storyRoomPlan(stage("c1-s2"), false));
+    expect(s2.floor).toBe(5);
+    expect(s2.def.kind).toBe("elite");
+    expect(s2.def.elite).toMatchObject({
+      captain: { character: "wombolder", level: "normal" },
+      mechanic: "eruption",
+      name: "Echo Captain Wombolder",
+      escorts: [{ character: "pangrove", level: "normal" }],
+    });
+  });
+
+  it("refuses an elite without a captain, a wave stage with one, and waves that skip a number", () => {
+    const s2 = stage("c1-s2"),
+      t3 = stage("c1-t3");
+    expect(() =>
+      storyRoomPlan(
+        { ...s2, foes: s2.foes.map((f) => ({ ...f, borrows: undefined })) },
+        false,
+      ),
+    ).toThrow(/captain/);
+    expect(() =>
+      storyRoomPlan(
+        { ...t3, foes: [{ ...t3.foes[0], borrows: "eruption" }] },
+        false,
+      ),
+    ).toThrow(/captain/);
+    expect(() =>
+      storyRoomPlan(
+        {
+          ...t3,
+          foes: t3.foes.map((f) => ({ ...f, wave: (f.wave ?? 0) * 2 })),
+        },
+        false,
+      ),
+    ).toThrow(/skip/);
   });
 });
