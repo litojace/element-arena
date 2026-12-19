@@ -39,6 +39,9 @@ export interface PlazaScreenOptions {
   toast(message: string): void;
   /** Take that toast down now, if it is still the one showing. */
   dismissToast(message: string): void;
+  /** Whether the Plaza is what the player sees now: not under the
+   *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
+  onScreen(): boolean;
   /** A Plaza quest paid coins (on the server): refresh the balance. */
   onCoins?(): void;
   /**
