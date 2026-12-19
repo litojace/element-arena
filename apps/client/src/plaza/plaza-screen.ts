@@ -37,6 +37,8 @@ export interface PlazaScreenOptions {
   playerName(): string;
   loadProgress(): Promise<PlazaProgress>;
   toast(message: string): void;
+  /** Take that toast down now, if it is still the one showing. */
+  dismissToast(message: string): void;
   /** A Plaza quest paid coins (on the server): refresh the balance. */
   onCoins?(): void;
   /**

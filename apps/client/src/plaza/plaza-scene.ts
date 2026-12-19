@@ -97,6 +97,7 @@ import {
 import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
 import { giftHint } from "./plaza-gift-hint";
+import { mapWalkToast } from "./plaza-map-walk";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -346,6 +347,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   })();
   const pzToast = (m: string) => options.toast(m);
+  /** The map's walk and its "Walking to…" toast (plaza-map-walk.ts). */
+  const mapWalk = mapWalkToast({
+    toast: pzToast,
+    dismiss: (m) => options.dismissToast(m),
+    walking: () => !!target,
+  });
   // Signs' words (painted once; the board and the gantry repaint often).
   const TOP_DASH = t("plaza.sign.topDash"),
     THIS_WEEK = t("plaza.sign.thisWeek"),
@@ -1576,6 +1583,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   ];
   /** Stop a walk Go or a click started: you're steering yourself now. */
   function cancelWalk() {
+    mapWalk.stopped();
     target = null;
     route = [];
     routeEnd = null;
@@ -1599,6 +1607,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     walkEnd: Pt | null = null,
     walkAgain = 0;
   function walkTo(w: Pt, click = false, again = false) {
+    // Another walk takes the map's walk over; the same one found again
+    // (held up on the way, or ended short) carries on.
+    if (!again && w !== routeEnd) mapWalk.stopped();
     routeEnd = w;
     route = plazaPath(P, w);
     const end = route[route.length - 1];
@@ -2339,7 +2350,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (mapOpen()) hideMap();
     if (fishing.active) exitFishing();
     walkTo({ x: p.x, y: p.y }, true);
-    pzToast(t("plaza.map.walking", { place: placeName(p) }));
+    mapWalk.started(t("plaza.map.walking", { place: placeName(p) }));
   }
   within(need("pz-map"), '[data-map="close"]').onclick = hideMap;
   need("pz-map").addEventListener("click", (e) => {
@@ -2497,6 +2508,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Stop walking on the server too (the scene pauses behind the polaroid). */
   function standStill() {
     keys.clear();
+    mapWalk.stopped();
     target = null;
     walkGoal = null;
     joyReset();
@@ -6166,6 +6178,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       let dir = inputDir();
       if (covered()) {
         keys.clear();
+        mapWalk.stopped();
         target = null;
         dir = { x: 0, y: 0 };
       }
@@ -6623,6 +6636,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       cancelAnimationFrame(raf);
       hint.pause();
+      mapWalk.stopped();
       joyReset();
       keys.clear();
       probe?.pause();
@@ -6694,6 +6708,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       plazaRigsRunning(false);
       cancelAnimationFrame(raf);
       hint.stop();
+      mapWalk.stopped();
       clearInterval(thawCheck);
       coverWatch.disconnect();
       thaw.disconnect();
