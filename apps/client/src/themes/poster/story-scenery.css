@@ -1,0 +1,103 @@
+/* The story comic's painted scenery (story/comic/comic-backdrops.ts,
+   docs/story-scenery.md): Stonewool Vale's pictures in a panel's layers.
+   A wide picture (4:1, wider than any panel) is fitted to the panel's
+   height and centred, its sides cropped, so the road lies where the cast's
+   feet do at every size; on a panel wider than it, it covers and keeps its
+   foot. The motion is gentle and runs once while the panel shows: clouds
+   drift, birds glide across and fade, the near tuft sways. Nothing moves
+   with Reduce motion (no .is-moving). Nothing loops for ever. */
+:root[data-ui="poster"] .story-comic .sc-scene {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+:root[data-ui="poster"] .story-comic .sc-scene.is-centre,
+:root[data-ui="poster"] .story-comic .sc-scene.is-top {
+  left: 50%;
+  translate: -50% 0;
+  min-width: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+/* The sky's clouds: the top half of the frame, the same width as the rest. */
+:root[data-ui="poster"] .story-comic .sc-scene.is-top {
+  top: 0;
+  bottom: auto;
+  height: 50%;
+  object-position: 50% 0;
+}
+/* What frames the shot from the panel's left foot (the near tuft): a
+   little past the edge, so the camera sliding the near layer never shows
+   the picture's own edge. */
+:root[data-ui="poster"] .story-comic .sc-scene.is-left {
+  left: -3%;
+}
+/* A few birds, small and high, a little left of the middle. */
+:root[data-ui="poster"] .story-comic .sc-scene.is-flock {
+  left: 34%;
+  top: 13%;
+  bottom: auto;
+  height: 11%;
+}
+
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-drift {
+  animation: sc-scene-drift 40s linear both;
+}
+@keyframes sc-scene-drift {
+  from {
+    transform: translateX(-1.5%);
+  }
+  to {
+    transform: translateX(1.5%);
+  }
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-glide {
+  animation: sc-scene-glide 14s linear 400ms both;
+}
+/* Across a little, fading in and out (never a blink: CLAUDE.md, "Effects
+   fade in and out"). */
+@keyframes sc-scene-glide {
+  from {
+    transform: translate(-60%, 6%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(90%, -14%);
+    opacity: 0;
+  }
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-sway {
+  transform-origin: 18% 100%;
+  animation: sc-scene-sway 2.6s ease-in-out 3 alternate both;
+}
+@keyframes sc-scene-sway {
+  from {
+    transform: skewX(0deg);
+  }
+  to {
+    transform: skewX(-2.4deg);
+  }
+}
+/* Still (Reduce motion): the birds stay where they are, at rest. */
+:root[data-ui="poster"] .story-comic:not(.is-moving) .sc-scene.is-glide {
+  opacity: 0.9;
+}

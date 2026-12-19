@@ -172,13 +172,25 @@ export class AudioManager {
   // đó đi. Xoá luôn đừng bao giờ thêm lại nếu có design sân mới"): a match
   // plays its recorded song and the effects, nothing under them
   // (tests/unit/no-court-ambience.test.ts).
-  private updateMusicGain() {
+  private updateMusicGain(ease = 0.08) {
     if (!this.context || !this.musicBus) return;
     this.musicBus.gain.setTargetAtTime(
-      document.hidden ? 0 : musicLevel(this.music) * MIX,
+      document.hidden || this.musicHeld ? 0 : musicLevel(this.music) * MIX,
       this.context.currentTime,
-      0.08,
+      ease,
     );
+  }
+  /** A screen that plays without the song (a story comic) holds it down. */
+  private musicHeld = false;
+  /**
+   * Fade the song out under a screen that plays without it (a story comic:
+   * no bed under it, docs/story/04-systems.md), over about a second, and
+   * back in when it closes. The slider's level is kept for after.
+   */
+  holdMusic(held: boolean) {
+    if (this.musicHeld === held) return;
+    this.musicHeld = held;
+    this.updateMusicGain(0.3);
   }
   setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
@@ -415,7 +427,9 @@ export class AudioManager {
       this.resumeContext(this.context, true);
     if (!this.musicBus) {
       this.musicBus = this.context.createGain();
-      this.musicBus.gain.value = musicLevel(this.music) * MIX;
+      this.musicBus.gain.value = this.musicHeld
+        ? 0
+        : musicLevel(this.music) * MIX;
       this.musicBus.connect(
         limiter(this.context, -14) ?? this.context.destination,
       );

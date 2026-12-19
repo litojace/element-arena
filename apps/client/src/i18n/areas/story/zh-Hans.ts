@@ -1,0 +1,21 @@
+/** Simplified Chinese: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { story } from "./en";
+
+const lines: Lines<typeof story> = {
+  "story.comic.label": "剧情",
+  "story.comic.skip": "跳过",
+  "story.comic.auto": "自动",
+  "story.comic.back": "上一步",
+  "story.comic.next": "继续",
+  "story.comic.you": "你",
+
+  "story.ch1.kicker": "第1章",
+  "story.ch1.title": "大山从不开口求人",
+  "story.ch1.opening.road": "石绒谷。往东的路被堵住了。堵路的是一块石头。",
+  "story.ch1.opening.newOnes": "新面孔啊。新来的都得先过两招，这是规矩。",
+  "story.ch1.opening.bringIt": "来就来。",
+  "story.ch1.opening.rockOkay": "……那块石头没事吧？",
+  "story.ch1.opening.itsFine": "那是Terradon。它没事，两百年来一直没事。",
+};
+export default lines;
