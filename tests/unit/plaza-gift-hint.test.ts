@@ -1,22 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  GIFT_HINT_FRAME_MAX_MS,
   GIFT_HINT_KEY,
   GIFT_HINT_WAIT_MS,
   giftHint,
+  type GiftHint,
 } from "../../apps/client/src/plaza/plaza-gift-hint";
 
-/** A Plaza that is whole when the test says so. */
-function plaza() {
-  let waiters: (() => void)[] = [];
-  return {
-    whenWhole: (cb: () => void) => void waiters.push(cb),
-    whole() {
-      const waiting = waiters;
-      waiters = [];
-      for (const w of waiting) w();
-    },
-  };
+/** One frame of a Plaza drawing 50 times a second (a whole number of ms). */
+const FRAME_MS = 20;
+/** The Plaza is seen for `ms`, frame after frame. */
+function see(hint: GiftHint, ms: number) {
+  for (let at = 0; at < ms; at += FRAME_MS) hint.seen(FRAME_MS);
 }
+/** The frames it takes to wait the hint's wait, after the one that starts it. */
+const WAIT_FRAMES = Math.ceil(GIFT_HINT_WAIT_MS / FRAME_MS);
 
 describe("the gift boxes' hint", () => {
   let kept: Map<string, string>;
@@ -33,72 +31,93 @@ describe("the gift boxes' hint", () => {
     vi.unstubAllGlobals();
   });
 
-  it("is said a moment after the Plaza is whole, and counted then", () => {
-    const p = plaza(),
-      say = vi.fn();
-    giftHint(p.whenWhole, say).ask();
-    // Under the cover, however long: nothing, and not counted as said.
-    vi.advanceTimersByTime(60_000);
+  it("is said once the Plaza has been seen for a moment, and counted then", () => {
+    const say = vi.fn();
+    const hint = giftHint(say);
+    hint.ask();
+    // The first frame seen starts the wait.
+    hint.seen(FRAME_MS);
+    for (let i = 1; i < WAIT_FRAMES; i++) hint.seen(FRAME_MS);
     expect(say).not.toHaveBeenCalled();
     expect(kept.has(GIFT_HINT_KEY)).toBe(false);
-    p.whole();
-    vi.advanceTimersByTime(GIFT_HINT_WAIT_MS - 1);
-    expect(say).not.toHaveBeenCalled();
-    expect(kept.has(GIFT_HINT_KEY)).toBe(false);
-    vi.advanceTimersByTime(1);
+    hint.seen(FRAME_MS);
     expect(say).toHaveBeenCalledTimes(1);
     expect(kept.get(GIFT_HINT_KEY)).toBe("1");
   });
 
-  it("is not said while the Plaza is hidden, and waits for it again", () => {
-    const p = plaza(),
-      say = vi.fn();
-    const hint = giftHint(p.whenWhole, say);
+  // The issue #1478: the wait was a clock started when the Plaza was whole,
+  // and a slow machine spent it before the hub's cover was gone, or between
+  // a tap on the Lobby and the Plaza hidden.
+  it("waits for frames seen, however long the clock runs meanwhile", () => {
+    const say = vi.fn();
+    const hint = giftHint(say);
     hint.ask();
-    p.whole();
-    vi.advanceTimersByTime(GIFT_HINT_WAIT_MS - 1);
+    // Whole, but under the cover: no frame is seen, however long.
+    vi.advanceTimersByTime(60_000);
+    expect(say).not.toHaveBeenCalled();
+    expect(kept.has(GIFT_HINT_KEY)).toBe(false);
+    // The first frame seen comes a long time after the one before it.
+    hint.seen(60_000);
+    expect(say).not.toHaveBeenCalled();
+    // A page that stood still was not seen for all that time.
+    hint.seen(60_000);
+    expect(say).not.toHaveBeenCalled();
+    const slowFrames = Math.ceil(GIFT_HINT_WAIT_MS / GIFT_HINT_FRAME_MAX_MS);
+    for (let i = 2; i < slowFrames; i++) hint.seen(60_000);
+    expect(say).not.toHaveBeenCalled();
+    hint.seen(60_000);
+    expect(say).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not said while the Plaza is hidden, and waits for it again", () => {
+    const say = vi.fn();
+    const hint = giftHint(say);
+    hint.ask();
+    see(hint, GIFT_HINT_WAIT_MS - 100);
     hint.pause();
     vi.advanceTimersByTime(60_000);
     expect(say).not.toHaveBeenCalled();
     expect(kept.has(GIFT_HINT_KEY)).toBe(false);
-    // Back and whole: the whole wait again, then the hint.
-    p.whole();
-    vi.advanceTimersByTime(GIFT_HINT_WAIT_MS - 1);
+    // Back and seen: the whole wait again, then the hint.
+    hint.seen(FRAME_MS);
+    for (let i = 1; i < WAIT_FRAMES; i++) hint.seen(FRAME_MS);
     expect(say).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
+    hint.seen(FRAME_MS);
     expect(say).toHaveBeenCalledTimes(1);
   });
 
+  it("is not due before there are boxes to toss", () => {
+    const say = vi.fn();
+    const hint = giftHint(say);
+    see(hint, 60_000);
+    expect(say).not.toHaveBeenCalled();
+    expect(kept.has(GIFT_HINT_KEY)).toBe(false);
+  });
+
   it("is said once: not again in this visit, nor on a device that had it", () => {
-    const p = plaza(),
-      say = vi.fn();
-    const hint = giftHint(p.whenWhole, say);
+    const say = vi.fn();
+    const hint = giftHint(say);
     hint.ask();
     hint.ask();
-    p.whole();
-    vi.advanceTimersByTime(GIFT_HINT_WAIT_MS);
+    see(hint, 60_000);
     hint.pause();
-    p.whole();
-    vi.advanceTimersByTime(60_000);
+    see(hint, 60_000);
     expect(say).toHaveBeenCalledTimes(1);
     // The next visit, the same device.
-    const next = plaza();
-    giftHint(next.whenWhole, say).ask();
-    next.whole();
-    vi.advanceTimersByTime(60_000);
+    const next = giftHint(say);
+    next.ask();
+    see(next, 60_000);
     expect(say).toHaveBeenCalledTimes(1);
   });
 
   it("is not said by a closed Plaza", () => {
-    const p = plaza(),
-      say = vi.fn();
-    const hint = giftHint(p.whenWhole, say);
+    const say = vi.fn();
+    const hint = giftHint(say);
     hint.ask();
-    p.whole();
+    see(hint, 1000);
     hint.stop();
-    // (A frame already on its way can still call the waiters.)
-    p.whole();
-    vi.advanceTimersByTime(60_000);
+    // (A frame already on its way can still come.)
+    see(hint, 60_000);
     expect(say).not.toHaveBeenCalled();
     expect(kept.has(GIFT_HINT_KEY)).toBe(false);
   });
@@ -112,11 +131,10 @@ describe("the gift boxes' hint", () => {
         throw new Error("no storage");
       },
     });
-    const p = plaza(),
-      say = vi.fn();
-    giftHint(p.whenWhole, say).ask();
-    p.whole();
-    vi.advanceTimersByTime(60_000);
+    const say = vi.fn();
+    const hint = giftHint(say);
+    hint.ask();
+    see(hint, 60_000);
     expect(say).not.toHaveBeenCalled();
   });
 });

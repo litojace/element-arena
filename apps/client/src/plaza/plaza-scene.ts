@@ -97,6 +97,7 @@ import {
 import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
 import { giftHint } from "./plaza-gift-hint";
+import { hubCoverShowing } from "../hub-cover";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -2366,17 +2367,14 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (giftsLeft > 0) hint.ask();
   }
   /** Once per device, with boxes to toss: what they are for. */
-  const hint = giftHint(
-    (cb) => readyWaiters.push(cb),
-    () => {
-      feed(
-        null,
-        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
-      );
-      // Phones show no feed.
-      pzToast(t("plaza.gift.hintToast"));
-    },
-  );
+  const hint = giftHint(() => {
+    feed(
+      null,
+      `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
+    );
+    // Phones show no feed.
+    pzToast(t("plaza.gift.hintToast"));
+  });
   function tossGift() {
     if (giftBusy) return;
     if (giftsLeft < 1) return pzToast(t("plaza.gift.none"));
@@ -6030,17 +6028,16 @@ export function openPlaza(options: PlazaScreenOptions) {
   function step(now: number) {
     raf = requestAnimationFrame(step);
     reach("called");
-    if (
-      readyWaiters.length &&
-      ready &&
-      reached.drawn[0] > drawnAtShow &&
-      P.img?.sprite
-    ) {
+    const whole = ready && reached.drawn[0] > drawnAtShow && !!P.img?.sprite;
+    if (readyWaiters.length && whole) {
       const waiting = readyWaiters;
       readyWaiters = [];
       for (const w of waiting) w();
     }
     if (low ? now - lastDraw < 30 : !cap.draw(now)) return;
+    // The gift hint's wait: frames of a Plaza whole and uncovered.
+    if (whole && !hubCoverShowing()) hint.seen(now - lastDraw);
+    else hint.pause();
     lastDraw = now;
     reach("drawn");
     drawn.draw(now, 0);

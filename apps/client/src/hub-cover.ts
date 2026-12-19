@@ -61,6 +61,11 @@ export function hubCoverUp() {
   return !!cover && !cover.hidden && !cover.classList.contains("is-leaving");
 }
 
+/** Whether any of the cover still shows (up, or fading out). */
+export function hubCoverShowing() {
+  return !!cover && !cover.hidden;
+}
+
 /**
  * Take the cover down once the scene under it has been painted, and after
  * `scene`'s own fade (if it has one running) has played.
