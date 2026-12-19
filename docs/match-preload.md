@@ -151,10 +151,17 @@ is why.
   draws, 24,356 bytes change, 17,434 of the 17,491 pixels by one level,
   along thin strokes; every 40 draws, 48,531. Left alone, two paintings of
   the Coliseum's surround, one right after the other, came out 3 bytes
-  apart. To the eye they are one picture. What moves the cut from one
-  painting to the next was not pinned down inside the browser; the likely
-  cause is that a canvas shares the GPU's drawing state with everything
-  else the page draws at that moment (the game's frames, the HUD).
+  apart. To the eye they are one picture.
+- **What moves the cut is the page itself.** A big picture's drawing
+  reaches the browser's GPU process in parts. When the page's own raster
+  (the tiles of the HTML over the game: the loading screen, the HUD) is
+  scheduled between two parts, it flushes the GPU's drawing, and the
+  picture's is cut there. Seen in browser traces in the cloud container
+  (Chromium 158 with its GPU switched on): of 4 paintings of Tide Pools'
+  surround in a battle, 2 were cut that way, after 9,830 and 9,909 of the
+  picture's 12,478 draws, and each came out its own picture; the 2 that
+  went through in one piece matched a fresh painting to the bit. Nothing
+  in the game can keep the page's raster out of a picture's drawing.
 - **In memory they do.** With every 2D canvas of the page drawn in memory
   (`willReadFrequently`), the picture from the battle, its fresh painting
   and the paintings with the queue forced out every 40 to 4,000 draws are
