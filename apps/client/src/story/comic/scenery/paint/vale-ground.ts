@@ -377,8 +377,8 @@ export function nearTuft(c: Ctx) {
   // Blades, back to front: deeper behind, golden-green in front.
   const bases = [VALE.grassDeep, VALE.grassGreen, VALE.grass];
   for (let layer = 0; layer < 3; layer++)
-    for (let i = 0; i < 22; i++) {
-      const x = x0 + r() * 320;
+    for (let i = 0; i < 30; i++) {
+      const x = x0 + r() * 420;
       const len = 130 + r() * 190 - layer * 25;
       const lean = (r() - 0.4) * 1.0;
       blade(x, len, lean, 6 + r() * 6, tone(bases[layer], (r() - 0.5) * 0.25));

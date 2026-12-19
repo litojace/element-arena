@@ -246,6 +246,9 @@ export function roundTree(
     [0, -0.05, 0.65],
     [-0.25, 0.25, 0.45],
     [0.3, 0.22, 0.45],
+    // A low skirt of leaves over the fork.
+    [-0.1, 0.42, 0.4],
+    [0.25, 0.45, 0.35],
   ];
   const balls: [number, number, number][] = [];
   for (const [lx, ly, lr] of lobes)
@@ -419,6 +422,111 @@ export function stoneWall(
     );
     ink(c, 1.4, 0.35);
   }
+}
+
+/**
+ * A field gate of five weathered rails between two stone posts, in a
+ * wall's gap from x0 to x1, its foot at y, `h` tall.
+ */
+export function fieldGate(
+  c: Ctx,
+  x0: number,
+  x1: number,
+  y: number,
+  h: number,
+) {
+  const pw = h * 0.32;
+  for (const px of [x0, x1 - pw]) {
+    rock(c, px + pw / 2, y, pw * 0.6, Math.round(px));
+    wood(c, [
+      [px + pw * 0.15, y],
+      [px + pw * 0.15, y - h * 1.15],
+      [px + pw * 0.85, y - h * 1.18],
+      [px + pw * 0.85, y],
+    ]);
+  }
+  const rail = h * 0.11;
+  for (let k = 0; k < 4; k++) {
+    const ry = y - h * (0.2 + k * 0.24);
+    wood(c, [
+      [x0 + pw * 0.8, ry - rail],
+      [x1 - pw * 0.8, ry - rail],
+      [x1 - pw * 0.8, ry],
+      [x0 + pw * 0.8, ry],
+    ]);
+  }
+  // The brace, corner to corner.
+  wood(c, [
+    [x0 + pw * 0.8, y - h * 0.2],
+    [x0 + pw * 1.2, y - h * 0.2],
+    [x1 - pw * 0.8, y - h * 0.92],
+    [x1 - pw * 1.2, y - h * 0.92],
+  ]);
+}
+
+/**
+ * A stone cottage of Pillarfoot, far off (03-chapter-1.md: "six stone
+ * houses round a square"): a lit west wall, a shaded gable end, a red
+ * tiled roof, a chimney with a thread of smoke. `far` pales it.
+ */
+export function cottage(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  seed: number,
+  far: number,
+) {
+  const r = rng(seed);
+  const w = s,
+    h = s * 0.55,
+    end = s * 0.45;
+  // The long wall, lit; the gable end east of it, in shade.
+  c.fillStyle = css(far$(tone(VALE.stone, 0.15), far));
+  c.fillRect(x - w / 2, y - h, w, h);
+  trace(c, [
+    [x + w / 2, y],
+    [x + w / 2, y - h],
+    [x + w / 2 + end * 0.5, y - h - s * 0.32],
+    [x + w / 2 + end, y - h],
+    [x + w / 2 + end, y],
+  ]);
+  c.fillStyle = css(far$(VALE.stoneShade, far));
+  c.fill();
+  // The roof.
+  trace(c, [
+    [x - w / 2 - s * 0.05, y - h],
+    [x - w / 2 + end * 0.5, y - h - s * 0.32],
+    [x + w / 2 + end * 0.5, y - h - s * 0.32],
+    [x + w / 2 + s * 0.02, y - h],
+  ]);
+  c.fillStyle = css(far$(VALE.rockMid, far));
+  c.fill();
+  // A door and two windows, dark.
+  c.fillStyle = css(far$(VALE.stoneDeep, far));
+  c.fillRect(x - w * 0.08, y - h * 0.6, w * 0.16, h * 0.6);
+  for (const wx of [-0.32, 0.24])
+    c.fillRect(x + wx * w, y - h * 0.68, w * 0.12, h * 0.26);
+  // The chimney and its smoke, leaning east on the morning air.
+  const cx = x + w * 0.28;
+  c.fillStyle = css(far$(VALE.stoneShade, far));
+  c.fillRect(cx, y - h - s * 0.45, s * 0.1, s * 0.2);
+  for (let k = 0; k < 7; k++)
+    bloomAt(
+      c,
+      cx + s * 0.05 + k * s * 0.09 + r() * 3,
+      y - h - s * (0.5 + k * 0.12),
+      s * (0.07 + k * 0.025),
+      far,
+    );
+}
+
+/** A soft puff of chimney smoke, thinning as it rises. */
+function bloomAt(c: Ctx, x: number, y: number, s: number, far: number) {
+  c.fillStyle = css(far$(VALE.cloudShade, far), 0.35);
+  c.beginPath();
+  c.ellipse(x, y, s, s * 0.7, 0, 0, Math.PI * 2);
+  c.fill();
 }
 
 /** A rough stone shape around (x, y) of radius `s`: points for trace(). */

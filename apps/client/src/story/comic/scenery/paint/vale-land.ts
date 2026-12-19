@@ -153,9 +153,9 @@ function rockAt(
     else if (joint > 0.86) col = tone(col, -0.25); // the joint's shaded side
     // Faint cross-bedding.
     if (Math.abs(((yy + x * 0.08) % 9) - 4.5) < 0.5) col = tone(col, -0.07);
-    const streak = fbm(x / 8, y / 240, seed + 7, 3);
-    if (streak > 0.6)
-      col = mix(col, VALE.rockDeep, (streak - 0.6) * 1.8 * (1 - f));
+    const streak = fbm(x / 4.5, y / 320, seed + 7, 3);
+    if (streak > 0.64)
+      col = mix(col, VALE.rockDeep, (streak - 0.64) * 1.6 * (1 - f));
   } else {
     // The slope: thin beds, gullies, scree.
     const bed = Math.abs((((yy % 11) + 11) % 11) - 5.5) / 5.5;

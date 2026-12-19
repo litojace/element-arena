@@ -41,6 +41,8 @@ import {
 } from "./vale-ground";
 import {
   bush,
+  cottage,
+  fieldGate,
   pineShade,
   pineTree,
   rock,
@@ -108,6 +110,13 @@ function mid(c: Ctx) {
   sheep(c, W * 0.385, row2(W * 0.385) + 30, 26, 1, -1, true, 0.24);
   sheep(c, W * 0.42, row2(W * 0.42) + 40, 28, 2, 1, false, 0.22);
   sheep(c, W * 0.6, row2(W * 0.6) + 34, 24, 3, 1, true, 0.24);
+  // Pillarfoot's nearest cottages, far off on the east, chimneys smoking.
+  for (const [k, s, seed] of [
+    [0.7, 44, 1],
+    [0.728, 38, 2],
+    [0.752, 46, 3],
+  ] as const)
+    cottage(c, W * k, row2(W * k) + 22, s, seed, 0.26);
   for (let i = 0; i < 10; i++) {
     const x = W * (0.05 + i * 0.1 + (i % 2) * 0.02);
     bush(c, x, row2(x) + 26 + (i % 3) * 6, 12 + (i % 3) * 3, 300 + i, 0.22);
@@ -151,6 +160,7 @@ function mid(c: Ctx) {
     () => 22,
     8,
   );
+  fieldGate(c, W * 0.79, W * 0.82, wallY - 2, 22);
   // Low rocks and bushes on the plain behind the cast, small and far.
   rock(c, W * 0.44, HY + 158, 11, 22, 0.1);
   rock(c, W * 0.57, HY + 166, 14, 23, 0.1);
