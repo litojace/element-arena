@@ -302,6 +302,24 @@ before). Each cover (`26-ffa-reel-cover.jpg`, `27-teams-reel-cover.jpg`,
 also the stories) shows the four fighters' selection art, no result,
 checked for font fallback.
 
+**Post 28, the iPad preview as a Reel** (owner, 19 Dec: "Dựng bản Reel";
+not approved or scheduled yet). The App Store preview's iPad cut, as the
+owner approved it on 18 Dec (branch `claude/app-preview-outputs`,
+`.coordinator-shots/app-preview/ipad/`), set whole and untouched in a
+1080 × 1920 Reel by `scripts/instagram/ipad-reel.ts`: the 4:3 picture full
+width in the middle (1080 × 810, y 555 to 1365), the wordmark above it, and
+below it the mode on screen as PLAY calls it, beside a block in its colour
+(`--mode-*`, the Plaza in `--st-plaza`, the Wardrobe in `--r-legendary` as
+the preview's "Fits for days" plate). It is not filmed again in 9:16: the
+game only runs held sideways. The preview's own lines are burned into the
+picture, so the band does not repeat them; the top wordmark fades out
+under the end card's. The sound is the preview's, copied. The cover (also
+the story) is the preview's alternative poster frame, 7.60 s, with the end
+card's FREE TO PLAY plate. Every band is checked for font fallback and the
+safe zone before a file is written. The files wait on the branch
+`claude/insta-ipad-reel` until the owner approves; then they go into
+`apps/site/social/` with their entry in `plan.json`.
+
 **Bot names in Reels** (owner, 13 Dec PT: "cho những reel từ giờ về sau:
 đặt tên nhân vật cho bot giống người chơi thật xíu"). Every Reel filmed
 from now on names its bot fighters as players name themselves in a casual
