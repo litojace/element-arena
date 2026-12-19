@@ -312,8 +312,9 @@ below it the mode on screen as PLAY calls it, beside a block in its colour
 (`--mode-*`, the Plaza in `--st-plaza`, the Wardrobe in `--r-legendary` as
 the preview's "Fits for days" plate). It is not filmed again in 9:16: the
 game only runs held sideways. The preview's own lines are burned into the
-picture, so the band does not repeat them; the top wordmark fades out
-under the end card's. The sound is the preview's, copied. The cover (also
+picture, so the band does not repeat them; the top wordmark fades in
+only once the preview's own corner wordmark is gone (2.55 s) and out
+under the end card's, so two logos never show at once. The sound is the preview's, copied. The cover (also
 the story) is the preview's alternative poster frame, 7.60 s, with the end
 card's FREE TO PLAY plate. Every band is checked for font fallback and the
 safe zone before a file is written. The files wait on the branch
