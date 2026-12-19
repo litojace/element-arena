@@ -548,6 +548,9 @@ for (const lang of ["en", "vi", "es"] as const)
             id,
           );
           await showWholePage(page);
+          // The newest panel's motion played out (its live figures at
+          // their last pose, as a reader sees the page).
+          await page.waitForTimeout(4600);
           await snap(page, info, `story-comic-${lang}-${label(size)}-${id}`);
           const reply = page.locator('.sc-reply[data-reply="rockOkay"]');
           if (await reply.count()) await reply.click();
