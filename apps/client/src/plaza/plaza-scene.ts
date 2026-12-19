@@ -2376,15 +2376,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     } catch {
       return;
     }
-    setTimeout(() => {
-      if (!layer.isConnected) return;
-      feed(
-        null,
-        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
-      );
-      // Phones show no feed.
-      pzToast(t("plaza.gift.hintToast"));
-    }, 3500);
+    // A moment after the Plaza is whole on screen, not after the boxes
+    // arrive: they arrive under the loading cover, and on a slow open the
+    // toast's time was spent before the cover came down (the issue #1470).
+    readyWaiters.push(() =>
+      setTimeout(() => {
+        if (!layer.isConnected) return;
+        feed(
+          null,
+          `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
+        );
+        // Phones show no feed.
+        pzToast(t("plaza.gift.hintToast"));
+      }, 3500),
+    );
   }
   function tossGift() {
     if (giftBusy) return;
