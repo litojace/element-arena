@@ -710,3 +710,45 @@ it("has an ally the charge winds up at bait it into a pillar, then dodge as a st
   const dodge = a.botInput(ally, { ...still });
   expect(dodge.dx !== go.dx || dodge.dy !== go.dy).toBe(true);
 });
+
+it("plays the allies' raid tricks on cue: Terradon meets a charge locked on the player, Wombolder rams Cragmuff into a pillar", async () => {
+  const s = await start(TO_T8);
+  const { a, boss, allies } = await keeper(s);
+  const terradon = allies.find((p) => p.character === "terradon")!;
+  const wombolder = allies.find((p) => p.character === "wombolder")!;
+  const still = { ...blankInput(), dx: 0, dy: 0 };
+  // A charge locked on the player: Terradon walks into its lane.
+  Object.assign(boss, { x: 1230, y: 450 });
+  Object.assign(me(a), { x: 300, y: 450 });
+  Object.assign(terradon, { x: 800, y: 750 });
+  Object.assign(wombolder, { x: 200, y: 150 });
+  a.raid.warnings = [
+    {
+      id: 9001,
+      kind: "charge",
+      x: boss.x,
+      y: boss.y,
+      tx: 300,
+      ty: 450,
+      radius: 60,
+      at: a.time + 1,
+      targetId: me(a).id,
+      lockAt: a.time - 0.1,
+    },
+  ];
+  const block = a.botInput(terradon, { ...still });
+  expect(block.dy).toBeLessThan(-0.5);
+  expect(a.raid.message).toBe("Terradon: Mm. Got it.");
+  // Cragmuff beside a standing pillar, nothing about to land: Wombolder,
+  // on the far side, casts Burrow Rush at it.
+  a.raid.warnings = [];
+  const pillar = a.raid.pillars.find((p) => !p.broken)!;
+  Object.assign(boss, { x: pillar.x + 150, y: pillar.y });
+  Object.assign(wombolder, { x: boss.x + 190, y: boss.y });
+  wombolder.cooldowns = wombolder.cooldowns.map(() => 0);
+  const ram = a.botInput(wombolder, { ...still });
+  expect(ram).toMatchObject({ skill: 0, aimX: boss.x, aimY: boss.y });
+  // Its rush on cooldown: no trick, it moves as a stand-in.
+  wombolder.cooldowns[0] = a.time + 5;
+  expect(a.botInput(wombolder, { ...still }).skill).not.toBe(0);
+});
