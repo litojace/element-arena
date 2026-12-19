@@ -224,6 +224,29 @@ describe("website", () => {
     }
   });
 
+  it("every language's champion data keeps the element's key, for its colour", () => {
+    // site-i18n.ts translates `element` (the word shown); the panel's colour
+    // comes from `elementId`, the same in every language, and site.css has
+    // a --el-<id> for each (the language pages' panels had none, 18 Dec).
+    const english = JSON.parse(
+      readFileSync(path.join(SITE, "data/champions.json"), "utf8"),
+    );
+    for (const c of english)
+      expect(css, c.elementId).toMatch(new RegExp(`--el-${c.elementId}:`));
+    for (const lang of ["es", "vi", "ja", "ko", "zh-Hans"]) {
+      const local = JSON.parse(
+        readFileSync(path.join(SITE, lang, "data/champions.json"), "utf8"),
+      );
+      expect(
+        local.map((c: { elementId: string }) => c.elementId),
+        lang,
+      ).toEqual(english.map((c: { elementId: string }) => c.elementId));
+    }
+    const js = readFileSync(path.join(SITE, "site.js"), "utf8");
+    expect(js).toContain("var(--el-${c.elementId})");
+    expect(js).not.toMatch(/--el-\$\{c\.element\.toLowerCase/);
+  });
+
   it("each champion's moves show the game's own icon (npx tsx apps/site/tools/gen-data.ts)", () => {
     const icons = new Set<string>();
     for (const c of siteChampions())

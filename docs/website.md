@@ -235,13 +235,19 @@ to the stage. The card on show has a cream ring (`aria-current`).
 - **Wide screens (1100 px and up):** the cards in a column of three beside
   the panel (stage and details side by side).
 - **Phones held sideways:** the cards as a row to swipe above the panel;
-  Play beside the name, the description and the "Skills" heading left out,
-  so the panel is a screen tall.
+  Play up top beside the element, with the name on its own row under them
+  (beside the name it covered it), the description and the "Skills"
+  heading left out, so the panel is a screen tall.
 - **Phones held upright:** the stage first, the cards as a row to swipe
   under it, then the details.
 - The tabs show their key only where they are narrow (under 480 px, from
   1100 px, and on a phone held sideways): the name is read out and shown in
-  full in the move below, so no name is cut.
+  full in the move below, so no name is cut. A tab grows to its key's
+  longest word where that is wider than its share (Vietnamese "Đánh
+  thường"); elsewhere the five are equal.
+- The panel's colour is its champion's element: `elementId` in the data
+  (`--el-<id>` in site.css), the same in every language; `element` is the
+  word shown, translated.
 - The loop plays only while on screen (`preload="none"`, the page's
   IntersectionObserver); without the script the panel is hidden and the
   cards are the roster.
