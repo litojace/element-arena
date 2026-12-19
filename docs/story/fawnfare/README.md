@@ -1,8 +1,11 @@
 # Fawnfare: three design options
 
-**The owner chose C, Chime (18 Dec), and asked for its front legs to be
-fixed: [DESIGN.md](DESIGN.md) is the chosen design, its legs, its parts,
-poses and expressions for the rig.** None of this is in the game. Story mode step
+**Approved: C, Chime.** The owner chose C on 18 Dec, asked for its front
+legs and then its hind thighs to be fixed, and approved it at commit
+`92fa758` (about 6:10 PM PT: "Ok duyệt và chốt"). [DESIGN.md](DESIGN.md) is
+the approved design, with its parts, poses and expressions for the rig.
+**A (Birchling) and B (Fernfawn) were not chosen**: their pictures stay
+here as the record of the options. None of this is in the game yet. Story mode step
 F, part a ([04-systems.md](../04-systems.md), section 10): Fawnfare, the
 newborn Keeper of Nature at the heart of "The Eighth Note", drawn three
 ways. Each is shown from the front, the side and behind, at each stage the
@@ -11,12 +14,12 @@ champions at battle size, in the Plaza, and in a page of the comic.
 
 Start with the boards, one picture per option:
 
-| Board                                       | What it is                                                                                                      |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [board-0-compare](board-0-compare.webp)     | The three newborns beside Pangrove, Mossloth and Terradon, one scale, front, side and behind                    |
-| [board-A-birchling](board-A-birchling.webp) | Option A: every view and stage, its expressions, the court, the Plaza, the comic (EN, VI) and its motion frames |
-| [board-B-fernfawn](board-B-fernfawn.webp)   | Option B, the same                                                                                              |
-| [board-C-chime](board-C-chime.webp)         | Option C, the same                                                                                              |
+| Board                                       | What it is                                                                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [board-0-compare](board-0-compare.webp)     | The three newborns beside Pangrove, Mossloth and Terradon, one scale, front, side and behind                                  |
+| [board-C-chime](board-C-chime.webp)         | **Option C, approved**: every view and stage, its expressions, the court, the Plaza, the comic (EN, VI) and its motion frames |
+| [board-A-birchling](board-A-birchling.webp) | Option A, not chosen (kept as a record), the same                                                                             |
+| [board-B-fernfawn](board-B-fernfawn.webp)   | Option B, not chosen (kept as a record), the same                                                                             |
 
 The pictures on the boards are also here one by one: the turnarounds
 (`A-birchling.webp`, …), the expressions (`A-birchling-faces.webp`, …),
@@ -50,11 +53,11 @@ What the world bible fixes ([01-world-bible.md](../01-world-bible.md),
 
 ## The three options
 
-| Option           | Look                                                                                                                                                                                                   | What it says                                                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| **A, Birchling** | Pale birch bark. Its fawn spots are the birch's dark marks; a collar of new leaves; buds of pale bark with green tips; the tuning fork on its face in new-leaf green; a single upright leaf for a tail | The bible's note drawn straight: "pale bark with new leaves for a coat". The calmest of the three, and the most "newborn" |
-| **B, Fernfawn**  | Moss green. Its ears are leaves; clover-shaped spots; a mane of new leaves down its spine; its buds are fern fiddleheads, still curled, that unroll as it grows; a fiddlehead tail; amber eyes         | The most plant. It reads as Nature from across the court, but it is the most like Pangrove and Mossloth in colour         |
-| **C, Chime**     | Warm fawn brown with cream spots, the classic fawn. One antler grows from the middle of its brow, a real tuning fork; a ruff of round leaves; a bell-flower tail that chimes as it trots               | The most musical and the most readable at battle size: the fork is its silhouette. It departs from "two buds"             |
+| Option                        | Look                                                                                                                                                                                                   | What it says                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| **A, Birchling** (not chosen) | Pale birch bark. Its fawn spots are the birch's dark marks; a collar of new leaves; buds of pale bark with green tips; the tuning fork on its face in new-leaf green; a single upright leaf for a tail | The bible's note drawn straight: "pale bark with new leaves for a coat". The calmest of the three, and the most "newborn" |
+| **B, Fernfawn** (not chosen)  | Moss green. Its ears are leaves; clover-shaped spots; a mane of new leaves down its spine; its buds are fern fiddleheads, still curled, that unroll as it grows; a fiddlehead tail; amber eyes         | The most plant. It reads as Nature from across the court, but it is the most like Pangrove and Mossloth in colour         |
+| **C, Chime** (approved)       | Warm fawn brown with cream spots, the classic fawn. One antler grows from the middle of its brow, a real tuning fork; a ruff of round leaves; a bell-flower tail that chimes as it trots               | The most musical and the most readable at battle size: the fork is its silhouette. It departs from "two buds"             |
 
 **Recommendation: C, Chime,** with A as the close second. Chime's fork is
 the one shape a player remembers after one look, at battle size, in the

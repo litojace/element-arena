@@ -1,5 +1,12 @@
 # Fawnfare: the chosen design (C, Chime)
 
+**Approved by the owner on 18 Dec 2026, about 6:10 PM PT, at commit
+`92fa758`** (through the lead): "Ok duyệt và chốt", approved and final.
+What was approved: option C, Chime, with its legs whole and tucked under
+the body (the body drawn over their tops) and its haunch part of the body
+(one shape from the side, one rump from behind), as on the pictures in
+this folder at that commit.
+
 **Chosen by the owner on 18 Dec 2026** (about 4:1x PM PT, through the
 lead): "Fawnface C ok như mà cặp chân front nhìn như bị gãy". In English:
 C is fine, but the pair of front legs looked broken. The legs are fixed
