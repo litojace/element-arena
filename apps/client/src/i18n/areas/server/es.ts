@@ -165,6 +165,14 @@ const lines: Lines<typeof server> = {
   "server.story.update":
     "Actualiza la app para jugar esta fase de la historia.",
   "server.story.encore": "Consigue las tres estrellas para jugar el Encore.",
+  "server.story.again": "Vuelve a jugar la fase desde la historia.",
+  "server.story.choose":
+    "Elige una fase de la historia, un luchador y un nombre.",
+  "server.story.signIn":
+    "Inicia sesión para jugar la historia: así se guardan tus estrellas.",
+  "server.story.unchecked":
+    "Ahora no se pudo comprobar la historia. Inténtalo de nuevo.",
+  "server.story.notReady": "Esta fase de la historia aún no se puede jugar.",
 
   "server.friends.choose": "Elige a un amigo.",
   "server.friends.chooseInvite": "Elige a un amigo para invitar.",

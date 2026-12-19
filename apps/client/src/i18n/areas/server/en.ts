@@ -172,6 +172,12 @@ export const server = {
   "server.story.locked": "Clear the stages before this one first.",
   "server.story.update": "Update the app to play this story stage.",
   "server.story.encore": "Win all three stars first to play the Encore.",
+  "server.story.again": "Play the stage again from the story.",
+  "server.story.choose": "Choose a story stage, a fighter and a display name.",
+  "server.story.signIn": "Sign in to play the story: it saves your stars.",
+  "server.story.unchecked":
+    "The story couldn't be checked right now. Try again.",
+  "server.story.notReady": "This story stage isn't ready to play yet.",
 
   // Friends, invitations and the party.
   "server.friends.choose": "Choose a friend.",

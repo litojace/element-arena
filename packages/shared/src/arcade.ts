@@ -1,4 +1,4 @@
-import type { MutatorId } from "./index.js";
+import type { ArenaId, MutatorId } from "./index.js";
 export const ARCADE_EVENTS = {
   "crown-chase": {
     name: "Crown Chase",
@@ -24,6 +24,39 @@ export const ARCADE_EVENTS = {
 } as const;
 export type ArcadeId = keyof typeof ARCADE_EVENTS;
 export const ARCADE_IDS = Object.keys(ARCADE_EVENTS) as ArcadeId[];
+
+/**
+ * Where an arcade rule plays on each court that hosts it (court data, so a
+ * story stage can run a rule off the Conductor Ring: docs/story/04-systems.md,
+ * section 3): the box meteors land in, and Crown Chase's hill path (its
+ * points in order, a move every 15 seconds). The weekly event plays only
+ * the Ring.
+ */
+export interface ArcadeCourt {
+  meteorBox?: { x: number; y: number; w: number; h: number };
+  hillPath?: readonly { x: number; y: number }[];
+}
+export const ARCADE_COURTS: Partial<Record<ArenaId, ArcadeCourt>> = {
+  "conductor-ring": {
+    meteorBox: { x: 250, y: 180, w: 1100, h: 540 },
+    hillPath: [
+      { x: 800, y: 260 },
+      { x: 1180, y: 450 },
+      { x: 800, y: 640 },
+      { x: 420, y: 450 },
+    ],
+  },
+  // Chapter 1's rockfall (c1-t5): the Ring's box on the same 1600 × 900
+  // field, over the canyon's middle lanes and both sand bands.
+  "sandstorm-canyon": { meteorBox: { x: 250, y: 180, w: 1100, h: 540 } },
+};
+/** The court data an arcade rule needs on a court, if the court has it. */
+export function arcadeCourtFor(id: ArcadeId, court: ArenaId) {
+  const data = ARCADE_COURTS[court];
+  if (id === "meteor-mayhem") return data?.meteorBox ? data : undefined;
+  if (id === "crown-chase") return data?.hillPath?.length ? data : undefined;
+  return data ?? {};
+}
 /** Monday-to-Sunday rotation, based on the same Pacific day as daily raids. */
 export function arcadeWeek(day: string) {
   const n = new Date(`${day}T12:00:00Z`),

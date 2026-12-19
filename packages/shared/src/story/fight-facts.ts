@@ -52,7 +52,7 @@ export interface StoryFightFacts {
   hazardHits: number;
   /** Times the stage's hazard hit the player's opponents. */
   hazardOnFoes: number;
-  /** Pillars the Keeper's charge was baited into. */
+  /** Pillars the player baited the Keeper's charge into. */
   pillars: number;
   /** Times the elite's borrowed move hit the player. */
   borrowedHits: number;

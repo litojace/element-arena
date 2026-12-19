@@ -48,6 +48,8 @@ export const SPIRE_ROLES: Record<SpireRole, { name: string; text: string }> = {
 export interface SpireEcho {
   character: CharacterId;
   role: SpireRole;
+  /** Its bot level, when its floor sets one per Echo (a story stage's); else the floor's. */
+  level?: "easy" | "normal" | "hard";
 }
 export interface SpireZone {
   id: number;

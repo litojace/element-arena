@@ -136,6 +136,11 @@ const lines: Lines<typeof server> = {
   "server.story.locked": "先通关前面的关卡吧。",
   "server.story.update": "更新应用才能玩这个剧情关卡。",
   "server.story.encore": "先拿满三颗星，才能挑战 Encore。",
+  "server.story.again": "从剧情里重新进入这一关吧。",
+  "server.story.choose": "请选择剧情关卡、英雄和昵称。",
+  "server.story.signIn": "登录后才能玩剧情：星星会帮你存好。",
+  "server.story.unchecked": "暂时无法检查剧情进度，请再试一次。",
+  "server.story.notReady": "这个剧情关卡还不能玩哦。",
 
   "server.friends.choose": "请选择一位好友。",
   "server.friends.chooseInvite": "请选择要邀请的好友。",

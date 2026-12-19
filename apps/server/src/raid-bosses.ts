@@ -41,11 +41,19 @@ export function createRaidArena(
     return new AscendantLumiwickArena(code);
   if (opts.variant === "ascendant" && boss === "storm-twins")
     return new AscendantStormTwinsArena(code);
-  if (boss === "storm-twins") return new StormTwinsArena(code, boss);
-  if (boss === "emberwing") return new EmberwingArena(code, boss);
-  if (boss === "prismatail") return new PrismatailArena(code, boss);
-  if (boss === "somnara") return new SomnaraArena(code, boss);
-  if (boss === "tidewyrm") return new TidewyrmArena(code, boss);
-  if (boss === "gloomshade") return new GloomshadeArena(code, boss);
-  return new RaidArena(code, boss);
+  return new RAID_ROOMS[boss](code, boss);
 }
+
+/** Each boss's own raid room (a story Keeper stage plays it too). */
+export const RAID_ROOMS: Record<
+  RaidBossId,
+  new (code: string, boss: RaidBossId) => RaidArena
+> = {
+  grumblecrag: RaidArena,
+  tidewyrm: TidewyrmArena,
+  gloomshade: GloomshadeArena,
+  somnara: SomnaraArena,
+  prismatail: PrismatailArena,
+  emberwing: EmberwingArena,
+  "storm-twins": StormTwinsArena,
+};
