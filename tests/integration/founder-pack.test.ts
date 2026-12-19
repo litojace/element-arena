@@ -15,6 +15,9 @@ const ids = {
   guest: "00000000-0000-4000-8000-00000000f0c1",
   cleo: "00000000-0000-4000-8000-00000000f0d1",
   dana: "00000000-0000-4000-8000-00000000f0e1",
+  eli: "00000000-0000-4000-8000-00000000f0f1",
+  fay: "00000000-0000-4000-8000-00000000f0f2",
+  gus: "00000000-0000-4000-8000-00000000f0f3",
 };
 async function as(id: string) {
   await db.exec(
@@ -35,22 +38,24 @@ const grant = (
   tx: string,
   extra: Record<string, unknown> = {},
 ) =>
-  one<{ owned: boolean; duplicate: boolean; balance: number }>(
-    "select public.arena_iap_founder_grant($1::jsonb) r",
-    [
-      {
-        store: "apple",
-        transactionId: tx,
-        originalTransactionId: tx,
-        token,
-        productId: FOUNDER_PACK.productId,
-        environment: "Sandbox",
-        purchasedAt: "2026-12-15T10:00:00Z",
-        receipt: "signed.jws.payload",
-        ...extra,
-      },
-    ],
-  );
+  one<{
+    owned: boolean;
+    duplicate: boolean;
+    balance: number;
+    otherAccount?: true;
+  }>("select public.arena_iap_founder_grant($1::jsonb) r", [
+    {
+      store: "apple",
+      transactionId: tx,
+      originalTransactionId: tx,
+      token,
+      productId: FOUNDER_PACK.productId,
+      environment: "Sandbox",
+      purchasedAt: "2026-12-15T10:00:00Z",
+      receipt: "signed.jws.payload",
+      ...extra,
+    },
+  ]);
 const revoke = (tx: string, store = "apple") =>
   one<{
     found: boolean;
@@ -121,7 +126,11 @@ it("gives each signed-in player one stable token, and none to a guest", async ()
 it("grants once: 6,000 coins, the frame, the aura and the title", async () => {
   const before = await balance(ids.ana);
   const r = await grant(await tokenOf(ids.ana), "tx-ana-1");
-  expect(r).toEqual({ owned: true, duplicate: false, balance: before + 6000 });
+  expect(r).toEqual({
+    owned: true,
+    duplicate: false,
+    balance: before + 6000,
+  });
   expect(await owns(ids.ana)).toEqual({
     items: ["founder-aura", "founder-frame"],
     title: true,
@@ -139,7 +148,11 @@ it("grants once: 6,000 coins, the frame, the aura and the title", async () => {
 it("doesn't grant a resent receipt again", async () => {
   const before = await balance(ids.ana);
   const r = await grant(await tokenOf(ids.ana), "tx-ana-1");
-  expect(r).toEqual({ owned: true, duplicate: true, balance: before });
+  expect(r).toEqual({
+    owned: true,
+    duplicate: true,
+    balance: before,
+  });
 });
 
 it("records a second purchase for an owner without paying twice (once per account)", async () => {
@@ -147,7 +160,11 @@ it("records a second purchase for an owner without paying twice (once per accoun
   const r = await grant(await tokenOf(ids.ana), "tx-ana-2", {
     store: "google",
   });
-  expect(r).toEqual({ owned: true, duplicate: true, balance: before });
+  expect(r).toEqual({
+    owned: true,
+    duplicate: true,
+    balance: before,
+  });
   await owner();
   const rows = (
     await db.query<{ granted: boolean; coins: number }>(
@@ -155,6 +172,67 @@ it("records a second purchase for an owner without paying twice (once per accoun
     )
   ).rows;
   expect(rows).toEqual([{ granted: false, coins: 0 }]);
+});
+
+// One store account, two game accounts (TestFlight, 18 Dec): StoreKit hands
+// back the purchase Eli's account made when Fay's account taps Buy. It stays
+// Eli's, and the answer to Fay says so, with Fay's own state.
+it("a purchase carrying another account's token: never granted to the caller, and the answer says so", async () => {
+  const eli = await tokenOf(ids.eli);
+  expect(await grant(eli, "tx-eli-1", { caller: ids.eli })).toEqual({
+    owned: true,
+    duplicate: false,
+    balance: 6000,
+  });
+  // Fay sends Eli's old transaction (Buy or Restore on her account).
+  expect(await grant(eli, "tx-eli-1", { caller: ids.fay })).toEqual({
+    owned: false,
+    duplicate: true,
+    balance: 0,
+    otherAccount: true,
+  });
+  expect(await balance(ids.fay)).toBe(0);
+  expect(await owns(ids.fay)).toEqual({ items: [], title: false });
+  expect(await balance(ids.eli)).toBe(6000);
+  // Eli sending it again (a restore on his own account): as before.
+  expect(await grant(eli, "tx-eli-1", { caller: ids.eli })).toEqual({
+    owned: true,
+    duplicate: true,
+    balance: 6000,
+  });
+});
+
+it("a new purchase sent while another account is signed in goes to its buyer, never the caller", async () => {
+  // Gus bought, the app closed before it sent the receipt, and Fay signed in.
+  const r = await grant(await tokenOf(ids.gus), "tx-gus-1", {
+    caller: ids.fay,
+  });
+  expect(r).toEqual({
+    owned: false,
+    duplicate: false,
+    balance: 0,
+    otherAccount: true,
+  });
+  expect(await balance(ids.gus)).toBe(6000);
+  expect(await owns(ids.gus)).toEqual({
+    items: ["founder-aura", "founder-frame"],
+    title: true,
+  });
+  expect(await balance(ids.fay)).toBe(0);
+  expect(await owns(ids.fay)).toEqual({ items: [], title: false });
+  // A store notification has no caller: the answer is the buyer's.
+  expect(await grant(await tokenOf(ids.gus), "tx-gus-1")).toEqual({
+    owned: true,
+    duplicate: true,
+    balance: 6000,
+  });
+  // A refund still finds it and takes it back from Gus.
+  expect(await revoke("tx-gus-1")).toMatchObject({
+    found: true,
+    takenBack: 6000,
+  });
+  expect(await balance(ids.gus)).toBe(0);
+  expect(await balance(ids.fay)).toBe(0);
 });
 
 it("refuses an unknown token and another product", async () => {

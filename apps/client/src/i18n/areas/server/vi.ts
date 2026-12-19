@@ -323,5 +323,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",
   "server.founder.notSetUp": "Máy chủ này chưa bật mua hàng.",
   "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
+  "server.founder.otherAccount":
+    "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
 };
 export default lines;

@@ -354,5 +354,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notSetUp":
     "Las compras aún no están configuradas en este servidor.",
   "server.founder.refused": "No pudimos verificar esta compra con la tienda.",
+  "server.founder.otherAccount":
+    "Esta cuenta de la tienda ya compró el pack para otra cuenta del juego, así que está allí. Inicia sesión en esa cuenta y toca Restaurar compras.",
 };
 export default lines;
