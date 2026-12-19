@@ -872,6 +872,11 @@ body::before {
   width: var(--wp);
   height: var(--hp);
   max-width: none;
+  /* A painting whose fighters stand at its left, where the words would
+     cover their faces, is shown mirrored (--flip: 1; owner, 18 Dec: "if the
+     words cover a face, flip the painting"), at every width; its --left and
+     --right are measured on the mirrored painting. */
+  transform: scaleX(calc(1 - 2 * var(--flip, 0)));
 }
 :root:not([data-motion="paused"]) .hero-slide.is-on,
 :root:not([data-motion="paused"]) .hero-slide.was-on {

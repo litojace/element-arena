@@ -1105,23 +1105,22 @@ lines, and the hero's old EDSR 2x copy was softer than all three. No slide is
 drawn more than 1.2 times its file's pixels (`website.spec.ts`, "every
 picture is sharp", which includes 1694 x 1270 at 1x and 2x).
 
-Each slide is framed in its markup: `--fx` and `--fy` place the painting
-(0 its left or top edge in the window, 1 its right or bottom), `--z` zooms
-it (at most 1.15). On a wide window, or a phone held sideways, every fighter
-stands whole right of the words (lead, 18 Dec): `--left` is where the
-leftmost fighter starts and `--right` where the rightmost ends, ears,
-wings, tails and what they hold too (shares of the painting's width). The
-painting is drawn at most as big as covering the frame, smaller where its
-fighters would not fit the room between the words and the window's right
-edge, and placed with them in that room's middle (site.css "Hero gallery";
-`website.spec.ts`, "fighters stand whole"). A four-fighter painting is
-therefore smaller on a 16:10 window (the owner accepted it, 18 Dec:
-"Chấp nhận nhỏ hơn"). Where a painting leaves part of the frame, its
-edges dissolve into the page's black ink along long, eased fades (owner,
-18 Dec: blend in softly, into black rather than grey): the floor over three
-tenths of its height, the sky over a seventh, the left side up to its
-leftmost fighter; the words' ink is the same black. On a window taller
-than a painting (3:2) the hero keeps the painting's shape.
+Each slide is framed in its markup and fills the hero edge to edge at every
+width (owner, 18 Dec: "the painting spread full"): `--fy` places it up and
+down, `--z` zooms it (at most 1.15), and `--left` and `--right` say where
+its leftmost fighter starts and its rightmost ends, ears, wings, tails and
+what they hold too (shares of the painting's width). Within covering the
+frame, every fighter stands whole inside the window, and the group stands
+in the middle of the room beside the words where covering allows (site.css
+"Hero gallery"; `website.spec.ts`, "fighters stand whole"). A painting whose
+fighters stand at its left would keep them under the words on any window
+3:2 or wider, so it is shown mirrored (`--flip: 1`, with `--left` and
+`--right` measured on the mirrored painting; owner, 18 Dec: "if the words
+cover a face, flip the painting"): slides 3, 5, 7, 10, 12 and 13. The words
+sit on an ombre into the page's black ink. On a window taller than a
+painting (3:2) the hero keeps the painting's shape, and on a wide window
+the painting's frame is never taller than that shape, so a long language
+cannot draw it wider than the window.
 
 The bar and the hero's words share one edge, `--gutter` (20 px on a phone,
 4% of a wide window, centred past 1600 px).

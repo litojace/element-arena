@@ -35,6 +35,13 @@ describe("the hero's slides", () => {
     }
   });
 
+  it("a mirrored slide says so with --flip: 1, nothing else", () => {
+    for (const slide of slides) {
+      const flip = /--flip:\s*([^;"]+)/.exec(slide)?.[1].trim();
+      if (flip !== undefined) expect(flip, painting(slide)).toBe("1");
+    }
+  });
+
   it("every picture a slide or the preload names is there", () => {
     const sets = [
       ...html.matchAll(/(?:data-)?srcset="([^"]*)"|imagesrcset="([^"]*)"/g),
