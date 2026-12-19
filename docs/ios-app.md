@@ -17,7 +17,7 @@ app talks to the same game server on Render and the same Supabase project.
 | `apps/client/capacitor.config.ts`           | App name, bundle ID (`com.litojace.elementarena`), dark background, no page bounce.                                                                                                                                    |
 | `apps/client/ios/`                          | The Xcode project. Commit changes to it; `ios/App/App/public` (the built game) and the generated config copies are ignored.                                                                                            |
 | `apps/client/ios/App/App/AppleSignIn.swift` | Native Sign in with Apple (a small plugin inside the app) and the view controller that registers it.                                                                                                                   |
-| `apps/client/ios/App/App/App.entitlements`  | The Sign in with Apple capability.                                                                                                                                                                                     |
+| `apps/client/ios/App/App/App.entitlements`  | The Sign in with Apple and Associated Domains (`applinks:play.tussletails.com`) capabilities.                                                                                                                          |
 | `apps/client/ios/App/App/Info.plist`        | Landscape only, full screen on iPad, status bar hidden, "no special encryption" (export compliance), and why it adds to Photos (saving a shared card: without `NSPhotoLibraryAddUsageDescription` iOS closes the app). |
 | `apps/client/src/native.ts`                 | Everything in the client that knows it's in the app.                                                                                                                                                                   |
 | `apps/server/src/apple.ts`                  | Trading Apple's sign-in code for a refresh token, and revoking it.                                                                                                                                                     |
@@ -116,6 +116,40 @@ Xcode project. `tests/unit/app-icons.test.ts` fails until all three agree.
 The same icons can be tested on the App Store with
 [product page optimization](https://developer.apple.com/app-store/product-page-optimization/),
 which only offers icons built into the app.
+
+## Email links open the app (Universal Links)
+
+A sign-up, password-reset or change-email link opens the app when it is
+installed (owner, 19 Dec 2026); otherwise Safari opens the email-link page
+(`apps/client/src/auth/landing.ts`), which says to go back to the app and
+log in.
+
+- The emails link straight to `https://play.tussletails.com/?auth=<step>&token_hash=…`
+  (`supabase/templates/README.md`). iOS opens an app only for the address
+  that was tapped, so links through Supabase's own verify address (the
+  older emails) always open Safari.
+- The site lists the app for those addresses:
+  `apps/client/public/.well-known/apple-app-site-association` (the Team ID
+  and bundle ID, and one `components` entry per step, matched on
+  `?auth=`). The build copies it to `dist/.well-known/`. Apple's CDN
+  fetches it when the app is installed or updated, and caches it for up to
+  a day: a change to the file reaches phones that slowly.
+- The app claims the site: `App.entitlements`,
+  `com.apple.developer.associated-domains` = `applinks:play.tussletails.com`.
+  The App ID needs **Associated Domains** ticked in Certificates, IDs &
+  Profiles, or signing fails.
+- `SceneDelegate.swift` forwards the link (`scene(_:continue:)`, and the
+  launch options on a cold start) through Capacitor's
+  `SceneDelegateProxy`; `auth/app-links.ts` hears it (`appUrlOpen`,
+  `App.getLaunchUrl()`), and the app verifies the token itself, so a
+  confirmed sign-up is signed in at once and a reset link opens the
+  new-password form.
+- `tests/unit/universal-links.test.ts` keeps the file, the entitlement,
+  `capacitor.config.ts` and the templates naming the same app, host and
+  steps.
+- To check on a phone: install the TestFlight build, then tap a link in
+  Mail. Long-pressing a link shows "Open in TussleTails" when iOS has the
+  file. Apple's copy: `https://app-site-association.cdn-apple.com/a/v1/play.tussletails.com`.
 
 ## One-time setup
 
