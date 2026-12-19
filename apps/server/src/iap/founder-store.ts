@@ -1,10 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
-import {
-  founderGrantSchema,
-  type FounderGrant,
-} from "../../../../packages/shared/src/founder-pack.js";
+import { z } from "zod";
+import { founderGrantSchema } from "../../../../packages/shared/src/founder-pack.js";
 import { rpcError } from "../accounts.js";
 import type { StoreRevocation, VerifiedPurchase } from "./purchase.js";
+
+/**
+ * What the grant answers (migration 20261218180000): the reply a player
+ * gets, plus `otherAccount` when the purchase's token isn't the caller's.
+ * The routes turn that into a 409; players never get this shape.
+ */
+export const storeGrantSchema = founderGrantSchema
+  .extend({ otherAccount: z.literal(true).optional() })
+  .strict();
+export type StoreGrant = z.infer<typeof storeGrantSchema>;
 
 /**
  * The Founder pack's records (migration 20261215120000), with the service
@@ -20,10 +28,7 @@ export interface FounderStore {
    * answer is about them, with `otherAccount` when the token is someone
    * else's (migration 20261218180000). Nothing ever moves to the caller.
    */
-  grant(
-    purchase: VerifiedPurchase,
-    caller: string | null,
-  ): Promise<FounderGrant>;
+  grant(purchase: VerifiedPurchase, caller: string | null): Promise<StoreGrant>;
   revoke(r: StoreRevocation): Promise<RevokeResult>;
   /** Keep a store notification; true the first time it is seen. */
   noticeSeen(n: {
@@ -58,7 +63,7 @@ export function supabaseFounderStore(): FounderStore | undefined {
     owned: async (playerId) =>
       (await rpc("arena_iap_founder_owned", { p_player: playerId })) === true,
     grant: async (p, caller) =>
-      founderGrantSchema.parse(
+      storeGrantSchema.parse(
         await rpc("arena_iap_founder_grant", {
           p: {
             store: p.store,

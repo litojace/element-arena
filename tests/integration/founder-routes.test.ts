@@ -63,7 +63,7 @@ function memoryStore() {
         owned: owned(who),
         duplicate: !give,
         balance: coins.get(who) ?? 0,
-        otherAccount: who !== player,
+        ...(who !== player ? { otherAccount: true as const } : {}),
       };
     },
     async revoke(r): Promise<RevokeResult> {
@@ -157,6 +157,8 @@ const call = (path: string, token?: string, body?: unknown) =>
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+const OTHER_ACCOUNT =
+  "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.";
 const jws = (size = 40) => ({ jws: "h.".padEnd(size, "x") + ".s" });
 
 it("is off until the owner turns it on, and asks a login", async () => {
@@ -203,32 +205,24 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
     .accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
   // Sent while another account is signed in: it still goes to the buyer,
-  // and the answer tells the other account it isn't theirs (200: the store
-  // transaction can be finished).
+  // and the other account is told it isn't theirs (a 409: the app finishes
+  // the store transaction and shows the message), with nothing of the
+  // buyer's in the answer.
   const first = await call("/api/founder/apple", other.token, jws());
-  expect(first.status).toBe(200);
-  expect(await first.json()).toEqual({
-    owned: false,
-    duplicate: false,
-    balance: 0,
-    otherAccount: true,
-  });
+  expect(first.status).toBe(409);
+  expect(await first.json()).toEqual({ error: OTHER_ACCOUNT });
   const again = await call("/api/founder/apple", buyer.token, jws());
+  expect(again.status).toBe(200);
   expect(await again.json()).toEqual({
     owned: true,
     duplicate: true,
     balance: 6000,
-    otherAccount: false,
   });
   // The other account taps Buy again: the store hands back the same
   // purchase, and it is still not theirs.
   const twice = await call("/api/founder/apple", other.token, jws());
-  expect(await twice.json()).toEqual({
-    owned: false,
-    duplicate: true,
-    balance: 0,
-    otherAccount: true,
-  });
+  expect(twice.status).toBe(409);
+  expect(await twice.json()).toEqual({ error: OTHER_ACCOUNT });
   expect(mem.coins.get(buyer.account.id)).toBe(6000);
   expect(mem.coins.get(other.account.id)).toBeUndefined();
   expect(await (await call("/api/founder", buyer.token)).json()).toMatchObject({
@@ -237,7 +231,11 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   });
   // The log says what happened, never who.
   const lines = logs.filter(([e]) => e === "arena-iap");
-  expect(lines.map(([, d]) => d.otherAccount)).toEqual([true, false, true]);
+  expect(lines.map(([, d]) => [d.otherAccount, d.duplicate])).toEqual([
+    [true, false],
+    [false, true],
+    [true, true],
+  ]);
   for (const line of lines) {
     expect(JSON.stringify(line)).not.toContain(buyer.account.id);
     expect(JSON.stringify(line)).not.toContain(other.account.id);
@@ -409,19 +407,16 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
     owned: true,
     duplicate: false,
     balance: 6000,
-    otherAccount: false,
   });
   expect(acks).toHaveLength(1);
   // The same Play account's purchase sent from another game account: it
-  // stays the buyer's, and the answer says so.
+  // stays the buyer's, the other account is told so (409), and Play still
+  // hears it acknowledged first, so it is never refunded for not being.
   const other = accounts.add(false);
   const elsewhere = await call("/api/founder/google", other.token, body);
-  expect(await elsewhere.json()).toEqual({
-    owned: false,
-    duplicate: true,
-    balance: 0,
-    otherAccount: true,
-  });
+  expect(elsewhere.status).toBe(409);
+  expect(await elsewhere.json()).toEqual({ error: OTHER_ACCOUNT });
+  expect(acks).toHaveLength(2);
   expect(mem.coins.get(other.account.id)).toBeUndefined();
   expect(mem.tx.has("google:GPA.1")).toBe(true);
   const unknown = await call("/api/founder/google", token, {

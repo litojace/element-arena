@@ -1139,8 +1139,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.done": "创始礼包已解锁！{coins} 金币已到账。",
   "shop.founder.restored": "你的创始礼包已恢复。",
   "shop.founder.nothing": "此商店账号中没有创始礼包。",
-  "shop.founder.otherAccount":
-    "此商店账号已为另一个游戏账号买过礼包，礼包在那个账号里。请登录那个账号，再点“恢复购买”。",
   "shop.founder.failed": "无法连接商店，请稍后再试。",
   "shop.founder.noPrice": "暂无价格",
   // The thank-you once the pack lands (iap/founder-celebration.ts).

@@ -42,7 +42,7 @@ const grant = (
     owned: boolean;
     duplicate: boolean;
     balance: number;
-    otherAccount: boolean;
+    otherAccount?: true;
   }>("select public.arena_iap_founder_grant($1::jsonb) r", [
     {
       store: "apple",
@@ -130,7 +130,6 @@ it("grants once: 6,000 coins, the frame, the aura and the title", async () => {
     owned: true,
     duplicate: false,
     balance: before + 6000,
-    otherAccount: false,
   });
   expect(await owns(ids.ana)).toEqual({
     items: ["founder-aura", "founder-frame"],
@@ -153,7 +152,6 @@ it("doesn't grant a resent receipt again", async () => {
     owned: true,
     duplicate: true,
     balance: before,
-    otherAccount: false,
   });
 });
 
@@ -166,7 +164,6 @@ it("records a second purchase for an owner without paying twice (once per accoun
     owned: true,
     duplicate: true,
     balance: before,
-    otherAccount: false,
   });
   await owner();
   const rows = (
@@ -186,7 +183,6 @@ it("a purchase carrying another account's token: never granted to the caller, an
     owned: true,
     duplicate: false,
     balance: 6000,
-    otherAccount: false,
   });
   // Fay sends Eli's old transaction (Buy or Restore on her account).
   expect(await grant(eli, "tx-eli-1", { caller: ids.fay })).toEqual({
@@ -203,7 +199,6 @@ it("a purchase carrying another account's token: never granted to the caller, an
     owned: true,
     duplicate: true,
     balance: 6000,
-    otherAccount: false,
   });
 });
 
@@ -230,7 +225,6 @@ it("a new purchase sent while another account is signed in goes to its buyer, ne
     owned: true,
     duplicate: true,
     balance: 6000,
-    otherAccount: false,
   });
   // A refund still finds it and takes it back from Gus.
   expect(await revoke("tx-gus-1")).toMatchObject({

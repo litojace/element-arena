@@ -1214,8 +1214,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.done": "創設パック解放！{coins}コインが届いたよ。",
   "shop.founder.restored": "創設パックが戻ったよ。",
   "shop.founder.nothing": "このストアアカウントに創設パックはありません。",
-  "shop.founder.otherAccount":
-    "このストアアカウントは別のゲームアカウントでパックを購入済みだよ。パックはそっちにあるから、そのアカウントでログインして「購入を復元」をタップしてね。",
   "shop.founder.failed": "ストアにつながりませんでした。少ししてからもう一度。",
   "shop.founder.noPrice": "価格を取得できません",
   // The thank-you once the pack lands (iap/founder-celebration.ts).

@@ -448,23 +448,24 @@ window.fetch = async (input, init) => {
     };
     if (w.__serverTime) headers["X-Server-Time"] = String(w.__serverTime);
     // The Founder pack (window.__founder: what GET /api/founder answers; a
-    // receipt sent to /api/founder/apple|google grants it, or answers
-    // window.__founderGrant when a spec sets one, such as a purchase of
-    // another game account). Without it the route is missing, as on a
-    // server before the pack.
+    // receipt sent to /api/founder/apple|google grants it, or gets
+    // window.__founderReply when a spec sets one: { status, body }, such as
+    // the 409 for a purchase of another game account). Without it the route
+    // is missing, as on a server before the pack.
     const founder = (window as any).__founder as
       | { owned: boolean; canBuy: boolean; accountToken: string | null }
       | undefined;
     if (founder && url.pathname === "/api/founder")
       return new Response(JSON.stringify(founder), { status: 200, headers });
-    const founderGrant = (window as any).__founderGrant as unknown;
+    const founderReply = (window as any).__founderReply as
+      { status: number; body: unknown } | undefined;
     if (
       founder &&
-      founderGrant &&
+      founderReply &&
       /^\/api\/founder\/(apple|google)$/.test(url.pathname)
     )
-      return new Response(JSON.stringify(founderGrant), {
-        status: 200,
+      return new Response(JSON.stringify(founderReply.body), {
+        status: founderReply.status,
         headers,
       });
     if (founder && /^\/api\/founder\/(apple|google)$/.test(url.pathname)) {

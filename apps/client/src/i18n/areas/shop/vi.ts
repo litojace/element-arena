@@ -1240,8 +1240,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.done": "Mở khoá Gói Sáng Lập! {coins} xu vừa về ví.",
   "shop.founder.restored": "Gói Sáng Lập đã về lại.",
   "shop.founder.nothing": "Tài khoản cửa hàng này không có Gói Sáng Lập.",
-  "shop.founder.otherAccount":
-    "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
   "shop.founder.failed": "Không kết nối được cửa hàng. Thử lại chút nha.",
   "shop.founder.noPrice": "Chưa có giá",
   // The thank-you once the pack lands (iap/founder-celebration.ts).

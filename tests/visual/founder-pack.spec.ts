@@ -379,9 +379,10 @@ test("no price from the store: Buy says so and waits", async ({
 });
 
 // One store account, two game accounts (TestFlight, 18 Dec): the store hands
-// back a purchase made for another game account, and the server says so
-// (otherAccount). The card tells the player where the pack is, never
-// "unlocked"; no thank-you, Buy and Restore stay.
+// back a purchase made for another game account, and the server answers 409
+// in English (iap/routes.ts), shown in the player's language. The card tells
+// the player where the pack is, never "unlocked"; no thank-you, Buy and
+// Restore stay.
 for (const [lang, size, words] of [
   ["vi", SIZES[0], "cho một tài khoản game khác"],
   ["es", SIZES[0], "para otra cuenta del juego"],
@@ -400,11 +401,12 @@ for (const [lang, size, words] of [
       await fakeStore(page);
       await founderServer(page);
       await page.addInitScript(() => {
-        (window as any).__founderGrant = {
-          owned: false,
-          duplicate: true,
-          balance: 0,
-          otherAccount: true,
+        (window as any).__founderReply = {
+          status: 409,
+          body: {
+            error:
+              "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
+          },
         };
       });
       const errors = await openShop(page, size, lang);

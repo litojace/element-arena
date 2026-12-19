@@ -9,6 +9,7 @@ import {
   FOUNDER_PACK,
   appleReceiptSchema,
   googleReceiptSchema,
+  type FounderGrant,
   type FounderStatus,
 } from "../../../../packages/shared/src/founder-pack.js";
 import { AccountError, authorize, type AccountProvider } from "../accounts.js";
@@ -18,7 +19,11 @@ import {
   founderPackEnabled,
   googleIapConfig,
 } from "./config.js";
-import { supabaseFounderStore, type FounderStore } from "./founder-store.js";
+import {
+  supabaseFounderStore,
+  type FounderStore,
+  type StoreGrant,
+} from "./founder-store.js";
 import { googleReceipts, type GoogleReceipts } from "./google-receipts.js";
 import { watchVoidedPurchases } from "./google-voided.js";
 import { ReceiptRefused, type VerifiedPurchase } from "./purchase.js";
@@ -34,9 +39,9 @@ import { ReceiptRefused, type VerifiedPurchase } from "./purchase.js";
  * The client finishes a store transaction only after a 200 here, so a
  * failure the player can retry is a 5xx and a receipt that will never be
  * good is a 4xx. A receipt that belongs to another game account (its
- * account token isn't the caller's) is a 200 with `otherAccount`: it is
- * granted to that account, never to the caller, and the store transaction
- * may be finished.
+ * account token isn't the caller's) is granted to that account, never to
+ * the caller, and answered with a 409 that says so: the app finishes the
+ * store transaction and shows the message.
  */
 export const FOUNDER_API = "/api/founder";
 /**
@@ -76,6 +81,13 @@ export interface FounderOptions {
 }
 
 const NOT_SET_UP_MESSAGE = "Purchases aren't set up on this server yet.";
+/**
+ * One store account, two game accounts: the purchase is another game
+ * account's (docs/founder-pack.md). Older apps show it as it is, in
+ * English; newer ones in the player's language (areas/server).
+ */
+const OTHER_ACCOUNT_MESSAGE =
+  "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.";
 const REFUSED_MESSAGE = "This purchase couldn't be checked with the store.";
 
 export function installFounderRoutes(
@@ -150,6 +162,11 @@ export function installFounderRoutes(
     });
     return result;
   }
+  /** What the player who sent a receipt is told about its grant. */
+  const reply = ({ otherAccount, ...grant }: StoreGrant): FounderGrant => {
+    if (otherAccount) throw new AccountError(409, OTHER_ACCOUNT_MESSAGE);
+    return grant;
+  };
   const checked = async <T>(work: Promise<T>, store: string) => {
     try {
       return await work;
@@ -183,7 +200,7 @@ export function installFounderRoutes(
     signedIn(async (req, res, account) => {
       const { jws } = appleReceiptSchema.parse(req.body);
       const purchase = await checked(need(apple).transaction(jws), "apple");
-      res.json(await grant(purchase, "app", account.id));
+      res.json(reply(await grant(purchase, "app", account.id)));
     }),
   );
 
@@ -203,8 +220,9 @@ export function installFounderRoutes(
       const result = await grant(purchase, "app", account.id);
       // Unacknowledged purchases are refunded by Play after three days. A
       // failure here is a 5xx, so the app sends the purchase again later.
+      // A purchase of another game account is acknowledged too, for its buyer.
       await g.acknowledge(body.productId, body.purchaseToken);
-      res.json(result);
+      res.json(reply(result));
     }),
   );
 

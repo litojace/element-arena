@@ -64,13 +64,17 @@ once that PR registers their art in `REWARD_ITEMS`.
    token. It stays A's: the server never moves a purchase or its coins to
    whoever is signed in. The server passes the signed-in player as
    `caller` (`arena_iap_founder_grant`, migration
-   `20261218180000_founder_grant_caller.sql`), and the answer is then about
-   B, with `otherAccount: true` (B's own `owned` and `balance`). It is a
-   200, so the store transaction is finished. The card says where the pack
-   is: "This store account already bought the pack for another game
-   account… Sign in to that one and tap Restore purchases"
-   (`shop.founder.otherAccount`). It never says "unlocked" and never opens
-   the thank-you. A's own resend or restore still answers as before.
+   `20261218180000_founder_grant_caller.sql`), which answers about B and
+   adds `otherAccount: true`. The route then answers **409** with "This
+   store account already bought the pack for another game account, so it
+   lives there. Sign in to that one and tap Restore purchases." (in the
+   player's language through `server.founder.otherAccount`). As for every
+   4xx, the app finishes the store transaction and shows the words; it never
+   says "unlocked" and never opens the thank-you. Apps built before this
+   take the same path (in English). On Google the purchase is acknowledged
+   before the 409, for its buyer. A's own resend or restore answers as
+   before, and so does the grant's answer when there is no other account,
+   so a server not yet updated still reads it.
 5. **Refunds**: Apple's Server Notifications (`REFUND`, `REVOKE`) and
    Google Play's voided purchases list (read every hour) take the frame, aura
    and title back, and the coins that purchase was granted (6,000 since
@@ -245,9 +249,8 @@ Founder frame, the Founder aura and the Founder title. One per account.`
       title owned, ledger `iap-founder`, the transaction finished.
 - [ ] Send the same receipt again: `duplicate: true`, nothing added.
 - [ ] Buy again with the same Apple ID while signed in to another game
-      account: no coins, the card says the pack belongs to another game
-      account (`otherAccount: true` in the server's answer, and
-      `"otherAccount":true` in the `arena-iap` log line).
+      account: no coins, a 409, the card says the pack belongs to another
+      game account, and the `arena-iap` log line has `"otherAccount":true`.
 - [ ] **To buy the pack again in the sandbox**, a store account that
       already owns it gets the old purchase back, with no new purchase.
       Use a new sandbox tester, or clear the tester's purchase history in

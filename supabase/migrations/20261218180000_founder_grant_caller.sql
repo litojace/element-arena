@@ -13,16 +13,18 @@
 -- What changes is the answer. The game server now passes p.caller, the
 -- signed-in player who sent the receipt (none for store notifications).
 -- When the token belongs to someone else, the answer is about the caller,
--- with otherAccount = true: whether the caller owns the pack and the
+-- plus otherAccount = true: whether the caller owns the pack and the
 -- caller's own balance (the old answer gave the token owner's balance to
--- whoever sent the receipt). Without p.caller the answer is as before,
--- with otherAccount = false.
+-- whoever sent the receipt), and the server tells the player (a 409).
+-- Otherwise the answer has the same keys as before, so a game server that
+-- isn't updated yet still reads it.
 begin;
 
 -- Grant a verified store transaction to the owner of its account token.
 -- p: store, transactionId, originalTransactionId, token, productId,
 -- environment, purchasedAt, receipt, caller (optional). Returns owned,
--- duplicate, balance, otherAccount.
+-- duplicate, balance, and otherAccount = true when the caller isn't the
+-- token's owner.
 create or replace function public.arena_iap_founder_grant(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare pid uuid; st text = p->>'store'; tx text = p->>'transactionId'; prev arena_iap_purchases;
@@ -58,8 +60,9 @@ begin
   who = coalesce(caller, pid);
   select balance into bal from arena_wallets where player_id = who;
   return jsonb_build_object('owned', public.arena_iap_founder_owned(who),
-    'duplicate', not give, 'balance', coalesce(bal, 0),
-    'otherAccount', who is distinct from pid);
+    'duplicate', not give, 'balance', coalesce(bal, 0))
+    || case when who is distinct from pid
+         then jsonb_build_object('otherAccount', true) else '{}'::jsonb end;
 end; $$;
 
 revoke all on function public.arena_iap_founder_grant(jsonb) from public, anon, authenticated;
