@@ -33,16 +33,27 @@ export const STORY_ALLY = {
 
 /**
  * The Keeper stage's own numbers (04-systems.md, section 3a, points 1 and
- * 5): the Keeper's health against its solo raid's, and the Encore's party
- * of people. The design asked for less health than the solo raid's, for a
- * fight of three to four minutes; measured (scripts/balance/story-stages.ts,
- * 19 Dec), the two allies already make it short: at the solo raid's health
- * a bot at Normal in the player's seat wins chapter 1's Keeper 91% of the
- * time in about 90 s, and at 2.4 times it, 3 minutes long, 33%. So the
- * Keeper keeps its solo health (this session's call, for a stage new players
- * can win).
+ * 5): the Keeper's health against its solo raid's, on the trail and in the
+ * Encore, and the Encore's party of people.
+ *
+ * Measured on chapter 1's Keeper (scripts/balance/story-stages.ts, 54 games
+ * a level, a bot in the player's seat; 19 Dec). The design asked for a fight
+ * of three to four minutes; the lead's rule: the most health at which a
+ * Normal bot still wins at least 65% and an Easy bot 45%, a fight of two
+ * minutes or more preferred, and an Encore the human-like bot wins about
+ * 50–75% of the time.
+ *
+ * | Health | Easy | Normal | Human | Hard | Normal's win time |
+ * | ×1     | 80%  | 94%    | 93%   | 98%  | 81 s              |
+ * | ×1.4   | 70%  | 87%    | 89%   | 85%  | 106 s             |
+ * | ×1.7   | 67%  | 81%    | 87%   | 76%  | 131 s             |
+ * | ×2.0   | 57%  | 61%    | 72%   | 69%  | 152 s             |
+ *
+ * So ×1.7 on the trail. The Encore at the same ×1.7 was won 41% by the
+ * human-like bot (35% Hard), under the range; at ×1, 59% (Hard 52%).
  */
 export const STORY_KEEPER = {
-  health: 1,
+  health: 1.7,
+  encoreHealth: 1,
   encorePeople: 2,
 } as const;

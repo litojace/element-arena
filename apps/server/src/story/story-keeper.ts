@@ -5,7 +5,7 @@
  * - People, not bodies: the boss is tuned for one person (an Encore: two,
  *   and no self-revive), whoever sits beside them; the allies count for no
  *   party size, pressure or self-revive (RaidArena.partyRule).
- * - The story's shorter fight: the boss's health × STORY_KEEPER.health.
+ * - The boss's health × STORY_KEEPER.health (its Encore: encoreHealth).
  * - No rites.
  * - The Keeper's story phase, from its table here (a Keeper without one
  *   isn't built yet), and its allies' story hint.
@@ -57,7 +57,7 @@ export function keeperRules(arena: RaidArena, run: StoryRun) {
   arena.partyRule = {
     people: plan.encore ? STORY_KEEPER.encorePeople : 1,
     selfRevive: !plan.encore,
-    health: STORY_KEEPER.health,
+    health: plan.encore ? STORY_KEEPER.encoreHealth : STORY_KEEPER.health,
     rites: false,
     companions: run.allyIds,
   };
