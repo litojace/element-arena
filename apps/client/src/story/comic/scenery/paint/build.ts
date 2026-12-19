@@ -8,7 +8,10 @@ import { SOFT_PICTURES, VALE_PICTURES, type ScenePicture } from "./vale";
 
 /** WebP quality: soft textures and thin warm lines, no visible loss. */
 const QUALITY = 0.88;
-/** How much smaller an out-of-focus picture is kept: blur hides the pixels. */
+/**
+ * How much smaller an out-of-focus picture is kept than the one it is made
+ * from: blur hides the pixels.
+ */
 const SOFT_SCALE = 0.5;
 
 function canvasFor(w: number, h: number, opaque = false) {
@@ -21,7 +24,14 @@ function canvasFor(w: number, h: number, opaque = false) {
 }
 
 function painted(name: string, p: ScenePicture) {
-  const { canvas, c } = canvasFor(p.w, p.h, p.opaque);
+  const k = p.scale ?? 1;
+  const { canvas, c } = canvasFor(
+    Math.round(p.w * k),
+    Math.round(p.h * k),
+    p.opaque,
+  );
+  // The painter draws in the frame's units; the picture is saved at `k`.
+  c.setTransform(k, 0, 0, k, 0, 0);
   try {
     p.paint(c);
   } catch (error) {
@@ -90,8 +100,10 @@ export function paintScenery(only?: readonly string[]): Record<string, string> {
   }
   for (const [name, { from, blur }] of Object.entries(SOFT_PICTURES)) {
     if (!want(name)) continue;
-    const opaque = !!(VALE_PICTURES[from] as ScenePicture).opaque;
-    out[name] = webp(soft(canvases[from], blur, opaque));
+    const source = VALE_PICTURES[from] as ScenePicture;
+    // The blur is in frame units, as the painters draw: at the source's scale.
+    const k = source.scale ?? 1;
+    out[name] = webp(soft(canvases[from], blur * k, !!source.opaque));
   }
   for (const canvas of Object.values(canvases))
     canvas.width = canvas.height = 0;

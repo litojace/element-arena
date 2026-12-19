@@ -42,21 +42,26 @@ work (and leaves the hash alone).
 
 The game never paints scenery: `ComicStage.open` downloads and decodes the
 pictures its comic's backdrops show, together with the cast, before the
-comic opens, and keeps them for the next opening. Nothing is fetched while
+comic opens, and keeps them for the next opening ("Memory", below). Nothing is fetched while
 it plays. A picture that fails to load leaves its panel's paper and names
 itself in the console.
 
 ## The pictures
 
-| Picture       | Size       | What                                                                                   |
-| ------------- | ---------- | -------------------------------------------------------------------------------------- |
-| `vale-far`    | 3600 × 900 | sky, far range, red mesas, the Coliseum (opaque)                                       |
-| `vale-clouds` | 3600 × 450 | the cotton clouds, over the sky's top half; drift                                      |
-| `vale-birds`  | 260 × 120  | a few birds; glide across and fade                                                     |
-| `vale-mid`    | 3600 × 900 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
-| `vale-near`   | 640 × 900  | the tuft framing the opening shot, from the panel's left foot; sways                   |
-| `burst-near`  | 2000 × 900 | the KRUMP panel's clods in the air                                                     |
-| `vale-*-soft` | half size  | far and middle out of focus, for close panels                                          |
+The painters draw in the frame's units (3600 × 900, `vale-frame.ts`); the
+big layers are saved at 0.8 of that (`DEN_SCALE` in `paint/vale.ts`: 720 px
+tall, a den's own 1 px a unit), the rest at 1.
+
+| Picture        | Saved at   | What                                                                                   |
+| -------------- | ---------- | -------------------------------------------------------------------------------------- |
+| `vale-far`     | 2880 × 720 | sky, far range, red mesas, the Coliseum (opaque)                                       |
+| `vale-clouds`  | 2880 × 360 | the cotton clouds, over the sky's top half; drift                                      |
+| `vale-birds`   | 260 × 120  | a few birds; glide across and fade                                                     |
+| `vale-mid`     | 2880 × 720 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
+| `vale-near`    | 640 × 720  | the tuft framing the opening shot, from the panel's left foot; sways                   |
+| `burst-near`   | 1600 × 720 | the KRUMP panel's clods in the air                                                     |
+| `vale-boulder` | 700 × 360  | the boulder across the road (Terradon asleep), from the comic's rock's silhouette      |
+| `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
 
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
@@ -78,6 +83,27 @@ cast only what is low and far.
   prints and pebbles, weathered wood grain, fitted stone.
 - **No words** in a picture: the signpost's boards are blank, as a den has
   none.
+
+## Memory
+
+Measured with Chromium's memory dumps (CDP Tracing, memory-infra), the
+comic opened in the visual harness at 844 × 390, 3×, panel 1 shown, then
+every page read; MB, one run each (a few MB of noise). Raw dumps and the
+comparison pictures: `scenery2-memory/` and `scenery2b/` on the data branch
+`claude/story-comic-shots`.
+
+| Build                                    | Decoded pictures (`discardable`) | Raster copies (`cc`) |
+| ---------------------------------------- | -------------------------------- | -------------------- |
+| Pictures 900 px tall (0dcc999)           | +60.8, +64.8                     | +55.6, +71.2         |
+| Pictures 720 px tall, `DEN_SCALE` (this) | +39.1, +39.1                     | +32.9, +44.4         |
+
+The old backdrops, canvases painted when the comic opened (4d95e19), took
+`canvas` +71 to +126 MB and the GPU process +41 to +102 MB. Closing the
+comic keeps the decoded pictures (for the next opening), but they are
+discardable: a memory-pressure signal drops them to nothing. Emptying their
+sources on close changed nothing measured, so it isn't done. At 844 × 390
+3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
+the signpost, the oak and the pines).
 
 ## Motion
 
