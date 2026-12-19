@@ -51,18 +51,28 @@ test("the court is painted across frames, behind the loading screen", async ({
             "#arena-overlay.is-practice-loading",
           ),
         });
-        if (document.body.classList.contains("court-view")) return;
+        // The court's own frame is in the list: the test may read it now.
+        if (document.body.classList.contains("court-view"))
+          return void (w.__courtFrameSeen = true);
       }
       requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
   });
+  // Until the watcher above has listed the frame the court shows in, not
+  // only until the court shows: the court comes up in the scene's part of a
+  // frame, after the watcher's, so the list's last frame then is still the
+  // one before, with the pictures warmed ahead and none of the court's
+  // (4 of 12). Read then, it failed with "received 4": here the page was
+  // caught at that moment in 13 of 16 runs, saved only by a frame that came
+  // before the list was read, and on a CI runner none did (a try and its
+  // retry, shard 24 of the run 50463086697, 19 Dec).
   await expect
     .poll(
       () =>
         page.evaluate(() => {
           (window as any).__push();
-          return document.body.classList.contains("court-view");
+          return !!(window as any).__courtFrameSeen;
         }),
       { timeout: 60_000 },
     )
