@@ -615,27 +615,34 @@ export const spire: Scene = {
     for (let i = 0; i < 4; i++)
       await page.evaluate(() => (window as any).__spireStep(0.4));
     // The App Store set: every climber's ultimate at the boss.
-    await page.evaluate(async () => {
-      const w = window as any;
-      if (!w.__spireUlts) return;
-      const m = await import("/rooms.ts");
-      const a = w.__spireArena;
-      const boss = a.players.find((p: any) => p.raidBoss);
-      for (const p of a.heroes()) {
-        p.ult = 100;
-        a.submit(p, {
-          ...m.blankInput(),
-          seq: p.ack + 1,
-          aimX: boss?.x ?? p.x,
-          aimY: boss?.y ?? p.y,
-          skill: 3,
-        });
-      }
-      w.__spireStep(0.1);
-    });
+    if (await page.evaluate(() => !!(window as any).__spireUlts))
+      await spireUltimates(page);
     await page.waitForTimeout(800);
   },
 };
+/**
+ * Every climber in the Spire casts its ultimate at the boss; `step` then
+ * runs the room that many seconds (the App Store screenshot lets it land).
+ */
+export async function spireUltimates(page: Page, step = 0.1) {
+  await page.evaluate(async (step) => {
+    const w = window as any;
+    const m = await import("/rooms.ts");
+    const a = w.__spireArena;
+    const boss = a.players.find((p: any) => p.raidBoss);
+    for (const p of a.heroes()) {
+      p.ult = 100;
+      a.submit(p, {
+        ...m.blankInput(),
+        seq: p.ack + 1,
+        aimX: boss?.x ?? p.x,
+        aimY: boss?.y ?? p.y,
+        skill: 3,
+      });
+    }
+    if (step) w.__spireStep(step);
+  }, step);
+}
 /** The Shop: Pyranda's Legendary Cinder Medic on the stage, in a gold halo. */
 export const shop: Scene = {
   name: "shop",

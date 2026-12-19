@@ -32,20 +32,25 @@ apps/site/
 The game moved to Poster for every player (docs/ui-themes.md), so the
 website did too, "in a professional style with today's panel transitions".
 The tokens are Poster's (`apps/client/src/themes/poster/tokens.css`): ink
-`#0d0d0f` and its three lifts, white words, `--dim` greys, the hot red for
-stickers and offset shadows, and the game's element colours; nothing is
+`#0d0d0f` and its three lifts, cream words (`--paper`, the game's
+`#f4ead5`), `--dim` greys, and the game's element and mode colours; nothing is
 rounded (the phone mock-up and Apple's sign-in button are the exceptions,
 as real objects); shadows are hard offsets, never blur or glass; Anton
 capitals for titles, labels and buttons, Archivo for text and numbers that
-line up (Anton has no tabular figures). The page's own colour is Electric's
-yellow, as the game's gold before a fighter is chosen; a champion card, a
-boss or a Shop piece brings its own colour (`--el`). Words on a colour are
-ink, as in the game. Pieces taken from the game's screens: the Lobby's
-halftone and its huge outlined name (the hero, the champion panel, the
-footer), slanted tabs (the nav, the element filter), the red rotated badge
-(section stickers, "Free to play"), cards that lift on a hard shadow in
-their element's colour, and slanted slab edges (the raid panel, the roster
-cards' art).
+line up (Anton has no tabular figures). Colour means what it means in the
+game (CLAUDE.md, rules 2 and 3; Round 12): gold (`--gold-top`,
+`--gold-bottom`, `--gold-edge`) is what to press, every Play and "Try it
+on"; cream is what is chosen (a tab, a pick, the chip and card on show,
+the nav's section); red is leaving and danger, so the home page has none;
+new things wear the game's `--tx-new` and time its `--tx-time`; a champion
+card, a boss or a Shop piece brings its own colour (`--el`), and a mode in
+Ways to play its own (`--mode-*`, as on the game's PLAY screen; the Weekend
+Cup and the Plaza have none in the game, so their frames stay cream). Words
+on a colour are ink. Pieces taken from the game's screens: the Lobby's
+halftone and its huge outlined name (the champion stage, the footer),
+slanted tabs (the nav, the element filter), cards that lift on a hard
+shadow in their element's colour, and slanted slab edges (the raid panel,
+the roster cards' art).
 
 ## Open beta (owner, 28 Nov; ended 8 Dec 2026)
 
@@ -213,19 +218,39 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   poster and thumbnail. The loops and posters don't count toward the fast
   lane's file limit (`scripts/merge-lane.mjs`, `siteAsset`).
 
-### The champion panel
+### The champion select screen (Round 12)
 
-A `<dialog>` in Poster: the champion's colour with halftone and its name
-huge and outlined behind a framed stage (the loop of the look on show, its
-name in a tag across the frame's corner, the pause switch), the skin strip
-(Classic, then the featured skins, rarest first), previous / count / next
-under it; the details in an ink column (element tag, name, role, stats as
-slanted bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). Two columns on a
-wide screen and on a phone held sideways (from 600 px wide when 500 px tall
-or less); one column on a phone held upright, the stage under the close
-button. It keeps clear of the Dynamic Island (`env(safe-area-inset-*)` in
-its width). Under 480 px the skill tabs show their key only (the name is
-read out and shown in full below), so no name breaks mid-word.
+The roster is a fighting game's select screen, in the page (it was a
+`<dialog>` over it until 18 Dec). The cards pick; the panel shows the
+champion picked: the champion's colour with halftone and its name huge and
+outlined behind a framed stage (the loop of the look on show, its name in a
+tag across the frame's corner, the pause switch), the skin strip (Classic,
+then the featured skins, rarest first), previous / count / next under it;
+the details in an ink column (element tag, name, role, stats as slanted
+bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). The first champion is on
+show from the start without touching the address; a card or previous/next
+writes `#champion-<id>`, and a link with one shows that champion and scrolls
+to the stage. The card on show has a cream ring (`aria-current`).
+
+- **Wide screens (1100 px and up):** the cards in a column of three beside
+  the panel (stage and details side by side).
+- **Phones held sideways:** the cards as a row to swipe above the panel;
+  Play up top beside the element, with the name on its own row under them
+  (beside the name it covered it), the description and the "Skills"
+  heading left out, so the panel is a screen tall.
+- **Phones held upright:** the stage first, the cards as a row to swipe
+  under it, then the details.
+- The tabs show their key only where they are narrow (under 480 px, from
+  1100 px, and on a phone held sideways): the name is read out and shown in
+  full in the move below, so no name is cut. A tab grows to its key's
+  longest word where that is wider than its share (Vietnamese "Đánh
+  thường"); elsewhere the five are equal.
+- The panel's colour is its champion's element: `elementId` in the data
+  (`--el-<id>` in site.css), the same in every language; `element` is the
+  word shown, translated.
+- The loop plays only while on screen (`preload="none"`, the page's
+  IntersectionObserver); without the script the panel is hidden and the
+  cards are the roster.
 
 ### Panel transitions
 
@@ -321,12 +346,15 @@ One component for every page, `backdrop.js` and `backdrop.css`:
   so the glyphs show through them. The yellow hero, the Mobile slab and the
   Support and Privacy heroes are as before.
 - **Desktops, every page: in the margins.** Where the margin beside the
-  content column is 40 px or more (`COLUMN` in backdrop.js, 1140 px, the
-  width of site.css's `.wrap` inside its padding; backdrop.css masks the
-  same column), one fixed layer behind the page with glyphs only in the
-  margins, about one per 20,000 px² of margin, 4 to 20, crossing the screen
-  in 30 to 60 s.
-- **Narrower screens, the home page: in the bands' gaps.** Each dark band
+  content column is 80 px or more (`MARGIN_MIN` in backdrop.js: the mask
+  fades the glyphs out over the 40 px nearest the column), one fixed layer
+  behind the page with glyphs only in the margins, about one per 20,000 px²
+  of margin, 4 to 20, crossing the screen in 30 to 60 s. On site.css's
+  pages the column runs gutter to gutter, so the margin is the gutter less
+  16 px (`--drift-edge`; from about 1790 px wide); on Support and Privacy
+  it is legal.css's centred column (`COLUMN`, 1140 px).
+- **Narrower screens, the home page: in the bands' gaps** (on a desktop
+  too, below that width). Each dark band
   (and the footer) has its own layer of glyphs, about one per 25,000 px², 4
   to 16, rising at 14 to 28 px a second, masked (`mask-composite`, no
   visible box) everywhere a block of words, a control or a picture sits,
@@ -412,6 +440,145 @@ are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
 
+## Round 12: the cinematic page with a select screen (owner, 18 Dec: "A kết hợp C")
+
+The owner asked for other directions for the site ("website của mình còn
+kiểu thiết kế nào nữa, m demo t vài kiểu khác đi"); four demos were made
+(cinematic, sticker book, roster first, app page; branch
+`claude/site-design-demos`, `.coordinator-shots/site-demos/`) and the owner
+chose A, the cinematic page, with C's select screen as its roster.
+
+- **The painting is the first screen** (lead, 18 Dec: demo A, not the old
+  page recoloured). The hero's painting covers the whole first screen at
+  every size (`object-fit: cover`, each painting framed on its fighters by
+  its own focal point, `--fx`/`--fy`). On a wide screen or a phone held
+  sideways it lies behind the words and slides right until its fighters'
+  middle (`--mid`, from `make-images.py`; `--mid-land` for a wide pair on a
+  phone held sideways) stands at 72% (80% sideways), so no word covers a
+  face; its left edge fades into the ink (since 18 Dec, `--left` and
+  `--right` keep every fighter whole beside the words instead: "Images").
+  On a phone held upright it is the
+  hero's last row, starting under the New chips however tall a language
+  runs them (lead, 18 Dec: a chip sat on a fighter's face). An ink
+  gradient lies under the words (from the left on a wide screen, from the
+  top on a phone), the title is larger, the gallery crossfades slowly
+  behind, and its controls sit small in the bottom corner. It sinks back
+  with the page's scroll from the top (`scroll(root)`, 0 to 85vh). Free to
+  play is a cream clipping, the New strip the game's `--tx-new`.
+- **Sharpness and the hero:** the game's loading paintings are at most
+  1536 px, so covering the first screen draws them up to 1.9x past their
+  pixels on a 3x phone held sideways and a 2x desktop. The owner approved
+  the page with that hero (18 Dec, through the lead), so the sharpness
+  check (`website.spec.ts`) lets the hero's paintings alone stretch, at
+  most 2x past their pixels; every other picture stays as strict as
+  before. Larger paintings would remove the exception.
+- **The roster is a select screen** (above).
+- **Chapters:** a painting from the game sits behind the titles of Ways
+  to play (the Ember Forge) and the Shop (Hoi An). On a wide screen (900 px
+  and up, taller than 500 px) it stands beside the title, melting into the
+  ink at its left and foot, and the title block ends at its edge; on a
+  phone it is a strip across the band's top, dimmed and fading into the
+  ink, behind the title (in landscape, on the right). Lazy at every size;
+  its widths keep the 1536 px painting sharp (760 px at 2x, 430 px at 3x,
+  512 px at 3x in landscape).
+- **Section heads:** the outlined 01–04 numbers went; eyebrows are plain
+  dim words, titles one colour.
+- **Colours by meaning** (above, "The look"): Play gold everywhere, chosen
+  states cream, no red on the home page (hard shadows are the ink's lift;
+  the reading stripe in the bar is cream on a plain edge), Ways to play's
+  frames and counts in their mode's colour, the Mobile slab the ink's lift.
+  The store tiles' "Beta on TestFlight" is `--tx-new` and "Coming soon"
+  `--tx-time`, with ink words (cream on the old red read 4.06:1). The
+  iPhone card's sticker runs across its top, on one line at every size,
+  the icon and name under it (`website.spec.ts`).
+- **Back to top steps aside** while the select screen is on screen below
+  1260 px wide (`is-picking`, site.js), so it never sits on the skill tabs.
+- **The finish** (owner, 18 Dec: "trao chuốt bóng bẩy và có thêm nhiều
+  animation hiện đại"), in `polish.css` and `count-up.js`: the bar is
+  see-through over the hero and fills with ink over the first 120 px of
+  scroll; embers rise and a soft light crosses the hero's painting (asleep
+  off screen, `.in-view`); the chapters' paintings fade in and drift a
+  little slower than the page; the select screen washes the new champion's
+  element colour over the stage; gold buttons and cards spring under the
+  finger; 18, 9, 70 and 7 count up once in view. Transform and opacity
+  only, every effect fading in and out, all of it still under the pause
+  switch. A swap's view transition no longer cross-fades the page round
+  the stage (it dimmed the whole page for two frames). A slow bob of the
+  stage was tried and left out.
+- **Swaps stay smooth** (lead, 18 Dec: p95 100–183 ms at 4x CPU was jank).
+  A trace put the cost in style recalculation: the Play buttons' glint
+  animated `background-position` forever, restyling the page every frame.
+  It now glints three times, then only on hover or focus. The wash is a
+  Web Animation (no forced layout to restart it); the new look's video
+  starts 120 ms after the swap frame; the next and previous champions'
+  posters and thumbnails load while the page is idle; a device with 4 or
+  fewer cores or 4 GB or less memory swaps without a view transition.
+  After: p50 17 ms, p95 33 ms, 4–8 frames over 50 ms in about 210 (4x
+  CPU, no GPU in the measuring container, so noisy).
+- **Media:** every skin loop the site had still plays: the select screen
+  plays the 90 champion looks (Classic and featured skins) one at a time,
+  the Shop spotlight its 11; the mode, raid, Plaza, pet and den pictures
+  stay; nothing in `media/` or `img/` stopped being shown, and
+  `social/` (the Instagram reels) is untouched.
+- **Kept:** the New strip, the account and legal links, the Mobile section
+  as it is (the iPhone beta on TestFlight, Android coming, no store badge),
+  the page's screenful budget (`website.spec.ts`).
+- **Not in this round:** the site is English only, as it was; a
+  six-language site is its own change. Support, Privacy and Account keep
+  their pages' look (`legal.css`).
+
+## Round 13: six languages (owner, 18 Dec)
+
+The site speaks the game's six languages: English at `/`, and `/vi/`,
+`/es/`, `/zh-Hans/`, `/ja/` and `/ko/`, each a whole page of its own.
+
+- **Written, not translated in the browser.** `index.html` stays the one
+  page people edit. `tools/site-i18n.ts` writes each language's
+  `<lang>/index.html` and `<lang>/data/champions.json` from it: every text
+  node, `alt`, `aria-label`, `title` and meta description goes through the
+  language's table, the page's links point one level up (`../`), and its
+  `lang`, canonical URL and `og:url` are its own. The script's own words
+  (`T("…")` in `site.js`) travel in a `<script type="application/json"
+id="site-lines">` block on each page. Run it after any change to the
+  page, `site.js` or the data:
+  `npx tsx apps/site/tools/gen-data.ts && npx tsx apps/site/tools/site-i18n.ts`.
+  One run is enough (`tests/unit/site-i18n.test.ts` fails when a page is
+  stale).
+- **The words.** Champion names, roles, bios, skills, elements and skins
+  come from the game's own translations (`apps/client/src/i18n`), so the
+  site says what the game says. The site's own copy lives in
+  `apps/site/i18n/<lang>.json`, keyed by the English line, in the voice of
+  `docs/localization.md` (cute, funny, Gen Z, never rude). Brand names, the
+  email address and the © line stay English (`tools/site-locales.ts`,
+  `KEEP_ENGLISH`). Legal pages (Privacy, Support, Account) stay English in
+  every language (owner, 4 Dec). `--status` counts what a table lacks;
+  `--missing` writes the Vietnamese gaps to `i18n/missing.json`.
+- **Choosing.** The footer lists the six languages, each in its own
+  language, with `hreflang`; the page's head names all six as alternates
+  (and English as `x-default`), and so does `sitemap.xml`. On a first visit
+  to the English page, `lang.js` (a small script in the head, before
+  anything draws) sends the reader to their phone's language when the site
+  has it (`navigator.languages`; Chinese other than Traditional goes to
+  Simplified, as in the game). A pick in the footer is remembered
+  (`localStorage`, `ea-site-lang`) and always wins; picking English stays
+  on English. Only the English page moves a reader: a link to `/vi/` opens
+  Vietnamese for anyone, and a crawler (which reports English) stays on
+  `/`.
+- **Fonts.** Vietnamese headings are Oswald (`lang.css`, "Site VI
+  Display", the Latin and Vietnamese subsets in `fonts/`), as in the game:
+  Anton has no Vietnamese marks. Chinese, Japanese and Korean use the
+  device's own fonts, with line breaking set for each.
+- **Checks.** `tests/visual/website-languages.spec.ts` opens each language
+  at 667×375 and 390×844: the `lang`, the translated champion role, no
+  sideways scroll, no font fallback and clearance section by section, the
+  footer marking the page's language; and the first-visit redirect and a
+  remembered pick. `tests/unit/site-i18n.test.ts` checks every table is
+  complete, keeps each line's `{placeholders}` and tags, and has no stale
+  lines.
+- **Hosting.** Nothing to change: the Static Site serves `/vi/` from
+  `vi/index.html` under the same headers, and `lang.js` is same-origin
+  (`script-src 'self'`).
+
 ## Round 11: the game as of 16 Dec (owner, 16 Dec: "cập nhật tất cả website của game luôn chưa")
 
 Through the LEAD: bring every page of the site up to date. Every claim on
@@ -492,6 +659,7 @@ main (d5cfe8f), not against the last round:
   or across it: Goldmend's lightning (Voltkit, Coilemur), the hanabi, the
   papel-picado garland, Borealis. The Volt Boba picture's corner cuts the
   Runway screen's scrolling words behind it, as before.
+
 - **Unchanged and still true:**
   - the link preview (`og.jpg`);
   - the iPhone beta on TestFlight with 100 places (`IPHONE_BETA`; whether
@@ -923,21 +1091,54 @@ npx playwright test --config scripts/app-store/playwright.config.ts   # real cap
 python3 apps/site/tools/make-images.py                                # needs Pillow 11+
 ```
 
-The hero is the duel painting (Halcyra's Skyline Lance). The game's copy is a
-1536 px lossy WebP, soft on a 3x phone, where the picture is cut to cover and
-drawn about 2.5 times its size. The owner sent the lossless original (26 Nov,
-`ultimate-halcyra-skyline-lance.png`, also 1536 x 1024), upscaled 2x with
-OpenCV's EDSR model to 3072 x 2048; the site's 960 to 2560 px copies come
-from that master (`HERO_MASTER=<png> python3 apps/site/tools/make-images.py`,
-which skips the larger widths without it). The master is not in the repo
-(about 10 MB). Held upright, the hero's `sizes` asks for about 1.1 screen
-heights, so a phone picks a copy wide enough for the crop.
+The hero's thirteen slides are the game's loading paintings, whole and
+uncut: first the duel painting (Halcyra's Skyline Lance, `img/hero-dusk-*`),
+then the gallery (`img/gallery/`). The game's copies are 1536 px lossy WebP,
+and the hero covers a whole window, so on a 1694 x 1270 window they were drawn
+up to 2.5 times their pixels (owner, 18 Dec: "blown up it is really
+blurry"). Each is now made from a 4x master, upscaled here with Real-ESRGAN's
+animevideo-v3 model (`apps/site/tools/upscale-paintings.py`, open, run on the
+CPU, no outside service), in widths from 960 to 3840 (AVIF; WebP, for
+browsers without AVIF, up to 2560):
 
-The gallery's paintings (`img/gallery/`, `make-images.py gallery`) are
-the game's loading paintings, whole and uncut. The page frames each round
-its fighters (Round 8, owner 4 Dec: "too much left over at the bottom"):
-`--fx`, `--fy` and `--z` per slide, the zoom at most 1.15 so nothing is drawn
-past its own pixels (owner, 29 Nov: no blur).
+```bash
+/tmp/up/bin/python apps/site/tools/upscale-paintings.py realesr-animevideov3.pth /tmp/masters
+PAINTING_MASTERS=/tmp/masters python3 apps/site/tools/make-images.py gallery
+```
+
+The masters (about 20 MB each) are not in the repo. Of the models tried (18
+Dec), animevideo-v3 sharpened the outlines and eyes without redrawing the
+painting; anime-6B flattened grass and stone into plastic fills and drew new
+outlines (the windmill's sails), x4plus added a grain and doubled thin
+lines, and the hero's old EDSR 2x copy was softer than all three. No slide is
+drawn more than 1.2 times its file's pixels (`website.spec.ts`, "every
+picture is sharp", which includes 1694 x 1270 at 1x and 2x).
+
+Each slide is framed in its markup and fills the hero edge to edge at every
+width (owner, 18 Dec: "the painting spread full"): `--fy` places it up and
+down, `--z` zooms it (at most 1.15), and `--left` and `--right` say where
+its leftmost fighter starts and its rightmost ends, ears, wings, tails and
+what they hold too (shares of the painting's width). Within covering the
+frame, every fighter stands whole inside the window, and the group stands
+in the middle of the room beside the words where covering allows (site.css
+"Hero gallery"; `website.spec.ts`, "fighters stand whole"). A painting whose
+fighters stand at its left would keep them under the words on any window
+3:2 or wider, so it is shown mirrored (`--flip: 1`, with `--left` and
+`--right` measured on the mirrored painting; owner, 18 Dec: "if the words
+cover a face, flip the painting"): slides 3, 5, 7, 10, 12 and 13. The words
+sit on an ombre into the page's black ink. On a window taller than a
+painting (3:2) the hero keeps the painting's shape, and on a wide window
+the painting's frame is never taller than that shape, so a long language
+cannot draw it wider than the window.
+
+The bar, the hero's words and every section's column share one edge,
+`--gutter` (20 px on a phone, 4% of a wide window, centred past 1600 px;
+`--edge-l` and `--edge-r` add the notch's safe area). The column runs
+gutter to gutter, but from 1180 px each picture and clip keeps the size it
+had when the column stopped at 1180 px (sharp from its file, as its
+`sizes` says), and the words beside it take the extra room. At the foot of
+the page the back-to-top button stays clear of the footer's rows: they end
+76 px from the window's edge where the gutter is narrower.
 
 ## Preview locally
 

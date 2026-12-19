@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { openLobby, settle } from "./helpers";
 import { closeSpot } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { expectNewInShop, pinShopClock } from "./shop-clock";
 
 // A split panel's two columns (the stage and the main column: tabs, list,
 // foot) only clip what overflows them: their own list scrolls inside. With
@@ -18,10 +19,14 @@ test("a split panel's columns never scroll, whatever scrolls into view", async (
   });
   try {
     const page = await context.newPage();
+    // Today's "New in the Shop" follows the Shop's clock: measure the same
+    // page whatever the date (issue #1200).
+    await pinShopClock(page);
     await shopServer(page, { owned: ["voltkit-midnight"] });
     await openLobby(page);
     await page.click('.lobby-rail [data-lobby-action="shop"]');
     await expect(page.locator(".fit-room")).toBeVisible();
+    await expectNewInShop(page);
     await settle(page);
     await page.evaluate(() => {
       const main = document.querySelector<HTMLElement>(".ui-split-main")!;

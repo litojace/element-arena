@@ -132,7 +132,8 @@ test("Solo test mode is covered until the arena has loaded", async ({
   );
   await openPlayPanel(page);
   await startPractice(page);
-  await pushUntilBattle(page);
+  // (The battle's screen alone: its renderer is held back, above.)
+  await pushUntilBattle(page, { court: false });
   const overlay = page.locator("#arena-overlay");
   await expect(overlay).toHaveClass(/is-practice-loading/);
   await expect(overlay.locator(".practice-loading")).toContainText(

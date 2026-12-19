@@ -146,6 +146,20 @@ const lines: Lines<typeof server> = {
   "server.raid.spireSaved":
     "1구역 너머로 오르려면 저장된 진행 상황이 필요해요.",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "스토리 모드는 아직 열리지 않았어요.",
+  "server.story.notOut": "그 스토리 스테이지는 아직 나오지 않았어요.",
+  "server.story.locked": "먼저 앞의 스테이지를 클리어해 주세요.",
+  "server.story.update":
+    "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
+  "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
+  "server.story.again": "다시 하려면 스토리에서 스테이지를 골라 주세요.",
+  "server.story.choose": "스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.",
+  "server.story.signIn": "스토리를 하려면 로그인해 주세요: 별이 저장돼요.",
+  "server.story.unchecked":
+    "지금은 스토리를 확인할 수 없어요. 다시 시도해 주세요.",
+  "server.story.notReady": "이 스토리 스테이지는 아직 플레이할 수 없어요.",
+
   "server.friends.choose": "친구를 골라 주세요.",
   "server.friends.chooseInvite": "초대할 친구를 골라 주세요.",
   "server.friends.choosePlayer": "플레이어를 골라 주세요.",
@@ -323,5 +337,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "이 구매는 계정에 연결되어 있지 않아요.",
   "server.founder.notSetUp": "이 서버에는 아직 구매가 설정되지 않았어요.",
   "server.founder.refused": "스토어에서 이 구매를 확인하지 못했어요.",
+  "server.founder.otherAccount":
+    "이 스토어 계정은 다른 게임 계정으로 팩을 이미 구매해서, 팩은 그 계정에 있어요. 그 계정으로 로그인한 뒤 '구매 복원'을 눌러 주세요.",
 };
 export default lines;

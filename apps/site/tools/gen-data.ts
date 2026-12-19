@@ -79,7 +79,7 @@ const cards = champions
     (
       c,
     ) => `<li class="mon" data-el="${c.element}" style="--el: var(--el-${c.element.toLowerCase()})">
-  <a class="mon-btn" href="#champion-${c.id}" data-champion="${c.id}" aria-haspopup="dialog">
+  <a class="mon-btn" href="#champion-${c.id}" data-champion="${c.id}">
     <div class="mon-art"><img src="img/creatures/${c.id}.svg" alt="" width="200" height="202" loading="lazy" /></div>
     <div class="mon-tx">
       <h3>${esc(c.name)}</h3>

@@ -138,6 +138,12 @@ import {
   type FounderOptions,
 } from "./iap/routes.js";
 import { installMailRoutes } from "./mail/routes.js";
+import { storyConfig, type StoryConfig } from "./story/config.js";
+import { installStoryRoutes } from "./story/routes.js";
+import { createStoryService } from "./story/service.js";
+import { supabaseStoryStore, type StoryStore } from "./story/store.js";
+import { finishStoryStage } from "./story/story-finish.js";
+import { registerStoryHandlers } from "./handlers/story.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import {
@@ -264,6 +270,8 @@ export function createArenaServer(
      * Apple's lookup on a live server (autoTick); none (null) in tests.
      */
     appStoreVersion?: () => Promise<string | null>;
+    /** Story mode's switch, release list and storage (story/config.ts); null: no storage. */
+    story?: Partial<StoryConfig> & { store?: StoryStore | null };
   } = {},
 ) {
   const appStoreVersion =
@@ -1403,6 +1411,25 @@ export function createArenaServer(
     onPlayerChanged: playerChanged,
     log: connectionLog,
   });
+  // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
+  const story = createStoryService(
+    storyConfig(options.story),
+    accounts,
+    options.story?.store === undefined
+      ? supabaseStoryStore()
+      : (options.story.store ?? undefined),
+    connectionLog,
+  );
+  installStoryRoutes(app, accounts, story);
+  const storyFinish = {
+    story,
+    tell: (accountId: string, event: string, payload?: unknown) => {
+      for (const socket of io.sockets.sockets.values())
+        if (socket.data.account?.id === accountId) socket.emit(event, payload);
+    },
+    broadcast: (arena: Arena) => broadcast(arena),
+    log: connectionLog,
+  };
   /** Signed-in players with a live connection, merged per account. */
   function listOnline(): OnlineList {
     const byAccount = new Map<string, OnlinePlayer>();
@@ -1800,6 +1827,8 @@ export function createArenaServer(
    * saved, `raidSaves` holds the run saved, `matchId` the match filed.
    */
   function saveResults(arena: Arena) {
+    // A story stage saves its own way (story/story-finish.ts), never as a match.
+    if (finishStoryStage(arena, storyFinish)) return;
     // Wins and real attempts (not instant quits) are saved:
     // losses still count towards titles and tell us which attacks are unfair.
     if (isSpireArena(arena) && arena.spire.pending.length)
@@ -2801,6 +2830,24 @@ export function createArenaServer(
       quickRooms,
       partyFills,
     });
+    registerStoryHandlers(socket, {
+      requirePlayer,
+      allowed,
+      account,
+      fail,
+      getSession,
+      updating,
+      stopWatching,
+      releaseDisconnected,
+      ownsConnection,
+      attach,
+      enableCourts,
+      broadcast,
+      log: connectionLog,
+      story,
+      rooms,
+      sessions,
+    });
     registerRaidHandlers(socket, {
       requirePlayer,
       allowed,
@@ -3399,6 +3446,8 @@ export function createArenaServer(
     },
     /** This process's id, as /api/health says it. */
     serverId,
+    /** Story mode: its state, its stage checks and saving a won stage. */
+    story,
     /** Whether a newer server answers the public address (superseded). */
     get superseded() {
       return superseded;

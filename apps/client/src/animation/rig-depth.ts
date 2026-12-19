@@ -17,3 +17,18 @@ export const RIG_TIER = {
   pet: 0.003,
   front: 0.1,
 } as const;
+
+/**
+ * A battle pet's depth: by the ground point it stands on, as the fighters
+ * and court blocks are (`ground`, e.g. fighterDepth), so a block whose front
+ * edge is nearer than the pet's feet draws over it (issue #1431). It never
+ * sorts under its own champion's halo (owner, 15 Dec), so it is at least the
+ * champion's depth plus the pet's tier; a hair over its ground otherwise.
+ */
+export function petDepth(
+  groundY: number,
+  championY: number,
+  ground: (y: number) => number,
+) {
+  return Math.max(ground(groundY) + 1e-6, ground(championY) + RIG_TIER.pet);
+}

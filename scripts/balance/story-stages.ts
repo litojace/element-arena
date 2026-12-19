@@ -1,0 +1,148 @@
+/**
+ * Story stages against bots (docs/story/04-systems.md, section 3;
+ * CLAUDE.md, "Balancing champions"): each built stage of a chapter played
+ * `games` times in the server's own story room (story/story-room.ts), the
+ * player's seat taken by a bot at `level`, its champion turning through
+ * the whole roster (players pick any). Prints, per stage: wins, the mean
+ * fight time of a win, how many won each star, and on stages with allies
+ * how often the foes were after an ally against the player while both
+ * stood (the ally rule's target weight, measured) and how much of their
+ * damage landed on an ally meanwhile.
+ *
+ *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert> <games> [stage,stage…|-] [encore]
+ *
+ * STORY_SEED (default 9000) picks another set of seeded games;
+ * STORY_ALLY_OVERRIDE (JSON, e.g. {"targetWeight":0.2}) tries other numbers
+ * for the ally rule (packages/shared/src/story/allies.ts) in this run, and
+ * STORY_KEEPER_OVERRIDE (e.g. {"health":1.5}) for the Keeper stage's;
+ * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
+ * {"c1-t3":{"foes":[…]}}) tries other rows for a stage.
+ */
+import { FIGHTER_IDS } from "../../packages/shared/src/index.ts";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog.ts";
+import {
+  STORY_ALLY,
+  STORY_KEEPER,
+} from "../../packages/shared/src/story/allies.ts";
+import { storyRoomPlan } from "../../packages/shared/src/story/room-plan.ts";
+import { BotBrain, type BotLevel } from "../../apps/server/src/bot.ts";
+import {
+  createStoryRoom,
+  seatStory,
+  storyRoomBuilt,
+} from "../../apps/server/src/story/story-room.ts";
+
+const level = process.argv[2] as BotLevel;
+const games = +(process.argv[3] ?? 40);
+// No list (or "-"): every built stage.
+const listed = process.argv[4]?.split(",").filter((s) => s && s !== "-");
+const only = listed?.length ? listed : undefined;
+const encore = process.argv[5] === "encore";
+const base = +(process.env.STORY_SEED ?? 9000);
+Object.assign(STORY_ALLY, JSON.parse(process.env.STORY_ALLY_OVERRIDE ?? "{}"));
+Object.assign(
+  STORY_KEEPER,
+  JSON.parse(process.env.STORY_KEEPER_OVERRIDE ?? "{}"),
+);
+const rows = JSON.parse(process.env.STORY_STAGE_OVERRIDE ?? "{}") as Record<
+  string,
+  object
+>;
+for (const chapter of STORY_CHAPTERS)
+  for (const stage of chapter.stages)
+    if (rows[stage.id]) Object.assign(stage, rows[stage.id]);
+
+for (const chapter of STORY_CHAPTERS)
+  for (const stage of chapter.stages) {
+    if (only && !only.includes(stage.id)) continue;
+    const probe = storyRoomPlan(stage, encore, 0);
+    if (!storyRoomBuilt(probe)) continue;
+    let wins = 0,
+      winSeconds = 0,
+      unfinished = 0,
+      onAlly = 0,
+      onPlayer = 0,
+      hitAlly = 0,
+      hitPlayer = 0;
+    const stars = [0, 0, 0];
+    for (let g = 0; g < games; g++) {
+      const seed = base + g * 131;
+      const plan = storyRoomPlan(stage, encore, seed);
+      const arena = createStoryRoom(`story${seed}`, plan);
+      const champion = FIGHTER_IDS[g % FIGHTER_IDS.length];
+      arena.add("P", "P", champion);
+      const run = seatStory(
+        arena,
+        { accountId: "balance", playerId: "P", chapter, stage, plan },
+        seed,
+      );
+      arena.bots.set("P", new BotBrain("P", level, seed * 7 + 3));
+      arena.start();
+      arena.acknowledgeInstructions("P");
+      let seen = 0;
+      // Twelve minutes at 30 Hz; unfinished stages count as lost.
+      for (let t = 0; t < 30 * 60 * 12 && arena.phase !== "finished"; t++) {
+        arena.tick();
+        if (!run.allyIds.length) continue;
+        // Only while the player and every ally stand: a choice to make.
+        const choosing =
+          arena.phase === "playing" &&
+          !arena.players.some(
+            (p) => (p.id === "P" || run.allyIds.includes(p.id)) && p.hp <= 0,
+          );
+        for (const e of arena.events) {
+          if (e.id <= seen) continue;
+          seen = e.id;
+          if (
+            !choosing ||
+            e.kind !== "hit" ||
+            !e.source ||
+            !run.foeIds.has(e.source)
+          )
+            continue;
+          if (e.target === "P") hitPlayer += e.value ?? 0;
+          else if (e.target && run.allyIds.includes(e.target))
+            hitAlly += e.value ?? 0;
+        }
+        if (!choosing) continue;
+        for (const id of run.foeIds) {
+          const target = arena.bots.get(id)?.target;
+          if (target === "P") onPlayer++;
+          else if (target && run.allyIds.includes(target)) onAlly++;
+        }
+      }
+      if (arena.phase !== "finished") {
+        unfinished++;
+        // What it was stuck on, for whoever looks into it.
+        const raid = (arena as { raid?: { message: string; elapsed: number } })
+          .raid;
+        const me = arena.players.find((p) => p.id === "P")!;
+        console.error(
+          `  unfinished: ${stage.id} game ${g} (${champion}), ${arena.phase}` +
+            (raid ? `, ${Math.round(raid.elapsed)} s: ${raid.message}` : "") +
+            `; the player at ${Math.round(me.x)}, ${Math.round(me.y)}, ${Math.round(me.hp)} hp` +
+            ` (${me.statuses.map((x) => x.kind).join(", ") || "no statuses"})`,
+        );
+      }
+      if (run.facts.won) {
+        wins++;
+        winSeconds += run.facts.seconds;
+        for (let s = 0; s < 3; s++) if (run.stars & (1 << s)) stars[s]++;
+      }
+    }
+    const pct = (n: number) => `${Math.round((100 * n) / games)}%`;
+    console.log(
+      [
+        `${stage.id}${encore ? " encore" : ""} (${stage.kind}) as ${level}`,
+        `wins ${wins}/${games} (${pct(wins)})`,
+        `win time ${wins ? Math.round(winSeconds / wins) : "-"} s`,
+        `stars ${stars.map((n) => pct(n)).join(" / ")}`,
+        unfinished ? `unfinished ${unfinished}` : "",
+        onAlly + onPlayer
+          ? `foes after an ally ${Math.round((100 * onAlly) / (onAlly + onPlayer))}% of the time (ally:player ${(onAlly / Math.max(1, onPlayer)).toFixed(2)}), damage ally:player ${(hitAlly / Math.max(1, hitPlayer)).toFixed(2)}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+  }

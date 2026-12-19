@@ -52,7 +52,7 @@ import {
   answerOrbit,
   answerTarget,
 } from "./answer-bearing";
-import { RIG_TIER } from "../animation/rig-depth";
+import { RIG_TIER, petDepth } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
 import {
   FighterLoading,
@@ -143,7 +143,12 @@ import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
-import { RaidCamera, raidDreaming, underControls } from "../raid-camera";
+import {
+  RaidCamera,
+  raidDreaming,
+  raidThreatsNear,
+  underControls,
+} from "../raid-camera";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -211,6 +216,7 @@ import {
   desktopFill,
   controlSidesNow,
   scheduleBattleLayout,
+  setCourtLayout,
   nameplateSize,
   bearingSpot,
   nameplateFloor,
@@ -727,11 +733,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Which ground shows, on the game's frame: the visual tests wait for it
     // (helpers.ts pushUntilBattle), and the inspector shows it.
     $("game").dataset.ground = id;
-    // The frame grows to show the stands on desktop (see .court-view in CSS).
-    document.body.classList.toggle("court-view", standsOn);
-    // A court on a computer fills the window, the camera following you as
-    // on a phone (themes/poster/battle-frame.css, desktopFill below).
-    document.body.classList.toggle("court-fill", desktopFill(standsOn));
+    // The frame grows to show the stands on desktop (.court-view in CSS); a
+    // court on a computer fills the window, the camera following you as on
+    // a phone (themes/poster/battle-frame.css, desktopFill below). The
+    // HUD's place follows in the same step (hud-layout.ts).
+    setCourtLayout(standsOn, desktopFill(standsOn));
   }
   /**
    * Blocks on show each frame: the Shifting Ruins block only while it's up,
@@ -1937,6 +1943,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
             : undefined,
           raidDreaming(state.raid, state.time),
+          raidFocus ? raidThreatsNear(state.raid.warnings, raidFocus) : [],
         )
       : this.followCamera.update(
           this.scale.width,
@@ -3001,12 +3008,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           speed: pose.speed,
           now: this.feelClock,
           delta,
-          // Sorted with the fighters by where it stands (in front when lower),
-          // always over its own fighter's halo (rig-depth.ts).
+          // Sorted with the fighters and blocks by where it stands itself
+          // (in front when lower), always over its own fighter's halo
+          // (rig-depth.ts petDepth).
           depth:
-            (this.activeCourt || state?.raid
-              ? fighterDepth(feetY)
-              : 2 + (feetY - y) * 1e-5) + RIG_TIER.pet,
+            this.activeCourt || state?.raid
+              ? (groundY) => petDepth(groundY, y, fighterDepth)
+              : () => 2 + (feetY - y) * 1e-5 + RIG_TIER.pet,
           alpha: Math.min(veil, downDim) * shown,
           reduced: reducedMotion,
           fx,

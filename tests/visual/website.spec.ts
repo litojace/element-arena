@@ -1,88 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
-
-// The website (apps/site, docs/website.md): static files apart from the
-// game. The harness serves the game, so these tests serve the site from the
-// repo by routing an address of its own to the files on disk.
-const SITE = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../apps/site",
-);
-const HOME = "https://site.test/";
-/** The live site's Content-Security-Policy (docs/website.md, "Hosting"). */
-const CSP =
-  "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
-const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css",
-  ".js": "text/javascript",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-  ".avif": "image/avif",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".mp4": "video/mp4",
-};
-
-/** Script errors and CSP refusals on the page under test. */
-let errors: string[] = [];
-
-async function openSite(
-  page: Page,
-  hash = "",
-  /** Rewrites site.css on its way to the page (a browser without a feature). */
-  css?: (text: string) => string,
-) {
-  errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  // Anything the live headers would block (a style, script or video), and
-  // any file the page asks for that is not there.
-  page.on("console", (m) => {
-    if (
-      /Content Security Policy|Refused to|Failed to load resource/i.test(
-        m.text(),
-      )
-    )
-      errors.push(m.text());
-  });
-  await page.route(`${HOME}**`, async (route) => {
-    const url = new URL(route.request().url());
-    let file = path.join(SITE, decodeURIComponent(url.pathname));
-    if (file.endsWith("/")) file = path.join(file, "index.html");
-    // config.js is written at deploy (tools/write-config.mjs): without its
-    // values, as here, the site's pages run without accounts or counting.
-    if (url.pathname === "/config.js" && !existsSync(file))
-      return route.fulfill({
-        body: "window.EA_CONFIG = {};",
-        headers: { "content-type": "text/javascript" },
-      });
-    if (!file.startsWith(SITE) || !existsSync(file))
-      return route.fulfill({ status: 404, body: "" });
-    const headers = {
-      "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
-      "content-security-policy": CSP,
-    };
-    if (css && file.endsWith("site.css"))
-      return route.fulfill({
-        body: css(readFileSync(file, "utf8")),
-        headers,
-      });
-    await route.fulfill({
-      path: file,
-      headers: {
-        "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
-        "content-security-policy": CSP,
-      },
-    });
-  });
-  await page.goto(HOME + hash);
-}
+import { HOME, openSite, siteErrors } from "./site-open";
 
 type Word = {
   name: string;
@@ -257,16 +175,37 @@ async function lowContrast(page: Page, where: string) {
 }
 
 test.describe("website", () => {
-  test.afterEach(() => expect(errors).toEqual([]));
+  test.afterEach(() => expect(siteErrors()).toEqual([]));
 
-  test("a champion opens with the loop of each look in the strip", async ({
+  // The roster is a select screen (owner, 18 Dec: "A kết hợp C"): the first
+  // champion is on show from the start, a card picks another, and the page's
+  // address stays clean until the reader picks.
+  test("the select screen shows the first champion, without a hash", async ({
+    page,
+  }) => {
+    await openSite(page);
+    await expect(page.locator("#champ-name")).toHaveText("Voltkit");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("a card shows its champion, with the loop of each look in the strip", async ({
     page,
   }) => {
     await openSite(page);
     await page.locator("#champions").scrollIntoViewIfNeeded();
-    await page.click('.roster [data-champion="voltkit"]');
-    const dialog = page.locator("#champ");
-    await expect(dialog).toHaveJSProperty("open", true);
+    await page.click('.roster [data-champion="coilemur"]');
+    await expect(page.locator("#champ-name")).toHaveText("Coilemur");
+    await expect(
+      page.locator('.roster [data-champion="coilemur"]'),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).not.toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("#champion-coilemur");
+    await page.click('[data-step="-1"]');
     await expect(page.locator("#champ-name")).toHaveText("Voltkit");
     const video = page.locator("#champ-video");
     // The Classic look first, its poster shown until the loop plays.
@@ -304,14 +243,224 @@ test.describe("website", () => {
     await page.click('[data-step="1"]');
     await expect(page.locator("#champ-name")).toHaveText("Coilemur");
     await expect(video).toHaveAttribute("src", "media/skins/coilemur.mp4");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveJSProperty("open", false);
   });
 
-  test("a link to a champion opens their panel", async ({ page }) => {
+  test("a link to a champion shows them on the stage", async ({ page }) => {
     await openSite(page, "#champion-pangrove");
     await expect(page.locator("#champ-name")).toHaveText("Pangrove");
+    await expect(page.locator(".champ-stage")).toBeInViewport();
   });
+
+  // The corner's back-to-top button sat on the stage's Ult tab on a phone
+  // (lead, 18 Dec); it steps aside while the select screen shows.
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+  ])
+    test(`back to top keeps off the skill tabs, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const toTop = page.locator(".to-top");
+      await page
+        .locator(".champ-info .mv")
+        .filter({ hasText: /ult/i })
+        .first()
+        .evaluate((tab) => {
+          const r = tab.getBoundingClientRect();
+          scrollTo(0, scrollY + r.bottom - innerHeight + 30);
+        });
+      await expect(page.locator(".to-top.is-shown")).toHaveCount(1);
+      await expect(toTop).toBeHidden();
+      await page.locator("#shop").evaluate((s) => s.scrollIntoView());
+      await expect(toTop).toBeVisible();
+    });
+
+  // The champion panel on a phone, every champion in every language: Play
+  // clear of the element and the name (it sat on the name at 667 px, lead,
+  // 18 Dec), the element's colour set (the language pages' data carried the
+  // translated word, so --el was empty there), every tab's key inside its
+  // tab ("Đánh thường" ran out of a 55 px tab).
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [390, 844],
+  ])
+    test(`the champion panel keeps Play, colour and tabs whole, ${w}x${h}`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const problems: string[] = [];
+      for (const lang of ["", "vi/", "es/", "ja/", "ko/", "zh-Hans/"]) {
+        if (lang) await page.goto(HOME + lang);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator("#champ-name")).not.toBeEmpty();
+        const found = await page.evaluate(async () => {
+          const out: string[] = [];
+          const probe = document.createElement("b");
+          for (const card of document.querySelectorAll<HTMLElement>(
+            ".mon-btn",
+          )) {
+            card.click();
+            await new Promise((r) => requestAnimationFrame(r));
+            const name = document.querySelector("#champ-name")!;
+            const who = name.textContent;
+            const play = document
+              .querySelector(".champ-info > .champ-play")!
+              .getBoundingClientRect();
+            const hit = (r: DOMRect) =>
+              r.left < play.right + 2 &&
+              r.right > play.left - 2 &&
+              r.top < play.bottom + 2 &&
+              r.bottom > play.top - 2;
+            for (const s of ["#champ-el", "#champ-name"])
+              if (hit(document.querySelector(s)!.getBoundingClientRect()))
+                out.push(`${who}: Play on ${s}`);
+            // --el resolves to a colour, not to nothing.
+            probe.style.color = "var(--el)";
+            document.querySelector(".champ")!.append(probe);
+            if (
+              getComputedStyle(probe).color ===
+              getComputedStyle(document.querySelector(".champ")!).color
+            )
+              out.push(`${who}: no element colour`);
+            probe.remove();
+            for (const key of document.querySelectorAll(".champ-info .mv-k")) {
+              const range = document.createRange();
+              range.selectNodeContents(key);
+              const t = range.getBoundingClientRect();
+              const tab = key.closest(".mv")!.getBoundingClientRect();
+              if (t.left < tab.left - 0.5 || t.right > tab.right + 0.5)
+                out.push(
+                  `${who}: tab "${key.textContent}" ${Math.round(t.width)} px in ${Math.round(tab.width)}`,
+                );
+            }
+          }
+          return out;
+        });
+        problems.push(...found.map((f) => `${lang || "en/"} ${f}`));
+      }
+      expect(problems).toEqual([]);
+    });
+
+  // At the foot of the page the corner's button sits below the footer's
+  // links, never on them: the footer's column runs to the gutter, and the
+  // button touched its last language chip at 1694 px (18 Dec).
+  for (const [w, h] of [
+    [1280, 800],
+    [1440, 900],
+    [1694, 1270],
+    [1760, 1000],
+    [1920, 1080],
+  ])
+    test(`back to top keeps off the footer, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      // To the very bottom, again as pictures load and the page grows.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            scrollTo(0, document.documentElement.scrollHeight);
+            return (
+              scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+            );
+          }),
+        )
+        .toBe(true);
+      await expect(page.locator(".to-top.is-shown")).toHaveCount(1);
+      await page.waitForTimeout(300);
+      const clash = await page.evaluate(() => {
+        const b = document.querySelector(".to-top")!.getBoundingClientRect();
+        const near = (r: DOMRect) =>
+          r.width > 0 &&
+          r.left < b.right + 4 &&
+          r.right > b.left - 4 &&
+          r.top < b.bottom + 4 &&
+          r.bottom > b.top - 4;
+        return [...document.querySelectorAll(".foot a, .foot button")]
+          .filter((e) => near(e.getBoundingClientRect()))
+          .map((e) => e.textContent!.trim());
+      });
+      expect(clash).toEqual([]);
+    });
+
+  // The glyphs behind the page drift in its margins only where a margin
+  // has room for them (backdrop.js MARGIN_MIN), masked at the column's edge:
+  // on the home page that edge is the gutter; narrower, they drift in the
+  // bands' gaps instead. The Privacy page keeps its centred column.
+  for (const [w, h, where, mode] of [
+    [1280, 800, "", "in-band"],
+    [1694, 1270, "", "in-band"],
+    [1920, 1080, "", "is-edges"],
+    [2560, 1440, "", "is-edges"],
+    [1694, 1270, "privacy/", "is-edges"],
+  ] as const)
+    test(`the glyphs keep to the margins, ${where || "home"} ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      if (where) await page.goto(HOME + where);
+      await expect(page.locator(`.drift.${mode}`).first()).toBeAttached();
+      if (mode !== "is-edges") {
+        await expect(page.locator(".drift.is-edges")).toHaveCount(0);
+        return;
+      }
+      const seen = await page.evaluate(() => {
+        const layer = document.querySelector<HTMLElement>(".drift.is-edges")!;
+        const probe = document.createElement("b");
+        probe.style.cssText = "position:absolute;width:var(--gap);height:1px";
+        layer.append(probe);
+        const mask = probe.getBoundingClientRect().width;
+        probe.remove();
+        const wrap = document.querySelector(".wrap");
+        const column = wrap
+          ? parseFloat(getComputedStyle(wrap).paddingLeft)
+          : (innerWidth - 1140) / 2;
+        const starts = [...layer.querySelectorAll("i")].map((i) => {
+          const x = i.getBoundingClientRect().left;
+          return Math.min(x, innerWidth - x);
+        });
+        return { mask, column, starts };
+      });
+      expect(seen.mask).toBeCloseTo(seen.column - 16, 0);
+      expect(seen.mask).toBeGreaterThanOrEqual(80);
+      for (const x of seen.starts) expect(x).toBeLessThan(seen.mask);
+    });
+
+  // "Beta on TestFlight" broke in two at 844 px (lead, 18 Dec).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+  ])
+    test(`each store sticker is one line, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      await page.evaluate(() => document.fonts.ready);
+      for (const sticker of await page.locator(".store-k").all()) {
+        const fit = await sticker.evaluate((k) => {
+          const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
+          const card = k.closest(".store")!.getBoundingClientRect();
+          const r = k.getBoundingClientRect();
+          return {
+            text: k.textContent!.trim(),
+            lines: Math.round(
+              (k.clientHeight -
+                parseFloat(getComputedStyle(k).paddingTop) -
+                parseFloat(getComputedStyle(k).paddingBottom)) /
+                lineHeight,
+            ),
+            inside: r.right <= card.right + 0.5,
+          };
+        });
+        expect(fit, fit.text).toMatchObject({ lines: 1, inside: true });
+      }
+    });
 
   // The first screen says what the game is, offers Play now and shows
   // what's new, at every size (owner, 4 Dec: "players don't have to scroll
@@ -406,10 +555,19 @@ test.describe("website", () => {
   // resolution"): every picture on show, in every tab, has at least the
   // pixels it is drawn at (its drawn size times the screen's density, a
   // little slack for rounding), on a 3x phone both ways and a 2x desktop.
+  //
+  // The full-bleed hero's paintings (.hero-slide) have a little slack: the
+  // owner found them blurry on a 1694 x 1270 window (18 Dec), so each now
+  // comes in widths up to 3840 px from a 4x master (make-images.py,
+  // PAINTING_MASTERS), and none is drawn more than 1.2x past its file's
+  // pixels: srcset steps and the slow drift's 3% need the rest.
+  const HERO_UPSCALE_CAP = 1.2;
   for (const [w, h, dpr] of [
     [390, 844, 3],
     [852, 393, 3],
     [1440, 900, 2],
+    [1694, 1270, 1],
+    [1694, 1270, 2],
   ])
     test(`every picture is sharp at ${w}x${h} (${dpr}x)`, async ({
       browser,
@@ -425,34 +583,40 @@ test.describe("website", () => {
         await openSite(page);
         const soft = new Map<string, string>();
         const look = async () => {
-          const found = await page.evaluate(async (dpr) => {
-            const out: string[] = [];
-            for (const img of document.querySelectorAll("img")) {
-              if (!img.offsetParent || !img.currentSrc) continue;
-              if (img.currentSrc.endsWith(".svg")) continue;
-              const r = img.getBoundingClientRect();
-              if (r.width < 60) continue;
-              img.loading = "eager";
-              await img.decode().catch(() => {});
-              // The file's own pixels (naturalWidth is divided by the
-              // density srcset chose).
-              const file = new Image();
-              file.src = img.currentSrc;
-              await file.decode().catch(() => {});
-              const cover = getComputedStyle(img).objectFit === "cover";
-              const fileRatio = file.naturalWidth / file.naturalHeight;
-              // A picture cut to cover a wider box is drawn by its height.
-              const drawn =
-                cover && fileRatio > r.width / r.height
-                  ? r.height * fileRatio
-                  : r.width;
-              if (file.naturalWidth < drawn * dpr * 0.9)
-                out.push(
-                  `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
-                );
-            }
-            return out;
-          }, dpr);
+          const found = await page.evaluate(
+            async ([dpr, cap]) => {
+              const out: string[] = [];
+              for (const img of document.querySelectorAll("img")) {
+                if (!img.offsetParent || !img.currentSrc) continue;
+                if (img.currentSrc.endsWith(".svg")) continue;
+                const r = img.getBoundingClientRect();
+                if (r.width < 60) continue;
+                img.loading = "eager";
+                await img.decode().catch(() => {});
+                // The file's own pixels (naturalWidth is divided by the
+                // density srcset chose).
+                const file = new Image();
+                file.src = img.currentSrc;
+                await file.decode().catch(() => {});
+                const cover = getComputedStyle(img).objectFit === "cover";
+                const fileRatio = file.naturalWidth / file.naturalHeight;
+                // A picture cut to cover a wider box is drawn by its height.
+                const drawn =
+                  cover && fileRatio > r.width / r.height
+                    ? r.height * fileRatio
+                    : r.width;
+                const enough = img.closest(".hero-slide")
+                  ? file.naturalWidth * cap >= r.width * dpr
+                  : file.naturalWidth >= drawn * dpr * 0.9;
+                if (!enough)
+                  out.push(
+                    `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
+                  );
+              }
+              return out;
+            },
+            [dpr, HERO_UPSCALE_CAP] as const,
+          );
           for (const f of found) soft.set(f.split(" ")[0], f);
         };
         await look();
@@ -526,44 +690,168 @@ test.describe("website", () => {
   });
 
   // The hero's paintings (owner, 4 Dec: "some have too much left over at
-  // the bottom; fix the crop"): each is framed round its fighters with its
-  // own --fx, --fy and --z, never zoomed past 1.15 (sharp from a 1536 px
-  // painting on a 2x desktop) and never leaving a gap at an edge.
-  test("each hero painting is framed round its fighters, with no gap", async ({
+  // the bottom; fix the crop"; 18 Dec: "the painting spread full"): each
+  // covers its whole frame, edge to edge, at every size, zoomed by its own
+  // --z (at most 1.15).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [1280, 800],
+    [1440, 900],
+    [1694, 1270],
+    [2560, 1440],
+  ])
+    test(`each hero painting covers its frame, ${w}x${h}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const slides = await page.locator(".hero-slide").evaluateAll((els) =>
+        els.map((el) => {
+          const cs = getComputedStyle(el);
+          const art = el.getBoundingClientRect();
+          const img = el.querySelector("img")!.getBoundingClientRect();
+          return {
+            set: ["--fy", "--z", "--left", "--right"].every((k) =>
+              cs.getPropertyValue(k),
+            ),
+            z: Number(cs.getPropertyValue("--z")),
+            covers:
+              img.left <= art.left + 0.5 &&
+              img.top <= art.top + 0.5 &&
+              img.right >= art.right - 0.5 &&
+              img.bottom >= art.bottom - 0.5,
+          };
+        }),
+      );
+      expect(slides.length).toBe(13);
+      for (const [i, s] of slides.entries()) {
+        expect(s, `slide ${i + 1}`).toMatchObject({ set: true, covers: true });
+        expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
+      }
+    });
+
+  // The fighters stay clear of the words (lead, 18 Dec: a New chip sat on
+  // a fighter's face). Held upright, the painting starts under the chips;
+  // wide or held sideways, see the next test.
+  test("held upright, the hero's painting starts under its words", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openSite(page);
-    const slides = await page.locator(".hero-slide").evaluateAll((els) =>
-      els.map((el) => {
-        const cs = getComputedStyle(el);
-        // The frame's inside, within its border.
-        const frame = el.parentElement!;
-        const box = frame.getBoundingClientRect();
-        const art = {
-          left: box.left + frame.clientLeft,
-          top: box.top + frame.clientTop,
-          right: box.left + frame.clientLeft + frame.clientWidth,
-          bottom: box.top + frame.clientTop + frame.clientHeight,
-        };
-        const img = el.querySelector("img")!.getBoundingClientRect();
-        return {
-          set: ["--fx", "--fy", "--z"].every((k) => cs.getPropertyValue(k)),
-          z: Number(cs.getPropertyValue("--z")),
-          covers:
-            img.left <= art.left + 0.5 &&
-            img.top <= art.top + 0.5 &&
-            img.right >= art.right - 0.5 &&
-            img.bottom >= art.bottom - 0.5,
-        };
-      }),
-    );
-    expect(slides.length).toBe(13);
-    for (const [i, s] of slides.entries()) {
-      expect(s.set, `slide ${i + 1}`).toBe(true);
-      expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
-      expect(s.covers, `slide ${i + 1}`).toBe(true);
+    for (const [w, h] of [
+      [360, 740],
+      [390, 844],
+      [430, 932],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const gap = await page.evaluate(
+        () =>
+          document.querySelector(".hero-art")!.getBoundingClientRect().top -
+          document.querySelector(".hero > .new")!.getBoundingClientRect()
+            .bottom,
+      );
+      // Its inked top (18%) may slide 14 px under the chips, no more.
+      expect(gap, `${w}x${h}`).toBeGreaterThanOrEqual(-14.5);
     }
+  });
+
+  // Wide, every slide's fighters stand whole inside the window (lead,
+  // 18 Dec: a fighter must never be cut by the window's edge), from where
+  // its leftmost fighter starts (--left) to where its rightmost ends
+  // (--right), both shares of the painting's width; and clear of the words
+  // too wherever a placement that covers the frame allows it (the owner's
+  // 1694 x 1270 window put a fighter under them; 18 Dec, the painting
+  // spreads full, so a painting whose fighters stand at its left keeps them
+  // there, under the words' ombre). In the longest languages too.
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [1280, 800],
+    [1440, 900],
+    [1694, 1270],
+    [1920, 1080],
+    [2560, 1440],
+  ])
+    test(`each painting's fighters stand whole, clear of the words where there is room, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: w, height: h });
+      for (const lang of ["", "es/", "vi/"]) {
+        await openSite(page, lang);
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page.locator(".hero-slide").evaluateAll((els) => {
+          const words = Math.max(
+            ...[".hero h1", ".hero .cta", ".hero .lede"].map(
+              (s) => document.querySelector(s)!.getBoundingClientRect().right,
+            ),
+          );
+          return els.map((el) => {
+            const cs = getComputedStyle(el);
+            const share = (k: string) => Number(cs.getPropertyValue(k));
+            const img = el.querySelector("img")!.getBoundingClientRect();
+            const start = img.left + share("--left") * img.width;
+            const end = img.left + share("--right") * img.width;
+            // As far right as the painting can sit while it covers the frame
+            // and its rightmost fighter stays in (2% margin): from there, can
+            // the group clear the words (1% margin)?
+            const rightmost = Math.min(
+              0,
+              innerWidth * 0.98 - share("--right") * img.width,
+            );
+            return {
+              start: Math.round(start),
+              end: Math.round(end),
+              words,
+              fits:
+                rightmost + share("--left") * img.width >=
+                words + innerWidth * 0.01 + 1,
+            };
+          });
+        });
+        for (const [i, r] of rows.entries()) {
+          const at = `${lang || "en/"} slide ${i + 1}`;
+          expect(r.start, at).toBeGreaterThanOrEqual(0);
+          expect(r.end, at).toBeLessThanOrEqual(w);
+          if (r.fits) expect(r.start, at).toBeGreaterThan(r.words);
+        }
+      }
+    });
+
+  // The hero's words read on every painting, not only the first (owner,
+  // 18 Dec: the ink behind them is now a soft gradient, not a band).
+  test.describe("the hero's words on every painting", () => {
+    // The measure hides the words with a style of its own, which the live
+    // CSP would refuse (as in "easy to read", below).
+    test.use({ bypassCSP: true });
+    for (const [w, h] of [
+      [1440, 900],
+      [1694, 1270],
+    ])
+      test(`the hero's words keep their contrast on every painting, ${w}x${h}`, async ({
+        page,
+      }) => {
+        test.setTimeout(180_000);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page);
+        await page.evaluate(() => document.fonts.ready);
+        const n = await page.locator(".hero-slide").count();
+        const low: string[] = [];
+        for (let i = 1; i <= n; i++) {
+          if (i > 1) {
+            await page.locator('.hero-step[data-turn="1"]').click();
+            await expect(page.locator(".hero-at")).toHaveText(String(i));
+          }
+          await page.evaluate(() =>
+            document
+              .querySelector<HTMLImageElement>(".hero-slide.is-on img")!
+              .decode(),
+          );
+          await settle(page);
+          low.push(...(await lowContrast(page, `slide ${i}`)));
+        }
+        expect(low).toEqual([]);
+      });
   });
 
   // The game left open beta (owner, 8 Dec 2026): the hero keeps its one
@@ -651,7 +939,7 @@ test.describe("website", () => {
             b.bottom <= a.top;
           expect(apart, `${a.c} / ${b.c}`).toBe(true);
         }
-      expect(errors).toEqual([]);
+      expect(siteErrors()).toEqual([]);
     });
 
   // The Plaza is a tab of Ways to play (Round 7; it was a band of its own):
@@ -868,13 +1156,20 @@ test.describe("website", () => {
             new RegExp(id, "i"),
           );
           await settle(page);
+          await page.evaluate(() =>
+            document
+              .querySelector(".champ-stage")!
+              .scrollIntoView({ block: "start" }),
+          );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:top`)));
           await page.evaluate(() =>
-            document.querySelector("#champ")!.scrollTo(0, 1e5),
+            document
+              .querySelector(".champ-info")!
+              .scrollIntoView({ block: "end" }),
           );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:end`)));
-          await page.click(".champ-x");
-          await expect(page.locator("#champ")).toHaveJSProperty("open", false);
         }
         expect(low).toEqual([]);
       });
