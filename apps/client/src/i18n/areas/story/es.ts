@@ -20,5 +20,8 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.rockOkay": "…¿La roca está bien?",
   "story.ch1.opening.itsFine":
     "Es Terradon. Está bien. Lleva doscientos años bien.",
+
+  "story.rule.noUltimate":
+    "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
 };
 export default lines;

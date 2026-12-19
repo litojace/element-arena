@@ -17,5 +17,7 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.bringIt": "来就来。",
   "story.ch1.opening.rockOkay": "……那块石头没事吧？",
   "story.ch1.opening.itsFine": "那是Terradon。它没事，两百年来一直没事。",
+
+  "story.rule.noUltimate": "本关不能用大招。嘘，别吵醒大山。",
 };
 export default lines;

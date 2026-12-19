@@ -20,5 +20,8 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.rockOkay": "…Cục đá đó có sao hông?",
   "story.ch1.opening.itsFine":
     "Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi.",
+
+  "story.rule.noUltimate":
+    "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
 };
 export default lines;
