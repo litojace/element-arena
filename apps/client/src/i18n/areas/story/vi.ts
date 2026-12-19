@@ -21,6 +21,11 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.itsFine":
     "Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi.",
 
+  "story.keeper.holding": "{title} · ĐANG GỒNG",
+  "story.line.notLooking": "Nó không còn nhìn bạn nữa.",
+  "story.line.formsAgain":
+    "Nó rơi trúng tụi họ. Tụi họ đứng dậy, và nó lại tụ lên.",
+  "story.line.sitsDown": "Cragmuff ngồi xuống.",
   "story.rule.noUltimate":
     "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
 };

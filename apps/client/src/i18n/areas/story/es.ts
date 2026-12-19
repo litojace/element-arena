@@ -21,6 +21,10 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.itsFine":
     "Es Terradon. Está bien. Lleva doscientos años bien.",
 
+  "story.keeper.holding": "{title} · AGUANTANDO",
+  "story.line.notLooking": "Ya no te está mirando.",
+  "story.line.formsAgain": "Les cae encima. Se levantan, y se vuelve a formar.",
+  "story.line.sitsDown": "Cragmuff se sienta.",
   "story.rule.noUltimate":
     "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
 };

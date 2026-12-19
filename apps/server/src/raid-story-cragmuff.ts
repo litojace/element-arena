@@ -1,7 +1,7 @@
 /**
  * Chapter 1's story phase, "Hold the Mountain" (docs/story/03-chapter-1.md,
- * "T8"): at 5% health Cragmuff stops fighting, walks to the north wall and
- * braces against it. A Shared Meteor twice the usual size forms on it and
+ * "T8"): at 5% health Cragmuff stops fighting, walks to its spot and
+ * braces there, its back turned. A Shared Meteor twice the usual size forms on it and
  * takes eight seconds to fall. Two seconds in the first ally walks into the
  * circle and sits; four seconds in, the second. The last place is the
  * player's: nothing says so. If they walk in, it lands split four ways,
@@ -14,7 +14,6 @@
  * sit, and a player left down would wait forever).
  */
 import {
-  OBSTACLES,
   RULES,
   blankInput,
   blocked,
@@ -24,6 +23,8 @@ import {
   type Input,
 } from "../../../packages/shared/src/index.js";
 import { GRUMBLECRAG } from "../../../packages/shared/src/raid.js";
+import { STORY_LINES } from "../../../packages/shared/src/story/lines.js";
+import { clearWalk, route, type Point } from "./court-route.js";
 import { raidChargeKind } from "./raid-ai.js";
 import type {
   RaidStoryContext,
@@ -35,8 +36,18 @@ import type {
 export const HOLD_THE_MOUNTAIN = {
   /** It begins at this share of Cragmuff's health. */
   at: 0.05,
-  /** Where Cragmuff braces: the north wall's middle. */
-  wall: { x: 800, y: 150 },
+  /**
+   * Where Cragmuff braces, its back turned and its horns against the centre
+   * pillar (OBSTACLES: it ends at y 510), between the lower pair (x 580 and
+   * 1020). Against the north wall (y 150), and even at y 300, it, its circle
+   * and the allies' plates sat under a phone's raid HUD whenever the player
+   * stood south of it, where the follow camera shows the court's lower part
+   * (LEAD's review, 19 Dec 2026); here they stay below the HUD wherever the
+   * player stands.
+   */
+  brace: { x: 800, y: 560 },
+  /** Where a bot in the player's seat walks in (the balance runs): below Cragmuff, in the circle. */
+  walkIn: { x: 800, y: 680 },
   /** How fast it walks there (px/s). */
   walk: 140,
   /** The circle: twice the Shared Meteor's size, and its fall. */
@@ -49,23 +60,6 @@ export const HOLD_THE_MOUNTAIN = {
   /** Whoever is down when it begins stands up with this share of health. */
   standsAt: 0.5,
 } as const;
-
-/** The lane above the Coliseum's pillars (they start at y 240: OBSTACLES). */
-const LANE = 190;
-/** The nearest x from which the way up to the lane is clear of every pillar. */
-function clearColumn(x: number) {
-  const blocked = OBSTACLES.map((o) => [
-    o.x - RULES.radius - 8,
-    o.x + o.w + RULES.radius + 8,
-  ]);
-  if (!blocked.some(([a, b]) => x > a && x < b)) return x;
-  const edges = blocked
-    .flat()
-    .filter((e) => !blocked.some(([a, b]) => e > a && e < b));
-  return edges.reduce((best, e) =>
-    Math.abs(e - x) < Math.abs(best - x) ? e : best,
-  );
-}
 
 /** Move a fighter caught in a wall to the nearest open spot. */
 function unstick(p: Fighter) {
@@ -90,11 +84,31 @@ export function holdTheMountain(
   const n = HOLD_THE_MOUNTAIN;
   let circleAt: number | undefined;
   let nextCircle: number | undefined;
-  /** Each ally's place in the circle, against the wall, beside Cragmuff. */
-  const seat = (i: number) => ({
-    x: n.wall.x + (i === 0 ? -110 : 110),
-    y: n.wall.y + 60,
-  });
+  /** Each ally's place in the circle, beside Cragmuff (between the pillars). */
+  const seats = [-110, 110].map((dx) => ({
+    x: n.brace.x + dx,
+    y: n.brace.y + 60,
+  }));
+  /** Each bot's way round the pillars (court-route.ts), walked point by point. */
+  const ways = new Map<string, Point[]>();
+  /** The next step of `bot`'s walk to `goal`: a new way when it has none for this goal, or a push took it off the one it had. */
+  const stepTo = (bot: Fighter, goal: Point) => {
+    let way = ways.get(bot.id);
+    const end = way?.at(-1);
+    if (
+      !way?.length ||
+      end?.x !== goal.x ||
+      end?.y !== goal.y ||
+      !clearWalk(bot, way[0])
+    )
+      ways.set(bot.id, (way = route(bot, goal)));
+    while (
+      way.length > 1 &&
+      Math.hypot(way[0].x - bot.x, way[0].y - bot.y) < 14
+    )
+      way.shift();
+    return normalize(way[0].x - bot.x, way[0].y - bot.y);
+  };
   const circle = (ctx: RaidStoryContext) =>
     ctx.arena.raid.warnings.find((w) => w.kind === "share");
   const form = (ctx: RaidStoryContext) => {
@@ -124,11 +138,11 @@ export function holdTheMountain(
     arena.events[arena.events.length - 1].raidRadius = w.radius;
     if (inside.some((p) => p.id === playerId)) {
       ctx.finish(true);
-      arena.raid.message = "Cragmuff sits down.";
+      arena.raid.message = STORY_LINES.sitsDown;
       return;
     }
     if (arena.raid.story) arena.raid.story.tries++;
-    arena.raid.message = "It lands on them. They stand, and it forms again.";
+    arena.raid.message = STORY_LINES.formsAgain;
     nextCircle = arena.time + n.again;
   };
   return {
@@ -136,7 +150,10 @@ export function holdTheMountain(
     begin(ctx) {
       circleAt = undefined;
       nextCircle = undefined;
-      ctx.arena.raid.message = "It isn't looking at you anymore.";
+      ctx.arena.raid.message = STORY_LINES.notLooking;
+      // The fight's closing ring (chapter 3 at peril 3) stops with it: no
+      // warning but the circle (03-chapter-1.md, "It stops").
+      ctx.arena.raid.closingRadius = undefined;
       // The fighting stops: whoever is down gets up (nobody kneels to
       // revive in this phase, and it waits for the player on their feet).
       for (const p of ctx.arena.heroes())
@@ -150,10 +167,10 @@ export function holdTheMountain(
       // or the beat would wait forever.
       arena.walls();
       for (const p of arena.heroes()) if (blocked(p.x, p.y)) unstick(p);
-      const far = Math.hypot(n.wall.x - boss.x, n.wall.y - boss.y);
+      const far = Math.hypot(n.brace.x - boss.x, n.brace.y - boss.y);
       if (far > 4) {
-        // It turns its back and walks to the wall.
-        const d = normalize(n.wall.x - boss.x, n.wall.y - boss.y);
+        // It turns its back and walks to its spot.
+        const d = normalize(n.brace.x - boss.x, n.brace.y - boss.y);
         const step = Math.min(far, n.walk * dt);
         boss.x += d.x * step;
         boss.y += d.y * step;
@@ -176,8 +193,7 @@ export function holdTheMountain(
     botInput(ctx, bot: Fighter, input: Input) {
       const i = allies.indexOf(bot.id);
       // A bot in the player's seat (the balance runs) walks in as a person
-      // would, round the Coliseum's pillars: along a clear column to the
-      // lane above them, then along it into the circle.
+      // would, round the Coliseum's pillars.
       if (i < 0) {
         const w = circle(ctx);
         if (!w) return undefined;
@@ -186,25 +202,26 @@ export function holdTheMountain(
         // It walks, and nothing else: no skill or dash carries it off.
         const still = { ...blankInput(), aimX: input.aimX, aimY: input.aimY };
         if (inside) return still;
-        const free = clearColumn(bot.x);
-        const goal =
-          bot.y > LANE + 10
-            ? Math.abs(free - bot.x) > 6
-              ? { x: free, y: bot.y }
-              : { x: free, y: LANE }
-            : { x: w.x, y: LANE };
-        const d = normalize(goal.x - bot.x, goal.y - bot.y);
+        const d = stepTo(bot, n.walkIn);
         return { ...still, dx: d.x, dy: d.y };
       }
       // The allies hold still until their moment, then walk in and sit.
-      const out = { ...blankInput(), aimX: input.aimX, aimY: input.aimY };
+      // Once it has landed without the player, they look at them (their
+      // aim turns them: the design's "the second time the allies look at
+      // you").
+      const player = ctx.arena.players.find((p) => p.id === playerId);
+      const look =
+        player && (ctx.arena.raid.story?.tries ?? 0) >= 1
+          ? { aimX: player.x, aimY: player.y }
+          : { aimX: input.aimX, aimY: input.aimY };
+      const out = { ...blankInput(), ...look };
       const due =
         circleAt !== undefined &&
         ctx.arena.time >= circleAt + (n.allyAt[i] ?? 0);
       if (!due) return out;
-      const at = seat(i);
+      const at = seats[i] ?? seats[0];
       if (Math.hypot(at.x - bot.x, at.y - bot.y) < 12) return out;
-      const d = normalize(at.x - bot.x, at.y - bot.y);
+      const d = stepTo(bot, at);
       return { ...out, dx: d.x, dy: d.y };
     },
   };

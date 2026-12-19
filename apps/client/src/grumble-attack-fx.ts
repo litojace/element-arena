@@ -39,7 +39,7 @@ const FLAT = 0.58;
 /** Dust: a sandy cloud, dark enough to read on the light stone floor. */
 const DUST = 0x9c8a72;
 /** The soft sprite's light falls off fast: clouds need a wide one, fairly opaque. */
-function cloud(fx: Fx, x: number, y: number, r: number, alpha: number) {
+export function cloud(fx: Fx, x: number, y: number, r: number, alpha: number) {
   if (alpha <= 0) return;
   fx.soft(x, y, r * 1.9, DUST, Math.min(1, alpha * 2.6), 0.8);
   fx.floorSolid

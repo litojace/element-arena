@@ -50,7 +50,7 @@ import {
   ANSWER_REACH,
   AnswerBearing,
   answerOrbit,
-  answerTarget,
+  raidAnswer,
 } from "./answer-bearing";
 import { RIG_TIER, petDepth } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
@@ -2104,16 +2104,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
     }
     // A phone raid: an arrow circling your raider toward a court-wide
-    // attack's answer when none of it is in sight (answer-bearing.ts).
+    // attack's answer when none of it is in sight; any raid: toward a story
+    // Keeper's circle the player keeps missing (answer-bearing.ts).
     const answer =
-      raidFollow && presented && state?.phase === "playing" && state.raid
-        ? answerTarget(state.raid, state.time, presented, {
-            view,
-            width: this.scale.width,
-            height: this.scale.height,
-            hudBottom: raidCameraHudBottom,
-            sides: raidControlSides,
-          })
+      presented && state?.phase === "playing" && state.raid
+        ? raidAnswer(
+            state.raid,
+            state.time,
+            presented,
+            {
+              view,
+              width: this.scale.width,
+              height: this.scale.height,
+              hudBottom: raidCameraHudBottom,
+              sides: raidControlSides,
+            },
+            raidFollow,
+          )
         : undefined;
     if (answer && presented) {
       const css = this.scale.zoom,
