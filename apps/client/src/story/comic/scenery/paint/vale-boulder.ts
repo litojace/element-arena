@@ -50,10 +50,13 @@ export const BOULDER_SIZE = {
 } as const;
 
 /**
- * The stone's own pixels in the sprite: each column filled from the stone's
- * top down to the sprite's foot there, so its moss patch and the grass
- * blades crossing its foot count as stone (they are painted again, below);
- * the grass standing clear of it, left and right, does not.
+ * The stone's own pixels in the sprite: for each column across the stone
+ * (GFX.rock's path runs from -w/2 to w/2 of its anchor), from its first
+ * grey pixel (its moss and the grass at its foot are green) down to the
+ * path's own foot, a shallow curve 3 units deep in the middle; so the
+ * moss patch counts as stone and the foot is smooth where grass crossed
+ * it. A column whose stone stands under 3 units tall (the sprite's thin
+ * lip at its west foot) is left out.
  */
 function stoneMask(): HTMLCanvasElement {
   const sprite = GFX.rock(BOULDER_ROCK.seed, BOULDER_ROCK.units).c;
@@ -67,20 +70,29 @@ function stoneMask(): HTMLCanvasElement {
   const img = m.getImageData(0, 0, mask.width, mask.height);
   const d = img.data;
   const W = mask.width;
+  const half = BOULDER_ROCK.units / 2;
+  const anchor = {
+    x: (SIDE + SPRITE.w / 2) * K,
+    y: BOULDER_ROCK.units * 0.7 * K,
+  };
   for (let x = 0; x < W; x++) {
-    let top = -1,
-      foot = -1;
-    for (let y = 0; y < mask.height; y++) {
-      const i = (y * W + x) * 4;
-      const [r, g, b, a] = [d[i], d[i + 1], d[i + 2], d[i + 3]];
-      if (a < 110) continue;
-      if (top < 0 && !(g > r + 18 && g > b + 8)) top = y;
-      foot = y;
-    }
+    const t = (x - anchor.x) / (half * K * 2) + 0.5;
+    let top = -1;
+    if (t > 0 && t < 1)
+      for (let y = 0; y < mask.height; y++) {
+        const i = (y * W + x) * 4;
+        const [r, g, b, a] = [d[i], d[i + 1], d[i + 2], d[i + 3]];
+        if (a > 110 && !(g > r + 18 && g > b + 8)) {
+          top = y;
+          break;
+        }
+      }
+    const foot = anchor.y + 12 * t * (1 - t) * K;
+    const keep = top >= 0 && foot - top > 3 * K;
     for (let y = 0; y < mask.height; y++) {
       const i = (y * W + x) * 4;
       d[i] = d[i + 1] = d[i + 2] = 0;
-      d[i + 3] = top >= 0 && y >= top && y <= foot ? 255 : 0;
+      d[i + 3] = keep && y >= top && y <= foot ? 255 : 0;
     }
   }
   m.putImageData(img, 0, 0);

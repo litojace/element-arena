@@ -34,6 +34,7 @@ import {
   clods,
   hillRow,
   hillsOf,
+  type Hill,
   nearTuft,
   plain,
   road,
@@ -78,9 +79,23 @@ function far(c: Ctx) {
   farRange(c);
   mesa(c, -60, W * 0.34, HY - 190, 3);
   mesa(c, W * 0.66, W + 80, HY - 215, 8);
-  coliseum(c, W * 0.535);
+  coliseum(c, COLISEUM_X * W);
   farPlain(c);
 }
+
+/** Where the Coliseum stands on the horizon, as a part of the width. */
+const COLISEUM_X = 0.535;
+/**
+ * A row of hills kept low in front of the Coliseum (no higher than
+ * `most`), so its gate shows whole (03-chapter-1.md, panel 1: "its gates
+ * shut").
+ */
+const underColiseum = (row: Hill[], most: number): Hill[] =>
+  row.map((hill) =>
+    Math.abs(hill.x - COLISEUM_X * W) < hill.w + W * 0.07
+      ? { ...hill, h: Math.min(hill.h, most) }
+      : hill,
+  );
 
 /** Tall things stand only outside the cast's span. */
 const clearOfCast = (x: number) => x < CAST.from * W || x > CAST.to * W;
@@ -89,9 +104,11 @@ function mid(c: Ctx) {
   // Three rows of hills under the horizon, farthest first: field walls
   // along their slopes, bushes, sheep, a windmill on a rise, pines on the
   // high ground to the west.
-  const row1 = rowTop(HY + 34, hillsOf(7, 4, 70));
-  hillRow(c, HY + 34, hillsOf(7, 4, 70), H, 4, 0.4, 6);
-  windmill(c, W * 0.8, row1(W * 0.8) + 8, 82, 0.36);
+  const hills1 = underColiseum(hillsOf(7, 4, 70), 28);
+  const row1 = rowTop(HY + 34, hills1);
+  hillRow(c, HY + 34, hills1, H, 4, 0.4, 6);
+  // The windmill on the rise behind Pillarfoot's cottages, east.
+  windmill(c, W * 0.712, row1(W * 0.712) + 8, 82, 0.36);
   for (let i = 0; i < 9; i++) {
     const x = W * (0.02 + i * 0.026);
     pineTree(c, x, row1(x) + 10, 44 + (i % 3) * 14, 60 + i, 0.4);
@@ -100,7 +117,7 @@ function mid(c: Ctx) {
     const x = W * (0.3 + i * 0.03);
     bush(c, x, row1(x) + 16 + (i % 3) * 5, 7 + (i % 4), 200 + i, 0.4);
   }
-  const hills2 = hillsOf(6, 6, 72);
+  const hills2 = underColiseum(hillsOf(6, 6, 72), 68);
   const row2 = hillRow(c, HY + 84, hills2, H, 6, 0.24, 8);
   for (const [x0, x1, seed] of [
     [W * 0.33, W * 0.46, 1],

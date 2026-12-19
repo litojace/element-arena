@@ -146,13 +146,15 @@ function rockAt(
   } else if (f < 0.55) {
     // The cliff: broad faces turned to or from the sun.
     col = tone(col, (fbm(x / 80, y / 600, seed + 4, 2) - 0.5) * 0.5);
-    const joint = ridged(
-      x / 60 + fbm(y / 120, 0, seed + 5, 2) * 1.2,
-      y / 500,
-      seed + 6,
-    );
-    if (joint > 0.94) col = tone(VALE.rockDeep, -0.1);
-    else if (joint > 0.86) col = tone(col, -0.25); // the joint's shaded side
+    // Vertical joints: one every 50 to 110 px, wobbling a little, broken
+    // where the rock holds (they start and stop down the face).
+    const jx = x + (fbm(y / 90, x / 400, seed + 5, 2) - 0.5) * 10;
+    const column = Math.floor(jx / 80);
+    const at = (column + 0.2 + hash01(column, seed + 6) * 0.6) * 80;
+    const off = jx - at;
+    const runs = fbm(column * 3.1, y / 110, seed + 7, 2) > 0.42;
+    if (runs && Math.abs(off) < 1.3) col = tone(VALE.rockDeep, -0.05);
+    else if (runs && off > 0 && off < 7) col = tone(col, -0.14 * (1 - off / 7));
     // Faint cross-bedding.
     if (Math.abs(((yy + x * 0.08) % 9) - 4.5) < 0.5) col = tone(col, -0.07);
     // Desert varnish: dark drips down from under the cap, each its own
