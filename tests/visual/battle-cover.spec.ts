@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   createRoom,
   exposeBattleGame,
@@ -10,23 +10,13 @@ import {
   snap,
   startPractice,
 } from "./helpers";
+import { holdRequests } from "./hold-requests";
 
 /**
  * Loading covers on the way into a fight (docs/loading-screens.md): the
  * raid and Spire briefing's I'm ready waits for the arena, as the PvP Reveal
  * does, and Solo test mode has a cover of its own until the arena is in.
  */
-
-/** Hold requests matching `pattern` until the returned release is called. */
-async function hold(page: Page, pattern: RegExp) {
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route(pattern, async (route) => {
-    await held;
-    await route.continue();
-  });
-  return release;
-}
 
 test("a raid briefing is ready at once: the court is painted in code, nothing to wait for", async ({
   page,
@@ -125,7 +115,7 @@ test("Solo test mode is covered until the arena has loaded", async ({
   await page.setViewportSize({ width: 844, height: 390 });
   // A slow phone: the battle engine (loaded after the first screen) is
   // still on its way when the practice starts.
-  const release = await hold(page, /\/deps\/phaser\.js/);
+  const release = await holdRequests(page, /\/deps\/phaser\.js/);
   await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("practice", { character: "cindrake" }),
@@ -324,7 +314,7 @@ test("back from a battle, a live rig that comes after the still artwork fades in
   await page.setViewportSize({ width: 844, height: 390 });
   // The Lobby's live rig can't load until released: the still artwork shows
   // once ARRIVE_MS is up, and the rig only after it.
-  const release = await hold(page, /\/shop-preview\.ts/);
+  const release = await holdRequests(page, /\/shop-preview\.ts/);
   await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
