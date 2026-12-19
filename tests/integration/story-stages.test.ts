@@ -333,7 +333,11 @@ it("seats the ally beside the player at the ally rule", async () => {
   a.damage(foe, 100, me(a).id);
   expect(fromAlly).toBeCloseTo((before - foe.hp) * STORY_ALLY.damage, 5);
   // Down: dizzy for its spell, then up at half health; a down for the stars.
+  // The foes stand still meanwhile: two Echoes left to fight could knock the
+  // player out within the spell and end the round (about 1 run in 25 did).
   foe.hp = before;
+  for (const f of foes(a)) a.bots.delete(f.id);
+  // (`me` and `foes` read the bots: from here the test holds its fighters.)
   a.damage(ally, 99999, foe.id);
   expect(ally.hp).toBe(0);
   server!.step();
@@ -346,6 +350,31 @@ it("seats the ally beside the player at the ally rule", async () => {
   expect(ally.hp).toBeCloseTo(
     maxHealth(ally.character, a.mode, a.players.length) * STORY_ALLY.standsAt,
   );
+  expect((a as StoryArena).story.facts.allyDowns).toEqual({ terradon: 1 });
+});
+
+it("brings a dizzy ally back with the next round when the round ends first", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2", "c1-t3"));
+  const socket = await s.connect();
+  const a = await begin(socket, "c1-t4");
+  const ally = a.players.find(
+    (p) => p.character === "terradon" && a.bots.has(p.id),
+  )!;
+  until(() => a.phase === "playing");
+  // The foes stand still (no brains): only these two hits land.
+  const player = me(a),
+    [foe] = foes(a);
+  for (const f of foes(a)) a.bots.delete(f.id);
+  a.damage(ally, 99999, foe.id);
+  server!.step();
+  // The player falls too: the round is lost while the ally is dizzy.
+  a.damage(player, 99999, foe.id);
+  until(() => a.phase !== "playing", 2);
+  expect(a.roundWinnerTeam).not.toBe(a.teamOf(player));
+  // The next round: everyone at full health, and the spell counted once.
+  until(() => a.phase === "playing", 30);
+  expect(ally.hp).toBe(maxHealth(ally.character, a.mode, a.players.length));
+  for (let i = 0; i < STORY_ALLY.dizzySeconds * RULES.tick; i++) server!.step();
   expect((a as StoryArena).story.facts.allyDowns).toEqual({ terradon: 1 });
 });
 
