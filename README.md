@@ -9,3 +9,7 @@ Screenshots for the story Keeper phase PR (branch claude/story-keeper-phase), ta
 shots-lines/ (item 3, PR for the story's lines and names): story-allies-<lang>-<size> shows the allies' title ("Aliado", "Đồng minh") over their names and Wombolder's line in the callout row; zoom-* crops of the Vietnamese title and line.
 
 shots-no-ult/ (item 4, T2 without ultimates): story-no-ult-<lang>-<size> the whole screen; story-no-ult-button-* the ultimate button cut out; zoom-buttons-4x four of them at 4x.
+
+round2/ (after LEAD's review, 19 Dec): Cragmuff now braces against the centre pillar (800, 560).
+- round2/keeper: story-keeper-{1,2}-{es,vi}-{667x375,844x390,852x393,desktop}; story-keeper-hold-dust-*, story-keeper-landing-*; story-keeper-end-{es,vi}-<size> (the results read "Cragmuff sits down."); zoom-* (allies' plates, the callout, the pips beside it, the end title) at 3–4x.
+- round2/lines: story-allies-{es,vi}-<size> with the three a step apart (no plate on another or on a control); zoom-* of the plates and the callout at 4x.
