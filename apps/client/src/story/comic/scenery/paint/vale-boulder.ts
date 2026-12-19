@@ -55,7 +55,7 @@ export const BOULDER_SIZE = {
  * grey pixel (its moss and the grass at its foot are green) down to the
  * path's own foot, a shallow curve 3 units deep in the middle; so the
  * moss patch counts as stone and the foot is smooth where grass crossed
- * it. A column whose stone stands under 3 units tall (the sprite's thin
+ * it. A column whose stone stands under 4.5 units tall (the sprite's thin
  * lip at its west foot) is left out.
  */
 function stoneMask(): HTMLCanvasElement {
@@ -88,7 +88,7 @@ function stoneMask(): HTMLCanvasElement {
         }
       }
     const foot = anchor.y + 12 * t * (1 - t) * K;
-    const keep = top >= 0 && foot - top > 3 * K;
+    const keep = top >= 0 && foot - top > 4.5 * K;
     for (let y = 0; y < mask.height; y++) {
       const i = (y * W + x) * 4;
       d[i] = d[i + 1] = d[i + 2] = 0;
