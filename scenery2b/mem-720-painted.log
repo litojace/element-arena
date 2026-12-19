@@ -1,0 +1,259 @@
+
+Running 1 test using 1 worker
+
+{
+ "label": "720-painted",
+ "lobby": {
+  "16900": {
+   "private_footprint": 77.4,
+   "malloc": 64.8
+  },
+  "16930": {
+   "private_footprint": 16.6,
+   "malloc": 1.5
+  },
+  "16944": {
+   "private_footprint": 21,
+   "blink_gc": 0.3,
+   "malloc": 4.8,
+   "partition_alloc": 0.5,
+   "v8": 2.3
+  },
+  "16976": {
+   "private_footprint": 16.5,
+   "malloc": 1.3
+  },
+  "16989": {
+   "private_footprint": 16.7,
+   "malloc": 1.4
+  },
+  "Renderer": {
+   "private_footprint": 369,
+   "blink_gc": 40.1,
+   "canvas": 13.8,
+   "cc": 46.5,
+   "discardable": 26.3,
+   "malloc": 100.5,
+   "partition_alloc": 287.8,
+   "skia": 0.1,
+   "v8": 32.3,
+   "web_cache": 6.9
+  },
+  "GPU Process": {
+   "private_footprint": 25.8,
+   "cc": 15.4,
+   "gpu": 47.7,
+   "malloc": 283.5
+  },
+  "Browser": {
+   "private_footprint": 46.6,
+   "cc": 1.5,
+   "discardable": 26.3,
+   "malloc": 31,
+   "skia": 0
+  }
+ },
+ "road": {
+  "16900": {
+   "private_footprint": 77.4,
+   "malloc": 66
+  },
+  "16930": {
+   "private_footprint": 16.7,
+   "malloc": 1.7
+  },
+  "16944": {
+   "private_footprint": 21,
+   "blink_gc": 0.3,
+   "malloc": 5.4,
+   "partition_alloc": 0.5,
+   "v8": 2.2
+  },
+  "16976": {
+   "private_footprint": 16.5,
+   "malloc": 1.4
+  },
+  "16989": {
+   "private_footprint": 19.1,
+   "malloc": 2.9
+  },
+  "Renderer": {
+   "private_footprint": 568.5,
+   "blink_gc": 65.7,
+   "canvas": 44.7,
+   "cc": 79.4,
+   "discardable": 65.4,
+   "malloc": 239.3,
+   "partition_alloc": 294.6,
+   "skia": 0.2,
+   "v8": 33.8,
+   "web_cache": 7.4
+  },
+  "GPU Process": {
+   "private_footprint": 26,
+   "cc": 13.1,
+   "gpu": 55.7,
+   "malloc": 284
+  },
+  "Browser": {
+   "private_footprint": 50.5,
+   "cc": 1.5,
+   "discardable": 65.4,
+   "malloc": 35.3,
+   "skia": 0
+  }
+ },
+ "all": {
+  "16900": {
+   "private_footprint": 77.1,
+   "malloc": 64
+  },
+  "16930": {
+   "private_footprint": 16.7,
+   "malloc": 1.7
+  },
+  "16944": {
+   "private_footprint": 21.1,
+   "blink_gc": 0.3,
+   "malloc": 5.4,
+   "partition_alloc": 0.5,
+   "v8": 2.2
+  },
+  "16976": {
+   "private_footprint": 16.6,
+   "malloc": 1.4
+  },
+  "16989": {
+   "private_footprint": 19.9,
+   "malloc": 3.4
+  },
+  "Renderer": {
+   "private_footprint": 530.8,
+   "blink_gc": 65.6,
+   "canvas": 50.3,
+   "cc": 90.9,
+   "discardable": 65.4,
+   "malloc": 237.7,
+   "partition_alloc": 295.4,
+   "skia": 0.2,
+   "v8": 34.5,
+   "web_cache": 7.4
+  },
+  "Browser": {
+   "private_footprint": 48.6,
+   "cc": 1.5,
+   "discardable": 65.4,
+   "malloc": 36,
+   "skia": 0
+  },
+  "GPU Process": {
+   "private_footprint": 26.8,
+   "cc": 11.4,
+   "gpu": 70,
+   "malloc": 284
+  }
+ },
+ "closed": {
+  "16900": {
+   "private_footprint": 77.1,
+   "malloc": 65.1
+  },
+  "16930": {
+   "private_footprint": 16.7,
+   "malloc": 1.7
+  },
+  "16944": {
+   "private_footprint": 20.8,
+   "blink_gc": 0.3,
+   "malloc": 5.5,
+   "partition_alloc": 0.5,
+   "v8": 2.2
+  },
+  "16976": {
+   "private_footprint": 16.6,
+   "malloc": 1.5
+  },
+  "16989": {
+   "private_footprint": 21.6,
+   "malloc": 3.6
+  },
+  "Browser": {
+   "private_footprint": 48.9,
+   "cc": 1.5,
+   "discardable": 65.4,
+   "malloc": 35.7,
+   "skia": 0
+  },
+  "Renderer": {
+   "private_footprint": 495.6,
+   "blink_gc": 63.1,
+   "canvas": 21,
+   "cc": 85.1,
+   "discardable": 65.4,
+   "malloc": 209.7,
+   "partition_alloc": 295,
+   "skia": 0.2,
+   "v8": 33.9,
+   "web_cache": 7.4
+  },
+  "GPU Process": {
+   "private_footprint": 26.7,
+   "cc": 15.4,
+   "gpu": 55.1,
+   "malloc": 283.9
+  }
+ },
+ "pressed": {
+  "16900": {
+   "private_footprint": 30.7,
+   "malloc": 15.8
+  },
+  "16930": {
+   "private_footprint": 16.7,
+   "malloc": 1.7
+  },
+  "16944": {
+   "private_footprint": 20.8,
+   "blink_gc": 0.3,
+   "malloc": 5.2,
+   "partition_alloc": 0.5,
+   "v8": 2.2
+  },
+  "16976": {
+   "private_footprint": 16.6,
+   "malloc": 1.5
+  },
+  "16989": {
+   "private_footprint": 21,
+   "malloc": 3.9
+  },
+  "Renderer": {
+   "private_footprint": 519.8,
+   "blink_gc": 64.8,
+   "canvas": 21,
+   "cc": 9.1,
+   "discardable": 0.1,
+   "malloc": 209.1,
+   "partition_alloc": 295.4,
+   "skia": 0.2,
+   "v8": 33.8,
+   "web_cache": 7.4
+  },
+  "GPU Process": {
+   "private_footprint": 26.5,
+   "cc": 15.4,
+   "gpu": 42.8,
+   "malloc": 285.6
+  },
+  "Browser": {
+   "private_footprint": 47.1,
+   "cc": 1.5,
+   "malloc": 35.5,
+   "skia": 0
+  }
+ },
+ "imgsInDomAfterClose": 0
+}
+  ✓  1 .scratch/mem.shots.ts:46:1 › decoded scenery memory, 844x390 @3x (36.7s)
+
+  1 passed (37.8s)
