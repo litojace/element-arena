@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
-import { openSite, siteErrors } from "./site-open";
+import { HOME, openSite, siteErrors } from "./site-open";
 
 type Word = {
   name: string;
@@ -275,6 +275,91 @@ test.describe("website", () => {
       await expect(toTop).toBeHidden();
       await page.locator("#shop").evaluate((s) => s.scrollIntoView());
       await expect(toTop).toBeVisible();
+    });
+
+  // At the foot of the page the corner's button sits below the footer's
+  // links, never on them: the footer's column runs to the gutter, and the
+  // button touched its last language chip at 1694 px (18 Dec).
+  for (const [w, h] of [
+    [1280, 800],
+    [1440, 900],
+    [1694, 1270],
+    [1760, 1000],
+    [1920, 1080],
+  ])
+    test(`back to top keeps off the footer, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      // To the very bottom, again as pictures load and the page grows.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            scrollTo(0, document.documentElement.scrollHeight);
+            return (
+              scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+            );
+          }),
+        )
+        .toBe(true);
+      await expect(page.locator(".to-top.is-shown")).toHaveCount(1);
+      await page.waitForTimeout(300);
+      const clash = await page.evaluate(() => {
+        const b = document.querySelector(".to-top")!.getBoundingClientRect();
+        const near = (r: DOMRect) =>
+          r.width > 0 &&
+          r.left < b.right + 4 &&
+          r.right > b.left - 4 &&
+          r.top < b.bottom + 4 &&
+          r.bottom > b.top - 4;
+        return [...document.querySelectorAll(".foot a, .foot button")]
+          .filter((e) => near(e.getBoundingClientRect()))
+          .map((e) => e.textContent!.trim());
+      });
+      expect(clash).toEqual([]);
+    });
+
+  // The glyphs behind the page drift in its margins only where a margin
+  // has room for them (backdrop.js MARGIN_MIN), masked at the column's edge:
+  // on the home page that edge is the gutter; narrower, they drift in the
+  // bands' gaps instead. The Privacy page keeps its centred column.
+  for (const [w, h, where, mode] of [
+    [1280, 800, "", "in-band"],
+    [1694, 1270, "", "in-band"],
+    [1920, 1080, "", "is-edges"],
+    [2560, 1440, "", "is-edges"],
+    [1694, 1270, "privacy/", "is-edges"],
+  ] as const)
+    test(`the glyphs keep to the margins, ${where || "home"} ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      if (where) await page.goto(HOME + where);
+      await expect(page.locator(`.drift.${mode}`).first()).toBeAttached();
+      if (mode !== "is-edges") {
+        await expect(page.locator(".drift.is-edges")).toHaveCount(0);
+        return;
+      }
+      const seen = await page.evaluate(() => {
+        const layer = document.querySelector<HTMLElement>(".drift.is-edges")!;
+        const probe = document.createElement("b");
+        probe.style.cssText = "position:absolute;width:var(--gap);height:1px";
+        layer.append(probe);
+        const mask = probe.getBoundingClientRect().width;
+        probe.remove();
+        const wrap = document.querySelector(".wrap");
+        const column = wrap
+          ? parseFloat(getComputedStyle(wrap).paddingLeft)
+          : (innerWidth - 1140) / 2;
+        const starts = [...layer.querySelectorAll("i")].map((i) => {
+          const x = i.getBoundingClientRect().left;
+          return Math.min(x, innerWidth - x);
+        });
+        return { mask, column, starts };
+      });
+      expect(seen.mask).toBeCloseTo(seen.column - 16, 0);
+      expect(seen.mask).toBeGreaterThanOrEqual(80);
+      for (const x of seen.starts) expect(x).toBeLessThan(seen.mask);
     });
 
   // "Beta on TestFlight" broke in two at 844 px (lead, 18 Dec).

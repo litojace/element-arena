@@ -98,13 +98,20 @@
   root.classList.add("has-drift");
 
   /* ---------- Desktops: in the margins ---------- */
-  // The content column is COLUMN wide (site.css .wrap inside its padding;
-  // legal.css .layout is narrower). About one glyph per 20,000 px² of
-  // margin, 4 to 20, fixed at load; backdrop.css masks the column too,
-  // should the window widen.
+  // The content column: on site.css's pages it runs gutter to gutter
+  // (.wrap's padding is the gutter); on legal.css's pages it is COLUMN wide.
+  // backdrop.css masks the same column, and fades the glyphs out over the
+  // 40 px nearest it, so a margin holds them only from MARGIN_MIN wide;
+  // narrower, the home page has them in its bands instead (below). About
+  // one glyph per 20,000 px² of margin, 4 to 20, fixed at load.
   const COLUMN = 1140;
-  const gap = (innerWidth - COLUMN) / 2 - 16;
-  if (gap >= 40) {
+  const MARGIN_MIN = 80;
+  const wrap = document.querySelector(".wrap");
+  const gap =
+    (wrap
+      ? parseFloat(getComputedStyle(wrap).paddingLeft)
+      : (innerWidth - COLUMN) / 2) - 16;
+  if (gap >= MARGIN_MIN) {
     const share = gap / innerWidth;
     const page = glyphs(
       clamp((2 * gap * innerHeight) / 20000, 4, 20),
