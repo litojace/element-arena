@@ -66,12 +66,14 @@ export interface ComicBubble {
   who: CharacterId;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
-  /** Left and right edges and top, in percent of the panel. */
+  /**
+   * The area it may take: left and right edges and top, in percent of the
+   * panel. The bubble is as wide as its words within it, near its speaker,
+   * its tail pointing at the speaker (comic-bubbles.ts).
+   */
   left: number;
   right: number;
   top: number;
-  /** The tail's point along the bubble's width, percent. */
-  tail: number;
   /** When it pops in, ms from the panel's start (with motion). */
   at?: number;
 }

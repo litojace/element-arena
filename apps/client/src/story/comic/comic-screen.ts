@@ -14,6 +14,7 @@
  * plays what was made. Behind the story flag (story-flag.ts): no player can
  * open it yet.
  */
+import { keepBubblesFitted } from "./comic-bubbles";
 import { t } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
@@ -189,6 +190,7 @@ export async function openComic(
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
     cues.close();
+    stopFitting();
     stage.close();
     layer.remove();
     finish({ picked: state.picked, skipped });
@@ -257,6 +259,7 @@ export async function openComic(
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
+  const stopFitting = keepBubblesFitted(layer);
   stage.paintBackdrops(layer);
   draw();
   next.focus({ preventScroll: true });

@@ -155,6 +155,44 @@ function comicProblems(page: Page, inset: Insets | undefined) {
           out.push(`bubble over three lines (${lines}): ${words(text)}`);
         if (text.scrollWidth > text.clientWidth + 1)
           out.push(`bubble words cut: ${words(text)}`);
+        // Hugs its words (owner, 19 Dec): no wider than about two thirds
+        // of its panel, no room left at its lines' end past the name
+        // tag's own width, its tail inside it, pointing at its speaker.
+        const bubble = b as HTMLElement;
+        const panelEl = panel as HTMLElement;
+        if (r.width > Math.max(panelEl.clientWidth * 0.7, 202) + 1)
+          out.push(`bubble too wide (${Math.round(r.width)}): ${words(text)}`);
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const lineRects = Array.from(range.getClientRects());
+        const line =
+          Math.max(...lineRects.map((l) => l.right)) -
+          Math.min(...lineRects.map((l) => l.left));
+        const room = text.clientWidth - line;
+        const atFloor =
+          Math.abs(r.width - parseFloat(bubble.style.minWidth)) < 1.5;
+        if (room > 4 && !atFloor)
+          out.push(
+            `bubble ${Math.round(room)} px wider than its words: ${words(text)}`,
+          );
+        const tail = parseFloat(
+          getComputedStyle(bubble).getPropertyValue("--tail"),
+        );
+        if (!(tail >= 12 && tail <= r.width - 12))
+          out.push(`bubble tail out of its body (${tail}): ${words(text)}`);
+        const speaker =
+          box.left +
+          panelEl.clientLeft +
+          (Number(bubble.dataset.to) / 100) * panelEl.clientWidth;
+        const tailRoot = r.left + tail;
+        const slant = parseFloat(
+          getComputedStyle(bubble).getPropertyValue("--tail-slant") || "0",
+        );
+        if (
+          Math.abs(tailRoot - speaker) > 6 &&
+          Math.sign(slant) !== Math.sign(tailRoot - speaker)
+        )
+          out.push(`bubble tail doesn't point at its speaker: ${words(text)}`);
       }
       for (let i = 0; i < bubbles.length; i++)
         for (let j = i + 1; j < bubbles.length; j++) {
@@ -168,6 +206,37 @@ function comicProblems(page: Page, inset: Insets | undefined) {
           )
             out.push(
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
+            );
+        }
+      // Lettered sound never covers a figure (its final pose's still; a
+      // little overlap at the boxes' padded corners is allowed).
+      // (A soft snore floats by its sleeper's head on purpose.)
+      for (const sfx of panel.querySelectorAll(".sc-sound.is-loud"))
+        for (const fig of panel.querySelectorAll<HTMLElement>(".sc-actor")) {
+          const a = R(sfx),
+            f = R(fig);
+          const w = Math.min(a.right, f.right) - Math.max(a.left, f.left);
+          const h = Math.min(a.bottom, f.bottom) - Math.max(a.top, f.top);
+          if (w > 8 && h > 8)
+            out.push(
+              `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
+            );
+        }
+      // Lettered sound (KRUMP!) is never under a bubble.
+      for (const sfx of panel.querySelectorAll(".sc-sound"))
+        for (const b of bubbles) {
+          // A snore's Zzz has drifted off and faded by now.
+          if (parseFloat(getComputedStyle(sfx).opacity) < 0.05) continue;
+          const a = R(sfx),
+            d = R(b);
+          if (
+            a.left < d.right &&
+            d.left < a.right &&
+            a.top < d.bottom &&
+            d.top < a.bottom
+          )
+            out.push(
+              `sound under a bubble: ${words(sfx)} (${Math.round(Math.min(a.right, d.right) - Math.max(a.left, d.left))}x${Math.round(Math.min(a.bottom, d.bottom) - Math.max(a.top, d.top))} of ${Math.round(a.width)}x${Math.round(a.height)})`,
             );
         }
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
@@ -369,7 +438,7 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
   }
 });
 
-for (const lang of ["en", "vi"] as const)
+for (const lang of ["en", "vi", "es"] as const)
   for (const size of SIZES)
     test(`the comic in ${lang} at ${label(size)}, page by page`, async ({
       browser,

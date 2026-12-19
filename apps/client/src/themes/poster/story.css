@@ -259,9 +259,20 @@
 }
 
 /* ── bubbles: cream, ink words, the speaker's name in its element ── */
+/* A bubble's area (its data's left, right, top); the bubble inside is as
+   wide as its words, placed near its speaker (comic-bubbles.ts). */
+:root[data-ui="poster"] .story-comic .sc-bubble-slot {
+  position: absolute;
+  height: 0;
+  pointer-events: none;
+}
 :root[data-ui="poster"] .story-comic .sc-bubble {
   position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
   margin: 0;
+  text-wrap: pretty;
   padding: 7px 10px 8px;
   background: var(--paper);
   color: var(--ink);
@@ -276,6 +287,9 @@
   left: var(--tail, 30%);
   border-style: solid;
   border-color: transparent;
+  /* Slants toward a speaker past the bubble's end, from its root. */
+  transform: skewX(var(--tail-slant, 0deg));
+  transform-origin: 50% 0;
 }
 :root[data-ui="poster"] .story-comic .sc-bubble::before {
   bottom: -14px;

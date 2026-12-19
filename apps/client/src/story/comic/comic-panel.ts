@@ -124,12 +124,18 @@ function sound(s: ComicSound) {
   return node;
 }
 
-function bubble(b: ComicBubble) {
-  const node = el("p", "sc-bubble", {
+/**
+ * A bubble in the area its data gives it (left, right, top), pointing at
+ * `to`, its speaker's x in percent of the panel. comic-bubbles.ts fits it
+ * to its words once it is on the page.
+ */
+function bubble(b: ComicBubble, to: number) {
+  const slot = el("div", "sc-bubble-slot", {
     left: `${b.left}%`,
     right: `${b.right}%`,
     top: `${b.top}%`,
-    "--tail": `${b.tail}%`,
+  });
+  const node = el("p", "sc-bubble", {
     "--at": `${b.at ?? 0}ms`,
     "--el": `var(--el-${CHARACTERS[b.who].element.toLowerCase()})`,
   });
@@ -139,14 +145,25 @@ function bubble(b: ComicBubble) {
   words.textContent = t(b.line);
   node.append(who, words);
   node.dataset.line = b.line;
-  return node;
+  node.dataset.to = String(to);
+  slot.append(node);
+  return slot;
 }
 
-/** The panel, built: a figure ready to be shown by the reader. */
+/**
+ * Where a bubble's tail points: its speaker's x in the panel, or the
+ * middle of its area when the speaker isn't in the panel.
+ */
+function speakerX(panel: ComicPanel, b: ComicBubble) {
+  const speaker = panel.actors.find((a) => a.who === b.who);
+  return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
+}
+
 /** A backdrop layer's slot, filled once the panel has its size (comic-stage.ts). */
 const layer = (name: LayerName) =>
   el("div", `sc-layer is-${name}`, { "--depth": String(LAYER_DEPTH[name]) });
 
+/** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
   const vale = isVale(panel.backdrop);
@@ -194,7 +211,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) figure.append(sound(s));
-  for (const b of panel.bubbles ?? []) figure.append(bubble(b));
+  for (const b of panel.bubbles ?? [])
+    figure.append(bubble(b, speakerX(panel, b)));
   if (panel.caption) {
     const caption = el("figcaption", "sc-caption");
     caption.textContent = t(panel.caption);
