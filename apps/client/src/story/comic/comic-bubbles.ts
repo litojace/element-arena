@@ -1,11 +1,15 @@
 /**
- * Speech bubbles hug their words (owner, 19 Dec: a short line in a bubble
- * the width of the panel left two thirds of it empty). Each bubble is as
- * wide as its words, up to about two thirds of its panel, inside the area
- * its data gives it (`.sc-bubble-slot`, comic-panel.ts). Its body sits as
- * close to its speaker as that area allows, and its tail points at the
- * speaker (`data-to`, the speaker's x in percent of the panel), always
- * within the body, slanting when the speaker is past the body's end.
+ * Speech bubbles hug their words and point at whoever speaks (owner,
+ * 19 Dec: a short line in a bubble the width of the panel left two thirds
+ * of it empty; "the tail should point at the one talking, not anywhere").
+ *
+ * Each bubble is as wide as its words, up to about two thirds of its
+ * panel, inside the area its data gives it (`.sc-bubble-slot`,
+ * comic-panel.ts), as close to its speaker as that area allows. Its tail
+ * leaves the bottom edge at the end nearest the speaker and aims straight
+ * at the speaker's head, measured where the reader sees it, stopping a
+ * small even gap short of it. A later bubble from the same speaker in one
+ * panel has no tail; a short link joins it to the one before.
  *
  * Measured once the comic is on the page, again when the fonts are in and
  * whenever its size changes (a comic, not a fight: reading layout here is
@@ -16,17 +20,68 @@
 export const BUBBLE_MAX_SHARE = 0.68;
 /** Nor shrinks its widest allowed line under this, in px. */
 const BUBBLE_MAX_FLOOR = 200;
-/** The tail's centre stays this far inside the bubble's ends, in px. */
+/** The tail's root stays this far inside the bubble's ends, in px. */
 const TAIL_ROOM = 18;
-/** How far below the bubble its speaker is, for the tail's slant, in px. */
-const SPEAKER_DROP = 48;
-/** The slant's limit, degrees. */
-const MAX_SLANT = 38;
+/** The tail's tip stops this far short of its speaker's head, in px. */
+export const TAIL_GAP = 8;
+/** The tail's height, in px, never shorter or longer than this. */
+const TAIL_MIN = 10;
+const TAIL_MAX = 72;
+/** The tail never leans further than this from straight down, degrees. */
+const MAX_LEAN = 62;
+/** Where a figure's head is aimed at: this share down from its top (0:
+ * the crown, so the tip stops TAIL_GAP above it). */
+export const HEAD_AIM = 0;
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
-/** Fit one bubble to its words, near its speaker. */
+/** A box in the panel's own pixels (its padding box). */
+type Box = { left: number; top: number; width: number; height: number };
+
+/**
+ * Where a bubble's speaker's head is, in the panel's pixels: the top of its
+ * figure as the reader sees it (the camera's last frame, which is where a
+ * panel rests), or the data's x at the panel's middle when the speaker
+ * isn't in the panel.
+ */
+function headOf(
+  bubble: HTMLElement,
+  panel: HTMLElement,
+): { x: number; y: number } {
+  const who = bubble.dataset.who;
+  const figure = who
+    ? panel.querySelector<HTMLElement>(`.sc-actor[data-who="${who}"]`)
+    : null;
+  const frame = panel.getBoundingClientRect();
+  const originX = frame.left + panel.clientLeft;
+  const originY = frame.top + panel.clientTop;
+  if (figure) {
+    const r = figure.getBoundingClientRect();
+    if (r.width && r.height)
+      return {
+        x: r.left + r.width / 2 - originX,
+        y: r.top + r.height * HEAD_AIM - originY,
+      };
+  }
+  return {
+    x: (Number(bubble.dataset.to) / 100) * panel.clientWidth,
+    y: panel.clientHeight / 2,
+  };
+}
+
+/** A bubble's box in its panel's pixels, without its pop-in's scale. */
+function boxOf(bubble: HTMLElement): Box {
+  const slot = bubble.parentElement!;
+  return {
+    left: slot.offsetLeft + bubble.offsetLeft,
+    top: slot.offsetTop + bubble.offsetTop,
+    width: bubble.offsetWidth,
+    height: bubble.offsetHeight,
+  };
+}
+
+/** Fit one bubble to its words, near its speaker, its tail at them. */
 export function fitBubble(bubble: HTMLElement) {
   const slot = bubble.parentElement;
   const panel = bubble.closest<HTMLElement>(".sc-panel");
@@ -40,18 +95,80 @@ export function fitBubble(bubble: HTMLElement) {
   bubble.style.minWidth = `${Math.min(slotWidth, (tag?.offsetWidth ?? 0) + 2 * TAIL_ROOM)}px`;
   bubble.style.width = "";
   const width = hugLines(bubble);
-  const to = Number(bubble.dataset.to);
-  const point = (to / 100) * panelWidth - slot.offsetLeft;
-  const left = clamp(point - width / 2, 0, slotWidth - width);
-  const tail = clamp(point - left, TAIL_ROOM, width - TAIL_ROOM);
-  const slant = clamp(
-    (Math.atan2(point - left - tail, SPEAKER_DROP) * 180) / Math.PI,
-    -MAX_SLANT,
-    MAX_SLANT,
-  );
+  const head = headOf(bubble, panel);
+  const headInSlot = head.x - slot.offsetLeft;
+  const left = clamp(headInSlot - width / 2, 0, slotWidth - width);
   bubble.style.left = `${left}px`;
-  bubble.style.setProperty("--tail", `${tail}px`);
-  bubble.style.setProperty("--tail-slant", `${-slant}deg`);
+  aimTail(bubble, head);
+}
+
+/**
+ * Point the tail from the bubble's bottom edge, at the end nearest its
+ * speaker, straight at the speaker's head, stopping TAIL_GAP short of it.
+ * The tail is a skewed triangle (story.css): its base stays on the edge.
+ */
+function aimTail(bubble: HTMLElement, head: { x: number; y: number }) {
+  const box = boxOf(bubble);
+  const root = {
+    x: clamp(head.x, box.left + TAIL_ROOM, box.left + box.width - TAIL_ROOM),
+    y: box.top + box.height,
+  };
+  const dx = head.x - root.x;
+  const dy = head.y - root.y;
+  const lean = clamp(
+    (Math.atan2(dx, Math.max(dy, 1)) * 180) / Math.PI,
+    -MAX_LEAN,
+    MAX_LEAN,
+  );
+  const reach = Math.hypot(dx, Math.max(dy, 0)) - TAIL_GAP;
+  const length = clamp(
+    reach * Math.cos((lean * Math.PI) / 180),
+    TAIL_MIN,
+    TAIL_MAX,
+  );
+  bubble.style.setProperty("--tail", `${root.x - box.left}px`);
+  bubble.style.setProperty("--tail-len", `${length}px`);
+  // skewX(a) moves a point y px below the tail's root by y·tan(a) px to
+  // the right, so a speaker to the right leans it by +lean.
+  bubble.style.setProperty("--tail-slant", `${lean}deg`);
+}
+
+/**
+ * A later bubble from the same speaker in one panel has no tail: a short
+ * link joins it to the bubble before it, as comics do.
+ */
+function placeLink(link: HTMLElement) {
+  const panel = link.closest<HTMLElement>(".sc-panel");
+  const [from, to] = (link.dataset.join ?? "").split(",");
+  const a = panel?.querySelector<HTMLElement>(
+    `.sc-bubble[data-index="${from}"]`,
+  );
+  const b = panel?.querySelector<HTMLElement>(`.sc-bubble[data-index="${to}"]`);
+  if (!a || !b) return;
+  const p = boxOf(a),
+    q = boxOf(b);
+  const [first, second] = p.left <= q.left ? [p, q] : [q, p];
+  const sideBySide = first.left + first.width <= second.left;
+  link.classList.toggle("is-down", !sideBySide);
+  if (sideBySide) {
+    const top = Math.max(first.top, second.top);
+    const bottom = Math.min(
+      first.top + first.height,
+      second.top + second.height,
+    );
+    link.style.left = `${first.left + first.width - 3}px`;
+    link.style.width = `${second.left - first.left - first.width + 6}px`;
+    link.style.top = `${(top + bottom) / 2}px`;
+    link.style.height = "";
+  } else {
+    const [upper, lower] = p.top <= q.top ? [p, q] : [q, p];
+    const l = Math.max(upper.left, lower.left);
+    const r = Math.min(upper.left + upper.width, lower.left + lower.width);
+    link.style.left = `${(l + r) / 2}px`;
+    link.style.top = `${upper.top + upper.height - 3}px`;
+    link.style.height = `${lower.top - upper.top - upper.height + 6}px`;
+    link.style.width = "";
+  }
 }
 
 /**
@@ -78,9 +195,10 @@ function hugLines(bubble: HTMLElement) {
   return bubble.offsetWidth;
 }
 
-/** Fit every bubble under `root`. */
+/** Fit every bubble under `root`, then the links between them. */
 export function fitBubbles(root: ParentNode) {
   root.querySelectorAll<HTMLElement>(".sc-bubble").forEach(fitBubble);
+  root.querySelectorAll<HTMLElement>(".sc-bubble-link").forEach(placeLink);
 }
 
 /**

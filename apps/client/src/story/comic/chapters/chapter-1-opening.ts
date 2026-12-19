@@ -89,7 +89,7 @@ export const CHAPTER_1_OPENING: Comic = {
               who: "terradon",
               pose: "idle",
               noShadow: true,
-              spot: { x: 50, bottom: -26, height: 96 },
+              spot: { x: 50, bottom: -34, height: 96 },
               beats: [{ at: 400, pose: "blink" }],
             },
             {
@@ -122,7 +122,7 @@ export const CHAPTER_1_OPENING: Comic = {
               line: "quips.terradon.fiveMore",
               left: 7,
               right: 7,
-              top: 10,
+              top: 9,
               at: 1400,
             },
           ],
@@ -168,7 +168,7 @@ export const CHAPTER_1_OPENING: Comic = {
           sounds: [
             {
               text: "KRUMP!",
-              x: 52,
+              x: 54,
               bottom: 44,
               tilt: -8,
               size: "loud",

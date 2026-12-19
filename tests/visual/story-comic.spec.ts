@@ -175,24 +175,73 @@ function comicProblems(page: Page, inset: Insets | undefined) {
           out.push(
             `bubble ${Math.round(room)} px wider than its words: ${words(text)}`,
           );
-        const tail = parseFloat(
-          getComputedStyle(bubble).getPropertyValue("--tail"),
-        );
+        // A later bubble from the same speaker has no tail: a link joins
+        // it to the bubble before it.
+        if (bubble.classList.contains("is-follow")) {
+          const link = [
+            ...panel.querySelectorAll<HTMLElement>(".sc-bubble-link"),
+          ].find((l) => l.dataset.join?.endsWith(`,${bubble.dataset.index}`));
+          const before = panel.querySelector(
+            `.sc-bubble[data-index="${Number(bubble.dataset.index) - 1}"]`,
+          );
+          const touches = (x: DOMRect, y: DOMRect) =>
+            x.left <= y.right &&
+            y.left <= x.right &&
+            x.top <= y.bottom &&
+            y.top <= x.bottom;
+          if (
+            !link ||
+            !before ||
+            !touches(R(link), r) ||
+            !touches(R(link), R(before))
+          )
+            out.push(`follow-on bubble not linked: ${words(text)}`);
+          continue;
+        }
+        // The tail, from its root on the bottom edge along its real lean,
+        // runs into its speaker's head (the top of the figure), and its tip
+        // stops short of it.
+        const style = getComputedStyle(bubble);
+        const tail = parseFloat(style.getPropertyValue("--tail"));
+        const length = parseFloat(style.getPropertyValue("--tail-len"));
+        const lean =
+          (parseFloat(style.getPropertyValue("--tail-slant")) * Math.PI) / 180;
         if (!(tail >= 12 && tail <= r.width - 12))
           out.push(`bubble tail out of its body (${tail}): ${words(text)}`);
-        const speaker =
-          box.left +
-          panelEl.clientLeft +
-          (Number(bubble.dataset.to) / 100) * panelEl.clientWidth;
-        const tailRoot = r.left + tail;
-        const slant = parseFloat(
-          getComputedStyle(bubble).getPropertyValue("--tail-slant") || "0",
+        const figure = panel.querySelector<HTMLElement>(
+          `.sc-actor[data-who="${bubble.dataset.who}"]`,
         );
-        if (
-          Math.abs(tailRoot - speaker) > 6 &&
-          Math.sign(slant) !== Math.sign(tailRoot - speaker)
-        )
-          out.push(`bubble tail doesn't point at its speaker: ${words(text)}`);
+        if (!figure) continue;
+        const f = R(figure);
+        const head = {
+          left: f.left,
+          right: f.right,
+          top: f.top,
+          bottom: f.top + f.height * 0.4,
+        };
+        const away = (x: number, y: number) =>
+          Math.hypot(
+            Math.max(head.left - x, 0, x - head.right),
+            Math.max(head.top - y, 0, y - head.bottom),
+          );
+        let nearest = Infinity;
+        for (let d = 0; d < 600; d += 2)
+          nearest = Math.min(
+            nearest,
+            away(r.left + tail + d * Math.tan(lean), r.bottom + d),
+          );
+        if (nearest > 10)
+          out.push(
+            `bubble tail misses its speaker by ${Math.round(nearest)} px: ${words(text)}`,
+          );
+        const tip = {
+          x: r.left + tail + length * Math.tan(lean),
+          y: r.bottom + length,
+        };
+        if (away(tip.x, tip.y) === 0 && tip.y > head.top + 4)
+          out.push(
+            `bubble tail stabs into its speaker (tip ${Math.round(tip.y - head.top)} px past the crown, bubble bottom ${Math.round(r.bottom - head.top)}, length ${Math.round(length)}): ${words(text)}`,
+          );
       }
       for (let i = 0; i < bubbles.length; i++)
         for (let j = i + 1; j < bubbles.length; j++) {

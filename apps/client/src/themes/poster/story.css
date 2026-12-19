@@ -292,16 +292,37 @@
   transform-origin: 50% 0;
 }
 :root[data-ui="poster"] .story-comic .sc-bubble::before {
-  bottom: -14px;
+  top: 100%;
   margin-left: -12px;
-  border-width: 14px 12px 0;
+  border-width: var(--tail-len, 14px) 12px 0;
   border-top-color: var(--ink);
 }
 :root[data-ui="poster"] .story-comic .sc-bubble::after {
-  bottom: -8px;
+  /* Over the bubble's bottom border, so the tail opens into the bubble. */
+  top: calc(100% - 3px);
   margin-left: -8px;
-  border-width: 9px 8px 0;
+  border-width: calc(var(--tail-len, 14px) - 3px) 8px 0;
   border-top-color: var(--paper);
+}
+/* A later bubble from the same speaker: no tail, a link to the one before. */
+:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::before,
+:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::after {
+  content: none;
+}
+:root[data-ui="poster"] .story-comic .sc-bubble-link {
+  position: absolute;
+  height: 12px;
+  translate: 0 -50%;
+  background: var(--paper);
+  border-block: 3px solid var(--ink);
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-bubble-link.is-down {
+  width: 12px;
+  height: auto;
+  translate: -50% 0;
+  border-block: 0;
+  border-inline: 3px solid var(--ink);
 }
 :root[data-ui="poster"] .story-comic .sc-who {
   position: absolute;
@@ -530,7 +551,8 @@
 }
 
 /* Bubbles: in order, popping from their tail (only a fade, still). */
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-bubble {
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-bubble,
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-bubble-link {
   animation: sc-fade 300ms ease-out var(--at) both;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-bubble {

@@ -129,7 +129,7 @@ function sound(s: ComicSound) {
  * `to`, its speaker's x in percent of the panel. comic-bubbles.ts fits it
  * to its words once it is on the page.
  */
-function bubble(b: ComicBubble, to: number) {
+function bubble(b: ComicBubble, to: number, index: number, follows: boolean) {
   const slot = el("div", "sc-bubble-slot", {
     left: `${b.left}%`,
     right: `${b.right}%`,
@@ -146,6 +146,9 @@ function bubble(b: ComicBubble, to: number) {
   node.append(who, words);
   node.dataset.line = b.line;
   node.dataset.to = String(to);
+  node.dataset.who = b.who;
+  node.dataset.index = String(index);
+  node.classList.toggle("is-follow", follows);
   slot.append(node);
   return slot;
 }
@@ -211,8 +214,17 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) figure.append(sound(s));
-  for (const b of panel.bubbles ?? [])
-    figure.append(bubble(b, speakerX(panel, b)));
+  (panel.bubbles ?? []).forEach((b, i, all) => {
+    // A later bubble from the one who just spoke: no tail, a link back.
+    const follows = i > 0 && all[i - 1].who === b.who;
+    figure.append(bubble(b, speakerX(panel, b), i, follows));
+    if (follows) {
+      const link = el("span", "sc-bubble-link", { "--at": `${b.at ?? 0}ms` });
+      link.dataset.join = `${i - 1},${i}`;
+      link.setAttribute("aria-hidden", "true");
+      figure.append(link);
+    }
+  });
   if (panel.caption) {
     const caption = el("figcaption", "sc-caption");
     caption.textContent = t(panel.caption);
