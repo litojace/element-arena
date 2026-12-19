@@ -34,7 +34,9 @@ import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
-import { sharePipsLit } from "./story/keeper-phase";
+import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
+import { storyLine } from "./story/story-lines";
+import { storyLineKey } from "../../../packages/shared/src/story/lines";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
@@ -205,9 +207,14 @@ export function renderRaidUI(
     title = t("raid.paused.title");
     body = `<p>${escape(t("raid.paused.text"))}</p>`;
   } else if (state.phase === "finished") {
+    // A story Keeper's phase ends on its own line ("Cragmuff sits down."),
+    // not on a raid's "defeated" (story/keeper-phase.ts).
     title =
       r.result === "victory"
-        ? t("raid.result.won", { boss: raidBossTitle(r) })
+        ? // Only a known story line (our own words): the title is markup.
+          keeperHolding(r) && storyLineKey(r.message ?? "")
+          ? storyLine(r.message)
+          : t("raid.result.won", { boss: raidBossTitle(r) })
         : t(`raid.result.lost.${r.boss}`);
     const heroes = state.players.filter((p) => isRaider(p) && !p.out);
     const readyCount = heroes.filter((p) => p.ready).length;
