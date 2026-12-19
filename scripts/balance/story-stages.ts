@@ -9,7 +9,7 @@
  * stood (the ally rule's target weight, measured) and how much of their
  * damage landed on an ally meanwhile.
  *
- *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert> <games> [stage,stage…] [encore]
+ *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert> <games> [stage,stage…|-] [encore]
  *
  * STORY_SEED (default 9000) picks another set of seeded games;
  * STORY_ALLY_OVERRIDE (JSON, e.g. {"targetWeight":0.2}) tries other numbers
@@ -28,7 +28,9 @@ import {
 
 const level = process.argv[2] as BotLevel;
 const games = +(process.argv[3] ?? 40);
-const only = process.argv[4]?.split(",").filter(Boolean);
+// No list (or "-"): every built stage.
+const listed = process.argv[4]?.split(",").filter((s) => s && s !== "-");
+const only = listed?.length ? listed : undefined;
 const encore = process.argv[5] === "encore";
 const base = +(process.env.STORY_SEED ?? 9000);
 Object.assign(STORY_ALLY, JSON.parse(process.env.STORY_ALLY_OVERRIDE ?? "{}"));

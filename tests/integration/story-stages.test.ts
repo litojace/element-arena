@@ -8,11 +8,17 @@ import {
 import type { StoryStore } from "../../apps/server/src/story/store";
 import { fakeAccounts } from "../helpers/accounts";
 import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
-import { RULES, maxHealth, type Reply } from "../../packages/shared/src/index";
+import {
+  RULES,
+  blankInput,
+  maxHealth,
+  type Reply,
+} from "../../packages/shared/src/index";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
 import type { StoryProgress } from "../../packages/shared/src/story/progress";
 import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards";
 import type { Arena } from "../../apps/server/src/simulation";
+import { cloneArena } from "../../apps/server/src/bot-lookahead";
 
 // A story stage's room on the game server (apps/server/src/story/,
 // handlers/story.ts), through real sockets: only behind the switch, only a
@@ -373,4 +379,48 @@ it("plays rockfall on the stage's court with only the stage's rules, and counts 
   for (const m of a.arcade!.meteors!)
     if (m.x !== me(a).x)
       expect(m.x >= 250 && m.x <= 1350 && m.y >= 180 && m.y <= 720).toBe(true);
+});
+
+it("sends Crown Hill's bots into a free circle, and lets them fight when it is taken", async () => {
+  const s = await start(
+    cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5", "c1-t6"),
+  );
+  const socket = await s.connect();
+  const a = await begin(socket, "c1-t7");
+  expect([...a.mutators]).toEqual(["crown"]);
+  until(() => a.phase === "playing");
+  const hill = a.crownZone;
+  const [bot, other] = foes(a);
+  for (const p of a.players) Object.assign(p, { x: hill.x + 500, y: hill.y });
+  Object.assign(bot, { x: hill.x - 400, y: hill.y });
+  const still = { ...blankInput(), dx: 0, dy: 0 };
+  // Free: it walks in (to the right, where the circle is).
+  expect(a.botInput(bot, { ...still }).dx).toBeGreaterThan(0.9);
+  // The player stands in it: the bot keeps its own moves.
+  Object.assign(me(a), { x: hill.x, y: hill.y });
+  expect(a.botInput(bot, { ...still })).toMatchObject({ dx: 0, dy: 0 });
+  // Its own side alone in it: it stays put.
+  Object.assign(me(a), { x: hill.x + 500, y: hill.y });
+  Object.assign(other, { x: hill.x + 500, y: hill.y + 200 });
+  Object.assign(bot, { x: hill.x, y: hill.y });
+  expect(a.botInput(bot, { ...still, dx: 1 })).toMatchObject({ dx: 0, dy: 0 });
+});
+
+it("lets a bot's look-ahead play a copy of the room without counting it", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  const a = (await begin(socket, "c1-t1")) as StoryArena;
+  until(() => a.phase === "playing");
+  const copy = cloneArena(a, 5) as StoryArena;
+  const foeId = foes(a)[0].id;
+  copy.damage(
+    copy.players.find((p) => p.id === foeId)!,
+    99999,
+    me(a).id,
+  );
+  for (let i = 0; i < 30; i++) copy.tick();
+  expect(copy.roundWinnerTeam).toBe(a.teamOf(me(a)));
+  // The room's own run saw none of it.
+  expect(a.story.facts.rounds).toEqual([]);
+  expect(a.phase).toBe("playing");
 });
