@@ -59,6 +59,12 @@ for (const size of SIZES) {
           ([x, y]) => (window as any).__plazaPosition(x, y),
           [x, y],
         );
+        // The server's next snapshot tells the browser, and the next frame
+        // puts you there. Frames decide here too, not seconds: a page whose
+        // frames fill its thread keeps each of these readings waiting as
+        // well (one took 5 to 10 s at 3440x1440 with the CPU slowed 12x,
+        // 35 s in all at 20x), and the 15 s this had ran out on a slow CI
+        // runner with you still where you came in (the issue #1458, 19 Dec).
         await expect
           .poll(
             () =>
@@ -69,7 +75,7 @@ for (const size of SIZES) {
                 },
                 [x, y],
               ),
-            { timeout: 15_000 },
+            { timeout: 90_000 },
           )
           .toBeLessThan(200);
         // The camera eases, and this CPU-drawn browser may manage only a few
