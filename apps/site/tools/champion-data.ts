@@ -71,6 +71,9 @@ export function siteChampions() {
       id: c.id,
       name: c.name,
       element: c.element,
+      /** The element's key, never translated: site.css's --el-<key> colour
+       *  (site-i18n.ts translates `element`, the word shown). */
+      elementId: c.element.toLowerCase(),
       role: c.role,
       description: c.description,
       color: `#${c.color.toString(16).padStart(6, "0")}`,

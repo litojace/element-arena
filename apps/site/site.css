@@ -2886,18 +2886,27 @@ a.btn-play:focus-visible::before {
   .champ-h {
     display: none;
   }
-  /* Play beside the name, so the panel is a screen tall. */
+  /* Play up top, beside the element, so the panel is a screen tall. Beside
+     the name it covered it (16 of 18 names at 667 px; a name runs to about
+     5 em, the panel's words about 300 px), so the name has its own row
+     under them, the whole width. */
   .select {
     gap: 10px;
   }
   .champ-info {
-    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
     padding-block: 16px 18px;
   }
+  .champ-info > * {
+    grid-column: 1 / -1;
+  }
+  .champ-info > .champ-el {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
   .champ-info > .champ-play {
-    position: absolute;
-    top: 16px;
-    right: max(20px, env(safe-area-inset-right, 0px));
+    grid-area: 1 / 2;
     margin: 0;
   }
   .mv {
@@ -3244,6 +3253,12 @@ a.btn-play:focus-visible::before {
   .mv {
     position: relative;
     min-height: 52px;
+  }
+  /* Each tab at least as wide as its key's longest word (Vietnamese
+     "Đánh thường" in a 55 px tab at 667 px); where every key fits, as in
+     most languages, the five stay equal. */
+  .moves {
+    grid-template-columns: repeat(5, minmax(min-content, 1fr));
   }
 }
 /* Each move's icon, the game's own (img/skills/, gen-data.ts), in the

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
-import { openSite, siteErrors } from "./site-open";
+import { HOME, openSite, siteErrors } from "./site-open";
 
 type Word = {
   name: string;
@@ -275,6 +275,75 @@ test.describe("website", () => {
       await expect(toTop).toBeHidden();
       await page.locator("#shop").evaluate((s) => s.scrollIntoView());
       await expect(toTop).toBeVisible();
+    });
+
+  // The champion panel on a phone, every champion in every language: Play
+  // clear of the element and the name (it sat on the name at 667 px, lead,
+  // 18 Dec), the element's colour set (the language pages' data carried the
+  // translated word, so --el was empty there), every tab's key inside its
+  // tab ("Đánh thường" ran out of a 55 px tab).
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [390, 844],
+  ])
+    test(`the champion panel keeps Play, colour and tabs whole, ${w}x${h}`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const problems: string[] = [];
+      for (const lang of ["", "vi/", "es/", "ja/", "ko/", "zh-Hans/"]) {
+        if (lang) await page.goto(HOME + lang);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator("#champ-name")).not.toBeEmpty();
+        const found = await page.evaluate(async () => {
+          const out: string[] = [];
+          const probe = document.createElement("b");
+          for (const card of document.querySelectorAll<HTMLElement>(
+            ".mon-btn",
+          )) {
+            card.click();
+            await new Promise((r) => requestAnimationFrame(r));
+            const name = document.querySelector("#champ-name")!;
+            const who = name.textContent;
+            const play = document
+              .querySelector(".champ-info > .champ-play")!
+              .getBoundingClientRect();
+            const hit = (r: DOMRect) =>
+              r.left < play.right + 2 &&
+              r.right > play.left - 2 &&
+              r.top < play.bottom + 2 &&
+              r.bottom > play.top - 2;
+            for (const s of ["#champ-el", "#champ-name"])
+              if (hit(document.querySelector(s)!.getBoundingClientRect()))
+                out.push(`${who}: Play on ${s}`);
+            // --el resolves to a colour, not to nothing.
+            probe.style.color = "var(--el)";
+            document.querySelector(".champ")!.append(probe);
+            if (
+              getComputedStyle(probe).color ===
+              getComputedStyle(document.querySelector(".champ")!).color
+            )
+              out.push(`${who}: no element colour`);
+            probe.remove();
+            for (const key of document.querySelectorAll(".champ-info .mv-k")) {
+              const range = document.createRange();
+              range.selectNodeContents(key);
+              const t = range.getBoundingClientRect();
+              const tab = key.closest(".mv")!.getBoundingClientRect();
+              if (t.left < tab.left - 0.5 || t.right > tab.right + 0.5)
+                out.push(
+                  `${who}: tab "${key.textContent}" ${Math.round(t.width)} px in ${Math.round(tab.width)}`,
+                );
+            }
+          }
+          return out;
+        });
+        problems.push(...found.map((f) => `${lang || "en/"} ${f}`));
+      }
+      expect(problems).toEqual([]);
     });
 
   // "Beta on TestFlight" broke in two at 844 px (lead, 18 Dec).
