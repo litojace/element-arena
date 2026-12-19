@@ -214,7 +214,6 @@ function front(d: Dress, c: Ctx, expression: Expression): Layer[] {
   const face = FACES[expression];
   const { p, f, g, cy, hy, legTop } = c;
   const knee = legTop + (HOOF_Y - legTop) * 0.5;
-  const fade = { fill: f.legFade, edge: f.edgeFade };
   // The hind legs, behind: outside the forelegs, their tops under the body,
   // their hooves a little higher (farther back) so the four never merge.
   const hindLeg = (s: number) => {
@@ -233,8 +232,8 @@ function front(d: Dress, c: Ctx, expression: Expression): Layer[] {
       ) + hoof(foot, ground, g.legW * 0.92, p.hoof, p.dark)
     );
   };
-  // The forelegs, in front of the chest and growing out of it. A newborn's
-  // knees lean in a little: one smooth curve, never a bend.
+  // The forelegs, their tops under the chest. A newborn's knees lean in a
+  // little: one smooth curve, never a bend.
   const foreLeg = (s: number) => {
     const x = 100 + s * g.Bf * 0.36,
       foot = x + s * g.wob * 0.6;
@@ -247,7 +246,6 @@ function front(d: Dress, c: Ctx, expression: Expression): Layer[] {
         FORELEG,
         f.limb,
         p.dark,
-        fade,
       ) + hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark)
     );
   };
@@ -320,10 +318,11 @@ function front(d: Dress, c: Ctx, expression: Expression): Layer[] {
   return [
     ["legHindL", hindLeg(-1)],
     ["legHindR", hindLeg(1)],
-    ["tail", d.tail(c)],
-    ["body", body],
+    // The forelegs' tops tuck under the chest: the body is drawn over them.
     ["legForeL", foreLeg(-1)],
     ["legForeR", foreLeg(1)],
+    ["tail", d.tail(c)],
+    ["body", body],
     ["coat", d.coat(c)],
     ["ears", tilt(ears)],
     ["antlers", tilt(antlers)],
@@ -353,7 +352,6 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
   const face = FACES[expression];
   const { p, f, g, cy, cx, hx, hy, u, v, legTop } = c;
   const knee = legTop + (HOOF_Y - legTop) * 0.5;
-  const fade = { fill: f.legFade, edge: f.edgeFade };
   const fx = cx - g.Bx * 0.56,
     bx = cx + g.Bx * 0.56;
   // The far legs: their tops under the body, their hooves a little higher.
@@ -379,7 +377,7 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
       f.farLimb,
       p.dark,
     ) + hoof(bx - 7.5, farGround, g.legW * 0.92, p.hoof, p.dark);
-  // The near legs grow out of the chest and the haunch.
+  // The near legs: their tops tuck under the chest and the haunch.
   const nearFore =
     leg(
       [fx, cy + g.B * 0.15],
@@ -389,10 +387,9 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
       FORELEG,
       f.limb,
       p.dark,
-      fade,
     ) + hoof(fx - 1, HOOF_Y, g.legW, p.hoof, p.dark);
+  // Its top under the haunch, which is drawn over it.
   const nearHind =
-    ell(bx - 3, cy + 1, g.Bx * 0.42, g.B * 0.84, f.body) +
     leg(
       [bx, cy + g.B * 0.45],
       [bx + 3.5, knee + 1],
@@ -401,9 +398,9 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
       HINDLEG,
       f.limb,
       p.dark,
-      fade,
     ) +
-    hoof(bx + 1, HOOF_Y, g.legW, p.hoof, p.dark);
+    hoof(bx + 1, HOOF_Y, g.legW, p.hoof, p.dark) +
+    ell(bx - 3, cy + 1, g.Bx * 0.42, g.B * 0.84, f.body);
   const body =
     ell(cx, cy, g.Bx, g.B * 0.92, f.body) +
     bare(ell(cx - 3, cy + g.B * 0.46, g.Bx * 0.66, g.B * 0.34, f.cream)) +
@@ -475,9 +472,10 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
     ["antlerFar", farAntler],
     ["tail", d.tail(c)],
     ["neck", neck],
+    // The near foreleg's top tucks under the chest.
+    ["legNearFore", nearFore],
     ["body", body],
     ["legNearHind", nearHind],
-    ["legNearFore", nearFore],
     ["coat", d.coat(c)],
     ["antlers", nearAntler],
     ["head", head],
@@ -494,7 +492,6 @@ function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
   const face = FACES[expression];
   const { p, f, g, cy, hy, legTop } = c;
   const knee = legTop + (HOOF_Y - legTop) * 0.5;
-  const fade = { fill: f.legFade, edge: f.edgeFade };
   // The forelegs, far: between the hind legs, slimmer, their tops under the
   // body and their hooves a little higher.
   const foreLeg = (s: number) => {
@@ -513,12 +510,11 @@ function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
       ) + hoof(foot, ground, g.legW * 0.8, p.hoof, p.dark)
     );
   };
-  // The hind legs, near: each grows out of its haunch.
+  // The hind legs, near: each tucks under its haunch.
   const hindLeg = (s: number) => {
     const x = 100 + s * g.Bf * 0.58,
       foot = x - s * (0.5 - g.wob * 1.5);
     return (
-      ell(x, cy + g.B * 0.28, g.Bf * 0.44, g.B * 0.7, f.body) +
       leg(
         [x, cy + g.B * 0.5],
         [x + s * 1, knee],
@@ -527,9 +523,10 @@ function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
         HINDLEG,
         f.limb,
         p.dark,
-        fade,
       ) +
-      hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark)
+      hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark) +
+      // Its haunch over its top.
+      ell(x, cy + g.B * 0.28, g.Bf * 0.44, g.B * 0.7, f.body)
     );
   };
   const head =

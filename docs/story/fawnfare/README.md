@@ -181,13 +181,14 @@ Every close-up is in [zoom/](zoom/) (`marks-birchling`, `marks-fernfawn`,
   tag's dot.
 - **The legs** at 4 px a unit, every option and stage
   ([zoom/legs-chime](zoom/legs-chime.webp), and the same for A and B):
-  each foreleg on its own from the front, its knee, where it grows out of
-  the chest and its hoof on the ground; the hind legs behind it; the four
+  each foreleg on its own from the front, its knee, where it meets the
+  chest and its hoof on the ground; the hind legs behind it; the four
   legs from the side (both hocks, the far legs between the near ones) and
-  from behind (each hind leg out of its haunch, the forelegs between). The
+  from behind (each hind leg under its haunch, the forelegs between). The
   owner saw the front legs as broken: they were sticks bent at an angle and
   laid on the belly. Each leg is now one tapered shape on a smooth curve,
-  and the near legs grow out of the chest or the haunch.
+  its top tucked under the body or its haunch, so only the body's own
+  outline shows where they meet and the belly patch and spots stay whole.
 - **The court's faint brown arc** behind Fawnfare's head (seen by the
   lead on board C): the same close-up taken again with Fawnfare hidden
   (`FAWN_BARE=1`) keeps the arc, so it is the classic court's own floor

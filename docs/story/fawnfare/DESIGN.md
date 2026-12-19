@@ -69,8 +69,11 @@ tapered shape (`leg` in `kit.ts`): wide at the shoulder or thigh, a soft
 bulge at the knee or hock, a slim cannon, a hoof, on one smooth curve
 through the joint, never an angle.
 
-- A near leg grows out of the chest or its haunch: its top fades into
-  them, with no cut edge. A far leg's top tucks under the body.
+- Every leg's top tucks under the body, or under its haunch, which is
+  drawn over it: only the body's own outline shows where they meet. (A
+  first fix faded the near legs' tops into the chest; their outlines ran on
+  up through the belly patch and cut the spots, so the lead asked for
+  this.) The belly patch and the spots stay whole.
 - The newborn's knees lean in by 2 units and its hooves stand a little
   apart: wobbly, not broken. After "DO!" they stand straight.
 - The four hooves never merge: the far ones stand a little higher (farther
@@ -91,28 +94,29 @@ front. Pivots are where the part turns.
 
 **Front** (`down`)
 
-| Part               | Pivot                            | Notes                                       |
-| ------------------ | -------------------------------- | ------------------------------------------- |
-| shadow             |                                  | a flat ellipse on the ground                |
-| legHindL, legHindR | top, under the body              | far legs, darker; hooves 2.5 higher         |
-| tail               |                                  | hidden from the front                       |
-| body               | its middle (breathing scales it) | the grown stage's neck is in it             |
-| legForeL, legForeR | top, at the chest                | near legs; their tops fade into the chest   |
-| coat (the ruff)    | the neck                         | over the chest, under the head              |
-| ears               | each ear's root                  | swing by expression (below)                 |
-| antlers (the fork) | its root, under the head         | under the head's outline                    |
-| head               | the top of the neck              | the face's mark and the nose are part of it |
-| cheeks, mouth      | with the head                    | expression parts                            |
-| eyes, brows        | with the head                    | expression parts; the blink swaps the eyes  |
+| Part               | Pivot                            | Notes                                        |
+| ------------------ | -------------------------------- | -------------------------------------------- |
+| shadow             |                                  | a flat ellipse on the ground                 |
+| legHindL, legHindR | top, under the body              | far legs, darker; hooves 2.5 higher          |
+| legForeL, legForeR | top, under the chest             | near legs; the body is drawn over their tops |
+| tail               |                                  | hidden from the front                        |
+| body               | its middle (breathing scales it) | the grown stage's neck is in it              |
+| coat (the ruff)    | the neck                         | over the chest, under the head               |
+| ears               | each ear's root                  | swing by expression (below)                  |
+| antlers (the fork) | its root, under the head         | under the head's outline                     |
+| head               | the top of the neck              | the face's mark and the nose are part of it  |
+| cheeks, mouth      | with the head                    | expression parts                             |
+| eyes, brows        | with the head                    | expression parts; the blink swaps the eyes   |
 
 **Side** (`left`): legFarHind, legFarFore, earFar, tail (the bell), neck,
-body, legNearHind (its haunch and leg), legNearFore, coat, antlers (the
+legNearFore (its top under the chest), body, legNearHind (the leg, then its
+haunch over the leg's top), coat, antlers (the
 fork, one stem, two tines seen edge-on), head, cheeks, mouth, ear (near),
 eyes, brows.
 
 **Back** (`up`): legForeL, legForeR (far, between the hind legs), antlers,
 head (with the crown's whorl), ears, body (with the rump patch), legHindL,
-legHindR (each with its haunch), coat (the ruff, over the head's lower
+legHindR (each leg, then its haunch over its top), coat (the ruff, over the head's lower
 edge, as things on the back are), tail (the bell, on top).
 
 ## The four poses

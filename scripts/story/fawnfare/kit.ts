@@ -49,8 +49,6 @@ export function gradients(prefix: string, p: FawnPalette, mirror = false) {
     <radialGradient id="${prefix}-cream" cx="${cx(32)}" cy="15%"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="${p.cream}"/><stop offset="1" stop-color="${p.light}"/></radialGradient>
     <linearGradient id="${prefix}-leaf" x2=".6" y2="1"><stop stop-color="${p.leafLight}"/><stop offset=".55" stop-color="${p.leaf}"/><stop offset="1" stop-color="${p.leafDark}"/></linearGradient>
     <linearGradient id="${prefix}-farleaf" x2=".6" y2="1"><stop stop-color="${p.leaf}"/><stop offset="1" stop-color="${p.leafDark}"/></linearGradient>
-    <linearGradient id="${prefix}-legfade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${mixHex(p.light, p.mid, 0.6)}" stop-opacity="0"/><stop offset=".3" stop-color="${mixHex(p.light, p.mid, 0.6)}"/><stop offset="1" stop-color="${mixHex(p.light, p.mid, 0.75)}"/></linearGradient>
-    <linearGradient id="${prefix}-edgefade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${p.dark}" stop-opacity="0"/><stop offset=".3" stop-color="${p.dark}"/></linearGradient>
     <radialGradient id="${prefix}-far" cx="${cx(30)}" cy="18%" r="95%"><stop stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></radialGradient>
     <radialGradient id="${prefix}-shine"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="${p.glow}"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>
   </defs>`;
@@ -67,10 +65,6 @@ export function gradients(prefix: string, p: FawnPalette, mirror = false) {
     // box to spread over and paints nothing.
     limb: mixHex(p.light, p.mid, 0.6),
     farLimb: mixHex(p.mid, p.dark, 0.28),
-    /** A near leg's fill and outline, fading in at its top: the leg grows
-     * out of the chest or the haunch with no seam (see `leg`). */
-    legFade: `url(#${prefix}-legfade)`,
-    edgeFade: `url(#${prefix}-edgefade)`,
     creamSolid: p.cream,
     leafSolid: p.leaf,
     farLeafSolid: mixHex(p.leaf, p.leafDark, 0.45),
@@ -149,10 +143,10 @@ export const HINDLEG: LegWidths = {
  * A leg, as a filled, tapered shape (never a bent stick): from `top` down
  * through `knee` to the hoof at `foot`, on one smooth curve that passes
  * through the knee, wide at the top and slim below it, with a soft bulge at
- * the joint. With `fade`, its top fades into what it grows from (a near
- * leg over the chest or the haunch: `fills.legFade`, `fills.edgeFade`) and
- * only its two sides are outlined; without, it is outlined all round and
- * its top is meant to tuck under the body. The hoof is drawn over its foot.
+ * the joint. It is outlined all round and its top always tucks under the
+ * body or its haunch, which are drawn over it: only the body's own outline
+ * shows where they meet, never a seam or a streak over the body. The hoof
+ * is drawn over its foot.
  */
 export function leg(
   top: [number, number],
@@ -162,7 +156,6 @@ export function leg(
   widths: LegWidths,
   fill: string,
   edge: string,
-  fade?: { fill: string; edge: string },
 ) {
   // A quadratic through the knee at t = 0.5.
   const c: [number, number] = [
@@ -197,11 +190,7 @@ export function leg(
     right.push(`${n(x - nx * h)} ${n(y - ny * h)}`);
   }
   const shape = `M${left.join("L")}L${[...right].reverse().join("L")}Z`;
-  if (!fade) return path(shape, fill);
-  return (
-    path(shape, fade.fill, ' stroke="none"') +
-    `<path d="M${left.join("L")}M${right.join("L")}" fill="none" stroke="${fade.edge}"/>`
-  );
+  return path(shape, fill, edge === "inherit" ? "" : ` stroke="${edge}"`);
 }
 
 /** A leaf from (x, y), `len` long, `w` wide, pointing at angle `a` (deg). */
