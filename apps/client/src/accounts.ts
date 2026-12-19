@@ -147,6 +147,13 @@ import {
   withoutAuthError,
   withoutAuthMarker,
 } from "./auth-redirect";
+import { appEmailLink, listenForEmailLinks } from "./auth/app-links";
+import type { ResetResult } from "./auth/email-link-verify";
+import {
+  type EmailSentKind,
+  noteEmailSent,
+  showEmailSent,
+} from "./auth/email-sent";
 const EYE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
 const EYE_OFF =
@@ -534,7 +541,10 @@ export class AccountUI {
     this.client.auth.onAuthStateChange((event, session) => {
       setTimeout(() => {
         void this.setSession(session).then(() => {
-          if (event === "PASSWORD_RECOVERY") this.showAuth("reset");
+          // A reset link opened in the app shows its own form first
+          // (appEmailLink), and saving there raises this event again.
+          if (event === "PASSWORD_RECOVERY" && !this.linkReset)
+            this.showAuth("reset");
         });
       }, 0);
     });
@@ -556,10 +566,21 @@ export class AccountUI {
         withoutAuthError(withoutAuthMarker(location.href)),
       );
       if (failed) hooks.notify(authErrorMessage(returned, failed));
-      else if (returned === "email-confirmed")
-        hooks.notify(t("welcome.auth.emailConfirmed"));
     }
+    // Email links that open the app (a browser gets auth/landing.ts).
+    void listenForEmailLinks(
+      (link) =>
+        void appEmailLink(client.auth, link, {
+          notify: hooks.notify,
+          reset: (save) => {
+            this.linkReset = save;
+            this.showAuth("reset");
+          },
+        }),
+    );
   }
+  /** A reset link opened in the app: saves its new password (passwordReset). */
+  private linkReset?: (password: string) => Promise<ResetResult>;
   setSession(session: Session | null, force = false): Promise<void> {
     // Sign-in returns a session and also raises SIGNED_IN. Share the pending
     // profile load instead of reconnecting twice before the profile arrives.
@@ -1539,8 +1560,16 @@ export class AccountUI {
       event.preventDefault();
       if (!this.client) return;
       const fields = new FormData(form),
-        email = String(fields.get("email") ?? ""),
+        email = String(fields.get("email") ?? "").trim(),
         password = String(fields.get("password") ?? "");
+      const resendSignup = () =>
+        this.client!.auth.resend({
+          type: "signup",
+          email,
+          options: {
+            emailRedirectTo: authRedirectUrl(site, "email-confirmed"),
+          },
+        });
       if (
         (mode === "signup" || mode === "reset") &&
         password !== fields.get("confirmPassword")
@@ -1584,30 +1613,88 @@ export class AccountUI {
             },
           });
           if (result.error) throw result.error;
-          message.textContent = result.data.session
-            ? t("welcome.auth.created")
-            : t("welcome.auth.confirmEmail");
+          if (result.data.session)
+            message.textContent = t("welcome.auth.created");
+          else {
+            message.textContent = "";
+            await this.emailSent("signup", email, resendSignup);
+            this.showAuthWith("login", email);
+          }
         }
         if (mode === "forgot") {
           const result = await this.client.auth.resetPasswordForEmail(email, {
             redirectTo: authRedirectUrl(site, "reset-password"),
           });
           if (result.error) throw result.error;
-          message.textContent = t("welcome.auth.forgot.sent");
+          message.textContent = "";
+          await this.emailSent("reset", email, () =>
+            this.client!.auth.resetPasswordForEmail(email, {
+              redirectTo: authRedirectUrl(site, "reset-password"),
+            }),
+          );
+          this.showAuthWith("login", email);
         }
-        if (mode === "reset") {
-          if (!this.session) throw new Error(t("welcome.auth.reset.needLink"));
-          const result = await this.client.auth.updateUser({ password });
-          if (result.error) throw result.error;
-          message.textContent = t("welcome.auth.reset.done");
-        }
+        if (mode === "reset") await this.saveNewPassword(password, message);
       } catch (error) {
+        // Not confirmed yet: the popup says where the link went, and can
+        // send it again.
+        if (
+          mode === "login" &&
+          (error as { code?: string }).code === "email_not_confirmed"
+        ) {
+          message.textContent = "";
+          await this.emailSent("unconfirmed", email, resendSignup, false);
+          return;
+        }
         message.textContent =
           error instanceof Error ? error.message : t("welcome.auth.failed");
       } finally {
         submit.disabled = false;
       }
     };
+  }
+  /** The auth form in `mode`, its email box filled in. */
+  private showAuthWith(mode: "login", email: string) {
+    this.showAuth(mode);
+    const box =
+      element<HTMLFormElement>("auth-form")?.elements.namedItem("email");
+    if (box instanceof HTMLInputElement) box.value = email;
+  }
+  /**
+   * "Check your email" (auth/email-sent.ts) after a step that sent a link,
+   * or (`sent` false) when a log-in finds the address not confirmed.
+   */
+  private async emailSent(
+    kind: EmailSentKind,
+    email: string,
+    resend: () => Promise<{ error: { message: string } | null }>,
+    sent = true,
+  ) {
+    if (sent) noteEmailSent(email);
+    await showEmailSent({
+      kind,
+      email,
+      resend: async () => (await resend()).error?.message,
+    });
+  }
+  /**
+   * The reset form's save: a reset link opened in the app saves through
+   * its token (linkReset); an older link's session is already here.
+   */
+  private async saveNewPassword(password: string, message: HTMLElement) {
+    if (!this.linkReset) {
+      if (!this.session) throw new Error(t("welcome.auth.reset.needLink"));
+      const result = await this.client!.auth.updateUser({ password });
+      if (result.error) throw result.error;
+    } else {
+      const result = await this.linkReset(password);
+      if (result === "expired") this.linkReset = undefined;
+      if (result === "expired") throw new Error(t("welcome.link.expired.text"));
+      if (result === "failed") throw new Error(t("welcome.link.failed.text"));
+      if (result !== "done") throw new Error(result.message);
+      this.linkReset = undefined;
+    }
+    message.textContent = t("welcome.auth.reset.done");
   }
   /** The open Raids panel, if any (UI remodel step 5). */
   private raidScreen?: RaidScreen;
@@ -2348,12 +2435,24 @@ export class AccountUI {
         save: async (email) => {
           if (!this.client) throw new Error(t("welcome.accounts.unavailable"));
           const site = import.meta.env.VITE_SITE_URL || location.origin;
+          const emailRedirectTo = authRedirectUrl(site, "email-changed");
           const { error } = await this.client.auth.updateUser(
             { email },
-            { emailRedirectTo: authRedirectUrl(site, "email-confirmed") },
+            { emailRedirectTo },
           );
           if (error) throw new Error(error.message);
-          return t("welcome.save.sent");
+          // The popup says where the link went; no line under the form.
+          void this.emailSent(
+            this.account?.guest ? "save" : "change",
+            email,
+            () =>
+              this.client!.auth.resend({
+                type: "email_change",
+                email,
+                options: { emailRedirectTo },
+              }),
+          );
+          return "";
         },
         deleteAccount: async () => {
           if (this.account?.id !== accountId)

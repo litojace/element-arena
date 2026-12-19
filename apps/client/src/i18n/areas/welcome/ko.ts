@@ -59,14 +59,10 @@ const lines: Lines<typeof welcome> = {
     "그 이름은 쓸 수 없어요. 다른 이름을 골라 주세요.",
   "welcome.auth.wait": "잠시만요…",
   "welcome.auth.created": "계정이 만들어졌어요. 로그인 완료!",
-  "welcome.auth.confirmEmail": "이메일에서 계정을 인증한 다음 로그인해 주세요.",
-  "welcome.auth.forgot.sent":
-    "이 이메일로 된 계정이 있다면 곧 복구 링크가 도착해요.",
   "welcome.auth.reset.needLink":
     "먼저 이메일의 비밀번호 복구 링크를 열어 주세요.",
   "welcome.auth.reset.done": "비밀번호를 바꿨어요.",
   "welcome.auth.failed": "로그인하지 못했어요.",
-  "welcome.auth.emailConfirmed": "이메일 인증 완료! 이제 로그인할 수 있어요.",
   "welcome.auth.profileFailed": "프로필을 불러오지 못했어요.",
   "welcome.nav.shopCoins": "상점: 코인 {coins}개",
   "welcome.nav.shopUnlimited": "상점: 코인 무제한",
@@ -80,8 +76,6 @@ const lines: Lines<typeof welcome> = {
     "게스트 계정은 로그아웃하면 되찾을 수 없어요. 기록과 칭호가 사라져요. 지키고 싶다면 먼저 이메일로 계정을 저장하세요.",
   "welcome.guestLogout.save": "내 계정 저장",
   "welcome.guestLogout.leave": "그래도 로그아웃",
-  "welcome.save.sent":
-    "받은편지함에서 이메일을 인증해 주세요. 그다음 로그인 화면의 “비밀번호를 잊었나요?”로 비밀번호를 정하거나, 여기서 계속 플레이해요.",
   "welcome.block.kicker": "플레이어 차단",
   "welcome.block.title": "{name} 님을 차단할까요?",
   "welcome.block.friends": "친구",
@@ -411,5 +405,72 @@ const lines: Lines<typeof welcome> = {
   "welcome.controls.pad.menu": "메뉴",
   "welcome.controls.pad.move": "이동",
   "welcome.controls.pad.aim": "조준(가운데: 가장 가까운 상대 조준)",
+
+  "welcome.sent.kicker.signup": "거의 다 왔어요",
+  "welcome.sent.kicker.reset": "비밀번호 재설정",
+  "welcome.sent.kicker.change": "새 이메일",
+  "welcome.sent.kicker.save": "계정 저장",
+  "welcome.sent.kicker.unconfirmed": "아직 인증 전",
+  "welcome.sent.title.signup": "이메일을 확인해요",
+  "welcome.sent.title.reset": "이메일을 확인해요",
+  "welcome.sent.title.change": "새 이메일을 인증해요",
+  "welcome.sent.title.unconfirmed": "이메일부터 인증해요",
+  "welcome.sent.to.signup": "인증 링크를 보냈어요:",
+  "welcome.sent.to.reset":
+    "이 주소로 된 계정이 있다면 재설정 링크가 가는 중이에요:",
+  "welcome.sent.to.change": "링크를 보냈어요:",
+  "welcome.sent.to.unconfirmed":
+    "계정이 이 주소로 보낸 링크를 기다리고 있어요:",
+  "welcome.sent.note.signup":
+    "링크를 눌러 계정을 인증한 다음 로그인하세요. 앱이 있는 휴대폰이라면 링크가 TussleTails를 열어요.",
+  "welcome.sent.note.reset": "링크를 눌러 새 비밀번호를 정하세요.",
+  "welcome.sent.note.change":
+    "링크를 누르면 변경이 끝나요. 예전 주소에도 링크가 오면 둘 다 인증하세요. 그전까지는 지금 이메일로 로그인하세요.",
+  "welcome.sent.note.save":
+    "인증한 다음 로그인 화면의 “비밀번호를 잊었나요?”에서 비밀번호를 정하세요. 그동안 계속 플레이해도 돼요!",
+  "welcome.sent.note.unconfirmed":
+    "그 이메일의 링크를 누른 다음 로그인하세요. 못 찾겠다면 다시 보내 드려요.",
+  "welcome.sent.spam": "안 보이나요? 스팸함이나 프로모션함도 확인해 보세요.",
+  "welcome.sent.resend": "다시 보내기",
+  "welcome.sent.resendIn": "{seconds}초 후 다시 보내기",
+  "welcome.sent.sending": "보내는 중…",
+  "welcome.sent.again": "다시 보냈어요! 받은편지함을 확인하세요.",
+  "welcome.sent.failed": "보내지 못했어요. 잠시 후 다시 해 보세요.",
+  "welcome.sent.ok": "확인",
+  "welcome.link.checking": "링크 확인 중…",
+  "welcome.link.confirmed.kicker": "이메일 인증 완료",
+  "welcome.link.confirmed.title": "준비 끝!",
+  "welcome.link.confirmed.text":
+    "TussleTails 계정이 준비됐어요. 아레나에서 만나요.",
+  "welcome.link.changed.kicker": "이메일 변경 완료",
+  "welcome.link.changed.title": "다 됐어요!",
+  "welcome.link.changed.text":
+    "이제 이 주소가 계정 이메일이에요. 다음엔 이걸로 로그인하세요.",
+  "welcome.link.halfway.kicker": "이메일 변경",
+  "welcome.link.halfway.title": "링크 하나만 더",
+  "welcome.link.halfway.text":
+    "이 주소는 인증됐어요. 다른 주소로 보낸 링크를 열면 변경이 끝나요.",
+  "welcome.link.reset.kicker": "비밀번호 재설정",
+  "welcome.link.reset.title": "새 비밀번호 정하기",
+  "welcome.link.reset.save": "비밀번호 저장",
+  "welcome.link.reset.short": "8자 이상으로 정해 주세요.",
+  "welcome.link.resetDone.kicker": "비밀번호 변경 완료",
+  "welcome.link.resetDone.title": "새 비밀번호를 저장했어요!",
+  "welcome.link.resetDone.text": "다음 로그인부터 사용하세요.",
+  "welcome.link.expired.kicker": "링크 만료",
+  "welcome.link.expired.title": "이 링크는 만료됐어요",
+  "welcome.link.expired.text":
+    "이메일 링크는 한 번, 잠깐 동안만 쓸 수 있어요. 이미 인증했다면 그냥 로그인하세요. 아니라면 게임에서 새 링크를 받으세요.",
+  "welcome.link.failed.kicker": "링크 문제",
+  "welcome.link.failed.title": "잘 안 됐어요",
+  "welcome.link.failed.text": "연결을 확인하고 다시 해 보세요.",
+  "welcome.link.app.login":
+    "앱에서 플레이하나요? TussleTails로 돌아가 로그인하세요.",
+  "welcome.link.app.newEmail":
+    "앱에서 플레이하나요? TussleTails로 돌아가 새 이메일로 로그인하세요.",
+  "welcome.link.app.newPassword":
+    "앱에서 플레이하나요? TussleTails로 돌아가 새 비밀번호로 로그인하세요.",
+  "welcome.link.play": "웹에서 플레이",
+  "welcome.link.retry": "다시 시도",
 };
 export default lines;

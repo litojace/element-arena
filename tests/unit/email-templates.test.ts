@@ -8,9 +8,9 @@ import { join } from "node:path";
 // (supabase/templates/README.md).
 const dir = join(__dirname, "../../supabase/templates");
 const templates: Record<string, string[]> = {
-  "confirm-signup.html": ["ConfirmationURL", "Email"],
-  "reset-password.html": ["ConfirmationURL", "Email"],
-  "change-email.html": ["ConfirmationURL", "Email", "NewEmail"],
+  "confirm-signup.html": ["SiteURL", "TokenHash", "Email"],
+  "reset-password.html": ["SiteURL", "TokenHash", "Email"],
+  "change-email.html": ["SiteURL", "TokenHash", "Email", "NewEmail"],
   "reauthentication.html": ["Email", "Token"],
 };
 
@@ -38,7 +38,11 @@ describe("auth email templates", () => {
         );
         expect([...used].sort()).toEqual([...vars].sort());
         expect(html).not.toMatch(/src="[^"]*\{\{/);
-        expect(html).not.toMatch(/\?[^"]*\{\{/);
+        // No variable in a query string we write, except the token hash
+        // (hex Supabase makes, never what a player typed): the link's job.
+        expect(html.replaceAll("{{ .TokenHash }}", "")).not.toMatch(
+          /\?[^"]*\{\{/,
+        );
       });
 
       it("declares itself dark and gives Gmail its hook", () => {
@@ -86,6 +90,39 @@ describe("auth email templates", () => {
         for (const tag of tags(html))
           expect(styleOf(tag), tag).not.toMatch(/(^|;)\s*border(-top)?:\s*1px/);
       });
+    });
+  }
+});
+
+// Each link goes straight to the game with its token (auth/email-link.ts):
+// iOS opens the app for play.tussletails.com, never for Supabase's own
+// verify address, and the game spends the token itself.
+describe("auth email links", () => {
+  const steps = {
+    "confirm-signup.html": ["email-confirmed", "email"],
+    "reset-password.html": ["reset-password", "recovery"],
+    "change-email.html": ["email-changed", "email_change"],
+  } as const;
+  for (const [file, [kind, type]] of Object.entries(steps)) {
+    it(`${file} links to the game, read as ${kind}`, async () => {
+      const { readEmailLink } =
+        await import("../../apps/client/src/auth/email-link");
+      const html = readFileSync(join(dir, file), "utf8");
+      const hrefs = [...html.matchAll(/href="([^"]*TokenHash[^"]*)"/g)].map(
+        (m) => m[1],
+      );
+      expect(hrefs.length).toBeGreaterThan(0);
+      expect(html).not.toContain("ConfirmationURL");
+      for (const href of hrefs) {
+        const sent = href
+          .replaceAll("&amp;", "&")
+          .replace("{{ .SiteURL }}", "https://play.tussletails.com")
+          .replace("{{ .TokenHash }}", "0123456789abcdef0123456789abcdef");
+        expect(readEmailLink(sent)).toEqual({
+          kind,
+          verify: { tokenHash: "0123456789abcdef0123456789abcdef", type },
+        });
+      }
     });
   }
 });
