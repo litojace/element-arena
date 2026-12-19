@@ -20,5 +20,7 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.rockOkay": "…저 바위, 괜찮아요?",
   "story.ch1.opening.itsFine":
     "저건 Terradon이에요. 괜찮아요. 이백 년째 괜찮아요.",
+
+  "story.rule.noUltimate": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
 };
 export default lines;

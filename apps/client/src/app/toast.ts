@@ -49,8 +49,26 @@ export function toast(message: string, kind?: ToastKind) {
   footer?.classList.add("has-toast");
   // A newer toast keeps its whole time (an older one's timer hid it early).
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    $("toast").classList.remove("show");
-    footer?.classList.remove("has-toast");
-  }, 4500);
+  toastTimer = window.setTimeout(hideToast, 4500);
+}
+function hideToast() {
+  $("toast").classList.remove("show");
+  document.querySelector(".battle-footer")?.classList.remove("has-toast");
+}
+/**
+ * Take `message`'s toast down now, before its time (it fades as it does at
+ * its time's end: ui/components.css), because what it says has stopped
+ * being true. Only that toast: a newer one, with other words, stays.
+ */
+export function dismissToast(message: string) {
+  message = serverText(message);
+  if (toastWait && toastWaiting === message) {
+    clearInterval(toastWait);
+    toastWait = 0;
+    return;
+  }
+  const el = $("toast");
+  if (!el.classList.contains("show") || el.textContent !== message) return;
+  clearTimeout(toastTimer);
+  hideToast();
 }

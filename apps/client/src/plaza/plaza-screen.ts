@@ -37,6 +37,8 @@ export interface PlazaScreenOptions {
   playerName(): string;
   loadProgress(): Promise<PlazaProgress>;
   toast(message: string): void;
+  /** Take that toast down now, if it is still the one showing. */
+  dismissToast(message: string): void;
   /** Whether the Plaza is what the player sees now: not under the
    *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
   onScreen(): boolean;

@@ -850,9 +850,17 @@
    --pz-jump on .plaza-layer.phone, which the toast sits outside of):
    at the bottom it ran into the action button that grows left of them by
    the Volt Boba, the Photo Spot or the gate. */
+/* Up there it is level with the round buttons (Emote, Gifts, Album: 164px
+   of them from the HUD's right edge, .pz-left), and a long toast ran into
+   Emote (11px at 667x375): centred, it is no wider than what leaves them
+   8px, the same on its left. tests/visual/plaza-toast-clear.spec.ts holds
+   it, so a fourth button there fails it. */
 @media (max-height: 500px) {
   body.hub-plaza #toast {
     bottom: calc(max(14px, var(--safe-bottom, 0px)) + 88px + 10px);
+    max-width: calc(
+      100vw - 2 * (max(14px, var(--safe-right, 0px)) + 164px + 8px)
+    );
   }
 }
 /* The Shop open over the Plaza (screens/fitting-room.ts sets the class):
