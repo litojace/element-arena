@@ -16,8 +16,10 @@
  * that mode's colour (the same --mode-* edge the preview's caption plates
  * carry). The preview's own lines ("Cute creatures. Zero chill." …) are
  * burned into the picture and read at this size, so they are not said
- * twice. During the end card, which has its own big wordmark, the top
- * wordmark fades out and the band below stays empty.
+ * twice. The top wordmark waits until the preview's own small one in the
+ * picture's corner is gone (2.55 s), and fades out under the end card's
+ * big one, so two logos never show at once; the band below stays empty
+ * during the end card.
  *
  * The bands are drawn in Chromium, each checked for font fallback and for
  * the Reel's and the story's safe zone before anything is written; ffmpeg
@@ -136,6 +138,17 @@ if (!endCut) throw new Error(`ipad-reel: ${TIMELINE} has no end card`);
 
 /** Every crossfade in the preview, so the bands change with the picture. */
 const FADE = 0.25;
+
+/**
+ * The preview opens with its own small wordmark in the picture's top-left
+ * corner, over the first cut: edit.py fades it out to end DISSOLVE (0.25 s)
+ * + 0.1 s before that cut ends, 2.55 s here (measured on the approved file:
+ * last visible at frame 75, gone at frame 76, 2.533 s). The top band's
+ * wordmark fades in only after it is gone, so two logos never show at once
+ * (LEAD, 19 Dec); the band is bare backdrop until then.
+ */
+const OPENING_MARK_GONE = timeline.cuts[0].end - (0.25 + 0.1);
+const MARK_FADE_IN = 0.4;
 
 const INK = token("--ink");
 const PAPER = token("--paper");
@@ -335,7 +348,8 @@ try {
 }
 
 // The edit: the backdrop, the picture scaled to full width, the wordmark
-// (fading out as the end card comes in), and each shot's mode, crossfading
+// (fading in once the preview's own corner wordmark is gone, out as the
+// end card comes in), and each shot's mode, crossfading
 // with the picture's own cuts.
 const inputs = [
   "-loop",
@@ -365,7 +379,7 @@ const T = SOURCE.seconds;
 const chain = [
   `[1:v]scale=${PICTURE.width}:${PICTURE.height}:flags=lanczos,setsar=1[pic]`,
   `[0:v][pic]overlay=0:${PICTURE_TOP}:shortest=1[s0]`,
-  `[2:v]format=rgba,fade=t=out:st=${endCut.start}:d=${FADE}:alpha=1[wm]`,
+  `[2:v]format=rgba,fade=t=in:st=${OPENING_MARK_GONE.toFixed(3)}:d=${MARK_FADE_IN}:alpha=1,fade=t=out:st=${endCut.start}:d=${FADE}:alpha=1[wm]`,
   `[s0][wm]overlay=0:0:shortest=1[s1]`,
 ];
 layers.forEach((l, i) => {
