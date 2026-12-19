@@ -109,12 +109,14 @@
      on a phone, 4% of a wide window, and centred past 1600 px. In vw, so
      the hero's paintings can reckon with it too. */
   --gutter: max(20px, 4vw, calc((100vw - 1600px) / 2));
+  /* The gutter, or the notch's safe area where that is wider: where the
+     page's content starts and ends on each side. */
+  --edge-l: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --edge-r: max(var(--gutter), env(safe-area-inset-right, 0px));
   /* How wide the hero's words run, and where they end: the ink behind them
      reaches past that edge, and the paintings keep faces clear of it. */
   --words-w: min(46vw, 640px);
-  --words-end: calc(
-    max(var(--gutter), env(safe-area-inset-left, 0px)) + var(--words-w)
-  );
+  --words-end: calc(var(--edge-l) + var(--words-w));
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
   /* Halftone: the Lobby's dots. */
@@ -245,8 +247,8 @@ body::before {
   align-items: center;
   gap: 12px;
   height: calc(var(--bar-h) - 3px);
-  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  padding-left: var(--edge-l);
+  padding-right: var(--edge-r);
 }
 .brand {
   display: flex;
@@ -511,7 +513,7 @@ body::before {
   position: absolute;
   z-index: 3;
   top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 14px);
-  right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  right: var(--edge-r);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -540,8 +542,8 @@ body::before {
 .hero > .fine {
   position: relative;
   z-index: 4;
-  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  padding-left: var(--edge-l);
+  padding-right: var(--edge-r);
 }
 /* The wordmark with its "CREATURE BATTLES" ribbon (marketing art, owner's
    pick, 8 Dec 2026; scripts/wordmark/build.py). */
@@ -670,7 +672,7 @@ body::before {
     padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 62px);
   }
   .stickers {
-    left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    left: var(--edge-l);
     right: auto;
   }
   /* Room for the fighters: the bar names the game, and the Mobile band
@@ -895,10 +897,10 @@ body::before {
    bar above them (a phone keeps them in its corner, beside What's new). */
 @media (min-width: 1000px) {
   .hero-nav {
-    right: max(var(--gutter), env(safe-area-inset-right, 0px));
+    right: var(--edge-r);
   }
   .hero-art > .motion {
-    right: calc(max(var(--gutter), env(safe-area-inset-right, 0px)) + 160px);
+    right: calc(var(--edge-r) + 160px);
   }
 }
 @keyframes hero-drift {
