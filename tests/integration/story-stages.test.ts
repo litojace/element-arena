@@ -26,6 +26,7 @@ import type { Arena } from "../../apps/server/src/simulation";
 import { cloneArena } from "../../apps/server/src/bot-lookahead";
 import { isSpireArena, type SpireRoom } from "../../apps/server/src/spire";
 import type { RaidArena } from "../../apps/server/src/raid";
+import { HOLD_THE_MOUNTAIN } from "../../apps/server/src/raid-story-cragmuff";
 
 // A story stage's room on the game server (apps/server/src/story/,
 // handlers/story.ts), through real sockets: only behind the switch, only a
@@ -611,9 +612,11 @@ it("plays Hold the Mountain: the Keeper holds, the allies walk in, the player's 
   expect(a.heroes().every((p) => p.hp > 0)).toBe(true);
   expect(me(a).hp).toBe(myHp);
   expect(a.phase).toBe("playing");
-  // Now the player walks in: it is split, and the stage is won.
+  // Now the player walks in (to open floor beside the allies, clear of the
+  // pillars): it is split, and the stage is won.
   until(() => a.raid.warnings.some((w) => w.kind === "share"), 6);
-  Object.assign(me(a), { x: boss.x, y: boss.y + 120 });
+  Object.assign(me(a), HOLD_THE_MOUNTAIN.walkIn);
+  expect(blocked(me(a).x, me(a).y)).toBe(false);
   until(() => a.phase === "finished", 12);
   expect(a.raid).toMatchObject({
     result: "victory",
@@ -637,6 +640,16 @@ it("in Hold the Mountain, ends the closing ring and turns the allies to the play
   expect(a.raid.story?.holding).toBe(true);
   // No warning but the circle: the ring is gone.
   expect(a.raid.closingRadius).toBeUndefined();
+  // Cragmuff's spot and the allies' seats stand clear of every pillar.
+  const { brace } = HOLD_THE_MOUNTAIN;
+  a.walls();
+  for (const at of [
+    brace,
+    HOLD_THE_MOUNTAIN.walkIn,
+    { x: brace.x - 110, y: brace.y + 60 },
+    { x: brace.x + 110, y: brace.y + 60 },
+  ])
+    expect(blocked(at.x, at.y), JSON.stringify(at)).toBe(false);
   Object.assign(me(a), { x: 1400, y: 800 });
   const facing = (ally: Fighter) => {
     const want = Math.atan2(me(a).y - ally.y, me(a).x - ally.x);

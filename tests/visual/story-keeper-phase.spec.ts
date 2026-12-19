@@ -109,6 +109,67 @@ async function toGoes(page: Page, goes: number) {
   await run(page, 0.1, AWAY);
 }
 
+/**
+ * What of the phase's cluster sits under the raid HUD (its title, bar and
+ * callout row): the allies' plates, Cragmuff's head (about 120 world px
+ * above its feet) and the circle's pips. LEAD's review, 19 Dec: at the
+ * north wall they did.
+ */
+function underHud(page: Page) {
+  return page.evaluate(() => {
+    const w = window as any;
+    const hud = ['[data-hud="cue"]', ".raid-boss-health", ".raid-boss-heading"]
+      .map((q) => document.querySelector<HTMLElement>(q))
+      .filter((e): e is HTMLElement => !!e)
+      .map((e) => e.getBoundingClientRect());
+    const bottom = Math.max(...hud.map((b) => b.bottom));
+    const plates = Array.from(
+      document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+    )
+      .filter((e) => e.dataset.fighter !== "me" && !e.hidden)
+      .map((e) => ({
+        id: e.dataset.fighter,
+        top: e.getBoundingClientRect().top,
+      }))
+      .filter((p) => p.top < bottom);
+    const k = w.__keeper.arena,
+      boss = k.boss(),
+      v = w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
+      game = document.getElementById("game")!.getBoundingClientRect();
+    const toScreen = (x: number, y: number) => ({
+      x: game.left + ((x - v.x) / v.width) * game.width,
+      y: game.top + ((y - v.y) / v.height) * game.height,
+    });
+    const head = toScreen(boss.x, boss.y - 120).y;
+    // The circle's pips (raid-ui.ts: 6 px discs 18 apart, 16 over the
+    // circle) against the words of the callout, the bar and the title.
+    const cue = document.querySelector<HTMLElement>('[data-hud="cue"]')!;
+    const words = document.createRange();
+    words.selectNodeContents(cue);
+    const boxes = [
+      words.getBoundingClientRect(),
+      ...[".raid-boss-health", ".raid-boss-heading"].map((q) =>
+        document.querySelector<HTMLElement>(q)!.getBoundingClientRect(),
+      ),
+    ];
+    const w0 = k.raid.warnings.find((q: any) => q.kind === "share");
+    const pipsOnHud = !w0
+      ? []
+      : [0, 1, 2, 3]
+          .map((i) => toScreen(w0.x - 27 + i * 18, w0.y - w0.radius - 16))
+          .filter((p) =>
+            boxes.some(
+              (b) =>
+                p.x + 4 > b.left &&
+                p.x - 4 < b.right &&
+                p.y + 4 > b.top &&
+                p.y - 4 < b.bottom,
+            ),
+          );
+    return { bottom, plates, headUnder: head < bottom, pipsOnHud };
+  });
+}
+
 /** What the HUD and the arrow show. */
 function reads(page: Page) {
   return page.evaluate(() => {
@@ -191,6 +252,12 @@ for (const lang of ["es", "vi"] as const)
           0.15,
         );
         expect(r.cueCut).toBe(false);
+        // The cluster stands clear of the HUD: no plate, and not its head.
+        expect(await underHud(page)).toMatchObject({
+          plates: [],
+          headUnder: false,
+          pipsOnHud: [],
+        });
         await expectMarksWhole(page, `story-keeper-2-${lang}-${size.name}`);
         await expectNoFontFallback(
           page,
@@ -273,6 +340,51 @@ for (const reduced of [false, true])
       await context.close();
     }
   });
+
+// The stage's end: you walk in, it lands split four ways, and the results
+// read the phase's last line, not a raid's "defeated" (raid-ui.ts).
+const SITS: Record<string, string> = {
+  es: "Cragmuff se sienta.",
+  vi: "Cragmuff ngồi xuống.",
+};
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`the stage ends on "Cragmuff sits down." (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openKeeper(page, size, lang);
+        await toGoes(page, 0);
+        await page.evaluate(() => {
+          const k = (window as any).__keeper,
+            a = k.arena;
+          for (let i = 0; i < 900 && a.phase === "playing"; i++)
+            k.step(1 / 30, { x: 800, y: 680 });
+        });
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () =>
+                document
+                  .querySelector<HTMLElement>("#arena-overlay h2")
+                  ?.textContent?.trim() ?? "",
+            ),
+          )
+          .toBe(SITS[lang]);
+        await expectMarksWhole(page, `story-keeper-end-${lang}-${size.name}`);
+        await snap(page, info, `story-keeper-end-${lang}-${size.name}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
 
 // The allies' title and their lines on cue, in your language (story/
 // story-names.ts, story-lines.ts): "Ally" over their names, and Wombolder's
