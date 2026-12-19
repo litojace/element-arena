@@ -2581,7 +2581,7 @@ a.btn-play:focus-visible::before {
    column (see .way). */
 @media (min-width: 1180px) {
   .app-in {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 610px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 598px);
   }
 }
 @media (min-width: 600px) and (max-height: 500px) {
@@ -2902,7 +2902,7 @@ a.btn-play:focus-visible::before {
    size it had in the old 1180 px column (see .way). */
 @media (min-width: 1180px) {
   .champ-in {
-    grid-template-columns: minmax(0, 370px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 366px) minmax(0, 1fr);
   }
 }
 /* A wide screen: the cards in a column beside the panel, as a fighting
