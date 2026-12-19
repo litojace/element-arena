@@ -255,7 +255,9 @@ for (const renderer of ["canvas"] as const)
         const baked = await frame(page, now, true);
         const again = await frame(page, now, false);
         // The scene draws the same frame twice the same way, so any
-        // difference is the pictures'.
+        // difference is the pictures'. Two paintings on CI's GPU, held to
+        // the bit, and kept there on purpose: the `near` limit is the GPU's
+        // smoothing (docs/match-preload.md, "The other pixel tests").
         expect(compare(live, again).most, `${skin} ${now} steady`).toBe(0);
         const c = compare(live, baked);
         await saveStrip(

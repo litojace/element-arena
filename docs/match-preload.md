@@ -177,6 +177,32 @@ canvas isn't one drawn in memory. What it proves is what it is for: the
 court painted across frames makes the same canvas calls as the court
 painted in one go. No test can hold two GPU paintings to the bit.
 
+**The other pixel tests, checked on 19 Dec 2026.** Every visual spec that
+reads a canvas or a screenshot back was looked at for the same assumption,
+with CI's record beside it (the first tries that failed in the 3,510
+visual jobs that ran to the end, 16 to 19 Dec):
+
+- **Two GPU paintings held to the bit: only the "steady" check in
+  `ring-bake.spec.ts`**: the stages' renderer (Phaser's canvas) draws one
+  frame twice, and the two must not differ at all. It stays on the GPU on
+  purpose. The scene is small, with no HTML over it to cut the queue: it
+  never failed a first try in the 99 full runs of those days, nor in 32
+  pairs here with the GPU flags of the issue #1447. And the test is there for how a
+  picture's edges come out next to the live drawing on a phone's GPU: its
+  `near` limit was set from CI's GPU (1,309 pixels at most, 15 Dec),
+  wider than in memory (846 here, 19 Dec). Drawing in memory would stop it
+  measuring that.
+- **One painting, read twice:** `arenas.spec.ts` ("a block's picture is
+  exactly its solid area") compares the stone in two rooms. The second
+  room runs in the same game, so the court is not painted again (checked
+  here). Its two failures on main (17 and 18 Dec) were the camera still
+  easing (the issue #1442), not this.
+- **Not to the bit:** `welcome.spec.ts` and `skin-thumbnails.spec.ts` allow
+  a level of difference. `rig-svg-size.spec.ts` already draws in memory.
+  `boss-rigs.spec.ts` reads one WebGL frame twice, drawn from the same
+  textures. `catalogue-still`, `pets`, `new-collections`, `shop-spotlight`,
+  `missions` and `lobby-dens` only ask that two pictures differ.
+
 ## A slow device
 
 Until 10 Dec 2026 the loading screen let go 20 seconds after it began,
