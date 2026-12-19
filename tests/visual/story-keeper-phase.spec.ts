@@ -126,6 +126,28 @@ function reads(page: Page) {
             opacity: Number(getComputedStyle(mark).opacity),
             color: getComputedStyle(mark.querySelector("span")!, "::before")
               .borderLeftColor,
+            // Which way it points, and the way from it to the circle.
+            ...(() => {
+              const arrow = mark.querySelector("span")!,
+                m = new DOMMatrix(getComputedStyle(arrow).transform),
+                r = arrow.getBoundingClientRect();
+              const w = window as any,
+                k = w.__keeper.arena,
+                circle = k.raid.warnings.find((q: any) => q.kind === "share");
+              const v =
+                  w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
+                game = document.getElementById("game")!.getBoundingClientRect();
+              if (!circle) return { turned: 0, toCircle: 0 };
+              const cx = game.left + ((circle.x - v.x) / v.width) * game.width,
+                cy = game.top + ((circle.y - v.y) / v.height) * game.height;
+              return {
+                turned: Math.atan2(m.b, m.a),
+                toCircle: Math.atan2(
+                  cy - (r.top + r.height / 2),
+                  cx - (r.left + r.width / 2),
+                ),
+              };
+            })(),
           }
         : null,
     };
@@ -163,6 +185,11 @@ for (const lang of ["es", "vi"] as const)
           shown: true,
           color: "rgb(62, 224, 122)",
         });
+        // It points at the circle.
+        const off = r.arrow!.turned - r.arrow!.toCircle;
+        expect(Math.abs(Math.atan2(Math.sin(off), Math.cos(off)))).toBeLessThan(
+          0.15,
+        );
         expect(r.cueCut).toBe(false);
         await expectMarksWhole(page, `story-keeper-2-${lang}-${size.name}`);
         await expectNoFontFallback(
