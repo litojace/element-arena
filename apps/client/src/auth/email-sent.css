@@ -29,3 +29,8 @@
 :root[data-ui="poster"] .email-sent [data-email-resend] {
   font-variant-numeric: tabular-nums;
 }
+/* A finger tall on a phone held sideways too (CLAUDE.md, 44 px targets):
+   the kit's buttons step down to 36 px there (ui/tokens.css, --ctl-m). */
+:root[data-ui="poster"] .email-sent .ui-actions > .ui-btn {
+  --h: 44px;
+}

@@ -47,6 +47,8 @@ http://localhost:5173/**
 http://localhost:3001/**
 ```
 
+The emails' own links (supabase/templates, since 19 Dec 2026) carry the token too (`&token_hash=…&type=…`), so the game verifies it itself: in the iPhone app when iOS opens it (Universal Links, `docs/ios-app.md`), or in a browser on a small page of its own (`apps/client/src/auth/landing.ts`) that says what happened, tells app players to go back and log in, and offers the web game. Sign in with Apple (`?auth=auth-callback`) still comes back to the game.
+
 Older emails used `/email-confirmed`, `/reset-password` and `/auth/callback`; the app still recognises those paths wherever they are served, so keep them in the allow list until old links have expired.
 
 Leave `VITE_SITE_URL` unset during same-device local development. Email links must point to an address accessible from the device opening the email.

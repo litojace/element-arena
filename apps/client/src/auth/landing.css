@@ -17,9 +17,9 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: max(16px, var(--safe-top, env(safe-area-inset-top)))
-    max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  /* The kit's safe areas (ui/tokens.css): the notch and the home bar. */
+  padding: max(16px, var(--safe-top)) max(16px, var(--safe-right))
+    max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
   /* A painting from the loading screens under an ink veil, so the page
      has colour and the card still stands apart. */
   background:
@@ -30,8 +30,9 @@
   color: var(--ui-text);
 }
 :root[data-ui="poster"] .link-card {
+  /* Its 1 px frame inside the width: a 390 px phone keeps 16 px each side. */
+  box-sizing: border-box;
   width: min(460px, 100%);
-  box-shadow: 10px 10px 0 var(--hot);
 }
 :root[data-ui="poster"] .link-card .ui-modal-body {
   gap: 8px;
@@ -89,10 +90,19 @@
   color: var(--ui-dim);
   font-weight: 700;
 }
-/* The bar's buttons in the middle: the page has no "back" side. */
-:root[data-ui="poster"] .link-card > .ui-actions {
-  justify-self: stretch;
-  justify-content: center;
+/* The bar's buttons in the middle: the page has no "back" side. Poster
+   sets a modal's group at the bar's right end with the bar's rule and fill
+   reaching back to the left edge (dialogs.css); here they reach both ways.
+   .link-page for weight: Poster's sheet loads after this one. */
+:root[data-ui="poster"] .link-page .link-card > .ui-actions {
+  justify-self: center;
+  border-image: linear-gradient(var(--ui-line) 0 1px, var(--fill-bar) 1px) fill
+    0 / 0 / 0 100vmax;
+}
+/* A finger tall on a phone held sideways too (CLAUDE.md, 44 px targets):
+   the kit's buttons step down to 36 px there (ui/tokens.css, --ctl-m). */
+:root[data-ui="poster"] .link-card > .ui-actions > .ui-btn {
+  --h: 44px;
 }
 
 /* ── the new-password form ── */
