@@ -17,6 +17,7 @@ import {
   OBSTACLES,
   RULES,
   blankInput,
+  blocked,
   normalize,
   type Fighter,
   type Input,
@@ -58,6 +59,21 @@ function clearColumn(x: number) {
   return edges.reduce((best, e) =>
     Math.abs(e - x) < Math.abs(best - x) ? e : best,
   );
+}
+
+/** Move a fighter caught in a wall to the nearest open spot. */
+function unstick(p: Fighter) {
+  for (let reach = 8; reach <= 240; reach += 8)
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const x = p.x + Math.cos(a) * reach,
+        y = p.y + Math.sin(a) * reach;
+      if (!blocked(x, y)) {
+        p.x = x;
+        p.y = y;
+        return;
+      }
+    }
 }
 
 /** The phase for a stage whose player and allies are these fighters. */
@@ -123,6 +139,11 @@ export function holdTheMountain(
     step(ctx, dt) {
       const { arena, boss } = ctx;
       if (!boss) return;
+      // A raider caught inside a pillar (one that stood again at a chapter
+      // change) can't walk out on its own: step it to the nearest open spot,
+      // or the beat would wait forever.
+      arena.walls();
+      for (const p of arena.heroes()) if (blocked(p.x, p.y)) unstick(p);
       const far = Math.hypot(n.wall.x - boss.x, n.wall.y - boss.y);
       if (far > 4) {
         // It turns its back and walks to the wall.

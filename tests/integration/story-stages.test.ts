@@ -11,7 +11,9 @@ import { fakeAccounts } from "../helpers/accounts";
 import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
 import {
   CHARACTERS,
+  OBSTACLES,
   RULES,
+  blocked,
   blankInput,
   maxHealth,
   type Fighter,
@@ -618,4 +620,20 @@ it("plays the Keeper's Encore at a party of two people, without the self-revive"
   expect(a.raid.partySize).toBe(2);
   a.damage(me(a), 99999, a.raid.bossId);
   expect(a.raid.downed[me(a).id]?.self).toBe(false);
+});
+
+it("walks a player caught inside a pillar out of it in the phase", async () => {
+  const s = await start(TO_T8);
+  const { a, boss } = await keeper(s);
+  a.raid.phase = 3;
+  boss.hp = a.raid.maxHp * 0.051;
+  a.damage(boss, 99999, me(a).id);
+  s.server.step();
+  expect(a.raid.story?.holding).toBe(true);
+  // A pillar stood again where the player was standing (a chapter change).
+  const pillar = OBSTACLES[1];
+  Object.assign(me(a), { x: pillar.x + 6, y: pillar.y + 30 });
+  s.server.step();
+  a.walls();
+  expect(blocked(me(a).x, me(a).y)).toBe(false);
 });

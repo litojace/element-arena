@@ -116,9 +116,12 @@ for (const chapter of STORY_CHAPTERS)
         // What it was stuck on, for whoever looks into it.
         const raid = (arena as { raid?: { message: string; elapsed: number } })
           .raid;
+        const me = arena.players.find((p) => p.id === "P")!;
         console.error(
           `  unfinished: ${stage.id} game ${g} (${champion}), ${arena.phase}` +
-            (raid ? `, ${Math.round(raid.elapsed)} s: ${raid.message}` : ""),
+            (raid ? `, ${Math.round(raid.elapsed)} s: ${raid.message}` : "") +
+            `; the player at ${Math.round(me.x)}, ${Math.round(me.y)}, ${Math.round(me.hp)} hp` +
+            ` (${me.statuses.map((x) => x.kind).join(", ") || "no statuses"})`,
         );
       }
       if (run.facts.won) {
