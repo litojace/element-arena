@@ -201,10 +201,14 @@ export class StoryRun {
       if (since === undefined || p.out) continue;
       if (arena.time - since < STORY_ALLY.dizzySeconds) continue;
       this.dizzySince.delete(p.id);
-      p.hp = this.full(arena, p) * STORY_ALLY.standsAt;
-      p.statuses = [];
       this.standing.set(p.id, true);
-      arena.event("heal", p, 0x7dffb0, Math.round(p.hp), p.id);
+      // A raid also forgets the down (no revive is owed).
+      if (arena instanceof RaidArena) arena.standUp(p, STORY_ALLY.standsAt);
+      else {
+        p.hp = this.full(arena, p) * STORY_ALLY.standsAt;
+        p.statuses = [];
+        arena.event("heal", p, 0x7dffb0, Math.round(p.hp), p.id);
+      }
     }
   }
 
@@ -234,9 +238,13 @@ export class StoryRun {
           arena.winnerTeam === arena.teamOf(me));
     f.seconds = Math.max(0.001, Math.round(arena.playTime * 1000) / 1000);
     f.ultimatesCast = me.stats.ults ?? 0;
-    // A Spire elite's only raid attack is the move it borrowed.
-    if (arena instanceof RaidArena)
+    if (arena instanceof RaidArena) {
+      // A Spire elite's only raid attack is the move it borrowed.
       f.borrowedHits = arena.attackHits[me.id] ?? 0;
+      // The Keeper's charges the player baited into a pillar (the allies
+      // bait their own: the star is the player's).
+      f.pillars = arena.raid.contributions?.[me.id]?.pillars ?? 0;
+    }
     this.stars = judgeStars(this.start.stage.goals, f);
     this.status = f.won ? "won" : "lost";
   }

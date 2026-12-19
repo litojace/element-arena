@@ -60,6 +60,12 @@ import {
 } from "../../../packages/shared/src/raid.js";
 import type { SpireRun } from "./spire.js";
 import { BotBrain, FILL_BOT_LEVEL, type BotDifficulty } from "./bot.js";
+import type {
+  RaidPartyRule,
+  RaidStoryContext,
+  RaidStoryHint,
+  RaidStoryPhase,
+} from "./raid-story.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
 import {
   RAID_CLUSTER_ATTACKS,
@@ -195,6 +201,17 @@ export class RaidArena extends Arena {
   protected pingAt = new Map<string, number>();
   /** Charges this run that hit a pillar, and ones that ran their course. */
   chargeBaits = 0;
+  /**
+   * A party rule its caller sets (a story Keeper stage: docs/story/
+   * 04-systems.md, section 3a), or none for a raid: the boss is tuned for
+   * `people` raiders whoever is seated, and `companions` (bots beside the
+   * player) count for no party size, pressure or self-revive.
+   */
+  partyRule?: RaidPartyRule;
+  /** A story phase that ends the fight its own way (raid-story.ts), or none. */
+  storyPhase?: RaidStoryPhase;
+  /** The story allies' teamwork moves before the phase (raid-story.ts), or none. */
+  storyHint?: RaidStoryHint;
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
   protected lastTargetId: string | undefined;
@@ -295,7 +312,7 @@ export class RaidArena extends Arena {
     r.resultId = undefined;
     r.rewardStatus = undefined;
     r.elapsed = 0;
-    r.partySize = this.players.length;
+    r.partySize = this.partyRule?.people ?? this.players.length;
     r.day = pacificDate();
     r.seed = randomInt(1 << 30);
     r.trait = raidTraitFor(r.boss, r.seed);
@@ -303,6 +320,7 @@ export class RaidArena extends Arena {
     r.maxHp = this.bossMaxHp();
     this.downCauses = {};
     this.attackHits = {};
+    r.story = this.storyPhase ? { holding: false, tries: 0 } : undefined;
     r.rites = {};
     r.offers = {};
     r.contributions = Object.fromEntries(
@@ -331,7 +349,8 @@ export class RaidArena extends Arena {
         (RAID.perilHealth[r.peril] ?? 1) *
         this.tier().health *
         (r.partySize === 1 ? RAID.soloHealth : 1) *
-        (r.gilded ? def.health.gilded : 1),
+        (r.gilded ? def.health.gilded : 1) *
+        (this.partyRule?.health ?? 1),
     );
   }
   /**
@@ -416,6 +435,12 @@ export class RaidArena extends Arena {
     return ok;
   }
   protected offerRaidRites() {
+    // A party rule without rites (a story stage): straight to the countdown.
+    if (this.partyRule && !this.partyRule.rites) {
+      this.phase = "countdown";
+      this.deadline = this.time + RULES.countdown;
+      return;
+    }
     this.phase = "intermission";
     this.deadline = this.time + RAID.riteChoiceSeconds;
     this.projectiles = [];
@@ -472,12 +497,21 @@ export class RaidArena extends Arena {
     return OBSTACLES.filter((_, i) => !this.raid?.pillars[i]?.broken);
   }
   override damageLimit(target: Fighter) {
-    if (target.raidBoss && this.raid.phase < 3)
-      return Math.max(
-        0,
-        target.hp - this.raid.maxHp * (this.raid.phase === 1 ? 0.67 : 0.33),
-      );
-    return target.hp;
+    const chapter =
+      target.raidBoss && this.raid.phase < 3
+        ? Math.max(
+            0,
+            target.hp - this.raid.maxHp * (this.raid.phase === 1 ? 0.67 : 0.33),
+          )
+        : target.hp;
+    // A story phase: the boss's health stops at its line, and it can't be
+    // hit while it holds.
+    if (!target.raidBoss || !this.storyPhase) return chapter;
+    if (this.raid.story?.holding) return 0;
+    return Math.min(
+      chapter,
+      Math.max(0, target.hp - this.raid.maxHp * this.storyPhase.at),
+    );
   }
   override reflectDamage(source: Fighter, target: Fighter, amount: number) {
     this.damage(source, amount * 0.3, target.id);
@@ -569,7 +603,12 @@ export class RaidArena extends Arena {
         r.downed[target.id] = {
           progress: 0,
           // Solo gets one self-revive, except against ★★★ bosses.
-          self: r.partySize === 1 && !this.selfUsed && !!this.soloRevive(),
+          self:
+            r.partySize === 1 &&
+            !this.selfUsed &&
+            !!this.soloRevive() &&
+            this.partyRule?.selfRevive !== false &&
+            !this.partyRule?.companions.includes(target.id),
           ...(this.hitBy ? { cause: this.hitBy } : {}),
         };
         if (this.hitBy)
@@ -1527,7 +1566,8 @@ export class RaidArena extends Arena {
   protected pressured(kind: RaidAttack, alive: Fighter[]) {
     return (
       this.smart() &&
-      alive.length >= 3 &&
+      alive.filter((p) => !this.partyRule?.companions.includes(p.id)).length >=
+        3 &&
       this.raid.phase >= this.tier().pressureFrom &&
       RAID_PRESSURE_ATTACKS.has(kind)
     );
@@ -1709,7 +1749,15 @@ export class RaidArena extends Arena {
    * in a crowd, and rarely picks the
    * same raider twice in a row. A seeded jitter keeps it from being exact.
    */
-  protected chooseTarget(kind: RaidAttack, alive: Fighter[]) {
+  protected chooseTarget(kind: RaidAttack, everyone: Fighter[]) {
+    // A raider the room asks to be picked less (a story ally:
+    // botTargetWeight) is considered only some of the time; the dice are
+    // thrown only then, so every other raid picks as before.
+    const considered = everyone.filter((p) => {
+      const w = this.botTargetWeight(p);
+      return w >= 1 || this.random() < w;
+    });
+    const alive = considered.length ? considered : everyone;
     const r = this.raid,
       c = this.cunning(),
       rotation = alive[(this.attacks + r.seed) % alive.length];
@@ -2090,6 +2138,34 @@ export class RaidArena extends Arena {
    * keeps Normal (SpireArena), which its floors and play-tests are tuned on.
    */
   standInLevel: BotDifficulty = FILL_BOT_LEVEL;
+  /**
+   * A downed raider stands up at `share` of its health, with no revive (a
+   * story ally after its dizzy spell: story/story-run.ts).
+   */
+  standUp(p: Fighter, share: number) {
+    p.hp = CHARACTERS[p.character].health * share;
+    p.statuses = [];
+    p.lastInput = blankInput();
+    delete this.raid.downed[p.id];
+    this.downAt.delete(p.id);
+    this.crawl.delete(p.id);
+    this.event("heal", p, 0x7dffb0, Math.round(p.hp), p.id);
+  }
+  /** What a story phase may do in this room (raid-story.ts). */
+  protected storyContext(): RaidStoryContext {
+    return {
+      arena: this,
+      boss: this.boss(),
+      warn: (kind, x, y, radius, seconds) => {
+        const w = this.warn(kind, x, y, x, y, radius, seconds);
+        // The phase's own timing, not the tier's telegraph lengths.
+        w.at = this.time + seconds;
+        return w;
+      },
+      hit: (p, amount) => this.damage(p, amount, this.raid.bossId),
+      finish: (won) => this.finish(won),
+    };
+  }
   /** An AI plays a disconnected raider's champion until they return. */
   standIn(id: string, level: BotDifficulty = this.standInLevel) {
     const p = this.heroes().find((q) => q.id === id);
@@ -2111,6 +2187,14 @@ export class RaidArena extends Arena {
   override botInput(bot: Fighter, input: Input) {
     // Spire Echoes play their own kit: the stand-in brain is for raiders.
     if (bot.hp <= 0 || bot.raidBoss || bot.echo) return input;
+    const scripted =
+      this.raid.story?.holding &&
+      this.storyPhase?.botInput?.(this.storyContext(), bot, input);
+    if (scripted) return scripted;
+    const story =
+      !this.raid.story?.holding &&
+      this.storyHint?.(this.storyContext(), bot, input);
+    if (story) return story;
     const r = this.raid;
     const go = (x: number, y: number, away: boolean) => {
       const d = normalize(x - bot.x, y - bot.y);
@@ -2258,7 +2342,9 @@ export class RaidArena extends Arena {
       this.raid.pings = (this.raid.pings ?? []).filter(
         (q) => q.until > this.time,
       );
-      if (this.fighting()) this.attacksStep(dt);
+      if (this.raid.story?.holding)
+        this.storyPhase?.step(this.storyContext(), dt);
+      else if (this.fighting()) this.attacksStep(dt);
     }
     super.tick(dt);
     if (this.phase !== "playing") return;
@@ -2274,6 +2360,20 @@ export class RaidArena extends Arena {
   protected stepOutcome() {
     const boss = this.boss();
     if (!boss) return;
+    // A story phase can't be lost: it ends the fight itself (raid-story.ts).
+    if (this.raid.story?.holding) return;
+    if (
+      this.storyPhase &&
+      this.raid.story &&
+      this.bossHealth() <= this.raid.maxHp * this.storyPhase.at + 1e-6
+    ) {
+      this.raid.story.holding = true;
+      this.raid.warnings = [];
+      this.clearAttacks();
+      this.echoes = [];
+      this.storyPhase.begin(this.storyContext());
+      return;
+    }
     if (this.bossHealth() <= 0) return this.finish(true);
     if (this.raid.elapsed >= RAID.timeLimit) return this.finish(false);
     const next =

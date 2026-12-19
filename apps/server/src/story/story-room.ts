@@ -7,8 +7,8 @@
  *
  * Built so far: duels, team fights and free-for-alls, an arcade rule on
  * the stage's court, and wave and elite stages (a Spire room playing the
- * stage as its one floor; with allies, not yet). The Keeper (its raid's
- * `story` variant) is refused until it is built.
+ * stage as its one floor; with allies, not yet), and a Keeper whose story
+ * phase is built (story-keeper.ts).
  */
 import { BotBrain, BOT_LABELS } from "../bot.js";
 import type {
@@ -17,15 +17,21 @@ import type {
 } from "../../../../packages/shared/src/story/room-plan.js";
 import { storySpireFloor } from "../../../../packages/shared/src/story/spire-floor.js";
 import { StoryArcadeArena, StoryArena, storySpireRoom } from "./story-arena.js";
+import { RaidArena } from "../raid.js";
+import { keeperBuilt, keeperRules, storyKeeperRoom } from "./story-keeper.js";
 import { StoryRun, storyFighterName, type StoryRunStart } from "./story-run.js";
 
 /** Whether this server can build the room a plan names yet. */
 export const storyRoomBuilt = (plan: StoryRoomPlan) =>
-  plan.room !== "raid" && !(plan.room === "spire" && plan.allies.length);
+  plan.room === "raid"
+    ? keeperBuilt(plan)
+    : !(plan.room === "spire" && plan.allies.length);
 
 /** A story room of any kind built so far. */
-export type StoryRoom = StoryArena | StoryArcadeArena | StorySpireRoom;
+export type StoryRoom =
+  StoryArena | StoryArcadeArena | StorySpireRoom | StoryKeeperRoom;
 type StorySpireRoom = InstanceType<ReturnType<typeof storySpireRoom>>;
+type StoryKeeperRoom = InstanceType<ReturnType<typeof storyKeeperRoom>>;
 
 /**
  * A story stage's room, empty: the caller seats the player (as any room's
@@ -49,6 +55,8 @@ export function createStoryRoom(code: string, plan: StoryRoomPlan): StoryRoom {
     arena.playOwnFloor(floor, def);
     return arena;
   }
+  if (plan.room === "raid" && plan.boss && storyRoomBuilt(plan))
+    return new (storyKeeperRoom(plan.boss))(code, plan.boss);
   throw new Error(
     `Story stage ${plan.stageId}: its ${plan.room} room isn't built yet`,
   );
@@ -101,5 +109,7 @@ export function seatStory(
     run.allyIds.push(seat("ally", i, { ...a, echo: false })),
   );
   plan.foes.forEach((f, i) => run.foeIds.add(seat("foe", i, f)));
+  // A Keeper: the party rule and its phase, now the allies have seats.
+  if (arena instanceof RaidArena) keeperRules(arena, run);
   return run;
 }
