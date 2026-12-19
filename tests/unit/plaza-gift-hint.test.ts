@@ -36,7 +36,7 @@ describe("the gift boxes' hint", () => {
   it("is said a moment after the Plaza is whole, and counted then", () => {
     const p = plaza(),
       say = vi.fn();
-    giftHint(p.whenWhole, say).ask();
+    giftHint(p.whenWhole, say, () => true).ask();
     // Under the cover, however long: nothing, and not counted as said.
     vi.advanceTimersByTime(60_000);
     expect(say).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("the gift boxes' hint", () => {
   it("is not said while the Plaza is hidden, and waits for it again", () => {
     const p = plaza(),
       say = vi.fn();
-    const hint = giftHint(p.whenWhole, say);
+    const hint = giftHint(p.whenWhole, say, () => true);
     hint.ask();
     p.whole();
     vi.advanceTimersByTime(GIFT_HINT_WAIT_MS - 1);
@@ -72,7 +72,7 @@ describe("the gift boxes' hint", () => {
   it("is said once: not again in this visit, nor on a device that had it", () => {
     const p = plaza(),
       say = vi.fn();
-    const hint = giftHint(p.whenWhole, say);
+    const hint = giftHint(p.whenWhole, say, () => true);
     hint.ask();
     hint.ask();
     p.whole();
@@ -83,16 +83,36 @@ describe("the gift boxes' hint", () => {
     expect(say).toHaveBeenCalledTimes(1);
     // The next visit, the same device.
     const next = plaza();
-    giftHint(next.whenWhole, say).ask();
+    giftHint(next.whenWhole, say, () => true).ask();
     next.whole();
     vi.advanceTimersByTime(60_000);
     expect(say).toHaveBeenCalledTimes(1);
   });
 
+  it("is not said while the Plaza is not what the player sees: the wait starts again", () => {
+    const p = plaza(),
+      say = vi.fn();
+    let seen = false;
+    giftHint(p.whenWhole, say, () => seen).ask();
+    // Whole, but still under its cover when the wait ends.
+    p.whole();
+    vi.advanceTimersByTime(GIFT_HINT_WAIT_MS);
+    expect(say).not.toHaveBeenCalled();
+    expect(kept.has(GIFT_HINT_KEY)).toBe(false);
+    // The next frame starts the whole wait again; the cover has gone.
+    p.whole();
+    seen = true;
+    vi.advanceTimersByTime(GIFT_HINT_WAIT_MS - 1);
+    expect(say).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(kept.get(GIFT_HINT_KEY)).toBe("1");
+  });
+
   it("is not said by a closed Plaza", () => {
     const p = plaza(),
       say = vi.fn();
-    const hint = giftHint(p.whenWhole, say);
+    const hint = giftHint(p.whenWhole, say, () => true);
     hint.ask();
     p.whole();
     hint.stop();
@@ -114,7 +134,7 @@ describe("the gift boxes' hint", () => {
     });
     const p = plaza(),
       say = vi.fn();
-    giftHint(p.whenWhole, say).ask();
+    giftHint(p.whenWhole, say, () => true).ask();
     p.whole();
     vi.advanceTimersByTime(60_000);
     expect(say).not.toHaveBeenCalled();
