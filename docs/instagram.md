@@ -240,6 +240,7 @@ every day for two weeks:
 | Wed 16 Dec, 5:40 PM | 15. Sunbara                           |
 | Thu 17 Dec, 5:40 PM | 10. Found a bug? Tell us              |
 | Fri 18 Dec, 5:40 PM | 6. Pyranda                            |
+| Sat 19 Dec, 5:30 PM | 28. The iPad preview (Reel)           |
 | Sat 19 Dec, 5:40 PM | 12. The Plaza                         |
 | Sun 20 Dec, 5:40 PM | 9. The Spire                          |
 | Wed 23 Dec, 5:40 PM | 26. Free-for-all: Lily Marsh (Reel)   |
@@ -303,7 +304,8 @@ also the stories) shows the four fighters' selection art, no result,
 checked for font fallback.
 
 **Post 28, the iPad preview as a Reel** (owner, 19 Dec: "Dựng bản Reel";
-not approved or scheduled yet). The App Store preview's iPad cut, as the
+the content approved by the lead session for the owner, and the post by
+the owner, about 1:50 AM PT: "Đăng 5:30 PM hôm nay"). The App Store preview's iPad cut, as the
 owner approved it on 18 Dec (branch `claude/app-preview-outputs`,
 `.coordinator-shots/app-preview/ipad/`), set whole and untouched in a
 1080 × 1920 Reel by `scripts/instagram/ipad-reel.ts`: the 4:3 picture full
@@ -317,9 +319,10 @@ only once the preview's own corner wordmark is gone (2.55 s) and out
 under the end card's, so two logos never show at once. The sound is the preview's, copied. The cover (also
 the story) is the preview's alternative poster frame, 7.60 s, with the end
 card's FREE TO PLAY plate. Every band is checked for font fallback and the
-safe zone before a file is written. The files wait on the branch
-`claude/insta-ipad-reel` until the owner approves; then they go into
-`apps/site/social/` with their entry in `plan.json`.
+safe zone before a file is written. It goes out Sat 19 Dec 5:30 PM PT
+(`28-ipad-reel`, no story), so at the 5:52 PM run, with 12 The Plaza;
+the review copies, frames and zoomed crops are on the branch
+`claude/insta-ipad-reel`.
 
 **Bot names in Reels** (owner, 13 Dec PT: "cho những reel từ giờ về sau:
 đặt tên nhân vật cho bot giống người chơi thật xíu"). Every Reel filmed
