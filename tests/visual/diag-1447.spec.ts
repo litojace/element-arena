@@ -484,9 +484,9 @@ async function intoDuel(page: Page, budget: boolean, memory: boolean) {
         body +
         // When each picture is painted and added, and how long its painting took.
         "\n{ const P = GroundTextures.prototype, stage = P.paintStage, add = P.add; window.__paintLog = [];" +
-        " P.paintStage = function (p) { const t = performance.now(); const done = stage.call(this, p);" +
+        " P.paintStage = function (p) { const t = performance.now(); performance.mark('diag:paint:start:' + paintJobKey(p.job)); const done = stage.call(this, p); performance.mark('diag:paint:end:' + paintJobKey(p.job));" +
         " window.__paintLog.push(['paint', paintJobKey(p.job), Math.round(t), Math.round(performance.now() - t), done]); return done; };" +
-        " P.add = function (job, canvas) { const t = performance.now(); const out = add.call(this, job, canvas);" +
+        " P.add = function (job, canvas) { const t = performance.now(); performance.mark('diag:add:start:' + paintJobKey(job)); const out = add.call(this, job, canvas); performance.mark('diag:add:end:' + paintJobKey(job));" +
         " window.__paintLog.push(['add', paintJobKey(job), Math.round(t), Math.round(performance.now() - t)]); return out; }; }",
     });
   });
@@ -539,3 +539,121 @@ for (const mode of ["slow-budget", "plain", "slow-budget-memory"] as const)
       shownVsW1: first.against.shown.W1,
     });
   });
+
+/**
+ * The failing test's own conditions, many times: when the battle's picture
+ * differs from a fresh painting by itself, where and by how much.
+ */
+test(`diag: natural, ${COURT}'s surround`, async ({ page }, info) => {
+  test.setTimeout(600_000);
+  const label = `natural#${info.repeatEachIndex}`;
+  await intoDuel(page, true, false);
+  await show(page, COURT, 6);
+  await install(page);
+  const first = await experiments(page, `${label}|first`, { heavy: false });
+  say(`${label}|verdict`, {
+    shownVsD1: first.against.shown.D1,
+    shownVsW1: first.against.shown.W1,
+    D1VsD2: first.against.D1.D2,
+  });
+});
+
+/**
+ * What the browser does while the picture is painted: its trace events from
+ * the painting's start to its upload's (or read's) end, the game's own
+ * painting against a fresh one's.
+ */
+test(`diag: trace of ${COURT}'s surround`, async ({ page }, info) => {
+  test.setTimeout(900_000);
+  const label = `trace#${info.repeatEachIndex}`;
+  await intoDuel(page, true, false);
+  const browser = page.context().browser()!;
+  await browser.startTracing(page, {
+    categories: [
+      "blink",
+      "blink.user_timing",
+      "cc",
+      "gpu",
+      "viz",
+      "skia",
+      "skia.gpu",
+      "toplevel",
+      "disabled-by-default-skia.gpu",
+      "disabled-by-default-gpu.service",
+      "disabled-by-default-cc.debug",
+    ],
+  });
+  await show(page, COURT, 6);
+  await install(page);
+  const hashes = await page.evaluate(async () => {
+    const D = (window as any).__diag;
+    const out: Record<string, string> = {};
+    out.shown = D.hash(D.read(D.scene().textures.get(D.key).getSourceImage()));
+    for (const name of ["fresh1", "fresh2"]) {
+      performance.mark(`diag:paint:start:${name}`);
+      const c = D.paint();
+      performance.mark(`diag:paint:end:${name}`);
+      performance.mark(`diag:add:start:${name}`);
+      const data = D.read(c);
+      performance.mark(`diag:add:end:${name}`);
+      out[name] = D.hash(data);
+      await D.frames(2);
+    }
+    return { out, key: D.key };
+  });
+  const trace = JSON.parse((await browser.stopTracing()).toString());
+  const events: any[] = trace.traceEvents ?? trace;
+  const marks: Record<string, number> = {};
+  for (const e of events)
+    if (typeof e.name === "string" && e.name.startsWith("diag:"))
+      marks[e.name] = e.ts;
+  const windows: Record<string, [number, number]> = {
+    game: [
+      marks[`diag:paint:start:${hashes.key}`],
+      marks[`diag:add:end:${hashes.key}`],
+    ],
+    fresh1: [marks["diag:paint:start:fresh1"], marks["diag:add:end:fresh1"]],
+    fresh2: [marks["diag:paint:start:fresh2"], marks["diag:add:end:fresh2"]],
+  };
+  const report: Record<string, unknown> = {
+    hashes: hashes.out,
+    total: events.length,
+  };
+  for (const [name, [from, to]] of Object.entries(windows)) {
+    const paintEnd =
+      marks[`diag:paint:end:${name === "game" ? hashes.key : name}`];
+    const counts: Record<string, number> = {};
+    const during: Record<string, number> = {};
+    const timeline: string[] = [];
+    for (const e of events) {
+      if (!(e.ts >= from && e.ts <= to)) continue;
+      if (e.ph !== "X" && e.ph !== "B" && e.ph !== "I" && e.ph !== "i")
+        continue;
+      const id = `${e.cat}|${e.name}`;
+      counts[id] = (counts[id] ?? 0) + 1;
+      if (e.ts <= paintEnd) during[id] = (during[id] ?? 0) + 1;
+      if (/flush|raster|canvas|snapshot|EndRaster|BeginRaster/i.test(e.name))
+        if (timeline.length < 60)
+          timeline.push(
+            `${Math.round((e.ts - from) / 1000)}ms ${e.name}${e.ts <= paintEnd ? " (while painting)" : ""}`,
+          );
+    }
+    const top = (c: Record<string, number>) =>
+      Object.entries(c)
+        .filter(([id]) =>
+          /flush|raster|canvas|snapshot|skia|gr|atlas|context|yield|schedul/i.test(
+            id,
+          ),
+        )
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 50);
+    report[name] = {
+      ms: Math.round((to - from) / 1000),
+      paintMs: Math.round((paintEnd - from) / 1000),
+      whilePainting: top(during),
+      whole: top(counts),
+      timeline,
+    };
+  }
+  say(`${label}|trace`, report);
+});

@@ -1,5 +1,8 @@
-# DIAGNOSTIC ONLY (the issue #1447), never merged: runs one spec that prints
-# why Tide Pools' surround differs on CI. Lives only on this branch.
+# DIAGNOSTIC ONLY (the issue #1447), never merged. Lives only on this branch.
+#  - natural: the failing test's conditions repeated, printing how the
+#    battle's picture differs from a fresh painting when it does.
+#  - old: main's court-paint-pixels spec repeated (how often it fails).
+#  - fixed: PR #1450's court-paint-pixels spec repeated.
 name: Diag 1447 (never merged)
 on:
   push:
@@ -8,8 +11,26 @@ concurrency:
   group: diag-1447
   cancel-in-progress: true
 jobs:
-  diag:
-    name: diag (${{ matrix.run }})
+  natural:
+    name: natural (${{ matrix.run }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: lscpu | grep "Model name"
+      - run: npm ci
+      - run: bash scripts/ci-playwright-install.sh
+      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/diag-1447.spec.ts -g "natural" --trace off --reporter=list --retries=0 --repeat-each=10
+  old:
+    name: old spec (${{ matrix.run }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -18,11 +39,33 @@ jobs:
         run: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: lscpu | head -20 && free -m
+      - run: lscpu | grep "Model name"
       - run: npm ci
       - run: bash scripts/ci-playwright-install.sh
-      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/diag-1447.spec.ts --trace off --reporter=list --retries=0 --repeat-each=2
+      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/court-paint-pixels.spec.ts -g "smallest budget|every court" --trace off --reporter=list --retries=0 --repeat-each=6
+  fixed:
+    name: fixed spec (${{ matrix.run }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/main-red-1447-memory-canvases
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: lscpu | grep "Model name"
+      - run: npm ci
+      - run: bash scripts/ci-playwright-install.sh
+      - run: npx playwright test --config tests/visual/playwright.config.ts tests/visual/court-paint-pixels.spec.ts --trace off --reporter=list --retries=0 --repeat-each=6
