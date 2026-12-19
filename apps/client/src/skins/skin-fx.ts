@@ -162,6 +162,13 @@ export interface FxContext {
    * fight). Placing one moves `g` and `under` on to the layers over it.
    */
   rings?: RingSink;
+  /**
+   * Draw nothing on the ground: no ring, no rune circle's ticks (a story
+   * comic, where a ring at the fight's perspective sat too wide on the
+   * painted road: owner, 18 Dec). The skin's other effects stay. Unset in
+   * fights, stages and the Plaza.
+   */
+  noGround?: boolean;
 }
 
 const TRAIL_SHAPE: Record<Trail, FxShape> = {
@@ -443,7 +450,7 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
       color: Math.random() < 0.6 ? color : hot,
       shape: "spark",
     });
-  if (stage >= 2) {
+  if (stage >= 2 && !ctx.noGround) {
     // A rune circle: a ring with glyph ticks that turns slowly.
     const k = 0.5 + Math.sin(now / 520) * 0.5;
     const w = 56 * sc;

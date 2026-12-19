@@ -13,7 +13,7 @@ import {
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { moodFor, squashFor } from "./expression";
+import { expressionFor, squashFor } from "./expression";
 import {
   ENTRANCES,
   MAX_TURN,
@@ -600,7 +600,7 @@ export class FighterRig {
     flame.rotation = 0;
     scarf.rotation = reduced ? 0 : Math.sin(now / 200) * 0.06;
     // ---- Expression.
-    const mood = dir === "up" ? "normal" : moodFor(state, pose);
+    const mood = expressionFor(dir, state, pose);
     const eyesKey = moodKey(this.character, dir, mood, this.suffix);
     if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
       eyes.setTexture(eyesKey);
@@ -1798,6 +1798,7 @@ export class FighterRig {
         flat: this.groundFlat,
         drop: this.drop,
         groundY: ground,
+        noGround: pose.skinGround === false,
       };
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
       fx.rings = this.rings?.sink(
