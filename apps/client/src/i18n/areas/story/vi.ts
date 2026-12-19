@@ -26,5 +26,9 @@ const lines: Lines<typeof story> = {
   "story.line.formsAgain":
     "Nó rơi trúng tụi họ. Tụi họ đứng dậy, và nó lại tụ lên.",
   "story.line.sitsDown": "Cragmuff ngồi xuống.",
+  "story.line.terradonBlocks": "Terradon: Ừm. Để ta.",
+  "story.line.wombolderRams": "Wombolder: Cột! Của tui!",
+  "story.title.ally": "Đồng minh",
+  "story.echo.name": "Echo {name}",
 };
 export default lines;

@@ -43,6 +43,7 @@ import type {
   ShotTimeline,
 } from "../networking/timeline-lead";
 import { kit, phaser } from "../phaser-runtime";
+import { localizeStoryNames } from "../story/story-names";
 import { carryCurrent, raidCarry, serverSteps } from "../predict-fighter";
 import type { setupPWA } from "../pwa";
 
@@ -152,6 +153,8 @@ export function followRoomSnapshots(
     // Never true (unpackSnapshot always gives one): it tells TypeScript the
     // shared state, now an import, is set from here on.
     if (!state) return;
+    // A story room's Echoes and allies, named in the player's language.
+    localizeStoryNames(state);
     if (
       snapshot.metaRev !== undefined &&
       !snapshotMeta.current(snapshot.code, snapshot.metaRev)

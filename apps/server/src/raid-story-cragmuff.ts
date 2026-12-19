@@ -299,7 +299,7 @@ const ALLY_TRICKS: Partial<Record<Fighter["character"], AllyTrick>> = {
         arena.time >= w.lockAt,
     );
     if (!charge || !boss) return undefined;
-    say(ctx, charge.id, "Terradon: Mm. Got it.");
+    say(ctx, charge.id, STORY_LINES.terradonBlocks);
     return walkTo(bot, input, {
       x: boss.x + (charge.tx - boss.x) * BLOCK_AT,
       y: boss.y + (charge.ty - boss.y) * BLOCK_AT,
@@ -326,7 +326,7 @@ const ALLY_TRICKS: Partial<Record<Fighter["character"], AllyTrick>> = {
     };
     if (Math.hypot(spot.x - bot.x, spot.y - bot.y) > 40)
       return walkTo(bot, input, spot);
-    say(ctx, `ram-${Math.floor(arena.time / 10)}`, "Wombolder: Pillar! Mine!");
+    say(ctx, `ram-${Math.floor(arena.time / 10)}`, STORY_LINES.wombolderRams);
     return {
       ...input,
       dx: 0,

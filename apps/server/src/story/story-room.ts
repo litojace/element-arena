@@ -15,6 +15,7 @@ import type {
   StoryRoomFoe,
   StoryRoomPlan,
 } from "../../../../packages/shared/src/story/room-plan.js";
+import { STORY_ALLY_TITLE } from "../../../../packages/shared/src/story/names.js";
 import { storySpireFloor } from "../../../../packages/shared/src/story/spire-floor.js";
 import { StoryArcadeArena, StoryArena, storySpireRoom } from "./story-arena.js";
 import { RaidArena } from "../raid.js";
@@ -92,7 +93,7 @@ export function seatStory(
     const id = `story-${kind}-${index}-${arena.code}`;
     const bot = arena.add(id, storyFighterName(champion, echo), champion);
     Object.assign(bot, {
-      title: kind === "ally" ? "Ally" : `AI · ${BOT_LABELS[level]}`,
+      title: kind === "ally" ? STORY_ALLY_TITLE : `AI · ${BOT_LABELS[level]}`,
       ready: true,
       locked: true,
       ...(echo ? { echo: true } : {}),

@@ -19,6 +19,7 @@ import {
   type StoryFightFacts,
   type StoryRoundFacts,
 } from "../../../../packages/shared/src/story/fight-facts.js";
+import { storyEchoName } from "../../../../packages/shared/src/story/names.js";
 import type { StoryStageRecorded } from "../../../../packages/shared/src/story/rewards.js";
 import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
 import type {
@@ -254,4 +255,5 @@ export class StoryRun {
 export const storyFighterName = (
   champion: Fighter["character"],
   echo: boolean,
-) => `${CHARACTERS[champion].name}${echo ? " Echo" : ""}`;
+) =>
+  echo ? storyEchoName(CHARACTERS[champion].name) : CHARACTERS[champion].name;

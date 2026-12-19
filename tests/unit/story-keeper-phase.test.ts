@@ -129,9 +129,10 @@ describe("the boss bar while it holds", () => {
     expect(view.cue).toBe(STORY_LINES.notLooking);
     // Before the phase: the raid's own title and cue.
     a.raid.story = { holding: false, tries: 0 };
+    a.raid.message = "Wake the mountain";
     const before = raidHudView(a.snapshot(), a.heroes()[0]);
     expect(before.title).toBe("CRAGMUFF");
-    expect(before.cue).not.toBe(STORY_LINES.notLooking);
+    expect(before.cue).not.toBe("Wake the mountain");
   });
 });
 

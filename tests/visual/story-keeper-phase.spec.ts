@@ -273,3 +273,69 @@ for (const reduced of [false, true])
       await context.close();
     }
   });
+
+// The allies' title and their lines on cue, in your language (story/
+// story-names.ts, story-lines.ts): "Ally" over their names, and Wombolder's
+// "Pillar! Mine!" in the callout row for a few seconds.
+const ALLY: Record<string, { title: string; line: string }> = {
+  es: { title: "Aliado", line: "Wombolder: ¡Pilar! ¡Mío!" },
+  vi: { title: "Đồng minh", line: "Wombolder: Cột! Của tui!" },
+};
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`the allies' title and lines (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openKeeper(page, size, lang);
+        await page.evaluate(() => {
+          const k = (window as any).__keeper;
+          k.arena.raid.message = "Wombolder: Pillar! Mine!";
+          k.step(0.2);
+        });
+        await page.waitForTimeout(400);
+        const shown = await page.evaluate(() => ({
+          cue:
+            document.querySelector<HTMLElement>('[data-hud="cue"]')
+              ?.textContent ?? "",
+          titles: Array.from(
+            document.querySelectorAll<HTMLElement>(
+              ".battle-nameplate .player-title",
+            ),
+          )
+            .filter((e) => !e.hidden)
+            // The words, not their outline's copy (title-tag.ts).
+            .map(
+              (e) =>
+                e.querySelector(".title-tag > span")?.textContent?.trim() ?? "",
+            ),
+        }));
+        expect(shown.cue).toBe(ALLY[lang].line);
+        expect(shown.titles).toEqual([ALLY[lang].title, ALLY[lang].title]);
+        await expectMarksWhole(page, `story-allies-${lang}-${size.name}`);
+        await expectNoFontFallback(page, `story-allies-${lang}-${size.name}`, {
+          root: "#raid-hud, .battle-nameplate",
+        });
+        await snap(page, info, `story-allies-${lang}-${size.name}`);
+        // Its few seconds over, the callout is the raid's again.
+        await page.evaluate(() => (window as any).__keeper.step(3.2));
+        await page.waitForTimeout(400);
+        expect(
+          await page.evaluate(
+            () =>
+              document.querySelector<HTMLElement>('[data-hud="cue"]')
+                ?.textContent ?? "",
+          ),
+        ).not.toBe(ALLY[lang].line);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
