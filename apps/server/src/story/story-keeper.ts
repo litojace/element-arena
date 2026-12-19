@@ -18,7 +18,7 @@ import { STORY_KEEPER } from "../../../../packages/shared/src/story/allies.js";
 import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
 import { RAID_ROOMS } from "../raid-bosses.js";
 import type { RaidArena } from "../raid.js";
-import { baitTheCharge, holdTheMountain } from "../raid-story-cragmuff.js";
+import { cragmuffAllies, holdTheMountain } from "../raid-story-cragmuff.js";
 import type { RaidStoryHint, RaidStoryPhase } from "../raid-story.js";
 import { storyRoom } from "./story-arena.js";
 import type { StoryRun } from "./story-run.js";
@@ -33,9 +33,12 @@ const KEEPER_PHASES: Partial<
   grumblecrag: holdTheMountain,
 };
 const KEEPER_HINTS: Partial<
-  Record<RaidBossId, (allies: readonly string[]) => RaidStoryHint>
+  Record<
+    RaidBossId,
+    (playerId: string, allies: readonly string[]) => RaidStoryHint
+  >
 > = {
-  grumblecrag: baitTheCharge,
+  grumblecrag: cragmuffAllies,
 };
 
 /** Whether a Keeper stage can be played yet: its Keeper has its phase. */
@@ -65,6 +68,6 @@ export function keeperRules(arena: RaidArena, run: StoryRun) {
     ? KEEPER_PHASES[plan.boss]?.(playerId, run.allyIds)
     : undefined;
   arena.storyHint = plan.boss
-    ? KEEPER_HINTS[plan.boss]?.(run.allyIds)
+    ? KEEPER_HINTS[plan.boss]?.(playerId, run.allyIds)
     : undefined;
 }
