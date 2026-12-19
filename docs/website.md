@@ -340,12 +340,15 @@ One component for every page, `backdrop.js` and `backdrop.css`:
   so the glyphs show through them. The yellow hero, the Mobile slab and the
   Support and Privacy heroes are as before.
 - **Desktops, every page: in the margins.** Where the margin beside the
-  content column is 40 px or more (`COLUMN` in backdrop.js, 1140 px, the
-  width of site.css's `.wrap` inside its padding; backdrop.css masks the
-  same column), one fixed layer behind the page with glyphs only in the
-  margins, about one per 20,000 px² of margin, 4 to 20, crossing the screen
-  in 30 to 60 s.
-- **Narrower screens, the home page: in the bands' gaps.** Each dark band
+  content column is 80 px or more (`MARGIN_MIN` in backdrop.js: the mask
+  fades the glyphs out over the 40 px nearest the column), one fixed layer
+  behind the page with glyphs only in the margins, about one per 20,000 px²
+  of margin, 4 to 20, crossing the screen in 30 to 60 s. On site.css's
+  pages the column runs gutter to gutter, so the margin is the gutter less
+  16 px (`--drift-edge`; from about 1790 px wide); on Support and Privacy
+  it is legal.css's centred column (`COLUMN`, 1140 px).
+- **Narrower screens, the home page: in the bands' gaps** (on a desktop
+  too, below that width). Each dark band
   (and the footer) has its own layer of glyphs, about one per 25,000 px², 4
   to 16, rising at 14 to 28 px a second, masked (`mask-composite`, no
   visible box) everywhere a block of words, a control or a picture sits,
@@ -1122,8 +1125,14 @@ painting (3:2) the hero keeps the painting's shape, and on a wide window
 the painting's frame is never taller than that shape, so a long language
 cannot draw it wider than the window.
 
-The bar and the hero's words share one edge, `--gutter` (20 px on a phone,
-4% of a wide window, centred past 1600 px).
+The bar, the hero's words and every section's column share one edge,
+`--gutter` (20 px on a phone, 4% of a wide window, centred past 1600 px;
+`--edge-l` and `--edge-r` add the notch's safe area). The column runs
+gutter to gutter, but from 1180 px each picture and clip keeps the size it
+had when the column stopped at 1180 px (sharp from its file, as its
+`sizes` says), and the words beside it take the extra room. At the foot of
+the page the back-to-top button stays clear of the footer's rows: they end
+76 px from the window's edge where the gutter is narrower.
 
 ## Preview locally
 

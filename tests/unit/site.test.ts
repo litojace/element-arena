@@ -526,16 +526,26 @@ describe("website", () => {
         /<script src="\/?backdrop\.js" defer><\/script>/,
       );
     }
-    // The glyphs behind the page stay in the margins, clear of every word:
-    // backdrop.js's column is site.css's content width (.wrap less its
-    // padding), and backdrop.css masks the same column.
+    // The glyphs behind the page stay in the margins, clear of every word.
+    // On site.css's pages the column runs gutter to gutter: .wrap pads by
+    // the gutter, backdrop.js reads that padding, and backdrop.css masks
+    // at --drift-edge, the same gutter less 16 px.
     const js = readFileSync(path.join(SITE, "backdrop.js"), "utf8");
+    const drift = readFileSync(path.join(SITE, "backdrop.css"), "utf8");
+    expect(css).toMatch(/\.wrap \{\s*padding-left: var\(--edge-l\);/);
+    expect(css).toMatch(/--edge-l: max\(var\(--gutter\),/);
+    expect(css).toContain("--drift-edge: calc(var(--gutter) - 16px);");
+    expect(js).toContain('document.querySelector(".wrap")');
+    expect(js).toMatch(/getComputedStyle\(wrap\)\.paddingLeft\)/);
+    // legal.css's pages keep a centred column, COLUMN wide, as wide as
+    // their .layout less its padding at most.
     const column = Number(js.match(/const COLUMN = (\d+);/)![1]);
-    const wrap = css.match(/\.wrap \{\s*max-width: (\d+)px;/)!;
-    expect(column).toBe(Number(wrap[1]) - 2 * 20);
-    expect(readFileSync(path.join(SITE, "backdrop.css"), "utf8")).toContain(
-      `calc((100% - ${column}px) / 2 - 16px)`,
+    expect(drift).toContain(
+      `var(--drift-edge, max(0px, calc((100% - ${column}px) / 2 - 16px)))`,
     );
+    const legal = readFileSync(path.join(SITE, "legal.css"), "utf8");
+    const layout = Number(legal.match(/\.layout \{\s*max-width: (\d+)px;/)![1]);
+    expect(column).toBeGreaterThanOrEqual(layout);
     expect(js).toContain('"drift is-edges"');
     // On narrower screens the home page's bands mask every block of words
     // and every control out of their glyphs.

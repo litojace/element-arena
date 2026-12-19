@@ -43,10 +43,11 @@
 .drift.in-band {
   position: absolute;
 }
-/* Clear of the content column (backdrop.js COLUMN, site.css .wrap): the
-   glyphs only in the margins either side of it, never across a word. */
+/* Clear of the content column (backdrop.js): the glyphs only in the
+   margins either side of it, never across a word. site.css's pages set
+   --drift-edge (their gutter); legal.css's column is 1140 px. */
 .drift.is-edges {
-  --gap: max(0px, calc((100% - 1140px) / 2 - 16px));
+  --gap: var(--drift-edge, max(0px, calc((100% - 1140px) / 2 - 16px)));
   -webkit-mask-image: linear-gradient(
     to right,
     #000 calc(var(--gap) - 40px),
