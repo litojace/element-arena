@@ -2376,6 +2376,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Phones show no feed.
       pzToast(t("plaza.gift.hintToast"));
     },
+    () => options.onScreen(),
   );
   function tossGift() {
     if (giftBusy) return;

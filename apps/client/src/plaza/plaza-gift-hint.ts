@@ -7,6 +7,14 @@
  * was spent before the cover came down: the issue #1470), and never behind
  * the Lobby: the wait stops when the Plaza is hidden and starts again the
  * next time it is whole. It counts as said only once it has been.
+ *
+ * Whole is not yet seen, and hidden comes late: the cover starts to leave
+ * some frames after the Plaza is whole, and the Plaza is hidden some frames
+ * after the player turns to the Lobby. On a slow phone those frames can be
+ * a second long each, and the wait ran out inside them: the hint was said
+ * under the cover, or over the Lobby (the issue #1478). So when the wait
+ * ends the Plaza must be what the player sees (`onScreen`), or the wait
+ * starts again.
  */
 
 /** What says, on this device, that the hint has been said. */
@@ -37,10 +45,13 @@ function hinted() {
  * @param whenWhole calls back once the Plaza is whole on screen (the next
  *   time, if it is hidden now).
  * @param say says the hint.
+ * @param onScreen whether the Plaza is what the player sees now: not under
+ *   its cover, not left for the Lobby.
  */
 export function giftHint(
   whenWhole: (cb: () => void) => void,
   say: () => void,
+  onScreen: () => boolean,
 ): GiftHint {
   let asked = false,
     stopped = false,
@@ -50,6 +61,7 @@ export function giftHint(
     timer = setTimeout(() => {
       timer = undefined;
       if (hinted()) return;
+      if (!onScreen()) return whenWhole(wait);
       try {
         localStorage.setItem(GIFT_HINT_KEY, "1");
       } catch {

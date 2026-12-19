@@ -19,6 +19,7 @@ import {
   type StoryFightFacts,
   type StoryRoundFacts,
 } from "../../../../packages/shared/src/story/fight-facts.js";
+import type { StoryRunStatus } from "../../../../packages/shared/src/story/result.js";
 import type { StoryStageRecorded } from "../../../../packages/shared/src/story/rewards.js";
 import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
 import type {
@@ -38,14 +39,6 @@ export interface StoryRunStart {
   stage: StoryStage;
   plan: StoryRoomPlan;
 }
-
-/**
- * Where the stage's result stands: fighting; lost (nothing is saved); won
- * and waiting to be saved, being saved, saved (with what the database
- * paid), or not saved.
- */
-export type StoryRunStatus =
-  "fighting" | "lost" | "won" | "saving" | "saved" | "unavailable";
 
 export class StoryRun {
   readonly facts: StoryFightFacts;

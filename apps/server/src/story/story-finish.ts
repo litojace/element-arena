@@ -8,23 +8,12 @@
  * Called by the server every tick for every room, as its other results
  * are (server.ts, saveResults): it acts once per run.
  */
+import type { StoryResultMessage } from "../../../../packages/shared/src/story/result.js";
 import { AccountError } from "../accounts.js";
 import type { Arena } from "../simulation.js";
 import { storyRunOf } from "./story-arena.js";
 import type { StoryRun } from "./story-run.js";
 import type { StoryService } from "./service.js";
-
-/** What the player's game is sent when a stage's result is known. */
-export interface StoryResultMessage {
-  stageId: string;
-  encore: boolean;
-  status: StoryRun["status"];
-  /** The stars this fight earned. */
-  stars: number;
-  seconds: number;
-  /** The database's answer for a saved win: the stage's stars now, and what was paid. */
-  recorded?: StoryRun["recorded"];
-}
 
 export interface StoryFinishDeps {
   story: StoryService;
