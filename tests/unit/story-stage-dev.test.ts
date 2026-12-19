@@ -16,7 +16,9 @@ const request = vi.fn(async (_event: string, _data?: unknown) => ({
 }));
 const identity = vi.fn();
 const toast = vi.fn();
+const setStoryStage = vi.fn();
 vi.mock("../../apps/client/src/app/app-state", () => ({
+  setStoryStage,
   selected: "terradon",
   accountsUI: { account: { displayName: "Tester" } },
   get myId() {
@@ -38,6 +40,7 @@ beforeEach(() => {
   request.mockClear();
   identity.mockClear();
   toast.mockClear();
+  setStoryStage.mockClear();
 });
 
 describe("startStoryStage", () => {
@@ -56,6 +59,12 @@ describe("startStoryStage", () => {
       content: STORY_CONTENT,
     });
     expect(identity).toHaveBeenCalledWith(reply);
+    // The battle reads the stage's rules while its room is on.
+    expect(setStoryStage).toHaveBeenCalledWith({
+      stageId: "c1-t1",
+      encore: true,
+      code: "c",
+    });
   });
 
   it("asks nothing while you are in a room or the server is away", async () => {
@@ -66,6 +75,7 @@ describe("startStoryStage", () => {
     live.connected = false;
     expect((await startStoryStage("c1-t1")).ok).toBe(false);
     expect(request).not.toHaveBeenCalled();
+    expect(setStoryStage).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledTimes(2);
   });
 });

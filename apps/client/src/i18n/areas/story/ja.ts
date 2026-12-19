@@ -17,5 +17,7 @@ const lines: Lines<typeof story> = {
   "story.ch1.opening.bringIt": "かかってきな。",
   "story.ch1.opening.rockOkay": "…その岩、大丈夫？",
   "story.ch1.opening.itsFine": "あれはTerradon。平気だよ。二百年ずっと平気。",
+
+  "story.rule.noUltimate": "ここでは必殺技なし。しーっ、山を起こさないで。",
 };
 export default lines;

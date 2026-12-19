@@ -25,4 +25,7 @@ export const story = {
   "story.ch1.opening.rockOkay": "…Is the rock okay?",
   "story.ch1.opening.itsFine":
     "That's Terradon. It's fine. It's been fine for two hundred years.",
+
+  // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
+  "story.rule.noUltimate": "No ultimates here. Shh, don't wake the mountain.",
 };
