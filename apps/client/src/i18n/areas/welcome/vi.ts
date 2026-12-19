@@ -58,16 +58,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "Tên này hổng dùng được. Chọn tên khác nha.",
   "welcome.auth.wait": "Chờ xíu…",
   "welcome.auth.created": "Tạo tài khoản xong. Bạn đã đăng nhập.",
-  "welcome.auth.confirmEmail":
-    "Kiểm tra email để xác nhận tài khoản, rồi đăng nhập nha.",
-  "welcome.auth.forgot.sent":
-    "Nếu email này có tài khoản, link khôi phục sẽ tới ngay thôi.",
   "welcome.auth.reset.needLink":
     "Mở link khôi phục mật khẩu trong email trước nha.",
   "welcome.auth.reset.done": "Đã đổi mật khẩu.",
   "welcome.auth.failed": "Đăng nhập không thành công.",
-  "welcome.auth.emailConfirmed":
-    "Email đã xác nhận. Giờ đăng nhập được rồi nè.",
   "welcome.auth.profileFailed": "Không tải được hồ sơ của bạn.",
   "welcome.nav.shopCoins": "Shop: {coins} xu",
   "welcome.nav.shopUnlimited": "Shop: xu vô hạn",
@@ -81,8 +75,6 @@ const lines: Lines<typeof welcome> = {
     "Tài khoản khách không khôi phục được sau khi đăng xuất: thành tích và danh hiệu sẽ mất hết. Lưu tài khoản bằng email trước để giữ lại nha.",
   "welcome.guestLogout.save": "Lưu tài khoản",
   "welcome.guestLogout.leave": "Vẫn đăng xuất",
-  "welcome.save.sent":
-    "Mở hộp thư và xác nhận email nha. Sau đó chọn mật khẩu bằng “Quên mật khẩu?” ở màn hình đăng nhập, hoặc cứ chơi tiếp ở đây.",
   "welcome.block.kicker": "Chặn người chơi",
   "welcome.block.title": "Chặn {name}?",
   "welcome.block.friends": "Bạn bè",
@@ -417,5 +409,71 @@ const lines: Lines<typeof welcome> = {
   "welcome.controls.pad.menu": "Menu",
   "welcome.controls.pad.move": "Di chuyển",
   "welcome.controls.pad.aim": "Ngắm (để giữa: tự ngắm đối thủ gần nhất)",
+
+  "welcome.sent.kicker.signup": "Sắp xong rồi",
+  "welcome.sent.kicker.reset": "Đặt lại mật khẩu",
+  "welcome.sent.kicker.change": "Email mới",
+  "welcome.sent.kicker.save": "Lưu tài khoản",
+  "welcome.sent.kicker.unconfirmed": "Chưa xác nhận",
+  "welcome.sent.title.signup": "Kiểm tra email nha",
+  "welcome.sent.title.reset": "Kiểm tra email nha",
+  "welcome.sent.title.change": "Xác nhận email mới",
+  "welcome.sent.title.unconfirmed": "Xác nhận email trước nha",
+  "welcome.sent.to.signup": "Tụi mình đã gửi link xác nhận tới",
+  "welcome.sent.to.reset":
+    "Nếu địa chỉ này có tài khoản, link đặt lại mật khẩu đang bay tới",
+  "welcome.sent.to.change": "Tụi mình đã gửi link tới",
+  "welcome.sent.to.unconfirmed": "Tài khoản của bạn đang chờ link đã gửi tới",
+  "welcome.sent.note.signup":
+    "Bấm vào link để xác nhận tài khoản, rồi đăng nhập. Trên điện thoại có app, link sẽ mở TussleTails luôn.",
+  "welcome.sent.note.reset": "Bấm vào link để chọn mật khẩu mới.",
+  "welcome.sent.note.change":
+    "Bấm vào link để đổi xong. Nếu email cũ cũng nhận link, xác nhận cả hai nha. Trong lúc chờ, cứ đăng nhập bằng email hiện tại.",
+  "welcome.sent.note.save":
+    "Xác nhận xong thì chọn mật khẩu bằng “Quên mật khẩu?” ở màn hình đăng nhập. Trong lúc đó cứ chơi tiếp nha!",
+  "welcome.sent.note.unconfirmed":
+    "Bấm link trong email đó rồi đăng nhập. Không thấy đâu? Gửi lại nè.",
+  "welcome.sent.spam": "Không thấy? Ngó thử mục spam hoặc quảng cáo nha.",
+  "welcome.sent.resend": "Gửi lại",
+  "welcome.sent.resendIn": "Gửi lại sau {seconds} giây",
+  "welcome.sent.sending": "Đang gửi…",
+  "welcome.sent.again": "Đã gửi lại! Mở hộp thư xem nha.",
+  "welcome.sent.failed": "Chưa gửi được. Thử lại xíu nữa nha.",
+  "welcome.sent.ok": "Đã hiểu",
+  "welcome.link.checking": "Đang kiểm tra link…",
+  "welcome.link.confirmed.kicker": "Đã xác nhận email",
+  "welcome.link.confirmed.title": "Xong rồi nè!",
+  "welcome.link.confirmed.text":
+    "Tài khoản TussleTails của bạn đã sẵn sàng. Hẹn gặp ở đấu trường nha.",
+  "welcome.link.changed.kicker": "Đã đổi email",
+  "welcome.link.changed.title": "Xong hết rồi!",
+  "welcome.link.changed.text":
+    "Tài khoản giờ dùng địa chỉ này. Lần sau đăng nhập bằng email này nha.",
+  "welcome.link.halfway.kicker": "Đổi email",
+  "welcome.link.halfway.title": "Còn một link nữa",
+  "welcome.link.halfway.text":
+    "Địa chỉ này đã xác nhận. Mở link tụi mình gửi tới địa chỉ còn lại để đổi xong nha.",
+  "welcome.link.reset.kicker": "Đặt lại mật khẩu",
+  "welcome.link.reset.title": "Chọn mật khẩu mới",
+  "welcome.link.reset.save": "Lưu mật khẩu",
+  "welcome.link.reset.short": "Mật khẩu cần ít nhất 8 ký tự nha.",
+  "welcome.link.resetDone.kicker": "Đã đổi mật khẩu",
+  "welcome.link.resetDone.title": "Đã lưu mật khẩu mới!",
+  "welcome.link.resetDone.text": "Lần sau đăng nhập thì dùng mật khẩu này nha.",
+  "welcome.link.expired.kicker": "Link hết hạn",
+  "welcome.link.expired.title": "Link này hết hạn rồi",
+  "welcome.link.expired.text":
+    "Link trong email chỉ dùng được một lần và trong một lúc thôi. Xác nhận rồi thì cứ đăng nhập. Chưa thì xin link mới trong game nha.",
+  "welcome.link.failed.kicker": "Link bị lỗi",
+  "welcome.link.failed.title": "Chưa được rồi",
+  "welcome.link.failed.text": "Kiểm tra kết nối mạng rồi thử lại nha.",
+  "welcome.link.app.login":
+    "Đang chơi trên app? Quay lại TussleTails và đăng nhập nha.",
+  "welcome.link.app.newEmail":
+    "Đang chơi trên app? Quay lại TussleTails và đăng nhập bằng email mới nha.",
+  "welcome.link.app.newPassword":
+    "Đang chơi trên app? Quay lại TussleTails và đăng nhập bằng mật khẩu mới nha.",
+  "welcome.link.play": "Chơi trên web",
+  "welcome.link.retry": "Thử lại",
 };
 export default lines;

@@ -9,11 +9,16 @@
  * already sitting in inboxes keep working wherever those paths are served.
  */
 import { t } from "./i18n";
-import { type AuthReturn, LEGACY_AUTH_PATHS, PATHS } from "./auth-paths";
+import {
+  AUTH_RETURNS,
+  type AuthReturn,
+  LEGACY_AUTH_PATHS,
+  PATHS,
+} from "./auth-paths";
 
 export { type AuthReturn, LEGACY_AUTH_PATHS };
 
-const KINDS = new Set<string>(Object.values(PATHS));
+const KINDS = new Set<string>(AUTH_RETURNS);
 
 /** The URL to hand Supabase as `emailRedirectTo` / `redirectTo`. */
 export function authRedirectUrl(site: string, kind: AuthReturn) {
