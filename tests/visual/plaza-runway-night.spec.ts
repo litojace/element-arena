@@ -12,6 +12,14 @@ import { openPlaza } from "./helpers";
 //   through those in front (a back piece through the head): see-through.
 // So: each relight stamp on the star is a scratch canvas drawn into this
 // frame, and every draw into it is one the body made, at the same place.
+//
+// "The same place" is to SAME_PX, never by rounded numbers. A canvas keeps
+// its transform in 32-bit floats, so one place reached through two
+// transforms (the scene's, and the scratch canvas's moved by whole pixels)
+// reads a few 0.00001 px apart, and rounding to 0.01 split such a pair
+// whenever it straddled a rounding step (238.345 px read as .34 and .35):
+// the check failed with the game drawing right, 5 runs of 40 under load
+// and on a CI runner (19 Dec).
 
 const PHONE = { width: 844, height: 390 };
 /** Night (Plaza time of day: 0.42 is midday). */
@@ -22,6 +30,10 @@ const NIGHT = 0.95;
 const RELIGHT_ALPHA = 0.6;
 /** The runway's star, where a Runway Model poses. */
 const STAR = { x: 1350, y: 400 };
+/** How far apart two draws of one picture may read, in each number of
+ *  their transform and arguments (canvas px), and still be the same draw:
+ *  far over a 32-bit float's step at a canvas's size, far under a pixel. */
+const SAME_PX = 0.01;
 
 interface Relit {
   /** The relight stamps on you over the frames recorded. */
@@ -39,7 +51,7 @@ interface Relit {
  */
 async function relit(page: Page, frames = 4): Promise<Relit> {
   return page.evaluate(
-    async ([frames, relightAlpha]) => {
+    async ([frames, relightAlpha, samePx]) => {
       type Draw = { im: object; m: DOMMatrix; a: number[] };
       const p = (window as any).__plaza,
         b = p.P,
@@ -50,7 +62,7 @@ async function relit(page: Page, frames = 4): Promise<Relit> {
         dx0 = (at.x - rect.left) * k,
         dy0 = (at.y - rect.top) * k,
         reach = 84 * p.view().z * k;
-      // Each image gets a number, so the same picture keys alike.
+      // Each image gets a number, to name it in a failure.
       const ids = new WeakMap<object, number>();
       let next = 0;
       const id = (o: object) => {
@@ -58,14 +70,26 @@ async function relit(page: Page, frames = 4): Promise<Relit> {
         return ids.get(o) as number;
       };
       const round = (v: number) => Math.round(v * 100) / 100;
-      /** A draw's key: image, transform moved by (sx, sy) px, arguments. */
-      const key = (d: Draw, sx = 0, sy = 0) =>
-        [id(d.im), d.m.a, d.m.b, d.m.c, d.m.d, d.m.e + sx, d.m.f + sy, ...d.a]
-          .map(round)
-          .join(",");
+      /** Where a draw puts its image: its transform moved by (sx, sy) px,
+       *  then drawImage's arguments. */
+      const place = (d: Draw, sx = 0, sy = 0) => [
+        d.m.a,
+        d.m.b,
+        d.m.c,
+        d.m.d,
+        d.m.e + sx,
+        d.m.f + sy,
+        ...d.a,
+      ];
+      /** The widest gap between two places' numbers (px). */
+      const gap = (q: number[], r: number[]) =>
+        q.length === r.length
+          ? Math.max(...q.map((v, i) => Math.abs(v - r[i])))
+          : Infinity;
       /** Draws into other canvases since each was last stamped. */
       const into = new Map<object, Draw[]>();
-      const body = new Set<string>(),
+      /** Where the scene drew each image at full strength. */
+      const body = new Map<object, number[][]>(),
         stamped: { drawn: Draw[]; ix: number; iy: number }[] = [],
         out: Relit = { stamps: 0, notWhole: [], unlike: [] };
       const proto = CanvasRenderingContext2D.prototype,
@@ -95,7 +119,8 @@ async function relit(page: Page, frames = 4): Promise<Relit> {
               m.b * cx + m.d * cy + m.f - dy0,
             ) < reach;
         // (Every full-strength draw: another star nearby is drawn too.)
-        if (this.globalAlpha > 0.99) body.add(key(d));
+        if (this.globalAlpha > 0.99)
+          body.set(im, [...(body.get(im) ?? []), place(d)]);
         // What was drawn into this picture since it was last stamped,
         // whoever's stamp it is.
         const drawn = into.get(im) ?? [];
@@ -124,12 +149,22 @@ async function relit(page: Page, frames = 4): Promise<Relit> {
       // (Checked once every frame is in: the body draws before its relight.)
       for (const s of stamped)
         for (const d of s.drawn) {
-          const k2 = key(d, s.ix, s.iy);
-          if (!body.has(k2)) out.unlike.push(k2);
+          const at2 = place(d, s.ix, s.iy),
+            off = Math.min(
+              Infinity,
+              ...(body.get(d.im) ?? []).map((q) => gap(q, at2)),
+            );
+          if (off > samePx)
+            out.unlike.push(
+              `image #${id(d.im)} at ${at2.map(round).join(",")}: ` +
+                (off === Infinity
+                  ? "the body never drew it"
+                  : `the body's nearest draw of it is ${off.toFixed(4)} px off`),
+            );
         }
       return out;
     },
-    [frames, RELIGHT_ALPHA] as const,
+    [frames, RELIGHT_ALPHA, SAME_PX] as const,
   );
 }
 
