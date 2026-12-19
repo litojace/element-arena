@@ -30,5 +30,6 @@ const lines: Lines<typeof story> = {
   "story.line.wombolderRams": "Wombolder: 기둥! 내 거!",
   "story.title.ally": "아군",
   "story.echo.name": "{name} 에코",
+  "story.rule.noUltimate": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
 };
 export default lines;

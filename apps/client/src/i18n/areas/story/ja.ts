@@ -27,5 +27,6 @@ const lines: Lines<typeof story> = {
   "story.line.wombolderRams": "Wombolder：柱！もらった！",
   "story.title.ally": "味方",
   "story.echo.name": "{name}のエコー",
+  "story.rule.noUltimate": "ここでは必殺技なし。しーっ、山を起こさないで。",
 };
 export default lines;

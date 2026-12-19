@@ -30,5 +30,7 @@ const lines: Lines<typeof story> = {
   "story.line.wombolderRams": "Wombolder: Cột! Của tui!",
   "story.title.ally": "Đồng minh",
   "story.echo.name": "Echo {name}",
+  "story.rule.noUltimate":
+    "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
 };
 export default lines;

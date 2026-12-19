@@ -26,5 +26,6 @@ const lines: Lines<typeof story> = {
   "story.line.wombolderRams": "Wombolder：柱子！我的！",
   "story.title.ally": "盟友",
   "story.echo.name": "{name}的回响",
+  "story.rule.noUltimate": "本关不能用大招。嘘，别吵醒大山。",
 };
 export default lines;

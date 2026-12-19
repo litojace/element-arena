@@ -29,5 +29,7 @@ const lines: Lines<typeof story> = {
   "story.line.wombolderRams": "Wombolder: ¡Pilar! ¡Mío!",
   "story.title.ally": "Aliado",
   "story.echo.name": "Eco de {name}",
+  "story.rule.noUltimate":
+    "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
 };
 export default lines;
