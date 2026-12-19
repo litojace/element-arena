@@ -22,32 +22,40 @@ PUBLIC = ROOT / "apps/client/public"
 OUT = ROOT / "apps/site/img"
 SHOTS = ROOT / "app-store-screenshots/raw/iphone-medium"
 
-# The hero art at the top of the page. HERO_MASTER may name a larger master
-# of it: the owner's lossless original (ultimate-halcyra-skyline-lance.png,
-# 1536 x 1024) upscaled 2x with EDSR (docs/website.md, "Images"); without it
-# the game's own copy is used, and the widths above it are skipped.
-HERO_MASTER = os.environ.get("HERO_MASTER")
-HEROES = {
-    "hero-dusk": Path(HERO_MASTER) if HERO_MASTER else ART / "loading-art/startup-art-duel-skyline-lance.webp"
-}
+# The hero's paintings cover a whole window (owner, 18 Dec: "blown up it is
+# really blurry"), so each is made in widths up to 3840, enough for a 1920 px
+# window on a 2x screen. The game's copies are 1536 px: PAINTING_MASTERS
+# names a folder of larger masters, each game painting upscaled 4x
+# (startup-art-<name>.png, tools/upscale-paintings.py; docs/website.md,
+# "Images"). Without it the game's own copies are used and the widths above
+# them are skipped, so the page would ask for files that are not there.
+PAINTING_MASTERS = os.environ.get("PAINTING_MASTERS")
+PAINTING_WIDTHS = (960, 1536, 2048, 2560, 3072, 3840)
+# WebP is for browsers without AVIF (old ones, on smaller screens): it stops
+# at 2560, which keeps about 8 MB of files nobody would load out of the repo.
+WEBP_MAX = 2560
+# The hero art at the top of the page: the duel painting (Halcyra's Skyline
+# Lance), the first of the hero's slides.
+HEROES = {"hero-dusk": "duel-skyline-lance"}
 # The hero's gallery: the game's loading paintings, shown in turn after the
-# hero (index.html, .hero-slide), whole: the page scales each just enough
-# to fill the frame (owner, 29 Nov). The numbers record where the fighters'
-# middle is, as a share of the painting's width.
-GALLERY = {
-    "duel-corsairs": 0.48,
-    "rest-sky-harbour": 0.23,
-    "ffa-ember-forge": 0.54,
-    "rest-hoi-an": 0.355,
-    "ffa-tide-pools": 0.505,
-    "rest-aurora": 0.285,
-    "ffa-shifting-ruins": 0.525,
-    "rest-market": 0.49,
-    "rest-moonlit-ruins": 0.27,
-    "rest-ring-toss": 0.605,
-    "rest-vanguard-hill": 0.30,
-    "rest-picnic": 0.36,
-}
+# hero (index.html, .hero-slide), in this order. Each slide's framing is in
+# its markup: --fx, --fy, --z, and --left and --right, where its leftmost
+# fighter's face starts and its rightmost fighter ends as shares of the
+# painting's width (site.css, "Hero gallery"; owner, 29 Nov and 18 Dec).
+GALLERY = [
+    "duel-corsairs",
+    "rest-sky-harbour",
+    "ffa-ember-forge",
+    "rest-hoi-an",
+    "ffa-tide-pools",
+    "rest-aurora",
+    "ffa-shifting-ruins",
+    "rest-market",
+    "rest-moonlit-ruins",
+    "rest-ring-toss",
+    "rest-vanguard-hill",
+    "rest-picnic",
+]
 BOSSES = ["grumblecrag", "tidewyrm", "gloomshade", "somnara", "prismatail", "emberwing", "storm-twins"]
 # Real gameplay captures (docs/app-store-screenshots.md): the Mobile
 # section's phone shows the duel first.
@@ -64,9 +72,10 @@ README = ROOT / "docs/readme"
 PHONE = ["raid", "plaza", "teams"]
 
 
-def save(im: Image.Image, path: Path, webp_q=78, avif_q=55):
+def save(im: Image.Image, path: Path, webp_q=78, avif_q=55, webp=True):
     path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(path.with_suffix(".webp"), "WEBP", quality=webp_q, method=6)
+    if webp:
+        im.save(path.with_suffix(".webp"), "WEBP", quality=webp_q, method=6)
     im.save(path.with_suffix(".avif"), "AVIF", quality=avif_q)
 
 
@@ -74,24 +83,46 @@ def fit_width(im: Image.Image, w: int) -> Image.Image:
     return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 
 
+def game_painting(art: str) -> Image.Image:
+    """The game's own copy of a loading painting (1536 x 1024)."""
+    return Image.open(ART / f"loading-art/startup-art-{art}.webp").convert("RGB")
+
+
+def painting_master(art: str) -> Image.Image:
+    """The largest copy of a painting there is: its master, else the game's."""
+    if PAINTING_MASTERS:
+        master = Path(PAINTING_MASTERS) / f"startup-art-{art}.png"
+        if not master.exists():
+            sys.exit(f"make-images: no master {master} (PAINTING_MASTERS)")
+        return Image.open(master).convert("RGB")
+    print(f"make-images: {art} from the game's 1536 px copy (no PAINTING_MASTERS)", file=sys.stderr)
+    return game_painting(art)
+
+
+def save_widths(im: Image.Image, base: Path, webp_q: int, avif_q: int):
+    for w in PAINTING_WIDTHS:
+        if w <= im.width:
+            save(
+                fit_width(im, w) if w != im.width else im,
+                base.parent / f"{base.name}-{w}",
+                webp_q,
+                avif_q,
+                webp=w <= WEBP_MAX,
+            )
+
+
 def gallery():
+    """Every slide of the hero: the hero art, then the gallery."""
+    for name, art in HEROES.items():
+        save_widths(painting_master(art), OUT / name, webp_q=82, avif_q=60)
     out = OUT / "gallery"
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
     for name in GALLERY:
-        im = Image.open(ART / f"loading-art/startup-art-{name}.webp").convert("RGB")
-        for w in (960, im.width):
-            save(fit_width(im, w) if w != im.width else im, out / f"{name}-{w}", webp_q=80, avif_q=58)
+        save_widths(painting_master(name), out / name, webp_q=80, avif_q=58)
 
 
 def main():
     gallery()
-    for name, src in HEROES.items():
-        im = Image.open(src).convert("RGB")
-        for w in (960, 1536, 2048, 2560):
-            if w > im.width:
-                continue
-            save(fit_width(im, w) if w != im.width else im, OUT / f"{name}-{w}", webp_q=82, avif_q=60)
 
     for boss in BOSSES:
         im = Image.open(ART / f"raid-splash/{boss}-portrait.webp").convert("RGB")
@@ -129,5 +160,5 @@ def main():
 
 
 if __name__ == "__main__":
-    # `make-images.py gallery` remakes only the hero's gallery.
+    # `make-images.py gallery` remakes only the hero's paintings.
     gallery() if sys.argv[1:] == ["gallery"] else main()

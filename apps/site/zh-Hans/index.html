@@ -62,8 +62,8 @@
       rel="preload"
       as="image"
       type="image/avif"
-      imagesrcset="../img/hero-dusk-960.avif 960w, ../img/hero-dusk-1536.avif 1536w, ../img/hero-dusk-2048.avif 2048w, ../img/hero-dusk-2560.avif 2560w"
-      imagesizes="100vw"
+      imagesrcset="../img/hero-dusk-960.avif 960w, ../img/hero-dusk-1536.avif 1536w, ../img/hero-dusk-2048.avif 2048w, ../img/hero-dusk-2560.avif 2560w, ../img/hero-dusk-3072.avif 3072w, ../img/hero-dusk-3840.avif 3840w"
+      imagesizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
       fetchpriority="high"
     />
     <link
@@ -179,7 +179,7 @@
             ></span>
             <picture
               class="hero-slide hero-slide-first is-on"
-              style="--fx: 0.653; --fy: 0.189; --z: 1.15; --mid: 0.72"
+              style="--fy: 0.189; --z: 1; --left: 0.265; --right: 0.92"
             >
               <source
                 type="image/avif"
@@ -187,9 +187,11 @@
                   ../img/hero-dusk-960.avif   960w,
                   ../img/hero-dusk-1536.avif 1536w,
                   ../img/hero-dusk-2048.avif 2048w,
-                  ../img/hero-dusk-2560.avif 2560w
+                  ../img/hero-dusk-2560.avif 2560w,
+                  ../img/hero-dusk-3072.avif 3072w,
+                  ../img/hero-dusk-3840.avif 3840w
                 "
-                sizes="100vw"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 src="../img/hero-dusk-960.webp"
@@ -199,7 +201,7 @@
                   ../img/hero-dusk-2048.webp 2048w,
                   ../img/hero-dusk-2560.webp 2560w
                 "
-                sizes="100vw"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Coilemur 在夕阳下的斗技场里躲开 Halcyra 射来的一道光束"
@@ -210,23 +212,17 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="
-                --fx: 0.462;
-                --fy: 0.109;
-                --z: 1.15;
-                --mid: 0.48;
-                --mid-land: 0.55;
-              "
+              style="--fy: 0.109; --z: 1; --left: 0.155; --right: 0.81"
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/duel-corsairs-960.avif 960w, ../img/gallery/duel-corsairs-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/duel-corsairs-960.avif 960w, ../img/gallery/duel-corsairs-1536.avif 1536w, ../img/gallery/duel-corsairs-2048.avif 2048w, ../img/gallery/duel-corsairs-2560.avif 2560w, ../img/gallery/duel-corsairs-3072.avif 3072w, ../img/gallery/duel-corsairs-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/duel-corsairs-960.webp"
-                data-srcset="../img/gallery/duel-corsairs-960.webp 960w, ../img/gallery/duel-corsairs-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/duel-corsairs-960.webp 960w, ../img/gallery/duel-corsairs-1536.webp 1536w, ../img/gallery/duel-corsairs-2048.webp 2048w, ../img/gallery/duel-corsairs-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="换上天空海盗装扮的 Voltkit 和 Tidefin 在夕阳下的斗技场里雷电对水流，正面硬刚"
@@ -236,17 +232,23 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.108; --z: 1.043; --mid: 0.23"
+              style="
+                --fy: 0.108;
+                --z: 1.043;
+                --flip: 1;
+                --left: 0.58;
+                --right: 0.933;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-sky-harbour-960.avif 960w, ../img/gallery/rest-sky-harbour-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-sky-harbour-960.avif 960w, ../img/gallery/rest-sky-harbour-1536.avif 1536w, ../img/gallery/rest-sky-harbour-2048.avif 2048w, ../img/gallery/rest-sky-harbour-2560.avif 2560w, ../img/gallery/rest-sky-harbour-3072.avif 3072w, ../img/gallery/rest-sky-harbour-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-sky-harbour-960.webp"
-                data-srcset="../img/gallery/rest-sky-harbour-960.webp 960w, ../img/gallery/rest-sky-harbour-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-sky-harbour-960.webp 960w, ../img/gallery/rest-sky-harbour-1536.webp 1536w, ../img/gallery/rest-sky-harbour-2048.webp 2048w, ../img/gallery/rest-sky-harbour-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="换上天空海盗装扮的 Sunbara 和 Astrabun 在浮空岛上方的码头歇脚"
@@ -256,17 +258,17 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0.5; --fy: 0; --z: 1; --mid: 0.54"
+              style="--fy: 0; --z: 1; --left: 0.068; --right: 0.97"
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/ffa-ember-forge-960.avif 960w, ../img/gallery/ffa-ember-forge-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-ember-forge-960.avif 960w, ../img/gallery/ffa-ember-forge-1536.avif 1536w, ../img/gallery/ffa-ember-forge-2048.avif 2048w, ../img/gallery/ffa-ember-forge-2560.avif 2560w, ../img/gallery/ffa-ember-forge-3072.avif 3072w, ../img/gallery/ffa-ember-forge-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/ffa-ember-forge-960.webp"
-                data-srcset="../img/gallery/ffa-ember-forge-960.webp 960w, ../img/gallery/ffa-ember-forge-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-ember-forge-960.webp 960w, ../img/gallery/ffa-ember-forge-1536.webp 1536w, ../img/gallery/ffa-ember-forge-2048.webp 2048w, ../img/gallery/ffa-ember-forge-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Cindrake、Wombolder、Tidefin 和 Duskveil 在余烬熔炉的火坑之间混战"
@@ -276,17 +278,23 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0.5; --fy: 0.207; --z: 1; --mid: 0.355"
+              style="
+                --fy: 0.207;
+                --z: 1.15;
+                --flip: 1;
+                --left: 0.4;
+                --right: 0.83;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-hoi-an-960.avif 960w, ../img/gallery/rest-hoi-an-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-hoi-an-960.avif 960w, ../img/gallery/rest-hoi-an-1536.avif 1536w, ../img/gallery/rest-hoi-an-2048.avif 2048w, ../img/gallery/rest-hoi-an-2560.avif 2560w, ../img/gallery/rest-hoi-an-3072.avif 3072w, ../img/gallery/rest-hoi-an-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-hoi-an-960.webp"
-                data-srcset="../img/gallery/rest-hoi-an-960.webp 960w, ../img/gallery/rest-hoi-an-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-hoi-an-960.webp 960w, ../img/gallery/rest-hoi-an-1536.webp 1536w, ../img/gallery/rest-hoi-an-2048.webp 2048w, ../img/gallery/rest-hoi-an-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Mossloth 和 Lumoth 在河畔古镇挂满灯笼的运河边歇脚"
@@ -296,23 +304,17 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="
-                --fx: 0.5;
-                --fy: 0;
-                --z: 1.067;
-                --mid: 0.505;
-                --mid-land: 0.58;
-              "
+              style="--fy: 0; --z: 1; --left: 0.097; --right: 0.96"
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/ffa-tide-pools-960.avif 960w, ../img/gallery/ffa-tide-pools-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-tide-pools-960.avif 960w, ../img/gallery/ffa-tide-pools-1536.avif 1536w, ../img/gallery/ffa-tide-pools-2048.avif 2048w, ../img/gallery/ffa-tide-pools-2560.avif 2560w, ../img/gallery/ffa-tide-pools-3072.avif 3072w, ../img/gallery/ffa-tide-pools-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/ffa-tide-pools-960.webp"
-                data-srcset="../img/gallery/ffa-tide-pools-960.webp 960w, ../img/gallery/ffa-tide-pools-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-tide-pools-960.webp 960w, ../img/gallery/ffa-tide-pools-1536.webp 1536w, ../img/gallery/ffa-tide-pools-2048.webp 2048w, ../img/gallery/ffa-tide-pools-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Glacelle、Shadopus、Pangrove 和 Halcyra 在海滩的漩涡周围开战"
@@ -322,17 +324,23 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0; --z: 1.043; --mid: 0.285"
+              style="
+                --fy: 0;
+                --z: 1.043;
+                --flip: 1;
+                --left: 0.5;
+                --right: 0.873;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-aurora-960.avif 960w, ../img/gallery/rest-aurora-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-aurora-960.avif 960w, ../img/gallery/rest-aurora-1536.avif 1536w, ../img/gallery/rest-aurora-2048.avif 2048w, ../img/gallery/rest-aurora-2560.avif 2560w, ../img/gallery/rest-aurora-3072.avif 3072w, ../img/gallery/rest-aurora-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-aurora-960.webp"
-                data-srcset="../img/gallery/rest-aurora-960.webp 960w, ../img/gallery/rest-aurora-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-aurora-960.webp 960w, ../img/gallery/rest-aurora-1536.webp 1536w, ../img/gallery/rest-aurora-2048.webp 2048w, ../img/gallery/rest-aurora-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Halcyra 和 Auralynx 在雪湖边看北极光"
@@ -342,23 +350,17 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="
-                --fx: 0.98;
-                --fy: 0;
-                --z: 1.021;
-                --mid: 0.525;
-                --mid-land: 0.6;
-              "
+              style="--fy: 0; --z: 1; --left: 0.13; --right: 0.93"
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/ffa-shifting-ruins-960.avif 960w, ../img/gallery/ffa-shifting-ruins-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-shifting-ruins-960.avif 960w, ../img/gallery/ffa-shifting-ruins-1536.avif 1536w, ../img/gallery/ffa-shifting-ruins-2048.avif 2048w, ../img/gallery/ffa-shifting-ruins-2560.avif 2560w, ../img/gallery/ffa-shifting-ruins-3072.avif 3072w, ../img/gallery/ffa-shifting-ruins-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/ffa-shifting-ruins-960.webp"
-                data-srcset="../img/gallery/ffa-shifting-ruins-960.webp 960w, ../img/gallery/ffa-shifting-ruins-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-shifting-ruins-960.webp 960w, ../img/gallery/ffa-shifting-ruins-1536.webp 1536w, ../img/gallery/ffa-shifting-ruins-2048.webp 2048w, ../img/gallery/ffa-shifting-ruins-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Coilemur、Pyranda、Auralynx 和 Astrabun 在阳光洒落的遗迹里齐放大招"
@@ -368,17 +370,17 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0.5; --fy: 0.112; --z: 1; --mid: 0.49"
+              style="--fy: 0.112; --z: 1; --left: 0.115; --right: 0.97"
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-market-960.avif 960w, ../img/gallery/rest-market-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-market-960.avif 960w, ../img/gallery/rest-market-1536.avif 1536w, ../img/gallery/rest-market-2048.avif 2048w, ../img/gallery/rest-market-2560.avif 2560w, ../img/gallery/rest-market-3072.avif 3072w, ../img/gallery/rest-market-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-market-960.webp"
-                data-srcset="../img/gallery/rest-market-960.webp 960w, ../img/gallery/rest-market-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-market-960.webp 960w, ../img/gallery/rest-market-1536.webp 1536w, ../img/gallery/rest-market-2048.webp 2048w, ../img/gallery/rest-market-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Mossloth、Sunbara 和 Lumoth 在阳光下的集市摊位挑水果"
@@ -388,17 +390,23 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.062; --z: 1.15; --mid: 0.27"
+              style="
+                --fy: 0.062;
+                --z: 1.15;
+                --flip: 1;
+                --left: 0.54;
+                --right: 0.902;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-moonlit-ruins-960.avif 960w, ../img/gallery/rest-moonlit-ruins-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-moonlit-ruins-960.avif 960w, ../img/gallery/rest-moonlit-ruins-1536.avif 1536w, ../img/gallery/rest-moonlit-ruins-2048.avif 2048w, ../img/gallery/rest-moonlit-ruins-2560.avif 2560w, ../img/gallery/rest-moonlit-ruins-3072.avif 3072w, ../img/gallery/rest-moonlit-ruins-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-moonlit-ruins-960.webp"
-                data-srcset="../img/gallery/rest-moonlit-ruins-960.webp 960w, ../img/gallery/rest-moonlit-ruins-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-moonlit-ruins-960.webp 960w, ../img/gallery/rest-moonlit-ruins-1536.webp 1536w, ../img/gallery/rest-moonlit-ruins-2048.webp 2048w, ../img/gallery/rest-moonlit-ruins-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Lumoth 和 Duskveil 在草木丛生的遗迹里，靠着月光下的水池歇脚"
@@ -408,17 +416,17 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.333; --z: 1.15; --mid: 0.605"
+              style="--fy: 0.333; --z: 1.15; --left: 0.41; --right: 0.84"
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-ring-toss-960.avif 960w, ../img/gallery/rest-ring-toss-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-ring-toss-960.avif 960w, ../img/gallery/rest-ring-toss-1536.avif 1536w, ../img/gallery/rest-ring-toss-2048.avif 2048w, ../img/gallery/rest-ring-toss-2560.avif 2560w, ../img/gallery/rest-ring-toss-3072.avif 3072w, ../img/gallery/rest-ring-toss-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-ring-toss-960.webp"
-                data-srcset="../img/gallery/rest-ring-toss-960.webp 960w, ../img/gallery/rest-ring-toss-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-ring-toss-960.webp 960w, ../img/gallery/rest-ring-toss-1536.webp 1536w, ../img/gallery/rest-ring-toss-2048.webp 2048w, ../img/gallery/rest-ring-toss-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="黄昏时分，Voltkit 和 Astrabun 在海边游园会玩套圈"
@@ -428,17 +436,23 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.636; --z: 1.15; --mid: 0.3"
+              style="
+                --fy: 0.636;
+                --z: 1.15;
+                --flip: 1;
+                --left: 0.52;
+                --right: 0.903;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-vanguard-hill-960.avif 960w, ../img/gallery/rest-vanguard-hill-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-vanguard-hill-960.avif 960w, ../img/gallery/rest-vanguard-hill-1536.avif 1536w, ../img/gallery/rest-vanguard-hill-2048.avif 2048w, ../img/gallery/rest-vanguard-hill-2560.avif 2560w, ../img/gallery/rest-vanguard-hill-3072.avif 3072w, ../img/gallery/rest-vanguard-hill-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-vanguard-hill-960.webp"
-                data-srcset="../img/gallery/rest-vanguard-hill-960.webp 960w, ../img/gallery/rest-vanguard-hill-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-vanguard-hill-960.webp 960w, ../img/gallery/rest-vanguard-hill-1536.webp 1536w, ../img/gallery/rest-vanguard-hill-2048.webp 2048w, ../img/gallery/rest-vanguard-hill-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="夕阳下，Terradon 和 Glacelle 在山谷上方的树下歇脚"
@@ -449,22 +463,22 @@
               class="hero-slide"
               aria-hidden="true"
               style="
-                --fx: 0;
                 --fy: 0.572;
                 --z: 1.15;
-                --mid: 0.36;
-                --mid-land: 0.45;
+                --flip: 1;
+                --left: 0.46;
+                --right: 0.79;
               "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-picnic-960.avif 960w, ../img/gallery/rest-picnic-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-picnic-960.avif 960w, ../img/gallery/rest-picnic-1536.avif 1536w, ../img/gallery/rest-picnic-2048.avif 2048w, ../img/gallery/rest-picnic-2560.avif 2560w, ../img/gallery/rest-picnic-3072.avif 3072w, ../img/gallery/rest-picnic-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-picnic-960.webp"
-                data-srcset="../img/gallery/rest-picnic-960.webp 960w, ../img/gallery/rest-picnic-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-picnic-960.webp 960w, ../img/gallery/rest-picnic-1536.webp 1536w, ../img/gallery/rest-picnic-2048.webp 2048w, ../img/gallery/rest-picnic-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Terradon 和 Glacelle 在草地上野餐、放风筝"

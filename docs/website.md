@@ -446,7 +446,9 @@ chose A, the cinematic page, with C's select screen as its roster.
   sideways it lies behind the words and slides right until its fighters'
   middle (`--mid`, from `make-images.py`; `--mid-land` for a wide pair on a
   phone held sideways) stands at 72% (80% sideways), so no word covers a
-  face; its left edge fades into the ink. On a phone held upright it is the
+  face; its left edge fades into the ink (since 18 Dec, `--left` and
+  `--right` keep every fighter whole beside the words instead: "Images").
+  On a phone held upright it is the
   hero's last row, starting under the New chips however tall a language
   runs them (lead, 18 Dec: a chip sat on a fighter's face). An ink
   gradient lies under the words (from the left on a wide screen, from the
@@ -1080,21 +1082,48 @@ npx playwright test --config scripts/app-store/playwright.config.ts   # real cap
 python3 apps/site/tools/make-images.py                                # needs Pillow 11+
 ```
 
-The hero is the duel painting (Halcyra's Skyline Lance). The game's copy is a
-1536 px lossy WebP, soft on a 3x phone, where the picture is cut to cover and
-drawn about 2.5 times its size. The owner sent the lossless original (26 Nov,
-`ultimate-halcyra-skyline-lance.png`, also 1536 x 1024), upscaled 2x with
-OpenCV's EDSR model to 3072 x 2048; the site's 960 to 2560 px copies come
-from that master (`HERO_MASTER=<png> python3 apps/site/tools/make-images.py`,
-which skips the larger widths without it). The master is not in the repo
-(about 10 MB). Held upright, the hero's `sizes` asks for about 1.1 screen
-heights, so a phone picks a copy wide enough for the crop.
+The hero's thirteen slides are the game's loading paintings, whole and
+uncut: first the duel painting (Halcyra's Skyline Lance, `img/hero-dusk-*`),
+then the gallery (`img/gallery/`). The game's copies are 1536 px lossy WebP,
+and the hero covers a whole window, so on a 1694 x 1270 window they were drawn
+up to 2.5 times their pixels (owner, 18 Dec: "blown up it is really
+blurry"). Each is now made from a 4x master, upscaled here with Real-ESRGAN's
+animevideo-v3 model (`apps/site/tools/upscale-paintings.py`, open, run on the
+CPU, no outside service), in widths from 960 to 3840 (AVIF; WebP, for
+browsers without AVIF, up to 2560):
 
-The gallery's paintings (`img/gallery/`, `make-images.py gallery`) are
-the game's loading paintings, whole and uncut. The page frames each round
-its fighters (Round 8, owner 4 Dec: "too much left over at the bottom"):
-`--fx`, `--fy` and `--z` per slide, the zoom at most 1.15 so nothing is drawn
-past its own pixels (owner, 29 Nov: no blur).
+```bash
+/tmp/up/bin/python apps/site/tools/upscale-paintings.py realesr-animevideov3.pth /tmp/masters
+PAINTING_MASTERS=/tmp/masters python3 apps/site/tools/make-images.py gallery
+```
+
+The masters (about 20 MB each) are not in the repo. Of the models tried (18
+Dec), animevideo-v3 sharpened the outlines and eyes without redrawing the
+painting; anime-6B flattened grass and stone into plastic fills and drew new
+outlines (the windmill's sails), x4plus added a grain and doubled thin
+lines, and the hero's old EDSR 2x copy was softer than all three. No slide is
+drawn more than 1.2 times its file's pixels (`website.spec.ts`, "every
+picture is sharp", which includes 1694 x 1270 at 1x and 2x).
+
+Each slide is framed in its markup and fills the hero edge to edge at every
+width (owner, 18 Dec: "the painting spread full"): `--fy` places it up and
+down, `--z` zooms it (at most 1.15), and `--left` and `--right` say where
+its leftmost fighter starts and its rightmost ends, ears, wings, tails and
+what they hold too (shares of the painting's width). Within covering the
+frame, every fighter stands whole inside the window, and the group stands
+in the middle of the room beside the words where covering allows (site.css
+"Hero gallery"; `website.spec.ts`, "fighters stand whole"). A painting whose
+fighters stand at its left would keep them under the words on any window
+3:2 or wider, so it is shown mirrored (`--flip: 1`, with `--left` and
+`--right` measured on the mirrored painting; owner, 18 Dec: "if the words
+cover a face, flip the painting"): slides 3, 5, 7, 10, 12 and 13. The words
+sit on an ombre into the page's black ink. On a window taller than a
+painting (3:2) the hero keeps the painting's shape, and on a wide window
+the painting's frame is never taller than that shape, so a long language
+cannot draw it wider than the window.
+
+The bar and the hero's words share one edge, `--gutter` (20 px on a phone,
+4% of a wide window, centred past 1600 px).
 
 ## Preview locally
 
