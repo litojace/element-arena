@@ -190,6 +190,8 @@ export class RaidArena extends Arena {
   protected hitBy?: RaidAttack;
   /** Downs per attack this run, saved for balance tuning. */
   downCauses: Partial<Record<RaidAttack, number>> = {};
+  /** Hits each raider took from the boss's attacks this run (a story star: story/story-run.ts). */
+  attackHits: Record<string, number> = {};
   protected pingAt = new Map<string, number>();
   /** Charges this run that hit a pillar, and ones that ran their course. */
   chargeBaits = 0;
@@ -300,6 +302,7 @@ export class RaidArena extends Arena {
     r.gilded = randomInt(20) === 0;
     r.maxHp = this.bossMaxHp();
     this.downCauses = {};
+    this.attackHits = {};
     r.rites = {};
     r.offers = {};
     r.contributions = Object.fromEntries(
@@ -558,6 +561,8 @@ export class RaidArena extends Arena {
     // Raiders go down (Spire Echoes and the boss don't).
     if (isRaider(target) && target.hp < before) {
       this.damageAt.set(target.id, this.time);
+      if (this.hitBy)
+        this.attackHits[target.id] = (this.attackHits[target.id] ?? 0) + 1;
       if (target.hp <= 0) {
         r.downs++;
         this.downAt.set(target.id, this.time);

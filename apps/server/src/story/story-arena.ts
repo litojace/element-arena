@@ -1,8 +1,7 @@
 /**
- * The rooms a story stage's duel, team fight or free-for-all runs in
- * (docs/story/04-systems.md, section 3): the game's own match room and
- * arcade room, each with the stage's run beside it. What a story room
- * changes, and nothing else:
+ * The rooms a story stage runs in (docs/story/04-systems.md, section 3):
+ * the game's own match room, arcade room and Spire room, each with the
+ * stage's run beside it. What a story room changes, and nothing else:
  *
  * - its court is the stage's, every match (`fixedCourt`), with the
  *   court's hazards and walls as in any PvP match;
@@ -23,6 +22,7 @@ import {
 } from "../../../../packages/shared/src/index.js";
 import { ArcadeArena } from "../arcade.js";
 import { Arena } from "../simulation.js";
+import { SPIRE_ROOMS } from "../spire.js";
 import { StoryRun } from "./story-run.js";
 
 // A mixin's base takes any constructor arguments (TypeScript's rule).
@@ -106,9 +106,21 @@ export class StoryArcadeArena extends storyRoom(ArcadeArena) {
   }
 }
 
+/**
+ * A wave or elite stage: the zone's Spire room, its one floor the stage's
+ * (story-room.ts, SpireRules.playOwnFloor). One class per zone, made once.
+ */
+const storySpireRooms = new Map<number, ReturnType<typeof storySpireClass>>();
+const storySpireClass = (zone: number) =>
+  storyRoom(SPIRE_ROOMS[zone] ?? SPIRE_ROOMS[1]);
+export function storySpireRoom(zone: number) {
+  let room = storySpireRooms.get(zone);
+  if (!room) storySpireRooms.set(zone, (room = storySpireClass(zone)));
+  return room;
+}
+
 /** The story stage fought in this room, if it is a story room. */
 export function storyRunOf(arena: Arena): StoryRun | undefined {
-  return arena instanceof StoryArena || arena instanceof StoryArcadeArena
-    ? arena.story
-    : undefined;
+  const story = (arena as { story?: unknown }).story;
+  return story instanceof StoryRun ? story : undefined;
 }

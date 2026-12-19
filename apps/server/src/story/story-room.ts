@@ -5,30 +5,33 @@
  * seats the stage's allies beside the player and its foes against them,
  * as bots. Nothing here names a stage: the row decides.
  *
- * Built so far: duels, team fights and free-for-alls, and an arcade rule
- * on the stage's court. Wave and elite stages (a Spire room) and the
- * Keeper (its raid's `story` variant) are refused until they are built.
+ * Built so far: duels, team fights and free-for-alls, an arcade rule on
+ * the stage's court, and wave and elite stages (a Spire room playing the
+ * stage as its one floor; with allies, not yet). The Keeper (its raid's
+ * `story` variant) is refused until it is built.
  */
 import { BotBrain, BOT_LABELS } from "../bot.js";
 import type {
   StoryRoomFoe,
   StoryRoomPlan,
 } from "../../../../packages/shared/src/story/room-plan.js";
-import { StoryArcadeArena, StoryArena } from "./story-arena.js";
+import { storySpireFloor } from "../../../../packages/shared/src/story/spire-floor.js";
+import { StoryArcadeArena, StoryArena, storySpireRoom } from "./story-arena.js";
 import { StoryRun, storyFighterName, type StoryRunStart } from "./story-run.js";
 
 /** Whether this server can build the room a plan names yet. */
 export const storyRoomBuilt = (plan: StoryRoomPlan) =>
-  plan.room === "match" || plan.room === "arcade";
+  plan.room !== "raid" && !(plan.room === "spire" && plan.allies.length);
+
+/** A story room of any kind built so far. */
+export type StoryRoom = StoryArena | StoryArcadeArena | StorySpireRoom;
+type StorySpireRoom = InstanceType<ReturnType<typeof storySpireRoom>>;
 
 /**
  * A story stage's room, empty: the caller seats the player (as any room's
  * first seat), then calls `seatStory`. Throws for a room not built yet.
  */
-export function createStoryRoom(
-  code: string,
-  plan: StoryRoomPlan,
-): StoryArena | StoryArcadeArena {
+export function createStoryRoom(code: string, plan: StoryRoomPlan): StoryRoom {
   if (plan.room === "match") {
     const arena = new StoryArena(code, plan.mode);
     arena.mutators = new Set(plan.mutators);
@@ -39,6 +42,13 @@ export function createStoryRoom(
       court: plan.court,
       mutators: plan.mutators,
     });
+  if (plan.room === "spire" && storyRoomBuilt(plan)) {
+    const zone = plan.spireZone ?? 1;
+    const arena = new (storySpireRoom(zone))(code);
+    const { floor, def } = storySpireFloor(plan);
+    arena.playOwnFloor(floor, def);
+    return arena;
+  }
   throw new Error(
     `Story stage ${plan.stageId}: its ${plan.room} room isn't built yet`,
   );
@@ -51,7 +61,7 @@ export function createStoryRoom(
  * bots' dice.
  */
 export function seatStory(
-  arena: StoryArena | StoryArcadeArena,
+  arena: StoryRoom,
   start: StoryRunStart,
   seed: number,
 ) {
@@ -85,6 +95,8 @@ export function seatStory(
     arena.bots.set(id, new BotBrain(id, level, dice));
     return id;
   };
+  // A Spire room brings its own Echoes, wave by wave.
+  if (plan.room === "spire") return run;
   plan.allies.forEach((a, i) =>
     run.allyIds.push(seat("ally", i, { ...a, echo: false })),
   );

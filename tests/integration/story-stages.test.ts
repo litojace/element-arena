@@ -4,11 +4,13 @@ import { createArenaServer } from "../../apps/server/src/server";
 import {
   StoryArcadeArena,
   StoryArena,
+  storyRunOf,
 } from "../../apps/server/src/story/story-arena";
 import type { StoryStore } from "../../apps/server/src/story/store";
 import { fakeAccounts } from "../helpers/accounts";
 import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
 import {
+  CHARACTERS,
   RULES,
   blankInput,
   maxHealth,
@@ -19,6 +21,7 @@ import type { StoryProgress } from "../../packages/shared/src/story/progress";
 import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards";
 import type { Arena } from "../../apps/server/src/simulation";
 import { cloneArena } from "../../apps/server/src/bot-lookahead";
+import { isSpireArena, type SpireRoom } from "../../apps/server/src/spire";
 
 // A story stage's room on the game server (apps/server/src/story/,
 // handlers/story.ts), through real sockets: only behind the switch, only a
@@ -54,6 +57,11 @@ async function start(
   const receipts: StoryStageReceipt[] = [];
   const activity: unknown[] = [];
   accounts.provider.recordActivity = async (r) => void activity.push(r);
+  const spireSaves: unknown[] = [];
+  accounts.provider.recordSpireFloor = async (r) => {
+    spireSaves.push(r);
+    throw new Error("a story stage is not a Spire floor");
+  };
   const store: StoryStore = {
     async progressOf() {
       return progress;
@@ -101,7 +109,7 @@ async function start(
     });
     return socket;
   };
-  return { server, connect, receipts, activity, logs };
+  return { server, connect, receipts, activity, spireSaves, logs };
 }
 
 const emit = (socket: Socket, event: string, data: unknown = {}) =>
@@ -171,7 +179,7 @@ it("starts the first stage in its own room: its court, rounds, foe and level", a
   expect([...a.bots.values()].map((b) => b.difficulty)).toEqual(["easy"]);
 });
 
-it("refuses a stage the player hasn't opened, an app too old, and stages not built yet", async () => {
+it("refuses a stage the player hasn't opened, and an app too old", async () => {
   const s = await start(cleared("c1-t1", "c1-t2"));
   const socket = await s.connect();
   expect(await play(socket, "c1-t4")).toMatchObject({
@@ -186,8 +194,14 @@ it("refuses a stage the player hasn't opened, an app too old, and stages not bui
     ok: false,
     error: "Win all three stars first to play the Encore.",
   });
-  // Waves (a Spire room) come in their own change.
-  expect(await play(socket, "c1-t3")).toMatchObject({
+  expect(s.server.rooms.size).toBe(0);
+});
+
+it("refuses the Keeper until its raid's story variant is built", async () => {
+  const s = await start(
+    cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5", "c1-t6", "c1-t7"),
+  );
+  expect(await play(await s.connect(), "c1-t8")).toMatchObject({
     ok: false,
     error: "This story stage isn't ready to play yet.",
   });
@@ -423,4 +437,61 @@ it("lets a bot's look-ahead play a copy of the room without counting it", async 
   // The room's own run saw none of it.
   expect(a.story.facts.rounds).toEqual([]);
   expect(a.phase).toBe("playing");
+});
+
+/** Knock out every Echo on the court as it appears, until the room ends. */
+function clearWaves(a: Arena) {
+  until(() => {
+    if (a.phase === "playing")
+      for (const p of a.players)
+        if (p.echo && p.hp > 0) a.damage(p, 99999, me(a).id);
+    return a.phase === "finished";
+  }, 300);
+}
+
+it("plays a wave stage as the one floor of a Spire room, and saves no Spire floor", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2"));
+  const socket = await s.connect();
+  const a = await begin(socket, "c1-t3");
+  expect(isSpireArena(a)).toBe(true);
+  const spire = (a as SpireRoom).spire.state;
+  expect(spire).toMatchObject({ floor: 1, kind: "wave", waves: 3, ceiling: 1 });
+  clearWaves(a);
+  const run = storyRunOf(a)!;
+  expect(run.facts.won).toBe(true);
+  // Three waves (1, 2 and 3 Echoes), each beaten as it came.
+  expect(run.facts.waves).toHaveLength(3);
+  expect(run.facts.rounds).toEqual([]);
+  await expect.poll(() => s.receipts.length).toBe(1);
+  // Nobody went down (★2); the last wave in under 25 s (★3).
+  expect(s.receipts[0]).toMatchObject({ stageId: "c1-t3", stars: 0b111 });
+  expect(s.spireSaves).toEqual([]);
+  expect(s.activity).toEqual([]);
+});
+
+it("plays an elite stage: its captain borrows the Keeper's move, at its level", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4"));
+  const socket = await s.connect();
+  const a = (await begin(socket, "c1-s2")) as SpireRoom;
+  expect(a.spire.state).toMatchObject({ floor: 5, kind: "elite" });
+  until(() => !!a.spire.state.eliteId, 20);
+  const captain = a.players.find((p) => p.id === a.spire.state.eliteId)!;
+  expect(captain).toMatchObject({ character: "wombolder", elite: true });
+  expect(a.bots.get(captain.id)?.difficulty).toBe("normal");
+  expect(a.eliteAttack()).toBe("eruption");
+  // A hit from its borrowed move (a raid attack, as the raid resolves one)
+  // is counted; its own champion's skills are not.
+  const raid = a as unknown as { hitBy?: string };
+  raid.hitBy = "eruption";
+  a.damage(me(a), 5, captain.id);
+  raid.hitBy = undefined;
+  a.damage(me(a), 5, captain.id, CHARACTERS.wombolder.basic);
+  expect(a.attackHits[me(a).id]).toBe(1);
+  // The room's end reads it: the win misses ★2 ("never hit by an eruption").
+  clearWaves(a);
+  const run = storyRunOf(a)!;
+  expect(run.facts).toMatchObject({ won: true, borrowedHits: 1 });
+  await expect.poll(() => s.receipts.length).toBe(1);
+  expect(s.receipts[0]).toMatchObject({ stageId: "c1-s2" });
+  expect(s.receipts[0].stars & 0b010).toBe(0);
 });

@@ -25,7 +25,9 @@ import type {
   StoryChapter,
   StoryStage,
 } from "../../../../packages/shared/src/story/types.js";
+import { RaidArena } from "../raid.js";
 import type { Arena } from "../simulation.js";
+import { isSpireArena } from "../spire.js";
 
 /** Who fights a stage, and in which room. */
 export interface StoryRunStart {
@@ -56,6 +58,7 @@ export class StoryRun {
   told = false;
   /** The allies' fighter ids, in the plan's order. */
   readonly allyIds: string[] = [];
+  /** The foes seated at the start (a Spire room's Echoes come with its waves). */
   readonly foeIds = new Set<string>();
   private lastEvent = 0;
   private lastPhase = "";
@@ -64,6 +67,8 @@ export class StoryRun {
   private readonly dizzySince = new Map<string, number>();
   /** Casts of each fighter's ultimate that hit someone. */
   private readonly landed = new Map<string, number>();
+  /** A Spire room's wave under way: its number and when it came. */
+  private wave = { number: 0, since: 0, cleared: false };
 
   constructor(readonly start: StoryRunStart) {
     this.facts = freshFightFacts("voltkit");
@@ -82,8 +87,11 @@ export class StoryRun {
     // The tick that ends a round ends it out of "playing": what it did
     // still counts (the knockout that ended it, the health it left).
     const fought = phase === "playing" || this.lastPhase === "playing";
-    if (phase === "playing" && !this.round) this.round = this.newRound();
+    // Rounds are a match room's; a raid or Spire room is one fight.
+    if (phase === "playing" && !this.round && !(arena instanceof RaidArena))
+      this.round = this.newRound();
     this.readEvents(arena, me);
+    this.countWaves(arena);
     if (fought && this.round) {
       const share = Math.max(0, me.hp) / this.full(arena, me);
       this.round.lowest = Math.min(this.round.lowest, share);
@@ -130,8 +138,11 @@ export class StoryRun {
       if (e.kind !== "hit" || !e.source) continue;
       const source = arena.players.find((p) => p.id === e.source);
       if (!source) continue;
-      if (e.ko && source.id === me.id && e.target && this.foeIds.has(e.target))
-        this.round && this.round.kosByPlayer++;
+      const target = arena.players.find((p) => p.id === e.target);
+      const onFoe = !!target && arena.teamOf(target) !== arena.teamOf(me);
+      if (e.ko && source.id === me.id && onFoe && this.round)
+        this.round.kosByPlayer++;
+
       const ult = arena.kit(source).skills[ULT_SLOT]?.id;
       if (!ult || e.abilityId !== ult) continue;
       // One landed ultimate per cast, however many it hit.
@@ -145,6 +156,22 @@ export class StoryRun {
         const i = this.allyIds.indexOf(source.id);
         if (i >= 0 && this.round) this.round.allyUltimates[i]++;
       }
+    }
+  }
+
+  /** A Spire room's waves: each from when it came to when its last Echo fell. */
+  private countWaves(arena: Arena) {
+    if (!isSpireArena(arena)) return;
+    const s = arena.spire.state;
+    if (s.wave !== this.wave.number) {
+      this.wave = { number: s.wave, since: arena.time, cleared: false };
+      return;
+    }
+    if (s.wave > 0 && !this.wave.cleared && s.echoesLeft === 0) {
+      this.wave.cleared = true;
+      this.facts.waves.push(
+        Math.round((arena.time - this.wave.since) * 1000) / 1000,
+      );
     }
   }
 
@@ -199,12 +226,17 @@ export class StoryRun {
     const f = this.facts;
     f.champion = me.character;
     f.won =
-      arena.winnerTeam !== null &&
-      arena.winnerTeam !== undefined &&
-      arena.winnerTeam === arena.teamOf(me) &&
-      !me.out;
+      !me.out &&
+      (arena instanceof RaidArena
+        ? arena.raid.result === "victory"
+        : arena.winnerTeam !== null &&
+          arena.winnerTeam !== undefined &&
+          arena.winnerTeam === arena.teamOf(me));
     f.seconds = Math.max(0.001, Math.round(arena.playTime * 1000) / 1000);
     f.ultimatesCast = me.stats.ults ?? 0;
+    // A Spire elite's only raid attack is the move it borrowed.
+    if (arena instanceof RaidArena)
+      f.borrowedHits = arena.attackHits[me.id] ?? 0;
     this.stars = judgeStars(this.start.stage.goals, f);
     this.status = f.won ? "won" : "lost";
   }
