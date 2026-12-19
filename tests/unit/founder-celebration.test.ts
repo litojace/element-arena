@@ -124,6 +124,74 @@ describe("the Founder pack's thank-you", () => {
   });
 });
 
+// One store account, two game accounts (TestFlight, 18 Dec): the store
+// hands back a purchase made for another game account, and the server
+// answers 409 with what to do (iap/routes.ts), already in the player's
+// language (accounts.ts api, serverText). Nothing came to this account, so
+// no "unlocked, coins just landed", no thank-you and no reload: the card
+// shows the server's words. The store transaction is still finished. Apps
+// built before the 409 take this same path.
+describe("a purchase that belongs to another game account", () => {
+  beforeEach(() => vi.stubGlobal("window", {}));
+  afterEach(() => vi.unstubAllGlobals());
+
+  const note =
+    "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.";
+  function elsewhere() {
+    const d = deps(false);
+    d.api.mockImplementation(async (path: string) => {
+      if (path === "/api/founder")
+        return {
+          enabled: true,
+          owned: false,
+          canBuy: true,
+          accountToken: token,
+        };
+      throw Object.assign(new Error(note), { status: 409 });
+    });
+    return d;
+  }
+
+  it("after Buy: says where it is, grants nothing here", async () => {
+    const { store, calls } = fakeStore();
+    (window as { __storeFake?: StorePlugin }).__storeFake = store;
+    const m = await purchase();
+    const d = elsewhere();
+    await m.loadFounder(d);
+    await m.buyFounder(d);
+    expect(d.granted).not.toHaveBeenCalled();
+    expect(d.celebrate).not.toHaveBeenCalled();
+    expect(m.founderState().note).toBe(note);
+    expect(m.founderState().busy).toBeNull();
+    expect(m.founderState().status?.owned).toBe(false);
+    expect(calls).toEqual(["finish 2000000001"]);
+  });
+
+  it("after Restore Purchases: the same", async () => {
+    const { store, calls } = fakeStore();
+    (window as { __storeFake?: StorePlugin }).__storeFake = store;
+    const m = await purchase();
+    const d = elsewhere();
+    await m.restoreFounder(d);
+    expect(d.granted).not.toHaveBeenCalled();
+    expect(d.celebrate).not.toHaveBeenCalled();
+    expect(m.founderState().note).toBe(note);
+    expect(calls).toEqual(["finish 2000000001"]);
+  });
+
+  it("left unfinished: no thank-you, the card says where it is", async () => {
+    const { store, calls } = fakeStore();
+    (window as { __storeFake?: StorePlugin }).__storeFake = store;
+    const m = await purchase();
+    const d = elsewhere();
+    await m.recoverFounder(d);
+    expect(d.granted).not.toHaveBeenCalled();
+    expect(d.celebrate).not.toHaveBeenCalled();
+    expect(m.founderState().note).toBe(note);
+    expect(calls).toEqual(["finish 2000000001"]);
+  });
+});
+
 describe("Equip all", () => {
   it("wears the frame, the aura and the title, in that order", async () => {
     const { wearFounder } =

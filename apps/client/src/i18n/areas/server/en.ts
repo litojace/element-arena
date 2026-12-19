@@ -360,4 +360,6 @@ export const server = {
   "server.founder.notLinked": "This purchase isn't linked to an account.",
   "server.founder.notSetUp": "Purchases aren't set up on this server yet.",
   "server.founder.refused": "This purchase couldn't be checked with the store.",
+  "server.founder.otherAccount":
+    "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
 };
