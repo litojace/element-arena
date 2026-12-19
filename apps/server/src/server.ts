@@ -142,6 +142,8 @@ import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
+import { finishStoryStage } from "./story/story-finish.js";
+import { registerStoryHandlers } from "./handlers/story.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import {
@@ -1419,6 +1421,15 @@ export function createArenaServer(
     connectionLog,
   );
   installStoryRoutes(app, accounts, story);
+  const storyFinish = {
+    story,
+    tell: (accountId: string, event: string, payload?: unknown) => {
+      for (const socket of io.sockets.sockets.values())
+        if (socket.data.account?.id === accountId) socket.emit(event, payload);
+    },
+    broadcast: (arena: Arena) => broadcast(arena),
+    log: connectionLog,
+  };
   /** Signed-in players with a live connection, merged per account. */
   function listOnline(): OnlineList {
     const byAccount = new Map<string, OnlinePlayer>();
@@ -1816,6 +1827,8 @@ export function createArenaServer(
    * saved, `raidSaves` holds the run saved, `matchId` the match filed.
    */
   function saveResults(arena: Arena) {
+    // A story stage saves its own way (story/story-finish.ts), never as a match.
+    if (finishStoryStage(arena, storyFinish)) return;
     // Wins and real attempts (not instant quits) are saved:
     // losses still count towards titles and tell us which attacks are unfair.
     if (isSpireArena(arena) && arena.spire.pending.length)
@@ -2816,6 +2829,24 @@ export function createArenaServer(
       fillLevels,
       quickRooms,
       partyFills,
+    });
+    registerStoryHandlers(socket, {
+      requirePlayer,
+      allowed,
+      account,
+      fail,
+      getSession,
+      updating,
+      stopWatching,
+      releaseDisconnected,
+      ownsConnection,
+      attach,
+      enableCourts,
+      broadcast,
+      log: connectionLog,
+      story,
+      rooms,
+      sessions,
     });
     registerRaidHandlers(socket, {
       requirePlayer,

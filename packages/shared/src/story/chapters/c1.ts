@@ -79,12 +79,13 @@ export const CHAPTER_1: StoryChapter = {
       follows: null,
       kind: "waves",
       place: { spireZone: 1 },
+      // Waves of 1, 2 and 3: the design's 2, 3, 3 was cleared 35% of the
+      // time by a Normal bot in the player's seat, 1, 2, 3 67%
+      // (scripts/balance/story-stages.ts, 54 games, 19 Dec).
       foes: [
         { role: "front", level: "easy", echo: true, wave: 0 },
-        { role: "caster", level: "easy", echo: true, wave: 0 },
-        { role: "front", level: "easy", echo: true, wave: 1 },
         { role: "caster", level: "easy", echo: true, wave: 1 },
-        { role: "skirmisher", level: "easy", echo: true, wave: 1 },
+        { role: "front", level: "easy", echo: true, wave: 1 },
         { role: "front", level: "easy", echo: true, wave: 2 },
         { role: "caster", level: "easy", echo: true, wave: 2 },
         { role: "skirmisher", level: "easy", echo: true, wave: 2 },
@@ -207,11 +208,15 @@ export const CHAPTER_1: StoryChapter = {
       follows: "c1-t2",
       kind: "waves",
       place: { spireZone: 1 },
+      // Waves of 1, 1, 2 and 2 (one Echo a wave was won by every bot level
+      // 98–100% of the time, all three stars too: too easy for a stage).
       foes: [
         { role: "front", level: "easy", echo: true, wave: 0 },
         { role: "caster", level: "easy", echo: true, wave: 1 },
         { role: "front", level: "normal", echo: true, wave: 2 },
+        { role: "caster", level: "normal", echo: true, wave: 2 },
         { role: "skirmisher", level: "normal", echo: true, wave: 3 },
+        { role: "front", level: "normal", echo: true, wave: 3 },
       ],
       goals: [
         { kind: "clear" },

@@ -106,7 +106,7 @@ describe("spire lines follow the shared data", () => {
       "utf8",
     );
     for (const line of [
-      '`The Spire · Floor ${s.floor}: ${SPIRE_FLOORS[s.floor]?.name ?? ""}`',
+      '`The Spire · Floor ${s.floor}: ${this.floorDef(s.floor)?.name ?? ""}`',
       "`Floor ${this.spire.state.floor}: ${name} waits at the top.`",
       "`Floor ${next}: ${def.name}`",
       "`${elite.name} calls for help!`",

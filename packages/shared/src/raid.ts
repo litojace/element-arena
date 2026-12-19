@@ -2603,6 +2603,13 @@ export interface RaidWave {
   gapWidth?: number;
 }
 export interface RaidState {
+  /**
+   * A story Keeper stage's phase (docs/story/04-systems.md, section 3a):
+   * the boss holds (can't be hit, doesn't attack) once its health reaches
+   * the phase's line, and `tries` counts the phase's goes (the client's
+   * cue for the answer arrow). Absent in raids.
+   */
+  story?: { holding: boolean; tries: number };
   /** The boss entity's player id. */
   bossId: string;
   /** Which boss this raid is (Grumblecrag, …). */

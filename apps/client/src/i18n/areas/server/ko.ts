@@ -153,6 +153,12 @@ const lines: Lines<typeof server> = {
   "server.story.update":
     "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
   "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
+  "server.story.again": "다시 하려면 스토리에서 스테이지를 골라 주세요.",
+  "server.story.choose": "스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.",
+  "server.story.signIn": "스토리를 하려면 로그인해 주세요: 별이 저장돼요.",
+  "server.story.unchecked":
+    "지금은 스토리를 확인할 수 없어요. 다시 시도해 주세요.",
+  "server.story.notReady": "이 스토리 스테이지는 아직 플레이할 수 없어요.",
 
   "server.friends.choose": "친구를 골라 주세요.",
   "server.friends.chooseInvite": "초대할 친구를 골라 주세요.",

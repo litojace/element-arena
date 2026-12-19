@@ -1150,7 +1150,13 @@ export class BotBrain {
                 arena.teamOf(p) === arena.teamOf(me),
             )
           : [];
-        for (const p of foes) {
+        // A fighter the room asks bots to pick less (a story ally) is
+        // considered only some of the time; the dice are thrown only then.
+        const considered = foes.filter((p) => {
+          const w = arena.botTargetWeight(p);
+          return w >= 1 || this.random() < w;
+        });
+        for (const p of considered.length ? considered : foes) {
           const share =
             p.hp / maxHealth(p.character, arena.mode, arena.players.length);
           let cost =
