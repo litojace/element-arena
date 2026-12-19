@@ -2365,7 +2365,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (giftsLeft > 0) giftHint();
   }
   /** Once per device, with boxes to toss: what they are for (How to play,
-   * Plaza & friends, has the rest). */
+   * Plaza & friends, has the rest). Said a moment after the Plaza is whole
+   * on screen, never while it loads under the Lobby–Plaza cover: the toast
+   * shows over the cover, and its 4.5 s ran out there on a slow device. */
+  const GIFT_HINT_AFTER_WHOLE_MS = 3500;
   let giftHinted = false;
   function giftHint() {
     if (giftHinted) return;
@@ -2376,15 +2379,17 @@ export function openPlaza(options: PlazaScreenOptions) {
     } catch {
       return;
     }
-    setTimeout(() => {
-      if (!layer.isConnected) return;
-      feed(
-        null,
-        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
-      );
-      // Phones show no feed.
-      pzToast(t("plaza.gift.hintToast"));
-    }, 3500);
+    whenWhole(() =>
+      setTimeout(() => {
+        if (!layer.isConnected) return;
+        feed(
+          null,
+          `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
+        );
+        // Phones show no feed.
+        pzToast(t("plaza.gift.hintToast"));
+      }, GIFT_HINT_AFTER_WHOLE_MS),
+    );
   }
   function tossGift() {
     if (giftBusy) return;
@@ -6035,6 +6040,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * own fighter's picture in it.
    */
   let readyWaiters: (() => void)[] = [];
+  /** `cb` once the Plaza is whole on screen (its next frame, if it is). */
+  const whenWhole = (cb: () => void) => void readyWaiters.push(cb);
   let drawnAtShow = 0;
   function step(now: number) {
     raf = requestAnimationFrame(step);
@@ -6738,9 +6745,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       syncHubGraphics();
     },
     /** `cb` once the Plaza is whole on screen (see readyWaiters). */
-    whenWhole(cb: () => void) {
-      readyWaiters.push(cb);
-    },
+    whenWhole,
     /** Whether coming back draws it at once (its ground still painted). */
     keptPainted() {
       return bg.width > 0;

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, openPlaza, skipTour, snap } from "./helpers";
+import { openHub, openLobby, openPlaza, skipTour, snap } from "./helpers";
 import { PLAZA_FOUNTAIN, PLAZA_GIFT } from "../../packages/shared/src/plaza";
 
 // Gift boxes worth tossing (owner, 1 Dec 2026): a heart flies to the thrower
@@ -253,3 +253,83 @@ for (const size of [
       await context.close();
     }
   });
+
+// The hint is said once the Plaza is whole on screen, not while it loads
+// under the Lobby–Plaza cover (hub-cover.ts). It used to start 3.5 s after
+// your boxes were counted, cover or no cover: on a slow start its toast
+// came up over the cover and its 4.5 s ran out before the Plaza showed
+// (main's full run, 19 Dec: no toast left to read on a slow CI runner).
+test("the gift hint waits until the Plaza is whole on screen", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    // A slow start: from the moment the Plaza's layer is in the page, no
+    // frame is drawn until the test lets them go, so it is never whole
+    // and the cover stays up.
+    await page.addInitScript(() => {
+      const w = window as any,
+        raf = window.requestAnimationFrame.bind(window),
+        held: FrameRequestCallback[] = [];
+      w.__frames = {
+        hold: false,
+        seen: false,
+        release() {
+          this.hold = false;
+          for (const cb of held.splice(0)) raf(cb);
+        },
+      };
+      window.requestAnimationFrame = (cb) =>
+        w.__frames.hold ? (held.push(cb), 0) : raf(cb);
+      new MutationObserver(() => {
+        if (w.__frames.seen || !document.querySelector(".plaza-layer")) return;
+        w.__frames.seen = w.__frames.hold = true;
+        // (The document: its root element is not there yet at this point.)
+      }).observe(document, { childList: true, subtree: true });
+    });
+    const errors = await openLobby(page);
+    await page.evaluate(() => localStorage.setItem("ea-plaza-help", "1"));
+    await page.click('#hub-scenes [data-hub-scene="plaza"]');
+    // (No frames from here: read the page, never click or wait on layout.)
+    const state = () =>
+      page.evaluate(() => {
+        const cover = document.getElementById("hub-cover");
+        return {
+          boxes: document.getElementById("pz-treats")?.textContent ?? "",
+          cover: !!cover && !cover.hidden,
+          toast: document.querySelector("#toast.show")?.textContent ?? "",
+          feed: ((window as any).__plaza?.feed() as string[] | undefined) ?? [],
+        };
+      });
+    // Your boxes are counted (the hint's old clock started here)…
+    await expect
+      .poll(async () => Number((await state()).boxes), {
+        message: "gift boxes counted under the cover",
+      })
+      .toBeGreaterThan(0);
+    // …and well past its old 3.5 s, with the cover still up, nothing is said.
+    await page.waitForTimeout(4500);
+    const loading = await state();
+    expect(loading.cover, "the cover is still up").toBe(true);
+    expect(loading.toast, "a toast over the loading cover").toBe("");
+    expect(loading.feed.join(" | ")).not.toContain("Gift boxes");
+    // The Plaza shows: now the hint, over the Plaza, not the cover.
+    await page.evaluate(() => (window as any).__frames.release());
+    await expect
+      .poll(async () => (await state()).toast, { timeout: 15_000 })
+      .toContain("Toss gift boxes to players near you");
+    const shown = await state();
+    expect(shown.cover, "the cover has gone when the hint shows").toBe(false);
+    expect(shown.feed.join(" | ")).toContain(
+      "Gift boxes: toss one for the players near you",
+    );
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
