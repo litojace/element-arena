@@ -31,6 +31,11 @@ export const story = {
   "story.line.notLooking": "It isn't looking at you anymore.",
   "story.line.formsAgain": "It lands on them. They stand, and it forms again.",
   "story.line.sitsDown": "Cragmuff sits down.",
+  "story.line.terradonBlocks": "Terradon: Mm. Got it.",
+  "story.line.wombolderRams": "Wombolder: Pillar! Mine!",
+  // A story room's seats (story/story-names.ts).
+  "story.title.ally": "Ally",
+  "story.echo.name": "{name} Echo",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here. Shh, don't wake the mountain.",
 };

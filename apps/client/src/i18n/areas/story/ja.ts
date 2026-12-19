@@ -23,6 +23,10 @@ const lines: Lines<typeof story> = {
   "story.line.formsAgain":
     "それは彼らの上に落ちた。立ち上がると、また形になる。",
   "story.line.sitsDown": "Cragmuffは座りこんだ。",
+  "story.line.terradonBlocks": "Terradon：うむ。任せよ。",
+  "story.line.wombolderRams": "Wombolder：柱！もらった！",
+  "story.title.ally": "味方",
+  "story.echo.name": "{name}のエコー",
   "story.rule.noUltimate": "ここでは必殺技なし。しーっ、山を起こさないで。",
 };
 export default lines;

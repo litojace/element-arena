@@ -26,6 +26,10 @@ const lines: Lines<typeof story> = {
   "story.line.formsAgain":
     "그게 그들 위로 떨어진다. 그들이 일어서자, 다시 생겨난다.",
   "story.line.sitsDown": "Cragmuff가 털썩 앉는다.",
+  "story.line.terradonBlocks": "Terradon: 음. 맡겨라.",
+  "story.line.wombolderRams": "Wombolder: 기둥! 내 거!",
+  "story.title.ally": "아군",
+  "story.echo.name": "{name} 에코",
   "story.rule.noUltimate": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
 };
 export default lines;

@@ -22,6 +22,10 @@ const lines: Lines<typeof story> = {
   "story.line.notLooking": "它已经不看你了。",
   "story.line.formsAgain": "它砸在他们身上。他们站起来，它又凝聚成形。",
   "story.line.sitsDown": "Cragmuff 坐了下来。",
+  "story.line.terradonBlocks": "Terradon：嗯。交给我。",
+  "story.line.wombolderRams": "Wombolder：柱子！我的！",
+  "story.title.ally": "盟友",
+  "story.echo.name": "{name}的回响",
   "story.rule.noUltimate": "本关不能用大招。嘘，别吵醒大山。",
 };
 export default lines;

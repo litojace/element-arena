@@ -11,6 +11,10 @@ export const STORY_LINES = {
   formsAgain: "It lands on them. They stand, and it forms again.",
   /** The player was in it: the stage is won. */
   sitsDown: "Cragmuff sits down.",
+  /** Terradon's Stone shell stops a charge head-on, on cue (the allies' raid tricks). */
+  terradonBlocks: "Terradon: Mm. Got it.",
+  /** Wombolder rams Cragmuff into a pillar, on cue. */
+  wombolderRams: "Wombolder: Pillar! Mine!",
 } as const;
 export type StoryLineKey = keyof typeof STORY_LINES;
 
