@@ -22,15 +22,17 @@ const pet = (skin: string) => {
     },
   };
 };
+const FRAME_MS = 16;
 const setup = (first: ReturnType<typeof pet> | null) => {
-  const state = { still: false, pet: first };
+  /** `frames`: how late each next frame comes (ms), then FRAME_MS. */
+  const state = { still: false, pet: first, frames: [] as number[] };
   const fidget = createPetFidget({
     pet: () => state.pet,
     still: () => state.still,
     setTimeout: (run, ms) => setTimeout(run, ms),
     clearTimeout: (handle) =>
       clearTimeout(handle as ReturnType<typeof setTimeout>),
-    frame: (run) => setTimeout(run, 16),
+    frame: (run) => setTimeout(run, state.frames.shift() ?? FRAME_MS),
   });
   return { state, fidget };
 };
@@ -47,11 +49,38 @@ describe("the Shop pet's fidgets", () => {
     expect(a.names.has(FIDGET_CLASS)).toBe(true);
     vi.advanceTimersByTime(FIDGET_MS);
     expect(a.names.has(FIDGET_CLASS)).toBe(false);
-    vi.advanceTimersByTime(FIDGET_EVERY_MS - FIDGET_MS);
+    // (The next one counts from the frame this one began on, then takes a
+    // frame of its own.)
+    vi.advanceTimersByTime(FIDGET_EVERY_MS - FIDGET_MS + FRAME_MS);
     expect(a.names.has(FIDGET_CLASS)).toBe(true);
     // The same pet drawn again keeps its clock (no extra fidget).
     fidget.sync();
     expect(vi.getTimerCount()).toBe(2);
+  });
+
+  // A slow device draws a newly picked skin for over a second before its
+  // next frame. The next fidget used to count from the pick, not from that
+  // frame: it cut the first fidget short and began at once, no rest at all
+  // (a CI runner's stage never stood still: pets.spec.ts, 19 Dec).
+  it("plays a fidget whole and rests after it, however late its frame came", () => {
+    const a = pet("pet-quillpup-cometking");
+    const { state, fidget } = setup(a);
+    const late = 1500;
+    state.frames = [late];
+    fidget.sync();
+    vi.advanceTimersByTime(late);
+    expect(a.names.has(FIDGET_CLASS)).toBe(true);
+    // Whole: still fidgeting just before its end…
+    vi.advanceTimersByTime(FIDGET_MS - 1);
+    expect(a.names.has(FIDGET_CLASS)).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(a.names.has(FIDGET_CLASS)).toBe(false);
+    // …then at rest for all of the time between two fidgets…
+    vi.advanceTimersByTime(FIDGET_EVERY_MS - FIDGET_MS - 1);
+    expect(a.names.has(FIDGET_CLASS)).toBe(false);
+    // …and off again.
+    vi.advanceTimersByTime(1 + FRAME_MS);
+    expect(a.names.has(FIDGET_CLASS)).toBe(true);
   });
 
   it("starts over for another skin, and stops without a pet", () => {
