@@ -838,7 +838,7 @@
   function render(i, { quiet = false } = {}) {
     current = (i + data.length) % data.length;
     const c = data[current];
-    dialog.style.setProperty("--el", `var(--el-${c.element.toLowerCase()})`);
+    dialog.style.setProperty("--el", `var(--el-${c.elementId})`);
     $("#champ-big").textContent = c.name;
     $("#champ-el").textContent = c.element;
     $("#champ-name").textContent = c.name;
