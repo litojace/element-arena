@@ -1,8 +1,8 @@
 /**
  * Everything a comic draws, made when it opens: the cast's still pictures
  * and, with motion on, the rig game that plays the panel being read
- * (comic-rig-game.ts), and each ground panel's backdrop layers
- * (comic-backdrops.ts). The screen (comic-screen.ts) asks it for pictures
+ * (comic-rig-game.ts), and each ground panel's backdrop pictures,
+ * downloaded and decoded (comic-backdrops.ts). The screen (comic-screen.ts) asks it for pictures
  * and tells it which panel plays.
  *
  * Low graphics plays no live rigs: panels hold their stills. Reduce motion
@@ -20,7 +20,12 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { ComicRigGame } from "./comic-rig-game";
-import { paintLayers, rgbOf, type LayerName } from "./comic-backdrops";
+import {
+  LAYER_DEPTH,
+  layerPieces,
+  loadBackdrops,
+  type LayerName,
+} from "./comic-backdrops";
 import { finalMood } from "./comic-timing";
 import type {
   Comic,
@@ -34,9 +39,6 @@ export interface ComicYou {
   champion: CharacterId;
   skin: SkinLook | null;
 }
-
-/** Most canvas pixels per CSS pixel for a backdrop layer. */
-const LAYER_DENSITY = 2;
 
 /** Each actor as a pose order: "you" becomes your champion and skin. */
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
@@ -57,6 +59,7 @@ export class ComicStage {
     private readonly you: ComicYou,
     private readonly stills: Map<string, PaintedPose>,
     private readonly rigs: ComicRigGame | undefined,
+    private readonly scenery: ReadonlyMap<string, HTMLImageElement>,
   ) {}
 
   /** Whether panels play their live rigs. */
@@ -70,10 +73,15 @@ export class ComicStage {
   }
 
   /**
-   * Paint the cast (and keep the rig game for motion). A cast that fails
-   * to paint leaves the words to read without their pictures.
+   * Paint the cast (and keep the rig game for motion) and load the
+   * backdrops' pictures, together. A cast that fails to paint leaves the
+   * words to read without their pictures; a backdrop that fails to load
+   * leaves its panel's paper.
    */
   static async open(comic: Comic, you: ComicYou) {
+    const scenery = loadBackdrops(
+      comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+    );
     const orders = comic.pages.flatMap((p) =>
       p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
     );
@@ -96,7 +104,7 @@ export class ComicStage {
         `comic ${comic.id}: the cast didn't paint (${you.champion}, ${you.skin?.skin ?? "own look"}): ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    return new ComicStage(you, stills, rigs);
+    return new ComicStage(you, stills, rigs, await scenery);
   }
 
   /** An actor's still picture, if it painted. */
@@ -105,37 +113,17 @@ export class ComicStage {
   }
 
   /**
-   * Paint each panel's backdrop layers at its size, once (the comic laid
-   * out, every page measured: story.css keeps hidden pages in place).
+   * Put each panel's painted backdrop pictures in its layers, once the
+   * comic is built (decoded already: nothing is fetched while it plays).
    */
   paintBackdrops(root: HTMLElement) {
-    const style = getComputedStyle(root);
-    const token = (name: string, fallback: string) =>
-      rgbOf(style.getPropertyValue(name).trim() || fallback);
-    const colours = {
-      el: token("--el", "#c8955a"),
-      paper: token("--paper", "#f4ead5"),
-      ink: token("--ink", "#0d0d0f"),
-      sun: token("--gold", "#ffd65b"),
-    };
-    const density = Math.min(LAYER_DENSITY, window.devicePixelRatio || 1);
-    root.querySelectorAll<HTMLElement>(".sc-panel").forEach((panel, i) => {
+    root.querySelectorAll<HTMLElement>(".sc-panel").forEach((panel) => {
       const backdrop = panel.dataset.backdrop as ComicBackdrop | undefined;
-      const w = panel.clientWidth * density,
-        h = panel.clientHeight * density;
-      if (!backdrop || !w || !h) return;
-      const clear = (panel.dataset.clear ?? "")
-        .split(",")
-        .filter(Boolean)
-        .map(Number);
-      const layers = paintLayers(backdrop, w, h, colours, i + 1, clear);
-      for (const [name, canvas] of Object.entries(layers) as [
-        LayerName,
-        HTMLCanvasElement,
-      ][]) {
-        canvas.setAttribute("aria-hidden", "true");
-        panel.querySelector(`.sc-layer.is-${name}`)?.replaceChildren(canvas);
-      }
+      if (!backdrop) return;
+      for (const name of Object.keys(LAYER_DEPTH) as LayerName[])
+        panel
+          .querySelector(`.sc-layer.is-${name}`)
+          ?.replaceChildren(...layerPieces(backdrop, name, this.scenery));
     });
   }
 
