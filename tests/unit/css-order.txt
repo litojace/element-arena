@@ -24,6 +24,7 @@ screens/profile.css
 screens/match-history.css
 screens/ranks.css
 screens/friends.css
+auth/email-sent.css
 ui/tokens.css
 style.css
 ui/components.css

@@ -4,17 +4,41 @@ Branded HTML for the emails Supabase Auth sends (through Resend, from
 `TussleTails <noreply@mail.tussletails.com>`; `noreply@mail.elementarenausa.com` before 3 Dec 2026). Supabase does not read these
 files: paste each one into **Supabase → Authentication → Emails → Templates**.
 
-| Template in Supabase | Subject | File |
-|---|---|---|
-| Confirm signup | `Confirm your TussleTails account` | `confirm-signup.html` |
-| Reset password | `Reset your TussleTails password` | `reset-password.html` |
-| Change email address | `Confirm your new TussleTails email` | `change-email.html` |
-| Reauthentication | `Your TussleTails verification code` | `reauthentication.html` |
+| Template in Supabase | Subject                              | File                    |
+| -------------------- | ------------------------------------ | ----------------------- |
+| Confirm signup       | `Confirm your TussleTails account`   | `confirm-signup.html`   |
+| Reset password       | `Reset your TussleTails password`    | `reset-password.html`   |
+| Change email address | `Confirm your new TussleTails email` | `change-email.html`     |
+| Reauthentication     | `Your TussleTails verification code` | `reauthentication.html` |
 
-- `{{ .ConfirmationURL }}` and `{{ .Email }}` are Supabase template variables;
-  keep them as they are. `change-email.html` also uses `{{ .NewEmail }}`, and
+- **The links go straight to the game** (since 19 Dec 2026), not through
+  `{{ .ConfirmationURL }}` (Supabase's own `…supabase.co/auth/v1/verify`
+  address, which then redirects):
+
+  | Template             | Link                                                                                       |
+  | -------------------- | ------------------------------------------------------------------------------------------ |
+  | Confirm signup       | `{{ .SiteURL }}/?auth=email-confirmed&amp;token_hash={{ .TokenHash }}&amp;type=email`      |
+  | Reset password       | `{{ .SiteURL }}/?auth=reset-password&amp;token_hash={{ .TokenHash }}&amp;type=recovery`    |
+  | Change email address | `{{ .SiteURL }}/?auth=email-changed&amp;token_hash={{ .TokenHash }}&amp;type=email_change` |
+
+  Why: iOS opens the app for a link only when the address tapped is on
+  `play.tussletails.com` (Universal Links, `docs/ios-app.md`), never after a
+  redirect from another host. The game spends the token itself
+  (`verifyOtp`, `apps/client/src/auth/email-link.ts`): in the app, or in a
+  browser on the email-link page (`auth/landing.ts`), which works in any
+  browser because nothing waits on the browser that asked. A mail scanner
+  that only fetches the page doesn't spend it, and a reset token is spent
+  only when the new password is saved. `{{ .SiteURL }}` is the Site URL in
+  Authentication → URL Configuration (`https://play.tussletails.com`).
+  Links in mails sent before the new templates were pasted still work
+  (the page reads both).
+  `tests/unit/email-templates.test.ts` renders each link and checks the
+  game reads it as its step.
+
+- `{{ .Email }}` is a Supabase template variable; keep it as it is.
+  `change-email.html` also uses `{{ .NewEmail }}`, and
   `reauthentication.html` uses `{{ .Token }}`. No variable goes into an image
-  URL or a query string we write.
+  URL, and only `{{ .TokenHash }}` (hex Supabase makes) into a query string.
 - **Change email address:** with **Secure email change** on (Authentication →
   Providers → Email), Supabase sends this one to both the old and the new
   address; the change happens only once it is confirmed. It shows
@@ -24,7 +48,7 @@ files: paste each one into **Supabase → Authentication → Emails → Template
   or a password change on a session older than 24 hours when **Secure
   password change** is on. It says never to share the code.
   Replace Supabase's default subject (`{{ .Token }} is your verification
-  code`) with the one in the table: a code in the subject shows on lock
+code`) with the one in the table: a code in the subject shows on lock
   screens and in notification previews.
 - Images load from the live site: `/icons/arena-192.png` and
   `/email/hero.jpg` (in `apps/client/public`). **Deploy them before pasting
