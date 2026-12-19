@@ -162,8 +162,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   });
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
-  // Where its actors stand: the backdrop keeps its trees clear of them.
-  figure.dataset.clear = panel.actors.map((a) => a.spot.x / 100).join(",");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);

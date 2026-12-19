@@ -173,7 +173,6 @@
   position: absolute;
   inset: 0;
 }
-:root[data-ui="poster"] .story-comic .sc-layer > canvas,
 :root[data-ui="poster"] .story-comic .sc-live {
   position: absolute;
   inset: 0;
