@@ -1,0 +1,103 @@
+/**
+ * The rooms a story stage's duel, team fight or free-for-all runs in
+ * (docs/story/04-systems.md, section 3): the game's own match room and
+ * arcade room, each with the stage's run beside it. What a story room
+ * changes, and nothing else:
+ *
+ * - its court is the stage's, every match (`fixedCourt`), with the
+ *   court's hazards and walls as in any PvP match;
+ * - first to the row's rounds;
+ * - no ultimate charge on a "no ultimate" stage (the meter never fills);
+ * - the ally rule (allies.ts): an ally deals part of its damage, bots
+ *   pick it less, and a dizzy ally stands up (story-run.ts);
+ * - Crown Hill's bots go for the circle (no bot does on main);
+ * - after each tick the run counts what happened (story-run.ts).
+ */
+import { STORY_ALLY } from "../../../../packages/shared/src/story/allies.js";
+import {
+  normalize,
+  type Ability,
+  type Fighter,
+  type Input,
+} from "../../../../packages/shared/src/index.js";
+import { ArcadeArena } from "../arcade.js";
+import { Arena } from "../simulation.js";
+import type { StoryRun } from "./story-run.js";
+
+// A mixin's base takes any constructor arguments (TypeScript's rule).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ArenaClass = new (...args: any[]) => Arena;
+
+/** The story stage's changes, on top of a room class. */
+function storyRoom<TBase extends ArenaClass>(Base: TBase) {
+  return class StoryRoom extends Base {
+    /** The stage being fought here: set by the room's factory before it starts. */
+    story!: StoryRun;
+    override get roundsToWin() {
+      return this.story.start.plan.rounds ?? super.roundsToWin;
+    }
+    override chargeUlt(p: Fighter, amount: number) {
+      if (this.story.start.plan.noUltimate) return;
+      super.chargeUlt(p, amount);
+    }
+    override damage(
+      target: Fighter,
+      amount: number,
+      owner: string,
+      ability?: Ability,
+    ) {
+      const fromAlly =
+        owner !== target.id && this.story.allyIds.includes(owner);
+      super.damage(
+        target,
+        fromAlly ? amount * STORY_ALLY.damage : amount,
+        owner,
+        ability,
+      );
+    }
+    override botTargetWeight(p: Fighter) {
+      return this.story.allyIds.includes(p.id) ? STORY_ALLY.targetWeight : 1;
+    }
+    override botInput(bot: Fighter, input: Input) {
+      const given = super.botInput(bot, input);
+      // Crown Hill: the stage's bots go for the circle and hold it.
+      if (!this.rule("crown") || this.arcade?.id === "crown-chase")
+        return given;
+      const h = this.crownZone;
+      const inside = Math.hypot(bot.x - h.x, bot.y - h.y) < h.radius * 0.6;
+      const d = normalize(h.x - bot.x, h.y - bot.y);
+      given.dx = inside ? 0 : d.x;
+      given.dy = inside ? 0 : d.y;
+      return given;
+    }
+    override tick(dt?: number) {
+      super.tick(dt);
+      this.story.observe(this);
+    }
+  };
+}
+
+/** A duel, team fight or free-for-all on the stage's own court. */
+export class StoryArena extends storyRoom(Arena) {
+  override start() {
+    this.fixedCourt = this.story.start.plan.court;
+    super.start();
+  }
+}
+
+/** An arcade rule (rockfall, …) on the stage's court, with only the stage's rules. */
+export class StoryArcadeArena extends storyRoom(ArcadeArena) {
+  override meteorStrike(p: Fighter) {
+    const run = this.story;
+    if (p.id === run.start.playerId) run.facts.hazardHits++;
+    else if (run.foeIds.has(p.id)) run.facts.hazardOnFoes++;
+    super.meteorStrike(p);
+  }
+}
+
+/** The story stage fought in this room, if it is a story room. */
+export function storyRunOf(arena: Arena): StoryRun | undefined {
+  return arena instanceof StoryArena || arena instanceof StoryArcadeArena
+    ? arena.story
+    : undefined;
+}

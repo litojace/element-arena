@@ -1,0 +1,376 @@
+import { afterEach, expect, it } from "vitest";
+import { io, type Socket } from "socket.io-client";
+import { createArenaServer } from "../../apps/server/src/server";
+import {
+  StoryArcadeArena,
+  StoryArena,
+} from "../../apps/server/src/story/story-arena";
+import type { StoryStore } from "../../apps/server/src/story/store";
+import { fakeAccounts } from "../helpers/accounts";
+import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
+import { RULES, maxHealth, type Reply } from "../../packages/shared/src/index";
+import { STORY_ALLY } from "../../packages/shared/src/story/allies";
+import type { StoryProgress } from "../../packages/shared/src/story/progress";
+import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards";
+import type { Arena } from "../../apps/server/src/simulation";
+
+// A story stage's room on the game server (apps/server/src/story/,
+// handlers/story.ts), through real sockets: only behind the switch, only a
+// stage the player's saved progress has open, one room per account, and a
+// result the room decides from its own fight. The client sends a stage, a
+// fighter and a name, never a result or stars. That each reward is paid
+// once is the database's (story-storage.test.ts).
+let server: ReturnType<typeof createArenaServer> | undefined;
+const clients: Socket[] = [];
+afterEach(async () => {
+  for (const c of clients.splice(0)) c.disconnect();
+  await server?.close();
+  server = undefined;
+});
+
+const cleared = (...ids: string[]): StoryProgress => ({
+  stages: ids.map((id) => ({
+    id,
+    stars: 1,
+    bestSeconds: 60,
+    clears: 1,
+    encore: false,
+  })),
+  claims: [],
+});
+
+async function start(
+  progress: StoryProgress = cleared(),
+  enabled = true,
+  record: StoryStore["recordStage"] | undefined = undefined,
+) {
+  const accounts = fakeAccounts();
+  const receipts: StoryStageReceipt[] = [];
+  const activity: unknown[] = [];
+  accounts.provider.recordActivity = async (r) => void activity.push(r);
+  const store: StoryStore = {
+    async progressOf() {
+      return progress;
+    },
+    recordStage:
+      record ??
+      (async (receipt) => {
+        receipts.push(receipt);
+        return {
+          stars: receipt.stars,
+          added: receipt.stars,
+          encore: false,
+          paid: [receipt.firstClear],
+        };
+      }),
+  };
+  const logs: [string, Record<string, unknown>][] = [];
+  server = createArenaServer({
+    accounts: accounts.provider,
+    autoTick: false,
+    connectionLog: (event, details) => logs.push([event, details]),
+    story: {
+      enabled,
+      releases: [{ chapter: "c1", released: true }],
+      store,
+    },
+  });
+  await new Promise<void>((resolve) =>
+    server!.http.listen(0, "127.0.0.1", resolve),
+  );
+  const address = server.http.address();
+  if (!address || typeof address === "string") throw Error("No address");
+  const url = `http://127.0.0.1:${address.port}`;
+  const connect = async () => {
+    const { token } = accounts.add(false);
+    const socket = io(url, {
+      auth: { accessToken: token },
+      transports: ["websocket"],
+      reconnection: false,
+    });
+    clients.push(socket);
+    await new Promise<void>((resolve, reject) => {
+      socket.once("connect", resolve);
+      socket.once("connect_error", reject);
+    });
+    return socket;
+  };
+  return { server, connect, receipts, activity, logs };
+}
+
+const emit = (socket: Socket, event: string, data: unknown = {}) =>
+  new Promise<Reply>((resolve, reject) =>
+    socket
+      .timeout(4000)
+      .emit(event, data, (error: Error | null, value: Reply) =>
+        error ? reject(error) : resolve(value),
+      ),
+  );
+const play = (socket: Socket, stageId: string, extra: object = {}) =>
+  emit(socket, "story-stage", {
+    stageId,
+    character: "terradon",
+    name: "Ana",
+    content: 1,
+    ...extra,
+  });
+
+/** Start a stage and read its briefing, as the game does: the fight's countdown begins. */
+async function begin(socket: Socket, stageId: string) {
+  const reply = await play(socket, stageId);
+  expect(reply).toMatchObject({ ok: true });
+  expect(await emit(socket, "instructions-ready")).toMatchObject({ ok: true });
+  return server!.rooms.get(reply.code!)!;
+}
+/** Step the server until `done`, at most `seconds` of game time. */
+function until(done: () => boolean, seconds = 120) {
+  for (let i = 0; i < seconds * RULES.tick && !done(); i++) server!.step();
+  expect(done()).toBe(true);
+}
+const me = (a: Arena) => a.players.find((p) => !a.bots.has(p.id))!;
+const foes = (a: Arena) =>
+  a.players.filter((p) => a.bots.has(p.id) && a.teamOf(p) !== a.teamOf(me(a)));
+/** Win each round by knocking every foe out as soon as it starts. */
+function winOut(a: Arena) {
+  until(() => {
+    if (a.phase === "playing")
+      for (const f of foes(a)) if (f.hp > 0) a.damage(f, 99999, me(a).id);
+    return a.phase === "finished";
+  });
+}
+
+it("answers nothing while story mode is off", async () => {
+  const s = await start(cleared(), false);
+  const socket = await s.connect();
+  expect(await play(socket, "c1-t1")).toMatchObject({
+    ok: false,
+    error: "Story mode isn't open yet.",
+  });
+  expect(s.server.rooms.size).toBe(0);
+});
+
+it("starts the first stage in its own room: its court, rounds, foe and level", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  const reply = await play(socket, "c1-t1");
+  expect(reply.ok).toBe(true);
+  const a = s.server.rooms.get(reply.code!)!;
+  expect(a).toBeInstanceOf(StoryArena);
+  expect(a.mode).toBe("duel");
+  expect(a.arenaId).toBe("sandstorm-canyon");
+  expect(a.roundsToWin).toBe(2);
+  expect([...a.mutators]).toEqual([]);
+  expect(me(a).character).toBe("terradon");
+  expect(foes(a).map((f) => f.character)).toEqual(["wombolder"]);
+  expect([...a.bots.values()].map((b) => b.difficulty)).toEqual(["easy"]);
+});
+
+it("refuses a stage the player hasn't opened, an app too old, and stages not built yet", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2"));
+  const socket = await s.connect();
+  expect(await play(socket, "c1-t4")).toMatchObject({
+    ok: false,
+    error: "Clear the stages before this one first.",
+  });
+  expect(await play(socket, "c1-t1", { content: 0 })).toMatchObject({
+    ok: false,
+    error: "Update the app to play this story stage.",
+  });
+  expect(await play(socket, "c1-t1", { encore: true })).toMatchObject({
+    ok: false,
+    error: "Win all three stars first to play the Encore.",
+  });
+  // Waves (a Spire room) come in their own change.
+  expect(await play(socket, "c1-t3")).toMatchObject({
+    ok: false,
+    error: "This story stage isn't ready to play yet.",
+  });
+  expect(s.server.rooms.size).toBe(0);
+});
+
+it("takes no result or stars from the client", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  expect(await play(socket, "c1-t1", { stars: 7 })).toMatchObject({
+    ok: false,
+  });
+  expect(await play(socket, "c1-t1", { won: true })).toMatchObject({
+    ok: false,
+  });
+  expect(s.server.rooms.size).toBe(0);
+  expect(s.receipts).toEqual([]);
+});
+
+it("runs one stage at a time per account", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  // Both sent before either is answered: only one room opens.
+  const [one, two] = await Promise.all([
+    play(socket, "c1-t1"),
+    play(socket, "c1-t1"),
+  ]);
+  expect([one.ok, two.ok].sort()).toEqual([false, true]);
+  expect(s.server.rooms.size).toBe(1);
+  expect(await play(socket, "c1-t1")).toMatchObject({
+    ok: false,
+    error: "Leave your current room first.",
+  });
+});
+
+it("saves a win with the stars its fight earned, and files no match", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  const results: unknown[] = [];
+  socket.on("story-result", (r) => results.push(r));
+  const a = await begin(socket, "c1-t1");
+  winOut(a);
+  await expect.poll(() => s.receipts.length).toBe(1);
+  // Full health every round (★2), no ultimate landed (no ★3).
+  expect(s.receipts[0]).toMatchObject({
+    accountId: expect.any(String),
+    stageId: "c1-t1",
+    chapterId: "c1",
+    stars: 0b011,
+    champion: "terradon",
+    encore: false,
+    firstClear: { ref: "stage:c1-t1" },
+  });
+  expect(s.receipts[0].seconds).toBeGreaterThan(0);
+  await expect.poll(() => results.length).toBe(1);
+  expect(results[0]).toMatchObject({
+    stageId: "c1-t1",
+    status: "saved",
+    stars: 0b011,
+    recorded: { paid: [{ ref: "stage:c1-t1" }] },
+  });
+  // Saved once, however many ticks follow; never filed as a bot match.
+  for (let i = 0; i < 60; i++) s.server.step();
+  await new Promise((r) => setTimeout(r, 50));
+  expect(s.receipts.length).toBe(1);
+  expect(s.activity).toEqual([]);
+  expect(await emit(socket, "rematch")).toMatchObject({
+    ok: false,
+    error: "Play the stage again from the story.",
+  });
+});
+
+it("saves nothing for a loss, and says so", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  const results: { status: string }[] = [];
+  socket.on("story-result", (r) => results.push(r));
+  const a = await begin(socket, "c1-t1");
+  until(() => {
+    if (a.phase === "playing" && me(a).hp > 0)
+      a.damage(me(a), 99999, foes(a)[0].id);
+    return a.phase === "finished";
+  });
+  await expect.poll(() => results.length).toBe(1);
+  expect(results[0]).toMatchObject({ status: "lost", stars: 0 });
+  expect(s.receipts).toEqual([]);
+});
+
+it("tells the player when a win couldn't be saved, and logs the stage", async () => {
+  const s = await start(cleared(), true, async () => {
+    throw new Error("database away");
+  });
+  const socket = await s.connect();
+  const results: { status: string }[] = [];
+  socket.on("story-result", (r) => results.push(r));
+  const a = await begin(socket, "c1-t1");
+  winOut(a);
+  await expect.poll(() => results.length).toBe(1);
+  expect(results[0].status).toBe("unavailable");
+  const line = s.logs.find(([e]) => e === "arena-story-unsaved")!;
+  expect(line[1]).toMatchObject({ stage: "c1-t1", error: "database away" });
+  expect(JSON.stringify(line[1])).not.toContain("00000000-0000-4000");
+});
+
+it("seats the ally beside the player at the ally rule", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2", "c1-t3"));
+  const socket = await s.connect();
+  const a = await begin(socket, "c1-t4");
+  expect(a.mode).toBe("teams");
+  const ally = a.players.find(
+    (p) => p.character === "terradon" && a.bots.has(p.id),
+  )!;
+  expect(a.teamOf(ally)).toBe(a.teamOf(me(a)));
+  expect(
+    foes(a)
+      .map((f) => f.character)
+      .sort(),
+  ).toEqual(["pangrove", "wombolder"]);
+  expect(foes(a).every((f) => f.echo)).toBe(true);
+  // Picked less by the foes; deals half.
+  expect(a.botTargetWeight(ally)).toBe(STORY_ALLY.targetWeight);
+  expect(a.botTargetWeight(me(a))).toBe(1);
+  until(() => a.phase === "playing");
+  const foe = foes(a)[0];
+  const before = foe.hp;
+  a.damage(foe, 100, ally.id);
+  const fromAlly = before - foe.hp;
+  foe.hp = before;
+  a.damage(foe, 100, me(a).id);
+  expect(fromAlly).toBeCloseTo((before - foe.hp) * STORY_ALLY.damage, 5);
+  // Down: dizzy for its spell, then up at half health; a down for the stars.
+  foe.hp = before;
+  a.damage(ally, 99999, foe.id);
+  expect(ally.hp).toBe(0);
+  server!.step();
+  const downAt = a.time;
+  until(() => ally.hp > 0, STORY_ALLY.dizzySeconds + 1);
+  expect(a.time - downAt).toBeGreaterThanOrEqual(
+    STORY_ALLY.dizzySeconds - 0.05,
+  );
+  expect(a.phase).toBe("playing");
+  expect(ally.hp).toBeCloseTo(
+    maxHealth(ally.character, a.mode, a.players.length) * STORY_ALLY.standsAt,
+  );
+  expect((a as StoryArena).story.facts.allyDowns).toEqual({ terradon: 1 });
+});
+
+it("keeps the ultimate meter empty on a no-ultimate stage", async () => {
+  const s = await start(cleared("c1-t1"));
+  const socket = await s.connect();
+  const a = await begin(socket, "c1-t2");
+  expect(a.mode).toBe("ffa");
+  expect(a.players.length).toBe(4);
+  until(() => a.phase === "playing");
+  a.chargeUlt(me(a), 1000);
+  a.damage(foes(a)[0], 300, me(a).id);
+  expect(me(a).ult ?? 0).toBe(0);
+  // Three Echoes knocked out by the player: the round counts them (★3).
+  for (const f of foes(a)) a.damage(f, 99999, me(a).id);
+  until(() => a.phase !== "playing", 2);
+  expect((a as StoryArena).story.facts.rounds[0]).toMatchObject({
+    won: true,
+    foes: 3,
+    kosByPlayer: 3,
+  });
+});
+
+it("plays rockfall on the stage's court with only the stage's rules, and counts the rocks", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4"));
+  const socket = await s.connect();
+  const a = await begin(socket, "c1-t5");
+  expect(a).toBeInstanceOf(StoryArcadeArena);
+  expect(a.arenaId).toBe("sandstorm-canyon");
+  // Not the weekly event's Quick match and Orb rain: first to the row's two.
+  expect(ARCADE_EVENTS["meteor-mayhem"].mutators).toContain("quick");
+  expect([...a.mutators]).toEqual([]);
+  expect(a.roundsToWin).toBe(2);
+  // The canyon's own court is sent, as in a PvP match.
+  expect(a.snapshot().court).toBeDefined();
+  const run = (a as StoryArcadeArena).story;
+  until(() => a.phase === "playing");
+  (a as StoryArcadeArena).meteorStrike(me(a));
+  (a as StoryArcadeArena).meteorStrike(foes(a)[0]);
+  (a as StoryArcadeArena).meteorStrike(foes(a)[1]);
+  expect(run.facts.hazardHits).toBe(1);
+  expect(run.facts.hazardOnFoes).toBe(2);
+  // Meteors fall inside the court's box.
+  until(() => (a.arcade?.meteors?.length ?? 0) > 0, 10);
+  for (const m of a.arcade!.meteors!)
+    if (m.x !== me(a).x)
+      expect(m.x >= 250 && m.x <= 1350 && m.y >= 180 && m.y <= 720).toBe(true);
+});

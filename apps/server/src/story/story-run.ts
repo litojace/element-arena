@@ -1,0 +1,217 @@
+/**
+ * One story stage being fought: who plays it, what its room counts, and
+ * the ally rule's dizzy spells (docs/story/04-systems.md, sections 3 and
+ * 3a). The room calls `observe` after every tick; the facts it fills are
+ * all the server's own (the simulation's state and events), and they
+ * become the stage's stars once the room is finished (fight-facts.ts).
+ * Nothing a client sends reaches them.
+ */
+import {
+  CHARACTERS,
+  ULT_SLOT,
+  maxHealth,
+  type Fighter,
+} from "../../../../packages/shared/src/index.js";
+import { STORY_ALLY } from "../../../../packages/shared/src/story/allies.js";
+import {
+  freshFightFacts,
+  judgeStars,
+  type StoryFightFacts,
+  type StoryRoundFacts,
+} from "../../../../packages/shared/src/story/fight-facts.js";
+import type { StoryStageRecorded } from "../../../../packages/shared/src/story/rewards.js";
+import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
+import type {
+  StoryChapter,
+  StoryStage,
+} from "../../../../packages/shared/src/story/types.js";
+import type { Arena } from "../simulation.js";
+
+/** Who fights a stage, and in which room. */
+export interface StoryRunStart {
+  accountId: string;
+  /** The player's fighter id in the room. */
+  playerId: string;
+  chapter: StoryChapter;
+  stage: StoryStage;
+  plan: StoryRoomPlan;
+}
+
+/**
+ * Where the stage's result stands: fighting; lost (nothing is saved); won
+ * and waiting to be saved, being saved, saved (with what the database
+ * paid), or not saved.
+ */
+export type StoryRunStatus =
+  "fighting" | "lost" | "won" | "saving" | "saved" | "unavailable";
+
+export class StoryRun {
+  readonly facts: StoryFightFacts;
+  status: StoryRunStatus = "fighting";
+  /** The star bits the fight earned (0 until it is won). */
+  stars = 0;
+  /** What the database answered for a saved win. */
+  recorded?: StoryStageRecorded;
+  /** The player's game has been told the result. */
+  told = false;
+  /** The allies' fighter ids, in the plan's order. */
+  readonly allyIds: string[] = [];
+  readonly foeIds = new Set<string>();
+  private lastEvent = 0;
+  private lastPhase = "";
+  private round: StoryRoundFacts | null = null;
+  private readonly standing = new Map<string, boolean>();
+  private readonly dizzySince = new Map<string, number>();
+  /** Casts of each fighter's ultimate that hit someone. */
+  private readonly landed = new Map<string, number>();
+
+  constructor(readonly start: StoryRunStart) {
+    this.facts = freshFightFacts("voltkit");
+  }
+
+  /** The player's fighter in the room. */
+  player(arena: Arena) {
+    return arena.players.find((p) => p.id === this.start.playerId);
+  }
+
+  /** Count what the last tick did. Called after every tick of the room. */
+  observe(arena: Arena) {
+    const me = this.player(arena);
+    if (!me || this.status !== "fighting") return;
+    const phase = arena.phase;
+    // The tick that ends a round ends it out of "playing": what it did
+    // still counts (the knockout that ended it, the health it left).
+    const fought = phase === "playing" || this.lastPhase === "playing";
+    if (phase === "playing" && !this.round) this.round = this.newRound();
+    this.readEvents(arena, me);
+    if (fought && this.round) {
+      const share = Math.max(0, me.hp) / this.full(arena, me);
+      this.round.lowest = Math.min(this.round.lowest, share);
+    }
+    for (const p of [me, ...this.allies(arena)])
+      this.countDown(arena, p, fought);
+    if (phase === "playing") this.standUpAllies(arena);
+    if (
+      this.round &&
+      this.lastPhase === "playing" &&
+      (phase === "intermission" || phase === "finished")
+    )
+      this.closeRound(arena, me);
+    this.lastPhase = phase;
+    if (phase === "finished") this.finish(arena, me);
+  }
+
+  private newRound(): StoryRoundFacts {
+    return {
+      won: false,
+      healthLeft: 1,
+      lowest: 1,
+      kosByPlayer: 0,
+      foes: this.foeIds.size,
+      onCircle: false,
+      playerUltimates: 0,
+      allyUltimates: this.allyIds.map(() => 0),
+    };
+  }
+
+  private allies(arena: Arena) {
+    return arena.players.filter((p) => this.allyIds.includes(p.id));
+  }
+
+  private full(arena: Arena, p: Fighter) {
+    return maxHealth(p.character, arena.mode, arena.players.length);
+  }
+
+  /** Knockouts and landed ultimates, from the room's own events. */
+  private readEvents(arena: Arena, me: Fighter) {
+    for (const e of arena.events) {
+      if (e.id <= this.lastEvent) continue;
+      this.lastEvent = e.id;
+      if (e.kind !== "hit" || !e.source) continue;
+      const source = arena.players.find((p) => p.id === e.source);
+      if (!source) continue;
+      if (e.ko && source.id === me.id && e.target && this.foeIds.has(e.target))
+        this.round && this.round.kosByPlayer++;
+      const ult = arena.kit(source).skills[ULT_SLOT]?.id;
+      if (!ult || e.abilityId !== ult) continue;
+      // One landed ultimate per cast, however many it hit.
+      const casts = source.stats.ults ?? 0;
+      if ((this.landed.get(source.id) ?? 0) >= casts) continue;
+      this.landed.set(source.id, (this.landed.get(source.id) ?? 0) + 1);
+      if (source.id === me.id) {
+        this.facts.ultimatesLanded++;
+        if (this.round) this.round.playerUltimates++;
+      } else {
+        const i = this.allyIds.indexOf(source.id);
+        if (i >= 0 && this.round) this.round.allyUltimates[i]++;
+      }
+    }
+  }
+
+  /** A fighter of the player's side going down: a down, or an ally's dizzy spell. */
+  private countDown(arena: Arena, p: Fighter, fought: boolean) {
+    const up = p.hp > 0;
+    const was = this.standing.get(p.id) ?? true;
+    this.standing.set(p.id, up);
+    if (up) {
+      this.dizzySince.delete(p.id);
+      return;
+    }
+    if (!was || !fought) return;
+    if (p.id === this.start.playerId) this.facts.downs++;
+    else {
+      const champion = p.character;
+      this.facts.allyDowns[champion] =
+        (this.facts.allyDowns[champion] ?? 0) + 1;
+      this.dizzySince.set(p.id, arena.time);
+    }
+  }
+
+  /** The ally rule: a dizzy ally stands up after its spell, at part of its health. */
+  private standUpAllies(arena: Arena) {
+    for (const p of this.allies(arena)) {
+      const since = this.dizzySince.get(p.id);
+      if (since === undefined || p.out) continue;
+      if (arena.time - since < STORY_ALLY.dizzySeconds) continue;
+      this.dizzySince.delete(p.id);
+      p.hp = this.full(arena, p) * STORY_ALLY.standsAt;
+      p.statuses = [];
+      this.standing.set(p.id, true);
+      arena.event("heal", p, 0x7dffb0, Math.round(p.hp), p.id);
+    }
+  }
+
+  private closeRound(arena: Arena, me: Fighter) {
+    const round = this.round!;
+    const side = arena.teamOf(me);
+    round.won = arena.roundWinnerTeam === side;
+    round.healthLeft = Math.max(0, me.hp) / this.full(arena, me);
+    round.onCircle =
+      round.won &&
+      arena.rule("crown") &&
+      (arena.crown[side] ?? 0) >= arena.crownZone.holdSeconds;
+    this.facts.rounds.push(round);
+    this.round = null;
+  }
+
+  /** The room is finished: the facts are whole, and the stars follow. */
+  private finish(arena: Arena, me: Fighter) {
+    const f = this.facts;
+    f.champion = me.character;
+    f.won =
+      arena.winnerTeam !== null &&
+      arena.winnerTeam !== undefined &&
+      arena.winnerTeam === arena.teamOf(me) &&
+      !me.out;
+    f.seconds = Math.max(0.001, Math.round(arena.playTime * 1000) / 1000);
+    f.ultimatesCast = me.stats.ults ?? 0;
+    this.stars = judgeStars(this.start.stage.goals, f);
+    this.status = f.won ? "won" : "lost";
+  }
+}
+
+/** A fighter's display name in a story room: its champion's, an Echo's. */
+export const storyFighterName = (
+  champion: Fighter["character"],
+  echo: boolean,
+) => `${CHARACTERS[champion].name}${echo ? " Echo" : ""}`;
