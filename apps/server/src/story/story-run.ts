@@ -241,8 +241,9 @@ export class StoryRun {
     if (arena instanceof RaidArena) {
       // A Spire elite's only raid attack is the move it borrowed.
       f.borrowedHits = arena.attackHits[me.id] ?? 0;
-      // A Keeper's charges baited into a pillar.
-      f.pillars = arena.chargeBaits;
+      // The Keeper's charges the player baited into a pillar (the allies
+      // bait their own: the star is the player's).
+      f.pillars = arena.raid.contributions?.[me.id]?.pillars ?? 0;
     }
     this.stars = judgeStars(this.start.stage.goals, f);
     this.status = f.won ? "won" : "lost";

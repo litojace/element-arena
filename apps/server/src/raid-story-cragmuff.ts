@@ -23,7 +23,12 @@ import {
   type Input,
 } from "../../../packages/shared/src/index.js";
 import { GRUMBLECRAG } from "../../../packages/shared/src/raid.js";
-import type { RaidStoryContext, RaidStoryPhase } from "./raid-story.js";
+import { raidChargeKind } from "./raid-ai.js";
+import type {
+  RaidStoryContext,
+  RaidStoryHint,
+  RaidStoryPhase,
+} from "./raid-story.js";
 
 /** The phase's numbers, from the design (03-chapter-1.md, "T8"). */
 export const HOLD_THE_MOUNTAIN = {
@@ -203,3 +208,49 @@ export function holdTheMountain(
     },
   };
 }
+
+/**
+ * Cragmuff's story hint (04-systems.md, section 3a): an ally the charge is
+ * winding up at baits it into a pillar. While the charge still follows it,
+ * it stands on the far side of the nearest standing pillar from Cragmuff, so
+ * the lane runs through the pillar; once the lane locks, it steps aside as
+ * any stand-in does (the hint gives way to RaidArena's own dodge).
+ */
+export function baitTheCharge(allies: readonly string[]): RaidStoryHint {
+  return (ctx, bot, input) => {
+    if (!allies.includes(bot.id) || !ctx.boss) return undefined;
+    const { arena, boss } = ctx;
+    const charge = arena.raid.warnings.find(
+      (w) =>
+        raidChargeKind(w.kind) &&
+        w.targetId === bot.id &&
+        (w.lockAt === undefined || arena.time < w.lockAt),
+    );
+    if (!charge) return undefined;
+    const pillars = arena.raid.pillars.filter((p) => !p.broken);
+    if (!pillars.length) return undefined;
+    const pillar = pillars.reduce((best, p) =>
+      Math.hypot(p.x - bot.x, p.y - bot.y) <
+      Math.hypot(best.x - bot.x, best.y - bot.y)
+        ? p
+        : best,
+    );
+    const away = normalize(pillar.x - boss.x, pillar.y - boss.y);
+    const spot = {
+      x: Math.max(
+        90,
+        Math.min(RULES.width - 90, pillar.x + away.x * BAIT_BEHIND),
+      ),
+      y: Math.max(
+        90,
+        Math.min(RULES.height - 90, pillar.y + away.y * BAIT_BEHIND),
+      ),
+    };
+    if (Math.hypot(spot.x - bot.x, spot.y - bot.y) < 14)
+      return { ...input, dx: 0, dy: 0 };
+    const d = normalize(spot.x - bot.x, spot.y - bot.y);
+    return { ...input, dx: d.x, dy: d.y };
+  };
+}
+/** How far behind a pillar, from its middle, an ally stands to bait the charge. */
+const BAIT_BEHIND = 150;

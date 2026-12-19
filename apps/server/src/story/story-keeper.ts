@@ -8,7 +8,7 @@
  * - The story's shorter fight: the boss's health × STORY_KEEPER.health.
  * - No rites.
  * - The Keeper's story phase, from its table here (a Keeper without one
- *   isn't built yet).
+ *   isn't built yet), and its allies' story hint.
  *
  * The ally rule's other half (picked a third as often, half damage, the
  * dizzy spell) is every story room's (story-arena.ts, story-run.ts).
@@ -18,12 +18,12 @@ import { STORY_KEEPER } from "../../../../packages/shared/src/story/allies.js";
 import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
 import { RAID_ROOMS } from "../raid-bosses.js";
 import type { RaidArena } from "../raid.js";
-import { holdTheMountain } from "../raid-story-cragmuff.js";
-import type { RaidStoryPhase } from "../raid-story.js";
+import { baitTheCharge, holdTheMountain } from "../raid-story-cragmuff.js";
+import type { RaidStoryHint, RaidStoryPhase } from "../raid-story.js";
 import { storyRoom } from "./story-arena.js";
 import type { StoryRun } from "./story-run.js";
 
-/** Each Keeper's story phase, by its raid boss id. */
+/** Each Keeper's story phase and its allies' hint, by its raid boss id. */
 const KEEPER_PHASES: Partial<
   Record<
     RaidBossId,
@@ -31,6 +31,11 @@ const KEEPER_PHASES: Partial<
   >
 > = {
   grumblecrag: holdTheMountain,
+};
+const KEEPER_HINTS: Partial<
+  Record<RaidBossId, (allies: readonly string[]) => RaidStoryHint>
+> = {
+  grumblecrag: baitTheCharge,
 };
 
 /** Whether a Keeper stage can be played yet: its Keeper has its phase. */
@@ -58,5 +63,8 @@ export function keeperRules(arena: RaidArena, run: StoryRun) {
   };
   arena.storyPhase = plan.boss
     ? KEEPER_PHASES[plan.boss]?.(playerId, run.allyIds)
+    : undefined;
+  arena.storyHint = plan.boss
+    ? KEEPER_HINTS[plan.boss]?.(run.allyIds)
     : undefined;
 }

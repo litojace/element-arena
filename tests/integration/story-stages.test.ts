@@ -553,7 +553,8 @@ it("picks an ally as a target less often than the player", async () => {
 it("plays Hold the Mountain: the Keeper holds, the allies walk in, the player's walk-in wins it", async () => {
   const s = await start(TO_T8);
   const { a, boss, allies } = await keeper(s);
-  a.chargeBaits = 3;
+  // Three charges the player baited into pillars (★3 is the player's own).
+  a.raid.contributions![me(a).id].pillars = 3;
   // Down to its line in its last chapter (its core open): the phase
   // begins, and it can't be hit any more.
   a.raid.phase = 3;
@@ -590,7 +591,7 @@ it("plays Hold the Mountain: the Keeper holds, the allies walk in, the player's 
     message: "Cragmuff sits down.",
   });
   await expect.poll(() => s.receipts.length).toBe(1);
-  // Three pillars (★3); nobody went down (★2).
+  // Three pillars baited (★3); nobody went down (★2).
   expect(s.receipts[0]).toMatchObject({ stageId: "c1-t8", stars: 0b111 });
 });
 
@@ -636,4 +637,47 @@ it("walks a player caught inside a pillar out of it in the phase", async () => {
   s.server.step();
   a.walls();
   expect(blocked(me(a).x, me(a).y)).toBe(false);
+});
+
+it("has an ally the charge winds up at bait it into a pillar, then dodge as a stand-in", async () => {
+  const s = await start(TO_T8);
+  const { a, boss, allies } = await keeper(s);
+  const ally = allies[0];
+  Object.assign(boss, { x: 1230, y: 450 });
+  Object.assign(ally, { x: 700, y: 700 });
+  const w = {
+    id: 9999,
+    kind: "charge" as const,
+    x: boss.x,
+    y: boss.y,
+    tx: ally.x,
+    ty: ally.y,
+    radius: 60,
+    at: a.time + 3,
+    targetId: ally.id,
+    lockAt: a.time + 2,
+  };
+  a.raid.warnings = [w];
+  const still = { ...blankInput(), dx: 0, dy: 0 };
+  const go = a.botInput(ally, { ...still });
+  // It heads for the far side of the nearest standing pillar from Cragmuff.
+  const pillar = a.raid.pillars
+    .filter((p) => !p.broken)
+    .sort(
+      (p, q) =>
+        Math.hypot(p.x - ally.x, p.y - ally.y) -
+        Math.hypot(q.x - ally.x, q.y - ally.y),
+    )[0];
+  const away = { x: pillar.x - boss.x, y: pillar.y - boss.y };
+  const toward = {
+    x: pillar.x + away.x - ally.x,
+    y: pillar.y + away.y - ally.y,
+  };
+  expect(go.dx * toward.x + go.dy * toward.y).toBeGreaterThan(0);
+  // The player is never steered by it.
+  expect(a.botInput(me(a), { ...still })).toMatchObject({ dx: 0, dy: 0 });
+  // Once the lane locks, the hint gives way (the stand-in's own dodge).
+  w.lockAt = a.time - 0.1;
+  const dodge = a.botInput(ally, { ...still });
+  expect(dodge.dx !== go.dx || dodge.dy !== go.dy).toBe(true);
 });

@@ -63,6 +63,7 @@ import { BotBrain, FILL_BOT_LEVEL, type BotDifficulty } from "./bot.js";
 import type {
   RaidPartyRule,
   RaidStoryContext,
+  RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
@@ -209,6 +210,8 @@ export class RaidArena extends Arena {
   partyRule?: RaidPartyRule;
   /** A story phase that ends the fight its own way (raid-story.ts), or none. */
   storyPhase?: RaidStoryPhase;
+  /** The story allies' teamwork moves before the phase (raid-story.ts), or none. */
+  storyHint?: RaidStoryHint;
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
   protected lastTargetId: string | undefined;
@@ -2188,6 +2191,10 @@ export class RaidArena extends Arena {
       this.raid.story?.holding &&
       this.storyPhase?.botInput?.(this.storyContext(), bot, input);
     if (scripted) return scripted;
+    const story =
+      !this.raid.story?.holding &&
+      this.storyHint?.(this.storyContext(), bot, input);
+    if (story) return story;
     const r = this.raid;
     const go = (x: number, y: number, away: boolean) => {
       const d = normalize(x - bot.x, y - bot.y);

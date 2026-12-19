@@ -59,3 +59,14 @@ export interface RaidStoryPhase {
     input: Input,
   ): Input | undefined;
 }
+
+/**
+ * A Keeper's story hint (04-systems.md, section 3a, "The story hint"): an
+ * ally's teamwork move before the phase, or undefined to move as a
+ * stand-in does (RaidArena.botInput).
+ */
+export type RaidStoryHint = (
+  ctx: RaidStoryContext,
+  bot: Fighter,
+  input: Input,
+) => Input | undefined;

@@ -46,7 +46,7 @@ export type StarGoal =
   | { kind: "hazard-hits"; most: number }
   /** The stage's hazard hits your opponents at least this many times. */
   | { kind: "hazard-on-enemy"; times: number }
-  /** Bait the Keeper's charge into this many pillars. */
+  /** Bait the Keeper's charge into this many pillars yourself. */
   | { kind: "pillars"; times: number }
   /** Never be hit by the elite's borrowed move. */
   | { kind: "dodge-borrowed" }
