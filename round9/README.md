@@ -40,3 +40,12 @@ Files:
   - the link between the two bubbles;
   - both ends of each line of the three vi bubbles, and the Vietnamese
     marks (Ừ, ạ, ặ, ộ, ậ, ể).
+
+## Each tail next to its speaker's head
+
+`tails/<lang>-<size>-<speaker>.webp` crops each tail and its speaker's head
+straight from the game (deviceScaleFactor 2), for vi, es and en at
+667 x 375, 844 x 390, 852 x 393 and 1440 x 900, once the panel's motion has
+played. `tails-wombolder-all.png` and `tails-terradon-all.png` put all
+twelve of each side by side. The second Wombolder bubble has no tail: it is
+linked to the first.
