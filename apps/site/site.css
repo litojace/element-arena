@@ -1716,6 +1716,7 @@ a.btn-play:focus-visible::before {
   font-size: clamp(2rem, 4.4vw, 3rem);
 }
 .extra-tx p {
+  max-width: 44em;
   color: var(--dim);
 }
 .extra-note {
