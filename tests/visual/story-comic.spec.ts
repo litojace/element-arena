@@ -137,6 +137,22 @@ function comicProblems(page: Page, inset: Insets | undefined) {
     const replies = [...root.querySelectorAll(".sc-reply")].map(R);
     if (replies.some((r) => Math.abs(r.width - replies[0].width) > 0.5))
       out.push(`replies differ in width: ${replies.map((r) => r.width)}`);
+    // How far down a painted figure its crown is: the first row with a
+    // real run of solid pixels (sparkles drawn around a figure are a few
+    // pixels across, as comic-bubbles.ts reads it).
+    const crownShare = (canvas: HTMLCanvasElement) => {
+      const { width, height } = canvas;
+      const pixels = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, width, height).data;
+      for (let y = 0; y < height; y++) {
+        let n = 0;
+        for (let x = 0; x < width; x++)
+          if (pixels[(y * width + x) * 4 + 3] >= 200) n++;
+        if (n >= Math.max(3, width * 0.04)) return y / height;
+      }
+      return 0;
+    };
     for (const panel of root.querySelectorAll(
       ".sc-page.is-current .sc-panel",
     )) {
@@ -218,12 +234,16 @@ function comicProblems(page: Page, inset: Insets | undefined) {
           continue;
         }
         if (!figure) continue;
+        // The head: from the figure's crown (its cut-out keeps sparkles and
+        // soft pixels above it), the top 40% of what is left.
         const f = R(figure);
+        const canvas = figure as unknown as HTMLCanvasElement;
+        const crown = f.top + f.height * crownShare(canvas);
         const head = {
           left: f.left,
           right: f.right,
-          top: f.top,
-          bottom: f.top + f.height * 0.4,
+          top: crown,
+          bottom: crown + (f.bottom - crown) * 0.4,
         };
         const away = (x: number, y: number) =>
           Math.hypot(
@@ -267,9 +287,19 @@ function comicProblems(page: Page, inset: Insets | undefined) {
       // little overlap at the boxes' padded corners is allowed).
       // (A soft snore floats by its sleeper's head on purpose.)
       for (const sfx of panel.querySelectorAll(".sc-sound.is-loud"))
-        for (const fig of panel.querySelectorAll<HTMLElement>(".sc-actor")) {
+        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
+          ".sc-actor",
+        )) {
           const a = R(sfx),
-            f = R(fig);
+            box = R(fig);
+          // From its crown down: not the sparkles around it.
+          const top = box.top + box.height * crownShare(fig);
+          const f = {
+            left: box.left,
+            right: box.right,
+            top,
+            bottom: box.bottom,
+          };
           const w = Math.min(a.right, f.right) - Math.max(a.left, f.left);
           const h = Math.min(a.bottom, f.bottom) - Math.max(a.top, f.top);
           if (w > 8 && h > 8)

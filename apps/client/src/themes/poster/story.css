@@ -293,15 +293,16 @@
 }
 :root[data-ui="poster"] .story-comic .sc-bubble::before {
   top: 100%;
-  margin-left: -12px;
-  border-width: var(--tail-len, 14px) 12px 0;
+  margin-left: calc(-1 * var(--tail-w, 12px));
+  border-width: var(--tail-len, 14px) var(--tail-w, 12px) 0;
   border-top-color: var(--ink);
 }
 :root[data-ui="poster"] .story-comic .sc-bubble::after {
   /* Over the bubble's bottom border, so the tail opens into the bubble. */
   top: calc(100% - 3px);
-  margin-left: -8px;
-  border-width: calc(var(--tail-len, 14px) - 3px) 8px 0;
+  margin-left: calc(4px - var(--tail-w, 12px));
+  border-width: calc(var(--tail-len, 14px) - 3px)
+    calc(var(--tail-w, 12px) - 4px) 0;
   border-top-color: var(--paper);
 }
 /* A later bubble from the same speaker: no tail, a link to the one before. */

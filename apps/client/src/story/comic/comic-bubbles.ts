@@ -36,6 +36,47 @@ export const HEAD_AIM = 0;
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
+/** A pixel at least this opaque is the figure itself, not a soft edge. */
+const SOLID_ALPHA = 200;
+/** A row is the figure's when this share of its width is solid (a
+ * sparkle beside the head is a few pixels across; an ear's top is not). */
+const SOLID_ROW = 0.04;
+
+const solidTops = new WeakMap<HTMLCanvasElement, number>();
+
+/**
+ * How far down its canvas a painted figure's head starts, as a share of
+ * its height: the first row with a real run of solid pixels. A pose's
+ * cut-out keeps sparkles and soft pixels above the head (Wombolder's
+ * started about 30 px above it). Read once per canvas.
+ */
+export function solidTop(canvas: HTMLCanvasElement): number {
+  const known = solidTops.get(canvas);
+  if (known !== undefined) return known;
+  let share = 0;
+  const g = canvas.getContext("2d", { willReadFrequently: true });
+  if (g && canvas.width && canvas.height) {
+    const { data, width, height } = g.getImageData(
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+    const enough = Math.max(3, width * SOLID_ROW);
+    for (let y = 0; y < height; y++) {
+      let solid = 0;
+      for (let x = 0; x < width; x++)
+        if (data[(y * width + x) * 4 + 3] >= SOLID_ALPHA) solid++;
+      if (solid >= enough) {
+        share = y / height;
+        break;
+      }
+    }
+  }
+  solidTops.set(canvas, share);
+  return share;
+}
+
 /** A box in the panel's own pixels (its padding box). */
 export type Box = { left: number; top: number; width: number; height: number };
 
@@ -61,7 +102,12 @@ function headOf(
     if (r.width && r.height)
       return {
         x: r.left + r.width / 2 - originX,
-        y: r.top + r.height * HEAD_AIM - originY,
+        y:
+          r.top +
+          r.height *
+            ((figure instanceof HTMLCanvasElement ? solidTop(figure) : 0) +
+              HEAD_AIM) -
+          originY,
       };
   }
   return {
@@ -113,6 +159,8 @@ function aimTail(bubble: HTMLElement, head: { x: number; y: number }) {
   bubble.style.setProperty("--tail", `${root - box.left}px`);
   bubble.style.setProperty("--tail-len", `${length}px`);
   bubble.style.setProperty("--tail-slant", `${skew}deg`);
+  // A longer tail gets a wider root, so it never turns into a needle.
+  bubble.style.setProperty("--tail-w", `${clamp(length * 0.3, 12, 18)}px`);
 }
 
 /** A bubble's tail: where it leaves the bottom edge, how tall, its skew. */
