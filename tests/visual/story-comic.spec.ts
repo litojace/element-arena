@@ -211,6 +211,12 @@ function comicProblems(page: Page, inset: Insets | undefined) {
         const figure = panel.querySelector<HTMLElement>(
           `.sc-actor[data-who="${bubble.dataset.who}"]`,
         );
+        // Every bubble names its speaker; one standing in the panel is
+        // aimed at (a speaker off-panel has no figure to reach).
+        if (!bubble.dataset.who) {
+          out.push(`bubble without a speaker: ${words(text)}`);
+          continue;
+        }
         if (!figure) continue;
         const f = R(figure);
         const head = {

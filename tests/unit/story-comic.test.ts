@@ -374,3 +374,36 @@ describe("the comic's sounds", () => {
     }
   });
 });
+
+describe("a bubble's tail", () => {
+  it("leans toward its speaker, left, right or below, its tip short of the head", async () => {
+    const { tailToward, TAIL_GAP } =
+      await import("../../apps/client/src/story/comic/comic-bubbles");
+    const box = { left: 200, top: 20, width: 160, height: 50 };
+    // skewX(a) puts the tip length·tan(a) px to the right of the root.
+    const tipOf = (t: { root: number; length: number; skew: number }) => ({
+      x: t.root + t.length * Math.tan((t.skew * Math.PI) / 180),
+      y: box.top + box.height + t.length,
+    });
+    for (const head of [
+      { x: 150, y: 140 }, // below, to the left
+      { x: 420, y: 140 }, // below, to the right
+      { x: 280, y: 120 }, // straight below
+    ]) {
+      const tail = tailToward(box, head);
+      const tip = tipOf(tail);
+      const toHead = Math.hypot(head.x - tip.x, head.y - tip.y);
+      expect(toHead, JSON.stringify(head)).toBeCloseTo(TAIL_GAP, 0);
+      // The tip lies on the line from the root to the head.
+      const root = { x: tail.root, y: box.top + box.height };
+      const cross =
+        (tip.x - root.x) * (head.y - root.y) -
+        (tip.y - root.y) * (head.x - root.x);
+      expect(Math.abs(cross), JSON.stringify(head)).toBeLessThan(1);
+      expect(tail.root).toBeGreaterThanOrEqual(box.left);
+      expect(tail.root).toBeLessThanOrEqual(box.left + box.width);
+    }
+    expect(tailToward(box, { x: 150, y: 140 }).skew).toBeLessThan(0);
+    expect(tailToward(box, { x: 420, y: 140 }).skew).toBeGreaterThan(0);
+  });
+});

@@ -37,7 +37,7 @@ const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
 /** A box in the panel's own pixels (its padding box). */
-type Box = { left: number; top: number; width: number; height: number };
+export type Box = { left: number; top: number; width: number; height: number };
 
 /**
  * Where a bubble's speaker's head is, in the panel's pixels: the top of its
@@ -109,12 +109,42 @@ export function fitBubble(bubble: HTMLElement) {
  */
 function aimTail(bubble: HTMLElement, head: { x: number; y: number }) {
   const box = boxOf(bubble);
-  const root = {
-    x: clamp(head.x, box.left + TAIL_ROOM, box.left + box.width - TAIL_ROOM),
-    y: box.top + box.height,
-  };
-  const dx = head.x - root.x;
-  const dy = head.y - root.y;
+  const { root, length, skew } = tailToward(box, head);
+  bubble.style.setProperty("--tail", `${root - box.left}px`);
+  bubble.style.setProperty("--tail-len", `${length}px`);
+  bubble.style.setProperty("--tail-slant", `${skew}deg`);
+}
+
+/** A bubble's tail: where it leaves the bottom edge, how tall, its skew. */
+export interface TailShape {
+  /** The root's x, in the box's own coordinates (the panel's pixels). */
+  root: number;
+  /** Its height, px. */
+  length: number;
+  /**
+   * The CSS skewX angle, degrees (story.css). skewX(a) moves a point y px
+   * below the root by y·tan(a) px to the RIGHT, so a speaker to the right
+   * takes a positive skew. (Its sign was once flipped, leaning tails away
+   * from the speaker: tests/unit/story-comic.test.ts.)
+   */
+  skew: number;
+}
+
+/**
+ * The tail from a bubble's bottom edge (`box`) to a head at `head`: rooted
+ * at the end nearest the head, aimed straight at it, its tip TAIL_GAP short.
+ */
+export function tailToward(
+  box: Box,
+  head: { x: number; y: number },
+): TailShape {
+  const root = clamp(
+    head.x,
+    box.left + TAIL_ROOM,
+    box.left + box.width - TAIL_ROOM,
+  );
+  const dx = head.x - root;
+  const dy = head.y - (box.top + box.height);
   const lean = clamp(
     (Math.atan2(dx, Math.max(dy, 1)) * 180) / Math.PI,
     -MAX_LEAN,
@@ -126,11 +156,7 @@ function aimTail(bubble: HTMLElement, head: { x: number; y: number }) {
     TAIL_MIN,
     TAIL_MAX,
   );
-  bubble.style.setProperty("--tail", `${root.x - box.left}px`);
-  bubble.style.setProperty("--tail-len", `${length}px`);
-  // skewX(a) moves a point y px below the tail's root by y·tan(a) px to
-  // the right, so a speaker to the right leans it by +lean.
-  bubble.style.setProperty("--tail-slant", `${lean}deg`);
+  return { root, length, skew: lean };
 }
 
 /**
