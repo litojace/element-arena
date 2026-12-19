@@ -37,6 +37,9 @@ export interface PlazaScreenOptions {
   playerName(): string;
   loadProgress(): Promise<PlazaProgress>;
   toast(message: string): void;
+  /** Whether the Plaza is what the player sees now: not under the
+   *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
+  onScreen(): boolean;
   /** A Plaza quest paid coins (on the server): refresh the balance. */
   onCoins?(): void;
   /**

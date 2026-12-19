@@ -7,6 +7,7 @@ import {
   snap,
   waitHubCoverGone,
 } from "./helpers";
+import { slowFrames } from "./slow-frames";
 import { PLAZA_FOUNTAIN, PLAZA_GIFT } from "../../packages/shared/src/plaza";
 
 // Gift boxes worth tossing (owner, 1 Dec 2026): a heart flies to the thrower
@@ -263,91 +264,100 @@ test("the gift hint waits for the Plaza to be whole on screen", async ({
 // still counts as unsaid, so the next time the Plaza is whole it comes
 // (plaza-gift-hint.ts). The toast used to show over the Lobby, and the hint
 // counted as said from the moment the boxes arrived.
-test("the gift hint is not said in the Lobby, and waits for the Plaza again", async ({
-  browser,
-}, info) => {
-  const viewport = { width: 667, height: 375, inset: null };
-  const context = await browser.newContext({
-    viewport: { width: viewport.width, height: viewport.height },
-    isMobile: true,
-    hasTouch: true,
-  });
-  try {
-    const page = await context.newPage();
-    // The page itself goes back to the Lobby the moment the Plaza is whole
-    // (its cover starts to leave), well inside the hint's 3.5 s on any
-    // machine: from here, a slow CI runner took longer than that to get to
-    // the tap, and the hint was said in the Plaza first. And each time the
-    // hint's toast shows, which scene it showed over.
-    await page.addInitScript(() => {
-      const w = window as any;
-      w.__hintOver = [];
-      let back = false;
-      new MutationObserver(() => {
-        const cover = document.getElementById("hub-cover");
-        if (
-          !back &&
-          cover?.dataset.to === "plaza" &&
-          cover.classList.contains("is-leaving")
-        ) {
-          back = true;
-          w.__hintUnsaid = localStorage.getItem("ea-plaza-gift-hint");
-          document
-            .querySelector<HTMLElement>('#hub-scenes [data-hub-scene="lobby"]')!
-            .click();
-        }
-        const toast = document.getElementById("toast");
-        if (toast && !toast.dataset.watched) {
-          toast.dataset.watched = "1";
-          new MutationObserver(() => {
-            if (
-              toast.classList.contains("show") &&
-              toast.textContent!.includes("Toss gift boxes")
-            )
-              w.__hintOver.push(document.body.dataset.hubScene);
-          }).observe(toast, { attributes: true, attributeFilter: ["class"] });
-        }
-      }).observe(document, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ["class"],
-      });
+// And on a slow phone, whose frames are a second and more long: the cover
+// starts to leave frames after the Plaza is whole, and the Plaza is hidden
+// frames after you turn to the Lobby, and the hint's wait ran out inside
+// those (main's full run on a slow runner, the issue #1478).
+for (const frameMs of [0, 1500])
+  test(`the gift hint is not said in the Lobby, and waits for the Plaza again${frameMs ? ` (frames ${frameMs} ms long)` : ""}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(frameMs ? 240_000 : 90_000);
+    const viewport = { width: 667, height: 375, inset: null };
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: true,
+      hasTouch: true,
     });
-    const errors = await openLobby(page);
-    await page.evaluate(() => localStorage.setItem("ea-plaza-help", "1"));
-    await page.click('#hub-scenes [data-hub-scene="plaza"]');
-    // The Plaza was whole, and the page went back to the Lobby.
-    await expect
-      .poll(() => page.evaluate(() => (window as any).__hintUnsaid), {
-        timeout: 30_000,
-      })
-      .toBeNull();
-    await expect(page.locator(".lobby-layer")).toBeVisible();
-    await waitHubCoverGone(page);
-    const said = () =>
-      page.evaluate(() => localStorage.getItem("ea-plaza-gift-hint"));
-    const hintOver = () =>
-      page.evaluate(() => (window as any).__hintOver as string[]);
-    await page.waitForTimeout(4500);
-    expect(await hintOver()).toEqual([]);
-    expect(await said()).toBeNull();
-    // Back in the Plaza: now it is said, and counted.
-    await page.click('#hub-scenes [data-hub-scene="plaza"]');
-    await expect(page.locator("#toast.show")).toContainText(
-      "Toss gift boxes to players near you",
-      { timeout: 15_000 },
-    );
-    expect(await hintOver()).toEqual(["plaza"]);
-    expect(await said()).toBe("1");
-    await waitHubCoverGone(page);
-    await fits(page, viewport);
-    await snap(page, info, "plaza-gift-hint-back-from-lobby");
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
+    try {
+      const page = await context.newPage();
+      if (frameMs) await slowFrames(page, frameMs);
+      // The page itself goes back to the Lobby the moment the Plaza is whole
+      // (its cover starts to leave), well inside the hint's 3.5 s on any
+      // machine: from here, a slow CI runner took longer than that to get to
+      // the tap, and the hint was said in the Plaza first. And each time the
+      // hint's toast shows, which scene it showed over.
+      await page.addInitScript(() => {
+        const w = window as any;
+        w.__hintOver = [];
+        let back = false;
+        new MutationObserver(() => {
+          const cover = document.getElementById("hub-cover");
+          if (
+            !back &&
+            cover?.dataset.to === "plaza" &&
+            cover.classList.contains("is-leaving")
+          ) {
+            back = true;
+            w.__hintUnsaid = localStorage.getItem("ea-plaza-gift-hint");
+            document
+              .querySelector<HTMLElement>(
+                '#hub-scenes [data-hub-scene="lobby"]',
+              )!
+              .click();
+          }
+          const toast = document.getElementById("toast");
+          if (toast && !toast.dataset.watched) {
+            toast.dataset.watched = "1";
+            new MutationObserver(() => {
+              if (
+                toast.classList.contains("show") &&
+                toast.textContent!.includes("Toss gift boxes")
+              )
+                w.__hintOver.push(document.body.dataset.hubScene);
+            }).observe(toast, { attributes: true, attributeFilter: ["class"] });
+          }
+        }).observe(document, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+      });
+      const errors = await openLobby(page);
+      await page.evaluate(() => localStorage.setItem("ea-plaza-help", "1"));
+      await page.click('#hub-scenes [data-hub-scene="plaza"]');
+      // The Plaza was whole, and the page went back to the Lobby.
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__hintUnsaid), {
+          timeout: 30_000,
+        })
+        .toBeNull();
+      await expect(page.locator(".lobby-layer")).toBeVisible();
+      await waitHubCoverGone(page);
+      const said = () =>
+        page.evaluate(() => localStorage.getItem("ea-plaza-gift-hint"));
+      const hintOver = () =>
+        page.evaluate(() => (window as any).__hintOver as string[]);
+      await page.waitForTimeout(4500);
+      expect(await hintOver()).toEqual([]);
+      expect(await said()).toBeNull();
+      // Back in the Plaza: now it is said, and counted.
+      await page.click('#hub-scenes [data-hub-scene="plaza"]');
+      await expect(page.locator("#toast.show")).toContainText(
+        "Toss gift boxes to players near you",
+        { timeout: 15_000 },
+      );
+      expect(await hintOver()).toEqual(["plaza"]);
+      expect(await said()).toBe("1");
+      await waitHubCoverGone(page);
+      await fits(page, viewport);
+      if (!frameMs) await snap(page, info, "plaza-gift-hint-back-from-lobby");
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 // Where the rules are written down: How to play, Plaza & friends.
 for (const size of [
