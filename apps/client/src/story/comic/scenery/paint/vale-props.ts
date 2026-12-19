@@ -236,57 +236,76 @@ export function roundTree(
   limb(x + tw * 0.2, fork, x - R * 0.55, cy + R * 0.1, tw * 0.75, tw * 0.3);
   limb(x + tw * 0.2, fork, x + R * 0.6, cy + R * 0.05, tw * 0.7, tw * 0.3);
   limb(x + tw * 0.2, fork, x + tw * 0.1, cy - R * 0.3, tw * 0.6, tw * 0.25);
-  // The crown: lobes of small leaf clusters round the limbs' ends.
+  // The crown: a few big lobes of leaves, each scalloped at its edge by
+  // smaller clumps packed close (no loose dots), shaded as masses: lit on
+  // the west and top, deep underneath and on the east, broken into leaf
+  // clumps by noise, a warm rim round the whole.
   const lobes: [number, number, number][] = [
-    [-0.62, 0.1, 0.5],
-    [-0.3, -0.4, 0.55],
-    [0.12, -0.55, 0.55],
-    [0.5, -0.3, 0.55],
-    [0.7, 0.12, 0.45],
-    [0, -0.05, 0.65],
-    [-0.25, 0.25, 0.45],
-    [0.3, 0.22, 0.45],
-    // A low skirt of leaves over the fork.
-    [-0.1, 0.42, 0.4],
-    [0.25, 0.45, 0.35],
+    [-0.5, 0.12, 0.5],
+    [-0.18, -0.3, 0.56],
+    [0.28, -0.28, 0.54],
+    [0.58, 0.1, 0.46],
+    [0.05, 0.18, 0.6],
   ];
-  const balls: [number, number, number][] = [];
-  for (const [lx, ly, lr] of lobes)
-    for (let i = 0; i < 32; i++) {
-      const a = r() * Math.PI * 2,
-        d = Math.sqrt(r()) * R * lr;
-      balls.push([
-        x + lx * R + Math.cos(a) * d,
-        cy + ly * R + Math.sin(a) * d * 0.8,
-        R * (0.07 + r() * 0.06),
+  const discs: [number, number, number][] = [];
+  for (const [lx, ly, lr] of lobes) {
+    const lcx = x + lx * R,
+      lcy = cy + ly * R,
+      rad = lr * R;
+    discs.push([lcx, lcy, rad * 0.82]);
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + r() * 0.3;
+      discs.push([
+        lcx + Math.cos(a) * rad * 0.68,
+        lcy + Math.sin(a) * rad * 0.62,
+        rad * (0.3 + r() * 0.08),
       ]);
     }
-  c.fillStyle = inkCss(0.55);
-  for (const [bx, by, br] of balls) {
-    c.beginPath();
-    c.arc(bx, by, br + pen(2) * 0.5, 0, Math.PI * 2);
-    c.fill();
   }
-  // Deep first, then mid where the light reaches, then lit tips.
-  for (const pass of [0, 1, 2])
-    for (const [bx, by, br] of balls) {
-      const light = clamp01(
-        0.55 - ((bx - x) / R) * 0.4 - ((by - cy) / R) * 0.45,
-      );
-      if (pass === 1 && light < 0.35) continue;
-      if (pass === 2 && light < 0.68) continue;
-      c.fillStyle = css([VALE.leafDeep, VALE.leaf, VALE.leafLit][pass]);
-      const k = [1, 0.72, 0.45][pass];
-      c.beginPath();
-      c.arc(
-        bx - br * (1 - k) * 0.6,
-        by - br * (1 - k) * 0.7,
-        br * k,
-        0,
-        Math.PI * 2,
-      );
-      c.fill();
+  const crown = (grow = 0) => {
+    c.beginPath();
+    for (const [dx, dy, dr] of discs) {
+      c.moveTo(dx + dr + grow, dy);
+      c.arc(dx, dy, dr + grow, 0, Math.PI * 2);
     }
+  };
+  crown(pen(2) * 0.5);
+  c.fillStyle = inkCss(0.6);
+  c.fill();
+  crown();
+  c.fillStyle = css(VALE.leafDeep);
+  c.fill();
+  crown();
+  grain(
+    c,
+    { x: x - R * 1.4, y: cy - R * 1.1, w: R * 2.8, h: R * 2 },
+    1.5,
+    (tx, ty) => {
+      // The lobe this texel sits deepest in, and where in it.
+      let best = -1,
+        u = 0,
+        v = 0;
+      for (const [lx, ly, lr] of lobes) {
+        const dx = (tx - (x + lx * R)) / (lr * R),
+          dy = (ty - (cy + ly * R)) / (lr * R);
+        const inside = 1 - Math.hypot(dx, dy);
+        if (inside > best) {
+          best = inside;
+          u = dx;
+          v = dy;
+        }
+      }
+      const clump = fbm(tx / 9, ty / 7, seed + 3, 3) - 0.5;
+      const whole = ((ty - cy) / R) * 0.25 + ((tx - x) / R) * 0.12;
+      const light = clamp01(0.55 - u * 0.4 - v * 0.5 + clump * 0.9 - whole);
+      const col =
+        light < 0.4
+          ? mix(VALE.leafDeep, VALE.leaf, light / 0.4)
+          : mix(VALE.leaf, VALE.leafLit, (light - 0.4) / 0.6);
+      return [...col, 255] as [number, number, number, number];
+    },
+  );
 }
 
 /** A round tree's shade on the ground, a long oval east of its foot. */

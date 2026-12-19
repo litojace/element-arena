@@ -19,8 +19,9 @@
  * (story-scenery.css), so the road lies where the cast's feet do at every
  * panel size (scenery/vale-frame.ts).
  */
-import type { ComicBackdrop } from "./comic-types";
+import type { Comic, ComicBackdrop } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
+import { PAINTED_ROCKS } from "./scenery/props";
 
 export { HORIZON, ROAD_BOTTOM, ROAD_TOP } from "./scenery/vale-frame";
 
@@ -86,9 +87,38 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
   return [...names];
 }
 
-/** Download and decode every picture `backdrops` show, before the comic opens. */
-export const loadBackdrops = (backdrops: Iterable<ComicBackdrop>) =>
-  loadPictures(picturesFor(backdrops));
+/** The painted props a comic's panels place (their rocks with a picture). */
+export function propPicturesFor(comic: Comic): string[] {
+  return comic.pages.flatMap((page) =>
+    page.panels.flatMap((panel) =>
+      (panel.props ?? []).flatMap((p) => {
+        const name = PAINTED_ROCKS[p.rock];
+        return name ? [name] : [];
+      }),
+    ),
+  );
+}
+
+/**
+ * Download and decode every picture a comic shows (its backdrops' and its
+ * painted props'), before it opens.
+ */
+export const loadScenery = (comic: Comic) =>
+  loadPictures([
+    ...picturesFor(
+      comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+    ),
+    ...propPicturesFor(comic),
+  ]);
+
+/** A rock's painted picture, decoded, or undefined (it keeps the kit's sprite). */
+export const paintedRock = (
+  rock: number,
+  pictures: ReadonlyMap<string, HTMLImageElement>,
+) => {
+  const name = PAINTED_ROCKS[rock];
+  return name ? pictures.get(name) : undefined;
+};
 
 /**
  * The elements a layer of `backdrop` holds: a copy of each of its decoded

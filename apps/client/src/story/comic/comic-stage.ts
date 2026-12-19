@@ -23,7 +23,8 @@ import { ComicRigGame } from "./comic-rig-game";
 import {
   LAYER_DEPTH,
   layerPieces,
-  loadBackdrops,
+  loadScenery,
+  paintedRock,
   type LayerName,
 } from "./comic-backdrops";
 import { finalMood } from "./comic-timing";
@@ -79,9 +80,7 @@ export class ComicStage {
    * leaves its panel's paper.
    */
   static async open(comic: Comic, you: ComicYou) {
-    const scenery = loadBackdrops(
-      comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
-    );
+    const scenery = loadScenery(comic);
     const orders = comic.pages.flatMap((p) =>
       p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
     );
@@ -110,6 +109,11 @@ export class ComicStage {
   /** An actor's still picture, if it painted. */
   still(a: ComicActor) {
     return this.stills.get(poseKey(orderFor(a, this.you)))?.canvas;
+  }
+
+  /** A panel rock's painted picture (scenery/props.ts), if it has one. */
+  prop(rock: number): HTMLImageElement | undefined {
+    return paintedRock(rock, this.scenery);
   }
 
   /**

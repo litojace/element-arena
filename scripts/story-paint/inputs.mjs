@@ -2,7 +2,11 @@
 // "Painted when the game is built"): its painters, its frame, and the den
 // brushes they borrow. `paint.spec.ts` writes their hash beside the pictures;
 // tests/unit/story-scenery.test.ts fails when they have changed since, so the
-// comic never ships pictures of an older painting.
+// comic never ships pictures of an older painting. As with the dens, the
+// shared art it borrows from elsewhere (hub-art/gfx.ts's rock, the courts'
+// and world-art kits, coliseum-parts.ts's crystals) is not in the hash, so a
+// Plaza or court change never turns this red: paint again if the scenery
+// should follow one.
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -18,6 +22,7 @@ export function inputFiles() {
     .map((f) => `story/comic/scenery/paint/${f}`);
   return [
     "story/comic/scenery/vale-frame.ts",
+    "story/comic/scenery/props.ts",
     // The den brushes the painters use (paint/brush.ts).
     "lobby-dens/paint-kit.ts",
     "lobby-dens/scenery.ts",

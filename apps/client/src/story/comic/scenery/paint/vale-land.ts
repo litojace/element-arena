@@ -18,9 +18,11 @@ import {
   hazed,
   ink,
   mix,
+  pen,
   rng,
   tone,
   trace,
+  valueNoise,
   veil,
   type Ctx,
   type RGB,
@@ -101,7 +103,7 @@ function mesaOutline(x0: number, x1: number, top: number, seed: number) {
   pts.push([x0 + d * 0.1, top + 30 + r() * 10]);
   // The cap, worn and uneven.
   for (let k = 0.12; k <= 0.78; k += 0.03)
-    pts.push([x0 + d * k, top + (fbm(k * 9, 0.5, seed, 3) - 0.5) * 26]);
+    pts.push([x0 + d * k, capAt(top, k, seed)]);
   // The east side breaks down in ledges.
   pts.push([x0 + d * 0.82, top + 40]);
   pts.push([x0 + d * 0.86, top + 46]);
@@ -153,9 +155,13 @@ function rockAt(
     else if (joint > 0.86) col = tone(col, -0.25); // the joint's shaded side
     // Faint cross-bedding.
     if (Math.abs(((yy + x * 0.08) % 9) - 4.5) < 0.5) col = tone(col, -0.07);
-    const streak = fbm(x / 4.5, y / 320, seed + 7, 3);
-    if (streak > 0.64)
-      col = mix(col, VALE.rockDeep, (streak - 0.64) * 1.6 * (1 - f));
+    // Desert varnish: dark drips down from under the cap, each its own
+    // length, fading as it runs.
+    const drip = valueNoise(x / 5, seed + 7, seed);
+    const run = 30 + 240 * valueNoise(x / 23, seed + 8, seed);
+    const from = y - top - (HY - top) * 0.12;
+    if (drip > 0.62 && from > 0 && from < run)
+      col = mix(col, VALE.rockDeep, (drip - 0.62) * 1.5 * (1 - from / run));
   } else {
     // The slope: thin beds, gullies, scree.
     const bed = Math.abs((((yy % 11) + 11) % 11) - 5.5) / 5.5;
@@ -227,47 +233,53 @@ export function mesa(
   for (let i = 0; i < 6; i++) {
     const k = 0.16 + tr() * 0.58;
     const x = x0 + (x1 - x0) * k;
-    const y = top + (fbm(k * 9, 0.5, seed, 3) - 0.5) * 26 + 3;
+    const y = capAt(top, k, seed) + 3;
     pineTree(c, x, y, 34 + tr() * 22, seed + i, far + 0.25);
   }
 }
 
+/** Where a mesa's cap runs at `k` of its width (as mesaOutline draws it). */
+const capAt = (top: number, k: number, seed: number) =>
+  top + (fbm(k * 9, 0.5, seed, 3) - 0.5) * 26;
+
 /**
- * Amber seams: a glowing vein along one stratum of the face, broken into
- * pieces, with crystal clusters growing out where it is widest (the
- * Coliseum world's crystals, world-art/coliseum-parts.ts).
+ * Amber in the mesa (the Coliseum world's crystals, world-art/coliseum-parts.ts):
+ * a thin mineral vein along one stratum of the face, dull and following its
+ * bed (a vein, not a light); crystal clusters growing out of the cap,
+ * never stuck on the sheer face (owner, an earlier round of this comic),
+ * each with a small warm glow. (The foot lies behind the hills.)
  */
 function amberSeams(c: Ctx, x0: number, x1: number, top: number, seed: number) {
   const r = rng(seed + 7);
   const d = x1 - x0;
-  for (let s = 0; s < 2; s++) {
-    const y0 = top + 70 + s * 70 + r() * 20;
-    let x = x0 + d * (0.15 + r() * 0.1);
-    while (x < x0 + d * 0.8) {
-      const len = 40 + r() * 90;
-      const y = y0 + (fbm(x / 200, s, seed, 2) - 0.5) * 20;
-      bloom(c, x + len / 2, y, len * 0.7, 10, VALE.amber, 0.35);
-      // The vein itself, thin and tapering at both ends.
-      c.beginPath();
-      c.moveTo(x, y);
-      c.quadraticCurveTo(x + len / 2, y - 2.6, x + len, y);
-      c.quadraticCurveTo(x + len / 2, y + 2.6, x, y);
-      c.fillStyle = css(VALE.amber, 0.9);
-      c.fill();
-      x += len + 30 + r() * 120;
-    }
+  // The vein: a hairline that wanders with its bed, in and out of sight.
+  const y0 = top + 90 + r() * 40;
+  c.beginPath();
+  let drawing = false;
+  for (let x = x0 + d * 0.14; x < x0 + d * 0.84; x += 4) {
+    const y = y0 + (fbm(x / 420, y0 / 300, seed, 3) - 0.5) * 14;
+    const shows = fbm(x / 160, 3, seed + 21, 2) > 0.48;
+    if (shows && !drawing) c.moveTo(x, y);
+    else if (shows) c.lineTo(x, y);
+    drawing = shows;
   }
-  // Clusters on two ledges of the face, catching the low sun.
-  for (let i = 0; i < 3; i++) {
-    const x = x0 + d * (0.2 + i * 0.25 + r() * 0.08);
-    const y = top + 60 + r() * 120;
-    bloom(c, x, y - 8, 30, 20, VALE.amber, 0.4);
+  c.lineWidth = pen(1.4);
+  c.strokeStyle = css(mix(VALE.amber, VALE.rockDeep, 0.45), 0.75);
+  c.lineCap = "round";
+  c.stroke();
+  const cluster = (x: number, y: number, i: number) => {
+    bloom(c, x, y - 10, 34, 18, VALE.amber, 0.35);
     c.save();
     c.translate(x, y);
     c.scale(0.55, 0.55);
     crystals(c, rng(seed * 13 + i), 0, 0, 40);
     c.restore();
-  }
+  };
+  for (const [k, i] of [
+    [0.3 + r() * 0.06, 0],
+    [0.62 + r() * 0.06, 1],
+  ] as const)
+    cluster(x0 + d * k, capAt(top, k, seed) + 2, i);
 }
 
 /** The Coliseum, small on the horizon at `cx`, its great gate shut. */

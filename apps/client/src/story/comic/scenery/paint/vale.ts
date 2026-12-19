@@ -9,6 +9,8 @@
  *   the well, the walls, the sheep: where the cast stands;
  * - `vale-near`: the tuft that frames the opening shot, bottom left;
  * - `burst-near`: the KRUMP panel's clods in the air;
+ * - `vale-boulder`: the boulder across the road (Terradon asleep), a
+ *   prop the panels place by its spot;
  * - `vale-far-soft`, `vale-mid-soft`: far and middle out of focus, for
  *   close panels (painted from the sharp ones by build.ts).
  *
@@ -56,6 +58,7 @@ import {
 } from "./vale-props";
 import { CAST, FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
+import { BOULDER_SIZE, boulder } from "./vale-boulder";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -204,6 +207,7 @@ export const VALE_PICTURES = {
   "vale-mid": { w: W, h: H, paint: mid },
   "vale-near": { ...NEAR_SIZE, paint: nearTuft },
   "burst-near": { ...CLODS_SIZE, paint: clods },
+  "vale-boulder": { ...BOULDER_SIZE, paint: boulder },
 } satisfies Record<string, ScenePicture>;
 
 /** Pictures made from another out of focus: its name, and the blur in px. */
