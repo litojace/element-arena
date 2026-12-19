@@ -231,7 +231,7 @@ export function roundTree(
     trace(c, pts);
     ink(c, 1.8, 0.6);
   };
-  const fork = y - h * 0.36;
+  const fork = y - h * 0.5;
   limb(x, y + 2, x + tw * 0.2, fork, tw, tw * 0.8);
   limb(x + tw * 0.2, fork, x - R * 0.55, cy + R * 0.1, tw * 0.75, tw * 0.3);
   limb(x + tw * 0.2, fork, x + R * 0.6, cy + R * 0.05, tw * 0.7, tw * 0.3);
