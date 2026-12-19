@@ -259,6 +259,49 @@ test("the gift hint waits for the Plaza to be whole on screen", async ({
   }
 });
 
+// Back in the Lobby before the hint was said: it is not said there, and it
+// still counts as unsaid, so the next time the Plaza is whole it comes
+// (plaza-gift-hint.ts). The toast used to show over the Lobby, and the hint
+// counted as said from the moment the boxes arrived.
+test("the gift hint is not said in the Lobby, and waits for the Plaza again", async ({
+  browser,
+}, info) => {
+  const viewport = { width: 667, height: 375, inset: null };
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openPlaza(page, { giftHint: true });
+    const said = () =>
+      page.evaluate(() => localStorage.getItem("ea-plaza-gift-hint"));
+    // Whole, the hint a moment away: off to the Lobby first.
+    expect(await said()).toBeNull();
+    await page.click('#hub-scenes [data-hub-scene="lobby"]');
+    await waitHubCoverGone(page);
+    await page.waitForTimeout(4500);
+    await expect(page.locator("#toast")).not.toContainText(
+      "Toss gift boxes to players near you",
+    );
+    expect(await said()).toBeNull();
+    // Back in the Plaza: now it is said, and counted.
+    await page.click('#hub-scenes [data-hub-scene="plaza"]');
+    await waitHubCoverGone(page);
+    await expect(page.locator("#toast.show")).toContainText(
+      "Toss gift boxes to players near you",
+      { timeout: 10_000 },
+    );
+    expect(await said()).toBe("1");
+    await fits(page, viewport);
+    await snap(page, info, "plaza-gift-hint-back-from-lobby");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 // Where the rules are written down: How to play, Plaza & friends.
 for (const size of [
   { width: 667, height: 375 },

@@ -96,6 +96,7 @@ import {
 } from "./plaza-album";
 import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
+import { giftHint } from "./plaza-gift-hint";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -2362,35 +2363,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     giftsLeft = Math.max(0, n | 0);
     need("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
     need("pz-treat").classList.toggle("empty", giftsLeft < 1);
-    if (giftsLeft > 0) giftHint();
+    if (giftsLeft > 0) hint.ask();
   }
-  /** Once per device, with boxes to toss: what they are for (How to play,
-   * Plaza & friends, has the rest). */
-  let giftHinted = false;
-  function giftHint() {
-    if (giftHinted) return;
-    giftHinted = true;
-    try {
-      if (localStorage.getItem("ea-plaza-gift-hint") === "1") return;
-      localStorage.setItem("ea-plaza-gift-hint", "1");
-    } catch {
-      return;
-    }
-    // A moment after the Plaza is whole on screen, not after the boxes
-    // arrive: they arrive under the loading cover, and on a slow open the
-    // toast's time was spent before the cover came down (the issue #1470).
-    readyWaiters.push(() =>
-      setTimeout(() => {
-        if (!layer.isConnected) return;
-        feed(
-          null,
-          `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
-        );
-        // Phones show no feed.
-        pzToast(t("plaza.gift.hintToast"));
-      }, 3500),
-    );
-  }
+  /** Once per device, with boxes to toss: what they are for. */
+  const hint = giftHint(
+    (cb) => readyWaiters.push(cb),
+    () => {
+      feed(
+        null,
+        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
+      );
+      // Phones show no feed.
+      pzToast(t("plaza.gift.hintToast"));
+    },
+  );
   function tossGift() {
     if (giftBusy) return;
     if (giftsLeft < 1) return pzToast(t("plaza.gift.none"));
@@ -6636,6 +6622,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       away = true;
       running = false;
       cancelAnimationFrame(raf);
+      hint.pause();
       joyReset();
       keys.clear();
       probe?.pause();
@@ -6706,6 +6693,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       plazaRigsRunning(false);
       cancelAnimationFrame(raf);
+      hint.stop();
       clearInterval(thawCheck);
       coverWatch.disconnect();
       thaw.disconnect();
