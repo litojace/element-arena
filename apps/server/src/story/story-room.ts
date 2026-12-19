@@ -1,0 +1,93 @@
+/**
+ * The one factory for a story stage's room (docs/story/04-systems.md,
+ * section 3): it reads the stage's plan (packages/shared/src/story/
+ * room-plan.ts) and builds the room the game already has for it, then
+ * seats the stage's allies beside the player and its foes against them,
+ * as bots. Nothing here names a stage: the row decides.
+ *
+ * Built so far: duels, team fights and free-for-alls, and an arcade rule
+ * on the stage's court. Wave and elite stages (a Spire room) and the
+ * Keeper (its raid's `story` variant) are refused until they are built.
+ */
+import { BotBrain, BOT_LABELS } from "../bot.js";
+import type {
+  StoryRoomFoe,
+  StoryRoomPlan,
+} from "../../../../packages/shared/src/story/room-plan.js";
+import { StoryArcadeArena, StoryArena } from "./story-arena.js";
+import { StoryRun, storyFighterName, type StoryRunStart } from "./story-run.js";
+
+/** Whether this server can build the room a plan names yet. */
+export const storyRoomBuilt = (plan: StoryRoomPlan) =>
+  plan.room === "match" || plan.room === "arcade";
+
+/**
+ * A story stage's room, empty: the caller seats the player (as any room's
+ * first seat), then calls `seatStory`. Throws for a room not built yet.
+ */
+export function createStoryRoom(
+  code: string,
+  plan: StoryRoomPlan,
+): StoryArena | StoryArcadeArena {
+  if (plan.room === "match") {
+    const arena = new StoryArena(code, plan.mode);
+    arena.mutators = new Set(plan.mutators);
+    return arena;
+  }
+  if (plan.room === "arcade" && plan.arcade && plan.court)
+    return new StoryArcadeArena(code, plan.arcade, "story", plan.mode, {
+      court: plan.court,
+      mutators: plan.mutators,
+    });
+  throw new Error(
+    `Story stage ${plan.stageId}: its ${plan.room} room isn't built yet`,
+  );
+}
+
+/**
+ * Seat the stage beside the player already in the room: its run, the
+ * allies on the player's side and the foes on the other (one side each in
+ * a free-for-all), every one a bot at the plan's level. `seed` drives the
+ * bots' dice.
+ */
+export function seatStory(
+  arena: StoryArena | StoryArcadeArena,
+  start: StoryRunStart,
+  seed: number,
+) {
+  const { plan } = start;
+  const run = new StoryRun(start);
+  arena.story = run;
+  const me = run.player(arena);
+  if (!me)
+    throw new Error(`Story stage ${plan.stageId}: the player isn't seated`);
+  if (arena.mode === "teams") me.team = 0;
+  const seat = (
+    kind: "ally" | "foe",
+    index: number,
+    {
+      champion,
+      level,
+      echo,
+    }: Pick<StoryRoomFoe, "champion" | "level" | "echo">,
+  ) => {
+    const id = `story-${kind}-${index}-${arena.code}`;
+    const bot = arena.add(id, storyFighterName(champion, echo), champion);
+    Object.assign(bot, {
+      title: kind === "ally" ? "Ally" : `AI · ${BOT_LABELS[level]}`,
+      ready: true,
+      locked: true,
+      ...(echo ? { echo: true } : {}),
+      ...(arena.mode === "teams" ? { team: kind === "ally" ? 0 : 1 } : {}),
+    });
+    const dice =
+      (seed + (kind === "ally" ? 0x51ed : 0x9e37) + index * 7919) >>> 0;
+    arena.bots.set(id, new BotBrain(id, level, dice));
+    return id;
+  };
+  plan.allies.forEach((a, i) =>
+    run.allyIds.push(seat("ally", i, { ...a, echo: false })),
+  );
+  plan.foes.forEach((f, i) => run.foeIds.add(seat("foe", i, f)));
+  return run;
+}
