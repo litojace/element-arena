@@ -7,3 +7,5 @@ Screenshots for the story Keeper phase PR (branch claude/story-keeper-phase), ta
 - zoom-*: 3–8x nearest-neighbour crops of the pips, arrow, title and callout.
 
 shots-lines/ (item 3, PR for the story's lines and names): story-allies-<lang>-<size> shows the allies' title ("Aliado", "Đồng minh") over their names and Wombolder's line in the callout row; zoom-* crops of the Vietnamese title and line.
+
+shots-no-ult/ (item 4, T2 without ultimates): story-no-ult-<lang>-<size> the whole screen; story-no-ult-button-* the ultimate button cut out; zoom-buttons-4x four of them at 4x.
