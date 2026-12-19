@@ -536,102 +536,43 @@ test.describe("website", () => {
   });
 
   // The hero's paintings (owner, 4 Dec: "some have too much left over at
-  // the bottom; fix the crop"; 18 Dec: "blend in more ... into black, not
-  // grey"): each is framed with its own --fx, --fy and --z (at most 1.15),
-  // reaches the frame's right edge, and wherever an edge of it lies inside
-  // the frame, that edge has dissolved into the page's ink: the pixels just
-  // inside it are the ink's black.
+  // the bottom; fix the crop"; 18 Dec: "the painting spread full"): each
+  // covers its whole frame, edge to edge, at every size, zoomed by its own
+  // --z (at most 1.15).
   for (const [w, h] of [
+    [390, 844],
+    [667, 375],
     [1280, 800],
     [1440, 900],
+    [1694, 1270],
+    [2560, 1440],
   ])
-    test(`each hero painting melts into the ink where it ends, ${w}x${h}`, async ({
-      page,
-    }) => {
-      test.setTimeout(180_000);
+    test(`each hero painting covers its frame, ${w}x${h}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       await openSite(page);
-      const n = await page.locator(".hero-slide").count();
-      expect(n).toBe(13);
-      for (let i = 1; i <= n; i++) {
-        if (i > 1) {
-          await page.locator('.hero-step[data-turn="1"]').click();
-          await expect(page.locator(".hero-at")).toHaveText(String(i));
-        }
-        await page.evaluate(() =>
-          document
-            .querySelector<HTMLImageElement>(".hero-slide.is-on img")!
-            .decode(),
-        );
-        await settle(page);
-        const s = await page.evaluate(() => {
-          const el = document.querySelector(".hero-slide.is-on")!;
+      const slides = await page.locator(".hero-slide").evaluateAll((els) =>
+        els.map((el) => {
           const cs = getComputedStyle(el);
           const art = el.getBoundingClientRect();
           const img = el.querySelector("img")!.getBoundingClientRect();
           return {
-            set: ["--fx", "--fy", "--z", "--left", "--right"].every((k) =>
+            set: ["--fy", "--z", "--left", "--right"].every((k) =>
               cs.getPropertyValue(k),
             ),
             z: Number(cs.getPropertyValue("--z")),
-            backdrop: `${cs.backgroundImage} ${cs.backgroundColor}`,
-            right: img.right >= art.right - 0.5,
-            // Edges inside the frame and in view (below the bar), as 4 px
-            // strips just inside them, across the painting's middle (clear
-            // of the words and controls).
-            strips: [
-              img.top >
-                Math.max(
-                  art.top,
-                  document.querySelector(".bar")!.getBoundingClientRect()
-                    .bottom,
-                ) +
-                  1 && {
-                x: (img.left + img.right) / 2 - 80,
-                y: img.top,
-              },
-              img.bottom < art.bottom - 1 && {
-                x: (img.left + img.right) / 2 - 80,
-                y: img.bottom - 4,
-              },
-            ].filter(Boolean) as { x: number; y: number }[],
+            covers:
+              img.left <= art.left + 0.5 &&
+              img.top <= art.top + 0.5 &&
+              img.right >= art.right - 0.5 &&
+              img.bottom >= art.bottom - 0.5,
           };
-        });
-        const at = `slide ${i}`;
-        expect(s.set, at).toBe(true);
-        expect(s.z, at).toBeLessThanOrEqual(1.15);
-        // Its own ink behind it, so the painting before it never shows
-        // through its fades.
-        expect(s.backdrop, at).toBe("none rgb(13, 13, 15)");
-        expect(s.right, at).toBe(true);
-        for (const strip of s.strips) {
-          const png = await page.screenshot({
-            clip: { x: strip.x, y: strip.y, width: 160, height: 4 },
-            animations: "disabled",
-          });
-          const brightest = await page.evaluate(async (b64) => {
-            const im = new Image();
-            im.src = `data:image/png;base64,${b64}`;
-            await im.decode();
-            const c = document.createElement("canvas");
-            c.width = im.width;
-            c.height = im.height;
-            const g = c.getContext("2d")!;
-            g.drawImage(im, 0, 0);
-            const d = g.getImageData(0, 0, c.width, c.height).data;
-            let most = 0;
-            for (let k = 0; k < d.length; k += 4)
-              most = Math.max(most, d[k], d[k + 1], d[k + 2]);
-            return most;
-          }, png.toString("base64"));
-          // The ink is rgb(13, 13, 15): a few steps of the fade's first
-          // pixels may show, never the painting's own colour.
-          expect(
-            brightest,
-            `${at} edge at y ${Math.round(strip.y)}`,
-          ).toBeLessThan(40);
-        }
+        }),
+      );
+      expect(slides.length).toBe(13);
+      for (const [i, s] of slides.entries()) {
+        expect(s, `slide ${i + 1}`).toMatchObject({ set: true, covers: true });
+        expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
       }
     });
 
@@ -659,12 +600,14 @@ test.describe("website", () => {
     }
   });
 
-  // Wide, every slide's fighters stand whole in the window, right of the
-  // words (lead, 18 Dec: the owner's 1694 x 1270 window put a fighter under
-  // them; then a fighter must never be cut by the window's edge either):
-  // from where its leftmost fighter starts (--left) to where its rightmost
-  // ends (--right), both shares of the painting's width, in the longest
-  // languages too.
+  // Wide, every slide's fighters stand whole inside the window (lead,
+  // 18 Dec: a fighter must never be cut by the window's edge), from where
+  // its leftmost fighter starts (--left) to where its rightmost ends
+  // (--right), both shares of the painting's width; and clear of the words
+  // too wherever a placement that covers the frame allows it (the owner's
+  // 1694 x 1270 window put a fighter under them; 18 Dec, the painting
+  // spreads full, so a painting whose fighters stand at its left keeps them
+  // there, under the words' ombre). In the longest languages too.
   for (const [w, h] of [
     [667, 375],
     [844, 390],
@@ -674,7 +617,7 @@ test.describe("website", () => {
     [1920, 1080],
     [2560, 1440],
   ])
-    test(`each painting's fighters stand whole right of the words, ${w}x${h}`, async ({
+    test(`each painting's fighters stand whole, clear of the words where there is room, ${w}x${h}`, async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
@@ -692,17 +635,30 @@ test.describe("website", () => {
             const cs = getComputedStyle(el);
             const share = (k: string) => Number(cs.getPropertyValue(k));
             const img = el.querySelector("img")!.getBoundingClientRect();
+            const start = img.left + share("--left") * img.width;
+            const end = img.left + share("--right") * img.width;
+            // As far right as the painting can sit while it covers the frame
+            // and its rightmost fighter stays in (2% margin): from there, can
+            // the group clear the words (1% margin)?
+            const rightmost = Math.min(
+              0,
+              innerWidth * 0.98 - share("--right") * img.width,
+            );
             return {
-              start: Math.round(img.left + share("--left") * img.width),
-              end: Math.round(img.left + share("--right") * img.width),
+              start: Math.round(start),
+              end: Math.round(end),
               words,
+              fits:
+                rightmost + share("--left") * img.width >=
+                words + innerWidth * 0.01 + 1,
             };
           });
         });
         for (const [i, r] of rows.entries()) {
           const at = `${lang || "en/"} slide ${i + 1}`;
-          expect(r.start, at).toBeGreaterThan(r.words);
+          expect(r.start, at).toBeGreaterThanOrEqual(0);
           expect(r.end, at).toBeLessThanOrEqual(w);
+          if (r.fits) expect(r.start, at).toBeGreaterThan(r.words);
         }
       }
     });
