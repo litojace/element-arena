@@ -13,7 +13,7 @@
 
 /** On the pet's svg for one fidget; the look animates it. */
 export const FIDGET_CLASS = "is-fidget";
-/** From one fidget's start to the next. */
+/** From one fidget's start (the frame its class goes on) to the next. */
 export const FIDGET_EVERY_MS = 5000;
 /** One fidget: the longest keyframes in pets.css with their delays. */
 export const FIDGET_MS = 3900;
@@ -45,6 +45,7 @@ export function createPetFidget(env: FidgetEnv) {
     env.clearTimeout(next);
     env.clearTimeout(end);
     if (stopped) return;
+    // (Kept if no frame comes, as on a page going hidden: the clock ticks.)
     next = env.setTimeout(fidget, FIDGET_EVERY_MS);
     const pet = env.pet();
     if (!pet?.isConnected || env.still()) return rest(pet);
@@ -53,6 +54,12 @@ export function createPetFidget(env: FidgetEnv) {
       if (stopped || !pet.isConnected) return;
       pet.classList.add(FIDGET_CLASS);
       end = env.setTimeout(() => rest(pet), FIDGET_MS);
+      // The next fidget counts from this frame, as this one's end does.
+      // Counted from the call above, a frame that came late (a slow
+      // device drawing a newly picked skin: over a second) ate the rest:
+      // the next fidget cut this one short and began in the same breath.
+      env.clearTimeout(next);
+      next = env.setTimeout(fidget, FIDGET_EVERY_MS);
     });
   };
   return {
