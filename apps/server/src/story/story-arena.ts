@@ -30,10 +30,18 @@ import { StoryRun } from "./story-run.js";
 type ArenaClass = new (...args: any[]) => Arena;
 
 /** The story stage's changes, on top of a room class. */
-function storyRoom<TBase extends ArenaClass>(Base: TBase) {
+export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
   return class StoryRoom extends Base {
     /** The stage being fought here: set by the room's factory before it starts. */
     story!: StoryRun;
+    override start() {
+      super.start();
+      // The stage's bots have read the briefing (a raid's start lists only
+      // its boss): the fight waits for the player alone.
+      for (const id of this.bots.keys())
+        if (!this.instructionsReady.includes(id))
+          this.instructionsReady.push(id);
+    }
     override get roundsToWin() {
       return this.story.start.plan.rounds ?? super.roundsToWin;
     }

@@ -14,6 +14,7 @@ import {
   RULES,
   blankInput,
   maxHealth,
+  type Fighter,
   type Reply,
 } from "../../packages/shared/src/index";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
@@ -22,6 +23,7 @@ import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards"
 import type { Arena } from "../../apps/server/src/simulation";
 import { cloneArena } from "../../apps/server/src/bot-lookahead";
 import { isSpireArena, type SpireRoom } from "../../apps/server/src/spire";
+import type { RaidArena } from "../../apps/server/src/raid";
 
 // A story stage's room on the game server (apps/server/src/story/,
 // handlers/story.ts), through real sockets: only behind the switch, only a
@@ -193,17 +195,6 @@ it("refuses a stage the player hasn't opened, and an app too old", async () => {
   expect(await play(socket, "c1-t1", { encore: true })).toMatchObject({
     ok: false,
     error: "Win all three stars first to play the Encore.",
-  });
-  expect(s.server.rooms.size).toBe(0);
-});
-
-it("refuses the Keeper until its raid's story variant is built", async () => {
-  const s = await start(
-    cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5", "c1-t6", "c1-t7"),
-  );
-  expect(await play(await s.connect(), "c1-t8")).toMatchObject({
-    ok: false,
-    error: "This story stage isn't ready to play yet.",
   });
   expect(s.server.rooms.size).toBe(0);
 });
@@ -494,4 +485,137 @@ it("plays an elite stage: its captain borrows the Keeper's move, at its level", 
   await expect.poll(() => s.receipts.length).toBe(1);
   expect(s.receipts[0]).toMatchObject({ stageId: "c1-s2" });
   expect(s.receipts[0].stars & 0b010).toBe(0);
+});
+
+const TO_T8 = cleared(
+  "c1-t1",
+  "c1-t2",
+  "c1-t3",
+  "c1-t4",
+  "c1-t5",
+  "c1-t6",
+  "c1-t7",
+);
+/** Into the Keeper's fight: the room, its boss and the player's allies. */
+async function keeper(s: Awaited<ReturnType<typeof start>>, encore = false) {
+  const socket = await s.connect();
+  const reply = await play(socket, "c1-t8", { encore });
+  expect(reply).toMatchObject({ ok: true });
+  expect(await emit(socket, "instructions-ready")).toMatchObject({ ok: true });
+  const a = s.server.rooms.get(reply.code!)! as RaidArena;
+  until(() => a.phase === "playing", 10);
+  const allies = a.heroes().filter((p) => a.bots.has(p.id));
+  return { a, socket, boss: a.boss()!, allies };
+}
+
+it("fights the Keeper for one person, with two allies who are company", async () => {
+  const s = await start(TO_T8);
+  const { a, allies } = await keeper(s);
+  expect(allies.map((p) => p.character).sort()).toEqual([
+    "terradon",
+    "wombolder",
+  ]);
+  expect(a.heroes()).toHaveLength(3);
+  // People, not bodies: a party of one, no rites, its self-revive the player's.
+  expect(a.raid.partySize).toBe(1);
+  expect(a.raid.offers).toEqual({});
+  a.damage(allies[0], 99999, a.raid.bossId);
+  expect(a.raid.downed[allies[0].id]?.self).toBe(false);
+  a.damage(me(a), 99999, a.raid.bossId);
+  expect(a.raid.downed[me(a).id]?.self).toBe(true);
+  // The ally stands up after its spell, with no revive owed.
+  until(() => allies[0].hp > 0, 8);
+  expect(a.raid.downed[allies[0].id]).toBeUndefined();
+});
+
+it("picks an ally as a target less often than the player", async () => {
+  const s = await start(TO_T8);
+  const { a } = await keeper(s);
+  const choose = (
+    a as unknown as {
+      chooseTarget: (kind: string, alive: Fighter[]) => Fighter;
+    }
+  ).chooseTarget.bind(a);
+  const raid = a as unknown as { attacks: number };
+  const picks = { player: 0, ally: 0 };
+  for (let i = 0; i < 300; i++) {
+    raid.attacks = i;
+    const p = choose("charge", a.heroes());
+    if (p === me(a)) picks.player++;
+    else picks.ally++;
+  }
+  // Two allies, each about a third as likely: the player is picked most.
+  expect(picks.player).toBeGreaterThan(picks.ally);
+});
+
+it("plays Hold the Mountain: the Keeper holds, the allies walk in, the player's walk-in wins it", async () => {
+  const s = await start(TO_T8);
+  const { a, boss, allies } = await keeper(s);
+  a.chargeBaits = 3;
+  // Down to its line in its last chapter (its core open): the phase
+  // begins, and it can't be hit any more.
+  a.raid.phase = 3;
+  boss.hp = a.raid.maxHp * 0.06;
+  a.damage(boss, 99999, me(a).id);
+  expect(boss.hp).toBeCloseTo(a.raid.maxHp * 0.05, 0);
+  s.server.step();
+  expect(a.raid.story).toMatchObject({ holding: true, tries: 0 });
+  const held = boss.hp;
+  a.damage(boss, 500, me(a).id);
+  expect(boss.hp).toBe(held);
+  // It walks to the wall and the circle forms on it.
+  until(() => a.raid.warnings.some((w) => w.kind === "share"), 15);
+  const circle = a.raid.warnings.find((w) => w.kind === "share")!;
+  expect(circle.targetId).toBe(boss.id);
+  // The allies walk in on their beats; the player stays out: it lands on
+  // them, nobody falls, and it forms again. The phase can't be lost.
+  Object.assign(me(a), { x: 1400, y: 800 });
+  const myHp = me(a).hp;
+  until(() => (a.raid.story?.tries ?? 0) >= 1, 12);
+  for (const ally of allies)
+    expect(Math.hypot(ally.x - circle.x, ally.y - circle.y)).toBeLessThan(
+      circle.radius,
+    );
+  expect(a.heroes().every((p) => p.hp > 0)).toBe(true);
+  expect(me(a).hp).toBe(myHp);
+  expect(a.phase).toBe("playing");
+  // Now the player walks in: it is split, and the stage is won.
+  until(() => a.raid.warnings.some((w) => w.kind === "share"), 6);
+  Object.assign(me(a), { x: boss.x, y: boss.y + 120 });
+  until(() => a.phase === "finished", 12);
+  expect(a.raid).toMatchObject({
+    result: "victory",
+    message: "Cragmuff sits down.",
+  });
+  await expect.poll(() => s.receipts.length).toBe(1);
+  // Three pillars (★3); nobody went down (★2).
+  expect(s.receipts[0]).toMatchObject({ stageId: "c1-t8", stars: 0b111 });
+});
+
+it("stands a downed player up when the phase begins", async () => {
+  const s = await start(TO_T8);
+  const { a, boss } = await keeper(s);
+  a.damage(me(a), 99999, a.raid.bossId);
+  expect(me(a).hp).toBe(0);
+  a.raid.phase = 3;
+  boss.hp = a.raid.maxHp * 0.051;
+  a.damage(boss, 99999, me(a).id);
+  s.server.step();
+  expect(a.raid.story?.holding).toBe(true);
+  expect(me(a).hp).toBeGreaterThan(0);
+  expect(a.raid.downed[me(a).id]).toBeUndefined();
+});
+
+it("plays the Keeper's Encore at a party of two people, without the self-revive", async () => {
+  const s = await start({
+    ...TO_T8,
+    stages: [
+      ...TO_T8.stages,
+      { id: "c1-t8", stars: 7, bestSeconds: 99, clears: 1, encore: false },
+    ],
+  });
+  const { a } = await keeper(s, true);
+  expect(a.raid.partySize).toBe(2);
+  a.damage(me(a), 99999, a.raid.bossId);
+  expect(a.raid.downed[me(a).id]?.self).toBe(false);
 });

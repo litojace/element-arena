@@ -30,3 +30,19 @@ export const STORY_ALLY = {
   /** The bot level an ally plays at, on every stage and its Encore. */
   level: "hard" as StoryBotLevel,
 } as const;
+
+/**
+ * The Keeper stage's own numbers (04-systems.md, section 3a, points 1 and
+ * 5): the Keeper's health against its solo raid's, and the Encore's party
+ * of people. The design asked for less health than the solo raid's, for a
+ * fight of three to four minutes; measured (scripts/balance/story-stages.ts,
+ * 19 Dec), the two allies already make it short: at the solo raid's health
+ * a bot at Normal in the player's seat wins chapter 1's Keeper 91% of the
+ * time in about 90 s, and at 2.4 times it, 3 minutes long, 33%. So the
+ * Keeper keeps its solo health (this session's call, for a stage new players
+ * can win).
+ */
+export const STORY_KEEPER = {
+  health: 1,
+  encorePeople: 2,
+} as const;
