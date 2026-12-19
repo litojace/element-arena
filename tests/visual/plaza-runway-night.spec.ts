@@ -11,7 +11,9 @@ import { openPlaza } from "./helpers";
 const PHONE = { width: 844, height: 390 };
 /** Night (Plaza time of day: 0.42 is midday). */
 const NIGHT = 0.95;
-/** The relight's strength at full night (0.6 · night). */
+/** The relight's strength at full night (0.6 · night, night = 1): matched
+ *  exactly, since other things fade through nearby alphas (an icon over
+ *  the stage once read 0.5926). */
 const RELIGHT_ALPHA = 0.6;
 /** The runway's star, where a Runway Model poses. */
 const STAR = { x: 1350, y: 400 };
@@ -96,7 +98,7 @@ async function relitAlone(page: Page) {
     (s) =>
       s.near &&
       s.op === "source-over" &&
-      Math.abs(s.alpha - RELIGHT_ALPHA) < 0.01,
+      Math.abs(s.alpha - RELIGHT_ALPHA) < 1e-9,
   );
   return { relit: relit.length, alone: relit.filter((s) => !body.has(s.key)) };
 }
