@@ -106,3 +106,24 @@ for opt in ["birchling", "fernfawn", "chime"]:
         whole(f"plaza-{opt}-zoom.png", 3),  # and in the Plaza
     ]
     sheet(tiles, OUT / f"marks-{opt}.png")
+
+
+# The legs (owner, 18 Dec: C's front legs "looked broken"): each foreleg on
+# its own from the front, then the legs from the side and behind, every
+# stage, at 4 px a unit.
+for opt in ["birchling", "fernfawn", "chime"]:
+    tiles = []
+    for stage, corner, front, side, back in [
+        ("newborn", NEWBORN_BOX, (62, 108, 138, 176), (70, 108, 168, 176), (62, 108, 138, 176)),
+        ("tuned", NEWBORN_BOX, (62, 108, 138, 176), (70, 108, 168, 176), (62, 108, 138, 176)),
+        ("grown", GROWN_BOX, (58, 86, 142, 176), (50, 86, 178, 176), (58, 86, 142, 176)),
+    ]:
+        p = f"{opt}-{stage}-"
+        x0, y0, x1, y1 = front
+        tiles += [
+            art(p + "down.png", (x0, y0, 100, y1), corner),  # the left foreleg and hind leg
+            art(p + "down.png", (100, y0, x1, y1), corner),  # the right ones
+            art(p + "left.png", side, corner),
+            art(p + "up.png", back, corner),
+        ]
+    sheet(tiles, OUT / f"legs-{opt}.png")

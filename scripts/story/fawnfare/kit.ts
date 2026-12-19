@@ -49,6 +49,8 @@ export function gradients(prefix: string, p: FawnPalette, mirror = false) {
     <radialGradient id="${prefix}-cream" cx="${cx(32)}" cy="15%"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="${p.cream}"/><stop offset="1" stop-color="${p.light}"/></radialGradient>
     <linearGradient id="${prefix}-leaf" x2=".6" y2="1"><stop stop-color="${p.leafLight}"/><stop offset=".55" stop-color="${p.leaf}"/><stop offset="1" stop-color="${p.leafDark}"/></linearGradient>
     <linearGradient id="${prefix}-farleaf" x2=".6" y2="1"><stop stop-color="${p.leaf}"/><stop offset="1" stop-color="${p.leafDark}"/></linearGradient>
+    <linearGradient id="${prefix}-legfade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${mixHex(p.light, p.mid, 0.6)}" stop-opacity="0"/><stop offset=".3" stop-color="${mixHex(p.light, p.mid, 0.6)}"/><stop offset="1" stop-color="${mixHex(p.light, p.mid, 0.75)}"/></linearGradient>
+    <linearGradient id="${prefix}-edgefade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${p.dark}" stop-opacity="0"/><stop offset=".3" stop-color="${p.dark}"/></linearGradient>
     <radialGradient id="${prefix}-far" cx="${cx(30)}" cy="18%" r="95%"><stop stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></radialGradient>
     <radialGradient id="${prefix}-shine"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="${p.glow}"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>
   </defs>`;
@@ -65,6 +67,10 @@ export function gradients(prefix: string, p: FawnPalette, mirror = false) {
     // box to spread over and paints nothing.
     limb: mixHex(p.light, p.mid, 0.6),
     farLimb: mixHex(p.mid, p.dark, 0.28),
+    /** A near leg's fill and outline, fading in at its top: the leg grows
+     * out of the chest or the haunch with no seam (see `leg`). */
+    legFade: `url(#${prefix}-legfade)`,
+    edgeFade: `url(#${prefix}-edgefade)`,
     creamSolid: p.cream,
     leafSolid: p.leaf,
     farLeafSolid: mixHex(p.leaf, p.leafDark, 0.45),
@@ -115,6 +121,87 @@ export function limb(
           .map(([x, y]) => `L${n(x)} ${n(y)}`)
           .join(""));
   return `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${n(w + 4.2)}"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${n(w)}"/>`;
+}
+
+/** A leg's widths, as fractions of its own width `w`. */
+export interface LegWidths {
+  top: number;
+  knee: number;
+  ankle: number;
+  foot: number;
+}
+/** A foreleg: a full shoulder, a soft knee, a slim cannon. */
+export const FORELEG: LegWidths = {
+  top: 2.1,
+  knee: 1.15,
+  ankle: 0.82,
+  foot: 0.92,
+};
+/** A hind leg: a fuller thigh, the hock, a slim cannon. */
+export const HINDLEG: LegWidths = {
+  top: 2.4,
+  knee: 1.2,
+  ankle: 0.82,
+  foot: 0.92,
+};
+
+/**
+ * A leg, as a filled, tapered shape (never a bent stick): from `top` down
+ * through `knee` to the hoof at `foot`, on one smooth curve that passes
+ * through the knee, wide at the top and slim below it, with a soft bulge at
+ * the joint. With `fade`, its top fades into what it grows from (a near
+ * leg over the chest or the haunch: `fills.legFade`, `fills.edgeFade`) and
+ * only its two sides are outlined; without, it is outlined all round and
+ * its top is meant to tuck under the body. The hoof is drawn over its foot.
+ */
+export function leg(
+  top: [number, number],
+  knee: [number, number],
+  foot: [number, number],
+  w: number,
+  widths: LegWidths,
+  fill: string,
+  edge: string,
+  fade?: { fill: string; edge: string },
+) {
+  // A quadratic through the knee at t = 0.5.
+  const c: [number, number] = [
+    2 * knee[0] - (top[0] + foot[0]) / 2,
+    2 * knee[1] - (top[1] + foot[1]) / 2,
+  ];
+  const at = (t: number): [number, number] => [
+    (1 - t) ** 2 * top[0] + 2 * (1 - t) * t * c[0] + t * t * foot[0],
+    (1 - t) ** 2 * top[1] + 2 * (1 - t) * t * c[1] + t * t * foot[1],
+  ];
+  const width = (t: number) =>
+    t < 0.5
+      ? widths.top + (widths.knee - widths.top) * (t / 0.5) ** 0.8
+      : t < 0.85
+        ? widths.knee + (widths.ankle - widths.knee) * ((t - 0.5) / 0.35)
+        : widths.ankle + (widths.foot - widths.ankle) * ((t - 0.85) / 0.15);
+  const left: string[] = [],
+    right: string[] = [];
+  const N = 24;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const [x, y] = at(t);
+    const [x2, y2] = at(Math.min(1, t + 0.01));
+    const [x1, y1] = at(Math.max(0, t - 0.01));
+    const dx = x2 - x1,
+      dy = y2 - y1,
+      len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len,
+      ny = dx / len,
+      h = (w * width(t)) / 2;
+    left.push(`${n(x + nx * h)} ${n(y + ny * h)}`);
+    right.push(`${n(x - nx * h)} ${n(y - ny * h)}`);
+  }
+  const shape = `M${left.join("L")}L${[...right].reverse().join("L")}Z`;
+  if (!fade) return path(shape, fill);
+  return (
+    path(shape, fade.fill, ' stroke="none"') +
+    `<path d="M${left.join("L")}M${right.join("L")}" fill="none" stroke="${fade.edge}"/>`
+  );
 }
 
 /** A leaf from (x, y), `len` long, `w` wide, pointing at angle `a` (deg). */

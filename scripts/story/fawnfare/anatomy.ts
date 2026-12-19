@@ -31,9 +31,11 @@ import {
   bare,
   ell,
   gradients,
+  FORELEG,
+  HINDLEG,
   highlight,
+  leg,
   line,
-  limb,
   n,
   path,
   type FawnPalette,
@@ -211,35 +213,41 @@ function context(dress: Dress, stage: Stage, view: View, prefix: string): Ctx {
 function front(d: Dress, c: Ctx, expression: Expression): Layer[] {
   const face = FACES[expression];
   const { p, f, g, cy, hy, legTop } = c;
-  const mid = (legTop + HOOF_Y) / 2;
+  const knee = legTop + (HOOF_Y - legTop) * 0.5;
+  const fade = { fill: f.legFade, edge: f.edgeFade };
+  // The hind legs, behind: outside the forelegs, their tops under the body,
+  // their hooves a little higher (farther back) so the four never merge.
   const hindLeg = (s: number) => {
-    const x = 100 + s * g.Bf * 0.6;
+    const x = 100 + s * g.Bf * 0.72,
+      foot = x + s * (0.5 + g.wob * 1.2),
+      ground = HOOF_Y - 2.5;
     return (
-      limb(
-        [
-          [x, legTop - 8],
-          [x + s * 1.5, mid],
-          [x + s * (1 + g.wob * 2), HOOF_Y - 4],
-        ],
-        g.legW * 0.9,
-        c.f.farLimb,
+      leg(
+        [x, cy + g.B * 0.2],
+        [x + s * 0.6, knee - 1],
+        [foot, ground - 3],
+        g.legW * 0.92,
+        FORELEG,
+        f.farLimb,
         p.dark,
-      ) + hoof(x + s * (1 + g.wob * 2), HOOF_Y, g.legW * 0.95, p.hoof, p.dark)
+      ) + hoof(foot, ground, g.legW * 0.92, p.hoof, p.dark)
     );
   };
+  // The forelegs, in front of the chest and growing out of it. A newborn's
+  // knees lean in a little: one smooth curve, never a bend.
   const foreLeg = (s: number) => {
-    const x = 100 + s * g.Bf * 0.38;
-    const foot = x + s * g.wob * 3.5;
+    const x = 100 + s * g.Bf * 0.36,
+      foot = x + s * g.wob * 0.6;
     return (
-      limb(
-        [
-          [x, legTop - 6],
-          [x - s * g.wob * 4.5, mid + 1],
-          [foot, HOOF_Y - 4],
-        ],
+      leg(
+        [x, cy + g.B * 0.05],
+        [x - s * g.wob * 2.2, knee],
+        [foot, HOOF_Y - 3],
         g.legW,
+        FORELEG,
         f.limb,
         p.dark,
+        fade,
       ) + hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark)
     );
   };
@@ -344,48 +352,58 @@ function profileHead(c: Ctx) {
 function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
   const face = FACES[expression];
   const { p, f, g, cy, cx, hx, hy, u, v, legTop } = c;
-  const knee = legTop + (HOOF_Y - legTop) * 0.48;
+  const knee = legTop + (HOOF_Y - legTop) * 0.5;
+  const fade = { fill: f.legFade, edge: f.edgeFade };
   const fx = cx - g.Bx * 0.56,
     bx = cx + g.Bx * 0.56;
-  const leg = (pts: [number, number][], fill: string, w = g.legW) =>
-    limb(pts, w, fill, p.dark) +
-    hoof(pts[pts.length - 1][0], HOOF_Y, w, p.hoof, p.dark);
-  const farFore = leg(
-    [
-      [fx + 7, legTop - 6],
-      [fx + 9 + g.wob * 3, knee],
-      [fx + 5, HOOF_Y - 4],
-    ],
-    f.farLimb,
-    g.legW * 0.92,
-  );
-  const farHind = leg(
-    [
-      [bx - 6, legTop - 6],
-      [bx + 2, knee - 2],
-      [bx - 4, HOOF_Y - 4],
-    ],
-    f.farLimb,
-    g.legW * 0.92,
-  );
-  const nearFore = leg(
-    [
-      [fx, legTop - 6],
-      [fx - g.wob * 4 + 1, knee],
-      [fx - 1.5 + g.wob * 2, HOOF_Y - 4],
-    ],
-    f.limb,
-  );
+  // The far legs: their tops under the body, their hooves a little higher.
+  const farGround = HOOF_Y - 2;
+  const farFore =
+    leg(
+      [fx + 6, cy + g.B * 0.2],
+      [fx + 7 + g.wob * 1.5, knee],
+      [fx + 5, farGround - 3],
+      g.legW * 0.92,
+      FORELEG,
+      f.farLimb,
+      p.dark,
+    ) + hoof(fx + 5, farGround, g.legW * 0.92, p.hoof, p.dark);
+  // A hind leg's hock bows back (to the right, facing left).
+  const farHind =
+    leg(
+      [bx - 5, cy + g.B * 0.2],
+      [bx - 1, knee],
+      [bx - 7.5, farGround - 3],
+      g.legW * 0.92,
+      HINDLEG,
+      f.farLimb,
+      p.dark,
+    ) + hoof(bx - 7.5, farGround, g.legW * 0.92, p.hoof, p.dark);
+  // The near legs grow out of the chest and the haunch.
+  const nearFore =
+    leg(
+      [fx, cy + g.B * 0.15],
+      [fx - g.wob * 1.5 + 0.5, knee],
+      [fx - 1, HOOF_Y - 3],
+      g.legW,
+      FORELEG,
+      f.limb,
+      p.dark,
+      fade,
+    ) + hoof(fx - 1, HOOF_Y, g.legW, p.hoof, p.dark);
   const nearHind =
     ell(bx - 3, cy + 1, g.Bx * 0.42, g.B * 0.84, f.body) +
     leg(
-      [
-        [bx, legTop - 2],
-        [bx + 7, knee - 1],
-        [bx + 2, HOOF_Y - 4],
-      ],
+      [bx, cy + g.B * 0.45],
+      [bx + 3.5, knee + 1],
+      [bx + 1, HOOF_Y - 3],
+      g.legW,
+      HINDLEG,
       f.limb,
-    );
+      p.dark,
+      fade,
+    ) +
+    hoof(bx + 1, HOOF_Y, g.legW, p.hoof, p.dark);
   const body =
     ell(cx, cy, g.Bx, g.B * 0.92, f.body) +
     bare(ell(cx - 3, cy + g.B * 0.46, g.Bx * 0.66, g.B * 0.34, f.cream)) +
@@ -475,36 +493,41 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
 function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
   const face = FACES[expression];
   const { p, f, g, cy, hy, legTop } = c;
-  const mid = (legTop + HOOF_Y) / 2;
+  const knee = legTop + (HOOF_Y - legTop) * 0.5;
+  const fade = { fill: f.legFade, edge: f.edgeFade };
+  // The forelegs, far: between the hind legs, slimmer, their tops under the
+  // body and their hooves a little higher.
   const foreLeg = (s: number) => {
-    const x = 100 + s * g.Bf * 0.34;
+    const x = 100 + s * g.Bf * 0.2,
+      foot = x + s * g.wob * 0.8,
+      ground = HOOF_Y - 2.5;
     return (
-      limb(
-        [
-          [x, legTop - 8],
-          [x - s * g.wob * 3, mid],
-          [x + s * g.wob * 2, HOOF_Y - 4],
-        ],
-        g.legW * 0.9,
+      leg(
+        [x, cy + g.B * 0.2],
+        [x - s * g.wob * 1.5, knee - 1],
+        [foot, ground - 3],
+        g.legW * 0.8,
+        FORELEG,
         f.farLimb,
         p.dark,
-      ) + hoof(x + s * g.wob * 2, HOOF_Y, g.legW * 0.95, p.hoof, p.dark)
+      ) + hoof(foot, ground, g.legW * 0.8, p.hoof, p.dark)
     );
   };
+  // The hind legs, near: each grows out of its haunch.
   const hindLeg = (s: number) => {
-    const x = 100 + s * g.Bf * 0.52;
-    const foot = x - s * (1 - g.wob * 2.5);
+    const x = 100 + s * g.Bf * 0.58,
+      foot = x - s * (0.5 - g.wob * 1.5);
     return (
       ell(x, cy + g.B * 0.28, g.Bf * 0.44, g.B * 0.7, f.body) +
-      limb(
-        [
-          [x, legTop - 3],
-          [x + s * 1.5, mid - 2],
-          [foot, HOOF_Y - 4],
-        ],
+      leg(
+        [x, cy + g.B * 0.5],
+        [x + s * 1, knee],
+        [foot, HOOF_Y - 3],
         g.legW,
+        HINDLEG,
         f.limb,
         p.dark,
+        fade,
       ) +
       hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark)
     );

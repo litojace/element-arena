@@ -1,6 +1,8 @@
 # Fawnfare: three design options
 
-**For the owner's approval. None of this is in the game.** Story mode step
+**The owner chose C, Chime (18 Dec), and asked for its front legs to be
+fixed: [DESIGN.md](DESIGN.md) is the chosen design, its legs, its parts,
+poses and expressions for the rig.** None of this is in the game. Story mode step
 F, part a ([04-systems.md](../04-systems.md), section 10): Fawnfare, the
 newborn Keeper of Nature at the heart of "The Eighth Note", drawn three
 ways. Each is shown from the front, the side and behind, at each stage the
@@ -177,6 +179,15 @@ Every close-up is in [zoom/](zoom/) (`marks-birchling`, `marks-fernfawn`,
   buds, hm?!, the notes and mmm…, Terradon's and Mossloth's tags and
   bubbles, DO!, the headbutt (fork, ear, eye, hooves, tail), the "BẠN"
   tag's dot.
+- **The legs** at 4 px a unit, every option and stage
+  ([zoom/legs-chime](zoom/legs-chime.webp), and the same for A and B):
+  each foreleg on its own from the front, its knee, where it grows out of
+  the chest and its hoof on the ground; the hind legs behind it; the four
+  legs from the side (both hocks, the far legs between the near ones) and
+  from behind (each hind leg out of its haunch, the forelegs between). The
+  owner saw the front legs as broken: they were sticks bent at an angle and
+  laid on the belly. Each leg is now one tapered shape on a smooth curve,
+  and the near legs grow out of the chest or the haunch.
 - **The court's faint brown arc** behind Fawnfare's head (seen by the
   lead on board C): the same close-up taken again with Fawnfare hidden
   (`FAWN_BARE=1`) keeps the arc, so it is the classic court's own floor
