@@ -175,6 +175,58 @@ function neckShape(
   );
 }
 
+/**
+ * The body from the side, facing left, as one shape: chest, back, a rounded
+ * rump that flows down into the near thigh, the thigh's lower edge (the
+ * hind leg comes out from under it), the belly. The haunch is part of the
+ * body, never a ball stuck on: the outline is only where the haunch makes
+ * the silhouette, and inside there is one short, soft crease.
+ */
+function sideBody(c: Ctx) {
+  const { g, cx, cy } = c;
+  const X = g.Bx,
+    Y = g.B;
+  const P = (x: number, y: number) => `${n(cx + x * X)} ${n(cy + y * Y)}`;
+  const outline =
+    `M${P(-1, 0.05)}` +
+    `C${P(-1, -0.75)} ${P(-0.5, -0.95)} ${P(0.1, -0.93)}` +
+    `C${P(0.5, -0.92)} ${P(0.85, -0.85)} ${P(1, -0.45)}` +
+    `C${P(1.12, -0.1)} ${P(1.1, 0.55)} ${P(0.88, 0.95)}` +
+    `C${P(0.75, 1.12)} ${P(0.5, 1.1)} ${P(0.38, 0.88)}` +
+    `C${P(0.1, 0.98)} ${P(-0.4, 0.98)} ${P(-0.7, 0.82)}` +
+    `C${P(-0.92, 0.65)} ${P(-1, 0.35)} ${P(-1, 0.05)}Z`;
+  const crease = line(
+    `M${P(0.3, 0.12)}Q${P(0.27, 0.55)} ${P(0.38, 0.86)}`,
+    c.p.dark,
+    1.3,
+    0.28,
+  );
+  return { outline, crease };
+}
+
+/**
+ * The rump from behind, as one shape: the back, both thighs bulging out at
+ * the sides, their lower edges (the hind legs come out from under them) and
+ * a soft cleft between them, where the far forelegs show.
+ */
+function backRump(c: Ctx) {
+  const { g, cy } = c;
+  const W = g.Bf,
+    Y = g.B;
+  const P = (x: number, y: number) => `${n(100 + x * W)} ${n(cy + y * Y)}`;
+  const outline =
+    `M${P(-0.9, -0.55)}` +
+    `C${P(-0.6, -1.05)} ${P(0.6, -1.05)} ${P(0.9, -0.55)}` +
+    `C${P(1.12, -0.15)} ${P(1.1, 0.65)} ${P(0.85, 1)}` +
+    `C${P(0.68, 1.2)} ${P(0.3, 1.15)} ${P(0.18, 0.92)}` +
+    `Q${P(0.05, 0.62)} ${P(0, 0.58)}` +
+    `Q${P(-0.05, 0.62)} ${P(-0.18, 0.92)}` +
+    `C${P(-0.3, 1.15)} ${P(-0.68, 1.2)} ${P(-0.85, 1)}` +
+    `C${P(-1.1, 0.65)} ${P(-1.12, -0.15)} ${P(-0.9, -0.55)}Z`;
+  const cleft = line(`M${P(0, -0.2)}L${P(0, 0.56)}`, c.p.dark, 1.3, 0.28);
+  return { outline, cleft };
+}
+
 /** From the front or behind, a grown neck between body and head. */
 function neckFront(c: Ctx) {
   const { g, cy, hy, f } = c;
@@ -388,7 +440,7 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
       f.limb,
       p.dark,
     ) + hoof(fx - 1, HOOF_Y, g.legW, p.hoof, p.dark);
-  // Its top under the haunch, which is drawn over it.
+  // Its top under the thigh, which is part of the body, drawn over it.
   const nearHind =
     leg(
       [bx, cy + g.B * 0.45],
@@ -398,14 +450,16 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
       HINDLEG,
       f.limb,
       p.dark,
-    ) +
-    hoof(bx + 1, HOOF_Y, g.legW, p.hoof, p.dark) +
-    ell(bx - 3, cy + 1, g.Bx * 0.42, g.B * 0.84, f.body);
+    ) + hoof(bx + 1, HOOF_Y, g.legW, p.hoof, p.dark);
+  const sb = sideBody(c);
   const body =
-    ell(cx, cy, g.Bx, g.B * 0.92, f.body) +
-    bare(ell(cx - 3, cy + g.B * 0.46, g.Bx * 0.66, g.B * 0.34, f.cream)) +
+    path(sb.outline, f.body) +
+    bare(ell(cx - 8, cy + g.B * 0.5, g.Bx * 0.55, g.B * 0.32, f.cream)) +
+    sb.crease +
     d.spots(c) +
-    highlight(cx - g.Bx * 0.6, cy - g.B * 0.62, g.Bx * 0.45);
+    highlight(cx - g.Bx * 0.6, cy - g.B * 0.62, g.Bx * 0.45) +
+    // A soft light on the haunch's round, in the body's own shading.
+    `<path d="M${n(cx + g.Bx * 0.52)} ${n(cy - g.B * 0.58)}Q${n(cx + g.Bx * 0.8)} ${n(cy - g.B * 0.62)} ${n(cx + g.Bx * 0.92)} ${n(cy - g.B * 0.3)}" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".35" fill="none"/>`;
   const neck = neckShape(
     [cx - g.Bx * 0.62, cy - g.B * 0.15],
     [hx + 6 * u, hy + 14 * v],
@@ -472,10 +526,10 @@ function side(d: Dress, c: Ctx, expression: Expression): Layer[] {
     ["antlerFar", farAntler],
     ["tail", d.tail(c)],
     ["neck", neck],
-    // The near foreleg's top tucks under the chest.
+    // The near legs' tops tuck under the chest and the thigh.
     ["legNearFore", nearFore],
-    ["body", body],
     ["legNearHind", nearHind],
+    ["body", body],
     ["coat", d.coat(c)],
     ["antlers", nearAntler],
     ["head", head],
@@ -510,7 +564,7 @@ function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
       ) + hoof(foot, ground, g.legW * 0.8, p.hoof, p.dark)
     );
   };
-  // The hind legs, near: each tucks under its haunch.
+  // The hind legs, near: each tucks under its thigh.
   const hindLeg = (s: number) => {
     const x = 100 + s * g.Bf * 0.58,
       foot = x - s * (0.5 - g.wob * 1.5);
@@ -523,10 +577,7 @@ function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
         HINDLEG,
         f.limb,
         p.dark,
-      ) +
-      hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark) +
-      // Its haunch over its top.
-      ell(x, cy + g.B * 0.28, g.Bf * 0.44, g.B * 0.7, f.body)
+      ) + hoof(foot, HOOF_Y, g.legW, p.hoof, p.dark)
     );
   };
   const head =
@@ -570,8 +621,10 @@ function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
     ? d.antler(c, 100, antlerY, 0, false)
     : d.antler(c, 100 - g.hrx * 0.3, antlerY + 1, -1, false) +
       d.antler(c, 100 + g.hrx * 0.3, antlerY + 1, 1, false);
+  const br = backRump(c);
   const body =
-    ell(100, cy + 1, g.Bf * 1.04, g.B * 1.02, f.body) +
+    path(br.outline, f.body) +
+    br.cleft +
     d.spots(c) +
     highlight(100 - g.Bf * 0.78, cy - g.B * 0.55, g.Bf * 0.45);
   const rump = bare(
@@ -586,9 +639,10 @@ function back(d: Dress, c: Ctx, expression: Expression): Layer[] {
     ["antlers", antlers],
     ["head", head],
     ["ears", ears],
-    ["body", body + rump],
+    // The hind legs' tops tuck under the thighs of the rump.
     ["legHindL", hindLeg(-1)],
     ["legHindR", hindLeg(1)],
+    ["body", body + rump],
     ["coat", d.coat(c)],
     ["tail", d.tail(c)],
   ];

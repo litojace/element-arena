@@ -69,8 +69,8 @@ tapered shape (`leg` in `kit.ts`): wide at the shoulder or thigh, a soft
 bulge at the knee or hock, a slim cannon, a hoof, on one smooth curve
 through the joint, never an angle.
 
-- Every leg's top tucks under the body, or under its haunch, which is
-  drawn over it: only the body's own outline shows where they meet. (A
+- Every leg's top tucks under the body, which is drawn over it: only the
+  body's own outline shows where they meet. (A
   first fix faded the near legs' tops into the chest; their outlines ran on
   up through the belly patch and cut the spots, so the lead asked for
   this.) The belly patch and the spots stay whole.
@@ -80,6 +80,17 @@ through the joint, never an angle.
   back), and each pair is spread by more than a leg's width.
 - From the side the hind leg's hock bows back gently; the far legs show
   between the near ones, darker.
+- **The haunch is part of the body** (owner, 18 Dec ~5:20 PM PT: "Đùi sau
+  lộ rõ hình oval vậy có thô quá ko", the hind thigh showed as a crude
+  oval). From the side the body is one shape (`sideBody` in `anatomy.ts`):
+  chest, back, a round rump that flows down into the near thigh, the
+  thigh's lower edge with the hind leg coming out from under it, the belly.
+  It is outlined only where it makes the silhouette; inside, one short soft
+  crease at the thigh's front and a soft light on its round, in the body's
+  own shading. The far thigh is hidden behind it; only its leg shows. From
+  behind (`backRump`) the rump is one shape too: the back, both thighs
+  bulging at the sides, and a soft cleft between them with the tail above
+  it and the far forelegs showing through, never two circles.
 
 The close-ups are in [zoom/legs-chime.webp](zoom/legs-chime.webp): each
 foreleg on its own from the front, then the side and the back, every
@@ -109,14 +120,15 @@ front. Pivots are where the part turns.
 | eyes, brows        | with the head                    | expression parts; the blink swaps the eyes   |
 
 **Side** (`left`): legFarHind, legFarFore, earFar, tail (the bell), neck,
-legNearFore (its top under the chest), body, legNearHind (the leg, then its
-haunch over the leg's top), coat, antlers (the
+legNearFore and legNearHind (their tops under the chest and the thigh),
+body (chest, back, rump and thigh in one shape), coat, antlers (the
 fork, one stem, two tines seen edge-on), head, cheeks, mouth, ear (near),
 eyes, brows.
 
 **Back** (`up`): legForeL, legForeR (far, between the hind legs), antlers,
-head (with the crown's whorl), ears, body (with the rump patch), legHindL,
-legHindR (each leg, then its haunch over its top), coat (the ruff, over the head's lower
+head (with the crown's whorl), ears, legHindL, legHindR (their tops under
+the thighs), body (the rump in one shape: both thighs, the cleft, the rump
+patch), coat (the ruff, over the head's lower
 edge, as things on the back are), tail (the bell, on top).
 
 ## The four poses
