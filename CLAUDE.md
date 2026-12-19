@@ -664,6 +664,14 @@ Other notes:
   `tests/unit/visual-budget-floor.test.ts` fails on a budget under the
   suite's (the issue #1234, 13 Dec: a 60 s budget written before the
   language checks came to its screens turned main red on a slow runner).
+- A test that holds a canvas's pixels to the bit calls
+  `canvasesInMemory(page)` (`tests/visual/memory-canvases.ts`) before the
+  page opens. CI's Chromium draws 2D canvases on its emulated GPU (the
+  cloud container's draws them in memory), and on a GPU the same canvas
+  calls can anti-alias small shapes a level differently from one painting
+  to the next: no test can hold that to the bit (the issue #1447, 18 Dec;
+  [docs/match-preload.md](docs/match-preload.md), "Two GPU paintings are
+  not the same to the bit").
 - Run Prettier only on the files you changed (`npx prettier --write <files>`),
   never on the whole repo.
 
