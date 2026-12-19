@@ -18,6 +18,7 @@ import {
   RULES,
   blankInput,
   blocked,
+  skillReady,
   normalize,
   type Fighter,
   type Input,
@@ -210,47 +211,157 @@ export function holdTheMountain(
 }
 
 /**
- * Cragmuff's story hint (04-systems.md, section 3a): an ally the charge is
- * winding up at baits it into a pillar. While the charge still follows it,
- * it stands on the far side of the nearest standing pillar from Cragmuff, so
- * the lane runs through the pillar; once the lane locks, it steps aside as
- * any stand-in does (the hint gives way to RaidArena's own dodge).
+ * Cragmuff's story hint (04-systems.md, section 3a): the allies' teamwork
+ * before the phase, each a move a stand-in doesn't make on its own, in the
+ * order it is tried:
+ *
+ * 1. **Bait the charge into a pillar:** an ally the charge winds up at
+ *    stands on the far side of the nearest standing pillar from Cragmuff
+ *    while the charge still follows it; once the lane locks, it steps aside
+ *    as any stand-in does.
+ * 2. **The allies' raid tricks on cue** (RAID_PERKS, by champion: ALLY_TRICKS
+ *    below), each with its callout line.
+ *
+ * Anything else: undefined, and the ally moves as a stand-in does.
  */
-export function baitTheCharge(allies: readonly string[]): RaidStoryHint {
+export function cragmuffAllies(
+  playerId: string,
+  allies: readonly string[],
+): RaidStoryHint {
   return (ctx, bot, input) => {
     if (!allies.includes(bot.id) || !ctx.boss) return undefined;
+    return (
+      baitTheCharge(ctx, bot, input) ??
+      ALLY_TRICKS[bot.character]?.(ctx, bot, input, playerId)
+    );
+  };
+}
+
+/** Trick 1: an ally the charge winds up at stands behind a pillar. */
+function baitTheCharge(
+  ctx: RaidStoryContext,
+  bot: Fighter,
+  input: Input,
+): Input | undefined {
+  const { arena, boss } = ctx;
+  if (!boss) return undefined;
+  const charge = arena.raid.warnings.find(
+    (w) =>
+      raidChargeKind(w.kind) &&
+      w.targetId === bot.id &&
+      (w.lockAt === undefined || arena.time < w.lockAt),
+  );
+  if (!charge) return undefined;
+  const pillar = nearestPillar(ctx, bot);
+  if (!pillar) return undefined;
+  const away = normalize(pillar.x - boss.x, pillar.y - boss.y);
+  return walkTo(bot, input, {
+    x: pillar.x + away.x * BAIT_BEHIND,
+    y: pillar.y + away.y * BAIT_BEHIND,
+  });
+}
+
+type AllyTrick = (
+  ctx: RaidStoryContext,
+  bot: Fighter,
+  input: Input,
+  playerId: string,
+) => Input | undefined;
+
+/**
+ * The allies' tricks against Cragmuff, by champion (RAID_PERKS: Terradon's
+ * Stone shell, Wombolder's Burrow Rush). A champion without one here plays
+ * as a stand-in.
+ */
+const ALLY_TRICKS: Partial<Record<Fighter["character"], AllyTrick>> = {
+  // "Stops a charge head-on": the raid's own rule (a Terradon in the
+  // charge's way stops it). When the lane locks on the player, it steps
+  // into it, between Cragmuff and them.
+  terradon(ctx, bot, input, playerId) {
     const { arena, boss } = ctx;
     const charge = arena.raid.warnings.find(
       (w) =>
         raidChargeKind(w.kind) &&
-        w.targetId === bot.id &&
-        (w.lockAt === undefined || arena.time < w.lockAt),
+        w.targetId === playerId &&
+        w.lockAt !== undefined &&
+        arena.time >= w.lockAt,
     );
-    if (!charge) return undefined;
-    const pillars = arena.raid.pillars.filter((p) => !p.broken);
-    if (!pillars.length) return undefined;
-    const pillar = pillars.reduce((best, p) =>
-      Math.hypot(p.x - bot.x, p.y - bot.y) <
-      Math.hypot(best.x - bot.x, best.y - bot.y)
-        ? p
-        : best,
-    );
-    const away = normalize(pillar.x - boss.x, pillar.y - boss.y);
+    if (!charge || !boss) return undefined;
+    say(ctx, charge.id, "Terradon: Mm. Got it.");
+    return walkTo(bot, input, {
+      x: boss.x + (charge.tx - boss.x) * BLOCK_AT,
+      y: boss.y + (charge.ty - boss.y) * BLOCK_AT,
+    });
+  },
+  // "Charge Cragmuff into a pillar for 25 extra stagger": with Burrow Rush
+  // ready and Cragmuff by a standing pillar, it gets round to the far side
+  // and rams it in. Not while anything is about to land on it.
+  wombolder(ctx, bot, input) {
+    const { arena, boss } = ctx;
+    if (
+      !boss ||
+      arena.raid.warnings.some((w) => w.kind !== "share" && near(bot, w))
+    )
+      return undefined;
+    if (!skillReady(bot, RAM_SLOT, arena.time)) return undefined;
+    const pillar = nearestPillar(ctx, boss);
+    if (!pillar || Math.hypot(pillar.x - boss.x, pillar.y - boss.y) > RAM_REACH)
+      return undefined;
+    const from = normalize(boss.x - pillar.x, boss.y - pillar.y);
     const spot = {
-      x: Math.max(
-        90,
-        Math.min(RULES.width - 90, pillar.x + away.x * BAIT_BEHIND),
-      ),
-      y: Math.max(
-        90,
-        Math.min(RULES.height - 90, pillar.y + away.y * BAIT_BEHIND),
-      ),
+      x: boss.x + from.x * RAM_FROM,
+      y: boss.y + from.y * RAM_FROM,
     };
-    if (Math.hypot(spot.x - bot.x, spot.y - bot.y) < 14)
-      return { ...input, dx: 0, dy: 0 };
-    const d = normalize(spot.x - bot.x, spot.y - bot.y);
-    return { ...input, dx: d.x, dy: d.y };
-  };
+    if (Math.hypot(spot.x - bot.x, spot.y - bot.y) > 40)
+      return walkTo(bot, input, spot);
+    say(ctx, `ram-${Math.floor(arena.time / 10)}`, "Wombolder: Pillar! Mine!");
+    return {
+      ...input,
+      dx: 0,
+      dy: 0,
+      skill: RAM_SLOT,
+      aimX: boss.x,
+      aimY: boss.y,
+    };
+  },
+};
+
+/** The nearest standing pillar to a fighter, if any stands. */
+function nearestPillar(ctx: RaidStoryContext, to: Fighter) {
+  const pillars = ctx.arena.raid.pillars.filter((p) => !p.broken);
+  if (!pillars.length) return undefined;
+  return pillars.reduce((best, p) =>
+    Math.hypot(p.x - to.x, p.y - to.y) <
+    Math.hypot(best.x - to.x, best.y - to.y)
+      ? p
+      : best,
+  );
 }
+/** Walk toward a spot (kept on the court), then stand. */
+function walkTo(bot: Fighter, input: Input, at: { x: number; y: number }) {
+  const x = Math.max(90, Math.min(RULES.width - 90, at.x)),
+    y = Math.max(90, Math.min(RULES.height - 90, at.y));
+  if (Math.hypot(x - bot.x, y - bot.y) < 14) return { ...input, dx: 0, dy: 0 };
+  const d = normalize(x - bot.x, y - bot.y);
+  return { ...input, dx: d.x, dy: d.y };
+}
+/** A warning about to land on or near a fighter. */
+const near = (p: Fighter, w: { x: number; y: number; radius: number }) =>
+  Math.hypot(p.x - w.x, p.y - w.y) < w.radius + RULES.radius + 40;
+/** Each trick's callout line once a cue, in the raid's callout row. */
+const said = new WeakMap<RaidStoryContext["arena"], Set<string | number>>();
+function say(ctx: RaidStoryContext, cue: string | number, line: string) {
+  let lines = said.get(ctx.arena);
+  if (!lines) said.set(ctx.arena, (lines = new Set()));
+  if (lines.has(cue)) return;
+  lines.add(cue);
+  ctx.arena.raid.message = line;
+}
+/** Where on the lane, from Cragmuff, Terradon stands to meet the charge. */
+const BLOCK_AT = 0.35;
+/** Burrow Rush: Wombolder's first skill, its reach for the ram, and where it rams from. */
+const RAM_SLOT = 0;
+const RAM_REACH = 240;
+const RAM_FROM = 190;
 /** How far behind a pillar, from its middle, an ally stands to bait the charge. */
 const BAIT_BEHIND = 150;
