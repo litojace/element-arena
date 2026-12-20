@@ -84,21 +84,30 @@ for (const lang of ["es", "vi"] as const)
       try {
         const page = await context.newPage();
         const errors = await openFight(page, size, lang);
-        const titles = await page.evaluate(() =>
-          Array.from(
-            document.querySelectorAll<HTMLElement>(
-              ".battle-nameplate .player-title",
-            ),
+        // Read until the plates are drawn: CI's renderer can take longer
+        // than the wait above (it once read none at 667×375).
+        await expect
+          .poll(
+            () =>
+              page.evaluate(() =>
+                Array.from(
+                  document.querySelectorAll<HTMLElement>(
+                    ".battle-nameplate .player-title",
+                  ),
+                )
+                  .filter((e) => !e.hidden)
+                  .map(
+                    (e) =>
+                      e
+                        .querySelector(".title-tag > span")
+                        ?.textContent?.trim() ?? "",
+                  )
+                  .filter(Boolean)
+                  .sort(),
+              ),
+            { timeout: 20_000 },
           )
-            .filter((e) => !e.hidden)
-            .map(
-              (e) =>
-                e.querySelector(".title-tag > span")?.textContent?.trim() ?? "",
-            )
-            .filter(Boolean)
-            .sort(),
-        );
-        expect(titles).toEqual([...READS[lang]].sort());
+          .toEqual([...READS[lang]].sort());
         // No plate on another, or on a control.
         expect(
           await page.evaluate(() => {
