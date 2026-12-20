@@ -13,3 +13,5 @@ shots-no-ult/ (item 4, T2 without ultimates): story-no-ult-<lang>-<size> the who
 round2/ (after LEAD's review, 19 Dec): Cragmuff now braces against the centre pillar (800, 560).
 - round2/keeper: story-keeper-{1,2}-{es,vi}-{667x375,844x390,852x393,desktop}; story-keeper-hold-dust-*, story-keeper-landing-*; story-keeper-end-{es,vi}-<size> (the results read "Cragmuff sits down."); zoom-* (allies' plates, the callout, the pips beside it, the end title) at 3–4x.
 - round2/lines: story-allies-{es,vi}-<size> with the three a step apart (no plate on another or on a control); zoom-* of the plates and the callout at 4x.
+
+followups/scoot (PR #1487): story-keeper-scoot-<lang>-<size>, Wombolder sits in the circle and the callout says "Scoot over." (translated); zoom-* 4x of the callout.
