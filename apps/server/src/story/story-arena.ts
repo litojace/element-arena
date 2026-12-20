@@ -14,6 +14,7 @@
  * - after each tick the run counts what happened (story-run.ts).
  */
 import { STORY_ALLY } from "../../../../packages/shared/src/story/allies.js";
+import { storySnapshot } from "../../../../packages/shared/src/story/room-plan.js";
 import {
   normalize,
   type Ability,
@@ -41,6 +42,12 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
       for (const id of this.bots.keys())
         if (!this.instructionsReady.includes(id))
           this.instructionsReady.push(id);
+    }
+    /** Every snapshot names the stage (the client's results and hush mark). */
+    override snapshot(remaining = 0) {
+      const s = super.snapshot(remaining);
+      if (this.story) s.story = storySnapshot(this.story.start.plan);
+      return s;
     }
     override get roundsToWin() {
       return this.story.start.plan.rounds ?? super.roundsToWin;

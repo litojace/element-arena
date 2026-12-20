@@ -1881,6 +1881,8 @@ export interface Snapshot {
   botsFill?: boolean;
   activityEligible?: string[];
   arcade?: import("./arcade.js").ArcadeState;
+  /** A story stage's room: which stage, its Encore, the rules shown (story/room-plan.ts). */
+  story?: import("./story/room-plan.js").StorySnapshot;
   raid?: RaidState;
   /** Somnara: sent only to this player; absent from public/spectator snapshots. */
   raidDream?: import("./raid-somnara.js").RaidDreamView;

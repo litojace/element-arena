@@ -1,32 +1,38 @@
 // What a story stage's rules show in its battle (story/story-rules.ts): the
-// hush mark on the ultimate button, only in the room of a stage played
-// without ultimates (chapter 1's T2), never in another room or stage.
-import { afterEach, describe, expect, it } from "vitest";
-import { setStoryStage } from "../../apps/client/src/app/app-state";
+// hush mark on the ultimate button, only in a room whose snapshot names a
+// stage played without ultimates (chapter 1's T2); a page reloaded in the
+// room keeps it, since every snapshot says so.
+import { describe, expect, it } from "vitest";
 import { storyNoUltimate } from "../../apps/client/src/story/story-rules";
+import { storyStage } from "../../packages/shared/src/story/catalog";
+import {
+  storyRoomPlan,
+  storySnapshot,
+} from "../../packages/shared/src/story/room-plan";
 
-afterEach(() => setStoryStage(undefined));
+const snapshotOf = (id: string, encore = false) => ({
+  story: storySnapshot(storyRoomPlan(storyStage(id)!.stage, encore)),
+});
 
 describe("storyNoUltimate", () => {
   it("is on in T2's room, and its Encore's", () => {
-    setStoryStage({ stageId: "c1-t2", encore: false, code: "ROOM1" });
-    expect(storyNoUltimate({ code: "ROOM1" })).toBe(true);
-    setStoryStage({ stageId: "c1-t2", encore: true, code: "ROOM2" });
-    expect(storyNoUltimate({ code: "ROOM2" })).toBe(true);
+    expect(snapshotOf("c1-t2").story).toEqual({
+      stageId: "c1-t2",
+      encore: false,
+      noUltimate: true,
+    });
+    expect(storyNoUltimate(snapshotOf("c1-t2"))).toBe(true);
+    expect(storyNoUltimate(snapshotOf("c1-t2", true))).toBe(true);
   });
 
-  it("is off in any other room, stage or none", () => {
-    setStoryStage({ stageId: "c1-t2", encore: false, code: "ROOM1" });
-    // A room joined after it (a match, a raid): not the stage's.
-    expect(storyNoUltimate({ code: "OTHER" })).toBe(false);
-    expect(storyNoUltimate(undefined)).toBe(false);
+  it("is off in any other stage's room, and outside the story", () => {
     // T1 keeps its ultimate (a star asks you to land it).
-    setStoryStage({ stageId: "c1-t1", encore: false, code: "ROOM3" });
-    expect(storyNoUltimate({ code: "ROOM3" })).toBe(false);
-    // A stage id this build doesn't know.
-    setStoryStage({ stageId: "c9-t9", encore: false, code: "ROOM4" });
-    expect(storyNoUltimate({ code: "ROOM4" })).toBe(false);
-    setStoryStage(undefined);
-    expect(storyNoUltimate({ code: "ROOM1" })).toBe(false);
+    expect(snapshotOf("c1-t1").story).toEqual({
+      stageId: "c1-t1",
+      encore: false,
+    });
+    expect(storyNoUltimate(snapshotOf("c1-t1"))).toBe(false);
+    expect(storyNoUltimate({})).toBe(false);
+    expect(storyNoUltimate(undefined)).toBe(false);
   });
 });
