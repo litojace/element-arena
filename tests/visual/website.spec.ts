@@ -277,6 +277,84 @@ test.describe("website", () => {
       await expect(toTop).toBeVisible();
     });
 
+  // The corner's back-to-top button lay over the Shop's "Dens" tab on a
+  // phone while Ways to play was being read (20 Dec): it steps aside while
+  // a row of tabs is where it sits. Every tab on the page is brought under
+  // the button's place in turn (its top, middle and bottom edge), in each
+  // tab of Ways to play and the Shop: the button is never shown over it.
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+    [1920, 1080],
+  ])
+    test(`back to top never sits on a tab, ${w}x${h}`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const sat: string[] = [];
+      let brought = 0;
+      const panels = page.locator(".tabs [role=tab]");
+      for (let p = 0; p < (await panels.count()); p++) {
+        await panels.nth(p).evaluate((tab) => (tab as HTMLElement).click());
+        const found = await page.evaluate(async () => {
+          const frames = (n: number) =>
+            new Promise<void>((done) => {
+              const step = () =>
+                n-- > 0 ? requestAnimationFrame(step) : done();
+              step();
+            });
+          const button = document.querySelector<HTMLElement>(".to-top")!;
+          const tabs = [
+            ...document.querySelectorAll<HTMLElement>('[role="tab"]'),
+          ].filter((t) => t.getClientRects().length);
+          const sat: string[] = [];
+          let brought = 0;
+          for (const tab of tabs)
+            for (const edge of ["top", "middle", "bottom"] as const) {
+              const b = button.getBoundingClientRect();
+              const t = tab.getBoundingClientRect();
+              const at = {
+                top: t.top,
+                middle: (t.top + t.bottom) / 2,
+                bottom: t.bottom,
+              }[edge];
+              scrollTo({
+                top: scrollY + at - (b.top + b.bottom) / 2,
+                behavior: "instant",
+              });
+              // The page answers a scroll a frame or two later (to-top.js,
+              // site.js's observers).
+              await frames(4);
+              // Its fade played out, so it is fully shown or fully hidden.
+              await Promise.all(
+                button.getAnimations().map((a) => a.finished.catch(() => {})),
+              );
+              const now = tab.getBoundingClientRect();
+              const on = button.getBoundingClientRect();
+              const over =
+                now.left < on.right &&
+                now.right > on.left &&
+                now.top < on.bottom &&
+                now.bottom > on.top;
+              if (!over) continue;
+              brought++;
+              if (getComputedStyle(button).visibility === "visible")
+                sat.push(
+                  `"${tab.textContent!.trim().slice(0, 24)}" (${edge}) at scroll ${Math.round(scrollY)}`,
+                );
+            }
+          return { sat, brought };
+        });
+        sat.push(...found.sat);
+        brought += found.brought;
+      }
+      expect(sat, "tabs the button was shown over").toEqual([]);
+      // Where the page's column reaches the corner, tabs do come under it.
+      if (w < 1760) expect(brought).toBeGreaterThan(0);
+    });
+
   // The champion panel on a phone, every champion in every language: Play
   // clear of the element and the name (it sat on the name at 667 px, lead,
   // 18 Dec), the element's colour set (the language pages' data carried the

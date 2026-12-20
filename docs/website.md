@@ -491,8 +491,12 @@ chose A, the cinematic page, with C's select screen as its roster.
   `--tx-time`, with ink words (cream on the old red read 4.06:1). The
   iPhone card's sticker runs across its top, on one line at every size,
   the icon and name under it (`website.spec.ts`).
-- **Back to top steps aside** while the select screen is on screen below
-  1260 px wide (`is-picking`, site.js), so it never sits on the skill tabs.
+- **Back to top steps aside** below 1760 px wide (`cornerStepsAside`,
+  site.js): while the select screen is on screen (`is-picking`), so it
+  never sits on the skill tabs, and while any row of tabs is in the bottom
+  fifth of the window, where the button sits (`is-on-tabs`), so it never
+  sits on a tab (on a phone it lay over the Shop's "Dens" tab, 20 Dec;
+  `website.spec.ts`, "back to top never sits on a tab").
 - **The finish** (owner, 18 Dec: "trao chuốt bóng bẩy và có thêm nhiều
   animation hiện đại"), in `polish.css` and `count-up.js`: the bar is
   see-through over the hero and fills with ink over the first 120 px of

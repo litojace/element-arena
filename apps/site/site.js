@@ -682,15 +682,34 @@
   // tabs on a narrow screen; it steps aside while the select screen shows.
   // A phone lays #champ out as display: contents (it has no box), so its
   // stage and its details are watched themselves.
-  if ("IntersectionObserver" in window) {
+  cornerStepsAside(
+    "is-picking",
+    dialog.querySelectorAll(".champ-stage, .champ-info"),
+  );
+  // It steps aside the same way while any row of tabs is in the bottom
+  // fifth of the window, where it sits: on a phone it lay over the Shop's
+  // "Dens" tab while Ways to play was being read (20 Dec).
+  cornerStepsAside(
+    "is-on-tabs",
+    document.querySelectorAll('[role="tablist"]'),
+    "-80% 0px 0px 0px",
+  );
+  /**
+   * Set `className` on the page while any of `parts` is in the window
+   * (shrunk by `rootMargin`); site.css hides the corner's button under it.
+   */
+  function cornerStepsAside(className, parts, rootMargin = "0px") {
+    if (!("IntersectionObserver" in window)) return;
     const onScreen = new Set();
-    const watch = new IntersectionObserver((entries) => {
-      for (const e of entries)
-        e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
-      root.classList.toggle("is-picking", onScreen.size > 0);
-    });
-    for (const part of dialog.querySelectorAll(".champ-stage, .champ-info"))
-      watch.observe(part);
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+        root.classList.toggle(className, onScreen.size > 0);
+      },
+      { rootMargin },
+    );
+    for (const part of parts) watch.observe(part);
   }
   let data = null;
   let loading = null;
