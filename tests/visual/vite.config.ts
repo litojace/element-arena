@@ -2,6 +2,7 @@
 // (see harness/). Used only by the visual checks.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { standInSongs } from "./song-stand-in";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export default defineConfig({
@@ -35,6 +36,7 @@ export default defineConfig({
   },
   logLevel: "warn",
   plugins: [
+    standInSongs(),
     {
       // Pictures the game server serves by id (docs/hidden-picks.md,
       // "Avatars"): any player's avatar is the default one here, and a
