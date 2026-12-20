@@ -4210,10 +4210,12 @@ button.btn-play:disabled {
 .to-top svg {
   display: block;
 }
-/* Off the select screen's skill tabs (site.js "is-picking") where the
-   panel reaches the corner: below 1760 px, as the footer above. */
+/* Off the select screen's skill tabs (site.js "is-picking") and off any
+   row of tabs in the bottom of the window ("is-on-tabs"), where they
+   reach the corner: below 1760 px, as the footer above. */
 @media (max-width: 1759px) {
-  :root.is-picking .to-top {
+  :root.is-picking .to-top,
+  :root.is-on-tabs .to-top {
     opacity: 0;
     visibility: hidden;
     transform: translateY(12px);
