@@ -162,6 +162,13 @@ export interface Figure extends PlazaViewState, Wearer {
   titleMoving?: boolean;
   titleY?: number | null;
   titleW?: number;
+  /** The name tag: the name its width was measured for, that width, and
+   *  its fade under the HUD (alpha, whether covered, the frame's time). */
+  tagFor?: string;
+  tagW?: number;
+  tagAlpha?: number;
+  tagCovered?: boolean;
+  tagAt?: number;
   /** The speech bubble: the emote it was laid out for, its lines, width. */
   bubbleFor?: string | null;
   bubbleLines?: string[];
