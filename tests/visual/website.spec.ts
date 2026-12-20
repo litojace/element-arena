@@ -346,7 +346,15 @@ test.describe("website", () => {
           ].filter((t) => t.getClientRects().length);
           const sat: string[] = [];
           let brought = 0;
-          for (const tab of tabs)
+          // Only a tab in the button's column can come under it. (Every
+          // tab at every height took CI's renderer past three minutes at
+          // 1920x1080.)
+          const column = button.getBoundingClientRect();
+          const under = tabs.filter((tab) => {
+            const t = tab.getBoundingClientRect();
+            return t.left < column.right && t.right > column.left;
+          });
+          for (const tab of under)
             for (const edge of ["top", "middle", "bottom"] as const) {
               const b = button.getBoundingClientRect();
               const t = tab.getBoundingClientRect();
