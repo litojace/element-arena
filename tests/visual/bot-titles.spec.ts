@@ -67,31 +67,40 @@ async function openFight(
     w.__push();
   });
   // The fighters glide to their new places and the camera follows: wait
-  // until every plate has stopped moving (CI's slow renderer took longer
-  // than a fixed 600 ms: it read no titles, or a plate on its way past the
-  // controls).
-  const plates = () =>
-    page.evaluate(() =>
-      JSON.stringify(
-        Array.from(document.querySelectorAll<HTMLElement>(".battle-nameplate"))
-          .filter((e) => !e.hidden && e.offsetWidth > 0)
-          .map((e) => {
-            const r = e.getBoundingClientRect();
-            return [Math.round(r.left), Math.round(r.top)];
+  // until the camera has you in the middle of the screen and no plate has
+  // moved for a second. CI's slow renderer took longer than a fixed 600 ms
+  // (it read no titles, or a plate on its way past the controls), and two
+  // reads 250 ms apart could match there while the camera had not yet come
+  // round to you.
+  const scene = () =>
+    page.evaluate(() => {
+      const plates = Array.from(
+        document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+      ).filter((e) => !e.hidden && e.offsetWidth > 0);
+      const mine = plates.find((e) => e.textContent?.includes("tester"));
+      const r = mine?.getBoundingClientRect();
+      return {
+        centred: !!r && Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 30,
+        where: JSON.stringify(
+          plates.map((e) => {
+            const b = e.getBoundingClientRect();
+            return [Math.round(b.left), Math.round(b.top)];
           }),
-      ),
-    );
-  let last = "";
+        ),
+      };
+    });
+  let last = "",
+    stillFor = 0;
   await expect
     .poll(
       async () => {
         await page.waitForTimeout(250);
-        const now = await plates();
-        const still = now === last && now !== "[]";
-        last = now;
-        return still;
+        const now = await scene();
+        stillFor = now.centred && now.where === last ? stillFor + 1 : 0;
+        last = now.where;
+        return stillFor >= 4;
       },
-      { timeout: 30_000, intervals: [0] },
+      { timeout: 45_000, intervals: [0] },
     )
     .toBe(true);
   return errors;
