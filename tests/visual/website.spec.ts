@@ -113,19 +113,54 @@ const settle = (page: Page) =>
   );
 
 /** Words in view under the contrast they need, measured on the pixels drawn under them. */
+/**
+ * A word and where it is, as one line. Not its colour: taking the picture
+ * turns the words transparent for a moment, and a link's own colour
+ * transition is still bringing it back just after.
+ */
+const wordPlace = (w: Word) =>
+  `${w.name}@${[w.x, w.y, w.w, w.h].map(Math.round)}`;
+
+/**
+ * The words in view and a picture of what is drawn under them, taken while
+ * the page stood still: the words are listed before the picture and again
+ * after it, and both lists must agree. The page answers a scroll or a tab
+ * a little later (site.js's observers, to-top.js): the back-to-top button
+ * hides while the select screen is in view and comes back after, and at
+ * 390x844 it sits over the Shop's "Dens" tab. Listed while the button was
+ * hidden and pictured once it was back, "Dens" measured cream on cream
+ * (CI, 20 Dec 2026). A page whose words moved, appeared or were covered in
+ * between is measured again.
+ */
+async function stillWordsAndPicture(page: Page, where: string) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await settle(page);
+    const list = await wordsInView(page);
+    const hide = await page.addStyleTag({
+      content:
+        "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; caret-color: transparent !important; transition: none !important; }",
+    });
+    const png = (await page.screenshot({ animations: "disabled" })).toString(
+      "base64",
+    );
+    await hide.evaluate((s) => (s as Element).remove());
+    const after = new Set((await wordsInView(page)).map(wordPlace));
+    if (
+      list.length === after.size &&
+      list.every((w) => after.has(wordPlace(w)))
+    )
+      return { list, png };
+  }
+  throw new Error(
+    `${where}: the words in view kept changing while they were measured (5 tries)`,
+  );
+}
+
 async function lowContrast(page: Page, where: string) {
   // No pointer resting on a control: a hover colour is not what a reader
   // sees by default.
   await page.mouse.move(1, 1);
-  const list = await wordsInView(page);
-  const hide = await page.addStyleTag({
-    content:
-      "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; caret-color: transparent !important; transition: none !important; }",
-  });
-  const png = (await page.screenshot({ animations: "disabled" })).toString(
-    "base64",
-  );
-  await hide.evaluate((s) => (s as Element).remove());
+  const { list, png } = await stillWordsAndPicture(page, where);
   return page.evaluate(
     async ({ png, list, where }) => {
       const img = new Image();
