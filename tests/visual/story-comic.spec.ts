@@ -40,6 +40,73 @@ async function openComic(browser: Browser, lang: Locale, size: Size) {
     deviceScaleFactor: size.phone ? 2 : 1,
   });
   const page = await context.newPage();
+  // DIAG (never merged): every song request and decode, timed from here.
+  const t0 = Date.now();
+  const diag: string[] = ((page as any).__diag = []);
+  (page as any).__t0 = t0;
+  const at = () => `${Date.now() - t0}`;
+  const song = (u: string) => /\.m4a(\?|$)/.test(u);
+  page.on("request", (r) => {
+    if (song(r.url())) diag.push(`${at()} REQ ${r.url().split("/").pop()}`);
+  });
+  page.on("requestfailed", (r) => {
+    if (song(r.url()))
+      diag.push(
+        `${at()} REQFAILED ${r.url().split("/").pop()} ${r.failure()?.errorText}`,
+      );
+  });
+  page.on("response", (r) => {
+    if (song(r.url()))
+      diag.push(`${at()} RES ${r.status()} ${r.url().split("/").pop()}`);
+  });
+  page.on("console", (m) => {
+    if (/Music|DIAG/.test(m.text()))
+      diag.push(`${at()} ${m.text().slice(0, 300)}`);
+  });
+  page.on("framenavigated", (f) => {
+    if (f === page.mainFrame()) diag.push(`${at()} NAVIGATED ${f.url()}`);
+  });
+  await page.addInitScript(() => {
+    const real = BaseAudioContext.prototype.decodeAudioData;
+    BaseAudioContext.prototype.decodeAudioData = function (
+      this: BaseAudioContext,
+      data: ArrayBuffer,
+      ok?: any,
+      bad?: any,
+    ) {
+      const n = data.byteLength,
+        kind = this.constructor.name,
+        t = performance.now();
+      console.log(`DIAG decode start ${kind}@${this.sampleRate} ${n} bytes`);
+      return real.call(
+        this,
+        data,
+        (b: AudioBuffer) => {
+          console.log(
+            `DIAG decode ok ${n} bytes in ${Math.round(performance.now() - t)} ms`,
+          );
+          ok?.(b);
+        },
+        (e: any) => {
+          console.log(
+            `DIAG decode FAIL ${n} bytes in ${Math.round(performance.now() - t)} ms: ${e}`,
+          );
+          bad?.(e);
+        },
+      );
+    } as any;
+    const Real = window.AudioContext;
+    let made = 0;
+    window.AudioContext = class extends Real {
+      constructor(o?: AudioContextOptions) {
+        super(o);
+        console.log(`DIAG AudioContext #${++made} state=${this.state}`);
+        this.addEventListener("statechange", () =>
+          console.log(`DIAG AudioContext state=${this.state}`),
+        );
+      }
+    } as any;
+  });
   await skipTour(page);
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   const errors = await openLobby(page);
@@ -494,6 +561,8 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
       await page.waitForTimeout(500);
     }
     fetched.length = 0;
+    const diag: string[] = (page as any).__diag;
+    diag.push(`${Date.now() - (page as any).__t0} == counting starts`);
     await expect(comic).toHaveAttribute("data-page", "road");
     await expect(page.locator(".sc-back")).toBeDisabled();
     // A tap on the page goes on, as Next does; a tap while a panel still
@@ -537,6 +606,8 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
       picked: { reply: "bringIt" },
       skipped: false,
     });
+    diag.push(`${Date.now() - (page as any).__t0} == reading done`);
+    console.log("\nDIAG TIMELINE\n" + diag.join("\n") + "\nDIAG END");
     expect(fetched, "fetched while reading").toEqual([]);
 
     // Skip leaves on a hold; a short press does nothing. Escape leaves at once.
