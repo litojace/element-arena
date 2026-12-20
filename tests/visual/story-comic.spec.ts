@@ -31,8 +31,16 @@ const SIZES = [
 type Size = { width: number; height: number; phone: boolean; inset?: Insets };
 const label = (s: Size) => `${s.width}x${s.height}${s.inset ? "-island" : ""}`;
 
-/** The Lobby in `lang` at `size`, the comic opened over it. */
-async function openComic(browser: Browser, lang: Locale, size: Size) {
+/**
+ * The Lobby in `lang` at `size`, the comic opened over it. `musicOff`: the
+ * Music slider at zero from the start, so the game asks for no song.
+ */
+async function openComic(
+  browser: Browser,
+  lang: Locale,
+  size: Size,
+  { musicOff = false } = {},
+) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
     isMobile: size.phone,
@@ -42,6 +50,8 @@ async function openComic(browser: Browser, lang: Locale, size: Size) {
   const page = await context.newPage();
   await skipTour(page);
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+  if (musicOff)
+    await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await page.evaluate((id) => {
@@ -470,10 +480,17 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
   browser,
 }) => {
   test.setTimeout(120_000);
-  const { context, page, errors } = await openComic(browser, "en", {
-    ...PHONE,
-    phone: true,
-  });
+  // The music is off here, so the game asks for no song. With it on, a
+  // Lobby song that fails to load is asked for again three times, seconds
+  // apart (audio.ts, RETRY_MS), and CI's Chromium can decode none of the
+  // songs (no AAC decoder: "Unable to decode audio data"): the last ask
+  // came while the comic was being read, in every run (20 Dec 2026).
+  const { context, page, errors } = await openComic(
+    browser,
+    "en",
+    { ...PHONE, phone: true },
+    { musicOff: true },
+  );
   try {
     const comic = page.locator(".story-comic");
     // The Lobby under the comic warms the battle kit in the background
@@ -488,6 +505,11 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     page.on("request", (r) => {
       if (/^https?:/.test(r.url())) fetched.push(r.url());
     });
+    // A reader has touched the game before a comic opens. A key the comic
+    // doesn't act on starts the audio now, as that touch would: the full
+    // Chromium asks for the tab's icon again when a page's audio starts,
+    // which is the browser's fetch, not the comic's.
+    await page.keyboard.press("Shift");
     for (let quiet = 0, seen = -1; quiet < 4;) {
       quiet = fetched.length === seen ? quiet + 1 : 0;
       seen = fetched.length;
