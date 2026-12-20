@@ -1,0 +1,209 @@
+/*
+ * A story stage's results (story/story-results.ts): the match's results
+ * sheet (match-sheet.css, sheets.css), with the stage's three stars, its
+ * goals, the time, the first clear's pay and the raid's save line.
+ *
+ * A win's sheet is the fighter's element colour with ink words, a loss's
+ * is ink with cream words: the words here follow it (currentColor). A
+ * star won is gold with an ink edge and a hard ink shadow, a sticker that
+ * reads on any element colour; one not won is its outline only. NEW is the
+ * game's one "new" tag (--tx-new). The pay is a price, so it keeps its ink
+ * card (CLAUDE.md, rule 4): coins gold, XP --tx-time, as everywhere.
+ */
+:root[data-ui="poster"] #arena-overlay .story-sheet.is-victory .panel-scroll {
+  color: var(--ink);
+}
+:root[data-ui="poster"] #arena-overlay .story-sheet.is-defeat .panel-scroll {
+  color: var(--paper);
+}
+:root[data-ui="poster"] .story-sheet .story-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0 10px;
+}
+:root[data-ui="poster"] .story-sheet .story-stars i {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .story-sheet :is(.story-stars, .story-goal-star) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.6;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+:root[data-ui="poster"]
+  .story-sheet
+  :is(.story-stars .is-lit, .story-goals .is-met .story-goal-star)
+  svg {
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-opacity: 1;
+  stroke-width: 1.8;
+  filter: drop-shadow(2px 2px 0 var(--ink));
+}
+:root[data-ui="poster"] .story-sheet .story-goals {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+}
+:root[data-ui="poster"] .story-sheet .story-goals li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  text-align: start;
+}
+:root[data-ui="poster"] .story-sheet .story-goals li.is-met {
+  font-weight: 700;
+}
+:root[data-ui="poster"] .story-sheet .story-goal-star {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+}
+:root[data-ui="poster"] .story-sheet .story-goal-words {
+  flex: 1 1 auto;
+}
+:root[data-ui="poster"] .story-sheet :is(.story-time, .story-note) {
+  margin: 10px 0 0;
+  text-align: center;
+}
+:root[data-ui="poster"] .story-sheet .story-time {
+  font-variant-numeric: tabular-nums;
+}
+/* (The sheet's notes are grey on its ink; these take the sheet's words.) */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .story-sheet
+  :is(p.story-time, p.story-note) {
+  color: inherit;
+}
+:root[data-ui="poster"] .story-sheet .story-pay {
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+  padding: 8px 16px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+}
+:root[data-ui="poster"] #arena-overlay .story-sheet .story-pay-head {
+  margin: 0 0 6px;
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 0.8em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .story-sheet .story-pay-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-xp {
+  color: var(--tx-time);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"] .story-sheet .story-save {
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+}
+
+/* Play again and Leave: one size, the wider label's (CLAUDE.md, rule 5). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .story-sheet
+  .result-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-inline: auto;
+}
+
+/* A phone held sideways: the stars and the goals closer. */
+@container (max-height: 460px) {
+  :root[data-ui="poster"] .story-sheet .story-stars {
+    margin: 0 0 6px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-stars i {
+    width: 34px;
+    height: 34px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goals {
+    gap: 0;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goals li {
+    min-height: 28px;
+  }
+  :root[data-ui="poster"]
+    .story-sheet
+    :is(.story-time, .story-note, .story-save, .story-pay) {
+    margin-top: 6px;
+  }
+}
+
+/* Two columns where the sheet is wide (every phone held sideways): the
+   stars and goals, then the time, the pay and the save line beside them,
+   so a phone shows it all without scrolling. One under the other where it
+   is narrow. */
+:root[data-ui="poster"] .story-sheet .story-body {
+  container-type: inline-size;
+}
+:root[data-ui="poster"] .story-sheet .story-col {
+  min-width: 0;
+}
+@container (min-width: 520px) {
+  :root[data-ui="poster"] .story-sheet .story-cols {
+    display: grid;
+    /* The note's column wraps first, the goals keep their line. */
+    grid-template-columns: minmax(0, max-content) minmax(0, 17em);
+    justify-content: center;
+    align-items: center;
+    gap: 0 40px;
+  }
+  :root[data-ui="poster"]
+    .story-sheet
+    .story-cols
+    .story-col
+    + .story-col
+    > :first-child {
+    margin-top: 0;
+  }
+}
+
+/* A big screen: the sheet's words and stars a size up, so they don't sit
+   small in the middle of it. */
+@container (min-height: 640px) {
+  :root[data-ui="poster"] .story-sheet .story-body {
+    font-size: 1.2em;
+  }
+  :root[data-ui="poster"] .story-sheet .story-stars i {
+    width: 60px;
+    height: 60px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goal-star {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goals li {
+    min-height: 40px;
+  }
+}

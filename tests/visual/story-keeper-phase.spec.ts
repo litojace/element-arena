@@ -341,8 +341,9 @@ for (const reduced of [false, true])
     }
   });
 
-// The stage's end: you walk in, it lands split four ways, and the results
-// read the phase's last line, not a raid's "defeated" (raid-ui.ts).
+// The stage's end: you walk in, it lands split four ways, and the stage's
+// own results (story/story-results.ts) read the phase's last line, not a
+// raid's "defeated".
 const SITS: Record<string, string> = {
   es: "Cragmuff se sienta.",
   vi: "Cragmuff ngồi xuống.",
@@ -378,6 +379,11 @@ for (const lang of ["es", "vi"] as const)
             ),
           )
           .toBe(SITS[lang]);
+        // The story's sheet, not the raid's results card.
+        await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(
+          1,
+        );
+        await expect(page.locator("#arena-overlay .rc-card")).toHaveCount(0);
         await expectMarksWhole(page, `story-keeper-end-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-end-${lang}-${size.name}`);
         expect(errors).toEqual([]);

@@ -20,6 +20,7 @@ import {
   type Reply,
 } from "../../packages/shared/src/index";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
+import { storyResultMessageSchema } from "../../packages/shared/src/story/result";
 import type { StoryProgress } from "../../packages/shared/src/story/progress";
 import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards";
 import type { Arena } from "../../apps/server/src/simulation";
@@ -274,6 +275,8 @@ it("saves a win with the stars its fight earned, and files no match", async () =
     stars: 0b011,
     recorded: { paid: [{ ref: "stage:c1-t1" }] },
   });
+  // What the player's results check it against (story/story-results.ts).
+  expect(storyResultMessageSchema.safeParse(results[0]).success).toBe(true);
   // Saved once, however many ticks follow; never filed as a bot match.
   for (let i = 0; i < 60; i++) s.server.step();
   await new Promise((r) => setTimeout(r, 50));
@@ -298,6 +301,7 @@ it("saves nothing for a loss, and says so", async () => {
   });
   await expect.poll(() => results.length).toBe(1);
   expect(results[0]).toMatchObject({ status: "lost", stars: 0 });
+  expect(storyResultMessageSchema.safeParse(results[0]).success).toBe(true);
   expect(s.receipts).toEqual([]);
 });
 
@@ -312,6 +316,7 @@ it("tells the player when a win couldn't be saved, and logs the stage", async ()
   winOut(a);
   await expect.poll(() => results.length).toBe(1);
   expect(results[0].status).toBe("unavailable");
+  expect(storyResultMessageSchema.safeParse(results[0]).success).toBe(true);
   const line = s.logs.find(([e]) => e === "arena-story-unsaved")!;
   expect(line[1]).toMatchObject({ stage: "c1-t1", error: "database away" });
   expect(JSON.stringify(line[1])).not.toContain("00000000-0000-4000");

@@ -1,0 +1,222 @@
+// A story stage's own results (story/story-results.ts) and its star goals
+// in words (story/story-goal-words.ts): every goal kind has its line in
+// every language; the server's `story-result` is checked at the edge and
+// kept for its own room; the sheet lights the stars you hold, marks the
+// new ones, sums what was paid and says whether the stars are saved.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Fighter, Snapshot } from "../../packages/shared/src/index";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import type { StarGoal } from "../../packages/shared/src/story/star-goals";
+import { setLocale, t } from "../../apps/client/src/i18n";
+import { LOCALES } from "../../apps/client/src/i18n/all";
+import { esc } from "../../apps/client/src/ui/components";
+
+vi.mock("../../apps/client/src/room/leave", () => ({ leave: vi.fn() }));
+vi.mock("../../apps/client/src/story/story-start", () => ({
+  askStoryStage: vi.fn(),
+}));
+vi.mock("../../apps/client/src/overlay", () => ({
+  setOverlayMarks: vi.fn(),
+  setOverlayMarkup: vi.fn(),
+}));
+
+const words = () => import("../../apps/client/src/story/story-goal-words");
+const results = () => import("../../apps/client/src/story/story-results");
+
+beforeEach(async () => {
+  await setLocale("en");
+  (await results()).forgetStoryResult();
+});
+
+/** One of every goal kind, as a stage would set it. */
+const EVERY_GOAL: StarGoal[] = [
+  { kind: "clear" },
+  { kind: "under", seconds: 90 },
+  { kind: "last-wave-under", seconds: 25 },
+  { kind: "each-wave-under", seconds: 30 },
+  { kind: "no-down" },
+  { kind: "team-no-down" },
+  { kind: "ally-no-down", allies: ["terradon", "pangrove"] },
+  { kind: "every-round" },
+  { kind: "round-above", health: 0.5 },
+  { kind: "round-from-below", health: 0.7 },
+  { kind: "all-kos-in-round" },
+  { kind: "rounds-on-circle" },
+  { kind: "ultimate", times: 2 },
+  { kind: "team-ultimates-in-round" },
+  { kind: "no-ultimate" },
+  { kind: "hazard-hits", most: 1 },
+  { kind: "hazard-hits", most: 0 },
+  { kind: "hazard-on-enemy", times: 3 },
+  { kind: "pillars", times: 2 },
+  { kind: "dodge-borrowed" },
+  { kind: "champion-of", ids: ["terradon", "wombolder", "pangrove"] },
+] as StarGoal[];
+
+describe("star goals in words", () => {
+  it("has every kind's line in every language, its numbers filled in", async () => {
+    const { goalText } = await words();
+    for (const { id } of LOCALES) {
+      await setLocale(id);
+      for (const goal of EVERY_GOAL) {
+        const line = goalText(goal);
+        expect(line, `${id} ${goal.kind}`).not.toMatch(/story\.goal|\{|\}/);
+        expect(line.trim().length, `${id} ${goal.kind}`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it("says each goal of chapter 1's stages", async () => {
+    const { goalText } = await words();
+    const kinds = new Set(EVERY_GOAL.map((g) => g.kind));
+    for (const chapter of STORY_CHAPTERS)
+      for (const stage of chapter.stages)
+        for (const goal of stage.goals) {
+          expect(kinds.has(goal.kind), `${stage.id} ${goal.kind}`).toBe(true);
+          expect(goalText(goal)).not.toMatch(/\{/);
+        }
+  });
+
+  it("reads health as the share you win from, and names champions as a list", async () => {
+    const { goalText } = await words();
+    expect(goalText({ kind: "round-above", health: 0.5 })).toBe(
+      "Win a round above 50% health",
+    );
+    // 0.7 lost is under 30% left.
+    expect(goalText({ kind: "round-from-below", health: 0.7 })).toBe(
+      "Win a round from under 30% health",
+    );
+    expect(
+      goalText({
+        kind: "champion-of",
+        ids: ["terradon", "wombolder", "pangrove"],
+      } as StarGoal),
+    ).toBe("Win as Terradon, Wombolder, or Pangrove");
+    expect(goalText({ kind: "hazard-hits", most: 0 })).toBe(
+      "Never get hit by the hazard",
+    );
+  });
+});
+
+describe("the stage's name", () => {
+  it("counts main and side stages apart, and names an Encore", async () => {
+    const { stageLabel } = await results();
+    expect(stageLabel("c1-t2", false)).toBe("Stage 2");
+    const side = STORY_CHAPTERS[0]!.stages.find((s) => s.trail === "side");
+    if (side) expect(stageLabel(side.id, false)).toBe("Side stage 1");
+    expect(stageLabel("c1-t8", true)).toBe("Stage 8 · Encore");
+    expect(stageLabel("nope", false)).toBe("nope");
+  });
+});
+
+const T2_PAY = payoutOf(
+  stageRef("c1-t2"),
+  STORY_CHAPTERS[0]!.stages.find((s) => s.id === "c1-t2")!.firstClear,
+);
+const ROOM = (story: Snapshot["story"]) =>
+  ({
+    code: "ROOM1",
+    phase: "finished",
+    mode: "ffa",
+    winner: "me",
+    time: 83,
+    players: [],
+    story,
+  }) as unknown as Snapshot;
+const ME = { id: "me", team: 0 } as unknown as Fighter;
+const SAVED = {
+  stageId: "c1-t2",
+  encore: false,
+  status: "saved",
+  stars: 0b011,
+  seconds: 83,
+  recorded: { stars: 0b111, added: 0b010, encore: false, paid: [T2_PAY] },
+};
+
+describe("the server's result", () => {
+  it("is kept for the room it came in, and only a well-formed one", async () => {
+    const { noteStoryResult, storyResultOf } = await results();
+    const state = ROOM({ stageId: "c1-t2", encore: false });
+    expect(noteStoryResult("ROOM1", { ...SAVED, stars: "three" })).toBe(false);
+    expect(noteStoryResult(undefined, SAVED)).toBe(false);
+    expect(storyResultOf(state)).toBeUndefined();
+    expect(noteStoryResult("ROOM1", SAVED)).toBe(true);
+    expect(storyResultOf(state)?.status).toBe("saved");
+    // Another room, another stage or its Encore: not this result.
+    expect(storyResultOf({ ...state, code: "ROOM2" })).toBeUndefined();
+    expect(
+      storyResultOf(ROOM({ stageId: "c1-t2", encore: true })),
+    ).toBeUndefined();
+  });
+});
+
+describe("the sheet", () => {
+  const markup = async (result?: unknown, won = true) => {
+    const { storyResultsMarkup } = await results();
+    const state = ROOM({ stageId: "c1-t2", encore: false });
+    if (!won) state.winner = "p2";
+    const html = storyResultsMarkup(state, ME, result as never, true);
+    const count = (re: RegExp) => (html.match(re) ?? []).length;
+    return { html, count };
+  };
+
+  it("lights the stars you now hold and marks this fight's new one", async () => {
+    const { html, count } = await markup(SAVED);
+    expect(count(/<i class="is-lit/g)).toBe(3);
+    expect(count(/is-new/g)).toBe(2); // the star and its goal's tag
+    expect(count(/<li class="is-met"/g)).toBe(3);
+    expect(html).toContain(t("story.result.saved"));
+    expect(html).toContain(t("story.result.firstClear"));
+    expect(html).toContain(T2_PAY.coins.toLocaleString("en-US"));
+    expect(html).toContain(t("story.result.cleared"));
+    expect(html).toContain(
+      t("story.result.kicker", { chapter: 1, stage: "Stage 2" }),
+    );
+  });
+
+  it("says the stars are saving until the server answers, and nothing lit", async () => {
+    const { html, count } = await markup(undefined);
+    expect(count(/<i class="is-lit/g)).toBe(0);
+    expect(html).toContain(t("story.result.saving"));
+    expect(html).not.toContain(t("story.result.firstClear"));
+  });
+
+  it("says when they couldn't be saved", async () => {
+    const { html } = await markup({
+      ...SAVED,
+      status: "unavailable",
+      recorded: undefined,
+    });
+    expect(html).toContain("rc-save story-save is-error");
+    expect(html).toContain(esc(t("story.result.unavailable")));
+  });
+
+  it("after a loss: its own heading, a note, no pay, on the defeat sheet", async () => {
+    const { html, count } = await markup(
+      {
+        stageId: "c1-t2",
+        encore: false,
+        status: "lost",
+        stars: 0,
+        seconds: 40,
+      },
+      false,
+    );
+    expect(html).toContain("is-defeat");
+    expect(html).toContain(t("story.result.lost"));
+    expect(html).toContain(esc(t("story.result.lostNote")));
+    expect(count(/<i class="is-lit/g)).toBe(0);
+    expect(html).not.toContain("story-pay");
+  });
+
+  it("keeps Play again gold (the sheet's main action) and Leave red", async () => {
+    const { html } = await markup(SAVED);
+    expect(html).toMatch(
+      /class="primary btn-primary result-again" id="story-again"/,
+    );
+    expect(html).toMatch(
+      /class="secondary btn-secondary leave-button" id="story-leave"/,
+    );
+  });
+});
