@@ -112,7 +112,6 @@ const settle = (page: Page) =>
     { timeout: 20_000, polling: 100 },
   );
 
-/** Words in view under the contrast they need, measured on the pixels drawn under them. */
 /**
  * A word and where it is, as one line. Not its colour: taking the picture
  * turns the words transparent for a moment, and a link's own colour
@@ -156,6 +155,7 @@ async function stillWordsAndPicture(page: Page, where: string) {
   );
 }
 
+/** Words in view under the contrast they need, measured on the pixels drawn under them. */
 async function lowContrast(page: Page, where: string) {
   // No pointer resting on a control: a hover colour is not what a reader
   // sees by default.
