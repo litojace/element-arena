@@ -76,7 +76,9 @@ import {
   drawPlazaTitle,
   plazaTitleArt,
   PLAZA_TITLE_LIFT,
+  type PlazaTitleArt,
 } from "./plaza-title-art";
+import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
 import {
   hubIcon as I,
   hubIconImage as ICON_IMG,
@@ -373,6 +375,8 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
+  // What of the HUD covers the canvas, for the name tags under it.
+  const hudCovers = watchHudCovers(cv, layer);
   let NW = 1280,
     NH = 800,
     PS = 1,
@@ -4358,6 +4362,37 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
     }
   }
+  /**
+   * A tag's alpha this frame: it eases out while its box on the screen
+   * (the name, and the title over it) sits under the HUD, and back in once
+   * clear (plaza-hud-cover.ts). The name's width is measured once per name.
+   */
+  function tagAlpha(
+    g: CanvasRenderingContext2D,
+    b: Figure,
+    ny: number,
+    art: PlazaTitleArt | null,
+    time: number,
+  ) {
+    if (b.tagFor !== b.name) {
+      b.tagFor = b.name;
+      b.tagW = g.measureText(b.name).width;
+    }
+    const half =
+        Math.max(b.tagW ?? 0, art && b.titleShown !== false ? art.w : 0) / 2,
+      top = art && b.titleShown !== false ? ny - 16 - art.h / 2 : ny - 13,
+      sx = (x: number) => (x - cam.x) * Z + NW / 2,
+      sy = (y: number) => (y - cam.y) * Z + NH / 2,
+      covered = underCover(
+        { x0: sx(b.x - half), x1: sx(b.x + half), y0: sy(top), y1: sy(ny + 4) },
+        hudCovers.rects(),
+      ),
+      dt = b.tagAt === undefined ? 1 : time - b.tagAt;
+    b.tagAt = time;
+    b.tagCovered = covered;
+    b.tagAlpha = stepTagAlpha(b.tagAlpha ?? (covered ? 0 : 1), covered, dt);
+    return b.tagAlpha;
+  }
   function drawBody(
     g: CanvasRenderingContext2D,
     b: Figure,
@@ -4420,17 +4455,25 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.fillStyle = b.me ? "#ffd65b" : b.bot ? "#aebbe0" : "#fff";
     const ny = b.y - b.z - s * 0.92 - 6;
     g.lineJoin = "round";
-    g.strokeText(b.name, b.x, ny);
-    g.fillText(b.name, b.x, ny);
     // Their title, over the name (plaza-title-art.ts): painted once, then
     // stamped. What moves in a high tier's plays for you and the nearest
     // few only, never on Low graphics or with Reduce motion.
+    const art = b.title
+      ? plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z)
+      : null;
+    // Under a piece of HUD the tag (name and title) fades out, and back in
+    // once clear (plaza-hud-cover.ts); a photo shows every tag.
+    const tagA = photo ? 1 : tagAlpha(g, b, ny, art, time);
+    g.globalAlpha = tagA;
+    if (tagA > 0) {
+      g.strokeText(b.name, b.x, ny);
+      g.fillText(b.name, b.x, ny);
+    }
     let lift = 0;
-    if (b.title) {
+    if (b.title && art) {
       lift = PLAZA_TITLE_LIFT;
-      const art = plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z),
-        moving = !photo && !low && !reduced && fullFx.has(b);
-      if (b.titleShown !== false)
+      const moving = !photo && !low && !reduced && fullFx.has(b);
+      if (b.titleShown !== false && tagA > 0)
         drawPlazaTitle(g, art, b.x, ny - 16, time, moving);
       // What was drawn (tests); a title waiting for room (pickTitles)
       // keeps its tier.
@@ -4442,6 +4485,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (b.titleTier) b.titleTier = null;
       b.titleY = null;
     }
+    g.globalAlpha = 1;
     if (b.emoteT > 0) {
       const a = Math.max(
         0,
@@ -6714,6 +6758,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       coverWatch.disconnect();
       thaw.disconnect();
       ro.disconnect();
+      hudCovers.dispose();
       socket.off("plaza-orbs", onOrbs);
       socket.off("plaza-progress", setProgress);
       socket.off("plaza-news", onNews);
@@ -6787,6 +6832,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         debugOrder = debugOrder || [];
         return o;
       },
+      /** The HUD's boxes over the canvas, and how often they were
+       *  measured (tests; plaza-hud-cover.ts). */
+      hudCovers: () => ({
+        rects: hudCovers.rects(),
+        measures: hudCovers.measures(),
+      }),
       /** The view in world px, and the zoom (tests). */
       view: () => ({
         x0: cam.x - NW / 2 / Z,

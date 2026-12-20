@@ -20,6 +20,7 @@ import {
   type Reply,
 } from "../../packages/shared/src/index";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
+import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { storyResultMessageSchema } from "../../packages/shared/src/story/result";
 import type { StoryProgress } from "../../packages/shared/src/story/progress";
 import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards";
@@ -698,6 +699,27 @@ it("in Hold the Mountain, ends the closing ring and turns the allies to the play
   );
   s.server.step();
   for (const ally of allies) expect(facing(ally)).toBeLessThan(0.05);
+});
+
+it("has Wombolder say 'Scoot over.' as it first sits in the circle, once", async () => {
+  const s = await start(TO_T8);
+  const { a, boss } = await keeper(s);
+  a.raid.phase = 3;
+  boss.hp = a.raid.maxHp * 0.06;
+  a.damage(boss, 99999, me(a).id);
+  s.server.step();
+  expect(a.raid.message).toBe(STORY_LINES.notLooking);
+  Object.assign(me(a), { x: 1400, y: 150 });
+  until(() => a.raid.message === STORY_LINES.scootOver, 20);
+  // Said while its circle is up, before it lands.
+  expect(a.raid.warnings.some((w) => w.kind === "share")).toBe(true);
+  until(() => (a.raid.story?.tries ?? 0) >= 1, 12);
+  // It sits again on the next circle, quietly: the landing's line stays.
+  until(
+    () => (a.raid.warnings.find((w) => w.kind === "share")?.sharers ?? 0) >= 2,
+    12,
+  );
+  expect(a.raid.message).toBe(STORY_LINES.formsAgain);
 });
 
 it("stands a downed player up when the phase begins", async () => {

@@ -22,6 +22,7 @@ const lines: Lines<typeof story> = {
   "story.line.notLooking": "もう、きみを見ていない。",
   "story.line.formsAgain":
     "それは彼らの上に落ちた。立ち上がると、また形になる。",
+  "story.line.scootOver": "Wombolder：ちょっと詰めて。",
   "story.line.sitsDown": "Cragmuffは座りこんだ。",
   "story.line.terradonBlocks": "Terradon：うむ。任せよ。",
   "story.line.wombolderRams": "Wombolder：柱！もらった！",

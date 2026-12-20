@@ -220,7 +220,12 @@ export function holdTheMountain(
         ctx.arena.time >= circleAt + (n.allyAt[i] ?? 0);
       if (!due) return out;
       const at = seats[i] ?? seats[0];
-      if (Math.hypot(at.x - bot.x, at.y - bot.y) < 12) return out;
+      if (Math.hypot(at.x - bot.x, at.y - bot.y) < 12) {
+        // Sat down in the circle: its line, the first time (SEATED_LINES).
+        const line = SEATED_LINES[bot.character];
+        if (line && circle(ctx)) say(ctx, `seated-${bot.id}`, line);
+        return out;
+      }
       const d = stepTo(bot, at);
       return { ...out, dx: d.x, dy: d.y };
     },
@@ -365,6 +370,14 @@ function walkTo(bot: Fighter, input: Input, at: { x: number; y: number }) {
 /** A warning about to land on or near a fighter. */
 const near = (p: Fighter, w: { x: number; y: number; radius: number }) =>
   Math.hypot(p.x - w.x, p.y - w.y) < w.radius + RULES.radius + 40;
+/**
+ * What an ally says the first time it sits down in the phase's circle
+ * (03-chapter-1.md, "T8": Wombolder walks in, sits against the wall,
+ * "Scoot over."), by champion; an ally not here sits quietly.
+ */
+const SEATED_LINES: Partial<Record<Fighter["character"], string>> = {
+  wombolder: STORY_LINES.scootOver,
+};
 /** Each trick's callout line once a cue, in the raid's callout row. */
 const said = new WeakMap<RaidStoryContext["arena"], Set<string | number>>();
 function say(ctx: RaidStoryContext, cue: string | number, line: string) {

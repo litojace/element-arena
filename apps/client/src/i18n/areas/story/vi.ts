@@ -25,6 +25,7 @@ const lines: Lines<typeof story> = {
   "story.line.notLooking": "Nó không còn nhìn bạn nữa.",
   "story.line.formsAgain":
     "Nó rơi trúng tụi họ. Tụi họ đứng dậy, và nó lại tụ lên.",
+  "story.line.scootOver": "Wombolder: Xích qua chút coi.",
   "story.line.sitsDown": "Cragmuff ngồi xuống.",
   "story.line.terradonBlocks": "Terradon: Ừm. Để ta.",
   "story.line.wombolderRams": "Wombolder: Cột! Của tui!",

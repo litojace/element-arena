@@ -30,6 +30,7 @@ export const story = {
   "story.keeper.holding": "{title} · HOLDING",
   "story.line.notLooking": "It isn't looking at you anymore.",
   "story.line.formsAgain": "It lands on them. They stand, and it forms again.",
+  "story.line.scootOver": "Wombolder: Scoot over.",
   "story.line.sitsDown": "Cragmuff sits down.",
   "story.line.terradonBlocks": "Terradon: Mm. Got it.",
   "story.line.wombolderRams": "Wombolder: Pillar! Mine!",

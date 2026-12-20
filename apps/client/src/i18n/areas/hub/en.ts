@@ -6,6 +6,8 @@ export const hub = {
   "hub.ai.easy": "Easy",
   "hub.ai.normal": "Normal",
   "hub.ai.hard": "Hard",
+  // A bot's title over its name (cosmetic-names.ts titleName).
+  "hub.ai.botTitle": "AI · {level}",
   "hub.ai.easy.hint": "Learning",
   "hub.ai.normal.hint": "A fair fight",
   "hub.ai.hard.hint": "No mercy",
