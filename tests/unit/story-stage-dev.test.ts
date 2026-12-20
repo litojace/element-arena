@@ -70,27 +70,6 @@ describe("startStoryStage", () => {
   });
 });
 
-describe("storyResultLine", () => {
-  const base = { stageId: "c1-t2", encore: false, stars: 3, seconds: 41 };
-  it("says lost, saved (with what was saved) and unsaved apart, stars counted from their bits", async () => {
-    const { storyResultLine } = await dev();
-    expect(storyResultLine({ ...base, status: "lost", stars: 0 })).toBe(
-      "c1-t2: lost after 41s.",
-    );
-    expect(
-      storyResultLine({
-        ...base,
-        encore: true,
-        status: "saved",
-        recorded: { stars: 7, added: 2, encore: true, paid: [] },
-      }),
-    ).toBe("c1-t2 (Encore): won in 41s (★★; saved ★★★).");
-    expect(storyResultLine({ ...base, status: "unavailable" })).toBe(
-      "c1-t2: won (★★), but it couldn't be saved.",
-    );
-  });
-});
-
 describe("the way in", () => {
   it("is opened by main.ts alone, in development builds", () => {
     const src = join(__dirname, "../../apps/client/src");

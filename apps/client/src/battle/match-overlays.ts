@@ -55,6 +55,7 @@ import {
 import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
+import { renderStoryResults } from "../story/story-results";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
 import { resultSerial } from "./battle-state";
@@ -195,6 +196,10 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     setOverlayMarkup(overlay, "");
     renderPvpSpectator();
     overlay.style.pointerEvents = "none";
+  } else if (state.phase === "finished" && state.story && player) {
+    // A story stage's own results (story/story-results.ts).
+    setHudHidden($("spectate"), true);
+    renderStoryResults(overlay, state, me);
   } else {
     setHudHidden($("spectate"), true);
     overlay.style.pointerEvents = "auto";

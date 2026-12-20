@@ -1,0 +1,296 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Locale } from "../../apps/client/src/i18n/all";
+import { storyStage } from "../../packages/shared/src/story/catalog";
+import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import { expectNoFontFallback } from "./font-fallback";
+import {
+  exposeBattleGame,
+  openHub,
+  pushUntilBattle,
+  settle,
+  snap,
+} from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
+import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+
+/*
+ * A story stage's own results (story/story-results.ts), in place of a
+ * match's: the stage, how it went, its three star goals with the met ones
+ * lit and NEW on those this fight added, the time, what the first clear
+ * paid, whether the stars are saved, and Play again (gold) beside Leave
+ * (red). Started through the dev way in (story-stage-dev.ts); the
+ * harness's rooms stand in for the stage's, and the server's
+ * `story-result` is fired as the server sends it (story-finish.ts).
+ */
+const SIZES = [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  { name: "844x390", width: 844, height: 390, phone: true },
+  { name: "852x393", width: 852, height: 393, phone: true, island: true },
+  { name: "desktop", width: 1440, height: 900, phone: false },
+];
+
+const WORDS: Record<
+  string,
+  { cleared: string; lost: string; saving: string; saved: string; goal: string }
+> = {
+  es: {
+    cleared: "¡Fase superada!",
+    lost: "Esta vez no.",
+    saving: "Guardando tus estrellas…",
+    saved: "Estrellas guardadas.",
+    goal: "Gana todas las rondas",
+  },
+  vi: {
+    cleared: "Qua màn!",
+    lost: "Chưa được lần này.",
+    saving: "Đang lưu sao…",
+    saved: "Đã lưu sao.",
+    goal: "Thắng mọi hiệp",
+  },
+};
+
+/** The room `mode`, entered as the story stage `stageId`. */
+async function openStage(
+  page: Page,
+  size: (typeof SIZES)[number],
+  lang: Locale,
+  stageId: string,
+  mode: "ffa" | "duel",
+) {
+  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+  await exposeBattleGame(page, "__storyResultsGame");
+  const errors = await openHub(page);
+  await page.evaluate(
+    ({ stageId, mode }) => {
+      const w = window as any;
+      w.__room(
+        "pvp",
+        mode === "ffa"
+          ? { mode: "ffa", phase: "playing" }
+          : { phase: "playing" },
+      );
+      const reply = w.__reply;
+      w.__reply = (ev: string, data: unknown) =>
+        ev === "story-stage"
+          ? { ok: true, id: "me", token: "t", code: w.__snap.code }
+          : reply(ev, data);
+      w.__snap.story = { stageId, encore: false };
+    },
+    { stageId, mode },
+  );
+  await expect
+    .poll(() => page.evaluate(() => !!(window as any).__storyStage))
+    .toBe(true);
+  const reply = await page.evaluate(
+    (id) => (window as any).__storyStage.start(id),
+    stageId,
+  );
+  expect(reply).toMatchObject({ ok: true });
+  await pushUntilBattle(page);
+  if (size.island) await setInsets(page, ISLAND);
+  return errors;
+}
+
+const push = (page: Page, change: string) =>
+  page.evaluate((change) => {
+    const w = window as any;
+    new Function("s", change)(w.__snap);
+    w.__push();
+  }, change);
+
+/** The server's `story-result` for this room. */
+const tell = (page: Page, result: unknown) =>
+  page.evaluate((r) => (window as any).__sock.fire("story-result", r), result);
+
+/** What the sheet shows, read once. */
+const read = (page: Page) =>
+  page.evaluate(() => {
+    const sheet = document.querySelector<HTMLElement>(
+      "#arena-overlay .story-sheet",
+    )!;
+    const text = (s: string) =>
+      sheet.querySelector<HTMLElement>(s)?.textContent?.trim() ?? "";
+    const r = (el: Element) => el.getBoundingClientRect();
+    const again = sheet.querySelector("#story-again")!;
+    const out = sheet.querySelector("#story-leave")!;
+    return {
+      kicker: text(".eyebrow"),
+      heading: text("h2"),
+      lit: Array.from(sheet.querySelectorAll(".story-stars i")).map((i) =>
+        i.classList.contains("is-lit"),
+      ),
+      met: Array.from(sheet.querySelectorAll(".story-goals li")).map((li) =>
+        li.classList.contains("is-met"),
+      ),
+      goals: Array.from(sheet.querySelectorAll(".story-goal-words")).map(
+        (g) => g.textContent ?? "",
+      ),
+      fresh: sheet.querySelectorAll(".story-goals .ui-tag.is-new").length,
+      save: text(".story-save"),
+      pay: text(".story-pay"),
+      sameSize:
+        Math.abs(r(again).height - r(out).height) < 1 &&
+        Math.abs(r(again).width - r(out).width) < 2,
+      matchSheet: !!document.querySelector("#arena-overlay #rematch"),
+    };
+  });
+
+/**
+ * The colour on screen just inside a button's top edge, in its middle (the
+ * block behind its words: a gold button's is a slanted block of its own).
+ */
+async function fillOf(page: Page, selector: string) {
+  const b = (await page.locator(selector).boundingBox())!;
+  const shot = await page.screenshot({
+    clip: {
+      x: Math.round(b.x + b.width / 2),
+      y: Math.round(b.y + 5),
+      width: 1,
+      height: 1,
+    },
+  });
+  return page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const c = document.createElement("canvas").getContext("2d")!;
+    c.drawImage(img, 0, 0);
+    return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  }, shot.toString("base64"));
+}
+
+const T2_PAY = payoutOf(
+  stageRef("c1-t2"),
+  storyStage("c1-t2")!.stage.firstClear,
+);
+
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`a won stage's results (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await browser.newPage({
+        viewport: { width: size.width, height: size.height },
+      });
+      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      const overlay = page.locator("#arena-overlay");
+      await expect(overlay).toHaveClass(/\bis-sheet\b/);
+      await expect(overlay.locator(".story-sheet")).toHaveClass(
+        /\bis-victory\b/,
+      );
+      // Before the server's answer: the goals, unlit, and the stars saving.
+      let look = await read(page);
+      expect(look.heading).toBe(WORDS[lang].cleared);
+      expect(look.save).toBe(WORDS[lang].saving);
+      expect(look.matchSheet).toBe(false);
+      expect(look.goals).toHaveLength(3);
+      expect(look.goals[1]).toBe(WORDS[lang].goal);
+      // A win always earns the first star: lit before the server says.
+      expect(look.lit).toEqual([true, false, false]);
+      // Saved: the clear and "every round" (the second star, new), the pay.
+      await tell(page, {
+        stageId: "c1-t2",
+        encore: false,
+        status: "saved",
+        stars: 0b011,
+        seconds: 83,
+        recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
+      });
+      await expect(overlay.locator(".story-save")).toHaveText(
+        WORDS[lang].saved,
+      );
+      await settle(page);
+      look = await read(page);
+      expect(look.lit).toEqual([true, true, false]);
+      expect(look.met).toEqual([true, true, false]);
+      expect(look.fresh).toBe(2);
+      expect(look.kicker).toMatch(/1/);
+      expect(look.pay).toContain(T2_PAY.coins.toLocaleString("en-US"));
+      await snap(page, info, `story-results-won-${lang}-${size.name}`);
+      // Play again is the win sheet's main action (the ink block on its
+      // element colour, as a match's Rematch is: sheets.css), Leave is red;
+      // one size.
+      const [ar, ag, ab] = await fillOf(page, "#story-again");
+      expect(Math.max(ar, ag, ab)).toBeLessThan(60);
+      const [lr, lg, lb] = await fillOf(page, "#story-leave");
+      expect(lr).toBeGreaterThan(170);
+      expect(lg).toBeLessThan(120);
+      expect(lb).toBeLessThan(140);
+      expect(look.sameSize).toBe(true);
+      expect(
+        await layoutProblems(page, {
+          phone: size.phone,
+          inset: size.island ? ISLAND : undefined,
+        }),
+      ).toEqual([]);
+      await expectNoFontFallback(page, `story results ${lang} ${size.name}`);
+      await expectMarksWhole(page, `story results ${lang} ${size.name}`);
+      await snap(page, info, `story-results-won-${lang}-${size.name}`);
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+for (const lang of ["es", "vi"] as const)
+  test(`a lost stage's results (${lang})`, async ({ browser }, info) => {
+    const size = SIZES[0]!;
+    const page = await browser.newPage({
+      viewport: { width: size.width, height: size.height },
+    });
+    const errors = await openStage(page, size, lang, "c1-t6", "duel");
+    await push(page, `s.phase = "finished"; s.winner = "p2";`);
+    await tell(page, {
+      stageId: "c1-t6",
+      encore: false,
+      status: "lost",
+      stars: 0,
+      seconds: 64,
+    });
+    const overlay = page.locator("#arena-overlay .story-sheet");
+    await expect(overlay).toHaveClass(/\bis-defeat\b/);
+    const look = await read(page);
+    expect(look.heading).toBe(WORDS[lang].lost);
+    expect(look.lit).toEqual([false, false, false]);
+    expect(look.pay).toBe("");
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    await expectNoFontFallback(page, `story results lost ${lang}`);
+    await expectMarksWhole(page, `story results lost ${lang}`);
+    await snap(page, info, `story-results-lost-${lang}-${size.name}`);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+test("Play again asks for the same stage, after leaving its room", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+  await openStage(page, SIZES[1]!, "es", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__asked = [];
+    const before = w.__emit;
+    w.__emit = (ev: string, data: unknown) => {
+      w.__asked.push([ev, data]);
+      before?.(ev, data);
+    };
+  });
+  await page.locator("#story-again").click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as any).__asked
+          .map(([ev]: [string]) => ev)
+          .filter((ev: string) =>
+            ["leave", "story-stage", "rematch"].includes(ev),
+          ),
+      ),
+    )
+    .toEqual(["leave", "story-stage"]);
+  const asked = await page.evaluate(
+    () =>
+      (window as any).__asked.find(([ev]: [string]) => ev === "story-stage")[1],
+  );
+  expect(asked).toMatchObject({ stageId: "c1-t2", encore: false });
+  await page.close();
+});

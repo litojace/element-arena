@@ -410,6 +410,10 @@ import {
 } from "./battle/scene-tables";
 import { bindIdentity, identity } from "./net/identity";
 import { bindLeave, leave } from "./room/leave";
+// (Last: everything these import is loaded above, so no stylesheet moves.)
+import { bindStoryResults } from "./story/story-results";
+import { listenStoryResults } from "./story/story-result-events";
+import { askStoryStage } from "./story/story-start";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -529,6 +533,10 @@ const sessionDeps = {
 export type SessionDeps = typeof sessionDeps;
 bindIdentity(sessionDeps);
 bindLeave(sessionDeps);
+// A story stage's results (story/story-results.ts): its buttons and the
+// server's result for it.
+bindStoryResults({ leave, askStage: askStoryStage });
+listenStoryResults(socket, renderBattle);
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
 // update is on its way"): once, in the Lobby or the Plaza (app-outdated.ts).
@@ -1641,6 +1649,4 @@ if (import.meta.env.DEV)
   void import("./story/story-dev").then((dev) => dev.openComicFromUrl(audio));
 // Story stages, to play in development builds only (story/story-stage-dev.ts).
 if (import.meta.env.DEV)
-  void import("./story/story-stage-dev").then((dev) =>
-    dev.openStageFromUrl(socket),
-  );
+  void import("./story/story-stage-dev").then((dev) => dev.openStageFromUrl());

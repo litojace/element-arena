@@ -37,6 +37,7 @@ import { paintRaidHud, raidHudView } from "./raid-hud";
 import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
 import { storyLine } from "./story/story-lines";
 import { storyLineKey } from "../../../packages/shared/src/story/lines";
+import { renderStoryResults } from "./story/story-results";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
@@ -162,6 +163,9 @@ export function renderRaidUI(
     if (me.hp <= 0) setHudMarkup(banner, downedCard(state, me.id));
     return;
   }
+  // A story Keeper's own results (story/story-results.ts).
+  if (state.phase === "finished" && state.story)
+    return renderStoryResults(overlay, state, me);
   overlay.style.pointerEvents = "auto";
   let title = "",
     body = "",

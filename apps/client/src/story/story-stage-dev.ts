@@ -9,23 +9,15 @@
  * - `window.__storyStage.start(id, encore?)` starts one from a visual test
  *   and resolves with the server's reply.
  *
- * It asks as the Lobby's bot match does (`bot-match`, lobby/menu.ts), with
- * `story-stage` instead; the server checks the switch, the release list and
- * the player's own progress, and its refusals toast as any reply's do
- * (net/request.ts). The result (`story-result`) shows as a toast. The
- * words are English: no player sees this tool.
+ * It asks through story-start.ts, as a stage's Play again does; the
+ * result shows on the stage's own results (story-results.ts). Its own
+ * toasts are English: no player sees this tool.
  */
-import type { Socket } from "socket.io-client";
 import type { Reply } from "../../../../packages/shared/src/index";
-import { STORY_CONTENT } from "../../../../packages/shared/src/story/releases";
-import type { StoryResultMessage } from "../../../../packages/shared/src/story/result";
-import type { StoryStageRequest } from "../../../../packages/shared/src/story/room-plan";
-import { starCount } from "../../../../packages/shared/src/story/star-goals";
-import { accountsUI, connected, myId, selected } from "../app/app-state";
+import { connected, myId } from "../app/app-state";
 import { toast } from "../app/toast";
-import { identity } from "../net/identity";
-import { request } from "../net/request";
 import { storyScreensAllowed } from "./story-flag";
+import { askStoryStage } from "./story-start";
 
 /** Start the stage `id` (its Encore with `encore`) as your fighter. */
 export async function startStoryStage(
@@ -42,37 +34,11 @@ export async function startStoryStage(
     toast("Waiting for the server.", "warn");
     return { ok: false, error: "not connected" };
   }
-  const ask: StoryStageRequest = {
-    stageId: id,
-    encore,
-    character: selected,
-    name: accountsUI?.account?.displayName?.slice(0, 20) || "Player",
-    content: STORY_CONTENT,
-  };
-  const reply = await request("story-stage", ask);
-  identity(reply);
-  return reply;
+  return askStoryStage(id, encore);
 }
 
-/** The toast's words for a stage's result (stars as ★, from their bits). */
-export function storyResultLine(r: StoryResultMessage): string {
-  const stage = `${r.stageId}${r.encore ? " (Encore)" : ""}`;
-  const stars = (bits: number) => "★".repeat(starCount(bits)) || "no stars";
-  if (r.status === "lost") return `${stage}: lost after ${r.seconds}s.`;
-  if (r.status === "unavailable")
-    return `${stage}: won (${stars(r.stars)}), but it couldn't be saved.`;
-  const now = r.recorded ? `; saved ${stars(r.recorded.stars)}` : "";
-  const paid = r.recorded?.paid.length
-    ? `, ${r.recorded.paid.length} reward(s) paid`
-    : "";
-  return `${stage}: won in ${r.seconds}s (${stars(r.stars)}${now}${paid}).`;
-}
-
-/** Listen for results, and start the URL's stage when the Lobby first shows. */
-export function openStageFromUrl(socket: Socket) {
-  socket.on("story-result", (r: StoryResultMessage) =>
-    toast(storyResultLine(r), r.status === "saved" ? "ok" : "warn"),
-  );
+/** Start the URL's stage when the Lobby first shows. */
+export function openStageFromUrl() {
   (window as unknown as { __storyStage?: unknown }).__storyStage = {
     start: (id: string, encore?: boolean) => startStoryStage(id, encore),
   };

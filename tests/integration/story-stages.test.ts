@@ -21,6 +21,7 @@ import {
 } from "../../packages/shared/src/index";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
+import { storyResultMessageSchema } from "../../packages/shared/src/story/result";
 import type { StoryProgress } from "../../packages/shared/src/story/progress";
 import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards";
 import type { Arena } from "../../apps/server/src/simulation";
@@ -268,13 +269,23 @@ it("saves a win with the stars its fight earned, and files no match", async () =
     firstClear: { ref: "stage:c1-t1" },
   });
   expect(s.receipts[0].seconds).toBeGreaterThan(0);
-  await expect.poll(() => results.length).toBe(1);
+  // The fight's stars at once, while it saves; then what was saved.
+  await expect.poll(() => results.length).toBe(2);
   expect(results[0]).toMatchObject({
+    stageId: "c1-t1",
+    status: "saving",
+    stars: 0b011,
+  });
+  expect(results[0]).not.toHaveProperty("recorded");
+  expect(results[1]).toMatchObject({
     stageId: "c1-t1",
     status: "saved",
     stars: 0b011,
     recorded: { paid: [{ ref: "stage:c1-t1" }] },
   });
+  // What the player's results check them against (story/story-results.ts).
+  for (const r of results)
+    expect(storyResultMessageSchema.safeParse(r).success).toBe(true);
   // Saved once, however many ticks follow; never filed as a bot match.
   for (let i = 0; i < 60; i++) s.server.step();
   await new Promise((r) => setTimeout(r, 50));
@@ -299,6 +310,7 @@ it("saves nothing for a loss, and says so", async () => {
   });
   await expect.poll(() => results.length).toBe(1);
   expect(results[0]).toMatchObject({ status: "lost", stars: 0 });
+  expect(storyResultMessageSchema.safeParse(results[0]).success).toBe(true);
   expect(s.receipts).toEqual([]);
 });
 
@@ -311,8 +323,10 @@ it("tells the player when a win couldn't be saved, and logs the stage", async ()
   socket.on("story-result", (r) => results.push(r));
   const a = await begin(socket, "c1-t1");
   winOut(a);
-  await expect.poll(() => results.length).toBe(1);
-  expect(results[0].status).toBe("unavailable");
+  await expect.poll(() => results.length).toBe(2);
+  expect(results.map((r) => r.status)).toEqual(["saving", "unavailable"]);
+  for (const r of results)
+    expect(storyResultMessageSchema.safeParse(r).success).toBe(true);
   const line = s.logs.find(([e]) => e === "arena-story-unsaved")!;
   expect(line[1]).toMatchObject({ stage: "c1-t1", error: "database away" });
   expect(JSON.stringify(line[1])).not.toContain("00000000-0000-4000");

@@ -1,0 +1,241 @@
+/**
+ * A story stage's results, its own sheet in place of a match's or a
+ * raid's (owner, 20 Dec 2026): the stage, how it went, its three star
+ * goals (each met one lit, NEW on those this fight added), the time, what
+ * the first clear paid, whether the stars are saved, and two buttons:
+ * Play again (gold, the stage again from the story: the server refuses a
+ * story room's rematch) and Leave (red, to the Lobby).
+ *
+ * Drawn by the match's overlay (battle/match-overlays.ts) and the raid's
+ * (raid-ui.ts, the Keeper) once a story room is finished
+ * (`state.story`, room-plan.ts StorySnapshot). What the server saved
+ * comes in its own message (`story-result`, story-finish.ts): kept here by
+ * room (noteStoryResult) until the next room's.
+ */
+import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
+import { storyStage } from "../../../../packages/shared/src/story/catalog";
+import { storyLineKey } from "../../../../packages/shared/src/story/lines";
+import {
+  storyResultMessageSchema,
+  type StoryResultMessage,
+} from "../../../../packages/shared/src/story/result";
+import type { StoryPayout } from "../../../../packages/shared/src/story/rewards";
+import {
+  CLEAR_STAR,
+  starCount,
+} from "../../../../packages/shared/src/story/star-goals";
+import { titleName } from "../cosmetic-names";
+import { t } from "../i18n";
+import { iconLabel } from "../menu-icons";
+import { setOverlayMarks, setOverlayMarkup } from "../overlay";
+import { reducedMotion } from "../reduced-motion";
+import { confettiMarkup } from "../result-rewards";
+import { teamOf } from "../room/teams";
+import { titleColorOf } from "../title-colors";
+import { titleTag } from "../title-tag";
+import { esc, price, shardPrice, tag } from "../ui/components";
+import { lowGraphics } from "../graphics-quality";
+import { keeperHolding } from "./keeper-phase";
+import { goalText } from "./story-goal-words";
+import { storyLine } from "./story-lines";
+
+/* ------------------------------------------------------------ the result */
+
+let latest: { code: string; result: StoryResultMessage } | undefined;
+
+/**
+ * The server's `story-result`, checked at the edge and kept for the room
+ * it came in (`code`); false when it isn't one.
+ */
+export function noteStoryResult(code: string | undefined, data: unknown) {
+  const parsed = storyResultMessageSchema.safeParse(data);
+  if (!parsed.success || !code) {
+    console.warn("story-result: not a story result", {
+      room: code,
+      issues: parsed.error?.issues.map((i) => i.path.join(".")),
+    });
+    return false;
+  }
+  latest = { code, result: parsed.data };
+  return true;
+}
+
+/** This room's saved result, once the server has sent it. */
+export function storyResultOf(state: Snapshot) {
+  return latest &&
+    latest.code === state.code &&
+    latest.result.stageId === state.story?.stageId &&
+    latest.result.encore === state.story.encore
+    ? latest.result
+    : undefined;
+}
+
+/** For tests: forget the kept result. */
+export const forgetStoryResult = () => (latest = undefined);
+
+/* ------------------------------------------------------------ the words */
+
+/** "Stage 2", "Side stage 1", with " · Encore" for an Encore. */
+export function stageLabel(stageId: string, encore: boolean) {
+  const found = storyStage(stageId);
+  if (!found) return esc(stageId);
+  const { chapter, stage } = found;
+  const n =
+    chapter.stages
+      .filter((s) => s.trail === stage.trail)
+      .findIndex((s) => s.id === stage.id) + 1;
+  const name = t(
+    stage.trail === "main" ? "story.stage.main" : "story.stage.side",
+    {
+      n,
+    },
+  );
+  return encore ? t("story.stage.encore", { stage: name }) : name;
+}
+
+/** m:ss. */
+const clock = (seconds: number) => {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/** Whether you won: your side's, your own, or the raid's result. */
+export function storyWon(state: Snapshot, me: Fighter) {
+  if (state.raid) return state.raid.result === "victory";
+  if (state.mode === "teams") return state.winnerTeam === teamOf(me);
+  return state.winner === me.id;
+}
+
+/* ------------------------------------------------------------ the sheet */
+
+/** A filled star, gold when lit (story-results.css). */
+const STAR =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/></svg>';
+
+/** Everything the payouts gave, summed: the first clear and any chest. */
+function paidTotal(paid: readonly StoryPayout[]) {
+  return paid.reduce(
+    (sum, p) => ({
+      coins: sum.coins + p.coins,
+      xp: sum.xp + p.xp,
+      shards: sum.shards + p.shards,
+      titles: [...sum.titles, ...p.titles],
+    }),
+    { coins: 0, xp: 0, shards: 0, titles: [] as string[] },
+  );
+}
+
+function payMarkup(paid: readonly StoryPayout[]) {
+  if (!paid.length) return "";
+  const all = paidTotal(paid);
+  const parts = [
+    all.coins ? price(all.coins) : "",
+    all.shards ? shardPrice(all.shards) : "",
+    all.xp
+      ? `<span class="story-xp">${esc(t("story.result.xp", { n: all.xp.toLocaleString("en-US") }))}</span>`
+      : "",
+    ...all.titles.map((name) => titleTag(titleName(name), titleColorOf(name))),
+  ].filter(Boolean);
+  if (!parts.length) return "";
+  return `<section class="story-pay"><h3 class="story-pay-head">${esc(t("story.result.firstClear"))}</h3><p class="story-pay-row">${parts.join("")}</p></section>`;
+}
+
+/** The sheet's markup (pure: the same facts give the same markup). */
+export function storyResultsMarkup(
+  state: Snapshot,
+  me: Fighter,
+  result: StoryResultMessage | undefined,
+  still: boolean,
+) {
+  const story = state.story!;
+  const found = storyStage(story.stageId);
+  const won = result ? result.status !== "lost" : storyWon(state, me);
+  const raid = state.raid;
+  // A Keeper's phase ends on its own line ("Cragmuff sits down.");
+  // only a known story line (our own words): the title is markup.
+  const heading =
+    won && raid && keeperHolding(raid) && storyLineKey(raid.message ?? "")
+      ? storyLine(raid.message ?? "")
+      : esc(t(won ? "story.result.cleared" : "story.result.lost"));
+  const kicker = t("story.result.kicker", {
+    chapter: found?.chapter.order ?? 1,
+    stage: stageLabel(story.stageId, story.encore),
+  });
+  // What you hold now (the database's answer), else what this fight
+  // earned; a win always earns the first star, even before the server says.
+  const held =
+    result?.recorded?.stars ?? result?.stars ?? (won ? CLEAR_STAR : 0);
+  const added = result?.recorded?.added ?? 0;
+  const lit = (i: number) => ((held >> i) & 1) === 1;
+  const stars = `<p class="story-stars" role="img" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}">${[0, 1, 2].map((i) => `<i class="${lit(i) ? "is-lit" : ""}${(added >> i) & 1 ? " is-new" : ""}">${STAR}</i>`).join("")}</p>`;
+  const goals = found
+    ? `<ul class="story-goals">${found.stage.goals
+        .map(
+          (goal, i) =>
+            `<li class="${lit(i) ? "is-met" : ""}"><i class="story-goal-star" aria-hidden="true">${STAR}</i><span class="story-goal-words">${esc(goalText(goal))}</span>${(added >> i) & 1 ? tag(t("story.result.new"), "new") : ""}</li>`,
+        )
+        .join("")}</ul>`
+    : "";
+  const seconds = result?.seconds ?? (raid ? raid.elapsed : state.time);
+  const time = `<p class="story-time">${esc(t("story.result.time", { time: clock(seconds) }))}</p>`;
+  // Whether the stars are kept: bare words, a tick or a sign before them
+  // in the state's colour (story-results.css); after a loss, a note.
+  const save = !won
+    ? `<p class="story-note">${esc(t("story.result.lostNote"))}</p>`
+    : result?.status === "saved"
+      ? `<p class="story-save is-saved" role="status">${esc(t("story.result.saved"))}</p>`
+      : result?.status === "unavailable"
+        ? `<p class="story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`
+        : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
+  const pay = payMarkup(result?.recorded?.paid ?? []);
+  const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
+  return `<div class="overlay-card action-overlay match-sheet story-sheet ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
+}
+
+/** What the sheet's buttons do, handed over once by main.ts. */
+export interface StoryResultsDeps {
+  /** Out of the room (room/leave.ts; false: to the Lobby, not the Raids screen). */
+  leave: (returnToHub?: boolean) => Promise<void>;
+  /** Ask for a stage again (story-start.ts). */
+  askStage: (stageId: string, encore: boolean) => Promise<unknown>;
+}
+let deps: StoryResultsDeps | undefined;
+export function bindStoryResults(given: StoryResultsDeps) {
+  deps = given;
+}
+
+let starting = false;
+/** Play again: out of this room, then the same stage (and Encore) again. */
+async function playAgain(stageId: string, encore: boolean) {
+  if (starting || !deps) return;
+  starting = true;
+  try {
+    await deps.leave(false);
+    await deps.askStage(stageId, encore);
+  } finally {
+    starting = false;
+  }
+}
+
+/** Draw a finished story room's sheet on the battle overlay. */
+export function renderStoryResults(
+  overlay: HTMLElement,
+  state: Snapshot,
+  me: Fighter,
+) {
+  const story = state.story!;
+  setOverlayMarks(overlay, { "is-sheet": true });
+  overlay.style.pointerEvents = "auto";
+  const still = reducedMotion() || lowGraphics();
+  const key = `story:${state.code}:${story.stageId}`;
+  setOverlayMarkup(
+    overlay,
+    storyResultsMarkup(state, me, storyResultOf(state), still),
+    key,
+    key,
+  );
+  const again = overlay.querySelector<HTMLButtonElement>("#story-again");
+  if (again) again.onclick = () => void playAgain(story.stageId, story.encore);
+  const out = overlay.querySelector<HTMLButtonElement>("#story-leave");
+  if (out) out.onclick = () => void deps?.leave(false);
+}
