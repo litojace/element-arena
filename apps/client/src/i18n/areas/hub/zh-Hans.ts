@@ -6,6 +6,7 @@ const lines: Lines<typeof hub> = {
   "hub.ai.easy": "简单",
   "hub.ai.normal": "普通",
   "hub.ai.hard": "困难",
+  "hub.ai.botTitle": "AI · {level}",
   "hub.ai.easy.hint": "新手入门",
   "hub.ai.normal.hint": "势均力敌",
   "hub.ai.hard.hint": "毫不留情",

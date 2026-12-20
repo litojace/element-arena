@@ -1,0 +1,143 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Locale } from "../../apps/client/src/i18n/all";
+import {
+  createRoom,
+  exposeBattleGame,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  snap,
+} from "./helpers";
+import { expectNoFontFallback } from "./font-fallback";
+import { expectMarksWhole } from "./marks-cut";
+import { ISLAND, setInsets } from "./ui-measure";
+
+/*
+ * A bot's title over its name ("AI · Easy", which the server writes in
+ * English: packages/shared/src/bot-title.ts) in the player's language
+ * (cosmetic-names.ts titleName), on the battle's plates: a four-way fight
+ * with a bot at each level, in its level's colour as the server gives it.
+ */
+const SIZES = [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  { name: "844x390", width: 844, height: 390, phone: true },
+  { name: "852x393", width: 852, height: 393, phone: true, island: true },
+  { name: "desktop", width: 1440, height: 900, phone: false },
+];
+/** What each language's three titles read (i18n/areas/hub). */
+const READS: Record<string, string[]> = {
+  es: ["IA · Fácil", "IA · Normal", "IA · Difícil"],
+  vi: ["AI · Dễ", "AI · Thường", "AI · Khó"],
+};
+
+async function openFight(
+  page: Page,
+  size: (typeof SIZES)[number],
+  lang: Locale,
+) {
+  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+  await exposeBattleGame(page, "__botTitlesGame");
+  const errors = await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  if (size.island) await setInsets(page, ISLAND);
+  // The three others as the server seats bots (server.ts: title and colour
+  // by level), a step apart beside and above you, clear of the controls.
+  await page.evaluate(() => {
+    const w = window as any,
+      s = w.__snap;
+    const bots = [
+      ["AI · Easy", "#65d38a", 320, 700],
+      ["AI · Normal", "#7ff3ff", 540, 700],
+      ["AI · Hard", "#ff697f", 760, 540],
+    ];
+    const others = s.players.filter((p: any) => p.id !== "me");
+    others.forEach((p: any, i: number) => {
+      const [title, titleColor, x, y] = bots[i];
+      Object.assign(p, { title, titleColor, x, y, vx: 0, vy: 0, hp: 100 });
+    });
+    Object.assign(
+      s.players.find((p: any) => p.id === "me"),
+      { x: 760, y: 700, vx: 0, vy: 0 },
+    );
+    w.__push();
+  });
+  await page.waitForTimeout(600);
+  return errors;
+}
+
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`bots' titles in your language (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(180_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openFight(page, size, lang);
+        const titles = await page.evaluate(() =>
+          Array.from(
+            document.querySelectorAll<HTMLElement>(
+              ".battle-nameplate .player-title",
+            ),
+          )
+            .filter((e) => !e.hidden)
+            .map(
+              (e) =>
+                e.querySelector(".title-tag > span")?.textContent?.trim() ?? "",
+            )
+            .filter(Boolean)
+            .sort(),
+        );
+        expect(titles).toEqual([...READS[lang]].sort());
+        // No plate on another, or on a control.
+        expect(
+          await page.evaluate(() => {
+            const box = (e: Element) => e.getBoundingClientRect();
+            const plates = Array.from(
+              document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+            )
+              .filter((e) => !e.hidden && e.offsetWidth > 0)
+              .map(box);
+            const controls = Array.from(
+              document.querySelectorAll<HTMLElement>(
+                ".touch-buttons > button, .touch-pad .joystick, .ability, .movement-ability, .basic-hint",
+              ),
+            )
+              .filter((e) => e.offsetWidth > 0)
+              .map(box);
+            const all = [...plates, ...controls];
+            const touching: string[] = [];
+            plates.forEach((p, i) =>
+              all.slice(i + 1).forEach((q) => {
+                if (
+                  p.left < q.right &&
+                  q.left < p.right &&
+                  p.top < q.bottom &&
+                  q.top < p.bottom
+                )
+                  touching.push(`${Math.round(p.left)}/${Math.round(q.left)}`);
+              }),
+            );
+            return touching;
+          }),
+        ).toEqual([]);
+        await expectMarksWhole(page, `bot-titles-${lang}-${size.name}`);
+        await expectNoFontFallback(page, `bot-titles-${lang}-${size.name}`, {
+          root: ".battle-nameplate",
+        });
+        await snap(page, info, `bot-titles-${lang}-${size.name}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });

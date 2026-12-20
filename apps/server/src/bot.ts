@@ -597,11 +597,11 @@ export const BALANCE_PROFILES: Record<BotLevel, Profile> = {
   expert: EXPERT_PROFILE,
   human: HUMAN_PROFILE,
 };
-export const BOT_LABELS: Record<BotDifficulty, string> = {
-  easy: "Easy",
-  normal: "Normal",
-  hard: "Hard",
-};
+/** Each level's word in a bot's title (packages/shared/src/bot-title.ts). */
+export {
+  BOT_LABELS,
+  botTitle,
+} from "../../../packages/shared/src/bot-title.js";
 /** Small deterministic RNG so bot matches replay exactly in tests. */
 function rng(seed: number) {
   let a = seed >>> 0 || 1;

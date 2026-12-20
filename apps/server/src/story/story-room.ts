@@ -10,7 +10,7 @@
  * stage as its one floor; with allies, not yet), and a Keeper whose story
  * phase is built (story-keeper.ts).
  */
-import { BotBrain, BOT_LABELS } from "../bot.js";
+import { BotBrain, botTitle } from "../bot.js";
 import type {
   StoryRoomFoe,
   StoryRoomPlan,
@@ -93,7 +93,7 @@ export function seatStory(
     const id = `story-${kind}-${index}-${arena.code}`;
     const bot = arena.add(id, storyFighterName(champion, echo), champion);
     Object.assign(bot, {
-      title: kind === "ally" ? STORY_ALLY_TITLE : `AI · ${BOT_LABELS[level]}`,
+      title: kind === "ally" ? STORY_ALLY_TITLE : botTitle(level),
       ready: true,
       locked: true,
       ...(echo ? { echo: true } : {}),
