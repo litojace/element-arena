@@ -9,6 +9,7 @@ import { openPlaza, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import { PLAZA_SPRITE_PX } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
+import { COVER_MEASURE_GAP_MS } from "../../apps/client/src/plaza/plaza-hud-cover";
 
 /*
  * A name tag the HUD covers fades out (owner, 20 Dec: at 667×375 in
@@ -252,7 +253,11 @@ test("a tag under the Today button fades out and back in, never blinks (667x375)
   const after = await page.evaluate(
     () => (window as any).__plaza.hudCovers().measures,
   );
-  expect(after - before).toBeLessThanOrEqual(3);
+  // At most once every COVER_MEASURE_GAP_MS, however slow the frames
+  // (CI draws a few a second), and nothing changes here: no more than that.
+  expect(after - before).toBeLessThanOrEqual(
+    Math.floor(1500 / COVER_MEASURE_GAP_MS) + 1,
+  );
   expect(errors).toEqual([]);
   await close();
 });

@@ -94,11 +94,17 @@ export function stepTagAlpha(alpha: number, covered: boolean, dt: number) {
   return covered ? Math.max(0, alpha - step) : Math.min(1, alpha + step);
 }
 
+/** The least time between two measures of the HUD (ms): a busy HUD (a
+ *  toast, a countdown) reads layout a few times a second at most, never
+ *  every frame; a box can lag this long, well inside a tag's fade. */
+export const COVER_MEASURE_GAP_MS = 200;
+
 /**
  * The covers over `canvas`, in its CSS pixels, measured again only after
  * something changed: the canvas's or a cover's size (ResizeObserver), or
  * the Plaza layer's markup or classes (MutationObserver). Call `rects()`
- * each frame; it reads layout only when one of those fired.
+ * each frame; it reads layout only when one of those fired, and at most
+ * once every COVER_MEASURE_GAP_MS, however often the HUD changes.
  */
 export function watchHudCovers(
   canvas: HTMLElement,
@@ -107,6 +113,7 @@ export function watchHudCovers(
 ) {
   let dirty = true,
     measures = 0,
+    lastMeasure = -Infinity,
     cached: CoverRect[] = [];
   const mark = () => {
     dirty = true;
@@ -115,8 +122,9 @@ export function watchHudCovers(
   const changes = new MutationObserver(mark);
   changes.observe(layer, {
     subtree: true,
+    // Not text: a countdown's digits change every second, and a cover whose
+    // text changes its size is seen by `sizes`.
     childList: true,
-    characterData: true,
     attributes: true,
     // Not "style": the joystick's knob moves by its style every frame.
     attributeFilter: ["class", "hidden"],
@@ -164,8 +172,10 @@ export function watchHudCovers(
   }
   return {
     rects(): readonly CoverRect[] {
-      if (dirty) {
+      const now = performance.now();
+      if (dirty && now - lastMeasure >= COVER_MEASURE_GAP_MS) {
         dirty = false;
+        lastMeasure = now;
         measure();
       }
       return cached;
