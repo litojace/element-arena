@@ -185,6 +185,23 @@ it("starts the first stage in its own room: its court, rounds, foe and level", a
   expect([...a.bots.values()].map((b) => b.difficulty)).toEqual(["easy"]);
 });
 
+it("names its stage in every snapshot it sends: its Encore and the rules shown", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2"));
+  const socket = await s.connect();
+  const states: { story?: unknown }[] = [];
+  socket.on("state", (w: { story?: unknown }) => states.push(w));
+  const a = await begin(socket, "c1-t2");
+  s.server.step();
+  await expect.poll(() => states.length).toBeGreaterThan(0);
+  // On the wire, as the client reads it (T2 is played without ultimates).
+  expect(states.at(-1)!.story).toEqual({
+    stageId: "c1-t2",
+    encore: false,
+    noUltimate: true,
+  });
+  expect(a.snapshot().story).toEqual(states.at(-1)!.story);
+});
+
 it("refuses a stage the player hasn't opened, and an app too old", async () => {
   const s = await start(cleared("c1-t1", "c1-t2"));
   const socket = await s.connect();

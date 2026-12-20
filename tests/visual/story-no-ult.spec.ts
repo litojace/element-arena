@@ -1,12 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
-import { exposeBattleGame, openHub, pushUntilBattle, snap } from "./helpers";
+import {
+  createRoom,
+  exposeBattleGame,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  snap,
+} from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /*
  * A story stage without ultimates (chapter 1's T2, "Don't Wake the
  * Mountain": story/story-rules.ts): started through the dev way in
- * (story/story-stage-dev.ts), its ultimate button wears a hush mark, on a
+ * (story/story-stage-dev.ts; the room names its stage in every snapshot,
+ * `story`), its ultimate button wears a hush mark, on a
  * desktop's skill row and a phone's touch buttons; any other room's
  * doesn't. The harness's four-way room stands in for the stage's.
  */
@@ -33,16 +41,22 @@ async function openStage(
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__noUltGame");
   const errors = await openHub(page);
-  await page.evaluate(() => {
+  await page.evaluate((stageId) => {
     const w = window as any;
     w.__room("pvp", { mode: "ffa", phase: "playing" });
-    // As the server: the stage's room, like any room's seat.
+    // As the server: the stage's room, like any room's seat, whose every
+    // snapshot names its stage and the rules shown (storySnapshot).
     const reply = w.__reply;
     w.__reply = (ev: string, data: unknown) =>
       ev === "story-stage"
         ? { ok: true, id: "me", token: "t", code: w.__snap.code }
         : reply(ev, data);
-  });
+    w.__snap.story = {
+      stageId,
+      encore: false,
+      ...(stageId === "c1-t2" ? { noUltimate: true } : {}),
+    };
+  }, stageId);
   await expect
     .poll(() => page.evaluate(() => !!(window as any).__storyStage))
     .toBe(true);
@@ -150,6 +164,37 @@ test("another stage's ultimate button has no hush mark", async ({
     const m = await mark(page, true);
     expect(m?.hushed).toBe(false);
     expect(m?.content).toBe("none");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+// A page reloaded in T2's room: the client has started no stage itself,
+// and the snapshot alone (`story`) still marks the button.
+test("T2's hush mark comes back with the snapshot after a reload", async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem("ea-locale", "en"));
+    await exposeBattleGame(page, "__noUltGame");
+    const errors = await openHub(page);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__room("pvp", { mode: "ffa", phase: "playing" });
+      w.__snap.story = { stageId: "c1-t2", encore: false, noUltimate: true };
+    });
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    expect(await mark(page, true)).toMatchObject({ hushed: true });
     expect(errors).toEqual([]);
   } finally {
     await context.close();

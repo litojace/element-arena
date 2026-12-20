@@ -205,3 +205,23 @@ export const storyStageRequestSchema = identitySchema
   })
   .strict();
 export type StoryStageRequest = z.infer<typeof storyStageRequestSchema>;
+
+/**
+ * What a story room tells its players in every snapshot (`story` on the
+ * Snapshot): which stage it is, whether it is the stage's Encore, and the
+ * rules the client shows (the ultimate button's hush mark). The server
+ * enforces the rules; this only names them.
+ */
+export interface StorySnapshot {
+  stageId: string;
+  encore: boolean;
+  /** Played without ultimates (chapter 1's T2). */
+  noUltimate?: true;
+}
+
+/** A story room's snapshot block, from its plan. */
+export const storySnapshot = (plan: StoryRoomPlan): StorySnapshot => ({
+  stageId: plan.stageId,
+  encore: plan.encore,
+  ...(plan.noUltimate ? { noUltimate: true as const } : {}),
+});

@@ -202,14 +202,6 @@ export const setRoomMode = (value: RoomMode) => (roomMode = value);
 export let wantedPlazaClosed = false;
 export const setWantedPlazaClosed = (value: boolean) =>
   (wantedPlazaClosed = value);
-/**
- * The story stage this device asked to play (`story-stage`), and the room
- * the server gave it: the battle reads the stage's rules from it while
- * that room is on (story/story-rules.ts). Kept until the next one.
- */
-export let storyStage:
-  { stageId: string; encore: boolean; code: string } | undefined;
-export const setStoryStage = (value: typeof storyStage) => (storyStage = value);
 /** Quick Match's search sheet, while searching (quick-match.ts). */
 export let quickSearch: QuickSearchHandle | undefined;
 export const setQuickSearch = (value: QuickSearchHandle | undefined) =>

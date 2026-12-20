@@ -21,13 +21,7 @@ import { STORY_CONTENT } from "../../../../packages/shared/src/story/releases";
 import type { StoryResultMessage } from "../../../../packages/shared/src/story/result";
 import type { StoryStageRequest } from "../../../../packages/shared/src/story/room-plan";
 import { starCount } from "../../../../packages/shared/src/story/star-goals";
-import {
-  accountsUI,
-  connected,
-  myId,
-  selected,
-  setStoryStage,
-} from "../app/app-state";
+import { accountsUI, connected, myId, selected } from "../app/app-state";
 import { toast } from "../app/toast";
 import { identity } from "../net/identity";
 import { request } from "../net/request";
@@ -57,8 +51,6 @@ export async function startStoryStage(
   };
   const reply = await request("story-stage", ask);
   identity(reply);
-  if (reply.ok && reply.code)
-    setStoryStage({ stageId: id, encore, code: reply.code });
   return reply;
 }
 
