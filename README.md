@@ -1,9 +1,16 @@
 # Match reports
 
-Newest report: 2026-12-20 05:39 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-20 07:29 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-20 07:29**, pyranda against glacelle (bot, normal) (match `pefs9d`):
+  - slow connection: ping 86 ms, slowest 5% 156 ms. The player's network: compare other players at the same time before changing the game.
+  - Wi-Fi held the phone's inputs 113.1 times a minute (up to 6 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-20 07:27**, pyranda against glacelle (bot, normal) (match `zmxays`):
+  - Wi-Fi held the phone's inputs 166.2 times a minute (up to 6 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-20 07:25**, pyranda against glacelle (bot, normal) (match `pmpg49`):
+  - Wi-Fi held the phone's inputs 59.6 times a minute (up to 5 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-20 05:39**, voltkit against wombolder (bot, easy) (match `6nh8q6`):
   - 16.5 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 34 voltkit wombolder`.
   - Wi-Fi held the phone's inputs 125.1 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
@@ -123,21 +130,14 @@ Newest report: 2026-12-20 05:39 UTC. From the game server's log (`scripts/perf/e
 - **2026-12-11 01:38**, pyranda against coilemur (match `s2tfju`):
   - 5 hit(s) landed while you were drawn over 24 px away (largest 128 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 176.5 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-11 01:36**, coilemur against pyranda (match `dmbq7t`):
-  - 5 hit(s) landed while you were drawn over 24 px away (largest 60 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-- **2026-12-11 01:36**, pyranda against coilemur (match `dmbq7t`):
-  - 3.2 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 27 pyranda coilemur`.
-  - 3 hit(s) landed while you were drawn over 24 px away (largest 229 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 25.4 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-11 01:34**, pyranda against coilemur (match `nxdar5`):
-  - 3.1 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 30 pyranda coilemur`.
-  - 2 hit(s) landed while you were drawn over 24 px away (largest 75 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 11.2 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 07:29 | `pefs9d` | duel vs bot | pyranda | glacelle (bot, normal) | 86 ms 🟡 (156) | 119 ms | 1.3% | 24.2/min (max 42 px) | 0 | 134 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | bbdbffe |
+| 2026-12-20 07:27 | `zmxays` | duel vs bot | pyranda | glacelle (bot, normal) | 82 ms 🟡 (133) | 103 ms | 0.3% | 32.6/min (max 25 px), ⚠️ 0.8 unexplained | 0 | 115 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | bbdbffe |
+| 2026-12-20 07:25 | `pmpg49` | duel vs bot | pyranda | glacelle (bot, normal) | 75 ms 🟢 (104) | 120 ms | 0.7% | 28.9/min (max 63 px) | 0 | 107 ms | 58.8 | 0.2% | high (auto) | ios, 4 cores, 59 Hz | bbdbffe |
 | 2026-12-20 05:39 | `6nh8q6` | duel vs bot | voltkit | wombolder (bot, easy) | 67 ms 🟢 (97) | 82 ms | 0.7% | 46.1/min (max 178 px), ⚠️ 16.5 unexplained | 0 | 165 ms | 59.9 | 2.0% | low (auto) | android, 8 cores, 8 GB, 120 Hz | bbdbffe |
 | 2026-12-20 05:37 | `9eggjr` | duel vs bot | voltkit | mystowl (bot, easy) | 60 ms 🟢 (169) | 97 ms | 0.6% | 23.6/min (max 160 px), ⚠️ 1.1 unexplained | 0 | 83 ms | 59.9 | 0.9% | high (auto) | android, 8 cores, 8 GB, 120 Hz | bbdbffe |
 | 2026-12-20 05:29 | `7a3goy` | duel vs bot | voltkit | halcyra (bot, easy) | 71 ms 🟢 (89) | 96 ms | 0.2% | 20.6/min (max 160 px) | 0 | 106 ms | 59.9 | 0.3% | high (auto) | android, 7 cores, 8 GB, 120 Hz | bbdbffe |
@@ -185,15 +185,12 @@ Newest report: 2026-12-20 05:39 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-11 01:40 | `rcvrid` | duel | coilemur | pyranda | 46 ms 🟢 (48) | 54 ms | 0.0% | 44/min (max 209 px) | ⚠️ 2 (max 61 px) | 65 ms | 59.9 | 0.3% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
 | 2026-12-11 01:38 | `s2tfju` | duel | coilemur | pyranda | 46 ms 🟢 (51) | 56 ms | 0.0% | 33.1/min (max 150 px) | ⚠️ 1 (max 32 px) | 83 ms | 59.9 | 0.0% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
 | 2026-12-11 01:38 | `s2tfju` | duel | pyranda | coilemur | 60 ms 🟢 (67) | 62 ms | 0.0% | 33.1/min (max 278 px), ⚠️ 2.6 unexplained | ⚠️ 5 (max 128 px) | 67 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
-| 2026-12-11 01:36 | `dmbq7t` | duel | coilemur | pyranda | 46 ms 🟢 (48) | 57 ms | 0.0% | 38.2/min (max 150 px) | ⚠️ 5 (max 60 px) | 69 ms | 59.9 | 0.0% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
-| 2026-12-11 01:36 | `dmbq7t` | duel | pyranda | coilemur | 53 ms 🟢 (61) | 51 ms | 0.0% | 31.8/min (max 473 px), ⚠️ 3.2 unexplained | ⚠️ 3 (max 229 px) | 66 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
-| 2026-12-11 01:34 | `nxdar5` | duel | pyranda | coilemur | 59 ms 🟢 (102) | 67 ms | 0.1% | 34.7/min (max 226 px), ⚠️ 3.1 unexplained | ⚠️ 2 (max 75 px) | 80 ms | 58.8 | 0.1% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-20 | 5 | 3 | 67 ms | 78 ms | 94 ms | 20.6 | 104 ms | 59.9 | 0.4% | 0 |
+| 2026-12-20 | 8 | 6 | 71 ms | 86 ms | 96 ms | 23.6 | 106 ms | 59.9 | 0.2% | 1 client namespace disconnect |
 | 2026-12-17 | 8 | 8 | 62 ms | 82 ms | 77 ms | 37.9 | 97 ms | 58.8 | 0.0% | 1 client namespace disconnect, 1 transport close |
 | 2026-12-16 | 4 | 2 | 54 ms | 55 ms | 53 ms | 41 | 63 ms | 58.8 | 0.0% | 1 client namespace disconnect |
 | 2026-12-15 | 3 | 3 | 89 ms | 90 ms | 92 ms | 28.7 | 118 ms | 59.9 | 0.7% | 0 |
