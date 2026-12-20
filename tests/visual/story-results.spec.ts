@@ -218,6 +218,44 @@ for (const lang of ["es", "vi"] as const)
       expect(lg).toBeLessThan(120);
       expect(lb).toBeLessThan(140);
       expect(look.sameSize).toBe(true);
+      // The goals read on their board (WCAG AA for their size), met and
+      // not; the stars won come in on their own beat, 150 ms apart.
+      const board = await page.evaluate(() => {
+        const rgb = (css: string) => {
+          const c = document.createElement("canvas").getContext("2d")!;
+          c.fillStyle = css;
+          c.fillRect(0, 0, 1, 1);
+          return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
+        };
+        const lum = ([r, g, b]: number[]) => {
+          const f = (v: number) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
+        };
+        const sheet = document.querySelector(".story-sheet")!;
+        const bg = rgb(
+          getComputedStyle(sheet.querySelector(".story-board")!)
+            .backgroundColor,
+        );
+        return {
+          look: sheet.className.match(/look-(\w+)/)?.[1],
+          contrast: Array.from(sheet.querySelectorAll(".story-goal-words")).map(
+            (w) => {
+              const a = lum(rgb(getComputedStyle(w).color)),
+                b = lum(bg);
+              return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            },
+          ),
+          delays: Array.from(
+            sheet.querySelectorAll(".story-stars .is-lit"),
+          ).map((s) => getComputedStyle(s).animationDelay),
+        };
+      });
+      if (board.look === "board")
+        for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
+      expect(board.delays).toEqual(["0.25s", "0.4s"]);
       expect(
         await layoutProblems(page, {
           phone: size.phone,
@@ -259,6 +297,30 @@ for (const lang of ["es", "vi"] as const)
     expect(errors).toEqual([]);
     await page.close();
   });
+
+test("Reduce motion shows the stars won at once", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openStage(page, SIZES[0]!, "es", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await tell(page, {
+    stageId: "c1-t2",
+    encore: false,
+    status: "saved",
+    stars: 0b011,
+    seconds: 83,
+    recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
+  });
+  await expect(page.locator(".story-stars .is-lit")).toHaveCount(2);
+  expect(
+    await page.evaluate(() =>
+      Array.from(document.querySelectorAll(".story-stars .is-lit")).map(
+        (s) => getComputedStyle(s).animationName,
+      ),
+    ),
+  ).toEqual(["none", "none"]);
+  await page.close();
+});
 
 test("Play again asks for the same stage, after leaving its room", async ({
   browser,
