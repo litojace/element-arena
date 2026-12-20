@@ -126,6 +126,10 @@ const read = (page: Page) =>
         (g) => g.textContent ?? "",
       ),
       fresh: sheet.querySelectorAll(".story-goals .ui-tag.is-new").length,
+      // Each goal's star: a small mark at the start of its row.
+      goalStars: Array.from(sheet.querySelectorAll(".story-goal-star")).map(
+        (e) => Math.round(r(e).width),
+      ),
       save: text(".story-save"),
       pay: text(".story-pay"),
       sameSize:
@@ -203,6 +207,7 @@ for (const lang of ["es", "vi"] as const)
       await settle(page);
       look = await read(page);
       expect(look.lit).toEqual([true, true, false]);
+      for (const w of look.goalStars) expect(w).toBeLessThanOrEqual(30);
       expect(look.met).toEqual([true, true, false]);
       expect(look.fresh).toBe(2);
       expect(look.kicker).toMatch(/1/);
@@ -240,7 +245,6 @@ for (const lang of ["es", "vi"] as const)
             .backgroundColor,
         );
         return {
-          look: sheet.className.match(/look-(\w+)/)?.[1],
           contrast: Array.from(sheet.querySelectorAll(".story-goal-words")).map(
             (w) => {
               const a = lum(rgb(getComputedStyle(w).color)),
@@ -253,8 +257,7 @@ for (const lang of ["es", "vi"] as const)
           ).map((s) => getComputedStyle(s).animationDelay),
         };
       });
-      if (board.look === "board")
-        for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
+      for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
       expect(board.delays).toEqual(["0.25s", "0.4s"]);
       expect(
         await layoutProblems(page, {

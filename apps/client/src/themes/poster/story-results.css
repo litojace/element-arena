@@ -6,8 +6,7 @@
  * A win's sheet is the fighter's element colour with ink words, a loss's
  * is ink with cream words: the words here follow it (currentColor). A
  * star won is --star (the game's gold: tokens.css) with an ink edge and a
- * cream glint; one not won is a dim outline. Two looks for the stars and
- * goals while the owner chooses (story-results.ts, STORY_RESULTS_LOOK).
+ * cream glint; one not won is a dim outline, on the stars' ink board.
  * NEW is the
  * game's one "new" tag (--tx-new). The pay is a price, so it keeps its ink
  * card (CLAUDE.md, rule 4): coins gold, XP --tx-time, as everywhere.
@@ -41,7 +40,7 @@
   fill: none;
   stroke: currentColor;
   stroke-opacity: 0.5;
-  stroke-width: 1.6;
+  stroke-width: 1.2;
 }
 :root[data-ui="poster"] .story-sheet .story-star-glint {
   display: none;
@@ -92,10 +91,11 @@
   animation: none;
 }
 
-/* ── Look "board": the stars and goals on an ink board, as the pay card
-   is. Cream words, the goals not met in the quieter cream (--ui-dim). On
-   a loss's ink sheet the board is one step lighter (--ink-2). ── */
-:root[data-ui="poster"] #arena-overlay .story-sheet.look-board .story-board {
+/* ── The stars and goals on an ink board, as the pay card is (the
+   owner's pick of two looks, 20 Dec 2026). Cream words, the goals not
+   met in the quieter cream (--ui-dim). On a loss's ink sheet the board
+   is one step lighter (--ink-2). ── */
+:root[data-ui="poster"] #arena-overlay .story-sheet .story-board {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
@@ -103,37 +103,13 @@
   background: var(--ink);
   color: var(--paper);
 }
-:root[data-ui="poster"]
-  #arena-overlay
-  .story-sheet.look-board.is-defeat
-  .story-board {
+:root[data-ui="poster"] #arena-overlay .story-sheet.is-defeat .story-board {
   background: var(--ink-2);
 }
-:root[data-ui="poster"] .story-sheet.look-board .story-star-body {
-  stroke-width: 1.2;
-}
-:root[data-ui="poster"] .story-sheet.look-board .story-goals li:not(.is-met) {
+:root[data-ui="poster"] .story-sheet .story-goals li:not(.is-met) {
   color: var(--ui-dim);
 }
 
-/* ── Look "sticker": on the sheet's own colour. A star won is cream with
-   a thick ink edge and a hard ink shadow below it, Poster's offset block;
-   one not won, a dim ink outline. The goals met in bold ink. ── */
-:root[data-ui="poster"] .story-sheet.look-sticker {
-  --star: var(--paper);
-}
-:root[data-ui="poster"]
-  .story-sheet.look-sticker
-  :is(.story-stars .is-lit, .story-goals .is-met .story-goal-star)
-  .story-star-body {
-  stroke-width: 1.9;
-}
-:root[data-ui="poster"] .story-sheet.look-sticker .story-stars .is-lit svg {
-  filter: drop-shadow(2px 3px 0 var(--ink));
-}
-:root[data-ui="poster"] .story-sheet.look-sticker .story-star-glint {
-  fill: var(--gold);
-}
 :root[data-ui="poster"] .story-sheet .story-goals {
   list-style: none;
   margin: 0 auto;
@@ -254,11 +230,6 @@
   :root[data-ui="poster"] .story-sheet .story-stars i {
     width: 38px;
     height: 38px;
-  }
-  /* The sticker's stars are its whole show: bigger. */
-  :root[data-ui="poster"] .story-sheet.look-sticker .story-stars i {
-    width: 46px;
-    height: 46px;
   }
   :root[data-ui="poster"] .story-sheet .story-goals {
     gap: 0;
