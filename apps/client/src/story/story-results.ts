@@ -20,7 +20,10 @@ import {
   type StoryResultMessage,
 } from "../../../../packages/shared/src/story/result";
 import type { StoryPayout } from "../../../../packages/shared/src/story/rewards";
-import { starCount } from "../../../../packages/shared/src/story/star-goals";
+import {
+  CLEAR_STAR,
+  starCount,
+} from "../../../../packages/shared/src/story/star-goals";
 import { titleName } from "../cosmetic-names";
 import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
@@ -158,8 +161,10 @@ export function storyResultsMarkup(
     chapter: found?.chapter.order ?? 1,
     stage: stageLabel(story.stageId, story.encore),
   });
-  // What you hold now (the database's answer), else what this fight earned.
-  const held = result?.recorded?.stars ?? result?.stars ?? 0;
+  // What you hold now (the database's answer), else what this fight
+  // earned; a win always earns the first star, even before the server says.
+  const held =
+    result?.recorded?.stars ?? result?.stars ?? (won ? CLEAR_STAR : 0);
   const added = result?.recorded?.added ?? 0;
   const lit = (i: number) => ((held >> i) & 1) === 1;
   const stars = `<p class="story-stars" role="img" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}">${[0, 1, 2].map((i) => `<i class="${lit(i) ? "is-lit" : ""}${(added >> i) & 1 ? " is-new" : ""}">${STAR}</i>`).join("")}</p>`;
@@ -173,15 +178,15 @@ export function storyResultsMarkup(
     : "";
   const seconds = result?.seconds ?? (raid ? raid.elapsed : state.time);
   const time = `<p class="story-time">${esc(t("story.result.time", { time: clock(seconds) }))}</p>`;
-  // Whether the stars are kept: the raid's save line (an ink strip, its
-  // edge the state's colour); after a loss, a note.
+  // Whether the stars are kept: bare words, a tick or a sign before them
+  // in the state's colour (story-results.css); after a loss, a note.
   const save = !won
     ? `<p class="story-note">${esc(t("story.result.lostNote"))}</p>`
-    : !result || (result.status !== "saved" && result.status !== "unavailable")
-      ? `<p class="rc-save story-save" role="status">${esc(t("story.result.saving"))}</p>`
-      : result.status === "saved"
-        ? `<p class="rc-save story-save is-saved" role="status">${esc(t("story.result.saved"))}</p>`
-        : `<p class="rc-save story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`;
+    : result?.status === "saved"
+      ? `<p class="story-save is-saved" role="status">${esc(t("story.result.saved"))}</p>`
+      : result?.status === "unavailable"
+        ? `<p class="story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`
+        : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
   const pay = payMarkup(result?.recorded?.paid ?? []);
   const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
   return `<div class="overlay-card action-overlay match-sheet story-sheet ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;

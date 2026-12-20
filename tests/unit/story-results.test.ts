@@ -175,11 +175,23 @@ describe("the sheet", () => {
     );
   });
 
-  it("says the stars are saving until the server answers, and nothing lit", async () => {
+  it("says the stars are saving until the server answers, the first one lit", async () => {
+    // A win always earns the first star: it shows before the server says.
     const { html, count } = await markup(undefined);
-    expect(count(/<i class="is-lit/g)).toBe(0);
+    expect(count(/<i class="is-lit/g)).toBe(1);
     expect(html).toContain(t("story.result.saving"));
     expect(html).not.toContain(t("story.result.firstClear"));
+  });
+
+  it("lights this fight's stars while they save, with nothing new yet", async () => {
+    const { html, count } = await markup({
+      ...SAVED,
+      status: "saving",
+      recorded: undefined,
+    });
+    expect(count(/<i class="is-lit/g)).toBe(2);
+    expect(count(/is-new/g)).toBe(0);
+    expect(html).toContain(t("story.result.saving"));
   });
 
   it("says when they couldn't be saved", async () => {
@@ -188,7 +200,7 @@ describe("the sheet", () => {
       status: "unavailable",
       recorded: undefined,
     });
-    expect(html).toContain("rc-save story-save is-error");
+    expect(html).toContain('class="story-save is-error"');
     expect(html).toContain(esc(t("story.result.unavailable")));
   });
 

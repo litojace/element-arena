@@ -186,6 +186,8 @@ for (const lang of ["es", "vi"] as const)
       expect(look.matchSheet).toBe(false);
       expect(look.goals).toHaveLength(3);
       expect(look.goals[1]).toBe(WORDS[lang].goal);
+      // A win always earns the first star: lit before the server says.
+      expect(look.lit).toEqual([true, false, false]);
       // Saved: the clear and "every round" (the second star, new), the pay.
       await tell(page, {
         stageId: "c1-t2",

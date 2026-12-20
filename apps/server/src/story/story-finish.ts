@@ -2,8 +2,9 @@
  * A story room's result, once it is finished: a win is saved and paid
  * through the story service (service.ts: the database pays each reward
  * once), with the stars the room's own facts earned (story-run.ts); a
- * loss saves nothing. The player's game is told what was saved
- * (`story-result`), and its wallet to refresh.
+ * loss saves nothing. The player's game is told (`story-result`) a loss
+ * at once; a win's stars at once, while it saves, then what was saved;
+ * and its wallet to refresh.
  *
  * Called by the server every tick for every room, as its other results
  * are (server.ts, saveResults): it acts once per run.
@@ -48,6 +49,9 @@ export function finishStoryStage(arena: Arena, deps: StoryFinishDeps) {
   }
   if (run.status !== "won") return true;
   run.status = "saving";
+  // The stars this fight earned, at once: the results show them while the
+  // database saves (the next message says what it saved).
+  deps.tell(accountId, "story-result", message(run));
   void deps.story
     .recordStage({
       accountId,

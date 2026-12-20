@@ -1,12 +1,11 @@
 /*
  * A story stage's results (story/story-results.ts): the match's results
  * sheet (match-sheet.css, sheets.css), with the stage's three stars, its
- * goals, the time, the first clear's pay and the raid's save line.
+ * goals, the time, the first clear's pay and whether the stars are saved.
  *
  * A win's sheet is the fighter's element colour with ink words, a loss's
  * is ink with cream words: the words here follow it (currentColor). A
- * star won is gold with an ink edge and a hard ink shadow, a sticker that
- * reads on any element colour; one not won is its outline only. NEW is the
+ * star won is solid in that colour; one not won is a dim outline. NEW is the
  * game's one "new" tag (--tx-new). The pay is a price, so it keeps its ink
  * card (CLAUDE.md, rule 4): coins gold, XP --tx-time, as everywhere.
  */
@@ -34,19 +33,18 @@
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-opacity: 0.6;
-  stroke-width: 1.8;
+  stroke-opacity: 0.45;
+  stroke-width: 1.6;
   stroke-linejoin: round;
 }
+/* Won: solid, in the sheet's words' colour (ink on a win's element
+   colour), so it reads "got it" at a glance beside a dim outline. */
 :root[data-ui="poster"]
   .story-sheet
   :is(.story-stars .is-lit, .story-goals .is-met .story-goal-star)
   svg {
-  fill: var(--gold);
-  stroke: var(--ink);
+  fill: currentColor;
   stroke-opacity: 1;
-  stroke-width: 1.8;
-  filter: drop-shadow(2px 2px 0 var(--ink));
 }
 :root[data-ui="poster"] .story-sheet .story-goals {
   list-style: none;
@@ -86,7 +84,7 @@
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay
   .story-sheet
-  :is(p.story-time, p.story-note) {
+  :is(p.story-stars, p.story-time, p.story-note) {
   color: inherit;
 }
 :root[data-ui="poster"] .story-sheet .story-pay {
@@ -120,10 +118,33 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-:root[data-ui="poster"] .story-sheet .story-save {
-  width: fit-content;
-  max-width: 100%;
-  margin: 12px auto 0;
+/* Whether the stars are kept: bare words (CLAUDE.md, rule 4), with the
+   state's colour on a mark before them (severity.css): a tick once saved,
+   the sign when they couldn't be. The paper tones read on a win's light
+   sheet. */
+:root[data-ui="poster"] #arena-overlay#arena-overlay .story-sheet p.story-save {
+  margin: 10px 0 0;
+  color: inherit;
+  text-align: center;
+  font-weight: 700;
+}
+:root[data-ui="poster"]
+  .story-sheet
+  .story-save:is(.is-saved, .is-error)::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+  vertical-align: -0.14em;
+  background: var(--sev-ok-paper);
+  -webkit-mask: var(--sev-tick) center / contain no-repeat;
+  mask: var(--sev-tick) center / contain no-repeat;
+}
+:root[data-ui="poster"] .story-sheet .story-save.is-error::before {
+  background: var(--sev-danger-paper);
+  -webkit-mask-image: var(--sev-sign);
+  mask-image: var(--sev-sign);
 }
 
 /* Play again and Leave: one size, the wider label's (CLAUDE.md, rule 5). */
@@ -159,7 +180,8 @@
   }
 }
 
-/* Two columns where the sheet is wide (every phone held sideways): the
+/* Two columns where the sheet is wide (every phone held sideways, a
+   Keeper's narrower sheet too): the
    stars and goals, then the time, the pay and the save line beside them,
    so a phone shows it all without scrolling. One under the other where it
    is narrow. */
@@ -169,14 +191,14 @@
 :root[data-ui="poster"] .story-sheet .story-col {
   min-width: 0;
 }
-@container (min-width: 520px) {
+@container (min-width: 440px) {
   :root[data-ui="poster"] .story-sheet .story-cols {
     display: grid;
     /* The note's column wraps first, the goals keep their line. */
     grid-template-columns: minmax(0, max-content) minmax(0, 17em);
     justify-content: center;
     align-items: center;
-    gap: 0 40px;
+    gap: 0 28px;
   }
   :root[data-ui="poster"]
     .story-sheet
