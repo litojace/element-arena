@@ -15,3 +15,5 @@ round2/ (after LEAD's review, 19 Dec): Cragmuff now braces against the centre pi
 - round2/lines: story-allies-{es,vi}-<size> with the three a step apart (no plate on another or on a control); zoom-* of the plates and the callout at 4x.
 
 followups/scoot (PR #1487): story-keeper-scoot-<lang>-<size>, Wombolder sits in the circle and the callout says "Scoot over." (translated); zoom-* 4x of the callout.
+
+followups/bot-titles (bots' titles PR): bot-titles-<lang>-<size>, a four-way fight with a bot at each level, the titles translated; zoom-* 4-8x.
