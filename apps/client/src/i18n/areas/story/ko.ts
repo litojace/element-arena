@@ -25,6 +25,7 @@ const lines: Lines<typeof story> = {
   "story.line.notLooking": "이제 너를 보고 있지 않아.",
   "story.line.formsAgain":
     "그게 그들 위로 떨어진다. 그들이 일어서자, 다시 생겨난다.",
+  "story.line.scootOver": "Wombolder: 좀 비켜 봐.",
   "story.line.sitsDown": "Cragmuff가 털썩 앉는다.",
   "story.line.terradonBlocks": "Terradon: 음. 맡겨라.",
   "story.line.wombolderRams": "Wombolder: 기둥! 내 거!",

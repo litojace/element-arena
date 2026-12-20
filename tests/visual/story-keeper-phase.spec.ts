@@ -490,3 +490,45 @@ for (const lang of ["es", "vi"] as const)
         await context.close();
       }
     });
+
+// Wombolder sits down in the circle: "Scoot over.", in your language, in
+// the callout row (story-lines.ts; the server says it once).
+const SCOOT: Record<string, string> = {
+  es: "Wombolder: Hazme sitio.",
+  vi: "Wombolder: Xích qua chút coi.",
+};
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`Wombolder's "Scoot over." (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openKeeper(page, size, lang);
+        await page.evaluate(() => (window as any).__keeper.hold());
+        await page.evaluate((at) => {
+          const k = (window as any).__keeper;
+          for (
+            let i = 0;
+            i < 900 && k.arena.raid.message !== "Wombolder: Scoot over.";
+            i++
+          )
+            k.step(1 / 30, at);
+        }, AWAY);
+        await page.waitForTimeout(400);
+        const r = await reads(page);
+        expect(r.cue).toBe(SCOOT[lang]);
+        expect(r.cueCut).toBe(false);
+        await expectMarksWhole(page, `story-keeper-scoot-${lang}-${size.name}`);
+        await snap(page, info, `story-keeper-scoot-${lang}-${size.name}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
