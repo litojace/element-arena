@@ -9,6 +9,8 @@ export const STORY_LINES = {
   notLooking: "It isn't looking at you anymore.",
   /** Its circle landed without the player in it. */
   formsAgain: "It lands on them. They stand, and it forms again.",
+  /** Wombolder sits down in the circle, the first time. */
+  scootOver: "Wombolder: Scoot over.",
   /** The player was in it: the stage is won. */
   sitsDown: "Cragmuff sits down.",
   /** Terradon's Stone shell stops a charge head-on, on cue (the allies' raid tricks). */

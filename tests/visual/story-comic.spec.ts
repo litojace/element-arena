@@ -478,9 +478,16 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     const comic = page.locator(".story-comic");
     // The Lobby under the comic warms the battle kit in the background
     // (courts, world art): wait until the page has fetched nothing for
-    // 2 s, then count only what reading the comic fetches.
+    // 2 s, then count only what reading the comic fetches. Fetched means
+    // over the network: a blob: or data: picture is art the page already
+    // holds. The Lobby paints its fighter's 64 rig layers from blob:
+    // pictures in idle moments (fighter-prepaint.ts), and where idle
+    // moments don't come each layer waits out two 1.5 s limits, longer
+    // than the 2 s of quiet (the issue #1488, 20 Dec 2026).
     const fetched: string[] = [];
-    page.on("request", (r) => fetched.push(r.url()));
+    page.on("request", (r) => {
+      if (/^https?:/.test(r.url())) fetched.push(r.url());
+    });
     for (let quiet = 0, seen = -1; quiet < 4;) {
       quiet = fetched.length === seen ? quiet + 1 : 0;
       seen = fetched.length;
