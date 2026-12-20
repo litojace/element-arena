@@ -67,6 +67,17 @@ describe("PLAZA_HUD_COVERS", () => {
       "#account-profile",
       "#home-settings",
     ])
-      expect(PLAZA_HUD_COVERS.some((s) => s.includes(id))).toBe(true);
+      expect(PLAZA_HUD_COVERS.some((c) => c.sel.includes(id))).toBe(true);
+  });
+  it("covers only boxes players see, never the joystick's touch area", () => {
+    // The stick's area is see-through and takes the lower left of a phone
+    // (plaza.css .pz-joy): only its ring, while a thumb is down, covers.
+    expect(PLAZA_HUD_COVERS.some((c) => c.sel.includes("pz-joy"))).toBe(false);
+    expect(PLAZA_HUD_COVERS.find((c) => c.sel.includes("#pz-ring"))).toEqual(
+      expect.objectContaining({ byStyle: true }),
+    );
+    // Containers are named by what they hold, not as a whole.
+    for (const box of ["#pz-quests", "#pz-feed", "#pz-fishhud"])
+      expect(PLAZA_HUD_COVERS.some((c) => c.sel.endsWith(box))).toBe(false);
   });
 });

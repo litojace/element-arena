@@ -19,29 +19,43 @@ export interface CoverRect {
 }
 
 /**
+ * A piece of HUD over the canvas: its selector, naming only boxes players
+ * can see (a button, a pill, a toast), never a see-through container such
+ * as the joystick's touch area, which takes the lower left of a phone with
+ * nothing drawn on it. `byStyle`: it is shown and placed by its own style
+ * (the joystick's ring, at each press), so its style is watched too; other
+ * pieces' styles change every frame (the Dash cooldown) and are not.
+ */
+export interface HudCover {
+  sel: string;
+  byStyle?: boolean;
+}
+
+/**
  * What covers the Plaza's canvas: the Lobby's top bar over every hub
  * scene, then the Plaza's own HUD. A piece that is hidden measures empty
  * and covers nothing; one shown by a class names it (the Orb Shower line
  * is there, see-through, until `.on`).
  */
-export const PLAZA_HUD_COVERS: readonly string[] = [
-  "#account-profile",
-  "#chat-button",
-  "#hub-scenes",
-  "#account-coins",
-  "#home-settings",
-  ".plaza-layer #pz-banner.on",
-  ".plaza-layer #pz-event",
-  ".plaza-layer #pz-timer",
-  ".plaza-layer #pz-clock",
-  ".plaza-layer #pz-map-btn",
-  ".plaza-layer #pz-quests",
-  ".plaza-layer #pz-feed",
-  ".plaza-layer #pz-runcard",
-  ".plaza-layer #pz-joy",
-  ".plaza-layer .pz-left > *",
-  ".plaza-layer .pz-actions > *",
-  ".plaza-layer #pz-fishhud > *",
+export const PLAZA_HUD_COVERS: readonly HudCover[] = [
+  { sel: "#account-profile" },
+  { sel: "#chat-button" },
+  { sel: "#hub-scenes" },
+  { sel: "#account-coins" },
+  { sel: "#home-settings" },
+  { sel: ".plaza-layer #pz-banner.on" },
+  { sel: ".plaza-layer #pz-event" },
+  { sel: ".plaza-layer #pz-timer" },
+  { sel: ".plaza-layer #pz-clock" },
+  { sel: ".plaza-layer #pz-map-btn" },
+  { sel: ".plaza-layer #pz-quests > *" },
+  { sel: ".plaza-layer #pz-feed > div" },
+  { sel: ".plaza-layer #pz-runcard" },
+  { sel: ".plaza-layer #pz-ring", byStyle: true },
+  { sel: ".plaza-layer .pz-left > *" },
+  { sel: ".plaza-layer .pz-actions > *" },
+  { sel: ".plaza-layer #pz-fishhud > :not(.pz-fish-side)" },
+  { sel: ".plaza-layer #pz-fishhud .pz-fish-side > *" },
 ];
 
 /** Room kept round each HUD box, so a tag fades before it touches one. */
@@ -80,7 +94,7 @@ export function stepTagAlpha(alpha: number, covered: boolean, dt: number) {
 export function watchHudCovers(
   canvas: HTMLElement,
   layer: HTMLElement,
-  selectors: readonly string[] = PLAZA_HUD_COVERS,
+  covers: readonly HudCover[] = PLAZA_HUD_COVERS,
 ) {
   let dirty = true,
     measures = 0,
@@ -102,12 +116,26 @@ export function watchHudCovers(
   // measure again the next frame).
   let watched = new Set<Element>([canvas]);
   sizes.observe(canvas);
+  // The pieces shown by their own style: watched once each, on themselves
+  // only (not what is inside them, as the joystick's knob).
+  const styled = new MutationObserver(mark),
+    styleWatched = new Set<Element>();
   function measure() {
     measures++;
     const origin = canvas.getBoundingClientRect(),
       found = new Set(
-        selectors.flatMap((s) => Array.from(document.querySelectorAll(s))),
+        covers.flatMap((c) => Array.from(document.querySelectorAll(c.sel))),
       );
+    for (const c of covers)
+      if (c.byStyle)
+        for (const el of Array.from(document.querySelectorAll(c.sel)))
+          if (!styleWatched.has(el)) {
+            styleWatched.add(el);
+            styled.observe(el, {
+              attributes: true,
+              attributeFilter: ["style"],
+            });
+          }
     found.add(canvas);
     for (const el of watched) if (!found.has(el)) sizes.unobserve(el);
     for (const el of found) if (!watched.has(el)) sizes.observe(el);
@@ -138,6 +166,7 @@ export function watchHudCovers(
     dispose() {
       sizes.disconnect();
       changes.disconnect();
+      styled.disconnect();
     },
   };
 }
