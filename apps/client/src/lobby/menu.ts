@@ -345,8 +345,11 @@ async function fillMatch(mode: FillMode) {
  */
 export function playModes(fallback: LobbyMode, tab?: PlayTab) {
   const g = guide.view();
-  if (g.active && !g.done.bot) return void lobbyPlay(fallback);
   const size = party?.members.length ?? 0;
+  // The first match is the Easy bot whatever this device played before:
+  // the Lobby's remembered mode belongs to the device, not the account.
+  if (g.active && !g.done.bot)
+    return void lobbyPlay(size > 1 ? fallback : "bot-easy");
   if (size > 1 && !partyLeader()) return void lobbyPlay(fallback);
   const level = levelNow();
   const lockedAt = (f: Feature) =>

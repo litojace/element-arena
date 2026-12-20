@@ -201,7 +201,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     let heading = "",
       details = "",
       actions = "",
-      eyebrow = "TussleTails",
+      // A kicker only where it says something (the mode, the round): the
+      // game's own name over the countdown said nothing (owner, 20 Dec 2026).
+      eyebrow = "",
       // A result's confetti: first in the card, outside what scrolls.
       flourish = "",
       reveal = false;
@@ -509,7 +511,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       : state.phase === "intermission"
         ? ` round-break${actions ? " has-rites" : ""}`
         : "";
-    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}<span class="eyebrow">${eyebrow}</span><h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
+    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
     // Preserve the pressed button and native scrolling between snapshots.
     // The arena finishing loading starts the Reveal's scroll afresh, but it
     // is the same panel: it must not pop in again (it blinked out, the whole
