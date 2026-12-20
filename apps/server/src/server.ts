@@ -104,7 +104,7 @@ import {
   type QueueEntry,
   type QueueLeave,
 } from "./matchmaking.js";
-import { BotBrain, BOT_LABELS, type BotDifficulty } from "./bot.js";
+import { BotBrain, botTitle, type BotDifficulty } from "./bot.js";
 import { APP_STORE_URL, appStoreLookup } from "./app-store.js";
 const BOT_NAMES = [
   "Pip",
@@ -739,7 +739,7 @@ export function createArenaServer(
       );
       bot.character = free[randomInt(free.length)] ?? "voltkit";
       Object.assign(bot, {
-        title: `AI · ${BOT_LABELS[difficulty]}`,
+        title: botTitle(difficulty),
         titleColor: BOT_COLORS[difficulty],
         ready: true,
         locked: true,
