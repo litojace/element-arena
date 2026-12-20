@@ -304,6 +304,9 @@ test("the Reveal and the countdown fill the whole screen on an iPhone held sidew
     await expect(card.locator("h2")).toHaveText("2");
     await expect(overlay).toHaveClass(/\bis-countdown\b/);
     await expect(overlay).not.toHaveClass(/\bis-reveal\b/);
+    // The number alone: no kicker over it (the game's name there said
+    // nothing; owner, 20 Dec 2026).
+    await expect(card.locator(".eyebrow")).toHaveCount(0);
     expect(await whole()).toEqual([0, 0, 956, 440]);
     const look = await page.evaluate(() => {
       const ov = document.getElementById("arena-overlay")!;

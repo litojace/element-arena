@@ -199,9 +199,13 @@ export function chosenLobbyMode(): LobbyMode | null {
  * against an Easy bot first, then Quick Match (a real player when one is
  * searching, else a labelled bot). A 1v1 Duel is a private room that waits
  * for a second player: PLAY never leaves anyone waiting alone by default.
+ * The picked mode is this device's, not the account's: a new account on a
+ * phone that played before still gets its Easy bot first (owner, 20 Dec
+ * 2026: a new account's PLAY went to Quick Match's countdown).
  */
 export function savedLobbyMode(firstMatchDone = false): LobbyMode {
-  return chosenLobbyMode() ?? (firstMatchDone ? "quick" : "bot-easy");
+  if (!firstMatchDone) return "bot-easy";
+  return chosenLobbyMode() ?? "quick";
 }
 /**
  * A party can't play a bot match: when nobody picked a mode, PLAY gives it
