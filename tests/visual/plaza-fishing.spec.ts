@@ -20,6 +20,65 @@ const mode = (page: Page) =>
 const phase = async (page: Page) => (await mode(page)).phase;
 const toast = (page: Page) => page.locator("#toast");
 const act = (page: Page) => page.locator("#pz-fish-act");
+/**
+ * What the Plaza is doing, for a failure's message: its own health, where
+ * the server has you, what has focus, and whether the page still gets
+ * animation frames at all. Never waits long itself.
+ */
+function plazaHealth(page: Page) {
+  const health = page.evaluate(async () => {
+    const w = window as any,
+      b = w.__plazaWorld.bodyOf("local");
+    const raf = await new Promise<string>((done) => {
+      const t0 = performance.now();
+      requestAnimationFrame(() =>
+        done(`${Math.round(performance.now() - t0)}ms`),
+      );
+      setTimeout(() => done("none in 2s"), 2000);
+    });
+    return {
+      ...w.__plaza.health(),
+      mode: w.__plaza.fishingMode?.phase ?? null,
+      server: b && { x: Math.round(b.x), y: Math.round(b.y) },
+      focus: document.activeElement?.className ?? null,
+      raf,
+    };
+  });
+  return Promise.race([
+    health,
+    new Promise<string>((done) =>
+      setTimeout(() => done("the page did not answer in 5 s"), 5000),
+    ),
+  ]).catch((e) => `no health: ${(e as Error).message}`);
+}
+
+/** How long a step that waits on the page's frames may take. */
+const STEP_MS = 20_000;
+/**
+ * A wait inside the page that needs it to keep drawing (an animation's
+ * end, a frame or two), with a time limit and a name. On its own, such a
+ * wait never ends on a page that has stopped getting frames: the test then
+ * runs into the suite's 90 s without a word on where it stood (main's full
+ * run 50556324668, 20 Dec 2026). Now it fails saying which step, and what
+ * the Plaza was doing.
+ */
+async function step<T>(page: Page, name: string, wait: Promise<T>) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<"late">((done) => {
+    timer = setTimeout(() => done("late"), STEP_MS);
+  });
+  // The wait may still fail once the test has moved on: not twice.
+  wait.catch(() => {});
+  try {
+    const got = await Promise.race([wait, late]);
+    if (got !== "late") return got as T;
+  } finally {
+    clearTimeout(timer);
+  }
+  throw new Error(
+    `${name}: the page did not answer in ${STEP_MS / 1000} s: ${JSON.stringify(await plazaHealth(page))}`,
+  );
+}
 async function toPond(page: Page, errors: string[] = []) {
   // The fish bite only when a test says (__plazaBiteNow): the server's
   // random 2-6 s would race a slow machine's looks at the phase.
@@ -52,24 +111,7 @@ async function toPond(page: Page, errors: string[] = []) {
   } catch (e) {
     // It failed on CI runners only (#367, #379): say what the Plaza was
     // doing, so the next failure explains itself.
-    const health = await page.evaluate(async () => {
-      const w = window as any,
-        b = w.__plazaWorld.bodyOf("local");
-      // Does the page still get animation frames at all?
-      const raf = await new Promise<string>((done) => {
-        const t0 = performance.now();
-        requestAnimationFrame(() =>
-          done(`${Math.round(performance.now() - t0)}ms`),
-        );
-        setTimeout(() => done("none in 2s"), 2000);
-      });
-      return {
-        ...w.__plaza.health(),
-        server: b && { x: Math.round(b.x), y: Math.round(b.y) },
-        focus: document.activeElement?.className ?? null,
-        raf,
-      };
-    });
+    const health = await plazaHealth(page);
     throw new Error(
       `the Fish prompt never showed at the spot (${SPOT.x}, ${SPOT.y}): ${JSON.stringify(health)}\npage errors: ${JSON.stringify(errors.slice(0, 5))}\n${(e as Error).message}`,
     );
@@ -95,9 +137,16 @@ async function fightIt(page: Page, key = false) {
   const b = await box(page, "#pz-fish-act");
   if (!key) await page.mouse.move((b.l + b.r) / 2, (b.t + b.b) / 2);
   let down = false;
+  // A fight lasts seconds. On a page that answers slowly, 800 looks could
+  // take the whole test's time: it says so at a minute instead.
+  const until = Date.now() + 60_000;
   for (let i = 0; i < 800; i++) {
     const m = await mode(page);
     if (m.phase !== "fight") break;
+    if (Date.now() > until)
+      throw new Error(
+        `the fight was still going after 60 s (${i} looks): ${JSON.stringify(m.fight)} ${JSON.stringify(await plazaHealth(page))}`,
+      );
     const f = m.fight;
     if (f?.result === "going") {
       const want = f.tension < (f.lo + f.hi) / 2;
@@ -143,11 +192,15 @@ for (const size of [
           .locator("#pz-interact")
           .evaluate((el) => getComputedStyle(el).animationName),
       ).toBe("pz-fish-pop");
-      await page
-        .locator("#pz-interact")
-        .evaluate((el) =>
-          Promise.all(el.getAnimations().map((a) => a.finished)),
-        );
+      await step(
+        page,
+        "the Fish button's pop to end",
+        page
+          .locator("#pz-interact")
+          .evaluate((el) =>
+            Promise.all(el.getAnimations().map((a) => a.finished)),
+          ),
+      );
       const fishBtn = await box(page, "#pz-interact");
       const dash = await box(page, "#pz-dash");
       const jump = await box(page, "#pz-jump");
@@ -260,37 +313,41 @@ for (const size of [
         await page.evaluate(() => (window as any).__plaza.ducks().length),
       ).toBe(2);
       for (let k = 0; k < 24; k++) {
-        const [near, apart] = await page.evaluate(async (k) => {
-          const p = (window as any).__plaza,
-            L = p.lineZone;
-          // The lead duck's place on its path (the other keeps half a turn
-          // behind it).
-          p.ducks()[0].a = (k / 24) * Math.PI * 2;
-          await new Promise((r) =>
-            requestAnimationFrame(() => requestAnimationFrame(r)),
-          );
-          const [a, b] = p.ducks();
-          return [
-            Math.min(
-              ...p.ducks().map((d: { x: number; y: number }) => {
-                const bx = d.x,
-                  by = d.y - 14,
-                  vx = L.bx - L.ax,
-                  vy = L.by - L.ay,
-                  t = Math.max(
-                    0,
-                    Math.min(
-                      1,
-                      ((bx - L.ax) * vx + (by - L.ay) * vy) /
-                        (vx * vx + vy * vy),
-                    ),
-                  );
-                return Math.hypot(bx - (L.ax + vx * t), by - (L.ay + vy * t));
-              }),
-            ),
-            Math.hypot(a.x - b.x, (a.y - b.y) * 1.6),
-          ];
-        }, k);
+        const [near, apart] = await step(
+          page,
+          `two frames with the lead duck at ${k}/24 of its path`,
+          page.evaluate(async (k) => {
+            const p = (window as any).__plaza,
+              L = p.lineZone;
+            // The lead duck's place on its path (the other keeps half a turn
+            // behind it).
+            p.ducks()[0].a = (k / 24) * Math.PI * 2;
+            await new Promise((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(r)),
+            );
+            const [a, b] = p.ducks();
+            return [
+              Math.min(
+                ...p.ducks().map((d: { x: number; y: number }) => {
+                  const bx = d.x,
+                    by = d.y - 14,
+                    vx = L.bx - L.ax,
+                    vy = L.by - L.ay,
+                    t = Math.max(
+                      0,
+                      Math.min(
+                        1,
+                        ((bx - L.ax) * vx + (by - L.ay) * vy) /
+                          (vx * vx + vy * vy),
+                      ),
+                    );
+                  return Math.hypot(bx - (L.ax + vx * t), by - (L.ay + vy * t));
+                }),
+              ),
+              Math.hypot(a.x - b.x, (a.y - b.y) * 1.6),
+            ];
+          }, k),
+        );
         expect(near, `duck path at ${k}/24`).toBeGreaterThan(60);
         expect(apart, `ducks apart at ${k}/24`).toBeGreaterThan(70);
       }
