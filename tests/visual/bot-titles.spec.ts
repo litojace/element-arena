@@ -46,14 +46,14 @@ async function openFight(
   await pushUntilBattle(page);
   if (size.island) await setInsets(page, ISLAND);
   // The three others as the server seats bots (server.ts: title and colour
-  // by level), a step apart beside and above you, clear of the controls.
+  // by level), in a row with you, a step apart, clear of the controls.
   await page.evaluate(() => {
     const w = window as any,
       s = w.__snap;
     const bots = [
       ["AI · Easy", "#65d38a", 320, 700],
       ["AI · Normal", "#7ff3ff", 540, 700],
-      ["AI · Hard", "#ff697f", 760, 540],
+      ["AI · Hard", "#ff697f", 980, 700],
     ];
     const others = s.players.filter((p: any) => p.id !== "me");
     others.forEach((p: any, i: number) => {
@@ -66,7 +66,34 @@ async function openFight(
     );
     w.__push();
   });
-  await page.waitForTimeout(600);
+  // The fighters glide to their new places and the camera follows: wait
+  // until every plate has stopped moving (CI's slow renderer took longer
+  // than a fixed 600 ms: it read no titles, or a plate on its way past the
+  // controls).
+  const plates = () =>
+    page.evaluate(() =>
+      JSON.stringify(
+        Array.from(document.querySelectorAll<HTMLElement>(".battle-nameplate"))
+          .filter((e) => !e.hidden && e.offsetWidth > 0)
+          .map((e) => {
+            const r = e.getBoundingClientRect();
+            return [Math.round(r.left), Math.round(r.top)];
+          }),
+      ),
+    );
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        await page.waitForTimeout(250);
+        const now = await plates();
+        const still = now === last && now !== "[]";
+        last = now;
+        return still;
+      },
+      { timeout: 30_000, intervals: [0] },
+    )
+    .toBe(true);
   return errors;
 }
 
