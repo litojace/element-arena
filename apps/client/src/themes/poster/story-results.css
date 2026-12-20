@@ -3,18 +3,16 @@
  * sheet (match-sheet.css, sheets.css), with the stage's three stars, its
  * goals, the time, the first clear's pay and whether the stars are saved.
  *
- * A win's sheet is the fighter's element colour with ink words, a loss's
- * is ink with cream words: the words here follow it (currentColor). A
- * star won is --star (the game's gold: tokens.css) with an ink edge and a
- * cream glint; one not won is a dim outline, on the stars' ink board.
- * NEW is the
- * game's one "new" tag (--tx-new). The pay is a price, so it keeps its ink
- * card (CLAUDE.md, rule 4): coins gold, XP --tx-time, as everywhere.
+ * Won or lost, the sheet is ink with cream words (is-dark, sheets.css:
+ * the owner, 20 Dec 2026), unlike a match's or a raid's win, which is the
+ * fighter's element colour: the stars and words stand on bare ink. A star
+ * won is --star (the game's gold: tokens.css) with an ink edge and a
+ * cream glint; one not won is a dim cream outline. The goals met are
+ * bold cream, the rest the quieter --ui-dim. NEW is the game's one "new"
+ * tag (--tx-new). The pay is a price, so it keeps its card (CLAUDE.md,
+ * rule 4): coins gold, XP --tx-time, as everywhere.
  */
-:root[data-ui="poster"] #arena-overlay .story-sheet.is-victory .panel-scroll {
-  color: var(--ink);
-}
-:root[data-ui="poster"] #arena-overlay .story-sheet.is-defeat .panel-scroll {
+:root[data-ui="poster"] #arena-overlay .story-sheet .panel-scroll {
   color: var(--paper);
 }
 :root[data-ui="poster"] .story-sheet .story-stars {
@@ -91,21 +89,7 @@
   animation: none;
 }
 
-/* ── The stars and goals on an ink board, as the pay card is (the
-   owner's pick of two looks, 20 Dec 2026). Cream words, the goals not
-   met in the quieter cream (--ui-dim). On a loss's ink sheet the board
-   is one step lighter (--ink-2). ── */
-:root[data-ui="poster"] #arena-overlay .story-sheet .story-board {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 10px 18px 12px;
-  background: var(--ink);
-  color: var(--paper);
-}
-:root[data-ui="poster"] #arena-overlay .story-sheet.is-defeat .story-board {
-  background: var(--ink-2);
-}
+/* The goals not met, in the quieter cream. */
 :root[data-ui="poster"] .story-sheet .story-goals li:not(.is-met) {
   color: var(--ui-dim);
 }
@@ -156,7 +140,10 @@
   max-width: 100%;
   margin: 12px auto 0;
   padding: 8px 16px 10px;
-  background: var(--ink);
+  /* On the ink sheet: one step lighter, with an edge, as the recap card
+     on a defeat's sheet has (screens.css). */
+  border: 1px solid var(--ui-line-2);
+  background: var(--ink-1);
   color: var(--paper);
   text-align: center;
 }
@@ -184,8 +171,7 @@
 }
 /* Whether the stars are kept: bare words (CLAUDE.md, rule 4), with the
    state's colour on a mark before them (severity.css): a tick once saved,
-   the sign when they couldn't be. The paper tones read on a win's light
-   sheet. */
+   the sign when they couldn't be. */
 :root[data-ui="poster"] #arena-overlay#arena-overlay .story-sheet p.story-save {
   margin: 10px 0 0;
   color: inherit;
@@ -201,12 +187,12 @@
   height: 1em;
   margin-right: 0.4em;
   vertical-align: -0.14em;
-  background: var(--sev-ok-paper);
+  background: var(--sev-ok);
   -webkit-mask: var(--sev-tick) center / contain no-repeat;
   mask: var(--sev-tick) center / contain no-repeat;
 }
 :root[data-ui="poster"] .story-sheet .story-save.is-error::before {
-  background: var(--sev-danger-paper);
+  background: var(--sev-danger);
   -webkit-mask-image: var(--sev-sign);
   mask-image: var(--sev-sign);
 }

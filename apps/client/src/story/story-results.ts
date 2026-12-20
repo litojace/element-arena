@@ -205,7 +205,7 @@ export function storyResultsMarkup(
         : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
   const pay = payMarkup(result?.recorded?.paid ?? []);
   const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
-  return `<div class="overlay-card action-overlay match-sheet story-sheet ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col"><div class="story-board">${stars}${goals}</div></div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
+  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
 }
 
 /** What the sheet's buttons do, handed over once by main.ts. */

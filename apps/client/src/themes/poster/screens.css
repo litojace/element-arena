@@ -403,7 +403,7 @@
   .battle-active
   #battle
   #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card).is-defeat {
+  > :is(.rc-card, .overlay-card):is(.is-defeat, .is-dark) {
   background:
     radial-gradient(circle, rgba(255, 255, 255, 0.08) 1.4px, transparent 1.8px)
       0 0 / 9px 9px,

@@ -213,17 +213,18 @@ for (const lang of ["es", "vi"] as const)
       expect(look.kicker).toMatch(/1/);
       expect(look.pay).toContain(T2_PAY.coins.toLocaleString("en-US"));
       await snap(page, info, `story-results-won-${lang}-${size.name}`);
-      // Play again is the win sheet's main action (the ink block on its
-      // element colour, as a match's Rematch is: sheets.css), Leave is red;
-      // one size.
+      // The sheet is ink, won or lost (is-dark): Play again is the gold
+      // block, as on a loss's sheet; Leave is red; one size.
       const [ar, ag, ab] = await fillOf(page, "#story-again");
-      expect(Math.max(ar, ag, ab)).toBeLessThan(60);
+      expect(ar).toBeGreaterThan(200);
+      expect(ag).toBeGreaterThan(160);
+      expect(ab).toBeLessThan(140);
       const [lr, lg, lb] = await fillOf(page, "#story-leave");
       expect(lr).toBeGreaterThan(170);
       expect(lg).toBeLessThan(120);
       expect(lb).toBeLessThan(140);
       expect(look.sameSize).toBe(true);
-      // The goals read on their board (WCAG AA for their size), met and
+      // The goals read on the ink sheet (WCAG AA for their size), met and
       // not; the stars won come in on their own beat, 150 ms apart.
       const board = await page.evaluate(() => {
         const rgb = (css: string) => {
@@ -240,18 +241,17 @@ for (const lang of ["es", "vi"] as const)
           return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
         };
         const sheet = document.querySelector(".story-sheet")!;
-        const bg = rgb(
-          getComputedStyle(sheet.querySelector(".story-board")!)
-            .backgroundColor,
-        );
+        const bg = rgb(getComputedStyle(sheet).backgroundColor);
         return {
-          contrast: Array.from(sheet.querySelectorAll(".story-goal-words")).map(
-            (w) => {
-              const a = lum(rgb(getComputedStyle(w).color)),
-                b = lum(bg);
-              return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-            },
-          ),
+          contrast: Array.from(
+            sheet.querySelectorAll(
+              ":scope > h2, .story-goal-words, .story-time, .story-save, .story-note",
+            ),
+          ).map((w) => {
+            const a = lum(rgb(getComputedStyle(w).color)),
+              b = lum(bg);
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          }),
           delays: Array.from(
             sheet.querySelectorAll(".story-stars .is-lit"),
           ).map((s) => getComputedStyle(s).animationDelay),
