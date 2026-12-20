@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   COVER_MARGIN,
   PLAZA_HUD_COVERS,
+  TAG_FADE_MAX_STEP,
   TAG_FADE_SECONDS,
   stepTagAlpha,
   underCover,
@@ -49,10 +50,27 @@ describe("stepTagAlpha", () => {
     );
     expect(seen.filter((v) => v > 0 && v < 1).length).toBeGreaterThan(5);
   });
+  it("never jumps on a slow frame: one frame moves it a sixth at most", () => {
+    // CI's renderer drew a frame every 0.2 s or more, and the tag went
+    // from 1 to 0 in one frame: a blink.
+    const most = TAG_FADE_MAX_STEP / TAG_FADE_SECONDS;
+    expect(most).toBeLessThanOrEqual(1 / 6 + 1e-9);
+    expect(1 - stepTagAlpha(1, true, 0.5)).toBeCloseTo(most);
+    expect(stepTagAlpha(0, false, 5)).toBeCloseTo(most);
+    let a = 1,
+      frames = 0;
+    while (a > 0) {
+      a = stepTagAlpha(a, true, 0.25);
+      frames++;
+    }
+    expect(frames).toBeGreaterThanOrEqual(6);
+  });
   it("fades back in once clear, and stays within 0..1", () => {
-    expect(stepTagAlpha(0, false, TAG_FADE_SECONDS / 2)).toBeCloseTo(0.5);
-    expect(stepTagAlpha(0.9, false, 1)).toBe(1);
-    expect(stepTagAlpha(0.1, true, 1)).toBe(0);
+    expect(stepTagAlpha(0, false, 1 / 60)).toBeCloseTo(
+      1 / 60 / TAG_FADE_SECONDS,
+    );
+    expect(stepTagAlpha(0.95, false, 1)).toBe(1);
+    expect(stepTagAlpha(0.05, true, 1)).toBe(0);
     expect(stepTagAlpha(0.4, true, -1)).toBe(0.4);
   });
 });

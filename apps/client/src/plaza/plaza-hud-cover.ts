@@ -77,11 +77,20 @@ export function underCover(box: CoverRect, covers: readonly CoverRect[]) {
 }
 
 /**
+ * The most time one frame's fade step counts: a slow frame (a busy phone,
+ * a CPU renderer) moves a tag at most a sixth of the way, so every fade
+ * spans at least six drawn frames and never blinks, however few frames a
+ * second come (slower then, never a jump).
+ */
+export const TAG_FADE_MAX_STEP = 1 / 30;
+
+/**
  * A tag's alpha after `dt` seconds, moving toward 0 (covered) or 1 (clear)
- * at a steady pace: a full fade takes TAG_FADE_SECONDS.
+ * at a steady pace: a full fade takes TAG_FADE_SECONDS, and one frame
+ * counts at most TAG_FADE_MAX_STEP of it.
  */
 export function stepTagAlpha(alpha: number, covered: boolean, dt: number) {
-  const step = Math.max(0, dt) / TAG_FADE_SECONDS;
+  const step = Math.min(TAG_FADE_MAX_STEP, Math.max(0, dt)) / TAG_FADE_SECONDS;
   return covered ? Math.max(0, alpha - step) : Math.min(1, alpha + step);
 }
 
