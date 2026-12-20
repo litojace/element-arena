@@ -49,18 +49,30 @@ async function beats(page: Page, n: number) {
  * Once the round's push-in (battle/round-end-shot.ts) has run its course
  * and the camera holds still: the shot whose clearances count. Returns the
  * push's zoom, or 0 while it is still moving.
+ *
+ * "Run its course" is read from the push itself: the zoom the scene last
+ * drew has reached the push's target. The clock alone is not enough. The
+ * scene works the zoom out once a frame, so after a stall (CI's renderer
+ * can go most of a second without a frame) the push's time is up while the
+ * last frame drawn is still part-way in, and with no frame the camera
+ * "holds still" too: a phone's 1.2 read 1.1914 (main's full run
+ * 50625596135, 20 Dec 2026).
  */
 function pushSettled(page: Page) {
-  return page.evaluate(async (pushMs) => {
+  return page.evaluate(async () => {
     const w = window as any;
     const scene = w.__roundEndGame.scene.getScene("arena"),
       shot = scene.roundEndShot,
       zoom = () => scene.cameras.main.zoomX as number;
-    if (!shot.push || performance.now() - shot.push.at < pushMs) return 0;
+    const arrived = () =>
+      !!shot.push && Math.abs(shot.last - shot.push.target) < 1e-9;
+    if (!arrived()) return 0;
     const before = zoom();
     await new Promise((done) => setTimeout(done, 300));
-    return Math.abs(zoom() - before) < 1e-4 ? (shot.last as number) : 0;
-  }, ROUND_END_SHOT.pushMs);
+    return arrived() && Math.abs(zoom() - before) < 1e-4
+      ? (shot.last as number)
+      : 0;
+  });
 }
 
 /** Room kept from the break's words and the score (CSS px; LEAD's review, 16 Dec 2026). */
