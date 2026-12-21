@@ -89,16 +89,21 @@ const SPIRE_WAVE_COURT: ArenaId = "classic";
 /**
  * The champion for a foe the row names only by its Spire role: one of the
  * zone's kin (`SPIRE_ZONES[zone].kin`), turned by the room's seed so a
- * replay meets other faces. `index` is the foe's place in the row.
+ * replay meets other faces. `index` is the foe's place in the row. Never
+ * a face in `allies`: you don't fight an Echo of the champion beside you
+ * (chapter 1's T4, with Terradon, meets Wombolder's and Pangrove's).
  */
 export function echoChampion(
   foe: StoryFoe,
   zone: number,
   index: number,
   seed: number,
+  allies: readonly CharacterId[] = [],
 ): CharacterId {
   if (foe.champion) return foe.champion;
-  const kin = SPIRE_ZONES[zone]?.kin ?? SPIRE_ZONES[1].kin;
+  const all = SPIRE_ZONES[zone]?.kin ?? SPIRE_ZONES[1].kin;
+  const others = all.filter((c) => !allies.includes(c));
+  const kin = others.length ? others : all;
   return kin[(((seed + index) % kin.length) + kin.length) % kin.length];
 }
 
@@ -142,7 +147,7 @@ export function storyRoomPlan(
     noUltimate: rules.some((r) => r.kind === "no-ultimate"),
     escort: rules.some((r) => r.kind === "escort"),
     foes: stage.foes.map((foe, i) => ({
-      champion: echoChampion(foe, zone, i, seed),
+      champion: echoChampion(foe, zone, i, seed, stage.allies ?? []),
       level: level(foe.level),
       echo: !!foe.echo,
       ...(foe.role ? { role: foe.role } : {}),

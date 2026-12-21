@@ -63,7 +63,12 @@ export function goalText(goal: StarGoal): string {
     case "hazard-hits":
       return goal.most === 0
         ? t("story.goal.hazardNone")
-        : t("story.goal.hazardHits", { n: goal.most });
+        : t(
+            goal.most === 1
+              ? "story.goal.hazardHits.one"
+              : "story.goal.hazardHits.other",
+            { n: goal.most },
+          );
     case "hazard-on-enemy":
       return t("story.goal.hazardOnEnemy", { n: goal.times });
     case "pillars":

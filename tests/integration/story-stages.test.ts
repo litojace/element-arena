@@ -341,6 +341,7 @@ it("seats the ally beside the player at the ally rule", async () => {
     (p) => p.character === "terradon" && a.bots.has(p.id),
   )!;
   expect(a.teamOf(ally)).toBe(a.teamOf(me(a)));
+  // Role Echoes (the trim), never an Echo of the ally beside you.
   expect(
     foes(a)
       .map((f) => f.character)
@@ -451,9 +452,7 @@ it("plays rockfall on the stage's court with only the stage's rules, and counts 
 });
 
 it("sends Crown Hill's bots into a free circle, and lets them fight when it is taken", async () => {
-  const s = await start(
-    cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5", "c1-t6"),
-  );
+  const s = await start(cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5"));
   const socket = await s.connect();
   const a = await begin(socket, "c1-t7");
   expect([...a.mutators]).toEqual(["crown"]);
@@ -551,15 +550,7 @@ it("plays an elite stage: its captain borrows the Keeper's move, at its level", 
   expect(s.receipts[0].stars & 0b010).toBe(0);
 });
 
-const TO_T8 = cleared(
-  "c1-t1",
-  "c1-t2",
-  "c1-t3",
-  "c1-t4",
-  "c1-t5",
-  "c1-t6",
-  "c1-t7",
-);
+const TO_T8 = cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5", "c1-t7");
 /** Into the Keeper's fight: the room, its boss and the player's allies. */
 async function keeper(s: Awaited<ReturnType<typeof start>>, encore = false) {
   const socket = await s.connect();

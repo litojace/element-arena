@@ -286,10 +286,10 @@ for (const lang of ["es", "vi"] as const)
     const page = await browser.newPage({
       viewport: { width: size.width, height: size.height },
     });
-    const errors = await openStage(page, size, lang, "c1-t6", "duel");
+    const errors = await openStage(page, size, lang, "c1-t1", "duel");
     await push(page, `s.phase = "finished"; s.winner = "p2";`);
     await tell(page, {
-      stageId: "c1-t6",
+      stageId: "c1-t1",
       encore: false,
       status: "lost",
       stars: 0,
