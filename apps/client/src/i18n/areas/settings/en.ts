@@ -30,7 +30,7 @@ export const settings = {
   "settings.graphics.note.high":
     "The living Plaza: animals, night glow and every light, sharp on high-resolution screens.",
   "settings.graphics.note.low":
-    "A lighter Plaza at 30 fps for older phones: no animals or night glow. Battles keep every attack, telegraph and skill but draw fewer decorative sparks.",
+    "A lighter Plaza for older phones: no animals or night glow, as smooth as your phone can go. Battles keep every attack, telegraph and skill but draw fewer decorative sparks.",
   "settings.graphics.note.auto":
     "Starts on High. The Plaza switches to Low if it runs slowly; battles trim decorative sparks only while frames stay slow.",
   "settings.graphics.note.autoLow":

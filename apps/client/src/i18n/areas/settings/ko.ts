@@ -30,7 +30,7 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "풀옵션 광장: 동물 친구들, 밤 조명, 모든 빛까지. 고해상도 화면에서도 선명함 실화?",
   "settings.graphics.note.low":
-    "가벼운 광장, 30fps로 오래된 폰도 쌩쌩: 동물과 밤 조명은 잠깐 쉬어요. 전투의 공격, 예고, 스킬은 그대로, 장식 불꽃만 줄여요.",
+    "가벼운 광장으로 오래된 폰도 쌩쌩: 동물과 밤 조명은 잠깐 쉬고, 폰이 버티는 만큼 부드럽게. 전투의 공격, 예고, 스킬은 그대로, 장식 불꽃만 줄여요.",
   "settings.graphics.note.auto":
     "처음엔 높음으로 시작해요. 광장이 버벅이면 낮음으로 바뀌고, 전투는 프레임이 느린 동안만 장식 불꽃을 줄여요.",
   "settings.graphics.note.autoLow":

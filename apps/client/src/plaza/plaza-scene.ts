@@ -160,6 +160,7 @@ import { fadeIn } from "../ui/motion";
 import { setInner } from "../ui/patch";
 import { memoryConstrained, sceneDensity } from "../render-budget";
 import { FrameCap } from "../frame-cap";
+import { LowPace } from "./plaza-low-pace";
 import { PreviewPerf } from "../preview-perf";
 import { sceneLines, setPerfSource } from "../perf-hud";
 import { depthSort, slices, spot } from "./plaza-depth";
@@ -324,7 +325,8 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   const socket = options.socket;
   const reduced = options.reduced;
-  /** Low graphics (slow phones): no ambient animals or night glow, 30 fps. */
+  /** Low graphics (slow phones): no ambient animals or night glow, a 1x
+   * canvas; as many frames as it holds (plaza-low-pace.ts). */
   let low = !!options.low;
   // The night's light map (not at Low). Shadows are the round ones under
   // each thing: shadows cast from the sun (drawn at half resolution) blurred
@@ -6068,7 +6070,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   // repeated them every time you crossed a border. The banner is kept for
   // events (the Orb Shower).
   const DASH_EVERY = PLAZA.dashEvery;
-  let lastDraw = 0;
   /** How far the frames got (tests' failure reports, __plaza.health()):
    * called, drawn (past the frame cap), stepped (you moved), spotted (the
    * nearest spot looked up), each a count and the last time (ms). */
@@ -6086,10 +6087,14 @@ export function openPlaza(options: PlazaScreenOptions) {
   let debugOrder: string[] | false = false;
   // A 120 Hz phone: about 60 frames a second, as everywhere (frame-cap.ts).
   const cap = new FrameCap();
+  const lowPace = new LowPace((t) => cap.draw(t)); // Low: as fast as it holds
   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
   const drawn = new PreviewPerf();
   setPerfSource("plaza", () =>
-    running ? sceneLines("plaza", drawn, cv, probe) : undefined,
+    running
+      ? sceneLines("plaza", drawn, cv, probe) +
+        (low ? `\n${lowPace.describe()}` : "")
+      : undefined,
   );
   /**
    * Waiting for the Plaza to be whole on screen (the hub's cover between
@@ -6112,8 +6117,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       readyWaiters = [];
       for (const w of waiting) w();
     }
-    if (low ? now - lastDraw < 30 : !cap.draw(now)) return;
-    lastDraw = now;
+    if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
+      return;
     reach("drawn");
     drawn.draw(now, 0);
     if (probe) {
