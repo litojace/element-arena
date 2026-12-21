@@ -27,7 +27,7 @@ export const CHAPTER_1_OPENING: Comic = {
       // story review "The Eighth Note", point 5; account 1's LEAD on
       // #1505): the Vale is off-key before any words. The hum, then a
       // second, sour note over the windmill; the scene flinches (a light
-      // jolt) and you squint; only then the place's name. Why you came,
+      // jolt) and you flinch, then squint; only then the place's name. Why you came,
       // and the rock, are panel 2's caption.
       id: "road",
       panels: [
@@ -55,8 +55,16 @@ export const CHAPTER_1_OPENING: Comic = {
               facing: "right",
               tag: true,
               spot: { x: 33, bottom: 13, height: 30 },
-              beats: [{ at: 1900, pose: "blink" }],
-              moods: [{ at: 1250, mood: "focus" }],
+              // You flinch at the sour note (the rig's hurt pose and its
+              // wince), then squint at the valley.
+              beats: [
+                { at: 1150, pose: "hurt" },
+                { at: 2300, pose: "blink" },
+              ],
+              moods: [
+                { at: 1150, mood: "hurt" },
+                { at: 2100, mood: "focus" },
+              ],
             },
           ],
           // The sour note: the scene flinches with it.
