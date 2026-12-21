@@ -13,7 +13,7 @@
 // It saves screenshots, the facts it read (facts.json) and the log.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { chromium } from "@playwright/test";
+import { _android } from "@playwright/test";
 
 const [apk, out] = process.argv.slice(2);
 if (!apk || !out) {
@@ -58,17 +58,13 @@ async function main() {
   for (let i = 0; i < 60 && !pid; i++, await sleep(1000)) pid = pidOf();
   if (!pid) return fail("the app is not running a minute after launch");
 
-  // The web view's DevTools socket appears once the page starts.
-  const socket = `webview_devtools_remote_${pid}`;
-  for (let i = 0; i < 60; i++, await sleep(1000))
-    if (adb("shell", "cat", "/proc/net/unix").includes(socket)) break;
-  adb("forward", "tcp:9333", `localabstract:${socket}`);
-  const browser = await chromium.connectOverCDP("http://127.0.0.1:9333");
-  const page = browser
-    .contexts()
-    .flatMap((c) => c.pages())
-    .find((p) => p.url().startsWith("https://localhost"));
-  if (!page) return fail("no page at https://localhost in the web view");
+  // The web view, through Playwright's Android support (a plain CDP
+  // connection asks the web view for browser features it lacks). Its
+  // on-device driver is only for taps, which adb does here.
+  const [device] = await _android.devices({ omitDriverInstall: true });
+  if (!device) return fail("adb sees no emulator");
+  const webView = await device.webView({ pkg: APP }, { timeout: 60_000 });
+  const page = await webView.page();
   await page.waitForLoadState("load");
   // The game's first screen: let its scripts and fonts settle.
   await sleep(15_000);
@@ -130,7 +126,7 @@ async function main() {
   if (pidOf() !== pid) fail("Back closed the app");
   else if (!foreground()) fail("Back left the app");
 
-  await browser.close().catch(() => {});
+  await device.close().catch(() => {});
 }
 
 try {
