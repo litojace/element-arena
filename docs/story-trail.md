@@ -11,17 +11,51 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
 
 - `apps/client/src/story/world/trail/trail-scenes.ts`: which place each
   stop sits in (data, keyed by stop id).
-- `trail/paint/`: the painters, build-time only. `trail-frame.ts` the
-  chapter's stops and layout in painting units, `trail-land.ts` the far
-  layer and the ground, `trail-road.ts` the road, `scenes/` one painter per
-  place. They borrow the comic's painters and palette
-  (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
-  like the comic's Stonewool Vale: the same light, pen and materials.
+- `trail/paint/`: the painters, build-time only.
+  - `trail-frame.ts`: the chapter's stops and layout in painting units.
+  - `trail-camera.ts`: the one camera (see "Perspective").
+  - `scene-specs.ts`: each place's items as data: kind, side of the road,
+    offset along it, setback, size, overlap group.
+  - `trail-placement.ts`: sets the items on the road's own curve, sized by
+    depth, out of every stop's clear zone and inside each scene's span.
+    Pure, so the test checks the same places the painter draws.
+  - `trail-props.ts`: each kind's footprint; `prop-paint.ts` paints each
+    kind, farthest first, with its contact shadow; `props/` holds the
+    built things, rock and materials.
+  - `trail-land.ts`: the far layer and the ground; `trail-road.ts` the
+    road and the Keeper's plaza.
+  - All of it borrows the comic's painters and palette
+    (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
+    like the comic's Stonewool Vale: the same light, pen and materials.
 - `trail/painted/`: the WebP pictures and `inputs.json`, their inputs' hash.
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
 - `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
   `trail-arrival.ts`: the markup, the pan, the win's animation.
 - `themes/poster/story-trail.css`: how it sits and moves.
+
+## Perspective and layout (owner, 21 Dec)
+
+"vẽ cẩn thận kĩ lưỡng tuân theo quy luật góc nhìn tự nhiên. Thiết kế cảnh
+vật men theo con đường", and nothing lying over anything else, except two
+of a kind overlapping a little, the nearer in front:
+
+- One camera, a raised three-quarter view, with one horizon. Lower on the
+  picture is nearer: things there are bigger (`depthScale`) and clearer.
+  Higher up they are smaller and hazier (`hazeAt`). The road narrows as it
+  recedes.
+- One light: the low western sun. Every prop has a contact shadow falling
+  east, longer farther off, all cast in one soft layer.
+- Scenery follows the road. Tall things stand on its far shoulder, and the
+  near shoulder keeps to low things that never hide the road or a stop.
+- Each stop has a clear zone (its disc with its picked ring, its stars and
+  its token) that no prop enters. Each scene keeps to its span, halfway to
+  its neighbours less a gap of plain land. A landmark (a tent, a column, the
+  gate) is never more than 15% hidden by an unrelated nearer prop.
+- The road ends at the Keeper: it widens into a paved plaza, and steps
+  climb to the Coliseum's gate behind the stop.
+
+`tests/unit/story-trail-paint.test.ts` holds every rule on every chapter's
+placements, and fails when a scene breaks one.
 
 ## Painted when the game is built
 
@@ -54,8 +88,7 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 
 ## Adding a chapter
 
-Give each of its stops a place in `TRAIL_SCENES`; for a new place, add its
-painter in `trail/paint/scenes/` and its row in `SCENE_PAINTERS`. Then
-paint. A scene keeps to about 230 units each side of its stop (half the
-gap to the next), and nothing stands in front of where a stop or its token
-sits.
+Give each of its stops a place in `TRAIL_SCENES`. For a new place, add
+its items in `scene-specs.ts`, and any new kind of thing in
+`trail-props.ts` and `prop-paint.ts`. Then paint, and run the test: an item
+that finds no room clear of the stops is listed there.

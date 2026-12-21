@@ -20,10 +20,10 @@ import {
 import { VALE } from "../../../comic/scenery/paint/palette";
 import { pebble } from "../../../comic/scenery/paint/vale-props";
 import { pointOn, type RoadBend } from "../trail-layout";
+import { depthScale } from "./trail-camera";
 import { TRAIL_H } from "./trail-frame";
-
-/** The road's width in painting units. */
-export const ROAD_W = 50;
+import { roadHalf } from "./trail-placement";
+import { stoneFace } from "./props/materials";
 
 type P = readonly [number, number];
 
@@ -52,13 +52,31 @@ function normals(line: readonly P[]): P[] {
   });
 }
 
+/**
+ * Half the road's width at each sample: narrower as it recedes (the
+ * camera's depth, trail-camera.ts), and, at a Keeper's end, widening into
+ * the paved approach over its last stretch.
+ */
+function halves(line: readonly P[], widenEnd: boolean) {
+  return line.map(([, y], i) => {
+    const u = i / Math.max(1, line.length - 1);
+    const widen = widenEnd ? 1 + 0.5 * Math.max(0, (u - 0.9) / 0.1) ** 2 : 1;
+    return roadHalf(y) * widen;
+  });
+}
+
 /** The road's outline: its two worn edges, never ruled lines. */
-function outline(c: Ctx, line: readonly P[], n: readonly P[]) {
+function outline(
+  c: Ctx,
+  line: readonly P[],
+  n: readonly P[],
+  half: readonly number[],
+) {
   const side = (i: number, s: number) => {
     const [x, y] = line[i];
-    const wear = (fbm(x / 70, s * 9, 3, 3) - 0.5) * 12;
-    const half = ROAD_W / 2 + wear;
-    return [x + n[i][0] * half * s, y + n[i][1] * half * s] as const;
+    const wear = (fbm(x / 70, s * 9, 3, 3) - 0.5) * 10 * depthScale(y);
+    const h = half[i] + wear;
+    return [x + n[i][0] * h * s, y + n[i][1] * h * s] as const;
   };
   c.beginPath();
   line.forEach((_, i) => {
@@ -70,42 +88,58 @@ function outline(c: Ctx, line: readonly P[], n: readonly P[]) {
   c.closePath();
 }
 
-/** How far (x, y) is from the line, and on which side (+ below). */
-function across(line: readonly P[], n: readonly P[], x: number, y: number) {
+/**
+ * Where (x, y) lies across the road: -1 at its north edge, 0 down its
+ * middle, 1 at its south edge (beyond ±1 off it).
+ */
+function across(
+  line: readonly P[],
+  n: readonly P[],
+  half: readonly number[],
+  x: number,
+  y: number,
+) {
   let best = Infinity;
-  let signed = 0;
+  let at = 0;
   // The line runs left to right: look near x only.
   for (let i = 0; i < line.length; i++) {
     const [px, py] = line[i];
-    if (Math.abs(px - x) > ROAD_W * 1.5) continue;
+    if (Math.abs(px - x) > half[i] * 3) continue;
     const d = Math.hypot(px - x, py - y);
     if (d < best) {
       best = d;
-      signed = (x - px) * n[i][0] + (y - py) * n[i][1];
+      at = ((x - px) * n[i][0] + (y - py) * n[i][1]) / half[i];
     }
   }
-  return signed;
+  return at;
 }
 
-export function road(c: Ctx, bends: readonly RoadBend[], width: number) {
+export function road(
+  c: Ctx,
+  bends: readonly RoadBend[],
+  width: number,
+  widenEnd = false,
+) {
   const line = roadLine(bends);
   const n = normals(line);
+  const half = halves(line, widenEnd);
   // Its shade on the grass below, then the sand.
-  outline(c, line, n);
+  outline(c, line, n, half);
   c.save();
   c.translate(0, 5);
   c.fillStyle = css(VALE.soilDeep, 0.3);
   c.fill();
   c.restore();
-  outline(c, line, n);
+  outline(c, line, n, half);
   c.fillStyle = css(VALE.road);
   c.fill();
   const ys = line.map(([, y]) => y);
-  const top = Math.min(...ys) - ROAD_W;
-  const foot = Math.max(...ys) + ROAD_W;
-  outline(c, line, n);
+  const most = Math.max(...half);
+  const top = Math.min(...ys) - most * 2;
+  const foot = Math.max(...ys) + most * 2;
+  outline(c, line, n, half);
   grain(c, { x: 0, y: top, w: width, h: foot - top }, 1.5, (x, y) => {
-    const s = across(line, n, x, y) / (ROAD_W / 2);
+    const s = across(line, n, half, x, y);
     // Worn paler down the middle, the morning's sun on the packed sand.
     let col = mix(VALE.road, VALE.roadLit, clamp01(0.7 - Math.abs(s) * 0.8));
     for (const rut of [-0.42, 0.42]) {
@@ -119,15 +153,98 @@ export function road(c: Ctx, bends: readonly RoadBend[], width: number) {
     col = tone(col, -clamp01(Math.abs(s) - 0.72) * 1.4);
     return [...col, 255] as [number, number, number, number];
   });
-  outline(c, line, n);
+  outline(c, line, n, half);
   ink(c, 1.4, 0.28);
   // Pebbles on the sand, a few to a stretch.
   const r = rng(17);
   for (let i = 0; i < line.length; i += 3) {
     if (r() < 0.45) continue;
     const [x, y] = line[i];
-    const off = (r() - 0.5) * ROAD_W * 0.8;
-    pebble(c, x + n[i][0] * off, y + n[i][1] * off, 1.6 + r() * 3, 400 + i);
+    const off = (r() - 0.5) * half[i] * 1.6;
+    const k = depthScale(y);
+    pebble(
+      c,
+      x + n[i][0] * off,
+      y + n[i][1] * off,
+      (1.6 + r() * 3) * k,
+      400 + i,
+    );
   }
   return line;
+}
+
+/**
+ * The Keeper's approach: where the road ends it opens into a paved plaza
+ * before the Coliseum, and broad steps climb from it to the building's foot
+ * (`footY`), narrowing as they recede.
+ */
+export function keeperPlaza(c: Ctx, x: number, y: number, footY: number) {
+  const k = depthScale(y);
+  const rx = 190 * k,
+    ry = 62 * k;
+  // Wide and deep enough to take the road's widened end inside it.
+  const cy = y - ry * 0.12;
+  const steps = 4;
+  const top = cy - ry * 0.8;
+  for (let i = 0; i < steps; i++) {
+    const y0 = top - ((top - footY) * i) / steps;
+    const y1 = top - ((top - footY) * (i + 1)) / steps;
+    // Broad, shallow steps, a little narrower as they climb away.
+    const w0 = rx * (0.98 - i * 0.025);
+    const w1 = rx * (0.98 - (i + 1) * 0.025);
+    stoneFace(
+      c,
+      [
+        [x - w0, y0],
+        [x - w1, y1],
+        [x + w1, y1],
+        [x + w0, y0],
+      ],
+      {
+        seed: 860 + i,
+        lit: 0.55 + i * 0.03,
+        course: Math.max(4, (y0 - y1) / 2),
+      },
+    );
+  }
+  const pave = () => {
+    c.beginPath();
+    c.ellipse(x, cy, rx, ry, 0, 0, Math.PI * 2);
+  };
+  pave();
+  c.fillStyle = css(VALE.stone);
+  c.fill();
+  pave();
+  grain(c, { x: x - rx, y: cy - ry, w: rx * 2, h: ry * 2 }, 1.2, (px, py) => {
+    // Flagstones in rows that shrink toward the back, as the road does.
+    const v = (py - (cy - ry)) / (ry * 2);
+    const rowH = 5 + v * 7;
+    const row = Math.floor((py - (cy - ry)) / rowH);
+    const flagW = rowH * 2.2;
+    const off = (row % 2) * flagW * 0.5;
+    const bx = (px - x + rx + off) % flagW;
+    const by = (py - (cy - ry)) % rowH;
+    let col = tone(
+      VALE.stone,
+      (valueNoise(Math.floor((px + off) / flagW), row, 861) - 0.5) * 0.25,
+    );
+    col = tone(col, (fbm(px / 9, py / 9, 862, 2) - 0.5) * 0.15);
+    if (bx < 1.2 || by < 1) col = tone(col, -0.3);
+    // Worn paler down its middle, where the road's feet go.
+    col = mix(col, VALE.roadLit, clamp01(0.35 - Math.abs(px - x) / rx) * 0.5);
+    return [...col, 255] as [number, number, number, number];
+  });
+  // No inked rim: its worn edge fades into the grass.
+  const rim = c.createRadialGradient(x, cy, rx * 0.7, x, cy, rx);
+  rim.addColorStop(0, css(VALE.grass, 0));
+  rim.addColorStop(1, css(VALE.grass, 0.55));
+  c.save();
+  c.translate(x, cy);
+  c.scale(1, ry / rx);
+  c.translate(-x, -cy);
+  c.beginPath();
+  c.arc(x, cy, rx, 0, Math.PI * 2);
+  c.fillStyle = rim;
+  c.fill();
+  c.restore();
 }

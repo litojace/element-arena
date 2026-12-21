@@ -18,7 +18,7 @@ export const TRAIL_PAD = 0.55;
  */
 export const TRAIL_PAD_END = 1.25;
 /** Distance between two stops along x, in heights. */
-export const TRAIL_GAP = 0.5;
+export const TRAIL_GAP = 0.56;
 /** How far the trail winds up and down round the middle, as a share. */
 const WIND = 0.16;
 /** One wind every this many stops (a slow meander, not a zigzag). */

@@ -8,7 +8,17 @@ import {
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { TRAIL_SCENES } from "../../apps/client/src/story/world/trail/trail-scenes";
-import { SCENE_PAINTERS } from "../../apps/client/src/story/world/trail/paint/scenes";
+import { SCENE_SPECS } from "../../apps/client/src/story/world/trail/paint/scene-specs";
+import {
+  area,
+  clearZone,
+  intersection,
+  overlaps,
+  placeScenes,
+  sceneSpan,
+} from "../../apps/client/src/story/world/trail/paint/trail-placement";
+import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
+import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
 
 // The story trails' landscapes are painted once, by scripts/trail-paint, and
 // shipped as pictures (docs/story-trail.md), as the dens and the comic's
@@ -54,7 +64,7 @@ describe("the story trails' painted pictures", () => {
       for (const id of trailFrame(chapter).ids) {
         const scene = TRAIL_SCENES[id];
         expect(scene, `${chapter.id}: stop ${id} has no scene`).toBeDefined();
-        expect(SCENE_PAINTERS[scene!], `${id}: ${scene}`).toBeDefined();
+        expect(SCENE_SPECS[scene!], `${id}: ${scene}`).toBeDefined();
       }
   });
 
@@ -67,6 +77,88 @@ describe("the story trails' painted pictures", () => {
         expect(w.startsWith("pen("), `${file}: lineWidth = ${w}`).toBe(true);
     }
   });
+
+  // The owner, 21 Dec: "sao t thấy cái này đè lên cái kia" (things lie
+  // over each other), and "cái nằm trước cái nằm sâu" (two of a kind may
+  // overlap a little, the nearer in front). These hold on the very places
+  // the painter draws (trail-placement.ts).
+  describe.each(STORY_CHAPTERS.map((c) => [c.id, c] as const))(
+    "chapter %s's scenes",
+    (_, chapter) => {
+      const frame = trailFrame(chapter);
+      const { placements, unplaced } = placeScenes(frame);
+
+      it("place every item they name", () => {
+        expect(
+          unplaced.map(
+            (u) => `${frame.ids[u.stop]}: ${u.item.kind} at ${u.item.along}`,
+          ),
+        ).toEqual([]);
+      });
+
+      it("keep every prop out of every stop's clear zone", () => {
+        const bad: string[] = [];
+        frame.ids.forEach((id, i) => {
+          const zone = clearZone(frame, i);
+          for (const p of placements) {
+            // The Keeper's building stands behind its own stop, farther off.
+            if (PROP_SHAPES[p.kind].backdrop && p.stop === i) continue;
+            if (overlaps(p.box, zone))
+              bad.push(
+                `${frame.ids[p.stop]}'s ${p.kind} in ${id}'s clear zone`,
+              );
+          }
+        });
+        expect(bad).toEqual([]);
+      });
+
+      it("keep each scene inside its own span, apart from its neighbours'", () => {
+        for (const p of placements) {
+          const span = sceneSpan(frame, p.stop);
+          expect(
+            p.box.x0,
+            `${frame.ids[p.stop]} ${p.kind}`,
+          ).toBeGreaterThanOrEqual(span.x0);
+          expect(
+            p.box.x1,
+            `${frame.ids[p.stop]} ${p.kind}`,
+          ).toBeLessThanOrEqual(span.x1);
+        }
+        for (const a of placements)
+          for (const b of placements)
+            if (a.stop < b.stop)
+              expect(
+                overlaps(a.box, b.box),
+                `${a.scene} ${a.kind} / ${b.scene} ${b.kind}`,
+              ).toBe(false);
+      });
+
+      it("hide no landmark more than 15% behind something unrelated", () => {
+        const bad: string[] = [];
+        for (const a of placements) {
+          if (!PROP_SHAPES[a.kind].landmark) continue;
+          for (const b of placements) {
+            if (b === a || b.y <= a.y) continue; // only nearer things hide it
+            if (a.group && a.group === b.group) continue; // a camp's tents
+            const hidden = area(intersection(a.box, b.box)) / area(a.box);
+            if (hidden > 0.15)
+              bad.push(
+                `${a.scene} ${a.kind} ${Math.round(hidden * 100)}% behind ${b.kind}`,
+              );
+          }
+        }
+        expect(bad).toEqual([]);
+      });
+
+      it("size everything by its depth: nearer is bigger", () => {
+        for (const p of placements) {
+          const own = p.k / depthScale(p.y);
+          expect(own, `${p.scene} ${p.kind}`).toBeGreaterThan(0.3);
+          expect(own, `${p.scene} ${p.kind}`).toBeLessThan(2);
+        }
+      });
+    },
+  );
 
   it("the game never paints a trail itself", () => {
     // Only the script loads the painters: nothing the game loads imports them.

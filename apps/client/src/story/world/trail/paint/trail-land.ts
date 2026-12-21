@@ -5,9 +5,11 @@
  *   red mesas, from the comic's own painters (story/comic/scenery/paint/),
  *   lifted so the horizon sits where the trail's land begins. It drifts
  *   behind the ground as the player pans (parallax).
- * - ground: rolling hills, the plain, every stop's scene behind the road,
- *   the road along the layout's bends, every scene's near half, then
- *   grass and flowers in front. Transparent above the hills.
+ * - ground: rolling hills, the plain, the road along the layout's bends
+ *   (narrowing as it recedes, ending in the Keeper's paved approach), every
+ *   scene's props laid along it (trail-placement.ts) farthest first with
+ *   their contact shadows, then grass and flowers in front. Transparent
+ *   above the hills.
  *
  * The comic's wide painters span its frame (FRAME.w); a trail wider than
  * that is painted with them stretched a little, never repeated, so there
@@ -16,12 +18,15 @@
 import {
   clamp01,
   css,
+  fbm,
   grain,
+  hazed,
+  mix,
+  tone,
   type Ctx,
 } from "../../../comic/scenery/paint/brush";
 import { VALE } from "../../../comic/scenery/paint/palette";
 import {
-  grassAt,
   hillRow,
   hillsOf,
   tufts,
@@ -39,16 +44,15 @@ import {
   wisps,
 } from "../../../comic/scenery/paint/vale-sky";
 import { FRAME, HORIZON } from "../../../comic/scenery/vale-frame";
-import { roadYAt } from "../trail-layout";
-import { sceneOf } from "../trail-scenes";
-import { SCENE_PAINTERS } from "./scenes";
+import { contactShadows, paintProps } from "./prop-paint";
+import { placeScenes } from "./trail-placement";
 import {
   TRAIL_H,
   TRAIL_HORIZON,
   toUnits,
   type TrailFrame,
 } from "./trail-frame";
-import { road } from "./trail-road";
+import { keeperPlaza, road } from "./trail-road";
 
 const HY = TRAIL_H * TRAIL_HORIZON;
 
@@ -82,9 +86,9 @@ export function paintFar(c: Ctx) {
 }
 
 /**
- * The plain from `from` down, across the trail's own width (the comic's
- * woolly grass, grassAt, never stretched): clumps bigger and colour deeper
- * nearer the eye, paler toward the hills.
+ * The plain from `from` down, across the trail's own width, never
+ * stretched: woolly clumps bigger and colour deeper nearer the eye, paler
+ * toward the hills.
  */
 function plainAcross(c: Ctx, from: number, width: number) {
   c.fillStyle = css(VALE.grass);
@@ -93,14 +97,22 @@ function plainAcross(c: Ctx, from: number, width: number) {
   c.rect(0, from, width, TRAIL_H - from);
   grain(c, { x: 0, y: from, w: width, h: TRAIL_H - from }, 2, (x, y) => {
     const near = clamp01((y - from) / (TRAIL_H - from));
-    const col = grassAt(x, y, 23, 5 + near * 18, clamp01(0.22 - near * 0.4));
+    // Woolly clumps, rounder than the comic's rows (which streak across a
+    // trail this wide), bigger nearer the eye; greener in the hollows.
+    const clump = 5 + near * 15;
+    const v =
+      fbm(x / clump, y / (clump * 0.75), 23, 4) * 0.65 +
+      fbm(x / (clump * 0.3), y / (clump * 0.3), 24, 2) * 0.35;
+    const patch = fbm(x / 340, y / 120, 26, 3);
+    let col = mix(VALE.grass, VALE.grassGreen, clamp01((patch - 0.48) * 1.8));
+    col = tone(col, (v - 0.5) * 0.7);
+    col = hazed(col, clamp01(0.22 - near * 0.4), VALE.haze);
     return [...col, 255] as [number, number, number, number];
   });
 }
 
 export function paintGround(c: Ctx, frame: TrailFrame) {
   const { layout, w } = frame;
-  const roadY = (x: number) => roadYAt(layout.bends, x / TRAIL_H) * TRAIL_H;
   // Hills under the horizon, farthest first, pines on the far rises.
   spanning(c, w, () => {
     const top = hillRow(c, HY + 36, hillsOf(8, 4, 64), TRAIL_H, 4, 0.36, 6);
@@ -113,25 +125,22 @@ export function paintGround(c: Ctx, frame: TrailFrame) {
   });
   plainAcross(c, HY + 120, w);
   spanning(c, w, () => tufts(c, HY + 120, TRAIL_H, 700, 3, 14, 0.06));
-  const scenes = frame.ids.map((id, i) => {
-    const [x, y] = toUnits(layout.spots[i]);
-    return {
-      painter: SCENE_PAINTERS[sceneOf(id)],
-      at: { x, y, roadY, seed: 600 + i * 13 },
-    };
-  });
+  const { placements } = placeScenes(frame);
   // The land darkens toward the last stop, the Keeper's lair: a warm,
   // deep shade over the plain from a stop before it to the trail's end.
-  const lair = scenes[scenes.length - 1]?.at.x ?? w;
-  const dusk = c.createLinearGradient(lair - 700, 0, lair + 200, 0);
+  const [lairX, lairY] = toUnits(layout.spots[layout.spots.length - 1]);
+  const dusk = c.createLinearGradient(lairX - 700, 0, lairX + 200, 0);
   dusk.addColorStop(0, css(VALE.rockDeep, 0));
-  dusk.addColorStop(1, css(VALE.rockDeep, 0.28));
+  dusk.addColorStop(1, css(VALE.rockDeep, 0.24));
   c.fillStyle = dusk;
-  c.fillRect(lair - 700, HY, w - (lair - 700), TRAIL_H - HY);
-  for (const s of scenes) s.painter.back?.(c, s.at);
-  // The road ends at the last stop: the Keeper's door, not the edge.
-  road(c, layout.bends.slice(0, -1), w);
-  for (const s of scenes) s.painter.front?.(c, s.at);
+  c.fillRect(lairX - 700, HY, w - (lairX - 700), TRAIL_H - HY);
+  // The road ends at the last stop, the Keeper's: there it opens into a
+  // paved approach, and steps climb to the Coliseum's foot.
+  road(c, layout.bends.slice(0, -1), w, true);
+  const lair = placements.find((p) => p.kind === "coliseum");
+  if (lair) keeperPlaza(c, lairX, lairY, lair.y);
+  contactShadows(c, placements);
+  paintProps(c, placements);
   // Grass and flowers in front, along the foot.
   spanning(c, w, () => {
     tufts(c, TRAIL_H - 70, TRAIL_H + 12, 700, 11, 30);
