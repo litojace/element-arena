@@ -29,7 +29,7 @@ import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
 import { setOverlayMarks, setOverlayMarkup } from "../overlay";
 import { reducedMotion } from "../reduced-motion";
-import { confettiMarkup } from "../result-rewards";
+import { confettiMarkup, syncRewardMotion } from "../result-rewards";
 import { teamOf } from "../room/teams";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
@@ -108,9 +108,12 @@ export function storyWon(state: Snapshot, me: Fighter) {
 
 /* ------------------------------------------------------------ the sheet */
 
-/** A filled star, gold when lit (story-results.css). */
+/**
+ * A star: its body, and a glint (a small light spot, upper left) that
+ * shows only when it is won (story-results.css).
+ */
 const STAR =
-  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/></svg>';
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="story-star-body" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/><ellipse class="story-star-glint" cx="10" cy="9.4" rx="1.7" ry="0.95" transform="rotate(-32 10 9.4)"/></svg>';
 
 /** Everything the payouts gave, summed: the first clear and any chest. */
 function paidTotal(paid: readonly StoryPayout[]) {
@@ -167,7 +170,20 @@ export function storyResultsMarkup(
     result?.recorded?.stars ?? result?.stars ?? (won ? CLEAR_STAR : 0);
   const added = result?.recorded?.added ?? 0;
   const lit = (i: number) => ((held >> i) & 1) === 1;
-  const stars = `<p class="story-stars" role="img" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}">${[0, 1, 2].map((i) => `<i class="${lit(i) ? "is-lit" : ""}${(added >> i) & 1 ? " is-new" : ""}">${STAR}</i>`).join("")}</p>`;
+  // Each star won comes in on its own beat (story-results.css, --i): a
+  // star lit later (once saved) comes in then. data-rw keeps a beat that
+  // has run from running again when the sheet is drawn again
+  // (syncRewardMotion).
+  let beat = 0;
+  const stars = `<p class="story-stars" role="img" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}">${[
+    0, 1, 2,
+  ]
+    .map((i) =>
+      lit(i)
+        ? `<i class="is-lit${(added >> i) & 1 ? " is-new" : ""}" data-rw="story-star-${i}" style="--i:${beat++}">${STAR}</i>`
+        : `<i>${STAR}</i>`,
+    )
+    .join("")}</p>`;
   const goals = found
     ? `<ul class="story-goals">${found.stage.goals
         .map(
@@ -189,7 +205,7 @@ export function storyResultsMarkup(
         : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
   const pay = payMarkup(result?.recorded?.paid ?? []);
   const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
-  return `<div class="overlay-card action-overlay match-sheet story-sheet ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
+  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
 }
 
 /** What the sheet's buttons do, handed over once by main.ts. */
@@ -228,12 +244,14 @@ export function renderStoryResults(
   overlay.style.pointerEvents = "auto";
   const still = reducedMotion() || lowGraphics();
   const key = `story:${state.code}:${story.stageId}`;
-  setOverlayMarkup(
+  const redrawn = setOverlayMarkup(
     overlay,
     storyResultsMarkup(state, me, storyResultOf(state), still),
     key,
     key,
   );
+  // The stars' beats and the confetti carry on where they were.
+  if (redrawn) syncRewardMotion(overlay, key);
   const again = overlay.querySelector<HTMLButtonElement>("#story-again");
   if (again) again.onclick = () => void playAgain(story.stageId, story.encore);
   const out = overlay.querySelector<HTMLButtonElement>("#story-leave");

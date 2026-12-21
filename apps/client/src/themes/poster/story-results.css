@@ -3,16 +3,16 @@
  * sheet (match-sheet.css, sheets.css), with the stage's three stars, its
  * goals, the time, the first clear's pay and whether the stars are saved.
  *
- * A win's sheet is the fighter's element colour with ink words, a loss's
- * is ink with cream words: the words here follow it (currentColor). A
- * star won is solid in that colour; one not won is a dim outline. NEW is the
- * game's one "new" tag (--tx-new). The pay is a price, so it keeps its ink
- * card (CLAUDE.md, rule 4): coins gold, XP --tx-time, as everywhere.
+ * Won or lost, the sheet is ink with cream words (is-dark, sheets.css:
+ * the owner, 20 Dec 2026), unlike a match's or a raid's win, which is the
+ * fighter's element colour: the stars and words stand on bare ink. A star
+ * won is --star (the game's gold: tokens.css) with an ink edge and a
+ * cream glint; one not won is a dim cream outline. The goals met are
+ * bold cream, the rest the quieter --ui-dim. NEW is the game's one "new"
+ * tag (--tx-new). The pay is a price, so it keeps its card (CLAUDE.md,
+ * rule 4): coins gold, XP --tx-time, as everywhere.
  */
-:root[data-ui="poster"] #arena-overlay .story-sheet.is-victory .panel-scroll {
-  color: var(--ink);
-}
-:root[data-ui="poster"] #arena-overlay .story-sheet.is-defeat .panel-scroll {
+:root[data-ui="poster"] #arena-overlay .story-sheet .panel-scroll {
   color: var(--paper);
 }
 :root[data-ui="poster"] .story-sheet .story-stars {
@@ -31,21 +31,69 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-opacity: 0.45;
-  stroke-width: 1.6;
   stroke-linejoin: round;
 }
-/* Won: solid, in the sheet's words' colour (ink on a win's element
-   colour), so it reads "got it" at a glance beside a dim outline. */
+/* A star not won: its outline, dim, in the words' colour. */
+:root[data-ui="poster"] .story-sheet .story-star-body {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-width: 1.2;
+}
+:root[data-ui="poster"] .story-sheet .story-star-glint {
+  display: none;
+}
+/* A star won: --star (tokens.css), an ink edge and a cream glint. */
 :root[data-ui="poster"]
   .story-sheet
   :is(.story-stars .is-lit, .story-goals .is-met .story-goal-star)
-  svg {
-  fill: currentColor;
+  .story-star-body {
+  fill: var(--star);
+  stroke: var(--ink);
   stroke-opacity: 1;
 }
+:root[data-ui="poster"]
+  .story-sheet
+  :is(.story-stars .is-lit, .story-goals .is-met .story-goal-star)
+  .story-star-glint {
+  display: inline;
+  fill: var(--paper);
+  opacity: 0.9;
+}
+
+/* Each star won comes in on its own beat, 150 ms apart: a fade and a
+   small grow (CLAUDE.md, "Effects fade in and out"). Reduce motion shows
+   them at once. */
+@keyframes story-star-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+:root[data-ui="poster"] .story-sheet .story-stars .is-lit {
+  animation: story-star-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(250ms + var(--i, 0) * 150ms);
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .story-sheet
+  .story-stars
+  .is-lit {
+  animation: none;
+}
+
+/* The goals not met, in the quieter cream. */
+:root[data-ui="poster"] .story-sheet .story-goals li:not(.is-met) {
+  color: var(--ui-dim);
+}
+
 :root[data-ui="poster"] .story-sheet .story-goals {
   list-style: none;
   margin: 0 auto;
@@ -92,7 +140,10 @@
   max-width: 100%;
   margin: 12px auto 0;
   padding: 8px 16px 10px;
-  background: var(--ink);
+  /* On the ink sheet: one step lighter, with an edge, as the recap card
+     on a defeat's sheet has (screens.css). */
+  border: 1px solid var(--ui-line-2);
+  background: var(--ink-1);
   color: var(--paper);
   text-align: center;
 }
@@ -120,8 +171,7 @@
 }
 /* Whether the stars are kept: bare words (CLAUDE.md, rule 4), with the
    state's colour on a mark before them (severity.css): a tick once saved,
-   the sign when they couldn't be. The paper tones read on a win's light
-   sheet. */
+   the sign when they couldn't be. */
 :root[data-ui="poster"] #arena-overlay#arena-overlay .story-sheet p.story-save {
   margin: 10px 0 0;
   color: inherit;
@@ -137,12 +187,12 @@
   height: 1em;
   margin-right: 0.4em;
   vertical-align: -0.14em;
-  background: var(--sev-ok-paper);
+  background: var(--sev-ok);
   -webkit-mask: var(--sev-tick) center / contain no-repeat;
   mask: var(--sev-tick) center / contain no-repeat;
 }
 :root[data-ui="poster"] .story-sheet .story-save.is-error::before {
-  background: var(--sev-danger-paper);
+  background: var(--sev-danger);
   -webkit-mask-image: var(--sev-sign);
   mask-image: var(--sev-sign);
 }
@@ -164,8 +214,8 @@
     margin: 0 0 6px;
   }
   :root[data-ui="poster"] .story-sheet .story-stars i {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
   }
   :root[data-ui="poster"] .story-sheet .story-goals {
     gap: 0;

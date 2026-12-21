@@ -126,6 +126,10 @@ const read = (page: Page) =>
         (g) => g.textContent ?? "",
       ),
       fresh: sheet.querySelectorAll(".story-goals .ui-tag.is-new").length,
+      // Each goal's star: a small mark at the start of its row.
+      goalStars: Array.from(sheet.querySelectorAll(".story-goal-star")).map(
+        (e) => Math.round(r(e).width),
+      ),
       save: text(".story-save"),
       pay: text(".story-pay"),
       sameSize:
@@ -203,21 +207,58 @@ for (const lang of ["es", "vi"] as const)
       await settle(page);
       look = await read(page);
       expect(look.lit).toEqual([true, true, false]);
+      for (const w of look.goalStars) expect(w).toBeLessThanOrEqual(30);
       expect(look.met).toEqual([true, true, false]);
       expect(look.fresh).toBe(2);
       expect(look.kicker).toMatch(/1/);
       expect(look.pay).toContain(T2_PAY.coins.toLocaleString("en-US"));
       await snap(page, info, `story-results-won-${lang}-${size.name}`);
-      // Play again is the win sheet's main action (the ink block on its
-      // element colour, as a match's Rematch is: sheets.css), Leave is red;
-      // one size.
+      // The sheet is ink, won or lost (is-dark): Play again is the gold
+      // block, as on a loss's sheet; Leave is red; one size.
       const [ar, ag, ab] = await fillOf(page, "#story-again");
-      expect(Math.max(ar, ag, ab)).toBeLessThan(60);
+      expect(ar).toBeGreaterThan(200);
+      expect(ag).toBeGreaterThan(160);
+      expect(ab).toBeLessThan(140);
       const [lr, lg, lb] = await fillOf(page, "#story-leave");
       expect(lr).toBeGreaterThan(170);
       expect(lg).toBeLessThan(120);
       expect(lb).toBeLessThan(140);
       expect(look.sameSize).toBe(true);
+      // The goals read on the ink sheet (WCAG AA for their size), met and
+      // not; the stars won come in on their own beat, 150 ms apart.
+      const board = await page.evaluate(() => {
+        const rgb = (css: string) => {
+          const c = document.createElement("canvas").getContext("2d")!;
+          c.fillStyle = css;
+          c.fillRect(0, 0, 1, 1);
+          return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
+        };
+        const lum = ([r, g, b]: number[]) => {
+          const f = (v: number) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
+        };
+        const sheet = document.querySelector(".story-sheet")!;
+        const bg = rgb(getComputedStyle(sheet).backgroundColor);
+        return {
+          contrast: Array.from(
+            sheet.querySelectorAll(
+              ":scope > h2, .story-goal-words, .story-time, .story-save, .story-note",
+            ),
+          ).map((w) => {
+            const a = lum(rgb(getComputedStyle(w).color)),
+              b = lum(bg);
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          }),
+          delays: Array.from(
+            sheet.querySelectorAll(".story-stars .is-lit"),
+          ).map((s) => getComputedStyle(s).animationDelay),
+        };
+      });
+      for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
+      expect(board.delays).toEqual(["0.25s", "0.4s"]);
       expect(
         await layoutProblems(page, {
           phone: size.phone,
@@ -259,6 +300,30 @@ for (const lang of ["es", "vi"] as const)
     expect(errors).toEqual([]);
     await page.close();
   });
+
+test("Reduce motion shows the stars won at once", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openStage(page, SIZES[0]!, "es", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await tell(page, {
+    stageId: "c1-t2",
+    encore: false,
+    status: "saved",
+    stars: 0b011,
+    seconds: 83,
+    recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
+  });
+  await expect(page.locator(".story-stars .is-lit")).toHaveCount(2);
+  expect(
+    await page.evaluate(() =>
+      Array.from(document.querySelectorAll(".story-stars .is-lit")).map(
+        (s) => getComputedStyle(s).animationName,
+      ),
+    ),
+  ).toEqual(["none", "none"]);
+  await page.close();
+});
 
 test("Play again asks for the same stage, after leaving its room", async ({
   browser,

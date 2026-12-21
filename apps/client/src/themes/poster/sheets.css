@@ -14,10 +14,12 @@
 /* ── defeat: an ink sheet, so its words are white ──
    screens.css draws every sheet's title, kicker, score and foot in ink for
    the element-colour sheet of a win; on a defeat's ink sheet that left the
-   title, the score and "Play again" invisible. One class stronger here. */
+   title, the score and "Play again" invisible. One class stronger here.
+   A story stage's results are an ink sheet won or lost (is-dark: the
+   owner, 20 Dec 2026), so they share all of it but the red kicker. */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  .overlay-card.is-defeat
+  .overlay-card:is(.is-defeat, .is-dark)
   > h2,
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
@@ -39,13 +41,13 @@
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  .is-defeat
+  :is(.is-defeat, .is-dark)
   :is(.result-score, .result-score *) {
   color: var(--paper);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  .is-defeat
+  :is(.is-defeat, .is-dark)
   :is(.panel-actions, .rc-foot) {
   border-top-color: var(--ink-3);
 }
@@ -54,13 +56,13 @@
    vanished and left its star alone under the tiles (owner, 16 Dec). */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  .is-defeat
+  :is(.is-defeat, .is-dark)
   .rw-gift {
   color: var(--paper);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  .is-defeat
+  :is(.is-defeat, .is-dark)
   :is(.panel-actions, .rc-foot)
   > :is(p, span, small) {
   color: var(--ui-dim);
@@ -70,7 +72,9 @@
    block with its red shadow. (Painting the button's own background had
    drawn a square in front of the slant.) The kit's .ui-btn.is-primary is
    already that block. */
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .is-defeat {
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.is-defeat, .is-dark) {
   --sheet-cta: var(--gold);
   --sheet-cta-ink: var(--ink);
 }
