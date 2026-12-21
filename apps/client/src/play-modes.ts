@@ -24,7 +24,7 @@ import { esc } from "./ui/components";
 import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
 
 /** What a tap on the mode screen asks for. */
-export type PlayChoice = LobbyMode | "spire" | "room";
+export type PlayChoice = LobbyMode | "spire" | "story" | "room";
 /** The switch at the top: what you play alone, or with your party. */
 export type PlayTab = "solo" | "party";
 /**
@@ -48,6 +48,12 @@ export interface PlayModesOptions {
   last?: LobbyMode;
   /** A Spire zone you haven't opened yet (spire-nudge.ts): New on its tile. */
   spireNew?: boolean;
+  /**
+   * The story mode's tile on Solo (story/world/story-entry.ts
+   * storyShown()): only while story screens are allowed, so no player sees
+   * it while the mode is off.
+   */
+  story?: boolean;
   /** Why a choice can't be picked now ("Lv 5"…), or undefined. */
   blocked(choice: PlayChoice, tab: PlayTab): string | undefined;
   /** `seats`: Roulette in a party of two or three, as its leader chose. */
@@ -198,6 +204,7 @@ const TILE_FIELD: Partial<Record<PlayChoice, string>> = {
   practice: "var(--mode-practice)",
   raid: "var(--mode-raids)",
   spire: "var(--mode-spire)",
+  story: "var(--mode-story)",
   room: "var(--mode-room)",
 };
 function tile(
@@ -290,6 +297,18 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
         ),
         raid(t("hub.modes.raid.solo")),
         spire(t("hub.modes.spire.line")),
+        ...(o.story
+          ? [
+              tile(
+                "story",
+                "trail",
+                t("storymap.kicker"),
+                t("storymap.title"),
+                o,
+                tab,
+              ),
+            ]
+          : []),
       ],
       true,
     )}`;

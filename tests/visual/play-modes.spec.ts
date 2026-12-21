@@ -33,7 +33,11 @@ const SIZES: Size[] = [
 ];
 
 const CARDS = ["quick", "teams", "ffa", "roulette"];
-const TILES = ["bot-easy", "practice", "raid", "spire"];
+// The harness is a development build, where story screens are allowed
+// (apps/client/src/story/story-flag.ts): Solo lists the Story tile last.
+// A production build with STORY_MODE_ON off has no Story tile
+// (tests/unit/story-entry.test.ts).
+const TILES = ["bot-easy", "practice", "raid", "spire", "story"];
 const PARTY_TILES = ["raid", "spire", "room"];
 
 /** Everything on the mode screen, measured. */

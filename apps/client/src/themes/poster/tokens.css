@@ -85,6 +85,11 @@
   --mode-spire: #a98bf0;
   --mode-spire-deep: #5b3fa0;
   --mode-room: #5eead4;
+  /* The story mode (owner, 17 Dec 2026, as the lead relayed: docs/story/
+     04-systems.md, "A color for the mode"): a leaf green near the Nature
+     champions' own, where the story ends. Light, so ink goes on it; it
+     is a field under ink words, where --tx-ok is a word colour on ink. */
+  --mode-story: #a6e06e;
   /* The two sides of a team match, Blue team (team 0) and Red team (team
      1): one colour each wherever a side shows, the court's rings and zones,
      its health bars, the room and the results (owner, 16 Dec 2026: "blue
