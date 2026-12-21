@@ -435,6 +435,24 @@ front-gem glint (`frontGlint`, `risingGlint` in
 `apps/client/src/skins/founder-aura-fx.ts`; `tests/unit/founder-aura.test.ts`
 checks its alpha never jumps between frames).
 
+## Painting scenery: the dens' and the comic's look
+
+Every new or redrawn scene (a den, a comic backdrop, the Plaza, a world
+map, a court's surroundings) is painted the way the Lobby dens and the
+story comic's backdrops are (owner, 21 Dec: "ghi lại cho t phong cách
+thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
+[docs/scenery-style.md](docs/scenery-style.md) before you draw. It covers:
+
+- painted once by a script and shipped as pictures;
+- the thin warm pen;
+- one sun, with shade and hanging things that obey physics, and light kept
+  live;
+- textured materials and haze;
+- no words in a picture;
+- nothing in front of the fighters;
+- composited motion;
+- checking before the owner sees it.
+
 ## Courts have no background ambience
 
 Courts have no background sound (owner, 10 Dec: "bỏ hết mấy cái tiếng
