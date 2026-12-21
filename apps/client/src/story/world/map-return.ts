@@ -24,6 +24,9 @@ export function clearMapOrigin() {
   reopen = undefined;
 }
 
+/** Whether Leave will open a map (a stage the map started). */
+export const hasMapOrigin = () => reopen !== undefined;
+
 /** Open the map the stage came from; false when it came from none. */
 export function returnToStoryMap(fromStage: string): boolean {
   if (!reopen) return false;

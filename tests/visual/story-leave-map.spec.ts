@@ -12,12 +12,20 @@ import {
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+import {
+  nextStop,
+  stopId,
+  trailStops,
+} from "../../apps/client/src/story/world/world-model";
 
 /*
  * A story stage's results, Leave (story/story-results.ts): a stage the
  * world map started goes back to that map (story/world/map-return.ts), on
  * its chapter's trail, its Back still to PLAY; a stage started any other
- * way (the dev tool) leaves to the Lobby as before. The harness's rooms
+ * way (the dev tool) leaves to the Lobby as before. A win's Leave waits on
+ * its sheet until the save ends (the server sends "saving", then "saved"),
+ * so the map shows the new stars and picks the next stop; here the fake
+ * server's saved state (window.__story) is swapped in with its "saved". The harness's rooms
  * stand in for the stage's (as in story-results.spec.ts).
  */
 type Size = {
@@ -33,20 +41,36 @@ const SIZES: Size[] = [
   { name: "1440x900", width: 1440, height: 900 },
 ];
 
+const PLAYED = [
+  { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
+  { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
+  { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
+];
+const CLAIMS = ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"];
+const stateOf = (stages: typeof PLAYED, claims: string[]) =>
+  buildStoryState(
+    { stages, claims },
+    [{ chapter: "c1", released: true }],
+    STORY_CONTENT,
+    STORY_CHAPTERS,
+  );
 /** Part way through chapter 1: Continue plays its fourth stage. */
-const STATE = buildStoryState(
-  {
-    stages: [
-      { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
-      { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
-      { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
-    ],
-    claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
-  },
-  [{ chapter: "c1", released: true }],
-  STORY_CONTENT,
-  STORY_CHAPTERS,
+const STATE = stateOf(PLAYED, CLAIMS);
+/** After the fourth stage is won with its first star, as the server saves it. */
+const SAVED = stateOf(
+  [
+    ...PLAYED,
+    { id: "c1-t4", stars: 1, bestSeconds: 83, clears: 1, encore: false },
+  ],
+  [...CLAIMS, "stage:c1-t4"],
 );
+/** The stop Continue plays next in a state: the stop the map picks. */
+function nextOf(state: typeof STATE) {
+  const c1 = state.chapters.find((c) => c.id === "c1")!;
+  const next = nextStop(trailStops(STORY_CHAPTERS[0]!, c1));
+  return next ? stopId(next) : null;
+}
+const AFTER_WIN = nextOf(SAVED)!;
 
 /** The Lobby, with a story state to load and a room the stage takes. */
 async function start(page: Page, size: Size) {
@@ -83,18 +107,38 @@ async function playFromMap(page: Page) {
   return stage!;
 }
 
-/** The fight won: its story results on the overlay. */
-async function finish(page: Page) {
-  await page.evaluate(() => {
+/** The fight over (won, or lost to a bot): its story results on the overlay. */
+async function finish(page: Page, won = true) {
+  await page.evaluate((won) => {
     const w = window as any;
     w.__snap.phase = "finished";
-    w.__snap.winner = "me";
+    w.__snap.winner = won ? "me" : "bot";
     w.__push();
-  });
+  }, won);
   await expect(page.locator("#arena-overlay .story-sheet")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await settle(page);
 }
+
+/** The server's `story-result` for this room (story-finish.ts). */
+const tell = (page: Page, result: unknown) =>
+  page.evaluate((r) => (window as any).__sock.fire("story-result", r), result);
+const won4 = (status: "saving" | "saved") => ({
+  stageId: "c1-t4",
+  encore: false,
+  status,
+  stars: 1,
+  seconds: 83,
+  ...(status === "saved"
+    ? { recorded: { stars: 1, added: 1, encore: false, paid: [] } }
+    : {}),
+});
+
+/** Stars lit on a stop of the trail. */
+const litOn = (page: Page, stop: string) =>
+  page
+    .locator(`.wm-screen .wm-stop[data-wm-stop="${stop}"] .wm-star.is-lit`)
+    .count();
 
 /** Leave's fill, resolved through a canvas (Poster's colours can be oklch). */
 const leaveFill = (page: Page) =>
@@ -117,6 +161,7 @@ for (const size of SIZES)
     const stage = await playFromMap(page);
     expect(stage).toBe("c1-t4");
     await finish(page);
+    await tell(page, won4("saving"));
     // Leave stays red: leaving.
     const [r, g, b] = await leaveFill(page);
     expect(r).toBeGreaterThan(150);
@@ -125,6 +170,14 @@ for (const size of SIZES)
 
     await page.locator("#story-leave").click();
     const map = page.locator(".wm-screen");
+    // Still saving: Leave waits on the sheet, so the map can't read the
+    // stars from before the save.
+    await page.waitForTimeout(400);
+    await expect(map).toHaveCount(0);
+    await expect(page.locator("#arena-overlay .story-sheet")).toBeVisible();
+    // The save lands: the server's state has the stage, then "saved".
+    await page.evaluate((saved) => ((window as any).__story = saved), SAVED);
+    await tell(page, won4("saved"));
     // Out of the room first, then the map, on chapter 1's trail.
     await expect(map.locator('[data-wm-place="trail"]')).toBeVisible();
     expect(
@@ -133,11 +186,14 @@ for (const size of SIZES)
       ),
     ).toBe(false);
     await expect(map.locator(".wm-card .wm-kick")).toContainText("1");
-    // The stop picked is the next to play (Continue's), with its Play.
+    // The stop picked is the next to play (Continue's), not the one just
+    // won, which shows its new star.
+    expect(AFTER_WIN).not.toBe("c1-t4");
     await expect(map.locator(".wm-stop.is-picked")).toHaveAttribute(
       "data-wm-stop",
-      "c1-t4",
+      AFTER_WIN,
     );
+    expect(await litOn(page, "c1-t4")).toBe(1);
     await expect(map.locator("[data-wm-play]")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await settle(page);
@@ -158,6 +214,34 @@ for (const size of SIZES)
     expect(errors).toEqual([]);
     await page.close();
   });
+
+test("after a loss, Leave goes to the map with the same stage picked", async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  const errors = await start(page, SIZES[0]!);
+  expect(await playFromMap(page)).toBe("c1-t4");
+  await finish(page, false);
+  await tell(page, {
+    stageId: "c1-t4",
+    encore: false,
+    status: "lost",
+    stars: 0,
+    seconds: 40,
+  });
+  await page.locator("#story-leave").click();
+  const map = page.locator(".wm-screen");
+  await expect(map.locator('[data-wm-place="trail"]')).toBeVisible();
+  await expect(map.locator(".wm-stop.is-picked")).toHaveAttribute(
+    "data-wm-stop",
+    "c1-t4",
+  );
+  expect(await litOn(page, "c1-t4")).toBe(0);
+  await settle(page);
+  await snap(page, info, "story-leave-map-after-loss-667x375");
+  expect(errors).toEqual([]);
+  await page.close();
+});
 
 test("a stage not started from the map leaves to the Lobby", async ({
   browser,
