@@ -180,3 +180,11 @@ it("reports the screen's refresh even when frames miss it", () => {
   expect(screenHz(cap)).toBeGreaterThanOrEqual(86);
   expect(screenHz(cap)).toBeLessThanOrEqual(92);
 });
+
+it("never halves a 60 or 120 Hz screen, however often it misses", () => {
+  // iPhones (60 Hz in Safari, 120 Hz held to 60) keep their pace: half of
+  // 60 would be 30 fps.
+  expect(new Set(pacedGaps(60, 3).gaps).has(1)).toBe(true);
+  expect(pacedGaps(60, 3).cap.halved).toBe(false);
+  expect(pacedGaps(120, 3).cap.halved).toBe(false);
+});
