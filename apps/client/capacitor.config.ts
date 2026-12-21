@@ -20,6 +20,23 @@ const config: CapacitorConfig = {
     scrollEnabled: false,
     backgroundColor: "#0b1020",
   },
+  // The Android app (docs/android-app.md). Its pages load from
+  // https://localhost (Capacitor's default Android scheme), an origin the
+  // game server accepts like capacitor://localhost.
+  android: {
+    backgroundColor: "#0b1020",
+    // Every plugin but the store's: the Android app sells nothing until
+    // Google Play Billing is set up for the Founder pack (owner first), so
+    // Play Billing isn't even in the build (no BILLING permission).
+    // tests/unit/android-app.test.ts keeps this list in step with
+    // package.json.
+    includePlugins: [
+      "@capacitor/app",
+      "@capacitor/device",
+      "@capacitor/haptics",
+      "@capacitor/status-bar",
+    ],
+  },
   // No `plugins.SystemBars.hidden`: besides the status bar (Info.plist and
   // native.ts already hide it), it auto-hides the home bar, and with the home
   // bar auto-hidden iOS drops ArenaViewController's edge-swipe deferral, so

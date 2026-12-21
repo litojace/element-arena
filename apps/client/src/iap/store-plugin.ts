@@ -1,7 +1,9 @@
 /**
  * The phone's store, through @capgo/native-purchases (docs/iap-research.md
- * §1): StoreKit 2 on iPhone, Play Billing on Android. Only the app has it;
- * the browser and the PWA sell nothing. Transactions are never finished by
+ * §1): StoreKit 2 on iPhone. Only the iPhone app has it (storeSellsHere):
+ * the browser, the PWA and, until Google Play Billing is set up with the
+ * owner, the Android app sell nothing (docs/android-app.md, "Purchases").
+ * The Play Billing paths below stay for that day. Transactions are never finished by
  * the plugin itself (capacitor.config.ts, autoFinishTransactions: false):
  * the game finishes one only after the server has granted it.
  *
@@ -10,6 +12,7 @@
  */
 import { Capacitor } from "@capacitor/core";
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
+import { storeSellsHere } from "../native-app/app-platform";
 
 /** What the server needs to check one purchase. */
 export type StoreReceipt =
@@ -80,7 +83,8 @@ let plugin: Promise<StorePlugin | null> | undefined;
 /** The store, or null where nothing can be bought. */
 export function storePlugin(): Promise<StorePlugin | null> {
   if (window.__storeFake) return Promise.resolve(window.__storeFake);
-  if (!Capacitor.isNativePlatform()) return Promise.resolve(null);
+  if (!Capacitor.isNativePlatform() || !storeSellsHere(Capacitor.getPlatform()))
+    return Promise.resolve(null);
   return (plugin ??= import("@capgo/native-purchases")
     .then(({ NativePurchases, PURCHASE_TYPE }): StorePlugin => {
       const platform = Capacitor.getPlatform();
