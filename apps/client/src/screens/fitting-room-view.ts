@@ -82,6 +82,7 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stagePicture } from "../art/stage-picture";
+import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
@@ -704,12 +705,12 @@ function pictureOf(id: string, view: FitView, d: FitData, scope: string) {
   );
 }
 /**
- * A still of a fighter in a look, framed like the live rig: one picture in
- * its box once drawn (art/stage-picture.ts). Inline, its ~270 elements, two
- * copies at Low (the look and the original to compare), were styled with
- * the Shop's and the Wardrobe's every open and close, and again when the
- * rig hid them. The stage hides the whole still under its rig, so the
- * picture serves at every level.
+ * A still of a fighter in a look, framed like the live rig. At Low, where
+ * it is all the stage shows, one picture in its box once drawn
+ * (art/stage-picture.ts): inline, its ~270 elements, two copies (the look
+ * and the original to compare), were styled with the Shop's and the
+ * Wardrobe's every open and close. Above Low the live rig soon covers it
+ * and it stays inline, as the stages' still does (fighter-selection.ts).
  */
 function stillFighter(
   champion: CharacterId,
@@ -730,6 +731,7 @@ function stillFighter(
     ).replace("<svg ", '<svg aria-hidden="true" '),
     scope,
   );
+  if (!lowGraphics()) return svg;
   return stagePicture(
     `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
     svg,
