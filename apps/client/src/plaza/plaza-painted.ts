@@ -14,6 +14,7 @@
 import { GFX, type Sprite } from "../hub-art/gfx";
 import { canvas2d } from "../app/canvas2d";
 import { GH, GM, GW } from "./plaza-scene-layout";
+import { pictureLoader } from "./picture-loader";
 import { paintGroundWords } from "./plaza-ground-words";
 import type { MapWidth } from "./plaza-map";
 import manifest from "./painted/manifest.json";
@@ -45,19 +46,11 @@ let ground: HTMLImageElement | null = null;
 const maps = new Map<number, HTMLImageElement>();
 let ready: Promise<void> | undefined;
 
-/** A picture, loaded and decoded; null if it can't be. */
+const load = pictureLoader();
+/** A painted picture by its file name; null if it can't be loaded. */
 async function picture(file: string): Promise<HTMLImageElement | null> {
   const url = urlOf(file);
-  if (!url) return null;
-  const img = new Image();
-  img.decoding = "async";
-  img.src = url;
-  try {
-    await img.decode();
-    return img;
-  } catch {
-    return null;
-  }
+  return url ? load(url) : null;
 }
 
 /**

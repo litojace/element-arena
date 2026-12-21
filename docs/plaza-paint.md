@@ -124,6 +124,12 @@ page cost a phone seconds).
   A painted sprite is a canvas made from its picture, as a drawn one was,
   so memory in the Plaza is about the same as before.
 
+The game loads them with `plaza/picture-loader.ts`: every file is fetched at
+once, but only six are decoded at a time, since the Lobby warms the Plaza
+behind whatever screen is open. A picture that loaded is kept even if its
+`decode()` was refused (it is decoded when first drawn), and a file that
+can't be loaded is named in the console.
+
 ## What a frame and the tap cost
 
 - **The map's pictures** (the board by the square, 264 px; the map dialog,
