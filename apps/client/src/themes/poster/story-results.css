@@ -43,50 +43,63 @@
 :root[data-ui="poster"] .story-sheet .story-star-glint {
   display: none;
 }
-/* A star won: --star (tokens.css), an ink edge and a cream glint. */
-:root[data-ui="poster"]
-  .story-sheet
-  :is(.story-stars .is-lit, .story-goals .is-met .story-goal-star)
-  .story-star-body {
+/* A star won: --star (tokens.css), an ink edge and a cream glint, laid
+   over its empty slot (story-results.ts, WON_STAR). */
+:root[data-ui="poster"] .story-sheet svg.story-star-won {
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-star-won .story-star-body {
   fill: var(--star);
   stroke: var(--ink);
   stroke-opacity: 1;
 }
-:root[data-ui="poster"]
-  .story-sheet
-  :is(.story-stars .is-lit, .story-goals .is-met .story-goal-star)
-  .story-star-glint {
+:root[data-ui="poster"] .story-sheet .story-star-won .story-star-glint {
   display: inline;
   fill: var(--paper);
   opacity: 0.9;
 }
 
-/* Each star won comes in on its own beat, 150 ms apart: a fade and a
-   small grow (CLAUDE.md, "Effects fade in and out"). Reduce motion shows
-   them at once. */
-@keyframes story-star-in {
-  from {
-    opacity: 0;
-    transform: scale(0.55);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+/* The stars' reveal (story/star-reveal.ts): each star won pops in with a
+   ring of its colour, its goal's row lights and fades, and all three give
+   the row one glow. These are its parts at rest: the ring and the lights
+   clear (opacity 0); the reveal's Web Animations bring them in and take
+   them out, and Reduce motion never starts them. */
+:root[data-ui="poster"] .story-sheet .story-stars {
+  position: relative;
+  isolation: isolate;
 }
-:root[data-ui="poster"] .story-sheet .story-stars .is-lit {
-  animation: story-star-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
-  animation-delay: calc(250ms + var(--i, 0) * 150ms);
+:root[data-ui="poster"] .story-sheet .story-stars i {
+  position: relative;
 }
-:root[data-ui="poster"]:where([data-motion="reduced"])
-  .story-sheet
-  .story-stars
-  .is-lit {
-  animation: none;
+:root[data-ui="poster"] .story-sheet .story-star-ring {
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--star);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-sheet .story-stars-glow {
+  position: absolute;
+  inset: -12px -28px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--star) 45%, transparent),
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-sheet .story-goal-glow {
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--star) 20%, transparent);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* The goals not met, in the quieter cream. */
@@ -104,6 +117,8 @@
   max-width: 100%;
 }
 :root[data-ui="poster"] .story-sheet .story-goals li {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -114,6 +129,7 @@
   font-weight: 700;
 }
 :root[data-ui="poster"] .story-sheet .story-goal-star {
+  position: relative;
   flex: 0 0 22px;
   width: 22px;
   height: 22px;

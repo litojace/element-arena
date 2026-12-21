@@ -535,7 +535,11 @@ bindIdentity(sessionDeps);
 bindLeave(sessionDeps);
 // A story stage's results (story/story-results.ts): its buttons and the
 // server's result for it.
-bindStoryResults({ leave, askStage: askStoryStage });
+bindStoryResults({
+  leave,
+  askStage: askStoryStage,
+  chime: (id) => audio.cue(id),
+});
 listenStoryResults(socket, renderBattle);
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
