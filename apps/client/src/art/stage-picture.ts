@@ -118,7 +118,7 @@ function make(key: string, svg: string, frame: number[]): Picture {
 
 /** The image the box holds. */
 const imageMarkup = (p: Picture) =>
-  `<image href="${p.url}" x="${p.box[0]}" y="${p.box[1]}" width="${p.box[2]}" height="${p.box[3]}" preserveAspectRatio="none"/>`;
+  `<image class="stage-picture" href="${p.url}" x="${p.box[0]}" y="${p.box[1]}" width="${p.box[2]}" height="${p.box[3]}" preserveAspectRatio="none"/>`;
 
 /** The root tag as it is (viewBox, role, label, overflow), holding the image. */
 function pictureMarkup(svg: string, p: Picture) {

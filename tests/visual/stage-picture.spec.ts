@@ -6,7 +6,7 @@ import { openLobby } from "./helpers";
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
 /**
- * A stage's still fighter is one picture in its box once drawn
+ * At Low, a stage's still fighter is one picture in its box once drawn
  * (art/stage-picture.ts), not ~440 inline SVG elements that every screen's
  * open and close styled again (a Moto G Stylus 2025 on Low, 21 Dec 2026):
  * the Lobby's 18 taps of six rail screens, Settings, the profile and PLAY
@@ -87,8 +87,8 @@ test("every fighter's stage art fits inside its picture", async ({ page }) => {
       drawn = 0,
       worst = "";
     for (const [id, skin] of looks) {
-      // Each look drawn once: its first call is the inline drawing (its
-      // picture is made meanwhile).
+      // The drawing as inline (each look asked for once: a picture, where
+      // one is made, comes only from a later call).
       let svg: string = sel.fighterStageArt(id, "check", skin, {});
       if (!svg.startsWith("<svg")) continue;
       const [x, y, w, h] = svg

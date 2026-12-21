@@ -14,6 +14,7 @@ import {
 } from "./fighter-art";
 import { STAGE_FLOOR_Y } from "./ground";
 import { stagePicture } from "./art/stage-picture";
+import { lowGraphics } from "./graphics-quality";
 import { CREATURE_VIEWBOX } from "./creature-design";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
 /** Your equipped Shop skins, shown on the roster cards and detail art. */
@@ -72,8 +73,12 @@ export function fighterStageArt(
   const svg = art(id, true, scope, skin, look)
     .split(`viewBox="${CREATURE_VIEWBOX}"`)
     .join(`viewBox="${liftedViewBox(RIG_FRAME, stageLift(id, floor))}"`);
-  // One picture in the same box once drawn (art/stage-picture.ts): inline,
+  // At Low, where the still is all a stage shows (no live rig over it),
+  // one picture in the same box once drawn (art/stage-picture.ts): inline,
   // its ~440 elements were styled again on every screen's open and close.
+  // Above Low the live rig draws the fighter and the still's own parts
+  // step aside by class (style.css, lobby.css), its shadow staying: inline.
+  if (!lowGraphics()) return svg;
   return stagePicture(
     `${id} ${JSON.stringify(skin ?? null)} ${JSON.stringify(look ?? {})} ${floor}`,
     svg,
