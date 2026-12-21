@@ -79,7 +79,13 @@ export function mountTrail(
         measured = true;
         const at = Math.max(0, ids.indexOf(o.picked ?? ""));
         pan.jump(
-          centredOffset(layout.spots[at]?.[0] ?? 0, h, pan.viewW, layout.width),
+          centredOffset(
+            layout.spots[at]?.[0] ?? 0,
+            h,
+            pan.viewW,
+            layout.width,
+            pan.fullW,
+          ),
         );
         // The painting shows once decoded (never ink before it), then the
         // news plays.
@@ -93,7 +99,7 @@ export function mountTrail(
   );
   pan.onMove = (x) => {
     const worldW = layout.width * height;
-    const next = `${x < -1 ? "l" : ""}${x > pan.viewW - worldW + 1 ? "r" : ""}`;
+    const next = `${x < -1 ? "l" : ""}${x > pan.fullW - worldW + 1 ? "r" : ""}`;
     if (next === edges) return;
     edges = next;
     root.classList.toggle("can-left", next.includes("l"));
@@ -115,7 +121,13 @@ export function mountTrail(
     const x = layout.spots[i][0] * height + pan.offset;
     if (x > 40 && x < pan.viewW - 40) return;
     void pan.glide(
-      centredOffset(layout.spots[i][0], height, pan.viewW, layout.width),
+      centredOffset(
+        layout.spots[i][0],
+        height,
+        pan.viewW,
+        layout.width,
+        pan.fullW,
+      ),
       320,
     );
   };

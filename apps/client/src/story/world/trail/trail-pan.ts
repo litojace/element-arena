@@ -28,6 +28,8 @@ export interface TrailPan {
   /** The width of the view the player sees, as last measured: the view
    *  less what floats over its right side (the card). */
   readonly viewW: number;
+  /** The whole view's width, cover included. */
+  readonly fullW: number;
   /** How much of the view's right side something covers, in pixels. */
   setCover(px: number): void;
   /** Set the world's width in pixels (after a measure). */
@@ -60,7 +62,9 @@ export function trailPan(
   let frame = 0;
   let glideDone: (() => void) | null = null;
 
-  const least = () => Math.min(0, viewW - cover - worldW);
+  // The world's end may pass under what covers the view's right side: the
+  // painting runs on past the last stop (trail-layout.ts TRAIL_PAD_END).
+  const least = () => Math.min(0, viewW - worldW);
   const clamp = (x: number) => Math.max(least(), Math.min(0, x));
   /** A pull past an end shows only part of itself. */
   const soft = (x: number) => {
@@ -204,6 +208,9 @@ export function trailPan(
     },
     get viewW() {
       return viewW - cover;
+    },
+    get fullW() {
+      return viewW;
     },
     setCover(px) {
       cover = Math.max(0, Math.min(viewW * 0.7, px));

@@ -14,7 +14,12 @@ import {
 } from "../../../../comic/scenery/paint/brush";
 import { VALE } from "../../../../comic/scenery/paint/palette";
 import { coliseum as farColiseum } from "../../../../comic/scenery/paint/vale-land";
-import { bush, rock } from "../../../../comic/scenery/paint/vale-props";
+import {
+  bush,
+  pineShade,
+  pineTree,
+  rock,
+} from "../../../../comic/scenery/paint/vale-props";
 import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
 import {
   STOP_CLEAR,
@@ -250,6 +255,18 @@ export const coliseumScene: ScenePainter = {
     c.restore();
   },
   front(c, s) {
+    // Past the Coliseum, under the card: pines and fallen rock, so the
+    // painting runs on to the trail's end.
+    const far = s.x + 700;
+    for (const [dx, h, seed] of [
+      [0, 190, 97],
+      [70, 240, 98],
+      [150, 170, 99],
+    ] as const) {
+      pineShade(c, far + dx, s.roadY(s.x) - 30, h);
+      pineTree(c, far + dx, s.roadY(s.x) - 30, h, seed);
+    }
+    rock(c, far - 80, s.roadY(s.x) + 40, 24, 100);
     rock(c, s.x - STOP_CLEAR - 60, s.roadY(s.x - 160) + 60, 22, 95);
     rock(c, s.x + STOP_CLEAR + 50, s.roadY(s.x + 150) + 56, 16, 96);
   },

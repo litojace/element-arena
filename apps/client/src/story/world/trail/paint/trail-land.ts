@@ -120,6 +120,14 @@ export function paintGround(c: Ctx, frame: TrailFrame) {
       at: { x, y, roadY, seed: 600 + i * 13 },
     };
   });
+  // The land darkens toward the last stop, the Keeper's lair: a warm,
+  // deep shade over the plain from a stop before it to the trail's end.
+  const lair = scenes[scenes.length - 1]?.at.x ?? w;
+  const dusk = c.createLinearGradient(lair - 700, 0, lair + 200, 0);
+  dusk.addColorStop(0, css(VALE.rockDeep, 0));
+  dusk.addColorStop(1, css(VALE.rockDeep, 0.28));
+  c.fillStyle = dusk;
+  c.fillRect(lair - 700, HY, w - (lair - 700), TRAIL_H - HY);
   for (const s of scenes) s.painter.back?.(c, s.at);
   // The road ends at the last stop: the Keeper's door, not the edge.
   road(c, layout.bends.slice(0, -1), w);

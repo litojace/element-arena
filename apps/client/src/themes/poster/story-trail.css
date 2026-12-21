@@ -45,6 +45,9 @@
 @media (min-width: 601px) {
   :root[data-ui="poster"] .wm-body > .wt-view + .wm-card {
     grid-column: 2;
+    /* As tall as what it holds, PLAY under the rewards: over the trail an
+       empty band reads as a hole in the card. */
+    align-self: start;
   }
 }
 :root[data-ui="poster"] .wm-map.wt-view.is-dragging {
@@ -233,6 +236,16 @@
 }
 :root[data-ui="poster"] .wt-view .wm-stop.is-locked .wm-dot img {
   filter: grayscale(0.55) brightness(0.8);
+}
+/* The Keeper's stop: the boss set piece at the trail's end, larger, in its
+   boss's own colour (its region's medallion wears it too), even locked. */
+:root[data-ui="poster"] .wt-view .wm-stop.is-keeper {
+  --dot: clamp(64px, calc(var(--trail-h) * 0.15), 132px);
+  --hero: calc(var(--dot) * 1.08);
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-keeper .wm-dot {
+  --k: inherit;
+  border-width: 5px;
 }
 /* The next stop to play: the trail's hero, larger, ringed in gold (what to
    press), a soft ring breathing out from it, fading in and out. */

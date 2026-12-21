@@ -84,6 +84,7 @@ const centreOn = (s: ArrivalScene, i: number, ms: number) =>
       s.height(),
       s.pan.viewW,
       s.layout.width,
+      s.pan.fullW,
     ),
     ms,
   );
@@ -156,6 +157,7 @@ export async function playArrival(s: ArrivalScene) {
       s.height(),
       s.pan.viewW,
       s.layout.width,
+      s.pan.fullW,
     ),
   );
   await wait(320);

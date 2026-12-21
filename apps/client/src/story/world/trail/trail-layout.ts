@@ -9,8 +9,14 @@
  * measured its box (trail-mount.ts) and CSS turns units into pixels.
  */
 
-/** Room before the first stop and after the last, in heights. */
+/** Room before the first stop, in heights. */
 export const TRAIL_PAD = 0.55;
+/**
+ * Room after the last stop, in heights: more, so the painting runs on
+ * under the stop's card (about 0.6 of a phone's height wide) and the
+ * Keeper's set piece has its room.
+ */
+export const TRAIL_PAD_END = 1.25;
 /** Distance between two stops along x, in heights. */
 export const TRAIL_GAP = 0.5;
 /** How far the trail winds up and down round the middle, as a share. */
@@ -63,7 +69,7 @@ export function trailLayout(n: number): TrailLayout {
     { length: count },
     (_, i) => [TRAIL_PAD + i * TRAIL_GAP, yAt(i)] as const,
   );
-  const width = TRAIL_PAD * 2 + Math.max(0, count - 1) * TRAIL_GAP;
+  const width = TRAIL_PAD + TRAIL_PAD_END + Math.max(0, count - 1) * TRAIL_GAP;
   const points: Point[] = [[0, yAt(-1)], ...spots, [width, yAt(count)]];
   return { width, spots, bends: bendsThrough(points) };
 }
@@ -91,16 +97,19 @@ export function pointOn([a, b, c, d]: RoadBend, t: number): Point {
 
 /**
  * The view's x offset (pixels, ≤ 0) that puts world x `at` (heights) in
- * the middle of a view `viewW` pixels wide, kept inside the world.
+ * the middle of the part of the view the player sees (`viewW` pixels from
+ * its left), kept inside the world, whose end may pass under a card over
+ * the view's right side (`fullW`, the whole view).
  */
 export function centredOffset(
   at: number,
   height: number,
   viewW: number,
   width: number,
+  fullW = viewW,
 ) {
   const worldW = width * height;
-  const least = Math.min(0, viewW - worldW);
+  const least = Math.min(0, fullW - worldW);
   return Math.max(least, Math.min(0, viewW / 2 - at * height));
 }
 

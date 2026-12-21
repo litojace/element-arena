@@ -21,7 +21,7 @@ import { trailPictureUrls } from "./trail-pictures";
 import { trailNow } from "./trail-seen";
 
 /** Parallax rates: the sky and far land drift slower than the ground. */
-export const TRAIL_RATES = { far: 0.45, world: 1 } as const;
+export const TRAIL_RATES = { far: 0.4, world: 1 } as const;
 
 export interface TrailParts {
   stops: readonly TrailStop[];

@@ -218,7 +218,10 @@ function stopMarkup(
     ? `<img src="${RAID_SPLASH[keeper].thumb}" alt="" decoding="async">`
     : `<b>${stop.stage.trail === "side" ? "S" : ""}${stop.n}</b>`;
   const label = stageLabel(stop.stage.id, false);
-  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : `<span class="wm-lock">${menuIcon("lock")}</span>`}</span>${pips(stop.state?.stars ?? 0)}</button>`;
+  // The Keeper's stop wears its boss's own colour (one thing, one colour:
+  // its region's medallion wears it too).
+  const boss = keeper ? `;--k:${RAID_BOSSES[keeper].color}` : "";
+  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : `<span class="wm-lock">${menuIcon("lock")}</span>`}</span>${pips(stop.state?.stars ?? 0)}</button>`;
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */
