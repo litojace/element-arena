@@ -172,6 +172,12 @@ for (const dpr of [2, 3])
       for (const t of bitmaps.slice(1)) {
         expect(t.fit).toBe("contain");
         expect(t.tall).toBeGreaterThanOrEqual(t.needed);
+        // …and at most 1.5× it, or one size step (55 px tall) past it
+        // (skin-thumbnails.ts bakePpu): 265 px bitmaps for 164 at 2×
+        // showed softer than their SVGs on CI (21 Dec 2026).
+        expect(t.tall).toBeLessThanOrEqual(
+          Math.max(t.needed * 1.5, t.needed + 55),
+        );
       }
       const bitmapShot = await page.screenshot({ clip });
       // …with the bitmap's size against the size shown, in device pixels.
