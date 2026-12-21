@@ -109,10 +109,11 @@ export const SCENE_SPECS: Readonly<Record<TrailSceneId, readonly SceneItem[]>> =
       near("rock", 140, 12, 0.85, "scree"),
       near("scree", 175, 30, 1, "scree"),
     ],
-    // The Coliseum Gate: its wall west, a pair of banner posts east flying
+    // The Coliseum Gate: pines west, a pair of banner posts east flying
     // the Coliseum's colours (props/banner-post.ts).
     gate: [
-      far("gateWall", -175, 30, 0.56),
+      far("pine", -185, 20, 0.85, "pines"),
+      far("pine", -130, 70, 0.75, "pines"),
       far("bannerPost", 135, 6, 0.85, "banners"),
       far("bannerPost", 200, 24, 0.85, "banners"),
       near("rock", 150, 12, 0.8),

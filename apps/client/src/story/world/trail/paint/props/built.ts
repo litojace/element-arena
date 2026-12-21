@@ -1,7 +1,7 @@
 /**
  * The built things along the trail, each standing on its foot (x, y) at
  * `k` times its size (trail-props.ts gives the size at 1): the Old
- * Columns, the Coliseum Gate's wall, the Amber Dig's tunnel and
+ * Columns, the Amber Dig's mine and
  * cart, the camp's tents, dummy and fence (the Coliseum: coliseum.ts). Lit
  * from the west, in the Vale's palette.
  */
@@ -112,95 +112,47 @@ export function drum(c: Ctx, s: Stand) {
   ink(c, 2.2);
 }
 
-/** A stretch of the Coliseum's wall with its great gate, shut. */
-export function gateWall(c: Ctx, s: Stand) {
-  const { x, y: foot, k, seed, haze } = s;
-  const w = 210 * k,
-    h = 190 * k;
-  stoneFace(
-    c,
-    [
-      [x - w / 2, foot],
-      [x - w / 2, foot - h],
-      [x + w / 2, foot - h],
-      [x + w / 2, foot],
-    ],
-    { seed, lit: 0.55, course: 18 * k, haze },
-  );
-  const merlons = 6;
-  for (let m = 0; m < merlons; m++) {
-    const bx = x - w / 2 + (m + 0.15) * (w / merlons);
-    stoneFace(
-      c,
-      [
-        [bx, foot - h],
-        [bx, foot - h - 22 * k],
-        [bx + (w / merlons) * 0.62, foot - h - 22 * k],
-        [bx + (w / merlons) * 0.62, foot - h],
-      ],
-      { seed: seed + 1 + m, lit: 0.6, course: 11 * k, haze },
-    );
-  }
-  const aw = 96 * k,
-    ah = 130 * k;
-  const arch = () => {
-    c.beginPath();
-    c.moveTo(x - aw / 2, foot);
-    c.lineTo(x - aw / 2, foot - ah * 0.6);
-    c.arc(x, foot - ah * 0.6, aw / 2, Math.PI, 0);
-    c.lineTo(x + aw / 2, foot);
-    c.closePath();
-  };
-  arch();
-  c.save();
-  c.clip();
-  planks(
-    c,
-    [
-      [x - aw / 2, foot],
-      [x - aw / 2, foot - ah],
-      [x + aw / 2, foot - ah],
-      [x + aw / 2, foot],
-    ],
-    { seed: seed + 9, vertical: true, base: tone(VALE.wood, -0.05), haze },
-  );
-  c.restore();
-  for (const by of [foot - 34 * k, foot - 84 * k]) {
-    c.fillStyle = css(VALE.stoneDeep);
-    c.fillRect(x - aw / 2, by, aw, 6 * k);
-  }
-  c.beginPath();
-  c.moveTo(x, foot);
-  c.lineTo(x, foot - ah + 6);
-  ink(c, 2.6);
-  arch();
-  ink(c, 3.2);
-}
-
-/** The Amber Dig: a low rocky hill, its tunnel mouth, the timber frame. */
+/**
+ * The Amber Dig's mine: a low outcrop of bedded red rock stepping down
+ * in ledges like the canyon's buttes, a timbered mouth cut into its foot,
+ * and the amber they dug heaped on the ground either side of it.
+ */
 export function tunnel(c: Ctx, s: Stand) {
   const { x, y: foot, k, seed, haze } = s;
   const w = 190 * k,
     h = 120 * k;
-  redRock(
-    c,
-    [
-      [x - w / 2, foot],
-      [x - w * 0.42, foot - h * 0.55],
-      [x - w * 0.2, foot - h * 0.92],
-      [x + w * 0.06, foot - h],
-      [x + w * 0.3, foot - h * 0.8],
-      [x + w * 0.47, foot - h * 0.3],
-      [x + w / 2, foot],
-    ],
-    { seed, haze, split: x + w * 0.05 },
-  );
-  const mw = 58 * k,
-    mh = 72 * k;
+  // A stepped profile, as the canyon's buttes: a low west shoulder, the
+  // tall block over the mouth, a ledge, the east shoulder; ragged a little.
+  const PROFILE: readonly (readonly [number, number])[] = [
+    [0, 0.05],
+    [0.07, 0.28],
+    [0.15, 0.36],
+    [0.19, 0.6],
+    [0.3, 0.66],
+    [0.36, 0.95],
+    [0.5, 1],
+    [0.56, 0.9],
+    [0.64, 0.92],
+    [0.69, 0.68],
+    [0.8, 0.62],
+    [0.86, 0.38],
+    [0.94, 0.2],
+    [1, 0.04],
+  ];
+  const pts: [number, number][] = [[x - w / 2, foot]];
+  PROFILE.forEach(([u, rise], i) => {
+    const rag = (fbm(u * 18, i, seed + 3, 2) - 0.5) * 0.08;
+    pts.push([x - w / 2 + u * w, foot - h * Math.max(0.03, rise + rag)]);
+  });
+  pts.push([x + w / 2, foot]);
+  redRock(c, pts, { seed, haze, split: x + w * 0.08 });
+  // The mouth, cut into the foot of the rock.
+  const mw = 50 * k,
+    mh = 62 * k;
   c.beginPath();
   c.moveTo(x - mw / 2, foot);
-  c.lineTo(x - mw / 2, foot - mh * 0.6);
-  c.quadraticCurveTo(x, foot - mh * 1.2, x + mw / 2, foot - mh * 0.6);
+  c.lineTo(x - mw / 2, foot - mh * 0.62);
+  c.quadraticCurveTo(x, foot - mh * 1.15, x + mw / 2, foot - mh * 0.62);
   c.lineTo(x + mw / 2, foot);
   c.closePath();
   const dark = c.createRadialGradient(
@@ -215,13 +167,15 @@ export function tunnel(c: Ctx, s: Stand) {
   dark.addColorStop(1, css(VALE.soilDeep));
   c.fillStyle = dark;
   c.fill();
+  ink(c, 2);
+  // Its timbers: two posts and a lintel.
   for (const fx of [x - mw / 2 - 5 * k, x + mw / 2 - 5 * k])
     planks(
       c,
       [
         [fx, foot],
-        [fx, foot - mh * 0.78],
-        [fx + 10 * k, foot - mh * 0.78],
+        [fx, foot - mh * 0.8],
+        [fx + 10 * k, foot - mh * 0.8],
         [fx + 10 * k, foot],
       ],
       { seed: seed + 3, vertical: true, haze },
@@ -229,15 +183,16 @@ export function tunnel(c: Ctx, s: Stand) {
   planks(
     c,
     [
-      [x - mw / 2 - 12 * k, foot - mh * 0.78 - 11 * k],
-      [x + mw / 2 + 12 * k, foot - mh * 0.78 - 11 * k],
-      [x + mw / 2 + 12 * k, foot - mh * 0.78],
-      [x - mw / 2 - 12 * k, foot - mh * 0.78],
+      [x - mw / 2 - 12 * k, foot - mh * 0.8 - 10 * k],
+      [x + mw / 2 + 12 * k, foot - mh * 0.8 - 10 * k],
+      [x + mw / 2 + 12 * k, foot - mh * 0.8],
+      [x - mw / 2 - 12 * k, foot - mh * 0.8],
     ],
     { seed: seed + 4, haze },
   );
-  amber(c, x - w * 0.3, foot - h * 0.42, 17 * k, seed + 5, haze);
-  amber(c, x + w * 0.3, foot - h * 0.34, 14 * k, seed + 6, haze);
+  // The amber dug out, on the ground beside the mouth.
+  amber(c, x - mw / 2 - 26 * k, foot + 2 * k, 15 * k, seed + 5, haze);
+  amber(c, x + mw / 2 + 24 * k, foot + 3 * k, 12 * k, seed + 6, haze);
 }
 
 /** A mine cart on its short rails, heaped with amber. */

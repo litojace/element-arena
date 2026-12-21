@@ -60,11 +60,13 @@ of a kind overlapping a little, the nearer in front:
   and up to the steps at its gate, east of the stop. The Coliseum is one
   oval building in the same camera, its near wall lower, the far wall and
   its tiers rising behind, lit from the west, banners on the rim.
-- What the view shows ("bỏ luôn phần đồng cỏ ở phía dưới"): the top
-  `TRAIL_SHOWN` (0.82) of the trail's height, the road low in it, so the
-  land in front is a strip just under the lowest stars and the scenes
-  stand in the deep land behind the road. The pictures are painted only
-  that far down. The pan ends with the Keeper in the middle of what shows
+- What the view shows ("bỏ luôn phần đồng cỏ ở phía dưới"): the stops run
+  in one low band, and the view scales the trail so the lowest stop's
+  stars sit `TRAIL_FOOT_GAP` (28 px) above its foot at every size
+  (`fitTrailHeight`, measured from the stops' layout boxes on a resize).
+  The scenes stand in the deep land behind the road. The pictures are
+  painted down to `TRAIL_SHOWN` (0.86) of the height, the most a view
+  shows. The pan ends with the Keeper in the middle of what shows
   (`panReach`), the painting running on under the card.
   `tests/unit/story-trail-layout.test.ts` and `story-trail.spec.ts` hold it.
 
@@ -89,15 +91,15 @@ are decoded, fading in (never ink before the painting).
 
 ## The pictures
 
-| Picture            | Saved at (590 px tall)  | What                                                            |
+| Picture            | Saved at (619 px tall)  | What                                                            |
 | ------------------ | ----------------------- | --------------------------------------------------------------- |
-| `trail-<c>-far`    | 2880 × 590              | sky with the low western sun, far range, red mesas (opaque)     |
-| `trail-<c>-ground` | the trail's width × 590 | hills, plain, every stop's scene, the road, grass along the cut |
+| `trail-<c>-far`    | 2880 × 619              | sky with the low western sun, far range, red mesas (opaque)     |
+| `trail-<c>-ground` | the trail's width × 619 | hills, plain, every stop's scene, the road, grass along the cut |
 
 The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
 its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
-(width × height × 4, not measured in a memory dump): far 6.8 MB, chapter
-1's ground 10.7 MB (eight stages), clouds 4.1 MB (shared with the comic).
+(width × height × 4, not measured in a memory dump): far 7.1 MB, chapter
+1's ground 11.2 MB (eight stages), clouds 4.1 MB (shared with the comic).
 
 ## Adding a chapter
 

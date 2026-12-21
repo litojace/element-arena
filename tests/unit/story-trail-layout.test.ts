@@ -3,7 +3,9 @@
 import { describe, expect, it } from "vitest";
 import {
   centredOffset,
+  fitTrailHeight,
   panReach,
+  TRAIL_FOOT_GAP,
   TRAIL_SHOWN,
   trailLayout,
 } from "../../apps/client/src/story/world/trail/trail-layout";
@@ -11,16 +13,28 @@ import {
 describe("the story trail's layout", () => {
   const layout = trailLayout(12);
 
-  // Owner, 21 Dec: "bỏ luôn phần đồng cỏ ở phía dưới": the view shows the
-  // trail down to just under its lowest stop's stars, no plain below.
-  it("keeps every stop in the shown band, its stars just above the cut", () => {
+  // Owner, 21 Dec: "bỏ luôn phần đồng cỏ ở phía dưới": the view is cut
+  // just under the lowest stop's stars, at every size.
+  it("sits the lowest stop's stars just above the view's foot", () => {
+    for (const [viewH, below] of [
+      [375, 50],
+      [390, 50],
+      [900, 86],
+    ] as const) {
+      const belows = layout.spots.map(() => below);
+      const h = fitTrailHeight(layout, viewH, belows);
+      const lowest = Math.max(
+        ...layout.spots.map(([, y], i) => y * h + belows[i]),
+      );
+      expect(viewH - lowest, `at ${viewH}`).toBeCloseTo(TRAIL_FOOT_GAP);
+      // And the painting still reaches the foot.
+      expect(viewH / h, `at ${viewH}`).toBeLessThanOrEqual(TRAIL_SHOWN);
+    }
+  });
+
+  it("keeps the stops in one band on the plain", () => {
     const ys = layout.spots.map(([, y]) => y);
-    // A phone's hero stop reaches about 0.12 of the trail's height below its
-    // centre with its stars (story-trail.css; story-trail.spec.ts measures).
-    expect(Math.max(...ys) + 0.12).toBeLessThan(TRAIL_SHOWN);
-    // And not much more: the land in front is a strip.
-    expect(TRAIL_SHOWN - Math.max(...ys)).toBeLessThan(0.2);
-    // Below the far land's edge, so every stop stands on the plain.
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(0.05);
     expect(Math.min(...ys)).toBeGreaterThan(0.5);
   });
 

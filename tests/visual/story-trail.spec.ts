@@ -229,8 +229,11 @@ for (const size of SIZES)
         );
         expect(b.top, `${b.id} cut at the top`).toBeGreaterThanOrEqual(view.y);
       }
-      // No empty plain under the lowest stars: at most a tenth of the view.
-      expect(view.y + view.height - lowest).toBeLessThan(view.height * 0.1);
+      // No plain under the lowest stars: they sit just above the foot.
+      expect(view.y + view.height - lowest).toBeGreaterThan(18);
+      expect(view.y + view.height - lowest).toBeLessThan(
+        Math.max(40, view.height * 0.05),
+      );
     });
 
     test("after a win: stars fill, the road draws on, the token hops", async ({

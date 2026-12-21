@@ -29,7 +29,6 @@ export type PropKind =
   | "dummy"
   | "fence"
   | "cliff"
-  | "gateWall"
   | "bannerPost"
   | "coliseum";
 
@@ -71,7 +70,6 @@ export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
   dummy: { w: 60, h: 110 },
   fence: { w: 110, h: 34 },
   cliff: { w: 190, h: 190, landmark: true },
-  gateWall: { w: 210, h: 220, landmark: true },
   bannerPost: { w: 44, h: 200, landmark: true },
   // props/coliseum.ts: the podium's width; from its foot to the banners
   // on the far rim.

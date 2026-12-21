@@ -13,7 +13,12 @@ import { lowGraphics } from "../../../graphics-quality";
 import { reducedMotion } from "../../../reduced-motion";
 import { stopId, type TrailStop } from "../world-model";
 import { playArrival, stageBefore, type ArrivalScene } from "./trail-arrival";
-import { centredOffset, panReach, TRAIL_SHOWN } from "./trail-layout";
+import {
+  centredOffset,
+  fitTrailHeight,
+  panReach,
+  TRAIL_SHOWN,
+} from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
 import { loadTrailPictures } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
@@ -73,10 +78,10 @@ export function mountTrail(
       still,
       onSize(_w, viewH) {
         if (viewH <= 0) return;
-        // The view shows the top TRAIL_SHOWN of the trail's height.
-        const h = viewH / TRAIL_SHOWN;
+        // Scaled so the lowest stop's stars sit just above the view's foot:
+        // measured on a resize only, twice, as the discs grow with it.
+        const h = fitHeight(viewH);
         height = h;
-        root.style.setProperty("--trail-h", `${h}px`);
         pan.setCover(o.cover?.() ?? 0);
         reach = panReach(layout, h, pan.viewW, pan.fullW);
         pan.setWorld(reach);
@@ -102,6 +107,33 @@ export function mountTrail(
       },
     },
   );
+  /**
+   * How far each stop's box (disc and stars) reaches below its spot, in
+   * pixels at the current size: from layout boxes, not the screen, since
+   * a stop's transform eases when its size changes. Its disc is centred
+   * on the spot (story-trail.css).
+   */
+  function belowSpots() {
+    const each = ids.map((id) => {
+      const el = root.querySelector<HTMLElement>(
+        `[data-wm-stop="${CSS.escape(id)}"]`,
+      );
+      const dot = el?.querySelector<HTMLElement>(".wm-dot");
+      if (!el || !dot || !el.offsetHeight) return NaN;
+      return el.offsetHeight - (dot.offsetTop + dot.offsetHeight / 2);
+    });
+    const most = Math.max(0, ...each.filter((b) => !Number.isNaN(b)));
+    return each.map((b) => (Number.isNaN(b) ? most : b));
+  }
+  function fitHeight(viewH: number) {
+    let h = viewH / TRAIL_SHOWN;
+    for (let pass = 0; pass < 2; pass++) {
+      root.style.setProperty("--trail-h", `${h}px`);
+      h = fitTrailHeight(layout, viewH, belowSpots());
+    }
+    root.style.setProperty("--trail-h", `${h}px`);
+    return h;
+  }
   pan.onMove = (x) => {
     const next = `${x < -1 ? "l" : ""}${x > pan.fullW - reach + 1 ? "r" : ""}`;
     if (next === edges) return;

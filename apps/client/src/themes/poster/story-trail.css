@@ -379,7 +379,8 @@
   opacity: 0;
 }
 
-/* ── the left edge: shaded while there is more trail beyond it ── */
+/* ── the left edge: a soft shade while there is more trail beyond it (the
+   scroll-edge hint; no seam or shadow in the painting) ── */
 :root[data-ui="poster"] .wt-edge {
   position: absolute;
   z-index: 4;
@@ -391,7 +392,7 @@
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--ink) 55%, transparent),
+    color-mix(in oklab, var(--ink) 35%, transparent),
     transparent
   );
   transition: opacity 0.25s ease-out;

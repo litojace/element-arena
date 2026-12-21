@@ -33,7 +33,6 @@ import {
   drum,
   dummy,
   fence,
-  gateWall,
   tent,
   tunnel,
   type Stand,
@@ -121,7 +120,6 @@ const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   dummy,
   fence,
   cliff,
-  gateWall,
   bannerPost,
   coliseum,
 };

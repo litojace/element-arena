@@ -20,20 +20,23 @@ export const TRAIL_PAD_END = 1.25;
 /** Distance between two stops along x, in heights. */
 export const TRAIL_GAP = 0.56;
 /**
- * The share of the painted height the view shows, from the top: the land
- * in front of the road is cut just below the lowest stop's stars (owner,
- * 21 Dec: "bỏ luôn phần đồng cỏ ở phía dưới màn hình"). The view's height
- * is this share of the trail's height, so the trail fills it.
+ * How far down the trail is painted, as a share of its height: the most a
+ * view ever shows. The view itself is cut just below the lowest stop's
+ * stars (owner, 21 Dec: "bỏ luôn phần đồng cỏ ở phía dưới màn hình"):
+ * `fitTrailHeight` scales the trail so they sit TRAIL_FOOT_GAP above the
+ * view's foot, at every size.
  */
-export const TRAIL_SHOWN = 0.82;
+export const TRAIL_SHOWN = 0.86;
+/** Pixels between the lowest stop's stars and the view's foot. */
+export const TRAIL_FOOT_GAP = 28;
 /**
  * Where the road winds round, as a share of the height: low in the view,
  * the land behind it deep (the scenes stand there), the land in front a
  * strip.
  */
-const MIDDLE = 0.64;
+const MIDDLE = 0.66;
 /** How far the trail winds up and down round the middle, as a share. */
-const WIND = 0.045;
+const WIND = 0.012;
 /** One wind every this many stops (a slow meander, not a zigzag). */
 const WIND_EVERY = 5.2;
 
@@ -124,6 +127,24 @@ export function centredOffset(
   const worldW = width * height;
   const least = Math.min(0, fullW - worldW);
   return Math.max(least, Math.min(0, viewW / 2 - at * height));
+}
+
+/**
+ * The trail's height in pixels for a view `viewH` tall: as big as puts the
+ * lowest stop's stars TRAIL_FOOT_GAP above the view's foot. `below[i]` is
+ * how far stop i's box (disc and stars) reaches below its spot, measured
+ * at the size before. Never smaller than the painted share covers.
+ */
+export function fitTrailHeight(
+  layout: TrailLayout,
+  viewH: number,
+  below: readonly number[],
+) {
+  let h = Infinity;
+  layout.spots.forEach(([, y], i) => {
+    if (y > 0) h = Math.min(h, (viewH - TRAIL_FOOT_GAP - (below[i] ?? 0)) / y);
+  });
+  return Math.max(viewH / TRAIL_SHOWN, Number.isFinite(h) ? h : 0);
 }
 
 /**
