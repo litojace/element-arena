@@ -1,7 +1,7 @@
 import { perfMode, setPerfMode } from "./battle-perf";
 import { PreviewPerf } from "./preview-perf";
 import { isIOSDevice, largeIPad } from "./render-budget";
-import { watchMainBusy } from "./main-busy";
+import { watchMainBusy } from "./perf/main-busy";
 import {
   AUTO_SLOW_WINDOWS,
   autoLowWhy,

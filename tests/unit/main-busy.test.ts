@@ -3,7 +3,7 @@ import {
   mainBusy,
   mainBusyLine,
   type LongFrame,
-} from "../../apps/client/src/main-busy";
+} from "../../apps/client/src/perf/main-busy";
 
 /** Long frames of `ms` each, back to back over two seconds, with `js` ms of
  *  script and `render` ms of rendering at the end of each. */
