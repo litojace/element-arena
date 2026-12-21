@@ -168,6 +168,16 @@ export const CHAPTER_1_OPENING: Comic = {
     {
       // Panel 3 on its own page.
       id: "burst",
+      // The music comes in with the KRUMP (owner, 21 Dec: "Nhạc từ lúc
+      // KRUMP"); panels 1 and 2 have none, the sour note is the hook. The
+      // duel's song (pvp.m4a), from its strongest early hit at 9.01 s,
+      // 10 ms ahead so its attack lands with the burst (the burst cue's
+      // `at`), and on through 3a until a reply is picked: 144 bpm and
+      // bright where the Lobby's Arena Stance is slowed and warmed, and 3a
+      // leads into a fight. That stretch is the song's softer early part:
+      // at 0.9 of its level in the mix it sits about 4.5 dB under the
+      // Lobby's song, and the KRUMP 12 dB or more over it (PR #1505).
+      song: { theme: "pvp", from: 9.0, at: 300, volume: 0.9 },
       panels: [
         {
           // Panel 3 · wide · low angle · 3.5 s: the road bursts open.

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
-import { MusicLibrary } from "../../apps/client/src/music-files";
+import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
+import { SONG_RISE_TAU } from "../../apps/client/src/song-cue";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
@@ -72,7 +73,7 @@ class FakeAudioContext {
   createBuffer = () => ({ getChannelData: () => new Float32Array(25) });
   decodeAudioData = (data: ArrayBuffer, resolve: (b: unknown) => void) => {
     decodes++;
-    resolve({ theme: new TextDecoder().decode(data) });
+    resolve({ theme: new TextDecoder().decode(data), duration: 180 });
     return undefined;
   };
 }
@@ -187,7 +188,8 @@ it("crossfades theme changes and retires the old music bus", () => {
   allowed = true;
   const audio = quiet();
   audio.start();
-  const old = contexts[0].gains[1];
+  // The theme's own bus, after the music bus and the scene's hold.
+  const old = contexts[0].gains[2];
   audio.setTheme("raid");
   expect(old.gain.setTargetAtTime).toHaveBeenCalledWith(0, 0, 0.25);
   vi.advanceTimersByTime(1850);
@@ -334,4 +336,74 @@ it("doesn't fight WebKit in a loop when a resumed context keeps falling back to 
   const before = ctx.resume.mock.calls.length;
   page.dispatchEvent(new Event("pointerdown"));
   expect(ctx.resume.mock.calls.length).toBeGreaterThan(before);
+});
+
+/** A story comic's song over the held scene song (owner, 21 Dec). */
+it("plays a song a comic cues from its moment, through the music bus, while the scene's song is held", async () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  audio.prepare(["pvp"]);
+  await flush();
+  const ctx = contexts[0];
+  const [musicBus, sceneBus] = ctx.gains;
+  audio.holdMusic(true);
+  // The scene's song fades; the music bus (the slider) stays where it is.
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
+  expect(musicBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(
+    0.5 * 0.5,
+    0,
+    0.08,
+  );
+  ctx.currentTime = 2;
+  expect(audio.cueSong("pvp", 9, 0.63)).toBe(true);
+  const source = ctx.sources.at(-1)! as (typeof ctx.sources)[number] & {
+    loop: boolean;
+  };
+  const level = ctx.gains.at(-1)!;
+  expect(source.buffer?.theme).toContain("pvp");
+  expect(source.loop).toBe(true);
+  expect(source.start).toHaveBeenCalledWith(2, 9);
+  // From silence, on a curve: no cut at the KRUMP.
+  expect(level.gain.setValueAtTime).toHaveBeenCalledWith(0, 2);
+  expect(level.gain.setTargetAtTime).toHaveBeenCalledWith(
+    MUSIC_TRACKS.pvp.gain * 0.63,
+    2,
+    SONG_RISE_TAU,
+  );
+  expect(level.connect).toHaveBeenCalledWith(musicBus);
+  // Out over a second as the scene's song comes back.
+  ctx.currentTime = 6;
+  audio.endSong();
+  audio.holdMusic(false);
+  expect(level.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 7);
+  expect(source.stop).toHaveBeenCalledWith(7.05);
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 6, 0.3);
+  // Once only.
+  audio.endSong();
+  expect(source.stop).toHaveBeenCalledTimes(1);
+});
+it("cues only a song already decoded: nothing is fetched or decoded when it is due", async () => {
+  allowed = true;
+  const fetched: string[] = [];
+  const audio = new AudioManager();
+  audio.tracks = new MusicLibrary(async (url) => {
+    fetched.push(url);
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  // The raid's song isn't decoded (launch warms the Lobby's, a duel's and
+  // the endings): no song, and none fetched for it.
+  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
+  await flush();
+  expect(fetched.filter((u) => u.includes("raid"))).toEqual([]);
+  expect(played(contexts[0])).not.toContain("raid");
+  // Decoded ahead, it plays; with the music off, it doesn't.
+  audio.prepare(["raid"]);
+  await flush();
+  audio.set("music", 0);
+  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
+  audio.set("music", 0.5);
+  expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
 });

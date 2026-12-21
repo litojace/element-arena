@@ -21,6 +21,7 @@ import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import { motionEnds, panelMs } from "./comic-timing";
 import { ComicCues } from "./comic-cues";
+import { ComicMusic } from "./comic-music";
 import type { ComicAudio } from "./comic-sounds";
 import {
   canStepBack,
@@ -95,6 +96,7 @@ export async function openComic(
 ): Promise<ComicResult> {
   const stage = await ComicStage.open(comic, you);
   const cues = new ComicCues(audio);
+  const music = new ComicMusic(comic, audio);
   const { layer, pages } = buildLayer(comic, stage);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
@@ -113,14 +115,17 @@ export async function openComic(
   let finish!: (result: ComicResult) => void;
   const ended = new Promise<ComicResult>((resolve) => (finish = resolve));
 
-  /** The newest panel plays; the one before goes back to its stills. */
+  /**
+   * The newest panel plays; the one before goes back to its stills. True
+   * when it began just now (not a redraw of the one playing).
+   */
   const playNewest = () => {
     const panel = comic.pages[state.page].panels[state.shown - 1];
     const node =
       pages[state.page].querySelectorAll<HTMLElement>(".sc-panel")[
         state.shown - 1
       ];
-    if (node === playing) return;
+    if (node === playing) return false;
     playing?.classList.remove("is-live", "is-playing");
     playing = node;
     playedAt = performance.now();
@@ -128,6 +133,7 @@ export async function openComic(
     node.classList.add("is-playing");
     stage.play(panel, node, !stage.moving);
     cues.play(panel);
+    return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */
   const scheduleAuto = () => {
@@ -153,6 +159,7 @@ export async function openComic(
       if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     stage.finish();
     cues.stop();
+    music.hurry();
     return true;
   };
   /** Next: finish the playing panel's motion first, then step on. */
@@ -182,7 +189,7 @@ export async function openComic(
       : "";
     layer.dataset.page = page.id;
     layer.dataset.shown = String(state.shown);
-    playNewest();
+    music.follow(state, playNewest());
     scheduleAuto();
   };
   const close = (skipped: boolean) => {
@@ -190,6 +197,7 @@ export async function openComic(
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
     cues.close();
+    music.close();
     stopFitting();
     stage.close();
     layer.remove();

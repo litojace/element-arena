@@ -14,6 +14,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicCue } from "./comic-sounds";
+import type { BackgroundTheme } from "../../music-files";
 
 /** Who stands in a panel: a champion, or "you" (your champion, your skin). */
 export type ComicCast = CharacterId | "you";
@@ -168,6 +169,23 @@ export interface ComicPage {
   replies?: ComicReply[];
   /** Only read after this reply was picked (its id). */
   after?: string;
+  /** A song comes in on this page (comic-music.ts). */
+  song?: ComicSong;
+}
+
+/**
+ * A song under the comic, from a moment on (chapter 1's KRUMP): one of the
+ * owner's recordings (music-files.ts), never a new one. It comes in `at`
+ * ms into its page's first panel and plays on until a reply is picked,
+ * reading goes back before its page, or the comic closes.
+ */
+export interface ComicSong {
+  theme: BackgroundTheme;
+  /** Where in the recording it starts (s): a downbeat that lands on `at`. */
+  from: number;
+  at: number;
+  /** Of the song's level in the mix (MUSIC_TRACKS gain): under the words. */
+  volume: number;
 }
 
 export interface Comic {

@@ -20,7 +20,10 @@ export function panelCues(panel: ComicPanel): [number, ComicCue, number][] {
 export class ComicCues {
   private timers: ReturnType<typeof setTimeout>[] = [];
 
-  /** The song fades out while the comic is open (no bed under it). */
+  /**
+   * The scene's song fades out while the comic is open; the comic's own
+   * comes in only where a page cues it (comic-music.ts).
+   */
   constructor(private readonly audio: ComicAudio | undefined) {
     audio?.holdMusic(true);
   }

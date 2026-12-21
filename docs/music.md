@@ -50,6 +50,12 @@ A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −
 
 A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s.
 
+### A story comic's song
+
+A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays no ambience. A page may cue one of the recordings above from a moment in it (`ComicSong` in `story/comic/comic-types.ts`, played by `comic-music.ts` and `song-cue.ts`), through the music bus, so the Music slider and mute apply. Chapter 1's opening has none under panels 1 and 2, then pvp.m4a from 9.0 s (its strongest early hit, 9.01 s) with the KRUMP, at 0.9 of its level in the mix, until a reply is picked (owner, 21 Dec: "Nhạc từ lúc KRUMP"). It comes in towards its level with a 0.13 s time constant (95% by 0.4 s) and fades out over 1 s as the scene's song comes back; going back before its page fades it too. It plays only if already decoded (the comic asks for it as it opens), so nothing is fetched or decoded when it is due.
+
+Measured (PR #1505, recorded in Chromium at the default sliders): the song's loudest 50 ms under panels 3 and 3a −29.3 dB, its mean −36.0 dB; the KRUMP's loudest 50 ms −15 dB, 14 dB over it. Through a phone's range (300 Hz to 9 kHz) over the stretch it plays (9 to 21 s of the file), it sits about 4.5 dB under the Lobby's song's whole-file average, and about 12 dB under the Lobby's full-band stretch that comes back after the comic.
+
 ### Before the first tap
 
 The audio starts as soon as the browser lets it: `audio.start()` makes and resumes the audio context at launch, and again on the first tap, key or return to the page.

@@ -18,6 +18,7 @@ import {
   pagesOnPath,
   pick,
   showsReplies,
+  songPage,
   startReading,
   stepBack,
   stepOn,
@@ -426,6 +427,9 @@ describe("the comic's sounds", () => {
         unlock: () => {},
         sfx: (call) => call && played.push(call.key),
         holdMusic: (on) => held.push(on),
+        prepare: () => {},
+        cueSong: () => true,
+        endSong: () => {},
       });
       // The song fades out while the comic is open.
       expect(held).toEqual([true]);
@@ -444,6 +448,130 @@ describe("the comic's sounds", () => {
       expect(played).toContain("comic:hum");
       cues.close();
       expect(held).toEqual([true, false]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("the comic's song", () => {
+  // Owner, 21 Dec ("Nhạc từ lúc KRUMP"): no music under panels 1 and 2,
+  // where the sour note is the hook; a song from the burst's KRUMP, under
+  // the burst and the reply, until a reply is picked.
+  const burst = shipped.pages.findIndex((p) => p.id === "burst");
+  const reply = shipped.pages.findIndex((p) => p.id === "reply");
+  it("comes in with the KRUMP, from one of the owner's recordings", async () => {
+    const { MUSIC_TRACKS } = await import("../../apps/client/src/music-files");
+    const song = shipped.pages[burst].song!;
+    const panel = shipped.pages[burst].panels[0];
+    // Only the burst page starts one, and on the burst's own cue.
+    expect(shipped.pages.filter((p) => p.song).map((p) => p.id)).toEqual([
+      "burst",
+    ]);
+    const krump = panel.cues!.find((c) => c.cue === "burst")!;
+    expect(song.at).toBe(krump.at);
+    // The KRUMP's letters come in within 0.15 s of it.
+    expect(panel.sounds![0].text).toBe("KRUMP!");
+    expect((panel.sounds![0].at ?? 0) - song.at).toBeLessThanOrEqual(150);
+    // A recording the game ships (no new song), never over its level in
+    // the mix (the Lobby's and a duel's are levelled to each other).
+    expect(MUSIC_TRACKS[song.theme]).toBeDefined();
+    expect(song.volume).toBeGreaterThan(0.5);
+    expect(song.volume).toBeLessThanOrEqual(1);
+  });
+  it("plays from the burst through the reply, and ends on a pick or a step back", () => {
+    let s = startReading();
+    const seen: (string | undefined)[] = [];
+    while (!waitsForReply(shipped, s)) {
+      seen.push(songPage(shipped, s)?.id);
+      s = stepOn(shipped, s);
+    }
+    seen.push(songPage(shipped, s)?.id);
+    // road, wake: none; burst, reply: the burst's.
+    expect(seen).toEqual([undefined, undefined, "burst", "burst"]);
+    expect(s.page).toBe(reply);
+    // Back to the burst keeps it; back to Terradon ends it.
+    s = stepBack(shipped, s);
+    expect(songPage(shipped, s)?.id).toBe("burst");
+    expect(songPage(shipped, stepBack(shipped, s))).toBeUndefined();
+    s = stepOn(shipped, s);
+    // A pick ends it, either way.
+    for (const r of ["bringIt", "rockOkay"]) {
+      const after = pick(shipped, s, r);
+      expect(songPage(shipped, after)).toBeUndefined();
+      expect(songPage(shipped, stepBack(shipped, after))).toBeUndefined();
+    }
+  });
+  it("starts on its cue, a tap brings it on at once, and every way out fades it", async () => {
+    const { vi } = await import("vitest");
+    const { ComicMusic } =
+      await import("../../apps/client/src/story/comic/comic-music");
+    vi.useFakeTimers();
+    try {
+      const log: string[] = [];
+      const audio = {
+        prepare: (themes: readonly string[]) =>
+          log.push(`prepare ${themes.join()}`),
+        cueSong: (theme: string, from: number) => {
+          log.push(`cue ${theme} ${from}`);
+          return true;
+        },
+        endSong: () => log.push("end"),
+      };
+      const song = shipped.pages[burst].song!;
+      const music = new ComicMusic(shipped, audio);
+      // Asked for as the comic opens: nothing loads at the KRUMP.
+      expect(log).toEqual(["prepare pvp"]);
+      let s = startReading();
+      const walk = () => {
+        while (s.page < burst) {
+          s = stepOn(shipped, s);
+          music.follow(s, true);
+        }
+      };
+      music.follow(s, true);
+      s = stepOn(shipped, s); // panel 2
+      music.follow(s, true);
+      vi.advanceTimersByTime(10_000);
+      expect(log).toEqual(["prepare pvp"]);
+      walk(); // the burst
+      vi.advanceTimersByTime(song.at - 1);
+      expect(log).toEqual(["prepare pvp"]);
+      vi.advanceTimersByTime(1);
+      expect(log).toEqual(["prepare pvp", `cue pvp ${song.from}`]);
+      // Redraws and the reply keep it.
+      music.follow(s, false);
+      s = stepOn(shipped, s);
+      music.follow(s, true);
+      expect(log.filter((l) => l === "end")).toHaveLength(0);
+      // A pick fades it.
+      s = pick(shipped, s, "bringIt");
+      music.follow(s, true);
+      expect(log.at(-1)).toBe("end");
+
+      // Back to panel 2 fades it; on again, it comes in again on its cue.
+      log.length = 0;
+      s = startReading();
+      walk();
+      vi.advanceTimersByTime(song.at);
+      s = stepBack(shipped, s);
+      music.follow(s, true);
+      expect(log).toEqual([`cue pvp ${song.from}`, "end"]);
+      // A tap that finishes the burst's motion brings it on at once.
+      log.length = 0;
+      walk();
+      music.hurry();
+      expect(log).toEqual([`cue pvp ${song.from}`]);
+      // Skip, Auto's end or a close fades it.
+      music.close();
+      expect(log).toEqual([`cue pvp ${song.from}`, "end"]);
+      // Closed before its cue: it never starts.
+      log.length = 0;
+      s = startReading();
+      walk();
+      music.close();
+      vi.advanceTimersByTime(5000);
+      expect(log).toEqual([]);
     } finally {
       vi.useRealTimers();
     }

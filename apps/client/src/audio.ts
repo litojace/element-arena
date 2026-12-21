@@ -13,6 +13,7 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
+import { cueSong, type CuedSong } from "./song-cue";
 import type { CueId } from "./sfx-recipes";
 import {
   cueCall,
@@ -86,6 +87,11 @@ export class AudioManager {
   music = Number(localStorage.getItem("arena-music") ?? MUSIC_DEFAULT);
   effects = Number(localStorage.getItem("arena-effects") ?? 0.6);
   private musicBus?: GainNode;
+  /**
+   * The scene's song on its way to the music bus: held down under a story
+   * comic (holdMusic) while a song the comic cues plays on the bus itself.
+   */
+  private sceneBus?: GainNode;
   private scoreBus?: GainNode;
   /** The theme's recording, while it plays. */
   private recording?: AudioBufferSourceNode;
@@ -175,22 +181,55 @@ export class AudioManager {
   private updateMusicGain(ease = 0.08) {
     if (!this.context || !this.musicBus) return;
     this.musicBus.gain.setTargetAtTime(
-      document.hidden || this.musicHeld ? 0 : musicLevel(this.music) * MIX,
+      document.hidden ? 0 : musicLevel(this.music) * MIX,
       this.context.currentTime,
       ease,
     );
   }
-  /** A screen that plays without the song (a story comic) holds it down. */
+  /** A screen that plays without the scene's song (a story comic) holds it down. */
   private musicHeld = false;
   /**
-   * Fade the song out under a screen that plays without it (a story comic:
-   * no bed under it, docs/story/04-systems.md), over about a second, and
-   * back in when it closes. The slider's level is kept for after.
+   * Fade the scene's song out under a screen that plays without it (a
+   * story comic, docs/story/04-systems.md), over about a second, and back
+   * in when it closes. Only the scene's bus: a song the screen cues
+   * (cueSong) plays on the music bus, the slider's level kept for both.
    */
   holdMusic(held: boolean) {
     if (this.musicHeld === held) return;
     this.musicHeld = held;
-    this.updateMusicGain(0.3);
+    if (this.context && this.sceneBus)
+      this.sceneBus.gain.setTargetAtTime(
+        held ? 0 : 1,
+        this.context.currentTime,
+        0.3,
+      );
+  }
+  /** The song a screen cued over the held scene song (song-cue.ts). */
+  private cued?: CuedSong;
+  /**
+   * Play a decoded recording from `from` seconds into it, `volume` of its
+   * level in the mix, over the held scene song (a story comic's KRUMP).
+   * Only one already decoded: nothing is fetched or decoded here, so it
+   * starts on time or not at all (false).
+   */
+  cueSong(theme: MusicTheme, from: number, volume: number) {
+    const ctx = this.context,
+      buffer = this.tracks.ready(theme);
+    if (!ctx || !this.musicBus || !buffer || this.music <= 0) return false;
+    this.cued?.end(0.05);
+    this.cued = cueSong(
+      ctx,
+      this.musicBus,
+      buffer,
+      from,
+      MUSIC_TRACKS[theme].gain * volume,
+    );
+    return true;
+  }
+  /** The cued song fades out (song-cue.ts, SONG_FALL_S). */
+  endSong() {
+    this.cued?.end();
+    this.cued = undefined;
   }
   setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
@@ -209,7 +248,7 @@ export class AudioManager {
    */
   private begin(attempt = 0) {
     const ctx = this.context;
-    if (!ctx || !this.musicBus) return;
+    if (!ctx || !this.sceneBus) return;
     clearTimeout(this.retry);
     this.retry = undefined;
     const theme = this.theme,
@@ -256,7 +295,7 @@ export class AudioManager {
       rise.setValueAtTime(0, t);
       rise.linearRampToValueAtTime(1, t + 0.12);
     } else rise.setValueAtTime(1, t);
-    this.scoreBus.connect(this.musicBus!);
+    this.scoreBus.connect(this.sceneBus!);
     this.recording = buffer ? this.playRecording(theme, buffer, t) : undefined;
     if (previous) {
       previous.gain.cancelScheduledValues(t);
@@ -366,7 +405,8 @@ export class AudioManager {
     const old = this.context;
     clearTimeout(this.aliveCheck);
     this.context = undefined;
-    this.musicBus = this.scoreBus = this.sfxBus = undefined;
+    this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
+    this.cued = undefined;
     this.recording = undefined;
     this.noise = undefined;
     this.sfxVoices = 0;
@@ -427,12 +467,13 @@ export class AudioManager {
       this.resumeContext(this.context, true);
     if (!this.musicBus) {
       this.musicBus = this.context.createGain();
-      this.musicBus.gain.value = this.musicHeld
-        ? 0
-        : musicLevel(this.music) * MIX;
+      this.musicBus.gain.value = musicLevel(this.music) * MIX;
       this.musicBus.connect(
         limiter(this.context, -14) ?? this.context.destination,
       );
+      this.sceneBus = this.context.createGain();
+      this.sceneBus.gain.value = this.musicHeld ? 0 : 1;
+      this.sceneBus.connect(this.musicBus);
       const length = Math.floor(this.context.sampleRate);
       this.noise = this.context.createBuffer(
         1,

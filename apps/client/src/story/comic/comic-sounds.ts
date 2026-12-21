@@ -10,15 +10,21 @@
  * long, comfortable snore", "a ground burst, then dirt pattering down").
  * The screen adds two of its own, quiet: a page-turn swish when a panel
  * comes in and a soft pop when a bubble does. Every sound rises and falls
- * on its own envelope, so none is cut short; none loops; there is no bed
- * under the comic (CLAUDE.md, "Courts have no background ambience").
+ * on its own envelope, so none is cut short; none loops; there is no
+ * ambience bed under the comic (CLAUDE.md, "Courts have no background
+ * ambience"). Its only music is a song of the owner's from a moment on
+ * (comic-music.ts: chapter 1's, from the KRUMP).
  */
 import type { SfxRecipe } from "../../sfx";
 import type { SoundCall } from "../../battle-sounds";
 import { fromDb } from "../../sfx-recipes";
+import type { ComicMusicAudio } from "./comic-music";
 
-/** What a comic plays through: the game's AudioManager (audio.ts). */
-export interface ComicAudio {
+/**
+ * What a comic plays through: the game's AudioManager (audio.ts), its
+ * song (comic-music.ts) included.
+ */
+export interface ComicAudio extends ComicMusicAudio {
   /** Let a tap start the audio context (a page tap is not a button). */
   unlock(): void;
   sfx(call: SoundCall | null): void;
