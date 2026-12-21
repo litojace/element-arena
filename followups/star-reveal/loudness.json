@@ -1,0 +1,50 @@
+{
+  "ui": {
+    "peakDb": -14.9,
+    "rmsDb": -29.8
+  },
+  "orb": {
+    "peakDb": -17.6,
+    "rmsDb": -32.7
+  },
+  "heal": {
+    "peakDb": -15.3,
+    "rmsDb": -28.7
+  },
+  "ult-ready": {
+    "peakDb": -14.9,
+    "rmsDb": -29.6
+  },
+  "ex-armed": {
+    "peakDb": -13.3,
+    "rmsDb": -29
+  },
+  "count": {
+    "peakDb": -13.5,
+    "rmsDb": -29.3
+  },
+  "go": {
+    "peakDb": -14.3,
+    "rmsDb": -26.5
+  },
+  "star-fly": {
+    "peakDb": -29.1,
+    "rmsDb": -46.1
+  },
+  "star-1": {
+    "peakDb": -17,
+    "rmsDb": -31.6
+  },
+  "star-2": {
+    "peakDb": -16.1,
+    "rmsDb": -31.6
+  },
+  "star-3": {
+    "peakDb": -16.2,
+    "rmsDb": -31.6
+  },
+  "stars-all": {
+    "peakDb": -16.8,
+    "rmsDb": -30.7
+  }
+}
