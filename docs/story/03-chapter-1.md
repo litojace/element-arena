@@ -832,7 +832,7 @@ From [05-rewards.md](05-rewards.md), which has the reasons:
 | All eight amber chips                    | 60        | the page "Amber"                                                                                 |
 | Star chest, 8 stars                      | 80        |                                                                                                  |
 | Star chest, 16 stars                     | 120       | the portrait frame **Stonewool** (Epic)                                                          |
-| Star chest, 20 stars                     | 200       | the chapter's stamp turns gold                                                                   |
+| Star chest, 24 stars                     | 200       | the chapter's stamp turns gold                                                                   |
 | **The chapter, everything done**         | **1,080** | 980 XP, 22 shards, a title, a frame, five Notebook pages                                         |
 | Friendship: Wombolder and Terradon       |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                    |
 
@@ -852,11 +852,10 @@ stage-list form. That is fine:
   remaining stage pays what it did (50, the Keeper 150), so the chapter
   pays about the same per stage played (how long each stage takes is not
   measured yet, below).
-- The star chests keep their coins (80, 120, 200) and roughly the same
-  share of the stars as main's 10/20/30 of 30 (33/67/100%): 8 and 16 of
-  24 (33/67%). The top chest is at 20 (83%), not 24, so it doesn't ask
-  for every star, the Encore-level third stars included (LEAD's point, 21
-  Dec; the 8/16/24 alternative keeps main's 100% exactly; LEAD picks).
+- The star chests keep their coins (80, 120, 200) and the same share of
+  the stars as main's 10/20/30 of 30 (33/67/100%): 8, 16 and 24 of 24.
+  The top chest stays a mastery goal, every star, as it was by design
+  (LEAD's decision, 21 Dec).
 - 1,080 coins is about a fifth of a Legendary skin (5,500), and the
   title, the frame and the stamp only this chapter gives are unchanged.
 - Farming: every amount is paid once per account, ever, as before.
@@ -884,8 +883,7 @@ stages (T1, T2, T4, T5, T6, S2), as the review's reviewer counted. The
 trim below brings it down.
 
 **The trim** (LEAD's OK, 21 Dec) is in this file: T6 and S1 cut, T4's
-foes role Echoes, 14 panels, chests at 8/16/20 (LEAD to confirm 20 or
-24). The stage rows on main (`chapters/c1.ts`) follow once PR #1503
+foes role Echoes, 14 panels, chests at 8/16/24. The stage rows on main (`chapters/c1.ts`) follow once PR #1503
 merges, since one of its tests opens T6; the story tables hold no
 player's rows yet (checked 21 Dec), so no migration is needed.
 
