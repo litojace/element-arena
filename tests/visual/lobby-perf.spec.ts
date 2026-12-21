@@ -57,6 +57,8 @@ test("five taps on Graphics show the frame-rate table over every screen", async 
   await expect(text).toContainText(/ours [\d.]+ ms \(max [\d.]+\)/);
   await expect(text).toContainText(/canvas \d+x\d+ @[\d.]+x tex/);
   await expect(text).toContainText(/dpr \d/);
+  // How busy the main thread is (Chrome's long animation frames).
+  await expect(text).toContainText(/main \d+% busy \(js \d+%, render \d+%\)/);
   // Beside the rail, on the screen, clear of PLAY; touches go through it
   // but for its ×.
   const screen = { x: 0, y: 0, width: 844, height: 390 };
@@ -76,7 +78,9 @@ test("five taps on Graphics show the frame-rate table over every screen", async 
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   await expect(page.locator(".fit-room")).toBeVisible();
   await expect(line).toBeVisible();
-  await expect(text).toContainText(/^page (\d+|\?) Hz\ndpr/);
+  await expect(text).toContainText(
+    /^page (\d+|\?) Hz\nmain \d+% busy[^\n]*\ndpr/,
+  );
   await page.locator(".fit-room .ui-close").first().click();
   // (A closed Shop stays in the page, hidden, for its next open: ui/hub-panel.ts park.)
   await expect(page.locator(".fit-room:not([data-ui-leaving])")).toHaveCount(0);

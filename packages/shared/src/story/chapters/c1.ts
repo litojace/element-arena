@@ -1,8 +1,11 @@
 /**
- * Chapter 1, Stonewool Vale (Earth; the Keeper Cragmuff): its ten stages
- * and three star chests, from docs/story/03-chapter-1.md ("The stages")
- * and docs/story/05-rewards.md ("Each of chapters 1–7"), as on
- * claude/story-design at 5be2191 (18 Dec).
+ * Chapter 1, Stonewool Vale (Earth; the Keeper Cragmuff): its eight
+ * stages and three star chests, from docs/story/03-chapter-1.md ("The
+ * stages") and docs/story/05-rewards.md ("Each of chapters 1–7"), as on
+ * claude/story-design at 6e31355 (21 Dec): the story review's trim cut T6
+ * (the partner's duel) and S1 (the second wave stage), and T4's foes are
+ * role Echoes. The ids of the stages kept stay as they were (a stage's
+ * number on screen is its place on its trail: T7 reads "Stage 6").
  *
  * A draft until chapter 1 ships: no app reports story content yet, so
  * these rows can still change with the design. Once an app build that
@@ -17,8 +20,6 @@ import type { StoryChapter, StoryReward } from "../types.js";
 
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
-/** The partner's stage (T6). */
-const PARTNER: StoryReward = { coins: 70, xp: 100, shards: 2 };
 /** The Keeper (T8). */
 const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
 
@@ -106,9 +107,11 @@ export const CHAPTER_1: StoryChapter = {
       follows: null,
       kind: "teams",
       place: { court: "sandstorm-canyon" },
+      // Role Echoes, not Wombolder again (the trim: Wombolder is a named
+      // foe in 4 of the 8 stages).
       foes: [
-        { champion: "wombolder", level: "easy", echo: true },
-        { champion: "pangrove", level: "easy", echo: true },
+        { role: "front", level: "easy", echo: true },
+        { role: "skirmisher", level: "easy", echo: true },
       ],
       allies: ["terradon"],
       rounds: 2,
@@ -146,24 +149,6 @@ export const CHAPTER_1: StoryChapter = {
       since: 1,
     },
     {
-      id: "c1-t6",
-      trail: "main",
-      follows: null,
-      kind: "duel",
-      place: { court: "crystal-hollow" },
-      foes: [{ champion: "wombolder", level: "normal" }],
-      rounds: 3,
-      goals: [
-        { kind: "clear" },
-        { kind: "round-from-below", health: 0.7 },
-        { kind: "champion-of", ids: ["terradon", "wombolder", "pangrove"] },
-      ],
-      after: ["c1-t5"],
-      encore: "hard",
-      firstClear: PARTNER,
-      since: 1,
-    },
-    {
       id: "c1-t7",
       trail: "main",
       follows: null,
@@ -179,7 +164,7 @@ export const CHAPTER_1: StoryChapter = {
         { kind: "rounds-on-circle" },
         { kind: "under", seconds: 80 },
       ],
-      after: ["c1-t6"],
+      after: ["c1-t5"],
       encore: "hard",
       firstClear: STAGE,
       since: 1,
@@ -200,32 +185,6 @@ export const CHAPTER_1: StoryChapter = {
       after: ["c1-t7"],
       encore: "hard",
       firstClear: KEEPER,
-      since: 1,
-    },
-    {
-      id: "c1-s1",
-      trail: "side",
-      follows: "c1-t2",
-      kind: "waves",
-      place: { spireZone: 1 },
-      // Waves of 1, 1, 2 and 2 (one Echo a wave was won by every bot level
-      // 98–100% of the time, all three stars too: too easy for a stage).
-      foes: [
-        { role: "front", level: "easy", echo: true, wave: 0 },
-        { role: "caster", level: "easy", echo: true, wave: 1 },
-        { role: "front", level: "normal", echo: true, wave: 2 },
-        { role: "caster", level: "normal", echo: true, wave: 2 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 3 },
-        { role: "front", level: "normal", echo: true, wave: 3 },
-      ],
-      goals: [
-        { kind: "clear" },
-        { kind: "no-down" },
-        { kind: "each-wave-under", seconds: 30 },
-      ],
-      after: ["c1-t2"],
-      encore: "hard",
-      firstClear: STAGE,
       since: 1,
     },
     {
@@ -255,8 +214,10 @@ export const CHAPTER_1: StoryChapter = {
     },
   ],
   chests: [
-    { stars: 10, reward: { coins: 80 } },
-    { stars: 20, reward: { coins: 120 } },
-    { stars: 30, reward: { coins: 200 } },
+    // 8, 16 and 24 of the 24 stars: the top chest at every star, as it
+    // was at 30 of 30 before the trim.
+    { stars: 8, reward: { coins: 80 } },
+    { stars: 16, reward: { coins: 120 } },
+    { stars: 24, reward: { coins: 200 } },
   ],
 };

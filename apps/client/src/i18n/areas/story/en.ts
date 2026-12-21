@@ -81,7 +81,8 @@ export const story = {
   "story.goal.teamUltimates":
     "Win a round where everyone on your side lands an ultimate",
   "story.goal.noUltimate": "Win without your ultimate",
-  "story.goal.hazardHits": "Get hit by the hazard {n} times at most",
+  "story.goal.hazardHits.one": "Get hit by the hazard once at most",
+  "story.goal.hazardHits.other": "Get hit by the hazard {n} times at most",
   "story.goal.hazardNone": "Never get hit by the hazard",
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
   "story.goal.pillars": "Bait the charge into {n} pillars",

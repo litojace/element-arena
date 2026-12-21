@@ -220,12 +220,24 @@ export function setupHomeNavigation(menu: HTMLElement, settings: () => void) {
     }
     frame = requestAnimationFrame(poll);
   }
+  // Polled only while a controller is connected (browsers announce one on
+  // its first press). With none, the menus ran this loop at the screen's
+  // refresh for nothing, on every phone: 60 to 120 wakes a second
+  // (21 Dec 2026).
+  let padConnected = !!firstPad();
+  const padChanged = () => {
+    padConnected = !!firstPad();
+    syncLoop();
+  };
+  window.addEventListener("gamepadconnected", padChanged);
+  window.addEventListener("gamepaddisconnected", padChanged);
   function syncLoop() {
     if (frame) {
       cancelAnimationFrame(frame);
       frame = 0;
     }
-    if (menuVisible() && !document.hidden) frame = requestAnimationFrame(poll);
+    if (padConnected && menuVisible() && !document.hidden)
+      frame = requestAnimationFrame(poll);
     else {
       previous.clear();
       lastDirection = 0;

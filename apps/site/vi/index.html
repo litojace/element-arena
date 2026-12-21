@@ -568,10 +568,20 @@
               >Chơi ngay
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
-            <a class="btn btn-ghost" href="#champions" data-not-ios>Tướng</a>
-            <!-- On an iPhone or iPad (site.js), in place of Meet the champions. -->
+            <a
+              class="btn btn-ghost"
+              href="#champions"
+              data-not-ios
+              data-not-android
+              >Tướng</a
+            >
+            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
+                 of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
               >iPhone beta</a
+            >
+            <a class="btn btn-ghost" href="#android-install" data-android hidden
+              >App Android</a
             >
           </div>
         </div>
@@ -4301,16 +4311,28 @@
                 Làm riêng cho điện thoại cầm ngang, nút bấm vừa khít ngón cái.
                 TussleTails cho iPhone đang beta trên TestFlight, ứng dụng của
                 Apple để thử app mới: vào chơi như một app thật rồi kể tụi mình
-                nghe cần sửa gì nha. Android đang tới; trong lúc chờ, cứ chơi
-                ngay trên trình duyệt của điện thoại.
+                nghe cần sửa gì nha. Trên Android thì cài thẳng từ Chrome luôn:
+                không cần store, khỏi phải chờ.
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >Chơi trên trình duyệt</a
               >
-              <a class="btn btn-ghost" href="/iphone/" id="iphone-beta"
+              <a
+                class="btn btn-ghost"
+                href="/iphone/"
+                id="iphone-beta"
+                data-not-android
                 >Tham gia beta iPhone</a
+              >
+              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <a
+                class="btn btn-ghost"
+                href="#android-install"
+                data-android
+                hidden
+                >Cài trên Android</a
               >
             </div>
           </div>
@@ -4377,7 +4399,7 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="Cửa hàng ứng dụng">
+            <ul class="stores" aria-label="Tải game về máy">
               <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
               <li class="store has-icon">
                 <img
@@ -4388,7 +4410,7 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">Beta trên TestFlight</span
+                <span class="store-k">Beta TestFlight</span
                 ><span class="store-n">iPhone</span
                 ><span class="store-d" data-i18n="block"
                   >Cài TestFlight từ App Store, rồi
@@ -4397,11 +4419,23 @@
                   ></span
                 >
               </li>
-              <li class="store">
-                <span class="store-k is-soon">Sắp ra mắt</span
-                ><span class="store-n">Google Play</span
-                ><span class="store-d"
-                  >Điện thoại và máy tính bảng Android</span
+              <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
+                   as a web app (docs/mobile-pwa.md), so two steps, no store. -->
+              <li class="store has-icon" id="android-install">
+                <img
+                  class="store-icon"
+                  src="../icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">Cài từ Chrome</span
+                ><span class="store-n">Android</span
+                ><span class="store-d" data-i18n="block"
+                  >Mở
+                  <a href="https://play.tussletails.com/">game trong Chrome</a>,
+                  chạm menu ba chấm, rồi chọn Cài đặt ứng dụng</span
                 >
               </li>
             </ul>

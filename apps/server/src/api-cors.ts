@@ -16,9 +16,16 @@ export function apiClock(): RequestHandler {
 /** Where the iPhone app's pages come from (Capacitor's iOS scheme). */
 export const NATIVE_APP_ORIGIN = "capacitor://localhost";
 /**
+ * Where the Android app's pages come from (Capacitor's default Android
+ * scheme and host, docs/android-app.md).
+ */
+export const ANDROID_APP_ORIGIN = "https://localhost";
+/** Both apps' origins, always allowed next to CLIENT_ORIGIN. */
+export const NATIVE_APP_ORIGINS = [NATIVE_APP_ORIGIN, ANDROID_APP_ORIGIN];
+/**
  * The other sites allowed to call the API and open the game socket:
  * CLIENT_ORIGIN (one origin, or several separated by commas), plus the
- * iPhone app. Allowing an origin grants nothing by itself: every request
+ * iPhone and Android apps. Allowing an origin grants nothing by itself: every request
  * still needs the player's login token in a header, and no cookies are
  * used, so another page can't act for a player.
  */
@@ -29,7 +36,7 @@ export function clientOrigins(
     .split(",")
     .map((o) => o.trim().replace(/\/+$/, ""))
     .filter(Boolean);
-  return [...new Set([...list, NATIVE_APP_ORIGIN])];
+  return [...new Set([...list, ...NATIVE_APP_ORIGINS])];
 }
 
 /** The static frontend uses bearer tokens, not cross-site cookies. */

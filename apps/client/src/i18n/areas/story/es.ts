@@ -72,7 +72,8 @@ const lines: Lines<typeof story> = {
   "story.goal.teamUltimates":
     "Gana una ronda en la que todo tu lado acierte una definitiva",
   "story.goal.noUltimate": "Gana sin tu definitiva",
-  "story.goal.hazardHits": "Que la trampa te dé {n} veces como mucho",
+  "story.goal.hazardHits.one": "Que la trampa te dé una vez como mucho",
+  "story.goal.hazardHits.other": "Que la trampa te dé {n} veces como mucho",
   "story.goal.hazardNone": "Que la trampa no te dé nunca",
   "story.goal.hazardOnEnemy": "Que la trampa le dé al rival ×{n}",
   "story.goal.pillars": "Atrae la embestida a {n} pilares",
