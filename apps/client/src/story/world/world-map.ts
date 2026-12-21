@@ -32,6 +32,7 @@ import {
 import { worldMarkup, type WorldLeave } from "./world-map-view";
 import { COMIC_BEFORE } from "./world-regions";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
+import { loadTrailPictures } from "./trail/trail-pictures";
 
 export interface WorldMapHooks {
   /** An authorised GET on the game server (accounts.ts `api`). */
@@ -303,6 +304,10 @@ export function openWorldMap(
     offline = loaded.offline;
     cards = regionCards(state, catalog);
     view.region = firstRegion(cards);
+    // Each open chapter's trail pictures, decoded while the world shows.
+    for (const card of cards)
+      if (card.status.kind === "open")
+        void loadTrailPictures(card.status.chapter.id);
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
     render();
   });

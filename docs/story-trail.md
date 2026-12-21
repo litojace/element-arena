@@ -1,0 +1,61 @@
+# Story trail
+
+A chapter's trail on the story map (owner, 21 Dec: "kiểu rộng rộng kéo
+qua lại được", then "mỗi móc sẽ là map + khung cảnh khác nhau tương ứng
+với boss"): a painted landscape a few screens wide behind the whole screen,
+each stop in a scene of its own place along one winding road, the Keeper's
+stop a set piece at the end. The player pans it (drag with momentum, the
+wheel, the arrow keys); the token hops on to the next stop after a win.
+
+## Where things are
+
+- `apps/client/src/story/world/trail/trail-scenes.ts`: which place each
+  stop sits in (data, keyed by stop id).
+- `trail/paint/`: the painters, build-time only. `trail-frame.ts` the
+  chapter's stops and layout in painting units, `trail-land.ts` the far
+  layer and the ground, `trail-road.ts` the road, `scenes/` one painter per
+  place. They borrow the comic's painters and palette
+  (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
+  like the comic's Stonewool Vale: the same light, pen and materials.
+- `trail/painted/`: the WebP pictures and `inputs.json`, their inputs' hash.
+- `trail/trail-pictures.ts`: loads and decodes them in the game.
+- `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
+  `trail-arrival.ts`: the markup, the pan, the win's animation.
+- `themes/poster/story-trail.css`: how it sits and moves.
+
+## Painted when the game is built
+
+```bash
+npx playwright test --config scripts/trail-paint/playwright.config.ts
+```
+
+Run it after changing a trail painter, the layout (`trail-layout.ts`), the
+scenes, a chapter's stages, or a comic painter or den brush they borrow, and
+commit `trail/painted/` in the same change:
+`tests/unit/story-trail-paint.test.ts` fails when the hash is stale.
+`TRAILS=trail-c1-ground` paints one while you work.
+
+The game never paints a trail: the world map starts decoding each open
+chapter's pictures as it opens, and a trail shows only once its pictures
+are decoded, fading in (never ink before the painting).
+
+## The pictures
+
+| Picture            | Saved at (720 px tall)  | What                                                          |
+| ------------------ | ----------------------- | ------------------------------------------------------------- |
+| `trail-<c>-far`    | 2880 × 720              | sky with the low western sun, far range, red mesas (opaque)   |
+| `trail-<c>-ground` | the trail's width × 720 | hills, plain, every stop's scene, the road, grass and flowers |
+
+The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
+its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
+(width × height × 4, not measured in a memory dump): far 8.3 MB, chapter
+1's ground 12.6 MB with ten stages (10.6 MB with eight), clouds 4.1 MB
+(shared with the comic).
+
+## Adding a chapter
+
+Give each of its stops a place in `TRAIL_SCENES`; for a new place, add its
+painter in `trail/paint/scenes/` and its row in `SCENE_PAINTERS`. Then
+paint. A scene keeps to about 230 units each side of its stop (half the
+gap to the next), and nothing stands in front of where a stop or its token
+sits.

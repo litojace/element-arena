@@ -1,9 +1,13 @@
 /**
- * A chapter's wide trail as markup (owner, 21 Dec): a landscape a few
- * screens wide from the chapter's element (trail-scenery.ts), its stops
- * along one winding road, and the player's champion standing at the next
- * stop. The view is a window onto it; trail-mount.ts measures the window,
- * pans the layers (trail-pan.ts) and plays what changed (trail-arrival.ts).
+ * A chapter's wide trail as markup (owner, 21 Dec): its painted landscape
+ * (trail/paint/, shipped as pictures: trail-pictures.ts), each stop in its
+ * own scene along one winding road, and the player's champion standing at
+ * the next stop. The view is a window onto it; trail-mount.ts measures the
+ * window, pans the layers (trail-pan.ts) and plays what changed
+ * (trail-arrival.ts).
+ *
+ * Over the painted road the game draws the dots still ahead and the cream
+ * line walked so far, on the same bends the painter used.
  *
  * Positions are in the trail's own units (trail-layout.ts): `--x` in
  * heights, `--y` a share of the height; CSS multiplies by `--trail-h`.
@@ -12,24 +16,12 @@
 import type { CharacterId } from "../../../../../../packages/shared/src/index";
 import { fighterAvatar } from "../../../fighter-art";
 import { stopId, type TrailStop } from "../world-model";
-import { trailLayout, type TrailLayout } from "./trail-layout";
-import { sceneryFor } from "./trail-scenery";
-import {
-  ambientMarkup,
-  distantMarkup,
-  farMarkup,
-  groundMarkup,
-  nearMarkup,
-} from "./trail-scenery-view";
+import { roadPath, trailLayout, type TrailLayout } from "./trail-layout";
+import { trailPictureUrls } from "./trail-pictures";
 import { trailNow } from "./trail-seen";
 
-/** Parallax rates: the skyline drifts slower, the near strip faster. */
-export const TRAIL_RATES = {
-  haze: 0.2,
-  far: 0.45,
-  world: 1,
-  near: 1.3,
-} as const;
+/** Parallax rates: the sky and far land drift slower than the ground. */
+export const TRAIL_RATES = { far: 0.45, world: 1 } as const;
 
 export interface TrailParts {
   stops: readonly TrailStop[];
@@ -56,10 +48,24 @@ const spotStyle = ([x, y]: readonly [number, number]) =>
 export const layoutOf = (stops: readonly TrailStop[]): TrailLayout =>
   trailLayout(stops.length);
 
+/**
+ * The dots still ahead, and each stretch's walked line (drawn on later),
+ * as far as the last stop: the painted road ends there, at the Keeper.
+ */
+function roadMarks(layout: TrailLayout, walked: number) {
+  const bends = layout.bends.slice(0, -1);
+  const steps = bends
+    .map(
+      (bend, i) =>
+        `<path class="wt-road-walk${i <= walked ? " is-walked" : ""}" data-bend="${i}" pathLength="1" d="${roadPath([bend])}"/>`,
+    )
+    .join("");
+  return `<svg class="wt-road-art" viewBox="0 0 ${Math.round(layout.width * 1000) / 10} 100" preserveAspectRatio="none" aria-hidden="true"><path class="wt-road-ahead" d="${roadPath(bends)}"/>${steps}</svg>`;
+}
+
 export function trailMarkup(p: TrailParts) {
   const layout = layoutOf(p.stops);
-  const s = sceneryFor(p.chapter.element);
-  const seed = p.chapter.order;
+  const pictures = trailPictureUrls(p.chapter.id);
   const walked = trailNow(p.stops, p.token).reach;
   const tokenAt = p.token ? p.stops.indexOf(p.token) : -1;
   const token =
@@ -76,14 +82,15 @@ export function trailMarkup(p: TrailParts) {
       ),
     )
     .join("");
-  const tokens = [
+  const picture = (cls: string, url: string | undefined) =>
+    url
+      ? `<img class="${cls}" src="${url}" alt="" decoding="async" draggable="false">`
+      : "";
+  const style = [
     `--trail-w:${Math.round(layout.width * 1000) / 1000}`,
-    `--trail-land:var(${s.land})`,
-    `--trail-grow:var(${s.growth})`,
-    `--trail-water:var(${s.water})`,
-    `--trail-light:var(${s.light})`,
+    `--trail-land:var(--el-${p.chapter.element.toLowerCase()})`,
   ].join(";");
-  return `<div class="wm-map is-trail wt-view" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${tokens}"><div class="wt-sky" aria-hidden="true"><i class="wt-sun"></i></div><div class="wt-layer wt-haze" aria-hidden="true">${distantMarkup(s, layout.width, seed)}</div><div class="wt-layer wt-far" aria-hidden="true">${farMarkup(s, layout, seed)}</div><div class="wt-layer wt-world">${groundMarkup(layout, s, seed, walked)}<div class="wt-amb-set" aria-hidden="true">${ambientMarkup(layout, s, seed)}</div>${stops}${token}</div><div class="wt-layer wt-near" aria-hidden="true">${nearMarkup(layout, s, seed)}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;
+  return `<div class="wm-map is-trail wt-view is-loading" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${style}"><div class="wt-layer wt-far" aria-hidden="true">${picture("wt-far-pic", pictures?.far)}${picture("wt-clouds", pictures?.clouds)}${picture("wt-birds", pictures?.birds)}</div><div class="wt-layer wt-world">${picture("wt-ground-pic", pictures?.ground)}${roadMarks(layout, walked)}${stops}${token}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;
 }
 
 /** The style a stop's button takes for its spot. */

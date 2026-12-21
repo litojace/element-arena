@@ -5,8 +5,9 @@
  * stop in view, and plays what changed since the last look
  * (trail-arrival.ts, trail-seen.ts).
  *
- * The ambient motion (clouds, swaying grass) is CSS on the trail's own
- * boxes; `is-still` stops it on Low graphics and with Reduce motion.
+ * The ambient motion (drifting clouds, birds gliding by) is CSS on the
+ * trail's own pictures; `is-still` stops it on Low graphics and with
+ * Reduce motion. The trail shows only once its pictures are decoded.
  */
 import { lowGraphics } from "../../../graphics-quality";
 import { reducedMotion } from "../../../reduced-motion";
@@ -14,6 +15,7 @@ import { stopId, type TrailStop } from "../world-model";
 import { playArrival, stageBefore, type ArrivalScene } from "./trail-arrival";
 import { centredOffset } from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
+import { loadTrailPictures } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
 import { layoutOf, TRAIL_RATES } from "./trail-view";
 
@@ -53,6 +55,7 @@ export function mountTrail(
   writeSeen(o.chapter, now);
   const tokenTo = o.token ? o.stops.indexOf(o.token) : -1;
 
+  const pictures = loadTrailPictures(o.chapter);
   let settle!: () => void;
   const settled = new Promise<void>((r) => (settle = r)).then(() => {
     root.dataset.settled = "";
@@ -61,10 +64,8 @@ export function mountTrail(
   const pan: TrailPan = trailPan(
     root,
     [
-      { el: layer(".wt-haze"), rate: TRAIL_RATES.haze },
       { el: layer(".wt-far"), rate: TRAIL_RATES.far },
       { el: layer(".wt-world"), rate: TRAIL_RATES.world },
-      { el: layer(".wt-near"), rate: TRAIL_RATES.near },
     ],
     {
       still,
@@ -76,19 +77,17 @@ export function mountTrail(
         pan.setCover(o.cover?.() ?? 0);
         if (measured) return;
         measured = true;
-        if (scene) void playArrival(scene).finally(settle);
-        else {
-          const at = Math.max(0, ids.indexOf(o.picked ?? ""));
-          pan.jump(
-            centredOffset(
-              layout.spots[at]?.[0] ?? 0,
-              h,
-              pan.viewW,
-              layout.width,
-            ),
-          );
-          settle();
-        }
+        const at = Math.max(0, ids.indexOf(o.picked ?? ""));
+        pan.jump(
+          centredOffset(layout.spots[at]?.[0] ?? 0, h, pan.viewW, layout.width),
+        );
+        // The painting shows once decoded (never ink before it), then the
+        // news plays.
+        void pictures.then(() => {
+          root.classList.remove("is-loading");
+          if (scene) void playArrival(scene).finally(settle);
+          else settle();
+        });
       },
     },
   );
