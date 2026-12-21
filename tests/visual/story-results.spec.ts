@@ -441,3 +441,74 @@ test("Play again asks for the same stage, after leaving its room", async ({
   expect(asked).toMatchObject({ stageId: "c1-t2", encore: false });
   await page.close();
 });
+
+// A star chest this win opened gets its own card and beat after the stars
+// (chest-reveal.ts; docs/story-rewards.md): its card fades up, the closed
+// chest fades into the open one, its prizes come in; nothing blinks, and
+// at the end only the open chest shows. Checked at each size, in the two
+// longest languages' widths.
+for (const size of SIZES)
+  test(`a chest opened by the win gets its own beat (vi at ${size.name})`, async ({
+    browser,
+  }, info) => {
+    const page = await browser.newPage({
+      viewport: { width: size.width, height: size.height },
+    });
+    const errors = await openStage(page, size, "vi", "c1-t2", "ffa");
+    await push(page, `s.phase = "finished"; s.winner = "me";`);
+    const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
+    await tell(page, {
+      stageId: "c1-t2",
+      encore: false,
+      status: "saved",
+      stars: 0b111,
+      seconds: 61,
+      recorded: {
+        stars: 0b111,
+        added: 0b111,
+        encore: false,
+        paid: [T2_PAY, chest],
+      },
+    });
+    const card = page.locator("#arena-overlay .story-pay.is-chest");
+    await expect(card).toHaveCount(1);
+    // Its beat comes after all three stars' glow: every fade timed later.
+    const timing = await card.evaluate((c) =>
+      c
+        .getAnimations({ subtree: true })
+        .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
+    );
+    expect(timing.length).toBeGreaterThanOrEqual(4);
+    expect(Math.min(...timing)).toBeGreaterThan(1500);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            document
+              .querySelector(".story-sheet")!
+              .getAnimations({ subtree: true })
+              .every((a) => a.playState === "finished"),
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(true);
+    expect(
+      await card.evaluate((c) => ({
+        card: getComputedStyle(c).opacity,
+        closed: getComputedStyle(c.querySelector(".story-chest-closed")!)
+          .opacity,
+        open: getComputedStyle(c.querySelector(".story-chest-open")!).opacity,
+      })),
+    ).toEqual({ card: "1", closed: "0", open: "1" });
+    expect(
+      await layoutProblems(page, {
+        phone: size.phone,
+        inset: size.island ? ISLAND : undefined,
+      }),
+    ).toEqual([]);
+    await expectNoFontFallback(page, `story chest vi ${size.name}`);
+    await expectMarksWhole(page, `story chest vi ${size.name}`);
+    await snap(page, info, `story-results-chest-vi-${size.name}`);
+    expect(errors).toEqual([]);
+    await page.close();
+  });

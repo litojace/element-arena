@@ -31,6 +31,10 @@ import {
 } from "./world-model";
 import { worldMarkup, type WorldLeave } from "./world-map-view";
 import { COMIC_BEFORE } from "./world-regions";
+import { chestPick } from "./chest-bar";
+import { prizePreview, prizeSource } from "./reward-view";
+import { openItemPreview, openItemPreviewNow } from "../../item-preview";
+import { t, type MessageKey } from "../../i18n";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { loadTrailPictures } from "./trail/trail-pictures";
 
@@ -60,6 +64,9 @@ const FOCUS_KEYS = [
   "data-wm-tab",
   "data-wm-region",
   "data-wm-stop",
+  "data-wm-chest",
+  "data-wm-item",
+  "data-wm-title",
   "data-wm-trail",
   "data-wm-go",
   "data-wm-play",
@@ -176,6 +183,10 @@ export function openWorldMap(
     const old = layer.querySelector(".wm-card");
     if (!card || !old) return false;
     old.replaceWith(card);
+    // The chest bar shows which chest is picked, if one is.
+    const bar = next.content.querySelector(".wt-chests");
+    const oldBar = layer.querySelector(".wt-chests");
+    if (bar && oldBar) oldBar.replaceWith(bar);
     const id =
       next.content
         .querySelector("[data-wm-stop].is-picked")
@@ -244,8 +255,41 @@ export function openWorldMap(
     } else close(leave);
   };
 
+  /** A story prize's large preview: the item playing, how to win it. */
+  const showPrize = (prize: { item: string } | { title: string }) => {
+    const c = picked()?.status;
+    if (c?.kind !== "open") return;
+    const id = "item" in prize ? prize.item : prize.title;
+    const source = prizeSource(c.chapter, id, {
+      stages: new Set(c.state.stages.filter((s) => s.claimed).map((s) => s.id)),
+      chests: new Set(
+        c.state.chests.filter((x) => x.claimed).map((x) => x.stars),
+      ),
+    });
+    if (!source) return;
+    const label = t("storymap.chapter", {
+      n: c.chapter.order,
+      element: t(
+        `fighters.element.${c.chapter.element.toLowerCase()}` as MessageKey,
+      ),
+    });
+    openItemPreview(
+      prizePreview(
+        prize,
+        source,
+        label,
+        hooks.champion?.() ?? c.chapter.leads[0],
+      ),
+    );
+  };
+
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== "Escape" || document.querySelector(".story-comic")) return;
+    if (
+      e.key !== "Escape" ||
+      document.querySelector(".story-comic") ||
+      openItemPreviewNow()
+    )
+      return;
     e.stopPropagation();
     goBack();
   };
@@ -278,6 +322,15 @@ export function openWorldMap(
     if (hit("data-wm-trail")) {
       view.place = "trail";
       view.stop = null;
+      return render();
+    }
+    const item = hit("data-wm-item");
+    if (item) return showPrize({ item });
+    const title = hit("data-wm-title");
+    if (title) return showPrize({ title });
+    const chest = hit("data-wm-chest");
+    if (chest) {
+      view.stop = chestPick(Number(chest));
       return render();
     }
     const stop = hit("data-wm-stop");

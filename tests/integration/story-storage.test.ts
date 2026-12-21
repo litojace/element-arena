@@ -310,34 +310,36 @@ it("keeps an Encore only after three stars, and pays nothing for it", async () =
 it("pays each star chest once, when the chapter's stars reach it", async () => {
   const ids = c1.stages.map((s) => s.id);
   const start = await wealth(bo);
-  // Three stars on two stages: 6, two short of the first chest.
-  for (const id of ids.slice(0, 2)) await record(won(bo, id, 0b111));
+  // Three stars and one: 4, two short of the first chest.
+  await record(won(bo, ids[0], 0b111));
+  await record(won(bo, ids[1], 0b001));
   const mid = await wealth(bo);
   expect(mid.coins).toBe(start.coins + 2 * 50);
-  // Two more (8) open the 8-star chest with the stage's first clear.
-  const eighth = await record(won(bo, ids[2], 0b011));
-  expect(eighth.paid.map((p) => p.ref)).toEqual(["stage:c1-t3", "chest:c1:8"]);
-  expect((await wealth(bo)).coins).toBe(mid.coins + 50 + 80);
-  // Every stage at three stars: the other two chests, once each.
+  // Two more (6) open the 6-star chest with the stage's first clear.
+  const sixth = await record(won(bo, ids[2], 0b011));
+  expect(sixth.paid.map((p) => p.ref)).toEqual(["stage:c1-t3", "chest:c1:6"]);
+  expect((await wealth(bo)).coins).toBe(mid.coins + 50 + 60);
+  // Every stage at three stars: the other three chests, once each.
   const refs: string[] = [];
   for (const id of ids)
     refs.push(...(await record(won(bo, id, 0b111))).paid.map((p) => p.ref));
   expect([...refs].sort()).toEqual(
     [
       ...ids.slice(3).map((id) => `stage:${id}`),
-      "chest:c1:16",
+      "chest:c1:12",
+      "chest:c1:18",
       "chest:c1:24",
     ].sort(),
   );
   // Every stage again, every star: nothing more.
   for (const id of ids)
     expect((await record(won(bo, id, 0b111))).paid).toEqual([]);
-  // The chapter in full after the trim: 900 coins (its eight stages and
-  // three chests; the region's side quests and collectibles come with the
+  // The chapter in full after the trim: 1,000 coins (its eight stages and
+  // four chests; the region's side quests and collectibles come with the
   // region).
-  expect((await wealth(bo)).coins - start.coins).toBe(900);
+  expect((await wealth(bo)).coins - start.coins).toBe(1000);
   const claims = (await state(bo)).claims;
-  expect(claims).toHaveLength(ids.length + 3);
+  expect(claims).toHaveLength(ids.length + 4);
 });
 
 it("refuses a receipt that is not a won stage, saving nothing", async () => {

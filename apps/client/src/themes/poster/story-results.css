@@ -241,7 +241,7 @@
   }
   :root[data-ui="poster"]
     .story-sheet
-    :is(.story-time, .story-note, .story-save, .story-pay) {
+    :is(.story-time, .story-note, .story-save, .story-pays) {
     margin-top: 6px;
   }
 }
@@ -294,4 +294,58 @@
   :root[data-ui="poster"] .story-sheet .story-goals li {
     min-height: 40px;
   }
+}
+
+/* A star chest this win opened (story-results.ts, chest-reveal.ts): its
+   own card under the first clear, the chest (closed and open drawn one
+   over the other; at rest only the open one shows), its stars and what it
+   held. Gold while closed, cream once open (chest-art.ts). */
+:root[data-ui="poster"] .story-sheet .story-pays {
+  display: grid;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+}
+/* The first clear and a chest, one under the other: one width. */
+:root[data-ui="poster"] .story-sheet .story-pays > .story-pay {
+  width: auto;
+  margin: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-pay.is-chest {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  text-align: left;
+}
+:root[data-ui="poster"] .story-sheet .story-chest {
+  position: relative;
+  grid-row: span 2;
+  width: 40px;
+  height: 35px;
+}
+:root[data-ui="poster"] .story-sheet .story-chest .wt-chest-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-chest {
+  /* Its ink edge is lost on the ink sheet: a faint cream rim instead. */
+  filter: drop-shadow(
+    0 0 1px color-mix(in srgb, var(--paper) 55%, transparent)
+  );
+}
+:root[data-ui="poster"] .story-sheet .story-chest-closed {
+  opacity: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-pay.is-chest .story-pay-row {
+  justify-content: flex-start;
+}
+:root[data-ui="poster"] .story-sheet .story-pay .raid-cosmetic-preview {
+  position: relative;
+  width: 34px;
+  height: 34px;
 }

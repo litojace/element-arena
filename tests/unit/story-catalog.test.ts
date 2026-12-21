@@ -164,14 +164,15 @@ describe("the catalog", () => {
 });
 
 describe("chapter 1's rewards (05-rewards.md)", () => {
-  it("pays its stages and chests 900 coins, 900 XP and 22 shards", () => {
+  it("pays its stages and chests 1,000 coins, 900 XP and 32 shards", () => {
     // After the trim (T6 and S1 cut): seven stages at 50 coins, 100 XP and
-    // 2 shards, the Keeper 150, 200 and 8, and the chests 80, 120 and 200.
-    // The region's side quests and collectibles come with the region.
+    // 2 shards, the Keeper 150, 200 and 8, and the chests 60, 100, 140 (and
+    // 10 shards) and 200 (docs/story-rewards.md). The region's side quests
+    // and collectibles come with the region.
     expect(storyChapterTotals(CHAPTER_1)).toEqual({
-      coins: 900,
+      coins: 1000,
       xp: 900,
-      shards: 22,
+      shards: 32,
     });
   });
 
@@ -190,7 +191,7 @@ describe("chapter 1's rewards (05-rewards.md)", () => {
     });
   });
 
-  it("pays 50 a stage, 150 the Keeper; chests at 8, 16 and 24 stars", () => {
+  it("pays 50 a stage, 150 the Keeper; a chest every 6 stars", () => {
     const coins = Object.fromEntries(
       CHAPTER_1.stages.map((s) => [s.id, s.firstClear.coins]),
     );
@@ -205,8 +206,9 @@ describe("chapter 1's rewards (05-rewards.md)", () => {
       "c1-s2": 50,
     });
     expect(CHAPTER_1.chests.map((c) => [c.stars, c.reward.coins])).toEqual([
-      [8, 80],
-      [16, 120],
+      [6, 60],
+      [12, 100],
+      [18, 140],
       [24, 200],
     ]);
   });
@@ -229,8 +231,9 @@ describe("chapter 1's rewards (05-rewards.md)", () => {
       items: [],
     });
     expect(receipt.chests.map((c) => [c.ref, c.stars])).toEqual([
-      ["chest:c1:8", 8],
-      ["chest:c1:16", 16],
+      ["chest:c1:6", 6],
+      ["chest:c1:12", 12],
+      ["chest:c1:18", 18],
       ["chest:c1:24", 24],
     ]);
     expect(() =>

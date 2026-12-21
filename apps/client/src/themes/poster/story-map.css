@@ -769,3 +769,60 @@
 :root[data-ui="poster"] .wm-card-keeper .wm-disc img {
   filter: grayscale(1) brightness(0.5);
 }
+
+/* What a reward gives besides amounts (reward-view.ts): each title or item
+   as a button with its own picture, which opens the large preview. A
+   control, so it keeps its box (rule 4); 44 px to tap. */
+:root[data-ui="poster"] .wm-prizes {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px;
+}
+:root[data-ui="poster"] .wm-prize {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  background: var(--ink-2);
+  border: 2px solid color-mix(in srgb, var(--paper) 35%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .wm-prize.is-item {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+:root[data-ui="poster"] .wm-prize .raid-cosmetic-preview {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+:root[data-ui="poster"] .wm-prize:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"] .wm-reward.is-paid .wm-prizes {
+  opacity: 0.7;
+}
+/* A star chest's card: how many stars to go, then what it holds. */
+:root[data-ui="poster"] .wm-chest-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:root[data-ui="poster"] .wm-chest-line.is-got {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .wm-chest-line svg {
+  width: 16px;
+  height: 16px;
+}
+:root[data-ui="poster"] .wm-chest-pay {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

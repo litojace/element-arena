@@ -27,6 +27,9 @@ import {
   starCount,
 } from "../../../../packages/shared/src/story/star-goals";
 import { titleName } from "../cosmetic-names";
+import { cosmeticPicture } from "../cosmetic-picture";
+import { chestArt } from "./chest-art";
+import { animateChestReveal, chestRevealStart } from "./chest-reveal";
 import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
 import { hasMapOrigin, returnToStoryMap } from "./world/map-return";
@@ -170,32 +173,41 @@ const STAR =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="story-star-body" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/><ellipse class="story-star-glint" cx="10" cy="9.4" rx="1.7" ry="0.95" transform="rotate(-32 10 9.4)"/></svg>';
 const WON_STAR = STAR.replace("<svg ", '<svg class="story-star-won" ');
 
-/** Everything the payouts gave, summed: the first clear and any chest. */
-function paidTotal(paid: readonly StoryPayout[]) {
-  return paid.reduce(
-    (sum, p) => ({
-      coins: sum.coins + p.coins,
-      xp: sum.xp + p.xp,
-      shards: sum.shards + p.shards,
-      titles: [...sum.titles, ...p.titles],
-    }),
-    { coins: 0, xp: 0, shards: 0, titles: [] as string[] },
-  );
+/** What one payout gave: amounts, then its titles and items. */
+function payParts(p: StoryPayout) {
+  return [
+    p.coins ? price(p.coins) : "",
+    p.shards ? shardPrice(p.shards) : "",
+    p.xp
+      ? `<span class="story-xp">${esc(t("story.result.xp", { n: p.xp.toLocaleString("en-US") }))}</span>`
+      : "",
+    ...p.titles.map((name) => titleTag(titleName(name), titleColorOf(name))),
+    ...p.items.map((id) => cosmeticPicture(id)),
+  ].filter(Boolean);
 }
 
+/** A chest's stars, from its payout's ref (rewards.ts chestRef). */
+const chestStars = (ref: string) => Number(ref.split(":")[2]);
+
+/**
+ * What this win paid: the first clear, then each star chest it opened on
+ * its own card (its moment: chest-reveal.ts), the chest drawn closed and
+ * open, one over the other.
+ */
 function payMarkup(paid: readonly StoryPayout[]) {
-  if (!paid.length) return "";
-  const all = paidTotal(paid);
-  const parts = [
-    all.coins ? price(all.coins) : "",
-    all.shards ? shardPrice(all.shards) : "",
-    all.xp
-      ? `<span class="story-xp">${esc(t("story.result.xp", { n: all.xp.toLocaleString("en-US") }))}</span>`
-      : "",
-    ...all.titles.map((name) => titleTag(titleName(name), titleColorOf(name))),
-  ].filter(Boolean);
-  if (!parts.length) return "";
-  return `<section class="story-pay"><h3 class="story-pay-head">${esc(t("story.result.firstClear"))}</h3><p class="story-pay-row">${parts.join("")}</p></section>`;
+  const first = paid.filter((p) => p.ref.startsWith("stage:"));
+  const firstParts = first.flatMap(payParts);
+  const head = firstParts.length
+    ? `<section class="story-pay"><h3 class="story-pay-head">${esc(t("story.result.firstClear"))}</h3><p class="story-pay-row">${firstParts.join("")}</p></section>`
+    : "";
+  const chests = paid
+    .filter((p) => p.ref.startsWith("chest:"))
+    .map(
+      (p) =>
+        `<section class="story-pay is-chest"><span class="story-chest">${chestArt(false, " story-chest-closed")}${chestArt(true, " story-chest-open")}</span><h3 class="story-pay-head">${esc(t("storymap.chest.opening", { n: chestStars(p.ref) }))}</h3><p class="story-pay-row">${payParts(p).join("")}</p></section>`,
+    )
+    .join("");
+  return head || chests ? `<div class="story-pays">${head}${chests}</div>` : "";
 }
 
 /** The sheet's markup (pure: the same facts give the same markup). */
@@ -338,6 +350,7 @@ export function renderStoryResults(
   const plan = starRevealPlan(heldStars(won, result), reducedMotion());
   if (redrawn) {
     animateStarReveal(overlay, plan);
+    if (!still) animateChestReveal(overlay, chestRevealStart(plan));
     syncRewardMotion(overlay, key);
   }
   if (deps)
