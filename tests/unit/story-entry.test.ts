@@ -79,7 +79,7 @@ describe("the story's entries in a production build", () => {
       /\.\.\.\(options\.openStory\s*\?\s*\[\s*\{\s*id: "story"/,
     );
     expect(scene).toMatch(
-      /if \(options\.openStory\)\s*GFX\.blit\(\s*g,\s*signWords\(t\("storymap\.kicker"\)/,
+      /if \(options\.openStory\)\s*trailSign\.draw\(\s*g,\s*signWords\(t\("storymap\.kicker"\)/,
     );
     expect(scene.match(/storymap\./g)).toHaveLength(2);
   });

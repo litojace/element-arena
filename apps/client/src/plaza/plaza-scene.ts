@@ -78,12 +78,8 @@ import {
   PLAZA_TITLE_LIFT,
   type PlazaTitleArt,
 } from "./plaza-title-art";
-import {
-  stepTagAlpha,
-  underCover,
-  watchHudCovers,
-  type CoverRect,
-} from "./plaza-hud-cover";
+import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
+import { createHudFade, screenBox } from "./plaza-hud-fade";
 import {
   hubIcon as I,
   hubIconImage as ICON_IMG,
@@ -382,6 +378,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx = canvas2d(cv, "the Plaza");
   // What of the HUD covers the canvas, for the name tags under it.
   const hudCovers = watchHudCovers(cv, layer);
+  const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
   let NW = 1280,
     NH = 800,
     PS = 1,
@@ -4355,48 +4352,14 @@ export function openPlaza(options: PlazaScreenOptions) {
     GFX.shadow(g, BOARD.x + 8, BOARD.y + 2, 76, 14);
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
-  /** The Trailhead's name over the arch: how far it shows, and where it
-   *  last sat on the screen (tests). */
-  const trailSign = {
-    alpha: 1,
-    covered: false,
-    at: undefined as number | undefined,
-    box: null as CoverRect | null,
-  };
-  function drawGate(g: CanvasRenderingContext2D, time: number, photo: boolean) {
+  function drawGate(g: CanvasRenderingContext2D) {
     // The flower arch, baked (plaza-props-art.ts); while the story is
     // open, its name over the arch, as the Photo Spot's sign.
     GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
-    if (!options.openStory) return;
-    // Standing at the Trailhead, the arch's top reaches the top of a
-    // phone, under the Orb Shower line: the name fades out under the HUD
-    // and back in once clear, as a name tag does (the lead, 21 Dec).
-    const sign = signWords(t("storymap.kicker"), 22),
-      y = GATE.y - 206;
-    const box = screenBox(
-      GATE.x - sign.ax,
-      y - sign.ay,
-      GATE.x - sign.ax + sign.w,
-      y - sign.ay + sign.h,
-    );
-    const covered = underCover(box, hudCovers.rects()),
-      dt = trailSign.at === undefined ? 1 : time - trailSign.at;
-    trailSign.at = time;
-    trailSign.box = box;
-    trailSign.covered = covered;
-    trailSign.alpha = stepTagAlpha(trailSign.alpha, covered, dt);
-    const alpha = photo ? 1 : trailSign.alpha;
-    if (alpha > 0) GFX.blit(g, sign, GATE.x, y, 1, false, alpha);
+    if (options.openStory)
+      trailSign.draw(g, signWords(t("storymap.kicker"), 22));
   }
-  /** A world box as the canvas shows it now (CSS px, the HUD's space). */
-  function screenBox(x0: number, y0: number, x1: number, y1: number) {
-    return {
-      x0: (x0 - cam.x) * Z + NW / 2,
-      x1: (x1 - cam.x) * Z + NW / 2,
-      y0: (y0 - cam.y) * Z + NH / 2,
-      y1: (y1 - cam.y) * Z + NH / 2,
-    };
-  }
+  const trailSign = createHudFade(GATE.x, GATE.y - 206, viewOf); // HUD fade
   const HK = PLAZA_SCALE.house;
   function drawHouse(
     g: CanvasRenderingContext2D,
@@ -4441,7 +4404,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         Math.max(b.tagW ?? 0, art && b.titleShown !== false ? art.w : 0) / 2,
       top = art && b.titleShown !== false ? ny - 16 - art.h / 2 : ny - 13,
       covered = underCover(
-        screenBox(b.x - half, top, b.x + half, ny + 4),
+        screenBox(viewOf(), b.x - half, top, b.x + half, ny + 4),
         hudCovers.rects(),
       ),
       dt = b.tagAt === undefined ? 1 : time - b.tagAt;
@@ -5860,7 +5823,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         y1: GATE.y,
         h: 195,
         name: "gate",
-        draw: () => drawGate(g, time, photo),
+        draw: () => drawGate(g),
       },
       spot(ball.x, ball.y, ball.r || 14, 40, () => drawBall(g), {
         z: ball.z || 0,
@@ -6889,9 +6852,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         debugOrder = debugOrder || [];
         return o;
       },
-      /** The Trailhead's name over the arch: its box on the screen, whether
-       *  the HUD covers it, and how far it shows (tests). */
-      trailSign: () => ({ ...trailSign }),
+      trailSign: trailSign.state, // the Trailhead's name (tests)
       /** The HUD's boxes over the canvas, and how often they were
        *  measured (tests; plaza-hud-cover.ts). */
       hudCovers: () => ({
