@@ -15,10 +15,12 @@
  * a jump (CLAUDE.md, "Effects fade in and out"; tests/unit/star-reveal.
  * test.ts). The rings come 400 ms apart: under three a second. Reduce
  * motion shows the stars at once, with no ring or glow, and one ting.
- * The sounds are synthesized (sfx-recipes.ts): nothing to fetch or decode,
- * played through the game's unlocked audio on the effects volume.
+ * The sounds are CC0 recordings (sounds/sound-files.ts, CUE_SOUNDS), decoded
+ * at start with the game's other sounds and played on the effects volume;
+ * until one is decoded, its synthesized recipe plays (sfx-recipes.ts).
  */
 import type { CueId } from "../sfx-recipes";
+import { cssBezier, timeAtProgress, type Bezier } from "./ease-time";
 
 /** The reveal's timing (ms). */
 export const STAR_REVEAL = {
@@ -37,8 +39,17 @@ export const STAR_REVEAL = {
   allFor: 900,
 } as const;
 
-/** Where in its pop a star lands in its slot (STAR_POP's peak): its ting. */
+/** Where in its pop's progress a star lands in its slot (STAR_POP's peak). */
 const LAND = 0.6;
+/**
+ * The pop's spring. It eases the whole pop, so the peak comes early: at
+ * about 71 ms of 380, not at 60% of the time.
+ */
+const SPRING: Bezier = [0.2, 0.8, 0.3, 1];
+/** When a star lands, after its beat (ms): its ting. */
+export const STAR_LAND = Math.round(
+  STAR_REVEAL.pop * timeAtProgress(SPRING, LAND),
+);
 
 /** The tings, one a step higher than the last (sfx-recipes.ts, CUES). */
 export const STAR_CHIMES = ["star-1", "star-2", "star-3"] as const;
@@ -80,7 +91,6 @@ export function starRevealPlan(bits: number, still: boolean): StarRevealPlan {
     won.length === 3 && !still
       ? (last?.at ?? 0) + STAR_REVEAL.allAfter
       : undefined;
-  const land = Math.round(STAR_REVEAL.pop * LAND);
   const sounds: StarSound[] = still
     ? last
       ? [{ part: last.star, at: 0, cue: last.chime }]
@@ -88,7 +98,7 @@ export function starRevealPlan(bits: number, still: boolean): StarRevealPlan {
     : [
         ...beats.flatMap((b) => [
           { part: b.star, at: b.at, cue: "star-fly" as const },
-          { part: b.star, at: b.at + land, cue: b.chime },
+          { part: b.star, at: b.at + STAR_LAND, cue: b.chime },
         ]),
         ...(allAt !== undefined
           ? [{ part: "all" as const, at: allAt, cue: "stars-all" as const }]
@@ -118,8 +128,7 @@ export const LIGHT_UP: Keyframe[] = [
   { opacity: 0 },
 ];
 
-/** The pop's spring; the ring and the lights ramp evenly (their keyframes shape them). */
-const SPRING = "cubic-bezier(0.2, 0.8, 0.3, 1)";
+/* The ring and the lights ramp evenly (their keyframes shape them); the pop springs (SPRING). */
 
 /** One moving part of the reveal: what it does, how long, on what curve. */
 export interface RevealRun {
@@ -129,7 +138,11 @@ export interface RevealRun {
 }
 /** Every run of the reveal, by part. */
 export const REVEAL_RUNS = {
-  star: { keyframes: STAR_POP, duration: STAR_REVEAL.pop, easing: SPRING },
+  star: {
+    keyframes: STAR_POP,
+    duration: STAR_REVEAL.pop,
+    easing: cssBezier(SPRING),
+  },
   ring: { keyframes: STAR_RING, duration: STAR_REVEAL.ring, easing: "linear" },
   goal: { keyframes: LIGHT_UP, duration: STAR_REVEAL.goal, easing: "linear" },
   all: { keyframes: LIGHT_UP, duration: STAR_REVEAL.allFor, easing: "linear" },

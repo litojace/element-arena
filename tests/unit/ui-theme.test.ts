@@ -116,15 +116,22 @@ describe("the look as shipped", () => {
         // on the Lobby only: it leaves the page for a match and the Plaza,
         // pauses under a screen, and stops with Reduce motion, Low graphics
         // and in the picker's thumbnails.
-        const den = file.endsWith("lobby-dens.css");
+        // A third, by the owner's ask (21 Dec 2026, docs/story-trail.md):
+        // the story trail's clouds, birds, token and next stop move while
+        // it shows ("có hiệu ứng animation"), in one rule, stopped with
+        // Reduce motion and Low graphics (.is-still).
+        const loops =
+          file.endsWith("lobby-dens.css") || file.endsWith("story-trail.css");
         for (const rule of endless)
           expect(rule, file).toMatch(
-            den
+            loops
               ? /^animation-iteration-count: infinite$/
               : /\bposter-cover-turn\b/,
           );
         expect(endless.length, file).toBe(
-          t.id === "poster" && (file.endsWith("onboarding.css") || den) ? 1 : 0,
+          t.id === "poster" && (file.endsWith("onboarding.css") || loops)
+            ? 1
+            : 0,
         );
         for (const rule of selectors(css))
           for (const one of rule.split(/,(?![^()]*\))/))
