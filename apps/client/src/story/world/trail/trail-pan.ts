@@ -25,8 +25,11 @@ export interface PanLayer {
 export interface TrailPan {
   /** The world's left edge, in pixels from the view's (≤ 0). */
   readonly offset: number;
-  /** The view's size, as last measured. */
+  /** The width of the view the player sees, as last measured: the view
+   *  less what floats over its right side (the card). */
   readonly viewW: number;
+  /** How much of the view's right side something covers, in pixels. */
+  setCover(px: number): void;
   /** Set the world's width in pixels (after a measure). */
   setWorld(width: number): void;
   /** Jump to an offset (kept inside the world). */
@@ -53,10 +56,11 @@ export function trailPan(
   let offset = 0;
   let viewW = 0;
   let worldW = 0;
+  let cover = 0;
   let frame = 0;
   let glideDone: (() => void) | null = null;
 
-  const least = () => Math.min(0, viewW - worldW);
+  const least = () => Math.min(0, viewW - cover - worldW);
   const clamp = (x: number) => Math.max(least(), Math.min(0, x));
   /** A pull past an end shows only part of itself. */
   const soft = (x: number) => {
@@ -156,7 +160,7 @@ export function trailPan(
 
   /* ---------------------------------------------------- wheel, keys */
   const onWheel = (e: WheelEvent) => {
-    if (worldW <= viewW) return;
+    if (worldW <= viewW - cover) return;
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     const next = clamp(offset - d * (e.deltaMode === 1 ? 32 : 1));
     if (next === offset) return;
@@ -167,9 +171,9 @@ export function trailPan(
   const onKey = (e: KeyboardEvent) => {
     const by =
       e.key === "ArrowLeft"
-        ? viewW * 0.6
+        ? (viewW - cover) * 0.6
         : e.key === "ArrowRight"
-          ? -viewW * 0.6
+          ? -(viewW - cover) * 0.6
           : e.key === "Home"
             ? Infinity
             : e.key === "End"
@@ -199,7 +203,11 @@ export function trailPan(
       return offset;
     },
     get viewW() {
-      return viewW;
+      return viewW - cover;
+    },
+    setCover(px) {
+      cover = Math.max(0, Math.min(viewW * 0.7, px));
+      paint(clamp(offset));
     },
     setWorld(width) {
       worldW = width;

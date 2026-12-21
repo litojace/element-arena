@@ -16,6 +16,7 @@ import { trailLayout, type TrailLayout } from "./trail-layout";
 import { sceneryFor } from "./trail-scenery";
 import {
   ambientMarkup,
+  distantMarkup,
   farMarkup,
   groundMarkup,
   nearMarkup,
@@ -23,7 +24,12 @@ import {
 import { trailNow } from "./trail-seen";
 
 /** Parallax rates: the skyline drifts slower, the near strip faster. */
-export const TRAIL_RATES = { far: 0.45, world: 1, near: 1.3 } as const;
+export const TRAIL_RATES = {
+  haze: 0.2,
+  far: 0.45,
+  world: 1,
+  near: 1.3,
+} as const;
 
 export interface TrailParts {
   stops: readonly TrailStop[];
@@ -33,8 +39,14 @@ export interface TrailParts {
   token: TrailStop | null;
   chapter: { id: string; order: number; element: string };
   champion: CharacterId;
-  /** One stop's button, at its spot (world-map-view.ts draws it). */
-  stop(stop: TrailStop, at: readonly [number, number], picked: boolean): string;
+  /** One stop's button, at its spot (world-map-view.ts draws it); `next`
+   *  is the stop to play next, the trail's hero. */
+  stop(
+    stop: TrailStop,
+    at: readonly [number, number],
+    picked: boolean,
+    next: boolean,
+  ): string;
 }
 
 const spotStyle = ([x, y]: readonly [number, number]) =>
@@ -55,9 +67,23 @@ export function trailMarkup(p: TrailParts) {
       ? `<div class="wt-token" style="${spotStyle(layout.spots[tokenAt])}" aria-hidden="true"><span class="wt-token-pin">${fighterAvatar(p.champion, "wt-token")}</span></div>`
       : "";
   const stops = p.stops
-    .map((stop, i) => p.stop(stop, layout.spots[i], stopId(stop) === p.picked))
+    .map((stop, i) =>
+      p.stop(
+        stop,
+        layout.spots[i],
+        stopId(stop) === p.picked,
+        stop === p.token,
+      ),
+    )
     .join("");
-  return `<div class="wm-map is-trail wt-view" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="--trail-w:${Math.round(layout.width * 1000) / 1000};--trail-land:var(${s.land});--trail-grow:var(${s.growth})"><div class="wt-sky" aria-hidden="true"></div><div class="wt-layer wt-far" aria-hidden="true">${farMarkup(s, layout.width, seed)}</div><div class="wt-layer wt-world">${groundMarkup(layout, s, seed, walked)}<div class="wt-amb-set" aria-hidden="true">${ambientMarkup(layout, s, seed)}</div>${stops}${token}</div><div class="wt-layer wt-near" aria-hidden="true">${nearMarkup(layout, s, seed)}</div><i class="wt-edge is-left" aria-hidden="true"></i><i class="wt-edge is-right" aria-hidden="true"></i></div>`;
+  const tokens = [
+    `--trail-w:${Math.round(layout.width * 1000) / 1000}`,
+    `--trail-land:var(${s.land})`,
+    `--trail-grow:var(${s.growth})`,
+    `--trail-water:var(${s.water})`,
+    `--trail-light:var(${s.light})`,
+  ].join(";");
+  return `<div class="wm-map is-trail wt-view" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${tokens}"><div class="wt-sky" aria-hidden="true"><i class="wt-sun"></i></div><div class="wt-layer wt-haze" aria-hidden="true">${distantMarkup(s, layout.width, seed)}</div><div class="wt-layer wt-far" aria-hidden="true">${farMarkup(s, layout, seed)}</div><div class="wt-layer wt-world">${groundMarkup(layout, s, seed, walked)}<div class="wt-amb-set" aria-hidden="true">${ambientMarkup(layout, s, seed)}</div>${stops}${token}</div><div class="wt-layer wt-near" aria-hidden="true">${nearMarkup(layout, s, seed)}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;
 }
 
 /** The style a stop's button takes for its spot. */

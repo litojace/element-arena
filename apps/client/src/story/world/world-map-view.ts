@@ -203,10 +203,12 @@ function stopMarkup(
   stop: TrailStop,
   at: readonly [number, number],
   picked: boolean,
+  next = false,
 ) {
   const style = stopSpot(at);
+  const cls = `${picked ? " is-picked" : ""}${next ? " is-next" : ""}`;
   if (stop.kind === "comic")
-    return `<button type="button" class="wm-stop is-comic${picked ? " is-picked" : ""}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}</span></button>`;
+    return `<button type="button" class="wm-stop is-comic${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}</span></button>`;
   const open = !!stop.state?.open;
   const keeper =
     stop.stage.kind === "keeper" && "raid" in stop.stage.place
@@ -216,7 +218,7 @@ function stopMarkup(
     ? `<img src="${RAID_SPLASH[keeper].thumb}" alt="" decoding="async">`
     : `<b>${stop.stage.trail === "side" ? "S" : ""}${stop.n}</b>`;
   const label = stageLabel(stop.stage.id, false);
-  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${open ? "" : " is-locked"}${picked ? " is-picked" : ""}" data-wm-stop="${esc(stop.stage.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : `<span class="wm-lock">${menuIcon("lock")}</span>`}</span>${pips(stop.state?.stars ?? 0)}</button>`;
+  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : `<span class="wm-lock">${menuIcon("lock")}</span>`}</span>${pips(stop.state?.stars ?? 0)}</button>`;
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */

@@ -69,6 +69,19 @@ const FOCUS_KEYS = [
 
 let current: WorldMapHandle | undefined;
 
+/**
+ * How much of a full-screen trail's right side the card floats over (none
+ * when the card sits under it, on a narrow screen). Read on a resize only.
+ */
+function cardCover(view: HTMLElement) {
+  const card = view.closest(".wm-page")?.querySelector(".wm-card");
+  if (!card) return 0;
+  const v = view.getBoundingClientRect();
+  const c = card.getBoundingClientRect();
+  if (c.top >= v.bottom - 1 || c.left < v.left + v.width * 0.3) return 0;
+  return v.right - c.left + 12;
+}
+
 /** The region to start on: the first open chapter not yet done, else the first. */
 function firstRegion(cards: readonly RegionCard[]) {
   const open = cards.filter((c) => c.status.kind === "open");
@@ -182,6 +195,7 @@ export function openWorldMap(
           .querySelector("[data-wm-stop].is-picked")
           ?.getAttribute("data-wm-stop") ?? null,
       token: nextStop(stops),
+      cover: () => cardCover(root),
     });
   }
   const picked = () => cards.find((c) => c.region.order === view.region);

@@ -12,6 +12,7 @@
 import { centredOffset, pointOn, type TrailLayout } from "./trail-layout";
 import type { TrailPan } from "./trail-pan";
 import type { TrailNews } from "./trail-seen";
+import { dustPuff, openRing } from "./trail-fx";
 
 export interface ArrivalScene {
   root: HTMLElement;
@@ -87,17 +88,24 @@ const centreOn = (s: ArrivalScene, i: number, ms: number) =>
     ms,
   );
 
-function popIn(el: HTMLElement | null) {
+const world = (s: ArrivalScene) =>
+  s.root.querySelector<HTMLElement>(".wt-world");
+
+function popIn(s: ArrivalScene, i: number) {
+  const el = stopEl(s, i);
   if (!el) return;
   el.style.opacity = "";
   el.animate(
     [
-      { opacity: 0, scale: "0.4" },
-      { opacity: 1, scale: "1.14", offset: 0.6 },
+      { opacity: 0, scale: "0.2" },
+      { opacity: 1, scale: "1.28", offset: 0.55 },
+      { opacity: 1, scale: "0.94", offset: 0.8 },
       { opacity: 1, scale: "1" },
     ],
-    { duration: 420, easing: "ease-out" },
+    { duration: 560, easing: "ease-out" },
   );
+  const w = world(s);
+  if (w) openRing(w, s.layout.spots[i][0], s.layout.spots[i][1]);
 }
 
 /** The road's stretch `i` draws itself on. */
@@ -127,7 +135,7 @@ async function hop(s: ArrivalScene, i: number, ms: number) {
   const frames = Array.from({ length: 9 }, (_, k) => {
     const t = k / 8;
     const [x, y] = pointOn(bend, t);
-    const lift = Math.sin(t * Math.PI) * 0.16 * h;
+    const lift = Math.sin(t * Math.PI) * 0.1 * h;
     return {
       translate: `${Math.round((x - x0) * h)}px ${Math.round((y - y0) * h - lift)}px`,
     };
@@ -158,15 +166,15 @@ export async function playArrival(s: ArrivalScene) {
       star.classList.add("is-lit");
       star.animate(
         [
-          { opacity: 0, scale: "0.2" },
-          { opacity: 1, scale: "1.35", offset: 0.6 },
-          { opacity: 1, scale: "1" },
+          { opacity: 0, scale: "0.2", filter: "brightness(1)" },
+          { opacity: 1, scale: "2.1", filter: "brightness(1.6)", offset: 0.5 },
+          { opacity: 1, scale: "1", filter: "brightness(1)" },
         ],
-        { duration: 380, easing: "ease-out" },
+        { duration: 520, easing: "ease-out" },
       );
-    }, k * 170);
+    }, k * 240);
   });
-  if (stars.length) await wait(stars.length * 170 + 320);
+  if (stars.length) await wait(stars.length * 240 + 420);
 
   const t = token(s);
   const forward = from >= 0 && s.tokenTo > from;
@@ -180,7 +188,11 @@ export async function playArrival(s: ArrivalScene) {
     if (draw) moves.push(drawBend(s, i, step));
     if (move) moves.push(hop(s, i, step));
     await Promise.all(moves);
-    if (draw) popIn(stopEl(s, i));
+    if (move && i === s.tokenTo) {
+      const w = world(s);
+      if (w) dustPuff(w, s.layout.spots[i][0], s.layout.spots[i][1]);
+    }
+    if (draw) popIn(s, i);
   }
   // A token that moves back (to a side stage earlier on the road) or
   // arrives for the first time fades out and in at its stop.

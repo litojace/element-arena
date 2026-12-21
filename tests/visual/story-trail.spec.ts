@@ -104,21 +104,24 @@ for (const size of SIZES)
       // The next stop (T4) is picked and sits in the middle of the view.
       const next = page.locator(".wm-stop.is-picked");
       await expect(next).toHaveAttribute("data-wm-stop", "c1-t4");
+      // The middle of what shows: left of the card floating over the trail.
+      const card = await page.locator(".wm-card").boundingBox();
+      const seen = card!.x - 12 - view!.x;
       const dot = await next.locator(".wm-dot").boundingBox();
       const mid = dot!.x + dot!.width / 2 - view!.x;
-      expect(Math.abs(mid - view!.width / 2)).toBeLessThan(view!.width * 0.12);
+      expect(Math.abs(mid - seen / 2)).toBeLessThan(seen * 0.12);
       await snap(page, info, `story-trail-start-${size.name}`);
 
       // Drag left by 40% of the view: the world follows.
       const before = await offset(page);
       const y = view!.y + view!.height * 0.9;
-      await page.mouse.move(view!.x + view!.width * 0.7, y);
+      await page.mouse.move(view!.x + view!.width * 0.55, y);
       await page.mouse.down();
       for (let i = 1; i <= 8; i++)
-        await page.mouse.move(view!.x + view!.width * (0.7 - 0.05 * i), y);
+        await page.mouse.move(view!.x + view!.width * (0.55 - 0.025 * i), y);
       await page.mouse.up();
       await page.waitForTimeout(900);
-      expect(await offset(page)).toBeLessThan(before - view!.width * 0.3);
+      expect(await offset(page)).toBeLessThan(before - view!.width * 0.15);
       await snap(page, info, `story-trail-mid-${size.name}`);
 
       // A drag that starts and ends on a stop doesn't pick it.

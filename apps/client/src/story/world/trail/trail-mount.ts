@@ -34,6 +34,9 @@ export function mountTrail(
     stops: readonly TrailStop[];
     picked: string | null;
     token: TrailStop | null;
+    /** How much of the view's right side the card covers (read on a
+     *  resize only, never in a frame). */
+    cover?: () => number;
   },
 ): TrailMount {
   const layout = layoutOf(o.stops);
@@ -58,6 +61,7 @@ export function mountTrail(
   const pan: TrailPan = trailPan(
     root,
     [
+      { el: layer(".wt-haze"), rate: TRAIL_RATES.haze },
       { el: layer(".wt-far"), rate: TRAIL_RATES.far },
       { el: layer(".wt-world"), rate: TRAIL_RATES.world },
       { el: layer(".wt-near"), rate: TRAIL_RATES.near },
@@ -69,6 +73,7 @@ export function mountTrail(
         height = h;
         root.style.setProperty("--trail-h", `${h}px`);
         pan.setWorld(layout.width * h);
+        pan.setCover(o.cover?.() ?? 0);
         if (measured) return;
         measured = true;
         if (scene) void playArrival(scene).finally(settle);

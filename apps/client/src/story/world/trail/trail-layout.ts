@@ -10,11 +10,11 @@
  */
 
 /** Room before the first stop and after the last, in heights. */
-export const TRAIL_PAD = 0.62;
+export const TRAIL_PAD = 0.55;
 /** Distance between two stops along x, in heights. */
-export const TRAIL_GAP = 0.46;
+export const TRAIL_GAP = 0.36;
 /** How far the trail winds up and down round the middle, as a share. */
-const WIND = 0.2;
+const WIND = 0.16;
 /** One wind every this many stops (a slow meander, not a zigzag). */
 const WIND_EVERY = 5.2;
 
@@ -36,7 +36,7 @@ export interface TrailLayout {
 }
 
 const yAt = (i: number) =>
-  0.52 + WIND * Math.sin((i / WIND_EVERY) * Math.PI * 2 + 0.5);
+  0.58 + WIND * Math.sin((i / WIND_EVERY) * Math.PI * 2 + 0.5);
 
 /** A smooth road through the points (Catmull–Rom as cubic Béziers). */
 function bendsThrough(points: readonly Point[]): RoadBend[] {
