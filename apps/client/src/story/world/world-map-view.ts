@@ -4,9 +4,9 @@
  * their masthead's classes (raid-screen.css, play-modes.css), its red Back
  * and the Map | Notebook switch in the middle.
  *
- * - Map, the world: the eight regions round the Spire, each a medallion in
- *   its Keeper's roster colour with its note, and the picked region's card
- *   (Continue in gold).
+ * - Map, the world: the eight regions round the Spire (spire-landmark.ts),
+ *   each a medallion in its Keeper's roster colour with its note, and the
+ *   picked region's card (Continue in gold).
  * - Map, a chapter's trail: its comic and its stages as stops in order,
  *   each with its three stars, and the picked stop's card (Play in gold).
  * - Notebook: the picked region's spread: its stamp, its star chests and
@@ -23,6 +23,7 @@ import { fighterAvatar } from "../../fighter-art";
 import { locale, t, type MessageKey } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { RAID_SPLASH } from "../../raid-splash-art";
+import { spireLandmarkArt } from "./spire-landmark";
 import { esc, price } from "../../ui/components";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
@@ -150,25 +151,18 @@ function medallion(c: RegionCard, picked: boolean) {
   return `<button type="button" class="wm-region${open ? "" : " is-locked"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="left:${c.region.at[0]}%;top:${c.region.at[1]}%;--k:${keeperColor(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(regionName(c.region.order))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
 }
 
-/** The trail from the Plaza through the regions, and the Spire in the middle. */
+/** The trail from the Plaza through the regions. */
 function worldArt(cards: readonly RegionCard[]) {
   const points = [WORLD_START, ...cards.map((c) => c.region.at)]
     .map(([x, y]) => `${x},${y}`)
     .join(" ");
+  return `<svg class="wm-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="wm-road" points="${points}"/><polyline class="wm-road-dash" points="${points}"/></svg>`;
+}
+
+/** The Spire in the middle, standing from its tip down to its foot. */
+function spireLandmark() {
   const { x, foot, top } = WORLD_SPIRE;
-  const keepers = cards.filter((c) => c.region.keeper);
-  const band = (foot - top - 6) / keepers.length;
-  const half = (y: number) => 1.4 + ((y - top) / (foot - top)) * 3.4;
-  const bands = keepers
-    .map((c, i) => {
-      const y0 = foot - i * band;
-      const y1 = y0 - band;
-      return `<polygon points="${x - half(y0)},${y0} ${x + half(y0)},${y0} ${x + half(y1)},${y1} ${x - half(y1)},${y1}" fill="${keeperColor(c)}"/>`;
-    })
-    .join("");
-  const tipFoot = foot - keepers.length * band;
-  const line = `stroke="#0d0d0f" stroke-width="0.7" vector-effect="non-scaling-stroke"`;
-  return `<svg class="wm-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="wm-road" points="${points}"/><polyline class="wm-road-dash" points="${points}"/><g ${line}>${bands}<polygon points="${x - half(tipFoot)},${tipFoot} ${x + half(tipFoot)},${tipFoot} ${x},${top}" fill="var(--paper)"/></g></svg>`;
+  return `<div class="wm-spire" style="left:${x}%;top:${top}%;height:${foot - top}%">${spireLandmarkArt("wm-spire-art", "wm-spire")}</div>`;
 }
 
 function worldMap(cards: readonly RegionCard[], view: WorldView) {
@@ -179,7 +173,7 @@ function worldMap(cards: readonly RegionCard[], view: WorldView) {
     opened > 1
       ? `<div class="wm-total"><span>${esc(t("storymap.allStars"))}</span>${count(all.stars, all.most)}</div>`
       : "";
-  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:${WORLD_SPIRE.foot + 6}%">${esc(t("hub.modes.spire"))}</span><span class="wm-mark" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}${total}</div>`;
+  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}${spireLandmark()}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:calc(${WORLD_SPIRE.foot}% + 14px)">${esc(t("hub.modes.spire"))}</span><span class="wm-mark" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}${total}</div>`;
 }
 
 /** The picked region's card: its chapter, its leads, its stars, Continue. */
