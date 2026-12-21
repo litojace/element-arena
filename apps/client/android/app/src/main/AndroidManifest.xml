@@ -47,4 +47,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The low-latency Wi-Fi lock during a match (MatchNetworkPlugin). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 </manifest>

@@ -43,6 +43,7 @@ changed, `npm run ios:build` runs as before, and `capacitor.config.ts`'s
   view; on Android System WebView 140 and later through `env()`, before that
   by padding the view).
 - **The screen never locks while the game is open**, as on iPhone.
+- **Low-latency Wi-Fi during a match** (below).
 - **Back** is the game's Escape key: it closes the top confirmation, sheet,
   panel or dialog, and in a match opens the game menu, whose red Leave asks
   before leaving. Back never closes the app: in landscape the back gesture
@@ -60,6 +61,27 @@ changed, `npm run ios:build` runs as before, and `capacitor.config.ts`'s
   server has skills the app lacks (`app-outdated.ts`). Offering the Play
   Store update the same way (Play's in-app updates) is a follow-up.
 - **Settings has no App icon card** (Android has no alternate icons).
+
+### Wi-Fi in a match
+
+On the owner's Moto the game's round trip doubled during play only (the
+LEAD's reading of the match reports, 21 Dec 2026: rttP50 / ping 1.8–2.1
+there, 0.95–1.04 on every other device type over 14 days). Android's Wi-Fi
+power saving holds packets back between beacons when the phone looks idle
+on the network. So while a match runs (from the briefing to the last
+intermission), the app holds a **low-latency Wi-Fi lock**
+(`WifiManager.WIFI_MODE_FULL_LOW_LATENCY`, tag `arena-match`, Android 10 and
+later; it needs the `WAKE_LOCK` permission):
+
+- `apps/client/src/native-app/match-network.ts` follows the room's phase
+  (`onStateChange` in `app/app-state.ts`) and asks once per change;
+- `MatchNetworkPlugin.java` holds and releases it, drops it whenever the
+  app goes to the background (Android honours it only in the foreground with
+  the screen on) and takes it back on return if the match is still on;
+- the emulator check holds it, sees it in `dumpsys wifi`, and releases it.
+
+Whether it brings the Moto's round trip back down shows in the match
+reports after the owner plays with a build that has it.
 
 ### Purchases
 
@@ -413,7 +435,8 @@ What only a real phone can show. Note anything odd with a screenshot
    shell `android-app`); tell us the match's time so they can be found. Tap
    Graphics five times again to turn it off.
 8. **Switch away and back** mid-match (Home, then the app again): it
-   reconnects.
+   reconnects. Play two or three online matches on Wi-Fi: their reports
+   show whether the round trip stays near the ping (Wi-Fi lock above).
 9. **The update path:** after a new test APK is up, install it over the old
    one: you stay logged in.
 10. **The Shop:** no Founder pack, no real-money price anywhere.
