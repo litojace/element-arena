@@ -562,10 +562,20 @@
               >马上开玩
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
-            <a class="btn btn-ghost" href="#champions" data-not-ios>英雄</a>
-            <!-- On an iPhone or iPad (site.js), in place of Meet the champions. -->
+            <a
+              class="btn btn-ghost"
+              href="#champions"
+              data-not-ios
+              data-not-android
+              >英雄</a
+            >
+            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
+                 of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
               >iPhone 测试版</a
+            >
+            <a class="btn btn-ghost" href="#android-install" data-android hidden
+              >Android 版</a
             >
           </div>
         </div>
@@ -4200,15 +4210,27 @@
                 专为横屏手机打造，操作贴合拇指。TussleTails 的 iPhone 版正在
                 TestFlight 上测试（TestFlight 是 Apple 用来测试新 App
                 的应用）：快来加入，像 App 一样玩，再告诉我们哪里要修。Android
-                版也在路上；在那之前，直接用手机浏览器玩就行。
+                用户直接从 Chrome 安装就行：不用应用商店，也不用等。
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >在浏览器里玩</a
               >
-              <a class="btn btn-ghost" href="/iphone/" id="iphone-beta"
+              <a
+                class="btn btn-ghost"
+                href="/iphone/"
+                id="iphone-beta"
+                data-not-android
                 >加入 iPhone 测试</a
+              >
+              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <a
+                class="btn btn-ghost"
+                href="#android-install"
+                data-android
+                hidden
+                >在 Android 上安装</a
               >
             </div>
           </div>
@@ -4275,7 +4297,7 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="应用商店">
+            <ul class="stores" aria-label="获取 App">
               <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
               <li class="store has-icon">
                 <img
@@ -4295,10 +4317,24 @@
                   ></span
                 >
               </li>
-              <li class="store">
-                <span class="store-k is-soon">即将上线</span
-                ><span class="store-n">Google Play</span
-                ><span class="store-d">Android 手机和平板</span>
+              <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
+                   as a web app (docs/mobile-pwa.md), so two steps, no store. -->
+              <li class="store has-icon" id="android-install">
+                <img
+                  class="store-icon"
+                  src="../icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">从 Chrome 安装</span
+                ><span class="store-n">Android</span
+                ><span class="store-d" data-i18n="block"
+                  >在 Chrome 中<a href="https://play.tussletails.com/"
+                    >打开游戏</a
+                  >，点三点菜单，再点“安装应用”</span
+                >
               </li>
             </ul>
           </div>

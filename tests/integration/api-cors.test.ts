@@ -139,6 +139,32 @@ it("lets the iPhone app call the API, and takes several origins separated by com
     "https://a.example",
     "https://b.example",
     "capacitor://localhost",
+    "https://localhost",
   ]);
-  expect(clientOrigins("")).toEqual(["capacitor://localhost"]);
+  expect(clientOrigins("")).toEqual([
+    "capacitor://localhost",
+    "https://localhost",
+  ]);
+});
+
+it("lets the Android app call the API and open the game socket", async () => {
+  const user = accounts.add(false);
+  // Capacitor's Android pages come from https://localhost (android-app.md).
+  const app = await fetch(`${url}/api/account`, {
+    headers: {
+      Origin: "https://localhost",
+      Authorization: `Bearer ${user.token}`,
+    },
+  });
+  expect(app.status).toBe(200);
+  expect(app.headers.get("Access-Control-Allow-Origin")).toBe(
+    "https://localhost",
+  );
+  // The socket's handshake answers the same origin (socket.io's cors).
+  const poll = await fetch(`${url}/socket.io/?EIO=4&transport=polling`, {
+    headers: { Origin: "https://localhost" },
+  });
+  expect(poll.headers.get("Access-Control-Allow-Origin")).toBe(
+    "https://localhost",
+  );
 });

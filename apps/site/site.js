@@ -28,21 +28,28 @@
     );
   const BASE = root.dataset.base || "";
 
-  /* ---------- The iPhone beta, on an iPhone or iPad ---------- */
-  // The hero offers the TestFlight beta (owner, 3 Dec 2026) in place of Meet
-  // the champions; every other device keeps the page as it was. iPadOS
-  // reports a Mac, so a Mac with a touch screen counts as an iPad.
+  /* ---------- The phone's own way in: iPhone beta, Android install ---------- */
+  // The hero offers the TestFlight beta on an iPhone or iPad (owner, 3 Dec
+  // 2026), and on an Android phone the steps to install the game from Chrome
+  // (owner, 21 Dec 2026), each in place of Meet the champions; every other
+  // device keeps the page as it was. iPadOS reports a Mac, so a Mac with a
+  // touch screen counts as an iPad.
+  const ua = navigator.userAgent;
   const ios =
-    /iP(hone|ad|od)/.test(navigator.userAgent) ||
-    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  if (ios) {
+    /iP(hone|ad|od)/.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = !ios && /Android/.test(ua);
+  const showFor = (on, name) => {
+    if (!on) return;
     document
-      .querySelectorAll("[data-ios]")
+      .querySelectorAll(`[data-${name}]`)
       .forEach((el) => (el.hidden = false));
     document
-      .querySelectorAll("[data-not-ios]")
+      .querySelectorAll(`[data-not-${name}]`)
       .forEach((el) => (el.hidden = true));
-  }
+  };
+  showFor(ios, "ios");
+  showFor(android, "android");
 
   /* ---------- Motion: one switch for every loop (WCAG 2.2.2) ---------- */
   // Paused when the reader pressed pause, or when the device asks for less
