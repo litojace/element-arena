@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { snap } from "./helpers";
+import { canvasesInMemory } from "./memory-canvases";
 import type { Cell, StageOptions } from "./fawnfare-stage";
 
 /**
@@ -45,7 +46,9 @@ test.describe("Fawnfare's rig", () => {
   test("at rest it is the approved drawing, put back from its pieces", async ({
     page,
   }) => {
+    await canvasesInMemory(page);
     await blank(page);
+    const found: { case: string; share: number }[] = [];
     for (const stage of ["newborn", "tuned"] as const)
       for (const facing of ["down", "left", "up"] as const) {
         await page.evaluate(() =>
@@ -65,15 +68,17 @@ test.describe("Fawnfare's rig", () => {
           },
           [STAGE, stage, facing, zoom] as const,
         );
-        // Measured 0 of about 90,000 here, even at a tolerance of 12. A GPU
-        // may blend the pieces' edges a level differently from one picture:
-        // allow a hair of edge pixels, never a part (a part 1.5 units out
-        // of place is about 3%).
-        expect(
-          r.differ / r.drawn,
-          `${stage} ${facing}: ${r.differ} of ${r.drawn} pixels differ`,
-        ).toBeLessThan(0.001);
+        found.push({ case: `${stage} ${facing}`, share: r.differ / r.drawn });
       }
+    // Measured: 0 here (the cloud container), 0.2% of the creature's
+    // pixels on CI's emulated GPU (edge pixels its WebGL blends a level
+    // differently). A part out of place is far more: the body moved 1.5
+    // art units is 3.3%. So up to 0.5% is edges, never a part.
+    const off = found.filter((f) => f.share >= 0.005);
+    expect(
+      off,
+      found.map((f) => `${f.case}: ${(f.share * 100).toFixed(2)}%`).join(", "),
+    ).toEqual([]);
   });
 
   test("its four poses, in every view, painted once", async ({
