@@ -1,4 +1,5 @@
 import { confirmAge, saidUnderAge } from "./age-gate";
+import { appleSignInHere } from "./app-platform";
 import { t, translated } from "./i18n";
 import { serverText } from "./i18n/server-text";
 import {
@@ -1436,8 +1437,11 @@ export class AccountUI {
     // Apple devices show the Apple button; others keep it behind a small
     // link (packages/shared/src/apple-device.ts), for players who made their
     // account on an iPhone.
+    // The Android app has no Apple sign-in (app-platform.ts).
     const appleOffered =
-      APPLE_SIGN_IN && (mode === "login" || mode === "signup");
+      APPLE_SIGN_IN &&
+      appleSignInHere(nativePlatform()) &&
+      (mode === "login" || mode === "signup");
     const appleAtOnce =
       appleOffered &&
       showAppleSignInAtOnce(browserDeviceHints(nativePlatform()));
