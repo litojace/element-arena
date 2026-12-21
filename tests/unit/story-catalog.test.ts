@@ -145,7 +145,11 @@ describe("the catalog", () => {
         ...c2,
         stages: c2.stages.map((s, i) =>
           // A stage newer than the one that opens after it; the finale late.
-          i === 0 ? { ...s, since: 4 } : i === 7 ? { ...s, since: 5 } : s,
+          i === 0
+            ? { ...s, since: 4 }
+            : s.id === c2.finale
+              ? { ...s, since: 5 }
+              : s,
         ),
       },
     ]).join("\n");
@@ -160,13 +164,14 @@ describe("the catalog", () => {
 });
 
 describe("chapter 1's rewards (05-rewards.md)", () => {
-  it("pays its stages and chests 1,020 coins, 1,100 XP and 26 shards", () => {
-    // The chapter's 1,200 coins and 1,180 XP less its four side quests (120
-    // coins, 80 XP) and collectibles (60 coins), which come with the region.
+  it("pays its stages and chests 900 coins, 900 XP and 22 shards", () => {
+    // After the trim (T6 and S1 cut): seven stages at 50 coins, 100 XP and
+    // 2 shards, the Keeper 150, 200 and 8, and the chests 80, 120 and 200.
+    // The region's side quests and collectibles come with the region.
     expect(storyChapterTotals(CHAPTER_1)).toEqual({
-      coins: 1020,
-      xp: 1100,
-      shards: 26,
+      coins: 900,
+      xp: 900,
+      shards: 22,
     });
   });
 
@@ -179,15 +184,13 @@ describe("chapter 1's rewards (05-rewards.md)", () => {
       "c1-t3": 100,
       "c1-t4": 100,
       "c1-t5": 100,
-      "c1-t6": 100,
       "c1-t7": 100,
       "c1-t8": 200,
-      "c1-s1": 100,
       "c1-s2": 100,
     });
   });
 
-  it("pays 50 a trail stage, 70 the partner, 150 the Keeper", () => {
+  it("pays 50 a stage, 150 the Keeper; chests at 8, 16 and 24 stars", () => {
     const coins = Object.fromEntries(
       CHAPTER_1.stages.map((s) => [s.id, s.firstClear.coins]),
     );
@@ -197,40 +200,38 @@ describe("chapter 1's rewards (05-rewards.md)", () => {
       "c1-t3": 50,
       "c1-t4": 50,
       "c1-t5": 50,
-      "c1-t6": 70,
       "c1-t7": 50,
       "c1-t8": 150,
-      "c1-s1": 50,
       "c1-s2": 50,
     });
     expect(CHAPTER_1.chests.map((c) => [c.stars, c.reward.coins])).toEqual([
-      [10, 80],
-      [20, 120],
-      [30, 200],
+      [8, 80],
+      [16, 120],
+      [24, 200],
     ]);
   });
 
   it("builds the receipt the database pays from", () => {
     const receipt = storyStageReceipt(CHAPTER_1, {
       accountId: "a",
-      stageId: "c1-t6",
+      stageId: "c1-t5",
       stars: 0b011,
       seconds: 61,
       champion: "terradon",
       encore: false,
     });
     expect(receipt.firstClear).toEqual({
-      ref: "stage:c1-t6",
-      coins: 70,
+      ref: "stage:c1-t5",
+      coins: 50,
       xp: 100,
       shards: 2,
       titles: [],
       items: [],
     });
     expect(receipt.chests.map((c) => [c.ref, c.stars])).toEqual([
-      ["chest:c1:10", 10],
-      ["chest:c1:20", 20],
-      ["chest:c1:30", 30],
+      ["chest:c1:8", 8],
+      ["chest:c1:16", 16],
+      ["chest:c1:24", 24],
     ]);
     expect(() =>
       storyStageReceipt(CHAPTER_1, { ...receipt, stageId: "c2-t1" }),
@@ -297,7 +298,7 @@ describe("what an app is shown (06-review.md, point 5)", () => {
 describe("side stages and room rules", () => {
   it("lists a side stage after a trail stage, and checks room rules exist", () => {
     const stages = CHAPTER_1.stages.map((s) =>
-      s.id === "c1-s1"
+      s.id === "c1-s2"
         ? { ...s, follows: "c1-s2" }
         : s.id === "c1-t1"
           ? {
@@ -311,7 +312,7 @@ describe("side stages and room rules", () => {
       "\n",
     );
     expect(problems).toContain(
-      "stage c1-s1 must follow a trail stage before it",
+      "stage c1-s2 must follow a trail stage before it",
     );
     expect(problems).toContain(
       "stage c1-t1 must follow a trail stage before it",

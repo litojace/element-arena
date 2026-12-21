@@ -113,6 +113,15 @@ describe("story room plans", () => {
       "voltkit",
     );
     expect(echoChampion(foe, 1, 0, -5)).toBeTruthy();
+    // Never an Echo of a champion beside you: T4 (Terradon your ally)
+    // meets Wombolder's and Pangrove's, one each, whatever the seed.
+    for (let seed = 0; seed < 12; seed++) {
+      const t4 = storyRoomPlan(stage("c1-t4"), false, seed);
+      expect(t4.foes.map((f) => f.champion).sort()).toEqual([
+        "pangrove",
+        "wombolder",
+      ]);
+    }
   });
 
   it("refuses rows that can't be played in their room", () => {
@@ -171,15 +180,24 @@ describe("a story stage as a Spire floor", () => {
     expect(t3.def).toMatchObject({ kind: "wave", zone: 1, floor: 1 });
     expect(t3.def.waves.map((w) => w.length)).toEqual([1, 2, 3]);
     expect(t3.def.waves.flat().every((e) => e.level === "easy")).toBe(true);
-    const s1 = storySpireFloor(storyRoomPlan(stage("c1-s1"), false));
-    expect(s1.def.waves.map((w) => w.map((e) => e.level))).toEqual([
+    // Each Echo at its own level (a row like the S1 the trim cut).
+    const mixed = {
+      ...stage("c1-t3"),
+      foes: [
+        { role: "front", level: "easy", echo: true, wave: 0 },
+        { role: "caster", level: "easy", echo: true, wave: 1 },
+        { role: "front", level: "normal", echo: true, wave: 2 },
+        { role: "caster", level: "normal", echo: true, wave: 2 },
+      ],
+    } as StoryStage;
+    const waves = storySpireFloor(storyRoomPlan(mixed, false));
+    expect(waves.def.waves.map((w) => w.map((e) => e.level))).toEqual([
       ["easy"],
       ["easy"],
-      ["normal", "normal"],
       ["normal", "normal"],
     ]);
     // Its Encore: every Echo at Hard.
-    const encore = storySpireFloor(storyRoomPlan(stage("c1-s1"), true));
+    const encore = storySpireFloor(storyRoomPlan(mixed, true));
     expect(encore.def.waves.flat().every((e) => e.level === "hard")).toBe(true);
   });
 

@@ -144,7 +144,7 @@ for (const size of SIZES)
       await expect(page.locator(".wm-region")).toHaveCount(8);
       await expect(page.locator(".wm-region.is-locked")).toHaveCount(7);
       await expect(page.locator(".wm-region.is-picked .wm-count")).toHaveText(
-        "6 / 30",
+        "6 / 24",
       );
       await expect(page.locator(".wm-card .ui-btn.is-primary")).toHaveText(
         "Continue",
@@ -190,7 +190,8 @@ for (const size of SIZES)
 
       // Stages: the trail, the next stage picked (T4: T1–T3 are won).
       await page.click("[data-wm-trail]");
-      await expect(page.locator(".wm-stop")).toHaveCount(11);
+      // Eight stages (the trim) and the opening comic.
+      await expect(page.locator(".wm-stop")).toHaveCount(9);
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
         "c1-t4",
