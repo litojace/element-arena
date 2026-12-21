@@ -205,6 +205,10 @@ for (const dpr of [2, 3])
       // first row's at 2× measured 0.82–0.85 each, the second row's 0.99,
       // and the second row scrolled into the first row's place 0.84–0.85,
       // with every bitmap painted exactly as its SVG (3 Dec 2026).
+      // In the log on a pass too, to compare CI runs (shard 18, 21 Dec 2026).
+      console.log(
+        `skin thumbnails at ${dpr}×: bitmap over SVG ${(sharpness(bitmapShot) / sharpness(svgShot)).toFixed(4)}; ${perTile.join(", ")}`,
+      );
       expect(
         sharpness(bitmapShot) / sharpness(svgShot),
         `sharpness of each picture, bitmap over SVG: ${perTile.join(", ")}`,
