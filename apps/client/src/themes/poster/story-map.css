@@ -790,6 +790,13 @@
   color: inherit;
   cursor: pointer;
 }
+/* A title wraps rather than cut its name (Vietnamese "Bạn Thân Của
+   Cragmuff" runs past a phone card's width on one line). */
+:root[data-ui="poster"] .wm-prize.is-title {
+  max-width: 100%;
+  padding: 6px 10px;
+  text-align: center;
+}
 :root[data-ui="poster"] .wm-prize.is-item {
   width: 52px;
   height: 52px;
