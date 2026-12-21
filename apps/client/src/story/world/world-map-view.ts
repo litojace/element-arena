@@ -4,9 +4,9 @@
  * their masthead's classes (raid-screen.css, play-modes.css), its red Back
  * and the Map | Notebook switch in the middle.
  *
- * - Map, the world: the eight regions round the Spire (spire-landmark.ts), each a medallion in
- *   its Keeper's roster colour with its note, and the picked region's card
- *   (Continue in gold).
+ * - Map, the world: the eight regions round the Spire (spire-landmark.ts),
+ *   each a medallion in its Keeper's roster colour with its note, and the
+ *   picked region's card (Continue in gold).
  * - Map, a chapter's trail: its comic and its stages as stops in order,
  *   each with its three stars, and the picked stop's card (Play in gold).
  * - Notebook: the picked region's spread: its stamp, its star chests and
@@ -23,7 +23,7 @@ import { fighterAvatar } from "../../fighter-art";
 import { locale, t, type MessageKey } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { RAID_SPLASH } from "../../raid-splash-art";
-import { spireLandmarkArt } from "../../spire-landmark";
+import { spireLandmarkArt } from "./spire-landmark";
 import { esc, price } from "../../ui/components";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";

@@ -7,7 +7,7 @@ import {
   spireWindows,
   type Point,
   type SpireWindow,
-} from "../../apps/client/src/spire-landmark";
+} from "../../apps/client/src/story/world/spire-landmark";
 import { menuIcon } from "../../apps/client/src/menu-icons";
 
 /** The shortest distance from point p to the window's box. */

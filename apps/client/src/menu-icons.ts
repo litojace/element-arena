@@ -62,8 +62,8 @@ const paths = {
     '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6M2 13v3M22 13v3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
   // The Spire: a tapered tower, its stair winding up to a flag, the story
-  // map's landmark drawn small (spire-landmark.ts; owner's pick "C", 21 Dec
-  // 2026; before that, 7 Dec: an icon about climbing a tower).
+  // map's landmark drawn small (story/world/spire-landmark.ts; owner's pick
+  // "C", 21 Dec 2026; before that, 7 Dec: an icon about climbing a tower).
   spire:
     '<path d="M3 22h18"/><path d="M6 22 9 8h6l3 14"/><path d="M7.6 18.6 15.8 15.4M8.7 12.6l6.1-2.2" stroke-width="1.7"/><path d="M12 8V1.5l5 2-5 2"/>',
   target:
