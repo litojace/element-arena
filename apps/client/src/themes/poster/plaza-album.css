@@ -1,68 +1,71 @@
 /* Poster audit, the Plaza (28 Nov 2026): three things that still wore the
    look underneath. plaza/plaza.css keeps its rules for that look. */
 
-/* The button for what you stand next to ("Take photo", "Volt Boba · free"):
-   an ink block with cream words and a gold edge (a thing to press), beside
-   the round Dash and Jump. It was a green pill. */
+/* The button for what you stand next to (Fish, Take photo, Volt Boba ·
+   free, Plaza map, Leaderboard, the Story's Trailhead): pond blue with a
+   cream ring and a hard blue step, the label in the display face like Dash
+   and Jump's, the icon on a cream sticker edge. One rule for every spot
+   (owner, 21 Dec 2026: "nút cốt truyện này cũng như những nút khác tương
+   tác trong plaza ... nên được thiết kế màu xanh dương giống câu cá t
+   thấy dễ nổi bật hơn"). It was an ink pill with a gold edge; blue is an
+   owner-set exception to "gold is what to press" for the Plaza's spots
+   (docs/ui-themes.md, "Plaza interact buttons are blue"). The Fish button
+   is round (a short word that fits a circle; plaza.css sizes it as Dash);
+   the rest are pills as wide as their label, which is longer ("Bảng xếp
+   hạng", "Mapa de la Plaza"). */
 :root[data-ui="poster"] .plaza-layer .pz-interact {
-  border: 0;
-  border-left: 4px solid var(--gold);
-  border-radius: 0;
-  background: var(--ink);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
-  color: var(--paper);
-}
-:root[data-ui="poster"] .plaza-layer .pz-interact kbd {
-  border-radius: 0;
-  background: var(--ink-3);
-  color: var(--paper);
-}
-
-/* At the dock the same button is the round Fish button (plaza.css): Dash's
-   size, beside Dash and Jump. Round and pond blue again, as before Poster
-   and like fishing's own Cast (owner, 5 Dec: "the round blue button"), but
-   in Poster's hand: one flat blue, a cream ring, a hard blue step under
-   it instead of the old glossy dome, and the label in the display face
-   like Dash and Jump's. No gold edge on one side, so the fish and the word
-   sit in the middle. */
-:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] {
   border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: #2f8fd8;
-  box-shadow: 0 4px 0 #1d5f9a;
+  border-radius: 999px;
+  background: var(--pz-act);
+  box-shadow: 0 4px 0 var(--pz-act-step);
   color: #fff;
   transition:
     transform 0.08s,
     box-shadow 0.08s;
 }
-:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"]:active {
+:root[data-ui="poster"] .plaza-layer .pz-interact:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #1d5f9a;
+  box-shadow: 0 1px 0 var(--pz-act-step);
 }
-:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] > span {
-  /* Dash's and Jump's face and case. Not cut at its edge: a short word
-     that fits the circle, and Vietnamese marks (Câu cá) rise above a line
-     of 1. */
-  overflow: visible;
+:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] {
+  border-radius: 50%;
+}
+:root[data-ui="poster"] .plaza-layer .pz-interact > span {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1em;
   letter-spacing: 0.03em;
-  text-shadow: 0 1px 0 #10406b;
+  text-shadow: 0 1px 0 var(--pz-act-deep);
+}
+/* Fish's short word is not cut at its edge, so Vietnamese marks (Câu cá)
+   rise above a line of 1. A pill's longer label keeps its ellipsis
+   (plaza.css) with a line tall enough for the marks. */
+:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] > span {
+  overflow: visible;
 }
 /* On a phone its words at Dash's and Jump's size (the pill's 12 px was a
-   size under them). */
-:root[data-ui="poster"] .plaza-layer.phone .pz-interact[data-id="fish"] {
+   size under them), and a pill 44 px tall for a finger (it was 42). */
+:root[data-ui="poster"] .plaza-layer.phone .pz-interact {
   font-size: calc(14px * var(--text-scale, 1));
 }
-/* The icon's fish is the same blue as the button: a cream sticker edge and
-   a hard ink step lift it off the disc. */
-:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] .ico {
-  width: 2em;
-  height: 2em;
+:root[data-ui="poster"] .plaza-layer.phone .pz-interact:not([data-id="fish"]) {
+  height: 44px;
+}
+/* The icon's fish (and camera, cup, map, trophy, signpost) can share the
+   button's blue: a cream sticker edge and a hard ink step lift it off. */
+:root[data-ui="poster"] .plaza-layer .pz-interact .ico {
   filter: drop-shadow(1px 0 0 var(--paper)) drop-shadow(-1px 0 0 var(--paper))
     drop-shadow(0 1px 0 var(--paper)) drop-shadow(0 -1px 0 var(--paper))
     drop-shadow(1px 1px 0 rgba(13, 13, 15, 0.55));
+}
+:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] .ico {
+  width: 2em;
+  height: 2em;
+}
+:root[data-ui="poster"] .plaza-layer .pz-interact kbd {
+  border-radius: 4px;
+  background: var(--pz-act-step);
+  color: #fff;
 }
 
 /* The album with nothing in it: an ink card, not a navy one. */

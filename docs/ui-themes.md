@@ -471,6 +471,21 @@ game was yellow):
     live. A panel's own close (×) is not leaving and keeps its look; what
     can't be taken back (Block, Remove, Delete) is red words, confirmed by a
     red block. `tests/visual/leave-red.spec.ts` checks each one.
+  - **Plaza interact buttons are blue, like Fish** (owner, 21 Dec 2026:
+    "nút cốt truyện này cũng như những nút khác tương tác trong plaza ví
+    dụ chụp hình hoặc uống boba nên được thiết kế màu xanh dương giống câu
+    cá t thấy dễ nổi bật hơn"). The button for the spot you stand next to
+    (Fish, Take photo, Volt Boba, Plaza map, Leaderboard, the Story's
+    Trailhead) is pond blue (`--pz-act`, its hard step `--pz-act-step`,
+    the words' shadow `--pz-act-deep`, in `tokens.css`) with a cream ring,
+    white words in the display face and the icon on a cream sticker edge.
+    This is an owner-set exception to "gold is what to press", for the
+    Plaza's spots only: one rule for every spot
+    (`themes/poster/plaza-album.css`), Fish round because its word fits a
+    circle, the rest pills as wide as their label, 44 px tall on a phone.
+    `tests/visual/plaza-interact-blue.spec.ts` checks each spot's colour,
+    that its label shows whole, its size and that it stays clear of Dash
+    and Jump, in English, Vietnamese and Spanish.
 - **Mode colours** (owner, 5 Dec 2026: the tiles under PLAY's modes were
   "too randomly coloured, not fitting each mode"; one thing, one colour,
   everywhere). Each way to play has one colour, as a token in `tokens.css`.

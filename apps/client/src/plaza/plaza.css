@@ -465,6 +465,10 @@
 .plaza-layer .pz-act.cd {
   background: conic-gradient(#ffffff40 calc(var(--cd) * 1%), #0b1020d9 0);
 }
+/* The button for the spot you stand next to. Its look is Poster's: Plaza
+   interact buttons are blue, like Fish (owner, 21 Dec 2026), one rule for
+   every spot in themes/poster/plaza-album.css (the --pz-act tokens); this
+   file sizes and lays it out. */
 .plaza-layer .pz-interact {
   width: auto;
   height: 3.4em;
