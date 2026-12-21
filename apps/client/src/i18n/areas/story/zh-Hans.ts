@@ -12,8 +12,11 @@ const lines: Lines<typeof story> = {
 
   "story.ch1.kicker": "第1章",
   "story.ch1.title": "大山从不开口求人",
-  "story.ch1.opening.road": "石绒谷。往东的路被堵住了。堵路的是一块石头。",
+  "story.ch1.opening.place": "石绒谷。",
+  "story.ch1.opening.came":
+    "你是冲着斗技场来的。路被堵住了。堵路的是一块石头。",
   "story.ch1.opening.newOnes": "新面孔啊。新来的都得先过两招，这是规矩。",
+  "story.ch1.opening.premise": "不碰一下，就听不到你的音。就这样。",
   "story.ch1.opening.bringIt": "来就来。",
   "story.ch1.opening.rockOkay": "……那块石头没事吧？",
   "story.ch1.opening.itsFine": "那是Terradon。它没事，两百年来一直没事。",

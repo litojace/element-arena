@@ -7,6 +7,7 @@ import {
   MusicLibrary,
   WARM_ORDER,
 } from "../../apps/client/src/music-files";
+import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
@@ -164,6 +165,8 @@ function manager() {
   const net = slowFetcher();
   const audio = new AudioManager();
   audio.tracks = new MusicLibrary(net.fetcher);
+  // The recorded sound effects off: these tests are the songs'.
+  audio.sounds = new SoundLibrary(null);
   audio.start();
   return { audio, net, ctx: contexts[0] };
 }
