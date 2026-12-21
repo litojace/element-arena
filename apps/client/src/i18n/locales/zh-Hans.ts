@@ -25,6 +25,7 @@ import shop from "../areas/shop/zh-Hans";
 import raid from "../areas/raid/zh-Hans";
 import spire from "../areas/spire/zh-Hans";
 import story from "../areas/story/zh-Hans";
+import storymap from "../areas/storymap/zh-Hans";
 
 const lines: Messages = {
   ...settings,
@@ -48,5 +49,6 @@ const lines: Messages = {
   ...raid,
   ...spire,
   ...story,
+  ...storymap,
 };
 export default lines;

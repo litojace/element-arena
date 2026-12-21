@@ -8,38 +8,16 @@
  * - `window.__storyComic.open(id)` opens one from a visual test and
  *   resolves with what was picked.
  */
-import { selected } from "../app/app-state";
-import { wornSkin } from "../fighter-selection";
-import { storyScreensAllowed } from "./story-flag";
-import { comicById, COMICS } from "./comic/comics";
-import { openComic, type ComicResult } from "./comic/comic-screen";
+import { COMICS } from "./comic/comics";
+import type { ComicResult } from "./comic/comic-screen";
 import type { ComicAudio } from "./comic/comic-sounds";
+import { readComic } from "./comic/read-comic";
 
 /** Open the comic `id` as you; rejects on an id no comic has. */
-export function openStoryComic(
+export const openStoryComic = (
   id: string,
   audio?: ComicAudio,
-): Promise<ComicResult> {
-  if (!storyScreensAllowed())
-    return Promise.reject(
-      new Error("story-dev: story screens are off in this build"),
-    );
-  const comic = comicById(id);
-  if (!comic)
-    return Promise.reject(
-      new Error(
-        `story-dev: no comic "${id}" (have: ${COMICS.map((c) => c.id).join(", ")})`,
-      ),
-    );
-  return openComic(
-    comic,
-    {
-      champion: selected,
-      skin: wornSkin(selected) ?? null,
-    },
-    audio,
-  );
-}
+): Promise<ComicResult> => readComic(id, audio);
 
 /** The URL's comic, opened when the Lobby first shows. */
 /** The game's audio (main.ts), for the comic's sounds. */
