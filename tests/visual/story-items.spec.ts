@@ -279,3 +279,63 @@ for (const lang of ["vi", "es"] as Locale[])
       await context.close();
     }
   });
+
+// The 12-star chest's card shows the Stonewool frame as a prize: the
+// crest's crystal tips and the ring stay inside the button, clear of its
+// edge (CLAUDE.md rule 11; LEAD review of PR B, 21 Dec 2026).
+for (const size of SIZES)
+  test(`the 12-star chest's frame prize sits whole in its button at ${label(size)}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await skipTour(page);
+      await page.addInitScript((state) => {
+        (window as any).__story = state;
+      }, TRAIL_STATE);
+      const errors = await openHub(page);
+      await openPlayModes(page);
+      await page.locator('.play-modes [data-play="story"]').click();
+      await page.click("[data-wm-trail]");
+      await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
+        timeout: 15000,
+      });
+      await page
+        .locator('.wt-chest[data-wm-chest="12"]')
+        .evaluate((e) => (e as HTMLElement).click());
+      const prize = page.locator(
+        `.wm-card.is-chest .wm-prize.is-item[data-wm-item="${STORY_FRAME.id}"]`,
+      );
+      await expect(prize).toBeVisible();
+      await settle(page);
+      const room = await prize.evaluate((b) => {
+        const pic = b.querySelector<HTMLElement>(".raid-cosmetic-preview")!;
+        const r = pic.getBoundingClientRect();
+        const box = b.getBoundingClientRect();
+        const edge = parseFloat(getComputedStyle(b).borderTopWidth);
+        const ring = getComputedStyle(pic, "::before");
+        const crest = getComputedStyle(pic, "::after");
+        const crestTop = r.top + parseFloat(crest.top);
+        const ringTop = r.top + parseFloat(ring.top);
+        const ringBottom = r.bottom - parseFloat(ring.bottom);
+        const ringLeft = r.left + parseFloat(ring.left);
+        const ringRight = r.right - parseFloat(ring.right);
+        return Math.min(
+          Math.min(crestTop, ringTop) - (box.top + edge),
+          box.bottom - edge - ringBottom,
+          ringLeft - (box.left + edge),
+          box.right - edge - ringRight,
+        );
+      });
+      expect(room).toBeGreaterThanOrEqual(2);
+      await snap(page, info, `story-chest-frame-prize-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

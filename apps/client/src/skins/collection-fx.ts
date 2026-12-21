@@ -503,8 +503,9 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       // Story mode's, for every star of Stonewool Vale (journey.ts,
       // STORY_ENTRANCE): three of Cragmuff's stones fall and land round the
       // fighter's feet (pebbles fall at 420/s², so from 110 up at 150/s they
-      // land in about 0.45 s); as they land the floor rings amber, fleece
-      // bursts out along the ground, stone chips hop and amber sparks rise.
+      // land in about 0.45 s); as they land the floor rings amber, tufts of
+      // fleece (solid, inked, no wider than the fighter's head) bounce out
+      // along the ground, stone chips hop and amber sparks rise.
       // A burst is emitted at once, so the landing waits on fade-ins, and
       // everything fades in and out (CLAUDE.md, "Effects fade in and out").
       const gy = entranceFloor(y, sc);
@@ -513,7 +514,7 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       floorShock(emit, x, y, sc, { life: 1, size: 13 * sc, color: 0xffb43a, fadeIn: 0.4 });
       burst(10, (i) => {
         const side = i % 2 ? 1 : -1;
-        return { x: x + side * rnd(8, 26) * sc, y: gy - rnd(2, 12) * sc, vx: side * rnd(80, 170), vy: rnd(-50, -15), life: rnd(1, 1.3), size: rnd(7, 10) * sc, color: i % 3 ? 0xfffaf0 : 0xf6eedb, shape: "puff", drag: 3, grow: 1.6, fadeIn: 0.4, glow: false, behind: true };
+        return { x: x + side * rnd(8, 26) * sc, y: gy - rnd(2, 12) * sc, vx: side * rnd(80, 170), vy: rnd(-50, -15), life: rnd(1, 1.3), size: rnd(5, 7.5) * sc, color: 0xf6eedb, shape: "fleece", drag: 3, fadeIn: 0.4, glow: false, behind: true };
       });
       burst(8, (i) => ({ x: x + (i - 3.5) * 8 * sc, y: gy - 4 * sc, vx: (i - 3.5) * 30, vy: rnd(-230, -160), life: rnd(0.95, 1.15), size: rnd(3.5, 4.5) * sc, color: i % 2 ? 0x8a5a2b : 0xd9a35b, shape: "pebble", spin: rnd(-6, 6), fadeIn: 0.42, glow: false }));
       burst(12, (i) => ({ x: x + rnd(-36, 36) * sc, y: gy - rnd(6, 44) * sc, vx: rnd(-24, 24), vy: rnd(-100, -50), life: rnd(1.3, 1.7), size: (i % 3 ? 3.2 : 4.6) * sc, color: i % 3 ? 0xffb43a : 0xfff1c2, shape: i % 3 ? "spark" : "star", drag: 1, fadeIn: 0.32, sway: 2 }));

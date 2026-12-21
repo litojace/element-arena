@@ -807,6 +807,15 @@
   width: 34px;
   height: 34px;
 }
+/* A frame reaches past its portrait: its ring 20% round it, its crest 29%
+   above (collection-frames.css). Drawn smaller and set 1 px low, so the
+   crest's tips and the ring keep about 3 px clear of the button's edge
+   (rule 11). */
+:root[data-ui="poster"] .wm-prize .raid-cosmetic-preview[data-frame-stars] {
+  top: 1px;
+  width: 28px;
+  height: 28px;
+}
 :root[data-ui="poster"] .wm-prize:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
