@@ -269,13 +269,21 @@ app → **Run workflow**) makes the signed AAB.
 
 ## Google Play Console, step by step
 
-1. **Developer account.** [Play Console](https://play.google.com/console)
-   → sign up as a **personal** account: a one-time **US$25** registration
-   fee (no prepaid cards), and identity verification with a government ID
-   and a card in your legal name
-   ([Google: Get started with Play Console](https://support.google.com/googleplay/android-developer/answer/6112435)).
-   An organization account needs a D-U-N-S number and skips the testing
-   rule in step 5.
+1. **Developer account: personal** (owner's choice, 21 Dec 2026).
+   [Play Console](https://play.google.com/console) → sign up as yourself
+   (a personal account)
+   ([Google: Get started with Play Console](https://support.google.com/googleplay/android-developer/answer/6112435)):
+   - pay the one-time **US$25** registration fee with a credit or debit
+     card (no prepaid cards);
+   - verify your identity with a government ID and a card in your **legal
+     name**. Enter the details exactly as on the ID: Google doesn't refund
+     the fee when they don't check out.
+   - A personal account has the 12-tester, 14-day closed test in step 5.
+   - Later, the app can move to an organization account (a company with a
+     D-U-N-S number) with Play Console's app transfer: users, ratings and
+     the store listing go with it; test groups and reports don't
+     ([Google: Transfer apps to a different developer account](https://support.google.com/googleplay/android-developer/answer/6230247)).
+
 2. **Create the app.** Create app → name **TussleTails**, default language
    English (United States), **Game**, **Free**, and tick the declarations.
    The app id is fixed by the first upload: `com.litojace.elementarena`.
@@ -417,7 +425,5 @@ What only a real phone can show. Note anything odd with a screenshot
 - **Sign in with Apple on Android** for players who made their account on
   iPhone: Forgot password covers them today; build the browser round trip?
 - **Notifications on Android** (Firebase, a key on Render).
-- **Personal or organization** Play account (organization skips the
-  12-tester rule but needs a D-U-N-S number).
 - **The store listing text** above, the feature graphic and screenshots,
   and the account-deletion page's wording.
