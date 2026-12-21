@@ -558,12 +558,20 @@
               >Play now
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
-            <a class="btn btn-ghost" href="#champions" data-not-ios
+            <a
+              class="btn btn-ghost"
+              href="#champions"
+              data-not-ios
+              data-not-android
               >Champions</a
             >
-            <!-- On an iPhone or iPad (site.js), in place of Meet the champions. -->
+            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
+                 of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
               >iPhone beta</a
+            >
+            <a class="btn btn-ghost" href="#android-install" data-android hidden
+              >Android app</a
             >
           </div>
         </div>
@@ -4312,16 +4320,28 @@
                 Made for phones held sideways, with controls made for thumbs.
                 TussleTails for iPhone is in beta on TestFlight, Apple's app for
                 testing new apps: hop in, play it as an app and tell us what to
-                fix. Android is on the way; till then, play right in your
-                phone's browser.
+                fix. On Android, install it straight from Chrome: no store, no
+                wait.
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >Play in your browser</a
               >
-              <a class="btn btn-ghost" href="/iphone/" id="iphone-beta"
+              <a
+                class="btn btn-ghost"
+                href="/iphone/"
+                id="iphone-beta"
+                data-not-android
                 >Join the iPhone beta</a
+              >
+              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <a
+                class="btn btn-ghost"
+                href="#android-install"
+                data-android
+                hidden
+                >Install on Android</a
               >
             </div>
           </div>
@@ -4388,7 +4408,7 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="App stores">
+            <ul class="stores" aria-label="Get the app">
               <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
               <li class="store has-icon">
                 <img
@@ -4408,10 +4428,24 @@
                   ></span
                 >
               </li>
-              <li class="store">
-                <span class="store-k is-soon">Coming soon</span
-                ><span class="store-n">Google Play</span
-                ><span class="store-d">Android phones and tablets</span>
+              <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
+                   as a web app (docs/mobile-pwa.md), so two steps, no store. -->
+              <li class="store has-icon" id="android-install">
+                <img
+                  class="store-icon"
+                  src="icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">Get it in Chrome</span
+                ><span class="store-n">Android</span
+                ><span class="store-d" data-i18n="block"
+                  >Open
+                  <a href="https://play.tussletails.com/">the game in Chrome</a
+                  >, tap the three-dot menu, then Install app</span
+                >
               </li>
             </ul>
           </div>

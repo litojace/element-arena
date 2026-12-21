@@ -566,10 +566,20 @@
               >今すぐ遊ぶ
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
-            <a class="btn btn-ghost" href="#champions" data-not-ios>キャラ</a>
-            <!-- On an iPhone or iPad (site.js), in place of Meet the champions. -->
+            <a
+              class="btn btn-ghost"
+              href="#champions"
+              data-not-ios
+              data-not-android
+              >キャラ</a
+            >
+            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
+                 of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
               >iPhoneベータ</a
+            >
+            <a class="btn btn-ghost" href="#android-install" data-android hidden
+              >Android版</a
             >
           </div>
         </div>
@@ -4209,15 +4219,27 @@
               <p class="eyebrow">スマホ</p>
               <h2 class="lines-cjk" id="mobile-title">iPhoneでベータ配信中</h2>
               <p class="sub">
-                スマホを横持ちで遊ぶために作った、親指にやさしい操作。iPhone版TussleTailsは、Appleの新作アプリお試し用アプリTestFlightでベータ配信中だよ：参加してアプリとして遊んで、直してほしいところを教えてね。Android版も準備中。それまではスマホのブラウザでそのまま遊べるよ。
+                スマホを横持ちで遊ぶために作った、親指にやさしい操作。iPhone版TussleTailsは、Appleの新作アプリお試し用アプリTestFlightでベータ配信中だよ：参加してアプリとして遊んで、直してほしいところを教えてね。AndroidならChromeから直接インストールできるよ。ストアいらずで待ち時間ゼロ！
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >ブラウザで遊ぶ</a
               >
-              <a class="btn btn-ghost" href="/iphone/" id="iphone-beta"
+              <a
+                class="btn btn-ghost"
+                href="/iphone/"
+                id="iphone-beta"
+                data-not-android
                 >iPhoneベータに参加</a
+              >
+              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <a
+                class="btn btn-ghost"
+                href="#android-install"
+                data-android
+                hidden
+                >Androidにインストール</a
               >
             </div>
           </div>
@@ -4284,7 +4306,7 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="アプリストア">
+            <ul class="stores" aria-label="アプリを入手">
               <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
               <li class="store has-icon">
                 <img
@@ -4295,7 +4317,7 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">TestFlightでベータ配信中</span
+                <span class="store-k">TestFlightでベータ</span
                 ><span class="store-n">iPhone</span
                 ><span class="store-d" data-i18n="block"
                   >App StoreからTestFlightを入れて、<a
@@ -4304,10 +4326,24 @@
                   >してね</span
                 >
               </li>
-              <li class="store">
-                <span class="store-k is-soon">近日登場</span
-                ><span class="store-n">Google Play</span
-                ><span class="store-d">Androidのスマホとタブレット</span>
+              <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
+                   as a web app (docs/mobile-pwa.md), so two steps, no store. -->
+              <li class="store has-icon" id="android-install">
+                <img
+                  class="store-icon"
+                  src="../icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">Chromeで入手</span
+                ><span class="store-n">Android</span
+                ><span class="store-d" data-i18n="block"
+                  >Chromeで<a href="https://play.tussletails.com/"
+                    >ゲームを開いて</a
+                  >、三点メニューから「アプリをインストール」をタップしてね</span
+                >
               </li>
             </ul>
           </div>
