@@ -35,6 +35,11 @@ import type { NetMeter } from "../battle-perf";
 import { t } from "../i18n";
 import { shownPick, type LobbySelection } from "../lobby-selection";
 import { correctionCause } from "../networking/correction-cause";
+import {
+  expectedPush,
+  pushResidual,
+  withoutPush,
+} from "../networking/expected-push";
 import type { InterpolationBuffer } from "../networking/interpolation";
 import { followSnapshots } from "../networking/snapshot-stream";
 import type {
@@ -242,16 +247,30 @@ export function followRoomSnapshots(
     );
     for (const { input, tick } of steps)
       predict(local, input, state.time + tick / RULES.tick);
-    if (predicted)
+    if (predicted) {
+      const was = previous?.players.find((p) => p.id === myId);
+      const fresh = state.events.filter((e) => e.id > eventId);
+      const at = state.time;
       netMeter.correction(
         Math.hypot(local.x - predicted.x, local.y - predicted.y),
-        correctionCause(
-          me,
-          previous?.players.find((p) => p.id === myId),
-          state.events.filter((e) => e.id > eventId),
-          state.time,
-        ).cause,
+        correctionCause(me, was, fresh, at).cause,
+        // Raids carry you (raidCarry) in ways a replay of a copy would miss.
+        state.raid
+          ? undefined
+          : pushResidual(
+              withoutPush(
+                me,
+                expectedPush(me, was, fresh, state.players),
+                (ghost) => {
+                  carryCurrent(ghost, at);
+                  for (const { input, tick } of steps)
+                    predict(ghost, input, at + tick / RULES.tick);
+                },
+              ),
+              predicted,
+            ),
       );
+    }
     for (const event of state.events)
       if (event.id > eventId) {
         if (scene() && state.phase !== "lobby") scene()?.effect(event);
