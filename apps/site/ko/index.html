@@ -560,10 +560,20 @@
               >지금 플레이
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
-            <a class="btn btn-ghost" href="#champions" data-not-ios>챔피언</a>
-            <!-- On an iPhone or iPad (site.js), in place of Meet the champions. -->
+            <a
+              class="btn btn-ghost"
+              href="#champions"
+              data-not-ios
+              data-not-android
+              >챔피언</a
+            >
+            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
+                 of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
               >iPhone 베타</a
+            >
+            <a class="btn btn-ghost" href="#android-install" data-android hidden
+              >Android 앱</a
             >
           </div>
         </div>
@@ -1192,7 +1202,7 @@
         <div class="wrap">
           <!-- A painting from the game beside the chapter's title on a wide
                screen, a strip behind it on a phone (site.css .chap-art). -->
-          <picture class="chap-art" aria-hidden="true" style="--focus: 55% 45%">
+          <picture class="chap-art" aria-hidden="true" style="--focus: 55% 25%">
             <source
               type="image/avif"
               srcset="
@@ -2532,7 +2542,7 @@
         <div class="wrap">
           <!-- A painting from the game beside the chapter's title on a wide
                screen, a strip behind it on a phone (site.css .chap-art). -->
-          <picture class="chap-art" aria-hidden="true" style="--focus: 60% 62%">
+          <picture class="chap-art" aria-hidden="true" style="--focus: 60% 45%">
             <source
               type="image/avif"
               srcset="
@@ -4248,16 +4258,28 @@
                 폰을 가로로 잡고 엄지로 조작하도록 만들었어요. iPhone용
                 TussleTails는 TestFlight(Apple의 새 앱 테스트용 앱)에서 베타
                 중이에요. 들어와서 앱으로 플레이하고 고칠 점을 알려 주세요.
-                Android도 준비 중이에요. 그전까진 폰 브라우저에서 바로
-                플레이해요.
+                Android는 Chrome에서 바로 설치하면 돼요. 스토어도 기다림도 필요
+                없어요.
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >브라우저에서 플레이</a
               >
-              <a class="btn btn-ghost" href="/iphone/" id="iphone-beta"
+              <a
+                class="btn btn-ghost"
+                href="/iphone/"
+                id="iphone-beta"
+                data-not-android
                 >iPhone 베타 참여</a
+              >
+              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <a
+                class="btn btn-ghost"
+                href="#android-install"
+                data-android
+                hidden
+                >Android에 설치</a
               >
             </div>
           </div>
@@ -4324,7 +4346,7 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="앱 스토어">
+            <ul class="stores" aria-label="앱 받기">
               <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
               <li class="store has-icon">
                 <img
@@ -4344,10 +4366,24 @@
                   >해요</span
                 >
               </li>
-              <li class="store">
-                <span class="store-k is-soon">출시 예정</span
-                ><span class="store-n">Google Play</span
-                ><span class="store-d">Android 폰과 태블릿</span>
+              <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
+                   as a web app (docs/mobile-pwa.md), so two steps, no store. -->
+              <li class="store has-icon" id="android-install">
+                <img
+                  class="store-icon"
+                  src="../icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">Chrome에서 설치</span
+                ><span class="store-n">Android</span
+                ><span class="store-d" data-i18n="block"
+                  >Chrome에서
+                  <a href="https://play.tussletails.com/">게임을 열고</a> 점 세
+                  개 메뉴를 누른 뒤 앱 설치를 눌러요</span
+                >
               </li>
             </ul>
           </div>

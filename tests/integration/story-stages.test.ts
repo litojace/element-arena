@@ -750,26 +750,40 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   const { a, boss } = await keeper(s);
   // The player stands idle here: kept at full health so the fight goes on.
   const full = CHARACTERS[me(a).character].health;
-  /** A Shared Meteor that wasn't up yet when this was asked. */
-  const newMeteor = () => {
+  /**
+   * A Shared Meteor that wasn't up yet when this was asked, with Cragmuff
+   * held at `share` of its health while it waits: the test picks the
+   * chapter, and the allies' hits never carry it into the next one or the
+   * phase before the chapter's meteor comes.
+   */
+  const newMeteor = (share: number) => {
     const known = new Set(a.raid.warnings.map((w) => w.id));
+    boss.hp = a.raid.maxHp * share;
     return () => {
       me(a).hp = full;
+      boss.hp = a.raid.maxHp * share;
       return a.raid.warnings.some(
         (w) => w.kind === "share" && !known.has(w.id),
       );
     };
   };
   // Cragmuff's first chapter has no meteor: its first is chapter 2's.
-  boss.hp = a.raid.maxHp * 0.6;
-  until(newMeteor(), 90);
+  until(newMeteor(0.6), 90);
   expect(a.raid.phase).toBe(2);
   expect(a.raid.message).toBe(STORY_LINES.meteorShare);
   // The next chapter's first one has the next line (a second meteor in the
   // same chapter is quiet: tests/unit/story-cues.test.ts).
   boss.hp = a.raid.maxHp * 0.3;
   until(() => a.raid.phase === 3, 5);
-  until(newMeteor(), 90);
+  // In some fights the allies' hits take Cragmuff to its phase
+  // (HOLD_THE_MOUNTAIN.at) before the chapter's first meteor, and the
+  // phase's line is up instead (main's verify, 21 Dec): here, at once. The
+  // hold keeps it in the chapter.
+  const wait = newMeteor(0.3);
+  boss.hp = a.raid.maxHp * HOLD_THE_MOUNTAIN.at;
+  until(wait, 90);
+  expect(a.raid.phase).toBe(3);
+  expect(boss.hp / a.raid.maxHp).toBeGreaterThan(HOLD_THE_MOUNTAIN.at);
   expect(a.raid.message).toBe(STORY_LINES.meteorSquish);
 });
 

@@ -12,6 +12,7 @@ import {
   type StoryStageState,
   type StoryState,
 } from "../../../../../packages/shared/src/story/progress";
+import { storyStage } from "../../../../../packages/shared/src/story/catalog";
 import { STORY_CONTENT } from "../../../../../packages/shared/src/story/releases";
 import { starCount } from "../../../../../packages/shared/src/story/star-goals";
 import type {
@@ -172,3 +173,24 @@ export function nextStop(stops: readonly TrailStop[]): TrailStop | null {
 /** A stop's id: the comic's, or the stage's. */
 export const stopId = (stop: TrailStop) =>
   stop.kind === "comic" ? stop.id : stop.stage.id;
+
+/**
+ * Where the map opens when the player comes back from stage `stageId`'s
+ * results: its chapter's trail, on the stop Continue plays next (the next
+ * stage after a win, the same one again after a loss). A chapter that
+ * isn't open shows its region on the world; a stage not in the catalog
+ * changes nothing.
+ */
+export function returnView(
+  stageId: string,
+  cards: readonly RegionCard[],
+  catalog: StoryCatalog,
+): Partial<WorldView> {
+  const found = storyStage(stageId, catalog);
+  if (!found) return {};
+  const region = found.chapter.order;
+  const open = cards.some(
+    (c) => c.region.order === region && c.status.kind === "open",
+  );
+  return { tab: "map", region, place: open ? "trail" : "world", stop: null };
+}

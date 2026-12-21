@@ -4,7 +4,8 @@
  * goals (each met one lit, NEW on those this fight added), the time, what
  * the first clear paid, whether the stars are saved, and two buttons:
  * Play again (gold, the stage again from the story: the server refuses a
- * story room's rematch) and Leave (red, to the Lobby).
+ * story room's rematch) and Leave (red: back to the world map when the
+ * stage was started there, world/map-return.ts; else to the Lobby).
  *
  * Drawn by the match's overlay (battle/match-overlays.ts) and the raid's
  * (raid-ui.ts, the Keeper) once a story room is finished
@@ -28,6 +29,7 @@ import {
 import { titleName } from "../cosmetic-names";
 import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
+import { hasMapOrigin, returnToStoryMap } from "./world/map-return";
 import { setOverlayMarks, setOverlayMarkup } from "../overlay";
 import { reducedMotion } from "../reduced-motion";
 import { confettiMarkup, syncRewardMotion } from "../result-rewards";
@@ -64,7 +66,38 @@ export function noteStoryResult(code: string | undefined, data: unknown) {
     return false;
   }
   latest = { code, result: parsed.data };
+  for (const check of [...saveWaiters]) check();
   return true;
+}
+
+/** How long Leave waits for a win's save before opening the map anyway. */
+export const SAVE_WAIT_MS = 6000;
+const saveWaiters = new Set<() => void>();
+const saveEnded = (code: string) =>
+  latest?.code === code && latest.result.status !== "saving";
+
+/**
+ * Resolves once room `code`'s result is past "saving" (saved, unavailable
+ * or lost): true, or false after `timeoutMs` without it. The map reads
+ * the player's stars from the server, so it opens after the save.
+ */
+export function whenStorySaveEnds(
+  code: string,
+  timeoutMs = SAVE_WAIT_MS,
+): Promise<boolean> {
+  if (saveEnded(code)) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const done = (ended: boolean) => {
+      clearTimeout(timer);
+      saveWaiters.delete(check);
+      resolve(ended);
+    };
+    const check = () => {
+      if (saveEnded(code)) done(true);
+    };
+    const timer = setTimeout(() => done(false), timeoutMs);
+    saveWaiters.add(check);
+  });
 }
 
 /** This room's saved result, once the server has sent it. */
@@ -230,8 +263,11 @@ export function storyResultsMarkup(
 
 /** What the sheet's buttons do, handed over once by main.ts. */
 export interface StoryResultsDeps {
-  /** Out of the room (room/leave.ts; false: to the Lobby, not the Raids screen). */
-  leave: (returnToHub?: boolean) => Promise<void>;
+  /**
+   * Out of the room (room/leave.ts; false: to the Lobby, not the Raids
+   * screen). True once out.
+   */
+  leave: (returnToHub?: boolean) => Promise<boolean>;
   /** Ask for a stage again (story-start.ts). */
   askStage: (stageId: string, encore: boolean) => Promise<unknown>;
   /** Play a sound effect (audio.ts cue): a star's ting. */
@@ -252,6 +288,28 @@ async function playAgain(stageId: string, encore: boolean) {
     await deps.askStage(stageId, encore);
   } finally {
     starting = false;
+  }
+}
+
+let leaving = false;
+/**
+ * Leave: out of this room, then back on the map it was started from. A
+ * win waits on its sheet ("Saving your stars…") for the save first, so
+ * the map shows the stage's new stars and picks the next stop.
+ */
+async function leaveStage(code: string, stageId: string, won: boolean) {
+  if (leaving || !deps) return;
+  leaving = true;
+  try {
+    if (won && hasMapOrigin() && !(await whenStorySaveEnds(code)))
+      console.warn("story: the save didn't end before the map opened", {
+        room: code,
+        stage: stageId,
+        waitedMs: SAVE_WAIT_MS,
+      });
+    if (await deps.leave(false)) returnToStoryMap(stageId);
+  } finally {
+    leaving = false;
   }
 }
 
@@ -292,5 +350,5 @@ export function renderStoryResults(
   const again = overlay.querySelector<HTMLButtonElement>("#story-again");
   if (again) again.onclick = () => void playAgain(story.stageId, story.encore);
   const out = overlay.querySelector<HTMLButtonElement>("#story-leave");
-  if (out) out.onclick = () => void deps?.leave(false);
+  if (out) out.onclick = () => void leaveStage(state.code, story.stageId, won);
 }
