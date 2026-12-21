@@ -286,6 +286,29 @@ describe("a panel playing (motion comic)", () => {
     const late = { ...atOnce, captionAt: 2400 };
     expect(panelMs(late, words) - panelMs(atOnce, words)).toBe(2400);
   });
+  it("a champion that snores in a panel sleeps through it, eyes shut", () => {
+    // LEAD's review of #1505 (21 Dec): Terradon snored with its eyes wide
+    // open. Shut eyes, in the rig's faces: the happy one (closed arcs).
+    const SHUT: (string | undefined)[] = ["happy"];
+    let checked = 0;
+    for (const c of COMICS)
+      for (const page of c.pages)
+        for (const panel of page.panels) {
+          if (!panel.cues?.some((q) => q.cue === "snore")) continue;
+          for (const a of panel.actors.filter((x) => x.who === "terradon")) {
+            for (let t = 0; t <= panel.ms + 2000; t += 100)
+              expect(moodAt(a, t), `${c.id} ${page.id} at ${t} ms`).toBeOneOf(
+                SHUT,
+              );
+            expect(
+              (a.beats ?? []).map((b) => b.pose),
+              `${c.id} ${page.id}: no blink (it reopens the eyes)`,
+            ).not.toContain("blink");
+            checked++;
+          }
+        }
+    expect(checked).toBeGreaterThan(0);
+  });
   it("chapter 1 opens cold: the off-key hum before any words", () => {
     // The story review "The Eighth Note", point 5 (issue #320).
     const road = comic.pages[0].panels[0];

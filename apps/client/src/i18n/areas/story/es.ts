@@ -17,7 +17,7 @@ const lines: Lines<typeof story> = {
     "Vienes por el Coliseo. El camino, cerrado. Por una roca.",
   "story.ch1.opening.newOnes":
     "Cara nueva, ¿eh? A las caras nuevas les toca una ronda. Son modales.",
-  "story.ch1.opening.premise": "No se oye tu nota hasta que chocamos. Así que.",
+  "story.ch1.opening.premise": "No se oye tu nota hasta que chocamos. Así es.",
   "story.ch1.opening.bringIt": "¡Dale!",
   "story.ch1.opening.rockOkay": "…¿La roca está bien?",
   "story.ch1.opening.itsFine":

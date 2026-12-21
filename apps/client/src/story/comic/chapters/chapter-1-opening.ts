@@ -119,9 +119,12 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "terradon",
               pose: "idle",
+              // Asleep the whole panel, eyes shut and content (the rig's
+              // happy face): it snores, and says "five more minutes" in
+              // its sleep. Never wide-eyed while it snores.
+              mood: "happy",
               noShadow: true,
               spot: { x: 47, bottom: -40, height: 96 },
-              beats: [{ at: 400, pose: "blink" }],
             },
             {
               // Near: you at the left edge, mid-poke. The design asks for
