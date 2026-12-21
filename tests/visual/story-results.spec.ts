@@ -254,11 +254,19 @@ for (const lang of ["es", "vi"] as const)
           }),
           delays: Array.from(
             sheet.querySelectorAll(".story-stars .is-lit"),
-          ).map((s) => getComputedStyle(s).animationDelay),
+          ).map(
+            (s) =>
+              s
+                .querySelector(".story-star-won")!
+                .getAnimations()[0]
+                ?.effect?.getTiming().delay,
+          ),
         };
       });
       for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
-      expect(board.delays).toEqual(["0.25s", "0.4s"]);
+      // The first star 500 ms in, the next one beat (400 ms) later, each
+      // timed from when it first showed (star-reveal.ts, STAR_REVEAL).
+      expect(board.delays).toEqual([500, 900]);
       expect(
         await layoutProblems(page, {
           phone: size.phone,
@@ -315,13 +323,74 @@ test("Reduce motion shows the stars won at once", async ({ browser }) => {
     recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
   });
   await expect(page.locator(".story-stars .is-lit")).toHaveCount(2);
+  // At once: nothing animates, every star won is fully shown, no ring.
   expect(
     await page.evaluate(() =>
-      Array.from(document.querySelectorAll(".story-stars .is-lit")).map(
-        (s) => getComputedStyle(s).animationName,
-      ),
+      Array.from(document.querySelectorAll(".story-stars .is-lit")).map((s) => [
+        s.getAnimations({ subtree: true }).length,
+        getComputedStyle(s).opacity,
+        getComputedStyle(s.querySelector(".story-star-ring")!).opacity,
+      ]),
     ),
-  ).toEqual(["none", "none"]);
+  ).toEqual([
+    [0, "1", "0"],
+    [0, "1", "0"],
+  ]);
+  await page.close();
+});
+
+test("all three stars come in one by one and end lit, with the row's glow", async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  await openStage(page, SIZES[0]!, "vi", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await tell(page, {
+    stageId: "c1-t2",
+    encore: false,
+    status: "saved",
+    stars: 0b111,
+    seconds: 61,
+    recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
+  });
+  const sheet = page.locator("#arena-overlay .story-sheet");
+  await expect(sheet.locator(".story-stars .is-lit")).toHaveCount(3);
+  await expect(sheet.locator(".story-stars-glow")).toHaveCount(1);
+  // The reveal runs to its end: every star shown, every ring and light
+  // gone again, three goals met.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          document
+            .querySelector(".story-sheet")!
+            .getAnimations({ subtree: true })
+            .every((a) => a.playState === "finished"),
+        ),
+      { timeout: 10_000 },
+    )
+    .toBe(true);
+  expect(
+    await page.evaluate(() => {
+      const op = (s: string) =>
+        Array.from(document.querySelectorAll(s)).map(
+          (e) => getComputedStyle(e).opacity,
+        );
+      return {
+        stars: op(".story-stars .is-lit .story-star-won"),
+        rings: op(".story-star-ring"),
+        lights: op(".story-goal-glow, .story-stars-glow"),
+        met: document.querySelectorAll(".story-goals .is-met").length,
+      };
+    }),
+  ).toEqual({
+    stars: ["1", "1", "1"],
+    rings: ["0", "0", "0"],
+    lights: ["0", "0", "0", "0"],
+    met: 3,
+  });
+  await expectMarksWhole(page, "story results 3 stars vi");
+  await snap(page, info, "story-results-won3-vi-667x375");
   await page.close();
 });
 

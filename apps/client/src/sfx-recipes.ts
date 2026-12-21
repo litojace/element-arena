@@ -581,7 +581,31 @@ export type CueId =
   | "hazard-vent"
   | "hazard-pool"
   | "hazard-wall"
-  | "hazard-wind";
+  | "hazard-wind"
+  | "star-1"
+  | "star-2"
+  | "star-3";
+/**
+ * A story stage's star coming in on its results (story/star-reveal.ts):
+ * a bell and its octave, with a little sparkle, a step higher for each
+ * star (C, E, G of C6), so three won climb a chord.
+ */
+function starTing(hz: number, level = 0.22) {
+  return {
+    gain: fromDb(5.4),
+    layers: [
+      bell(hz, 0, 0.42, level),
+      bell(hz * 2, 0.012, 0.26, level * 0.4),
+      {
+        noise: true as const,
+        length: 0.22,
+        attack: 0.01,
+        level: 0.04,
+        filter: { type: "highpass" as const, from: 6000, to: 8000, q: 0.5 },
+      },
+    ],
+  };
+}
 export const CUES: Record<CueId, SfxRecipe> = {
   // A rising whoosh.
   dash: {
@@ -855,6 +879,9 @@ export const CUES: Record<CueId, SfxRecipe> = {
       },
     ],
   },
+  "star-1": starTing(1047),
+  "star-2": starTing(1319),
+  "star-3": starTing(1568, 0.24),
 };
 
 /** Every skill by id: its champion, its kit slot and its recipe's inputs. */
