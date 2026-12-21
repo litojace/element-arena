@@ -81,15 +81,16 @@
   position: absolute;
   top: 0;
   left: 0;
-  height: 100%;
+  /* The whole trail's height: the view shows its top --trail-shown. */
+  height: var(--trail-h);
   width: calc(var(--trail-w) * var(--trail-h));
   will-change: transform;
 }
 :root[data-ui="poster"] .wt-far {
   pointer-events: none;
 }
-/* The painted pictures: the far land (4:1) and the ground, both the
-   trail's height; the clouds over the top half of the sky. */
+/* The painted pictures: the far land and the ground, both painted down to
+   the shown share of the trail's height; the clouds over the sky. */
 :root[data-ui="poster"] .wt-layer > img {
   position: absolute;
   top: 0;
@@ -100,18 +101,18 @@
   pointer-events: none;
 }
 :root[data-ui="poster"] .wt-far-pic {
-  height: 100%;
+  height: calc(var(--trail-h) * var(--trail-shown));
   width: auto;
 }
 :root[data-ui="poster"] .wt-ground-pic {
   width: 100%;
-  height: 100%;
+  height: calc(var(--trail-h) * var(--trail-shown));
 }
 :root[data-ui="poster"] .wt-clouds {
   height: 46%;
   width: auto;
   opacity: 0.95;
-  animation: wt-drift 97s linear infinite;
+  animation: wt-drift 97s linear;
 }
 @keyframes wt-drift {
   0% {
@@ -133,7 +134,7 @@
   height: calc(var(--trail-h) * 0.09);
   width: auto;
   opacity: 0;
-  animation: wt-glide 23s ease-in-out infinite;
+  animation: wt-glide 23s ease-in-out;
   animation-delay: -6s;
 }
 @keyframes wt-glide {
@@ -267,7 +268,7 @@
   border-radius: 50%;
   border: 3px solid var(--gold);
   opacity: 0;
-  animation: wt-pulse 2s ease-out infinite;
+  animation: wt-pulse 2s ease-out;
   pointer-events: none;
 }
 :root[data-ui="poster"] .wt-view .wm-stop.is-next::before {
@@ -311,7 +312,7 @@
   box-shadow:
     0 0 0 2px var(--ink),
     3px 4px 0 2px rgba(0, 0, 0, 0.45);
-  animation: wt-bob 2.4s ease-in-out infinite alternate;
+  animation: wt-bob 2.4s ease-in-out alternate;
 }
 :root[data-ui="poster"] .wt-token-pin > svg {
   width: 100%;
@@ -407,4 +408,14 @@
     inset: auto;
     border: 3px solid var(--ink);
   }
+}
+
+/* The trail's ambient motion loops for as long as it shows (owner, 21 Dec:
+   "có hiệu ứng animation"; docs/ui-themes.md): the clouds, the birds, the
+   token's bob and the next stop's pulse, all fading, only transform and
+   opacity. The one endless rule tests/unit/ui-theme.test.ts allows here;
+   .is-still (Low graphics, Reduce motion) stops them all above. */
+:root[data-ui="poster"] .wt-view :is(.wt-clouds, .wt-birds, .wt-token-pin),
+:root[data-ui="poster"] .wt-view .wm-stop.is-next .wm-dot::after {
+  animation-iteration-count: infinite;
 }
