@@ -402,11 +402,15 @@ vi: "Núi Thì Không Nhờ Ai" · Keeper: Cragmuff · full detail in
 | T3  | Echoes in the Columns   | waves  | none                | the Spire's zone 1 court |
 | T4  | Old Hands               | teams  | beside Terradon     | Sandstorm Canyon         |
 | T5  | Rockfall Run (lesson)   | teams  | **rockfall**        | Sandstorm Canyon         |
-| T6  | Plan C                  | duel   | none                | Crystal Hollow           |
 | T7  | Knock                   | ffa    | **Crown Hill**      | the Spire's zone 1 court |
 | T8  | A Mountain Doesn't Ask  | keeper | the `story` variant | Raid Coliseum            |
-| S1  | The Pillar That Hums    | waves  | none                | the Spire's zone 1 court |
 | S2  | The Undefeated Rump     | elite  | eruptions           | the Spire's zone 1 court |
+
+Eight stages, not ten: T6 and S1 were cut in the trim (the story review
+"The Eighth Note"; LEAD's OK, 21 Dec), and the rest keep their ids
+([03-chapter-1.md](03-chapter-1.md), "The chapter as a stage list").
+Later chapters keep the ten-stage shape until each is written and
+judged on its own.
 
 - **Lesson:** T5. Rocks fall on everyone; lead the Echo under one. It is
   the Shared Meteor's lesson from the other side: put the weight where it

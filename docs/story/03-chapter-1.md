@@ -28,17 +28,27 @@ Wombolder into the Dig) is a panel here.
 | After    | Comic                                                                | Then | Opens     |
 | -------- | -------------------------------------------------------------------- | ---- | --------- |
 | the card | panels 1–3b                                                          | T1   |           |
-| T1       | panels 4–5                                                           | T2   |           |
-| T2       | panel 6                                                              | T3   | S1        |
-| T3       | panels 7–8                                                           | T4   |           |
-| T4       | one panel: Coach Cocoa on Echoes (panel 8a)                          | T5   | S2        |
-| T5       | one panel: the canyon open                                           | T6   |           |
-| T6       | panel 9                                                              | T7   |           |
-| T7       | panel 10                                                             | T8   |           |
+| T1       | panel 4                                                              | T2   |           |
+| T2       | panel 7                                                              | T3   |           |
+| T3       | panel 8                                                              | T4   |           |
+| T4       | Coach Cocoa on Echoes (panel 8a, S2's set-up)                        | T5   | S2        |
+| T5       | panel 9                                                              | T7   |           |
+| T7       | none: straight to the Keeper                                         | T8   |           |
 | T8       | panels 11–15, then the cliffhanger, 16–17, and the next-chapter card |      | chapter 2 |
 
-S1 and S2 open on the trail as side stops, each with a one-panel set-up
-(Pebble with the cracked pillar; Wombolder glaring at its Echo's record).
+**The trim** (the story review "The Eighth Note": "ship chapter 1 at
+about 8 stages and about 14 panels"; LEAD's OK, 21 Dec): eight stages, not
+ten. **T6 is cut** (a second duel with Wombolder, after T1) and **S1 is
+cut** (a second plain waves stage, after T3). The stages keep their ids
+(`c1-t7`, `c1-t8`, `c1-s2`): no player sees an id, and the game numbers
+them by their order on the trail ("Stage 6" is T7). The comic is 14
+panels plus the reply's 3a and 3b and S2's set-up (8a): panels 4 and 5 are
+one, and the old 5's companions, Plan A's cave-in (6), the canyon panel
+and Sir Prickle at the Gate (10), are cut; panels keep their numbers.
+
+S2 opens on the trail as a side stop after T4, with its set-up panel
+(8a: Coach Cocoa on Echoes, the camp's record held by an Echo of
+Wombolder).
 The four side quests' errands, the collectibles and their pages wait for
 the region (step 11 of the order); their coins are paid then, once.
 
@@ -140,7 +150,7 @@ nothing themselves.
 | 3   | **Echoes in the Columns**   | Plan B: go over. Climb to the Old Columns and clear the Echoes (T3). Meet Pangrove and its sprout                                                                                                                                                              | T3    | Gladiators' Camp                                               |
 | 4   | **Old Hands**               | Coach Cocoa won't let anyone near the canyon who can't fight beside a friend. Terradon has arrived (it set off yesterday). Spar two on two (T4)                                                                                                                | T4    | the canyon path's head                                         |
 | 5   | **Rockfall Run**            | Take the canyon path with Pangrove. Two Echoes are waiting halfway, and the cliffs are coming down (T5). Clear rockfall X2 with what fell                                                                                                                      | T5    | the lower road                                                 |
-| 6   | **Plan C**                  | Three plans, three bounces. Wombolder decides the problem is you. Tussle it properly (T6). Afterwards Terradon, awake at last: "Ask why it hasn't moved."                                                                                                      | T6    | the Coliseum Gate (X3: Wombolder and you, together, for once)  |
+| 6   | **Plan C**                  | Three plans, three bounces. Terradon, awake at last: "Ask why it hasn't moved." (panel 9; its duel, T6, was cut in the trim)                                                                                                                                   | none  | the Coliseum Gate (X3: Wombolder and you, together, for once)  |
 | 7   | **Knock**                   | Sir Prickle won't open the Gate without the old knock: someone has to hold the ring round the pillar until it rings. Two Echoes want it too (T7)                                                                                                               | T7    | the Gate                                                       |
 | 8   | **A Mountain Doesn't Ask**  | Go in. Cragmuff (T8), then the closing comic                                                                                                                                                                                                                   | T8    | chapter 2 on the world map                                     |
 
@@ -167,20 +177,20 @@ stage.
 - **Pays:** 30 coins, 20 XP, the Notebook page **"The Last Time"**,
   friendship with Terradon.
 
-### 2. The Pillar That Hums (side stage S1) · from Pebble
+### 2. The Pillar That Hums (errand; its stage, S1, was cut in the trim) · from Pebble
 
 - **Starts:** after main quest 2. The Humming Pillar in the square is
   cracked, and Pebble can mend it with amber.
 - **Steps:** (1) Fetch three amber plugs from the Dig (they glow; one is on
   a cart you have to push). (2) Hold them while Pebble fits them. (3) The
   mended pillar rings, flat and loud, and every off-key Echo in earshot
-  comes to it. Clear them before they crack it again (S1).
+  comes to it, and pops on the ring (S1, the waves stage here, was cut
+  in the trim: a second plain waves stage after T3).
 - **Tells:** the Vale's pillars are tuning posts. Cragmuff doesn't charge
   them by mistake: bonking them, one each morning, is how it tunes the
   mountain. (This is the raid's "Bait its charge into a pillar", from the
   other side.)
-- **Pays:** 30 coins, 20 XP, the page **"Why It Bonks"**, and S1's first
-  clear.
+- **Pays:** 30 coins, 20 XP, the page **"Why It Bonks"**.
 
 ### 3. Letters to a Ram (errand) · from Acorn
 
@@ -232,10 +242,10 @@ map shows each area's found and missing chips. All eight give the page
 
 ## The stages
 
-Ten, thirty stars. Courts are the game's own (`ARENAS`,
+Eight, twenty-four stars (the trim, above). Courts are the game's own (`ARENAS`,
 `packages/shared/src/index.ts`). "Echo" means an off-key Echo: a
 champion's kit on a bot, as on the Spire. Bot levels are the game's (Easy,
-Normal, Hard). Two stages are one on one (T1 and T6); the rules are this
+Normal, Hard). One stage is one on one (T1); the rules are this
 chapter's share of the budget in [02-chapters.md](02-chapters.md): no
 ultimate, rockfall, Crown Hill.
 
@@ -244,12 +254,10 @@ ultimate, rockfall, Crown Hill.
 | T1    | Hi.                     | duel   | Sandstorm Canyon         | Wombolder (Easy), first to two rounds                                                                                                                | none                                                                                  | Win a round above half health                    | Land your ultimate once                                     |
 | T2    | Don't Wake the Mountain | ffa    | Crystal Hollow           | Four-way, every one for itself: you and Echoes of Pangrove, Terradon and Wombolder (Easy), first to two rounds                                       | **No ultimate.** The ultimate button shows a hush mark, and the stage's card says why | Win both rounds                                  | Knock out all three Echoes yourself in one round            |
 | T3    | Echoes in the Columns   | waves  | the Spire's zone 1 court | Three waves of Echoes (1, 2, 3), in the Spire's roles: front-liner, caster, skirmisher (Easy)                                                        | none                                                                                  | Never go down                                    | Clear the last wave in under 25 s                           |
-| T4    | Old Hands               | teams  | Sandstorm Canyon         | You and Terradon against Echoes of Wombolder and Pangrove (Easy), first to two rounds                                                                | an ally                                                                               | Terradon never goes down                         | Win a round in which you and Terradon both land an ultimate |
+| T4    | Old Hands               | teams  | Sandstorm Canyon         | You and Terradon against two Echoes in the Spire's roles, a front-liner and a skirmisher (Easy), first to two rounds                                 | an ally                                                                               | Terradon never goes down                         | Win a round in which you and Terradon both land an ultimate |
 | T5    | Rockfall Run (lesson)   | teams  | Sandstorm Canyon         | You and Pangrove against Echoes of Terradon and Wombolder (Normal), first to two rounds, while rocks fall                                            | **Rockfall:** Meteor Mayhem's rule (a rock every 3.2 s, shown 1.3 s before it lands)  | Be hit by at most one rock                       | Rocks land on the Echoes three times                        |
-| T6    | Plan C                  | duel   | Crystal Hollow           | Wombolder (Normal), first to three rounds                                                                                                            | none                                                                                  | Win a round after falling under 30% health       | Win as Terradon, Wombolder or Pangrove                      |
 | T7    | Knock                   | ffa    | the Spire's zone 1 court | You and two Echoes (Normal), each after the ring round the pillar                                                                                    | **Crown Hill** (`crown`: hold the centre circle alone for 12 s to win the round)      | Win every round on the circle, none by knockouts | Finish in under 1:20                                        |
 | T8    | A Mountain Doesn't Ask  | keeper | Raid Coliseum            | Cragmuff, with Wombolder and Terradon beside you, then "Hold the Mountain" (below)                                                                   | the raid, `story` variant                                                             | Nobody goes down, allies included                | Bait its charge into three pillars                          |
-| S1    | The Pillar That Hums    | waves  | the Spire's zone 1 court | Four waves drawn by the mended pillar's ring (1, 1, 2, 2 Echoes: Easy, Easy, then Normal)                                                            | none                                                                                  | Never go down                                    | Clear every wave in under 30 s                              |
 | S2    | The Undefeated Rump     | elite  | the Spire's zone 1 court | Echo Captain Wombolder, who borrows Cragmuff's eruptions, with an Echo of Pangrove as its escort (Normal): the Spire's floor 5, "The Captain's Ring" | the elite's eruptions                                                                 | Never be hit by an eruption                      | Win without your ultimate                                   |
 
 Notes:
@@ -259,7 +267,7 @@ Notes:
   knockouts by whom, ultimates and skills cast, hazard hits on you and on
   the enemy, rounds won on the circle, pillars broken, the champion you
   picked. None depends on what the client says.
-- **T3 and S1 were measured** (19 Dec, step 4's balance runs:
+- **T3 and S1 were measured** (S1 was cut later, in the trim) (19 Dec, step 4's balance runs:
   `scripts/balance/story-stages.ts` on main's story rooms, 54 games each, a
   bot in the player's seat with its champion turning through the roster).
   T3's first waves of 2, 3, 3 were cleared 35% of the time by a Normal bot
@@ -276,8 +284,9 @@ Notes:
   want: T7's bots take Crown Hill's objective hint (bots don't walk to the
   circle on main: [04-systems.md](04-systems.md), section 3). T5's rocks
   need Sandstorm Canyon's meteor box as court data.
-- T6's third star invites the mirror match. Walking in as Wombolder and
-  tussling Wombolder gets the twin line: "Nice rump. Familiar."
+- **Opponents after the trim:** Wombolder or an Echo of it is a named foe
+  in 4 of the 8 stages (T1, T2, T5, S2), down from 6 of 10: T6 is cut, and
+  T4's foes are role Echoes.
 - **Encore** (after a stage's third star): every bot at Hard; Cragmuff at
   the Encore setting of the party rule (section 3a: a party of two
   people's health and rhythm, no self-revive). No coins; the chapter's ten
@@ -528,48 +537,32 @@ VI: **Wombolder:** Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm r
 
 ### After T1
 
-#### Panel 4 · medium · eye level · 3.5 s
+#### Panel 4 · wide · eye level, then over Wombolder's shoulder · 7 s
 
+Panels 4 and 5 made one (the trim to about 14 panels, LEAD's OK, 21 Dec);
+Plan A's cave-in (the old panel 6) is cut with it, so Wombolder's plans
+are a joke said once.
 Draw: Wombolder sitting on the road, dizzy mood (stars, a grin). You
-beside it, wave pose, a paw out to help it up. Far: the Coliseum; middle:
-the road; near: the hole's rim.
-Motion: camera holds. 0.3 s: you play wave. 1.2 s: Wombolder's mood goes
-dizzy → happy. 2.0 s: a light shake, and lettered **hmmMMmm~** rises from
-under the ground and fades. Bubble at 0.8 s. Sound: the flat hum, louder
-than in panel 1.
-EN: **Wombolder:** Good tussle. Okay. Now hold still. Feel that?
-VI: **Wombolder:** Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông?
-
-#### Panel 5 · wide · over Wombolder's shoulder · 4.5 s
-
-Draw: from behind Wombolder, who points east along the road; far off, the
-Coliseum, small, its gates shut, dust hanging over it. Terradon behind
-them, a boulder again, eyes closed. Far: the Coliseum and cliffs; middle:
-the road; near: Wombolder's shoulder and paw.
-Motion: camera pushes past Wombolder's paw towards the Coliseum (3 s),
-then holds. Bubbles at 0.5 s, 2.0 s and 3.5 s (Terradon's last, small).
-Shake: none. Sound: wind; a distant rumble.
-EN: **Wombolder:** The Hum's gone wonky. Old Cragmuff shut itself in the
+beside it, wave pose, a paw out to help it up. Then Wombolder, up, points
+east along the road; far off, the Coliseum, small, its gates shut, dust
+hanging over it. Terradon behind them, a boulder again, eyes closed. Far:
+the Coliseum and cliffs; middle: the road; near: the hole's rim.
+Motion: 0.3 s: you play wave. 1.0 s: Wombolder's mood goes dizzy → happy.
+1.8 s: a light shake, and lettered **hmmMMmm~** rises from under the
+ground and fades. 2.6 s: Wombolder stands and points (victory, then
+idle); the camera pushes towards the Coliseum (3 s), then holds. Bubbles
+at 0.6 s, 2.8 s, 4.3 s and 5.8 s (Terradon's last, small). Sound: the flat
+hum, louder than in panel 1; wind; a distant rumble.
+EN: **Wombolder:** Good tussle. Okay. Now hold still. Feel that? <br>
+**Wombolder:** The Hum's gone wonky. Old Cragmuff shut itself in the
 Coliseum. <br> **Wombolder:** It charges anyone on the road. So. Plan A. I
 bulldoze. <br> **Terradon:** …That's every plan you've ever had…
-VI: **Wombolder:** Tiếng Ngân lệch tông rồi. Lão Cragmuff tự nhốt mình
-trong Đấu Trường. <br> **Wombolder:** Ai bén mảng tới là nó húc. Nên. Kế
-A. Tui ủi. <br> **Terradon:** …Kế nào của con cũng vậy mà…
+VI: **Wombolder:** Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông? <br>
+**Wombolder:** Tiếng Ngân lệch tông rồi. Lão Cragmuff tự nhốt mình trong
+Đấu Trường. <br> **Wombolder:** Ai bén mảng tới là nó húc. Nên. Kế A. Tui
+ủi. <br> **Terradon:** …Kế nào của con cũng vậy mà…
 
 ### Along the way
-
-#### Panel 6 · medium close · eye level · 3 s (after T2)
-
-Draw: the tunnel mouth in the Dig, caved in, lamps tilted. Wombolder in
-front, hurt mood, dirt on its nose, trying to look as if it meant this.
-Far: the dark tunnel; middle: the rubble; near: a mine cart's edge.
-Motion: 0 s: light shake, lettered **FWUMP** and a puff of dust; camera
-pulls back a little (1 s). Bubbles in order with the reply between them.
-Sound: a muffled cave-in, a cough.
-EN: **Wombolder:** Plan A was a warm-up. <br> ▸ What's Plan B? <br>
-**Wombolder:** Bulldoze harder.
-VI: **Wombolder:** Kế A là khởi động thôi. <br> ▸ Vậy Kế B là gì? <br>
-**Wombolder:** Ủi mạnh hơn.
 
 #### Panel 7 · medium · slightly low · 3.5 s
 
@@ -597,7 +590,7 @@ which.
 VI: _Chú thích:_ Acorn ngân nga đúng một nốt, suốt ngày. Cả làng không ai
 biết đó là nốt gì.
 
-#### Panel 8a · medium · eye level · 3 s (after T4) · Coach Cocoa
+#### Panel 8a · medium · eye level · 3 s (after T4) · Coach Cocoa, S2's set-up
 
 Replaces "Coach Cocoa waves you through", which said nothing (the story
 review "The Eighth Note", point 5). Cocoa's Echo line was only in side
@@ -612,7 +605,7 @@ match somebody had once, still going.
 VI: **Coach Cocoa:** Echo hả? Hổng phải quái vật đâu. <br> **Coach
 Cocoa:** Là một trận vờn hay của ai đó, vẫn còn vang hoài.
 
-#### Panel 9 · medium · eye level · 4 s (after T6)
+#### Panel 9 · medium · eye level · 4 s (after T5)
 
 Draw: Wombolder sitting, dizzy. Terradon beside it, focus mood, eyes open
 for the first time in the chapter: the panel's light is on its eyes.
@@ -626,18 +619,6 @@ it hasn't moved. <br> **Wombolder:** …Because it's stubborn? <br>
 VI: **Terradon:** Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì
 sao nó đứng yên. <br> **Wombolder:** …Tại nó lì? <br> **Terradon:** Tại nó
 đang đỡ một thứ.
-
-#### Panel 10 · medium · low angle · 3 s
-
-Draw: the Coliseum Gate, huge, shut. Sir Prickle, a Quillpup in a tiny
-helm, stands before it, one paw up, very small against it. Near: the
-mailbox nobody has emptied.
-Motion: camera tilts from the gate's top down to Sir Prickle (1.5 s).
-Bubbles at 1.6 s and 2.4 s. Sound: a small, brave throat-clear.
-EN: **Sir Prickle:** Halt! Nobody goes in! <br> **Sir Prickle:** Also
-nobody has come out. I'm starting to worry.
-VI: **Sir Prickle:** Đứng lại! Không ai được vô! <br> **Sir Prickle:** Mà
-cũng chưa ai đi ra hết. Mình bắt đầu lo rồi đó.
 
 ### The Keeper
 
@@ -845,23 +826,40 @@ From [05-rewards.md](05-rewards.md), which has the reasons:
 | For                                      | Coins     | Also                                                                                             |
 | ---------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
 | First clear of T1–T5 and T7 (six stages) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                         |
-| First clear of T6                        | 70        | 100 XP; 2 shards                                                                                 |
 | First clear of T8                        | 150       | 200 XP; 8 shards; the title **Cragmuff's Bestie** (vi: Bestie của Cragmuff); the chapter's stamp |
-| First clear of S1 and S2                 | 50 each   | 100 XP each; 2 shards                                                                            |
+| First clear of S2                        | 50        | 100 XP; 2 shards                                                                                 |
 | The four side quests                     | 30 each   | 20 XP each; a Notebook page each                                                                 |
 | All eight amber chips                    | 60        | the page "Amber"                                                                                 |
-| Star chest, 10 stars                     | 80        |                                                                                                  |
-| Star chest, 20 stars                     | 120       | the portrait frame **Stonewool** (Epic)                                                          |
-| Star chest, 30 stars                     | 200       | the chapter's stamp turns gold                                                                   |
-| **The chapter, everything done**         | **1,200** | 1,180 XP, 26 shards, a title, a frame, five Notebook pages                                       |
+| Star chest, 8 stars                      | 80        |                                                                                                  |
+| Star chest, 16 stars                     | 120       | the portrait frame **Stonewool** (Epic)                                                          |
+| Star chest, 20 stars                     | 200       | the chapter's stamp turns gold                                                                   |
+| **The chapter, everything done**         | **1,080** | 980 XP, 22 shards, a title, a frame, five Notebook pages                                         |
 | Friendship: Wombolder and Terradon       |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                    |
 
 Each is paid once per account, ever. A replay pays what a bot match pays
 (25 XP) and can add stars. Encores pay no coins and no extra XP: the
-chapter's ten ring its stamp, and all seventy across the story give the
+chapter's eight ring its stamp, and every Encore across the story gives the
 title **Perfect Pitch** and the frame **Encore**
 ([05-rewards.md](05-rewards.md)). In the stage-list form, the side quests'
 120 coins and the chips' 60 wait for the region.
+
+**The trim's rewards** (21 Dec; CLAUDE.md, "Rewards"). Cutting T6 and S1
+takes 120 first-clear coins (70 and 50), 200 XP and 4 shards off the
+chapter: 1,080 coins all told, 900 from its stages and chests in the
+stage-list form. That is fine:
+
+- The coins were paid for two stages that are no longer there: each
+  remaining stage pays what it did (50, the Keeper 150), so the chapter
+  pays about the same per stage played (how long each stage takes is not
+  measured yet, below).
+- The star chests keep their coins (80, 120, 200) and roughly the same
+  share of the stars as main's 10/20/30 of 30 (33/67/100%): 8 and 16 of
+  24 (33/67%). The top chest is at 20 (83%), not 24, so it doesn't ask
+  for every star, the Encore-level third stars included (LEAD's point, 21
+  Dec; the 8/16/24 alternative keeps main's 100% exactly; LEAD picks).
+- 1,080 coins is about a fifth of a Legendary skin (5,500), and the
+  title, the frame and the stamp only this chapter gives are unchanged.
+- Farming: every amount is paid once per account, ever, as before.
 
 XP rose in the second pass (the review's point 15: a story stage paid less
 XP a minute than a lost PvP match); coins are unchanged.
@@ -885,9 +883,11 @@ this file's wording was not).
 stages (T1, T2, T4, T5, T6, S2), as the review's reviewer counted. The
 trim below brings it down.
 
-**Waiting:** the trim to about 8 stages and 14 panels, proposed to LEAD
-and not made yet (stage rows touch stars and rewards; the story tables
-hold no player's rows yet, checked 21 Dec, so no migration is needed).
+**The trim** (LEAD's OK, 21 Dec) is in this file: T6 and S1 cut, T4's
+foes role Echoes, 14 panels, chests at 8/16/20 (LEAD to confirm 20 or
+24). The stage rows on main (`chapters/c1.ts`) follow once PR #1503
+merges, since one of its tests opens T6; the story tables hold no
+player's rows yet (checked 21 Dec), so no migration is needed.
 
 ## What was checked, and what was not
 
