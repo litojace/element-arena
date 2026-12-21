@@ -124,7 +124,7 @@ const SCENES: Readonly<Record<TrailSceneId, readonly SceneItem[]>> = {
   ],
   // The Coliseum Gate: its wall west, the one pillar with the ring east.
   gate: [
-    far("gateWall", -180, 10, 0.62),
+    far("gateWall", -175, 30, 0.56),
     far("ringPillar", 150, 8, 0.85),
     near("rock", 150, 12, 0.8),
     near("bush", -150, 12, 0.85),
