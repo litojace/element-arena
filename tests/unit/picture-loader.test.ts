@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pictureLoader } from "../../apps/client/src/plaza/picture-loader";
+import {
+  DECODES_AT_ONCE,
+  pictureLoader,
+} from "../../apps/client/src/plaza/picture-loader";
+import { plazaPaintReady } from "../../apps/client/src/plaza/plaza-painted";
+import manifest from "../../apps/client/src/plaza/painted/manifest.json";
 
 /*
  * The Plaza's painted pictures (about 270) load behind the Lobby. All of
@@ -9,6 +14,7 @@ import { pictureLoader } from "../../apps/client/src/plaza/picture-loader";
  */
 let decoding = 0;
 let most = 0;
+let decoded = 0;
 let refuse: (url: string) => boolean = () => false;
 
 class FakeImage {
@@ -26,12 +32,13 @@ class FakeImage {
     most = Math.max(most, ++decoding);
     await new Promise((r) => setTimeout(r, 1));
     decoding--;
+    decoded++;
     if (refuse(this.url)) throw new Error("EncodingError");
   }
 }
 
 const start = () => {
-  decoding = most = 0;
+  decoding = most = decoded = 0;
   refuse = () => false;
   vi.stubGlobal("Image", FakeImage);
 };
@@ -64,5 +71,19 @@ describe("the Plaza's picture loader", () => {
     expect(got[0]).toBeNull();
     expect(got[1]?.src).toBe("p1.webp");
     expect(warn.mock.calls.join()).toContain("gone.webp");
+  });
+});
+
+describe("the Plaza's painted pictures as they load", () => {
+  it("are all decoded, never more than a few at a time", async () => {
+    start();
+    await plazaPaintReady();
+    // The ground, the map's pictures and every sprite.
+    const all =
+      1 +
+      Object.keys(manifest.maps).length +
+      Object.keys(manifest.sprites).length;
+    expect(decoded).toBe(all);
+    expect(most).toBeLessThanOrEqual(DECODES_AT_ONCE);
   });
 });
