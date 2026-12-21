@@ -1,4 +1,5 @@
 # Story map: wide trail prototype (data only, never merged)
+\nRound 4 final: repainted after #1515 (chapter 1, eight stages, nine stops).
 
 Round 3 (owner, 21 Dec: a scene per stop; house style): every stop in a painted scene
 of its own place, painted at build time in the comic's Stonewool Vale style. Taken from
