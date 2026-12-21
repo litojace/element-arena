@@ -18,6 +18,8 @@ export function inputFiles() {
     .filter((f) => f.endsWith(".ts"))
     .map((f) => `plaza/paint/${f}`);
   return [
+    // The shared layout the ground bakes in (paths, trees, the shadows).
+    "../../../packages/shared/src/plaza.ts",
     // The ground and everything painted into it.
     "plaza/plaza-ground-paint.ts",
     "plaza/plaza-ground-art.ts",
