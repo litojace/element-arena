@@ -561,25 +561,33 @@ test.describe("website", () => {
   ])
     test(`each store sticker is one line, ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await openSite(page);
-      await page.evaluate(() => document.fonts.ready);
-      for (const sticker of await page.locator(".store-k").all()) {
-        const fit = await sticker.evaluate((k) => {
-          const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
-          const card = k.closest(".store")!.getBoundingClientRect();
-          const r = k.getBoundingClientRect();
-          return {
-            text: k.textContent!.trim(),
-            lines: Math.round(
-              (k.clientHeight -
-                parseFloat(getComputedStyle(k).paddingTop) -
-                parseFloat(getComputedStyle(k).paddingBottom)) /
-                lineHeight,
-            ),
-            inside: r.right <= card.right + 0.5,
-          };
-        });
-        expect(fit, fit.text).toMatchObject({ lines: 1, inside: true });
+      // In every language: at 844 px two cards share a row, and the
+      // iPhone beta's sticker ran past its card in Vietnamese and Japanese
+      // (21 Dec).
+      for (const lang of ["", "es/", "vi/", "ja/", "ko/", "zh-Hans/"]) {
+        await openSite(page, lang);
+        await page.evaluate(() => document.fonts.ready);
+        for (const sticker of await page.locator(".store-k").all()) {
+          const fit = await sticker.evaluate((k) => {
+            const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
+            const card = k.closest(".store")!.getBoundingClientRect();
+            const r = k.getBoundingClientRect();
+            return {
+              text: k.textContent!.trim(),
+              lines: Math.round(
+                (k.clientHeight -
+                  parseFloat(getComputedStyle(k).paddingTop) -
+                  parseFloat(getComputedStyle(k).paddingBottom)) /
+                  lineHeight,
+              ),
+              inside: r.right <= card.right + 0.5,
+            };
+          });
+          expect(fit, `${lang || "en"}: ${fit.text}`).toMatchObject({
+            lines: 1,
+            inside: true,
+          });
+        }
       }
     });
 
@@ -588,7 +596,8 @@ test.describe("website", () => {
   // down so much"); and the whole page stays within a screenful budget, about
   // half of what it was before Round 7 (docs/website.md).
   for (const [w, h, most] of [
-    [390, 844, 7.5],
+    // 7.6 since the Android card's install steps (owner, 21 Dec): +55 px.
+    [390, 844, 7.6],
     [667, 375, 10],
     [844, 390, 9.5],
     [1440, 900, 5.5],
@@ -1439,6 +1448,99 @@ test.describe("website", () => {
   // leaving, titles and cards in and out, the boss faces and the phone.
   // CSS timelines only; none of it where they are missing or motion is
   // paused.
+  // Each phone gets its own way in (site.js): the iPhone beta on an iPhone
+  // or iPad, the steps to install from Chrome on Android (owner, 21 Dec
+  // 2026), each in place of the hero's Champions; other devices keep the
+  // page as it was. Android's card is on every device, and no store is
+  // named for it (its Play listing isn't live).
+  const ANDROID_UA =
+    "Mozilla/5.0 (Linux; Android 15; Pixel 8a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
+  const IPHONE_UA =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+  /** Which of the device-only buttons show. */
+  const wayIn = (page: Page) =>
+    page.evaluate(() => {
+      const shown = (sel: string) =>
+        [...document.querySelectorAll<HTMLElement>(sel)].map(
+          (el) => el.getClientRects().length > 0,
+        );
+      return {
+        champions: shown('.hero .cta a[href="#champions"]'),
+        iphone: shown('a[href="/iphone/"].btn'),
+        android: shown('a[href="#android-install"]'),
+      };
+    });
+  const noStoreNamed = async (page: Page) => {
+    expect(await page.locator("body").innerText()).not.toMatch(
+      /Google Play|Play Store/i,
+    );
+    await expect(page.locator("#android-install")).toBeVisible();
+  };
+
+  test.describe("on an Android phone", () => {
+    test.use({ userAgent: ANDROID_UA });
+    for (const [w, h] of [
+      [390, 844],
+      [667, 375],
+    ])
+      test(`Install on Android, in the hero and Mobile, ${w}x${h}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page);
+        expect(await wayIn(page)).toEqual({
+          champions: [false],
+          iphone: [false, false],
+          android: [true, true],
+        });
+        await noStoreNamed(page);
+        // Each sits in its row as its neighbours do: one height, a
+        // thumb's size.
+        for (const row of await page
+          .locator(".cta:has(a[href='#android-install'])")
+          .all()) {
+          const heights = await row
+            .locator("a:visible")
+            .evaluateAll((as) =>
+              as.map((a) => Math.round(a.getBoundingClientRect().height)),
+            );
+          expect(heights.length).toBe(2);
+          expect(heights[0]).toBe(heights[1]);
+          expect(heights[0]).toBeGreaterThanOrEqual(44);
+        }
+        // The hero's button leads to the steps.
+        await page.locator('.hero a[href="#android-install"]').click();
+        await expect(page.locator("#android-install")).toBeInViewport();
+      });
+  });
+
+  test.describe("on an iPhone", () => {
+    test.use({ userAgent: IPHONE_UA });
+    test("the iPhone beta, no Android button", async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openSite(page);
+      expect(await wayIn(page)).toEqual({
+        champions: [false],
+        iphone: [true, true],
+        android: [false, false],
+      });
+      await noStoreNamed(page);
+    });
+  });
+
+  test("on a desktop, the page as it was, with the Android steps", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSite(page);
+    expect(await wayIn(page)).toEqual({
+      champions: [true],
+      iphone: [false, true],
+      android: [false, false],
+    });
+    await noStoreNamed(page);
+  });
+
   test.describe("scroll-driven motion", () => {
     /** The animations that follow the scroll, by name, and their progress. */
     const scrollDriven = (page: Page) =>
