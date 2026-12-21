@@ -8,6 +8,7 @@ import {
   markTabs,
   playTabSwitch,
   stagger,
+  uiMotion,
 } from "./motion";
 
 /**
@@ -243,13 +244,22 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
       // Spire (owner, 3 Dec 2026; lobby-screen.ts .lobby-arriving).
     }
     railButton?.removeAttribute("aria-current");
-    // The screen slides away and fades; it's already out of reach.
-    wrap.inert = true;
-    wrap.style.pointerEvents = "none";
+    // The screen slides away and fades; it's already out of reach. With no
+    // leave to play (Low graphics, reduced motion) it goes in this same
+    // task, so it isn't put out of reach first: inert and pointer-events
+    // are inherited, and the focus below then styled every element in it
+    // again just before it went (800-1,700 on the Shop, the Fighters and
+    // the Wardrobe, 100-400 ms on a 4x slowed CPU; a Moto G Stylus 2025 on
+    // Low, 21 Dec 2026).
+    const leaving = uiMotion();
+    if (leaving) {
+      wrap.inert = true;
+      wrap.style.pointerEvents = "none";
+      wrap.style.zIndex = "41";
+    }
     wrap.dataset.uiLeaving = "";
-    wrap.style.zIndex = "41";
     wrap.querySelectorAll<HTMLElement>(".ui-panel").forEach((el) => {
-      el.style.pointerEvents = "none";
+      if (leaving) el.style.pointerEvents = "none";
       // Leaving: what looks for open screens passes over it.
       el.dataset.uiLeaving = "";
     });
