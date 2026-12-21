@@ -63,6 +63,7 @@ import { BotBrain, FILL_BOT_LEVEL, type BotDifficulty } from "./bot.js";
 import type {
   RaidPartyRule,
   RaidStoryContext,
+  RaidStoryCues,
   RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
@@ -212,6 +213,8 @@ export class RaidArena extends Arena {
   storyPhase?: RaidStoryPhase;
   /** The story allies' teamwork moves before the phase (raid-story.ts), or none. */
   storyHint?: RaidStoryHint;
+  /** The story's cues before the phase: targets and lines (raid-story.ts), or none. */
+  storyCues?: RaidStoryCues;
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
   protected lastTargetId: string | undefined;
@@ -957,7 +960,7 @@ export class RaidArena extends Arena {
    */
   protected warnShare(target: Fighter, teach: boolean) {
     const alone = this.heroes().filter((p) => p.hp > 0).length < 2;
-    return Object.assign(
+    const w = Object.assign(
       this.warn(
         "share",
         target.x,
@@ -975,6 +978,9 @@ export class RaidArena extends Arena {
           : {}),
       },
     );
+    if (this.storyCues?.shared && !this.raid.story?.holding)
+      this.storyCues.shared(this.storyContext(), w);
+    return w;
   }
   /** Is a raider inside a volley cone (and not hiding behind a pillar)? */
   protected inVolley(w: RaidWarning, p: Fighter) {
@@ -1750,6 +1756,12 @@ export class RaidArena extends Arena {
    * same raider twice in a row. A seeded jitter keeps it from being exact.
    */
   protected chooseTarget(kind: RaidAttack, everyone: Fighter[]) {
+    // A story stage's cue picks first (raid-story.ts, RaidStoryCues).
+    const cued =
+      this.storyCues?.target &&
+      !this.raid.story?.holding &&
+      this.storyCues.target(this.storyContext(), kind, everyone);
+    if (cued) return cued;
     // A raider the room asks to be picked less (a story ally:
     // botTargetWeight) is considered only some of the time; the dice are
     // thrown only then, so every other raid picks as before.

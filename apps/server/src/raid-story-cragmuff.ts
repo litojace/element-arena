@@ -7,8 +7,9 @@
  * player's: nothing says so. If they walk in, it lands split four ways,
  * nobody falls, and the stage is won ("Cragmuff sits down."). If not, it
  * lands on the three of them, they stagger and stand, and the circle forms
- * again (each go is a `try`: the client's cue for the allies' look and, on
- * the third, the answer arrow). It can't be lost and the player can't be
+ * again, and an ally nudges the player in its own words (NUDGE_LINES; each
+ * go is a `try`: the client's cue for the allies' look and, on the third,
+ * the answer arrow). It can't be lost and the player can't be
  * hurt outside it: the beat waits for them. Whoever is down when it begins
  * stands up (this session's choice: nobody can be revived while the allies
  * sit, and a player left down would wait forever).
@@ -28,6 +29,7 @@ import { clearWalk, route, type Point } from "./court-route.js";
 import { raidChargeKind } from "./raid-ai.js";
 import type {
   RaidStoryContext,
+  RaidStoryCues,
   RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
@@ -142,7 +144,7 @@ export function holdTheMountain(
       return;
     }
     if (arena.raid.story) arena.raid.story.tries++;
-    arena.raid.message = STORY_LINES.formsAgain;
+    arena.raid.message = nudgeLine(arena.raid.story?.tries ?? 1);
     nextCircle = arena.time + n.again;
   };
   return {
@@ -228,6 +230,58 @@ export function holdTheMountain(
       }
       const d = stepTo(bot, at);
       return { ...out, dx: d.x, dy: d.y };
+    },
+  };
+}
+
+/**
+ * What the allies say when the phase's circle lands without the player, by
+ * go (the first, then every one after): their own voices, never a narrator
+ * (the story review "The Eighth Note", point 3).
+ */
+const NUDGE_LINES = [STORY_LINES.roomForOne, STORY_LINES.comingOrWhat];
+export const nudgeLine = (tries: number) =>
+  NUDGE_LINES[Math.min(NUDGE_LINES.length, Math.max(1, tries)) - 1];
+
+/**
+ * The line on the first Shared Meteor of each raid chapter that has one,
+ * in order (03-chapter-1.md, "T8": the meteor comes back, and the allies
+ * make room a little more each time). Cragmuff's first chapter has none
+ * (`raidPattern`), so the first line is chapter 2's, on Terradon.
+ */
+export const METEOR_LINES: readonly string[] = [
+  STORY_LINES.meteorShare,
+  STORY_LINES.meteorSquish,
+];
+/** Who the stage's first Shared Meteor marks, while you watch. */
+const FIRST_METEOR_ON = "terradon";
+
+/**
+ * Cragmuff's story cues before its phase: the stage's first Shared Meteor
+ * lands on Terradon (the mechanic is a story beat before it is a rule),
+ * and each raid chapter's first one has its line (METEOR_LINES, in order).
+ */
+export function cragmuffCues(
+  _playerId: string,
+  allies: readonly string[],
+): RaidStoryCues {
+  let shared = false;
+  const lined = new Set<number>();
+  return {
+    target(ctx, kind, alive) {
+      if (kind !== "share" || shared) return undefined;
+      return alive.find(
+        (p) =>
+          allies.includes(p.id) && p.character === FIRST_METEOR_ON && p.hp > 0,
+      );
+    },
+    shared(ctx) {
+      shared = true;
+      const chapter = ctx.arena.raid.phase;
+      if (lined.has(chapter)) return;
+      const line = METEOR_LINES[lined.size];
+      lined.add(chapter);
+      if (line) ctx.arena.raid.message = line;
     },
   };
 }

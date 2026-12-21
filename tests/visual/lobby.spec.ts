@@ -298,10 +298,11 @@ for (const view of [
       );
       // The last choice is reachable (scrolled to, if the screen scrolls).
       // Rooms is on the Party tab (6 Dec 2026): Solo's last tile is the
-      // Spire.
+      // Story's, in this development build (story-flag.ts; production
+      // builds with the story off end on the Spire).
       await expect(page.locator(".play-modes .pm-tile").last()).toHaveAttribute(
         "data-play",
-        "spire",
+        "story",
       );
       await page.click('.play-modes [data-play-tab="party"]');
       const last = page.locator(".play-modes .pm-tile").last();
@@ -1825,9 +1826,10 @@ test("on a 667x375 phone the star, PLAY and the mode screen's words read in full
           };
         }),
       );
-    // Solo: four cards and four tiles (no Plaza tile: it is its own tab;
-    // Rooms is on the Party tab).
-    expect(fit.length).toBe(8);
+    // Solo: four cards and five tiles (no Plaza tile: it is its own tab;
+    // Rooms is on the Party tab; Story shows in this development build,
+    // story-flag.ts).
+    expect(fit.length).toBe(9);
     for (const f of fit) {
       expect(f.height, f.what).toBeGreaterThanOrEqual(44);
       expect(f.inside, `${f.what}'s words inside it`).toBe(true);

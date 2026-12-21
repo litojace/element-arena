@@ -32,7 +32,10 @@ export const story = {
   // The Keeper's phase in a story raid (raid-hud.ts; story/story-lines.ts).
   "story.keeper.holding": "{title} · HOLDING",
   "story.line.notLooking": "It isn't looking at you anymore.",
-  "story.line.formsAgain": "It lands on them. They stand, and it forms again.",
+  "story.line.roomForOne": "Terradon: …Room for one more.",
+  "story.line.comingOrWhat": "Wombolder: You coming or what?",
+  "story.line.meteorShare": "Terradon: Mm. Heavy. Share?",
+  "story.line.meteorSquish": "Wombolder: Circle! Everybody squish!",
   "story.line.scootOver": "Wombolder: Scoot over.",
   "story.line.sitsDown": "Cragmuff sits down.",
   "story.line.terradonBlocks": "Terradon: Mm. Got it.",

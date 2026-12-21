@@ -61,6 +61,26 @@ export interface RaidStoryPhase {
 }
 
 /**
+ * A Keeper's story cues before its phase (03-chapter-1.md, "T8": the first
+ * Shared Meteor lands on Terradon, and each raid chapter's first one has a
+ * line): who an attack goes after, and what is said when a Shared Meteor
+ * forms. Neither is asked once the boss holds.
+ */
+export interface RaidStoryCues {
+  /**
+   * The next attack's target, or undefined to pick as the raid does. It
+   * may be asked for an attack that is only planned, so it changes nothing.
+   */
+  target?(
+    ctx: RaidStoryContext,
+    kind: RaidAttack,
+    alive: readonly Fighter[],
+  ): Fighter | undefined;
+  /** A Shared Meteor has just formed. */
+  shared?(ctx: RaidStoryContext, w: RaidWarning): void;
+}
+
+/**
  * A Keeper's story hint (04-systems.md, section 3a, "The story hint"): an
  * ally's teamwork move before the phase, or undefined to move as a
  * stand-in does (RaidArena.botInput).

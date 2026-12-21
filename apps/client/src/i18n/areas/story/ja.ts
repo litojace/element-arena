@@ -23,8 +23,10 @@ const lines: Lines<typeof story> = {
 
   "story.keeper.holding": "{title} · 踏ん張り中",
   "story.line.notLooking": "もう、きみを見ていない。",
-  "story.line.formsAgain":
-    "それは彼らの上に落ちた。立ち上がると、また形になる。",
+  "story.line.roomForOne": "Terradon：…あと一人、入れるぞ。",
+  "story.line.comingOrWhat": "Wombolder：来るの？来ないの？",
+  "story.line.meteorShare": "Terradon：うむ。重い。分け合うか？",
+  "story.line.meteorSquish": "Wombolder：円だ！みんなギュッと！",
   "story.line.scootOver": "Wombolder：ちょっと詰めて。",
   "story.line.sitsDown": "Cragmuffは座りこんだ。",
   "story.line.terradonBlocks": "Terradon：うむ。任せよ。",

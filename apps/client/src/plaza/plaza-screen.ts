@@ -45,6 +45,12 @@ export interface PlazaScreenOptions {
   /** A Plaza quest paid coins (on the server): refresh the balance. */
   onCoins?(): void;
   /**
+   * Open the story's world map from the south gate, the Trailhead
+   * (story/world/story-entry.ts). Given only while story screens are
+   * allowed: without it the gate is the plain flower arch it always was.
+   */
+  openStory?(): void;
+  /**
    * A player you tapped: add as a friend, invite to your party, block (it
    * asks first) or report. Resolves true when the card should close.
    */

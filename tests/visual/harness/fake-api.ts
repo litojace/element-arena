@@ -257,6 +257,20 @@ window.fetch = async (input, init) => {
   );
   if (url.pathname.startsWith("/api/")) {
     if (url.pathname === "/api/health") return Response.json({ ok: true });
+    // The story's state (GET /api/story?content=n): window.__story is what
+    // the server answers, and each ask's query is pushed to
+    // window.__storyAsks. Without it the route is missing (404), as while
+    // the server's switch is off (apps/server/src/story/routes.ts).
+    if (url.pathname === "/api/story") {
+      const s = window as unknown as {
+        __story?: unknown;
+        __storyAsks?: string[];
+      };
+      (s.__storyAsks ??= []).push(url.search);
+      return s.__story
+        ? Response.json(s.__story)
+        : Response.json({ error: "Not found" }, { status: 404 });
+    }
     // The fighter kept with the account (migration 108): window.__savedFighter
     // is what the account has; each save is pushed to window.__fighterSaves.
     if (url.pathname === "/api/account/fighter") {

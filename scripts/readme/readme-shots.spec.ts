@@ -13,6 +13,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openLobby, openPlaza, settle } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
+import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import { decodePng } from "../../tests/visual/png";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import {
@@ -64,6 +65,16 @@ const playModes: Scene = {
     await phone(page);
     await page.click("#lobby-play");
     await expect(page.locator(".play-modes")).toBeVisible();
+    // This is a development build, which lists the story's tile; players
+    // get it only once the story is on (story-flag.ts).
+    if (!STORY_MODE_ON)
+      await page.locator('.play-modes [data-play="story"]').evaluate((e) => {
+        // The row's columns count its tiles (play-modes.ts, more()).
+        const row = e.closest<HTMLElement>(".pm-more")!;
+        const n = Number(row.style.getPropertyValue("--tiles"));
+        e.remove();
+        row.style.setProperty("--tiles", String(n - 1));
+      });
     await settle(page);
     // The Roulette reel stops and the cards finish popping in.
     await page.waitForTimeout(2800);

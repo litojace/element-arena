@@ -30,19 +30,29 @@ const SIZES = [
 ];
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
-/** What each language's bar and callout read (i18n/areas/story). */
-const READS: Record<string, { holding: string; again: string }> = {
+/**
+ * What each language's bar and callout read (i18n/areas/story): the
+ * allies' nudge after one go without you (Terradon), then after two
+ * (Wombolder).
+ */
+const READS: Record<
+  string,
+  { holding: string; again: string; againTwice: string }
+> = {
   es: {
     holding: "AGUANTANDO",
-    again: "Les cae encima. Se levantan, y se vuelve a formar.",
+    again: "Terradon: …Cabe uno más.",
+    againTwice: "Wombolder: ¿Vienes o qué?",
   },
   vi: {
     holding: "ĐANG GỒNG",
-    again: "Nó rơi trúng tụi họ. Tụi họ đứng dậy, và nó lại tụ lên.",
+    again: "Terradon: …Còn chỗ cho một đứa nữa nè.",
+    againTwice: "Wombolder: Bạn có vô hông dị?",
   },
   en: {
     holding: "HOLDING",
-    again: "It lands on them. They stand, and it forms again.",
+    again: "Terradon: …Room for one more.",
+    againTwice: "Wombolder: You coming or what?",
   },
 };
 
@@ -244,6 +254,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
+        expect(r.cue).toBe(READS[lang].againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",

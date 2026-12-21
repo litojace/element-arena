@@ -79,6 +79,7 @@ import {
   type PlazaTitleArt,
 } from "./plaza-title-art";
 import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
+import { createHudFade, screenBox } from "./plaza-hud-fade";
 import {
   hubIcon as I,
   hubIconImage as ICON_IMG,
@@ -377,6 +378,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx = canvas2d(cv, "the Plaza");
   // What of the HUD covers the canvas, for the name tags under it.
   const hudCovers = watchHudCovers(cv, layer);
+  const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
   let NW = 1280,
     NH = 800,
     PS = 1,
@@ -2083,6 +2085,22 @@ export function openPlaza(options: PlazaScreenOptions) {
       icon: "map",
       act: () => showMap(),
     },
+    // The story's Trailhead, at the south gate (docs/story/04-systems.md
+    // on claude/story-design, section 8): only while story screens are
+    // allowed, when the hub hands over openStory.
+    ...(options.openStory
+      ? [
+          {
+            id: "story",
+            x: GATE.x,
+            y: GATE.y - 40,
+            r: 100,
+            label: t("storymap.kicker"),
+            icon: "signpost",
+            act: options.openStory,
+          },
+        ]
+      : []),
     {
       id: "leader",
       x: LEADER.x,
@@ -4335,9 +4353,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
   function drawGate(g: CanvasRenderingContext2D) {
-    // The flower arch, baked (plaza-props-art.ts).
+    // The flower arch, baked (plaza-props-art.ts); while the story is
+    // open, its name over the arch, as the Photo Spot's sign.
     GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
+    if (options.openStory)
+      trailSign.draw(g, signWords(t("storymap.kicker"), 22));
   }
+  const trailSign = createHudFade(GATE.x, GATE.y - 206, viewOf); // HUD fade
   const HK = PLAZA_SCALE.house;
   function drawHouse(
     g: CanvasRenderingContext2D,
@@ -4381,10 +4403,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     const half =
         Math.max(b.tagW ?? 0, art && b.titleShown !== false ? art.w : 0) / 2,
       top = art && b.titleShown !== false ? ny - 16 - art.h / 2 : ny - 13,
-      sx = (x: number) => (x - cam.x) * Z + NW / 2,
-      sy = (y: number) => (y - cam.y) * Z + NH / 2,
       covered = underCover(
-        { x0: sx(b.x - half), x1: sx(b.x + half), y0: sy(top), y1: sy(ny + 4) },
+        screenBox(viewOf(), b.x - half, top, b.x + half, ny + 4),
         hudCovers.rects(),
       ),
       dt = b.tagAt === undefined ? 1 : time - b.tagAt;
@@ -6832,6 +6852,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         debugOrder = debugOrder || [];
         return o;
       },
+      trailSign: trailSign.state, // the Trailhead's name (tests)
       /** The HUD's boxes over the canvas, and how often they were
        *  measured (tests; plaza-hud-cover.ts). */
       hudCovers: () => ({

@@ -61,10 +61,11 @@ const paths = {
   create:
     '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6M2 13v3M22 13v3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
-  // The Spire: a stepped tower and the way up (owner, 7 Dec 2026: an icon
-  // about climbing a tower, not Ranks' trophy).
+  // The Spire: a tapered tower, its stair winding up to a flag, the story
+  // map's landmark drawn small (story/world/spire-landmark.ts; owner's pick
+  // "C", 21 Dec 2026; before that, 7 Dec: an icon about climbing a tower).
   spire:
-    '<path d="M2 21h15"/><path d="M4 21v-5h11v5"/><path d="M6 16v-5h7v5"/><path d="M8 11V7h3v4"/><path d="m8 7 1.5-4L11 7"/><path d="M8.5 21v-2a1 1 0 0 1 2 0v2"/><path d="M20 18V6M17 9l3-3 3 3"/>',
+    '<path d="M3 22h18"/><path d="M6 22 9 8h6l3 14"/><path d="M7.6 18.6 15.8 15.4M8.7 12.6l6.1-2.2" stroke-width="1.7"/><path d="M12 8V1.5l5 2-5 2"/>',
   target:
     '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   again: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
@@ -115,6 +116,11 @@ const paths = {
     '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   // A paw: My Pets, beside the Wardrobe (pets-view.ts).
   paw: '<circle cx="6.5" cy="10" r="1.8"/><circle cx="10" cy="5.8" r="1.8"/><circle cx="14" cy="5.8" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/><path d="M12 11.5c-2.8 0-5 3.6-5 5.8 0 1.5 1.1 2.4 2.5 2.4 1.1 0 1.6-.6 2.5-.6s1.4.6 2.5.6c1.4 0 2.5-.9 2.5-2.4 0-2.2-2.2-5.8-5-5.8Z"/>',
+  // A folded map with a dashed trail: the story mode (story/world/).
+  trail:
+    '<path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20Z"/><path d="M8.5 4v13.5M15.5 6.5V20" opacity=".45"/><path d="M5.5 15c1.5-2 3-2.5 5-2s3.5-.5 4.5-2.5 2-2.5 3.5-2.5" stroke-dasharray="1.6 2"/>',
+  // An open book: a story comic (story/world/).
+  book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/>',
 } as const;
 export type IconName = keyof typeof paths;
 export function menuIcon(name: IconName) {

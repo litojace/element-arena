@@ -23,7 +23,10 @@ const lines: Lines<typeof story> = {
 
   "story.keeper.holding": "{title} · 坚守中",
   "story.line.notLooking": "它已经不看你了。",
-  "story.line.formsAgain": "它砸在他们身上。他们站起来，它又凝聚成形。",
+  "story.line.roomForOne": "Terradon：……还能再挤一个。",
+  "story.line.comingOrWhat": "Wombolder：你来不来啊？",
+  "story.line.meteorShare": "Terradon：嗯。好重。一起扛？",
+  "story.line.meteorSquish": "Wombolder：圈圈！大家挤一挤！",
   "story.line.scootOver": "Wombolder：挪一挪。",
   "story.line.sitsDown": "Cragmuff 坐了下来。",
   "story.line.terradonBlocks": "Terradon：嗯。交给我。",

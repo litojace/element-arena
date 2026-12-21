@@ -92,6 +92,12 @@ import { raidLookList } from "../raid-look-list";
 import type { RaidTab } from "../screens/raid-hall-view";
 import type { SpireTab } from "../screens/spire-view";
 import { askConfirm, openHubPanelNow } from "../ui/hub-panel";
+import {
+  openStoryMap,
+  STORY_OPENS_AT_LEVEL,
+  storyLockedAt,
+  storyShown,
+} from "../story/world/story-entry";
 import type { AccountUI } from "../accounts";
 import type { MenuDeps as Deps } from "../main";
 
@@ -362,8 +368,13 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     tab,
     last: chosenLobbyMode() ?? undefined,
     spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
+    story: storyShown(),
     blocked: (choice, tab) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
+      if (choice === "story")
+        return storyLockedAt(level)
+          ? t("hub.modes.blocked.level", { n: STORY_OPENS_AT_LEVEL })
+          : undefined;
       // Solo lists only what you play alone; the party's cards say the
       // size they need, in their line.
       if (tab === "solo" || size < 2 || choice === "room") return undefined;
@@ -373,6 +384,13 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     },
     onPick: (choice, tab, seats) => {
       if (choice === "room") return showRooms();
+      if (choice === "story")
+        return void openStoryMap({
+          api: (path) => accountsUI().api(path),
+          audio,
+          leave: "play",
+          onLeave: () => playModes(fallback, "solo"),
+        });
       if (choice === "spire")
         return void accountsUI().showRaids(undefined, undefined, "climb", tab);
       saveLobbyMode(choice);
