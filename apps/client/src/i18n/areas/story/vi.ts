@@ -23,8 +23,10 @@ const lines: Lines<typeof story> = {
 
   "story.keeper.holding": "{title} · ĐANG GỒNG",
   "story.line.notLooking": "Nó không còn nhìn bạn nữa.",
-  "story.line.formsAgain":
-    "Nó rơi trúng tụi họ. Tụi họ đứng dậy, và nó lại tụ lên.",
+  "story.line.roomForOne": "Terradon: …Còn chỗ cho một đứa nữa nè.",
+  "story.line.comingOrWhat": "Wombolder: Bạn có vô hông dị?",
+  "story.line.meteorShare": "Terradon: Ừm. Nặng ghê. Chia nhau hông?",
+  "story.line.meteorSquish": "Wombolder: Vòng tròn! Chen vô hết!",
   "story.line.scootOver": "Wombolder: Xích qua chút coi.",
   "story.line.sitsDown": "Cragmuff ngồi xuống.",
   "story.line.terradonBlocks": "Terradon: Ừm. Để ta.",
