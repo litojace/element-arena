@@ -217,6 +217,13 @@ export const battlePerfSchema = z
     correctionsStatus: z.number().min(0).max(100_000).optional(),
     correctionsMove: z.number().min(0).max(100_000).optional(),
     correctionsOther: z.number().min(0).max(100_000).optional(),
+    /**
+     * Hit corrections a minute that landed over 4 px from the hits' designed
+     * push (expected-push.ts), and the median and largest such gap (px).
+     */
+    correctionsResidual: z.number().min(0).max(100_000).optional(),
+    correctionResidualP50: z.number().min(0).max(100_000).optional(),
+    correctionResidualMax: z.number().min(0).max(100_000).optional(),
     /** Hits on you that landed over 24 px from where you were drawn, and the largest gap (px). */
     hitsFar: z.number().int().min(0).max(1_000_000).optional(),
     hitGapMax: z.number().min(0).max(100_000).optional(),

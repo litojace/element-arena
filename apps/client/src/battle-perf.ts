@@ -392,6 +392,18 @@ export interface NetSummary {
   correctionsMove: number;
   correctionsOther: number;
   /**
+   * Hit corrections a minute that moved you more than CORRECTION_PX away
+   * from the push the hits were designed to give (networking/expected-push.ts):
+   * what the phone predicted wrong, apart from the knockback itself.
+   */
+  correctionsResidual: number;
+  /**
+   * The median and largest such residual (px), over the hit corrections
+   * whose push the phone can work out. Only when there were some.
+   */
+  correctionResidualP50?: number;
+  correctionResidualMax?: number;
+  /**
    * Hits on you that landed while you were drawn more than HIT_GAP_PX from
    * where the server hit you: a hit that looked like a miss on screen.
    */
@@ -490,6 +502,7 @@ export class NetMeter {
   private gaps: number[] = [];
   private fixes: number[] = [];
   private causes = { hit: 0, status: 0, move: 0, other: 0 };
+  private residuals: number[] = [];
   private gaps2: number[] = [];
   private waits: number[] = [];
   private late = { all: 0, skill: 0, max: 0 };
@@ -608,10 +621,21 @@ export class NetMeter {
       this.clearPresses();
     }
   }
-  correction(px: number, cause?: "hit" | "status" | "move" | "other") {
+  /**
+   * Your fighter jumped `px` when a snapshot came in. For a hit, `residual`
+   * is how far the jump landed from the hits' designed push (px; undefined
+   * when the phone can't work the push out).
+   */
+  correction(
+    px: number,
+    cause?: "hit" | "status" | "move" | "other",
+    residual?: number,
+  ) {
     if (px <= CORRECTION_PX) return;
     this.push(this.fixes, px);
     if (cause) this.causes[cause]++;
+    if (cause === "hit" && residual !== undefined && Number.isFinite(residual))
+      this.push(this.residuals, Math.max(0, residual));
   }
   /** A hit on you landed `px` from where you were drawn at that moment. */
   hitGap(px: number, timing?: Omit<HitTrace, "gap">) {
@@ -698,6 +722,15 @@ export class NetMeter {
       correctionsStatus: perMinute(this.causes.status),
       correctionsMove: perMinute(this.causes.move),
       correctionsOther: perMinute(this.causes.other),
+      correctionsResidual: perMinute(
+        this.residuals.filter((r) => r > CORRECTION_PX).length,
+      ),
+      ...(this.residuals.length
+        ? {
+            correctionResidualP50: q(this.residuals, 0.5),
+            correctionResidualMax: Math.round(Math.max(...this.residuals)),
+          }
+        : {}),
       hitsFar: this.gaps2.filter((g) => g > HIT_GAP_PX).length,
       hitGapMax: Math.round(this.gaps2.length ? Math.max(...this.gaps2) : 0),
       snapGapMax: Math.round(this.gaps.length ? Math.max(...this.gaps) : 0),
@@ -726,6 +759,7 @@ export class NetMeter {
     this.waits = [];
     this.late = { all: 0, skill: 0, max: 0 };
     this.causes = { hit: 0, status: 0, move: 0, other: 0 };
+    this.residuals = [];
     this.gaps2 = [];
     this.frames = [];
     this.slowInputs = [];

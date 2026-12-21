@@ -71,6 +71,10 @@ import {
   correctionCause,
   type CorrectionReason,
 } from "../../apps/client/src/networking/correction-cause.js";
+import {
+  expectedPush,
+  pushResidual,
+} from "../../apps/client/src/networking/expected-push.js";
 import { LocalTimeline } from "../../apps/client/src/networking/timeline-lead.js";
 import { HIT_GAP_PX, drawnGap } from "../../apps/client/src/battle-perf.js";
 
@@ -116,6 +120,11 @@ class Link<T> {
 
 export interface Correction extends CorrectionReason {
   px: number;
+  /**
+   * How far the jump landed from the hits' designed push (px), as the phone
+   * reports it (battle-perf correctionsResidual); undefined when unknown.
+   */
+  residual?: number;
   /** A raid's chapter (1-3) when the snapshot arrived. */
   chapter?: number;
   /** DIAG=2: your fighter's state on the server then. */
@@ -375,6 +384,21 @@ export function simulateCorrections(o: {
       const tide = state.raid as Record<string, unknown> | undefined;
       corrections.push({
         px,
+        residual: pushResidual(
+          server,
+          expectedPush(server, was, state.events, state.players),
+          before,
+          (ghost) => {
+            if (!o.noCarry) carryCurrent(ghost, state!.time);
+            for (const { input, tick } of serverSteps(pending, held))
+              predictFighter(
+                ghost,
+                input,
+                state!.time + tick / RULES.tick,
+                isRaid,
+              );
+          },
+        ),
         chapter: state.raid?.phase,
         note:
           process.env.DIAG === "2"
@@ -525,8 +549,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   );
   for (const [key, list] of [...by].sort((a, b) => b[1].length - a[1].length)) {
     const px = list.map((c) => c.px).sort((a, b) => a - b);
+    const off = list
+      .filter((c) => c.cause === "hit")
+      .flatMap((c) => (c.residual === undefined ? [] : [c.residual]))
+      .sort((a, b) => a - b);
+    const residual = off.length
+      ? `, off the designed push: median ${off[Math.floor(off.length / 2)].toFixed(0)} px, max ${off.at(-1)!.toFixed(0)} px, ${off.filter((r) => r > 4).length} over 4 px (${list.length - off.length} unknown)`
+      : "";
     console.log(
-      `${String(list.length).padStart(5)}  median ${px[Math.floor(px.length / 2)].toFixed(0)} px, max ${px.at(-1)!.toFixed(0)} px  ${key}`,
+      `${String(list.length).padStart(5)}  median ${px[Math.floor(px.length / 2)].toFixed(0)} px, max ${px.at(-1)!.toFixed(0)} px  ${key}${residual}`,
     );
   }
   if (process.env.DIAG) {

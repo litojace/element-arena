@@ -462,6 +462,8 @@ elsewhere, script errors, slow skill confirms, a phone on an old build),
 each with where to start; it ends with a table from symptom to tool. To
 make that possible each report also carries, from the device: corrections
 a minute by cause (`correction-cause.ts`: hit, status, own move, other),
+`correctionsResidual`, `correctionResidualP50` and `correctionResidualMax`
+(hit corrections that land off the hits' designed push: section 11),
 `hitsFar` and `hitGapMax` (hits on you that landed over 24 px from where
 you were drawn), `errors`, `build` (the commit, stamped at build time from
 `RENDER_GIT_COMMIT`) and `os`/`app` (system family, installed or not);
@@ -528,6 +530,34 @@ fails without `carryCurrent`). The match reports on the `perf-reports`
 branch (section 10) now also show the round trip p50/p95, late snapshots,
 corrections a minute (and the largest) and the wait from a skill press to
 its confirmation.
+
+**A hit correction is the knockback, not a fault (21 Dec 2026).** A
+Moto G Stylus 2025 on Wi-Fi (rtt 83–89 ms) reported 10.6–20.8 hit
+corrections a minute, about 20 px each, and its player called the match a
+bit laggy. The server moves a hit fighter its ability's `knockback` in one
+tick (`Arena.damage`), and the phone cannot know an opponent's shot lands
+until the snapshot says so, so your fighter jumps by the push a round trip
+late. To tell that apart from a real prediction fault, each report now
+also carries `correctionsResidual`: the hit corrections a minute that land
+more than 4 px from the designed push, and the median and largest such gap
+(`correctionResidualP50`, `correctionResidualMax`).
+`networking/expected-push.ts` works the push out as the server does (the
+ability's knockback, away from the attacker, from where it hit you, through
+the shared `move`, so a wall or rock stops it alike), then replays your
+pending inputs from the spot you would have been at without it: a walk
+that slides along a rock from the pushed spot is still the push.
+Subtracting the push instead read 23 of 51 hit corrections as off by up to
+33 px against a Tidefin, all of them rocks. Pulls, point-blank pushes, combo
+payoffs, Brace, an Earth partner close by, raids and abilities with no kit
+on the phone are left out (unknown), not counted as faults.
+`correction-sim.ts` prints it per cause. Over 120 s at 43 ms each way:
+Pyranda against Tidefin, 51 hit corrections (all Tide Needle, median 20 px),
+0 off the push on the default court and 0 of 65 on Lagoon; Cindrake against
+Voltkit 0 of 61 Spark Dart and 3 of 7 Static Lance (at most 7 px); Tidefin
+against Cindrake 1 of 71 Cinder Snap; Voltkit against Shadopus 1 of 117.
+`tests/unit/correction-sim.test.ts` holds the Tidefin case (it fails when
+the push is subtracted rather than replayed), `tests/unit/expected-push.test.ts`
+the push against the server's own.
 
 **`hitsFar` read most hits as far until 20 Nov 2026.** Every PvP match
 that day reported about 20 hits a minute that "landed while you were drawn

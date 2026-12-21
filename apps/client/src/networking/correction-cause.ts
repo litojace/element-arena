@@ -1,8 +1,5 @@
-import {
-  CHARACTERS,
-  type Fighter,
-  type GameEvent,
-} from "../../../../packages/shared/src/index";
+import type { Fighter, GameEvent } from "../../../../packages/shared/src/index";
+import { abilityMoves } from "./expected-push";
 
 /**
  * Why a snapshot moved your predicted fighter (a correction). The phone
@@ -37,12 +34,6 @@ export const MOVEMENT_STATUSES = new Set<string>([
   "haste",
 ]);
 
-const KNOCKBACK = new Map<string, number>(
-  Object.values(CHARACTERS).flatMap((c) =>
-    [c.basic, ...c.skills].map((a) => [a.id, a.knockback ?? 0] as const),
-  ),
-);
-
 export interface CorrectionReason {
   cause: CorrectionCause;
   /** What did it: the abilities that hit, or the statuses. */
@@ -62,11 +53,9 @@ export function correctionCause(
   const hits = fresh.filter((e) => e.kind === "hit" && e.target === me.id);
   // Damage with no ability (a burn ticking) never moves you; an ability the
   // client has no kit for (a raid boss's attack) might.
-  const pushed = hits.filter((e) => {
-    if (e.abilityId === undefined) return false;
-    const k = KNOCKBACK.get(e.abilityId);
-    return k === undefined || k !== 0;
-  });
+  const pushed = hits.filter(
+    (e) => e.abilityId !== undefined && abilityMoves(e.abilityId),
+  );
   if (pushed.length)
     return {
       cause: "hit",

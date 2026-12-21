@@ -346,6 +346,7 @@ describe("network meter", () => {
       correctionsStatus: 0,
       correctionsMove: 0,
       correctionsOther: 0,
+      correctionsResidual: 0,
       hitsFar: 0,
       hitGapMax: 0,
       snapGapMax: 0,
@@ -409,6 +410,26 @@ describe("network meter", () => {
     expect(s.correctionsMove).toBe(0);
     expect(s.hitsFar).toBe(2);
     expect(s.hitGapMax).toBe(80);
+  });
+
+  it("reports how far hit corrections land from their designed push", async () => {
+    const { NetMeter } = await import("../../apps/client/src/battle-perf");
+    const m = new NetMeter();
+    for (let t = 0; t <= 60_000; t += 67) m.snapshot(t, true);
+    expect(m.summary().correctionsResidual).toBe(0);
+    expect(m.summary().correctionResidualMax).toBeUndefined();
+    m.correction(20, "hit", 0); // exactly the knockback
+    m.correction(26, "hit", 9); // 9 px the phone got wrong
+    m.correction(60, "hit"); // a pull: push unknown, left out
+    m.correction(30, "status", 30); // not a hit: no residual
+    m.correction(3, "hit", 3); // under 4 px: not a correction
+    const s = m.summary();
+    expect(s.correctionsHit).toBeCloseTo(3, 0);
+    expect(s.correctionsResidual).toBeCloseTo(1, 0);
+    expect(s.correctionResidualP50).toBe(9);
+    expect(s.correctionResidualMax).toBe(9);
+    m.reset();
+    expect(m.summary().correctionResidualMax).toBeUndefined();
   });
 
   it("names the device coarsely and the build", async () => {
