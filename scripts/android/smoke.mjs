@@ -103,6 +103,12 @@ async function main() {
   }, server);
   writeFileSync(`${out}/facts.json`, JSON.stringify(facts, null, 2));
   console.log("What the game sees:", facts);
+  // Also on the run's checks page (annotations), where it can be read
+  // without downloading the artifact.
+  const { bodyText, ...shown } = facts;
+  console.log(
+    `::notice title=What the game sees on the emulator::${JSON.stringify({ ...shown, words: bodyText.replace(/\s+/g, " ").slice(0, 120) })}`,
+  );
   await page.screenshot({ path: `${out}/page.png` }).catch(() => {});
   screenshot("launch");
 
