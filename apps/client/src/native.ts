@@ -1,6 +1,7 @@
 /**
- * The iPhone app (docs/ios-app.md). The same client runs in the browser and
- * inside the Capacitor shell; this file is the only place that knows which.
+ * The iPhone app (docs/ios-app.md) and the Android app
+ * (docs/android-app.md). The same client runs in the browser and inside the
+ * Capacitor shell; this file is the only place that knows which.
  *
  * In the app:
  * - there's no service worker or "install" prompt (App Store updates
@@ -15,6 +16,12 @@
  *   vibration), and the screen never locks while the game is open
  *   (SceneDelegate.swift); edge swipes need a second swipe to leave the
  *   game (ArenaViewController).
+ *
+ * The Android app does the same where Android can (MainActivity.java: full
+ * screen, landscape, screen kept on), holds low-latency Wi-Fi during a
+ * match (native-app/match-network.ts), and differs twice: Back is the
+ * game's Escape (native-app/android-back.ts), and Settings has no App icon card
+ * (appIconState is null there).
  */
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
@@ -183,4 +190,19 @@ export async function setupNativeShell(onResume: () => void) {
     }).catch(() => {});
   });
   await App.addListener("resume", onResume);
+  if (nativePlatform() === "android") {
+    const [
+      { listenForAndroidBack },
+      { followMatchNetwork },
+      { onStateChange },
+    ] = await Promise.all([
+      import("./native-app/android-back"),
+      import("./native-app/match-network"),
+      import("./app/app-state"),
+    ]);
+    // Low-latency Wi-Fi while a match runs (match-network.ts).
+    const follow = followMatchNetwork();
+    onStateChange((next) => follow(next?.phase));
+    await listenForAndroidBack();
+  }
 }

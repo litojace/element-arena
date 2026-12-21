@@ -310,13 +310,13 @@ it("keeps an Encore only after three stars, and pays nothing for it", async () =
 it("pays each star chest once, when the chapter's stars reach it", async () => {
   const ids = c1.stages.map((s) => s.id);
   const start = await wealth(bo);
-  // Three stars on three stages: 9, one short of the first chest.
-  for (const id of ids.slice(0, 3)) await record(won(bo, id, 0b111));
+  // Three stars on two stages: 6, two short of the first chest.
+  for (const id of ids.slice(0, 2)) await record(won(bo, id, 0b111));
   const mid = await wealth(bo);
-  expect(mid.coins).toBe(start.coins + 3 * 50);
-  // The tenth star opens the 10-star chest with the stage's first clear.
-  const tenth = await record(won(bo, ids[3], 0b001));
-  expect(tenth.paid.map((p) => p.ref)).toEqual(["stage:c1-t4", "chest:c1:10"]);
+  expect(mid.coins).toBe(start.coins + 2 * 50);
+  // Two more (8) open the 8-star chest with the stage's first clear.
+  const eighth = await record(won(bo, ids[2], 0b011));
+  expect(eighth.paid.map((p) => p.ref)).toEqual(["stage:c1-t3", "chest:c1:8"]);
   expect((await wealth(bo)).coins).toBe(mid.coins + 50 + 80);
   // Every stage at three stars: the other two chests, once each.
   const refs: string[] = [];
@@ -324,17 +324,18 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
     refs.push(...(await record(won(bo, id, 0b111))).paid.map((p) => p.ref));
   expect([...refs].sort()).toEqual(
     [
-      ...ids.slice(4).map((id) => `stage:${id}`),
-      "chest:c1:20",
-      "chest:c1:30",
+      ...ids.slice(3).map((id) => `stage:${id}`),
+      "chest:c1:16",
+      "chest:c1:24",
     ].sort(),
   );
   // Every stage again, every star: nothing more.
   for (const id of ids)
     expect((await record(won(bo, id, 0b111))).paid).toEqual([]);
-  // The chapter in full: 1,020 coins (05-rewards.md's 1,200 less the four
-  // side quests' 120 and the collectibles' 60, which come with the region).
-  expect((await wealth(bo)).coins - start.coins).toBe(1020);
+  // The chapter in full after the trim: 900 coins (its eight stages and
+  // three chests; the region's side quests and collectibles come with the
+  // region).
+  expect((await wealth(bo)).coins - start.coins).toBe(900);
   const claims = (await state(bo)).claims;
   expect(claims).toHaveLength(ids.length + 3);
 });

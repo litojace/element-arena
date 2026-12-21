@@ -182,9 +182,14 @@ jobs:
           path: all-blob-reports
           pattern: blob-report-*
           merge-multiple: true
+      # The shards' reports are about 2.7 GB together, which took the merge
+      # to Node's default 4 GB heap (out of memory on PR #1512, 21 Dec 2026,
+      # with reports 2% larger than main's that morning): 8 GB, of the
+      # runner's 16 GB.
       - run: npx playwright merge-reports --reporter html ./all-blob-reports
         env:
           PLAYWRIGHT_HTML_OPEN: never
+          NODE_OPTIONS: --max-old-space-size=8192
       # How long each test took, for the shard plan: download the
       # visual-durations artifact over tests/visual/durations.json and commit
       # it when the shards drift apart (new or slower tests).
@@ -193,6 +198,7 @@ jobs:
       - run: npx playwright merge-reports --reporter ./scripts/visual-durations-reporter.mjs ./all-blob-reports
         env:
           VISUAL_DURATIONS_OUT: durations.json
+          NODE_OPTIONS: --max-old-space-size=8192
       - uses: actions/upload-artifact@v4
         with:
           name: visual-durations

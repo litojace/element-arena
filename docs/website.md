@@ -1184,8 +1184,8 @@ The iPhone app is in beta on TestFlight (public link, 100 testers):
   page) and a second later moves on to the TestFlight invitation, with the
   button as a fallback. Out of search (`noindex`) and out of the sitemap.
 - **The hero**, on an iPhone or iPad only (`site.js`, `data-ios` /
-  `data-not-ios`): "Get the iPhone beta" (to /iphone/) in place of Meet the
-  champions. Other devices see the page as before.
+  `data-not-ios`): "iPhone beta" (to /iphone/) in place of Champions.
+  Other devices see the page as before (Android: below).
 - **Mobile:** "Now in beta on iPhone", Join the iPhone beta (to /iphone/),
   and the App Store tile as "Beta on TestFlight", with the game's own app
   icon. The phone beside it shows the duel, then a raid, the Plaza and a
@@ -1202,10 +1202,31 @@ The iPhone app is in beta on TestFlight (public link, 100 testers):
 - When the beta fills or ends, change the three places above and the
   Support answer.
 
+## Android: install from Chrome (owner, 21 Dec 2026)
+
+The game installs on Android as a web app, from Chrome
+(docs/mobile-pwa.md), so the site names no store for it (its Play listing
+isn't live):
+
+- **Mobile:** the second card, "Get it in Chrome" (`#android-install`),
+  with the game's own app icon, gives the two steps: open the game in
+  Chrome, tap the three-dot menu, then Install app. On every device.
+- **On an Android phone only** (`site.js`, `data-android` /
+  `data-not-android`): the hero's "Android app" in place of Champions, and
+  Mobile's "Install on Android" in place of Join the iPhone beta, both to
+  that card. iPhone, iPad and desktop see the page as before.
+- Two cards share a row down to a phone held sideways (844 px), so each
+  sticker is short enough for one line there in every language
+  (`website.spec.ts` checks all six): "Get it in Chrome", and the iPhone
+  beta's in Vietnamese and Japanese were shortened to fit.
+- No Google or Android logo: the robot and the Play badge are trademarks.
+  Swap the card for the Google Play badge only once the listing is live.
+
 ## When the apps reach the stores
 
-Replace the two "Coming soon" tiles in `#mobile` with the official App Store
-and Google Play badges linking to the listings (Apple and Google allow their
+Replace the two tiles in `#mobile` (the TestFlight beta and Install from
+Chrome) with the official App Store and Google Play badges linking to the
+listings (Apple and Google allow their
 badges only for a live listing), and add the app links to the hero.
 
 ## Progress (keep current)
