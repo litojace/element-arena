@@ -149,8 +149,11 @@ for (const size of SIZES)
       expect(await offset(page)).toBeLessThan(before - view!.width * 0.1);
       await snap(page, info, `story-trail-mid-${size.name}`);
 
-      // A drag that starts and ends on a stop doesn't pick it.
-      const t1 = page.locator('[data-wm-stop="c1-t1"] .wm-dot');
+      // A drag that starts and ends on a stop doesn't pick it: the first
+      // stop, in view at the trail's start on every screen.
+      const first = page.locator(".wt-view .wm-stop").first();
+      const firstId = await first.getAttribute("data-wm-stop");
+      const t1 = first.locator(".wm-dot");
       await page.locator(".wt-view").focus();
       await page.keyboard.press("Home");
       await page.waitForTimeout(700);
@@ -168,18 +171,66 @@ for (const size of SIZES)
         "data-wm-stop",
         "c1-t4",
       );
-      // A tap does.
+      // A tap does (back at the start: the drag may have flung the view).
+      await page.locator(".wt-view").focus();
+      await page.keyboard.press("Home");
+      await page.waitForTimeout(700);
       await t1.click();
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
-        "c1-t1",
+        firstId!,
       );
 
       // The end of the trail, by key.
       await page.locator(".wt-view").focus();
       await page.keyboard.press("End");
       await page.waitForTimeout(700);
+      // The end is the Keeper in the middle of what shows, not the empty
+      // land past it.
+      const keeper = await page
+        .locator(".wt-view .wm-stop.is-keeper .wm-dot")
+        .boundingBox();
+      const shows = (await page.locator(".wm-card").boundingBox())!.x - 12;
+      expect(
+        Math.abs(keeper!.x + keeper!.width / 2 - view!.x - shows / 2),
+      ).toBeLessThan(shows * 0.12);
       await snap(page, info, `story-trail-end-${size.name}`);
+    });
+
+    // Owner, 21 Dec: "bỏ luôn phần đồng cỏ ở phía dưới": the land in front
+    // ends just below the stops' stars, the painting fills the view, and
+    // nothing of a stop, its stars or the token is cut at the bottom.
+    test("fills the view, the lowest stars just above its foot", async ({
+      page,
+    }) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const view = (await page.locator(".wt-view").boundingBox())!;
+      const ground = (await page.locator(".wt-ground-pic").boundingBox())!;
+      expect(ground.y + ground.height).toBeGreaterThanOrEqual(
+        view.y + view.height - 1,
+      );
+      const boxes = await page
+        .locator(".wt-view .wm-stop, .wt-token")
+        .evaluateAll((els) =>
+          els.map((e) => {
+            const r = e.getBoundingClientRect();
+            return {
+              id: e.getAttribute("data-wm-stop") ?? "token",
+              top: r.top,
+              bottom: r.bottom,
+            };
+          }),
+        );
+      const lowest = Math.max(...boxes.map((b) => b.bottom));
+      for (const b of boxes) {
+        expect(b.bottom, `${b.id} cut at the bottom`).toBeLessThanOrEqual(
+          view.y + view.height - 2,
+        );
+        expect(b.top, `${b.id} cut at the top`).toBeGreaterThanOrEqual(view.y);
+      }
+      // No empty plain under the lowest stars: at most a tenth of the view.
+      expect(view.y + view.height - lowest).toBeLessThan(view.height * 0.1);
     });
 
     test("after a win: stars fill, the road draws on, the token hops", async ({
@@ -230,6 +281,20 @@ test.describe("the story trail with Reduce motion", () => {
     isMobile: true,
     hasTouch: true,
   });
+  test("moves while it shows: clouds, birds, token and pulse loop", async ({
+    page,
+  }) => {
+    await openTrail(page);
+    const loops = await page.locator(".wt-view").evaluate((v) =>
+      v
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getTiming().iterations === Infinity)
+        .map((a) => (a as CSSAnimation).animationName)
+        .sort(),
+    );
+    expect(loops).toEqual(["wt-bob", "wt-drift", "wt-glide", "wt-pulse"]);
+  });
+
   test("stands still: no win animation, no ambient motion", async ({
     page,
   }) => {

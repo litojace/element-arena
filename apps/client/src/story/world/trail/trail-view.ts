@@ -16,7 +16,12 @@
 import type { CharacterId } from "../../../../../../packages/shared/src/index";
 import { fighterAvatar } from "../../../fighter-art";
 import { stopId, type TrailStop } from "../world-model";
-import { roadPath, trailLayout, type TrailLayout } from "./trail-layout";
+import {
+  roadPath,
+  TRAIL_SHOWN,
+  trailLayout,
+  type TrailLayout,
+} from "./trail-layout";
 import { trailPictureUrls } from "./trail-pictures";
 import { trailNow } from "./trail-seen";
 
@@ -88,6 +93,7 @@ export function trailMarkup(p: TrailParts) {
       : "";
   const style = [
     `--trail-w:${Math.round(layout.width * 1000) / 1000}`,
+    `--trail-shown:${TRAIL_SHOWN}`,
     `--trail-land:var(--el-${p.chapter.element.toLowerCase()})`,
   ].join(";");
   return `<div class="wm-map is-trail wt-view is-loading" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${style}"><div class="wt-layer wt-far" aria-hidden="true">${picture("wt-far-pic", pictures?.far)}${picture("wt-clouds", pictures?.clouds)}${picture("wt-birds", pictures?.birds)}</div><div class="wt-layer wt-world">${picture("wt-ground-pic", pictures?.ground)}${roadMarks(layout, walked)}${stops}${token}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;

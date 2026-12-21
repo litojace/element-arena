@@ -29,7 +29,6 @@ import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
 import {
   cart,
-  coliseum,
   column,
   drum,
   dummy,
@@ -40,6 +39,7 @@ import {
   tunnel,
   type Stand,
 } from "./props/built";
+import { coliseum } from "./props/coliseum";
 import { amber } from "./props/materials";
 import { cliff, scree } from "./props/rocks";
 
@@ -125,12 +125,14 @@ export function contactShadows(c: Ctx, placements: readonly Placement[]) {
       const w = (p.box.x1 - p.box.x0) / 2;
       // Longer the farther off: the sun is low, the ground recedes.
       const reach = 1 + hazeAt(p.y) * 1.5;
+      // A building with a footprint (the Coliseum) shades round its own.
+      const depth = (PROP_SHAPES[p.kind].footDepth ?? 0) * p.k;
       s.beginPath();
       s.ellipse(
         p.x + w * 0.3 * reach,
-        p.y + 1,
+        p.y + 1 - depth,
         w * 0.85 * reach,
-        Math.max(3, w * 0.16),
+        Math.max(3, w * 0.16, depth * 1.1),
         0,
         0,
         Math.PI * 2,

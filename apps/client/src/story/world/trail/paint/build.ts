@@ -10,7 +10,7 @@ import {
   DEN_SCALE,
   type ScenePicture,
 } from "../../../comic/scenery/paint/vale";
-import { TRAIL_H, trailFrame } from "./trail-frame";
+import { SHOWN_H, trailFrame } from "./trail-frame";
 import { FAR_W, paintFar, paintGround } from "./trail-land";
 
 /** Every trail picture by name: each chapter's far layer and ground. */
@@ -20,14 +20,14 @@ export function trailPictures(): Record<string, ScenePicture> {
     const frame = trailFrame(chapter);
     out[`trail-${chapter.id}-far`] = {
       w: FAR_W,
-      h: TRAIL_H,
+      h: SHOWN_H,
       opaque: true,
       scale: DEN_SCALE,
       paint: paintFar,
     };
     out[`trail-${chapter.id}-ground`] = {
       w: frame.w,
-      h: TRAIL_H,
+      h: SHOWN_H,
       scale: DEN_SCALE,
       paint: (c) => paintGround(c, frame),
     };

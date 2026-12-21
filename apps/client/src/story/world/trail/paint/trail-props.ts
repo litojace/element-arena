@@ -41,6 +41,12 @@ export interface PropShape {
   landmark?: boolean;
   /** May stand behind a stop, farther off (the Keeper's lair). */
   backdrop?: boolean;
+  /**
+   * How deep its footprint is on the ground at size 1 (half its depth,
+   * seen from the camera), for a building whose foot is its front edge:
+   * its contact shadow lies round the whole footprint.
+   */
+  footDepth?: number;
 }
 
 export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
@@ -67,5 +73,7 @@ export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
   cliff: { w: 190, h: 190, landmark: true },
   gateWall: { w: 210, h: 220, landmark: true },
   ringPillar: { w: 60, h: 230, landmark: true },
-  coliseum: { w: 470, h: 160, landmark: true, backdrop: true },
+  // props/coliseum.ts: the podium's width; from its foot to the banners
+  // on the far rim.
+  coliseum: { w: 472, h: 268, landmark: true, backdrop: true, footDepth: 60 },
 };

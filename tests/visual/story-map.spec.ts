@@ -205,8 +205,10 @@ for (const size of SIZES)
       ).toEqual([]);
 
       // A locked stop says why, with no Play: the side stage just past the
-      // next one, in view on the wide trail (story-trail.spec.ts pans it).
-      await page.click("[data-wm-stop='c1-s2']");
+      // next one, picked from the keyboard (focus glides the trail to it,
+      // as on a small phone it may sit under the card).
+      await page.focus("[data-wm-stop='c1-s2']");
+      await page.keyboard.press("Enter");
       await expect(page.locator(".wm-card .wm-locked-line")).toBeVisible();
       await expect(page.locator("[data-wm-play]")).toHaveCount(0);
       await settle(page);

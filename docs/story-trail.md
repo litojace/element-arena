@@ -23,7 +23,8 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
     kind, farthest first, with its contact shadow; `props/` holds the
     built things, rock and materials.
   - `trail-land.ts`: the far layer and the ground; `trail-road.ts` the
-    road and the Keeper's plaza.
+    road and the Keeper's apron; `props/coliseum.ts` the Keeper's
+    Coliseum.
   - All of it borrows the comic's painters and palette
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
@@ -50,9 +51,22 @@ of a kind overlapping a little, the nearer in front:
 - Each stop has a clear zone (its disc with its picked ring, its stars and
   its token) that no prop enters. Each scene keeps to its span, halfway to
   its neighbours less a gap of plain land. A landmark (a tent, a column, the
-  gate) is never more than 15% hidden by an unrelated nearer prop.
-- The road ends at the Keeper: it widens into a paved plaza, and steps
-  climb to the Coliseum's gate behind the stop.
+  gate) is never more than 15% hidden by an unrelated nearer prop, and no
+  prop more than 20% by one of its own group ("đừng cho 2 tấp lều chồng lên
+  nhau che gần hết lều ở đằng sau": a back tent's door and peak show).
+  The placement enforces both (`HIDE_CAP`).
+- The road ends at the Keeper (owner, 21 Dec: the old set piece was
+  "rời rạc"): it runs onto the Coliseum's paved apron, round the podium
+  and up to the steps at its gate, east of the stop. The Coliseum is one
+  oval building in the same camera, its near wall lower, the far wall and
+  its tiers rising behind, lit from the west, banners on the rim.
+- What the view shows ("bỏ luôn phần đồng cỏ ở phía dưới"): the top
+  `TRAIL_SHOWN` (0.82) of the trail's height, the road low in it, so the
+  land in front is a strip just under the lowest stars and the scenes
+  stand in the deep land behind the road. The pictures are painted only
+  that far down. The pan ends with the Keeper in the middle of what shows
+  (`panReach`), the painting running on under the card.
+  `tests/unit/story-trail-layout.test.ts` and `story-trail.spec.ts` hold it.
 
 `tests/unit/story-trail-paint.test.ts` holds every rule on every chapter's
 placements, and fails when a scene breaks one.
@@ -75,16 +89,15 @@ are decoded, fading in (never ink before the painting).
 
 ## The pictures
 
-| Picture            | Saved at (720 px tall)  | What                                                          |
-| ------------------ | ----------------------- | ------------------------------------------------------------- |
-| `trail-<c>-far`    | 2880 × 720              | sky with the low western sun, far range, red mesas (opaque)   |
-| `trail-<c>-ground` | the trail's width × 720 | hills, plain, every stop's scene, the road, grass and flowers |
+| Picture            | Saved at (590 px tall)  | What                                                            |
+| ------------------ | ----------------------- | --------------------------------------------------------------- |
+| `trail-<c>-far`    | 2880 × 590              | sky with the low western sun, far range, red mesas (opaque)     |
+| `trail-<c>-ground` | the trail's width × 590 | hills, plain, every stop's scene, the road, grass along the cut |
 
 The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
 its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
-(width × height × 4, not measured in a memory dump): far 8.3 MB, chapter
-1's ground 12.6 MB with ten stages (10.6 MB with eight), clouds 4.1 MB
-(shared with the comic).
+(width × height × 4, not measured in a memory dump): far 6.8 MB, chapter
+1's ground 10.7 MB (eight stages), clouds 4.1 MB (shared with the comic).
 
 ## Adding a chapter
 

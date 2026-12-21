@@ -10,7 +10,7 @@
 import { roadYAt } from "../trail-layout";
 import { sceneOf, type TrailSceneId } from "../trail-scenes";
 import { ROAD_W_NEAR, depthScale } from "./trail-camera";
-import { TRAIL_H, toUnits, type TrailFrame } from "./trail-frame";
+import { SHOWN_H, TRAIL_H, toUnits, type TrailFrame } from "./trail-frame";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
 import { SCENE_SPECS, type SceneItem } from "./scene-specs";
 
@@ -84,6 +84,37 @@ export function intersection(a: Box, b: Box): Box {
   };
 }
 
+/**
+ * How much of a prop a nearer one may hide (owner, 21 Dec: two tents close
+ * together may overlap a little, "cái nằm trước cái nằm sâu", but never so
+ * the back one is mostly hidden): one of its own group (a camp's tents, a
+ * stand of pines) up to a fifth, so its door and peak show; a landmark
+ * behind something unrelated up to 15%.
+ */
+export const HIDE_CAP = { group: 0.2, landmark: 0.15 } as const;
+
+/** The share of `back`'s box that `front`'s covers. */
+export const hiddenShare = (back: Box, front: Box) =>
+  area(intersection(back, front)) / (area(back) || 1);
+
+/**
+ * Whether two props stand as the rules allow: the farther (higher on the
+ * picture) no more hidden by the nearer than its cap.
+ */
+export function standsClear(
+  a: Pick<Placement, "kind" | "y" | "box" | "group">,
+  b: Pick<Placement, "kind" | "y" | "box" | "group">,
+) {
+  const [back, front] = a.y <= b.y ? [a, b] : [b, a];
+  const kin = !!back.group && back.group === front.group;
+  const cap = kin
+    ? HIDE_CAP.group
+    : PROP_SHAPES[back.kind].landmark
+      ? HIDE_CAP.landmark
+      : 1;
+  return hiddenShare(back.box, front.box) <= cap;
+}
+
 /** Where an item stands with this nudge along the road and this setback. */
 function standAt(
   frame: TrailFrame,
@@ -115,8 +146,9 @@ export interface Placed {
 
 /**
  * Every scene's items in place. An item that would enter a stop's clear
- * zone or leave its scene's span moves away from its stop along the road,
- * then farther back from it; one that still finds no room is left out and listed.
+ * zone, leave its scene's span or hide another prop past its cap (HIDE_CAP)
+ * moves away from its stop along the road, then farther back from it; one
+ * that still finds no room is left out and listed.
  */
 export function placeScenes(frame: TrailFrame): Placed {
   const zones = frame.ids.map((_, i) => clearZone(frame, i));
@@ -128,11 +160,15 @@ export function placeScenes(frame: TrailFrame): Placed {
     const span = sceneSpan(frame, i);
     SCENE_SPECS[scene].forEach((item, n) => {
       const backdrop = !!PROP_SHAPES[item.kind].backdrop;
-      const fits = (box: Box) =>
-        box.x0 >= span.x0 &&
-        box.x1 <= span.x1 &&
-        box.y1 <= TRAIL_H + 40 &&
-        zones.every((z, j) => (backdrop && j === i) || !overlaps(box, z));
+      const group = item.group ?? null;
+      const fits = (at: { y: number; box: Box }) =>
+        at.box.x0 >= span.x0 &&
+        at.box.x1 <= span.x1 &&
+        at.box.y1 <= SHOWN_H &&
+        zones.every((z, j) => (backdrop && j === i) || !overlaps(at.box, z)) &&
+        placements.every((p) =>
+          standsClear(p, { kind: item.kind, y: at.y, box: at.box, group }),
+        );
       const away = Math.sign(item.along) || 1;
       // Farther back from the road the item is smaller (its depth): tried
       // after nudging it along.
@@ -145,13 +181,13 @@ export function placeScenes(frame: TrailFrame): Placed {
             nudge * away,
             item.setback + extra,
           );
-          if (!fits(at.box)) continue;
+          if (!fits(at)) continue;
           placements.push({
             kind: item.kind,
             ...at,
             stop: i,
             scene,
-            group: item.group ?? null,
+            group,
             flip: !!item.flip,
             seed: 700 + i * 31 + n * 7,
           });

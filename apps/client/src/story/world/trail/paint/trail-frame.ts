@@ -8,10 +8,15 @@
 import type { StoryChapterState } from "../../../../../../../packages/shared/src/story/progress";
 import type { StoryChapter } from "../../../../../../../packages/shared/src/story/types";
 import { stopId, trailStops } from "../../world-model";
-import { trailLayout, type TrailLayout } from "../trail-layout";
+import { TRAIL_SHOWN, trailLayout, type TrailLayout } from "../trail-layout";
 
 /** Painting units to the trail's height. */
 export const TRAIL_H = 900;
+/**
+ * How far down the pictures are painted: the share of the height the view
+ * shows (trail-layout.ts), the land in front cut below the stops' stars.
+ */
+export const SHOWN_H = Math.round(TRAIL_H * TRAIL_SHOWN);
 /** Where the far land meets the sky, as a share of the height. */
 export const TRAIL_HORIZON = 0.34;
 

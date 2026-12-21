@@ -19,8 +19,21 @@ export const TRAIL_PAD = 0.55;
 export const TRAIL_PAD_END = 1.25;
 /** Distance between two stops along x, in heights. */
 export const TRAIL_GAP = 0.56;
+/**
+ * The share of the painted height the view shows, from the top: the land
+ * in front of the road is cut just below the lowest stop's stars (owner,
+ * 21 Dec: "bỏ luôn phần đồng cỏ ở phía dưới màn hình"). The view's height
+ * is this share of the trail's height, so the trail fills it.
+ */
+export const TRAIL_SHOWN = 0.82;
+/**
+ * Where the road winds round, as a share of the height: low in the view,
+ * the land behind it deep (the scenes stand there), the land in front a
+ * strip.
+ */
+const MIDDLE = 0.64;
 /** How far the trail winds up and down round the middle, as a share. */
-const WIND = 0.16;
+const WIND = 0.045;
 /** One wind every this many stops (a slow meander, not a zigzag). */
 const WIND_EVERY = 5.2;
 
@@ -42,7 +55,7 @@ export interface TrailLayout {
 }
 
 const yAt = (i: number) =>
-  0.58 + WIND * Math.sin((i / WIND_EVERY) * Math.PI * 2 + 0.5);
+  MIDDLE + WIND * Math.sin((i / WIND_EVERY) * Math.PI * 2 + 0.5);
 
 /** A smooth road through the points (Catmull–Rom as cubic Béziers). */
 function bendsThrough(points: readonly Point[]): RoadBend[] {
@@ -111,6 +124,21 @@ export function centredOffset(
   const worldW = width * height;
   const least = Math.min(0, fullW - worldW);
   return Math.max(least, Math.min(0, viewW / 2 - at * height));
+}
+
+/**
+ * How far the trail pans, in pixels: to where the last stop (the Keeper)
+ * sits in the middle of the part of the view the player sees, never past
+ * the world's end. The painting runs on beyond it, under the card.
+ */
+export function panReach(
+  layout: TrailLayout,
+  height: number,
+  viewW: number,
+  fullW = viewW,
+) {
+  const last = layout.spots[layout.spots.length - 1]?.[0] ?? layout.width;
+  return Math.min(layout.width * height, last * height + fullW - viewW / 2);
 }
 
 /**

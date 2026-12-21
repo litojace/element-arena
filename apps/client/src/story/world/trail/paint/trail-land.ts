@@ -8,7 +8,7 @@
  * - ground: rolling hills, the plain, the road along the layout's bends
  *   (narrowing as it recedes, ending in the Keeper's paved approach), every
  *   scene's props laid along it (trail-placement.ts) farthest first with
- *   their contact shadows, then grass and flowers in front. Transparent
+ *   their contact shadows, then a fringe of grass along the cut. Transparent
  *   above the hills.
  *
  * The comic's wide painters span its frame (FRAME.w); a trail wider than
@@ -30,7 +30,6 @@ import {
   hillRow,
   hillsOf,
   tufts,
-  verge,
 } from "../../../comic/scenery/paint/vale-ground";
 import {
   farPlain,
@@ -47,12 +46,13 @@ import { FRAME, HORIZON } from "../../../comic/scenery/vale-frame";
 import { contactShadows, paintProps } from "./prop-paint";
 import { placeScenes } from "./trail-placement";
 import {
+  SHOWN_H,
   TRAIL_H,
   TRAIL_HORIZON,
   toUnits,
   type TrailFrame,
 } from "./trail-frame";
-import { keeperPlaza, road } from "./trail-road";
+import { keeperApron, road } from "./trail-road";
 
 const HY = TRAIL_H * TRAIL_HORIZON;
 
@@ -134,16 +134,14 @@ export function paintGround(c: Ctx, frame: TrailFrame) {
   dusk.addColorStop(1, css(VALE.rockDeep, 0.24));
   c.fillStyle = dusk;
   c.fillRect(lairX - 700, HY, w - (lairX - 700), TRAIL_H - HY);
-  // The road ends at the last stop, the Keeper's: there it opens into a
-  // paved approach, and steps climb to the Coliseum's foot.
+  // The road ends at the last stop, the Keeper's: there it runs onto the
+  // Coliseum's paved apron, up to the steps at its gate.
   road(c, layout.bends.slice(0, -1), w, true);
   const lair = placements.find((p) => p.kind === "coliseum");
-  if (lair) keeperPlaza(c, lairX, lairY, lair.y);
+  if (lair)
+    keeperApron(c, [lairX, lairY], { x: lair.x, footY: lair.y, k: lair.k });
   contactShadows(c, placements);
   paintProps(c, placements);
-  // Grass and flowers in front, along the foot.
-  spanning(c, w, () => {
-    tufts(c, TRAIL_H - 70, TRAIL_H + 12, 700, 11, 30);
-    verge(c);
-  });
+  // A fringe of grass along the cut, below the stops' stars.
+  spanning(c, w, () => tufts(c, SHOWN_H - 40, SHOWN_H + 12, 500, 11, 24));
 }

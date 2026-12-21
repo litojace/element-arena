@@ -23,7 +23,7 @@ import { pointOn, type RoadBend } from "../trail-layout";
 import { depthScale } from "./trail-camera";
 import { TRAIL_H } from "./trail-frame";
 import { roadHalf } from "./trail-placement";
-import { stoneFace } from "./props/materials";
+import { coliseumParts, PODIUM_RX, PODIUM_RY } from "./props/coliseum";
 
 type P = readonly [number, number];
 
@@ -174,77 +174,114 @@ export function road(
 }
 
 /**
- * The Keeper's approach: where the road ends it opens into a paved plaza
- * before the Coliseum, and broad steps climb from it to the building's foot
- * (`footY`), narrowing as they recede.
+ * Flagstones over the current path's box: rows that shrink toward the back
+ * as the road does, each stone a touch different, worn paler down the
+ * line feet take (`wornX`, `wornHalf`).
  */
-export function keeperPlaza(c: Ctx, x: number, y: number, footY: number) {
-  const k = depthScale(y);
-  const rx = 190 * k,
-    ry = 62 * k;
-  // Wide and deep enough to take the road's widened end inside it.
-  const cy = y - ry * 0.12;
-  const steps = 4;
-  const top = cy - ry * 0.8;
-  for (let i = 0; i < steps; i++) {
-    const y0 = top - ((top - footY) * i) / steps;
-    const y1 = top - ((top - footY) * (i + 1)) / steps;
-    // Broad, shallow steps, a little narrower as they climb away.
-    const w0 = rx * (0.98 - i * 0.025);
-    const w1 = rx * (0.98 - (i + 1) * 0.025);
-    stoneFace(
-      c,
-      [
-        [x - w0, y0],
-        [x - w1, y1],
-        [x + w1, y1],
-        [x + w0, y0],
-      ],
-      {
-        seed: 860 + i,
-        lit: 0.55 + i * 0.03,
-        course: Math.max(4, (y0 - y1) / 2),
-      },
-    );
-  }
-  const pave = () => {
-    c.beginPath();
-    c.ellipse(x, cy, rx, ry, 0, 0, Math.PI * 2);
-  };
-  pave();
-  c.fillStyle = css(VALE.stone);
-  c.fill();
-  pave();
-  grain(c, { x: x - rx, y: cy - ry, w: rx * 2, h: ry * 2 }, 1.2, (px, py) => {
-    // Flagstones in rows that shrink toward the back, as the road does.
-    const v = (py - (cy - ry)) / (ry * 2);
-    const rowH = 5 + v * 7;
-    const row = Math.floor((py - (cy - ry)) / rowH);
+function flagstones(
+  c: Ctx,
+  box: { x: number; y: number; w: number; h: number },
+  seed: number,
+  wornX: number,
+  wornHalf: number,
+) {
+  grain(c, box, 1.2, (px, py) => {
+    const v = (py - box.y) / box.h;
+    const rowH = 4 + v * 7;
+    const row = Math.floor((py - box.y) / rowH);
     const flagW = rowH * 2.2;
     const off = (row % 2) * flagW * 0.5;
-    const bx = (px - x + rx + off) % flagW;
-    const by = (py - (cy - ry)) % rowH;
+    const bx = (px + off) % flagW;
+    const by = (py - box.y) % rowH;
     let col = tone(
       VALE.stone,
-      (valueNoise(Math.floor((px + off) / flagW), row, 861) - 0.5) * 0.25,
+      (valueNoise(Math.floor((px + off) / flagW), row, seed) - 0.5) * 0.25,
     );
-    col = tone(col, (fbm(px / 9, py / 9, 862, 2) - 0.5) * 0.15);
+    col = tone(col, (fbm(px / 9, py / 9, seed + 1, 2) - 0.5) * 0.15);
     if (bx < 1.2 || by < 1) col = tone(col, -0.3);
-    // Worn paler down its middle, where the road's feet go.
-    col = mix(col, VALE.roadLit, clamp01(0.35 - Math.abs(px - x) / rx) * 0.5);
+    col = mix(
+      col,
+      VALE.roadLit,
+      clamp01(0.4 - Math.abs(px - wornX) / wornHalf) * 0.5,
+    );
     return [...col, 255] as [number, number, number, number];
   });
-  // No inked rim: its worn edge fades into the grass.
-  const rim = c.createRadialGradient(x, cy, rx * 0.7, x, cy, rx);
-  rim.addColorStop(0, css(VALE.grass, 0));
-  rim.addColorStop(1, css(VALE.grass, 0.55));
+}
+
+/**
+ * The Keeper's apron (owner, 21 Dec: the road must arrive at the
+ * Coliseum, not at a floating plaza): a paved walk round the podium's foot
+ * and a forecourt from the road's end, where the Keeper's stop stands, up
+ * to the steps at the gate, in one piece. Painted before the building,
+ * which stands on it. Its edge is the road's soft line.
+ */
+export function keeperApron(
+  c: Ctx,
+  end: P,
+  building: { x: number; footY: number; k: number },
+) {
+  const { x, footY, k } = building;
+  const g = coliseumParts(x, footY, k);
+  const [sx, sy] = g.stepsFoot;
+  const endHalf = roadHalf(end[1]) * 2.6;
+  const top = g.cy;
+  const shape = () => {
+    c.beginPath();
+    // The walk round the podium, a stride wider than it.
+    c.ellipse(
+      x,
+      g.cy,
+      (PODIUM_RX + 22) * k,
+      (PODIUM_RY + 9) * k,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    // The forecourt: from the steps' foot, widening to the road's end.
+    const wide = g.stepsHalf * 1.9;
+    c.moveTo(sx - wide, top);
+    c.lineTo(sx + wide, top);
+    c.bezierCurveTo(
+      sx + wide,
+      sy + 10 * k,
+      end[0] + endHalf,
+      end[1] - 30 * k,
+      end[0] + endHalf,
+      end[1] + 28,
+    );
+    c.quadraticCurveTo(end[0], end[1] + 44, end[0] - endHalf, end[1] + 28);
+    c.bezierCurveTo(
+      end[0] - endHalf,
+      end[1] - 30 * k,
+      sx - wide,
+      sy + 10 * k,
+      sx - wide,
+      top,
+    );
+    c.closePath();
+  };
+  // Its shade on the grass below, as the road's.
   c.save();
-  c.translate(x, cy);
-  c.scale(1, ry / rx);
-  c.translate(-x, -cy);
-  c.beginPath();
-  c.arc(x, cy, rx, 0, Math.PI * 2);
-  c.fillStyle = rim;
-  c.fill();
+  c.translate(0, 4);
+  shape();
+  c.fillStyle = css(VALE.soilDeep, 0.25);
+  c.fill("nonzero");
   c.restore();
+  shape();
+  c.fillStyle = css(VALE.stone);
+  c.fill("nonzero");
+  const x0 = Math.min(x - (PODIUM_RX + 24) * k, end[0] - endHalf) - 4;
+  const x1 = Math.max(x + (PODIUM_RX + 24) * k, end[0] + endHalf) + 4;
+  const y0 = g.cy - (PODIUM_RY + 10) * k;
+  shape();
+  flagstones(
+    c,
+    { x: x0, y: y0, w: x1 - x0, h: end[1] + 48 - y0 },
+    861,
+    (sx + end[0]) / 2,
+    Math.abs(sx - end[0]) + endHalf,
+  );
+  // A soft edge where it meets the grass, as the road's.
+  shape();
+  ink(c, 1.4, 0.28);
 }

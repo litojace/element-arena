@@ -2,7 +2,7 @@
  * The built things along the trail, each standing on its foot (x, y) at
  * `k` times its size (trail-props.ts gives the size at 1): the Old
  * Columns, the Coliseum Gate's wall and pillar, the Amber Dig's tunnel and
- * cart, the camp's tents, dummy and fence, and the Coliseum itself. Lit
+ * cart, the camp's tents, dummy and fence (the Coliseum: coliseum.ts). Lit
  * from the west, in the Vale's palette.
  */
 import {
@@ -19,8 +19,6 @@ import {
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
 import { VALE } from "../../../../comic/scenery/paint/palette";
-import { coliseum as comicColiseum } from "../../../../comic/scenery/paint/vale-land";
-import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
 import { amber, planks, redRock, stoneFace } from "./materials";
 
 export interface Stand {
@@ -401,19 +399,4 @@ export function fence(c: Ctx, s: Stand) {
       { seed: seed + p, vertical: true, haze },
     );
   }
-}
-
-/**
- * The Coliseum, the comic's own painter (vale-land.ts) at the trail's end:
- * its drum and arches, its flags, its great gate shut, its foot on the
- * Keeper's plaza (trail-road.ts paves it).
- */
-export function coliseum(c: Ctx, s: Stand) {
-  const comicHorizon = FRAME.h * HORIZON;
-  c.save();
-  c.translate(s.x, s.y);
-  c.scale(s.k, s.k);
-  c.translate(-s.x, -comicHorizon);
-  comicColiseum(c, s.x);
-  c.restore();
 }

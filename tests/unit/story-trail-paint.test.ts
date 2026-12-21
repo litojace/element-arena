@@ -10,9 +10,9 @@ import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-
 import { TRAIL_SCENES } from "../../apps/client/src/story/world/trail/trail-scenes";
 import { SCENE_SPECS } from "../../apps/client/src/story/world/trail/paint/scene-specs";
 import {
-  area,
   clearZone,
-  intersection,
+  HIDE_CAP,
+  hiddenShare,
   overlaps,
   placeScenes,
   sceneSpan,
@@ -139,14 +139,32 @@ describe("the story trails' painted pictures", () => {
           if (!PROP_SHAPES[a.kind].landmark) continue;
           for (const b of placements) {
             if (b === a || b.y <= a.y) continue; // only nearer things hide it
-            if (a.group && a.group === b.group) continue; // a camp's tents
-            const hidden = area(intersection(a.box, b.box)) / area(a.box);
-            if (hidden > 0.15)
+            if (a.group && a.group === b.group) continue; // the next test
+            const hidden = hiddenShare(a.box, b.box);
+            if (hidden > HIDE_CAP.landmark)
               bad.push(
                 `${a.scene} ${a.kind} ${Math.round(hidden * 100)}% behind ${b.kind}`,
               );
           }
         }
+        expect(bad).toEqual([]);
+      });
+
+      // Owner, 21 Dec: two tents may overlap a little, nearer in front, but
+      // never so the one behind is mostly hidden.
+      it("hide no more than a fifth of a prop behind one of its own group", () => {
+        const bad: string[] = [];
+        for (const a of placements)
+          for (const b of placements) {
+            if (b === a || b.y <= a.y || !a.group || a.group !== b.group)
+              continue;
+            const hidden = hiddenShare(a.box, b.box);
+            if (hidden > HIDE_CAP.group)
+              bad.push(
+                `${frame.ids[a.stop]} ${a.kind} ${Math.round(hidden * 100)}% behind its ${b.kind}`,
+              );
+          }
+        expect(HIDE_CAP.group).toBeLessThanOrEqual(0.2);
         expect(bad).toEqual([]);
       });
 

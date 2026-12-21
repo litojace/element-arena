@@ -13,7 +13,7 @@ import { lowGraphics } from "../../../graphics-quality";
 import { reducedMotion } from "../../../reduced-motion";
 import { stopId, type TrailStop } from "../world-model";
 import { playArrival, stageBefore, type ArrivalScene } from "./trail-arrival";
-import { centredOffset } from "./trail-layout";
+import { centredOffset, panReach, TRAIL_SHOWN } from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
 import { loadTrailPictures } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
@@ -47,6 +47,8 @@ export function mountTrail(
   root.classList.toggle("is-still", still() || lowGraphics());
   const layer = (cls: string) => root.querySelector<HTMLElement>(cls)!;
   let height = 0;
+  /** How far the trail pans (panReach), in pixels. */
+  let reach = 0;
   let measured = false;
   let edges = "";
 
@@ -69,12 +71,15 @@ export function mountTrail(
     ],
     {
       still,
-      onSize(_w, h) {
-        if (h <= 0) return;
+      onSize(_w, viewH) {
+        if (viewH <= 0) return;
+        // The view shows the top TRAIL_SHOWN of the trail's height.
+        const h = viewH / TRAIL_SHOWN;
         height = h;
         root.style.setProperty("--trail-h", `${h}px`);
-        pan.setWorld(layout.width * h);
         pan.setCover(o.cover?.() ?? 0);
+        reach = panReach(layout, h, pan.viewW, pan.fullW);
+        pan.setWorld(reach);
         if (measured) return;
         measured = true;
         const at = Math.max(0, ids.indexOf(o.picked ?? ""));
@@ -98,8 +103,7 @@ export function mountTrail(
     },
   );
   pan.onMove = (x) => {
-    const worldW = layout.width * height;
-    const next = `${x < -1 ? "l" : ""}${x > pan.fullW - worldW + 1 ? "r" : ""}`;
+    const next = `${x < -1 ? "l" : ""}${x > pan.fullW - reach + 1 ? "r" : ""}`;
     if (next === edges) return;
     edges = next;
     root.classList.toggle("can-left", next.includes("l"));
