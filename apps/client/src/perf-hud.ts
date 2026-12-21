@@ -1,6 +1,7 @@
 import { perfMode, setPerfMode } from "./battle-perf";
 import { PreviewPerf } from "./preview-perf";
 import { isIOSDevice, largeIPad } from "./render-budget";
+import { watchMainBusy } from "./main-busy";
 import {
   AUTO_SLOW_WINDOWS,
   autoLowWhy,
@@ -79,6 +80,8 @@ function openPerfHud() {
     page.frame(now);
     frame = requestAnimationFrame(tick);
   });
+  // How busy the main thread is (Chrome only): our code or the GPU?
+  const busy = watchMainBusy();
   const ios = isIOSDevice();
   // (Low read each time: Settings or Auto can change it while it shows.)
   const device = () =>
@@ -93,6 +96,7 @@ function openPerfHud() {
         /* A screen closing mid-read: its lines are left out. */
       }
     }
+    if (busy) lines.push(busy.line());
     lines.push(device());
     const why = graphicsSetting() === "auto" ? autoLowWhy() : "";
     if (why) lines.push(`Auto Low: ${why}`);
@@ -105,6 +109,7 @@ function openPerfHud() {
     close() {
       clearInterval(timer);
       cancelAnimationFrame(frame);
+      busy?.stop();
       box.remove();
     },
   };
