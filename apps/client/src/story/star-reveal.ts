@@ -15,8 +15,9 @@
  * a jump (CLAUDE.md, "Effects fade in and out"; tests/unit/star-reveal.
  * test.ts). The rings come 400 ms apart: under three a second. Reduce
  * motion shows the stars at once, with no ring or glow, and one ting.
- * The sounds are synthesized (sfx-recipes.ts): nothing to fetch or decode,
- * played through the game's unlocked audio on the effects volume.
+ * The sounds are CC0 recordings (sounds/sound-files.ts, CUE_SOUNDS), decoded
+ * at start with the game's other sounds and played on the effects volume;
+ * until one is decoded, its synthesized recipe plays (sfx-recipes.ts).
  */
 import type { CueId } from "../sfx-recipes";
 
