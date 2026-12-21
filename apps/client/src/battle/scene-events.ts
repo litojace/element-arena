@@ -672,7 +672,12 @@ export function surfaceEffect(
     const target = state?.players.find((p) => p.id === event.target);
     // Bosses are big; their hits don't need a puff at their feet.
     if (!target || target.raidBoss) return;
-    ({ x, y } = target);
+    // Your own fighter's puff is at its feet as drawn: its knockback is
+    // drawn as a shove (predicted-draw.ts), so the server's spot, already
+    // pushed, would kick dust up ahead of it.
+    ({ x, y } =
+      (target.id === myId ? this.positions.get(target.id) : undefined) ??
+      target);
     kind = event.ko ? "ko" : "hit";
   } else if (event.kind === "land") kind = "land";
   else if (event.kind === "dash") kind = "dash";
