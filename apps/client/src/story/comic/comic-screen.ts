@@ -45,6 +45,12 @@ export interface ComicResult {
 
 /** How long Skip is held to leave (story.css fills it over the same time). */
 export const SKIP_HOLD_MS = 600;
+/**
+ * How long the comic takes to fade off what is under it when it closes
+ * (story.css reads it as --close-ms): never a cut (CLAUDE.md, "Effects fade
+ * in and out, never blink"). With Reduce motion it goes at once.
+ */
+export const CLOSE_MS = 280;
 
 const button = (className: string, label: string, action: string) =>
   `<button type="button" class="ui-btn ${className}" data-comic="${action}"><span>${label}</span></button>`;
@@ -59,6 +65,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", t("story.comic.label"));
   layer.dataset.comic = comic.id;
+  layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${comic.element})`);
   layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${t(comic.kicker)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
   const box = layer.querySelector<HTMLElement>(".sc-pages")!;
@@ -192,16 +199,25 @@ export async function openComic(
     music.follow(state, playNewest());
     scheduleAuto();
   };
+  let closing = false;
   const close = (skipped: boolean) => {
+    if (closing) return;
+    closing = true;
     clearTimeout(autoTimer);
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
     cues.close();
     music.close();
     stopFitting();
-    stage.close();
-    layer.remove();
+    // The game goes on at once; the comic fades off what is under it.
     finish({ picked: state.picked, skipped });
+    const gone = () => {
+      stage.close();
+      layer.remove();
+    };
+    if (!stage.moving) return gone();
+    layer.classList.add("is-closing");
+    setTimeout(gone, CLOSE_MS);
   };
   const go = (to: ReaderState) => {
     state = to;

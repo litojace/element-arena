@@ -73,7 +73,8 @@ const shownPanels = (page: Page) =>
  * a panel still playing only finishes its motion).
  */
 async function stepOnce(page: Page, act: () => Promise<unknown>) {
-  const comic = page.locator(".story-comic");
+  // A comic fading out after its close counts as closed.
+  const comic = page.locator(".story-comic:not(.is-closing)");
   const where = async () =>
     (await comic.count())
       ? `${await comic.getAttribute("data-page")}/${await comic.getAttribute("data-shown")}`
@@ -469,7 +470,7 @@ async function checkEveryPage(
     if (await reply.count()) await reply.click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
-    if (!(await page.locator(".story-comic").count())) break;
+    if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;
 }
@@ -587,8 +588,27 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await expect(
       page.locator('.sc-reply[data-reply="rockOkay"]'),
     ).toHaveAttribute("aria-pressed", "true");
-    // The other reply skips the extra page and ends the comic.
-    await page.locator('.sc-reply[data-reply="bringIt"]').click();
+    // The other reply skips the extra page and ends the comic, which fades
+    // off the Lobby under it (never a cut), taking no more taps.
+    const closing = await page.evaluate(() => {
+      document
+        .querySelector<HTMLElement>('.sc-reply[data-reply="bringIt"]')!
+        .click();
+      const layer = document.querySelector<HTMLElement>(".story-comic");
+      const style = layer && getComputedStyle(layer);
+      return {
+        there: !!layer,
+        closing: !!layer?.classList.contains("is-closing"),
+        fade: style?.transitionProperty + " " + style?.transitionDuration,
+        taps: style?.pointerEvents,
+      };
+    });
+    expect(closing).toEqual({
+      there: true,
+      closing: true,
+      fade: "opacity 0.28s",
+      taps: "none",
+    });
     await expect(comic).toHaveCount(0);
     expect(await page.evaluate(() => (window as any).__comicDone)).toEqual({
       picked: { reply: "bringIt" },
@@ -750,6 +770,14 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
         )
         .evaluate((e) => getComputedStyle(e).transform),
     ).toBe("matrix(1.08, 0, 0, 1.08, 0, 0)");
+    // With Reduce motion the comic closes at once, as its pages turn.
+    const gone = await page.evaluate(() => {
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+      return document.querySelectorAll(".story-comic").length;
+    });
+    expect(gone).toBe(0);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

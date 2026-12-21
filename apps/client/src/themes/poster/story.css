@@ -29,6 +29,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Closing: the comic fades off the screen under it (comic-screen.ts,
+   CLOSE_MS), taking no more taps. With Reduce motion it goes at once (the
+   script removes it without this class). */
+:root[data-ui="poster"] .story-comic.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--close-ms, 280ms) ease-out;
+}
+
 /* ── the head: chapter, name, page, Skip ── */
 :root[data-ui="poster"] .story-comic .sc-head {
   display: flex;
