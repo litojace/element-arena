@@ -23,8 +23,10 @@ type Importers = { [W in World]: () => Promise<WorldModules[W]> };
 // size is no constraint; load up front what a player needs, so nothing
 // waits for a download when you switch to it). The loader stays, so the
 // hub's code is the same whichever way a world arrives.
+// It waits for the Plaza's painted pictures (plaza-painted.ts), so a
+// Plaza that opens is painted whole.
 const IMPORTERS: Importers = {
-  plaza: () => Promise.resolve(PlazaModule),
+  plaza: () => PlazaModule.plazaPaintReady().then(() => PlazaModule),
 };
 /** How long the hub is open before the other worlds' code is fetched. */
 export const WARM_DELAY_MS = 5_000;

@@ -226,7 +226,7 @@ import {
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
-import { paintBg } from "./plaza-ground-paint";
+import { paintGround } from "./plaza-painted";
 import {
   BOARD,
   CAFE,
@@ -443,7 +443,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    * costly part, too slow to do mid-frame on a slow phone). */
   let boardPic: ReturnType<typeof paintPlazaMap> | null = null;
   function prep() {
-    paintBg(bg);
+    paintGround(bg);
     boardPic = paintPlazaMap(bg, GM, 264);
     // The animals' now-and-then poses (a duck's dabble, a flock's
     // wingbeat), so none is baked mid-visit the first time it comes.
@@ -6726,7 +6726,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (!bg.width) {
         bg.width = GW;
         bg.height = GH;
-        paintBg(bg);
+        paintGround(bg);
       }
       // Already baked unless a battle let the Plaza's art go
       // (releaseHubArt): then baked again now, not mid-visit.

@@ -17,7 +17,6 @@ import {
   cobble as stoneAt,
   fallenLeaves,
   grassEdge,
-  grassLight,
   grit,
   meadowLife,
   pathCobble,
@@ -26,10 +25,14 @@ import {
 import { paintPitch } from "./plaza-pitch-art";
 import { paintSurroundings, paintVerge } from "./plaza-surround-art";
 import { GFX } from "../hub-art/gfx";
+import {
+  finish,
+  grassBlades,
+  paintMeadow,
+  weatherSquare,
+} from "./paint/ground";
 import { canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
-import { t } from "../i18n";
-import { fitText } from "./plaza-words";
 import {
   GATE,
   GH,
@@ -59,35 +62,13 @@ export function paintBg(bg: HTMLCanvasElement) {
   const g = canvas2d(bg, "the Plaza's ground");
   g.setTransform(1, 0, 0, 1, GM, GM);
   seed = 11;
-  // grass: soft gradient, painterly dabs, tufts, clover, little flowers,
-  // over the whole meadow at the same density everywhere
+  // The meadow, painted per texel over the whole picture (paint/ground.ts):
+  // lush and drier patches, a mottle of light and shade, blades at a slant.
   const more = (GW * GH) / (W * H),
     gx = () => -GM + rnd() * GW,
     gy = () => -GM + rnd() * GH;
-  g.fillStyle = "#77c25b";
-  g.fillRect(-GM, -GM, GW, GH);
-  for (let i = 0; i < 70 * more; i++) {
-    const x = gx(),
-      y = gy(),
-      r = 120 + rnd() * 320,
-      gr = g.createRadialGradient(x, y, 0, x, y, r),
-      c = rnd() < 0.5 ? "150,220,110" : "70,150,70";
-    gr.addColorStop(0, `rgba(${c},.28)`);
-    gr.addColorStop(1, `rgba(${c},0)`);
-    g.fillStyle = gr;
-    g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  const greens = ["#6cb851", "#82cc63", "#5fae4a", "#8fd46e", "#71bd55"];
-  for (let i = 0; i < 26000 * more; i++) {
-    const x = gx(),
-      y = gy();
-    g.fillStyle = greens[i % 5];
-    g.beginPath();
-    g.ellipse(x, y, 2.4 + rnd() * 2.6, 1.3 + rnd(), rnd() * 3, 0, 7);
-    g.fill();
-  }
-  // Big soft patches of sunlit and shaded grass, as the land rolls.
-  grassLight(g, rnd, -GM, -GM, GW, GH, Math.round(40 * more));
+  paintMeadow(g, -GM, -GM, GW, GH);
+  grassBlades(g, rnd, -GM, -GM, GW, GH);
   // Tufts: dark at the root, lit at the tips (light from the top left).
   for (let i = 0; i < 2000 * more; i++)
     tuft(g, rnd, gx(), gy(), 0.8 + rnd() * 0.5);
@@ -127,8 +108,8 @@ export function paintBg(bg: HTMLCanvasElement) {
   };
   strokeAll(18, "rgba(70,120,50,.22)");
   landings(9, "rgba(70,120,50,.22)");
-  strokeAll(6, "#d9c9a3");
-  landings(3, "#d9c9a3");
+  strokeAll(6, "#cdb98f");
+  landings(3, "#cdb98f");
   // Grit in the sand: the joints between the stones show it.
   {
     const onSand = (x: number, y: number) => plazaPathGap(x, y).gap < -2;
@@ -239,11 +220,18 @@ export function paintBg(bg: HTMLCanvasElement) {
   g.arc(0, 0, SQ.rx + 10, 0, 7);
   g.fill();
   // The grout under the pavers: what shows between them.
-  g.fillStyle = "#bba985";
+  g.fillStyle = "#a08d6a";
   g.beginPath();
   g.arc(0, 0, SQ.rx, 0, 7);
   g.fill();
-  const tones = ["#f2e8d4", "#e9dcc2", "#efe2c9", "#e2d3b5", "#f6eedd"];
+  const tones = [
+    "#e8d9bb",
+    "#dccaa7",
+    "#ecdfc4",
+    "#d4c19d",
+    "#f0e5cd",
+    "#d9ccb4",
+  ];
   for (let r0 = 130; r0 < SQ.rx; r0 += 30) {
     const r1 = Math.min(SQ.rx, r0 + 30),
       n = Math.round((2 * Math.PI * r1) / 44),
@@ -334,7 +322,8 @@ export function paintBg(bg: HTMLCanvasElement) {
       g.closePath();
     };
     ray();
-    g.fillStyle = GFX.rgba(EL[i], 0.5);
+    // Inlaid in coloured stone, worn: the element's colour, calmed.
+    g.fillStyle = GFX.rgba(GFX.mix(EL[i], "#c9b48e", 0.3), 0.46);
     g.fill();
     // Set in small tiles, with a fine dark edge and a bright spine.
     g.save();
@@ -395,6 +384,9 @@ export function paintBg(bg: HTMLCanvasElement) {
     g.fill();
   }
   g.restore();
+  // The square weathered: stains and wear, moss and grass in the joints
+  // toward its kerb (paint/ground.ts).
+  weatherSquare(g, rnd, SQ);
   // bounce pads
   PADS.forEach(([x, y]) => {
     g.fillStyle = "rgba(20,25,60,.45)";
@@ -581,18 +573,8 @@ export function paintBg(bg: HTMLCanvasElement) {
   g.ellipse(TRACK.cx, TRACK.cy, TRACK.ri[0] + 22, TRACK.ri[1] + 22, 0, 0, 7);
   g.stroke();
   g.restore();
-  const trackWords = t("plaza.sign.dashTrack");
-  const trackRoom = fitText(
-    g,
-    trackWords,
-    (s) => `400 ${s}px ${canvasDisplay()}`,
-    50,
-    34,
-    TRACK.ri[0] * 1.5,
-  );
-  g.textAlign = "center";
-  g.fillStyle = "rgba(255,255,255,.88)";
-  g.fillText(trackWords, TRACK.cx, TRACK.cy + 18, trackRoom);
+  // The track's name in its infield goes on when the game draws the
+  // ground (plaza-ground-words.ts), in the player's language.
   // pitch: a stadium pitch, painted once (plaza-pitch-art.ts).
   paintPitch(g, rnd, PITCH);
   // pond rim stones
@@ -919,5 +901,7 @@ export function paintBg(bg: HTMLCanvasElement) {
   // world past the edges.
   paintVerge(g);
   paintSurroundings(g);
+  // The finish over all of it: grain, a broad mottle, the warm light.
+  finish(g, -GM, -GM, GW, GH, W, H);
   g.setTransform(1, 0, 0, 1, 0, 0);
 }

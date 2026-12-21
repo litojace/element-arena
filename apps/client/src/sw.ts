@@ -51,6 +51,14 @@ const OPTIONAL = [
     type: "image/",
     max: 320,
   },
+  // The Plaza's painted pictures (plaza/painted/, about 200: its ground
+  // and its sprites, docs/plaza-paint.md): a cache of their own too.
+  {
+    cache: "arena-plaza-v1",
+    test: /^\/assets\/plaza-[^/]+\.webp$/,
+    type: "image/",
+    max: 320,
+  },
   {
     cache: "arena-art-v1",
     test: /^\/assets\/[^/]+\.webp$/,
@@ -109,7 +117,7 @@ self.addEventListener("activate", (event) => {
           names
             .filter(
               (name) =>
-                /^arena-(chunks|art|startup-art|dens|music)-/.test(name) &&
+                /^arena-(chunks|art|startup-art|dens|plaza|music)-/.test(name) &&
                 !current.has(name),
             )
             .map((name) => caches.delete(name)),

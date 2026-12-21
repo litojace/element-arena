@@ -84,11 +84,26 @@ const GFX = (() => {
     seed = Math.max(1, Math.floor(s) % 2147483646);
   };
   const cache = new Map<string, unknown>();
+  /**
+   * Sprites painted when the game is built (plaza/plaza-painted.ts,
+   * docs/plaza-paint.md): key → how to make the painted one from its
+   * picture. A key here is made from its picture, not drawn.
+   */
+  const painted = new Map<string, () => Sprite>();
   /** Build once per key. Each key is made by one builder, so what comes back is what it built. */
   const memo = <T>(k: string, fn: () => T): T => {
-    if (!cache.has(k)) cache.set(k, fn());
+    if (!cache.has(k)) cache.set(k, (painted.get(k) ?? fn)());
     return cache.get(k) as T;
   };
+  /**
+   * Make these keys from their painted pictures from now on. A key already
+   * built keeps what it has until the cache is released.
+   */
+  function usePainted(makers: ReadonlyMap<string, () => Sprite>) {
+    for (const [k, make] of makers) painted.set(k, make);
+  }
+  /** What the cache holds now (the painter lists the Plaza's sprites). */
+  const cached = () => [...cache.entries()];
   function sprite(
     w: number,
     h: number,
@@ -2157,6 +2172,8 @@ const GFX = (() => {
     blit,
     shadow,
     release,
+    usePainted,
+    cached,
     ball,
     tree,
     drawTree,
