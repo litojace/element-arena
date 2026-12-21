@@ -322,17 +322,18 @@ story stage:
   set-up.
 - **The first Shared Meteor lands on Terradon, while you watch** (the
   story review "The Eighth Note", point 3: the mechanic is a story beat
-  before it is a rule). The stage's first gold circle always marks
-  Terradon, and Terradon says so: "Terradon: Mm. Heavy. Share?" (vi:
+  before it is a rule). The stage's first gold circle (in raid chapter 2,
+  the first with one) always marks Terradon, and Terradon says so: "Terradon: Mm. Heavy. Share?" (vi:
   "Terradon: Ừm. Nặng ghê. Chia nhau hông?"). Wombolder runs in; the
   player sees two pips, then their own if they join. After that the raid
   picks its targets as it does.
-- **Each time the meteor comes back, a line that grows** (one per raid
-  chapter, on the chapter's first Shared Meteor): chapter 2, "Wombolder:
-  Circle! Everybody squish!" (vi: "Wombolder: Vòng tròn! Chen vô hết!");
-  chapter 3, "Terradon: …Always room." (vi: "Terradon: …Lúc nào cũng còn
-  chỗ."). Chapter 1's is Terradon's "Share?" above. By the phase, the
-  player has heard the allies make room three times.
+- **Each time the meteor comes back, a line that grows**, on the first
+  Shared Meteor of each raid chapter that has one. Cragmuff's chapter 1
+  has none (`raidPattern`, `packages/shared/src/raid.ts`, checked 21 Dec),
+  so the first is chapter 2's, on Terradon ("Share?" above), and chapter
+  3's is "Wombolder: Circle! Everybody squish!" (vi: "Wombolder: Vòng
+  tròn! Chen vô hết!"). With the phase's "…Room for one more.", the
+  player has heard the allies make room three times. Built in PR #1506.
 
 **The story phase** starts when Cragmuff's health reaches 5% (damage stops
 there, as it stops at each chapter's line in the raid).
