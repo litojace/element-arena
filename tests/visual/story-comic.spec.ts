@@ -533,6 +533,20 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await expect(comic).toHaveAttribute("data-page", "wake");
     await tapPage();
     await expect(comic).toHaveAttribute("data-page", "burst");
+    // A turn fades, never cuts: the new page is on top, and the page it
+    // left hides only once the new one has faded in.
+    expect(
+      await page.evaluate(() => {
+        const at = (id: string) =>
+          getComputedStyle(
+            document.querySelector(`.story-comic .sc-page[data-page="${id}"]`)!,
+          );
+        return {
+          onTop: at("burst").zIndex,
+          leftHides: at("wake").transitionDelay,
+        };
+      }),
+    ).toEqual({ onTop: "1", leftHides: "0.26s" });
     // Back goes to the page before, one page at a time.
     await page.locator(".sc-back").click();
     await expect(comic).toHaveAttribute("data-page", "wake");

@@ -113,12 +113,28 @@
 }
 /* Every page is laid out in the same place, the others out of sight, so
    each panel has its size from the start (its backdrop is painted to it)
-   and turning a page moves nothing. */
+   and turning a page moves nothing. A turn fades, never cuts (CLAUDE.md,
+   "Effects fade in and out"): the new page is on top and fades its panel
+   in, and the page it leaves stays under it until that fade is done, then
+   hides. Reduce motion turns it at once (the panels' rule below). */
+:root[data-ui="poster"] .story-comic .sc-page.is-current {
+  z-index: 1;
+}
 :root[data-ui="poster"] .story-comic .sc-page:not(.is-current) {
   visibility: hidden;
+  transition: visibility 0s linear 260ms;
 }
 :root[data-ui="poster"] .story-comic .sc-page:not(.is-current) .sc-panel {
   visibility: hidden;
+  transition: visibility 0s linear 260ms;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .story-comic
+  .sc-page:not(.is-current),
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .story-comic
+  .sc-page:not(.is-current)
+  .sc-panel {
   transition: none;
 }
 :root[data-ui="poster"] .story-comic .sc-panel {
