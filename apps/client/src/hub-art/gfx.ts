@@ -493,7 +493,9 @@ const GFX = (() => {
     ph = 0,
     shadowK = 1,
   ) {
-    shadow(g, x + 14, y + 2, 64 * shadowK * (t.pine ? 0.7 : 1), 18 * shadowK);
+    // (0: its shade is baked into the ground, as on the painted Plaza.)
+    if (shadowK)
+      shadow(g, x + 14, y + 2, 64 * shadowK * (t.pine ? 0.7 : 1), 18 * shadowK);
     if (t.pine) {
       blit(g, t.pine, x, y + 4);
       return;

@@ -6,7 +6,9 @@
  * warm afternoon light), so stone, turf, rubber and boards read as one
  * painting. Build-time only (plaza-ground-paint.ts paintBg calls these).
  */
+import type { StillShadow } from "../plaza-still-shadows";
 import {
+  castShade,
   clamp01,
   fbm,
   hex,
@@ -21,9 +23,9 @@ import {
 /** The meadow's greens: a park's, natural, never neon. */
 export const MEADOW = {
   deep: hex("#3d6a2d"),
-  mid: hex("#6a9a45"),
-  lit: hex("#a9c66b"),
-  dry: hex("#97a653"),
+  mid: hex("#6fa448"),
+  lit: hex("#b2d070"),
+  dry: hex("#9cae56"),
   /** Clover and the grass by the paths: a cooler, fresher green. */
   fresh: hex("#5f9a4c"),
 };
@@ -120,15 +122,15 @@ export function finish(
     const pores = valueNoise(x / 3.2, y / 2.6, 32) - 0.5;
     const v = grain * 0.7 + pores * 0.5;
     return v > 0
-      ? ([255, 246, 220, v * 30] as RGBA)
-      : ([40, 30, 18, -v * 36] as RGBA);
+      ? ([255, 246, 220, v * 28] as RGBA)
+      : ([40, 30, 18, -v * 22] as RGBA);
   });
   texture(c, x0, y0, w, h, 6, (x, y) => {
     const m = fbm(x / 180, y / 130, 33, 3) - 0.5;
     const sun = clamp01(1 - (x / mapW) * 0.6 - (y / mapH) * 0.6);
     return m > 0
-      ? ([255, 240, 200, m * 46 + sun * 14] as RGBA)
-      : ([30, 36, 22, -m * 54] as RGBA);
+      ? ([255, 240, 200, m * 46 + sun * 16] as RGBA)
+      : ([30, 36, 22, -m * 30] as RGBA);
   });
   c.restore();
 }
@@ -173,13 +175,15 @@ export function weatherSquare(
     },
   );
   // Moss and grass in the joints toward the kerb.
-  for (let i = 0; i < 1400; i++) {
+  // (Half as many, half as strong as first painted: they read as dirt
+  // on the stone, LEAD's review, 21 Dec.)
+  for (let i = 0; i < 700; i++) {
     const a = r() * Math.PI * 2,
       d = 0.78 + Math.sqrt(r()) * 0.24;
     const x = sq.x + Math.cos(a) * sq.rx * d,
       y = sq.y + Math.sin(a) * sq.ry * d;
     const col = mix(MEADOW.deep, MEADOW.fresh, r());
-    c.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${0.35 + r() * 0.4})`;
+    c.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${0.18 + r() * 0.2})`;
     c.beginPath();
     c.ellipse(
       x,
@@ -192,5 +196,75 @@ export function weatherSquare(
     );
     c.fill();
   }
+  c.restore();
+}
+
+/**
+ * The shade of everything standing still (plaza-still-shadows.ts), baked
+ * into the ground as the dens bake their props' (owner's style notes: one
+ * sun, shade that obeys it). A soft contact shade where each meets the
+ * ground, and its cast shade falling down and to the right, away from the
+ * sun at the top left, longer the taller it stands; a pole's is a long
+ * narrow streak with its head at the end. Each layer is one blur over the
+ * union, so where two shades meet they don't darken each other.
+ */
+export function stillShade(c: Ctx, list: readonly StillShadow[]) {
+  const ellipses = (
+    s: Ctx,
+    each: (o: StillShadow) => [number, number, number, number, number][],
+  ) => {
+    s.beginPath();
+    for (const o of list)
+      for (const [x, y, rx, ry, rot] of each(o)) {
+        s.moveTo(x + rx * Math.cos(rot), y + rx * Math.sin(rot));
+        s.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+      }
+    s.fill();
+  };
+  c.save();
+  // Only on what is painted: the river's hole stays open.
+  c.globalCompositeOperation = "source-atop";
+  // Where each meets the ground.
+  castShade(
+    c,
+    (s) => ellipses(s, (o) => [[o.x, o.y, o.rx * 0.8, o.ry * 0.85, 0]]),
+    4,
+    0.48,
+  );
+  // Cast down and to the right by the bulky ones (crowns, bushes, boards).
+  castShade(
+    c,
+    (s) =>
+      ellipses(s, (o) =>
+        o.pole
+          ? []
+          : [
+              [
+                o.x + o.h * 0.14,
+                o.y + o.h * 0.045,
+                o.rx * 0.9 + o.h * 0.16,
+                o.ry * 1.15,
+                0.12,
+              ],
+            ],
+      ),
+    9,
+    0.38,
+  );
+  // A pole's: a narrow streak, its head at the end, crisper.
+  castShade(
+    c,
+    (s) =>
+      ellipses(s, (o) =>
+        o.pole
+          ? [
+              [o.x + o.h * 0.22, o.y + o.h * 0.07, o.h * 0.25, 5.5, 0.3],
+              [o.x + o.h * 0.44, o.y + o.h * 0.14, 11, 7, 0.3],
+            ]
+          : [],
+      ),
+    3,
+    0.5,
+  );
   c.restore();
 }

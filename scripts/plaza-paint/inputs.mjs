@@ -25,6 +25,7 @@ export function inputFiles() {
     "plaza/plaza-surround-art.ts",
     "plaza/plaza-surround.ts",
     "plaza/plaza-scene-layout.ts",
+    "plaza/plaza-still-shadows.ts",
     // The sprites it repaints.
     "hub-art/gfx.ts",
     "hub-art/gfx-animals.ts",

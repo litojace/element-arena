@@ -29,8 +29,10 @@ import {
   finish,
   grassBlades,
   paintMeadow,
+  stillShade,
   weatherSquare,
 } from "./paint/ground";
+import { stillShadows } from "./plaza-still-shadows";
 import { canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import {
@@ -901,7 +903,9 @@ export function paintBg(bg: HTMLCanvasElement) {
   // world past the edges.
   paintVerge(g);
   paintSurroundings(g);
-  // The finish over all of it: grain, a broad mottle, the warm light.
+  // The shade of everything standing still (the scene no longer stamps
+  // it each frame), then the finish over all of it.
+  stillShade(g, stillShadows());
   finish(g, -GM, -GM, GW, GH, W, H);
   g.setTransform(1, 0, 0, 1, 0, 0);
 }

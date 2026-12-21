@@ -3355,7 +3355,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     nightLight.end(g);
   }
   function drawLamp(g: CanvasRenderingContext2D, l: (typeof LAMPS)[number]) {
-    GFX.shadow(g, l.x + 6, l.y + 2, 18, 6);
+    // Its shade is baked into the ground (plaza-still-shadows.ts).
     GFX.blit(g, GFX.lamp(), l.x, l.y + 4, PLAZA_SCALE.lamp);
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
@@ -3786,7 +3786,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     f: (typeof FLOOD)[number],
     n: number,
   ) {
-    GFX.shadow(g, f.x + 10, f.y + 2, 18, 6);
+    // (Its shade is baked into the ground: plaza-still-shadows.ts.)
     // Baked mast, lit at night (plaza-pitch-art.ts).
     GFX.blit(g, floodMast(n > 0.3), f.x, f.y);
   }
@@ -4162,7 +4162,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   function drawLeader(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = LEADER;
-    GFX.shadow(g, x + 10, y + 3, 92, 14, 0.25);
     GFX.blit(g, leaderSprite(), x, y);
     // Bulbs along the top, chasing.
     for (let i = 0; i < 9; i++) {
@@ -4349,7 +4348,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     return (boardTry = spr);
   }
   function drawBoard(g: CanvasRenderingContext2D) {
-    GFX.shadow(g, BOARD.x + 8, BOARD.y + 2, 76, 14);
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
   function drawGate(g: CanvasRenderingContext2D) {
@@ -4366,7 +4364,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     h: (typeof HOUSES)[number],
     n: number,
   ) {
-    GFX.shadow(g, h.x + 30 * HK, h.y + 4, 110 * HK, 22 * HK);
     GFX.blit(g, h.spr, h.x, h.y, HK);
     if (n > 0.05 && h.spr.win)
       h.spr.win.forEach(([wx, wy, ww, wh]) => {
@@ -5528,7 +5525,10 @@ export function openPlaza(options: PlazaScreenOptions) {
           o.y,
           18,
           o.t.pine ? o.t.pine.ay : o.t.h + o.t.canopy.ay,
-          () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph),
+          // Shades baked into the ground (plaza-still-shadows.ts): none
+          // stamped here, and none for the bushes, boulders, lamps,
+          // benches, masts, boards and houses below.
+          () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph, 0),
           { sw: crown, name: "tree" },
         );
       }),
@@ -5539,7 +5539,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           26,
           60,
           () => {
-            GFX.shadow(g, o.x + 6, o.y + 2, 36, 9);
             GFX.blit(g, o.spr, o.x, o.y + 4);
           },
           { sw: o.spr.w / 2, name: "bush" },
@@ -5552,7 +5551,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           16,
           34,
           () => {
-            GFX.shadow(g, o.x + 4, o.y + 2, 24, 6);
             GFX.blit(g, o.spr, o.x, o.y + 4);
           },
           { sw: o.spr.w / 2, name: "rock" },
@@ -5587,7 +5585,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 60,
         name: "bench",
         draw: () => {
-          GFX.shadow(g, o.x + 4, o.y + 2, 46, 8);
           GFX.blit(g, GFX.bench(), o.x, o.y + 4);
           if (o === CAT.b)
             GFX.cat(

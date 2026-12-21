@@ -37,6 +37,17 @@ where it was; only the paint changed.
 - **The finish** lies over the whole ground once everything is on it: a
   fine grain, a broad soft mottle and warmer light toward the top left. So
   stone, turf, rubber and boards read as one painting.
+- **Shadows**: everything that stands still (trees, bushes, boulders,
+  lamps, benches, the floodlights' masts, the map board, the leaderboard
+  and the houses: `plaza-still-shadows.ts`) has its shade baked into the
+  ground. There's a soft contact shade where it meets the ground, and a cast
+  shade falling down and to the right, away from the sun at the top left,
+  longer the taller it stands; a pole's is a narrow streak with its head at
+  the end. The scene no longer stamps an ellipse under each of them every
+  frame (LEAD's review, 21 Dec: the trees cast no shadow you could see). At
+  night the night is laid over them like the rest of the ground.
+- **The day grade** was lightened after the first round (it read greyer
+  than main), and the moss in the square's joints halved (it read as dirt).
 - **Words on the ground** (the track's name, the pitch's ads) are drawn over
   the painted picture in the player's language (`plaza-ground-words.ts`).
   Sprites with words on them (the photo and Story signs, the chalkboard,
