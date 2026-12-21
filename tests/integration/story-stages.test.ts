@@ -719,7 +719,67 @@ it("has Wombolder say 'Scoot over.' as it first sits in the circle, once", async
     () => (a.raid.warnings.find((w) => w.kind === "share")?.sharers ?? 0) >= 2,
     12,
   );
-  expect(a.raid.message).toBe(STORY_LINES.formsAgain);
+  expect(a.raid.message).toBe(STORY_LINES.roomForOne);
+});
+
+it("has the allies nudge the player in their own words when the circle lands without them", async () => {
+  // The story review "The Eighth Note", point 3 (issue #320): no narrator.
+  const s = await start(TO_T8);
+  const { a, boss } = await keeper(s);
+  a.raid.phase = 3;
+  boss.hp = a.raid.maxHp * 0.06;
+  a.damage(boss, 99999, me(a).id);
+  s.server.step();
+  Object.assign(me(a), { x: 1400, y: 150 });
+  until(() => (a.raid.story?.tries ?? 0) >= 1, 25);
+  expect(a.raid.message).toBe(STORY_LINES.roomForOne);
+  until(() => (a.raid.story?.tries ?? 0) >= 2, 25);
+  expect(a.raid.message).toBe(STORY_LINES.comingOrWhat);
+  until(() => (a.raid.story?.tries ?? 0) >= 3, 25);
+  expect(a.raid.message).toBe(STORY_LINES.comingOrWhat);
+  expect(Object.values(STORY_LINES)).not.toContain(
+    "It lands on them. They stand, and it forms again.",
+  );
+});
+
+it("drops the stage's first Shared Meteor on Terradon, with its line", async () => {
+  const s = await start(TO_T8);
+  const { a, allies, boss } = await keeper(s);
+  const terradon = allies.find((p) => p.character === "terradon")!;
+  // Cragmuff's first chapter has no meteor: on to its second.
+  boss.hp = a.raid.maxHp * 0.6;
+  until(() => a.raid.warnings.some((w) => w.kind === "share"), 90);
+  const first = a.raid.warnings.find((w) => w.kind === "share")!;
+  expect(first.targetId).toBe(terradon.id);
+  expect(a.raid.message).toBe(STORY_LINES.meteorShare);
+});
+
+it("says each raid chapter's line on its first Shared Meteor", async () => {
+  const s = await start(TO_T8);
+  const { a, boss } = await keeper(s);
+  // The player stands idle here: kept at full health so the fight goes on.
+  const full = CHARACTERS[me(a).character].health;
+  /** A Shared Meteor that wasn't up yet when this was asked. */
+  const newMeteor = () => {
+    const known = new Set(a.raid.warnings.map((w) => w.id));
+    return () => {
+      me(a).hp = full;
+      return a.raid.warnings.some(
+        (w) => w.kind === "share" && !known.has(w.id),
+      );
+    };
+  };
+  // Cragmuff's first chapter has no meteor: its first is chapter 2's.
+  boss.hp = a.raid.maxHp * 0.6;
+  until(newMeteor(), 90);
+  expect(a.raid.phase).toBe(2);
+  expect(a.raid.message).toBe(STORY_LINES.meteorShare);
+  // The next chapter's first one has the next line (a second meteor in the
+  // same chapter is quiet: tests/unit/story-cues.test.ts).
+  boss.hp = a.raid.maxHp * 0.3;
+  until(() => a.raid.phase === 3, 5);
+  until(newMeteor(), 90);
+  expect(a.raid.message).toBe(STORY_LINES.meteorSquish);
 });
 
 it("stands a downed player up when the phase begins", async () => {

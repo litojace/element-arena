@@ -23,7 +23,10 @@ const lines: Lines<typeof story> = {
 
   "story.keeper.holding": "{title} · AGUANTANDO",
   "story.line.notLooking": "Ya no te está mirando.",
-  "story.line.formsAgain": "Les cae encima. Se levantan, y se vuelve a formar.",
+  "story.line.roomForOne": "Terradon: …Cabe uno más.",
+  "story.line.comingOrWhat": "Wombolder: ¿Vienes o qué?",
+  "story.line.meteorShare": "Terradon: Mm. Pesa. ¿Lo compartimos?",
+  "story.line.meteorSquish": "Wombolder: ¡Círculo! ¡Todos apretujados!",
   "story.line.scootOver": "Wombolder: Hazme sitio.",
   "story.line.sitsDown": "Cragmuff se sienta.",
   "story.line.terradonBlocks": "Terradon: Mm. Entendido.",
