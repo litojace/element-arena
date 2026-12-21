@@ -63,5 +63,23 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.chest.got": "열림",
   "storymap.book.comics": "만화",
   "storymap.book.empty": "아직 비어 있어요. 이 챕터를 열면 채워져요.",
+
+  "storymap.chest.label": "별 {n}개 상자",
+  "storymap.chest.opened": "별 {n}개 상자, 열림",
+  "storymap.chest.count": "{n}/{of}",
+  "storymap.chest.title": "별 {n}개 상자",
+  "storymap.chest.toGo": "남은 별: {n}개",
+  "storymap.chest.got": "열었어요. 전부 당신 거예요.",
+  "storymap.chest.holds": "안에 든 것",
+  "storymap.chest.opening": "상자 오픈 · 별 {n}개",
+  "storymap.prize.see": "{name} 보기",
+  "storymap.prize.how": "얻는 법",
+  "storymap.prize.howStage": "{stage} 첫 클리어",
+  "storymap.prize.howChest": "이 챕터에서 별 {n}개 모으기",
+  "storymap.prize.yours": "보유 중",
+  "storymap.prize.notYet": "아직 없어요",
+  "storymap.prize.only": "다른 데서도?",
+  "storymap.prize.onlyLine": "없어요. 스토리 모드 한정이니 마음껏 자랑하세요.",
+  "storymap.prize.what": "이게 뭐냐면",
 };
 export default lines;

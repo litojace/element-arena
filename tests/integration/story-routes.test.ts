@@ -161,8 +161,9 @@ it("asks for a login, then shows the player's own state", async () => {
   const open = state.chapters[0].stages.filter((x) => x.open).map((x) => x.id);
   expect(open).toEqual(["c1-t1"]);
   expect(state.chapters[0].chests).toEqual([
-    { stars: 8, claimed: false },
-    { stars: 16, claimed: false },
+    { stars: 6, claimed: false },
+    { stars: 12, claimed: false },
+    { stars: 18, claimed: false },
     { stars: 24, claimed: false },
   ]);
   expect(s.calls).toEqual(["arena_story_state"]);
@@ -283,8 +284,9 @@ it("saves a stage only when it is released, open and won", async () => {
     firstClear: { ref: "stage:c1-t2", coins: 50, xp: 100, shards: 2 },
   });
   expect(s.receipts[0].chests.map((c) => c.ref)).toEqual([
-    "chest:c1:8",
-    "chest:c1:16",
+    "chest:c1:6",
+    "chest:c1:12",
+    "chest:c1:18",
     "chest:c1:24",
   ]);
   // The log names the stage, never the account.

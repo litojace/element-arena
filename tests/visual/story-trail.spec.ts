@@ -264,6 +264,62 @@ for (const size of SIZES)
       );
     });
 
+    // The chapter's star chests (chest-bar.ts; docs/story-rewards.md): a
+    // bar fixed in the sky, each chest a 44 px button clear of the card,
+    // the masthead and every stop; a tap shows what the chest holds.
+    test("its star chests: whole, clear, and a tap shows the prize", async ({
+      page,
+    }, info) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const chests = page.locator(".wt-chest");
+      await expect(chests).toHaveCount(STORY_CHAPTERS[0].chests.length);
+      const boxes = await chests.evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect),
+      );
+      const others = await page
+        .locator(".wm-card, .wm-head, .wt-view .wm-stop, .wt-token")
+        .evaluateAll((els) =>
+          els
+            .filter((e) => Number(getComputedStyle(e).opacity) > 0.05)
+            .map((e) => ({
+              id:
+                e.getAttribute("data-wm-stop") ??
+                e.className.toString().split(" ")[0],
+              r: e.getBoundingClientRect().toJSON() as DOMRect,
+            })),
+        );
+      for (const b of boxes) {
+        expect(b.width).toBeGreaterThanOrEqual(44);
+        expect(b.height).toBeGreaterThanOrEqual(44);
+        expect(b.left).toBeGreaterThanOrEqual(0);
+        expect(b.top).toBeGreaterThanOrEqual(0);
+        for (const o of others)
+          expect(
+            b.right <= o.r.left ||
+              b.left >= o.r.right ||
+              b.bottom <= o.r.top ||
+              b.top >= o.r.bottom,
+            `a chest over ${o.id}`,
+          ).toBe(true);
+      }
+      // The last chest: still to win, its card lists the prize.
+      const last = STORY_CHAPTERS[0].chests.at(-1)!;
+      await page.locator(`.wt-chest[data-wm-chest="${last.stars}"]`).click();
+      await expect(page.locator(".wm-card.is-chest")).toBeVisible();
+      await expect(
+        page.locator(`.wt-chest[data-wm-chest="${last.stars}"]`),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".wm-card.is-chest .wm-chest-line")).toHaveText(
+        new RegExp(String(last.stars - NOW.chapters[0].stars)),
+      );
+      await settle(page);
+      await snap(page, info, `story-trail-chest-${size.name}`);
+      // A stop picks back the stop's card.
+      await page.locator('.wt-view [data-wm-stop="c1-t4"]').click();
+      await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
+    });
+
     test("after a win: stars fill, the road draws on, the token hops", async ({
       page,
     }, info) => {
