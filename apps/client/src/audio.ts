@@ -144,7 +144,7 @@ export class AudioManager {
   private warm() {
     const ctx = this.context;
     if (this.music <= 0) {
-      if (ctx) this.warmSounds(ctx);
+      if (ctx) void this.warmSounds(ctx);
       return;
     }
     if (!ctx) {
