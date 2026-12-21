@@ -69,6 +69,15 @@ REELS = {
         "lines": ("Every champion's second Mythical.", "All cosmetic, never stronger."),
         "slab": "#ffd84a",
         "name": "29-goldmend-reel",
+        # Slow pacing (owner, 21 Dec): each play held as long as it was
+        # recorded (skins.spec.ts PLAYS), the standing pose a full second.
+        "cuts": [
+            ("idle", None, 0.8, 1.8),
+            ("entrance", "Entrance", 0.0, 3.0),
+            ("victory", "Victory", 0.0, 3.0),
+            ("ultimate", "Ultimate", 0.0, 3.6),
+        ],
+        "end": 3.5,
     },
 }
 REEL = REELS[os.environ.get("REEL", "skins")]
@@ -87,7 +96,8 @@ CUTS = [
 CROP = (0, 280, 1200, 1480)
 CLIP_W = 912  # the stage inside its white clipping, on the Reel
 CLIP_TOP = 640
-END_SECONDS = 2.5
+END_SECONDS = REEL.get("end", 2.5)
+CUTS = REEL.get("cuts", CUTS)
 
 
 class Checked(ImageFont.FreeTypeFont):
