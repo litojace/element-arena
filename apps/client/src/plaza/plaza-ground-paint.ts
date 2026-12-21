@@ -29,7 +29,7 @@ import {
   finish,
   grassBlades,
   paintMeadow,
-  stillShade,
+  stillContact,
   weatherSquare,
 } from "./paint/ground";
 import { stillShadows } from "./plaza-still-shadows";
@@ -903,9 +903,10 @@ export function paintBg(bg: HTMLCanvasElement) {
   // world past the edges.
   paintVerge(g);
   paintSurroundings(g);
-  // The shade of everything standing still (the scene no longer stamps
-  // it each frame), then the finish over all of it.
-  stillShade(g, stillShadows());
+  // Where everything standing still meets the ground (the scene no longer
+  // stamps a shade each frame; their cast shade is a picture of its own,
+  // paint/build.ts), then the finish over all of it.
+  stillContact(g, stillShadows());
   finish(g, -GM, -GM, GW, GH, W, H);
   g.setTransform(1, 0, 0, 1, 0, 0);
 }

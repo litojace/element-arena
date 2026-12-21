@@ -44,8 +44,14 @@ where it was; only the paint changed.
   shade falling down and to the right, away from the sun at the top left,
   longer the taller it stands; a pole's is a narrow streak with its head at
   the end. The scene no longer stamps an ellipse under each of them every
-  frame (LEAD's review, 21 Dec: the trees cast no shadow you could see). At
-  night the night is laid over them like the rest of the ground.
+  frame (LEAD's review, 21 Dec: the trees cast no shadow you could see).
+  The contact shade is baked into the ground and stays by night. The cast
+  shade is a picture of its own (`plaza-cast-shade.webp`, half size: all
+  soft edges), laid over the ground canvas as strong as the sun is
+  (`plaza-cast-shade.ts`): full by day, none at night (no sun casts it). It
+  fades over minutes as the clock turns, in steps of 2.5%, the ground put
+  together again at most once a minute; a jump you ask for (the clock's
+  tap) lands at once, as the rest of the light does.
 - **The day grade** was lightened after the first round (it read greyer
   than main), and the moss in the square's joints halved (it read as dirt).
 - **Words on the ground** (the track's name, the pitch's ads) are drawn over

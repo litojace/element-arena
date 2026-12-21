@@ -227,6 +227,7 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
+import { castAlpha, castShadeDue } from "./plaza-cast-shade";
 import {
   BOARD,
   CAFE,
@@ -442,8 +443,17 @@ export function openPlaza(options: PlazaScreenOptions) {
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
   let boardPic: HTMLCanvasElement | HTMLImageElement | null = null;
+  /** The still things' cast shade as last laid on the ground, and when
+   *  (plaza-cast-shade.ts: it fades with the sun, a step at most a minute). */
+  let castK = 1,
+    castAt = 0;
+  function layGround() {
+    castK = castAlpha(night());
+    castAt = performance.now();
+    paintGround(bg, castK);
+  }
   function prep() {
-    paintGround(bg);
+    layGround();
     // Painted when the game was built (a downscale of the whole ground was
     // most of the tap into the Plaza on a phone); drawn here only if it
     // didn't load.
@@ -6175,6 +6185,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!photo) {
       if (todHold > 0) todHold -= dt;
       else tod = realTod();
+      // The cast shade follows the sun: the ground put together again when
+      // it has faded a step, at most once a minute (or at once on a jump).
+      if (bg.width && castShadeDue(castK, castAlpha(night()), castAt, now))
+        layGround();
       reach("stepped");
       // You: the same step as the server, then a gentle pull toward where it says you are.
       const ox = P.x,
@@ -6726,7 +6740,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (!bg.width) {
         bg.width = GW;
         bg.height = GH;
-        paintGround(bg);
+        layGround();
       }
       // Already baked unless a battle let the Plaza's art go
       // (releaseHubArt): then baked again now, not mid-visit.

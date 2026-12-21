@@ -1,5 +1,6 @@
 {
   "ground": {"file":"plaza-ground.webp","w":3300,"h":2300},
+  "cast": "plaza-cast-shade.webp",
   "maps": {"264":"plaza-map-264.webp","900":"plaza-map-900.webp"},
   "sprites": {
     "bench": {"file":"plaza-bench.webp","w":92,"h":56,"ax":46,"ay":50},
