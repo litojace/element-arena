@@ -2,7 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
-import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
+import {
+  openHub,
+  openPlaza,
+  openPlayModes,
+  settle,
+  skipTour,
+  snap,
+} from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
@@ -276,3 +283,52 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       expect(errors).toEqual([]);
     });
   });
+
+// The Plaza's south gate is the Trailhead while story screens are allowed:
+// "Story" over the flower arch, and the interact button opens the world
+// map. Back from there returns to the Plaza.
+const GATE_SIZES = [SIZES[0], SIZES[2], SIZES[3]];
+for (const size of GATE_SIZES)
+  for (const lang of size === SIZES[0] ? ["en", "vi"] : ["en"])
+    test.describe(`the Plaza's Trailhead at ${size.name} in ${lang}`, () => {
+      test.use({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      test("the gate's sign and its Story button open the world map", async ({
+        page,
+      }, info) => {
+        test.setTimeout(150_000);
+        await skipTour(page);
+        await page.addInitScript(
+          ({ state, lang }) => {
+            (window as any).__story = state;
+            localStorage.setItem("ea-locale", lang);
+          },
+          { state: STATE, lang },
+        );
+        const errors = await openPlaza(page);
+        if (size.inset) await setInsets(page, size.inset);
+        await page.evaluate(() => (window as any).__plazaPosition(1350, 1530));
+        const button = page.locator("#pz-interact");
+        await expect(button).toBeVisible({ timeout: 20_000 });
+        await expect(button).toHaveAttribute("data-id", "story");
+        // The camera follows the jump over a moment: the picture waits.
+        await page.waitForTimeout(2000);
+        await settle(page);
+        await snap(page, info, `story-gate-${size.name}-${lang}`);
+        await expectMarksWhole(page, `story-gate-${size.name}-${lang}`);
+        await button.click();
+        await expect(
+          page.locator(".wm-screen .wm-region").first(),
+        ).toBeVisible();
+        await settle(page);
+        expect(await shapeProblems(page)).toEqual([]);
+        // Back leaves for the Plaza, where it was opened.
+        await page.click("[data-wm-leave]");
+        await expect(page.locator(".wm-screen")).toHaveCount(0);
+        await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
+        expect(errors).toEqual([]);
+      });
+    });

@@ -70,6 +70,20 @@ describe("the story's entries in a production build", () => {
     expect(modes).toMatch(/\.\.\.\(o\.story\s*\?\s*\[\s*tile\(\s*"story"/);
   });
 
+  it("the Plaza's gate gets its Story spot and sign only from storyShown()", () => {
+    const hub = readFileSync(join(src, "lobby/hub.ts"), "utf8");
+    expect(hub).toMatch(/openStory: storyShown\(\)\s*\?/);
+    const scene = readFileSync(join(src, "plaza/plaza-scene.ts"), "utf8");
+    // The spot and the sign are both under options.openStory.
+    expect(scene).toMatch(
+      /\.\.\.\(options\.openStory\s*\?\s*\[\s*\{\s*id: "story"/,
+    );
+    expect(scene).toMatch(
+      /if \(options\.openStory\)\s*GFX\.blit\(\s*g,\s*signWords\(t\("storymap\.kicker"\)/,
+    );
+    expect(scene.match(/storymap\./g)).toHaveLength(2);
+  });
+
   it("only the story's entry module opens the world map", () => {
     const files: string[] = [];
     const walk = (dir: string) => {

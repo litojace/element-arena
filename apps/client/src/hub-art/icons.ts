@@ -133,6 +133,14 @@ const ICON_SRC: Record<string, string> = (() => {
         "#ef4f61",
       ) +
       c(15, 7.5, 1.1, "#fff"),
+    // The story's Trailhead (the south gate): a signpost, its top board
+    // pointing on in the story's leaf green.
+    signpost:
+      l("M12 21V3.5", 2.2, "#6a5238") +
+      p("M4 5.5h12.5l3 2.5-3 2.5H4z", "#a6e06e") +
+      p("M20 12.5H7.5l-3 2.5 3 2.5H20z", "#f4ead5") +
+      c(12, 8, 0.9, "#4f7a32") +
+      c(12, 15, 0.9, "#8a7a5c"),
     // The Orb Ball pitch's ball.
     ball:
       c(12, 12, 8.5, "#f6f3ff") +
