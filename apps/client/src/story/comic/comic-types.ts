@@ -148,6 +148,8 @@ export interface ComicPanel {
   bubbles?: ComicBubble[];
   /** A narrator's line along the panel's foot (Oswald in Vietnamese). */
   caption?: MessageKey;
+  /** When the caption fades in, ms from the panel's start (0: at once). */
+  captionAt?: number;
 }
 
 export interface ComicReply {

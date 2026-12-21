@@ -23,17 +23,19 @@ export const CHAPTER_1_OPENING: Comic = {
   title: "story.ch1.title",
   pages: [
     {
-      // Panel 1 · establishing · eye level, low · 4 s.
+      // Panel 1 · establishing · eye level, low · 4 s: a cold open, the
+      // Vale off-key before anyone says a word (the story review "The
+      // Eighth Note", point 5), then the caption, which says why you came.
       id: "road",
       panels: [
         {
           backdrop: "vale-wide",
           width: 1,
           ms: 4000,
-          // "A low, slightly flat hum; a breeze."
+          // "A low, slightly flat hum first; a breeze."
           cues: [
-            { at: 200, cue: "breeze" },
-            { at: 2500, cue: "hum" },
+            { at: 300, cue: "hum" },
+            { at: 600, cue: "breeze" },
           ],
           // Pans right along the road, from you to the boulder; the far
           // layer barely moves, the near tuft slides most.
@@ -60,11 +62,12 @@ export const CHAPTER_1_OPENING: Comic = {
               bottom: 3,
               tilt: -3,
               size: "soft",
-              at: 2500,
+              at: 300,
               drift: true,
             },
           ],
           caption: "story.ch1.opening.road",
+          captionAt: 2200,
         },
       ],
     },
@@ -198,6 +201,8 @@ export const CHAPTER_1_OPENING: Comic = {
     },
     {
       // Panel 3a · medium, over your shoulder · waits for your reply.
+      // Wombolder says the story's premise once, plainly (the review's
+      // point 5), before you answer.
       id: "reply",
       panels: [
         {
@@ -221,6 +226,16 @@ export const CHAPTER_1_OPENING: Comic = {
               facing: "up",
               noShadow: true,
               spot: { x: 22, bottom: -34, height: 92 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.opening.premise",
+              left: 40,
+              right: 4,
+              top: 9,
+              at: 300,
             },
           ],
         },

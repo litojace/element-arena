@@ -227,7 +227,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     }
   });
   if (panel.caption) {
-    const caption = el("figcaption", "sc-caption");
+    const caption = el("figcaption", "sc-caption", {
+      "--at": `${panel.captionAt ?? 0}ms`,
+    });
     caption.textContent = t(panel.caption);
     caption.dataset.line = panel.caption;
     figure.append(caption);

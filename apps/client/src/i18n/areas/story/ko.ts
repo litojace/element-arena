@@ -13,9 +13,10 @@ const lines: Lines<typeof story> = {
   "story.ch1.kicker": "1장",
   "story.ch1.title": "산은 부탁하지 않아요",
   "story.ch1.opening.road":
-    "돌양털 골짜기. 동쪽 길이 막혔어요. 바위 하나 때문에요.",
+    "돌양털 골짜기. 콜로세움 보러 왔는데 길이 막혔어요. 바위 하나 때문에요.",
   "story.ch1.opening.newOnes":
     "처음 보는 얼굴이네요. 신입은 한판 붙는 게 예의예요.",
+  "story.ch1.opening.premise": "부딪혀 봐야 서로의 음이 들려요. 그러니까요.",
   "story.ch1.opening.bringIt": "덤벼요!",
   "story.ch1.opening.rockOkay": "…저 바위, 괜찮아요?",
   "story.ch1.opening.itsFine":

@@ -12,8 +12,10 @@ const lines: Lines<typeof story> = {
 
   "story.ch1.kicker": "第1章",
   "story.ch1.title": "山はたのまない",
-  "story.ch1.opening.road": "ストーンウール谷。東への道はふさがってる。岩で。",
+  "story.ch1.opening.road":
+    "ストーンウール谷。闘技場が目当てで来た。でも道はふさがってる。岩で。",
   "story.ch1.opening.newOnes": "見ない顔だね。新入りはまず一勝負。礼儀だよ。",
+  "story.ch1.opening.premise": "ぶつからなきゃ、音は聞こえない。だからさ。",
   "story.ch1.opening.bringIt": "かかってきな。",
   "story.ch1.opening.rockOkay": "…その岩、大丈夫？",
   "story.ch1.opening.itsFine": "あれはTerradon。平気だよ。二百年ずっと平気。",

@@ -259,6 +259,24 @@ describe("a panel playing (motion comic)", () => {
           expect(ms).toBeGreaterThan((b.at ?? 0) + 1400);
       }
   });
+  it("a late caption is read from when it fades in", () => {
+    const words = (k: string) =>
+      MESSAGES.en[k as keyof (typeof MESSAGES)["en"]];
+    const road = comic.pages[0].panels[0];
+    const atOnce = { ...road, captionAt: undefined };
+    expect(panelMs(road, words) - panelMs(atOnce, words)).toBe(road.captionAt);
+  });
+  it("chapter 1 opens cold: the off-key hum before any words", () => {
+    // The story review "The Eighth Note", point 5 (issue #320).
+    const road = comic.pages[0].panels[0];
+    const hum = road.cues?.find((c) => c.cue === "hum");
+    const firstWords = Math.min(
+      road.captionAt ?? 0,
+      ...(road.bubbles ?? []).map((b) => b.at ?? 0),
+    );
+    expect(hum).toBeDefined();
+    expect(hum!.at).toBeLessThan(firstWords);
+  });
 });
 
 describe("the story flag", () => {
