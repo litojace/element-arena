@@ -13,6 +13,7 @@ import { askStoryStage } from "../story-start";
 import { readComic } from "../comic/read-comic";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { storyScreensAllowed } from "../story-flag";
+import { clearMapOrigin, setMapOrigin } from "./map-return";
 import { openWorldMap, type WorldMapHandle } from "./world-map";
 import type { WorldLeave } from "./world-map-view";
 import type { StoryApi } from "./story-state";
@@ -30,27 +31,40 @@ export const storyShown = () => storyScreensAllowed();
 export const storyLockedAt = (level: number | undefined) =>
   level !== undefined && level < STORY_OPENS_AT_LEVEL;
 
-/** Open the world map, wired to the game: its API, stages and comics. */
-export function openStoryMap(o: {
+export interface StoryMapOptions {
   api: StoryApi;
   audio?: ComicAudio;
   leave: WorldLeave;
   onLeave?(to: WorldLeave): void;
-}): WorldMapHandle | undefined {
+  /** Back from this stage's results: open on its chapter's trail. */
+  from?: string;
+}
+
+/**
+ * Open the world map, wired to the game: its API, stages and comics. A
+ * stage it starts remembers it (map-return.ts), so the stage's results
+ * can open it again the same way.
+ */
+export function openStoryMap(o: StoryMapOptions): WorldMapHandle | undefined {
   if (!storyShown()) return undefined;
   return openWorldMap(
     {
       api: o.api,
-      play: (id) =>
+      play: (id) => {
+        setMapOrigin((from) => void openStoryMap({ ...o, from }));
         void askStoryStage(id).catch((error: unknown) =>
           console.error("story: could not start stage", { stage: id, error }),
-        ),
+        );
+      },
       read: (id) =>
         readComic(id, o.audio).catch((error: unknown) =>
           console.error("story: could not open comic", { comic: id, error }),
         ),
-      onLeave: o.onLeave,
+      onLeave: (to) => {
+        clearMapOrigin();
+        o.onLeave?.(to);
+      },
     },
-    { leave: o.leave },
+    { leave: o.leave, from: o.from },
   );
 }

@@ -4,7 +4,8 @@
  * goals (each met one lit, NEW on those this fight added), the time, what
  * the first clear paid, whether the stars are saved, and two buttons:
  * Play again (gold, the stage again from the story: the server refuses a
- * story room's rematch) and Leave (red, to the Lobby).
+ * story room's rematch) and Leave (red: back to the world map when the
+ * stage was started there, world/map-return.ts; else to the Lobby).
  *
  * Drawn by the match's overlay (battle/match-overlays.ts) and the raid's
  * (raid-ui.ts, the Keeper) once a story room is finished
@@ -230,8 +231,13 @@ export function storyResultsMarkup(
 
 /** What the sheet's buttons do, handed over once by main.ts. */
 export interface StoryResultsDeps {
-  /** Out of the room (room/leave.ts; false: to the Lobby, not the Raids screen). */
-  leave: (returnToHub?: boolean) => Promise<void>;
+  /**
+   * Out of the room (room/leave.ts; false: to the Lobby, not the Raids
+   * screen). True once out.
+   */
+  leave: (returnToHub?: boolean) => Promise<boolean>;
+  /** Open the world map the stage came from (world/map-return.ts); false: none. */
+  toMap: (fromStage: string) => boolean;
   /** Ask for a stage again (story-start.ts). */
   askStage: (stageId: string, encore: boolean) => Promise<unknown>;
   /** Play a sound effect (audio.ts cue): a star's ting. */
@@ -252,6 +258,18 @@ async function playAgain(stageId: string, encore: boolean) {
     await deps.askStage(stageId, encore);
   } finally {
     starting = false;
+  }
+}
+
+let leaving = false;
+/** Leave: out of this room, then back on the map it was started from. */
+async function leaveStage(stageId: string) {
+  if (leaving || !deps) return;
+  leaving = true;
+  try {
+    if (await deps.leave(false)) deps.toMap(stageId);
+  } finally {
+    leaving = false;
   }
 }
 
@@ -292,5 +310,5 @@ export function renderStoryResults(
   const again = overlay.querySelector<HTMLButtonElement>("#story-again");
   if (again) again.onclick = () => void playAgain(story.stageId, story.encore);
   const out = overlay.querySelector<HTMLButtonElement>("#story-leave");
-  if (out) out.onclick = () => void deps?.leave(false);
+  if (out) out.onclick = () => void leaveStage(story.stageId);
 }

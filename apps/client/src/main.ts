@@ -412,6 +412,7 @@ import { bindIdentity, identity } from "./net/identity";
 import { bindLeave, leave } from "./room/leave";
 // (Last: everything these import is loaded above, so no stylesheet moves.)
 import { bindStoryResults } from "./story/story-results";
+import { returnToStoryMap } from "./story/world/map-return";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
@@ -537,6 +538,7 @@ bindLeave(sessionDeps);
 // server's result for it.
 bindStoryResults({
   leave,
+  toMap: returnToStoryMap,
   askStage: askStoryStage,
   chime: (id) => audio.cue(id),
 });
