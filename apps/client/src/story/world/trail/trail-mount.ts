@@ -1,0 +1,139 @@
+/**
+ * Brings a drawn trail (trail-view.ts) to life: measures its window, pans
+ * its layers with parallax (trail-pan.ts), opens centred on the picked
+ * stop, shades an edge while there is more beyond it, keeps a focused
+ * stop in view, and plays what changed since the last look
+ * (trail-arrival.ts, trail-seen.ts).
+ *
+ * The ambient motion (clouds, swaying grass) is CSS on the trail's own
+ * boxes; `is-still` stops it on Low graphics and with Reduce motion.
+ */
+import { lowGraphics } from "../../../graphics-quality";
+import { reducedMotion } from "../../../reduced-motion";
+import { stopId, type TrailStop } from "../world-model";
+import { playArrival, stageBefore, type ArrivalScene } from "./trail-arrival";
+import { centredOffset } from "./trail-layout";
+import { trailPan, type TrailPan } from "./trail-pan";
+import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
+import { layoutOf, TRAIL_RATES } from "./trail-view";
+
+export interface TrailMount {
+  readonly chapter: string;
+  readonly root: HTMLElement;
+  /** Mark another stop picked, without redrawing the trail. */
+  pick(id: string): void;
+  /** Resolves once the news (if any) has played (tests). */
+  readonly settled: Promise<void>;
+  destroy(): void;
+}
+
+export function mountTrail(
+  root: HTMLElement,
+  o: {
+    chapter: string;
+    stops: readonly TrailStop[];
+    picked: string | null;
+    token: TrailStop | null;
+  },
+): TrailMount {
+  const layout = layoutOf(o.stops);
+  const ids = o.stops.map(stopId);
+  const still = () => reducedMotion();
+  root.classList.toggle("is-still", still() || lowGraphics());
+  const layer = (cls: string) => root.querySelector<HTMLElement>(cls)!;
+  let height = 0;
+  let measured = false;
+  let edges = "";
+
+  const now = trailNow(o.stops, o.token);
+  const news = still() ? null : trailNews(readSeen(o.chapter), now);
+  writeSeen(o.chapter, now);
+  const tokenTo = o.token ? o.stops.indexOf(o.token) : -1;
+
+  let settle!: () => void;
+  const settled = new Promise<void>((r) => (settle = r)).then(() => {
+    root.dataset.settled = "";
+  });
+
+  const pan: TrailPan = trailPan(
+    root,
+    [
+      { el: layer(".wt-far"), rate: TRAIL_RATES.far },
+      { el: layer(".wt-world"), rate: TRAIL_RATES.world },
+      { el: layer(".wt-near"), rate: TRAIL_RATES.near },
+    ],
+    {
+      still,
+      onSize(_w, h) {
+        if (h <= 0) return;
+        height = h;
+        root.style.setProperty("--trail-h", `${h}px`);
+        pan.setWorld(layout.width * h);
+        if (measured) return;
+        measured = true;
+        if (scene) void playArrival(scene).finally(settle);
+        else {
+          const at = Math.max(0, ids.indexOf(o.picked ?? ""));
+          pan.jump(
+            centredOffset(
+              layout.spots[at]?.[0] ?? 0,
+              h,
+              pan.viewW,
+              layout.width,
+            ),
+          );
+          settle();
+        }
+      },
+    },
+  );
+  pan.onMove = (x) => {
+    const worldW = layout.width * height;
+    const next = `${x < -1 ? "l" : ""}${x > pan.viewW - worldW + 1 ? "r" : ""}`;
+    if (next === edges) return;
+    edges = next;
+    root.classList.toggle("can-left", next.includes("l"));
+    root.classList.toggle("can-right", next.includes("r"));
+  };
+
+  const scene: ArrivalScene | null = news
+    ? { root, layout, ids, news, tokenTo, pan, height: () => height }
+    : null;
+  if (scene) stageBefore(scene);
+
+  // A stop reached with Tab comes into view.
+  const onFocus = (e: FocusEvent) => {
+    const id = (e.target as Element)
+      .closest?.("[data-wm-stop]")
+      ?.getAttribute("data-wm-stop");
+    const i = id ? ids.indexOf(id) : -1;
+    if (i < 0 || !height) return;
+    const x = layout.spots[i][0] * height + pan.offset;
+    if (x > 40 && x < pan.viewW - 40) return;
+    void pan.glide(
+      centredOffset(layout.spots[i][0], height, pan.viewW, layout.width),
+      320,
+    );
+  };
+  root.addEventListener("focusin", onFocus);
+
+  return {
+    chapter: o.chapter,
+    root,
+    settled,
+    pick(id) {
+      for (const el of Array.from(
+        root.querySelectorAll<HTMLElement>("[data-wm-stop]"),
+      )) {
+        const on = el.dataset.wmStop === id;
+        el.classList.toggle("is-picked", on);
+        el.setAttribute("aria-pressed", String(on));
+      }
+    },
+    destroy() {
+      pan.destroy();
+      root.removeEventListener("focusin", onFocus);
+      settle();
+    },
+  };
+}

@@ -1,0 +1,126 @@
+/**
+ * Where a chapter's stops sit on its wide trail, as pure numbers (no DOM;
+ * tests/unit/story-trail-layout.test.ts holds them).
+ *
+ * The trail is a long landscape the player pans across (owner, 21 Dec:
+ * "kiểu rộng rộng kéo qua lại được"). Its unit is the trail's own height,
+ * so one layout fits every screen: a stop's x is in heights from the left
+ * edge, its y a share of the height. The view sets `--trail-h` once it has
+ * measured its box (trail-mount.ts) and CSS turns units into pixels.
+ */
+
+/** Room before the first stop and after the last, in heights. */
+export const TRAIL_PAD = 0.62;
+/** Distance between two stops along x, in heights. */
+export const TRAIL_GAP = 0.46;
+/** How far the trail winds up and down round the middle, as a share. */
+const WIND = 0.2;
+/** One wind every this many stops (a slow meander, not a zigzag). */
+const WIND_EVERY = 5.2;
+
+type Point = readonly [x: number, y: number];
+/** One stretch of road: a cubic Bézier, in heights. */
+export type RoadBend = readonly [Point, Point, Point, Point];
+
+export interface TrailLayout {
+  /** The world's width, in heights. */
+  width: number;
+  /** Each stop's centre: x in heights, y as a share of the height. */
+  spots: readonly Point[];
+  /**
+   * The road in stretches: the first from the left edge to stop 0, then
+   * one from each stop to the next, the last from the last stop to the
+   * right edge. Stop k sits at the end of stretch k.
+   */
+  bends: readonly RoadBend[];
+}
+
+const yAt = (i: number) =>
+  0.52 + WIND * Math.sin((i / WIND_EVERY) * Math.PI * 2 + 0.5);
+
+/** A smooth road through the points (Catmull–Rom as cubic Béziers). */
+function bendsThrough(points: readonly Point[]): RoadBend[] {
+  const out: RoadBend[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[Math.max(0, i - 1)];
+    const b = points[i];
+    const c = points[i + 1];
+    const e = points[Math.min(points.length - 1, i + 2)];
+    out.push([
+      b,
+      [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6],
+      [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6],
+      c,
+    ]);
+  }
+  return out;
+}
+
+/** The layout of a trail of `n` stops. */
+export function trailLayout(n: number): TrailLayout {
+  const count = Math.max(0, Math.floor(n));
+  const spots: Point[] = Array.from(
+    { length: count },
+    (_, i) => [TRAIL_PAD + i * TRAIL_GAP, yAt(i)] as const,
+  );
+  const width = TRAIL_PAD * 2 + Math.max(0, count - 1) * TRAIL_GAP;
+  const points: Point[] = [[0, yAt(-1)], ...spots, [width, yAt(count)]];
+  return { width, spots, bends: bendsThrough(points) };
+}
+
+const r1 = (n: number) => Math.round(n * 1000) / 10;
+
+/** A stretch as SVG path data, 100 units to a height. */
+export function bendPath([a, b, c, d]: RoadBend, move = true) {
+  return `${move ? `M${r1(a[0])} ${r1(a[1])} ` : ""}C${r1(b[0])} ${r1(b[1])} ${r1(c[0])} ${r1(c[1])} ${r1(d[0])} ${r1(d[1])}`;
+}
+
+/** The whole road as one SVG path. */
+export const roadPath = (bends: readonly RoadBend[]) =>
+  bends.map((b, i) => bendPath(b, i === 0)).join(" ");
+
+/** A point on a stretch at t in [0, 1]. */
+export function pointOn([a, b, c, d]: RoadBend, t: number): Point {
+  const u = 1 - t;
+  const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+  return [
+    w[0] * a[0] + w[1] * b[0] + w[2] * c[0] + w[3] * d[0],
+    w[0] * a[1] + w[1] * b[1] + w[2] * c[1] + w[3] * d[1],
+  ];
+}
+
+/**
+ * The view's x offset (pixels, ≤ 0) that puts world x `at` (heights) in
+ * the middle of a view `viewW` pixels wide, kept inside the world.
+ */
+export function centredOffset(
+  at: number,
+  height: number,
+  viewW: number,
+  width: number,
+) {
+  const worldW = width * height;
+  const least = Math.min(0, viewW - worldW);
+  return Math.max(least, Math.min(0, viewW / 2 - at * height));
+}
+
+/**
+ * The road's height at world x (heights), sampled from its stretches, so
+ * scenery keeps clear of it.
+ */
+export function roadYAt(bends: readonly RoadBend[], x: number) {
+  for (const bend of bends) {
+    if (x < bend[0][0] || x > bend[3][0]) continue;
+    let prev = pointOn(bend, 0);
+    for (let i = 1; i <= 16; i++) {
+      const next = pointOn(bend, i / 16);
+      if (x <= next[0]) {
+        const span = next[0] - prev[0] || 1;
+        return prev[1] + ((x - prev[0]) / span) * (next[1] - prev[1]);
+      }
+      prev = next;
+    }
+    return prev[1];
+  }
+  return 0.5;
+}

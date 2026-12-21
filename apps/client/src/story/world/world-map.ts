@@ -15,6 +15,7 @@
 import { STORY_CHAPTERS } from "../../../../../packages/shared/src/story/catalog";
 import type { StoryState } from "../../../../../packages/shared/src/story/progress";
 import type { StoryCatalog } from "../../../../../packages/shared/src/story/types";
+import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
@@ -29,6 +30,7 @@ import {
 } from "./world-model";
 import { worldMarkup, type WorldLeave } from "./world-map-view";
 import { COMIC_BEFORE } from "./world-regions";
+import { mountTrail, type TrailMount } from "./trail/trail-mount";
 
 export interface WorldMapHooks {
   /** An authorised GET on the game server (accounts.ts `api`). */
@@ -39,12 +41,16 @@ export interface WorldMapHooks {
   read(comicId: string): Promise<unknown>;
   /** Back out of the map: to PLAY when it was opened from there. */
   onLeave?(to: WorldLeave): void;
+  /** The champion whose token walks the trail (else the chapter's lead). */
+  champion?(): CharacterId | undefined;
 }
 export interface WorldMapHandle {
   close(): void;
   readonly open: boolean;
   /** Loaded and drawn (tests). */
   readonly ready: Promise<void>;
+  /** The trail on show, if any (tests). */
+  readonly trail: TrailMount | undefined;
 }
 
 /** The elements whose focus survives a redraw, by their data hook. */
@@ -95,6 +101,7 @@ export function openWorldMap(
   let offline = false;
   let isOpen = true;
   let cards: RegionCard[] = [];
+  let trail: TrailMount | undefined;
 
   const focusKey = () => {
     const el = document.activeElement;
@@ -107,13 +114,68 @@ export function openWorldMap(
     if (!isOpen || !state) return;
     const key = focusKey();
     cards = regionCards(state, catalog);
-    layer.innerHTML = worldMarkup(view, cards, { leave, offline });
+    const markup = worldMarkup(view, cards, {
+      leave,
+      offline,
+      champion: hooks.champion?.(),
+    });
+    if (!repick(markup)) {
+      trail?.destroy();
+      trail = undefined;
+      layer.innerHTML = markup;
+      mountShownTrail();
+    }
     (
       (key && layer.querySelector<HTMLElement>(key)) ||
       layer.querySelector<HTMLElement>(
         ".wm-card .ui-btn.is-primary, [data-wm-tab][aria-pressed='true']",
       )
     )?.focus({ preventScroll: true });
+  }
+  /**
+   * Another stop picked on the trail on show: only its card and the
+   * stops' rings change, so the trail keeps its place, its motion and
+   * its scenery.
+   */
+  function repick(markup: string) {
+    const shown = layer.querySelector<HTMLElement>(".wt-view");
+    const chapter = picked()?.status;
+    if (
+      !trail ||
+      shown !== trail.root ||
+      view.tab !== "map" ||
+      view.place !== "trail" ||
+      chapter?.kind !== "open" ||
+      chapter.chapter.id !== trail.chapter
+    )
+      return false;
+    const next = document.createElement("template");
+    next.innerHTML = markup;
+    const card = next.content.querySelector(".wm-card");
+    const old = layer.querySelector(".wm-card");
+    if (!card || !old) return false;
+    old.replaceWith(card);
+    const id =
+      next.content
+        .querySelector("[data-wm-stop].is-picked")
+        ?.getAttribute("data-wm-stop") ?? "";
+    trail.pick(id);
+    return true;
+  }
+  function mountShownTrail() {
+    const root = layer.querySelector<HTMLElement>(".wt-view");
+    const status = picked()?.status;
+    if (!root || status?.kind !== "open") return;
+    const stops = trailStops(status.chapter, status.state);
+    trail = mountTrail(root, {
+      chapter: status.chapter.id,
+      stops,
+      picked:
+        root
+          .querySelector("[data-wm-stop].is-picked")
+          ?.getAttribute("data-wm-stop") ?? null,
+      token: nextStop(stops),
+    });
   }
   const picked = () => cards.find((c) => c.region.order === view.region);
   const stopsOfPicked = () => {
@@ -124,6 +186,7 @@ export function openWorldMap(
   const close = (to?: WorldLeave) => {
     if (!isOpen) return;
     isOpen = false;
+    trail?.destroy();
     document.removeEventListener("keydown", onKey, true);
     if (reducedMotion()) layer.remove();
     else {
@@ -227,6 +290,9 @@ export function openWorldMap(
       return isOpen;
     },
     ready,
+    get trail() {
+      return trail;
+    },
   };
   current = handle;
   return handle;
