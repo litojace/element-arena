@@ -23,8 +23,10 @@ const lines: Lines<typeof story> = {
 
   "story.keeper.holding": "{title} · 버티는 중",
   "story.line.notLooking": "이제 너를 보고 있지 않아.",
-  "story.line.formsAgain":
-    "그게 그들 위로 떨어진다. 그들이 일어서자, 다시 생겨난다.",
+  "story.line.roomForOne": "Terradon: …한 명 더 들어올 자리 있다.",
+  "story.line.comingOrWhat": "Wombolder: 올 거야, 말 거야?",
+  "story.line.meteorShare": "Terradon: 음. 무겁군. 나눠 들까?",
+  "story.line.meteorSquish": "Wombolder: 원이다! 다들 꽉 붙어!",
   "story.line.scootOver": "Wombolder: 좀 비켜 봐.",
   "story.line.sitsDown": "Cragmuff가 털썩 앉는다.",
   "story.line.terradonBlocks": "Terradon: 음. 맡겨라.",

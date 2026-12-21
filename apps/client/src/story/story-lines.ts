@@ -12,7 +12,10 @@ import { t, type MessageKey } from "../i18n";
 
 const KEYS: Record<StoryLineKey, MessageKey> = {
   notLooking: "story.line.notLooking",
-  formsAgain: "story.line.formsAgain",
+  roomForOne: "story.line.roomForOne",
+  comingOrWhat: "story.line.comingOrWhat",
+  meteorShare: "story.line.meteorShare",
+  meteorSquish: "story.line.meteorSquish",
   scootOver: "story.line.scootOver",
   sitsDown: "story.line.sitsDown",
   terradonBlocks: "story.line.terradonBlocks",
