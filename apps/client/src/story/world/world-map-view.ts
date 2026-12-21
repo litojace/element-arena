@@ -130,8 +130,8 @@ function masthead(view: WorldView, leave: WorldLeave) {
 /* ------------------------------------------------------------ the world */
 
 /** A region's medallion: its Keeper's art in its colour, its note, a lock. */
-function medallion(c: RegionCard, picked: boolean) {
-  const open = c.status.kind === "open";
+/** A medallion's inside: its Keeper's art (or the finale's ?), a lock, its note. */
+function discArt(c: RegionCard, open: boolean) {
   const art = c.region.keeper
     ? `<img src="${RAID_SPLASH[c.region.keeper].thumb}" alt="" decoding="async">`
     : `<span class="wm-q">?</span>`;
@@ -142,7 +142,12 @@ function medallion(c: RegionCard, picked: boolean) {
   const note = c.region.keeper
     ? `<i class="wm-note">${esc(noteOf(c.region.order))}</i>`
     : "";
-  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="left:${c.region.at[0]}%;top:${c.region.at[1]}%;--k:${keeperColor(c)}" aria-pressed="${picked}"><span class="wm-disc">${art}${lock}${note}</span><span class="wm-name">${esc(regionName(c.region.order))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
+  return art + lock + note;
+}
+
+function medallion(c: RegionCard, picked: boolean) {
+  const open = c.status.kind === "open";
+  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="left:${c.region.at[0]}%;top:${c.region.at[1]}%;--k:${keeperColor(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(regionName(c.region.order))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
 }
 
 /** The trail from the Plaza through the regions, and the Spire in the middle. */
@@ -167,15 +172,21 @@ function worldArt(cards: readonly RegionCard[]) {
 }
 
 function worldMap(cards: readonly RegionCard[], view: WorldView) {
+  // The total only once it says more than one chapter's own count does.
+  const opened = cards.filter((c) => c.status.kind === "open").length;
   const all = allStars(cards);
-  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:${WORLD_SPIRE.foot + 6}%">${esc(t("hub.modes.spire"))}</span><span class="wm-mark" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}<div class="wm-total"><span>${esc(t("storymap.allStars"))}</span>${count(all.stars, all.most)}</div></div>`;
+  const total =
+    opened > 1
+      ? `<div class="wm-total"><span>${esc(t("storymap.allStars"))}</span>${count(all.stars, all.most)}</div>`
+      : "";
+  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:${WORLD_SPIRE.foot + 6}%">${esc(t("hub.modes.spire"))}</span><span class="wm-mark" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}${total}</div>`;
 }
 
 /** The picked region's card: its chapter, its leads, its stars, Continue. */
 function regionCardMarkup(c: RegionCard) {
   const s = c.status;
   if (s.kind !== "open")
-    return `<aside class="wm-card is-locked" style="--wm-edge:${keeperColor(c)}">${c.region.keeper ? `<small class="wm-kick">${esc(t("storymap.chapter", { n: c.region.order, element: elementName(RAID_BOSSES[c.region.keeper].element) }))}</small>` : ""}<h3 class="wm-card-title">${esc(regionName(c.region.order))}</h3><p class="wm-locked-line">${menuIcon("lock")}<span>${esc(lockedLine(c))}</span></p></aside>`;
+    return `<aside class="wm-card is-locked" style="--wm-edge:${keeperColor(c)}">${c.region.keeper ? `<small class="wm-kick">${esc(t("storymap.chapter", { n: c.region.order, element: elementName(RAID_BOSSES[c.region.keeper].element) }))}</small>` : ""}<h3 class="wm-card-title">${esc(regionName(c.region.order))}</h3><div class="wm-card-keeper"><span class="wm-disc" style="--k:${keeperColor(c)}">${discArt(c, false)}</span><p class="wm-locked-line"><span>${esc(lockedLine(c))}</span></p></div></aside>`;
   const { chapter, state } = s;
   const stops = trailStops(chapter, state);
   const next = nextStop(stops);

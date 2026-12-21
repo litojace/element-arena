@@ -166,9 +166,6 @@
   letter-spacing: 0.04em;
   text-align: center;
 }
-:root[data-ui="poster"] .wm-region.is-locked .wm-note {
-  filter: saturate(0.4) brightness(0.8);
-}
 :root[data-ui="poster"] .wm-q {
   font: 400 26px / 1 var(--font-display);
   color: var(--paper);
@@ -375,7 +372,6 @@
 :root[data-ui="poster"] .wm-next {
   display: grid;
   gap: 2px;
-  margin-top: auto;
   font: 700 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
 }
 :root[data-ui="poster"] .wm-next span {
@@ -519,8 +515,18 @@
   /* The finale's chip: no Keeper colour, a cream "?" on ink. */
   color: var(--paper);
 }
+/* Locked: the same hue as its medallion's ring (one thing, one colour),
+   dimmed by a dark inner ring, never by a filter that shifts the hue. */
 :root[data-ui="poster"] .wm-chip.is-locked {
-  filter: saturate(0.35) brightness(0.7);
+  box-shadow:
+    inset 0 0 0 5px rgba(13, 13, 15, 0.5),
+    3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+:root[data-ui="poster"] .wm-chip.is-locked[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 5px rgba(13, 13, 15, 0.5),
+    0 0 0 3px var(--paper),
+    3px 3px 0 3px rgba(0, 0, 0, 0.45);
 }
 :root[data-ui="poster"] .wm-chip[aria-pressed="true"] {
   box-shadow:
@@ -729,4 +735,23 @@
   :root[data-ui="poster"] .wm-stamp b {
     font-size: calc(30px * var(--text-scale, 1));
   }
+}
+
+/* A locked region's card: its Keeper's medallion (greyed art, its ring
+   and note in its own colour, the lock), then why it is locked; the card
+   is as tall as that, not the column. */
+:root[data-ui="poster"] .wm-card.is-locked {
+  align-self: start;
+}
+:root[data-ui="poster"] .wm-card-keeper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:root[data-ui="poster"] .wm-card-keeper .wm-disc {
+  flex: none;
+  margin: 4px 6px 6px 3px;
+}
+:root[data-ui="poster"] .wm-card-keeper .wm-disc img {
+  filter: grayscale(1) brightness(0.5);
 }

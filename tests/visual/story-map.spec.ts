@@ -151,6 +151,18 @@ for (const size of SIZES)
       );
       await snap(page, info, `story-map-${size.name}`);
       expect(await shapeProblems(page)).toEqual([]);
+      // One chapter: its stars once on its medallion and once on its card,
+      // with no "All stars" pill saying the same again.
+      await expect(page.locator(".wm-total")).toHaveCount(0);
+      // The card's rows sit together: no empty band before "Next up".
+      const band = await page.evaluate(() => {
+        const rows = document.querySelector(".wm-card .wm-rows")!;
+        const next = document.querySelector(".wm-card .wm-next")!;
+        return (
+          next.getBoundingClientRect().top - rows.getBoundingClientRect().bottom
+        );
+      });
+      expect(band).toBeLessThan(16);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
       ).toEqual([]);
@@ -165,6 +177,15 @@ for (const size of SIZES)
       await settle(page);
       await snap(page, info, `story-map-locked-${size.name}`);
       expect(await shapeProblems(page)).toEqual([]);
+      // It shows its Keeper's medallion, and is as tall as what it holds.
+      await expect(page.locator(".wm-card.is-locked .wm-disc img")).toHaveCount(
+        1,
+      );
+      const fill = await page.evaluate(() => {
+        const card = document.querySelector<HTMLElement>(".wm-card.is-locked")!;
+        return card.scrollHeight / card.parentElement!.clientHeight;
+      });
+      expect(fill).toBeLessThan(0.7);
       await page.click("[data-wm-region='1']");
 
       // Stages: the trail, the next stage picked (T4: T1–T3 are won).
@@ -192,6 +213,23 @@ for (const size of SIZES)
       // The Notebook: the chapter's spread.
       await page.click("[data-wm-tab='notebook']");
       await expect(page.locator(".wm-spread")).toBeVisible();
+      // Each chip keeps its region's own hue (rule 3): no filter on it,
+      // its fill the colour its medallion's ring wears (--k).
+      const chips = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".wm-chip")].map((c) => {
+          const probe = document.createElement("i");
+          probe.style.color = c.style.getPropertyValue("--k");
+          c.append(probe);
+          const want = getComputedStyle(probe).color;
+          probe.remove();
+          const cs = getComputedStyle(c);
+          return { filter: cs.filter, fill: cs.backgroundColor, want };
+        }),
+      );
+      for (const chip of chips) {
+        expect(chip.filter).toBe("none");
+        expect(chip.fill).toBe(chip.want);
+      }
       await settle(page);
       await snap(page, info, `story-notebook-${size.name}`);
       expect(await shapeProblems(page)).toEqual([]);
