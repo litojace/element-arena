@@ -15,7 +15,19 @@ import { GFX, type Sprite } from "../hub-art/gfx";
 import { canvas2d } from "../app/canvas2d";
 import { GH, GM, GW } from "./plaza-scene-layout";
 import { paintGroundWords } from "./plaza-ground-words";
-import { PAINTED_GROUND, PAINTED_SPRITES } from "./painted/manifest";
+import manifest from "./painted/manifest.json";
+
+/** A painted sprite: its picture and the box and anchor it is drawn in. */
+type PaintedSprite = {
+  file: string;
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+  meta?: Record<string, unknown>;
+};
+const PAINTED_GROUND: { file: string } = manifest.ground;
+const PAINTED_SPRITES: Record<string, PaintedSprite> = manifest.sprites;
 
 /** Each picture's address, by its file name (Vite fills them in). */
 const FILES = import.meta.glob<string>("./painted/*.webp", {
@@ -44,11 +56,12 @@ async function picture(file: string): Promise<HTMLImageElement | null> {
   }
 }
 
-/** A sprite made from its picture: the same box and anchor it was drawn in. */
-function fromPicture(
-  img: HTMLImageElement,
-  s: (typeof PAINTED_SPRITES)[string],
-): Sprite {
+/**
+ * A sprite made from its picture: the same box and anchor it was drawn in,
+ * on a canvas as a drawn one is (other screens read GFX sprites as
+ * canvases: the story comic's rocks).
+ */
+function fromPicture(img: HTMLImageElement, s: PaintedSprite): Sprite {
   const c = document.createElement("canvas");
   c.width = img.naturalWidth;
   c.height = img.naturalHeight;

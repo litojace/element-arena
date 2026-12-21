@@ -49,8 +49,16 @@ export const LEAVES: Record<string, Leaves> = {
 };
 
 const BARK = { lit: hex("#9c7049"), mid: hex("#74502f"), deep: hex("#4a3220") };
-const BIRCH = { lit: hex("#f6f1e4"), mid: hex("#dcd3c0"), deep: hex("#a79c86") };
-const STONE = { lit: hex("#c9c8bc"), mid: hex("#94958c"), deep: hex("#5c5d58") };
+const BIRCH = {
+  lit: hex("#f6f1e4"),
+  mid: hex("#dcd3c0"),
+  deep: hex("#a79c86"),
+};
+const STONE = {
+  lit: hex("#c9c8bc"),
+  mid: hex("#94958c"),
+  deep: hex("#5c5d58"),
+};
 const MOSS: RGB = hex("#7d9548");
 
 /** A disc of leaves: x, y and radius. */
@@ -71,6 +79,14 @@ function discs(c: Ctx, list: readonly Disc[], grow = 0) {
  * then shaded per texel as masses (the Vale's round tree, lit from the top
  * left here). `seed` keeps the clumps the same every time.
  */
+/** A sprite's box in its own units, round its anchor. */
+interface Box {
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+}
+
 function crown(
   c: Ctx,
   lobes: readonly Disc[],
@@ -78,6 +94,7 @@ function crown(
   seed: number,
   rimW: number,
   height: number,
+  within: Box,
 ) {
   const r = rng(seed * 7 + 3);
   const list: Disc[] = [];
@@ -92,6 +109,19 @@ function crown(
         lr * (0.3 + r() * 0.07),
       ]);
     }
+  }
+  // Every clump, rim and all, inside the sprite's box: one that reached
+  // past it was cut flat at the box's edge.
+  const edge = rimW + 1;
+  for (const d of list) {
+    d[0] = Math.min(
+      within.r - d[2] - edge,
+      Math.max(within.l + d[2] + edge, d[0]),
+    );
+    d[1] = Math.min(
+      within.b - d[2] - edge,
+      Math.max(within.t + d[2] + edge, d[1]),
+    );
   }
   discs(c, list, rimW);
   c.fillStyle = inkCss(0.62);
@@ -119,8 +149,16 @@ function crown(
   const grid = new Map<number, number[]>();
   const cellKey = (gx: number, gy: number) => gx * 4096 + gy;
   domes.forEach(([dx0, dy0, rad], i) => {
-    for (let gx = Math.floor((dx0 - rad) / CELL); gx <= Math.floor((dx0 + rad) / CELL); gx++)
-      for (let gy = Math.floor((dy0 - rad) / CELL); gy <= Math.floor((dy0 + rad) / CELL); gy++) {
+    for (
+      let gx = Math.floor((dx0 - rad) / CELL);
+      gx <= Math.floor((dx0 + rad) / CELL);
+      gx++
+    )
+      for (
+        let gy = Math.floor((dy0 - rad) / CELL);
+        gy <= Math.floor((dy0 + rad) / CELL);
+        gy++
+      ) {
         const k = cellKey(gx, gy);
         const at = grid.get(k);
         if (at) at.push(i);
@@ -130,7 +168,9 @@ function crown(
   const topAt = (x: number, y: number) => {
     let best = -1e9,
       k = -1;
-    for (const i of grid.get(cellKey(Math.floor(x / CELL), Math.floor(y / CELL))) ?? []) {
+    for (const i of grid.get(
+      cellKey(Math.floor(x / CELL), Math.floor(y / CELL)),
+    ) ?? []) {
       const [dx0, dy0, rad] = domes[i];
       const d2 = ((x - dx0) ** 2 + (y - dy0) ** 2) / (rad * rad);
       if (d2 >= 1) continue;
@@ -269,7 +309,12 @@ export function canopy(
     y * H + (j() - 0.5) * H * 0.05,
     r * w * (0.92 + j() * 0.16),
   ]);
-  const list = crown(c, lobes, leaves, sd, rim(2.6), H);
+  const list = crown(c, lobes, leaves, sd, rim(2.6), H, {
+    l: -(w + 24) / 2,
+    r: (w + 24) / 2,
+    t: -(H + 12),
+    b: 12,
+  });
   const r = rng(sd * 13 + 1);
   if (pal === "cherry") {
     // Blossom in sprays, white and pink, thicker on the lit side.
@@ -396,7 +441,12 @@ export function pine(c: Ctx, w: number, sd: number) {
     }
   }
   for (let k = 0; k < 4; k++)
-    tufts.push([(r() - 0.5) * 1.5, y - h * (0.97 + k * 0.012), 3.4 - k * 0.5, 0.6]);
+    tufts.push([
+      (r() - 0.5) * 1.5,
+      y - h * (0.97 + k * 0.012),
+      3.4 - k * 0.5,
+      0.6,
+    ]);
   c.fillStyle = inkCss(0.6);
   for (const [tx, ty, rad] of tufts) {
     c.beginPath();
@@ -459,7 +509,12 @@ export function bush(c: Ctx, kind: string, sd: number, w = 70) {
       [0.16, -0.6, 0.22],
     ] as const
   ).map(([x, y, r]) => [x * w, y * H + 3, r * w]);
-  const list = crown(c, lobes, leaves, sd, rim(2.2), H);
+  const list = crown(c, lobes, leaves, sd, rim(2.2), H, {
+    l: -(w + 16) / 2,
+    r: (w + 16) / 2,
+    t: -(w * 0.75 + 6),
+    b: 8,
+  });
   if (!flowering) return;
   const r = rng(sd * 17 + 5);
   const cols =
@@ -477,7 +532,13 @@ export function bush(c: Ctx, kind: string, sd: number, w = 70) {
       c.fill();
       c.fillStyle = css(col);
       c.beginPath();
-      c.arc(px + Math.cos(a) * 2.6 - 0.3, py + Math.sin(a) * 2.6 - 0.3, 1.9, 0, 7);
+      c.arc(
+        px + Math.cos(a) * 2.6 - 0.3,
+        py + Math.sin(a) * 2.6 - 0.3,
+        1.9,
+        0,
+        7,
+      );
       c.fill();
     }
     c.fillStyle = css(hex("#e8a92a"));
@@ -497,26 +558,34 @@ export function rock(c: Ctx, sd: number, w = 46) {
     pts.push([Math.cos(a) * rad, Math.sin(a) * rad * (0.95 + r() * 0.2) - 2]);
   }
   pts.push([w / 2, 0]);
-  for (let k = 1; k < 6; k++) pts.push([w / 2 - (w * k) / 6, 3 * Math.sin((k / 6) * Math.PI)]);
+  for (let k = 1; k < 6; k++)
+    pts.push([w / 2 - (w * k) / 6, 3 * Math.sin((k / 6) * Math.PI)]);
   trace(c, pts);
   c.lineWidth = rim(2) * 2;
   c.strokeStyle = inkCss(0.7);
   c.lineJoin = "round";
   c.stroke();
   trace(c, pts);
-  grain(c, { x: -w / 2 - 2, y: -w * 0.62, w: w + 4, h: w * 0.7 }, 0.5, (tx, ty) => {
-    const u = tx / (w / 2),
-      v = (ty + w * 0.22) / (w * 0.3);
-    const facet = Math.floor(
-      (u + fbm(tx / (w * 0.3), ty / (w * 0.3), sd, 2) * 0.8) * 2.4,
-    );
-    const light =
-      0.12 - u * 0.4 - v * 0.2 + (hash01(facet, sd) - 0.5) * 0.28;
-    let col = light > 0 ? mix(STONE.mid, STONE.lit, clamp01(light * 1.6)) : mix(STONE.mid, STONE.deep, clamp01(-light * 1.4));
-    col = tone(col, (fbm(tx / 1.6, ty / 1.6, sd + 4, 2) - 0.5) * 0.22);
-    // Lichen and moss on the top, where rain sits.
-    if (v < -0.55 + fbm(tx / 6, 0, sd + 8, 2) * 0.5 && u < 0.4)
-      col = mix(col, MOSS, 0.5);
-    return [...col, 255] as RGBA;
-  });
+  grain(
+    c,
+    { x: -w / 2 - 2, y: -w * 0.62, w: w + 4, h: w * 0.7 },
+    0.5,
+    (tx, ty) => {
+      const u = tx / (w / 2),
+        v = (ty + w * 0.22) / (w * 0.3);
+      const facet = Math.floor(
+        (u + fbm(tx / (w * 0.3), ty / (w * 0.3), sd, 2) * 0.8) * 2.4,
+      );
+      const light = 0.12 - u * 0.4 - v * 0.2 + (hash01(facet, sd) - 0.5) * 0.28;
+      let col =
+        light > 0
+          ? mix(STONE.mid, STONE.lit, clamp01(light * 1.6))
+          : mix(STONE.mid, STONE.deep, clamp01(-light * 1.4));
+      col = tone(col, (fbm(tx / 1.6, ty / 1.6, sd + 4, 2) - 0.5) * 0.22);
+      // Lichen and moss on the top, where rain sits.
+      if (v < -0.55 + fbm(tx / 6, 0, sd + 8, 2) * 0.5 && u < 0.4)
+        col = mix(col, MOSS, 0.5);
+      return [...col, 255] as RGBA;
+    },
+  );
 }

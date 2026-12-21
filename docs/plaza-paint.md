@@ -21,6 +21,12 @@ where it was; only the paint changed.
   way, their flowers in clusters toward the light. **Boulders** show facets,
   grain and lichen. Each keeps the box, anchor and leaf layout of the
   drawing it replaces, so it stands, sways and sorts in depth as before.
+- **The countryside** round the Plaza (the woods, the park, its
+  bandstand and hedges) is repainted the same way: its pictures go
+  through GFX's cache too (`plaza-surround-art.ts`, keys `park:*`).
+- **The fishing dock** is baked once (it was nine fills a frame,
+  `plaza-fishing.ts` `dockSprite`) and painted plank by plank, with
+  grain and knots (`paint/props.ts` `dock`).
 - **Props** get the dens' finish (`bakeMarkups` in
   `lobby-dens/paint-kit.ts`). That covers the lamps, benches, the
   fountain's stone, the flower arches, the stage's rig, houses, the dock's
@@ -34,7 +40,8 @@ where it was; only the paint changed.
 - **Words on the ground** (the track's name, the pitch's ads) are drawn over
   the painted picture in the player's language (`plaza-ground-words.ts`).
   Sprites with words on them (the photo and Story signs, the chalkboard,
-  the food truck, the LED wall) stay drawn, so every language reads.
+  the food truck, the LED wall) stay drawn, so every language reads, as
+  do the pond's koi (their colours are picked on the visit).
 - **Day and night** work as before: the picture is the day, and the night,
   the golden hour, the lamps and the bulbs are laid over it live.
 - **What moves** is drawn every frame as before: water, ripples, sway,
@@ -62,13 +69,15 @@ page cost a phone seconds).
   1. Opens the Plaza in the visual harness, with its painted pictures held
      back so every sprite is baked from its drawing.
   2. Walks the camera over the whole map, by day and by night.
-  3. Runs `plaza/paint/build.ts` in the page, which repaints every sprite in
+  3. Runs `plaza/paint/build.ts` in the page. It paints the ground once as
+     drawn, so every sprite the ground bakes in is in the cache, then
+     repaints every sprite in
      GFX's cache (greenery from scratch, `paint/greenery.ts`, and props as
      drawn, `paint/props.ts`). It then paints the ground (`paintBg` in
      `plaza-ground-paint.ts`, with `paint/ground.ts`) with the new sprites
      baked into it.
   4. Saves each picture as WebP in `plaza/painted/` (named `plaza-*.webp`,
-     which the service worker caches by name), with `manifest.ts`: which
+     which the service worker caches by name), with `manifest.json`: which
      picture is which sprite, by its GFX key, with its box and anchor.
 - **After changing** a painter, a drawing it repaints or a brush it borrows
   (`scripts/plaza-paint/inputs.mjs` lists them), run the script and commit
@@ -82,7 +91,22 @@ page cost a phone seconds).
   the picture instead of drawing it. The ground canvas is filled from the
   ground's picture, then the words go on. A picture that can't load leaves
   its sprite drawn as before, and the ground plain grass under its words.
-- **What it costs:** about 2 MB of pictures (the ground is 3300 × 2300, at
-  one pixel per world px as before). The game's own work to put the ground
-  together falls from painting it (tens of thousands of shapes) to one
-  picture drawn and its words.
+- **What it costs:** 270 pictures, about 4.1 MB (the ground is 3300 ×
+  2300, at one pixel per world px as before; the sprites at 2x, as they
+  were drawn). The game's own work to put the ground together falls from
+  painting it (tens of thousands of shapes) to one picture and its words.
+  Measured 21 Dec in the visual harness, 844×390, CPU slowed 4×, tap on
+  the Plaza tab to its cover gone, three runs each with other tests
+  running beside them: main 10.5, 11.1, 11.3 s; painted 9.1, 9.0, 9.1 s.
+  A painted sprite is a canvas made from its picture, as a drawn one was,
+  so memory in the Plaza is about the same as before.
+
+## One layout change
+
+The owner asked (21 Dec) for the pine beside the pitch's right goal to
+stand further from it ("Có cây thông đang bị quá sát với khung thành bên
+phải"). It moved from (2655, 920), beside the goal's mouth, to (2682, 1060),
+below the goal and clear of the floodlight's pole (`PLAZA_TREES` in
+`packages/shared/src/plaza.ts`). Its collision circle moves with it. That
+strip lies in the pitch's margin, where no bush, rock or decor is placed, so
+none of them moved: the scattered layout is byte for byte main's.

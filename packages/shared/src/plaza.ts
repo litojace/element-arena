@@ -407,7 +407,10 @@ export const PLAZA_TREES: readonly { x: number; y: number; kind: string }[] = (
     [2600, 1560, "autumn"],
     [930, 1180, "apple"],
     [1810, 1240, "orange"],
-    [2655, 920, "pine"],
+    // South of the right goal, not beside its mouth (owner, 21 Dec: the
+    // pine stood too close to it), and its boughs clear of the floodlight
+    // pole at (2610, 1180).
+    [2682, 1060, "pine"],
     [60, 330, "lime"],
   ] as const
 ).map(([x, y, kind]) => ({ x, y, kind }));

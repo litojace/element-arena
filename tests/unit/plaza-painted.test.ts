@@ -5,10 +5,10 @@ import {
   PLAZA_DIR,
   inputsHash,
 } from "../../scripts/plaza-paint/inputs.mjs";
-import {
-  PAINTED_GROUND,
-  PAINTED_SPRITES,
-} from "../../apps/client/src/plaza/painted/manifest";
+import manifest from "../../apps/client/src/plaza/painted/manifest.json";
+
+const PAINTED_GROUND = manifest.ground;
+const PAINTED_SPRITES: Record<string, { file: string }> = manifest.sprites;
 
 // The Plaza's ground and sprites are painted once, by scripts/plaza-paint,
 // and shipped as pictures (docs/plaza-paint.md), as the dens and the story's
@@ -44,8 +44,19 @@ describe("the Plaza's painted pictures", () => {
 
   it("paints the trees, bushes and boulders, and the props round them", () => {
     const keys = Object.keys(PAINTED_SPRITES);
-    for (const kind of ["can:", "pine:", "trunk:", "bush:", "rock:", "lamp", "bench"])
-      expect(keys.some((k) => k.startsWith(kind)), kind).toBe(true);
+    for (const kind of [
+      "can:",
+      "pine:",
+      "trunk:",
+      "bush:",
+      "rock:",
+      "lamp",
+      "bench",
+    ])
+      expect(
+        keys.some((k) => k.startsWith(kind)),
+        kind,
+      ).toBe(true);
   });
 
   it("the game never paints the Plaza itself", () => {
@@ -54,11 +65,17 @@ describe("the Plaza's painted pictures", () => {
     const importers = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const path = `${dir}/${e.name}`;
-        if (e.isDirectory()) return path === PLAZA_DIR + "paint" ? [] : importers(path);
-        if (!/\.ts$/.test(e.name) || path === PLAZA_DIR + "plaza-ground-paint.ts")
+        if (e.isDirectory())
+          return path === PLAZA_DIR + "paint" ? [] : importers(path);
+        if (
+          !/\.ts$/.test(e.name) ||
+          path === PLAZA_DIR + "plaza-ground-paint.ts"
+        )
           return [];
         const text = readFileSync(path, "utf8");
-        return /(from|import\()\s*["'][^"']*(plaza\/paint\/|plaza-ground-paint)/.test(text) ||
+        return /(from|import\()\s*["'][^"']*(plaza\/paint\/|plaza-ground-paint)/.test(
+          text,
+        ) ||
           (path.startsWith(PLAZA_DIR) &&
             /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]

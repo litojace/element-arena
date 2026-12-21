@@ -5,7 +5,6 @@
 // walked over the whole map, by day and by night, first.
 import { test } from "@playwright/test";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { format } from "prettier";
 import { openPlaza } from "../../tests/visual/helpers";
 import { PAINTED_DIR, PLAZA_DIR, inputsHash } from "./inputs.mjs";
 
@@ -61,14 +60,26 @@ test("paint the Plaza", async ({ page }) => {
   rmSync(PAINTED_DIR, { recursive: true, force: true });
   mkdirSync(PAINTED_DIR, { recursive: true });
   let total = 0;
-  for (const [name, base64] of Object.entries(made.files as Record<string, string>)) {
+  for (const [name, base64] of Object.entries(
+    made.files as Record<string, string>,
+  )) {
     const bytes = Buffer.from(base64, "base64");
     total += bytes.length;
     writeFileSync(`${PAINTED_DIR}${name}`, bytes);
   }
+  // One sprite a line: it is data, read by the game and the unit test.
+  const { ground, sprites } = made.manifest as {
+    ground: unknown;
+    sprites: Record<string, unknown>;
+  };
+  const lines = Object.entries(sprites).map(
+    ([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`,
+  );
   writeFileSync(
-    `${PAINTED_DIR}manifest.ts`,
-    await format(made.manifest, { parser: "typescript" }),
+    `${PAINTED_DIR}manifest.json`,
+    `{\n  "ground": ${JSON.stringify(ground)},\n  "sprites": {\n` +
+      lines.join(",\n") +
+      "\n  }\n}\n",
   );
   writeFileSync(
     `${PAINTED_DIR}inputs.json`,

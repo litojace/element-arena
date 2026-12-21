@@ -106,7 +106,10 @@ test("plaza whole", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   // As far out as the Plaza zooms, from four corners.
   const range = await page.evaluate(() => (window as any).__plaza.zoomRange());
-  await page.evaluate((f) => (window as any).__plaza.setZoom(f), range.min / range.base);
+  await page.evaluate(
+    (f) => (window as any).__plaza.setZoom(f),
+    range.min / range.base,
+  );
   for (const [name, [x, y]] of Object.entries({
     nw: [700, 450],
     ne: [2000, 450],

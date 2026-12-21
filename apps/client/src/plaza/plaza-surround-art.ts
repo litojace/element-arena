@@ -106,7 +106,10 @@ interface Spr {
   ax: number;
   ay: number;
 }
-const sprites = new Map<string, Spr>();
+/**
+ * Painted once each, through GFX's cache (key "park:<name>"), so the
+ * painted Plaza repaints them with the rest (plaza/paint/build.ts).
+ */
 function sprite(
   key: string,
   w: number,
@@ -115,21 +118,7 @@ function sprite(
   ay: number,
   fn: (g: Ctx) => void,
 ): Spr {
-  let s = sprites.get(key);
-  if (s) return s;
-  const R = 2,
-    c = document.createElement("canvas");
-  c.width = w * R;
-  c.height = h * R;
-  const g = c.getContext("2d")!;
-  g.scale(R, R);
-  g.translate(ax, ay);
-  g.lineJoin = "round";
-  g.lineCap = "round";
-  fn(g);
-  s = { c, w, h, ax, ay };
-  sprites.set(key, s);
-  return s;
+  return GFX.memo(`park:${key}`, () => GFX.sprite(w, h, ax, ay, fn)) as Spr;
 }
 function blitSprite(g: Ctx, s: Spr, x: number, y: number, k = 1) {
   g.drawImage(s.c, x - s.ax * k, y - s.ay * k, s.w * k, s.h * k);

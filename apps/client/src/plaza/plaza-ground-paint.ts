@@ -461,8 +461,8 @@ export function paintBg(bg: HTMLCanvasElement) {
     0,
     TRACK.cy + TRACK.ro[1],
   );
-  tg.addColorStop(0, "#e8735a");
-  tg.addColorStop(1, "#c9503c");
+  tg.addColorStop(0, "#d9735a");
+  tg.addColorStop(1, "#b5553f");
   g.fillStyle = tg;
   g.fill("evenodd");
   g.restore();
@@ -588,7 +588,7 @@ export function paintBg(bg: HTMLCanvasElement) {
     const a = ((i + (rnd() - 0.5) * 0.4) / 70) * Math.PI * 2,
       x = POND.x + Math.cos(a) * (POND.rx + 10),
       y = POND.y + Math.sin(a) * (POND.ry + 8);
-    const c = ["#c3c8d2", "#aab0bd", "#d2d6de", "#b6bbb0"][i % 4];
+    const c = ["#b9b6aa", "#a39f93", "#c9c5b8", "#aeac9c"][i % 4];
     stoneAt(g, rnd, x, y, 36 + rnd() * 6, 22 + rnd() * 4, c, a);
   }
   for (let i = 0; i < 90; i++) {

@@ -68,7 +68,8 @@ export function grassBlades(
     for (let i = 0; i < n / 2; i++) {
       const x = x0 + r() * w,
         y = y0 + r() * h;
-      const lean = (fbm(x / 300, y / 300, 26, 2) - 0.5) * 1.2 + (r() - 0.5) * 0.7;
+      const lean =
+        (fbm(x / 300, y / 300, 26, 2) - 0.5) * 1.2 + (r() - 0.5) * 0.7;
       const l = (pass ? 3.5 : 5) + r() * 5;
       const base = meadowAt(x, y);
       const col = pass
@@ -87,7 +88,13 @@ export function grassBlades(
 }
 
 /** The meadow over a rect (world px), painted per texel. */
-export function paintMeadow(c: Ctx, x0: number, y0: number, w: number, h: number) {
+export function paintMeadow(
+  c: Ctx,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+) {
   texture(c, x0, y0, w, h, 1.5, (x, y) => [...meadowAt(x, y), 255] as RGBA);
 }
 
@@ -138,17 +145,33 @@ export function weatherSquare(
 ) {
   c.save();
   c.beginPath();
-  c.ellipse(sq.x, sq.y, sq.rx + 10, sq.ry + 10 * (sq.ry / sq.rx), 0, 0, Math.PI * 2);
+  c.ellipse(
+    sq.x,
+    sq.y,
+    sq.rx + 10,
+    sq.ry + 10 * (sq.ry / sq.rx),
+    0,
+    0,
+    Math.PI * 2,
+  );
   c.clip();
-  texture(c, sq.x - sq.rx - 12, sq.y - sq.ry - 12, sq.rx * 2 + 24, sq.ry * 2 + 24, 2, (x, y) => {
-    const edge = Math.hypot((x - sq.x) / sq.rx, (y - sq.y) / sq.ry);
-    const stain = fbm(x / 46, y / 32, 41, 3) - 0.5;
-    const out = clamp01((edge - 0.72) / 0.3);
-    const a = clamp01(stain * 1.4 + out * 0.5) * 64 + out * 18;
-    return stain > -0.05
-      ? ([118, 98, 60, a] as RGBA)
-      : ([255, 248, 230, -stain * 50] as RGBA);
-  });
+  texture(
+    c,
+    sq.x - sq.rx - 12,
+    sq.y - sq.ry - 12,
+    sq.rx * 2 + 24,
+    sq.ry * 2 + 24,
+    2,
+    (x, y) => {
+      const edge = Math.hypot((x - sq.x) / sq.rx, (y - sq.y) / sq.ry);
+      const stain = fbm(x / 46, y / 32, 41, 3) - 0.5;
+      const out = clamp01((edge - 0.72) / 0.3);
+      const a = clamp01(stain * 1.4 + out * 0.5) * 64 + out * 18;
+      return stain > -0.05
+        ? ([118, 98, 60, a] as RGBA)
+        : ([255, 248, 230, -stain * 50] as RGBA);
+    },
+  );
   // Moss and grass in the joints toward the kerb.
   for (let i = 0; i < 1400; i++) {
     const a = r() * Math.PI * 2,
@@ -158,7 +181,15 @@ export function weatherSquare(
     const col = mix(MEADOW.deep, MEADOW.fresh, r());
     c.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${0.35 + r() * 0.4})`;
     c.beginPath();
-    c.ellipse(x, y, 1 + r() * 2.2, 0.7 + r() * 1.1, a + Math.PI / 2, 0, Math.PI * 2);
+    c.ellipse(
+      x,
+      y,
+      1 + r() * 2.2,
+      0.7 + r() * 1.1,
+      a + Math.PI / 2,
+      0,
+      Math.PI * 2,
+    );
     c.fill();
   }
   c.restore();

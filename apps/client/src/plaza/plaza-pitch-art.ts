@@ -45,8 +45,14 @@ export function pitchAds(P: PitchBox) {
   const W = P.x1 - P.x0,
     n = 6,
     aw = (W - 120) / n;
-  const out: { x: number; y: number; w: number; key: string; bg: string; fg: string }[] =
-    [];
+  const out: {
+    x: number;
+    y: number;
+    w: number;
+    key: string;
+    bg: string;
+    fg: string;
+  }[] = [];
   for (const [y, flip] of [
     [P.y0 - 13, 0],
     [P.y1 + 13, 1],
@@ -91,7 +97,7 @@ export function paintPitch(
   g.beginPath();
   g.roundRect(P.x0 - 34, P.y0 - 30, W + 68, H + 60, 18);
   g.fill();
-  g.fillStyle = "#3f9440";
+  g.fillStyle = "#4b8a3c";
   g.beginPath();
   g.roundRect(P.x0 - 28, P.y0 - 24, W + 56, H + 48, 16);
   g.fill();
@@ -119,7 +125,7 @@ export function paintPitch(
   g.clip();
   const N = 12;
   for (let i = 0; i < N; i++) {
-    g.fillStyle = i % 2 ? "#64c454" : "#49a43f";
+    g.fillStyle = i % 2 ? "#6fa64f" : "#558f40";
     g.fillRect(P.x0 + (i * W) / N, P.y0, W / N + 1, H);
   }
   // Fainter stripes the other way, for the chequer.

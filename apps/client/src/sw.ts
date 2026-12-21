@@ -117,8 +117,9 @@ self.addEventListener("activate", (event) => {
           names
             .filter(
               (name) =>
-                /^arena-(chunks|art|startup-art|dens|plaza|music)-/.test(name) &&
-                !current.has(name),
+                /^arena-(chunks|art|startup-art|dens|plaza|music)-/.test(
+                  name,
+                ) && !current.has(name),
             )
             .map((name) => caches.delete(name)),
         ),

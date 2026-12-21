@@ -13,13 +13,13 @@
  *    into it now painted too), without its words.
  *
  * It returns each picture as base64 WebP by file name, and the manifest
- * (painted/manifest.ts) that says which picture is which sprite.
+ * (painted/manifest.json) that says which picture is which sprite.
  */
 import { GFX, type Sprite } from "../../hub-art/gfx";
 import { paintBg } from "../plaza-ground-paint";
 import { GH, GW } from "../plaza-scene-layout";
 import { bush, canopy, pine, rock, trunk } from "./greenery";
-import { repaintProp } from "./props";
+import { dock, repaintProp } from "./props";
 
 /** Canvases that ever had words drawn on them (set by the paint script). */
 declare global {
@@ -30,9 +30,11 @@ declare global {
 
 /**
  * Keys never painted: art that changes while you watch, or is made for one
- * moment (a score, a fish on the line, a title over a head).
+ * moment (a score, a fish on the line, a title over a head), or comes in
+ * a colour picked on the visit (the pond's koi).
  */
-const STAYS_DRAWN = /^(score|potd|title|fish|gift|orb|word|icon|led-glass|led-shade)/i;
+const STAYS_DRAWN =
+  /^(score|potd|title|fish|koi|gift|orb|word|icon|led-glass|led-shade)/i;
 
 const isSprite = (v: unknown): v is Sprite =>
   !!v &&
@@ -56,6 +58,8 @@ function greenery(key: string): ((g: CanvasRenderingContext2D) => void) | null {
       return (g) => bush(g, a[0], n(1), n(2));
     case "rock":
       return (g) => rock(g, n(0), n(1));
+    case "dock":
+      return (g) => dock(g, n(0), n(1));
     default:
       return null;
   }
@@ -89,6 +93,16 @@ export async function paintPlaza() {
   const makers = new Map<string, () => Sprite>();
   const taken = new Set<string>();
   const skipped: string[] = [];
+  // Paint the ground once as drawn first, so every sprite it bakes in (the
+  // countryside's trees and props, some never in the camera's walk) is in
+  // the cache to be repainted.
+  {
+    const first = document.createElement("canvas");
+    first.width = GW;
+    first.height = GH;
+    paintBg(first);
+    first.width = first.height = 0;
+  }
   const entries = GFX.cached()
     .filter((e): e is [string, Sprite] => isSprite(e[1]))
     .sort(([a], [b]) => (a < b ? -1 : 1));
@@ -126,13 +140,11 @@ export async function paintPlaza() {
   console.log("plaza-paint: the ground");
   paintBg(bg);
   files["plaza-ground.webp"] = webp(bg, 0.88);
-  const manifest =
-    "// Written by scripts/plaza-paint (docs/plaza-paint.md): don't edit.\n" +
-    "// Which painted picture is which: the ground, and each sprite by its\n" +
-    "// GFX key, with the box and anchor it is drawn in.\n" +
-    `export const PAINTED_GROUND = ${JSON.stringify({ file: "plaza-ground.webp", w: GW, h: GH })} as const;\n` +
-    "export const PAINTED_SPRITES: Record<\n  string,\n  {\n    file: string;\n    w: number;\n    h: number;\n    ax: number;\n    ay: number;\n    meta?: Record<string, unknown>;\n  }\n> = " +
-    JSON.stringify(sprites, null, 2) +
-    ";\n";
+  // Which picture is which: the ground, and each sprite by its GFX key,
+  // with the box and anchor it is drawn in (painted/manifest.json).
+  const manifest = {
+    ground: { file: "plaza-ground.webp", w: GW, h: GH },
+    sprites,
+  };
   return { files, manifest, skipped };
 }
