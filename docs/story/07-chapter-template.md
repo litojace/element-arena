@@ -265,7 +265,7 @@ What makes a player want the next chapter. Five parts, each short.
    none is.
 5. **The clue.** Below.
 
-The Keeper's fear (02's page). The Keeper's fear (02's page). The chapter's one clue,
+The Keeper's fear (02's page). The chapter's one clue,
 word for word in English and Vietnamese, and who says it. From chapter 4:
 what the party believes about the wrong note by the end of this chapter,
 who wants to fight it, and the Plaza change the player sees after (02,
@@ -273,6 +273,22 @@ who wants to fight it, and the Plaza change the player sees after (02,
 wrong note green, new, newborn, young, a baby, a seed or a sprout, and
 never color its lettering green. Hindsight clues stay small and are
 never pointed at.
+
+From the story review "The Eighth Note" (21 Dec), for every chapter:
+
+- **A clue says what isn't, not where.** Where the wrong note is is said
+  once, in chapter 6 ("…Under where you started."); no other chapter
+  names the place, in a clue, a caption or a drawing.
+- **A line is said once.** A catchphrase used in a fight is not used again
+  in that chapter's comic ("Scoot over." is chapter 1's, in the fight).
+- **Each ending has its own shape.** Not every Keeper's quiet beat is a
+  hug or a sit: chapter 6 ends with a Keeper going back up, chapter 7 with
+  two who never make up and ring anyway.
+- **From chapter 4, the hunted.** One beat a chapter the player sees and
+  the party doesn't: a small cream **mm~** that goes quiet when the party
+  arrives (02, "The hunt").
+- **A "Previously" panel** opens every chapter after the first (02, "The
+  shape every chapter shares").
 
 ### 10. The comic, panel by panel
 

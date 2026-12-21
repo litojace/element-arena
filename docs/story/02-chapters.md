@@ -133,6 +133,15 @@ finishes it: **DO!** (vi: **ĐÔ!**). The review (point 13) is right that
 how the note is written in Vietnamese music. The owner reads Vietnamese
 and can overrule it.
 
+**"Previously"** (the story review "The Eighth Note", 21 Dec). Every
+chapter after the first opens on one panel before its first stage: the
+last chapter's cliffhanger frame, still, with a caption in the narrator's
+voice saying what happened and what is open, at most 80 characters (for
+chapter 2: "Last time: a mountain sat down. Then the well filled with the
+sea."; vi: "Lần trước: một ngọn núi ngồi xuống. Rồi giếng đầy nước biển.").
+It is skippable like any panel, and the Notebook's "Clues" page keeps the
+rest.
+
 **The Plaza changes, and then it worries.** After each chapter the Plaza's
 fountain gets that Keeper's jet back in its color, and a traveller from
 the region turns up among the townsfolk. From chapter 4 the wobble reaches
@@ -221,7 +230,20 @@ and each has its own fear (not every one thinks "I'm the wrong note"):
 Cragmuff holds the mountain still; Tidelotl blames the party ("You lot and
 your tussling shook my sea"); Inkpurr can't tell which copy is itself.
 Each chapter's clue says only that the trouble is **not this Keeper**,
-and points down.
+and points nowhere: where it is waits for chapter 6, and is said there
+once (the story review "The Eighth Note", point 2: chapter 1 used to say
+"under", and chapters 6 and 7 said it again, so the player knew the
+place six chapters early and heard it three times).
+
+**One Keeper is half right** (the review's point 4): Tidelotl. "You lot
+and your tussling shook my sea" is wrong about the sea and right about
+the tussling: every tussle rings in the Spire and leaves an Echo, and the
+more the Hum wobbles, the more of them shake loose. Chapter 2 shows it
+once, after T5: the party's tussle on the flats pops one Echo and shakes
+two more loose, and Tidelotl says "See?" (vi: "Thấy chưa?"). Nobody
+answers. The finale's stage 3 pays it: the Echoes that come for Fawnfare
+are the ones the whole season of tussling shook loose. So the player
+can't just follow whoever spoke last: the loudest Keeper had a point.
 
 **Chapter 4, the turn.** Snoozaku has eaten a dream that is nobody's:
 loud, wrong, and it hid when it was chewed. The party decides, reasonably,
@@ -241,18 +263,33 @@ time; it doesn't fix the Hum:
 | chapter 6 | The Spire on the world map flickers; the finale's region shows a "?" in no Keeper's color   |
 | chapter 7 | The fountain stops for a beat each minute, and the Plaza's townsfolk look down when it does |
 
+**The hunted** (the review's point 4: chapters 3–6 had no one pushing
+back, so the hunt itself is the antagonist). From chapter 4, each chapter
+has one beat the player sees and the party doesn't: a small cream
+**mm~** in a panel's corner that goes quiet when the party walks in
+(chapter 4, the Nest), then shorter and higher each chapter, a frightened
+hum (chapter 5, under the Shade's bench; chapter 6, inside the Wish Wall;
+chapter 7, from the tram's rails, cut off when Wombolder says "We find
+it"). Each is one lettered sound on an existing panel, no new art, and
+never green or called new. Dramatic irony is the point: the title and the
+solfège already hint at an eighth note, and the player hears it hide
+while the party sharpens its plan. The newborn's own short vignettes
+(a panel each, chapters 2–7) are planned with each chapter's comic, not
+added to chapter 1 (LEAD's plan, 21 Dec: each is a new panel in six
+languages).
+
 Each clue from chapter 4 on fits "the culprit" reading and points at a
 place, not a creature:
 
 | Ch. | The clue (one line, said once)                                                                                                                     |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Cragmuff: "It's under me. It was never me."                                                                                                        |
+| 1   | Cragmuff: "It's not me. It was never me."                                                                                                          |
 | 2   | Tidelotl: "It's not from the sea. The sea would've told me."                                                                                       |
 | 3   | Inkpurr's copies, in chorus: "Whatever it is, it hides better than us. And we're very good."                                                       |
 | 4   | Snoozaku: "A dream that's nobody's. Loud. Wrong. It hid when I chewed." The hunt starts                                                            |
 | 5   | Prismell: "I turned my light on it, darling, and it went quiet. Something that hides from a spotlight is up to no good."                           |
 | 6   | Lumiwick, who knows more than it says: "I saw where it hides. I'm not telling you. You'll snuff it." Then, at the end: "…Under where you started." |
-| 7   | Fizz: "We're the last note, and something keeps answering us. Off." Crackle: "From under the Coliseum." Auralynx: "Then that's where we go."       |
+| 7   | Fizz: "We're the last note, and something keeps answering us. Off." Crackle: "…Then we go back."                                                   |
 
 What is left for hindsight, and nothing more: Pangrove's sprout leaning
 east in chapter 1, Acorn humming one note at the dry well, Mossloth
@@ -284,7 +321,7 @@ the Twins); what is down there (ch7 → the finale).
 | #   | The question, as the player feels it          | Opens                                          | Kept alive                                            | Answered                                                                   |
 | --- | --------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------- |
 | M1  | Why has the Hum gone wrong?                   | ch1, panel 5 ("The Hum's gone wonky")          | every chapter                                         | finale: nothing was broken; the scale was one note short                   |
-| M2  | What is under the Coliseum?                   | ch1: "It's under me"; the cliffhanger's hum    | ch4's dream "nobody's"; ch6 "Under where you started" | ch7's cliffhanger points there; the finale's stage 3 shows it              |
+| M2  | Where is it coming from?                      | ch1: "It's not me"; the cliffhanger's hum      | ch4's dream "nobody's"; ch6 "Under where you started" | ch7: "…Then we go back."; the finale's stage 3 shows it                    |
 | M3  | Who is "the gardener" who fixed it last time? | ch2's cliffhanger (Terradon's bottle)          | ch2 Mossloth asleep: "Things grow."                   | finale: Mossloth planted a seed, and forgot                                |
 | M4  | What does Mystowl know?                       | ch3's cliffhanger ("Not yet.")                 | ch4's turn: it looks at its tea and says nothing      | finale: "I didn't say. You wouldn't have listened. You're listening now."  |
 | M5  | What is the wrong note?                       | ch4's turn and cliffhanger                     | ch5–7: it hides, a Keeper protects it                 | finale, stage 3: Fawnfare, terrified of the party                          |
@@ -385,8 +422,9 @@ vi: "Núi Thì Không Nhờ Ai" · Keeper: Cragmuff · full detail in
   to, and you walk in.
 - **Rise:** from "a rock in the road" to "the ground itself is humming
   wrong, and the mountain has been holding it alone".
-- **Cliffhanger** (two panels). Night. Under the Coliseum the ground hums
-  back, once, wrong; Cragmuff's ear flicks, and it says nothing. Morning:
+- **Cliffhanger** (two panels). Night. The ground hums back, once,
+  wrong (where from is not said); Cragmuff's ear flicks, and it says
+  nothing. Morning:
   Pillarfoot's well, dry for a hundred years, is full of seawater, and a
   bubble bobs in it with a royal seal: **"BY ROYAL ORDER: TUSSLERS KEEP
   OUT."** Who sent it is chapter 2's first answer.
@@ -656,8 +694,9 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
   not the heart. The Glare pulses (look away, as the raid teaches): face
   it while you hold the beam and you drop it. You are the last link and
   the one who has to keep time; Halcyra and Lumoth hold the first two.
-  Lost if the beam breaks before it reaches the wall (Halcyra: "Darling.
-  Again, with feeling."). When it lands, Prismell's light goes out of the
+  Lost if the beam breaks before it reaches the wall (Halcyra: "Missed.
+  Aim, breathe, again."; "darling" is Prismell's word, 01-world-bible.md,
+  "Voices"). When it lands, Prismell's light goes out of the
   beam and into the glass, and the rainbow across the wall is gray, and
   everybody loves it. The comic turns to full color for one page, and the
   color is gray.
@@ -695,10 +734,14 @@ vi: "Xuống Đây Đi" · Keeper: Lumiwick
 - **Arc.** Cindrake wants to fight the sky, and then the wrong note,
   whatever it is. Pyranda, who "hides in its fluffy tail when caught",
   knows hiding when it sees it: "You're not smug. I hide in my tail. You
-  hide in the sky." The quiet beat: Lumiwick, landed, very small without
+  hide in the sky." The quiet beat is not a hug (the review's point 4: the
+  endings were all a hug or a sit): Lumiwick, landed, very small without
   the altitude: "…It didn't go out." Pyranda: "No. And look, you can go
-  back up. We'll hold the string." Then, to the player, not to Cindrake:
-  "…Under where you started."
+  back up. We'll hold the string." It goes back up, on the festival's
+  strings, which the whole village holds, and every cold lantern on the
+  slope lights from it. The chapter ends with a Keeper leaving, on
+  purpose. Before it rises, to the player, not to Cindrake: "…Under where
+  you started."
 - **Stages.**
 
 | #   | Stage                       | Kind   | Rule                                                           | Court                    |
@@ -724,9 +767,10 @@ vi: "Xuống Đây Đi" · Keeper: Lumiwick
   the third. Hold them through the ember rain, each of you on your own. Any
   ring empty for three seconds and the braziers gutter (Cindrake: "Again.
   I'm not even warm yet."). Lumiwick comes down slowly, of its own accord,
-  and nobody strikes the open heart. It lands in Pyranda's tail.
-- **Moment:** Lumiwick comes down of its own accord, slowly, and lands in
-  Pyranda's tail.
+  and nobody strikes the open heart. It lands in Pyranda's tail, for a
+  breath, and then asks to go back up.
+- **Moment:** Lumiwick comes down of its own accord, and then the village
+  sends it back up on its strings, every lantern lit from it.
 - **Rise:** a Keeper knows where the wrong note is and won't help you
   snuff it: for the first time, the hunt looks less right.
 - **Cliffhanger.** Lumiwick tells the player alone: "…Under where you
@@ -759,8 +803,11 @@ Keepers: the Storm Twins
   They pull opposite ways on the ribbon and neither will let go, in case
   it snaps. Coilemur, whose whole kit is not letting go, watches and goes
   quiet. The quiet beat: the ribbon slack at last. "We weren't pulling
-  apart. We were both pulling toward the next note." Coilemur lets Voltkit
-  off its tail. Voltkit stays where it is.
+  apart. We were both pulling toward the next note." Then they go straight
+  back to bickering, about who rang first, and the note holds anyway: the
+  one ending that doesn't make up, because it doesn't need to (the
+  review's point 4). Coilemur lets Voltkit off its tail. Voltkit stays
+  where it is.
 - **Stages.**
 
 | #   | Stage                 | Kind   | Rule                                                                                           | Court                    |
@@ -793,8 +840,8 @@ chapter has one duel (T1).
   together, once.
 - **Rise:** seven notes back, and the scale still doesn't finish.
 - **Cliffhanger.** TI rings and hangs. Silence where the next note should
-  be. Then, from far below the Coliseum, an answer, off. Crackle: "From
-  under the Coliseum." Cindrake is already walking. The world map's Spire
+  be. Then, from far below, an answer, off. Crackle, who remembers
+  Lumiwick's words: "…Then we go back." Cindrake is already walking. The world map's Spire
   flickers, and the Vale's medallion lights in no Keeper's color. What is
   down there is the finale.
 - **Side quests** (sketch): find the tram driver (stuck to the tram);
@@ -824,22 +871,38 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
      to the wrong note.
   3. **Shh** (waves, **protect**). The comic before it is the reveal:
      Fawnfare, hooves over its mouth, humming, terrified of the party that
-     came to silence it. Then the Echoes the whole season of tussling shook
-     loose come for the humming. Keep it safe. It follows you.
+     came to silence it. **The hunters say they were wrong** (the review's
+     point 4), out loud, the player included: Wombolder, who said "We find
+     it" in chapter 4: "…We were wrong. Loudly, too." Tidefin: "All of
+     us." Then your reply, one choice only: "▸ I was wrong." Then the
+     Echoes the whole season of tussling shook loose come for the humming
+     (Tidelotl was half right). Keep it safe. It follows you.
   4. **The Octave** (a medley, under a minute). The seven Keepers arrive
      together and each plays its note once, fast, in order: a Shared Meteor
      you stand under, a bubble you pop, a lantern you catch, a rune you
      step, a beam you pass, a ring you hold, a beat you hit. About seven
      seconds each, Fawnfare humming the beat; a miss replays that note
      only. Seven moves the player has learned, each now in the same song.
-  5. **First Tussle.** Fawnfare against you, one on one. It has one move, a
-     headbutt that does 1 damage. You cannot lose. The stage ends when it
-     lands one. Terradon: "Same note as mine. Higher. That's what a seed
+  5. **First Tussle.** The comic before it turns the story back on the
+     player (the review's point 1): Fawnfare trots up to you, and
+     Wombolder opens its mouth to say what it said to you on the road in
+     chapter 1, and stops, and looks at you. Your reply has one choice:
+     "▸ You're new. New ones get a tussle. It's manners." (word for word
+     `story.ch1.opening.newOnes`, the first line the player ever heard).
+     Fawnfare against you, one on one. It has one move, a headbutt that
+     does 1 damage. You cannot lose, and it cannot fall: at 1 health it
+     sits down dizzy and laughs. The stage ends when it lands one. Terradon: "Same note as mine. Higher. That's what a seed
      does to a mountain." **DO!** (vi: **ĐÔ!**)
 - **First Tussle's stars** (review point 14), none can be failed: ★ clear
-  it; ★★ let it land within ten seconds; ★★★ don't hit it once. The finale
-  keeps fifteen stars and the story its 225.
-- **Moment:** a baby's 1-damage headbutt lands, and you let it.
+  it; ★★ let it land within ten seconds; ★★★ bump back: land a basic
+  attack on it within half a second of its headbutt, a hello both ways.
+  The third star is about how you touch it, not whether (the review "The
+  Eighth Note": "don't hit it" fought the premise that you only hear a note
+  by bumping into it). The server counts it: a basic hit on Fawnfare and
+  its headbutt landing, by time. The finale keeps fifteen stars and the
+  story its 225.
+- **Moment:** a baby's 1-damage headbutt lands, you bump back, and you hear
+  its note.
 - **Every question answered** (the table above, "The mystery thread");
   no cliffhanger, one door left open: one day the newborn grows up.
 - **Last pages.** Auralynx on Aura. Mossloth: "Told you it would sort

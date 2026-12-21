@@ -31,7 +31,7 @@ Wombolder into the Dig) is a panel here.
 | T1       | panels 4–5                                                           | T2   |           |
 | T2       | panel 6                                                              | T3   | S1        |
 | T3       | panels 7–8                                                           | T4   |           |
-| T4       | one panel: Coach Cocoa waves you through                             | T5   | S2        |
+| T4       | one panel: Coach Cocoa on Echoes (panel 8a)                          | T5   | S2        |
 | T5       | one panel: the canyon open                                           | T6   |           |
 | T6       | panel 9                                                              | T7   |           |
 | T7       | panel 10                                                             | T8   |           |
@@ -246,7 +246,7 @@ ultimate, rockfall, Crown Hill.
 | T3    | Echoes in the Columns   | waves  | the Spire's zone 1 court | Three waves of Echoes (1, 2, 3), in the Spire's roles: front-liner, caster, skirmisher (Easy)                                                        | none                                                                                  | Never go down                                    | Clear the last wave in under 25 s                           |
 | T4    | Old Hands               | teams  | Sandstorm Canyon         | You and Terradon against Echoes of Wombolder and Pangrove (Easy), first to two rounds                                                                | an ally                                                                               | Terradon never goes down                         | Win a round in which you and Terradon both land an ultimate |
 | T5    | Rockfall Run (lesson)   | teams  | Sandstorm Canyon         | You and Pangrove against Echoes of Terradon and Wombolder (Normal), first to two rounds, while rocks fall                                            | **Rockfall:** Meteor Mayhem's rule (a rock every 3.2 s, shown 1.3 s before it lands)  | Be hit by at most one rock                       | Rocks land on the Echoes three times                        |
-| T6    | Plan C                  | duel   | Crystal Hollow           | Wombolder (Normal), first to three rounds                                                                                                            | none                                                                                  | Win a round losing under 30% health              | Win as Terradon, Wombolder or Pangrove                      |
+| T6    | Plan C                  | duel   | Crystal Hollow           | Wombolder (Normal), first to three rounds                                                                                                            | none                                                                                  | Win a round after falling under 30% health       | Win as Terradon, Wombolder or Pangrove                      |
 | T7    | Knock                   | ffa    | the Spire's zone 1 court | You and two Echoes (Normal), each after the ring round the pillar                                                                                    | **Crown Hill** (`crown`: hold the centre circle alone for 12 s to win the round)      | Win every round on the circle, none by knockouts | Finish in under 1:20                                        |
 | T8    | A Mountain Doesn't Ask  | keeper | Raid Coliseum            | Cragmuff, with Wombolder and Terradon beside you, then "Hold the Mountain" (below)                                                                   | the raid, `story` variant                                                             | Nobody goes down, allies included                | Bait its charge into three pillars                          |
 | S1    | The Pillar That Hums    | waves  | the Spire's zone 1 court | Four waves drawn by the mended pillar's ring (1, 1, 2, 2 Echoes: Easy, Easy, then Normal)                                                            | none                                                                                  | Never go down                                    | Clear every wave in under 30 s                              |
@@ -320,6 +320,19 @@ story stage:
   Meteor**, the gold circle whose damage "is split between everyone
   standing in it". The allies run to you for it every time. This is the
   set-up.
+- **The first Shared Meteor lands on Terradon, while you watch** (the
+  story review "The Eighth Note", point 3: the mechanic is a story beat
+  before it is a rule). The stage's first gold circle always marks
+  Terradon, and Terradon says so: "Terradon: Mm. Heavy. Share?" (vi:
+  "Terradon: Ừm. Nặng ghê. Chia nhau hông?"). Wombolder runs in; the
+  player sees two pips, then their own if they join. After that the raid
+  picks its targets as it does.
+- **Each time the meteor comes back, a line that grows** (one per raid
+  chapter, on the chapter's first Shared Meteor): chapter 2, "Wombolder:
+  Circle! Everybody squish!" (vi: "Wombolder: Vòng tròn! Chen vô hết!");
+  chapter 3, "Terradon: …Always room." (vi: "Terradon: …Lúc nào cũng còn
+  chỗ."). Chapter 1's is Terradon's "Share?" above. By the phase, the
+  player has heard the allies make room three times.
 
 **The story phase** starts when Cragmuff's health reaches 5% (damage stops
 there, as it stops at each chapter's line in the raid).
@@ -332,7 +345,8 @@ there, as it stops at each chapter's line in the raid).
    its pips over it: **on Cragmuff**. One pip is lit (Cragmuff's own). It
    takes eight seconds to fall, longer than any before.
 3. **Two seconds in,** Wombolder walks into the circle and sits down
-   against the wall. "Scoot over." Two pips. **Four seconds in,** Terradon,
+   against the wall. "Scoot over." (the chapter's one "Scoot over": panel
+   13 has none). Two pips. **Four seconds in,** Terradon,
    slowly. Three pips.
 4. **The fourth pip is yours.** Nothing says so. Walk in.
 5. **It lands.** Split four ways, it is a small hit on each, and nobody
@@ -341,9 +355,15 @@ there, as it stops at each chapter's line in the raid).
    stage is cleared.
 
 If you don't walk in: it lands on the three of them. They stagger and
-stand, and the circle forms again. The second time the allies look at you.
-The third time the game's own green "go here" arrow (the raid's
-way-out arrow, `--tx-ok`) points at the circle. You can't be hurt while
+stand, and the circle forms again, and the allies nudge you in their own
+voices, never a narrator (the review's point 3; the narrated "It lands on
+them. They stand, and it forms again." is gone). The first time Terradon:
+"…Room for one more." (vi: "…Còn chỗ cho một đứa nữa nè."); the second
+time the allies look at you, and Wombolder: "You coming or what?" (vi:
+"Bạn có vô hông dị?"). Only after both have been said, from the third
+time, the game's own green "go here" arrow (the raid's way-out arrow,
+`--tx-ok`) points at the circle, for a player who doesn't read the
+bubbles: the phase can't be lost, so it must always show the way out. You can't be hurt while
 you stand outside and the stage can't be lost here: the beat is waiting
 for you, however long you take.
 
@@ -374,9 +394,11 @@ in and out").
 - **Cragmuff's fear:** that the mountain will shake apart if it lets go. It
   doesn't think it is the wrong note; it thinks it is the only thing
   holding the ground still.
-- **The clue,** said once, by Cragmuff (panel 14): "It's under me. It was
-  never me." (vi: "Nó ở dưới chân ta. Chưa bao giờ là ta."). It points
-  down and nowhere else. Nobody follows it up yet: the hunt starts in
+- **The clue,** said once, by Cragmuff (panel 14): "It's not me. It was
+  never me." (vi: "Không phải ta. Chưa bao giờ là ta."). It says only that
+  Cragmuff isn't the cause, not where the cause is: "under" waits for
+  chapter 6, where Lumiwick says it once (the story review "The Eighth
+  Note", point 2). Nobody follows it up yet: the hunt starts in
   chapter 4 ([02-chapters.md](02-chapters.md), "The hunt").
 - **Left for hindsight, never pointed at:** Pangrove's sprout leaning east
   (panel 7), Acorn's one note at the dry well (panel 8), the small _mm~_ in
@@ -387,18 +409,19 @@ in and out").
   takes up a bench. Nothing worries yet.
 - **Questions opened** ([02-chapters.md](02-chapters.md), "The mystery
   thread"): M1, why the Hum has gone wrong (panel 5: "The Hum's gone
-  wonky"); M2, what is under the Coliseum (panel 14, "It's under me", and
-  panel 16, the ground humming back); M7, Acorn's one note (panel 8, never
+  wonky"); M2, where it is coming from (panel 14, "It's not me", and
+  panel 17, the ground humming back); M7, Acorn's one note (panel 8, never
   asked aloud). **Answered:** none; this is the first chapter.
 - **The moment:** the last gold circle forms on Cragmuff, nothing tells
   you to, and you walk in ("Hold the Mountain", step 4).
 - **The rise:** at the start, a rock in the road; at the end, the ground
   itself is humming wrong, and a mountain has been holding it alone.
-- **The cliffhanger:** panels 16 and 17. The ground under the Coliseum
-  hums back, and Pillarfoot's dry well fills with seawater with a royal
-  order in it: "BY ROYAL ORDER: TUSSLERS KEEP OUT." Who is "royal" is
-  chapter 2's first answer (Tidelotl, who blames the tusslers). Then the
-  next-chapter card, with chapter 2's release date when one is set.
+- **The cliffhanger:** panels 16 and 17. Pillarfoot's dry well fills
+  with seawater with a royal order in it: "BY ROYAL ORDER: TUSSLERS KEEP
+  OUT." Who is "royal" is chapter 2's first answer (Tidelotl, who blames
+  the tusslers). That night the ground hums back (where from is not said).
+  Then the next-chapter card, with chapter 2's release date when one is
+  set.
 
 ## Sample panels
 
@@ -443,12 +466,15 @@ Middle: the road running east between pale grass and two pines, and a
 round boulder lying right across it. Near: a tuft of grass and a pebble,
 bottom left, framing the shot. You, small, center left, idle, facing the
 boulder. Warm low sun from behind you, long shadows pointing east.
-Motion: camera pans slowly right along the road from you to the boulder
-(4 s, easing out); the far layer barely moves, the near one slides most.
-1.5 s: you blink. 2.5 s: lettered **hmmMMmm~** rises from under the road,
-wobbly, and fades. Shake: none. Sound: a low, slightly flat hum; a breeze.
-EN: _Caption:_ Stonewool Vale. The road east is shut. By a rock.
-VI: _Chú thích:_ Thung Lũng Len Đá. Đường về phía đông bị chặn. Bởi một cục đá.
+Motion: a cold open (the story review "The Eighth Note", point 5): the
+Vale is off-key before anyone says a word. 0.3 s: lettered **hmmMMmm~**
+rises from under the road, wobbly, and fades; the camera pans slowly
+right along the road from you to the boulder (4 s, easing out); the far
+layer barely moves, the near one slides most. 1.5 s: you blink. 2.2 s:
+the caption, which also says why you came. Shake: none. Sound: a low,
+slightly flat hum first; a breeze.
+EN: _Caption:_ Stonewool Vale. You came for the Coliseum. The road's shut. By a rock.
+VI: _Chú thích:_ Thung Lũng Len Đá. Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá.
 
 #### Panel 2 · close · eye level · 3 s
 
@@ -483,10 +509,11 @@ VI: **Wombolder:** Tui đào nguyên cái hầm để chào bạn. Chào. † <b
 #### Panel 3a · your reply · medium, over your shoulder · waits
 
 Draw: from behind your shoulder, Wombolder waiting, idle, chest out.
-Motion: camera holds. The two choices fade in, one after the other, as ink
-blocks; the chosen one turns cream. Sound: none.
-EN: ▸ Bring it. <br> ▸ …Is the rock okay?
-VI: ▸ Chơi luôn. <br> ▸ …Cục đá đó có sao hông?
+Motion: camera holds. 0.3 s: Wombolder's bubble, the premise said once,
+plainly (the review's point 5). 1.2 s: the two choices fade in, one after
+the other, as ink blocks; the chosen one turns cream. Sound: none.
+EN: **Wombolder:** Can't hear your note till we bump. So. <br> ▸ Bring it. <br> ▸ …Is the rock okay?
+VI: **Wombolder:** Phải đụng nhau mới nghe được nốt của nhau. Vậy đó. <br> ▸ Chơi luôn. <br> ▸ …Cục đá đó có sao hông?
 
 #### Panel 3b · close · eye level · 2.5 s (only after "Is the rock okay?")
 
@@ -569,6 +596,21 @@ which.
 VI: _Chú thích:_ Acorn ngân nga đúng một nốt, suốt ngày. Cả làng không ai
 biết đó là nốt gì.
 
+#### Panel 8a · medium · eye level · 3 s (after T4) · Coach Cocoa
+
+Replaces "Coach Cocoa waves you through", which said nothing (the story
+review "The Eighth Note", point 5). Cocoa's Echo line was only in side
+quest 4; here it is on the main trail, where every player meets it.
+Draw: the Gladiators' Camp's practice ring, a dummy wobbling. Coach Cocoa,
+a whistle round its neck, happy mood; you beside it. Far: the canyon
+mouth.
+Motion: camera holds. 0.4 s: the dummy settles. Bubbles at 0.5 s and
+1.8 s. Sound: a whistle's short toot.
+EN: **Coach Cocoa:** Echoes? Not monsters. <br> **Coach Cocoa:** A good
+match somebody had once, still going.
+VI: **Coach Cocoa:** Echo hả? Hổng phải quái vật đâu. <br> **Coach
+Cocoa:** Là một trận vờn hay của ai đó, vẫn còn vang hoài.
+
 #### Panel 9 · medium · eye level · 4 s (after T6)
 
 Draw: Wombolder sitting, dizzy. Terradon beside it, focus mood, eyes open
@@ -616,11 +658,18 @@ VI: **Cragmuff:** Hừ. Đi chỗ khác. <br> **Wombolder:** Hông. <br>
 Draw: dust settling. Cragmuff sitting, dizzy, not meeting anyone's eye;
 its horns dimmer. Far: the north wall it braced against.
 Motion: camera holds; dust drifts down across the near layer. Bubbles at
-0.8 s and 2.4 s. Sound: pebbles trickling.
-EN: **Cragmuff:** The ground hums wrong. Under my Coliseum. <br>
-**Cragmuff:** A mountain can't be out of tune. So I held it still.
-VI: **Cragmuff:** Đất ngân sai. Ngay dưới Đấu Trường của ta. <br>
-**Cragmuff:** Núi thì không được lệch tông. Nên ta giữ cho nó yên.
+0.6 s, 1.8 s, 3.2 s and 4.6 s (5.5 s in all). Sound: pebbles trickling.
+The third bubble is the line the world bible chose as the story's voice
+(01-world-bible.md, "The tone is funny with heart"), which no panel used
+until the story review "The Eighth Note" (point 5).
+EN: **Cragmuff:** The ground hums wrong. It shakes. <br>
+**Cragmuff:** A mountain can't be out of tune. So I held it still. <br>
+**Wombolder:** So you've been holding up a whole mountain. Alone. With
+your face. <br> **Cragmuff:** …Hmph.
+VI: **Cragmuff:** Đất ngân sai. Nó rung hoài. <br>
+**Cragmuff:** Núi thì không được lệch tông. Nên ta giữ cho nó yên. <br>
+**Wombolder:** Vậy là ông đỡ nguyên một ngọn núi. Một mình. Bằng cái mặt.
+<br> **Cragmuff:** …Hừ.
 
 #### Panel 13 · wide · eye level · 6 s · the quiet panel
 
@@ -631,20 +680,23 @@ Then you. Four backs to the wall, late light.
 Motion: camera holds, wide and still. 0.5 s: Wombolder sits; 2.0 s:
 Terradon sits; 3.5 s: you sit (the rig's idle, lowered). The bubble at
 1.0 s, the caption at 4.5 s. No shake. Sound: nothing but a breeze.
-EN: **Wombolder:** Scoot over. <br> _Caption:_ Nobody said anything for a
-while. It was a good while.
-VI: **Wombolder:** Xích qua xíu. <br> _Chú thích:_ Một lúc lâu không ai
-nói gì. Một lúc lâu dễ chịu.
+No bubble: "Scoot over." is said once, in the fight, when Wombolder
+walks into the last circle ("Hold the Mountain", step 3), where it is
+the player's cue; here the sitting says it.
+EN: _Caption:_ Nobody said anything for a while. It was a good while.
+VI: _Chú thích:_ Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu.
 
 #### Panel 14 · close · high angle · 4 s
 
-Draw: Cragmuff from above, looking at the ground between its hooves; a
-thin crack in the floor there. Wombolder's grin at the edge of the frame.
-Motion: camera pushes in slowly on the crack (3 s). Bubbles at 0.5 s,
-2.0 s and 3.2 s (Wombolder's). Sound: the faintest flat hum from below.
-EN: **Cragmuff:** It's under me. It was never me. <br> **Cragmuff:** …Hmph.
+Draw: Cragmuff from above, looking at its own hooves, horns dim.
+Wombolder's grin at the edge of the frame. No crack in the floor: the
+panel says Cragmuff isn't the cause, not where the cause is (the story
+review "The Eighth Note", point 2).
+Motion: camera pushes in slowly on Cragmuff (3 s). Bubbles at 0.5 s,
+2.0 s and 3.2 s (Wombolder's). Sound: the faintest flat hum.
+EN: **Cragmuff:** It's not me. It was never me. <br> **Cragmuff:** …Hmph.
 Tell no one I sat down. <br> **Wombolder:** Telling everyone.
-VI: **Cragmuff:** Nó ở dưới chân ta. Chưa bao giờ là ta. <br>
+VI: **Cragmuff:** Không phải ta. Chưa bao giờ là ta. <br>
 **Cragmuff:** …Hừ. Cấm kể với ai là ta đã ngồi xuống. <br> **Wombolder:**
 Kể hết luôn.
 
@@ -659,25 +711,22 @@ lands; 1.0 s: out of it rings, clean and big, **DO~** (vi **ĐÔ~**), which
 holds; camera pulls out over the square (3 s) as doors open. 3.5 s: the
 caption. 4.2 s: in the corner, small and cream, **mm~**. Sound: the bonk,
 then one clean bell-like note.
-EN: _Caption:_ One note back in tune. Six to go.
-VI: _Chú thích:_ Một nốt đã chuẩn tông. Còn sáu nốt nữa.
+EN: _Caption:_ The Vale rang true. For one night.
+VI: _Chú thích:_ Thung Lũng ngân chuẩn tông. Được một đêm.
+(Not "One note back in tune. Six to go.": a progress bar, not an ending;
+the story review "The Eighth Note", point 5. "For one night" hands over
+to the cliffhanger's night.)
 
 ### The cliffhanger
 
-#### Panel 16 · wide, then extreme close · eye level · 5 s
+The two are in the day's order (the review asked for 16 and 17 to be
+reordered once panel 14 no longer says "under"): the morning's royal
+order first, the question chapter 2 answers; then that night's hum, the
+question the whole story answers, last.
 
-Draw: night inside the Coliseum, empty and blue, Cragmuff asleep against
-its wall. Then, in the same panel, its ear, close.
-Motion: camera holds on the wide (2 s), then pushes all the way in on
-Cragmuff's ear (2 s). 1.0 s: lettered, small and flat, rising from the
-floor: **hmmm…**. 3.5 s: the ear flicks. No bubble from Cragmuff. Sound: the
-flat hum from under the floor, once; then silence.
-EN: _Caption:_ That night, under the Coliseum, the ground hummed back.
-VI: _Chú thích:_ Đêm đó, dưới Đấu Trường, mặt đất ngân đáp lại.
+#### Panel 16 · medium · high angle, down at the well · 4.5 s
 
-#### Panel 17 · medium · high angle, down at the well · 4.5 s
-
-Draw: morning. Pillarfoot's dry well is full to the brim with seawater
+Draw: the same morning, later. Pillarfoot's dry well is full to the brim with seawater
 (the Vale's wells run to the sea: chapter 2 says so, and sends Terradon's
 bottle back the same way).
 A bubble bobs on it, a royal seal on it and a scroll inside. Mayor Plod
@@ -692,6 +741,19 @@ EN: _Lettered on the scroll:_ **BY ROYAL ORDER: TUSSLERS KEEP OUT.** <br>
 VI: _Chữ trên cuộn giấy:_ **THEO LỆNH HOÀNG GIA: CẤM DÂN VỜN BÉN MẢNG.**
 <br> **Mayor Plod:** Cái giếng này khô cả trăm năm rồi mà. <br>
 **Wombolder:** …Hoàng gia là ai dị?
+
+#### Panel 17 · wide, then extreme close · eye level · 5 s
+
+Draw: night inside the Coliseum, empty and blue, Cragmuff asleep against
+its wall. Then, in the same panel, its ear, close.
+Motion: camera holds on the wide (2 s), then pushes all the way in on
+Cragmuff's ear (2 s). 1.0 s: lettered, small and flat, rising from the
+floor: **hmmm…**. 3.5 s: the ear flicks. No bubble from Cragmuff. Sound: the
+flat hum from under the floor, once; then silence.
+EN: _Caption:_ That night, the ground hummed back.
+VI: _Chú thích:_ Đêm đó, mặt đất ngân đáp lại.
+(Not "under the Coliseum": where it hums from is said once, in chapter
+6; the story review "The Eighth Note", point 2.)
 
 **The next-chapter card:** chapter 2's title, Tidelotl's silhouette in its
 color, and its release date when one is set: "Chapter 2 · Tide's Out ·
@@ -711,6 +773,10 @@ music; "Đồ!" alone reads as the start of name-calling and "Đố" as a dare
 today (`AnimationState` has none), and the comic needs it for the
 champions and for Cragmuff: a `sit` pose, listed in 04-systems.md,
 section 4. Until it exists, those panels can't be drawn from the rig.
+Checked again on origin/main `dbd118b` (21 Dec, for the story review "The
+Eighth Note"): still missing. It is built before panel 12 ("Cragmuff
+sits down." as a picture) and the stage's last line can be drawn; it
+blocks the comic after T1, not the stages.
 
 Voice check against docs/localization.md: US English, "you", contractions;
 no chat abbreviations, no memes, no insult, nothing rude; slang at most
@@ -758,8 +824,10 @@ settled (02-chapters.md); everything else is a working name.
 - The three longest lines, in characters: in English, panel 9 (72), panel
   8 (66), panel 3b (65); in Vietnamese, panel 8 (75), panel 9 (72), panel 5
   (69). All under 80; panel 8 is a caption and takes the wide panel. The
-  cliffhanger's lines are shorter (the longest, panel 16's Vietnamese
-  caption, is 46).
+  cliffhanger's lines are shorter. Lines added after the story review "The
+  Eighth Note" (21 Dec), counted by script: panel 1's caption 70 (vi 72),
+  panel 12's "whole mountain" 66 (vi 58), panel 3a's premise 38 (vi 50),
+  panel 8a's 44 (vi 49), panel 15's caption 34 (vi 41); all under 80.
 - Puns to carry by meaning: "Plan C" (every plan is the same plan), "the
   Undefeated Rump", "bonk". Wombolder's "tui" and Terradon's "nhóc"/"con"
   have no word-for-word match: give each speaker its own register (a
@@ -796,6 +864,29 @@ title **Perfect Pitch** and the frame **Encore**
 
 XP rose in the second pass (the review's point 15: a story stage paid less
 XP a minute than a lost PvP match); coins are unchanged.
+
+## The story review "The Eighth Note" (21 Dec)
+
+Account 1's review (issue #320, comment 7899637749), taken as LEAD planned
+it (7899812281). Done in this file: the cold open and why you came (panel
+1); the premise said once (panel 3a); "Scoot over." once, in the fight
+(panel 13 has none); "It's not me" (panel 14) and no "under" in chapter
+1 (panels 12, 14, 17); the cliffhanger in the day's order; the "whole
+mountain" line back (panel 12); Coach Cocoa's Echo line on the main trail
+(panel 8a, instead of a wave); panel 15's ending; the first Shared Meteor
+on Terradon, a returning line per raid chapter and the allies' own nudges
+in "Hold the Mountain"; T6's star worded as main counts it ("after
+falling under 30% health": `round-from-below`, 0.7 lost; main was right,
+this file's wording was not).
+
+**Opponents, recounted** (21 Dec, from `chapters/c1.ts` on main
+`dbd118b`): Wombolder or an Echo of it is a named foe in 6 of the 10
+stages (T1, T2, T4, T5, T6, S2), as the review's reviewer counted. The
+trim below brings it down.
+
+**Waiting:** the trim to about 8 stages and 14 panels, proposed to LEAD
+and not made yet (stage rows touch stars and rewards; the story tables
+hold no player's rows yet, checked 21 Dec, so no migration is needed).
 
 ## What was checked, and what was not
 
