@@ -17,7 +17,8 @@
  */
 import { GFX, type Sprite } from "../../hub-art/gfx";
 import { paintBg } from "../plaza-ground-paint";
-import { GH, GW } from "../plaza-scene-layout";
+import { GH, GM, GW } from "../plaza-scene-layout";
+import { MAP_WIDTHS, paintPlazaMap } from "../plaza-map";
 import { bush, canopy, pine, rock, trunk } from "./greenery";
 import { dock, repaintProp } from "./props";
 
@@ -140,10 +141,21 @@ export async function paintPlaza() {
   console.log("plaza-paint: the ground");
   paintBg(bg);
   files["plaza-ground.webp"] = webp(bg, 0.88);
+  // The map's pictures (the board by the square, the map dialog), made from
+  // the painted ground as the game made them from its own: a downscale of
+  // the whole ground took about a second of the tap into the Plaza on a
+  // phone (4x CPU).
+  const maps: Record<string, string> = {};
+  for (const width of MAP_WIDTHS) {
+    const file = `plaza-map-${width}.webp`;
+    files[file] = webp(paintPlazaMap(bg, GM, width), 0.9);
+    maps[width] = file;
+  }
   // Which picture is which: the ground, and each sprite by its GFX key,
   // with the box and anchor it is drawn in (painted/manifest.json).
   const manifest = {
     ground: { file: "plaza-ground.webp", w: GW, h: GH },
+    maps,
     sprites,
   };
   return { files, manifest, skipped };

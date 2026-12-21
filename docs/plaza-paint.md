@@ -112,11 +112,48 @@ page cost a phone seconds).
   A painted sprite is a canvas made from its picture, as a drawn one was,
   so memory in the Plaza is about the same as before.
 
+## What a frame and the tap cost
+
+- **The map's pictures** (the board by the square, 264 px; the map dialog,
+  900 px) are painted with the ground (`plaza-map-264.webp`,
+  `plaza-map-900.webp`). The game made them in the tap into the Plaza by
+  scaling the whole 3300 × 2300 ground down: about 1.1 s of the scene's
+  1.4 s setup at 4× CPU (profiled 21 Dec, 965×434 at DPR 2.8125, Low).
+  The setup is now 0.4 s.
+- **A plain blit draws straight** (`GFX.blit`: no save, translate and
+  restore when nothing turns, flips or fades), half the Plaza's save and
+  restore pairs a frame.
+- **The baked shadows** replace an ellipse stamped under every still thing
+  each frame.
+
+Measured in the visual harness, 844×390 at 2x, standing south of the
+fountain, per frame on the Plaza's canvas (one 3 s sample each; the
+townsfolk move, so the counts wander a little):
+
+|                   | main drawImage / fillRect / save | painted drawImage / fillRect / save |
+| ----------------- | -------------------------------- | ----------------------------------- |
+| High, day         | 176 / 50 / 193                   | 143 / 23 / 98                       |
+| High, night       | 276 / 41 / 205                   | 242 / 14 / 113                      |
+| High, golden hour | 295 / 51 / 205                   | 253 / 24 / 117                      |
+| Low, day          | 109 / 37 / 84                    | 81 / 10 / 43                        |
+| Low, night        | 107 / 38 / 85                    | 82 / 11 / 47                        |
+| Low, golden hour  | 105 / 38 / 83                    | 84 / 12 / 50                        |
+
+Lobby → Plaza, tap to the Plaza's first frame, 965×434 at DPR 2.8125, Low,
+after 9 s in the Lobby (two runs each): at 4× CPU main 7.8 and 8.3 s,
+painted 5.6 and 5.5 s; at 6× main 14.5 and 13.4 s, painted 11.1 and 8.4 s.
+What is left of the tap is the first frames' work (every sprite's first
+upload) and baking the fighters' sprites, not the art. Frame times at 4×
+CPU in the harness's software renderer wander too much between runs to
+compare; the night's full-canvas blend and the golden hour's are as they
+were (they grade the fighters too, so they can't be baked into the
+ground alone).
+
 ## One layout change
 
 The owner asked (21 Dec) for the pine beside the pitch's right goal to
 stand further from it ("Có cây thông đang bị quá sát với khung thành bên
-phải"). It moved from (2655, 920), beside the goal's mouth, to (2682, 1060),
+phải"). It moved from (2655, 920), beside the goal's mouth, to (2675, 1060),
 below the goal and clear of the floodlight's pole (`PLAZA_TREES` in
 `packages/shared/src/plaza.ts`). Its collision circle moves with it. That
 strip lies in the pitch's margin, where no bush, rock or decor is placed, so

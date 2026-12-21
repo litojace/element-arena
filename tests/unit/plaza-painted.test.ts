@@ -32,6 +32,7 @@ describe("the Plaza's painted pictures", () => {
   it("has every picture the manifest names, and no other", () => {
     const named = [
       PAINTED_GROUND.file,
+      ...Object.values(manifest.maps as Record<string, string>),
       ...Object.values(PAINTED_SPRITES).map((s) => s.file),
     ].sort();
     const onDisk = readdirSync(PAINTED_DIR)
@@ -40,6 +41,10 @@ describe("the Plaza's painted pictures", () => {
     expect(onDisk).toEqual(named);
     // The service worker keeps them by this name (sw.ts).
     for (const f of onDisk) expect(f).toMatch(/^plaza-[a-z0-9-]+\.webp$/);
+  });
+
+  it("paints the map's pictures, both sizes", () => {
+    expect(Object.keys(manifest.maps).sort()).toEqual(["264", "900"]);
   });
 
   it("paints the trees, bushes and boulders, and the props round them", () => {

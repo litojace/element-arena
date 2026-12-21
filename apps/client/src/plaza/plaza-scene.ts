@@ -226,7 +226,7 @@ import {
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
-import { paintGround } from "./plaza-painted";
+import { paintGround, paintedMap } from "./plaza-painted";
 import {
   BOARD,
   CAFE,
@@ -441,10 +441,13 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** The map board's small picture of the Plaza: made once, with the
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
-  let boardPic: ReturnType<typeof paintPlazaMap> | null = null;
+  let boardPic: HTMLCanvasElement | HTMLImageElement | null = null;
   function prep() {
     paintGround(bg);
-    boardPic = paintPlazaMap(bg, GM, 264);
+    // Painted when the game was built (a downscale of the whole ground was
+    // most of the tap into the Plaza on a phone); drawn here only if it
+    // didn't load.
+    boardPic = paintedMap(264) ?? paintPlazaMap(bg, GM, 264);
     // The animals' now-and-then poses (a duck's dabble, a flock's
     // wingbeat), so none is baked mid-visit the first time it comes.
     GFX.warmAnimalPoses();
@@ -2309,7 +2312,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   within(need("pz-fishbook"), '[data-fb="close"]').onclick = hideFishBook;
 
   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
-  let mapPic: ReturnType<typeof paintPlazaMap> | null = null,
+  let mapPic: HTMLCanvasElement | HTMLImageElement | null = null,
     mapDotsAt = 0;
   const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
@@ -2318,7 +2321,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
     );
   function renderMap() {
-    if (!mapPic) mapPic = paintPlazaMap(bg, GM, 900);
+    if (!mapPic) mapPic = paintedMap(900) ?? paintPlazaMap(bg, GM, 900);
     const cvm = need<HTMLCanvasElement>("pz-map-cv");
     if (cvm.width !== mapPic.width) {
       cvm.width = mapPic.width;
@@ -4280,7 +4283,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       mh = Math.round((mw * H) / W),
       mx = -mw / 2,
       my = -134;
-    g.drawImage(boardPic as HTMLCanvasElement, mx, my, mw, mh);
+    g.drawImage(boardPic as CanvasImageSource, mx, my, mw, mh);
     g.strokeStyle = "rgba(60,30,10,.6)";
     g.lineWidth = 1.5;
     g.strokeRect(mx, my, mw, mh);

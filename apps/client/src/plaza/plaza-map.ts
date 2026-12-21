@@ -26,7 +26,16 @@ import { placeName, placePin } from "./plaza-words";
 const W = PLAZA.width,
   H = PLAZA.height;
 
-/** The map's picture: world (0, 0)–(W, H) scaled to `width` px across. */
+/** The map's two sizes: the board by the square, and the map dialog. */
+export const MAP_WIDTHS = [264, 900] as const;
+export type MapWidth = (typeof MAP_WIDTHS)[number];
+
+/**
+ * The map's picture: world (0, 0)–(W, H) scaled to `width` px across.
+ * Painted when the game is built, from the painted ground
+ * (plaza/paint/build.ts); the game draws it itself only when that picture
+ * didn't load (plaza-painted.ts paintedMap).
+ */
 export function paintPlazaMap(
   ground: HTMLCanvasElement,
   margin: number,

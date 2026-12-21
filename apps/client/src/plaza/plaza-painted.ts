@@ -15,6 +15,7 @@ import { GFX, type Sprite } from "../hub-art/gfx";
 import { canvas2d } from "../app/canvas2d";
 import { GH, GM, GW } from "./plaza-scene-layout";
 import { paintGroundWords } from "./plaza-ground-words";
+import type { MapWidth } from "./plaza-map";
 import manifest from "./painted/manifest.json";
 
 /** A painted sprite: its picture and the box and anchor it is drawn in. */
@@ -27,6 +28,7 @@ type PaintedSprite = {
   meta?: Record<string, unknown>;
 };
 const PAINTED_GROUND: { file: string } = manifest.ground;
+const PAINTED_MAPS: Record<string, string> = manifest.maps;
 const PAINTED_SPRITES: Record<string, PaintedSprite> = manifest.sprites;
 
 /** Each picture's address, by its file name (Vite fills them in). */
@@ -39,6 +41,8 @@ const urlOf = (file: string) => FILES[`./painted/${file}`];
 
 /** The ground's picture, once loaded. */
 let ground: HTMLImageElement | null = null;
+/** The map's pictures by width, once loaded. */
+const maps = new Map<number, HTMLImageElement>();
 let ready: Promise<void> | undefined;
 
 /** A picture, loaded and decoded; null if it can't be. */
@@ -78,6 +82,9 @@ export function plazaPaintReady(): Promise<void> {
     const makers = new Map<string, () => Sprite>();
     await Promise.all([
       picture(PAINTED_GROUND.file).then((img) => (ground = img)),
+      ...Object.entries(PAINTED_MAPS).map(([width, file]) =>
+        picture(file).then((img) => img && maps.set(Number(width), img)),
+      ),
       ...Object.entries(PAINTED_SPRITES).map(async ([key, s]) => {
         const img = await picture(s.file);
         if (img) makers.set(key, () => fromPicture(img, s));
@@ -102,4 +109,12 @@ export function paintGround(bg: HTMLCanvasElement) {
   g.setTransform(1, 0, 0, 1, GM, GM);
   paintGroundWords(g);
   g.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/**
+ * The map's painted picture `width` px across (plaza-map.ts MAP_WIDTHS),
+ * or null if it didn't load (then the scene paints it from the ground).
+ */
+export function paintedMap(width: MapWidth): HTMLImageElement | null {
+  return maps.get(width) ?? null;
 }

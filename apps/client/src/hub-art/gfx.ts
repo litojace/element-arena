@@ -132,6 +132,12 @@ const GFX = (() => {
     alpha = 1,
     rot = 0,
   ) {
+    // A plain blit (most of a frame's, hundreds of them) needs no save and
+    // restore: drawn straight at its place.
+    if (!rot && !flip && alpha === 1) {
+      g.drawImage(s.c, x - s.ax * k, y - s.ay * k, s.w * k, s.h * k);
+      return;
+    }
     g.save();
     g.translate(x, y);
     if (rot) g.rotate(rot);
