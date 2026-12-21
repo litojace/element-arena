@@ -22,6 +22,7 @@ import { loadStoryState, type StoryApi } from "./story-state";
 import {
   nextStop,
   regionCards,
+  returnView,
   stopId,
   trailStops,
   type RegionCard,
@@ -79,7 +80,13 @@ function firstRegion(cards: readonly RegionCard[]) {
 
 export function openWorldMap(
   hooks: WorldMapHooks,
-  o: { leave?: WorldLeave; tab?: WorldTab; catalog?: StoryCatalog } = {},
+  o: {
+    leave?: WorldLeave;
+    tab?: WorldTab;
+    catalog?: StoryCatalog;
+    /** Back from this stage's results: open on its chapter (returnView). */
+    from?: string;
+  } = {},
 ): WorldMapHandle | undefined {
   if (!storyScreensAllowed()) return undefined;
   current?.close();
@@ -282,6 +289,7 @@ export function openWorldMap(
     offline = loaded.offline;
     cards = regionCards(state, catalog);
     view.region = firstRegion(cards);
+    if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
     render();
   });
   const handle: WorldMapHandle = {
