@@ -6,6 +6,8 @@ the game in the visual harness (dev build), code on `claude/story-wide-trail`, p
 state: chapter 1, T1–T3 won (chapter 1 still has ten stages here; #1515's trim to eight
 makes the trail shorter: repaint after it lands).
 
+Round 3b: the painting runs under the card, the Keeper set piece, 844/852/vi/es, crops in `crops/` (4x: hero stop 4, token, T3's stars, locked S2, the Keeper T8; 3x: the signpost).
+
 - `story-trail-start-*`: opens centred on the next stop (Stage 4, the Gladiators' Camp).
 - `story-trail-mid-*`: after a drag east (the camp, the canyon).
 - `story-trail-end-*`: the trail's end: the Coliseum Gate, then the Coliseum (the Keeper).
