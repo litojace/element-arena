@@ -1643,6 +1643,42 @@ test.describe("website", () => {
       }
     });
 
+    for (const [w, h] of [
+      [1440, 900],
+      [1920, 1080],
+    ])
+      test(`a chapter's painting drifts inside its box, slack even, ${w}x${h}`, async ({
+        page,
+      }) => {
+        // The owner, 21 Dec: the Play and Shop paintings were cut at the
+        // top. The drift's extra height was pulled up by a margin, whose
+        // percentage is of the box's width, so far more hid above the box
+        // than below it.
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page);
+        const fits = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".chap-art")].map(
+            (box) => {
+              const img = box.querySelector("img")!;
+              const boxH = box.clientHeight;
+              const imgH = img.offsetHeight;
+              // The layout's place, without the drift's transform.
+              const above = -img.offsetTop;
+              const below = img.offsetTop + imgH - boxH;
+              // The drift moves it 8% of its own height each way.
+              const drift = 0.08 * imgH;
+              return { above, below, drift };
+            },
+          ),
+        );
+        expect(fits.length).toBeGreaterThanOrEqual(2);
+        for (const { above, below, drift } of fits) {
+          expect(Math.abs(above - below)).toBeLessThan(1.5);
+          expect(above).toBeGreaterThanOrEqual(drift);
+          expect(below).toBeGreaterThanOrEqual(drift);
+        }
+      });
+
     test("with motion paused, nothing follows the scroll", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 1440, height: 900 });
