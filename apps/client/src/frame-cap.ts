@@ -17,7 +17,7 @@
  * (a refresh missed) is drawn at once. Below 100 Hz it draws every frame
  * while the device keeps up: a cap there means 45 fps or an uneven 60.
  *
- * A screen of about 90 Hz (80-99) that keeps missing refreshes is held to
+ * A screen of about 90 Hz (85-99) that keeps missing refreshes is held to
  * every other one, an even 45 fps (21 Dec 2026). The owner's Moto G Stylus
  * 2025 (89 Hz, Adreno 710) ran battles at 64-79 fps, a refresh missed every
  * few frames, with our own work at 5 ms a frame: the graphics chip set the
@@ -41,7 +41,7 @@ export const FRAME_CAP = {
   min: 4,
   /** Screens from this rate up to `fastScreen` are held to every other
    * refresh once they keep missing refreshes (about 90 Hz). */
-  halfScreen: 80,
+  halfScreen: 85,
   /** Drawn frames judged at a time for misses (about a second at 90 Hz). */
   missWindow: 90,
   /** …of which this share arriving a refresh late holds the screen to
@@ -109,7 +109,7 @@ export class FrameCap {
   /** A ~90 Hz screen's drawn frame `gap` ms after the last: a refresh
    * missed or not; enough misses hold it to every other refresh. */
   private countMiss(gap: number) {
-    // Below about 80 Hz, half the refresh is too few frames.
+    // Below about 85 Hz, half the refresh is too few frames.
     if (this.refresh > 1000 / FRAME_CAP.halfScreen) return;
     if (!(gap < FRAME_CAP.gap)) return;
     const missed = gap > 1.5 * this.refresh;
