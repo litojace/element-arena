@@ -36,8 +36,8 @@ export const WORLD_REGIONS: readonly WorldRegion[] = [
 
 /** Where the trail starts: the Plaza, at the bottom of the map. */
 export const WORLD_START: readonly [number, number] = [46, 94];
-/** The Spire's foot and tip, in the map's middle. */
-export const WORLD_SPIRE = { x: 50, foot: 68, top: 30 } as const;
+/** The Spire's foot and tip, in the map's middle (map %, its picture's box). */
+export const WORLD_SPIRE = { x: 50, foot: 70, top: 25 } as const;
 
 /**
  * Each chapter's comics and the stage each comes before, so the trail
