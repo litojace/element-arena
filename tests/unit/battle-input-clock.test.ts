@@ -157,3 +157,110 @@ describe("battle input deadlines", () => {
     clock.stop();
   });
 });
+
+/**
+ * Frames send a step the timer is late with (BattleInputClock.poll): the
+ * owner's Moto G Stylus 2025 waited 123-151 ms (p95) from a tap to its send
+ * at 60 fps, the timer firing late while frames kept coming (Android timer
+ * throttling after touch, likely, not reproduced here). Each step still goes
+ * out once, on its deadline or after, never before.
+ */
+describe("frames send what a late timer owes", () => {
+  const period = 1000 / 30;
+  function clockWith(harness = timerHarness()) {
+    const sentAt: number[] = [];
+    const clock = new BattleInputClock(
+      () => sentAt.push(harness.timers.now()),
+      () => true,
+      30,
+      harness.timers,
+    );
+    clock.sync();
+    return { clock, sentAt, ...harness };
+  }
+
+  it("sends on a frame once the deadline has passed, never before it", () => {
+    const h = clockWith();
+    // The timer is held back (not run); frames come every 16.7 ms.
+    h.stall(16.7);
+    h.clock.poll();
+    expect(h.sentAt).toEqual([]);
+    h.stall(16.7);
+    h.clock.poll();
+    expect(h.sentAt).toEqual([33.4]);
+    // The next deadline is a period on from the first, not from the frame.
+    h.stall(16.6);
+    h.clock.poll();
+    expect(h.sentAt).toHaveLength(1);
+    h.stall(16.7);
+    h.clock.poll();
+    expect(h.sentAt).toHaveLength(2);
+    expect(h.sentAt[1]).toBeGreaterThanOrEqual(2 * period);
+  });
+
+  it("sends a step once when the timer and a frame land in the same ms", () => {
+    const h = clockWith();
+    // The timer fires on its deadline, then a frame in that same ms.
+    h.advance(Math.ceil(period));
+    h.clock.poll();
+    expect(h.sentAt).toHaveLength(1);
+    // And the other way round: a frame on the deadline, then the timer.
+    h.stall(Math.ceil(2 * period) - Math.ceil(period));
+    h.clock.poll();
+    h.advance(Math.ceil(2 * period));
+    expect(h.sentAt).toHaveLength(2);
+  });
+
+  it("adds nothing when a frame comes after the timer has caught up", () => {
+    const h = clockWith();
+    // A 200 ms stall: the timer wakes and sends three, then its next wake
+    // the rest (a frame between them may send that rest instead: it's due).
+    h.stall(200);
+    h.advance(200);
+    expect(h.sentAt).toHaveLength(INPUT_CLOCK.perWake);
+    h.advance(205);
+    const caught = h.sentAt.length;
+    expect(caught).toBe(Math.floor(205 / period));
+    // Caught up: frames until the next deadline send nothing.
+    h.clock.poll();
+    h.stall(1);
+    h.clock.poll();
+    expect(h.sentAt).toHaveLength(caught);
+  });
+
+  it("sends a stall's debt at most three a call, timer or frame", () => {
+    const h = clockWith();
+    h.stall(250);
+    h.clock.poll();
+    expect(h.sentAt).toHaveLength(INPUT_CLOCK.perWake);
+    h.clock.poll();
+    expect(h.sentAt).toHaveLength(2 * INPUT_CLOCK.perWake);
+    h.clock.poll();
+    expect(h.sentAt).toHaveLength(Math.floor(250 / period));
+  });
+
+  it("over ten seconds of late timers and 60 fps frames sends exactly 30 a second", () => {
+    const h = clockWith();
+    // The timer fires 0-120 ms late (a pattern, not random), frames every
+    // 16.7 ms: every step goes out once, none early, none twice.
+    let frameAt = 0;
+    for (let i = 0; i < 600; i++) {
+      frameAt += 1000 / 60;
+      // Timers run only some frames (the late ones held back).
+      if (i % 7 === 0) h.advance(frameAt);
+      else h.stall(frameAt - h.timers.now());
+      h.clock.poll();
+    }
+    const sent = h.sentAt.length;
+    expect(sent).toBeGreaterThanOrEqual(Math.floor(10_000 / period) - 1);
+    expect(sent).toBeLessThanOrEqual(Math.floor(10_000 / period));
+    // Never before its deadline: the n-th send at or after n periods.
+    h.sentAt.forEach((at, n) =>
+      expect(at).toBeGreaterThanOrEqual((n + 1) * period - 1e-6),
+    );
+    // And within a frame of it: no step waited for the timer.
+    h.sentAt.forEach((at, n) =>
+      expect(at - (n + 1) * period).toBeLessThan(1000 / 60 + 1e-6),
+    );
+  });
+});

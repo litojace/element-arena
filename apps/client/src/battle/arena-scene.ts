@@ -1793,6 +1793,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     });
   }
   update(_time: number, smoothed: number) {
+    // Inputs past their deadline go now if the input clock's timer is late
+    // (battle-input-clock.ts poll): a tap waits at most a frame past its step.
+    this.inputClock.poll();
     // The ground is painted across frames (court-paint/ground-textures.ts),
     // a share of the time the frame before really took.
     this.ground?.step(

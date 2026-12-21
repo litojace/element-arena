@@ -86,6 +86,23 @@ export class BattleInputClock {
     if (epoch === this.epoch) this.schedule();
   }
   /**
+   * Called on every rendered frame: sends the steps already past their
+   * deadline, as the timer would, when the timer is late and the frame comes
+   * first. Never early, never twice: each step's deadline is consumed once,
+   * by whichever comes first, and the timer is set again for the next one.
+   *
+   * Why: on the owner's Moto G Stylus 2025 (Android, 21 Dec 2026) a tap
+   * waited 123-151 ms (p95) for its send while frames ran at 60 fps with 5 ms
+   * of work: the timer fired late while frames kept coming. Android timer
+   * throttling after touch, likely, not reproduced here (desktop Chromium's
+   * timers stayed within 14 ms of a touch).
+   */
+  poll() {
+    if (!this.running || this.timers.now() < this.due) return;
+    if (this.handle !== undefined) this.timers.clearTimeout(this.handle);
+    this.run();
+  }
+  /**
    * The deadline (the timers' clock, performance.now in the browser) of the
    * step being sent, read inside `send`: steps a wake sends late or together
    * keep their even times (battle/predicted-draw.ts draws your fighter by them).
