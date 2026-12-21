@@ -4,8 +4,9 @@
 // The expression parts (eyes, brows, mouth, cheeks, ears) have one piece per
 // expression, so a face changes by swapping pieces, never by drawing; the
 // head's tilt is left out of the pieces and turned by the rig. Two pieces
-// exist only for a pose: the forelegs with a round shoulder, which the hum
-// raises in front of the body, where a leg's top shows.
+// pieces exist only for poses: the forelegs with a round shoulder, which
+// the hum raises in front of the body, where a leg's top shows; and the
+// hind legs folded under the haunch, for sitting seen from the side.
 //
 // Nothing here paints: atlas.ts paints these once when the scene loads.
 import {
@@ -13,7 +14,14 @@ import {
   CHAMPION_OUTLINE,
   outlined,
 } from "../../art-outline";
-import { fawnLayers, type Stage, type View } from "./anatomy";
+import {
+  drawLeg,
+  fawnLayers,
+  foldedLeg,
+  legSpecs,
+  type Stage,
+  type View,
+} from "./anatomy";
 import { drawingPrefix, groundShadow } from "./drawing";
 import { chime } from "./dress";
 import { EXPRESSIONS, type Expression } from "./face";
@@ -36,6 +44,18 @@ export const RAISED_LEGS: Record<View, readonly string[]> = {
 };
 /** A raised leg's piece name. */
 export const raised = (part: string) => `${part}Raised`;
+
+/**
+ * The hind legs a sitting pose folds (side view), and how far forward of
+ * its top each hoof rests (art units).
+ */
+export const FOLDED_LEGS: Record<View, Readonly<Record<string, number>>> = {
+  down: {},
+  left: { legNearHind: 20, legFarHind: 16 },
+  up: {},
+};
+/** A folded leg's piece name. */
+export const folded = (part: string) => `${part}Folded`;
 
 /**
  * One piece: its frame name and its drawing in art units (the 200-unit box),
@@ -113,6 +133,13 @@ export function stageArt(stage: Stage): StageArt {
       for (const [part, svg] of layers)
         if (face.has(part)) add(`${view}/${part}/${expression}`, svg);
     }
+    const rest = fawnLayers(chime, stage, view, prefix).ctx;
+    const legs = legSpecs(rest);
+    for (const [part, forward] of Object.entries(FOLDED_LEGS[view]))
+      add(
+        `${view}/${folded(part)}`,
+        drawLeg(rest, foldedLeg(legs[part], forward)),
+      );
     const round = fawnLayers(chime, stage, view, prefix, "calm", {
       roundShoulders: true,
     }).layers;

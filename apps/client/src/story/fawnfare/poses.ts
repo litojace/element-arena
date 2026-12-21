@@ -63,6 +63,11 @@ export type LegPose =
   /** Turned about its top by `rot` (radians) and stretched by `sy`. */
   | { kind: "turn"; rot: number; sy: number }
   /**
+   * Folded under the haunch (side view): its folded piece, upright, its
+   * hoof flat on the ground wherever the body sits.
+   */
+  | { kind: "fold" }
+  /**
    * Raised, its hoof reaching the mouth (moved by `by`); drawn in front of
    * the head with its round shoulder.
    */
@@ -149,7 +154,7 @@ export function fawnPose(input: FawnPoseInput): Pose {
   const expression = input.expression ?? MOVE_FACE[move];
   const pose = rest(expression, view);
   if (move === "walk") walk(pose, stage, view, t);
-  else if (move === "sit" || move === "hum") sit(pose, view);
+  else if (move === "sit" || move === "hum") sit(pose, stage, view);
   if (move === "hum") hum(pose, view, t, reduced);
   if (move === "headbutt") headbutt(pose, view, t);
   if (!reduced) {
@@ -217,33 +222,38 @@ function walk(pose: Pose, stage: Stage, view: View, t: number) {
   pose.tail += deg(14 * s);
 }
 
-function sit(pose: Pose, view: View) {
+function sit(pose: Pose, stage: Stage, view: View) {
+  const { wob } = STAGES[stage];
   if (view === "left") {
     // The rump down on the ground and the chest up, about the hip; the
-    // hind legs folded forward, their hooves on the ground under the
-    // belly; the forelegs straight; the head upright.
+    // hind legs folded under the haunch, hooves flat on the ground; the
+    // forelegs straight; the head upright.
     pose.body.rot += deg(14);
     pose.body.dy += 10;
-    pose.legs.legNearHind = { kind: "plant", dx: -24, lift: 0 };
-    pose.legs.legFarHind = { kind: "plant", dx: -20, lift: 0 };
+    pose.legs.legNearHind = { kind: "fold" };
+    pose.legs.legFarHind = { kind: "fold" };
     pose.head.rot -= deg(12);
     pose.tail -= deg(28);
     return;
   }
-  pose.body.dy += 7;
+  // From behind it sits a little higher, so its folded legs show.
+  pose.body.dy += view === "down" ? 7 : 5;
   pose.body.sx *= 1.03;
   pose.body.sy *= 0.97;
+  // The folded hind legs show as hooves set out at the sides, on the
+  // ground: a little forward (toward us) from the front, under the rump
+  // from behind.
   for (const [leg, s] of [
     ["legHindL", -1],
     ["legHindR", 1],
   ] as const)
-    pose.legs[leg] =
-      view === "down"
-        ? // From the front, the folded hind legs show as hooves set out at
-          // the sides, a little forward.
-          { kind: "plant", dx: s * 6, lift: -4 }
-        : // From behind, they fold under the thighs: short, splayed.
-          { kind: "turn", rot: deg(-s * 24), sy: 0.5 };
+    pose.legs[leg] = {
+      kind: "plant",
+      // Behind, only the steady stance splays a little: the newborn's
+      // hooves already stand apart, and further would tip them.
+      dx: s * (view === "down" ? 6 : 3 * (1 - wob)),
+      lift: view === "down" ? -4 : 0,
+    };
   if (view === "up") pose.tail -= deg(12);
 }
 

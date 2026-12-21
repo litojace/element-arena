@@ -393,6 +393,19 @@ export function legSpecs(c: Ctx): Record<string, LegSpec> {
   };
 }
 
+/**
+ * A hind leg folded under the haunch as it sits (side view): from its top
+ * under the thigh, the hock back on the ground, the hoof forward and flat.
+ * The same leg, drawn bent once, so its hoof never tips.
+ */
+export function foldedLeg(l: LegSpec, forward: number): LegSpec {
+  return {
+    ...l,
+    knee: [l.top[0] + 6, l.hoofY - 7],
+    hoofX: l.top[0] - forward,
+  };
+}
+
 /** A leg and its hoof; `round` gives it a round shoulder (a raised leg). */
 export function drawLeg(c: Ctx, l: LegSpec, round = false) {
   const { p, f } = c;

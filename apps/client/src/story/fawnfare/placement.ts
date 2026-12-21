@@ -5,7 +5,7 @@
 import type { Stage, View } from "./anatomy";
 import { FACES } from "./face";
 import { joints, jointOf, type Joints } from "./joints";
-import { raised, stageArt } from "./pieces";
+import { folded, raised, stageArt } from "./pieces";
 import type { LegPose, Pose } from "./poses";
 
 type Pt = [number, number];
@@ -131,6 +131,21 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     const hoof: Pt = [spec.hoofX, spec.hoofY];
     const was = sub(hoof, spec.top);
     if (l.kind === "hidden") return;
+    if (l.kind === "fold") {
+      // Upright whatever the body's lean, stretched so the hoof rests on
+      // the ground: its top stays under the thigh.
+      const sy = (spec.hoofY - top[1]) / (spec.hoofY - spec.top[1]);
+      put(
+        part,
+        spec.top,
+        top,
+        0,
+        1,
+        sy,
+        art.frameOf(view, folded(part), pose.expression),
+      );
+      return;
+    }
     if (l.kind === "turn") {
       put(part, spec.top, top, body.rot + l.rot, 1, l.sy);
       return;

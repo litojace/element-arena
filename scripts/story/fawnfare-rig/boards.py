@@ -78,6 +78,9 @@ CROPS = [
     ("walk-legs-side", "left", 1, (80, 130, 160, 178)),
     ("back-ruff-tail", "up", 0, (70, 96, 130, 150)),
     ("back-sit-legs", "up", 6, (66, 130, 134, 178)),
+    ("back-hum-legs", "up", 3, (60, 120, 140, 178)),
+    ("side-hum-hind-hoof", "left", 3, (70, 120, 170, 178)),
+    ("side-sit-hind-hoof", "left", 6, (70, 120, 170, 178)),
 ]
 for stage in ["newborn", "tuned"]:
     for name, facing, cell, (x0, y0, x1, y1) in CROPS:

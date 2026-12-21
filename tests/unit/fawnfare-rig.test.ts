@@ -15,6 +15,7 @@ import { jointOf } from "../../apps/client/src/story/fawnfare/joints";
 import { packCells } from "../../apps/client/src/story/fawnfare/pack";
 import {
   FACE_PARTS,
+  folded,
   RAISED_LEGS,
   raised,
   stageArt,
@@ -225,6 +226,38 @@ describe("Fawnfare's poses", () => {
           stageArt(stage).frameOf(view, "eyes", "humming"),
         );
       }
+  });
+
+  it("keeps its hind hooves flat on the ground as it sits or hums, in every view", () => {
+    for (const stage of STAGES_DRAWN)
+      for (const move of ["sit", "hum"] as const)
+        for (const view of VIEWS) {
+          const { pieces } = placeFawn(
+            stage,
+            view,
+            fawnPose({ move, stage, view, t: 0.2, time: 0, reduced: true }),
+          );
+          const hind = pieces.filter((p) => /Hind/.test(p.part));
+          expect(hind.length, `${move} ${view}`).toBe(2);
+          for (const p of hind) {
+            // Seen from the side, folded: its own bent piece, never tipped.
+            if (view === "left") {
+              expect(p.frame).toBe(
+                stageArt(stage).frameOf(view, folded(p.part), "calm"),
+              );
+              expect(p.rot).toBe(0);
+            } else
+              // Planted, it leans so little that its hoof stays level.
+              expect(
+                Math.abs(p.rot),
+                `${stage} ${move} ${view} ${p.part}`,
+              ).toBeLessThan((view === "up" ? 8 : 20) * (Math.PI / 180));
+            // It still reaches the ground: not squashed to a nub.
+            expect(p.sy, `${stage} ${move} ${view} ${p.part}`).toBeGreaterThan(
+              0.6,
+            );
+          }
+        }
   });
 
   it("lunges the way it faces in the headbutt", () => {
