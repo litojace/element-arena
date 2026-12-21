@@ -5,8 +5,14 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import type { Phase, Snapshot } from "@arena/shared";
+import { describe, expect, it, vi } from "vitest";
 import config from "../../apps/client/capacitor.config";
+import { onStateChange, setState } from "../../apps/client/src/app/app-state";
+import {
+  matchNetworkFollower,
+  matchWantsNetwork,
+} from "../../apps/client/src/native-app/match-network";
 import { answerBack } from "../../apps/client/src/native-app/android-back";
 import {
   appleSignInHere,
@@ -118,5 +124,73 @@ describe("the Android project", () => {
     }
     const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8" });
     expect(tracked).not.toMatch(/\.(jks|keystore)$/m);
+  });
+});
+
+describe("low-latency Wi-Fi during a match", () => {
+  it("wants it from the briefing to the last intermission only", () => {
+    for (const phase of ["briefing", "countdown", "playing", "intermission"])
+      expect(matchWantsNetwork(phase as Phase)).toBe(true);
+    for (const phase of ["lobby", "paused", "finished", undefined])
+      expect(matchWantsNetwork(phase as Phase | undefined)).toBe(false);
+  });
+
+  it("asks the plugin once per change, and never throws", async () => {
+    const calls: string[] = [];
+    const follow = matchNetworkFollower({
+      hold: () => (calls.push("hold"), Promise.resolve()),
+      release: () => (
+        calls.push("release"),
+        Promise.reject(new Error("no plugin"))
+      ),
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    for (const phase of [
+      undefined,
+      "lobby",
+      "briefing",
+      "countdown",
+      "playing",
+      "playing",
+      "intermission",
+      "playing",
+      "finished",
+      "lobby",
+      undefined,
+    ] as (Phase | undefined)[])
+      follow(phase);
+    await Promise.resolve();
+    expect(calls).toEqual(["hold", "release"]);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it("hears every write of the room's state", () => {
+    const heard: (string | undefined)[] = [];
+    const stop = onStateChange((next) => heard.push(next?.phase));
+    setState({ phase: "playing" } as Snapshot);
+    setState(undefined);
+    stop();
+    setState({ phase: "lobby" } as Snapshot);
+    expect(heard).toEqual(["playing", undefined]);
+  });
+
+  it("holds Android's low-latency lock, only in the foreground", () => {
+    const plugin = read(
+      `${android}app/src/main/java/com/litojace/elementarena/MatchNetworkPlugin.java`,
+    );
+    expect(plugin).toContain("WIFI_MODE_FULL_LOW_LATENCY");
+    expect(plugin).toContain('LOCK_TAG = "arena-match"');
+    expect(plugin).toMatch(/handleOnPause\(\)[\s\S]*?drop\(\)/);
+    expect(plugin).toMatch(
+      /handleOnResume\(\)[\s\S]*?if \(wanted\) acquire\(\)/,
+    );
+    expect(manifest).toContain("android.permission.WAKE_LOCK");
+    const activity = read(
+      `${android}app/src/main/java/com/litojace/elementarena/MainActivity.java`,
+    );
+    expect(activity).toMatch(
+      /registerPlugin\(MatchNetworkPlugin\.class\);\s*super\.onCreate/,
+    );
   });
 });
