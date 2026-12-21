@@ -1,0 +1,566 @@
+{
+ "dpr": 2.8125,
+ "cpu": 6,
+ "gfx": "low",
+ "rows": [
+  {
+   "step": "lobby idle 3 s (trace)",
+   "paint": 0,
+   "raster": 1,
+   "commit": 96,
+   "animFrames": 155,
+   "style": 4
+  },
+  {
+   "step": "fighters open (1st)",
+   "handler": 544,
+   "first": 978,
+   "settled": 1038,
+   "longs": 2,
+   "maxFrame": 873,
+   "longJs": 554,
+   "longStyleLayout": 11,
+   "top": [
+    "lobby-screen.ts: 543",
+    "scroll-rows.ts: 6",
+    "lobby-screen.ts:showGolden 5"
+   ],
+   "script": 311,
+   "style": 231,
+   "layout": 39,
+   "task": 1306
+  },
+  {
+   "step": "fighters close (1st)",
+   "handler": 311,
+   "first": 376,
+   "settled": 376,
+   "longs": 1,
+   "maxFrame": 354,
+   "longJs": 302,
+   "longStyleLayout": 7,
+   "top": [
+    "hub-panel.ts:onClick 302"
+   ],
+   "script": 52,
+   "style": 309,
+   "layout": 7,
+   "task": 497
+  },
+  {
+   "step": "fighters open (2nd)",
+   "handler": 244,
+   "first": 301,
+   "settled": 301,
+   "longs": 1,
+   "maxFrame": 265,
+   "longJs": 243,
+   "longStyleLayout": 9,
+   "top": [
+    "lobby-screen.ts: 243"
+   ],
+   "script": 94,
+   "style": 159,
+   "layout": 13,
+   "task": 370
+  },
+  {
+   "step": "fighters close (2nd)",
+   "handler": 139,
+   "first": 182,
+   "settled": 182,
+   "longs": 1,
+   "maxFrame": 164,
+   "longJs": 136,
+   "longStyleLayout": 5,
+   "top": [
+    "hub-panel.ts:onClick 136"
+   ],
+   "script": 17,
+   "style": 142,
+   "layout": 5,
+   "task": 235
+  },
+  {
+   "step": "shop open (1st)",
+   "handler": 572,
+   "first": 1041,
+   "settled": 1321,
+   "longs": 4,
+   "maxFrame": 748,
+   "longJs": 919,
+   "longStyleLayout": 39,
+   "top": [
+    "lobby-screen.ts: 568",
+    "accounts.ts: 215",
+    "scroll-rows.ts: 104"
+   ],
+   "script": 318,
+   "style": 397,
+   "layout": 90,
+   "task": 1386
+  },
+  {
+   "step": "shop close (1st)",
+   "handler": 156,
+   "first": 199,
+   "settled": 199,
+   "longs": 1,
+   "maxFrame": 190,
+   "longJs": 148,
+   "longStyleLayout": 3,
+   "top": [
+    "hub-panel.ts:onClick 148"
+   ],
+   "script": 29,
+   "style": 153,
+   "layout": 3,
+   "task": 265
+  },
+  {
+   "step": "shop open (2nd)",
+   "handler": 183,
+   "first": 428,
+   "settled": 584,
+   "longs": 4,
+   "maxFrame": 211,
+   "longJs": 333,
+   "longStyleLayout": 26,
+   "top": [
+    "lobby-screen.ts: 182",
+    "accounts.ts: 152"
+   ],
+   "script": 112,
+   "style": 143,
+   "layout": 32,
+   "task": 981
+  },
+  {
+   "step": "shop close (2nd)",
+   "handler": 153,
+   "first": 197,
+   "settled": 197,
+   "longs": 1,
+   "maxFrame": 185,
+   "longJs": 149,
+   "longStyleLayout": 5,
+   "top": [
+    "hub-panel.ts:onClick 149"
+   ],
+   "script": 41,
+   "style": 160,
+   "layout": 2,
+   "task": 299
+  },
+  {
+   "step": "wardrobe open (1st)",
+   "handler": 447,
+   "first": 1307,
+   "settled": 1502,
+   "longs": 3,
+   "maxFrame": 940,
+   "longJs": 660,
+   "longStyleLayout": 38,
+   "top": [
+    "lobby-screen.ts: 446",
+    "accounts.ts: 190",
+    "scroll-rows.ts: 12"
+   ],
+   "script": 229,
+   "style": 287,
+   "layout": 58,
+   "task": 1541
+  },
+  {
+   "step": "wardrobe close (1st)",
+   "handler": 394,
+   "first": 482,
+   "settled": 482,
+   "longs": 1,
+   "maxFrame": 451,
+   "longJs": 395,
+   "longStyleLayout": 7,
+   "top": [
+    "hub-panel.ts:onClick 387",
+    "lobby-screen.ts:syncCovered 8"
+   ],
+   "script": 60,
+   "style": 406,
+   "layout": 2,
+   "task": 603
+  },
+  {
+   "step": "wardrobe open (2nd)",
+   "handler": 285,
+   "first": 665,
+   "settled": 920,
+   "longs": 4,
+   "maxFrame": 344,
+   "longJs": 490,
+   "longStyleLayout": 49,
+   "top": [
+    "lobby-screen.ts: 285",
+    "accounts.ts: 162",
+    "scroll-rows.ts:scan 13"
+   ],
+   "script": 161,
+   "style": 237,
+   "layout": 57,
+   "task": 1087
+  },
+  {
+   "step": "wardrobe close (2nd)",
+   "handler": 231,
+   "first": 277,
+   "settled": 277,
+   "longs": 1,
+   "maxFrame": 268,
+   "longJs": 227,
+   "longStyleLayout": 5,
+   "top": [
+    "hub-panel.ts:onClick 227"
+   ],
+   "script": 36,
+   "style": 237,
+   "layout": 1,
+   "task": 372
+  },
+  {
+   "step": "missions open (1st)",
+   "handler": 65,
+   "first": 97,
+   "settled": 97,
+   "longs": 1,
+   "maxFrame": 87,
+   "longJs": 75,
+   "longStyleLayout": 5,
+   "top": [
+    "lobby-screen.ts: 63",
+    "lobby-screen.ts:syncCovered 6",
+    "scroll-rows.ts:scan 6"
+   ],
+   "script": 53,
+   "style": 42,
+   "layout": 8,
+   "task": 218
+  },
+  {
+   "step": "missions close (1st)",
+   "handler": 70,
+   "first": 194,
+   "settled": 194,
+   "longs": 1,
+   "maxFrame": 161,
+   "longJs": 85,
+   "longStyleLayout": 48,
+   "top": [
+    "hub-panel.ts:onClick 63",
+    "lobby-screen.ts:syncCovered 16",
+    "scroll-rows.ts:scan 7"
+   ],
+   "script": 75,
+   "style": 106,
+   "layout": 5,
+   "task": 290
+  },
+  {
+   "step": "missions open (2nd)",
+   "handler": 48,
+   "first": 94,
+   "settled": 94,
+   "longs": 1,
+   "maxFrame": 85,
+   "longJs": 66,
+   "longStyleLayout": 8,
+   "top": [
+    "lobby-screen.ts: 46",
+    "lobby-screen.ts:syncCovered 14",
+    "scroll-rows.ts:scan 5"
+   ],
+   "script": 67,
+   "style": 27,
+   "layout": 4,
+   "task": 216
+  },
+  {
+   "step": "missions close (2nd)",
+   "handler": 64,
+   "first": 159,
+   "settled": 159,
+   "longs": 1,
+   "maxFrame": 135,
+   "longJs": 76,
+   "longStyleLayout": 37,
+   "top": [
+    "hub-panel.ts:onClick 57",
+    "lobby-screen.ts:syncCovered 13",
+    "scroll-rows.ts:scan 6"
+   ],
+   "script": 57,
+   "style": 85,
+   "layout": 2,
+   "task": 240
+  },
+  {
+   "step": "ranks open (1st)",
+   "handler": 283,
+   "first": 327,
+   "settled": 327,
+   "longs": 1,
+   "maxFrame": 316,
+   "longJs": 288,
+   "longStyleLayout": 10,
+   "top": [
+    "lobby-screen.ts: 282",
+    "scroll-rows.ts:scan 6"
+   ],
+   "script": 93,
+   "style": 199,
+   "layout": 25,
+   "task": 432
+  },
+  {
+   "step": "ranks close (1st)",
+   "handler": 134,
+   "first": 220,
+   "settled": 693,
+   "longs": 2,
+   "maxFrame": 227,
+   "longJs": 130,
+   "longStyleLayout": 36,
+   "top": [
+    "hub-panel.ts:onClick 130"
+   ],
+   "script": 54,
+   "style": 157,
+   "layout": 7,
+   "task": 734
+  },
+  {
+   "step": "ranks open (2nd)",
+   "handler": 345,
+   "first": 405,
+   "settled": 405,
+   "longs": 1,
+   "maxFrame": 392,
+   "longJs": 358,
+   "longStyleLayout": 20,
+   "top": [
+    "lobby-screen.ts: 344",
+    "scroll-rows.ts:scan 8",
+    "lobby-screen.ts:syncCovered 6"
+   ],
+   "script": 88,
+   "style": 284,
+   "layout": 20,
+   "task": 506
+  },
+  {
+   "step": "ranks close (2nd)",
+   "handler": 147,
+   "first": 254,
+   "settled": 254,
+   "longs": 1,
+   "maxFrame": 228,
+   "longJs": 156,
+   "longStyleLayout": 42,
+   "top": [
+    "hub-panel.ts:onClick 141",
+    "lobby-screen.ts:syncCovered 9",
+    "scroll-rows.ts:scan 6"
+   ],
+   "script": 61,
+   "style": 177,
+   "layout": 7,
+   "task": 359
+  },
+  {
+   "step": "friends open (1st)",
+   "handler": 131,
+   "first": 192,
+   "settled": 192,
+   "longs": 1,
+   "maxFrame": 162,
+   "longJs": 141,
+   "longStyleLayout": 5,
+   "top": [
+    "lobby-screen.ts: 129",
+    "lobby-screen.ts:syncCovered 7",
+    "scroll-rows.ts:scan 6"
+   ],
+   "script": 83,
+   "style": 81,
+   "layout": 13,
+   "task": 315
+  },
+  {
+   "step": "friends close (1st)",
+   "handler": 67,
+   "first": 176,
+   "settled": 176,
+   "longs": 1,
+   "maxFrame": 148,
+   "longJs": 80,
+   "longStyleLayout": 37,
+   "top": [
+    "hub-panel.ts:onClick 57",
+    "lobby-screen.ts:syncCovered 16",
+    "scroll-rows.ts:scan 6"
+   ],
+   "script": 68,
+   "style": 83,
+   "layout": 10,
+   "task": 274
+  },
+  {
+   "step": "friends open (2nd)",
+   "handler": 56,
+   "first": 91,
+   "settled": 91,
+   "longs": 1,
+   "maxFrame": 78,
+   "longJs": 67,
+   "longStyleLayout": 4,
+   "top": [
+    "lobby-screen.ts: 56",
+    "scroll-rows.ts:scan 6",
+    "lobby-screen.ts:syncCovered 6"
+   ],
+   "script": 50,
+   "style": 40,
+   "layout": 5,
+   "task": 185
+  },
+  {
+   "step": "friends close (2nd)",
+   "handler": 57,
+   "first": 148,
+   "settled": 148,
+   "longs": 1,
+   "maxFrame": 141,
+   "longJs": 78,
+   "longStyleLayout": 42,
+   "top": [
+    "hub-panel.ts:onClick 51",
+    "lobby-screen.ts:syncCovered 19",
+    "scroll-rows.ts:scan 8"
+   ],
+   "script": 48,
+   "style": 84,
+   "layout": 3,
+   "task": 210
+  },
+  {
+   "step": "PLAY picker open",
+   "handler": 160,
+   "first": 406,
+   "settled": 2994,
+   "longs": 1,
+   "maxFrame": 317,
+   "longJs": 180,
+   "longStyleLayout": 100,
+   "top": [
+    "lobby-screen.ts: 160",
+    "scroll-rows.ts:scan 10",
+    "lobby-screen.ts:syncCovered 10"
+   ],
+   "script": 139,
+   "style": 347,
+   "layout": 71,
+   "task": 1120
+  },
+  {
+   "step": "PLAY picker close",
+   "handler": 1,
+   "first": 11,
+   "settled": 11,
+   "longs": 0,
+   "maxFrame": 0,
+   "longJs": 0,
+   "longStyleLayout": 0,
+   "top": [],
+   "script": 14,
+   "style": 0,
+   "layout": 0,
+   "task": 77
+  },
+  {
+   "step": "settings open",
+   "handler": 207,
+   "first": 263,
+   "settled": 520,
+   "longs": 1,
+   "maxFrame": 236,
+   "longJs": 212,
+   "longStyleLayout": 10,
+   "top": [
+    "main.ts: 206",
+    "scroll-rows.ts:scan 6"
+   ],
+   "script": 62,
+   "style": 198,
+   "layout": 24,
+   "task": 454
+  },
+  {
+   "step": "settings close",
+   "handler": 145,
+   "first": 197,
+   "settled": 197,
+   "longs": 1,
+   "maxFrame": 169,
+   "longJs": 0,
+   "longStyleLayout": 5,
+   "top": [],
+   "script": 37,
+   "style": 141,
+   "layout": 2,
+   "task": 281
+  },
+  {
+   "step": "profile open",
+   "handler": 175,
+   "first": 240,
+   "settled": 418,
+   "longs": 2,
+   "maxFrame": 206,
+   "longJs": 184,
+   "longStyleLayout": 8,
+   "top": [
+    "accounts.ts: 172",
+    "scroll-rows.ts:scan 7",
+    "home-navigation.ts:poll 5"
+   ],
+   "script": 105,
+   "style": 99,
+   "layout": 14,
+   "task": 480
+  },
+  {
+   "step": "profile close",
+   "handler": 104,
+   "first": 173,
+   "settled": 173,
+   "longs": 1,
+   "maxFrame": 150,
+   "longJs": 102,
+   "longStyleLayout": 24,
+   "top": [
+    "hub-panel.ts:onClick 97",
+    "scroll-rows.ts:scan 5"
+   ],
+   "script": 47,
+   "style": 112,
+   "layout": 1,
+   "task": 232
+  },
+  {
+   "step": "switch to plaza",
+   "settled": 12067
+  },
+  {
+   "step": "switch to lobby",
+   "settled": 3519
+  }
+ ]
+}
