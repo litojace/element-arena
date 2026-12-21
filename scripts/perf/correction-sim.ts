@@ -74,6 +74,7 @@ import {
 import {
   expectedPush,
   pushResidual,
+  withoutPush,
 } from "../../apps/client/src/networking/expected-push.js";
 import { LocalTimeline } from "../../apps/client/src/networking/timeline-lead.js";
 import { HIT_GAP_PX, drawnGap } from "../../apps/client/src/battle-perf.js";
@@ -385,19 +386,21 @@ export function simulateCorrections(o: {
       corrections.push({
         px,
         residual: pushResidual(
-          server,
-          expectedPush(server, was, state.events, state.players),
+          withoutPush(
+            server,
+            expectedPush(server, was, state.events, state.players),
+            (ghost) => {
+              if (!o.noCarry) carryCurrent(ghost, state!.time);
+              for (const { input, tick } of serverSteps(pending, held))
+                predictFighter(
+                  ghost,
+                  input,
+                  state!.time + tick / RULES.tick,
+                  isRaid,
+                );
+            },
+          ),
           before,
-          (ghost) => {
-            if (!o.noCarry) carryCurrent(ghost, state!.time);
-            for (const { input, tick } of serverSteps(pending, held))
-              predictFighter(
-                ghost,
-                input,
-                state!.time + tick / RULES.tick,
-                isRaid,
-              );
-          },
         ),
         chapter: state.raid?.phase,
         note:

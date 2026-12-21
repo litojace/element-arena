@@ -79,25 +79,37 @@ export function expectedPush(
 }
 
 /**
- * What a correction leaves once the designed push is taken out (px): where
- * you would be now had the push not happened (your fighter in the snapshot,
- * moved back by `push`, then `replay`ed through your pending inputs as the
- * phone does) against where the phone had you (`predicted`). Undefined when
- * the push is unknown. Replaying, not subtracting, keeps a walk that slides
- * along a rock from another spot from reading as a prediction fault.
+ * Where you would be now had the push not happened: your fighter in the
+ * snapshot moved back by `push`, then `replay`ed through your pending
+ * inputs as the phone does. Undefined when the push is unknown. Replaying,
+ * not subtracting, keeps a walk that slides along a rock from another spot
+ * from reading as part of the push.
  */
-export function pushResidual(
+export function withoutPush(
   me: Fighter,
   push: Vec | undefined,
-  predicted: Vec,
   replay: (ghost: Fighter) => void,
-): number | undefined {
+): Fighter | undefined {
   if (!push) return undefined;
   const ghost = structuredClone(me);
   ghost.x -= push.x;
   ghost.y -= push.y;
   replay(ghost);
-  return Math.hypot(ghost.x - predicted.x, ghost.y - predicted.y);
+  return ghost;
+}
+
+/**
+ * What a correction leaves once the designed push is taken out (px): where
+ * you would be without the push (`withoutPush`) against where the phone had
+ * you (`predicted`). Undefined when the push is unknown.
+ */
+export function pushResidual(
+  unpushed: Vec | undefined,
+  predicted: Vec,
+): number | undefined {
+  return (
+    unpushed && Math.hypot(unpushed.x - predicted.x, unpushed.y - predicted.y)
+  );
 }
 
 /** Someone else near you whose element is Earth: 2v2's gift may scale the push. */

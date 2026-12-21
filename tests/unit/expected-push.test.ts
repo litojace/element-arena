@@ -8,6 +8,7 @@ import { Arena } from "../../apps/server/src/simulation";
 import {
   expectedPush,
   pushResidual,
+  withoutPush,
 } from "../../apps/client/src/networking/expected-push";
 
 /**
@@ -85,23 +86,31 @@ describe("what a correction leaves once the push is taken out", () => {
     const { me } = hitOn("tide-needle");
     // The phone had you 30 px on from where the server hit you, unpushed.
     const predicted = { x: me.x - 20 + 30, y: me.y };
-    expect(pushResidual(me, { x: 20, y: 0 }, predicted, walkRight)).toBeCloseTo(
-      0,
-      6,
-    );
+    expect(
+      pushResidual(withoutPush(me, { x: 20, y: 0 }, walkRight), predicted),
+    ).toBeCloseTo(0, 6);
   });
 
   it("is what the phone got wrong beside the push", () => {
     const { me } = hitOn("tide-needle");
     const predicted = { x: me.x - 20 + 30, y: me.y + 9 };
-    expect(pushResidual(me, { x: 20, y: 0 }, predicted, walkRight)).toBeCloseTo(
-      9,
-      6,
-    );
+    expect(
+      pushResidual(withoutPush(me, { x: 20, y: 0 }, walkRight), predicted),
+    ).toBeCloseTo(9, 6);
+  });
+
+  it("leaves your fighter in the snapshot as it was", () => {
+    const { me } = hitOn("tide-needle");
+    const at = { x: me.x, y: me.y };
+    const ghost = withoutPush(me, { x: 20, y: 0 }, walkRight)!;
+    expect(ghost.x).toBeCloseTo(at.x - 20 + 30, 6);
+    expect({ x: me.x, y: me.y }).toEqual(at);
   });
 
   it("is unknown when the push is", () => {
     const { me } = hitOn("tide-needle");
-    expect(pushResidual(me, undefined, me, walkRight)).toBeUndefined();
+    expect(
+      pushResidual(withoutPush(me, undefined, walkRight), me),
+    ).toBeUndefined();
   });
 });

@@ -35,7 +35,11 @@ import type { NetMeter } from "../battle-perf";
 import { t } from "../i18n";
 import { shownPick, type LobbySelection } from "../lobby-selection";
 import { correctionCause } from "../networking/correction-cause";
-import { expectedPush, pushResidual } from "../networking/expected-push";
+import {
+  expectedPush,
+  pushResidual,
+  withoutPush,
+} from "../networking/expected-push";
 import type { InterpolationBuffer } from "../networking/interpolation";
 import { followSnapshots } from "../networking/snapshot-stream";
 import type {
@@ -254,14 +258,16 @@ export function followRoomSnapshots(
         state.raid
           ? undefined
           : pushResidual(
-              me,
-              expectedPush(me, was, fresh, state.players),
+              withoutPush(
+                me,
+                expectedPush(me, was, fresh, state.players),
+                (ghost) => {
+                  carryCurrent(ghost, at);
+                  for (const { input, tick } of steps)
+                    predict(ghost, input, at + tick / RULES.tick);
+                },
+              ),
               predicted,
-              (ghost) => {
-                carryCurrent(ghost, at);
-                for (const { input, tick } of steps)
-                  predict(ghost, input, at + tick / RULES.tick);
-              },
             ),
       );
     }
