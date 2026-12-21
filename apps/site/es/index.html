@@ -569,12 +569,20 @@
               >Jugar ya
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
-            <a class="btn btn-ghost" href="#champions" data-not-ios
+            <a
+              class="btn btn-ghost"
+              href="#champions"
+              data-not-ios
+              data-not-android
               >Campeones</a
             >
-            <!-- On an iPhone or iPad (site.js), in place of Meet the champions. -->
+            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
+                 of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
               >Beta para iPhone</a
+            >
+            <a class="btn btn-ghost" href="#android-install" data-android hidden
+              >App Android</a
             >
           </div>
         </div>
@@ -1208,7 +1216,7 @@
         <div class="wrap">
           <!-- A painting from the game beside the chapter's title on a wide
                screen, a strip behind it on a phone (site.css .chap-art). -->
-          <picture class="chap-art" aria-hidden="true" style="--focus: 55% 45%">
+          <picture class="chap-art" aria-hidden="true" style="--focus: 55% 25%">
             <source
               type="image/avif"
               srcset="
@@ -2610,7 +2618,7 @@
         <div class="wrap">
           <!-- A painting from the game beside the chapter's title on a wide
                screen, a strip behind it on a phone (site.css .chap-art). -->
-          <picture class="chap-art" aria-hidden="true" style="--focus: 60% 62%">
+          <picture class="chap-art" aria-hidden="true" style="--focus: 60% 45%">
             <source
               type="image/avif"
               srcset="
@@ -4350,16 +4358,28 @@
                 Hecho para celulares en horizontal, con controles pensados para
                 tus pulgares. TussleTails para iPhone está en beta en
                 TestFlight, la app de Apple para probar apps nuevas: entra,
-                juégalo como app y dinos qué arreglar. Android viene en camino;
-                mientras, juega directo en el navegador de tu celular.
+                juégalo como app y dinos qué arreglar. En Android, instálalo
+                directo desde Chrome: sin tienda y sin esperas.
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >Juega en tu navegador</a
               >
-              <a class="btn btn-ghost" href="/iphone/" id="iphone-beta"
+              <a
+                class="btn btn-ghost"
+                href="/iphone/"
+                id="iphone-beta"
+                data-not-android
                 >Únete a la beta de iPhone</a
+              >
+              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <a
+                class="btn btn-ghost"
+                href="#android-install"
+                data-android
+                hidden
+                >Instalar en Android</a
               >
             </div>
           </div>
@@ -4426,7 +4446,7 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="Tiendas de apps">
+            <ul class="stores" aria-label="Consigue la app">
               <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
               <li class="store has-icon">
                 <img
@@ -4446,10 +4466,25 @@
                   ></span
                 >
               </li>
-              <li class="store">
-                <span class="store-k is-soon">Muy pronto</span
-                ><span class="store-n">Google Play</span
-                ><span class="store-d">Celulares y tablets Android</span>
+              <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
+                   as a web app (docs/mobile-pwa.md), so two steps, no store. -->
+              <li class="store has-icon" id="android-install">
+                <img
+                  class="store-icon"
+                  src="../icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">Desde Chrome</span
+                ><span class="store-n">Android</span
+                ><span class="store-d" data-i18n="block"
+                  >Abre
+                  <a href="https://play.tussletails.com/">el juego en Chrome</a
+                  >, toca el menú de tres puntos y luego Instalar
+                  aplicación</span
+                >
               </li>
             </ul>
           </div>

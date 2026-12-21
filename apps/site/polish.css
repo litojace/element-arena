@@ -137,9 +137,14 @@
     .chap-art {
       overflow: hidden;
     }
+    /* Its 24% of slack split evenly above and below the box. `top`, not
+       margin-top: a margin's percentage is of the box's width, which hid
+       90 px above a 749×340 box, cutting the painting's top (owner,
+       21 Dec), and left too little below it for the drift. */
     .chap-art img {
+      position: relative;
+      top: -12%;
       height: 124%;
-      margin-top: -12%;
     }
     :root:not([data-motion="paused"]) .chap-art {
       animation: chap-in linear both;

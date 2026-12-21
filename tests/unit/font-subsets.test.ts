@@ -36,12 +36,22 @@ const LATIN_ONLY: Record<string, string> = {
 
 const ROOTS = ["apps/client", "apps/site", "scripts", "docs/readme"];
 const EXT = /\.(css|ts|mts|mjs|js|html|py|svg)$/;
+/**
+ * The built game the apps copy in (`cap sync`, git ignores them): checked
+ * as their source already, and a stale copy would be read as code.
+ */
+const BUILD_COPIES = new Set([
+  join("apps/client/ios/App/App/public"),
+  join("apps/client/android/app/src/main/assets/public"),
+  join("apps/client/android/app/build"),
+]);
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     if (name === "node_modules" || name === "dist" || name.startsWith("."))
       return [];
     const path = join(dir, name);
+    if (BUILD_COPIES.has(path)) return [];
     return statSync(path).isDirectory()
       ? files(path)
       : EXT.test(name)

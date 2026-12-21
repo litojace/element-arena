@@ -97,6 +97,27 @@ describe("star goals in words", () => {
       "Never get hit by the hazard",
     );
   });
+
+  it('says one hit in the singular (c1-t5: never "1 times")', async () => {
+    const { goalText } = await words();
+    const one = { kind: "hazard-hits", most: 1 } as StarGoal;
+    const two = { kind: "hazard-hits", most: 2 } as StarGoal;
+    expect(goalText(one)).toBe("Get hit by the hazard once at most");
+    expect(goalText(two)).toBe("Get hit by the hazard 2 times at most");
+    await setLocale("es");
+    expect(goalText(one)).toBe("Que la trampa te dé una vez como mucho");
+    expect(goalText(two)).toBe("Que la trampa te dé 2 veces como mucho");
+    // No line of any stage counts one in the plural, in any language.
+    for (const { id } of LOCALES) {
+      await setLocale(id);
+      for (const chapter of STORY_CHAPTERS)
+        for (const stage of chapter.stages)
+          for (const goal of stage.goals)
+            expect(goalText(goal), `${id} ${stage.id}`).not.toMatch(
+              /\b1 (times|veces|pillars|pilares)\b/,
+            );
+    }
+  });
 });
 
 describe("the stage's name", () => {
@@ -105,7 +126,9 @@ describe("the stage's name", () => {
     expect(stageLabel("c1-t2", false)).toBe("Stage 2");
     const side = STORY_CHAPTERS[0]!.stages.find((s) => s.trail === "side");
     if (side) expect(stageLabel(side.id, false)).toBe("Side stage 1");
-    expect(stageLabel("c1-t8", true)).toBe("Stage 8 · Encore");
+    // T7 and T8 read 6 and 7: T6 was cut in the trim, the ids stayed.
+    expect(stageLabel("c1-t7", false)).toBe("Stage 6");
+    expect(stageLabel("c1-t8", true)).toBe("Stage 7 · Encore");
     expect(stageLabel("nope", false)).toBe("nope");
   });
 });

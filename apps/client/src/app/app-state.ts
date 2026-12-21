@@ -20,8 +20,19 @@ import type { SpireTab } from "../screens/spire-view";
 
 /** The room's latest snapshot, undefined outside a room. */
 export let state: Snapshot | undefined;
+type StateListener = (next: Snapshot | undefined) => void;
+const stateListeners = new Set<StateListener>();
 export const setState = (next: Snapshot | undefined) => {
   state = next;
+  for (const listener of stateListeners) listener(next);
+};
+/**
+ * Calls `listener` after every write of `state` (each snapshot, and leaving
+ * a room), e.g. native-app/match-network.ts. Returns its removal.
+ */
+export const onStateChange = (listener: StateListener) => {
+  stateListeners.add(listener);
+  return () => stateListeners.delete(listener);
 };
 
 /** Your seat's id in the room ("" outside one). */
