@@ -36,3 +36,10 @@ goal at the owner's ask.
   - `moved-pine-with-shadow.png`, `apple-tree-shadow.png`,
     `bench-shadow.png`, `lamp-shadow.png`, `boulder-shadow.png`: the
     baked shadows, zoomed 3-4x.
+
+## Round 3 (PR @ 3267024): the cast shade fades at night
+
+- `round-3/compare-night-pond-844x390.jpg`, `compare-night-pitch-844x390.jpg`,
+  `compare-wide-night-844x390.jpg`: at midnight the trees' and masts' cast
+  shade is gone; the contact shade where each meets the ground stays.
+- `round-3/compare-wide-day-844x390.jpg`: by day, the cast shade at full.
