@@ -23,7 +23,7 @@ Note: on main the townsfolk and the score differ from shot to shot (they
 move); the layout is the same, except one pine moved below the right
 goal at the owner's ask.
 
-## Round 2 (PR @ 14d1d93): LEAD's review
+## Round 2 (PR @ 14d1d93; pine crop @ efafe21, the pine at x 2675): LEAD's review
 
 - `round-2/compare/`: all 54 before/after sheets again: day, the stage and
   square at night at four sizes, every area by day at 844x390 and
