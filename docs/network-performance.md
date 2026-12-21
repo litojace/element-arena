@@ -559,6 +559,29 @@ against Cindrake 1 of 71 Cinder Snap; Voltkit against Shadopus 1 of 117.
 the push is subtracted rather than replayed), `tests/unit/expected-push.test.ts`
 the push against the server's own.
 
+**A hit's knockback is drawn as a shove (21 Dec 2026).** Knowing the jump
+is the push, the phone no longer draws it as a jump. Your fighter is drawn
+between prediction steps (`battle/predicted-draw.ts`), and a push used to
+cross one step (33 ms) or, past 160 px, be drawn at once. Now, when a
+snapshot's correction is a hit (`correction-cause.ts`) whose push the phone
+can work out, the push is taken out of your steps and drawn apart, eased
+out over 100 ms (`SHOVE_MS`) from the frame the jump would have started:
+fast at first, settling at the end, never back, and a second push mid-ease
+adds to the first. The shove is what the push did to the spot you are
+drawn at (the replay against the un-pushed replay, `knockback-shove.ts`),
+and only when it goes the push's way and no further than it: a blink, a
+respawn, a dash or a teleport is never shoved and still jumps. Hitboxes,
+the server and every other fighter are unchanged; the camera follows where
+your fighter is drawn, as before, so it slides with the shove. Your own
+hit's puff of court dust is kicked up at your fighter's drawn feet, not at
+the server's pushed spot ahead of it (`surfaceEffect`); the hit's spark was
+already where the hit landed, and the hurt flash is on the fighter. Filmed
+with `scripts/knockback-clip` at 30 fps (a Tide Needle's 20 px, 43 ms each
+way): before, the push crossed one frame (19.2 px) or two (about 10 each);
+now three (about 6, 9 and 5 px). `tests/unit/predicted-draw.test.ts` holds
+it (eased over about 100 ms, never back, ending where the steps do; a 400
+px push shoved too; a second push mid-shove; a late step).
+
 **`hitsFar` read most hits as far until 20 Nov 2026.** Every PvP match
 that day reported about 20 hits a minute that "landed while you were drawn
 over 24 px away", some 300–500 px. `correction-sim.ts` now also measures

@@ -34,6 +34,7 @@ import {
 import type { NetMeter } from "../battle-perf";
 import { t } from "../i18n";
 import { shownPick, type LobbySelection } from "../lobby-selection";
+import { knockbackShove } from "../battle/knockback-shove";
 import { correctionCause } from "../networking/correction-cause";
 import {
   expectedPush,
@@ -69,6 +70,7 @@ interface SceneHooks {
   syncInputClock(): void;
   observeSnapshot(next: Snapshot, previous?: Snapshot): void;
   effect(event: Snapshot["events"][number]): void;
+  shoveSelf(dx: number, dy: number): void;
 }
 
 export interface SnapshotIntakeContext {
@@ -251,25 +253,25 @@ export function followRoomSnapshots(
       const was = previous?.players.find((p) => p.id === myId);
       const fresh = state.events.filter((e) => e.id > eventId);
       const at = state.time;
+      const cause = correctionCause(me, was, fresh, at).cause;
+      // Raids carry you (raidCarry) in ways a replay of a copy would miss.
+      const push = state.raid
+        ? undefined
+        : expectedPush(me, was, fresh, state.players);
+      const unpushed = withoutPush(me, push, (ghost) => {
+        carryCurrent(ghost, at);
+        for (const { input, tick } of steps)
+          predict(ghost, input, at + tick / RULES.tick);
+      });
       netMeter.correction(
         Math.hypot(local.x - predicted.x, local.y - predicted.y),
-        correctionCause(me, was, fresh, at).cause,
-        // Raids carry you (raidCarry) in ways a replay of a copy would miss.
-        state.raid
-          ? undefined
-          : pushResidual(
-              withoutPush(
-                me,
-                expectedPush(me, was, fresh, state.players),
-                (ghost) => {
-                  carryCurrent(ghost, at);
-                  for (const { input, tick } of steps)
-                    predict(ghost, input, at + tick / RULES.tick);
-                },
-              ),
-              predicted,
-            ),
+        cause,
+        pushResidual(unpushed, predicted),
       );
+      // A hit's knockback is drawn as a shove, not a jump (predicted-draw.ts).
+      const shove =
+        cause === "hit" ? knockbackShove(local, unpushed, push) : undefined;
+      if (shove) scene()?.shoveSelf(shove.x, shove.y);
     }
     for (const event of state.events)
       if (event.id > eventId) {
