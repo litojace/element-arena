@@ -145,3 +145,50 @@ test("every fighter's stage art fits inside its picture", async ({ page }) => {
   expect(found.drawn).toBe(found.looks);
   expect(found.reach, found.worst).toBeLessThanOrEqual(found.room);
 });
+
+test("the Shop, the Wardrobe and the Fighters hold their fighter as pictures", async ({
+  page,
+}) => {
+  // Their still fighter (two copies at Low) and the fighter's portrait at
+  // the foot were ~270 and ~430 inline SVG elements each, styled with
+  // every open and close: the Wardrobe held 1,190 elements, now ~215.
+  await page.addInitScript(() => {
+    localStorage.setItem("ea-graphics", "low");
+    localStorage.setItem(
+      "arena-tour:11111111-1111-4111-8111-111111111111",
+      "done",
+    );
+  });
+  await openLobby(page);
+  const panel = page.locator(".ui-panel:not([data-ui-leaving])");
+  const inline = () =>
+    panel.evaluate((p) =>
+      Array.from(
+        p.querySelectorAll("svg[data-fighter], .shop-preview-fallback > svg"),
+      )
+        .map((s) => s.getElementsByTagName("*").length)
+        .reduce((a, b) => a + b, 0),
+    );
+  for (const screen of ["shop", "wardrobe", "fighters"]) {
+    await page.click(`.lobby-rail [data-lobby-action="${screen}"]`);
+    await expect(panel).toBeVisible();
+    // Each still swapped in for its picture once decoded.
+    await expect
+      .poll(inline, {
+        timeout: 20_000,
+        message: `${screen}: inline fighter art`,
+      })
+      .toBeLessThanOrEqual(2 * 2);
+    // The fighter at the foot (the Shop\'s foot shows the chosen item).
+    if (screen === "wardrobe")
+      await expect(
+        panel.locator(".fit-foot-art > img.fighter-portrait"),
+      ).toHaveCount(1);
+    if (screen === "fighters")
+      await expect(
+        panel.locator(".ui-avatar > img.fighter-portrait"),
+      ).toHaveCount(1);
+    await panel.locator("[data-ui-close]").first().click();
+    await expect(panel).toHaveCount(0);
+  }
+});

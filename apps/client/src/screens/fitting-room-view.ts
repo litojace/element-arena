@@ -75,13 +75,14 @@ import {
   cosmeticTier,
 } from "../../../../packages/shared/src/cosmetic-tier";
 import {
-  fighterAvatar,
   fighterPortrait,
   liftedViewBox,
   scopeIds,
   stageLift,
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
+import { stagePicture } from "../art/stage-picture";
+import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
@@ -703,14 +704,21 @@ function pictureOf(id: string, view: FitView, d: FitData, scope: string) {
     starsOf(id, d),
   );
 }
-/** A still of a fighter in a look, framed like the live rig. */
+/**
+ * A still of a fighter in a look, framed like the live rig. At Low, where
+ * it is all the stage shows, one picture in its box once drawn
+ * (art/stage-picture.ts): inline, its ~270 elements, two copies (the look
+ * and the original to compare), were styled with the Shop's and the
+ * Wardrobe's every open and close. Above Low the live rig soon covers it
+ * and it stays inline, as the stages' still does (fighter-selection.ts).
+ */
 function stillFighter(
   champion: CharacterId,
   skin: SkinLook | null,
   action: string,
   scope: string,
 ) {
-  return scopeIds(
+  const svg = scopeIds(
     creatureSvg(
       champion,
       "down",
@@ -722,6 +730,11 @@ function stillFighter(
       skin,
     ).replace("<svg ", '<svg aria-hidden="true" '),
     scope,
+  );
+  if (!lowGraphics()) return svg;
+  return stagePicture(
+    `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
+    svg,
   );
 }
 const elVar = (c: CharacterId) =>
@@ -1833,7 +1846,7 @@ function cartFoot(view: FitView, d: FitData) {
   const bill = cartBill(view, d);
   const count = bill.lines.length;
   const outfit = stageOutfit(view, d);
-  const art = `<span class="fit-foot-art">${fighterAvatar(view.champion, "fit-foot-fighter", outfit.skin)}</span>`;
+  const art = `<span class="fit-foot-art">${fighterPortrait(view.champion, outfit.skin)}</span>`;
   const top = `<small class="fit-foot-count">${t("fighters.cart.title")}</small>`;
   const note = bill.unlimited
     ? t("fighters.testingCoins")
@@ -2025,7 +2038,7 @@ function wardrobeFoot(view: FitView, d: FitData) {
         )
       : t("fighters.foot.tryEquip");
   const outfit = stageOutfit(view, d);
-  const art = `<span class="fit-foot-art">${fighterAvatar(view.champion, "fit-foot-fighter", outfit.skin)}</span>`;
+  const art = `<span class="fit-foot-art">${fighterPortrait(view.champion, outfit.skin)}</span>`;
   // How many changes above the fighter's name, as the Shop's bar puts the
   // rarity above the item's: "Voltkit · no changes" on one line was cut to
   // "VOLTKI…" on a 667 px phone, where the note under it is hidden.
