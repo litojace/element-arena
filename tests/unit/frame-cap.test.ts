@@ -129,3 +129,54 @@ it("holds the menu fighters (the Lobby's, the Shop's) to the cap as well", async
     /capGameFrames\(booted\)/,
   );
 });
+
+/**
+ * A screen of `hz` whose device misses the next refresh after every
+ * `missEvery`-th frame it draws (a GPU that can't keep up): the browser then
+ * calls the loop two refreshes later. A refresh the loop skipped costs the
+ * GPU nothing, so it never misses after one. Returns the gaps between frames
+ * drawn after the first two seconds, in refreshes.
+ */
+function pacedGaps(hz: number, missEvery: number, seconds = 6) {
+  const cap = new FrameCap();
+  const refresh = 1000 / hz;
+  const gaps: number[] = [];
+  let t = 1000,
+    lastDrawn = 0,
+    drawnCount = 0,
+    missNext = false;
+  const end = t + seconds * 1000;
+  while (t < end) {
+    t += (missNext ? 2 : 1) * refresh + (Math.round(t) % 2 ? 0.3 : -0.3);
+    missNext = false;
+    if (!cap.draw(t)) continue;
+    if (t > 3000 && lastDrawn) gaps.push(Math.round((t - lastDrawn) / refresh));
+    lastDrawn = t;
+    if (++drawnCount % missEvery === 0) missNext = true;
+  }
+  return { gaps, cap };
+}
+
+it("holds a 90 Hz screen that keeps missing refreshes to every other one", () => {
+  // The owner's Moto G Stylus 2025 (21 Dec 2026): an 89 Hz screen, battles
+  // at 64-79 fps with frames of one and two refreshes mixed (judder).
+  // Missing every fifth refresh, it now draws every other one, evenly.
+  const { gaps } = pacedGaps(89, 5);
+  expect(new Set(gaps)).toEqual(new Set([2]));
+});
+
+it("leaves a 90 Hz screen alone while it keeps up, or misses rarely", () => {
+  // One miss in 50 frames (2%): not worth halving the frame rate.
+  const { gaps } = pacedGaps(90, 50);
+  const ones = gaps.filter((g) => g === 1).length;
+  expect(ones / gaps.length).toBeGreaterThan(0.9);
+});
+
+it("reports the screen's refresh even when frames miss it", () => {
+  // The Moto's first report read 45 Hz on an 89 Hz screen: the median gap
+  // between frames was the device's pace, not the screen's.
+  // (Within the rAF times' 0.3 ms wobble.)
+  const { cap } = pacedGaps(89, 2);
+  expect(screenHz(cap)).toBeGreaterThanOrEqual(86);
+  expect(screenHz(cap)).toBeLessThanOrEqual(92);
+});

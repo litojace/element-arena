@@ -14,9 +14,17 @@
  * themselves (no browser reports it). On a screen of 100 Hz or more it
  * draws a frame once about 1/60 s has passed since the last one drawn: every
  * other refresh at 120 Hz, never skipping two in a row, and a late frame
- * (a refresh missed) is drawn at once. Below 100 Hz it draws every frame:
- * a 90 Hz screen would otherwise go to 45 fps or an uneven 60. Skipped
- * frames cost nothing; the caller adds their time to the next frame drawn.
+ * (a refresh missed) is drawn at once. Below 100 Hz it draws every frame
+ * while the device keeps up: a cap there means 45 fps or an uneven 60.
+ *
+ * A screen of about 90 Hz (80-99) that keeps missing refreshes is held to
+ * every other one, an even 45 fps (21 Dec 2026). The owner's Moto G Stylus
+ * 2025 (89 Hz, Adreno 710) ran battles at 64-79 fps, a refresh missed every
+ * few frames, with our own work at 5 ms a frame: the graphics chip set the
+ * pace, and frames of one and two refreshes mixed read as judder. Gated by
+ * the misses it measures, never by the system: a device that keeps up
+ * draws every refresh. Skipped frames cost nothing; the caller adds their
+ * time to the next frame drawn.
  */
 export const FRAME_CAP = {
   /** Frames a second to hold a fast screen to. */
@@ -31,6 +39,14 @@ export const FRAME_CAP = {
    * run twice, once on rAF's time and once on performance.now()): no screen
    * refreshes faster than 250 Hz. */
   min: 4,
+  /** Screens from this rate up to `fastScreen` are held to every other
+   * refresh once they keep missing refreshes (about 90 Hz). */
+  halfScreen: 80,
+  /** Drawn frames judged at a time for misses (about a second at 90 Hz). */
+  missWindow: 90,
+  /** …of which this share arriving a refresh late holds the screen to
+   * every other refresh, for the rest of this loop's life. */
+  missShare: 0.1,
 };
 
 /** The refresh rate to report (Hz), or undefined when the measure is not a
@@ -46,9 +62,18 @@ export class FrameCap {
   private drawnAt = -Infinity;
   private intervals: number[] = [];
   private next = 0;
-  /** The screen's refresh interval (ms) as measured, 0 until known. */
+  /**
+   * The screen's refresh interval (ms) as measured, 0 until known: the
+   * shortest quarter of the gaps between calls. A device that misses
+   * refreshes is called every two or three of them, so the median read
+   * its own pace (an 89 Hz screen reported 45), not the screen's.
+   */
   refresh = 0;
   private since = 0;
+  /** Held to every other refresh (a ~90 Hz screen that keeps missing). */
+  halved = false;
+  private misses: boolean[] = [];
+  private missAt = 0;
   constructor(private enabled: () => boolean = () => true) {}
   /** Should this animation frame (at `now`, ms) be drawn? */
   draw(now: number): boolean {
@@ -61,24 +86,39 @@ export class FrameCap {
           this.intervals.push(step);
         else this.intervals[this.next] = step;
         this.next = (this.next + 1) % FRAME_CAP.samples;
-        // Judge the screen again every few frames (the median of a quarter
-        // second: a slow drawn frame or two does not change it).
+        // Judge the screen again every few frames (the shortest quarter of
+        // a quarter second's gaps: slow frames do not change it).
         if (++this.since >= 8 || !this.refresh) {
           this.since = 0;
           const sorted = this.intervals.slice().sort((a, b) => a - b);
-          this.refresh = sorted[sorted.length >> 1];
+          this.refresh = sorted[sorted.length >> 2];
         }
       }
     }
-    const fast =
-      this.refresh > 0 &&
-      this.refresh < 1000 / FRAME_CAP.fastScreen &&
-      this.enabled();
+    const enabled = this.refresh > 0 && this.enabled();
+    const fast = enabled && this.refresh < 1000 / FRAME_CAP.fastScreen;
     // Half a refresh of slack: rAF times wobble around the refresh.
-    if (fast && now - this.drawnAt < 1000 / FRAME_CAP.fps - this.refresh / 2)
+    const slack = this.refresh / 2;
+    if (fast && now - this.drawnAt < 1000 / FRAME_CAP.fps - slack) return false;
+    if (enabled && this.halved && now - this.drawnAt < 2 * this.refresh - slack)
       return false;
+    if (enabled && !fast && !this.halved) this.countMiss(now - this.drawnAt);
     this.drawnAt = now;
     return true;
+  }
+  /** A ~90 Hz screen's drawn frame `gap` ms after the last: a refresh
+   * missed or not; enough misses hold it to every other refresh. */
+  private countMiss(gap: number) {
+    // Below about 80 Hz, half the refresh is too few frames.
+    if (this.refresh > 1000 / FRAME_CAP.halfScreen) return;
+    if (!(gap < FRAME_CAP.gap)) return;
+    const missed = gap > 1.5 * this.refresh;
+    if (this.misses.length < FRAME_CAP.missWindow) this.misses.push(missed);
+    else this.misses[this.missAt] = missed;
+    this.missAt = (this.missAt + 1) % FRAME_CAP.missWindow;
+    if (this.misses.length < FRAME_CAP.missWindow) return;
+    const share = this.misses.filter(Boolean).length / this.misses.length;
+    if (share >= FRAME_CAP.missShare) this.halved = true;
   }
   /** After a pause (hidden tab, a menu over the scene): learn afresh. */
   reset() {
