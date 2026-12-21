@@ -6,7 +6,7 @@ the game in the visual harness (dev build), code on `claude/story-wide-trail`, p
 state: chapter 1, T1–T3 won (chapter 1 still has ten stages here; #1515's trim to eight
 makes the trail shorter: repaint after it lands).
 
-Round 3b: the painting runs under the card, the Keeper set piece, 844/852/vi/es, crops in `crops/` (4x: hero stop 4, token, T3's stars, locked S2, the Keeper T8; 3x: the signpost).
+Round 4 (owner: no overlaps, natural perspective, scenery along the road): one camera, props laid on the road's shoulders by depth, every stop's clear zone kept, the Coliseum's plaza at the road's end. Crops in `crops/`: `stop-667-<id>` (3×) and `stop-1440-<id>` for every stop, `boundary-<a>--<b>` (3×) for every scene boundary, `scene-3x-camp-c1-t4`, `scene-3x-canyon-c1-t5`, `scene-3x-coliseum-approach-c1-t8`.
 
 - `story-trail-start-*`: opens centred on the next stop (Stage 4, the Gladiators' Camp).
 - `story-trail-mid-*`: after a drag east (the camp, the canyon).
