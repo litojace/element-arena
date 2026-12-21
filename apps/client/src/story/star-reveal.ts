@@ -2,15 +2,21 @@
  * A story stage's stars coming in on its results (story-results.ts; the
  * owner, 20 Dec 2026: "Ok làm hiệu ứng sao đi"). The three empty slots
  * show first; then each star won pops into its slot, one beat apart so
- * the player can count them, with a sparkle ring that fades and a ting a
- * step higher than the last; the goal it came from lights up with it; all
- * three earn the row one glow. All of its timing, its keyframes and its
- * sounds are here.
+ * the player can count them, with a sparkle ring that fades; the goal it
+ * came from lights up with it; all three earn the row one glow. Sound is
+ * half of it (the owner: "Có hiệu ứng âm thanh nữa thì càng cuốn"): a soft
+ * whoosh as a star flies in, a ting as it lands, each a step higher (C, E,
+ * G), and a short sparkle fanfare for all three. A slot left empty stays
+ * silent: a sound for a star missed would read as a penalty on a win, and
+ * it would break the climbing chord. All of its timing, its keyframes and
+ * its sounds are here.
  *
  * Every keyframe moves only opacity and size, each opacity a ramp, never
  * a jump (CLAUDE.md, "Effects fade in and out"; tests/unit/star-reveal.
  * test.ts). The rings come 400 ms apart: under three a second. Reduce
  * motion shows the stars at once, with no ring or glow, and one ting.
+ * The sounds are synthesized (sfx-recipes.ts): nothing to fetch or decode,
+ * played through the game's unlocked audio on the effects volume.
  */
 import type { CueId } from "../sfx-recipes";
 
@@ -31,8 +37,18 @@ export const STAR_REVEAL = {
   allFor: 900,
 } as const;
 
+/** Where in its pop a star lands in its slot (STAR_POP's peak): its ting. */
+const LAND = 0.6;
+
 /** The tings, one a step higher than the last (sfx-recipes.ts, CUES). */
 export const STAR_CHIMES = ["star-1", "star-2", "star-3"] as const;
+
+/** One sound of the reveal: whose (a star, or all three), when, which. */
+export interface StarSound {
+  part: number | "all";
+  at: number;
+  cue: CueId;
+}
 
 export interface StarBeat {
   /** Which star (0 the clear, then goals 2 and 3), and its goal's row. */
@@ -47,6 +63,8 @@ export interface StarRevealPlan {
   allAt?: number;
   /** The rings, the goal rows' light and the glow (not with Reduce motion). */
   sparkle: boolean;
+  /** Its sounds, in time order. */
+  sounds: StarSound[];
 }
 
 /** The reveal for the stars `bits` holds (none for a loss's 0). */
@@ -57,18 +75,32 @@ export function starRevealPlan(bits: number, still: boolean): StarRevealPlan {
     at: still ? 0 : STAR_REVEAL.firstAt + n * STAR_REVEAL.every,
     chime: STAR_CHIMES[n]!,
   }));
-  const last = beats[beats.length - 1]?.at ?? 0;
-  return {
-    beats,
-    allAt: won.length === 3 && !still ? last + STAR_REVEAL.allAfter : undefined,
-    sparkle: !still,
-  };
+  const last = beats[beats.length - 1];
+  const allAt =
+    won.length === 3 && !still
+      ? (last?.at ?? 0) + STAR_REVEAL.allAfter
+      : undefined;
+  const land = Math.round(STAR_REVEAL.pop * LAND);
+  const sounds: StarSound[] = still
+    ? last
+      ? [{ part: last.star, at: 0, cue: last.chime }]
+      : []
+    : [
+        ...beats.flatMap((b) => [
+          { part: b.star, at: b.at, cue: "star-fly" as const },
+          { part: b.star, at: b.at + land, cue: b.chime },
+        ]),
+        ...(allAt !== undefined
+          ? [{ part: "all" as const, at: allAt, cue: "stars-all" as const }]
+          : []),
+      ];
+  return { beats, allAt, sparkle: !still, sounds };
 }
 
 /** A star's pop: from small and clear to a touch big, then its size. */
 export const STAR_POP: Keyframe[] = [
   { opacity: 0, transform: "translateY(-30%) scale(0.2)" },
-  { opacity: 1, transform: "translateY(0) scale(1.18)", offset: 0.6 },
+  { opacity: 1, transform: "translateY(0) scale(1.18)", offset: LAND },
   { opacity: 1, transform: "translateY(0) scale(1)" },
 ];
 /** Its sparkle ring: in, growing, and gone. */
@@ -136,36 +168,40 @@ export function animateStarReveal(root: ParentNode, plan: StarRevealPlan) {
   if (plan.allAt !== undefined) run(ALL, REVEAL_RUNS.all, plan.allAt);
 }
 
-/** The tings already played or on their way, by sheet, and their timers. */
-let tingsFor = "";
-const heard = new Set<number>();
+/** The sounds already played or on their way, by sheet, and their timers. */
+let soundsFor = "";
+const heard = new Set<number | "all">();
 const timers: ReturnType<typeof setTimeout>[] = [];
 
 /**
- * Play each new star's ting on its beat, once per sheet (`key`), however
- * often the sheet is drawn. With Reduce motion the stars show at once, so
- * one ting plays, the highest they reach. `shown` says whether the sheet
- * is still up when a ting is due.
+ * Play the reveal's sounds on their beats, each part's once per sheet
+ * (`key`), however often the sheet is drawn: a star lit later (once saved)
+ * sounds then. `shown` says whether the sheet is still up when one is due.
  */
 export function playStarChimes(
   key: string,
   plan: StarRevealPlan,
-  chime: (id: CueId) => void,
+  play: (id: CueId) => void,
   shown: () => boolean,
 ) {
-  if (key !== tingsFor) {
-    tingsFor = key;
+  if (key !== soundsFor) {
+    soundsFor = key;
     heard.clear();
     for (const t of timers.splice(0)) clearTimeout(t);
   }
-  const fresh = plan.beats.filter((b) => !heard.has(b.star));
-  if (!fresh.length) return;
-  for (const b of fresh) heard.add(b.star);
-  const due = plan.sparkle ? fresh : fresh.slice(-1);
-  for (const b of due)
-    timers.push(
-      setTimeout(() => {
-        if (shown()) chime(b.chime);
-      }, b.at),
-    );
+  const fresh = new Set<number | "all">(
+    [
+      ...plan.beats.map((b) => b.star),
+      ...(plan.allAt !== undefined ? ["all" as const] : []),
+    ].filter((part) => !heard.has(part)),
+  );
+  if (!fresh.size) return;
+  for (const part of fresh) heard.add(part);
+  for (const sound of plan.sounds)
+    if (fresh.has(sound.part))
+      timers.push(
+        setTimeout(() => {
+          if (shown()) play(sound.cue);
+        }, sound.at),
+      );
 }

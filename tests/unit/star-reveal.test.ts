@@ -40,12 +40,39 @@ describe("the plan", () => {
     expect(plan.allAt).toBe(plan.beats[2]!.at + STAR_REVEAL.allAfter);
   });
 
-  it("shows nothing for a loss", () => {
+  it("shows nothing for a loss, and sounds nothing", () => {
     expect(starRevealPlan(0, false)).toEqual({
       beats: [],
       allAt: undefined,
       sparkle: true,
+      sounds: [],
     });
+  });
+
+  it("sounds each star: a whoosh as it flies in, its ting as it lands; all three a fanfare", () => {
+    const land = Math.round(STAR_REVEAL.pop * 0.6);
+    const two = starRevealPlan(0b011, false);
+    expect(two.sounds).toEqual([
+      { part: 0, at: 500, cue: "star-fly" },
+      { part: 0, at: 500 + land, cue: "star-1" },
+      { part: 1, at: 900, cue: "star-fly" },
+      { part: 1, at: 900 + land, cue: "star-2" },
+    ]);
+    // A slot left empty stays silent: two stars, two tings, no third sound.
+    const three = starRevealPlan(0b111, false);
+    expect(three.sounds.map((s) => s.cue)).toEqual([
+      "star-fly",
+      "star-1",
+      "star-fly",
+      "star-2",
+      "star-fly",
+      "star-3",
+      "stars-all",
+    ]);
+    expect(three.sounds.at(-1)!.at).toBe(three.allAt);
+    // In time order, and the fanfare after the last ting.
+    const times = three.sounds.map((s) => s.at);
+    expect([...times].sort((a, b) => a - b)).toEqual(times);
   });
 
   it("shows the stars at once with Reduce motion: no ring, no glow", () => {
@@ -60,8 +87,9 @@ describe("the plan", () => {
     expect(STAR_REVEAL.firstAt).toBeGreaterThan(0);
   });
 
-  it("has a ting for each star", () => {
-    for (const id of STAR_CHIMES) expect(CUES[id], id).toBeDefined();
+  it("has every sound it plays", () => {
+    for (const id of [...STAR_CHIMES, "star-fly", "stars-all"] as const)
+      expect(CUES[id], id).toBeDefined();
   });
 });
 
@@ -130,50 +158,58 @@ describe("every light fades in and out", () => {
   });
 });
 
-describe("the tings", () => {
+describe("the sounds", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+  const land = Math.round(STAR_REVEAL.pop * 0.6);
 
-  it("plays each star's ting on its beat, once per sheet however often it is drawn", () => {
-    const chime = vi.fn();
+  it("plays each star's sounds on its beat, once per sheet however often it is drawn", () => {
+    const play = vi.fn();
     const plan = starRevealPlan(0b011, false);
-    playStarChimes("sheet-1", plan, chime, () => true);
-    playStarChimes("sheet-1", plan, chime, () => true);
+    playStarChimes("sheet-1", plan, play, () => true);
+    playStarChimes("sheet-1", plan, play, () => true);
     vi.advanceTimersByTime(STAR_REVEAL.firstAt);
-    expect(chime.mock.calls).toEqual([["star-1"]]);
-    vi.advanceTimersByTime(STAR_REVEAL.every);
-    expect(chime.mock.calls).toEqual([["star-1"], ["star-2"]]);
-    // Saved with a third star: only the new one rings.
-    playStarChimes("sheet-1", starRevealPlan(0b111, false), chime, () => true);
-    vi.advanceTimersByTime(5000);
-    expect(chime.mock.calls.map((c) => c[0])).toEqual([
+    expect(play.mock.calls).toEqual([["star-fly"]]);
+    vi.advanceTimersByTime(land);
+    expect(play.mock.calls).toEqual([["star-fly"], ["star-1"]]);
+    vi.advanceTimersByTime(2000);
+    expect(play.mock.calls.map((c) => c[0])).toEqual([
+      "star-fly",
       "star-1",
+      "star-fly",
       "star-2",
+    ]);
+    // Saved with a third star: only the new one sounds, and the fanfare.
+    playStarChimes("sheet-1", starRevealPlan(0b111, false), play, () => true);
+    vi.advanceTimersByTime(5000);
+    expect(play.mock.calls.map((c) => c[0]).slice(4)).toEqual([
+      "star-fly",
       "star-3",
+      "stars-all",
     ]);
   });
 
   it("plays one ting, the highest, with Reduce motion", () => {
-    const chime = vi.fn();
-    playStarChimes("sheet-2", starRevealPlan(0b011, true), chime, () => true);
-    vi.advanceTimersByTime(1);
-    expect(chime.mock.calls).toEqual([["star-2"]]);
+    const play = vi.fn();
+    playStarChimes("sheet-2", starRevealPlan(0b011, true), play, () => true);
+    vi.advanceTimersByTime(5000);
+    expect(play.mock.calls).toEqual([["star-2"]]);
   });
 
   it("plays none for a loss, or once the sheet is gone", () => {
-    const chime = vi.fn();
-    playStarChimes("sheet-3", starRevealPlan(0, false), chime, () => true);
-    playStarChimes("sheet-4", starRevealPlan(0b001, false), chime, () => false);
+    const play = vi.fn();
+    playStarChimes("sheet-3", starRevealPlan(0, false), play, () => true);
+    playStarChimes("sheet-4", starRevealPlan(0b001, false), play, () => false);
     vi.advanceTimersByTime(5000);
-    expect(chime).not.toHaveBeenCalled();
+    expect(play).not.toHaveBeenCalled();
   });
 
-  it("drops a sheet's tings still to come when the next sheet shows", () => {
-    const chime = vi.fn();
-    playStarChimes("sheet-5", starRevealPlan(0b111, false), chime, () => true);
-    vi.advanceTimersByTime(STAR_REVEAL.firstAt);
-    playStarChimes("sheet-6", starRevealPlan(0, false), chime, () => true);
+  it("drops a sheet's sounds still to come when the next sheet shows", () => {
+    const play = vi.fn();
+    playStarChimes("sheet-5", starRevealPlan(0b111, false), play, () => true);
+    vi.advanceTimersByTime(STAR_REVEAL.firstAt + land);
+    playStarChimes("sheet-6", starRevealPlan(0, false), play, () => true);
     vi.advanceTimersByTime(5000);
-    expect(chime.mock.calls).toEqual([["star-1"]]);
+    expect(play.mock.calls).toEqual([["star-fly"], ["star-1"]]);
   });
 });

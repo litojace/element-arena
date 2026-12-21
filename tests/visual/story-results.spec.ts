@@ -345,6 +345,18 @@ test("all three stars come in one by one and end lit, with the row's glow", asyn
   const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
   await openStage(page, SIZES[0]!, "vi", "c1-t2", "ffa");
   await push(page, `s.phase = "finished"; s.winner = "me";`);
+  // Nothing is fetched while the stars come in: their sounds are
+  // synthesized (sfx-recipes.ts), their art is the sheet's own.
+  await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(1);
+  // (The page's own icon, which the browser fetches when it is idle, is
+  // the tab's, not the reveal's.)
+  const icon = await page.evaluate(
+    () => document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href,
+  );
+  const fetched: string[] = [];
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url()) && r.url() !== icon) fetched.push(r.url());
+  });
   await tell(page, {
     stageId: "c1-t2",
     encore: false,
@@ -389,6 +401,7 @@ test("all three stars come in one by one and end lit, with the row's glow", asyn
     lights: ["0", "0", "0", "0"],
     met: 3,
   });
+  expect(fetched, "fetched while the stars came in").toEqual([]);
   await expectMarksWhole(page, "story results 3 stars vi");
   await snap(page, info, "story-results-won3-vi-667x375");
   await page.close();
