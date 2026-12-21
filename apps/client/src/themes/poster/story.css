@@ -543,11 +543,13 @@
     translate: calc(var(--cam-x1) * (var(--depth) - 1)) 0;
   }
 }
-/* The burst: clods of dirt fly past the camera when the ground opens. */
+/* The burst: clods of dirt fly past the camera when the ground opens, on
+   a panel whose shake says so (`shake.fly`); any other jolt leaves its
+   near layer (a framing tuft) in place. */
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
-  .is-jolted
+  .is-flying
   .sc-layer.is-near {
   animation: sc-fly 1100ms cubic-bezier(0.2, 0.6, 0.4, 1) var(--shake-at) both;
 }
@@ -568,7 +570,7 @@
 }
 :root[data-ui="poster"]
   .story-comic:not(.is-moving)
-  .is-jolted
+  .is-flying
   .sc-layer.is-near {
   opacity: 0;
 }

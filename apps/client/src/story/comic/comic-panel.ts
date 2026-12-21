@@ -186,6 +186,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
+    if (panel.shake.fly) shake.classList.add("is-flying");
     shake.style.setProperty("--shake-at", `${panel.shake.at}ms`);
   }
   const shot = el("div", "sc-shot");

@@ -181,7 +181,7 @@ export const CHAPTER_1_OPENING: Comic = {
             to: { x: 0, y: 0, zoom: 1.08 },
             ms: 3500,
           },
-          shake: { at: 300, strength: "strong" },
+          shake: { at: 300, strength: "strong", fly: true },
           hole: { x: 32, width: 36 },
           actors: [
             {

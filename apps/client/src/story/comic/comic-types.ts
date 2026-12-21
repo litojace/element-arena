@@ -136,8 +136,12 @@ export interface ComicPanel {
    * bubble.
    */
   cues?: { at: number; cue: ComicCue; volume?: number }[];
-  /** A jolt of the camera (never the words) when something lands. */
-  shake?: { at: number; strength: "light" | "strong" };
+  /**
+   * A jolt of the camera (never the words) when something lands. `fly`:
+   * the near layer is thrown past the camera with it (the burst's clods of
+   * dirt); without it the near layer stays where it is.
+   */
+  shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */

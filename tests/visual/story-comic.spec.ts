@@ -95,6 +95,23 @@ async function holdSkip(page: Page, ms: number) {
   await page.mouse.up();
 }
 
+/**
+ * A page's near layer (a framing tuft, or the burst's clods of dirt): how
+ * opaque it is and which animations run on it.
+ */
+const nearLayer = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const near = document.querySelector<HTMLElement>(
+      `.story-comic .sc-page[data-page="${id}"] .sc-layer.is-near`,
+    )!;
+    return {
+      opacity: getComputedStyle(near).opacity,
+      animations: near
+        .getAnimations()
+        .map((a) => (a as CSSAnimation).animationName),
+    };
+  }, id);
+
 /** Tap Next until the page's panels are all shown. */
 async function showWholePage(page: Page) {
   const next = page.locator(".story-comic .sc-next");
@@ -666,12 +683,19 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
         '.sc-page[data-page="road"] .sc-panel.is-playing.is-live .sc-live',
       ),
     ).toHaveCount(1);
+    // Panel 1's jolt (the sour note) leaves its framing tuft in place: only
+    // the burst's shake throws its near layer past the camera.
+    await page.waitForTimeout(2600);
+    const road = await nearLayer(page, "road");
+    expect(road.opacity).toBe("1");
+    expect(road.animations).not.toContain("sc-fly");
     await stepOnce(page, () => page.locator(".sc-pages").click());
     await expect(
       page.locator('.sc-page[data-page="wake"] .sc-panel.is-playing .sc-live'),
     ).toHaveCount(1);
     await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
     // Auto: the next panel comes by itself once this one has been read.
+    // (On the burst, its clods of dirt fly: checked when it comes.)
     await page.locator(".sc-auto").click();
     await expect(page.locator(".sc-auto")).toHaveAttribute(
       "aria-pressed",
@@ -684,6 +708,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
         timeout: 15_000,
       },
     );
+    expect((await nearLayer(page, "burst")).animations).toContain("sc-fly");
     await page.keyboard.press("Escape");
     await expect(comic).toHaveCount(0);
 
@@ -698,6 +723,9 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     await expect(comic).toBeVisible({ timeout: 30_000 });
     await expect(comic).not.toHaveClass(/is-moving/);
     await expect(page.locator(".sc-live")).toHaveCount(1);
+    // Still: panel 1's tuft stays; the burst's clods aren't drawn.
+    expect((await nearLayer(page, "road")).opacity).toBe("1");
+    expect((await nearLayer(page, "burst")).opacity).toBe("0");
     for (let i = 0; i < 2; i++)
       await stepOnce(page, () => page.locator(".sc-pages").click());
     await expect(comic).toHaveAttribute("data-page", "burst");
