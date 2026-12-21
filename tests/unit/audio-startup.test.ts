@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
-import { MusicLibrary } from "../../apps/client/src/music-files";
+import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
+import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
+import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
@@ -72,7 +74,7 @@ class FakeAudioContext {
   createBuffer = () => ({ getChannelData: () => new Float32Array(25) });
   decodeAudioData = (data: ArrayBuffer, resolve: (b: unknown) => void) => {
     decodes++;
-    resolve({ theme: new TextDecoder().decode(data) });
+    resolve({ theme: new TextDecoder().decode(data), duration: 180 });
     return undefined;
   };
 }
@@ -80,6 +82,7 @@ class FakeAudioContext {
 function quiet() {
   const audio = new AudioManager();
   audio.tracks = new MusicLibrary(null);
+  audio.sounds = new SoundLibrary(null);
   return audio;
 }
 /** Recordings that download at once; the bytes name their file. */
@@ -88,6 +91,8 @@ function recorded() {
   audio.tracks = new MusicLibrary(
     async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
   );
+  // The recorded sounds off, unless a test gives them their files.
+  audio.sounds = new SoundLibrary(null);
   return audio;
 }
 const flush = async () => {
@@ -187,7 +192,8 @@ it("crossfades theme changes and retires the old music bus", () => {
   allowed = true;
   const audio = quiet();
   audio.start();
-  const old = contexts[0].gains[1];
+  // The theme's own bus, after the music bus and the scene's hold.
+  const old = contexts[0].gains[2];
   audio.setTheme("raid");
   expect(old.gain.setTargetAtTime).toHaveBeenCalledWith(0, 0, 0.25);
   vi.advanceTimersByTime(1850);
@@ -334,4 +340,123 @@ it("doesn't fight WebKit in a loop when a resumed context keeps falling back to 
   const before = ctx.resume.mock.calls.length;
   page.dispatchEvent(new Event("pointerdown"));
   expect(ctx.resume.mock.calls.length).toBeGreaterThan(before);
+});
+
+/** A story comic's song over the held scene song (owner, 21 Dec). */
+it("plays a song a comic cues from its moment, through the music bus, while the scene's song is held", async () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  audio.prepare(["pvp"]);
+  await flush();
+  const ctx = contexts[0];
+  const [musicBus, sceneBus] = ctx.gains;
+  audio.holdMusic(true);
+  // The scene's song fades; the music bus (the slider) stays where it is.
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
+  expect(musicBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(
+    0.5 * 0.5,
+    0,
+    0.08,
+  );
+  ctx.currentTime = 2;
+  expect(audio.cueSong("pvp", 9, 0.63)).toBe(true);
+  const source = ctx.sources.at(-1)! as (typeof ctx.sources)[number] & {
+    loop: boolean;
+  };
+  const level = ctx.gains.at(-1)!;
+  expect(source.buffer?.theme).toContain("pvp");
+  expect(source.loop).toBe(true);
+  expect(source.start).toHaveBeenCalledWith(2, 9);
+  // From silence, on a curve: no cut at the KRUMP.
+  expect(level.gain.setValueAtTime).toHaveBeenCalledWith(0, 2);
+  expect(level.gain.setTargetAtTime).toHaveBeenCalledWith(
+    MUSIC_TRACKS.pvp.gain * 0.63,
+    2,
+    SONG_RISE_TAU,
+  );
+  expect(level.connect).toHaveBeenCalledWith(musicBus);
+  // Out over a second as the scene's song comes back.
+  ctx.currentTime = 6;
+  audio.endSong();
+  audio.holdMusic(false);
+  expect(level.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 7);
+  expect(source.stop).toHaveBeenCalledWith(7.05);
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 6, 0.3);
+  // Once only.
+  audio.endSong();
+  expect(source.stop).toHaveBeenCalledTimes(1);
+});
+it("cues only a song already decoded: nothing is fetched or decoded when it is due", async () => {
+  allowed = true;
+  const fetched: string[] = [];
+  const audio = new AudioManager();
+  audio.tracks = new MusicLibrary(async (url) => {
+    fetched.push(url);
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  // The raid's song isn't decoded (launch warms the Lobby's, a duel's and
+  // the endings): no song, and none fetched for it.
+  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
+  await flush();
+  expect(fetched.filter((u) => u.includes("raid"))).toEqual([]);
+  expect(played(contexts[0])).not.toContain("raid");
+  // Decoded ahead, it plays; with the music off, it doesn't.
+  audio.prepare(["raid"]);
+  await flush();
+  audio.set("music", 0);
+  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
+  audio.set("music", 0.5);
+  expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
+});
+
+/** The story's recordings (sounds/sound-files.ts; owner, 21 Dec). */
+it("plays a cue's recording once it is decoded, its recipe until then", async () => {
+  allowed = true;
+  const audio = recorded();
+  audio.sounds = new SoundLibrary(
+    async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
+  );
+  // Not decoded yet: the star's ting is its recipe (oscillators).
+  audio.start();
+  const ctx = contexts[0];
+  const before = ctx.oscillators.length;
+  audio.cue("star-1");
+  expect(ctx.oscillators.length).toBeGreaterThan(before);
+  // Decoded at launch, after the Lobby's song: every recording.
+  await flush();
+  await flush();
+  expect(audio.sounds.decoded()).toHaveLength(13);
+  const oscillators = ctx.oscillators.length;
+  ctx.currentTime = 5;
+  audio.cue("star-2");
+  const ting = ctx.sources.at(-1)!;
+  expect(ting.buffer?.theme).toContain("star-2");
+  expect(ting.start).toHaveBeenCalledWith(5.005);
+  expect(ctx.oscillators.length).toBe(oscillators);
+  // A cue with no recording keeps its recipe.
+  audio.cue("dash");
+  expect(ctx.oscillators.length).toBeGreaterThan(oscillators);
+});
+it("leaves the recordings alone with the effects off, and fetches them when they come up", async () => {
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => (key === "arena-effects" ? "0" : null),
+    setItem: vi.fn(),
+  });
+  allowed = true;
+  const fetched: string[] = [];
+  const audio = recorded();
+  audio.sounds = new SoundLibrary(async (url) => {
+    fetched.push(url);
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  expect(fetched).toEqual([]);
+  audio.set("effects", 0.6);
+  await flush();
+  await flush();
+  expect(audio.sounds.decoded()).toHaveLength(13);
 });

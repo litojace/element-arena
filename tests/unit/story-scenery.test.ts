@@ -103,7 +103,9 @@ describe("the story comic's painted scenery", () => {
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
-          return path.endsWith("story/comic/scenery/paint")
+          // The painters (the comic's, and the trails' that borrow them).
+          return path.endsWith("story/comic/scenery/paint") ||
+            path.endsWith("story/world/trail/paint")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's

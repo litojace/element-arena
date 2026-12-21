@@ -144,6 +144,14 @@ battle canvas, which no look touches) and the frame-rate profiles
       layout, held inside the den, per frame. The numbers are in
       `docs/lobby-dens.md`.
       `tests/visual/lobby-dens.spec.ts`.
+  - **The story trail, by the owner's ask (21 Dec 2026):** "kéo qua lại
+    được có hiệu ứng animation". While a chapter's trail shows, its
+    clouds drift, birds glide across, the player's token bobs and the next
+    stop's ring breathes out, each fading in and out, only transform and
+    opacity (`themes/poster/story-trail.css`, one endless rule). They stop
+    with Reduce motion and on Low graphics (`.is-still`), and leave the
+    page with the story map. `tests/visual/story-trail.spec.ts`;
+    docs/story-trail.md.
   - **The Shop's pet, by the owner's leave (5 Dec 2026):** "trong shop pet
     cứng đờ ... ko cử động được sinh động như ở ngoài plaza". The Pets
     tab's stage pet moves part by part for as long as the stage shows:

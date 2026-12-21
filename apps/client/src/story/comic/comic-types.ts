@@ -14,6 +14,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicCue } from "./comic-sounds";
+import type { BackgroundTheme } from "../../music-files";
 
 /** Who stands in a panel: a champion, or "you" (your champion, your skin). */
 export type ComicCast = CharacterId | "you";
@@ -136,8 +137,12 @@ export interface ComicPanel {
    * bubble.
    */
   cues?: { at: number; cue: ComicCue; volume?: number }[];
-  /** A jolt of the camera (never the words) when something lands. */
-  shake?: { at: number; strength: "light" | "strong" };
+  /**
+   * A jolt of the camera (never the words) when something lands. `fly`:
+   * the near layer is thrown past the camera with it (the burst's clods of
+   * dirt); without it the near layer stays where it is.
+   */
+  shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */
@@ -148,6 +153,8 @@ export interface ComicPanel {
   bubbles?: ComicBubble[];
   /** A narrator's line along the panel's foot (Oswald in Vietnamese). */
   caption?: MessageKey;
+  /** When the caption fades in, ms from the panel's start (0: at once). */
+  captionAt?: number;
 }
 
 export interface ComicReply {
@@ -162,6 +169,23 @@ export interface ComicPage {
   replies?: ComicReply[];
   /** Only read after this reply was picked (its id). */
   after?: string;
+  /** A song comes in on this page (comic-music.ts). */
+  song?: ComicSong;
+}
+
+/**
+ * A song under the comic, from a moment on (chapter 1's KRUMP): one of the
+ * owner's recordings (music-files.ts), never a new one. It comes in `at`
+ * ms into its page's first panel and plays on until a reply is picked,
+ * reading goes back before its page, or the comic closes.
+ */
+export interface ComicSong {
+  theme: BackgroundTheme;
+  /** Where in the recording it starts (s): a downbeat that lands on `at`. */
+  from: number;
+  at: number;
+  /** Of the song's level in the mix (MUSIC_TRACKS gain): under the words. */
+  volume: number;
 }
 
 export interface Comic {
