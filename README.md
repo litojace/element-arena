@@ -48,3 +48,10 @@ goal at the owner's ask.
   night-pitch. The pools are drawn live as on main (the night's light map
   cuts the same holes); measured, the lamp's pool is 2.35x (main) and
   2.44x (PR) as bright as the grass away from it.
+
+## Final set for the owner (PR @ the night-lift commit; all 844x390, main 54b059d left)
+
+`final/`: wide-day, wide-night, night-pitch, night-pond, area-pond (day),
+wide-golden and golden-pond (17:31), the walk clip
+`plaza-walk-844x390.mp4` (11.3 s, screencast frames at true time) and its
+strips every 0.2 s per quarter (`strip-{tl,tr,bl,br}.jpg`).
