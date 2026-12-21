@@ -13,6 +13,7 @@ import {
   withSoftGround,
 } from "./fighter-art";
 import { STAGE_FLOOR_Y } from "./ground";
+import { stagePicture } from "./art/stage-picture";
 import { CREATURE_VIEWBOX } from "./creature-design";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
 /** Your equipped Shop skins, shown on the roster cards and detail art. */
@@ -68,9 +69,15 @@ export function fighterStageArt(
   look: RaidLoadout = wornLook,
   floor: number = STAGE_FLOOR_Y,
 ) {
-  return art(id, true, scope, skin, look)
+  const svg = art(id, true, scope, skin, look)
     .split(`viewBox="${CREATURE_VIEWBOX}"`)
     .join(`viewBox="${liftedViewBox(RIG_FRAME, stageLift(id, floor))}"`);
+  // One picture in the same box once drawn (art/stage-picture.ts): inline,
+  // its ~440 elements were styled again on every screen's open and close.
+  return stagePicture(
+    `${id} ${JSON.stringify(skin ?? null)} ${JSON.stringify(look ?? {})} ${floor}`,
+    svg,
+  );
 }
 /** The live rig's `data-preview-look`: the equipped shared looks. */
 export const previewLook = (look: RaidLoadout = wornLook) =>
