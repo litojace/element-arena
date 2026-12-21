@@ -1,4 +1,5 @@
 # Story map: wide trail prototype (data only, never merged)
+\nRound 2 (LEAD feedback): full-bleed, lit sky, layered ranges, stream and bridge, landmarks, hero stop, dust puff. Files replaced in place.
 
 Taken from the game itself in the visual harness (dev build, story allowed),
 code on branch `claude/story-wide-trail`, player state: chapter 1, T1–T3 won.
