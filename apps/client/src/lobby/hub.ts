@@ -1,4 +1,5 @@
 import { dismissToast } from "../app/toast";
+import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
@@ -626,6 +627,16 @@ function syncPlaza(want: boolean, hub = want) {
     playerName: () => accountsUI().account?.displayName ?? t("hub.seat.you"),
     loadProgress: async () =>
       (await accountsUI().api("/api/plaza")) as PlazaProgress,
+    // The south gate opens the story's world map, only while story
+    // screens are allowed (story/world/story-entry.ts).
+    openStory: storyShown()
+      ? () =>
+          void openStoryMap({
+            api: (path) => accountsUI().api(path),
+            audio,
+            leave: "lobby",
+          })
+      : undefined,
     isBlocked: (accountId) => accountsUI().isBlocked(accountId),
     // Emotes go through chat's Nearby channel (docs/chat-plan.md).
     quickChat: (quick: ChatQuick) =>

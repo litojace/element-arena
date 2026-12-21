@@ -2083,6 +2083,22 @@ export function openPlaza(options: PlazaScreenOptions) {
       icon: "map",
       act: () => showMap(),
     },
+    // The story's Trailhead, at the south gate (docs/story/04-systems.md
+    // on claude/story-design, section 8): only while story screens are
+    // allowed, when the hub hands over openStory.
+    ...(options.openStory
+      ? [
+          {
+            id: "story",
+            x: GATE.x,
+            y: GATE.y - 40,
+            r: 100,
+            label: t("storymap.kicker"),
+            icon: "signpost",
+            act: options.openStory,
+          },
+        ]
+      : []),
     {
       id: "leader",
       x: LEADER.x,
@@ -4335,8 +4351,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
   function drawGate(g: CanvasRenderingContext2D) {
-    // The flower arch, baked (plaza-props-art.ts).
+    // The flower arch, baked (plaza-props-art.ts); while the story is
+    // open, its name over the arch, as the Photo Spot's sign.
     GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
+    if (options.openStory)
+      GFX.blit(g, signWords(t("storymap.kicker"), 22), GATE.x, GATE.y - 206);
   }
   const HK = PLAZA_SCALE.house;
   function drawHouse(
