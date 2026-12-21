@@ -45,7 +45,7 @@ https("VITE_SITE_URL");
 if (!env.VITE_SUPABASE_ANON_KEY)
   problems.push("VITE_SUPABASE_ANON_KEY is missing.");
 // The iPhone app's only social sign-in is Apple's own sheet. The Android
-// app has none (app-platform.ts, appleSignInHere), whatever this says.
+// app has none (apps/client/src/native-app/app-platform.ts), whatever this says.
 if (platform === "ios" && env.VITE_APPLE_SIGN_IN !== "on")
   problems.push(
     "VITE_APPLE_SIGN_IN must be \"on\": the app's only social sign-in is Apple's.",

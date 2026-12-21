@@ -7,9 +7,9 @@
 // the game sees, then presses Back. It fails, saying what was wrong, when:
 // - the app isn't running a minute after launch, or crashed;
 // - the page isn't the built game at https://localhost on "android";
-// - the store plugin is in the app (it must sell nothing: app-platform.ts);
+// - the store plugin is in the app (it must sell nothing: native-app/app-platform.ts);
 // - the page isn't landscape;
-// - Back closed or left the app (android-back.ts).
+// - Back closed or left the app (native-app/android-back.ts).
 // It saves screenshots, the facts it read (facts.json) and the log.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";

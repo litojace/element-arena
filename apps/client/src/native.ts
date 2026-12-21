@@ -19,7 +19,7 @@
  *
  * The Android app does the same where Android can (MainActivity.java: full
  * screen, landscape, screen kept on), with two differences: Back is the
- * game's Escape (android-back.ts), and Settings has no App icon card
+ * game's Escape (native-app/android-back.ts), and Settings has no App icon card
  * (appIconState is null there).
  */
 import { Capacitor, registerPlugin } from "@capacitor/core";
@@ -190,7 +190,7 @@ export async function setupNativeShell(onResume: () => void) {
   });
   await App.addListener("resume", onResume);
   if (nativePlatform() === "android") {
-    const { listenForAndroidBack } = await import("./android-back");
+    const { listenForAndroidBack } = await import("./native-app/android-back");
     await listenForAndroidBack();
   }
 }

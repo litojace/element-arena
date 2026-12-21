@@ -12,7 +12,7 @@
  */
 import { Capacitor } from "@capacitor/core";
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
-import { storeSellsHere } from "../app-platform";
+import { storeSellsHere } from "../native-app/app-platform";
 
 /** What the server needs to check one purchase. */
 export type StoreReceipt =

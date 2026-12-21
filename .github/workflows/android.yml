@@ -15,8 +15,7 @@ on:
       - "apps/client/capacitor.config.ts"
       - "apps/client/package.json"
       - "apps/client/src/native.ts"
-      - "apps/client/src/android-back.ts"
-      - "apps/client/src/app-platform.ts"
+      - "apps/client/src/native-app/**"
       - "package-lock.json"
       - "scripts/android/**"
       - "scripts/check-native-env.mjs"
@@ -184,5 +183,5 @@ jobs:
           gh release delete android-test --cleanup-tag --yes || true
           gh release create android-test android-out/TussleTails-test.apk \
             --prerelease --target "$GITHUB_SHA" \
-            --title "Android test build (${GITHUB_SHA::7})" \
-            --notes "The newest test build of the Android app from main (commit ${GITHUB_SHA::7}). Not for Google Play: it is signed with a test key. How to install it: docs/android-app.md, \"Install the test APK\"."
+            --title "Android pre-release test build (${GITHUB_SHA::7})" \
+            --notes "Pre-release test build of the Android app, from main (commit ${GITHUB_SHA::7}), for testing on our own phones. Signed with a test key. How to install it: docs/android-app.md, \"Install the test APK\"."

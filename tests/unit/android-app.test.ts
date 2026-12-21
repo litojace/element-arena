@@ -7,11 +7,11 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import config from "../../apps/client/capacitor.config";
-import { answerBack } from "../../apps/client/src/android-back";
+import { answerBack } from "../../apps/client/src/native-app/android-back";
 import {
   appleSignInHere,
   storeSellsHere,
-} from "../../apps/client/src/app-platform";
+} from "../../apps/client/src/native-app/app-platform";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const android = "apps/client/android/";
