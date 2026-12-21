@@ -34,11 +34,11 @@ import {
   dummy,
   fence,
   gateWall,
-  ringPillar,
   tent,
   tunnel,
   type Stand,
 } from "./props/built";
+import { bannerPost } from "./props/banner-post";
 import { coliseum } from "./props/coliseum";
 import { amber } from "./props/materials";
 import { cliff, scree } from "./props/rocks";
@@ -69,14 +69,31 @@ function flowers(c: Ctx, s: Stand) {
   }
 }
 
-/** Terradon asleep: the comic's boulder picture at this size. */
+/**
+ * Terradon asleep: the comic's boulder picture, painted at its own size
+ * and then drawn down to this one with smoothing. Painted straight at a
+ * quarter of its size, its thin rim broke into dots.
+ */
 function boulder(c: Ctx, s: Stand) {
   const k = (s.k * PROP_SHAPES.boulder.w) / BOULDER_SIZE.w;
+  const full = document.createElement("canvas");
+  full.width = BOULDER_SIZE.w;
+  full.height = BOULDER_SIZE.h;
+  const f = full.getContext("2d");
+  if (!f) throw new Error("trail boulder: no 2D context to paint it in");
+  boulderPicture(f);
   c.save();
-  c.translate(s.x - (BOULDER_SIZE.w * k) / 2, s.y - BOULDER_SIZE.h * k);
-  c.scale(k, k);
-  boulderPicture(c);
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = "high";
+  c.drawImage(
+    full,
+    s.x - (BOULDER_SIZE.w * k) / 2,
+    s.y - BOULDER_SIZE.h * k,
+    BOULDER_SIZE.w * k,
+    BOULDER_SIZE.h * k,
+  );
   c.restore();
+  full.width = full.height = 0;
 }
 
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
@@ -105,7 +122,7 @@ const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   fence,
   cliff,
   gateWall,
-  ringPillar,
+  bannerPost,
   coliseum,
 };
 

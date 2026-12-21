@@ -165,7 +165,7 @@ function arch(
 }
 
 /** The banner colours: the Coliseum's blue and gold, as in the comic. */
-const BANNERS: readonly RGB[] = [
+export const BANNERS: readonly RGB[] = [
   [78, 95, 136],
   [255, 214, 91],
 ];

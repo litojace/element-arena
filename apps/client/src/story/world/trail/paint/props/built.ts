@@ -1,7 +1,7 @@
 /**
  * The built things along the trail, each standing on its foot (x, y) at
  * `k` times its size (trail-props.ts gives the size at 1): the Old
- * Columns, the Coliseum Gate's wall and pillar, the Amber Dig's tunnel and
+ * Columns, the Coliseum Gate's wall, the Amber Dig's tunnel and
  * cart, the camp's tents, dummy and fence (the Coliseum: coliseum.ts). Lit
  * from the west, in the Vale's palette.
  */
@@ -110,16 +110,6 @@ export function drum(c: Ctx, s: Stand) {
   c.fillStyle = css(hazed(tone(VALE.stone, 0.15), haze, VALE.haze));
   c.fill();
   ink(c, 2.2);
-}
-
-/** The one unbroken pillar before the Gate, and the ring round it. */
-export function ringPillar(c: Ctx, s: Stand) {
-  column(c, s, false);
-  c.beginPath();
-  c.ellipse(s.x, s.y - 120 * s.k, 32 * s.k, 9 * s.k, 0, 0, Math.PI * 2);
-  c.lineWidth = pen(6);
-  c.strokeStyle = css(VALE.stoneDeep);
-  c.stroke();
 }
 
 /** A stretch of the Coliseum's wall with its great gate, shut. */

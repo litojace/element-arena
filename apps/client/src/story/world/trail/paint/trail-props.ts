@@ -30,7 +30,7 @@ export type PropKind =
   | "fence"
   | "cliff"
   | "gateWall"
-  | "ringPillar"
+  | "bannerPost"
   | "coliseum";
 
 export interface PropShape {
@@ -72,7 +72,7 @@ export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
   fence: { w: 110, h: 34 },
   cliff: { w: 190, h: 190, landmark: true },
   gateWall: { w: 210, h: 220, landmark: true },
-  ringPillar: { w: 60, h: 230, landmark: true },
+  bannerPost: { w: 44, h: 200, landmark: true },
   // props/coliseum.ts: the podium's width; from its foot to the banners
   // on the far rim.
   coliseum: { w: 472, h: 268, landmark: true, backdrop: true, footDepth: 60 },

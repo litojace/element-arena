@@ -61,8 +61,8 @@ export const SCENE_SPECS: Readonly<Record<TrailSceneId, readonly SceneItem[]>> =
     boulder: [
       far("pine", -180, 20, 0.85, "pines"),
       far("pine", -140, 120, 0.8, "pines"),
-      far("boulder", 175, 2, 0.52),
-      near("rock", 150, 10, 0.8),
+      far("boulder", 170, 2, 0.55),
+      near("rock", 205, 12, 0.7),
       near("bush", -150, 12, 0.9),
     ],
     // Pillarfoot: cottages behind the road, the well, the windmill back.
@@ -77,7 +77,6 @@ export const SCENE_SPECS: Readonly<Record<TrailSceneId, readonly SceneItem[]>> =
     dig: [
       far("tunnel", -180, 8, 0.6),
       far("cart", 150, 6, 1),
-      far("amber", 195, 30, 0.9),
       near("amber", 135, 10, 0.8),
       near("rock", -150, 10, 0.9),
     ],
@@ -110,10 +109,12 @@ export const SCENE_SPECS: Readonly<Record<TrailSceneId, readonly SceneItem[]>> =
       near("rock", 140, 12, 0.85, "scree"),
       near("scree", 175, 30, 1, "scree"),
     ],
-    // The Coliseum Gate: its wall west, the one pillar with the ring east.
+    // The Coliseum Gate: its wall west, a pair of banner posts east flying
+    // the Coliseum's colours (props/banner-post.ts).
     gate: [
       far("gateWall", -175, 30, 0.56),
-      far("ringPillar", 150, 8, 0.85),
+      far("bannerPost", 135, 6, 0.85, "banners"),
+      far("bannerPost", 200, 24, 0.85, "banners"),
       near("rock", 150, 12, 0.8),
       near("bush", -150, 12, 0.85),
     ],
