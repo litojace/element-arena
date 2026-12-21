@@ -247,8 +247,11 @@ async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
     return decode(context, spare);
   }
 }
-/** Older Safari decodes only through the callbacks; newer browsers do both. */
-function decode(context: BaseAudioContext, data: ArrayBuffer) {
+/**
+ * Older Safari decodes only through the callbacks; newer browsers do both.
+ * The story's sounds decode through it too (sounds/sound-files.ts).
+ */
+export function decode(context: BaseAudioContext, data: ArrayBuffer) {
   return new Promise<AudioBuffer>((resolve, reject) => {
     if (typeof context.decodeAudioData !== "function")
       return reject(new Error("No decoder"));
