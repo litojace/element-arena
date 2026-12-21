@@ -175,7 +175,8 @@
 }
 :root[data-ui="poster"] .wm-name {
   max-width: 112px;
-  padding: 0.3em 6px 0.1em;
+  /* Room above Vietnamese marks (Ũ, Á) inside the plate. */
+  padding: 0.42em 6px 0.12em;
   background: var(--ink);
   color: var(--paper);
   font: 400 calc(10.5px * var(--text-scale, 1)) / 1.2 var(--font-display);
@@ -513,6 +514,10 @@
   padding-top: 0.15em;
   font: 400 calc(12px * var(--text-scale, 1)) / 1 var(--font-display);
   font-style: normal;
+}
+:root[data-ui="poster"] .wm-chip.is-finale {
+  /* The finale's chip: no Keeper colour, a cream "?" on ink. */
+  color: var(--paper);
 }
 :root[data-ui="poster"] .wm-chip.is-locked {
   filter: saturate(0.35) brightness(0.7);

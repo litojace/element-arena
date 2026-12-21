@@ -252,7 +252,7 @@ function notebook(cards: readonly RegionCard[], view: WorldView) {
   const chips = cards
     .map(
       (c) =>
-        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}" data-wm-region="${c.region.order}" aria-pressed="${c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(noteOf(c.region.order))}</i></button>`,
+        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}" data-wm-region="${c.region.order}" aria-pressed="${c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(noteOf(c.region.order))}</i></button>`,
     )
     .join("");
   const s = picked.status;
