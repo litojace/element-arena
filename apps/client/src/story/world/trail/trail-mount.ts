@@ -85,6 +85,7 @@ export function mountTrail(
         pan.setCover(o.cover?.() ?? 0);
         reach = panReach(layout, h, pan.viewW, pan.fullW);
         pan.setWorld(reach);
+        markUnder(pan.offset);
         if (measured) return;
         measured = true;
         const at = Math.max(0, ids.indexOf(o.picked ?? ""));
@@ -132,9 +133,36 @@ export function mountTrail(
       h = fitTrailHeight(layout, viewH, belowSpots());
     }
     root.style.setProperty("--trail-h", `${h}px`);
+    halves = stopEls.map((el) => (el?.offsetWidth ?? 0) / 2);
     return h;
   }
+
+  /**
+   * A stop never shows half under the card (owner's lead, 21 Dec: a stop
+   * peeking out under the card read as cut): one that reaches past the
+   * card's left edge fades out, and fades back as the trail pans it clear.
+   * From the layout's numbers and the pan's offset, no layout read.
+   */
+  const stopEls = ids.map((id) =>
+    root.querySelector<HTMLElement>(`[data-wm-stop="${CSS.escape(id)}"]`),
+  );
+  const tokenEl = root.querySelector<HTMLElement>(".wt-token");
+  let halves: number[] = [];
+  const under: boolean[] = [];
+  function markUnder(x: number) {
+    if (!height) return;
+    stopEls.forEach((el, i) => {
+      const now =
+        pan.fullW > pan.viewW &&
+        layout.spots[i][0] * height + x + (halves[i] ?? 0) > pan.viewW - 6;
+      if (now === under[i]) return;
+      under[i] = now;
+      el?.classList.toggle("is-under", now);
+      if (i === tokenTo) tokenEl?.classList.toggle("is-under", now);
+    });
+  }
   pan.onMove = (x) => {
+    markUnder(x);
     const next = `${x < -1 ? "l" : ""}${x > pan.fullW - reach + 1 ? "r" : ""}`;
     if (next === edges) return;
     edges = next;

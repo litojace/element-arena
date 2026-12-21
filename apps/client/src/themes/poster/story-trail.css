@@ -289,6 +289,16 @@
   }
 }
 
+/* A stop (and the token on it) reaching under the card fades out until the
+   trail pans it clear (trail-mount.ts): never half a stop showing. */
+:root[data-ui="poster"] .wt-view :is(.wm-stop, .wt-token) {
+  transition: opacity 0.2s ease-out;
+}
+:root[data-ui="poster"] .wt-view :is(.wm-stop, .wt-token).is-under {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ── the player's token: their champion, standing over the next stop ── */
 :root[data-ui="poster"] .wt-token {
   --tk: clamp(40px, calc(var(--dot) * 0.86), 70px);
@@ -370,6 +380,9 @@
 /* Low graphics and Reduce motion: the trail stands still. */
 :root[data-ui="poster"] .wt-view.is-still :is(.wt-clouds, .wt-token-pin) {
   animation: none;
+}
+:root[data-ui="poster"] .wt-view.is-still :is(.wm-stop, .wt-token) {
+  transition: none;
 }
 :root[data-ui="poster"] .wt-view.is-still .wt-birds {
   display: none;

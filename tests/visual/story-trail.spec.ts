@@ -107,6 +107,31 @@ const offset = (page: Page) =>
     .locator(".wt-world")
     .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
 
+/**
+ * Stops (disc and stars) and the token showing over the card: none may.
+ * One reaching under it fades out (.is-under) until the trail pans it
+ * clear.
+ */
+async function underCard(page: Page) {
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const card = document.querySelector(".wm-card")?.getBoundingClientRect();
+    if (!card) return [];
+    return [...document.querySelectorAll(".wt-view .wm-stop, .wt-token")]
+      .filter((e) => Number(getComputedStyle(e).opacity) > 0.05)
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          r.right > card.left &&
+          r.left < card.right &&
+          r.bottom > card.top &&
+          r.top < card.bottom
+        );
+      })
+      .map((e) => e.getAttribute("data-wm-stop") ?? "token");
+  });
+}
+
 for (const size of SIZES)
   test.describe(`the story trail at ${size.name}`, () => {
     test.use({
@@ -133,6 +158,7 @@ for (const size of SIZES)
       const dot = await next.locator(".wm-dot").boundingBox();
       const mid = dot!.x + dot!.width / 2 - view!.x;
       expect(Math.abs(mid - seen / 2)).toBeLessThan(seen * 0.12);
+      expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-start-${size.name}`);
 
       // Drag left a little: the world follows.
@@ -147,6 +173,7 @@ for (const size of SIZES)
       await page.mouse.up();
       await page.waitForTimeout(900);
       expect(await offset(page)).toBeLessThan(before - view!.width * 0.1);
+      expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-mid-${size.name}`);
 
       // A drag that starts and ends on a stop doesn't pick it: the first
@@ -194,6 +221,7 @@ for (const size of SIZES)
       expect(
         Math.abs(keeper!.x + keeper!.width / 2 - view!.x - shows / 2),
       ).toBeLessThan(shows * 0.12);
+      expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-end-${size.name}`);
     });
 
