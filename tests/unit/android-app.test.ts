@@ -90,6 +90,21 @@ describe("the Android project", () => {
     expect(manifest).toContain("android.permission.INTERNET");
   });
 
+  it("keeps the sign-in out of backups and is a game", () => {
+    expect(manifest).toContain('android:allowBackup="false"');
+    expect(manifest).toContain(
+      'android:dataExtractionRules="@xml/data_extraction_rules"',
+    );
+    expect(manifest).toContain('android:appCategory="game"');
+    const rules = read(
+      `${android}app/src/main/res/xml/data_extraction_rules.xml`,
+    );
+    for (const part of ["cloud-backup", "device-transfer"])
+      expect(rules).toMatch(
+        new RegExp(`<${part}>[\\s\\S]*sharedpref[\\s\\S]*</${part}>`),
+      );
+  });
+
   it("reads the upload key from the environment only", () => {
     expect(gradle).toMatch(/System\.getenv\("ANDROID_KEYSTORE_PATH"\)/);
     for (const field of ["storePassword", "keyAlias", "keyPassword"])
