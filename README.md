@@ -43,3 +43,8 @@ goal at the owner's ask.
   `compare-wide-night-844x390.jpg`: at midnight the trees' and masts' cast
   shade is gone; the contact shade where each meets the ground stays.
 - `round-3/compare-wide-day-844x390.jpg`: by day, the cast shade at full.
+- `round-3/night-pools-main-vs-pr-844x390.png`: the left lamp and the
+  floodlight at 00:28, main (left) and the PR (right), cut from
+  night-pitch. The pools are drawn live as on main (the night's light map
+  cuts the same holes); measured, the lamp's pool is 2.35x (main) and
+  2.44x (PR) as bright as the grass away from it.
