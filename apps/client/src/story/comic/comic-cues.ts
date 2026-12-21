@@ -7,7 +7,12 @@
  * Reduce motion keeps the sounds (it is about motion, not sound).
  */
 import type { ComicPanel } from "./comic-types";
-import { comicCall, type ComicAudio, type ComicCue } from "./comic-sounds";
+import {
+  COMIC_RECORDINGS,
+  comicCall,
+  type ComicAudio,
+  type ComicCue,
+} from "./comic-sounds";
 
 /** Everything a panel plays, in order: [ms, cue, volume]. */
 export function panelCues(panel: ComicPanel): [number, ComicCue, number][] {
@@ -33,7 +38,8 @@ export class ComicCues {
     this.stop();
     if (!this.audio) return;
     for (const [at, cue, volume] of panelCues(panel)) {
-      const play = () => this.audio?.sfx(comicCall(cue, volume));
+      const play = () =>
+        this.audio?.sfx(comicCall(cue, volume), COMIC_RECORDINGS[cue]);
       if (at <= 0) play();
       else this.timers.push(setTimeout(play, at));
     }

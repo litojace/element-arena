@@ -39,6 +39,8 @@ export const CHAPTER_1_OPENING: Comic = {
           cues: [
             { at: 300, cue: "hum" },
             { at: 600, cue: "breeze" },
+            // The sour note, heard with its lettering and the flinch.
+            { at: 1100, cue: "sour" },
           ],
           // Pans right along the road, from you to the boulder; the far
           // layer barely moves, the near tuft slides most.

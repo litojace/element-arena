@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
-import { SONG_RISE_TAU } from "../../apps/client/src/song-cue";
+import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
+import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
@@ -81,6 +82,7 @@ class FakeAudioContext {
 function quiet() {
   const audio = new AudioManager();
   audio.tracks = new MusicLibrary(null);
+  audio.sounds = new SoundLibrary(null);
   return audio;
 }
 /** Recordings that download at once; the bytes name their file. */
@@ -89,6 +91,8 @@ function recorded() {
   audio.tracks = new MusicLibrary(
     async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
   );
+  // The recorded sounds off, unless a test gives them their files.
+  audio.sounds = new SoundLibrary(null);
   return audio;
 }
 const flush = async () => {
@@ -406,4 +410,53 @@ it("cues only a song already decoded: nothing is fetched or decoded when it is d
   expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
   audio.set("music", 0.5);
   expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
+});
+
+/** The story's recordings (sounds/sound-files.ts; owner, 21 Dec). */
+it("plays a cue's recording once it is decoded, its recipe until then", async () => {
+  allowed = true;
+  const audio = recorded();
+  audio.sounds = new SoundLibrary(
+    async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
+  );
+  // Not decoded yet: the star's ting is its recipe (oscillators).
+  audio.start();
+  const ctx = contexts[0];
+  const before = ctx.oscillators.length;
+  audio.cue("star-1");
+  expect(ctx.oscillators.length).toBeGreaterThan(before);
+  // Decoded at launch, after the Lobby's song: every recording.
+  await flush();
+  await flush();
+  expect(audio.sounds.decoded()).toHaveLength(13);
+  const oscillators = ctx.oscillators.length;
+  ctx.currentTime = 5;
+  audio.cue("star-2");
+  const ting = ctx.sources.at(-1)!;
+  expect(ting.buffer?.theme).toContain("star-2");
+  expect(ting.start).toHaveBeenCalledWith(5.005);
+  expect(ctx.oscillators.length).toBe(oscillators);
+  // A cue with no recording keeps its recipe.
+  audio.cue("dash");
+  expect(ctx.oscillators.length).toBeGreaterThan(oscillators);
+});
+it("leaves the recordings alone with the effects off, and fetches them when they come up", async () => {
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => (key === "arena-effects" ? "0" : null),
+    setItem: vi.fn(),
+  });
+  allowed = true;
+  const fetched: string[] = [];
+  const audio = recorded();
+  audio.sounds = new SoundLibrary(async (url) => {
+    fetched.push(url);
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  expect(fetched).toEqual([]);
+  audio.set("effects", 0.6);
+  await flush();
+  await flush();
+  expect(audio.sounds.decoded()).toHaveLength(13);
 });

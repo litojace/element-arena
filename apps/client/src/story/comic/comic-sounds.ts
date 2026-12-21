@@ -19,6 +19,7 @@ import type { SfxRecipe } from "../../sfx";
 import type { SoundCall } from "../../battle-sounds";
 import { fromDb } from "../../sfx-recipes";
 import type { ComicMusicAudio } from "./comic-music";
+import type { SoundId } from "../../sounds/sound-files";
 
 /**
  * What a comic plays through: the game's AudioManager (audio.ts), its
@@ -27,13 +28,30 @@ import type { ComicMusicAudio } from "./comic-music";
 export interface ComicAudio extends ComicMusicAudio {
   /** Let a tap start the audio context (a page tap is not a button). */
   unlock(): void;
-  sfx(call: SoundCall | null): void;
+  /** A cue: `sound`'s recording when it is decoded, else its recipe. */
+  sfx(call: SoundCall | null, sound?: SoundId): void;
   /** Fade the song out while the comic is open, back in when it closes. */
   holdMusic(held: boolean): void;
 }
 
 export type ComicCue =
-  "hum" | "breeze" | "snore" | "burst" | "patter" | "pop" | "turn";
+  "hum" | "sour" | "breeze" | "snore" | "burst" | "patter" | "pop" | "turn";
+
+/**
+ * The recording each cue plays (sounds/sound-files.ts; owner, 21 Dec: the
+ * story's sounds more real). Its recipe below plays only where the file
+ * can't be had.
+ */
+export const COMIC_RECORDINGS: Record<ComicCue, SoundId> = {
+  hum: "story-hum",
+  sour: "story-sour",
+  breeze: "story-breeze",
+  snore: "story-snore",
+  burst: "story-burst",
+  patter: "story-patter",
+  pop: "story-pop",
+  turn: "story-turn",
+};
 
 export const COMIC_SOUNDS: Record<ComicCue, SfxRecipe> = {
   // The Vale's hum: two low tones a few hertz apart, so it beats (flat,
@@ -69,6 +87,30 @@ export const COMIC_SOUNDS: Record<ComicCue, SfxRecipe> = {
         length: 1.4,
         attack: 0.5,
         level: 0.06,
+      },
+    ],
+  },
+  // The sour note over the hum: two tones a little flatter, bending down,
+  // at the hum's loudest level.
+  sour: {
+    gain: fromDb(5),
+    layers: [
+      {
+        tone: "sine",
+        from: 112,
+        to: 101,
+        length: 0.9,
+        attack: 0.05,
+        level: 0.3,
+      },
+      {
+        tone: "sine",
+        from: 116.5,
+        to: 104,
+        length: 0.9,
+        attack: 0.05,
+        level: 0.22,
+        wobble: { rate: 5, depth: 0.02 },
       },
     ],
   },

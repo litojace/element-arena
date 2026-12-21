@@ -423,9 +423,13 @@ describe("the comic's sounds", () => {
     try {
       const played: string[] = [];
       const held: boolean[] = [];
+      const recordings: (string | undefined)[] = [];
       const cues = new ComicCues({
         unlock: () => {},
-        sfx: (call) => call && played.push(call.key),
+        sfx: (call, sound) => {
+          if (call) played.push(call.key);
+          recordings.push(sound);
+        },
         holdMusic: (on) => held.push(on),
         prepare: () => {},
         cueSong: () => true,
@@ -438,6 +442,8 @@ describe("the comic's sounds", () => {
       expect(played).toEqual(["comic:turn"]);
       vi.advanceTimersByTime(400);
       expect(played).toEqual(["comic:turn", "comic:burst"]);
+      // Each names its recording (sound-files.ts).
+      expect(recordings).toEqual(["story-turn", "story-burst"]);
       cues.stop(); // a tap finished the panel's motion
       vi.advanceTimersByTime(5000);
       expect(played).toEqual(["comic:turn", "comic:burst"]);

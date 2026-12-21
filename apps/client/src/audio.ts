@@ -13,7 +13,13 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
-import { cueSong, type CuedSong } from "./song-cue";
+import { cueSong, type CuedSong } from "./music/song-cue";
+import {
+  CUE_SOUNDS,
+  SoundLibrary,
+  SOUND_FILES,
+  type SoundId,
+} from "./sounds/sound-files";
 import type { CueId } from "./sfx-recipes";
 import {
   cueCall,
@@ -97,6 +103,8 @@ export class AudioManager {
   private recording?: AudioBufferSourceNode;
   /** The recordings, fetched and decoded as they are about to play. */
   tracks = new MusicLibrary();
+  /** The recorded sound effects (the story's), decoded at launch. */
+  sounds = new SoundLibrary();
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -134,18 +142,31 @@ export class AudioManager {
    * Without an audio context yet, they download.
    */
   private warm() {
-    if (this.music <= 0) return;
     const ctx = this.context;
+    if (this.music <= 0) {
+      if (ctx) this.warmSounds(ctx);
+      return;
+    }
     if (!ctx) {
       for (const theme of WARM_ORDER)
         void this.tracks.fetch(theme).catch(() => {});
       return;
     }
-    void this.tracks.load(ctx, "lobby").then(() => {
-      // (A Lobby's song that failed is asked for again by begin.)
-      for (const theme of WARM_ORDER)
-        if (theme !== "lobby") void this.tracks.load(ctx, theme);
-    });
+    // The recorded sounds come after the Lobby's song, before the others:
+    // one decode at a time (iOS's WebKit has crashed decoding several at
+    // once, music-files.ts).
+    void this.tracks
+      .load(ctx, "lobby")
+      .then(() => this.warmSounds(ctx))
+      .then(() => {
+        // (A Lobby's song that failed is asked for again by begin.)
+        for (const theme of WARM_ORDER)
+          if (theme !== "lobby") void this.tracks.load(ctx, theme);
+      });
+  }
+  /** Fetch and decode the recorded sounds (once), unless the effects are off. */
+  private warmSounds(ctx: AudioContext) {
+    return this.effects > 0 ? this.sounds.load(ctx) : Promise.resolve();
   }
   /** The themes whose recordings are decoded (for the visual tests). */
   decoded() {
@@ -204,7 +225,7 @@ export class AudioManager {
         0.3,
       );
   }
-  /** The song a screen cued over the held scene song (song-cue.ts). */
+  /** The song a screen cued over the held scene song (music/song-cue.ts). */
   private cued?: CuedSong;
   /**
    * Play a decoded recording from `from` seconds into it, `volume` of its
@@ -226,7 +247,7 @@ export class AudioManager {
     );
     return true;
   }
-  /** The cued song fades out (song-cue.ts, SONG_FALL_S). */
+  /** The cued song fades out (music/song-cue.ts, SONG_FALL_S). */
   endSong() {
     this.cued?.end();
     this.cued = undefined;
@@ -501,8 +522,12 @@ export class AudioManager {
     }
     return this.sfxBus;
   }
-  /** Play one sound effect (battle-sounds.ts decides which, how loud, where). */
-  sfx(call: SoundCall | null) {
+  /**
+   * Play one sound effect (battle-sounds.ts decides which, how loud,
+   * where): `sound`'s recording when it is decoded (sounds/sound-files.ts), else
+   * the call's synthesized recipe.
+   */
+  sfx(call: SoundCall | null, sound?: SoundId) {
     const ctx = this.context;
     if (!call || !ctx || ctx.state !== "running") return;
     if (this.effects <= 0 || document.hidden) return;
@@ -516,6 +541,11 @@ export class AudioManager {
     const bus = this.effectsBus();
     if (!bus) return;
     this.sfxLast.set(call.key, t);
+    const recording = sound && this.sounds.ready(sound);
+    if (recording) {
+      this.playSound(ctx, bus, recording, SOUND_FILES[sound!].gain, call, t);
+      return;
+    }
     const end = playRecipe(
       ctx,
       bus,
@@ -531,9 +561,37 @@ export class AudioManager {
     );
     if (end) this.sfxVoices++;
   }
+  /** A recording on the effects bus, `call`'s volume and pan of its level. */
+  private playSound(
+    ctx: AudioContext,
+    bus: AudioNode,
+    buffer: AudioBuffer,
+    gain: number,
+    call: SoundCall,
+    t: number,
+  ) {
+    const source = ctx.createBufferSource(),
+      level = ctx.createGain(),
+      pan = ctx.createStereoPanner?.();
+    source.buffer = buffer;
+    if (call.vary) source.playbackRate.value = 0.97 + Math.random() * 0.06;
+    level.gain.value = gain * call.volume;
+    if (pan) {
+      pan.pan.value = call.pan;
+      source.connect(level).connect(pan).connect(bus);
+    } else source.connect(level).connect(bus);
+    this.sfxVoices++;
+    source.onended = () => {
+      this.sfxVoices--;
+      source.disconnect();
+      level.disconnect();
+      pan?.disconnect();
+    };
+    source.start(t + 0.005);
+  }
   /** A sound that is not a skill or a hit (dash, ult ready, a button). */
   cue(id: CueId) {
-    this.sfx(cueCall(id));
+    this.sfx(cueCall(id), CUE_SOUNDS[id]);
   }
   /** Your own cast, on the key press. */
   cast(abilityId: string, me: string) {
@@ -645,6 +703,7 @@ export class AudioManager {
         this.resumeMusic();
       }
     } else {
+      if (value > 0 && this.context) void this.warmSounds(this.context);
       if (this.sfxBus && this.context)
         this.sfxBus.gain.setTargetAtTime(
           value * SFX_GAIN,
