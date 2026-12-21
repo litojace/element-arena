@@ -227,7 +227,6 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
-import { castShadeLayer } from "./plaza-cast-shade";
 import {
   BOARD,
   CAFE,
@@ -443,10 +442,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
   let boardPic: HTMLCanvasElement | HTMLImageElement | null = null;
-  // The ground, its cast shade as strong as the sun (plaza-cast-shade.ts).
-  const ground = castShadeLayer(night, (k) => paintGround(bg, k));
   function prep() {
-    ground.lay();
+    paintGround(bg);
     // Painted when the game was built; drawn here if it didn't load.
     boardPic = paintedMap(264) ?? paintPlazaMap(bg, GM, 264);
     // The animals' now-and-then poses (a duck's dabble, a flock's
@@ -3642,7 +3639,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     i: number,
     time: number,
   ) {
-    GFX.shadow(g, x + 2, y + 1, 6, 2);
+    GFX.shadow(g, x, y + 1, 6, 2.2);
     g.fillStyle = "#f6f6f6";
     g.fillRect(x - 1.5, y - 44, 3, 44);
     g.fillStyle = "#c9c9c9";
@@ -5566,8 +5563,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           d.foot,
           d.h,
           () => {
-            if (d.shadow)
-              GFX.shadow(g, o.x + 3, o.y + 2, d.shadow[0], d.shadow[1]);
+            if (d.shadow) GFX.shadow(g, o.x, o.y + 2, d.shadow[0], d.shadow[1]);
             GFX.blit(g, d.spr(o.seed as number), o.x, o.y + 4);
           },
           { sw: d.sw ?? 0, name: o.kind },
@@ -6174,7 +6170,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!photo) {
       if (todHold > 0) todHold -= dt;
       else tod = realTod();
-      if (bg.width) ground.tick(now); // the cast shade follows the sun
       reach("stepped");
       // You: the same step as the server, then a gentle pull toward where it says you are.
       const ox = P.x,
@@ -6726,7 +6721,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (!bg.width) {
         bg.width = GW;
         bg.height = GH;
-        ground.lay();
+        paintGround(bg);
       }
       // Already baked unless a battle let the Plaza's art go
       // (releaseHubArt): then baked again now, not mid-visit.

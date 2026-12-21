@@ -18,8 +18,6 @@
 import { GFX, type Sprite } from "../../hub-art/gfx";
 import { paintBg } from "../plaza-ground-paint";
 import { GH, GM, GW } from "../plaza-scene-layout";
-import { stillShadows } from "../plaza-still-shadows";
-import { stillCast } from "./ground";
 import { MAP_WIDTHS, paintPlazaMap } from "../plaza-map";
 import { bush, canopy, pine, rock, trunk } from "./greenery";
 import { dock, repaintProp } from "./props";
@@ -143,17 +141,6 @@ export async function paintPlaza() {
   console.log("plaza-paint: the ground");
   paintBg(bg);
   files["plaza-ground.webp"] = webp(bg, 0.88);
-  // The still things' cast shade, on its own (the game lays it on as
-  // strong as the sun is: plaza-cast-shade.ts), at half the ground's size:
-  // it is all soft edges (a quarter of the memory, decoded).
-  const cast = document.createElement("canvas");
-  cast.width = GW / 2;
-  cast.height = GH / 2;
-  const cg = cast.getContext("2d")!;
-  cg.setTransform(0.5, 0, 0, 0.5, GM / 2, GM / 2);
-  stillCast(cg, stillShadows());
-  files["plaza-cast-shade.webp"] = webp(cast, 0.9);
-  cast.width = cast.height = 0;
   // The map's pictures (the board by the square, the map dialog), made from
   // the painted ground as the game made them from its own: a downscale of
   // the whole ground took about a second of the tap into the Plaza on a
@@ -168,7 +155,6 @@ export async function paintPlaza() {
   // with the box and anchor it is drawn in (painted/manifest.json).
   const manifest = {
     ground: { file: "plaza-ground.webp", w: GW, h: GH },
-    cast: "plaza-cast-shade.webp",
     maps,
     sprites,
   };

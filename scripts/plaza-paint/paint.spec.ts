@@ -68,9 +68,8 @@ test("paint the Plaza", async ({ page }) => {
     writeFileSync(`${PAINTED_DIR}${name}`, bytes);
   }
   // One sprite a line: it is data, read by the game and the unit test.
-  const { ground, cast, maps, sprites } = made.manifest as {
+  const { ground, maps, sprites } = made.manifest as {
     ground: unknown;
-    cast: unknown;
     maps: unknown;
     sprites: Record<string, unknown>;
   };
@@ -79,7 +78,7 @@ test("paint the Plaza", async ({ page }) => {
   );
   writeFileSync(
     `${PAINTED_DIR}manifest.json`,
-    `{\n  "ground": ${JSON.stringify(ground)},\n  "cast": ${JSON.stringify(cast)},\n  "maps": ${JSON.stringify(maps)},\n  "sprites": {\n` +
+    `{\n  "ground": ${JSON.stringify(ground)},\n  "maps": ${JSON.stringify(maps)},\n  "sprites": {\n` +
       lines.join(",\n") +
       "\n  }\n}\n",
   );

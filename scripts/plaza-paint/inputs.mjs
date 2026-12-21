@@ -29,6 +29,8 @@ export function inputFiles() {
     "plaza/plaza-scene-layout.ts",
     "plaza/plaza-still-shadows.ts",
     "plaza/plaza-map.ts",
+    // How dark a shadow is (shared with the champions').
+    "ground.ts",
     // The sprites it repaints.
     "hub-art/gfx.ts",
     "hub-art/gfx-animals.ts",

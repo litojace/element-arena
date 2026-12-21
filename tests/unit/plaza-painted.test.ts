@@ -32,7 +32,6 @@ describe("the Plaza's painted pictures", () => {
   it("has every picture the manifest names, and no other", () => {
     const named = [
       PAINTED_GROUND.file,
-      manifest.cast as string,
       ...Object.values(manifest.maps as Record<string, string>),
       ...Object.values(PAINTED_SPRITES).map((s) => s.file),
     ].sort();

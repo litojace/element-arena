@@ -29,10 +29,9 @@ import {
   finish,
   grassBlades,
   paintMeadow,
-  stillContact,
   weatherSquare,
 } from "./paint/ground";
-import { stillShadows } from "./plaza-still-shadows";
+import { paintStillShadows } from "./plaza-still-shadows";
 import { canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import {
@@ -903,10 +902,13 @@ export function paintBg(bg: HTMLCanvasElement) {
   // world past the edges.
   paintVerge(g);
   paintSurroundings(g);
-  // Where everything standing still meets the ground (the scene no longer
-  // stamps a shade each frame; their cast shade is a picture of its own,
-  // paint/build.ts), then the finish over all of it.
-  stillContact(g, stillShadows());
+  // The shadows of everything standing still, straight under each (the
+  // scene no longer stamps them each frame), only on what is painted, so
+  // the river's hole stays open; then the finish over all of it.
+  g.save();
+  g.globalCompositeOperation = "source-atop";
+  paintStillShadows(g);
+  g.restore();
   finish(g, -GM, -GM, GW, GH, W, H);
   g.setTransform(1, 0, 0, 1, 0, 0);
 }

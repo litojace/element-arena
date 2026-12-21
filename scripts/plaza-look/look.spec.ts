@@ -64,7 +64,15 @@ for (const size of SIZES) {
   test(`plaza ${size.name}`, async ({ browser }) => {
     test.skip(
       !SETS.some((s) =>
-        ["wide", "night", "close", "nightclose", "golden"].includes(s),
+        [
+          "wide",
+          "night",
+          "close",
+          "nightclose",
+          "golden",
+          "fountain",
+          "shade",
+        ].includes(s),
       ),
     );
     const ctx = await browser.newContext({
@@ -94,6 +102,25 @@ for (const size of SIZES) {
         if (name === "square") continue;
         await standAt(page, x, y, 0.42);
         await shot(`area-${name}`);
+      }
+    // The fountain by day and night, at the desktop (its water close up).
+    if (SETS.includes("fountain") && size.name === "1440x900")
+      for (const [when, tod] of [
+        ["day", 0.42],
+        ["night", 0.02],
+      ] as const) {
+        await standAt(page, ...AREAS.fountain, tod);
+        await shot(`fountain-${when}`);
+      }
+    // You between the bench and the orange tree east of the square: your
+    // shadow beside theirs (the sun is overhead for both).
+    if (SETS.includes("shade") && ["844x390", "1440x900"].includes(size.name))
+      for (const [when, tod] of [
+        ["day", 0.42],
+        ["night", 0.02],
+      ] as const) {
+        await standAt(page, 1655, 1250, tod);
+        await shot(`shade-${when}`);
       }
     // The golden hour, at one phone size.
     if (SETS.includes("golden") && size.name === "844x390") {

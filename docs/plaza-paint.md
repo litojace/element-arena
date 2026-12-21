@@ -37,21 +37,21 @@ where it was; only the paint changed.
 - **The finish** lies over the whole ground once everything is on it: a
   fine grain, a broad soft mottle and warmer light toward the top left. So
   stone, turf, rubber and boards read as one painting.
-- **Shadows**: everything that stands still (trees, bushes, boulders,
+- **Shadows**: the sun is straight overhead, as it is for the champions
+  (owner, 21 Dec: "Bóng của tất cả vật thể của plaza m cho nó đi theo mặt
+  trời chiếu từ trên xuống đi chợ dễ. Cho hợp với bóng của tướng";
+  docs/scenery-style.md, part 3). Every shadow on the Plaza, a still
+  thing's, a prop's, an animal's or a champion's, is an ellipse centred
+  under what casts it, as wide as what stands above it, as dark as a
+  champion's (`PLAZA_SHADOW_ALPHA` in `ground.ts`), flat with a softened
+  rim: one recipe, `GFX.shadow` (hub-art/gfx.ts), and a tree's size from
+  `GFX.treeShadow`. Everything that stands still (trees, bushes, boulders,
   lamps, benches, the floodlights' masts, the map board, the leaderboard
-  and the houses: `plaza-still-shadows.ts`) has its shade baked into the
-  ground. There's a soft contact shade where it meets the ground, and a cast
-  shade falling down and to the right, away from the sun at the top left,
-  longer the taller it stands; a pole's is a narrow streak with its head at
-  the end. The scene no longer stamps an ellipse under each of them every
-  frame (LEAD's review, 21 Dec: the trees cast no shadow you could see).
-  The contact shade is baked into the ground and stays by night. The cast
-  shade is a picture of its own (`plaza-cast-shade.webp`, half size: all
-  soft edges), laid over the ground canvas as strong as the sun is
-  (`plaza-cast-shade.ts`): full by day, none at night (no sun casts it). It
-  fades over minutes as the clock turns, in steps of 2.5%, the ground put
-  together again at most once a minute; a jump you ask for (the clock's
-  tap) lands at once, as the rest of the light does.
+  and the houses: `plaza-still-shadows.ts`) has its shadow baked into the
+  ground, the same by day and by night; the scene no longer stamps one
+  under each of them every frame. (Round 2 cast a slanted shade down and
+  to the right, on a picture of its own that faded with the sun; round 3
+  dropped it for the overhead sun.)
 - **The day grade** was lightened after the first round (it read greyer
   than main), and the moss in the square's joints halved (it read as dirt).
 - **Words on the ground** (the track's name, the pitch's ads) are drawn over
@@ -63,6 +63,12 @@ where it was; only the paint changed.
   the golden hour, the lamps and the bulbs are laid over it live.
 - **What moves** is drawn every frame as before: water, ripples, sway,
   lights, people, pets and the ball.
+- **The fountain's water** is one surface (owner, 21 Dec: a pale band split
+  the lower basin in two). The foam flecks where the falls land were one
+  path the canvas joined with straight lines, so their fill was a pale
+  half-disc across each bowl; each fleck is now its own subpath. The pale
+  sheet once filled between the streams is gone too: the streams alone
+  read as falling water (`tests/unit/plaza-fountain.test.ts`).
 
 ## Pens
 

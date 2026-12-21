@@ -29,7 +29,6 @@ type PaintedSprite = {
 };
 const PAINTED_GROUND: { file: string } = manifest.ground;
 const PAINTED_MAPS: Record<string, string> = manifest.maps;
-const PAINTED_CAST: string = manifest.cast;
 const PAINTED_SPRITES: Record<string, PaintedSprite> = manifest.sprites;
 
 /** Each picture's address, by its file name (Vite fills them in). */
@@ -40,9 +39,8 @@ const FILES = import.meta.glob<string>("./painted/*.webp", {
 });
 const urlOf = (file: string) => FILES[`./painted/${file}`];
 
-/** The ground's picture, and its still things' cast shade, once loaded. */
+/** The ground's picture, once loaded. */
 let ground: HTMLImageElement | null = null;
-let cast: HTMLImageElement | null = null;
 /** The map's pictures by width, once loaded. */
 const maps = new Map<number, HTMLImageElement>();
 let ready: Promise<void> | undefined;
@@ -84,7 +82,6 @@ export function plazaPaintReady(): Promise<void> {
     const makers = new Map<string, () => Sprite>();
     await Promise.all([
       picture(PAINTED_GROUND.file).then((img) => (ground = img)),
-      picture(PAINTED_CAST).then((img) => (cast = img)),
       ...Object.entries(PAINTED_MAPS).map(([width, file]) =>
         picture(file).then((img) => img && maps.set(Number(width), img)),
       ),
@@ -98,26 +95,17 @@ export function plazaPaintReady(): Promise<void> {
 }
 
 /**
- * Put the ground together in `bg` (GW × GH): its painted picture, or plain
- * grass if it didn't load; the still things' cast shade over it, `castK`
- * strong (plaza-cast-shade.ts: full by day, none at night); then its words
+ * Put the ground together in `bg` (GW × GH): its painted picture, still
+ * things' shadows and all, or plain grass if it didn't load; then its words
  * in the player's language.
  */
-export function paintGround(bg: HTMLCanvasElement, castK = 1) {
+export function paintGround(bg: HTMLCanvasElement) {
   const g = canvas2d(bg, "the Plaza's ground");
   g.setTransform(1, 0, 0, 1, 0, 0);
   if (ground) g.drawImage(ground, 0, 0, GW, GH);
   else {
     g.fillStyle = "#6f9e4c";
     g.fillRect(0, 0, GW, GH);
-  }
-  if (ground && cast && castK > 0) {
-    g.save();
-    // Only on the ground: the river's hole stays open.
-    g.globalCompositeOperation = "source-atop";
-    g.globalAlpha = castK;
-    g.drawImage(cast, 0, 0, GW, GH);
-    g.restore();
   }
   g.setTransform(1, 0, 0, 1, GM, GM);
   paintGroundWords(g);

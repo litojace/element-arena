@@ -59,7 +59,7 @@ export function drawProp(g: Ctx, p: SurroundProp, time = 0) {
       GFX.drawTree(g, treeSprite(p), p.x, p.y, time, p.v);
       return;
     case "bush":
-      GFX.shadow(g, p.x + 5, p.y + 2, 32 * p.s, 8 * p.s);
+      GFX.shadow(g, p.x, p.y + 2, 32 * p.s, 10 * p.s);
       GFX.blit(
         g,
         GFX.bush(
@@ -72,11 +72,11 @@ export function drawProp(g: Ctx, p: SurroundProp, time = 0) {
       );
       return;
     case "rock":
-      GFX.shadow(g, p.x + 4, p.y + 2, 24 * p.s, 6 * p.s);
+      GFX.shadow(g, p.x, p.y + 2, 24 * p.s, 8 * p.s);
       GFX.blit(g, GFX.rock(70 + (p.v % 4), Math.round(46 * p.s)), p.x, p.y + 4);
       return;
     case "gazebo":
-      GFX.shadow(g, p.x + 16, p.y + 4, 120, 20);
+      GFX.shadow(g, p.x, p.y + 4, 120, 26);
       blitSprite(g, gazebo(), p.x, p.y, p.s);
       return;
     case "balloon":
@@ -88,11 +88,11 @@ export function drawProp(g: Ctx, p: SurroundProp, time = 0) {
       blitSprite(g, picnic(p.v), p.x, p.y, p.s);
       return;
     case "bench":
-      GFX.shadow(g, p.x + 4, p.y + 2, 46, 8);
+      GFX.shadow(g, p.x, p.y + 2, 44, 9);
       GFX.blit(g, GFX.bench(), p.x, p.y + 4, p.s);
       return;
     case "lamp":
-      GFX.shadow(g, p.x + 6, p.y + 2, 18, 6);
+      GFX.shadow(g, p.x, p.y + 2, 12, 5);
       GFX.blit(g, GFX.lamp(), p.x, p.y + 4, PLAZA_SCALE.lamp * p.s);
       return;
   }

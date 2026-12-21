@@ -6,9 +6,7 @@
  * warm afternoon light), so stone, turf, rubber and boards read as one
  * painting. Build-time only (plaza-ground-paint.ts paintBg calls these).
  */
-import type { StillShadow } from "../plaza-still-shadows";
 import {
-  castShade,
   clamp01,
   fbm,
   hex,
@@ -197,81 +195,4 @@ export function weatherSquare(
     c.fill();
   }
   c.restore();
-}
-
-/** The current path: every ellipse `each` gives for each still thing. */
-function ellipses(
-  s: Ctx,
-  list: readonly StillShadow[],
-  each: (o: StillShadow) => [number, number, number, number, number][],
-) {
-  s.beginPath();
-  for (const o of list)
-    for (const [x, y, rx, ry, rot] of each(o)) {
-      s.moveTo(x + rx * Math.cos(rot), y + rx * Math.sin(rot));
-      s.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
-    }
-  s.fill();
-}
-
-/**
- * The contact shade of everything standing still (plaza-still-shadows.ts),
- * baked into the ground as the dens bake their props' (owner's style notes:
- * one sun, shade that obeys it): soft, where each meets the ground. It
- * stays by night. One blur over the union, so where two meet they don't
- * darken each other.
- */
-export function stillContact(c: Ctx, list: readonly StillShadow[]) {
-  c.save();
-  // Only on what is painted: the river's hole stays open.
-  c.globalCompositeOperation = "source-atop";
-  castShade(
-    c,
-    (s) => ellipses(s, list, (o) => [[o.x, o.y, o.rx * 0.8, o.ry * 0.85, 0]]),
-    4,
-    0.48,
-  );
-  c.restore();
-}
-
-/**
- * Their cast shade, on a picture of its own (the game lays it over the
- * ground as strong as the sun is: plaza-cast-shade.ts): falling down and to
- * the right, away from the sun at the top left, longer the taller each
- * stands; a pole's is a narrow streak with its head at the end, crisper.
- */
-export function stillCast(c: Ctx, list: readonly StillShadow[]) {
-  castShade(
-    c,
-    (s) =>
-      ellipses(s, list, (o) =>
-        o.pole
-          ? []
-          : [
-              [
-                o.x + o.h * 0.14,
-                o.y + o.h * 0.045,
-                o.rx * 0.9 + o.h * 0.16,
-                o.ry * 1.15,
-                0.12,
-              ],
-            ],
-      ),
-    9,
-    0.38,
-  );
-  castShade(
-    c,
-    (s) =>
-      ellipses(s, list, (o) =>
-        o.pole
-          ? [
-              [o.x + o.h * 0.22, o.y + o.h * 0.07, o.h * 0.25, 5.5, 0.3],
-              [o.x + o.h * 0.44, o.y + o.h * 0.14, 11, 7, 0.3],
-            ]
-          : [],
-      ),
-    3,
-    0.5,
-  );
 }
