@@ -227,7 +227,7 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
-import { castAlpha, castShadeDue } from "./plaza-cast-shade";
+import { castShadeLayer } from "./plaza-cast-shade";
 import {
   BOARD,
   CAFE,
@@ -443,20 +443,11 @@ export function openPlaza(options: PlazaScreenOptions) {
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
   let boardPic: HTMLCanvasElement | HTMLImageElement | null = null;
-  /** The still things' cast shade as last laid on the ground, and when
-   *  (plaza-cast-shade.ts: it fades with the sun, a step at most a minute). */
-  let castK = 1,
-    castAt = 0;
-  function layGround() {
-    castK = castAlpha(night());
-    castAt = performance.now();
-    paintGround(bg, castK);
-  }
+  // The ground, its cast shade as strong as the sun (plaza-cast-shade.ts).
+  const ground = castShadeLayer(night, (k) => paintGround(bg, k));
   function prep() {
-    layGround();
-    // Painted when the game was built (a downscale of the whole ground was
-    // most of the tap into the Plaza on a phone); drawn here only if it
-    // didn't load.
+    ground.lay();
+    // Painted when the game was built; drawn here if it didn't load.
     boardPic = paintedMap(264) ?? paintPlazaMap(bg, GM, 264);
     // The animals' now-and-then poses (a duck's dabble, a flock's
     // wingbeat), so none is baked mid-visit the first time it comes.
@@ -3368,7 +3359,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     nightLight.end(g);
   }
   function drawLamp(g: CanvasRenderingContext2D, l: (typeof LAMPS)[number]) {
-    // Its shade is baked into the ground (plaza-still-shadows.ts).
     GFX.blit(g, GFX.lamp(), l.x, l.y + 4, PLAZA_SCALE.lamp);
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
@@ -3799,7 +3789,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     f: (typeof FLOOD)[number],
     n: number,
   ) {
-    // (Its shade is baked into the ground: plaza-still-shadows.ts.)
     // Baked mast, lit at night (plaza-pitch-art.ts).
     GFX.blit(g, floodMast(n > 0.3), f.x, f.y);
   }
@@ -5538,9 +5527,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           o.y,
           18,
           o.t.pine ? o.t.pine.ay : o.t.h + o.t.canopy.ay,
-          // Shades baked into the ground (plaza-still-shadows.ts): none
-          // stamped here, and none for the bushes, boulders, lamps,
-          // benches, masts, boards and houses below.
+          // (Still things' shades are baked: plaza-still-shadows.ts.)
           () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph, 0),
           { sw: crown, name: "tree" },
         );
@@ -6185,10 +6172,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!photo) {
       if (todHold > 0) todHold -= dt;
       else tod = realTod();
-      // The cast shade follows the sun: the ground put together again when
-      // it has faded a step, at most once a minute (or at once on a jump).
-      if (bg.width && castShadeDue(castK, castAlpha(night()), castAt, now))
-        layGround();
+      if (bg.width) ground.tick(now); // the cast shade follows the sun
       reach("stepped");
       // You: the same step as the server, then a gentle pull toward where it says you are.
       const ox = P.x,
@@ -6740,7 +6724,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (!bg.width) {
         bg.width = GW;
         bg.height = GH;
-        layGround();
+        ground.lay();
       }
       // Already baked unless a battle let the Plaza's art go
       // (releaseHubArt): then baked again now, not mid-visit.

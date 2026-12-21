@@ -36,3 +36,27 @@ export function castShadeDue(
   if (wanted === painted) return false;
   return Math.abs(wanted - painted) >= JUMP || now - paintedAt >= EVERY_MS;
 }
+
+/**
+ * The ground's cast shade as laid, for one scene: `lay()` puts the ground
+ * together at the strength `night()` asks for (`paint(strength)`), and
+ * `tick(now)` each frame does it again when castShadeDue says so.
+ */
+export function castShadeLayer(
+  night: () => number,
+  paint: (strength: number) => void,
+) {
+  let laid = 1,
+    laidAt = 0;
+  const lay = () => {
+    laid = castAlpha(night());
+    laidAt = performance.now();
+    paint(laid);
+  };
+  return {
+    lay,
+    tick(now: number) {
+      if (castShadeDue(laid, castAlpha(night()), laidAt, now)) lay();
+    },
+  };
+}
