@@ -3312,6 +3312,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * The night's light map: each lamp, floodlight and lit window lifts the
    * darkness around it, so what it lights keeps its colours.
    */
+  /** Pools 15% stronger, to read on the painted ground (LEAD, 21 Dec). */
+  const NIGHT_LIFT = 1.15;
   /** A soft disc of one colour for the night's glows, made once. */
   const GLOW_DISCS = new Map();
   function glowDisc(c: string) {
@@ -3341,7 +3343,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     nightLight.follow(g);
     const L = (x: number, y: number, r: number, k: number, flat: number) => {
       if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
-      nightLight.light(x, y, r, k * n, flat);
+      nightLight.light(x, y, r, Math.min(1, k * NIGHT_LIFT) * n, flat);
     };
     for (const l of LAMPS) L(l.x, l.y - 6, 150, 0.48, 0.6);
     for (const f of FLOOD) L(f.x, f.y - 40, 320, 0.45, 0.66);

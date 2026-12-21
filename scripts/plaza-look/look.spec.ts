@@ -63,7 +63,9 @@ async function open(page: Page, size: (typeof SIZES)[number]) {
 for (const size of SIZES) {
   test(`plaza ${size.name}`, async ({ browser }) => {
     test.skip(
-      !SETS.some((s) => ["wide", "night", "close", "nightclose"].includes(s)),
+      !SETS.some((s) =>
+        ["wide", "night", "close", "nightclose", "golden"].includes(s),
+      ),
     );
     const ctx = await browser.newContext({
       viewport: { width: size.width, height: size.height },
@@ -93,6 +95,13 @@ for (const size of SIZES) {
         await standAt(page, x, y, 0.42);
         await shot(`area-${name}`);
       }
+    // The golden hour, at one phone size.
+    if (SETS.includes("golden") && size.name === "844x390") {
+      await standAt(page, ...AREAS.square, 0.73);
+      await shot("wide-golden");
+      await standAt(page, ...AREAS.pond, 0.73);
+      await shot("golden-pond");
+    }
     // Every area by night too, at one phone size (the painted day under
     // the live night must still read).
     if (SETS.includes("nightclose") && size.name === "844x390")
