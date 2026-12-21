@@ -18,7 +18,8 @@
  *   game (ArenaViewController).
  *
  * The Android app does the same where Android can (MainActivity.java: full
- * screen, landscape, screen kept on), with two differences: Back is the
+ * screen, landscape, screen kept on), holds low-latency Wi-Fi during a
+ * match (native-app/match-network.ts), and differs twice: Back is the
  * game's Escape (native-app/android-back.ts), and Settings has no App icon card
  * (appIconState is null there).
  */
@@ -190,7 +191,18 @@ export async function setupNativeShell(onResume: () => void) {
   });
   await App.addListener("resume", onResume);
   if (nativePlatform() === "android") {
-    const { listenForAndroidBack } = await import("./native-app/android-back");
+    const [
+      { listenForAndroidBack },
+      { followMatchNetwork },
+      { onStateChange },
+    ] = await Promise.all([
+      import("./native-app/android-back"),
+      import("./native-app/match-network"),
+      import("./app/app-state"),
+    ]);
+    // Low-latency Wi-Fi while a match runs (match-network.ts).
+    const follow = followMatchNetwork();
+    onStateChange((next) => follow(next?.phase));
     await listenForAndroidBack();
   }
 }

@@ -9,6 +9,7 @@
 // - the page isn't the built game at https://localhost on "android";
 // - the store plugin is in the app (it must sell nothing: native-app/app-platform.ts);
 // - the page isn't landscape;
+// - the match's Wi-Fi lock isn't held and released (MatchNetworkPlugin);
 // - Back closed or left the app (native-app/android-back.ts).
 // It saves screenshots, the facts it read (facts.json) and the log.
 import { execFileSync } from "node:child_process";
@@ -122,6 +123,26 @@ async function main() {
   if (!(facts.width > facts.height))
     fail(`the page is ${facts.width} x ${facts.height}, not landscape`);
   if (!facts.bodyText.trim()) fail("the page shows no words");
+
+  // The match's low-latency Wi-Fi lock (MatchNetworkPlugin): Android lists
+  // it while held, and not after release.
+  const wifiLocks = () => adb("shell", "dumpsys", "wifi");
+  const lockCall = (method) =>
+    page.evaluate(
+      (m) => window.Capacitor.nativePromise("MatchNetwork", m, {}),
+      method,
+    );
+  await lockCall("hold");
+  await sleep(500);
+  const held = wifiLocks().includes("arena-match");
+  await lockCall("release");
+  await sleep(500);
+  const released = !wifiLocks().includes("arena-match");
+  console.log(
+    `::notice title=Wi-Fi lock on the emulator::held=${held} released=${released}`,
+  );
+  if (!held) fail("the match's Wi-Fi lock wasn't listed while held");
+  if (!released) fail("the match's Wi-Fi lock stayed after release");
 
   // Back twice: the game's Escape, never leaving the app.
   for (let i = 0; i < 2; i++) {
