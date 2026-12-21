@@ -9,6 +9,7 @@ import {
   playStarChimes,
   REVEAL_RUNS,
   STAR_CHIMES,
+  STAR_LAND,
   STAR_POP,
   STAR_REVEAL,
   STAR_RING,
@@ -50,7 +51,7 @@ describe("the plan", () => {
   });
 
   it("sounds each star: a whoosh as it flies in, its ting as it lands; all three a fanfare", () => {
-    const land = Math.round(STAR_REVEAL.pop * 0.6);
+    const land = STAR_LAND;
     const two = starRevealPlan(0b011, false);
     expect(two.sounds).toEqual([
       { part: 0, at: 500, cue: "star-fly" },
@@ -158,10 +159,23 @@ describe("every light fades in and out", () => {
   });
 });
 
+describe("the ting on the landing", () => {
+  it("plays as the eased pop reaches its peak, not at its peak's share of the time", () => {
+    // The spring eases the whole pop: its peak (offset 0.6) comes at about
+    // 71 ms of 380. Timed at 60% of the time (228 ms), the ting rang about
+    // 140 ms after the star had landed, in the clip's frames (#1505).
+    const peak = STAR_POP.findIndex((k) => k.offset !== undefined);
+    expect(STAR_POP[peak]!.offset).toBe(0.6);
+    expect(REVEAL_RUNS.star.easing).toBe("cubic-bezier(0.2, 0.8, 0.3, 1)");
+    expect(STAR_LAND).toBeGreaterThanOrEqual(68);
+    expect(STAR_LAND).toBeLessThanOrEqual(74);
+  });
+});
+
 describe("the sounds", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
-  const land = Math.round(STAR_REVEAL.pop * 0.6);
+  const land = STAR_LAND;
 
   it("plays each star's sounds on its beat, once per sheet however often it is drawn", () => {
     const play = vi.fn();

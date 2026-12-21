@@ -23,17 +23,24 @@ export const CHAPTER_1_OPENING: Comic = {
   title: "story.ch1.title",
   pages: [
     {
-      // Panel 1 · establishing · eye level, low · 4 s.
+      // Panel 1 · establishing · eye level, low · 4 s: a cold open (the
+      // story review "The Eighth Note", point 5; account 1's LEAD on
+      // #1505): the Vale is off-key before any words. The hum, then a
+      // second, sour note over the windmill; the scene flinches (a light
+      // jolt) and you flinch, then squint; only then the place's name. Why you came,
+      // and the rock, are panel 2's caption.
       id: "road",
       panels: [
         {
           backdrop: "vale-wide",
           width: 1,
           ms: 4000,
-          // "A low, slightly flat hum; a breeze."
+          // "A low, slightly flat hum first; a breeze."
           cues: [
-            { at: 200, cue: "breeze" },
-            { at: 2500, cue: "hum" },
+            { at: 300, cue: "hum" },
+            { at: 600, cue: "breeze" },
+            // The sour note, heard with its lettering and the flinch.
+            { at: 1100, cue: "sour" },
           ],
           // Pans right along the road, from you to the boulder; the far
           // layer barely moves, the near tuft slides most.
@@ -50,9 +57,20 @@ export const CHAPTER_1_OPENING: Comic = {
               facing: "right",
               tag: true,
               spot: { x: 33, bottom: 13, height: 30 },
-              beats: [{ at: 1500, pose: "blink" }],
+              // You flinch at the sour note (the rig's hurt pose and its
+              // wince), then squint at the valley.
+              beats: [
+                { at: 1150, pose: "hurt" },
+                { at: 2300, pose: "blink" },
+              ],
+              moods: [
+                { at: 1150, mood: "hurt" },
+                { at: 2100, mood: "focus" },
+              ],
             },
           ],
+          // The sour note: the scene flinches with it.
+          shake: { at: 1150, strength: "light" },
           sounds: [
             {
               text: "hmmMMmm~",
@@ -60,22 +78,37 @@ export const CHAPTER_1_OPENING: Comic = {
               bottom: 3,
               tilt: -3,
               size: "soft",
-              at: 2500,
+              at: 300,
+              drift: true,
+            },
+            {
+              // Off-key: tilted against the first, up by the windmill.
+              text: "hMm…mm?",
+              x: 74,
+              bottom: 52,
+              tilt: 11,
+              size: "soft",
+              at: 1100,
               drift: true,
             },
           ],
-          caption: "story.ch1.opening.road",
+          caption: "story.ch1.opening.place",
+          captionAt: 2400,
         },
       ],
     },
     {
-      // Panels 2 and 3 on one page.
+      // Panel 2 on its own page, wide: its caption (why you came, ending
+      // on the rock) needs the panel's top, and Terradon's bubble sits
+      // beside its head, clear of it.
       id: "wake",
       panels: [
         {
-          // Panel 2 · close · 3 s: the boulder wakes; it is Terradon.
+          // Panel 2 · close · 3 s: the boulder wakes; it is Terradon. The
+          // caption says why you came and lands on the rock, which then
+          // talks.
           backdrop: "vale-close",
-          width: 0.8,
+          width: 1,
           ms: 3000,
           // "A long, comfortable snore."
           cues: [{ at: 1000, cue: "snore" }],
@@ -88,9 +121,12 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "terradon",
               pose: "idle",
+              // Asleep the whole panel, eyes shut and content (the rig's
+              // happy face): it snores, and says "five more minutes" in
+              // its sleep. Never wide-eyed while it snores.
+              mood: "happy",
               noShadow: true,
-              spot: { x: 50, bottom: -34, height: 96 },
-              beats: [{ at: 400, pose: "blink" }],
+              spot: { x: 47, bottom: -40, height: 96 },
             },
             {
               // Near: you at the left edge, mid-poke. The design asks for
@@ -101,7 +137,7 @@ export const CHAPTER_1_OPENING: Comic = {
               at: 0.2,
               facing: "right",
               noShadow: true,
-              spot: { x: -4, bottom: -30, height: 80 },
+              spot: { x: 4, bottom: -30, height: 80 },
               beats: [{ at: 150, pose: "basic" }],
             },
           ],
@@ -120,17 +156,35 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "terradon",
               line: "quips.terradon.fiveMore",
-              left: 7,
-              right: 7,
-              top: 9,
+              // Over Terradon's head, under the caption (the panel's top).
+              left: 22,
+              right: 22,
+              top: 23,
               at: 1400,
             },
           ],
+          caption: "story.ch1.opening.came",
         },
+      ],
+    },
+    {
+      // Panel 3 on its own page.
+      id: "burst",
+      // The music comes in with the KRUMP (owner, 21 Dec: "Nhạc từ lúc
+      // KRUMP"); panels 1 and 2 have none, the sour note is the hook. The
+      // duel's song (pvp.m4a), from its strongest early hit at 9.01 s,
+      // 10 ms ahead so its attack lands with the burst (the burst cue's
+      // `at`), and on through 3a until a reply is picked: 144 bpm and
+      // bright where the Lobby's Arena Stance is slowed and warmed, and 3a
+      // leads into a fight. That stretch is the song's softer early part:
+      // at 0.9 of its level in the mix it sits about 4.5 dB under the
+      // Lobby's song, and the KRUMP 12 dB or more over it (PR #1505).
+      song: { theme: "pvp", from: 9.0, at: 300, volume: 0.9 },
+      panels: [
         {
           // Panel 3 · wide · low angle · 3.5 s: the road bursts open.
           backdrop: "burst",
-          width: 1.5,
+          width: 1,
           ms: 3500,
           // "A ground burst, then dirt pattering down."
           cues: [
@@ -142,7 +196,7 @@ export const CHAPTER_1_OPENING: Comic = {
             to: { x: 0, y: 0, zoom: 1.08 },
             ms: 3500,
           },
-          shake: { at: 300, strength: "strong" },
+          shake: { at: 300, strength: "strong", fly: true },
           hole: { x: 32, width: 36 },
           actors: [
             {
@@ -198,6 +252,8 @@ export const CHAPTER_1_OPENING: Comic = {
     },
     {
       // Panel 3a · medium, over your shoulder · waits for your reply.
+      // Wombolder says the story's premise once, plainly (the review's
+      // point 5), before you answer.
       id: "reply",
       panels: [
         {
@@ -221,6 +277,16 @@ export const CHAPTER_1_OPENING: Comic = {
               facing: "up",
               noShadow: true,
               spot: { x: 22, bottom: -34, height: 92 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.opening.premise",
+              left: 40,
+              right: 4,
+              top: 9,
+              at: 300,
             },
           ],
         },
