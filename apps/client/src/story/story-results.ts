@@ -29,6 +29,7 @@ import {
 import { titleName } from "../cosmetic-names";
 import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
+import { returnToStoryMap } from "./world/map-return";
 import { setOverlayMarks, setOverlayMarkup } from "../overlay";
 import { reducedMotion } from "../reduced-motion";
 import { confettiMarkup, syncRewardMotion } from "../result-rewards";
@@ -236,8 +237,6 @@ export interface StoryResultsDeps {
    * screen). True once out.
    */
   leave: (returnToHub?: boolean) => Promise<boolean>;
-  /** Open the world map the stage came from (world/map-return.ts); false: none. */
-  toMap: (fromStage: string) => boolean;
   /** Ask for a stage again (story-start.ts). */
   askStage: (stageId: string, encore: boolean) => Promise<unknown>;
   /** Play a sound effect (audio.ts cue): a star's ting. */
@@ -267,7 +266,7 @@ async function leaveStage(stageId: string) {
   if (leaving || !deps) return;
   leaving = true;
   try {
-    if (await deps.leave(false)) deps.toMap(stageId);
+    if (await deps.leave(false)) returnToStoryMap(stageId);
   } finally {
     leaving = false;
   }
