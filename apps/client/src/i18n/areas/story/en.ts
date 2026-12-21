@@ -18,8 +18,9 @@ export const story = {
 
   "story.ch1.kicker": "Chapter 1",
   "story.ch1.title": "A Mountain Doesn't Ask",
-  "story.ch1.opening.road":
-    "Stonewool Vale. You came for the Coliseum. The road's shut. By a rock.",
+  "story.ch1.opening.place": "Stonewool Vale.",
+  "story.ch1.opening.came":
+    "You came for the Coliseum. The road's shut. By a rock.",
   "story.ch1.opening.newOnes":
     "You're new. New ones get a tussle. It's manners.",
   "story.ch1.opening.premise": "Can't hear your note till we bump. So.",

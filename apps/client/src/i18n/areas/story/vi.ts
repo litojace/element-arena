@@ -12,8 +12,9 @@ const lines: Lines<typeof story> = {
 
   "story.ch1.kicker": "Chương 1",
   "story.ch1.title": "Núi Thì Không Nhờ Ai",
-  "story.ch1.opening.road":
-    "Thung Lũng Len Đá. Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá.",
+  "story.ch1.opening.place": "Thung Lũng Len Đá.",
+  "story.ch1.opening.came":
+    "Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá.",
   "story.ch1.opening.newOnes":
     "Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó.",
   "story.ch1.opening.premise":

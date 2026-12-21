@@ -9,7 +9,10 @@ import {
   COMIC_LINE_MAX,
   comicLines,
 } from "../../apps/client/src/story/comic/comics";
-import { CHAPTER_1_OPENING as comic } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
+import {
+  CHAPTER_1_OPENING as comic,
+  CHAPTER_1_OPENING as shipped,
+} from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 import {
   canStepBack,
   pagesOnPath,
@@ -37,8 +40,19 @@ import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 // and the flag that keeps it out of players' reach.
 
 describe("reading a comic", () => {
-  // Chapter 1's opening: road (1 panel), wake (2), reply (1, asks), rock
-  // (1, only after "…Is the rock okay?").
+  // Chapter 1's opening with its panels 2 and 3 on one page, as a comic
+  // with a two-panel page: road (1 panel), wake (2), reply (1, asks), rock
+  // (1, only after "…Is the rock okay?"). The shipped opening gives each
+  // its own page; this keeps the reader tested on a page of several.
+  const [road, wake, burst, ...rest] = shipped.pages;
+  const comic = {
+    ...shipped,
+    pages: [
+      road,
+      { ...wake, panels: [...wake.panels, ...burst.panels] },
+      ...rest,
+    ],
+  };
   const toReplies = () =>
     stepOn(comic, stepOn(comic, stepOn(comic, startReading())));
   it("shows a page's panels one at a time, then the next page", () => {
@@ -152,6 +166,7 @@ describe("the comics' data", () => {
     expect(comic.pages.map((p) => p.id)).toEqual([
       "road",
       "wake",
+      "burst",
       "reply",
       "rock",
     ]);
@@ -262,9 +277,14 @@ describe("a panel playing (motion comic)", () => {
   it("a late caption is read from when it fades in", () => {
     const words = (k: string) =>
       MESSAGES.en[k as keyof (typeof MESSAGES)["en"]];
-    const road = comic.pages[0].panels[0];
-    const atOnce = { ...road, captionAt: undefined };
-    expect(panelMs(road, words) - panelMs(atOnce, words)).toBe(road.captionAt);
+    const atOnce = {
+      ...comic.pages[0].panels[0],
+      ms: 100,
+      bubbles: [],
+      captionAt: undefined,
+    };
+    const late = { ...atOnce, captionAt: 2400 };
+    expect(panelMs(late, words) - panelMs(atOnce, words)).toBe(2400);
   });
   it("chapter 1 opens cold: the off-key hum before any words", () => {
     // The story review "The Eighth Note", point 5 (issue #320).
@@ -276,6 +296,20 @@ describe("a panel playing (motion comic)", () => {
     );
     expect(hum).toBeDefined();
     expect(hum!.at).toBeLessThan(firstWords);
+    // The wrongness is in the picture first: a second lettered note and the
+    // scene's jolt, both before the caption.
+    expect((road.sounds ?? []).length).toBeGreaterThanOrEqual(2);
+    for (const s of road.sounds ?? [])
+      expect(s.at ?? 0).toBeLessThan(firstWords);
+    expect(road.shake!.at).toBeLessThan(firstWords);
+    // Its only words are the place's name: why you came is panel 2's.
+    expect(road.bubbles ?? []).toEqual([]);
+    for (const { id: lang } of LOCALES)
+      expect(
+        MESSAGES[lang][road.caption as keyof (typeof MESSAGES)["en"]].length,
+        lang,
+      ).toBeLessThanOrEqual(20);
+    expect(comic.pages[1].panels[0].caption).toBe("story.ch1.opening.came");
   });
 });
 
@@ -343,7 +377,7 @@ describe("the comic's sounds", () => {
   it("a panel plays a swish as it comes in, its cues, a pop per bubble, in order", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
-    const burst = comic.pages[1].panels[1];
+    const burst = comic.pages[2].panels[0];
     const cues = panelCues(burst);
     expect(cues[0]).toEqual([0, "turn", 1]);
     expect(cues.map(([, c]) => c)).toEqual([
@@ -372,7 +406,7 @@ describe("the comic's sounds", () => {
       });
       // The song fades out while the comic is open.
       expect(held).toEqual([true]);
-      const burst = comic.pages[1].panels[1];
+      const burst = comic.pages[2].panels[0];
       cues.play(burst);
       expect(played).toEqual(["comic:turn"]);
       vi.advanceTimersByTime(400);

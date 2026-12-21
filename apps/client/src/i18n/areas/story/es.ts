@@ -12,8 +12,9 @@ const lines: Lines<typeof story> = {
 
   "story.ch1.kicker": "Capítulo 1",
   "story.ch1.title": "Una montaña no pregunta",
-  "story.ch1.opening.road":
-    "Valle Lanapiedra. Vienes por el Coliseo. El camino, cerrado. Por una roca.",
+  "story.ch1.opening.place": "Valle Lanapiedra.",
+  "story.ch1.opening.came":
+    "Vienes por el Coliseo. El camino, cerrado. Por una roca.",
   "story.ch1.opening.newOnes":
     "Cara nueva, ¿eh? A las caras nuevas les toca una ronda. Son modales.",
   "story.ch1.opening.premise": "No se oye tu nota hasta que chocamos. Así que.",

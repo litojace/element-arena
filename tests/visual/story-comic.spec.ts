@@ -371,7 +371,11 @@ function comicProblems(page: Page, inset: Insets | undefined) {
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
         if (!within(R(c), box))
           out.push(`words leave their panel: ${words(c)}`);
-        for (const b of bubbles) {
+        // A bubble's name tag sits above its box: it counts as the bubble.
+        for (const b of bubbles.flatMap((b) => [
+          b,
+          b.querySelector(".sc-who")!,
+        ])) {
           const a = R(c),
             d = R(b);
           if (
@@ -469,7 +473,7 @@ for (const lang of LANGS)
         { ...PHONE, phone: true },
         info,
       );
-      expect(pages).toEqual(["road", "wake", "reply", "rock"]);
+      expect(pages).toEqual(["road", "wake", "burst", "reply", "rock"]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -526,12 +530,12 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await expect(shownPanels(page)).toHaveCount(1);
     // Panel 2 has just begun (it plays 3 s): the first tap finishes it.
     await tapPage();
-    await expect(shownPanels(page)).toHaveCount(1);
+    await expect(comic).toHaveAttribute("data-page", "wake");
     await tapPage();
-    await expect(shownPanels(page)).toHaveCount(2);
-    // Back hides the last panel, then goes to the page before.
+    await expect(comic).toHaveAttribute("data-page", "burst");
+    // Back goes to the page before, one page at a time.
     await page.locator(".sc-back").click();
-    await expect(shownPanels(page)).toHaveCount(1);
+    await expect(comic).toHaveAttribute("data-page", "wake");
     await page.locator(".sc-back").click();
     await expect(comic).toHaveAttribute("data-page", "road");
     for (let i = 0; i < 3; i++)
@@ -599,13 +603,13 @@ for (const lang of ["en", "vi", "es"] as const)
           `story-comic-${lang}-${label(size)}`,
           size,
         );
-        expect(pages).toEqual(["road", "wake", "reply", "rock"]);
+        expect(pages).toEqual(["road", "wake", "burst", "reply", "rock"]);
         // The pictures, page by page (reopened, each page whole).
         await page.evaluate(() => {
           const w = window as any;
           w.__comicDone = w.__storyComic.open("ch1.opening");
         });
-        for (const id of ["road", "wake", "reply", "rock"]) {
+        for (const id of ["road", "wake", "burst", "reply", "rock"]) {
           await expect(page.locator(".story-comic")).toHaveAttribute(
             "data-page",
             id,
@@ -660,8 +664,8 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
       "true",
     );
     await expect(page.locator(".story-comic")).toHaveAttribute(
-      "data-shown",
-      "2",
+      "data-page",
+      "burst",
       {
         timeout: 15_000,
       },
@@ -682,6 +686,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     await expect(page.locator(".sc-live")).toHaveCount(1);
     for (let i = 0; i < 2; i++)
       await stepOnce(page, () => page.locator(".sc-pages").click());
+    await expect(comic).toHaveAttribute("data-page", "burst");
     await page.waitForTimeout(1500);
     const moving = await page.evaluate(() =>
       document
@@ -699,7 +704,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     expect(
       await page
         .locator(
-          '.sc-page[data-page="wake"] .sc-panel[data-panel="1"] .sc-shot',
+          '.sc-page[data-page="burst"] .sc-panel[data-panel="0"] .sc-shot',
         )
         .evaluate((e) => getComputedStyle(e).transform),
     ).toBe("matrix(1.08, 0, 0, 1.08, 0, 0)");
