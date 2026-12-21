@@ -26,7 +26,6 @@ import {
   CLEAR_STAR,
   starCount,
 } from "../../../../packages/shared/src/story/star-goals";
-import { titleName } from "../cosmetic-names";
 import { cosmeticPicture } from "../cosmetic-picture";
 import { chestArt } from "./chest-art";
 import { animateChestReveal, chestRevealStart } from "./chest-reveal";
@@ -181,7 +180,7 @@ function payParts(p: StoryPayout) {
     p.xp
       ? `<span class="story-xp">${esc(t("story.result.xp", { n: p.xp.toLocaleString("en-US") }))}</span>`
       : "",
-    ...p.titles.map((name) => titleTag(titleName(name), titleColorOf(name))),
+    ...p.titles.map((name) => titleTag(name, titleColorOf(name))),
     ...p.items.map((id) => cosmeticPicture(id)),
   ].filter(Boolean);
 }

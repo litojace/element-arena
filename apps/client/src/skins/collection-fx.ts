@@ -499,6 +499,25 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       burst(10, (i) => ({ x: x + rnd(-30, 30) * sc, y: gy - rnd(0, 20) * sc, vx: rnd(-30, 30), vy: rnd(-120, -60), life: rnd(0.9, 1.3), size: 2.8 * sc, color: [0xff7d9c, 0xffe27a, 0x8ff0b5, 0x7fd8ff, 0xb59bff][i % 5], shape: "star", drag: 1.2, fadeIn: 0.25 }));
       return true;
     }
+    case "trails-end-entrance": {
+      // Story mode's, for every star of Stonewool Vale (journey.ts,
+      // STORY_ENTRANCE): Cragmuff's stones come down either side and thud
+      // on the floor, the floor rings amber, and the landing bursts into
+      // fleece that rolls out along the ground while stone chips hop and
+      // amber sparks rise. Everything fades in and out (CLAUDE.md, "Effects
+      // fade in and out").
+      const gy = entranceFloor(y, sc);
+      for (const side of [-1, 0, 1])
+        emit({ x: x + side * 26 * sc, y: gy - (side ? 96 : 118) * sc, vx: side * -14, vy: 420, life: 0.24, size: (side ? 6 : 8) * sc, color: 0xd9a35b, shape: "pebble", spin: side ? side * 4 : 2, fadeIn: 0.3, glow: false });
+      floorShock(emit, x, y, sc, { life: 0.6, size: 9 * sc, color: 0xffb43a });
+      burst(10, (i) => {
+        const side = i % 2 ? 1 : -1;
+        return { x: x + side * rnd(6, 22) * sc, y: gy - rnd(2, 10) * sc, vx: side * rnd(70, 150), vy: rnd(-40, -10), life: rnd(0.8, 1.1), size: rnd(5, 7.5) * sc, color: i % 3 ? 0xf6eedb : 0xd8c7a4, shape: "puff", drag: 3, grow: 1.5, fadeIn: 0.2, glow: false, behind: true };
+      });
+      burst(8, (i) => ({ x: x + (i - 3.5) * 7 * sc, y: gy - 4 * sc, vx: (i - 3.5) * 28, vy: rnd(-200, -130), life: rnd(0.55, 0.75), size: rnd(2, 3.2) * sc, color: i % 2 ? 0x8a5a2b : 0xd9a35b, shape: "pebble", spin: rnd(-6, 6), glow: false }));
+      burst(10, (i) => ({ x: x + rnd(-34, 34) * sc, y: gy - rnd(6, 40) * sc, vx: rnd(-20, 20), vy: rnd(-90, -45), life: rnd(1, 1.4), size: (i % 3 ? 2.4 : 3.6) * sc, color: i % 3 ? 0xffb43a : 0xfff1c2, shape: i % 3 ? "spark" : "star", drag: 1, fadeIn: 0.25, sway: 2 }));
+      return true;
+    }
     case "dreamdrift": {
       const gy = entranceFloor(y, sc);
       floorShock(emit, x, y, sc, { life: 0.8, size: 8 * sc, color: 0xc9a3ff });
@@ -1254,6 +1273,7 @@ const BURST_REACH: Record<string, EntranceReach> = {
   "seaside-entrance": { w: 104, h: 113, feet: 0.668 },
   "steamworks-entrance": { w: 104, h: 112, feet: 0.674 },
   "smoke-entrance": { w: 104, h: 110, feet: 0.686 },
+  "trails-end-entrance": { w: 120, h: 124, feet: 0.71 },
 };
 /** The room an entrance takes in a thumbnail: drawn, wide burst or usual. */
 export const entranceReach = (id: string): EntranceReach =>

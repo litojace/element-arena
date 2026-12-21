@@ -4,7 +4,7 @@ import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import type { FxParticle } from "../../apps/client/src/skins/skin-fx";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
-import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
+import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -26,7 +26,7 @@ const entrances = [
     ...Object.entries(RAID_COSMETICS)
       .filter(([, v]) => v.slot === "entrance")
       .map(([id]) => id),
-    ...JOURNEY_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
+    ...REWARD_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
   ]),
 ];
 

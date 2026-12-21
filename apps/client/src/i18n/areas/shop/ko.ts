@@ -1157,6 +1157,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.rival-slayer": "라이벌 격파자",
   "shop.title.twice-mythic": "더블 신화",
   "shop.title.founder": "창립 멤버",
+  "shop.title.cragmuff-s-bestie": "Cragmuff의 베프",
+  "shop.reward.stonewool-frame": "돌양털 프레임",
+  "shop.reward.stonewool-frame.text":
+    "꼭 맞게 쌓은 돌, 복슬복슬한 양털 뭉치, 호박 결정 세 개. 돌양털 골짜기에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.trails-end-entrance": "오솔길 끝 등장",
+  "shop.reward.trails-end-entrance.text":
+    "바위가 쿵 떨어져 복슬복슬한 양털로 터지고 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",

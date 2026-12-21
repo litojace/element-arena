@@ -1205,6 +1205,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.rival-slayer": "Hạ Gục Kình Địch",
   "shop.title.twice-mythic": "Song Thần Thoại",
   "shop.title.founder": "Thành Viên Sáng Lập",
+  "shop.title.cragmuff-s-bestie": "Bạn Thân Của Cragmuff",
+  "shop.reward.stonewool-frame": "Khung Len Đá",
+  "shop.reward.stonewool-frame.text":
+    "Đá ghép khít, cuộn len xù và ba viên hổ phách từ Thung Lũng Len Đá. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
+  "shop.reward.trails-end-entrance.text":
+    "Một tảng đá rơi bịch xuống, bung ra thành len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",
