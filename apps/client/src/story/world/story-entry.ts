@@ -9,6 +9,7 @@
  * free level after Ranks (feature-unlocks.ts). It joins that list, with
  * its "Unlocked" sheet, when the mode is switched on for players.
  */
+import { selected } from "../../app/app-state";
 import { askStoryStage } from "../story-start";
 import { readComic } from "../comic/read-comic";
 import type { ComicAudio } from "../comic/comic-sounds";
@@ -64,6 +65,7 @@ export function openStoryMap(o: StoryMapOptions): WorldMapHandle | undefined {
         clearMapOrigin();
         o.onLeave?.(to);
       },
+      champion: () => selected,
     },
     { leave: o.leave, from: o.from },
   );

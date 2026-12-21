@@ -16,7 +16,10 @@
  * --gold, --tx-ok, the roster's colours). Styles:
  * themes/poster/story-map.css. Behaviour: world-map.ts.
  */
-import { CHARACTERS } from "../../../../../packages/shared/src/index";
+import {
+  CHARACTERS,
+  type CharacterId,
+} from "../../../../../packages/shared/src/index";
 import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import type { StoryReward } from "../../../../../packages/shared/src/story/types";
 import { fighterAvatar } from "../../fighter-art";
@@ -38,6 +41,7 @@ import {
   type WorldView,
 } from "./world-model";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
+import { stopSpot, trailMarkup } from "./trail/trail-view";
 
 /** Where leaving goes: PLAY when the map was opened from there. */
 export type WorldLeave = "play" | "lobby";
@@ -195,21 +199,16 @@ function regionCardMarkup(c: RegionCard) {
 
 /* ------------------------------------------------------------ the trail */
 
-/**
- * Where each of `n` stops sits on the trail: a zigzag across the map's
- * box, left to right, in percent.
- */
-export function trailSpots(n: number): [number, number][] {
-  return Array.from({ length: n }, (_, i) => [
-    n === 1 ? 50 : 7 + (i * 86) / (n - 1),
-    i % 2 ? 70 : 30,
-  ]);
-}
-
-function stopMarkup(stop: TrailStop, at: [number, number], picked: boolean) {
-  const style = `left:${at[0]}%;top:${at[1]}%`;
+function stopMarkup(
+  stop: TrailStop,
+  at: readonly [number, number],
+  picked: boolean,
+  next = false,
+) {
+  const style = stopSpot(at);
+  const cls = `${picked ? " is-picked" : ""}${next ? " is-next" : ""}`;
   if (stop.kind === "comic")
-    return `<button type="button" class="wm-stop is-comic${picked ? " is-picked" : ""}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}</span></button>`;
+    return `<button type="button" class="wm-stop is-comic${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}</span></button>`;
   const open = !!stop.state?.open;
   const keeper =
     stop.stage.kind === "keeper" && "raid" in stop.stage.place
@@ -219,13 +218,10 @@ function stopMarkup(stop: TrailStop, at: [number, number], picked: boolean) {
     ? `<img src="${RAID_SPLASH[keeper].thumb}" alt="" decoding="async">`
     : `<b>${stop.stage.trail === "side" ? "S" : ""}${stop.n}</b>`;
   const label = stageLabel(stop.stage.id, false);
-  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${open ? "" : " is-locked"}${picked ? " is-picked" : ""}" data-wm-stop="${esc(stop.stage.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : `<span class="wm-lock">${menuIcon("lock")}</span>`}</span>${pips(stop.state?.stars ?? 0)}</button>`;
-}
-
-function trailMap(stops: readonly TrailStop[], view: WorldView) {
-  const spots = trailSpots(stops.length);
-  const points = spots.map(([x, y]) => `${x},${y}`).join(" ");
-  return `<div class="wm-map is-trail" data-wm-place="trail"><svg class="wm-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="wm-road" points="${points}"/><polyline class="wm-road-dash" points="${points}"/></svg>${stops.map((s, i) => stopMarkup(s, spots[i], stopId(s) === view.stop)).join("")}</div>`;
+  // The Keeper's stop wears its boss's own colour (one thing, one colour:
+  // its region's medallion wears it too).
+  const boss = keeper ? `;--k:${RAID_BOSSES[keeper].color}` : "";
+  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : `<span class="wm-lock">${menuIcon("lock")}</span>`}</span>${pips(stop.state?.stars ?? 0)}</button>`;
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */
@@ -291,7 +287,7 @@ function notebook(cards: readonly RegionCard[], view: WorldView) {
 export function worldMarkup(
   view: WorldView,
   cards: readonly RegionCard[],
-  o: { leave: WorldLeave; offline: boolean },
+  o: { leave: WorldLeave; offline: boolean; champion?: CharacterId },
 ) {
   const picked = cards.find((c) => c.region.order === view.region) ?? cards[0];
   let body: string;
@@ -300,7 +296,8 @@ export function worldMarkup(
     const stops = trailStops(picked.status.chapter, picked.status.state);
     const stop =
       stops.find((s) => stopId(s) === view.stop) ?? nextStop(stops) ?? stops[0];
-    body = `<div class="wm-body">${trailMap(stops, { ...view, stop: stop ? stopId(stop) : null })}${stop ? stopCard(stop, picked.status.chapter.element, picked.status.chapter.order) : ""}</div>`;
+    const chapter = picked.status.chapter;
+    body = `<div class="wm-body">${trailMarkup({ stops, picked: stop ? stopId(stop) : null, token: nextStop(stops), chapter, champion: o.champion ?? chapter.leads[0], stop: stopMarkup })}${stop ? stopCard(stop, picked.status.chapter.element, picked.status.chapter.order) : ""}</div>`;
   } else
     body = `<div class="wm-body">${worldMap(cards, view)}${regionCardMarkup(picked)}</div>`;
   const offline = o.offline
