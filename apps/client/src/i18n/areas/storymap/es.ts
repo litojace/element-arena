@@ -64,5 +64,24 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.comics": "Cómics",
   "storymap.book.empty":
     "Nada aún. Abre este capítulo para llenar sus páginas.",
+
+  "storymap.chest.label": "Cofre de estrellas a las {n} estrellas",
+  "storymap.chest.opened": "Cofre de estrellas a las {n} estrellas, abierto",
+  "storymap.chest.count": "{n}/{of}",
+  "storymap.chest.title": "Cofre de {n} estrellas",
+  "storymap.chest.toGo": "Estrellas que faltan: {n}",
+  "storymap.chest.got": "Abierto. Todo tuyo.",
+  "storymap.chest.holds": "Dentro",
+  "storymap.chest.opening": "Cofre abierto · {n} estrellas",
+  "storymap.prize.see": "Ver {name}",
+  "storymap.prize.how": "Cómo conseguirlo",
+  "storymap.prize.howStage": "Supera {stage} por primera vez",
+  "storymap.prize.howChest": "Consigue {n} estrellas en este capítulo",
+  "storymap.prize.yours": "Tuyo",
+  "storymap.prize.notYet": "Todavía no es tuyo",
+  "storymap.prize.only": "¿Dónde más?",
+  "storymap.prize.onlyLine":
+    "En ningún sitio. Solo en el modo Historia, así que presume a tope.",
+  "storymap.prize.what": "Qué es",
 };
 export default lines;

@@ -63,5 +63,23 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.chest.got": "已打开",
   "storymap.book.comics": "漫画",
   "storymap.book.empty": "这里还空着。开启本章就能填满。",
+
+  "storymap.chest.label": "{n} 星宝箱",
+  "storymap.chest.opened": "{n} 星宝箱，已打开",
+  "storymap.chest.count": "{n}/{of}",
+  "storymap.chest.title": "{n} 星宝箱",
+  "storymap.chest.toGo": "还差：{n} 颗星",
+  "storymap.chest.got": "已打开，全都归你。",
+  "storymap.chest.holds": "里面有",
+  "storymap.chest.opening": "宝箱打开 · {n} 星",
+  "storymap.prize.see": "查看 {name}",
+  "storymap.prize.how": "获取方式",
+  "storymap.prize.howStage": "首次通关 {stage}",
+  "storymap.prize.howChest": "在本章拿到 {n} 颗星",
+  "storymap.prize.yours": "已拥有",
+  "storymap.prize.notYet": "还没拿到",
+  "storymap.prize.only": "别处有吗",
+  "storymap.prize.onlyLine": "没有。故事模式限定，尽情炫吧。",
+  "storymap.prize.what": "这是什么",
 };
 export default lines;

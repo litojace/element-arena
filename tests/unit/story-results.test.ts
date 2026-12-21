@@ -198,6 +198,28 @@ describe("the sheet", () => {
     );
   });
 
+  it("gives a chest this win opened its own card, after the first clear", async () => {
+    const chest = {
+      ...payoutOf("chest:c1:6", { coins: 60, shards: 10 }),
+    };
+    const { html, count } = await markup({
+      ...SAVED,
+      recorded: { ...SAVED.recorded, paid: [T2_PAY, chest] },
+    });
+    expect(count(/class="story-pay"/g)).toBe(1);
+    expect(count(/class="story-pay is-chest"/g)).toBe(1);
+    expect(html.indexOf(t("story.result.firstClear"))).toBeLessThan(
+      html.indexOf(t("storymap.chest.opening", { n: 6 })),
+    );
+    // The chest's coins on its own card, not summed into the first clear.
+    const first = html.slice(0, html.indexOf("is-chest"));
+    expect(first).toContain(">50<");
+    expect(first).not.toContain(">110<");
+    // Drawn closed and open, one over the other.
+    expect(count(/story-chest-closed/g)).toBe(1);
+    expect(count(/story-chest-open/g)).toBe(1);
+  });
+
   it("says the stars are saving until the server answers, the first one lit", async () => {
     // A win always earns the first star: it shows before the server says.
     const { html, count } = await markup(undefined);

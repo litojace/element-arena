@@ -1,6 +1,6 @@
 /**
  * Chapter 1, Stonewool Vale (Earth; the Keeper Cragmuff): its eight
- * stages and three star chests, from docs/story/03-chapter-1.md ("The
+ * stages and four star chests, from docs/story/03-chapter-1.md ("The
  * stages") and docs/story/05-rewards.md ("Each of chapters 1–7"), as on
  * claude/story-design at 6e31355 (21 Dec): the story review's trim cut T6
  * (the partner's duel) and S1 (the second wave stage), and T4's foes are
@@ -214,10 +214,14 @@ export const CHAPTER_1: StoryChapter = {
     },
   ],
   chests: [
-    // 8, 16 and 24 of the 24 stars: the top chest at every star, as it
-    // was at 30 of 30 before the trim.
-    { stars: 8, reward: { coins: 80 } },
-    { stars: 16, reward: { coins: 120 } },
+    // A chest every 6 of the 24 stars, so a prize is never more than about
+    // two stages away (docs/story-rewards.md; LEAD's go, 21 Dec): the
+    // first comes on a plain first pass, the last at every star. The
+    // chapter's frame and entrance join the 12- and 24-star chests with
+    // their art (story items, a PR of their own).
+    { stars: 6, reward: { coins: 60 } },
+    { stars: 12, reward: { coins: 100 } },
+    { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],
 };
