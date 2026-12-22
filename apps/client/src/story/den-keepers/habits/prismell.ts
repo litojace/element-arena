@@ -1,17 +1,10 @@
 /** Prismell: vain; its shell is for the light. */
-import {
-  move,
-  pivot,
-  shine,
-  WHOLE,
-  type KeeperHabit,
-  type KeeperMove,
-} from "./kit";
+import { move, shine, WHOLE, type KeeperHabit, type KeeperMove } from "./kit";
 
 const HEAD = ["head"],
   /** Its neck, from where its horns turn. */
   NECK_FROM_HORNS = [0, 18] as const,
-  SHELL = ["shell", "glints"];
+  SHELL = ["shell"];
 
 /** Colours come up in its shell and go, slowly. */
 const rainbow = (ms: number, most = 0.95) =>
@@ -47,12 +40,12 @@ export const prismell: KeeperHabit = {
       loop: "breathe",
     },
   ],
-  over: { head: ["blink", "tap"], shell: ["rainbow"] },
+  over: { head: ["blink", "tap"], shell: ["rainbow", "glints"] },
   pivots: {
     head: [26, -20],
     // In the middle of its head: they go in behind it.
     horns: [26, -38],
-    ...pivot(SHELL, -10, -20),
+    shell: [-10, -20],
     "crawl-horns": [36, -42],
     body: [0, 0],
   },

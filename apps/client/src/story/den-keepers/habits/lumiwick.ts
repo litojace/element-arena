@@ -44,19 +44,9 @@ const halo = (
     sizes.map(([offset, k]) => [offset, { sx: k, sy: k }]),
     { at },
   );
-/** Its ribbons fly out behind a quick move. */
-const stream = (ms: number, deg: number, at = 0): KeeperMove[] => [
-  wag(["ribbon-near"], deg, ms, 2, { at }),
-  move(
-    ["ribbon-far"],
-    ms,
-    [
-      [0.3, { turn: deg * 2.4 }],
-      [0.7, { turn: deg * 1.6 }],
-    ],
-    { at },
-  ),
-];
+/** Its long ribbon flies out behind a quick move. */
+const streams = (ms: number, deg: number, at = 0) =>
+  wag(["ribbon-near"], deg, ms, 2, { at });
 
 /** Once round in the air, over where it was, head over hem. */
 const ROUND = 26;
@@ -115,7 +105,7 @@ export const lumiwick: KeeperHabit = {
       face: { parts: ["tap"], at: 150, ms: 2000 },
       moves: [
         loop,
-        ...stream(1900, 34, 150),
+        streams(1900, 34, 150),
         flame(1900, [
           [0.3, 1.6],
           [0.7, 1.8],
@@ -165,7 +155,7 @@ export const lumiwick: KeeperHabit = {
           ],
           { about: MIDDLE },
         ),
-        ...stream(3200, 24, 100),
+        streams(3200, 24, 100),
       ],
     },
     /** Low and dim, nodding off; then it flares awake. */
@@ -197,7 +187,7 @@ export const lumiwick: KeeperHabit = {
           [0.68, 0.6],
           [0.77, 1.6],
         ]),
-        ...stream(1100, 30, 3300),
+        streams(1100, 30, 3300),
       ],
     },
     /** Look at me: side to side, brighter each time. */
@@ -216,7 +206,7 @@ export const lumiwick: KeeperHabit = {
           ],
           { about: MIDDLE },
         ),
-        ...stream(2200, 30),
+        streams(2200, 30),
         flame(2200, [
           [0.3, 1.7],
           [0.6, 2],

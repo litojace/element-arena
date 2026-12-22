@@ -166,15 +166,23 @@
   width: 0;
   height: 0;
 }
-/* Closed eyes and the face for a tap wait over the one at rest. */
+/* Closed eyes and the face for a tap wait over the one at rest (faces.ts). */
 :root[data-ui="poster"] .dk-face {
   opacity: 0;
+  transition: opacity 90ms ease-in-out;
+}
+:root[data-ui="poster"] .dk-face.is-worn {
+  opacity: 1;
 }
 
 /* How lit a lantern's paper is; an act takes it up or down from here
    (habits/lumiwick.ts LIT). */
 :root[data-ui="poster"] .dk-part[data-part="warm"] {
   opacity: 0.4;
+}
+/* The light on a shell is always there. */
+:root[data-ui="poster"] .dk-part[data-part="glints"] {
+  opacity: 1;
 }
 /* What each runs all the time, wherever it rests: they breathe, and those in
    the air bob, sway and flicker, softly, each at its own pace, so no two of
@@ -315,8 +323,10 @@
     transform: translate(-6px, 10px) scale(0.6);
   }
 }
-/* Paused while the Lobby is hidden whole, as the den is. */
-:root[data-ui="poster"] .lobby-layer.is-away .den-keepers .dk-group {
+/* Paused while the Lobby is hidden whole, as the den is; one's own while it
+   does something else (acts.ts). */
+:root[data-ui="poster"] .lobby-layer.is-away .den-keepers .dk-group,
+:root[data-ui="poster"] .den-keepers .dk.is-busy .dk-group {
   animation-play-state: paused;
 }
 :root[data-ui="poster"] .den-keepers.is-still :is(.dk, .dk-plane, .dk-group),
