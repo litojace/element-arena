@@ -4,6 +4,7 @@ import Phaser from "phaser";
 import type { RaidWarning } from "../../../packages/shared/src/raid";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
+import { fxFor } from "../../../apps/client/src/fx-engine";
 import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { painters } from "../../../tests/visual/harness/boss-review";
 import { showDesign } from "./designs";
@@ -38,6 +39,10 @@ export interface Moment {
   variant?: "ascendant";
   /** An attack it is halfway into winding up. */
   windUp?: RaidWarning["kind"];
+  /** Inkpurr's copies, out all round him. */
+  copies?: number;
+  /** At the Low graphics level. */
+  low?: boolean;
 }
 /** The attack's warning, always half its time ago and half to go. */
 const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
@@ -78,7 +83,7 @@ export async function measure(
   boss: RaidBossId,
   look: string,
   shipped = false,
-  { phase, variant, windUp }: Moment = { phase: 1 },
+  { phase, variant, windUp, copies, low }: Moment = { phase: 1 },
 ): Promise<Cost> {
   showDesign(look, shipped);
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
@@ -111,6 +116,13 @@ export async function measure(
       .setPosition(SCREEN.width / 2, SCREEN.height * 0.6)
       .setScale(SCREEN.zoom);
   if (variant) state.raid!.variant = variant;
+  if (low) fxFor(scene).density = 0.35;
+  if (copies)
+    state.raid!.decoys = Array.from({ length: copies }, (_, i) => ({
+      id: i + 1,
+      x: Math.cos(i * 2.4) * 230,
+      y: Math.sin(i * 2.4) * 110,
+    }));
   const gl = (game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl,
     pixel = new Uint8Array(4),
     times: number[] = [],

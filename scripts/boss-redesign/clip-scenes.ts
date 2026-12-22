@@ -36,6 +36,15 @@ const LANTERN_YARD = {
   ] as [number, number][],
 };
 const INKPURR = { boss: "gloomshade", ...LANTERN_YARD } as const;
+/** Its running ink in one chapter: at rest, then drifting. */
+const inkRuns = (chapter: string, health: number): Scene => ({
+  ...INKPURR,
+  words: `The ink that runs off it in the ${chapter} chapter`,
+  seconds: 6,
+  health,
+  beats: [],
+  near: { x: 210, y: 60, width: 250, height: 200 },
+});
 const CRAGMUFF = { boss: "grumblecrag", ...RUN_UP } as const;
 
 export const SCENES: Record<string, Scene> = {
@@ -86,6 +95,9 @@ export const SCENES: Record<string, Scene> = {
     ],
   },
   "cragmuff-anger": { ...CRAGMUFF, ...ANGER, ...OPEN_FLOOR },
+  "inkpurr-ink-1": inkRuns("first", 0.9),
+  "inkpurr-ink-2": inkRuns("second", 0.55),
+  "inkpurr-ink-3": inkRuns("last", 0.28),
   "inkpurr-anger": { ...INKPURR, ...ANGER },
   "inkpurr-attacks": {
     ...INKPURR,

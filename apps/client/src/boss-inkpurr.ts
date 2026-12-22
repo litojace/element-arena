@@ -14,6 +14,7 @@
  * and stretches, the face only moves with it, as one group.
  */
 import { nextFacing, turnToward } from "./boss-vector-grumble";
+import { running, runsNow } from "./boss-redesign/inkpurr/runs";
 import { risen } from "./boss-redesign/kit/riser";
 import {
   TODAY,
@@ -382,12 +383,30 @@ const pt = (m: Mat, x: number, y: number) => ({
   y: m[1] * x + m[3] * y + m[5],
 });
 
+const turnedAbout = (
+  p: { x: number; y: number },
+  turn: number,
+  about: { x: number; y: number },
+) => ({
+  x: about.x + p.x * Math.cos(turn) - p.y * Math.sin(turn),
+  y: about.y + p.x * Math.sin(turn) + p.y * Math.cos(turn),
+});
+/** From pixels off the floor spot to the rig's units. */
+const floorUnits = (p: { x: number; y: number }) => ({
+  x: p.x / INK_SCALE,
+  y: p.y / INK_SCALE,
+});
+
 export interface InkLookOpts {
   facing: number;
   phase: number;
   clock: number;
   /** A copy: no idle drips (it must still look exactly alike otherwise). */
   cheap?: boolean;
+  /** His copies are out: ink that runs does so alike on every body. */
+  crowd?: boolean;
+  /** Nothing moves (Reduce motion). */
+  still?: boolean;
   /** The real one in light: the floor direction away from the light, and how strong. */
   shadow?: { dx: number; dy: number; alpha: number };
 }
@@ -553,6 +572,8 @@ export function inkPlacements(
     moonAt.y + cj.x * sa + cj.y * ca,
   );
   out.moonGlow = hot;
+  const pawRuns: { key: string; at: { x: number; y: number }; z: number }[] =
+    [];
   // the paws
   for (const side of ["L", "R"] as const) {
     const pose = side === "L" ? P.al : P.ar,
@@ -577,13 +598,15 @@ export function inkPlacements(
         : build.armDepth[v][side + pose],
       { rot, flip: mirror, alpha: solid },
     );
+    const tip = turnedAbout(build.reach(v, side, pose), rot, sh);
     // where its left paw's tip is (the snuff's tendril grows out of it)
-    if (side === "L") {
-      const { x: dx, y: dy } = build.reach(v, side, pose),
-        c = Math.cos(rot),
-        s = Math.sin(rot);
-      out.paw = pt(m, sh.x + dx * c - dy * s, sh.y + dx * s + dy * c);
-    }
+    if (side === "L") out.paw = pt(m, tip.x, tip.y);
+    if (pose === "rest")
+      pawRuns.push({
+        key: `paw${side}`,
+        at: tip,
+        z: build.armDepth[v][side + pose] + 0.02,
+      });
   }
   // the body (ears, gloss and rim baked in), the phase's dark, the hanging drips as one strip
   const bm = mul(mul(mul(m, T(0, baseY)), S(sx, sy)), T(0, -baseY));
@@ -598,7 +621,8 @@ export function inkPlacements(
       rot:
         j.sway * twitch -
         j.give * (P.brot + P.pitch * build.pitch[v]) +
-        (j.laid?.[v] ?? 0) * (P.ears ?? 0),
+        (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
+      sy: 1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0),
       alpha: solid,
     });
   }
@@ -606,7 +630,7 @@ export function inkPlacements(
     deep = lerp(DEEP_BY_PHASE[phase - 1], DEEP_BY_PHASE[phase], turned);
   if (deep > 0.01)
     put("deep", `deep_${v}`, bm, 0, 0, 0.001, { alpha: deep * solid });
-  if (!o.cheap)
+  if (!o.cheap && !build.runs)
     put("hangs", `hangs_${v}_${phase}`, bm, 0, 0, 0.002, { alpha: solid });
   if (build.temper && phase >= 2) {
     const well = build.temper.well[v];
@@ -623,7 +647,8 @@ export function inkPlacements(
         );
     });
   }
-  if (build.temper && P.stir)
+  // Not off every copy: with them all out the raid is at its heaviest.
+  if (build.temper && P.stir && !o.crowd)
     for (const r of build.temper.risers(v, phase)) {
       const now = risen(r, o.clock);
       if (!now) continue;
@@ -666,8 +691,28 @@ export function inkPlacements(
       sy: pulse,
     });
   }
+  if (build.runs && !P.melt)
+    for (const run of runsNow(build.runs, {
+      view: v,
+      phase,
+      crowd: o.crowd,
+      hem: (p) => floorUnits(pt(bm, p.x, p.y)),
+      rest: (p) => floorUnits(pt(m, p.x, p.y)),
+      tail: {
+        key: "tail",
+        at: turnedAbout(build.runs.tail[v], tr, tp),
+        z: tz + 0.02,
+      },
+      paws: pawRuns,
+    }))
+      for (const s of running(run, o.clock, phase, o.still))
+        put(s.key, s.piece, W, s.x, s.y, s.z, {
+          sx: s.size,
+          sy: s.size,
+          alpha: s.alpha,
+        });
   // falling drips: one looping frame stretched to the gap (the real one only)
-  if (!o.cheap && !P.melt && P.alpha > 0.3) {
+  if (!build.runs && !o.cheap && !P.melt && P.alpha > 0.3) {
     const n = [2, 2, 3, 5][phase];
     const f = Math.floor(o.clock * 0.75 * DRIP_FRAMES) % DRIP_FRAMES;
     const top = out.base.y + 4 * INK_SCALE,

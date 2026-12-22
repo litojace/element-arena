@@ -1,5 +1,6 @@
 // A boss as the tools' command lines name it: its id, ":1" for the second of
-// the twins, and "@3" for its third chapter ("@3gilded", "@3ascendant").
+// the twins, "@3" for its third chapter ("@3gilded", "@3ascendant"), and "+2"
+// for that many copies of it beside it.
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 
 export interface BossForm {
@@ -7,11 +8,14 @@ export interface BossForm {
   phase: 1 | 2 | 3;
   form?: "gilded" | "ascendant";
   twin?: 0 | 1;
+  /** Inkpurr's: how many of them are out. */
+  copies?: number;
 }
-const NAME = /^([a-z-]+)(?::([01]))?(?:@([123])(gilded|ascendant)?)?$/;
+const NAME =
+  /^([a-z-]+)(?::([01]))?(?:@([123])(gilded|ascendant)?)?(?:\+([1-5]))?$/;
 
 export function bossForm(name: string): BossForm {
-  const [, boss, twin, phase, form] =
+  const [, boss, twin, phase, form, copies] =
     NAME.exec(name) ??
     (() => {
       throw Error(`"${name}" is not a boss like "grumblecrag@3gilded"`);
@@ -21,5 +25,6 @@ export function bossForm(name: string): BossForm {
     phase: Number(phase ?? 1) as BossForm["phase"],
     form: form as BossForm["form"],
     twin: twin === undefined ? undefined : (Number(twin) as 0 | 1),
+    copies: copies === undefined ? undefined : Number(copies),
   };
 }

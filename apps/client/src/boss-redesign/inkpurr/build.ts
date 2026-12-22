@@ -1,25 +1,19 @@
 // A design's skeleton, worked out from its measures: where every piece hangs
 // in each drawn view.
 import type { InkBuild, InkPaw, InkSide } from "./skeleton";
-import { VIEWS, add, vec, type View } from "../kit/view";
-import { middleOf, rim } from "../kit/mass";
+import { VIEWS, add, vec } from "../kit/view";
+import { middleOf, rim, underside } from "../kit/mass";
 import { beadsFrom } from "./boil";
 import { eyesAt, gemAt, mouthAt } from "./face";
 import { boundsOf } from "./liquid";
-import { along, ARMS, armCurve } from "./limbs";
+import { along, ARMS, armCurve, PAW, underTail } from "./limbs";
 import { MOON_AT } from "./moon";
-import { mirrorX, type Measures } from "./pieces";
+import { earLaid, earRoot, farEar, mirrorX } from "./ear";
+import type { Measures } from "./pieces";
 import { temperOf } from "./temper";
 
 const SIDES: InkSide[] = ["L", "R"];
 const POSES = Object.keys(ARMS) as InkPaw[];
-
-/** An ear laid back: out to its own side, and away from where he looks. */
-function laidBack(V: View, side: InkSide) {
-  const out = V.turn(vec(side === "L" ? 1 : -1, 0, 0)).x,
-    ahead = V.turn(vec(0, 0, 1)).x;
-  return 0.62 * out - 0.55 * ahead;
-}
 
 export function buildOf(d: Measures): InkBuild {
   const shoulder = (side: InkSide) =>
@@ -78,15 +72,31 @@ export function buildOf(d: Measures): InkBuild {
     joints: SIDES.map((side) => ({
       key: `ear${side}`,
       piece: (v: number) => `ear_${v}_${side}`,
-      at: VIEWS.map((V) =>
-        V.at(side === "L" ? d.ear.root : mirrorX(d.ear.root)),
-      ),
-      // In profile the far ear is behind the head.
-      behind: [false, false, side === "L", false, false],
+      at: VIEWS.map((_, v) => earRoot(d.ear, v, side)),
+      behind: VIEWS.map((_, v) => farEar(v, side)),
       sway: side === "L" ? 0.16 : -0.16,
       give: 0.25,
-      laid: VIEWS.map((V) => laidBack(V, side)),
+      laid: VIEWS.map((_, v) => earLaid(v, side)),
     })),
+    runs: {
+      hem: VIEWS.map((V) => {
+        const edge = rim(d.body, V);
+        return d.runs.map(([from, over]) => {
+          const at = underside(edge, V.at(over).x);
+          return {
+            from,
+            at: { x: at.x, y: at.y - 2 },
+            lands: V.at(vec(over.x, 0, over.z)).y,
+          };
+        });
+      }),
+      tail: VIEWS.map((V) => underTail(V, d.tail)),
+      tailLands: VIEWS.map((V) => {
+        const p = add(root, along(curve, 9 / 26));
+        return V.at(vec(p.x, 0, p.z)).y;
+      }),
+      paw: { x: 3, y: PAW * 0.78 },
+    },
     temper: temperOf(
       VIEWS.map((V) => middleOf(d.body, V)),
       beadsFrom(d.body, d.boil),

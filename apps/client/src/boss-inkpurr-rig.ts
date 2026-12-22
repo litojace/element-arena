@@ -15,11 +15,13 @@ import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import {
+  INK_SCALE,
   inkPlacements,
   inkPose,
   inkTurn,
   paintInkAtlas,
   type InkCue,
+  type Placement,
 } from "./boss-inkpurr";
 import { paintedInkAtlas } from "./boss-inkpurr-paint";
 import {
@@ -28,6 +30,8 @@ import {
   queuePage,
   type DesignPage,
 } from "./boss-redesign/kit/page";
+import type { Shown } from "./boss-redesign/inkpurr/runs";
+import { InkTrail } from "./boss-redesign/inkpurr/trail";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
 
@@ -45,6 +49,8 @@ export interface InkpurrLook extends Omit<InkCue, "clock"> {
   alpha: number;
   /** A copy: drawn exactly alike, but without the idle drips. */
   cheap?: boolean;
+  /** His copies are out: whatever moves on one body moves alike on all. */
+  crowd?: boolean;
   /** The real one in lantern light: the light it stands in, and its shadow's strength. */
   shadow?: { x: number; y: number };
   shadowAlpha?: number;
@@ -61,6 +67,7 @@ interface Rig {
   facing?: number;
   yaw: number;
   clock: number;
+  trail: InkTrail;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -119,6 +126,15 @@ function atlas(scene: Phaser.Scene): {
   return { key, frames: built.frames };
 }
 
+/** The trail's spots as images: they lie still on the floor as he moves on. */
+const trailPlacements = (spots: Shown[]): Placement[] =>
+  spots.map(({ size = 1, ...s }) => ({
+    ...s,
+    rot: 0,
+    sx: size * INK_SCALE,
+    sy: size * INK_SCALE,
+  }));
+
 /**
  * Show one Inkpurr body for this frame in the graphics layer `g`. `key`
  * tells bodies drawn into the same layer apart (the real one and each copy).
@@ -163,10 +179,18 @@ export function paintInkpurr(
       phase: o.phase,
       clock: o.clock,
       cheap: o.cheap,
+      crowd: o.crowd,
+      still: o.reduced,
       shadow,
     },
     build,
   );
+  if (build?.runs)
+    placed.placements.push(
+      ...trailPlacements(
+        rig.trail.step(o, o.clock, !(o.crowd || o.reduced || o.dead)),
+      ),
+    );
 
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", turn.facing);
@@ -250,6 +274,7 @@ function createRig(
     frame: -1,
     yaw: 0,
     clock: 0,
+    trail: new InkTrail(),
   };
   group.set(key, rig);
   const dispose = () => {

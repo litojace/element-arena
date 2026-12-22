@@ -1,7 +1,7 @@
-// A boss in its own raid on a phone (844 × 390), from the running client and
+// A boss in its own raid on a phone (844 × 390 unless told), from the running client and
 // a real server arena: two climbers in front of it, the fight going on. A boss
 // is named with its chapter and form (boss-form.ts): "grumblecrag@3gilded".
-//   npx tsx scripts/boss-redesign/raid-shot.ts <outDir> <boss,boss,…> [scale] [look]
+//   npx tsx scripts/boss-redesign/raid-shot.ts <outDir> <boss,boss,…> [scale] [look] [667x375]
 import { mkdirSync } from "node:fs";
 import {
   createRoom,
@@ -12,15 +12,17 @@ import {
 import { bossForm } from "./boss-form";
 import { HARNESS, withPage } from "./browser";
 
-const [, , out, bosses, scale = "2", look = ""] = process.argv;
+const [, , out, bosses, scale = "2", look = "", size = "844x390"] =
+  process.argv;
+const [width, height] = size.split("x").map(Number);
 mkdirSync(out, { recursive: true });
 
 async function shoot(name: string) {
   const cast = bossForm(name);
   await withPage(
     {
-      width: 844,
-      height: 390,
+      width,
+      height,
       scale: Number(scale),
       phone: true,
       base: HARNESS,

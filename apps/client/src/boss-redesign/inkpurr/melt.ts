@@ -5,7 +5,7 @@ import { inside, blob, wash, type Ctx } from "../kit/brush";
 import { alpha } from "../kit/color";
 import type { Pt } from "../kit/view";
 import { paintEyes, paintGem, paintMouth } from "./face";
-import { paintEar } from "./limbs";
+import { paintEar } from "./ear";
 import { boundsOf, current, gloss, lightEdges, pour, swirl } from "./liquid";
 import { paintMoon } from "./moon";
 import type { Measures } from "./pieces";
@@ -77,7 +77,7 @@ export function paintSlump(ctx: Ctx, step: 1 | 2, d: Measures) {
   put(ctx, moon[0], moon[1], d.tail.moon, () => paintMoon(ctx, m));
   for (const [at, turn, size] of ears)
     put(ctx, at, turn, size, () =>
-      paintEar(ctx, { x: 0, y: -d.ear.tip.y }, d.ear.half, 1, m),
+      paintEar(ctx, 0, at.x > 0 ? "L" : "R", d.ear, m),
     );
   pour(ctx, shape, b, m);
   inside(ctx, shape, () => {

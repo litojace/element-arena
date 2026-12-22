@@ -6,7 +6,6 @@ import {
   dot,
   inside,
   line,
-  linear,
   ribbon,
   through,
   wash,
@@ -14,7 +13,7 @@ import {
   type Node,
 } from "../kit/brush";
 import { vec, type Pt, type Vec, type View } from "../kit/view";
-import { boundsOf, current, drip, lightEdges, pour } from "./liquid";
+import { boundsOf, current, lightEdges, pour } from "./liquid";
 import { paintMoon } from "./moon";
 import type { Materials } from "./palette";
 
@@ -77,7 +76,6 @@ export function paintArm(ctx: Ctx, view: View, c: Curve, m: Materials) {
   const arm = ribbon(nodes),
     paw = new Path2D();
   paw.ellipse(end.x, end.y, r * 1.06, r * 0.92, turn, 0, Math.PI * 2);
-  drip(ctx, { x: end.x + 4, y: end.y + r * 0.7 }, 12, 3.4, m);
   const b = boundsOf([
     ...nodes,
     { x: end.x - r, y: end.y - r },
@@ -146,15 +144,18 @@ export interface TailShape {
   thick: [number, number];
   moon: number;
 }
+/** Where ink gathers under the tail, from its root. */
+export function underTail(view: View, t: TailShape): Pt {
+  const low = tailNodes(view, t)[9];
+  return { x: low.x, y: low.y + low.w * 0.86 };
+}
+const tailNodes = (view: View, t: TailShape) =>
+  tube(t.curve, view, (s) => lerp(t.thick[0], t.thick[1], Math.pow(s, 0.75)));
 export function paintTail(ctx: Ctx, view: View, t: TailShape, m: Materials) {
-  const nodes = tube(t.curve, view, (s) =>
-      lerp(t.thick[0], t.thick[1], Math.pow(s, 0.75)),
-    ),
+  const nodes = tailNodes(view, t),
     shape = ribbon(nodes),
     b = boundsOf(nodes),
     end = nodes[nodes.length - 1];
-  const under = nodes[9];
-  drip(ctx, { x: under.x, y: under.y + under.w * 0.7 }, 17, 3.8, m);
   pour(ctx, shape, b, m);
   inside(ctx, shape, () => {
     const lane = (off: number, from: number, to: number) =>
@@ -177,78 +178,4 @@ export function paintTail(ctx: Ctx, view: View, t: TailShape, m: Materials) {
   ctx.scale(t.moon, t.moon);
   paintMoon(ctx, m);
   ctx.restore();
-}
-/** An ear, a tall soft triangle; (0, 0) is the middle of its root. */
-export function paintEar(
-  ctx: Ctx,
-  tip: Pt,
-  half: number,
-  inner: number,
-  m: Materials,
-) {
-  const lean = tip.x * 0.42;
-  const shape = new Path2D();
-  shape.moveTo(-half, 12);
-  shape.bezierCurveTo(
-    -half * 1.02,
-    tip.y * 0.3,
-    tip.x - half * 0.36,
-    tip.y * 0.86,
-    tip.x,
-    tip.y,
-  );
-  shape.bezierCurveTo(
-    tip.x + half * 0.42,
-    tip.y * 0.8,
-    half * 1.04,
-    tip.y * 0.28,
-    half,
-    12,
-  );
-  shape.closePath();
-  const b = { x0: -half, y0: tip.y, x1: half, y1: 12 };
-  pour(ctx, shape, b, m);
-  if (inner > 0.05) {
-    const k = 0.62;
-    const lining = new Path2D();
-    const x = (u: number) => u * half * k * inner + lean * 0.3;
-    lining.moveTo(x(-1), 14);
-    lining.bezierCurveTo(
-      x(-1.05),
-      tip.y * 0.24,
-      tip.x * 0.9 - 4,
-      tip.y * 0.64,
-      tip.x * 0.9,
-      tip.y * 0.8,
-    );
-    lining.bezierCurveTo(
-      tip.x * 0.9 + 4,
-      tip.y * 0.6,
-      x(1.05),
-      tip.y * 0.24,
-      x(1),
-      14,
-    );
-    lining.closePath();
-    ctx.fillStyle = linear(ctx, { x: 0, y: tip.y * 0.8 }, { x: 0, y: 8 }, [
-      [0, tone(m.ear, 0.9)],
-      [0.5, tone(m.ear, 0.6)],
-      [1, tone(m.ear, 0.1)],
-    ]);
-    ctx.fill(lining);
-    inside(ctx, lining, () => {
-      for (const u of [-0.5, 0.05, 0.55])
-        line(
-          ctx,
-          through([
-            { x: x(u), y: 6 },
-            { x: x(u * 0.8), y: tip.y * 0.26 },
-            { x: lerp(x(u * 0.4), tip.x, 0.6), y: tip.y * 0.6 },
-          ]),
-          tone(m.ear, 1, 0.5),
-          1.6,
-        );
-    });
-  }
-  lightEdges(ctx, shape, b, m, 1.7);
 }

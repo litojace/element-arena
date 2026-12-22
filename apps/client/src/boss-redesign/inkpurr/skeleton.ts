@@ -40,8 +40,17 @@ export interface InkJoint {
   behind: boolean[];
   sway: number;
   give: number;
-  /** The turn that lays it back, per view. */
-  laid?: number[];
+  /** Laid back, per view: how far it turns, and how much shorter it looks. */
+  laid?: { turn: number; short: number }[];
+}
+/** Where ink runs off a design, per view. */
+export interface InkRuns {
+  /** Off his hem, from which chapter: where, and the height it lands at. */
+  hem: { from: number; at: Pt; lands: number }[][];
+  /** Under his tail, from its root, and under a resting paw, from its middle. */
+  tail: Pt[];
+  paw: Pt;
+  tailLands: number[];
 }
 export interface InkBuild {
   /** Per view. */
@@ -80,6 +89,8 @@ export interface InkBuild {
   gem: Pt[];
   mouth: Pt[];
   joints: InkJoint[];
+  /** The ink that runs off it; today's is painted on as still drips. */
+  runs?: InkRuns;
   /** How it shows its anger; today's has only its darker belly and longer drips. */
   temper?: InkTemper;
 }

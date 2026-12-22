@@ -16,11 +16,12 @@ import { installAnimationSteps } from "../shared/step-animations";
 import { HARNESS, withPage } from "./browser";
 import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
-import type { playRaid } from "./page/raid-clip";
+import type { playRaid, Scene } from "./page/raid-clip";
 
 const [, , out, asked, look = "a", moments] = process.argv;
 const FPS = 30;
 const SCALE = 2;
+const NEAR = 3;
 /** The part of the phone's screen the fight is in, clear of the controls. */
 const CUT = { x: 60, y: 30, width: 480, height: 335 };
 /** Seconds of the arena at rest first, for the camera to arrive. */
@@ -64,7 +65,13 @@ async function film(name: string, look: string) {
   const dir = `${out}/${name}-${look || "today"}`;
   mkdirSync(dir, { recursive: true });
   await withPage(
-    { width: 844, height: 390, scale: SCALE, phone: true, base: HARNESS },
+    {
+      width: 844,
+      height: 390,
+      scale: SCENES[name].near ? NEAR : SCALE,
+      phone: true,
+      base: HARNESS,
+    },
     async (page) => {
       await intoTheRaid(page, name, look);
       for (let i = 0; i < SETTLE * FPS; i++) {
@@ -100,10 +107,13 @@ async function film(name: string, look: string) {
   );
   return dir;
 }
-/** Today's beside the redesign's, each named. */
-function join(name: string, [before, after]: string[]) {
+/** Today's beside the redesign's, each named: all of it, or a part `near`. */
+function join(name: string, [before, after]: string[], near?: Scene["near"]) {
+  const part = near
+    ? `crop=${[near.width, near.height, near.x - CUT.x, near.y - CUT.y].map((px) => px * NEAR).join(":")},`
+    : "";
   const label = (words: string) =>
-    `drawtext=text='${words}':x=24:y=h-th-20:fontsize=34:fontcolor=white:borderw=3:bordercolor=black`;
+    `${part}drawtext=text='${words}':x=24:y=h-th-20:fontsize=34:fontcolor=white:borderw=3:bordercolor=black`;
   execFileSync("ffmpeg", [
     "-y",
     "-loglevel",
@@ -124,7 +134,7 @@ function join(name: string, [before, after]: string[]) {
     "20",
     "-movflags",
     "+faststart",
-    `${out}/${name}.mp4`,
+    `${out}/${name}${near ? "-near" : ""}.mp4`,
   ]);
 }
 
@@ -134,5 +144,6 @@ for (const name of asked.split(","))
 for (const name of asked.split(",")) {
   const dirs = await Promise.all(["", look].map((l) => film(name, l)));
   if (!stills) join(name, dirs);
+  if (!stills && SCENES[name].near) join(name, dirs, SCENES[name].near);
   console.log(`${name}: ${SCENES[name].words}`);
 }

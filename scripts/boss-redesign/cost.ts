@@ -1,6 +1,6 @@
 // What each boss costs, today's against its redesigns, turn about so a busy
 // machine slows all alike.
-//   npx tsx scripts/boss-redesign/cost.ts <boss,boss,…> [rounds] [phase[:ascendant][:wind-up]]
+//   npx tsx scripts/boss-redesign/cost.ts <boss,boss,…> [rounds] [phase[:ascendant][:low][:4copies][:wind-up]]
 // e.g. "3" for the last chapter, "2:slam" winding up a slam in the second.
 import { openBlank, withPage } from "./browser";
 import type { Cost, Moment } from "./page/cost";
@@ -10,7 +10,11 @@ const [phase, ...rest] = when.split(":");
 const moment: Moment = {
   phase: Number(phase) as Moment["phase"],
   variant: rest.includes("ascendant") ? "ascendant" : undefined,
-  windUp: rest.find((word) => word !== "ascendant") as Moment["windUp"],
+  low: rest.includes("low"),
+  copies: Number(rest.find((word) => word.endsWith("copies"))?.[0] ?? 0),
+  windUp: rest.find(
+    (word) => !/^(ascendant|low|\dcopies)$/.test(word),
+  ) as Moment["windUp"],
 };
 /** Each way of drawing it: today's, a design painted on the spot, or loaded. */
 const WAYS = [

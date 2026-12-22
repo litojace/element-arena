@@ -29,6 +29,8 @@ export interface Scene {
   from: [number, number];
   raiders: [number, number][];
   beats: Beat[];
+  /** Also filmed from near: this part of the phone's screen, three times as large. */
+  near?: { x: number; y: number; width: number; height: number };
 }
 
 /** Sets the arena up; returns what to call for each frame of the clip. */

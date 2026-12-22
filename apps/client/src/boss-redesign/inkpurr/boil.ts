@@ -74,7 +74,7 @@ function tonguesIn(view: number, phase: number, body: Mass[], all: Tongue[]) {
       return {
         set,
         at,
-        height: phase === 3 ? height : height * 0.7,
+        height: phase === 3 ? height : height * 0.88,
         lean: (at.x - middle) / (x1 - x0),
       };
     });

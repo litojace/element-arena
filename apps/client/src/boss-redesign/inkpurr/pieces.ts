@@ -3,18 +3,10 @@
 import type { InkPaw, InkSide } from "./skeleton";
 import type { PieceSpec } from "../kit/atlas";
 import { alpha, tone } from "../kit/color";
-import {
-  dot,
-  inside,
-  line,
-  radial,
-  wash,
-  type Ctx,
-  type Stops,
-} from "../kit/brush";
-import { outlineOf, rim, underside, type Mass } from "../kit/mass";
+import { inside, line, radial, wash, type Ctx, type Stops } from "../kit/brush";
+import { outlineOf, rim, type Mass } from "../kit/mass";
 import { paintStar } from "../kit/star";
-import { VIEWS, vec, type Pt, type Vec } from "../kit/view";
+import { VIEWS, type Vec } from "../kit/view";
 import { paintBead, paintBoil, type Tongue } from "./boil";
 import {
   EXPRESSIONS,
@@ -26,7 +18,6 @@ import {
 import {
   boundsOf,
   current,
-  drip,
   gloss,
   lightEdges,
   pour,
@@ -38,21 +29,16 @@ import {
   PAW,
   armCurve,
   paintArm,
-  paintEar,
   paintTail,
   type TailShape,
 } from "./limbs";
+import { dropPieces } from "./drops";
+import { earTip, farEar, mirrorX, paintEar, type EarShape } from "./ear";
 import { paintPool, paintSlump } from "./melt";
 import { crescent } from "./moon";
 import type { Materials } from "./palette";
 import { paintPuddle } from "./puddle";
 
-export interface EarShape {
-  root: Vec;
-  /** From its root. */
-  tip: Vec;
-  half: number;
-}
 /** What makes one design: its proportions. */
 export interface Measures {
   materials: Materials;
@@ -62,22 +48,14 @@ export interface Measures {
   tail: TailShape;
   /** Its left ear; the right one mirrors it. */
   ear: EarShape;
-  /** Drips under it per chapter: over which spot of the floor, and how long. */
-  drips: [phase: number, over: Vec, length: number][];
+  /** Where ink runs off his hem, from which chapter: over which spot of the floor. */
+  runs: [phase: number, over: Vec][];
   /** The ink that boils up off it in the later chapters. */
   boil: Tongue[];
 }
 
 const LINE = 2.2;
 const SIDES: InkSide[] = ["L", "R"];
-
-export const mirrorX = (p: Vec): Vec => vec(-p.x, p.y, p.z);
-/** An ear's tip on screen from its root. */
-export function earTip(d: Measures, view: number, side: InkSide): Pt {
-  const at = side === "L" ? (p: Vec) => p : mirrorX,
-    p = VIEWS[view].at(at(d.ear.tip));
-  return { x: p.x, y: p.y };
-}
 
 /** The currents that turn in the belly and stream back along the flank. */
 function paintCurrents(ctx: Ctx, view: number, b: Bounds, m: Materials) {
@@ -180,36 +158,6 @@ function paintDeep(ctx: Ctx, view: number, d: Measures) {
     current(ctx, swirl(low, w * 0.5, h * 0.24, 0.35, 3.4, 0.6), 9, m);
   });
 }
-function paintDrips(ctx: Ctx, view: number, phase: number, d: Measures) {
-  for (const { at, length } of dripsIn(view, phase, d))
-    drip(ctx, at, length, 4 + length * 0.05, d.materials);
-}
-/** Where each drip leaves the belly in a view. */
-function dripsIn(view: number, phase: number, d: Measures) {
-  const edge = rim(d.body, VIEWS[view]);
-  return d.drips
-    .filter(([from]) => from <= phase)
-    .map(([, over, length]) => {
-      const p = underside(edge, VIEWS[view].at(over).x);
-      return { at: { x: p.x, y: p.y - 3 }, length };
-    });
-}
-/** Beads falling to the puddle, one frame of a loop; its height is stretched to the gap. */
-function paintFalling(
-  ctx: Ctx,
-  count: number,
-  frame: number,
-  frames: number,
-  m: Materials,
-) {
-  for (let i = 0; i < count; i++) {
-    const t = (frame / frames + i * 0.41) % 1,
-      x = ((i * 37) % 70) - 34,
-      r = 3.1 * Math.min(1, (1 - t) * 4, 0.4 + t * 4);
-    dot(ctx, x, 30 * t * t, r, r * 1.35, tone(m.ink, 0.6));
-    dot(ctx, x - r * 0.3, 30 * t * t - r * 0.4, r * 0.34, r * 0.34, m.gloss);
-  }
-}
 /** The real one's shadow in lantern light: itself, laid along the floor (+x). */
 function paintCastShadow(ctx: Ctx, d: Measures) {
   ctx.save();
@@ -219,7 +167,7 @@ function paintCastShadow(ctx: Ctx, d: Measures) {
   ctx.fill(outlineOf(d.body, VIEWS[0]));
   for (const side of SIDES) {
     const root = VIEWS[0].at(side === "L" ? d.ear.root : mirrorX(d.ear.root)),
-      tip = earTip(d, 0, side);
+      tip = earTip(d.ear, 0, side);
     ctx.beginPath();
     ctx.moveTo(root.x - d.ear.half, root.y + 10);
     ctx.lineTo(root.x + tip.x, root.y + tip.y);
@@ -264,7 +212,6 @@ const QUALITY = {
   core: 1.5,
   glow: 0.75,
 };
-const FALLING = { frames: 6, counts: [2, 3, 5] };
 
 export function inkpurrPieces(d: Measures): PieceSpec[] {
   const m = d.materials,
@@ -314,10 +261,10 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
         `ear_${v}_${side}`,
         [-80, -110, 80, 40],
         QUALITY.ear,
-        (c) =>
-          paintEar(c, earTip(d, v, side), d.ear.half, innerEar(v, side), m),
+        (c) => paintEar(c, v, side, d.ear, m),
         true,
-        { fades: earFades(d.ear.half) },
+        // The skull stands before the far ear's foot; the near one grows out of it.
+        farEar(v, side) ? {} : { fades: earFades(d.ear.half) },
       );
       // Front and back: the right paw is the left one mirrored.
       if ((v === 0 || v === 4) && side === "R") continue;
@@ -341,19 +288,6 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
           );
         });
     }
-    for (const phase of [1, 2, 3])
-      add(
-        `hangs_${v}_${phase}`,
-        [-150, -40, 150, 150],
-        QUALITY.drip,
-        (c) => paintDrips(c, v, phase, d),
-        true,
-        {
-          fades: dripsIn(v, phase, d).flatMap(({ at }) =>
-            [-6, 6].map((dx) => ({ x: at.x + dx, y: at.y - 5, r: 14 })),
-          ),
-        },
-      );
   }
   for (const v of [0, 1, 2]) {
     for (const e of EXPRESSIONS)
@@ -404,15 +338,7 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
       false,
     ),
   );
-  for (const n of FALLING.counts)
-    for (let f = 0; f < FALLING.frames; f++)
-      add(
-        `drips_${n}_${f}`,
-        [-50, -14, 50, 46],
-        QUALITY.drip,
-        (c) => paintFalling(c, n, f, FALLING.frames, m),
-        false,
-      );
+  out.push(...dropPieces(QUALITY.drip, m));
   add("puddle", [-74, -28, 74, 28], QUALITY.puddle, (c) => paintPuddle(c, m));
   for (const step of [1, 2] as const)
     add(`melt_${step}`, [-140, -130, 140, 30], QUALITY.melt, (c) =>
@@ -462,6 +388,3 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
 /** An ear grows out of the head all along its root. */
 const earFades = (half: number) =>
   [-1, -0.5, 0, 0.5, 1].map((u) => ({ x: u * half, y: 13, r: 17 }));
-/** How much of an ear's lining a view shows. */
-const innerEar = (view: number, side: InkSide) =>
-  [1, side === "R" ? 0.95 : 0.7, side === "R" ? 0.62 : 0, 0, 0][view];
