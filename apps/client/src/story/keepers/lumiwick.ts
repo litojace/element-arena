@@ -6,7 +6,8 @@
  *
  * - the boss bar's title reads "· FLICKERING", and counts the 12 seconds;
  * - the green answer arrow points at the nearest ring until one is yours,
- *   then at yours while you are out of it.
+ *   then at yours while you are out of it;
+ * - a phone's camera holds all three rings in view: they are held at once.
  *
  * What the phase paints on the court: lumiwick-fx.ts. Lumiwick's own climb
  * and descent are its pose's (boss-lumiwick.ts, `climb` and `settle`), from
@@ -53,12 +54,21 @@ function ringToHold(raid: RaidState, from: Spot): Spot | undefined {
   return P.rings.reduce((a, b) => (gap(b) < gap(a) ? b : a));
 }
 
+/** All three rings, whole. */
+const RINGS = {
+  left: Math.min(...P.rings.map((r) => r.x)) - P.radius,
+  top: Math.min(...P.rings.map((r) => r.y)) - P.radius,
+  right: Math.max(...P.rings.map((r) => r.x)) + P.radius,
+  bottom: Math.max(...P.rings.map((r) => r.y)) + P.radius,
+};
+
 export const LUMIWICK_VIEW: KeeperView = {
   holding: "story.keeper.flickering",
   answer: (raid, from) => {
     const ring = ringToHold(raid, from);
     return ring && { x: ring.x, y: ring.y };
   },
+  stage: RINGS,
 };
 
 /** How Lumiwick is drawn on its way down, over where the room has it. */

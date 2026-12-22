@@ -24,6 +24,7 @@ const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
   { name: "844x390", width: 844, height: 390, phone: true },
   { name: "852x393", width: 852, height: 393, phone: true, island: true },
+  { name: "ipad", width: 1180, height: 820, phone: true },
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 const READS: Record<string, { bar: string; opens: string; lands: string }> = {
@@ -165,6 +166,58 @@ const reads = (page: Page) =>
     [MINE, P.radius] as const,
   );
 
+/**
+ * What hides what the phase asks for: a name tag over the callout's words,
+ * a ring off the screen, under the HUD's words or under a touch control.
+ */
+const hidden = (page: Page) =>
+  page.evaluate(
+    ([rings, radius]) => {
+      const w = window as any;
+      type Box = { left: number; right: number; top: number; bottom: number };
+      const shown = (n: Element) => {
+        const b = n.getBoundingClientRect();
+        return b.width > 0 && getComputedStyle(n).visibility !== "hidden";
+      };
+      const meet = (a: Box, b: Box) =>
+        a.left < b.right &&
+        b.left < a.right &&
+        a.top < b.bottom &&
+        b.top < a.bottom;
+      const words = document.createRange();
+      words.selectNodeContents(document.querySelector('[data-hud="cue"]')!);
+      const callout = words.getBoundingClientRect();
+      const v = w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
+        game = document.getElementById("game")!.getBoundingClientRect(),
+        scale = game.width / v.width;
+      const found: string[] = [];
+      for (const tag of document.querySelectorAll(".battle-nameplate"))
+        if (shown(tag) && meet(tag.getBoundingClientRect(), callout))
+          found.push(`${tag.textContent} over the callout`);
+      const controls = [
+        ...document.querySelectorAll(
+          ".touch-pad .joystick, .touch-buttons > button, .touch-buttons > .touch-context",
+        ),
+      ].filter(shown);
+      rings.forEach((ring, i) => {
+        const x = game.left + (ring.x - v.x) * scale,
+          y = game.top + (ring.y - v.y) * scale,
+          r = radius * scale;
+        const box = { left: x - r, right: x + r, top: y - r, bottom: y + r };
+        if (box.left < 0 || box.right > innerWidth || box.bottom > innerHeight)
+          found.push(`ring ${i} off the screen`);
+        if (box.top < callout.bottom) found.push(`ring ${i} under the HUD`);
+        for (const c of controls)
+          if (meet(box, c.getBoundingClientRect()))
+            found.push(
+              `ring ${i} (to ${Math.round(box.right)} px) under "${c.textContent}" (from ${Math.round(c.getBoundingClientRect().left)} px)`,
+            );
+      });
+      return found;
+    },
+    [P.rings, P.radius] as const,
+  );
+
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`A Place to Land: the rings, the columns and the descent (${lang} at ${size.name})`, async ({
@@ -199,10 +252,13 @@ for (const lang of ["es", "vi"] as const)
         r = await reads(page);
         expect(r).toMatchObject({ arrow: false, ringBelow: true });
         await snap(page, info, shot("embers"));
+        expect(await hidden(page), "embers").toEqual([]);
         await play(page, "gale", 8);
         await snap(page, info, shot("gale"));
+        expect(await hidden(page), "gale").toEqual([]);
         await play(page, "tall", 20);
         await snap(page, info, shot("tall"));
+        expect(await hidden(page), "tall").toEqual([]);
         await play(page, "won", 30);
         await play(page, "never", 2);
         expect(await reads(page)).toMatchObject({ count: "12/12" });

@@ -13,6 +13,7 @@ import { RaidBossMotion } from "../../apps/client/src/raid-boss-motion";
 import {
   keeperAnswer,
   keeperCount,
+  keeperStage,
   keeperTitle,
 } from "../../apps/client/src/story/keeper-phase";
 import { lanternDescent } from "../../apps/client/src/story/keepers/lumiwick";
@@ -41,6 +42,17 @@ describe("the raid HUD in the phase", () => {
   it("reads Flickering, with the count for a health bar", () => {
     expect(keeperTitle(raid(), "LUMIWICK")).toBe("LUMIWICK · FLICKERING");
     expect(keeperCount(raid())?.label).toBe("3/12");
+  });
+
+  it("asks the camera to hold all three rings in view, while it lasts", () => {
+    const stage = keeperStage(raid())!;
+    for (const { x, y } of P.rings) {
+      expect(stage.left).toBeLessThanOrEqual(x - P.radius);
+      expect(stage.right).toBeGreaterThanOrEqual(x + P.radius);
+      expect(stage.top).toBeLessThanOrEqual(y - P.radius);
+      expect(stage.bottom).toBeGreaterThanOrEqual(y + P.radius);
+    }
+    expect(keeperStage(raid({}, { holding: false }))).toBeUndefined();
   });
 
   it("points at the nearest ring, then at yours while you are out of it", () => {
