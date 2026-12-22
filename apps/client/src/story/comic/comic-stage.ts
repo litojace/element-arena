@@ -20,20 +20,15 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { ComicRigGame } from "./comic-rig-game";
+import type { ComicBackdrop } from "./backdrops";
 import {
-  LAYER_DEPTH,
   layerPieces,
+  layersOf,
   loadScenery,
-  paintedRock,
-  type LayerName,
+  paintedProp,
 } from "./comic-backdrops";
-import { finalMood } from "./comic-timing";
-import type {
-  Comic,
-  ComicActor,
-  ComicBackdrop,
-  ComicPanel,
-} from "./comic-types";
+import { finalMood, finalPose } from "./comic-timing";
+import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
 export interface ComicYou {
@@ -45,12 +40,13 @@ export interface ComicYou {
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
   const mine = a.who === "you";
   return {
-    champion: mine ? you.champion : (a.who as CharacterId),
+    who: a.who === "you" ? you.champion : a.who,
     skin: mine ? you.skin : null,
-    pose: a.pose,
+    pose: finalPose(a),
     at: a.at ?? 0.3,
     facing: a.facing ?? "down",
     shell: a.shell ?? false,
+    light: a.light,
     mood: finalMood(a),
   };
 }
@@ -63,8 +59,8 @@ export class ComicStage {
     private readonly scenery: ReadonlyMap<string, HTMLImageElement>,
   ) {}
 
-  /** Painted rocks drawn as canvases for the panels, by rock (prop()). */
-  private readonly props = new Map<number, HTMLCanvasElement>();
+  /** Painted props drawn as canvases for the panels, by picture (prop()). */
+  private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
 
   /** Whether panels play their live rigs. */
   get live() {
@@ -115,21 +111,20 @@ export class ComicStage {
   }
 
   /**
-   * A panel rock's painted picture (scenery/props.ts) as a canvas, if it
-   * has one: a panel copies it where the rock stands (comic-panel.ts
-   * placed), as it does the kit's sprite. Drawn from the decoded picture
-   * once, when first asked.
+   * A panel prop's painted picture as a canvas, if it has one: a panel
+   * copies it where the prop stands (comic-panel.ts placed), as it does the
+   * kit's sprite. Drawn from the decoded picture once, when first asked.
    */
-  prop(rock: number): HTMLCanvasElement | undefined {
-    const known = this.props.get(rock);
-    if (known) return known;
-    const picture = paintedRock(rock, this.scenery);
+  prop(prop: ComicProp): HTMLCanvasElement | undefined {
+    const picture = paintedProp(prop, this.scenery);
     if (!picture) return undefined;
+    const known = this.props.get(picture);
+    if (known) return known;
     const canvas = document.createElement("canvas");
     canvas.width = picture.naturalWidth;
     canvas.height = picture.naturalHeight;
     canvas.getContext("2d")?.drawImage(picture, 0, 0);
-    this.props.set(rock, canvas);
+    this.props.set(picture, canvas);
     return canvas;
   }
 
@@ -141,7 +136,7 @@ export class ComicStage {
     root.querySelectorAll<HTMLElement>(".sc-panel").forEach((panel) => {
       const backdrop = panel.dataset.backdrop as ComicBackdrop | undefined;
       if (!backdrop) return;
-      for (const name of Object.keys(LAYER_DEPTH) as LayerName[])
+      for (const name of layersOf(backdrop))
         panel
           .querySelector(`.sc-layer.is-${name}`)
           ?.replaceChildren(...layerPieces(backdrop, name, this.scenery));

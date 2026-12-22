@@ -12,20 +12,18 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
-import { CHARACTERS } from "@arena/shared";
+import { speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import { cameraOf } from "./comic-timing";
-import {
-  BACKDROP_LAYERS,
-  LAYER_DEPTH,
-  isVale,
-  type LayerName,
-} from "./comic-backdrops";
+import { BACKDROPS } from "./backdrops";
+import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
+import { layersOf } from "./comic-backdrops";
 import type {
   ComicActor,
   ComicBubble,
   ComicPanel,
+  ComicProp,
   ComicSound,
   PanelSpot,
 } from "./comic-types";
@@ -35,10 +33,10 @@ export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
   pose(actor: ComicActor): HTMLCanvasElement | undefined;
   /**
-   * A rock's picture painted in the scenery's look (scenery/props.ts), or
-   * undefined: the art kit's sprite stands instead.
+   * A prop's picture painted in the scenery's look, or undefined: a rock
+   * is the art kit's sprite instead, any other thing is left out.
    */
-  prop?(rock: number): HTMLCanvasElement | undefined;
+  prop?(prop: ComicProp): HTMLCanvasElement | undefined;
 }
 
 /** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
@@ -112,6 +110,45 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   return out;
 }
 
+/** A prop, set to move, with its words lettered on it. Front ones apart. */
+function prop(p: ComicProp, cast: PanelCast): HTMLElement[] {
+  const source =
+    cast.prop?.(p) ??
+    ("rock" in p ? GFX.rock(p.rock, ROCK_UNITS).c : undefined);
+  if (!source) return [];
+  const classes = ["sc-prop"];
+  if (p.soft) classes.push("is-soft");
+  if ("rock" in p) return [placed(source, classes.join(" "), p.spot, p.tilt)];
+  if (p.front) classes.push("is-front");
+  if (p.motion) classes.push(`is-${p.motion.kind}`);
+  const picture = placed(source, classes.join(" "), p.spot, p.tilt);
+  picture.dataset.picture = p.picture;
+  if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
+  if (!p.words) return [picture];
+  // Words ride on the picture: one box the picture fills moves them both.
+  const { line, at, left, top, width, height } = p.words;
+  const box = el("div", `${picture.className} is-lettered`);
+  box.style.cssText = picture.style.cssText;
+  box.style.aspectRatio = `${source.width} / ${source.height}`;
+  picture.className = "sc-prop-art";
+  picture.style.cssText = "";
+  const words = el("span", "sc-lettered", {
+    left: `${left}%`,
+    top: `${top}%`,
+    width: `${width}%`,
+    height: `${height}%`,
+    "--at": `${at}ms`,
+  });
+  const inner = el("span", "");
+  inner.textContent = t(line);
+  inner.dataset.line = line;
+  words.append(inner);
+  box.append(picture, words);
+  return [box];
+}
+
+const isFront = (p: ComicProp) => "picture" in p && !!p.front;
+
 function sound(s: ComicSound) {
   const node = el("span", `sc-sound is-${s.size}`, {
     left: `${s.x}%`,
@@ -120,7 +157,7 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
-  node.textContent = s.text;
+  node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
 }
@@ -136,12 +173,13 @@ function bubble(b: ComicBubble, to: number, index: number, follows: boolean) {
     right: `${b.right}%`,
     top: `${b.top}%`,
   });
+  const tag = speakerTag(b.who);
   const node = el("p", "sc-bubble", {
     "--at": `${b.at ?? 0}ms`,
-    "--el": `var(--el-${CHARACTERS[b.who].element.toLowerCase()})`,
+    "--el": `var(--el-${tag.element})`,
   });
   const who = el("b", "sc-who");
-  who.textContent = CHARACTERS[b.who].name;
+  who.textContent = tag.name;
   const words = el("span", "sc-words");
   words.textContent = t(b.line);
   node.append(who, words);
@@ -170,7 +208,7 @@ const layer = (name: LayerName) =>
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const vale = isVale(panel.backdrop);
+  const { ground, light } = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--cam-ms": `${camera.ms}ms`,
@@ -183,6 +221,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   });
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
+  figure.classList.toggle("is-scenery", ground === "painted");
+  if (light) figure.classList.add(`is-light-${light}`);
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -190,9 +230,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     shake.style.setProperty("--shake-at", `${panel.shake.at}ms`);
   }
   const shot = el("div", "sc-shot");
-  const layers = BACKDROP_LAYERS[panel.backdrop];
+  const layers = layersOf(panel.backdrop);
   for (const name of layers) if (name !== "near") shot.append(layer(name));
-  if (!vale && panel.backdrop !== "close") shot.append(el("div", "sc-ground"));
+  if (ground === "strip") shot.append(el("div", "sc-ground"));
   if (panel.hole)
     shot.append(
       el("span", "sc-hole", {
@@ -200,18 +240,13 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
         width: `${panel.hole.width}%`,
       }),
     );
-  for (const p of panel.props ?? [])
-    shot.append(
-      placed(
-        cast.prop?.(p.rock) ?? GFX.rock(p.rock, ROCK_UNITS).c,
-        p.soft ? "sc-prop is-soft" : "sc-prop",
-        p.spot,
-        p.tilt,
-      ),
-    );
-  const ground = panel.backdrop !== "close";
-  for (const a of panel.actors) shot.append(...actor(a, cast, ground));
+  const props = panel.props ?? [];
+  for (const p of props) if (!isFront(p)) shot.append(...prop(p, cast));
+  for (const a of panel.actors)
+    shot.append(...actor(a, cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near"));
+  for (const p of props) if (isFront(p)) shot.append(...prop(p, cast));
+  if (light && light !== "moon") shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
