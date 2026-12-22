@@ -183,6 +183,11 @@ slowest 172 ms, for a first page with four speakers), and about 125 ms with
 its processor slowed to a quarter (the slowest 496 ms). Not measured on a
 real phone.
 
+A page's replies come once its last bubble is up (or at a tap, which brings
+the whole page up at once), so nobody answers a line not said yet. Their
+room is kept till then. With Reduce motion, and on a page answered before,
+they are there at once.
+
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face

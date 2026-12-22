@@ -295,6 +295,35 @@ function figureOf(
 const all = <E extends Element>(root: Element, selector: string) =>
   Array.from(root.querySelectorAll<E>(selector));
 
+/**
+ * The figures and things the bubbles are placed round. One that has gone by
+ * the panel's end is in nobody's way, unless it said something first: its
+ * bubble points at where it stood.
+ */
+function shownIn(panel: HTMLElement): HTMLCanvasElement[] {
+  // (The shadow of someone on a wall, or somebody at an old picture's back,
+  // has no face to keep clear.)
+  const pictures = all<HTMLCanvasElement>(
+    panel,
+    "canvas.sc-actor, canvas.sc-prop",
+  ).filter(
+    ({ classList }) =>
+      !classList.contains("is-silhouette") && !classList.contains("is-faded"),
+  );
+  const stays = ({ style }: HTMLElement) => Number(style.opacity || 1) >= 0.1;
+  const staying = new Set(pictures.filter(stays).map((c) => c.dataset.who));
+  const speakers = new Set(
+    all<HTMLElement>(panel, ".sc-bubble").map((b) => b.dataset.who),
+  );
+  return pictures.filter(
+    (c) =>
+      stays(c) ||
+      (c.dataset.who !== undefined &&
+        speakers.has(c.dataset.who) &&
+        !staying.has(c.dataset.who)),
+  );
+}
+
 /** The panel's map. Its animations are at their ends (at-rest.ts). */
 export function mapPanel(panel: HTMLElement): PanelMap {
   const grid = new Grid(panel.clientWidth, panel.clientHeight);
@@ -306,18 +335,10 @@ export function mapPanel(panel: HTMLElement): PanelMap {
     height: r.height,
   });
   const rectOf = (e: Element) => inPanel(e.getBoundingClientRect());
-  const pictures = all<HTMLCanvasElement>(
-    panel,
-    "canvas.sc-actor, canvas.sc-prop",
-  )
-    .filter(
-      ({ style, classList }) =>
-        // One that has gone by the panel's end is in nobody's way, nor is the
-        // shadow of someone on a wall.
-        Number(style.opacity || 1) >= 0.1 &&
-        !classList.contains("is-silhouette"),
-    )
-    .map((canvas) => ({ canvas, at: rectOf(canvas) }));
+  const pictures = shownIn(panel).map((canvas) => ({
+    canvas,
+    at: rectOf(canvas),
+  }));
   const figures: Figure[] = [];
   solidsOf(pictures, grid).forEach((solid, i) => {
     const { canvas, at } = pictures[i];
