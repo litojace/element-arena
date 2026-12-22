@@ -294,7 +294,7 @@ export const NIGHT: ComicPage[] = [
             line: "story.ch2.night.whatGardener",
             left: 52,
             right: 14,
-            top: 8,
+            top: 3,
             at: 500,
           },
           {
@@ -308,9 +308,9 @@ export const NIGHT: ComicPage[] = [
           {
             who: "tidefin",
             line: "story.ch2.night.easy",
-            left: 58,
+            left: 50,
             right: 3,
-            top: 26,
+            top: 31,
             at: 4200,
           },
         ],
@@ -386,7 +386,7 @@ export const NIGHT: ComicPage[] = [
             moods: [{ at: 4500, mood: "hurt" }],
             light: 0.5,
             noShadow: true,
-            spot: { x: 41, bottom: -7, height: 35 },
+            spot: { x: 41, bottom: 1, height: 35 },
           },
           {
             who: "you",
