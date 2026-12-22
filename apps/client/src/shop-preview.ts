@@ -943,7 +943,7 @@ export function mountShopPreview(
           fallenOf(
             rig,
             (y - ground.y) / framing.scale + held,
-            CHARACTERS[rig.character].color,
+            original ? null : worn,
           ),
         );
         const dark = art.dim?.(at) ?? 0;

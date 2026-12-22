@@ -2,21 +2,34 @@
  * a match (battle/knockout-finish.ts) and the Wardrobe's stage
  * (shop-preview.ts). */
 import type Phaser from "phaser";
+import type { CharacterId } from "@arena/shared";
 import type { InkCircle } from "../../animation/ink-circle";
+import { type SkinLook, paletteFor } from "../../creature-design";
+import { hexToNumber } from "../skin-art";
 import { EDGE_STEPS, type Fallen } from "./finish";
 
 /** The part of a fighter's rig a finish reads. */
 export interface PosedRig {
+  readonly character: CharacterId;
   inkCircle(): InkCircle;
   inkReach(from: { x: number; y: number }, steps: number): number[];
   root: Phaser.GameObjects.Container;
 }
 
 /** The fighter as this frame poses it. `down`: how far its root is below the
- * ground under it, in rig units, before any lift. */
-export function fallenOf(rig: PosedRig, down: number, color: number): Fallen {
+ * ground under it, in rig units, before any lift. `look`: the skin worn. */
+export function fallenOf(
+  rig: PosedRig,
+  down: number,
+  look: SkinLook | null | undefined,
+): Fallen {
   const c = rig.inkCircle();
-  return { ...c, y: c.y + down, edge: rig.inkReach(c, EDGE_STEPS), color };
+  return {
+    ...c,
+    y: c.y + down,
+    edge: rig.inkReach(c, EDGE_STEPS),
+    color: hexToNumber(paletteFor(rig.character, look).mid),
+  };
 }
 
 /** The dark a fighter's own light goes out to: warm, never black. */

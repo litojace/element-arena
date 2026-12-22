@@ -2982,7 +2982,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             depth: rig.root.depth,
             hp: p.hp,
             rig,
-            color: CHARACTERS[p.character].color,
+            skin: p.championLooks?.[p.character] ?? null,
           },
           this.feelClock,
         );

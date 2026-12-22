@@ -9,6 +9,7 @@ import type {
   Snapshot,
 } from "../../../../packages/shared/src/index";
 import { fadeInOut } from "../animation/fade-curves";
+import type { SkinLook } from "../creature-design";
 import type { Fx } from "../fx-engine";
 import type { FinishSoundId } from "../sounds/sound-files";
 import {
@@ -52,8 +53,8 @@ export interface FallenView {
   hp: number;
   /** Its rig, for the room it takes up as it lies (from (x, y), lifted). */
   rig: PosedRig;
-  /** The champion's own colour. */
-  color: number;
+  /** The skin it wears. */
+  skin: SkinLook | null;
 }
 export type PlayCue = (
   sound: FinishSoundId,
@@ -145,7 +146,7 @@ export class KnockoutFinishes {
       ? heldPictures(finish, t / finish.length)
       : [{ at: t, alpha: 1 }];
     const whole = fx.reduced ? stillAlpha(t, finish) : 1,
-      body = fallenOf(at.rig, (at.y - at.feetY) / at.scale, at.color);
+      body = fallenOf(at.rig, (at.y - at.feetY) / at.scale, at.skin);
     const dark = pictures.reduce(
       (sum, p) => sum + (finish.dim?.(p.at) ?? 0) * p.alpha,
       0,

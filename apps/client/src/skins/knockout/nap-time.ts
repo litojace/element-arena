@@ -64,11 +64,11 @@ export const napTime: KnockoutFinish = {
     const pillow: Ball[] = [
       [-41, -14, 11.5],
       [-46, -3, 11],
-      [-30, -5, 14],
-      [-14, -1, 11],
-      [0, 0, 10.5],
-      [14, -1, 11],
-      [30, -5, 14],
+      [-30, -7, 14],
+      [-14, -7, 11],
+      [0, -6, 10.5],
+      [14, -7, 11],
+      [30, -7, 14],
       [46, -3, 11],
       [41, -14, 11.5],
     ];
@@ -100,11 +100,11 @@ export const napTime: KnockoutFinish = {
       ...smoothLine(
         [
           at(48, 5),
-          at(33, 8),
-          at(18, 5),
-          at(2, 10),
-          at(-15, 6),
-          at(-31, 9),
+          at(33, 12),
+          at(18, 9),
+          at(2, 13),
+          at(-15, 9),
+          at(-31, 12),
           at(-47, 5),
         ],
         6,
@@ -153,7 +153,7 @@ export const napTime: KnockoutFinish = {
       .strokePoints(arcOf(bx, by, 9.4, 9.4, 3.4, 4.5));
     front.fillStyle(0xbfe3ff, 0.7).fillCircle(bx - 15, by + 15, 3.6);
     front.lineStyle(1.6, INK, 0.85).strokeCircle(bx - 15, by + 15, 3.6);
-    form(front, crescent(x - 30 * k, -79, 11), GOLD, 1.8);
+    form(front, crescent(x - Math.max(42, 38 * k), -78, 10), GOLD, 1.8);
     form(front, star(x - 7 * k, -87, 4.6, 0.46), GOLD, 1.3);
   },
   groundLength: 1.1,

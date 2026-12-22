@@ -147,21 +147,25 @@ function tufts(g: G, body: Readonly<Fallen>) {
       c = Math.cos(w),
       s = Math.sin(w),
       step = Math.round((w / TAU) * EDGE_STEPS) % EDGE_STEPS,
-      root = body.edge[step] * 0.86,
+      root = body.edge[step] * 0.6,
       long = 13 + hash(i) * 20 + (i % 3 ? 0 : 5),
       // Pulled toward the nearer twin.
       pull = Math.sign(c) * (7 + 8 * hash(i + 9));
     const from = { x: body.x + c * root, y: body.y + s * root },
       tip = {
-        x: from.x + c * long * 1.1 + pull,
-        y: Math.max(CEILING, from.y + s * long * 1.15),
+        x: from.x + c * (long * 1.1 + body.edge[step] * 0.26) + pull,
+        y: Math.max(
+          CEILING,
+          from.y + s * (long * 1.15 + body.edge[step] * 0.26),
+        ),
       },
       bend = {
-        x: from.x + c * long * 0.55 - pull * 0.35,
-        y: from.y + s * long * 0.66,
+        x: from.x + c * (long * 0.55 + body.edge[step] * 0.2) - pull * 0.35,
+        y: from.y + s * (long * 0.66 + body.edge[step] * 0.2),
       };
     const line = smoothLine([from, bend, tip], 6),
-      width = (k: number) => 7.4 * (1 - k) + 0.6;
+      // Thin at the root too, inside them: no tuft shows a cut end.
+      width = (k: number) => 8.4 * Math.min(1, 0.12 + k * 3.2) * (1 - k) + 0.5;
     g.fillStyle(dark, 1).fillPoints(
       band(line, (k) => width(k) + 2.6 * (1 - k * 0.5)),
       true,

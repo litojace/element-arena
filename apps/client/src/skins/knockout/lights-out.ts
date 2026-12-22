@@ -7,7 +7,6 @@ import {
   cloud,
   form,
   groundShadow,
-  limb,
   smoothLine,
   type Ball,
   type Tone,
@@ -43,24 +42,42 @@ const SMOKE: Tone = {
 function lumiwick(g: G, x: number, y: number) {
   const at = (u: number, v: number): Pt => ({ x: x + u, y: y + v });
   groundShadow(g, x, 4, 40, 1.2);
+  // Two silk ribbons, streaming back as she comes down.
   for (const side of [-1, 1])
-    limb(
+    form(
       g,
-      smoothLine(
-        [
-          at(side * 13, 17),
-          at(side * 22, 21),
-          at(side * 26, 13),
-          at(side * 34, 17),
-        ],
-        6,
+      band(
+        smoothLine(
+          [
+            at(side * 13, 18),
+            at(side * 21, 11),
+            at(side * 28, 13),
+            at(side * 34, 5),
+            at(side * 43, 4),
+          ],
+          6,
+        ),
+        (k) => 3.4 + 4.2 * Math.sin(k * 2.6) * (1 - k * 0.35) - 2.4 * k,
       ),
-      (k) => 4.6 - 1.4 * k,
       RED,
       1.6,
     );
   // Tassel, flame, paper, rim.
-  limb(g, [at(0, 23), at(-1, 30), at(-3, 37)], (k) => 3 + 3 * k, RED, 1.6);
+  form(
+    g,
+    [
+      at(-1.6, 25),
+      at(1.6, 25),
+      at(5.5, 37),
+      at(2, 35.6),
+      at(-0.4, 38.4),
+      at(-2.6, 35.6),
+      at(-5.4, 36.4),
+    ],
+    RED,
+    1.6,
+  );
+  form(g, arcOf(x, y + 25, 2.8, 2.8, 0, Math.PI * 2, 10), GOLD, 1.3);
   form(
     g,
     smoothLine(
