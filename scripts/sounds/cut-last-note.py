@@ -1,8 +1,8 @@
-"""Cut the finale's sounds from CC0 files: the seven notes the Keepers hold
-while Fawnfare waits (story-seven-held, a loop), each of them alone as the
-Octave builds them up (story-held-do to -ti, loops), Fawnfare trying each
-there (story-fawn-hum), and the eighth, the
-player's own (story-eighth-note), with those seven still under it.
+"""Cut the finale's sounds from a CC0 recording and a struck bar: the seven
+notes the Keepers hold while Fawnfare waits (story-seven-held, a loop), each
+of them alone as the Octave builds them up (story-held-do to -ti, loops),
+Fawnfare trying each there (story-fawn-hum), and the eighth, the player's own
+(story-eighth-note), with those seven still under it.
 
 The seven are the scale laid out in fifths, FA DO SOL RE LA MI TI from the
 bottom, each note a pure fifth over the one before: all seven at once with
@@ -20,12 +20,12 @@ import sys
 import librosa
 import numpy as np
 from sound_cut import SR, Cutter, fade, mix, speed, straighten, tuned
+from struck_bar import C5, struck
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
 
 C4 = 261.63
-BELL_HZ = 266.35  # ding.1.ogg's own note, measured (cut-story-sounds.py)
 DO, FA, TI = "DO", "FA", "TI"
 # Each held note: semitones from C4, and its level (the top ones softer).
 SEVEN = {
@@ -119,18 +119,27 @@ for name in SEVEN:
 save("story-fawn-hum", fade(sung(12, 0.95, 0.3), 0.12, 0.45))
 
 LONG = 7.0
+SEVEN_UNDER = 0.27  # the seven, under the eighth: as loud as they hung
 stay = [n for n in SEVEN if n not in (FA, TI)]
-bell = lambda octave: speed(load("x-ding_-_starninjas/ding.1.ogg", 0.12, 2.8), octave * C4 / BELL_HZ)
+
+
+def loudest(y):
+    return y / np.abs(y).max()
+
+
+# The approved Keeper's note (a struck bar, the voice an octave under it at
+# 0.45), an octave up: the high DO. The bar at C5 under it gives it the body
+# of a last note, and the voice stays long after both.
 eighth = mix(
-    (fade(bell(2), 0.0, 0.4), 0.0, 3.2),
-    (fade(bell(4), 0.0, 0.3), 0.0, 1.5),
-    (fade(sung(12, 5.6, 0.2), 0.06, 4.2), 0.0, 0.62),
+    (fade(struck(2 * C5, 3.2), 0.0, 0.5), 0.0, 1.0),
+    (fade(struck(C5, 3.2, seed=1), 0.0, 0.5), 0.0, 0.6),
+    (fade(loudest(sung(12, 5.6, 0.2)), 0.06, 4.2), 0.03, 0.45),
 )
 save(
     "story-eighth-note",
     mix(
-        (fade(held(stay, LONG), 0.35, 3.6), 0.0, 0.34),
-        (fade(held((FA, TI), 1.4), 0.35, 1.0), 0.0, 0.34),
+        (fade(held(stay, LONG), 0.35, 3.6), 0.0, SEVEN_UNDER),
+        (fade(held((FA, TI), 1.4), 0.35, 1.0), 0.0, SEVEN_UNDER),
         (eighth, 0.0, 1.0),
     ),
     bitrate=LONG_RATE,

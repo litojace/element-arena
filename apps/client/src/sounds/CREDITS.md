@@ -1,6 +1,6 @@
 # Recorded sounds: sources and licences
 
-Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
+Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here. A struck bar, where a row names one, is the game's own, made by `scripts/sounds/struck_bar.py` with no recording in it.
 
 Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapter 2, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
@@ -53,7 +53,7 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-seven-held.m4a` | The seven Keepers' notes held while Fawnfare waits: a loop | `ghostly_humming.ogg`, 5.85–7.03 s, stretched, held at C4 and moved to each note, a pure fifth apart (FA DO SOL RE LA MI TI); within 2 cents, measured | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-held-do.m4a`, `story-held-re.m4a`, `story-held-mi.m4a`, `story-held-fa.m4a`, `story-held-sol.m4a`, `story-held-la.m4a`, `story-held-ti.m4a` | The same seven one by one, as the Octave builds the chord: loops | `ghostly_humming.ogg`, 5.85–7.03 s, stretched, held and moved to DO C3, C4 over it; RE D4; MI E5; FA F2, F3 and F4 over it; SOL G3, G4 over it; LA A4; TI B5; within 1 cent, measured | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-fawn-hum.m4a` | Fawnfare trying a Keeper's note | `ghostly_humming.ogg`, the same held voice at C5, 0.95 s; within 3 cents, measured (the game hums it flat) | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
-| `story-eighth-note.m4a` | The eighth note, the player's: DO over the seven, FA and TI letting go | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5 and C6, over the same held voice at C5 and the seven under it; within 2 cents (the C6 bell 3), measured | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-eighth-note.m4a` | The eighth note, the player's: DO over the seven, FA and TI letting go | A struck bar at C6 and C5, made by the game's own script (`struck_bar.py`), over `ghostly_humming.ogg`, 5.85–7.03 s, the same held voice at C5 and the seven under it; within 1 cent as it is struck, measured | Nocturnal_Vanguard (voice) | <https://opengameart.org/content/ghostly-humming> | CC0 |
 
 ## How they were made
 
@@ -72,6 +72,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2) and `cut-shared-notes.py` (the notes every chapter tunes); the last two share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-shared-notes.py` (the notes every chapter tunes) and `cut-last-note.py` (the finale); the last three share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on 21 and 22 Dec 2026.
