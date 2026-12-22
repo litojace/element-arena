@@ -9,6 +9,19 @@ import type { Ability, Projectile, Zone } from "@arena/shared";
 export type G = Phaser.GameObjects.Graphics;
 /** Run `draw(k)` every frame for `ms`, with k going 0 → 1. */
 export type Shot = (ms: number, draw: (k: number) => void) => void;
+/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
+export const shotOn =
+  (scene: Phaser.Scene): Shot =>
+  (ms, draw) => {
+    draw(0);
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: (tw) => draw(tw.getValue() ?? 1),
+      onComplete: () => undefined,
+    });
+  };
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
 export type Follow = () => { x: number; y: number } | undefined;
 export interface FxKit {

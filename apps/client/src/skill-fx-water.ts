@@ -1,7 +1,15 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
-import { TAU, ease, hash, type FxKit, type G, type Shot } from "./fx-kits";
+import {
+  TAU,
+  ease,
+  hash,
+  shotOn,
+  type FxKit,
+  type G,
+  type Shot,
+} from "./fx-kits";
 /**
  * Tidefin's kit: solid water with foam and glints, droplets that splash and
  * fall, ripples and wet floor. Sizes come from the shared abilities.
@@ -230,19 +238,6 @@ const ICE = 0xdff8ff;
 const FROST = 0xb8ecff;
 const RIME = 0x3a7fb8;
 const SQ = 0.82;
-/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
-const shotOn =
-  (scene: Phaser.Scene): Shot =>
-  (ms, draw) => {
-    draw(0);
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => draw(tw.getValue() ?? 1),
-      onComplete: () => undefined,
-    });
-  };
 /** An ice crystal pointing along `rot`: dark rim, pale body, white facet. */
 function crystal(
   fx: Fx,
