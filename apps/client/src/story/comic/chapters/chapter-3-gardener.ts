@@ -30,7 +30,7 @@ export const CHAPTER_3_GARDENER: Comic = {
   title: "story.ch3.gardener.title",
   pages: [
     {
-      // Medium · eye level: its own face back, and the old note in your hand.
+      // Medium · eye level: its own face back, reading the old note you brought.
       id: "one-in-the-maze",
       panels: [
         {
@@ -43,8 +43,6 @@ export const CHAPTER_3_GARDENER: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              emptyHands: true,
-              has: { picture: "shallows-letter", x: 14, up: 12, width: 34 },
               spot: { x: 28, bottom: 14, height: 48 },
             },
             {
@@ -52,7 +50,8 @@ export const CHAPTER_3_GARDENER: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              beats: [{ at: 2600, pose: "basic" }],
+              emptyHands: true,
+              has: { picture: "shallows-letter", x: -14, up: 2, width: 40 },
               spot: { x: 60, bottom: 7, height: 52 },
             },
             {

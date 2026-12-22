@@ -138,7 +138,7 @@ export const CHAPTER_3_YARD: Comic = {
           ms: 4000,
           camera: {
             from: { x: 0, y: 0, zoom: 1.24 },
-            to: { x: 0, y: 0, zoom: 1.3 },
+            to: { x: 0, y: 0, zoom: 1.24 },
             ms: 3600,
           },
           actors: [
@@ -155,7 +155,7 @@ export const CHAPTER_3_YARD: Comic = {
               facing: "left",
               tag: true,
               turns: [{ at: 2900, facing: "right" }],
-              spot: { x: 53, bottom: 19, height: 38 },
+              spot: { x: 53, bottom: 22, height: 37 },
             },
             {
               who: "duskveil",

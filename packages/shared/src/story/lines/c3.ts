@@ -5,7 +5,7 @@
 export const C3_LINES = {
   /** The allies' raid tricks, on cue: Haunted Lantern and Ink Cloud. */
   c3LanternUp: "Duskveil: Lantern's up. Look for the shadow.",
-  c3Gone: "Shadopus: Gone.",
+  c3Gone: "Shadopus: Now you see me. Now you don't.",
   /** The lanterns go out: the copies, one after the other. */
   c3WhichOne: "Inkpurr: Which one—",
   c3WhichOneIs: "Inkpurr: —which one is—",
