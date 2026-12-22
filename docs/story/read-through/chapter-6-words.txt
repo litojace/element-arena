@@ -120,7 +120,7 @@ vi: Cũng từ đêm đó, trong làng không bếp nào giữ được lửa.
 es: Y desde entonces, en el pueblo no hay fuego que dure encendido.
 zh: 从那以后，村里的火点一次，灭一次。
 ja: それからは、村のどこで火をおこしても、すぐ消えちゃうのよ。
-ko: 그날 이후로 마을에서는 불을 피워도 금세 꺼져 버려요.
+ko: 그날 이후로 마을에서는 불을 피워도 금세 꺼지고 말아요.
 = +story.ch6.opening.getInLine | Cindrake
 en: You've got a question for it? Get in line. I've got a list.
 vi: Bạn có chuyện muốn hỏi hả? Xếp hàng đi. Mình có cả một danh sách đây.
@@ -207,7 +207,7 @@ en: You said sorry eleven times.
 vi: Bạn xin lỗi tới mười một lần.
 es: Pediste perdón once veces.
 zh: 你说了十一次对不起。
-ja: 「ごめん」って、11回言ってたよ。
+ja: 「ごめん」を11回言ってたよ。
 ko: 미안하다고 열한 번 했어요.
 == After stage T1 · Eleven Sorries · Told it was brave: all tail, and once more, please
 = +story.ch6.canyon.sayItAgain | Pyranda
@@ -307,7 +307,7 @@ vi: Khỏi nhặt. Tàn lửa lúc nào cũng tắt trước khi mang được v
 es: Déjalas. Las brasas siempre se apagan antes de llegar a casa.
 zh: 别捡了。每次还没拿到家，火星就灭了。
 ja: 拾ってもむだだよ。火の粉は、家に着く前にいつも消えちゃうから。
-ko: 소용없어요. 불씨는 집에 가져가기도 전에 늘 꺼져 버려요.
+ko: 소용없어요. 불씨는 집에 가져가기도 전에 늘 꺼지고 말아요.
 = +story.ch6.canyon.likesMyTail | Pyranda
 en: …This one likes my tail.
 vi: …Cái này thích đuôi mình nè.

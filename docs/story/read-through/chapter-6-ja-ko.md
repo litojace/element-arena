@@ -62,7 +62,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Auntie Ladle | _(new)_ | それからは、村のどこで火をおこしても、すぐ消えちゃうのよ。 | _(new)_ | 그날 이후로 마을에서는 불을 피워도 금세 꺼져 버려요. |
+| Auntie Ladle | _(new)_ | それからは、村のどこで火をおこしても、すぐ消えちゃうのよ。 | _(new)_ | 그날 이후로 마을에서는 불을 피워도 금세 꺼지고 말아요. |
 | Cindrake | _(new)_ | 聞きたいこと？なら並んで。オレなんか、山ほどあるんだ。 | _(new)_ | 물어볼 게 있어요? 줄 서요. 저는 따질 게 한가득이거든요. |
 
 ### Before stage T1 · Come Down · The foot of the climb, under its old wax. "I'm going to fight the sky." lands first; the last bubble waits a beat
@@ -94,7 +94,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | 11回のごめんね | _same_ | 미안해요 열한 번 |
 | Pyranda | _same_ | 今の、勇気あった？見てた？ね？ | _same_ | 방금 저 용감했죠? 봤어요? 네? |
 | your reply | _same_ | すごく勇気あったよ。 | _same_ | 엄청 용감했어요. |
-| your reply | ごめんって、11回言ってたよ。 | 「ごめん」って、11回言ってたよ。 | _same_ | 미안하다고 열한 번 했어요. |
+| your reply | ごめんって、11回言ってたよ。 | 「ごめん」を11回言ってたよ。 | _same_ | 미안하다고 열한 번 했어요. |
 
 ### After stage T1 · Eleven Sorries · Told it was brave: all tail, and once more, please
 
@@ -147,7 +147,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _(new)_ | 拾ってもむだだよ。火の粉は、家に着く前にいつも消えちゃうから。 | _(new)_ | 소용없어요. 불씨는 집에 가져가기도 전에 늘 꺼져 버려요. |
+| Cindrake | _(new)_ | 拾ってもむだだよ。火の粉は、家に着く前にいつも消えちゃうから。 | _(new)_ | 소용없어요. 불씨는 집에 가져가기도 전에 늘 꺼지고 말아요. |
 | Pyranda | _(new)_ | …この子、わたしのしっぽが好きみたい。 | _(new)_ | …얘는 제 꼬리가 좋은가 봐요. |
 
 ### After stage T2 · One Small Light · up to keep it company
