@@ -40,7 +40,8 @@ const CAPTION_AT = 800;
  * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, tag, crest, ...rest } = actor;
+  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
+    actor;
   const { begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
   const { x, up } = wayAt(actor, Infinity);
   const { spot } = actor;
@@ -52,6 +53,7 @@ function ended(actor: ComicActor): ComicActor {
     spot: { ...spot, x: spot.x + x, bottom: spot.bottom + up },
     asleep: asleep && true,
     crest: crest && { lean: crest.lean },
+    bears: bears && {},
   };
 }
 

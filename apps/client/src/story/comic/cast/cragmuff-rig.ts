@@ -52,6 +52,18 @@ const lying = (down: number): Partial<CragmuffPose> => ({
   head: 0.12 * down,
 });
 
+/**
+ * Its forehead to the ground, holding the mountain still, `down` 0 to 1: its
+ * front legs give, its whole body leans on its horns and shakes.
+ */
+const bearing = (down: number, time: number): Partial<CragmuffPose> => ({
+  head: 0.72 * down,
+  pitch: 0.15 * down,
+  foldF: 0.45 * down,
+  brot: 0.007 * down * Math.sin(time * 34),
+  bdy: 0.7 * down * Math.sin(time * 27 + 1),
+});
+
 /** The body of a move played once, `k` through it. */
 export function cragmuffBody(
   move: AnimationState,
@@ -81,7 +93,7 @@ export async function prepareCragmuff(): Promise<RigMaker> {
     let last = 0;
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood }, x, y, now, scale, alpha) {
+      render({ order, held, mood, bears }, x, y, now, scale, alpha) {
         const time = now / 1000;
         const doing = move.at(now, held);
         // Down from the start, or lies down and gets up when told to.
@@ -123,7 +135,9 @@ export async function prepareCragmuff(): Promise<RigMaker> {
           deathAge: 0,
           pose: {
             ...lying(down * down * (3 - 2 * down)),
-            ...cragmuffBody(doing.move, doing.k),
+            ...(bears === undefined
+              ? cragmuffBody(doing.move, doing.k)
+              : bearing(bears, time)),
             ...(mood ? FACES[mood] : {}),
             ...hornLight(order.light ?? 0.5),
           },

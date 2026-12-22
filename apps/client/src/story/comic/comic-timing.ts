@@ -78,6 +78,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
@@ -113,6 +114,23 @@ export interface ActorFrame {
   asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
+  /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
+  bears?: number;
+}
+
+/** How long looking up from what it bears, or going back down, takes, ms. */
+const BOW_MS = 420;
+
+/** How far down an actor is under what it bears at `ms`, 0 (up) to 1. */
+export function bearsAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.bears) return undefined;
+  let up = 0;
+  for (const lift of a.bears.lifts ?? []) {
+    const since = (ms - lift.at) / BOW_MS,
+      left = (lift.at + lift.ms + BOW_MS - ms) / BOW_MS;
+    up = Math.max(up, Math.min(1, since, left));
+  }
+  return 1 - up * up * (3 - 2 * up);
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -238,6 +256,7 @@ export function actorFrame(
     mood: moodAt(a, ms),
     asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
+    bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =

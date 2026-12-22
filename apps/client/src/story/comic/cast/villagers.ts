@@ -28,5 +28,17 @@ export const villager = (
 export const VILLAGERS = {
   acorn: villager("Acorn", "earth", "pet-sproutling-acorn"),
   cocoa: villager("Coach Cocoa", "earth", "pet-quillpup-cocoa"),
+  prickle: villager("Sir Prickle", "earth", "pet-quillpup-knight", [
+    {
+      // Upright at its side, taller than it is.
+      picture: "prickle-spear",
+      on: "armR",
+      at: {
+        front: { x: 74, y: 8, w: 13 },
+        side: { x: 60, y: 8, w: 13 },
+        back: { x: 13, y: 8, w: 13 },
+      },
+    },
+  ]),
   plod: villager("Mayor Plod", "water", "pet-shellkin-gentleman"),
 } satisfies Record<string, Guest>;

@@ -412,6 +412,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
+          bears: f.bears,
           asleep: f.asleep,
         },
         x,
