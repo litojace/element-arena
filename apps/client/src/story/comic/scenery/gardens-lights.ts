@@ -1,0 +1,14 @@
+/**
+ * The part of the frame each group of Inkwell Gardens' lamps lights, in the
+ * frame's units, so its picture holds that and no more (memory). The
+ * painter (paint/gardens.ts) cuts the picture to it and fails if light runs
+ * past an edge; the backdrop (backdrops/gardens.ts) lays it back there.
+ */
+import type { SceneBox } from "../backdrops/backdrop";
+import { FRAME } from "./vale-frame";
+
+export const WIDE_LIGHTS = {
+  near: { x: 0, y: 268, w: FRAME.w, h: FRAME.h - 268 },
+  middle: { x: 270, y: 244, w: 3105, h: 430 },
+  far: { x: 1250, y: 240, w: 1145, h: 170 },
+} satisfies Record<string, SceneBox>;

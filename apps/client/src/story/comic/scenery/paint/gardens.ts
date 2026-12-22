@@ -10,9 +10,17 @@
  * - `gardens-wide`: the whole garden from the water, unlit;
  * - `gardens-wide-near`, `-middle`, `-last`: its lanterns by the water, half
  *   way up, at the Lantern Yard;
+ * - `gardens-copy-1` to `-13`: Inkpurr's copies on the roofs and hedges;
+ * - `gardens-boat-far`, `-near`: Tidefin's rowboat, its two sides;
  * - `-soft`: out of focus, behind a close shot.
  */
+import type { SceneBox } from "../../backdrops/backdrop";
 import { FRAME } from "../vale-frame";
+import type { Ctx } from "./brush";
+import { COPIES, copyBox, copyPicture } from "../gardens-copies";
+import { WIDE_LIGHTS } from "../gardens-lights";
+import { BOAT } from "./gardens-boat";
+import { paintCopy } from "./gardens-copies";
 import { wideFar, wideLit, wideUnlit } from "./gardens-wide";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
@@ -23,14 +31,57 @@ const whole = (paint: ScenePicture["paint"]): ScenePicture => ({
   paint,
 });
 
+/** What `paint` draws in the frame, cut to `box`. */
+const cut = (box: SceneBox, paint: ScenePicture["paint"]): ScenePicture => ({
+  w: box.w,
+  h: box.h,
+  scale: DEN_SCALE,
+  paint: (c) => {
+    c.save();
+    c.translate(-box.x, -box.y);
+    paint(c);
+    c.restore();
+    refuseCutLight(c, box);
+  },
+});
+
+/** Light that runs past its box would end in a straight line: say where. */
+function refuseCutLight(c: Ctx, box: SceneBox) {
+  const { width: w, height: h } = c.canvas;
+  const edges: [string, boolean, number, number, number, number][] = [
+    ["left", box.x > 0, 0, 0, 1, h],
+    ["right", box.x + box.w < FRAME.w, w - 1, 0, 1, h],
+    ["top", box.y > 0, 0, 0, w, 1],
+    ["bottom", box.y + box.h < FRAME.h, 0, h - 1, w, 1],
+  ];
+  for (const [side, inside, x, y, ew, eh] of edges) {
+    if (!inside) continue;
+    const { data } = c.getImageData(x, y, ew, eh);
+    for (let i = 3; i < data.length; i += 4)
+      if (data[i] > 4)
+        throw new Error(
+          `gardens: light runs past the ${side} of its box ${JSON.stringify(box)}`,
+        );
+  }
+}
+
+const copies = Object.fromEntries(
+  COPIES.map((place, i): [string, ScenePicture] => {
+    const { w, h } = copyBox(place);
+    return [copyPicture(i), { w, h, paint: paintCopy(place) }];
+  }),
+);
+
 export const GARDENS_SET = {
   id: "gardens",
   pictures: {
     "gardens-far": { ...whole(wideFar), opaque: true },
     "gardens-wide": whole(wideUnlit),
-    "gardens-wide-near": whole(wideLit("near")),
-    "gardens-wide-middle": whole(wideLit("middle")),
-    "gardens-wide-last": whole(wideLit("far")),
+    "gardens-wide-near": cut(WIDE_LIGHTS.near, wideLit("near")),
+    "gardens-wide-middle": cut(WIDE_LIGHTS.middle, wideLit("middle")),
+    "gardens-wide-last": cut(WIDE_LIGHTS.far, wideLit("far")),
+    ...copies,
+    ...BOAT,
   },
   soft: {
     "gardens-far-soft": { from: "gardens-far", blur: 14 },

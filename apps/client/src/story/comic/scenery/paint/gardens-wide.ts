@@ -142,7 +142,7 @@ function daylight(c: Ctx, lamps: Garden) {
   jetty(c);
 }
 
-const MOON_AT = { x: W * 0.375, y: H * 0.125, r: 38 };
+const MOON_AT = { x: W * 0.375, y: H * 0.19, r: 36 };
 
 /** The moon over the hill: brighter up on the crest and by the water. */
 const SCENE: NightScene<Depth | "always"> = {
@@ -200,6 +200,8 @@ export function wideUnlit(c: Ctx) {
 /** Only what the lamps of one depth add (night.ts), and their gleam on the lake. */
 export const wideLit = (depth: Depth) => (c: Ctx) => {
   const lamps = paintLamplight(c, SCENE, depth);
+  // Farther ones are hidden from the water by the quay.
+  if (depth !== "near") return;
   const lip = at(0, QUAY)[1];
   const r = rng(33);
   onWater(c, () => {
