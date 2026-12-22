@@ -37,8 +37,10 @@ export interface Seat {
   front?: boolean;
   /** Its side (default 0). */
   team?: 0 | 1;
-  /** It casts whenever the first does, at the first. */
+  /** It casts whenever the first does, at the first or at `aimsAt`. */
   casts?: boolean;
+  /** The id of the fighter it aims at, in place of the first. */
+  aimsAt?: string;
   /** The way it walks from the cast on, each from -1 to 1. */
   walk?: [number, number];
   /** Round upgrades it has taken (packages/shared RITES), by id. */
@@ -208,7 +210,9 @@ export async function seat(
           seats.forEach((s, i) => {
             const p = a.players[i],
               casts = i === 0 || s.casts,
-              aim = a.players[i ? 0 : 1];
+              aim =
+                a.players.find((q: any) => q.id === s.aimsAt) ??
+                a.players[i ? 0 : 1];
             if (!casts && !s.walk) return;
             if (casts && slot === m.ULT_SLOT) p.ult = 100;
             const [dx, dy] = s.walk ?? [0, 0];

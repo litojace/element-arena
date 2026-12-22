@@ -15,6 +15,7 @@ import {
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import { solidAt } from "../../apps/client/src/ultimate-fx/sunlink";
 
 /*
  * What an ultimate redrawn as a scene (ultimate-fx/) may never lose: the edge
@@ -197,4 +198,12 @@ describe.each(Object.entries(LOOKS))("with %s", (_look, settings) => {
     for (const spot of drawn.white)
       if (spot.alpha > 0.5) expect(spot.wide).toBeLessThanOrEqual(60);
   });
+});
+
+it("Sunlink's ribbon is half see-through all through its middle, so a fighter under it can be seen", () => {
+  for (let t = 0.2; t <= 0.84; t += 0.02)
+    expect(solidAt(t)).toBeLessThanOrEqual(0.56);
+  // Solid where it is tied: to the yuzu and to the flower.
+  expect(solidAt(0)).toBe(1);
+  expect(solidAt(1)).toBe(1);
 });

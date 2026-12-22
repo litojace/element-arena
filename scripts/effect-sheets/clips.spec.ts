@@ -50,6 +50,8 @@ const WALK = process.env.WALK?.split(",").map(Number) as
 /** Which way its target walks, the same way (Confuse turns it round). */
 const TARGET_WALK = process.env.TARGET_WALK?.split(",").map(Number) as
   [number, number] | undefined;
+/** More fighters in an ultimate's film: a JSON list of seats (stage.ts). */
+const MORE = JSON.parse(process.env.MORE ?? "[]") as Seat[];
 /** Its round upgrades, for an ultimate's wider version: "id,id". */
 const RITES = process.env.RITES?.split(",");
 
@@ -66,7 +68,7 @@ function seats(): Seat[] {
     });
     pair[1].walk = TARGET_WALK;
     if (process.env.TWO) Object.assign(pair[1], { champion: ID, casts: true });
-    return pair;
+    return [...pair, ...MORE];
   }
   const look = { [KIND]: ID };
   return ["0,0", ...BESIDE].map((spot, i) => {
