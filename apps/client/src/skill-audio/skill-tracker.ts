@@ -1,6 +1,7 @@
 import {
   CHARACTERS,
   seedStage,
+  turretShot,
   type Fighter,
   type GameEvent,
   type Snapshot,
@@ -63,6 +64,8 @@ interface Use {
   zones: Map<number, ZoneSeen>;
   /** A boomerang on its way back. */
   back?: boolean;
+  /** Bounces off walls it has left (Shell Ricochet). */
+  bounces?: number;
 }
 
 /** A piece gone this close to its `until` ended by itself (s): two ticks. */
@@ -71,6 +74,13 @@ const ON_TIME = 0.07;
 const BOLT_LINGERS = 0.05;
 /** A shot burnt by a curtain ends this close to its line (px). */
 const CURTAIN_REACH = 34;
+/** Whose shot it is, by the shot's own ability: a turret's skill. */
+const TURRETS = new Map(
+  Object.values(CHARACTERS)
+    .flatMap((c) => c.skills)
+    .filter((a) => a.turret)
+    .map((a) => [turretShot(a).id, a.id]),
+);
 
 /** One fighter's use of one skill, and its bed. */
 export const keyOf = (owner: string, ability: string) => `${owner}:${ability}`;
@@ -117,6 +127,8 @@ export class SkillTracker {
   private uses = new Map<string, Use>();
   private moves = new Map<string, Use>();
   private held = new Map<string, Use>();
+  /** Shots in the air that a turret fired (Haunted Lantern). */
+  private turretShots = new Set<number>();
   /** Who is winding up what. */
   private windUps = new Map<string, string>();
   /** `kitOf`: an ability's sound parts, or nothing if it has none. */
@@ -126,6 +138,7 @@ export class SkillTracker {
     this.uses.clear();
     this.moves.clear();
     this.held.clear();
+    this.turretShots.clear();
     this.windUps.clear();
   }
 
@@ -156,6 +169,7 @@ export class SkillTracker {
     this.followZones(next, fighters, moment);
     this.followMoves(next, fighters, moment);
     this.followHeld(next, moment);
+    this.followTurrets(next, moment);
     return moment;
   }
 
@@ -169,6 +183,8 @@ export class SkillTracker {
     const ability = event.abilityId,
       // A hit names its dealer as the source.
       owner = event.kind === "hit" ? event.source : event.owner;
+    if (event.kind === "hit" && event.target && !event.miss)
+      this.onGuard(event.target, event, moment);
     if (!ability || !owner) return;
     const cue = (part: SkillCue["part"], by = owner, of = ability) =>
       moment.cues.push({
@@ -212,8 +228,13 @@ export class SkillTracker {
           until: MOVES[by](fighter),
           strikes: 0,
           zones: new Map(),
+          bounces: fighter.ricochet?.left,
         });
     } else if (event.kind === "hit" && kit.shots?.hit && !event.miss) {
+      // Hurt by its going off: that is the burst's sound (Leaf Storm).
+      const goesOff = (e: GameEvent) =>
+        e.kind === "burst" && e.owner === owner && e.abilityId === ability;
+      if (kit.shots.burst && fresh.some(goesOff)) return;
       cue("hit");
       // A link's drains are counted, so each can step up from the last.
       const held = this.held.get(keyOf(owner, ability));
@@ -223,6 +244,23 @@ export class SkillTracker {
       // A seed bursts at the stage it had grown to.
       moment.cues.at(-1)!.nth = this.stageAt(owner, ability, event);
     }
+  }
+  /** Somebody is hit: what they hold up against it answers. */
+  private onGuard(
+    target: string,
+    at: { x: number; y: number },
+    moment: SkillMoment,
+  ) {
+    for (const { ability, owner } of this.held.values())
+      if (owner === target && this.kitOf(ability)?.shots?.guard)
+        moment.cues.push({
+          part: "guard",
+          ability,
+          owner,
+          x: at.x,
+          y: at.y,
+          nth: 0,
+        });
   }
   /** The stage of the seed that stood where it went off. */
   private stageAt(
@@ -360,6 +398,10 @@ export class SkillTracker {
         move.x = p.x;
         move.y = p.y;
         move.until = until;
+        const left = p.ricochet?.left;
+        if (left !== undefined && left < (move.bounces ?? left))
+          moment.cues.push({ part: "bounce", ...placeOf(move), nth: 0 });
+        move.bounces = left;
         moment.beds.push(bedOf(key, move));
         continue;
       }
@@ -398,12 +440,34 @@ export class SkillTracker {
         }
       });
   }
+  /** A turret's shot: it sounds where the turret stands, as it leaves. */
+  private followTurrets(next: Snapshot, moment: SkillMoment) {
+    const flying = new Set<number>();
+    for (const shot of next.projectiles) {
+      const ability = TURRETS.get(shot.ability.id);
+      if (!ability || !this.kitOf(ability)?.shots?.fire) continue;
+      flying.add(shot.id);
+      if (!this.turretShots.has(shot.id))
+        moment.cues.push({
+          part: "fire",
+          ...placeOf({ ability, owner: shot.owner, x: shot.x, y: shot.y }),
+          nth: 0,
+        });
+    }
+    this.turretShots = flying;
+  }
   private end(use: Use, moment: SkillMoment) {
-    if (!this.kitOf(use.ability)?.end) return;
-    const { ability, owner, x, y } = use;
-    moment.cues.push({ part: "end", ability, owner, x, y, nth: 0 });
+    if (this.kitOf(use.ability)?.end)
+      moment.cues.push({ part: "end", ...placeOf(use), nth: 0 });
   }
 }
+/** Whose it is, and where. */
+const placeOf = ({
+  ability,
+  owner,
+  x,
+  y,
+}: Pick<Use, "ability" | "owner" | "x" | "y">) => ({ ability, owner, x, y });
 const bedOf = (key: string, use: Use): SkillBed => ({
   key,
   ability: use.ability,

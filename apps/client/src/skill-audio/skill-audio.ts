@@ -284,7 +284,7 @@ export class SkillAudio {
     const buffer = champion && this.sheets.ready(champion);
     if (!champion || !buffer) return undefined;
     const clips: Readonly<Record<string, Clip>> =
-      CHAMPION_SOUNDS[champion]!.sheet.clips;
+      CHAMPION_SOUNDS[champion].sheet.clips;
     return { buffer, clips };
   }
   private hold(

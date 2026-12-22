@@ -8,13 +8,11 @@ All times are seconds after the tick that acts on the press; the game runs 30 ti
 - **Fires**: each shot, landing, pulse or burst after the cast. Two runs, one with an enemy where the skill reaches and one with nobody near, tell what happens always and what only on an enemy.
 - **Lasts**: each piece of the skill's state, from when to when.
 - **Cut short**: what a knockout or a stun of the caster 0.75 s after the press does to a skill that is still going.
-- **Sounds today (yours)**: what `battle-sounds.ts` plays for the caster, start to end. Everyone else hears the cast at 42% or less and none of the bursts. The hit sound on whoever is struck is left out: it is the same for every skill of an element.
+- **Sounds today (yours)**: what `battle-sounds.ts` plays for the caster, start to end, while a champion's recordings aren't there. Everyone else hears the cast at 42% or less and none of the bursts. The hit sound on whoever is struck is left out: it is the same for every skill of an element.
 
 **The round's end cuts everything**: `endRound` leaves the zones and shots in the snapshot, frozen, until the next round clears them, so a sound that follows them has to stop when the phase leaves "playing".
 
 **What sends no event.** A zone's landing or pulse (Chestnut Mortar's, every coal, a thunderbolt) sends an event only when it hits somebody. The client still knows: every snapshot (30 a second) carries each zone's `nextTick`, which moves on when the zone strikes, and its `until`. So do a wind-up (`charge`), a glide (`jumpUntil`), a breath (`channel`), a link (`tether`) and the statuses. Nothing needs adding to the server or `packages/shared`.
-
-**Sound ideas**: under each champion not recorded yet, what its parts could be (`scripts/skill-sfx/sound-ideas.ts`): a plan for the owner to weigh, nothing made or heard yet. The recordings are the pages at the end; what no page has is synthesized.
 
 ## Voltkit
 
@@ -62,13 +60,7 @@ Recorded: `apps/client/src/skill-audio/kits/tidefin.ts`.
 | Facet Guard<br>`facet-guard`   | counter    | 0    | –                                                | dash 0–0.27; counter 0–1.6                  | knocked out: goes on; stunned: goes on | cast 0–0.56          | lasts to 1.6, its sound ends at 0.56                        |
 | Crystal Cage<br>`crystal-cage` | cage       | 0.4  | 1 × on an enemy in it: 0.4                       | wind-up 0–0.4; zone 0.4–2.93; cage 0.4–2.93 | knocked out: goes on; stunned: goes on | cast 0.4–1.65        | wind-up silent 0–0.4; lasts to 2.93, its sound ends at 1.65 |
 
-| Skill        | Sound idea                                                                                                                                  | Recordings      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Prism Jab    | Crystal: a knuckle knocks on glass. Three takes.                                                                                            | sfx             |
-| Prism Shot   | Crystal: a struck shard rings and flies off, thinning as it goes.                                                                           | sfx, bells      |
-| Shatter Paw  | A heavy paw on crystal: thud and crack together, shards tinkling down.                                                                      | breaking, sfx2  |
-| Facet Guard  | Facets: a vault, then "shing"; a calm glass hum holds as long as the guard; the gong's fifth answers a hit it turns; it folds with a click. | sfx, bells, rpg |
-| Crystal Cage | Temple gong: crystals creak up while it winds up; the gong and a snap shut; a low ring holds with the cage; it breaks into shards.          | sfx, breaking   |
+Recorded: `apps/client/src/skill-audio/kits/auralynx.ts`.
 
 ## Lumoth
 
@@ -80,13 +72,7 @@ Recorded: `apps/client/src/skill-audio/kits/tidefin.ts`.
 | Kindle<br>`kindle`               | buff       | 0    | –                                                 | empower 0–5.03                 | knocked out: goes on; stunned: goes on | cast 0–0.63                     | lasts to 5.03, its sound ends at 0.63                                                                                |
 | Radiant Flare<br>`radiant-flare` | lure       | 0.37 | 1 × at 2.37                                       | wind-up 0–0.37; zone 0.37–2.37 | knocked out: goes on; stunned: goes on | cast 0.37–1.84, burst 2.37–2.52 | wind-up silent 0–0.37; lasts to 2.37, its sound ends at 1.84; 1 play the element's generic burst; others' are silent |
 
-| Skill         | Sound idea                                                                                                                                           | Recordings          |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Glint         | Glitter: one small star twinkles. Three takes.                                                                                                       | bells               |
-| Wing Dust     | Soft wings: one flap, then a sparkle for each of the motes, climbing.                                                                                | wings, bells        |
-| Eyespot Flash | Light: a flutter snaps open, "pwing!", and a quick shimmer.                                                                                          | wings, theremin     |
-| Kindle        | Warm light: the wings speed up and the motif lights; a faint warm flutter holds while it is lit; it dims with one falling twinkle.                   | wings, bells        |
-| Radiant Flare | A lamp: a flutter while it winds up; a glow opens; a pulsing hum holds and quickens towards the flash; a bright bloom with the motif, dust settling. | wings, bells, bangs |
+Recorded: `apps/client/src/skill-audio/kits/lumoth.ts`.
 
 ## Mystowl
 
@@ -98,31 +84,19 @@ Recorded: `apps/client/src/skill-audio/kits/tidefin.ts`.
 | Wing Cloak<br>`wing-cloak`       | barrier    | 0    | –                                              | shield 0–3.03               | knocked out: goes on; stunned: goes on | cast 0–0.6               | lasts to 3.03, its sound ends at 0.6                                        |
 | Mind Maze<br>`mind-maze`         | zone       | 0.2  | 1 × at 0.57                                    | wind-up 0–0.2; zone 0.2–0.9 | –                                      | cast 0.2–1.3             | wind-up silent 0–0.2; 1 of 1 later strikes have no sound of the skill's own |
 
-| Skill         | Sound idea                                                                                                                    | Recordings            |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Mind Dart     | Mind: a soft warble, a small ripple in the air. Three takes.                                                                  | theremin              |
-| Third-Eye Ray | Mind: the eye blinks open with a click, and a held eerie fifth bends away.                                                    | theremin, woodMetal   |
-| Hush          | Breath: a push of air, then "shhh" closing down to quiet.                                                                     | creatures, swishes    |
-| Wing Cloak    | Big soft wings: two flaps fold shut; a glassy hum holds with the shield; a tap when it stops a hit; one flap opens it.        | wings, sfx            |
-| Mind Maze     | Hoots and mind: a breath in while it winds up; two hoots and two chords swirling apart; they snap together as the maze shuts. | ghostBreath, theremin |
+Recorded: `apps/client/src/skill-audio/kits/mystowl.ts`.
 
 ## Terradon
 
-| Skill                              | Kind  | Cast | Fires                        | Lasts                      | Cut short                              | Sounds today (yours)        | Where they disagree                                                                          |
-| ---------------------------------- | ----- | ---- | ---------------------------- | -------------------------- | -------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
-| Boulder Swipe<br>`boulder-swipe`   | melee | 0    | 1 × on an enemy in it: 0     | instant                    | –                                      | cast 0–0.12                 | fits                                                                                         |
-| Shell Ricochet<br>`shell-ricochet` | surf  | 0    | 1 × on an enemy in it: 0.23  | dash 0–0.7; brace 0–0.7    | –                                      | cast 0–0.4                  | lasts to 0.7, its sound ends at 0.4; 1 of 1 later strikes have no sound of the skill's own   |
-| Shell Up<br>`shell-up`             | rest  | 0    | 1 × at 1.5                   | shell 0–1.5                | knocked out: goes on; stunned: goes on | cast 0–0.53, burst 1.5–1.65 | lasts to 1.5, its sound ends at 0.53; 1 play the element's generic burst; others' are silent |
-| Aftershock<br>`aftershock`         | zone  | 0    | 5 × at 0.53, 1, 1.5, 2, 2.53 | zone 0–3.03                | knocked out: goes on; stunned: goes on | cast 0–0.6                  | lasts to 3.03, its sound ends at 0.6; 5 of 5 later strikes have no sound of the skill's own  |
-| Mountain Wake<br>`mountain-wake`   | buff  | 0    | –                            | giant 0–4.03; brace 0–4.03 | knocked out: goes on; stunned: goes on | cast 0–1.25                 | lasts to 4.03, its sound ends at 1.25                                                        |
+| Skill                              | Kind  | Cast | Fires                              | Lasts                      | Cut short                              | Sounds today (yours)        | Where they disagree                                                                          |
+| ---------------------------------- | ----- | ---- | ---------------------------------- | -------------------------- | -------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
+| Boulder Swipe<br>`boulder-swipe`   | melee | 0    | 1 × on an enemy in it: 0           | instant                    | –                                      | cast 0–0.12                 | fits                                                                                         |
+| Shell Ricochet<br>`shell-ricochet` | surf  | 0    | 1 × on an enemy in it: 0.23        | dash 0–0.7; brace 0–0.7    | –                                      | cast 0–0.4                  | lasts to 0.7, its sound ends at 0.4; 1 of 1 later strikes have no sound of the skill's own   |
+| Shell Up<br>`shell-up`             | rest  | 0    | 1 × at 1.5                         | shell 0–1.5                | knocked out: goes on; stunned: goes on | cast 0–0.53, burst 1.5–1.65 | lasts to 1.5, its sound ends at 0.53; 1 play the element's generic burst; others' are silent |
+| Aftershock<br>`aftershock`         | zone  | 0    | 6 × at 0.53, 1, 1.5, 2, 2.53, 3.03 | zone 0–3.03                | knocked out: goes on; stunned: goes on | cast 0–0.6                  | lasts to 3.03, its sound ends at 0.6; 6 of 6 later strikes have no sound of the skill's own  |
+| Mountain Wake<br>`mountain-wake`   | buff  | 0    | 1 × on an enemy in it: 0           | giant 0–4.03; brace 0–4.03 | knocked out: goes on; stunned: goes on | cast 0–1.25                 | lasts to 4.03, its sound ends at 1.25                                                        |
 
-| Skill          | Sound idea                                                                                                                                   | Recordings                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Boulder Swipe  | Rock: a dull thud and a pinch of gravel. Three takes.                                                                                        | breaking, rpg                  |
-| Shell Ricochet | Shell: "tok", then stone rolling for as long as it slides; a second "tok" and a grunt of rock on a hit.                                      | breaking, woodMetal            |
-| Shell Up       | Shell: a snug "clunk"; a sleepy snore holds while it is tucked in; "tok" and a dusty puff as it bursts out.                                  | creatures, woodMetal, breaking |
-| Aftershock     | Ground: a crack on the press; a low grumble holds; each shock is a thud with stones hopping; pebbles settle.                                 | earth, breaking, rumble        |
-| Mountain Wake  | A mountain: a yawn, then "bom-bom" and a roar of rock; a slow stone breath holds while it is huge; it sits down with a long sigh and gravel. | creatures, earth, rumble       |
+Recorded: `apps/client/src/skill-audio/kits/terradon.ts`.
 
 ## Duskveil
 
@@ -134,13 +108,7 @@ Recorded: `apps/client/src/skill-audio/kits/tidefin.ts`.
 | Haunted Lantern<br>`haunted-lantern` | zone       | 0    | 3 × at 0.4, 1.7, 3.03                             | zone 0–4.03                  | knocked out: goes on; stunned: goes on | cast 0–0.68          | lasts to 4.03, its sound ends at 0.68; 3 of 3 later strikes have no sound of the skill's own                       |
 | Wraith Hunt<br>`wraith-hunt`         | hunt       | 0.3  | 6 × at 0.6, 1.1, 1.6, 2.1, 2.63, 3.13             | wind-up 0–0.3; zone 0.3–3.33 | knocked out: ends it; stunned: goes on | cast 0.3–1.55        | wind-up silent 0–0.3; lasts to 3.33, its sound ends at 1.55; 6 of 6 later strikes have no sound of the skill's own |
 
-| Skill           | Sound idea                                                                                                                                                 | Recordings                      |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Lantern Wisp    | Ghost: a small puff with an airy tail. Three takes.                                                                                                        | ghostBreath, flame              |
-| Shade Crawl     | Shadow: a whisper slithers out and a soft snap closes it.                                                                                                  | ghostBreath, swishes            |
-| Ghostfire       | Ghost flames: three little flickers one after another, each a step higher.                                                                                 | flame, ghostBreath              |
-| Haunted Lantern | An old lantern: it creaks onto its hook; a faint flame holds; each pulse is a clink and a ghost's "oo"; the flame is blown out.                            | woodMetal, fire, rpg            |
-| Wraith Hunt     | A sweet wraith: a cold breath while it winds up; "oo-OO"; an airy moan holds and follows it round the court; a swipe on each strike; it fades with a sigh. | ghostBreath, creatures, swishes |
+Recorded: `apps/client/src/skill-audio/kits/duskveil.ts`.
 
 ## Coilemur
 
@@ -188,13 +156,7 @@ Recorded: `apps/client/src/skill-audio/kits/glacelle.ts`.
 | Halcyon Rewind<br>`halcyon-rewind` | rewind     | 0    | 1 × at 0                                         | instant       | –         | cast 0–0.5, burst 0–0.15 | fits                 |
 | Skyline Lance<br>`skyline-lance`   | beam       | 0.6  | 1 × on an enemy in it: 0.6                       | wind-up 0–0.6 | –         | cast 0.6–1.9             | wind-up silent 0–0.6 |
 
-| Skill          | Sound idea                                                                                                                         | Recordings         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| Aura Quill     | A feather: a thin whistle past the ear. Three takes.                                                                               | swishes            |
-| Pinning Quill  | A heavy quill: "thwip", then a woody "thwack" and a ringing leash where it pins someone.                                           | swishes, woodMetal |
-| Focus Shot     | Crystal and light: a tone narrows while she aims; a crack and a zing; the wind-up is cut off if she is stopped.                    | sfx, bangs         |
-| Halcyon Rewind | Time: a shimmer played backwards, then "kee-kee" where she lands.                                                                  | bells, swishes     |
-| Skyline Lance  | "Kee-kee": a tone draws tight for the whole wind-up, then a pause of nothing, and a piercing crack that rolls away over the court. | birds, bangs, sfx  |
+Recorded: `apps/client/src/skill-audio/kits/halcyra.ts`.
 
 ## Sunbara
 
@@ -254,13 +216,7 @@ Recorded: `apps/client/src/skill-audio/kits/shadopus.ts`.
 | Tunnel<br>`tunnel`                 | tunnel   | 0    | 1 × at 1                                          | underground 0–1             | knocked out: ends it; stunned: ends it          | cast 0–0.45, burst 1–1.15   | lasts to 1, its sound ends at 0.45; 1 play the element's generic burst; others' are silent                                                          |
 | Leaf Storm<br>`leaf-storm`         | cyclone  | 0    | 1 × at 2.53; 3 × on an enemy in it: 0, 0.37, 0.77 | blades 0–2.53; brace 0–2.53 | knocked out: only brace stays; stunned: goes on | cast 0–1.2, burst 2.53–2.68 | lasts to 2.53, its sound ends at 1.2; 2 of 3 later strikes have no sound of the skill's own; 1 play the element's generic burst; others' are silent |
 
-| Skill          | Sound idea                                                                                                                                            | Recordings             |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| Scale Swipe    | Leaves and wood: a rustly swipe and a knock of scales. Three takes.                                                                                   | rustles, woodMetal     |
-| Tongue Grapple | Tongue: a sticky "thwip!", and a zip as long as the pull.                                                                                             | water, swishes         |
-| Scale Shrapnel | Scales: the motif's two knocks, then one burst of wood chips for all twelve, spraying to both sides.                                                  | woodMetal, swishes     |
-| Tunnel         | Dirt: a dive; muffled digging holds while it is under; it bursts up in soil and leaves.                                                               | rpg, rustles, breaking |
-| Leaf Storm     | A whirl of leaves: the motif and a rush; the whirl holds and turns with the blades; a slice of leaves on each hit; one last big gust throws them out. | rustles, wind, swishes |
+Recorded: `apps/client/src/skill-audio/kits/pangrove.ts`.
 
 ## Mossloth
 
@@ -273,30 +229,3 @@ Recorded: `apps/client/src/skill-audio/kits/shadopus.ts`.
 | Overgrowth<br>`overgrowth` | garden     | 0.3  | 6 × at 0.6, 1.1, 1.6, 2.1, 2.63, 2.8                                                               | wind-up 0–0.3; zone 0.3–2.8 | knocked out: goes on; stunned: goes on | cast 0.3–1.55, burst 2.8–2.95 | wind-up silent 0–0.3; lasts to 2.8, its sound ends at 1.55; 5 of 6 later strikes have no sound of the skill's own; 1 play the element's generic burst; others' are silent |
 
 Recorded: `apps/client/src/skill-audio/kits/mossloth.ts`.
-
-## The recordings the ideas would use
-
-OpenGameArt pages whose only licence is CC0 1.0, read on 22 Dec 2026.
-
-| Name        | Page                                                              | Author            |
-| ----------- | ----------------------------------------------------------------- | ----------------- |
-| bangs       | <https://opengameart.org/content/25-cc0-bang-firework-sfx>        | rubberduck        |
-| bells       | <https://opengameart.org/content/bell-dingschimes>                | PWL               |
-| birds       | <https://opengameart.org/content/ambient-bird-sounds>             | isaiah658         |
-| breaking    | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx> | rubberduck        |
-| creatures   | <https://opengameart.org/content/80-cc0-creature-sfx>             | rubberduck        |
-| earth       | <https://opengameart.org/content/earth-element-magic-spell>       | qubodup           |
-| fire        | <https://opengameart.org/content/fire-crackling>                  | AntumDeluge       |
-| flame       | <https://opengameart.org/content/catching-fire>                   | themightyglider   |
-| ghostBreath | <https://opengameart.org/content/ghost-breath>                    | qubodup           |
-| rpg         | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | rubberduck        |
-| rumble      | <https://opengameart.org/content/muffled-distant-explosion>       | NenadSimic        |
-| rustles     | <https://opengameart.org/content/20-rustles-dry-leaves>           | qubodup           |
-| sfx         | <https://opengameart.org/content/100-cc0-sfx>                     | rubberduck        |
-| sfx2        | <https://opengameart.org/content/100-cc0-sfx-2>                   | rubberduck        |
-| swishes     | <https://opengameart.org/content/swishes-sound-pack>              | artisticdude      |
-| theremin    | <https://opengameart.org/content/theremin-sci-fi-sparkles>        | Zane Little Music |
-| water       | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>   | rubberduck        |
-| wind        | <https://opengameart.org/content/wind-whoosh-loop>                | SketchMan3        |
-| wings       | <https://opengameart.org/content/dragon-flap-0>                   | VishwaJai         |
-| woodMetal   | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>      | rubberduck        |

@@ -161,7 +161,7 @@ const yoursAlone = (s: Snapshot): Snapshot => ({
 
 /** The clip that starts here in its champion's sheet. */
 function clipAt(champion: CharacterId, at: number) {
-  const { clips } = CHAMPION_SOUNDS[champion]!.sheet;
+  const { clips } = CHAMPION_SOUNDS[champion].sheet;
   const found = Object.keys(clips).find((c) => clips[c].at === at);
   if (!found) throw new Error(`offline-game: no ${champion} clip at ${at} s`);
   return found;

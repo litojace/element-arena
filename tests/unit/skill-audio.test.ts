@@ -263,7 +263,7 @@ describe("your own cast", () => {
   });
   it("a chain's strikes each have their own sound, on the press", async () => {
     const { audio, played } = await skillAudio(["astrabun"]);
-    const { clips } = CHAMPION_SOUNDS.astrabun!.sheet;
+    const { clips } = CHAMPION_SOUNDS.astrabun.sheet;
     const chain = snapshots("astrabun", 1);
     let strikes = 0;
     for (const { s, at } of chain) {
@@ -333,7 +333,7 @@ describe("a skill's level", () => {
   it("is its kit's once a centred stereo panner has taken its 3 dB", async () => {
     const { audio, played } = await skillAudio(["voltkit"]);
     audio.press("static-lance", "me");
-    const { sheet, skills } = CHAMPION_SOUNDS.voltkit!;
+    const { sheet, skills } = CHAMPION_SOUNDS.voltkit;
     const out = played[0].gain * Math.SQRT1_2;
     expect(20 * Math.log10(out) + sheet.clips.lance.db).toBeCloseTo(
       skills["static-lance"].cast.db,
@@ -486,7 +486,9 @@ describe("the sheets in memory", () => {
     decodeAudioData: (_: ArrayBuffer, done: (b: AudioBuffer) => void) =>
       done(buffer(10)),
   } as unknown as BaseAudioContext;
-  const soundsOf = (c: CharacterId) => CHAMPION_SOUNDS[c];
+  /** (Terradon stands for a champion without recordings.) */
+  const soundsOf = (c: CharacterId) =>
+    c === "terradon" ? undefined : CHAMPION_SOUNDS[c];
 
   it("are the match's champions' only", async () => {
     const asked: string[] = [];
@@ -499,7 +501,7 @@ describe("the sheets in memory", () => {
     await vi.waitFor(() =>
       expect(sheets.settled(["voltkit", "pyranda", "terradon"])).toBe(true),
     );
-    // Terradon has no recorded sounds yet: nothing to ask for.
+    // Without recordings there is nothing to ask for.
     expect(asked).toHaveLength(2);
     expect(sheets.bytes).toBe(2 * 10 * 32000 * 4);
     sheets.want(context, ["pyranda", "mossloth"]);

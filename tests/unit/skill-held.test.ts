@@ -57,6 +57,13 @@ const CLAMP: [CharacterId, Press, HeldBy] = ["coilemur", 1, "clamp"];
 const GRAB: [CharacterId, Press, HeldBy] = ["shadopus", 3, "grab"];
 const BRACE: [CharacterId, Press, HeldBy] = ["wombolder", 2, "brace"];
 const STEALTH: [CharacterId, Press, HeldBy] = ["shadopus", 2, "stealth"];
+const COUNTER: [CharacterId, Press, HeldBy] = ["auralynx", 2, "counter"];
+const SHIELD: [CharacterId, Press, HeldBy] = ["mystowl", 2, "shield"];
+const EMPOWER: [CharacterId, Press, HeldBy] = ["lumoth", 2, "empower"];
+const SHELL: [CharacterId, Press, HeldBy] = ["terradon", 1, "shell"];
+const GIANT: [CharacterId, Press, HeldBy] = ["terradon", 3, "giant"];
+const BURROW: [CharacterId, Press, HeldBy] = ["pangrove", 2, "burrow"];
+const CYCLONE: [CharacterId, Press, HeldBy] = ["pangrove", 3, "cyclone"];
 const BOOMERANG: [CharacterId, Press, HeldBy] = ["wombolder", 1, "boomerang"];
 
 describe("a skill held in a fighter's state", () => {
@@ -67,6 +74,13 @@ describe("a skill held in a fighter's state", () => {
     ["clamp", CLAMP],
     ["brace", BRACE],
     ["stealth", STEALTH],
+    ["counter", COUNTER],
+    ["shield", SHIELD],
+    ["empower", EMPOWER],
+    ["shell", SHELL],
+    ["giant", GIANT],
+    ["burrow", BURROW],
+    ["cyclone", CYCLONE],
   ] as const)("%s: one bed to its real end, then its close", (_, skill) => {
     const { beds, ends, from, to } = follow(skill, "hits");
     expect(from).toBe(0);
@@ -129,6 +143,33 @@ describe("a skill held in a fighter's state", () => {
       expect(to).toBeLessThan(CUT_AT + 2 * TICK);
       expect(ends).toEqual([]);
     }
+  });
+  it("a blessing's ward is nobody's Wing Cloak", () => {
+    // A Spire blessing gives the same status, and names who it is from.
+    const warded = follow(SHIELD, "alone", undefined, (s) => ({
+      ...s,
+      players: s.players.map((p) => ({
+        ...p,
+        statuses: p.statuses.map((x) => ({ ...x, by: p.id })),
+      })),
+    }));
+    expect([warded.beds, warded.ends]).toEqual([[], []]);
+  });
+  it("the blades go down with a caster who tunnels, and come back up", () => {
+    const under = (at: number) => at >= 0.5 && at < 1;
+    const { beds, ends } = follow(CYCLONE, "alone", undefined, (s, at) => ({
+      ...s,
+      players: s.players.map((p) =>
+        p.id === "me" && under(at)
+          ? { ...p, burrow: { slot: 2, until: s.time + 1, haste: 1 } }
+          : p,
+      ),
+    }));
+    expect(beds.some((b) => under(b.at))).toBe(false);
+    expect(beds.some((b) => b.at < 0.5)).toBe(true);
+    expect(beds.some((b) => b.at >= 1)).toBe(true);
+    // Going under is no end of it: only the real one is.
+    expect(ends).toHaveLength(1);
   });
   it("a clamp on somebody hidden never says where they are", () => {
     const hidden = follow(CLAMP, "hits", undefined, (s) => ({

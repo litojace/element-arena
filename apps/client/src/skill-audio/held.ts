@@ -21,7 +21,21 @@ export type HeldBy =
   /** The caster is hidden (Ink Cloud): a bed for its own player only. */
   | "stealth"
   /** A shot that comes back to its thrower (Bush Boomerang). */
-  | "boomerang";
+  | "boomerang"
+  /** The caster's guard is up (Facet Guard). */
+  | "counter"
+  /** The caster's shield is up (Wing Cloak). */
+  | "shield"
+  /** The caster burns brighter (Kindle). */
+  | "empower"
+  /** The caster is tucked in its shell (Shell Up). */
+  | "shell"
+  /** The caster is a mountain (Mountain Wake). */
+  | "giant"
+  /** The caster digs under the floor (Tunnel). */
+  | "burrow"
+  /** Blades circle the caster (Leaf Storm). */
+  | "cyclone";
 
 export interface Hold {
   x: number;
@@ -36,13 +50,15 @@ const at = ({ x, y }: { x: number; y: number }, until: number): Hold => ({
   y,
   until,
 });
+const standing = (p: Fighter) => p.hp > 0 && !p.out;
 /** A status the caster has on itself, while it stands. */
 const status =
   (kind: Fighter["statuses"][number]["kind"]): Finder =>
   (caster) => {
     // A knocked-out fighter keeps its statuses until they run out.
-    if (caster.hp <= 0 || caster.out) return undefined;
-    const own = caster.statuses.find((s) => s.kind === kind);
+    if (!standing(caster)) return undefined;
+    // One that names its giver is no skill's (a Spire blessing's shield).
+    const own = caster.statuses.find((s) => s.kind === kind && !s.by);
     return own && at(caster, own.until);
   };
 /** A boomerang this near its thrower is caught (simulation.ts, px). */
@@ -77,6 +93,20 @@ const HOLDS: Record<HeldBy, Finder> = {
     caster.grab?.skill === slot ? at(caster, caster.grab.at) : undefined,
   brace: status("brace"),
   stealth: status("stealth"),
+  counter: status("counter"),
+  shield: status("shield"),
+  empower: status("empower"),
+  shell: status("shell"),
+  giant: status("giant"),
+  burrow: (caster, slot) =>
+    standing(caster) && caster.burrow?.slot === slot
+      ? at(caster, caster.burrow.until)
+      : undefined,
+  // Its blades go down with a caster who tunnels, and come back up with it.
+  cyclone: (caster, slot) =>
+    standing(caster) && caster.cyclone?.slot === slot && !caster.burrow
+      ? at(caster, caster.cyclone.until)
+      : undefined,
   boomerang: (caster, _slot, { projectiles, time }) => {
     const shot = projectiles.find(
       (s) => s.owner === caster.id && s.ability.boomerang,

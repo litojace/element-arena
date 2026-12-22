@@ -42,7 +42,13 @@ export type ShotTrigger =
   /** A shot of it lands: on somebody, on a wall, at the end of its range. */
   | "land"
   /** A boomerang turns round. */
-  | "turn";
+  | "turn"
+  /** Its caster is hit while it is held (Facet Guard, Wing Cloak). */
+  | "guard"
+  /** Its caster bounces off a wall (Shell Ricochet). */
+  | "bounce"
+  /** What it left standing shoots (Haunted Lantern). */
+  | "fire";
 
 /** A loop held for as long as the skill lasts. */
 export interface SoundBed {
