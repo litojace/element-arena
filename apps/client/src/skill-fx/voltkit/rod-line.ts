@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Zone } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
+import { floorLane } from "../../fx-bits/floor-lane";
 import { fxFor, type Fx } from "../../fx-engine";
 import { pawToward } from "../../fx-bits/landmarks";
 import { hold } from "../../ultimate-fx/held";
@@ -11,7 +12,6 @@ import {
   boltTones,
   currentLine,
   drawCurrent,
-  drawSpurs,
 } from "../../fx-bits/current";
 import { ROD_TOP } from "./rod";
 
@@ -69,39 +69,81 @@ export function holdRodLine(scene: Phaser.Scene, line: RodLine) {
   });
 }
 
-/** The current: it crawls, and swells of it run into the rod. */
+/** World units across: the current's own body, and the light close round it. */
+const WIDE = 6.4,
+  HALO = [
+    [24, 0.16],
+    [14, 0.34],
+  ] as const;
+
+/** One current, thick and bright: it crawls, swells of it run into the rod,
+ * and it spits where it leaves the paw and where it meets the ball. */
 function current(fx: Fx, l: RodLine, from: Pt, to: Pt, alpha: number) {
   if (alpha <= 0.02) return;
   const now = fx.reduced ? 0 : fx.time,
     run = (now / 620) % 1.3;
   fx.essential(() =>
     // The floor it crosses, as wide as it hits.
-    fx.floorSolid
-      .lineStyle(l.rod.ability.rod?.width ?? 16, l.color, 0.2 * alpha)
-      .lineBetween(l.x, l.y + 12, l.rod.x, l.rod.y),
+    floorLane(
+      fx,
+      {
+        from: { x: l.x, y: l.y + 12 },
+        to: { x: l.rod.x, y: l.rod.y },
+        width: l.rod.ability.rod?.width ?? 16,
+        color: l.color,
+      },
+      0.24 * alpha,
+      alpha,
+    ),
   );
   const tones = boltTones(l.color),
     seed = l.rod.id * 5.1,
-    main = currentLine(from, to, { now, seed, step: 21, stray: 9 });
-  // A thin blue strand strays round the gold one.
-  if (fx.lavish)
-    drawCurrent(
-      fx.solid,
-      currentLine(from, to, { now, seed: seed + 50, step: 27, stray: 12 }),
-      1.6,
-      { body: ARC, lit: 0xffffff, shade: ARC },
-      0.9 * alpha,
-    );
-  drawSpurs(fx.solid, main, 11, tones, alpha);
+    main = currentLine(from, to, { now, seed, step: 21, stray: 9 }),
+    // Behind whoever crosses it, clear of every face.
+    g = fx.stand(Math.min(l.y, l.rod.y) - 2);
+  for (const [wide, light] of HALO)
+    g.lineStyle(wide, l.color, light * alpha).strokePoints(main, false);
   drawCurrent(
-    fx.solid,
+    g,
     main,
-    3.6,
-    tones,
+    WIDE,
+    { ...tones, lit: 0xffffff },
     alpha,
     (along) => 1 + 0.9 * Math.exp(-(((along - run) / 0.08) ** 2)),
   );
-  fx.glow(to.x, to.y, 15, l.color, 0.5 * alpha);
+  const way = Math.atan2(to.y - from.y, to.x - from.x);
+  spits(fx, l, "paw", from, way, alpha);
+  spits(fx, l, "ball", to, way + Math.PI, alpha);
+}
+
+/** Sparks where the current goes in or comes out, round a small white star. */
+function spits(
+  fx: Fx,
+  l: RodLine,
+  end: "paw" | "ball",
+  at: Pt,
+  into: number,
+  alpha: number,
+) {
+  fx.glow(at.x, at.y, 19, l.color, 0.6 * alpha);
+  fx.solid.fillStyle(0xffffff, alpha).fillCircle(at.x, at.y, 3.6);
+  if (alpha > 0.5 && !fx.reduced)
+    fx.trail(`rod-spit${l.rod.id}-${end}`, fx.lavish ? 0.07 : 0.16, () =>
+      fx.burst({
+        x: at.x,
+        y: at.y,
+        count: 1,
+        kind: "spark",
+        color: [l.color, 0xffffff, ARC],
+        angle: into,
+        spread: 2.2,
+        speed: [90, 210],
+        up: [30, 130],
+        life: [0.18, 0.34],
+        size: [1.2, 2],
+        grav: 900,
+      }),
+    );
 }
 
 function limp(fx: Fx, from: Pt, to: Pt, color: number, alpha: number) {

@@ -229,6 +229,15 @@ function strikes(
       g = fx.stand(floor.y + 6),
       clock = fx.reduced ? 0 : t;
     footShade(fx, floor.x, floor.y, 20, drop * alpha);
+    // The floor lights up as the point goes in.
+    fx.glow(
+      floor.x,
+      floor.y,
+      64,
+      color,
+      0.7 * smoothstep(0.5, 1, drop) * (1 - smoothstep(DROPS, 260, t)),
+      true,
+    );
     if (parts <= 0) winding(g, l, clock, false);
     lance(g, l, tones, alpha, parts * 12);
     if (parts <= 0) winding(g, l, clock, true);

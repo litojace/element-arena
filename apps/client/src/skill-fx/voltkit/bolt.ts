@@ -23,6 +23,8 @@ export interface CutBolt {
   long: number;
   /** Across; below 0 it is seen from its other side (a bolt turning over). */
   wide: number;
+  /** A white-hot heart down its middle (0..1), for one in flight. */
+  heart?: number;
 }
 
 /** A solid bolt: ink round it, the wedge under the sky lit, the other shaded. */
@@ -50,4 +52,11 @@ export function cutBolt(g: G, b: CutBolt, tones: BoltTones, alpha = 1) {
     [nose, ...under],
     true,
   );
+  if (b.heart)
+    g.fillStyle(0xffffff, b.heart * alpha).fillPoints(
+      [TAIL, ...OVER, NOSE, ...UNDER].map((p) =>
+        at({ x: p.x * 0.62, y: p.y * 0.42 }),
+      ),
+      true,
+    );
 }
