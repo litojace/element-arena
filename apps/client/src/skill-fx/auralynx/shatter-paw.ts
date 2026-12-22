@@ -95,22 +95,41 @@ function paw(
   );
 }
 
-/** The floor cracked in a star under it. */
-function cracks(g: G, at: Pt, r: number, seed: number, alpha: number) {
-  for (const [width, tone, share] of [
-    [3.2, INK, 0.75],
-    [1.1, 0xe6f4ff, 0.8],
+/** The floor cracked in a star under it, each crack thinning to a point. */
+function cracks(
+  g: G,
+  at: Pt,
+  r: number,
+  seed: number,
+  color: number,
+  alpha: number,
+) {
+  // Dark, with her light at the bottom of it.
+  for (const [half, tone] of [
+    [4.2, INK],
+    [1.7, facetTones(color, 1).lit],
   ])
     for (let i = 0; i < 8; i++) {
       const way = ((i + 0.6 * hash(seed + i)) / 8) * TAU,
         far = r * (0.62 + 0.38 * hash(seed + i * 5)),
-        spot = (k: number, off: number): Pt => ({
-          x: at.x + Math.cos(way + off) * far * k,
-          y: at.y + Math.sin(way + off) * far * k * SQ,
-        });
-      g.lineStyle(width, tone, share * alpha).strokePoints(
-        [spot(0.18, 0), spot(0.5, 0.16), spot(0.72, -0.05), spot(1, 0.07)],
-        false,
+        side = (s: number) =>
+          [
+            [0.12, 0],
+            [0.42, 0.2],
+            [0.66, -0.1],
+            [1, 0.08],
+          ].map(([k, off]) => {
+            const wide = s * half * (1 - k) ** 0.7;
+            return {
+              x: at.x + Math.cos(way + off) * far * k - Math.sin(way) * wide,
+              y:
+                at.y +
+                (Math.sin(way + off) * far * k + Math.cos(way) * wide) * SQ,
+            };
+          });
+      g.fillStyle(tone, 0.9 * alpha).fillPoints(
+        [...side(1), ...side(-1).reverse()],
+        true,
       );
     }
 }
@@ -140,6 +159,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       floor,
       62,
       seed,
+      color,
       smoothstep(0, DOWN, t) * (1 - smoothstep(0.45, 1, k)),
     );
     if (whole > 0) paw(fx.ground, place, angle, color, size, whole);
@@ -150,7 +170,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         5,
         fx.lavish ? 3 : 2,
         fx.reduced ? 26 : 56,
-        12,
+        16,
         t - BREAKS,
         LASTS - BREAKS,
         seed,
