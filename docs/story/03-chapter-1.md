@@ -542,17 +542,18 @@ VI: **Wombolder:** Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm r
 Panels 4 and 5 made one (the trim to about 14 panels, LEAD's OK, 21 Dec);
 Plan A's cave-in (the old panel 6) is cut with it, so Wombolder's plans
 are a joke said once.
+As built (22 Dec), on two pages, so its bubbles fit a phone.
 Draw: Wombolder sitting on the road, dizzy mood (stars, a grin). You
-beside it, wave pose, a paw out to help it up. Then Wombolder, up, points
-east along the road; far off, the Coliseum, small, its gates shut, dust
+stand beside it, happy. Far off, the Coliseum, small, its gates shut, dust
 hanging over it. Terradon behind them, a boulder again, eyes closed. Far:
-the Coliseum and cliffs; middle: the road; near: the hole's rim.
-Motion: 0.3 s: you play wave. 1.0 s: Wombolder's mood goes dizzy → happy.
-1.8 s: a light shake, and lettered **hmmMMmm~** rises from under the
-ground and fades. 2.6 s: Wombolder stands and points (victory, then
-idle); the camera pushes towards the Coliseum (3 s), then holds. Bubbles
-at 0.6 s, 2.8 s, 4.3 s and 5.8 s (Terradon's last, small). Sound: the flat
-hum, louder than in panel 1; wind; a distant rumble.
+the Coliseum and cliffs; middle: the road; near: the hole's rim. The
+second page is the same moment, closer: Wombolder and Terradon.
+Motion: 1.0 s: Wombolder's mood goes dizzy → happy. 1.8 s: a light shake,
+and lettered **hmmMMmm~** rises from under the ground and fades. 2.6 s:
+Wombolder gets up (victory, then idle: it doesn't point); the camera
+drifts towards the Coliseum. Bubbles at 0.6 s and 2.8 s, then on the
+second page 0.4 s and 1.9 s (Terradon's). Sound: the flat hum, louder than
+in panel 1; wind; a distant rumble.
 EN: **Wombolder:** Good tussle. Okay. Now hold still. Feel that? <br>
 **Wombolder:** The Hum's gone wonky. Old Cragmuff shut itself in the
 Coliseum. <br> **Wombolder:** It charges anyone on the road. So. Plan A. I
@@ -568,7 +569,7 @@ VI: **Wombolder:** Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì h�
 
 Draw: the Old Columns, broken columns standing against the sky. Pangrove,
 happy mood, among them. The sprout on its head is bent hard to the east,
-like a weathervane, and the camera's line follows it.
+like a weathervane, and the camera's line follows it. You stand beside it.
 Motion: camera tilts from Pangrove's face up to the sprout (1.5 s). 2.0 s:
 the sprout twitches east once more. Bubbles at 0.5 s and 2.5 s. Sound: a
 breeze through the columns.
@@ -609,9 +610,10 @@ Cocoa:** Là một trận vờn hay của ai đó, vẫn còn vang hoài.
 
 Draw: Wombolder sitting, dizzy. Terradon beside it, focus mood, eyes open
 for the first time in the chapter: the panel's light is on its eyes.
-Middle: the hollow's crystals; far: dim.
+Middle: the hollow's crystals; far: dim. Terradon's answer has a page of
+its own, close on it.
 Motion: camera pushes in slowly on Terradon (4 s). 0.5 s: Terradon's eyes
-open (focus). Bubbles at 0.8 s, 2.2 s and 3.2 s. Sound: crystals chiming
+open (focus). Bubbles at 0.8 s and 2.2 s; on the second page, 0.4 s. Sound: crystals chiming
 faintly; nothing else.
 EN: **Terradon:** Little one. You keep asking how to get past it. Ask why
 it hasn't moved. <br> **Wombolder:** …Because it's stubborn? <br>
@@ -639,8 +641,9 @@ VI: **Cragmuff:** Hừ. Đi chỗ khác. <br> **Wombolder:** Hông. <br>
 
 Draw: dust settling. Cragmuff sitting, dizzy, not meeting anyone's eye;
 its horns dimmer. Far: the north wall it braced against.
-Motion: camera holds; dust drifts down across the near layer. Bubbles at
-0.6 s, 1.8 s, 3.2 s and 4.6 s (5.5 s in all). Sound: pebbles trickling.
+Motion: camera holds; dust drifts down across the near layer. Two pages of
+two bubbles: at 0.6 s and 1.8 s, then 0.4 s and 1.8 s. Sound: pebbles
+trickling.
 The third bubble is the line the world bible chose as the story's voice
 (01-world-bible.md, "The tone is funny with heart"), which no panel used
 until the story review "The Eighth Note" (point 5).
@@ -668,9 +671,9 @@ the player's cue; here the sitting says it.
 EN: _Caption:_ Nobody said anything for a while. It was a good while.
 VI: _Chú thích:_ Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu.
 
-#### Panel 14 · close · high angle · 4 s
+#### Panel 14 · close · eye level · 4 s
 
-Draw: Cragmuff from above, looking at its own hooves, horns dim.
+Draw: Cragmuff, close, by the same wall in the same late light, horns dim.
 Wombolder's grin at the edge of the frame. No crack in the floor: the
 panel says Cragmuff isn't the cause, not where the cause is (the story
 review "The Eighth Note", point 2).
@@ -685,12 +688,12 @@ Kể hết luôn.
 #### Panel 15 · establishing · eye level · 5 s · the note
 
 Draw: morning in Pillarfoot, the square and its six stone houses, the
-Coliseum's gate open behind. Cragmuff bonks the Humming Pillar; the
-villagers come out of their doors. Far: the open gate; middle: the square;
+Coliseum's gate open behind. Cragmuff bonks the Humming Pillar; Mayor Plod
+and Acorn come walking in from the houses on the right. Far: the open gate; middle: the square;
 near: a doorframe.
 Motion: 0.5 s: Cragmuff's bonk (basic), strong shake, lettered **BONK!**
 lands; 1.0 s: out of it rings, clean and big, **DO~** (vi **ĐÔ~**), which
-holds; camera pulls out over the square (3 s) as doors open. 3.5 s: the
+holds; camera pulls out over the square (3 s). 3.5 s: the
 caption. 4.2 s: in the corner, small and cream, **mm~**. Sound: the bonk,
 then one clean bell-like note.
 EN: _Caption:_ The Vale rang true. For one night.
@@ -724,13 +727,13 @@ VI: _Chữ trên cuộn giấy:_ **THEO LỆNH HOÀNG GIA: CẤM DÂN VỜN BÉN
 <br> **Mayor Plod:** Cái giếng này khô cả trăm năm rồi mà. <br>
 **Wombolder:** …Hoàng gia là ai dị?
 
-#### Panel 17 · wide, then extreme close · eye level · 5 s
+#### Panel 17 · wide, then close · eye level · 5 s
 
 Draw: night inside the Coliseum, empty and blue, Cragmuff asleep against
-its wall. Then, in the same panel, its ear, close.
-Motion: camera holds on the wide (2 s), then pushes all the way in on
-Cragmuff's ear (2 s). 1.0 s: lettered, small and flat, rising from the
-floor: **hmmm…**. 3.5 s: the ear flicks. No bubble from Cragmuff. Sound: the
+its wall. Then, in the same panel, its face, close.
+Motion: camera pushes in on Cragmuff's sleeping face (4 s). 1.0 s:
+lettered, small and flat, rising from the floor: **hmmm…**. 3.5 s: its head
+stirs (its ears aren't parts of their own in its rig). No bubble from Cragmuff. Sound: the
 flat hum from under the floor, once; then silence.
 EN: _Caption:_ That night, the ground hummed back.
 VI: _Chú thích:_ Đêm đó, mặt đất ngân đáp lại.
@@ -751,14 +754,9 @@ music; "Đồ!" alone reads as the start of name-calling and "Đố" as a dare
 (the review's point 13). So panel 15 letters **DO~** in English and
 **ĐÔ~** in Vietnamese.
 
-**New for the rigs:** sitting (panels 4, 9, 12, 13, 14) is not a rig pose
-today (`AnimationState` has none), and the comic needs it for the
-champions and for Cragmuff: a `sit` pose, listed in 04-systems.md,
-section 4. Until it exists, those panels can't be drawn from the rig.
-Checked again on origin/main `dbd118b` (21 Dec, for the story review "The
-Eighth Note"): still missing. It is built before panel 12 ("Cragmuff
-sits down." as a picture) and the stage's last line can be drawn; it
-blocks the comic after T1, not the stages.
+**New for the rigs:** a `sit` pose (panels 4, 9, 12, 13, 14), for every
+champion and for Cragmuff. Built with the panels, on
+`claude/story-ch1-panels` (not on main yet, 22 Dec).
 
 Voice check against docs/localization.md: US English, "you", contractions;
 no chat abbreviations, no memes, no insult, nothing rude; slang at most
