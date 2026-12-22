@@ -105,17 +105,19 @@ function tricorne(
 function coat(k: Kit, cloth: string, trim: string, inner = SHIRT, extra = "") {
   const c = cx(k);
   const open = k.side ? 4 : 7;
+  // Its sleeves are the coat's, not the shirt's under it.
+  k.cloth = cloth;
   return torso(
     k,
     inner,
     k.path(
-      `M${k.L - 2} ${k.T - 2}H${c - open}L${c - open + 2} ${k.B + 6}H${k.L - 2}Z M${k.R + 2} ${k.T - 2}H${c + open}L${c + open - 2} ${k.B + 6}H${k.R + 2}Z`,
+      `M${k.L - 2} ${k.T - 2}H${c - open}L${c - open + 2} ${k.B + k.hem + 6}H${k.L - 2}Z M${k.R + 2} ${k.T - 2}H${c + open}L${c + open - 2} ${k.B + k.hem + 6}H${k.R + 2}Z`,
       cloth,
       k.ink,
       0.8,
     ) +
       k.line(
-        `M${c - open} ${k.T - 2}L${c - open + 2} ${k.B + 6}M${c + open} ${k.T - 2}L${c + open - 2} ${k.B + 6}`,
+        `M${c - open} ${k.T - 2}L${c - open + 2} ${k.B + k.hem + 6}M${c + open} ${k.T - 2}L${c + open - 2} ${k.B + k.hem + 6}`,
         trim,
         1.6,
       ) +
@@ -276,7 +278,8 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           .map((i) =>
             k.line(`M${k.C - 12} ${k.T + 8 + i * 8}H${k.C + 12}`, GOLD, 1.4),
           )
-          .join("") + k.line(`M${k.C} ${k.B - 14}V${k.B + 2}`, "#1b2440", 1.4),
+          .join("") +
+          k.line(`M${k.C} ${k.B - 14}V${k.B + k.hem + 2}`, "#1b2440", 1.4),
       );
     else {
       const c = cx(k);

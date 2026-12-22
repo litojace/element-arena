@@ -408,7 +408,7 @@ export const WA: Record<CharacterId, Design> = {
       backUnder(
         k,
         coat,
-        inazuma(k, k.B - 6, GOLD) +
+        inazuma(k, k.B + k.hem - 6, GOLD) +
           cloud(k.C, k.T + 18, 1.5, "#5a6ab8") +
           k.lume("pulse", bolt(k.C + 2, k.T + 26, 1.4), 1, "#fff36a"),
       );
@@ -419,7 +419,7 @@ export const WA: Record<CharacterId, Design> = {
           k,
           coat,
           eri(k, GOLD, "#3a4a9a") +
-            k.lume("chase", inazuma(k, k.B - 6, GOLD, 1.5), 0, "#fff36a") +
+            k.lume("chase", inazuma(k, k.B + k.hem - 6, GOLD, 1.5), 0, "#fff36a") +
             // A thunder-orb on the haori's cord, crackling.
             (k.side
               ? ""
@@ -1175,7 +1175,7 @@ export const WA: Record<CharacterId, Design> = {
       Array.from(
         { length: 7 },
         (_, i) =>
-          `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 6))} ${k.B - 12}V${k.B + 4}`,
+          `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 6))} ${k.B - 12}V${k.B + k.hem + 4}`,
       ).join(""),
       "#2a2440",
       1.2,
@@ -1184,7 +1184,7 @@ export const WA: Record<CharacterId, Design> = {
       backUnder(
         k,
         coat,
-        k.rect(k.L - 2, k.B - 12, k.R - k.L + 4, 16, 0, "#8a8aa0", "none", 0) +
+        k.rect(k.L - 2, k.B - 12, k.R - k.L + 4, 16 + k.hem, 0, "#8a8aa0", "none", 0) +
           stripes,
       );
       // The wind-up key, a gold bow on a stem, its glow pulsing.
@@ -1216,7 +1216,7 @@ export const WA: Record<CharacterId, Design> = {
             k.L - 2,
             k.B - 12,
             k.R - k.L + 4,
-            16,
+            16 + k.hem,
             0,
             "#8a8aa0",
             "none",
@@ -1287,7 +1287,7 @@ export const WA: Record<CharacterId, Design> = {
       Array.from(
         { length: 6 },
         (_, i) =>
-          `M${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.T}V${k.B + 4}`,
+          `M${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.T}V${k.B + k.hem + 4}`,
       ).join(""),
       "#d8a868",
       0.8,
@@ -1441,9 +1441,9 @@ export const WA: Record<CharacterId, Design> = {
     const top = WHITE,
       hakama = INDIGO_D;
     const hak =
-      k.rect(k.L - 2, k.B - 16, k.R - k.L + 4, 22, 0, hakama, "none", 0) +
+      k.rect(k.L - 2, k.B - 16, k.R - k.L + 4, 22 + k.hem, 0, hakama, "none", 0) +
       k.line(
-        `M${k.L + 6} ${k.B - 14}V${k.B + 4}M${k.R - 6} ${k.B - 14}V${k.B + 4}M${k.C} ${k.B - 14}V${k.B + 4}`,
+        `M${k.L + 6} ${k.B - 14}V${k.B + k.hem + 4}M${k.R - 6} ${k.B - 14}V${k.B + k.hem + 4}M${k.C} ${k.B - 14}V${k.B + k.hem + 4}`,
         "#2a3266",
         0.8,
       );

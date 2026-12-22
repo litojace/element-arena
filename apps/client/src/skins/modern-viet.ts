@@ -4,6 +4,7 @@ import { antennaLanterns, lanternThread } from "./antenna-hang";
 import {
   DESIGNS,
   aoDaiBack,
+  aoDaiFront,
   backUnder,
   onPole,
   overShoulder,
@@ -73,18 +74,6 @@ export const LOTUS_LEAF_HAT: HatOptions = {
 const collar = (k: Kit, c: number, silk: string) =>
   k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9) +
   k.line(`M${c - 7} ${k.T - 2.6}H${c + 7}`, GOLD, 0.8);
-/** The long front panel (vạt) of an áo dài, falling past the waist. */
-const panel = (k: Kit, c: number, silk: string, extra = "") =>
-  k.put(
-    "body",
-    k.path(
-      `M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`,
-      silk,
-      k.ink,
-      0.9,
-    ) + extra,
-    true,
-  );
 /** The side closure from the collar to the arm, with gold buttons. */
 const closure = (k: Kit, c: number) =>
   k.line(
@@ -268,10 +257,15 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
     if (k.back) aoDaiBack(k, silk, em(k.C, k.T + 14));
     else {
       const c = cx(k);
-      panel(k, c, silk, em(c, k.B + 4));
       k.put(
         "body",
-        torso(k, silk, closure(k, c) + em(c - 2, k.T + 14)) +
+        aoDaiFront(
+          k,
+          c,
+          silk,
+          closure(k, c) + em(c - 2, k.T + 14),
+          em(c, k.hem ? k.B : k.B + 4),
+        ) +
           collar(k, c, silk),
       );
     }
@@ -607,11 +601,11 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
     if (k.back) aoDaiBack(k, silk, clouds(k.C, k.T + 18));
     else {
       const c = cx(k);
-      panel(k, c, silk, clouds(c, k.B + 8));
       k.put(
         "body",
-        torso(
+        aoDaiFront(
           k,
+          c,
           silk,
           closure(k, c) +
             clouds(c - 3, k.T + 18) +
@@ -621,6 +615,7 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
               1,
               "#fff3c4",
             ),
+          clouds(c, k.hem ? k.B + 3 : k.B + 8),
         ) +
           collar(k, c, silk) +
           // A mooncake (bánh trung thu) tucked at the sash.

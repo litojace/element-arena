@@ -6,7 +6,7 @@ import { bodyOf, collar, furOf, headOf } from "./base";
 import { star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
-import { PLUSH_CUT } from "./garment-cut";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
@@ -178,6 +178,7 @@ export const lumothPolished: Redesign = {
   ...PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),

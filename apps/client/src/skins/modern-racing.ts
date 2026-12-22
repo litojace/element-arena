@@ -99,7 +99,8 @@ function checker(k: Kit, x0: number, x1: number, y: number, s: number) {
 function racingHelmet(k: Kit, on: FullHeadwear, r: Racer) {
   const stripe = k.side
     ? k.line(on.round(0.93, -0.72, 0.8), r.stripe, 4.6)
-    : k.line(`M${on.at(0, 0).join(" ")}L${on.at(0, 0.97).join(" ")}`, r.stripe, 5);
+    : // Its round ends stop at the rim and at the crown.
+      k.line(`M${on.at(0, 0)[0]} ${on.at(0, 0)[1] - 2.8}V${on.at(0, 1)[1] + 3.2}`, r.stripe, 5);
   const [from, to] = k.side ? [0.02, 0.87] : [-0.82, 0.82];
   const [px, py] = on.at(0.02, 0.42);
   const visor = k.back

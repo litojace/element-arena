@@ -109,8 +109,10 @@ export function fashionCut(
   id: CharacterId,
   dir: Facing,
   collection: FashionCollection,
+  long = false,
 ) {
-  const own = redesignOf(id)?.garmentCut;
+  const design = redesignOf(id);
+  const own = (long && design?.longCut) || design?.garmentCut;
   if (own) return dir === "right" ? turnedRight(own.left) : own[dir];
   const d = CUTS[id][dir === "up" ? 2 : dir === "down" ? 0 : 1];
   // Each collection supplies its own folds, lapels, obi or embroidery inside

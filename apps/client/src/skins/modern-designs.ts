@@ -20,6 +20,8 @@ export interface Kit {
   C: number;
   T: number;
   B: number;
+  /** How far a robe's hem hangs below B; 0 for all that ends at the hips. */
+  hem: number;
   W: number;
   L: number;
   R: number;
@@ -64,7 +66,7 @@ function lenses(k: Kit) {
 // ---- Shared shapes.
 export const torso = (k: Kit, color: string, extra = "") => {
   k.cloth ??= color;
-  return k.garment(k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, k.B - k.T + 6, 0, color, "none") + (k.epic ? tailorFront(k) : "") + extra);
+  return k.garment(k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, k.B + k.hem - k.T + 6, 0, color, "none") + (k.epic ? tailorFront(k) : "") + extra);
 };
 
 // ---- Epic tailoring. An Epic costume reads as cut cloth rather than a flat
@@ -155,7 +157,7 @@ const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
           sewnOnEpicBack(k, hem, extra)
       : // Cut from the champion's own back pattern (fashion-fits.ts), the
         // shape its front and profile are cut from, with the same edge.
-        k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 6 + hem, 0, color, "none") + extra);
+        k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B + k.hem - k.T + 6 + hem, 0, color, "none") + extra);
 /**
  * What a champion carries on its back, from behind (the art's "wings" part,
  * measured in final units): Terradon's shell, Wombolder's boulder, Halcyra's
@@ -188,8 +190,27 @@ export const putUnder = (k: Kit, svg: string) => {
  * front is, and the back panel (vạt sau) falling past the waist behind it,
  * the twin of the front panel. */
 export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
-  putUnder(k, k.path(`M${k.C - 8} ${k.B - 6}L${k.C + 8} ${k.B - 6}L${k.C + 7} ${k.B + 16}Q${k.C} ${k.B + 19} ${k.C - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) +
-    k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 8, 0, silk, "none") + extra));
+  putUnder(k, (k.hem ? "" : aoDaiPanel(k, k.C, silk)) +
+    k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B + k.hem - k.T + 8, 0, silk, "none") + aoDaiSlits(k) + extra));
+/** A panel that falls past the hips of a short top, in front or behind. */
+export const aoDaiPanel = (k: Kit, c: number, silk: string) =>
+  k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9);
+/** Cut to the feet, its panels are the garment itself, open up both sides. */
+const aoDaiSlits = (k: Kit) =>
+  k.hem
+    ? (k.side ? [(k.L + k.R) / 2 - k.side * 9] : [k.L + 7, k.R - 7])
+        .map((x) => k.line(`M${x} ${k.B - 5}V${k.B + k.hem}`, k.ink, 2.6) + k.line(`M${x} ${k.B - 5}V${k.B + k.hem}`, "#f2c14e", 1.2))
+        .join("")
+    : "";
+/**
+ * An áo dài's front: a top with one long panel (vạt trước) below it on a
+ * short cut, or the whole garment to the feet. `top` is sewn on the chest,
+ * `low` on the panel.
+ */
+export function aoDaiFront(k: Kit, c: number, silk: string, top: string, low = "") {
+  if (!k.hem) k.put("body", aoDaiPanel(k, c, silk) + low, true);
+  return torso(k, silk, top + (k.hem ? aoDaiSlits(k) + low : ""));
+}
 /**
  * Where a piece carried on the back rises over a shoulder (a lantern on a
  * pole, a sword's hilt, a basket, a scroll), in front and in profile: `out`
@@ -725,8 +746,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) aoDaiBack(k, silk, scales(k.C, k.T + 10));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9), true);
-        k.put("body", torso(k, silk, k.line(`M${c + 2} ${k.T + 2}Q${c + 8} ${k.T + 5} ${c + 12} ${k.T + 11}`, gold, 0.9) + scales(c - 2, k.T + 12)) + k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9));
+        k.put("body", aoDaiFront(k, c, silk, k.line(`M${c + 2} ${k.T + 2}Q${c + 8} ${k.T + 5} ${c + 12} ${k.T + 11}`, gold, 0.9) + scales(c - 2, k.T + 12)) + k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9));
       }
       // Nón lá with a lotus lamp (hoa đăng) glowing on its tip.
       const w = k.side ? 40 : 48;
@@ -747,8 +767,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) aoDaiBack(k, silk, mai(k.C - 6, k.T + 12, 2.2, 0) + mai(k.C + 6, k.T + 22, 2, 1));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + mai(c, k.B + 8, 2, 3), true);
-        k.put("body", torso(k, silk, k.line(`M${c - 12} ${k.B - 4}Q${c - 2} ${k.T + 18} ${c + 10} ${k.T + 8}`, "#7a4a24", 0.9) + mai(c - 8, k.T + 16, 2.2, 0) + mai(c + 4, k.T + 11, 2, 1) + mai(c + 9, k.T + 20, 1.8, 2)) +
+        k.put("body", aoDaiFront(k, c, silk, k.line(`M${c - 12} ${k.B - 4}Q${c - 2} ${k.T + 18} ${c + 10} ${k.T + 8}`, "#7a4a24", 0.9) + mai(c - 8, k.T + 16, 2.2, 0) + mai(c + 4, k.T + 11, 2, 1) + mai(c + 9, k.T + 20, 1.8, 2), mai(c, k.hem ? k.B + 1 : k.B + 8, 2, 3)) +
           k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9) + k.line(`M${c - 7} ${k.T - 2.6}H${c + 7}`, gold, 0.8));
       }
       // Khăn vấn: a wrapped band round the head, below the orange.

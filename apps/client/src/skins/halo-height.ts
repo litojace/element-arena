@@ -6,6 +6,7 @@ import { redesignOf } from "../champion-redesign/registry";
  * (Lumoth's cloud of fluff, Mystowl's gem), in the finished picture: higher than today's.
  */
 const CREST_TOP: Partial<Record<CharacterId, number>> = {
+  coilemur: 30,
   lumoth: 22,
   mystowl: 34,
 };

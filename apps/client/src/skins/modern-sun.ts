@@ -454,7 +454,7 @@ const pleats = (k: Kit, y0: number, color: string, n = 7) =>
   k.line(
     Array.from({ length: n }, (_, i) => {
       const x = k.L + ((i + 1) / (n + 1)) * (k.R - k.L);
-      return `M${f(x)} ${y0}L${f(x + (x - k.C) * 0.12)} ${k.B + 4}`;
+      return `M${f(x)} ${y0}L${f(x + (x - k.C) * 0.12)} ${k.B + k.hem + 4}`;
     }).join(""),
     color,
     0.6,
@@ -776,7 +776,7 @@ export const SUN: Record<CharacterId, Design> = {
       backUnder(
         k,
         robe,
-        hem(k.B - 2) +
+        hem(k.B + k.hem - 2) +
           k.lume(
             "pulse",
             emblem(k, "phoenix", k.C, k.T + 22, 7, "#ffb347"),
@@ -784,7 +784,7 @@ export const SUN: Record<CharacterId, Design> = {
             "#ffb347",
           ),
       );
-    else k.put("body", torso(k, robe, hem(k.B + 1) + belt(k, GOLD, 3)));
+    else k.put("body", torso(k, robe, hem(k.B + k.hem + 1) + belt(k, GOLD, 3)));
     collar(k, [GOLD, LAPIS, TURQ]);
     pectoral(k, "phoenix", "#ffb347");
     const y = k.ht + 20,
@@ -1004,7 +1004,7 @@ export const SUN: Record<CharacterId, Design> = {
       backUnder(
         k,
         LAPIS,
-        stars(9, k.T + 6, k.B - 2) +
+        stars(9, k.T + 6, k.B + k.hem - 2) +
           k.line(
             `M${k.C - 12} ${k.T + 12}L${k.C - 2} ${k.T + 20}L${k.C + 9} ${k.T + 14}L${k.C + 14} ${k.T + 26}`,
             GOLD_L,
@@ -1014,7 +1014,7 @@ export const SUN: Record<CharacterId, Design> = {
     else
       k.put(
         "body",
-        torso(k, LAPIS, stars(8, k.T + 12, k.B) + belt(k, GOLD, 3)),
+        torso(k, LAPIS, stars(8, k.T + 12, k.B + k.hem) + belt(k, GOLD, 3)),
       );
     collar(k, [GOLD, LAPIS_D, TURQ]);
     pectoral(k, "dial", "#fff3a8");
@@ -1129,7 +1129,7 @@ export const SUN: Record<CharacterId, Design> = {
       backUnder(
         k,
         "#f0dcb4",
-        robeStripes(k.T, k.B + 4) +
+        robeStripes(k.T, k.B + k.hem + 4) +
           k.rect(k.C - k.W - 2, k.B - 14, 2 * k.W + 4, 6, 0, TURQ, k.ink, 0.6),
       );
     else
@@ -1138,7 +1138,7 @@ export const SUN: Record<CharacterId, Design> = {
         torso(
           k,
           "#f0dcb4",
-          robeStripes(k.T + 6, k.B + 6) +
+          robeStripes(k.T + 6, k.B + k.hem + 6) +
             k.rect(k.L - 2, k.B - 14, k.R - k.L + 4, 6, 0, TURQ, k.ink, 0.6),
         ),
       );

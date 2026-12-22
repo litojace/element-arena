@@ -32,7 +32,7 @@ import {
   type Kit,
 } from "./soft";
 import { jointsOf } from "./joints";
-import { PLUSH_CUT } from "./garment-cut";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
@@ -326,6 +326,7 @@ const pyrandaIn = (b: Build): Redesign => ({
   ...PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
   draw(ctx) {

@@ -50,6 +50,7 @@ export function stageKit(
     C: (L + R) / 2,
     T,
     B,
+    hem: 0,
     W: (R - L) / 2,
     L,
     R,

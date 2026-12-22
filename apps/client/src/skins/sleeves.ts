@@ -3,6 +3,8 @@ import type { Palette } from "../creature-palette";
 import { redesignOf, type Sleeve } from "../champion-redesign/registry";
 import { mixHex } from "../champion-markings";
 import { outfitCloth, type ModernTheme } from "./modern-fashion";
+import { luminance } from "./eye-depth";
+import { rareCloth, type RareCollection } from "./rare-fashion";
 import type { SkinArt } from "./skin-art";
 
 /**
@@ -26,6 +28,35 @@ const OWN: Partial<
   "mex:coilemur": null,
 };
 
+/** Below this a cloth is dark: lines and folds no longer part its pieces. */
+const DARK = 0.13;
+/** The same hue with more light on it, never grayer. */
+const brighter = (cloth: string) =>
+  `#${[1, 3, 5]
+    .map((i) =>
+      Math.min(255, Math.round(parseInt(cloth.slice(i, i + 2), 16) * 1.3))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+/** A dark sleeve is lighter than the front it lies on, so both read. */
+const apart = (cloth: string) =>
+  luminance(cloth) < DARK ? mixHex(brighter(cloth), "#ffffff", 0.08) : cloth;
+
+/** A Rare robe's: a kimono's hang wide, the court's velvet is fitted. */
+function rareSleeve(id: CharacterId, art: SkinArt | undefined): Sleeve | null {
+  const worn = art?.accessories?.find((a) => a.startsWith("fashion-"));
+  const collection = worn?.slice("fashion-".length) as RareCollection;
+  const robe = rareCloth(collection, id);
+  return (
+    robe && {
+      cloth: apart(robe.cloth),
+      trim: robe.trim,
+      cut: collection === "moonlit-tea" ? "wide" : "fitted",
+    }
+  );
+}
+
 export function sleeveOf(
   id: CharacterId,
   art: SkinArt | undefined,
@@ -33,14 +64,14 @@ export function sleeveOf(
 ): Sleeve | null {
   if (!redesignOf(id)) return null;
   const worn = art?.accessories?.find((a) => a.startsWith("modern-"));
-  if (!worn) return null;
+  if (!worn) return rareSleeve(id, art);
   const theme = worn.slice("modern-".length) as ModernTheme;
   const own = OWN[`${theme}:${id}`];
   if (own === null) return null;
   const front = outfitCloth(theme, id, palette);
   if (!front) return null;
   return {
-    cloth: front.cloth,
+    cloth: apart(front.cloth),
     trim: front.trim ?? mixHex(front.cloth, "#ffffff", 0.3),
     cut: WIDE.has(theme) ? "wide" : "fitted",
     ...own,

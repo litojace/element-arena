@@ -82,7 +82,7 @@ const RAISED: Cuts = {
 /** One sleeve, or the same for the other arm. */
 function sewn(
   k: Kit,
-  { cloth, trim }: Sleeve,
+  { cloth, trim, piping }: Sleeve,
   cut: Cut,
   name: string,
   other = false,
@@ -97,7 +97,8 @@ function sewn(
         [0.45, cloth],
         [1, mixHex(cloth, "#000000", 0.14)],
       ]),
-      "",
+      // Clipped to the cloth: half of it shows, inside the outline.
+      piping ? line(turn(cut.cloth), piping, 5.4) : "",
       { outline: turn(cut.edge) },
     ) +
     line(other ? mirroredStrokes(cut.folds) : cut.folds, shade, 1.5, 0.7) +

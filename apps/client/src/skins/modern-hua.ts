@@ -518,7 +518,7 @@ export const HUA: Record<CharacterId, Design> = {
       backUnder(
         k,
         robe,
-        cloud(k, k.C, k.T + 16, 5, GOLD) + cloud(k, k.C - 4, k.B - 6, 4, GOLD),
+        cloud(k, k.C, k.T + 16, 5, GOLD) + cloud(k, k.C - 4, k.B + k.hem - 6, 4, GOLD),
       );
     else {
       k.put(
@@ -526,7 +526,7 @@ export const HUA: Record<CharacterId, Design> = {
         torso(
           k,
           robe,
-          mandarin(k, GOLD, GOLD) + cloud(k, k.L + 10, k.B - 6, 4, GOLD),
+          mandarin(k, GOLD, GOLD) + cloud(k, k.L + 10, k.B + k.hem - 6, 4, GOLD),
         ),
       );
       const sleeve = (x: number, s: number) =>

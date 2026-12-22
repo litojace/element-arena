@@ -6,7 +6,7 @@ import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
-import { PLUSH_CUT } from "./garment-cut";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
@@ -225,6 +225,7 @@ export const auralynxPolished: Redesign = {
   ...PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   // Its gauntlets: where a skin's cuffs go round the same wrists.
   armSeat: {
     down: { rest: [126.7, 146.2], raised: [113.8, 143.6], turn: 0 },

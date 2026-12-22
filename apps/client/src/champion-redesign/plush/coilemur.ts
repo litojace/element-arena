@@ -30,7 +30,7 @@ import {
   type Kit,
 } from "./soft";
 import { jointsOf } from "./joints";
-import { PLUSH_CUT } from "./garment-cut";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { RAISED_WRIST, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
@@ -362,6 +362,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
   ...PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
@@ -386,8 +387,13 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         { outline: edge },
       );
     const look = (x: number) => lowered(eye(x, "#ffb02e", e.w, e.h), e.dy);
-    // Its copper coils close a sleeve in a cuff's place.
-    const sleeve = ctx.sleeve && { ...ctx.sleeve, trim: null };
+    // Its copper coils close a sleeve in a cuff's place: the trim runs round
+    // the cloth instead, so that front, sleeve and coils stay apart.
+    const sleeve = ctx.sleeve && {
+      ...ctx.sleeve,
+      trim: null,
+      piping: ctx.sleeve.trim,
+    };
     const sleeves: Layers = sleeve ? restingSleeves(k, dir, sleeve) : {};
     let layers: Layers;
     if (dir === "left") {

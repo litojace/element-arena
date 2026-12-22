@@ -135,12 +135,12 @@ function git(k: Kit, band: string, ribbon: string, tails = 18) {
 }
 /** A high chima (skirt) from just under the arms: pleats to the hem. */
 const chima = (k: Kit, fill: string, y0 = k.T + 14) =>
-  k.rect(k.L - 2, y0, k.R - k.L + 4, k.B - y0 + 6, 0, fill, "none", 0) +
+  k.rect(k.L - 2, y0, k.R - k.L + 4, k.B + k.hem - y0 + 6, 0, fill, "none", 0) +
   k.line(
     Array.from(
       { length: 6 },
       (_, i) =>
-        `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 5))} ${y0 + 3}L${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.B + 4}`,
+        `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 5))} ${y0 + 3}L${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.B + k.hem + 4}`,
     ).join(""),
     "#00000033",
     0.7,
@@ -540,7 +540,7 @@ export const HAN: Record<CharacterId, Design> = {
       backUnder(
         k,
         "#2a3a8a",
-        chima(k, "#2a3a8a", k.T + 10) + cloudScroll(k, k.C, k.B - 8, 4, GOLD),
+        chima(k, "#2a3a8a", k.T + 10) + cloudScroll(k, k.C, k.B + k.hem - 8, 4, GOLD),
       );
     else
       k.put(
@@ -551,7 +551,7 @@ export const HAN: Record<CharacterId, Design> = {
           chima(k, "#2a3a8a", k.T + 12) +
             k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, 14, 0, JADE, "none", 0) +
             git(k, "#2a6a5a", RED, 14) +
-            cloudScroll(k, cx(k) + 6, k.B - 6, 4, GOLD),
+            cloudScroll(k, cx(k) + 6, k.B + k.hem - 6, 4, GOLD),
         ),
       );
     const lantern = (x: number, y: number, i: number) =>

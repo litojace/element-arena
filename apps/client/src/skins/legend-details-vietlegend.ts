@@ -1,5 +1,6 @@
 import { hatOn, onWrapBand, wrapBandLine, wrapBandPath, type HatOptions } from "./head-fit";
 import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./modern-designs";
+import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns } from "./antenna-hang";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
 import { legendDetails, lanternSpot, malletHead, type Details } from "./legend-details";
@@ -49,6 +50,25 @@ const onBand = (k: Kit, y: number, _w: number, h: number, u: number) => onWrapBa
 
 /** Coilemur's khăn xếp: a wrapped turban on the skull, a little narrower at its top. */
 const KHAN_XEP: HatOptions = { depth: 16, rise: 22, taper: 0.9, round: 7 };
+
+/**
+ * Lumoth's khăn vấn on its redesigned head: a thick roll of amber silk wound
+ * round the crown, its turns slanting, the antennae rising out of the middle.
+ */
+const woundTurban = (k: Kit) => {
+  const hat = hatOn(k, { depth: 13, rise: 17, taper: 0.94, round: 8 });
+  const turn = (u: number) => {
+    const [x0, y0] = hat.on(1, u - 0.09),
+      [x1, y1] = hat.on(hat.rise - 1.5, u + 0.09);
+    return `M${f(x0)} ${f(y0)}Q${f(x0 - 1)} ${f((y0 + y1) / 2)} ${f(x1)} ${f(y1)}`;
+  };
+  return hat.wrap(
+    k.path(hat.crown, "#d9861c", k.ink, 1.1) +
+      k.line([-0.78, -0.52, -0.26, 0, 0.26, 0.52, 0.78].map(turn).join(""), "#93520c", 1.3) +
+      k.line(hat.ring(hat.rise * 0.72, -0.86, -0.2), "#ffd98a", 1.5) +
+      k.line(hat.ring(0.8, -0.96, 0.96), GOLD_LIGHT, 1),
+  );
+};
 
 const DETAILS: Details = {
   // Trung Thu child: the star lantern's bamboo frame, its paper tassels and
@@ -220,7 +240,7 @@ const DETAILS: Details = {
       return k.line(ribs, "#7a2a14", 0.5) + k.rect(x - 3.6, ly - 8.4, 7.2, 2.4, 0.8, GOLD, GOLD_DARK, 0.4) + k.line(`M${x - 2} ${ly - 8.4}Q${x} ${ly - 12} ${x + 2} ${ly - 8.4}`, GOLD, 0.7) +
         tassel(k, x, ly + 7.6, 9, "#c8202e");
     }).join("");
-    k.put("flame", k.path(bandPath(k, y, w, h), "#e8b830", k.ink, 0.9) + turns + k.line(bandLine(k, y, w, h, 0.5, 4), "#fff0a8", 0.6) + lanterns);
+    k.put("flame", (redesignOf(k.id) ? woundTurban(k) : k.path(bandPath(k, y, w, h), "#e8b830", k.ink, 0.9) + turns + k.line(bandLine(k, y, w, h, 0.5, 4), "#fff0a8", 0.6)) + lanterns);
   },
 
   // Quan họ Kinh Bắc: the nón quai thao's rings of palm leaf and lacquered

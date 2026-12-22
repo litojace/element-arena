@@ -42,6 +42,8 @@ export interface RedesignContext {
 export interface Sleeve {
   cloth: string;
   trim: string | null;
+  /** A line of trim round the whole cloth, where no cuff closes it. */
+  piping?: string | null;
   cut: "fitted" | "wide";
 }
 /** Where a skin's piece sits on the right arm (skins/arm-seat.ts). */
@@ -106,6 +108,8 @@ export interface Redesign {
   armSeat?: Partial<Record<RedesignView, ArmSeat>>;
   /** The body's own garment pattern, where the old cut no longer fits it. */
   garmentCut?: Record<RedesignView, string>;
+  /** The same for a robe or a gown, down to the feet (skins/long-garments.ts). */
+  longCut?: Record<RedesignView, string>;
   /** How far the art reaches below the standard feet line (ground.ts). */
   groundDrop?: number;
 }

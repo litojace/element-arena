@@ -4,6 +4,11 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { luminance } from "../../apps/client/src/skins/eye-depth";
+import { cutBox } from "../../apps/client/src/skins/rare-fashion";
+import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
+import { isLong } from "../../apps/client/src/skins/long-garments";
+import { outfitCloth } from "../../apps/client/src/skins/modern-fashion";
 import { sleeveOf } from "../../apps/client/src/skins/sleeves";
 
 const worn = (
@@ -36,6 +41,20 @@ describe("a costume's sleeves", () => {
     expect(worn("coilemur", "alma-mexicana")).toBeNull();
   });
 
+  it("are lighter than a dark front they lie on", () => {
+    useRedesign("voltkit", POLISHED.voltkit!);
+    const front = outfitCloth("wa", "voltkit", creaturePalette.voltkit)!.cloth;
+    const sleeve = worn("voltkit", "wa-no-kokoro")!.cloth;
+    expect(luminance(sleeve)).toBeGreaterThan(luminance(front) * 1.4);
+  });
+
+  it("are worn with the Rare robes, not with the field jacket", () => {
+    useRedesign("pyranda", POLISHED.pyranda!);
+    expect(worn("pyranda", "moonlit-tea")?.cut).toBe("wide");
+    expect(worn("pyranda", "astral-court")?.cut).toBe("fitted");
+    expect(worn("pyranda", "wayfarer")).toBeNull();
+  });
+
   it("go up with a raised arm", () => {
     useRedesign("lumoth", POLISHED.lumoth!);
     const cloth = worn("lumoth", "hon-viet")!.cloth;
@@ -50,5 +69,19 @@ describe("a costume's sleeves", () => {
       );
       expect(draw("armR"), arms).toContain(cloth);
     }
+  });
+});
+
+describe("a robe", () => {
+  it("reaches the feet on a redesigned body, and a jacket the hips", () => {
+    const bottom = (long: boolean) =>
+      cutBox(fashionCut("voltkit", "down", "wayfarer", long)).y1;
+    expect(isLong("wa", "voltkit")).toBe(false);
+    const today = bottom(true);
+    expect(today).toBe(bottom(false));
+    useRedesign("voltkit", POLISHED.voltkit!);
+    expect(isLong("wa", "voltkit")).toBe(true);
+    expect(isLong("sun", "voltkit")).toBe(false);
+    expect(bottom(true)).toBeGreaterThan(bottom(false) + 8);
   });
 });

@@ -17,7 +17,7 @@ import { bodyOf, furOf, headOf } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
-import { PLUSH_CUT } from "./garment-cut";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 
@@ -311,6 +311,7 @@ export const voltkitPolished: Redesign = {
   ...PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   // Over its forearm, in front of the pale wing: a string of firecrackers
   // would be lost on the jacket.
   armSeat: {
