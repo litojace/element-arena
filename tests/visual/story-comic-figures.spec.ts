@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { previously } from "../../apps/client/src/story/comic/previously";
 import { openComic } from "./comic-reading";
 
 // The figures of a panel that plays, on a phone: smooth outlines (LEAD,
@@ -92,5 +93,35 @@ for (const [width, height] of [
     // Two champions, a pet and a Keeper: many parts, or nothing was read.
     expect(drawn.length).toBeGreaterThan(20);
     expect(drawn.filter((d) => d.size < LEAST)).toEqual([]);
+    await context.close();
+  });
+
+// Their stills were hidden for live figures that never came: on Low
+// graphics no panel had anyone in it, only their shadows (22 Dec).
+const MEMORY: Comic = {
+  ...SMALL,
+  id: "test.memory",
+  pages: [
+    previously(SMALL, "cast", { caption: "story.ch1.oneNight.hummedBack" }),
+  ],
+};
+for (const [name, comic, before] of [
+  ["on Low graphics", SMALL, () => localStorage.setItem("ea-graphics", "low")],
+  ["in a still of an earlier panel", MEMORY, undefined],
+] as const)
+  test(`${name} a panel's figures are its stills`, async ({ browser }) => {
+    const { context, page } = await openComic(
+      browser,
+      comic,
+      "en",
+      { width: 667, height: 375, phone: true },
+      { before },
+    );
+    await page.waitForTimeout(800);
+    await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
+    await expect(page.locator(".sc-live")).toHaveCount(0);
+    const stills = page.locator(".sc-panel.is-playing .sc-actor");
+    await expect(stills).toHaveCount(4);
+    for (const still of await stills.all()) await expect(still).toBeVisible();
     await context.close();
   });

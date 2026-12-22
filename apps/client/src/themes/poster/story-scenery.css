@@ -23,6 +23,11 @@
   object-fit: cover;
   object-position: 50% 100%;
 }
+/* A picture of part of the frame (backdrop.ts `box`): comic-backdrops.ts
+   sets its height, foot and way across, so it stays on its place. */
+:root[data-ui="poster"] .story-comic .sc-scene.is-boxed {
+  min-width: 0;
+}
 /* The sky's clouds: the top half of the frame, the same width as the rest. */
 :root[data-ui="poster"] .story-comic .sc-scene.is-top {
   top: 0;
@@ -118,6 +123,15 @@
   }
 }
 
+/* A picture that comes in at its moment (backdrop.ts `at`): a lantern
+   catches, a grin shows in the dark. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-catching {
+  animation: sc-fade var(--over, 600ms) ease-in-out var(--at) both;
+}
+
 /* ── the light a place stands in (backdrops/ `light`), thin over its cast
    too, so nobody stands in noon light at night. ── */
 :root[data-ui="poster"] .story-comic .sc-light {
@@ -134,10 +148,31 @@
 :root[data-ui="poster"] .story-comic .is-light-night .sc-light {
   background: rgba(20, 32, 84, 0.42);
 }
+/* Painted by moonlight already: only the cast is dimmed to match. A thin
+   violet over it (sepia, its hue turned to violet and everything else's
+   turned back), so white goes lilac, not gray, and a skin keeps its hues. */
+:root[data-ui="poster"] .story-comic .is-light-moon :is(.sc-actor, .sc-live) {
+  filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
+    saturate(1.4);
+}
+/* A still of an earlier panel (previously.ts): cooler, a little darker, and
+   it comes up slowly out of the dark. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-memory {
+  background: var(--ink);
+}
+:root[data-ui="poster"] .story-comic .is-memory .sc-shake {
+  filter: brightness(0.66) saturate(0.7) hue-rotate(8deg);
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-memory.is-shown
+  .sc-shake {
+  animation: sc-fade 600ms ease-in-out both;
+}
 /* The narrator's words on a dark place: cream with the ink edge. */
 :root[data-ui="poster"]
   .story-comic
-  :is(.is-light-dim, .is-light-night)
+  :is(.is-light-dim, .is-light-night, .is-light-moon, .is-black, .is-memory)
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);

@@ -23,7 +23,7 @@ const lines: Lines<typeof story> = {
 
   "story.ch1.planA.title": "A计划",
   "story.ch1.planA.feelThat": "打得过瘾。好，先别动。感觉到没？",
-  "story.ch1.planA.wonky": "大地的嗡鸣跑调了。老Cragmuff把自己关进了斗技场。",
+  "story.ch1.planA.wonky": "大地的共鸣跑调了。老Cragmuff把自己关进了斗技场。",
   "story.ch1.planA.bulldoze": "谁上路它就撞谁。所以，A计划：我来推平。",
   "story.ch1.planA.everyPlan": "……你哪次计划不是这个……",
   "story.ch1.sprout.title": "小芽",

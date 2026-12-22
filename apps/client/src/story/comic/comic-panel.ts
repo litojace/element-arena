@@ -162,6 +162,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
+  figure.classList.toggle("is-memory", !!panel.memory);
   if (light) figure.classList.add(`is-light-${light}`);
   const shake = el("div", "sc-shake");
   if (panel.shake) {
@@ -190,7 +191,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
-  if (light) shot.append(el("div", "sc-light"));
+  if (light && light !== "moon") shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.

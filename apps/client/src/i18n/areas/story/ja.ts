@@ -24,7 +24,7 @@ const lines: Lines<typeof story> = {
   "story.ch1.planA.title": "プランA",
   "story.ch1.planA.feelThat": "いい勝負だった。よし、じっとして。感じる？",
   "story.ch1.planA.wonky":
-    "大地のハミングが音痴になってる。Cragmuffは闘技場にこもった。",
+    "大地のひびきが音痴になってる。Cragmuffは闘技場にこもった。",
   "story.ch1.planA.bulldoze":
     "道に出ると誰でも突進される。だからプランA。オレが突っこむ。",
   "story.ch1.planA.everyPlan": "…おまえの作戦は、いつもそれじゃ…",
@@ -63,7 +63,7 @@ const lines: Lines<typeof story> = {
   "story.ch1.oneNight.order": "王家の命令：けんか好きは立入禁止。",
   "story.ch1.oneNight.hundredYears": "この井戸は百年、枯れていたのですが。",
   "story.ch1.oneNight.whosRoyal": "…「王家」って誰？",
-  "story.ch1.oneNight.hummedBack": "その夜、地面がハミングを返した。",
+  "story.ch1.oneNight.hummedBack": "その夜、地面がひびきを返した。",
   "story.ch1.oneNight.next": "第2章 · 潮が引くとき · 近日公開",
 
   "story.keeper.holding": "{title} · 踏ん張り中",

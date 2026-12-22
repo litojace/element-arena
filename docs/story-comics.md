@@ -61,8 +61,25 @@ Take brushes, pen and props from `brush.ts`, `palette.ts` and the Vale's
 parts (`vale-props.ts`, `vale-land.ts`, `vale-sky.ts`) by importing them.
 Changing one of those shared files changes every place that imports it, and
 the trails: they must all be painted again, so add a new function to a file
-of your own rather than an option to a shared one. `burst` and `close`
-(`backdrops/plain.ts`) are no place: any comic can use them.
+of your own rather than an option to a shared one. `burst`, `close`
+and `black` (`backdrops/plain.ts`) are no place: any comic can use them, and
+`black` has a cream caption.
+
+## "Previously"
+
+A chapter after the first opens on a still from the one before. Name the
+panel, as it stands in its own file, and give the caption and at most one
+sound:
+
+```ts
+previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+  caption: "story.ch2.previously",
+  cue: "water",
+}),
+```
+
+It is a page (`comic/previously.ts`): the panel as it ended, its bubbles,
+lettering and motion gone, cooler and a little darker, fading in.
 
 ## A new sound
 

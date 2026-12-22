@@ -19,7 +19,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           backdrop: "hollow",
           width: 1,
           ms: 4000,
-          cues: [{ at: 200, cue: "chime" }],
+          cues: [{ at: 200, cue: "crystalChime" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: -4, y: 1, zoom: 1.16 },

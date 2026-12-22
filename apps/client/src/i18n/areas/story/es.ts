@@ -27,7 +27,7 @@ const lines: Lines<typeof story> = {
   "story.ch1.planA.feelThat":
     "Buena ronda. Vale. Ahora quieto todo el mundo. ¿Lo notas?",
   "story.ch1.planA.wonky":
-    "El Zumbido desafina. El viejo Cragmuff se encerró en el Coliseo.",
+    "El Son desafina. El viejo Cragmuff se encerró en el Coliseo.",
   "story.ch1.planA.bulldoze":
     "Embiste a quien pise el camino. Así que plan A: yo arraso.",
   "story.ch1.planA.everyPlan": "…Ese ha sido siempre tu plan…",

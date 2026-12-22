@@ -92,8 +92,8 @@ export const CHAPTER_1_CUES = {
     },
   },
   // "Crystals chiming, faintly": three small notes.
-  chime: {
-    recording: "story-chime",
+  crystalChime: {
+    recording: "story-crystal-chime",
     recipe: {
       gain: fromDb(-8.5),
       layers: [

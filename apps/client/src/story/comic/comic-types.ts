@@ -194,6 +194,11 @@ export interface ComicPanel {
    * less (parallax). Still with Reduce motion.
    */
   camera?: { from: CameraShot; to: CameraShot; ms: number };
+  /**
+   * A still of a panel read before (previously.ts): cooler and a little
+   * darker than it was, fading in, its figures standing as they ended.
+   */
+  memory?: boolean;
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**

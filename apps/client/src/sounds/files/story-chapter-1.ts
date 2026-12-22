@@ -6,7 +6,7 @@ import type { SoundFile } from "./sound-file";
 import rumbleUrl from "../story-rumble.m4a";
 import humTrueUrl from "../story-hum-true.m4a";
 import whistleUrl from "../story-whistle.m4a";
-import chimeUrl from "../story-chime.m4a";
+import chimeUrl from "../story-crystal-chime.m4a";
 import snortUrl from "../story-snort.m4a";
 import settleUrl from "../story-settle.m4a";
 import pebblesUrl from "../story-pebbles.m4a";
@@ -19,7 +19,7 @@ export const STORY_CHAPTER_1_SOUNDS = {
   "story-rumble": { url: rumbleUrl, gain: 0.056 },
   "story-hum-true": { url: humTrueUrl, gain: 0.083 },
   "story-whistle": { url: whistleUrl, gain: 0.042 },
-  "story-chime": { url: chimeUrl, gain: 0.043 },
+  "story-crystal-chime": { url: chimeUrl, gain: 0.043 },
   "story-snort": { url: snortUrl, gain: 0.127 },
   "story-settle": { url: settleUrl, gain: 0.062 },
   "story-pebbles": { url: pebblesUrl, gain: 0.119 },

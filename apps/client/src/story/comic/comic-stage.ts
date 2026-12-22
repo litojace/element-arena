@@ -63,11 +63,6 @@ export class ComicStage {
   /** Painted props drawn as canvases for the panels, by picture (prop()). */
   private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
 
-  /** Whether panels play their live rigs. */
-  get live() {
-    return !!this.rigs;
-  }
-
   /** Whether the camera moves, layers slide and words ramp in. */
   get moving() {
     return !reducedMotion();
@@ -146,12 +141,14 @@ export class ComicStage {
 
   /**
    * Play `panel` (its element `node`): its live rigs over its stills.
-   * `still` (Reduce motion): poses change, nothing walks or rises.
+   * `still` (Reduce motion): poses change, nothing walks or rises. False
+   * if it plays none (Low graphics, a memory): its stills stay.
    */
-  play(panel: ComicPanel, node: HTMLElement, still: boolean) {
-    if (!this.rigs) return;
+  play(panel: ComicPanel, node: HTMLElement, still: boolean): boolean {
+    // (A memory is its stills: nobody in it breathes.)
+    if (!this.rigs || panel.memory) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
-    if (!shot) return;
+    if (!shot) return false;
     const cast = panel.actors.flatMap((actor) => {
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
@@ -166,6 +163,7 @@ export class ComicStage {
       () => node.classList.add("is-live"),
       still,
     );
+    return true;
   }
 
   /** Finish the playing panel's motion at once. */

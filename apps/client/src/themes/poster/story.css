@@ -194,6 +194,9 @@
       0 / 8px 8px,
     color-mix(in oklab, var(--el) 42%, var(--paper));
 }
+:root[data-ui="poster"] .story-comic .sc-panel.is-black {
+  background: var(--ink);
+}
 :root[data-ui="poster"] .story-comic :is(.sc-shake, .sc-shot, .sc-layer) {
   position: absolute;
   inset: 0;
@@ -233,7 +236,7 @@
 /* A playing panel's live rigs stand where its stills stood: its stills
    go from the start (the panel is still fading in), so no figure shows
    twice or jumps for a frame. */
-:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-playing .sc-actor {
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-rigged .sc-actor {
   visibility: hidden;
 }
 :root[data-ui="poster"] .story-comic .sc-ground {

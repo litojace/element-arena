@@ -42,7 +42,7 @@ save("story-whistle", mix((toot(0.0, 0.11), 0, 0.9), (toot(0.1, 0.3), 0.17, 1)))
 # Panel 9: the hollow's crystals, faint: one small bell, three notes.
 bell = load("sfx1/x/bell_01.ogg")
 chime = lambda factor: fade(resample_pitch(bell, factor), 0.004, 0.35)
-save("story-chime", mix((chime(0.75), 0, 0.8), (chime(1.0), 0.22, 0.6), (chime(0.89), 0.55, 0.5)))
+save("story-crystal-chime", mix((chime(0.75), 0, 0.8), (chime(1.0), 0.22, 0.6), (chime(0.89), 0.55, 0.5)))
 
 # Panel 11: a heavy snort, two puffs: horse snorts, slowed to a bigger beast.
 horse = resample_pitch(load("dino/small_dino_raspy_calls.mp3", 0.04, 0.56), 0.72)
