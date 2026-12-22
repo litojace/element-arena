@@ -114,13 +114,21 @@ const SETTINGS = [
   [1.2, 1.25],
 ] as const;
 
+/** Between a boss's button and its nearest neighbor on a phone (px). */
+const MIN_GAP = 8;
+/** A phone of PHONES, read from its name. */
+const phoneOf = (name: string) => {
+  const [, width, height, side, bottom, button, stick] = name
+    .match(/^(\d+)x(\d+) safe (\d+),(\d+) button ([\d.]+) stick ([\d.]+)$/)!
+    .map(Number);
+  return { width, height, side, bottom, button, stick };
+};
+
 describe("a phone's controls", () => {
   for (const [name, before] of Object.entries(PHONES))
     it(`are what they were: ${name}`, () => {
-      const [, w, h, side, bottom, button, stick] = name
-        .match(/^(\d+)x(\d+) safe (\d+),(\d+) button ([\d.]+) stick ([\d.]+)$/)!
-        .map(Number);
-      expect(controlGrowth(w, h)).toEqual({
+      const { width, height, side, bottom, button, stick } = phoneOf(name);
+      expect(controlGrowth(width, height)).toEqual({
         size: 1,
         gap: 1,
         lift: 0,
@@ -131,15 +139,15 @@ describe("a phone's controls", () => {
           scale,
           context: { shape, ...context },
           ...now
-        } = layoutOn(
-          { width: w, height: h, side, bottom },
-          button,
-          stick,
-          pair,
-        );
+        } = layoutOn({ width, height, side, bottom }, button, stick, pair);
         expect(scale).toBe(1);
-        expect(shape).toBe("row");
-        expect(rounded({ ...now, context })).toEqual(before);
+        // A boss's pair moves only itself, and only where the arc has room.
+        if (shape === "row")
+          expect(rounded({ ...now, context })).toEqual(before);
+        else {
+          expect(pair).toBe(true);
+          expect(rounded(now)).toEqual({ ...before, context: undefined });
+        }
       }
     });
 });
@@ -223,6 +231,32 @@ describe("a bigger screen's controls", () => {
       const layout = layoutOn(screen);
       for (const t of [...layout.targets, layout.aim])
         expect(reach(layout, t, screen, false)).toBeLessThan(60);
+    });
+});
+
+describe("a boss's two buttons on a phone", () => {
+  for (const name of Object.keys(PHONES))
+    it(`stand round Dash as on a bigger screen, where there is room: ${name}`, () => {
+      const { width, height, side, bottom, button, stick } = phoneOf(name);
+      const screen = { width, height, side, bottom },
+        layout = layoutOn(screen, button, stick, true),
+        { context } = layout;
+      // A squat screen's boss bar, or a narrow one's compact cluster, leaves
+      // room for a row only; so do the largest buttons the layout takes (no
+      // player can choose a size: touch-controls.ts).
+      if (height < 360 || layout.compact || button > 1) {
+        expect(context.shape).toBe("row");
+        return;
+      }
+      expect(context.shape).toBe("arc");
+      const { away, turn } = pairOf(layout);
+      expect(away.size).toBeGreaterThanOrEqual(44);
+      expect(gap(away, turn)).toBeGreaterThan(20);
+      for (const t of [...layout.targets, layout.aim])
+        for (const b of [away, turn])
+          expect(gap(b, t), "action" in t ? t.action : "aim").toBeGreaterThan(
+            MIN_GAP,
+          );
     });
 });
 
