@@ -6,17 +6,17 @@ import {
   ease,
   hash,
   lifeOf,
-  skyOver,
   type FxKit,
   type G,
   type Shot,
 } from "./fx-kits";
 import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
+import { THUNDERSTORM } from "./ultimate-fx/thunderstorm";
 /**
  * The skill revolution's moves (docs/skill-revolution.md), wave A: River
- * Dash and the court-wide Riptide Wave (Tidefin), Ball Lightning's zaps and
- * Thunderstorm (Voltkit) and Wraith Hunt (Duskveil); the hanging Radiant
- * Flare (Lumoth) is in ultimate-fx/radiant-flare.ts. Every size comes from
+ * Dash and the court-wide Riptide Wave (Tidefin), Ball Lightning's zaps
+ * (Voltkit) and Wraith Hunt (Duskveil); Thunderstorm (Voltkit) and the
+ * hanging Radiant Flare (Lumoth) are in ultimate-fx/. Every size comes from
  * the ability or the zone the server sent, so what players see is what can
  * hit them. Warnings (the wave's lane, the bolts' marks, the wraith itself)
  * are drawn inside `fx.essential`, so Low's glow budget never shrinks them.
@@ -24,18 +24,8 @@ import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
 const WHITE = 0xffffff;
 const FOAM = 0xe9fbff;
 const DEEP = 0x0b5f86;
-const PALE = 0xfff6c2;
 const GHOST = 0xc9b6ff;
 const SQ = 0.82;
-
-const struck = new Set<number>();
-/** Run `fn` once for this zone (a bolt striking, a flare bursting). */
-function onceFor(id: number, fn: () => void) {
-  if (struck.has(id)) return;
-  struck.add(id);
-  if (struck.size > 200) struck.delete(struck.values().next().value!);
-  fn();
-}
 
 // ───────────── Tidefin · River Dash ─────────────
 /** A jet of water under Tidefin for the length of the dash. */
@@ -383,299 +373,6 @@ const waveCast: NonNullable<FxKit["cast"]>[string] = (
     fx.g.lineStyle(3, FOAM, 0.8 * (1 - k)).lineBetween(x, y, x, y - h);
   });
 };
-
-// ───────────── Voltkit · Thunderstorm ─────────────
-function stormWindup(
-  g: G,
-  _a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  _ax: number,
-  _ay: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    top = y - 60 - k * 50;
-  fx.glow(x, y - 30, 26 + k * 40, color, 0.4 + k * 0.5);
-  fx.glow(x, top, 18 + k * 30, PALE, 0.3 + k * 0.5);
-  const seed = Math.floor(now / 50);
-  fx.bolt(x, y - 30, x + (hash(seed) - 0.5) * 30, top, color, {
-    width: 1.2 + k * 1.6,
-    jag: 0.3,
-    seed,
-    alpha: 0.5 + k * 0.5,
-  });
-}
-const stormCast: NonNullable<FxKit["cast"]>[string] = (
-  scene,
-  _a,
-  x,
-  y,
-  _angle,
-  color,
-  shot,
-) => {
-  const fx = fxFor(scene);
-  fx.ultimate(color, 2200, true);
-  fx.shake(200, 0.004);
-  // The call to the sky: Voltkit throws a bolt straight up, crackling.
-  fx.burst({
-    x,
-    y: y - 30,
-    z: 20,
-    count: 22,
-    kind: "spark",
-    color: [color, WHITE, PALE],
-    angle: -Math.PI / 2,
-    spread: 0.9,
-    speed: [60, 200],
-    up: [260, 520],
-    life: [0.35, 0.7],
-    size: [1, 1.8],
-    grav: 700,
-  });
-  shot(fx.reduced ? 160 : 520, (k) => {
-    fx.bolt(x, y - 30, x, y - 420, color, {
-      width: 5 * (1 - k) + 1,
-      jag: 0.2,
-      branches: 3,
-      seed: Math.floor(k * 8),
-      alpha: 1 - k,
-    });
-    fx.bolt(x, y - 30, x, y - 420, WHITE, {
-      width: 2 * (1 - k) + 0.5,
-      jag: 0.2,
-      branches: 0,
-      seed: Math.floor(k * 8),
-      alpha: 1 - k,
-    });
-    fx.glow(x, y - 30, 70, PALE, 0.75 * (1 - k));
-    // A crown of arcs around Voltkit as the charge leaves it.
-    if (fx.lavish && k < 0.6)
-      for (let i = 0; i < 6; i++) {
-        const a = (i * TAU) / 6 + k * 3,
-          r = 34 + k * 46;
-        fx.bolt(
-          x + Math.cos(a) * 14,
-          y - 24 + Math.sin(a) * 8,
-          x + Math.cos(a) * r,
-          y - 24 + Math.sin(a) * r * SQ,
-          color,
-          {
-            width: 1.6,
-            jag: 0.45,
-            seed: i * 7 + Math.floor(k * 10),
-            alpha: 1 - k / 0.6,
-            depth: 3,
-          },
-        );
-      }
-  });
-};
-/**
- * A bolt's mark: a ring that tightens until it strikes (the warning), then
- * the strike from the sky. The storm itself (radius 0) draws nothing.
- */
-function stormBolt(g: G, z: Zone, progress: number, now: number) {
-  if (z.radius <= 0) return;
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    c = z.color,
-    r = z.radius,
-    life = Math.max(0.01, z.until - (z.born ?? z.until)),
-    strikeAt = Math.min(0.99, (a.tickDelay ?? 0.55) / life),
-    k = lifeOf(z, progress);
-  if (k < strikeAt) {
-    const kk = k / strikeAt;
-    fx.essential(() => {
-      fx.floorSolid
-        .fillStyle(c, 0.1 + kk * 0.14)
-        .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-      fx.floor
-        .lineStyle(3, c, 0.6 + kk * 0.4)
-        .strokeEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-      fx.floor
-        .lineStyle(2, PALE, 0.5 + kk * 0.5)
-        .strokeEllipse(
-          z.x,
-          z.y,
-          r * 2 * (1 - kk * 0.8),
-          r * 2 * SQ * (1 - kk * 0.8),
-        );
-      fx.glow(z.x, z.y, r * 0.5 * (0.4 + kk), c, 0.25 + kk * 0.35, true);
-      // Four ticks closing on the mark, like a sight: where it will strike.
-      for (let i = 0; i < 4; i++) {
-        const a = (i * TAU) / 4 + Math.PI / 4,
-          out = r * (1.05 - kk * 0.45),
-          tick = r * 0.22;
-        fx.floor
-          .lineStyle(3, WHITE, 0.55 + kk * 0.45)
-          .lineBetween(
-            z.x + Math.cos(a) * out,
-            z.y + Math.sin(a) * out * SQ,
-            z.x + Math.cos(a) * (out - tick),
-            z.y + Math.sin(a) * (out - tick) * SQ,
-          );
-      }
-    });
-    // The storm gathers over the mark: a dark cloud, lit from inside.
-    if (fx.lavish)
-      stormCloud(fx, z.x, skyOver(g.scene, z.y), r, c, kk, 0, now, z.id);
-    return;
-  }
-  const kk = Math.min(1, (k - strikeAt) / Math.max(0.01, 1 - strikeAt));
-  onceFor(z.id, () => {
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 8,
-      count: 26,
-      kind: "spark",
-      color: [c, WHITE, PALE],
-      speed: [140, 420],
-      up: [80, 340],
-      life: [0.3, 0.65],
-      size: [1, 2],
-      grav: 1000,
-      bounce: 0.4,
-    });
-    // Charged motes hang in the air a moment after the strike.
-    fx.burst({
-      x: z.x,
-      y: z.y - 20,
-      z: 10,
-      count: 10,
-      kind: "mote",
-      color: [c, PALE],
-      speed: [30, 110],
-      up: [40, 140],
-      life: [0.5, 0.9],
-      size: [1, 1.8],
-      drag: 2.5,
-    });
-    fx.decal({ kind: "scorch", x: z.x, y: z.y, r: r * 0.7, color: c, life: 3 });
-    fx.shake(110, 0.004);
-  });
-  // At High and Medium the bolt falls from its cloud, on screen.
-  const sky = skyOver(g.scene, z.y),
-    seed = Math.floor(now / 40),
-    top = fx.lavish ? sky - 20 : z.y - 480,
-    fromX = z.x + (hash(z.id) - 0.5) * 40,
-    bright = 1 - kk * 0.8;
-  fx.bolt(fromX, top, z.x, z.y - 6, c, {
-    width: 7 * (1 - kk) + 1,
-    jag: 0.18,
-    branches: 3,
-    seed: seed + z.id,
-    alpha: bright,
-  });
-  fx.bolt(z.x, top, z.x, z.y - 6, WHITE, {
-    width: 2.6 * (1 - kk) + 0.5,
-    jag: 0.18,
-    branches: 0,
-    seed: seed + z.id,
-    alpha: bright,
-  });
-  // The first instant: a white-hot flash where it lands and a column of
-  // light along the bolt.
-  if (kk < 0.18) {
-    const f = 1 - kk / 0.18;
-    fx.glow(z.x, z.y - 8, r * 0.75, WHITE, 0.85 * f);
-    fx.glow(z.x, (top + z.y) / 2, 30, PALE, 0.6 * f, false, (z.y - top) / 60);
-  }
-  fx.glow(z.x, z.y - 10, r * 0.9, PALE, 0.8 * (1 - kk));
-  fx.shockwave(z.x, z.y, r * ease(kk), kk, c, 9);
-  if (fx.lavish) {
-    // Twin forks split off the bolt and stab the ground beside it.
-    if (kk < 0.5)
-      for (const side of [-1, 1]) {
-        const mid = top + (z.y - top) * 0.55;
-        fx.bolt(
-          z.x + side * 6,
-          mid,
-          z.x + side * r * 0.85,
-          z.y + (hash(z.id + side) - 0.5) * r * 0.4,
-          c,
-          {
-            width: 3 * (1 - kk / 0.5) + 0.8,
-            jag: 0.3,
-            branches: 1,
-            seed: seed + z.id * 3 + side,
-            alpha: 1 - kk / 0.5,
-          },
-        );
-      }
-    // Current runs out over the ground from where it struck.
-    if (kk < 0.55)
-      for (let i = 0; i < 5; i++) {
-        const a = hash(z.id * 13 + i) * TAU,
-          len = r * (0.5 + kk * 1.1) * (0.7 + hash(z.id + i * 5) * 0.4);
-        fx.bolt(
-          z.x,
-          z.y,
-          z.x + Math.cos(a) * len,
-          z.y + Math.sin(a) * len * SQ,
-          c,
-          {
-            width: 2.6,
-            jag: 0.4,
-            branches: 1,
-            seed: seed + i * 11,
-            alpha: 1 - kk / 0.55,
-            depth: 3,
-            onFloor: true,
-          },
-        );
-      }
-    // A second ring, a beat behind the first.
-    if (kk > 0.15)
-      fx.shockwave(
-        z.x,
-        z.y,
-        r * 1.35 * ease((kk - 0.15) / 0.85),
-        (kk - 0.15) / 0.85,
-        PALE,
-        5,
-      );
-    // The cloud above flares with the strike, then drifts apart.
-    stormCloud(fx, z.x, sky, r, c, 1, kk, now, z.id);
-  }
-}
-/**
- * The cloud a bolt falls from (High and Medium): two dark puffs over the
- * mark, flickering with light inside as it gathers (`gather` 0 → 1), and
- * flaring as the bolt drops, then thinning (`after` 0 → 1). Soft and
- * small: a little smoke cover, one glow.
- */
-function stormCloud(
-  fx: ReturnType<typeof fxFor>,
-  x: number,
-  y: number,
-  r: number,
-  c: number,
-  gather: number,
-  after: number,
-  now: number,
-  id: number,
-) {
-  const a = Math.min(1, gather * 1.6) * (1 - after);
-  if (a <= 0.02) return;
-  const drift = after * 18;
-  fx.soft(x - r * 0.4 - drift, y, r, 0x1f1f38, 0.7 * a, 0.42);
-  fx.soft(x + r * 0.45 + drift, y + 6, r * 0.9, 0x2b2b48, 0.65 * a, 0.42);
-  fx.soft(x, y - 10, r * 0.8, 0x26263f, 0.6 * a, 0.4);
-  // Lightning in the cloud: it flares and dies over a few frames, at
-  // random, rather than switching between two levels each 70 ms.
-  const flare = Math.max(
-    0,
-    Math.sin(now / 45 + id) * Math.sin(now / 113 + id * 2.3),
-  );
-  const flicker = after > 0 ? 1 - after : 0.25 + 0.75 * flare;
-  fx.glow(x, y + 4, r * 0.6, c, 0.35 * a * flicker, false, 0.5);
-}
 
 // ───────────── Duskveil · Wraith Hunt ─────────────
 function wraithWindup(
@@ -1312,7 +1009,7 @@ function blackIce(g: G, z: Zone, progress: number, now: number) {
 export const revolutionKit: FxKit = {
   zone: {
     "riptide-wave": riptideWave,
-    thunderstorm: stormBolt,
+    thunderstorm: THUNDERSTORM.zone,
     "wraith-hunt": wraith,
     "radiant-flare": RADIANT_FLARE.lure,
     overgrowth: garden,
@@ -1320,7 +1017,7 @@ export const revolutionKit: FxKit = {
   },
   windup: {
     "riptide-wave": waveWindup,
-    thunderstorm: stormWindup,
+    thunderstorm: THUNDERSTORM.windup,
     "wraith-hunt": wraithWindup,
     "radiant-flare": RADIANT_FLARE.windup,
     "chestnut-storm": creepWindup,
@@ -1330,7 +1027,7 @@ export const revolutionKit: FxKit = {
   cast: {
     "river-dash": riverDash,
     "riptide-wave": waveCast,
-    thunderstorm: stormCast,
+    thunderstorm: THUNDERSTORM.cast,
     "wraith-hunt": wraithCast,
     "radiant-flare": RADIANT_FLARE.cast,
   },
