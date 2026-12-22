@@ -2,7 +2,8 @@
 // its seams alight, then in a tantrum: its colors turn hot and its crystal
 // stands on end. Looks only: an attack's own pose takes over as it winds up.
 import type { PrismellCue, PrismellPose } from "../../boss-prismell";
-import { smooth } from "../kit/color";
+import { lerp, smooth } from "../kit/color";
+import { grown } from "../kit/ladder";
 
 export interface PrismellTemper {
   /** Brings a calm pose to the chapter's temper. */
@@ -47,18 +48,18 @@ export const TEMPER: PrismellTemper = {
     if (c.stagger || c.exposed) return;
     const rest =
         (1 - smooth(0, 0.25, Math.max(c.windup, c.hurt))) *
-        smooth(0.5, 0.9, c.castAge) *
-        P.turned,
-      quiver = P.stir ? at.quiver * Math.sin(c.clock * 9) : 0;
-    P.antL += (at.feelers + quiver) * rest;
-    P.antR -= (at.feelers - quiver) * rest;
-    P.sy += at.tall * rest;
-    P.srot += at.tip * rest;
+        smooth(0.5, 0.9, c.castAge),
+      has = (of: (rung: typeof at) => number) =>
+        grown(POSTURE, phase, P.turned!, of),
+      quiver = P.stir ? has((at) => at.quiver) * Math.sin(c.clock * 9) : 0;
+    P.antL += (has((at) => at.feelers) + quiver) * rest;
+    P.antR -= (has((at) => at.feelers) - quiver) * rest;
+    P.sy += has((at) => at.tall) * rest;
+    P.srot += has((at) => at.tip) * rest;
   },
   seams(phase, P) {
-    const at = SEAMS[phase];
-    if (!at) return 0;
-    const beat = P.stir ? 0.5 + 0.5 * Math.sin(P.t * at.beat) : 0.5;
-    return (at.low + (at.high - at.low) * beat) * (P.turned ?? 1);
+    return grown(SEAMS, phase, P.turned ?? 1, ({ low, high, beat }) =>
+      lerp(low, high, P.stir ? 0.5 + 0.5 * Math.sin(P.t * beat) : 0.5),
+    );
   },
 };

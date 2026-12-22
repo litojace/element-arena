@@ -8,12 +8,14 @@ import { paintTidelotl } from "../../../apps/client/src/boss-tidelotl-rig";
 import { paintLumiwick } from "../../../apps/client/src/boss-lumiwick-rig";
 import { paintPrismell } from "../../../apps/client/src/boss-prismell-rig";
 import { paintSnoozaku } from "../../../apps/client/src/boss-snoozaku-rig";
+import { paintVectorTwin } from "../../../apps/client/src/boss-vector-twins-rig";
 import * as cragmuff from "./cragmuff-moves";
 import * as inkpurr from "./inkpurr-moves";
 import * as lumiwick from "./lumiwick-moves";
 import * as prismell from "./prismell-moves";
 import * as snoozaku from "./snoozaku-moves";
 import * as tidelotl from "./tidelotl-moves";
+import * as twins from "./twins-moves";
 import type { Move } from "./moves";
 
 /** Where it is and in what form, whatever its move. */
@@ -97,6 +99,21 @@ export const ACTORS: Partial<Record<RaidBossId, Actor>> = {
         clock: time,
         ...cue,
       }),
+  },
+  "storm-twins": {
+    feet: 0,
+    moves: twins.MOVES,
+    show(g, { time, x, ...stance }, cue) {
+      for (const twin of [0, 1] as const)
+        paintVectorTwin(g, {
+          ...twins.AT_REST,
+          ...stance,
+          twin,
+          x: x + (twin ? twins.APART : -twins.APART),
+          clock: time,
+          ...cue,
+        });
+    },
   },
 };
 /** A boss's actor, or an error that names those there are. */

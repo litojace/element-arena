@@ -1,6 +1,7 @@
 // Prismell's skeleton in the redesign: where each piece hangs in each view,
 // and what its temper lights on the shell.
 import { ATT } from "../../boss-prismell-paint";
+import { lerp } from "../kit/color";
 import { VIEWS } from "../kit/view";
 import { eyesAt } from "./eyes";
 import { feelersAt } from "./feeler";
@@ -48,8 +49,8 @@ export const BUILD: PrismellBuild = {
         key: "crest",
         piece: `crest_${view}`,
         // Laid down while it glares: the rays are the warning.
-        alpha: turned * (1 - 0.75 * P.flash),
-        size: phase === 3 ? 1 : BUDS,
+        alpha: (phase === 3 ? 1 : turned) * (1 - 0.75 * P.flash),
+        size: phase === 3 ? lerp(BUDS, 1, turned) : BUDS,
         behind: true,
       });
     if (phase === 3) {

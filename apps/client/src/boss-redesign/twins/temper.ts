@@ -10,6 +10,7 @@ import type {
   TwinPose,
 } from "../../boss-vector-twins";
 import { clamp, smooth } from "../kit/color";
+import { grown } from "../kit/ladder";
 import type { Tuft } from "./knot";
 import type { Mood } from "./palette";
 
@@ -20,16 +21,15 @@ export interface TwinTemper {
 export interface Chapter {
   mood: Mood;
   tuft: Tuft;
-  /** How bright the lightning in them is, and how often it finds a new way. */
+  /** How bright the lightning in them is. */
   veins: number;
-  every: number;
   /** How much of it leaps off their skin. */
   arcs: number;
 }
 export const CHAPTERS: Chapter[] = [
-  { mood: "calm", tuft: "soft", veins: 0.6, every: 1.5, arcs: 0 },
-  { mood: "charged", tuft: "wild", veins: 0.85, every: 1.05, arcs: 0.65 },
-  { mood: "storm", tuft: "wild", veins: 1, every: 0.7, arcs: 1 },
+  { mood: "calm", tuft: "soft", veins: 0.6, arcs: 0 },
+  { mood: "charged", tuft: "wild", veins: 0.85, arcs: 0.65 },
+  { mood: "storm", tuft: "wild", veins: 1, arcs: 1 },
 ];
 const LOOKS: Record<number, Partial<Record<TwinLook, TwinLook>>> = {
   2: { idle: "annoyed" },
@@ -48,6 +48,9 @@ const POSTURE: Record<
   3: { tall: 0.03, lean: 0.12, spread: 0.46, shake: 0.07 },
 };
 
+/** Seconds a roar's own sparks last. */
+const ROAR = 1.1;
+
 export const TEMPER: TwinTemper = {
   settle(q, c) {
     const phase = clamp(Math.round(c.phase), 1, 3);
@@ -58,18 +61,21 @@ export const TEMPER: TwinTemper = {
     if (c.dead || c.down) return;
     const rest =
       (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
-      smooth(0.4, 0.8, c.castAge) *
-      q.turned;
-    // Today's sparks in the last chapter are the arcs' job here.
-    if (rest > 0.99) q.spark = 0;
+      smooth(0.4, 0.8, c.castAge);
+    // At rest today's last chapter sparks all the time: a moving extra, like
+    // the arcs that take its place here.
+    if (!q.stir && rest > 0.99 && c.roarAge > ROAR) q.spark = 0;
     if (!at) return;
     q.look = LOOKS[phase][q.look] ?? q.look;
     q.mouth = MOUTHS[phase][q.mouth] ?? q.mouth;
     if (c.stagger || c.exposed) return;
-    q.squash *= 1 - at.tall * rest;
-    q.pitch += at.lean * rest;
-    q.spread = Math.max(q.spread, at.spread * rest);
+    const has = (of: (rung: typeof at) => number) =>
+      grown(POSTURE, phase, q.turned!, of);
+    q.squash *= 1 - has((at) => at.tall) * rest;
+    q.pitch += has((at) => at.lean) * rest;
+    q.spread = Math.max(q.spread, has((at) => at.spread) * rest);
     if (q.stir)
-      q.spread += at.shake * rest * Math.sin(q.clock * 9 + c.twin * 2);
+      q.spread +=
+        has((at) => at.shake) * rest * Math.sin(q.clock * 9 + c.twin * 2);
   },
 };

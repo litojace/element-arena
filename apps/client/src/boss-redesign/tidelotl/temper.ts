@@ -2,6 +2,7 @@
 // rest, the deeper water in its skin, and what churns up round it. Looks
 // only: an attack's own pose takes over from the moment it winds up.
 import { clamp, smooth } from "../kit/color";
+import { grown } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import type { LotlCue, LotlPose } from "../../boss-tidelotl";
 
@@ -55,13 +56,21 @@ function settle(P: LotlPose, c: LotlCue) {
   if (!at || c.stranded || c.stagger) return;
   const rest =
     (1 - smooth(0, 0.25, Math.max(c.windup, c.hurt))) *
-    smooth(0.5, 0.9, c.castAge) *
-    P.turned;
-  P.flare = Math.max(P.flare, at.flare * P.turned);
-  P.gillAmp = Math.max(P.gillAmp, at.amp * P.turned);
-  P.hdy += at.crouch * rest;
+    smooth(0.5, 0.9, c.castAge);
+  const has = (of: (rung: typeof at) => number) =>
+    grown(POSTURE, phase, P.turned!, of);
+  P.flare = Math.max(
+    P.flare,
+    has((at) => at.flare),
+  );
+  P.gillAmp = Math.max(
+    P.gillAmp,
+    has((at) => at.amp),
+  );
+  P.hdy += has((at) => at.crouch) * rest;
   if (!c.reduced)
-    P.trot += Math.tanh(2 * Math.sin(P.clock * at.beat)) * at.lash * rest;
+    P.trot +=
+      has((at) => Math.tanh(2 * Math.sin(P.clock * at.beat)) * at.lash) * rest;
 }
 
 const channel = (phase: number, turned: number, i: number) => {

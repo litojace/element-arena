@@ -11,7 +11,7 @@ import { glass } from "./glass";
 import { COLORS, type Mood } from "./palette";
 import { FRONT, type Pre } from "./shape";
 
-export const TENT_BOX: [number, number, number, number] = [-24, -10, 52, 78];
+export const TENT_BOX: [number, number, number, number] = [-34, -40, 58, 82];
 export type Half = "root" | "tail";
 export const HALVES: Half[] = ["root", "tail"];
 /** Which of its tentacles: the outer pair, the middle one, the inner. */

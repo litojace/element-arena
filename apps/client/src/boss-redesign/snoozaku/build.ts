@@ -1,6 +1,7 @@
 // Snoozaku's skeleton in the redesign: where each piece hangs in each view,
 // and the joints its temper moves: ears, tail and pompom.
 import { moved, mul, scaled, turned } from "../kit/affine";
+import { lerp } from "../kit/color";
 import { VIEWS } from "../kit/view";
 import { POM, capPivot, capTip } from "./cap";
 import { earAt, type Side } from "./ears";
@@ -60,12 +61,17 @@ export const BUILD: SnoozakuBuild = {
     over: !far,
   }),
   behind(view, P, phase) {
-    const out: SnoozakuPart[] = [];
+    const out: SnoozakuPart[] = [],
+      turned = P.turned ?? 1;
     // Its hackles: just showing in the second chapter, on end in the last.
     if (phase > 1 && P.curl < 1)
       out.push({
-        ...part("bristle", `bristle_${view}`, (P.turned ?? 1) * (1 - P.curl)),
-        m: scaled(phase === 3 ? 1 : HACKLES),
+        ...part(
+          "bristle",
+          `bristle_${view}`,
+          (phase === 3 ? 1 : turned) * (1 - P.curl),
+        ),
+        m: scaled(phase === 3 ? lerp(HACKLES, 1, turned) : HACKLES),
       });
     if (view < 3) out.push(tail(view, P.wag ?? 0));
     return out;

@@ -29,6 +29,9 @@ const pieces = ({ images }: ReturnType<typeof frame>) =>
   images.map((p) => p.piece);
 const alphaOf = (piece: string, of: ReturnType<typeof frame>) =>
   of.images.find((p) => p.piece === piece)?.alpha ?? 0;
+/** How big its crest of crystals stands. */
+const sizeOf = (of: ReturnType<typeof frame>) =>
+  of.images.find((p) => p.piece === "crest_1")?.sx ?? 0;
 
 describe("Prismell's redesign", () => {
   afterEach(() => useBossRedesign("prismatail", null));
@@ -116,6 +119,7 @@ describe("Prismell's tells", () => {
 describe("Prismell's anger", () => {
   it("is put out, then beside itself", () => {
     const [calm, annoyed, furious] = [1, 2, 3].map((phase) => frame({ phase }));
+    expect(pieces(calm)).not.toContain("crest_1");
     expect(pieces(calm)).toEqual(
       expect.arrayContaining(["eyes_1_idle", "mouth_1_smile", "shell_1_calm"]),
     );
@@ -123,7 +127,8 @@ describe("Prismell's anger", () => {
     expect(pieces(annoyed)).toEqual(
       expect.arrayContaining(["eyes_1_annoyed", "mouth_1_pout", "seams_1"]),
     );
-    expect(pieces(annoyed)).not.toContain("crest_1");
+    // Its crystals bud, then stand on end.
+    expect(sizeOf(annoyed)).toBeLessThan(sizeOf(furious) * 0.95);
     expect(pieces(furious)).toEqual(
       expect.arrayContaining([
         "eyes_1_furious",
@@ -138,11 +143,18 @@ describe("Prismell's anger", () => {
 
   it("comes on as it roars, without a jump", () => {
     const shown = (roarAge: number) =>
-      alphaOf("crest_1", frame({ phase: 3, roarAge }));
+      alphaOf("crest_1", frame({ phase: 2, roarAge }));
     expect(shown(0)).toBe(0);
     expect(shown(3)).toBe(1);
     for (let t = 0; t < 1; t += 1 / 60)
       expect(Math.abs(shown(t + 1 / 60) - shown(t))).toBeLessThan(0.1);
+    // Into the last chapter its buds are there already, and grow.
+    for (const t of [0, 0.3, 3])
+      expect(alphaOf("crest_1", frame({ phase: 3, roarAge: t }))).toBe(1);
+    expect(sizeOf(frame({ phase: 3, roarAge: 0 }))).toBeCloseTo(
+      sizeOf(frame({ phase: 2 })),
+      1,
+    );
   });
 
   it("lets its seams swell and fade, under twice a second, and hold still under Reduce motion and on Low", () => {

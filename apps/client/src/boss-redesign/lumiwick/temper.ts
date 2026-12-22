@@ -3,6 +3,7 @@
 // it. Looks only: an attack's own pose takes over as it winds up.
 import type { LumiCue, LumiPose } from "../../boss-lumiwick";
 import { clamp, smooth } from "../kit/color";
+import { grown } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import type { ExprName, MouthName } from "./face";
 import type { Mood } from "./paper";
@@ -46,14 +47,15 @@ export const TEMPER: LumiTemper = {
     if (c.stagger || c.exposed) return;
     const rest =
         (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
-        smooth(0.5, 0.9, c.castAge) *
-        P.turned,
-      lash = P.stir ? at.lash * Math.sin(P.clock * at.speed) : 0;
-    P.sy *= 1 + at.tall * rest;
-    P.sx *= 1 - at.tall * 0.7 * rest;
-    P.pitch += at.lean * rest;
-    P.liftL += (at.lift + lash) * rest;
-    P.liftR += (at.lift - lash) * rest;
+        smooth(0.5, 0.9, c.castAge),
+      has = (of: (rung: typeof at) => number) =>
+        grown(POSTURE, P.phase, P.turned!, of),
+      lash = P.stir ? has((at) => at.lash * Math.sin(P.clock * at.speed)) : 0;
+    P.sy *= 1 + has((at) => at.tall) * rest;
+    P.sx *= 1 - has((at) => at.tall) * 0.7 * rest;
+    P.pitch += has((at) => at.lean) * rest;
+    P.liftL += (has((at) => at.lift) + lash) * rest;
+    P.liftR += (has((at) => at.lift) - lash) * rest;
   },
 };
 /** Embers off its crown and its burned hem in the last chapter. */

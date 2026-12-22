@@ -2,6 +2,7 @@
 // awake and bristling, its dream clouds turned to storm. Looks only: an
 // attack's own pose takes over from the moment it winds up.
 import { smooth } from "../kit/color";
+import { grown } from "../kit/ladder";
 import type { SnoozakuCue, SnoozakuPose } from "../../boss-snoozaku";
 import type { SnoozakuCloud } from "./skeleton";
 
@@ -57,16 +58,20 @@ function settle(P: SnoozakuPose, c: SnoozakuCue) {
   P.expr = FACES[phase]?.[P.expr] ?? P.expr;
   P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
   if (c.stagger) return;
-  P.ears = at.ears * P.turned;
-  P.slip = at.slip * P.turned;
-  P.cap += at.askew * P.turned;
+  const has = (of: (rung: typeof at) => number) =>
+    grown(POSTURE, phase, P.turned!, of);
+  P.ears = has((at) => at.ears);
+  P.slip = has((at) => at.slip);
+  P.cap += has((at) => at.askew);
   const rest =
     (1 - smooth(0, 0.25, Math.max(c.windup, c.hurt))) *
     smooth(0.5, 0.9, c.castAge) *
-    (c.exposed ? 0 : 1) *
-    P.turned;
-  P.headUp -= at.low * rest;
-  if (live) P.wag = Math.tanh(2 * Math.sin(c.time * at.beat)) * rest;
+    (c.exposed ? 0 : 1);
+  P.headUp -= has((at) => at.low) * rest;
+  if (live)
+    P.wag =
+      (phase === 2 ? 1 - P.turned : 0) * P.wag +
+      has((at) => Math.tanh(2 * Math.sin(c.time * at.beat))) * rest;
 }
 
 /** Seconds from one spark in a cloud to its next, and how long one lasts. */

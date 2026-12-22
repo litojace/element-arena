@@ -1,7 +1,7 @@
 // How the redesigned twins lay each of their parts in a frame.
 import { headView } from "../../boss-vector-face";
 import type { TwinExpr } from "../../boss-vector-twins";
-import { clamp, smooth } from "../kit/color";
+import { clamp, lerp, smooth } from "../kit/color";
 import { risen, type Riser } from "../kit/riser";
 import type { TwinBuild, TwinStage } from "./skeleton";
 import { slideOf, type Pre } from "./shape";
@@ -82,11 +82,13 @@ function tentacles(stage: TwinStage) {
     });
   });
 }
+/** Seconds before the lightning in the bell finds a new way. */
+const EVERY = 1.1;
 /** The lightning in the bell, finding one way after another. */
 function veins({ q, twin, raw }: TwinStage) {
-  const { veins: bright, every } = chapterOf(q),
+  const { veins: bright } = chapterOf(q),
     alive = (q.look === "closed" ? 0.15 : 1) * (q.stir === false ? 0.8 : 1),
-    beat = q.clock / every + twin * 0.5,
+    beat = q.clock / EVERY + twin * 0.5,
     from = Math.floor(beat),
     k = smooth(0.45, 1, beat - from),
     lit = clamp(bright + q.glow * 0.3) * alive;
@@ -118,7 +120,9 @@ const ARCS: (Riser & { rot: number })[] = [
   rot,
 }));
 function arcs({ q, twin, raw }: TwinStage) {
-  const steady = q.stir ? chapterOf(q).arcs * (q.turned ?? 1) : 0,
+  const phase = q.phase ?? 1,
+    was = CHAPTERS[Math.max(0, phase - 2)].arcs,
+    steady = q.stir ? lerp(was, chapterOf(q).arcs, q.turned ?? 1) : 0,
     strong = q.look === "closed" ? 0 : Math.max(steady, q.spark);
   if (strong < 0.02) return;
   for (const arc of ARCS) {

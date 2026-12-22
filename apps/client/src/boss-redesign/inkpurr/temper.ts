@@ -2,6 +2,7 @@
 // at rest, and what boils off him. Looks only, and the same on him and every
 // copy: only his shadow and his flickering moon tell him apart.
 import { smooth } from "../kit/color";
+import { grown } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import type { Pt } from "../kit/view";
 import type { InkCue, InkLook, InkMouth, InkPose } from "../../boss-inkpurr";
@@ -43,18 +44,20 @@ function settle(P: InkPose, c: InkCue) {
   P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
   const at = POSTURE[phase];
   if (!at || c.stagger) return;
-  P.ears = at.ears * P.turned;
+  const has = (of: (rung: typeof at) => number) =>
+    grown(POSTURE, phase, P.turned!, of);
+  P.ears = has((at) => at.ears);
   // An attack's own pose takes over from the moment it winds up.
   const rest = c.exposed
     ? 0
     : (1 - smooth(0, 0.25, Math.max(c.windup, c.hurt))) *
-      smooth(0.5, 0.9, c.castAge) *
-      P.turned;
-  P.sy *= 1 + at.arch * rest;
-  P.sx *= 1 - at.arch * 0.5 * rest;
+      smooth(0.5, 0.9, c.castAge);
+  P.sy *= 1 + has((at) => at.arch) * rest;
+  P.sx *= 1 - has((at) => at.arch) * 0.5 * rest;
   if (!c.reduced)
     // Quick across, a moment held at each end, as a cross cat's tail.
-    P.tail += Math.tanh(2 * Math.sin(P.t * at.beat)) * at.lash * rest;
+    P.tail +=
+      has((at) => Math.tanh(2 * Math.sin(P.t * at.beat)) * at.lash) * rest;
 }
 
 /** `beads`: from the body's middle, per view. */
