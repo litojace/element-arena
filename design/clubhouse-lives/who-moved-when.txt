@@ -1,0 +1,38 @@
+The seconds each of the eight moved in the two clips, measured from the page's own parts, second 0 to 39.
+# moved clearly (6 px or more)   + moved (2 px or more)   . nothing you'd notice
+
+ALONE (03)
+Cragmuff  +.+#++....+#....+##..##+++.+#######+####  longest still 4s at 6
+          3.0 shakes, 4.6 nods, 10.6 butts, 17.4 stamps, 21.8 shakes, 24.6 nods
+Tidelotl  +########.#+....+##...+###...#+#..++##..  longest still 4s at 12
+          10.2 orders, 16.6 dips, 23.4 rocks, 29.8 orders, 35.8 dips
+Inkpurr   +#+...+..##############.##+..+..#+#...##  longest still 3s at 3
+          5.8 swells, 25.2 tilts, 32.6 leansOut, 38.6 ducks
+Snoozaku  +#++##++#++##++##++#++##+++######++#####  longest still 0s
+          7.8 snuggles, 20.2 nods
+Prismell  #+#++#...+#####+#+#####+.++.#....+#+....  longest still 4s at 29
+          4.6 nods, 25.8 poses, 33.4 glistens
+Lumiwick  ###+###+####+#####+#+++#++##++###+####+#  longest still 0s
+          0.8 beams, 8.2 showsOff, 14.2 loops, 17.2 answers a tap, 23.4 dozes, 30.2 beams, 36.2 puffs
+Fizz      ########################################  longest still 0s
+          3.0 calls, 8.6 twirls, 12.6 giggles, 18.2 calls, 27.0 giggles, 33.8 zips, 39.8 calls
+Crackle   #+#+++###+++++#+####+##+++#++++#++#+++++  longest still 0s
+          0.2 sighs, 5.0 refuses, 10.6 grumbles, 15.4 sighs, 19.8 refuses, 24.6 nods, 31.2 answers a tap, 37.0 checks
+
+PARTY OF FOUR (04)
+Cragmuff  +++..+####+###+#++...##...+#...++....+##  longest still 4s at 33
+          0.2 shakes, 15.0 butts, 21.4 snorts, 27.0 stamps, 31.4 shakes
+Tidelotl  ++#+.+..+++....###.....+++..++..########  longest still 5s at 18
+          1.8 rocks, 9.0 orders, 15.8 dips, 23.4 rocks, 28.2 orders
+Inkpurr   ...+....+.....+#+..+#+....++...+#+....+.  longest still 5s at 9
+          3.0 swells, 8.2 shivers, 14.2 looks, 21.4 shivers, 26.2 swells, 31.4 looks, 38.2 shivers
+Snoozaku  +#+++#++#+++#++++#########+#########++#+  longest still 0s
+          0.6 snuggles, 13.0 nods, 39.8 snuggles
+Prismell  ...##....+.#...##.....##.#+....##....+++  longest still 5s at 17
+          3.4 feels, 9.0 poses, 16.4 shines, 23.2 hides, 31.4 feels, 37.2 answers a tap
+Lumiwick  ###+#######+++++#++++###+#######+#++#++#  longest still 0s
+          10.6 beams, 16.4 beams, 21.4 loops, 32.0 beams, 38.2 beams
+Fizz      #######################+###############+  longest still 0s
+          3.4 bounces, 6.0 calls, 11.4 twirls, 16.6 zips, 21.0 giggles, 23.0 teases, 25.4 giggles, 30.2 zips, 34.2 bounces, 35.8 calls
+Crackle   ++++++++++#########++++++.#+.++++++.+++.  longest still 1s at 25
+          2.2 grumbles, 7.4 nods, 20.6 checks, 24.2 snaps, 24.2 answers a tap, 31.4 grumbles, 37.4 nods
