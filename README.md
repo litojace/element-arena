@@ -68,3 +68,14 @@ hold broken charcoal, not balls.
   B (fire basket), from `claude/lumiwick-braziers`: five states on a phone at
   4x and on a desktop at 2x, the whole phone screens, the rim at 6x being lit
   and lit (A above, B below), and the Ember Rain, main above, new below.
+- `braziers/final-forged-bowl-four-screens`: the chosen look (A), six states at
+  667×375, 844×390, 852×393 and 1440×900. `braziers/ember-rain-every-0.1s-*`:
+  today over new, from warned to burning, the target standing still.
+  `braziers/ember-landed-zoomed`: the broken stone and the flames' round feet.
+- `callout/rim-before-now-667x375-vi-3x`: the callout's thinner rim.
+- `once-over/brazier-behind-you-844x390-6x`: "A Place to Land", you in front of
+  your brazier and in the middle of your ring, bowl and fire behind you.
+- `comics/`: chapter 6's bubble pages in account 2's bubble prototype (look A,
+  Spanish, 667×375), a check that they have the room; not the real build. The
+  second sheet: the two pages moved for it, A left, today's boxes right. The
+  first sheet was taken before those two moved.
