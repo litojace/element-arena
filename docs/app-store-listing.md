@@ -372,9 +372,9 @@ the reviewer sees Buy.
 
 ### Notes for the reviewer (2,040 / 4,000)
 
-**DRAFT, OWNER: approve before pasting.** The Founder Pack paragraph
-(16 Dec 2026) is store text; it goes into App Store Connect only with
-your OK. The pack is off in production (`FOUNDER_PACK_ENABLED`,
+**The owner approved these notes on 21 Dec 2026** (PT); in 1.1 they go below
+the notes of section 3b. A change of meaning goes back to the owner first.
+The pack is off in production (`FOUNDER_PACK_ENABLED`,
 [founder-pack.md](founder-pack.md)) until your sandbox test: turn it on
 before you submit the build with the In-App Purchase, or the reviewer
 finds no card.
