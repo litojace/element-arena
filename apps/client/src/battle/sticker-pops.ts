@@ -1,7 +1,8 @@
 /**
  * A comic sticker over a fighter's head in a fight (docs/story-stickers.md,
- * "In a battle"). Drawn in the arena, just over the court's floor and under
- * every fighter, warning and effect, so a sticker never hides any of them:
+ * "Where they show"). Drawn in the arena, on the court's floor and under all
+ * else there (fighters and their rings, the closing ring, danger zones,
+ * warnings and effects), so a sticker never hides any of them:
  * the page's own bubbles (chat/battle-chat.ts) lie over the whole canvas.
  * It stands on the fighter's nameplate, the same size at any zoom, and shows
  * only while that plate does.
@@ -18,9 +19,9 @@ import {
   stickersWarm,
 } from "../story/stickers/sticker-pictures";
 
-/** Over the floor (-10) and its marks (-5), under the floor's warnings (0.25
- * and up, fx-engine.ts) and the fighters (2 and up). */
-export const STICKER_DEPTH = 0.2;
+/** Over the floor's own pictures (-9 and under) and nothing else: marks left on
+ * the floor are at -5 (fx-engine.ts), danger zones and rings at 0. */
+export const STICKER_DEPTH = -6;
 /** How long one stays, its fades included (s). */
 export const STICKER_STAYS = { in: 0.15, out: 0.35, all: 2 };
 /** Its size and its gap over the plate, on the page (px). */

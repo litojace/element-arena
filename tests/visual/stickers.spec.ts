@@ -92,18 +92,19 @@ const said = (page: Page, line: Record<string, unknown>) =>
       }),
     line,
   );
-/** The stickers over heads in the arena, and whether all else that stands or
- * lights up there is drawn over them. */
+/** The stickers over heads in the arena, and whether all else but the floor's
+ * own pictures (under -8: Cragmuff's pillars leave shadows and rubble at -9)
+ * is drawn over them. */
 const overHead = (page: Page) =>
   page.evaluate(() => {
     const scene = (window as any).__battle.scene.getScenes(true)[0];
     const all = scene.children.list as any[];
     const isSticker = (o: any) => o.texture?.key.startsWith("sticker:");
     const stickers = all.filter((o) => isSticker(o) && o.visible && o.alpha);
-    const top = Math.max(0, ...stickers.map((o) => o.depth));
+    const top = Math.max(...stickers.map((o) => o.depth));
     return {
       shown: stickers.length,
-      under: all.every((o) => isSticker(o) || o.depth <= 0 || o.depth > top),
+      under: all.every((o) => isSticker(o) || o.depth < -8 || o.depth > top),
     };
   });
 /** Keep them half a second old while a picture is taken, until __letGo(). */
@@ -183,7 +184,7 @@ for (const size of SIZES) {
         ))
           li.style.animation = "none";
       });
-      // Drawn in the arena, over the floor and under every fighter, warning
+      // Drawn in the arena, on the floor and under every fighter, warning
       // and effect (battle/sticker-pops.ts); no bubble of the page's.
       await expect
         .poll(() => overHead(page))
@@ -329,6 +330,7 @@ for (const size of SIZES.filter((s) => s.phone))
   }, info) => {
     const { context, page } = await opened(browser, size, ALL);
     try {
+      await exposeBattleGame(page, "__battle");
       const errors = await openHub(page);
       if (size.island) await setInsets(page, ISLAND);
       await page.evaluate(() => {
@@ -371,6 +373,21 @@ for (const size of SIZES.filter((s) => s.phone))
           .map((e) => e.className.toString());
       });
       expect(over, "what the open menu covers").toEqual([]);
+      // A teammate's, over their head: on the arena's floor, under the rest.
+      await grid.locator('[data-battle-sticker="c4-mochi"]').click();
+      await expect(grid).toBeHidden();
+      await said(page, {
+        id: 1,
+        from: { id: "acct-p2", name: "Kai" },
+        fighter: "p2",
+        quick: "wave",
+        sticker: "c1-hello",
+      });
+      await expect
+        .poll(() => overHead(page))
+        .toEqual({ shown: 1, under: true });
+      await holdStickers(page);
+      await snap(page, info, `sticker-raid-${label(size)}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
