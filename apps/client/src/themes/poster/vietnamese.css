@@ -120,6 +120,12 @@
     > .ui-title {
     top: -0.19em;
   }
+  /* And 4 px more masthead: 44 px holds the two lines but not the tilde of
+     MỖI NGÀY over them, which the panel's top edge cut flat (22 Dec 2026).
+     Close follows --head-h to the new middle. */
+  :root[data-ui="poster"]:lang(vi) .missions-sheet .ui-panel-head {
+    --head-h: 48px;
+  }
 }
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
