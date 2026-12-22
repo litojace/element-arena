@@ -4220,14 +4220,8 @@
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >在浏览器里玩</a
               >
-              <a
-                class="btn btn-ghost"
-                href="/iphone/"
-                id="iphone-app"
-                data-not-android
-                >获取 App</a
-              >
-              <!-- On an Android phone (site.js), in place of the iPhone app. -->
+              <!-- On an Android phone only (site.js). An iPhone has the App
+                   Store badge below. -->
               <a
                 class="btn btn-ghost"
                 href="#android-install"
@@ -4301,10 +4295,9 @@
               />
             </figure>
             <ul class="stores" aria-label="获取 App">
-              <!-- On the App Store since 21 Dec 2026. A plain link in our own
-                   card until Apple's official badge takes its place: never an
-                   Apple logo of our own (docs/website.md, "The iPhone and
-                   iPad app"). -->
+              <!-- On the App Store since 21 Dec 2026: Apple's official badge,
+                   its file unchanged (docs/website.md, "The iPhone and iPad
+                   app"). site-i18n.ts puts in each language's own. -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4316,11 +4309,16 @@
                 />
                 <span class="store-k">现已上线</span
                 ><span class="store-n is-apple">iPhone</span
-                ><span class="store-d" data-i18n="block"
-                  >免费：<a href="https://apps.apple.com/app/id6834571864"
-                    >前往 App Store 下载</a
-                  ></span
-                >
+                ><a
+                  class="store-badge"
+                  href="https://apps.apple.com/app/id6834571864"
+                  ><img
+                    src="../badges/app-store-zh-Hans.svg"
+                    alt="App Store 下载"
+                    width="109"
+                    height="40"
+                    loading="lazy"
+                /></a>
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
                    as a web app (docs/mobile-pwa.md), so two steps, no store. -->
@@ -4407,6 +4405,13 @@
         <p class="copy">
           © 2026 TussleTails. All creatures, art and names are original to the
           game.
+        </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
         </p>
       </div>
     </footer>
