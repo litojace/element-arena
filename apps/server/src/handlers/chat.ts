@@ -83,9 +83,10 @@ export function registerChatHandlers(
     };
     // A sticker is said as its own stand-in, whatever emote came with it.
     const sticker = stickerById(input.sticker)?.sticker;
-    if (input.sticker !== undefined && !sticker)
-      return fail(cb, "Unknown sticker.");
-    if (sticker && !(await stickers.owns(account()!.id, sticker.id)))
+    if (
+      input.sticker !== undefined &&
+      !(sticker && (await stickers.owns(account()!.id, sticker.id)))
+    )
       return fail(cb, "You don't have that sticker yet.");
     // The player may have signed out while the server looked.
     if (sticker && !requirePlayer(cb)) return;

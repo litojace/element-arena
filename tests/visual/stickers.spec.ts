@@ -1,9 +1,13 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import {
   createRoom,
   openHub,
   openPlaza,
+  openPlayModes,
   openPlayPanel,
   pickRoomMode,
   pushUntilBattle,
@@ -243,6 +247,116 @@ for (const size of SIZES) {
     }
   });
 }
+
+for (const size of SIZES.filter((s) => s.phone))
+  test(`stickers in a raid's quick chat at ${label(size)}`, async ({
+    browser,
+  }, info) => {
+    const { context, page } = await opened(browser, size, ALL);
+    try {
+      const errors = await openHub(page);
+      if (size.island) await setInsets(page, ISLAND);
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__room("raid");
+        w.__snap.raid.partySize = 2;
+      });
+      await openPlayPanel(page);
+      await createRoom(page);
+      await pushUntilBattle(page);
+      await page.click("#battle-chat");
+      const grid = page.locator("#battle-chat-grid");
+      await settle(page);
+      await expect(grid.locator(".is-sticker")).toHaveCount(4);
+      await expect(grid.locator("[data-battle-ping]")).toHaveCount(3);
+      await painted(page, "#battle-chat-grid");
+      expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
+      await snap(page, info, `sticker-raid-menu-${label(size)}`);
+      const over = await page.evaluate(() => {
+        const g = document
+          .getElementById("battle-chat-grid")!
+          .getBoundingClientRect();
+        return [
+          ".joystick",
+          ".raid-boss-health",
+          ".raid-boss-heading",
+          ".touch-pad button",
+        ]
+          .flatMap((s) => [...document.querySelectorAll(s)])
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return (
+              r.width &&
+              g.left < r.right &&
+              r.left < g.right &&
+              g.top < r.bottom &&
+              r.top < g.bottom
+            );
+          })
+          .map((e) => e.className.toString());
+      });
+      expect(over, "what the open menu covers").toEqual([]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+for (const size of [SIZES[1], SIZES[3], SIZES[4]])
+  test(`the pack in chapter 1's first chest at ${label(size)}`, async ({
+    browser,
+  }, info) => {
+    const { context, page } = await opened(browser, size, []);
+    try {
+      await page.addInitScript(
+        (state) => {
+          (window as any).__story = state;
+        },
+        buildStoryState(
+          {
+            stages: [
+              {
+                id: "c1-t1",
+                stars: 7,
+                bestSeconds: 61,
+                clears: 2,
+                encore: false,
+              },
+            ],
+            claims: ["stage:c1-t1"],
+          },
+          [{ chapter: "c1", released: true }],
+          STORY_CONTENT,
+          STORY_CHAPTERS,
+        ),
+      );
+      const errors = await openHub(page);
+      if (size.island) await setInsets(page, ISLAND);
+      await openPlayModes(page);
+      await page.locator('.play-modes [data-play="story"]').click();
+      await page.click("[data-wm-trail]");
+      await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
+        timeout: 15_000,
+      });
+      await page
+        .locator('.wt-chest[data-wm-chest="6"]')
+        .evaluate((e) => (e as HTMLElement).click());
+      const prize = page.locator(
+        '.wm-card.is-chest [data-wm-item="stickers-c1"]',
+      );
+      await expect(prize).toBeVisible();
+      await settle(page);
+      await painted(page, '.wm-card.is-chest [data-wm-item="stickers-c1"]');
+      expect(await layoutProblems(page, ".wm-card.is-chest")).toEqual([]);
+      await snap(page, info, `sticker-chest-${label(size)}`);
+      await prize.click();
+      await settle(page);
+      await snap(page, info, `sticker-preview-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 test("without a pack, quick chat and the wheel are as they were", async ({
   browser,

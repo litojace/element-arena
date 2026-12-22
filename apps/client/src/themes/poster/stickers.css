@@ -29,6 +29,45 @@
   width: 48px;
   height: 48px;
 }
+/* In a raid on a phone the menu opens under the boss's bar and the party's
+   list, right over the joystick: the stickers go two by two beside the calls,
+   so it grows no taller, and it starts at the screen's edge (its button is up
+   in the corner there, not beside it) to end short of Dash. */
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers {
+  left: max(12px, calc(var(--safe-left, 0px) + 4px));
+  grid-template-columns: repeat(6, auto);
+}
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers
+  button {
+  padding: 0 7px;
+}
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers
+  .battle-chat-stickers {
+  grid-area: 1 / 5 / span 2 / span 2;
+  gap: 4px;
+}
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers
+  button.is-sticker {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+}
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers
+  button.is-sticker
+  .sticker {
+  width: 42px;
+  height: 42px;
+}
 :root[data-ui="poster"] .battle-nameplate > .chat-bubble.is-sticker {
   /* No bigger: a sticker must not hide a fighter who stands above. */
   width: 44px;

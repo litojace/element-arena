@@ -171,6 +171,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
     // In a battle it hides rivals and watchers alike; a watcher hides the
     // players' emotes. (A raid has no rivals: no button, as before.)
 
+    grid.classList.toggle("has-stickers", stickers.length > 0);
     grid.innerHTML = [
       ...(stickers.length
         ? [`<div class="battle-chat-stickers">${stickers.join("")}</div>`]

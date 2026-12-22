@@ -10,7 +10,10 @@ import { stickerById } from "../../../packages/shared/src/stickers.js";
  * the server ask at every tap.
  */
 export class StickerOwners {
-  private known = new Map<string, { packs: Set<string>; askedAt: number }>();
+  private known = new Map<
+    string,
+    { packs: Promise<ReadonlySet<string>>; askedAt: number }
+  >();
 
   constructor(
     private options: {
@@ -29,28 +32,30 @@ export class StickerOwners {
     const item = stickerById(sticker)?.pack.item;
     if (!item) return false;
     const now = this.options.now?.() ?? Date.now();
+    // (A second tap while the database answers waits for that answer.)
     const known = this.known.get(accountId);
-    if (known?.packs.has(item)) return true;
+    if (known && (await known.packs).has(item)) return true;
     if (known && now - known.askedAt < (this.options.againMs ?? 5000))
       return false;
-    // Marked as asked before the answer: taps meanwhile don't ask again.
-    this.remember(accountId, known?.packs ?? new Set(), now);
-    try {
-      const packs = new Set(await this.options.packsOf(accountId));
-      this.remember(accountId, packs, now);
-      return packs.has(item);
-    } catch (error) {
-      this.options.failed(
-        error instanceof Error ? error.message : String(error),
-      );
-      return false;
-    }
+    return (await this.ask(accountId, now)).has(item);
   }
 
-  private remember(accountId: string, packs: Set<string>, askedAt: number) {
+  private ask(accountId: string, askedAt: number) {
+    const packs: Promise<ReadonlySet<string>> = this.options
+      .packsOf(accountId)
+      .then(
+        (ids) => new Set(ids),
+        (error) => {
+          this.options.failed(
+            error instanceof Error ? error.message : String(error),
+          );
+          return new Set<string>();
+        },
+      );
     this.known.delete(accountId);
     this.known.set(accountId, { packs, askedAt });
     if (this.known.size > (this.options.most ?? 5000))
       this.known.delete(this.known.keys().next().value!);
+    return packs;
   }
 }

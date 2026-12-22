@@ -110,6 +110,13 @@ export const stickerById = (id: unknown) =>
 /** The pack an item is, or null when it is something else. */
 export const stickerPack = (item: string) => PACK_BY_ITEM.get(item) ?? null;
 
+/** A chapter's pack, for its first star chest; an error if it has none. */
+export function stickerPackOf(chapter: string): StickerPack {
+  const pack = STICKER_PACKS.find((p) => p.chapter === chapter);
+  if (!pack) throw new Error(`stickers: chapter "${chapter}" has no pack`);
+  return pack;
+}
+
 /** Every sticker of the packs among these owned items, in story order. */
 export const stickersOwned = (owned: readonly string[]): Sticker[] =>
   STICKER_PACKS.filter((p) => owned.includes(p.item)).flatMap((p) => [
