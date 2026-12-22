@@ -79,12 +79,11 @@ export const teeth: Sculpture = {
 float spike(vec3 q,float r,float h){vec2 a=abs(q.xy);float across=max(a.x*.866+a.y*.5,a.y);
  return max((across-r*min(1.,(h-q.z)/(h*.62)))*.92,-q.z-6.);}
 float map(vec3 p){float d=1e3;
- // Seven of them open like a hand of cards, the shorter ones in front.
- for(int i=0;i<7;i++){float f=float(i),front=i>3?1.:0.,s=front>.5?(f-5.)*.62:(f-1.5)*.4;
-  s+=(h11(f)-.5)*.16;
-  vec3 q=p-vec3(s*11.,front*9.-3.,0.);
-  q.xz=rot(s)*q.xz;q.yz=rot(front*-.28)*q.yz;q.xy=rot(.5+h11(f+7.))*q.xy;
-  d=min(d,spike(q,front>.5?5.4:7.4,(front>.5?26.:58.)*(1.-.32*abs(s))*(.84+.26*h11(f+3.))));}
+ // Five of them open like a hand of cards: the middle one tallest, a clear gap between their tips.
+ for(int i=0;i<5;i++){float f=float(i),k=f-2.,s=k*.3+(h11(f)-.5)*.12;
+  vec3 q=p-vec3(k*6.5,4.-abs(k)*3.,0.);
+  q.xz=rot(-s)*q.xz;q.xy=rot(.5+h11(f+7.))*q.xy;
+  d=min(d,spike(q,8.2-abs(k)*1.1,(66.-15.*abs(k))*(.88+.2*h11(f+3.))));}
  gId=1.;return max(d,-p.z);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  // Whole faces, each one tone: darker where it leaves the floor, white at its tip.

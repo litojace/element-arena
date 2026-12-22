@@ -1,0 +1,195 @@
+import { describe, expect, it } from "vitest";
+import {
+  ASCENDANT_PRISMELL,
+  type RaidWarning,
+} from "../../packages/shared/src/raid";
+import { PRISMATAIL } from "../../packages/shared/src/raid-prismatail";
+import { drawEclipse } from "../../apps/client/src/boss-skills/prismell/eclipse";
+import { drawFan } from "../../apps/client/src/boss-skills/prismell/fan";
+import {
+  drawHalo,
+  haloWarning,
+} from "../../apps/client/src/boss-skills/prismell/halo";
+import { drawLance } from "../../apps/client/src/boss-skills/prismell/lance";
+import { Opening } from "../../apps/client/src/boss-skills/prismell/relay";
+import {
+  drawCleared,
+  umbralWarning,
+} from "../../apps/client/src/boss-skills/prismell/umbral";
+import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
+import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
+import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
+import { cast, type Flat, pictured, state } from "./boss-skills-stage";
+
+/*
+ * Prismell's redrawn attacks (apps/client/src/boss-skills/prismell): its glass
+ * covers just the slice, band or circle that hits, out to the edge of it.
+ */
+const boss = "prismatail" as const;
+const landing = (
+  kind: Parameters<typeof cast>[0],
+  age: number,
+  more: object = {},
+  warning?: object,
+) =>
+  ({
+    age,
+    landed: 10 - age,
+    kept: {},
+    cast: cast(kind, more),
+    warning,
+  }) as unknown as Landing<never>;
+const named = (placed: PicturePlace[], name: string) =>
+  placed.filter((p) => p.frame.startsWith(`${name}-`));
+/** The panes an attack lays on the floor, as their corners from (800, 450). */
+function panes(low: boolean, draw: (stage: Stage) => void) {
+  const flat: Required<Flat> = { circles: [], boxes: [], triangles: [] };
+  pictured(low, { boss, flat }, draw);
+  return {
+    count: flat.triangles.length,
+    corners: flat.triangles.flat().map(({ x, y }) => ({
+      far: Math.hypot(x - 800, y - 450),
+      angle: Math.atan2(y - 450, x - 800),
+    })),
+  };
+}
+const farthest = (corners: { far: number }[]) =>
+  Math.max(...corners.map((c) => c.far));
+/** How far `angle` is from `way`, whichever way round. */
+const off = (angle: number, way: number) =>
+  Math.abs(Math.atan2(Math.sin(angle - way), Math.cos(angle - way)));
+
+it("is off until its version ships", () => {
+  expect(bossSkillsOf(boss)).toBe(false);
+});
+
+it("has every picture its attacks ask for", () => {
+  const names = {
+    gem: 4,
+    shard: 4,
+    teeth: 3,
+    plume: 1,
+    pane: 3,
+    moon: 2,
+    cage: 4,
+  };
+  for (const [name, count] of Object.entries(names))
+    for (let i = 0; i < count; i++)
+      expect(pictureOf(boss, `${name}-${i}`).cell).toHaveLength(7);
+});
+
+describe.each([false, true])("on Low: %s", (low) => {
+  it("the fan's glass fills its slice and no other", () => {
+    const { count, corners } = panes(low, (stage) =>
+        drawFan(
+          stage,
+          landing(
+            "fan-display",
+            0.16,
+            { radius: 330 },
+            { prismCount: 6, prismIndex: 2 },
+          ),
+        ),
+      ),
+      way = (2 / 6) * Math.PI * 2;
+    expect(count).toBeGreaterThan(8);
+    expect(farthest(corners)).toBeCloseTo(330);
+    for (const { far, angle } of corners)
+      if (far > 1) expect(off(angle, way)).toBeLessThan(Math.PI / 6 + 1e-6);
+  });
+  it("the halo's glass lies in its band and leaves its gap open", () => {
+    const { radius, width, gap } = PRISMATAIL.halo,
+      hit = landing("halo-crush", 0.08, { radius }, { gapAngle: 1 }),
+      { corners } = panes(low, (stage) => drawHalo(stage, hit));
+    expect(farthest(corners)).toBeCloseTo(radius + width);
+    expect(Math.min(...corners.map((c) => c.far))).toBeCloseTo(radius - width);
+    for (const { angle } of corners)
+      expect(off(angle, 1)).toBeGreaterThan(gap - 1e-6);
+    // Nor does crystal or a gem stand in it.
+    for (const draw of [
+      (stage: Stage) => drawHalo(stage, hit),
+      (stage: Stage) =>
+        haloWarning(stage, {
+          ...{ id: 3, kind: "halo-crush", x: 800, y: 450, tx: 800, ty: 450 },
+          ...{ radius, gapAngle: 1, startedAt: 9, at: 10.02 },
+        } as RaidWarning),
+    ]) {
+      const placed = pictured(low, { boss }, draw),
+        round = [...named(placed, "teeth"), ...named(placed, "gem")];
+      expect(round.length).toBeGreaterThan(4);
+      for (const { x, y } of round)
+        expect(off(Math.atan2(y - 450, x - 800), 1)).toBeGreaterThan(gap);
+    }
+  });
+  it("the eclipse's light reaches the edge of its circle and stops", () => {
+    const { corners } = panes(low, (stage) =>
+      drawEclipse(stage, landing("eclipse", 0.08, { radius: 300 })),
+    );
+    expect(farthest(corners)).toBeCloseTo(300);
+  });
+});
+
+it("lays fewer, larger panes on Low", () => {
+  const count = (low: boolean) =>
+    panes(low, (stage) =>
+      drawEclipse(stage, landing("eclipse", 0.08, { radius: 300 })),
+    ).count;
+  expect(count(true)).toBeLessThan(count(false) * 0.6);
+});
+
+it("breaks out in crystal where the lance ends", () => {
+  const placed = pictured(false, { boss }, (stage) =>
+    drawLance(stage, landing("prism-lance", 0.2, { tx: 1200, ty: 450 })),
+  );
+  expect(named(placed, "teeth").map((p) => p.x)).toEqual([1200]);
+});
+
+describe("The Light Relay", () => {
+  const at = (exposedUntil: number, seed = 1) =>
+    ({
+      state: state(10, { raid: { seed, exposedUntil } }),
+      boss: { x: 800, y: 450 },
+    }) as unknown as Stage;
+  it("tells once that the heart is open, and lets it go", () => {
+    const opening = new Opening();
+    expect(opening.follow(at(0), 0)).toBeUndefined();
+    expect(opening.follow(at(18), 0.05)?.age).toBe(0);
+    expect(opening.follow(at(18), 0.1)?.age).toBeCloseTo(0.05);
+    let clock = 0.1;
+    while (clock < 3) opening.follow(at(18), (clock += 0.05));
+    expect(opening.follow(at(18), clock + 0.05)).toBeUndefined();
+  });
+  it("says nothing of a heart that was open when one joined", () => {
+    expect(new Opening().follow(at(18), 0)).toBeUndefined();
+  });
+});
+
+describe("The Umbral Prism", () => {
+  const cage = (lit: number) =>
+    named(
+      pictured(false, { boss }, (stage) =>
+        umbralWarning(stage, {
+          ...{ id: 3, kind: "umbral-prism", x: 700, y: 400, radius: 70 },
+          ...{ startedAt: 8, at: 12.5, lit },
+        } as RaidWarning),
+      ),
+      "cage",
+    ).map((p) => p.frame);
+  it("is as light as what has been handed on to it", () => {
+    const { lit } = ASCENDANT_PRISMELL.umbral;
+    expect(cage(0)).toEqual(["cage-0"]);
+    expect(cage(lit * 0.55)).toEqual(["cage-2"]);
+    expect(cage(lit)).toEqual(["cage-3"]);
+  });
+  it("falls away in gold only when it was cleared, not when it burst", () => {
+    const gone = { key: "cage-7", kind: "cage", x: 700, y: 400, age: 0.1 },
+      falls = (casts: ReturnType<typeof cast>[]) =>
+        pictured(false, { boss }, (stage) =>
+          drawCleared(stage, { ...gone, radius: 70, seed: 1 } as never, casts),
+        ).length;
+    expect(falls([])).toBeGreaterThan(5);
+    expect(falls([cast("umbral-prism")])).toBe(0);
+  });
+});

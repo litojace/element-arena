@@ -23,10 +23,11 @@ export const state = (time: number, more: object = {}) =>
   ({ time, phase: "playing", raid: { seed: 1 }, ...more }) as Snapshot;
 
 export const depthAt = (y: number) => 2 + y / 10000;
-/** What a flat drawing on the floor covered: circles and boxes. */
+/** What a flat drawing on the floor covered (three-cornered panes if asked for). */
 export interface Flat {
   circles: { x: number; y: number; r: number }[];
   boxes: { x: number; y: number; w: number; h: number }[];
+  triangles?: { x: number; y: number }[][];
 }
 /** The pictures `draw` puts up, with a raider (`me`) and warnings about. */
 export function pictured(
@@ -46,6 +47,12 @@ export function pictured(
     marks: Record<string, (...at: number[]) => void> = {
       fillCircle: (x, y, r) => flat.circles.push({ x, y, r }),
       fillRect: (x, y, w, h) => flat.boxes.push({ x, y, w, h }),
+      fillTriangle: (ax, ay, bx, by, cx, cy) =>
+        flat.triangles?.push([
+          { x: ax, y: ay },
+          { x: bx, y: by },
+          { x: cx, y: cy },
+        ]),
     },
     ink: object = new Proxy(
       {},
@@ -63,6 +70,7 @@ export function pictured(
       lavish: !low,
       floorSolid: ink,
       solid: ink,
+      stand: () => ink,
       essential: (warn: () => void) => warn(),
       depthAt,
       standDepth: (ground: number) => depthAt(ground - 21),
