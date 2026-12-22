@@ -12,7 +12,7 @@
  * title, the Pearlwater frame (12 stars), the comic stickers (6) and the
  * knockout finish (24).
  */
-import type { StoryChapter, StoryReward } from "../types.js";
+import type { StoryChapter, StoryFoe, StoryReward } from "../types.js";
 
 /** The story content that first carries chapter 2 (releases.ts). */
 const SINCE = 2;
@@ -20,6 +20,13 @@ const SINCE = 2;
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
 const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+
+/**
+ * A stage's foes, with `health` times their own in its Encore, so a skilled
+ * player wins 55-70% of it (docs/story-chapter-2.md, "Balance").
+ */
+const inEncore = (health: number, foes: StoryFoe[]): StoryFoe[] =>
+  foes.map((foe) => ({ ...foe, encoreHealth: health }));
 
 export const CHAPTER_2: StoryChapter = {
   id: "c2",
@@ -37,7 +44,7 @@ export const CHAPTER_2: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "tide-pools" },
-      foes: [{ champion: "tidefin", level: "easy" }],
+      foes: inEncore(0.8, [{ champion: "tidefin", level: "easy" }]),
       rounds: 2,
       rules: [{ kind: "mutator", id: "quick" }],
       goals: [
@@ -56,10 +63,10 @@ export const CHAPTER_2: StoryChapter = {
       follows: null,
       kind: "teams",
       place: { court: "tide-pools" },
-      foes: [
+      foes: inEncore(0.6, [
         { champion: "tidefin", level: "normal", echo: true },
         { champion: "mossloth", level: "easy", echo: true },
-      ],
+      ]),
       allies: ["glacelle"],
       rounds: 2,
       rules: [{ kind: "mutator", id: "rush" }],
@@ -79,14 +86,14 @@ export const CHAPTER_2: StoryChapter = {
       follows: null,
       kind: "waves",
       place: { spireZone: 2 },
-      foes: [
+      foes: inEncore(1.15, [
         { role: "front", level: "easy", echo: true, wave: 0 },
         { role: "front", level: "easy", echo: true, wave: 1 },
         { role: "caster", level: "easy", echo: true, wave: 1 },
         { role: "front", level: "normal", echo: true, wave: 2 },
         { role: "caster", level: "normal", echo: true, wave: 2 },
         { role: "skirmisher", level: "normal", echo: true, wave: 2 },
-      ],
+      ]),
       rules: [{ kind: "mutator", id: "speed" }],
       goals: [
         { kind: "clear" },
@@ -104,15 +111,10 @@ export const CHAPTER_2: StoryChapter = {
       follows: null,
       kind: "ffa",
       place: { court: "frostbite-lake" },
-      foes: [
-        { champion: "glacelle", level: "easy", encoreHealth: 1.1 },
-        {
-          champion: "pangrove",
-          level: "easy",
-          encoreHealth: 1.1,
-          echo: true,
-        },
-      ],
+      foes: inEncore(1.1, [
+        { champion: "glacelle", level: "easy" },
+        { champion: "pangrove", level: "easy", echo: true },
+      ]),
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -130,7 +132,7 @@ export const CHAPTER_2: StoryChapter = {
       follows: null,
       kind: "elite",
       place: { spireZone: 2 },
-      foes: [
+      foes: inEncore(1.7, [
         {
           champion: "glacelle",
           level: "hard",
@@ -138,7 +140,7 @@ export const CHAPTER_2: StoryChapter = {
           borrows: "bubbles",
         },
         { champion: "tidefin", level: "normal", echo: true },
-      ],
+      ]),
       allies: ["tidefin"],
       goals: [
         { kind: "clear" },
@@ -174,10 +176,10 @@ export const CHAPTER_2: StoryChapter = {
       follows: "c2-t4",
       kind: "teams",
       place: { court: "tide-pools" },
-      foes: [
+      foes: inEncore(0.75, [
         { champion: "terradon", level: "normal", echo: true },
         { champion: "wombolder", level: "normal", echo: true },
-      ],
+      ]),
       allies: ["mossloth"],
       rounds: 2,
       goals: [
@@ -196,14 +198,14 @@ export const CHAPTER_2: StoryChapter = {
       follows: "c2-t2",
       kind: "waves",
       place: { spireZone: 2 },
-      foes: [
+      foes: inEncore(1.4, [
         { role: "front", level: "easy", echo: true, wave: 0 },
         { role: "caster", level: "easy", echo: true, wave: 1 },
         { role: "front", level: "easy", echo: true, wave: 2 },
         { role: "skirmisher", level: "easy", echo: true, wave: 2 },
         { role: "front", level: "easy", echo: true, wave: 3 },
         { role: "caster", level: "easy", echo: true, wave: 3 },
-      ],
+      ]),
       rules: [{ kind: "mutator", id: "orbs" }],
       goals: [
         { kind: "clear" },
