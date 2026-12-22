@@ -15,3 +15,6 @@ match by `scripts/effect-sheets/`:
 
 `step3/`: [three samples](step3/README.md), before and after in a real match,
 with sound.
+
+`kindled-ring.webp`: the Kindled Radiant Flare warning and burst, main (left)
+and branch `claude/kindled-flare-ring` (right), in a real match.
