@@ -5,6 +5,7 @@ import {
   MUSIC_DEFAULT,
   musicLevel,
 } from "../../apps/client/src/audio";
+import type { Lane } from "../../apps/client/src/game-audio/mix-bus";
 
 /** A Web Audio stand-in that counts what each sound started. */
 const parameter = () => ({
@@ -168,14 +169,23 @@ it("starts at the louder defaults for a player who never moved the sliders", () 
 
 it("plays raid boss cues through the effects bus, so its limiter guards them", () => {
   const audio = manager();
-  const bus = (audio as unknown as { effectsBus(): unknown }).effectsBus();
-  started.length = 0;
-  connectedTo.length = 0;
-  audio.playRaid("roar");
-  expect(started.length).toBeGreaterThan(0);
-  // The cue's last nodes connect to the effects bus, not the speakers.
-  expect(connectedTo.includes(bus)).toBe(true);
-  expect(connectedTo).not.toContain(audio.context!.destination);
+  type Lanes = { lane(name: Lane): ReturnType<typeof node> };
+  const inside = audio as unknown as { effectsBus(): Lanes; sfxBus: unknown };
+  const mix = inside.effectsBus();
+  // A warning is never held down; the rest gives way to one.
+  for (const [cue, lane] of [
+    ["roar", "alerts"],
+    ["slam", "small"],
+  ] as const) {
+    started.length = 0;
+    connectedTo.length = 0;
+    audio.playRaid(cue);
+    expect(started.length).toBeGreaterThan(0);
+    // The cue's last nodes connect to its lane, and that to the effects bus.
+    expect(connectedTo).toContain(mix.lane(lane));
+    expect(mix.lane(lane).connect).toHaveBeenCalledWith(inside.sfxBus);
+    expect(connectedTo).not.toContain(audio.context!.destination);
+  }
 });
 
 it("plays the Music slider as its square, so its low end is really quiet", () => {

@@ -846,7 +846,9 @@ export class AudioManager {
     gain.gain.setValueAtTime(0.001, t);
     gain.gain.linearRampToValueAtTime(volume * RAID_CUE, t + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-    const bus = this.effectsBus()!.lane("small");
+    // A roar or a charge is the warning of a boss not recorded yet.
+    const warns = kind === "roar" || kind === "charge";
+    const bus = this.effectsBus()!.lane(warns ? "alerts" : "small");
     osc.connect(filter).connect(gain).connect(bus);
     osc.start(t);
     osc.stop(t + duration + 0.02);
