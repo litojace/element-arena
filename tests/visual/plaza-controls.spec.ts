@@ -374,6 +374,23 @@ for (const size of SIZES.filter(isTablet))
     // Book and today sit above Cast, clear of it.
     const side = (await page.locator(".pz-fish-side").boundingBox())!;
     expect(side.y + side.height).toBeLessThanOrEqual(ab.y);
+    // News of the Plaza stands over the Leave button, not under it.
+    const news = page.locator("#pz-feed > div").first();
+    const goal = () =>
+      page.evaluate(() =>
+        (window as any).__sock.fire("plaza-news", {
+          kind: "goal",
+          id: 900_001,
+          name: "Striker",
+          side: 0,
+        }),
+      );
+    await goal();
+    await expect(news).toBeVisible();
+    const line = (await news.boundingBox())!,
+      leave = (await page.locator("#pz-fish-exit").boundingBox())!;
+    expect(line.y + line.height, "news clear of Leave").toBeLessThan(leave.y);
+    await snap(page, info, `fishing-${size.name}-news`);
     await act.click();
     await expect
       .poll(() =>
@@ -414,6 +431,9 @@ for (const size of SIZES.filter(isTablet))
       ).toBeLessThanOrEqual(0.5);
       expect(hb.x + hb.width).toBeLessThanOrEqual(size.width);
       expect(hb.y + hb.height).toBeLessThanOrEqual(size.height);
+      // The gauge stands where the news does: none of it over the gauge.
+      await goal();
+      await expect(page.locator("#pz-feed")).toHaveCSS("opacity", "0");
       await snap(page, info, `fishing-${size.name}-hold`);
     }
     expect(errors).toEqual([]);

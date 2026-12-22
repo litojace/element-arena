@@ -226,6 +226,16 @@
 .plaza-layer.coarse .pz-feed {
   bottom: var(--hud-y-b);
 }
+/* Fishing: over the Leave button (3em, .pz-fish-exit), which takes the
+   feed's corner. In a hooked fish's close-up the gauge stands there
+   (plaza-fight-view.ts), so the feed fades out until the fish is in. */
+.plaza-layer.fishing .pz-feed {
+  bottom: calc(var(--hud-y-b) + 3em + var(--hud-gap));
+  transition: opacity 0.25s;
+}
+.plaza-layer.fish-fight .pz-feed {
+  opacity: 0;
+}
 .plaza-layer .pz-feed div {
   display: flex;
   gap: 0.5em;

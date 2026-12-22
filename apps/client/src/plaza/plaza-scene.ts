@@ -2220,6 +2220,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const on = fishing.active;
     syncBusy();
     layer.classList.toggle("fishing", on);
+    layer.classList.toggle("fish-fight", on && fishing.phase === "fight");
     need("pz-fishhud").hidden = !on;
     if (!on) return;
     // A new cast puts the last catch's card away (it would hide the "!").
