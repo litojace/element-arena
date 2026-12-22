@@ -490,6 +490,17 @@ describe("where bubbles go", () => {
     expect(crossings(tail, goal, behind)).toBe(0);
   });
 
+  // Voltkit head down on Coilemur's tail, chapter 7, 22 Dec: the tail slid
+  // along the chin into the gap by the neck.
+  it("stops before it brushes past its speaker's cheek", () => {
+    const map = panelWith([{ who: "a", x: 200, y: 130 }]);
+    const figure = { ...map.figures[0], mouth: { x: 150, y: 95 } };
+    const body = { x: 320, y: 95, a: 60, b: 30 };
+    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
+    const { tip } = tailTo(body, { figure }, look, 1, map);
+    expect(toHead(tip, figure)).toBeGreaterThan(4);
+  });
+
   // Fizz's shout, chapter 7, 22 Dec: from its foot the tail hooked back up.
   it("starts from its side for a speaker beside it", () => {
     const beside = panelWith([{ who: "a", x: 120, y: 130 }]);

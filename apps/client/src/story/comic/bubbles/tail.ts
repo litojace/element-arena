@@ -57,11 +57,24 @@ function rootOf(body: Oval, goal: Point): Point {
   };
 }
 
-/** How far from `root` toward `goal`, `far` px off, the figure begins. */
-function clearWay(root: Point, way: Point, far: number, figure: Figure) {
+/** How far from `root` along `way`, `far` px at most, the figure begins, for
+ *  a tail `half` px wide to each side: one that brushes past a cheek is on it. */
+function clearWay(
+  root: Point,
+  way: Point,
+  far: number,
+  half: number,
+  { covers }: Figure,
+) {
   for (let d = 0; d < far; d += 2)
-    if (figure.covers({ x: root.x + way.x * d, y: root.y + way.y * d }))
-      return d;
+    for (const side of [0, -half, half])
+      if (
+        covers({
+          x: root.x + way.x * d - way.y * side,
+          y: root.y + way.y * d + way.x * side,
+        })
+      )
+        return d;
   return far;
 }
 
@@ -115,7 +128,7 @@ function tailAt(
   let length = far;
   let clear = far;
   if ("figure" in to) {
-    clear = clearWay(root, way, far, to.figure);
+    clear = clearWay(root, way, far, half * unit, to.figure);
     const room = clear - GAP * unit;
     length = Math.max(
       SHORTEST * unit,
