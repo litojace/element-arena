@@ -4,14 +4,16 @@
  */
 import type { CueSpec } from "./cue";
 import { SCREEN_CUES } from "./screen";
+import { SHALLOWS_CUES } from "./shallows";
 import { VALE_CUES } from "./vale";
 
 /** The files, apart, so a test can see no two use one name. */
-export const CUE_FILES = [SCREEN_CUES, VALE_CUES] as const;
+export const CUE_FILES = [SCREEN_CUES, VALE_CUES, SHALLOWS_CUES] as const;
 
 const ALL = {
   ...SCREEN_CUES,
   ...VALE_CUES,
+  ...SHALLOWS_CUES,
 } satisfies Record<string, CueSpec>;
 
 export type ComicCue = keyof typeof ALL;

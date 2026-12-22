@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page on 21 Dec 2026. Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapter 2). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -17,6 +17,28 @@ Each licence was read on the file's own OpenGameArt page on 21 Dec 2026. Pages o
 | `star-1.m4a`, `star-2.m4a`, `star-3.m4a` | A story star landing, C6, E6 and G6 | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.12 s on, sped up from its own C4 (266 Hz, measured) to each note; within 1 cent | StarNinjas (credit "appreciated") | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `stars-all.m4a` | All three stars: the tings' bell running C, E, G and the octave | The same `ding.1.ogg`, as the three tings 70 ms apart, the octave (C7) shifted up from the C6 ting so it rings as long | StarNinjas | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `star-fly.m4a` | A star flying into its slot | `swishes/swish-9.wav` (from `swishes.zip`) | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
+| `story-lap.m4a` | Small waves lapping (chapter 2) | `wave_02_cc0-11505__transitking__wavesound.flac`, 0.1–2.7 s | qubodup (page); transitking (recording, by its file name) | <https://opengameart.org/content/water-waves> | CC0 |
+| `story-wave.m4a` | A long wave rushing in | `wave_02_cc0-18363__jasinski__alkaibeach.flac` | qubodup (page); jasinski (recording, by its file name) | <https://opengameart.org/content/beach-ocean-waves> | CC0 |
+| `story-slide.m4a` | Down an ice slide | `wave_03_cc0-18363__jasinski__alkaibeach.flac`, run 2.4 times as fast | qubodup (page); jasinski (recording, by its file name) | <https://opengameart.org/content/beach-ocean-waves> | CC0 |
+| `story-trickle.m4a` | The last water draining | `sfx100v2_loop_water_03.ogg` (from `sfx_100_v2.zip`), 2–4 s | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-wet-steps.m4a` | Wet feet on planks | `sfx100v2_footstep_wet_01.ogg` to `_03.ogg` (from `sfx_100_v2.zip`), four steps | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-drip.m4a` | A drop off a roof boat | `pop8.ogg`, run 1.7 times as fast, with two quiet echoes of itself | cogitollc | <https://opengameart.org/content/pop-sounds> | CC0 |
+| `story-glass-drip.m4a` | Drops off wet glass | `pop8.ogg`, run 2.3 to 2.6 times as fast, over `sfx100v2_glass_04.ogg` (from `sfx_100_v2.zip`) | cogitollc (drops); rubberduck (glass) | <https://opengameart.org/content/pop-sounds>, <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-blip.m4a` | A little bubble bursting | `pop4.ogg`, run 1.15 times as fast | cogitollc | <https://opengameart.org/content/pop-sounds> | CC0 |
+| `story-cork-pop.m4a` | The royal bubble's grand pop | `pop1.ogg`, slowed to 0.6, with `splash_01.ogg` (from `water-splash-slime-sfx.zip`) after it | cogitollc (pop); rubberduck (splash) | <https://opengameart.org/content/pop-sounds>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-fanfare.m4a` | The king's fanfare, blown in bubbles | `pop4.ogg`, sped to each note, with `bubble_01.ogg` (from `water-splash-slime-sfx.zip`) under the last | cogitollc (notes); rubberduck (bubble) | <https://opengameart.org/content/pop-sounds>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-wobble.m4a` | A bubble rolling in the water | `bubble_02.ogg` (from `water-splash-slime-sfx.zip`) | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-splash.m4a` | A champion in or out of the water | `splash_04.ogg` (from `water-splash-slime-sfx.zip`) | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-great-splash.m4a` | Tidelotl surging up | `cannon_miss_0.ogg`, with `splash_04.ogg` (from `water-splash-slime-sfx.zip`) 5 semitones down | Thimras (splash); rubberduck (body) | <https://opengameart.org/content/ocean-splash>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-gull.m4a` | A gull, once | `Seagull Ambient 2.wav`, 0–1.2 s, without its rumble | Rango Mango | <https://opengameart.org/content/solo-seagull-sound-effects> | CC0 |
+| `story-creak.m4a` | A dry boat's planks | `tree_creak.flac`, 0.42–2 s | AntumDeluge | <https://opengameart.org/content/tree-creaking> | CC0 |
+| `story-reeds.m4a` | Wind through the reeds | `rustle/rustle01.flac` (from `qubodup-rustle.7z`) | qubodup | <https://opengameart.org/content/20-rustles-dry-leaves> | CC0 |
+| `story-cork.m4a` | A bottle's cork, drawn | `glass_bottle_open_0.mp3` | sinny | <https://opengameart.org/content/glass-bottle-open-close> | CC0 |
+| `story-ice-crack.m4a` | A wave freezing | `IceShatters/LedasLuzta33.ogg` (from `IceShatters_0.zip`) | IgnasD | <https://opengameart.org/content/ice-breakingshattering> | CC0 |
+| `story-ice-settle.m4a` | A floe settling | `IceShatters/LedasLuzta2.ogg` (from `IceShatters_0.zip`), 0.05 s on | IgnasD | <https://opengameart.org/content/ice-breakingshattering> | CC0 |
+| `story-cheer.m4a` | The kids, delighted | `group_giggling.ogg`, 2.5–4.3 s, 3 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/group-giggling> | CC0 |
+| `story-chime.m4a` | Glacelle's chime | `bell_ding2.wav`, run 3 and 4 times as fast | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
+| `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 
 ## How they were made
 
@@ -33,6 +55,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting script is `scripts/sounds/cut-story-sounds.py`.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars) and `cut-shallows-sounds.py` (chapter 2), which shares its tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
 
-The downloads were the files on each page above, unchanged, on 21 Dec 2026.
+The downloads were the files on each page above, unchanged, on the day its licence was read.
