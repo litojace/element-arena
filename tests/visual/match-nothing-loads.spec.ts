@@ -9,6 +9,7 @@ import {
   startPractice,
   exposeBattleGame,
 } from "./helpers";
+import { countMade } from "./made-in-fight";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -69,44 +70,7 @@ const PETS = [
 
 async function instrument(page: Page) {
   await exposeBattleGame(page, "__perfGame");
-  await page.addInitScript(() => {
-    const w = window as any;
-    w.__made = {
-      textures: [] as string[],
-      reads: [] as string[],
-      fetched: [] as string[],
-      decodes: 0,
-    };
-    const read = CanvasRenderingContext2D.prototype.getImageData;
-    CanvasRenderingContext2D.prototype.getImageData = function (
-      ...args: Parameters<typeof read>
-    ) {
-      // (Not the one pixel Phaser reads from every new canvas texture, a
-      // floating label's own among them: CanvasTexture's constructor.)
-      const [, , width, height] = args;
-      if (w.__live && width * height > 4)
-        w.__made.reads.push(
-          `${width}x${height} ` +
-            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < "),
-        );
-      return read.apply(this, args);
-    };
-    for (const proto of [
-      (window as any).BaseAudioContext?.prototype,
-      (window as any).OfflineAudioContext?.prototype,
-    ]) {
-      if (!proto?.decodeAudioData) continue;
-      const decode = proto.decodeAudioData;
-      proto.decodeAudioData = function (...args: unknown[]) {
-        if (w.__live) w.__made.decodes++;
-        return decode.apply(this, args);
-      };
-    }
-    new PerformanceObserver((list) => {
-      if (!w.__live) return;
-      for (const e of list.getEntries()) w.__made.fetched.push(e.name);
-    }).observe({ type: "resource" });
-  });
+  await countMade(page);
 }
 
 type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
