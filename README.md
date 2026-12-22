@@ -14,7 +14,7 @@ All ten of chapter 3's comics, played with their sound in the game's comic scree
 
 ## 08-phase-ends
 
-The end of "Lights On" (T8) at 844x390: the sixth lantern, Inkpurr stepping into the light, and the hold before the results. No sound in these two.
+The end of "Lights On" (T8) at 667x375 (drawn at 2x): the sixth lantern, Inkpurr stepping into the light, and the hold before the results. No sound in these two.
 
 ## 09-stage-cards
 
