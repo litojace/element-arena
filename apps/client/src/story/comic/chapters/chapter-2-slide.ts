@@ -86,8 +86,8 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           },
           {
             text: "mm~",
-            x: 21,
-            bottom: 38,
+            x: 36.5,
+            bottom: 32,
             tilt: -6,
             size: "soft",
             at: 4300,

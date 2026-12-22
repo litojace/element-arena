@@ -16,7 +16,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
           { at: 5900, cue: "wetSteps" },
         ],
         camera: {
-          from: { x: 0, y: 7, zoom: 1.16 },
+          from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.03 },
           ms: 3000,
         },

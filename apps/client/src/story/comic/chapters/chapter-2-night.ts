@@ -88,7 +88,7 @@ export const NIGHT: ComicPage[] = [
           {
             text: { line: "story.ch2.tide.note" },
             x: 46,
-            bottom: 86,
+            bottom: 70,
             tilt: 3,
             size: "soft",
             at: 300,

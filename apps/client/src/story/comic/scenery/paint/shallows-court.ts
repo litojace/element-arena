@@ -19,8 +19,10 @@ import {
   grain,
   ink,
   mix,
+  texture,
   tone,
   type Ctx,
+  type RGB,
 } from "./brush";
 import { DUSK, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { dryCourt, island, islands, returned } from "./shallows-lagoon";
@@ -219,6 +221,37 @@ function ramp(c: Ctx) {
   relight(c, 0, RAMP_SIZE.h, SHALLOWS.duskLight, SHALLOWS.duskShade);
 }
 
+const AFLOAT_SIZE = { w: 460, h: 120 } as const;
+/** The evening's own water, close to the eye (shallows-return). */
+const NEAR_WATER: RGB = [110, 146, 173];
+/**
+ * The water in front of someone afloat: over their belly from its waterline
+ * down, foam where they push it aside, gone into the sea around it.
+ */
+function afloat(c: Ctx) {
+  const { w, h } = AFLOAT_SIZE;
+  texture(c, 0, 0, w, h, 1, (x, y) => {
+    const u = (x - w / 2) / (w / 2);
+    const line = 14 + 20 * (1 - u * u) + (fbm(x / 26, 1, 680, 2) - 0.5) * 9;
+    const down = y - line;
+    if (down < 0) return [0, 0, 0, 0];
+    const swell = fbm(x / 70, y / 9, 681, 3) - 0.5;
+    const froth = fbm(x / 17, y / 5, 682, 3) - 0.5;
+    const col = mix(
+      tone(NEAR_WATER, swell * 0.5),
+      SHALLOWS.foam,
+      clamp01(1 - down / 9 + froth * 1.6) * 0.85,
+    );
+    const out = Math.hypot(u, down / (h - 24));
+    return [...col, 255 * clamp01((1 - out) * 3) * clamp01(down)] as [
+      number,
+      number,
+      number,
+      number,
+    ];
+  });
+}
+
 export const SHALLOWS_COURT_SET = {
   id: "shallows-court",
   pictures: {
@@ -232,6 +265,7 @@ export const SHALLOWS_COURT_SET = {
       paint: (c) => returned(c, duskFlood),
     },
     "shallows-ramp": { ...RAMP_SIZE, scale: DEN_SCALE, paint: ramp },
+    "shallows-afloat": { ...AFLOAT_SIZE, scale: DEN_SCALE, paint: afloat },
   },
   soft: {
     "shallows-court-soft": { from: "shallows-court", blur: 14 },

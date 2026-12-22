@@ -49,7 +49,8 @@ import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-const MOON = [W * 0.335, 128] as const;
+// Under where the caption runs, and clear of every head.
+const MOON = [W * 0.335, 214] as const;
 
 const moonlit = (c: Ctx) =>
   relight(c, HY - 60, H, [150, 172, 222], SHALLOWS.nightShade);

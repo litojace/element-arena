@@ -23,7 +23,7 @@ export const TIDE_BACK: ComicPage[] = [
         ms: 4800,
         cues: [{ at: 200, cue: "trickle", volume: 0.7 }],
         camera: {
-          from: { x: 0, y: 6, zoom: 1.14 },
+          from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: 0, y: -3, zoom: 1.14 },
           ms: 4000,
         },
@@ -217,7 +217,7 @@ export const TIDE_BACK: ComicPage[] = [
           { at: 2600, cue: "cheer" },
         ],
         camera: {
-          from: { x: 0, y: -2, zoom: 1.3 },
+          from: { x: 0, y: -3, zoom: 1.14 },
           to: { x: 0, y: 0, zoom: 1.02 },
           ms: 1200,
         },
@@ -228,6 +228,15 @@ export const TIDE_BACK: ComicPage[] = [
             spot: { x: 79, bottom: 5, height: 25 },
             at: 550,
             over: 700,
+          },
+          {
+            // It floats on its belly: the water comes up its front, there
+            // when the splash falls.
+            picture: "shallows-afloat",
+            front: true,
+            spot: { x: 90, bottom: 0.5, height: 13.3 },
+            at: 2450,
+            over: 200,
           },
           {
             picture: "shallows-spray",
@@ -249,14 +258,14 @@ export const TIDE_BACK: ComicPage[] = [
             who: "puddle",
             pose: "victory",
             facing: "right",
-            spot: { x: 23, bottom: 19, height: 17 },
+            spot: { x: 25.5, bottom: 15, height: 17 },
           },
           {
             who: "flurry",
             pose: "victory",
             facing: "right",
             mood: "happy",
-            spot: { x: 32, bottom: 22, height: 19 },
+            spot: { x: 33, bottom: 19, height: 19 },
           },
           {
             who: "tidefin",
@@ -296,11 +305,19 @@ export const TIDE_BACK: ComicPage[] = [
           },
         ],
         sounds: [
-          { text: "krik", x: 66, bottom: 36, tilt: -6, size: "soft", at: 520 },
+          {
+            text: "krik",
+            x: 68,
+            bottom: 36,
+            tilt: -6,
+            size: "soft",
+            at: 520,
+            until: 2000,
+          },
           {
             text: "SPLOOSH",
-            x: 58,
-            bottom: 50,
+            x: 64,
+            bottom: 49,
             tilt: 7,
             size: "loud",
             at: 2350,

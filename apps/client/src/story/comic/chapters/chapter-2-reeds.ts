@@ -15,7 +15,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
           { at: 1700, cue: "snore", volume: 0.35 },
         ],
         camera: {
-          from: { x: 0, y: 4, zoom: 1.16 },
+          from: { x: 0, y: 0, zoom: 1.16 },
           to: { x: 0, y: -1, zoom: 1.1 },
           ms: 2000,
         },
