@@ -1,0 +1,1 @@
+c2-t2 encore (teams) as human · wins 22/36 (61%) · win time 58 s · stars 61% / 25% / 11% · foes after an ally 5% of the time (ally:player 0.06), damage ally:player 0.33
