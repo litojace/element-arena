@@ -9,8 +9,8 @@ import {
   css,
   fbm,
   grain,
+  ink,
   mix,
-  pen,
   rng,
   tone,
   trace,
@@ -61,11 +61,6 @@ export function hole(c: Ctx) {
     col = tone(col, (valueNoise(x / 2, y / 2, 14) - 0.5) * 0.22 - dx * 0.08);
     return [...col, 255 * spill * clamp01((1.27 - out) * 9)];
   });
-  // Its far lip stands up behind the hole.
-  for (let i = 0; i < 26; i++) {
-    const a = Math.PI + ((i + r() * 0.8) / 26) * Math.PI;
-    clod(c, a, 1.02, 9 + r() * 15, 100 + i);
-  }
   const rim = Array.from({ length: 120 }, (_, i) =>
     onRim((i / 120) * Math.PI * 2),
   );
@@ -81,14 +76,23 @@ export function hole(c: Ctx) {
     col = tone(col, (valueNoise(x / 2, y / 2, 16) - 0.5) * 0.2);
     return [...mix(col, DEEP, clamp01(down * 1.25 - 0.12)), 255];
   });
+  trace(c, rim);
+  ink(c, 1.8, 0.7);
   roots(c, r);
+  // Its far lip: a few big lumps and many crumbs, seated on the edge, and
+  // closest at the two ends, where the wall turns toward us.
+  for (let i = 0; i < 40; i++) {
+    const a = Math.PI + ((i + r()) / 40) * Math.PI;
+    const end = Math.abs(Math.cos(a)) ** 4;
+    clod(c, a, 1.02, 4 + r() ** 3 * 22 + end * 8, 100 + i);
+  }
   // Its near lip, between us and the dark, and what rolled off it.
   for (let i = 0; i < 30; i++) {
     const a = ((i + r() * 0.8) / 30) * Math.PI;
     clod(c, a, 1.01, 11 + r() * 19, 140 + i);
   }
   for (let i = 0; i < 26; i++)
-    clod(c, r() * Math.PI * 2, 1.07 + r() * 0.1, 3 + r() * 7, 180 + i);
+    clod(c, r() * Math.PI * 2, 1.07 + r() * 0.1, 3 + r() * 7, 200 + i);
 }
 
 /** Roots cut through by the digging, hanging out of the far wall. */
@@ -98,12 +102,14 @@ function roots(c: Ctx, r: () => number) {
     const [x, y] = onRim(a, 0.99);
     const len = 22 + r() * 34,
       lean = (r() - 0.5) * 30;
+    // Thick where the soil holds it, down to a hair.
+    const thick = 3 + r() * 2.5;
     c.beginPath();
-    c.moveTo(x, y);
-    c.quadraticCurveTo(x + lean, y + len * 0.4, x + lean * 0.5, y + len);
-    c.lineCap = "round";
-    c.lineWidth = pen(4);
-    c.strokeStyle = css(tone(VALE.barkLit, 0.12), 0.9);
-    c.stroke();
+    c.moveTo(x - thick, y);
+    c.quadraticCurveTo(x + lean - 1, y + len * 0.4, x + lean * 0.5, y + len);
+    c.quadraticCurveTo(x + lean + 1, y + len * 0.4, x + thick, y);
+    c.closePath();
+    c.fillStyle = css(tone(VALE.barkLit, 0.12), 0.9);
+    c.fill();
   }
 }

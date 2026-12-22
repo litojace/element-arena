@@ -1,7 +1,7 @@
 // The comics' figures: the guests who aren't champions
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GUESTS } from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
@@ -14,9 +14,18 @@ import {
   crestAt,
   motionEnds,
 } from "../../apps/client/src/story/comic/comic-timing";
-import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  heldMove,
+  poseKey,
+} from "../../apps/client/src/story/comic/comic-actors";
+import { championRig } from "../../apps/client/src/story/comic/cast/champion";
+import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
+import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
+import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+
+vi.mock("phaser", () => ({ default: {} }));
 
 const panels = COMICS.flatMap((comic) =>
   comic.pages.flatMap((page) =>
@@ -29,8 +38,8 @@ const panels = COMICS.flatMap((comic) =>
 
 describe("a comic's figures", () => {
   // The sprout's panel, 22 Dec: the camera tilted up and "YOU" slid off the
-  // panel's foot.
-  it("keeps each name under a fighter inside the panel where the camera rests", () => {
+  // panel's foot. Chapter 2's pearls: cut in half until the camera drew back.
+  it("keeps each name under a fighter inside the panel, first shot to last", () => {
     // story.css, .sc-you: its foot this far under the feet (1.3em of 12 px
     // and 8 px), in percent of the shortest panel (247 px, at 667×375), and
     // never under 4.5% before the camera.
@@ -38,16 +47,32 @@ describe("a comic's figures", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
         if (!a.tag) continue;
-        const foot = throughCamera(
-          {
-            x: a.spot.x,
-            y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
-          },
-          { width: 100, height: 100 },
-          cameraOf(panel).to,
-        );
-        expect(foot.y, `${at}: ${a.who}'s name`).toBeLessThan(99.5);
+        const { from, to } = cameraOf(panel);
+        for (const [shot, camera] of Object.entries({ from, to })) {
+          const shown = (y: number) =>
+            throughCamera(
+              { x: a.spot.x, y },
+              { width: 100, height: 100 },
+              camera,
+            );
+          // A camera on its way down from the sky hasn't come to them yet:
+          // not even their head is in (chapter 3's first panel).
+          if (shown(100 - a.spot.bottom - a.spot.height).y >= 100) continue;
+          const foot = shown(100 - Math.max(4.5, a.spot.bottom - UNDER_FEET));
+          expect
+            .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)
+            .toBeLessThan(99.5);
+        }
       }
+  });
+
+  // The coach's first panel, 22 Dec: the name's 4.5% floor (story.css)
+  // pushed it up to 3 px from the feet of a fighter standing at 12%.
+  it("stands a fighter with its name high enough for the name to fit", () => {
+    for (const { at, panel } of panels)
+      for (const a of panel.actors)
+        if (a.tag)
+          expect(a.spot.bottom, `${at}: ${a.who}'s foot`).toBeGreaterThan(12.9);
   });
 
   // Plan A, 22 Dec: "you" waved, and a gate opened under a Mythical skin.
@@ -56,7 +81,8 @@ describe("a comic's figures", () => {
   it('asks "you", who may be anyone in any skin, for no entrance or finale', () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
-        if (a.who !== "you") continue;
+        // (A silhouette's wave is one plain wave: animation/plain-wave.ts.)
+        if (a.who !== "you" || a.silhouette) continue;
         const moves = [
           a.pose,
           ...[...(a.holds ?? []), ...(a.beats ?? [])].map((m) => m.pose),
@@ -122,5 +148,111 @@ describe("Cragmuff in a comic", () => {
     const hit = cragmuffBody("basic", 0.46);
     expect(hit.head).toBeGreaterThan(0.5);
     expect(cragmuffBody("basic", 1).head).toBeCloseTo(0);
+  });
+});
+
+describe("a champion with nothing in its hands", () => {
+  const drawing = (url: string) => atob(url.split(",")[1]);
+
+  it("leaves Duskveil's lantern and its light out of every view, and nothing else", () => {
+    const own = rigAssets("duskveil"),
+      empty = emptyHandedAssets("duskveil");
+    expect(empty).toHaveLength(own.length);
+    const changed = own.flatMap((a, i) => {
+      expect(empty[i].key).not.toBe(a.key);
+      return drawing(empty[i].url) === drawing(a.url) ? [] : [i];
+    });
+    expect(changed.map((i) => own[i].key).sort()).toEqual(
+      ["down", "left", "right", "up"].map((d) => `rig-duskveil-${d}-tail`),
+    );
+    for (const i of changed) {
+      const svg = drawing(empty[i].url).split("</defs>").pop()!;
+      expect(svg).not.toContain("data-held");
+      expect(svg, own[i].key).not.toContain("shine)");
+      // The crook it hung from stays.
+      expect(svg).toMatch(/<path/);
+    }
+  });
+
+  it("says so when a champion holds nothing", () => {
+    expect(() => emptyHandedAssets("mystowl")).toThrow(/mystowl/);
+  });
+
+  // The rig dresses itself in its pose's skin each frame, and "no skin" put
+  // the lantern back in the first frame.
+  it("stays so as the rig plays, in every view", () => {
+    const drawn = new Map<object, string>();
+    /** Whatever Phaser object the rig asks for: it takes every call. */
+    const thing = (key = ""): any => {
+      const own: Record<string, unknown> = { x: 0, y: 0, rotation: 0 };
+      const it: any = new Proxy(own, {
+        get: (o, name: string) =>
+          name in o
+            ? o[name]
+            : name === "texture"
+              ? { key: drawn.get(it) }
+              : name === "setTexture"
+                ? (next: string) => (drawn.set(it, next), it)
+                : name.startsWith("scale")
+                  ? 1
+                  : () => it,
+      });
+      if (key) drawn.set(it, key);
+      return it;
+    };
+    const scene: any = {
+      time: { now: 0 },
+      textures: { exists: () => true },
+      add: {
+        container: () => thing(),
+        graphics: () => thing(),
+        image: (_x: number, _y: number, key: string) => thing(key),
+      },
+    };
+    const order = {
+      who: "duskveil",
+      skin: null,
+      pose: "idle",
+      at: 0.3,
+      shell: false,
+      emptyHands: true,
+    } as const;
+    for (const facing of ["down", "left", "right", "up"] as const) {
+      drawn.clear();
+      const pose = { ...order, facing };
+      const rig = championRig("duskveil", pose, {} as never)(scene, 0, pose);
+      const move = { held: "idle", speed: 0 } as const;
+      for (const now of [0, 16, 32])
+        rig.render(
+          { order: pose, ...move, mood: undefined, crest: undefined },
+          0,
+          0,
+          now,
+          1,
+          1,
+        );
+      expect(drawn.size).toBeGreaterThan(5);
+      for (const key of drawn.values())
+        expect(key, facing).toMatch(
+          new RegExp(`^rig-duskveil-${facing}-.*~empty-handed$`),
+        );
+    }
+  });
+
+  it("is another picture than the same pose with the lantern", () => {
+    const actor: ComicActor = {
+      who: "duskveil",
+      pose: "idle",
+      spot: { x: 50, bottom: 14, height: 54 },
+    };
+    const you = { champion: "voltkit", skin: null } as const;
+    const key = (a: ComicActor) => poseKey(orderFor(a, you));
+    expect(key({ ...actor, emptyHands: true })).not.toBe(key(actor));
+  });
+
+  it('is never asked of "you", whose skin may hold anything', () => {
+    for (const { at, panel } of panels)
+      for (const a of panel.actors)
+        if (a.emptyHands) expect(a.who, at).not.toBe("you");
   });
 });

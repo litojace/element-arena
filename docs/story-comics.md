@@ -26,7 +26,7 @@ chapter's document on `claude/story-design` (`docs/story/`).
    for its id, then paint the trail ([story-trail.md](story-trail.md)).
    Every other comic finds its own place, a small book on the road between
    the two stages it plays between: nothing to add or paint.
-4. **Its words:** keys in `i18n/areas/story/`, all six languages. A line is
+4. **Its words:** keys in `i18n/areas/story/c<n>-<language>.ts`, all six languages. A line is
    at most `COMIC_LINE_MAX` characters (a Chinese, Japanese or Korean one
    counts two).
 5. **Its places:** see "A new place".
@@ -81,6 +81,27 @@ previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
 It is a page (`comic/previously.ts`): the panel as it ended, its bubbles,
 lettering and motion gone, cooler and a little darker, fading in.
 
+A chapter opens on two such pages (`docs/story/read-through/arc.md` on
+`claude/story-read-through`, A4). The first is the same in every chapter:
+the seven Keepers' lights on the thread of the Hum, as many of them lit as
+are back in tune (`comic/hum-so-far.ts`; 7 is the finale's). The newest one
+catches as you look, with its Keeper's note. `lines` are the Hum, the count
+and, once the hunt is on, the wrong note:
+
+```ts
+humSoFar({
+  tuned: 2,
+  lines: ["story.ch3.before.hum", "story.ch3.before.count"],
+}),
+previously(CHAPTER_2_ENDING, "went-dark", {
+  caption: "story.ch3.previously",
+  then: ["story.ch3.before.rowed"],
+}),
+```
+
+`then` puts up to two more lines under a "Previously" caption; any panel can
+do the same with `captionThen`.
+
 ## A new sound
 
 | What                  | Where                                                          | Index                   |
@@ -92,9 +113,29 @@ lettering and motion gone, cooler and a little darker, fading in.
 
 Recordings are CC0, as close to life as can be found, each with its page,
 author and licence in the credits. Use a cue another chapter already has
-before adding one: `VALE_CUES` (hum, sour note, breeze, snore, burst, dirt)
-and `CHAPTER_1_CUES` (rumble, a hum in tune, whistle, crystals, snort, stone
-settling, pebbles, bonk, a bell's C, water, a bubble).
+before adding one: `NOTE_CUES` (the hidden "mm~" and a Keeper's clean note,
+which every chapter plays), `VALE_CUES` (hum, sour note, breeze, snore,
+burst, dirt) and `CHAPTER_1_CUES` (rumble, whistle, crystals, snort, stone
+settling, pebbles, bonk, water, a bubble).
+
+Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
+tools are in `sound_cut.py`), then measure the set and copy the gains it
+prints into `files/<set>.ts`:
+
+```bash
+SET=<set> npx playwright test --config scripts/sounds/playwright.config.ts
+```
+
+**Measure with that script, not by hand.** It plays each sound through the
+game's own effects bus after a second of silence. A limiter that has just
+started holds the first moments down: without that second, a short sound can
+read up to 16 dB quieter than it plays. The levels first saved for the opening's sounds
+and the stars (#1505) read low, the hum by 4.5 dB and the stars by 6 to 11.
+The cold limiter explains part of that, not all: it doesn't change the
+hum's. The comic's are measured again; the stars' saved ones
+(`files/stars.levels.json`) are not.
+
+## Bubbles, and what reads every comic
 
 **Two bubbles in a row by one speaker** in a panel are drawn as one: the
 first has the name tag, the last has the tail, and the first gives its tail
@@ -109,14 +150,6 @@ and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`)
 words whole, tails at their speakers' heads and across nothing, no head
 under a bubble. A new comic needs no test of its own for that.
 
-Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
-helpers are in `cutting.py`), then measure the set and copy the gains it
-prints into `files/<set>.ts`:
-
-```bash
-SET=<set> npx playwright test --config scripts/sounds/playwright.config.ts
-```
-
 ## Someone who isn't a champion
 
 Cragmuff, Mayor Plod, Acorn and Coach Cocoa stand and speak in chapter 1.
@@ -127,6 +160,16 @@ needs only its row in `villagers.ts`; a Keeper needs a rig of its own
 (`cragmuff-rig.ts`), with a face for every `Mood`, lying down for `sit` and
 the moves its panels play.
 
+A figure is as tall as its spot says and stands on its foot by its **body**,
+measured from its solid pieces (`figure-box.ts`): a skin's sparks and glow,
+which fly wider, change neither. "You" in a skin is sized and stood by the
+champion's own look in the same pose, so a tall hat or a halo rises over the
+spot instead of making the body smaller: leave a little room over "you".
+`tests/visual/story-comic-skins.spec.ts` holds every skin in the game to it,
+standing and sitting; a new skin is in it by itself. A costume's long cloth
+(an áo dài's panels, marked with `drape` in `skins/drape.ts`) folds away under
+a champion who sits (`animation/seat-cloth.ts`).
+
 A guest whose art is one texture a part lists them in `parts`: the comic then
 draws each from a copy shrunk once to the size the figure stands at
 (`animation/shrunk-texture.ts`). A canvas skips pixels of a picture it draws
@@ -136,13 +179,34 @@ under half its size, and a small figure's outlines come out in steps
 Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
 pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it.
+`emptyHands` draws a champion without the piece it holds (Duskveil while its
+lantern hangs on a post).
+
+`asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
+on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
+a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
+for all, so a silhouette of "you" may wave. `lamp` is where a lamp
+behind a figure stands, in percent of the panel: the figure throws a soft
+shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
+that stays where it stands.
+
+A figure that needs more room round it than a champion does (a long cast
+shadow) says so in its guest's `room`: every still is painted on one sheet
+(`still-sheet.ts`), and what reaches past its cell shows in its neighbour's
+picture. A pet guest may take other `colors` than its look's
+(`villagers.ts`). Where one guest stands in a panel more than once
+(Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
+among the panel's actors.
 
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
   place. `front` puts it over the cast; `motion` moves it once or a few
   times (`wobble`, `shiver`, `bob`, `swing`); `words` letters a line on it
-  in the player's language, never in the picture.
+  in the player's language, never in the picture. `at` and `until` say when
+  it comes and goes, `slide` brings it in from the side, and an actor named
+  `aboard` rides it with the same easing (the boat). A sound `ofMotion` is
+  dropped with Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
@@ -153,8 +217,48 @@ pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
   are whole arena entrances and finales. A mood on `idle` says it.
 - **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
   stays where it stood, so its place comes nearer with it.
-- **"You" with its name** needs room under its feet where the camera comes
-  to rest (`story-comic-cast.test.ts`).
+- **"You" with its name** stands at `bottom: 13` or higher, and needs room
+  under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+
+## Things that come and go
+
+All times are ms from the panel's start. With Reduce motion everything is
+where it ends up, at once.
+
+**A picture**, a prop or a backdrop's piece alike (`timed-picture.ts`):
+
+| Field            | What it does                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`, `until`    | It fades in, and out, over `over` ms (600 if not given).                                                                                                          |
+| `slide`          | It comes to its place from `from`. `asLeg: true` gives it the pace of an actor's leg, so a boat and who sits in it move as one: the same `at`, `ms` and distance. |
+| `grow`           | It grows to its size from a point (`about`), or runs out over the ground from one: `from: { x: 0.2, y: 1 }` changes only its width.                               |
+| `always`         | Its fades are the story itself (lanterns going out): they play with Reduce motion too.                                                                            |
+| `front` (a prop) | Over the cast. It may be timed as well.                                                                                                                           |
+| `rung` (a piece) | A bell: it swings from its `hook` and settles.                                                                                                                    |
+
+**A figure** (`ComicActor`):
+
+- `legs` take it off its spot, each to a place counted from the spot:
+  `walk`, `run`, or no gait (it slides, it floats); `up` and `leap` lift it
+  while its shadow stays on the ground. `begins` is where it starts.
+- `turns` change the way it looks. Every way it looks is painted before the
+  comic opens (`facingsOf`), so a new way to change it goes through there.
+- `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
+- `floats` lifts it off its shadow for the whole panel.
+- `has` puts a painted thing in its hand or under its arm (`tucked`).
+- `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
+  its place in the scene at every panel shape. It keeps its still pose.
+- A name tag doesn't walk with its figure: tag "you" only where it stands.
+
+**Words and sounds.** A sound's `until` fades it out, for one that must be
+gone before the words. A `\n` breaks its line, in every language's own
+place. A bubble that would cover words said earlier moves down clear of
+them, but never onto its speaker's head: if two lines and a head don't fit,
+move the figure or split the page. `darkSky` on a backdrop makes its
+captions cream.
+
+`tests/unit/story-comic-moves.test.ts` holds the figures' side,
+`tests/visual/story-comic-timed.spec.ts` the pictures'.
 
 ## Filming a comic
 
@@ -178,6 +282,9 @@ cues: [
   { at: 600, cue: "mm", semitones: 5, cutAfter: 300 },
 ];
 ```
+
+A comic's recordings load when it opens, all its panels' cues name and no
+others (`comicRecordings`): nothing to list by hand.
 
 ## Someone in the scenery
 
@@ -230,7 +337,8 @@ do.
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
 drift up and fade. One that doesn't drift stays: keep two apart. The letters are the same in every language:
-`text: "KRUMP!"`. For the few that are written in each (a note's name, a
+`text: "KRUMP!"`. `until` takes one away again before a bubble needs its
+place, and `tinted` gives it the scene's element colour. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 
 ## Rules the owner set for every comic

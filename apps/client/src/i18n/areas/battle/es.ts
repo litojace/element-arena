@@ -46,7 +46,7 @@ const lines: Lines<typeof battle> = {
 
   "battle.prism.turn": "Girar espejo",
   "battle.prism.turn.title": "Ataca el espejo cercano para girarlo 45°",
-  "battle.prism.away": "Mirar a otro lado",
+  "battle.prism.away": "Apartar vista",
   "battle.prism.away.title":
     "Mantén presionado para apuntar lejos de Prismell durante el Deslumbre",
 

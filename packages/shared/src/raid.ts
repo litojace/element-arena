@@ -1,12 +1,13 @@
 import type { RaidAnswer } from "./raid-answers.js";
 export * from "./raid-answers.js";
+import type { StoryLantern } from "./story/lantern.js";
 import { stormTwinsPattern } from "./raid-storm-twins.js";
 export * from "./raid-storm-twins.js";
 import { emberwingPattern } from "./raid-emberwing.js";
 export * from "./raid-emberwing.js";
 import { prismatailPattern } from "./raid-prismatail.js";
 export * from "./raid-prismatail.js";
-import { somnaraPattern, type DreamRune } from "./raid-somnara.js";
+import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
 import { inMeters } from "./units.js";
@@ -31,6 +32,7 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
   name: "Cragmuff",
@@ -601,8 +603,7 @@ export const RAID_ATTACKS: Record<
     name: "Dream Sequence",
     view: "court",
     tip: "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
-    summary:
-      "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    summary: `Read your private sequence and step on the pads in order. Solo gives you ${SOMNARA.sequence.soloSeconds} seconds.`,
   },
   "twin-dream": {
     name: "Twin Dream",
@@ -1433,8 +1434,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     {
       name: "Deep Sleep",
       objective: "Remember the stars. Follow the Quiet Zone.",
-      detail:
-        "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+      detail: `Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you ${SOMNARA.sequence.soloSeconds} seconds.`,
     },
     {
       name: "Waking Dream",
@@ -2619,6 +2619,10 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
+  rescue?: NobodyLeavesState;
+  /** Inkpurr's phase: the one lantern (story/lantern.ts). */
+  lantern?: StoryLantern;
 }
 export interface RaidState {
   /**
@@ -2705,16 +2709,25 @@ export interface RaidState {
   /** Gloomshade: the Lantern Yard's lanterns. */
   lanterns?: { x: number; y: number; lit: boolean; hits: number }[];
   /** Gloomshade's copies (the real one is the boss entity). */
-  decoys?: { id: number; x: number; y: number }[];
+  decoys?: {
+    id: number;
+    x: number;
+    y: number;
+    /** A story phase's copy coming or going: how much of it shows (0–1). */
+    fade?: number;
+    /** It is walking into the real one's shadow. */
+    home?: true;
+  }[];
   /** Creeping Curse stacks per raider, and who is Haunted until when. */
   curses?: Record<string, { stacks: number; hauntedUntil: number }>;
-  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools). */
+  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools; `carried`: the story's lantern). */
   lights?: {
     x: number;
     y: number;
     radius: number;
     until: number;
     moon?: boolean;
+    carried?: true;
   }[];
   /** The real Gloomshade is marked for everyone until this time. */
   revealUntil?: number;

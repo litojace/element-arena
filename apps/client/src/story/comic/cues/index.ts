@@ -4,6 +4,7 @@
  */
 import { CHAPTER_1_CUES } from "./chapter-1";
 import type { CueSpec } from "./cue";
+import { GARDENS_CUES } from "./gardens";
 import { HEIGHTS_CUES } from "./heights";
 import { NOTE_CUES } from "./notes";
 import { PLAZA_CUES } from "./plaza";
@@ -16,20 +17,22 @@ export const CUE_FILES = [
   SCREEN_CUES,
   NOTE_CUES,
   VALE_CUES,
-  CHAPTER_1_CUES,
   SHALLOWS_CUES,
+  GARDENS_CUES,
   HEIGHTS_CUES,
   PLAZA_CUES,
+  CHAPTER_1_CUES,
 ] as const;
 
 const ALL = {
   ...SCREEN_CUES,
   ...NOTE_CUES,
   ...VALE_CUES,
-  ...CHAPTER_1_CUES,
   ...SHALLOWS_CUES,
+  ...GARDENS_CUES,
   ...HEIGHTS_CUES,
   ...PLAZA_CUES,
+  ...CHAPTER_1_CUES,
 } satisfies Record<string, CueSpec>;
 
 export type ComicCue = keyof typeof ALL;

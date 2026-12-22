@@ -1,13 +1,19 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
+import { storyC1SoFar } from "./c1-sofar";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-zh-Hans";
+import c3 from "./c3-zh-Hans";
 import c4 from "./c4-zh-Hans";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
+  ...c3,
   ...c4,
 
   "story.comic.label": "剧情",
@@ -21,7 +27,28 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "石臼",
   "story.echo.name": "{name}的回响",
   "story.keeper.count": "阶段进度",
+  "story.hud.wave.one": "第 {wave}/{waves} 波 · {n} 个回响",
+  "story.hud.wave.other": "第 {wave}/{waves} 波 · {n} 个回响",
+  "story.hud.echoes.one": "还剩 {n} 个回响",
+  "story.hud.echoes.other": "还剩 {n} 个回响",
+  "story.hud.beat": "打倒所有回响！",
+  "story.brief.label": "关卡简报",
+  "story.brief.waves.one":
+    "一波回响：英雄的复制体，技能一个不少。把它们全送走。",
+  "story.brief.waves.other":
+    "{n} 波回响：英雄的复制体，技能一个不少。把它们全送走。",
   "story.rule.noUltimate": "本关不能用大招。",
+  "story.rule.turbo": "技能恢复速度翻倍。",
+  "story.rule.glass": "每一击伤害都多 50%。",
+  "story.rule.orbs": "能量球出现得多一倍。",
+  "story.rule.crown": "独占场中央的圆圈就能赢下这一回合。",
+  "story.rule.random": "惊喜！每回合随机换英雄。",
+  "story.rule.speed": "所有人都跑得飞快。",
+  "story.rule.giants": "所有人都变得超大，攻击范围不变。",
+  "story.rule.rush": "捡起宝石，带回家。",
+  "story.rule.crown-chase": "独占移动的圆圈就能赢下这一回合。",
+  "story.rule.meteor-mayhem": "星星在往下掉，躲开标出来的圆圈！",
+  "story.rule.ultimate-overload": "大招充能快四倍。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
   "story.stage.main": "第{n}关",
@@ -68,7 +95,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "抵消你的极性标记 ×{n}",
   "story.goal.feat.grumblecrag": "每次冲撞都撞上石柱（至少 3 次）",
   "story.goal.feat.tidewyrm": "让 Tidelotl 搁浅 4 次",
-  "story.goal.feat.gloomshade": "没有人打到分身",
+  "story.goal.feat.gloomshade": "自己一次都没打到分身",
   "story.goal.feat.somnara": "解开一个梦，不踩错符文也不超时",
   "story.goal.feat.prismatail": "8 秒内打碎护盾，共 3 次",
   "story.goal.feat.emberwing": "起飞 20 秒内击落 Lumiwick，共 3 次",
@@ -92,7 +119,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
   "story.goal.roundElements": "用 {n} 种不同元素赢下一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
-  "story.goal.escortAbove.fawnfare": "让 Fawnfare 的血量始终高于 {pct}%",
+  "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
   "story.goal.championOf": "用{names}获胜",
 };

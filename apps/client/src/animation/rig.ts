@@ -25,7 +25,9 @@ import {
   type MoveAccent,
   type MoveStage,
 } from "./champion-moves";
-import { SITS } from "./champion-sits";
+import { plainWave } from "./plain-wave";
+import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
+import { seatedKey } from "./seat-cloth";
 import {
   AnimationController,
   facing,
@@ -248,6 +250,10 @@ export class FighterRig {
    * on a 2D canvas: rig-rings.ts). A fight draws its rings live.
    */
   private rings?: RigRings;
+  /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
+  private tucked = false;
+  /** How far down it was when it last sat, and when that was (`now`). */
+  private seat = { depth: 0, at: 0 };
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
@@ -439,6 +445,24 @@ export class FighterRig {
   private chance(rate: number, dt: number) {
     return Math.random() < rate * dt;
   }
+  /** How far down it sits now: sinking, seated, or getting up again. */
+  private seatDepth(sits: boolean, t: number, now: number, reduced: boolean) {
+    if (sits) this.seat = { depth: reduced ? 1 : sinking(t), at: now };
+    const { depth, at } = this.seat;
+    if (sits || !depth) return depth;
+    const left = reduced ? 0 : rising(depth, (now - at) / 1000);
+    if (!left) this.seat.depth = 0;
+    return left;
+  }
+  /** Draw the body with its long cloth under it, or hanging again. */
+  private tuckCloth(seated: boolean) {
+    const body = this.images.get("body")!;
+    const own = rigKey(this.character, this.dir, "body", this.suffix);
+    const copy = seatedKey(own);
+    const key = seated && this.scene.textures.exists(copy) ? copy : own;
+    if (body.texture.key !== key) body.setTexture(key);
+    this.tucked = seated;
+  }
   /**
    * Show a Shop skin (or the champion's own look). Skinned textures load the
    * first time they are needed; until then the fighter keeps its own look.
@@ -541,6 +565,8 @@ export class FighterRig {
     }
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
+    const seated = this.seatDepth(state === "sit", t, now, reduced);
+    if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
       this.character === "terradon" || this.character === "wombolder";
@@ -625,7 +651,8 @@ export class FighterRig {
     flame.rotation = 0;
     scarf.rotation = reduced ? 0 : Math.sin(now / 200) * 0.06;
     // ---- Expression.
-    const mood = expressionFor(dir, state, pose);
+    // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
+    const mood = pose.asleep ? "normal" : expressionFor(dir, state, pose);
     const eyesKey = moodKey(this.character, dir, mood, this.suffix);
     if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
       eyes.setTexture(eyesKey);
@@ -636,7 +663,9 @@ export class FighterRig {
     const canBlink = mood === "normal" || mood === "focus";
     eyes.setScale(
       0.5,
-      canBlink && (state === "blink" || now < this.blinkUntil) ? 0.055 : 0.5,
+      pose.asleep || (canBlink && (state === "blink" || now < this.blinkUntil))
+        ? 0.055
+        : 0.5,
     );
     eyes.y = head.y - rigAnchors.eyesLift;
     const armL = this.images.get("armL")!,
@@ -937,14 +966,14 @@ export class FighterRig {
     // its own action (Rockslide Flex) replaces the champion's victory move.
     const ownMove =
       state === "wave"
-        ? ENTRANCES[this.character]
+        ? pose.plain
+          ? plainWave
+          : ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
           ? VICTORIES[this.character]
-          : state === "sit"
-            ? SITS[this.character]
-            : undefined;
+          : undefined;
     const accents: [MoveAccent, number][] = [];
-    if (ownMove) {
+    if (ownMove || seated) {
       const at = reduced ? SETTLED : t;
       const before =
         this.moveState === state && this.moveT <= at ? this.moveT : -1;
@@ -997,7 +1026,8 @@ export class FighterRig {
         },
       };
       const neck = head.y;
-      ownMove(stage);
+      ownMove?.(stage);
+      if (seated) seatPose(this.character, stage, seated);
       // Nothing leaves the body: the head stays on its neck (it may sink,
       // never lift) and barely tilts; a headpiece drawn across the head
       // (gills, ears) never widens off it.
@@ -1074,6 +1104,14 @@ export class FighterRig {
         );
     }
     if (pose.reach) armR.rotation += pose.reach;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
+    }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {
@@ -1805,7 +1843,7 @@ export class FighterRig {
       });
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
-    if (art) {
+    if (art && !pose.plain) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
         g,
@@ -1854,7 +1892,12 @@ export class FighterRig {
     // ---- Shop collection pieces: entrance burst and victory finale.
     // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
     const floor = ground - FEET * sc;
-    if (state === "wave" && this.fxState !== "wave" && pose.look?.entrance)
+    if (
+      state === "wave" &&
+      this.fxState !== "wave" &&
+      pose.look?.entrance &&
+      !pose.plain
+    )
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
         pose.look.entrance,
@@ -1866,9 +1909,9 @@ export class FighterRig {
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
-    if (state === "wave" && pose.look?.entrance)
+    if (state === "wave" && pose.look?.entrance && !pose.plain)
       drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t, g);
-    if (state === "victory" && pose.look?.victory)
+    if (state === "victory" && pose.look?.victory && !pose.plain)
       drawCollectionVictory(
         g,
         under,

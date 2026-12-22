@@ -72,6 +72,26 @@ describe("your fighter's corrections", () => {
     expect(run(false)).toBeLessThan(before / 3);
   });
 
+  it("nudge you less while a taunter on the move holds you (Grudge Thump)", () => {
+    // The replay walks you at where the taunter is by then, not at where the
+    // snapshot saw it. What is left is the taunter turning, or your reaching it.
+    const taunted = (noTaunt: boolean) =>
+      [11, 12, 13].flatMap((seed) =>
+        simulateCorrections({
+          seconds: 120,
+          latency: 44,
+          me: "voltkit",
+          bot: "wombolder",
+          level: "easy",
+          seed,
+          noTaunt,
+        }).corrections.filter((c) => c.detail === "taunted"),
+      ).length;
+    const before = taunted(true);
+    expect(before).toBeGreaterThan(60);
+    expect(taunted(false)).toBeLessThan(before * 0.65);
+  });
+
   it("do not jump when Wi-Fi holds your inputs for a moment", () => {
     // A phone's uplink that holds 3% of its inputs for 120 ms while you walk
     // and turn (the match reports' "unexplained" jumps, sections 12 and 16).

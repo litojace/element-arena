@@ -6,6 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <!-- Safari on an iPhone or iPad offers the app itself (Apple's Smart App
+         Banner). The website only: the game has its own offer
+         (apps/client/src/iphone-app-offer.ts). -->
+    <meta name="apple-itunes-app" content="app-id=6834571864" />
     <title>TussleTails：ブラウザで遊べるリアルタイム・クリーチャーバトル</title>
     <meta
       name="description"
@@ -576,7 +580,7 @@
             <!-- On an iPhone or iPad, or an Android phone (site.js), in place
                  of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >iPhoneベータ</a
+              >アプリを入手</a
             >
             <a class="btn btn-ghost" href="#android-install" data-android hidden
               >Android版</a
@@ -4217,23 +4221,18 @@
           <div class="app-tx">
             <header class="head" data-n="04">
               <p class="eyebrow">スマホ</p>
-              <h2 class="lines-cjk" id="mobile-title">iPhoneでベータ配信中</h2>
+              <h2 class="lines-cjk" id="mobile-title">アプリ版、登場！</h2>
               <p class="sub">
-                スマホを横持ちで遊ぶために作った、親指にやさしい操作。iPhone版TussleTailsは、Appleの新作アプリお試し用アプリTestFlightでベータ配信中だよ：参加してアプリとして遊んで、直してほしいところを教えてね。AndroidならChromeから直接インストールできるよ。ストアいらずで待ち時間ゼロ！
+                スマホを横持ちで遊ぶために作った、親指にやさしい操作。iPhoneとiPad用のTussleTailsがApp
+                Storeで無料配信中：同じアカウント、同じ進行状況で遊べるよ。AndroidならChromeから直接インストールできるよ。ストアいらずで待ち時間ゼロ！
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >ブラウザで遊ぶ</a
               >
-              <a
-                class="btn btn-ghost"
-                href="/iphone/"
-                id="iphone-beta"
-                data-not-android
-                >iPhoneベータに参加</a
-              >
-              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <!-- On an Android phone only (site.js). An iPhone has the App
+                   Store badge below. -->
               <a
                 class="btn btn-ghost"
                 href="#android-install"
@@ -4307,7 +4306,9 @@
               />
             </figure>
             <ul class="stores" aria-label="アプリを入手">
-              <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
+              <!-- On the App Store since 21 Dec 2026: Apple's official badge,
+                   its file unchanged (docs/website.md, "The iPhone and iPad
+                   app"). site-i18n.ts puts in each language's own. -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4317,14 +4318,18 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">TestFlightでベータ</span
-                ><span class="store-n">iPhone</span
-                ><span class="store-d" data-i18n="block"
-                  >App StoreからTestFlightを入れて、<a
-                    href="https://testflight.apple.com/join/u7fQjwz3"
-                    >ベータに参加</a
-                  >してね</span
-                >
+                <span class="store-k">配信中</span
+                ><span class="store-n is-apple">iPhone</span
+                ><a
+                  class="store-badge"
+                  href="https://apps.apple.com/app/id6834571864"
+                  ><img
+                    src="../badges/app-store-ja.svg"
+                    alt="App Storeからダウンロード"
+                    width="109"
+                    height="40"
+                    loading="lazy"
+                /></a>
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
                    as a web app (docs/mobile-pwa.md), so two steps, no store. -->
@@ -4417,6 +4422,13 @@
         <p class="copy">
           © 2026 TussleTails. All creatures, art and names are original to the
           game.
+        </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
         </p>
       </div>
     </footer>

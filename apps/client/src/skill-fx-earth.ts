@@ -853,8 +853,7 @@ function landslideWindup(
           .fillTriangle(sx - 7, sy, sx + 7, sy, sx, sy - lift);
       }
     }
-  if (!fx.reduced && Math.floor(now / 60) % 2 === 0)
-    g.scene.cameras.main.shake(60, 0.001 * k, false);
+  if (Math.floor(now / 60) % 2 === 0) fx.shake(60, 0.001 * k);
 }
 /**
  * Landslide's dig-in (High and Medium): the ground at the start heaves, a

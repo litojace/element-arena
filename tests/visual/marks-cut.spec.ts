@@ -8,7 +8,9 @@ import { marksCut } from "./marks-cut";
 // no room over its line is found, the one with room is not. The card is
 // the test's, so nothing else on the screen decides what it finds (the
 // Lobby's own missions card did: found on one CI runner, not on another).
-test("the marks check passes the Lobby and finds a note cut under its heading", async ({
+// Then the same card behind a solid layer is not judged; behind a
+// see-through one it still is.
+test("the marks check passes the Lobby and finds a note cut under its heading, unless a layer covers it", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -42,6 +44,47 @@ test("the marks check passes the Lobby and finds a note cut under its heading", 
     const mine = found.filter((f) => f.startsWith("small.marks-"));
     expect(mine, found.join("; ")).toHaveLength(1);
     expect(mine[0]).toContain("small.marks-tight");
+
+    // Behind a see-through layer (a dimming scrim) the note still shows,
+    // and is still found.
+    await page.evaluate(() => {
+      const scrim = document.createElement("div");
+      scrim.className = "marks-scrim";
+      scrim.style.cssText =
+        "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0.3)";
+      document.body.append(scrim);
+    });
+    await settle(page);
+    const dimmed = (await marksCut(page)).found.filter((f) =>
+      f.startsWith("small.marks-"),
+    );
+    expect(dimmed).toHaveLength(1);
+    expect(dimmed[0]).toContain("small.marks-tight");
+    await page.evaluate(() => document.querySelector(".marks-scrim")!.remove());
+
+    // Behind a solid layer the note's words don't show, so it isn't judged,
+    // whatever that layer draws over it. This one draws a mark in the
+    // note's strip exactly while the check has the boxes lifted and their
+    // words still inked, as live art moving between its screenshots can
+    // (the comic over the Lobby's open seat, main's full run 51064847902).
+    await page.evaluate(() => {
+      const cover = document.createElement("div");
+      cover.className = "marks-cover";
+      cover.style.cssText =
+        "position:fixed;left:30px;top:30px;z-index:100000;width:300px;height:140px;background:#f6ead2";
+      cover.innerHTML = `<i></i><style>
+        .marks-cover i { position:absolute; inset:0; background:#111; opacity:0 }
+        body:has([data-marks-lift]) .marks-cover i { opacity:1 }
+        :root[data-marks-clear] .marks-cover i { opacity:0 !important }
+      </style>`;
+      document.body.append(cover);
+    });
+    await settle(page);
+    const under = await marksCut(page);
+    expect(
+      under.found.filter((f) => f.startsWith("small.marks-")),
+      under.found.join("; "),
+    ).toEqual([]);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

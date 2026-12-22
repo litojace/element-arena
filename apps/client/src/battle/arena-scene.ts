@@ -96,6 +96,7 @@ import {
   setRaidControlSides,
   usingPad,
 } from "./battle-state";
+import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
 import {
   ARENA_BACKGROUND,
@@ -118,6 +119,7 @@ import {
 import { assistAim, controlPrefs } from "../controls";
 import { addPrepaintedLayers, forgetPrepainted } from "../fighter-prepaint";
 import {
+  type CameraFocus,
   type CameraView,
   FollowCamera,
   outsideView,
@@ -149,6 +151,11 @@ import {
   raidThreatsNear,
   underControls,
 } from "../raid-camera";
+import {
+  keeperHeadroom,
+  keeperPlate,
+  keeperPlateBelow,
+} from "../story/keeper-phase";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -156,6 +163,8 @@ import {
   CameraSubject,
   FEET_BELOW,
 } from "./camera-subject";
+import { knockoutPaused } from "./knockout-pause";
+import { PLATE_UNDER, PlateSides } from "./plate-sides";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -1223,6 +1232,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
   private roundEndShot = new RoundEndShot();
+  private plateSides = new PlateSides();
+  /** What the PvP camera last framed; kept as it is through a knockout's pause. */
+  private playFocus: CameraFocus | undefined;
+  /** The view's zoom in play, before any punch or push-in. */
+  private playZoom = 1;
   /** The break's words while a break shows (break-banner.ts). */
   private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
@@ -1782,11 +1796,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * Once play stops: where the framed fighter's feet may stand, clear of
    * the break's words (camera-subject.ts, breakSpots). The plate is where
    * the last frame drew it (this.plates), never measured here.
+   * `push`: the zoom the round's push-in ends at. Judged at that size from
+   * the start: judged as it grew, a spot that fitted at first stopped
+   * fitting on the way, and the camera went down, then all the way up.
    */
-  private breakSpotsFor(id: string) {
+  private breakSpotsFor(id: string, push: number) {
     if (!this.breakWords) return undefined;
     const css = this.scale.zoom,
-      zoom = (this.aimView?.zoomY ?? 1) * css,
+      zoom = this.playZoom * push * css,
       plate = this.plates.get(id);
     return breakSpots({
       words: this.breakWords,
@@ -1876,7 +1893,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
-    this.breakWords = breakWords(feelNow, state?.phase === "intermission");
+    // A knockout ended play: the camera keeps play's framing until the
+    // break's or the results' screen comes in (knockout-pause.ts).
+    const paused = knockoutPaused(feelNow);
+    this.breakWords = breakWords(
+      feelNow,
+      state?.phase === "intermission" && !paused,
+    );
     // PvP: who the camera frames, in play and once play stops (the round's
     // end, the match's end), one rule for every mode (camera-subject.ts).
     const pvpKey = `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`;
@@ -1894,35 +1917,39 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ? state?.players.find((p) => p.id === framedId)
       : undefined;
     const framedAt = framed && (this.positions.get(framed.id) ?? framed);
-    const pvpFocus =
-      framed && follow && framed.id === follow.id
-        ? { ...follow, x: presented!.x, y: presented!.y }
-        : framed && framedAt
-          ? // Once play stops, no look-ahead, and the fighter clear of
-            // the break's words.
-            {
-              x: framedAt.x,
-              y: framedAt.y,
-              vx: 0,
-              vy: 0,
-              spots:
-                state?.phase === "playing"
-                  ? undefined
-                  : this.breakSpotsFor(framed.id),
-            }
-          : undefined;
-    // Once play stops, a slow push-in on the framed fighter when their side
-    // won (round-end-shot.ts); it holds still otherwise.
-    const shot = this.roundEndShot.zoom(
-      pvpKey,
-      state?.phase,
+    const pushTo =
       state && framed
         ? shotTarget(
             { ...state, teams: isTeams() },
             framed.id,
             isTeams() ? teamOf(framed) : undefined,
           )
-        : 1,
+        : 1;
+    if (!paused)
+      this.playFocus =
+        framed && follow && framed.id === follow.id
+          ? { ...follow, x: presented!.x, y: presented!.y }
+          : framed && framedAt
+            ? // Once play stops, no look-ahead, and the fighter clear of
+              // the break's words.
+              {
+                x: framedAt.x,
+                y: framedAt.y,
+                vx: 0,
+                vy: 0,
+                spots:
+                  state?.phase === "playing"
+                    ? undefined
+                    : this.breakSpotsFor(framed.id, reducedMotion ? 1 : pushTo),
+              }
+            : undefined;
+    const pvpFocus = this.playFocus;
+    // Once play stops, a slow push-in on the framed fighter when their side
+    // won (round-end-shot.ts); it holds still otherwise.
+    const shot = this.roundEndShot.zoom(
+      pvpKey,
+      paused ? "playing" : state?.phase,
+      pushTo,
       feelNow,
       reducedMotion,
     );
@@ -1932,7 +1959,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.scale.height,
           raidCameraHudBottom,
           raidFollow,
-          state.phase === "playing" && raidFocus
+          (state.phase === "playing" || paused) && raidFocus
             ? {
                 x: raidFocus.x,
                 y: raidFocus.y,
@@ -1940,7 +1967,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 vy: (follow ?? me)?.vy ?? 0,
               }
             : undefined,
-          raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
+          raidBoss && {
+            ...(this.positions.get(raidBoss.id) ?? raidBoss),
+            headroom: keeperHeadroom(state.raid),
+          },
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
           reducedMotion,
@@ -1994,6 +2024,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? controlSidesNow()
             : undefined,
         );
+    if (state?.phase === "playing" || paused) this.playZoom = view.zoomY;
     // Your ultimate's punch: in the view itself, so the aim, the name
     // plates and the off-screen arrow follow what the camera shows.
     const sincePunch = this.ultPunch ? feelNow - this.ultPunch.at : Infinity;
@@ -2271,6 +2302,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               at: this.layerAt,
               court: this.courtRaid,
               drawnAt: (id) => this.positions.get(id),
+              me: myId,
             }
           : undefined,
       ) ?? [];
@@ -2279,10 +2311,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const cue of raidCues) {
       audio.playRaid(cue);
       if (!reducedMotion && ["slam", "crash", "awaken", "fall"].includes(cue))
-        this.cameras.main.shake(
+        pushCamera(
+          this.cameras.main,
           cue === "awaken" ? 230 : 150,
           cue === "crash" ? 0.004 : 0.0025,
-          false,
+          { strong: true },
         );
     }
     this.rigs.forEach((rig) => rig.setVisible(false));
@@ -3535,7 +3568,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // Canvas pixels → CSS pixels for the HTML nameplates.
       const css = this.scale.zoom;
       const labelX = ((x - view.x) * view.zoomX + this.scale.width / 2) * css;
-      const labelY =
+      const overHead =
         ((y -
           jump -
           view.y -
@@ -3544,6 +3577,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.zoomY +
           this.scale.height / 2) *
         css;
+      // (A Keeper's phase may thin a plate: story/keeper-phase.ts.)
+      const plateSpot = {
+        fighter: { x, y },
+        me: p.id === myId ? undefined : this.positions.get(myId),
+        px: 1 / (view.zoomX * css),
+      };
+      const side = this.plateSides.follow(
+        p.id,
+        keeperPlateBelow(state, p.id, plateSpot),
+        feelNow,
+      );
+      const thinned = keeperPlate(state, p.id, plateSpot) * side.shown;
+      const labelY = side.below
+        ? ((y + PLATE_UNDER - view.y) * view.zoomY + this.scale.height / 2) *
+            css +
+          nameplateSize(label, p.title ?? "").h
+        : overHead;
       // Decide first whether the plate shows: a hidden plate is never
       // measured or moved. A plate not yet measured on screen (a fighter
       // off screen from the start, or joining there) measured 0, which is
@@ -3561,7 +3611,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         serverPlayer.statuses.some(
           (s) => s.kind === "stealth" && p.id !== myId,
         ) ||
-        shown <= 0;
+        shown <= 0 ||
+        thinned <= 0;
       // In a round's break a plate shows whole where it stands, clear of
       // the break's words and the score, or not at all (break-banner.ts).
       const breakSize =
@@ -3613,7 +3664,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
-      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
+      setHudStyle(
+        label,
+        "opacity",
+        String(Math.round((p.hp > 0 ? 1 : 0.4) * thinned * 100) / 100),
+      );
       this.plates.set(p.id, {
         x: labelX,
         bottom: plateBottom,

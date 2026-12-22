@@ -55,9 +55,9 @@ export const CHAPTER_1_SPROUT: Comic = {
             {
               who: "pangrove",
               line: "story.ch1.sprout.probably",
-              left: 62,
+              left: 51,
               right: 3,
-              top: 10,
+              top: 8,
               at: 2500,
             },
           ],

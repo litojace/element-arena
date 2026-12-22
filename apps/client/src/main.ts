@@ -123,7 +123,7 @@ import "./skins/skin-art";
 import { stadiumCrowd } from "./stadium";
 import { setupPWA } from "./pwa";
 import { AppOutdated } from "./app-outdated";
-import { IPHONE_BETA, IphoneBeta } from "./iphone-beta";
+import { IPHONE_APP_OFFER, IphoneAppOffer } from "./iphone-app-offer";
 import {
   isNativeApp,
   loadDeviceInfo,
@@ -298,6 +298,8 @@ import {
   caster,
   castPredictor,
   chooseRite,
+  notePointerDown,
+  pressBegan,
   cooldownLeft,
   flashSkillButton,
   held,
@@ -568,9 +570,9 @@ const appOutdated = new AppOutdated({
     $("app-update-later").onclick = close;
   },
 });
-// The iPhone beta on TestFlight, offered once in Safari on an iPhone or
-// iPad, in the Lobby or the Plaza (iphone-beta.ts).
-const iphoneBeta = new IphoneBeta({
+// The iPhone and iPad app, offered once in Safari on an iPhone or
+// iPad, in the Lobby or the Plaza (iphone-app-offer.ts).
+const iphoneAppOffer = new IphoneAppOffer({
   ios: () => isIOSDevice(),
   native: isNativeApp,
   level: () => levelNow(),
@@ -586,12 +588,12 @@ const iphoneBeta = new IphoneBeta({
       $<HTMLDialogElement>("dialog").close();
       setMenuOpen(false);
     };
-    // The website's short link counts the visit and opens TestFlight.
-    $("iphone-beta-join").onclick = () => {
-      window.open(IPHONE_BETA.url, "_blank", "noopener");
+    // The website's short link counts the visit and opens the App Store.
+    $("iphone-app-get").onclick = () => {
+      window.open(IPHONE_APP_OFFER.url, "_blank", "noopener");
       close();
     };
-    $("iphone-beta-later").onclick = close;
+    $("iphone-app-later").onclick = close;
   },
 });
 /** A friend to open from a tapped notification (sw.ts), once signed in. */
@@ -723,6 +725,7 @@ document.addEventListener(
 );
 
 document.addEventListener("pointerdown", (event) => {
+  notePointerDown();
   const button = (event.target as Element).closest("button");
   if (button) {
     audio.unlock();
@@ -851,7 +854,7 @@ document.addEventListener("click", (e) => {
   const card = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(
     "[data-rite]",
   );
-  if (card?.dataset.rite) chooseRite(card.dataset.rite);
+  if (card?.dataset.rite) chooseRite(card.dataset.rite, pressBegan(e));
 });
 document.addEventListener(
   "keyup",
@@ -903,7 +906,7 @@ socket.on("game-content", (data: unknown) => appOutdated.heard(data));
 socket.on("app-store", (data: unknown) => appOutdated.heardStore(data));
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {
   appOutdated.sync();
-  iphoneBeta.sync();
+  iphoneAppOffer.sync();
 });
 wireRotateGate();
 watchRotation();
@@ -1094,7 +1097,7 @@ const hubDeps = {
   audio,
   socket,
   appOutdated,
-  iphoneBeta,
+  iphoneAppOffer,
   chat,
   chatMode,
   battleChat,
@@ -1628,7 +1631,7 @@ const accountWiringDeps = {
   backgroundExit,
   chat,
   guide,
-  iphoneBeta,
+  iphoneAppOffer,
   leave,
   roomInvites,
   socket,

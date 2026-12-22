@@ -4,8 +4,16 @@
 // "Its Dream", can be lost, starts again with a new dream, waits for every
 // ally on each rune, and ends on the mochi.
 import { describe, expect, it } from "vitest";
-import type { Fighter } from "../../packages/shared/src/index";
-import { DREAM_RUNES, SOMNARA } from "../../packages/shared/src/raid";
+import {
+  CHARACTERS,
+  FIGHTER_IDS,
+  type Fighter,
+} from "../../packages/shared/src/index";
+import {
+  DREAM_RUNES,
+  RAID_ENRAGE,
+  SOMNARA,
+} from "../../packages/shared/src/raid";
 import { ITS_DREAM } from "../../packages/shared/src/story/its-dream";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
@@ -105,6 +113,25 @@ describe("Snoozaku's fight in a story stage", () => {
     const next = DREAM_RUNES.find((r) => r !== runes()[1])!;
     room["enterPad"](me.id, padOf(next), next);
     expect(room.raid.dreamMistakes).toBe(1);
+  });
+
+  it("never takes a full-health fighter down in one hit, its Encore's last rage included", () => {
+    const { room, me } = stage(true);
+    room.raid.enrage = RAID_ENRAGE.steps;
+    me.hp = 10_000;
+    const { tail, stars, lullaby, sequence } = SOMNARA;
+    const hardest = Math.max(
+      tail.damage,
+      stars.damage,
+      lullaby.damage,
+      sequence.nightmare,
+    );
+    room.damage(me, hardest, room.boss()!.id);
+    const taken = 10_000 - me.hp;
+    expect(taken).toBeGreaterThan(hardest);
+    expect(taken).toBeLessThan(
+      Math.min(...FIGHTER_IDS.map((id) => CHARACTERS[id].health)),
+    );
   });
 
   it("leaves the raid outside the story as it was", () => {
@@ -268,6 +295,20 @@ describe("Its Dream", () => {
     for (const e of echoes()) e.hp = 0;
     wait(1.2);
     expect(echoes().every((e) => e.hp > 0)).toBe(true);
+  });
+
+  it("clears a folded dream's nightmares before the next one", () => {
+    const { room, wait, hold, runes } = stage();
+    hold();
+    const echoes = () => room.players.filter((p) => p.echo);
+    wait(NIGHTMARES.after + 0.3);
+    expect(echoes()).toHaveLength(3);
+    const folded = room.raid.dream!.id;
+    wait(0.5, padOf(DREAM_RUNES.find((r) => r !== runes()[0])!));
+    expect(room.raid.dream).toBeUndefined();
+    while (!room.raid.dream) wait(TICK);
+    expect(room.raid.dream.id).not.toBe(folded);
+    expect(echoes()).toEqual([]);
   });
 
   it("sends two in three nightmares after the allies, and the third after anyone", () => {

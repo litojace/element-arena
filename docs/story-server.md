@@ -51,15 +51,15 @@ chapters can be built side by side. Two that add their line at the same
 place conflict in git: keep both lines, in the story's order. `<n>` is the
 chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 
-| Its own file                                             | What it holds                                                    | One line in                                                           |
-| -------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                                  |
-| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                            |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured health     | `STORY_KEEPERS`, `keepers/keepers.ts`                                 |
-| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                             |
-| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                       |
-| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)              |
-| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                       | `COMICS`, `comic/comics.ts`; `COMIC_BEFORE`, `world/world-regions.ts` |
+| Its own file                                             | What it holds                                                    | One line in                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                             |
+| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers    | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
+| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
+| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
+| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
+| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                       | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
 
 Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
@@ -89,15 +89,18 @@ A chapter's stages are rows; the rooms and the counting are here already.
 What a row can ask for beyond chapter 1's (chapters 2–7 need them:
 docs/story/08-missing-rules.md on `claude/story-design`):
 
-| In the row                                | What the room does                                                                                                                                 |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own |
-| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                 |
-| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)        |
-| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                  |
-| `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                             |
-| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                |
-| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal    |
+| In the row                                | What the room does                                                                                                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own   |
+| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                   |
+| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)          |
+| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                    |
+| `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                               |
+| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                  |
+| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal      |
+| a foe's `encore: "normal"`                | Its own level in the stage's Encore, where every other foe is at Hard                                                                                |
+| a foe's `health: 0.65`                    | Its full health in the stage, times its champion's own (0.4 to 2). Its bar, heals and every share of health read it; the Encore keeps the champion's |
+| a foe's `encoreHealth: 1.1`               | The same in the stage's Encore, which never reads `health`                                                                                           |
 
 The star goals are in `star-goals.ts`, one doc line each. A goal the stage
 could never count (`answer-borrowed` with a captain whose move has no
@@ -122,6 +125,71 @@ from a row with `openStage` (`tests/helpers/story-room.ts`).
 
 Not built yet: the finale's own rooms.
 
+### What a wave or elite stage says on screen
+
+These stages run in a Spire room, whose snapshot says "floor 1". The game
+reads the stage's own row instead (`apps/client/src/story/story-floor.ts`):
+the top bar has the stage's name or its captain's, the waves the row has
+and the Echoes left; the callout names the move the row lends its captain;
+the briefing (`story-floor-card.ts`) has what comes and the three stars. A
+new row needs no words of its own. A climb keeps the Spire's
+(`tests/unit/story-floor-hud.test.ts`, `tests/visual/story-floor.spec.ts`).
+
+A stage's `rules` are said in words on its card on the trail, and in this
+briefing (`stageRuleLines`, `apps/client/src/story/story-rules.ts`): the
+plain line `story.rule.<rule>`, or the chapter's own where it has
+`story.rule.<rule>.c<n>` in its six files. A match's length (`quick`), a
+calm court and an escort say nothing there.
+Keep a rule to one line where you can: on the smallest phone (667×375) a card
+with a reason and a rule of two lines each has room for one goal of two lines,
+not two. `tests/visual/story-why.spec.ts` fails when part of a chapter 1 card
+goes under its buttons: add your chapter's fullest stage to its `ROOMS`. Look
+in Spanish and Vietnamese, the longest.
+
+### Why a stage's fight happens
+
+One line for a player who skipped the comics: under the stage's name on its
+card, and in its briefing, whatever room it is in (`stageWhy`,
+`apps/client/src/story/stage-why.ts`). A chapter gives it as
+`story.why.<stage id>` for each of its stages, in one file,
+`i18n/areas/story/c<n>-why.ts`, joined in each language's own file as chapter
+1's is (`c1-why.ts`: English everywhere until the owner has approved the other
+languages' voice). At most 80 characters; up to about 70 it takes two lines on
+the smallest phone, and past that three, which a card with a rule has no room
+for. A stage without a line shows nothing, and nothing moves;
+`tests/unit/story-why.test.ts` fails when a stage in the catalog has none.
+
+A match's briefing (the Reveal) also says the stage's own rules, in the words
+its card uses (`stageRuleLines`), in place of a weekly arcade event's tip and
+its "No rating change". A Keeper's is titled with its plain name; the run's
+trait is still rolled, and told under it.
+
+### What happened so far
+
+The Notebook opens on "So far" once a chapter is finished: two lines a
+chapter, newest first, for whoever comes back and forgot (`soFar`,
+`apps/client/src/story/world/so-far.ts`). A chapter gives them as
+`story.sofar.<chapter id>.one` and `.two` in `i18n/areas/story/c<n>-sofar.ts`,
+joined in each language's own file as chapter 1's is (`c1-sofar.ts`). At most
+80 characters each. A chapter that has none, isn't finished or is locked isn't
+there, and with none to tell the Notebook has no such page.
+
+### What comes next
+
+A chapter's last comic page is the same in every chapter:
+`nextChapterPage(<the next chapter's number>, <its panel>)`
+(`apps/client/src/story/comic/comic-caption.ts`). The chapter paints the panel
+(backdrop, element, the next Keeper's shape as a prop); its caption is "Next:
+Chapter 3 · The One With the Shadow" when the player can open that chapter and
+"… · Coming soon" when not, in every language
+(`apps/client/src/story/next-chapter.ts`). A chapter this build doesn't have
+yet goes by its region's name. So no chapter writes a caption for it.
+
+`tests/integration/story-start-places.test.ts` opens every stage of the
+catalog and fails when a fighter first stands inside a stone: the player,
+the allies, each wave's Echoes, a captain's helpers. It doesn't look at
+where a Keeper's phase moves them.
+
 ### A stage's own opening
 
 Whoever skipped a stage's comic, or comes back to the stage another day,
@@ -133,6 +201,10 @@ time the game is opened, not before every try, and never to a player who
 just read the comic to its end (`opening-heard.ts`). The room's clock waits
 for "ready" already, so the server has no part in it: every briefing's
 button says it through `sayReady` (`battle/say-ready.ts`).
+
+A player who walks in as the very champion they meet there also hears that
+champion's twin line (`TWIN_LINES`, the same file), after the opening or
+alone, once as well.
 
 ### Someone to keep alive
 
@@ -152,6 +224,9 @@ is `story-spire.ts` and `StoryEscort` (`apps/server/src/story/escort.ts`).
 - At no health the stage is lost, with its `lost` line if it has one. Once
   the floor is won nothing can hurt it any more.
 - `escort-above` is its star: it never drops to that share or below.
+- Its name over its health bar is `STORY_ESCORT_NAMES` (`story/names.ts`).
+  The finale's little one is a "?", and its star says "it": it has no name
+  until the comic after its fights gives it one.
 - The snapshot's `story.escort` (`EscortSnapshot`) names it, its whole
   health, what it is doing (`step`: `stand`, `follow` or `calm`), the room's
   time that began (`since`) and when it was last hit (`hitAt`); where it
@@ -191,6 +266,15 @@ export const nobodyLeaves = (seats: KeeperSeats) =>
   at 0. The goes lost are the stage's `first-try` goal.
 - `ctx.eased` is true after three lost goes (`easesAfter`, or `"never"`):
   play the easier numbers. `seats.encore` is the Encore: play the harder.
+- A Keeper's own measured numbers sit beside its phase: `health` (trail and
+  Encore) and `encoreDamage`, which makes every hit of the boss in the Encore
+  take that much more, the phase's own hits included.
+- Measure an Encore, a Keeper's or any stage's, with
+  `scripts/balance/story-stages.ts human 72 <stage> encore`: the human-like
+  bot should win 55–70%, in 6 minutes at most, and no single hit, counted
+  whole, may take a full bar (it prints the hardest). A foe's `encoreHealth`
+  or `encore` in the row, or the Keeper's own numbers, bring it there; chapter
+  1's are in `chapters/c1.ts`.
 - The player's health stops at 1 while the phase holds (`keepsUp`).
 - `ctx.cast(attack, target)` starts one of the boss's own attacks, `land()`
   lands what is due and `clear()` stops them. The raid's own world (its
@@ -209,7 +293,9 @@ lantern to carry) keeps it in its own file.
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
 - a won Encore is kept on the stage's row (`encore_at`), only once the
-  stage has three stars, and pays nothing;
+  stage has three stars, and pays nothing. The map offers it then, beside
+  Play (`story/world/encore.ts` in the client), with the plain line or the
+  chapter's own: `story.encore.<stage id>` in its area files, six languages;
 - `arena_story_claims` (player, ref): one row per reward ever paid.
 
 A won stage is saved by `arena_story_record_stage` (service role only),

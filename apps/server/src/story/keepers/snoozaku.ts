@@ -10,6 +10,11 @@ export const SNOOZAKU: StoryKeeper = {
   // in turn). Reading its dreams right wins this raid, and bots always do:
   // Easy to Hard win nearly every game even at x3.6, so its length decides
   // (the design: three to four minutes). At x2.6 a Normal bot takes 164 s
-  // (Easy 178 s), and a person reads slower; the Encore at x1.7, 214 s.
-  health: { trail: 2.6, encore: 1.7 },
+  // (Easy 178 s), and a person reads slower.
+  health: { trail: 2.6, encore: 2.5 },
+  // In the Encore health alone beat nobody (Easy won 54 of 54), so its hits
+  // take more: the human-like bot wins 60% of 108, in 288 s. Any harder, and
+  // the tail at its last step of rage would take a full-health fighter down
+  // in one hit (tests/unit/story-its-dream.test.ts).
+  encoreDamage: 1.9,
 };

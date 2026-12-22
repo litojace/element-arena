@@ -10,7 +10,8 @@ import { css, ink, mix, pen, rng, type Ctx } from "./brush";
 import { rope } from "./heights-balloon";
 import { duskShade, groundShade, solid } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
-import { cotton } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+
 import {
   flagPath,
   floatingStone,
@@ -213,16 +214,31 @@ function beam(c: Ctx, light: HeightsLight) {
   );
 }
 
+/** The outline of the dock's floor, as the path. */
+function deckTop(c: Ctx) {
+  c.beginPath();
+  c.moveTo(...at(DOCK.from, 0, DOCK.near));
+  c.lineTo(...at(DOCK.to, 0, DOCK.near));
+  c.lineTo(...at(DOCK.to, 0, DOCK.away));
+  c.lineTo(...at(DOCK.from, 0, DOCK.away));
+  c.closePath();
+}
+
 /** Mooring posts along the far side with a rope between, a lamp, a cleat. */
 function fittings(c: Ctx, light: HeightsLight) {
   const side = DOCK.away - 0.16;
   const m = scaleAt(VIEW, side);
   const stand = [-3.4, -2.5, -1.62, DOCK.to - 0.16];
+  c.save();
+  // The posts' shadows lie on the boards, and end where the boards do.
+  deckTop(c);
+  c.clip();
   duskShade(c, (s) =>
     stand.forEach((a) =>
       groundShade(s, ...at(a, 0, side), 0.12 * m, 0.5 * m, light),
     ),
   );
+  c.restore();
   const up = 0.46;
   for (let i = 1; i < stand.length; i++) {
     const a = at(stand[i - 1], up * 0.78, side),

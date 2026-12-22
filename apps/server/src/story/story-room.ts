@@ -91,7 +91,8 @@ export function seatStory(
       level,
       echo,
       captain,
-    }: Pick<StoryRoomFoe, "champion" | "level" | "echo" | "captain">,
+      health,
+    }: Pick<StoryRoomFoe, "champion" | "level" | "echo" | "captain" | "health">,
   ) => {
     const id = `story-${kind}-${index}-${arena.code}`;
     const bot = arena.add(id, storyFighterName(champion, echo), champion);
@@ -104,6 +105,7 @@ export function seatStory(
       ...(captain ? { elite: true } : {}),
       ...(arena.mode === "teams" ? { team: kind === "ally" ? 0 : 1 } : {}),
     });
+    if (health !== undefined) arena.ownHealth(bot, health);
     const dice =
       (seed + (kind === "ally" ? 0x51ed : 0x9e37) + index * 7919) >>> 0;
     arena.bots.set(id, new BotBrain(id, level, dice));

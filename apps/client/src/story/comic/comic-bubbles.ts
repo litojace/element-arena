@@ -22,6 +22,7 @@
  */
 
 import { fitLettering } from "./comic-lettering";
+import { SOLID_ALPHA } from "./figure-box";
 
 /** A bubble never grows past this share of its panel's width. */
 export const BUBBLE_MAX_SHARE = 0.68;
@@ -64,8 +65,6 @@ const OVER_CHEEK = { down: 0.6, side: 0.38 };
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
-/** A pixel at least this opaque is the figure itself, not a soft edge. */
-const SOLID_ALPHA = 200;
 /** A row is the figure's when this share of its width is solid (a
  * sparkle beside the head is a few pixels across; an ear's top is not). */
 const SOLID_ROW = 0.04;
@@ -172,9 +171,9 @@ function headOf(
   bubble: HTMLElement,
   panel: HTMLElement,
 ): { x: number; y: number } {
-  const who = bubble.dataset.who;
-  const figure = who
-    ? panel.querySelector<HTMLElement>(`.sc-actor[data-who="${who}"]`)
+  const speaker = bubble.dataset.actor;
+  const figure = speaker
+    ? panel.querySelector<HTMLElement>(`.sc-actor[data-actor="${speaker}"]`)
     : null;
   const size = { width: panel.clientWidth, height: panel.clientHeight };
   if (figure?.offsetWidth && figure.offsetHeight) {
@@ -203,14 +202,22 @@ function headOf(
   };
 }
 
-/** A bubble's box in its panel's pixels, without its pop-in's scale. */
+/** A length the browser worked out, to its fraction of a pixel. */
+const exactPx = (e: HTMLElement, name: "top" | "height" | "marginTop") =>
+  parseFloat(getComputedStyle(e)[name]) || 0;
+
+/**
+ * A bubble's box in its panel's pixels, without its pop-in's scale. Its top
+ * and height are exact: `offsetTop` and `offsetHeight` round each to a whole
+ * pixel, and three roundings opened a gap between two joined bubbles.
+ */
 function boxOf(bubble: HTMLElement): Box {
   const slot = bubble.parentElement!;
   return {
     left: slot.offsetLeft + bubble.offsetLeft,
-    top: slot.offsetTop + bubble.offsetTop,
+    top: exactPx(slot, "top") + exactPx(bubble, "marginTop"),
     width: bubble.offsetWidth,
-    height: bubble.offsetHeight,
+    height: exactPx(bubble, "height"),
   };
 }
 
@@ -235,6 +242,48 @@ const bubbleBefore = (bubble: HTMLElement, panel: HTMLElement) =>
         `.sc-bubble[data-index="${Number(bubble.dataset.index) - 1}"]`,
       )
     : null;
+
+/** Clear px between a bubble's name tag and an earlier bubble above it. */
+const UNDER_GAP = 4;
+
+/**
+ * Moves a bubble down, name tag and all, clear of the ones already said:
+ * who speaks again after an answer covers nobody's words, its own first
+ * ones neither. It goes no lower than leaves its tail room over the head
+ * at `headY`. Right over its speaker's next words, a bubble gives up its
+ * tail to them, as one that is followed at once does (story.css).
+ */
+function clearEarlier(bubble: HTMLElement, panel: HTMLElement, headY: number) {
+  const box = boxOf(bubble);
+  const tagTop = bubble.querySelector<HTMLElement>(".sc-who")?.offsetTop ?? 0;
+  const index = Number(bubble.dataset.index);
+  let down = 0;
+  for (const other of Array.from(
+    panel.querySelectorAll<HTMLElement>(".sc-bubble"),
+  )) {
+    if (Number(other.dataset.index) >= index) continue;
+    const said = boxOf(other);
+    const above = isStacked(said, box) && said.top <= box.top;
+    if (
+      other.dataset.who === bubble.dataset.who &&
+      !other.classList.contains("is-followed")
+    ) {
+      other.classList.toggle("is-resumed", above);
+      other.style.setProperty(
+        "--next-at",
+        bubble.style.getPropertyValue("--at"),
+      );
+    }
+    // One that covers nothing stays where its data puts it, however close.
+    const covers = said.top + said.height - (box.top + tagTop);
+    if (above && covers > 0) down = Math.max(down, covers + UNDER_GAP);
+  }
+  down = Math.min(down, headY - TAIL_GAP - TAIL_MIN - (box.top + box.height));
+  if (down > 0) {
+    const margin = Number.parseFloat(bubble.style.marginTop || "0") + down;
+    bubble.style.marginTop = `${margin}px`;
+  }
+}
 
 /** Whether two boxes are one over the other, not side by side. */
 export const isStacked = (a: Box, b: Box) =>
@@ -266,14 +315,16 @@ export function fitBubble(bubble: HTMLElement) {
   bubble.style.left = `${left}px`;
   const before = bubbleBefore(bubble, panel);
   if (before) {
+    // Measured from the same edge, so no rounding opens a seam between them.
+    slot.style.top = before.parentElement!.style.top;
     const first = boxOf(before);
     // Right under the one before, sharing its bottom edge, or beside it,
     // their tops in line.
     const top = isStacked(first, boxOf(bubble))
       ? exactBottom(before) - BUBBLE_INK
       : first.top;
-    bubble.style.marginTop = `${top - (parseFloat(getComputedStyle(slot).top) || 0)}px`;
-  }
+    bubble.style.marginTop = `${top - exactPx(slot, "top")}px`;
+  } else clearEarlier(bubble, panel, head.y);
   aimTail(bubble, head, longestTail(panel.clientHeight));
 }
 

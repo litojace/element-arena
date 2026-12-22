@@ -43,6 +43,7 @@ import { fighterPack } from "../animation/pack-config";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
+import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
@@ -267,7 +268,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
     );
   if (event.kind === "burst" && event.slam) {
     this.comboText(event, t("battle.float.wallSlam"));
-    if (!reducedMotion) this.cameras.main.shake(140, 0.004);
+    if (!reducedMotion) pushCamera(this.cameras.main, 140, 0.004);
   }
   if (
     ability &&
@@ -438,7 +439,7 @@ export function hazardBurst(
     });
     const me = state?.players.find((p) => p.id === myId);
     if (me && hazard && inHazard(hazard, me.x, me.y, 60))
-      this.cameras.main.shake(140, 0.004, false);
+      pushCamera(this.cameras.main, 140, 0.004);
     return;
   }
   const ring = this.add
@@ -454,7 +455,7 @@ export function hazardBurst(
   });
   const me = state?.players.find((p) => p.id === myId);
   if (me && Math.hypot(me.x - event.x, me.y - event.y) < radius + 60)
-    this.cameras.main.shake(140, 0.004, false);
+    pushCamera(this.cameras.main, 140, 0.004);
 }
 
 /** "SOAKED!" over a combo payoff, at most once per fighter per moment. */
@@ -617,7 +618,8 @@ export function ultimateMoment(this: ArenaScene, owner: Fighter) {
   const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
   this.ultimateCallout(owner, skillName(ult), color);
   // Its own art's shake comes after and doesn't cut this one short.
-  if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
+  if (feel.shakeMs)
+    pushCamera(this.cameras.main, feel.shakeMs, feel.shake, { strong: true });
   kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
   rumble(feel.rumbleMs, feel.rumble);
   if (feel.zoom > 1) this.ultPunch = { at: now, feel };
@@ -718,7 +720,14 @@ export function feelHit(this: ArenaScene, event: Snapshot["events"][number]) {
   if ((event.value ?? 0) >= 4)
     this.flashUntil.set(event.target!, now + feel.flashMs);
   if (feel.stopMs) this.stopUntil = Math.max(this.stopUntil, now + feel.stopMs);
-  if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, false);
+  if (feel.shakeMs) {
+    // The way the blow went: from whoever dealt it to whoever it hit.
+    const from = state?.players.find((p) => p.id === event.source);
+    pushCamera(this.cameras.main, feel.shakeMs, feel.shake, {
+      strong: state?.phase !== "playing",
+      ...(from ? { x: event.x - from.x, y: event.y - from.y } : {}),
+    });
+  }
   rumble(feel.rumbleMs, feel.rumble);
   if (event.ko && !reducedMotion && state?.phase !== "playing") {
     // Knockout: hold the moment and push the camera in, then ease back.

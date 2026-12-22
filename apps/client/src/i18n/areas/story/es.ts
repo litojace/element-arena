@@ -1,13 +1,19 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-es";
+import { storyC1SoFar } from "./c1-sofar";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-es";
+import c3 from "./c3-es";
 import c4 from "./c4-es";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
+  ...c3,
   ...c4,
 
   "story.comic.label": "Historia",
@@ -21,7 +27,32 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "Mortero",
   "story.echo.name": "Eco de {name}",
   "story.keeper.count": "Progreso de la fase",
+  "story.hud.wave.one": "Oleada {wave}/{waves} · {n} Eco",
+  "story.hud.wave.other": "Oleada {wave}/{waves} · {n} Ecos",
+  "story.hud.echoes.one": "Queda {n} Eco",
+  "story.hud.echoes.other": "Quedan {n} Ecos",
+  "story.hud.beat": "¡Vence a todos los Ecos!",
+  "story.brief.label": "Briefing de la fase",
+  "story.brief.waves.one":
+    "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
+  "story.brief.waves.other":
+    "{n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
   "story.rule.noUltimate": "Aquí no hay definitivas.",
+  "story.rule.turbo": "Las habilidades vuelven el doble de rápido.",
+  "story.rule.glass": "Cada golpe duele un 50% más.",
+  "story.rule.orbs": "Caen el doble de orbes.",
+  "story.rule.crown":
+    "Quédate a solas en el círculo central para ganar la ronda.",
+  "story.rule.random": "¡Sorpresa! Un luchador al azar cada ronda.",
+  "story.rule.speed": "Todo el mundo corre mucho más.",
+  "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
+  "story.rule.rush": "Recoge gemas y llévalas a casa.",
+  "story.rule.crown-chase":
+    "Quédate a solas en el círculo móvil para ganar la ronda.",
+  "story.rule.meteor-mayhem":
+    "Llueven estrellas. ¡Esquiva los círculos marcados!",
+  "story.rule.ultimate-overload":
+    "Las definitivas cargan cuatro veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
   "story.stage.main": "Fase {n}",
@@ -71,7 +102,7 @@ const lines: Lines<typeof story> = {
   "story.goal.feat.grumblecrag":
     "Todas las embestidas chocan con un pilar (3 o más)",
   "story.goal.feat.tidewyrm": "Deja varado a Tidelotl 4 veces",
-  "story.goal.feat.gloomshade": "Que nadie golpee una copia",
+  "story.goal.feat.gloomshade": "No golpees tú ninguna copia",
   "story.goal.feat.somnara":
     "Resuelve un sueño sin runas equivocadas ni tiempos agotados",
   "story.goal.feat.prismatail": "Rompe el escudo en menos de 8 s, 3 veces",
@@ -102,7 +133,7 @@ const lines: Lines<typeof story> = {
     "Noquea a {n} rivales con {s} s de diferencia como mucho",
   "story.goal.roundElements": "Gana rondas con {n} elementos distintos",
   "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
-  "story.goal.escortAbove.fawnfare": "Que Fawnfare no baje del {pct}% de vida",
+  "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.championOf": "Gana con {names}",
 };

@@ -32,6 +32,8 @@ export interface WorldView {
   region: number;
   /** On the map: the eight regions, or the picked chapter's trail. */
   place: "world" | "trail";
+  /** In the Notebook: what happened so far, or the picked region's spread. */
+  book: "sofar" | "region";
   /** On the trail: the stop picked (a stage id, or a comic's id). */
   stop: string | null;
 }

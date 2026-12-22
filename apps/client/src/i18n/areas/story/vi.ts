@@ -1,13 +1,19 @@
 /** Vietnamese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
+import { storyC1SoFar } from "./c1-sofar";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-vi";
+import c3 from "./c3-vi";
 import c4 from "./c4-vi";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
+  ...c3,
   ...c4,
 
   "story.comic.label": "Cốt truyện",
@@ -21,7 +27,28 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "Cối",
   "story.echo.name": "Echo {name}",
   "story.keeper.count": "Tiến độ giai đoạn",
+  "story.hud.wave.one": "Đợt {wave}/{waves} · {n} Echo",
+  "story.hud.wave.other": "Đợt {wave}/{waves} · {n} Echo",
+  "story.hud.echoes.one": "Còn {n} Echo",
+  "story.hud.echoes.other": "Còn {n} Echo",
+  "story.hud.beat": "Hạ hết Echo!",
+  "story.brief.label": "Giới thiệu màn",
+  "story.brief.waves.one":
+    "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
+  "story.brief.waves.other":
+    "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
+  "story.rule.turbo": "Chiêu hồi nhanh gấp đôi.",
+  "story.rule.glass": "Đòn nào cũng đau hơn 50%.",
+  "story.rule.orbs": "Ngọc rơi nhiều gấp đôi.",
+  "story.rule.crown": "Đứng một mình trong vòng giữa sân để thắng hiệp.",
+  "story.rule.random": "Bất ngờ chưa! Mỗi hiệp một tướng ngẫu nhiên.",
+  "story.rule.speed": "Ai cũng chạy nhanh hơn hẳn.",
+  "story.rule.giants": "Ai cũng to đùng. Tầm đánh vẫn như cũ.",
+  "story.rule.rush": "Nhặt đá quý rồi mang về nhà.",
+  "story.rule.crown-chase": "Giữ một mình vòng tròn di động để thắng hiệp.",
+  "story.rule.meteor-mayhem": "Sao đang rơi. Né mấy vòng tròn báo trước nha!",
+  "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
   "story.stage.main": "Màn {n}",
@@ -69,7 +96,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "Hóa giải dấu phân cực của bạn ×{n}",
   "story.goal.feat.grumblecrag": "Mọi cú húc đều trúng cột (3+ cú)",
   "story.goal.feat.tidewyrm": "Cho Tidelotl mắc cạn 4 lần",
-  "story.goal.feat.gloomshade": "Không ai đánh trúng bản sao",
+  "story.goal.feat.gloomshade": "Không tự tay đánh trúng bản sao",
   "story.goal.feat.somnara": "Giải một giấc mơ, không sai rune hay hết giờ",
   "story.goal.feat.prismatail": "Phá khiên trong 8 giây, 3 lần",
   "story.goal.feat.emberwing":
@@ -96,7 +123,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ Fawnfare luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ nó luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.championOf": "Thắng bằng {names}",
 };

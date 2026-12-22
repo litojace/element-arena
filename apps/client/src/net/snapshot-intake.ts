@@ -50,7 +50,12 @@ import type {
 } from "../networking/timeline-lead";
 import { kit, phaser } from "../phaser-runtime";
 import { localizeStoryNames } from "../story/story-names";
-import { carryCurrent, raidCarry, serverSteps } from "../predict-fighter";
+import {
+  carryCurrent,
+  carryTaunt,
+  raidCarry,
+  serverSteps,
+} from "../predict-fighter";
 import type { setupPWA } from "../pwa";
 
 /*
@@ -237,6 +242,7 @@ export function followRoomSnapshots(
     if (!local) return; // never: a copy of your seat (narrows the import)
     prepareBattlePrediction();
     carryCurrent(local, state.time);
+    carryTaunt(local, state.players, state.time);
     // Tidelotl's Undertow, Bubble Prison and roots move you before your input
     // does: predicted from this snapshot on (stepRaidCarry in predict()).
     setRaidCarryNow(
@@ -252,7 +258,8 @@ export function followRoomSnapshots(
     if (predicted) {
       const was = previous?.players.find((p) => p.id === myId);
       const fresh = state.events.filter((e) => e.id > eventId);
-      const at = state.time;
+      const at = state.time,
+        players = state.players;
       const cause = correctionCause(me, was, fresh, at).cause;
       // Raids carry you (raidCarry) in ways a replay of a copy would miss.
       const push = state.raid
@@ -260,6 +267,7 @@ export function followRoomSnapshots(
         : expectedPush(me, was, fresh, state.players);
       const unpushed = withoutPush(me, push, (ghost) => {
         carryCurrent(ghost, at);
+        carryTaunt(ghost, players, at);
         for (const { input, tick } of steps)
           predict(ghost, input, at + tick / RULES.tick);
       });

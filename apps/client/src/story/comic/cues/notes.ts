@@ -2,7 +2,7 @@
  * The two sounds every chapter plays at a pitch of its own (a panel's cue
  * gives its `semitones`, and `cutAfter` where somebody stops):
  *
- * - `mm`: the small hum hidden in a panel's corner, from chapter 2 to the
+ * - `mm`: the small hum hidden in a panel's corner, from chapter 1 to the
  *   finale (docs/story/02-chapters.md on claude/story-design). Faint: it is
  *   for a player who listens.
  * - `keeperNote`: the clean note a Keeper gives back at a chapter's end. It
@@ -21,6 +21,13 @@ export const KEEPER_NOTES = {
   la: 9,
   ti: 11,
 } as const;
+
+/**
+ * The hum's `volume` on every chapter's "In the dark" page, where it is all
+ * that happens: the owner's choice by ear out of 1, 2.5 and 5 (22 Dec, #320).
+ * Everywhere else it stays at its own faint level.
+ */
+export const HUM_IN_THE_DARK = 2.5;
 
 export const NOTE_CUES = {
   mm: {

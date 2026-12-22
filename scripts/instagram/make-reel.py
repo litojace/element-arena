@@ -24,6 +24,7 @@ Needs Pillow (with WOFF2 support, as Ubuntu's) and ffmpeg with libx264.
 from pathlib import Path
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -39,14 +40,48 @@ W, H, FPS = 1080, 1920, 30
 INK, WHITE, HOT = "#0d0d0f", "#ffffff", "#ff2e4d"
 SKEW = math.tan(math.radians(10))  # Poster's plates lean 10 degrees
 
-# The skins, in Reel order: [skin, name, fighter, the fighter's colour]. The
-# names are the game's (packages/shared/src/shop.ts); the colour is the
-# fighter's own, as the Lobby's --el (packages/shared/src/index.ts).
-SKINS = [
-    ("pyranda-harvest-moon", "Ashen Warlord", "Pyranda", "#ff8a3d"),
-    ("tidefin-moontide", "Abyssal Reaver", "Tidefin", "#4fd6e6"),
-    ("cindrake-sunforged", "Hellforge", "Cindrake", "#ff7a4f"),
-]
+# The Reels this makes, by REEL (default "skins", post 8). Each: its skins
+# in Reel order [skin, name, fighter, the fighter's colour], the chip over
+# each skin's name, the end card's title and lines, its slab colour, and the
+# file name. The names are the game's (packages/shared/src/shop.ts); the
+# colour is the fighter's own (packages/shared/src/characters.ts color).
+REELS = {
+    "skins": {
+        "skins": [
+            ("pyranda-harvest-moon", "Ashen Warlord", "Pyranda", "#ff8a3d"),
+            ("tidefin-moontide", "Abyssal Reaver", "Tidefin", "#4fd6e6"),
+            ("cindrake-sunforged", "Hellforge", "Cindrake", "#ff7a4f"),
+        ],
+        "chip": "THE SHOP · MYTHICAL SKIN",
+        "title": ("WALK IN", "A LEGEND."),
+        "lines": ("Their own entrance, victory and ultimate.", "All cosmetic, never stronger."),
+        "slab": "#ffd84a",
+        "name": "08-skins-reel",
+    },
+    "goldmend": {
+        "skins": [
+            ("pyranda-goldmend", "Emberkiln", "Pyranda", "#ff8a3d"),
+            ("glacelle-goldmend", "Frostglaze", "Glacelle", "#9fe8ff"),
+            ("halcyra-goldmend", "Halo Herald", "Halcyra", "#6f8dff"),
+        ],
+        "chip": "GOLDMEND · MYTHICAL SKIN",
+        "title": ("PORCELAIN.", "GOLD. HALO."),
+        "lines": ("Every champion's second Mythical.", "All cosmetic, never stronger."),
+        "slab": "#ffd84a",
+        "name": "29-goldmend-reel",
+        # Slow pacing (owner, 21 Dec): each play held as long as it was
+        # recorded (skins.spec.ts PLAYS), the standing pose a full second.
+        "cuts": [
+            ("idle", None, 0.8, 1.8),
+            ("entrance", "Entrance", 0.0, 3.0),
+            ("victory", "Victory", 0.0, 3.0),
+            ("ultimate", "Ultimate", 0.0, 3.6),
+        ],
+        "end": 3.5,
+    },
+}
+REEL = REELS[os.environ.get("REEL", "skins")]
+SKINS = REEL["skins"]
 # What of each recording goes in, in seconds from that play's press:
 # [play, label, from, to]. The idle is the last half second before the
 # Entrance, so the Reel opens on the fighter standing.
@@ -61,7 +96,8 @@ CUTS = [
 CROP = (0, 280, 1200, 1480)
 CLIP_W = 912  # the stage inside its white clipping, on the Reel
 CLIP_TOP = 640
-END_SECONDS = 2.5
+END_SECONDS = REEL.get("end", 2.5)
+CUTS = REEL.get("cuts", CUTS)
 
 
 class Checked(ImageFont.FreeTypeFont):
@@ -168,7 +204,7 @@ def card(skin) -> Image.Image:
     _, name, fighter, colour = skin
     img = halftone(colour)
     logo(img, 84, 250)
-    chip(img, 84, 362, "THE SHOP · MYTHICAL SKIN", archivo(28), INK, WHITE)
+    chip(img, 84, 362, REEL["chip"], archivo(28), INK, WHITE)
     _, bottom = plate(img, 84, 428, name.upper(), anton(92), INK, colour, pad=(30, 14), shadow=((10, 10), (0, 0, 0, 90)))
     x, _ = chip(img, 92, bottom + 18, fighter.upper(), archivo(24), WHITE, INK)
     chip(img, x + 10, bottom + 18, "STAGE III", archivo(24), INK, WHITE)
@@ -218,7 +254,7 @@ def peak(skin_id: str) -> Path:
 
 def end_card() -> Image.Image:
     """Ink, the slab's white stripe, the line and where to play."""
-    gold = "#ffd84a"
+    gold = REEL["slab"]
     img = halftone(INK, ink_dots=False)
     d = ImageDraw.Draw(img, "RGBA")
     # A slab in the colour across the top, its slanted edge and white stripe.
@@ -226,11 +262,11 @@ def end_card() -> Image.Image:
     d.polygon([(0, 1170), (W, 1070), (W, 1084), (0, 1184)], fill=WHITE)
     logo(img, 84, 300, size=70, text_size=54)
     y = 470
-    for line in ("WALK IN", "A LEGEND."):
+    for line in REEL["title"]:
         d.text((84, y), line, font=anton(170), fill=INK)
         y += 170
     y = 1260
-    for line in ("Their own entrance, victory and ultimate.", "All cosmetic, never stronger."):
+    for line in REEL["lines"]:
         d.text((84, y), line, font=archivo(38, 600), fill="#d8d8de")
         y += 54
     plate(img, 84, y + 60, "PLAY FREE · LINK IN BIO", anton(58), gold, INK, pad=(40, 20), shadow=((14, 12), HOT))
@@ -276,7 +312,7 @@ def main():
     for _ in range(round(END_SECONDS * FPS)):
         end.save(work / f"{n:04d}.jpg", quality=93)
         n += 1
-    (cover or end).save(OUT / "08-skins-reel-cover.jpg", quality=92)
+    (cover or end).save(OUT / f"{REEL['name']}-cover.jpg", quality=92)
     # The game's own music under it (music.spec.ts), when it was rendered:
     # faded in and out, levelled to -14 LUFS, as social video plays.
     seconds = n / FPS
@@ -299,13 +335,13 @@ def main():
             *sound,
             "-c:v", "libx264", "-preset", "slow", "-crf", "18",
             "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart",
-            str(OUT / "08-skins-reel.mp4"),
+            str(OUT / f"{REEL['name']}.mp4"),
         ],
         check=True,
     )
     shutil.rmtree(work)
-    size = (OUT / "08-skins-reel.mp4").stat().st_size
-    print(f"08-skins-reel.mp4: {n} frames, {n / FPS:.1f} s, {size / 1e6:.1f} MB")
+    size = (OUT / f"{REEL['name']}.mp4").stat().st_size
+    print(f"{REEL['name']}.mp4: {n} frames, {n / FPS:.1f} s, {size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

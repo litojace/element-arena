@@ -40,6 +40,9 @@ all the ultimates. Two decisions came with it:
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
   arrow follow what is drawn.
+- **Shake**: one smooth push of the picture and back, not a random shake
+  (`battle/camera-push.ts`; docs/pvp-live-motion.md). An ultimate's moment
+  may go further than a hit or a skill, never faster.
 - **Flash** (`fx.flash`, fx-engine.ts): one screen-sized additive fill. The
   effect budget does not count it (like `fx.ultimate`'s dim and wash), so it
   stays short and light; `BATTLE_QUALITY.low.ultimateFlash` is 0.

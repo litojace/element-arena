@@ -1,6 +1,7 @@
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
+import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
 import type Phaser from "phaser";
@@ -1065,8 +1066,10 @@ export class Fx {
       .setAlpha(alpha * env);
   }
 
-  shake(ms: number, intensity: number) {
-    if (!this.reduced) this.scene.cameras.main.shake(ms, intensity, false);
+  /** A skill's or a boss's jolt: one smooth push (battle/camera-push.ts). */
+  shake(ms: number, intensity: number, options?: PushOptions) {
+    if (!this.reduced)
+      pushCamera(this.scene.cameras.main, ms, intensity, options);
   }
 }
 

@@ -180,11 +180,12 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
       ],
     },
     {
-      // Panel 14 · close, high angle · 4 s: its hooves, its horns dim.
+      // Panel 14 · close · 4 s, by the same wall in the same late light: its
+      // horns dim, Wombolder's grin at the frame's edge.
       id: "never-me",
       panels: [
         {
-          backdrop: "arena-above",
+          backdrop: "arena-late",
           width: 1,
           ms: 4000,
           // The ground, once more, only just.

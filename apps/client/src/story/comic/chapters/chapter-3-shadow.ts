@@ -1,0 +1,384 @@
+/**
+ * Chapter 3, panels 10 to 13a of docs/story/chapter-3.md on
+ * claude/story-design: after its Keeper. By the light of one lantern
+ * Inkpurr learns which one it is; then every lantern in the garden catches
+ * and the yard gives back its note. Panel 11 is the quiet one: no joke, no
+ * lettered sound. Panel 13a has no words: something in the dark hums back.
+ */
+import type { Comic, ComicActor } from "../comic-types";
+import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
+
+/** The real one, in the hung lantern's light: the only one with a shadow. */
+const inkpurr = {
+  who: "inkpurr",
+  pose: "sit",
+  light: 0.75,
+  noShadow: true,
+} satisfies Partial<ComicActor>;
+
+/** Where that lantern hangs, percent of the panel: everybody else in its
+ *  light has one shadow too, away from it. A copy has none. */
+const LANTERN = 32;
+
+/** One of the three copies out of its shadow, `at` ms on. */
+const copy = (x: number, bottom: number, at: number): ComicActor => ({
+  who: "inkpurrCopy",
+  pose: "idle",
+  facing: "left",
+  mood: "happy",
+  noShadow: true,
+  comes: { at, ms: 260 },
+  begins: { up: -6 },
+  legs: [{ at, ms: 300, to: { up: 0 } }],
+  spot: { x, bottom, height: 17 },
+});
+
+export const CHAPTER_3_SHADOW: Comic = {
+  id: "ch3.shadow",
+  place: { after: "c3-t8" },
+  element: "shadow",
+  kicker: "story.ch3.kicker",
+  title: "story.ch3.shadow.title",
+  pages: [
+    {
+      id: "which-one",
+      panels: [
+        {
+          // Panel 10 · wide · high angle · 4.5 s.
+          backdrop: "gardens-yard-hung",
+          width: 1,
+          ms: 4500,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: 1, y: -6, zoom: 1.18 },
+            ms: 4000,
+          },
+          actors: [
+            {
+              ...inkpurr,
+              facing: "down",
+              mood: "hurt",
+              spot: { x: 42, bottom: 18, height: 20.5 },
+            },
+            {
+              who: "duskveil",
+              lamp: LANTERN,
+              pose: "idle",
+              facing: "left",
+              emptyHands: true,
+              spot: { x: 57, bottom: 18, height: 34 },
+            },
+            {
+              who: "you",
+              lamp: LANTERN,
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 68, bottom: 14, height: 34 },
+            },
+            {
+              who: "shadopus",
+              lamp: LANTERN,
+              pose: "idle",
+              facing: "left",
+              spot: { x: 80, bottom: 18, height: 32 },
+            },
+          ],
+          cues: [{ at: 1400, cue: "breath" }],
+          bubbles: [
+            {
+              who: "inkpurr",
+              line: "story.ch3.shadow.whichWasI",
+              left: 14,
+              right: 50,
+              top: 24,
+              at: 1600,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "thats-you",
+      panels: [
+        {
+          // Panel 11 · close · eye level · 6 s: the quiet one.
+          backdrop: "gardens-yard-hung",
+          width: 1,
+          ms: 6000,
+          camera: {
+            from: { x: 14, y: -5, zoom: 1.3 },
+            to: { x: 12, y: -6, zoom: 1.37 },
+            ms: 5000,
+          },
+          actors: [
+            {
+              ...inkpurr,
+              facing: "down",
+              moods: [{ at: 3200, mood: "normal" }],
+              mood: "hurt",
+              spot: { x: 42, bottom: 18, height: 21 },
+            },
+            {
+              who: "duskveil",
+              lamp: LANTERN,
+              pose: "sit",
+              facing: "right",
+              emptyHands: true,
+              spot: { x: 26, bottom: 16, height: 28 },
+            },
+          ],
+          cues: [{ at: 0, cue: "flame", volume: 0.6 }],
+          bubbles: [
+            {
+              who: "duskveil",
+              line: "story.ch3.shadow.copiesDont",
+              left: 4,
+              right: 50,
+              top: 23.5,
+              at: 800,
+            },
+            {
+              who: "duskveil",
+              line: "story.ch3.shadow.thatsYou",
+              left: 4,
+              right: 50,
+              top: 36.5,
+              at: 2200,
+            },
+          ],
+          caption: "story.ch3.shadow.allAlong",
+          captionAt: 4400,
+        },
+      ],
+    },
+    {
+      id: "hides-better",
+      panels: [
+        {
+          // Panel 12 · medium · eye level · 4 s.
+          backdrop: "gardens-yard-hung",
+          width: 1,
+          ms: 4400,
+          camera: {
+            from: { x: 0, y: -3, zoom: 1.25 },
+            to: { x: 0, y: -3, zoom: 1.25 },
+            ms: 4000,
+          },
+          actors: [
+            copy(51, 30.5, 200),
+            copy(61, 31.5, 500),
+            copy(71, 30.5, 800),
+            {
+              ...inkpurr,
+              facing: "down",
+              mood: "normal",
+              beats: [{ at: 3000, pose: "blink" }],
+              spot: { x: 40, bottom: 17, height: 21 },
+            },
+            {
+              who: "duskveil",
+              lamp: LANTERN,
+              pose: "idle",
+              facing: "right",
+              emptyHands: true,
+              spot: { x: 21, bottom: 15, height: 34 },
+            },
+            {
+              who: "shadopus",
+              lamp: LANTERN,
+              pose: "idle",
+              facing: "left",
+              spot: { x: 82, bottom: 13, height: 33 },
+            },
+          ],
+          cues: [{ at: 200, cue: "pops" }],
+          bubbles: [
+            {
+              who: "inkpurrCopy",
+              from: 0,
+              line: "story.ch3.shadow.whatever",
+              left: 24,
+              right: 51,
+              top: 15,
+              at: 1100,
+            },
+            {
+              who: "inkpurrCopy",
+              from: 1,
+              line: "story.ch3.shadow.hidesBetter",
+              left: 50,
+              right: 26,
+              top: 4,
+              at: 1900,
+            },
+            {
+              who: "inkpurrCopy",
+              from: 2,
+              line: "story.ch3.shadow.veryGood",
+              left: 75,
+              right: 2,
+              top: 15,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "mi",
+      panels: [
+        {
+          // Panel 13 · establishing · eye level · 6.5 s: the note.
+          backdrop: "gardens-wide-catch",
+          width: 1,
+          ms: 6500,
+          camera: {
+            from: { x: -12, y: -4, zoom: 1.55 },
+            to: { x: 0, y: 6, zoom: 1.12 },
+            ms: 3000,
+          },
+          props: [
+            {
+              picture: "gardens-eight-arms",
+              spot: { x: 62, bottom: 30.5, height: 30 },
+            },
+            {
+              picture: "gardens-rail",
+              front: true,
+              spot: { x: 50, bottom: 1, height: 17 },
+            },
+          ],
+          actors: [
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "down",
+              mood: "happy",
+              spot: { x: 62, bottom: 30.5, height: 23 },
+            },
+            {
+              who: "inkpurr",
+              pose: "idle",
+              facing: "down",
+              light: 0.5,
+              noShadow: true,
+              spot: { x: 35, bottom: 72, height: 9.5 },
+            },
+          ],
+          sounds: [
+            {
+              text: { line: "story.ch3.note.mi" },
+              x: 30,
+              bottom: 40,
+              tilt: -5,
+              size: "loud",
+              at: 2800,
+            },
+          ],
+          cues: [
+            { at: 400, cue: "lanternCatch" },
+            { at: 950, cue: "lanternCatch", semitones: 2, volume: 0.9 },
+            { at: 1500, cue: "lanternCatch", semitones: 4, volume: 0.8 },
+            { at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi },
+          ],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.note.witnesses",
+              left: 36,
+              right: 4,
+              top: 23,
+              at: 1400,
+            },
+          ],
+          caption: "story.ch3.note.oneShadow",
+          captionAt: 5000,
+        },
+      ],
+    },
+    {
+      id: "in-the-dark",
+      panels: [
+        {
+          // Panel 13a · in the dark · 5 s. Something hears it, and tries it.
+          backdrop: "black",
+          width: 1,
+          ms: 5000,
+          actors: [],
+          sounds: [
+            {
+              text: { line: "story.ch3.note.mi" },
+              x: 46,
+              bottom: 84,
+              tilt: -4,
+              size: "soft",
+              at: 300,
+              drift: true,
+            },
+            {
+              text: "mm~",
+              x: 40,
+              bottom: 46,
+              tilt: -5,
+              size: "soft",
+              at: 1200,
+              until: 1900,
+            },
+            {
+              text: "mm~",
+              x: 48,
+              bottom: 47,
+              tilt: 3,
+              size: "soft",
+              at: 2000,
+              until: 2550,
+            },
+            {
+              text: "MM~",
+              x: 43,
+              bottom: 43,
+              tilt: -8,
+              size: "loud",
+              at: 2600,
+              until: 3000,
+            },
+            {
+              text: "tok",
+              x: 55,
+              bottom: 40,
+              tilt: 9,
+              size: "soft",
+              at: 3000,
+              until: 3700,
+              lingers: true,
+            },
+          ],
+          cues: [
+            {
+              at: 0,
+              cue: "keeperNote",
+              semitones: KEEPER_NOTES.mi,
+              volume: 0.25,
+            },
+            { at: 1200, cue: "mm", semitones: 2, volume: HUM_IN_THE_DARK },
+            {
+              at: 2000,
+              cue: "mm",
+              semitones: KEEPER_NOTES.mi,
+              volume: HUM_IN_THE_DARK,
+            },
+            {
+              at: 2600,
+              cue: "mm",
+              semitones: KEEPER_NOTES.mi + 12,
+              volume: 2 * HUM_IN_THE_DARK,
+              cutAfter: 400,
+            },
+            { at: 3000, cue: "tinyBump" },
+          ],
+        },
+      ],
+    },
+  ],
+};

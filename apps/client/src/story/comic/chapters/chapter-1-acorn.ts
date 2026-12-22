@@ -19,10 +19,12 @@ export const CHAPTER_1_ACORN: Comic = {
           backdrop: "well-dry",
           width: 1,
           ms: 3000,
-          cues: [{ at: 1000, cue: "humTrue" }],
+          cues: [{ at: 1000, cue: "mm", volume: 1.8 }],
+          // Close enough that the caption lies inside the shaft, not over
+          // its pale rim.
           camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 2, zoom: 1.16 },
+            from: { x: 0, y: 0, zoom: 1.3 },
+            to: { x: 0, y: 2, zoom: 1.46 },
             ms: 3000,
           },
           actors: [

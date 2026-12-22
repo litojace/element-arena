@@ -35,7 +35,7 @@ export const CHAPTER_1_COACH: Comic = {
             {
               // Round Cocoa's neck.
               picture: "camp-whistle",
-              spot: { x: 50, bottom: 15.8, height: 9 },
+              spot: { x: 50, bottom: 16.8, height: 9 },
               front: true,
             },
           ],
@@ -44,14 +44,14 @@ export const CHAPTER_1_COACH: Comic = {
               who: "cocoa",
               pose: "idle",
               mood: "happy",
-              spot: { x: 50, bottom: 12, height: 30 },
+              spot: { x: 50, bottom: 13, height: 30 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 28, bottom: 12, height: 38 },
+              spot: { x: 28, bottom: 13, height: 38 },
             },
           ],
           bubbles: [

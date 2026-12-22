@@ -43,10 +43,11 @@
 }
 /* Whoever stands in the scenery (ComicActor.layer): their box lies over the
    layer's picture. They keep their still while the panel's rigs play, and
-   breathe, slowly, from the feet; the motion stops with the panel's. */
+   breathe, slowly, from the feet; the motion stops with the panel's, and
+   with Reduce motion they only stand. */
 :root[data-ui="poster"]
-  .story-comic.is-moving
-  .sc-panel.is-playing
+  .story-comic
+  .sc-panel.is-playing.is-rigged
   .sc-figures
   .sc-actor {
   visibility: visible;
@@ -131,6 +132,35 @@
     transform: skewX(-2.4deg);
   }
 }
+/* A bell is rung: it swings from its hook, wide, then less and less. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-ringing {
+  transform-origin: var(--hook);
+  animation: sc-scene-ring 3.4s ease-in-out var(--ring-at) both;
+}
+@keyframes sc-scene-ring {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(9deg);
+  }
+  30% {
+    transform: rotate(-7deg);
+  }
+  48% {
+    transform: rotate(4.6deg);
+  }
+  66% {
+    transform: rotate(-2.6deg);
+  }
+  84% {
+    transform: rotate(1.1deg);
+  }
+}
 /* Still (Reduce motion): the birds stay where they are, at rest. */
 :root[data-ui="poster"] .story-comic:not(.is-moving) .sc-scene.is-glide {
   opacity: 0.9;
@@ -152,13 +182,67 @@
   }
 }
 
-/* A picture that comes in at its moment (backdrop.ts `at`): a lantern
-   catches, a grin shows in the dark. */
+/* ── a picture that comes, slides in or goes at its moment
+   (story/comic/timed-picture.ts): its wrapper, the size of its layer or of
+   the camera, does it. Still (Reduce motion): what goes is gone, unless its
+   going is the story (is-always), which is then a slower fade. ── */
+:root[data-ui="poster"] .story-comic .sc-timed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 :root[data-ui="poster"]
-  .story-comic.is-moving
+  .story-comic:not(.is-moving)
+  .sc-timed.is-going:not(.is-always) {
+  opacity: 0;
+}
+/* What a picture doesn't do is "none" in its list. */
+:root[data-ui="poster"] .story-comic .sc-timed.is-coming {
+  --does-come: sc-fade var(--fade) ease-in-out var(--come) both;
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-going {
+  --does-go: sc-fade-out var(--fade) ease-in-out var(--go) forwards;
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-sliding {
+  --does-slide: sc-slide-in var(--slide-ms)
+    var(--slide-ease, cubic-bezier(0.25, 0.6, 0.35, 1)) var(--slide-at) both;
+}
+/* Exactly k * k * (3 - 2 * k), the way an actor's leg goes (comic-timing.ts). */
+:root[data-ui="poster"] .story-comic .sc-timed.is-leg {
+  --slide-ease: cubic-bezier(0.3333, 0, 0.6667, 1);
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-growing {
+  transform-origin: var(--grow-about);
+  --does-grow: sc-grow-in var(--grow-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
+    var(--grow-at) both;
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-timed {
+  --fade: var(--over, 600ms);
+  animation:
+    var(--does-come, none), var(--does-go, none), var(--does-slide, none),
+    var(--does-grow, none);
+}
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
   .sc-panel.is-shown
-  .sc-scene.is-catching {
-  animation: sc-fade var(--over, 600ms) ease-in-out var(--at) both;
+  .sc-timed.is-always {
+  --fade: calc(var(--over, 600ms) * 1.6);
+  animation: var(--does-come, none), var(--does-go, none);
+}
+@keyframes sc-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sc-grow-in {
+  from {
+    scale: var(--grow-from);
+  }
+}
+@keyframes sc-slide-in {
+  from {
+    translate: var(--slide-x) var(--slide-y);
+  }
 }
 
 /* ── the light a place stands in (backdrops/ `light`), thin over its cast
@@ -209,6 +293,7 @@
     .is-light-dim,
     .is-light-night,
     .is-light-moon,
+    .is-dark-sky,
     .is-black,
     .is-memory
   )
@@ -306,14 +391,27 @@
   .sc-panel.is-shown
   .sc-prop.is-swing {
   transform-origin: 50% 0;
-  animation: sc-prop-swing 1.6s ease-in-out var(--at) 4 alternate both;
+  animation: sc-prop-swing 4.4s ease-in-out var(--at) both;
 }
+/* A pendulum: every swing is smaller, and at rest its rope hangs straight. */
 @keyframes sc-prop-swing {
-  from {
-    transform: rotate(2.4deg);
+  0% {
+    transform: rotate(3deg);
   }
-  to {
-    transform: rotate(-2.4deg);
+  20% {
+    transform: rotate(-2.3deg);
+  }
+  40% {
+    transform: rotate(1.6deg);
+  }
+  60% {
+    transform: rotate(-0.9deg);
+  }
+  80% {
+    transform: rotate(0.4deg);
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -340,6 +438,40 @@
   }
 }
 
+/* A pencil writes by itself: small loops up to the
+   end of its line, where it rests. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-write {
+  transform-origin: 14% 96%;
+  animation: sc-prop-write 2.4s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-write {
+  0% {
+    transform: translate(-60%, 0);
+  }
+  12% {
+    transform: translate(-51%, -5%) rotate(5deg);
+  }
+  24% {
+    transform: translate(-42%, 1%) rotate(-3deg);
+  }
+  36% {
+    transform: translate(-33%, -5%) rotate(5deg);
+  }
+  48% {
+    transform: translate(-24%, 1%) rotate(-3deg);
+  }
+  60% {
+    transform: translate(-14%, -5%) rotate(5deg);
+  }
+  74%,
+  100% {
+    transform: none;
+  }
+}
+
 /* Afloat: a stone in the air and who sits on it, up and down as one. */
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -349,10 +481,10 @@
 }
 @keyframes sc-afloat {
   from {
-    translate: -50% 0;
+    translate: var(--across, -50%) 0;
   }
   to {
-    translate: -50% var(--rise);
+    translate: var(--across, -50%) var(--rise);
   }
 }
 
@@ -425,13 +557,14 @@
   }
 }
 
-/* A nightmare seeping out of a sleeper and drawn back in, over and over. */
+/* A nightmare seeping out of a sleeper and drawn back in, for about
+   a minute: nothing in a comic runs for ever (tests/unit/ui-theme.test.ts). */
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-prop.is-seep {
   transform-origin: 50% 100%;
-  animation: sc-prop-seep 4.6s ease-in-out var(--at) infinite both;
+  animation: sc-prop-seep 4.6s ease-in-out var(--at) 14 both;
 }
 @keyframes sc-prop-seep {
   0%,
@@ -468,21 +601,27 @@
   }
 }
 
-/* A bite taken gently to a mouth (`to`), and gone into it. */
+/*
+ * A bite taken (`via`), brought gently to a mouth (`to`), and gone into it.
+ * A cast that holds its last pose (Low graphics) has eaten it already.
+ */
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-prop.is-eaten {
   opacity: 0;
 }
 :root[data-ui="poster"]
-  .story-comic.is-moving
+  .story-comic.is-moving.has-live-cast
   .sc-panel.is-shown
   .sc-prop.is-eaten {
-  animation: sc-prop-eaten 1.1s ease-in-out var(--at) both;
+  animation: sc-prop-eaten 1s ease-in-out var(--at) both;
 }
 @keyframes sc-prop-eaten {
   from {
     opacity: 1;
   }
-  70% {
+  30% {
+    transform: translate(var(--via-x), var(--via-y));
+  }
+  75% {
     opacity: 1;
     transform: translate(var(--to-x), var(--to-y)) scale(0.8);
   }

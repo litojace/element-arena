@@ -1,13 +1,19 @@
 /** Japanese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-ja";
+import { storyC1SoFar } from "./c1-sofar";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-ja";
+import c3 from "./c3-ja";
 import c4 from "./c4-ja";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
+  ...c3,
   ...c4,
 
   "story.comic.label": "ストーリー",
@@ -21,12 +27,33 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "臼",
   "story.echo.name": "{name}のエコー",
   "story.keeper.count": "フェーズの進み具合",
+  "story.hud.wave.one": "ウェーブ{wave}/{waves} · エコー{n}体",
+  "story.hud.wave.other": "ウェーブ{wave}/{waves} · エコー{n}体",
+  "story.hud.echoes.one": "エコー残り{n}体",
+  "story.hud.echoes.other": "エコー残り{n}体",
+  "story.hud.beat": "エコーを全部倒そう！",
+  "story.brief.label": "ステージの説明",
+  "story.brief.waves.one":
+    "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
+  "story.brief.waves.other":
+    "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.rule.noUltimate": "ここでは必殺技なし。",
+  "story.rule.turbo": "スキルの回復が2倍速い。",
+  "story.rule.glass": "どの攻撃も50%痛い。",
+  "story.rule.orbs": "オーブが2倍出る。",
+  "story.rule.crown": "真ん中の円を独り占めするとラウンド勝利。",
+  "story.rule.random": "サプライズ！毎ラウンド、ランダムなキャラ。",
+  "story.rule.speed": "みんな足がすごく速い。",
+  "story.rule.giants": "みんな巨大に見える。当たり判定はそのまま。",
+  "story.rule.rush": "ジェムを拾って持ち帰ろう。",
+  "story.rule.crown-chase": "動く円を独り占めするとラウンド勝利。",
+  "story.rule.meteor-mayhem": "星が降ってくる。印の円をよけて！",
+  "story.rule.ultimate-overload": "必殺技が4倍速くたまる。",
 
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
   "story.stage.main": "ステージ{n}",
   "story.stage.side": "サブステージ{n}",
-  "story.stage.encore": "{stage} · Encore",
+  "story.stage.encore": "{stage} · アンコール",
   "story.result.cleared": "ステージクリア！",
   "story.result.lost": "今回はダメだった。",
   "story.result.saving": "星を保存中…",
@@ -69,7 +96,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "自分の極性の印を{n}回打ち消す",
   "story.goal.feat.grumblecrag": "突進を全部柱にぶつける（3回以上）",
   "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
-  "story.goal.feat.gloomshade": "誰も分身を叩かない",
+  "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
   "story.goal.feat.prismatail": "8秒以内にシールドを砕くのを3回",
   "story.goal.feat.emberwing": "離陸から20秒以内にLumiwickを落とすのを3回",
@@ -95,7 +122,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "敵{n}人を{s}秒以内に続けて倒す",
   "story.goal.roundElements": "{n}種類の属性でラウンドに勝つ",
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
-  "story.goal.escortAbove.fawnfare": "FawnfareのHPをずっと{pct}%超に保つ",
+  "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
   "story.goal.championOf": "{names}で勝つ",
 };

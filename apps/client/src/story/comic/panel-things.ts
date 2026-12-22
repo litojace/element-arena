@@ -7,6 +7,7 @@ import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import type { ComicProp, ComicPuff, PictureProp } from "./comic-types";
 import { el, placed, setAfloat } from "./panel-nodes";
+import { timed } from "./timed-picture";
 
 /** Finds a prop's painted picture: undefined where it has none. */
 export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
@@ -69,23 +70,34 @@ function struck(
   return box;
 }
 
-/** A prop, set to move, with its words lettered on it. Front ones apart. */
-export function propNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
+/**
+ * A prop, set to come, move and go, with its words lettered on it. The
+ * outermost element says it is in front: the live cast goes in under it
+ * (comic-rig-game.ts).
+ */
+export function propNodes(p: ComicProp, painted?: PropPicture) {
+  const nodes = timed("rock" in p ? {} : p, propPictureNodes(p, painted));
+  if (isFront(p)) for (const node of nodes) node.classList.add("is-front");
+  return nodes;
+}
+
+function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   const source =
     painted?.(p) ?? ("rock" in p ? GFX.rock(p.rock, ROCK_UNITS).c : undefined);
   if (!source) return [];
   const classes = ["sc-prop"];
   if (p.soft) classes.push("is-soft");
   if ("rock" in p) return [placed(source, classes.join(" "), p.spot, p.tilt)];
-  if (p.front) classes.push("is-front");
   if (p.motion) classes.push(`is-${p.motion.kind}`);
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
   if (p.afloat) setAfloat(picture, p.spot);
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
-  if (p.motion?.to) {
-    picture.style.setProperty("--to-x", `${p.motion.to.x * 100}%`);
-    picture.style.setProperty("--to-y", `${p.motion.to.y * 100}%`);
+  for (const stop of ["via", "to"] as const) {
+    const spot = p.motion?.[stop];
+    if (!spot) continue;
+    picture.style.setProperty(`--${stop}-x`, `${spot.x * 100}%`);
+    picture.style.setProperty(`--${stop}-y`, `${spot.y * 100}%`);
   }
   if (p.struck) {
     const over = painted?.({ picture: p.struck.picture, spot: p.spot });

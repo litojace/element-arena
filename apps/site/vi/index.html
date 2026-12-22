@@ -6,6 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <!-- Safari on an iPhone or iPad offers the app itself (Apple's Smart App
+         Banner). The website only: the game has its own offer
+         (apps/client/src/iphone-app-offer.ts). -->
+    <meta name="apple-itunes-app" content="app-id=6834571864" />
     <title>
       TussleTails: đại chiến sinh vật thời gian thực ngay trên trình duyệt
     </title>
@@ -577,9 +581,7 @@
             >
             <!-- On an iPhone or iPad, or an Android phone (site.js), in place
                  of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >iPhone beta</a
-            >
+            <a class="btn btn-ghost" href="/iphone/" data-ios hidden>Tải app</a>
             <a class="btn btn-ghost" href="#android-install" data-android hidden
               >App Android</a
             >
@@ -4304,29 +4306,20 @@
           <div class="app-tx">
             <header class="head" data-n="04">
               <p class="eyebrow">Điện thoại</p>
-              <h2 class="lines-marks" id="mobile-title">
-                Đang beta trên iPhone
-              </h2>
+              <h2 class="lines-marks" id="mobile-title">App ra mắt rồi nè!</h2>
               <p class="sub">
                 Làm riêng cho điện thoại cầm ngang, nút bấm vừa khít ngón cái.
-                TussleTails cho iPhone đang beta trên TestFlight, ứng dụng của
-                Apple để thử app mới: vào chơi như một app thật rồi kể tụi mình
-                nghe cần sửa gì nha. Trên Android thì cài thẳng từ Chrome luôn:
-                không cần store, khỏi phải chờ.
+                TussleTails cho iPhone và iPad có trên App Store rồi, miễn phí
+                luôn: vẫn tài khoản đó, vẫn tiến độ đó. Trên Android thì cài
+                thẳng từ Chrome luôn: không cần store, khỏi phải chờ.
               </p>
             </header>
             <div class="cta">
               <a class="btn btn-play" href="https://play.tussletails.com/"
                 >Chơi trên trình duyệt</a
               >
-              <a
-                class="btn btn-ghost"
-                href="/iphone/"
-                id="iphone-beta"
-                data-not-android
-                >Tham gia beta iPhone</a
-              >
-              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <!-- On an Android phone only (site.js). An iPhone has the App
+                   Store badge below. -->
               <a
                 class="btn btn-ghost"
                 href="#android-install"
@@ -4399,8 +4392,10 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="Tải game về máy">
-              <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
+            <ul class="stores" aria-label="Tải app">
+              <!-- On the App Store since 21 Dec 2026: Apple's official badge,
+                   its file unchanged (docs/website.md, "The iPhone and iPad
+                   app"). site-i18n.ts puts in each language's own. -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4410,14 +4405,18 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">Beta TestFlight</span
-                ><span class="store-n">iPhone</span
-                ><span class="store-d" data-i18n="block"
-                  >Cài TestFlight từ App Store, rồi
-                  <a href="https://testflight.apple.com/join/u7fQjwz3"
-                    >tham gia beta</a
-                  ></span
-                >
+                <span class="store-k">Ra mắt rồi</span
+                ><span class="store-n is-apple">iPhone</span
+                ><a
+                  class="store-badge"
+                  href="https://apps.apple.com/app/id6834571864"
+                  ><img
+                    src="../badges/app-store-vi.svg"
+                    alt="Tải về trên App Store"
+                    width="120"
+                    height="40"
+                    loading="lazy"
+                /></a>
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
                    as a web app (docs/mobile-pwa.md), so two steps, no store. -->
@@ -4510,6 +4509,13 @@
         <p class="copy">
           © 2026 TussleTails. All creatures, art and names are original to the
           game.
+        </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
         </p>
       </div>
     </footer>

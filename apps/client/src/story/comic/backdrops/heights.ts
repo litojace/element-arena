@@ -15,9 +15,12 @@
  * heights-roof is a pillow roof's crown over the port, looking away from
  * the Deck (so its sky is its own, heights-sky), with room above for a
  * dream to drift by (the props heights-dream-in and heights-dream).
+ * heights-crossing is the way on from the port at dusk: the rope bridge,
+ * where Zest's dream comes down.
  * heights-field is the Sheep Field up close under the same sky.
  * heights-observatory is the inside of the dome, its slit open on a sky of
- * its own (heights-slit-sky).
+ * its own (heights-slit-sky); heights-eyepiece is what its telescope shows,
+ * the moon.
  * heights-bridge is the bridge to the Nest at night, under the moon.
  * heights-nest is the Nest, by night and at dawn; heights-balcony is its
  * balcony at dawn, the airship at it and the town behind, and
@@ -56,6 +59,20 @@ export const HEIGHTS_BACKDROPS = {
     ground: "painted",
     light: "dusk",
     sun: "left",
+  },
+  "heights-crossing": {
+    layers: {
+      far: [{ picture: "heights-sky" }],
+      mid: [{ picture: "heights-crossing" }],
+    },
+    ground: "painted",
+    light: "dusk",
+    sun: "left",
+  },
+  "heights-eyepiece": {
+    layers: { mid: [{ picture: "heights-eyepiece" }] },
+    ground: "painted",
+    light: "moon",
   },
   "heights-field": {
     layers: {

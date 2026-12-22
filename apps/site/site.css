@@ -2592,7 +2592,7 @@ a.btn-play:focus-visible::before {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Play in the browser and Join the iPhone beta: one column, one width (the
+/* Play in the browser and Get the app: one column, one width (the
    wider label's), so they read as one set. */
 .app .cta {
   display: grid;
@@ -2661,7 +2661,9 @@ a.btn-play:focus-visible::before {
 .stores {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  /* 190 px: Korean's App Store badge, the widest, whole with its clear space
+     (.store-badge). */
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   align-self: center;
 }
 .store {
@@ -2700,8 +2702,22 @@ a.btn-play:focus-visible::before {
   color: var(--dim);
   font-size: 0.95rem;
 }
-/* The iPhone beta's card carries the game's own app icon (never Apple's
-   logo: Apple's marketing guidelines).
+/* A name stays whole on one line. A phone held sideways puts two narrow
+   cards side by side, where the full size ran ANDROID past its card. */
+.store-n {
+  white-space: nowrap;
+}
+@media (min-width: 700px) and (max-height: 500px) {
+  .store-n {
+    font-size: 1.3rem;
+  }
+}
+/* Apple's names are never set in capitals (Apple's marketing guidelines). */
+.store-n.is-apple {
+  text-transform: none;
+}
+/* Each card carries the game's own app icon (never Apple's logo: Apple's
+   marketing guidelines).
    The icon sits beside the name, under the sticker; the line under them runs
    the card's full width, so a narrow card keeps it to two lines. */
 .store.has-icon {
@@ -2728,6 +2744,22 @@ a.btn-play:focus-visible::before {
   width: 56px;
   height: 56px;
   box-shadow: 4px 4px 0 var(--ink-3);
+}
+/* Apple's official App Store badge, never restyled: 44 px tall (Apple's
+   least is 40) with a quarter of that, 11 px, kept clear on every side
+   (Apple's marketing guidelines). The card's padding clears the rest.
+   Korean's is the widest, 143 px: at 48 px tall it was squeezed into the
+   narrow card of a phone held sideways (844 px). */
+.store-badge {
+  grid-column: 1 / -1;
+  justify-self: start;
+  /* 11 px clear of the icon's shadow above, which falls 4 px. */
+  margin-top: 16px;
+}
+.store-badge img {
+  display: block;
+  width: auto;
+  height: 44px;
 }
 .store-d a {
   color: var(--paper);
@@ -2838,6 +2870,13 @@ a.btn-play:focus-visible::before {
   color: var(--dim);
   font-size: 0.95rem;
 }
+/* Apple's credit line: legal small print, close under the © line, so it adds
+   little to the page (its screenful budget, website.spec.ts). */
+.foot-credit {
+  margin-top: -10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
 @media (min-width: 900px) {
   .foot-in {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -2856,6 +2895,10 @@ a.btn-play:focus-visible::before {
   .foot-in > .copy {
     grid-row: 2;
     grid-column: 1;
+  }
+  .foot-in > .foot-credit {
+    grid-row: 3;
+    grid-column: 1 / -1;
   }
   .foot-langs {
     grid-row: 2;
@@ -4246,7 +4289,7 @@ button.btn-play:disabled {
   }
 }
 
-/* ---------- /iphone/: the iPhone beta's short link ---------- */
+/* ---------- /iphone/: the App Store's short link ---------- */
 .go-page {
   display: grid;
   gap: 16px;

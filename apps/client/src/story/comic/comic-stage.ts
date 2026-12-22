@@ -28,7 +28,16 @@ import {
   loadScenery,
   paintedProp,
 } from "./comic-backdrops";
-import { cameraOf, finalMood, finalPose } from "./comic-timing";
+import { canvasOf } from "./scenery/picture-canvas";
+import {
+  armsAtRest,
+  cameraOf,
+  facingAt,
+  finalFacing,
+  asleepAt,
+  finalMood,
+  finalPose,
+} from "./comic-timing";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -36,6 +45,12 @@ export interface ComicYou {
   champion: CharacterId;
   skin: SkinLook | null;
 }
+
+/** Every pose a comic's panels show, for the player `you`. */
+export const ordersOf = (comic: Comic, you: ComicYou) =>
+  comic.pages.flatMap((p) =>
+    p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
+  );
 
 /** Each actor as a pose order: "you" becomes your champion and skin. */
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
@@ -45,14 +60,22 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     skin: mine ? you.skin : null,
     pose: finalPose(a),
     at: a.at ?? 0.3,
-    facing: a.facing ?? "down",
+    facing: finalFacing(a),
+    turnsFrom: a.turns && [
+      facingAt(a, -1),
+      ...a.turns.map((turn) => turn.facing),
+    ],
     shell: a.shell ?? false,
+    emptyHands: a.emptyHands,
+    silhouette: a.silhouette,
     light: a.light,
     tilt: a.tilt,
     mirrored: a.mirrored,
-    asleep: a.asleep,
+    has: a.has,
     crest: a.crest?.lean,
+    arms: armsAtRest(a),
     mood: finalMood(a),
+    asleep: asleepAt(a, Infinity),
   };
 }
 
@@ -72,6 +95,11 @@ export class ComicStage {
     return !reducedMotion();
   }
 
+  /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
+  get castLive() {
+    return this.rigs !== undefined;
+  }
+
   /**
    * Paint the cast (and keep the rig game for motion) and load the
    * backdrops' pictures, together. A cast that fails to paint leaves the
@@ -80,9 +108,7 @@ export class ComicStage {
    */
   static async open(comic: Comic, you: ComicYou) {
     const scenery = loadScenery(comic);
-    const orders = comic.pages.flatMap((p) =>
-      p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
-    );
+    const orders = ordersOf(comic, you);
     // Live rigs unless Low graphics. With Reduce motion they still change
     // pose, as the stages' rigs do (comic-timing.ts, actorFrame).
     const motion = !lowGraphics();
@@ -107,7 +133,7 @@ export class ComicStage {
 
   /** An actor's still picture, if it painted. */
   still(a: ComicActor) {
-    return this.stills.get(poseKey(orderFor(a, this.you)))?.canvas;
+    return this.stills.get(poseKey(orderFor(a, this.you)));
   }
 
   /**
@@ -120,10 +146,7 @@ export class ComicStage {
     if (!picture) return undefined;
     const known = this.props.get(picture);
     if (known) return known;
-    const canvas = document.createElement("canvas");
-    canvas.width = picture.naturalWidth;
-    canvas.height = picture.naturalHeight;
-    canvas.getContext("2d")?.drawImage(picture, 0, 0);
+    const canvas = canvasOf(picture);
     this.props.set(picture, canvas);
     return canvas;
   }
@@ -154,12 +177,17 @@ export class ComicStage {
     if (!this.rigs || panel.memory) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
+    const shades = panel.actors.map((_, i) =>
+      shot.querySelector<HTMLElement>(`.sc-shade[data-actor="${i}"]`),
+    );
     // Who stands in the scenery keeps its still (ComicActor.layer).
-    const cast = panel.actors.flatMap((actor) => {
+    const cast = panel.actors.flatMap((actor, i) => {
       if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
-      return painted ? [{ actor, order, painted }] : [];
+      return painted
+        ? [{ actor, order, painted, shade: shades[i] ?? undefined }]
+        : [];
     });
     node.classList.remove("is-live");
     const { from, to } = cameraOf(panel);

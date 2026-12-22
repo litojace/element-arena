@@ -559,14 +559,39 @@ test.describe("website", () => {
     [844, 390],
     [1440, 900],
   ])
-    test(`each store sticker is one line, ${w}x${h}`, async ({ page }) => {
+    test(`each store sticker and name is one line, ${w}x${h}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: w, height: h });
       // In every language: at 844 px two cards share a row, and the
-      // iPhone beta's sticker ran past its card in Vietnamese and Japanese
+      // iPhone card's sticker ran past its card in Vietnamese and Japanese
       // (21 Dec).
       for (const lang of ["", "es/", "vi/", "ja/", "ko/", "zh-Hans/"]) {
         await openSite(page, lang);
         await page.evaluate(() => document.fonts.ready);
+        // The card's name too: ANDROID ran past its card at 844 px, and
+        // Korean broke both names inside a word (22 Dec).
+        const names = await page.locator(".store-n").evaluateAll((all) =>
+          all.map((n) => {
+            const words = document.createRange();
+            words.selectNodeContents(n);
+            const card = n.closest(".store")!;
+            const pad = parseFloat(getComputedStyle(card).paddingRight);
+            return {
+              text: n.textContent!.trim(),
+              lines: words.getClientRects().length,
+              inside:
+                words.getBoundingClientRect().right <=
+                card.getBoundingClientRect().right - pad + 0.5,
+            };
+          }),
+        );
+        expect(names.length).toBe(2);
+        for (const name of names)
+          expect(name, `${lang || "en"}: ${name.text}`).toMatchObject({
+            lines: 1,
+            inside: true,
+          });
         for (const sticker of await page.locator(".store-k").all()) {
           const fit = await sticker.evaluate((k) => {
             const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
@@ -598,8 +623,10 @@ test.describe("website", () => {
   for (const [w, h, most] of [
     // 7.6 since the Android card's install steps (owner, 21 Dec): +55 px.
     [390, 844, 7.6],
-    [667, 375, 10],
-    [844, 390, 9.5],
+    // 10.1 and 9.6 since Apple's credit line in the footer (legal, owner,
+    // 21 Dec): two lines of small print, 42 px at 844.
+    [667, 375, 10.1],
+    [844, 390, 9.6],
     [1440, 900, 5.5],
   ])
     test(`the first screen has Play now and what's new; the page is at most ${most} screens, ${w}x${h}`, async ({
@@ -1448,7 +1475,56 @@ test.describe("website", () => {
   // leaving, titles and cards in and out, the boss faces and the phone.
   // CSS timelines only; none of it where they are missing or motion is
   // paused.
-  // Each phone gets its own way in (site.js): the iPhone beta on an iPhone
+  // Apple's marketing guidelines: the badge at least 40 px tall, never
+  // stretched, a quarter of its height clear on every side. Korean's is the
+  // widest: at 48 px it was squeezed into its card at 844 px (22 Dec).
+  test("the App Store badge is whole, with its clear space, in every language", async ({
+    page,
+  }) => {
+    for (const lang of ["", "es/", "vi/", "ja/", "ko/", "zh-Hans/"]) {
+      await openSite(page, lang);
+      const badge = page.locator(".store-badge img");
+      for (const [w, h] of [
+        [320, 568],
+        [390, 844],
+        [667, 375],
+        [768, 1024],
+        [844, 390],
+        [852, 393],
+        [1440, 900],
+      ]) {
+        await page.setViewportSize({ width: w, height: h });
+        await badge.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => badge.evaluate((i: HTMLImageElement) => i.naturalWidth))
+          .toBeGreaterThan(0);
+        const m = await badge.evaluate((i: HTMLImageElement) => {
+          const r = i.getBoundingClientRect();
+          const card = i.closest(".store")!;
+          const c = card.getBoundingClientRect();
+          const icon = card.querySelector(".store-icon")!;
+          const shadow = 4; // .store-icon's falls this far below it
+          return {
+            height: r.height,
+            stretch: r.width / r.height / (i.naturalWidth / i.naturalHeight),
+            clear: Math.min(
+              r.left - c.left - card.clientLeft,
+              c.right - r.right,
+              c.bottom - r.bottom,
+              r.top - icon.getBoundingClientRect().bottom - shadow,
+            ),
+          };
+        });
+        const at = `${lang || "en"} at ${w}x${h}`;
+        expect(m.height, at).toBeGreaterThanOrEqual(40);
+        // naturalWidth is whole pixels: 119.66 reads 120.
+        expect(Math.abs(m.stretch - 1), at).toBeLessThan(0.02);
+        expect(m.clear, at).toBeGreaterThanOrEqual(m.height / 4 - 0.1);
+      }
+    }
+  });
+
+  // Each phone gets its own way in (site.js): the App Store app on an iPhone
   // or iPad, the steps to install from Chrome on Android (owner, 21 Dec
   // 2026), each in place of the hero's Champions; other devices keep the
   // page as it was. Android's card is on every device, and no store is
@@ -1490,7 +1566,7 @@ test.describe("website", () => {
         await openSite(page);
         expect(await wayIn(page)).toEqual({
           champions: [false],
-          iphone: [false, false],
+          iphone: [false],
           android: [true, true],
         });
         await noStoreNamed(page);
@@ -1516,12 +1592,12 @@ test.describe("website", () => {
 
   test.describe("on an iPhone", () => {
     test.use({ userAgent: IPHONE_UA });
-    test("the iPhone beta, no Android button", async ({ page }) => {
+    test("Get the app, no Android button", async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openSite(page);
       expect(await wayIn(page)).toEqual({
         champions: [false],
-        iphone: [true, true],
+        iphone: [true],
         android: [false, false],
       });
       await noStoreNamed(page);
@@ -1535,7 +1611,7 @@ test.describe("website", () => {
     await openSite(page);
     expect(await wayIn(page)).toEqual({
       champions: [true],
-      iphone: [false, true],
+      iphone: [false],
       android: [false, false],
     });
     await noStoreNamed(page);

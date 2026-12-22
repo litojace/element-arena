@@ -606,6 +606,21 @@ now three (about 6, 9 and 5 px). `tests/unit/predicted-draw.test.ts` holds
 it (eased over about 100 ms, never back, ending where the steps do; a 400
 px push shoved too; a second push mid-shove; a late step).
 
+**A taunt by a taunter on the move (22 Dec 2026).** The owner's duel against
+a Wombolder in Tide Pools reported 16.8 "other" corrections a minute, with
+no folded input. `correction-sim.ts` replays it without any network gap,
+on the classic court as well: every one came while Grudge Thump held you.
+Taunted, you walk at the taunter, and the server points you at where it is
+on every tick; the replay walked you at where the snapshot had seen it, a
+round trip earlier, so nearly every snapshot nudged you about 8 px.
+`carryTaunt` (predict-fighter.ts) carries the taunter on at the pace the
+snapshot shows, in the server's step order. Voltkit against an easy
+Wombolder in Tide Pools, 44 ms each way, three replays of 180 s: 125 such
+corrections before, 34 after (`NO_TAUNT=1` replays it as before). What is
+left is the taunter turning, or your reaching it, which the phone cannot
+know: `correction-cause.ts` files it under status, as "taunted".
+`tests/unit/carry-taunt.test.ts` holds the replay to the server's own steps.
+
 **`hitsFar` read most hits as far until 20 Nov 2026.** Every PvP match
 that day reported about 20 hits a minute that "landed while you were drawn
 over 24 px away", some 300–500 px. `correction-sim.ts` now also measures
@@ -2194,6 +2209,25 @@ the halo stands in, the layers a halo's picture goes on, pictures kept and
 let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
 (a rig's tiers: a halo's picture over the halo's layer and under the
 pet's, a side's pictures in the order they were placed).
+
+### 31. A Keeper's phase on Low: the night is one flat layer (22 Dec 2026)
+
+"Lights On", the phase that ends chapter 3's raid stage, darkens the yard,
+fills it with sixteen copies of Inkpurr and leaves one lantern burning. The
+night is one flat fill over the court. The raid has a night of its own (a
+pool of dark at each lantern that is out, and soft edges); on Low it fades
+as the flat one comes in (`raid-gloomshade-art.ts`, `own`), so only one is
+paid for.
+
+Median ms a frame at 844×390, on Low, in software WebGL (the cloud
+container; no real phone was measured):
+
+|                | The fight before it | The phase, four runs   |
+| -------------- | ------------------- | ---------------------- |
+| Before         | 24                  | 31 to 31.6             |
+| One flat layer | 26.8 and 28.5       | 28.7, 28.9, 30.1, 31.7 |
+
+About 2 ms a frame over the fight it follows, from 7, with every copy kept.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

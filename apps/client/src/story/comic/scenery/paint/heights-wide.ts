@@ -5,19 +5,17 @@
  */
 import { FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
+import { cloudSeaOf, cotton, wisp } from "./cloud-sea";
 import { observatory, observatoryShade } from "./heights-dome";
 import { fence, sheepCloud } from "./heights-field";
 import { duskShade, groundShade } from "./heights-form";
 import type { HeightsLight } from "./heights-light";
 import { nestFromAfar } from "./heights-nest-far";
 import {
-  cloudSea,
-  cotton,
   crescentMoon,
   dome,
   starField,
   streaks,
-  wisp,
   type Moon,
 } from "./heights-sky";
 import {
@@ -155,7 +153,7 @@ export function openSky(c: Ctx, light: HeightsLight, moon?: Moon) {
   starField(c, light, moon);
   streaks(c, light);
   crescentMoon(c, light, moon);
-  cloudSea(c, light);
+  cloudSeaOf(c, light, { hy: HY, bottom: H + 60, w: W, loose: 1 });
 }
 
 /** Behind the town: the sky, and the Cloud Deck high over it. */

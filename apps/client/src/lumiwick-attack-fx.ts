@@ -380,7 +380,7 @@ export function drawLumiwickFloor(
           size: [5, 9],
           grav: 300,
         });
-        fx.shake(220, 0.006);
+        fx.shake(220, 0.006, { strong: true });
       });
     } else if (c.kind === "wing-gust" && c.age < 1) {
       // hot wind ribbons sweep out over the cone, behind a pale wave front

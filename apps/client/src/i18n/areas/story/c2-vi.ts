@@ -7,12 +7,13 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "Lúc Triều Rút",
   "story.ch2.before.last":
     "Lần trước: một ngọn núi ngồi xuống. Rồi giếng đầy nước biển.",
+  "story.ch2.captainBarnacle": "Thuyền trưởng Barnacle",
   "story.ch2.opening.place":
     "Đầm Ngọc Trai. Thủy triều có giờ của nó. Dạo này, chẳng theo giờ ai.",
-  "story.ch2.opening.holdOn": "Chào buổi chiều. Nhóc nên bám vào gì đi.",
+  "story.ch2.opening.holdOn": "Chào buổi chiều. Nhóc bám vào đâu đó đi.",
   "story.ch2.opening.teaTime":
     "Sắp tới giờ trà rồi. Thủy triều mê giờ trà lắm.",
-  "story.ch2.opening.decree": "THEO LỆNH HOÀNG GIA: NƯỚC LÊN. NGAY.",
+  "story.ch2.opening.decree": "THEO LỆNH HOÀNG GIA:\nNƯỚC LÊN. NGAY.",
   "story.ch2.opening.sameSeal":
     "Cùng con dấu. Của Tidelotl. Nó gửi xuống mọi cái giếng luôn.",
   "story.ch2.opening.alone": "Vụ này mình lo. Một mình.",
@@ -66,5 +67,20 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Bên kia mặt nước, Vườn Nghiên Mực tối dần. Từng chiếc đèn một.",
   "story.ch2.night.coming": "…Đi chung hông?",
+  "story.ch2.night.next": "Chương 3 · Đứa Có Bóng · Sắp ra mắt",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · HOẢNG LOẠN",
+  "story.keeper.atPeace": "{title} · YÊN LÒNG RỒI",
+  "story.encore.c2-t8": "Tidelotl đánh đau hơn 50%.",
+  "story.keeper.kingsBubble": "Bong bóng của vua: mỗi đứa ba đòn!",
+  "story.line.c2TidefinHoldStill": "Tidefin: Đứng yên!",
+  "story.line.c2GlacelleHoldStill": "Glacelle: Đứng yên!",
+  "story.line.c2WhichOne": "Tidefin: Đoán coi đứa nào là mình.",
+  "story.line.c2Pretty": "Glacelle: Đẹp ghê. Rồi đứng im re.",
+  "story.line.c2TideOut": "Nước rút rồi. Rút sạch luôn.",
+  "story.line.c2TidefinOut": "Tidefin: Ra rồi! Cảm ơn nha.",
+  "story.line.c2GlacelleOut": "Glacelle: Trong đó lạnh ghê. Cảm ơn nha.",
+  "story.line.c2Again": "Tidefin: Lại. Nhanh hơn.",
+  "story.line.c2TideBack": "Tidelotl cho thủy triều quay về.",
 };
 export default lines;

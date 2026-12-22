@@ -20,7 +20,7 @@ import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import { motionEnds, panelMs } from "./comic-timing";
-import { ComicCues } from "./comic-cues";
+import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
 import type { ComicAudio } from "./comic-sounds";
 import {
@@ -60,6 +60,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   const layer = document.createElement("section");
   layer.className = "story-comic";
   layer.classList.toggle("is-moving", stage.moving);
+  layer.classList.toggle("has-live-cast", stage.castLive);
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", t("story.comic.label"));
@@ -100,7 +101,9 @@ export async function openComic(
   you: ComicYou,
   audio?: ComicAudio,
 ): Promise<ComicResult> {
-  const stage = await ComicStage.open(comic, you);
+  const stage = await withRecordings(comic, audio, () =>
+    ComicStage.open(comic, you),
+  );
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
   const { layer, pages } = buildLayer(comic, stage);
@@ -138,7 +141,7 @@ export async function openComic(
     finished = false;
     node.classList.add("is-playing");
     node.classList.toggle("is-rigged", stage.play(panel, node, !stage.moving));
-    cues.play(panel);
+    cues.play(panel, stage.moving);
     return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */

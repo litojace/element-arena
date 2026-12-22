@@ -7,6 +7,7 @@ import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { quipWidth } from "../../apps/client/src/lobby-quips";
 import {
   COMICS,
+  comicById,
   COMIC_LINE_MAX,
   comicLines,
 } from "../../apps/client/src/story/comic/comics";
@@ -544,6 +545,20 @@ describe("the comic's sounds", () => {
       [...cues.map(([at]) => at)].sort((a, b) => a - b),
     );
   });
+  it("Reduce motion drops only the sound of a motion it doesn't show", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    // Chapter 3's boat glides in to its oars; with Reduce motion it is there.
+    const panel = comicById("ch3.opening")!.pages.find(
+      (p) => p.id === "gardens",
+    )!.panels[0];
+    const names = (moving: boolean) =>
+      panelCues(panel, moving).map(([, cue]) => cue);
+    const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);
+    expect(oars).toHaveLength(1);
+    expect(names(true)).toContain(oars[0]);
+    expect(names(false)).toEqual(names(true).filter((c) => c !== oars[0]));
+  });
   it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
@@ -583,6 +598,7 @@ describe("the comic's sounds", () => {
           recordings.push(sound);
         },
         holdMusic: (on) => held.push(on),
+        prepareSounds: async () => {},
         prepare: () => {},
         cueSong: () => true,
         endSong: () => {},

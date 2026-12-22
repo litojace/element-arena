@@ -22,7 +22,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           cues: [{ at: 200, cue: "crystalChime" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
-            to: { x: -4, y: 1, zoom: 1.16 },
+            to: { x: 4, y: 1, zoom: 1.16 },
             ms: 4000,
           },
           actors: [
@@ -32,30 +32,30 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               // Asleep, then awake: its eyes open here for the first time.
               mood: "happy",
               moods: [{ at: 500, mood: "focus" }],
-              spot: { x: 62, bottom: 12, height: 52 },
+              spot: { x: 38, bottom: 12, height: 52 },
             },
             {
               who: "wombolder",
               pose: "sit",
               mood: "dizzy",
               moods: [{ at: 2100, mood: "normal" }],
-              spot: { x: 33, bottom: 11, height: 40 },
+              spot: { x: 67, bottom: 11, height: 40 },
             },
           ],
           bubbles: [
             {
               who: "terradon",
               line: "story.ch1.askWhy.ask",
-              left: 38,
-              right: 3,
+              left: 3,
+              right: 36,
               top: 8,
               at: 800,
             },
             {
               who: "wombolder",
               line: "story.ch1.askWhy.stubborn",
-              left: 3,
-              right: 64,
+              left: 66,
+              right: 3,
               top: 20,
               at: 2200,
             },
@@ -73,8 +73,8 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           width: 1,
           ms: 2400,
           camera: {
-            from: { x: -18, y: 5, zoom: 1.9 },
-            to: { x: -19, y: 5.5, zoom: 1.98 },
+            from: { x: 18, y: 5, zoom: 1.9 },
+            to: { x: 19, y: 5.5, zoom: 1.98 },
             ms: 2400,
           },
           actors: [
@@ -82,15 +82,15 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               who: "terradon",
               pose: "idle",
               mood: "focus",
-              spot: { x: 62, bottom: 12, height: 52 },
+              spot: { x: 38, bottom: 12, height: 52 },
             },
           ],
           bubbles: [
             {
               who: "terradon",
               line: "story.ch1.askWhy.holding",
-              left: 6,
-              right: 40,
+              left: 40,
+              right: 6,
               top: 8,
               at: 400,
             },
