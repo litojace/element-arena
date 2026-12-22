@@ -11,7 +11,7 @@ Eight ultimates are drawn again as scenes of their own, the companion of the ten
 | Wraith Hunt (Duskveil) | a cloaked wraith climbs out of a slit, stands behind its prey, swings a scythe, and goes back down |
 | Chestnut Storm (Pyranda) | a burr splits open on its mark like a flower; the roasted nut bounces on to the next |
 
-The owner approved all eight from before/after clips (groups C and D) on 22 Dec.
+The owner approved all eight from before/after clips (groups C and D) on 22 Dec. Added after that, and approved by the coordinating session: Wraith Hunt's knockout (the wraith bows, its hood's light goes out, a small teal flame curls up; no soul), and a 0.15 s fade for the wraith's circle and Sunfire's rim, which used to go in one frame.
 
 ## What does not change
 
@@ -21,11 +21,13 @@ Play: area, damage, cast and hit times. The warning keeps its shape and size, in
 
 - One file each in `apps/client/src/ultimate-fx/`, with shared shapes beside them (`cut-at-floor`, `drawn-memory`, `floor-edge`, `flames`, `rounded`).
 - The old drawings are gone from the `skill-fx-*.ts` files. `skill-fx-ultimates.ts`, the layer that added to the older ultimates, had nothing left in it and is removed.
+- **For every skill effect** (`drawEachFrame`, `fx-kits.ts`): an effect begun as another ends was drawn twice in its first frame, so see-through parts showed darker. It is drawn once now; `draw-each-frame.test.ts` runs Phaser's own tween manager.
+- **Low's glow budget test** (`match-flow-budget.spec.ts`) brings light of its own. The fight's champions glow too little now to reach the budget (0.59 to 0.63 screens against 0.75), so the check had stopped testing anything. With the budget taken away, it fails.
 - `docs/signature-effects.md` lists what each one is; the table in `docs/ultimate-moment.md` points there.
 
 ## Lane: FULL
 
-`node scripts/merge-lane.mjs`: the shared UI changes (`main.ts`), the battle changes, and more than 25 files. It waits for verify and all 30 shards. It comes after the skill-sound PRs.
+`node scripts/merge-lane.mjs`: the shared UI changes (`main.ts`), the battle changes, and more than 25 files (counted with the branches this one is built on: `claude/signature-effects` and `claude/ultimates-redraw`). It waits for verify and all 30 shards. It comes after the skill-sound PRs.
 
 ## Checks
 
@@ -41,9 +43,9 @@ Measured against the approved skill sounds in films of a real match on the dark 
 
 - **Rules 2 and 3:** no button, screen or word changes. Each ultimate keeps its champion's element colour.
 - **Ink boxes:** none added or dropped.
-- **Looked at, frame by frame:** each of the eight on a light and a dark court, before and after; on Low and with Reduce motion; at phone size; and with several ultimates at once. Small marks zoomed in: crystal edges, the wraith's hands and scythe, leaf tips, the burr's spines, the wave's lip, the kraken's suckers.
+- **Looked at, frame by frame:** each of the eight on a light and a dark court, before and after; on Low and with Reduce motion; at phone size; and two of the same ultimate at once. Small marks zoomed in: crystal edges, the wraith's hands and scythe, leaf tips, the burr's spines, the wave's lip, the kraken's suckers.
 - Pictures and clips: the `claude/ultimates-upgrade-pictures` branch.
-- **README:** @@README@@
+- **README:** retook the 2v2 picture (Chestnut Storm lands in it) with its alt text; no other README picture shows an ultimate. The script now takes a picture before its font check, and the 2v2 scene, which the App Store set shares, stops 0.4 s later. No App Store picture was retaken.
 
 ## Not checked
 
