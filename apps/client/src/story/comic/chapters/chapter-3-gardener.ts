@@ -51,7 +51,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               facing: "left",
               mood: "happy",
               emptyHands: true,
-              has: { picture: "shallows-letter", x: -14, up: 2, width: 40 },
+              has: { picture: "shallows-letter", x: 15, up: 3, width: 34 },
               spot: { x: 60, bottom: 7, height: 52 },
             },
             {

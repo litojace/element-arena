@@ -86,9 +86,9 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           actors: [
             ...(
               [
-                [63, 31],
-                [77.5, 29],
-                [92, 32],
+                [60, 31],
+                [74.5, 29],
+                [89, 32],
               ] as const
             ).map(([x, height]): ComicActor => ({
               who: "inkpurrCopy",
