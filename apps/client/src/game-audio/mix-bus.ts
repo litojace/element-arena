@@ -7,24 +7,28 @@
 /**
  * `alerts`: a boss's warning, a hit on you, who is down; never held down.
  * `skills`: the champions' skills, at their approved levels (skill-audio/).
+ * `ultimate`: your own ultimate's, one of the skills: it rings on for
+ * seconds, so a boss's warning holds it further down than the rest.
  * `small`: everything else (hits, moves, the boss's blows, the menus).
  */
-export type Lane = "alerts" | "skills" | "small";
+export type Lane = "alerts" | "skills" | "ultimate" | "small";
+type Held = Exclude<Lane, "alerts">;
 
 /**
  * How far each lane goes down (dB), and for how long it is held (s). Skills
  * make room for one another in skill-audio/make-room.ts; for all else, here.
  */
-export interface Duck {
-  skills?: number;
-  small?: number;
+export interface Duck extends Partial<Record<Held, number>> {
   hold: number;
 }
 export const DUCKS = {
-  /** While a boss warns: its first beats, over your own ultimate. */
-  warning: { skills: 5, small: 7, hold: 0.7 },
+  /**
+   * While a boss warns: its first beats. Your own ultimate, still ringing,
+   * goes 6 further than the skills around it.
+   */
+  warning: { skills: 5, ultimate: 6, small: 7, hold: 0.7 },
   /** And the skills until its blow (at most this long), so you hear it land. */
-  untilBlow: { skills: 5, hold: 1.6 },
+  untilBlow: { skills: 5, ultimate: 6, hold: 1.6 },
   taken: { skills: 5, small: 6, hold: 0.15 },
   /** An ultimate goes off. */
   ultimate: { small: 5, hold: 0.9 },
@@ -36,20 +40,27 @@ const DOWN = 0.012,
 
 export class MixBus {
   private lanes: Record<Lane, GainNode>;
-  private held = {
+  private held: Record<Held, { db: number; until: number }> = {
     skills: { db: 0, until: 0 },
+    ultimate: { db: 0, until: 0 },
     small: { db: 0, until: 0 },
   };
   constructor(
     private ctx: BaseAudioContext,
     out: AudioNode,
   ) {
-    const lane = () => {
+    const lane = (into: AudioNode) => {
       const gain = ctx.createGain();
-      gain.connect(out);
+      gain.connect(into);
       return gain;
     };
-    this.lanes = { alerts: lane(), skills: lane(), small: lane() };
+    const skills = lane(out);
+    this.lanes = {
+      alerts: lane(out),
+      skills,
+      ultimate: lane(skills),
+      small: lane(out),
+    };
   }
   lane(name: Lane): AudioNode {
     return this.lanes[name];
@@ -58,7 +69,7 @@ export class MixBus {
   duck(duck: Duck, atMost = duck.hold) {
     const now = this.ctx.currentTime,
       hold = Math.min(duck.hold, atMost);
-    for (const name of ["skills", "small"] as const) {
+    for (const name of Object.keys(this.held) as Held[]) {
       const db = duck[name];
       if (!db) continue;
       // Two at once: the deeper one, until the later end.

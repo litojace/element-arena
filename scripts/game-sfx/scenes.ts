@@ -5,7 +5,8 @@
  *
  *   npx tsx scripts/game-sfx/scenes.ts <scene> <out.json>
  *
- * Scenes: fight, teams, raid (whole fights) and boss-scenes.ts's bosses.
+ * Scenes: fight, teams, raid, raid-ultimate (whole fights) and
+ * boss-scenes.ts's bosses.
  * `skills` in the dump names each scene with its start and end (s), as
  * kit-dump.ts does, so kit-clip.ts cuts and captions them. The warnings
  * (`warnings`) also say when each one starts and lands (warning-row.ts).
@@ -119,7 +120,13 @@ function fight() {
  * A stretch of a whole fight played by the game's own bots, everyone's
  * skills recorded: what the mix is judged by.
  */
-function whole(battle: Battle, seed: number, seconds: number) {
+function whole(
+  battle: Battle,
+  seed: number,
+  seconds: number,
+  /** Whether "me" uses their ultimate on this tick, charged or not. */
+  ultimate: (arena: any) => boolean = () => false,
+) {
   const { arena, tick } = buildBattle(battle, seed, 100_000);
   if (battle.kind === "raid") {
     // The boss as skilled players meet it, and "me" as a new player: a Hard
@@ -139,7 +146,7 @@ function whole(battle: Battle, seed: number, seconds: number) {
       const { x, y } = arena.boss();
       Object.assign(me, { x: x - 170, y: y + 90, jumpUntil: 0, dashUntil: 0 });
     }
-    tick();
+    tick(ultimate(arena) ? ["me"] : []);
     // The quiet after a round is not the fight's mix.
     if (arena.phase !== "playing") break;
     snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
@@ -176,6 +183,36 @@ function raid(seconds = SECONDS) {
   );
   return { snaps, meta: { mode: "raid", boss: "grumblecrag" } };
 }
+/**
+ * The hardest moment to hear a boss in: your own ultimate goes off just as a
+ * warning starts, over and over. CHAMPION=<id> is you.
+ */
+function raidUltimate() {
+  const champion = (process.env.CHAMPION ?? "voltkit") as CharacterId;
+  const [, ...others] = FIGHTERS;
+  const warned = new Set<number>();
+  let last = -Infinity;
+  const { snaps } = whole(
+    {
+      kind: "raid",
+      boss: "grumblecrag",
+      fighters: [["me", champion], ...others],
+    },
+    SEED,
+    40,
+    (arena) => {
+      const fresh = arena.raid.warnings.filter(
+        (w: { id: number }) => !warned.has(w.id),
+      );
+      for (const w of fresh) warned.add(w.id);
+      if (!fresh.length || arena.time - last < ULTIMATE_EVERY) return false;
+      last = arena.time;
+      return true;
+    },
+  );
+  return { snaps, meta: { mode: "raid", boss: "grumblecrag" } };
+}
+const ULTIMATE_EVERY = 7;
 
 const [which, out] = process.argv.slice(2);
 const SEED = Number(process.env.SEED) || 1;
@@ -186,6 +223,7 @@ const scenes = {
   // Not filmed: enough hits on you to judge them by (moments.ts). One of a
   // few SEEDs: a browser can't take a much longer one at once.
   "raid-long": () => raid(50),
+  "raid-ultimate": raidUltimate,
   ...BOSS_SCENES,
 };
 const make = scenes[which as keyof typeof scenes];

@@ -677,7 +677,7 @@ export class AudioManager {
     if (!ctx || ctx.state !== "running") return undefined;
     if (this.effects <= 0 || document.hidden) return undefined;
     const mix = this.effectsBus();
-    return mix && { ctx, mix, bus: mix.lane("skills") };
+    return mix && { ctx, mix, lane: (name: Lane) => mix.lane(name) };
   }
   /**
    * May this sound start now? Not within its key's gap, and past a few at
