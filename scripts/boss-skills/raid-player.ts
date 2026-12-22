@@ -129,6 +129,9 @@ export class RaidPlayer {
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
+      // From here on only step() moves the clock: a slow screenshot no longer
+      // lets the scene run on by itself.
+      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
       const player = new RaidPlayer(page, recording);
       await player.timeSteps();
       // The read-outs that measure it stay out of the pictures.

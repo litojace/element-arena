@@ -16,6 +16,7 @@ import {
   prisonWarning,
 } from "./bubbles";
 import { drawGeyser, GEYSER_LIFE, geyserWarning } from "./geyser";
+import { drawIsleGone, islesNow } from "./isle";
 import { drawMoment, MOMENT_LIFE } from "./moments";
 import { drawSurfacing, SURFACE_LIFE, surfaceWarning } from "./surface";
 import { drawSweep, SWEEP_LIFE, sweepWarning } from "./sweep";
@@ -56,8 +57,14 @@ export function drawTidelotlSkills(
     if (wave.gaps) drawBreaker(stage, wave);
     else drawWave(stage, wave);
   drawBubbles(stage, now);
-  for (const g of vanished.follow(stage.state, now, clock, POP_LIFE))
+  for (const g of vanished.follow(
+    stage.state,
+    [...now, ...islesNow(stage)],
+    clock,
+    POP_LIFE,
+  ))
     if (g.kind === "whirl") drawStill(stage, g);
+    else if (g.kind === "isle") drawIsleGone(stage, g);
     else drawPop(stage, g);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
     drawMoment(stage, m);

@@ -33,6 +33,7 @@ import { solidity, Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
 import { stretches } from "../../apps/client/src/boss-skills/tidelotl/breaker";
+import { islesNow } from "../../apps/client/src/boss-skills/tidelotl/isle";
 import { flight } from "../../apps/client/src/boss-skills/kit/thrown";
 import {
   bossSkillsOf,
@@ -494,6 +495,22 @@ describe("things that are gone", () => {
     v.follow(at(2), [], 0.09, 0.5);
     expect(v.follow(at(2, "paused"), [], 0.19, 0.5)[0].age).toBe(0);
   });
+});
+
+it("an island that goes under is noticed; one already gone never was", () => {
+  const isle = { x: 470, y: 255, radius: 78, cracks: 0, sunk: false };
+  let keys: string[] = [];
+  pictured(
+    false,
+    {
+      boss: "tidewyrm",
+      raid: {
+        islands: [isle, { ...isle, sunk: true }, { ...isle, gone: true }],
+      },
+    },
+    (stage) => (keys = islesNow(stage).map((t) => t.key)),
+  );
+  expect(keys).toEqual(["isle-0"]);
 });
 
 describe("the Breaker Wall", () => {
