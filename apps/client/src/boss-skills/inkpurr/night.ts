@@ -29,7 +29,7 @@ function edge(
       ...EDGE,
       name: (_, i) => `night-${i % 2}`,
       look: {
-        tall: stage.low ? 0.5 : 0.75,
+        tall: stage.low ? 0.32 : 0.64,
         alpha,
         depth: LYING + 0.003,
         clear: true,

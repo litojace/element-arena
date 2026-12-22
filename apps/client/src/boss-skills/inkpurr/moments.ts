@@ -85,7 +85,7 @@ function chapter(stage: Stage, m: Moment, splits: boolean) {
     stage,
     m.x,
     y,
-    mix(0.5, 1.6, easeOut(m.age / held)),
+    mix(0.5, stage.low ? 1.1 : 1.28, easeOut(m.age / held)),
     smooth(m.age / 0.12) * (1 - smooth((out - 0.5) / 0.6)),
   );
   if (out < 0) {
@@ -100,7 +100,7 @@ function chapter(stage: Stage, m: Moment, splits: boolean) {
       ["near", before(stage, m.y)],
     ] as const)
       stage.put(`well-${half}-${1 + nth(easeOut(u), 5)}`, m.x, y, 0, {
-        scale: 1.15 * big(stage),
+        scale: (stage.low ? 0.82 : 0.94) * big(stage),
         alpha: smooth(u / 0.1) * (1 - smooth((u - 0.7) / 0.3)),
         depth,
       });
