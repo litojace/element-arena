@@ -73,7 +73,7 @@ export function heavedRings(
   );
 }
 /** A standing pillar's block: half its width, and how far down it is drawn. */
-const PILLAR = { half: 36, below: 58 };
+const PILLAR = { half: 36, below: 100 };
 /** Rock that would come up through a pillar still standing stays down. */
 export const clearOfPillars = (
   rock: readonly Heaved[],
