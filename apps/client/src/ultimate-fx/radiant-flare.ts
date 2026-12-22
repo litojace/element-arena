@@ -11,7 +11,8 @@ import {
   type G,
   type Shot,
 } from "../fx-kits";
-import { SQ, floorEdge } from "./floor-edge";
+import { floorEdge } from "./floor-edge";
+import { SQ } from "./solids";
 import { mothWings, type WingLook } from "./moth-wings";
 
 /**

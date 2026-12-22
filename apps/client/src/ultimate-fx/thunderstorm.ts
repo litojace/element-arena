@@ -13,7 +13,8 @@ import {
   type FxKit,
   type G,
 } from "../fx-kits";
-import { SQ, floorEdge } from "./floor-edge";
+import { floorEdge } from "./floor-edge";
+import { SQ } from "./solids";
 import {
   burnFigure,
   forkedBolt,

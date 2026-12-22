@@ -53,6 +53,7 @@ export {
 export { installGraphicsRenderer } from "./graphics-render";
 export { drawLeafStorm, plateFx } from "./skill-fx-nature";
 export { drawSiphon } from "./skill-fx-water";
+export { krakenHold } from "./ultimate-fx/kraken-grasp";
 export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
 export { drawSunlink } from "./skill-fx-light";
 export { drawPreview, previewShape } from "./skill-preview";

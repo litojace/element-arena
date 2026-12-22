@@ -11,6 +11,7 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { SUNFIRE_PILLAR } from "./ultimate-fx/sunfire-pillar";
 /**
  * Cindrake's kit: real flame (white-hot cores cooling to orange), embers that
  * float up on the heat, smoke, molten debris and scorched floor. Sizes come
@@ -338,233 +339,6 @@ function blazeWhirl(g: G, z: Zone, progress: number, now: number) {
     );
     if (Math.random() < 0.2)
       smoke(fx, z.x + Math.cos(a) * r, z.y + Math.sin(a) * r * sq, 1);
-  });
-}
-
-// ───────────── Sunfire Pillar: a column of fire from the sky ─────────────
-function sunfireWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
-  sunGlyph(fx, tx, ty, a.radius, color, 0.35 + k * 0.5, now);
-  fx.glow(tx, ty, a.radius * (0.5 + k * 0.6), color, 0.3 + k * 0.3, true);
-}
-function sunGlyph(
-  fx: Fx,
-  x: number,
-  y: number,
-  r: number,
-  color: number,
-  alpha: number,
-  now: number,
-) {
-  const sq = 0.82,
-    spin = now / 900;
-  fx.floor.lineStyle(3, GOLD, alpha).strokeEllipse(x, y, r * 2, r * 2 * sq);
-  fx.floor
-    .lineStyle(1.5, color, alpha * 0.8)
-    .strokeEllipse(x, y, r * 1.5, r * 1.5 * sq);
-  for (let i = 0; i < 12; i++) {
-    const a = spin + (i * TAU) / 12;
-    fx.floor.lineBetween(
-      x + Math.cos(a) * r * 0.75,
-      y + Math.sin(a) * r * 0.75 * sq,
-      x + Math.cos(a) * r * 0.95,
-      y + Math.sin(a) * r * 0.95 * sq,
-    );
-  }
-}
-function sunfirePillar(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    r = z.radius,
-    c = z.color,
-    strikeAt = (a.tickDelay ?? 0.35) / a.duration,
-    sq = 0.82;
-  if (progress < strikeAt) {
-    // Gathering: the glyph brightens and closes, heat shimmers rise.
-    const k = progress / strikeAt;
-    sunGlyph(fx, z.x, z.y, r, c, 0.6 + k * 0.4, now);
-    fx.floor
-      .lineStyle(4, HOT, 0.8)
-      .strokeEllipse(z.x, z.y, r * 2 * (1 - k), r * 2 * sq * (1 - k));
-    fx.glow(z.x, z.y, r * (0.6 + k * 0.7), c, 0.35 + k * 0.4, true);
-    fx.trail(`sp${z.id}`, 0.04, () =>
-      embers(
-        fx,
-        z.x + (Math.random() - 0.5) * r,
-        z.y + (Math.random() - 0.5) * r * sq,
-        2,
-        c,
-        20,
-      ),
-    );
-    return;
-  }
-  const k = (progress - strikeAt) / (1 - strikeAt),
-    fade = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1,
-    // The column rises 640 px, but stops a little above the top of the
-    // view: segments drawn off screen still cost sprites, and on a phone
-    // (the follow camera shows ~370 px above the fighter) that was a third
-    // of the column.
-    viewTop = g.scene.cameras?.main?.worldView?.y,
-    top = Math.min(
-      z.y - 160,
-      Math.max(z.y - 640, Number.isFinite(viewTop) ? viewTop - 40 : -Infinity),
-    );
-  fx.trail(`sps${z.id}`, 999, () => {
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 8,
-      count: 14,
-      kind: "flame",
-      dotCore: true,
-      shareGlow: 2,
-      color: c,
-      speed: [r * 1.4, r * 3],
-      up: [30, 160],
-      life: [0.3, 0.6],
-      size: [7, 12],
-      drag: 3.5,
-    });
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 10,
-      count: 10,
-      kind: "debris",
-      color: [0x6b5a48, 0x4a3b30],
-      speed: [100, 260],
-      up: [220, 420],
-      life: [0.8, 1.2],
-      size: [3, 5],
-      grav: 1100,
-    });
-    smoke(fx, z.x, z.y, 4, [12, 20]);
-    fx.decal({
-      kind: "scorch",
-      x: z.x,
-      y: z.y,
-      r: r * 0.85,
-      color: c,
-      life: 5,
-    });
-    fx.shake(200, 0.005);
-  });
-  // As it is steered it scorches a path, throws embers and trails smoke.
-  fx.trail(`sp-path${z.id}`, 0.22, () =>
-    fx.decal({
-      kind: "scorch",
-      x: z.x,
-      y: z.y,
-      r: r * 0.55,
-      color: c,
-      life: 3.5,
-    }),
-  );
-  fx.trail(`sp-fly${z.id}`, 0.05, () => {
-    embers(
-      fx,
-      z.x + (Math.random() - 0.5) * r,
-      z.y + (Math.random() - 0.5) * r * sq,
-      3,
-      c,
-      70,
-    );
-    fx.burst({
-      x: z.x + (Math.random() - 0.5) * r * 0.8,
-      y: z.y,
-      z: 4,
-      count: 2,
-      kind: "spark",
-      color: [GOLD, 0xffffff],
-      speed: [80, 220],
-      up: [160, 340],
-      life: [0.3, 0.55],
-      size: [1, 1.8],
-      grav: 1000,
-      bounce: 0.3,
-    });
-  });
-  fx.trail(`sp-smoke${z.id}`, 0.3, () => smoke(fx, z.x, z.y - 40, 1, [10, 16]));
-  const w =
-    r * (0.75 + Math.sin(now / 50) * 0.04) * (k < 0.08 ? 0.5 + k / 0.16 : 1);
-  // The column: solid fire body with a hot core, soft at the edges.
-  const h = (z.y - top) / 2,
-    mid = (z.y + top) / 2,
-    flick = 1 + Math.sin(now / 37) * 0.05;
-  // Overlapping segments keep the column the same width all the way up.
-  for (let i = 0; i < 5; i++) {
-    const cy = z.y - (i + 0.5) * ((z.y - top) / 5),
-      seg = (z.y - top) / 5,
-      wob = Math.sin(now / 90 + i * 1.7) * w * 0.08;
-    // The sprite fades well inside its edge, so radius ≈ 2× the visible width.
-    // One flame body a segment, overlapping its neighbours a little (a
-    // second, inner one, wider bodies and more overlap tripled the soft
-    // cover the effect budget counts: older phones pay it per pixel).
-    fx.soft(
-      z.x + wob,
-      cy,
-      w * 1.4 * flick,
-      c,
-      0.95 * fade,
-      (seg * 1.2) / (w * 1.4),
-    );
-    fx.glow(
-      z.x + wob,
-      cy,
-      w * 0.6,
-      GOLD,
-      0.8 * fade,
-      false,
-      (seg * 1.2) / (w * 0.6),
-    );
-    fx.glow(z.x + wob, cy, w * 0.28, HOT, 0.85 * fade, false, seg / (w * 0.28));
-  }
-  void h;
-  void mid;
-  fx.soft(z.x, z.y - 10, w * 1.5, c, 0.85 * fade, 0.7);
-  fx.glow(z.x, z.y - 10, w * 0.9, GOLD, 0.6 * fade, false, 0.7);
-  fx.glow(z.x, z.y, r * 1.3, c, 0.6 * fade, true);
-  // (The strike's flash is the ultimate layer's, skill-fx-ultimates.ts.)
-  fx.shockwave(
-    z.x,
-    z.y,
-    r * (1 + ease(Math.min(1, k * 3)) * 0.6),
-    Math.min(1, k * 2),
-    GOLD,
-    10,
-  );
-  fx.trail(`spf${z.id}`, 0.05, () => {
-    const a2 = Math.random() * TAU;
-    fx.burst({
-      x: z.x + Math.cos(a2) * w,
-      y: z.y + Math.sin(a2) * w * sq,
-      z: 4,
-      count: 1,
-      kind: "flame",
-      dotCore: true,
-      color: c,
-      speed: [20, 60],
-      up: [200, 420],
-      life: [0.3, 0.5],
-      size: [7, 12],
-      drag: 1.5,
-    });
-    embers(fx, z.x, z.y, 2, c, 100);
   });
 }
 
@@ -1328,14 +1102,14 @@ export const fireKit: FxKit = {
   projectile: { "ember-lob": emberLob },
   zone: {
     "heat-cracks": blazeWhirl,
-    "sunfire-pillar": sunfirePillar,
+    "sunfire-pillar": SUNFIRE_PILLAR.zone,
     "chestnut-mortar": chestnutMortar,
     "hot-coals": hotCoals,
     "chestnut-storm": chestnutStorm,
     "ember-curtain": emberCurtain,
   },
   windup: {
-    "sunfire-pillar": sunfireWindup,
+    "sunfire-pillar": SUNFIRE_PILLAR.windup,
   },
   channel: { "crest-flare": emberGust },
   cast: {
@@ -1346,7 +1120,7 @@ export const fireKit: FxKit = {
     "hot-coals": chestnutLob,
     "chestnut-storm": chestnutLob,
     "ember-curtain": curtainCast,
-    "sunfire-pillar": magmaCast,
+    "sunfire-pillar": SUNFIRE_PILLAR.cast,
   },
   impact: { "magma-leap": magmaImpact, "ember-lob": emberLobImpact },
   hit: { fire: fireHit },

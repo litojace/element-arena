@@ -1,7 +1,6 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
-import { riseThenThin } from "./animation/fade-curves";
 import {
   TAU,
   ease,
@@ -11,6 +10,7 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { KRAKEN_GRASP } from "./ultimate-fx/kraken-grasp";
 /**
  * Duskveil's kit: darkness and ghost-light. Shade is drawn as real dark
  * (normal blend), ghostfire as cold teal flame, and the void pulls things in
@@ -485,100 +485,6 @@ function inkSplat(
     fx.glow(x, y - 8, r * 2.2 * (1 - k * 0.5), color, 0.5 * fade);
   });
 }
-/** Kraken Grasp: the thrown enemy crashes down in a splash of ink. */
-function krakenLand(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    r = a.explosion ?? 90;
-  fx.decal({ kind: "wet", x, y, r: r * 0.8, color: INK_BLACK, life: 2.4 });
-  fx.decal({ kind: "crack", x, y, r: r * 0.6, color, life: 3 });
-  inkDrops(fx, x, y, 22, [80, 300]);
-  // The body hits the floor: grit jumps and a dust ring rolls out.
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: 10,
-    kind: "debris",
-    color: [0x6b5a48, 0x4a3b30],
-    speed: [80, 220],
-    up: [150, 320],
-    life: [0.5, 0.8],
-    size: [1.6, 3],
-    grav: 1100,
-    bounce: 0.35,
-  });
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: 10,
-    kind: "smoke",
-    color: [0xb8a890, 0x8f7f6a],
-    speed: [r, r * 2],
-    up: [5, 30],
-    life: [0.5, 0.9],
-    size: [10, 16],
-    drag: 2.4,
-  });
-  fx.shake(200, 0.007);
-  shot(fx.reduced ? 180 : 420, (k) => {
-    const out = ease(Math.min(1, k * 2.2)),
-      fade = 1 - k;
-    fx.floorSolid
-      .fillStyle(INK_BLACK, 0.55 * fade)
-      .fillEllipse(x, y, r * 2 * out, r * 2 * SQ * out);
-    fx.shockwave(x, y, r * out, k, color, 6);
-    fx.glow(x, y - 10, r * (1 - k * 0.5), color, 0.5 * fade);
-    if (fx.lavish) {
-      // A crown of ink splashes up round the body, then falls back.
-      const up = Math.sin(Math.min(1, k * 1.6) * Math.PI);
-      for (let i = 0; i < 10; i++) {
-        const aa = (i * TAU) / 10 + hash(i + 3) * 0.3,
-          bx = x + Math.cos(aa) * r * 0.45 * (0.6 + out * 0.4),
-          by = y + Math.sin(aa) * r * 0.45 * SQ * (0.6 + out * 0.4),
-          h = (22 + hash(i * 5) * 20) * up;
-        fx.g
-          .fillStyle(i % 2 ? INK_DEEP : INK_BLACK, 0.9 * fade)
-          .fillTriangle(bx - 5, by, bx + 5, by, bx + Math.cos(aa) * 8, by - h);
-      }
-      // Tentacle tips curl up round the crash, then sink.
-      if (k < 0.8)
-        for (let i = 0; i < 4; i++) {
-          const aa = (i * TAU) / 4 + 0.6,
-            px = x + Math.cos(aa) * r * 0.8,
-            py = y + Math.sin(aa) * r * 0.8 * SQ,
-            rise = Math.sin((k / 0.8) * Math.PI);
-          tentacle(
-            fx,
-            px,
-            py,
-            -Math.PI / 2,
-            30 * rise,
-            i % 2 ? 1.2 : -1.2,
-            8,
-            rise,
-          );
-        }
-      // A second, violet ring a beat behind.
-      if (k > 0.15)
-        fx.shockwave(
-          x,
-          y,
-          r * 1.3 * ease((k - 0.15) / 0.85),
-          (k - 0.15) / 0.85,
-          ARM_LIGHT,
-          4,
-        );
-    }
-  });
-}
 function inkCast(
   scene: Phaser.Scene,
   _a: Ability,
@@ -650,222 +556,6 @@ function inkCloud(
   });
 }
 
-// ───────────── Kraken Grasp ─────────────
-/** Where Kraken Grasp's arms come up: across the arc, out to the range. */
-const graspArms = (a: Ability, angle: number) => {
-  const spread = Math.min(Math.PI, Math.acos(a.arc ?? 0)),
-    n = 8;
-  return Array.from({ length: n }, (_, i) => {
-    const t = (i + 0.5) / n,
-      ang = angle - spread + 2 * spread * t;
-    return { ang, d: a.range * (0.72 + hash(i * 9) * 0.22), i };
-  });
-};
-/**
- * Wind-up: an ink pool spreads over the grasp's real area and tentacle tips
- * break the surface around its edge, curling, ready to snap shut.
- */
-function graspWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  _ax: number,
-  _ay: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    spread = Math.min(Math.PI, Math.acos(a.arc ?? 0)),
-    range = a.range;
-  fx.floorSolid
-    .fillStyle(INK_BLACK, 0.18 + k * 0.25)
-    .slice(x, y, range * Math.min(1, 0.3 + k), angle - spread, angle + spread);
-  fx.floorSolid.fillPath();
-  fx.floor
-    .lineStyle(2.5, color, 0.5 + k * 0.4)
-    .beginPath()
-    .arc(x, y, range, angle - spread, angle + spread)
-    .strokePath();
-  fx.glow(x, y, range * 0.7, color, 0.12 + k * 0.2, true);
-  for (const arm of graspArms(a, angle)) {
-    const px = x + Math.cos(arm.ang) * arm.d,
-      py = y + Math.sin(arm.ang) * arm.d,
-      rise = Math.max(0, Math.min(1, k * 1.6 - hash(arm.i) * 0.5)),
-      wave = Math.sin(now / 120 + arm.i) * 0.5;
-    fx.floorSolid
-      .fillStyle(INK_BLACK, 0.6 * rise)
-      .fillEllipse(px, py, 22 * rise + 2, 9 * rise + 1);
-    tentacle(fx, px, py, -Math.PI / 2 + wave, 34 * rise, 1.6 + wave, 8, rise);
-  }
-  if (fx.lavish) {
-    // Ripples run out over the ink, faster as the grasp gathers.
-    for (let i = 0; i < 3; i++) {
-      const rr = range * (((now / (700 - k * 300) + i / 3) % 1) * 0.95);
-      fx.floor
-        .lineStyle(1.8, ARM_LIGHT, (0.15 + k * 0.4) * (1 - rr / range))
-        .beginPath()
-        .arc(x, y, rr, angle - spread, angle + spread)
-        .strokePath();
-    }
-    // Bubbles rise and pop on the pool's surface.
-    for (let i = 0; i < 7; i++) {
-      // Each bubble moves to a new place only as its own life starts over,
-      // and rises there from nothing.
-      const cycle = now / 600 + hash(i * 17),
-        life = cycle % 1,
-        ang = angle - spread + 2 * spread * hash(i * 5 + Math.floor(cycle)),
-        d = range * (0.25 + hash(i * 3) * 0.65) * Math.min(1, 0.3 + k);
-      fx.floor
-        .lineStyle(1.4, SUCKER, 0.6 * riseThenThin(life) * (0.4 + k * 0.6))
-        .strokeCircle(
-          x + Math.cos(ang) * d,
-          y + Math.sin(ang) * d,
-          2 + life * 6,
-        );
-    }
-  }
-  // Eyes glinting over the pool.
-  fx.glow(x, y - 30, 30 + k * 30, color, 0.3 + k * 0.4);
-  if (k > 0.6 && Math.floor(now / 60) % 2 === 0) fx.shake(50, 0.001);
-}
-/**
- * Every tentacle bursts up at once across the arc and snaps shut on the
- * caster; an ink shockwave rolls to the range. The lights go out for the
- * ultimate.
- */
-function krakenGrasp(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  // Start where the caster is drawn (not the server position it was cast from).
-  const origin = at?.() ?? { x: x0, y: y0 },
-    { x, y } = origin;
-  const fx = fxFor(scene),
-    spread = Math.min(Math.PI, Math.acos(a.arc ?? 0)),
-    range = a.range,
-    arms = graspArms(a, angle);
-  fx.ultimate(color, 800, true);
-  fx.shake(260, 0.008);
-  fx.decal({ kind: "wet", x, y, r: 46, color: INK_BLACK, life: 3.5 });
-  for (const arm of arms) {
-    const px = x + Math.cos(arm.ang) * arm.d,
-      py = y + Math.sin(arm.ang) * arm.d;
-    inkDrops(fx, px, py, 4, [40, 140], { z: 4 });
-    fx.burst({
-      x: px,
-      y: py,
-      count: 3,
-      kind: "debris",
-      color: [0x6d6460, 0x4a4350],
-      speed: [40, 140],
-      up: [120, 260],
-      life: [0.5, 0.9],
-      size: [2, 3.5],
-      grav: 1000,
-    });
-  }
-  shot(fx.reduced ? 300 : 900, (k) => {
-    // The strike stays on the caster while it moves.
-    const { x, y } = at?.() ?? origin;
-    const fade = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
-    fx.floorSolid
-      .fillStyle(INK_BLACK, 0.35 * fade)
-      .slice(x, y, range, angle - spread, angle + spread);
-    fx.floorSolid.fillPath();
-    fx.floor
-      .fillStyle(color, 0.14 * fade)
-      .slice(x, y, range, angle - spread, angle + spread);
-    fx.floor.fillPath();
-    // Shockwave along the reach of the grasp.
-    const wave = range * ease(Math.min(1, k * 2));
-    fx.floor
-      .lineStyle(12 * (1 - k), color, 0.35 * (1 - k))
-      .beginPath()
-      .arc(x, y, wave, angle - spread, angle + spread)
-      .strokePath();
-    fx.floor
-      .lineStyle(4 * (1 - k), SUCKER, 0.85 * (1 - k))
-      .beginPath()
-      .arc(x, y, wave, angle - spread, angle + spread)
-      .strokePath();
-    if (fx.lavish && k < 0.5) {
-      const f = 1 - k / 0.5;
-      // Ink spikes splash up along the wave's front.
-      for (let i = 0; i < 12; i++) {
-        const ang = angle - spread + (2 * spread * (i + 0.5)) / 12,
-          bx = x + Math.cos(ang) * wave,
-          by = y + Math.sin(ang) * wave,
-          h = (14 + hash(i * 7) * 16) * f;
-        fx.g
-          .fillStyle(i % 2 ? INK_DEEP : INK_BLACK, 0.85 * f)
-          .fillTriangle(
-            bx - 5,
-            by,
-            bx + 5,
-            by,
-            bx + (hash(i) - 0.5) * 8,
-            by - h,
-          );
-        fx.g
-          .fillStyle(SUCKER, 0.8 * f)
-          .fillCircle(bx + (hash(i) - 0.5) * 8, by - h - 3, 2);
-      }
-      // Each arm breaks the surface in a ring of ink.
-      for (const arm of arms) {
-        const rr = 10 + 30 * ease(k / 0.5);
-        fx.floor
-          .lineStyle(2.5, ARM_LIGHT, 0.7 * f)
-          .strokeEllipse(
-            x + Math.cos(arm.ang) * arm.d,
-            y + Math.sin(arm.ang) * arm.d,
-            rr * 2,
-            rr * 2 * SQ,
-          );
-      }
-    }
-    // Arms: up from the floor (first third), then whip in toward the caster.
-    for (const arm of [...arms].sort(
-      (p, q) => Math.sin(p.ang) - Math.sin(q.ang),
-    )) {
-      const px = x + Math.cos(arm.ang) * arm.d,
-        py = y + Math.sin(arm.ang) * arm.d,
-        up = ease(Math.min(1, k / 0.25)),
-        grab = Math.max(0, Math.min(1, (k - 0.25) / 0.3)),
-        len = (46 + 60 * up) * (1 - grab * 0.2);
-      fx.floorSolid
-        .fillStyle(INK_BLACK, 0.7 * fade)
-        .fillEllipse(px, py, 30, 12);
-      // Rise straight up, then lean over toward the caster (shortest turn).
-      const toward = Math.atan2(y - 20 - py, x - px),
-        turn = Math.atan2(
-          Math.sin(toward + Math.PI / 2),
-          Math.cos(toward + Math.PI / 2),
-        );
-      tentacle(
-        fx,
-        px,
-        py,
-        -Math.PI / 2 + turn * grab * 0.7,
-        len,
-        (turn >= 0 ? 1 : -1) * (0.6 + grab * 1.2),
-        16,
-        fade,
-      );
-    }
-    fx.glow(x, y - 20, range * 0.6 * (1 - k * 0.4), color, 0.4 * fade);
-    if (k < 0.1) fx.glow(x, y - 20, 60, SUCKER, 0.8 * (1 - k / 0.1));
-  });
-}
-
 export const shadowKit: FxKit = {
   projectile: {
     "lantern-wisp": lanternWisp,
@@ -876,13 +566,13 @@ export const shadowKit: FxKit = {
     "ink-jet": inkJet,
   },
   zone: { "haunted-lantern": hauntedLantern },
-  windup: { "kraken-grasp": graspWindup },
+  windup: { "kraken-grasp": KRAKEN_GRASP.windup },
   cast: {
     "tentacle-lash": lash,
     "ink-jet": inkCast,
     "ink-strike": lash,
     "ink-cloud": inkCloud,
-    "kraken-grasp": krakenGrasp,
+    "kraken-grasp": KRAKEN_GRASP.cast,
     "lantern-wisp": shadowCast,
     ghostfire: shadowCast,
     "shade-crawl": shadowCast,
@@ -890,7 +580,7 @@ export const shadowKit: FxKit = {
   },
   impact: {
     "ink-jet": inkSplat,
-    "kraken-grasp": krakenLand,
+    "kraken-grasp": KRAKEN_GRASP.impact,
     "haunted-lantern-shot": wispImpact,
     "lantern-wisp": wispImpact,
     ghostfire: wispImpact,

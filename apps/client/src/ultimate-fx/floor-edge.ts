@@ -1,7 +1,6 @@
 import type { Fx } from "../fx-engine";
+import { SQ } from "./solids";
 
-/** The ground's squash, as the skill effects draw it. */
-export const SQ = 0.82;
 /** Enough that an area this wide has no corners to see. */
 const CORNERS = 56;
 
