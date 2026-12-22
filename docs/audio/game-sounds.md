@@ -131,6 +131,26 @@ the fight's. A court still has no background: each sound is one danger's.
 - Scenes: `scenes.ts court-<arena id>` (you beside it, then in it) and
   `kitchen`, a duel on the court whose hazards go off most.
 
+## Rounds, pick-ups, a raid's party and the Spire's climb (sections 1, 3, 5)
+
+One sheet more, `match` (`match.py`, `match-sounds.ts`), decoded with the
+fight's. Its notes are a steel drum: one recorded stroke, tuned (`Drum`).
+
+- **From the server's events** (`battle-sounds.ts`): the round's end, told by how
+  it went for you (`battle/round-outcome.ts`; somebody watching hears it won), at half
+  on the last round, whose song comes in; health and energy, appearing and
+  taken; Orb Rush's gems; a step of a boss's puzzle, which the server sends as
+  a heal of nothing. Only your own pick-ups are heard.
+- **Read from two snapshots** (`match-tracker.ts`, played by `match-audio.ts`): your
+  rite or blessing taken; another raider's ping; the raid's horn; an Echo's
+  ring (one swell a group), an Echo beaten, a wave and a floor cleared; the
+  captain's call, once. A boss's floor is left to the boss's own fall.
+- **Pick-ups come often**, so they stay under the lightest hit you land
+  (`tests/unit/match-sounds.test.ts`): −22 dB, their appearing −21 and less
+  from far.
+- Scenes: `scenes.ts rounds`, `pickups`, `climb`, `escorts` and `busy`, a raid with
+  many of them at once.
+
 ## What must be heard, in a crowded fight (22 Dec)
 
 How often each stands out over the median of the 0.5 s before it, today and
@@ -410,7 +430,8 @@ The story's Cragmuff phase ("Hold the Mountain") is the story's: elsewhere.
 
 ## 5. The Spire
 
-No boss cue plays on a wave or elite floor.
+Made ("Rounds, pick-ups…", above; the captains' attacks with their bosses).
+"Today" is before them. No boss cue plays on a wave or elite floor.
 
 | Moment                          | Lasts, how often   | Today        | Verdict                                                 |
 | ------------------------------- | ------------------ | ------------ | ------------------------------------------------------- |

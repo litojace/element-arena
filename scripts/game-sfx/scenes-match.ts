@@ -10,8 +10,8 @@ import { Stage, add, put, type Point } from "./stage";
 
 /** What a match says besides its blows: pick-ups, rounds, a Spire climb. */
 
-/** Two orbs taken in turn, then a round won and one lost. */
-function pickups() {
+/** A duel, and how it gets back to a fight with everyone in their place. */
+function duel() {
   const id: ArenaId = "frostbite-lake";
   const arena = new Arena("SOUND-MATCH", "duel") as any;
   arena.arenaId = id;
@@ -20,7 +20,6 @@ function pickups() {
   const me = add(stage, "me", "pyranda"),
     rival = add(stage, "p2", "voltkit");
   arena.start();
-  arena.nextOrb = Infinity;
   for (const p of [me, rival]) arena.acknowledgeInstructions(p.id);
   const live = () => {
     for (let i = 0; i < 60 * RULES.tick && arena.phase !== "playing"; i++) {
@@ -28,12 +27,25 @@ function pickups() {
         if (p.riteOffer) arena.pickRite(p.id, arena.botRite(p, p.riteOffer));
       stage.tick();
     }
+    // No orb but a scene's own.
     arena.nextOrb = Infinity;
     arena.deadline = arena.time + 90;
     put(me, { x: 500, y: 450 });
     put(rival, { x: 1300, y: 700 });
+    // "Fight!" has rung out.
+    stage.wait(1.2);
   };
   live();
+  const made = () => ({
+    snaps: stage.snaps,
+    skills: stage.scenes,
+    meta: { mode: "duel", arena: id },
+  });
+  return { stage, arena, me, rival, live, made };
+}
+/** A healing and an energy orb, taken in turn. */
+function pickups() {
+  const { stage, arena, me, made } = duel();
   const full = me.hp;
   const orb = (id: string, name: string) => {
     put(me, { x: 500, y: 450 });
@@ -51,6 +63,11 @@ function pickups() {
   };
   orb("orb-heal", "A healing orb: it appears, you take it");
   orb("orb-energy", "An energy orb: it appears, you take it");
+  return made();
+}
+/** A round won, and one lost. */
+function rounds() {
+  const { stage, me, rival, live, made } = duel();
   const round = (id: string, name: string, loser: Fighter, by: Fighter) => {
     put(me, { x: 500, y: 450 });
     put(rival, { x: 760, y: 450 });
@@ -64,11 +81,7 @@ function pickups() {
   round("round-won", "You win the round", rival, me);
   live();
   round("round-lost", "You lose the round", me, rival);
-  return {
-    snaps: stage.snaps,
-    skills: stage.scenes,
-    meta: { mode: "duel", arena: id },
-  };
+  return made();
 }
 /** Straight to `to` at a walk, until `done`. */
 function walk(stage: Stage, who: Fighter, to: Point, done: () => boolean) {
@@ -180,4 +193,4 @@ function spireFloor(floor: number, ready?: (arena: any) => boolean) {
   return { stage, arena, me };
 }
 
-export const MATCH_SCENES = { pickups, climb, escorts };
+export const MATCH_SCENES = { pickups, rounds, climb, escorts };
