@@ -63,7 +63,7 @@ ja: Auralynxは「何週間も誰も眠れてない所から探して」って�
 ko: Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네.
 = story.ch5.opening.sunglasses | Tidefin
 en: Sunglasses. At midnight. Somebody here saw something.
-vi: Đeo kính râm lúc nửa đêm. Chắc chắn ở đây có ai đã thấy gì đó.
+vi: Nửa đêm mà sáng tới mức đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi.
 es: Lentes de sol a medianoche. Aquí alguien tuvo que ver algo.
 zh: 墨镜。大半夜的。这儿肯定有人看见了什么。
 ja: 真夜中にサングラスなんて。きっとここの誰かが、何か見てるよ。
@@ -71,14 +71,14 @@ ko: 한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요
 == Opening · before stage T1 · ask-the-light
 = +story.ch5.opening.seesEverything | Tidefin
 en: A light that big sees everything. We should ask it about the wrong note.
-vi: Ánh sáng lớn cỡ đó thì cái gì cũng thấy. Mình hỏi nó về nốt sai đi.
+vi: Ánh sáng lớn cỡ đó chắc thấy hết mọi thứ. Mình tới đó hỏi về nốt sai đi.
 es: Una luz tan grande lo ve todo. Hay que preguntarle por la nota equivocada.
 zh: 这么大的光，肯定什么都看得见。去问问它错音的事吧。
 ja: あんなに大きな光なら、何でも見えてるはず。まちがった音のこと、聞こう。
 ko: 저렇게 큰 빛이라면 다 봤을 거예요. 틀린 음을 봤는지 물어봐요.
 = story.ch5.opening.tooBright | Wombolder
 en: You ask. It's too bright for a digger. I can't see my own paws.
-vi: Bạn hỏi đi. Dân đào hầm như tui chói quá. Tới chân mình còn không thấy nè.
+vi: Bạn đi hỏi giùm nha. Dân đào hầm như tui thấy chói quá, không thấy cả chân.
 es: Pregúntale tú. Vivo cavando: con tanta luz no me veo ni las patas.
 zh: 你去问吧。我一个挖土的，哪受得了这么亮。连自己的爪子都看不见。
 ja: きみが聞いてきて。オレの目にはまぶしすぎる。自分の手も見えないよ。
@@ -93,7 +93,7 @@ ja: それに、あの噴水、まだときどき止まるんだ。誰かが帰�
 ko: 게다가 그 분수, 아직도 박자를 놓쳐. 누가 집에 가서 지켜봐야지.
 = story.ch5.opening.yourSpeed | Tidefin
 en: I'll come with you. …At your speed.
-vi: Mình về cùng bạn. …Đi chậm cỡ bạn cũng được.
+vi: Wombolder, mình về cùng bạn. …Đi chậm cỡ bạn cũng được.
 es: Voy contigo. …A tu velocidad.
 zh: 我陪你回去。……按你的速度。
 ja: いっしょに行くよ。…そっちの速さで。
@@ -250,7 +250,7 @@ ko: 근데 한가운데 누가 떠 있어요. 깨워야 할까요?
 == Dojo · after stage T1 · not-worried
 = +story.ch5.dojo.notWorried | Sunbara
 en: I'm awake. I'm just not worried.
-vi: Mình thức mà. Chỉ là không lo thôi.
+vi: Mình có ngủ đâu. Chỉ là mình không lo thôi.
 es: No duermo. Es que no me preocupo.
 zh: 我醒着呢。就是不担心。
 ja: 起きてるよ。心配してないだけ。
@@ -383,7 +383,7 @@ ja: しーっ、いい子ね。その話はしないの。
 ko: 쉿, 꽃잎아. 그 얘기는 안 하는 거예요.
 = +story.ch5.mirrors.youSaid | Waltz
 en: You said nobody knows why it won't turn down.
-vi: Bà nói không ai biết vì sao Prismell không chịu giảm sáng mà.
+vi: Khoan. Bà nói không ai biết vì sao Prismell không chịu giảm sáng mà?
 es: Usted dijo que nadie sabe por qué no baja la luz.
 zh: 可您说过，没人知道它为什么不肯调暗。
 ja: 光を弱めない理由は、誰も知らないって言ってたのに。
@@ -487,7 +487,7 @@ ja: ちなみに、それ、エコーだよ。本物はこっち。
 ko: 참고로 걔는 에코예요. 전 여기 있어요.
 = +story.ch5.photo.lastOneStanding | Halcyra
 en: You're ALL in my shot. Fine. Last one standing gets the picture.
-vi: AI cũng chen vô hình của mình. Được. Ai trụ lại cuối cùng thì được chụp.
+vi: Mọi người chen hết vào hình của mình rồi. Được. Ai trụ lại cuối cùng thì chụp.
 es: TODOS se metieron en mi foto. Bien. Sale en ella quien quede en pie.
 zh: 你们全挤进我的镜头了。行吧。谁站到最后，就拍谁。
 ja: 全員、写りこんでるよ。いいよ。最後まで立ってた子が写るってことで。
@@ -547,7 +547,7 @@ ja: キーパーの光を長く浴びすぎたんだね。エコーは、すぐ�
 ko: 키퍼의 빛 속에 너무 오래 있었네요. 에코는 이것저것 잘 배우거든요.
 = +story.ch5.picture.illWatch | Halcyra
 en: It's in our way. Go on. I'll watch. From over there.
-vi: Nó chắn đường mình rồi. Bạn lên đi. Mình coi cho. Từ đằng kia.
+vi: Nó chắn đường rồi. Bạn lên đấu đi. Mình đứng đằng kia coi.
 es: Nos tapa el camino. Ve tú. Yo miro. Desde allá.
 zh: 它挡着路呢。你上吧。我看着。在那边看。
 ja: 道をふさいでるね。どうぞ、行ってきて。見ててあげる。あっちから。
@@ -684,7 +684,7 @@ ko: Prismell을 혼자 뒀네요. 몇 주나. …가요.
 == Doorstep · before side stage S2 · my-lens
 = story.ch5.doorstep.thatsMine | Halcyra
 en: That lens is mine. I polish my beak with it.
-vi: Thấu kính đó là của mình. Mình soi bằng nó lúc đánh bóng mỏ.
+vi: Khoan, thấu kính đó của mình! Mình hay soi nó để đánh bóng mỏ.
 es: Esa lente es mía. Con ella me reviso el pico al pulirlo.
 zh: 那块镜片是我的。我抛光喙的时候，要用它照着看。
 ja: そのレンズ、わたしのだよ。くちばしを磨く時、それで見るんだ。
@@ -760,7 +760,7 @@ ko: 그때 고맙다고 안 했어요. “당연하죠”라고 했죠.
 == Atrium · before stage T8 · sir-gleam
 = +story.ch5.atrium.halt | Sir Gleam
 en: Halt! I've guarded this light for weeks. I see four of you. And spots.
-vi: Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Thấy bốn vị. Và rất nhiều đốm.
+vi: Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm.
 es: ¡Alto! Llevo semanas cuidando esta luz. Veo a cuatro. Y muchas lucecitas.
 zh: 站住！我守着这道光好几个星期了。我看见四位，还有好多光斑。
 ja: 止まれ！この光を何週間も守ってきた。四人見えるぞ。あと、チカチカも。
@@ -1020,7 +1020,7 @@ ja: それが、まちがった音だ。Prismellを灰色にした犯人。
 ko: 그게 틀린 음이네요. Prismell을 회색으로 만든 거예요.
 = story.ch5.gray.findIt | Halcyra
 en: Then we find it. Before it spoils anything else.
-vi: Vậy thì mình đi tìm nó. Trước khi nó làm hỏng thêm thứ gì.
+vi: Vậy thì phải tìm cho ra nó, trước khi nó làm hỏng thêm thứ gì.
 es: Hay que encontrarla. Antes de que arruine algo más.
 zh: 那就去找到它。别让它再毁掉别的。
 ja: なら、見つけよう。ほかの何かを台なしにされる前に。
@@ -1028,7 +1028,7 @@ ko: 그럼 우리가 찾아내요. 또 뭘 망치기 전에요.
 == Dusk · after stage T8 · bedtime
 = +story.ch5.dusk.basket | Flash
 en: Sunglasses in the basket, please! Best party ever. Go to bed!
-vi: Kính râm bỏ vô giỏ nha! Tiệc vui nhất từ trước tới giờ. Đi ngủ thôi!
+vi: Bỏ kính râm vô giỏ nha! Tiệc này vui nhất từ trước tới giờ. Giờ thì đi ngủ!
 es: ¡Lentes en la canasta, por favor! La mejor fiesta de todas. ¡A dormir!
 zh: 墨镜请放篮子里！史上最棒的派对。快去睡觉！
 ja: サングラスはかごへどうぞ！最高のパーティーだったね。さあ、寝よう！
@@ -1043,7 +1043,7 @@ ko: 아, 살 것 같네요. 왼쪽도 볼 수 있다는 걸 잊고 있었어요.
 == Dusk · after stage T8 · we-saw
 = +story.ch5.dusk.weSaw | Madame Sunny
 en: We saw it that night, dear. We should have said so. It was lovely.
-vi: Đêm đó ai cũng thấy, con à. Lẽ ra phải nói với con. Màu xám đẹp lắm mà.
+vi: Đêm đó ai cũng thấy, con à. Lẽ ra bà phải nói với con: màu xám đẹp lắm.
 es: Esa noche lo vimos, mi cielo. Debimos decírtelo. Era precioso.
 zh: 那晚我们都看见了。早该告诉你的。很好看。
 ja: あの夜、見てたのよ。言えばよかったわね。きれいだったって。
@@ -1179,7 +1179,7 @@ ja: またね、友だち。まだまだ返品不可だよ。
 ko: 잘 가요, 친구. 여전히 반품 불가예요.
 = +story.ch5.night.illStay | Halcyra
 en: I'll stay a while. Somebody has to make a star go to bed.
-vi: Mình ở lại một thời gian. Phải có ai bắt ngôi sao này đi ngủ chứ.
+vi: Mình ở lại một thời gian. Phải có ai bắt Prismell đi ngủ chứ.
 es: Me quedo un tiempo. Alguien tiene que mandar a dormir a la estrella.
 zh: 我再待一阵子。总得有人催这位明星去睡觉。
 ja: しばらく残るよ。スターを寝かしつける係がいるからね。
@@ -1232,7 +1232,7 @@ ko: …너랑 얼굴이 똑같았어.
 == Night · after stage T8 · listening
 = story.ch5.night.leavesOne | Tidefin
 en: Every tussle leaves one. We've had a lot.
-vi: Trận giao lưu nào cũng để lại một Echo. Mà tụi mình giao lưu nhiều lắm rồi.
+vi: Chắc là Echo. Trận giao lưu nào cũng để lại một đứa, mà mình đánh nhiều rồi.
 es: Es un Eco. Cada amistoso deja uno, y ya van muchos.
 zh: 每切磋一场，就会留下一个回响。咱们都切磋好多场了。
 ja: 手合わせのたびに、エコーがひとり残る。いっぱいやったからね。
@@ -1334,7 +1334,7 @@ ko: Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.
 == In the Keeper's fight, and the Notebook
 = story.line.c5WontDim | caption in the fight
 en: It can't stop. Pass its light on, friend to friend, to the big window!
-vi: Prismell không tự dừng được. Chuyền ánh sáng cho nhau, tới ô kính lớn!
+vi: Prismell không tự tắt được! Chuyền ánh sáng cho nhau, đưa tới ô kính lớn!
 es: ¡Prismell no puede parar! Pasen la luz de mano en mano hasta el vitral.
 zh: Prismell停不下来！大家接力，把它的光传到大窗户那儿！
 ja: Prismellは自分で止まれない。光を仲間でつないで、大きな窓へ！
