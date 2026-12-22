@@ -114,6 +114,8 @@ export const CHAPTER_1_OPENING: Comic = {
             to: { x: -3, y: 1, zoom: 1.14 },
             ms: 3600,
           },
+          // The rock of the page before is still on the road ahead of you.
+          props: [{ rock: 7, spot: { x: 77, bottom: 19, height: 45 } }],
           actors: [
             {
               who: "you",

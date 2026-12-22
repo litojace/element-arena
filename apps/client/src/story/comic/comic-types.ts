@@ -214,8 +214,9 @@ export interface ComicSound {
   at?: number;
   /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
   tinted?: boolean;
-  /** It drifts up and fades after landing (a hum, a snore), once. */
-  drift?: boolean;
+  /** It drifts up and fades after landing (a hum, a snore), once; or down,
+   *  smaller and smaller (a hum into a well). */
+  drift?: boolean | "down";
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
   /** At `until` it only dims, and trembles there: a word that never finishes. */

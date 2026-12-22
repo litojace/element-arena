@@ -213,7 +213,9 @@ others (`comicRecordings`): nothing to list by hand.
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
-drift up and fade. One that doesn't drift stays: keep two apart. The letters are the same in every language:
+drift up and fade (`drift: true`), or sink away from you (`drift: "down"`, a
+hum into a well). One that doesn't drift stays: keep two apart. The letters
+are the same in every language:
 `text: "KRUMP!"`. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 

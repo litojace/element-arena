@@ -7,6 +7,7 @@ import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import type { Guest } from "./guest";
 import { VILLAGERS } from "./villagers";
+import type { Facing } from "../comic-types";
 import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
@@ -31,6 +32,16 @@ export function girthOf(who: string): number {
   if (!isGuest(who)) return 1;
   const { girth = 1 }: Guest = GUESTS[who];
   return girth;
+}
+
+/**
+ * How far right of the middle of `who`'s picture its shadow lies, as a share
+ * of the shadow's width, so it is under the feet (Guest.feetBehind).
+ */
+export function shadowAside(who: string, facing?: Facing): number {
+  if (!isGuest(who)) return 0;
+  const { feetBehind = 0 }: Guest = GUESTS[who];
+  return facing === "right" ? -feetBehind : facing === "left" ? feetBehind : 0;
 }
 
 /** A speaker's name and element (lowercase), for its name tag. */

@@ -166,7 +166,6 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "you",
               pose: "idle",
-              noShadow: true,
               rise: { at: 300, ms: 340 },
               beats: [{ at: 900, pose: "blink" }],
               spot: { x: 22, bottom: 12, height: 34 },
