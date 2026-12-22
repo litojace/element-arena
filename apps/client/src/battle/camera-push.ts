@@ -27,6 +27,9 @@ export const CAMERA_PUSH = {
   riseMs: 60,
   /** The shortest rise (ms). */
   minRiseMs: 40,
+  /** A blow's own push may still turn one with no direction this long after
+   *  it began (ms): they are the same moment. */
+  turnMs: 50,
   /** It eases back over the effect's own length, within these (ms). */
   fallMs: [140, 260],
 } as const;
@@ -47,6 +50,8 @@ const smooth = (k: number) =>
 export class PushMotion {
   private size = 0;
   private dir = { x: 0, y: 1 };
+  /** Whether this push was given a direction. */
+  private aimed = false;
   private rise = 0;
   private fall = 0;
   private age = 0;
@@ -59,16 +64,25 @@ export class PushMotion {
   /**
    * Pushes never add up or start over: during one, another of the same size
    * or smaller is let go, and a bigger one takes over from where the picture
-   * is.
+   * is. So does one as big that knows its way, in the first moment of one that
+   * does not: a hit's effect asks for a push just before the hit itself, which
+   * knows where the blow came from.
    */
   push(ms: number, intensity: number, options: PushOptions = {}) {
     const size = Math.min(
       intensity * CAMERA_PUSH.perIntensity,
       options.strong ? CAMERA_PUSH.strong : CAMERA_PUSH.live,
     );
-    if (!(size > this.size)) return;
     const { x = 0, y = 0 } = options,
       length = Math.hypot(x, y);
+    const turns =
+      length > 0 &&
+      this.running &&
+      !this.aimed &&
+      this.age <= CAMERA_PUSH.turnMs &&
+      size === this.size;
+    if (!(size > this.size) && !turns) return;
+    this.aimed = length > 0;
     this.dir = length > 0 ? { x: x / length, y: y / length } : { x: 0, y: 1 };
     this.from = { ...this.offset };
     this.size = size;

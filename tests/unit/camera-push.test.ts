@@ -62,6 +62,30 @@ describe("the camera's push", () => {
     expect(p.x).toBeLessThan(0);
     expect(p.y / p.x).toBeCloseTo(-4 / 3, 5);
   });
+  it("goes the way of the blow when its effect asked first, with no jump", () => {
+    // The effect's own push (no direction) comes just before the hit's.
+    for (const late of [0, 1, 2, 3]) {
+      let frame = 0;
+      const o = play(500, (m) => {
+        if (frame === 0) m.push(200, 0.005);
+        if (frame === late) m.push(80, 0.0025, { x: -1, y: 0 });
+        frame++;
+      });
+      expect(Math.min(...o.map((p) => p.x))).toBeLessThan(-4);
+      if (late === 0) expect(o.every((p) => p.y === 0)).toBe(true);
+      expect(Math.max(...jumps(o))).toBeLessThan(3);
+      expect(size(o)).toBeLessThanOrEqual(WIDTH * CAMERA_PUSH.live + 0.01);
+      expect(o.at(-1)).toEqual({ x: 0, y: 0 });
+    }
+  });
+  it("is turned once at most: a second blow in it is let go", () => {
+    const o = play(400, (m, now) => {
+      if (now === 0) m.push(80, 0.0025, { x: 1, y: 0 });
+      if (now > 0) m.push(80, 0.0025, { x: -1, y: 0 });
+    });
+    const first = o.slice(0, 12);
+    expect(Math.min(...first.map((p) => p.x))).toBeGreaterThanOrEqual(0);
+  });
   it("does not add up or start over under a storm of them", () => {
     // Every frame asks for one, as a zone ticking on several fighters does.
     const o = play(3000, (m) => m.push(140, 0.004));
