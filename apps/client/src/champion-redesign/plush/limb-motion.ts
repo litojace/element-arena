@@ -6,11 +6,19 @@ type Motion = Pick<Redesign, "limbSwing" | "armReach" | "tailDrop">;
 const LOW_TAIL = 0.07;
 /** Paws: they cross the belly less than long arms did, and raise to the side. */
 const RAISE = 1.5;
+/** A turn that eases toward `most` and never passes it. */
+export const softly = (turn: number, most: number) =>
+  most * Math.tanh(turn / most);
 /** In profile a raised paw reaches forward; higher, the head would hide it. */
 const FORWARD = 0.85;
+/**
+ * The same under a head or a ruff that hangs lower: the paw stays in sight on
+ * the chest, in the drawing of the resting arm.
+ */
+export const LOW_FORWARD = 0.42;
 export const PAWS: Motion = {
   limbSwing(turn, { up, lateral }) {
-    if (lateral) return FORWARD * Math.tanh(turn / FORWARD);
+    if (lateral) return softly(turn, FORWARD);
     const out = turn * up;
     if (out < 0) return turn * 0.5;
     return out > RAISE ? up * (RAISE + (out - RAISE) * 0.55) : turn;
@@ -18,11 +26,14 @@ export const PAWS: Motion = {
   armReach: { slide: 4, length: 1.55 },
   tailDrop: LOW_TAIL,
 };
+/** Paws under a ruff or a scarf that hides the chest's upper half. */
+export const LOW_PAWS: Motion = {
+  ...PAWS,
+  limbSwing: (turn, pose) =>
+    pose.lateral ? softly(turn, LOW_FORWARD) : PAWS.limbSwing!(turn, pose),
+};
 /** Limbs that already reach out at rest (fins, tentacles): they beat, no more. */
 export const FLIPPERS: Motion = {
-  limbSwing: (turn, { lateral }) => {
-    const most = lateral ? 0.7 : 0.5;
-    return most * Math.tanh(turn / most);
-  },
+  limbSwing: (turn, { lateral }) => softly(turn, lateral ? 0.7 : 0.5),
   tailDrop: LOW_TAIL,
 };

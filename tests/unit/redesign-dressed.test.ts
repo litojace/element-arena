@@ -56,12 +56,12 @@ describe("a redesigned champion in a costume", () => {
 
   it("puts a skin's sword in Tidefin's paw in profile, the same both ways", () => {
     useRedesign("tidefin", POLISHED.tidefin!);
-    // The fist in the finished picture, facing left (base.ts, GRIP).
-    const paw = [114, 150.5];
+    // The fist in the finished picture, facing left (tidefin.ts, sideBlade).
+    const paw = [84.5, 150.5];
     const left = bladeLine({ back: false, side: -1 });
     expect(Math.hypot(left.hx - paw[0], left.hy - paw[1])).toBeLessThan(3);
-    // It leans back over the tail, out from under the head.
-    expect(left.tx).toBeGreaterThan(left.hx + 20);
+    // It points forward, in front of the body and below the face.
+    expect(left.tx).toBeLessThan(left.hx - 20);
     const right = bladeLine({ back: false, side: 1 });
     expect([right.hx, right.tx]).toEqual([200 - left.hx, 200 - left.tx]);
   });

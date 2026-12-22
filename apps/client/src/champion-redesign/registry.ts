@@ -86,6 +86,11 @@ export interface Redesign {
    * lies low and would sink into it.
    */
   tailDrop?: number;
+  /**
+   * How much taller its crest grows in a move (1: not at all), for a crest
+   * rooted low behind the head, which a tall stretch would pull out.
+   */
+  crestStretch?: number;
   /** How the arm with an upright prop is held (rig.ts, UPRIGHT_PROP_ARM). */
   propArm?: {
     front: number;
@@ -93,10 +98,10 @@ export interface Redesign {
     swing: number;
     sideSwing?: number;
     /**
-     * In profile, how far the arm turns before what it holds is lost
-     * (radians): down across the hip, and up behind the head.
+     * In profile what it holds stands out in front: how far the arm turns
+     * (radians) up before that meets the face, and down to a strike's end.
      */
-    sideRange?: readonly [down: number, up: number];
+    sideRange?: readonly [up: number, down: number];
   };
   /**
    * The middle of the head of what it holds, in the finished picture's units,
@@ -112,6 +117,8 @@ export interface Redesign {
   };
   /** Where the top of what it holds on a stick shows clear of its own parts. */
   poleTop?: Partial<Record<RedesignView, readonly [number, number]>>;
+  /** The paw that stick is held in, where it is not today's. */
+  polePaw?: Partial<Record<RedesignView, readonly [number, number]>>;
   /**
    * Where the skins' cuffs or small held things go, in the finished picture's
    * units: the right arm's, which the left one mirrors.

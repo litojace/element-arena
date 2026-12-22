@@ -1,6 +1,7 @@
 import { mixHex } from "../champion-markings";
 import { definitions, dot, flat, line, oval, path } from "./kit";
 import { jointsOf } from "./plush/joints";
+import { LOW_FORWARD, softly } from "./plush/limb-motion";
 import { raisedArms } from "./plush/raised-arm";
 import type { Layers, Redesign, RedesignContext } from "./registry";
 import {
@@ -331,6 +332,9 @@ export const sunbaraRedesign: Redesign = {
   garmentCut: SUNBARA_CUT,
   longCut: SUNBARA_ROBE,
   girth: SUNBARA_GIRTH,
+  // Its long muzzle hangs over the chest: the paw stays below it.
+  limbSwing: (turn, { lateral }) =>
+    lateral ? softly(turn, LOW_FORWARD) : turn,
   armReach: { slide: 5, length: 1.35 },
   raisedArms: true,
   // The rig's joints, on the shoulders and hips of this body.

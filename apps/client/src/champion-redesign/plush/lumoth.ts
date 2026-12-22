@@ -8,7 +8,7 @@ import { star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { PAWS } from "./limb-motion";
+import { LOW_PAWS } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -177,7 +177,7 @@ export const lumothPolished: Redesign = {
     glow: "#ffeb8c",
     accent: "#ffffff",
   },
-  ...PAWS,
+  ...LOW_PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,

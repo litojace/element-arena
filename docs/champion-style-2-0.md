@@ -98,14 +98,24 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   straight at rest (Mossloth, wings) need no second drawing.
 - **Paws cross the belly half as far** as long arms did, and rise to about 86° at
   full strength, softly after that (`PAWS` in `plush/limb-motion.ts`). In profile
-  a raised paw reaches forward, level, never up behind the chin.
+  a raised paw reaches forward, level, never up behind the chin; under a ruff, a
+  scarf or a low muzzle it stays lower still, in sight (`LOW_PAWS`).
+- **In profile the hand is in front of the elbow** (owner, 22 Dec: "tay nhìn giống
+  như bị bẻ quẹo ra sau"): shoulder in the middle of the body, elbow behind it,
+  forearm and hand forward, holding or not. Only wings and fins trail back
+  (`tests/unit/redesign-arms.test.ts` checks all 18).
 - **Fins and tentacles only beat** (`FLIPPERS`): they already reach out at rest.
 - **Feet and tail share one floor.** The curve of a fat tail lies on the line the
   feet stand on (y 174 to 176 in drawing units), never under it. It swings up
   from there and hardly down (`tailDrop` 0.07), clear of the body.
 - **A held thing stays upright and in sight** (`propArm`): it never crosses the
-  body from the front, and in profile it turns only as far as it still shows
-  (`sideRange`): not up behind the head, not flat across the hip.
+  body from the front, and in profile it stands out in front of the body, under
+  the face (`sideRange`): it hardly turns up, and a strike or a faint takes it down.
+- **What grows from the side or the back of the head lies behind it** from the
+  front and from behind, its roots hidden by the outline (Tidefin's gills). In
+  profile the near ones are in front. A crest rooted that low stretches little
+  (`crestStretch`), or its roots come out. Round ears set on the head's edge
+  (Pangrove, Mossloth) stay in front, as they are today.
 - **Shading follows its part.** A gradient in drawing units goes wrong when a piece
   is drawn at the origin and moved into place: draw it where it belongs.
 - **Check film strips, not poses:** `motion-strips.ts <out> all <id>` shows every

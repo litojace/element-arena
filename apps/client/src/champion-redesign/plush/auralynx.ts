@@ -7,7 +7,7 @@ import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { PAWS } from "./limb-motion";
+import { LOW_PAWS } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -226,7 +226,7 @@ export const auralynxPolished: Redesign = {
     glow: "#c9f4ff",
     accent: "#262d5c",
   },
-  ...PAWS,
+  ...LOW_PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,

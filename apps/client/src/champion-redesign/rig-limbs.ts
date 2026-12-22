@@ -15,7 +15,14 @@ export function swingLimbs(
   { limbSwing, propArm }: Redesign,
   { armL, armR }: Arms,
   dir: Facing,
-  casting: boolean,
+  {
+    casting,
+    fallen,
+  }: {
+    casting: boolean;
+    /** How far a fainting body has tipped over (radians; 0: it stands). */
+    fallen: number;
+  },
 ) {
   if (!limbSwing) return;
   const lateral = isLateral(dir);
@@ -26,10 +33,13 @@ export function swingLimbs(
     lateral,
   });
   if (lateral && propArm?.sideRange) {
-    // The near arm swings back with a positive turn, and its prop comes up.
-    const [down, up] = propArm.sideRange;
-    const most = armR.rotation > 0 ? up : down;
-    armR.rotation = most * Math.tanh(armR.rotation / most);
+    // The near arm swings back with a positive turn, and the prop in front of
+    // the body comes down. A strike and a limp arm go down, never up at the
+    // face; the limp one as far again as the body tips it up.
+    const [up, down] = propArm.sideRange;
+    const turn = casting || fallen ? Math.abs(armR.rotation) : armR.rotation;
+    const most = turn > 0 ? down : up;
+    armR.rotation = most * Math.tanh(turn / most) + fallen;
   }
 }
 
@@ -83,6 +93,16 @@ export function reachLimbs(
       : 1 + (armReach.length - 1) * eased;
   }
   return now;
+}
+
+/** A crest rooted behind the head stretches only while its roots stay there. */
+export function rootCrest(
+  { crestStretch }: Redesign,
+  crest: Pick<Limb, "scaleY">,
+  /** Its height at rest. */
+  still: number,
+) {
+  if (crestStretch) crest.scaleY = Math.min(still * crestStretch, crest.scaleY);
 }
 
 /** A low tail swings down only as far as the floor, easing toward it. */

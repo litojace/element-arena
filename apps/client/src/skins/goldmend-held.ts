@@ -71,18 +71,23 @@ const waveCrozier: Held = (k, light, hot) =>
         claw(x + 10, y - 5, 4.5, 0.5),
         claw(x + 2, y - 11, 2.5, -4),
       ].join("");
+      const crook =
+        k.path(claws, GLAZE.white, k.ink, 0.8) +
+        k.line(curl, k.ink, 5.6) +
+        k.line(curl, GLAZE.white, 3.8) +
+        k.line(
+          `M${x - 2.6} ${y - 2}C${x - 2.6} ${y - 8} ${x + 5} ${y - 10} ${x + 7.4} ${y - 4}`,
+          GLAZE.gilt,
+          1.1,
+        ) +
+        lightDrop(k, x + 2.5, y - 2, 2.8, light, hot) +
+        k.circle(x - 4, y + 7, 2.3, GLAZE.gilt, k.ink, 0.7);
+      // On a redesigned body the right view is the left one turned round.
       return named(
         "wave-crozier",
-        k.path(claws, GLAZE.white, k.ink, 0.8) +
-          k.line(curl, k.ink, 5.6) +
-          k.line(curl, GLAZE.white, 3.8) +
-          k.line(
-            `M${x - 2.6} ${y - 2}C${x - 2.6} ${y - 8} ${x + 5} ${y - 10} ${x + 7.4} ${y - 4}`,
-            GLAZE.gilt,
-            1.1,
-          ) +
-          lightDrop(k, x + 2.5, y - 2, 2.8, light, hot) +
-          k.circle(x - 4, y + 7, 2.3, GLAZE.gilt, k.ink, 0.7),
+        k.side > 0 && redesignOf(k.id)
+          ? `<g transform="matrix(-1 0 0 1 ${2 * x} 0)">${crook}</g>`
+          : crook,
       );
     },
     (d) => k.line(d, k.ink, 3.8) + k.line(d, GLAZE.gilt, 2.2),
@@ -209,7 +214,7 @@ const veilCenser: Held = (k, light, hot) => {
  * a porcelain staff with gold bands, a gold knop, and a porcelain crescent
  * moon cradling an orb of its psychic light, a gold star above. Beside the
  * wider redesigned head it is held shorter and leaning out, orb and star
- * clear of the cheek.
+ * clear of the cheek, and in front of the chin in profile.
  */
 const crescentScepter: Held = (k, light, hot) =>
   k.put(
@@ -253,10 +258,12 @@ const crescentScepter: Held = (k, light, hot) =>
             0.6,
           );
         return beside
-          ? `<g transform="rotate(${k.side ? 12 : 16} ${x} 155)">${scepter}</g>`
+          ? `<g transform="rotate(${k.side ? -9 : 16} ${x} 155)">${scepter}</g>`
           : scepter;
       }),
     ),
+    // A redesigned paw closes over the staff.
+    !!redesignOf(k.id),
   );
 
 const HELD: Partial<Record<CharacterId, Held>> = {

@@ -68,7 +68,7 @@ const SIDE: Cuts = {
   },
 };
 /** On an arm that holds something out at the side (base.ts, GRIP). */
-const GRIP_FRONT: Cuts = {
+const GRIP: Cuts = {
   fitted: {
     cloth: "M116 120Q134 120.6 142.6 135.4L144.6 140.4L123.4 147L114.4 133Z",
     edge: "M114.4 133L123.4 147L144.6 140.4L142.6 135.4Q134 120.6 116 120",
@@ -83,24 +83,6 @@ const GRIP_FRONT: Cuts = {
     cuff: "M118.6 147Q133 145.4 145.6 136.6Q149.4 139.4 150 142.4Q137 152.8 121 154.4Q119 151 118.6 147Z",
     folds: "M133 128q-3.4 5 -4 11M137.4 132q-2 3.4 -2.2 7",
     light: [0, 118, 0, 154],
-  },
-};
-const GRIP_SIDE: Cuts = {
-  fitted: {
-    cloth:
-      "M97 121.4Q87.2 127.6 90.2 138.2Q94.4 149.6 104.4 153L112.4 134.4Q110.8 131 110.4 128Q105.4 118.4 97 121.4Z",
-    edge: "M110.4 128Q105.4 118.4 97 121.4Q87.2 127.6 90.2 138.2Q94.4 149.6 104.4 153L112.4 134.4Q110.8 131 110.4 128",
-    cuff: "M100.6 151.6Q107.4 144 109.6 133.4Q112.6 132.8 115 135.4Q113.4 147 106.4 155Q102.6 154.8 100.6 151.6Z",
-    folds: "M92.6 137q3.8 -.6 6 1.4M95 141.8q3 -.8 4.8 .6",
-    light: [0, 118, 0, 156],
-  },
-  wide: {
-    cloth:
-      "M97 121.4Q87.2 127.6 90.2 138.2Q93 150 102.4 158.4Q112 150 114.8 135.4Q110.8 131 110.4 128Q105.4 118.4 97 121.4Z",
-    edge: "M110.4 128Q105.4 118.4 97 121.4Q87.2 127.6 90.2 138.2Q93 150 102.4 158.4Q112 150 114.8 135.4Q110.8 131 110.4 128",
-    cuff: "M98.8 154.8Q108.6 146 111.2 132.6Q115 132.6 117.4 136Q114.6 152 103 160.4Q99.8 158.6 98.8 154.8Z",
-    folds: "M93 138q5 3 7.4 9M97.6 136.4q4 2.6 6 7",
-    light: [0, 118, 0, 160],
   },
 };
 /** On a raised arm (raised-arm.ts): from the shoulder at (0, 0) to the wrist. */
@@ -159,16 +141,11 @@ export const restingSleeves = (
 ) =>
   dir === "left"
     ? {
-        armR: sewn(k, sleeve, (holds ? GRIP_SIDE : SIDE)[sleeve.cut], "sleeve"),
+        armR: sewn(k, sleeve, SIDE[sleeve.cut], "sleeve"),
       }
     : {
         armL: sewn(k, sleeve, FRONT[sleeve.cut], "sleeveL", true),
-        armR: sewn(
-          k,
-          sleeve,
-          (holds ? GRIP_FRONT : FRONT)[sleeve.cut],
-          "sleeveR",
-        ),
+        armR: sewn(k, sleeve, (holds ? GRIP : FRONT)[sleeve.cut], "sleeveR"),
       };
 /** A raised arm's, in its own space. */
 export const raisedSleeve = (k: Kit, sleeve: Sleeve) =>

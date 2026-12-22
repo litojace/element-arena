@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import { malletHead } from "./legend-details";
+import { lotusSpot, malletHead } from "./legend-details";
 import { DESIGNS, type Design, type Kit } from "./modern-designs";
 import "./modern-viet";
 
@@ -80,10 +80,7 @@ export const VIET_LEGEND: Partial<Record<CharacterId, Design>> = {
   tidefin(k) {
     epic("tidefin", k);
     if (k.back) return;
-    // The blade's tip in each view (measured; the left view mirrors the right).
-    const tip = k.side ? [84, 130] : [150, 128];
-    const bx = k.side < 0 ? 200 - tip[0] : tip[0],
-      by = tip[1];
+    const { x: bx, y: by } = lotusSpot(k);
     const flip = "";
     k.put("armR", `<g${flip} transform="translate(${bx} ${by}) scale(1.7) translate(${-bx} ${-by})">` + [-1, -0.5, 0, 0.5, 1].map((s) => k.path(`M${bx} ${by + 4}Q${bx + s * 12} ${by} ${bx + s * 7} ${by - 8}Q${bx + s * 3} ${by - 2} ${bx} ${by + 4}Z`, "#ff9ac0", k.ink, 0.6)).join("") +
       k.lume("pulse", k.path(`M${bx} ${by - 14}Q${bx + 3} ${by - 8} ${bx} ${by - 4}Q${bx - 3} ${by - 8} ${bx} ${by - 14}Z`, "#ffd84a", "#ff8a1a", 0.6), 0, "#ffb347") + "</g>");

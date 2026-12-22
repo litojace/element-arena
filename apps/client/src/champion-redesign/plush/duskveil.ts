@@ -1,7 +1,7 @@
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
-import { duskveilSleeves } from "../duskveil-dress";
+import { duskveilSleeves, nearSleeve } from "../duskveil-dress";
 import { lantern, litEye } from "../duskveil-light";
 import { definitions, dot, flat, group, line, path } from "../kit";
 import { sided } from "../limbs";
@@ -161,7 +161,7 @@ const robe = (k: Kit, t: Tones, dir: RedesignView) => {
         [dir === "up" ? 52 : 150, 140, 36],
         0.5,
       ) +
-      (dir === "up" ? "" : patch(t, side ? 100 : 109)),
+      (dir === "up" ? "" : patch(t, side ? 115 : 109)),
   );
 };
 /** A square of paler cloth where the robe was mended. */
@@ -274,11 +274,6 @@ export const duskveilPolished: Redesign = {
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
-    const near = (d: string) =>
-      d.replace(
-        /(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,
-        (_, x, y) => `${+(Number(x) - 21).toFixed(1)} ${y}`,
-      );
     const dressed = ctx.sleeve && duskveilSleeves(k, dir, ctx.sleeve);
     return {
       layers: {
@@ -290,7 +285,7 @@ export const duskveilPolished: Redesign = {
           : sleeve(k, t, "sleeveL", sided(-1), 60) + (dressed?.armL ?? ""),
         armR:
           (side
-            ? sleeve(k, t, "sleeveN", near, 119)
+            ? sleeve(k, t, "sleeveN", nearSleeve, 82)
             : sleeve(k, t, "sleeveR", sided(1), 140)) + (dressed?.armR ?? ""),
         scarf: mantle(k, t, dir),
         tail: crook(

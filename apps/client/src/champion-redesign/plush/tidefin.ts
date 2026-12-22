@@ -34,6 +34,7 @@ const gill = (
   [x, y]: readonly [number, number],
   angle: number,
   length: number,
+  breadth = 1,
 ) => {
   const n = length / 46;
   const d =
@@ -60,7 +61,7 @@ const gill = (
         line("M5 -5Q9 -12 13 -9.4M38 -8Q41 -8 41.6 -4", "#ffffff", 2, 0.7),
       { kind: "lobe" },
     ),
-    `translate(${x} ${y}) rotate(${angle}) scale(${n.toFixed(2)})`,
+    `translate(${x} ${y}) rotate(${angle}) scale(${n.toFixed(2)} ${(n * breadth).toFixed(2)})`,
   );
 };
 /** The top gill stands behind the head, so a hat sits over its root. */
@@ -70,6 +71,14 @@ const topGill = (k: Kit, t: Tones, x: number, name: string) =>
 const lowGills = (k: Kit, t: Tones, x: number, name: string) =>
   gill(k, t, `${name}2`, [x - 7, 105], 21, 29.5) +
   gill(k, t, `${name}1`, [x - 3.4, 88], -7, 24.5);
+/**
+ * All three from the front and the back: behind the head, its outline over
+ * their roots, so that nothing lies on the face.
+ */
+const allGills = (k: Kit, t: Tones, x: number, name: string) =>
+  gill(k, t, `${name}2`, [x - 4, 105], 24, 27, 1.2) +
+  gill(k, t, `${name}1`, [x - 1, 89], -5, 22, 1.3) +
+  topGill(k, t, x, name);
 
 // --------------------------------------------------------------- Corsair gear
 const BAND = {
@@ -290,11 +299,14 @@ export const tidefinPolished: Redesign = {
   raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  propArm: { front: 0.15, side: 0, swing: 0.5, sideRange: [0.4, 0.12] },
-  // Leaning back over the tail, as its own does.
-  sideBlade: { hilt: [114, 151], tip: [144, 116] },
-  // Under the low gill; from behind, between it and the tail's fin.
-  poleTop: { down: [174, 137], up: [20, 128] },
+  propArm: { front: 0.15, side: 0, swing: 0.5, sideRange: [0.08, 0.5] },
+  crestStretch: 1.06,
+  // Held out in front, its tip under the chin.
+  sideBlade: { hilt: [84.5, 150.5], tip: [44, 124] },
+  // Under the low gill; in front of the chin; from behind, between the low
+  // gill and the tail's fin.
+  poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },
+  polePaw: { left: [84.5, 150.5] },
   pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
@@ -303,7 +315,7 @@ export const tidefinPolished: Redesign = {
       back = dir === "up";
     const held = {
       art: blade(k, t),
-      transform: side ? "rotate(34 113 147) translate(-29 -2)" : undefined,
+      transform: side ? "rotate(-74 82 147) translate(-61 -3)" : undefined,
     };
     const pair = (gills: typeof topGill) =>
       gills(k, t, 138, "r") + mirrored(gills(k, t, 138, "l"));
@@ -330,10 +342,8 @@ export const tidefinPolished: Redesign = {
           raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
         tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
         scarf: sash(k, t, dir),
-        earFar: side ? topGill(k, t, 128, "n") : pair(topGill),
-        ears: side
-          ? group(lowGills(k, t, 128, "n"), "translate(2 1)")
-          : pair(lowGills),
+        earFar: side ? topGill(k, t, 128, "n") : pair(allGills),
+        ears: side ? group(lowGills(k, t, 128, "n"), "translate(2 1)") : "",
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(78) : look(79) + look(121),
         flame: replaced.includes("flame") ? "" : bandana(k, t, dir),

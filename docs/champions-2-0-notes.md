@@ -64,7 +64,8 @@ Sunbara keeps its sketch (41 wide, area 126,751).
 - Auralynx's cheek ruff is drawn with the head and marked `HEAD_MARK`: no part of the
   outline a hat is fitted to, and the ears' texture stays small.
 - Tidefin's gills are shorter than today's: today it is 200 art units wide, and the
-  limit is 140. The top pair sweeps up and out, the lower two out and a little down.
+  limit is 140. The top pair sweeps up and out, the lower two out and a little down,
+  all six from behind the head.
 - Colors come from the palette, never fixed: a fixed shell brown and flame red
   stayed on every skin until the skins were looked at. The mallet keeps the game's
   own two wood colors with shading laid over, so skins still recolor it.

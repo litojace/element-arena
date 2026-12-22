@@ -18,7 +18,7 @@ import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { PAWS } from "./limb-motion";
+import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 
 /**
@@ -309,7 +309,7 @@ export const voltkitPolished: Redesign = {
     glow: "#7ff3ff",
     accent: "#27a5c9",
   },
-  ...PAWS,
+  ...LOW_PAWS,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,

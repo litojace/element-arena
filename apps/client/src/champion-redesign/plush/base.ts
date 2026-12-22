@@ -88,11 +88,12 @@ export const napeTicks = (color: string) =>
     0.36,
   );
 
-/** An arm that holds something out at the side, from the front and in profile. */
-const GRIP = {
-  front: "M117 121Q134 122 142 136Q149 148 141 154Q131 156 125 147L115 134",
-  side: "M97 122Q88 128 91 138Q96 151 110 153Q121 153 120 143Q112 138 110 128Q105 119 97 122",
-};
+/**
+ * An arm that holds something out at the side, from the front and from behind.
+ * In profile it is the arm that rests on the belly, the elbow behind and the
+ * hand forward: what it holds stands out in front of the body.
+ */
+const GRIP = "M117 121Q134 122 142 136Q149 148 141 154Q131 156 125 147L115 134";
 /**
  * A thing in the hand: its art and how the hand turns it. The art holds no
  * group of its own, since the game takes a held piece off up to the first
@@ -150,8 +151,7 @@ export function bodyOf(
         ball(k, "body", fur, [100, 152, 36]),
         dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade,
       ),
-      armR:
-        inHand + limb(held ? GRIP.side : arm.side) + armR + (onArm.side ?? ""),
+      armR: inHand + limb(arm.side) + armR + (onArm.side ?? ""),
     };
   return {
     legL: stub(k, limbs, 100 - foot.out, foot.half),
@@ -164,8 +164,7 @@ export function bodyOf(
         : dot(100, 151, 22, 21, belly, 0.95) + (marks.down ?? "")) + shade,
     ),
     armL: limb(sided(-1)(arm.front)) + armL + (onArm.left ?? ""),
-    armR:
-      inHand + limb(held ? GRIP.front : arm.front) + armR + (onArm.right ?? ""),
+    armR: inHand + limb(held ? GRIP : arm.front) + armR + (onArm.right ?? ""),
   };
 }
 

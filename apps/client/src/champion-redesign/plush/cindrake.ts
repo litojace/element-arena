@@ -201,7 +201,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
       firelight +
         seams(
           t,
-          "M100 76L94 85L103 93L98 103M124 82L119 90L125 97M76 82L81 90L75 97",
+          "M100 76L94 85L103 93L98 103",
         ),
     );
   if (dir === "left")

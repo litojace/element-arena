@@ -4,7 +4,7 @@ import { tiedRound } from "./head-stretch";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns } from "./antenna-hang";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
-import { legendDetails, lanternSpot, malletHead, type Details } from "./legend-details";
+import { legendDetails, lanternSpot, lotusSpot, malletHead, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import "./modern-viet-legend";
 
@@ -176,9 +176,7 @@ const DETAILS: Details = {
     if (!k.side) hat += [-1, 1].map((s) => k.path(`M${x + s * w * 0.9} ${y + 3}Q${x + s * w * 1.04} ${y + 22} ${x + s * w * 0.98} ${y + 36}`, "none", "#2f7fb8", 1.6)).join("");
     k.put("flame", hat);
     if (k.back) return;
-    const tip = k.side ? [84, 130] : [150, 128];
-    const bx = k.side < 0 ? 200 - tip[0] : tip[0],
-      by = tip[1];
+    const { x: bx, y: by } = lotusSpot(k);
     const petal = (s: number, len: number, fill: string) => k.path(`M${bx} ${by + 4}Q${bx + s * 12} ${by} ${bx + s * len} ${by - 8}Q${bx + s * 3} ${by - 2} ${bx} ${by + 4}Z`, fill, k.ink, 0.5);
     k.put("armR", `<g transform="translate(${bx} ${by}) scale(1.7) translate(${-bx} ${-by})">` +
       `<ellipse cx="${bx}" cy="${by + 4.5}" rx="12" ry="3" fill="#3f8a4f" stroke="${k.ink}" stroke-width="0.6"/>` + k.line(`M${bx - 9} ${by + 4.5}H${bx + 9}M${bx} ${by + 2}V${by + 7}`, "#2f6a3a", 0.4) +

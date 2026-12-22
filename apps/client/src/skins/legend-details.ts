@@ -117,6 +117,19 @@ export function bladeLine(k: { back: boolean; side: number }) {
   return { hx: 134, hy: 153, tx: 151, ty: 92 };
 }
 /**
+ * Where Hoa Đăng's lotus lamp opens: the fin-blade's tip in each view
+ * (measured; not seen from behind).
+ */
+export function lotusSpot(k: { back: boolean; side: number }) {
+  if (!k.side) return { x: 150, y: 128 };
+  if (redesignOf("tidefin")?.sideBlade) {
+    // Its candle stays under the chin of the bigger head.
+    const { tx, ty } = bladeLine(k);
+    return { x: tx + k.side * 4, y: ty + 11 };
+  }
+  return { x: k.side < 0 ? 116 : 84, y: 130 };
+}
+/**
  * Tidefin's right paw in the finished picture (the arm part's lowest shape,
  * measured from the art), and where a stick held in it ends: below the chin
  * and the gills, clear of the head (owner, 15 Dec). From behind the arm
@@ -131,6 +144,14 @@ const TIDEFIN_HELD = {
   // On the picture's left, past the body's outline, under the gills.
   up: { paw: [76, 155], top: [46, 110] },
 } as const;
+/** The same spot on a redesigned Tidefin, if it moved: right mirrors left. */
+function redesignedSpot(
+  view: keyof typeof TIDEFIN_HELD,
+  spot: "polePaw" | "poleTop",
+): readonly [number, number] | undefined {
+  const own = redesignOf("tidefin")?.[spot]?.[view === "right" ? "left" : view];
+  return own && view === "right" ? [200 - own[0], own[1]] : own;
+}
 /**
  * Something on a short stick in Tidefin's right paw, where its fin-blade is
  * (take the blade off with SkinArt.heldOff): its gills reach the picture's
@@ -157,10 +178,8 @@ export function poleInHand(
         ? "right"
         : "down";
   const own = (x: number) => (k.back ? 200 - x : x);
-  const { paw } = TIDEFIN_HELD[view];
-  const top =
-    (view !== "right" && redesignOf("tidefin")?.poleTop?.[view]) ||
-    TIDEFIN_HELD[view].top;
+  const paw = redesignedSpot(view, "polePaw") ?? TIDEFIN_HELD[view].paw,
+    top = redesignedSpot(view, "poleTop") ?? TIDEFIN_HELD[view].top;
   const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
   // The stick runs on through the fist a little, so its butt shows below.
   const len = Math.hypot(gx - x, gy - y);

@@ -58,6 +58,7 @@ import {
   floorTail,
   reachLimbs,
   type RaisedArms,
+  rootCrest,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
 import { hexToNumber, wornArt } from "../skins/skin-art";
@@ -1081,7 +1082,13 @@ export class FighterRig {
     }
     // Demo: a redesigned champion's limbs take the pose their own way.
     const redesign = redesignOf(this.character);
-    if (redesign) swingLimbs(redesign, { armL, armR }, dir, attack);
+    if (redesign) {
+      swingLimbs(redesign, { armL, armR }, dir, {
+        casting: attack,
+        fallen: state === "defeat" ? body.rotation : 0,
+      });
+      rootCrest(redesign, ears, 0.5);
+    }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {

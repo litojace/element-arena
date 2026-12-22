@@ -88,13 +88,23 @@ const REACH: Spine = [
   [154, 127, 5.8],
   [149, 120, 5],
 ];
+/** In profile both reach forward, the far one higher and further out. */
 const NEAR_REACH: Spine = [
-  [108, 125, 7.6],
-  [114, 138, 8],
-  [126, 145, 7.4],
-  [137, 140, 6.6],
-  [141, 130, 5.8],
-  [136, 123, 5],
+  [104, 115, 6.8],
+  [107, 130, 8],
+  [102, 143, 8],
+  [91, 150, 7.2],
+  [80, 148, 6.6],
+  [74, 139, 5.8],
+  [79, 131, 5],
+];
+const FAR_REACH: Spine = [
+  [94, 125, 7.6],
+  [88, 138, 8],
+  [76, 145, 7.4],
+  [65, 140, 6.6],
+  [61, 130, 5.8],
+  [66, 123, 5],
 ];
 const OUTER: Spine = [
   [109, 152, 8.6],
@@ -347,8 +357,8 @@ export const shadopusPolished: Redesign = {
         body,
         legL: leg("legL", flip, 1),
         legR: leg("legR", same, -1),
-        armL: arm("armL", side ? moved(flip(NEAR_REACH), 2) : flip(REACH), 1),
-        armR: arm("armR", side ? NEAR_REACH : REACH, -1),
+        armL: arm("armL", side ? FAR_REACH : flip(REACH), 1),
+        armR: arm("armR", side ? NEAR_REACH : REACH, side ? 1 : -1),
         tail: tentacle(k, t, "curl", CURL, -1, 6),
         head: head(k, t, dir),
         ears: "",

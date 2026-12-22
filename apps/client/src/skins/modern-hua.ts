@@ -346,18 +346,30 @@ export const HUA: Record<CharacterId, Design> = {
     // from the paw and a red blade with a painted dragon eye that glows.
     if (!k.back) {
       const { hx: px, hy: py, tx, ty } = bladeLine(k);
-      // Grip up at the blade's tip, the paddle's blade down past the paw.
-      const dx = px - tx,
-        dy = py - ty,
+      // Grip up at the blade's tip, the paddle's blade down past the paw;
+      // held out in front of a redesigned body, the paddle's blade leads.
+      const leads = !!k.side && !!redesignOf("tidefin");
+      const [from, to] = leads
+        ? [
+            [px, py],
+            [tx, ty],
+          ]
+        : [
+            [tx, ty],
+            [px, py],
+          ];
+      const dx = to[0] - from[0],
+        dy = to[1] - from[1],
         len = Math.hypot(dx, dy),
         ux = dx / len,
         uy = dy / len;
-      const bx = px + ux * 6,
-        by = py + uy * 6;
+      const past = leads ? -20 : 6;
+      const bx = to[0] + ux * past,
+        by = to[1] + uy * past;
       const ang = (Math.atan2(uy, ux) * 180) / Math.PI - 90;
       k.put(
         "armR",
-        k.line(`M${tx} ${ty}L${f(bx)} ${f(by)}`, WOOD, 2.4) +
+        k.line(`M${from.join(" ")}L${f(bx)} ${f(by)}`, WOOD, 2.4) +
           `<g transform="rotate(${f(ang)} ${f(bx)} ${f(by)})">` +
           k.path(
             `M${f(bx - 9)} ${f(by)}Q${f(bx)} ${f(by + 34)} ${f(bx + 9)} ${f(by)}Q${f(bx)} ${f(by - 4)} ${f(bx - 9)} ${f(by)}Z`,
