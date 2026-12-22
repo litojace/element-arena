@@ -95,19 +95,21 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
       since < 0
         ? 0
         : smoothstep(-0.02, 0.05, since) * (1 - smoothstep(0.05, 0.3, since)),
-    alpha = smoothstep(-0.05, 0.08, age) * (1 - smoothstep(0.3, 1, gone)),
+    // The wind-up left the edge at full strength: it stays, never dips.
+    edge = 1 - smoothstep(0.3, 1, gone),
+    alpha = smoothstep(-0.05, 0.08, age) * edge,
     turn = hash(seed) * TAU,
     g = fx.ground;
   fx.essential(() => {
-    g.fillStyle(ice.ink, (0.16 + 0.14 * opens) * alpha).fillEllipse(
+    g.fillStyle(ice.ink, (0.14 + 0.16 * opens) * edge).fillEllipse(
       at.x,
       at.y,
       r * 2,
       r * 2 * SQ,
       56,
     );
-    floorRing(g, at, r, 5, ice.ink, 0.6 * alpha);
-    floorRing(g, at, r, 2.6, ice.lit, alpha);
+    floorRing(g, at, r, 5, ice.ink, 0.6 * edge);
+    floorRing(g, at, r, 2.6, ice.lit, edge);
     const wide = r * 0.3 * (0.35 + 0.65 * open);
     // The long petals under, the short ones between them on top.
     for (const [shift, reach, share] of [

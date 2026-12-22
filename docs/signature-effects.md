@@ -58,9 +58,16 @@ its ability id, and nothing else has to know:
   `BESPOKE` in `fx-physics.ts`) is deleted in the same change
   (`tests/unit/skill-fx.test.ts`);
 - without a `hit` of its own it shows its element's;
-- it starts where the champion's art is: `at?.part?.("tail", 168, 84)` is that
-  point of the front art, posed as it is drawn now (`Follow` in `fx-kits.ts`).
-  A shot or a zone asks `fx.follow(pr.owner)`;
+- it starts where the champion's art is: `landmark(at, "tidefin", "blade")`
+  (`fx-bits/landmarks.ts`) is that point of the art, posed as it is drawn now.
+  Every such point is in that one table, with its own place from the side and
+  from behind where the art there isn't the front mirrored. A shot or a zone
+  asks `fx.follow(pr.owner)`;
+- it takes its tones from the colour it is given: Epic and Mythical skins
+  recolour their wearer's moves (`tests/unit/skill-fx-colour.test.ts`);
+- what lies on the floor goes on `fx.ground`, under fighters' shadows, rings
+  and warnings; what is in the air stays above its own shadow; what sticks to
+  whoever is hit follows them (`at` in `hit`);
 - a move the server keeps on its caster (a tether, a double, a guard) draws
   itself in `lasting`, called every frame it lasts. The server says nothing at
   its end, so the drawing holds itself with `hold()`

@@ -42,8 +42,9 @@ function ground(fx: Fx, cone: Breath, alpha: number) {
     ),
     edge = [cone.from, ...arc];
   fx.essential(() => {
-    g.fillStyle(cone.ice.lit, 0.42 * alpha).fillPoints(edge, true);
-    g.lineStyle(4.5, cone.ice.ink, 0.5 * alpha).strokePoints(edge, true, true);
+    // The frost lies under the fog, the edge over it.
+    fx.ground.fillStyle(cone.ice.mid, 0.5 * alpha).fillPoints(edge, true);
+    g.lineStyle(5, cone.ice.ink, 0.7 * alpha).strokePoints(edge, true, true);
     g.lineStyle(2.2, cone.ice.core, alpha).strokePoints(edge, true, true);
   });
 }
@@ -99,14 +100,14 @@ function front(g: G, cone: Breath, k: number, seed: number, alpha: number) {
       return [...row(true), ...row(false).reverse()];
     };
   if (shown <= 0.02) return;
-  g.lineStyle(3, cone.ice.ink, 0.45 * shown).strokePoints(
+  g.lineStyle(3.4, cone.ice.ink, 0.85 * shown).strokePoints(
     body(1, 0),
     true,
     true,
   );
   g.fillStyle(cone.ice.shade, 0.95 * shown).fillPoints(body(1, 0), true);
   g.fillStyle(cone.ice.core, 0.95 * shown).fillPoints(
-    body(0.74, deep * 0.07),
+    body(0.66, deep * 0.08),
     true,
   );
 }
