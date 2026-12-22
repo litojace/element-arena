@@ -35,6 +35,7 @@ import {
   finalFacing,
   finalMood,
   finalPose,
+  opensAt,
 } from "./comic-timing";
 import { settleTouch } from "./comic-touch";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
@@ -167,14 +168,25 @@ export class ComicStage {
     });
   }
 
+  /** Whether a panel's cast is live: not on Low graphics, nor in a memory. */
+  private plays = (panel: ComicPanel) => !!this.rigs && !panel.memory;
+
+  /** How far into `panel` it opens, ms (comic-timing.ts). */
+  opensAt = (panel: ComicPanel, carried: boolean) =>
+    opensAt(panel, { carried, still: !this.moving || !this.plays(panel) });
+
   /**
    * Play `panel` (its element `node`): its live rigs over its stills.
    * `still` (Reduce motion): poses change, nothing walks or rises. False
    * if it plays none (Low graphics, a memory): its stills stay.
    */
-  play(panel: ComicPanel, node: HTMLElement, still: boolean): boolean {
+  play(
+    panel: ComicPanel,
+    node: HTMLElement,
+    how: { still: boolean; from: number },
+  ): boolean {
     // (A memory is its stills: nobody in it breathes.)
-    if (!this.rigs || panel.memory) return false;
+    if (!this.plays(panel)) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
     const shades = panel.actors.map((_, i) =>
@@ -191,12 +203,12 @@ export class ComicStage {
     });
     node.classList.remove("is-live");
     const { from, to } = cameraOf(panel);
-    this.rigs.play(
+    this.rigs!.play(
       shot,
       cast,
-      still ? to.zoom : Math.max(from.zoom, to.zoom),
+      how.still ? to.zoom : Math.max(from.zoom, to.zoom),
       () => node.classList.add("is-live"),
-      still,
+      how,
     );
     return true;
   }

@@ -50,8 +50,11 @@ export class ComicCues {
     audio?.holdMusic(true);
   }
 
-  /** Play this panel's sounds from now (what was still to come is dropped). */
-  play(panel: ComicPanel, carried = false) {
+  /**
+   * Play this panel's sounds from now (what was still to come is dropped),
+   * the panel opening `from` ms into itself: what belongs before is not heard.
+   */
+  play(panel: ComicPanel, { carried = false, from = 0 } = {}) {
     this.stop();
     if (!this.audio) return;
     for (const [at, cue, volume, tuning] of panelCues(panel, carried)) {
@@ -60,8 +63,8 @@ export class ComicCues {
           comicCall(cue, volume, tuning),
           COMIC_CUES[cue].recording,
         );
-      if (at <= 0) play();
-      else this.timers.push(setTimeout(play, at));
+      if (at <= 0 || at === from) play();
+      else if (at > from) this.timers.push(setTimeout(play, at - from));
     }
   }
 

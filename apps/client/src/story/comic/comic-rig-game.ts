@@ -89,9 +89,9 @@ async function rigMakers(orders: readonly PoseOrder[]) {
 }
 
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
-function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
+function followShade(shade: HTMLElement, f: ActorFrame, moved: number) {
   const near = shadeNear(f.aloft);
-  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
+  shade.style.transform = `translateX(${moved.toFixed(1)}px)`;
   shade.style.scale = near.toFixed(3);
   shade.style.opacity = (f.alpha * near).toFixed(3);
 }
@@ -230,7 +230,7 @@ export class ComicRigGame {
   /**
    * Play a panel: the canvas goes into `host` (the panel's camera layer,
    * story.css) at its size, and the cast moves from now. `closest`: as near
-   * as the panel's camera comes. `shown` runs once the first frame is
+   * as the panel's camera comes. `from`: how far into the panel it opens, ms. `shown` runs once the first frame is
    * drawn, so the panel can hide its stills.
    */
   play(
@@ -238,7 +238,7 @@ export class ComicRigGame {
     cast: LiveActor[],
     closest: number,
     shown: () => void,
-    still = false,
+    { still = false, from = 0 } = {},
   ) {
     this.stop();
     const { game } = this;
@@ -250,9 +250,9 @@ export class ComicRigGame {
         ...c,
         rig: this.rig(c.order, i),
         whole: this.whole(c.actor, i),
-        last: -1,
+        last: from - 1,
       })),
-      start: performance.now(),
+      start: performance.now() - from,
       width: rect.width,
       height: rect.height,
       closest,
@@ -338,11 +338,12 @@ export class ComicRigGame {
       const { spot } = c.actor;
       const tall = (spot.height / 100) * p.height;
       const scale = this.scaleOf(c, p.height);
+      const moved = f.dx * p.width + f.aside * tall;
       const x =
         (spot.x / 100) * p.width +
         (spot.aside ?? 0) * tall -
         (scale * (figure.left + figure.right)) / 2 +
-        f.dx * p.width;
+        moved;
       const y =
         p.height * (1 - spot.bottom / 100) -
         scale * figure.bottom +
@@ -357,6 +358,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           changed: f.changed,
+          lean: f.lean,
           crest: f.crest,
         },
         x,
@@ -366,7 +368,7 @@ export class ComicRigGame {
         c.whole ? 1 : f.alpha,
       );
       if (c.whole) c.whole.alpha = f.alpha;
-      if (c.shade) followShade(c.shade, f, p.width);
+      if (c.shade) followShade(c.shade, f, moved);
     }
   }
 

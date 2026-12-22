@@ -24,6 +24,8 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far it has changed into its next look, 0 to 1. */
   changed: number;
+  /** How far it leans, degrees (champions). */
+  lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
 }

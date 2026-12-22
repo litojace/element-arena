@@ -150,6 +150,8 @@ function showComic(
   let playing: HTMLElement | undefined;
   /** When the newest panel began playing, and whether its motion was cut short. */
   let playedAt = 0;
+  /** How far into itself it opened, ms. */
+  let opened = 0;
   let finished = false;
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
   let finish!: (result: ComicResult) => void;
@@ -168,11 +170,18 @@ function showComic(
     if (node === playing) return false;
     playing?.classList.remove("is-live", "is-playing", "is-rigged");
     playing = node;
-    playedAt = performance.now();
+    opened = stage.opensAt(panel, carried);
+    playedAt = performance.now() - opened;
     finished = false;
     node.classList.add("is-playing");
-    node.classList.toggle("is-rigged", stage.play(panel, node, !stage.moving));
-    cues.play(panel, carried);
+    node.classList.toggle(
+      "is-rigged",
+      stage.play(panel, node, { still: !stage.moving, from: opened }),
+    );
+    if (opened)
+      for (const a of node.getAnimations({ subtree: true }))
+        if (a instanceof CSSAnimation) a.currentTime = opened;
+    cues.play(panel, { carried, from: opened });
     carried = false;
     return true;
   };
@@ -183,7 +192,7 @@ function showComic(
     const panel = comic.pages[state.page].panels[state.shown - 1];
     autoTimer = setTimeout(
       () => go(stepOn(comic, state)),
-      panelMs(panel, (key) => t(key as never)),
+      panelMs(panel, (key) => t(key as never)) - opened,
     );
   };
   /** A tap while the newest panel still plays finishes its motion at once. */

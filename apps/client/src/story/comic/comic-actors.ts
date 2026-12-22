@@ -280,6 +280,7 @@ export function holdStill(
         speed: 0,
         mood: order.mood,
         changed: order.changed ? 1 : 0,
+        lean: order.lean,
         crest: order.crest,
       },
       x,

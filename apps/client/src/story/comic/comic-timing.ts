@@ -67,11 +67,22 @@ const picturesOf = (panel: ComicPanel): PictureTiming[] => [
   ...(panel.props ?? []).filter((p) => "picture" in p),
 ];
 
+/**
+ * How far into its panel it opens, ms: past the way to a touch, when what
+ * came before was just seen in the fight (`carried`), or nothing in it moves
+ * (`still`).
+ */
+export const opensAt = (
+  { touch }: ComicPanel,
+  { carried, still }: { carried: boolean; still: boolean },
+) => (carried || still ? (touch?.at ?? 0) : 0);
+
 /** When everything in the panel has started and landed (its motion ends). */
 export function motionEnds(panel: ComicPanel) {
   const ends = [panel.ms];
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
+    if (a.leans) ends.push(a.leans.at + a.leans.ms);
     if (a.changes) ends.push(a.changes.at + a.changes.ms);
     for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
       if (s) ends.push(s.at + s.ms);
@@ -106,6 +117,10 @@ export interface ActorFrame {
   aloft: number;
   alpha: number;
   facing: Facing;
+  /** How far it leans, in degrees, and how far that moves it to the right of
+   *  its spot, in its own heights (ComicActor.leans). */
+  lean: number;
+  aside: number;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
@@ -192,11 +207,17 @@ export function wayAt(a: ComicActor, ms: number) {
   return way;
 }
 
+/** How far an actor leans at `ms`, in degrees. */
+export const leanAt = ({ lean = 0, leans }: ComicActor, ms: number) =>
+  leans ? lean * eased(leans, ms) : lean;
+
 /** An actor's pose once its panel has played (what its still shows). */
 export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
 
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
+
+const sine = (degrees: number) => Math.sin((degrees * Math.PI) / 180);
 
 /** How far a change is at `ms`, 0 to 1, eased in and out. */
 const eased = (part: { at: number; ms: number }, ms: number) => {
@@ -237,6 +258,8 @@ export function actorFrame(
     speed: 0,
     mood: moodAt(a, ms),
     changed: changedAt(a, ms),
+    lean: leanAt(a, ms),
+    aside: 0,
     crest: still ? a.crest?.lean : crestAt(a, ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
@@ -247,6 +270,7 @@ export function actorFrame(
   for (const b of cues)
     if (b.at <= ms && b.at > last) frame.trigger = b.pose;
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
+  frame.aside = (a.leans?.about ?? 0) * (sine(a.lean ?? 0) - sine(frame.lean));
   if (still) {
     if (a.rise && ms < a.rise.at) frame.alpha = 0;
     return frame;

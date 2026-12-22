@@ -61,7 +61,14 @@ export const championRig =
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },
-      render({ order, held, speed, mood, crest }, x, y, now, scale, alpha) {
+      render(
+        { order, held, speed, mood, crest, lean },
+        x,
+        y,
+        now,
+        scale,
+        alpha,
+      ) {
         // Seated as the panel opens: it sits already, it doesn't sit down.
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
@@ -75,7 +82,7 @@ export const championRig =
           alpha,
           false,
         );
-        if (order.lean) rig.root.rotation += (order.lean * Math.PI) / 180;
+        if (lean) rig.root.rotation += (lean * Math.PI) / 180;
       },
       underArm(image) {
         const { list } = rig.root;

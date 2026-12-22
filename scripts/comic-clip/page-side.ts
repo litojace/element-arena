@@ -4,12 +4,16 @@
  * audio, its CSS animations moved with the stepped clock, and its sounds
  * mixed as the game plays them.
  */
-import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import {
+  readAsYou,
+  readComic,
+} from "../../apps/client/src/story/comic/read-comic";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SOUND_FILES,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
+import { FINALE_COMICS } from "../../tests/helpers/finale-comics";
 import {
   RATE,
   renderRecordings,
@@ -46,7 +50,11 @@ const recorder: ComicAudio = {
 };
 
 export function openFilmed(id: string) {
-  readComic(id, recorder).catch((error: unknown) => console.error(error));
+  // The finale's aren't in the catalog yet.
+  const draft = FINALE_COMICS.find((c) => c.id === id);
+  (draft ? readAsYou(draft, recorder) : readComic(id, recorder)).catch(
+    (error: unknown) => console.error(error),
+  );
 }
 
 const seen = new WeakMap<Animation, number>();

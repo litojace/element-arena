@@ -8,6 +8,7 @@ import { addAtlas, paintStage } from "../../fawnfare/atlas";
 import type { Expression } from "../../fawnfare/face";
 import { paintFawnfare } from "../../fawnfare/fawnfare-rig";
 import { HEADBUTT_SECONDS, type FawnMove } from "../../fawnfare/poses";
+import { EasedMoves } from "./fawnfare-moves";
 import type { ComicRig, RigMaker } from "./guest";
 import { LastingNote } from "./lasting-note";
 import { TriggeredMove } from "./triggered-move";
@@ -42,6 +43,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
     /** Behind everybody in the panel. */
     const behind = scene.add.graphics().setDepth(-1);
     const move = new TriggeredMove();
+    const moves = new EasedMoves();
     const note = new LastingNote();
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
@@ -51,6 +53,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
         const landed = held === "basic" && !doing.k;
         const own = landed ? "bump" : (MOVES[doing.move] ?? "stand");
         const time = now / 1000;
+        const from = moves.at(own, now);
         for (const g of [layer, behind])
           g.setPosition(x, y).setScale(scale).setAlpha(alpha);
         const at = paintFawnfare(layer, {
@@ -60,6 +63,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           stage: "newborn",
           turning: { to: "tuned", mix: changed },
           move: own,
+          from: from && { ...from, t: time },
           t: own === "headbutt" ? doing.k * HEADBUTT_SECONDS : time,
           time,
           facing: order.facing,
@@ -68,7 +72,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
         });
         layer.clear();
         behind.clear();
-        if (landed && at) note.draw(layer, behind, now, at);
+        if (landed && !from && at) note.draw(layer, behind, now, at);
       },
       destroy() {
         layer.destroy();

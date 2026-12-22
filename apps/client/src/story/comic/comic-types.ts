@@ -156,6 +156,12 @@ export interface ComicActor {
   /** Leaning, in degrees (its head to the right: over 0), as it stands. */
   lean?: number;
   /**
+   * It stands upright until `at`, then leans over `ms`, giving way round
+   * the height `about` of its own (0 its feet, 1 its top): where another
+   * touches it (comic-touch.ts fills it in).
+   */
+  leans?: { at: number; ms: number; about?: number };
+  /**
    * It changes into its next look, from `at` on over `ms` (Fawnfare's coat,
    * newborn to tuned). The still shows it changed. Only guests with one.
    */
@@ -338,8 +344,12 @@ export interface ComicPanel {
    * of itself between two heights (`reach`, shares of its own: its brow).
    * Both name the same `spot.x`: they meet there, measured from how each is
    * painted (comic-touch.ts), so no champion's shape needs a number here.
+   * They meet at `at` ms: what comes before is the way there, which a panel
+   * that opens out of its fight, or holds still, leaves out
+   * (comic-timing.ts opensAt).
    */
   touch?: {
+    at?: number;
     from: ComicCast;
     on: ComicCast;
     deep: number;

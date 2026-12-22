@@ -4,11 +4,18 @@
  * join it, and it takes its place in comics.ts, once the finale's stages
  * are in the catalog. Until then only the harness and the clips open it.
  *
- * It opens on the instant of the player's press, out of the room's own
- * light, with the note already sounding (story/finale/last-note.ts); read
- * again from the map, it sounds the note itself.
+ * Fawnfare comes up to you, bows and lays its brow on you; you lean down to
+ * it. Out of the fight it opens on the touch, the instant of the player's
+ * press, in the room's own light and with the note already sounding
+ * (story/finale/last-note.ts): the way there was the fight. Read again from
+ * the map, it plays from the start and sounds the note itself.
  */
+import { BOW_MS } from "../cast/fawnfare-moves";
 import type { Comic } from "../comic-types";
+
+/** It walks this long, then bows: everything answers when its brow lands. */
+const WALK_MS = 1500;
+const TOUCH = WALK_MS + BOW_MS;
 
 export const FINALE_BUMP: Comic = {
   id: "c8.bump",
@@ -21,19 +28,20 @@ export const FINALE_BUMP: Comic = {
       id: "note",
       panels: [
         {
-          // Panel 17 · full bleed · low angle · 6 s.
+          // Panel 17 · full bleed · low angle · 6 s from the touch.
           backdrop: "meet",
           width: 1,
-          ms: 6000,
-          cues: [{ at: 0, cue: "eighthNote", carried: true }],
+          ms: TOUCH + 6000,
+          cues: [{ at: TOUCH, cue: "eighthNote", carried: true }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
-            ms: 6000,
+            ms: TOUCH + 6000,
           },
-          shake: { at: 0, strength: "light" },
+          shake: { at: TOUCH, strength: "light" },
           rings: { x: 40, bottom: 28 },
           touch: {
+            at: TOUCH,
             from: "fawnfare",
             on: "you",
             deep: 1.5,
@@ -41,12 +49,14 @@ export const FINALE_BUMP: Comic = {
           },
           actors: [
             {
-              // You, leaning down to it, eyes shut.
+              // You, leaning down to it once it touches you, eyes shut.
               who: "you",
               pose: "idle",
-              mood: "happy",
+              mood: "normal",
+              moods: [{ at: TOUCH + 200, mood: "happy" }],
               facing: "right",
               lean: 8,
+              leans: { at: TOUCH + 150, ms: 650 },
               spot: { x: 40, bottom: 15, height: 82 },
             },
             {
@@ -55,11 +65,18 @@ export const FINALE_BUMP: Comic = {
               pose: "basic",
               at: 0,
               stays: true,
-              mood: "happy",
+              mood: "normal",
+              moods: [{ at: TOUCH, mood: "happy" }],
               facing: "left",
-              changes: { at: 300, ms: 1600 },
+              begins: { x: 26 },
+              // It stops with its nose just off you: the last step is the bow.
+              legs: [
+                { at: 0, ms: WALK_MS, to: { x: 4 }, gait: "walk" },
+                { at: WALK_MS, ms: BOW_MS, to: { x: 0 } },
+              ],
+              changes: { at: TOUCH + 300, ms: 1600 },
               shade: { aside: 0.16, width: 0.9 },
-              spot: { x: 40, bottom: 10, height: 41 },
+              spot: { x: 40, bottom: 9.5, height: 39.5 },
             },
           ],
           sounds: [
@@ -69,6 +86,7 @@ export const FINALE_BUMP: Comic = {
               bottom: 62,
               tilt: -4,
               size: "soft",
+              at: TOUCH,
               // It goes first: DO! is the last word of the panel.
               drift: true,
             },
@@ -78,6 +96,7 @@ export const FINALE_BUMP: Comic = {
               bottom: 43,
               tilt: -5,
               size: "sung",
+              at: TOUCH,
             },
           ],
         },

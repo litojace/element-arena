@@ -42,27 +42,34 @@ interface Standing {
 /**
  * How far right of its place `right` stands to touch `left` `deep` into it
  * with the rows of it between `reach` (0 its feet, 1 its top), and where
- * the two meet, right of `left`'s middle; both in shares of the panel's
- * height. Undefined if those rows pass `left` by.
+ * the two meet: `at` right of `left`'s middle, in shares of the panel's
+ * height as `aside` is, and `about` this far up it (0 its feet, 1 its top).
+ * Undefined if those rows pass `left` by.
  */
 export function touching(
   left: Standing,
   right: Standing,
   { deep, reach: [low, high] }: { deep: number; reach: readonly number[] },
 ) {
-  let closest: { gap: number; at: number } | undefined;
+  let closest: { gap: number; at: number; about: number } | undefined;
   right.outline.forEach((e, row) => {
     const own = 1 - (row + 0.5) / right.outline.length;
     if (e === undefined || own < low || own > high) return;
     const up = right.bottom + own * right.height;
-    const met =
-      left.outline[rowOf(left.outline, (up - left.bottom) / left.height)];
+    const about = (up - left.bottom) / left.height;
+    const met = left.outline[rowOf(left.outline, about)];
     if (met === undefined) return;
     const at = met * left.height;
     const gap = e * right.height - at;
-    if (!closest || gap < closest.gap) closest = { gap, at };
+    if (!closest || gap < closest.gap) closest = { gap, at, about };
   });
-  return closest && { aside: -closest.gap - deep, at: closest.at };
+  return (
+    closest && {
+      aside: -closest.gap - deep,
+      at: closest.at,
+      about: closest.about,
+    }
+  );
 }
 
 /** 1 for each pixel with only solid ones round it (THICK to each side). */
@@ -152,6 +159,10 @@ function pixelsOf({ canvas, picture, figure }: PaintedPose): Picture {
   return g.getImageData(0, 0, small.width, small.height);
 }
 
+/** It leans, if it does, round where it is touched. */
+const givesWay = (a: ComicActor, about: number): ComicActor =>
+  a.leans ? { ...a, leans: { ...a.leans, about } } : a;
+
 /**
  * The panel's actors, the two who touch moved together so that they meet
  * on their `spot.x`; `still` gives an actor's painted pose.
@@ -188,8 +199,8 @@ export function settleTouch(
     ...of.actor,
     spot: { ...of.actor.spot, aside: right / of.height },
   });
-  const moved = new Map([
-    [touch.on, stands(on, -met.at)],
+  const moved = new Map<string, ComicActor>([
+    [touch.on, givesWay(stands(on, -met.at), met.about)],
     [touch.from, stands(from, met.aside - met.at)],
   ]);
   return actors.map((a) => moved.get(a.who) ?? a);

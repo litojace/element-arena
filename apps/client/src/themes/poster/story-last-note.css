@@ -58,11 +58,13 @@
 /* Still: the seven stand at their own places, only their light moving. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-rings > i {
   transform: scale(calc(0.16 + var(--i) * 0.1));
-  animation: sc-ring-light 1500ms ease-out calc(var(--i) * 80ms) both;
+  animation: sc-ring-light 1500ms ease-out
+    calc(var(--touch-at) + var(--i) * 80ms) both;
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-rings > i.is-one {
   transform: scale(0.3);
-  animation: sc-ring-light 2200ms ease-in-out 1200ms both;
+  animation: sc-ring-light 2200ms ease-in-out calc(var(--touch-at) + 1200ms)
+    both;
 }
 @keyframes sc-ring-light {
   0%,
@@ -79,14 +81,15 @@
   .sc-rings
   > i {
   animation: sc-ring-out 1500ms cubic-bezier(0.2, 0.6, 0.4, 1)
-    calc(var(--i) * 110ms) both;
+    calc(var(--touch-at) + var(--i) * 110ms) both;
 }
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-rings
   > i.is-one {
-  animation: sc-ring-back 1500ms cubic-bezier(0.5, 0, 0.4, 1) 1300ms both;
+  animation: sc-ring-back 1500ms cubic-bezier(0.5, 0, 0.4, 1)
+    calc(var(--touch-at) + 1300ms) both;
 }
 @keyframes sc-ring-out {
   from {
@@ -124,7 +127,7 @@
 /* The page's frame fills with the note's green. */
 :root[data-ui="poster"] .story-comic .sc-panel.has-rings.is-shown {
   border-color: var(--el-nature);
-  animation: sc-frame-green 700ms ease-out both;
+  animation: sc-frame-green 700ms ease-out var(--touch-at) both;
 }
 @keyframes sc-frame-green {
   from {
@@ -146,13 +149,13 @@
   .story-comic
   .sc-panel.is-shown
   .sc-sound.is-sung.is-sung {
-  animation: sc-sung-still 5600ms linear both;
+  animation: sc-sung-still 5600ms linear var(--at) both;
 }
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-sound.is-sung.is-sung {
-  animation: sc-sung 5600ms linear both;
+  animation: sc-sung 5600ms linear var(--at) both;
 }
 /* "bonk." goes before the note does, with Reduce motion too (it only
    fades there). */
@@ -160,7 +163,7 @@
   .story-comic:not(.is-moving)
   .sc-panel.has-rings.is-shown
   .sc-sound.is-drift {
-  animation: sc-bonk-still 1900ms linear both;
+  animation: sc-bonk-still 1900ms linear var(--at) both;
 }
 @keyframes sc-bonk-still {
   0%,
