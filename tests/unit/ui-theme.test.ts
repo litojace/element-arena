@@ -147,6 +147,20 @@ describe("the look as shipped", () => {
             );
       }
     });
+  // The small Keepers' leave to move for ever is theirs alone (the owner's
+  // words, 22 Dec 2026; LEAD's terms): the one rule names their own loops,
+  // inside their own layer, and nothing wider.
+  it("only the small Keepers' own loops run for as long as the den shows", () => {
+    const css = readFileSync(
+      new URL("den-keepers.css", dir(UI_THEME)),
+      "utf8",
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    const endless = [...css.matchAll(/([^{}]+)\{[^{}]*\binfinite\b[^{}]*\}/g)];
+    expect(endless).toHaveLength(1);
+    expect(endless[0]![1]!.replace(/\s+/g, " ").trim()).toMatch(
+      /^:root\[data-ui="poster"\] \.den-keepers :is\( ?(\.dk-[a-z]+(, )?)+ ?\)$/,
+    );
+  });
 });
 
 // Your fighter's colour on the page. A custom property changed on the body
