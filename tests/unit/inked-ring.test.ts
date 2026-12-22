@@ -1,45 +1,44 @@
 import { describe, expect, it } from "vitest";
+import { mixColour } from "../../apps/client/src/animation/colour-cycle";
+import {
+  COURT_FLOOR,
+  contrast,
+} from "../../apps/client/src/story/floor/floor-contrast";
 import {
   EIGHTH_COLOUR,
   NOTE_COLOURS,
+  NOTE_LINES,
 } from "../../apps/client/src/story/octave/note-colours";
 import {
   RING_INK,
   inkedRing,
 } from "../../apps/client/src/story/floor/inked-ring";
 
-type Rgb = readonly [number, number, number];
-const rgb = (c: number): Rgb => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
-/** The root court's floor where they fight, earth and paving, on average. */
-const FLOORS: Record<string, Rgb> = {
-  earth: [117, 89, 70],
-  paving: [118, 93, 74],
-};
-const over = (top: Rgb, alpha: number, under: Rgb) =>
-  top.map((v, i) => v * alpha + under[i] * (1 - alpha)) as unknown as Rgb;
-const luminance = (c: Rgb) =>
-  c.reduce((sum, v, i) => {
-    const s = v / 255;
-    const linear = s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    return sum + linear * [0.2126, 0.7152, 0.0722][i];
-  }, 0);
-const contrast = (a: Rgb, b: Rgb) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
+/** `top` at `alpha` over `under`. */
+const over = (top: number, alpha: number, under: number) =>
+  mixColour(under, top, alpha);
 
 describe("rings on the root court", () => {
-  it.each(Object.entries(FLOORS))(
-    "every note's ring stands 3:1 from its ink on %s",
+  // In the notes' own colours the violet one stood 1.6:1 from the earth
+  // (22 Dec): easy to miss, for a ring that says where to stand.
+  it.each(Object.entries(COURT_FLOOR))(
+    "every note's ring stands 3:1 from %s, and 4.5:1 from its ink",
     (_, floor) => {
-      const ink = over(rgb(RING_INK.colour), RING_INK.alpha * 0.8, floor);
-      for (const colour of [...NOTE_COLOURS, EIGHTH_COLOUR])
+      const ink = over(RING_INK.colour, RING_INK.alpha * 0.8, floor);
+      for (const colour of [...NOTE_LINES, EIGHTH_COLOUR]) {
+        expect(contrast(colour, floor), colour.toString(16)).toBeGreaterThan(
+          2.99,
+        );
         expect(
-          contrast(over(rgb(colour), 0.8, floor), ink),
+          contrast(over(colour, 0.8, floor), ink),
           colour.toString(16),
-        ).toBeGreaterThan(3);
+        ).toBeGreaterThan(4.5);
+      }
     },
   );
+  it("keeps the notes' rings apart", () => {
+    expect(new Set(NOTE_LINES).size).toBe(NOTE_COLOURS.length);
+  });
   it("lays the ink first, wider than the colour", () => {
     const drawn: number[][] = [];
     const g = {

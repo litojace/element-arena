@@ -5,6 +5,7 @@
  * for the battle's canvas.
  */
 import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
+import { clearOnFloor } from "../floor/floor-contrast";
 import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 
 const asNumber = (css: string) => Number.parseInt(css.slice(1), 16);
@@ -25,6 +26,8 @@ export const NOTE_TONES: readonly string[] = OCTAVE_NOTES.map(
   (n) => ELEMENT_TONES[RAID_BOSSES[n.keeper].element],
 );
 export const NOTE_COLOURS: readonly number[] = NOTE_TONES.map(asNumber);
+/** And as lines on the hall's floor, a dark one lighter so it reads there. */
+export const NOTE_LINES: readonly number[] = NOTE_COLOURS.map(clearOnFloor);
 /** `--el-nature` (ui/tokens.css). */
 export const EIGHTH_TONE = "#7fcf6a";
 export const EIGHTH_COLOUR = asNumber(EIGHTH_TONE);

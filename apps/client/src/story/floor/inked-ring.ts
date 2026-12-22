@@ -1,8 +1,6 @@
 /**
  * A ring on the floor that reads on any court: its colour on an edge of
- * ink. On the root court's paving a violet line alone stands 1.5:1 from
- * the stone; beside its ink every note's colour stands over 3:1
- * (tests/unit/inked-ring.test.ts).
+ * ink. (On the root court a dark colour is lifted first: floor-contrast.ts.)
  */
 import type Phaser from "phaser";
 

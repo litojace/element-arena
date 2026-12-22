@@ -6,7 +6,7 @@ import { inkedRing } from "../floor/inked-ring";
 import type Phaser from "phaser";
 import { noteSpot } from "../../../../../packages/shared/src/story/octave";
 import type { Fx } from "../../fx-engine";
-import { NOTE_COLOURS } from "./note-colours";
+import { NOTE_LINES } from "./note-colours";
 import { notePicture } from "./note-pictures";
 
 /** The spot's radius (world px). */
@@ -49,7 +49,7 @@ export function heldNote(fx: Fx, index: number, light: number) {
     return;
   }
   const { x, y } = noteSpot(index),
-    colour = NOTE_COLOURS[index],
+    colour = NOTE_LINES[index],
     r = HELD_NOTE;
   // A dark bed first: DO's brown would be lost on a sandstone floor.
   g.fillStyle(BED, 0.42 * Math.min(1, light / 0.5)).fillEllipse(

@@ -21,7 +21,7 @@ import { ramp } from "../fawnfare/step-line";
 import { inkedRing } from "../floor/inked-ring";
 import { HELD_NOTE } from "./held-note";
 import type { Spot } from "./keeper-table";
-import { NOTE_COLOURS } from "./note-colours";
+import { NOTE_LINES } from "./note-colours";
 import type { NoteMoment } from "./octave-timeline";
 import { drawRune } from "./rune-glyphs";
 
@@ -92,7 +92,7 @@ const meteor: Cue = (f) => {
   const { fx, note, told, moment, time } = f;
   const at = noteSpot(note),
     radius = OCTAVE.meteor.radius * octaveEase(told.misses).radius;
-  zone(f, at, radius, NOTE_COLOURS[note]);
+  zone(f, at, radius, NOTE_LINES[note]);
   const { lands } = OCTAVE.meteor;
   const near = clamp((moment.t + OCTAVE.see) / (lands + OCTAVE.see));
   if (moment.t < lands)
@@ -117,7 +117,7 @@ const BUBBLE = { radius: 96, up: 74 };
 /** RE: Tidelotl's bubble, a crack for each of your hits. */
 const bubble: Cue = (f) => {
   const { fx, note, told, moment, keeper, layerAt, clock, reduced } = f;
-  const colour = NOTE_COLOURS[note];
+  const colour = NOTE_LINES[note];
   const feet = keeper[0],
     x = feet.x,
     y = feet.y - BUBBLE.up;
@@ -172,7 +172,7 @@ const bubble: Cue = (f) => {
 const LANTERN = { from: 330, wide: 25 };
 const lanterns: Cue = (f) => {
   const { fx, note, told, moment, layerAt, reduced, clock } = f;
-  const colour = NOTE_COLOURS[note];
+  const colour = NOTE_LINES[note];
   const ease = octaveEase(told.misses);
   const falls = OCTAVE.lanterns.falls * ease.time;
   const u = clamp(moment.t / falls);
@@ -257,7 +257,7 @@ const runes: Cue = (f) => {
   const answer =
     moment.over === undefined ? 0 : ramp(moment.over / 0.15) * moment.shows;
   runePads().forEach((pad, i) => {
-    zone(f, pad, reach, NOTE_COLOURS[note]);
+    zone(f, pad, reach, NOTE_LINES[note]);
     if (i === told.pick)
       drawRune(fx.floorSolid, i, pad.x, pad.y, 24, Math.max(showing, answer));
   });
@@ -267,7 +267,7 @@ const runes: Cue = (f) => {
 const LIGHT = { from: 92, you: 22, lumoth: 30 };
 const light: Cue = (f) => {
   const { fx, note, told, moment, keeper, you, layerAt } = f;
-  const colour = NOTE_COLOURS[note];
+  const colour = NOTE_LINES[note];
   const at = noteSpot(note),
     radius = OCTAVE.light.radius * octaveEase(told.misses).radius;
   const { lumoth } = OCTAVE.light;
@@ -324,7 +324,7 @@ function beam(
 const GALE = { long: 330, wide: 150, streaks: 11 };
 const gale: Cue = (f) => {
   const { fx, note, told, moment, clock, reduced } = f;
-  const colour = NOTE_COLOURS[note];
+  const colour = NOTE_LINES[note];
   const at = noteSpot(note),
     radius = OCTAVE.gale.radius * octaveEase(told.misses).radius;
   zone(f, at, radius, colour);
@@ -388,7 +388,7 @@ function chevron(
 const RIBBON = { up: 56, bends: 9 };
 const ribbon: Cue = (f) => {
   const { fx, note, told, moment, keeper, clock, reduced, layerAt } = f;
-  const colour = NOTE_COLOURS[note];
+  const colour = NOTE_LINES[note];
   const at = noteSpot(note);
   const { full, within } = OCTAVE.ribbon;
   const near = within * octaveEase(told.misses).time;

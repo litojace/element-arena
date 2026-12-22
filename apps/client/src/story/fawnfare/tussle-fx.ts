@@ -22,7 +22,7 @@ import {
 import type { Fx } from "../../fx-engine";
 import { inkedRing } from "../floor/inked-ring";
 import type { BodyFrame } from "../bodies/body-drawing";
-import { EIGHTH_COLOUR, NOTE_COLOURS } from "../octave/note-colours";
+import { EIGHTH_COLOUR, NOTE_LINES } from "../octave/note-colours";
 import { lightHall } from "../octave/hall-light";
 import { HELD_NOTE, heldNote } from "../octave/held-note";
 import { noteName } from "../octave/note-words";
@@ -175,7 +175,7 @@ function noteRings(
   reduced: boolean,
 ) {
   const { rings, back } = TUSSLE_FX;
-  [...NOTE_COLOURS].forEach((colour, i) => {
+  [...NOTE_LINES].forEach((colour, i) => {
     const u = (age - i * rings.apart) / rings.seconds;
     const light = fade(u);
     if (light <= 0) return;
