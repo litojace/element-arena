@@ -51,6 +51,11 @@ const LOWER = soft(
 );
 const EYES = { upper: { x: 0.66, y: -0.38 }, lower: { x: 0.48, y: 0.42 } };
 
+/** Under this span (world pixels) every other point is enough to look round. */
+const TINY = 30;
+const halved = (shape: Pt[]) => shape.filter((_, i) => i % 2 === 0);
+const [SMALL_UPPER, SMALL_LOWER] = [halved(UPPER), halved(LOWER)];
+
 /** Puts a point of the right-hand wings in the world, for either side. */
 function placed(
   x: number,
@@ -148,13 +153,15 @@ export function mothWings(
 ) {
   if (alpha <= 0 || open <= 0) return;
   const deep = mixColour(look.wing, look.ink, 0.35),
-    pale = mixColour(look.wing, look.light, 0.6);
+    pale = mixColour(look.wing, look.light, 0.6),
+    tiny = span < TINY,
+    [lower, upper] = tiny ? [SMALL_LOWER, SMALL_UPPER] : [LOWER, UPPER];
   for (const side of [-1, 1]) {
     const place = placed(x, y, span, side * open, flat, turn),
       put = (p: Pt, k = 1) => place({ x: p.x * k, y: p.y * k });
     for (const [shape, eye] of [
-      [LOWER, EYES.lower],
-      [UPPER, EYES.upper],
+      [lower, EYES.lower],
+      [upper, EYES.upper],
     ] as const) {
       const edge = shape.map((p) => put(p));
       g.lineStyle(Math.max(2.4, span * 0.045), look.ink, alpha).strokePoints(
@@ -182,8 +189,8 @@ export function mothWings(
         }
       const root = put({ x: 0.04, y: 0 });
       g.lineStyle(Math.max(1, span * 0.016), deep, 0.8 * alpha);
-      for (const k of [2, Math.floor(shape.length * 0.42)]) {
-        const tip = put(shape[Math.floor(shape.length * 0.3) + k], 0.84);
+      for (const k of [0.36, 0.72]) {
+        const tip = put(shape[Math.floor(shape.length * k)], 0.84);
         g.lineBetween(root.x, root.y, tip.x, tip.y);
       }
       const e = put(eye),
@@ -198,6 +205,7 @@ export function mothWings(
           e.y,
           2 * r * k * Math.max(0.3, open),
           2 * r * k * flat,
+          tiny ? 10 : 32,
         );
       g.fillStyle(0xffffff, alpha).fillCircle(
         e.x - r * 0.18 * open,
