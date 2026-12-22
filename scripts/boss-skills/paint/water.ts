@@ -1,76 +1,134 @@
 import type { Sculpture } from "./sculptor";
 
-/** Tidelotl's own line, and the lagoon's water. */
-const INK: Sculpture["ink"] = [0.05, 0.29, 0.38, 0.8];
+/** Tidelotl's own line, thinner than the bodies': water has soft edges. */
+const INK: Sculpture["ink"] = [0.05, 0.29, 0.38, 0.72];
 
 const WATER = /* glsl */ `
-const vec3 ABYSS=vec3(.04,.30,.42),SEA=vec3(.12,.56,.68),SHALLOW=vec3(.42,.84,.89),FOAM=vec3(.95,1.,1.),PEARL=vec3(1.,.93,.95);
+const float TURN=6.28318;
+const vec3 ABYSS=vec3(.05,.33,.47),SEA=vec3(.13,.58,.71),SHALLOW=vec3(.45,.86,.91),FOAM=vec3(.95,1.,1.);
 /** Water with a body: dark where it is thick, bright where light comes through. */
 vec3 water(vec3 n,vec3 v,float thin,float streak){
  float rim=pow(1.-abs(dot(n,-v)),2.),l=clamp(dot(n,LIGHT)*.5+.5,0.,1.);
- float s=steps(clamp(l*.62+thin*.34+streak*.22-.06,0.,.999),4.);
+ float s=steps(clamp(l*.55+thin*.42+streak*.2-.04,0.,.999),4.);
  vec3 c=s<.5?mix(ABYSS,SEA,s*2.):mix(SEA,SHALLOW,s*2.-1.);
- c=mix(c,FOAM,smoothstep(.35,.8,rim)*.55);
- float spec=pow(max(dot(reflect(v,n),LIGHT),0.),26.);
- return mix(c,vec3(1.),smoothstep(.45,.6,spec)*.95);}
+ c=mix(c,FOAM,smoothstep(.4,.85,rim)*.5);
+ float spec=pow(max(dot(reflect(v,n),LIGHT),0.),22.);
+ return mix(c,vec3(1.),smoothstep(.4,.55,spec)*.95);}
+vec3 foam(vec3 n){float l=steps(clamp(dot(n,LIGHT)*.5+.55,0.,.999),3.);return mix(SHALLOW*.94,FOAM,l);}
+/** Which finger of a ring of \`n\` this turn is in, and how far from its middle. */
+vec2 finger(float a,float n){float k=a/TURN*n,i=floor(k);return vec2(mod(i,n),k-i-.5);}
 `;
-const TURN = "6.28318";
+
+/** One life of a splash: the far half (seed < 0), then the near half. */
+const halves = (times: number[]) =>
+  [-1, 1].flatMap((half) => times.map((t) => ({ t, seed: half })));
 
 /**
- * The crown of water a big body throws up as it bursts out: uT is its life,
- * the far half first (seed < 0), then the near half, so the body stands inside.
+ * The crown of water a big body throws up as it bursts out: uT is its life.
+ * In two halves, so the body stands inside it.
  */
 export const crown: Sculpture = {
   name: "crown",
-  width: 340,
+  width: 330,
   height: 330,
-  ax: 170,
-  ay: 205,
+  ax: 165,
+  ay: 226,
   ink: INK,
-  inkWidth: 1.4,
-  frames: [-1, 1].flatMap((half) =>
-    [0.06, 0.16, 0.28, 0.42, 0.58, 0.76].map((t) => ({ t, seed: half })),
-  ),
+  inkWidth: 1.1,
+  frames: halves([0.07, 0.17, 0.3, 0.45, 0.62, 0.8]),
   form: `${WATER}
-float lobe(float a){float n=15.,k=a/${TURN}*n,i=floor(k),f=fract(k)-.5;
- float big=h31(vec3(mod(i,n),3.,1.));
- return (.35+.65*big)*exp(-f*f*(16.-8.*big));}
-float R(){return mix(44.,96.,1.-pow(1.-uT,2.2));}
-float H(){return 178.*sin(min(1.,uT*1.55+.12)*3.14159*.62+.0)*(1.-smoothstep(.5,1.,uT)*.75);}
+const float N=11.;
+float big(float i){return h31(vec3(i,3.,1.));}
+float R(){return mix(46.,92.,1.-pow(1.-uT,2.4));}
+float H(){float u=min(1.,uT/.42);return 158.*(1.-pow(1.-u,2.))*(1.-.62*smoothstep(.42,1.,uT))+8.;}
+/** Where the sheet stands at height k (0 foot, 1 rim), curling out near its rim. */
+float lean(float k){return R()+(16.+34.*uT)*k*k+(10.+22.*uT)*pow(k,5.);}
 float map(vec3 p){
- float r=length(p.xy),a=atan(p.y,p.x)+3.14159;
- float h=H(),z=p.z,lb=lobe(a),top=h*(.34+.66*lb);
- float k=clamp(z/max(h,1.),0.,1.2);
- float wob=(noise(vec3(cos(a)*3.,sin(a)*3.,z*.016-uT*3.))-.5)*9.*k;
- float lean=R()+pow(k,1.7)*(38.+34.*uT)+wob;
- float body=mix(8.,3.6,k)+2.4*lb*k;
- float ripples=sin(a*46.+noise(vec3(a*6.,z*.03,2.))*5.)*1.1*k;
- float sheet=abs(r-lean)-body-ripples*.5;
- sheet=smax(sheet*.8,z-top,7.);
- // Late on it tears: holes grow from its thin parts.
- float hole=noise(vec3(cos(a)*7.,sin(a)*7.,z*.05))-.78+uT*.42*smoothstep(.0,.6,k);
- if(uT>.35)sheet=smax(sheet,hole*22.*smoothstep(.35,.8,uT),5.);
- gId=1.;float d=sheet;
- // Beads on its points, and drops thrown clear.
- float n=15.;for(int o=-1;o<=1;o++){float i=floor(a/${TURN}*n)+float(o),ii=mod(i,n),big=h31(vec3(ii,3.,1.)),aa=(i+.5)/n*${TURN}-3.14159;
-  float zt=h*(.34+.66*(.35+.65*big)),kt=zt/max(h,1.),rr=R()+pow(kt,1.7)*(38.+34.*uT);
-  vec3 c=vec3(cos(aa)*rr,sin(aa)*rr,zt);
-  d=smin(d,length(p-c)-(4.5+5.*big)*(1.-uT*.35),7.);
-  float fly=uT*(60.+70.*h31(vec3(ii,7.,2.)));
-  vec3 e=c+vec3(cos(aa)*fly*.75,sin(aa)*fly*.75,(28.+46.*h31(vec3(ii,9.,2.)))*sin(uT*3.6));
-  float dd=length((p-e)*vec3(1.,1.,.8))-(2.+4.4*h31(vec3(ii,5.,2.)))*(1.-uT*.4);
-  if(dd<d){d=dd;}}
- // Churned foam round its foot.
- vec3 q=vec3(r-R()-6.*uT,0.,z-3.);
- float foam=length(q*vec3(1.,1.,1.25))-(9.+9.*noise(vec3(cos(a)*7.,sin(a)*7.,uT*5.))+4.*uT);
- if(foam<d){d=foam;gId=2.;}
- return max(max(d,-z),uSeed>0.?-p.y:p.y);}
+ float r=length(p.xy),a=atan(p.y,p.x)+3.14159,h=H();
+ vec2 f=finger(a,N);float b=big(f.x);
+ float lobe=(.45+.55*b)*exp(-f.y*f.y*(11.-5.*b));
+ float top=h*(.42+.58*lobe),k=clamp(p.z/h,0.,1.15);
+ vec3 c=vec3(cos(a),sin(a),0.);
+ float wob=(noise(vec3(c.xy*2.6,p.z*.014-uT*3.))-.5)*12.*k;
+ // Thick in its fingers, thin between them.
+ float body=mix(10.,3.2,k)+5.5*lobe*k;
+ float d=abs(r-lean(k)-wob)-body-sin(a*N*4.+noise(vec3(c.xy*5.,p.z*.02))*4.)*.7*k;
+ d=smax(d*.78,p.z-top,9.);
+ // It tears as it falls: holes open between the fingers.
+ float tear=noise(vec3(c.xy*5.,p.z*.035+uT*2.))-.86+.5*smoothstep(.3,.95,uT)*smoothstep(.12,.5,k);
+ if(uT>.3)d=smax(d,tear*26.,6.);
+ gId=1.;
+ for(int o=-1;o<=1;o++){float i=floor(a/TURN*N)+float(o),ii=mod(i,N),bb=big(ii),aa=(i+.5)/N*TURN-3.14159;
+  float zt=h*(.42+.58*(.45+.55*bb)),kt=zt/h;vec2 way=vec2(cos(aa),sin(aa));
+  // A fat drop swelling on each finger's end.
+  vec3 q=p-vec3(way*lean(kt),zt-2.);
+  float swell=(5.+6.*bb)*(1.-.45*smoothstep(.5,1.,uT));
+  d=smin(d,length(q)-swell,10.);
+  // And those that broke loose.
+  for(int j=0;j<2;j++){float w=h31(vec3(ii,7.+float(j),2.)),fly=uT*(46.+66.*w)*(1.+float(j)*.5);
+   vec3 e=p-vec3(way*(lean(kt)+fly)+vec2(-way.y,way.x)*(w-.5)*26.,zt*(1.-.5*uT)+(22.+40.*w)*sin(uT*3.3));
+   d=min(d,length(e*vec3(1.,1.,.86))-(2.2+3.6*h31(vec3(ii,5.+float(j),2.)))*(1.-.4*uT));}}
+ // Churned foam where it leaves the floor.
+ float puff=noise(vec3(c.xy*5.5,uT*4.));
+ float s=length(vec2(r-R()-5.*uT,(p.z-2.)*1.2))-(7.+11.*puff+5.*uT)*(1.-.35*uT);
+ if(s<d){d=s;gId=2.;}
+ return max(max(d,-p.z),uSeed>0.?-p.y:p.y);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- float a=atan(p.y,p.x)+3.14159,h=H(),k=clamp(p.z/max(h,1.),0.,1.);
- if(id>1.5){float l=steps(clamp(dot(n,LIGHT)*.5+.55,0.,.999),3.);return vec4(mix(SHALLOW*.92,FOAM,l),1.);}
- float streak=noise(vec3(cos(a)*16.,sin(a)*16.,p.z*.02-uT*4.))-.5;
- vec3 c=water(n,v,k,streak*1.6);
- float lip=smoothstep(.0,.12,k-(.34+.66*lobe(a))+.14);
- c=mix(c,FOAM,max(lip*.85,smoothstep(.16,.24,streak)*.5*k));
- return vec4(c,mix(.96,.8,k));}`,
+ if(id>1.5)return vec4(foam(n),1.);
+ float a=atan(p.y,p.x)+3.14159,k=clamp(p.z/H(),0.,1.);
+ float streak=noise(vec3(cos(a)*11.,sin(a)*11.,p.z*.016-uT*4.))-.5;
+ vec3 c=water(n,v,k,streak*1.5);
+ c=mix(c,FOAM,smoothstep(.17,.25,streak)*.55*smoothstep(.1,.6,k));
+ return vec4(c,mix(1.,.86,k));}`,
+};
+
+/**
+ * A single column of water with something inside it: it climbs, opens at the
+ * top and comes down outward. Two halves, like the crown.
+ */
+export const column: Sculpture = {
+  name: "column",
+  width: 300,
+  height: 400,
+  ax: 150,
+  ay: 320,
+  ink: INK,
+  inkWidth: 1.1,
+  frames: halves([0.08, 0.2, 0.34, 0.5, 0.66, 0.84]),
+  form: `${WATER}
+float H(){float u=min(1.,uT/.36);return 262.*(1.-pow(1.-u,2.2))*(1.-.5*smoothstep(.5,1.,uT))+14.;}
+/** How far the top has opened. */
+float open(){return smoothstep(.22,.8,uT);}
+float R(float k){float o=open();return 50.+16.*pow(1.-k,3.)-10.*sin(k*3.14159)*(1.-o)+o*(12.*k+64.*pow(k,3.5));}
+float map(vec3 p){
+ float r=length(p.xy),a=atan(p.y,p.x)+3.14159,h=H(),o=open();
+ vec2 f=finger(a,9.);float b=h31(vec3(f.x,4.,2.));
+ float lobe=(.3+.7*b)*exp(-f.y*f.y*9.);
+ vec3 c=vec3(cos(a),sin(a),0.);
+ // The rim curls over and hangs, longer where it is heavier.
+ float k=clamp(p.z/h,0.,1.12);
+ float twist=sin(a*7.+p.z*.03-uT*9.)*2.6+(noise(vec3(c.xy*3.,p.z*.018-uT*5.))-.5)*13.;
+ float d=abs(r-R(k)-twist*(.3+k))-mix(11.,4.5,k)-4.*lobe*k;
+ d=smax(d*.72,p.z-h*(.74+.26*lobe),10.);
+ vec2 edge=vec2(r-R(1.)-10.*o,p.z-h*(.8-.1*o));
+ float hang=length(vec2(edge.x,max(abs(edge.y+20.*o*(.5+b))-24.*o*(.4+b),0.)))-(8.+6.*lobe)*(.5+.5*o);
+ d=smin(d,hang*.8,12.);
+ float tear=noise(vec3(c.xy*4.5,p.z*.03-uT*3.))-.88+.52*smoothstep(.45,1.,uT);
+ if(uT>.4)d=smax(d,tear*26.,6.);
+ gId=1.;
+ for(int i=-1;i<=1;i++){float g=floor(a/TURN*9.)+float(i),ii=mod(g,9.),w=h31(vec3(ii,6.,1.)),aa=(g+.5)/9.*TURN-3.14159;
+  vec2 way=vec2(cos(aa),sin(aa));
+  vec3 e=p-vec3(way*(R(1.)+uT*(20.+58.*w)),h*(.95-.6*uT*uT)+(14.+44.*w)*sin(uT*3.2));
+  d=min(d,length(e*vec3(1.,1.,.84))-(2.6+4.4*w)*(1.-.4*uT));}
+ float puff=noise(vec3(c.xy*5.,uT*4.));
+ float s=length(vec2(r-66.-20.*uT,(p.z-2.)*1.1))-(9.+13.*puff+7.*uT)*(1.-.3*uT);
+ if(s<d){d=s;gId=2.;}
+ return max(max(d,-p.z),uSeed>0.?-p.y:p.y);}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ if(id>1.5)return vec4(foam(n),1.);
+ float a=atan(p.y,p.x)+3.14159,k=clamp(p.z/H(),0.,1.);
+ float streak=noise(vec3(cos(a)*9.,sin(a)*9.,p.z*.013-uT*5.))-.5;
+ vec3 c=water(n,v,k*.9,streak*1.6);
+ c=mix(c,FOAM,smoothstep(.15,.23,streak)*.6+smoothstep(.8,1.,k)*.35);
+ return vec4(c,mix(1.,.84,k));}`,
 };

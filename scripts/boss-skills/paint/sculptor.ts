@@ -20,7 +20,7 @@ export interface Sculpture {
   form: string;
   /** One picture for each: `uT` (its moment, 0 to 1) and `uSeed`. */
   frames: { t: number; seed: number }[];
-  /** The outline's colour and width (world px; 0: none). */
+  /** The outline's color and width (world px; 0: none). */
   ink: [number, number, number, number];
   inkWidth: number;
 }
