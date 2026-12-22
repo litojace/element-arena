@@ -33,7 +33,6 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Which id plays which scene                    | `skins/signature/index.ts`         |
 | Shared tools (stage, solid shapes, cut stars) | `skins/signature/shapes.ts`        |
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
-| Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
 
 Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
@@ -70,4 +69,3 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps        |
 | Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater       |
 | Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor    |
-| Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings |
