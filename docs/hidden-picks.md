@@ -165,11 +165,24 @@ battle, on the briefing, in the picker and on the Lobby's party stage
     style once the story has introduced a champion, with the champions met
     so far; while story mode is off nobody has met any, so there is no
     Comic style. A locked portrait says how many hearts are missing.
-  - **Drawn by the game** (`apps/client/src/story/friend-portraits/`, one
-    row a champion in `friend-faces.ts`). After changing one, or a
-    champion's own look: `npx playwright test --config
-scripts/friend-portraits/playwright.config.ts`, look at each at 28 px
-    and at 3x, and commit the pictures.
+  - **Drawn by the game** (`apps/client/src/story/friend-portraits/`): the
+    champion's live rig, with a pose, a face and a prop from its row in
+    `friend-faces.ts`. One command repaints all 18; look at each at 28 px
+    and at 3x, then commit the pictures:
+
+    ```bash
+    npx playwright test --config scripts/friend-portraits/playwright.config.ts
+    ```
+
+  - **When a champion's body is redesigned** (all 18 are, for version 2.0),
+    the command is not enough: colours follow the rig, but each row is
+    fitted by hand to the body it was drawn for. Go through its row: the
+    mouth and marks it hides (`hide`, by their exact path: the painter stops
+    and names one it can't find), where its eyes, mouth and cheeks sit, how
+    each arm turns, where the prop meets the paw, and which ears or horns
+    shrink to stay in the circle. Mossloth's arm, Coilemur's tail,
+    Duskveil's staff and Lumoth's antennae are drawn by hand for the
+    portrait: draw them again to match.
   - Tests: `tests/integration/player-avatars.test.ts` (the lock),
     `tests/visual/friend-avatars.spec.ts` (the picker, six languages).
 - **Choosing:** the player card's **Avatar** tab shows one style at a
