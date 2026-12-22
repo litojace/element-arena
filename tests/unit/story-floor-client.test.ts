@@ -186,13 +186,14 @@ describe("Fawnfare's coat turning", () => {
 });
 
 describe("the notes' colours", () => {
-  it("are their Keepers' own, and the eighth's is Nature's token", () => {
-    OCTAVE_NOTES.forEach(({ name, keeper }, i) => {
-      const { color } = RAID_BOSSES[keeper];
-      expect(noteTone(i), name).toBe(color);
-      expect(NOTE_COLOURS[i], name).toBe(Number.parseInt(color.slice(1), 16));
-    });
+  it("are their Keepers' elements' tokens, and the eighth's is Nature's", () => {
     const css = readFileSync("apps/client/src/ui/tokens.css", "utf8");
+    OCTAVE_NOTES.forEach(({ name, keeper }, i) => {
+      const element = RAID_BOSSES[keeper].element.toLowerCase(),
+        tone = noteTone(i);
+      expect(css, name).toContain(`--el-${element}: ${tone};`);
+      expect(NOTE_COLOURS[i], name).toBe(Number.parseInt(tone.slice(1), 16));
+    });
     expect(css).toContain(`--el-nature: ${noteTone(OCTAVE_NOTES.length)};`);
     expect(EIGHTH_COLOUR).toBe(0x7fcf6a);
   });

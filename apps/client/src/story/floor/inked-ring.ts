@@ -1,13 +1,13 @@
 /**
  * A ring on the floor that reads on any court: its colour on an edge of
  * ink. On the root court's paving a violet line alone stands 1.5:1 from
- * the stone; beside its ink every note's colour stands over 3.7:1
+ * the stone; beside its ink every note's colour stands over 3:1
  * (tests/unit/inked-ring.test.ts).
  */
 import type Phaser from "phaser";
 
 /** The ink, how far it shows past the colour (px), and how dark it is. */
-export const RING_INK = { colour: 0x1c1712, past: 1.5, alpha: 0.7 };
+export const RING_INK = { colour: 0x1c1712, past: 1.5, alpha: 0.85 };
 /** Points round a ring: with Phaser's 32 a wide one shows its corners. */
 const POINTS = { small: 32, wide: 96, from: 90 };
 
