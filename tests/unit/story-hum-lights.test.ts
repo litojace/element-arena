@@ -1,0 +1,53 @@
+/** The seven Keepers' lights, first in every "Previously" (hum-so-far.ts). */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  RAID_BOSSES,
+  RAID_BOSS_ORDER,
+} from "../../packages/shared/src/raid-roster";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import {
+  KEEPER_LIGHTS,
+  lightBox,
+} from "../../apps/client/src/story/comic/scenery/hum-lights";
+import { LIGHT_COLOURS } from "../../apps/client/src/story/comic/scenery/paint/hum-lights";
+
+const TOKENS = readFileSync("apps/client/src/ui/tokens.css", "utf8");
+
+describe("the Keepers' lights", () => {
+  it("burn in their Keepers' elements, in the order of the story", () => {
+    expect(RAID_BOSS_ORDER).toHaveLength(KEEPER_LIGHTS);
+    expect(LIGHT_COLOURS.map(([element]) => element)).toEqual(
+      RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id].element.toLowerCase()),
+    );
+    STORY_CHAPTERS.forEach((chapter, i) =>
+      expect(chapter.keeper).toBe(RAID_BOSS_ORDER[i]),
+    );
+  });
+
+  it("take their colours from the element tokens", () => {
+    for (const [element, colour] of LIGHT_COLOURS)
+      expect(TOKENS).toContain(`--el-${element}: ${colour};`);
+  });
+
+  it("hang side by side, so the thread runs through all seven unbroken", () => {
+    for (let i = 1; i < KEEPER_LIGHTS; i++) {
+      const before = lightBox(i - 1);
+      expect(lightBox(i).x).toBeCloseTo(before.x + before.w);
+    }
+  });
+
+  it("are lit for the chapters behind you, and no more", () => {
+    const pages = COMICS.flatMap((comic) =>
+      comic.pages
+        .filter((p) => p.id === "hum-so-far")
+        .map((p) => [comic.id, p.panels[0].backdrop] as const),
+    );
+    expect(pages.length).toBeGreaterThan(0);
+    for (const [id, backdrop] of pages) {
+      const chapter = Number(/^ch(\d)\./.exec(id)?.[1]);
+      expect(backdrop, id).toBe(`hum-${chapter - 1}`);
+    }
+  });
+});

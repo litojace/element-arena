@@ -43,7 +43,7 @@ const YARD_SKY: ScenePiece[] = [{ picture: "gardens-yard-far" }];
 const GATE_SKY: ScenePiece[] = [
   {
     picture: "gardens-yard-far",
-    box: { x: -1130, y: -70, w: 4860, h: 1215 },
+    box: { x: -1916, y: -37, w: 5600, h: 1400 },
   },
 ];
 

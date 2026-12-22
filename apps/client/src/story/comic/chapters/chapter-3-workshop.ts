@@ -111,7 +111,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 77, bottom: 14, height: 45 },
+              spot: { x: 77, bottom: 17, height: 44 },
             },
           ],
           cues: [
@@ -146,54 +146,61 @@ export const CHAPTER_3_BACK_ON: Comic = {
       id: "a-little-crooked",
       panels: [
         {
+          // Down off the wall it comes.
           backdrop: "gardens-workshop",
-          width: 1,
-          ms: 4000,
+          width: 0.42,
+          ms: 1800,
           actors: [
             {
               ...onTheWall,
               facing: "down",
-              legs: [{ at: 600, ms: 900, to: { x: 6, up: -20 } }],
-              leaves: { at: 1100, ms: 400 },
-              spot: { x: 40, bottom: 30, height: 47 },
+              legs: [{ at: 500, ms: 900, to: { x: 14, up: -26 } }],
+              leaves: { at: 1100, ms: 300 },
+              spot: { x: 34, bottom: 32, height: 44 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "down",
               noShadow: true,
-              leaves: { at: 1700, ms: 100 },
-              spot: { x: 50, bottom: 12, height: 47 },
+              tag: true,
+              spot: { x: 62, bottom: 14, height: 46 },
             },
+          ],
+          cues: [
+            { at: 500, cue: "whoosh", volume: 0.7 },
+            { at: 1300, cue: "wetPop", volume: 0.7 },
+          ],
+        },
+        {
+          // Under your feet, leaning its own way.
+          backdrop: "gardens-workshop",
+          width: 0.58,
+          ms: 3000,
+          actors: [
             {
               who: "you",
               pose: "idle",
               facing: "down",
-              tag: true,
               lamp: 72,
-              comes: { at: 1250, ms: 400 },
-              spot: { x: 50, bottom: 12, height: 47 },
+              spot: { x: 30, bottom: 16, height: 48 },
             },
             {
               who: "shadopus",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 78, bottom: 8, height: 42 },
+              spot: { x: 74, bottom: 9, height: 44 },
             },
-          ],
-          cues: [
-            { at: 600, cue: "whoosh", volume: 0.7 },
-            { at: 1500, cue: "wetPop", volume: 0.7 },
           ],
           bubbles: [
             {
               who: "shadopus",
               line: "story.ch3.workshop.backOn",
-              left: 58,
-              right: 3,
-              top: 8,
-              at: 1900,
+              left: 24,
+              right: 4,
+              top: 5,
+              at: 400,
             },
           ],
         },

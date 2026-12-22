@@ -51,7 +51,7 @@ export const CHAPTER_3_GATE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 13, bottom: 10, height: 33 },
+              spot: { x: 13, bottom: 14, height: 32 },
             },
             {
               who: "shadopus",
@@ -67,7 +67,7 @@ export const CHAPTER_3_GATE: Comic = {
               line: "story.ch3.gate.isScary",
               left: 3,
               right: 60,
-              top: 8,
+              top: 18,
               at: 1300,
             },
           ],
@@ -158,7 +158,7 @@ export const CHAPTER_3_GATE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 19, bottom: 19, height: 37 },
+              spot: { x: 19, bottom: 21, height: 36 },
             },
           ],
           cues: [

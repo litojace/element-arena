@@ -24,7 +24,7 @@ function humWith(tuned: number): Backdrop {
   return {
     layers: { far: [{ picture: "hum-sky" }], mid: lights.flat() },
     ground: "none",
-    light: "night",
+    darkSky: true,
   };
 }
 

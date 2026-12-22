@@ -54,6 +54,22 @@ const DULL: RGB = hex("#5d5786"),
   SILK: RGB = hex("#f6eeda");
 /** A bead's radius. */
 const R = 47;
+/** How much larger the finished lights are than they are drawn here. */
+const LARGER = 1.22;
+
+/** Paints a bead about its middle, `LARGER`. */
+function bead(
+  c: Ctx,
+  i: number,
+  paint: (c: Ctx, x: number, y: number, i: number) => void,
+) {
+  const { x, y } = lightAt(i);
+  c.save();
+  c.translate(x, y);
+  c.scale(LARGER, LARGER);
+  paint(c, 0, 0, i);
+  c.restore();
+}
 
 /** The thread through one box: `off(t)` px from its line, t from 0 to 1. */
 function thread(
@@ -91,7 +107,7 @@ function sky(c: Ctx) {
     [last.x + last.w, w],
   ]) {
     thread(c, x0, x1, () => 0);
-    rod(c, 5, css(DULL, 0.75));
+    rod(c, 6, css(DULL, 0.75));
   }
 }
 
@@ -107,8 +123,7 @@ function caps(c: Ctx, x: number, y: number, col: RGB) {
 }
 
 function dull(c: Ctx, i: number) {
-  const { x, y } = lightAt(i),
-    { x: x0, w } = lightBox(i);
+  const { x: x0, w } = lightBox(i);
   // Kinked, worst at the bead, and joined to its neighbours at the edges.
   thread(
     c,
@@ -124,7 +139,12 @@ function dull(c: Ctx, i: number) {
     },
     14,
   );
-  rod(c, 5, css(DULL, 0.85));
+  rod(c, 6, css(DULL, 0.85));
+  bead(c, i, dullGlass);
+}
+
+/** Nobody home: a wick with no flame, a crack across the glass. */
+function dullGlass(c: Ctx, x: number, y: number, i: number) {
   const glass = c.createRadialGradient(x - 16, y - 18, 4, x, y, R);
   glass.addColorStop(0, css(mix(DULL, GARDEN.cloudLit, 0.35)));
   glass.addColorStop(0.55, css(DULL));
@@ -134,7 +154,6 @@ function dull(c: Ctx, i: number) {
   c.fillStyle = glass;
   c.fill();
   ink(c, 3, 0.85);
-  // Nobody home: a wick with no flame, a crack across the glass.
   c.beginPath();
   c.moveTo(x, y + 26);
   c.quadraticCurveTo(x + 5, y + 14, x - 2, y + 5);
@@ -174,18 +193,31 @@ function ray(c: Ctx, x: number, y: number, a: number, len: number, col: RGB) {
 }
 
 function tuned(c: Ctx, i: number) {
-  const { x, y } = lightAt(i),
-    { x: x0, w } = lightBox(i),
-    col = hex(LIGHT_COLOURS[i][1]);
-  bloom(c, x, y, 122, 122, col, 0.3);
-  bloom(c, x, y, 94, 94, col, 0.32);
-  bloom(c, x, y, 72, 72, mix(col, SILK, 0.4), 0.45);
+  const { x: x0, w } = lightBox(i),
+    col = colourOf(i);
+  bead(c, i, glow);
   const wave = (t: number) =>
     Math.sin(t * Math.PI * 4) * 11 * Math.sin(t * Math.PI);
   thread(c, x0, x0 + w, wave);
-  rod(c, 9, css(col, 0.45));
+  rod(c, 11, css(col, 0.45));
   thread(c, x0, x0 + w, wave);
-  rod(c, 5, css(mix(col, SILK, 0.78)));
+  rod(c, 6, css(mix(col, SILK, 0.78)));
+  bead(c, i, burning);
+}
+
+const colourOf = (i: number) => hex(LIGHT_COLOURS[i][1]);
+
+/** Its element's light on the night round it. */
+function glow(c: Ctx, x: number, y: number, i: number) {
+  const col = colourOf(i);
+  bloom(c, x, y, 120, 120, col, 0.34);
+  bloom(c, x, y, 94, 94, col, 0.36);
+  bloom(c, x, y, 72, 72, mix(col, SILK, 0.4), 0.45);
+}
+
+/** Its rays, its glass, the flame in it, and sparks off it. */
+function burning(c: Ctx, x: number, y: number, i: number) {
+  const col = colourOf(i);
   for (let k = 0; k < 8; k++)
     ray(c, x, y, (k * Math.PI) / 4 + Math.PI / 8, k % 2 ? 44 : 64, col);
   const glass = c.createRadialGradient(x, y + 6, 3, x, y, R);

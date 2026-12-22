@@ -10,13 +10,13 @@ import { FRAME } from "./vale-frame";
 export const KEEPER_LIGHTS = 7;
 
 /** Between two lights; each one's picture is this wide, edge to edge. */
-const APART = 246,
-  TALL = 330;
+const APART = 296,
+  TALL = 400;
 
 /** The thread's height at `x`: up a step a light, as a scale goes. */
 export const threadAt = (x: number) => {
   const t = (x - FRAME.w / 2) / (APART * 3);
-  return 632 - t * 62 - (1 - t * t) * 12;
+  return 590 - t * 70 - (1 - t * t) * 14;
 };
 
 /** Light `i`'s middle, 0 for chapter 1's Keeper. */

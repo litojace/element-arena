@@ -34,21 +34,21 @@ const oldPlum: ComicActor = {
   spot: { x: 70, bottom: 19, height: 29 },
 };
 
-/** T5's two Echoes in the doorway, singing: off key, and at the same time. */
+/** T5's two Echoes, just inside the door, singing: off key, and at the same time. */
 const singers: ComicActor[] = [
   {
     who: "shadopus",
     pose: "victory",
     facing: "left",
     echo: true,
-    spot: { x: 78.5, bottom: 26, height: 25 },
+    spot: { x: 83, bottom: 19, height: 36 },
   },
   {
     who: "duskveil",
     pose: "victory",
     facing: "left",
     echo: true,
-    spot: { x: 84.5, bottom: 26, height: 25 },
+    spot: { x: 93, bottom: 17, height: 38 },
   },
 ];
 
@@ -140,7 +140,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             {
               picture: "gardens-table",
               front: true,
-              spot: { x: 38, bottom: -6, height: 42 },
+              spot: { x: 38, bottom: -12, height: 38 },
             },
           ],
           actors: [
@@ -148,7 +148,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               who: "wickLit",
               pose: "idle",
               facing: "down",
-              spot: { x: 38, bottom: 17, height: 52 },
+              spot: { x: 38, bottom: 15, height: 52 },
             },
             {
               who: "duskveil",
@@ -169,7 +169,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               line: "story.ch3.wick.lostOnes",
               left: 6,
               right: 40,
-              top: 4,
+              top: 2,
               at: 600,
             },
             {
@@ -214,7 +214,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               who: "duskveil",
               pose: "idle",
               facing: "right",
-              spot: { x: 20, bottom: 5, height: 47 },
+              spot: { x: 20, bottom: 4, height: 43 },
             },
           ],
           cues: [
@@ -243,7 +243,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               line: "story.ch3.teahouse.which",
               left: 3,
               right: 66,
-              top: 27,
+              top: 32,
               at: 3500,
             },
           ],
@@ -251,16 +251,16 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
       ],
     },
     {
-      // The same table: singing in the doorway, and every cup jumps to it.
+      // The same table: singing at the door, and every cup jumps to it.
       id: "hush",
       panels: [
         {
           backdrop: "gardens-teahouse",
           width: 1,
-          ms: 5600,
+          ms: 4600,
           camera: {
             from: { x: 0, y: 0, zoom: 1 },
-            to: { x: -6, y: 0, zoom: 1.14 },
+            to: { x: 0, y: 0, zoom: 1.05 },
             ms: 4000,
           },
           props: tables(300),
@@ -278,8 +278,8 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           sounds: [
             {
               text: "LA LAAA",
-              x: 77,
-              bottom: 57,
+              x: 76,
+              bottom: 60,
               tilt: 7,
               size: "loud",
               tinted: true,
@@ -308,13 +308,34 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               top: 13,
               at: 2100,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Close: across its table, very softly.
+      id: "quietly",
+      panels: [
+        {
+          backdrop: "gardens-teahouse",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 2, y: -2, zoom: 1.24 },
+            to: { x: 2, y: -2, zoom: 1.3 },
+            ms: 3000,
+          },
+          props: tables(200),
+          actors: [...singers, { ...mystowl, mood: "focus" }, oldPlum],
+          cues: [{ at: 200, cue: "cup", volume: 0.8 }],
+          bubbles: [
             {
               who: "mystowl",
               line: "story.ch3.teahouse.askThem",
-              left: 8,
-              right: 54,
-              top: 29,
-              at: 3900,
+              left: 20,
+              right: 30,
+              top: 3,
+              at: 500,
             },
           ],
         },
@@ -369,7 +390,7 @@ export const CHAPTER_3_HINT: Comic = {
               line: "story.ch3.teahouse.hint",
               left: 22,
               right: 22,
-              top: 9,
+              top: 3,
               at: 700,
             },
           ],

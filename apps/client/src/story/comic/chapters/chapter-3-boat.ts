@@ -41,6 +41,14 @@ const web = {
   picture: "gardens-web",
   spot: { x: 27, bottom: 22, height: 14 },
 };
+/** Shadopus in the boat, where its other oar was. */
+const shadopus = {
+  who: "shadopus",
+  pose: "sit",
+  facing: "right",
+  noShadow: true,
+  spot: { x: 16, bottom: 10, height: 21 },
+} satisfies ComicActor;
 /** The other one, for as long as anybody took it for an oar. */
 const OTHER = { x: 16.5, bottom: 6, height: 33 };
 const TURNS = { at: 700, over: 500 };
@@ -123,13 +131,9 @@ export const CHAPTER_3_BOAT: Comic = {
           ],
           actors: [
             {
-              who: "shadopus",
-              pose: "sit",
-              facing: "right",
+              ...shadopus,
               mood: "happy",
-              noShadow: true,
               comes: { at: TURNS.at, ms: TURNS.over },
-              spot: { x: 16, bottom: 10, height: 21 },
             },
             {
               ...tidefin,
@@ -164,6 +168,7 @@ export const CHAPTER_3_BOAT: Comic = {
           ms: 4600,
           props: [...boat, oar, web],
           actors: [
+            shadopus,
             { ...tidefin, facing: "right" },
             {
               who: "duskveil",
@@ -175,7 +180,6 @@ export const CHAPTER_3_BOAT: Comic = {
               who: "you",
               pose: "idle",
               facing: "left",
-              tag: true,
               spot: { x: 52, bottom: 14, height: 24 },
             },
           ],

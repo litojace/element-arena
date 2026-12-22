@@ -99,14 +99,14 @@ export const CHAPTER_3_MAZE: Comic = {
               facing: "right",
               mood: "focus",
               moods: [{ at: 3000, mood: "happy" }],
-              spot: { x: 26, bottom: 6, height: 52 },
+              spot: { x: 26, bottom: 5, height: 46 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 62, bottom: 12, height: 50 },
+              spot: { x: 62, bottom: 14, height: 48 },
             },
             {
               who: "duskveil",

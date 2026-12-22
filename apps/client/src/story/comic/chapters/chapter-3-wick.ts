@@ -73,7 +73,7 @@ export const CHAPTER_3_WICK: Comic = {
           ms: 4800,
           camera: {
             from: { x: 0, y: 0, zoom: 1 },
-            to: { x: -5, y: -1, zoom: 1.14 },
+            to: { x: 0, y: -1, zoom: 1.07 },
             ms: 4200,
           },
           actors: [
@@ -95,7 +95,7 @@ export const CHAPTER_3_WICK: Comic = {
               noShadow: true,
               begins: { x: 12 },
               legs: [{ at: 1500, ms: 3000, to: { x: 0 } }],
-              spot: { x: 79, bottom: 25, height: 20 },
+              spot: { x: 74, bottom: 25, height: 21 },
             },
             {
               who: "mystowl",
@@ -105,19 +105,19 @@ export const CHAPTER_3_WICK: Comic = {
               noShadow: true,
               begins: { x: 9, up: 8 },
               legs: [{ at: 1900, ms: 2900, to: { x: 0, up: 0 } }],
-              spot: { x: 90, bottom: 30, height: 22 },
+              spot: { x: 86, bottom: 28, height: 23 },
             },
             {
               who: "wick",
               pose: "idle",
               facing: "right",
-              spot: { x: 24, bottom: 7, height: 40 },
+              spot: { x: 26, bottom: 7, height: 38 },
             },
             {
               who: "glim",
               pose: "idle",
               facing: "right",
-              spot: { x: 10, bottom: 5, height: 25 },
+              spot: { x: 10, bottom: 6, height: 24 },
             },
           ],
           bubbles: [
@@ -157,7 +157,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
           ms: 3600,
           camera: {
             from: { x: 0, y: 0, zoom: 1 },
-            to: { x: 0, y: 6, zoom: 1.14 },
+            to: { x: 0, y: -2, zoom: 1.1 },
             ms: 3000,
           },
           actors: [
@@ -189,7 +189,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 33, bottom: 7, height: 42 },
+              spot: { x: 33, bottom: 14, height: 38 },
             },
           ],
           cues: [

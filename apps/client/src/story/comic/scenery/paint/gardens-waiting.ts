@@ -17,6 +17,7 @@ import {
   hex,
   ink,
   mix,
+  pen,
   rng,
   tone,
   type Ctx,
@@ -120,7 +121,7 @@ function spider(c: Ctx, x: number, y: number) {
   c.ellipse(x, y + 3, 13, 14, 0, 0, Math.PI * 2);
   c.fillStyle = ball;
   c.fill();
-  c.lineWidth = 1.4;
+  c.lineWidth = pen(1);
   c.strokeStyle = css(GARDEN.moonGlow, 0.8);
   c.stroke();
   for (const side of [-1, 1]) {

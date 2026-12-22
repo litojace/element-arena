@@ -38,7 +38,7 @@ export const CHAPTER_3_GARDENER: Comic = {
           width: 1,
           ms: 4600,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.12 },
+            from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1 },
             ms: 4000,
           },
@@ -48,7 +48,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 38, bottom: 13, height: 41 },
+              spot: { x: 38, bottom: 14, height: 40 },
             },
             {
               who: "shadopus",
@@ -115,7 +115,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 10, bottom: 12, height: 44 },
+              spot: { x: 10, bottom: 13.5, height: 43 },
             },
             {
               who: "shadopus",
@@ -163,7 +163,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               mood: "happy",
               moods: [{ at: 2600, mood: "normal" }],
               beats: [{ at: 500, pose: "wave" }],
-              spot: { x: 40, bottom: 2, height: 56 },
+              spot: { x: 38, bottom: 2, height: 50 },
             },
           ],
           bubbles: [
@@ -172,7 +172,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               line: "story.ch3.gardener.hedges",
               left: 5,
               right: 48,
-              top: 4,
+              top: 2,
               at: 500,
             },
             {
@@ -180,7 +180,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               line: "story.ch3.gardener.wheelbarrow",
               left: 5,
               right: 48,
-              top: 17,
+              top: 14,
               at: 2300,
             },
           ],
