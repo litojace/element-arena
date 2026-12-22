@@ -1,0 +1,27 @@
+/** Japanese: every line of c1-en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storyC1 } from "./c1-en";
+
+const lines: Lines<typeof storyC1> = {
+  "story.ch1.kicker": "第1章",
+  "story.ch1.title": "山はたのまない",
+  "story.ch1.opening.place": "ストーンウール谷。",
+  "story.ch1.opening.came":
+    "闘技場が目当てで来た。でも道はふさがってる。岩で。",
+  "story.ch1.opening.newOnes": "見ない顔だね。新入りはまず一勝負。礼儀だよ。",
+  "story.ch1.opening.premise": "ぶつからなきゃ、音は聞こえない。そういうこと。",
+  "story.ch1.opening.bringIt": "かかってきな。",
+  "story.ch1.opening.rockOkay": "…その岩、大丈夫？",
+  "story.ch1.opening.itsFine": "あれはTerradon。平気だよ。二百年ずっと平気。",
+  "story.keeper.holding": "{title} · 踏ん張り中",
+  "story.line.notLooking": "もう、きみを見ていない。",
+  "story.line.roomForOne": "Terradon：…あと一人、入れるぞ。",
+  "story.line.comingOrWhat": "Wombolder：来るの？来ないの？",
+  "story.line.meteorShare": "Terradon：うむ。重い。分け合うか？",
+  "story.line.meteorSquish": "Wombolder：円だ！みんなギュッと！",
+  "story.line.scootOver": "Wombolder：ちょっと詰めて。",
+  "story.line.sitsDown": "Cragmuffは座りこんだ。",
+  "story.line.terradonBlocks": "Terradon：うむ。任せよ。",
+  "story.line.wombolderRams": "Wombolder：柱！もらった！",
+};
+export default lines;

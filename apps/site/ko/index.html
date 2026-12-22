@@ -13,7 +13,7 @@
     <title>TussleTails: 브라우저에서 바로 즐기는 실시간 크리처 배틀</title>
     <meta
       name="description"
-      content="친구들과 즐기는 실시간 크리처 배틀! 오리지널 크리처 18마리, 속성 9개, 1대1, 2대2, 개인전, 레이드 보스까지. 브라우저에서 무료로 플레이해요."
+      content="친구들과 즐기는 실시간 크리처 배틀! 오리지널 크리처 18마리, 속성 9개, 1대1, 2대2, 개인전, 레이드 보스까지. App Store와 브라우저에서 무료로 플레이해요."
     />
     <link rel="canonical" href="https://tussletails.com/ko/" />
     <!-- alternates:start -->
@@ -44,7 +44,7 @@
     <meta property="og:title" content="TussleTails: 실시간 크리처 배틀" />
     <meta
       property="og:description"
-      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. 브라우저에서 무료예요."
+      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. App Store와 브라우저에서 무료예요."
     />
     <meta property="og:url" content="https://tussletails.com/ko/" />
     <meta property="og:image" content="https://tussletails.com/og.jpg" />
@@ -58,7 +58,7 @@
     <meta name="twitter:title" content="TussleTails: 실시간 크리처 배틀" />
     <meta
       name="twitter:description"
-      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. 브라우저에서 무료예요."
+      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. App Store와 브라우저에서 무료예요."
     />
     <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
 
@@ -89,6 +89,7 @@
     <link rel="stylesheet" href="../polish.css" />
     <link rel="stylesheet" href="../lang.css" />
     <script src="../lang.js"></script>
+    <script src="../device.js"></script>
     <script src="../site.js" defer></script>
     <script src="../backdrop.js" defer></script>
     <script src="../count-up.js" defer></script>
@@ -101,9 +102,10 @@
         "name": "TussleTails",
         "url": "https://tussletails.com/",
         "image": "https://tussletails.com/og.jpg",
-        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "installUrl": "https://apps.apple.com/app/id6834571864",
+        "description": "Real-time creature battles on iPhone, iPad and in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
         "genre": ["Action", "Fighting", "Multiplayer"],
-        "gamePlatform": ["Web browser"],
+        "gamePlatform": ["Web browser", "iOS", "iPadOS"],
         "playMode": ["MultiPlayer", "SinglePlayer"],
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -140,8 +142,19 @@
           <a href="#mobile">모바일</a>
           <a class="nav-wide" href="/account/">계정</a>
         </nav>
-        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+        <!-- The bar's one gold button: the App Store on an iPhone or iPad,
+             the game itself everywhere else (device.js). -->
+        <a
+          class="btn btn-play btn-sm"
+          href="https://play.tussletails.com/"
+          data-not-ios
           >지금 플레이</a
+        >
+        <a
+          class="btn btn-play btn-sm"
+          href="https://apps.apple.com/app/id6834571864"
+          data-ios
+          >앱 받기</a
         >
       </div>
     </header>
@@ -560,23 +573,46 @@
             1대1, 2대2, 레이드, Spire에서 피하고, 대시하고, 콤보를 꽂아요.
           </p>
           <div class="cta">
-            <a class="btn btn-play" href="https://play.tussletails.com/"
+            <!-- Each device's way in first (device.js): the badge on an
+                 iPhone or iPad, Play now elsewhere with the badge beside it. -->
+            <a
+              class="btn btn-play"
+              href="https://play.tussletails.com/"
+              data-not-ios
               >지금 플레이
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
+            <!-- Apple's official badge, its file unchanged, the page's only
+                 one (docs/website.md, "The iPhone and iPad app").
+                 site-i18n.ts puts in each language's own. -->
+            <a
+              class="store-badge"
+              href="https://apps.apple.com/app/id6834571864"
+              ><img
+                src="../badges/app-store-ko.svg"
+                alt="App Store에서 다운로드 하기"
+                width="130"
+                height="40"
+            /></a>
             <a
               class="btn btn-ghost"
-              href="#champions"
-              data-not-ios
-              data-not-android
-              >챔피언</a
+              href="https://play.tussletails.com/"
+              data-ios
+              >브라우저에서 플레이</a
             >
-            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
-                 of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden>앱 받기</a>
-            <a class="btn btn-ghost" href="#android-install" data-android hidden
+            <a class="btn btn-ghost" href="#android-install" data-android
               >Android 앱</a
             >
+            <!-- On a computer with room for it (site.css): the badge's link
+                 for the phone in the reader's hand (tools/app-qr.ts). -->
+            <p class="app-qr" data-not-ios data-not-android>
+              <img
+                src="../img/app-qr.svg"
+                alt="App Store의 TussleTails로 가는 QR 코드"
+                width="41"
+                height="41"
+              /><span>iPhone이나 iPad로 스캔해 보세요</span>
+            </p>
           </div>
         </div>
         <!-- What's new, each pointing at where the page shows it (site.js
@@ -593,9 +629,9 @@
           </ul>
         </div>
         <p class="fine">
-          폰, 태블릿, 컴퓨터 브라우저에서 다운로드 없이 무료로 즐겨요. 새
-          콘텐츠가 계속 나오고, 업데이트가 몇 번이 와도 내 진행 상황은
-          그대로예요.
+          iPhone과 iPad는 App Store에서 무료, 다른 기기는 브라우저에서 무료로
+          즐겨요. 새 콘텐츠가 계속 나오고, 업데이트가 몇 번이 와도 내 진행
+          상황은 그대로예요.
         </p>
       </section>
 
@@ -4262,16 +4298,26 @@
               </p>
             </header>
             <div class="cta">
-              <a class="btn btn-play" href="https://play.tussletails.com/"
-                >브라우저에서 플레이</a
+              <!-- Gold is this device's main way in, as in the hero. -->
+              <a
+                class="btn btn-play"
+                href="https://apps.apple.com/app/id6834571864"
+                data-ios
+                >앱 받기</a
               >
-              <!-- On an Android phone only (site.js). An iPhone has the App
-                   Store badge below. -->
               <a
                 class="btn btn-ghost"
-                href="#android-install"
-                data-android
-                hidden
+                href="https://play.tussletails.com/"
+                data-ios
+                >브라우저에서 플레이</a
+              >
+              <a
+                class="btn btn-play"
+                href="https://play.tussletails.com/"
+                data-not-ios
+                >브라우저에서 플레이</a
+              >
+              <a class="btn btn-ghost" href="#android-install" data-android
                 >Android에 설치</a
               >
             </div>
@@ -4340,9 +4386,9 @@
               />
             </figure>
             <ul class="stores" aria-label="앱 받기">
-              <!-- On the App Store since 21 Dec 2026: Apple's official badge,
-                   its file unchanged (docs/website.md, "The iPhone and iPad
-                   app"). site-i18n.ts puts in each language's own. -->
+              <!-- On the App Store since 21 Dec 2026. A link in words: Apple
+                   allows one badge to a layout, and the hero has it
+                   (docs/website.md, "The iPhone and iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4354,16 +4400,11 @@
                 />
                 <span class="store-k">지금 출시</span
                 ><span class="store-n is-apple">iPhone</span
-                ><a
-                  class="store-badge"
-                  href="https://apps.apple.com/app/id6834571864"
-                  ><img
-                    src="../badges/app-store-ko.svg"
-                    alt="App Store에서 다운로드 하기"
-                    width="130"
-                    height="40"
-                    loading="lazy"
-                /></a>
+                ><span class="store-d" data-i18n="block"
+                  ><a href="https://apps.apple.com/app/id6834571864"
+                    >App Store</a
+                  >에서 iPhone과 iPad용을 무료로 받아요</span
+                >
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
                    as a web app (docs/mobile-pwa.md), so two steps, no store. -->
