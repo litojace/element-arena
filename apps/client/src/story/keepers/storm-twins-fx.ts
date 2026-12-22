@@ -101,9 +101,10 @@ export function drawOneBeat(
         fx.glow(coilemur.x, coilemur.y - 26, 26 + 34 * glow, CRACKLE, glow);
     }
   }
-  pips(fx, fizz, beat, now);
   if (beat.rangAt !== undefined)
     ring(fx, fizz, crackle, now - beat.rangAt, low, reduced);
+  // Last: the three lit lamps stay whole over the ring that passes them.
+  pips(fx, fizz, beat, now);
 }
 
 /** Where the ribbon hangs now: taut, out to the side in a swing, or slack. */
@@ -344,8 +345,9 @@ function ring(
     const rings = low ? 1 : 3;
     for (let i = 0; i < rings; i++) {
       const r = 60 + RIBBON_ART.ring.reach * out * (1 - i * 0.26);
-      fx.g.lineStyle(7 - i * 2, color, light * (1 - i * 0.25));
-      fx.g.strokeCircle(at.x, at.y, r);
+      // (On the lamps' own layer, so that they can stand in front.)
+      fx.solid.lineStyle(7 - i * 2, color, light * (1 - i * 0.25));
+      fx.solid.strokeCircle(at.x, at.y, r);
     }
   }
 }

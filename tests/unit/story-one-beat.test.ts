@@ -22,6 +22,7 @@ import { STORM_TWINS_VIEW } from "../../apps/client/src/story/keepers/storm-twin
 import {
   RIBBON_ART,
   beatRing,
+  drawOneBeat,
   ringLight,
 } from "../../apps/client/src/story/keepers/storm-twins-fx";
 import { openStage } from "../helpers/story-room";
@@ -436,5 +437,39 @@ describe("the twins' ring at the end", () => {
     expect(ringLight(lasts, false).light).toBe(0);
     const sizes = steps.map((t) => ringLight(t, true).glow);
     expect(new Set(sizes).size).toBe(1);
+  });
+
+  it("passes behind the three lit lamps, so they stay whole", () => {
+    const { room, beat } = phase();
+    const [fizz] = room.twins();
+    Object.assign(beat(), { lit: [1, 2, 3], rangAt: room.time - 0.6 });
+    // What is drawn, in order: on the light's layer it would cover the lamps.
+    const drawn: { layer: string; shape: string; x: number; y: number }[] = [];
+    const layer = (name: string) => {
+      const pen: unknown = new Proxy(
+        {},
+        {
+          get: (_, shape: string) => (x: number, y: number) => {
+            drawn.push({ layer: name, shape, x, y });
+            return pen;
+          },
+        },
+      );
+      return pen;
+    };
+    const fx = {
+      g: layer("light"),
+      solid: layer("solid"),
+      glow: () => {},
+      essential: (run: () => void) => run(),
+    };
+    drawOneBeat(fx as never, room.snapshot() as never, 0, false, false);
+    const rings = drawn.filter((d) => d.shape === "strokeCircle");
+    const lamp = drawn.findIndex(
+      (d) => d.shape === "fillCircle" && d.y < fizz.y - 190,
+    );
+    expect(rings).toHaveLength(6);
+    expect(new Set(rings.map((d) => d.layer))).toEqual(new Set(["solid"]));
+    expect(lamp).toBeGreaterThan(drawn.lastIndexOf(rings.at(-1)!));
   });
 });
