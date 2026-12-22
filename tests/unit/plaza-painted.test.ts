@@ -64,6 +64,11 @@ describe("the Plaza's painted pictures", () => {
       ).toBe(true);
   });
 
+  it("leaves mist drawn: repainted as a prop, it is grey smoke", () => {
+    const mist = Object.keys(PAINTED_SPRITES).filter((k) => /mist/.test(k));
+    expect(mist).toEqual([]);
+  });
+
   it("the game never paints the Plaza itself", () => {
     // Only the script loads the painters (plaza/paint/) and the ground's
     // painter (plaza-ground-paint.ts): nothing the game loads imports them.
