@@ -1,7 +1,7 @@
 import { STAR_SOUNDS } from "./files/stars";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import type { SoundFile } from "./files/sound-file";
-import { DECODES, type DecodeLine } from "../decode-line";
+import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
 

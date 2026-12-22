@@ -1,6 +1,6 @@
 /**
- * One recording decodes at a time, songs (music-files.ts) and recorded
- * sounds (sounds/sound-files.ts) in one line: iOS's WebKit has failed and
+ * One recording decodes at a time, songs (../music-files.ts) and recorded
+ * sounds (../sounds/sound-files.ts) in one line: iOS's WebKit has failed and
  * crashed decoding several at once (WebKit bug 227636). Downloads run side
  * by side; only the decodes wait their turn.
  */
