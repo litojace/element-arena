@@ -13,8 +13,13 @@ Q13, V3…) point into those files.
 lacks is not ideas but **links**. Nearly every "breaks the story" finding is a
 sentence the script knows and the page never says.
 
-**Counts across the arc:** 4 findings break the story, 6 confuse, 3 could be
-better.
+**Counts across the arc:** 3 findings break the story, 6 confuse, 3 could be
+better, 1 withdrawn.
+
+> **Changed after account 2's check (22 Dec).** You never say yes to the hunt: A2
+> and chapter 6's W5 are withdrawn. Your mistake is keeping silent. A1, A3, A4 and
+> A5 are with account 2. The agreed English of chapters 1 to 4 is in the files
+> `chapter-1-english.md` to `chapter-4-english.md`.
 
 ## The ten-second version
 
@@ -31,7 +36,7 @@ last three sentences only if they read the script.
 | #   | Where                               | Now                                                                | What a reader doesn't get, or misses                                                                                                                                                | How bad          | The fix                                                                            |
 | --- | ----------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
 | 1   | Chapters 1 to 7                     | The Hum is wrong                                                   | **What happens if nobody fixes it?** No line in any chapter says. A mountain is grumpy, a town is wet, nobody sleeps: each is a local bother. The hunt needs one sentence of danger | Breaks the story | A1                                                                                 |
-| 2   | Chapter 4 to the finale             | "I was wrong." is your only reply                                  | You never said anything you could be wrong about. Others say "We find it", "we stop it", "snuff it". You stand there                                                                | Breaks the story | A2, and chapter 6's W5                                                             |
+| 2   | Chapter 4 to the finale             | "I was wrong." is your only reply                                  | **Withdrawn.** I thought you had nothing to be wrong about. You do: you lead the hunt, you know the place, a friend asks, and you change the subject (chapter 7, `secret`)          | None             | No reply of yours, in any chapter, says stop, snuff or catch                       |
 | 3   | Chapters 3 to 7                     | "The gardener fixed it. Ask the—"                                  | Asked at the end of chapter 2, then not one word for five chapters                                                                                                                  | Breaks the story | Q13, R3, R12, P4-8, X2: one touch in each of chapters 2, 3, 4 and 7                |
 | 4   | Finale                              | "It's one note short."                                             | Why now, and how the gardener "fixed" it a hundred years ago                                                                                                                        | Breaks the story | F5, F6                                                                             |
 | 5   | Chapters 1 to 4                     | The clues                                                          | "It's not me.", "It's not from the sea.", "it hides better than us": three clues, and no "it" has a noun                                                                            | Confusing        | P14, chapter 2's finding 1, R10, then P4-11 lays all four side by side             |
@@ -50,26 +55,20 @@ last three sentences only if they read the script.
 
 Just before Wombolder's "So it's not any of the Keepers.":
 
-| Who       | English                                             | Tiếng Việt                                            |
-| --------- | --------------------------------------------------- | ----------------------------------------------------- |
-| Tidefin   | And if it keeps getting worse?                      | Còn nếu nó cứ lệch thêm hoài thì sao?                 |
-| Auralynx  | Then one day you tussle somebody, and hear nothing. | Thì có ngày bạn vờn với ai đó, mà chẳng nghe thấy gì. |
-| Wombolder | …Nothing? At all?                                   | …Hổng nghe gì? Gì hết luôn?                           |
+| Who       | English                                             | Tiếng Việt                            |
+| --------- | --------------------------------------------------- | ------------------------------------- |
+| Tidefin   | And if it keeps getting worse?                      | Còn nếu nó cứ lệch thêm hoài thì sao? |
+| Auralynx  | Then one day you tussle somebody, and hear nothing. | (retold from the English)             |
+| Wombolder | …Nothing? At all?                                   | …Hổng nghe gì? Gì hết luôn?           |
 
 The very first scene says you only hear someone's note by bumping into them. So
 this is the worst thing that could happen in this world, it isn't violent, and
 a child understands it.
 
-### A2. You join the hunt (chapter 4, right after "And we stop it.")
+### A2. Withdrawn: you don't say yes to the hunt
 
-| Who       | English          | Tiếng Việt      |
-| --------- | ---------------- | --------------- |
-| Wombolder | You in?          | Đi chung hông?  |
-| you ▸     | I'm in.          | Đi chứ.         |
-| you ▸     | Let's go get it. | Đi bắt nó thôi. |
-
-Two ways to say yes and no way to say no, because the finale has only one way to
-say sorry. The player will remember pressing it.
+Wombolder and Tidefin draw the wrong conclusion out loud, and you say nothing.
+The picture may show your paw, but not whether it is up.
 
 ### A3. Who is where
 
@@ -137,54 +136,54 @@ thing in the arc. Nobody explains them, and nobody should.
 
 The finale was read for what the chapters' **new** pages promise as well.
 
-| The promise                                      | Made                | Kept                                                                   | Verdict                                    |
-| ------------------------------------------------ | ------------------- | ---------------------------------------------------------------------- | ------------------------------------------ |
-| "New ones get a tussle. It's manners."           | Chapter 1, page 3   | Finale, panels 16 and 22                                               | Kept, word for word. Never change the line |
-| You came for the Coliseum                        | Chapter 1, page 2   | P15                                                                    | Kept                                       |
-| "The well has never hummed back."                | P7                  | Chapter 1's last caption; finale, panel 19, the chord crosses the well | Kept                                       |
-| The get-well card                                | P7                  | P13b                                                                   | Kept                                       |
-| "Somebody planted something…"                    | P10                 | Finale, panel 11, F5                                                   | Kept                                       |
-| The pointing sprout                              | P5                  | Finale, panel 2; F8                                                    | Kept                                       |
-| "I'll catch up. …Don't wait for me."             | P17                 | Finale, panel 2: Terradon, asleep on the road                          | Kept                                       |
-| **Wombolder stays on the wobbly bit**            | P17                 | It turns up in chapter 4 with no word about it                         | **Broken: P4-12c, then F13**               |
-| "What gardener?"                                 | Q13                 | R3, R11, P4-8, X2; finale F5                                           | Kept, with F5's new end                    |
-| **"One was asleep. We didn't want to be rude."** | X2                  | Nowhere                                                                | **Open: F5, "You were very polite."**      |
-| "Tell Terradon I came. Eventually."              | Chapter 2, S1       | Finale, panel 10                                                       | Kept                                       |
-| "SEE?" on the bubble                             | Chapter 2           | Finale, panel 9, F4                                                    | Kept                                       |
-| **A longer slide; "COME BACK. …Please."**        | Q14                 | Nowhere                                                                | **Open: F14, picture only**                |
-| "…Not yet."                                      | Chapter 3           | P4-8, chapter 7's `the-owl`; finale, panel 7                           | Kept                                       |
-| Duskveil wants to scare somebody, once           | Chapter 3           | F4a                                                                    | Kept                                       |
-| "I'll explain later. Promise."                   | Chapter 4           | P4-9                                                                   | Kept                                       |
-| Astrabun, far from home                          | P4-9                | F11, "I live here now."                                                | Kept                                       |
-| "A sentence missing its last word"               | Chapters 4 and 7    | Finale, panel 12                                                       | Kept                                       |
-| The fountain that skips                          | Chapters 4, 5 and 7 | Finale, panel 21, eight jets                                           | Kept                                       |
-| You join the hunt                                | A2                  | Finale, panel 8, "I was wrong."                                        | Kept                                       |
-| "You tussle somebody, and hear nothing."         | A1                  | Finale, panel 17: a first bump, and **DO!**                            | Kept                                       |
-| "Every tussle leaves one."                       | Chapter 5           | F4b, F10                                                               | Kept                                       |
-| "Don't let them snuff it."                       | Chapter 6           | Chapter 7's `promise`; finale, panel 13                                | Kept                                       |
-| "This is only for you."                          | W5                  | Chapter 7's `secret`                                                   | Kept                                       |
-| The eighth chair                                 | Chapter 7           | Finale, panel 19                                                       | Kept                                       |
-| "Nobody runs ahead. We all go."                  | Chapter 7           | Finale, panel 8: Tidefin stands last                                   | Kept                                       |
-| **Who keeps Aura?**                              | Nowhere             | Finale, panel 20                                                       | **An answer with no question: X6**         |
-| Acorn's one note                                 | Chapter 1           | Finale, panel 19, unspoken                                             | Leave it alone                             |
+| The promise                                      | Made                                                                           | Kept                                                                   | Verdict                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| "New ones get a tussle. It's manners."           | Chapter 1, page 3                                                              | Finale, panels 16 and 22                                               | Kept, word for word. Never change the line           |
+| You came for the Coliseum                        | Chapter 1, page 2                                                              | P15, and again in the finale, F19                                      | Kept. The two must agree: you have had a match there |
+| "The well has never hummed back."                | P7                                                                             | Chapter 1's last caption; finale, panel 19, the chord crosses the well | Kept                                                 |
+| The get-well card                                | P7                                                                             | P13b                                                                   | Kept                                                 |
+| "Somebody planted something…"                    | P10                                                                            | Finale, panel 11, F5                                                   | Kept                                                 |
+| The pointing sprout                              | P5                                                                             | Finale, panel 2; F8                                                    | Kept                                                 |
+| "I'll catch up. …Don't wait for me."             | P17                                                                            | Finale, panel 2: Terradon, asleep on the road                          | Kept                                                 |
+| **Wombolder stays on the wobbly bit**            | P17                                                                            | It turns up in chapter 4 with no word about it                         | **Broken: P4-12c, then F13**                         |
+| "What gardener?"                                 | Q13                                                                            | R3, R11, P4-8, X2; finale F5                                           | Kept, with F5's new end                              |
+| **"One was asleep. We didn't want to be rude."** | X2                                                                             | Nowhere                                                                | **Open: F5, "You were very polite."**                |
+| "Tell Terradon I came. Eventually."              | Chapter 2, S1                                                                  | Finale, panel 10                                                       | Kept                                                 |
+| "SEE?" on the bubble                             | Chapter 2                                                                      | Finale, panel 9, F4                                                    | Kept                                                 |
+| **A longer slide; "COME BACK. …Please."**        | Q14                                                                            | Nowhere                                                                | **Open: F14, picture only**                          |
+| "…Not yet."                                      | Chapter 3                                                                      | P4-8, chapter 7's `the-owl`; finale, panel 7                           | Kept                                                 |
+| Duskveil wants to scare somebody, once           | Chapter 3                                                                      | F4a                                                                    | Kept                                                 |
+| "I'll explain later. Promise."                   | Chapter 4                                                                      | P4-9                                                                   | Kept                                                 |
+| Astrabun, far from home                          | P4-9                                                                           | F11, "I live here now."                                                | Kept                                                 |
+| "A sentence missing its last word"               | Chapters 4 and 7                                                               | Finale, panel 12                                                       | Kept                                                 |
+| The fountain that skips                          | Chapters 4, 5 and 7                                                            | Finale, panel 21, eight jets                                           | Kept                                                 |
+| You lead the hunt, and say nothing               | Chapter 4, the last comic; chapter 6, `where-you-started`; chapter 7, `secret` | Finale, panel 8, "I was wrong."                                        | Kept                                                 |
+| "You tussle somebody, and hear nothing."         | A1                                                                             | Finale, panel 17: a first bump, and **DO!**                            | Kept                                                 |
+| "Every tussle leaves one."                       | Chapter 5                                                                      | F4b, F10                                                               | Kept                                                 |
+| "Don't let them snuff it."                       | Chapter 6                                                                      | Chapter 7's `promise`; finale, F16, then panel 13                      | Kept                                                 |
+| "You never said you'd snuff it. I noticed."      | Chapter 6, `where-you-started`                                                 | Chapter 7's `secret`; finale, panel 8                                  | Kept                                                 |
+| The eighth chair                                 | Chapter 7                                                                      | Finale, panel 19                                                       | Kept                                                 |
+| "Nobody runs ahead. We all go."                  | Chapter 7                                                                      | Finale, panel 8: Tidefin stands last                                   | Kept                                                 |
+| **Who keeps Aura?**                              | Nowhere                                                                        | Finale, panel 20                                                       | **An answer with no question: chapter 7, X6**        |
+| Acorn's one note                                 | Chapter 1                                                                      | Finale, panel 19, unspoken                                             | Leave it alone                                       |
 
 Four gaps in twenty-eight. Each takes one or two bubbles, or a picture.
 
 ## Who wants something, and changes
 
-| Who               | Wants                          | Ends                                                | On the page today?                                        |
-| ----------------- | ------------------------------ | --------------------------------------------------- | --------------------------------------------------------- |
-| Wombolder         | To push through                | "…We were wrong. Loudly, too."                      | Half: Plans B and C are missing (P4, P6, P9)              |
-| Tidefin           | To be first, alone             | "…At your speed.", then "We all go."                | **Yes. The best slow change in the arc**                  |
-| Duskveil          | To scare someone, once         | "…It's scared of me. I don't like it."              | No: chapter 3's R4 and R7, then F4a                       |
-| Astrabun          | To hop away                    | Doesn't move, for a sleeping baby                   | No: P4-9, then F11                                        |
-| Lumoth            | A light to look after          | Sits with who is scared                             | No: V4, V12, W2                                           |
-| Halcyra           | To be looked at, from far away | Comes close, to help                                | Half: V9, V16                                             |
-| Pyranda           | To be told it was brave        | "…I didn't even have to ask!"                       | Yes, in the plan                                          |
-| Cindrake          | To fight the sky               | The first to turn its back to the baby and guard it | Yes, with W4                                              |
-| Coilemur, Voltkit | To let go; to get away         | "…I'm good here."                                   | **Yes**                                                   |
-| Mystowl           | To not say                     | "You're listening now."                             | Yes, with P4-8                                            |
-| You               | The Coliseum                   | Say the first line to someone new                   | **The end is perfect. The start needs P1, the middle A2** |
+| Who               | Wants                          | Ends                                                | On the page today?                                                             |
+| ----------------- | ------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Wombolder         | To push through                | "…We were wrong. Loudly, too."                      | Half: Plans B and C are missing (P4, P6, P9)                                   |
+| Tidefin           | To be first, alone             | "…At your speed.", then "We all go."                | **Yes. The best slow change in the arc**                                       |
+| Duskveil          | To scare someone, once         | "…It's scared of me. I don't like it."              | No: chapter 3's R4 and R7, then F4a                                            |
+| Astrabun          | To hop away                    | Doesn't move, for a sleeping baby                   | No: P4-9, then F11                                                             |
+| Lumoth            | A light to look after          | Sits with who is scared                             | No: V4, V12, W2                                                                |
+| Halcyra           | To be looked at, from far away | Comes close, to help                                | Half: V9, V16                                                                  |
+| Pyranda           | To be told it was brave        | "…I didn't even have to ask!"                       | Yes, in the plan                                                               |
+| Cindrake          | To fight the sky               | The first to turn its back to the baby and guard it | Yes, with W4                                                                   |
+| Coilemur, Voltkit | To let go; to get away         | "…I'm good here."                                   | **Yes**                                                                        |
+| Mystowl           | To not say                     | "You're listening now."                             | Yes, with P4-8                                                                 |
+| You               | The Coliseum                   | Say the first line to someone new                   | **The end is perfect. The start needs P1; the middle is chapter 7's `secret`** |
 
 ## Facts that must agree
 
@@ -233,11 +232,11 @@ someone ("Bestie?", "No refunds.") and fall flat when they open a scene
 
 1. The finale's 17 missing panels, whole.
 2. F6 and F5: why now, and what the gardener fixed.
-3. A1 and A2, with P4-11: the danger, the vote, the four clues side by side.
+3. A1, with P4-11: the danger, and the four clues side by side.
 4. The gardener's thread: Q13, R3, R12, P4-8, X2.
 5. P1 and P2: why you came, and what the Hum is.
 6. The four open promises: P4-12c and F13, F5, F14, X6.
-7. W5: Lumiwick trusts you without clearing you.
+7. Chapter 7's `secret`, whole: it is what you are sorry for.
 8. The "Why this fight" lines, all chapters at once.
 9. Two "Previously" pages, all chapters at once.
 10. One word for a tussle in every language.

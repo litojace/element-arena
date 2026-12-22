@@ -14,6 +14,10 @@ As with chapter 6, I read the chapter as it plays today first, and found the
 same gaps they did. This file is only what I would still change **in the
 accepted plan**, and the two questions it left open against the finale.
 
+> **Changed after account 2's check (22 Dec), and agreed by both accounts.**
+> `secret`, `the-owl` and `promise` stay as the plan has them, `answering` changes
+> by a few words (X7), and the question about Aura is account 2's (X6).
+
 **In one line:** today it is a string of great jokes with the links missing;
 with the plan it is the strongest chapter of the season and the best run-up to
 an ending.
@@ -29,8 +33,7 @@ an ending.
    black pages of chapters 2 to 7 already show it trying each new note.
 2. **`secret` (you hide what you know): yes, keep it.** It makes the finale's
    "I was wrong." stronger: you knew where it was, you were asked not to let
-   them hurt it, and a glance down the road gave it away. But chapter 6's "You
-   never said you'd snuff it" has to change, or it lets you off (chapter 6, W5).
+   them hurt it, and a glance down the road gave it away. Chapter 6's "You never said you'd snuff it" makes it stronger still: Lumiwick trusted you to speak up. **(changed: account 2; I had asked for that line to go)**
 
 ## What must not be touched
 
@@ -119,17 +122,27 @@ a speech:
 
 After the second reply she goes straight to "That's not weather, hon."
 
-### X6. `last-of-seven`: plant the question of Aura
+### X6. `last-of-seven`: plant the question of Aura (changed: account 2's line)
 
-The finale answers "So who keeps Aura?", and nobody has ever asked. Here
-Auralynx has just said "Theirs is the last of the seven notes.":
+The finale answers "So who keeps Aura?", and nobody has ever asked. Right after
+Auralynx's "Theirs is the last of the seven notes.", Voltkit counts on its claws:
 
-| Who      | English                                 |
-| -------- | --------------------------------------- |
-| Voltkit  | Seven? Then where's yours?              |
-| Auralynx | …Good question. Ask me when it's quiet. |
+| Who     | English                                                       |
+| ------- | ------------------------------------------------------------- |
+| Voltkit | Seven notes. Nine elements. That's two short. …Is it just me? |
 
-In the finale it is quiet, and Voltkit asks.
+Nobody answers it. The finale answers one of the two with the newborn and the
+other with Aura.
+
+### X7. `answering`: the Twins have only just rung together (account 2)
+
+"But every time we ring, something answers. Off-key." becomes:
+
+| Who  | English                                                   |
+| ---- | --------------------------------------------------------- |
+| Fizz | But whenever one of us rang, something answered. Off-key. |
+
+The finale pays it: Fizz, "It was singing ALONG! All that time!" (finale, F6).
 
 ## Is it fun?
 

@@ -16,11 +16,14 @@ no reason to come, no reason to fight, Pyranda never answered. What follows is
 what I would still change **in the accepted plan**, and how it fits the finale
 and the other chapters.
 
-**In one line:** the plan turns the chapter with the best feelings into the
-chapter with the best story; one of its new lines fights the finale.
+> **Changed after account 2's check (22 Dec), and agreed by both accounts.** The
+> accepted plan is the chapter. W5 is withdrawn: `where-you-started` stays as the
+> plan has it. The changes on top of the plan are W1 to W4, W6 and account 2's
+> four (W7 to W10). Changed lines below are marked.
 
-**Counts:** the plan has 15 comics and 66 pages. 1 finding breaks the story,
-5 confuse, 4 could be better.
+**In one line:** the plan turns the chapter with the best feelings into the chapter with the best story.
+
+**Counts:** the plan has 15 comics and 66 pages. 0 findings break the story, 5 confuse, 4 could be better (1 withdrawn).
 
 ## What must not be touched
 
@@ -50,18 +53,18 @@ From the plan, already as good:
 
 ## The findings, worst first
 
-| #   | Page                             | In the plan                                                          | What a reader doesn't get, or misses                                                                                                                                                                                | How bad          | The fix                                                            |
-| --- | -------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------ |
-| 1   | `where-you-started`              | "You never said you'd snuff it. I noticed."                          | **It fights the finale.** There, Tidefin says "All of us." and your only reply is "I was wrong." If Lumiwick has already cleared you, you have nothing to be sorry for, and the best reply of the story turns false | Breaks the story | W5                                                                 |
-| 2   | `somewhere-warm`                 | Pyranda has just reached it; then "Three of us. One each. Let's go!" | Why do we now fight someone we came to help? In the raid it dives at us. One line on why it won't hold still                                                                                                        | Confusing        | W3                                                                 |
-| 3   | `nobody-move`                    | "One hit and it's over." / "…Nobody hit it."                         | Cindrake wanted this all chapter. What changes its mind?                                                                                                                                                            | Confusing        | W4                                                                 |
-| 4   | `previously-2`                   | The Echo with your face is gone                                      | It was chapter 5's last picture, and today's line has it ("Then you met yourself, and popped"). A player who saw it will wait for a word                                                                            | Confusing        | W1                                                                 |
-| 5   | `one-spot`                       | Lumoth: "I follow every light."                                      | At the end of chapter 5 Lumoth stops chasing lamps and sits with whoever is scared of the dark. This line sends it back to the start                                                                                | Confusing        | W2                                                                 |
-| 6   | Spanish, Japanese                | "Échense un duelo", "Un duelo de verdad"; "じゃれ合い"               | Every other chapter says "una ronda" and "一勝負" for a tussle. The story hangs on that one verb                                                                                                                    | Confusing        | One word per language: the languages session's word list           |
-| 7   | `opening`                        | 12 pages before the first fight                                      | All good, but it is a long wait, one page more than chapter 7's. One page isn't needed yet                                                                                                                          | Could be better  | W6: move `a-dragon` to the grove                                   |
-| 8   | `on-the-stair`                   | "And it's got Lumiwick's dive."                                      | How?                                                                                                                                                                                                                | Could be better  | "It stood under Lumiwick too long." (chapter 5, V8)                |
-| 9   | `landing`, `festival`, `promise` | 19 pages in a row after the Keeper                                   | Worth every page. But a player on a phone needs a place to stop                                                                                                                                                     | Could be better  | Let the player leave between comics, and come back to the next one |
-| 10  | `that-laugh`                     | "It's the one you do so nobody asks." then "Asks what?"              | Good. Keep a full beat before "Asks what?", or the joke steps on the line                                                                                                                                           | Could be better  | About a second                                                     |
+| #   | Page                             | In the plan                                                          | What a reader doesn't get, or misses                                                                                                                                                                                         | How bad         | The fix                                                                            |
+| --- | -------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| 1   | `where-you-started`              | "You never said you'd snuff it. I noticed."                          | **Withdrawn.** I thought this cleared you, and made the finale's "I was wrong." false. Account 2 is right: your mistake is keeping silent, and chapter 7's `secret` shows it. Lumiwick trusts you to speak up, and you don't | None            | Keep the line. **No reply of yours, in any chapter, may say stop, snuff or catch** |
+| 2   | `somewhere-warm`                 | Pyranda has just reached it; then "Three of us. One each. Let's go!" | Why do we now fight someone we came to help? In the raid it dives at us. One line on why it won't hold still                                                                                                                 | Confusing       | W3                                                                                 |
+| 3   | `nobody-move`                    | "One hit and it's over." / "…Nobody hit it."                         | Cindrake wanted this all chapter. What changes its mind?                                                                                                                                                                     | Confusing       | W4                                                                                 |
+| 4   | `previously-2`                   | The Echo with your face is gone                                      | It was chapter 5's last picture, and today's line has it ("Then you met yourself, and popped"). A player who saw it will wait for a word                                                                                     | Confusing       | W1                                                                                 |
+| 5   | `one-spot`                       | Lumoth: "I follow every light."                                      | At the end of chapter 5 Lumoth stops chasing lamps and sits with whoever is scared of the dark. This line sends it back to the start                                                                                         | Confusing       | W2                                                                                 |
+| 6   | Spanish, Japanese                | "Échense un duelo", "Un duelo de verdad"; "じゃれ合い"               | Every other chapter says "una ronda" and "一勝負" for a tussle. The story hangs on that one verb                                                                                                                             | Confusing       | One word per language: the languages session's word list                           |
+| 7   | `opening`                        | 12 pages before the first fight                                      | All good, but it is a long wait, one page more than chapter 7's. One page isn't needed yet                                                                                                                                   | Could be better | W6: move `a-dragon` to the grove                                                   |
+| 8   | `on-the-stair`                   | "And it's got Lumiwick's dive."                                      | How?                                                                                                                                                                                                                         | Could be better | "It stood under Lumiwick too long." (chapter 5, V8)                                |
+| 9   | `landing`, `festival`, `promise` | 19 pages in a row after the Keeper                                   | Worth every page. But a player on a phone needs a place to stop                                                                                                                                                              | Could be better | Let the player leave between comics, and come back to the next one                 |
+| 10  | `that-laugh`                     | "It's the one you do so nobody asks." then "Asks what?"              | Good. Keep a full beat before "Asks what?", or the joke steps on the line                                                                                                                                                    | Could be better | About a second                                                                     |
 
 ## New lines, in play order
 
@@ -73,10 +76,10 @@ From the plan, already as good:
 
 ### W2. `one-spot`: why Lumoth is here
 
-| Who    | English                                                       | Tiếng Việt                                                           |
-| ------ | ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Lumoth | Hi again! Somebody was up there alone in the dark. So I came. | Lại là mình nè! Có người ở trên đó một mình trong tối. Nên mình tới. |
-| Lumoth | It doesn't laugh at night. It just watches one spot.          | Ban đêm nó hổng cười đâu. Nó cứ ngó hoài một chỗ.                    |
+| Who    | English                                                                       | Tiếng Việt                                                           |
+| ------ | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Lumoth | Hi again! Somebody was up there alone in the dark. So I came.                 | Lại là mình nè! Có người ở trên đó một mình trong tối. Nên mình tới. |
+| Lumoth | It didn't laugh all night. It just watches one spot. **(changed: account 2)** | (retold from the English)                                            |
 
 It also explains "one small light flew up to keep it company" on the page
 before.
@@ -101,16 +104,10 @@ before.
 In the finale, Cindrake is the first to stand in front of something small that
 shakes. This is where it learns to.
 
-### W5. `where-you-started`: why you
+### W5. Withdrawn
 
-| Who      | English                                      | Tiếng Việt                                       |
-| -------- | -------------------------------------------- | ------------------------------------------------ |
-| Lumiwick | You're hunting it too. I know.               | Bạn cũng đang săn nó. Ta biết.                   |
-| Lumiwick | But you look before you hit. I was watching. | Mà bạn nhìn trước rồi mới đánh. Ta ngó thấy hết. |
-| Lumiwick | So this is only for you.                     | Nên cái này ta chỉ nói với bạn thôi.             |
-| Lumiwick | …Under where you started.                    | …Ở dưới chỗ bạn bắt đầu.                         |
-
-You are trusted, and you are still wrong. Both are needed.
+`where-you-started` stays as the plan wrote it, with "You never said you'd snuff
+it. I noticed."
 
 ### W6. `a-dragon`, moved before `forty-six`
 
@@ -122,12 +119,41 @@ gets a thief we already love:
 | Puff | I'm a dragon. I was going to roast it with my own fire. | Em là rồng đó. Em tính tự phun lửa nướng nó. |
 | Puff | …It came out damp.                                      | …Mà nó ra ướt nhẹp.                          |
 
+### W7. `on-the-stair` and `proper-tussle`: Cindrake wasn't in that fight (account 2)
+
+Stage `c6-t7` has no allies in the code: you fight the Echo Captain and an Echo
+of Pyranda alone. So Cindrake can't thank you for a fight with itself. One more
+bubble at the end of `on-the-stair`, and new words in `proper-tussle`:
+
+| Who      | English                                                    | Tiếng Việt                |
+| -------- | ---------------------------------------------------------- | ------------------------- |
+| Cindrake | …You take this one. I've always wondered what I look like. | (retold from the English) |
+| Cindrake | Finally. A proper tussle. And I only got to watch.         | (retold from the English) |
+| Cindrake | …I look really good, huh?                                  | (retold from the English) |
+
+### W8. `company`: one night, not every night (account 2)
+
+Lumoth was in chapter 5 until its last page.
+
+| Who     | English                                                 | Tiếng Việt                |
+| ------- | ------------------------------------------------------- | ------------------------- |
+| caption | That night, one small light flew up to keep it company. | (retold from the English) |
+
+### W9. `ember-rain`: Lumiwick answers (account 2)
+
+| Who      | English                                             | Tiếng Việt                |
+| -------- | --------------------------------------------------- | ------------------------- |
+| Lumiwick | OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS! | (retold from the English) |
+
+### W10. `t-twelve` is right as it is
+
+The phase does count to twelve in the code (`a-place-to-land.ts`).
+
 ## Is it fun?
 
 **Lands:** Pyranda, in every line. The gazpacho. "NO THANK YOU!".
 
-**Doesn't land today:** "…It was me, though." The plan's version ("With myself.
-I'm really good, huh?") does.
+**Doesn't land today:** "…It was me, though." The new version ("And I only got to watch." / "…I look really good, huh?") does.
 
 **Drags:** only the opening, a little (finding 7).
 

@@ -5,6 +5,10 @@
 > that street slang goes. The languages session retells every line from the
 > English (`vietnamese.md` on `claude/story-languages`).
 
+> **Agreed by both accounts (22 Dec): this list is the base,** with account 2's
+> changes and its five pages (F15 to F19) in it. Changed lines are marked. Where
+> the script or another file differs, this one is right.
+
 Read on 22 Dec 2026 from `claude/story-finale` (0fda1af), its pictures in
 Vietnamese (`claude/story-finale-pictures`, de084eb) and the script
 (`docs/story/finale.md` on `claude/story-design`, c9e0fb8).
@@ -20,8 +24,7 @@ now, and what the gardener "fixed" a hundred years ago.
 
 **Counts:** 5 stages. 3 findings break the story, 9 confuse, 4 could be better.
 
-The table names each problem, worst first, and points to a page below (F1 to
-F14) with the new lines in English and Vietnamese, each within 80 characters.
+The table names each problem, worst first, and points to a page below (F1 to F20) with the new lines in English and Vietnamese, each within 80 characters.
 
 ## What must not be touched
 
@@ -110,6 +113,24 @@ round the crowd, all wincing, all looking at Cindrake.
 
 That line comes back after panel 11: they were guarding a seed.
 
+### F20. After T1, and after T2: two short reactions (new today)
+
+The rule for every chapter is a page before each fight and a reaction after it.
+Two were missing here. After T1, before the dig:
+
+| Who      | English                    | Tiếng Việt                |
+| -------- | -------------------------- | ------------------------- |
+| Cindrake | …Okay. NOW I'm whispering. | (retold from the English) |
+
+After T2, the first bubble before the light is seen. The two old Echoes sit down
+again, shoulder to shoulder (the page is account 2's `like-old-friends`; they
+must **not** fade here, because F10 needs them):
+
+| Who      | English                                            | Tiếng Việt                |
+| -------- | -------------------------------------------------- | ------------------------- |
+| Cindrake | Did you see that? They were helping each other up. | (retold from the English) |
+| Auralynx | That was a first tussle. You can always tell.      | (retold from the English) |
+
 ### F4a. Panel 6: Duskveil
 
 After "…I brought everybody.":
@@ -117,6 +138,27 @@ After "…I brought everybody.":
 | Who      | English                              | Tiếng Việt                                  |
 | -------- | ------------------------------------ | ------------------------------------------- |
 | Duskveil | …It's scared of me. I don't like it. | …Nó sợ mình thiệt kìa. Mình hổng thích vậy. |
+
+### F15. New page: this is the wrong note (account 2)
+
+Straight after Duskveil's bubble. It hiccups one small note, dust falls, and it
+claps its hooves over its mouth.
+
+| Who      | English                                                   | Tiếng Việt                |
+| -------- | --------------------------------------------------------- | ------------------------- |
+| Auralynx | That's it. That's the wrong note. That's all it ever was. | (retold from the English) |
+
+F6 comes six pages later, too late to learn what we are looking at. Panel 5 stays
+without a word.
+
+### F16. New page: Lumiwick's request, delivered (account 2)
+
+Pyranda has let go of its tail.
+
+| Who      | English                                                                 | Tiếng Việt                |
+| -------- | ----------------------------------------------------------------------- | ------------------------- |
+| Pyranda  | Lumiwick told me: don't let them snuff it. I didn't know what it meant. | (retold from the English) |
+| Cindrake | …Nobody's snuffing anything.                                            | (retold from the English) |
 
 ### F4. Panel 9: what Tidelotl was right about
 
@@ -161,35 +203,39 @@ didn't want to be rude."):
 A promise was planted, and the song waited a hundred years for it. Nothing in
 the bottle needs to change.
 
-### F6. Panel 12, now three pages: why this season, and was it the baby?
-
-The lead's cut: what the baby did; why everybody leaned; then the big line on
-its own.
+### F6. Panel 12, now two pages: why this season, and was it the baby? (changed: account 2's cut and last bubble)
 
 **Page one, after "AND?!".** Everyone looks at the small one behind your leg.
 
-| Who      | English                                                                  |
-| -------- | ------------------------------------------------------------------------ |
-| Pyranda  | So it WAS the baby?                                                      |
-| Auralynx | It slept for a hundred years. This season it woke up, and heard a song.  |
-| Auralynx | So it sang along. New voice. Wobbly. And seven big ones wobbled with it. |
+| Who      | English                                                                 | Tiếng Việt                |
+| -------- | ----------------------------------------------------------------------- | ------------------------- |
+| Pyranda  | So it WAS the baby?                                                     | (retold from the English) |
+| Auralynx | It slept for a hundred years. This season it woke up, and heard a song. | (retold from the English) |
+| Auralynx | So it sang along.                                                       | (retold from the English) |
+| Fizz     | It was singing ALONG! All that time!                                    | (retold from the English) |
 
-**Page two.** Seven small pictures, one Keeper each, all leaning the same way.
+Fizz's line pays chapter 7's `answering`.
 
-| Who      | English                                                               |
-| -------- | --------------------------------------------------------------------- |
-| Auralynx | Then we came, shouting. It tried to hush. You can't, when you're new. |
-| Auralynx | And every time it did hush, everybody leaned in, waiting.             |
-| Coilemur | You can't stand up straight when you're waiting for a note.           |
+**Page two, in two panels.** First, seven small pictures, one Keeper each, all
+leaning the same way:
 
-**Page three.** Auralynx alone, eyes open for once. Nothing else on the page.
+| Who      | English                                                               | Tiếng Việt                |
+| -------- | --------------------------------------------------------------------- | ------------------------- |
+| Auralynx | New voice. Wobbly. And seven big ones wobbled with it.                | (retold from the English) |
+| Auralynx | Then we came, shouting. It tried to hush. You can't, when you're new. | (retold from the English) |
+| Auralynx | And every time it did hush, everybody leaned in, waiting.             | (retold from the English) |
+| Coilemur | You can't stand up straight when you're waiting for a note.           | (retold from the English) |
 
-| Who      | English                               |
-| -------- | ------------------------------------- |
-| Auralynx | It isn't broken. It's one note short. |
+Then Auralynx, eyes open for once, and Wombolder looking down at the small one:
 
-Coilemur's line picks up chapter 7: "We were both pulling toward the next note."
-Page one is the only place in the season that says why the world shook.
+| Who       | English                               | Tiếng Việt                |
+| --------- | ------------------------------------- | ------------------------- |
+| Auralynx  | It isn't broken. It's one note short. | (retold from the English) |
+| Wombolder | So it isn't wrong. It's just new.     | (retold from the English) |
+
+The whole story turns on Wombolder's line, and it makes the player's last line
+inevitable. Coilemur's picks up chapter 7: "We were both pulling toward the next
+note."
 
 ### F7. Panel 13, end: why the Octave
 
@@ -203,6 +249,18 @@ After "…HAH. Good.":
 | Cragmuff | You. You've danced with all of us. Walk it through. | Ngươi. Ngươi nhảy với cả bọn rồi. Dắt nó đi một vòng đi. |
 
 "You've danced with all of us" is why it has to be the player.
+
+### F17. New page: why a tussle (account 2)
+
+Between Prismell's "…I've had it." and Halcyra's walk:
+
+| Who      | English                                                    | Tiếng Việt                |
+| -------- | ---------------------------------------------------------- | ------------------------- |
+| Voltkit  | So how do you find your note if you're scared to sing?     | (retold from the English) |
+| Pyranda  | Same as I did. S-somebody bumps into you, and there it is. | (retold from the English) |
+| Auralynx | It's never bumped into anybody.                            | (retold from the English) |
+
+Auralynx's line moves here from the seed pages. Here it is the reason for T5.
 
 ### F8. Panel 18: the sprout
 
@@ -223,8 +281,9 @@ Fawnfare sits, still dizzy, humming its own note to itself. The Keepers lean in.
 | lettered  | HMMM!                                     | HMMM!                                            |
 
 The Twins make the name by not agreeing, which is the only way they make
-anything. If this page is used, the health bar in "Shh" should read "?" and the
-name appear only from here.
+anything. **Until this page nothing on the screen may say Fawnfare** (account 2): the
+health bar reads "?", and the goals and the stages' own lines say "it" ("Keep it
+above half health").
 
 ### F10. Panel 19, a fourth strip: the two old Echoes
 
@@ -242,7 +301,9 @@ A hundred-year tussle, finished: a draw. No words.
 | Auralynx | It's what you hear when two notes meet.               | Nó là tiếng ngân khi hai nốt chạm nhau.                             |
 | Auralynx | You've been making it since your first hello.         | Bạn làm ra nó từ lần chào đầu tiên tới giờ.                         |
 
-"Your first hello" is Wombolder's headbutt, and Fawnfare's.
+"Your first hello" is Wombolder's headbutt, and Fawnfare's. The question is
+planted in chapter 7 (X6): "Seven notes. Nine elements. That's two short." The
+newborn is one of the two; Aura is the other.
 
 ### F12. The last page, one beat longer
 
@@ -265,6 +326,47 @@ It pays for the best page of chapter 1, where everybody sits down on it.
 
 Picture only: an ice slide runs from the roofs down into the pond where Tidelotl
 sits. Glacelle promised it in chapter 2 (Q14).
+
+### F18. New page: going home (account 2)
+
+After panel 21, not before it: "That evening" still has Fizz, Tidelotl and the
+rest in the Plaza. The Vale at dawn, the seven Keepers setting off, each in its
+own way.
+
+| Who      | English                                                      | Tiếng Việt                |
+| -------- | ------------------------------------------------------------ | ------------------------- |
+| Tidelotl | By royal order: everybody visits everybody. …I mean, please. | (retold from the English) |
+| Lumiwick | I'll drop by. Tuesdays. HAH.                                 | (retold from the English) |
+| Snoozaku | mm. Best nap in weeks. Nobody dreamed anything bad.          | (retold from the English) |
+| Cragmuff | …Hmph. You can come up any time. Don't knock. I'll feel it.  | (retold from the English) |
+
+Inkpurr, Prismell and the Twins say goodbye too, one bubble each, so nobody is
+missed:
+
+| Who      | English                                    | Tiếng Việt                |
+| -------- | ------------------------------------------ | ------------------------- |
+| Inkpurr  | …only one of me is leaving. the right one. | (retold from the English) |
+| Prismell | I never say goodbye, darling. I exit.      | (retold from the English) |
+| Crackle  | We're off.                                 | (retold from the English) |
+| Fizz     | NOT OFF-KEY! JUST OFF!                     | (retold from the English) |
+
+(Those four bubbles are new today and wait for account 2's yes.)
+
+### F19. New page: the Coliseum (account 2, changed today)
+
+The road, clear, and the Coliseum's open gates, very bright. You, Wombolder and
+Tidefin. Account 2's page has you say "…I forgot all about it.", but chapter 1
+now ends with your match in there (P15: "…One match." / "It was the whole village,
+all day long."). So the page remembers that day instead:
+
+| Who        | English                                                 | Tiếng Việt                |
+| ---------- | ------------------------------------------------------- | ------------------------- |
+| Wombolder  | Road's open. Cragmuff says it still owes you ONE match. | (retold from the English) |
+| your reply | It was the whole village.                               | (retold from the English) |
+| your reply | Race you there.                                         | (retold from the English) |
+| Tidefin    | Took you long enough. I'll wait. …I'm good at it now.   | (retold from the English) |
+
+(The first two bubbles wait for account 2's yes.) Then panel 22, the last page.
 
 ## Why this fight
 
