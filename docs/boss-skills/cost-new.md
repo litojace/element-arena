@@ -72,3 +72,36 @@ With four raiders all casting:
 | Undertow     | 2.35 → 2.46       | 2.42 → 2.51         | 1.70 → 1.74      |
 | Breaker Wall | 2.10 → 2.13       | 2.21 → 2.23         | 1.54 → 1.57      |
 | Geyser Line  | 2.13 → 2.18       | 2.10 → 2.18         | 1.58 → 1.59      |
+
+## Inkpurr
+
+| Attack                      | High                      | Medium                    | Low                       |
+| --------------------------- | ------------------------- | ------------------------- | ------------------------- |
+| Shadow Lunge                | 0.03 / 0.02 → 0.08 / 0.06 | 0.03 / 0.02 → 0.08 / 0.06 | 0.02 / 0.02 → 0.08 / 0.06 |
+| Grasping Hands              | 0.04 / 0.02 → 0.14 / 0.08 | 0.03 / 0.02 → 0.14 / 0.08 | 0.03 / 0.02 → 0.08 / 0.05 |
+| Lantern Snuff               | 0.11 / 0.07 → 0.02 / 0.01 | 0.10 / 0.07 → 0.01 / 0.01 | 0.10 / 0.06 → 0.01 / 0.01 |
+| Creeping Curse              | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.03 / 0.03 |
+| Mirror Split ★              | 0.07 / 0.04 → 0.18 / 0.16 | 0.07 / 0.04 → 0.18 / 0.15 | 0.07 / 0.04 → 0.13 / 0.11 |
+| Nightmare Pulse             | 0.15 / 0.10 → 0.13 / 0.05 | 0.15 / 0.09 → 0.12 / 0.05 | 0.14 / 0.09 → 0.09 / 0.04 |
+| New chapter, with its split | 0.00 / 0.00 → 0.23 / 0.18 | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.15 / 0.12 |
+| Beaten                      | 0.06 / 0.03 → 0.11 / 0.09 | 0.04 / 0.02 → 0.10 / 0.08 | 0.03 / 0.02 → 0.09 / 0.07 |
+| Nightfall (Ascendant)       | 0.02 / 0.02 → 0.13 / 0.08 | 0.02 / 0.02 → 0.13 / 0.08 | 0.02 / 0.02 → 0.09 / 0.05 |
+| Shade Pounce (Ascendant)    | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.03 |
+
+A new chapter opens with a Mirror Split, so it is held to the signature's
+ceiling. The defeat and Nightfall are 0.09 at Low, 0.01 past the ordinary one.
+Nightfall's flat dark over the yard isn't in these numbers: they count glow,
+smoke and pictures.
+
+With four raiders all casting (Nightfall and the split a little before they
+were last made lighter):
+
+| Attack          | High: today → new | Medium: today → new | Low: today → new |
+| --------------- | ----------------- | ------------------- | ---------------- |
+| Grasping Hands  | 2.24 → 2.15       | 2.21 → 2.34         | 1.61 → 1.65      |
+| Lantern Snuff   | 2.00 → 2.05       | 2.24 → 2.24         | 1.60 → 1.63      |
+| Creeping Curse  | 2.04 → 2.05       | 2.11 → 2.14         | 1.54 → 1.48      |
+| Mirror Split ★  | 2.38 → 2.36       | 2.54 → 2.47         | 1.71 → 1.68      |
+| Nightmare Pulse | 1.94 → 2.00       | 2.02 → 2.10         | 1.58 → 1.62      |
+| Nightfall       | 2.29 → 2.16       | 2.23 → 2.31         | 1.68 → 1.65      |
+| Shade Pounce    | 2.46 → 2.43       | 2.51 → 2.50         | 1.80 → 1.77      |
