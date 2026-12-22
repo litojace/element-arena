@@ -131,20 +131,74 @@ changes too. When either merges, these need care:
   `boss-inkpurr-paint.ts` (`buildInkPieces`, `MOUTHP`), at build time. They
   keep today's look until they are painted again.
 
-## Design A for Cragmuff in motion
+## The redesign: how it is put together
 
-Made ahead of the owner's choice between A and B. The switch is off: the game
-draws today's Cragmuff.
+The owner chose design A for Cragmuff on 22 December, then approved Cragmuff's
+anger and Inkpurr. Those two looks are frozen: only cost fixes that don't show.
+Every design is off until `useBossRedesign` is called.
 
-- **Where the moves come from.** `boss-cragmuff.ts` moves both drawings from
-  the same cues. A design only brings its joints (`boss-redesign/cragmuff/skeleton.ts`)
-  and its pieces (`pieces.ts`), so timings can't drift apart.
+- **One mover, two drawings.** `boss-<name>.ts` poses today's drawing and the
+  new one from the same cues, so timings can't drift apart. A design brings a
+  skeleton (`<boss>/build.ts`: where its pieces hang in each view), its pieces
+  (`<boss>/pieces.ts`) and its temper (`<boss>/temper.ts`).
+- **The kit** (`boss-redesign/kit/`) paints what they share: lit solids
+  (`solid.ts`), tubes, fur, crystal, eyes, mouths, floor shade (`ground.ts`).
+  `on-skin.ts` finds where a feature of a head shows in each view.
+- **Painted ahead, shipped as pages.** After any change to a design or the
+  kit, run `npx tsx scripts/boss-redesign/pictures.ts` (with
+  `tests/visual/vite.config.ts` served on port 4291) and commit `painted/`.
+  A kit change needs all nine pages. `tests/unit/boss-pictures.test.ts` fails
+  on a page older than its drawing.
+- **Today's code changed in one or two lines** where a design needs more: a
+  gill's `shade`, the `roar` mouth, `crowd` in `raid-gloomshade-art.ts`, and
+  the ellipse skipped in `raid-prismatail-art.ts` when the design casts its own.
+
+### The anger ladder
+
+Calm, annoyed, furious, one step a chapter, on the roar that was already
+there (`kit/ladder.ts`). Looks only: an attack's own pose takes over as it
+winds up. The roar itself has the brow and eyes of the chapter it enters
+(`roaring`), never the calm face with an open mouth.
+
+| Boss      | Annoyed                                      | Furious                                            |
+| --------- | -------------------------------------------- | -------------------------------------------------- |
+| Tidelotl  | a pout, gills up, darker skin, drops leap    | slit eyes, gills flared, deep blue, its spots lit  |
+| Snoozaku  | one eye opens, tufts along its back          | teeth, its fur on end, a constellation on its coat |
+| Prismell  | a pout, crystal buds, seams alight           | hot colors, the crystal stands on end              |
+| Lumiwick  | brows down, its paper singed, a taller flame | burned through, a crown of fire, embers            |
+| The twins | Fizz stops smiling, Crackle scowls, sparks   | slit eyes, teeth, their clouds on end              |
+
+### What the owner and the reviews asked, so it isn't undone
+
+- Both eyes sit level when a head turns (`headViews`, `on-skin.ts`;
+  `tests/unit/boss-redesign-faces.test.ts`).
+- The far ear, horn or gill is foreshortened, partly hidden and duller.
+- Tidelotl's freckles are few and soft; dark ones looked frightening.
+- Its pearl is a true ball in every view, and only the shell under it turns
+  with the brow (`tests/unit/boss-redesign-pearl.test.ts`).
+- Prismell's shell shows one gold spiral that leads to the heart, turned to
+  face us in every view that shows its side (`faced` in `prismell/coil.ts`).
+- Inkpurr's true body is told by its shadow in lantern light, at every
+  graphics level.
+- A tentacle's two halves end in the same ball at the joint, so the root never
+  shows past the tail (`twins/tentacle.ts`).
+
+### Cost
+
+A phone pays for pixels and for images: about 1,000 screen pixels cost what
+one image does. `race.ts` draws today's boss and the new one turn about in the
+same scene; `cost.ts` counts images, pixels and memory. A clear sheet over a
+whole body costs as much as the body: keep a glow to where it burns.
+
+## Looking at a design
+
+- `stand.ts` (at rest, any view and chapter), `strips.ts` (a move, frame by
+  frame), `raid-shot.ts` (in its raid on a phone), `sheets.ts` (the owner's
+  sheets), `clip.ts` (a real raid on a stepped clock, today's beside the
+  design's; scenes in `clip-scenes.ts`).
+- **Between attacks a boss turns only as it moves.** A clip's `stays` holds it
+  in place, facing the raiders.
 - **What a move needs of the drawing** is tested in
-  `tests/unit/boss-redesign.test.ts`: every move, chapter and facing asks only
+  `tests/unit/boss-redesign*.test.ts`: every move, chapter and facing asks only
   for pieces the design has.
-- **Between attacks Cragmuff stands still.** Only a charge moves it in the
-  raid, so the walk is on the film strip and not in a clip.
-- **Look at it:** `scripts/boss-redesign/strips.ts` (a move, frame by frame),
-  `strip-sheet.ts` (the strips, named, for the owner), `clip.ts` (a real raid
-  on a stepped clock, today's beside the design's; scenes in `clip-scenes.ts`).
-  What was made is on `claude/bosses-2-0-pictures`, in `step-3-cragmuff/`.
+- What was made is on `claude/bosses-2-0-pictures`.
