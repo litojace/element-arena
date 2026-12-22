@@ -2,7 +2,9 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { dust } from "../../fx-bits/earth";
-import { heap, soilOf, tuft, turfOf } from "../../fx-bits/soil";
+import { earthRoll } from "../../fx-bits/earth-roll";
+import { soilOf, tuft, turfOf } from "../../fx-bits/soil";
+import { roughStone } from "../../fx-bits/stone";
 import { fxFor } from "../../fx-engine";
 import { ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
@@ -37,7 +39,7 @@ function shove(
     turf = turfOf(color),
     half = shoveHalf(a),
     far = a.range * 0.86,
-    heaps = fx.lavish ? 15 : 11,
+    bits = fx.lavish ? 19 : 10,
     front = onRing(x0, y0 + 12, far * 0.6, angle);
   dust(fx, front.x, front.y, 4, [60, 150], {
     angle,
@@ -68,27 +70,27 @@ function shove(
       .fillStyle(tones.shade, 0.5 * fade)
       .fillPoints([...rim(d, 0), ...rim(d, 40).reverse()], true);
     // The roll: low by the time it gets there, under everyone's face.
-    const high = (24 - 13 * out) * pop(clamp01(ms / 45 + (fx.reduced ? 1 : 0))),
-      slump = 1 - 0.45 * smoothstep(0.45, 1, k);
-    for (let i = 0; i < heaps; i++) {
-      const t = (i / (heaps - 1)) * 2 - 1,
-        way = angle + t * half * 0.92,
-        p = onRing(x, foot, d * (0.97 + 0.06 * hash(i)), way),
-        h = high * (1 - 0.4 * t * t) * (0.85 + 0.3 * hash(i * 7)) * slump,
-        // Wide enough to lean on its neighbours: one roll, not molehills.
-        w = 24 + (3.4 * d * half) / heaps,
-        g = fx.stand(p.y);
-      heap(g, p, w, h, Math.cos(way) * 8 * (1 - 0.5 * out), i * 5, fade, tones);
-      // A tuft of the turf that came up with it.
-      if (i % 2) continue;
-      tuft(
-        g,
-        { x: p.x, y: p.y - h },
-        10 * (1 - 0.45 * out),
-        Math.cos(way) * 5,
-        turf,
-        fade,
-      );
+    const high =
+        (17 - 8 * out) *
+        pop(clamp01(ms / 45 + (fx.reduced ? 1 : 0))) *
+        (1 - 0.45 * smoothstep(0.45, 1, k)),
+      thick = 9 + 7 * out,
+      arc = { x, y: foot, angle, half: half * 0.94 },
+      g = fx.floorSolid;
+    earthRoll(g, arc, d, thick, high, tones, fade);
+    // What broke off it and what still grows on it, no two alike.
+    for (let i = 0; i < bits; i++) {
+      const t = ((i + 0.2 + 0.6 * hash(i * 3)) / bits) * 2 - 1,
+        way = angle + t * arc.half * 0.9,
+        p = onRing(x, foot, d + thick * (hash(i * 5) - 0.5), way),
+        top = { x: p.x, y: p.y - high };
+      if (i % 3)
+        roughStone(g, top.x, top.y, 2.6 + 3 * hash(i * 7), i, tones, {
+          sides: 6,
+          seed: i,
+          alpha: fade,
+        });
+      else tuft(g, top, 11 - 3 * out, Math.cos(way) * 5, turf, fade);
     }
   });
 }

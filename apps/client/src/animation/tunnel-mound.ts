@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { heap, SOIL_TONES as SOIL } from "../fx-bits/soil";
+import { roughStone } from "../fx-bits/stone";
 import { leaf } from "../ultimate-fx/solids";
 
 /**
@@ -11,9 +12,9 @@ import { leaf } from "../ultimate-fx/solids";
 const PLATE = { ink: 0x12301b, dim: 0x57b04c, lit: 0xc7e88a, keel: 0xf0ffc4 };
 /** Its three plates along the crest: where, how tall, on a heap of size 1. */
 const PLATES = [
-  { at: -0.5, high: 0.62 },
-  { at: 0.5, high: 0.62 },
-  { at: 0, high: 0.86 },
+  { at: -0.5, high: 0.38 },
+  { at: 0.5, high: 0.38 },
+  { at: 0, high: 0.5 },
 ];
 const CLODS = 6;
 
@@ -51,12 +52,7 @@ export function drawTunnelMound(
     if (near < -0.2) continue;
     const px = x + Math.cos(turn) * r * 0.82,
       py = y + r * (0.06 + 0.3 * near);
-    g.fillStyle(SOIL.ink, alpha).fillCircle(px, py, r * 0.15 + 1.4);
-    g.fillStyle(i % 2 ? SOIL.pale : SOIL.stone, alpha).fillCircle(
-      px,
-      py,
-      r * 0.15,
-    );
+    roughStone(g, px, py, r * 0.17, turn, SOIL, { sides: 5, seed: i, alpha });
   }
   // The tips of its plates: the only part of Pangrove that shows.
   for (const { at, high } of PLATES) {
