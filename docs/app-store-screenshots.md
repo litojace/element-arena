@@ -85,7 +85,8 @@ from one picture to the next"):
 - **Its ends.** It starts behind a sticker in shot 1 and ends loose in shot
   10, a round tip among the champions. Across the iPhone's full-bleed Plaza
   it stops behind a speech bubble and starts again behind a heart. Never a
-  fade or a cut.
+  fade or a cut. A hidden end lies whole behind its sign, with no tip
+  peeking out: laying out the shot throws if one does (`road-ends.ts`).
 - **Behind the show.** It may pass behind champions and devices, never over
   a face or a word.
 
