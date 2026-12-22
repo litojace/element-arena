@@ -2210,6 +2210,74 @@ let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
 (a rig's tiers: a halo's picture over the halo's layer and under the
 pet's, a side's pictures in the order they were placed).
 
+### 31. The owner's Moto: what is known, and where it stopped (22 Dec 2026)
+
+A Moto G Stylus 2025 (the Android app, 965×434 at 2.81, 60 Hz) felt "giật
+lag": a light jerking when casting and when being hit. After the camera push
+(#1542) and the taunt prediction (#1543) the owner played four matches on
+build 4925826 and felt no change ("vẫn giật lag như cũ"). Broad tuning for
+this phone stopped there. This is the state of it.
+
+**`main` in a report's `longFrames` is not a busy main thread.** Chrome's
+long-animation-frame entry stays open until the frame is drawn. Tested in
+Chromium with the page idle and only the compositor busy: one entry of
+579 ms, `blockingDuration` 0, no script. So `main` near the whole frame with
+`script` 0 fits a page that waited. The report cannot tell that from browser
+work that is not script; `by` can name a script that took under half a
+millisecond of the frame.
+
+**The freeze in the first second.**
+
+| Match (since the app opened) | Freeze | Began, after live play | Our work |
+| ---------------------------- | ------ | ---------------------- | -------- |
+| duel, 1st                    | 364 ms | 0.04 s                 | 4 ms     |
+| duel, 2nd                    | 83 ms  | 0.02 s                 | 2 ms     |
+| raid, 3rd                    | 144 ms | 0.06 s                 | 5 ms     |
+| duel, 1st of another launch  | 598 ms | 0.10 s                 | 5 ms     |
+
+- It is always in the first frames of live play, longest in the first match
+  after the app opens, and the same build froze again on its next launch.
+- Not our script, and not the game's drawing: in a duel replayed in its real
+  order (Low), the fight's start linked no WebGL program, drew with no new
+  pair of program and blend mode, uploaded no texture over 4,096 px and
+  resized no canvas.
+- What does change is the page. The countdown leaves, the browser cuts its
+  layers anew (`#hud`'s from 965×434 to 188×220, and one more for the menu
+  bar), and it paints again what the countdown had held still.
+- **Most likely cause:** the page waits while the browser's compositor or
+  the GPU works through that repaint, for the first time since the app
+  opened. Not proven: the cloud container has no GPU compositing, so the
+  freeze itself never showed there.
+
+**Proposed, not built:** `#hud` on a layer of its own in a battle
+(`will-change: transform`). Injected in the same replay, paint tasks a
+second (two runs each, software raster):
+
+| Layer of its own          | Fight's start | Two seconds in |
+| ------------------------- | ------------- | -------------- |
+| none (main)               | 50, 51        | 19, 23         |
+| `#hud`                    | **16, 16**    | **3, 3**       |
+| `#battle-menu`            | 56, 53        | 29, 24         |
+| `#arena-overlay`          | 57, 55        | 27, 26         |
+| `#hud` and `#battle-menu` | 15, 16        | 3, 3           |
+
+It cuts the repaint; whether it cuts the freeze only the phone can say.
+
+**Slow frames near hits and skills: cause not known.** Frames over 34 ms, in
+the three duels together: 1.03 a second near a hit on you, 0.86 near your
+own skill, 0.36 near neither. Our work was 4–7 ms in the slowest frames, so
+it isn't game logic or building the draw calls.
+
+- Near a skill the page paints about twice as much (50 tasks a second
+  against 25; four casts, so a rough number): the touch buttons repaint
+  while they cool down.
+- Near a hit it paints no more than elsewhere. The GPU cost of the effects
+  is what is left; it was not measured.
+- Hit corrections don't explain it (the coordinator's count): over 7 days about 20 a minute in this
+  phone's duels and 31 in iPhone duels, whose jank averages 0.000.
+
+The scripts: branch `data/start-freeze` (data only, never merged).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
