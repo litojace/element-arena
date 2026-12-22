@@ -47,8 +47,8 @@ function duel() {
 function pickups() {
   const { stage, arena, me, made } = duel();
   const full = me.hp;
-  const orb = (id: string, name: string) => {
-    put(me, { x: 500, y: 450 });
+  const orb = (id: string, name: string, from: Point) => {
+    put(me, from);
     me.hp = full * 0.5;
     me.ult = 0;
     stage.scene(id, name, () => {
@@ -61,8 +61,15 @@ function pickups() {
       stage.wait(0.3);
     });
   };
-  orb("orb-heal", "A healing orb: it appears, you take it");
-  orb("orb-energy", "An energy orb: it appears, you take it");
+  orb("orb-heal", "A healing orb: it appears, you take it", {
+    x: 500,
+    y: 450,
+  });
+  // From below it, clear of the clip's caption.
+  orb("orb-energy", "An energy orb: it appears, you take it", {
+    x: 500,
+    y: 780,
+  });
   return made();
 }
 /** A round won, and one lost. */
