@@ -15,8 +15,8 @@ import { ISLAND } from "./ui-measure";
 // development build opens it (story-dev.ts), as the harness's fighter.
 // Chapter 1's opening in all six languages at the smallest phone held
 // sideways: every bubble, caption and button whole and inside its box,
-// bubbles three lines at most (03-chapter-1.md, "How long a bubble may
-// be"), Vietnamese marks whole, no letter in a fallback font, stacked words
+// bubbles four lines at most (comic-bubble-problems.ts), Vietnamese marks
+// whole, no letter in a fallback font, stacked words
 // clear (expectMarksWhole). Then reading it: Next, Back, a reply's own
 // page, Skip, and nothing fetched while it is read.
 const COMIC = "ch1.opening";

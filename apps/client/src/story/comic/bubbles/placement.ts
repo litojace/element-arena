@@ -109,7 +109,7 @@ function tailCost(
     cost =
       Math.max(0, far - 27) * 0.4 +
       // (Across half the panel, nobody follows it.)
-      Math.max(0, far - 55) * 2.5 +
+      Math.max(0, far - 75) * 2.5 +
       Math.max(0, 13 - far) * 6 +
       (tip.y < body.y ? 40 : 0);
   } else cost = Math.max(0, length - 40) * 0.4;
@@ -118,6 +118,10 @@ function tailCost(
 
 /** A place past the panel's edge: only where there is no other. */
 const OUTSIDE = 1000;
+/** From this cost on a place isn't worth drawing its tail, and costs what a
+ *  very bad one would, or it would look better than those with theirs. */
+const HOPELESS = 160;
+const TAIL_UNSEEN = 400;
 
 /** The cost of a body by itself, whatever else is said. */
 function aloneCost(
@@ -151,15 +155,15 @@ function aloneCost(
     Math.max(0, wish.left - (x - a)) + Math.max(0, x + a - wish.right);
   cost += (past * 0.3) / unit;
   if (!speech.follows) cost += (Math.abs(y - b - wish.top) * 0.16) / unit;
-  // (A place this bad is never taken: no need to look further.)
-  if (hasTail && cost < 160)
-    tailsOf(body, speech, map).forEach((tail, i) => {
-      const goal = speech.goals[i];
-      cost += tailCost(tail, goal, body, unit, map);
-      if ("figure" in goal)
-        cost +=
-          (Math.max(0, Math.abs(x - goal.figure.mouth.x) - a) * 0.15) / unit;
-    });
+  if (!hasTail) return cost;
+  if (cost > HOPELESS) return cost + TAIL_UNSEEN;
+  tailsOf(body, speech, map).forEach((tail, i) => {
+    const goal = speech.goals[i];
+    cost += tailCost(tail, goal, body, unit, map);
+    if ("figure" in goal)
+      cost +=
+        (Math.max(0, Math.abs(x - goal.figure.mouth.x) - a) * 0.15) / unit;
+  });
   return cost;
 }
 
@@ -210,13 +214,23 @@ function freeWays(
     if (!ways.length) add(map.width / 2, Math.max(b + edge, map.height / 3));
   }
   ways.sort((p, q) => p.cost - q.cost);
-  return differing(
+  const near = differing(
     ways,
-    hasTail ? 160 : 320,
+    hasTail ? 120 : 280,
     ({ body, fit }) =>
       (Math.round(body.x / 14) * 1000 + Math.round(body.y / 8)) * 10 +
       fit.words.lines.length,
   );
+  // And the best of every part of the panel: where the bubbles before it
+  // took the good places, it needs one further off.
+  const parts = differing(
+    ways,
+    70,
+    ({ body }) =>
+      Math.round(body.x / (42 * unit)) * 1000 +
+      Math.round(body.y / (20 * unit)),
+  );
+  return [...new Set([...near, ...parts])];
 }
 
 /** The first of each kind, in order, `most` of them. */
@@ -329,7 +343,7 @@ function tailTrouble(
   for (const p of way) {
     if (others.some((o) => holds(o, p, 2 * unit))) crossed += 30;
     for (const figure of rivals)
-      if (toHead(p, figure) < 4 * unit) crossed += 20;
+      if (toHead(p, figure) < 2.5 * unit) crossed += 20;
   }
   if (own) {
     const near = toHead(tail.tip, own);

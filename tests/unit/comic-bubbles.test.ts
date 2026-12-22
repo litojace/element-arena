@@ -385,6 +385,39 @@ describe("where bubbles go", () => {
     expect(root.x).toBeLessThan(body.x - body.a * 0.8);
   });
 
+  // The finale's road, 22 Dec: a place so bad that its tail wasn't looked at
+  // seemed better than any other, half a panel from its speaker.
+  it("never leaves a crowd's speaker for the far side of the panel", () => {
+    const crowd = panelWith([
+      { who: "far", x: 402, y: 150, r: 24 },
+      { who: "a", x: 68, y: 186, r: 22 },
+      { who: "b", x: 130, y: 180, r: 20 },
+      { who: "you", x: 184, y: 168, r: 22 },
+    ]);
+    const { bubbles } = place(
+      [
+        speech(crowd, 1, "BE QUIET! WE ARE SNEAKING ALONG HERE!", {
+          voice: "shout",
+          unit: 14 / 12,
+          lineHeight: 18.2,
+          measure: (line) => line.length * 8.4,
+          wish: { left: 6, right: 313, top: 34 },
+          named: true,
+        }),
+        speech(crowd, 2, "I'm the quietest one here! Ask anyone!", {
+          wish: { left: 94, right: 388, top: 88 },
+          named: true,
+        }),
+      ],
+      crowd,
+    );
+    bubbles.forEach((bubble, i) => {
+      const { root, tip } = bubble.tails[0];
+      const length = Math.hypot(tip.x - root.x, tip.y - root.y);
+      expect(length, `tail ${i}`).toBeLessThan(95);
+    });
+  });
+
   it("finds a place even where there is no room", () => {
     const tiny: PanelMap = { ...map, width: 90, height: 60 };
     const { bubbles } = place([speech(tiny, 0, LINES[0])], tiny);
