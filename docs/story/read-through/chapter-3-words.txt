@@ -1,0 +1,983 @@
+# Chapter 3's words, one block a line. words.py turns this into the tables.
+# "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== Opening · the jetty
+= story.ch3.opening.place | caption
+en: Inkwell Gardens. Every lantern is out. And there are far too many cats.
+vi: Vườn Nghiên Mực. Đèn lồng tắt hết. Và mèo ở đâu ra mà nhiều quá.
+es: Jardines del Tintero. Todos los faroles, apagados. Y hay demasiados gatos.
+zh: 墨池花园。灯笼全灭了。而且，猫也太多了吧。
+ja: インク壺ガーデン。灯りはぜんぶ消えている。そして、猫が多すぎる。
+ko: 잉크병 정원. 등불이 모두 꺼졌어요. 그리고 고양이가 너무 많아요.
+= story.ch3.opening.wait | Tidefin
+en: You find the gardener. I'll wait with the boat.
+vi: Bạn đi tìm người làm vườn đi. Mình ở lại đợi với chiếc thuyền.
+es: Tú busca al jardinero. Yo espero aquí, con el bote.
+zh: 你去找园丁。我留下来看船。
+ja: 庭師さがしは任せた。ボートで待ってるね。
+ko: 정원사를 찾아봐요. 저는 배에서 기다릴게요.
+= story.ch3.opening.waiting | Tidefin
+en: …Waiting. Look at me. Waiting.
+vi: …Đang đợi nè. Nhìn mình đi. Mình đang đợi.
+es: …Esperando. Mírame. Esperando.
+zh: ……等着呢。你看，我在等。
+ja: …待ってるよ。ほら見て。待ってる。
+ko: …기다리는 중이에요. 봐요. 기다리죠?
+== Opening · the last flame
+= story.ch3.opening.lightsOut | copy
+en: Lights out—
+vi: Tắt đèn—
+es: Luces fuera—
+zh: 熄了灯——
+ja: 灯りを消せば—
+ko: 불을 끄면—
+= story.ch3.opening.nobody | copy
+en: —so nobody—
+vi: —để không ai—
+es: —para que nadie—
+zh: ——就谁也——
+ja: —誰にも—
+ko: —아무한테도—
+= story.ch3.opening.sees | copy
+en: —sees.
+vi: —thấy.
+es: —vea.
+zh: ——看不见啦。
+ja: —見えない。
+ko: —안 보이지.
+== Opening · boo
+= story.ch3.opening.boo | lettering
+en: BOO!
+vi: HÙ!
+es: ¡BU!
+zh: 哇！
+ja: ばあっ！
+ko: 왁!
+= quips.duskveil.boo | Duskveil
+en: Boo! …Did that work? Be honest.
+vi: Hù! …Có sợ hông? Nói thiệt đi.
+es: ¡Bu! …¿Funcionó? Di la verdad.
+zh: 哇！…吓到没？说实话。
+ja: ばあっ！…こわかった？正直に。
+ko: 왁! …무서웠어요? 솔직히요.
+= story.ch3.opening.terrifying | your reply
+en: Terrifying.
+vi: Sợ muốn xỉu.
+es: Qué miedo.
+zh: 吓坏我了。
+ja: こわすぎ。
+ko: 완전 무서워요.
+= story.ch3.opening.aww | your reply
+en: Aww.
+vi: Dễ thương ghê.
+es: Ay, qué lindo.
+zh: 好可爱哦。
+ja: かわいい〜。
+ko: 아유, 귀여워라.
+= story.ch3.opening.beingNice | Duskveil
+en: Really? …You're being nice.
+vi: Thật không? …Bạn nói cho mình vui thôi.
+es: ¿En serio? …Lo dices por ser amable.
+zh: 真的？……你是在客气吧。
+ja: ほんとに？…気をつかってるでしょ。
+ko: 정말요? …그냥 해 주는 말이죠.
+= story.ch3.opening.notAww | Duskveil
+en: Not “aww”! I'm the thing in the dark!
+vi: “Dễ thương” gì chứ! Ta là thứ nấp trong bóng tối!
+es: ¡Nada de “qué lindo”! ¡Soy la cosa en la oscuridad!
+zh: 什么可爱！我可是黑暗里的那个东西！
+ja: かわいくない！闇にひそむアレなんだから！
+ko: 귀엽다니요! 저는 어둠 속의 그것이라고요!
+= story.ch3.opening.tussle | Duskveil
+en: Tussle me. I'll show you scary.
+vi: Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ.
+es: Un amistoso conmigo. Ya verás lo que es miedo.
+zh: 来跟我切磋一场。让你见识见识什么叫吓人。
+ja: 手合わせしよう。こわいってどういうことか、見せてあげる。
+ko: 대련 한판 해요. 무서운 게 뭔지 보여 줄게요.
+== After stage T1 · who all these cats are
+= +story.ch3.row.okay | Duskveil
+en: Okay. You're scarier than me. I'm Duskveil. Hi.
+vi: Thôi được. Bạn còn đáng sợ hơn mình. Mình là Duskveil. Chào bạn.
+es: Bueno. Das más miedo que yo. Soy Duskveil. Hola.
+zh: 好吧，你比我还吓人。我是Duskveil。你好。
+ja: わかった。きみのほうがこわい。わたし、Duskveil。よろしくね。
+ko: 알았어요. 저보다 더 무섭네요. 저는 Duskveil이에요. 안녕하세요.
+= +story.ch3.row.oneCat | Duskveil
+en: That's Inkpurr, our Keeper. It used to be just one cat.
+vi: Đó là Inkpurr, Thú Giữ Nốt ở đây. Hồi trước chỉ có đúng một con mèo.
+es: Ese es Inkpurr, nuestro Guardián. Antes era un solo gato.
+zh: 那是Inkpurr，我们的守音兽。以前只有一只猫的。
+ja: あれはInkpurr。ここのキーパーだよ。前は、一匹だけだったんだけど。
+ko: 저게 Inkpurr예요. 우리 키퍼죠. 원래는 딱 한 마리였어요.
+= +story.ch3.row.findIt | Duskveil
+en: Now it makes copies. Find the real one, and we get our lights back.
+vi: Giờ Inkpurr tạo ra cả đống bản sao. Tìm được Inkpurr thật thì đèn sẽ sáng lại.
+es: Ahora hace copias. Si hallamos al de verdad, recuperamos la luz.
+zh: 现在它变出了一堆分身。找到真正的那只，灯就能亮回来。
+ja: 今は分身を作ってる。本物を見つければ、灯りが戻ってくるよ。
+ko: 지금은 분신을 만들어요. 진짜를 찾으면 등불을 되찾을 수 있어요.
+== After stage T1 · Wrong Door
+= story.ch3.row.title | title
+en: Wrong Door
+vi: Nhầm Cửa
+es: Puerta equivocada
+zh: 走错门
+ja: ドアちがい
+ko: 문을 잘못 찾았다
+= story.ch3.row.moved | Duskveil
+en: The copies moved everything. Nobody can find their own door.
+vi: Tụi bản sao dời hết mọi thứ. Giờ không ai tìm ra cửa nhà mình.
+es: Las copias movieron todo. Nadie encuentra su propia puerta.
+zh: 分身把东西全挪了。谁都找不到自家的门。
+ja: 分身が全部動かしちゃった。誰も自分の家のドアが見つからないの。
+ko: 분신들이 다 옮겨 놨어요. 다들 자기 집 문을 못 찾아요.
+= story.ch3.row.thisOne | Ash, to a hedge
+en: It's this one. I'm almost sure.
+vi: Là cửa này. Gần như chắc chắn luôn.
+es: Es esta. Casi seguro.
+zh: 就是这扇。我几乎能肯定。
+ja: これだよ。ほぼ、間違いない。
+ko: 이 문이에요. 거의 확실해요.
+= quips.shadopus.rock | Shadopus
+en: Was I that rock? Maybe. Maybe not.
+vi: Cục đá nãy giờ là mình đó? Có thể lắm.
+es: ¿Esa roca era yo? Quizás. Quizás no.
+zh: 刚才那块石头是我吗？也许哦。
+ja: さっきの岩、わたしだった？かもね。
+ko: 아까 그 바위, 저였을까요? 글쎄요.
+= +story.ch3.row.witnesses | Shadopus
+en: I'm Shadopus. Eight arms, zero witnesses.
+vi: Mình là Shadopus. Tám tay, không nhân chứng.
+es: Soy Shadopus. Ocho brazos, cero testigos.
+zh: 我是Shadopus。八只手，零个目击者。
+ja: Shadopusだよ。腕は8本、目撃者はゼロ。
+ko: 저는 Shadopus예요. 팔은 여덟, 목격자는 없음.
+= story.ch3.row.game | Shadopus
+en: The copies want a game. They swap everybody's faces. Guess which one you are.
+vi: Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào.
+es: Las copias quieren jugar. Cambian las caras de todos. Adivina cuál eres.
+zh: 分身们想玩游戏：把大家的脸换来换去，猜猜哪个是你。
+ja: 分身たちが遊びたいって。みんなの顔を入れかえるから、自分を当ててみて。
+ko: 분신들이 놀재요. 모두의 얼굴을 바꿔 놓을 테니 자기를 찾아보래요.
+== After stage T2 · the gardener (new comic)
+= +story.ch3.gardener.stay | Duskveil
+en: Phew. I'm me again. Stay in my light. Everybody gets lost in here.
+vi: Phù. Lại là mình rồi. Đi sát đèn của mình nha. Trong này ai cũng lạc hết.
+es: Uf. Ya soy yo otra vez. Quédate en mi luz. Aquí todos se pierden.
+zh: 呼，我又是我了。待在我的灯光里，这里头谁都会迷路。
+ja: ふう、元の自分だ。灯りから離れないで。ここ、みんな迷うから。
+ko: 휴, 다시 저네요. 제 불빛 안에 있어요. 여기선 다들 길을 잃거든요.
+= +story.ch3.gardener.evenTheMaze | Shadopus
+en: Even the maze.
+vi: Tới cái mê cung còn bị lạc.
+es: Hasta el laberinto.
+zh: 连迷宫自己都会。
+ja: 迷路まで迷うんだよ。
+ko: 미로도 길을 잃어요.
+= +story.ch3.gardener.ask | Shadopus
+en: Excuse me. Are you the gardener? Did you fix the Hum, long ago?
+vi: Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân?
+es: Disculpa. ¿Eres el jardinero? ¿Arreglaste el Son hace mucho tiempo?
+zh: 打扰一下，你就是那位园丁吗？很久以前，是你修好了共鸣？
+ja: すみません。あなたが、あの庭師？ずっと昔、ひびきを直した？
+ko: 실례해요. 혹시 그 정원사예요? 오래전에 울림을 고친?
+= +story.ch3.gardener.hedges | Bramble
+en: I'm A gardener! I do hedges. Mostly cats.
+vi: Mình cũng là người làm vườn mà! Mình tỉa bụi cây. Đa số là hình mèo.
+es: ¡Soy UN jardinero! Hago setos. Sobre todo, gatos.
+zh: 我是园丁没错！我修树篱，多半修成猫。
+ja: 庭師は庭師だよ！生け垣を刈るの。だいたい、猫の形に。
+ko: 정원사는 정원사죠! 울타리 나무를 다듬어요. 거의 다 고양이 모양으로요.
+= +story.ch3.gardener.wheelbarrow | Bramble
+en: Fix the Hum? I can't fix a wheelbarrow. You want the old one.
+vi: Sửa Tiếng Ngân? Xe cút kít mình còn sửa không xong. Chắc là người làm vườn già.
+es: ¿Arreglar el Son? Ni una carretilla arreglo. Buscan al jardinero viejo.
+zh: 修好共鸣？我连手推车都修不好。你们要找的是那位老园丁。
+ja: ひびきを直す？手押し車も直せないのに。それ、年寄りの庭師のほうだね。
+ko: 울림을 고쳐요? 전 손수레도 못 고쳐요. 찾는 건 그 나이 많은 정원사겠네요.
+= +story.ch3.gardener.forgets | Bramble
+en: It plants things, then forgets where.
+vi: Người đó trồng cây xong là quên mất mình trồng ở đâu.
+es: Planta cosas y luego olvida dónde.
+zh: 它种完东西，就忘了种在哪儿。
+ja: 何か植えては、どこに植えたか忘れちゃうんだよ。
+ko: 뭘 심고는 어디 심었는지 잊어버려요.
+= +story.ch3.gardener.favorite | Bramble
+en: I made these cats for Inkpurr. It can't tell its favorite anymore.
+vi: Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy quên mình thích con nào rồi.
+es: Estos gatos son para Inkpurr. Ya no sabe cuál es su favorito.
+zh: 这些猫是给Inkpurr修的。它已经认不出自己最喜欢哪只了。
+ja: この猫たちは、Inkpurrのため。もう、どれがお気に入りかもわからないみたい。
+ko: 이 고양이들은 Inkpurr 거예요. 이젠 어느 걸 제일 좋아했는지도 모른대요.
+== After stage T2 · Smudged
+= story.ch3.maze.title | title
+en: Smudged
+vi: Nhòe Rồi
+es: Tinta corrida
+zh: 晕开了
+ja: にじんでる
+ko: 번졌다
+= story.ch3.maze.smudging | Shadopus
+en: Look at that copy. It's smudging at the edges.
+vi: Nhìn bản sao kia kìa. Viền nó đang nhòe ra.
+es: Mira esa copia. Se le están corriendo los bordes.
+zh: 看那个分身，边缘在晕开。
+ja: あの分身を見て。ふちがにじんでる。
+ko: 저 분신 봐요. 가장자리가 번지고 있어요.
+= story.ch3.maze.notFun | Shadopus
+en: I hide for fun. Inkpurr isn't having fun.
+vi: Mình trốn cho vui. Còn Inkpurr thì không vui chút nào.
+es: Yo me escondo por diversión. Inkpurr no se está divirtiendo.
+zh: 我躲起来是为了好玩。Inkpurr可不是在玩。
+ja: わたしは楽しくて隠れる。でもInkpurrは、楽しんでない。
+ko: 저는 재미로 숨어요. Inkpurr는 재미있어서 숨는 게 아니에요.
+= story.ch3.maze.hide | Shadopus
+en: So we don't chase them. We hide, up on the roofs, and they come to us.
+vi: Nên đừng rượt theo. Mình trốn trên mái nhà, tụi nó sẽ tự tìm tới.
+es: Así que no las perseguimos. Nos escondemos en los techos y vendrán solas.
+zh: 所以别追它们。我们躲到屋顶上，它们自己会来。
+ja: だから追わない。屋根の上に隠れれば、向こうから来るよ。
+ko: 그러니 쫓지 마요. 지붕 위에 숨으면 알아서 찾아올 거예요.
+= +story.ch3.maze.grinning | Shadopus
+en: The real one won't be grinning. Look for that.
+vi: Inkpurr thật sẽ không cười toe toét đâu. Cứ tìm đứa không cười.
+es: El de verdad no va a estar sonriendo. Fíjate en eso.
+zh: 真正的那只不会咧着嘴笑。就找不笑的那只。
+ja: 本物は、にやにやしてないはず。それが目印だよ。
+ko: 진짜는 히죽거리지 않을 거예요. 그걸 찾아요.
+== Before side stage S1 · The Lamplighter
+= story.ch3.wick.title | title
+en: The Lamplighter
+vi: Người Thắp Đèn
+es: Quien enciende los faroles
+zh: 点灯的
+ja: あかり係
+ko: 등불지기
+= story.ch3.wick.scared | Wick
+en: I'm the lamplighter. I'm scared of the dark.
+vi: Mình là người thắp đèn. Mình sợ bóng tối.
+es: Yo enciendo los faroles. Me da miedo la oscuridad.
+zh: 我是点灯的。我怕黑。
+ja: 灯りをともす係だよ。暗いのがこわいの。
+ko: 저는 등불지기예요. 어둠이 무서워요.
+= story.ch3.wick.why | Wick
+en: That's why I'm the lamplighter.
+vi: Vì vậy mình mới làm người thắp đèn.
+es: Por eso enciendo los faroles.
+zh: 所以我才当了点灯的。
+ja: だから、この係になったの。
+ko: 그래서 등불지기가 됐어요.
+= +story.ch3.wick.kettle | Wick
+en: I can light my lamp from the kettle. But Echoes love a lit window.
+vi: Mình mồi đèn từ bếp lửa được. Mà tụi Echo mê cửa sổ sáng đèn lắm.
+es: Puedo encenderla en el fogón. Pero a los Ecos les encanta una ventana con luz.
+zh: 我可以借烧水的火点灯。可回响最喜欢亮着的窗户了。
+ja: やかんの火から灯りはつけられる。でもエコーは、明るい窓が大好きなの。
+ko: 주전자 불로 등을 켤 수 있어요. 근데 에코는 불 켜진 창문을 좋아해요.
+== After side stage S1
+= +story.ch3.wick.lostOnes | Wick
+en: I don't light them so I can see. I light them so lost ones can find me.
+vi: Mình thắp đèn đâu phải để mình thấy. Để ai đi lạc còn tìm được mình.
+es: No los enciendo para ver. Los enciendo para que quien se pierda me encuentre.
+zh: 我点灯不是为了自己看得见，是为了让迷路的能找到我。
+ja: 自分が見るためじゃないの。迷子が、ここを見つけられるように灯すの。
+ko: 제가 보려고 켜는 게 아니에요. 길 잃은 이가 저를 찾으라고 켜는 거예요.
+= +story.ch3.wick.huh | Duskveil
+en: …Huh.
+vi: …Ra là vậy.
+es: …Vaya.
+zh: ……这样啊。
+ja: …そっか。
+ko: …그렇군요.
+== After stage T4 · no luck
+= +story.ch3.teahouse.nope | Shadopus
+en: Nope. All grinning. Every single one.
+vi: Không có. Đứa nào cũng cười toe toét. Không sót đứa nào.
+es: Nada. Todas sonríen. Hasta la última.
+zh: 没有。全在咧着嘴笑，一个不落。
+ja: だめ。みんな、にやにやしてる。ひとり残らず。
+ko: 없네요. 다 히죽거려요. 하나도 빠짐없이.
+= +story.ch3.teahouse.owl | Shadopus
+en: I know an owl who knows everything. It just won't tell you.
+vi: Mình quen một bạn cú biết hết mọi chuyện. Chỉ là bạn ấy không chịu nói.
+es: Conozco un búho que lo sabe todo. Solo que no te lo dice.
+zh: 我认识一只猫头鹰，什么都知道。就是不告诉你。
+ja: 何でも知ってるフクロウがいるよ。教えてはくれないけど。
+ko: 뭐든 다 아는 부엉이를 알아요. 안 알려 줘서 문제지만요.
+== After stage T4 · Hush
+= story.ch3.teahouse.title | title
+en: Hush
+vi: Suỵt
+es: Silencio
+zh: 嘘
+ja: しーっ
+ko: 쉿
+= +story.ch3.teahouse.ask | Duskveil
+en: Mystowl! Which one's the real Inkpurr? And who's the gardener?
+vi: Mystowl! Inkpurr thật là đứa nào? Với lại, người làm vườn là ai?
+es: ¡Mystowl! ¿Cuál es el Inkpurr de verdad? ¿Y quién es el jardinero?
+zh: Mystowl！哪个才是真的Inkpurr？还有，园丁是谁？
+ja: Mystowl！本物のInkpurrはどれ？それと、庭師って誰？
+ko: Mystowl! 진짜 Inkpurr는 어느 쪽이에요? 그리고 정원사는 누구예요?
+= quips.mystowl.spoilers | Mystowl
+en: No spoilers, but this match ends well.
+vi: Không spoil đâu, nhưng trận này kết đẹp.
+es: Sin spoilers, pero esta partida acaba bien.
+zh: 不剧透，但这局结局很好。
+ja: ネタバレなしで言うと、いい結末だよ。
+ko: 스포 안 할게요. 근데 결말 좋아요.
+= story.ch3.teahouse.which | Duskveil
+en: Which match?
+vi: Trận nào?
+es: ¿Cuál partida?
+zh: 哪一局？
+ja: どの試合？
+ko: 어떤 매치요?
+= story.ch3.teahouse.hush | Mystowl
+en: Yes. Also, hush. Teahouse rules.
+vi: Đúng vậy. Với lại, suỵt. Luật của quán trà.
+es: Sí. Y silencio. Reglas de la casa de té.
+zh: 对。还有，嘘。茶馆规矩。
+ja: そう。あと、しーっ。茶屋のルール。
+ko: 네. 그리고 쉿. 찻집 규칙이에요.
+= +story.ch3.teahouse.nineDays | Old Plum
+en: Nine days I've waited for my tea. And now there's singing.
+vi: Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa.
+es: Llevo nueve días esperando mi té. Y ahora, encima, cantan.
+zh: 我这杯茶都等了九天了。这下倒好，还有人唱起歌来了。
+ja: お茶を待って、もう九日。おまけに今度は、歌まで聞こえるよ。
+ko: 차를 아흐레나 기다렸는데. 이젠 노래까지 들리는구먼.
+= +story.ch3.teahouse.askThem | Mystowl
+en: Let's ask those two to leave. Quietly. No ultimates.
+vi: Mình mời hai bạn đó ra ngoài đi. Nhẹ nhàng thôi. Không dùng tuyệt chiêu.
+es: Pidamos a esos dos que se vayan. En silencio. Sin definitivas.
+zh: 我们请那两位出去吧。轻一点。不许放大招。
+ja: あの二人に出てもらおう。静かにね。必殺技はなしで。
+ko: 저 둘을 내보내죠. 조용히요. 궁극기 없이.
+== After stage T5 · one hint
+= +story.ch3.teahouse.hint | Mystowl
+en: Lovely and quiet. So, one hint: bring a light. See who has a shadow.
+vi: Yên tĩnh dễ chịu ghê. Vậy gợi ý một chút: đem theo đèn, xem ai có bóng.
+es: Qué paz. Va una pista: lleven una luz y miren quién tiene sombra.
+zh: 真安静，真好。那就给个提示：带上灯，看看谁有影子。
+ja: 静かでいいね。じゃあ、ヒントをひとつ。灯りを持って、影のある子を探して。
+ko: 조용하니 좋네요. 그럼 힌트 하나. 빛을 들고, 누가 그림자가 있나 봐요.
+== Before side stage S2 · Left Behind
+= story.ch3.workshop.title | title
+en: Left Behind
+vi: Bị Bỏ Quên
+es: Se te quedó
+zh: 落下的影子
+ja: わすれもの
+ko: 두고 간 것
+= story.ch3.workshop.yours | Shadopus
+en: Is that your shadow? You left it here.
+vi: Cái bóng đó của bạn hả? Bạn bỏ quên nó ở đây nè.
+es: ¿Esa sombra es tuya? La dejaste aquí.
+zh: 那是你的影子吗？你把它落在这儿了。
+ja: あれ、きみの影？ここに忘れてったよ。
+ko: 저거 그쪽 그림자예요? 여기 두고 갔네요.
+= story.ch3.workshop.goodSide | Shadopus
+en: Rude. It has your good side.
+vi: Quá đáng ghê. Nó lấy mất góc đẹp của bạn rồi.
+es: Qué descaro. Se quedó con tu mejor ángulo.
+zh: 真过分。它把你最好看的角度占了。
+ja: 失礼しちゃう。きみのいい角度、取られてるよ。
+ko: 너무하네요. 잘 나온 각도는 쟤가 가졌어요.
+= +story.ch3.workshop.wantsATussle | Shadopus
+en: It wants a tussle. Well, of course. It's you.
+vi: Nó muốn giao lưu một trận. Đương nhiên rồi. Nó là bạn mà.
+es: Quiere un amistoso. Claro. Si eres tú.
+zh: 它想切磋一场。那当然，它就是你嘛。
+ja: 手合わせしたいって。まあ、そうだよね。きみなんだから。
+ko: 대련하고 싶대요. 뭐, 당연하죠. 그쪽이니까요.
+== After side stage S2
+= +story.ch3.workshop.backOn | Shadopus
+en: There. Back on. …It's a little crooked. Suits you.
+vi: Rồi, gắn lại rồi. …Hơi lệch một chút. Hợp với bạn đó.
+es: Listo, de vuelta en su lugar. …Quedó un poco chueca. Te va bien.
+zh: 好，装回去了。……有点歪。挺适合你的。
+ja: はい、元どおり。…ちょっと曲がってる。似合ってるよ。
+ko: 자, 다시 붙었어요. …조금 삐뚤네요. 잘 어울려요.
+== After stage T5 · Properly (new page)
+= +story.ch3.roof.properly | Duskveil
+en: Could you be scared of me? Just once? Properly?
+vi: Bạn sợ mình một lần được không? Một lần thôi? Sợ cho đàng hoàng?
+es: ¿Podrías tenerme miedo? ¿Solo una vez? ¿Pero en serio?
+zh: 你能怕我一下吗？就一次？认认真真地怕？
+ja: こわがってくれない？一度だけでいいから。ちゃんと、本気で。
+ko: 저를 좀 무서워해 줄래요? 딱 한 번만? 제대로?
+= +story.ch3.roof.booLetters | lettering
+en: BOO!
+vi: HÙ!
+es: ¡BU!
+zh: 哇！
+ja: ばあっ！
+ko: 왁!
+= +story.ch3.roof.aaah | your reply
+en: AAAAH!
+vi: ÁÁÁÁ!
+es: ¡AAAAH!
+zh: 啊啊啊啊！
+ja: ぎゃあああ！
+ko: 으아아악!
+= +story.ch3.roof.aah | your reply
+en: …Aah?
+vi: …Á?
+es: …¿Ah?
+zh: ……啊？
+ja: …ぎゃあ？
+ko: …으악?
+= +story.ch3.roof.kindAndBad | Duskveil
+en: …That was very kind. And very bad.
+vi: …Bạn tốt bụng ghê. Mà diễn dở ghê.
+es: …Qué amable de tu parte. Y qué mala actuación.
+zh: ……你真好心。演得也真烂。
+ja: …やさしいね。で、ものすごくへた。
+ko: …정말 착하네요. 연기는 정말 못하고요.
+== After stage T5 · The Lost One
+= story.ch3.roof.title | title
+en: The Lost One
+vi: Đứa Bị Lạc
+es: Lo que se pierde
+zh: 迷路的那个
+ja: まいごのほう
+ko: 길 잃은 쪽
+= story.ch3.roof.never | Duskveil
+en: Nobody's ever been scared of me. Not once.
+vi: Chưa ai sợ mình hết. Chưa một lần nào.
+es: Nadie me ha tenido miedo nunca. Ni una vez.
+zh: 从来没有谁怕过我。一次都没有。
+ja: 誰もこわがってくれたことないの。一度も。
+ko: 아무도 저를 무서워한 적이 없어요. 한 번도요.
+= story.ch3.roof.lost | Duskveil
+en: I wanted to be the thing in the dark. Not the lost one.
+vi: Mình muốn làm thứ nấp trong bóng tối. Chứ không phải đứa bị lạc.
+es: Quería ser la cosa en la oscuridad. No quien se pierde en ella.
+zh: 我想当黑暗里的那个东西，不想当迷路的那个。
+ja: 闇にひそむアレになりたかった。迷子じゃなくて。
+ko: 어둠 속의 그것이 되고 싶었어요. 길 잃은 쪽 말고요.
+= story.ch3.roof.foundMe | your reply
+en: Your lantern found me first.
+vi: Đèn của bạn tìm thấy mình trước mà.
+es: Tu farol me encontró primero.
+zh: 可你的灯笼先找到了我。
+ja: きみの灯りが、先に見つけてくれたんだよ。
+ko: 그 랜턴이 저를 먼저 찾아 줬잖아요.
+= story.ch3.roof.bitScary | your reply
+en: You were a bit scary.
+vi: Bạn cũng hơi đáng sợ thật mà.
+es: Sí dabas un poquito de miedo.
+zh: 你是有一点点吓人啦。
+ja: ちょっとこわかったよ。
+ko: 조금은 무서웠어요.
+= story.ch3.roof.oh | Duskveil
+en: …Oh.
+vi: …Ồ.
+es: …Ah.
+zh: ……哦。
+ja: …あ。
+ko: …아.
+= story.ch3.roof.aBit | Duskveil
+en: A bit?!
+vi: Hơi thôi hả?!
+es: ¡¿Un poquito?!
+zh: 才一点点？！
+ja: ちょっとだけ？！
+ko: 조금요?!
+== Before stage T7 · the scary one (new page)
+= +story.ch3.gate.isScary | Duskveil
+en: …That Echo looks like me. And it IS scary. How does it do that?
+vi: …Echo đó giống hệt mình. Mà nó đáng sợ THẬT. Sao nó làm được vậy?
+es: …Ese Eco se parece a mí. Y SÍ da miedo. ¿Cómo lo hace?
+zh: ……那个回响长得跟我一样，可它是真的吓人。它怎么做到的？
+ja: …あのエコー、わたしにそっくり。なのに、ほんとにこわい。どうやってるの？
+ko: …저 에코, 저랑 똑같은데 진짜 무서워요. 어떻게 하는 거죠?
+= +story.ch3.gate.hands | Shadopus
+en: It's lived in Inkpurr's dark so long, it grew hands.
+vi: Nó ở trong bóng tối của Inkpurr lâu quá nên mọc ra cả tay.
+es: Vivió tanto en la oscuridad de Inkpurr que le salieron manos.
+zh: 它在Inkpurr的黑暗里住得太久，长出手来了。
+ja: Inkpurrの闇に長くいすぎて、手が生えちゃったんだね。
+ko: Inkpurr의 어둠 속에 너무 오래 살아서 손까지 자랐어요.
+= +story.ch3.gate.doesntAsk | Shadopus
+en: And it never asks if it worked.
+vi: Với lại, hù xong nó không bao giờ hỏi có sợ không.
+es: Y nunca pregunta si funcionó.
+zh: 而且，它从来不问“吓到没”。
+ja: それに、「こわかった？」って聞かないしね。
+ko: 게다가 “무서웠어요?” 하고 묻지도 않죠.
+= +story.ch3.gate.lantern | Duskveil
+en: Stay on the bright squares. I'll hold the lantern.
+vi: Đứng ở mấy ô sáng nha. Để mình cầm đèn.
+es: Quédate en los cuadros con luz. Yo sostengo el farol.
+zh: 站在亮着的格子上。灯笼我来提。
+ja: 明るいマスに立ってて。ランタンはわたしが持つ。
+ko: 밝은 칸에 서 있어요. 랜턴은 제가 들게요.
+== After stage T7
+= +story.ch3.gate.didntRun | Duskveil
+en: I held it the whole time. I didn't even boo.
+vi: Mình cầm đèn suốt từ đầu tới cuối. Không hù ai một tiếng nào luôn.
+es: Lo sostuve todo el tiempo. Ni siquiera dije “bu”.
+zh: 我从头到尾一直提着灯。连一声“哇”都没喊。
+ja: ずっと持ってたよ。「ばあっ」も言わなかった。
+ko: 끝까지 들고 있었어요. “왁”도 안 했어요.
+= +story.ch3.gate.proud | Shadopus
+en: I saw. With all my eyes.
+vi: Mình thấy hết. Bằng tất cả mắt của mình.
+es: Lo vi. Con todos mis ojos.
+zh: 我看见了。用我所有的眼睛。
+ja: 見てたよ。ぜんぶの目で。
+ko: 봤어요. 제 눈 전부로요.
+== Before stage T8 · Which One?
+= story.ch3.yard.title | title
+en: Which One?
+vi: Đứa Nào?
+es: ¿Cuál?
+zh: 哪一个？
+ja: どれ？
+ko: 어느 쪽?
+= story.ch3.yard.welcome | copy
+en: Welcome—
+vi: Chào mừng—
+es: Te damos—
+zh: 欢迎——
+ja: ようこそ—
+ko: 어서 와—
+= story.ch3.yard.toThe | copy
+en: —to the—
+vi: —tới—
+es: —la bienvenida al—
+zh: ——来到——
+ja: —ぼくらの—
+ko: —여기는—
+= story.ch3.yard.name | copy
+en: —Lantern Yard.
+vi: —Sân Đèn Lồng.
+es: —Patio de Faroles.
+zh: ——灯笼庭院。
+ja: —ランタン広場へ。
+ko: —등불 마당.
+= story.ch3.yard.whichOne | copy
+en: Which one of us did you want?
+vi: Ngươi tìm đứa nào trong bọn ta?
+es: ¿A cuál de nosotros buscabas?
+zh: 你要找我们当中的哪一个？
+ja: ぼくらのどれに用かな？
+ko: 우리 중에 누굴 찾아?
+= story.ch3.yard.boo | Duskveil
+en: Boo.
+vi: Hù.
+es: Bu.
+zh: 哇。
+ja: ばあ。
+ko: 왁.
+= story.ch3.yard.aww | copies
+en: …Aww.
+vi: …Dễ thương ghê.
+es: …Ay, qué lindo.
+zh: ……好可爱哦。
+ja: …かわいい〜。
+ko: …귀여워라.
+== After stage T8 · Exactly One Shadow
+= story.ch3.shadow.title | title
+en: Exactly One Shadow
+vi: Đúng Một Cái Bóng
+es: Una sola sombra
+zh: 正好一个影子
+ja: 影はひとつ
+ko: 그림자는 딱 하나
+= story.ch3.shadow.whichWasI | Inkpurr
+en: …which one was i?
+vi: …ta là đứa nào vậy?
+es: …¿cuál era yo?
+zh: ……我是哪一个来着？
+ja: …ぼくは、どれだっけ？
+ko: …내가 어느 쪽이었지?
+= +story.ch3.shadow.runny | Inkpurr
+en: the hum went wrong, and my edges went runny.
+vi: tiếng ngân lệch đi, rồi viền của ta nhòe ra.
+es: el son se desafinó, y se me corrieron los bordes.
+zh: 共鸣一跑调，我的边缘就化开了。
+ja: ひびきがおかしくなって、ぼくのふちがにじんできた。
+ko: 울림이 이상해지더니, 내 가장자리가 번졌어.
+= +story.ch3.shadow.spareMe | Inkpurr
+en: so i made a spare me. then more. then i lost count.
+vi: nên ta làm một ta dự phòng. rồi làm thêm. rồi ta đếm không nổi nữa.
+es: así que hice un yo de repuesto. luego más. luego perdí la cuenta.
+zh: 我就做了一个备用的我。又做了几个。然后就数不清了。
+ja: だから予備のぼくを作った。もっと作った。そのうち、わからなくなった。
+ko: 그래서 예비용 나를 만들었어. 또 만들었어. 그러다 몇인지 잊어버렸어.
+= +story.ch3.shadow.lightsOut | Inkpurr
+en: i put out the lights so nobody would see. then i couldn't see me either.
+vi: ta tắt đèn để không ai thấy. rồi chính ta cũng không thấy ta đâu nữa.
+es: apagué las luces para que nadie viera. y yo tampoco pude verme.
+zh: 我把灯都灭了，不想让谁看见。结果，我也看不见自己了。
+ja: 誰にも見られないように、灯りを消した。そしたら、自分も見えなくなった。
+ko: 아무도 못 보게 불을 껐어. 그랬더니 나도 내가 안 보였어.
+== After stage T8 · that's you
+= story.ch3.shadow.copiesDont | Duskveil
+en: Copies don't have one of these.
+vi: Bản sao không có cái này đâu.
+es: Las copias no tienen una de estas.
+zh: 分身可没有这个。
+ja: 分身には、これがないの。
+ko: 분신한테는 이게 없어요.
+= story.ch3.shadow.thatsYou | Duskveil
+en: You do. That's you.
+vi: Bạn thì có. Đó mới là bạn.
+es: Tú sí. Ahí estás tú.
+zh: 你有。那就是你。
+ja: きみにはある。それが、きみだよ。
+ko: Inkpurr한테는 있어요. 그게 바로 Inkpurr예요.
+= story.ch3.shadow.allAlong | caption
+en: It had a shadow all along. It needed someone to bring a light.
+vi: Inkpurr vẫn có bóng từ đầu tới giờ. Chỉ cần ai đó mang đèn tới.
+es: Siempre tuvo sombra. Solo faltaba que alguien trajera una luz.
+zh: 它一直都有影子，只差有谁带一盏灯来。
+ja: 影は最初からあった。誰かが灯りを持ってくるのを待ってた。
+ko: 그림자는 처음부터 있었어요. 빛을 가져올 누군가가 필요했죠.
+== After stage T8 · it hides better
+= +story.ch3.shadow.whatMakes | Shadopus
+en: So what's making the Hum go wrong? You have eyes everywhere.
+vi: Vậy cái gì làm Tiếng Ngân lệch? Chỗ nào bạn cũng có mắt mà.
+es: Entonces, ¿qué desafina el Son? Tú tienes ojos en todas partes.
+zh: 那到底是什么让共鸣跑调的？你到处都有眼睛呀。
+ja: じゃあ、ひびきをおかしくしてるのは何？きみ、どこにでも目があるよね。
+ko: 그럼 뭐가 울림을 망치는 걸까요? 여기저기 눈이 많잖아요.
+= +story.ch3.shadow.looked | copy
+en: We looked. Everywhere.
+vi: Bọn ta tìm rồi. Tìm khắp nơi.
+es: Buscamos. Por todas partes.
+zh: 我们找过了。到处都找了。
+ja: さがしたよ。どこもかしこも。
+ko: 찾아봤어. 구석구석 다.
+= story.ch3.shadow.whatever | copy
+en: Whatever it is—
+vi: Dù nó là cái gì—
+es: Sea lo que sea—
+zh: 不管那是什么——
+ja: それが何であれ—
+ko: 그게 뭐든 간에—
+= story.ch3.shadow.hidesBetter | copy
+en: —it hides better than us.
+vi: —nó trốn giỏi hơn bọn ta.
+es: —se esconde mejor que nosotros.
+zh: ——它比我们还会躲。
+ja: —ぼくらより隠れるのがうまい。
+ko: —우리보다 더 잘 숨어.
+= story.ch3.shadow.veryGood | copy
+en: And we're very good.
+vi: Mà bọn ta trốn giỏi lắm đó.
+es: Y nosotros somos buenísimos.
+zh: 我们可是很会躲的哦。
+ja: ぼくら、すごくうまいのに。
+ko: 우리도 진짜 잘 숨는데.
+== After stage T8 · the note
+= story.ch3.note.mi | lettering
+en: MI~
+vi: MI~
+es: MI~
+zh: 咪~
+ja: ミ〜
+ko: 미~
+= story.ch3.note.witnesses | Shadopus
+en: Eight arms. Eight lanterns. Hi, witnesses.
+vi: Tám tay. Tám cái đèn. Chào các nhân chứng.
+es: Ocho brazos. Ocho faroles. Hola, testigos.
+zh: 八只手。八盏灯。目击者们好。
+ja: 腕8本。ランタン8個。やあ、目撃者のみんな。
+ko: 팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕.
+= story.ch3.note.oneShadow | caption
+en: Every lantern lit. Everybody had exactly one shadow.
+vi: Đèn nào cũng sáng. Và ai cũng có đúng một cái bóng.
+es: Todos los faroles encendidos. Y cada quien, con una sola sombra.
+zh: 灯笼全亮了。谁都正好有一个影子。
+ja: ランタンは全部ともった。影は、誰にもちょうどひとつ。
+ko: 랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.
+== After stage T8 · the boat (new page)
+= +story.ch3.boat.waited | Tidefin
+en: I waited. The WHOLE time. Did anybody see?
+vi: Mình đợi. Đợi SUỐT luôn. Có ai thấy không?
+es: Esperé. TODO el tiempo. ¿Alguien lo vio?
+zh: 我一直在等。从头等到尾！有谁看见吗？
+ja: 待ってたよ。ずーっと。誰か見てた？
+ko: 기다렸어요. 처음부터 끝까지요! 누가 봤어요?
+= +story.ch3.boat.otherOar | Shadopus
+en: I did. I was the other oar.
+vi: Mình thấy. Mình là cái mái chèo còn lại.
+es: Yo sí. El otro remo era yo.
+zh: 我看见了。另一支桨就是我。
+ja: 見てたよ。もう一本のオールが、わたし。
+ko: 제가 봤어요. 다른 쪽 노가 저였거든요.
+= +story.ch3.boat.didYouFind | Tidefin
+en: …Did you find the gardener?
+vi: …Vậy có tìm được người làm vườn không?
+es: …¿Encontraron al jardinero?
+zh: ……找到园丁了吗？
+ja: …庭師は見つかった？
+ko: …정원사는 찾았어요?
+= +story.ch3.boat.aGardener | Duskveil
+en: A gardener. Not THE gardener. Very nice cats, though.
+vi: Có một người làm vườn. Không phải người mình tìm. Mà mấy con mèo đẹp lắm.
+es: A un jardinero. No al que buscamos. Eso sí, qué lindos gatos.
+zh: 找到一位园丁，但不是那一位。不过猫修得很好看。
+ja: 庭師はいた。「あの」庭師じゃなかったけど。猫はとってもよかったよ。
+ko: 정원사를 찾긴 했어요. 그 정원사는 아니고요. 고양이는 참 예뻤어요.
+== The cup
+= story.ch3.yawn.title | title
+en: Mid-Sentence
+vi: Nói Giữa Chừng
+es: A media frase
+zh: 话没说完
+ja: 言いかけのまま
+ko: 말하다 말고
+= +story.ch3.yawn.thereYouAre | Mystowl
+en: …Oh. There you are.
+vi: …À. Bạn đây rồi.
+es: …Oh. Ahí estás.
+zh: ……啊。原来你在这儿。
+ja: …ああ。そこにいたんだね。
+ko: …아. 거기 있었군요.
+= story.ch3.yawn.notYet | Mystowl
+en: …Not yet.
+vi: …Chưa phải lúc.
+es: …Todavía no.
+zh: ……还不是时候。
+ja: …まだ、だね。
+ko: …아직은 아니에요.
+== The yawn
+= story.ch3.yawn.bo | Duskveil
+en: Bo—
+vi: Hù—
+es: Bu—
+zh: 哇——
+ja: ばぁ—
+ko: 와—
+= story.ch3.yawn.tea | Matcha
+en: Your tea's ready, de—
+vi: Trà xong rồi n—
+es: Tu té está listo, cari—
+zh: 茶泡好了，亲——
+ja: お茶が入ったよ、お客さ—
+ko: 차 다 됐어요, 손니—
+= story.ch3.yawn.sentence | caption
+en: A yawn rolled in from the clouds to the north. Nobody finished a sentence.
+vi: Từ đám mây phía bắc, một cái ngáp tràn tới. Không ai nói hết câu được.
+es: Un bostezo llegó desde las nubes del norte. Nadie terminó su frase.
+zh: 北边的云里滚来一个哈欠。谁都没能把话说完。
+ja: 北の雲からあくびが流れてきた。誰も最後まで言えなかった。
+ko: 북쪽 구름에서 하품이 밀려왔어요. 아무도 말을 못 끝냈어요.
+= story.ch3.yawn.next | caption
+en: Chapter 4 · What the Dream-Eater Dreams · Coming soon
+vi: Chương 4 · Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì? · Sắp ra mắt
+es: Capítulo 4 · Con qué sueña el comesueños · Muy pronto
+zh: 第4章 · 食梦兽会做什么梦 · 敬请期待
+ja: 第4章 · 夢食いは、なんの夢を見る？ · 近日公開
+ko: 4장 · 꿈 먹는 맥은 무슨 꿈을 꿀까요 · 곧 공개
+== The Keeper fight (stage T8) and the stage rules, read while dodging
+= story.keeper.hiding | label
+en: {title} · HIDING
+vi: {title} · ĐANG TRỐN
+es: {title} · SE ESCONDE
+zh: {title} · 躲藏中
+ja: {title} · 隠れ中
+ko: {title} · 숨는 중
+= story.keeper.light.fetch | goal
+en: Grab the lantern before it goes out!
+vi: Nhặt đèn lên trước khi nó tắt!
+es: ¡Recoge el farol antes de que se apague!
+zh: 灯笼快灭了，快捡起来！
+ja: 消える前にランタンを拾って！
+ko: 꺼지기 전에 랜턴을 주워요!
+= story.keeper.light.carry | goal
+en: Carry the light. Only one of them has a shadow.
+vi: Cầm đèn đi tìm. Chỉ một đứa có bóng.
+es: Lleva la luz. Solo uno tiene sombra.
+zh: 提着灯找。只有一个有影子。
+ja: 灯りを持って探そう。影があるのは一つだけ。
+ko: 빛을 들고 찾아요. 그림자는 하나뿐이에요.
+= story.keeper.light.hang | goal
+en: There! Don't hit it. Stand still by its post.
+vi: Nó kìa! Đừng đánh. Đứng yên cạnh cây cột.
+es: ¡Ahí! No le pegues. Espera junto al poste, sin moverte.
+zh: 在那儿！别打它。站在柱子旁别动。
+ja: いた！たたかないで。柱のそばでじっとして。
+ko: 저기! 때리지 마요. 기둥 옆에 가만히 서요.
+= story.keeper.light.stay | goal
+en: Stay in the light, and don't hit the one with the shadow.
+vi: Đứng trong vùng sáng, đừng đánh đứa có bóng.
+es: Quédate en la luz y no le pegues al que tiene sombra.
+zh: 待在光里，别打有影子的那个。
+ja: 灯りの中にいて。影のある子はたたかないで。
+ko: 빛 안에 있어요. 그림자 있는 쪽은 때리지 마요.
+= story.keeper.light.back | goal
+en: Back into the light!
+vi: Quay lại vùng sáng!
+es: ¡Vuelve a la luz!
+zh: 回到光里来！
+ja: 灯りの中へ戻って！
+ko: 다시 빛 안으로!
+= story.ch3.twin.duskveil | Duskveil
+en: Boo. …Oh. It's me.
+vi: Hù. …Ủa. Là mình mà.
+es: Bu. …Ah. Si soy yo.
+zh: 哇。……哦，是我自己。
+ja: ばあ。…あ、わたしだ。
+ko: 왁. …어, 저네요.
+= story.ch3.twin.shadopus | Shadopus
+en: Eight arms, sixteen arms. Zero witnesses.
+vi: Tám tay, mười sáu tay. Không nhân chứng.
+es: Ocho brazos, dieciséis brazos. Cero testigos.
+zh: 八只手，十六只手。零个目击者。
+ja: 腕が8本、16本。目撃者はゼロ。
+ko: 팔 여덟, 팔 열여섯. 목격자는 없음.
+= story.rule.random.c3 | rule
+en: The copies pick your fighter. A new one every round!
+vi: Tụi bản sao chọn tướng cho bạn. Mỗi hiệp một tướng mới!
+es: Las copias eligen por ti. ¡Alguien distinto en cada ronda!
+zh: 分身们替你选英雄，每回合换一个！
+ja: 分身たちがキャラを選ぶよ。毎ラウンド交代！
+ko: 분신들이 캐릭터를 골라 줘요. 라운드마다 새로!
+= story.rule.noUltimate.c3 | rule
+en: Teahouse rules: no ultimates. Hush!
+vi: Luật của quán trà: cấm tuyệt chiêu. Suỵt!
+es: Reglas de la casa de té: sin definitivas. ¡Shh!
+zh: 茶馆规矩：不许放大招。嘘！
+ja: 茶屋のルール：必殺技は禁止。しーっ！
+ko: 찻집 규칙: 궁극기 금지. 쉿!
+= story.line.c3LanternUp | Duskveil
+en: Duskveil: Lantern's up. Look for the shadow.
+vi: Duskveil: Đèn treo rồi. Tìm cái bóng đi.
+es: Duskveil: Farol colgado. Busca la sombra.
+zh: Duskveil：灯笼挂好了。找影子。
+ja: Duskveil：ランタン、吊るしたよ。影を探して。
+ko: Duskveil: 랜턴 걸었어요. 그림자를 찾아요.
+= story.line.c3Gone | Shadopus
+en: Shadopus: Gone.
+vi: Shadopus: Biến mất.
+es: Shadopus: Me esfumé.
+zh: Shadopus：不见咯。
+ja: Shadopus：ドロン。
+ko: Shadopus: 뿅.
+= story.line.c3WhichOne | Inkpurr
+en: Inkpurr: Which one—
+vi: Inkpurr: Đứa nào—
+es: Inkpurr: ¿Cuál—
+zh: Inkpurr：哪个——
+ja: Inkpurr：どれが—
+ko: Inkpurr: 어느 게—
+= story.line.c3WhichOneIs | Inkpurr
+en: Inkpurr: —which one is—
+vi: Inkpurr: —đứa nào mới—
+es: Inkpurr: —cuál de todos—
+zh: Inkpurr：——哪个才是——
+ja: Inkpurr：—どれが本物の—
+ko: Inkpurr: —어느 게 진짜—
+= story.line.c3Me | Inkpurr
+en: Inkpurr: —me?
+vi: Inkpurr: —là ta?
+es: Inkpurr: —soy yo?
+zh: Inkpurr：——我？
+ja: Inkpurr：—ぼく？
+ko: Inkpurr: —나야?
+= story.line.c3YouCarry | Duskveil
+en: Duskveil: You carry it. I'll do the scary part.
+vi: Duskveil: Bạn cầm đi. Phần hù dọa để mình.
+es: Duskveil: Llévalo tú. De asustar me encargo yo.
+zh: Duskveil：你来拿。吓人的部分交给我。
+ja: Duskveil：きみが持って。こわがらせる係はやるから。
+ko: Duskveil: 이거 들어요. 무서운 역할은 제가 할게요.
+= story.line.c3RealOne | Shadopus
+en: Shadopus: Shh. That's the real one.
+vi: Shadopus: Suỵt. Đứa thật đó.
+es: Shadopus: Shh. Ese es el real.
+zh: Shadopus：嘘。那个是真身。
+ja: Shadopus：しーっ。それ、本物だよ。
+ko: Shadopus: 쉿. 그쪽이 진짜예요.
+= story.line.c3Another | Duskveil
+en: Duskveil: I've got another. I always have another.
+vi: Duskveil: Mình còn cái khác. Lúc nào cũng còn cái khác.
+es: Duskveil: Tengo otro. Siempre tengo otro.
+zh: Duskveil：我还有一盏。我总会再有一盏。
+ja: Duskveil：もう一つあるよ。いつだって、もう一つある。
+ko: Duskveil: 하나 더 있어요. 언제나 하나 더 있어요.
+= story.line.c3StepsIn | caption
+en: Inkpurr steps into the light.
+vi: Inkpurr bước vào vùng sáng.
+es: Inkpurr entra en la luz.
+zh: Inkpurr 走进了光里。
+ja: Inkpurrが光の中に入ってきた。
+ko: Inkpurr가 빛 속으로 걸어 들어와요.
+== Why this fight, one line on each stage card
+= +story.why.c3.t1 | card
+en: Duskveil wants to scare you. Let it try.
+vi: Duskveil muốn hù bạn. Cho bạn ấy thử đi.
+es: Duskveil quiere asustarte. Dale una oportunidad.
+zh: Duskveil想吓你。让它试试吧。
+ja: Duskveilがこわがらせたいみたい。つきあってあげよう。
+ko: Duskveil이 겁주고 싶대요. 한번 해 보게 해 줘요.
+= +story.why.c3.t2 | card
+en: The copies swap everybody's faces. Win as whoever you are.
+vi: Tụi bản sao tráo mặt mọi người. Là ai thì cũng cứ thắng đi.
+es: Las copias cambian las caras de todos. Gana, seas quien seas.
+zh: 分身把大家的脸换来换去。不管你是谁，赢就对了。
+ja: 分身がみんなの顔を入れかえる。誰になっても、勝とう。
+ko: 분신들이 모두의 얼굴을 바꿔요. 누가 되든 이겨요.
+= +story.why.c3.s1 | card
+en: Guard Wick's window while it lights its lamp.
+vi: Canh cửa sổ trong lúc Wick thắp đèn.
+es: Cuida la ventana de Wick mientras enciende su lámpara.
+zh: 守住Wick的窗户，让它把灯点上。
+ja: Wickが灯りをともす間、窓を守ろう。
+ko: Wick이 등을 켜는 동안 창문을 지켜요.
+= +story.why.c3.t4 | card
+en: Hide on the roofs with Shadopus. Look for the one not grinning.
+vi: Trốn trên mái nhà cùng Shadopus. Tìm đứa không cười.
+es: Escóndete en los techos con Shadopus. Busca al que no sonríe.
+zh: 和Shadopus一起躲上屋顶。找不笑的那只。
+ja: Shadopusと屋根に隠れよう。笑っていない子を探して。
+ko: Shadopus와 지붕에 숨어요. 웃지 않는 쪽을 찾아요.
+= +story.why.c3.s2 | card
+en: Your shadow walked off. Go and get it back.
+vi: Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi.
+es: Tu sombra se fue por su cuenta. Ve por ella.
+zh: 你的影子自己跑了。去把它找回来。
+ja: 影が勝手に行っちゃった。取り戻しに行こう。
+ko: 그림자가 혼자 가 버렸어요. 가서 데려와요.
+= +story.why.c3.t5 | card
+en: Two loud Echoes. One quiet teahouse. No ultimates.
+vi: Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu.
+es: Dos Ecos ruidosos. Una casa de té tranquila. Sin definitivas.
+zh: 两个吵闹的回响，一间安静的茶馆。不许放大招。
+ja: うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。
+ko: 시끄러운 에코 둘. 조용한 찻집 하나. 궁극기 금지.
+= +story.why.c3.t7 | card
+en: An Echo with Duskveil's face, and it really is scary.
+vi: Đứa Echo này giống hệt Duskveil. Mà nó đáng sợ thật.
+es: Un Eco con la cara de Duskveil. Y este sí da miedo.
+zh: 这个回响长着Duskveil的脸，而且是真的吓人。
+ja: Duskveilの顔をしたエコー。こっちは、ほんとにこわい。
+ko: Duskveil의 얼굴을 한 에코. 이쪽은 진짜 무서워요.
+= +story.why.c3.t8 | card
+en: Dozens of cats. One shadow. Bring the light.
+vi: Mấy chục con mèo. Một cái bóng. Nhớ đem đèn.
+es: Decenas de gatos. Una sola sombra. Lleva la luz.
+zh: 几十只猫，一个影子。带上灯。
+ja: 猫が何十匹。影はひとつ。灯りを持って行こう。
+ko: 고양이 수십 마리. 그림자는 하나. 빛을 가져가요.
+== The Notebook, "So far"
+= +story.sofar.c3.one | Notebook
+en: Inkpurr hid in its own copies till it lost itself. We found it.
+vi: Inkpurr trốn giữa đám bản sao tới mức lạc mất chính mình. Giờ đã tìm lại được.
+es: Inkpurr se escondió entre sus copias hasta perderse. Lo encontramos.
+zh: Inkpurr躲在自己的分身里，把自己也弄丢了。我们找到了它。
+ja: Inkpurrは分身に隠れすぎて、自分をなくした。でも、見つけた。
+ko: Inkpurr는 분신 속에 숨다가 자기를 잃어버렸어요. 우리가 찾아냈어요.
+= +story.sofar.c3.two | Notebook
+en: Something out there hides even better. And Mystowl knows more than it says.
+vi: Có thứ còn trốn giỏi hơn nữa. Và Mystowl biết nhiều hơn những gì đã nói.
+es: Algo se esconde todavía mejor. Y Mystowl sabe más de lo que dice.
+zh: 还有什么东西藏得更好。而且，Mystowl知道的比说的多。
+ja: もっとうまく隠れている何かがある。そしてMystowlは、まだ何か知っている。
+ko: 더 잘 숨는 무언가가 있어요. 그리고 Mystowl은 뭔가 더 알고 있어요.

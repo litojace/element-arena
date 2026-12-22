@@ -40,9 +40,9 @@ ko: 왕실의 명이다:\n밀물. 지금 당장.
 == Opening · Tidefin arrives
 = story.ch2.opening.sameSeal | Tidefin
 en: Same seal as yours. That's Tidelotl's. It sends these down every well.
-vi: Con dấu giống trên cuộn của bạn. Của Tidelotl đó. Giếng nào cũng được gửi.
-es: El mismo sello que el tuyo. Es de Tidelotl. Los manda por todos los pozos.
-zh: 跟你那卷上的印章一样，是Tidelotl的。它往每口井里都送。
+vi: Con dấu này là của Tidelotl đó. Giếng nào bạn ấy cũng thả một cuộn y vậy.
+es: El mismo sello que el tuyo. Es de Tidelotl. Manda órdenes por todos los pozos.
+zh: 跟你这卷上的印章一样，是Tidelotl的。这种令，它往每口井里都送。
 ja: きみの巻物と同じ印だ。Tidelotlのだよ。どの井戸にも流してるんだ。
 ko: 그쪽 두루마리랑 같은 도장이에요. Tidelotl 거죠. 우물마다 다 보내요.
 = +story.ch2.opening.keeper | Tidefin
@@ -114,13 +114,13 @@ ko: …친척일지도 몰라요.
 en: Okay. You're fast. For a land creature.
 vi: Được. Bạn nhanh đó. So với dân trên cạn.
 es: Bueno. Eres veloz. Para ser de tierra firme.
-zh: 行吧，你挺快的。以陆地生物来说。
+zh: 行吧，你挺快的。在陆地生物里算。
 ja: うん。速いね。陸の生き物にしては。
 ko: 인정. 빠르네요. 육지 생물치고는요.
 = +story.ch2.pearls.hello | Glacelle
 en: Hi. I'm Glacelle. That's Tidefin. It's always like this.
 vi: Chào bạn. Mình là Glacelle. Kia là Tidefin. Lúc nào cũng vậy đó.
-es: Hola. Soy Glacelle. Y eso que pasó es Tidefin. Siempre es así.
+es: Hola. Soy Glacelle. Eso que pasó corriendo es Tidefin. Siempre es así.
 zh: 嗨，我是Glacelle。那是Tidefin。它一直都这样。
 ja: はじめまして、Glacelleだよ。あっちはTidefin。いつもあんな感じ。
 ko: 안녕하세요. 저는 Glacelle이에요. 쟤는 Tidefin. 늘 저래요.
@@ -135,7 +135,7 @@ ko: 내 진주! 말리려고 널어 뒀더니 에코들이 구슬치기를 하�
 en: The tide could come back any minute. Will you help me grab them?
 vi: Nước có thể lên bất cứ lúc nào. Bạn giúp tụi mình gom ngọc lại nha?
 es: La marea puede volver en cualquier momento. ¿Me ayudas a recogerlas?
-zh: 潮水随时会回来。能帮我把珍珠收回来吗？
+zh: 潮水随时会涨。能帮Coral把珍珠收回来吗？
 ja: 潮がいつ戻るかわからない。拾うの、手伝ってくれる？
 ko: 물이 언제 들어올지 몰라요. 같이 주워 줄래요?
 = story.ch2.pearls.keepUp | Tidefin
@@ -143,7 +143,7 @@ en: Keep up! Or don't! I'm fine!
 vi: Theo kịp mình đi! Không thì thôi! Mình ổn mà!
 es: ¡Sígueme! ¡O no! ¡Yo estoy bien!
 zh: 跟上！不跟也行！我没事！
-ja: ついてきて！別にいいけど！平気！
+ja: ついてきて！来なくてもいいけど！平気だし！
 ko: 따라와요! 아니면 말고요! 전 괜찮아요!
 == After stage T2 · the pearls are safe
 = +story.ch2.pearls.allOfThem | Coral
@@ -152,7 +152,7 @@ vi: Đủ hết, không thiếu viên nào! Con đúng là báu vật. Ở lại
 es: ¡Están todas! Eres un tesoro. Te quedas a tomar el té.
 zh: 一颗都没少！你真是个宝贝。留下来喝茶，说定了。
 ja: ひとつ残らずあるわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。
-ko: 하나도 빠짐없이 다 있네요! 당신이 보물이에요. 차 마시고 가요, 꼭.
+ko: 하나도 빠짐없이 다 있네요! 진짜 보물은 여기 있었네요. 차 마시고 가요, 꼭.
 == After stage T2 · the wreck
 = story.ch2.wreck.theScroll | Tidefin
 en: The current's strong out there. I came back for, um… the scroll.
@@ -166,7 +166,7 @@ en: You have the scroll.
 vi: Cuộn giấy bạn đang cầm mà.
 es: El pergamino lo tienes tú.
 zh: 卷轴就在你手上呀。
-ja: 巻物、持ってるよ。
+ja: 巻物なら、ずっと手に持ってるよ。
 ko: 두루마리는 들고 있잖아요.
 = story.ch2.wreck.forNothing | Tidefin
 en: …Then I came back for nothing. Obviously.
@@ -187,12 +187,12 @@ en: It's coming in again. And there are Echoes riding it.
 vi: Nước lại lên rồi. Có mấy đứa Echo đang cưỡi sóng kìa.
 es: Ya vuelve el agua. Y trae Ecos montados en la ola.
 zh: 水又来了。浪头上还骑着几个回响。
-ja: また来るよ。しかも、エコーが波に乗ってる。
+ja: また波が来るよ。しかも、エコーが乗ってる。
 ko: 물이 또 들어와요. 게다가 에코들이 파도를 타고 있어요.
 == Before side stage S2 · the roof
 = story.ch2.roof.myFleet | Captain Barnacle
 en: That's my fleet. All one of it.
-vi: Hạm đội của ta đó. Toàn bộ là một chiếc.
+vi: Hạm đội của ta đó. Cả thảy có đúng một chiếc.
 es: Esa es mi flota. Completa: un barco.
 zh: 那是我的舰队。全部加起来，一艘。
 ja: あれがわが艦隊だ。全部で一隻。
@@ -240,7 +240,7 @@ vi: CHƠI NỮA!
 es: ¡OTRA VEZ!
 zh: 再来！
 ja: もう一回！
-ko: 또요!
+ko: 한 번 더요!
 = quips.glacelle.summerRumor | Glacelle
 en: Summer is just a rumor. Stay icy.
 vi: Mùa hè chỉ là tin đồn. Cứ lạnh tiếp.
@@ -287,17 +287,17 @@ ja: Tidelotlはね、意地悪なんじゃないんだよ。
 ko: Tidelotl은 나쁜 애가 아니에요.
 = story.ch2.ice.floods | Glacelle
 en: It floods its beach so nobody can stand on it.
-vi: Bạn ấy cho nước ngập bãi để không ai đứng lại được.
-es: Inunda su playa para que nadie pueda quedarse en ella.
+vi: Bạn ấy cho nước ngập bãi để không ai ở lại được.
+es: Inunda su playa para que nadie pueda quedarse.
 zh: 它把海滩淹掉，好让谁都没法站在上面。
-ja: 浜を水でいっぱいにして、だれも立てなくするの。
-ko: 아무도 서 있지 못하게 해변을 물에 잠기게 해요.
+ja: 浜を水でいっぱいにして、誰も立てなくするの。
+ko: 그런데 해변을 물바다로 만들어서 아무도 못 서 있게 해요.
 = story.ch2.ice.alone | Glacelle
 en: Then nobody does. And it's alone. Not so cool.
-vi: Thế là không còn ai thật. Bạn ấy chỉ còn một mình. Vậy đâu có ngầu.
-es: Así nadie se queda. Y termina a solas. No es tan genial.
+vi: Thế là ai cũng đi thật. Còn lại mỗi bạn ấy. Vậy đâu có vui.
+es: Y funciona: nadie se queda. Tampoco con Tidelotl. No es tan buen plan.
 zh: 然后真的没人来了。只剩它自己。一点都不酷。
-ja: それで本当にだれも来ない。ひとりぼっち。クールじゃないよね。
+ja: それで本当に誰も来ない。ひとりぼっち。クールじゃないよね。
 ko: 그럼 정말 아무도 안 와요. 혼자 남고요. 하나도 안 멋져요.
 == Before side stage S1 · the reeds
 = quips.mossloth.wakeMe | Mossloth
@@ -342,14 +342,14 @@ vi: Nhắn với Terradon là mình có tới… Cuối cùng cũng tới.
 es: Dile a Terradon que sí vine… Al final.
 zh: 告诉Terradon，我来过了……总算是来了。
 ja: Terradonに伝えて…ちゃんと来たって。…やっとだけど。
-ko: Terradon한테 전해 줘요… 저 왔다고… 결국은요.
+ko: Terradon한테 전해 줘요… 저 왔다고… 늦게라도요.
 == Before stage T5 · Tidefin goes first
 = +story.ch2.bubbles.myFace | Glacelle
 en: That's my face. On somebody very rude.
 vi: Đó là mặt mình. Gắn trên một đứa rất bất lịch sự.
 es: Esa es mi cara. En alguien con pésimos modales.
 zh: 那是我的脸。长在一个很没礼貌的家伙身上。
-ja: あれ、わたしの顔だ。すごく失礼なだれかについてる。
+ja: わたしと同じ顔だ。中身は、ずいぶん失礼みたいだけど。
 ko: 저건 제 얼굴이에요. 아주 무례한 애한테 붙어 있네요.
 = +story.ch2.bubbles.learned | Glacelle
 en: It stood next to Tidelotl for so long, it learned the bubbles.
@@ -375,17 +375,17 @@ ko: …알았어요. 좀 도와줄래요?
 == After stage T5 · thanks
 = story.ch2.marsh.poppedThose | Tidefin
 en: You popped those bubbles. The ones coming at me.
-vi: Bạn chọc vỡ mấy bong bóng đó. Mấy cái đang bay về phía mình.
+vi: Bạn chọc vỡ hết mấy bong bóng bay về phía mình rồi.
 es: Reventaste esas burbujas. Las que venían hacia mí.
 zh: 那些泡泡是你戳破的。冲我来的那些。
 ja: あの泡、割ってくれたよね。こっちに来てたやつ。
-ko: 그 거품들, 터뜨려 줬죠. 저한테 날아오던 거요.
+ko: 저한테 날아오던 거품, 다 터뜨려 줬죠.
 = story.ch2.marsh.thanks | Tidefin
 en: …Thanks. I'm usually too fast for anybody to help.
 vi: …Cảm ơn. Bình thường mình nhanh quá nên chẳng ai kịp giúp.
 es: …Gracias. Suelo ir tan rápido que nadie alcanza a ayudarme.
 zh: ……谢谢。平时我太快了，谁都来不及帮我。
-ja: …ありがと。いつもは速すぎて、だれの助けも間に合わないんだ。
+ja: …ありがと。いつもは速すぎて、誰の助けも間に合わないんだ。
 ko: …고마워요. 평소엔 제가 너무 빨라서 아무도 못 도와주거든요.
 = story.ch2.marsh.anytime | your reply
 en: Anytime.
@@ -425,7 +425,7 @@ ja: …ふたりに増えた。
 ko: …둘이 됐네요.
 = story.ch2.marsh.see | on the bubble
 en: SEE? YOU'RE MAKING IT WORSE.
-vi: THẤY CHƯA? CÁC NGƯƠI CHỈ LÀM CHUYỆN TỆ HƠN.
+vi: THẤY CHƯA? CÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN.
 es: ¿VEN? LO ESTÁN EMPEORANDO.
 zh: 看吧？你们越弄越糟。
 ja: ほらみろ。よけいひどくなったぞ。
@@ -433,7 +433,7 @@ ko: 봤지? 너희 때문에 더 나빠졌다.
 == Before stage T8 · it's practicing (new comic)
 = +story.ch2.practice.halt | Tidelotl
 en: HALT! …No. HALT! …Deeper. HALT.
-vi: ĐỨNG LẠI! …Không được. ĐỨNG LẠI! …Trầm hơn. ĐỨNG LẠI.
+vi: ĐỨNG LẠI! …Chưa được. ĐỨNG LẠI! …Trầm hơn. ĐỨNG LẠI.
 es: ¡ALTO! …No. ¡ALTO! …Más grave. ALTO.
 zh: 站住！……不对。站住！……再低沉点。站住。
 ja: 止まれ！…ちがう。止まれ！…もっと低く。止まれ。
@@ -450,7 +450,7 @@ en: Nobody laugh.
 vi: Không ai được cười.
 es: Que nadie se ría.
 zh: 谁都不许笑。
-ja: だれも笑わないで。
+ja: 笑っちゃだめだよ。
 ko: 아무도 웃지 마요.
 == Before stage T8 · the throne
 = story.ch2.idol.halt | Tidelotl
@@ -465,14 +465,14 @@ en: Your tussling shook my whole sea! So everybody: OUT!
 vi: Các ngươi giao lưu làm rung cả biển của trẫm! Vậy nên tất cả: ĐI RA!
 es: ¡Sus amistosos hicieron temblar todo mi mar! Así que todos: ¡FUERA!
 zh: 你们切磋来切磋去，把朕的整片大海都晃起来了！所以，全都出去！
-ja: そなたらの手合わせで、朕の海がまるごとゆれた！よって全員、出ていけ！
+ja: そなたらの手合わせで、朕の海がまるごと揺れた！よって全員、出ていけ！
 ko: 너희 대련 때문에 짐의 바다가 온통 흔들렸다! 그러니 모두 나가라!
 = story.ch2.idol.familiar | Tidelotl
 en: …You look familiar.
 vi: …Nhìn ngươi quen quen.
 es: …Tu cara me suena.
 zh: ……你看着有点眼熟。
-ja: …見た顔だな。
+ja: …そなた、どこかで見た顔だな。
 ko: …어디서 본 얼굴인데.
 == After stage T8 · everybody leaves
 = story.ch2.tide.whenOut | Tidelotl
@@ -488,7 +488,7 @@ vi: …là ai cũng bỏ em đi hết.
 es: …se van todos.
 zh: ……大家就都走了。
 ja: …みんな、いなくなっちゃう。
-ko: …다들 떠나 버려.
+ko: …다들 가 버린단 말이야.
 = story.ch2.tide.soDoWe | Tidefin
 en: The tide comes back. So do we.
 vi: Nước rút rồi lại lên. Tụi mình cũng sẽ quay lại.
@@ -501,7 +501,7 @@ en: Nobody left. The water came back slowly, as if it was asking.
 vi: Không ai bỏ đi. Nước lên lại thật chậm, như đang xin phép.
 es: Nadie se fue. El agua volvió despacito, como pidiendo permiso.
 zh: 谁都没走。水慢慢地回来了，像是在问可不可以。
-ja: だれも帰らなかった。水はゆっくり戻ってきた。おうかがいを立てるみたいに。
+ja: 誰も帰らなかった。水はゆっくり戻ってきた。おうかがいを立てるみたいに。
 ko: 아무도 떠나지 않았어요. 물은 허락을 구하듯 천천히 돌아왔어요.
 == After stage T8 · it wasn't you
 = +story.ch2.tide.stillWobbling | Tidelotl
@@ -509,7 +509,7 @@ en: Nobody's tussling now. And my sea is still wobbling.
 vi: Giờ không ai giao lưu nữa. Vậy mà biển của trẫm vẫn rung.
 es: Ya no hay ningún amistoso. Y mi mar sigue temblando.
 zh: 现在没人切磋了。可朕的海还在晃。
-ja: いまはだれも手合わせをしておらぬ。なのに、朕の海はまだゆれている。
+ja: いまは誰も手合わせをしておらぬ。なのに、朕の海はまだ揺れている。
 ko: 지금은 아무도 대련을 안 한다. 그런데 짐의 바다는 아직도 흔들린다.
 = +story.ch2.tide.sorry | Tidelotl
 en: So it wasn't you. …By royal order: sorry.
@@ -522,15 +522,15 @@ ko: 그러니 너희가 아니었구나. …왕실의 명이다: 미안하다.
 en: Then what's making the Hum wobble?
 vi: Vậy cái gì làm Tiếng Ngân rung lên?
 es: Entonces, ¿qué hace temblar al Son?
-zh: 那到底是什么让共鸣晃起来的？
-ja: じゃあ、何がひびきをゆらしてるの？
+zh: 那到底是什么让共鸣跑调的？
+ja: じゃあ、ひびきがずれてるのは、何のせい？
 ko: 그럼 뭐가 울림을 흔드는 걸까요?
 = story.ch2.tide.notTheSea | Tidelotl
 en: It's not from the sea. The sea would've told me.
 vi: Không phải từ biển. Nếu từ biển thì biển đã mách trẫm rồi.
 es: No viene del mar. El mar me lo habría dicho.
 zh: 不是从海里来的。要是海里的，大海早就告诉朕了。
-ja: あれは海から来たのではない。海なら朕に言うはずだ。
+ja: この揺れは、海から来たのではない。海なら朕に言うはずだ。
 ko: 바다에서 온 건 아니다. 바다라면 짐에게 말했을 거다.
 = story.ch2.tide.everyWave | Tidelotl
 en: I asked every wave. Every one said no.
@@ -542,11 +542,11 @@ ko: 파도 하나하나에 물어봤다. 전부 아니라더군.
 == After stage T8 · one more go
 = story.ch2.tide.oneMoreGo | Tidelotl
 en: By royal order: one more go.
-vi: Lệnh hoàng gia: thêm một lượt nữa.
-es: Por orden de la Corona: una vez más.
-zh: 王室有令：再来一次。
-ja: 王の命令である：もう一回。
-ko: 왕실의 명이다: 한 번 더.
+vi: Lệnh hoàng gia: trượt thêm một lượt nữa.
+es: Por orden de la Corona: otra bajada más.
+zh: 王室有令：再滑一次。
+ja: 王の命令である：もう一回すべる。
+ko: 왕실의 명이다: 한 번 더 탄다.
 == After stage T8 · on time
 = story.ch2.tide.note | lettering
 en: RE~
@@ -561,7 +561,7 @@ vi: Hôm đó nước lên đúng giờ. Và ai cũng có mặt.
 es: Ese día la marea llegó puntual. Y todos los demás también.
 zh: 那天潮水准时来了。大家也是。
 ja: その日、潮は時間ぴったりだった。ほかのみんなも。
-ko: 그날 밀물은 딱 제시간에 왔어요. 다른 모두도요.
+ko: 그날 밀물은 딱 제시간에 왔어요. 다른 친구들도 모두요.
 == The bottle
 = story.ch2.night.noteToSelf | the letter
 en: Note to self. Last time the Hum slipped, the gardener fixed it. Ask the—
@@ -573,7 +573,7 @@ ko: 나에게 쓰는 메모. 지난번 울림이 어긋났을 때 정원사가 �
 = story.ch2.night.likeItNaps | Tidefin
 en: That's Terradon's handwriting. It writes like it naps.
 vi: Đây là chữ cụ Terradon. Viết chữ mà như đang ngủ gật.
-es: Es la letra de Terradon. Escribe como duerme la siesta.
+es: Es la letra de Terradon. Se duerme hasta escribiendo.
 zh: 这是Terradon的字。写得跟打盹似的。
 ja: Terradonの字だ。昼寝みたいな字を書くんだよね。
 ko: Terradon 글씨예요. 낮잠 자듯이 쓰거든요.
@@ -590,7 +590,7 @@ en: What gardener?
 vi: Người làm vườn nào?
 es: ¿Qué jardinero?
 zh: 什么园丁？
-ja: 庭師って、だれ？
+ja: 庭師って、誰？
 ko: 정원사라니, 누구요?
 = +story.ch2.night.overThere | Glacelle
 en: There are gardens right over there.
@@ -611,16 +611,16 @@ ko: 정원엔 정원사가 있죠. 간단하네요. 가서 물어봐요.
 en: Across the water, Inkwell Gardens went dark. One lantern at a time.
 vi: Bên kia mặt nước, Vườn Nghiên Mực tối dần. Từng chiếc đèn một.
 es: Al otro lado del agua, los Jardines del Tintero se apagaron. Farol por farol.
-zh: 水的那一边，墨池花园暗了下去。灯笼一盏接一盏。
+zh: 水的那一边，墨池花园暗了下去。灯笼一盏接一盏地灭了。
 ja: 水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。
-ko: 물 건너 잉크병 정원이 어두워졌어요. 등불이 하나씩 꺼지면서요.
+ko: 물 건너 잉크병 정원의 등불이 하나씩 꺼졌어요. 그러더니 깜깜해졌어요.
 == Who stays
 = +story.ch2.night.longerSlide | Glacelle
 en: You two go. Somebody has to build Tidelotl a longer slide.
-vi: Hai bạn đi đi. Phải có ai ở lại làm cho Tidelotl cái cầu trượt dài hơn.
+vi: Hai bạn đi đi. Phải có người ở lại làm cho Tidelotl cái cầu trượt dài hơn.
 es: Vayan ustedes dos. Alguien tiene que hacerle a Tidelotl un tobogán más largo.
 zh: 你们俩去吧。总得有谁给Tidelotl修一个更长的滑梯。
-ja: ふたりは行って。Tidelotlにもっと長いすべり台を作る係がいるからね。
+ja: ふたりで行って。わたしは残って、Tidelotlにもっと長いすべり台を作るから。
 ko: 둘이 다녀와요. 누군가는 Tidelotl한테 더 긴 미끄럼틀을 만들어 줘야죠.
 = +story.ch2.night.comeBack | Tidelotl
 en: By royal order: COME BACK! …Please.
@@ -654,7 +654,7 @@ ko: {title} · 패닉 중
 = story.keeper.atPeace | label
 en: {title} · SAFE AND SOUND
 vi: {title} · YÊN LÒNG RỒI
-es: {title} · SANO Y SALVO
+es: {title} · A SALVO
 zh: {title} · 安心了
 ja: {title} · もう安心
 ko: {title} · 이제 안심
@@ -663,15 +663,15 @@ en: Tidelotl hits 50% harder.
 vi: Tidelotl đánh đau hơn 50%.
 es: Tidelotl pega un 50% más fuerte.
 zh: Tidelotl 的每一击伤害都多 50%。
-ja: Tidelotlの攻撃が50%痛い。
+ja: Tidelotlの攻撃が50%強くなる。
 ko: Tidelotl의 공격이 50% 더 아파요.
 = story.keeper.kingsBubble | goal
 en: The king's bubble: three hits from each of you!
 vi: Bong bóng của vua: mỗi bạn đánh ba cái!
-es: La burbuja del rey: ¡tres golpes cada uno!
+es: ¡Burbuja del rey! Denle tres golpes cada quien.
 zh: 国王的泡泡：每人打三下！
 ja: 王さまの泡：ひとり3回ずつ叩いて！
-ko: 왕의 거품: 한 명당 세 번씩!
+ko: 왕의 거품 터뜨리기: 한 명당 세 번씩!
 = story.line.c2TidefinHoldStill | Tidefin
 en: Tidefin: Hold still!
 vi: Tidefin: Đứng yên!
@@ -717,7 +717,7 @@ ko: Tidefin: 나왔다! 고마워요!
 = story.line.c2GlacelleOut | Glacelle
 en: Glacelle: It's cold in there. Thanks.
 vi: Glacelle: Trong đó lạnh lắm. Cảm ơn.
-es: Glacelle: Hace frío ahí dentro. Gracias.
+es: Glacelle: Hace frío ahí adentro. Gracias.
 zh: Glacelle：里面好冷。谢谢。
 ja: Glacelle：中、寒かった。ありがとう。
 ko: Glacelle: 안이 춥네요. 고마워요.
@@ -753,20 +753,20 @@ ko: 밀물보다 먼저 Coral의 진주를 모아요. 에코보다도 먼저요.
 = +story.why.c2.s2 | card
 en: Two Echoes in Captain Barnacle's boat, on a roof. Clear them off.
 vi: Tàu của thuyền trưởng Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.
-es: Hay dos Ecos en el barco del capitán Barnacle, en un techo. Sácalos de ahí.
+es: El barco del capitán Barnacle está en un techo, con dos Ecos. Sácalos de ahí.
 zh: Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。
 ja: 屋根の上のBarnacle船長の船に、エコーがふたり。どいてもらおう。
 ko: 지붕 위 Barnacle 선장의 배에 에코가 둘 있어요. 내려오게 해요.
 = +story.why.c2.t3 | card
 en: Echoes are riding the tide in. Everything's faster.
-vi: Tụi Echo cưỡi nước ập tới. Mọi thứ đều nhanh hơn.
+vi: Tụi Echo cưỡi sóng ập tới. Mọi thứ đều nhanh hơn.
 es: Los Ecos llegan montados en la marea. Todo va más rápido.
 zh: 回响骑着潮水冲过来了。一切都变快了。
 ja: エコーが潮に乗ってやってくる。何もかもが速くなる。
 ko: 에코들이 밀물을 타고 와요. 모든 게 더 빨라져요.
 = +story.why.c2.t4 | card
 en: The winner slides first. Glacelle wants to slide first.
-vi: Ai thắng được trượt trước. Glacelle muốn trượt trước.
+vi: Ai thắng thì được trượt trước. Mà Glacelle cũng muốn trượt trước.
 es: Quien gane baja primero. Glacelle quiere bajar primero.
 zh: 谁赢谁先滑。Glacelle想先滑。
 ja: 勝ったほうが先にすべる。Glacelleも先にすべりたい。
@@ -775,7 +775,7 @@ ko: 이기면 먼저 타요. Glacelle도 먼저 타고 싶대요.
 en: Mossloth is late for a tussle. Very late. Help it turn up.
 vi: Mossloth trễ hẹn một trận giao lưu. Trễ lắm rồi. Giúp bạn ấy có mặt đi.
 es: Mossloth llega tarde a un amistoso. Muy tarde. Échale una mano.
-zh: Mossloth有场切磋迟到了，迟到很久了。帮它到场吧。
+zh: Mossloth有场切磋，迟到很久很久了。帮它补上吧。
 ja: Mosslothは手合わせに遅刻中。大遅刻。出られるように手伝おう。
 ko: Mossloth가 대련에 늦었어요. 아주 많이요. 나갈 수 있게 도와줘요.
 = +story.why.c2.t5 | card
@@ -796,14 +796,14 @@ ko: 왕은 모두 나가래요. 왜 그런지 물어보러 가요.
 = +story.sofar.c2.one | Notebook
 en: Tidelotl flooded everyone out, because everyone leaves. We stayed.
 vi: Tidelotl dâng nước đuổi mọi người, vì ai rồi cũng bỏ đi. Cả nhóm đã ở lại.
-es: Tidelotl inundó todo y echó a todos, porque todos se van. Nos quedamos.
-zh: Tidelotl用水赶走大家，因为大家总会离开。我们留下来了。
-ja: Tidelotlは水でみんなを追い出した。どうせいなくなるから。でも、残った。
-ko: Tidelotl은 다들 떠나니까 물로 모두를 내쫓았어요. 우리는 남았어요.
+es: Tidelotl echó a todos antes de que se fueran. Igual nos quedamos.
+zh: Tidelotl怕大家离开，就先用水把大家赶走。我们留下来了。
+ja: Tidelotlは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。
+ko: Tidelotl은 다들 떠날까 봐 물로 먼저 내쫓았어요. 우리는 남았어요.
 = +story.sofar.c2.two | Notebook
 en: The wobble isn't from the sea. An old note says: ask the gardener.
 vi: Tiếng Ngân rung không phải do biển. Một tờ giấy cũ dặn: hỏi người làm vườn.
 es: El temblor no viene del mar. Un papel viejo dice: pregúntale al jardinero.
 zh: 晃动不是从海里来的。一张旧纸条说：去问园丁。
-ja: ゆれの元は海じゃない。古いメモいわく、庭師に聞け。
-ko: 흔들림은 바다에서 온 게 아니에요. 옛 메모가 말해요: 정원사에게 물어봐.
+ja: 揺れの元は海じゃない。古いメモいわく、庭師に聞け。
+ko: 흔들림은 바다에서 온 게 아니에요. 옛 메모엔 “정원사에게 물어볼 것”.

@@ -22,7 +22,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | El mismo sello. De Tidelotl. Los manda por todos los pozos que hay. | El mismo sello que el tuyo. Es de Tidelotl. Los manda por todos los pozos. | 一样的印章，Tidelotl的。它往每口井里都寄。 | 跟你那卷上的印章一样，是Tidelotl的。它往每口井里都送。 |
+| Tidefin | El mismo sello. De Tidelotl. Los manda por todos los pozos que hay. | El mismo sello que el tuyo. Es de Tidelotl. Manda órdenes por todos los pozos. | 一样的印章，Tidelotl的。它往每口井里都寄。 | 跟你这卷上的印章一样，是Tidelotl的。这种令，它往每口井里都送。 |
 | Tidefin | _(new)_ | Tidelotl es el Guardián de aquí. Cuida nuestra nota, el RE. | _(new)_ | Tidelotl是我们这儿的守音兽，守着我们的音：“来”。 |
 | Tidefin | _(new)_ | Si se enfurruña, se enfurruña todo el mar. Y esta semana se nombró rey. | _(new)_ | 它一闹别扭，整片海都跟着闹。这星期，它还封自己当了国王。 |
 | Tidefin | _same_ | Yo me encargo. Por mi cuenta. | 这事我来搞定。一个人。 | 这事我来搞定。我一个人。 |
@@ -42,10 +42,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | _same_ | Bueno. Eres veloz. Para ser de tierra firme. | _same_ | 行吧，你挺快的。以陆地生物来说。 |
-| Glacelle | _(new)_ | Hola. Soy Glacelle. Y eso que pasó es Tidefin. Siempre es así. | _(new)_ | 嗨，我是Glacelle。那是Tidefin。它一直都这样。 |
+| Tidefin | _same_ | Bueno. Eres veloz. Para ser de tierra firme. | 行吧，你挺快的。以陆地生物来说。 | 行吧，你挺快的。在陆地生物里算。 |
+| Glacelle | _(new)_ | Hola. Soy Glacelle. Eso que pasó corriendo es Tidefin. Siempre es así. | _(new)_ | 嗨，我是Glacelle。那是Tidefin。它一直都这样。 |
 | Coral | _(new)_ | ¡Mis perlas! ¡Las puse a secar y los Ecos están jugando a las canicas! | _(new)_ | 我的珍珠！我拿出来晒干，回响却拿它们打弹珠！ |
-| Glacelle | Las perlas de Coral siguen en la playa. La marea vuelve a la hora del té. | La marea puede volver en cualquier momento. ¿Me ayudas a recogerlas? | Coral的珍珠还在滩上呢。下午茶时间潮水就回来了。 | 潮水随时会回来。能帮我把珍珠收回来吗？ |
+| Glacelle | Las perlas de Coral siguen en la playa. La marea vuelve a la hora del té. | La marea puede volver en cualquier momento. ¿Me ayudas a recogerlas? | Coral的珍珠还在滩上呢。下午茶时间潮水就回来了。 | 潮水随时会涨。能帮Coral把珍珠收回来吗？ |
 | Tidefin | _same_ | ¡Sígueme! ¡O no! ¡Yo estoy bien! | _same_ | 跟上！不跟也行！我没事！ |
 
 ### After stage T2 · the pearls are safe
@@ -101,8 +101,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Glacelle | _(new)_ | Buen amistoso. Bajemos a la vez. No le digas a Puddle. | _(new)_ | 切磋得不错。我们一起滑吧。别告诉Puddle。 |
 | Glacelle | No es malo, ¿sabes? Tidelotl. | Tidelotl no tiene mal corazón, ¿sabes? | _same_ | 其实Tidelotl并不坏。 |
-| Glacelle | Inunda su playa para que nadie pueda pararse en ella. | Inunda su playa para que nadie pueda quedarse en ella. | 它把海滩淹掉，好让谁都站不上去。 | 它把海滩淹掉，好让谁都没法站在上面。 |
-| Glacelle | Y nadie se para. Y se queda solo. Nada genial. | Así nadie se queda. Y termina a solas. No es tan genial. | _same_ | 然后真的没人来了。只剩它自己。一点都不酷。 |
+| Glacelle | Inunda su playa para que nadie pueda pararse en ella. | Inunda su playa para que nadie pueda quedarse. | 它把海滩淹掉，好让谁都站不上去。 | 它把海滩淹掉，好让谁都没法站在上面。 |
+| Glacelle | Y nadie se para. Y se queda solo. Nada genial. | Y funciona: nadie se queda. Tampoco con Tidelotl. No es tan buen plan. | _same_ | 然后真的没人来了。只剩它自己。一点都不酷。 |
 
 ### Before side stage S1 · the reeds
 
@@ -178,7 +178,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Tidelotl | _(new)_ | Ya no hay ningún amistoso. Y mi mar sigue temblando. | _(new)_ | 现在没人切磋了。可朕的海还在晃。 |
 | Tidelotl | _(new)_ | Entonces no fueron ustedes. …Por orden de la Corona: perdón. | _(new)_ | 所以不是你们。……王室有令：对不起。 |
-| Glacelle | _(new)_ | Entonces, ¿qué hace temblar al Son? | _(new)_ | 那到底是什么让共鸣晃起来的？ |
+| Glacelle | _(new)_ | Entonces, ¿qué hace temblar al Son? | _(new)_ | 那到底是什么让共鸣跑调的？ |
 | Tidelotl | _same_ | No viene del mar. El mar me lo habría dicho. | 它不是从海里来的。要是海里的，大海早告诉朕了。 | 不是从海里来的。要是海里的，大海早就告诉朕了。 |
 | Tidelotl | _same_ | Le pregunté a cada ola. Todas dijeron que no. | _same_ | 朕问过每一朵浪花。每一朵都说不是。 |
 
@@ -186,7 +186,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidelotl | Por orden real: una vez más. | Por orden de la Corona: una vez más. | 奉王命：再来一次。 | 王室有令：再来一次。 |
+| Tidelotl | Por orden real: una vez más. | Por orden de la Corona: otra bajada más. | 奉王命：再来一次。 | 王室有令：再滑一次。 |
 
 ### After stage T8 · on time
 
@@ -200,7 +200,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | the letter | Nota para mí. La otra vez el Son falló y el jardinero lo arregló. Hablar con— | Para no olvidar: la otra vez que falló el Son, lo arregló el jardinero. Ver a— | 写给自己。上次共鸣走调，是园丁修好的。去问— | 写给自己：上次共鸣跑调，是园丁修好的。去问—— |
-| Tidefin | Es la letra de Terradon. Escribe como duerme. | Es la letra de Terradon. Escribe como duerme la siesta. | 这是Terradon的字。写字跟打盹似的。 | 这是Terradon的字。写得跟打盹似的。 |
+| Tidefin | Es la letra de Terradon. Escribe como duerme. | Es la letra de Terradon. Se duerme hasta escribiendo. | 这是Terradon的字。写字跟打盹似的。 | 这是Terradon的字。写得跟打盹似的。 |
 | Glacelle | Los pozos van en las dos direcciones. | Los pozos van en ambos sentidos. Esto vino desde el Valle. | 井是两头通的嘛。 | 井是两头通的。这瓶子是从山谷那边一路漂来的。 |
 
 ### What gardener?
@@ -215,7 +215,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | Al otro lado, los Jardines del Tintero se apagaron. Farol por farol. | Al otro lado del agua, los Jardines del Tintero se apagaron. Farol por farol. | _same_ | 水的那一边，墨池花园暗了下去。灯笼一盏接一盏。 |
+| caption | Al otro lado, los Jardines del Tintero se apagaron. Farol por farol. | Al otro lado del agua, los Jardines del Tintero se apagaron. Farol por farol. | 水的那一边，墨池花园暗了下去。灯笼一盏接一盏。 | 水的那一边，墨池花园暗了下去。灯笼一盏接一盏地灭了。 |
 
 ### Who stays
 
@@ -231,16 +231,16 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | label | _same_ | {title} · EN PÁNICO | _same_ | {title} · 慌成一团 |
-| label | _same_ | {title} · SANO Y SALVO | _same_ | {title} · 安心了 |
+| label | {title} · SANO Y SALVO | {title} · A SALVO | _same_ | {title} · 安心了 |
 | label | _same_ | Tidelotl pega un 50% más fuerte. | _same_ | Tidelotl 的每一击伤害都多 50%。 |
-| goal | _same_ | La burbuja del rey: ¡tres golpes cada uno! | _same_ | 国王的泡泡：每人打三下！ |
+| goal | La burbuja del rey: ¡tres golpes cada uno! | ¡Burbuja del rey! Denle tres golpes cada quien. | _same_ | 国王的泡泡：每人打三下！ |
 | Tidefin | _same_ | Tidefin: ¡No te muevas! | _same_ | Tidefin：别动！ |
 | Glacelle | _same_ | Glacelle: ¡No te muevas! | _same_ | Glacelle：别动！ |
 | Tidefin | _same_ | Tidefin: Adivina cuál soy yo. | _same_ | Tidefin：猜猜哪个是我。 |
 | Glacelle | Glacelle: Qué bonito. Y ahora, quietecito. | Glacelle: Qué bonito. Y ahora, sin moverse. | Glacelle：真好看。然后别动哦。 | Glacelle：真好看。现在，别动哦。 |
 | caption | _same_ | La marea se fue. Entera. | _same_ | 潮水退了。退得一干二净。 |
 | Tidefin | Tidefin: ¡Fuera! Gracias. | Tidefin: ¡Ya salí! ¡Gracias! | Tidefin：出来啦！谢谢。 | Tidefin：我出来啦！谢谢！ |
-| Glacelle | Glacelle: Qué frío ahí dentro. Gracias. | Glacelle: Hace frío ahí dentro. Gracias. | _same_ | Glacelle：里面好冷。谢谢。 |
+| Glacelle | Glacelle: Qué frío ahí dentro. Gracias. | Glacelle: Hace frío ahí adentro. Gracias. | _same_ | Glacelle：里面好冷。谢谢。 |
 | Tidefin | _same_ | Tidefin: Otra vez. Más rápido. | _same_ | Tidefin：再来。快一点。 |
 | caption | _same_ | Tidelotl deja volver la marea. | _same_ | Tidelotl 让潮水回来了。 |
 
@@ -250,10 +250,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Síguele el paso a Tidefin, o se irá por su cuenta. | _(new)_ | 跟上Tidefin，不然它就一个人走了。 |
 | card | _(new)_ | Recoge las perlas de Coral antes que la marea. O que los Ecos. | _(new)_ | 抢在潮水前面收好Coral的珍珠。也要抢在回响前面。 |
-| card | _(new)_ | Hay dos Ecos en el barco del capitán Barnacle, en un techo. Sácalos de ahí. | _(new)_ | Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。 |
+| card | _(new)_ | El barco del capitán Barnacle está en un techo, con dos Ecos. Sácalos de ahí. | _(new)_ | Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。 |
 | card | _(new)_ | Los Ecos llegan montados en la marea. Todo va más rápido. | _(new)_ | 回响骑着潮水冲过来了。一切都变快了。 |
 | card | _(new)_ | Quien gane baja primero. Glacelle quiere bajar primero. | _(new)_ | 谁赢谁先滑。Glacelle想先滑。 |
-| card | _(new)_ | Mossloth llega tarde a un amistoso. Muy tarde. Échale una mano. | _(new)_ | Mossloth有场切磋迟到了，迟到很久了。帮它到场吧。 |
+| card | _(new)_ | Mossloth llega tarde a un amistoso. Muy tarde. Échale una mano. | _(new)_ | Mossloth有场切磋，迟到很久很久了。帮它补上吧。 |
 | card | _(new)_ | Tidefin no puede salir. Revienta las burbujas que le apuntan. | _(new)_ | Tidefin被困住了。戳破冲它去的泡泡。 |
 | card | _(new)_ | El rey quiere que todos se vayan. Ve a preguntarle por qué. | _(new)_ | 国王要大家都走。去问问为什么。 |
 
@@ -261,5 +261,5 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Notebook | _(new)_ | Tidelotl inundó todo y echó a todos, porque todos se van. Nos quedamos. | _(new)_ | Tidelotl用水赶走大家，因为大家总会离开。我们留下来了。 |
+| Notebook | _(new)_ | Tidelotl echó a todos antes de que se fueran. Igual nos quedamos. | _(new)_ | Tidelotl怕大家离开，就先用水把大家赶走。我们留下来了。 |
 | Notebook | _(new)_ | El temblor no viene del mar. Un papel viejo dice: pregúntale al jardinero. | _(new)_ | 晃动不是从海里来的。一张旧纸条说：去问园丁。 |
