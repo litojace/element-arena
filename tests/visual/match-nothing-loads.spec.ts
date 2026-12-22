@@ -519,10 +519,25 @@ for (const [mode, repaired] of [
         )
           colorNoise.push(m.text());
       });
+      // The recordings of the knockout finishes worn (battle-music.ts,
+      // matchSounds), asked for behind the loading screen.
+      const finishSounds = new Set<string>();
+      page.on("request", (r) => {
+        const name = /story-finish-\w+(?=\.m4a)/.exec(r.url())?.[0];
+        // (Vite serves each file's address as a module: a script.)
+        if (name && r.resourceType() === "fetch") finishSounds.add(name);
+      });
       await instrument(page);
       const errors = await openHub(page);
+      expect([...finishSounds], "finish recordings before a match").toEqual([]);
       await openMatch(page, mode);
       await loaded(page, mode);
+      if (mode === "raid" || mode === "spire")
+        expect([...finishSounds], "none plays here").toEqual([]);
+      else
+        expect(finishSounds.size, "finish recordings loaded").toBeGreaterThan(
+          0,
+        );
       await artLooksOver(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
       await fight(page, mode);
