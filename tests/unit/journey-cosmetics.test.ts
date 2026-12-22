@@ -30,7 +30,6 @@ import {
 const wardrobeOwned = (e: any, p: null, champion: any) =>
   FIT_SLOTS.flatMap(([slot]) => ownedFor(slot, champion, e, p));
 import {
-  ECLIPSE_TOTALITY,
   drawCollectionAura,
   drawCollectionAuraBase,
   drawCollectionVictory,
@@ -239,12 +238,12 @@ it("gathers the Nova entrance's light in, then bursts wider than three fighters"
   expect(wide(0.9)).toBeGreaterThan(200);
 });
 
-it("plays the Eclipse finale: the moon covers the sun at totality, with one burst each", () => {
-  const sunAndMoon = (t: number) => {
-    const under = graphics(),
-      top = graphics();
+it("plays the Eclipse finale: the moon slides over the sun, hides it, and slides on", () => {
+  /** How far apart the sun's face and the moon are at `t`, middle to middle. */
+  const apart = (t: number) => {
+    const under = graphics();
     drawCollectionVictory(
-      top.g,
+      graphics().g,
       under.g,
       () => {},
       () => false,
@@ -256,42 +255,21 @@ it("plays the Eclipse finale: the moon covers the sun at totality, with one burs
       1 / 60,
       false,
     );
-    const circles = under.commands.filter(([k]) => k === "fillCircle");
-    // The glow, the sun, then the moon.
-    return { sun: circles[1], moon: circles[2], under: under.commands };
+    /** Its middle: the first shape filled in its colour. */
+    const middle = (colour: number) => {
+      const { commands } = under,
+        at = commands.findIndex(([k, c]) => k === "fillStyle" && c === colour),
+        [kind, first] = commands[at + 1];
+      if (kind !== "fillPoints") return first as number;
+      const xs = (first as { x: number }[]).map((p) => p.x);
+      return (Math.min(...xs) + Math.max(...xs)) / 2;
+    };
+    return middle(0x0b0d1c) - middle(0xff9d2e);
   };
-  const early = sunAndMoon(0.6),
-    // After the diamond-ring flash (which also draws behind the fighter).
-    total = sunAndMoon(ECLIPSE_TOTALITY + 0.6);
-  expect(early.moon[1] - early.sun[1]).toBeGreaterThan(early.sun[3]);
-  expect(total.moon[1]).toBeCloseTo(total.sun[1]);
-  expect(total.moon[2]).toBeCloseTo(total.sun[2]);
-  // At totality the corona's 16 rays flare round it (on top of the tier's
-  // own light rays, drawn the whole time).
-  const rays = (c: any[][]) => c.filter(([k]) => k === "fillTriangle").length;
-  expect(rays(total.under) - rays(early.under)).toBe(16);
-  // Twelve stars as it starts, sixteen exactly once as totality begins.
-  const emit = vi.fn(),
-    g = graphics().g;
-  const dt = 1 / 30;
-  let first = true;
-  for (let t = 0; t <= 2.9; t += dt) {
-    drawCollectionVictory(
-      g,
-      g,
-      emit,
-      () => false,
-      "eclipse-finale",
-      0,
-      0,
-      1,
-      t,
-      dt,
-      first,
-    );
-    first = false;
-  }
-  expect(emit).toHaveBeenCalledTimes(12 + 16);
+  expect(apart(0.3)).toBeGreaterThan(40);
+  // Total: exactly over it, for a good second.
+  for (const t of [0.75, 1.2, 1.7]) expect(Math.abs(apart(t))).toBeLessThan(2);
+  expect(apart(2.3)).toBeLessThan(-20);
 });
 
 it("frames the portrait with each new frame's own artwork", () => {
