@@ -13,7 +13,7 @@ const rows = groups.map((group) => {
   return names
     .map(
       (name, i) => `<h3>${name}</h3>
-  <div class="move"><b>Today</b><b>Design A</b><i style="--n:${names.length};--i:${i};background-image:url(${data(file)})"></i></div>`,
+  <div class="move"><b>Today</b><b>New</b><i style="--n:${names.length};--i:${i};background-image:url(${data(file)})"></i></div>`,
     )
     .join("");
 });

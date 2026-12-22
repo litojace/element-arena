@@ -17,6 +17,25 @@ const OPEN_FLOOR = {
     [860, 690],
   ] as [number, number][],
 };
+/** Its anger, chapter by chapter: calm, then each change and a while after it. */
+const ANGER = {
+  words: "Calm, then the second chapter begins, then the last",
+  seconds: 10,
+  health: 0.8,
+  beats: [
+    { at: 2, health: 0.6 },
+    { at: 6, health: 0.3 },
+  ],
+};
+/** In the lantern light at the middle of the yard. */
+const LANTERN_YARD = {
+  from: [760, 400] as [number, number],
+  raiders: [
+    [740, 640],
+    [930, 590],
+  ] as [number, number][],
+};
+const INKPURR = { boss: "gloomshade", ...LANTERN_YARD } as const;
 const CRAGMUFF = { boss: "grumblecrag", ...RUN_UP } as const;
 
 export const SCENES: Record<string, Scene> = {
@@ -64,6 +83,31 @@ export const SCENES: Record<string, Scene> = {
       { at: 0.4, attack: "charge" },
       { at: 5.4, attack: "slam" },
       { at: 7.8, health: 0 },
+    ],
+  },
+  "cragmuff-anger": { ...CRAGMUFF, ...ANGER, ...OPEN_FLOOR },
+  "inkpurr-anger": { ...INKPURR, ...ANGER },
+  "inkpurr-attacks": {
+    ...INKPURR,
+    words: "A lunge, hands, a lantern snuffed, and a split",
+    seconds: 13,
+    health: 1,
+    beats: [
+      { at: 0.4, attack: "lunge" },
+      { at: 3.2, attack: "hands" },
+      { at: 6.6, attack: "snuff" },
+      { at: 9.4, attack: "split" },
+    ],
+  },
+  "inkpurr-last-chapter": {
+    ...INKPURR,
+    words: "The last chapter: a curse, a pulse, and his defeat",
+    seconds: 11,
+    health: 0.3,
+    beats: [
+      { at: 0.4, attack: "curse" },
+      { at: 3.6, attack: "pulse" },
+      { at: 7, health: 0 },
     ],
   },
 };

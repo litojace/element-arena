@@ -1,90 +1,54 @@
 // What the pictures for the owner say about each boss.
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 
-export interface CastRow {
-  boss: RaidBossId;
+/** The five pictures of a boss's ladder, as boss-form.ts names them. */
+export const RUNGS = ["1", "2", "3", "3gilded", "3ascendant"] as const;
+export type Rung = (typeof RUNGS)[number];
+export const RUNG_NAMES: Record<Rung, string> = {
+  1: "Phase 1: calm",
+  2: "Phase 2: annoyed",
+  3: "Phase 3: furious",
+  "3gilded": "Gilded, phase 3",
+  "3ascendant": "Ascendant, phase 3",
+};
+export interface BossWords {
   name: string;
-  /** The stand's strips to show (both twins have their own). */
-  views: string[];
-  /** What falls short of the painting. */
-  falls: string;
-  /** Where the raid picture is cut, in its pixels. */
-  raidAt?: [number, number];
+  /** What the new drawing brings from the painting. */
+  design: string;
+  ladder: Record<Rung, string>;
 }
-export const CAST: CastRow[] = [
-  {
-    boss: "grumblecrag",
+export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
+  grumblecrag: {
     name: "Cragmuff",
-    views: ["grumblecrag"],
-    falls:
-      "The painted cream curls and heavy spiral horns are smooth gray-green balls in the fight; its brow and topknot are lost.",
+    design:
+      "Cream wool in curled locks, amber spiral horns, a heavy brow, a woolly topknot, split hooves. The crescent on its chest stays where it is.",
+    ladder: {
+      1: "Neat wool, amber horns.",
+      2: "Brow down, one corner of the mouth up. The seams in its rock wake and it snorts steam.",
+      3: "Teeth bared, wool on end, horns cracked through with embers, molten seams.",
+      "3gilded":
+        "The same temper in gold: gilded is the color of the whole boss.",
+      "3ascendant":
+        "The same temper in the Ascendant's night colors, with its ring.",
+    },
   },
-  {
-    boss: "tidewyrm",
-    name: "Tidelotl",
-    views: ["tidewyrm"],
-    falls:
-      "The idea is there, but the head is a plain ball, the gills are stiff feathers, and the body has little of the painting's depth.",
-  },
-  {
-    boss: "gloomshade",
+  gloomshade: {
     name: "Inkpurr",
-    views: ["gloomshade"],
-    falls:
-      "A dark smooth ball with stub paws: no swirling ink, no gold light on its edges, no grin, and it sinks into the violet floor.",
+    design:
+      "Glossy ink with light turning in it, gold along the edges, tall lilac ears, sleepy eyes, a fanged grin, a thick tail that pours up to the moon.",
+    ladder: {
+      1: "Sleepy eyes, a smug grin.",
+      2: "Ears going back, narrow pupils, one fang out. The first tongues of ink climb off his back.",
+      3: "Ears flat, slit pupils, a hiss. A crest of boiling ink, and hot light rising inside him.",
+      "3gilded": "The same temper in gold and plum.",
+      "3ascendant":
+        "The same temper in the Ascendant's night colors, with its ring.",
+    },
   },
-  {
-    boss: "somnara",
-    name: "Snoozaku",
-    views: ["somnara"],
-    falls:
-      "Flat lavender with little shading: the painting's soft, sunlit body is missing, and the trunk looks stuck on.",
-  },
-  {
-    boss: "prismatail",
-    name: "Prismell",
-    views: ["prismatail"],
-    falls:
-      "The painted shell is cut opal with gold seams; in the fight it is pale, with thin lines.",
-  },
-  {
-    boss: "emberwing",
-    name: "Lumiwick",
-    views: ["emberwing"],
-    falls:
-      "The closest of the seven, but the flame is small, the ribbons are thin, and the folded paper and gold crown are missing.",
-  },
-  {
-    boss: "storm-twins",
-    name: "Fizz and Crackle",
-    views: ["fizz", "crackle"],
-    falls:
-      "Flat, solid bells with noodle arms: none of the painting's see-through glow or lightning inside.",
-  },
-];
-
-export interface Direction {
-  boss: RaidBossId;
-  name: string;
-  words: string[];
+};
+export function wordsOf(boss: string): BossWords {
+  const words = WORDS[boss as RaidBossId];
+  if (!words)
+    throw Error(`no words for "${boss}": one of ${Object.keys(WORDS)}`);
+  return words;
 }
-export const DIRECTIONS: Direction[] = [
-  {
-    boss: "grumblecrag",
-    name: "Cragmuff",
-    words: [
-      "<b>A:</b> the ram in the painting. Cream wool in curled locks, amber spiral horns, a heavy brow, a woolly topknot, split hooves. The crescent on its chest stays where it is.",
-      "<b>B:</b> a mountain that walks. Snow on its back, bands of stone below, a ridge of amber crystal and far bigger horns.",
-      "<b>Recommended: A.</b> It is the painting, and the face and the crescent stay the first things you see. B's horns crowd the face, and the painting, posters and store pictures would need redoing.",
-    ],
-  },
-  {
-    boss: "gloomshade",
-    name: "Inkpurr",
-    words: [
-      "<b>A:</b> the cat in the painting. Glossy ink with light turning in it, gold along the edges, tall lilac ears, sleepy eyes, a fanged grin, a thick tail that pours up to the moon.",
-      "<b>B:</b> the night sky poured into a cat. It rises from its puddle with an arched, streaming back, stars inside it and a wide grin.",
-      "<b>Recommended: A.</b> It matches the painting. B stands out more on the violet floor and is the more striking of the two, but the painting, posters and store pictures would need redoing.",
-    ],
-  },
-];
