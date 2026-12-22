@@ -19,6 +19,10 @@ import {
 import type { StormTwinsArena } from "../../apps/server/src/raid-storm-twins";
 import { strikesOn } from "../../apps/server/src/story/keepers/storm-twins-beat";
 import { STORM_TWINS_VIEW } from "../../apps/client/src/story/keepers/storm-twins";
+import {
+  RIBBON_ART,
+  beatRing,
+} from "../../apps/client/src/story/keepers/storm-twins-fx";
 import { openStage } from "../helpers/story-room";
 
 const TICK = 1 / 30;
@@ -281,6 +285,30 @@ describe("the ribbon", () => {
     const points = ribbonPoints({ x: 0, y: 0 }, { x: 400, y: 0 }, 100);
     expect(points[0]).toEqual({ x: 0, y: 0 });
     expect(points[5].y).toBeCloseTo(100);
+  });
+});
+
+describe("the ring round Fizz", () => {
+  const beat = { from: 10, at: 12, window: 0.5 } as OneBeatState;
+  const { from, to } = RIBBON_ART.closes;
+  it("says when to strike by its size and weight alone, with no color or ribbon", () => {
+    let last = Infinity;
+    for (let t = 10; t <= 12.001; t += 0.1) {
+      const { r } = beatRing(beat, t, false);
+      expect(r).toBeLessThan(last);
+      last = r;
+    }
+    expect(beatRing(beat, 10, false).r).toBe(from);
+    expect(beatRing(beat, 12, false).r).toBe(to);
+    expect(from).toBeGreaterThan(to * 2);
+    const thin = beatRing(beat, 11.2, false).width;
+    expect(beatRing(beat, 12, false).width).toBeGreaterThan(thin * 2);
+    expect(beatRing(beat, 12.45, false).width).toBeGreaterThan(thin * 1.5);
+  });
+  it("stays still with Reduce motion, and still thickens on the beat", () => {
+    const at = (t: number) => beatRing(beat, t, true);
+    expect(at(10.5).r).toBe(at(12).r);
+    expect(at(12).width).toBeGreaterThan(at(11.2).width * 2);
   });
 });
 

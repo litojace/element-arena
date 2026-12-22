@@ -15,8 +15,8 @@
  * - the snap when a go is lost, and both twins' ring when it is won.
  *
  * Everything ramps in and out (CLAUDE.md, "Effects fade in and out"). Reduce
- * motion: no closing ring and no shake (the beat is the brightness alone),
- * and the ring at the end is a still one that fades.
+ * motion: the ring round Fizz stays still and only thickens on the beat, no
+ * shake, and the rings at the end are still ones that fade.
  */
 import type { Snapshot } from "@arena/shared";
 import type { StormPoint } from "../../../../../packages/shared/src/raid";
@@ -82,7 +82,7 @@ export function drawOneBeat(
     ribbon(fx, points, glow);
     // The beat to come: it belongs to whoever strikes, so not once it is spent.
     if (beat.rangAt === undefined && glow > 0) {
-      if (!reduced) closingRing(fx, fizz, beat, now, glow);
+      closingRing(fx, fizz, beat, now, glow, reduced);
       const coilemur = state.players.find(
         (p) => p.character === "coilemur" && p.id.startsWith("story-ally"),
       );
@@ -146,24 +146,42 @@ function ribbon(fx: Fx, points: StormPoint[], glow: number) {
   });
 }
 
-/** The ring that closes on Fizz and meets its body on the beat. */
+/**
+ * The ring that closes on Fizz and meets its body on the beat: how big it
+ * is, and how much it is the strike's moment (0 to 1). Its size and its
+ * weight say when to strike without the ribbon, a color or a sound: on a
+ * phone the ribbon is often under the buttons. Reduce motion: it waits at
+ * Fizz's body and only thickens.
+ */
+export function beatRing(beat: OneBeatState, now: number, reduced: boolean) {
+  const { from, to } = RIBBON_ART.closes;
+  const left = clamp((beat.at - now) / (beat.at - beat.from));
+  // It thickens just before a strike counts, and thins as it stops counting.
+  const inTime = smooth((beat.window + 0.1 - Math.abs(now - beat.at)) / 0.2);
+  return {
+    r: reduced ? to : to + (from - to) * left,
+    width: 4 + 5 * inTime,
+    inTime,
+  };
+}
+
 function closingRing(
   fx: Fx,
   fizz: StormPoint,
   beat: OneBeatState,
   now: number,
   glow: number,
+  reduced: boolean,
 ) {
-  const { from, to } = RIBBON_ART.closes;
-  const left = clamp((beat.at - now) / (beat.at - beat.from));
-  const inTime = Math.abs(now - beat.at) <= beat.window;
+  const { r, width, inTime } = beatRing(beat, now, reduced);
   const at = lifted(fizz);
-  const r = to + (from - to) * left;
   fx.essential(() => {
-    fx.solid.lineStyle(9, INK, 0.5 * glow).strokeCircle(at.x, at.y, r);
-    fx.solid
-      .lineStyle(inTime ? 6 : 4, inTime ? CREAM : FIZZ, glow)
-      .strokeCircle(at.x, at.y, r);
+    fx.solid.lineStyle(width + 5, INK, 0.5 * glow).strokeCircle(at.x, at.y, r);
+    fx.solid.lineStyle(width, FIZZ, glow).strokeCircle(at.x, at.y, r);
+    if (inTime > 0)
+      fx.solid
+        .lineStyle(width, CREAM, glow * inTime)
+        .strokeCircle(at.x, at.y, r);
   });
 }
 

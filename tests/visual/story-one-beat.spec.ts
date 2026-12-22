@@ -26,7 +26,7 @@ const SIZES = [
 ];
 const READS: Record<string, { bar: string; ring: string }> = {
   es: { bar: "A DESTIEMPO", ring: "Los Gemelos suenan juntos." },
-  vi: { bar: "LỆCH NHỊP", ring: "Hai Song Sinh ngân cùng lúc." },
+  vi: { bar: "LỆCH NHỊP", ring: "Cặp Song Sinh ngân cùng lúc." },
 };
 
 async function openBeat(
@@ -196,7 +196,7 @@ for (const lang of ["es", "vi"] as const)
       }
     });
 
-test("One Beat with Reduce motion: no closing ring, a still one at the end", async ({
+test("One Beat with Reduce motion: the ring round Fizz stays still, and so do the last ones", async ({
   browser,
 }, info) => {
   test.setTimeout(240_000);

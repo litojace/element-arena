@@ -86,7 +86,7 @@ const lines: Lines<typeof storyC7> = {
   "story.line.c7TooSoon": "Voltkit: Nhanh quá! Mà tới MÌNH còn thấy nhanh đó.",
   "story.line.c7Missed": "Coilemur: …Nhịp sau nha. Cùng mình.",
   "story.line.c7Again": "Voltkit: Xẹt! Lại nào!",
-  "story.line.c7RingTogether": "Hai Song Sinh ngân cùng lúc.",
+  "story.line.c7RingTogether": "Cặp Song Sinh ngân cùng lúc.",
   "story.line.c7GroupHug": "Coilemur: Nam Châm Điện! Mọi người, ôm tập thể!",
   "story.line.c7Mine": "Voltkit: Xẹt! Của mình!",
   "story.keeper.outOfSync": "{title} · LỆCH NHỊP",
