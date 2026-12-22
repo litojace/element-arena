@@ -376,13 +376,17 @@ export class Fx {
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, { x: number; y: number }> = new Map();
+  /** Who this screen must not show: enemies in stealth, read live. */
+  private hidden: ReadonlySet<string> = new Set();
   private partPoint: PartPoint = () => undefined;
   private follows = new Map<string, Follow>();
   setFighters(
     drawnAt: ReadonlyMap<string, { x: number; y: number }>,
     partPoint: PartPoint = () => undefined,
+    hidden: ReadonlySet<string> = new Set(),
   ) {
     this.drawnAt = drawnAt;
+    this.hidden = hidden;
     this.partPoint = partPoint;
   }
   /** A fighter for an effect to stay with, by id (a shot's or zone's owner). */
@@ -397,9 +401,12 @@ export class Fx {
     }
     return follow;
   }
-  /** So that what an effect stands up can keep clear of them (see stand). */
-  get fighters() {
-    return this.drawnAt.values();
+  /**
+   * So that what an effect stands up can keep clear of them (see stand). Only
+   * those this screen shows: snow parting round nobody gives away who hides.
+   */
+  *fighters() {
+    for (const [id, at] of this.drawnAt) if (!this.hidden.has(id)) yield at;
   }
 
   /**
