@@ -50,6 +50,7 @@ const HELD: readonly AnimationState[] = [
   "idle",
   "wave",
   "victory",
+  "sit",
   "walk",
   "run",
 ];
@@ -179,6 +180,7 @@ export function poseFor(
     skin: order.skin,
     greet: move === "wave",
     victory: move === "victory",
+    sit: move === "sit",
     shell: order.shell,
     mood,
     // No skin ring on the painted road: at the fight's perspective it sat
