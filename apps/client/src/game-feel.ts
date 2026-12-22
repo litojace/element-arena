@@ -2,8 +2,8 @@
  * Game feel: how hard each hit lands on screen.
  *
  * Values follow common action-game practice: a hit-stop of a few dozen
- * milliseconds (longer for bigger hits), screen shake scaled by hit size and
- * felt most by whoever was hit, and one short white flash on the target.
+ * milliseconds (longer for bigger hits), a push of the camera scaled by hit size
+ * (battle/camera-push.ts) and felt most by whoever was hit, and one short white flash on the target.
  * Presentation only: the server simulation never pauses.
  */
 export type HitStrength = "weak" | "strong" | "critical";
@@ -17,7 +17,7 @@ export function hitStrength(damage: number, knockout = false): HitStrength {
 export interface HitFeel {
   /** Freeze the fighters' animation and movement for this long (ms). */
   stopMs: number;
-  /** Phaser camera shake: duration (ms) and intensity (fraction of view). */
+  /** The camera's push (battle/camera-push.ts): length (ms) and intensity. */
   shakeMs: number;
   shake: number;
   /** White flash on the target (ms). */
