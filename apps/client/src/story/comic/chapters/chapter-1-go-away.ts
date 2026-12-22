@@ -56,7 +56,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             // Its picture is wide: the pillar is on its right.
             {
               picture: "arena-pillar",
-              spot: { x: 48, bottom: 16, height: 65 },
+              spot: { x: 48, bottom: 16, height: 59 },
             },
             {
               picture: "pebbles-a",
