@@ -55,6 +55,8 @@ logs = [fade(speed(load(f"{WOOD}/wood_falling_0{n}.ogg"), f), 0.0, 0.1) for n, f
 save("story-logs", mix((logs[0], 0.0, 1.0), (logs[1], 0.62, 0.5)))
 # Paper lanterns rustling on their cords.
 save("story-paper", fade(load("x-sounds_6/WAV/Paper Sound - 4.wav", 0.6, 1.85), 0.12, 0.35))
+# Lumoth's small yawn: a tape run faster, so it is shorter as well as higher.
+save("story-small-yawn", fade(speed(load("x-sound/sound/as_d_yawn.wav", 0.05, 2.5), 1.5), 0.08, 0.5))
 # A rocking chair, back and forth.
 rock = load("x-tinysized/sfx-cc0/floor-creak-01.wav", 0.0, 0.3)
 save("story-chair", mix((fade(rock, 0.01, 0.08), 0.0, 1.0), (fade(speed(rock, 0.82), 0.01, 0.1), 0.62, 0.7)))

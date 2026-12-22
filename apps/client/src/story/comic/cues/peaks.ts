@@ -2,8 +2,7 @@
  * Candlewax Peaks' sounds, from chapter 6's sound notes
  * (docs/story/chapter-6.md on claude/story-design). Any comic may play them.
  * A cheer from the kids is the Shallows' `cheer`, a bubble's soft pop their
- * `blip`; a yawn and the breath in the dark are the Heights' `yawn` and
- * `gasp`; Lumoth's wings and the embers hissing out are the Promenade's
+ * `blip`; the breath in the dark is the Heights' `gasp`; Lumoth's wings and the embers hissing out are the Promenade's
  * `flutter` and `sizzle`; the storm's two claps are the Coilworks' `thunder`
  * and `grumble`; the hidden hum and the Keeper's LA are everyone's (notes.ts).
  */
@@ -95,6 +94,19 @@ export const PEAKS_CUES = {
       -3,
       rush(1.1, 3400, 2600, 0.14, { flutter: { rate: 13, depth: 0.9 } }),
     ),
+  },
+  // Lumoth, up all night: one small, high yawn.
+  smallYawn: {
+    recording: "story-small-yawn",
+    recipe: recipe(-8.5, rush(1.1, 2100, 1100, 0.18), {
+      tone: "triangle",
+      at: 0.07,
+      from: 640,
+      to: 300,
+      length: 1,
+      attack: 0.02,
+      level: 0.1,
+    }),
   },
   // A rocking chair, back and forth.
   chair: {
