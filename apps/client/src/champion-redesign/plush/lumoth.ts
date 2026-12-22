@@ -6,6 +6,7 @@ import { bodyOf, collar, furOf, headOf } from "./base";
 import { star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
+import { PLUSH_CUT } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
@@ -176,8 +177,9 @@ export const lumothPolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -195,6 +197,7 @@ export const lumothPolished: Redesign = {
         ...bodyOf(k, dir, {
           fur: t.fur,
           belly: t.belly,
+          sleeve,
           marks: {
             down: bands(100, 13),
             left: bands(82, 9),
@@ -207,7 +210,7 @@ export const lumothPolished: Redesign = {
           },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.belly })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
         tail: "",
         wings: side
           ? group(lower(k, t, "n"), "translate(-5 1) rotate(-3 112 130)") +

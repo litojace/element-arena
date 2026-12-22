@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { fullHeadwear, type FullHeadwear } from "./full-headwear";
 import { strapEnd, tiedRound } from "./head-stretch";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
@@ -90,6 +91,25 @@ function checker(k: Kit, x0: number, x1: number, y: number, s: number) {
   return out;
 }
 
+/**
+ * An open-face helmet on a redesigned head: its stripe runs over the crown,
+ * so in profile it follows the top; the raised visor turns on a pivot at the
+ * temple; a line in the stripe's color edges the opening.
+ */
+function racingHelmet(k: Kit, on: FullHeadwear, r: Racer) {
+  const stripe = k.side
+    ? k.line(on.round(0.93, -0.72, 0.8), r.stripe, 4.6)
+    : k.line(`M${on.at(0, 0).join(" ")}L${on.at(0, 0.97).join(" ")}`, r.stripe, 5);
+  const [from, to] = k.side ? [0.02, 0.87] : [-0.82, 0.82];
+  const [px, py] = on.at(0.02, 0.42);
+  const visor = k.back
+    ? ""
+    : k.path(on.panel(0.24, 0.66, from, to), "#3a5a8acc", k.ink, 0.8) +
+      k.line(on.round(0.5, k.side ? 0.3 : -0.6, k.side ? 0.8 : 0.1), "#ffffffaa", 1.4) +
+      (k.side ? k.circle(px, py, 3.6, r.stripe, k.ink, 0.7) : "");
+  return on.wrap(k.path(on.outline, r.suit) + stripe + visor + k.line(on.round(0.02, -0.98, 0.98), r.stripe, 2));
+}
+
 function design(id: CharacterId): Design {
   const r = RACERS[id];
   return (k) => {
@@ -124,6 +144,11 @@ function design(id: CharacterId): Design {
       y = k.ht + 14 - (r.lift ?? 0);
     switch (r.head) {
       case "helmet": {
+        const full = fullHeadwear(k);
+        if (full) {
+          k.put("flame", racingHelmet(k, full, r));
+          break;
+        }
         // An open-face helmet: the shell over the head-top, ending above the
         // eyes, a stripe over the crown, the visor raised on top.
         const w = k.side ? 36 : 42;

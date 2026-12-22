@@ -98,13 +98,20 @@ const CUTS = {
   ],
 } satisfies Record<CharacterId, readonly [string, string, string]>;
 
+/** A redesigned body's profile cut is drawn facing left: the same facing right. */
+const turnedRight = (cut: string) =>
+  cut.replace(
+    /(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,
+    (_, x: string, y: string) => `${-Number(x)} ${y}`,
+  );
+
 export function fashionCut(
   id: CharacterId,
   dir: Facing,
   collection: FashionCollection,
 ) {
   const own = redesignOf(id)?.garmentCut;
-  if (own) return own[dir === "right" ? "left" : dir];
+  if (own) return dir === "right" ? turnedRight(own.left) : own[dir];
   const d = CUTS[id][dir === "up" ? 2 : dir === "down" ? 0 : 1];
   // Each collection supplies its own folds, lapels, obi or embroidery inside
   // this character's cut. Never append an unbounded cutout below a short hem.

@@ -1,0 +1,118 @@
+import { mixHex } from "../../champion-markings";
+import { line, path, mirroredPath, mirroredStrokes } from "../kit";
+import type { RedesignView, Sleeve } from "../registry";
+import type { Kit } from "./soft";
+
+/**
+ * The sleeves of a costume (Sleeve, skins/sleeves.ts), drawn on the arm
+ * itself so that they bend, rise and turn with it: from the shoulder down to
+ * a cuff, the paw bare. A resting arm lies folded on the belly, over the
+ * garment's front, so without them the paws would hide most of an outfit.
+ * One set of cuts fits the build the soft champions share (TODAY_FIGURE).
+ */
+interface Cut {
+  /** The cloth, closed; and its line, open at the shoulder. */
+  cloth: string;
+  edge: string;
+  /** The cuff, closed: a band round the wrist, bowed toward the paw. */
+  cuff: string;
+  /** Creases at the elbow. */
+  folds: string;
+  /** Where the light and the shade of the cloth start and end. */
+  light: readonly [number, number, number, number];
+}
+type Cuts = Record<Sleeve["cut"], Cut>;
+
+const FRONT: Cuts = {
+  fitted: {
+    cloth:
+      "M116 118.6Q135 121 137.2 137.6Q136.8 151.4 121 155.4L117 139.6Q118.4 135 116 129Z",
+    edge: "M121 119.6Q135 121 137.2 137.6Q136.8 151.4 121 155.4L117 139.6Q118.6 134 115.6 126Q114.8 122 117 119",
+    cuff: "M121.8 137.8Q125.6 146 124.8 155.2Q122 156.8 118.6 156.4Q118.6 147 115.6 139.6Q118.4 137.4 121.8 137.8Z",
+    folds: "M134 141.6q-4 .6 -6 3.2M132.8 146q-2.8 .6 -4.2 2.4",
+    light: [0, 118, 0, 158],
+  },
+  wide: {
+    cloth:
+      "M116 118.6Q135 121 137.6 138Q139.6 153 129 161.4Q122.4 163.6 118.6 158L116.6 139Q118.4 135 116 129Z",
+    edge: "M121 119.6Q135 121 137.6 138Q139.6 153 129 161.4Q122.4 163.6 118.6 158L116.6 139Q118.6 134 115.6 126Q114.8 122 117 119",
+    cuff: "M120.6 137.4Q121.8 148 122.8 156Q125 159 129.4 157.6Q130.8 160.6 129.6 162.6Q121.4 165 118 158.6Q116.8 148 115.2 139.2Q117.4 136.8 120.6 137.4Z",
+    folds: "M134.4 141q-3 6 -3.8 13M130 143q-2.4 4 -2.6 8.6",
+    light: [0, 118, 0, 164],
+  },
+};
+const SIDE: Cuts = {
+  fitted: {
+    cloth:
+      "M107.4 120Q97 118.8 92.4 127.6Q90 133.4 85.6 137L91.4 153.4Q108.6 148.6 112.2 135.4Q114 124 107.4 120Z",
+    edge: "M107.4 120Q97 118.8 92.4 127.6Q90 133.4 85.6 137L91.4 153.4Q108.6 148.6 112.2 135.4Q114 124 107.4 120",
+    cuff: "M89.4 134.6Q94.4 143 95.4 152.8Q92.4 155 88.8 154.8Q87.6 145.6 83.2 138Q85.8 135 89.4 134.6Z",
+    folds: "M108.4 138q-4.4 0 -7 2.8M106.8 142.2q-3.2 .2 -5 2.2",
+    light: [0, 118, 0, 158],
+  },
+  wide: {
+    cloth:
+      "M107.4 120Q97 118.8 92.4 127.6Q90 133.4 85.4 137L88 156Q92 162.6 99.4 160.4Q111.4 151 112.6 136Q114 124 107.4 120Z",
+    edge: "M107.4 120Q97 118.8 92.4 127.6Q90 133.4 85.4 137L88 156Q92 162.6 99.4 160.4Q111.4 151 112.6 136Q114 124 107.4 120",
+    cuff: "M89 134.8Q91.4 146 92 154Q94.6 157.6 99.2 156.4Q101 159 100.2 161.4Q91 164 87.2 156.8Q86.4 146 83.4 138Q85.6 135 89 134.8Z",
+    folds: "M108.6 138q-4 6 -7.4 12.6M104 138q-3 4 -5.4 8.4",
+    light: [0, 118, 0, 164],
+  },
+};
+/** On a raised arm (raised-arm.ts): from the shoulder at (0, 0) to the wrist. */
+const RAISED: Cuts = {
+  fitted: {
+    cloth:
+      "M4.6 -8.2Q11.6 -4 10.6 5.6Q10 11 10.4 15H-10.4Q-10 11 -10.6 5.6Q-11.6 -4 -4.6 -8.2Z",
+    edge: "M4.6 -8.2Q11.6 -4 10.6 5.6Q10 11 10.4 15H-10.4Q-10 11 -10.6 5.6Q-11.6 -4 -4.6 -8.2",
+    cuff: "M-11.2 11.4Q0 14 11.2 11.4Q12.6 14 11.6 16.8Q0 19.6 -11.6 16.8Q-12.6 14 -11.2 11.4Z",
+    folds: "M8.6 2.4q-4 .4 -6 2.6M8.4 6.6q-3 .2 -4.6 1.8",
+    light: [0, -8, 0, 18],
+  },
+  wide: {
+    cloth:
+      "M4.6 -8.2Q11.6 -4 12 4Q12.6 10 15.6 16Q0 20 -13 15.6Q-10.8 11 -10.8 5.6Q-11.6 -4 -4.6 -8.2Z",
+    edge: "M4.6 -8.2Q11.6 -4 12 4Q12.6 10 15.6 16Q0 20 -13 15.6Q-10.8 11 -10.8 5.6Q-11.6 -4 -4.6 -8.2",
+    cuff: "M-12 11.6Q0 15.6 13.6 12Q16.4 14.6 16.8 17Q0 21.6 -14 16.8Q-13.8 13.6 -12 11.6Z",
+    folds: "M8 0q1 5 2.6 9.6M3 4q.4 4 1.2 7.4",
+    light: [0, -8, 0, 20],
+  },
+};
+
+/** One sleeve, or the same for the other arm. */
+function sewn(
+  k: Kit,
+  { cloth, trim }: Sleeve,
+  cut: Cut,
+  name: string,
+  other = false,
+) {
+  const shade = mixHex(cloth, "#000000", 0.32);
+  const turn = (d: string) => (other ? mirroredPath(d) : d);
+  return (
+    k.form(
+      turn(cut.cloth),
+      k.linear(name, cut.light, [
+        [0, mixHex(cloth, "#ffffff", 0.16)],
+        [0.45, cloth],
+        [1, mixHex(cloth, "#000000", 0.14)],
+      ]),
+      "",
+      { outline: turn(cut.edge) },
+    ) +
+    line(other ? mirroredStrokes(cut.folds) : cut.folds, shade, 1.5, 0.7) +
+    (trim ? path(turn(cut.cuff), trim) : "")
+  );
+}
+
+/** The sleeves of resting arms, by layer. */
+export const restingSleeves = (k: Kit, dir: RedesignView, sleeve: Sleeve) =>
+  dir === "left"
+    ? { armR: sewn(k, sleeve, SIDE[sleeve.cut], "sleeve") }
+    : {
+        armL: sewn(k, sleeve, FRONT[sleeve.cut], "sleeveL", true),
+        armR: sewn(k, sleeve, FRONT[sleeve.cut], "sleeveR"),
+      };
+/** A raised arm's, in its own space. */
+export const raisedSleeve = (k: Kit, sleeve: Sleeve) =>
+  sewn(k, sleeve, RAISED[sleeve.cut], "sleeveUp");

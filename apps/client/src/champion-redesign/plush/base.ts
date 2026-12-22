@@ -2,7 +2,8 @@ import { mixHex } from "../../champion-markings";
 import type { Palette } from "../../creature-palette";
 import { dot, flat, group, line } from "../kit";
 import { sided } from "../limbs";
-import type { Layers, RedesignView } from "../registry";
+import type { Layers, RedesignView, Sleeve } from "../registry";
+import { restingSleeves } from "./sleeve";
 import {
   backTicks,
   ball,
@@ -112,12 +113,14 @@ export interface BodyDesign {
   held?: Held;
   /** Worn on the arms, over them. */
   onArm?: Partial<Record<"left" | "right" | "side", string>>;
+  /** A costume's sleeves, under what is worn on the arms. */
+  sleeve?: Sleeve | null;
 }
 /** Body, limbs and what they hold, for one view. */
 export function bodyOf(
   k: Kit,
   dir: RedesignView,
-  { fur, limbs = fur, belly, marks = {}, held, onArm = {} }: BodyDesign,
+  { fur, limbs = fur, belly, marks = {}, held, onArm = {}, sleeve }: BodyDesign,
 ): Layers {
   const { body, arm, foot } = TODAY_FIGURE;
   const coat = k.linear(
@@ -135,6 +138,9 @@ export function bodyOf(
     ? group(`<g data-held="1">${held.art}</g>`, held.transform ?? "")
     : "";
   const shade = underHead(k, fur.deep);
+  const { armL = "", armR = "" }: Layers = sleeve
+    ? restingSleeves(k, dir, sleeve)
+    : {};
   if (dir === "left")
     return {
       legL: stub(k, limbs, 100 - foot.out + 5, foot.half),
@@ -144,7 +150,8 @@ export function bodyOf(
         ball(k, "body", fur, [100, 152, 36]),
         dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade,
       ),
-      armR: inHand + limb(held ? GRIP.side : arm.side) + (onArm.side ?? ""),
+      armR:
+        inHand + limb(held ? GRIP.side : arm.side) + armR + (onArm.side ?? ""),
     };
   return {
     legL: stub(k, limbs, 100 - foot.out, foot.half),
@@ -156,8 +163,9 @@ export function bodyOf(
         ? (marks.up ?? backTicks(fur.deep))
         : dot(100, 151, 22, 21, belly, 0.95) + (marks.down ?? "")) + shade,
     ),
-    armL: limb(sided(-1)(arm.front)) + (onArm.left ?? ""),
-    armR: inHand + limb(held ? GRIP.front : arm.front) + (onArm.right ?? ""),
+    armL: limb(sided(-1)(arm.front)) + armL + (onArm.left ?? ""),
+    armR:
+      inHand + limb(held ? GRIP.front : arm.front) + armR + (onArm.right ?? ""),
   };
 }
 

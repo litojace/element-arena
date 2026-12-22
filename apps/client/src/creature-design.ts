@@ -1,4 +1,5 @@
 import { onRaisedArm } from "./skins/arm-seat";
+import { sleeveOf } from "./skins/sleeves";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
@@ -1260,6 +1261,7 @@ export function creatureLayers(
     skin: look?.skin ?? null,
     replaced: art?.replaces ?? [],
     arms,
+    sleeve: sleeveOf(id, art, p),
   });
   for (const part of creatureParts)
     if (layers[part]) {

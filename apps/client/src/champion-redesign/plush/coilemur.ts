@@ -30,8 +30,10 @@ import {
   type Kit,
 } from "./soft";
 import { jointsOf } from "./joints";
+import { PLUSH_CUT } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { RAISED_WRIST, raisedArms } from "./raised-arm";
+import { restingSleeves } from "./sleeve";
 
 /**
  * Coilemur, cute first: a silly little lemur, tongue out, whose fat ringed
@@ -359,6 +361,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
   pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
@@ -383,6 +386,9 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         { outline: edge },
       );
     const look = (x: number) => lowered(eye(x, "#ffb02e", e.w, e.h), e.dy);
+    // Its copper coils close a sleeve in a cuff's place.
+    const sleeve = ctx.sleeve && { ...ctx.sleeve, trim: null };
+    const sleeves: Layers = sleeve ? restingSleeves(k, dir, sleeve) : {};
     let layers: Layers;
     if (dir === "left") {
       layers = {
@@ -394,7 +400,10 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           ball(k, "body", fur, [100, 152, 36]),
           dot(80, 148, 16, 22, t.cream, 0.95) + underHead(k, fur.deep),
         ),
-        armR: limb("arm", figure.arm.side) + cuff(t, ...COIL.side),
+        armR:
+          limb("arm", figure.arm.side) +
+          (sleeves.armR ?? "") +
+          cuff(t, ...COIL.side),
         earFar:
           ear(k, t, b, "earFar", shift(b.ear.far)) +
           ear(k, t, b, "earNear", shift(b.ear.near)),
@@ -406,6 +415,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
       const back = dir === "up";
       const paw = (out: number) =>
         limb(`arm${out}`, sided(out)(figure.arm.front)) +
+        ((out < 0 ? sleeves.armL : sleeves.armR) ?? "") +
         cuff(
           t,
           100 + out * (COIL.front[0] - 100),
@@ -446,6 +456,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         raisedArms(k, dir, {
           fur,
           pad: BLUSH,
+          sleeve,
           worn: cuff(t, 0, RAISED_WRIST - 5, 7.6, 0),
         }),
       );

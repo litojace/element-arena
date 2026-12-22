@@ -6,6 +6,7 @@ import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
+import { PLUSH_CUT } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
@@ -223,6 +224,7 @@ export const auralynxPolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
   // Its gauntlets: where a skin's cuffs go round the same wrists.
   armSeat: {
     down: { rest: [126.7, 146.2], raised: [113.8, 143.6], turn: 0 },
@@ -230,7 +232,7 @@ export const auralynxPolished: Redesign = {
     up: { rest: [126.7, 146.2], raised: [113.8, 143.6], turn: 0 },
   },
   pivots: jointsOf({ tail: [112, 158] }),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -240,6 +242,7 @@ export const auralynxPolished: Redesign = {
     const build = bodyOf(k, dir, {
       fur: t.fur,
       belly: t.white,
+      sleeve,
       onArm: {
         left: mirrored(cuff),
         right: cuff,
@@ -262,6 +265,7 @@ export const auralynxPolished: Redesign = {
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.white,
+            sleeve,
             worn: gauntlet(t, [0, 13], 0),
           })),
         // It starts under the body; from behind it lies over it, whole.

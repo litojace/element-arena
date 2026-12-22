@@ -1,4 +1,7 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { headSpan, type Hat, type HatOptions } from "./head-fit";
+import { tiedRound } from "./head-stretch";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
 /**
@@ -44,6 +47,23 @@ export const RAIN: Record<CharacterId, Rain> = {
 const cx = (k: Kit) => k.C + k.side * 3;
 /** A rain hat: a soft crown and a short brim, worn on the head's own outline. */
 const RAIN_HAT = { depth: 7, rise: 18, taper: 0.86, round: 6, brim: 11 };
+/** A sou'wester on a redesigned head, deep enough for its long skull. */
+const PULLED_DOWN: HatOptions = { ...RAIN_HAT, depth: 15, rise: 24, brim: 8 };
+/**
+ * A sou'wester's long rear brim on a redesigned head: down the back of the
+ * skull along its own line, a little out from it.
+ */
+function napeBrim(k: Kit, hat: Hat, coat: string) {
+  const reach = 26,
+    out = 7;
+  const [a, b] = headSpan(k, hat.y + reach);
+  if (k.back)
+    return k.path(`M${hat.x - hat.r} ${hat.y}Q${a - out} ${hat.y + 10} ${a - 2} ${hat.y + reach - 6}Q${hat.x} ${hat.y + reach + 10} ${b + 2} ${hat.y + reach - 6}Q${b + out} ${hat.y + 10} ${hat.x + hat.r} ${hat.y}Z`, coat);
+  if (!k.side) return "";
+  const s = k.side,
+    rear = s > 0 ? a : b;
+  return k.path(`M${hat.x + s * hat.r * 0.1} ${hat.y}L${hat.x - s * hat.r} ${hat.y - 2}Q${rear - s * (out + 1)} ${hat.y + 8} ${rear - s * (out + 4)} ${hat.y + reach}Q${rear + s * 14} ${hat.y + reach - 5} ${hat.x + s * hat.r * 0.1} ${hat.y + 2}Z`, coat);
+}
 const hx = (k: Kit) => k.hx + k.side * 2;
 /**
  * Something held up on a pole over a shoulder: an umbrella, a leaf, a
@@ -133,11 +153,12 @@ function design(id: CharacterId): Design {
     switch (look.keep) {
       case "souwester": {
         // The fisherman's hat: a long brim at the back to shed the rain.
-        k.put("flame", hatShape(k, RAIN_HAT, coat, coat,
+        k.put("flame", hatShape(k, redesignOf(id) ? PULLED_DOWN : RAIN_HAT, coat, coat,
           (hat) => k.line(hat.ring(4, -0.95, 0.95), trim, 2.6),
           // The long brim at the back: down the back of the head from behind, trailing behind in profile.
           (hat) => {
             const { x: hx0, y: hy, brimR: w } = hat;
+            if (redesignOf(id)) return napeBrim(k, hat, coat);
             return k.back
               ? k.path(`M${hx0 - w + 4} ${hy}Q${hx0} ${hy + 22} ${hx0 + w - 4} ${hy}Q${hx0} ${hy + 6} ${hx0 - w + 4} ${hy}Z`, coat)
               : k.side
@@ -182,7 +203,9 @@ function design(id: CharacterId): Design {
       }
       case "brolly-hat":
         // A little umbrella worn on the head, its handle tucked away.
-        k.put("flame", canopy(k, x, y + 2, k.side ? 30 : 34, coat, second) + (k.back ? "" : drop(k, x + (k.side ? -k.side * 36 : 40), y + 12)));
+        const r = k.side ? 30 : 34;
+        const worn = tiedRound(k, y + 2, [x - r, x + r]).fit;
+        k.put("flame", worn(canopy(k, x, y + 2, r, coat, second)) + (k.back ? "" : drop(k, x + (k.side ? -k.side * 36 : 40), y + 12)));
         break;
       case "umbrella":
         // Resting on the shoulder, its canopy behind the head.

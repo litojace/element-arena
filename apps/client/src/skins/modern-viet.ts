@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
-import { antennaLanterns } from "./antenna-hang";
+import { redesignOf } from "../champion-redesign/registry";
+import { antennaLanterns, lanternThread } from "./antenna-hang";
 import {
   DESIGNS,
   aoDaiBack,
@@ -238,7 +239,11 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
   lumoth(k) {
     const silk = "#f6c84a";
     const lantern = (x: number, y: number, color: string, i: number) =>
-      k.line(`M${x} ${y - 9}V${y - 6}`, GOLD_DARK, 0.8) +
+      k.line(
+        `M${x} ${y - lanternThread(k)}V${y - 6}`,
+        GOLD_DARK,
+        redesignOf(k.id) ? 1.6 : 0.8,
+      ) +
       k.lume(
         "chase",
         `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" fill="${color}" stroke="${k.ink}" stroke-width="0.7"/>` +

@@ -1,5 +1,6 @@
 import { dot, group, line } from "../kit";
-import type { Layers, Redesign, RedesignView } from "../registry";
+import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
+import { raisedSleeve } from "./sleeve";
 import type { Fur, Kit } from "./soft";
 
 /**
@@ -33,6 +34,8 @@ interface RaisedArm {
   pad: string;
   /** Worn or grown on the arm, in its own space: the shoulder at (0, 0). */
   worn?: string;
+  /** A costume's sleeve, under what is worn on it. */
+  sleeve?: Sleeve | null;
   /** Behind the paw: claws. */
   under?: string;
   /** The shoulder from the front, on the viewer's right, and in profile. */
@@ -54,6 +57,7 @@ export function raisedArms(
     fur,
     pad,
     worn = "",
+    sleeve,
     under = "",
     shoulder = { front: [116, 126], side: [105, 126] },
     size = 1,
@@ -83,6 +87,7 @@ export function raisedArms(
       palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
       { outline: EDGE },
     ) +
+    (sleeve ? raisedSleeve(k, sleeve) : "") +
     worn;
   const [x, y] = shoulder.front;
   if (dir === "left")

@@ -21,10 +21,14 @@ function stemSpots(k: Kit, u: number, drop: number): Spot[] {
       ];
 }
 
+/** How far under a redesigned antenna's light its lantern hangs, on a thread. */
+const THREAD = 25;
+/** How much of that thread shows above a lantern's middle: today only its loop. */
+export const lanternThread = (k: Kit) => (redesignOf(k.id) ? THREAD - 4 : 9);
 /** Lanterns that hang from the lights at the tips. */
 export const antennaLanterns = (k: Kit): Spot[] =>
   redesignOf(k.id)
-    ? stemSpots(k, 1, 17)
+    ? stemSpots(k, 1, THREAD)
     : (k.side ? [k.side * 22] : [-42, 42]).map((dx) => [k.hx + dx, k.ht - 2]);
 
 /** Lanterns tied on where the antennae leave the head, at height `y` today. */

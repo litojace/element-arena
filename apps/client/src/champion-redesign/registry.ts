@@ -32,6 +32,17 @@ export interface RedesignContext {
   /** False only in a right view, which shows the champion's right side. */
   leftNear: boolean;
   arms: ArmPose;
+  /** What the costume worn puts on the arms (skins/sleeves.ts). */
+  sleeve: Sleeve | null;
+}
+/**
+ * A costume's sleeve: its cloth, its cuff's color (none where the champion's
+ * own bracelet closes it), how it is cut.
+ */
+export interface Sleeve {
+  cloth: string;
+  trim: string | null;
+  cut: "fitted" | "wide";
 }
 /** Where a skin's piece sits on the right arm (skins/arm-seat.ts). */
 export interface ArmSeat {

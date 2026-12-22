@@ -36,6 +36,8 @@ export interface Kit {
   epic?: boolean;
   /** Its back piece is already tailored (`backUnder`): sew nothing else. */
   backTailored?: boolean;
+  /** The cloth its front is cut from (`torso`), which its sleeves share. */
+  cloth?: string;
 }
 
 /** Eye areas (both eyes, front; the near eye, side), measured from the art. */
@@ -60,8 +62,10 @@ function lenses(k: Kit) {
 }
 
 // ---- Shared shapes.
-export const torso = (k: Kit, color: string, extra = "") =>
-  k.garment(k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, k.B - k.T + 6, 0, color, "none") + (k.epic ? tailorFront(k) : "") + extra);
+export const torso = (k: Kit, color: string, extra = "") => {
+  k.cloth ??= color;
+  return k.garment(k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, k.B - k.T + 6, 0, color, "none") + (k.epic ? tailorFront(k) : "") + extra);
+};
 
 // ---- Epic tailoring. An Epic costume reads as cut cloth rather than a flat
 // sticker: light on the shoulders, shade at the hem and the sides, seams and

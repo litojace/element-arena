@@ -17,6 +17,7 @@ import { bodyOf, furOf, headOf } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
+import { PLUSH_CUT } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 
@@ -309,6 +310,7 @@ export const voltkitPolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
   // Over its forearm, in front of the pale wing: a string of firecrackers
   // would be lost on the jacket.
   armSeat: {
@@ -316,7 +318,7 @@ export const voltkitPolished: Redesign = {
     down: { ...IN_PAWS.down!, rest: [122, 139], over: true },
   },
   pivots: jointsOf({ tail: [106, 157] }),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up";
@@ -326,10 +328,11 @@ export const voltkitPolished: Redesign = {
         ...bodyOf(k, dir, {
           fur: t.fur,
           belly: t.cream,
+          sleeve,
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.cream })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.cream, sleeve })),
         tail: tail(k, t, back),
         wings: dir === "left" ? wings : wings + mirrored(wings),
         scarf: kerchief(k, t, dir),

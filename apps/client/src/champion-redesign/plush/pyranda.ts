@@ -32,8 +32,10 @@ import {
   type Kit,
 } from "./soft";
 import { jointsOf } from "./joints";
+import { PLUSH_CUT } from "./garment-cut";
 import { PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
+import { restingSleeves } from "./sleeve";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -323,6 +325,7 @@ const pyrandaIn = (b: Build): Redesign => ({
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
   draw(ctx) {
@@ -348,6 +351,9 @@ const pyrandaIn = (b: Build): Redesign => ({
         { outline: edge },
       );
     const look = (x: number) => lowered(eye(x, "#ffb84d", e.w, e.h), e.dy);
+    const sleeves: Layers = ctx.sleeve
+      ? restingSleeves(k, dir, ctx.sleeve)
+      : {};
     let layers: Layers;
     if (dir === "left") {
       layers = {
@@ -360,7 +366,10 @@ const pyrandaIn = (b: Build): Redesign => ({
             ball(k, "body", fur, [100, 152, 36]),
             dot(80, 149, 16, 22, t.belly, 0.95) + underHead(k, fur.deep),
           ) + (b.strap ? strap(t, "M80 124Q102 136 128 143") : ""),
-        armR: inPaws(t, 74, 141) + limb("arm", figure.arm.side),
+        armR:
+          inPaws(t, 74, 141) +
+          limb("arm", figure.arm.side) +
+          (sleeves.armR ?? ""),
         earFar:
           ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
         head: headSide(k, t, b) + worry(ctx, 119, 78),
@@ -370,7 +379,10 @@ const pyrandaIn = (b: Build): Redesign => ({
       const back = dir === "up";
       const paw = (out: number) => {
         const at = sided(out);
-        return limb(`arm${out}`, at(figure.arm.front));
+        return (
+          limb(`arm${out}`, at(figure.arm.front)) +
+          ((out < 0 ? sleeves.armL : sleeves.armR) ?? "")
+        );
       };
       layers = {
         tail: brush(k, t, b.tail.front, back),
@@ -403,7 +415,10 @@ const pyrandaIn = (b: Build): Redesign => ({
       };
     }
     if (ctx.arms === "raised")
-      Object.assign(layers, raisedArms(k, dir, { fur: sock, pad: t.belly }));
+      Object.assign(
+        layers,
+        raisedArms(k, dir, { fur: sock, pad: t.belly, sleeve: ctx.sleeve }),
+      );
     return { layers, defs: k.take() };
   },
 });

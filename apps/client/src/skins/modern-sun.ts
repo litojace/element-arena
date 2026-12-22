@@ -10,7 +10,9 @@ import {
   type Kit,
 } from "./modern-designs";
 import { lanternSpot, malletHead } from "./legend-details";
-import { bandFront, wrapBand } from "./head-fit";
+import { redesignOf } from "../champion-redesign/registry";
+import { fullHeadwear, type FullHeadwear } from "./full-headwear";
+import { bandFront, curveThrough, wrapBand } from "./head-fit";
 
 /**
  * Sun Dynasty (Legendary): the court of a desert kingdom in gold and lapis.
@@ -479,6 +481,21 @@ function band(k: Kit, y: number, _w: number, fill = GOLD, h = 5) {
  * A gold band round a hat or headcloth at y, w wide: it follows the hat's
  * own lower edge, not the head (a crown wider or narrower than the head).
  */
+/** The turns of a turban wound round the whole head, each crossing the last. */
+const crossedFolds = (on: FullHeadwear) =>
+  [
+    [0.2, 0.62],
+    [0.45, 0.86],
+    [0.62, 0.2],
+    [0.86, 0.45],
+  ]
+    .map(([a, b]) => {
+      const points = [-0.92, -0.45, 0, 0.45, 0.92].map((u) =>
+        on.at(u, a + ((b - a) * (u + 1)) / 2),
+      );
+      return curveThrough(points);
+    })
+    .join("");
 function hatBand(k: Kit, y: number, w: number, fill = GOLD, h = 5) {
   const x = hx(k),
     ww = k.side ? w * 0.85 : w;
@@ -587,7 +604,30 @@ function tallCap(
   );
 }
 /** A wrapped turban: a dome in folds, the end tucked, a jewelled brooch. */
+/** A linen hood over a redesigned head, a gold band with beads at its edge. */
+function beadedHood(k: Kit, on: FullHeadwear, linen: string, fold: string) {
+  const beads = Array.from({ length: 9 }, (_, i) => {
+    const [x, y] = on.at(-0.88 + (i * 1.76) / 8, 0);
+    const bead = k.circle(x, f(y + 2.4), 1.5, GOLD, GOLD_D, 0.4);
+    return i % 2 ? k.lume("chase", bead, i >> 1, GOLD_L) : bead;
+  }).join("");
+  return on.wrap(
+    k.path(on.outline, linen) +
+      k.line(on.round(0.4, -0.9, 0.9) + on.round(0.7, -0.85, 0.85), fold, 1.1) +
+      k.line(on.round(0.06, -0.97, 0.97), GOLD_D, 4.4) +
+      k.line(on.round(0.06, -0.97, 0.97), GOLD, 3) +
+      (k.back ? "" : beads),
+  );
+}
 function turban(k: Kit, y: number, w: number, fill: string, fold: string) {
+  const full = fullHeadwear(k, { nape: 0.42, thick: 3.4 });
+  if (full)
+    return full.wrap(
+      k.path(full.outline, fill) +
+        k.line(crossedFolds(full), fold, 1.6) +
+        k.line(full.round(0.05, -0.97, 0.97), GOLD_D, 4.4) +
+        k.line(full.round(0.05, -0.97, 0.97), GOLD, 3),
+    );
   const x = hx(k),
     ww = k.side ? w * 0.9 : w;
   const dome = k.path(
@@ -933,6 +973,11 @@ export const SUN: Record<CharacterId, Design> = {
       const b = k.circle(f(bx), f(by), 1.5, GOLD, GOLD_D, 0.4);
       return i % 2 ? k.lume("chase", b, i >> 1, GOLD_L) : b;
     }).join("");
+    const full = fullHeadwear(k, { nape: 0.6, thick: 3 });
+    if (full) {
+      k.put("flame", beadedHood(k, full, "#e8dcc0", "#c8b890"));
+      return;
+    }
     k.put(
       "flame",
       hood +
@@ -1105,7 +1150,7 @@ export const SUN: Record<CharacterId, Design> = {
     k.put(
       "flame",
       turban(k, y, w, "#f7ecd4", "#d8c4a0") +
-        hatBand(k, y, w, GOLD, 3) +
+        (redesignOf(k.id) ? "" : hatBand(k, y, w, GOLD, 3)) +
         (k.back
           ? ""
           : k.path(

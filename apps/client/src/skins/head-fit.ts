@@ -199,17 +199,20 @@ export function clearOfHead(
 // it rides the crown of the head and still leaves no scalp above its brim.
 
 /** How a hat's pieces go on a head layer: un-widened in profile (`layerX`), and marked as a worn hat. */
-function hatLayer(k: Pick<Kit, "side">, through: boolean) {
+function hatLayer(k: Pick<Kit, "side">, kind: "worn" | "through" | "full") {
   const m = 1 / PROFILE_HEAD_WIDTH;
   const turn = k.side
     ? ` transform="matrix(${+m.toFixed(5)} 0 0 1 ${+(100 - 100 * m).toFixed(3)} 0)"`
     : "";
   return {
-    wrap: (svg: string) =>
-      `<g data-hat="${through ? "through" : "worn"}"${turn}>${svg}</g>`,
+    wrap: (svg: string) => `<g data-hat="${kind}"${turn}>${svg}</g>`,
     drape: (svg: string) => (turn ? `<g${turn}>${svg}</g>` : svg),
   };
 }
+
+/** The same for headwear that covers the whole skull (full-headwear.ts). */
+export const overWholeSkull = (k: Pick<Kit, "side">) =>
+  hatLayer(k, "full").wrap;
 
 export interface HatOptions {
   /** How far below the skull's top the hat is pulled down: where its opening meets the head's outline. */
@@ -400,7 +403,7 @@ export function hatOn(
       [bx, by] = onBrim(v, u1);
     return `M${ax} ${ay}A${r1(w)} ${r1(w * tilt)} 0 0 ${u1 < u0 ? 1 : 0} ${bx} ${by}`;
   };
-  const { wrap, drape } = hatLayer(k, !!o.through);
+  const { wrap, drape } = hatLayer(k, o.through ? "through" : "worn");
   return {
     x: r1(x),
     y: r1(y),
@@ -501,7 +504,7 @@ export function coneOn(
     outline: `M${r1(x - w)} ${r1(y)}L${r1(x)} ${r1(top)}L${r1(x + w)} ${r1(y)}A${r1(w)} ${r1(sag)} 0 0 1 ${r1(x - w)} ${r1(y)}Z`,
     ring,
     on,
-    ...hatLayer(k, false),
+    ...hatLayer(k, "worn"),
   };
 }
 
