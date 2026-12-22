@@ -3,6 +3,10 @@
 // copy walking home by its own fade, and still under Reduce motion.
 import { describe, expect, it } from "vitest";
 import {
+  INKPURR_VIEW,
+  shadowFall,
+} from "../../apps/client/src/story/keepers/inkpurr";
+import {
   hidingLooks,
   type HidingBody,
 } from "../../apps/client/src/story/keepers/inkpurr-bodies";
@@ -52,5 +56,64 @@ describe("Inkpurr hiding", () => {
       expect(later.x).toBe(reduced ? 590 : undefined);
       expect(later.alpha).toBeCloseTo(reduced ? 0.5 : 1);
     }
+  });
+
+  it("thins a copy that stands in front of the player, a little at a time, and back", () => {
+    const key = {};
+    const me = { x: 600, y: 500 };
+    const at = (x: number, y: number, clock: number) =>
+      hidingLooks(
+        key,
+        state(200),
+        [{ id: 4, x, y, real: false }],
+        clock,
+        false,
+        me,
+      )!.get(4)!.alpha!;
+    expect(at(600, 560, 1)).toBe(1);
+    const next = at(600, 560, 1 + 1 / 60);
+    expect(next).toBeLessThan(1);
+    expect(next).toBeGreaterThan(0.8);
+    expect(at(600, 560, 2)).toBeCloseTo(0.45);
+    // Behind the player, or beside, it covers nobody.
+    expect(at(600, 440, 3)).toBe(1);
+    expect(at(700, 560, 4)).toBe(1);
+  });
+});
+
+describe("the names in the dark", () => {
+  const plate = (ally: { x: number; y: number }, lightX = 200) =>
+    INKPURR_VIEW.allyPlate!(
+      {
+        players: [{ id: "boss", x: 876, y: 192 }],
+        raid: {
+          bossId: "boss",
+          story: { holding: true, tries: 0, lantern: { x: lightX, y: 232 } },
+        },
+      } as never,
+      ally,
+      { x: 780, y: 270 },
+      1.5,
+    );
+
+  it("shows an ally's only clear of yours", () => {
+    expect(plate({ x: 800, y: 290 })).toBe(0);
+    expect(plate({ x: 780, y: 520 })).toBe(1);
+    const between = plate({ x: 780 + 1.08 * 2 * 46 * 1.5, y: 270 });
+    expect(between).toBeGreaterThan(0);
+    expect(between).toBeLessThan(1);
+  });
+
+  it("and never on the shadow, once the lantern throws it", () => {
+    const onIt = { x: 1000, y: 230 };
+    expect(plate(onIt)).toBe(1);
+    expect(plate(onIt, 800)).toBe(0);
+  });
+
+  it("the shadow falls away from the light, whichever side it is on", () => {
+    const real = { x: 876, y: 192 };
+    expect(shadowFall({ x: 800, y: 232 }, real).x).toBeGreaterThan(0);
+    expect(shadowFall({ x: 800, y: 232 }, real).y).toBeLessThan(0);
+    expect(shadowFall({ x: 950, y: 192 }, real).x).toBeCloseTo(-1);
   });
 });

@@ -451,6 +451,8 @@ export function drawRaidArena(
      * smoothed): what follows a raider (curses) goes there, not to the
      * server's last position, which runs ~60 px behind you as you move. */
     drawnAt?: DrawnAt;
+    /** The player's own fighter (its id): kept in sight. */
+    me?: string;
   },
 ) {
   const r = state.raid;
@@ -819,7 +821,14 @@ export function drawRaidArena(
   return tide
     ? drawTidewyrm(boss, state, reduced, clock)
     : gloom
-      ? drawGloomshade(g, state, reduced, clock, at)
+      ? drawGloomshade(
+          g,
+          state,
+          reduced,
+          clock,
+          at,
+          layers?.me === undefined ? undefined : layers.drawnAt?.(layers.me),
+        )
       : drawRaidBoss(boss, state, reduced, clock);
 }
 

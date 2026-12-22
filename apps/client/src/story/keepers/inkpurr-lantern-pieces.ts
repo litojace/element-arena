@@ -112,28 +112,41 @@ function drawSpill(c: Ctx) {
   c.fillRect(-SPILL_REACH, -SPILL_REACH, 2 * SPILL_REACH, 2 * SPILL_REACH);
 }
 
+/** The shadow's head: its middle along the shadow, its size, and how far its ears reach. */
+const HEAD = { x: 122, r: 53, ear: 102 };
+
 /** The real one's shadow, thrown along +x from its feet: far bigger than it is. */
 function drawLongShadow(c: Ctx) {
+  // Its round body on its feet, a nip at the neck, and a round head with
+  // two ears standing out of it, so it is a cat whichever way it falls.
   const p = new Path2D();
-  // Its body from the feet, a neck, then a round head with its ears up.
-  p.moveTo(-6, -24);
-  p.bezierCurveTo(28, -44, 70, -44, 96, -30);
-  p.bezierCurveTo(106, -46, 124, -54, 142, -52);
-  p.quadraticCurveTo(170, -58, 204, -50);
-  p.quadraticCurveTo(196, -32, 180, -20);
-  p.quadraticCurveTo(187, 0, 180, 20);
-  p.quadraticCurveTo(196, 32, 204, 50);
-  p.quadraticCurveTo(170, 58, 142, 52);
-  p.bezierCurveTo(124, 54, 106, 46, 96, 30);
-  p.bezierCurveTo(70, 44, 28, 44, -6, 24);
+  const on = (angle: number, far: number) =>
+    [HEAD.x + Math.cos(angle) * far, Math.sin(angle) * far] as const;
+  /** An ear from `a` to `b` round the head, its tip between them. */
+  const ear = (a: number, b: number) => {
+    const tip = on((a + b) / 2, HEAD.ear);
+    p.quadraticCurveTo(...on(a * 0.86 + b * 0.14, HEAD.r + 20), ...tip);
+    p.quadraticCurveTo(
+      ...on(a * 0.14 + b * 0.86, HEAD.r + 20),
+      ...on(b, HEAD.r),
+    );
+  };
+  p.moveTo(-4, -24);
+  p.bezierCurveTo(8, -48, 48, -50, ...on(-2.6, HEAD.r));
+  p.arc(HEAD.x, 0, HEAD.r, -2.6, -1.2);
+  ear(-1.2, -0.46);
+  p.arc(HEAD.x, 0, HEAD.r, -0.46, 0.46);
+  ear(0.46, 1.2);
+  p.arc(HEAD.x, 0, HEAD.r, 1.2, 2.6);
+  p.bezierCurveTo(48, 50, 8, 48, -4, 24);
   p.closePath();
   // Its tail, up past one side, with the moon at the end.
   const tail = new Path2D();
-  tail.moveTo(30, -34);
-  tail.bezierCurveTo(44, -84, 70, -70, 88, -80);
+  tail.moveTo(26, -40);
+  tail.bezierCurveTo(30, -84, 58, -76, 76, -92);
   const moon = new Path2D();
-  moon.arc(102, -83, 16, 0.35 * Math.PI, 1.75 * Math.PI);
-  moon.quadraticCurveTo(95, -85, 109.3, -68.7);
+  moon.arc(92, -98, 19, 0.35 * Math.PI, 1.75 * Math.PI);
+  moon.quadraticCurveTo(82, -100, 100.6, -81);
   const ink = c.createLinearGradient(0, 0, 212, 0);
   ink.addColorStop(0, "rgba(6,6,18,.95)");
   ink.addColorStop(0.7, "rgba(6,6,18,.82)");
@@ -166,5 +179,5 @@ export const lanternPieces = (): PieceDef[] => [
     0.4,
     drawSpill,
   ),
-  piece("longShadow", 234, 170, 14, 108, 1.2, drawLongShadow),
+  piece("longShadow", 226, 208, 14, 126, 1.2, drawLongShadow),
 ];

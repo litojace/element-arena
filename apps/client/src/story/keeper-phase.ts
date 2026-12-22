@@ -74,3 +74,13 @@ export const keeperAnswer = (
   raid: RaidState,
   from: AnswerFrom,
 ): { x: number; y: number } | undefined => viewOf(raid)?.answer?.(raid, from);
+
+/** How much of an ally's name plate shows (0–1), the two of you where they are drawn. */
+export const keeperAllyPlate = (
+  state: Snapshot,
+  ally: { x: number; y: number },
+  me: { x: number; y: number } | undefined,
+  px: number,
+): number =>
+  (state.raid && me && viewOf(state.raid)?.allyPlate?.(state, ally, me, px)) ??
+  1;

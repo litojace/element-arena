@@ -143,6 +143,7 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
+import { keeperAllyPlate } from "../story/keeper-phase";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import {
   RaidCamera,
@@ -2272,6 +2273,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               at: this.layerAt,
               court: this.courtRaid,
               drawnAt: (id) => this.positions.get(id),
+              me: myId,
             }
           : undefined,
       ) ?? [];
@@ -3546,6 +3548,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.zoomY +
           this.scale.height / 2) *
         css;
+      // (A Keeper's phase may thin an ally's: story/keeper-phase.ts.)
+      const allyShown =
+        p.id === myId
+          ? 1
+          : keeperAllyPlate(
+              state,
+              { x, y },
+              this.positions.get(myId),
+              1 / (view.zoomX * css),
+            );
       // Decide first whether the plate shows: a hidden plate is never
       // measured or moved. A plate not yet measured on screen (a fighter
       // off screen from the start, or joining there) measured 0, which is
@@ -3563,7 +3575,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         serverPlayer.statuses.some(
           (s) => s.kind === "stealth" && p.id !== myId,
         ) ||
-        shown <= 0;
+        shown <= 0 ||
+        allyShown <= 0;
       // In a round's break a plate shows whole where it stands, clear of
       // the break's words and the score, or not at all (break-banner.ts).
       const breakSize =
@@ -3615,7 +3628,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
-      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
+      setHudStyle(
+        label,
+        "opacity",
+        String(Math.round((p.hp > 0 ? 1 : 0.4) * allyShown * 100) / 100),
+      );
       this.plates.set(p.id, {
         x: labelX,
         bottom: plateBottom,

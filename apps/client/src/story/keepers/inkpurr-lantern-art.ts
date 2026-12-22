@@ -22,7 +22,7 @@ import type { LayerAt } from "../../raid-layers";
 import { pieceAtlas, stageOn } from "../../raid-piece-stage";
 import { poolFlicker } from "../../raid-yard-pieces";
 import { keeperHolding } from "../keeper-phase";
-import { TELL_IN } from "./inkpurr";
+import { FLOOR, SHADOW, TELL_IN, shadowFall } from "./inkpurr";
 import { HOOK, LAMP_HEIGHT, lanternPieces } from "./inkpurr-lantern-pieces";
 
 type G = Phaser.GameObjects.Graphics;
@@ -36,10 +36,6 @@ const LIT_IN = 0.4;
 const OUT = 0.5;
 /** The light it falls in: how far behind the real one, and how bright. */
 const SPILL = { behind: 110, alpha: 0.95 };
-/** From the real one's position to the floor under it. */
-const FEET = 16;
-/** The floor is seen from above and in front: up and down are this much shorter. */
-const FLOOR = 0.62;
 /** How it is held: this far to the side, its ring this far over the feet. */
 const HAND = { x: 32, y: 40 };
 
@@ -215,23 +211,21 @@ function drawTell(
   real: Point,
   glow: number,
 ) {
-  const dx = real.x - light.x,
-    dy = real.y - light.y,
-    far = Math.hypot(dx, dy) || 1;
+  const far = Math.hypot(real.x - light.x, real.y - light.y);
   const shown = glow * smoothstep(0, TELL_IN, GLOOMSHADE.lightRadius - far);
   if (shown <= 0) return;
+  const fall = shadowFall(light, real),
+    long = Math.hypot(fall.x, fall.y);
   floor.put(
     ATLAS,
     "spill",
-    real.x + (dx / far) * SPILL.behind,
-    real.y + (dy / far) * SPILL.behind * FLOOR,
-    { alpha: SPILL.alpha * shown, sy: FLOOR + 0.18, sx: 1, add: true },
+    real.x + fall.x * SPILL.behind,
+    real.y + fall.y * SPILL.behind,
+    { alpha: SPILL.alpha * shown, sy: FLOOR + 0.1, sx: 1, add: true },
   );
-  const a = Math.atan2(dy / FLOOR, dx),
-    long = Math.hypot(Math.cos(a), FLOOR * Math.sin(a));
-  floor.put(ATLAS, "longShadow", real.x, real.y + FEET, {
+  floor.put(ATLAS, "longShadow", real.x, real.y + SHADOW.feet, {
     alpha: shown,
-    rot: Math.atan2(FLOOR * Math.sin(a), Math.cos(a)),
+    rot: Math.atan2(fall.y, fall.x),
     sx: long,
     sy: FLOOR / long,
   });

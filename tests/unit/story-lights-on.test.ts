@@ -207,8 +207,29 @@ describe("the lantern", () => {
     const away = leave(y);
     expect(lantern()?.held).toBeUndefined();
     allies();
-    wait(8, away);
+    // (Back in the player's hands, a swipe may well knock it loose again.)
+    for (let i = 0; i < 8 * RULES.tick && lantern()?.held !== "me"; i++)
+      wait(1 / RULES.tick, away);
     expect(lantern()?.held).toBe("me");
+  });
+
+  it("leaves the player in sight: no copy stands in front of them", () => {
+    const y = yard();
+    y.carry();
+    // Who has it changes nothing: with Shadopus, the hunters are on Shadopus.
+    for (const spot of [
+      { x: 760, y: 520 },
+      { x: 420, y: 420 },
+    ])
+      for (let i = 0; i < 8 * RULES.tick; i++) {
+        y.wait(1 / RULES.tick, spot);
+        if (i < 2 * RULES.tick) continue; // Time to make room at a new spot.
+        const hides = y.arena.raid.decoys!.filter(
+          (d) =>
+            Math.abs(d.x - y.me.x) < 60 && d.y > y.me.y && d.y < y.me.y + 120,
+        );
+        expect(hides, `${i} ticks at ${spot.x}`).toEqual([]);
+      }
   });
 
   it("lies in sight on the ground: no copy stands on it", () => {

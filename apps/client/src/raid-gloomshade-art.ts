@@ -730,6 +730,8 @@ export function drawGloomshade(
   reduced: boolean,
   clock: number,
   at?: LayerAt,
+  /** Where the player's own fighter is drawn. */
+  me?: { x: number; y: number },
 ): RaidBossCue[] {
   const r = state.raid!;
   const boss = state.players.find((p) => p.raidBoss);
@@ -857,7 +859,7 @@ export function drawGloomshade(
     ...(r.decoys ?? []).map((d) => ({ ...d, real: false })),
     { x: boss.x, y: boss.y, real: true, id: 0 },
   ];
-  const hiding = hidingLooks(g, state, bodies, clock, reduced);
+  const hiding = hidingLooks(g, state, bodies, clock, reduced, me);
   // Inkpurr's ink lunges (raid-inkpurr-fx.ts): each lane is followed while it
   // is warned; when it lands, an ink streak races down it and leaves a splat.
   const ids = new Set(r.warnings.map((w) => w.id));

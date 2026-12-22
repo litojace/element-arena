@@ -5,6 +5,8 @@
  * - the boss bar's title reads "· HIDING", over the seconds in the light;
  * - once the phase's last line has been read, the callout says what to do
  *   with the lantern: fetch it, carry it, hang it, stay in its light;
+ * - an ally's name plate fades out where it would lie on yours, or on the
+ *   shadow that tells the real one apart;
  * - after a lost go, the green answer arrow points at the lantern while it
  *   isn't in the player's hands.
  *
@@ -14,6 +16,7 @@
  */
 import type { Snapshot } from "@arena/shared";
 import { GLOOMSHADE } from "../../../../../packages/shared/src/raid";
+import { smoothstep } from "../../animation/fade-curves";
 import { t } from "../../i18n";
 import type { KeeperView } from "./keeper-view";
 
@@ -22,12 +25,10 @@ export const LANTERN_ARROW_AFTER = 1;
 /** The real one's shadow comes up from the light's edge to this far inside (px). */
 export const TELL_IN = 28;
 
+type Point = { x: number; y: number };
+
 /** Whether the lantern lights them, at least `inside` px from its light's edge. */
-const lights = (
-  lantern: { x: number; y: number },
-  p?: { x: number; y: number },
-  inside = 0,
-) =>
+const lights = (lantern: Point, p?: Point, inside = 0) =>
   !!p &&
   Math.hypot(p.x - lantern.x, p.y - lantern.y) <
     GLOOMSHADE.lightRadius - inside;
@@ -53,9 +54,56 @@ function cue({ raid, players }: Snapshot, myId: string) {
     : t("story.keeper.light.carry");
 }
 
+/** The floor is seen from above and in front: up and down are this much shorter. */
+export const FLOOR = 0.84;
+/** The real one's shadow: how long it falls, away from the light, and from where (px under it). */
+export const SHADOW = { long: 205, feet: 16 } as const;
+
+/** Which way the real one's shadow falls, on the floor and as it is seen. */
+export function shadowFall(light: Point, real: Point) {
+  const a = Math.atan2((real.y - light.y) / FLOOR, real.x - light.x);
+  const x = Math.cos(a),
+    y = Math.sin(a) * FLOOR;
+  return { x, y };
+}
+
+/** Half a name plate with its title, in its own pixels; how far over its fighter it sits, on the court. */
+const PLATE = { x: 46, y: 27, over: 68 };
+/** Fades over the last of the way, from touching to clear. */
+const apart = (dx: number, dy: number, halfX: number, halfY: number) =>
+  smoothstep(0.95, 1.2, Math.max(Math.abs(dx) / halfX, Math.abs(dy) / halfY));
+
+function allyPlate(
+  { raid, players }: Snapshot,
+  ally: Point,
+  me: Point,
+  px: number,
+) {
+  const halfX = PLATE.x * px,
+    halfY = PLATE.y * px;
+  const clear = apart(ally.x - me.x, ally.y - me.y, 2 * halfX, 2 * halfY);
+  const lantern = raid?.story?.lantern;
+  const real = players.find((p) => p.id === raid?.bossId);
+  if (!lantern || !real || !lights(lantern, real)) return clear;
+  const fall = shadowFall(lantern, real);
+  // The one with the shadow and the shadow itself, end to end.
+  return Math.min(
+    clear,
+    ...[0, 0.5, 1].map((k) =>
+      apart(
+        ally.x - (real.x + fall.x * SHADOW.long * k),
+        ally.y - PLATE.over - halfY - (real.y - 20 + fall.y * SHADOW.long * k),
+        halfX + 50,
+        halfY + 50,
+      ),
+    ),
+  );
+}
+
 export const INKPURR_VIEW: KeeperView = {
   holding: "story.keeper.hiding",
   cue,
+  allyPlate,
   answer: ({ story }, from) => {
     const lantern = story?.lantern;
     if (!lantern || lantern.hung || lantern.held === from.id) return undefined;

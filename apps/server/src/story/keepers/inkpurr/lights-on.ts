@@ -11,7 +11,10 @@
  * A swipe knocks the lantern loose; if it goes out on the ground the go is
  * lost, and Duskveil has another (phase-goes.ts).
  */
-import type { Fighter } from "../../../../../../packages/shared/src/index.js";
+import {
+  normalize,
+  type Fighter,
+} from "../../../../../../packages/shared/src/index.js";
 import {
   LANTERN_HIDER,
   LANTERN_POSTS,
@@ -215,6 +218,14 @@ class Go implements PhaseGo, LightsOnGo {
     return false;
   }
 
+  /** Where the real one's shadow falls while the lantern lights it: its head. */
+  private shadow(boss: Fighter) {
+    if (!this.lantern?.lights(boss)) return undefined;
+    const { x, y } = this.lantern.state;
+    const d = normalize(boss.x - x, boss.y - y);
+    return { x: boss.x + d.x * n.shadow, y: boss.y + d.y * n.shadow };
+  }
+
   /** The copies' part: who was hit, who swiped, and what it knocked loose. */
   private stepCopies(ctx: GoContext, dt: number) {
     const { boss, arena } = ctx;
@@ -236,10 +247,12 @@ class Go implements PhaseGo, LightsOnGo {
       copies.gone(id);
     }
     const lantern = this.lantern;
-    const prey = lantern?.hung ? this.player(ctx) : lantern?.bearer;
-    const fallen =
-      lantern && !lantern.hung && !lantern.bearer ? lantern.state : undefined;
-    for (const from of copies.step(dt, prey, this.stood / n.hold, fallen))
+    const me = this.player(ctx);
+    const prey = lantern?.hung ? me : lantern?.bearer;
+    const inSight = [me, lantern?.state, this.shadow(boss)].filter(
+      (p) => p !== undefined,
+    );
+    for (const from of copies.step(dt, prey, this.stood / n.hold, inSight))
       if (!lantern?.hung) lantern?.knock(from);
   }
 

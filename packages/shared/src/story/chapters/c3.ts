@@ -37,7 +37,7 @@ export const CHAPTER_3: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "neon-rooftop" },
-      foes: [{ champion: "duskveil", level: "normal" }],
+      foes: [{ champion: "duskveil", level: "easy" }],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -56,8 +56,7 @@ export const CHAPTER_3: StoryChapter = {
       kind: "ffa",
       place: { court: "crystal-hollow" },
       foes: [
-        // One of the three is sharp: a round is a fair guess, not a wall.
-        { champion: "duskveil", level: "normal", echo: true },
+        { champion: "duskveil", level: "easy", echo: true },
         { champion: "shadopus", level: "easy", echo: true },
         { champion: "mystowl", level: "easy", echo: true },
       ],
@@ -103,7 +102,7 @@ export const CHAPTER_3: StoryChapter = {
       place: { court: "crystal-hollow" },
       foes: [
         { champion: "shadopus", level: "normal", echo: true },
-        { champion: "duskveil", level: "normal", echo: true },
+        { champion: "duskveil", level: "easy", echo: true },
       ],
       allies: ["mystowl"],
       rounds: 2,

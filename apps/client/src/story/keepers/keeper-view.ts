@@ -15,10 +15,12 @@ import type {
 } from "../../../../../packages/shared/src/raid";
 import type { MessageKey } from "../../i18n";
 
-/** Where the player stands, and who they are. */
-export interface AnswerFrom {
+interface Point {
   x: number;
   y: number;
+}
+/** Where the player stands, and who they are. */
+export interface AnswerFrom extends Point {
   id?: string;
 }
 
@@ -30,6 +32,12 @@ export interface KeeperView {
    * (then the line stays).
    */
   cue?: (state: Snapshot, myId: string) => string | undefined;
+  /**
+   * How much of an ally's name plate shows (0–1), for a phase whose court is
+   * too full for all of them (their health is in the HUD's corner too).
+   * `px`: how much of the court a plate's pixel covers.
+   */
+  allyPlate?: (state: Snapshot, ally: Point, me: Point, px: number) => number;
   /** Where the answer arrow points from `from` (you), or none. */
   answer?: (
     raid: RaidState,

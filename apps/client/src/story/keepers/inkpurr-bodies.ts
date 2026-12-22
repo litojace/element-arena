@@ -4,14 +4,17 @@
  * (raid-gloomshade-art.ts, drawGloomshade):
  *
  * - a copy comes and goes by its own fade, faces the way it walks, and the
- *   one winding up a swipe hugs itself toward its prey;
+ *   one winding up a swipe hugs itself toward its prey; one that stands in
+ *   front of the player or the lantern thins, so neither is ever lost;
  * - the real one is small, curled up and still, a smudge in the dark until
  *   light falls on it, and opens its eyes once the copies are home. Nothing
  *   marks it but its shadow: its moon doesn't flicker here.
  */
 import type { Snapshot } from "@arena/shared";
 import type { InkpurrLook } from "../../boss-inkpurr-rig";
+import type { StoryLantern } from "../../../../../packages/shared/src/story/lantern";
 import { keeperHolding } from "../keeper-phase";
+import { HOOK } from "./inkpurr-lantern-pieces";
 
 export interface HidingBody {
   id: number;
@@ -47,14 +50,59 @@ const NEARS = 90;
 /** Reduce motion: a copy going home fades where it stood, over this long (s). */
 const FADES = 0.5;
 
-interface Memo {
-  seen: Map<
-    number,
-    { x: number; y: number; angle: number; homeAt?: number; frame: number }
-  >;
+/** A copy in front of the player or the lantern shows this much, over this long (s). */
+const THIN = 0.45;
+const THINS = 0.16;
+
+interface Seen {
+  x: number;
+  y: number;
+  angle: number;
+  /** How far it has thinned (0–1). */
+  thin: number;
+  homeAt?: number;
   frame: number;
 }
+interface Memo {
+  seen: Map<number, Seen>;
+  frame: number;
+  clock: number;
+}
 const memos = new WeakMap<object, Memo>();
+
+type Point = { x: number; y: number };
+/** What a body covers on screen from where it stands: half its width, up, down. */
+interface Extent {
+  half: number;
+  up: number;
+  down: number;
+}
+const COPY: Extent = { half: 48, up: 112, down: 14 };
+const PLAYER: Extent = { half: 22, up: 50, down: 16 };
+const LANTERN: Extent = { half: 14, up: 40, down: 4 };
+const HUNG: Extent = { half: 14, up: 0, down: 40 };
+
+/** Whether a copy at `c` is drawn over someone (or something) at `p`. */
+const covers = (c: Point, p: Point, { half, up, down }: Extent) =>
+  Math.abs(c.x - p.x) < COPY.half + half &&
+  c.y - COPY.up < p.y + down &&
+  c.y + COPY.down > p.y - up;
+
+/** What no copy may hide: the player, and the lantern where it hangs or lies. */
+function mustSee(state: Snapshot, me?: Point) {
+  const lantern = state.raid!.story?.lantern;
+  const at = lantern && lanternAt(lantern);
+  return (c: Point) =>
+    (!!me && c.y > me.y - 8 && covers(c, me, PLAYER)) ||
+    (!!at && c.y > at.ground && covers(c, at, lantern.hung ? HUNG : LANTERN));
+}
+/** Where the lantern shows while nobody holds it, and the floor it stands on. */
+const lanternAt = (l: StoryLantern) =>
+  l.held !== undefined
+    ? undefined
+    : l.hung
+      ? { x: l.x + HOOK.x, y: l.y + HOOK.y, ground: l.y }
+      : { x: l.x, y: l.y, ground: l.y };
 
 /** The phase's looks for this frame's bodies, by id; none while nothing holds. */
 export function hidingLooks(
@@ -63,6 +111,8 @@ export function hidingLooks(
   bodies: readonly HidingBody[],
   clock: number,
   reduced: boolean,
+  /** Where the player's own fighter is drawn. */
+  me?: Point,
 ): Map<number, Look> | undefined {
   const r = state.raid!;
   if (!keeperHolding(r)) {
@@ -70,8 +120,11 @@ export function hidingLooks(
     return undefined;
   }
   let memo = memos.get(key);
-  if (!memo) memos.set(key, (memo = { seen: new Map(), frame: 0 }));
+  if (!memo) memos.set(key, (memo = { seen: new Map(), frame: 0, clock }));
   memo.frame++;
+  const thins = Math.max(0, clock - memo.clock) / THINS;
+  memo.clock = clock;
+  const inTheWay = mustSee(state, me);
   const looks = new Map<number, Look>();
   for (const b of bodies) {
     if (b.real) {
@@ -82,6 +135,7 @@ export function hidingLooks(
       x: b.x,
       y: b.y,
       angle: Math.PI / 2,
+      thin: 0,
       frame: 0,
     };
     const swipe = r.warnings.find(
@@ -115,6 +169,10 @@ export function hidingLooks(
       last.x = b.x;
       last.y = b.y;
     }
+    last.thin = inTheWay(b)
+      ? Math.min(1, last.thin + thins)
+      : Math.max(0, last.thin - thins);
+    look.alpha! *= 1 - (1 - THIN) * last.thin;
     last.frame = memo.frame;
     memo.seen.set(b.id, last);
     looks.set(b.id, look);

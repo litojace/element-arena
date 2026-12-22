@@ -40,9 +40,16 @@ export const LIGHTS_ON = {
   /** How many close in on the lantern; the others drift. */
   hunters: 3,
   hunterRing: 190,
-  /** Bodies keep this far apart, and this far from the light or whoever has it. */
+  /**
+   * Bodies keep this far apart, and this far from the player, the lantern,
+   * whoever has it and the real one's shadow: farther below them, where a body as tall as theirs would
+   * hide whoever stands behind it.
+   */
   apart: 105,
   clear: 140,
+  clearBelow: 175,
+  /** How far from the real one its shadow's head falls (client: SHADOW). */
+  shadow: 120,
   drift: 90,
   hunt: 150,
   /** A copy fades in and out over this long, and one that burst is back after (s). */

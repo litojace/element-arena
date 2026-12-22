@@ -20,9 +20,12 @@ export interface StoryLantern {
 
 /** The empty posts: the real Inkpurr hides beside one of them. */
 export const LANTERN_POSTS: readonly { x: number; y: number }[] = [
-  { x: 480, y: 190 },
-  { x: 800, y: 190 },
-  { x: 1120, y: 190 },
+  { x: 480, y: 232 },
+  { x: 800, y: 232 },
+  { x: 1120, y: 232 },
 ];
-/** Where the real one curls up, from its post. */
-export const LANTERN_HIDER = { dx: 78, dy: 6 } as const;
+/**
+ * Where the real one curls up, from its post: behind it and to the side, so
+ * the lantern hung there throws its shadow up the yard, ears uppermost.
+ */
+export const LANTERN_HIDER = { dx: 76, dy: -40 } as const;

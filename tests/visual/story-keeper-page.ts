@@ -27,7 +27,14 @@ export async function openKeeper(
   page: Page,
   size: (typeof KEEPER_SIZES)[number],
   lang: Locale,
-  { boss, stage } = { boss: "grumblecrag", stage: "c1-t8" },
+  {
+    boss,
+    stage,
+    encore = false,
+  }: { boss: string; stage: string; encore?: boolean } = {
+    boss: "grumblecrag",
+    stage: "c1-t8",
+  },
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__keeperGame");
@@ -45,15 +52,19 @@ export async function openKeeper(
   await createRoom(page);
   await pushUntilBattle(page);
   if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(async (stage) => {
-    const w = window as any;
-    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
-    w.__keeper = createStoryKeeperDemo(
-      (w.__raidArena?.serial ?? 0) + 1000,
-      stage,
-    );
-    w.__keeper.snapshot();
-  }, stage);
+  await page.evaluate(
+    async ({ stage, encore }) => {
+      const w = window as any;
+      const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
+      w.__keeper = createStoryKeeperDemo(
+        (w.__raidArena?.serial ?? 0) + 1000,
+        stage,
+        encore,
+      );
+      w.__keeper.snapshot();
+    },
+    { stage, encore },
+  );
   return errors;
 }
 
