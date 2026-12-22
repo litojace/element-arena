@@ -116,7 +116,8 @@ function clouds(
     const m = thrown(c.at, out),
       roll = t * (i % 2 ? 0.9 : -0.75) + i,
       far = Math.hypot(c.at.x - HEART.x, c.at.y - HEART.y),
-      part = (k: number, toward: number) =>
+      /** `turned`: how far its swells have moved on from the edge's. */
+      part = (k: number, toward: number, turned = 0) =>
         gas(
           s,
           m,
@@ -124,14 +125,15 @@ function clouds(
           c.ry * grown * k,
           c.lean,
           i * 1.7,
-          roll,
+          roll + turned,
           Math.min(toward, far) * grown,
           // Fewer corners inside, where one step runs into the next.
-          k > 0.9 ? 40 : 24,
+          k > 0.9 ? 40 : 22,
         );
-    // From its thin dark edge in to the side turned to the star, step by
-    // step: no hard line inside a cloud.
-    const steps = plain ? 4 : 7;
+    // From its thin dark edge in to the side turned to the star in small
+    // steps, each swelling elsewhere than the last, so that no two edges run
+    // side by side as a contour would.
+    const steps = plain ? 4 : 12;
     g.fillStyle(c.dark, 0.3 * a).fillPoints(part(1.16, -2), true);
     for (let j = 0; j < steps; j++) {
       const k = j / (steps - 1),
@@ -139,10 +141,10 @@ function clouds(
           k < 0.5
             ? mixColour(c.dark, c.base, k * 2)
             : mixColour(c.base, c.lit, k * 2 - 1);
-      g.fillStyle(colour, mix(0.8, 0.5, k) * a).fillPoints(
-        part(mix(1.02, 0.24, k ** 0.8), 20 * k),
-        true,
-      );
+      g.fillStyle(
+        colour,
+        mix(0.8, plain ? 0.5 : 0.34, k ** 0.5) * a,
+      ).fillPoints(part(mix(1.02, 0.2, k ** 0.8), 20 * k, k * 2.6), true);
     }
   });
   for (const [i, l] of LANES.entries()) {
