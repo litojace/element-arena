@@ -229,6 +229,8 @@ interface Growth {
   bloom: number;
   /** Going back into the ground, 0 to 1. */
   wilt: number;
+  /** The hedge's own way down: it stands only while the ground does something. */
+  hedgeDown: number;
   now: number;
 }
 function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
@@ -260,7 +262,7 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     TAU,
     14,
     INK,
-    0.24 * alive * clamp01((s.spread - 0.8) / 0.2),
+    0.24 * (1 - s.hedgeDown) * clamp01((s.spread - 0.8) / 0.2),
   );
   const plants = fx.lavish ? LUSH : SPARSE,
     size = ((r * TAU) / (fx.lavish ? 54 : 40)) * 0.66;
@@ -270,7 +272,7 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
         p.kind === "hedge"
           ? (s.spread - 0.4) / 0.6
           : (s.spread * 1.25 - p.d) / 0.25,
-      up = pop(clamp01(grown)) * alive;
+      up = pop(clamp01(grown)) * (p.kind === "hedge" ? 1 - s.hedgeDown : alive);
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
       foot = onRing(at.x, at.y, inset, p.a),
@@ -360,6 +362,7 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
     spread,
     bloom: clamp01((k - 0.14) / 0.8),
     wilt: 0,
+    hedgeDown: 0,
     now,
   });
   fx.essential(() => edge(fx, at, z.radius, z.color, 0, closing));
@@ -512,6 +515,7 @@ export function gardenSnap(
       spread: 1,
       bloom: 1,
       wilt: smoothstep(0.35, 1, k),
+      hedgeDown: smoothstep(0, 0.32, k),
       now: 0,
     });
     fx.essential(() => {
