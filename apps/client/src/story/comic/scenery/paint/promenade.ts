@@ -22,7 +22,8 @@
 import { PROMENADE_BOXES } from "../promenade-places";
 import { FRAME } from "../vale-frame";
 import { paintLamplight, paintMoonlit } from "./night";
-import { closeLamp, doorstep, lampGlow, photoSpot } from "./promenade-close";
+import { closeLamp, lampGlow, photoSpot } from "./promenade-close";
+import { doorstep } from "./promenade-doorstep";
 import { archAndStall, counterTop } from "./promenade-stall";
 import { NIGHT_SCENE, highLight, nightFar } from "./promenade-terrace";
 import {
