@@ -13,7 +13,7 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-t7": "敲门",
   "story.name.c1-t8": "大山从不开口求人",
   "story.name.c1-s2": "不败的屁股",
-  "story.ch1.opening.place": "石绒谷。",
+  "story.ch1.opening.place": "岩绒谷。",
   "story.ch1.opening.came":
     "你是冲着斗技场来的。路被堵住了。堵路的是一块石头。",
   "story.ch1.opening.newOnes": "新面孔啊。新来的都得先过两招，这是规矩。",

@@ -63,6 +63,7 @@ import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
+import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 import { sayReady, syncOpening } from "./say-ready";
 
@@ -133,6 +134,7 @@ export function bindBattleHud(deps: Deps) {
     accountsUI,
   } = deps);
   bindMatchOverlays(deps, renderBattle);
+  bindKnockoutPause(renderBattle);
 }
 
 /** The desktop footer: where this is, and what kind of match. */
@@ -365,12 +367,16 @@ export function renderBattle() {
               ? HUD.ring
               : liveText
       : hudPhase(state.phase);
-  setHudText($("phase-label"), phaseText);
-  // The badge says only what changes the fight (ring, overtime, a rule).
-  const quietPhase =
-    badge && state.phase === "playing" && phaseText === liveText;
-  if ($("phase-label").hidden !== quietPhase)
-    $("phase-label").hidden = quietPhase;
+  // While a knockout is still being shown (knockout-pause.ts) the badge stays
+  // as play left it: a line more would move the camera, which keeps under it.
+  if (!knockoutPaused()) {
+    setHudText($("phase-label"), phaseText);
+    // The badge says only what changes the fight (ring, overtime, a rule).
+    const quietPhase =
+      badge && state.phase === "playing" && phaseText === liveText;
+    if ($("phase-label").hidden !== quietPhase)
+      $("phase-label").hidden = quietPhase;
+  }
   // How urgent the clock is (themes/poster/severity.css): "ring" while the
   // ring closes (a warning: stay inside), "low" in a round's last 10 seconds
   // (danger). Written through hud-dom: only when it changes.

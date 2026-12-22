@@ -24,9 +24,9 @@ const lines: Lines<typeof raidData> = {
     "光环会朝标记点收拢。从青色缺口穿过去，或冲刺出去。",
   "raid.attack.light-relay": "光束接力",
   "raid.attack.light-relay.summary":
-    "连接 天窗 → 队员 → 镜子 → 心脏。打镜子就能转动箭头。",
+    "连接 天窗 → 队员 → 镜子 → 心脏。按「转动镜子」转动箭头。",
   "raid.attack.light-relay.tip":
-    "站在天窗和镜子之间。打镜子让它转 45°。把光一路连进心脏。保持连通 1.2 秒（单人 1 秒，最终阶段 2 秒）；最终阶段队伍要在 3 秒内连通两条路线。每次暴露后，传过光的镜子会闪烁并转动。",
+    "站在天窗和镜子之间。在镜子旁按「转动镜子」，让它转 45°。把光一路连进心脏。保持连通 1.2 秒（单人 1 秒，最终阶段 2 秒）；最终阶段队伍要在 3 秒内连通两条路线。每次暴露后，传过光的镜子会闪烁并转动。",
   "raid.attack.dive-bomb": "俯冲轰炸",
   "raid.attack.dive-bomb.summary":
     "锁定的路线标出俯冲。侧移躲开，避开燃烧轨迹。",
@@ -324,7 +324,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.prismatail.1": "黎明",
   "raid.chapter.prismatail.1.objective": "把天窗的光经过镜子送进有护盾的心脏。",
   "raid.chapter.prismatail.1.detail":
-    "站进天窗光圈接住光束。光在队员和镜柱之间最远传 6 m，到心脏最远 5.2 m。打镜子让箭头转 45°。连通保持 1.2 秒（单人 1 秒）就能打碎护盾 5 秒。携带光每秒烧掉 6 点血量，光枪会追着拿光的人。心脏关闭时，传过光的镜子会闪烁然后转动。",
+    "站进天窗光圈接住光束。光在队员和镜柱之间最远传 6 m，到心脏最远 5.2 m。在镜子旁按「转动镜子」，让箭头转 45°。连通保持 1.2 秒（单人 1 秒）就能打碎护盾 5 秒。携带光每秒烧掉 6 点血量，光枪会追着拿光的人。心脏关闭时，传过光的镜子会闪烁然后转动。",
   "raid.chapter.prismatail.2": "正午",
   "raid.chapter.prismatail.2.objective": "跟着反射路线走。从光环缺口逃出。",
   "raid.chapter.prismatail.2.detail":
