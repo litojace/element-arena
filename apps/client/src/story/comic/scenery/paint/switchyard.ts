@@ -310,10 +310,21 @@ function barLight(
   c.fillRect(x - w / 2, bend, w, w / 2);
 }
 
-/** A horseshoe magnet on its cradle, `h` high: a gatepost. */
-function horseshoe(c: Ctx, x: number, foot: number, h: number, col: RGB) {
+/**
+ * A horseshoe magnet on its cradle, `h` high: a gatepost. Its side shows
+ * toward the gate (`inward`, 1 right or -1 left), away from the lamps.
+ */
+function horseshoe(
+  c: Ctx,
+  x: number,
+  foot: number,
+  h: number,
+  col: RGB,
+  inward: 1 | -1,
+) {
   const w = h * 0.56,
-    t = w * 0.29;
+    t = w * 0.29,
+    deep = [inward * t * 0.42, -t * 0.26] as const;
   const path = (p: Ctx) => {
     p.beginPath();
     p.moveTo(x - w / 2, foot - h);
@@ -326,15 +337,15 @@ function horseshoe(c: Ctx, x: number, foot: number, h: number, col: RGB) {
     p.arc(x, foot - w * 0.5, w / 2, 0, Math.PI);
     p.closePath();
   };
-  thickness(c, path, mix(col, COIL.night, 0.55), [t * 0.42, -t * 0.26], 3);
+  thickness(c, path, mix(col, COIL.night, 0.55), deep, 3);
   // The ends of its two poles, bare steel, lit from the sky.
   for (const px of [x - w / 2, x + w / 2 - t])
     plate(
       c,
       [
         [px, foot - h],
-        [px + t * 0.42, foot - h - t * 0.26],
-        [px + t * 1.42, foot - h - t * 0.26],
+        [px + deep[0], foot - h + deep[1]],
+        [px + t + deep[0], foot - h + deep[1]],
         [px + t, foot - h],
       ],
       COIL.steelLit,
@@ -557,6 +568,7 @@ function magnetYard(c: Ctx) {
       foot,
       420,
       x < W / 2 ? COIL.tram : mix(COIL.west, COIL.night, 0.35),
+      x < W / 2 ? 1 : -1,
     );
   // Carts on carts, by the heap, against each side of the fence.
   for (const [x, y, s, turn, col] of [
