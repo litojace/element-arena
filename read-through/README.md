@@ -1,12 +1,12 @@
 # Chapter 7, read as a player who sees only the comic
 
-"Two Hearts, One Storm", as it plays on `claude/story-chapter-7` at 60159ef5, read page by page, then compared with `docs/story/chapter-7.md`. **A proposal: nothing is drawn or changed yet.**
+"Two Hearts, One Storm", as it plays on `claude/story-chapter-7` at 60159ef5, read page by page, then compared with `docs/story/chapter-7.md`. **The page plan is accepted by the lead (22 Dec), except `answering`, which waits for account 2's check against the finale. The English is the source; the Vietnamese here only shows the meaning and is written again by the session that retells every language.**
 
 **In one line:** the jokes and the feelings work, but the chapter says almost nowhere who the Twins are, why you fight, or what each fight changed; and the turn into the finale is three clipped lines.
 
 |  | Today | Proposed |
 | --- | --- | --- |
-| Comics | 9 | 11 |
+| Comics | 9 | 12 |
 | Pages | 34 | 71 |
 | Pages that stay as they are | | 12 |
 | Pages with fuller words (one of them split in two) | | 23 |
@@ -17,15 +17,15 @@
 
 1. **Who and why at the start.** No page says that the Twins are Keepers, that theirs is the last note, or that you came to settle them. (Comic 1)
 2. **No stage has a reason.** Seven of the eight fights just begin; only the first is asked for, and without a reason. Now a page before every fight says why it happens. (Comics 1 to 10)
-3. **"Off".** The quarrel and the clue both hang on this one word. It becomes "off-key", which the player knows. (Comics 3 and 11)
+3. **"Off".** The quarrel and the clue both hang on this one word. It becomes "off-key", which the player knows. (Comics 3 and 12)
 4. **The Twins' fear is never answered.** Each believes the other is off-key. After the big DING nobody says "you weren't". That is the point of the chapter. (Comic 11, `heard-you`)
-5. **Why they fought at all.** Something kept answering them off-key, and each blamed the other. It fits the script, and it ties this chapter to the hunt. (Comic 11, `answering`)
-6. **Your secret.** Lumiwick told only you where the wrong note hides. The chapter forgets it until "It told you where." (Comics 1, 4 and 11)
-7. **Pyranda's promise and Mystowl's silence** are in the script, but only as tiny faces in a row of eleven. (Comic 11, `promise` and `the-owl`)
+5. **Why they fought at all.** Something kept answering them off-key, and each blamed the other. It fits the script, and it ties this chapter to the hunt. (Comic 12, `answering`)
+6. **Your secret.** Lumiwick told only you where the wrong note hides. The chapter forgets it until "It told you where." (Comics 1, 4 and 12)
+7. **Pyranda's promise and Mystowl's silence** are in the script, but only as tiny faces in a row of eleven. (Comic 12, `promise` and `the-owl`)
 
 ## How to read the tables
 
-Every page is here, in play order, so the whole chapter can be read straight through. `†` is a champion's own Lobby line, word for word. `▸` is your reply. No line is over 80 characters (counted by script; the longest is 76 in English and 76 in Vietnamese).
+Every page is here, in play order, so the whole chapter can be read straight through. `†` is a champion's own Lobby line, word for word. `▸` is your reply. No line is over 80 characters (counted by script; the longest is 77 in English and 76 in Vietnamese).
 
 ## 1. opening · before stage 1 · Two Hearts, One Storm / Hai Trái Tim, Một Cơn Bão
 
@@ -46,7 +46,7 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 | `way-up`<br>**NEW** | Close on Auntie Rinse, pointing past the depot at the Ring.<br>_Why: The chapter's goal in one line, and why the next scene is on a roof._ | **Auntie Rinse:** Somebody has to go up to the Ring and settle them.<br>**Auntie Rinse:** The tram's dead, so cut across the depot roof. And hold on to your socks. | **Dì Rinse:** Phải có ai lên Vòng Dẫn Điện dàn hòa hai đứa nó thôi.<br>**Dì Rinse:** Tàu điện hư rồi, băng qua nóc nhà ga đi cưng. Mà giữ vớ cho chắc nha. |
 | `thwack`<br>as it is | As now. | **Voltkit †:** Fastest in the arena. Probably. Don't check. | **Voltkit †:** Nhanh nhất đấu trường. Chắc vậy. Đừng check. |
 | `stuck`<br>**changed** | As now; Voltkit speaks first, spinning.<br>_Was: We're not besties. We're stuck._<br>_Why: Coilemur now answers something, and the joke lands._ | **Voltkit:** Hey! Let GO, bestie!<br>**Coilemur †:** Bestie? You mean the one I'm stuck to?<br>**Voltkit:** I was being sarcastic! We're not besties. We're stuck. | **Voltkit:** Ê! Buông RA coi, bạn thân!<br>**Coilemur †:** Bạn thân hả? Là người mình dính chặt đó hả?<br>**Voltkit:** Mình nói móc đó! Bạn thân gì đâu. Tụi mình bị dính. |
-| `who-leads`<br>**NEW** | The roof, wide: you, and Voltkit pointing at you from the tail.<br>_Was: …Tussle me anyway. I'm still fast._<br>_Why: The reason for stage 1._ | **Voltkit:** You! You're off to settle the Twins, right? So was I. Until this.<br>**Voltkit:** Winner leads the way. Tussle me! Even stuck, I'm still fast. | **Voltkit:** Bạn! Bạn đi dàn hòa cặp Song Sinh đúng hông? Mình cũng vậy. Rồi bị vầy nè.<br>**Voltkit:** Vờn một trận, ai thắng dẫn đường! Dính vầy mình vẫn nhanh nha. |
+| `who-leads`<br>**NEW** | The roof, wide: you, and Voltkit pointing at you from the tail.<br>_Was: …Tussle me anyway. I'm still fast._<br>_Why: The reason for stage 1._ | **Voltkit:** You! You're off to settle the Twins, right? So was I. Until this.<br>**Voltkit:** Winner leads the way. Tussle me! Even stuck, I'm still fast. | **Voltkit:** Bạn! Bạn đi dàn hòa cặp Song Sinh đúng hông? Mình cũng vậy. Rồi bị vầy nè.<br>**Voltkit:** Giao lưu một trận đi, ai thắng dẫn đường! Dính vầy mình vẫn nhanh nha. |
 | `reply`<br>as it is | As now. | ▸ Can you let go?<br>▸ You two are kind of cute. | ▸ Bạn buông ra được hông?<br>▸ Hai bạn dễ thương ghê. |
 | `clingy`<br>as it is | As now. | **Coilemur †:** Once I grab you, I don't let go. Clingy. | **Coilemur †:** Đã nắm là hổng buông. Bám dính chính hiệu. |
 
@@ -63,7 +63,7 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 | --- | --- | --- | --- |
 | `good-tussle`<br>**NEW** | The roof after the duel: Voltkit on its back, grinning, stars; Coilemur's long tail reels it in.<br>_Why: The result of the fight, as a character would take it. The reeling tail is the script's own picture._ | **Voltkit:** …Okay. You're fast too. You lead. | **Voltkit:** …Ờ. Bạn cũng nhanh. Bạn dẫn đường đi. |
 | `attached`<br>**changed** | As now.<br>_Was: Fine. Then we go together. / Fast._<br>_Why: What Voltkit wants, and how it is tied to the Twins._ | **Coilemur:** It's not me. The storm charged my tail. I can't let go.<br>**Voltkit:** So it lets go when the storm stops. And the storm stops when they do.<br>**Voltkit:** Fine. We go together. The three of us. Fast! | **Coilemur:** Hổng phải tại mình. Bão sạc điện cái đuôi rồi. Hổng buông được.<br>**Voltkit:** Vậy bão tan là buông được. Mà hai đứa kia nín thì bão mới tan.<br>**Voltkit:** Thôi được. Vậy ba đứa đi chung. Lẹ lên! |
-| `surge-coming`<br>**NEW** | The main street. A line of light runs along the ground; Voltkit's fur stands up. Shapes in the dark, glowing.<br>_Why: The reason for stage 2 (four fighters, ultimates charging four times faster), and what an Echo is._ | **Voltkit:** My fur's standing up. That's never good.<br>**Coilemur:** A surge! It wakes the Echoes: the copies our tussles leave behind.<br>**Coilemur:** All of them. Fully charged. Every one for itself! | **Voltkit:** Lông mình dựng đứng hết rồi. Điềm này là hổng lành.<br>**Coilemur:** Sóng điện! Nó đánh thức đám Echo: bản sao rớt lại từ mấy trận vờn.<br>**Coilemur:** Nguyên bầy luôn. Đầy pin hết. Mạnh đứa nào đứa nấy đánh! |
+| `surge-coming`<br>**NEW** | The main street. A line of light runs along the ground; Voltkit's fur stands up. Shapes in the dark, glowing.<br>_Why: The reason for stage 2 (four fighters, ultimates charging four times faster), and what an Echo is._ | **Voltkit:** My fur's standing up. That's never good.<br>**Coilemur:** A surge! It wakes the Echoes: the copies our tussles leave behind.<br>**Coilemur:** All of them. Fully charged. Every one for itself! | **Voltkit:** Lông mình dựng đứng hết rồi. Điềm này là hổng lành.<br>**Coilemur:** Sóng điện! Nó đánh thức đám Echo: bản sao còn lại sau mấy trận giao lưu.<br>**Coilemur:** Nguyên bầy luôn. Đầy pin hết. Mạnh đứa nào đứa nấy đánh! |
 
 ## 3. listen · after stage 2 · Listen / Nghe Đi
 
@@ -81,7 +81,7 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 | `holding-on`<br>**changed** | As now, then Coilemur looks at its own tail for a beat.<br>_Was: (ends on Voltkit's line)_<br>_Why: Closes the joke: both know._ | **Coilemur:** They're holding on so hard they can't see each other.<br>**Voltkit:** …Yeah. Weird. Who does that.<br>**Coilemur:** …No idea. | **Coilemur:** Níu nhau chặt quá, tới mức hổng thấy mặt nhau luôn.<br>**Voltkit:** …Ừ. Kỳ ghê. Ai đời lại làm vậy.<br>**Coilemur:** …Chịu. |
 | `on-the-transformer`<br>**NEW** | The Switchyard, wide: Auralynx cross-legged on the transformer, dry in the rain.<br>_Why: Introduces Auralynx again, and why it is here._ | **Voltkit:** Auralynx?! Why are you sitting on a transformer?<br>**Auralynx:** Best seat in town. I came to listen to the last note. | **Voltkit:** Auralynx?! Sao bạn ngồi trên cục biến áp vậy?<br>**Auralynx:** Chỗ này nghe rõ nhất phố. Mình tới để nghe nốt cuối. |
 | `tufts`<br>as it is | As now. | **Auralynx †:** My ear tufts can hear your plans. | **Auralynx †:** Lông tai mình nghe được hết kế của bạn. |
-| `last-of-seven`<br>**changed** | As now. Two claps of thunder, not together.<br>_Was: Theirs is the last note of seven. Listen._<br>_Why: The script's two claps were only a sound. Now the player knows what to fix: not one twin, the timing._ | **Auralynx:** Listen to the thunder. Two claps. Never at the same time.<br>**Auralynx:** Theirs is the last of the seven notes. It takes both of them to ring it. | **Auralynx:** Nghe tiếng sấm đi. Hai tiếng. Hổng bao giờ cùng lúc.<br>**Auralynx:** Nốt của tụi nó là nốt cuối trong bảy. Phải cả hai mới ngân được. |
+| `last-of-seven`<br>**changed** | As now. Two claps of thunder, not together.<br>_Was: Theirs is the last note of seven. Listen._<br>_Why: The script's two claps were only a sound. Now the player knows what to fix: not one twin, the timing._ | **Auralynx:** Listen to the thunder. Two claps. Never at the same time.<br>**Auralynx:** Theirs is the last of the seven notes. It only rings when they ring together. | **Auralynx:** Nghe tiếng sấm đi. Hai tiếng. Hổng bao giờ cùng lúc.<br>**Auralynx:** Nốt của tụi nó là nốt cuối trong bảy. Phải ngân cùng lúc mới ra nốt. |
 | `missing-word`<br>**NEW** | Closer. Auralynx opens one eye.<br>_Was: Still a sentence missing its last word._<br>_Why: The big question gets asked aloud, and stays open. The finale answers it._ | **Auralynx:** And even then, the Hum's a sentence missing its last word.<br>**Voltkit:** So what's the word?!<br>**Auralynx:** …I was hoping you'd know. | **Auralynx:** Mà có ngân đi nữa, Tiếng Ngân vẫn như một câu thiếu chữ cuối.<br>**Voltkit:** Vậy chữ đó là chữ gì?!<br>**Auralynx:** …Mình đang mong bạn biết á. |
 | `to-the-tram`<br>**NEW** | The Switchyard, the dead tram line behind them, its wire hanging.<br>_Why: The reason for stage 4: the depot roof, beside Coilemur, against Echoes of Auralynx and Tidefin._ | **Auralynx:** The tram goes almost all the way to the Ring. If it runs.<br>**Coilemur:** Its pole came off the wire. We can put it back, up on the depot roof.<br>**Auralynx:** Two Echoes are sitting up there. One of them's mine. Sorry. | **Auralynx:** Tàu điện chạy gần tới Vòng Dẫn Điện luôn. Nếu nó chạy.<br>**Coilemur:** Cần điện của nó sút khỏi dây. Lên nóc nhà ga gắn lại là được.<br>**Auralynx:** Trên đó có hai Echo ngồi. Một con là của mình. Xin lỗi nha. |
 
@@ -114,8 +114,8 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 | Page | Picture | English | Tiếng Việt |
 | --- | --- | --- | --- |
 | `end-of-the-line`<br>**NEW** | The Magnet Yard: carts on carts, buckets on posts.<br>_Why: Where we are and why we must cross it._ | **Old Ampere:** End of the line! The Ring's just past the Magnet Yard.<br>**Old Ampere:** Careful. Everything metal in there is stuck to everything else.<br>**Voltkit:** I know the feeling. | **Lão Ampere:** Tới trạm cuối! Qua khỏi Bãi Nam Châm là tới Vòng Dẫn Điện.<br>**Lão Ampere:** Cẩn thận. Trong đó cái gì bằng sắt cũng dính vô nhau hết.<br>**Voltkit:** Cảm giác đó mình hiểu lắm. |
-| `captain`<br>**NEW** | An Echo Captain of Coilemur at the far gate, big, a + and a − turning over its paws.<br>_Why: The reason for stage 5 and its rule, one bubble per idea._ | **Coilemur:** That Echo has my tail. And the Twins' trick.<br>**Coilemur:** It marks you plus or minus. Opposites are safe together.<br>**Coilemur:** And same signs push each other away. …Uh-oh. | **Coilemur:** Con Echo đó có cái đuôi của mình. Với chiêu của cặp Song Sinh.<br>**Coilemur:** Nó đánh dấu dương hay âm. Khác dấu thì đứng chung mới an toàn.<br>**Coilemur:** Còn trùng dấu là đẩy nhau ra. …Ơ kìa. |
-| `sproing`<br>**NEW** | A + lights over Coilemur and a + over Voltkit. SPROING: Voltkit flies off the tail.<br>_Why: Shows how it gets free, and why this fight is beside Voltkit. SPROING is in the script (section 8)._ | **Voltkit:** I'M FREE! Come on, you and me! Before it wears off! | **Voltkit:** TỰ DO RỒI! Đi, bạn với mình! Lẹ, kẻo hết tác dụng! |
+| `captain`<br>**NEW** | An Echo Captain of Coilemur at the far gate, big. In the yard before it, the marks at work: a + bucket and a − bucket snap together and sit in one calm ring of light; two + buckets skid apart.<br>_Why: The reason for stage 5. The rule itself is in the picture, not in words._ | **Coilemur:** That Echo has my tail. And the Twins' trick.<br>**Coilemur:** It marks everyone plus or minus. …Voltkit? We match. | **Coilemur:** Con Echo đó có cái đuôi của mình. Với chiêu của cặp Song Sinh.<br>**Coilemur:** Nó đánh dấu mọi người, dương hoặc âm. …Voltkit? Tụi mình trùng dấu. |
+| `sproing`<br>**NEW** | A + lights over Coilemur and a + over Voltkit. SPROING: Voltkit flies off the tail and lands by you, a − over your head: one calm ring round you both.<br>_Why: Shows how it gets free, and why this fight is beside Voltkit. SPROING is in the script (section 8)._ | **Voltkit:** I'M FREE! Come on, you and me! Before it wears off! | **Voltkit:** TỰ DO RỒI! Đi, bạn với mình! Lẹ, kẻo hết tác dụng! |
 
 ## 6. band · before the side stage · Sound Check / Thử Âm Thanh
 
@@ -168,7 +168,7 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 | Page | Picture | English | Tiếng Việt |
 | --- | --- | --- | --- |
 | `a-beat`<br>**changed** | As now, the thrown lever on the left.<br>_Was: Together, or not at all. / That's what they need. Not a winner. A beat._<br>_Why: Says who, and links your fight to their trouble. True whether or not you earned the star._ | **Coilemur:** We only got through because we moved together.<br>**Coilemur:** The Twins don't need one of them to win. They need a beat to share. | **Coilemur:** Tụi mình qua được là nhờ đánh ăn ý với nhau đó.<br>**Coilemur:** Hai đứa nó đâu cần ai thắng. Tụi nó cần chung một nhịp. |
-| `plan`<br>**NEW** | Closer. Voltkit works it out loud.<br>_Why: The plan for the Keepers' phase, before the player is in it._ | **Voltkit:** So we bump both of them at the exact same moment?<br>**Coilemur:** And they'll finally ring together. I hope. | **Voltkit:** Vậy là mình đụng hai đứa cùng một lúc luôn hả?<br>**Coilemur:** Rồi tụi nó sẽ ngân chung được. Hy vọng vậy. |
+| `plan`<br>**NEW** | Closer. Voltkit works it out loud.<br>_Why: The plan for the Keepers' phase, before the player is in it._ | **Voltkit:** So we tussle them both, on the very same beat?<br>**Coilemur:** And they'll finally ring together. I hope. | **Voltkit:** Vậy là tụi mình giao lưu với cả hai, đúng cùng một nhịp hả?<br>**Coilemur:** Rồi tụi nó sẽ ngân chung được. Hy vọng vậy. |
 | `the-climb`<br>**NEW** | The stair lights up, step by step. At the top the sky shouts; glowing shapes tumble down.<br>_Why: The reason for stage 7: waves on the way up._ | **Coilemur:** Every time they shout, more Echoes fall off the Ring.<br>**Voltkit:** Then we climb between shouts. Go, go, go! | **Coilemur:** Tụi nó quát một tiếng là Echo rớt xuống thêm một mớ.<br>**Voltkit:** Vậy leo lúc tụi nó lấy hơi! Đi, đi, đi! |
 
 ## 10. ring · after stage 7, before the Keepers · We Know / Biết Rồi
@@ -185,19 +185,14 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 | `visitors`<br>**changed** | As now.<br>_Was: …Haaah. Tell Fizz._<br>_Why: A whole thought._ | **Fizz:** Visitors! Tell Crackle it's off-key!<br>**Crackle:** …Haaah. Tell Fizz it's Fizz. | **Fizz:** Có khách! Nói giùm Crackle là nó lệch tông đi!<br>**Crackle:** …Haizz. Nói giùm Fizz là tại Fizz đi. |
 | `why-not-let-go`<br>**NEW** | The ribbon between them, taut, fraying.<br>_Why: Their fear, in their own voices._ | **Coilemur:** You're both so tired. Why not let go for a second?<br>**Fizz:** And lose our note?! Crackle can let go first!<br>**Crackle:** …You let go first. | **Coilemur:** Hai bạn mệt lả rồi kìa. Sao hổng buông ra một chút?<br>**Fizz:** Rồi mất luôn nốt của bọn ta hả?! Crackle buông trước đi!<br>**Crackle:** …Fizz buông trước đi. |
 | `we-know`<br>as it is | As now. | **Coilemur:** If either of you lets go, it snaps.<br>**Fizz and Crackle:** WE KNOW. | **Coilemur:** Một trong hai buông ra là nó đứt đó.<br>**Fizz và Crackle:** BIẾT RỒI. |
-| `tussle-first`<br>**NEW** | Low, from behind the three of you. The Twins, huge, turn to face you, still pulling.<br>_Why: The reason for the fight in this world's own rule, and the roles of the last phase._ | **Coilemur:** Talking won't do it. We tussle. That's how you hear someone's note.<br>**Coilemur:** You take Fizz. I've got Crackle.<br>**Voltkit:** And I'll count! …It's all I can do from here. | **Coilemur:** Nói hổng xong đâu. Phải vờn thôi. Có vờn mới nghe được nốt của nhau.<br>**Coilemur:** Bạn lo Fizz. Crackle để mình.<br>**Voltkit:** Còn mình đếm nhịp! …Dính vầy làm được có nhiêu đó. |
+| `tussle-first`<br>**NEW** | Low, from behind the three of you. The Twins, huge, turn to face you, still pulling.<br>_Why: The reason for the fight in this world's own rule, and the roles of the last phase._ | **Coilemur:** Talking won't do it. We tussle. That's how you hear someone's note.<br>**Coilemur:** You take Fizz. I've got Crackle.<br>**Voltkit:** And I'll count! …It's all I can do from here. | **Coilemur:** Nói không ăn thua. Phải giao lưu một trận mới nghe được nốt của nhau.<br>**Coilemur:** Bạn lo Fizz. Crackle để mình.<br>**Voltkit:** Còn mình đếm nhịp! …Dính vầy làm được có nhiêu đó. |
 
 ## 11. answer · after the Keepers · The Next Note / Nốt Kế Tiếp
 
 **What the pages don't tell now:**
 
 - The Twins stop fighting between two pages. What changed is not told, and their fear (the other one is off-key) is never answered.
-- "Off." is one word on its own; what "keeps answering us" means is the clue of the whole chapter.
 - Why Voltkit is free, and why the town lit up, are guesses.
-- "This wasn't it": what wasn't? Nobody names what they heard as the wrong note.
-- "It told you where": what told whom where what? This is the turn into the finale.
-- At the stair eleven friends appear and no page says why. Pyranda's promise and Mystowl's silence (questions M6 and M4) can't be seen.
-- "Fast. …All of us." is a riddle.
 
 | Page | Picture | English | Tiếng Việt |
 | --- | --- | --- | --- |
@@ -209,6 +204,19 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 | `play-catch`<br>**NEW** | Clear night over the Ring: Fizz throws a ball of lightning, Crackle catches it without looking.<br>_Why: Pays back Superpup's memory: a goodbye to the storm that needs no speech._ | **Fizz:** Crackle! CATCH!<br>**Crackle:** …Got it. …I missed this. | **Fizz:** Crackle! CHỤP NÈ!<br>**Crackle:** …Chụp được rồi. …Ta nhớ trò này ghê. |
 | `town-lit`<br>**changed** | The town from above, all lit; the tram runs, the band plays. (First half of today's "note" page.)<br>_Was: (on the same page as TI~)_<br>_Why: The town's thanks and the last note each get their own page._ | **Caption:** Both halves of town lit up at once. The socks may take longer. | **Chú thích:** Cả hai nửa phố sáng đèn một lượt. Đống vớ thì còn lâu. |
 | `a-pair`<br>**NEW** | The street, bright. Auntie Rinse holds out two socks, one yellow, one blue.<br>_Why: The chapter's idea in a sock joke. The town says thank you and goodbye._ | **Auntie Rinse:** For you, hon. One plus, one minus. That's how a pair works.<br>**Auntie Rinse:** They don't have to match. They have to hold. | **Dì Rinse:** Tặng cưng nè. Một dương, một âm. Vậy mới ra một đôi.<br>**Dì Rinse:** Hổng cần giống nhau. Dính được với nhau là được. |
+
+## 12. last-note · right after it (new comic) · The Last Note / Nốt Cuối
+
+**What the pages don't tell now:**
+
+- "Off." is one word on its own; what "keeps answering us" means is the clue of the whole chapter.
+- "This wasn't it": what wasn't? Nobody names what they heard as the wrong note.
+- "It told you where": what told whom where what? This is the turn into the finale.
+- At the stair eleven friends appear and no page says why. Pyranda's promise and Mystowl's silence (questions M6 and M4) can't be seen.
+- "Fast. …All of us." is a riddle.
+
+| Page | Picture | English | Tiếng Việt |
+| --- | --- | --- | --- |
 | `answering`<br>**changed** | As now, but after the party: Fizz without its shout.<br>_Was: We're the last note, and something keeps answering us. / Off._<br>_Why: The clue, whole. It also explains why they fought at all: the hidden note caused this chapter too._ | **Fizz:** One more thing. We're the last note. Nothing should come after us.<br>**Fizz:** But every time we ring, something answers. Off-key.<br>**Crackle:** …I thought it was Fizz.<br>**Fizz:** And I thought it was Crackle! | **Fizz:** Còn chuyện này. Bọn ta là nốt cuối. Đâu có gì ngân sau bọn ta nữa.<br>**Fizz:** Mà lần nào bọn ta ngân cũng có gì đó đáp lại. Lệch tông.<br>**Crackle:** …Ta tưởng là Fizz.<br>**Fizz:** Còn ta tưởng là Crackle! |
 | `listen-now`<br>**NEW** | Both Twins side by side over the Ring. Everyone below looks up.<br>_Why: Why they ring now._ | **Crackle:** …Listen. We'll show you. | **Crackle:** …Nghe nè. Bọn ta cho ngươi coi. |
 | `note`<br>**changed** | The Ring and the sky. TI~ (SI~) rings and holds, then the small "…". No caption. (Second half of today's page.)<br>_Was: (with the town's caption)_<br>_Why: No one remarks on the note, as the script asks._ | (no words) | (no words) |
@@ -233,12 +241,14 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 - **Mystowl:** still says nothing.
 - **The black page with the hum:** untouched, as the owner approved it.
 
-## For the lead to decide
+## Decided by the lead (22 Dec)
 
-1. **Split the last comic in two?** It grows from 13 pages to 22, and Skip would skip all of it. I suggest ending one comic at `a-pair` (the Twins and the town are well) and starting another at `answering` (the clue and the cliffhanger). Both play after the Keepers, one after the other.
-2. **"Previously" in every chapter?** Two pages: first what the Hum and the hunt are, then what happened last time. Better if every chapter does it the same way.
-3. **`secret` (comic 4):** Tidefin asks whether anyone knows where the wrong note hides, and you dodge. New, not in the script. The finale's "I was wrong" gains from it.
-4. **`answering` (comic 11):** that the hidden note caused the Twins' quarrel is my reading of the script, which says only that each is sure the other is off-key. Account 2 should check it against the finale.
+1. **The last comic is split in two** after `a-pair`: the happy ending, then the clue and the cliffhanger.
+2. **Two "Previously" pages** in every chapter from 2 on, with page 1 here as the model.
+3. **`secret` stays** (comic 4). Account 2 checks it against the finale's "I was wrong".
+4. **`answering` is open** (comic 12): that the hidden note caused the Twins' quarrel is my reading of the script. Account 2 checks it against the finale.
+
+**One verb for one act:** to "tussle" is to fight someone and hear their note, as chapter 1 explains it. "Ring" is only what a Keeper's note does. Nobody "bumps" anybody in this chapter.
 
 ## What it needs
 
@@ -246,6 +256,6 @@ Every page is here, in play order, so the whole chapter can be read straight thr
 - **Characters:** Old Ampere and Superpup, both from looks the Shop already sells.
 - **Things:** a ball of lightning, and a pair of socks.
 - **Sounds:** SPROING, the doubled guitar chord, the clean chord, the ball of lightning thrown and caught. CC0, in a listening file for the owner first, as before.
-- **Words:** Spanish, Simplified Chinese, Japanese and Korean, once the English and Vietnamese are settled.
+- **Words:** all five other languages, retold from the agreed English by their own session.
 - **The script and the Notebook's "Clues" page:** both quote the old clue line, so they change with it.
-- **Two new places for a comic:** before stage 5 and after the side stage. The player already allows both.
+- **Three new comics:** before stage 5, after the side stage, and the second one after the Keepers. The player already allows them.
