@@ -86,10 +86,13 @@ function driftdockAtDusk(c: Ctx) {
     evening(s);
   });
   for (const house of DRIFTDOCK) {
-    const { windows, lamp } = lightsOf(house);
+    const { windows, lamp, hem } = lightsOf(house);
     for (const { x, y, s } of windows) {
       // The panes themselves warm up, their bars still dark against them.
       c.save();
+      c.beginPath();
+      c.rect(x - s, hem, s * 2, s * 2);
+      c.clip();
       c.globalCompositeOperation = "screen";
       for (const [i, j] of [
         [0, 0],

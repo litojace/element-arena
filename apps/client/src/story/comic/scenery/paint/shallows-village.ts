@@ -337,6 +337,9 @@ function stoop(
   }
 }
 
+/** The awning on a wall `wall` tall: its size, its cloth, its scalloped hem. */
+const AWNING = { size: 0.42, cloth: 0.56, hem: 0.16, under: 6 } as const;
+
 /** A striped cloth awning with a scalloped hem over the bakery's front. */
 function awning(
   c: Ctx,
@@ -347,7 +350,7 @@ function awning(
   col: RGB,
 ) {
   const n = 11,
-    drop = s * 0.56;
+    drop = s * AWNING.cloth;
   const at = (u: number, v: number): Pt => [
     x0 + (x1 - x0) * u + (u - 0.5) * v * s * 0.3,
     y + v * drop,
@@ -374,13 +377,13 @@ function awning(
     c.lineTo(dx, dy);
     c.quadraticCurveTo(
       (dx + ex) / 2 + s * 0.05,
-      dy + s * 0.16,
+      dy + s * AWNING.hem,
       (dx + ex) / 2,
-      dy + s * 0.16,
+      dy + s * AWNING.hem,
     );
-    c.quadraticCurveTo((dx + ex) / 2 - s * 0.05, ey + s * 0.16, ex, ey);
+    c.quadraticCurveTo((dx + ex) / 2 - s * 0.05, ey + s * AWNING.hem, ex, ey);
     c.closePath();
-    const g = c.createLinearGradient(0, ay, 0, dy + s * 0.16);
+    const g = c.createLinearGradient(0, ay, 0, dy + s * AWNING.hem);
     g.addColorStop(0, css(tone(base, 0.18)));
     g.addColorStop(0.75, css(base));
     g.addColorStop(1, css(tone(base, -0.2)));
@@ -485,6 +488,10 @@ export function lightsOf(o: House) {
   const w = o.x1 - o.x0,
     wall = o.floor - o.eave;
   return {
+    /** Where an awning's hem ends: it hides the windows' tops above it. */
+    hem: o.awning
+      ? o.eave + AWNING.under + wall * AWNING.size * (AWNING.cloth + AWNING.hem)
+      : o.eave,
     windows: (o.windows ?? []).map((u) => ({
       x: o.x0 + w * u,
       y: o.eave + wall * 0.45,
@@ -652,8 +659,8 @@ export function stiltHouse(c: Ctx, o: House) {
       c,
       x0 + w * 0.03,
       x0 + w * 0.72,
-      eave + 6,
-      wall * 0.42,
+      eave + AWNING.under,
+      wall * AWNING.size,
       SHALLOWS.paintCoral,
     );
   // The roof: the slope we face, over the eave; then the verge board.

@@ -29,8 +29,9 @@ import {
 } from "./brush";
 import { LANTERN_SIZE, gardenShore, lanternGlow } from "./shallows-garden";
 import { onLayer, relight } from "./shallows-light";
+import { mossed } from "./shallows-moss";
 import { SHALLOWS } from "./shallows-palette";
-import { flight, masonry, mossed, treadsOf } from "./shallows-steps";
+import { flight, masonry, treadsOf } from "./shallows-steps";
 import { barnacle } from "./shallows-wood";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 

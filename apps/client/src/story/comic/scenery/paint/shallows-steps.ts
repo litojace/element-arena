@@ -15,26 +15,13 @@ import {
   tone,
   trace,
   type Ctx,
-  type RGB,
 } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
+import { mossed } from "./shallows-moss";
 import { weedClump } from "./shallows-flats";
 import { barnacle } from "./shallows-wood";
 
 type Pts = readonly (readonly [number, number])[];
-
-/** `col` with moss grown over it in the hollows, gone to nothing at its edge. */
-export function mossed(
-  col: RGB,
-  x: number,
-  y: number,
-  seed: number,
-  most: number,
-) {
-  const grown =
-    fbm(x, y, seed, 4) + (fbm(x * 9, y * 6, seed + 1, 2) - 0.5) * 0.22;
-  return mix(col, SHALLOWS.moss, clamp01((grown - 0.55) * 5) * most);
-}
 
 /**
  * A face of cut stone: blocks `block` wide with mortar between, moss where

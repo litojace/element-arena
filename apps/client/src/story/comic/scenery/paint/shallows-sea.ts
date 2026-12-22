@@ -23,6 +23,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { mossed } from "./shallows-moss";
 import { SHALLOWS } from "./shallows-palette";
 import type { Pts } from "./shallows-wood";
 
@@ -234,6 +235,8 @@ export function reefRock(
  * its crown, the pearl set in its brow. `s` is half the head's width.
  */
 export function idol(c: Ctx, x: number, y: number, s: number, far: number) {
+  // Close up its moss has soft edges; from the shore, a patch is a few dots.
+  const near = s > 100;
   const stone = (pts: Pts, light: number, seed: number) => {
     trace(c, pts);
     c.fillStyle = css(far$(SHALLOWS.ruin, far));
@@ -252,7 +255,8 @@ export function idol(c: Ctx, x: number, y: number, s: number, far: number) {
           SHALLOWS.ruin,
           light + (fbm(tx / 9, ty / 6, seed, 3) - 0.5) * 0.5,
         );
-        if (fbm(tx / 18, ty / 9, seed + 3, 2) > 0.6)
+        if (near) col = mossed(col, tx / 40, ty / 24, seed + 3, 0.5);
+        else if (fbm(tx / 18, ty / 9, seed + 3, 2) > 0.6)
           col = mix(col, SHALLOWS.moss, 0.4);
         return opaque(far$(col, far));
       },
@@ -352,8 +356,14 @@ export function idol(c: Ctx, x: number, y: number, s: number, far: number) {
       SHALLOWS.ruin,
       lit + (fbm(tx / 8, ty / 7, 71, 3) - 0.5) * 0.36,
     );
-    if (v < -0.55 + (fbm(tx / 12, 0, 72, 2) - 0.5) * 0.8)
-      col = mix(col, SHALLOWS.moss, 0.55);
+    const cap = -0.55 + (fbm(tx / (near ? 30 : 12), 0, 72, 2) - 0.5) * 0.8 - v;
+    if (near)
+      col = mix(
+        col,
+        SHALLOWS.moss,
+        clamp01(cap * 5 + fbm(tx / 7, ty / 6, 73, 3) - 0.3) * 0.55,
+      );
+    else if (cap > 0) col = mix(col, SHALLOWS.moss, 0.55);
     if (v > 0.6) col = mix(col, SHALLOWS.weed, 0.35);
     return opaque(far$(col, far));
   });
