@@ -16,6 +16,7 @@ the game's build, its precache or its CI build, and the game never loads it.
 apps/site/
   index.html          the page (all copy lives here)
   site.css            styles: Poster, the game's look (ink, element colours, Anton, Archivo)
+  device.js           names the device in the head: which way into the game leads
   site.js             the pause switch, skin loops, pickers, champion panel, transitions
   fonts/              the game's own woff2 files (OFL licences beside them):
                       Anton and Archivo, for every page here
@@ -1027,6 +1028,12 @@ from the build machine, so this is from what they are known to do):
   the panel, and `#champion-<id>` links that open it directly.
 - League skins strip: thumbnails that swap the big art. Here: four featured
   skins (rarest first) plus the Wardrobe count.
+- The App Store in the first screen and the bar (22 Dec 2026). The games'
+  sites were blocked from the build machine again (Supercell, HoYoverse,
+  Riot, Pokémon UNITE, Among Us, Stumble Guys, Call of Duty: Mobile), so
+  no layout was checked first-hand. A player guide says Genshin Impact's
+  site has a QR code to its app, and landing-page guides keep the store
+  badges in the hero and a download button in the header.
 - Sticky header with the Play button; Play repeated in the hero, the panel
   and the apps section.
 - Game sites lean on motion more than any other kind (Muffin Group's
@@ -1187,30 +1194,62 @@ the TestFlight beta (2 to 21 Dec 2026):
   the count leave with the page) and a second later moves on to the App
   Store, with the button as a fallback. Out of search (`noindex`) and out
   of the sitemap.
-- **The hero**, on an iPhone or iPad only (`site.js`, `data-ios` /
-  `data-not-ios`): "Get the app" (to /iphone/) in place of Champions.
-  Other devices see the page as before (Android: below).
+- **The App Store leads the first screen** (owner, 22 Dec 2026: "t muốn link
+  tải game từ app store được đưa lên hàng đầu như những website của game nổi
+  tiếng"). Apple's badge is in the hero on every device, in each language.
+  What goes round it depends on the device, which `device.js` names in the
+  head (`html[data-device]`: `ios`, `android` or `computer`) before anything
+  is drawn, so no button swaps in front of the reader; `site.css` ("Each
+  device's own way in") shows `data-ios`, `data-android` and their
+  `data-not-…` parts:
+
+  | Device         | Top bar          | Hero, in order                                       | Mobile section                                |
+  | -------------- | ---------------- | ---------------------------------------------------- | --------------------------------------------- |
+  | iPhone, iPad   | gold Get the app | badge, Play in your browser                          | gold Get the app, Play in your browser        |
+  | Android        | gold Play now    | gold Play now, badge, Android app (the Chrome steps) | gold Play in your browser, Install on Android |
+  | Computer, rest | gold Play now    | gold Play now, badge, the QR code where it fits      | gold Play in your browser                     |
+
+  The hero's Champions button went: the bar has the link and the roster is
+  the next thing down. All the ways in share one height (`--way-h`: 56 px on
+  an iPhone, 52 px elsewhere, 46 px on a phone held sideways, 44 px under
+  360 px wide). On a short window the title and the wordmark shrink with its
+  height, so the ways in stay in the first screen.
+
+- **The QR code** (`img/app-qr.svg`, written by `tools/app-qr.ts` with the
+  game's own encoder, no outside service) stands beside Play now and the
+  badge on a computer at least 1000 px wide and 760 px tall, exactly as tall
+  as the two, for the phone in the reader's hand. It opens
+  `/iphone/?utm_source=qr`. `website.spec.ts` reads it off the drawn page
+  with jsQR at 1x and 2x.
+- **Counting:** the badge and Get the app go straight to the App Store (one
+  tap, no page between). `visit.js` counts that tap as a visit to `/iphone/`
+  from this site, what the stats page counted when those buttons went
+  through that page, so its line ("To the App Store") carries on: source
+  "This site's other pages" for the buttons, `qr` for the code, and the
+  sharing link's own sources as before. Nothing new is sent or kept. It
+  counts taps, not installs: App Store Connect has those.
 - **Mobile:** "The app is out!" and the iPhone card, with the game's own app
-  icon and Apple's official App Store badge, which links to the listing. The
-  Get the app button beside Play went when the badge came: one way in is
-  enough. The
-  phone beside it shows the duel, then a raid, the Plaza and a 2v2 in turn
+  icon and the listing as a link in words: Apple allows one badge to a
+  layout, and the hero has it. The phone beside it shows the duel, then a raid, the Plaza and a 2v2 in turn
   (four seconds each, opacity only, still when motion is paused;
   `make-images.py` copies them from `docs/readme`, so retaking the README
   pictures and running it again keeps them current).
 - **Safari's own banner** (Apple's Smart App Banner, the
   `apple-itunes-app` meta tag) is on the home page in every language. The
   game doesn't have it: it has its own offer, and two at once would be one
-  too many.
+  too many. Here it stays above our badge (22 Dec 2026): it is the only one
+  that says Open to someone who has the app, a reader who closes it keeps it
+  closed, and it shows in Safari only, so the badge is still needed everywhere else (Chrome on an iPhone, an app's own browser). Not checked on a real iPhone: how much of a sideways phone's first screen it takes.
 - **Apple's rules** (developer.apple.com/app-store/marketing/guidelines,
   read 21 Dec 2026):
   - no Apple logo of our own anywhere (site, Instagram, game);
   - the "Download on the App Store" badge only as Apple's own artwork,
     unchanged, one to a layout, at least 40 px tall, with a quarter of its
-    height clear on every side. Ours are `apps/site/badges/`, one a
+    height clear on every side, and never the dominant artwork. So the page
+    shows one, in the hero (read again 22 Dec 2026). Ours are `apps/site/badges/`, one a
     language, from the owner's download of 21 Dec 2026 (Spanish is Apple's
     Latin American one). `site.test.ts` holds each file to its checksum;
-    `site-i18n.ts` puts in each page's own. They show 44 px tall, sized by
+    `site-i18n.ts` puts in each page's own. They are sized by
     height because their widths differ (`website.spec.ts`);
   - a credit line, once on the site, for the Apple marks it uses: at the foot
     of the home page, in English in every language (`APPLE_CREDIT`,
@@ -1233,10 +1272,9 @@ isn't live):
 - **Mobile:** the second card, "Get it in Chrome" (`#android-install`),
   with the game's own app icon, gives the two steps: open the game in
   Chrome, tap the three-dot menu, then Install app. On every device.
-- **On an Android phone only** (`site.js`, `data-android` /
-  `data-not-android`): the hero's "Android app" in place of Champions, and
-  Mobile's "Install on Android" beside Play in your browser, both to
-  that card. iPhone, iPad and desktop see the page as before.
+- **On an Android phone only** (`device.js`, `data-android`): the hero's
+  "Android app" after Play now and the badge, and Mobile's "Install on
+  Android" beside Play in your browser, both to that card.
 - Two cards share a row down to a phone held sideways (844 px), so each
   sticker and each card's name fits one line there in every language
   (`website.spec.ts` checks all six): the names are smaller on that screen,
@@ -1246,11 +1284,12 @@ isn't live):
 
 ## When the apps reach the stores
 
-The iPhone app is there, with Apple's official badge on its card ("The
+The iPhone app is there, with Apple's official badge in the hero ("The
 iPhone and iPad app", above).
 Replace the Android card (Install from Chrome) with the Google Play badge
-when that listing is live (Google allows its badge only then), and point
-the hero's Android button at it.
+when that listing is live (Google allows its badge only then), and put it
+in the hero after Apple's (Apple's comes first in a line of badges) in place
+of the Android button.
 
 ## Progress (keep current)
 
