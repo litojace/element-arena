@@ -12,7 +12,7 @@ export const HEAD_VIEWS: View[] = [0, 38, 82, 135, 180].map((deg, i) =>
 /** From a hip to the floor. */
 export const LEG = 46;
 export const JOINTS = {
-  body: vec(0, 62, -10),
+  body: vec(0, 58, -12),
   head: vec(0, 126, 58),
   FL: vec(37, LEG, 40),
   FR: vec(-37, LEG, 40),
