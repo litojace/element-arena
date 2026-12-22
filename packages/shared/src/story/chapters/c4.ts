@@ -60,7 +60,12 @@ export const CHAPTER_4: StoryChapter = {
       place: { court: "shifting-ruins" },
       foes: [
         { champion: "astrabun", level: "easy", encore: "normal", echo: true },
-        { champion: "auralynx", level: "easy", echo: true },
+        {
+          champion: "auralynx",
+          level: "easy",
+          encoreHealth: 0.75,
+          echo: true,
+        },
       ],
       allies: ["mystowl"],
       rounds: 2,

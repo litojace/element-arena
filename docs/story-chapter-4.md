@@ -52,7 +52,7 @@ bot and as Hard in the Encore (22 Dec 2026):
 | Stage | Easy      | Normal    | Human-like | Hard, Encore |
 | ----- | --------- | --------- | ---------- | ------------ |
 | T1    | 56% (3%)  | 96% (8%)  | 100% (36%) | 53% (3%)     |
-| T2    | 92% (13%) | 96% (18%) | 100% (64%) | 8% (8%)      |
+| T2    | 92% (13%) | 96% (18%) | 100% (64%) | 61% (33%)    |
 | T4    | 72% (8%)  | 90% (10%) | 100% (11%) | 81% (8%)     |
 | T5    | 46% (17%) | 57% (25%) | 100% (92%) | 25% (6%)     |
 | T6    | 76% (0%)  | 100% (0%) | 100% (0%)  | 56% (0%)     |
@@ -62,12 +62,21 @@ bot and as Hard in the Encore (22 Dec 2026):
 T6's third star is to win without an ultimate, which bots never try: their 0%
 says nothing about it. T7's bots never guard the mortar.
 
-T2's Encore, 72 games each, is steep only while both Echoes are Hard. With
-Auralynx's Echo at Hard and Astrabun's at Normal a Hard bot wins 36% (third
-star 32%) and the human-like bot 36%; the other way round 42% and 29%. Both at
-Normal, 94%. The row takes the first of these (`encore: "normal"` on Astrabun).
-That is above the 20 to 25% an Encore aims at, on purpose: of bot levels, there
-is nothing between this and both at Hard (8%, the human-like bot none of 36).
+T2's Encore has Auralynx's Echo at Hard with x0.75 health and Astrabun's at Normal
+(`encore`, `encoreHealth`), since bot levels alone leave a gap: both at Hard the
+human-like bot won none of 36, Auralynx's alone at Hard with full health 34%,
+both at Normal a Hard bot 94%. Each row below is one health for Auralynx:
+
+| Health | Human-like   | Hard       | Normal     | Easy       |
+| ------ | ------------ | ---------- | ---------- | ---------- |
+| x0.7   | 64% of 1,152 | 69% of 360 | 18% of 216 | 8% of 216  |
+| x0.75  | 61% of 1,152 | 61% of 432 | 10% of 216 | 10% of 216 |
+| x0.8   | 52% of 432   | 60% of 216 | 13% of 216 | 8% of 216  |
+
+A win takes about 45 s, 98 s at most. The hardest single hit is 28% of a full
+bar (43 of a Pangrove's 153), counted whole. A whole bar went within one second
+in 7 of 720 fights at x0.75, when both ultimates land together. Some champions
+find it harder: Pangrove won 1 of 20 in the human-like bot's hands.
 
 T8, the Keeper: on the trail (x2.6 health) Easy, Normal and the human-like bot
 won 36 of 36 each, in 165, 157 and 131 s, nearly always with all three stars:
