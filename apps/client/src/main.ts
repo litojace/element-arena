@@ -634,6 +634,10 @@ socket.on("connect", () => {
 const battleChat = mountBattleChat({
   send: (said) => request("chat-send", { channel: "room", ...said }),
   stickers: stickersAtHand,
+  overHead: (fighter, sticker) => {
+    if (sticker) scene?.stickers.show(fighter, sticker);
+    else scene?.stickers.drop(fighter);
+  },
   ping: (kind) => void request("raid-ping", { kind }),
   pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });

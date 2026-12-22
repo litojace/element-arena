@@ -1,6 +1,6 @@
 /* Comic stickers (docs/story-stickers.md): die-cut pictures with a cream rim
    of their own, so none sits on a white bubble. In the battle's quick chat, the
-   chat drawer's tray, the Plaza's wheel, over a nameplate, in the feed, and
+   chat drawer's tray, the Plaza's wheel, in the feed, and
    a chapter's pack as a prize. Cream is what is chosen (the picks). */
 :root[data-ui="poster"] .sticker {
   display: block;
@@ -12,7 +12,16 @@
   pointer-events: none;
 }
 
-/* ── the battle: a row of their own over the calls ── */
+/* ── the battle: the menu's first row, over the calls (three rows, as
+   without stickers: battle-chat.ts), in four equal columns ── */
+:root[data-ui="poster"] .battle-chat-grid.has-stickers {
+  grid-template-columns: repeat(4, 1fr);
+}
+:root[data-ui="poster"]
+  .battle-chat-grid.has-stickers:not(.is-watching)
+  button.is-mute {
+  grid-column: 3 / -1;
+}
 :root[data-ui="poster"] .battle-chat-stickers {
   grid-column: 1 / -1;
   display: grid;
@@ -67,14 +76,6 @@
   .sticker {
   width: 42px;
   height: 42px;
-}
-:root[data-ui="poster"] .battle-nameplate > .chat-bubble.is-sticker {
-  /* No bigger: a sticker must not hide a fighter who stands above. */
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
-  box-shadow: none;
 }
 :root[data-ui="poster"] .battle-chat-say .sticker {
   display: inline-block;

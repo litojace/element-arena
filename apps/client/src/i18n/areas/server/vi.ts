@@ -217,7 +217,7 @@ const lines: Lines<typeof server> = {
   "server.notes.fast": "Từ từ thôi nhạc trưởng ơi! Để nốt ngân chút đã.",
 
   "server.chat.nobody": "Ở đây chưa có ai để chat.",
-  "server.chat.sticker": "Bạn chưa có nhãn dán này.",
+  "server.chat.sticker": "Bạn chưa có sticker này.",
   "server.chat.mode": "Chọn tự do, nhanh hoặc tắt nha.",
   "server.chat.gone": "Tin nhắn đó mất rồi.",
   "server.chat.own": "Đó là tin nhắn của bạn mà.",

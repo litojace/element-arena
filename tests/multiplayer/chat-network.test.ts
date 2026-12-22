@@ -528,6 +528,17 @@ it("a sticker goes only from a player who owns it, as its own stand-in for older
   expect(
     await send(f.a.s, f.pal.account.id, { quick: "gg", sticker: "c1-hmph" }),
   ).toEqual({ ok: true, kept: true });
+  // A sticker is paced as an emote is: another straight away is refused,
+  // as an emote, and as a sticker after it.
+  for (const next of [
+    { quick: "cool", sticker: "c1-nap" },
+    { quick: "wave" },
+  ]) {
+    expect(await send(f.a.s, f.pal.account.id, next)).toEqual({
+      ok: false,
+      error: "Wait a moment.",
+    });
+  }
   await settle();
   expect(f.b.heard.map((l) => [l.quick, l.sticker])).toEqual([
     ["cool", "c1-hmph"],

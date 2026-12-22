@@ -96,6 +96,7 @@ import {
   setRaidControlSides,
   usingPad,
 } from "./battle-state";
+import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
 import {
   ARENA_BACKGROUND,
@@ -138,6 +139,7 @@ import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
 import { legendCast } from "./legend-fx";
+import { StickerPops } from "./sticker-pops";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
@@ -1241,6 +1243,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Where each fighter's nameplate was drawn last frame (the arrow keeps
    * off the followed fighter's). */
   private plates = new Map<string, PlateBox>();
+  /** Comic stickers over the fighters' heads. */
+  readonly stickers = new StickerPops(this);
   hydrateNextSnapshot() {
     this.needsHydration = true;
   }
@@ -2279,10 +2283,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const cue of raidCues) {
       audio.playRaid(cue);
       if (!reducedMotion && ["slam", "crash", "awaken", "fall"].includes(cue))
-        this.cameras.main.shake(
+        pushCamera(
+          this.cameras.main,
           cue === "awaken" ? 230 : 150,
           cue === "crash" ? 0.004 : 0.0025,
-          false,
+          { strong: true },
         );
     }
     this.rigs.forEach((rig) => rig.setVisible(false));
@@ -3622,6 +3627,15 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         above,
       });
     }
+    const css = this.scale.zoom;
+    this.stickers.step(
+      this.plates,
+      (px, py) => ({
+        x: (px / css - this.scale.width / 2) / view.zoomX + view.x,
+        y: (py / css - this.scale.height / 2) / view.zoomY + view.y,
+      }),
+      1 / (css * view.zoomX),
+    );
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);
