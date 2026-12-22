@@ -8,3 +8,7 @@ All drawn by the game itself, at `claude/story-chapter-7` `d039fd4a` unless a na
 - `ribbon-end-three-sizes.png`: the ribbon's end at Crackle (667x375, 844x390, desktop).
 - `magnets-now.png`: the yard's gate, as painted. `laundry-before-after.png`: the washing.
 - `pages/`: every page of the nine comics, Vietnamese and English, 667x375.
+
+## Working clips (`clips/`)
+
+Three comics as the game plays them, at 844×390, in Vietnamese and English, with their recorded sounds: `ch7.opening`, `ch7.ring`, `ch7.answer`. Filmed at `d039fd4a`, with today's square bubbles. They show the motion and the pictures; the final films wait for the manga bubbles.
