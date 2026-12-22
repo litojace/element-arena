@@ -47,7 +47,8 @@ export function standingCoil(
 ) {
   const half = 48 * k,
     front = 42 * k,
-    deep = 15 * k;
+    deep = 15 * k,
+    line = Math.min(2.4, 1 + k);
   plate(
     c,
     [
@@ -57,10 +58,10 @@ export function standingCoil(
       [x - half, y - front],
     ],
     COIL.steelLit,
-    { line: 2.2, brushed: "along", foot: 0.15 },
+    { line, brushed: "along", foot: 0.15 },
   );
   slab(c, x - half, y - front, half * 2, front, COIL.steel, {
-    line: 2.4,
+    line,
     brushed: "along",
     foot: 0.4,
   });
@@ -70,7 +71,7 @@ export function standingCoil(
     c.arc(x + side * half * 0.86, y - front + 7 * k, 1.9 * k, 0, Math.PI * 2);
     c.fillStyle = css(COIL.steelLit);
     c.fill();
-    ink(c, 1.4);
+    ink(c, line * 0.6);
   }
   const coil = teslaCoil(0, 0, seed);
   c.save();
@@ -277,31 +278,10 @@ export function switchLever(
 ) {
   const a = (thrown ? 1 : -1) * 0.5;
   const px = x,
-    py = y - s * 0.42;
+    py = y - s * 0.395;
   const tip: Pt = [px + Math.sin(a) * s * 0.72, py - Math.cos(a) * s * 0.72];
   const nx = Math.cos(a) * s * 0.035,
     ny = Math.sin(a) * s * 0.035;
-  plate(
-    c,
-    [
-      [px - nx * 1.3, py - ny * 1.3],
-      [tip[0] - nx, tip[1] - ny],
-      [tip[0] + nx, tip[1] + ny],
-      [px + nx * 1.3, py + ny * 1.3],
-    ],
-    COIL.copper,
-    { line: 2.4, brushed: "upright", foot: 0.2 },
-  );
-  form(
-    c,
-    (p) => {
-      p.beginPath();
-      p.arc(tip[0], tip[1], s * 0.075, 0, Math.PI * 2);
-    },
-    { x: tip[0] - s * 0.08, y: tip[1] - s * 0.08, w: s * 0.16, h: s * 0.16 },
-    COIL.copperLit,
-    { line: 2.4, grain: 0.2 },
-  );
   slab(c, x - s * 0.24, y - s * 0.5, s * 0.48, s * 0.5, COIL.steel, {
     r: s * 0.04,
     line: 2.6,
@@ -314,6 +294,27 @@ export function switchLever(
     line: 1.6,
     grain: 0,
   });
+  plate(
+    c,
+    [
+      [px - nx * 1.3, py - ny * 1.3],
+      [tip[0] - nx, tip[1] - ny],
+      [tip[0] + nx, tip[1] + ny],
+      [px + nx * 1.3, py + ny * 1.3],
+    ],
+    COIL.copper,
+    { line: 2.4, brushed: "upright", foot: 0.45 },
+  );
+  form(
+    c,
+    (p) => {
+      p.beginPath();
+      p.arc(tip[0], tip[1], s * 0.075, 0, Math.PI * 2);
+    },
+    { x: tip[0] - s * 0.08, y: tip[1] - s * 0.08, w: s * 0.16, h: s * 0.16 },
+    COIL.copperLit,
+    { line: 2.4, grain: 0.2 },
+  );
 }
 
 /** Black and yellow stripes, worn, across a box. */
@@ -447,7 +448,7 @@ export function ringFromAfar(
   }
   // Coils at the back corners, the back rail, the deck, then the front.
   const coil = (dx: number, dy: number, s: number, seed: number) =>
-    machine(c, teslaCoil(0, 0, seed), x + dx * w, y + dy, s * k);
+    standingCoil(c, x + dx * w, y + dy, s * k, seed);
   coil(-0.4, -d + 6 * k, 0.52, 3);
   coil(0.4, -d + 6 * k, 0.52, 9);
   copperBarrier(c, x - w * 0.42, y - d, w * 0.84, 20 * k, 6);
