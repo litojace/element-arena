@@ -32,6 +32,7 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
   name: "Cragmuff",
@@ -2620,6 +2621,8 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
+  rescue?: NobodyLeavesState;
   /** Inkpurr's phase: the one lantern (story/lantern.ts). */
   lantern?: StoryLantern;
 }

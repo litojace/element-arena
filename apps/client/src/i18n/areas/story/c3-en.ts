@@ -81,6 +81,15 @@ export const storyC3 = {
     "A yawn rolled in from the clouds to the north. Nobody finished a sentence.",
   // The Keeper's phase, "Lights On" (keepers/inkpurr.ts).
   "story.keeper.hiding": "{title} · HIDING",
+  // What to do with its lantern, once the phase's line has been read.
+  "story.keeper.light.fetch": "Grab the lantern before it goes out!",
+  "story.keeper.light.carry": "Carry the light. Only one of them has a shadow.",
+  "story.keeper.light.hang": "There! Don't hit it. Stand still by its post.",
+  "story.keeper.light.stay":
+    "Stay in the light, and don't hit the one with the shadow.",
+  "story.keeper.light.back": "Back into the light!",
+  // T5's card.
+  "story.rule.noUltimate.c3": "Teahouse rules: no ultimates. Hush!",
   // What T8's fight says (packages/shared/src/story/lines/c3.ts).
   "story.line.c3LanternUp": "Duskveil: Lantern's up. Look for the shadow.",
   "story.line.c3Gone": "Shadopus: Gone.",

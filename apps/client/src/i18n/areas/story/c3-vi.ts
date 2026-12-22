@@ -64,6 +64,12 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.sentence":
     "Từ đám mây phía bắc, một cái ngáp tràn xuống. Không ai nói hết câu.",
   "story.keeper.hiding": "{title} · ĐANG TRỐN",
+  "story.keeper.light.fetch": "Nhặt đèn lên trước khi nó tắt!",
+  "story.keeper.light.carry": "Cầm đèn đi tìm. Chỉ một đứa có bóng.",
+  "story.keeper.light.hang": "Nó kìa! Đừng đánh. Đứng yên cạnh cây cột.",
+  "story.keeper.light.stay": "Đứng trong vùng sáng, đừng đánh đứa có bóng.",
+  "story.keeper.light.back": "Quay lại vùng sáng!",
+  "story.rule.noUltimate.c3": "Luật quán trà: cấm tuyệt chiêu. Suỵt!",
   "story.line.c3LanternUp": "Duskveil: Đèn treo rồi. Tìm cái bóng đi.",
   "story.line.c3Gone": "Shadopus: Biến.",
   "story.line.c3WhichOne": "Inkpurr: Đứa nào—",

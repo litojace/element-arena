@@ -63,6 +63,12 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.sentence":
     "北の雲からあくびが流れてきた。だれも最後まで言えなかった。",
   "story.keeper.hiding": "{title} · 隠れ中",
+  "story.keeper.light.fetch": "消える前にランタンを拾って！",
+  "story.keeper.light.carry": "灯りを持って探そう。影があるのは一つだけ。",
+  "story.keeper.light.hang": "いた！たたかないで。柱のそばでじっとして。",
+  "story.keeper.light.stay": "灯りの中にいて。影のある子はたたかないで。",
+  "story.keeper.light.back": "灯りの中へ戻って！",
+  "story.rule.noUltimate.c3": "茶屋のルール：必殺技は禁止。しーっ！",
   "story.line.c3LanternUp": "Duskveil：ランタン、吊るしたよ。影を探して。",
   "story.line.c3Gone": "Shadopus：ドロン。",
   "story.line.c3WhichOne": "Inkpurr：どれが—",

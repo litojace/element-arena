@@ -63,6 +63,12 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.sentence":
     "북쪽 구름에서 하품이 밀려왔어요. 아무도 말을 못 끝냈어요.",
   "story.keeper.hiding": "{title} · 숨는 중",
+  "story.keeper.light.fetch": "꺼지기 전에 랜턴을 주워요!",
+  "story.keeper.light.carry": "빛을 들고 찾아요. 그림자는 하나뿐이에요.",
+  "story.keeper.light.hang": "저기! 때리지 마요. 기둥 옆에 가만히 서요.",
+  "story.keeper.light.stay": "빛 안에 있어요. 그림자 있는 쪽은 때리지 마요.",
+  "story.keeper.light.back": "다시 빛 안으로!",
+  "story.rule.noUltimate.c3": "찻집 규칙: 궁극기 금지. 쉿!",
   "story.line.c3LanternUp": "Duskveil: 랜턴 걸었어요. 그림자를 찾아요.",
   "story.line.c3Gone": "Shadopus: 뿅.",
   "story.line.c3WhichOne": "Inkpurr: 어느 게—",
