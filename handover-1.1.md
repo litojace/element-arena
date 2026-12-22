@@ -27,6 +27,13 @@ Commit để build: đầu nhánh `release/ios-1.1` (LEAD điền mã: ________)
 15. Thanh bên trái, dưới **Monetization** → **In-App Purchases** → **Founder Pack** → **Add for Review** → chọn đúng bản nháp đang có 1.1. Nếu hỏi thì chọn **iOS**, phiên bản **1.1**.
 16. **Draft Submissions** (góc dưới bên phải): phải thấy đủ HAI mục, iOS 1.1 và Founder Pack. Thiếu một mục thì đừng gửi.
 
+## Kiểm một lần trước bước 17 (session không xem được các mục này)
+
+- App Store Connect → **App Privacy**: có **Purchases → Purchase History**, Linked to the user, mục đích App Functionality, không dùng để tracking.
+- **App Information** → App Store Server Notifications, Version 2: cả Production và Sandbox đều trỏ về `https://<địa chỉ game server trên Render>/api/founder/apple/notifications`.
+- Render → game server → **Environment**: có đủ các TÊN `FOUNDER_PACK_ENABLED`, `APPLE_APP_BUNDLE_ID`, `APPLE_APP_APPLE_ID`, `APPLE_ROOT_CAS`, `SUPABASE_SERVICE_ROLE_KEY`. Đừng gửi giá trị cho ai.
+- **Small Business Program** (phí 15% thay vì 30%): đã nộp đơn chưa? Nên nộp trước khi gói bán thật.
+
 ## D. Bật gói, thử, rồi gửi ngay trong giờ đó
 
 17. Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu, chờ deploy xong. Người chơi bản 1.0 không thấy thẻ nào.
