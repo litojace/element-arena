@@ -162,7 +162,7 @@ function sparks(g: G, s: Stage, o: Open, t: number, plain: boolean) {
 export const PORTAL_DOOR: DrawnEntrance = {
   length: LENGTH,
   still: 0.75,
-  reach: { w: 230, h: 186, feet: 0.8 },
+  reach: { w: 230, h: 200, feet: 0.685 },
   draw(
     under,
     x,
