@@ -120,6 +120,11 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       Rt = innerWidth - (inset?.right ?? 0),
       B = innerHeight - (inset?.bottom ?? 0);
     const words = (e: Element) => (e.textContent ?? "").trim().slice(0, 40);
+    // Who has a face to cover: not a crowd's dark shapes (ComicActor.silhouette).
+    const faces = (panel: Element) =>
+      panel.querySelectorAll<HTMLCanvasElement>(
+        ".sc-actor:not(.is-silhouette)",
+      );
     const within = (a: DOMRect, b: DOMRect, room = 0.5) =>
       a.left >= b.left - room &&
       a.right <= b.right + room &&
@@ -265,7 +270,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             .flatMap((other) => [other, other.querySelector(".sc-who")])
             .filter((e) => e !== null)
             .map((e) => ({ name: words(e), at: R(e) })),
-          ...[...panel.querySelectorAll<HTMLCanvasElement>(".sc-actor")]
+          ...[...faces(panel)]
             .filter((f) => f.dataset.who !== bubble.dataset.who)
             .map((f) => {
               const at = R(f);
@@ -341,8 +346,8 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         for (let j = i + 1; j < bubbles.length; j++) {
           const a = R(bubbles[i]),
             c = R(bubbles[j]);
-          // (A joined one under the other shares its 3 px edge.)
-          const edge = bubbles[j].classList.contains("is-follow") ? 3.5 : 0;
+          // (A joined one under the other shares its 3 px edge, to a px.)
+          const edge = bubbles[j].classList.contains("is-follow") ? 4 : 0;
           if (meet(a, new DOMRect(c.x, c.y + edge, c.width, c.height - edge)))
             out.push(
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
@@ -350,7 +355,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         }
       // A bubble never covers anyone's head: the middle of the figure, from
       // its crown down.
-      for (const fig of panel.querySelectorAll<HTMLCanvasElement>(".sc-actor"))
+      for (const fig of faces(panel))
         for (const b of bubbles) {
           const f = R(fig),
             r = R(b);
@@ -368,9 +373,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       // little overlap at the boxes' padded corners is allowed).
       // (A soft snore floats by its sleeper's head on purpose.)
       for (const sfx of panel.querySelectorAll(".sc-sound.is-loud"))
-        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
-          ".sc-actor",
-        )) {
+        for (const fig of faces(panel)) {
           const a = R(sfx),
             box = R(fig);
           // From its crown down: not the sparkles around it.
@@ -482,14 +485,25 @@ export function shadowProblems(page: Page) {
       const you = panel.querySelector<HTMLElement>('.sc-actor[data-who="you"]');
       if (!you) return;
       const body = you.getBoundingClientRect();
-      if (body.bottom > frame.bottom - 2) return; // feet out of frame
+      // Its lowest solid row: the picture has room and a skin's sparks
+      // round the figure, more than a small one's shadow is high.
+      const { width, height } = you as HTMLCanvasElement;
+      const px = (you as HTMLCanvasElement)
+        .getContext("2d")!
+        .getImageData(0, 0, width, height).data;
+      let last = height - 1;
+      rows: for (; last > 0; last--)
+        for (let x = 0; x < width; x++)
+          if (px[(last * width + x) * 4 + 3] >= 200) break rows;
+      const feet = body.top + (body.height * (last + 1)) / height;
+      if (feet > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
       if (!shade) return out.push(`panel ${i}: no shadow under you`);
       const s = shade.getBoundingClientRect();
       const dx = s.x + s.width / 2 - (body.x + body.width / 2);
-      const dy = s.y + s.height / 2 - body.bottom;
+      const dy = s.y + s.height / 2 - feet;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
       if (Math.abs(dy) > s.height * 0.25)
@@ -521,7 +535,8 @@ export async function checkEveryPage(
     await showWholePage(page);
     const id = await page.locator(".story-comic").getAttribute("data-page");
     pages.push(id!);
-    expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
+    // Soft: one run tells what is wrong on every page.
+    expect.soft(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
     const replies = page.locator(

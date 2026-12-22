@@ -16,7 +16,13 @@ import {
 } from "../../apps/client/src/story/fawnfare/escort-look";
 import { StepLine } from "../../apps/client/src/story/fawnfare/step-line";
 
-const fawn = { id: "fawn", body: "fawnfare", character: "voltkit", hp: 300 };
+const HEALTH = STORY_ESCORTS.fawnfare.health;
+const fawn = {
+  id: "fawn",
+  body: "fawnfare",
+  character: "voltkit",
+  hp: HEALTH,
+};
 const told = (
   shy: { step: ShyStep; since: number } | undefined,
   escort: { step: "stand" | "follow" | "calm"; since: number },
@@ -27,7 +33,7 @@ const told = (
     players: [{ id: "me", character: "voltkit", hp: 100 }, fawn],
     story: {
       ...(shy ? { shy: { ...shy, light: 1 } } : {}),
-      escort: { id: "fawn", body: "fawnfare", health: 300, ...escort },
+      escort: { id: "fawn", body: "fawnfare", health: HEALTH, ...escort },
     },
   }) as unknown as Snapshot;
 
@@ -46,7 +52,7 @@ describe("whom you look after, on your screen", () => {
   it("has its own full health, not its kit's", () => {
     const s = told(undefined, { step: "stand", since: 0 });
     expect(fullHealth(s, s.players[1])).toBe(STORY_ESCORTS.fawnfare.health);
-    expect(fullHealth(s, s.players[0])).not.toBe(300);
+    expect(fullHealth(s, s.players[0])).not.toBe(HEALTH);
   });
 });
 
@@ -58,13 +64,16 @@ describe("the bar under whom you look after", () => {
     return s;
   };
   it("comes up once you are together, and counts its own health", () => {
-    expect(escortBar(at(300), "fawn", 5)?.alpha).toBe(0);
-    expect(escortBar(at(300, 6), "fawn", 6)?.alpha).toBe(0);
-    const rising = escortBar(at(300, 6), "fawn", 6.15)!.alpha;
+    expect(escortBar(at(HEALTH), "fawn", 5)?.alpha).toBe(0);
+    expect(escortBar(at(HEALTH, 6), "fawn", 6)?.alpha).toBe(0);
+    const rising = escortBar(at(HEALTH, 6), "fawn", 6.15)!.alpha;
     expect(rising).toBeGreaterThan(0);
     expect(rising).toBeLessThan(1);
-    expect(escortBar(at(150, 6), "fawn", 8)).toEqual({ share: 0.5, alpha: 1 });
-    expect(escortBar(at(300, 6), "me", 8)).toBeUndefined();
+    expect(escortBar(at(HEALTH / 2, 6), "fawn", 8)).toEqual({
+      share: 0.5,
+      alpha: 1,
+    });
+    expect(escortBar(at(HEALTH, 6), "me", 8)).toBeUndefined();
   });
 });
 

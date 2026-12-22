@@ -155,6 +155,27 @@ of its own (`cast/bent-sprout.ts`), seen from the side.
 No picture file of the finale has a champion painted into it: all of them are
 drawn from the game's rigs, so a champion's new body changes them by itself.
 
+## Balance
+
+`npx tsx scripts/balance/story-stages.ts <level> 96 finale-t1,finale-t3`,
+22 Dec, 96 seeded games a level, the player's champion turning through the
+roster. LEAD's targets: Easy 70 to 80% and Normal 85 to 90% of games won, and
+in "Shh" Fawnfare above half health in about half of Normal's.
+
+| Played by  | The Hunt | Shh | Shh, above half |
+| ---------- | -------- | --- | --------------- |
+| Easy       | 86%      | 85% | 43%             |
+| Normal     | 89%      | 85% | 40%             |
+| Hard       | 97%      | 97% | 51%             |
+| Human-like | 100%     | 99% | 60%             |
+| Expert     | 100%     | 97% | 51%             |
+
+Easy is over its target in both. With allies doing most of the hitting, how
+well the player plays moves a stage little: Hard foes throughout "The Hunt"
+took Easy to 33% and Normal to 57% (60 games). What makes "Shh" is Fawnfare's
+health, 80 (`packages/shared/src/story/escort.ts`): at 300 nobody lost it. The
+most it lost within one second in any of these games was 45.
+
 ## Tests that fail on this branch and aren't the finale's
 
 Ten unit tests came in failing with chapter 2's merge (they fail the same at

@@ -95,8 +95,10 @@ describe.each(["mortar", "fawnfare"] as const)("%s", (body) => {
     expect(apart(escort, at)).toBe(0);
     arena.status(escort, "slow", 5);
     expect(escort.statuses).toEqual([]);
+    // Not capped at the full health of the kit its fighter has.
+    const hurt = escort.hp;
     arena.heal(escort, 4);
-    expect(escort.hp).toBeGreaterThan(CHARACTERS.voltkit.health);
+    expect(escort.hp).toBeGreaterThan(hurt);
     arena.heal(escort, 1e6);
     expect(escort.hp).toBe(STORY_ESCORTS[body].health);
   });

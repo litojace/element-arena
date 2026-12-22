@@ -8,7 +8,8 @@ import type { ComicActor } from "../comic-types";
 /**
  * The hunt in the dark behind you: where each stands (across, up and how
  * tall, in percent of the road's picture), back row first, the farther the
- * paler. Terradon sits in the road; Cindrake and Voltkit stand in front of
+ * paler. Terradon sits in the road with Mossloth asleep on its back, who
+ * came along without knowing it; Cindrake and Voltkit stand in front of
  * them, in the light.
  */
 type Row = Partial<Record<CharacterId, readonly [number, number, number]>>;
@@ -28,7 +29,6 @@ const CROWD: readonly { haze: number; row: Row }[] = [
     haze: 0.5,
     row: {
       tidefin: [17.2, 24, 24],
-      mossloth: [21.6, 24, 25],
       lumoth: [25.6, 24, 23],
       halcyra: [29.8, 24, 24],
       astrabun: [34, 24, 23],

@@ -7,7 +7,9 @@
  * fight time of a win, how many won each star, and on stages with allies
  * how often the foes were after an ally against the player while both
  * stood (the ally rule's target weight, measured) and how much of their
- * damage landed on an ally meanwhile.
+ * damage landed on an ally meanwhile. On a stage with someone to guard
+ * (escort.ts): the most it lost within one second, in a middling game and
+ * in the worst, so that nobody ever downs it in one burst.
  *
  *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert> <games> [stage,stage…|-] [encore]
  *
@@ -77,6 +79,7 @@ for (const chapter of STORY_CHAPTERS)
       hitAlly = 0,
       hitPlayer = 0;
     const stars = [0, 0, 0];
+    const bursts: number[] = [];
     for (let g = 0; g < games; g++) {
       const seed = base + g * 131;
       const champion = FIGHTER_IDS[g % FIGHTER_IDS.length];
@@ -92,9 +95,20 @@ for (const chapter of STORY_CHAPTERS)
       arena.start();
       arena.acknowledgeInstructions("P");
       let seen = 0;
+      const guarded = arena.players.find((p) =>
+        p.id.startsWith("story-escort"),
+      );
+      /** The guarded one's health over the last second, oldest first. */
+      const lately: number[] = [];
+      let burst = 0;
       // Twelve minutes at 30 Hz; unfinished stages count as lost.
       for (let t = 0; t < 30 * 60 * 12 && arena.phase !== "finished"; t++) {
         arena.tick();
+        if (guarded) {
+          lately.push(guarded.hp);
+          if (lately.length > 30) lately.shift();
+          burst = Math.max(burst, Math.max(...lately) - guarded.hp);
+        }
         if (!run.allyIds.length) continue;
         // Only while the player and every ally stand: a choice to make.
         const choosing =
@@ -123,6 +137,7 @@ for (const chapter of STORY_CHAPTERS)
           else if (target && run.allyIds.includes(target)) onAlly++;
         }
       }
+      if (guarded) bursts.push(burst);
       if (arena.phase !== "finished") {
         unfinished++;
         // What it was stuck on, for whoever looks into it.
@@ -149,6 +164,9 @@ for (const chapter of STORY_CHAPTERS)
         `wins ${wins}/${games} (${pct(wins)})`,
         `win time ${wins ? Math.round(winSeconds / wins) : "-"} s`,
         `stars ${stars.map((n) => pct(n)).join(" / ")}`,
+        bursts.length
+          ? `guarded one's worst second: ${Math.round(bursts.sort((a, b) => a - b)[bursts.length >> 1])} health in a middling game, ${Math.round(bursts.at(-1)!)} at worst`
+          : "",
         unfinished ? `unfinished ${unfinished}` : "",
         onAlly + onPlayer
           ? `foes after an ally ${Math.round((100 * onAlly) / (onAlly + onPlayer))}% of the time (ally:player ${(onAlly / Math.max(1, onPlayer)).toFixed(2)}), damage ally:player ${(hitAlly / Math.max(1, hitPlayer)).toFixed(2)}`

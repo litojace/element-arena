@@ -1,6 +1,6 @@
 /**
  * The finale's words (docs/story/finale.md on claude/story-design): the
- * lines its fights send (packages/shared/src/story/lines/finale.ts), and what
+ * lines its fights send (packages/shared/src/story/lines/c8.ts), and what
  * each Keeper says as it plays its note.
  */
 export const storyFinale = {
@@ -39,14 +39,26 @@ export const storyFinale = {
   "story.finale.sameRoad": "Stonewool Vale. Same road. A lot more feet.",
   "story.finale.sneaking": "EVERYBODY QUIET! WE'RE SNEAKING!",
   "story.finale.quietest": "I'm the quietest one here! Ask anyone!",
+  "story.finale.saidHello":
+    "Right here's where I said hello to you. With my whole face.",
   "story.finale.roadAgain": "Terradon. You're on the road. Again.",
   "story.finale.likeThisSpot":
     "I like this spot. It's warm. It hums me to sleep.",
   "story.finale.pointsDown": "My sprout's pointing down now.",
   "story.finale.maybeMind": "I know I said don't mind it. …Maybe mind it.",
+  "story.finale.hateNoise":
+    "Echoes. They hate noise. We're eighteen people “sneaking”.",
+  "story.finale.wasWhispering": "I WAS WHISPERING!",
+  "story.finale.nowWhispering": "…Okay. NOW I'm whispering.",
   "story.finale.meFirst": "Me first! Small, spicy, first!",
   "story.finale.whoAreThey": "Who are THEY? They've got moss on!",
   "story.finale.oldOnes": "Old ones. Somebody tussled here, long before us.",
+  "story.finale.guarding":
+    "They're guarding something. They've forgotten what.",
+  "story.finale.politely": "They're in the way. Politely.",
+  "story.finale.helpingUp":
+    "Did you see that? They were helping each other up.",
+  "story.finale.firstTussle": "That was a first tussle. You can always tell.",
   "story.finale.comeOut": "WRONG NOTE! COME OUT! WE'RE NOT SCARED!",
   "story.finale.comeOutEcho": "…SCARED! …ared! …red!",
   "story.finale.breath":

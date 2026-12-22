@@ -15,7 +15,11 @@ const SINCE = 1;
 /** A trail stage's first clear (docs/story/finale.md, section 13). */
 const STAGE: StoryReward = { coins: 60, xp: 100, shards: 2 };
 
-/** T1, The Hunt: Pangrove and you down the road at night, seven Echoes. */
+/**
+ * T1, The Hunt: Pangrove and you down the road at night, seven Echoes.
+ * Three of them play Hard: all seven on Normal lost to every level of bot
+ * (docs/story-finale.md, "Balance").
+ */
 export const FINALE_T1: StoryStage = {
   id: "finale-t1",
   trail: "main",
@@ -26,10 +30,10 @@ export const FINALE_T1: StoryStage = {
     { champion: "wombolder", level: "normal", echo: true, wave: 0 },
     { champion: "tidefin", level: "normal", echo: true, wave: 0 },
     { champion: "duskveil", level: "normal", echo: true, wave: 1 },
-    { champion: "astrabun", level: "normal", echo: true, wave: 1 },
+    { champion: "astrabun", level: "hard", echo: true, wave: 1 },
     { champion: "lumoth", level: "normal", echo: true, wave: 2 },
-    { champion: "pyranda", level: "normal", echo: true, wave: 2 },
-    { champion: "coilemur", level: "normal", echo: true, wave: 2 },
+    { champion: "pyranda", level: "hard", echo: true, wave: 2 },
+    { champion: "coilemur", level: "hard", echo: true, wave: 2 },
   ],
   allies: ["pangrove"],
   goals: [
@@ -71,6 +75,8 @@ export const FINALE_T2: StoryStage = {
 /**
  * T3, Shh: Fawnfare comes to you once you stand still (shy-start.ts); then
  * you, Cindrake and Auralynx keep it safe from six Echoes, the last your own.
+ * Its health is what makes the stage (escort.ts): the allies do most of the
+ * hitting.
  */
 export const FINALE_T3: StoryStage = {
   id: "finale-t3",
@@ -81,9 +87,9 @@ export const FINALE_T3: StoryStage = {
   foes: [
     { champion: "glacelle", level: "normal", echo: true, wave: 0 },
     { champion: "shadopus", level: "normal", echo: true, wave: 0 },
-    { champion: "mystowl", level: "normal", echo: true, wave: 1 },
+    { champion: "mystowl", level: "hard", echo: true, wave: 1 },
     { champion: "sunbara", level: "normal", echo: true, wave: 1 },
-    { champion: "voltkit", level: "normal", echo: true, wave: 2 },
+    { champion: "voltkit", level: "hard", echo: true, wave: 2 },
     { champion: STORY_YOU, level: "hard", echo: true, wave: 2 },
   ],
   allies: ["cindrake", "auralynx"],

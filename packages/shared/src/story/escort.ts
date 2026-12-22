@@ -63,9 +63,15 @@ export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
     hunted: [true, false],
     at: { x: 800, y: 450 },
   },
-  /** Fawnfare (the finale, "Shh"). */
+  /**
+   * Fawnfare (the finale, "Shh"). Two allies keep the Echoes busy, so at
+   * 300 health nobody ever lost it. At 80, over 96 games a level: Easy and
+   * Normal won 85%, Hard 97%, the human-like bot 99%, with it above half in
+   * 43, 40, 51 and 60%. The most it lost within one second was 45: never
+   * all of it at once (docs/story-finale.md, "Balance").
+   */
   fawnfare: {
-    health: 300,
+    health: 80,
     hunted: [true, true, false],
     follows: {
       behind: 90,

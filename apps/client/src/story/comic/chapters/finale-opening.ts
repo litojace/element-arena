@@ -1,15 +1,62 @@
 /**
  * The finale's opening, before its first stage (docs/story/finale.md on
- * claude/story-design, "Opening"): panels 1 and 2. The season's first shot
- * again, at night, with everybody behind you; Terradon in the road, again.
- * Chapter 7's last panel ("Previously") goes before them with that chapter.
+ * claude/story-design, "Opening", with F2 of docs/story/read-through/
+ * finale.md on claude/story-read-through): panels 1 and 2. The season's
+ * first shot again, at night, with everybody behind you; the spot where
+ * Wombolder said hello; Terradon in the road, again; and seven Echoes, who
+ * hate noise. "Previously" goes before them with chapter 7.
  */
-import type { Comic } from "../comic-types";
+import type { CharacterId } from "@arena/shared";
+import type { Comic, ComicActor, Facing, PanelSpot } from "../comic-types";
 import { CHAPTER_1_OPENING } from "./chapter-1-opening";
 import { hunt } from "./finale-hunt";
 
 /** Chapter 1's first panel: the finale's stands on its camera and its spot. */
 const FIRST = CHAPTER_1_OPENING.pages[0].panels[0];
+
+/** And its reply panel, over your shoulder: where Wombolder said hello. */
+const HELLO = CHAPTER_1_OPENING.pages.find((p) => p.id === "reply")!.panels[0];
+const helloSpot = (who: string) =>
+  HELLO.actors.find((a) => a.who === who)!.spot;
+
+/** Mossloth, flat out across Terradon's back: `on`, where Terradon sits. */
+const asleepOn = (on: PanelSpot, facing: Facing): ComicActor => ({
+  who: "mossloth",
+  pose: "sit",
+  mood: "happy",
+  facing,
+  lean: 58,
+  noShadow: true,
+  spot: {
+    x: on.x,
+    aside: 0.42,
+    bottom: on.bottom + on.height * 0.5,
+    height: on.height * 0.6,
+  },
+});
+
+/** Where Terradon sits in the first shot, and close by it. */
+const FAR_ROCK = { x: FIRST.props![0].spot.x, bottom: 17, height: 34 };
+const ROCK = { x: 57, bottom: 3, height: 46 };
+
+/** An Echo of T1's seven, standing up out of the grass, wincing. */
+const wakes = (
+  who: CharacterId,
+  x: number,
+  bottom: number,
+  height: number,
+  facing: Facing,
+  at: number,
+): ComicActor => ({
+  who,
+  pose: "idle",
+  mood: "hurt",
+  echo: true,
+  facing,
+  noShadow: true,
+  spot: { x, bottom, height },
+  rise: { at, ms: 600 },
+});
 
 export const FINALE_OPENING: Comic = {
   id: "c8.opening",
@@ -35,8 +82,9 @@ export const FINALE_OPENING: Comic = {
               who: "terradon",
               pose: "sit",
               facing: "up",
-              spot: { x: FIRST.props![0].spot.x, bottom: 17, height: 34 },
+              spot: FAR_ROCK,
             },
+            asleepOn(FAR_ROCK, "up"),
             {
               who: "cindrake",
               pose: "idle",
@@ -82,22 +130,61 @@ export const FINALE_OPENING: Comic = {
               who: "cindrake",
               line: "story.finale.sneaking",
               left: 1,
-              right: 50,
-              top: 14,
+              right: 71,
+              top: 23,
               at: 2800,
               loud: true,
             },
             {
               who: "voltkit",
               line: "story.finale.quietest",
-              left: 15,
-              right: 38,
-              top: 36,
+              left: 34,
+              right: 14,
+              top: 23,
               at: 4000,
             },
           ],
           caption: "story.finale.sameRoad",
           captionAt: 1400,
+        },
+      ],
+    },
+    {
+      id: "hello",
+      panels: [
+        {
+          // F2: the first meeting's camera, at night. The finale's own line
+          // (panel 16) stands on it again.
+          backdrop: "vale-night",
+          width: 1,
+          ms: 3600,
+          camera: HELLO.camera,
+          actors: [
+            ...hunt(["wombolder"]),
+            {
+              who: "wombolder",
+              pose: "idle",
+              spot: helloSpot("wombolder"),
+              beats: [{ at: 1500, pose: "skill0" }],
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              noShadow: true,
+              spot: helloSpot("you"),
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.finale.saidHello",
+              left: 40,
+              right: 4,
+              top: 9,
+              at: 400,
+            },
+          ],
         },
       ],
     },
@@ -115,17 +202,18 @@ export const FINALE_OPENING: Comic = {
           ],
           // Holds on Terradon, then over to the sprout and down after it.
           camera: {
-            from: { x: 6, y: 0, zoom: 1.14 },
+            from: { x: 2, y: 0, zoom: 1.14 },
             to: { x: -7, y: 4, zoom: 1.18 },
             at: 3500,
             ms: 2000,
           },
           shake: { at: 7800, strength: "light" },
           actors: [
+            asleepOn(ROCK, "down"),
             {
               who: "terradon",
               pose: "sit",
-              spot: { x: 38, bottom: 5, height: 46 },
+              spot: ROCK,
               moods: [
                 { at: 0, mood: "happy" },
                 { at: 1900, mood: "normal" },
@@ -134,9 +222,9 @@ export const FINALE_OPENING: Comic = {
             {
               who: "wombolder",
               pose: "idle",
-              facing: "left",
+              facing: "right",
               noShadow: true,
-              spot: { x: 60, bottom: -4, height: 55 },
+              spot: { x: 34, bottom: -4, height: 53 },
             },
             {
               who: "pangrove",
@@ -171,34 +259,93 @@ export const FINALE_OPENING: Comic = {
             {
               who: "wombolder",
               line: "story.finale.roadAgain",
-              left: 46,
-              right: 14,
+              left: 10,
+              right: 60,
               top: 5,
               at: 500,
             },
             {
               who: "terradon",
               line: "story.finale.likeThisSpot",
-              left: 16,
-              right: 42,
-              top: 24,
+              left: 43,
+              right: 31,
+              top: 5,
               at: 2000,
             },
             {
               who: "pangrove",
               line: "story.finale.pointsDown",
-              left: 60,
-              right: 2,
+              left: 71,
+              right: 1,
               top: 5,
               at: 4600,
             },
             {
               who: "pangrove",
               line: "story.finale.maybeMind",
-              left: 60,
-              right: 2,
+              left: 71,
+              right: 1,
               top: 22,
               at: 6400,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "echoes",
+      panels: [
+        {
+          // F2's last panel: why there is a fight.
+          backdrop: "vale-night",
+          width: 1,
+          ms: 6200,
+          actors: [
+            ...hunt(["wombolder", "pangrove", "shadopus"]),
+            wakes("duskveil", 51, 31, 25, "left", 200),
+            wakes("lumoth", 63, 32, 24, "left", 500),
+            wakes("coilemur", 79, 30, 25, "left", 350),
+            wakes("wombolder", 55, 20, 31, "left", 900),
+            wakes("astrabun", 71, 19, 30, "left", 1150),
+            wakes("pyranda", 87, 17, 31, "left", 1000),
+            wakes("tidefin", 94, 6, 34, "left", 1300),
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 12, bottom: 9, height: 33 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 38, bottom: 8, height: 30 },
+              beats: [{ at: 4100, pose: "basic" }],
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 25, bottom: 6, height: 34 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.finale.hateNoise",
+              left: 3,
+              right: 45,
+              top: 7,
+              at: 1900,
+            },
+            {
+              who: "cindrake",
+              line: "story.finale.wasWhispering",
+              left: 16,
+              right: 53,
+              top: 32,
+              at: 4100,
+              loud: true,
             },
           ],
         },
