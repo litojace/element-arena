@@ -13,7 +13,8 @@ import {
   openMatch,
   seat,
   step,
-  targetDx,
+  targetDistance,
+  ultimateSeats,
 } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "effect-sheets");
@@ -28,26 +29,10 @@ for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
   if (ONLY.length && !ONLY.includes(id)) continue;
   test(`ultimate: ${id}`, async ({ browser }) => {
     const page = await openMatch(browser);
-    const dx = targetDx(id);
+    const dx = targetDistance(id);
     await seat(
       page,
-      [
-        {
-          id: "me",
-          champion: id,
-          dx: 0,
-          dy: 0,
-          skin: SKIN ? `${id}-${SKIN}` : undefined,
-        },
-        {
-          id: "Target",
-          champion: id === "voltkit" ? "cindrake" : "voltkit",
-          dx,
-          dy: 0,
-          // Sunlink heals an ally.
-          team: id === "sunbara" ? 0 : 1,
-        },
-      ],
+      ultimateSeats(id, dx, { skin: SKIN ? `${id}-${SKIN}` : undefined }),
       { court: COURT, at: clearLane(COURT, dx) },
     );
     await castUltimate(page);

@@ -4,6 +4,7 @@ import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
+import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -196,6 +197,11 @@ type Band = {
   softDepth: number;
 };
 
+/** Things standing this close together (ground px) share one layer. */
+const STAND_STEP = 16;
+/** Most layers of standing things in a frame. Past it they share the last. */
+const MAX_STANDS = 28;
+
 export class Fx {
   readonly scene: Phaser.Scene;
   /** The band drawn above everything (no cover in front of it). */
@@ -227,6 +233,10 @@ export class Fx {
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
+  /** Layers for things standing among the fighters (see stand). */
+  private readonly stands: Phaser.GameObjects.Graphics[] = [];
+  /** This frame's, by the step of ground they stand on. */
+  private readonly standing = new Map<number, Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
@@ -332,6 +342,8 @@ export class Fx {
     this.floor.clear();
     if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
+    for (const layer of this.stands) layer.clear();
+    this.standing.clear();
     this.current = this.top;
     for (const band of [this.top, ...this.bands.values()]) {
       band.g.clear();
@@ -381,6 +393,33 @@ export class Fx {
       this.bands.set(edge, band);
     }
     this.current = band;
+  }
+
+  /**
+   * The normal-blend layer for something that stands on the ground at `y`,
+   * where its foot meets the floor (a wall, a rock, a hedge): over the
+   * fighters behind it, under the ones in front, and behind a stone block it
+   * stands behind. Things within a step of each other share a layer, so draw
+   * the furthest (lowest y) first.
+   */
+  stand(y: number): Phaser.GameObjects.Graphics {
+    const step = Math.round(y / STAND_STEP);
+    const drawn = this.standing.get(step);
+    if (drawn) return drawn;
+    const full = this.standing.size >= MAX_STANDS,
+      n = full ? MAX_STANDS - 1 : this.standing.size,
+      layer = (this.stands[n] ??= battleCurves(this.scene.add.graphics()));
+    this.standing.set(step, layer);
+    if (full) return layer;
+    // A fighter sorts by its middle, `fighterFeet` above its own ground. In
+    // front of a block's front edge is in front of the block all the same.
+    const depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
+      passed = this.edges.filter((edge) => edge <= y);
+    return layer.setDepth(
+      passed.length
+        ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
+        : depth,
+    );
   }
 
   private end() {
@@ -477,6 +516,7 @@ export class Fx {
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
+      ...this.stands,
     ])
       o.destroy();
     instances.delete(this.scene);

@@ -65,6 +65,38 @@ describe("effects and stone cover", () => {
     expect((fx.g as any).depth).toBe(4.5);
   });
 
+  it("stands a thing over the fighters behind it and under those in front", () => {
+    const { scene } = fakeScene();
+    const fx = new Fx(scene);
+    fx.setOccluders([], fighterDepth);
+    const wall = (fx.stand(400) as any).depth;
+    // A fighter's feet are 21 under the point it sorts by.
+    expect(wall).toBeGreaterThan(fighterDepth(400 - 21 - 20));
+    expect(wall).toBeLessThan(fighterDepth(400 - 21 + 20));
+    expect(fx.stand(402)).toBe(fx.stand(400));
+    expect(fx.stand(440)).not.toBe(fx.stand(400));
+  });
+
+  it("stands a thing behind a stone block, or just in front of it", () => {
+    const { scene } = fakeScene();
+    const fx = new Fx(scene);
+    fx.setOccluders(EDGES, fighterDepth);
+    expect((fx.stand(350) as any).depth).toBeLessThan(fighterDepth(370));
+    expect((fx.stand(376) as any).depth).toBeGreaterThan(fighterDepth(370));
+  });
+
+  it("reuses its standing layers, and never makes more than its cap", () => {
+    const { scene, made } = fakeScene();
+    const fx = new Fx(scene);
+    fx.setOccluders([], fighterDepth);
+    for (let y = 0; y < 900; y += 5) fx.stand(y);
+    const first = made.length;
+    expect(first).toBeLessThan(40);
+    (fx as any).begin(16);
+    for (let y = 0; y < 900; y += 5) fx.stand(y);
+    expect(made.length).toBe(first);
+  });
+
   it("keeps everything on top when there is no cover", () => {
     const { scene } = fakeScene();
     const fx = new Fx(scene);
@@ -78,13 +110,32 @@ describe("effects and stone cover", () => {
     const { scene, made } = fakeScene();
     const fx = fxFor(scene);
     fx.setOccluders(EDGES, fighterDepth);
-    const g: any = { scene, ...Object.fromEntries(["fillStyle", "fillCircle", "lineStyle", "lineBetween"].map((k) => [k, () => g])) };
+    const g: any = {
+      scene,
+      ...Object.fromEntries(
+        ["fillStyle", "fillCircle", "lineStyle", "lineBetween"].map((k) => [
+          k,
+          () => g,
+        ]),
+      ),
+    };
     const needle = CHARACTERS.tidefin.basic;
     // Tidefin's shot flying just behind the top-left block, as in the report.
-    const pr = { id: 1, owner: "a", x: 560, y: 300, vx: 600, vy: 0, ability: needle, color: 0x6fd6ff } as unknown as Projectile;
+    const pr = {
+      id: 1,
+      owner: "a",
+      x: 560,
+      y: 300,
+      vx: 600,
+      vy: 0,
+      ability: needle,
+      color: 0x6fd6ff,
+    } as unknown as Projectile;
     expect(needle.id).toBe("tide-needle");
     drawProjectile(g, pr, 0, true);
-    const drawnBehind = made.filter((m) => m.calls > 0 && m.depth > 2 && m.depth < fighterDepth(370));
+    const drawnBehind = made.filter(
+      (m) => m.calls > 0 && m.depth > 2 && m.depth < fighterDepth(370),
+    );
     expect(drawnBehind.length).toBeGreaterThan(0);
     expect((fx.g as any).depth).toBe(4.5);
   });

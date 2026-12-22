@@ -19,9 +19,11 @@ import {
   seat,
   startPhase,
   step,
-  targetDx,
+  targetDistance,
+  ultimateSeats,
   type Seat,
 } from "./stage";
+import type { CharacterId } from "@arena/shared";
 
 const OUT = resolve(process.env.OUT ?? "effect-clip");
 const [KIND, ID] = (process.env.PIECE ?? "entrance:rainbow-entrance").split(
@@ -34,47 +36,44 @@ const SECONDS = Number(process.env.FILM_SECONDS) || 3.6;
 const LEAD_IN = 0.5;
 /** A skill cast just before the ultimate (Lumoth's Kindle is 2). */
 const PRIME = process.env.PRIME ? Number(process.env.PRIME) : undefined;
-/** Others beside the first, each wearing the piece or casting the ultimate
- * along with it: "dx,dy;dx,dy". */
+/** Others beside the first, each wearing the piece: "dx,dy;dx,dy". */
 const BESIDE = (process.env.BESIDE ?? "").split(";").filter(Boolean);
 /** The first fighter's own spot, in place of the clearest: "x,y". */
 const AT = process.env.AT?.split(",").map(Number) as
   [number, number] | undefined;
 
-const ultimate = KIND === "ultimate";
-const TARGET_DX = Number(process.env.TARGET_DX) || targetDx(ID);
+/** Which way the first fighter walks after its cast: "1,0" is right. */
+const WALK = process.env.WALK?.split(",").map(Number) as
+  [number, number] | undefined;
+/** Its round upgrades, for an ultimate's wider version: "id,id". */
+const RITES = process.env.RITES?.split(",");
 
-const beside = BESIDE.map((spot) => {
-  const [dx, dy] = spot.split(",").map(Number);
-  return { dx, dy };
-});
+const ultimate = KIND === "ultimate";
+/** How far the target stands; TWO=1 has it cast its own ultimate back. */
+const TARGET_DX =
+  Number(process.env.TARGET_DX) || targetDistance(ID as CharacterId);
 
 function seats(): Seat[] {
-  if (ultimate)
-    return [
-      { id: "me", champion: ID, dx: 0, dy: 0 },
-      {
-        id: "Target",
-        champion: ID === "voltkit" ? "cindrake" : "voltkit",
-        dx: TARGET_DX,
-        dy: 0,
-        team: 1,
-      },
-      ...beside.map((spot, i) => ({
-        id: `f${i + 1}`,
-        champion: ID,
-        ...spot,
-        casts: true,
-      })),
-    ];
+  if (ultimate) {
+    const pair = ultimateSeats(ID as CharacterId, TARGET_DX, {
+      walk: WALK,
+      rites: RITES,
+    });
+    if (process.env.TWO) Object.assign(pair[1], { champion: ID, casts: true });
+    return pair;
+  }
   const look = { [KIND]: ID };
-  return [{ dx: 0, dy: 0 }, ...beside].map((spot, i) => ({
-    id: i ? `f${i}` : "me",
-    champion: CHAMPION,
-    ...spot,
-    front: true,
-    look,
-  }));
+  return ["0,0", ...BESIDE].map((spot, i) => {
+    const [dx, dy] = spot.split(",").map(Number);
+    return {
+      id: i ? `f${i}` : "me",
+      champion: CHAMPION,
+      dx,
+      dy,
+      front: true,
+      look,
+    };
+  });
 }
 
 test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {

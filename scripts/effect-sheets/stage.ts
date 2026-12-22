@@ -37,19 +37,42 @@ export interface Seat {
   front?: boolean;
   /** Its side (default 0). */
   team?: 0 | 1;
-  /** It casts along with the first fighter: two of an ultimate at once. */
+  /** It casts whenever the first does, at the first. */
   casts?: boolean;
+  /** The way it walks from the cast on, each from -1 to 1. */
+  walk?: [number, number];
+  /** Round upgrades it has taken (packages/shared RITES), by id. */
+  rites?: string[];
 }
 
-/** How far an ultimate's target stands, by how it reaches (world units). */
-const NEAR: Partial<Record<CharacterId, number>> = {
+/** How far the target stands, by how the ultimate reaches (world units). */
+const TARGET_AT: Partial<Record<CharacterId, number>> = {
   auralynx: 120,
   coilemur: 180,
   shadopus: 130,
   pangrove: 130,
   terradon: 170,
 };
-export const targetDx = (id: string) => NEAR[id as CharacterId] ?? 215;
+export const targetDistance = (id: CharacterId) => TARGET_AT[id] ?? 215;
+
+/** An ultimate's caster and whom it is cast at. */
+export function ultimateSeats(
+  id: CharacterId,
+  dx = targetDistance(id),
+  caster: Partial<Seat> = {},
+): Seat[] {
+  return [
+    { id: "me", champion: id, dx: 0, dy: 0, ...caster },
+    {
+      id: "Target",
+      champion: id === "voltkit" ? "cindrake" : "voltkit",
+      dx,
+      dy: 0,
+      // Sunlink heals an ally.
+      team: id === "sunbara" ? 0 : 1,
+    },
+  ];
+}
 
 export async function openMatch(browser: Browser): Promise<Page> {
   const context = await browser.newContext({
@@ -162,6 +185,7 @@ export async function seat(
         p.y = at[1] + s.dy;
         p.team = s.team ?? 0;
         if (s.look) p.raidLook = s.look;
+        if (s.rites) p.rites = s.rites;
         if (s.skin)
           p.championLooks = { [s.champion]: { skin: s.skin, stage: 3 } };
       });
@@ -175,25 +199,29 @@ export async function seat(
         emit?.(ev, data);
       };
       w.__tick = () => {
-        // The first fighter's ultimate, its aim held on the second: a slow
-        // cast lands where the aim is when it ends.
-        const target = a.players[1];
+        // The first fighter's ultimate (and any seat's that casts too), its
+        // aim held on the second: a slow cast lands where the aim is when it
+        // ends. From then on whoever walks, walks.
         if (w.__casting) {
           const slot = w.__casting.cast;
           w.__casting = {};
-          const casters = a.players.filter(
-            (_: any, i: number) => i === 0 || seats[i].casts,
-          );
-          for (const p of casters) {
-            if (slot === m.ULT_SLOT) p.ult = 100;
+          seats.forEach((s, i) => {
+            const p = a.players[i],
+              casts = i === 0 || s.casts,
+              aim = a.players[i ? 0 : 1];
+            if (!casts && !s.walk) return;
+            if (casts && slot === m.ULT_SLOT) p.ult = 100;
+            const [dx, dy] = s.walk ?? [0, 0];
             a.submit(p, {
               ...m.blankInput(),
               seq: p.ack + 1,
-              aimX: target.x,
-              aimY: target.y,
-              ...(slot === undefined ? {} : { skill: slot }),
+              dx,
+              dy,
+              aimX: aim.x,
+              aimY: aim.y,
+              ...(casts && slot !== undefined ? { skill: slot } : {}),
             });
-          }
+          });
         }
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
         a.tick();
