@@ -6,22 +6,17 @@
  */
 import {
   RULES,
-  normalize,
   type Fighter,
-  type Input,
 } from "../../../../../packages/shared/src/index.js";
-import { PRISMATAIL } from "../../../../../packages/shared/src/raid-prismatail.js";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
 import { prismDistanceToSegment } from "../../raid-prismatail.js";
 import type { RaidStoryContext, RaidStoryHint } from "../../raid-story.js";
-import { walkTo } from "./ally-moves.js";
 import { grayIsAColor } from "./gray-is-a-color.js";
 import type { KeeperSeats, StoryKeeper } from "./keeper.js";
+import { polish, relayHelp } from "./prismell-relay.js";
 import { trickOnCue } from "./trick-on-cue.js";
 
-/** How far from the skylight, and from you, a link still carries the light. */
-const REACH = PRISMATAIL.range - 20;
 /** A cut must land before the lances do: its charge, and a moment to press. */
 const CUT_TAKES = 0.7;
 
@@ -33,17 +28,20 @@ const CUT_TAKES = 0.7;
  * 1. their raid tricks (RAID_BOSS_PERKS.prismatail), once a chapter each,
  *    with a line: Lumoth's Radiant Flare as you first take the light,
  *    Halcyra's Skyline Lance as a prism lance locks on you carrying it;
- * 2. one of them stands as a link between the skylight and you.
+ * 2. the light: a link between the skylight and you, a mirror turned, or
+ *    out of the way (prismell-relay.ts).
  */
 export function prismellAllies(seats: KeeperSeats): RaidStoryHint {
   const flare = trickOnCue(STORY_LINES.c5Sharing);
   const cut = trickOnCue(STORY_LINES.c5LanesCut);
+  const relay = relayHelp(seats);
   /** The last chapter each trick was cued in. */
   const done = { flare: 0, cut: 0 };
   return (ctx, bot, input) => {
     const { arena, boss } = ctx;
     const { raid } = arena;
     if (!seats.allies.includes(bot.id) || !boss) return undefined;
+    polish(ctx, bot);
     // A Glare first: its own answer is to turn away from it.
     if (raid.warnings.some((w) => w.kind === "glare")) return undefined;
     const you = arena.heroes().find((p) => p.id === seats.playerId);
@@ -65,7 +63,7 @@ export function prismellAllies(seats: KeeperSeats): RaidStoryHint {
       const move = cut.act(ctx, bot, input, you ?? boss);
       if (move) return move;
     }
-    return you && relayToYou(ctx, bot, input, you, seats);
+    return you && relay(ctx, bot, input, you);
   };
 }
 
@@ -89,44 +87,12 @@ const lanceAt = ({ arena }: RaidStoryContext, p: Fighter) =>
   );
 
 /**
- * One ally (Halcyra, or whoever stands) waits on the line from the skylight
- * to you, inside both reaches, while the shield is up and nothing is about
- * to land. The other one plays on.
+ * Chapter 5's Keeper stage (keepers.ts). Its health is measured
+ * (docs/balance-runs/story-c5.md): the trail for a fight of just under four
+ * minutes, the Encore for about three wins in four by the human-like bot.
  */
-function relayToYou(
-  ctx: RaidStoryContext,
-  bot: Fighter,
-  input: Input,
-  you: Fighter,
-  { allies }: KeeperSeats,
-): Input | undefined {
-  const { arena } = ctx;
-  if (
-    you.hp <= 0 ||
-    arena.raid.exposedUntil > arena.time ||
-    arena.raid.warnings.length
-  )
-    return undefined;
-  const standing = arena
-    .heroes()
-    .filter((p) => allies.includes(p.id) && p.hp > 0);
-  const link = standing.find((p) => p.character === "halcyra") ?? standing[0];
-  if (link !== bot) return undefined;
-  const { source } = PRISMATAIL;
-  const far = Math.hypot(you.x - source.x, you.y - source.y);
-  // Near enough to take it from the skylight yourself: no link is needed.
-  if (far <= REACH) return undefined;
-  const d = normalize(you.x - source.x, you.y - source.y);
-  const at = Math.min(REACH, far / 2);
-  return walkTo(
-    bot,
-    { ...input, basic: false, skill: -1, dash: false },
-    { x: source.x + d.x * at, y: source.y + d.y * at },
-  );
-}
-
-/** Chapter 5's Keeper stage (keepers.ts). */
 export const PRISMELL: StoryKeeper = {
+  health: { trail: 1.1, encore: 1.4 },
   phase: grayIsAColor,
   hint: prismellAllies,
 };

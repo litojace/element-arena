@@ -5,6 +5,7 @@
 // eases, and the last pane lit wins it.
 import { describe, expect, it } from "vitest";
 import {
+  CHARACTERS,
   RULES,
   type CharacterId,
   type Fighter,
@@ -119,6 +120,9 @@ describe("chapter 5's rows", () => {
 describe("the allies' teamwork before the phase", () => {
   const put = (p: Fighter, at: Spot) => Object.assign(p, at, { vx: 0, vy: 0 });
 
+  /** A mirror that sends the light back where it came from. */
+  const BACK = Math.PI;
+
   it("Halcyra stands as a link between the skylight and you", () => {
     const room = open();
     const { arena, me, halcyra, tick } = room;
@@ -150,14 +154,46 @@ describe("the allies' teamwork before the phase", () => {
     expect(said).toContain(STORY_LINES.c5Sharing);
   });
 
+  /**
+   * Seconds of the shield up (every mirror but `free` held the wrong way)
+   * and nothing about to land, you at `at`.
+   */
+  const calmly = (
+    room: Room,
+    seconds: number,
+    at: Spot,
+    { health = 1, free }: { health?: number; free?: number } = {},
+  ) => {
+    const { arena, me, tick } = room;
+    for (let i = 0; i < seconds * RULES.tick; i++) {
+      arena.raid.warnings = [];
+      arena.raid.mirrors!.forEach((m, j) => {
+        if (j !== free) m.angle = BACK;
+      });
+      put(me, at);
+      me.hp = CHARACTERS[me.character].health * health;
+      tick();
+    }
+  };
+  const byTheSkylight = {
+    x: PRISMATAIL.source.x + 120,
+    y: PRISMATAIL.source.y,
+  };
   it("Halcyra cuts a lance locked on you while you carry the light", () => {
-    const { arena, me, said, tick } = open();
+    const room = open();
+    const { arena, me, said, tick } = room;
     const holdTheLight = () => {
+      // The shield stays up: an open heart takes no light.
+      for (const m of arena.raid.mirrors!) m.angle = BACK;
       put(me, { x: PRISMATAIL.source.x + 60, y: PRISMATAIL.source.y });
-      me.hp = 100;
+      me.hp = CHARACTERS[me.character].health;
       tick();
     };
     for (let i = 0; i < 2 * RULES.tick; i++) holdTheLight();
+    // A new chapter: she cuts one lance in each, and may have had this one's.
+    arena.raid.warnings = [];
+    arena.raid.phase = 2;
+    room.halcyra.charge = undefined;
     // The raid's own lance, sent now rather than waited for.
     const boss = arena.boss()!;
     const end = prismRayEnd(boss, me);
@@ -178,6 +214,66 @@ describe("the allies' teamwork before the phase", () => {
     expect(arena.time).toBeLessThan(lance.at - 0.05);
     for (let i = 0; i < RULES.tick / 2; i++) holdTheLight();
     expect(said).toContain(STORY_LINES.c5LanesCut);
+  });
+
+  const lightEndsAt = (room: Room, p: Fighter) =>
+    room.arena.raid.lightLinks!.some(
+      (l) => Math.hypot(l.tx - p.x, l.ty - p.y) < RULES.radius,
+    );
+
+  it("the light is yours while you are well, and an ally's once you are hurt", () => {
+    const room = open();
+    calmly(room, 4, byTheSkylight);
+    expect(lightEndsAt(room, room.me)).toBe(true);
+    calmly(room, 4, byTheSkylight, { health: 0.5 });
+    expect(lightEndsAt(room, room.halcyra)).toBe(true);
+    expect(room.arena.raid.lightLinks![0]).toMatchObject({
+      tx: room.halcyra.x,
+      ty: room.halcyra.y,
+    });
+  });
+
+  it("the light doesn't burn the ally who carries it", () => {
+    const room = open();
+    calmly(room, 1, byTheSkylight, { health: 0.5 });
+    const before = room.halcyra.hp;
+    calmly(room, 5, byTheSkylight, { health: 0.5 });
+    expect(lightEndsAt(room, room.halcyra)).toBe(true);
+    expect(room.halcyra.hp).toBeGreaterThanOrEqual(before);
+  });
+
+  it("an ally turns a mirror you aren't at, and leaves yours to you", () => {
+    const turned = (you: Spot) => {
+      const room = open();
+      calmly(room, 1, you);
+      calmly(room, 6, you, { free: 0 });
+      return room.arena.raid.mirrors![0].angle !== BACK;
+    };
+    expect(turned({ x: 350, y: 300 })).toBe(true);
+    expect(turned({ x: 520, y: 300 })).toBe(false);
+  });
+
+  it("no ally opens the shield for you: the light goes through a mirror", () => {
+    const room = open();
+    let opened = false;
+    for (let i = 0; i < 12; i++) {
+      calmly(room, 1, byTheSkylight);
+      opened ||= room.arena.raid.exposedUntil > 0;
+    }
+    expect(opened).toBe(false);
+  });
+
+  it("the allies come and help you up when you are down", () => {
+    const room = open();
+    const { arena, me, tick } = room;
+    calmly(room, 1, { x: 1000, y: 760 });
+    arena.damage(me, 1e4, arena.boss()!.id);
+    expect(me.hp).toBeLessThanOrEqual(0);
+    for (let i = 0; i < 15 * RULES.tick && me.hp <= 0; i++) {
+      arena.raid.warnings = [];
+      tick();
+    }
+    expect(me.hp).toBeGreaterThan(0);
   });
 });
 
