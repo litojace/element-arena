@@ -33,6 +33,36 @@ describe("the redesigned bosses' pictures", () => {
       );
   });
 
+  it.each(SHIPPED)(
+    "$page shows no seam where a piece's cells meet",
+    ({ page }) => {
+      const { frames, splits } = shippedPage(page)!,
+        // Where a cell lies on its piece, in page pixels.
+        spanOf = (name: string) => {
+          const { q, ox, oy, w, h } = frames[name];
+          return { x: -ox * q, y: -oy * q, w, h };
+        },
+        // How far two cells are apart along a side (under 0: they overlap).
+        gap = (a: number, wide: number, b: number, other: number) =>
+          Math.max(b - a - wide, a - b - other);
+      const touching = Object.entries(splits).flatMap(([first, rest]) => {
+        const cells = [first, ...rest];
+        return cells.flatMap((one, i) =>
+          cells.slice(i + 1).filter((other) => {
+            const [a, b] = [spanOf(one), spanOf(other)],
+              across = gap(a.x, a.w, b.x, b.w),
+              down = gap(a.y, a.h, b.y, b.h);
+            return Math.abs(Math.max(across, down)) < 0.05;
+          }),
+        );
+      });
+      expect(
+        touching,
+        "cells that only touch: see LAP in kit/atlas.ts",
+      ).toEqual([]);
+    },
+  );
+
   it("are none for a page nobody painted", () => {
     expect(shippedPage("cragmuff-z")).toBeUndefined();
   });

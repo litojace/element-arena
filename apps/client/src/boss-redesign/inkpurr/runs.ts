@@ -49,6 +49,8 @@ const SPLASH = 0.5;
 const STAIN = 1.3;
 /** On the floor: over the puddle, under him. */
 export const ON_FLOOR = -98;
+/** Dried on the floor: under everything of his, his far tail too. */
+const IN_FLOOR = -1000;
 /** The picture of a round that shows how it hangs when nothing is to move. */
 const STILL = 7;
 
@@ -175,7 +177,7 @@ export const stain = (
   piece: "spot",
   x,
   y,
-  z: ON_FLOOR - 3,
+  z: IN_FLOOR,
   alpha: clamp(smooth(0, 0.08, gone) * (1 - smooth(0.45, 1, gone))) * 0.9,
   size: 0.75 + 0.35 * smooth(0, 0.2, gone),
 });

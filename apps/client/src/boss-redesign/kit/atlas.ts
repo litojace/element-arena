@@ -64,6 +64,12 @@ const PAGE_WIDTHS = [2048, 1792, 1536, 1280, 1024];
 const PAD = 8;
 /** The piece's own pixels kept round each cell, for its edges to filter into. */
 const RIM = 1;
+/**
+ * How far a piece's cells reach over each other, in page pixels a side. A GPU
+ * snaps every corner to a fraction of a pixel, so cells that only touch let
+ * specks of the background through where they meet.
+ */
+const LAP = 0.06;
 /** Another cell is worth it for this many square units less to blend. */
 const WORTH = 800;
 /** How far inside a cover's edge a piece still goes on under it (units). */
@@ -229,13 +235,15 @@ function cut({ spec: { name, box, q, whole }, art }: Painted) {
     )
   )
     throw Error(`boss piece "${name}" is cut by its box`);
+  const lap = cells.length > 1 ? LAP : 0;
   return cells.map((cell, n) => ({
     name: cellName(name, n),
     art,
     cell,
+    lap,
     q,
-    ox: (PAD - box[0] * q - cell.x) / q,
-    oy: (PAD - box[1] * q - cell.y) / q,
+    ox: (PAD - box[0] * q - cell.x + lap) / q,
+    oy: (PAD - box[1] * q - cell.y + lap) / q,
   }));
 }
 
@@ -259,12 +267,20 @@ export function paintAtlas(specs: PieceSpec[]): Atlas {
     );
   const { canvas, ctx } = surface(width, height, "a boss's atlas page");
   const frames: Atlas["frames"] = {};
-  all.forEach(({ name, art, cell, q, ox, oy }, i) => {
+  all.forEach(({ name, art, cell, lap, q, ox, oy }, i) => {
     const { x, y } = spots[i],
       w = cell.w + RIM * 2,
       h = cell.h + RIM * 2;
     ctx.drawImage(art, cell.x - RIM, cell.y - RIM, w, h, x, y, w, h);
-    frames[name] = { x: x + RIM, y: y + RIM, w: cell.w, h: cell.h, q, ox, oy };
+    frames[name] = {
+      x: x + RIM - lap,
+      y: y + RIM - lap,
+      w: cell.w + lap * 2,
+      h: cell.h + lap * 2,
+      q,
+      ox,
+      oy,
+    };
   });
   const splits: Splits = {};
   for (const [first, ...rest] of cells)

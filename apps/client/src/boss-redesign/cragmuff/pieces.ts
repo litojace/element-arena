@@ -2,7 +2,15 @@
 // the ones boss-cragmuff.ts places.
 import type { PieceSpec } from "../kit/atlas";
 import { alpha, tone } from "../kit/color";
-import { dot, line, radial, through, wash, type Ctx } from "../kit/brush";
+import {
+  dot,
+  layer,
+  line,
+  radial,
+  through,
+  wash,
+  type Ctx,
+} from "../kit/brush";
 import { paintLock } from "../kit/lock";
 import { paintPuff } from "../kit/puff";
 import { shadePiece } from "../kit/shade";
@@ -112,9 +120,37 @@ function paintBody(ctx: Ctx, view: number, d: Measures) {
   const V = VIEWS[view],
     m = d.materials;
   paintCoat(ctx, V, d.coat, m);
-  if (view > 2) return;
-  const at = V.at(d.core);
+  paintChestSeam(ctx, view, d.core, m);
+}
+/** Its chest is hidden from behind. */
+const seamSeen = (view: number) => view <= 2;
+/** How far the wool round the seam goes with it when it goes cold. */
+const COLD = [46, 48];
+/** The light of its core between two locks of its chest, seen from ahead. */
+function paintChestSeam(ctx: Ctx, view: number, core: Vec, m: Materials) {
+  if (!seamSeen(view)) return;
+  const at = VIEWS[view].at(core);
   paintSeam(ctx, at.x, at.y, view === 2 ? 0.6 : 1, m, 1, true);
+}
+/** The same gone out, with the wool round it, to lay over the lit one. */
+function paintColdSeam(ctx: Ctx, view: number, d: Measures, dim: Materials) {
+  const at = VIEWS[view].at(d.core);
+  layer(ctx, 1, (own) => {
+    paintCoat(own, VIEWS[view], d.coat, d.materials);
+    paintChestSeam(own, view, d.core, dim);
+    own.globalCompositeOperation = "destination-in";
+    wash(
+      own,
+      at.x,
+      at.y,
+      COLD[0],
+      COLD[1],
+      "rgba(0,0,0,1)",
+      "rgba(0,0,0,0)",
+      0,
+      0.6,
+    );
+  });
 }
 
 /** Seen from ahead, how much higher the tucked forelegs are held. */
@@ -290,6 +326,16 @@ export function cragmuffPieces(
             ),
           false,
         );
+    if (seamSeen(v)) {
+      const { x, y } = VIEWS[v].at(d.core);
+      add(
+        `cored_${v}`,
+        [x - COLD[0], y - COLD[1], x + COLD[0], y + COLD[1]],
+        QUALITY.body,
+        (c) => paintColdSeam(c, v, d, dim),
+        false,
+      );
+    }
     // It falls only in the last chapter: there the crystals go dark.
     if (d.bursts)
       add(

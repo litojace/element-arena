@@ -122,6 +122,40 @@ describe("the bosses' redesign", () => {
   );
 });
 
+describe("Cragmuff's defeat", () => {
+  it("puts out the light in his chest, softly", () => {
+    const { seconds, cue } = MOVES.defeat;
+    const cold = (facing: number) =>
+      Array.from({ length: Math.ceil(seconds * 30) }, (_, i) => {
+        const pose = cragmuffPose({
+          ...AT_REST,
+          ...cue(i / 30),
+          time: i / 30,
+          phase: 3,
+        });
+        return (
+          cragmuffPlacements(
+            pose,
+            facing,
+            3,
+            i / 30,
+            false,
+            "raid",
+            CRAGMUFF_A.build,
+          ).images.find((p) => p.key === "cored")?.alpha ?? 0
+        );
+      });
+    for (const facing of [0, 1, 2]) {
+      const shown = cold(facing);
+      expect(shown[0]).toBe(0);
+      expect(shown.at(-1)).toBeGreaterThan(0.99);
+      shown.slice(1).forEach((now, i) => {
+        expect(Math.abs(now - shown[i])).toBeLessThan(0.12);
+      });
+    }
+  });
+});
+
 describe("Cragmuff's anger", () => {
   const { temper } = CRAGMUFF_A.build;
   /** Everything placed at rest over a few seconds, seen from three-quarters. */
@@ -321,6 +355,12 @@ describe("Inkpurr's trail", () => {
     expect(shown.length).toBeGreaterThan(1);
     for (const spot of shown) expect(spot.x).toBeLessThan(0);
     expect(trail.step({ x: 147.5, y: 0 }, 4, true)).toEqual([]);
+  });
+  it("dries under everything of his, his tail too", () => {
+    const spots = walk(true, 2.5).shown.map((p) => p.z);
+    for (const facing of FACINGS)
+      for (const { z } of inkFrame({ clock: 1 }, facing).placements)
+        expect(Math.max(...spots)).toBeLessThan(z);
   });
   it("is not left among his copies, nor where he is only moved", () => {
     expect(walk(false, 2.5).shown).toEqual([]);

@@ -1,6 +1,6 @@
 // Lightning, drawn: a forked, jagged vein with its own soft light.
-import { line, type Ctx } from "../kit/brush";
-import { alpha, lerp, seeded } from "../kit/color";
+import type { Ctx } from "../kit/brush";
+import { alpha, clamp, lerp, seeded } from "../kit/color";
 import type { Pt } from "../kit/view";
 
 export interface Bolt {
@@ -60,10 +60,28 @@ export function paintBolts(
     [alpha(glow, 0.75), 3.2],
     [alpha(core, 1), 1.4],
   ];
-  for (const [color, width] of layers)
-    for (const { at, wide } of bolts) {
-      const path = new Path2D();
-      at.forEach((p, i) => (i ? path.lineTo(p.x, p.y) : path.moveTo(p.x, p.y)));
-      line(ctx, path, color, width * wide);
-    }
+  for (const [color, width] of layers) {
+    ctx.fillStyle = color;
+    for (const { at, wide } of bolts) ctx.fill(tapered(at, width * wide));
+  }
+}
+/** Along a bolt, at its full width by the second bend and to a point at each end. */
+function tapered(at: Pt[], width: number) {
+  const last = at.length - 1,
+    sides = at.map((p, i) => {
+      const before = at[Math.max(0, i - 1)],
+        after = at[Math.min(last, i + 1)],
+        long = Math.hypot(after.x - before.x, after.y - before.y) || 1,
+        half = (width / 2) * clamp(Math.min(i, last - i) * 0.6 + 0.12);
+      return {
+        p,
+        x: (-(after.y - before.y) / long) * half,
+        y: ((after.x - before.x) / long) * half,
+      };
+    }),
+    path = new Path2D();
+  for (const { p, x, y } of sides) path.lineTo(p.x + x, p.y + y);
+  for (const { p, x, y } of [...sides].reverse()) path.lineTo(p.x - x, p.y - y);
+  path.closePath();
+  return path;
 }

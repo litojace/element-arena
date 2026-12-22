@@ -475,6 +475,9 @@ export function cragmuffPlacements(
   };
   out.push(...hang("body", true, body));
   out.push(place("body", rearOn ? `bodyR_${v}` : `body_${v}`, body));
+  // Its core goes out with its horns, where the body has it painted on.
+  if (build.darkens && phase === 3 && v <= 2 && !rearOn && P.dim > 0.01)
+    out.push(place("cored", `cored_${v}`, body, P.dim));
   if (rearOn)
     for (const k of ["BL", "BR"] as const)
       hooves.push(ap(body, A[k].x, A[k].y + legLength));
