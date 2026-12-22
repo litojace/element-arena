@@ -128,13 +128,23 @@ export const CHAPTER_7_RING: Comic = {
             ms: 1000,
           },
           actors: [
+            // Beside the twins, so nothing stands before the ribbon.
+            {
+              who: "coilemur",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              facing: "right",
+              spot: { x: 10.6, bottom: 5, height: 40 },
+            },
             {
               who: "ribbon",
               pose: "idle",
               mood: "focus",
               light: 0.5,
               noShadow: true,
-              spot: { x: 50.3, bottom: 25, height: 21, width: 64 },
+              // From under one bell to under the other: they hold still, arms sway.
+              spot: { x: 57, bottom: 23, height: 27, width: 52 },
             },
             {
               who: "fizz",
@@ -143,7 +153,7 @@ export const CHAPTER_7_RING: Comic = {
               facing: "right",
               noShadow: true,
               tilt: -8,
-              spot: { x: 17.5, bottom: 10, height: 62 },
+              spot: { x: 31, bottom: 8, height: 58 },
             },
             {
               who: "crackle",
@@ -152,22 +162,15 @@ export const CHAPTER_7_RING: Comic = {
               facing: "left",
               noShadow: true,
               tilt: 8,
-              spot: { x: 82.5, bottom: 10, height: 62 },
-            },
-            {
-              who: "coilemur",
-              pose: "idle",
-              mood: "focus",
-              noShadow: true,
-              spot: { x: 36, bottom: 0, height: 52 },
+              spot: { x: 83, bottom: 8, height: 58 },
             },
           ],
           bubbles: [
             {
               who: "coilemur",
               line: "story.ch7.ring.itSnaps",
-              left: 20,
-              right: 46,
+              left: 2,
+              right: 60,
               top: 8,
               at: 500,
             },
