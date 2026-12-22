@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import {
   checkEveryPage,
   label,

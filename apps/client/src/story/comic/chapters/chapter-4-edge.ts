@@ -103,20 +103,12 @@ export const CHAPTER_4_EDGE: Comic = {
               top: 16,
               at: 1600,
             },
-            {
-              who: "astrabun",
-              line: "story.ch4.edge.dontLook",
-              left: 47,
-              right: 3,
-              top: 6,
-              at: 2800,
-            },
           ],
         },
       ],
     },
     {
-      // Why it can't wait: something is after them.
+      // Down there with them; and why it can't wait: something is after them.
       id: "bring-them-back",
       panels: [
         {
@@ -146,12 +138,20 @@ export const CHAPTER_4_EDGE: Comic = {
           ],
           bubbles: [
             {
+              who: "astrabun",
+              line: "story.ch4.edge.dontLook",
+              left: 47,
+              right: 3,
+              top: 4,
+              at: 500,
+            },
+            {
               who: "dew",
               line: "story.ch4.edge.echoesToo",
               left: 3,
-              right: 50,
-              top: 5,
-              at: 600,
+              right: 56,
+              top: 27,
+              at: 2400,
             },
           ],
         },

@@ -2,7 +2,7 @@
  * Chapter 4, panel 5: a pillow roof, after the first stage. You caught
  * Astrabun, and Zest's dream has leaked: it comes down on the only bridge.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicPanel } from "../comic-types";
 import { atTheCrossing, zestAsleep } from "./chapter-4-crossing";
 
 /** The dream: its two pictures and who is dreamt of rise and sink as one. */
@@ -10,6 +10,62 @@ const DREAM = { x: 48.8, bottom: 47.2, height: 52.2 } as const;
 
 /** … and where it comes down: over the middle of the rope bridge. */
 const ON_THE_BRIDGE = { x: 51.3, bottom: 14, height: 56 } as const;
+
+const inTheWay = {
+  ...atTheCrossing,
+  actors: [
+    zestAsleep,
+    {
+      who: "zest",
+      pose: "wave",
+      at: 0.35,
+      layer: "mid",
+      noShadow: true,
+      afloat: true,
+      spot: { x: 51.3, bottom: 21, height: 34 },
+    },
+    {
+      who: "astrabun",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      layer: "mid",
+      spot: { x: 36.6, bottom: 17.4, height: 21 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      mood: "normal",
+      layer: "mid",
+      spot: { x: 33, bottom: 16.2, height: 21 },
+    },
+    {
+      who: "mystowl",
+      pose: "idle",
+      facing: "right",
+      mood: "normal",
+      layer: "mid",
+      spot: { x: 40.2, bottom: 17.8, height: 21 },
+    },
+  ],
+  props: [
+    {
+      picture: "heights-dream-in",
+      layer: "mid",
+      afloat: true,
+      spot: ON_THE_BRIDGE,
+    },
+    {
+      picture: "heights-dream",
+      layer: "mid",
+      afloat: true,
+      front: true,
+      spot: ON_THE_BRIDGE,
+    },
+  ],
+} satisfies Partial<ComicPanel>;
+const AT_THE_BRIDGE = { x: 5, y: 1, zoom: 1.22 };
 
 export const CHAPTER_4_ROOF: Comic = {
   id: "ch4.roof",
@@ -120,7 +176,7 @@ export const CHAPTER_4_ROOF: Comic = {
               line: "story.ch4.roof.caughtMe",
               left: 3,
               right: 68,
-              top: 40,
+              top: 8,
               at: 600,
             },
             {
@@ -145,71 +201,20 @@ export const CHAPTER_4_ROOF: Comic = {
     },
     {
       // It comes down across the way on, with Zest in it, flexing.
-      id: "on-the-bridge",
+      id: "its-dream",
       panels: [
         {
-          ...atTheCrossing,
-          ms: 7200,
+          ...inTheWay,
+          ms: 5000,
           cues: [
             { at: 300, cue: "wobble", volume: 0.6 },
             { at: 100, cue: "breeze", volume: 0.5 },
           ],
           camera: {
             from: { x: 2, y: 3, zoom: 1.12 },
-            to: { x: 5, y: 1, zoom: 1.22 },
-            ms: 6000,
+            to: AT_THE_BRIDGE,
+            ms: 4600,
           },
-          actors: [
-            zestAsleep,
-            {
-              who: "zest",
-              pose: "wave",
-              at: 0.35,
-              layer: "mid",
-              noShadow: true,
-              afloat: true,
-              spot: { x: 51.3, bottom: 21, height: 34 },
-            },
-            {
-              who: "astrabun",
-              pose: "idle",
-              facing: "right",
-              mood: "happy",
-              layer: "mid",
-              spot: { x: 36.6, bottom: 17.4, height: 21 },
-            },
-            {
-              who: "you",
-              pose: "idle",
-              facing: "right",
-              mood: "normal",
-              layer: "mid",
-              spot: { x: 33, bottom: 16.2, height: 21 },
-            },
-            {
-              who: "mystowl",
-              pose: "idle",
-              facing: "right",
-              mood: "normal",
-              layer: "mid",
-              spot: { x: 40.2, bottom: 17.8, height: 21 },
-            },
-          ],
-          props: [
-            {
-              picture: "heights-dream-in",
-              layer: "mid",
-              afloat: true,
-              spot: ON_THE_BRIDGE,
-            },
-            {
-              picture: "heights-dream",
-              layer: "mid",
-              afloat: true,
-              front: true,
-              spot: ON_THE_BRIDGE,
-            },
-          ],
           bubbles: [
             {
               who: "zest",
@@ -217,7 +222,7 @@ export const CHAPTER_4_ROOF: Comic = {
               line: "story.ch4.roof.strongest",
               left: 60,
               right: 3,
-              top: 2,
+              top: 3,
               at: 500,
             },
             {
@@ -225,16 +230,34 @@ export const CHAPTER_4_ROOF: Comic = {
               line: "story.ch4.roof.itLeaked",
               left: 3,
               right: 58,
-              top: 11,
+              top: 20,
               at: 2000,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // No way round it.
+      id: "on-the-bridge",
+      panels: [
+        {
+          ...inTheWay,
+          ms: 4200,
+          cues: [{ at: 1400, cue: "creak", volume: 0.5 }],
+          camera: {
+            from: AT_THE_BRIDGE,
+            to: { x: 6, y: -5, zoom: 1.42 },
+            ms: 3000,
+          },
+          bubbles: [
             {
               who: "mystowl",
               line: "story.ch4.roof.onTheBridge",
               left: 3,
               right: 58,
-              top: 34,
-              at: 4400,
+              top: 10,
+              at: 700,
             },
           ],
         },
