@@ -295,21 +295,21 @@ The boat, Tidefin at the oars, one hand out to you. Glacelle on the sand, Tidelo
 
 ### The Keeper fight (stage T8), read while dodging
 
-| Key                              | Who      | English                                         | Mark     | Why |
-| -------------------------------- | -------- | ----------------------------------------------- | -------- | --- |
-| `story.keeper.panicking`         | label    | {title} · PANICKING                             | today    |     |
-| `story.keeper.atPeace`           | label    | {title} · SAFE AND SOUND                        | today    |     |
-| `story.encore.c2-t8`             | label    | Tidelotl hits 50% harder.                       | today    |     |
-| `story.keeper.kingsBubble`       | goal     | The king's bubble: three hits from each of you! | today    |     |
-| `story.line.c2TidefinHoldStill`  | Tidefin  | Tidefin: Hold still!                            | today    |     |
-| `story.line.c2GlacelleHoldStill` | Glacelle | Glacelle: Hold still!                           | today    |     |
-| `story.line.c2WhichOne`          | Tidefin  | Tidefin: Guess which one is me.                 | today    |     |
-| `story.line.c2Pretty`            | Glacelle | Glacelle: Pretty. And now, very still.          | reworded |     |
-| `story.line.c2TideOut`           | caption  | The tide went out. All of it.                   | today    |     |
-| `story.line.c2TidefinOut`        | Tidefin  | Tidefin: I'm out! Thanks!                       | reworded |     |
-| `story.line.c2GlacelleOut`       | Glacelle | Glacelle: It's cold in there. Thanks.           | reworded |     |
-| `story.line.c2Again`             | Tidefin  | Tidefin: Again. Faster.                         | today    |     |
-| `story.line.c2TideBack`          | caption  | Tidelotl lets the tide come back.               | today    |     |
+| Key                              | Who      | English                                         | Mark        | Why                                                           |
+| -------------------------------- | -------- | ----------------------------------------------- | ----------- | ------------------------------------------------------------- |
+| `story.keeper.panicking`         | label    | {title} · PANICKING                             | today       |                                                               |
+| `story.keeper.atPeace`           | label    | {title} · SAFE AND SOUND                        | today       |                                                               |
+| `story.encore.c2-t8`             | label    | Tidelotl hits 50% harder.                       | today       |                                                               |
+| `story.keeper.kingsBubble`       | goal     | The king's bubble: three hits from each of you! | today       |                                                               |
+| `story.line.c2TidefinHoldStill`  | Tidefin  | Tidefin: Keep mashing! I'm coming!              | reworded +2 | pressing is what frees you, so "Hold still!" was wrong advice |
+| `story.line.c2GlacelleHoldStill` | Glacelle | Glacelle: Keep mashing. I'm on it.              | reworded +2 |                                                               |
+| `story.line.c2WhichOne`          | Tidefin  | Tidefin: Guess which one is me.                 | today       |                                                               |
+| `story.line.c2Pretty`            | Glacelle | Glacelle: Pretty. And now, very still.          | reworded    |                                                               |
+| `story.line.c2TideOut`           | caption  | The tide went out. All of it.                   | today       |                                                               |
+| `story.line.c2TidefinOut`        | Tidefin  | Tidefin: I'm out! Thanks!                       | reworded    |                                                               |
+| `story.line.c2GlacelleOut`       | Glacelle | Glacelle: It's cold in there. Thanks.           | reworded    |                                                               |
+| `story.line.c2Again`             | Tidefin  | Tidefin: Again. Faster.                         | today       |                                                               |
+| `story.line.c2TideBack`          | caption  | Tidelotl lets the tide come back.               | today       |                                                               |
 
 ### Why this fight, one line on each stage card
 
