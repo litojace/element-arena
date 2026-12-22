@@ -20,7 +20,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { saguaro, skull, tuft } from "./canyon-props";
+import { saguaro, skull, tuft } from "./sandstorm-props";
 import {
   hoodoo,
   mass,
@@ -28,7 +28,7 @@ import {
   sandstoneAt,
   talus,
   type Mass,
-} from "./canyon-rock";
+} from "./sandstorm-rock";
 import { DUSK, aired, peaksShade, type PeaksLight } from "./peaks-light";
 import { peaksDome, smokeBanks } from "./peaks-sky";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
@@ -270,11 +270,11 @@ const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
   paint,
 });
 
-export const CANYON_SET = {
-  id: "canyon",
+export const SANDSTORM_SET = {
+  id: "sandstorm",
   pictures: {
-    "canyon-far": big((c) => far(c, DUSK), true),
-    "canyon-mid": big((c) => mid(c, DUSK)),
-    "canyon-rock": { ...ROCK, paint: (c) => standingRock(c, DUSK) },
+    "sandstorm-far": big((c) => far(c, DUSK), true),
+    "sandstorm-mid": big((c) => mid(c, DUSK)),
+    "sandstorm-rock": { ...ROCK, paint: (c) => standingRock(c, DUSK) },
   },
 } satisfies ScenerySet;
