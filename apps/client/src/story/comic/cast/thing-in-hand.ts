@@ -9,8 +9,9 @@ import { drawAtShare } from "../../../animation/shrunk-texture";
 import type { ThingInHand } from "../comic-types";
 import type { ComicRig, RigMaker } from "./guest";
 
-/** Over all of its own figure, under the next one (comic-rig-game.ts). */
+/** Over all of its own figure or behind it, and under the next one (comic-rig-game.ts). */
 const OVER_FIGURE = 4;
+const BEHIND_FIGURE = -0.5;
 
 const keyOf = (thing: ThingInHand) => `comic-thing-${thing.picture}`;
 
@@ -37,8 +38,7 @@ export const withThing =
       // smaller copy by now (setShare, when its panel played before).
       .setSize(picture.width, picture.height)
       .setOrigin(0.5, 0.5)
-      .setDepth(depth + OVER_FIGURE)
-      .setRotation(((thing.tilt ?? 0) * Math.PI) / 180);
+      .setDepth(depth + (thing.tucked ? BEHIND_FIGURE : OVER_FIGURE));
     const full = {
       image: picture,
       width: picture.width,
@@ -57,10 +57,17 @@ export const withThing =
       trigger: (move, now, ms) => rig.trigger(move, now, ms),
       render(frame, x, y, now, scale, alpha) {
         rig.render(frame, x, y, now, scale, alpha);
-        image
-          .setPosition(x + thing.x * scale, y - thing.up * scale)
-          .setScale((thing.width / picture.width) * scale)
-          .setAlpha(alpha);
+        // It changes sides with the figure, never mirrored itself.
+        const side = frame.order.facing === "left" ? -1 : 1;
+        image.setRotation((side * (thing.tilt ?? 0) * Math.PI) / 180);
+        const size = thing.width / picture.width;
+        if (thing.tucked && rig.underArm?.(image))
+          image.setPosition(side * thing.x, -thing.up).setScale(size);
+        else
+          image
+            .setPosition(x + side * thing.x * scale, y - thing.up * scale)
+            .setScale(size * scale)
+            .setAlpha(alpha);
       },
       destroy() {
         rig.destroy();

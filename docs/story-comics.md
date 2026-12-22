@@ -20,7 +20,9 @@ chapter's document on `claude/story-design` (`docs/story/`).
    stage's id. `after` plays once that stage is won, before the side stage
    it opens. Two comics at one place play in `comics.ts`'s order. The map
    takes it from there: it locks the comic until its place is reached,
-   Continue plays it once, and the Notebook keeps it to read again.
+   Continue plays it once, and the Notebook keeps it to read again. A side
+   stage's `before` comic plays on the way to that stage and its `after` comic
+   once it is won, never in the middle of the main trail (`world-model.ts`).
 3. **Its stop on the map:** the comic that opens the chapter has a scene of
    its own: a row in `TRAIL_SCENES` (`story/world/trail/trail-scenes.ts`)
    for its id, then paint the trail ([story-trail.md](story-trail.md)).
@@ -183,7 +185,8 @@ under half its size, and a small figure's outlines come out in steps
 
 Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
 pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
-`crest` bends a champion's crest and tugs it.
+`crest` bends a champion's crest and tugs it, `bears` puts Cragmuff's forehead
+to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
 lantern hangs on a post).
 
@@ -191,7 +194,8 @@ lantern hangs on a post).
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
   place. `front` puts it over the cast; `motion` moves it once or a few
-  times (`wobble`, `shiver`, `bob`, `swing`); `words` letters a line on it
+  times (`wobble`, `shiver`, `bob`, `swing`, `hop`; `tip` leans it over to its
+  `tilt`); `slide` brings it in, faster and faster with `falls`; `words` letters a line on it
   in the player's language, never in the picture.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
@@ -246,7 +250,9 @@ others (`comicRecordings`): nothing to list by hand.
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
-drift up and fade. One that doesn't drift stays: keep two apart. The letters are the same in every language:
+drift up and fade (`drift: true`), or sink away from you (`drift: "down"`, a
+hum into a well). One that doesn't drift stays: keep two apart. The letters
+are the same in every language:
 `text: "KRUMP!"`. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 

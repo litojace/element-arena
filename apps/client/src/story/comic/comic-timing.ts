@@ -81,6 +81,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
@@ -90,6 +91,12 @@ export function motionEnds(panel: ComicPanel) {
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
 }
+
+/** A figure this high up (percent of the panel) has half its shadow left. */
+const SHADE_HALF_UP = 14;
+
+/** How big and dark its shadow is with it `aloft` over the ground, 0 to 1. */
+export const shadeNear = (aloft: number) => 1 / (1 + aloft / SHADE_HALF_UP);
 
 /** Where a live actor is `ms` into its panel. */
 export interface ActorFrame {
@@ -108,8 +115,27 @@ export interface ActorFrame {
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
+  /** Its eyes are closed in sleep. */
+  asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
+  /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
+  bears?: number;
+}
+
+/** How long looking up from what it bears, or going back down, takes, ms. */
+const BOW_MS = 420;
+
+/** How far down an actor is under what it bears at `ms`, 0 (up) to 1. */
+export function bearsAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.bears) return undefined;
+  let up = 0;
+  for (const lift of a.bears.lifts ?? []) {
+    const since = (ms - lift.at) / BOW_MS,
+      left = (lift.at + lift.ms + BOW_MS - ms) / BOW_MS;
+    up = Math.max(up, Math.min(1, since, left));
+  }
+  return 1 - up * up * (3 - 2 * up);
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -133,6 +159,10 @@ export function moodAt(a: ComicActor, ms: number): Mood | undefined {
   return mood;
 }
 
+/** Whether an actor sleeps at `ms`: all along, or since it nodded off. */
+export const asleepAt = ({ asleep }: ComicActor, ms: number) =>
+  asleep === true || (!!asleep && asleep.at <= ms);
+
 /** The pose an actor holds at `ms`: its last change by then, or its first. */
 export function heldAt(a: ComicActor, ms: number): AnimationState {
   let pose = a.pose;
@@ -152,13 +182,15 @@ export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
 /** How see-through an Echo is. */
 export const ECHO_ALPHA = 0.58;
+/** How dark a silhouette lies on its wall. */
+const SILHOUETTE_ALPHA = 0.66;
 
 /** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
 export function alphaAt(a: ComicActor, ms: number): number {
   const part = (s: { at: number; ms: number }) =>
     Math.min(1, Math.max(0, (ms - s.at) / s.ms));
   return (
-    (a.echo ? ECHO_ALPHA : 1) *
+    (a.echo ? ECHO_ALPHA : a.silhouette ? SILHOUETTE_ALPHA : 1) *
     (a.comes ? part(a.comes) : 1) *
     (a.leaves ? 1 - part(a.leaves) : 1)
   );
@@ -222,12 +254,14 @@ export function actorFrame(
     held: base,
     dx: 0,
     dy: 0,
-    aloft: 0,
+    aloft: a.floats ?? 0,
     alpha: alphaAt(a, ms),
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
+    asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
+    bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
@@ -249,7 +283,7 @@ export function actorFrame(
     const way = wayAt(a, ms);
     frame.dx += way.x / 100;
     frame.dy -= way.up / a.spot.height;
-    frame.aloft = way.up;
+    frame.aloft += way.up;
     const gait = way.going?.gait;
     if (gait) {
       frame.held = gait;

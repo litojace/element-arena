@@ -33,27 +33,30 @@ import {
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
-import { GUESTS, isGuest } from "./cast";
+import { GUESTS, isGuest, roomOf } from "./cast";
 import { championRig, poseAssets } from "./cast/champion";
 import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { WholeFigure } from "./whole-figure";
-import { actorFrame, type ActorFrame } from "./comic-timing";
+import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
-import { ROOM, layOutStills, splitSheets } from "./still-sheet";
+import { layOutStills, splitSheets } from "./still-sheet";
 
 /** What stands in front of a panel's cast. */
 const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light";
 
 /**
  * The first thing of the panel's camera layer in front of its cast. One that
- * comes or slides is inside a wrapper (timed-picture.ts): then that.
+ * comes or slides is inside a wrapper (timed-picture.ts): then that. (A prop
+ * in front within a scenery layer is behind the cast with that layer.)
  */
 const firstInFront = (host: HTMLElement) =>
   Array.from(host.children).find(
-    (n) => n.matches(IN_FRONT) || n.querySelector(IN_FRONT),
+    (n) =>
+      n.matches(IN_FRONT) ||
+      (n.matches(".sc-timed") && n.querySelector(IN_FRONT)),
   ) ?? null;
 
 /** An actor of the playing panel, with its pose's still picture box. */
@@ -104,13 +107,11 @@ async function rigMakers(orders: readonly PoseOrder[]) {
   );
 }
 
-/** A figure this high up (percent of the panel) has half its shadow left. */
-const SHADE_HALF_UP = 14;
-
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
 function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
-  const near = 1 / (1 + f.aloft / SHADE_HALF_UP);
-  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px) scale(${near.toFixed(3)})`;
+  const near = shadeNear(f.aloft);
+  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
+  shade.style.scale = near.toFixed(3);
   shade.style.opacity = (f.alpha * near).toFixed(3);
 }
 
@@ -221,11 +222,16 @@ export class ComicRigGame {
   }
 
   /** Lets the figure at `index` fade as one, if it ever isn't whole. */
-  private whole({ echo, comes, leaves }: ComicActor, index: number) {
-    if (!echo && !comes && !leaves) return undefined;
+  private whole(a: ComicActor, index: number) {
+    if (!a.echo && !a.comes && !a.leaves && !a.silhouette) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
-    return new WholeFigure(this.scene, middle - half, middle + half);
+    return new WholeFigure(
+      this.scene,
+      middle - half,
+      middle + half,
+      a.silhouette,
+    );
   }
 
   /** Every pose's still picture, by its key. */
@@ -252,7 +258,7 @@ export class ComicRigGame {
   /** Poses painted `zoom` px a rig unit, by their keys: a frame a sheet. */
   private paint(orders: readonly PoseOrder[], zoom: number) {
     return new Map(
-      splitSheets(orders, () => ROOM, zoom).flatMap((sheet) =>
+      splitSheets(orders, roomOf, zoom).flatMap((sheet) =>
         this.paintSheet(sheet, zoom),
       ),
     );
@@ -264,7 +270,7 @@ export class ComicRigGame {
     zoom: number,
   ): [string, PaintedPose][] {
     const { game, scene } = this;
-    const { cells, width, height } = layOutStills(unique.map(() => ROOM));
+    const { cells, width, height } = layOutStills(unique.map(roomOf));
     game.scale.resize(width * zoom, height * zoom);
     scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     const rigs = unique.map((o, i) => this.rig(o, i));
@@ -418,6 +424,8 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
+          bears: f.bears,
+          asleep: f.asleep,
         },
         x,
         y,

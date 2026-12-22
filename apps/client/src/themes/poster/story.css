@@ -223,14 +223,30 @@
   position: absolute;
   height: calc(var(--size) * 0.09);
   aspect-ratio: calc(5 * var(--girth, 1)) / 1;
-  /* Centred under the feet, a little more below them than above, so the
+  /* Centred under the feet (--aside: Guest.feetBehind), a little more below them than above, so the
      feet stand on it. Dark enough to read on the brown burst ground too. */
-  translate: -50% 40%;
+  translate: calc(-50% + var(--aside, 0%)) 40%;
   background: radial-gradient(
     closest-side,
     rgba(13, 13, 15, 0.6),
     rgba(13, 13, 15, 0.42) 50%,
     rgba(13, 13, 15, 0)
+  );
+  pointer-events: none;
+}
+/* The shadow a lamp behind a figure throws in front of it (cast-shadow.ts):
+   its picture turned over at its feet and pushed away from the lamp. */
+:root[data-ui="poster"] .story-comic .sc-cast {
+  position: absolute;
+  width: auto;
+  transform-origin: 50% 100%;
+  transform: matrix(
+    1,
+    0,
+    calc(var(--lean) * -1),
+    calc(var(--length) * -1),
+    0,
+    0
   );
   pointer-events: none;
 }
@@ -259,16 +275,22 @@
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }
+/* Only its shape, as its live figure is drawn (whole-figure.ts). */
+:root[data-ui="poster"] .story-comic .sc-actor.is-silhouette {
+  filter: brightness(0);
+}
 
 /* ── lettered sound: cream, ink edge, the element as its hard shadow ── */
 :root[data-ui="poster"] .story-comic .sc-sound {
   position: absolute;
   padding: 6px 10px;
   rotate: var(--tilt, 0deg);
-  font: italic 900 clamp(22px, 3.7vw, 34px) / 1 var(--font-body);
+  font: italic 900 clamp(22px, 3.7vw, 34px) / var(--sound-line, 1)
+    var(--font-body);
   font-synthesis: style;
   letter-spacing: 0.01em;
-  white-space: nowrap;
+  text-align: center;
+  white-space: pre;
   color: var(--paper);
   -webkit-text-stroke: 7px var(--ink);
   paint-order: stroke fill;
@@ -280,6 +302,10 @@
   -webkit-text-stroke-width: 5px;
 }
 
+/* In its element's own colour: a sleeper's lilac Zs. */
+:root[data-ui="poster"] .story-comic .sc-sound.is-tinted {
+  color: color-mix(in oklab, var(--el) 60%, var(--paper));
+}
 /* On black its ink edge can't be seen, and the shadow past it read as a
    stray stroke: the words alone. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-black .sc-sound {
@@ -445,6 +471,9 @@
   font: 800 14px / 1.2 var(--font-body);
   letter-spacing: 0;
   --btn-tracking: 0;
+  /* A long reply (Spanish, Vietnamese, at 667) takes two even lines. */
+  white-space: normal;
+  text-wrap: balance;
 }
 :root[data-ui="poster"]
   .ui-btn:is([data-comic="reply"], [data-opening="reply"])::before {
@@ -660,6 +689,11 @@
   .sc-sound.is-drift {
   animation: sc-drift 1900ms ease-out var(--at) both;
 }
+/* Down a well: away from you, smaller as it goes. */
+:root[data-ui="poster"] .story-comic .sc-sound.is-sinking {
+  --drift-scale: 0.55;
+  --drift-to: 44px;
+}
 /* One that is over before the words come fades out at its time. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-sound.is-brief {
   animation:
@@ -673,6 +707,37 @@
   animation:
     sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both,
     sc-leave 300ms ease-in var(--until) forwards;
+}
+/* One that never finishes dims at its time instead, and trembles there. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-sound.is-lingering {
+  animation:
+    sc-appear 0s var(--at) both,
+    sc-dim 700ms ease-out var(--until) forwards;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-sound.is-lingering {
+  animation:
+    sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both,
+    sc-dim 700ms ease-out var(--until) forwards,
+    sc-tremble 420ms ease-in-out var(--until) 48 alternate;
+}
+@keyframes sc-dim {
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes sc-tremble {
+  from {
+    transform: translate(-0.6px, 0.4px);
+  }
+  50% {
+    transform: translate(0.7px, -0.5px);
+  }
+  to {
+    transform: translate(-0.3px, 0.7px);
+  }
 }
 @keyframes sc-leave {
   to {
@@ -704,7 +769,8 @@
   }
   to {
     opacity: 0;
-    translate: 0 -18px;
+    scale: var(--drift-scale, 1);
+    translate: 0 var(--drift-to, -18px);
   }
 }
 

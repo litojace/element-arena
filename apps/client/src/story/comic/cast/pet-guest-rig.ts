@@ -5,6 +5,7 @@
 import type Phaser from "phaser";
 import {
   PET_SKIN_BY_ID,
+  type PetColors,
   type PetSkin,
 } from "../../../../../../packages/shared/src/pets";
 import type { AnimationState } from "../../../animation/controller";
@@ -32,6 +33,7 @@ import { drawAtShare } from "../../../animation/shrunk-texture";
 import { canvasOf } from "../scenery/picture-canvas";
 import { loadPictures } from "../scenery/pictures";
 import type { Carried } from "./carried";
+import { closedEyes } from "./closed-eyes";
 import type { ComicRig, RigMaker, RigPart } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
@@ -41,6 +43,9 @@ const PAINT = PET_PAINT_RES[2];
 const FEET = { x: 50, y: 92 };
 /** How far (art units) and how slowly one in a bubble bobs. */
 const ADRIFT = { by: 2.6, ms: 2800 };
+/** How far (radians) and how slowly it paddles there, each foot in its turn. */
+const PADDLE = { by: 0.2, ms: 1700 };
+const FEET_IN_TURN = ["footL", "legBR", "legBL", "footR"] as const;
 /** How far shut its eyes are when a panel says so (a hum, a smile). */
 const SHUT = 0.12;
 
@@ -60,12 +65,16 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
 };
 
 /** A pet's part, or something it carries: `loose`, on no part of it. */
-type GuestPart = PetPart & { loose?: boolean };
+type GuestPart = PetPart & { loose?: boolean; turn?: number };
 type GuestParts = Record<PetView, GuestPart[]>;
 
 class PetGuest implements ComicRig {
   readonly parts: RigPart[] = [];
   private readonly images = new Map<GuestPart, Phaser.GameObjects.Image>();
+  /** Each view's eyes, closed: made the first time it sleeps. */
+  private readonly lids = new Map<GuestPart, Phaser.GameObjects.Image>();
+  /** What its textures are named by: its look and what it carries. */
+  private readonly look: string;
   private readonly root: Phaser.GameObjects.Container;
   private readonly anim: PetAnimator;
   private readonly move = new TriggeredMove();
@@ -78,7 +87,7 @@ class PetGuest implements ComicRig {
   private lastHeld: AnimationState = "idle";
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     depth: number,
     skin: PetSkin,
     private readonly painted: GuestParts,
@@ -88,33 +97,53 @@ class PetGuest implements ComicRig {
     this.floats = carries.some((c) => !c.on);
     this.root = scene.add.container(0, 0).setDepth(depth);
     // (Two villagers of one look may carry different things.)
-    const look = [skin.id, ...carries.map((c) => c.picture)].join("+");
+    this.look = [skin.id, ...carries.map((c) => c.picture)].join("+");
     for (const view of PET_VIEWS)
-      painted[view].forEach((part, i) => {
-        const key = `comic-pet-${look}-${view}-${i}-${part.layer}`;
-        if (!scene.textures.exists(key))
-          addCanvasTexture(scene.textures, key, part.image);
-        const image = scene.add.image(0, 0, key).setOrigin(0, 0);
-        this.root.add(image);
-        this.images.set(part, image);
-        const { image: full } = part;
-        this.parts.push({
-          key,
-          painted: full.width / part.w,
-          setShare: (share) =>
-            drawAtShare(
-              scene.textures.get(key),
-              { image: full, width: full.width, height: full.height },
-              share,
-            ),
-        });
-      });
+      painted[view].forEach((part, i) =>
+        this.images.set(part, this.image(part, `${view}-${i}-${part.layer}`)),
+      );
+  }
+  /** A part's image, its texture made once however many panels show it. */
+  private image(part: GuestPart, name: string) {
+    const { textures, add } = this.scene;
+    const key = `comic-pet-${this.look}-${name}`;
+    const { image: full } = part;
+    if (!textures.exists(key)) addCanvasTexture(textures, key, full);
+    const image = add.image(0, 0, key).setOrigin(0, 0);
+    this.root.add(image);
+    this.parts.push({
+      key,
+      painted: full.width / part.w,
+      setShare: (share) =>
+        drawAtShare(
+          textures.get(key),
+          { image: full, width: full.width, height: full.height },
+          share,
+        ),
+    });
+    return image;
+  }
+  /** What shows of a part: itself, or for a sleeper's eyes, their lids. */
+  private shown(part: GuestPart, asleep: boolean) {
+    if (!asleep || part.layer !== "eyes") return this.images.get(part)!;
+    let lids = this.lids.get(part);
+    if (!lids) {
+      lids = this.image(closedEyes(part), `${this.anim.view}-asleep`);
+      this.lids.set(part, lids);
+    }
+    return lids;
   }
   trigger(state: AnimationState, now: number, ms: number) {
     this.move.play(state, now, ms);
   }
   render(
-    { order, held, speed, mood }: Parameters<ComicRig["render"]>[0],
+    {
+      order,
+      held,
+      speed,
+      mood,
+      asleep = false,
+    }: Parameters<ComicRig["render"]>[0],
     x: number,
     y: number,
     now: number,
@@ -149,13 +178,19 @@ class PetGuest implements ComicRig {
       view,
       look: 0,
     });
-    if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
+    if (asleep) this.anim.pose.eyes.sy = 1;
+    else if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
+    if (this.floats)
+      FEET_IN_TURN.forEach((foot, i) => {
+        const turn = now / PADDLE.ms + i / FEET_IN_TURN.length;
+        this.anim.pose[foot].r += PADDLE.by * Math.sin(turn * Math.PI * 2);
+      });
     for (const { on, held } of this.carries)
       if (on && held) Object.assign(this.anim.pose[on], held);
     const pose = trick
       ? trickPose(trick, p, now / 1000)
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
-    this.place(pose);
+    this.place(pose, asleep);
     const adrift = this.floats
       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
       : 0;
@@ -165,7 +200,10 @@ class PetGuest implements ComicRig {
       .setAlpha(alpha);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
-  private place(pose: { lift: number; tilt: number; sx: number; sy: number }) {
+  private place(
+    pose: { lift: number; tilt: number; sx: number; sy: number },
+    asleep: boolean,
+  ) {
     const c = Math.cos(pose.tilt),
       s = Math.sin(pose.tilt),
       ax = this.anim.face * pose.sx,
@@ -189,9 +227,9 @@ class PetGuest implements ComicRig {
       const bone = part.loose ? undefined : mats[part.layer];
       const unit = part.w / part.image.width;
       const d = decompose(
-        mul(bone ? mul(base, bone) : base, [unit, 0, 0, unit, part.x, part.y]),
+        mul(bone ? mul(base, bone) : base, partMatrix(part, unit)),
       );
-      const image = this.images.get(part)!;
+      const image = this.shown(part, asleep);
       image
         .setVisible(true)
         .setPosition(d.x, d.y)
@@ -205,6 +243,21 @@ class PetGuest implements ComicRig {
   }
 }
 
+/** Where a part's picture lies on its joint, `unit` art units a pixel. */
+function partMatrix({ x, y, w, h, turn = 0 }: GuestPart, unit: number): Mat {
+  if (!turn) return [unit, 0, 0, unit, x, y];
+  const c = Math.cos(turn),
+    s = Math.sin(turn);
+  return [
+    c * unit,
+    s * unit,
+    -s * unit,
+    c * unit,
+    x + w / 2 - (c * w - s * h) / 2,
+    y + h / 2 - (s * w + c * h) / 2,
+  ];
+}
+
 /** `parts` with what the villager carries over them, in each view. */
 async function withCarried(
   parts: PetParts,
@@ -213,7 +266,7 @@ async function withCarried(
   if (!carries.length) return parts;
   const pictures = await loadPictures(carries.map((c) => c.picture));
   const carried = (view: PetView): GuestPart[] =>
-    carries.flatMap(({ picture, on, at }) => {
+    carries.flatMap(({ picture, on, at, turn }) => {
       const source = pictures.get(picture);
       const box = at[view];
       if (!source || !box) return [];
@@ -221,23 +274,43 @@ async function withCarried(
       return {
         layer: on ?? "accTop",
         loose: !on,
+        turn,
         image,
         ...box,
         h: (box.w * image.height) / image.width,
       };
     });
+  // The flipper that holds something up is in front of the body, too.
+  const holding = new Set(carries.flatMap((c) => (c.held && c.on) ?? []));
+  const ordered = (view: PetView): GuestPart[] => [
+    ...parts[view].filter((p) => !holding.has(p.layer)),
+    ...parts[view].filter((p) => holding.has(p.layer)),
+    ...carried(view),
+  ];
   return Object.fromEntries(
-    PET_VIEWS.map((view) => [view, [...parts[view], ...carried(view)]]),
+    PET_VIEWS.map((view) => [view, ordered(view)]),
   ) as GuestParts;
 }
 
-/** Paint a look's parts and load what it carries, then make villagers of it. */
+/**
+ * Paint a look's parts, in its own colours but for `colors`, and load what
+ * it carries, then make villagers of it.
+ */
 export async function preparePet(
   skinId: string,
   carries: readonly Carried[] = [],
+  colors?: Partial<PetColors>,
 ): Promise<RigMaker> {
-  const skin = PET_SKIN_BY_ID[skinId];
-  if (!skin) throw new Error(`pet-guest-rig: no pet look "${skinId}"`);
+  const own = PET_SKIN_BY_ID[skinId];
+  if (!own) throw new Error(`pet-guest-rig: no pet look "${skinId}"`);
+  // (Other colours are another look: its textures go by its id.)
+  const skin: PetSkin = colors
+    ? {
+        ...own,
+        id: [own.id, ...Object.values(colors)].join("-"),
+        colors: { ...own.colors, ...colors },
+      }
+    : own;
   const parts = await paintPetParts(skin, PAINT);
   if (!parts) throw new Error(`pet-guest-rig: ${skinId} didn't paint`);
   const all = await withCarried(parts, carries);

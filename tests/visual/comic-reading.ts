@@ -518,6 +518,42 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         )
           out.push(`"${words(tag)}" is under the live figures`);
       }
+      // Words lettered on a thing break after a mark or a space, never
+      // inside a word (Japanese and Chinese break anywhere by themselves).
+      for (const l of panel.querySelectorAll(".sc-lettered > span")) {
+        const node = l.firstChild!;
+        const said = node.textContent!;
+        const topOf = (k: number) => {
+          const at = document.createRange();
+          at.setStart(node, k);
+          at.setEnd(node, k + 1);
+          return at.getBoundingClientRect();
+        };
+        for (let k = 1; k < said.length; k++) {
+          const [was, now] = [topOf(k - 1), topOf(k)];
+          const newLine = now.top > was.top + was.height / 2;
+          if (newLine && !/[\s\p{P}]/u.test(said[k - 1]))
+            out.push(`lettering breaks inside a word: ${said} (at ${k})`);
+        }
+      }
+      // A caption clear of the things pinned up under it.
+      for (const c of panel.querySelectorAll(".sc-caption")) {
+        const range = document.createRange();
+        range.selectNodeContents(c);
+        const a = range.getBoundingClientRect();
+        for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          const d = R(p);
+          if (
+            a.left < d.right + 3 &&
+            d.left < a.right + 3 &&
+            a.top < d.bottom + 3 &&
+            d.top < a.bottom + 3
+          )
+            out.push(
+              `caption on ${p.dataset.picture ?? "a rock"}: ${words(c)}`,
+            );
+        }
+      }
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
         if (!within(R(c), box))
           out.push(`words leave their panel: ${words(c)}`);
@@ -590,7 +626,12 @@ export function shadowProblems(page: Page) {
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
-      if (!shade) return out.push(`panel ${i}: no shadow under you`);
+      if (!shade) {
+        // A panel with no shadow at all means it: its ground tips.
+        if (panel.querySelector(".sc-shade"))
+          out.push(`panel ${i}: no shadow under you`);
+        return;
+      }
       const s = shade.getBoundingClientRect();
       // A low sun throws it a little to the far side (story-scenery.css).
       const aside = panel.classList.contains("is-sun-left")

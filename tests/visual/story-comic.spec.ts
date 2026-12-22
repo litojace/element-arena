@@ -20,6 +20,8 @@ import { ISLAND } from "./ui-measure";
 // clear (expectMarksWhole). Then reading it: Next, Back, a reply's own
 // page, Skip, and nothing fetched while it is read.
 const COMIC = "ch1.opening";
+/** Its pages in order, with the reply that asks after the rock. */
+const PAGES = ["road", "why", "wake", "burst", "reply", "rock"];
 const LANGS: Locale[] = ["en", "vi", "es", "zh-Hans", "ja", "ko"];
 const PHONE = { width: 667, height: 375 };
 const SIZES = [
@@ -71,7 +73,7 @@ for (const lang of LANGS)
         { ...PHONE, phone: true },
         { info, reply: "rockOkay" },
       );
-      expect(pages).toEqual(["road", "wake", "burst", "reply", "rock"]);
+      expect(pages).toEqual(PAGES);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -125,6 +127,8 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     // plays finishes its motion first.
     const tapPage = () => page.locator(".sc-pages").click();
     await stepOnce(page, tapPage);
+    await expect(comic).toHaveAttribute("data-page", "why");
+    await stepOnce(page, tapPage);
     await expect(comic).toHaveAttribute("data-page", "wake");
     await expect(shownPanels(page)).toHaveCount(1);
     // Panel 2 has just begun (it plays 3 s): the first tap finishes it.
@@ -150,8 +154,10 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await page.locator(".sc-back").click();
     await expect(comic).toHaveAttribute("data-page", "wake");
     await page.locator(".sc-back").click();
+    await expect(comic).toHaveAttribute("data-page", "why");
+    await page.locator(".sc-back").click();
     await expect(comic).toHaveAttribute("data-page", "road");
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 4; i++)
       await stepOnce(page, () => page.keyboard.press("ArrowRight"));
     // The replies wait: a tap on the page doesn't skip them.
     await expect(comic).toHaveAttribute("data-page", "reply");
@@ -241,13 +247,13 @@ for (const lang of ["en", "vi", "es"] as const)
           size,
           { reply: "rockOkay" },
         );
-        expect(pages).toEqual(["road", "wake", "burst", "reply", "rock"]);
+        expect(pages).toEqual(PAGES);
         // The pictures, page by page (reopened, each page whole).
         await page.evaluate(() => {
           const w = window as any;
           w.__comicDone = w.__storyComic.open("ch1.opening");
         });
-        for (const id of ["road", "wake", "burst", "reply", "rock"]) {
+        for (const id of PAGES) {
           await expect(page.locator(".story-comic")).toHaveAttribute(
             "data-page",
             id,
@@ -303,7 +309,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     expect(road.animations).not.toContain("sc-fly");
     await stepOnce(page, () => page.locator(".sc-pages").click());
     await expect(
-      page.locator('.sc-page[data-page="wake"] .sc-panel.is-playing .sc-live'),
+      page.locator('.sc-page[data-page="why"] .sc-panel.is-playing .sc-live'),
     ).toHaveCount(1);
     await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
     // Auto: the next panel comes by itself once this one has been read.
@@ -338,7 +344,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     // Still: panel 1's tuft stays; the burst's clods aren't drawn.
     expect((await nearLayer(page, "road")).opacity).toBe("1");
     expect((await nearLayer(page, "burst")).opacity).toBe("0");
-    for (let i = 0; i < 2; i++)
+    for (let i = 0; i < PAGES.indexOf("burst"); i++)
       await stepOnce(page, () => page.locator(".sc-pages").click());
     await expect(comic).toHaveAttribute("data-page", "burst");
     await page.waitForTimeout(1500);

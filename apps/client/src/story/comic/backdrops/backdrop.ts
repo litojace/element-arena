@@ -26,6 +26,11 @@ export interface ScenePiece extends PictureTiming {
    */
   motion?: "drift" | "glide" | "sway" | "breathe" | "burn";
   /**
+   * It is a bell, rung at `at` ms: it swings from its hook, `hook` in
+   * percent of the picture.
+   */
+  rung?: { at: number; hook: { x: number; y: number } };
+  /**
    * Where the picture lies in the frame, in its units (scenery/vale-frame.ts
    * FRAME), if it is smaller than the whole frame: something small in the
    * scene, or a light cut to what it lights. It stays on its place in the

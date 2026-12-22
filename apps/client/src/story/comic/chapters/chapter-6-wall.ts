@@ -541,7 +541,7 @@ export const CHAPTER_6_WALL: Comic = {
             },
             {
               who: "pyranda",
-              has: { picture: "festival-ember", x: 30, up: 30, width: 20 },
+              has: { picture: "festival-ember", x: -30, up: 30, width: 20 },
               pose: "idle",
               facing: "left",
               mood: "focus",
@@ -592,7 +592,7 @@ export const CHAPTER_6_WALL: Comic = {
           actors: [
             {
               who: "pyranda",
-              has: { picture: "festival-ember", x: 30, up: 30, width: 20 },
+              has: { picture: "festival-ember", x: -30, up: 30, width: 20 },
               pose: "idle",
               facing: "left",
               mood: "hurt",

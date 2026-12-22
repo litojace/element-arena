@@ -47,7 +47,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 from: { x: 0, y: 18 },
                 at: 600,
                 ms: 4600,
-                aboard: true,
+                asLeg: true,
               },
             },
           ],

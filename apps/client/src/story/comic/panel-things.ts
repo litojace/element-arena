@@ -15,9 +15,16 @@ export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
 /** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
 const ROCK_UNITS = 90;
 
-/** A prop, set to come, move and go, with its words lettered on it. */
-export const propNodes = (p: ComicProp, painted?: PropPicture) =>
-  timed("rock" in p ? {} : p, propPictureNodes(p, painted));
+/**
+ * A prop, set to come, move and go, with its words lettered on it. The
+ * outermost element says it is in front: the live cast goes in under it
+ * (comic-rig-game.ts).
+ */
+export function propNodes(p: ComicProp, painted?: PropPicture) {
+  const nodes = timed("rock" in p ? {} : p, propPictureNodes(p, painted));
+  if (isFront(p)) for (const node of nodes) node.classList.add("is-front");
+  return nodes;
+}
 
 function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   const source =
@@ -26,7 +33,6 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   const classes = ["sc-prop"];
   if (p.soft) classes.push("is-soft");
   if ("rock" in p) return [placed(source, classes.join(" "), p.spot, p.tilt)];
-  if (p.front) classes.push("is-front");
   if (p.motion) classes.push(`is-${p.motion.kind}`);
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;

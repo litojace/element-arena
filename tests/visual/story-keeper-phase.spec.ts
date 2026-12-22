@@ -31,14 +31,14 @@ const READS: Record<
   { holding: string; again: string; againTwice: string }
 > = {
   es: {
-    holding: "AGUANTANDO",
-    again: "Terradon: …Cabe uno más.",
+    holding: "SOSTENIENDO",
+    again: "Terradon: …Cabe alguien más.",
     againTwice: "Wombolder: ¿Vienes o qué?",
   },
   vi: {
-    holding: "ĐANG GỒNG",
-    again: "Terradon: …Còn chỗ cho một đứa nữa nè.",
-    againTwice: "Wombolder: Bạn có vô hông dị?",
+    holding: "ĐANG GẮNG ĐỠ",
+    again: "Terradon: …Còn chỗ cho một đứa nữa đó.",
+    againTwice: "Wombolder: Bạn có vào không đây?",
   },
   en: {
     holding: "HOLDING",
@@ -416,10 +416,10 @@ for (const lang of ["es", "vi"] as const)
 
 // The allies' title and their lines on cue, in your language (story/
 // story-names.ts, story-lines.ts): "Ally" over their names, and Wombolder's
-// "Pillar! Mine!" in the callout row for a few seconds.
+// "That pillar's mine!" in the callout row for a few seconds.
 const ALLY: Record<string, { title: string; line: string }> = {
-  es: { title: "Aliado", line: "Wombolder: ¡Pilar! ¡Mío!" },
-  vi: { title: "Đồng minh", line: "Wombolder: Cột! Của tui!" },
+  es: { title: "Aliado", line: "Wombolder: ¡Ese pilar es mío!" },
+  vi: { title: "Đồng minh", line: "Wombolder: Cây cột đó để tui!" },
 };
 /**
  * Waits until the name plates stand still: moved fighters take the camera
@@ -480,7 +480,7 @@ for (const lang of ["es", "vi"] as const)
         // title: LEAD's review, 19 Dec), below the lower pillars.
         await page.evaluate(() => {
           const k = (window as any).__keeper;
-          k.arena.raid.message = "Wombolder: Pillar! Mine!";
+          k.arena.raid.message = "Wombolder: That pillar's mine!";
           k.step(0.2);
           const [me, a, b] = k.arena.heroes();
           Object.assign(me, { x: 620, y: 720, vx: 0, vy: 0 });
@@ -562,8 +562,8 @@ for (const lang of ["es", "vi"] as const)
 // Wombolder sits down in the circle: "Scoot over.", in your language, in
 // the callout row (story-lines.ts; the server says it once).
 const SCOOT: Record<string, string> = {
-  es: "Wombolder: Hazme sitio.",
-  vi: "Wombolder: Xích qua chút coi.",
+  es: "Wombolder: Hazme un lugarcito.",
+  vi: "Wombolder: Xích qua một chút nha bác.",
 };
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)

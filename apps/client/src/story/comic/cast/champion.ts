@@ -1,4 +1,5 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
+import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
@@ -13,6 +14,9 @@ const SEATED_MS = 1000;
 
 /** The rig draws its art at half size (rig.ts): art units a rig unit. */
 const ART_PER_RIG_UNIT = 2;
+
+/** The arm nearest the reader, in its parts' keys (rigKey in assets.ts). */
+const NEAR_ARM = /^rig-[a-z]+-(down|left|right|up)-armR\b/;
 
 /** Its parts' pixels, and how many of them an art unit is. */
 export interface ChampionArt {
@@ -78,20 +82,27 @@ export const championRig =
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },
-      render({ order, held, speed, mood, crest }, x, y, now, scale, alpha) {
+      render(frame, x, y, now, scale, alpha) {
+        const { order, held, speed } = frame;
         // Seated as the panel opens: it sits already, it doesn't sit down.
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
         rig.root.setScale(scale);
-        rig.render(
-          poseFor(order, held, speed, mood, crest),
-          x,
-          y,
-          now,
-          alpha,
-          false,
+        rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
+      },
+      underArm(image) {
+        const { list } = rig.root;
+        const arm = list.findIndex((part) =>
+          NEAR_ARM.test((part as Phaser.GameObjects.Image).texture?.key),
         );
+        if (arm < 0) return false;
+        // (Turning puts its parts in another order: each frame.)
+        const at = list.indexOf(image);
+        if (at < 0) rig.root.addAt(image, arm);
+        else if (at !== arm - 1)
+          rig.root.moveTo(image, at < arm ? arm - 1 : arm);
+        return true;
       },
       destroy: () => rig.destroy(),
     };

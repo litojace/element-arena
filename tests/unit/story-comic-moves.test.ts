@@ -2,11 +2,17 @@
 // fade, and pictures that come, slide in and go (docs/story-comics.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  facingsOf,
+  heldMove,
+  poseKey,
+  uniquePoses,
+} from "../../apps/client/src/story/comic/comic-actors";
 import {
   ECHO_ALPHA,
   actorFrame,
   alphaAt,
+  asleepAt,
   facingAt,
   finalFacing,
   motionEnds,
@@ -118,6 +124,41 @@ describe("how a figure shows and looks", () => {
     expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
   });
 
+  it("nods off when its time comes, and its still sleeps", () => {
+    const nods: ComicActor = {
+      who: "duskveil",
+      pose: "idle",
+      asleep: { at: 1200 },
+      spot: SPOT,
+    };
+    const all = frames(nods);
+    expect(all.every((f) => f.asleep === f.ms >= 1200)).toBe(true);
+    expect(asleepAt(nods, Infinity)).toBe(true);
+    expect(asleepAt({ ...nods, asleep: true }, 0)).toBe(true);
+    expect(asleepAt({ ...nods, asleep: undefined }, Infinity)).toBe(false);
+  });
+
+  it("a silhouette lies on its wall, never quite black, and is a picture of its own", () => {
+    const shade: ComicActor = {
+      who: "voltkit",
+      pose: "idle",
+      silhouette: true,
+      spot: SPOT,
+    };
+    expect(alphaAt(shade, 0)).toBeGreaterThan(ECHO_ALPHA);
+    expect(alphaAt(shade, 0)).toBeLessThan(1);
+    const order = {
+      who: "voltkit",
+      skin: null,
+      pose: "idle",
+      at: 0,
+      facing: "down",
+      shell: false,
+    } as const;
+    expect(poseKey({ ...order, silhouette: true })).not.toBe(poseKey(order));
+    expect(poseKey({ ...order, asleep: true })).not.toBe(poseKey(order));
+  });
+
   it("one that leaves is gone from its still", () => {
     const popped = { ...echo, comes: undefined, leaves: { at: 400, ms: 200 } };
     expect(alphaAt(popped, 0)).toBe(ECHO_ALPHA);
@@ -144,7 +185,7 @@ describe("a picture that comes, slides and goes", () => {
       "utf8",
     );
     const [, x1, y1, x2, y2] = css
-      .slice(css.indexOf(".is-ridden"))
+      .slice(css.indexOf(".is-leg"))
       .match(/cubic-bezier\(([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)/)!
       .map(Number);
     const bezier = (a: number, b: number, t: number) =>
@@ -174,6 +215,17 @@ describe("a picture that comes, slides and goes", () => {
         slide: { from: { x: 9, y: 0 }, at: 0, ms: 900 },
       }),
     ).toBe(900);
+    expect(
+      timingEnds({
+        until: 100,
+        grow: {
+          from: { x: 0.2, y: 1 },
+          about: { x: 50, y: 90 },
+          at: 400,
+          ms: 1200,
+        },
+      }),
+    ).toBe(1600);
   });
 
   it("keeps its panel playing until then", () => {
@@ -185,5 +237,31 @@ describe("a picture that comes, slides and goes", () => {
       props: [{ picture: "shallows-lantern", spot: SPOT, until: 3000 }],
     };
     expect(motionEnds(panel)).toBe(3600);
+  });
+});
+
+describe("the poses a comic paints", () => {
+  const facingUs = {
+    who: "pyranda",
+    skin: null,
+    pose: "idle",
+    at: 0.3,
+    facing: "left",
+    shell: false,
+  } as const;
+
+  // Chapter 6, 22 Dec: she began with her back to us in one panel and ended
+  // as in the next; her back's art never loaded, and she was black boxes.
+  it("keeps every way a pose looked before, whichever panel shows it last", () => {
+    const turned = { ...facingUs, turnsFrom: ["up"] } as const;
+    const other = { ...facingUs, turnsFrom: ["down"] } as const;
+    for (const orders of [
+      [turned, facingUs, other],
+      [other, facingUs, turned],
+    ]) {
+      const poses = uniquePoses(orders);
+      expect(poses).toHaveLength(1);
+      expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
+    }
   });
 });

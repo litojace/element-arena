@@ -13,6 +13,8 @@ import { INKPURR_GUESTS } from "./inkpurr";
 import { LUMIWICK_GUEST } from "./lumiwick";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
+import type { Facing } from "../comic-types";
+import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
@@ -31,11 +33,27 @@ export type ComicSpeaker = CharacterId | GuestId;
 export const isGuest = (who: string): who is GuestId =>
   Object.prototype.hasOwnProperty.call(GUESTS, who);
 
+/** The room a still of an actor is painted in (still-sheet.ts). */
+export const roomOf = ({ who }: { who: ComicSpeaker }): Room => ({
+  ...ROOM,
+  ...(isGuest(who) ? (GUESTS[who] as Guest).room : undefined),
+});
+
 /** How much wider than a champion someone stands (cast/guest.ts). */
 export function girthOf(who: string): number {
   if (!isGuest(who)) return 1;
   const { girth = 1 }: Guest = GUESTS[who];
   return girth;
+}
+
+/**
+ * How far right of the middle of `who`'s picture its shadow lies, as a share
+ * of the shadow's width, so it is under the feet (Guest.feetBehind).
+ */
+export function shadowAside(who: string, facing?: Facing): number {
+  if (!isGuest(who)) return 0;
+  const { feetBehind = 0 }: Guest = GUESTS[who];
+  return facing === "right" ? -feetBehind : facing === "left" ? feetBehind : 0;
 }
 
 /** A speaker's name and element (lowercase), for its name tag. */

@@ -10,11 +10,15 @@ import { COLUMNS_BACKDROPS } from "./columns";
 import { HEARTHHOLLOW_BACKDROPS } from "./hearthhollow";
 import { HIGH_STEPS_BACKDROPS } from "./high-steps";
 import { GARDENS_BACKDROPS } from "./gardens";
+import { CANYON_BACKDROPS } from "./canyon";
+import { GATE_BACKDROPS } from "./gate";
+import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { HUM_BACKDROPS } from "./hum";
 import { PEAKS_BACKDROPS } from "./peaks";
 import { PLAIN_BACKDROPS } from "./plain";
 import { SKY_TERRACE_BACKDROPS } from "./sky-terrace";
+import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
 import { SHALLOWS_BACKDROPS } from "./shallows";
 import { VALE_BACKDROPS } from "./vale";
@@ -37,6 +41,10 @@ export const BACKDROP_FILES = [
   PEAKS_BACKDROPS,
   SKY_TERRACE_BACKDROPS,
   GARDENS_BACKDROPS,
+  CANYON_BACKDROPS,
+  GATE_BACKDROPS,
+  HEIGHTS_BACKDROPS,
+  SPIRE_VIEW_BACKDROPS,
   SQUARE_BACKDROPS,
   WELL_BACKDROPS,
   WISH_WALL_BACKDROPS,
@@ -50,11 +58,15 @@ const ALL = {
   ...HEARTHHOLLOW_BACKDROPS,
   ...HIGH_STEPS_BACKDROPS,
   ...GARDENS_BACKDROPS,
+  ...CANYON_BACKDROPS,
+  ...GATE_BACKDROPS,
+  ...HEIGHTS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
   ...HUM_BACKDROPS,
   ...PEAKS_BACKDROPS,
   ...PLAIN_BACKDROPS,
   ...SKY_TERRACE_BACKDROPS,
+  ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...WELL_BACKDROPS,

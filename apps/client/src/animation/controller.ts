@@ -80,8 +80,15 @@ export interface AnimationPose {
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
    */
   skinGround?: boolean;
+  /**
+   * Only the champion and what it wears, none of its skin's effects: a
+   * shadow on a wall (a story comic).
+   */
+  plain?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** Asleep where it stands: its eyes stay shut (a story comic). */
+  asleep?: boolean;
   /** Sitting on the ground (a story comic; champion-sits.ts). */
   sit?: boolean;
   /**

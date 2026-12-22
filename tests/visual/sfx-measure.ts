@@ -6,6 +6,7 @@
  * Loudness is measured as docs/music.md "Loudness, measured" describes: the
  * loudest 50 ms through a phone speaker's range (300 Hz to 9 kHz).
  */
+import { cutShort } from "../../apps/client/src/audio";
 import { playRecipe, type SfxRecipe } from "../../apps/client/src/sfx";
 
 export const RATE = 48000;
@@ -94,12 +95,18 @@ export const renderRecording = (
   bus: number,
 ) => renderRecordings([{ recording, level, at: 0 }], bus);
 
+/** A recording to play `at` s, tuned and cut off as the game would (audio.ts). */
+interface Play {
+  recording: AudioBuffer;
+  level: number;
+  at: number;
+  pitch?: number;
+  cut?: number;
+}
+
 /** Render recorded sounds, each `at` s, through one effects bus. */
-export async function renderRecordings(
-  plays: readonly { recording: AudioBuffer; level: number; at: number }[],
-  bus: number,
-) {
-  const ends = plays.map((p) => p.at + p.recording.duration);
+export async function renderRecordings(plays: readonly Play[], bus: number) {
+  const ends = plays.map((p) => p.at + p.recording.duration / (p.pitch ?? 1));
   const ctx = new OfflineAudioContext(
     1,
     Math.ceil(RATE * (LEAD + Math.max(0, ...ends) + 0.15)),
@@ -111,8 +118,10 @@ export async function renderRecordings(
     source.buffer = p.recording;
     const gain = ctx.createGain();
     gain.gain.value = p.level;
-    source.connect(gain).connect(out);
-    source.start(LEAD + p.at);
+    source.playbackRate.value = p.pitch ?? 1;
+    const at = LEAD + p.at;
+    source.connect(gain).connect(p.cut ? cutShort(ctx, out, at + p.cut) : out);
+    source.start(at);
   }
   return withoutLead(await ctx.startRendering());
 }

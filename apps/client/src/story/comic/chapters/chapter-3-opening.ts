@@ -11,7 +11,7 @@ const BOAT = { x: 18, bottom: 2, height: 17.5 };
 /** The last stretch it glides, and how long that takes. */
 const GLIDE = { from: -16, ms: 3500 };
 const gliding: PictureTiming = {
-  slide: { from: { x: GLIDE.from, y: 0 }, at: 0, ms: GLIDE.ms, aboard: true },
+  slide: { from: { x: GLIDE.from, y: 0 }, at: 0, ms: GLIDE.ms, asLeg: true },
 };
 /** Where you stand on the jetty; in the boat you stand `BOW` off that. */
 const JETTY = { x: 43, bottom: 15, height: 21 };

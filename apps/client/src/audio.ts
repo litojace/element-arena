@@ -89,7 +89,7 @@ const callPitch = (call: SoundCall) =>
 /** How long a sound cut short takes to fall silent (s): no click. */
 const CUT_FADE = 0.05;
 /** A way into `bus` that falls silent at `at`. */
-function cutShort(ctx: AudioContext, bus: AudioNode, at: number) {
+export function cutShort(ctx: BaseAudioContext, bus: AudioNode, at: number) {
   const gate = ctx.createGain();
   gate.gain.setValueAtTime(1, at);
   gate.gain.linearRampToValueAtTime(0, at + CUT_FADE);

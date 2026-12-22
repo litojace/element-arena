@@ -33,9 +33,9 @@ export function panelCues(panel: ComicPanel, moving = true): PanelCue[] {
 
 /** The recordings a comic plays, each once: all it needs, and only those. */
 export function comicRecordings(comic: Comic): SoundId[] {
-  const cues = comic.pages
-    .flatMap((page) => page.panels)
-    .flatMap((panel) => panelCues(panel));
+  const cues = comic.pages.flatMap((page) =>
+    page.panels.flatMap((panel) => panelCues(panel)),
+  );
   return [...new Set(cues.map(([, cue]) => COMIC_CUES[cue].recording))];
 }
 
