@@ -1,0 +1,1 @@
+c2-s1 (teams) as easy · wins 14/36 (39%) · win time 88 s · stars 39% / 17% / 31% · foes after an ally 1% of the time (ally:player 0.01), damage ally:player 0.16
