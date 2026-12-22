@@ -14,7 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
-import { aboveFloor } from "./pens";
+import { aboveFloor, faded } from "./pens";
 
 /**
  * Wind-up: a little brass machine stands behind the fighter: a big cog with
@@ -370,10 +370,17 @@ export const WIND_UP_KEY: DrawnEntrance = {
       up = upAt(t),
       turn = REST + turnAt(t);
     if (up > 0.02) {
-      // It rises out of the floor whole, and sinks back into it.
+      // It rises out of the floor whole, and sinks back into it; the last of
+      // it fades, so no lone tooth is left standing.
       const at = (p: Pt) => s.at({ x: p.x, y: p.y + (1 - up) * DEEP }),
         low: Stage = { ...s, at },
-        pen = up < 1 ? aboveFloor(under, s.at({ x: 0, y: 8 }).y) : under;
+        pen =
+          up < 1
+            ? faded(
+                aboveFloor(under, s.at({ x: 0, y: 8 }).y),
+                smoothstep(0.1, 0.5, up),
+              )
+            : under;
       softPool(
         under,
         s,

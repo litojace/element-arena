@@ -14,6 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -66,7 +67,7 @@ const FLOWERS = Array.from({ length: 26 }, (_, i) => {
 }).sort((a, b) => a.land.y - b.land.y);
 type Flower = (typeof FLOWERS)[number];
 
-/** Where it is, how it is turned, and how flat it is seen, at `t`. */
+/** Where it is, how it is turned, how flat and how clearly it is seen. */
 function placeOf(o: Flower, t: number) {
   const down = span(t, o.from, o.lands),
     away = span(t, o.leaves, o.leaves + 0.42),
@@ -82,7 +83,7 @@ function placeOf(o: Flower, t: number) {
         smoothstep(0.3, 0.72, hang),
       ) +
       o.way * 7 * Math.sin(down * 7 + o.i) * hang +
-      70 * away ** 1.6 * (o.way < 0 ? 0.9 : 0.55),
+      70 * away ** 1.6 * (o.way < 0 ? 0.9 : 0.38),
     y: o.land.y - 142 * hang ** 1.15 - bounce - 46 * away ** 1.3,
     turn: hash(o.i) * TAU + 3.4 * hang * o.way + 3 * away,
     // From above a little when lying, tipping as it falls.
@@ -91,13 +92,16 @@ function placeOf(o: Flower, t: number) {
       0.62 + 0.3 * Math.sin(down * 9 + o.i),
       Math.min(1, hang * 3 + away),
     ),
-    size: smoothstep(0, 0.16, down) * (1 - away ** 1.4),
+    size: smoothstep(0, 0.16, down),
+    // The breeze takes it whole: it fades on its way, it never shrinks.
+    shown: 1 - smoothstep(0.3, 1, away),
   };
 }
 
-function blossom(g: G, s: Stage, o: Flower, t: number, plain: boolean) {
+function blossom(under: G, s: Stage, o: Flower, t: number, plain: boolean) {
   const w = placeOf(o, t);
-  if (w.size <= 0.04) return;
+  if (w.size <= 0.04 || w.shown <= 0) return;
+  const g = faded(under, w.shown);
   const at = (a: number, r: number): Pt =>
       s.at({
         x: w.x + Math.cos(a) * r * o.r * w.size,
@@ -134,14 +138,15 @@ function blossom(g: G, s: Stage, o: Flower, t: number, plain: boolean) {
   disc(g, c.x, c.y - 0.4 * s.u, 3.5 * w.size * s.u);
 }
 
-/** Leaves pushed out under the banks. */
-function leaves(g: G, s: Stage, t: number, plain: boolean) {
+/** Leaves pushed out under the banks; they fade where they lie. */
+function leaves(under: G, s: Stage, t: number, plain: boolean) {
+  const shown = 1 - smoothstep(2.35, 2.75, t);
+  if (shown <= 0) return;
+  const g = faded(under, shown);
   for (let i = 0; i < 10; i++) {
     const way = i % 2 ? 1 : -1,
       out = 30 + 16 * (i >> 1),
-      k =
-        easeOut(span(t, 0.4 + 0.07 * i, 0.65 + 0.07 * i)) *
-        (1 - smoothstep(2.35, 2.75, t));
+      k = easeOut(span(t, 0.4 + 0.07 * i, 0.65 + 0.07 * i));
     if (k <= 0.03) continue;
     const a =
         way > 0 ? mix(-0.5, 0.55, hash(i)) : Math.PI - mix(-0.5, 0.55, hash(i)),
