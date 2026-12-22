@@ -36,7 +36,7 @@ export const STORY_PEAKS_SOUNDS = {
   "story-paper": { url: paperUrl, gain: 0.085 },
   "story-pyranda-squeak": { url: pyrandaSqueakUrl, gain: 0.035 },
   "story-rock-wind": { url: rockWindUrl, gain: 0.07 },
-  "story-small-yawn": { url: smallYawnUrl, gain: 0.121 },
+  "story-small-yawn": { url: smallYawnUrl, gain: 0.069 },
   "story-soft-cheer": { url: softCheerUrl, gain: 0.036 },
   "story-soft-landing": { url: softLandingUrl, gain: 0.085 },
   "story-string": { url: stringUrl, gain: 0.069 },
