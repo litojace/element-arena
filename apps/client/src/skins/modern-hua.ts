@@ -12,6 +12,7 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
+import { threadedLamp } from "./hung-lights";
 import { bladeLine, lanternSpot } from "./legend-details";
 import { coneOn, headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
@@ -152,6 +153,10 @@ function band(k: Kit, y: number, _w: number, fill: string, h = 6) {
 /** The shadow puppeteer's lantern becomes the oil lamp that lights the screen. */
 function oilLamp(k: Kit) {
   const { x, y } = lanternSpot(k);
+  if (redesignOf("duskveil")) {
+    const colors = { dish: "#8a5a24", rim: GOLD_D, bright: GOLD };
+    return k.put("tail", threadedLamp(k, { x, y }, colors));
+  }
   k.put(
     "tail",
     k.path(

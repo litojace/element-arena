@@ -4,7 +4,8 @@ import { tiedRound } from "./head-stretch";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns } from "./antenna-hang";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
-import { legendDetails, lanternSpot, lotusSpot, malletHead, type Details } from "./legend-details";
+import { rabbitLantern } from "./hung-lights";
+import { legendDetails, lanternSpot, lotusSpot, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import "./modern-viet-legend";
 
@@ -593,8 +594,8 @@ const DETAILS: Details = {
       : k.path(`M${hx - 7} ${hy - 1}A7 7 0 0 0 ${hx + 7} ${hy - 1}A5.6 5.6 0 0 1 ${hx - 7} ${hy - 1}Z`, GOLD, GOLD_DARK, 0.6) +
         k.path(`M${hx - 7} ${hy - 1}q-3 -1 -2.4 -3.4q1.6 -1 2.4 1M${hx + 7} ${hy - 1}q3 -1 2.4 -3.4q-1.6 -1 -2.4 1`, "none", GOLD, 1) +
         k.circle(hx, hy + 4.4, 1.9, "#5fb88a", GOLD_DARK, 0.5) + k.lume("twinkle", k.circle(hx - 0.6, hy + 3.8, 0.6, "#ffffff", "none", 0), 4, "#c8ffe0")) + "</g>");
-    // The rabbit lantern (on the mallet: malletHead).
-    const { x: cx, y: cy } = malletHead(k),
+    // The rabbit lantern (hung-lights.ts).
+    const { x: cx, y: cy, hung } = rabbitLantern(k),
       w = 19,
       h = 17;
     const face = k.back ? "" : (() => {
@@ -606,7 +607,7 @@ const DETAILS: Details = {
     })();
     const cloud = k.path(`M${cx - 10} ${cy + 7}q1 -4 5 -2.4q2 -3.6 6 -1q4 -1.4 4.6 2.4q-7.6 2 -15.6 1Z`, "none", GOLD, 0.9);
     const fringe = Array.from({ length: 7 }, (_, i) => k.line(`M${f(cx - w * 0.54 + i * w * 0.18)} ${cy + h + 1}v${4 + (i % 2) * 2}`, i % 2 ? "#ffd84a" : "#e8322a", 1)).join("");
-    k.put("armR", fringe + cloud + face);
+    k.put("armR", hung(fringe + cloud + face));
   },
 
   // Rice farmer: the head cloth turned into a checked khăn rằn knotted at

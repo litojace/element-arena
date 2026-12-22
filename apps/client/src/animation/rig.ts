@@ -57,6 +57,7 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { redesignOf } from "../champion-redesign/registry";
+import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
   settleTail,
@@ -1095,6 +1096,9 @@ export class FighterRig {
       });
       rootCrest(redesign, ears, 0.5);
       foldWings(redesign, wings, 0.5);
+      const lid = moodKey(this.character, dir, "happy", this.suffix);
+      if (dir !== "up" && this.scene.textures.exists(lid))
+        closeLids(eyes, lid, 0.5);
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.

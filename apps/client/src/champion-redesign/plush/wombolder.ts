@@ -318,6 +318,7 @@ export const wombolderPolished: Redesign = {
   longCut: PLUSH_ROBE,
   raisedArms: true,
   armSeat: IN_PAWS,
+  lowBrow: -2.2,
   pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),

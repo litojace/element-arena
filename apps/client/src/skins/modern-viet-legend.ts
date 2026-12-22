@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
-import { lotusSpot, malletHead } from "./legend-details";
+import { rabbitLantern } from "./hung-lights";
+import { lotusSpot } from "./legend-details";
 import { DESIGNS, type Design, type Kit } from "./modern-designs";
 import "./modern-viet";
 
@@ -19,17 +20,17 @@ export const VIET_LEGEND: Partial<Record<CharacterId, Design>> = {
   // repainted red, a lantern drawn over it); a long silk shawl and the moon.
   astrabun(k) {
     epic("astrabun", k);
-    const { x: cx, y: cy } = malletHead(k),
+    const { x: cx, y: cy, hung, rod } = rabbitLantern(k),
       w = 19,
       h = 17;
-    const flip = "";
-    k.put("armR", `<g${flip}>` +
+    if (rod) k.put("armR", rod, true);
+    k.put("armR", hung("<g>" +
       k.lume("pulse", `<ellipse cx="${cx}" cy="${cy}" rx="${w}" ry="${h}" fill="#e8322a" stroke="${k.ink}" stroke-width="1"/>` +
         [-0.5, 0, 0.5].map((u) => k.line(`M${cx + u * w} ${cy - h + 1}Q${cx + u * w * 1.4} ${cy} ${cx + u * w} ${cy + h - 1}`, "#b81f1a", 0.8)).join(""), 0, "#ffb347") +
       // Rabbit ears on the lantern and gold caps.
       k.path(`M${cx - 6} ${cy - h + 2}l-3 -10l6 6Z M${cx + 6} ${cy - h + 2}l3 -10l-6 6Z`, "#f4f1f8", k.ink, 0.6) +
       k.rect(cx - w * 0.6, cy - h - 1, w * 1.2, 3, 1, GOLD, GOLD_DARK, 0.5) + k.rect(cx - w * 0.6, cy + h - 2, w * 1.2, 3, 1, GOLD, GOLD_DARK, 0.5) +
-      k.line(`M${cx} ${cy + h + 1}v6`, "#e8322a", 1) + "</g>");
+      k.line(`M${cx} ${cy + h + 1}v6`, "#e8322a", 1) + "</g>"));
     // A long silk shawl over the shoulders, its ends trailing.
     if (!k.back) {
       const c = k.C + k.side * 3;

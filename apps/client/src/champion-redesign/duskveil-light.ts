@@ -80,10 +80,10 @@ const pupil = (x: number, narrow: boolean, glow: string) => {
         dot(x - 2.8, 88.6, 2.8, 3.4, "#ffffff");
 };
 
-/** A lit eye in the dark; a mood is drawn in ink across its light. */
+/** A lit eye in the dark; a mood is a line of the same light. */
 export const litEye = (
   k: Kit,
-  { eye, brow, mood, palette: p }: RedesignContext,
+  { brow, feeling, mood, palette: p }: RedesignContext,
   x: number,
 ) => {
   const open = mood === "normal" || mood === "focus";
@@ -105,6 +105,6 @@ export const litEye = (
     (open
       ? pupil(x, mood === "focus", p.glow) +
         (mood === "focus" ? brow(x, 7.5, 9.5, p.glow) : "")
-      : dot(x, 94, 12, 11, p.glow) + eye(x, p.glow, 7, 8))
+      : feeling(x, 9, 10, p.glow))
   );
 };

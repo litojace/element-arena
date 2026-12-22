@@ -13,30 +13,59 @@ afterEach(() => {
   for (const id of IDS) useRedesign(id, null);
 });
 
-/** The two ends of each fighting brow, in the face's own units. */
-const brows = (id: CharacterId, dir: "down" | "left") =>
+/** The two ends of each fighting brow, in the face's own units, by weight. */
+const brows = (id: CharacterId, dir: "down" | "left", weight: number) =>
   [
     ...creatureSvgRenderer(
       id,
       dir,
       "focus",
     )("eyes").matchAll(
-      /M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)" stroke="[^"]+" stroke-width="4\.4"/g,
+      /M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)" stroke="([^"]+)" stroke-width="([\d.]+)" stroke-linecap="round" fill="none"/g,
     ),
-  ].map((m) => m.slice(1).map(Number));
+  ]
+    .filter((m) => Number(m[6]) === weight)
+    .map((m) => ({ ends: m.slice(1, 5).map(Number), ink: m[5] }));
+/** Today's brow, the new one, and the line of coat under the new one. */
+const [TODAY, NEW, COAT] = [4.4, 3.4, 2.4];
+/** Eyes that glow, in a dark hood or mask: their brows glow too. */
+const GLOWS: readonly CharacterId[] = ["duskveil", "shadopus"];
 
 describe("a redesigned champion's fighting brows", () => {
   it.each(IDS)("%s: are short, so they stay on the face", (id) => {
-    const today = brows(id, "down");
+    const today = brows(id, "down", TODAY);
     useRedesign(id, POLISHED[id]!);
-    const front = brows(id, "down");
+    const front = brows(id, "down", NEW);
     expect(front).toHaveLength(2);
-    const length = ([x1, y1, x2, y2]: number[]) => Math.hypot(x2 - x1, y2 - y1);
+    const length = ({ ends: [x1, y1, x2, y2] }: { ends: number[] }) =>
+      Math.hypot(x2 - x1, y2 - y1);
     for (const [i, brow] of front.entries())
       expect(length(brow)).toBeLessThan(length(today[i]) * 0.8);
     // The outer ends are clear of the ears and the edge of the head.
     const edge = WIDE_HEAD.includes(id) ? 66 : 71;
-    expect(front[0][0]).toBeGreaterThan(edge);
-    expect(front[1][0]).toBeLessThan(200 - edge);
+    expect(front[0].ends[0]).toBeGreaterThan(edge);
+    expect(front[1].ends[0]).toBeLessThan(200 - edge);
+  });
+
+  it.each(IDS)("%s: a line of coat parts them from the eye's ring", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    for (const dir of ["down", "left"] as const) {
+      const dark = brows(id, dir, NEW),
+        coat = brows(id, dir, COAT);
+      if (GLOWS.includes(id)) {
+        expect(coat).toHaveLength(0);
+        continue;
+      }
+      expect(coat).toHaveLength(dark.length);
+      for (const [i, { ends, ink }] of coat.entries()) {
+        expect(ink).not.toBe(dark[i].ink);
+        // It starts at the brow's own edge and shows a good stroke of itself.
+        for (const end of [1, 3]) {
+          const under = ends[end] - dark[i].ends[end];
+          expect(under - (NEW + COAT) / 2).toBeLessThanOrEqual(0);
+          expect(under + (COAT - NEW) / 2).toBeGreaterThan(1.8);
+        }
+      }
+    }
   });
 });

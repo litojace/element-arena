@@ -387,7 +387,11 @@ export function creatureLayers(
   };
   /** A determined brow over an eye (the "focus" expression). */
   const brow = (x: number, w: number, h: number, ink = INK) =>
-    focusBrow({ x, w, h }, toNose(x), ink, !!redesignOf(id));
+    focusBrow({ x, w, h, toNose: toNose(x) }, ink, {
+      redesign: redesignOf(id),
+      side: profile,
+      coat: ink === INK ? p : undefined,
+    });
   // Big glossy chibi eye: dark iris, element-coloured ring, two catchlights.
   // Each champion draws it in its own shape (EYE_STYLE) so faces read apart.
   const style = EYE_STYLE[id] ?? "round";
@@ -1257,6 +1261,7 @@ export function creatureLayers(
     mood,
     eye,
     brow,
+    feeling: moodEye,
     solid: !!art?.solid,
     skin: look?.skin ?? null,
     replaced: art?.replaces ?? [],

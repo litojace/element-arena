@@ -25,6 +25,8 @@ export interface RedesignContext {
   eye: (x: number, ring: string, w: number, h: number) => string;
   /** The brow of a fighting face (mood "focus"): `eye` draws its own. */
   brow: (x: number, w: number, h: number, ink?: string) => string;
+  /** An eye's place in a mood other than those two, for eyes of its own ink. */
+  feeling: (x: number, w: number, h: number, ink?: string) => string;
   /** The skin draws a see-through champion solid (SkinArt.solid). */
   solid: boolean;
   /** The skin worn, for a mark the skin has a version of its own of. */
@@ -86,6 +88,8 @@ export interface Redesign {
    * lies low and would sink into it.
    */
   tailDrop?: number;
+  /** How much lower its fighting brow sits (art units): under a band, or (less than 0) over small eyes. */
+  lowBrow?: number;
   /** The most it swings up (radians), for one whose end would hide behind the wings. */
   tailLift?: number;
   /** The widest its wings open in a move (1: as at rest), short of the tail's end. */

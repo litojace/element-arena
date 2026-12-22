@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { creatureLayers } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  type Mood,
+} from "../../apps/client/src/creature-design";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 
@@ -10,9 +13,9 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
  * they looked calm in a fight (22 Dec 2026).
  */
 const IDS = Object.keys(CHARACTERS) as CharacterId[];
-/** The brow is the only line this wide with this slant on an eye's layer. */
+/** A brow, today's or the new one: the only line this wide with this slant on an eye's layer. */
 const BROW =
-  /<path d="M[\d.]+ [\d.]+L[\d.]+ [\d.]+" stroke="[^"]+" stroke-width="4.4"/g;
+  /<path d="M[\d.]+ [\d.]+L[\d.]+ [\d.]+" stroke="[^"]+" stroke-width="(?:4\.4|3\.4)"/g;
 const brows = (
   id: CharacterId,
   dir: "down" | "left",
@@ -31,5 +34,28 @@ describe("a redesigned champion's fighting face", () => {
       expect(brows(id, dir, "focus"), `${dir}, new`).toBe(today);
       expect(brows(id, dir, "normal"), `${dir}, at rest`).toBe(0);
     }
+  });
+});
+
+/** Eyes that are lights in the dark of a hood or a mask. */
+const LIT = ["duskveil", "shadopus"] as const;
+/** The lines a mood draws in place of the eyes. */
+const lines = (id: CharacterId, dir: "down" | "left", mood: Mood) =>
+  [
+    ...creatureLayers(id, dir, mood).layers.eyes.matchAll(
+      /<path d="[^"]+" stroke="([^"]+)" stroke-width="(?:4\.2|3\.4)"/g,
+    ),
+  ].map((m) => m[1]);
+
+describe("the lit eyes of the hooded and the masked champion", () => {
+  it.each(LIT)("%s: stay lights when it is happy, hurt or dizzy", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    const { glow } = POLISHED[id]!.palette;
+    for (const mood of ["happy", "hurt", "dizzy"] as const)
+      for (const dir of ["down", "left"] as const) {
+        const drawn = lines(id, dir, mood);
+        expect(drawn, `${mood}, ${dir}`).toHaveLength(dir === "down" ? 2 : 1);
+        expect(new Set(drawn), `${mood}, ${dir}`).toEqual(new Set([glow]));
+      }
   });
 });

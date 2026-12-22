@@ -15,7 +15,6 @@ const arm = (skin: string | null, view: (typeof VIEWS)[number]) =>
   )("armR");
 /** Skins that draw a piece of their own over the mallet's head. */
 const COVERED = [
-  "hon-viet",
   "nova-vanguard",
   "sky-pirates",
   "stars-stripes",
@@ -34,11 +33,14 @@ describe("the redesigned Astrabun's mallet under a skin's own piece", () => {
       expect(arm(skin, view)).not.toContain('data-held="head"');
     }
   });
-  it("arirang: the fan has its own handle, and no bit of the mallet", () => {
-    useRedesign("astrabun", POLISHED.astrabun!);
-    for (const view of VIEWS)
-      expect(arm("arirang", view)).not.toContain("data-held");
-  });
+  it.each(["arirang", "hon-viet"])(
+    "%s: its piece has its own handle, and no bit of the mallet",
+    (skin) => {
+      useRedesign("astrabun", POLISHED.astrabun!);
+      for (const view of VIEWS)
+        expect(arm(skin, view)).not.toContain("data-held");
+    },
+  );
   it("hero-squad: a skin that puts the mallet down loses its head too", () => {
     useRedesign("astrabun", POLISHED.astrabun!);
     for (const view of VIEWS)
