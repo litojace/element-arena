@@ -10,6 +10,7 @@ import {
   drawCurrent,
 } from "../../fx-bits/current";
 import { landmark } from "../../fx-bits/landmarks";
+import { liveContact, liveCurrent } from "../../fx-bits/live-current";
 import { hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
@@ -111,14 +112,25 @@ export function holdLiveWire(scene: Phaser.Scene, wire: LiveWire) {
       else frayed(fx, to, Math.atan2(to.y - from.y, to.x - from.x), 10, 1);
       // The current runs along it, more of it the tighter it is.
       if (m.gone <= 0 && out >= 1)
-        drawCurrent(
+        liveCurrent(
           behind,
-          currentLine(from, to, { now, seed: 3, step: 24, stray: 7, sag }),
-          1.3 + 1.1 * k,
-          boltTones(w.color),
-          0.55 + 0.45 * k,
+          currentLine(from, to, { now, seed: 3, step: 22, stray: 8, sag }),
+          3.6 + 2 * k,
+          w.color,
+          0.85 + 0.15 * k,
         );
     });
+    if (m.gone > 0 || out < 1) return;
+    const way = Math.atan2(to.y - from.y, to.x - from.x);
+    for (const [end, p, into] of [
+      ["tail", from, way],
+      ["waist", to, way + Math.PI],
+    ] as const)
+      liveContact(
+        fx,
+        { key: `live-wire${w.owner}-${end}`, at: p, into, color: w.color },
+        0.9,
+      );
   });
 }
 

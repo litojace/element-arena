@@ -3,7 +3,8 @@ import type { Ability, Projectile } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { landmark } from "../../fx-bits/landmarks";
-import { INK } from "../../fx-bits/current";
+import { INK, currentLine } from "../../fx-bits/current";
+import { liveCurrent } from "../../fx-bits/live-current";
 import { flightTo, noteFlight } from "../../fx-bits/flight";
 import type { Follow, G, Shot } from "../../fx-kits";
 import type { Pt } from "../../ultimate-fx/lightning";
@@ -17,7 +18,26 @@ import { lashLane } from "./lash-lane";
  * Coilemur · Magnet Lash: a red horseshoe magnet thrown on a braided copper
  * cable, poles first. It clanks on to whoever it hits and is reeled in.
  */
-const R = 11;
+const R = 13;
+
+/** The magnet at work: the current that leaps from pole to pole. */
+function atWork(fx: Fx, at: Pt, angle: number, color: number, alpha: number) {
+  drawMagnet(fx.solid, { ...at, angle, r: R }, alpha);
+  const pole = (side: number): Pt => ({
+      x: at.x + (Math.cos(angle) * 1.5 - Math.sin(angle) * side) * R,
+      y: at.y + (Math.sin(angle) * 1.5 + Math.cos(angle) * side) * R,
+    }),
+    [a, b] = [pole(-1), pole(1)],
+    now = fx.reduced ? 0 : fx.time;
+  liveCurrent(
+    fx.solid,
+    currentLine(a, b, { now, seed: 11, step: 7, stray: 4 }),
+    3,
+    color,
+    alpha,
+  );
+  fx.glow((a.x + b.x) / 2, (a.y + b.y) / 2, 24, color, 0.6 * alpha);
+}
 
 /** The cable from `from` to the magnet's bend: waves run out of it as it tightens. */
 function cable(from: Pt, to: Pt, wave: number, now: number): Pt[] {
@@ -91,7 +111,7 @@ function flying(g: G, pr: Projectile, now: number) {
     now,
   );
   cableOf(fx, fx.follow(pr.owner)()?.y ?? at.y, line);
-  drawMagnet(fx.solid, { ...at, angle, r: R }, 1);
+  atWork(fx, at, angle, pr.color, 1);
 }
 
 /** How long it takes to reel in and go, and how far from the tail it stops:
@@ -104,7 +124,7 @@ function reeledIn(
   a: Ability,
   x: number,
   y: number,
-  _color: number,
+  color: number,
   shot: Shot,
 ) {
   const fx = fxFor(scene),
@@ -130,7 +150,7 @@ function reeledIn(
       cable(home, bendOf(at, angle), 0, 0),
       alpha,
     );
-    drawMagnet(fx.solid, { ...at, angle, r: R }, alpha);
+    atWork(fx, at, angle, color, alpha);
   });
 }
 
