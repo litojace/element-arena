@@ -199,17 +199,16 @@ export const CHAPTER_1_OPENING: Comic = {
           },
           shake: { at: 300, strength: "strong", fly: true },
           props: [
-            { picture: "vale-hole", spot: { x: 32, bottom: -1, height: 24 } },
+            { picture: "vale-hole", spot: { x: 32, bottom: 4, height: 21 } },
           ],
           actors: [
             {
               who: "wombolder",
               pose: "victory",
               at: 0.5,
-              spot: { x: 32, bottom: 12, height: 52 },
+              // Out of its hole, on the near lip.
+              spot: { x: 32, bottom: 5, height: 52 },
               rise: { at: 300, ms: 300 },
-              // It stands in its hole, which is its mark on the ground.
-              noShadow: true,
             },
             {
               who: "you",
