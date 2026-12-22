@@ -48,3 +48,15 @@ owner has chosen. Start from `claude/story-ch1-panels` at 5d38500 or later.
 Sources: issue #320 comments 7951714155 (chapter 5), 7951983468 (chapter 6),
 7952114766 (chapter 7); messages from the sessions of chapters 1, 2, 3, the
 finale and the coordinator. Chapter 4's voices are from reading its script.
+
+## Flaws in the first pictures, to fix in the build
+
+- The small jagged notch where a shout's burst joins the next bubble (A and B,
+  the "ĐỨNG LẠI!" panel): a clean join.
+- A name clear of the burst's spikes (Tidelotl, A).
+- The shout in panel 7 covers the tops of Glacelle's and the player's heads:
+  higher or smaller.
+- A whisper's dashes must still read on a light sky (only seen on dusk and
+  night so far).
+- Weak line breaks: Spanish "Ups. / Hice / un tobogán." and the Japanese maze
+  panel, both in A.
