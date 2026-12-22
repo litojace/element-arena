@@ -55,7 +55,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.guest.off":
     "Chế độ khách chưa mở. Bạn đăng ký hoặc đăng nhập nha.",
   "welcome.auth.mismatch": "Hai mật khẩu chưa khớp.",
-  "welcome.auth.nameNotAllowed": "Tên này không dùng được. Chọn tên khác nha.",
+  "welcome.auth.nameNotAllowed": "Tên này không được. Chọn tên khác nha.",
   "welcome.auth.wait": "Chờ xíu…",
   "welcome.auth.created": "Tạo tài khoản xong. Bạn đã đăng nhập.",
   "welcome.auth.reset.needLink":
