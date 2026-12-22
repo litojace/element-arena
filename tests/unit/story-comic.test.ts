@@ -164,12 +164,32 @@ describe("the comics' data", () => {
       }
     }
   });
+  it("counts a lettered sound written in each language among its lines", () => {
+    const panel = {
+      ...comic.pages[0].panels[0],
+      sounds: [
+        ...comic.pages[0].panels[0].sounds!,
+        {
+          ...comic.pages[0].panels[0].sounds![0],
+          text: { line: "story.ch1.title" as const },
+        },
+      ],
+    };
+    const lines = comicLines({
+      ...comic,
+      pages: [{ id: "x", panels: [panel] }],
+    });
+    // The plain letters ("hmmMMmm~") are not a line; the translated one is.
+    expect(lines).toEqual(["story.ch1.opening.place", "story.ch1.title"]);
+  });
   it("each has its own id and a place on the trail: a stage in the catalog", () => {
     const ids = COMICS.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     const stages = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
     for (const c of COMICS)
-      expect(stages, `${c.id}: place`).toContain(c.place.before);
+      expect(stages, `${c.id}: place`).toContain(
+        "before" in c.place ? c.place.before : c.place.after,
+      );
   });
   it("chapter 1 opens on the road, with Wombolder's two Lobby lines word for word", () => {
     expect(comic.pages.map((p) => p.id)).toEqual([

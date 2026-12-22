@@ -117,7 +117,7 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
-  node.textContent = s.text;
+  node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
 }

@@ -80,9 +80,12 @@ export interface ComicBubble {
   at?: number;
 }
 
-/** Lettered sound: the same letters in every language (03-chapter-1.md). */
+/**
+ * Lettered sound: the same letters in every language (03-chapter-1.md),
+ * or `{ line }` for the few written in each (a sung note's name, a sign).
+ */
 export interface ComicSound {
-  text: string;
+  text: string | { line: MessageKey };
   /** Left and bottom, percent of the panel. */
   x: number;
   bottom: number;
@@ -182,11 +185,10 @@ export interface ComicSong {
 
 /**
  * Where a comic plays on its chapter's trail (world/world-model.ts,
- * trailStops): right before a stage.
+ * trailStops): right before a stage, or right after one is won (before the
+ * side stages it opens). Two at one place play in the registry's order.
  */
-export interface ComicPlace {
-  before: string;
-}
+export type ComicPlace = { before: string } | { after: string };
 
 export interface Comic {
   id: string;
