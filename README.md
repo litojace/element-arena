@@ -25,6 +25,11 @@ today's; Bosses 2.0 redraws those separately.
 - `chapter-1.mp4`, `chapter-3.mp4`: the same at real speed, without sound.
 - `close-strike.webp`: just after the strike in chapter 3, 3×.
 - `close-warning.webp`: just before it, 3×, in color and in gray.
+- `close-who-is-in-front.webp`: four raiders casting, placed on purpose: "me"
+  one step in front of a rock, p2 one step behind one, p3 and p4 beside the
+  stone blocks.
+- `low-medium-reduced.webp`: A at the same instant on Low, on Medium and with
+  Reduce motion, which keeps today's quiet drawing.
 
 **A · Broken Court**: the court's own paving heaves up into a crater's rim.
 **B · Stone Crown**: a ring of rock spires, amber in their breaks.
@@ -46,5 +51,6 @@ attacks, one new version beside today's.
   washes over the islands, since it hits there too. The high one is a tall
   curling wall that breaks round a dry island, since standing on one is what
   saves you.
-- `close-low-and-high.webp`: both waves in color and in gray.
+- `close-low-and-high.webp`: both waves at one instant, 3×.
+- `close-from-the-side.webp`: the high wave crossing the court from the side.
 - `chapter-2.webp` and its clip: a charge into a pillar.
