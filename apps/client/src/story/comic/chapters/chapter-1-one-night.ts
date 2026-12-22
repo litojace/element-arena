@@ -1,6 +1,8 @@
 /**
- * Chapter 1, panels 15 to 17, its last: the pillar rings, a letter comes by
- * water, and that night the ground answers. Then what comes next.
+ * Chapter 1, panels 15 to 17, its last, with the read-through's pages (P15
+ * to P17): the pillar rings and wakes the village, the Coliseum is open for
+ * a day, a letter comes by water; at dusk who stays and who goes; and that
+ * night the ground answers. Then what comes next.
  */
 import type { Comic } from "../comic-types";
 import { KEEPER_NOTES } from "../cues/notes";
@@ -17,13 +19,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
       id: "bonk",
       panels: [
         {
-          backdrop: "square",
+          // Every shutter flies open on the bonk (WAKES_AT, backdrops/square.ts).
+          backdrop: "square-wakes",
           width: 1,
-          ms: 5000,
+          ms: 5400,
           cues: [
             { at: 500, cue: "bonk" },
             { at: 1000, cue: "keeperNote", semitones: KEEPER_NOTES.do },
-            { at: 4200, cue: "mm" },
+            { at: 4600, cue: "mm" },
           ],
           camera: {
             from: { x: 0, y: 2, zoom: 1.3 },
@@ -90,6 +93,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               tilt: 5,
               size: "loud",
               at: 1050,
+              until: 2500,
             },
             {
               text: "mm~",
@@ -97,12 +101,280 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               bottom: 34,
               tilt: -6,
               size: "soft",
-              at: 4200,
+              at: 4600,
+              drift: true,
+            },
+          ],
+          bubbles: [
+            {
+              who: "plod",
+              line: "story.ch1.oneNight.onTime",
+              left: 56,
+              right: 2,
+              top: 7,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Out on the road nothing hops, nothing falls; Acorn hums along.
+      id: "in-tune",
+      panels: [
+        {
+          backdrop: "vale-wide",
+          width: 1,
+          ms: 4200,
+          cues: [
+            {
+              at: 400,
+              cue: "keeperNote",
+              semitones: KEEPER_NOTES.do,
+              volume: 0.6,
+            },
+            { at: 1300, cue: "mm", volume: 1.4 },
+          ],
+          camera: {
+            from: { x: -1, y: 0, zoom: 1.04 },
+            to: { x: 1, y: 0, zoom: 1.09 },
+            ms: 4200,
+          },
+          actors: [
+            {
+              who: "wombolder",
+              pose: "idle",
+              mood: "happy",
+              facing: "right",
+              spot: { x: 37, bottom: 14, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 22, bottom: 15, height: 34 },
+            },
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              spot: { x: 54, bottom: 12, height: 20 },
+            },
+            {
+              who: "terradon",
+              pose: "sit",
+              mood: "happy",
+              spot: { x: 76, bottom: 14, height: 42 },
+            },
+          ],
+          sounds: [
+            {
+              text: "mm~",
+              x: 59,
+              bottom: 36,
+              tilt: -6,
+              size: "soft",
+              at: 1300,
               drift: true,
             },
           ],
           caption: "story.ch1.oneNight.rangTrue",
-          captionAt: 3500,
+          captionAt: 500,
+        },
+      ],
+    },
+    {
+      // What it had locked up for a week.
+      id: "gate-open",
+      panels: [
+        {
+          backdrop: "gate-open",
+          width: 1,
+          ms: 4200,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.05 },
+            to: { x: 3, y: 0, zoom: 1.12 },
+            ms: 4200,
+          },
+          actors: [
+            {
+              who: "cragmuff",
+              pose: "idle",
+              facing: "left",
+              light: 0.6,
+              mood: "focus",
+              moods: [{ at: 2500, mood: "normal" }],
+              spot: { x: 63, bottom: 16, height: 50 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              spot: { x: 30, bottom: 11, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 14, bottom: 15.5, height: 34 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "cragmuff",
+              line: "story.ch1.oneNight.gateOpen",
+              left: 3,
+              right: 50,
+              top: 7,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // One match, says Cragmuff, limbering up.
+      id: "everybody",
+      panels: [
+        {
+          backdrop: "arena-full",
+          width: 1,
+          ms: 4600,
+          cues: [
+            { at: 300, cue: "whistle" },
+            { at: 3050, cue: "snort", volume: 0.5 },
+          ],
+          camera: {
+            from: { x: 0, y: 3, zoom: 1.07 },
+            to: { x: 0, y: 4, zoom: 1.09 },
+            ms: 4600,
+          },
+          props: [
+            {
+              picture: "camp-whistle",
+              spot: { x: 50, bottom: 22.2, height: 7.5 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "cocoa",
+              pose: "idle",
+              mood: "happy",
+              spot: { x: 50, bottom: 19, height: 25 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "left",
+              beats: [
+                { at: 900, pose: "basic" },
+                { at: 3000, pose: "basic" },
+              ],
+              spot: { x: 63, bottom: 18, height: 35 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              beats: [
+                { at: 1300, pose: "basic" },
+                { at: 3300, pose: "basic" },
+              ],
+              spot: { x: 37, bottom: 18, height: 33 },
+            },
+            {
+              who: "cragmuff",
+              pose: "idle",
+              facing: "left",
+              light: 0.6,
+              mood: "happy",
+              beats: [{ at: 2100, pose: "basic" }],
+              spot: { x: 83, bottom: 17, height: 46 },
+            },
+            {
+              who: "pangrove",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              crest: { lean: 0.4 },
+              spot: { x: 13, bottom: 19, height: 34 },
+            },
+          ],
+          caption: "story.ch1.oneNight.everybody",
+          captionAt: 500,
+        },
+      ],
+    },
+    {
+      // Noon, and sunset. No words.
+      id: "all-day-long",
+      panels: [
+        {
+          backdrop: "arena-full",
+          width: 1,
+          ms: 2400,
+          cues: [{ at: 1260, cue: "bonk", volume: 0.7 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 2400,
+          },
+          actors: [
+            {
+              who: "pangrove",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              crest: { lean: 0.4 },
+              beats: [{ at: 500, pose: "basic" }],
+              spot: { x: 28, bottom: 14, height: 40 },
+            },
+            {
+              who: "cragmuff",
+              pose: "idle",
+              facing: "left",
+              light: 0.6,
+              mood: "happy",
+              beats: [{ at: 1100, pose: "basic" }],
+              spot: { x: 68, bottom: 11, height: 52 },
+            },
+          ],
+        },
+        {
+          backdrop: "arena-full-late",
+          width: 1,
+          ms: 2800,
+          cues: [{ at: 400, cue: "breeze", volume: 0.7 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 2800,
+          },
+          actors: [
+            {
+              who: "terradon",
+              pose: "sit",
+              mood: "happy",
+              spot: { x: 77, bottom: 14, height: 40 },
+            },
+            {
+              who: "wombolder",
+              pose: "sit",
+              mood: "happy",
+              spot: { x: 24, bottom: 14, height: 38 },
+            },
+            {
+              who: "plod",
+              pose: "idle",
+              mood: "happy",
+              spot: { x: 50, bottom: 14, height: 25 },
+            },
+          ],
         },
       ],
     },
@@ -165,8 +437,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "plod",
               line: "story.ch1.oneNight.hundredYears",
               left: 2,
-              right: 66,
-              top: 7,
+              right: 62,
+              top: 6,
               at: 2500,
             },
             {
@@ -176,6 +448,156 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               right: 2,
               top: 7,
               at: 3500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Dusk at the well, and a trail of salt water down the west road.
+      id: "not-only-ours",
+      panels: [
+        {
+          backdrop: "dusk-well",
+          width: 1,
+          ms: 5000,
+          cues: [
+            { at: 200, cue: "breeze", volume: 0.7 },
+            { at: 1100, cue: "water", volume: 0.6 },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.05 },
+            to: { x: 2, y: 0, zoom: 1.1 },
+            ms: 5000,
+          },
+          actors: [
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 50, bottom: 12, height: 41 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 28, bottom: 15, height: 36 },
+            },
+            {
+              who: "terradon",
+              pose: "idle",
+              mood: "happy",
+              facing: "left",
+              spot: { x: 86, bottom: 11, height: 43 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.goodbye.notOnlyOurs",
+              left: 3,
+              right: 54,
+              top: 7,
+              at: 500,
+            },
+            {
+              who: "wombolder",
+              line: "story.ch1.goodbye.staying",
+              left: 50,
+              right: 3,
+              top: 7,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // It means it.
+      id: "pop-up",
+      panels: [
+        {
+          backdrop: "dusk-well",
+          width: 1,
+          ms: 2600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.16 },
+            to: { x: 0, y: 0, zoom: 1.22 },
+            ms: 2600,
+          },
+          actors: [
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 56, bottom: -8, height: 64 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 24, bottom: 20, height: 40 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.goodbye.popUp",
+              left: 62,
+              right: 4,
+              top: 8,
+              at: 400,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The way west, and who will be a little late on it.
+      id: "follow-the-water",
+      replies: [
+        { id: "why", line: "story.ch1.goodbye.askWhy" },
+        { id: "beach", line: "story.ch1.goodbye.beachTrip" },
+      ],
+      panels: [
+        {
+          backdrop: "dusk-well",
+          width: 1,
+          ms: 4000,
+          cues: [{ at: 300, cue: "water", volume: 0.7 }],
+          camera: {
+            from: { x: 2, y: 0, zoom: 1.08 },
+            to: { x: 6, y: 0, zoom: 1.14 },
+            ms: 4000,
+          },
+          actors: [
+            {
+              who: "terradon",
+              pose: "idle",
+              facing: "left",
+              moods: [{ at: 2300, mood: "happy" }],
+              spot: { x: 62, bottom: 11, height: 47 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "left",
+              spot: { x: 30, bottom: 16.5, height: 37 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "terradon",
+              line: "story.ch1.goodbye.followWater",
+              left: 44,
+              right: 3,
+              top: 7,
+              at: 500,
             },
           ],
         },
@@ -195,6 +617,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             to: { x: -9, y: 0, zoom: 1.7 },
             ms: 4000,
           },
+          props: [
+            {
+              // Pinned up behind it, where it can see it.
+              picture: "acorn-card",
+              spot: { x: 40, bottom: 57, height: 15 },
+              tilt: -4,
+            },
+          ],
           actors: [
             {
               who: "cragmuff",

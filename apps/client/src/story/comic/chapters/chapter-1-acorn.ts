@@ -1,6 +1,8 @@
 /**
- * Chapter 1, panel 8: the dry well behind Pillarfoot, before the fourth
- * stage. Something small hums at the bottom of it.
+ * Chapter 1, panel 8 and the pages the read-through put after it (P7, P8):
+ * the dry well behind Pillarfoot, before the fourth stage. Something small
+ * hums at the bottom of it, and has a card for the one everybody misses.
+ * Then the canyon's mouth, where Coach Cocoa lets nobody in alone.
  */
 import type { Comic } from "../comic-types";
 
@@ -49,6 +51,289 @@ export const CHAPTER_1_ACORN: Comic = {
           ],
           caption: "story.ch1.acorn.oneNote",
           captionAt: 300,
+        },
+      ],
+    },
+    {
+      // Nothing hums back. It listens; it tries again.
+      id: "dry-well",
+      panels: [
+        {
+          backdrop: "well-dry",
+          width: 1,
+          ms: 3400,
+          cues: [{ at: 2300, cue: "mm", volume: 1.8 }],
+          camera: {
+            from: { x: 0, y: 2, zoom: 1.46 },
+            to: { x: 0, y: 2.5, zoom: 1.52 },
+            ms: 3400,
+          },
+          actors: [
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              moods: [
+                { at: 500, mood: "normal" },
+                { at: 2300, mood: "happy" },
+              ],
+              spot: { x: 50, bottom: 26, height: 26 },
+            },
+          ],
+          sounds: [
+            {
+              text: "mm~",
+              x: 55,
+              bottom: 48,
+              tilt: -6,
+              size: "soft",
+              at: 2400,
+              drift: true,
+            },
+          ],
+          caption: "story.ch1.acorn.dryWell",
+          captionAt: 300,
+        },
+      ],
+    },
+    {
+      // Up in the daylight: the card, held as high as it goes.
+      id: "card",
+      replies: [
+        { id: "take", line: "story.ch1.acorn.takeIt" },
+        { id: "bite", line: "story.ch1.acorn.bite" },
+      ],
+      panels: [
+        {
+          backdrop: "vale-medium",
+          width: 1,
+          ms: 4600,
+          cues: [{ at: 600, cue: "mm" }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 4600,
+          },
+          actors: [
+            {
+              who: "plod",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 72, bottom: 14, height: 30 },
+            },
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              facing: "left",
+              has: { picture: "acorn-card", x: 0, up: 98, width: 74, tilt: -3 },
+              spot: { x: 52, bottom: 11, height: 21 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 22, bottom: 14, height: 36 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "plod",
+              line: "story.ch1.acorn.card",
+              left: 3,
+              right: 52,
+              top: 7,
+              at: 500,
+            },
+            {
+              who: "plod",
+              line: "story.ch1.acorn.deliver",
+              left: 56,
+              right: 3,
+              top: 7,
+              at: 2800,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // A kind mayor, being exact.
+      id: "headbutts",
+      after: "bite",
+      panels: [
+        {
+          backdrop: "vale-medium",
+          width: 1,
+          ms: 2400,
+          camera: {
+            from: { x: 6, y: 0, zoom: 1.3 },
+            to: { x: 7, y: 0, zoom: 1.36 },
+            ms: 2400,
+          },
+          actors: [
+            {
+              who: "plod",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 62, bottom: 17, height: 42 },
+            },
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              facing: "right",
+              has: { picture: "acorn-card", x: 0, up: 98, width: 74, tilt: 3 },
+              spot: { x: 38, bottom: 16, height: 28 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "plod",
+              line: "story.ch1.acorn.headbutts",
+              left: 46,
+              right: 6,
+              top: 8,
+              at: 400,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The canyon mouth: a whistle, a paw up.
+      id: "stop",
+      panels: [
+        {
+          backdrop: "camp",
+          width: 1,
+          ms: 4600,
+          cues: [{ at: 250, cue: "whistle" }],
+          camera: {
+            from: { x: -1, y: 0, zoom: 1.05 },
+            to: { x: 1, y: 0, zoom: 1.09 },
+            ms: 4600,
+          },
+          props: [
+            {
+              picture: "camp-whistle",
+              spot: { x: 60, bottom: 16.8, height: 9.0 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "cocoa",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              moods: [{ at: 2700, mood: "happy" }],
+              beats: [{ at: 250, pose: "basic" }],
+              spot: { x: 60, bottom: 13, height: 30 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              walkIn: { from: -14, ms: 900 },
+              spot: { x: 27, bottom: 15, height: 37 },
+            },
+          ],
+          sounds: [
+            {
+              text: "TWEET!",
+              x: 73,
+              bottom: 46,
+              tilt: 8,
+              size: "loud",
+              at: 250,
+              until: 2300,
+            },
+          ],
+          bubbles: [
+            {
+              who: "cocoa",
+              line: "story.ch1.rule.stop",
+              left: 3,
+              right: 55,
+              top: 8,
+              at: 600,
+            },
+            {
+              who: "cocoa",
+              line: "story.ch1.rule.show",
+              left: 50,
+              right: 3,
+              top: 8,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // It set off yesterday. A step at a time, all the way across.
+      id: "i-am-here",
+      panels: [
+        {
+          backdrop: "camp",
+          width: 1,
+          ms: 4200,
+          cues: [
+            { at: 300, cue: "settle", volume: 0.6 },
+            { at: 1100, cue: "settle", volume: 0.7 },
+            { at: 1900, cue: "settle", volume: 0.8 },
+            { at: 2700, cue: "settle" },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 4200,
+          },
+          props: [
+            {
+              picture: "camp-whistle",
+              spot: { x: 41, bottom: 15.6, height: 8.4 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "terradon",
+              pose: "idle",
+              mood: "happy",
+              facing: "left",
+              walkIn: { from: 26, ms: 3000 },
+              moods: [{ at: 3300, mood: "normal" }],
+              spot: { x: 64, bottom: 13, height: 46 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 24, bottom: 13, height: 37 },
+            },
+            {
+              who: "cocoa",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 40, bottom: 12, height: 28 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "terradon",
+              line: "story.ch1.rule.imHere",
+              left: 42,
+              right: 4,
+              top: 8,
+              at: 2600,
+            },
+          ],
         },
       ],
     },

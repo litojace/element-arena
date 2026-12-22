@@ -10,7 +10,7 @@ import { FRAME, HORIZON } from "../vale-frame";
 import { clamp01, fbm, grain, type Ctx } from "./brush";
 import { shutHouse } from "./houses";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { HOUSES, SQUARE_COLISEUM } from "./square";
+import { HOUSES, SQUARE_COLISEUM } from "./square-plan";
 import { coliseum } from "./vale-land";
 
 const { w: W, h: H } = FRAME;

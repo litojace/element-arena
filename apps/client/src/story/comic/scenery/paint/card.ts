@@ -74,7 +74,7 @@ function card(c: Ctx) {
   c.beginPath();
   c.moveTo(w * 0.5, 27);
   c.quadraticCurveTo(w * 0.507, h * 0.5, w * 0.5, h - 39);
-  c.lineWidth = 3;
+  c.lineWidth = pen(4);
   c.strokeStyle = css([176, 156, 128], 0.5);
   c.stroke();
   sun(c, 112, 104);

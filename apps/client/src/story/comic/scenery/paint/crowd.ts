@@ -5,7 +5,7 @@
  * picture, its last row behind the wall's coping.
  */
 import { FRAME } from "../vale-frame";
-import { ROWS, TALL_COLUMN, WALL_TOP, seatTop } from "./arena";
+import { ROWS, TALL_COLUMN, WALL_TOP, seatTop } from "./arena-plan";
 import {
   css,
   hash01,

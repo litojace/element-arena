@@ -445,10 +445,10 @@
   animation: sc-prop-tip 1.6s cubic-bezier(0.3333, 0, 0.6667, 1) var(--at) both;
 }
 @keyframes sc-prop-tip {
-  from {
+  0% {
     transform: rotate(calc(-1 * var(--tilt)));
   }
-  to {
+  100% {
     transform: none;
   }
 }
