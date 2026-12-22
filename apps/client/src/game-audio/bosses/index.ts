@@ -1,21 +1,19 @@
 import type { RaidBossId } from "../../../../../packages/shared/src/raid";
 import type { BossSounds } from "../boss-kit";
-import {
-  INKPURR_SOUNDS,
-  LUMIWICK_SOUNDS,
-  PRISMELL_SOUNDS,
-  TIDELOTL_SOUNDS,
-} from "./captains";
 import { CRAGMUFF_SOUNDS } from "./cragmuff";
+import { INKPURR_SOUNDS } from "./inkpurr";
+import { LUMIWICK_SOUNDS } from "./lumiwick";
+import { PRISMELL_SOUNDS } from "./prismell";
 import { SNOOZAKU_SOUNDS } from "./snoozaku";
 import { STORM_TWINS_SOUNDS } from "./storm-twins";
+import { TIDELOTL_SOUNDS } from "./tidelotl";
 
 /**
- * The raid bosses with recorded sounds, by their ids (the old names:
- * packages/shared/src/raid-roster.ts). The others keep their synthesized
- * cues (audio.ts playRaid) until theirs are made.
+ * Every raid boss's recorded sounds, by its id (the old names:
+ * packages/shared/src/raid-roster.ts). Until its sheet is there, and for an
+ * Ascendant boss, the synthesized cues play (audio.ts playRaid).
  */
-export const BOSS_SOUNDS: Partial<Record<RaidBossId, BossSounds>> = {
+export const BOSS_SOUNDS: Record<RaidBossId, BossSounds> = {
   grumblecrag: CRAGMUFF_SOUNDS,
   tidewyrm: TIDELOTL_SOUNDS,
   gloomshade: INKPURR_SOUNDS,

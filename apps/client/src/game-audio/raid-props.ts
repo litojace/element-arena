@@ -1,7 +1,11 @@
 import type { RaidCue } from "./raid-tracker";
-import { popped, type Look } from "./props/look";
+import { inkpurrProps } from "./props/inkpurr";
+import type { Look } from "./props/look";
+import { lumiwickProps } from "./props/lumiwick";
+import { prismellProps } from "./props/prismell";
 import { snoozakuProps } from "./props/snoozaku";
 import { stormTwinsProps } from "./props/storm-twins";
+import { tidelotlProps } from "./props/tidelotl";
 
 /**
  * What a boss leaves on the court or on a raider (rings, bubbles, a dream, a
@@ -11,8 +15,11 @@ import { stormTwinsProps } from "./props/storm-twins";
 export function propCues(look: Look): RaidCue[] {
   if (look.raid.result || look.next.phase !== "playing") return [];
   return [
-    ...popped(look, look.last.bubbles, look.raid.bubbles),
+    ...tidelotlProps(look),
+    ...inkpurrProps(look),
     ...snoozakuProps(look),
+    ...prismellProps(look),
+    ...lumiwickProps(look),
     ...stormTwinsProps(look),
   ];
 }

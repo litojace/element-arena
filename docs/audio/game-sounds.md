@@ -42,7 +42,7 @@ purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
 
 To hear and measure it (each needs `PW_CHROMIUM`):
 
-- `scripts/game-sfx/scenes.ts` makes the scenes: `fight`, `cragmuff`, and a
+- `scripts/game-sfx/scenes.ts` makes the scenes: `fight`, each boss, and a
   whole `teams` and `raid` of 32 s.
 - `scripts/pvp-video/record.spec.ts` films one;
   `scripts/skill-sfx/play-match.spec.ts` renders its sound. `ONLY=today` runs
@@ -55,12 +55,10 @@ To hear and measure it (each needs `PW_CHROMIUM`):
 
 Made: all of Snoozaku and the Storm Twins, and the one attack each Spire
 captain borrows from its zone's boss (`SPIRE_ELITE_MECHANICS`). Cragmuff's and
-Snoozaku's captains use their boss's own clips. Tidelotl's, Inkpurr's,
-Prismell's and Lumiwick's have small sheets of their own (`bosses/captains.ts`);
-`captainOnly` keeps those bosses' own raids on today's cues until the rest of
-their sounds are made. Ascendant bosses are not made yet.
+Snoozaku's captains use their boss's own clips; the others' came first and
+their bosses now play them too. Ascendant bosses are not made yet.
 
-- **What a boss leaves behind** is read by `raid-props.ts`: a lullaby's rings,
+- **What a boss leaves behind** is read by `props/<boss>.ts`: a lullaby's rings,
   bubbles, a dream's steps, the twins' beam, marks and falls. A step of a dream
   sounds by how far it has come, never by its rune, which only the Dreamer
   sees. A + or − is heard by the raider who wears it.
@@ -70,6 +68,26 @@ their sounds are made. Ascendant bosses are not made yet.
 - `scripts/sounds/game_sheets/warning_shapes.py` holds the shapes every boss
   shares; a boss's own file gives them its material.
 - Scenes: `scenes.ts snoozaku`, `twins`, `captain-1` to `captain-7`.
+
+## Tidelotl, Inkpurr, Prismell and Lumiwick (step 3, second group)
+
+Every attack in a raid's own lists has its warning
+(`tests/unit/raid-audio.test.ts` reads them off `raidPattern`), and every
+wind-up at Peril 1 to 3 is within a clip's reach (speed 0.8 to 1.25).
+
+- **A sound never tells which Inkpurr is real.** On screen every copy winds up
+  the same pulse, so its warnings, blows and voice come from the middle, not
+  from where it stands (`hides`), and every copy pops alike.
+- **A Heat Mark is heard by those it is on** (`own`); its burst by all.
+- **Ember Rain lands softly, every other ember** (`every`).
+- **Prismell's light** sounds a note as it reaches further, higher the more it
+  has linked; flickering as raiders move, it plays at most each 0.4 s. A mirror
+  a raider turns clicks; one that turns back by itself runs down.
+- **Tidelotl's prison** beats three times in its last 2 s, higher each time,
+  for everyone: only the others can open it. Its swim home is silent.
+- **Lumiwick's braziers** make a chord, one, two, three. Burning out is heard
+  while it flies, when it matters.
+- Scenes: `scenes.ts tidelotl`, `inkpurr`, `prismell`, `lumiwick`.
 
 ## What must be heard, in a crowded fight (22 Dec)
 

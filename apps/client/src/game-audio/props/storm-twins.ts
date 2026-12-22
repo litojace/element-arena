@@ -50,5 +50,7 @@ function twins(look: Look): RaidCue[] {
 function beam({ last, raid, boss }: Look): RaidCue[] {
   if (raid.stormBeam && !last.stormBeam)
     return [{ what: "run", attack: "link-beam", x: boss.x, y: boss.y }];
-  return !raid.stormBeam && last.stormBeam ? [{ what: "stopped" }] : [];
+  return !raid.stormBeam && last.stormBeam
+    ? [{ what: "stopped", attack: "link-beam" }]
+    : [];
 }

@@ -16,8 +16,12 @@ export type WarningPart = Pick<SoundPart, "clips" | "db">;
 
 export interface BossAttackSounds {
   warning?: WarningPart;
+  /** Only the raiders it is meant for hear the warning. */
+  own?: true;
   /** It lands. "nth": a chain's first, second, third. */
   hit?: SoundPart;
+  /** Of a long chain's blows, only each second one sounds, say (2). */
+  every?: number;
   /** The boss runs once the warning ends: held until it stops. */
   run?: SoundPart;
 }
@@ -47,16 +51,41 @@ export type BossProp =
   /** A twin falls, is about to get up (3, 2, 1), and is up. */
   | "twin-falls"
   | "twin-clock"
-  | "twin-up";
+  | "twin-up"
+  /** A raider sealed in a bubble: hurry (three times), and popped free. */
+  | "hurry"
+  | "freed"
+  /** An island goes under; the flood drains away. */
+  | "sinks"
+  | "ebb"
+  /** The dark tiles change places; a lantern is lit again. */
+  | "flip"
+  | "relit"
+  /** The curse takes you over: only you hear it. */
+  | "haunted"
+  /** A copy of the boss was hit and pops. */
+  | "copy-pops"
+  /** The light reaches one more, and breaks the shield. */
+  | "link"
+  | "shield"
+  /** A mirror is turned; or they turn back by themselves. */
+  | "turn"
+  | "scramble"
+  /** The boss takes off; a brazier catches, and burns out. */
+  | "takeoff"
+  | "lit"
+  | "burnt-out";
+/** `gap`: not again within this long (s), for what can flicker. */
+export type PropPart = SoundPart & { gap?: number };
 
 export interface BossSounds {
   sheet: SoundSheet;
   attacks: Partial<Record<RaidAttack, BossAttackSounds>>;
   moments: Partial<Record<BossMoment, SoundPart>>;
-  props?: Partial<Record<BossProp, SoundPart>>;
+  props?: Partial<Record<BossProp, PropPart>>;
   /**
-   * So far only what a Spire captain borrows from it is recorded: its own
-   * raid keeps its old cues.
+   * It hides among copies the screen draws all alike: what it does is heard
+   * from the middle, never from its own side.
    */
-  captainOnly?: true;
+  hides?: true;
 }
