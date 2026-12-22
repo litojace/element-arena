@@ -124,6 +124,8 @@ export interface Redesign {
    * rooted low behind the head, which a tall stretch would pull out.
    */
   crestStretch?: number;
+  /** In profile, how far forward a skin's crest stands, clear of its horns (art units). */
+  crestForward?: number;
   /** How the arm with an upright prop is held (rig.ts, UPRIGHT_PROP_ARM). */
   propArm?: {
     front: number;

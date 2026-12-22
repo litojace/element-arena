@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
+import { redesignOf } from "../champion-redesign/registry";
 import { ELEMENT_LIGHT, GLAZE, GOLDMEND_LOOK } from "./goldmend-look";
 import { r1, stageKit } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
@@ -93,7 +94,8 @@ const boltCirclet: HeadDesign = ({ k, light, hot }) => {
 const flameFeathers: HeadDesign = ({ k, light, hot }) => {
   const top = skullTop(k);
   const [a, b] = headSpan(k, top + 4);
-  const x = layerX(k, (a + b) / 2),
+  const forward = k.side * (redesignOf(k.id)?.crestForward ?? 0);
+  const x = layerX(k, (a + b) / 2) + forward,
     y = top + 6;
   const tongues: [number, number, string][] = [
     [-0.5, 26, GLAZE.white],

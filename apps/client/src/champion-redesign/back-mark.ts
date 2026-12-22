@@ -15,7 +15,8 @@ export type MarkName =
   | "constellation"
   | "crescent"
   | "mushroom"
-  | "crystal";
+  | "crystal"
+  | "plates";
 
 /** How far a mark moves from its usual place, or null where none is clear. */
 type Shift = readonly [dx: number, dy: number] | null;
@@ -53,6 +54,21 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
   },
   moon: { "sky-pirates": [0, 10], "hon-viet": [0, 9], goldmend: [-5, 3] },
   mushroom: { "hon-viet": [13, -3] },
+  // Under a coat or a pack only the last one's foot would peep out.
+  plates: {
+    wayfarer: null,
+    "abyssal-expedition": null,
+    "nova-vanguard": null,
+    "sky-pirates": null,
+    "hon-viet": null,
+    "stars-stripes": null,
+    "rainy-day": null,
+    "wa-no-kokoro": null,
+    "hua-yun": null,
+    "alma-mexicana": null,
+    reactor: null,
+    goldmend: null,
+  },
 };
 
 const STAY: Shift = [0, 0];

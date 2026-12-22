@@ -1,3 +1,4 @@
+import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import {
   alongSpine,
@@ -300,10 +301,11 @@ export const cindrakePolished: Redesign = {
   tailLift: 0.12,
   wingSpread: 1.06,
   raisedArms: true,
+  crestForward: 13,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
@@ -323,7 +325,7 @@ export const cindrakePolished: Redesign = {
           marks: {
             down: throat(t, 100, 92) + scales(t, 100, 18),
             left: throat(t, 84, 84) + scales(t, 78, 18),
-            up: plates(k, t),
+            up: backMark("plates", plates(k, t), skin),
           },
           onArm: {
             left: back ? "" : bracer(k, t, 81, 147, -58),

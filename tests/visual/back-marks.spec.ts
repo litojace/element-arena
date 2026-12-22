@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { markArt, seenMarks } from "../../scripts/champion-redesign/back-marks";
 
 // A redesigned champion carries a mark of its own on its back (Mossloth's
-// snail, Glacelle's snowflake, Wombolder's fossil). A costume piece laid over
+// snail, Glacelle's snowflake, Wombolder's fossil, Cindrake's plates). A costume piece laid over
 // half of one reads as a mistake: every skin shows the mark whole, hides all
 // of it, or leaves it out (apps/client/src/champion-redesign/back-mark.ts).
 
@@ -15,7 +15,7 @@ const CROSSED = new Set([
 
 test("no costume half hides a mark on a champion's back", async ({ page }) => {
   const seen = await seenMarks(page, markArt());
-  expect(new Set(seen.map((s) => s.mark)).size).toBe(9);
+  expect(new Set(seen.map((s) => s.mark)).size).toBe(10);
   const half = seen
     .filter(({ covered }) => covered > 0.003 && covered < 0.985)
     .map(({ skin, mark, covered }) => ({

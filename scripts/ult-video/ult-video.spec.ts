@@ -25,6 +25,9 @@
  * "idle" and "left", "right", "up", "down": stand still, or walk that way,
  * until the next one.
  *
+ * ULT_READY=1 keeps the filmed champion's ultimate ready, so its fighting face
+ * (the lowered brow) is on for the whole clip.
+ *
  * REDESIGN=polished (direction A) or sketch films the demo's redesigned
  * champions (apps/client/src/champion-redesign) in place of the game's own.
  */
@@ -61,6 +64,7 @@ const START = (process.env.START ?? "640,470").split(",").map(Number);
 const COURT = process.env.COURT;
 /** A kit to film in turn: "basic", a skill's index (0–2), "ult", a walk. */
 const SEQUENCE = (process.env.SEQUENCE ?? "").split(",").filter(Boolean);
+const ULT_READY = !!process.env.ULT_READY;
 const GAP = Number(process.env.GAP) || 1.6;
 const FRAMES =
   Number(process.env.FRAMES) ||
@@ -111,7 +115,7 @@ test("ultimate clips", async ({ browser }) => {
   for (const champion of CHAMPIONS) {
     // The arena, driven by the frame steps below rather than a timer.
     await page.evaluate(
-      async ([champion, start, court]) => {
+      async ([champion, start, court, ultReady]) => {
         const w = window as any;
         const m = await import("/rooms.ts");
         const a = new m.Arena("PVP123", "duel");
@@ -148,7 +152,7 @@ test("ultimate clips", async ({ browser }) => {
             p.hp = Math.max(p.hp, 500);
             const cast = w.__cast[key];
             w.__cast[key] = -2;
-            if (cast === -1) p.ult = 100;
+            if (cast === -1 || (ultReady && key === "me")) p.ult = 100;
             a.submit(p, {
               ...m.blankInput(),
               seq: p.ack + 1,
@@ -179,7 +183,7 @@ test("ultimate clips", async ({ browser }) => {
           w.__push();
         };
       },
-      [champion, START, COURT] as const,
+      [champion, START, COURT, ULT_READY] as const,
     );
     // The new fighter's art loads (real time: not filmed).
     for (let i = 0; i < 40; i++) {

@@ -134,6 +134,31 @@ describe("a redesigned champion's Goldmend", () => {
   });
 });
 
+describe("Cindrake's flame feathers", () => {
+  /** The left edge of a shape at a height, between its points. */
+  const leftAt = (shape: readonly (readonly number[])[], y: number) =>
+    Math.min(
+      ...shape.flatMap(([x, py], i) => {
+        const [nx, ny] = shape[(i + 1) % shape.length];
+        if (Math.min(py, ny) > y || Math.max(py, ny) < y) return [];
+        return ny === py ? [x, nx] : [x + ((y - py) / (ny - py)) * (nx - x)];
+      }),
+    );
+
+  it("stand whole in front of the big horns in profile", () => {
+    const { flame, earFar } = layersOf("cindrake", "left", 3, true);
+    const horn = mainShape(earFar)!,
+      top = Math.min(...horn.map(([, y]) => y));
+    // The head layers are one profile's width wide (creature-profile.ts).
+    const feathers = svgPoints(flame)
+      .map(([x, y]) => [x * 1.08 - 8, y])
+      .filter(([, y]) => y > top && y < 47);
+    expect(feathers.length).toBeGreaterThan(5);
+    for (const [x, y] of feathers)
+      expect(x, `feather at height ${y}`).toBeLessThan(leftAt(horn, y));
+  });
+});
+
 describe("the wheel behind a redesigned back", () => {
   it("stands back as far as the head grew, and nowhere else today", () => {
     expect(headBack("glacelle")).toBe(0);
