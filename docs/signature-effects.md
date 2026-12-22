@@ -33,6 +33,7 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Which id plays which scene                    | `skins/signature/index.ts`         |
 | Shared tools (stage, solid shapes, cut stars) | `skins/signature/shapes.ts`        |
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
+| Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
 
 Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
@@ -50,22 +51,40 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 
 ## Done
 
-| Piece                                            | Kind     | What it is                                                         |
-| ------------------------------------------------ | -------- | ------------------------------------------------------------------ |
-| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you      |
-| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in        |
-| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star  |
-| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star |
-| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula             |
-| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder        |
-| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it |
-| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float     |
-| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                |
-| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails               |
-| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                  |
-| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool       |
-| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light           |
-| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                 |
-| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps        |
-| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater       |
-| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor    |
+| Piece                                            | Kind     | What it is                                                                                 |
+| ------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------ |
+| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you                              |
+| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in                                |
+| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star                          |
+| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star                         |
+| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula                                     |
+| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder                                |
+| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it                         |
+| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float                             |
+| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                                        |
+| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                                       |
+| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                                          |
+| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool                               |
+| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light                                   |
+| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                                         |
+| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps                                |
+| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater                               |
+| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor                            |
+| Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                         |
+| Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor  |
+| Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a braided column melts it, a drake winding up it  |
+| Kraken Grasp (Shadopus)                          | ultimate | an ink pool to the true edge; arms rise from holes, close like a cage and fling            |
+| Crystal Cage (Auralynx)                          | ultimate | faceted crystal towers grow in a ring, plough inward over the floor and shatter            |
+| Riptide Wave (Tidefin)                           | ultimate | a breaking wave with a curling lip stands behind the white water that strikes              |
+| Leaf Storm (Pangrove)                            | ultimate | real leaf blades turn on their own shadows, then stick in the floor along the burst's edge |
+| Wraith Hunt (Duskveil)                           | ultimate | a cloaked wraith climbs out of a slit, stands behind its prey and swings a scythe          |
+| Chestnut Storm (Pyranda)                         | ultimate | a burr a mark splits open like a flower; the roasted nut bounces on to the next            |
+| Full Moon (Astrabun)                             | ultimate | the moon itself lands with everyone on it, then sinks as a pebble does in milk             |
+| Mountain Wake (Terradon)                         | ultimate | a snowy ridge stands up behind Terradon and walks with it on slabs of floor                |
+| Overgrowth (Mossloth)                            | ultimate | turf, ferns and coral flowers grow inside a hedge; thorn vines snap it shut                |
+| Sunlink (Sunbara)                                | ultimate | a ribbon of sunlight rolls out to an ally; a sunflower opens under them and turns          |
+| Mind Maze (Mystowl)                              | ultimate | light closes round a maze cut in the floor; its stone walls rise and sink back             |
+| Electromagnet (Coilemur)                         | ultimate | a horseshoe magnet rises from the floor; bolts and cogs leap and clank on to it            |
+| Skyline Lance (Halcyra)                          | ultimate | a feathered lance with a crystal point is thrown, stands shivering, comes apart            |
+| Landslide (Wombolder)                            | ultimate | a wave of earth and boulders grows ahead of the charge, breaks and rolls out               |
+| Whiteout (Glacelle)                              | ultimate | gusts pile snow in drifts along the edge; the first makes ice flowers grow                 |

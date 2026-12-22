@@ -1499,6 +1499,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
+    kit.fxFor(this).setFighters(this.positions);
     // A new renderer, often rebuilt mid-fight after a reconnect, and a
     // WebGL context given back: check the fighters' art (rig-health.ts).
     this.checkArtSoon("renderer");
@@ -2816,6 +2817,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             (STATUS_RULES.giantSize - 1) *
               Math.min(1, (wake.until - serverTime) / 0.25)
           : 1);
+      // Its mountain goes down as it shrinks back, or at once when cut short.
+      const standing = !!wake && wake.until - serverTime > 0.25,
+        stood = this.statusFades.step(`${p.id}:wake`, standing, _time);
       // The champion's ground point and footprint (ground.ts), as in the
       // menus: a rig unit is two art units.
       const wide = footprintScale(p.character);
@@ -2839,12 +2843,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           serverPlayer.hp,
           fullHealth(state, serverPlayer),
         );
+      // A walking mountain's ring goes round its slabs, not under them.
+      const ring = 72 + kit.MOUNTAIN_RING * stood;
       if (p.id === myId && this.lowHealth)
         g.lineStyle(4, 0xff2e4d, 0.95 * shown).strokeEllipse(
           x,
           feetY,
-          76,
-          groundHeight(76),
+          ring + 4,
+          groundHeight(ring + 4),
         );
       else
         g.lineStyle(
@@ -2859,7 +2865,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                   teamColor(teamOf(p))
                 : c.color,
           (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
-        ).strokeEllipse(x, feetY, 72, groundHeight(72));
+        ).strokeEllipse(x, feetY, ring, groundHeight(ring));
       if (serverPlayer.echo && serverPlayer.hp > 0 && shown >= 1) {
         // An Echo: a violet ring (the captain's doubled) and a dark wisp
         // under it, through the effects engine (Low's budget sees it).
@@ -3035,6 +3041,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           r * 2.2,
         );
       }
+      // Mountain Wake: the ridge and the slabs that walk with it.
+      if (stood > 0 && shown > 0)
+        kit.drawMountain(this, {
+          id: p.id,
+          x,
+          feetY: feetY - jump,
+          size: (giant / STATUS_RULES.giantSize) * view.fighterX,
+          age: wake ? kit.giantLasts(p) - (wake.until - serverTime) : Infinity,
+          standing,
+          stood,
+          walking: pose.speed > 12,
+          alpha: veil * shown,
+        });
       // Its pet trots after it (hidden with it in stealth: never a tell).
       const pet = this.pets.get(p.id);
       if (pet && shown > 0) {
@@ -3309,7 +3328,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         );
       }
       // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
-      // Sunlink: the ray of sun to the ally it heals.
+      // Sunlink: the ribbon to the ally it heals (held.ts).
       const linked =
         serverPlayer.tether &&
         CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
@@ -3320,15 +3339,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? { x, y: y - jump }
             : this.positions.get(serverPlayer.tether.target);
         if (to)
-          kit.drawSunlink(
-            this,
+          kit.holdSunlink(this, p.id, {
             x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
+            y: y - jump,
+            tx: to.x,
+            ty: to.y,
+          });
       } else if (serverPlayer.tether && wire) {
         const to = this.positions.get(serverPlayer.tether.target);
         if (to)
@@ -3442,47 +3458,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           );
         }
       }
-      // Kraken Grasp: a tentacle round the enemy it holds.
-      if (serverPlayer.grab) {
-        const to = this.positions.get(serverPlayer.grab.target);
-        if (to) {
-          const wob = reducedMotion ? 0 : Math.sin(_time / 60) * 8;
-          const mx = (x + to.x) / 2 + wob,
-            my = (y + to.y) / 2 - 24;
-          const curve = new Ph.Curves.QuadraticBezier(
-            new Ph.Math.Vector2(x, y - 14 - jump),
-            new Ph.Math.Vector2(mx, my),
-            new Ph.Math.Vector2(to.x, to.y - 14),
-          );
-          g.lineStyle(9, 0x2a1240, 0.9);
-          curve.draw(g, 16);
-          g.lineStyle(5, 0x9a6ad8, 1);
-          curve.draw(g, 16);
-          g.lineStyle(3, 0x9a6ad8, 1).strokeCircle(to.x, to.y - 16, 20);
-          // Suckers along the arm, and ink dripping from it.
-          for (let k = 2; k < 15; k += 3) {
-            const q = curve.getPoint(k / 16);
-            g.fillStyle(0xe4d6ff, 0.9).fillCircle(q.x, q.y + 2, 2);
-          }
-          if (!reducedMotion)
-            kit.fxFor(this).trail(`grasp-${p.id}`, 0.08, () => {
-              const q = curve.getPoint(0.3 + Math.random() * 0.6);
-              kit.fxFor(this).burst({
-                x: q.x,
-                y: q.y + 14,
-                z: 14,
-                count: 1,
-                kind: "drop",
-                color: [0x150b26, 0x2a1450],
-                speed: [5, 25],
-                up: [0, 30],
-                life: [0.3, 0.5],
-                size: [1.6, 2.6],
-                grav: 1100,
-              });
-            });
-        }
-      }
+      // Kraken Grasp: a great arm round the enemy it holds.
+      const held =
+        serverPlayer.grab && this.positions.get(serverPlayer.grab.target);
+      if (held)
+        kit.krakenHold(this, {
+          id: p.id,
+          from: { x, y },
+          to: held,
+          color: CHARACTERS[p.character].color,
+        });
       // Pinning Quill: a taut line back to the quill that pins it.
       const pin = serverPlayer.statuses.find(
         (s) => s.kind === "leash" && s.until > serverTime && s.tx !== undefined,
@@ -3647,6 +3632,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate)),
       );
     }
+    kit.drawLetGo(this);
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);

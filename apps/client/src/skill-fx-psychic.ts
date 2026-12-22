@@ -1,15 +1,17 @@
 import type Phaser from "phaser";
-import type { Ability, Projectile, Zone } from "@arena/shared";
+import type { Ability, Projectile } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
 import {
   TAU,
   ease,
-  hash,
   type FxKit,
   type G,
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { moonLands, moonWindup } from "./ultimate-fx/full-moon";
+import { mazeWindup, mindMaze } from "./ultimate-fx/mind-maze";
+
 /**
  * Mystowl's kit: telekinesis. Space bends: rings split into cyan and pink
  * edges like light through a lens, motes hang weightless, glyphs burn into
@@ -96,30 +98,6 @@ function glyph(
     }));
   g.lineStyle(1.5, color, 0.55 * alpha).strokePoints(tri(-spin), true);
   g.strokePoints(tri(-spin + Math.PI), true);
-}
-/** A four-point twinkle drawn in lines (no glow sprite). */
-function twinkle(
-  fx: Fx,
-  x: number,
-  y: number,
-  size: number,
-  color: number,
-  alpha: number,
-) {
-  if (size <= 0.5 || alpha <= 0) return;
-  fx.g
-    .lineStyle(2, color, alpha)
-    .lineBetween(x - size, y, x + size, y)
-    .lineBetween(x, y - size * 1.3, x, y + size * 1.3);
-  fx.g
-    .lineStyle(1.5, WHITE, alpha)
-    .lineBetween(x - size * 0.4, y - size * 0.4, x + size * 0.4, y + size * 0.4)
-    .lineBetween(
-      x - size * 0.4,
-      y + size * 0.4,
-      x + size * 0.4,
-      y - size * 0.4,
-    );
 }
 const floatMotes = (
   fx: Fx,
@@ -345,152 +323,6 @@ function ward(
   void a;
 }
 
-// ───────────── Mind Maze ─────────────
-function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    c = z.color,
-    r = z.radius,
-    x = z.x,
-    y = z.y,
-    strikeAt = (a.tickDelay ?? 0.35) / a.duration;
-  if (progress < strikeAt) {
-    // Reticle closes on the target while an eye opens overhead.
-    const k = progress / strikeAt;
-    g.fillStyle(c, 0.06 + k * 0.1).fillEllipse(x, y, r * 2, r * 2 * 0.82);
-    lensRing(fx, x, y, r, c, 0.8, 3, 0.82, true);
-    lensRing(fx, x, y, r * (1.5 - k * 1.2), c, 0.5 + k * 0.5, 3, 0.82, true);
-    glyph(fx, x, y, r * 0.6, c, k, now / 500);
-    const ey = y - 120 - (1 - k) * 30,
-      open = Math.min(1, k * 1.6);
-    fx.solid.fillStyle(INK, 0.5 * open).fillEllipse(x, ey, 64, 30 * open);
-    fx.solid.fillStyle(c, 0.95 * open).fillEllipse(x, ey, 54, 24 * open);
-    fx.solid.fillStyle(WHITE, open).fillCircle(x, ey, 7 * open);
-    fx.glow(x, ey, 60, c, 0.5 * open);
-    if (fx.lavish) {
-      // Lashes of light round the eye, and its gaze settling on the mark.
-      for (let i = 0; i < 9; i++) {
-        const aa = Math.PI + (i / 8) * Math.PI,
-          l0 = 34,
-          l1 = 34 + 22 * open;
-        fx.g
-          .lineStyle(3, i % 2 ? PINK : CYAN, 0.95 * open)
-          .lineBetween(
-            x + Math.cos(aa) * l0,
-            ey + Math.sin(aa) * l0 * 0.55,
-            x + Math.cos(aa) * l1,
-            ey + Math.sin(aa) * l1 * 0.55,
-          );
-      }
-      for (const side of [-1, -0.35, 0.35, 1]) {
-        const gx = x + side * r * (1.1 - k * 0.4),
-          gy = y + Math.abs(side) * r * 0.2;
-        fx.g.lineStyle(2.5, c, 0.3 + k * 0.5).lineBetween(x, ey + 10, gx, gy);
-      }
-    }
-    return;
-  }
-  const k = (progress - strikeAt) / (1 - strikeAt);
-  fx.trail(`ts${z.id}`, 999, () => {
-    fx.decal({ kind: "glyph", x, y, r: r * 0.7, color: c, life: 3 });
-    floatMotes(fx, x, y, 22, c, r);
-    fx.burst({
-      x,
-      y,
-      z: 20,
-      count: 10,
-      kind: "smoke",
-      color: [c, PINK, 0x6a3fa0],
-      speed: [r * 0.6, r * 1.2],
-      up: [10, 40],
-      life: [0.6, 1],
-      size: [10, 16],
-      drag: 2.4,
-    });
-    fx.shake(140, 0.004);
-  });
-  // The maze: broken rings on the floor, turning against each other.
-  for (let i = 0; i < 3; i++) {
-    const rr = r * (0.35 + i * 0.3) * ease(Math.min(1, k * 2.5)),
-      dir = i % 2 ? 1 : -1,
-      a0 = dir * (now / 500) + i * 1.3;
-    for (let seg = 0; seg < 2; seg++) {
-      const b0 = a0 + seg * Math.PI,
-        pts = Array.from({ length: 12 }, (_, q) => {
-          const t = b0 + (q / 11) * 2.4;
-          return { x: x + Math.cos(t) * rr, y: y + Math.sin(t) * rr * 0.82 };
-        });
-      fx.floor
-        .lineStyle(4, i % 2 ? CYAN : PINK, 0.85 * (1 - k))
-        .strokePoints(pts, false);
-    }
-  }
-  if (fx.lavish) {
-    // Walls of the maze: short spokes joining the turning rings.
-    const grow = ease(Math.min(1, k * 2.5));
-    for (let i = 0; i < 12; i++) {
-      const aa = (i * TAU) / 12 + (i % 2 ? 1 : -1) * (now / 900),
-        r0 = r * (0.3 + (i % 2) * 0.32) * grow,
-        r1 = r0 + r * 0.34 * grow,
-        x0 = x + Math.cos(aa) * r0,
-        y0 = y + Math.sin(aa) * r0 * 0.82,
-        x1 = x + Math.cos(aa) * r1,
-        y1 = y + Math.sin(aa) * r1 * 0.82,
-        fade = 1 - k * 0.85;
-      fx.floor
-        .lineStyle(6, i % 2 ? PINK : CYAN, 0.9 * fade)
-        .lineBetween(x0, y0, x1, y1);
-      fx.floor.lineStyle(2, WHITE, 0.8 * fade).lineBetween(x0, y0, x1, y1);
-    }
-    // The eye overhead breaks into glinting shards that fall away.
-    if (k < 0.4) {
-      const f = 1 - k / 0.4,
-        ey = y - 120;
-      for (let i = 0; i < 6; i++) {
-        const aa = (i * TAU) / 6 + 0.3,
-          d = 10 + ease(k / 0.4) * 60,
-          px = x + Math.cos(aa) * d,
-          py = ey + Math.sin(aa) * d * 0.6 + k * 90;
-        fx.g
-          .lineStyle(3, i % 2 ? PINK : CYAN, 0.9 * f)
-          .lineBetween(px, py, px + Math.cos(aa + 1.2) * 8, py + 6);
-      }
-    }
-    // A lens ripple past the maze's edge, a beat behind.
-    if (k > 0.25)
-      lensRing(
-        fx,
-        x,
-        y,
-        r * (1.05 + ease((k - 0.25) / 0.75) * 0.4),
-        c,
-        0.9 * (1 - k),
-        3.5,
-        0.82,
-        true,
-      );
-  }
-  // The psychic hammer: a shaft from above, then the floor ripples.
-  const shaft = Math.max(0, 1 - k * 2.2);
-  fx.glow(x, y - 160, 70, c, 0.6 * shaft, false, 3.2);
-  fx.glow(x, y - 160, 26, WHITE, 0.9 * shaft, false, 4.5);
-  fx.glow(x, y, r * 1.3, c, 0.6 * (1 - k), true);
-  fx.glow(x, y - 10, r * 0.7, WHITE, Math.max(0, 1 - k * 3));
-  lensRing(fx, x, y, r * ease(Math.min(1, k * 1.6)), c, 1 - k, 7, 0.82, true);
-  if (k > 0.15)
-    lensRing(
-      fx,
-      x,
-      y,
-      r * 0.7 * ease(Math.min(1, (k - 0.15) * 2)),
-      c,
-      1 - k,
-      4,
-      0.82,
-      true,
-    );
-}
-
 // ───────────── Casts, hits ─────────────
 function dartCast(
   scene: Phaser.Scene,
@@ -541,49 +373,6 @@ function psychicHit(
       lensRing(fx, x, cy, 6 + ease((k - 0.2) / 0.8) * 22, color, 1 - k, 2, 1);
     fx.glow(x, cy, 30 * (1 - k * 0.5), color, 0.7 * (1 - k));
   });
-}
-/** Wind-up for the zone: the same reticle the server's hit area uses. */
-function strikeWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
-  lensRing(fx, tx, ty, a.radius, color, 0.6, 2, 0.82, true);
-  g.fillStyle(color, 0.05 + k * 0.1).fillEllipse(
-    tx,
-    ty,
-    a.radius * 2 * k,
-    a.radius * 2 * 0.82 * k,
-  );
-  glyph(fx, tx, ty, a.radius * 0.5, color, k * 0.8, now / 400);
-  fx.glow(x, y - 16, 20 + k * 30, color, 0.4 + k * 0.4);
-  if (fx.lavish) {
-    // A dotted thread of thought runs from Mystowl's brow to the mark.
-    const sx = x,
-      sy = y - 30,
-      steps = Math.max(4, Math.round(d / 22));
-    for (let i = 0; i < steps; i++) {
-      const t = (i + ((now / 260) % 1)) / steps;
-      if (t > k + 0.15) break;
-      const px = sx + (tx - sx) * t,
-        py = sy + (ty - sy) * t - Math.sin(t * Math.PI) * 30;
-      fx.g
-        .fillStyle(i % 2 ? PINK : CYAN, 0.6 + k * 0.3)
-        .fillCircle(px, py, 2 + k);
-    }
-  }
-  void hash;
 }
 
 /** Mind Dart lands: a small lens pulse and a few weightless motes. */
@@ -927,13 +716,12 @@ function hopTakeoff(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
-    cy = y - 22,
-    big = a.id === "full-moon";
-  moonDust(fx, x, y, big ? 18 : 10, [20, 90], color);
+    cy = y - 22;
+  moonDust(fx, x, y, 10, [20, 90], color);
   fx.burst({
     x,
     y,
-    count: big ? 10 : 6,
+    count: 6,
     kind: "smoke",
     color: [0xe9e2ff, MOCHI],
     speed: [40, 120],
@@ -942,7 +730,7 @@ function hopTakeoff(
     size: [8, 13],
     drag: 3,
   });
-  shot(fx.reduced ? 160 : big ? 460 : 340, (k) => {
+  shot(fx.reduced ? 160 : 340, (k) => {
     const fade = 1 - k;
     // Space pinches shut where it stood.
     lensRing(fx, x, cy, 46 * (1 - ease(k)) + 4, color, fade, 3, 1);
@@ -957,21 +745,6 @@ function hopTakeoff(
         x + Math.cos(angle) * 60 * ease(k),
         cy + Math.sin(angle) * 60 * ease(k) - 20 * k,
       );
-    if (big) fx.glow(x, cy - 80 * ease(k), 30, MOON, 0.7 * fade, false, 3);
-    if (big && fx.lavish)
-      // Stars scatter up and out from where the rabbit sprang.
-      for (let i = 0; i < 7; i++) {
-        const aa = -Math.PI / 2 + (i - 3) * 0.45,
-          d = 20 + ease(k) * 70;
-        twinkle(
-          fx,
-          x + Math.cos(aa) * d,
-          cy + Math.sin(aa) * d - k * 20,
-          5 * fade + 1,
-          i % 2 ? PINK : MOON,
-          fade,
-        );
-      }
   });
 }
 /** Landing: a little moonburst out to the real radius. */
@@ -1055,241 +828,11 @@ function poundThud(
   });
 }
 
-// ───────────── Full Moon ─────────────
-/** Where a blink will land: toward the aim, up to its range. */
-const landingOf = (
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-) => {
-  const d = Math.min(a.range || 0, Math.hypot(aimX - x, aimY - y));
-  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-};
-/**
- * Wind-up: Astrabun rises into a swelling full moon while the shockwave's
- * real radius is marked where it will crash down.
- */
-function fullMoonWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    r = a.radius,
-    t = landingOf(a, x, y, angle, aimX, aimY);
-  // Target: the full shockwave area at the landing spot.
-  g.fillStyle(color, 0.05 + k * 0.12).fillEllipse(t.x, t.y, r * 2, r * 2 * SQ);
-  lensRing(fx, t.x, t.y, r, color, 0.5 + k * 0.4, 3, SQ, true);
-  lensRing(fx, t.x, t.y, r * (1 - k) + 6, color, 0.4 + k * 0.6, 2, SQ, true);
-  glyph(fx, t.x, t.y, r * 0.5, MOON, 0.4 + k * 0.5, now / 500);
-  // The moon swelling above as the rabbit lifts off.
-  const my = y - 60 - k * 50;
-  fx.glow(x, my, 40 + k * 50, MOON, 0.35 + k * 0.35);
-  crescent(fx, x, my, 10 + k * 18, 0, 0.6 + k * 0.4, k > 0.5);
-  fx.glow(x, y, 50 * (0.6 + k * 0.4), color, 0.25 + k * 0.3, true);
-  if (fx.lavish) {
-    // Stars come out round the moon, twinkling in turn.
-    for (let i = 0; i < 6; i++) {
-      const aa = (i * TAU) / 6 + now / 2000,
-        d = 34 + k * 26 + (i % 2) * 10,
-        tw = 0.5 + 0.5 * Math.sin(now / 160 + i * 1.7);
-      twinkle(
-        fx,
-        x + Math.cos(aa) * d,
-        my + Math.sin(aa) * d * 0.7,
-        3 + tw * 3,
-        i % 2 ? PINK : MOON,
-        (0.3 + k * 0.6) * tw,
-      );
-    }
-    // The leap's arc, drawn in dots toward where the moon will land.
-    for (let i = 1; i < 10; i++) {
-      const tt = i / 10;
-      if (tt > k + 0.1) break;
-      fx.g
-        .fillStyle(MOON, 0.25 + k * 0.45)
-        .fillCircle(
-          x + (t.x - x) * tt,
-          y + (t.y - y) * tt - Math.sin(tt * Math.PI) * 90,
-          2,
-        );
-    }
-  }
-  // Moon dust drawn up into it.
-  fx.trail(`fmw${Math.round(x)}`, 0.04, () =>
-    fx.burst({
-      x: x + (Math.random() - 0.5) * 60,
-      y: y + (Math.random() - 0.5) * 20,
-      z: 4,
-      count: 1,
-      kind: "mote",
-      color: [MOON, color],
-      speed: [0, 10],
-      up: [120, 200],
-      life: [0.4, 0.6],
-      size: [1, 1.8],
-      drag: 0.5,
-    }),
-  );
-}
-/**
- * The crash: the full moon drops onto the landing spot and a shockwave
- * rolls out to the real radius. Astrabun's ultimate set piece.
- */
-function fullMoonCrash(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    r = a.radius || 120,
-    once = { hit: false };
-  fx.ultimate(color, 850);
-  shot(fx.reduced ? 360 : 1000, (k) => {
-    if (k < 0.16) {
-      // The moon falls out of the sky onto the spot.
-      const kk = k / 0.16,
-        my = y - 240 * (1 - kk * kk) - 20,
-        mr = 30 + kk * 16;
-      // A streak of moonlight behind it as it drops.
-      fx.glow(x, my - mr * 2.2, mr * 1.1, MOON, 0.35, false, 3.2);
-      if (fx.lavish)
-        // Shooting stars fall with it.
-        for (const side of [-1, 1, -2, 2]) {
-          const sx = x + side * (mr + 14),
-            sy = my - Math.abs(side) * 18;
-          fx.g
-            .lineStyle(2, Math.abs(side) > 1 ? PINK : MOON, 0.7)
-            .lineBetween(sx, sy - 50, sx, sy);
-          twinkle(fx, sx, sy, 4, MOON, 0.9);
-        }
-      crescent(fx, x, my, mr, 0, 1, true);
-      fx.floorSolid
-        .fillStyle(0x000000, 0.15 + kk * 0.2)
-        .fillEllipse(x, y, r * 0.8 * kk + 20, (r * 0.8 * kk + 20) * SQ);
-      return;
-    }
-    if (!once.hit) {
-      once.hit = true;
-      fx.decal({ kind: "crack", x, y, r: r * 0.85, color, life: 4 });
-      fx.decal({ kind: "glyph", x, y, r: r * 0.95, color: MOON, life: 3 });
-      fx.burst({
-        x,
-        y,
-        count: 30,
-        kind: "debris",
-        color: [0x8a7f74, 0x6d6460, 0x9c9389, MOON],
-        speed: [r * 1.2, r * 3],
-        up: [200, 480],
-        life: [0.6, 1.1],
-        size: [2.5, 5],
-        grav: 1000,
-      });
-      moonDust(fx, x, y, 30, [r * 1, r * 2.6], color);
-      if (fx.lavish)
-        fx.burst({
-          x,
-          y: y - 20,
-          z: 20,
-          count: 16,
-          kind: "spark",
-          color: [MOON, PINK, WHITE],
-          angle: -Math.PI / 2,
-          spread: 1.5,
-          speed: [80, 240],
-          up: [220, 480],
-          life: [0.5, 0.9],
-          size: [1, 2],
-          grav: 600,
-        });
-      fx.shake(320, 0.009);
-    }
-    const kk = (k - 0.16) / 0.84,
-      out = ease(Math.min(1, kk * 1.7)),
-      fade = 1 - kk;
-    fx.floorSolid
-      .fillStyle(INK, 0.25 * fade)
-      .fillEllipse(x, y, r * 2 * out, r * 2 * SQ * out);
-    fx.floorSolid
-      .fillStyle(color, 0.16 * fade)
-      .fillEllipse(x, y, r * 1.6 * out, r * 1.6 * SQ * out);
-    for (let i = 0; i < 3; i++) {
-      const ki = Math.max(0, Math.min(1, kk * 1.6 - i * 0.16));
-      if (ki <= 0 || ki >= 1) continue;
-      lensRing(fx, x, y, r * ease(ki), color, 1 - ki, 9 - i * 2.5, SQ, true);
-    }
-    fx.shockwave(x, y, r * out, kk, MOON, 14);
-    if (fx.lavish) {
-      // Moonlight floods out through cracks in the ground.
-      if (kk < 0.6) {
-        const f = 1 - kk / 0.6;
-        for (let i = 0; i < 10; i++) {
-          const aa = (i * TAU) / 10 + hash(i + 3) * 0.4,
-            len = r * (0.4 + out * 0.6) * (0.75 + hash(i * 5) * 0.3),
-            mx = x + Math.cos(aa + 0.15) * len * 0.5,
-            my = y + Math.sin(aa + 0.15) * len * 0.5 * SQ;
-          fx.floor
-            .lineStyle(3, MOON, 0.8 * f)
-            .lineBetween(x, y, mx, my)
-            .lineBetween(
-              mx,
-              my,
-              x + Math.cos(aa) * len,
-              y + Math.sin(aa) * len * SQ,
-            );
-        }
-      }
-      // A ring of stars twinkling round the rim, and a second ring.
-      for (let i = 0; i < 8; i++) {
-        const aa = (i * TAU) / 8 + kk,
-          tw = 0.5 + 0.5 * Math.sin(kk * 30 + i * 2);
-        twinkle(
-          fx,
-          x + Math.cos(aa) * r * out,
-          y + Math.sin(aa) * r * out * SQ - 10,
-          4 + tw * 4,
-          i % 2 ? PINK : MOON,
-          fade * tw,
-        );
-      }
-      if (kk > 0.2)
-        fx.shockwave(
-          x,
-          y,
-          r * 1.3 * ease((kk - 0.2) / 0.8),
-          (kk - 0.2) / 0.8,
-          PINK,
-          6,
-        );
-    }
-    // The moon sinks into the ground and fades as moonlight.
-    const sink = Math.max(0, 1 - kk * 2.5);
-    crescent(fx, x, y - 30 + kk * 20, 46 * sink, 0, sink, true);
-    fx.glow(x, y - 20, r * 0.9, color, 0.6 * fade);
-    fx.glow(x, y, r * 1.1, MOON, 0.4 * fade, true);
-    if (kk < 0.1) fx.glow(x, y - 20, r * 0.6, WHITE, 0.9 * (1 - kk / 0.1));
-    glyph(fx, x, y, r * 0.55, MOON, fade, kk * 2);
-  });
-}
-
 export const psychicKit: FxKit = {
   projectile: { "mind-dart": mindDart },
   beam: { "third-eye-ray": focusRay },
-  zone: { "mind-maze": thoughtstrike },
-  windup: { "mind-maze": strikeWindup, "full-moon": fullMoonWindup },
+  zone: { "mind-maze": mindMaze },
+  windup: { "mind-maze": mazeWindup, "full-moon": moonWindup },
   cast: {
     "mind-dart": dartCast,
     "third-eye-ray": rayCast,
@@ -1305,7 +848,7 @@ export const psychicKit: FxKit = {
   impact: {
     "mind-dart": dartImpact,
     "moon-hop": hopLanding,
-    "full-moon": fullMoonCrash,
+    "full-moon": moonLands,
     "mochi-pound": poundThud,
   },
   hit: { psychic: psychicHit },

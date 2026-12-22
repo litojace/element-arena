@@ -1,7 +1,7 @@
 import { battleCurves } from "./battle-curves";
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
-import { mergeKits, type Shot } from "./fx-kits";
+import { drawEachFrame, mergeKits, type Shot } from "./fx-kits";
 import { fxFor } from "./fx-engine";
 import { electricKit } from "./skill-fx-electric";
 import { fireKit } from "./skill-fx-fire";
@@ -21,25 +21,22 @@ import { psychicKit } from "./skill-fx-psychic";
 import { earthKit } from "./skill-fx-earth";
 import { shadowKit } from "./skill-fx-shadow";
 import { natureKit } from "./skill-fx-nature";
-import { withUltimates } from "./skill-fx-ultimates";
 import { withSignatures } from "./skill-fx-signatures";
 import { revolutionKit } from "./skill-fx-revolution";
 /** New-style effects by move; anything not listed keeps its classic drawing. */
 const KIT = withSignatures(
-  withUltimates(
-    mergeKits([
-      electricKit,
-      fireKit,
-      waterKit,
-      auraKit,
-      lightKit,
-      psychicKit,
-      earthKit,
-      shadowKit,
-      natureKit,
-      revolutionKit,
-    ]),
-  ),
+  mergeKits([
+    electricKit,
+    fireKit,
+    waterKit,
+    auraKit,
+    lightKit,
+    psychicKit,
+    earthKit,
+    shadowKit,
+    natureKit,
+    revolutionKit,
+  ]),
 );
 /** Halcyon Rewind's dive from where Halcyra was to where it landed. */
 export function playRewindDive(
@@ -543,17 +540,15 @@ function oneShot(
   depth = 4,
 ) {
   const g = battleCurves(scene.add.graphics()).setDepth(depth);
-  draw(g, 0);
-  scene.tweens.addCounter({
-    from: 0,
-    to: 1,
+  drawEachFrame(
+    scene,
     duration,
-    onUpdate: (tween) => {
+    (k) => {
       g.clear();
-      draw(g, tween.getValue() ?? 1);
+      draw(g, k);
     },
-    onComplete: () => g.destroy(),
-  });
+    () => g.destroy(),
+  );
 }
 function swipe(
   g: G,

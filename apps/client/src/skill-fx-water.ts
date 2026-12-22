@@ -1,7 +1,16 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
-import { TAU, ease, hash, type FxKit, type G, type Shot } from "./fx-kits";
+import {
+  TAU,
+  ease,
+  hash,
+  shotOn,
+  type FxKit,
+  type G,
+  type Shot,
+} from "./fx-kits";
+import { whiteout, whiteoutWindup } from "./ultimate-fx/whiteout";
 /**
  * Tidefin's kit: solid water with foam and glints, droplets that splash and
  * fall, ripples and wet floor. Sizes come from the shared abilities.
@@ -230,19 +239,6 @@ const ICE = 0xdff8ff;
 const FROST = 0xb8ecff;
 const RIME = 0x3a7fb8;
 const SQ = 0.82;
-/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
-const shotOn =
-  (scene: Phaser.Scene): Shot =>
-  (ms, draw) => {
-    draw(0);
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => draw(tw.getValue() ?? 1),
-      onComplete: () => undefined,
-    });
-  };
 /** An ice crystal pointing along `rot`: dark rim, pale body, white facet. */
 function crystal(
   fx: Fx,
@@ -623,225 +619,6 @@ function frostBreath(
       life: [life * 0.8, life * 1.1],
       size: [1, 2],
       drag: 0.9,
-    });
-  });
-}
-
-// ───────────── Whiteout (ultimate): a blizzard that freezes ─────────────
-function whiteoutWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    t = frostTarget(a, x, y, angle, aimX, aimY),
-    r = a.radius;
-  fx.floorSolid
-    .fillStyle(color, 0.06 + k * 0.1)
-    .fillEllipse(t.x, t.y, r * 2, r * 2 * SQ);
-  fx.floor
-    .lineStyle(2.5, color, 0.75)
-    .strokeEllipse(t.x, t.y, r * 2, r * 2 * SQ);
-  // Wind gathering into the eye of the storm.
-  for (let i = 0; i < 4; i++) {
-    const rr = r * (1 - ((now / 900 + i / 4) % 1) * (0.6 + k * 0.3));
-    fx.floor
-      .lineStyle(1.5, ICE, 0.3 + k * 0.4)
-      .strokeEllipse(t.x, t.y, rr * 2, rr * 2 * SQ);
-  }
-  fx.glow(t.x, t.y, r * (0.3 + k * 0.5), ICE, 0.2 + k * 0.3, true);
-  fx.glow(x, y - 22, 20 + k * 40, color, 0.4 + k * 0.5);
-  fx.glow(x, y - 22, 8 + k * 12, 0xffffff, 0.5 + k * 0.5);
-  if (fx.lavish) {
-    // Frost creeps in round the rim: crystals growing on the ground's edge.
-    for (let i = 0; i < 12; i++) {
-      const aa = (i * TAU) / 12 + hash(i + 40) * 0.2,
-        h = (6 + hash(i * 3) * 8) * ease(k),
-        bx = t.x + Math.cos(aa) * r * 0.94,
-        by = t.y + Math.sin(aa) * r * 0.94 * SQ;
-      fx.floor
-        .fillStyle(i % 2 ? ICE : 0xffffff, 0.35 + k * 0.45)
-        .fillTriangle(bx - 4, by, bx + 4, by, bx, by - h);
-    }
-    // Ice shards circling Glacelle as she draws the cold in.
-    for (let i = 0; i < 6; i++) {
-      const aa = now / 260 + (i * TAU) / 6,
-        d = 30 - k * 12,
-        sx = x + Math.cos(aa) * d,
-        sy = y - 22 + Math.sin(aa) * d * SQ;
-      fx.g
-        .lineStyle(2, i % 2 ? 0xffffff : ICE, 0.4 + k * 0.5)
-        .lineBetween(
-          sx,
-          sy,
-          sx + Math.cos(aa + 1.4) * 7,
-          sy + Math.sin(aa + 1.4) * 7 * SQ,
-        );
-    }
-  }
-}
-function whiteout(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    r = z.radius,
-    c = z.color,
-    x = z.x,
-    y = z.y,
-    strikeAt = Math.min(0.9, (a.tickDelay ?? 0.3) / Math.max(0.01, a.duration)),
-    fade =
-      progress > 0.88 ? (1 - progress) / 0.12 : Math.min(1, progress / 0.05),
-    t = progress * a.duration,
-    every = Math.max(0.1, a.tickInterval ?? 0.45),
-    since = t - (a.tickDelay ?? 0.3),
-    gust = since >= 0 ? 1 - Math.min(1, (since % every) / (every * 0.5)) : 0,
-    spin = now / 420;
-  // The first gust: the freeze, the screen goes white for a beat.
-  if (progress >= strikeAt)
-    fx.trail(`wo${z.id}`, 999, () => {
-      fx.ultimate(ICE, 1000);
-      fx.shake(260, 0.006);
-      iceShards(fx, x, y, 30, c, 1.8);
-      fx.decal({ kind: "wet", x, y, r: r * 0.9, color: ICE, life: a.duration });
-      shotOn(g.scene)(fx.reduced ? 240 : 700, (k) => {
-        if (k < 0.2)
-          fx.glow(x, y - 30, r * 1.2, 0xffffff, 0.85 * (1 - k / 0.2));
-        fx.shockwave(x, y, r * ease(Math.min(1, k * 2)), k, 0xffffff, 16);
-        fx.shockwave(x, y, r * 0.7 * ease(Math.min(1, k * 2.4)), k, c, 10);
-      });
-    });
-  // Frosted floor and the real edge of the storm.
-  const on = progress >= strikeAt ? 1 : progress / strikeAt;
-  fx.floorSolid
-    .fillStyle(ICE, (0.1 + on * 0.16) * fade)
-    .fillEllipse(x, y, r * 2, r * 2 * SQ);
-  fx.glow(x, y, r * 1.05, c, (0.25 + gust * 0.2) * fade, true);
-  fx.floor
-    .lineStyle(3, c, (0.6 + gust * 0.3) * fade)
-    .strokeEllipse(x, y, r * 2, r * 2 * SQ);
-  fx.floor
-    .lineStyle(1.5, 0xffffff, (0.4 + gust * 0.5) * fade)
-    .strokeEllipse(x, y, r * 2 * 0.97, r * 2 * SQ * 0.97);
-  if (fx.lavish && progress >= strikeAt) {
-    const kk = Math.min(1, ((progress - strikeAt) * a.duration) / 0.8);
-    if (kk < 1) {
-      // The freeze cracks out over the ground from the eye.
-      for (let i = 0; i < 8; i++) {
-        const aa = (i * TAU) / 8 + hash(z.id + i) * 0.4,
-          len = r * 0.95 * ease(Math.min(1, kk * 2.2)),
-          pts = Array.from({ length: 6 }, (_, j) => {
-            const f = j / 5,
-              wob = (hash(z.id * 3 + i * 7 + j) - 0.5) * 0.35 * f;
-            return {
-              x: x + Math.cos(aa + wob) * len * f,
-              y: y + Math.sin(aa + wob) * len * f * SQ,
-            };
-          });
-        fx.floor
-          .lineStyle(2.4, 0xffffff, 0.85 * (1 - kk))
-          .strokePoints(pts, false);
-      }
-      // Ice spikes burst up round the storm's edge, then melt into it.
-      const rise = ease(Math.min(1, kk * 3.5)),
-        melt = kk > 0.6 ? 1 - (kk - 0.6) / 0.4 : 1;
-      for (let i = 0; i < 14; i++) {
-        const aa = (i * TAU) / 14 + hash(z.id + i * 5) * 0.15,
-          bx = x + Math.cos(aa) * r * 0.86,
-          by = y + Math.sin(aa) * r * 0.86 * SQ,
-          h = (26 + hash(i * 9) * 22) * rise * melt,
-          w = 6 + hash(i * 2) * 4;
-        fx.g
-          .fillStyle(i % 3 ? ICE : c, 0.85 * melt)
-          .fillTriangle(
-            bx - w,
-            by,
-            bx + w,
-            by,
-            bx + (hash(i) - 0.5) * 6,
-            by - h,
-          );
-        fx.g
-          .lineStyle(1.2, 0xffffff, 0.9 * melt)
-          .lineBetween(bx, by, bx + (hash(i) - 0.5) * 6, by - h);
-      }
-    }
-  }
-  // Wind: arcs whirling round the eye at a few heights.
-  for (let i = 0; i < 9; i++) {
-    const rr = r * (0.3 + hash(z.id + i) * 0.65),
-      a0 = spin * (1.4 - rr / r) + (i * TAU) / 9,
-      lift = 10 + hash(i * 5) * 30,
-      len = 0.6 + hash(i * 3) * 0.6,
-      pts = Array.from({ length: 8 }, (_, j) => {
-        const aa = a0 + (j / 7) * len;
-        return {
-          x: x + Math.cos(aa) * rr,
-          y: y - lift + Math.sin(aa) * rr * SQ,
-        };
-      });
-    fx.g
-      .lineStyle(2, i % 2 ? 0xffffff : ICE, 0.5 * on * fade)
-      .strokePoints(pts, false);
-  }
-  // Mist banks rolling round, keeping the storm dense.
-  for (let i = 0; i < 6; i++) {
-    const aa = -spin * 0.6 + (i * TAU) / 6,
-      d = r * 0.6;
-    fx.soft(
-      x + Math.cos(aa) * d,
-      y - 16 + Math.sin(aa) * d * SQ,
-      r * 0.45,
-      ICE,
-      0.28 * on * fade,
-      0.6,
-    );
-  }
-  // Snow: flakes swept round the eye, each on its own orbit.
-  for (let i = 0; i < 36; i++) {
-    const orbit = Math.sqrt(hash(z.id + i * 7)) * r,
-      aa = hash(i * 13) * TAU + (now / 1000) * (2.4 - orbit / r) * 1.4,
-      h = ((now / 1000) * (40 + hash(i) * 30) + hash(i * 3) * 60) % 60,
-      px = x + Math.cos(aa) * orbit,
-      py = y + Math.sin(aa) * orbit * SQ - 60 + h;
-    fx.g
-      .fillStyle(0xffffff, 0.9 * on * fade)
-      .fillCircle(px, py, 1.2 + hash(i * 11) * 1.6);
-  }
-  fx.g.lineStyle(1.3, 0xffffff, 0.8 * on * fade);
-  for (let i = 0; i < 5; i++) {
-    const aa = spin * 1.5 + (i * TAU) / 5,
-      d = r * (0.35 + hash(i + 70) * 0.5);
-    snowflake(
-      fx.g,
-      x + Math.cos(aa) * d,
-      y - 30 + Math.sin(aa) * d * SQ,
-      5,
-      now / 150 + i,
-    );
-  }
-  fx.trail(`wos${z.id}`, 0.04, () => {
-    const aa = Math.random() * TAU,
-      d = r * (0.8 + Math.random() * 0.2);
-    fx.burst({
-      x: x + Math.cos(aa) * d,
-      y: y + Math.sin(aa) * d * SQ,
-      z: 20,
-      count: 1,
-      kind: "mote",
-      color: [0xffffff, ICE],
-      angle: aa + Math.PI / 2,
-      spread: 0.2,
-      speed: [120, 200],
-      up: [-10, 20],
-      life: [0.4, 0.7],
-      size: [1, 2],
-      drag: 1,
     });
   });
 }
