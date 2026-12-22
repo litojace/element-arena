@@ -82,9 +82,9 @@ const lines: Lines<typeof story> = {
   "story.goal.skillHits.other": "Que {skill} te dé {n} veces como mucho",
   "story.goal.skillHitsRound.none": "Gana una ronda sin que te dé {skill}",
   "story.goal.skillHitsRound.one":
-    "Gana una ronda en la que {skill} te dé una vez como mucho",
+    "Gana una ronda con un golpe de {skill} como mucho",
   "story.goal.skillHitsRound.other":
-    "Gana una ronda en la que {skill} te dé {n} veces como mucho",
+    "Gana una ronda con {n} golpes de {skill} como mucho",
   "story.goal.bankGems": "Guarda tú {n} gemas en una ronda",
   "story.goal.bankGemsKept":
     "Guarda tú {n} gemas en una ronda sin perder ninguna",
