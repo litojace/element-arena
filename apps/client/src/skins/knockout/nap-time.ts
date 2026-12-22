@@ -70,7 +70,7 @@ const LAID = [0, 0.14] as const,
   POPPED = [0.77, 0.86] as const,
   OVER = [0.87, 0.99] as const;
 /** How high the cushion holds them, before and after they sink in. */
-const HIGH = 14,
+const HIGH = 10,
   LOW = 1;
 const seat = (t: number) =>
   easeOut(span(t, 0, 0.12)) * (HIGH - (HIGH - LOW) * pop(span(t, ...SINK)));
