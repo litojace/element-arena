@@ -11,6 +11,9 @@ import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { setLocale, t } from "../../apps/client/src/i18n";
 import { LOCALES } from "../../apps/client/src/i18n/all";
 import { esc } from "../../apps/client/src/ui/components";
+import { titleName } from "../../apps/client/src/cosmetic-names";
+import { titleTier } from "../../packages/shared/src/title-tier";
+import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
 
 vi.mock("../../apps/client/src/room/leave", () => ({ leave: vi.fn() }));
 vi.mock("../../apps/client/src/story/story-start", () => ({
@@ -218,6 +221,24 @@ describe("the sheet", () => {
     // Drawn closed and open, one over the other.
     expect(count(/story-chest-closed/g)).toBe(1);
     expect(count(/story-chest-open/g)).toBe(1);
+  });
+
+  // The title comes by its English name; titleTag reads its tier from that
+  // name and puts it in the player's language itself. Translated first,
+  // the tier was lost outside English (and the name translated twice).
+  it("shows a title won in the player's language, at its own tier", async () => {
+    await setLocale("vi");
+    const keeper = payoutOf("stage:c1-t8", {
+      titles: [{ id: C1_KEEPER_TITLE, since: 1 }],
+    });
+    const { html } = await markup({
+      ...SAVED,
+      recorded: { ...SAVED.recorded, paid: [keeper] },
+    });
+    expect(html).toContain(`data-tier="${titleTier(C1_KEEPER_TITLE)}"`);
+    expect(titleTier(C1_KEEPER_TITLE)).toBe("rare");
+    expect(html).toContain(esc(titleName(C1_KEEPER_TITLE)));
+    expect(titleName(C1_KEEPER_TITLE)).not.toBe(C1_KEEPER_TITLE);
   });
 
   it("says the stars are saving until the server answers, the first one lit", async () => {

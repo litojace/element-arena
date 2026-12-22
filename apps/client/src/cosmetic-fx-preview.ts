@@ -21,6 +21,7 @@ import {
   type FxParticle,
 } from "./skins/skin-fx";
 import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
+import { entranceLoopSeconds } from "./skins/entrance-loop";
 
 /**
  * Every item thumbnail (Shop, Wardrobe, Raid Hub, Journey, rewards) shows
@@ -174,7 +175,7 @@ function draw(live: Live, now: number, paint = true) {
       3,
     );
   } else if (live.kind === "entrance") {
-    const period = 2.4;
+    const period = entranceLoopSeconds(live.id);
     const cycle = Math.floor((now - live.start) / 1000 / period);
     if (cycle !== live.cycle || (still && !live.particles.length)) {
       live.cycle = cycle;

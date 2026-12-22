@@ -36,7 +36,7 @@ export function rewardBits(reward: StoryReward) {
   ].join("");
   const titles = (reward.titles ?? []).map(
     ({ id }) =>
-      `<button type="button" class="wm-prize is-title" data-wm-title="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: titleName(id) }))}">${titleTag(id, titleColorOf(id), { still: true })}</button>`,
+      `<button type="button" class="wm-prize is-title" data-wm-title="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: titleName(id) }))}">${titleTag(id, titleColorOf(id), { still: true, wrap: true })}</button>`,
   );
   const items = (reward.items ?? []).map(({ id }) => {
     const picture = cosmeticPicture(id);

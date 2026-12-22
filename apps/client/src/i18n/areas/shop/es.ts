@@ -1242,6 +1242,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.rival-slayer": "Vencerrivales",
   "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.founder": "Miembro Fundador",
+  "shop.title.cragmuff-s-bestie": "BFF de Cragmuff",
+  "shop.reward.stonewool-frame": "Marco Lanapiedra",
+  "shop.reward.stonewool-frame.text":
+    "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",
+  "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
+  "shop.reward.trails-end-entrance.text":
+    "Una roca cae de golpe, estalla en lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",

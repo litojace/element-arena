@@ -12,7 +12,7 @@ import {
 } from "../../apps/client/src/skins/skin-fx";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
-import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
+import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 
 /**
  * Every entrance's thumbnail (cosmetic-fx-preview.ts) frames the burst in
@@ -68,7 +68,7 @@ const entrances = [
     ...Object.entries(RAID_COSMETICS)
       .filter(([, v]) => v.slot === "entrance")
       .map(([id]) => id),
-    ...JOURNEY_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
+    ...REWARD_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
   ]),
 ];
 
