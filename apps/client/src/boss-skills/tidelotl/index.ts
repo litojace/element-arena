@@ -1,27 +1,64 @@
-// Tidelotl's redrawn attacks: which effect each kind of hit has.
+// Tidelotl's redrawn attacks: which effect each warning, each hit and each
+// thing still in the water has.
 import type { BossCast } from "../../boss-performance";
+import { type Attack, type Attacks, drawAttacks } from "../kit/attacks";
 import type { Follow } from "../kit/follow";
-import type { Landing } from "../kit/landings";
 import type { Stage } from "../kit/stage";
+import { drawBreaker } from "./breaker";
+import {
+  BLOW_LIFE,
+  bubblesNow,
+  drawBlow,
+  drawBubbles,
+  drawPop,
+  gatherWarning,
+  POP_LIFE,
+  prisonWarning,
+} from "./bubbles";
+import { drawGeyser, GEYSER_LIFE, geyserWarning } from "./geyser";
+import { drawMoment, MOMENT_LIFE } from "./moments";
 import { drawSurfacing, SURFACE_LIFE, surfaceWarning } from "./surface";
+import { drawSweep, SWEEP_LIFE, sweepWarning } from "./sweep";
+import { drawTide, tideWarning } from "./tide";
+import {
+  drawStill,
+  drawUndertow,
+  undertowNow,
+  undertowWarning,
+} from "./undertow";
 import { drawWave } from "./wave";
 
-/** A wave is drawn as it runs, not when it is cast: its cast shows nothing. */
-export const TIDELOTL_REDRAWN: BossCast["kind"][] = ["dive", "wave"];
+/** It is drawn as it runs, not when it is cast: its cast shows nothing. */
+const RUNS: Attack["hit"] = () => {};
+const ATTACKS: Attacks = {
+  dive: { life: SURFACE_LIFE, warning: surfaceWarning, hit: drawSurfacing },
+  bubbles: { life: BLOW_LIFE, warning: gatherWarning, hit: drawBlow },
+  prison: { life: BLOW_LIFE, warning: prisonWarning, hit: drawBlow },
+  hightide: { life: 0, warning: tideWarning, hit: RUNS },
+  undertow: { life: 0, warning: undertowWarning, hit: RUNS },
+  // Its tail sweep comes as a slam.
+  slam: { life: SWEEP_LIFE, warning: sweepWarning, hit: drawSweep },
+  // The Ascendant's.
+  geyser: { life: GEYSER_LIFE, warning: geyserWarning, hit: drawGeyser },
+};
 
 export function drawTidelotlSkills(
   stage: Stage,
-  { landings }: Follow,
+  { landings, moments, vanished }: Follow,
   casts: readonly BossCast[],
   clock: number,
 ) {
-  const raid = stage.state.raid!;
-  for (const w of raid.warnings)
-    if (w.kind === "dive") surfaceWarning(stage, w);
-  // The Breaker Wall (with gaps) is another attack.
-  for (const wave of raid.waves ?? []) if (!wave.gaps) drawWave(stage, wave);
-  for (const hit of landings.follow(stage.state, casts, clock, (kind) =>
-    kind === "dive" ? SURFACE_LIFE : undefined,
-  ))
-    drawSurfacing(stage, hit as Landing);
+  const now = [...undertowNow(stage), ...bubblesNow(stage)];
+  drawTide(stage);
+  drawUndertow(stage, now);
+  drawAttacks(stage, ATTACKS, landings, casts, clock);
+  for (const wave of stage.state.raid!.waves ?? [])
+    if (wave.gaps) drawBreaker(stage, wave);
+    else drawWave(stage, wave);
+  drawBubbles(stage, now);
+  for (const g of vanished.follow(stage.state, now, clock, POP_LIFE))
+    if (g.kind === "whirl") drawStill(stage, g);
+    else drawPop(stage, g);
+  for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
+    drawMoment(stage, m);
 }

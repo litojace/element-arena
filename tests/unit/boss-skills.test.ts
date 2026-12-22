@@ -3,6 +3,7 @@ import { OBSTACLES, type Snapshot } from "@arena/shared";
 import type { BossCast } from "../../apps/client/src/boss-performance";
 import cragmuff from "../../apps/client/src/boss-skills/sheets/cragmuff.json";
 import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
+import lagoon from "../../apps/client/src/boss-skills/sheets/tidelotl-lagoon.json";
 import {
   clearOfPillars,
   heavedRings,
@@ -13,10 +14,7 @@ import {
   RING_DELAY,
   SLABS,
 } from "../../apps/client/src/boss-skills/cragmuff/slam";
-import {
-  drawBossSkills,
-  drawnAsToday,
-} from "../../apps/client/src/boss-skills/draw";
+import { drawBossSkills } from "../../apps/client/src/boss-skills/draw";
 import { drawFissure } from "../../apps/client/src/boss-skills/cragmuff/fissure";
 import { drawVolley } from "../../apps/client/src/boss-skills/cragmuff/volley";
 import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
@@ -32,7 +30,9 @@ import {
   type Landing,
 } from "../../apps/client/src/boss-skills/kit/landings";
 import { solidity, Stage } from "../../apps/client/src/boss-skills/kit/stage";
-import { cellOf } from "../../apps/client/src/boss-skills/kit/sheets";
+import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
+import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
+import { stretches } from "../../apps/client/src/boss-skills/tidelotl/breaker";
 import { flight } from "../../apps/client/src/boss-skills/kit/thrown";
 import {
   bossSkillsOf,
@@ -111,10 +111,8 @@ afterEach(() => {
 
 describe("the switch", () => {
   it("is off for every boss: today's effects draw every hit", () => {
-    const casts = [cast("slam"), cast("volley")];
     expect(bossSkillsOf("grumblecrag")).toBe(false);
     expect(bossSkillsOf("tidewyrm")).toBe(false);
-    expect(drawnAsToday("grumblecrag", casts)).toBe(casts);
   });
   it("draws nothing while off", () => {
     const raid = { boss: "grumblecrag", seed: 1, phase: 1, warnings: [] };
@@ -135,17 +133,6 @@ describe("the switch", () => {
         false,
       ),
     ).not.toThrow();
-  });
-  it("hands over only the hits it has redrawn", () => {
-    useBossSkills("grumblecrag", true);
-    useBossSkills("tidewyrm", true);
-    const casts = [cast("dive"), cast("geyser")];
-    expect(drawnAsToday("tidewyrm", casts).map((c) => c.kind)).toEqual([
-      "geyser",
-    ]);
-    // Every one of Cragmuff's is.
-    expect(drawnAsToday("grumblecrag", [cast("volley")])).toEqual([]);
-    expect(drawnAsToday("somnara", casts)).toBe(casts);
   });
 });
 
@@ -172,16 +159,24 @@ describe("the sheets", () => {
         "wave-side-high": 3,
         "wave-near-short": 3,
         "wave-far-short": 3,
+        "wave-near-breaker": 3,
+        "wave-far-breaker": 3,
+        "wave-side-breaker": 3,
+        geyser: 6,
+        swash: 5,
+        whirl: 1,
+        bubble: 3,
+        cell: 3,
       },
     } as const;
     for (const boss of ["grumblecrag", "tidewyrm"] as const)
       for (const [name, count] of Object.entries(names[boss]))
         for (let i = 0; i < count; i++)
-          expect(cellOf(boss, `${name}-${i}`)).toHaveLength(7);
-    expect(() => cellOf("tidewyrm", "slab-0")).toThrow(/slab-0.*tidewyrm/);
+          expect(pictureOf(boss, `${name}-${i}`).cell).toHaveLength(7);
+    expect(() => pictureOf("tidewyrm", "slab-0")).toThrow(/slab-0.*tidewyrm/);
   });
   it("fits a phone's texture and overlaps nothing", () => {
-    for (const sheet of [cragmuff, tidelotl]) {
+    for (const sheet of [cragmuff, tidelotl, lagoon]) {
       const cells = Object.values(sheet) as number[][];
       for (const [i, [x, y, w, h]] of cells.entries()) {
         expect(x + w).toBeLessThanOrEqual(2048);
@@ -378,7 +373,7 @@ describe("raiders stay in sight", () => {
           for (let y = 210; y <= 690; y += 24) {
             if (Math.hypot(x - 800, y - 450) > 240) continue;
             for (const p of slamAround(low, age, x, y)) {
-              const [, , w, h] = cellOf("grumblecrag", p.frame),
+              const [, , w, h] = pictureOf("grumblecrag", p.frame).cell,
                 left = p.x - p.originX * w * p.scaleX,
                 top = p.y - p.originY * h * p.scaleY;
               if (p.depth <= depthAt(y) || p.rotation) continue;
@@ -529,4 +524,39 @@ it("pictures are pooled, counted, and never drawn without their texture", () => 
   pictures.begin();
   for (let i = 0; i < 4; i++) pictures.draw(place);
   expect(add).toHaveBeenCalledTimes(4);
+});
+
+describe("things that are gone", () => {
+  const bubble = { key: "bubble-1", kind: "bubble", x: 5, y: 6, radius: 20 };
+  const at = (seed = 1, phase = "playing") =>
+    ({ phase, raid: { seed } }) as never;
+  it("keeps where one was for as long as its pop lasts", () => {
+    const v = new Vanished();
+    expect(v.follow(at(), [bubble], 0, 0.5)).toEqual([]);
+    expect(v.follow(at(), [], 0.03, 0.5)).toMatchObject([
+      { x: 5, y: 6, age: 0 },
+    ]);
+    for (let i = 1; i <= 4; i++) v.follow(at(), [], 0.03 + i * 0.1, 0.5);
+    expect(v.follow(at(), [], 0.44, 0.5)[0].age).toBeCloseTo(0.41);
+    expect(v.follow(at(), [], 0.54, 0.5)).toEqual([]);
+  });
+  it("pops nothing when another fight starts, and waits in a pause", () => {
+    const v = new Vanished();
+    v.follow(at(), [bubble], 0, 0.5);
+    expect(v.follow(at(2), [], 0.03, 0.5)).toEqual([]);
+    v.follow(at(2), [bubble], 0.06, 0.5);
+    v.follow(at(2), [], 0.09, 0.5);
+    expect(v.follow(at(2, "paused"), [], 0.19, 0.5)[0].age).toBe(0);
+  });
+});
+
+describe("the Breaker Wall", () => {
+  it("stands everywhere but in its calm lanes, inside the court", () => {
+    const wall = { axis: "x", gaps: [300, 720], gapWidth: 170 } as never;
+    expect(stretches(wall)).toEqual([
+      [36, 215],
+      [385, 635],
+      [805, 864],
+    ]);
+  });
 });

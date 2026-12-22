@@ -10,6 +10,8 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+7.
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float smax(float a,float b,float k){return -smin(-a,-b,k);}
+/** The court's view draws a ball half again as tall as it is wide: this evens it. */
+vec3 even(vec3 p){float along=(p.z-p.y)*.7071;return p+vec3(0.,-.7071,.7071)*along*.36;}
 float box(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
 /** Distance to the nearest of scattered cells' walls (x), and that cell (y). */
 vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;

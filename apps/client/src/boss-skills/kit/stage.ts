@@ -6,7 +6,7 @@ import type { Fx } from "../../fx-engine";
 import type { RedrawnBoss } from "../switch";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { clamp, smooth } from "./motion";
-import { cellOf, sheetKey } from "./sheets";
+import { pictureOf } from "./sheets";
 
 export interface Put {
   scale?: number;
@@ -23,6 +23,8 @@ export interface Put {
   depth?: number;
   /** Just under what else stands at the same place. */
   under?: boolean;
+  /** Seen through as it is (a bubble): no fading over a raider. */
+  clear?: boolean;
 }
 /** Over the painted court, under every mark on the floor (fx.floorSolid). */
 export const LYING = 0.27;
@@ -106,7 +108,8 @@ export class Stage {
   }
   /** Stands a picture's ground point on (x, y), `up` px off the floor. */
   put(name: string, x: number, y: number, up: number, o: Put = {}) {
-    const [, , w, h, ax, ay, density] = cellOf(this.sheet, name),
+    const { texture, cell } = pictureOf(this.sheet, name),
+      [, , w, h, ax, ay, density] = cell,
       p = this.at.transformPoint(x, y - up) as { x: number; y: number },
       scale = (o.scale ?? 1) / density,
       tall = scale * (o.tall ?? 1);
@@ -116,19 +119,21 @@ export class Stage {
         (y < this.boss.y
           ? Math.min(stands, this.behindBoss())
           : Math.max(stands, this.beforeBoss()));
-    const seen = solidity(
-      {
-        left: x - (o.flip ? w - ax : ax) * scale,
-        right: x + (o.flip ? ax : w - ax) * scale,
-        top: y - up - ay * tall,
-        bottom: y - up + (h - ay) * tall,
-        depth,
-      },
-      this.raiders,
-      (at) => this.fx.depthAt(at),
-    );
+    const seen = o.clear
+      ? 1
+      : solidity(
+          {
+            left: x - (o.flip ? w - ax : ax) * scale,
+            right: x + (o.flip ? ax : w - ax) * scale,
+            top: y - up - ay * tall,
+            bottom: y - up + (h - ay) * tall,
+            depth,
+          },
+          this.raiders,
+          (at) => this.fx.depthAt(at),
+        );
     this.fx.picture({
-      texture: sheetKey(this.sheet),
+      texture,
       frame: name,
       x: p.x,
       y: p.y,

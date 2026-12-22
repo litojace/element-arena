@@ -1,0 +1,237 @@
+// Bubble Barrage and Bubble Prison: heavy bubbles, a pearl in each, blown
+// from its mouth; and the thick one that closes round a raider.
+import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import { TIDEWYRM } from "../../../../../packages/shared/src/raid";
+import { tidelotlPoints } from "../../tidelotl-attack-fx";
+import type { Landing } from "../kit/landings";
+import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import type { Stage } from "../kit/stage";
+import type { Gone, Thing } from "../kit/vanished";
+import { drawPearls } from "./water";
+
+/** The radii they are painted at (scripts/boss-skills/paint/bubbles.ts). */
+const PAINTED = { bubble: 24, cell: 52 };
+/** The prison stands this far above the raider's middle, and is this wide. */
+const CELL = { up: 12, radius: 46 };
+const FILM = 0xf2ffff,
+  PINK = 0xffc2dd;
+export const POP_LIFE = 0.75,
+  BLOW_LIFE = 0.4;
+
+const mouthOf = (stage: Stage) =>
+  tidelotlPoints(stage.fx.scene)?.mouth ?? {
+    x: stage.boss.x,
+    y: stage.boss.y - 40,
+  };
+/** A picture of a bubble; its skin goes round its three moments. */
+function float(
+  stage: Stage,
+  name: keyof typeof PAINTED,
+  x: number,
+  y: number,
+  up: number,
+  radius: number,
+  alpha: number,
+  seed: number,
+) {
+  const swing = stage.time * 5 + seed;
+  stage.put(
+    `${name}-${Math.floor(stage.time * 5 + hash(seed) * 3) % 3}`,
+    x,
+    y,
+    up,
+    {
+      scale: (radius / PAINTED[name]) * (1 + 0.02 * Math.sin(swing)),
+      tall: 1 + 0.05 * Math.sin(swing * 1.3),
+      alpha,
+      clear: true,
+    },
+  );
+}
+
+/** It breathes in: small bubbles are drawn to its mouth, one swells there. */
+export function gatherWarning(stage: Stage, w: RaidWarning) {
+  if (w.casterId && w.casterId !== stage.boss.id) return;
+  const start = w.startedAt ?? w.at - 1,
+    u = clamp((stage.time - start) / Math.max(0.1, w.at - start)),
+    mouth = mouthOf(stage),
+    ground = stage.boss.y + 1,
+    count = stage.low ? 4 : 9;
+  for (let i = 0; i < count; i++) {
+    const at = u * 2.4 + i / count,
+      life = at % 1,
+      s = w.id * 5 + i * 3 + Math.floor(at) * 17,
+      a = hash(s) * TAU,
+      far = (50 + 45 * hash(s + 1)) * (1 - life) ** 1.4;
+    float(
+      stage,
+      "bubble",
+      mouth.x + Math.cos(a + life) * far,
+      ground,
+      ground - mouth.y - Math.sin(a + life) * far * 0.8,
+      3 + 5 * hash(s + 2) * (1 - life * 0.5),
+      smooth(life / 0.2) * smooth((1 - life) / 0.15) * smooth(u / 0.1),
+      s,
+    );
+  }
+  const big = 5 + 14 * smooth(u);
+  float(stage, "bubble", mouth.x, ground, ground - mouth.y, big, u, w.id);
+}
+/** It blows: a puff of spray leaves the mouth along the aim. */
+export function drawBlow(stage: Stage, hit: Landing<{ x: number; y: number }>) {
+  const { age, cast, kept } = hit;
+  if (kept.x === undefined) Object.assign(kept, mouthOf(stage));
+  const u = age / BLOW_LIFE,
+    { solid } = stage.fx,
+    spread = cast.kind === "bubbles" ? (cast.spread ?? 0.45) : 0.3,
+    count = stage.low ? 7 : 15;
+  for (let i = 0; i < count; i++) {
+    const s = cast.id * 9 + i * 5,
+      a = cast.angle + (hash(s) * 2 - 1) * spread * 1.1,
+      far = 12 + (40 + 95 * hash(s + 1)) * easeOut(u),
+      size = (2 + 4 * hash(s + 2)) * (1 - u * 0.5),
+      alpha = 0.9 * (1 - u ** 2);
+    solid
+      .fillStyle(hash(s + 3) < 0.3 ? PINK : FILM, alpha)
+      .fillCircle(
+        kept.x! + Math.cos(a) * far,
+        kept.y! + Math.sin(a) * far + 26 * u * u,
+        size,
+      );
+  }
+}
+
+/** The bubbles in the air and the ones round raiders, each by its own name. */
+export function bubblesNow(stage: Stage): Thing[] {
+  const raid = stage.state.raid!;
+  return [
+    ...(raid.bubbles ?? []).map((b) => ({
+      key: `bubble-${b.id}`,
+      kind: "bubble",
+      x: b.x,
+      y: b.y,
+      radius: TIDEWYRM.bubbles.radius,
+    })),
+    ...(raid.prisons ?? []).map((p) => ({
+      key: `cell-${p.playerId}`,
+      kind: "cell",
+      x: p.x,
+      y: p.y,
+      radius: CELL.radius,
+    })),
+  ];
+}
+export function drawBubbles(stage: Stage, now: readonly Thing[]) {
+  const raid = stage.state.raid!;
+  for (const b of now)
+    if (b.kind === "bubble") {
+      const seed = Number(b.key.slice(7));
+      // Its shadow on the water, so the eye knows how high it floats.
+      stage.fx.floorSolid
+        .fillStyle(0x0b4a63, 0.26)
+        .fillEllipse(
+          b.x,
+          b.y + b.radius * 0.95,
+          b.radius * 1.3,
+          b.radius * 0.5,
+        );
+      float(stage, "bubble", b.x, b.y, 0, b.radius + 1, 1, seed);
+    }
+  for (const p of raid.prisons ?? []) {
+    const age = stage.time - p.startedAt,
+      // Each blow leaves its skin shaking harder; it closes with a wobble.
+      shake = 0.02 + 0.03 * p.hits + 0.09 * Math.exp(-age * 5),
+      swing = Math.sin(stage.time * (9 + 3 * p.hits));
+    stage.put(
+      `cell-${Math.floor(stage.time * 5) % 3}`,
+      p.x,
+      p.y + 1,
+      CELL.up + 1,
+      {
+        scale: (CELL.radius / PAINTED.cell) * (1 + shake * swing),
+        tall: (1 - shake * swing) / (1 + shake * swing),
+        alpha: smooth(age / 0.12),
+        clear: true,
+      },
+    );
+  }
+}
+/** The skin that will close round a raider, thin and wide at first. */
+export function prisonWarning(stage: Stage, w: RaidWarning) {
+  gatherWarning(stage, w);
+  const target = stage.state.players.find((p) => p.id === w.targetId),
+    start = w.startedAt ?? w.at - 1,
+    u = clamp((stage.time - start) / Math.max(0.1, w.at - start));
+  if (!target || target.hp <= 0) return;
+  float(
+    stage,
+    "cell",
+    target.x,
+    target.y + 1,
+    CELL.up + 1,
+    mix(70, CELL.radius, smooth(u)),
+    0.65 * smooth(u),
+    w.id,
+  );
+}
+
+/** One pops: its film tears into arcs, drops fly, and its pearl falls. */
+export function drawPop(stage: Stage, g: Gone) {
+  const { solid } = stage.fx,
+    cell = g.kind === "cell",
+    y = g.y - (cell ? CELL.up : 0),
+    u = clamp(g.age / 0.34);
+  if (u < 1) {
+    const r = g.radius * (1 + 0.55 * easeOut(u)),
+      arcs = cell ? 9 : 6;
+    for (let i = 0; i < arcs; i++) {
+      const s = g.seed + i * 3,
+        a = ((i + hash(s) * 0.7) / arcs) * TAU,
+        long = (TAU / arcs) * (0.62 - 0.55 * u);
+      if (long <= 0) continue;
+      solid
+        .lineStyle(
+          (cell ? 4.5 : 3.2) * (1 - 0.6 * u),
+          i % 3 ? FILM : PINK,
+          0.95 * (1 - u ** 2),
+        )
+        .beginPath()
+        .arc(g.x, y, r, a, a + long, false)
+        .strokePath();
+    }
+  }
+  const drops = (cell ? 12 : 7) >> (stage.low ? 1 : 0);
+  const v = clamp(g.age / 0.5);
+  for (let i = 0; v < 1 && i < drops; i++) {
+    const s = g.seed + 40 + i * 5,
+      a = ((i + hash(s)) / drops) * TAU,
+      far = g.radius * (0.9 + (0.7 + 0.8 * hash(s + 1)) * easeOut(v));
+    solid
+      .fillStyle(0x2a7f98, 0.7 * (1 - v ** 3))
+      .fillCircle(
+        g.x + Math.cos(a) * far,
+        y + Math.sin(a) * far + 46 * v * v + 1,
+        (2 + 2.4 * hash(s + 2)) * (1 - 0.4 * v) + 0.8,
+      )
+      .fillStyle(FILM, 1 - v ** 3)
+      .fillCircle(
+        g.x + Math.cos(a) * far,
+        y + Math.sin(a) * far + 46 * v * v,
+        (2 + 2.4 * hash(s + 2)) * (1 - 0.4 * v),
+      );
+  }
+  if (!cell)
+    drawPearls(
+      stage,
+      [
+        {
+          from: { x: g.x, y: g.y + 12 },
+          angle: hash(g.seed) * TAU,
+          speed: 16,
+          up: 130,
+          seed: g.seed,
+        },
+      ],
+      g.age,
+    );
+}

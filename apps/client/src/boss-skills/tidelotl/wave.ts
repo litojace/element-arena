@@ -12,11 +12,11 @@ import { LYING, type Stage, UNDER_PIECES } from "../kit/stage";
 /** How long the pictures' stretches are (scripts/boss-skills/paint/waves.ts). */
 const SPAN = { near: 382, far: 382, side: 414 };
 /** The court inside its border, where a wave runs. */
-const COURT = { left: 36, right: 1564, top: 36, bottom: 864 };
+export const COURT = { left: 36, right: 1564, top: 36, bottom: 864 };
 const FOAM = 0xf2ffff,
   DANGER = 0xff4d5e;
 
-type Span = [from: number, to: number];
+export type Span = [from: number, to: number];
 /** What is left of a line across the court once the dry islands are cut out. */
 export function roundIslands(
   [from, to]: Span,
@@ -44,7 +44,7 @@ export function roundIslands(
   return spans;
 }
 /** What is on screen along the wave, so nothing is placed that no one sees. */
-function seen(stage: Stage, across: boolean) {
+export function seen(stage: Stage, across: boolean) {
   const view = stage.fx.scene.cameras.main.worldView;
   if (!view?.width) return [-Infinity, Infinity];
   return across
@@ -69,7 +69,7 @@ export function drawWave(stage: Stage, wave: RaidWave) {
     flooded = (stage.state.raid!.floodUntil ?? 0) > stage.time,
     under = wave.high && !flooded ? UNDER_PIECES : LYING,
     alpha = wave.high && flooded ? 0.75 : 1;
-  wake(stage, wave, from, to, across, first, last, islands);
+  wake(stage, wave, (at) => roundIslands([from, to], at, across, islands));
   for (let i = 0; i < n; i++) {
     const mid = from + (i + 0.5) * step;
     if (mid + step / 2 < first || mid - step / 2 > last) continue;
@@ -81,30 +81,37 @@ export function drawWave(stage: Stage, wave: RaidWave) {
       depth: under + (across ? mid / 1e7 : 0),
     });
   }
-  // The high one can't be jumped: its exact edges in the danger color.
   if (wave.high)
-    stage.fx.essential(() => {
-      for (const side of [-1, 1]) {
-        const at = wave.pos + (side * wave.width) / 2;
-        stage.fx.floorSolid.lineStyle(4, DANGER, 0.95);
-        for (const [a, b] of roundIslands([from, to], at, across, islands))
-          if (across) stage.fx.floorSolid.lineBetween(at, a, at, b);
-          else stage.fx.floorSolid.lineBetween(a, at, b, at);
-      }
-    });
+    dangerEdges(stage, wave, (at) =>
+      roundIslands([from, to], at, across, islands),
+    );
 }
-/** Foam left on the water behind it, breaking up. */
-function wake(
+/** Its exact edges in the danger color: this one can't be jumped. */
+export function dangerEdges(
   stage: Stage,
   wave: RaidWave,
-  from: number,
-  to: number,
-  across: boolean,
-  first: number,
-  last: number,
-  islands: readonly RaidIsland[],
+  wet: (at: number) => readonly Span[],
 ) {
-  const g = stage.fx.floorSolid,
+  stage.fx.essential(() => {
+    for (const side of [-1, 1]) {
+      const at = wave.pos + (side * wave.width) / 2;
+      stage.fx.floorSolid.lineStyle(4, DANGER, 0.95);
+      for (const [a, b] of wet(at))
+        if (wave.axis === "x") stage.fx.floorSolid.lineBetween(at, a, at, b);
+        else stage.fx.floorSolid.lineBetween(a, at, b, at);
+    }
+  });
+}
+/** Foam left on the water behind it, breaking up. `wet`: where it ran. */
+export function wake(
+  stage: Stage,
+  wave: RaidWave,
+  wet: (at: number) => readonly Span[],
+) {
+  const across = wave.axis === "x",
+    [from, to] = across ? [COURT.top, COURT.bottom] : [COURT.left, COURT.right],
+    [first, last] = seen(stage, across),
+    g = stage.fx.floorSolid,
     gap = stage.low ? 58 : 26,
     back = wave.pos - (wave.dir * wave.width) / 2,
     // The rows stay where the wave left them.
@@ -119,7 +126,7 @@ function wake(
     const fade = 1 - behind / (row * (rows + 0.2));
     if (fade <= 0) continue;
     g.fillStyle(FOAM, 0.6 * fade);
-    const wet = roundIslands([from, to], at, across, islands);
+    const ran = wet(at);
     for (let s = Math.max(from, first); s < Math.min(to, last); s += gap) {
       const i = Math.floor(s / gap),
         h = hash(line * 31 + i * 7);
@@ -128,7 +135,7 @@ function wake(
         off = at + (hash(i * 3 + line) - 0.5) * row,
         long = gap * (0.35 + 0.6 * h) * fade,
         thick = 2 + 3.5 * h * fade;
-      if (!wet.some(([a, b]) => along > a && along < b)) continue;
+      if (!ran.some(([a, b]) => along > a && along < b)) continue;
       if (across) g.fillEllipse(off, along, thick, long, corners);
       else g.fillEllipse(along, off, long, thick, corners);
     }

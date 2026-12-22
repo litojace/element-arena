@@ -150,7 +150,8 @@ test("Tidelotl is drawn from the battle's own state, in eight facings, from atla
   expect(front.bytes).toBeGreaterThan(2 * 1024 * 1024);
   expect(front.bytes).toBeLessThanOrEqual(8 * 1024 * 1024);
   expect(
-    requests.filter((u) => /(tidelotl|tidewyrm)[^/]*\.(webp|png)/.test(u)),
+    // A picture's own request ends in its name; "?import" is only its address.
+    requests.filter((u) => /(tidelotl|tidewyrm)[^/]*\.(webp|png)$/.test(u)),
   ).toEqual([]);
   // one whole axolotl: body, head, face, pearl, six gill fronds, a tail
   for (const k of ["body", "head", "eyen", "eyef", "mouth", "pearl", "tail"])

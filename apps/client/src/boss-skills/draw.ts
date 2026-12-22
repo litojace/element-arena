@@ -9,12 +9,8 @@ import { drawCragmuffSkills } from "./cragmuff";
 import { followOf } from "./kit/follow";
 import { Stage } from "./kit/stage";
 import { bossSkillsOf } from "./switch";
-import { drawTidelotlSkills, TIDELOTL_REDRAWN } from "./tidelotl";
+import { drawTidelotlSkills } from "./tidelotl";
 
-/** A boss with only some of its attacks redrawn: today's draws the others. */
-const SOME: Partial<Record<RaidBossId, readonly BossCast["kind"][]>> = {
-  tidewyrm: TIDELOTL_REDRAWN,
-};
 const DRAWN = {
   grumblecrag: drawCragmuffSkills,
   tidewyrm: drawTidelotlSkills,
@@ -26,12 +22,6 @@ const PICTURES = 64;
 export function prepareBossSkills(fx: Fx, id: RaidBossId) {
   if (bossSkillsOf(id)) fx.preparePictures(PICTURES);
 }
-
-/** The hits today's effects still draw: those with no new effect that is on. */
-export const drawnAsToday = (id: RaidBossId, casts: BossCast[]) =>
-  bossSkillsOf(id)
-    ? casts.filter((c) => SOME[id] && !SOME[id].includes(c.kind))
-    : casts;
 
 export function drawBossSkills(
   g: Phaser.GameObjects.Graphics,

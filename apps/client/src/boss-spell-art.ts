@@ -1,4 +1,4 @@
-import { drawBossSkills, drawnAsToday } from "./boss-skills/draw";
+import { drawBossSkills } from "./boss-skills/draw";
 import { bossSkillsOf } from "./boss-skills/switch";
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
@@ -484,25 +484,16 @@ export function drawBossBattleEffects(
     .filter((p) => p.raidBoss)
     .entries()) {
     const life = bossLife(g, state, boss, clock, reduced),
-      // Boss skills 2.0 (boss-skills/switch.ts) draws the hits it has redone.
-      casts = drawnAsToday(r.boss, life.action.casts);
+      { casts } = life.action,
+      anew: boolean = bossSkillsOf(r.boss);
     space(g, (fx, glow) =>
-      drawBossSkills(
-        g,
-        fx,
-        glow,
-        state,
-        boss,
-        life.action.casts,
-        clock,
-        lowGraphics(),
-      ),
+      drawBossSkills(g, fx, glow, state, boss, casts, clock, lowGraphics()),
     );
+    // Boss skills 2.0 (boss-skills/switch.ts): none of today's are drawn.
+    if (anew) continue;
     // Grumblecrag has its own attack effects (the vector boss demo's), drawn
     // every frame: its stones and meteor are in the air before they land.
     if (r.boss === "grumblecrag") {
-      // All of them are redone: with those on, none of these are drawn.
-      if (bossSkillsOf(r.boss)) continue;
       space(g, (fx, glow) =>
         drawGrumbleAttacks(fx, glow, state, boss, casts, clock, lowGraphics()),
       );

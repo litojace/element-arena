@@ -1,16 +1,19 @@
 // Sculpts every boss's effect pictures and writes the sheets the game loads:
-//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl]
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { billow } from "./dust";
 import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
+import { bubble, cell } from "./bubbles";
+import { geyser, swash, whirl } from "./lagoon";
 import { block, cluster, fire, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
-import { waves } from "./waves";
+import { breakerFar, breakerNear, breakerSide, waves } from "./waves";
 
+const BREAKERS = [breakerNear, breakerFar, breakerSide];
 const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
   "../../../apps/client/src/boss-skills/sheets",
@@ -29,7 +32,17 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
   ],
   tidelotl: [
     [column, 1.2],
-    ...waves.map((w): [Sculpture, number] => [w, 1.25]),
+    ...waves
+      .filter((w) => !BREAKERS.includes(w))
+      .map((w): [Sculpture, number] => [w, 1.25]),
+  ],
+  "tidelotl-lagoon": [
+    ...BREAKERS.map((w): [Sculpture, number] => [w, 1.15]),
+    [geyser, 1.2],
+    [swash, 1.1],
+    [whirl, 1],
+    [bubble, 1.5],
+    [cell, 1.3],
   ],
 };
 const asked = process.argv.slice(2);

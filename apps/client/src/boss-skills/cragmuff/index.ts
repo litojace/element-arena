@@ -1,6 +1,7 @@
 // Cragmuff's redrawn attacks: which effect each warning and each hit has.
 import type { BossCast } from "../../boss-performance";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import { type Attack, type Attacks, drawAttacks } from "../kit/attacks";
 import type { Landing } from "../kit/landings";
 import { clamp } from "../kit/motion";
 import type { Follow } from "../kit/follow";
@@ -20,13 +21,8 @@ import { drawRing } from "./ring";
 import { drawSlam, SLAM_LIFE, slamWarning } from "./slam";
 import { drawVolley, VOLLEY_LIFE, volleyWarning } from "./volley";
 
-interface Attack {
-  life: number;
-  warning?: (stage: Stage, w: RaidWarning) => void;
-  hit: (stage: Stage, hit: Landing) => void;
-}
 const SLAM: Attack = { life: SLAM_LIFE, warning: slamWarning, hit: drawSlam };
-const ATTACKS: Partial<Record<BossCast["kind"], Attack>> = {
+const ATTACKS: Attacks = {
   slam: SLAM,
   charge: { life: CHARGE_LIFE, hit: drawCharge },
   volley: { life: VOLLEY_LIFE, warning: volleyWarning, hit: drawVolley },
@@ -86,15 +82,8 @@ export function drawCragmuffSkills(
   clock: number,
 ) {
   const raid = stage.state.raid!;
-  for (const w of raid.warnings) ATTACKS[w.kind]?.warning?.(stage, w);
   if (raid.closingRadius) drawRing(stage, raid.closingRadius);
-  for (const hit of landings.follow(
-    stage.state,
-    casts,
-    clock,
-    (kind) => ATTACKS[kind]?.life,
-  ))
-    ATTACKS[hit.cast.kind]!.hit(stage, hit);
+  drawAttacks(stage, ATTACKS, landings, casts, clock);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
     drawMoment(stage, m);
 }

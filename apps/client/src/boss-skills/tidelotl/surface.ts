@@ -4,10 +4,17 @@
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
-import { clamp, hash, smooth, TAU } from "../kit/motion";
+import { clamp, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
-import { drawPearls, foamRing, shadowBelow, throwPearls } from "./water";
+import {
+  boil,
+  drawPearls,
+  foamRing,
+  momentOf,
+  shadowBelow,
+  throwPearls,
+} from "./water";
 
 export const SURFACE_LIFE = AFTERMATH;
 interface Risen {
@@ -27,34 +34,8 @@ export function surfaceWarning(stage: Stage, w: RaidWarning) {
   if (stage.time < locked) return;
   const u = clamp((stage.time - locked) / Math.max(0.1, w.at - locked));
   shadowBelow(stage, w.x, w.y, w.radius * (0.35 + 0.5 * u), smooth(u * 1.6));
-  // It boils, harder as it nears.
-  const g = stage.fx.floorSolid,
-    boil = stage.low ? 9 : 20;
-  for (let i = 0; i < boil; i++) {
-    const s = w.id * 3 + i * 7,
-      life = (u * 2.6 + hash(s)) % 1,
-      a = hash(s + 1) * TAU,
-      r = w.radius * 0.72 * Math.sqrt(hash(s + 2)) * (0.5 + 0.5 * u),
-      size = (2.5 + 6 * hash(s + 3)) * Math.sin(life * Math.PI) * (0.4 + u);
-    g.fillStyle(0x2b8fa8, 0.7).fillCircle(
-      w.x + Math.cos(a) * r,
-      w.y + Math.sin(a) * r + 1.5,
-      size,
-    );
-    g.fillStyle(0xf2ffff, 0.9).fillCircle(
-      w.x + Math.cos(a) * r,
-      w.y + Math.sin(a) * r,
-      size * 0.72,
-    );
-  }
+  boil(stage, w.x, w.y, w.radius * 0.72, u, w.id * 3);
 }
-
-/** The picture for this share of the water's life. */
-const momentOf = (moments: readonly number[], u: number) => {
-  let i = 0;
-  while (i < moments.length - 1 && u > (moments[i] + moments[i + 1]) / 2) i++;
-  return i;
-};
 
 export function drawSurfacing(stage: Stage, hit: Landing<Risen>) {
   const { cast, age, kept } = hit,

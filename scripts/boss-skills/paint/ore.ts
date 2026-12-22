@@ -3,11 +3,6 @@
 import type { Sculpture } from "./sculptor";
 import { BROKEN, INK, STONE } from "./stone";
 
-const EVEN = /* glsl */ `
-/** The court's view draws a ball half again as tall as it is wide: this evens it. */
-vec3 even(vec3 p){float along=(p.z-p.y)*.7071;return p+vec3(0.,-.7071,.7071)*along*.36;}
-`;
-
 const AMBER = /* glsl */ `
 const vec3 HONEY=vec3(.62,.25,.05),AMBER=vec3(1.,.62,.14),GLINT=vec3(1.,.93,.62);
 /** A crystal: six sides and a point. */
@@ -34,7 +29,7 @@ export const block: Sculpture = {
   ink: INK,
   inkWidth: 1.3,
   frames: [0, 1, 2].map((i) => ({ t: i / 3, seed: i + 41 })),
-  form: `${STONE}${BROKEN}${EVEN}
+  form: `${STONE}${BROKEN}
 const vec3 HALF=vec3(31.,27.,25.);
 vec3 local(vec3 p){p.z-=38.;p=even(p);p.xz=rot(-.3+uT*.55)*p.xz;p.yz=rot(.22-uT*.2)*p.yz;p.xy=rot(.62+uT*.5)*p.xy;return p;}
 float map(vec3 p){
@@ -106,7 +101,7 @@ export const meteor: Sculpture = {
   ink: INK,
   inkWidth: 1.4,
   frames: Array.from({ length: 6 }, (_, i) => ({ t: i / 6, seed: 61 })),
-  form: `${STONE}${EVEN}${METEOR}
+  form: `${STONE}${METEOR}
 vec3 local(vec3 p){p=even(p);p.xz=rot(uT*6.28318)*p.xz;p.xy=rot(.5)*p.xy;return p;}
 float map(vec3 p){vec3 q=local(p);gId=1.;
  return .7*(round1(q,52.)+(1.-smoothstep(0.,.03,vein(q)))*3.4+(fbm(q*.12)-.5)*3.);}
@@ -155,7 +150,7 @@ export const geode: Sculpture = {
   ink: INK,
   inkWidth: 1.4,
   frames: [0, 1].map((i) => ({ t: i, seed: 71 + i * 4 })),
-  form: `${STONE}${BROKEN}${EVEN}${METEOR}${AMBER}
+  form: `${STONE}${BROKEN}${METEOR}${AMBER}
 /** Its hollow faces up and to the middle of the break. */
 vec3 local(vec3 p){p.z-=25.;p.x*=1.-2.*uT;p=even(p);p.yz=rot(-.35)*p.yz;p.xz=rot(1.02)*p.xz;return p;}
 float map(vec3 p){

@@ -478,7 +478,8 @@ export function drawTidewyrmWarning(
     return true;
   }
   if (w.kind === "undertow") {
-    whirlpool(g, w.x, w.y, w.radius, 0.35 + progress * 0.5, t, reduced);
+    if (!drawnAnew(reduced))
+      whirlpool(g, w.x, w.y, w.radius, 0.35 + progress * 0.5, t, reduced);
     g.lineStyle(4, DANGER, 1).strokeCircle(w.x, w.y, w.radius);
     g.lineStyle(5, 0xffd1d6, 0.95)
       .beginPath()
@@ -713,17 +714,20 @@ function drawPops(g: G, mem: { pops: Pop[] }, t: number) {
   }
 }
 
+/** Boss skills 2.0 draws the water itself; Reduce motion keeps this one. */
+const drawnAnew = (reduced: boolean) => bossSkillsOf("tidewyrm") && !reduced;
+
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */
 export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   const r = state.raid!;
   const t = state.time;
+  const anew = drawnAnew(reduced);
   for (const wave of r.waves ?? []) {
     if (wave.gaps) {
-      drawBreakerWall(g, wave, t, reduced);
+      drawBreakerWall(g, wave, t, reduced, !anew);
       continue;
     }
-    // Drawn by boss-skills/tidelotl/wave.ts (which Reduce motion leaves out).
-    if (bossSkillsOf("tidewyrm") && !reduced) continue;
+    if (anew) continue;
     const horizontal = wave.axis === "x";
     const h = wave.width;
     const crest = wave.high ? 0xffffff : 0xe6fbff;
@@ -813,7 +817,7 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   const nowPrisons = new Map(
     (r.prisons ?? []).map((q) => [q.playerId, { x: q.x, y: q.y - 12 }]),
   );
-  if (state.phase === "playing") {
+  if (state.phase === "playing" && !anew) {
     for (const [id, b] of mem.bubbles)
       if (!nowBubbles.has(id))
         popBubble(g, mem, b.x, b.y, TIDEWYRM.bubbles.radius, t, reduced);
@@ -822,14 +826,23 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   }
   mem.bubbles = nowBubbles;
   mem.prisons = nowPrisons;
-  for (const b of r.bubbles ?? []) {
+  for (const b of anew ? [] : (r.bubbles ?? [])) {
     // the hit radius (20) holds; the soap film wobbles round it
     const wob = reduced ? 0 : Math.sin(t * 6 + b.id) * 0.06;
     soapBubble(g, b.x, b.y, TIDEWYRM.bubbles.radius, wob);
   }
   drawPops(g, mem, t);
   if (r.undertow && r.undertow.until > t) {
-    whirlpool(g, r.undertow.x, r.undertow.y, r.undertow.radius, 1, t, reduced);
+    if (!anew)
+      whirlpool(
+        g,
+        r.undertow.x,
+        r.undertow.y,
+        r.undertow.radius,
+        1,
+        t,
+        reduced,
+      );
     g.lineStyle(4, DANGER, 1).strokeCircle(
       r.undertow.x,
       r.undertow.y,
@@ -841,14 +854,15 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
       total = Math.max(0.01, prison.until - prison.startedAt);
     const wobble = reduced ? 0 : Math.sin(t * 7) * 3;
     // the painted big bubble round the raider
-    soapBubble(
-      g,
-      prison.x,
-      prison.y - 12,
-      46 + wobble,
-      reduced ? 0 : Math.sin(t * 5) * 0.04,
-      true,
-    );
+    if (!anew)
+      soapBubble(
+        g,
+        prison.x,
+        prison.y - 12,
+        46 + wobble,
+        reduced ? 0 : Math.sin(t * 5) * 0.04,
+        true,
+      );
     // Pips for teammate hits, and a bar for the mash (solo) and time left.
     for (let i = 0; i < TIDEWYRM.prison.hits; i++)
       g.fillStyle(i < prison.hits ? 0xffd65b : 0x0c1b32, 1).fillCircle(

@@ -112,3 +112,80 @@ export function shadowBelow(
       radius * 1.7 * size,
     );
 }
+/** Water coming to the boil: bubbles that swell and burst, harder as `near` nears 1. */
+export function boil(
+  stage: Stage,
+  x: number,
+  y: number,
+  radius: number,
+  near: number,
+  seed: number,
+) {
+  const g = stage.fx.floorSolid,
+    count = stage.low ? 9 : 20;
+  for (let i = 0; i < count; i++) {
+    const s = seed + i * 7,
+      life = (near * 2.6 + hash(s)) % 1,
+      a = hash(s + 1) * TAU,
+      r = radius * Math.sqrt(hash(s + 2)) * (0.5 + 0.5 * near),
+      size = (2.5 + 6 * hash(s + 3)) * Math.sin(life * Math.PI) * (0.4 + near),
+      px = x + Math.cos(a) * r,
+      py = y + Math.sin(a) * r;
+    g.fillStyle(0x2b8fa8, 0.7).fillCircle(px, py + 1.5, size);
+    g.fillStyle(FOAM, 0.9).fillCircle(px, py, size * 0.72);
+  }
+}
+/** Which of its pictures shows this share of a splash's life. */
+export const momentOf = (moments: readonly number[], u: number) => {
+  let i = 0;
+  while (i < moments.length - 1 && u > (moments[i] + moments[i + 1]) / 2) i++;
+  return i;
+};
+/**
+ * Short strokes of light and foam that ride the water: each runs along its
+ * way, fades in and out, and starts again elsewhere.
+ */
+export function streaks(
+  stage: Stage,
+  count: number,
+  alpha: number,
+  place: (
+    i: number,
+    life: number,
+    round: number,
+  ) =>
+    | {
+        x: number;
+        y: number;
+        way: number;
+        long: number;
+        show?: number;
+      }
+    | undefined,
+  every = 1.1,
+) {
+  if (alpha <= 0.01) return;
+  const g = stage.fx.floorSolid;
+  for (let i = 0; i < count; i++) {
+    const at = stage.time / every + hash(i * 3 + 1),
+      life = at % 1,
+      p = place(i, life, Math.floor(at));
+    if (!p) continue;
+    const show = alpha * Math.sin(life * Math.PI) * (p.show ?? 1),
+      // A shallow bend, so it lies on water and not on a ruler.
+      bend = p.long * 0.16,
+      c = Math.cos(p.way),
+      s = Math.sin(p.way);
+    if (show <= 0.02) continue;
+    g.lineStyle(1.6 + p.long * 0.05, FOAM, show).beginPath();
+    for (let k = 0; k <= 4; k++) {
+      const u = k / 4 - 0.5,
+        off = bend * (1 - 4 * u * u),
+        px = p.x + c * u * p.long - s * off,
+        py = p.y + s * u * p.long + c * off;
+      if (k) g.lineTo(px, py);
+      else g.moveTo(px, py);
+    }
+    g.strokePath();
+  }
+}

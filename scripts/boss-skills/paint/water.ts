@@ -1,9 +1,9 @@
 import type { Sculpture } from "./sculptor";
 
 /** Tidelotl's own line, thinner than the bodies': water has soft edges. */
-const INK: Sculpture["ink"] = [0.05, 0.29, 0.38, 0.72];
+export const INK: Sculpture["ink"] = [0.05, 0.29, 0.38, 0.72];
 
-const WATER = /* glsl */ `
+export const WATER = /* glsl */ `
 const float TURN=6.28318;
 const vec3 ABYSS=vec3(.05,.33,.47),SEA=vec3(.13,.58,.71),SHALLOW=vec3(.45,.86,.91),FOAM=vec3(.95,1.,1.);
 /** Water with a body: dark where it is thick, bright where light comes through. */
