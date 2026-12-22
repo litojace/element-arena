@@ -61,3 +61,10 @@ hold broken charcoal, not balls.
   ember marks, the column's upper part. Row 3: a ring won, you in your ring.
 - `fixes/`, `phase/`, `balance/`: the earlier rounds of fixes, the phase's
   first frames, and the raw balance runs.
+- `callout/`: the line under the boss bar on all seven raid courts, main on the
+  left, `claude/raid-callout-contrast` on the right, 3x: 667×375 Vietnamese
+  and 852×393 (island) Spanish.
+- `braziers/`: Lumiwick's braziers in the real raid, main, A (forged bowl) and
+  B (fire basket), from `claude/lumiwick-braziers`: five states on a phone at
+  4x and on a desktop at 2x, the whole phone screens, the rim at 6x being lit
+  and lit (A above, B below), and the Ember Rain, main above, new below.
