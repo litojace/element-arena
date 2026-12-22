@@ -284,6 +284,11 @@ Node 22 runs, not by Homebrew's exit code
 error in the "Run ci_post_clone.sh script" log: a later one is often only its
 result.
 
+Each step also has a time limit (5 minutes for each Homebrew try, 10 for the
+others), so a stuck download ends with "error: stopped after …" in that log
+instead of a build that runs on with no error. A good build finishes
+everything in 6 to 8 minutes.
+
 The script must stay executable in git (`git ls-files -s` shows `100755`):
 Xcode Cloud skips a script it can't run.
 

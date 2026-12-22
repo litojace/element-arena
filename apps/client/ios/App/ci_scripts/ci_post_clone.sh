@@ -19,6 +19,32 @@ export HOMEBREW_NO_AUTO_UPDATE=1
 # 2026), which stopped two builds before `npm ci`.
 export HOMEBREW_DOWNLOAD_CONCURRENCY=1
 
+# Usage: limited <seconds> <command...>. Runs the command, and stops it with
+# everything it started if it isn't done in time (exit code 124). Without a
+# limit, a stuck download keeps the build "running" with no error to read.
+# macOS has no `timeout`, but it has perl. STEP_SECONDS shortens every limit
+# for the tests. A good build finishes everything in 6 to 8 minutes.
+limited() {
+  local seconds="${STEP_SECONDS:-$1}"
+  shift
+  echo "== $(date -u +%H:%M:%S) UTC, at most ${seconds}s: $*"
+  perl -e '
+    my ($seconds, @command) = @ARGV;
+    my $pid = fork() // die "error: fork failed: $!\n";
+    if (!$pid) { setpgrp(0, 0); exec(@command) or exit 127; }
+    $SIG{ALRM} = sub {
+      print STDERR "error: stopped after ${seconds}s: @command\n";
+      kill("TERM", -$pid);
+      sleep 5;
+      kill("KILL", -$pid);
+      exit 124;
+    };
+    alarm($seconds);
+    waitpid($pid, 0);
+    exit($? & 127 ? 128 + ($? & 127) : $? >> 8);
+  ' "$seconds" "$@" </dev/null
+}
+
 # Whether Homebrew's own Node 22 (not another Node on the Mac) and its npm run.
 node22_works() {
   local bin
@@ -35,7 +61,7 @@ install_node22() {
   local try status
   for try in 1 2 3; do
     status=0
-    brew install node@22 || status=$?
+    limited 300 brew install node@22 || status=$?
     if node22_works; then
       [ "$status" -eq 0 ] ||
         echo "warning: brew exited with code $status, but Node 22 works; going on."
@@ -53,13 +79,13 @@ export PATH="$(brew --prefix node@22)/bin:$PATH"
 node --version
 
 cd "${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/../../../../.." && pwd)}"
-npm ci --include=dev --no-audit --no-fund
-npm run ios:build
+limited 600 npm ci --include=dev --no-audit --no-fund
+limited 600 npm run ios:build
 
 # Xcode Cloud builds with automatic package resolution off, so the Swift
 # packages' versions must be pinned in Package.resolved (committed under
 # App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm). Resolving here
 # refreshes it if `cap sync` changed Package.swift (a Capacitor update); if
 # Xcode refuses, the committed file is used as it is.
-xcodebuild -resolvePackageDependencies -project apps/client/ios/App/App.xcodeproj ||
+limited 600 xcodebuild -resolvePackageDependencies -project apps/client/ios/App/App.xcodeproj ||
   echo "warning: package resolution failed; building with the committed Package.resolved"
