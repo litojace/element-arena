@@ -54,7 +54,7 @@ function landing(stage: Stage, w: Cone, across: number, far: number) {
   for (const aside of [0, 0.3, -0.3, 0.6, -0.6]) {
     const k = across + aside;
     if (Math.abs(k) > 0.95) continue;
-    const angle = aimOf(w) + k * (w.spread ?? 0.45) * 0.82,
+    const angle = aimOf(w) + k * (w.spread ?? 0.45) * 0.86,
       to = {
         x: clamp(w.x + Math.cos(angle) * w.radius * far, 90, 1510),
         y: clamp(w.y + Math.sin(angle) * w.radius * far, 90, 810),

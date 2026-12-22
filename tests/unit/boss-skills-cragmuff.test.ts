@@ -15,6 +15,7 @@ import { drawVolley } from "../../apps/client/src/boss-skills/cragmuff/volley";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import { OBSTACLES } from "@arena/shared";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { cast, pictured } from "./boss-skills-stage";
 
@@ -49,10 +50,12 @@ describe("each of Cragmuff's attacks ends its own way", () => {
   });
 });
 
+/** Every pillar broken: the whole cone is open. */
+const DOWN = OBSTACLES.map(() => ({ broken: true }));
 it("the volley's halves lie inside its cone", () => {
   for (const low of [false, true])
     for (let id = 1; id < 40; id++)
-      for (const p of pictured(low, {}, (stage) =>
+      for (const p of pictured(low, { pillars: DOWN }, (stage) =>
         drawVolley(stage, {
           key: "7",
           cast: cast("volley", {
