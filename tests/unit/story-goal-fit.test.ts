@@ -52,6 +52,11 @@ const CASES: [StarGoal, Partial<StoryStage>, Partial<StoryStage>][] = [
   [{ kind: "pillars", times: 3 }, KEEPER, {}],
   [{ kind: "keeper-feat" }, KEEPER, {}],
   [{ kind: "first-try" }, KEEPER, {}],
+  [
+    { kind: "escort-above", health: 0.5 },
+    { rules: [{ kind: "escort", body: "mortar" }] },
+    {},
+  ],
 ];
 
 const withGoal = (over: Partial<StoryStage>, goal: StarGoal) =>

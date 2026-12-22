@@ -479,6 +479,10 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const boss = this.boss();
       if (boss) boss.name = name;
     }
+    /** A floor may hold its first wave (or captain) back; the Spire's never does. */
+    protected floorWaits() {
+      return false;
+    }
     /** The first live moment of a floor: the first wave (or the captain) comes. */
     private beginFloor() {
       const s = this.spire.state;
@@ -836,7 +840,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         this.spire.state.floor,
         Math.max(1, this.raid.partySize),
       );
-      if (source?.echo && isRaider(target))
+      if (source?.echo && (isRaider(target) || target.body))
         amount *= scale.power * (1 - blessing(this, target, "stoneskin"));
       if (target.echo && source && isRaider(source))
         amount *= scale.armour * (1 + blessing(this, source, "keen"));
@@ -955,7 +959,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           this.nextFloor();
         return;
       }
-      if (!this.floorStarted) this.beginFloor();
+      if (!this.floorStarted && !this.floorWaits()) this.beginFloor();
       this.stepEchoes();
       const elite = this.boss();
       const staggered = r.staggerUntil > this.time;

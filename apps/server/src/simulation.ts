@@ -1507,8 +1507,9 @@ export class Arena {
   /**
    * The chance a bot looking for a target considers this fighter (1: always).
    * Story allies are less (story/story-arena.ts), so foes go for the player.
+   * `by` is the bot that looks (a raid's boss doesn't say).
    */
-  botTargetWeight(_p: Fighter) {
+  botTargetWeight(_p: Fighter, _by?: Fighter) {
     return 1;
   }
   /** Someone at the controls: not a bot, a boss, a Spire Echo or a body. */

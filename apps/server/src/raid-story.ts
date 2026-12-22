@@ -3,9 +3,10 @@
  * section 3a), shared by every Keeper: the party rule its caller sets, and
  * the "holding" state of a story phase. Once the boss's health reaches the
  * phase's line, the boss holds: it can't be hit (RaidArena.damageLimit),
- * attacks nothing (the room runs no attacks), the time limit is off, and
- * the phase alone ends the fight, as each Keeper's phase module writes it
- * (story/keepers/cragmuff.ts).
+ * attacks nothing on its own (the room chooses no attacks), the time limit
+ * is off, and the phase alone ends the fight, as each Keeper's phase module
+ * writes it (story/keepers/cragmuff.ts; one that can be lost,
+ * story/keepers/phase-goes.ts).
  */
 import type { Fighter, Input } from "../../../packages/shared/src/index.js";
 import type {
@@ -42,6 +43,19 @@ export interface RaidStoryContext {
   ) => RaidWarning;
   /** A hit from the boss (it shows and counts as any boss hit). */
   hit: (p: Fighter, amount: number) => void;
+  /**
+   * One of the boss's own attacks, on the phase's clock: it winds up, tracks
+   * and locks as in the raid. `land` lands it.
+   */
+  cast: (kind: RaidAttack, target: Fighter) => void;
+  /**
+   * The boss's attacks under way go on, and those due land, as in the raid.
+   * What the raid's world does besides (braziers, mirrors, storm fields)
+   * stays still while it holds.
+   */
+  land: () => void;
+  /** Every warning and attack under way is gone. */
+  clear: () => void;
   /** The fight ends. */
   finish: (won: boolean) => void;
 }
@@ -50,6 +64,8 @@ export interface RaidStoryContext {
 export interface RaidStoryPhase {
   /** It starts when the boss's health reaches this share; damage stops there until then. */
   readonly at: number;
+  /** Raiders whose health stops at 1 while it holds. */
+  readonly keepsUp?: readonly string[];
   begin(ctx: RaidStoryContext): void;
   step(ctx: RaidStoryContext, dt: number): void;
   /** A raider bot's moves in the phase (undefined: as it would move). */
@@ -58,6 +74,13 @@ export interface RaidStoryPhase {
     bot: Fighter,
     input: Input,
   ): Input | undefined;
+  /**
+   * While it holds: how ready `by` is to go for `p` (Arena.botTargetWeight),
+   * or undefined to leave it to the room.
+   */
+  targetWeight?(p: Fighter, by?: Fighter): number | undefined;
+  /** While it holds: what a hit is worth, `amount` or its own number. */
+  hitWorth?(target: Fighter, amount: number, owner: string): number;
 }
 
 /**

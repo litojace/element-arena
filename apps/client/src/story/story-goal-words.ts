@@ -15,7 +15,7 @@ import { locale, t, type MessageKey } from "../i18n";
 import { skillName } from "../skill-words";
 
 /** What a goal's words read of its stage. */
-type GoalStage = Pick<StoryStage, "id" | "place" | "foes">;
+type GoalStage = Pick<StoryStage, "id" | "place" | "foes" | "rules">;
 
 /** The stage's Keeper: a goal about it is only on a Keeper stage (goal-fit.ts). */
 function keeperOf({ id, place }: GoalStage): RaidBossId {
@@ -42,6 +42,13 @@ const atMost = (
   base: "story.goal.skillHits" | "story.goal.skillHitsRound",
   n: number,
 ): MessageKey => `${base}.${n === 0 ? "none" : n === 1 ? "one" : "other"}`;
+
+/** Who the stage asks the player to keep alive (goal-fit.ts). */
+function escortOf({ id, rules }: GoalStage) {
+  const escort = rules?.find((r) => r.kind === "escort");
+  if (escort) return escort.body;
+  throw new Error(`Story stage ${id}: a goal about an escort, and it has none`);
+}
 
 /** Champions' names as one phrase ("Terradon and Pangrove", "A or B"). */
 function names(
@@ -136,6 +143,10 @@ export function goalText(goal: StarGoal, stage: GoalStage): string {
       return t("story.goal.kosWithin", { n: goal.kos, s: goal.seconds });
     case "round-elements":
       return t("story.goal.roundElements", { n: goal.times });
+    case "escort-above":
+      return t(`story.goal.escortAbove.${escortOf(stage)}`, {
+        pct: Math.round(goal.health * 100),
+      });
     case "dodge-borrowed":
       return t("story.goal.dodgeBorrowed");
     case "lands-under":

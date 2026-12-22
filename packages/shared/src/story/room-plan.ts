@@ -19,6 +19,7 @@
 import { z } from "zod";
 import type { ArcadeId } from "../arcade.js";
 import {
+  RULES,
   characterSchema,
   identitySchema,
   type ArenaId,
@@ -35,6 +36,7 @@ import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
 import type { TussleSnapshot } from "./first-tussle.js";
 import type { ShySnapshot } from "./shy-start.js";
+import type { EscortSnapshot, StoryEscortId } from "./escort.js";
 import {
   floorGameOf,
   STORY_YOU,
@@ -83,8 +85,8 @@ export interface StoryRoomPlan {
   rounds: number | null;
   /** The ultimate can't be cast and its meter doesn't fill. */
   noUltimate: boolean;
-  /** A body on the player's side to keep alive (not built yet: 04-systems.md). */
-  escort: boolean;
+  /** Who or what the player keeps alive beside them (escort.ts), or nobody. */
+  escort: StoryEscortId | null;
   foes: StoryRoomFoe[];
   /** Champions beside the player, each at the ally rule (allies.ts). */
   allies: { champion: CharacterId; level: StoryBotLevel }[];
@@ -164,6 +166,8 @@ export function storyRoomPlan(
   const mutators = rules.flatMap((r) => (r.kind === "mutator" ? [r.id] : []));
   if (arcade === "crown-chase" && !mutators.includes("crown"))
     mutators.push("crown");
+  if (encore && stage.encore === null)
+    throw new Error(`${where}: it has no Encore`);
   const kind = stage.kind;
   const place = stage.place;
   const zone = "spireZone" in place ? place.spireZone : 1;
@@ -176,7 +180,7 @@ export function storyRoomPlan(
     mutators,
     rounds: stage.rounds ?? null,
     noUltimate: rules.some((r) => r.kind === "no-ultimate"),
-    escort: rules.some((r) => r.kind === "escort"),
+    escort: rules.find((r) => r.kind === "escort")?.body ?? null,
     foes: stage.foes.map((foe, i) => ({
       champion: echoChampion(foe, zone, i, seed, stage.allies ?? [], you),
       level: level(foe.level),
@@ -196,6 +200,10 @@ export function storyRoomPlan(
     throw new Error(
       `${where}: a \`captain\` is a match room's (an elite stage's borrows a move)`,
     );
+  if (plan.rounds && plan.rounds > RULES.roundsToWin)
+    throw new Error(`${where}: first to ${RULES.roundsToWin} rounds at most`);
+  if (plan.escort && kind !== "waves" && kind !== "elite")
+    throw new Error(`${where}: an escort is kept alive in a Spire room`);
   if (kind === "keeper") {
     if (!("raid" in place))
       throw new Error(`${where}: a Keeper stage is fought in its raid`);
@@ -282,6 +290,8 @@ export interface StorySnapshot {
   tussle?: TussleSnapshot;
   /** The first seconds of "Shh" (shy/shy-start.ts). */
   shy?: ShySnapshot;
+  /** Who the player keeps alive (escort.ts). */
+  escort?: EscortSnapshot;
 }
 
 /** A story room's snapshot block, from its plan. */

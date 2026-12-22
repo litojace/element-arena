@@ -7,9 +7,11 @@ import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
 import type { BodyDrawing, BodyFrame } from "./body-drawing";
 import { FAWNFARE_BODY } from "./fawnfare-body";
+import { MORTAR_BODY } from "./mortar-body";
 
 const BODIES: Record<NonNullable<Fighter["body"]>, BodyDrawing> = {
   fawnfare: FAWNFARE_BODY,
+  mortar: MORTAR_BODY,
 };
 const drawingsOf = (state: Snapshot) =>
   state.players.flatMap((p) => (p.body ? [BODIES[p.body]] : []));

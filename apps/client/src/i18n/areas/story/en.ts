@@ -32,7 +32,11 @@ export const story = {
 
   // A story room's seats (story/story-names.ts).
   "story.title.ally": "Ally",
+  // What the stage asks you to keep alive (Fawnfare keeps its name).
+  "story.escort.mortar": "Mortar",
   "story.echo.name": "{name} Echo",
+  // A Keeper's phase that counts, read aloud with its "4/9" (raid-hud.ts).
+  "story.keeper.count": "Phase progress",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here.",
 
@@ -111,6 +115,8 @@ export const story = {
   "story.goal.noDashRound": "Win a round without dashing",
   "story.goal.kosWithin": "KO {n} foes within {s}s of each other",
   "story.goal.roundElements": "Win rounds as {n} different elements",
+  "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
+  "story.goal.escortAbove.fawnfare": "Keep Fawnfare above {pct}% health",
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.bumpBack": "Bump back within half a second",
   "story.goal.landsUnder": "Let it land within {s} seconds",

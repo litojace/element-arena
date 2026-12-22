@@ -7,9 +7,9 @@
  *
  * Built so far: duels, team fights and free-for-alls, an arcade rule on
  * the stage's court, wave and elite stages (a Spire room playing the
- * stage as its one floor), a Keeper whose story phase is built
- * (story-keeper.ts), and a floor game (floor/). A stage with an escort
- * isn't yet.
+ * stage as its one floor, with someone to keep alive or not:
+ * story-spire.ts), a Keeper whose story phase is built (story-keeper.ts),
+ * and a floor game (floor/).
  */
 import { BotBrain, botTitle } from "../bot.js";
 import type {
@@ -18,7 +18,8 @@ import type {
 } from "../../../../packages/shared/src/story/room-plan.js";
 import { STORY_ALLY_TITLE } from "../../../../packages/shared/src/story/names.js";
 import { storySpireFloor } from "../../../../packages/shared/src/story/spire-floor.js";
-import { StoryArcadeArena, StoryArena, storySpireRoom } from "./story-arena.js";
+import { StoryArcadeArena, StoryArena } from "./story-arena.js";
+import { storySpireRoom } from "./story-spire.js";
 import { FloorRoom } from "./floor/floor-room.js";
 import { RaidArena } from "../raid.js";
 import { isSpireArena } from "../spire.js";
@@ -27,7 +28,7 @@ import { StoryRun, storyFighterName, type StoryRunStart } from "./story-run.js";
 
 /** Whether this server can build the room a plan names yet. */
 export const storyRoomBuilt = (plan: StoryRoomPlan) =>
-  !plan.escort && (plan.room !== "raid" || keeperBuilt(plan));
+  plan.room !== "raid" || keeperBuilt(plan);
 
 /** A story room of any kind built so far. */
 export type StoryRoom =
@@ -50,7 +51,7 @@ export function createStoryRoom(code: string, plan: StoryRoomPlan): StoryRoom {
       court: plan.court,
       mutators: plan.mutators,
     });
-  if (plan.room === "spire" && storyRoomBuilt(plan)) {
+  if (plan.room === "spire") {
     const zone = plan.spireZone ?? 1;
     const arena = new (storySpireRoom(zone))(code);
     const { floor, def } = storySpireFloor(plan);

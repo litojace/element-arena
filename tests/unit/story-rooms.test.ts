@@ -9,6 +9,7 @@ import type { StoryRoom } from "../../apps/server/src/story/story-room";
 import {
   CHARACTERS,
   RULES,
+  roundsNeeded,
   RUSH,
   blankInput,
   rushGoals,
@@ -285,5 +286,28 @@ describe("what the player's own play counts", () => {
     copy.tick();
     expect(run.deeds.stage).toMatchObject({ orbs: 0, gemsLost: 0 });
     expect(me.gems ?? 0).toBe(0);
+  });
+});
+
+describe("a stage's length", () => {
+  const needed = (rounds?: number) => {
+    const { arena } = openStage({ rounds });
+    const s = arena.snapshot();
+    // What every screen counts from (the bar's "BO3", the briefing's goal).
+    return {
+      room: arena.roundsToWin,
+      screens: roundsNeeded(s.mutators, s.introRounds),
+      intro: arena.introRounds,
+    };
+  };
+  it("is the same on every screen as in the room", () => {
+    expect(needed(2)).toMatchObject({ room: 2, screens: 2 });
+    expect(needed()).toMatchObject({ room: 3, screens: 3 });
+  });
+  it("is never a new player's short match, which pays the First Win XP", () => {
+    expect(needed(2).intro).toBeUndefined();
+  });
+  it("is a match's usual length at most", () => {
+    expect(() => needed(4)).toThrow(/first to 3/);
   });
 });

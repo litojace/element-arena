@@ -18,7 +18,9 @@ const lines: Lines<typeof story> = {
   "story.comic.you": "Tú",
 
   "story.title.ally": "Aliado",
+  "story.escort.mortar": "Mortero",
   "story.echo.name": "Eco de {name}",
+  "story.keeper.count": "Progreso de la fase",
   "story.rule.noUltimate": "Aquí no hay definitivas.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
@@ -99,6 +101,8 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin":
     "Noquea a {n} rivales con {s} s de diferencia como mucho",
   "story.goal.roundElements": "Gana rondas con {n} elementos distintos",
+  "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
+  "story.goal.escortAbove.fawnfare": "Que Fawnfare no baje del {pct}% de vida",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.bumpBack": "Devuelve el topetazo en medio segundo",
   "story.goal.landsUnder": "Deja que te dé en menos de {s} s",

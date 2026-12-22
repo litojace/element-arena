@@ -25,7 +25,6 @@ import {
 } from "../../../../packages/shared/src/index.js";
 import { ArcadeArena } from "../arcade.js";
 import { Arena } from "../simulation.js";
-import { SPIRE_ROOMS } from "../spire.js";
 import { objectiveHint } from "./objective-hints.js";
 import { StoryRun } from "./story-run.js";
 
@@ -46,14 +45,17 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
         if (!this.instructionsReady.includes(id))
           this.instructionsReady.push(id);
     }
-    /** Every snapshot names the stage (the client's results and hush mark). */
+    /**
+     * Every snapshot names the stage (the client's results and hush mark)
+     * and its length, as a short match's does. Only the snapshot: the room's
+     * own `introRounds` stays a new player's, which pays the First Win XP.
+     */
     override snapshot(remaining = 0) {
       const s = super.snapshot(remaining);
-      if (this.story)
-        s.story = {
-          ...storySnapshot(this.story.start.plan),
-          ...this.story.view?.(),
-        };
+      if (!this.story) return s;
+      const { plan } = this.story.start;
+      s.story = { ...storySnapshot(plan), ...this.story.view?.() };
+      if (plan.rounds) s.introRounds = plan.rounds;
       return s;
     }
     override get roundsToWin() {
@@ -98,7 +100,7 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
       const run = storyRunOf(this);
       return p.id === run?.start.playerId ? run?.deeds : undefined;
     }
-    override botTargetWeight(p: Fighter) {
+    override botTargetWeight(p: Fighter, _by?: Fighter) {
       return this.story.allyIds.includes(p.id) ? STORY_ALLY.targetWeight : 1;
     }
     override botInput(bot: Fighter, input: Input) {
@@ -129,19 +131,6 @@ export class StoryArcadeArena extends storyRoom(ArcadeArena) {
     else if (run.foeIds.has(p.id)) run.facts.hazardOnFoes++;
     super.meteorStrike(p);
   }
-}
-
-/**
- * A wave or elite stage: the zone's Spire room, its one floor the stage's
- * (story-room.ts, SpireRules.playOwnFloor). One class per zone, made once.
- */
-const storySpireRooms = new Map<number, ReturnType<typeof storySpireClass>>();
-const storySpireClass = (zone: number) =>
-  storyRoom(SPIRE_ROOMS[zone] ?? SPIRE_ROOMS[1]);
-export function storySpireRoom(zone: number) {
-  let room = storySpireRooms.get(zone);
-  if (!room) storySpireRooms.set(zone, (room = storySpireClass(zone)));
-  return room;
 }
 
 /** The story stage fought in this room, if it is a story room. */
