@@ -150,7 +150,7 @@ import {
   raidThreatsNear,
   underControls,
 } from "../raid-camera";
-import { keeperHeadroom } from "../story/keeper-phase";
+import { keeperHeadroom, keeperPlate } from "../story/keeper-phase";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -3619,7 +3619,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
-      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
+      setHudStyle(
+        label,
+        "opacity",
+        `${(p.hp > 0 ? 1 : 0.4) * keeperPlate(state, p.id)}`,
+      );
       this.plates.set(p.id, {
         x: labelX,
         bottom: plateBottom,

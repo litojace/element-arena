@@ -35,7 +35,7 @@ export const NOBODY_LEAVES = {
    * line, their name plates clear of a phone's HUD.
    */
   friends: {
-    roll: 90,
+    roll: 240,
     spots: [
       { x: TIDEWYRM.home.x - 260, y: 330 },
       { x: TIDEWYRM.home.x + 260, y: 330 },

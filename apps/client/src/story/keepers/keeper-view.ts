@@ -35,6 +35,8 @@ export interface KeeperView {
    * (px): a phone's camera keeps it below the HUD while you still fit.
    */
   headroom?: (raid: RaidState) => number | undefined;
+  /** How much of a fighter's name plate shows (0 to 1; none: all of it). */
+  plate?: (state: Snapshot, id: string) => number | undefined;
   /** Where the answer arrow points from `from` (you), or none. */
   answer?: (
     raid: RaidState,

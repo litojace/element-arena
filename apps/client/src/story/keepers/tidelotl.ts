@@ -63,10 +63,38 @@ function headroom(raid: RaidState) {
   return Math.max(KING_HEADROOM, y - NOBODY_LEAVES.reefY + LINE_AIR);
 }
 
+/** A sealed friend's name: gone this soon (s); back within this of its spot and this clear of the other's (px). */
+const NAME = { goes: 0.2, near: 70, clear: 110, back: 50 };
+
+/**
+ * The friends' bubbles cross each other and pass under the boss bar as they
+ * roll to their spots, so their names wait until they are nearly there.
+ */
+export function friendsPlate({ raid, time }: Snapshot, id: string) {
+  const prison =
+    raid?.story?.rescue &&
+    raid.prisons?.find(({ playerId }) => playerId === id);
+  if (!prison) return undefined;
+  const goes = 1 - (time - prison.startedAt) / NAME.goes;
+  const away = Math.min(
+    ...NOBODY_LEAVES.friends.spots.map((s) =>
+      Math.hypot(s.x - prison.x, s.y - prison.y),
+    ),
+  );
+  const apart = Math.min(
+    ...raid.prisons!.map((other) =>
+      other === prison ? Infinity : Math.abs(other.x - prison.x),
+    ),
+  );
+  const back = Math.min(NAME.near - away, apart - NAME.clear) / NAME.back;
+  return Math.round(100 * Math.max(0, Math.min(1, Math.max(goes, back)))) / 100;
+}
+
 export const TIDELOTL_VIEW: KeeperView = {
   holding: "story.keeper.panicking",
   cue,
   headroom,
+  plate: friendsPlate,
   answer: (raid, from) =>
     (raid.story?.tries ?? 0) < RESCUE_ARROW_AFTER
       ? undefined

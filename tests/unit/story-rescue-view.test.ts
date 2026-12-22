@@ -14,6 +14,7 @@ import {
 import {
   keeperAnswer,
   keeperHeadroom,
+  keeperPlate,
 } from "../../apps/client/src/story/keeper-phase";
 import {
   KING_BUBBLE,
@@ -24,6 +25,8 @@ import {
   RESCUE_ARROW_AFTER,
   toPop,
 } from "../../apps/client/src/story/keepers/tidelotl";
+import { edgeAt } from "../../apps/client/src/story/keepers/tidelotl-shore";
+import { FLOOD } from "../../apps/client/src/raid-lagoon-pieces";
 import { resetStoryLines } from "../../apps/client/src/story/story-lines";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
@@ -106,6 +109,64 @@ describe("Nobody Leaves on the HUD", () => {
     expect(keeperAnswer(a.raid, from)).toEqual({ x: 800, y: 420 });
     a.raid.story!.rescue!.king!.pips.p0 = 3;
     expect(toPop(a.raid, from)).toBeUndefined();
+  });
+});
+
+describe("a sealed friend's name", () => {
+  const { spots } = NOBODY_LEAVES.friends;
+  /** How much of p1's name shows, sealed at (x, y) for `since` seconds. */
+  const shows = (x: number, y: number, since: number, other?: number) => {
+    const { a, seal } = phase();
+    seal(x, y);
+    if (other !== undefined)
+      a.raid.prisons!.push({
+        ...a.raid.prisons![0],
+        playerId: "p2",
+        x: other,
+      });
+    a.time += since;
+    return keeperPlate(a.snapshot(), "p1");
+  };
+
+  it("fades out as the bubble closes, and back in at its spot", () => {
+    expect(shows(1200, 180, 0)).toBe(1);
+    expect(shows(1200, 180, 0.1)).toBeCloseTo(0.5, 1);
+    expect(shows(1200, 180, 0.3)).toBe(0);
+    expect(shows(spots[1].x + 45, spots[1].y, 1)).toBeCloseTo(0.5, 1);
+    expect(shows(spots[1].x, spots[1].y, 2)).toBe(1);
+  });
+
+  it("waits while the other friend's bubble is beside it", () => {
+    expect(shows(spots[1].x, spots[1].y, 2, spots[1].x - 40)).toBe(0);
+    expect(shows(spots[1].x, spots[1].y, 2, spots[0].x)).toBe(1);
+  });
+
+  it("is always there for a friend who isn't sealed", () => {
+    const { a } = phase();
+    expect(keeperPlate(a.snapshot(), "p1")).toBe(1);
+  });
+});
+
+describe("the water's edge", () => {
+  const along = Array.from({ length: FLOOD.w / 4 }, (_, i) => edgeAt(i * 4));
+
+  it("keeps to the line the king must not cross", () => {
+    for (const y of along)
+      expect(Math.abs(FLOOD.y + y - NOBODY_LEAVES.reefY)).toBeLessThan(22);
+  });
+
+  it("is uneven, and no stretch of it comes again", () => {
+    expect(Math.max(...along) - Math.min(...along)).toBeGreaterThan(12);
+    const piece = 40;
+    const off = (shift: number) =>
+      along
+        .slice(0, piece)
+        .reduce((sum, y, i) => sum + Math.abs(y - along[i + shift]), 0) / piece;
+    for (let shift = piece; shift + piece < along.length; shift++)
+      expect(
+        off(shift),
+        `like the start again at ${shift * 4}`,
+      ).toBeGreaterThan(0.8);
   });
 });
 

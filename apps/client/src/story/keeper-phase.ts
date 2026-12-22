@@ -73,6 +73,10 @@ export function keeperCue(state: Snapshot, myId: string): string | undefined {
 export const keeperHeadroom = (raid: RaidState) =>
   viewOf(raid)?.headroom?.(raid) ?? 0;
 
+/** How much of a raider's name plate the phase lets show, 0 to 1. */
+export const keeperPlate = (state: Snapshot, id: string) =>
+  (state.raid && viewOf(state.raid)?.plate?.(state, id)) ?? 1;
+
 /** Where the answer arrow points during the phase, or none. */
 export const keeperAnswer = (
   raid: RaidState,
