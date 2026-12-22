@@ -1,0 +1,215 @@
+/**
+ * The Sky Terrace seen from under it (chapter 6): dressed basalt on a cliff
+ * of columns, its parapet, and the braziers on its piers, all dark. The
+ * court's own shape (world-art/sky-terrace.ts), from the village's side.
+ */
+import { css, fbm, grain, hash01, ink, trace, type Ctx } from "./brush";
+import { PEAKS, aired, type PeaksLight } from "./peaks-light";
+import { columnsAt, steps } from "./peaks-rock";
+import { blocksAt, fadeAcross } from "./peaks-houses";
+
+/** An iron brazier on its pier, its foot at (x, y), `h` tall. Cold. */
+export function brazier(
+  c: Ctx,
+  x: number,
+  y: number,
+  h: number,
+  seed: number,
+  light: PeaksLight,
+  far = 0,
+) {
+  const w = h * 0.42;
+  const line = Math.min(2.4, 1 + h / 90);
+  const inked = (a: number) => ink(c, line, a * (1 - far));
+  const pier = h * 0.6;
+  c.beginPath();
+  c.rect(x - w / 2, y - pier, w, pier);
+  grain(
+    c,
+    { x: x - w / 2, y: y - pier, w, h: pier },
+    Math.max(1.2, h / 200),
+    (tx, ty) => [
+      ...blocksAt(
+        tx,
+        ty,
+        h * 0.13,
+        seed,
+        0.12 - ((tx - x) / w) * 0.6,
+        light,
+        far,
+      ),
+      255,
+    ],
+  );
+  c.beginPath();
+  c.rect(x - w / 2, y - pier, w, pier);
+  inked(0.8);
+  for (const [cy, k, t] of [
+    [y, 1.24, 0.09],
+    [y - pier + h * 0.03, 1.3, 0.08],
+  ] as const) {
+    c.beginPath();
+    c.roundRect(x - (w * k) / 2, cy - h * t, w * k, h * t, h * 0.015);
+    c.fillStyle = fadeAcross(
+      c,
+      x - (w * k) / 2,
+      x + (w * k) / 2,
+      PEAKS.stone,
+      light,
+      far,
+    );
+    c.fill();
+    inked(0.75);
+  }
+  // Three legs and the bowl.
+  const by = y - pier - h * 0.05,
+    bw = w * 1.34;
+  for (const e of [-0.7, 0, 0.7]) {
+    c.beginPath();
+    c.moveTo(x + e * w * 0.6, by + h * 0.01);
+    c.lineTo(x + e * w * 0.36, by - h * 0.14);
+    ink(c, Math.max(1.4, h * 0.028), 0.9 * (1 - far));
+  }
+  c.beginPath();
+  c.moveTo(x - bw / 2, by - h * 0.26);
+  c.quadraticCurveTo(x - bw * 0.36, by - h * 0.07, x, by - h * 0.07);
+  c.quadraticCurveTo(x + bw * 0.36, by - h * 0.07, x + bw / 2, by - h * 0.26);
+  c.closePath();
+  c.fillStyle = fadeAcross(c, x - bw / 2, x + bw / 2, PEAKS.iron, light, far);
+  c.fill();
+  inked(0.85);
+  c.beginPath();
+  c.ellipse(x, by - h * 0.26, bw / 2, bw * 0.12, 0, 0, Math.PI * 2);
+  c.fillStyle = css(aired(light, PEAKS.basaltDeep, 0.04, far));
+  c.fill();
+  inked(0.85);
+  // Cold charcoal in it.
+  for (let i = 0; i < 5; i++) {
+    const u = (i - 2) / 2;
+    c.beginPath();
+    c.arc(
+      x + u * bw * 0.3,
+      by - h * (0.262 + (1 - u * u) * 0.02),
+      bw * 0.085,
+      0,
+      Math.PI * 2,
+    );
+    c.fillStyle = css(
+      aired(light, PEAKS.basaltShade, i < 2 ? 0.22 : -0.1, far),
+    );
+    c.fill();
+    ink(c, Math.min(1.6, line), 0.6 * (1 - far));
+  }
+}
+
+/** The whole Terrace on its cliff: the parapet's line at y, `w` wide. */
+export function terraceFromBelow(
+  c: Ctx,
+  o: {
+    x: number;
+    y: number;
+    w: number;
+    cliff: number;
+    seed: number;
+    far: number;
+  },
+  light: PeaksLight,
+) {
+  const { x, y, w, cliff, seed, far } = o;
+  const x0 = x - w / 2,
+    wall = w * 0.05;
+  // The cliff: tall columns standing straight, broken at its two ends.
+  const face = () => {
+    const end = (e: -1 | 1) =>
+      Array.from({ length: 9 }, (_, i): [number, number][] => {
+        const out =
+          w * (0.002 + (i / 8) ** 2 * 0.05 + hash01(i, seed + e) * 0.012);
+        const px = x + e * (w / 2 - w * 0.012 + out);
+        return [
+          [px, y + wall + (i / 9) * cliff],
+          [px, y + wall + ((i + 1) / 9) * cliff],
+        ];
+      }).flat();
+    trace(c, [...end(1), ...end(-1).reverse()]);
+  };
+  face();
+  grain(
+    c,
+    { x: x0 - w * 0.1, y: y + wall, w: w * 1.2, h: cliff },
+    1.5,
+    (tx, ty) => {
+      return [
+        ...columnsAt(
+          tx,
+          ty,
+          { width: w * 0.042, seed, head: y + wall, foot: y + wall + cliff },
+          light,
+          far,
+        ),
+        255,
+      ];
+    },
+  );
+  face();
+  ink(c, 1.8, 0.55 * (1 - far));
+  steps(
+    c,
+    {
+      from: [x, y + wall * 0.9],
+      to: [x + w * 0.02, y + wall + cliff + 4],
+      w0: w * 0.085,
+      w1: w * 0.13,
+      n: 15,
+      seed: seed + 2,
+      far,
+    },
+    light,
+  );
+  // The parapet, lipped, and its piers.
+  c.beginPath();
+  c.rect(x0, y, w, wall);
+  grain(c, { x: x0, y, w, h: wall }, 1.4, (tx, ty) => [
+    ...blocksAt(
+      tx,
+      ty,
+      wall * 0.5,
+      seed + 4,
+      0.1 -
+        ((tx - x0) / w) * 0.24 +
+        (fbm(tx / 40, ty / 20, seed, 2) - 0.5) * 0.2,
+      light,
+      far,
+    ),
+    255,
+  ]);
+  c.beginPath();
+  c.rect(x0, y, w, wall);
+  ink(c, 2, 0.75 * (1 - far));
+  c.beginPath();
+  c.roundRect(x0 - w * 0.012, y - wall * 0.24, w * 1.024, wall * 0.34, 2);
+  c.fillStyle = css(aired(light, PEAKS.ashLit, 0.12, far));
+  c.fill();
+  ink(c, 1.8, 0.7 * (1 - far));
+  c.beginPath();
+  c.roundRect(x0 - w * 0.012, y + wall * 0.92, w * 1.024, wall * 0.3, 2);
+  c.fillStyle = css(aired(light, PEAKS.stone, -0.12, far));
+  c.fill();
+  ink(c, 1.8, 0.7 * (1 - far));
+  for (const [u, k] of [
+    [-0.48, 1],
+    [-0.24, 0.9],
+    [-0.062, 1.06],
+    [0.062, 1.06],
+    [0.24, 0.9],
+    [0.48, 1],
+  ] as const)
+    brazier(
+      c,
+      x + u * w,
+      y + wall * 0.95,
+      w * 0.15 * k,
+      seed + 30 + u * 10,
+      light,
+      far,
+    );
+}

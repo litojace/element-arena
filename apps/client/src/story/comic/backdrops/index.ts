@@ -7,6 +7,7 @@ import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { HOLLOW_BACKDROPS } from "./hollow";
+import { PEAKS_BACKDROPS } from "./peaks";
 import { PLAIN_BACKDROPS } from "./plain";
 import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
@@ -18,6 +19,7 @@ export const BACKDROP_FILES = [
   CAMP_BACKDROPS,
   COLUMNS_BACKDROPS,
   HOLLOW_BACKDROPS,
+  PEAKS_BACKDROPS,
   PLAIN_BACKDROPS,
   SQUARE_BACKDROPS,
   VALE_BACKDROPS,
@@ -29,6 +31,7 @@ const ALL = {
   ...CAMP_BACKDROPS,
   ...COLUMNS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
+  ...PEAKS_BACKDROPS,
   ...PLAIN_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
