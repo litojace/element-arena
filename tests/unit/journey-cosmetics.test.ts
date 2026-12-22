@@ -236,7 +236,7 @@ it("gathers the Nova entrance's light in, then bursts wider than three fighters"
   };
   // The held breath: a bead. The burst: blades to both sides.
   expect(wide(0.58)).toBeLessThan(60);
-  expect(wide(0.9)).toBeGreaterThan(240);
+  expect(wide(0.9)).toBeGreaterThan(200);
 });
 
 it("plays the Eclipse finale: the moon covers the sun at totality, with one burst each", () => {

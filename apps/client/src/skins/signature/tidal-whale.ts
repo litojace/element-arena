@@ -474,7 +474,7 @@ function spout(g: G, s: Stage, t: number, alpha: number, plain: boolean) {
 export const TIDAL_WHALE: DrawnVictory = {
   length: LENGTH,
   still: 0.62,
-  reach: { w: 244, h: 180, feet: 0.68 },
+  reach: { w: 250, h: 180, feet: 0.68 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc, SIZE),
       stay = 1 - span(t, 2.4, LENGTH),

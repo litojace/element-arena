@@ -280,7 +280,7 @@ function nova(g: G, s: Stage, t: number, open: number, plain: boolean) {
 export const NOVA: DrawnEntrance = {
   length: LENGTH,
   still: 0.95,
-  reach: { w: 336, h: 236, feet: 0.73 },
+  reach: { w: 362, h: 256, feet: 0.664 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       open = openAt(t);

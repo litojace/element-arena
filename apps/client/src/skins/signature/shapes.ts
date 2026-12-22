@@ -36,7 +36,7 @@ export function solidShape(
   line: number,
   alpha = 1,
 ) {
-  g.lineStyle(line * 2, ink, alpha).strokePoints(pts, true);
+  g.lineStyle(line * 2, ink, alpha).strokePoints(pts, true, true);
   g.fillStyle(fill, alpha).fillPoints(pts, true);
 }
 
@@ -51,10 +51,12 @@ export function cutStar(
   r: number,
   tones: { ink: number; lit: number; shade: number },
   alpha: number,
+  /** How far it has rolled over, in radians. */
+  turn = 0,
 ) {
   if (alpha <= 0 || r <= 0) return;
   const point = (i: number, k = 1): Pt => {
-    const a = (i * TAU) / 8 - Math.PI / 2,
+    const a = (i * TAU) / 8 - Math.PI / 2 + turn,
       d = (i % 2 ? 0.26 : i % 4 ? 0.74 : 1) * r * k;
     return { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d };
   };

@@ -417,7 +417,7 @@ function pieces(g: G, s: Stage, t: number, flat: number, plain: boolean) {
 export const METEOR: DrawnVictory = {
   length: LENGTH,
   still: 0.74,
-  reach: { w: 336, h: 224, feet: 0.71 },
+  reach: { w: 376, h: 250, feet: 0.654 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       open = smoothstep(0, 0.34, t) * (1 - 0.3 * smoothstep(2.4, LENGTH, t)),

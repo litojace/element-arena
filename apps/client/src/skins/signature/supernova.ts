@@ -264,7 +264,7 @@ function core(g: G, s: Stage, t: number, thin: number, plain: boolean) {
 export const SUPERNOVA: DrawnVictory = {
   length: LENGTH,
   still: 0.85,
-  reach: { w: 336, h: 236, feet: 0.73 },
+  reach: { w: 370, h: 258, feet: 0.665 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       out = outAt(t),

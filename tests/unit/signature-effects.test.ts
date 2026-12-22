@@ -168,6 +168,19 @@ describe("signature effects", () => {
     },
   );
 
+  it.each(Object.entries(SIGNATURE_VICTORIES))(
+    "%s fits its thumbnail's frame at every moment",
+    (_id, { length, reach, draw }) => {
+      const r = recorder();
+      for (let t = 0; t <= length; t += 0.02) draw(asG(r), 0, 0, 1, t);
+      const b = r.bounds();
+      expect(b.minX).toBeGreaterThanOrEqual(-reach.w / 2);
+      expect(b.maxX).toBeLessThanOrEqual(reach.w / 2);
+      expect(b.minY).toBeGreaterThanOrEqual(-reach.h * reach.feet);
+      expect(b.maxY).toBeLessThanOrEqual(reach.h * (1 - reach.feet));
+    },
+  );
+
   it("play no particles: the shared bursts and flourishes are not theirs", () => {
     for (const { id } of entrances) {
       const emitted: unknown[] = [];
