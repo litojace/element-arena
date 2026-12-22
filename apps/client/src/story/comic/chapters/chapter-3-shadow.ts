@@ -269,8 +269,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           sounds: [
             {
               text: { line: "story.ch3.note.mi" },
-              x: 31,
-              bottom: 41,
+              x: 30,
+              bottom: 40,
               tilt: -5,
               size: "loud",
               at: 2800,
