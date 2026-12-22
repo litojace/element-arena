@@ -11,9 +11,9 @@ const champion = id as CharacterId;
 /** What the pictures show, said plainly. */
 const NOTES: Record<string, string> = {
   terradon:
-    "Recolors and the front hold. Breaks: hats and helmets vanish behind the mountain from the back; back pieces (bow, wheel, cape) are tiny or tucked under it; Mended Mountain's plate stretches over the rock; snow and grass ignore most themes.",
+    "Recolors and the front hold. Breaks: from the back the summit covers about half of a hat; back pieces (bow, wheel, cape) are small or tucked under the shell; Mended Mountain's plate stretches over the rock; snow and grass ignore most themes.",
   sunbara:
-    "Hats, crowns and recolors hold. Breaks: garments and capes are cut for a narrower body and leave bare sides; paws cover the front of a garment; the bigger muzzle takes odd tones (Sunset Skipper's mint).",
+    "Hats, crowns and recolors hold. Breaks: garments and capes are cut for a narrower body and leave bare sides; paws cover the front of a garment; the bigger muzzle takes odd tones (Sunset Skipper's mint); the sunlit fur stays when a hat replaces the sun.",
   glacelle:
     "Hats, crowns and recolors hold. Breaks: Frostglaze's angel wings both land on one side; the tail crosses Frost Sentinel's cape from the back; garments stop short of the longer body; the wings lose their orange.",
 };
