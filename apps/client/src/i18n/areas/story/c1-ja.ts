@@ -13,7 +13,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.opening.bringIt": "かかってきな。",
   "story.ch1.opening.rockOkay": "…その岩、大丈夫？",
   "story.ch1.opening.itsFine": "あれはTerradon。平気だよ。二百年ずっと平気。",
-  // Panels 4 to 17, a comic each (comic/chapters/chapter-1-*.ts).
+
   "story.ch1.planA.title": "プランA",
   "story.ch1.planA.feelThat": "いい勝負だった。よし、じっとして。感じる？",
   "story.ch1.planA.wonky":

@@ -26,7 +26,7 @@ chapter's document on `claude/story-design` (`docs/story/`).
    for its id, then paint the trail ([story-trail.md](story-trail.md)).
    Every other comic finds its own place, a small book on the road between
    the two stages it plays between: nothing to add or paint.
-4. **Its words:** keys in `i18n/areas/story/`, all six languages. A line is
+4. **Its words:** keys in `i18n/areas/story/c<n>-<language>.ts`, all six languages. A line is
    at most `COMIC_LINE_MAX` characters (a Chinese, Japanese or Korean one
    counts two).
 5. **Its places:** see "A new place".
