@@ -244,7 +244,7 @@ const lines: Lines<typeof raidData> = {
     "Quédate dentro de la Zona Tranquila turquesa hasta que acabe el ronquido. Cabéis todos, pero es pequeña.",
   "raid.attack.dream-sequence": "Secuencia Onírica",
   "raid.attack.dream-sequence.summary":
-    "Lee tu secuencia privada y pisa las plataformas en orden. En solitario tienes 14 segundos.",
+    "Lee tu secuencia privada y pisa las plataformas en orden. En solitario tienes 13 segundos.",
   "raid.attack.dream-sequence.tip":
     "El Soñador ve las runas en privado. Avísalas con 1–4 o los botones de runa y pisa las plataformas en orden. Sal de una plataforma antes de volver a pisarla. Una flecha hacia atrás significa leer de derecha a izquierda.",
   "raid.attack.twin-dream": "Sueño Doble",
@@ -374,7 +374,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2.objective":
     "Recuerda las estrellas. Sigue la Zona Tranquila.",
   "raid.chapter.somnara.2.detail":
-    "Las secuencias se alargan. La Lluvia de Estrellas cae en los puntos de la constelación y el Ronquido Trueno daña a todos fuera de la Zona Tranquila turquesa móvil. En solitario las secuencias son más cortas y tienes 14 segundos.",
+    "Las secuencias se alargan. La Lluvia de Estrellas cae en los puntos de la constelación y el Ronquido Trueno daña a todos fuera de la Zona Tranquila turquesa móvil. En solitario las secuencias son más cortas y tienes 13 segundos.",
   "raid.chapter.somnara.3": "Sueño Despierto",
   "raid.chapter.somnara.3.objective":
     "Avisa claro. Resuelve el sueño entre ataques.",

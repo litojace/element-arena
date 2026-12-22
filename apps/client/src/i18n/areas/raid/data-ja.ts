@@ -231,7 +231,7 @@ const lines: Lines<typeof raidData> = {
     "いびきが終わるまで、動く青緑の静寂ゾーンの中にいよう。全員入れるけど狭いよ。",
   "raid.attack.dream-sequence": "夢の順番",
   "raid.attack.dream-sequence.summary":
-    "自分だけの順番を読んでパッドを順に踏もう。ソロは14秒。",
+    "自分だけの順番を読んでパッドを順に踏もう。ソロは13秒。",
   "raid.attack.dream-sequence.tip":
     "ルーンが見えるのはドリーマーだけ。1–4かルーンボタンで伝えて、対応するパッドを順番に踏む。同じパッドをもう一度踏むときは一度降りてから。逆向きの矢印は右から左へ読む合図。",
   "raid.attack.twin-dream": "ツインドリーム",
@@ -357,7 +357,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2": "熟睡",
   "raid.chapter.somnara.2.objective": "星を覚える。静寂ゾーンについていこう。",
   "raid.chapter.somnara.2.detail":
-    "順番が長くなる。流れ星は星座の点に落ち、雷いびきは動く青緑の静寂ゾーンの外にいる全員にダメージ。ソロの順番は短めで、14秒ある。",
+    "順番が長くなる。流れ星は星座の点に落ち、雷いびきは動く青緑の静寂ゾーンの外にいる全員にダメージ。ソロの順番は短めで、13秒ある。",
   "raid.chapter.somnara.3": "目覚めの夢",
   "raid.chapter.somnara.3.objective":
     "はっきり伝える。攻撃をかわしながら夢を解こう。",

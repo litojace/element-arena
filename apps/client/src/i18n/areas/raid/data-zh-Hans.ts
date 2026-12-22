@@ -202,7 +202,7 @@ const lines: Lines<typeof raidData> = {
     "鼾声结束前一直待在移动的青色静谧区里。人人都站得下，但地方不大。",
   "raid.attack.dream-sequence": "梦境序列",
   "raid.attack.dream-sequence.summary":
-    "读出你的专属序列，按顺序踩踏板。单人有 14 秒。",
+    "读出你的专属序列，按顺序踩踏板。单人有 13 秒。",
   "raid.attack.dream-sequence.tip":
     "只有梦主能看到符文。用 1–4 或符文按钮喊出来，然后按顺序踩对应踏板。再踩同一个踏板前要先离开它。反向箭头表示从右往左读。",
   "raid.attack.twin-dream": "双梦",
@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2": "沉睡",
   "raid.chapter.somnara.2.objective": "记住星星。跟着静谧区走。",
   "raid.chapter.somnara.2.detail":
-    "序列变长。流星雨落在星座点上，雷鸣鼾声会伤到所有在移动的青色静谧区外的人。单人序列更短，有 14 秒。",
+    "序列变长。流星雨落在星座点上，雷鸣鼾声会伤到所有在移动的青色静谧区外的人。单人序列更短，有 13 秒。",
   "raid.chapter.somnara.3": "清醒梦",
   "raid.chapter.somnara.3.objective": "喊清楚。顶着攻击解开梦。",
   "raid.chapter.somnara.3.detail":
