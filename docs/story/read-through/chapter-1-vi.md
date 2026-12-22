@@ -66,7 +66,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Sáng bác húc cột: núi đúng tông, cả làng dậy. |
+| Wombolder | _(new)_ | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy. |
 | Wombolder | _(new)_ | Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống. |
 
 ### Plan A · page 2
@@ -84,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _(new)_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
 | Wombolder | _(new)_ | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
 | Wombolder | _(new)_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
-| Wombolder | _(new)_ | À, Echo đó. Trận nào cũng để lại một đứa. Tiếng Ngân lệch là tụi nó sổng ra. |
+| Wombolder | _(new)_ | À, Echo đó. Có trận để lại một đứa. Tiếng Ngân lệch là tụi nó sổng ra. |
 | Wombolder | _(new)_ | Giao lưu với tụi nó một trận là yên ngay. |
 
 ### New page after stage T2, Plan A lands (P4)
@@ -153,7 +153,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Coach Cocoa | _(new)_ | Trại có nhà vô địch mới rồi! Muốn nói gì với nhà vô địch cũ không? |
-| Wombolder | _(new)_ | Nó đánh y chang tui. Nên suýt nữa là thắng rồi. |
+| Wombolder | _(new)_ | Nó đánh y chang tui. Nên suýt nữa là nó thắng rồi. |
 
 ### New page before stage T5, Plan C (P9)
 
@@ -171,7 +171,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Terradon | Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì sao nó đứng yên. | Con cứ hỏi làm sao để qua. Vậy có ai hỏi vì sao Cragmuff đứng đó chưa? |
 | Wombolder | …Tại nó lì? | …Tại bác ấy lì? |
 | Terradon | Tại nó đang đỡ một thứ. | Vì Cragmuff đang đỡ một thứ gì đó. |
-| Terradon | _(new)_ | Trăm năm trước, Tiếng Ngân cũng lệch một lần. Rồi nó tự ổn lại. |
+| Terradon | _(new)_ | Trăm năm trước, Tiếng Ngân cũng từng lệch một lần. Rồi nó tự ổn lại. |
 | Terradon | _(new)_ | Hình như có ai đó trồng cái gì đó… Zzz… |
 | Wombolder | _(new)_ | Trồng CÁI GÌ? |
 

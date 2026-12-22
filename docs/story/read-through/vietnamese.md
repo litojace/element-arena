@@ -100,7 +100,7 @@ language: it points at the place chapter 6 reveals)
    and lost (đi lạc). The prettiest, but "lost" hints at the finale too early.
 
 **Echo and Keeper** stay as the game has them. The first time,
-Wombolder says where an Echo comes from: "Trận nào cũng để lại một đứa." For the Keeper, "Thần Giữ Nốt" is grander and makes them
+Wombolder says where an Echo comes from: "Có trận để lại một đứa." For the Keeper, "Thần Giữ Nốt" is grander and makes them
 gods, which the story denies, and "Người Giữ Nốt" makes a ram a person.
 
 ## How each one speaks
