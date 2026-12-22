@@ -1,0 +1,305 @@
+/**
+ * Dozy Heights' painted pictures (chapter 4; docs/story-scenery.md). The
+ * wide view: the floating town over the sea of cloud, seen from an airship
+ * coming in, at dusk (heights-light.ts DUSK).
+ */
+import { FRAME, HORIZON } from "../vale-frame";
+import type { Ctx } from "./brush";
+import { observatory, observatoryShade } from "./heights-dome";
+import { fence, sheepCloud } from "./heights-field";
+import { duskShade, groundShade } from "./heights-form";
+import { DUSK, type HeightsLight } from "./heights-light";
+import { nestFromAfar } from "./heights-nest-far";
+import { RAIL_SIZE, shipRail } from "./heights-ship";
+import {
+  cloudSea,
+  cotton,
+  crescentMoon,
+  dome,
+  starField,
+  streaks,
+  wisp,
+} from "./heights-sky";
+import {
+  flagPath,
+  floatingStone,
+  meadow,
+  on,
+  onTop,
+  ropeBridge,
+  step,
+  type Stone,
+} from "./heights-stones";
+import {
+  dock,
+  house,
+  houseShade,
+  puffTree,
+  streetLamp,
+  washing,
+  type House,
+} from "./heights-town";
+import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
+
+const { w: W, h: H } = FRAME;
+const HY = H * HORIZON;
+
+// ── the wide view's plan ──
+//
+// The narrowest panel (a desktop's, about 2.4:1) shows the middle 0.2 to 0.8
+// of the width: every stone the story names lies inside it.
+
+const PORT: Stone = {
+  x: W * 0.35,
+  y: 640,
+  rx: 400,
+  ry: 58,
+  depth: 190,
+  seed: 11,
+};
+const TERRACE: Stone = {
+  x: W * 0.32,
+  y: 566,
+  rx: 245,
+  ry: 22,
+  depth: 90,
+  seed: 14,
+};
+const FIELD: Stone = {
+  x: W * 0.561,
+  y: 668,
+  rx: 262,
+  ry: 46,
+  depth: 150,
+  seed: 23,
+};
+const HILL: Stone = {
+  x: W * 0.722,
+  y: 604,
+  rx: 216,
+  ry: 32,
+  depth: 170,
+  seed: 37,
+};
+const NEST = { x: W * 0.566, y: 318, w: 430 };
+
+const HOUSES: readonly House[] = [
+  {
+    x: 996,
+    y: 566,
+    s: 74,
+    roof: "sky",
+    pattern: "stripes",
+    seed: 1,
+    far: 0.18,
+  },
+  {
+    x: 1116,
+    y: 562,
+    s: 66,
+    roof: "butter",
+    pattern: "dots",
+    seed: 2,
+    far: 0.2,
+  },
+  {
+    x: 1242,
+    y: 568,
+    s: 78,
+    roof: "lilac",
+    pattern: "quilt",
+    chimney: "bare",
+    seed: 3,
+    far: 0.18,
+  },
+  {
+    x: 1036,
+    y: 640,
+    s: 132,
+    roof: "rose",
+    pattern: "stripes",
+    chimney: "nightcap",
+    seed: 4,
+  },
+  { x: 1246, y: 626, s: 112, roof: "mint", pattern: "dots", seed: 5 },
+  {
+    x: 1446,
+    y: 636,
+    s: 138,
+    roof: "butter",
+    pattern: "quilt",
+    chimney: "bare",
+    seed: 6,
+  },
+];
+
+function far(c: Ctx, light: HeightsLight) {
+  dome(c, light);
+  starField(c, light);
+  streaks(c, light);
+  crescentMoon(c, light);
+  cloudSea(c, light);
+  // Stones too far to land on, in the haze.
+  for (const [x, y, w, k] of [
+    [0.2, 0.47, 70, 0.62],
+    [0.5, 0.43, 46, 0.7],
+    [0.93, 0.44, 90, 0.55],
+    [0.05, 0.42, 60, 0.6],
+  ])
+    step(c, x * W, y * H, w, light, { under: true, far: k });
+  nestFromAfar(c, NEST.x, NEST.y, NEST.w, light);
+  // Two banks of cloud that hold the Deck up.
+  cotton(c, NEST.x - 190, NEST.y + 150, 44, 61, light, 0.35);
+  cotton(c, NEST.x + 170, NEST.y + 164, 52, 62, light, 0.35);
+}
+
+function port(c: Ctx, light: HeightsLight) {
+  // The terrace behind, then the town's own stone in front of it.
+  floatingStone(c, TERRACE, light);
+  const back = HOUSES.slice(0, 3),
+    front = HOUSES.slice(3);
+  onTop(c, TERRACE, () =>
+    duskShade(c, (s) => back.forEach((h) => houseShade(s, h, light))),
+  );
+  puffTree(c, 931, 566, 84, 2, light, 0.18);
+  back.forEach((h) => house(c, h, light));
+  puffTree(c, 1324, 568, 92, 3, light, 0.18);
+  floatingStone(c, PORT, light);
+  // The street along the front, and the way up from the dock.
+  flagPath(
+    c,
+    [
+      on(PORT, -0.94, 0.3),
+      on(PORT, -0.4, 0.42),
+      on(PORT, 0.2, 0.36),
+      on(PORT, 0.93, 0.18),
+    ],
+    26,
+    light,
+    5,
+  );
+  onTop(c, PORT, () =>
+    duskShade(c, (s) => {
+      front.forEach((h) => houseShade(s, h, light));
+      for (const [x, y, w] of [
+        [1146, 628, 40],
+        [1598, 640, 50],
+        [904, 646, 44],
+      ])
+        groundShade(s, x, y, w, 70, light);
+    }),
+  );
+  puffTree(c, 1146, 628, 118, 5, light);
+  puffTree(c, 1598, 640, 146, 4, light);
+  puffTree(c, 904, 646, 126, 6, light);
+  front.forEach((h) => house(c, h, light));
+  washing(c, [1310, 556], [1370, 560], light, 8);
+  meadow(c, PORT, 330, light, (_x, y) => y > PORT.y + 34);
+  streetLamp(c, 1152, 668, 104, light, 1);
+  streetLamp(c, 1350, 664, 100, light, -1);
+  dock(c, [886, 676], [646, 742], 46, light);
+  // Cloud round the feet of its posts.
+  for (const [x, y, s] of [
+    [658, 850, 46],
+    [816, 806, 36],
+    [738, 830, 42],
+  ])
+    cotton(c, x, y, s, x, light, 0.5);
+}
+
+function sheepField(c: Ctx, light: HeightsLight) {
+  floatingStone(c, FIELD, light);
+  const rim = Array.from({ length: 13 }, (_, i) => {
+    const a = Math.PI * (1.06 + (i / 12) * 0.88);
+    return [Math.cos(a) * 0.9, Math.sin(a) * 0.86] as const;
+  });
+  fence(c, FIELD, rim, 34, light);
+  puffTree(c, ...on(FIELD, 0.62, -0.5), 118, 7, light);
+  meadow(c, FIELD, 300, light);
+  // Spread so that every sleeping face shows.
+  const flock: [number, number, number, -1 | 1][] = [
+    [-0.28, -0.55, 74, 1],
+    [0.42, -0.5, 72, -1],
+    [-0.62, 0.1, 88, -1],
+    [0.62, 0.16, 88, 1],
+    [0.02, 0.42, 104, 1],
+  ];
+  onTop(c, FIELD, () =>
+    duskShade(c, (s) =>
+      flock.forEach(([u, v, size]) => {
+        const [x, y] = on(FIELD, u, v);
+        groundShade(s, x, y, size, 34, light);
+      }),
+    ),
+  );
+  flock.forEach(([u, v, size, dir], i) =>
+    sheepCloud(c, ...on(FIELD, u, v), size, 60 + i, light, dir),
+  );
+}
+
+function observatoryHill(c: Ctx, light: HeightsLight) {
+  floatingStone(c, HILL, light);
+  flagPath(
+    c,
+    [on(HILL, -0.9, 0.25), on(HILL, -0.3, 0.5), on(HILL, 0.12, 0.25)],
+    22,
+    light,
+    9,
+  );
+  const [x, y] = on(HILL, 0.06, 0.0);
+  onTop(c, HILL, () =>
+    duskShade(c, (s) => observatoryShade(s, x, y, 176, light)),
+  );
+  puffTree(c, ...on(HILL, 0.66, -0.2), 112, 9, light);
+  observatory(c, x, y, 176, light);
+  meadow(
+    c,
+    HILL,
+    220,
+    light,
+    (px, py) => Math.abs(px - x) > 110 || py > y + 14,
+  );
+  streetLamp(c, ...on(HILL, -0.56, 0.3), 92, light, 1);
+}
+
+function mid(c: Ctx, light: HeightsLight) {
+  // Marble steps up from the Observatory to the Nest: over our eyes, so
+  // seen from beneath, smaller as they climb away.
+  for (const [x, y, w] of [
+    [2334, 520, 72],
+    [2290, 477, 61],
+    [2256, 440, 51],
+    [2232, 407, 43],
+  ])
+    step(c, x, y, w, light, { under: y < HY, far: 0.12 + (536 - y) / 900 });
+  observatoryHill(c, light);
+  ropeBridge(c, on(FIELD, 0.93, 0.0), on(HILL, -0.95, 0.15), 26, light, 0.85);
+  port(c, light);
+  sheepField(c, light);
+  ropeBridge(c, on(PORT, 0.95, 0.12), on(FIELD, -0.95, 0.05), 22, light, 1);
+  // Cloud drawn up round the stones' hanging points.
+  wisp(c, PORT.x + 30, PORT.y + 232, 640, 71, light);
+  wisp(c, FIELD.x, FIELD.y + 178, 400, 72, light);
+  wisp(c, HILL.x, HILL.y + 200, 320, 73, light);
+}
+
+const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
+  w: W,
+  h: H,
+  opaque,
+  scale: DEN_SCALE,
+  paint,
+});
+
+export const HEIGHTS_SET = {
+  id: "heights",
+  pictures: {
+    "heights-far": big((c) => far(c, DUSK), true),
+    "heights-mid": big((c) => mid(c, DUSK)),
+    "heights-rail": {
+      ...RAIL_SIZE,
+      scale: DEN_SCALE,
+      paint: (c) => shipRail(c, DUSK),
+    },
+  },
+} satisfies ScenerySet;
