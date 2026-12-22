@@ -19,7 +19,7 @@ import {
 } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { pinShopClock } from "../../tests/visual/shop-clock";
-import { MISSIONS, FRIENDS, journeyAfter, STATS } from "./fixtures";
+import { FRIENDS, journeyAfter, MAIL, MISSIONS, STATS } from "./fixtures";
 
 export type Screen = { name: string; open: (page: Page) => Promise<void> };
 
@@ -105,7 +105,9 @@ const results = (win: boolean) => async (page: Page) => {
                   matches: 9,
                   rank: win ? "Flare III" : "Spark I",
                   previousRank: "Flare III",
-                  next: { name: "Flare II", at: 1140 },
+                  next: win
+                    ? { name: "Flare II", at: 1140 }
+                    : { name: "Flare III", at: 1105 },
                 },
               },
             }
@@ -271,7 +273,11 @@ export const SCREENS: Screen[] = [
   {
     name: "mail",
     async open(page) {
+      await page.route("**/api/mail", (route) =>
+        route.fulfill({ json: MAIL() }),
+      );
       await lobby(page);
+      await page.evaluate(() => (window as any).__sock.fire("mail"));
       await page.locator("#chat-button").click();
       await settle(page);
       const system = page.locator('[data-chat-tab="system"]');

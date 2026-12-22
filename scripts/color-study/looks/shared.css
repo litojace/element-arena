@@ -1,0 +1,174 @@
+/* The color study, both directions: what A and B agree on.
+
+   The rule that keeps new colors apart from the ones players know:
+   - A PLACE (a section of the game) is a deep, saturated field with cream
+     on it. Only places are deep.
+   - A THING (an element, a rarity, a mode, a tier, a state) stays the light,
+     bright mark it is today, with ink on it.
+   So Fighters' cobalt never reads as Water, nor the Shop's magenta as a
+   Mythical. Each place has two depths: --place under a masthead or an icon
+   (cream on it 4.7:1 or more), --place-deep under a board (9:1 or more). */
+:root[data-ui="poster"][data-color] {
+  --place-fighters: #2a4fc2;
+  --place-fighters-deep: #16296b;
+  --place-shop: #a3226c;
+  --place-shop-deep: #4f1238;
+  --place-wardrobe: #6b38b8;
+  --place-wardrobe-deep: #33195c;
+  --place-missions: #0a7265;
+  --place-missions-deep: #073e3a;
+  --place-ranks: #0e6a94;
+  --place-ranks-deep: #083a52;
+  --place-friends: #a84a0c;
+  --place-friends-deep: #4f2408;
+  /* PLAY's own rays (play-modes.css), named: the Lobby and PLAY. */
+  --place-home: #2b1d5c;
+  --place-home-2: #1a2f63;
+
+  .roster-room {
+    --place: var(--place-fighters);
+    --place-deep: var(--place-fighters-deep);
+  }
+  .fit-room {
+    --place: var(--place-shop);
+    --place-deep: var(--place-shop-deep);
+  }
+  .fit-room[data-fit-mode="wardrobe"] {
+    --place: var(--place-wardrobe);
+    --place-deep: var(--place-wardrobe-deep);
+  }
+  .missions-sheet {
+    --place: var(--place-missions);
+    --place-deep: var(--place-missions-deep);
+  }
+  .ranks-panel {
+    --place: var(--place-ranks);
+    --place-deep: var(--place-ranks-deep);
+  }
+  .friends-sheet {
+    --place: var(--place-friends);
+    --place-deep: var(--place-friends-deep);
+  }
+
+  /* The masthead is the place's own band; what sits on it is ink. */
+  :is(.roster-room, .fit-room, .missions-sheet, .ranks-panel, .friends-sheet) {
+    --head-bg: var(--place);
+    --head-dim: var(--paper);
+    --head-box: var(--ink);
+  }
+
+  /* The rail: each place's icon on a square of its color, the color its
+     masthead has when it opens. */
+  .lobby-layer .lobby-rail button {
+    &[data-lobby-action="fighters"] {
+      --place: var(--place-fighters);
+    }
+    &[data-lobby-action="shop"] {
+      --place: var(--place-shop);
+    }
+    &[data-lobby-action="wardrobe"] {
+      --place: var(--place-wardrobe);
+    }
+    &[data-lobby-action="missions"] {
+      --place: var(--place-missions);
+    }
+    &[data-lobby-action="ranks"] {
+      --place: var(--place-ranks);
+    }
+    &[data-lobby-action="friends"] {
+      --place: var(--place-friends);
+    }
+  }
+  .lobby-layer .lobby-rail .lobby-rail-icon > svg {
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    margin: -5px;
+    padding: 5px;
+    background: var(--place);
+    color: var(--paper);
+  }
+  .lobby-layer .lobby-rail button[aria-current="page"] .lobby-rail-icon > svg {
+    color: var(--paper);
+  }
+  /* Phones stack the icon over its name: a square that leaves the name its
+     line inside the 44 px button. */
+  @media (max-height: 500px) {
+    .lobby-layer .lobby-rail .lobby-rail-icon > svg {
+      width: 25px;
+      height: 25px;
+      margin: 0;
+      padding: 3px;
+    }
+    .lobby-layer .lobby-rail button {
+      gap: 3px;
+    }
+    /* The square is taller than the bare icon was: its badge comes down with
+       it, clear of the name above. */
+    .lobby-layer .lobby-rail .lobby-badge:not(.is-dot) {
+      top: -4px;
+    }
+  }
+
+  /* Missions' masthead at a phone's height: its kicker was cut at the top. */
+  @media (max-height: 500px) {
+    .missions-sheet .ui-panel-head {
+      .ui-kicker {
+        line-height: 1.1;
+      }
+      .ui-title {
+        line-height: 1.15;
+      }
+    }
+  }
+
+  /* XP is one blue wherever it fills: the top bar, the Journey's star, a
+     result's tile (its words are --tx-time already). */
+  body.hub-active .nav-xp > * {
+    background: var(--tx-time);
+  }
+  .lobby-layer .lobby-star progress::-webkit-progress-value {
+    background: var(--tx-time-paper);
+  }
+
+  /* A rarity's band is filled with its color, ink words. */
+  .ui-tile[data-rarity] > .ui-rarity:not(.is-none) {
+    background: var(--r);
+    color: var(--ink);
+  }
+  .ui-tile:is([data-rarity="mythical"], [data-rarity="mythic"])
+    > .ui-rarity:not(.is-none) {
+    background: var(--r-foil);
+  }
+
+  /* A result's rewards: each in its own color, its icon and its bar. */
+  #arena-overlay#arena-overlay .rw-tile {
+    --rw: var(--rw-mark, var(--paper));
+    &[data-rw="xp"] {
+      --rw: var(--tx-time);
+    }
+    &[data-rw="rank"] {
+      --rw: var(--sev-ok, #3ee07a);
+    }
+    /* A rank lost is not danger: its icon stays plain, its bar and number
+       say it, as today. */
+    &[data-rw="rank"].is-down {
+      --rw: var(--paper);
+    }
+    &[data-rw="coins"] {
+      --rw: var(--gold);
+    }
+    .rw-icon.rw-icon {
+      background: var(--rw);
+    }
+    .rw-icon.rw-icon svg {
+      color: var(--ink);
+    }
+    &:not(.is-down) .rw-bar i {
+      background: var(--rw);
+    }
+    &[data-rw="xp"] .rw-burst {
+      background: var(--rw);
+    }
+  }
+}

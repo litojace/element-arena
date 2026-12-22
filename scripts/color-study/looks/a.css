@@ -1,0 +1,72 @@
+/* Direction A, "color bands": Poster's ink stays the ground. Color sits on
+   the masthead, on the edges and on what each thing is. */
+:root[data-ui="poster"][data-color="a"] {
+  /* A board keeps its ink, warmed by its place. */
+  :is(.roster-room, .fit-room, .missions-sheet, .ranks-panel, .friends-sheet) {
+    --board: color-mix(in srgb, var(--place-deep) 34%, #131316);
+  }
+
+  .fit-room .ui-split-main {
+    background: var(--board-dots), var(--board);
+  }
+
+  /* PLAY: a tile's icon block and edge grow; a card's words stand on a
+     shade of its mode. */
+  .pm-card {
+    background: color-mix(in srgb, var(--pm) 16%, var(--ink));
+  }
+  .pm-tile {
+    background: color-mix(in srgb, var(--tile, var(--paper)) 16%, var(--ink));
+  }
+
+  /* Fighters: the element is the card's floor and its edge. */
+  .roster-card {
+    border: 0;
+    border-bottom: 4px solid var(--el);
+    background:
+      radial-gradient(
+        ellipse 85% 60% at 50% 72%,
+        color-mix(in srgb, var(--el) 48%, transparent),
+        transparent 74%
+      ),
+      var(--ink-1);
+  }
+
+  /* Missions: a finished row turns the game's green, quietly. */
+  .missions-row {
+    border-left-width: 6px;
+  }
+  .missions-row.is-done {
+    background: color-mix(in srgb, var(--tx-ok) 14%, var(--ink-1));
+  }
+  .missions-gift {
+    border-left-width: 6px;
+    background: color-mix(in srgb, var(--gold) 13%, var(--ink-1));
+  }
+
+  /* Results: a win's gold with rays of a deeper gold; a loss is night blue,
+     not black. */
+  body.battle-active #battle #arena-overlay#arena-overlay.is-sheet {
+    > .overlay-card.is-victory {
+      background:
+        radial-gradient(circle, rgba(0, 0, 0, 0.12) 1.4px, transparent 1.8px) 0
+          0 / 9px 9px,
+        repeating-conic-gradient(
+          from 0deg at 50% 24%,
+          rgba(255, 164, 36, 0.3) 0 7.5deg,
+          transparent 7.5deg 15deg
+        ),
+        var(--field);
+    }
+    > .overlay-card.is-defeat {
+      background:
+        radial-gradient(
+            circle,
+            rgba(244, 234, 213, 0.07) 1.4px,
+            transparent 1.8px
+          )
+          0 0 / 9px 9px,
+        #151d3f;
+    }
+  }
+}

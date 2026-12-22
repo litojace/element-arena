@@ -77,3 +77,36 @@ export const STATS = [
   { dealt: 1842, received: 1203, kos: 3, combos: 5 },
   { dealt: 1203, received: 1842, kos: 1, combos: 2 },
 ];
+
+/** The System tab's mail: a gift to claim, a notice, a gift claimed. */
+export const MAIL = () => {
+  const at = (hours: number) =>
+    new Date(Date.now() + hours * 3_600_000).toISOString();
+  const mail = (id: number, title: string, body: string, rest: object) => ({
+    id,
+    title,
+    body,
+    gift: null,
+    createdAt: at(-id * 20),
+    expiresAt: at(200),
+    ended: false,
+    read: false,
+    claimedAt: null,
+    given: null,
+    ...rest,
+  });
+  return {
+    now: at(0),
+    mail: [
+      mail(1, "A little thank-you", "Thanks for playing!", {
+        gift: { coins: 500 },
+      }),
+      mail(2, "Season 3 starts Friday", "New courts, new titles.", {}),
+      mail(3, "Welcome gift", "Thanks for playing!", {
+        gift: { coins: 200 },
+        read: true,
+        claimedAt: at(-40),
+      }),
+    ],
+  };
+};

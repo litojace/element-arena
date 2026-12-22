@@ -1,0 +1,285 @@
+/* Direction B, "color worlds": each place is its own colored world, from
+   the backdrop to the cards. Ink becomes the line and the shadow. */
+:root[data-ui="poster"][data-color="b"] {
+  /* A board is its place's field, with PLAY's rays and halftone. */
+  :is(.roster-room, .fit-room, .missions-sheet, .ranks-panel, .friends-sheet) {
+    --board: var(--place-deep);
+    --board-dots:
+      radial-gradient(
+          circle,
+          rgba(244, 234, 213, 0.09) 1.3px,
+          transparent 1.8px
+        )
+        0 0 / 9px 9px,
+      repeating-conic-gradient(
+        from 0deg at 50% 40%,
+        color-mix(in srgb, var(--place) 42%, transparent) 0 9deg,
+        transparent 9deg 18deg
+      );
+  }
+
+  /* The two sides of a split screen: the list on the field, the fighter on
+     its rays, light behind it so it stands out. */
+  :is(.fit-room, .roster-room) .ui-split-main {
+    background: var(--board-dots), var(--board);
+  }
+  .fit-room .fit-stage,
+  .roster-room .roster-stage {
+    --light-y: 60%;
+    background:
+      radial-gradient(
+        ellipse 62% 46% at 50% var(--light-y),
+        color-mix(in srgb, var(--place) 45%, #fff) 0,
+        transparent 92%
+      ),
+      repeating-conic-gradient(
+        from 0deg at 50% var(--light-y),
+        color-mix(in srgb, var(--place) 60%, var(--place-deep)) 0 9deg,
+        var(--place-deep) 9deg 18deg
+      );
+  }
+  @media (min-height: 501px) {
+    .fit-room .fit-stage {
+      --light-y: 44%;
+    }
+  }
+  /* Words straight on a field are cream; a clock keeps its ink. */
+  :is(
+      .fit-section,
+      .missions-sum,
+      .fit-body,
+      .missions-body,
+      .fit-stage-info,
+      .fit-stage-info .fit-row
+    )
+    > .ui-note {
+    color: var(--paper);
+  }
+  .fit-slots > button {
+    background: var(--ink);
+  }
+  .fit-section .ui-timer {
+    padding: 2px 6px;
+    background: var(--ink);
+  }
+
+  /* The Lobby: the slab in PLAY's night violet, its stickers outlined. */
+  .lobby-layer::after {
+    background: repeating-conic-gradient(
+      from 0deg at 0% 45%,
+      var(--place-home) 0 9deg,
+      var(--place-home-2) 9deg 18deg
+    );
+  }
+  .lobby-layer .lobby-rail .lobby-rail-icon > svg {
+    width: 32px;
+    height: 32px;
+    margin: -6px;
+    box-shadow:
+      0 0 0 2px var(--ink),
+      2px 2px 0 2px var(--ink);
+    transform: rotate(-4deg);
+  }
+  @media (max-height: 500px) {
+    .lobby-layer .lobby-rail .lobby-rail-icon > svg {
+      width: 23px;
+      height: 23px;
+      margin: 0;
+    }
+    .lobby-layer .lobby-rail button {
+      gap: 5px;
+    }
+  }
+  .lobby-layer .lobby-rail button:nth-child(even) .lobby-rail-icon > svg {
+    transform: rotate(4deg);
+  }
+  .lobby-layer .lobby-name h2 {
+    background: var(--fighter, var(--gold));
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  /* PLAY: the whole card is its mode, ink words on it. */
+  .pm-card,
+  .pm-tile {
+    border-color: var(--ink);
+  }
+  .pm-card {
+    background: var(--pm);
+    .pm-name,
+    .pm-line,
+    .pm-tags i {
+      color: var(--ink);
+    }
+    .pm-tags i:first-child {
+      background: var(--ink);
+      color: var(--pm);
+    }
+  }
+  .pm-tile:not(.pm-bots) {
+    background: var(--tile, var(--paper));
+    color: var(--ink);
+    .pm-tile-icon {
+      background: var(--ink);
+    }
+    .pm-tile-icon svg {
+      color: var(--tile, var(--paper));
+    }
+    small {
+      color: var(--ink);
+    }
+  }
+  .pm-bots {
+    background: var(--tile, var(--paper));
+    color: var(--ink);
+    .pm-tile-text small {
+      color: var(--ink);
+    }
+    .pm-tile-icon {
+      background: var(--ink);
+    }
+    .pm-tile-icon svg {
+      color: var(--tile, var(--paper));
+    }
+  }
+
+  /* The Shop: an item stands on its rarity's field. */
+  .fit-room
+    .ui-tile:is(
+      [data-rarity="rare"],
+      [data-rarity="epic"],
+      [data-rarity="legendary"]
+    )
+    > .ui-tile-art,
+  .fit-room
+    .fit-deal:is(
+      [data-rarity="rare"],
+      [data-rarity="epic"],
+      [data-rarity="legendary"]
+    )
+    > .fit-deal-art {
+    background:
+      radial-gradient(
+        ellipse 70% 80% at 50% 55%,
+        color-mix(in srgb, var(--r) 60%, #fff) 0,
+        transparent 85%
+      ),
+      repeating-conic-gradient(
+        from 0deg at 50% 60%,
+        color-mix(in srgb, var(--r) 88%, var(--ink)) 0 12deg,
+        color-mix(in srgb, var(--r) 66%, var(--ink)) 12deg 24deg
+      );
+  }
+  .fit-room .ui-tile {
+    background: var(--ink);
+  }
+
+  /* Fighters: a card is a poster in its element. */
+  .roster-card {
+    border: 3px solid var(--ink);
+    background:
+      radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.3px, transparent 1.8px) 0
+        0 / 8px 8px,
+      radial-gradient(
+        ellipse 62% 58% at 50% 48%,
+        color-mix(in srgb, var(--el) 26%, #fff) 0,
+        transparent 96%
+      ),
+      repeating-conic-gradient(
+        from 0deg at 50% 48%,
+        color-mix(in srgb, var(--el) 88%, var(--ink)) 0 12deg,
+        color-mix(in srgb, var(--el) 66%, var(--ink)) 12deg 24deg
+      );
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  /* Its words stand on one ink plate, the card's own foot. */
+  .roster-card {
+    --pad: 10px;
+    gap: 0;
+    padding: var(--pad) var(--pad) 0;
+  }
+  @media (max-height: 500px) {
+    .roster-card {
+      --pad: 5px;
+    }
+  }
+  .roster-card :is(.roster-card-text, .roster-card-foot) {
+    margin-inline: calc(-1 * var(--pad));
+    padding: 3px var(--pad);
+    background: var(--ink);
+  }
+  .roster-card-foot {
+    padding-bottom: 8px;
+  }
+  /* On its own color a tag would vanish: ink, its word in the element. */
+  .roster-card .ui-element {
+    background: var(--ink);
+    color: var(--el-text, var(--el));
+    svg {
+      color: var(--el);
+    }
+  }
+
+  /* Missions: the difficulty is a wide block; done is a green row. */
+  .missions-row {
+    border-left-width: 12px;
+    background: var(--ink-1);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  }
+  .missions-row.is-done {
+    background: #14532f;
+  }
+  .missions-gift {
+    border-left-width: 12px;
+    background: #5a4208;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  }
+
+  /* Results: a win is a sunburst, a loss the same burst at night. */
+  body.battle-active #battle #arena-overlay#arena-overlay.is-sheet {
+    > .overlay-card.is-victory {
+      background:
+        radial-gradient(circle, rgba(0, 0, 0, 0.12) 1.4px, transparent 1.8px) 0
+          0 / 9px 9px,
+        radial-gradient(circle at 50% 24%, #ffd65b 0 70px, transparent 190px),
+        repeating-conic-gradient(
+          from 0deg at 50% 24%,
+          #ff9a2e 0 7.5deg,
+          #ffd65b 7.5deg 15deg
+        );
+    }
+    > .overlay-card.is-defeat {
+      background:
+        radial-gradient(
+            circle,
+            rgba(244, 234, 213, 0.08) 1.4px,
+            transparent 1.8px
+          )
+          0 0 / 9px 9px,
+        repeating-conic-gradient(
+          from 0deg at 50% 24%,
+          #1b2a5e 0 7.5deg,
+          #2b1d5c 7.5deg 15deg
+        );
+    }
+    /* Deep fields of the same hues, not a gray mix with ink. */
+    .rw-tile {
+      background: color-mix(in srgb, var(--rw) 26%, #171033);
+      &[data-rw="xp"] {
+        background: #0b4168;
+      }
+      &[data-rw="rank"] {
+        background: #14532f;
+      }
+      &[data-rw="rank"].is-down {
+        background: #3a2350;
+      }
+      &[data-rw="mastery"] {
+        background: color-mix(in srgb, var(--rw) 34%, #2a1004);
+      }
+      &[data-rw="coins"] {
+        background: #5f4200;
+      }
+    }
+  }
+}
