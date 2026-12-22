@@ -8,9 +8,11 @@ import { COILWORKS_SET } from "./coilworks";
 import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
 import { COILWORKS_STOP_SET } from "./coilworks-stop";
 import { COILWORKS_STREET_SET } from "./coilworks-street";
+import { COILWORKS_THINGS_SET } from "./coilworks-things";
 import { CONDUCTOR_RING_SET } from "./conductor-ring";
 import { MAGNET_YARD_EVENING_SET } from "./magnet-yard-evening";
 import { NEON_ROOF_SET } from "./neon-roof";
+import { RAIL_CLOSE_SET } from "./rail-close";
 import { RING_CLIMB_SET } from "./ring-climb";
 import { SWITCHYARD_SET } from "./switchyard";
 import { ARENA_SET } from "./arena";
@@ -24,6 +26,7 @@ import { MAP_NIGHT_SET } from "./map-night";
 import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { SQUARE_SET } from "./square";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
+import { TRAM_ROOF_SET } from "./tram-roof";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 import { YARD_GATE_SET } from "./yard-gate";
@@ -33,6 +36,9 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   COILWORKS_SET,
   COILWORKS_STREET_SET,
   COILWORKS_STOP_SET,
+  COILWORKS_THINGS_SET,
+  TRAM_ROOF_SET,
+  RAIL_CLOSE_SET,
   COILWORKS_FLOOR_SET,
   NEON_ROOF_SET,
   SWITCHYARD_SET,

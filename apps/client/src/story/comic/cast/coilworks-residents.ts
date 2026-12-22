@@ -9,4 +9,6 @@ export const COILWORKS_RESIDENTS = {
   rinse: villager("Auntie Rinse", "water", "pet-shellkin-lagoon"),
   spike: villager("DJ Spike", "electric", "pet-quillpup-dj"),
   amp: villager("Amp", "electric", "pet-quillpup-rockstar"),
+  ampere: villager("Old Ampere", "water", "pet-shellkin-abyssal"),
+  superpup: villager("Superpup", "electric", "pet-quillpup-super"),
 } satisfies Record<string, Guest>;

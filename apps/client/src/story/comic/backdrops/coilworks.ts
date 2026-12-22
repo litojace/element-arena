@@ -83,6 +83,29 @@ export const COILWORKS_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
+  /** On the tram's roof, by its trolley pole; its power comes on. */
+  "coilworks-tram-roof": {
+    layers: {
+      far: STORM,
+      mid: [
+        { picture: "coilworks-stop" },
+        { picture: "tram-roof" },
+        { picture: "tram-roof-power", at: 1200, over: 160 },
+      ],
+      near: [{ picture: "coilworks-rain" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** One rail from close by, nobody on it. */
+  "coilworks-rail-close": {
+    layers: {
+      far: [{ picture: "coilworks-sky-soft" }],
+      mid: [{ picture: "rail-close" }],
+    },
+    ground: "none",
+    light: "moon",
+  },
   /** The works floor: the band's eight chairs, one empty. */
   "coilworks-floor": {
     layers: { mid: [{ picture: "coilworks-floor" }] },
