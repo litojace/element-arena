@@ -203,6 +203,9 @@ cues: [
 ];
 ```
 
+A comic's recordings load when it opens, all its panels' cues name and no
+others (`comicRecordings`): nothing to list by hand.
+
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
