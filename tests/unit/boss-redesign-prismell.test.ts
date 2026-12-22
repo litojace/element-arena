@@ -1,0 +1,170 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  prismellPlacements,
+  prismellPose,
+  type PrismellCue,
+} from "../../apps/client/src/boss-prismell";
+import {
+  bossRedesignOf,
+  useBossRedesign,
+} from "../../apps/client/src/boss-redesign/registry";
+import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
+import {
+  AT_REST,
+  MOVES,
+} from "../../scripts/boss-redesign/page/prismell-moves";
+
+const STILL = { ...AT_REST, clock: 1 };
+/** Prismell as the redesign places it at a moment, its temper settled. */
+function frame(asked: Partial<PrismellCue>, facing = 1) {
+  const cue: PrismellCue = { ...STILL, lavish: true, ...asked },
+    pose = prismellPose(cue);
+  PRISMELL_A.build.temper?.settle(pose, cue);
+  return {
+    pose,
+    ...prismellPlacements(pose, facing, cue.phase, PRISMELL_A.build),
+  };
+}
+const pieces = ({ images }: ReturnType<typeof frame>) =>
+  images.map((p) => p.piece);
+const alphaOf = (piece: string, of: ReturnType<typeof frame>) =>
+  of.images.find((p) => p.piece === piece)?.alpha ?? 0;
+
+describe("Prismell's redesign", () => {
+  afterEach(() => useBossRedesign("prismatail", null));
+
+  it("is off until it is chosen", () => {
+    expect(bossRedesignOf("prismatail")).toBeUndefined();
+    useBossRedesign("prismatail", PRISMELL_A);
+    expect(bossRedesignOf("prismatail")).toBe(PRISMELL_A);
+  });
+
+  it("paints every piece it moves with", () => {
+    const painted = new Set(PRISMELL_A.pieces().map((p) => p.name)),
+      missing = new Set<string>();
+    for (const [name, move] of Object.entries(MOVES))
+      for (const phase of [1, 2, 3])
+        for (let facing = 0; facing < 8; facing++)
+          for (let t = 0; t < move.seconds; t += 0.17) {
+            const cue = { ...move.cue(t), clock: t, phase },
+              { images, glows } = frame(cue, facing);
+            for (const { piece } of [...images, ...glows])
+              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+          }
+    expect([...missing]).toEqual([]);
+  });
+
+  it("keeps its heart, shell and head where they are today", () => {
+    for (const exposed of [false, true])
+      for (let facing = 0; facing < 8; facing++) {
+        const today = prismellPlacements(
+            prismellPose({ ...STILL, exposed }),
+            facing,
+            1,
+          ),
+          now = frame({ exposed }, facing);
+        for (const at of ["heart", "shell", "shellTop", "head"] as const)
+          expect(
+            Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
+            `${at}, facing ${facing}`,
+          ).toBeLessThan(1);
+      }
+  });
+
+  it("goes gray under its own lit outline when its light goes", () => {
+    const out = frame({ dead: true, deadAge: 1.9 });
+    expect(alphaOf("shellD_1", out)).toBe(1);
+    expect(alphaOf("bodyD_1", out)).toBe(1);
+    expect(alphaOf("shell_1_calm", out)).toBeLessThan(0.01);
+    const box = (name: string) =>
+      PRISMELL_A.pieces().find((p) => p.name === name)!;
+    for (const [lit, dim] of [
+      ["shell_1_calm", "shellD_1"],
+      ["body_1", "bodyD_1"],
+    ])
+      expect([box(dim).box, box(dim).outline]).toEqual([
+        box(lit).box,
+        box(lit).outline,
+      ]);
+  });
+});
+
+describe("Prismell's tells", () => {
+  it("fills the shell with the striking slice's color in every chapter", () => {
+    for (const phase of [1, 2, 3]) {
+      const cue = { phase, windKind: "fan-display", windup: 1 },
+        out = frame({ ...cue, prismHot: 2 }),
+        veil = out.images.find((p) => p.piece === "clear_1");
+      expect(veil?.alpha).toBeCloseTo(0.85);
+      expect(veil?.tint).toBeDefined();
+      expect(veil?.tint).not.toBe(
+        frame({ ...cue, prismHot: 4 }).images.find((p) => p.piece === "clear_1")
+          ?.tint,
+      );
+      expect(pieces(out)).not.toContain("seams_1");
+    }
+    expect(pieces(frame({}))).not.toContain("clear_1");
+  });
+
+  it("lays its crest down while it glares, for the rays to show", () => {
+    const glaring = frame({ phase: 3, windKind: "glare", windup: 1 });
+    expect(alphaOf("crest_1", glaring)).toBeLessThan(0.3);
+    expect(alphaOf("crest_1", frame({ phase: 3 }))).toBe(1);
+  });
+});
+
+describe("Prismell's anger", () => {
+  it("is put out, then beside itself", () => {
+    const [calm, annoyed, furious] = [1, 2, 3].map((phase) => frame({ phase }));
+    expect(pieces(calm)).toEqual(
+      expect.arrayContaining(["eyes_1_idle", "mouth_1_smile", "shell_1_calm"]),
+    );
+    expect(pieces(calm)).not.toContain("seams_1");
+    expect(pieces(annoyed)).toEqual(
+      expect.arrayContaining(["eyes_1_annoyed", "mouth_1_pout", "seams_1"]),
+    );
+    expect(pieces(annoyed)).not.toContain("crest_1");
+    expect(pieces(furious)).toEqual(
+      expect.arrayContaining([
+        "eyes_1_furious",
+        "mouth_1_snarl",
+        "seams_1",
+        "crest_1",
+        "shell_1_blazing",
+      ]),
+    );
+    expect(pieces(furious)).not.toContain("shell_1_calm");
+  });
+
+  it("comes on as it roars, without a jump", () => {
+    const shown = (roarAge: number) =>
+      alphaOf("crest_1", frame({ phase: 3, roarAge }));
+    expect(shown(0)).toBe(0);
+    expect(shown(3)).toBe(1);
+    for (let t = 0; t < 1; t += 1 / 60)
+      expect(Math.abs(shown(t + 1 / 60) - shown(t))).toBeLessThan(0.1);
+  });
+
+  it("lets its seams swell and fade, under twice a second, and hold still under Reduce motion and on Low", () => {
+    const at = (clock: number, more: Partial<PrismellCue> = {}) =>
+      alphaOf("seams_1", frame({ phase: 3, clock, ...more }));
+    let peaks = 0;
+    for (let t = 0; t < 6; t += 1 / 60) {
+      const [a, b, c] = [at(t), at(t + 1 / 60), at(t + 2 / 60)];
+      expect(Math.abs(b - a)).toBeLessThan(0.1);
+      if (b > a && b >= c) peaks++;
+      for (const still of [{ reduced: true }, { lavish: false }])
+        expect(at(t, still)).toBeCloseTo(at(0, still));
+    }
+    expect(peaks / 6).toBeLessThan(2);
+  });
+
+  it("leaves an attack's own pose alone once it winds up", () => {
+    const cue = { phase: 3, windKind: "halo-crush", windup: 1 },
+      today = prismellPose({ ...STILL, ...cue }),
+      { pose } = frame(cue);
+    expect(pose.mouth).toBe(today.mouth);
+    for (const part of ["sy", "srot", "antL", "antR"] as const)
+      expect(pose[part]).toBeCloseTo(today[part]);
+  });
+});

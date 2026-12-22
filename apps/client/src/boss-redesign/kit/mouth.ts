@@ -12,6 +12,8 @@ export interface MouthColors {
   gleam: string;
   dark: string;
   cream: Ramp;
+  /** How thick its line is drawn: 1 for a big face. */
+  fine?: number;
 }
 /** The point `up` off the mouth's own line at u, -1..1 from end to end. */
 export type MouthOn = (u: number, up: number) => Placed;
@@ -59,9 +61,9 @@ export function drawMouth(
     // The lower lip catches the light under the line.
     line(
       ctx,
-      through(top.map((p) => ({ x: p.x, y: p.y + 2.6 }))),
+      through(top.map((p) => ({ x: p.x, y: p.y + 2.6 * (m.fine ?? 1) }))),
       alpha(m.gleam, 0.5),
-      2.2,
+      2.2 * (m.fine ?? 1),
     );
     pressed(ctx, top, m);
   }
@@ -88,7 +90,12 @@ function pressed(ctx: Ctx, at: Pt[], m: MouthColors) {
     const part = new Path2D();
     part.moveTo(at[i - 1].x, at[i - 1].y);
     part.lineTo(at[i].x, at[i].y);
-    line(ctx, part, m.mouth, 2 + 1.1 * Math.sin((i / at.length) * Math.PI));
+    line(
+      ctx,
+      part,
+      m.mouth,
+      (2 + 1.1 * Math.sin((i / at.length) * Math.PI)) * (m.fine ?? 1),
+    );
   }
 }
 function openMouth(
@@ -140,7 +147,7 @@ function openMouth(
     }
   });
   ctx.lineJoin = "round";
-  line(ctx, shape, m.mouth, 2.4);
+  line(ctx, shape, m.mouth, 2.4 * (m.fine ?? 1));
   line(
     ctx,
     through(low.map((p) => ({ x: p.x, y: p.y + 2.8 }))),

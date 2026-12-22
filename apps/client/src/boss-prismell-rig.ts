@@ -11,6 +11,15 @@ import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import {
+  keepPage,
+  pageTexture,
+  queuePage,
+  type DesignPage,
+} from "./boss-redesign/kit/page";
+import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { bossRedesignOf } from "./boss-redesign/registry";
+import { fxFor } from "./fx-engine";
+import {
   PRISMELL_SCALE,
   paintPrismellAtlas,
   prismellFacing,
@@ -49,11 +58,44 @@ const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const prewarmAtlas = (scene: Phaser.Scene) => {
   atlas(scene);
 };
+/** The design it is drawn in, if not today's (boss-redesign/). */
+const design = () => bossRedesignOf("prismatail");
+const designPage = (): DesignPage | undefined => {
+  const drawn = design();
+  return (
+    drawn && {
+      boss: "prismatail",
+      key: `${PRISMELL_ATLAS}-${drawn.name}`,
+      pieces: drawn.pieces,
+      picture: drawn.picture,
+    }
+  );
+};
+/** Ask the battle's loader for its page, if it ships as a picture. */
+export const queueAtlas = (scene: Phaser.Scene) => {
+  const page = designPage();
+  if (page) queuePage(scene, page);
+};
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = () =>
-  keepPrepainted("prismatail", paintPrismellAtlas);
-function atlas(scene: Phaser.Scene) {
-  if (scene.textures.exists(PRISMELL_ATLAS)) return PRISMELL_ATLAS;
+export const prepaintAtlas = () => {
+  const page = designPage();
+  if (page) keepPage(page);
+  else keepPrepainted("prismatail", paintPrismellAtlas);
+};
+interface Sheet {
+  key: string;
+  find(piece: string): Omit<PrismellFrame, "x" | "y"> | undefined;
+  /** Pieces in more than one cell (a redesign's page only). */
+  splits?: Splits;
+}
+const todays: Sheet = { key: PRISMELL_ATLAS, find: (name) => frames.get(name) };
+function atlas(scene: Phaser.Scene): Sheet {
+  const page = designPage();
+  if (page) {
+    const { frames: found, splits } = pageTexture(scene, page);
+    return { key: page.key, find: (name) => found[name], splits };
+  }
+  if (scene.textures.exists(PRISMELL_ATLAS)) return todays;
   const A = takePrepainted("prismatail", paintPrismellAtlas);
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, PRISMELL_ATLAS, A.canvas);
@@ -61,7 +103,7 @@ function atlas(scene: Phaser.Scene) {
     texture?.add(name, 0, f.x, f.y, f.w, f.h);
     frames.set(name, f);
   }
-  return PRISMELL_ATLAS;
+  return todays;
 }
 
 /**
@@ -76,7 +118,9 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   const facing = prismellFacing(o.angle, rig.facing);
   rig.facing = facing;
   const P = prismellPose(o);
-  const placed = prismellPlacements(P, facing, o.phase);
+  const build = design()?.build;
+  build?.temper?.settle(P, { ...o, lavish: fxFor(scene).lavish });
+  const placed = prismellPlacements(P, facing, o.phase, build);
   const sheet = atlas(scene);
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing);
@@ -94,16 +138,17 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
     list: typeof placed.images,
     layer: Phaser.GameObjects.Container,
   ) => {
-    for (const p of list) {
-      const f = frames.get(p.piece);
+    for (const p of withCells(list, sheet.splits)) {
+      const f = sheet.find(p.piece);
       if (!f) continue;
       let img = rig.images.get(p.key);
       if (!img) {
-        img = scene.add.image(0, 0, sheet, p.piece) as Sorted;
+        img = scene.add.image(0, 0, sheet.key, p.piece) as Sorted;
         img.setName(`prismell-${p.key}`);
         layer.add(img);
         rig.images.set(p.key, img);
-      } else if (img.frame.name !== p.piece) img.setTexture(sheet, p.piece);
+      } else if (img.texture.key !== sheet.key || img.frame.name !== p.piece)
+        img.setTexture(sheet.key, p.piece);
       seen.add(p.key);
       img.vz = z++;
       img

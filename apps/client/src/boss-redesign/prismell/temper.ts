@@ -1,0 +1,64 @@
+// Prismell's anger, chapter by chapter: pleased with itself, then put out,
+// its seams alight, then in a tantrum: its colors turn hot and its crystal
+// stands on end. Looks only: an attack's own pose takes over as it winds up.
+import type { PrismellCue, PrismellPose } from "../../boss-prismell";
+import { smooth } from "../kit/color";
+
+export interface PrismellTemper {
+  /** Brings a calm pose to the chapter's temper. */
+  settle(pose: PrismellPose, cue: PrismellCue): void;
+  /** How bright its seams burn, 0-1. */
+  seams(phase: number, pose: PrismellPose): number;
+}
+type Look = PrismellPose["look"];
+type Mouth = PrismellPose["mouth"];
+
+/** Its resting looks in each chapter, by the calm one they replace. */
+const LOOKS: Record<number, Partial<Record<Look, Look>>> = {
+  2: { idle: "annoyed" },
+  3: { idle: "furious", glare: "furious" },
+};
+const MOUTHS: Record<number, Partial<Record<Mouth, Mouth>>> = {
+  2: { smile: "pout" },
+  3: { smile: "snarl" },
+};
+/** Feelers laid back (radians), drawn up tall, the shell tipped at you, and how fast it quivers. */
+const POSTURE: Record<
+  number,
+  { feelers: number; tall: number; tip: number; quiver: number }
+> = {
+  2: { feelers: 0.24, tall: 0.015, tip: 0.03, quiver: 0.05 },
+  3: { feelers: 0.5, tall: 0.035, tip: 0.07, quiver: 0.11 },
+};
+const SEAMS: Record<number, { low: number; high: number; beat: number }> = {
+  2: { low: 0.34, high: 0.6, beat: 2 },
+  3: { low: 0.55, high: 0.95, beat: 4.6 },
+};
+
+export const TEMPER: PrismellTemper = {
+  settle(P, c) {
+    const phase = Math.round(c.phase),
+      at = POSTURE[phase];
+    if (!at || c.dead) return;
+    P.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);
+    P.look = LOOKS[phase]?.[P.look] ?? P.look;
+    P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
+    P.stir = !c.reduced && !!c.lavish;
+    if (c.stagger || c.exposed) return;
+    const rest =
+        (1 - smooth(0, 0.25, Math.max(c.windup, c.hurt))) *
+        smooth(0.5, 0.9, c.castAge) *
+        P.turned,
+      quiver = P.stir ? at.quiver * Math.sin(c.clock * 9) : 0;
+    P.antL += (at.feelers + quiver) * rest;
+    P.antR -= (at.feelers - quiver) * rest;
+    P.sy += at.tall * rest;
+    P.srot += at.tip * rest;
+  },
+  seams(phase, P) {
+    const at = SEAMS[phase];
+    if (!at) return 0;
+    const beat = P.stir ? 0.5 + 0.5 * Math.sin(P.t * at.beat) : 0.5;
+    return (at.low + (at.high - at.low) * beat) * (P.turned ?? 1);
+  },
+};

@@ -3,6 +3,7 @@
 // ids are the old names: packages/shared/src/raid-roster.ts).
 import type { CragmuffDesign } from "./cragmuff/design";
 import type { InkpurrDesign } from "./inkpurr/design";
+import type { PrismellDesign } from "./prismell/design";
 import type { SnoozakuDesign } from "./snoozaku/design";
 import type { TidelotlDesign } from "./tidelotl/design";
 
@@ -11,6 +12,7 @@ export interface BossDesigns {
   tidewyrm: TidelotlDesign;
   gloomshade: InkpurrDesign;
   somnara: SnoozakuDesign;
+  prismatail: PrismellDesign;
 }
 const active: Partial<BossDesigns> = {};
 

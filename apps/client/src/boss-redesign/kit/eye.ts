@@ -62,9 +62,11 @@ export interface Eye {
   /** Its long lashes (else the usual three), and how fine its lash line is. */
   lashes?: Lash[];
   fine?: number;
+  /** No lid round it: a bead set in smooth skin. */
+  bare?: boolean;
 }
 export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
-  const { at, w, h, out, iris, plump } = eye,
+  const { at, w, h, out, iris, plump, bare, fine = 1 } = eye,
     { lid, tilt, lower = 0, glance = 0, drop = 0, pupil = 1 } = look;
   /** The lids' heights at u, −1 the nose side, 1 the outer corner. */
   const upper = (u: number) =>
@@ -107,18 +109,20 @@ export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
       : top[i].y - h * (0.3 + 0.16 * (1 - u * u)) + Math.abs(u) ** 3 * h * 0.2,
   }));
   if (plump) plumpLid(ctx, fold, top, m);
-  line(
-    ctx,
-    through(fold.map((p) => ({ x: p.x, y: p.y - 1.8 }))),
-    tone(m.skin, plump ? 0.86 : 1, plump ? 0.5 : 0.75),
-    2.4,
-  );
-  line(
-    ctx,
-    through(fold),
-    tone(m.skin, 0.1, plump ? 0.6 : 0.85),
-    plump ? 1.2 : 1.7,
-  );
+  if (!bare) {
+    line(
+      ctx,
+      through(fold.map((p) => ({ x: p.x, y: p.y - 1.8 }))),
+      tone(m.skin, plump ? 0.86 : 1, plump ? 0.5 : 0.75),
+      2.4,
+    );
+    line(
+      ctx,
+      through(fold),
+      tone(m.skin, 0.1, plump ? 0.6 : 0.85),
+      plump ? 1.2 : 1.7,
+    );
+  }
   if (look.crease)
     // A pressed brow: the skin bunches over the eye's inner end.
     line(
@@ -129,7 +133,7 @@ export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
         { x: x(0.2), y: upper(0.1) - h * 0.72 },
       ]),
       tone(m.skin, 0.06, 0.85 * look.crease),
-      3.4,
+      3.4 * fine,
     );
 
   inside(ctx, shape, () => {
@@ -231,13 +235,14 @@ export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
     );
   });
   // A wet lower rim, the lash line, and two lashes at the corner.
-  line(
-    ctx,
-    through(low.map((p) => ({ x: p.x, y: p.y + 1.5 }))),
-    tone(m.skin, plump ? 0.8 : 1, plump ? 0.5 : 0.75),
-    1.7,
-  );
-  line(ctx, through(low), alpha(m.dark, 0.8), 1.4);
+  if (!bare)
+    line(
+      ctx,
+      through(low.map((p) => ({ x: p.x, y: p.y + 1.5 }))),
+      tone(m.skin, plump ? 0.8 : 1, plump ? 0.5 : 0.75),
+      1.7,
+    );
+  line(ctx, through(low), alpha(m.dark, 0.8), 1.4 * fine);
   lashes(ctx, top, eye, m);
   if (look.tear) {
     const t = { x: x(0.35), y: under(0.35) + 1 };
@@ -294,7 +299,11 @@ function lashes(
     );
   }
 }
-export function closedEye(ctx: Ctx, { at, w, h, out }: Eye, m: EyeColors) {
+export function closedEye(
+  ctx: Ctx,
+  { at, w, h, out, bare, fine = 1 }: Eye,
+  m: EyeColors,
+) {
   const steps = Array.from({ length: 13 }, (_, i) => -1 + i / 6),
     lid = steps.map((u) => ({
       x: at.x + u * w * out,
@@ -309,23 +318,29 @@ export function closedEye(ctx: Ctx, { at, w, h, out }: Eye, m: EyeColors) {
     tone(m.skin, 0.1, 0.35),
     tone(m.skin, 0.1, 0),
   );
-  line(
-    ctx,
-    through(lid.map((p) => ({ x: p.x, y: p.y - h * 0.62 }))),
-    tone(m.skin, 0.12, 0.6),
-    1.5,
-  );
+  if (!bare)
+    line(
+      ctx,
+      through(lid.map((p) => ({ x: p.x, y: p.y - h * 0.62 }))),
+      tone(m.skin, 0.12, 0.6),
+      1.5,
+    );
   line(
     ctx,
     through(lid.map((p) => ({ x: p.x, y: p.y + 2.4 }))),
     tone(m.skin, 1, 0.6),
-    1.8,
+    1.8 * fine,
   );
   for (let i = 1; i < lid.length; i++) {
     const part = new Path2D();
     part.moveTo(lid[i - 1].x, lid[i - 1].y);
     part.lineTo(lid[i].x, lid[i].y);
-    line(ctx, part, m.dark, 1.8 + 1.8 * Math.sin((i / lid.length) * Math.PI));
+    line(
+      ctx,
+      part,
+      m.dark,
+      fine * (1.8 + 1.8 * Math.sin((i / lid.length) * Math.PI)),
+    );
   }
   for (const [i, dx, dy] of [
     [12, 0.34, 0.22],
@@ -336,10 +351,14 @@ export function closedEye(ctx: Ctx, { at, w, h, out }: Eye, m: EyeColors) {
       ctx,
       through([lid[i], { x: lid[i].x + dx * w * out, y: lid[i].y + dy * h }]),
       m.dark,
-      1.9,
+      1.9 * fine,
     );
 }
-export function dizzyEye(ctx: Ctx, { at, w, h, out }: Eye, m: EyeColors) {
+export function dizzyEye(
+  ctx: Ctx,
+  { at, w, h, out, fine = 1 }: Eye,
+  m: EyeColors,
+) {
   wash(
     ctx,
     at.x,
@@ -357,5 +376,5 @@ export function dizzyEye(ctx: Ctx, { at, w, h, out }: Eye, m: EyeColors) {
       r = 0.08 + t * 0.7;
     return { x: at.x + Math.cos(a) * r * w, y: at.y + Math.sin(a) * r * h };
   });
-  line(ctx, through(coil), tone(m.iris, 0.28), 2.7);
+  line(ctx, through(coil), tone(m.iris, 0.28), 2.7 * fine);
 }

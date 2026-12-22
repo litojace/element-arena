@@ -4,7 +4,7 @@
 // slow to paint, so its page should ship as a picture (kit/shipped.ts).
 import { canvas2d } from "../../app/canvas2d";
 import { inside, type Ctx } from "./brush";
-import { clamp, rgb, type Ramp, type Rgb } from "./color";
+import { clamp, rgb, smooth, type Ramp, type Rgb } from "./color";
 import { outlineOf, type Mass } from "./mass";
 import { vec, unit, type Vec, type View } from "./view";
 
@@ -22,6 +22,8 @@ export type Material = (at: Skin) => Rgb;
 
 /** How closely the solid follows each mass where two meet (kit/mass.ts). */
 const TIGHT = 9;
+/** Its own edge fades out from the surface to this depth: about a pixel. */
+const EDGE = 0.72;
 
 /** How deep in the solid a point is (1 on its surface), and the way out. */
 export function depthAt(masses: Mass[], p: Vec): { depth: number; out: Vec } {
@@ -97,45 +99,53 @@ function surfaceOn(
     best.z = inner;
   }
   const p = rays.at(x, y, best.z);
-  return { p, n: depthAt(masses, p).out };
+  return { p, n: depthAt(masses, p).out, depth: found ? 1 : best.depth };
 }
 
-/** Paint the solid as a view shows it, inside its smooth outline. */
+/**
+ * Paint the solid as a view shows it, inside its smooth outline; or with its
+ * `own` edge, where many small masses (a ruffle) would leave gaps under that.
+ */
 export function paintSolid(
   ctx: Ctx,
   masses: Mass[],
   view: View,
   material: Material,
+  own = false,
 ) {
   const { a, e, f } = ctx.getTransform(),
     { width: w, height: h } = ctx.canvas;
   const art = document.createElement("canvas");
   art.width = w;
   art.height = h;
-  const own = canvas2d(art, "a boss's lit body"),
-    image = own.createImageData(w, h),
+  const lit = canvas2d(art, "a boss's lit body"),
+    image = lit.createImageData(w, h),
     shape = outlineOf(masses, view),
     rays = raysOf(view),
     far = clearOf(masses, view);
-  own.setTransform(1, 0, 0, 1, 0, 0);
+  lit.setTransform(1, 0, 0, 1, 0, 0);
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
       const x = (i + 0.5 - e) / a,
         y = (j + 0.5 - f) / a;
-      if (!near(own, shape, x, y, 2.5 / a)) continue;
-      const { p, n } = surfaceOn(masses, rays, far, x, y),
+      if (!near(lit, shape, x, y, 2.5 / a)) continue;
+      const { p, n, depth } = surfaceOn(masses, rays, far, x, y),
         color = material({ p, n, seen: view.turn(n), light: view.light(n) }),
         o = (j * w + i) * 4;
       image.data[o] = color[0];
       image.data[o + 1] = color[1];
       image.data[o + 2] = color[2];
-      image.data[o + 3] = 255;
+      image.data[o + 3] = own ? 255 * smooth(EDGE, 1, depth) : 255;
     }
-  own.putImageData(image, 0, 0);
-  inside(ctx, shape, () => {
+  lit.putImageData(image, 0, 0);
+  const lay = () => {
+    ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(art, 0, 0);
-  });
+    ctx.restore();
+  };
+  if (own) lay();
+  else inside(ctx, shape, lay);
 }
 /** In the shape, or within a hair of its edge (which is drawn half over). */
 const near = (ctx: Ctx, shape: Path2D, x: number, y: number, r: number) =>

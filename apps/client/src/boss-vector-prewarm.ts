@@ -29,6 +29,7 @@ import {
 } from "./boss-snoozaku-rig";
 import {
   prewarmAtlas as prismell,
+  queueAtlas as queuePrismell,
   prepaintAtlas as prepaintPrismell,
 } from "./boss-prismell-rig";
 import { prewarmAtriumAtlas } from "./raid-prismatail-atrium-rig";
@@ -96,6 +97,7 @@ export function queueBossPage(
     queueTidelotl(scene, variant === "ascendant" ? "ascendant" : "raid");
   if (boss === "gloomshade") queueInkpurr(scene);
   if (boss === "somnara") queueSnoozaku(scene);
+  if (boss === "prismatail") queuePrismell(scene);
 }
 
 /**
