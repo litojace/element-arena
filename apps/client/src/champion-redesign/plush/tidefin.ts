@@ -293,8 +293,8 @@ export const tidefinPolished: Redesign = {
   propArm: { front: 0.15, side: 0, swing: 0.5, sideRange: [0.4, 0.12] },
   // Leaning back over the tail, as its own does.
   sideBlade: { hilt: [114, 151], tip: [144, 116] },
-  // Between the low gill and the tail's fin, clear of both.
-  rearPole: [20, 128],
+  // Under the low gill; from behind, between it and the tail's fin.
+  poleTop: { down: [174, 137], up: [20, 128] },
   pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),

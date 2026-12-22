@@ -31,7 +31,7 @@ const rows = [...FIGHTS, SKINNED]
       .map(
         (id, i) =>
           CHARACTERS[id].name +
-          (fight.skin && !i ? ` (${skinName(fight.skin)})` : ""),
+          (fight.skins?.ids[i] ? ` (${skinName(fight.skins.ids[i])})` : ""),
       )
       .join(", ");
     return `<h2>${COURTS[fight.court as keyof typeof COURTS]}, ${fight.mode === "duel" ? "a duel" : "2v2"}: ${who}</h2>${(

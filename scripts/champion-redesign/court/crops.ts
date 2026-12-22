@@ -2,9 +2,11 @@
 // measures the game's own, so a fight's cost compares like with like. Measured
 // anew for each run: a stored table would cut a drawing that changed since.
 import type { Browser } from "@playwright/test";
-import type { CharacterId } from "@arena/shared";
 import type { RedesignCrops } from "../../../tests/visual/harness/redesign";
-import { lookDrawings } from "../../../apps/client/src/animation/rig-drawings";
+import {
+  lookDrawings,
+  type RigLook,
+} from "../../../apps/client/src/animation/rig-drawings";
 import { POLISHED } from "../../../apps/client/src/champion-redesign/plush/index";
 import {
   raisedDrawingsOf,
@@ -19,40 +21,38 @@ import {
   MEASURE_VIEWBOX,
 } from "../../rig-bounds/extent";
 
-/** Every drawing of the champion's own look, raised arms with the resting. */
-function drawingsOf(id: CharacterId) {
+/** Every drawing of a champion's look, raised arms with the resting. */
+function drawingsOf({ key, id, look }: RigLook) {
   useRedesign(id, POLISHED[id]!);
-  const drawn = lookDrawings({ key: id, id, look: null }).map(
-    ({ dir, part, draw }) => {
-      const svgs = draw.map((d) => d(MEASURE_VIEWBOX));
-      if (raisedDrawingsOf(id, dir).includes(part as "armL" | "armR"))
-        svgs.push(
-          creatureSvgRenderer(
-            id,
-            dir,
-            "normal",
-            null,
-            false,
-            "raised",
-          )(part, MEASURE_VIEWBOX),
-        );
-      return { dir, part, svgs };
-    },
-  );
+  const drawn = lookDrawings({ key, id, look }).map(({ dir, part, draw }) => {
+    const svgs = draw.map((d) => d(MEASURE_VIEWBOX));
+    if (raisedDrawingsOf(id, dir).includes(part as "armL" | "armR"))
+      svgs.push(
+        creatureSvgRenderer(
+          id,
+          dir,
+          "normal",
+          look,
+          false,
+          "raised",
+        )(part, MEASURE_VIEWBOX),
+      );
+    return { dir, part, svgs };
+  });
   useRedesign(id, null);
   return drawn;
 }
 
-export async function measureCrops(browser: Browser, ids: CharacterId[]) {
+export async function measureCrops(browser: Browser, looks: RigLook[]) {
   const page = await browser.newPage();
   // extentOf runs in the page: give it what its module defines.
   await page.evaluate(
     `window.__name = (f) => f; var [VX, VY, VW, VH] = ${JSON.stringify(MEASURE_BOX)}; var MEASURE_VIEWBOX = "${MEASURE_VIEWBOX}"; var canvas; window.extentOf = ${extentOf}`,
   );
   const crops: RedesignCrops = {};
-  for (const id of ids) {
+  for (const look of looks) {
     const own: Crops = {};
-    for (const { dir, part, svgs } of drawingsOf(id))
+    for (const { dir, part, svgs } of drawingsOf(look))
       (own[dir] ??= {})[part] = await page.evaluate(
         async ({ svgs, alpha, margin }) => {
           const extents = await Promise.all(
@@ -73,7 +73,7 @@ export async function measureCrops(browser: Browser, ids: CharacterId[]) {
         },
         { svgs, alpha: ALPHA, margin: MARGIN },
       );
-    crops[id] = own;
+    crops[look.key] = own;
   }
   await page.close();
   return crops;

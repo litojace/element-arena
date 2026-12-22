@@ -114,7 +114,7 @@ function box(
 ) {
   const key = id + skinSuffix(id, look);
   let drawn = redesignOf(id)
-    ? redesignBox(id, dir, part, !!look)
+    ? redesignBox(key, dir, part)
     : measuredBox(key, dir, part);
   if (drawn === undefined) {
     if (!unmeasured.has(key)) {

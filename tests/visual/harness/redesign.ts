@@ -14,8 +14,8 @@ import {
 const CASTS = { sketch: REDESIGNS, polished: POLISHED };
 export type RedesignCast = keyof typeof CASTS;
 
-/** Their own looks' measured crops, by champion. */
-export type RedesignCrops = Partial<Record<CharacterId, Crops>>;
+/** Measured crops, by the key of the look (`id`, or with its skin and stage). */
+export type RedesignCrops = Record<string, Crops>;
 
 const { __redesign: asked, __redesignCrops: crops } = window as {
   __redesign?: RedesignCast;
@@ -24,5 +24,5 @@ const { __redesign: asked, __redesignCrops: crops } = window as {
 if (asked)
   for (const [id, design] of Object.entries(CASTS[asked]))
     useRedesign(id as CharacterId, design);
-for (const [id, boxes] of Object.entries(crops ?? {}))
-  useRedesignCrops(id as CharacterId, boxes);
+for (const [look, boxes] of Object.entries(crops ?? {}))
+  useRedesignCrops(look, boxes);

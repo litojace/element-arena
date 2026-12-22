@@ -3,6 +3,7 @@
 // SVG behind them.
 //   npx tsx scripts/champion-redesign/cost.ts [champion...]
 // COST_PARTS=1 also prints which parts take the area.
+// COST_SKIN=goldmend measures them in that skin, at its last stage.
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { partsFor } from "../../apps/client/src/animation/assets";
@@ -17,16 +18,19 @@ import { candidates } from "./candidates";
 
 const [X, Y, W, H] = [-20, -40, 240, 250];
 const DIRS: Facing[] = ["down", "left", "right", "up"];
+const SKIN = process.env.COST_SKIN;
+const lookOf = (id: CharacterId) =>
+  SKIN ? { skin: `${id}-${SKIN}`, stage: 3 } : null;
 
 function drawings(id: CharacterId, design: Redesign | null) {
   useRedesign(id, design);
   const drawn = DIRS.flatMap((dir) => {
-    const render = creatureSvgRenderer(id, dir, "normal", null);
+    const render = creatureSvgRenderer(id, dir, "normal", lookOf(id));
     const raised = creatureSvgRenderer(
       id,
       dir,
       "normal",
-      null,
+      lookOf(id),
       false,
       "raised",
     );

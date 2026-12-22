@@ -108,8 +108,8 @@ export interface Redesign {
     hilt: readonly [number, number];
     tip: readonly [number, number];
   };
-  /** Seen from behind, where what it holds on a stick shows past its body. */
-  rearPole?: readonly [number, number];
+  /** Where the top of what it holds on a stick shows clear of its own parts. */
+  poleTop?: Partial<Record<RedesignView, readonly [number, number]>>;
   /**
    * Where the skins' cuffs or small held things go, in the finished picture's
    * units: the right arm's, which the left one mirrors.
@@ -165,19 +165,18 @@ const REDESIGN_BOX: Box = [-14, -30, 228, 236];
 export type Crops = Partial<
   Record<Facing, Partial<Record<CreaturePart, Box | null>>>
 >;
-const measured = new Map<CharacterId, Crops>();
-/** Crop a redesigned champion's own look to these measured boxes. */
-export function useRedesignCrops(id: CharacterId, crops: Crops) {
-  measured.set(id, crops);
+const measured = new Map<string, Crops>();
+/** Crop a redesigned champion's look (its key: animation/rig-drawings.ts) to these measured boxes. */
+export function useRedesignCrops(look: string, crops: Crops) {
+  measured.set(look, crops);
 }
-/** A redesigned champion's crop for a part (`skinned`: a skin's was not measured). */
+/** A redesigned champion's crop for a part, in the look with that key. */
 export function redesignBox(
-  id: CharacterId,
+  look: string,
   dir: Facing,
   part: CreaturePart,
-  skinned: boolean,
 ): Box | null {
-  const own = skinned ? undefined : measured.get(id)?.[dir]?.[part];
+  const own = measured.get(look)?.[dir]?.[part];
   return own === undefined ? REDESIGN_BOX : own;
 }
 

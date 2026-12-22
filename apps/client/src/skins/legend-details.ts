@@ -159,7 +159,8 @@ export function poleInHand(
   const own = (x: number) => (k.back ? 200 - x : x);
   const { paw } = TIDEFIN_HELD[view];
   const top =
-    (k.back && redesignOf("tidefin")?.rearPole) || TIDEFIN_HELD[view].top;
+    (view !== "right" && redesignOf("tidefin")?.poleTop?.[view]) ||
+    TIDEFIN_HELD[view].top;
   const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
   // The stick runs on through the fist a little, so its butt shows below.
   const len = Math.hypot(gx - x, gy - y);

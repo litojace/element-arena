@@ -66,14 +66,18 @@ describe("a redesigned champion in a costume", () => {
     expect([right.hx, right.tx]).toEqual([200 - left.hx, 200 - left.tx]);
   });
 
-  it("holds a toy on a stick out past Tidefin's tail from behind", () => {
+  it("holds a toy on a stick clear of Tidefin's gills and tail", () => {
     useRedesign("tidefin", POLISHED.tidefin!);
-    const [x] = POLISHED.tidefin!.rearPole!;
-    const arm = creatureSvgRenderer("tidefin", "up", "normal", {
-      skin: "tidefin-wa-no-kokoro",
-    })("armR");
-    // The arm is drawn mirrored from behind: its own x is 200 - x.
-    expect(arm).toMatch(new RegExp(`L${200 - x} \\d`));
+    for (const dir of ["down", "up"] as const) {
+      const [x] = POLISHED.tidefin!.poleTop![dir]!;
+      const arm = creatureSvgRenderer("tidefin", dir, "normal", {
+        skin: "tidefin-wa-no-kokoro",
+      })("armR");
+      // The arm is drawn mirrored from behind: its own x is 200 - x.
+      expect(arm, dir).toMatch(
+        new RegExp(`L${dir === "up" ? 200 - x : x} \\d`),
+      );
+    }
   });
 
   it("sews sleeves on every arm a costume dresses, whatever its shape", () => {

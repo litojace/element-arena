@@ -1,12 +1,14 @@
 // The fights the redesign is judged in: who meets whom, on which court.
 import type { CharacterId } from "@arena/shared";
+import { skinSuffix } from "../../../apps/client/src/animation/assets";
+import type { RigLook } from "../../../apps/client/src/animation/rig-drawings";
 
 export interface Fight {
   mode: "duel" | "teams";
   court: string;
   cast: CharacterId[];
-  /** What the first of them, who wins, wears: a skin at its last stage. */
-  skin?: string;
+  /** What they wear, in the cast's order (the first wins), at its last stage. */
+  skins?: { name: string; ids: string[] };
 }
 /** A pale court and a dark one. */
 export const COURTS = {
@@ -27,14 +29,25 @@ export const FIGHTS: Fight[] = Object.keys(COURTS).flatMap((court) =>
 );
 /**
  * A winner whose skin wears something on the arm: that arm keeps its resting
- * drawing when it is raised, so it is looked at apart. Its cost is not
- * measured: a skin's drawings have no close crops.
+ * drawing when it is raised, so it is looked at apart.
  */
 export const SKINNED: Fight = {
   ...FIGHTS[0],
-  skin: "pyranda-wa-no-kokoro",
+  skins: { name: "skinned", ids: ["pyranda-wa-no-kokoro"] },
 };
-export const nameOf = ({ mode, court, skin }: Fight) =>
-  [court, mode, ...(skin ? ["skinned"] : [])].join("-");
+/** The same fights with everyone in Goldmend, the skin that draws the most. */
+export const GOLDMEND: Fight[] = FIGHTS.map((fight) => ({
+  ...fight,
+  skins: { name: "goldmend", ids: fight.cast.map((id) => `${id}-goldmend`) },
+}));
+/** What each fighter of a fight wears. */
+export const looksOf = ({ cast, skins }: Fight): RigLook[] =>
+  cast.map((id, i) => {
+    const skin = skins?.ids[i],
+      look = skin ? { skin, stage: 3 } : null;
+    return { key: id + skinSuffix(id, look), id, look };
+  });
+export const nameOf = ({ mode, court, skins }: Fight) =>
+  [court, mode, ...(skins ? [skins.name] : [])].join("-");
 /** The two casts, by the name their pictures and numbers carry. */
 export const VERSIONS = { today: null, new: "polished" } as const;

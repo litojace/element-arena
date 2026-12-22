@@ -70,14 +70,16 @@ export async function withFight(
 }
 
 /** In the page: everyone circles their own spot, aims at a rival and casts. */
-async function startFight({ mode, court, cast, skin }: Fight) {
+async function startFight({ mode, court, cast, skins }: Fight) {
   const w = window as any;
   const m = await import("/rooms.ts" as string);
   const a = new m.Arena("PVP123", mode);
   // Carry on the event numbering: the client skips events it has passed.
   a.serial = w.__arena?.serial ?? 0;
   cast.forEach((id, i) => a.add(i ? `p${i}` : "me", `Player ${i + 1}`, id));
-  if (skin) a.players[0].championLooks = { [cast[0]]: { skin, stage: 3 } };
+  skins?.ids.forEach((skin, i) => {
+    a.players[i].championLooks = { [cast[i]]: { skin, stage: 3 } };
+  });
   a.fixedCourt = court;
   a.start();
   a.phase = "playing";
