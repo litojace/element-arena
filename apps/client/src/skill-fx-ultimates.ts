@@ -212,87 +212,6 @@ const cage: CastFn = (scene, a, x, y, _angle, color) => {
 };
 
 // ───────────── Mystowl · Mind Maze: the great eye, weightless debris ─────────────
-const thought: ZoneFn = (g, z, progress, now) => {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    c = z.color,
-    strikeAt = (a.tickDelay ?? 0.35) / a.duration,
-    ex = z.x,
-    ey = z.y - 170;
-  if (progress < strikeAt) {
-    // A great eye opens, its pupil narrowing onto the target.
-    const k = progress / strikeAt,
-      open = ease(Math.min(1, k * 1.5)),
-      w = 120,
-      h = 54 * open;
-    fx.glow(ex, ey, 140, c, 0.25 + 0.35 * open);
-    const lid = (dir: number) =>
-      Array.from({ length: 13 }, (_, i) => {
-        const t = i / 12 - 0.5;
-        return { x: ex + t * w * 2, y: ey + dir * Math.cos(t * Math.PI) * h };
-      });
-    const shape = [...lid(-1), ...lid(1).reverse()];
-    fx.solid.fillStyle(0x2a1446, 0.55).fillPoints(shape, true);
-    fx.solid.fillStyle(0xfdf5ff, 0.95).fillPoints(shape, true);
-    const iris = h * 0.9;
-    if (iris > 2) {
-      fx.solid.fillStyle(c, 1).fillCircle(ex, ey, iris);
-      fx.solid
-        .fillStyle(0x1b0d30, 1)
-        .fillEllipse(ex, ey, iris * (0.5 - k * 0.32), iris * 1.4);
-      fx.solid
-        .fillStyle(WHITE, 0.9)
-        .fillCircle(ex - iris * 0.35, ey - iris * 0.35, iris * 0.18);
-    }
-    fx.solid.lineStyle(4, 0x2a1446, 0.9).strokePoints(shape, true);
-    // A thin line of sight from eye to target.
-    fx.g.lineStyle(2, c, 0.25 + 0.5 * k).lineBetween(ex, ey + h, z.x, z.y - 20);
-    return;
-  }
-  const k = (progress - strikeAt) / (1 - strikeAt);
-  fx.trail(`ult-ts${z.id}`, 999, () => {
-    fx.ultimate(c, 850);
-    // Debris lifts off weightlessly, hangs, then drifts back down.
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 4,
-      count: 26,
-      kind: "debris",
-      color: [0x8a7f74, 0x6d6460, 0x9c9389],
-      speed: [20, z.radius * 1.2],
-      up: [120, 220],
-      life: [1.2, 1.8],
-      size: [2.5, 5],
-      grav: 140,
-      drag: 2.2,
-      bounce: 0.2,
-    });
-    fx.shake(240, 0.008);
-  });
-  // The eye snaps shut as the blow lands.
-  if (k < 0.25) {
-    const b = 1 - k / 0.25;
-    fx.solid
-      .lineStyle(5, 0x2a1446, 0.9 * b)
-      .lineBetween(ex - 120, ey, ex + 120, ey);
-    fx.glow(ex, ey, 120, c, 0.6 * b);
-    fx.glow((ex + z.x) / 2, (ey + z.y) / 2, 60, WHITE, 0.6 * b, false, 3);
-  }
-  // Glowing fissures in the floor.
-  fx.floor.lineStyle(3, c, 0.7 * (1 - k));
-  for (let i = 0; i < 8; i++) {
-    const ang = (i * TAU) / 8 + hash(z.id + i) * 0.4,
-      len = z.radius * (0.6 + hash(i) * 0.4) * ease(Math.min(1, k * 3));
-    fx.floor.lineBetween(
-      z.x,
-      z.y,
-      z.x + Math.cos(ang) * len,
-      z.y + Math.sin(ang) * len * SQ,
-    );
-  }
-  void now;
-};
 
 // ───────────── Second pass: the physical side of every older ultimate ─────────────
 // Each set piece above gets what it would really throw about: debris that
@@ -627,7 +546,6 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
     projectile = { ...kit.projectile };
   cast["crystal-cage"] = then(kit.cast["crystal-cage"], cage);
   zone["sunfire-pillar"] = then(kit.zone["sunfire-pillar"], sunfire);
-  zone["mind-maze"] = then(kit.zone["mind-maze"], thought);
   // The physical side of every older ultimate.
   zone.electromagnet = then(zone.electromagnet, electromagnetPhysics);
   zone.whiteout = then(zone.whiteout, whiteoutPhysics);
