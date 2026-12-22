@@ -159,6 +159,7 @@ describe("the sheets", () => {
         block: 3,
         cluster: 3,
         meteor: 6,
+        fire: 3,
         geode: 2,
       },
       tidewyrm: {

@@ -87,7 +87,7 @@ export function drawDebris(stage: Stage, hit: Landing<Fallen>) {
   drawRim(stage, x, y, radius, age, 16);
   // It rocks once on its corner, and is dull and still.
   const rock = Math.sin(age * 22) * 0.09 * smooth((0.35 - age) / 0.35);
-  stage.put(`block-${cast.id % 3}`, x, y + 6, 0, {
+  stage.put(`block-${cast.id % 3}`, x, y - 14, 0, {
     scale: size,
     turn: rock,
     tall: 1 - 0.55 * (1 - fade),

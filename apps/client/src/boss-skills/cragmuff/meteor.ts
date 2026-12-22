@@ -48,21 +48,12 @@ export function meteorWarning(stage: Stage, w: RaidWarning) {
   );
   // Fire drawn out behind it as it drops.
   if (fall > 0)
-    for (const [wide, long, color, alpha] of [
-      [40, 170, 0xe2571c, 0.5],
-      [27, 125, 0xff9a2e, 0.7],
-      [13, 80, 0xffe6a0, 0.85],
-    ])
-      fx.solid.fillStyle(color, alpha * near).fillPoints(
-        [
-          { x: w.x - wide, y: w.y - up - 6 },
-          { x: w.x - wide * 0.5, y: w.y - up - long * near * 0.55 },
-          { x: w.x + 5, y: w.y - up - long * near },
-          { x: w.x + wide * 0.6, y: w.y - up - long * near * 0.5 },
-          { x: w.x + wide, y: w.y - up - 6 },
-        ],
-        true,
-      );
+    stage.put(`fire-${Math.floor(stage.time * 14) % 3}`, w.x, w.y, up, {
+      scale: 0.86,
+      tall: mix(0.5, 1.1, near),
+      alpha: smooth(fall / 0.25),
+      under: true,
+    });
   stage.put(`meteor-${Math.floor(stage.time * 7 + w.id) % 6}`, w.x, w.y, up, {
     scale: 0.92 * (0.4 + 0.6 * formed),
     alpha: formed,

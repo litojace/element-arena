@@ -21,6 +21,8 @@ export interface Put {
    * the boss included.
    */
   depth?: number;
+  /** Just under what else stands at the same place. */
+  under?: boolean;
 }
 /** Over the painted court, under every mark on the floor (fx.floorSolid). */
 export const LYING = 0.27;
@@ -108,7 +110,7 @@ export class Stage {
       p = this.at.transformPoint(x, y - up) as { x: number; y: number },
       scale = (o.scale ?? 1) / density,
       tall = scale * (o.tall ?? 1);
-    const stands = this.fx.standDepth(y),
+    const stands = this.fx.standDepth(y) - (o.under ? TICK : 0),
       depth =
         o.depth ??
         (y < this.boss.y
