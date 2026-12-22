@@ -21,6 +21,7 @@
  */
 import { PROMENADE_BOXES } from "../promenade-places";
 import { FRAME } from "../vale-frame";
+import { cropped } from "./crop";
 import { paintLamplight, paintMoonlit } from "./night";
 import { closeLamp, lampGlow, photoSpot } from "./promenade-close";
 import { doorstep } from "./promenade-doorstep";
@@ -54,13 +55,13 @@ export const PROMENADE_SET = {
     "promenade-wide": whole(promenadeWide),
     "promenade-dusk-far": { ...whole(duskFar), opaque: true },
     "promenade-dusk": whole((c) => paintMoonlit(c, duskScene("out"))),
-    "promenade-dusk-near": whole((c) => {
+    "promenade-dusk-near": cropped(PROMENADE_BOXES.duskNear, (c) => {
       paintLamplight(c, duskScene("near"), "near");
     }),
-    "promenade-dusk-middle": whole((c) => {
+    "promenade-dusk-middle": cropped(PROMENADE_BOXES.duskMiddle, (c) => {
       paintLamplight(c, duskScene("middle"), "middle");
     }),
-    "promenade-dusk-last": whole((c) => {
+    "promenade-dusk-last": cropped(PROMENADE_BOXES.duskLast, (c) => {
       paintLamplight(c, duskScene("last"), "last");
     }),
     "promenade-arch": inBox(PROMENADE_BOXES.arch, archAndStall),

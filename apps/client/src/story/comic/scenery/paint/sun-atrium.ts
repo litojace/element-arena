@@ -12,6 +12,7 @@
  */
 import { ATRIUM_BOXES } from "../sun-atrium-places";
 import { FRAME } from "../vale-frame";
+import { cropped } from "./crop";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import {
   atriumGlare,
@@ -29,7 +30,7 @@ export const SUN_ATRIUM_SET = {
   pictures: {
     "sun-atrium": { ...whole, opaque: true, paint: atriumHall },
     "sun-atrium-glare": { ...light, paint: atriumGlare },
-    "sun-atrium-gray": { ...whole, paint: grayRainbow },
+    "sun-atrium-gray": cropped(ATRIUM_BOXES.gray, grayRainbow),
     "sun-atrium-gray-air": { ...light, paint: grayRainbowAir },
     "sun-atrium-door": {
       w: ATRIUM_BOXES.door.w,

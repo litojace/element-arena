@@ -80,9 +80,21 @@ export const PROMENADE_BACKDROPS = {
       far: [{ picture: "promenade-dusk-far" }],
       mid: [
         { picture: "promenade-dusk" },
-        { picture: "promenade-dusk-near", at: 4400 },
-        { picture: "promenade-dusk-middle", at: 5100 },
-        { picture: "promenade-dusk-last", at: 5800 },
+        {
+          picture: "promenade-dusk-near",
+          at: 4400,
+          box: PROMENADE_BOXES.duskNear,
+        },
+        {
+          picture: "promenade-dusk-middle",
+          at: 5100,
+          box: PROMENADE_BOXES.duskMiddle,
+        },
+        {
+          picture: "promenade-dusk-last",
+          at: 5800,
+          box: PROMENADE_BOXES.duskLast,
+        },
       ],
     },
     ground: "painted",

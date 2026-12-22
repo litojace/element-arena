@@ -14,6 +14,10 @@ export const PROMENADE_BOXES = {
   lampGlow: { x: 1760, y: 0, w: 600, h: 480 },
   /** The photo spot's gilt frame, round the far doors. */
   photo: { x: 1550, y: 260, w: 860, h: 560 },
+  /** What each group of the dusk's lamps lights as it catches, near to far. */
+  duskNear: { x: 150, y: 0, w: 3260, h: 770 },
+  duskMiddle: { x: 850, y: 180, w: 1775, h: 475 },
+  duskLast: { x: 40, y: 340, w: 2160, h: 240 },
   /** One small light over the peaks. */
   highLight: { x: 2190, y: 74, w: 180, h: 180 },
 } as const satisfies Record<string, SceneBox>;

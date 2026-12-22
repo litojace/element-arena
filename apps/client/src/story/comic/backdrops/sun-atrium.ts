@@ -23,7 +23,10 @@ export const SUN_ATRIUM_BACKDROPS = {
   /** The gray rainbow spreads over the floor. */
   "sun-atrium-gray": {
     layers: {
-      mid: [HALL, { picture: "sun-atrium-gray", at: 900 }],
+      mid: [
+        HALL,
+        { picture: "sun-atrium-gray", at: 900, box: ATRIUM_BOXES.gray },
+      ],
       near: [{ picture: "sun-atrium-gray-air", at: 1300 }],
     },
     ground: "painted",
