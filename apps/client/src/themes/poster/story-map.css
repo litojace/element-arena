@@ -556,6 +556,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+:root[data-ui="poster"] .wm-book-col {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
 :root[data-ui="poster"] .wm-page-block {
   display: flex;
   flex-direction: column;

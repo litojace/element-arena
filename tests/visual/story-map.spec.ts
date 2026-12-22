@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { buildStoryState } from "../../packages/shared/src/story/progress";
+import {
+  buildStoryState,
+  NO_STORY_PROGRESS,
+  progressWith,
+} from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import {
@@ -40,7 +44,10 @@ const SIZES: Size[] = [
   { name: "1440x900", width: 1440, height: 900, phone: false },
 ];
 
-/** A player part way through chapter 1: three stages won, one with every star. */
+/**
+ * A player part way through chapter 1: three stages won, one with every
+ * star. In the Notebook (FRIENDS below), every state of a friendship.
+ */
 const STATE = buildStoryState(
   {
     stages: [
@@ -55,14 +62,44 @@ const STATE = buildStoryState(
   STORY_CHAPTERS,
 );
 
-async function start(page: Page, size: Size, lang = "en") {
+/**
+ * Chapter 1 won once, its Keeper as Wombolder: a friendship with all three
+ * hearts (Wombolder), one with the Keeper still to beat as it (Terradon),
+ * and one that goes on in a later chapter (Pangrove).
+ */
+const FRIENDS = buildStoryState(
+  ["c1-s2", "c1-t4", "c1-t5", "c1-t8", "c1-t8"].reduce(
+    (p, stageId, i) =>
+      progressWith(p, {
+        stageId,
+        stars: 1,
+        champion: i === 3 ? "wombolder" : "pangrove",
+      }),
+    NO_STORY_PROGRESS,
+  ),
+  [{ chapter: "c1", released: true }],
+  STORY_CONTENT,
+  STORY_CHAPTERS,
+);
+
+/** The Notebook's friends as they read: name, hearts won, the next deed. */
+const friendsShown = (page: Page) =>
+  page.locator(".wm-friends li").evaluateAll((rows) =>
+    rows.map((r) => ({
+      name: r.querySelector(".friend-name")!.textContent,
+      won: r.querySelectorAll(".friend-heart.is-won").length,
+      next: r.querySelector(".friend-next")!.textContent,
+    })),
+  );
+
+async function start(page: Page, size: Size, lang = "en", state = STATE) {
   await skipTour(page);
   await page.addInitScript(
     ({ state, lang }) => {
       (window as any).__story = state;
       localStorage.setItem("ea-locale", lang);
     },
-    { state: STATE, lang },
+    { state, lang },
   );
   const errors = await openHub(page);
   if (size.inset) await setInsets(page, size.inset);
@@ -90,7 +127,7 @@ function shapeProblems(page: Page) {
         out.push(`${b.className || b.dataset.wmTab}: ${r.width}×${r.height}`);
     }
     for (const e of screen.querySelectorAll<HTMLElement>(
-      ".wm-name, .wm-card-title, .wm-kick, .ui-btn span, .wm-mark",
+      ".wm-name, .wm-card-title, .wm-kick, .ui-btn span, .wm-mark, .friend-name, .friend-next, .friend-pays",
     ))
       if (e.scrollWidth > e.clientWidth + 1)
         out.push(`spills: ${e.textContent}`);
@@ -236,6 +273,11 @@ for (const size of SIZES)
       }
       await settle(page);
       await snap(page, info, `story-notebook-${size.name}`);
+      expect(await friendsShown(page)).toEqual([
+        { name: "Wombolder", won: 0, next: "Clear Side stage 1" },
+        { name: "Terradon", won: 0, next: "Clear Stage 4" },
+        { name: "Pangrove", won: 0, next: "Clear Stage 5" },
+      ]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
@@ -286,6 +328,52 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       await expectMarksWhole(page, `story-notebook-${lang}`);
       expect(errors).toEqual([]);
     });
+  });
+
+// The Notebook's friendships once hearts are won: read to the foot of the
+// page, where a small phone has to scroll to.
+for (const size of SIZES)
+  test.describe(`the Notebook's friendships at ${size.name}`, () => {
+    test.use({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    for (const lang of size === SIZES[0] ? ["en", "vi", "es"] : ["en"])
+      test(`the hearts and the next deed (${lang})`, async ({ page }, info) => {
+        const errors = await start(page, size, lang, FRIENDS);
+        await openMap(page);
+        await page.click("[data-wm-tab='notebook']");
+        await settle(page);
+        const shown = await friendsShown(page);
+        expect(shown.map((f) => [f.name, f.won])).toEqual([
+          ["Wombolder", 3],
+          ["Terradon", 2],
+          ["Pangrove", 2],
+        ]);
+        if (lang === "en")
+          expect(shown.map((f) => f.next)).toEqual([
+            "Besties. It's official.",
+            "Beat any Keeper as Terradon",
+            "More in a later chapter",
+          ]);
+        // The hearts line up at one right edge.
+        const ends = await page
+          .locator(".wm-friends .friend-hearts")
+          .evaluateAll((hs) =>
+            hs.map((h) => Math.round(h.getBoundingClientRect().right)),
+          );
+        expect(new Set(ends).size).toBe(1);
+        await snap(page, info, `story-friends-${lang}-${size.name}`);
+        await page.locator(".friend-pays").scrollIntoViewIfNeeded();
+        await snap(page, info, `story-friends-foot-${lang}-${size.name}`);
+        expect(await shapeProblems(page)).toEqual([]);
+        expect(
+          await layoutProblems(page, { inset: size.inset, phone: size.phone }),
+        ).toEqual([]);
+        await expectMarksWhole(page, `story-friends-${lang}`);
+        expect(errors).toEqual([]);
+      });
   });
 
 // The Plaza's south gate is the Trailhead while story screens are allowed:

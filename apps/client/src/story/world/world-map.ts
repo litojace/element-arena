@@ -145,6 +145,8 @@ export function openWorldMap(
     const markup = worldMarkup(view, cards, {
       leave,
       offline,
+      state,
+      catalog,
       champion: hooks.champion?.(),
     });
     if (!repick(markup)) {
