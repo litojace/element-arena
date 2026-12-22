@@ -3,6 +3,7 @@ import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
+import { cutAtFloor, type Pen } from "./cut-at-floor";
 import { drawnMemory } from "./drawn-memory";
 import { floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
@@ -12,8 +13,8 @@ import { WRAITH, scythe, wraithFigure, type WraithPose } from "./wraith-figure";
  * Duskveil · Wraith Hunt: "A wraith hunts the nearest enemy." A slit of cold
  * light opens in the floor and a wraith climbs out of it, flies after its
  * prey leaning into its flight, and stands over them: each time its touch
- * hurts, its scythe sweeps round. It folds into its own hood at the end, and
- * the floor takes it. A knock-out draws a pale soul out and up.
+ * hurts, its scythe sweeps round. At the end the slit opens under it and it
+ * goes back down, whole. A knock-out draws a pale soul out and up.
  *
  * What players must read is in `fx.essential`: how far it touches. It stands
  * behind that circle, so whoever is in it stays in sight.
@@ -24,10 +25,12 @@ import { WRAITH, scythe, wraithFigure, type WraithPose } from "./wraith-figure";
  */
 const TALL = 134,
   LONG = 90;
-/** Seconds to climb out, to fold up again, for a sweep of the scythe. */
+/** Seconds to climb out, to go down again, for a sweep of the scythe. */
 const CLIMB = 0.5,
-  FOLD = 0.6,
+  GOES = 0.66,
   SWEEP = 0.28;
+/** From the hem of its cloak at rest to the tip of its scythe, and past it. */
+const DEEP = 182;
 /** The sweep starts this long before its touch hurts. */
 const BEFORE = 0.15;
 
@@ -49,7 +52,7 @@ const hunts = drawnMemory(
     face: 1,
     time: fxFor(scene).time,
   }),
-  (scene, z, kept) => fold(scene, z, kept),
+  (scene, z, kept) => goDown(scene, z, kept),
 );
 
 /** Follows where the server has it: how fast it flies, which way it looks. */
@@ -208,7 +211,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   const fly = fx.reduced ? { x: 0, y: 0 } : kept.fly,
     p = pose(z, up, fly, kept.face, time, z.id % 9),
     s = fx.reduced ? undefined : sweeping(z, born + t);
-  if (s === undefined) carried(fx, z, p);
+  if (s === undefined) carried(fx.stand(z.y - 17), p);
   else sweep(fx, z, p, s);
   fx.glow(p.x + 4 * p.face, p.y, 15, WRAITH.cold, 0.45);
   if (fx.lavish)
@@ -255,9 +258,8 @@ const between = (a: Pt, b: Pt, k: number): Pt => ({
   y: a.y + (b.y - a.y) * k,
 });
 /** The scythe grows with the cloak, and goes with it. */
-function carried(fx: Fx, z: Pt, p: WraithPose, alpha = 1) {
-  const g = fx.stand(z.y - 17),
-    at = shoulder(p);
+function carried(g: Pen, p: WraithPose, alpha = 1) {
+  const at = shoulder(p);
   if (p.long > 6) scythe(g, at.foot, at.head, at.hook, alpha);
   wraithFigure(g, p, at.grips, 1, alpha);
 }
@@ -332,33 +334,38 @@ function sweep(fx: Fx, z: Zone, p: WraithPose, s: number) {
   );
 }
 
-/** Over: the cloak goes up into the hood, and the floor takes the hood. */
-function fold(scene: Phaser.Scene, z: Zone, kept: Hunt) {
+/**
+ * Over: the slit opens under it, its cloak is drawn into it, and all of it
+ * goes down through the floor together. Then the slit shuts.
+ */
+function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
   const fx = fxFor(scene),
-    at = { x: z.x, y: z.y },
-    seconds = fx.reduced ? 0.25 : FOLD,
-    began = fx.time / 1000;
+    seconds = fx.reduced ? 0.25 : GOES,
+    began = fx.time / 1000,
+    floor = z.y - 12;
   shotOn(scene)(seconds * 1000, (k) => {
     const g = fx.stand(z.y - 17),
-      time = began + k * seconds;
+      calm = 1 - smoothstep(0, 0.2, k),
+      fly = fx.reduced
+        ? { x: 0, y: 0 }
+        : { x: kept.fly.x * calm, y: kept.fly.y * calm },
+      p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9);
     if (fx.reduced) {
-      const p = pose(at, 1, { x: 0, y: 0 }, kept.face, time, z.id % 9);
       wraithFigure(g, p, [p, p], 1, 1 - k);
       return;
     }
-    const up = 1 - smoothstep(0, 0.45, k),
-      sink = smoothstep(0.4, 0.75, k),
-      p = pose(at, 1, { x: 0, y: 0 }, kept.face, time, z.id % 9);
     slit(
       fx,
       z.x,
-      z.y - 12,
-      36,
-      smoothstep(0.05, 0.35, k) * (1 - smoothstep(0.75, 1, k)),
+      floor,
+      50,
+      smoothstep(0, 0.16, k) * (1 - smoothstep(0.86, 1, k)),
     );
-    p.long = LONG * up;
-    p.y += (z.y - 24 - p.y) * sink ** 2;
-    if (sink < 1) carried(fx, at, p, 1 - smoothstep(0.8, 1, sink));
+    // Its hem reaches for the slit first: it never hangs loose over it.
+    p.long += 26 * smoothstep(0.02, 0.18, k);
+    p.y += DEEP * smoothstep(0.12, 0.88, k) ** 1.5;
+    carried(cutAtFloor(g, floor), p);
+    fx.glow(z.x, floor - 6, 26, WRAITH.cold, 0.3 * Math.sin(Math.PI * k));
   });
 }
 

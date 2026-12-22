@@ -1,4 +1,5 @@
-import { hash, type G } from "../fx-kits";
+import { hash } from "../fx-kits";
+import type { Pen } from "./cut-at-floor";
 import { rounded } from "./rounded";
 import type { Pt } from "./solids";
 
@@ -69,7 +70,7 @@ const across = (r: Rib, v: number): Pt => ({
   y: r.p.y + r.side.y * v,
 });
 
-function cloak(g: G, w: WraithPose, ribs: Rib[], alpha: number) {
+function cloak(g: Pen, w: WraithPose, ribs: Rib[], alpha: number) {
   const hem = ribs[NODES - 1],
     // The torn hem: each tail its own length, blown about.
     torn = Array.from({ length: TAILS * 2 + 1 }, (_, i) => {
@@ -131,7 +132,7 @@ const HOLLOW: [number, number][] = [
   [-7, 8],
   [-8, -5],
 ];
-function hood(g: G, w: WraithPose, eyes: number, alpha: number) {
+function hood(g: Pen, w: WraithPose, eyes: number, alpha: number) {
   const put = (pts: [number, number][]) =>
       rounded(pts.map(([x, y]) => ({ x: w.x + x * w.face, y: w.y + y }))),
     outer = put(HOOD);
@@ -183,7 +184,7 @@ function hood(g: G, w: WraithPose, eyes: number, alpha: number) {
 }
 
 /** A sleeve from its shoulder, and the pale hand out of it. */
-function arm(g: G, from: Pt, to: Pt, alpha: number) {
+function arm(g: Pen, from: Pt, to: Pt, alpha: number) {
   const d = Math.hypot(to.x - from.x, to.y - from.y) || 1,
     ux = (to.x - from.x) / d,
     uy = (to.y - from.y) / d,
@@ -209,10 +210,10 @@ function arm(g: G, from: Pt, to: Pt, alpha: number) {
   g.lineStyle(3, WRAITH.bone, alpha);
   for (const v of [-4, 0, 4]) line(g, at(d - 5, v * 0.7), at(d + 5, v));
 }
-const line = (g: G, a: Pt, b: Pt) => g.lineBetween(a.x, a.y, b.x, b.y);
+const line = (g: Pen, a: Pt, b: Pt) => g.lineBetween(a.x, a.y, b.x, b.y);
 
 /** A scythe from its foot to its head; `hook` is the way its blade points. */
-export function scythe(g: G, foot: Pt, head: Pt, hook: Pt, alpha: number) {
+export function scythe(g: Pen, foot: Pt, head: Pt, hook: Pt, alpha: number) {
   const d = Math.hypot(head.x - foot.x, head.y - foot.y) || 1,
     up = { x: (head.x - foot.x) / d, y: (head.y - foot.y) / d },
     at = (u: number, v: number): Pt => ({
@@ -239,7 +240,7 @@ export function scythe(g: G, foot: Pt, head: Pt, hook: Pt, alpha: number) {
 
 /** The whole figure; `grips` are where its two hands are. */
 export function wraithFigure(
-  g: G,
+  g: Pen,
   w: WraithPose,
   grips: [Pt, Pt],
   eyes: number,

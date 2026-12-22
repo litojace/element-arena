@@ -27,8 +27,8 @@ import { SQ, footShade, onRing } from "./solids";
  * Auralynx · Crystal Cage: "Walls enemies in; the ring closes." The floor
  * cracks along the ring and light shows in the crack; crystal goes up from
  * the back both ways round and shuts at the front, with panes of glass
- * between. It ploughs the floor as it closes, and at the end it bursts, and
- * the pieces hang a moment before they drop.
+ * between. It ploughs the floor as it closes, and at the end it bursts: the
+ * pieces are thrown out, drop, bounce once and lie there.
  *
  * What players must read is in `fx.essential`, at the zone's own radius: the
  * ring they can't pass.
@@ -380,59 +380,103 @@ function chips(fx: Fx, ring: Standing[], color: number) {
       });
 }
 
-/** Over: every point breaks; its pieces fly, hang turning, and drop. */
+/** How hard its pieces are pulled down (units a second, each second). */
+const FALLS = 1500;
+/** One piece of a broken point: one throw, one small bounce, then it lies. */
+interface Piece {
+  s: Standing;
+  x: number;
+  /** The floor it comes down on. */
+  floor: number;
+  high: number;
+  /** How far it is thrown sideways, and how fast up. */
+  dx: number;
+  up: number;
+  size: number;
+  /** How it lies in the end, and how it turns until then. */
+  rest: number;
+  spin: number;
+}
+function brokenPieces(
+  z: { x: number; y: number; color: number },
+  r: number,
+  each: number,
+): Piece[] {
+  return RING.flatMap((p) => {
+    const s = standing(z, r, p, 1),
+      near = Math.max(0, p.front);
+    return Array.from({ length: each }, (_, j) => {
+      const n = p.i * 11 + j,
+        out = 30 + 52 * hash(n),
+        v = (j + 0.4) / each;
+      return {
+        s,
+        x: s.x + s.lean * v,
+        // Its own spot on the floor, further out than the ring.
+        floor: s.y + Math.sin(p.a) * out * SQ * 0.6 + 10 * (hash(n + 2) - 0.4),
+        high: s.high * v,
+        dx: Math.cos(p.a) * out + 26 * (hash(n + 3) - 0.5),
+        // The near ones go out low: never up over a face behind them.
+        up: (60 + 130 * hash(n + 5)) * (1 - 0.85 * near),
+        size:
+          (j % 2 ? 0.45 : 0.8) *
+          (0.8 + 0.4 * hash(n + 7)) *
+          s.wide *
+          (1.2 - 0.4 * v),
+        rest: (hash(n + 9) < 0.5 ? 1 : -1) * (1.35 + 0.5 * hash(n + 8)),
+        spin: (hash(n + 4) - 0.5) * 16,
+      };
+    });
+  }).sort((p, q) => p.floor - q.floor);
+}
+/** Where a piece is `t` seconds after the break. */
+export function pieceAt(q: Omit<Piece, "s" | "size">, t: number) {
+  const lands = (q.up + Math.sqrt(q.up ** 2 + 2 * FALLS * q.high)) / FALLS,
+    // It keeps a quarter of its speed in the bounce.
+    back = 0.25 * Math.max(0, FALLS * lands - q.up),
+    lies = lands + (2 * back) / FALLS,
+    bounced = t - lands,
+    gone = Math.min(1, t / lands) * 0.86 + 0.14 * smoothstep(lands, lies, t);
+  return {
+    x: q.x + q.dx * gone,
+    high: Math.max(
+      0,
+      t < lands
+        ? q.high + q.up * t - (FALLS / 2) * t * t
+        : back * bounced - (FALLS / 2) * bounced * bounced,
+    ),
+    turn: q.rest - q.spin * Math.max(0, lies - t),
+    lies,
+  };
+}
+
+/** Over: every point breaks, all at once. */
 function burst(scene: Phaser.Scene, z: Zone, from: number) {
   const fx = fxFor(scene),
     { x, y, radius: r, color } = z,
-    seconds = fx.reduced ? 0.35 : 1.15,
-    each = fx.lavish ? 5 : 2,
-    pieces = RING.flatMap((p) => {
-      const s = standing({ x, y, color }, r, p, 1);
-      return Array.from({ length: each }, (_, j) => {
-        const n = p.i * 11 + j,
-          out = 26 + 46 * hash(n),
-          v = (j + 0.4) / each;
-        return {
-          s,
-          x: s.x + s.lean * v,
-          // Its own spot on the floor, further out than the ring.
-          floor:
-            s.y + Math.sin(p.a) * out * SQ * 0.6 + 10 * (hash(n + 2) - 0.4),
-          high: s.high * v,
-          dx: Math.cos(p.a) * out + 26 * (hash(n + 3) - 0.5),
-          lift: 16 + 34 * hash(n + 5),
-          size:
-            (j % 2 ? 0.45 : 0.8) *
-            (0.8 + 0.4 * hash(n + 7)) *
-            s.wide *
-            (1.2 - 0.4 * v),
-          turn: TAU * hash(n + 9),
-          spin: (hash(n + 4) - 0.5) * 7,
-          late: 0.12 * hash(n + 6),
-        };
-      });
-    }).sort((p, q) => p.floor - q.floor);
+    seconds = fx.reduced ? 0.35 : 1.3,
+    pieces = brokenPieces({ x, y, color }, r, fx.lavish ? 5 : 2);
   fx.shake(140, 0.004);
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds,
-      fade = 1 - smoothstep(seconds * 0.7, seconds, t);
+      fade = 1 - smoothstep(seconds * 0.72, seconds, t);
     furrows(fx, { x, y }, from, r, fade);
     if (fx.reduced) {
       for (const p of RING) grow(fx, standing({ x, y, color }, r, p, 1), fade);
       return;
     }
     for (const q of pieces) {
-      const out = ease(Math.min(1, t / 0.24)),
-        // It hangs at the top of its flight, then falls as things do.
-        drop = Math.max(0, t - 0.34 - q.late),
-        up = q.high + q.lift * out - 620 * drop * drop,
-        high = Math.max(0, up);
+      const at = pieceAt(q, t),
+        low = 1 - Math.min(1, at.high / 60);
+      fx.floorSolid
+        .fillStyle(INK, 0.3 * low * fade)
+        .fillEllipse(at.x + 2, q.floor + 2, q.size * 2.4, q.size * 1.1, 10);
       crystalShard(
         fx.stand(q.floor),
-        q.x + q.dx * out,
-        q.floor - high,
+        at.x,
+        q.floor - at.high - q.size * 0.4,
         q.size,
-        q.turn + q.spin * Math.min(t, 0.34 + q.late + 0.35),
+        at.turn,
         q.s.tones,
         fade,
       );

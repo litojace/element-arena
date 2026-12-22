@@ -17,6 +17,7 @@ import { fireColumn } from "./fire-column";
 import { fireDrake } from "./fire-drake";
 import { FIRE, flameTongue } from "./flames";
 import { floorEdge } from "./floor-edge";
+import { rounded } from "./rounded";
 import { SQ, onRing } from "./solids";
 import { drawnMemory } from "./drawn-memory";
 
@@ -186,54 +187,79 @@ interface BurntSpot {
   y: number;
   at: number;
 }
-/** How long a burnt spot stays (ms), and how long its seam glows. */
+/** How long a burnt spot stays (ms), and how long it glows. */
 const BURNT = 2400,
-  GLOWS = 1100;
+  GLOWS = 900;
+/** How many thin layers a burn is laid in. */
+const SOOT = 7;
 
 function walked(path: BurntSpot[], z: Zone, now: number) {
   const last = path[path.length - 1];
-  if (!last || Math.hypot(z.x - last.x, z.y - last.y) > 17)
+  if (!last || Math.hypot(z.x - last.x, z.y - last.y) > z.radius * 0.5)
     path.push({ x: z.x, y: z.y, at: now });
   while (path.length && now - path[0].at > BURNT) path.shift();
 }
 
-/** The way it came: one burnt band in the floor, a seam still hot in it. */
-function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
+/** One burn in the floor: soot with a torn edge, darker toward its middle. */
+function soot(
+  fx: Fx,
+  at: { x: number; y: number },
+  wide: number,
+  seed: number,
+  alpha: number,
+  hot: number,
+) {
   const g = fx.floorSolid,
-    side = (i: number, out: number) => {
-      const p = path[i],
-        a = path[Math.max(0, i - 1)],
-        b = path[Math.min(path.length - 1, i + 1)],
-        l = Math.hypot(b.x - a.x, b.y - a.y) || 1,
-        // Ragged as it burnt, and dying away spot by spot: it breaks up.
-        rag = hash(seed + p.at * 0.37 + Math.sign(out)),
-        thin =
-          Math.min(1, (i + 0.4) / 2.6) *
-          (1 -
-            smoothstep(
-              BURNT * (0.3 + 0.3 * rag),
-              BURNT * (0.65 + 0.35 * rag),
-              fx.time - p.at,
-            )),
-        w = out * r * thin * (0.3 + 0.38 * rag);
-      return {
-        x: p.x - ((b.y - a.y) / l) * w,
-        y: p.y + ((b.x - a.x) / l) * w * SQ,
-      };
-    },
-    band = (i: number, k: number) => [
-      side(i, k),
-      side(i + 1, k),
-      side(i + 1, -k),
-      side(i, -k),
-    ];
-  for (let i = 0; i + 1 < path.length; i++) {
-    const hot = 1 - smoothstep(0, GLOWS, fx.time - path[i].at);
-    g.fillStyle(INK, 0.5).fillPoints(band(i, 1), true);
-    g.fillStyle(CRUST, 0.75).fillPoints(band(i, 0.74), true);
-    if (hot <= 0) continue;
-    g.fillStyle(FIRE.deep, hot).fillPoints(band(i, 0.52 * hot), true);
-    g.fillStyle(FIRE.gold, hot).fillPoints(band(i, 0.24 * hot), true);
+    // Every layer is torn its own way, so no two edges run side by side.
+    torn = (share: number, layer: number, n = 11) =>
+      rounded(
+        Array.from({ length: n }, (_, i) =>
+          onRing(
+            at.x,
+            at.y,
+            wide * share * (0.55 + 0.75 * hash(seed + layer * 31 + i * 3.7)),
+            ((i + 0.5 * hash(seed + layer * 7)) / n) * TAU,
+          ),
+        ),
+      );
+  // Thin at its edge, so it is part of the floor and not a plate on it.
+  for (let layer = 0; layer < SOOT; layer++)
+    g.fillStyle(INK, (0.1 + 0.022 * layer) * alpha).fillPoints(
+      torn(1.2 - (0.85 * layer) / (SOOT - 1), layer),
+      true,
+    );
+  if (hot <= 0) return;
+  g.fillStyle(FIRE.deep, 0.85 * hot * alpha).fillPoints(torn(0.62, 9), true);
+  g.fillStyle(FIRE.gold, 0.8 * hot * alpha).fillPoints(
+    torn(0.3 * hot, 10),
+    true,
+  );
+}
+
+/** The way it came: burns of their own sizes, each going out in its place. */
+function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
+  for (const p of path) {
+    const old = fx.time - p.at,
+      own = hash(seed + p.at * 0.37);
+    // A great one where it stood, and a small one thrown off beside it.
+    for (const [n, size] of [
+      [0, 0.38 + 0.12 * own],
+      [1, 0.15 + 0.1 * own],
+    ]) {
+      const off = hash(seed + p.at * 0.11 + n * 5) - 0.5,
+        leaves = BURNT * (0.55 + 0.45 * hash(p.at * 0.7 + n * 3));
+      soot(
+        fx,
+        {
+          x: p.x + (n ? 0.5 : 0.12) * off * r,
+          y: p.y + (n ? Math.sign(off) * 0.5 : 0.3 * off) * r * SQ,
+        },
+        r * size,
+        seed + p.at + n * 17,
+        1 - smoothstep(leaves - 700, leaves, old),
+        1 - smoothstep(0, GLOWS, old),
+      );
+    }
   }
 }
 

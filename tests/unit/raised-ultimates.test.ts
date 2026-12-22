@@ -14,6 +14,7 @@ import {
 } from "../../apps/client/src/skill-effects";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
+import { pieceAt } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { drawnMemory } from "../../apps/client/src/ultimate-fx/drawn-memory";
@@ -106,6 +107,54 @@ describe("the raised ultimates draw the true edge", () => {
         // A flat side would keep its back edge on one line.
         expect(Math.max(...ahead) - Math.min(...ahead)).toBeGreaterThan(9);
       }
+  });
+
+  it("auralynx: a piece of the cage never hangs: up, down, one bounce, still", () => {
+    for (const [high, up] of [
+      [100, 190],
+      [70, 60],
+      [10, 12],
+    ]) {
+      const piece = { x: 0, floor: 0, high, dx: 60, up, rest: 1.4, spin: 6 },
+        at = (t: number) => pieceAt(piece, t),
+        heights = Array.from({ length: 40 }, (_, i) => at(i / 30).high),
+        first = heights.findIndex((h, i) => i > 0 && h < 6);
+      // On the floor within about half a second of the break.
+      expect(first / 30).toBeLessThanOrEqual(0.57);
+      // No two frames at one height while it is in the air, but at its top.
+      const still = heights
+        .slice(1, first)
+        .filter((h, i) => Math.abs(h - heights[i]) < 0.8);
+      expect(still.length).toBeLessThanOrEqual(1);
+      expect(Math.max(...heights.slice(first))).toBeLessThan(high * 0.35 + 2);
+      const { lies } = at(0);
+      expect(at(lies)).toMatchObject({ x: 60, turn: 1.4 });
+      expect(at(lies + 0.3)).toEqual(at(lies));
+      expect(at(lies).high).toBeCloseTo(0, 5);
+    }
+  });
+
+  it("duskveil: at its end the wraith goes down through its slit, whole", () => {
+    const z = zoneOf(ultimate("duskveil"), 50, 3),
+      slit = z.y - 12,
+      drawn = (held: boolean) => {
+        const { graphics, outlines } = fakeScene({ held });
+        drawZone(graphics(), z, 0.5, 1500, false);
+        return outlines;
+      },
+      // Where tweens run at once, a zone is over as it is first drawn: its
+      // leaving comes before what it draws while it lasts.
+      all = drawn(false),
+      leaving = all.slice(0, all.length - drawn(true).length),
+      figure = leaving.filter((line) => line.some((p) => p.y < slit - 40));
+    expect(figure.length).toBeGreaterThan(20);
+    for (const line of figure)
+      expect(Math.max(...line.map((p) => p.y))).toBeLessThanOrEqual(
+        slit + 1e-6,
+      );
+    // Half way down its hood is lower than it stood.
+    const tops = figure.map((line) => Math.min(...line.map((p) => p.y)));
+    expect(Math.max(...tops) - Math.min(...tops)).toBeGreaterThan(40);
   });
 
   it("shadopus: an arm keeps down before a fighter behind it", () => {
