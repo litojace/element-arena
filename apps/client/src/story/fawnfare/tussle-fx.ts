@@ -22,12 +22,12 @@ import {
 import type { Fx } from "../../fx-engine";
 import type { BodyFrame } from "../bodies/body-drawing";
 import { EIGHTH_COLOUR, NOTE_COLOURS } from "../octave/note-colours";
+import { HELD_NOTE, heldNote } from "../octave/held-note";
 import { noteName } from "../octave/note-words";
 import type { StepLine } from "./step-line";
 
 /** Its numbers (s, world px). */
 export const TUSSLE_FX = {
-  spot: 44,
   bonkRing: { seconds: 0.45, from: 12, to: 46 },
   gap: { fadeIn: 0.6, breath: 1.6 },
   rings: { apart: 0.07, seconds: 0.9, reach: 420 },
@@ -36,8 +36,6 @@ export const TUSSLE_FX = {
 };
 const FLAT = 0.65;
 const CREAM = 0xfff4d6;
-/** Under a held note, so its colour reads on any floor. */
-const BED = 0x1c1712;
 const TAU = Math.PI * 2;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 /** Light over a life `u` (0–1): in over its first fifth, out over the rest. */
@@ -91,20 +89,6 @@ function firstFrame(
     x,
     y: y - WORD_ABOVE[step],
   });
-}
-
-/** A lit spot: its colour on the floor, and a note head in it. */
-function heldNote(fx: Fx, index: number, light: number) {
-  const { x, y } = noteSpot(index),
-    colour = NOTE_COLOURS[index],
-    r = TUSSLE_FX.spot;
-  const g = fx.floorSolid;
-  // A dark bed first: DO's brown would be lost on a sandstone floor.
-  g.fillStyle(BED, 0.42).fillEllipse(x, y, r * 2 + 6, r * 2 * FLAT + 6);
-  g.fillStyle(colour, 0.2 * light).fillEllipse(x, y, r * 2, r * 2 * FLAT);
-  g.lineStyle(3, colour, 0.8 * light).strokeEllipse(x, y, r * 2, r * 2 * FLAT);
-  g.fillStyle(colour, 0.85 * light).fillEllipse(x - 4, y + 7, 17, 12);
-  g.lineStyle(3, colour, 0.85 * light).lineBetween(x + 3, y + 6, x + 3, y - 15);
 }
 
 /** Three small stars going round its fork; still, they only fade. */
@@ -162,7 +146,7 @@ function gapLight(fx: Fx, age: number, clock: number, reduced: boolean) {
     n = TUSSLE_FX.gap;
   const breath = reduced ? 1 : 0.7 + 0.3 * Math.sin((clock / n.breath) * TAU);
   const light = clamp(age / n.fadeIn) * breath;
-  const r = TUSSLE_FX.spot + 12;
+  const r = HELD_NOTE + 12;
   fx.essential(() => fx.glow(x, y, r * 1.5, EIGHTH_COLOUR, 0.4 * light, true));
   fx.floorSolid
     .lineStyle(5, EIGHTH_COLOUR, 0.95 * light)

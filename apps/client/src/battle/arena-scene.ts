@@ -1209,6 +1209,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Queue whichever of this snapshot's fighters are still missing. */
   private requestFighters(s: Snapshot) {
     kit.prepareBodies(this, s);
+    kit.prepareFloor(this, s);
     if (this.fightersReady(s)) return;
     // Layers rasterized ahead (fighter-prepaint.ts) are added at once.
     const looks = this.sceneLooks(s);
@@ -2353,6 +2354,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       leadSeen.sum += lead;
       leadSeen.frames++;
     }
+    const drawnSelfAt = this.positions.get(myId);
+    kit.drawFloor({
+      scene: this,
+      fx: kit.fxFor(this),
+      state,
+      you: local && { ...(drawnSelfAt ?? local), angle: local.angle },
+      time: yourTime,
+      clock: this.feelClock / 1000,
+      layerAt: this.layerAt,
+      depthOf: fighterDepth,
+      drawnAt: (id) => this.positions.get(id),
+      reduced: reducedMotion,
+      word: (word) => kit.showStoryWord(this, word, reducedMotion),
+    });
     // Epic and Mythical skins recolour their wearer's moves (shapes never change).
     const tints = new Map(
       state.players.map((p) => [p.id, skillColorOf(p)] as const),

@@ -9,6 +9,7 @@
  *   else holds.
  */
 import type { Input, Snapshot } from "../../../../../packages/shared/src/index";
+import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 
 type Told = Pick<Snapshot, "story" | "players"> | undefined;
 
@@ -17,10 +18,27 @@ export type EighthButton = "rests" | "asks" | "sounds";
 
 /** Undefined where the skills are your own. */
 export function eighthButton(state: Told): EighthButton | undefined {
-  const tussle = state?.story?.tussle;
+  const { tussle, octave } = state?.story ?? {};
+  if (octave) return "rests";
   if (!tussle) return undefined;
   if (tussle.step === "bonk") return "asks";
   return tussle.step === "note" ? "sounds" : "rests";
+}
+
+/** Which of the eight notes a room holds, and the one it is playing now. */
+export interface FloorNotes {
+  held: number;
+  playing?: number;
+}
+export function floorNotes(state: Told): FloorNotes {
+  const octave = state?.story?.octave;
+  if (!octave)
+    return {
+      held: OCTAVE_NOTES.length + (eighthButton(state) === "sounds" ? 1 : 0),
+    };
+  const { note, step } = octave;
+  const sounded = step === "ring" || step === "hang";
+  return sounded ? { held: note + 1 } : { held: note, playing: note };
 }
 
 /** Your input as the room will play it, for your own screen's prediction. */

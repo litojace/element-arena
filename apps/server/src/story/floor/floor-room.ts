@@ -5,6 +5,8 @@
  * jump work; skills and the ultimate rest. It can't be lost, only left.
  */
 import {
+  CHARACTERS,
+  type CharacterId,
   type Fighter,
   type Input,
 } from "../../../../../packages/shared/src/index.js";
@@ -48,6 +50,7 @@ export class FloorRoom extends storyRoom(SpireArena) {
       run: this.story,
       player,
       seat: (id, name, body, side) => this.seat(id, name, body, side),
+      stand: (champion) => this.stand(champion),
       leave: (who) => this.unseat(who),
       say: (line) => (this.raid.message = line),
       finish: (line) => {
@@ -65,9 +68,22 @@ export class FloorRoom extends storyRoom(SpireArena) {
     body: NonNullable<Fighter["body"]>,
     side: "yours" | "theirs",
   ) {
-    const p = this.add(id, name, BODY_KIT);
-    const team = side === "yours" ? 0 : 1;
-    Object.assign(p, { body, team, ready: true, locked: true });
+    const p = this.join(id, name, BODY_KIT, side === "yours" ? 0 : 1);
+    p.body = body;
+    return p;
+  }
+  /** One of your party, who only watches. */
+  private stand(champion: CharacterId) {
+    return this.join(
+      `stands-${champion}`,
+      CHARACTERS[champion].name,
+      champion,
+      0,
+    );
+  }
+  private join(id: string, name: string, champion: CharacterId, team: number) {
+    const p = this.add(id, name, champion);
+    Object.assign(p, { team, ready: true, locked: true });
     this.instructionsReady.push(id);
     return p;
   }

@@ -16,6 +16,10 @@ export const STORY_WORDS = {
   bonk: { lifeMs: 1500 },
   /** The eighth note's name: up in 0.4 s, and a long fade. */
   note: { lifeMs: 1400 },
+  /** One of the seven, as it is sounded in the Octave. */
+  sung: { lifeMs: 1200 },
+  /** What a Keeper says over its head as it plays. */
+  bark: { lifeMs: 2400 },
 } as const;
 export type StoryWordLook = keyof typeof STORY_WORDS;
 
@@ -25,6 +29,8 @@ const HALF_WIDTH = 60;
 export interface StoryWord {
   look: StoryWordLook;
   text: string;
+  /** Whose note it is, 0 to 6: it takes that colour (story-notes.css). */
+  note?: number;
   /** Its middle, in the world. */
   x: number;
   y: number;
@@ -58,11 +64,12 @@ export function showStoryWord(
   const element = document.createElement("div");
   element.className = `story-word is-${word.look}${reduced ? " is-still" : ""}`;
   element.setAttribute("aria-hidden", "true");
+  if (word.note !== undefined) element.dataset.note = `${word.note + 1}`;
   const text = document.createElement("b");
   text.textContent = word.text;
   element.append(text);
   host.append(element);
-  scene.callouts.show(`story-word-${word.look}`, {
+  scene.callouts.show(`story-word-${word.look}-${word.note ?? ""}`, {
     lifeMs: STORY_WORDS[word.look].lifeMs,
     place() {
       const at = wordPlace(scene, word.x, word.y);

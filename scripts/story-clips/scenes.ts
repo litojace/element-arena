@@ -13,7 +13,9 @@ export interface Hands {
   eighth?: boolean;
 }
 export interface Scene {
-  game: "shy" | "tussle";
+  game: "shy" | "octave" | "tussle";
+  /** The room's own dancer plays it (tests/helpers/octave-dancer.ts). */
+  dances?: true;
   champion: string;
   seconds: number;
   /** Panel 17's page is ready, and the last note opens it. */
@@ -46,6 +48,14 @@ export const SCENES: Record<string, Scene> = {
       dash: between(t, 1.9, 2),
       dy: between(t, 1.9, 2.1) ? -1 : 0,
     }),
+  },
+  // All seven notes, clean, and the chord that hangs.
+  octave: {
+    game: "octave",
+    champion: "voltkit",
+    seconds: 48,
+    dances: true,
+    hands: () => ({}),
   },
   // Let it land, look at each other a moment, then answer.
   tussle: {

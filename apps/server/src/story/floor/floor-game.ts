@@ -5,6 +5,7 @@
  * so it keeps that fight's state itself.
  */
 import type {
+  CharacterId,
   Fighter,
   Input,
 } from "../../../../../packages/shared/src/index.js";
@@ -25,6 +26,8 @@ export interface FloorContext {
     body: NonNullable<Fighter["body"]>,
     side: "yours" | "theirs",
   ) => Fighter;
+  /** One of your party takes a place on the floor, and only watches. */
+  stand: (champion: CharacterId) => Fighter;
   /** Someone the game seated is gone from the floor. */
   leave: (who: Fighter) => void;
   /** One of the story's lines in the callout row, or none. */

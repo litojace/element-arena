@@ -13,6 +13,7 @@ import {
 import { STORY_CHAPTERS } from "../../../packages/shared/src/story/catalog";
 import {
   FINALE_T3,
+  FINALE_T4,
   FINALE_T5,
 } from "../../../packages/shared/src/story/drafts/finale";
 import { storyRoomPlan } from "../../../packages/shared/src/story/room-plan";
@@ -24,10 +25,11 @@ import { audio } from "../../../apps/client/src/battle/scene-deps";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
 import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/finale-bump";
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
+import { octaveDancer } from "../../helpers/octave-dancer";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
 
-/** The finale's stages a scene is played in: "Shh" and First Tussle. */
-const STAGES = { shy: FINALE_T3, tussle: FINALE_T5 };
+/** The finale's stages a scene is played in. */
+const STAGES = { shy: FINALE_T3, octave: FINALE_T4, tussle: FINALE_T5 };
 
 /** Panel 17's page made ready behind First Tussle, as its stage will. */
 export const prepareLastPage = (champion: CharacterId) =>
@@ -78,7 +80,14 @@ export function createFloorDemo(
     w.__push?.();
   };
   let seq = 0;
-  const tick = (input?: Partial<Input>) => {
+  const dancer = octaveDancer();
+  /** Plays the Octave's note as the screen asks it. */
+  const dance = () => {
+    const told = arena.snapshot().story?.octave;
+    return told ? dancer(told, me, arena.players, arena.time) : {};
+  };
+  const tick = (hands?: Partial<Input> | "dance") => {
+    const input = hands === "dance" ? dance() : hands;
     if (input) {
       const fawn = arena.players.find((p) => p.body)!;
       arena.submit(me, {
@@ -96,7 +105,7 @@ export function createFloorDemo(
     me,
     begin,
     snapshot: emit,
-    step(seconds: number, input?: Partial<Input>) {
+    step(seconds: number, input?: Partial<Input> | "dance") {
       for (let t = 0; t < seconds - 1e-6; t += 1 / RULES.tick) tick(input);
       emit();
     },

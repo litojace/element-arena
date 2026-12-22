@@ -30,29 +30,34 @@
   font: 800 calc(12px * var(--text-scale, 1)) / 1 var(--font-body);
   transition: background-color 0.5s;
 }
-:root[data-ui="poster"] .story-note[data-note="1"] {
+:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="1"] {
   --note: var(--el-earth);
 }
-:root[data-ui="poster"] .story-note[data-note="2"] {
+:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="2"] {
   --note: var(--el-water);
 }
-:root[data-ui="poster"] .story-note[data-note="3"] {
+:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="3"] {
   --note: var(--el-shadow);
 }
-:root[data-ui="poster"] .story-note[data-note="4"] {
+:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="4"] {
   --note: var(--el-psychic);
 }
-:root[data-ui="poster"] .story-note[data-note="5"] {
+:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="5"] {
   --note: var(--el-light);
 }
-:root[data-ui="poster"] .story-note[data-note="6"] {
+:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="6"] {
   --note: var(--el-fire);
 }
-:root[data-ui="poster"] .story-note[data-note="7"] {
+:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="7"] {
   --note: var(--el-electric);
 }
 :root[data-ui="poster"] .story-note[data-lit="no"] {
   background: var(--paper);
+}
+/* Being played: its colour on paper, and it breathes. */
+:root[data-ui="poster"] .story-note[data-lit="now"] {
+  background: linear-gradient(var(--note), var(--note)) center bottom / 100% 40%
+    no-repeat var(--paper);
 }
 
 /* The skills rest: only what works stays. */
@@ -166,6 +171,18 @@
 }
 :root[data-ui="poster"] .story-word.is-note.is-still > b {
   animation-name: story-word-fade;
+}
+/* One of the seven as it sounds: smaller than the eighth, in its colour. */
+:root[data-ui="poster"] .story-word.is-sung > b {
+  font-size: 28px;
+  color: var(--note);
+  -webkit-text-stroke-width: 6px;
+  animation: story-word-fade 1200ms linear both;
+}
+/* What a Keeper says, over its head. */
+:root[data-ui="poster"] .story-word.is-bark > b {
+  font-size: 17px;
+  animation-duration: 2400ms;
 }
 @keyframes story-word-fade {
   0%,

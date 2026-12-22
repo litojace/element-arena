@@ -1,6 +1,7 @@
 /**
  * The HUD of a floor game, in the raid HUD's place: the eight notes in a
- * row (the seven that hold, and the eighth, a cream "?" until it sounds)
+ * row (those that hold, the one a Keeper is playing, and a cream "?" for what
+ * hasn't sounded, the eighth last)
  * and the room's line under them. No bar and no clock: nobody is beaten
  * here, and nobody is hurried.
  */
@@ -10,15 +11,9 @@ import { setHudAttribute, setHudText } from "../../hud-dom";
 import { t } from "../../i18n";
 import { noteName } from "../octave/note-words";
 import { storyLine } from "../story-lines";
-import { eighthButton } from "./floor-rules";
+import { eighthButton, floorNotes } from "./floor-rules";
 
 export const showsFloorHud = (state: Snapshot) => !!eighthButton(state);
-
-/** Which notes show as sounded: the eighth is the last. */
-const sounded = (state: Snapshot) =>
-  eighthButton(state) === "sounds"
-    ? OCTAVE_NOTES.length + 1
-    : OCTAVE_NOTES.length;
 
 const built = new WeakSet<Element>();
 function build(hud: HTMLElement) {
@@ -40,11 +35,12 @@ function build(hud: HTMLElement) {
 
 export function paintFloorHud(hud: HTMLElement, state: Snapshot) {
   build(hud);
-  const lit = sounded(state);
+  const { held, playing } = floorNotes(state);
   hud.querySelectorAll<HTMLElement>(".story-note").forEach((chip, i) => {
-    const on = i < lit;
-    setHudAttribute(chip, "data-lit", on ? "yes" : "no");
-    setHudText(chip, on ? noteName(i) : "?");
+    const lit = i < held ? "yes" : i === playing ? "now" : "no";
+    setHudAttribute(chip, "data-lit", lit);
+    // Its place on the ring is known; its name comes with its Keeper.
+    setHudText(chip, lit === "no" ? "?" : noteName(i));
   });
   const line = state.raid?.message ?? "";
   setHudText(

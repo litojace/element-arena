@@ -1,0 +1,177 @@
+/**
+ * The seven Keepers of the Octave (docs/story/finale.md, "T4"), in their
+ * notes' order: where each stands round the floor, how it is drawn (its
+ * raid's own rig), and which of its raid's moves it plays its note with.
+ */
+import type Phaser from "phaser";
+import { paintCragmuff } from "../../boss-cragmuff-rig";
+import { CRAGMUFF_FEET } from "../../boss-cragmuff";
+import { paintInkpurr } from "../../boss-inkpurr-rig";
+import { paintLumiwick } from "../../boss-lumiwick-rig";
+import { paintPrismell } from "../../boss-prismell-rig";
+import { paintSnoozaku } from "../../boss-snoozaku-rig";
+import { SNOOZAKU_FEET } from "../../boss-snoozaku";
+import { paintTidelotl } from "../../boss-tidelotl-rig";
+import { paintVectorTwin } from "../../boss-vector-twins-rig";
+
+export interface Spot {
+  x: number;
+  y: number;
+}
+/** What a Keeper does this frame: its move wound up, or `castAge` s past it. */
+export interface KeeperPose {
+  /** Its own clock (s): its breathing stops with it. */
+  clock: number;
+  /** Where it looks (screen radians). */
+  angle: number;
+  /** 0 to 1 through winding its move up. */
+  windup: number;
+  /** Seconds since its move landed; undefined before. */
+  castAge?: number;
+  reduced: boolean;
+}
+interface KeeperRow {
+  /** Its feet, for each body it is (the Storm Twins are two). */
+  homes: readonly Spot[];
+  /** The move it plays its note with (its raid's name for it). */
+  move: string;
+  /** From its feet to over its head (world px): where what it says goes. */
+  tall: number;
+  /** Draw body `index` with its feet at `at`. */
+  paint(
+    g: Phaser.GameObjects.Graphics,
+    at: Spot,
+    pose: KeeperPose,
+    move: string,
+    index: number,
+  ): void;
+}
+
+/** What every rig reads and none of the Octave's moves uses. */
+const CALM = {
+  phase: 1,
+  gilded: false,
+  stagger: false,
+  exposed: false,
+  hurt: 0,
+  dead: false,
+  deadAge: 0,
+  roarAge: 99,
+} as const;
+/** A pose as the raids' rigs are told it. */
+const cue = (pose: KeeperPose, move: string) => ({
+  ...CALM,
+  angle: pose.angle,
+  reduced: pose.reduced,
+  windKind: pose.windup > 0 ? move : undefined,
+  windup: pose.windup,
+  castKind: pose.castAge === undefined ? undefined : move,
+  castAge: pose.castAge ?? 99,
+});
+
+export const KEEPER_ROWS: readonly KeeperRow[] = [
+  {
+    homes: [{ x: 800, y: 92 }],
+    move: "share",
+    tall: 190,
+    paint: (g, at, pose, move) =>
+      void paintCragmuff(g, {
+        ...cue(pose, move),
+        x: at.x,
+        y: at.y - CRAGMUFF_FEET,
+        time: pose.clock,
+        breath: 0,
+        charge: 0,
+        charging: false,
+        slam: 0,
+        impact: 0,
+        debris: 0,
+        transform: 0,
+        crash: 0,
+        dazed: false,
+        deathAge: 0,
+      }),
+  },
+  {
+    homes: [{ x: 1235, y: 235 }],
+    move: "prison",
+    tall: 175,
+    paint: (g, at, pose, move) =>
+      void paintTidelotl(g, {
+        ...cue(pose, move),
+        ...at,
+        clock: pose.clock,
+        stranded: false,
+        rise: 1,
+        dive: 0,
+        deathSink: 0,
+        wet: () => false,
+      }),
+  },
+  {
+    homes: [{ x: 1310, y: 540 }],
+    move: "hands",
+    tall: 175,
+    paint: (g, at, pose, move) =>
+      void paintInkpurr(g, "octave", {
+        ...cue(pose, move),
+        ...at,
+        clock: pose.clock,
+        flicker: false,
+        alpha: 1,
+        cheap: true,
+      }),
+  },
+  {
+    homes: [{ x: 1170, y: 810 }],
+    move: "dream-sequence",
+    tall: 185,
+    paint: (g, at, pose, move) =>
+      void paintSnoozaku(g, {
+        ...cue(pose, move),
+        x: at.x,
+        y: at.y - SNOOZAKU_FEET,
+        time: pose.clock,
+        nightmareAge: 99,
+      }),
+  },
+  {
+    homes: [{ x: 430, y: 810 }],
+    move: "light-relay",
+    tall: 175,
+    paint: (g, at, pose, move) =>
+      void paintPrismell(g, { ...cue(pose, move), ...at, clock: pose.clock }),
+  },
+  {
+    homes: [{ x: 290, y: 540 }],
+    move: "wing-gust",
+    tall: 185,
+    paint: (g, at, pose, move) =>
+      void paintLumiwick(g, {
+        ...cue(pose, move),
+        ...at,
+        clock: pose.clock,
+        flight: 0.4,
+        groundAge: 99,
+        takeoffAge: 99,
+      }),
+  },
+  {
+    // Fizz, then Crackle.
+    homes: [
+      { x: 405, y: 262 },
+      { x: 300, y: 215 },
+    ],
+    move: "link-beam",
+    tall: 130,
+    paint: (g, at, pose, move, index) =>
+      void paintVectorTwin(g, {
+        ...cue(pose, move),
+        ...at,
+        twin: index ? 1 : 0,
+        clock: pose.clock,
+        down: false,
+        downAge: 0,
+      }),
+  },
+];

@@ -82,7 +82,10 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
       w.__floor.snapshot();
       w.__told = () => {
         const s = w.__floor.arena.snapshot().story;
-        return { time: w.__floor.arena.time, ...(s.shy ?? s.tussle) };
+        return {
+          time: w.__floor.arena.time,
+          ...(s.shy ?? s.octave ?? s.tussle),
+        };
       };
     },
     [scene.game, process.env.CHAMPION ?? scene.champion, !!scene.page] as const,
@@ -116,16 +119,21 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
     const hands = scene.hands(f / FPS, told.step, told.time - told.since);
     track.push(
       await page.evaluate(
-        ([hands, f]) => {
+        ([hands, f, dances]) => {
           const w = window as any,
             { arena, step } = w.__floor;
-          step(1 / 30, {
-            dx: hands.dx ?? 0,
-            dy: hands.dy ?? 0,
-            basic: !!hands.basic,
-            dash: !!hands.dash,
-            ...(hands.eighth ? { skill: 3 } : {}),
-          });
+          step(
+            1 / 30,
+            dances
+              ? "dance"
+              : {
+                  dx: hands.dx ?? 0,
+                  dy: hands.dy ?? 0,
+                  basic: !!hands.basic,
+                  dash: !!hands.dash,
+                  ...(hands.eighth ? { skill: 3 } : {}),
+                },
+          );
           const fawn = arena.players.find((p: any) => p.body);
           const me = arena.players.find((p: any) => p.id === "me");
           return {
@@ -135,7 +143,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
             me: [Math.round(me.x), Math.round(me.y)],
           };
         },
-        [hands, f] as const,
+        [hands, f, scene.dances] as const,
       ),
     );
     await page.clock.runFor(1000 / FPS);
