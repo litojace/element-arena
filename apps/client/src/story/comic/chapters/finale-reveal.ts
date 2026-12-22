@@ -34,6 +34,8 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "right",
+              // Crouched, its feet are behind its middle.
+              shade: { aside: -0.1, width: 0.5 },
               spot: { x: 36, bottom: 15, height: 30 },
             },
             {

@@ -59,8 +59,40 @@ is loaded in the fight:
   at 4× instead of painted in 10.2 s. Only the Octave and the finale's comic
   would read them; the raids keep painting theirs.
 - The Keeper whose note it is moves. The other six stand still, dimmed, as
-  one picture each, and fade between the two.
+  one frozen copy each, and fade between the two
+  (`apps/client/src/story/octave/octave-keeper.ts`).
 
 Not decided by this: whether the baked pictures look the same as the painted
 atlases when enlarged (WebP is lossy), and how a real older phone takes it
 (`?perf=1`).
+
+## The Octave: how it plays and sounds
+
+- **The room** (`apps/server/src/story/floor/octave/`) decides everything:
+  whose note, which step, since when, how often it was missed. The client
+  draws that (`story/octave/octave-timeline.ts`), so someone who comes back
+  in mid-song finds the notes before theirs held.
+- **Your party** stands by the wall (`OCTAVE_PARTY`), clear of the Keepers and
+  of every note's floor. Your own name is hidden: it lay over the Keepers'
+  faces.
+- **A note wears its Keeper's roster colour** (`RAID_BOSSES[id].color`,
+  `story/octave/note-colours.ts`) on the HUD, on the floor and in panel 17's
+  rings, as it does in the Plaza; the eighth is `--el-nature`. Its picture is
+  the Plaza's note (`plaza/notes/note-mark.ts`).
+- **Sound** (`octave-sounds.ts`): Fawnfare hums each note flat, a little less
+  each time; the Keeper's clean note answers and is held from then on. The
+  Keepers' own moves (`move-sounds.ts`) use recordings the story already
+  has, none of them a tone, so nothing but the notes is heard as a note.
+  SOL's light and TI's ribbon have no sound of their own.
+
+## Panel 17: the note
+
+- **The rings.** Seven go out, one in each Keeper's colour. Then one, green,
+  comes in on the two of them: the script's "coming back as one", the Hum
+  coming home. That one closing in is meant.
+- **DO!'s level.** The recording was recut on 22 Dec and peaks higher in its
+  file, so its gain went from 0.335 to 0.243: in the game it plays at -27.3
+  LUFS (whole file, gain applied) where the one before played at -26.4.
+- **A thrown shadow** (`story/comic/panel-shades.ts`) starts under the feet,
+  darkest there, and leans away from the place's lamp. A pose whose feet
+  are not under its middle says so with `shade.aside`.

@@ -23,6 +23,8 @@ interface Point {
 /** What a shadow needs to know of whoever throws it. */
 interface Thrower {
   spot: PanelSpot;
+  /** Where its feet stand from there, in shares of its height. */
+  feet: number;
   /** How wide they stand, in shares of their height. */
   wide: number;
   place: Backdrop;
@@ -65,9 +67,9 @@ export function thrown(light: Point, foot: Point, tall: number, wide: number) {
 }
 
 /** Someone's shadow in a dark place, to go in their shade on the ground. */
-export function thrownNode(spot: PanelSpot, wide: number, place: Backdrop) {
+export function thrownNode(by: Thrower) {
   const node = el("i", "sc-thrown");
-  throwers.set(node, { spot, wide, place });
+  throwers.set(node, by);
   return node;
 }
 
@@ -79,7 +81,10 @@ export function aimShade(node: HTMLElement, size: Size, moved = 0) {
   const { turn, long, thick } = thrown(
     lampAt(by.place, size),
     {
-      x: (by.spot.x / 100) * size.width + (by.spot.aside ?? 0) * tall + moved,
+      x:
+        (by.spot.x / 100) * size.width +
+        ((by.spot.aside ?? 0) + by.feet) * tall +
+        moved,
       y: size.height * (1 - by.spot.bottom / 100),
     },
     tall,

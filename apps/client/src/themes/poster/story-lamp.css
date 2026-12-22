@@ -82,7 +82,8 @@
   opacity: var(--to);
 }
 :root[data-ui="poster"] .story-comic .sc-thrown {
-  /* Its near end is round the feet, on their own shade (.sc-shade). */
+  /* It starts under the feet, on their own shade (.sc-shade), darkest
+     there, and thins as it goes: one shape, soft all round. */
   --cap: calc(var(--thick) / 2);
   position: absolute;
   left: calc(50% - var(--cap));
@@ -91,13 +92,14 @@
   height: var(--thick);
   transform-origin: var(--cap) 50%;
   transform: translateY(-50%) rotate(var(--turn));
-  background: radial-gradient(
-    closest-side,
-    rgba(13, 13, 15, 0.6),
-    rgba(13, 13, 15, 0.54) 55%,
-    rgba(13, 13, 15, 0.2) 82%,
-    rgba(13, 13, 15, 0)
+  border-radius: var(--cap) 45% 45% var(--cap) / 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(13, 13, 15, 0.66) var(--cap),
+    rgba(13, 13, 15, 0.5) 60%,
+    rgba(13, 13, 15, 0.16)
   );
+  filter: blur(calc(var(--thick) * 0.09));
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-dark > i,
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-scene.is-lamplit,

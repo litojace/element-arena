@@ -100,4 +100,31 @@ describe("the Octave's sounds", () => {
     expect(held.every((h) => h.ended)).toBe(true);
     expect(song()).toBe(true);
   });
+
+  it("sounds a Keeper's own move at its time in every go, once", () => {
+    const { audio, played } = listen();
+    const sounds = new OctaveSounds(audio);
+    const lands = OCTAVE.see + OCTAVE.meteor.lands;
+    /** One go at DO, from `at`: it ends as the meteor lands. */
+    const go = (at: number, ends: "sour" | "ring") => {
+      for (let age = 0; age < lands + 0.9; age += 1 / 60)
+        sounds.follow(
+          age < OCTAVE.see
+            ? told(0, "see", at)
+            : age < lands
+              ? told(0, "do", at + OCTAVE.see)
+              : told(0, ends, at + lands),
+          at + age,
+        );
+    };
+    const heard = () => played.filter((p) => p.sound === "story-burst").length;
+    go(10, "sour");
+    expect(heard()).toBe(1);
+    go(20, "ring");
+    expect(heard()).toBe(2);
+    // One who comes in after it landed hears no meteor.
+    const late = listen();
+    new OctaveSounds(late.audio).follow(told(1, "see", 40), 43);
+    expect(late.played.map((p) => p.sound)).not.toContain("story-bubble");
+  });
 });

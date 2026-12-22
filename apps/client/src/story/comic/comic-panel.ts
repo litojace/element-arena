@@ -72,7 +72,14 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     );
     // A dark place's one light throws a longer one too.
     if (place.lamp)
-      out[0].append(thrownNode(a.spot, girthOf(a.who) * THROWN_WIDTH, place));
+      out[0].append(
+        thrownNode({
+          spot: a.spot,
+          feet: aside,
+          wide: girthOf(a.who) * THROWN_WIDTH,
+          place,
+        }),
+      );
   }
   for (const shade of out) {
     shade.dataset.who = a.who;

@@ -14,12 +14,14 @@ import {
   OCTAVE,
   type OctaveSnapshot,
 } from "../../../../../packages/shared/src/story/octave-game";
+import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 import type { HeldSound } from "../../sounds/held-sound";
 import { comicCall } from "../comic/comic-sounds";
 import { COMIC_CUES, type ComicCue } from "../comic/cues";
 import type { CueTuning } from "../comic/cues/cue";
 import { KEEPER_NOTES } from "../comic/cues/notes";
 import type { FloorAudio } from "../floor/floor-drawing";
+import { MOVE_SOUNDS } from "./move-sounds";
 
 /** Each note: the Keeper's (semitones over DO), the loop it is held on, and how flat Fawnfare hums it (semitones). */
 const NOTES: readonly { above: number; held: ComicCue; flat: number }[] = [
@@ -39,12 +41,16 @@ const CHORD = { share: 1.7, seconds: 1.2 };
 const BOW = { share: 0.35, down: 0.25, up: 0.8 };
 /** Fawnfare hums a moment after the spot lit up (s). */
 const HUM_AFTER = 0.35;
+/** A move's sound that could not play within this long of its time never does (s). */
+const LATE = 0.5;
 /** How long they take to fall silent once the room is over (s). */
 const LEAVE_SECONDS = 1.2;
 
 export class OctaveSounds {
   private readonly held: (HeldSound | undefined)[] = NOTES.map(() => undefined);
   private share = 1;
+  /** When the go now on began: its Keeper lit up (the room's time). */
+  private goAt = 0;
   /** What has sounded already: a step's sound plays once. */
   private readonly told = new Set<string>();
 
@@ -56,6 +62,9 @@ export class OctaveSounds {
     const { note, step, since } = octave;
     const heldNow =
       step === "ring" ? note + 1 : step === "hang" ? NOTES.length : note;
+    if (step === "see") this.goAt = since;
+    if (step === "do") this.goAt = since - OCTAVE.see;
+    if (step !== "hang") this.moves(octave, time);
     if (step === "see" && time - since >= HUM_AFTER)
       this.once(`hum-${since}`, () =>
         this.cue("fawnHum", {
@@ -72,6 +81,15 @@ export class OctaveSounds {
       this.bring(BOW.share, BOW.down);
     else if (step === "hang") this.bring(CHORD.share, CHORD.seconds);
     else this.bring(1, BOW.up);
+  }
+
+  /** What the Keeper's own move sounds like, each part once a go. */
+  private moves({ note, misses }: OctaveSnapshot, time: number) {
+    MOVE_SOUNDS[OCTAVE_NOTES[note].name]?.forEach(({ cue, volume, at }, i) => {
+      const late = time - this.goAt - at(misses);
+      if (late >= 0 && late <= LATE)
+        this.once(`move-${this.goAt}-${i}`, () => this.cue(cue, {}, volume));
+    });
   }
 
   /** You left the room, or it is over. */
@@ -100,7 +118,7 @@ export class OctaveSounds {
     this.told.add(key);
     play();
   }
-  private cue(cue: ComicCue, tuning?: CueTuning) {
-    this.audio.sfx(comicCall(cue, 1, tuning), COMIC_CUES[cue].recording);
+  private cue(cue: ComicCue, tuning?: CueTuning, volume = 1) {
+    this.audio.sfx(comicCall(cue, volume, tuning), COMIC_CUES[cue].recording);
   }
 }
