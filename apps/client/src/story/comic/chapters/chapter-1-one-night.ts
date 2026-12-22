@@ -410,7 +410,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               motion: { kind: "bob", at: 0 },
               words: {
                 line: "story.ch1.oneNight.order",
-                at: 1600,
+                at: 0,
                 left: 24,
                 top: 32,
                 width: 52,
