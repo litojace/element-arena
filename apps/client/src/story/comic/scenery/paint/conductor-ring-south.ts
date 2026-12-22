@@ -3,19 +3,20 @@
  * road out to the hills, and the stair that goes down to it.
  */
 import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
-import { bloom, css, fbm, hex, ink, mix, rng, type Ctx } from "./brush";
+import { bloom, hex, ink, mix, type Ctx } from "./brush";
 import { plate, slab, stormShade, underfoot } from "./coilworks-form";
 import { copperBarrier, hazardBand } from "./coilworks-machines";
 import { COIL, type StormLight } from "./coilworks-palette";
 import { cloudBank, type CloudLight } from "./cloud-sea";
 import { skyDome } from "./coilworks-sky";
 import { chair } from "./coilworks-stage";
+import { southLand } from "./conductor-ring-land";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
 /** Dawn's light on the steel: warm from the east, little from the west. */
 const DAWN: StormLight = { west: 0.25, east: 0.8 };
-/** The land to the south, before the sun is on it. */
+/** What the sun is not on yet: the steel in its own shade. */
 const DUSK = hex("#4b4a72");
 /** The same light on the clouds over the hills: the sun is up in the east. */
 const DAWN_CLOUD: CloudLight = {
@@ -38,101 +39,7 @@ function dawnBanks(c: Ctx) {
 export function south(c: Ctx) {
   skyDome(c, HY, "dawn");
   dawnBanks(c);
-  const lit = hex("#e8b98c");
-  for (const [i, [y, amp, k]] of (
-    [
-      [HY - 20, 60, 0.3],
-      [HY + 34, 44, 0.52],
-      [HY + 92, 34, 0.72],
-      [HY + 168, 26, 0.86],
-    ] as const
-  ).entries()) {
-    const topAt = (x: number) =>
-      y - fbm(x / 520, 5.3 * i, 71 + i, 3) * amp * 2 + amp;
-    c.beginPath();
-    c.moveTo(0, H);
-    for (let x = 0; x <= W; x += 20) c.lineTo(x, topAt(x));
-    c.lineTo(W, H);
-    c.closePath();
-    const g = c.createLinearGradient(0, y - amp, 0, y + 130);
-    g.addColorStop(0, css(mix(lit, DUSK, k)));
-    g.addColorStop(1, css(mix(COIL.haze, DUSK, k)));
-    c.fillStyle = g;
-    c.fill();
-    ink(c, 1.4, 0.3);
-  }
-  copses(c);
-  road(c);
-}
-
-/** Round trees and hedges on the hills, paler with distance. */
-function copses(c: Ctx) {
-  const r = rng(903);
-  for (let i = 0; i < 150; i++) {
-    const t = (i / 150) ** 1.3,
-      x = r() * W,
-      y = HY + 26 + t * 270,
-      s = 9 + t * 34;
-    const tone = mix(hex("#7a6f86"), hex("#3c4562"), t);
-    const crowns = Array.from(
-      { length: 3 + Math.floor(r() * 4) },
-      (_, k): [number, number, number] => [
-        x + (k - 1.5) * s * 0.9,
-        y - s * (0.4 + r() * 0.35),
-        s * (0.62 + r() * 0.3),
-      ],
-    );
-    // One line round the whole clump, then its leaves, lit from the east.
-    for (const [px, py, pr] of crowns) {
-      c.beginPath();
-      c.arc(px, py, pr, 0, Math.PI * 2);
-      ink(c, 2 + t * 2, 0.55);
-    }
-    for (const [px, py, pr] of crowns) {
-      c.beginPath();
-      c.arc(px, py, pr, 0, Math.PI * 2);
-      c.fillStyle = css(tone);
-      c.fill();
-    }
-    for (const [px, py, pr] of crowns)
-      bloom(
-        c,
-        px + pr * 0.3,
-        py - pr * 0.3,
-        pr * 0.6,
-        pr * 0.5,
-        hex("#e8b98c"),
-        0.4,
-      );
-  }
-}
-
-/** The road south: from the stair's foot, winding, to a thread on the hills. */
-function road(c: Ctx) {
-  const mid = (t: number): [number, number] => [
-    2860 + Math.sin(t * 7.4 + 0.4) * 330 * t ** 0.9 - 130 * (1 - t),
-    HY + 8 + (H - HY) * t ** 1.5,
-  ];
-  const n = 70;
-  const left: [number, number][] = [],
-    right: [number, number][] = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n,
-      [x, y] = mid(t),
-      w = 3 + 120 * t ** 1.6;
-    left.push([x - w, y]);
-    right.push([x + w, y]);
-  }
-  plate(
-    c,
-    [...left, ...right.reverse()],
-    mix(hex("#e6c59c"), COIL.haze, 0.25),
-    {
-      line: 2,
-      foot: 0.2,
-      grain: 0.5,
-    },
-  );
+  southLand(c);
 }
 
 /**
