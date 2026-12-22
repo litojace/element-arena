@@ -6,7 +6,8 @@
  *     --config scripts/skill-sfx/playwright.config.ts play-match.spec.ts --trace off
  *
  * Writes OUT/today.wav and OUT/new.wav (48 kHz stereo, at the player's
- * default effects level; MUSIC=1 adds the match's song), and OUT/timing.json:
+ * default effects level; MUSIC=1 adds the match's song; BEDS=-3,-6 tries your
+ * beds 3 dB and others' 6 dB under the game's), and OUT/timing.json:
  * every clip with its start, and every bed's first and last sound in the
  * rendered samples against its skill's first and last snapshot.
  */
@@ -20,6 +21,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROUND = resolve(process.env.ROUND ?? "skill-sfx/kit.json");
 const OUT = resolve(process.env.OUT ?? "skill-sfx");
 const MUSIC = !!process.env.MUSIC;
+const BEDS = process.env.BEDS?.split(",").map(Number);
+if (BEDS && (BEDS.length !== 2 || BEDS.some(Number.isNaN)))
+  throw new Error(`BEDS=<yours dB>,<others dB>, got "${process.env.BEDS}"`);
+const bedLevels = BEDS && { yours: BEDS[0], others: BEDS[1] };
 
 test("the game's sound of a round", async ({ page }) => {
   test.setTimeout(600_000);
@@ -66,18 +71,20 @@ test("the game's sound of a round", async ({ page }) => {
     );
   mkdirSync(OUT, { recursive: true });
   for (const sounds of ["today", "new"]) {
-    const { wav, loudest } = await inGame({ sounds, music: MUSIC });
+    const { wav, loudest } = await inGame({ sounds, music: MUSIC, bedLevels });
     writeFileSync(join(OUT, `${sounds}.wav`), Buffer.from(wav, "base64"));
     expect(loudest, `${sounds}.wav is silent`).toBeGreaterThan(0.01);
   }
   const { clips, dropped, sheetBytes } = await inGame({
     sounds: "new",
     music: false,
+    bedLevels,
   });
   const { beds } = await inGame({
     sounds: "new",
     music: false,
     bedsOnly: true,
+    bedLevels,
   });
   writeFileSync(
     join(OUT, "timing.json"),
