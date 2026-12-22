@@ -251,7 +251,7 @@ export function drawPrismatail(
   const at = paintPrismell(g, {
     x: boss.x,
     y: boss.y,
-    angle: boss.angle,
+    angle: life.angle,
     clock: pose.time,
     phase: r.phase,
     reduced,

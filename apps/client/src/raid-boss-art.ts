@@ -95,7 +95,7 @@ export function drawRaidBoss(
   const core = paintCragmuff(g, {
     x: boss.x + recoil + Math.sin(pose.time * 17) * pose.crash * 5 * motion,
     y: boss.y,
-    angle: boss.angle,
+    angle: life.angle,
     time: pose.time,
     breath: life.breath,
     phase: r.phase,

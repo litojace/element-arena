@@ -1082,7 +1082,7 @@ export function drawTidewyrm(
   const head = paintTidelotl(g, {
     x: boss.x + Math.sin(hurt * Math.PI * 3) * hurt * 6 * motion,
     y: boss.y + 12,
-    angle: boss.angle,
+    angle: life.angle,
     clock: t,
     phase: r.phase,
     reduced,

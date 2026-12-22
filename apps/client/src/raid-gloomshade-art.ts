@@ -928,7 +928,7 @@ export function drawGloomshade(
       key: `shade-${b.id}`,
       x: b.x + shake,
       y: b.y,
-      angle: boss.angle,
+      angle: life.angle,
       clock: t + b.id * 0.37,
       phase: r.phase,
       reduced,

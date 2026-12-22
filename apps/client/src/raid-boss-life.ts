@@ -1,5 +1,6 @@
 import { BossPerformance } from "./boss-performance";
 import { BossFacing } from "./boss-facing";
+import { bossSkillsOf } from "./boss-skills/switch";
 import type { Fighter, Snapshot } from "@arena/shared";
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -71,16 +72,16 @@ export class BossLife {
       move && windup < 0.25 && blinkAt > 4.56
         ? Math.sin(((blinkAt - 4.56) / 0.24) * Math.PI)
         : 0;
-    const action = this.performance.sample(state, boss, dt, reduced, windup);
+    const action = this.performance.sample(state, boss, dt, reduced, windup),
+      casting = windup > 0 || action.casts.some((cast) => cast.age < 0.35);
     return {
       action,
-      view: this.facing.sample(
-        state,
-        boss,
-        windup > 0 || action.casts.some((cast) => cast.age < 0.35),
-      ),
+      view: this.facing.sample(state, boss, casting),
       /** Where it faces (screen radians): travel, or the attack's aim. */
       heading: this.facing.heading,
+      /** The angle its body is drawn at. The redrawn attacks turn it to what
+       * it casts at; the server may keep steering it meanwhile. */
+      angle: casting && bossSkillsOf(r.boss) ? this.facing.heading : boss.angle,
       time: t,
       breath: Math.sin(t * 1.8) * move,
       sway: Math.sin(t * 1.15) * move,

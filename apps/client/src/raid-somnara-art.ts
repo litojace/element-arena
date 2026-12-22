@@ -564,7 +564,7 @@ export function drawSomnara(
   paintSnoozaku(g, {
     x: boss.x,
     y: boss.y,
-    angle: boss.angle,
+    angle: life.angle,
     time: t,
     phase: r.phase,
     reduced,
