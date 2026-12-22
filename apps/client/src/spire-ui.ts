@@ -18,6 +18,7 @@ import {
   type SpireFloor,
   SPIRE_BUILT_TOP,
 } from "../../../packages/shared/src/spire";
+import { partyWinNote } from "./party/party-win-note";
 import { t } from "./i18n";
 import {
   spireAscendantName,
@@ -345,7 +346,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
     const banner = conquered
       ? `<p class="spire-conquered" role="status">${menuIcon("leaderboard")}<span><b>${t("spire.end.defeated", { boss: escape(ascendantOf(top)) })}</b> ${t("spire.end.zoneYours", { zone: escape(spireZoneName(zoneOf(top))) })} ${nextZone ? (nextZone.floor <= SPIRE_BUILT_TOP ? t("spire.end.nextZone", { zone: nextZone.zone, floor: nextZone.floor }) : t("spire.end.moreSoon")) : t("spire.end.summitText", { n: zoneOf(top).id })}</span></p>`
       : "";
-    body = `${banner}<div class="rc-summary spire-summary"><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${s.best || "—"}</b><small>${t("spire.end.best")}</small></span><span class="rc-stat"><b class="ui-num">${checkpoint}</b><small>${t("spire.end.checkpoint")}</small></span><span class="rc-stat"><b class="ui-num">${clock(s.climbSeconds)}</b><small>${t("spire.end.time")}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${t("spire.end.downs")}</small></span></div></div>${rewards}<p class="spire-held"><span class="ui-kicker">${t("spire.end.blessings")}</span>${escape(held(state, me.id))}</p>${saved ? `<p class="rc-save${!saving && !failed ? " is-saved" : failed ? " is-error" : ""}" role="status">${saved}</p>` : ""}${conquered ? "" : `<p class="rc-tip">${escape(spireFinishTip(r.message))}</p>`}`;
+    body = `${banner}${partyWinNote(r.partyWin?.[me.id])}<div class="rc-summary spire-summary"><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${s.best || "—"}</b><small>${t("spire.end.best")}</small></span><span class="rc-stat"><b class="ui-num">${checkpoint}</b><small>${t("spire.end.checkpoint")}</small></span><span class="rc-stat"><b class="ui-num">${clock(s.climbSeconds)}</b><small>${t("spire.end.time")}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${t("spire.end.downs")}</small></span></div></div>${rewards}<p class="spire-held"><span class="ui-kicker">${t("spire.end.blessings")}</span>${escape(held(state, me.id))}</p>${saved ? `<p class="rc-save${!saving && !failed ? " is-saved" : failed ? " is-error" : ""}" role="status">${saved}</p>` : ""}${conquered ? "" : `<p class="rc-tip">${escape(spireFinishTip(r.message))}</p>`}`;
     const readyCount = heroes.filter((p) => p.ready).length;
     const retryWait = me.ready || !heroes.every((p) => p.connected);
     const again = t("spire.end.climbAgain");

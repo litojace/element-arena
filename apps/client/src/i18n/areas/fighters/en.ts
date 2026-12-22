@@ -187,6 +187,7 @@ export const fighters = {
   "fighters.item.journeyReward": "Journey reward",
   "fighters.item.cupReward": "Weekend Cup prize · 1st place",
   "fighters.item.founderReward": "Founder pack · thank you!",
+  "fighters.item.partyReward": "Won with friends",
   "fighters.item.storyReward": "Story mode prize",
 
   "fighters.stage.label": "Try-on stage",

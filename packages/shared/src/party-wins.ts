@@ -133,23 +133,56 @@ export interface PartyProgress {
 
 /** What only winning with friends gives. No power, and never sold. */
 export type PartyReward = (
-  { kind: "title"; name: string } | { kind: "item"; id: string }
+  | {
+      kind: "title";
+      name: string;
+      tier: "rare" | "epic" | "legendary";
+      /** What earns it, for the title table (title-tier.ts). */
+      goal: string;
+    }
+  | { kind: "item"; id: string }
 ) & {
   /** The number of PartyProgress it needs. */
   need: { of: "days" | "bosses" | "floor" | "friends"; count: number };
 };
 export const PARTY_WIN_REWARDS: readonly PartyReward[] = [
-  { kind: "title", name: "Better Together", need: { of: "days", count: 1 } },
-  { kind: "title", name: "Squad Goals", need: { of: "friends", count: 2 } },
+  {
+    kind: "title",
+    name: "Better Together",
+    tier: "rare",
+    goal: "Win a raid or a Spire floor with a friend",
+    need: { of: "days", count: 1 },
+  },
+  {
+    kind: "title",
+    name: "Squad Goals",
+    tier: "epic",
+    goal: "Win a raid or a Spire floor with two friends or more",
+    need: { of: "friends", count: 2 },
+  },
   {
     kind: "title",
     name: "Partners in Climb",
+    tier: "epic",
+    goal: "Clear floor 10 of the Spire with a friend",
     need: { of: "floor", count: 10 },
   },
-  { kind: "title", name: "Dream Team", need: { of: "bosses", count: 7 } },
+  {
+    kind: "title",
+    name: "Dream Team",
+    tier: "legendary",
+    goal: "Beat all seven raid bosses with a friend",
+    need: { of: "bosses", count: 7 },
+  },
   { kind: "item", id: "besties-frame", need: { of: "days", count: 7 } },
   { kind: "item", id: "high-five-finale", need: { of: "days", count: 15 } },
-  { kind: "title", name: "Inseparable", need: { of: "days", count: 30 } },
+  {
+    kind: "title",
+    name: "Inseparable",
+    tier: "legendary",
+    goal: "Win with a friend on 30 different days",
+    need: { of: "days", count: 30 },
+  },
 ];
 
 /** How far a player is towards one of them, never past what it needs. */

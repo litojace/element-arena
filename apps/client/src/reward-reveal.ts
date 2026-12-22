@@ -159,6 +159,7 @@ export function rewardCard(
  * offers Equip now (titles are worn from the profile). Raid rewards, and any
  * other cosmetic (RevealItem), use the same card.
  */
+let dismissed: (() => void) | undefined;
 export function showRewardReveal(
   items: (RaidReward | RevealItem)[],
   champion: CharacterId,
@@ -167,7 +168,9 @@ export function showRewardReveal(
 ) {
   const rewards = items.map(asReveal);
   if (!rewards.length) return Promise.resolve();
+  // A new reveal takes the open one's place; that one is over.
   document.getElementById("reward-reveal")?.remove();
+  dismissed?.();
   const root = document.createElement("div");
   root.id = "reward-reveal";
   root.setAttribute("role", "dialog");
@@ -176,6 +179,7 @@ export function showRewardReveal(
   host.append(root);
   let index = 0;
   return new Promise<void>((resolve) => {
+    dismissed = resolve;
     const show = () => {
       const r = rewards[index];
       const last = index === rewards.length - 1;
@@ -238,4 +242,17 @@ export function showRewardReveal(
     };
     show();
   });
+}
+
+let queue: Promise<void> = Promise.resolve();
+/**
+ * showRewardReveal, after any other queued reveal is dismissed: one win can
+ * bring a boss's rewards and a party's, each on its own answer from the
+ * server.
+ */
+export function queueRewardReveal(
+  ...args: Parameters<typeof showRewardReveal>
+) {
+  queue = queue.then(() => showRewardReveal(...args));
+  return queue;
 }
