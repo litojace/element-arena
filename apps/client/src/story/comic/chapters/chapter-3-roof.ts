@@ -150,7 +150,7 @@ export const CHAPTER_3_ROOF: Comic = {
           sounds: [
             {
               text: { line: "story.ch3.roof.booLetters" },
-              x: 20,
+              x: 17,
               bottom: 60,
               tilt: -9,
               size: "loud",

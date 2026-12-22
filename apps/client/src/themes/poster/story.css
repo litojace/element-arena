@@ -451,6 +451,12 @@
   margin-right: 8px;
   color: var(--gold);
 }
+/* A long one takes two lines: side by side they share the foot's room. */
+:root[data-ui="poster"] .story-comic .sc-reply > span {
+  white-space: normal;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
 /* Cream is what is chosen (going back to a page whose reply was picked). */
 :root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"] {
   background: var(--paper);
