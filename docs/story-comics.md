@@ -136,6 +136,8 @@ under half its size, and a small figure's outlines come out in steps
 Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
 pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it.
+`emptyHands` draws a champion without the piece it holds (Duskveil while its
+lantern hangs on a post).
 
 ## Things in a panel
 
