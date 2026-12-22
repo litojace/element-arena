@@ -57,6 +57,10 @@ def problems(pages, today):
     for page, lines in pages:
         for line in lines:
             where = f"{page} · {line['key']}"
+            # A new line can have its English in the game before the other five.
+            waiting = any(today[l] and line["key"] not in today[l] for l in LANGS)
+            if waiting != line["new"]:
+                yield f"{where}: marked {'new' if line['new'] else 'old'}, wrongly"
             for lang in LANGS:
                 text = line.get(lang)
                 if not text:
@@ -68,9 +72,6 @@ def problems(pages, today):
                     yield f"{where} {lang}: a character the game can't show: {text}"
                 if re.findall(r"{\w+}", text) != re.findall(r"{\w+}", line["en"]):
                     yield f"{where} {lang}: its {{names}} differ from the English"
-                known = line["key"] in today[lang]
-                if today[lang] and known == line["new"]:
-                    yield f"{where} {lang}: marked {'new' if line['new'] else 'old'}, wrongly"
 
 
 def lines_today(ref, keys):
@@ -98,9 +99,9 @@ def table(rows):
 
 def now(today, line, lang):
     """Today's line, "(new)" where there is none, "same" where it stays."""
-    if line["new"]:
+    old = today[lang].get(line["key"])
+    if old is None:
         return "_(new)_"
-    old = today[lang][line["key"]]
     return "_same_" if old == line[lang] else old
 
 
