@@ -24,6 +24,8 @@ export interface OfflineOptions {
   music: boolean;
   /** Only your own beds, to measure where they really start and end. */
   bedsOnly?: boolean;
+  /** Try the beds at other levels than the game's (dB up or down). */
+  bedLevels?: { yours: number; others: number };
 }
 /** One source the game started: which clip, when, and when it was cut. */
 export interface Started {
@@ -45,7 +47,7 @@ function runningContext(seconds: number) {
 
 export async function playMatch(
   snaps: WireSnapshot[],
-  { sounds, music, bedsOnly = false }: OfflineOptions,
+  { sounds, music, bedsOnly = false, bedLevels }: OfflineOptions,
 ) {
   const seconds = snaps.length / RULES.tick + 1;
   const ctx = runningContext(seconds);
@@ -69,6 +71,7 @@ export async function playMatch(
     await audio.tracks.load(live, "pvp");
   }
   await audio.sounds.load(live);
+  if (bedLevels) relevelBeds(audio, bedLevels);
   const dropped = watchDropped(audio, () => snapshotAt);
   const started: Started[] = [];
   watchSources(ctx, audio, champions, started, () => snapshotAt);
@@ -157,6 +160,25 @@ export function envelope(buffer: AudioBuffer) {
       for (let i = k * step; i < (k + 1) * step; i++) sum += lane[i] ** 2;
     return Math.sqrt(sum / step / lanes.length);
   });
+}
+
+/** Plays every bed this much louder or quieter than the game does. */
+function relevelBeds(
+  audio: AudioManager,
+  { yours, others }: { yours: number; others: number },
+) {
+  const { beds } = audio.skills;
+  const sync = beds.sync.bind(beds);
+  beds.sync = (ctx, out, wanted) =>
+    sync(
+      ctx,
+      out,
+      wanted.map((bed) => ({
+        ...bed,
+        gain:
+          bed.gain * 10 ** ((bed.key.startsWith("me:") ? yours : others) / 20),
+      })),
+    );
 }
 
 /** Notes every part the game had no voice free for (audio.ts `admit`). */

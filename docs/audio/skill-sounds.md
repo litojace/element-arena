@@ -147,7 +147,12 @@ In a real 2v2 round (29 s, all four fighters use their ultimate):
   hits, swap bursts and single pulses or ends. Yours always play.
   Others' skills may use 12 voices, their basics 9, yours 14.
 - Peak −3.2 dBFS, nothing clipped (today's sound: −3.7). Its loudest 50 ms
-  is 0.6 dB under today's, its median 2.5 dB over: the beds.
+  is 0.6 dB under today's, its median 2.5 dB over. The beds are about half
+  of that rise: without them the median is 1.2 dB over. The rest is the
+  sounds each strike now has.
+- A quieter-beds try (`BEDS=-3,-6`: yours 3 dB, others' 6 dB down) has its
+  median 1.7 dB over today's. Kits pick their takes at random, so two
+  renders of one level differ a little too.
 - The three champions' sounds take 7.3 MB decoded. A fight of four
   different champions is about 10 MB, by these three's average.
 - Download: 578 KB for three, so about 3.5 MB for all 18.
