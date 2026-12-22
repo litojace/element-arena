@@ -248,9 +248,11 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
     "Rồi Lumiwick mang mọi điều ước lên. Lên tới tận trời.",
+  "story.ch6.noteBack":
+    "Thú Giữ Nốt LA đã đúng nốt trở lại. Được sáu rồi. Còn một.",
   "story.ch6.festival.goingToFindIt":
     "Nhóc biết không, Cindrake với mấy đứa kia sẽ tìm ra nốt sai đó.",
-  "story.ch6.festival.dontLetThem": "Đừng để tụi nó dập tắt nốt đó.",
+  "story.ch6.festival.dontLetThem": "Đừng để ai dập tắt nốt đó.",
   "story.ch6.festival.whatIsIt": "S-sao vậy? Nó là gì?",
   "story.ch6.festival.argument": "Ở phía bắc, bầu trời bắt đầu cãi nhau.",
   "story.ch6.festival.goOnAhead":

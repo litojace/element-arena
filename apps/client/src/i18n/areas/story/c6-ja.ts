@@ -249,6 +249,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "ラ〜",
   "story.ch6.festival.rideHome":
     "それからLumiwickは、みんなの願いを運んだ。空のてっぺんまで。",
+  "story.ch6.noteBack":
+    "「ラ」のキーパーが元の音に戻った。これで六人。残りは一人。",
   "story.ch6.festival.goingToFindIt":
     "ねえ、Cindrakeたちは、まちがった音を見つけちゃうよ。",
   "story.ch6.festival.dontLetThem": "あれを、消させないで。",

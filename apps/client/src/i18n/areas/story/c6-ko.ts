@@ -239,6 +239,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "라~",
   "story.ch6.festival.rideHome":
     "그리고 Lumiwick은 모든 소원을 갖고 올라갔어요. 하늘 끝까지.",
+  "story.ch6.noteBack":
+    "“라”의 키퍼가 자기 음을 찾았어요. 이제 여섯. 하나가 남았어요.",
   "story.ch6.festival.goingToFindIt":
     "있잖아요, Cindrake랑 다들 결국 틀린 음을 찾아낼 거예요.",
   "story.ch6.festival.dontLetThem": "그걸 끄지 못하게 해 줘요.",

@@ -264,6 +264,7 @@ export const storyC6 = {
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
     "Then Lumiwick carried every wish up. All the way up.",
+  "story.ch6.noteBack": "LA's Keeper is back in tune. Six so far. One to go.",
   "story.ch6.festival.goingToFindIt":
     "Cindrake and the others are going to find the wrong note, you know.",
   "story.ch6.festival.dontLetThem": "Don't let them snuff it.",

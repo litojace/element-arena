@@ -197,6 +197,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "拉~",
   "story.ch6.festival.rideHome":
     "然后，Lumiwick带着所有的愿望飞了上去。一直飞到最高处。",
+  "story.ch6.noteBack": "“拉”的守音兽找回了音。这是第六只，还有一只。",
   "story.ch6.festival.goingToFindIt": "Cindrake他们早晚会找到错音的。",
   "story.ch6.festival.dontLetThem": "别让他们把它弄灭。",
   "story.ch6.festival.whatIsIt": "为、为什么？它是什么？",

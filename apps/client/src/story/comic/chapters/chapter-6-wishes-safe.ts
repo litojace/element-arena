@@ -4,10 +4,10 @@
  */
 import type { Comic, ComicProp } from "../comic-types";
 
-/** The oldest wish, stood on the ground before Granny Maple. */
+/** The oldest wish, stood before Granny Maple, clear of the stone behind. */
 const THE_OLDEST: ComicProp = {
   picture: "festival-lantern-old-stood",
-  spot: { x: 33, bottom: 8.5, height: 18 },
+  spot: { x: 28, bottom: 8.5, height: 18 },
 };
 
 export const CHAPTER_6_WISHES_SAFE: Comic = {

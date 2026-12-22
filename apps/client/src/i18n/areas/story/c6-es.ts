@@ -249,6 +249,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
     "Y Lumiwick subió todos los deseos. Hasta lo más alto.",
+  "story.ch6.noteBack":
+    "El Guardián del LA volvió a afinar. Van seis. Falta uno.",
   "story.ch6.festival.goingToFindIt":
     "Cindrake y el resto van a encontrar la nota equivocada. Tarde o temprano.",
   "story.ch6.festival.dontLetThem": "No dejes que la apaguen.",

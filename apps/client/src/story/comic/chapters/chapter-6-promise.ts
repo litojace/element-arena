@@ -6,6 +6,7 @@
  */
 import { KEEPER_NOTES } from "../cues/notes";
 import type { Comic } from "../comic-types";
+import { noteBack } from "../hum-so-far";
 import { looksUp, wish } from "./chapter-6-night";
 
 export const CHAPTER_6_PROMISE: Comic = {
@@ -108,6 +109,7 @@ export const CHAPTER_6_PROMISE: Comic = {
         },
       ],
     },
+    noteBack(6, "story.ch6.noteBack"),
     {
       // Panel 17a · in the dark · 4.5 s: it heard. It doesn't try the note.
       id: "in-the-dark",
