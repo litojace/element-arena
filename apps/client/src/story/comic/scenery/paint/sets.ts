@@ -4,6 +4,7 @@
  * game: it shows the pictures.
  */
 import type { ScenerySet } from "./scene-picture";
+import { HUM_SET } from "./hum-lights";
 import { SHALLOWS_SET } from "./shallows";
 import { SHALLOWS_COURT_SET } from "./shallows-court";
 import { SHALLOWS_DOCK_SET } from "./shallows-dock";
@@ -70,4 +71,5 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   KIOSK_SET,
   STORM_TWINS_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
+  HUM_SET,
 ];

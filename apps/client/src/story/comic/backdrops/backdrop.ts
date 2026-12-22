@@ -60,4 +60,6 @@ export interface Backdrop {
    */
   ground: "painted" | "strip" | "none";
   light?: SceneLight;
+  /** Its sky is too dark for an ink caption: cream, as at night. */
+  darkSky?: boolean;
 }

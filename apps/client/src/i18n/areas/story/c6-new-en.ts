@@ -17,13 +17,14 @@ export const storyC6New = {
   "story.ch6.oldRing.title": "The Old Fire Ring",
   "story.ch6.promise.title": "All the Way Up",
   // Previously: the Hum and the hunt, then what chapter 5 left open.
-  "story.ch6.previously.hum":
-    "Seven Keepers hold the Hum, the song under everything. Five are back in tune.",
-  "story.ch6.previously.hunt":
+  "story.ch6.before.hum":
+    "Seven Keepers hold the Hum, the song under everything.",
+  "story.ch6.before.count": "Five are back in tune.",
+  "story.ch6.before.hunt":
     "Somewhere, a wrong note is hiding. Everyone is hunting it.",
-  "story.ch6.previously.yourFace":
+  "story.ch6.before.yourFace":
     "Also, you met an Echo with your face. It popped. It's fine.",
-  "story.ch6.previously.askIt":
+  "story.ch6.before.askIt":
     "Prismell said to ask the one who sees everything from up there.",
   // The opening: why you came, who it is, and what is in the way.
   "story.ch6.opening.oneQuestion":
@@ -47,7 +48,7 @@ export const storyC6New = {
   "story.ch6.canyon.butterfingers":
     "OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS!",
   "story.ch6.canyon.twoEchoes":
-    "And two Echoes are playing in it. You know, the copies our tussles leave.",
+    "And two Echoes are playing in it. You know, the ones our tussles leave behind.",
   "story.ch6.canyon.clearThemOut":
     "Help me clear them out. Then I'm yelling at the sky.",
   // After T2: it heckles; one ember stays warm; what Lumoth saw, and the plan.
@@ -64,18 +65,18 @@ export const storyC6New = {
   "story.ch6.wall.goingUp":
     "Either way, we're going up. We just need a warm hearth.",
   "story.ch6.wall.takesFive":
-    "A hearth takes five. There are more by the lava. I can c-carry them.",
+    "A hearth takes five embers. There are more by the lava. I can c-carry them.",
   "story.ch6.wall.walkWithMe":
     "But Echoes love anything that glows. Walk with me?",
   // S1: what the festival is, the errand, and the oldest wish.
   "story.ch6.wall.everyYear": "Every year, we fold our wishes into lanterns.",
   "story.ch6.wall.carriesThemUp":
-    "Lumiwick carries them up, higher than any lantern can fly.",
+    "Lumiwick carries them up, and we hold the string till it comes back.",
   "story.ch6.wall.takeThemDown":
     "They'll spoil if they hang much longer. Help me take them down?",
   "story.ch6.wall.allSafe": "All safe. Not one wish creased. Thank you, dear.",
   "story.ch6.wall.theOldest":
-    "This one's the oldest. Such small, careful letters.",
+    "This one's years old. Somebody never let me send it up.",
   "story.ch6.wall.notTelling": "I know whose it is. I'm not telling.",
   // After T4: the first bowl, and the way up.
   "story.ch6.square.firstBowl": "Hot soup! First bowl goes to the tail.",
@@ -106,6 +107,8 @@ export const storyC6New = {
     "We light the festival fire here. Lumiwick always came down for it.",
   "story.ch6.steps.toldUs":
     "It sat with us kids and told us what the world looks like.",
+  "story.ch6.steps.heldTheString":
+    "Then it carried our wishes up, and we all held the string.",
   "story.ch6.steps.itJustDidnt": "This year it just… didn't.",
   "story.ch6.steps.oneWarmSpot":
     "There's still one warm spot. It moves when the wind does.",
@@ -116,7 +119,7 @@ export const storyC6New = {
   "story.ch6.steps.isNineBrave": "…Is nine brave?",
   "story.ch6.steps.nineMore": "It's nine more than yesterday.",
   "story.ch6.steps.greatHair":
-    "Stair's open! …Who's that blocking it? Great hair.",
+    "Stairs are open! …Who's that blocking them? Great hair.",
   "story.ch6.steps.yourEcho": "Cindrake. That's your Echo.",
   "story.ch6.steps.gotTheDive":
     "It stood under Lumiwick too long. It's got the dive.",
@@ -172,7 +175,7 @@ export const storyC6New = {
   "story.ch6.festival.iWasBrave": "I was brave.",
   "story.ch6.festival.didntAsk": "…I didn't even have to ask!",
   "story.ch6.festival.thatOnesMine":
-    "That one's mine! From when I was little. “Wish I was brave.”",
+    "That one's mine! I was too scared to send it. “Wish I was brave.”",
   "story.ch6.festival.wantItBack": "Want it back?",
   "story.ch6.festival.doneWithIt": "No. Let it go up. I'm done with it.",
   // The promise: who they are, a question nobody answers, and goodbye.

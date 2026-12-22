@@ -93,7 +93,7 @@ export const CHAPTER_6_STEPS: Comic = {
           ms: 5600,
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
-            to: { x: -9, y: -7, zoom: 1.22 },
+            to: { x: -9, y: -6, zoom: 1.18 },
             ms: 1600,
           },
           actors: [

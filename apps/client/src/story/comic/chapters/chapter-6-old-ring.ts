@@ -71,6 +71,49 @@ export const CHAPTER_6_OLD_RING: Comic = {
       ],
     },
     {
+      // The string: how they kept hold of it.
+      id: "held-the-string",
+      panels: [
+        {
+          backdrop: "high-steps-ring-waxed",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: -3, y: -3, zoom: 1.2 },
+            to: { x: -3, y: 2, zoom: 1.14 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              spot: { x: 22, bottom: 13, height: 38 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              beats: [{ at: 700, pose: "victory" }],
+              spot: { x: 50, bottom: 15, height: 37 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "pyranda",
+              line: "story.ch6.steps.heldTheString",
+              left: 28,
+              right: 20,
+              top: 5,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // What didn't happen this year.
       id: "this-year",
       panels: [
@@ -89,7 +132,6 @@ export const CHAPTER_6_OLD_RING: Comic = {
               mood: "hurt",
               pose: "idle",
               facing: "right",
-              turns: [{ at: 300, facing: "down" }],
               spot: { x: 34, bottom: 14, height: 38 },
             },
             {

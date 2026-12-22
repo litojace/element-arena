@@ -4,10 +4,11 @@
  * and the pages its read-through added: why you came, who is up there, and
  * what shuts the road.
  *
- * (Its two pages of "Previously", with chapter 5's Prismell, come with that
- * chapter's comics: previously.ts, story.ch6.previously.)
+ * (The second page of "Previously", chapter 5's Prismell, comes with that
+ * chapter's comics: previously.ts, story.ch6.previously, story.ch6.before.)
  */
 import type { Comic, ComicActor, ComicProp } from "../comic-types";
+import { humSoFar } from "../hum-so-far";
 
 /** The woodpile's two pages share the heap Pyranda hides behind and the two
  * who find it. */
@@ -37,6 +38,14 @@ export const CHAPTER_6_OPENING: Comic = {
   kicker: "story.ch6.kicker",
   title: "story.ch6.title",
   pages: [
+    humSoFar({
+      tuned: 5,
+      lines: [
+        "story.ch6.before.hum",
+        "story.ch6.before.count",
+        "story.ch6.before.hunt",
+      ],
+    }),
     {
       // Panel 1 · establishing · low angle · 5 s: the road in, and up.
       id: "road-in",

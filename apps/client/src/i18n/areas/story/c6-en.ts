@@ -78,7 +78,7 @@ export const storyC6 = {
   "story.ch6.steps.butNine": "But you did nine.",
   // After T7 (panel 10): the Terrace stair.
   "story.ch6.steps.properTussle":
-    "Finally. A proper tussle. And I only got to watch.",
+    "Finally. A real tussle. And I only got to watch.",
   "story.ch6.steps.lookGood": "…I look really good, huh?",
   "story.ch6.steps.notSmug": "It's not smug, you know. I know that laugh.",
   "story.ch6.steps.nobodyAsks": "It's the one you do so nobody asks.",
@@ -106,7 +106,7 @@ export const storyC6 = {
   // Closing (panel 17): the note it sings, and the wishes.
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
-    "That year, Lumiwick carried the wishes up itself. All the way up.",
+    "Then Lumiwick carried every wish up. All the way up.",
   // The cliffhanger (panel 18).
   "story.ch6.festival.dontLetThem": "Don't let them snuff it.",
   "story.ch6.festival.argument": "To the north, the sky started an argument.",

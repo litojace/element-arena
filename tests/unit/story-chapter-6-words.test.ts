@@ -88,8 +88,8 @@ describe("chapter 6's words", () => {
 
   it("every line written for a comic is said in one", () => {
     const said = JSON.stringify(COMICS);
-    // The two pages of "Previously" wait for chapter 5's comics.
-    const waiting = /^story\.ch6\.previously\./;
+    // The second page of "Previously" waits for chapter 5's comics.
+    const waiting = /^story\.ch6\.before\.(yourFace|askIt)$/;
     const unsaid = (Object.keys(storyC6New) as MessageKey[]).filter(
       (key) => !waiting.test(key) && !said.includes(`"${key}"`),
     );
