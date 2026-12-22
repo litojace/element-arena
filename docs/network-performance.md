@@ -2225,8 +2225,9 @@ this phone stopped there. This is the state of it.
 long-animation-frame entry stays open until the frame is drawn. Tested in
 Chromium with the page idle and only the compositor busy: one entry of
 579 ms, `blockingDuration` 0, no script. So `main` near the whole frame with
-`script` 0 fits a page that waited. The report cannot tell that from browser
-work that is not script; `by` can name a script that took under half a
+`script` 0 fits a page that waited. `blocked` was added to tell that from
+browser work that is not script (this section's matches have none), and
+`countdownMax` for a freeze before live play. `by` can name a script that took under half a
 millisecond of the frame.
 
 **The freeze in the first second.**
@@ -2247,24 +2248,35 @@ millisecond of the frame.
 - What does change is the page. The countdown leaves, the browser cuts its
   layers anew (`#hud`'s from 965×434 to 188×220, and one more for the menu
   bar), and it paints again what the countdown had held still.
-- **Most likely cause:** the page waits while the browser's compositor or
-  the GPU works through that repaint, for the first time since the app
+- **Why it paints so much: the enemy arrow.** The arrow circling your
+  fighter shows on the first live frames and moves every frame. It had no
+  layer of its own, so the browser drew it into the layer of whatever lay
+  over it (the score badge, or the menu button with an opponent standing
+  still) and painted that again at each move.
+- **Most likely cause of the freeze:** the page waits while the browser's
+  compositor or the GPU works through that first repaint after the app
   opened. Not proven: the cloud container has no GPU compositing, so the
   freeze itself never showed there.
 
-**Proposed, not built:** `#hud` on a layer of its own in a battle
-(`will-change: transform`). Injected in the same replay, paint tasks a
-second (two runs each, software raster):
+**The change: on Android the arrow is a layer of its own**
+(`match-badge.css`, `.own-layer`; set in `arena-scene.ts`). Paint tasks a
+second in the same replay (two runs each, software raster):
 
-| Layer of its own          | Fight's start | Two seconds in |
-| ------------------------- | ------------- | -------------- |
-| none (main)               | 50, 51        | 19, 23         |
-| `#hud`                    | **16, 16**    | **3, 3**       |
-| `#battle-menu`            | 56, 53        | 29, 24         |
-| `#arena-overlay`          | 57, 55        | 27, 26         |
-| `#hud` and `#battle-menu` | 15, 16        | 3, 3           |
+| Layer of its own             | Fight's start | Two seconds in |
+| ---------------------------- | ------------- | -------------- |
+| none                         | 50, 51        | 19, 23         |
+| **the arrow**                | **16, 16**    | **3, 3**       |
+| none, opponent standing      | 52            | 5              |
+| the arrow, opponent standing | 15, 16        | 2, 3           |
 
-It cuts the repaint; whether it cuts the freeze only the phone can say.
+`#hud` on a layer of its own did as well with an opponent who moved, but
+not with one who stood still (52), and it moved the badge's words by part
+of a pixel. The menu button's or the countdown's own layer did nothing.
+Boxes and pixels stay as they were (`tests/visual/arrow-layer.spec.ts`);
+the page has as many layers as before. iPhone is left alone: it is smooth,
+and no iPhone browser runs here to check it on. Whether the freeze goes,
+only the phone can say. The raid's arrows toward allies and answers move
+the same way and were not measured.
 
 **Slow frames near hits and skills: cause not known.** Frames over 34 ms, in
 the three duels together: 1.03 a second near a hit on you, 0.86 near your

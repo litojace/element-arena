@@ -1535,7 +1535,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         density: () => renderScale(),
       };
     }
-    this.enemyBearing.className = "enemy-bearing";
+    // On Android the arrow is a layer of its own (match-badge.css).
+    this.enemyBearing.className =
+      deviceKind().os === "android"
+        ? "enemy-bearing own-layer"
+        : "enemy-bearing";
     this.enemyBearing.hidden = true;
     this.enemyBearing.innerHTML =
       '<span aria-hidden="true">➜</span><strong></strong>';

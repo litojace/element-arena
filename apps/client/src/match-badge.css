@@ -200,6 +200,16 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   background: none;
   overflow: visible;
 }
+/* On Android it is a layer of its own (arena-scene.ts): it shows as the fight
+   starts and moves every frame, and the browser had drawn it into the layer
+   of whatever lay over it (the score badge, the menu button), painting those
+   again each time: about 50 paint tasks in the fight's first second, 16
+   with the layer, just where the owner's Moto froze
+   (docs/network-performance.md, section 31). It has a transform already, so
+   nothing is placed differently. */
+.enemy-bearing.is-orbit.own-layer {
+  will-change: transform;
+}
 .enemy-bearing.is-orbit strong {
   display: none;
 }
