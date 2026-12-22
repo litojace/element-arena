@@ -654,6 +654,8 @@ export interface LumiCue {
   deadAge: number;
   /** Seconds since a new phase began (its flare). */
   roarAge: number;
+  /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
+  lavish?: boolean;
 }
 export interface LumiPose extends Keys {
   action: string;
@@ -669,6 +671,9 @@ export interface LumiPose extends Keys {
   wickRot: number;
   wickF: number;
   flick: number;
+  /** A redesign's temper: how far its new chapter shows, and whether its extras move. */
+  turned?: number;
+  stir?: boolean;
 }
 /** Which table and time a moment of battle reads (most important first). */
 export function lumiwickAction(c: LumiCue): { id: string; t: number } {

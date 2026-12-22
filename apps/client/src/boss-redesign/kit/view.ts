@@ -36,11 +36,12 @@ export interface View {
   light(n: Vec): number;
 }
 
-export function viewAt(yaw: number, index = -1): View {
+/** `pitch`: how far the camera looks down on it (up at it, below zero). */
+export function viewAt(yaw: number, index = -1, pitch = PITCH): View {
   const c = Math.cos(yaw),
     s = Math.sin(yaw),
-    cp = Math.cos(PITCH),
-    sp = Math.sin(PITCH);
+    cp = Math.cos(pitch),
+    sp = Math.sin(pitch);
   const turn = (p: Vec) => {
     const x = p.x * c + p.z * s,
       z = -p.x * s + p.z * c;

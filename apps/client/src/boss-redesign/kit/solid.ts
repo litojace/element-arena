@@ -43,7 +43,7 @@ export function depthAt(masses: Mass[], p: Vec): { depth: number; out: Vec } {
   return { depth: sum, out: unit(out) };
 }
 /** The way from a screen point into the body, in body space. */
-function raysOf(view: View) {
+export function raysOf(view: View) {
   const right = vec(view.turn(vec(1, 0, 0)).x, 0, view.turn(vec(0, 0, 1)).x),
     rows = [vec(1, 0, 0), vec(0, 1, 0), vec(0, 0, 1)].map((a) => view.turn(a));
   const up = vec(rows[0].y, rows[1].y, rows[2].y),

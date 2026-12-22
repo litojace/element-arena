@@ -33,7 +33,11 @@ import {
   prepaintAtlas as prepaintPrismell,
 } from "./boss-prismell-rig";
 import { prewarmAtriumAtlas } from "./raid-prismatail-atrium-rig";
-import { prewarmLumiwick, prepaintLumiwick } from "./boss-lumiwick-rig";
+import {
+  prewarmLumiwick,
+  prepaintLumiwick,
+  queueAtlas as queueLumiwick,
+} from "./boss-lumiwick-rig";
 import { forgetPrepainted } from "./boss-prepaint";
 import type { Snapshot } from "@arena/shared";
 import { prewarmAtlas as twins } from "./boss-vector-twins-rig";
@@ -98,6 +102,7 @@ export function queueBossPage(
   if (boss === "gloomshade") queueInkpurr(scene);
   if (boss === "somnara") queueSnoozaku(scene);
   if (boss === "prismatail") queuePrismell(scene);
+  if (boss === "emberwing") queueLumiwick(scene);
 }
 
 /**

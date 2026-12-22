@@ -1,7 +1,76 @@
-// Lumiwick's anger, chapter by chapter.
+// Lumiwick's anger, chapter by chapter: merry; then put out, its paper singed
+// at the rim and its flame taller; then burning through, a crown of fire on
+// it. Looks only: an attack's own pose takes over as it winds up.
 import type { LumiCue, LumiPose } from "../../boss-lumiwick";
+import { clamp, smooth } from "../kit/color";
+import type { Riser } from "../kit/riser";
+import type { ExprName, MouthName } from "./face";
+import type { Mood } from "./paper";
 
 export interface LumiTemper {
   /** Brings a calm pose to the chapter's temper. */
   settle(pose: LumiPose, cue: LumiCue): void;
 }
+/** Its paper in each chapter, and the flame on its crown. */
+export const CHAPTERS: { mood: Mood; flame: number; beside: number }[] = [
+  { mood: "calm", flame: 0.74, beside: 0 },
+  { mood: "singed", flame: 0.95, beside: 0 },
+  { mood: "burning", flame: 1.15, beside: 0.72 },
+];
+/** Its resting faces in each chapter, by the calm one they replace. */
+const FACES: Record<number, Partial<Record<string, ExprName>>> = {
+  2: { idle: "annoyed" },
+  3: { idle: "furious", glare: "furious" },
+};
+const MOUTHS: Record<number, Partial<Record<string, MouthName>>> = {
+  2: { smirk: "pout" },
+  3: { smirk: "snarl" },
+};
+/** Drawn up tall, leaning at you, its ribbons lifted, and how they lash. */
+const POSTURE: Record<
+  number,
+  { tall: number; lean: number; lift: number; lash: number; speed: number }
+> = {
+  2: { tall: 0.02, lean: 0.03, lift: 0.22, lash: 0.05, speed: 4 },
+  3: { tall: 0.04, lean: 0.06, lift: 0.5, lash: 0.1, speed: 6.5 },
+};
+
+export const TEMPER: LumiTemper = {
+  settle(P, c) {
+    const at = POSTURE[P.phase];
+    if (!at || c.dead) return;
+    P.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);
+    P.stir = !c.reduced && !!c.lavish;
+    P.expr = FACES[P.phase][P.expr] ?? P.expr;
+    P.mouth = MOUTHS[P.phase][P.mouth] ?? P.mouth;
+    if (c.stagger || c.exposed) return;
+    const rest =
+        (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
+        smooth(0.5, 0.9, c.castAge) *
+        P.turned,
+      lash = P.stir ? at.lash * Math.sin(P.clock * at.speed) : 0;
+    P.sy *= 1 + at.tall * rest;
+    P.sx *= 1 - at.tall * 0.7 * rest;
+    P.pitch += at.lean * rest;
+    P.liftL += (at.lift + lash) * rest;
+    P.liftR += (at.lift - lash) * rest;
+  },
+};
+/** Embers off its crown and its burned hem in the last chapter. */
+export const EMBERS: Riser[] = [
+  { x: -20, y: -112, dx: -16, dy: -52, late: 0, size: 1.1 },
+  { x: 17, y: -116, dx: 20, dy: -60, late: 0.37, size: 0.9 },
+  { x: -62, y: 34, dx: -26, dy: -66, late: 0.62, size: 0.8 },
+  { x: 64, y: 26, dx: 24, dy: -72, late: 0.83, size: 1 },
+].map(({ x, y, dx, dy, late, size }, i) => ({
+  key: `ember${i}`,
+  piece: "ember",
+  from: { x, y },
+  drift: { x: dx, y: dy },
+  size: [size, size * 0.35],
+  strong: 0.95,
+  every: 2.1,
+  lasts: 1.9,
+  late,
+  glow: true,
+}));

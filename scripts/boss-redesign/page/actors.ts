@@ -5,10 +5,12 @@ import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { paintCragmuff } from "../../../apps/client/src/boss-cragmuff-rig";
 import { paintInkpurr } from "../../../apps/client/src/boss-inkpurr-rig";
 import { paintTidelotl } from "../../../apps/client/src/boss-tidelotl-rig";
+import { paintLumiwick } from "../../../apps/client/src/boss-lumiwick-rig";
 import { paintPrismell } from "../../../apps/client/src/boss-prismell-rig";
 import { paintSnoozaku } from "../../../apps/client/src/boss-snoozaku-rig";
 import * as cragmuff from "./cragmuff-moves";
 import * as inkpurr from "./inkpurr-moves";
+import * as lumiwick from "./lumiwick-moves";
 import * as prismell from "./prismell-moves";
 import * as snoozaku from "./snoozaku-moves";
 import * as tidelotl from "./tidelotl-moves";
@@ -82,6 +84,17 @@ export const ACTORS: Partial<Record<RaidBossId, Actor>> = {
         ...stance,
         clock: time,
         walk: Math.min(1, (speed ?? 0) / 60),
+        ...cue,
+      }),
+  },
+  emberwing: {
+    feet: 0,
+    moves: lumiwick.MOVES,
+    show: (g, { time, ...stance }, cue) =>
+      paintLumiwick(g, {
+        ...lumiwick.AT_REST,
+        ...stance,
+        clock: time,
         ...cue,
       }),
   },
