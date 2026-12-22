@@ -2,8 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, snap } from "./helpers";
 import { KAI, KAI_FRIEND, kaiHistory, myHistory } from "./history-fixture";
+import { expectMarksWhole } from "./marks-cut";
 import { settled } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -34,10 +36,11 @@ const FRAMES = [
       .map((i) => i.id),
   ),
 ];
+const LOCALES = Object.keys(MESSAGES) as Locale[];
 type Size = (typeof SIZES)[number];
 const ALL = Array.from({ length: 7 }, (_, i) => ({
   order: i + 1,
-  gold: i % 3 === 0,
+  gold: i % 3 !== 2,
 }));
 
 async function open(
@@ -119,6 +122,106 @@ for (const size of SIZES)
       expect(await layoutProblems(page, looks(size))).toEqual([]);
       await snap(page, info, `stamp-friend-${size.name}`);
       expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+/** A note that doesn't fit the stamp's face (inside its edge). */
+const notesOut = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll(".pf-stamps .story-stamp")].flatMap((el) => {
+      const face = el as HTMLElement;
+      const words = document.createRange();
+      words.selectNodeContents(face.querySelector("b")!);
+      // Unturned, so the width is the note's own.
+      face.style.rotate = "0deg";
+      const wide = words.getBoundingClientRect().width;
+      face.style.rotate = "";
+      return wide > face.clientWidth
+        ? [`${face.textContent}: ${wide.toFixed(1)} in ${face.clientWidth}`]
+        : [];
+    }),
+  );
+
+/**
+ * The pixels both a star and a note paint: each drawn alone over the bare
+ * stamps, then compared, so a mark's real shape counts, not its line box.
+ */
+async function starsOnNotes(page: Page) {
+  const list = page.locator(".pf-stamps");
+  const shot = async (note: boolean, star: boolean) => {
+    await list.evaluate(
+      (el, on) => {
+        const show = (sel: string, yes: boolean) =>
+          el
+            .querySelectorAll<HTMLElement | SVGElement>(sel)
+            .forEach((x) => (x.style.visibility = yes ? "" : "hidden"));
+        show("b", on.note);
+        show("svg", on.star);
+      },
+      { note, star },
+    );
+    return (await list.screenshot()).toString("base64");
+  };
+  const shots = [
+    await shot(false, false),
+    await shot(true, false),
+    await shot(false, true),
+  ];
+  await shot(true, true);
+  return page.evaluate(async (shots) => {
+    const [bare, note, star] = await Promise.all(
+      shots.map(async (png) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${png}`;
+        await img.decode();
+        const c = document.createElement("canvas");
+        [c.width, c.height] = [img.width, img.height];
+        const g = c.getContext("2d")!;
+        g.drawImage(img, 0, 0);
+        return g.getImageData(0, 0, c.width, c.height).data;
+      }),
+    );
+    const painted = (a: Uint8ClampedArray, i: number) =>
+      [0, 1, 2].some((k) => Math.abs(a[i + k]! - bare![i + k]!) > 40);
+    const seen = { note: 0, star: 0, both: 0 };
+    for (let i = 0; i < bare!.length; i += 4) {
+      const [n, s] = [painted(note!, i), painted(star!, i)];
+      if (n) seen.note++;
+      if (s) seen.star++;
+      if (n && s) seen.both++;
+    }
+    return seen;
+  }, shots);
+}
+
+// Every note in every language, on the smallest phone.
+for (const lang of LOCALES)
+  test(`a full set's notes in ${lang}`, async ({ browser }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(
+        (id) => localStorage.setItem("ea-locale", id),
+        lang,
+      );
+      await open(page, SIZES[0]!, { [KAI]: ALL });
+      await openFriendsCard(page);
+      await expect(page.locator(".friend-card-panel .story-stamp")).toHaveCount(
+        7,
+      );
+      await settled(page, ".friend-card-panel");
+      expect(await notesOut(page)).toEqual([]);
+      const paint = await starsOnNotes(page);
+      expect(paint.note).toBeGreaterThan(50);
+      expect(paint.star).toBeGreaterThan(50);
+      expect(paint.both, "a star over a note").toBe(0);
+      await expectMarksWhole(page, `stamps in ${lang}`);
+      await snap(page, info, `stamp-notes-${lang}`);
     } finally {
       await context.close();
     }

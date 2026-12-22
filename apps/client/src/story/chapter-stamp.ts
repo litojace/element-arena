@@ -23,8 +23,19 @@ const LOOK: Record<StampLook, string> = {
 const STAR =
   '<svg class="story-stamp-star" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l3 6.6 7.1.8-5.3 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L3.9 11.4l7.1-.8z"/></svg>';
 
-export const stampMark = (order: number, look: StampLook, className = "") =>
-  `<span class="story-stamp ${LOOK[look]}${className ? ` ${className}` : ""}" style="--k:${regionColor(order)}"><b>${esc(regionNote(order))}</b>${look === "full" ? STAR : ""}</span>`;
+/** Two full-width characters (Japanese "ファ"): twice as wide as "DO". */
+const WIDE = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]{2}/;
+
+export function stampMark(order: number, look: StampLook, className = "") {
+  const note = regionNote(order);
+  const classes = [
+    "story-stamp",
+    LOOK[look],
+    WIDE.test(note) ? "is-wide" : "",
+    className,
+  ].filter(Boolean);
+  return `<span class="${classes.join(" ")}" style="--k:${regionColor(order)}"><b>${esc(note)}</b>${look === "full" ? STAR : ""}</span>`;
+}
 
 /** The stamps a player earned, on their card; nothing before the first. */
 export function cardStamps(stamps: readonly ChapterStamp[] | undefined) {

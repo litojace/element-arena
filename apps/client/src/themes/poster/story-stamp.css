@@ -36,10 +36,10 @@
 :root[data-ui="poster"] .story-stamp-star {
   position: absolute;
   /* At the top, clear of a square frame's corner under the stamp. */
-  right: -24%;
-  top: -14%;
-  width: 62%;
-  height: 62%;
+  right: -30%;
+  top: -20%;
+  width: 52%;
+  height: 52%;
   rotate: 8deg;
   fill: var(--gold);
   stroke: var(--ink);
@@ -89,4 +89,12 @@
     --stamp-edge: 2px;
     --stamp-ring: 2px;
   }
+}
+/* Its note a little lower, clear of the star. */
+:root[data-ui="poster"] .pf-stamps .story-stamp.is-full b {
+  padding-top: 0.28em;
+}
+/* Two full-width characters keep inside the edge at the card's size. */
+:root[data-ui="poster"] .pf-stamps .story-stamp.is-wide {
+  --stamp-note: 0.34;
 }
