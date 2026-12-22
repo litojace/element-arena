@@ -1,88 +1,30 @@
 /**
- * A panel's backdrop in three layers at three depths, from painted
- * pictures of Stonewool Vale (scenery/, docs/story-scenery.md): painted
- * once by scripts/story-paint in the dens' look and shipped as WebP, never
- * painted in the game (CLAUDE.md: a canvas never paints scenery in a frame).
- *
- * - far: the morning sky, the far range, the red mesas with their amber
- *   seams, the Coliseum small on the horizon with its gate shut; over it
- *   the cotton clouds, drifting, and a few birds gliding across;
- * - middle: the hills, the road east between pale woolly grass, the pines
- *   and the Trail's End signpost, the well, walls and sheep, where the
- *   cast stands;
- * - near: what frames the shot in front of the cast (a tuft with flowers,
- *   swaying; clods of dirt in the air when the ground bursts).
+ * A panel's backdrop as elements, from painted pictures
+ * (docs/story-scenery.md): painted once by scripts/story-paint in the
+ * dens' look and shipped as WebP, never painted in the game (CLAUDE.md: a
+ * canvas never paints scenery in a frame). Which pictures each backdrop
+ * shows is data, a file per place (backdrops/).
  *
  * The camera moves the layers by their depth (story.css): far least, near
- * most. A close shot shows far and middle out of focus (painted so).
- * Each picture is fitted to the panel's height and cropped at its sides
- * (story-scenery.css), so the road lies where the cast's feet do at every
- * panel size (scenery/vale-frame.ts).
+ * most. Each picture is fitted to the panel's height and cropped at its
+ * sides (story-scenery.css), so the road lies where the cast's feet do at
+ * every panel size (scenery/vale-frame.ts).
  */
-import type { Comic, ComicBackdrop } from "./comic-types";
+import { BACKDROPS, type ComicBackdrop } from "./backdrops";
+import { LAYER_ORDER, type LayerName } from "./backdrops/backdrop";
+import type { Comic } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
 
-export { HORIZON, ROAD_BOTTOM, ROAD_TOP } from "./scenery/vale-frame";
-
-/** How deep each layer is: how much of the camera's pan it follows. */
-export const LAYER_DEPTH = { far: 0.2, mid: 1, near: 1.6 } as const;
-export type LayerName = keyof typeof LAYER_DEPTH;
-const LAYER_ORDER: readonly LayerName[] = ["far", "mid", "near"];
-
-/** One painted picture in a layer: which, where it sits, how it moves. */
-export interface ScenePiece {
-  picture: string;
-  /**
-   * Where it sits (story-scenery.css): centred at full height, its sides
-   * cropped (a wide picture); the sky's top half; the panel's left foot;
-   * small and high (the birds).
-   */
-  anchor?: "centre" | "top" | "left" | "flock";
-  /** Clouds drift, birds glide across, a near tuft sways (story-scenery.css). */
-  motion?: "drift" | "glide" | "sway";
-}
-
-const SKY: ScenePiece[] = [
-  { picture: "vale-far" },
-  { picture: "vale-clouds", anchor: "top", motion: "drift" },
-  { picture: "vale-birds", anchor: "flock", motion: "glide" },
-];
-
-/** What each backdrop shows in each of its layers. */
-export const BACKDROP_PIECES: Readonly<
-  Record<ComicBackdrop, Partial<Record<LayerName, readonly ScenePiece[]>>>
-> = {
-  "vale-wide": {
-    far: SKY,
-    mid: [{ picture: "vale-mid" }],
-    near: [{ picture: "vale-near", anchor: "left", motion: "sway" }],
-  },
-  "vale-medium": { far: SKY, mid: [{ picture: "vale-mid" }] },
-  "vale-close": {
-    far: [{ picture: "vale-far-soft" }],
-    mid: [{ picture: "vale-mid-soft" }],
-  },
-  burst: { near: [{ picture: "burst-near" }] },
-  close: {},
-};
-
-/** Which layers each backdrop paints (near goes in front of the cast). */
-export const BACKDROP_LAYERS = Object.fromEntries(
-  Object.entries(BACKDROP_PIECES).map(([backdrop, pieces]) => [
-    backdrop,
-    LAYER_ORDER.filter((name) => pieces[name]?.length),
-  ]),
-) as Readonly<Record<ComicBackdrop, LayerName[]>>;
-
-/** A backdrop of the Vale (sky, horizon and road), not a burst or a plain close-up. */
-export const isVale = (b: ComicBackdrop) => b.startsWith("vale-");
+/** The layers a backdrop has pictures in, far to near. */
+export const layersOf = (backdrop: ComicBackdrop): LayerName[] =>
+  LAYER_ORDER.filter((name) => BACKDROPS[backdrop].layers[name]?.length);
 
 /** Every picture the backdrops in `backdrops` show. */
 export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
   const names = new Set<string>();
   for (const b of backdrops)
-    for (const pieces of Object.values(BACKDROP_PIECES[b]))
+    for (const pieces of Object.values(BACKDROPS[b].layers))
       for (const p of pieces ?? []) names.add(p.picture);
   return [...names];
 }
@@ -130,7 +72,7 @@ export function layerPieces(
   layer: LayerName,
   pictures: ReadonlyMap<string, HTMLImageElement>,
 ): HTMLImageElement[] {
-  return (BACKDROP_PIECES[backdrop][layer] ?? []).flatMap((piece) => {
+  return (BACKDROPS[backdrop].layers[layer] ?? []).flatMap((piece) => {
     const source = pictures.get(piece.picture);
     if (!source) return [];
     const img = source.cloneNode() as HTMLImageElement;
