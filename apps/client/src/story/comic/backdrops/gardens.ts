@@ -11,14 +11,30 @@
  * Teahouse Row is the same: its sky, its street, what the copies have moved
  * (gone once the lanterns are lit), its lights.
  *
+ * The teahouse is indoors, one opaque picture with its lamp burning. The
+ * Lantern Yard is the raid's court from inside its gate: its sky, the yard,
+ * its four posts' light, the copies on its wall, Duskveil's lantern.
+ *
  * A close shot shows each out of focus (painted so).
  */
-import { COPIES, copyBox, copyPicture } from "../scenery/gardens-copies";
-import { ROW_LIGHTS, ROW_STRAYS, WIDE_LIGHTS } from "../scenery/gardens-lights";
+import {
+  COPIES,
+  CROWD_BOX,
+  copyBox,
+  copyPicture,
+} from "../scenery/gardens-copies";
+import {
+  ROW_LIGHTS,
+  ROW_STRAYS,
+  WIDE_LIGHTS,
+  YARD_LIGHTS,
+} from "../scenery/gardens-lights";
 import type { Backdrop, ScenePiece } from "./backdrop";
 
 const SKY: ScenePiece[] = [{ picture: "gardens-far" }];
 const ROW_SKY: ScenePiece[] = [{ picture: "gardens-row-far" }];
+
+const YARD_SKY: ScenePiece[] = [{ picture: "gardens-yard-far" }];
 
 /** Inkpurr's copies, their grins coming in one by one. */
 const GRINS: ScenePiece[] = COPIES.map((place, i) => ({
@@ -85,6 +101,42 @@ export const GARDENS_BACKDROPS = {
     layers: {
       far: [{ picture: "gardens-row-far-soft" }],
       mid: [{ picture: "gardens-row-soft" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** One warm lamp: painted with its light, like the lit lanterns. */
+  "gardens-teahouse": {
+    layers: { mid: [{ picture: "gardens-teahouse" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-teahouse-close": {
+    layers: { mid: [{ picture: "gardens-teahouse-soft" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The four posts lit, every copy on the wall. */
+  "gardens-yard-crowd": {
+    layers: {
+      far: YARD_SKY,
+      mid: [
+        { picture: "gardens-yard" },
+        { picture: "gardens-yard-posts", box: YARD_LIGHTS.posts },
+        { picture: "gardens-yard-crowd", box: CROWD_BOX },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** After the fight: only Duskveil's lantern, hung on a post. */
+  "gardens-yard-hung": {
+    layers: {
+      far: YARD_SKY,
+      mid: [
+        { picture: "gardens-yard" },
+        { picture: "gardens-yard-hung", box: YARD_LIGHTS.hung },
+      ],
     },
     ground: "painted",
     light: "moon",

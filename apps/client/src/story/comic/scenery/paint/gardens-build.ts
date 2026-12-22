@@ -219,6 +219,17 @@ function stoneRidge(c: Ctx, x0: number, x1: number, y: number, h: number) {
   c.stroke();
 }
 
+/**
+ * Stroke the current path as a thing with a thickness of its own (an iron
+ * bar, a kettle's handle, a wet brush), `thick` in the picture's units. Not
+ * for outlines: those are ink() (brush.ts).
+ */
+export function rod(c: Ctx, thick: number, colour: string) {
+  c.lineWidth = thick;
+  c.strokeStyle = colour;
+  c.stroke();
+}
+
 /** A window of lit paper: bright at its heart, amber to its edges. */
 export function litPaper(
   c: Ctx,

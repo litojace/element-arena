@@ -41,6 +41,11 @@ export const GARDEN = {
   tileDeep: hex("#444460"),
   paper: hex("#f3e6d2"),
   paperShade: hex("#cdb9ae"),
+  // The Yard's lantern posts, and Duskveil's lantern.
+  iron: hex("#4c4862"),
+  ironLit: hex("#8d88ac"),
+  bronze: hex("#c79a4e"),
+  bronzeLit: hex("#f0cf86"),
   // Paper lanterns.
   lanterns: [
     hex("#f2a45c"),

@@ -84,12 +84,46 @@ function sheet(c: Ctx, draw: (g: Ctx) => void) {
   return canvas;
 }
 
-/** One copy, to its box's top left corner. */
-export const paintCopy = (place: CopyPlace) => (c: Ctx) => {
-  const { x, y, w, h } = copyBox(place);
-  const placed = pieces(place);
+type Atlas = NonNullable<ReturnType<typeof buildInkPieces>>;
+
+function atlasFor(placed: readonly Placement[]) {
   const atlas = buildInkPieces(new Set(placed.map((p) => p.piece)));
   if (!atlas) throw new Error("gardens-copies: no ink pieces painted");
+  return atlas;
+}
+
+/** One copy, to its box's top left corner. */
+export const paintCopy = (place: CopyPlace) => (c: Ctx) => {
+  const placed = pieces(place);
+  inked(c, place, placed, atlasFor(placed));
+};
+
+/** Many copies at once, each at its place in the frame, in the list's order. */
+export const paintCrowd = (places: readonly CopyPlace[]) => (c: Ctx) => {
+  const placed = places.map(pieces);
+  const atlas = atlasFor(placed.flat());
+  places.forEach((place, i) => {
+    const { x, y, w, h } = copyBox(place);
+    const k = c.getTransform().a;
+    const own = c.canvas.ownerDocument.createElement("canvas");
+    own.width = Math.ceil(w * k);
+    own.height = Math.ceil(h * k);
+    const g = own.getContext("2d");
+    if (!g) throw new Error("gardens-copies: no 2D context");
+    g.setTransform(k, 0, 0, k, 0, 0);
+    inked(g, place, placed[i], atlas);
+    c.drawImage(own, x, y, own.width / k, own.height / k);
+  });
+};
+
+/** A copy by moonlight, to the top left corner of `c`. */
+function inked(
+  c: Ctx,
+  place: CopyPlace,
+  placed: readonly Placement[],
+  atlas: Atlas,
+) {
+  const { x, y, w, h } = copyBox(place);
   const draw = (g: Ctx, some: Placement[], dx = 0, dy = 0) =>
     drawPlacements(
       g,
@@ -128,4 +162,4 @@ export const paintCopy = (place: CopyPlace) => (c: Ctx) => {
     draw(g, placed.filter(isFace));
   });
   c.drawImage(whole, 0, 0, w, h);
-};
+}

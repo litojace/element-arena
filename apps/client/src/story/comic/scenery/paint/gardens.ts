@@ -13,6 +13,10 @@
  * - `gardens-row-far`, `gardens-row`, `-lit`: Teahouse Row's sky, the street
  *   and its houses, their windows and lanterns lit;
  * - `gardens-row-strays`: what the copies have moved there;
+ * - `gardens-teahouse`: inside the teahouse, its one lamp burning, opaque;
+ * - `gardens-yard-far`, `gardens-yard`: the sky over the Lantern Yard, and
+ *   the yard, unlit; `-posts`, `-hung`: its four lanterns' light, Duskveil's
+ *   lantern's; `-crowd`: the copies along its wall;
  * - `gardens-copy-1` to `-13`: Inkpurr's copies on the roofs and hedges;
  * - `gardens-boat-far`, `-near`: Tidefin's rowboat, its two sides;
  * - `-soft`: out of focus, behind a close shot.
@@ -20,12 +24,25 @@
 import type { SceneBox } from "../../backdrops/backdrop";
 import { FRAME } from "../vale-frame";
 import type { Ctx } from "./brush";
-import { COPIES, copyBox, copyPicture } from "../gardens-copies";
-import { ROW_LIGHTS, ROW_STRAYS, WIDE_LIGHTS } from "../gardens-lights";
+import {
+  COPIES,
+  CROWD,
+  CROWD_BOX,
+  copyBox,
+  copyPicture,
+} from "../gardens-copies";
+import {
+  ROW_LIGHTS,
+  ROW_STRAYS,
+  WIDE_LIGHTS,
+  YARD_LIGHTS,
+} from "../gardens-lights";
 import { BOAT } from "./gardens-boat";
-import { paintCopy } from "./gardens-copies";
+import { paintCopy, paintCrowd } from "./gardens-copies";
 import { rowFar, rowLit, rowStrays, rowUnlit } from "./gardens-row";
+import { teahouseRoom } from "./gardens-teahouse";
 import { wideFar, wideLit, wideUnlit } from "./gardens-wide";
+import { yardFar, yardLit, yardUnlit } from "./gardens-yard";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
 const whole = (paint: ScenePicture["paint"]): ScenePicture => ({
@@ -88,6 +105,12 @@ export const GARDENS_SET = {
     "gardens-row": whole(rowUnlit),
     "gardens-row-strays": cut(ROW_STRAYS, rowStrays),
     "gardens-row-lit": cut(ROW_LIGHTS, rowLit),
+    "gardens-teahouse": { ...whole(teahouseRoom), opaque: true },
+    "gardens-yard-far": { ...whole(yardFar), opaque: true },
+    "gardens-yard": whole(yardUnlit),
+    "gardens-yard-crowd": cut(CROWD_BOX, paintCrowd(CROWD)),
+    "gardens-yard-posts": cut(YARD_LIGHTS.posts, yardLit("posts")),
+    "gardens-yard-hung": cut(YARD_LIGHTS.hung, yardLit("hung")),
     ...copies,
     ...BOAT,
   },
@@ -95,6 +118,7 @@ export const GARDENS_SET = {
     "gardens-far-soft": { from: "gardens-far", blur: 14 },
     "gardens-row-far-soft": { from: "gardens-row-far", blur: 14 },
     "gardens-row-soft": { from: "gardens-row", blur: 9 },
+    "gardens-teahouse-soft": { from: "gardens-teahouse", blur: 9 },
     "gardens-wide-soft": { from: "gardens-wide", blur: 9 },
   },
 } satisfies ScenerySet;
