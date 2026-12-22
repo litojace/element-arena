@@ -337,6 +337,9 @@ export class ComicRigGame {
   destroy() {
     this.stop();
     this.game.destroy(true);
+    // Phaser lets a game go on its next frame, and stop() has just put this
+    // one's loop to sleep: awake, that frame comes.
+    this.game.loop.wake();
     this.parking.remove();
   }
 }
