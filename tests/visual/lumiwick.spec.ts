@@ -390,9 +390,8 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
       { kind, dur, extra },
     );
   const rain = await attack("ember-rain", 1.2);
-  expect(rain.seen).toEqual(
-    expect.arrayContaining(["rain-fall", "rain-impact"]),
-  );
+  // Its falling coal and burn are the terrace's (ember-terrace.spec.ts).
+  expect(rain.seen).toContain("rain-impact");
   const mark = await attack("heat-mark", 3);
   expect(mark.seen).toEqual(expect.arrayContaining(["brand", "pillar"]));
   const gust = await attack("wing-gust", 1.1);
