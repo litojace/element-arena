@@ -28,6 +28,7 @@ const parameter = () => ({
 });
 const node = () => ({
   gain: parameter(),
+  playbackRate: parameter(),
   frequency: parameter(),
   detune: parameter(),
   delayTime: parameter(),
@@ -467,11 +468,16 @@ it("loads a comic's own recordings before it opens, and no other", async () => {
   expect(audio.soundsPrepared(own)).toBe(true);
   expect(audio.sounds.decoded().sort()).toEqual([...own].sort());
   expect(fetched).toHaveLength(own.length);
-  // Every sound its panels play is among them.
-  for (const panel of comic.pages.flatMap((p) => p.panels))
-    for (const [, cue] of panelCues(panel))
-      expect(own, cue).toContain(COMIC_CUES[cue].recording);
 });
+it.each(COMICS.map((comic) => [comic.id, comic] as const))(
+  "%s asks for every recording its panels play",
+  (_, comic) => {
+    const own = comicRecordings(comic);
+    for (const panel of comic.pages.flatMap((p) => p.panels))
+      for (const [, cue] of panelCues(panel))
+        expect(own, cue).toContain(COMIC_CUES[cue].recording);
+  },
+);
 it("shows a comic once its recordings are in, and without one that never comes", async () => {
   vi.useFakeTimers();
   try {

@@ -6,7 +6,7 @@
  * renderer-lifecycle.ts), room and party invitations (room-invites.ts),
  * the rank chip (rank-chip.ts), sharing a result (share-card.ts,
  * share-preview*.ts), the app's update notes (app-outdated.ts,
- * iphone-beta.ts), the Journey's level bar (adventure-ui.ts) and the
+ * iphone-app-offer.ts), the Journey's level bar (adventure-ui.ts) and the
  * game's news (announcements.ts).
  * Keys start with "misc.". docs/localization.md: the voice of each language.
  */
@@ -168,8 +168,8 @@ export const misc = {
   "misc.share.ui.photos": "Save to Photos",
   "misc.share.holdDownload": "Or press and hold the picture to download it.",
 
-  // The iPhone app's update notes (app-outdated.ts) and the iPhone beta's
-  // invitation (iphone-beta.ts).
+  // The iPhone app's update notes (app-outdated.ts) and its offer in
+  // Safari (iphone-app-offer.ts).
   "misc.app.outTitle": "A new version is out",
   "misc.app.outText":
     "TussleTails {version} is on the App Store, with the game’s newest fighters, skills and fixes. Your coins and progress stay.",
@@ -177,12 +177,12 @@ export const misc = {
   "misc.app.comingTitle": "An update is on its way",
   "misc.app.comingText":
     "The game has new skills this version of the app doesn’t know yet. You can keep playing, but you won’t see them in battle. A new version of the app is coming soon.",
-  "misc.beta.kicker": "iPhone beta",
-  "misc.beta.title": "Play it as an app",
-  "misc.beta.text":
-    "TussleTails for iPhone is in beta on TestFlight, Apple's app for testing new apps, with {places} places. Same account, same progress: install TestFlight from the App Store, then join.",
-  "misc.beta.join": "Join the beta",
-  "misc.beta.notNow": "Not now",
+  "misc.iphoneApp.kicker": "Out now",
+  "misc.iphoneApp.title": "The app is here!",
+  "misc.iphoneApp.text":
+    "TussleTails for iPhone and iPad is free on the App Store. Log in with your account and your progress comes along. Playing as a guest? Save your account first.",
+  "misc.iphoneApp.get": "Get the app",
+  "misc.iphoneApp.notNow": "Not now",
 
   // Settings → App icon, when the phone says no (app-icon-setting.ts).
   "misc.appIcon.failed": "The app icon didn't change: {reason}.",

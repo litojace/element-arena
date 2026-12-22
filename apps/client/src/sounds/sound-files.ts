@@ -66,7 +66,11 @@ export class SoundLibrary {
   /** Nothing more to wait for: each is decoded, or isn't coming this time. */
   settled(ids: readonly SoundId[]) {
     return ids.every(
-      (id) => !this.fetcher || this.buffers.has(id) || this.failed.has(id),
+      (id) =>
+        !this.fetcher ||
+        !SOUND_FILES[id].url ||
+        this.buffers.has(id) ||
+        this.failed.has(id),
     );
   }
   /** Fetch and decode `ids`; resolves once each is settled. */
@@ -75,10 +79,12 @@ export class SoundLibrary {
   }
   private loadOne(context: BaseAudioContext, id: SoundId): Promise<void> {
     const { fetcher } = this;
-    if (!fetcher || this.buffers.has(id)) return Promise.resolve();
+    const { url } = SOUND_FILES[id];
+    // (No address: left out of this build, build-tools/story-cut.ts.)
+    if (!fetcher || !url || this.buffers.has(id)) return Promise.resolve();
     const underWay = this.loading.get(id);
     if (underWay) return underWay;
-    const load = fetcher(SOUND_FILES[id].url)
+    const load = fetcher(url)
       .then((bytes) => this.line.run(() => decode(context, bytes)))
       .then((buffer) => {
         this.failed.delete(id);
