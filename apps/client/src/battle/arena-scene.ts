@@ -1362,6 +1362,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     } else battleQuality.pause();
     const fx = kit.fxFor(this);
     const raid = state?.raid;
+    if (state?.phase === "countdown" && !document.hidden)
+      battlePerf.countdown(now);
     battlePerf.frame(
       now,
       live,

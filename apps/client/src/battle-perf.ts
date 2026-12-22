@@ -116,6 +116,11 @@ export interface PerfDetail {
   /** The longest frames, and what the page did in them (longest-frames.ts). */
   longFrames?: LongestFrame[];
   /**
+   * The longest frame of the countdowns, the one that opens live play
+   * included (ms; undefined without a countdown).
+   */
+  countdownMax?: number;
+  /**
    * Which match this is since the game was opened (1 is the first): the
    * first one meets everything cold.
    */
@@ -134,9 +139,26 @@ export class BattlePerfMeter {
   /** Matches measured since the page opened; `measuring` one now. */
   private matches = 0;
   private measuring = false;
+  /** The countdown's last frame while one runs, and its longest so far. */
+  private countdownLast: number | undefined;
+  private countdownMax: number | undefined;
   /** Your skill went off or landed, or a hit on you did (fight-moments.ts). */
   moment(moment: FightMoment | undefined, now = performance.now()) {
     if (moment) this.moments.mark(moment, now);
+  }
+  /**
+   * Feed every rendered frame of a countdown: live play is measured from its
+   * own first frame, so a freeze before it would go unreported.
+   */
+  countdown(now: number) {
+    this.stepCountdown(now);
+    this.countdownLast = now;
+  }
+  private stepCountdown(now: number) {
+    if (this.countdownLast === undefined) return;
+    const step = now - this.countdownLast;
+    if (step > 0 && step <= PERF_PAUSE)
+      this.countdownMax = Math.max(this.countdownMax ?? 0, step);
   }
   /** Feed every rendered frame; `live` is false outside live play. */
   frame(now: number, live: boolean, sample?: FrameSample) {
@@ -144,6 +166,9 @@ export class BattlePerfMeter {
       this.last = undefined;
       return;
     }
+    // The first live frame ends the countdown's last one.
+    this.stepCountdown(now);
+    this.countdownLast = undefined;
     const last = this.last;
     this.last = now;
     if (last === undefined) {
@@ -258,6 +283,8 @@ export class BattlePerfMeter {
     if (near) out.near = near;
     const longFrames = this.longest.report();
     if (longFrames) out.longFrames = longFrames;
+    if (this.countdownMax !== undefined)
+      out.countdownMax = round(this.countdownMax);
     if (this.matches) out.sessionMatch = this.matches;
     // Our own work per frame.
     const work = samples.flatMap((s) =>
@@ -356,6 +383,8 @@ export class BattlePerfMeter {
     this.dropped = 0;
     this.longest.reset();
     this.moments.reset();
+    this.countdownLast = undefined;
+    this.countdownMax = undefined;
     this.measuring = false;
   }
 }

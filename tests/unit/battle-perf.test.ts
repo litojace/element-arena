@@ -280,6 +280,21 @@ describe("the longest frames in the report", () => {
     play(m, 0, 20_000);
     expect(m.detail().longFrames).toBeUndefined();
   });
+  it("tells of a freeze in the countdown, and of one as live play opens", () => {
+    const m = new BattlePerfMeter();
+    for (const t of [0, 16, 32, 332, 348]) {
+      m.countdown(t);
+      m.frame(t, false);
+    }
+    expect(m.detail().countdownMax).toBe(300);
+    m.frame(948, true); // the first live frame, 600 ms after the countdown's last
+    play(m, 964, 2000);
+    expect(m.detail().countdownMax).toBe(600);
+    expect(m.detail().longFrames).toBeUndefined();
+    m.reset();
+    play(m, 5000, 2000);
+    expect(m.detail().countdownMax).toBeUndefined();
+  });
   it("counts slow frames near your skill, near a hit on you and near neither", () => {
     const m = new BattlePerfMeter();
     let t = play(m, 1000, 5000);
@@ -347,6 +362,7 @@ describe("the longest frames in the report", () => {
           sessionMatch: 1,
           reducedMotion: false,
           workSlow: 4.2,
+          countdownMax: 598.2,
           near: {
             skill: { seconds: 12.5, slow: 9 },
             hit: { seconds: 6, slow: 0 },
@@ -358,6 +374,7 @@ describe("the longest frames in the report", () => {
               ms: 412,
               work: 390,
               main: 405,
+              blocked: 355,
               script: 398,
               render: 5,
               by,

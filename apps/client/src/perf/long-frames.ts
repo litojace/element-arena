@@ -11,6 +11,12 @@ export interface LongFrame {
   startTime: number;
   duration: number;
   /**
+   * How long tasks and the final rendering held the main thread past 50 ms
+   * (Chrome's own sum). 0 in a long frame: the page was waiting. Not
+   * `duration`, which runs until the frame is drawn and so covers the wait.
+   */
+  blockingDuration: number;
+  /**
    * When style and layout began; 0 when the frame had none. Not
    * `renderStart`: that one covers animation callbacks too, so a game
    * drawing in requestAnimationFrame read as all rendering, no script.

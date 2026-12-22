@@ -499,12 +499,15 @@ what was on screen. Each report now also carries:
 - `longFrames` (22 Dec 2026): the three longest frames over 50 ms, longest
   first. `at` is the second of live play each ended at, `ms` its length,
   `work` our own step in it. Where the browser tells (Chrome and the
-  Android app, `perf/longest-frames.ts`), `main` is how long the page's main
-  thread was busy meanwhile, `script` and `render` (style, layout, paint)
-  how much of that was which, and `by` what started its longest script
-  (`user-callback` is our drawing loop or a timer, `module-script` is code
-  loading). A long frame with a small `main` was waiting on the graphics
-  side.
+  Android app, `perf/longest-frames.ts`), `main` is how much of it the browser's
+  long animation frames covered, waiting included (section 31), `blocked`
+  how long the main thread was really held past 50 ms in them, `script` and
+  `render` (style, layout, paint) how much was which, and `by` what started
+  its longest script (`user-callback` is our drawing loop or a timer,
+  `module-script` is code loading). A long frame with `blocked` near 0 was
+  waiting on the graphics side. Rows before `blocked` came can't say.
+- `countdownMax`: the longest frame of the countdowns, the one that opens
+  live play included. A freeze there is in none of the other numbers.
 - `near` (22 Dec 2026): the seconds of live play, and the frames that missed
   30 fps (`slow`), within 250 ms of a skill of yours going off or landing
   (`skill`; basics are not counted), of a hit on you (`hit`, which wins
