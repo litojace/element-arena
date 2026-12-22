@@ -109,9 +109,9 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             {
               who: "mystowl",
               line: "story.ch3.teahouse.hush",
-              left: 50,
-              right: 24,
-              top: 15,
+              left: 54,
+              right: 22,
+              top: 20,
               at: 3000,
             },
           ],
