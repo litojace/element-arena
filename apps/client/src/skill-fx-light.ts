@@ -10,7 +10,7 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
-import { CREAM, GOLD, INK, glitter, healPlus } from "./skill-fx-light-bits";
+import { CREAM, GOLD, INK, glitter, healPlus } from "./fx-bits/light";
 import { sunlinkCast } from "./ultimate-fx/sunlink";
 /**
  * Lumoth's kit: starlight. Solid twinkling stars, lens flares, glitter that

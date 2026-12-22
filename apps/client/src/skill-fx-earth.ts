@@ -10,7 +10,7 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
-import { SAND, DUST, DARK, ROCK, dust, rocks } from "./skill-fx-earth-bits";
+import { SAND, DUST, DARK, ROCK, dust, rocks } from "./fx-bits/earth";
 import { mountainRises } from "./ultimate-fx/mountain-wake";
 /**
  * Terradon's kit: weight. Rock chips with shadows that bounce and settle,

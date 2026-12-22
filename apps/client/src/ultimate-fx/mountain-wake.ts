@@ -13,7 +13,7 @@ import {
   type Shot,
 } from "../fx-kits";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
-import { DARK, dust, rocks } from "../skill-fx-earth-bits";
+import { DARK, dust, rocks } from "../fx-bits/earth";
 import { clamp01, pop } from "../skins/fx-timing";
 import { SQ, footShade, type Pt } from "./solids";
 

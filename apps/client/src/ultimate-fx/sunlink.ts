@@ -5,7 +5,7 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type G } from "../fx-kits";
-import { CREAM, GOLD, glitter, healPlus } from "../skill-fx-light-bits";
+import { CREAM, GOLD, glitter, healPlus } from "../fx-bits/light";
 import { clamp01, pop } from "../skins/fx-timing";
 import { SQ, floorArc, leaf, type Pt } from "./solids";
 

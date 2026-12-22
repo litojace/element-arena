@@ -1,4 +1,4 @@
-import type { Fx } from "./fx-engine";
+import type { Fx } from "../fx-engine";
 
 /** Glitter and the healing plus, for every skill made of light. */
 export const GOLD = 0xffd76a;

@@ -1,4 +1,4 @@
-import type { Fx } from "./fx-engine";
+import type { Fx } from "../fx-engine";
 
 /** Dust and stone, for every skill that breaks the ground. */
 export const SAND = 0xd9bf8f;
