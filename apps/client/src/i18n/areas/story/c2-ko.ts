@@ -73,8 +73,9 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.atPeace": "{title} · 이제 안심",
   "story.encore.c2-t8": "Tidelotl의 공격이 50% 더 아파요.",
   "story.keeper.kingsBubble": "왕의 거품: 한 명당 세 번씩!",
-  "story.line.c2TidefinHoldStill": "Tidefin: 가만히 있어요!",
-  "story.line.c2GlacelleHoldStill": "Glacelle: 가만히 있어요!",
+  "story.line.c2TidefinKeepMashing": "Tidefin: 계속 공격 연타! 지금 가요!",
+  "story.line.c2GlacelleKeepMashing":
+    "Glacelle: 계속 공격 연타해요. 저한테 맡겨요.",
   "story.line.c2WhichOne": "Tidefin: 누가 진짜 저게요?",
   "story.line.c2Pretty": "Glacelle: 예쁘죠. 이제 꼼짝 마요.",
   "story.line.c2TideOut": "물이 빠졌어요. 전부 다요.",
