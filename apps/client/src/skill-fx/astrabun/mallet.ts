@@ -14,6 +14,37 @@ const WOOD = 0xc48a58,
 /** Half of the barrel's length, and of its width (px). */
 export const BARREL = { long: 19, wide: 12 };
 
+/**
+ * The flour the barrel leaves hanging where it swung, `from` to `to`: a
+ * crescent, thin where the swing began. `on` is the spot at an angle of the
+ * swing and a distance (px) from the hands; the barrel's middle is at `r`.
+ */
+export function flourTrail(
+  g: G,
+  on: (way: number, far: number) => Pt,
+  from: number,
+  to: number,
+  r: number,
+  alpha: number,
+) {
+  if (alpha <= 0.02 || Math.abs(to - from) < 0.06) return;
+  const n = 16,
+    side = (s: number, grow: number) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const u = i / n;
+        return on(
+          from + (to - from) * u,
+          r + s * (BARREL.wide * 0.62 * u * alpha + grow),
+        );
+      }),
+    crescent = (grow: number) => [
+      ...side(1, grow),
+      ...side(-1, grow).reverse(),
+    ];
+  g.fillStyle(MOONLIT.ink, 0.5 * alpha).fillPoints(crescent(1.4), true);
+  g.fillStyle(0xfffaf2, 0.92 * alpha).fillPoints(crescent(0), true);
+}
+
 /** The mallet, held at `hand`, its barrel round `head` and along `axis`. */
 export function mallet(
   g: G,

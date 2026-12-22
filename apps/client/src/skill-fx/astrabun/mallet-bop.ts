@@ -1,9 +1,8 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
-import { MOONLIT } from "../../ultimate-fx/full-moon";
 import type { MoveFx } from "../move";
 import { flourKnocked, flouredFan } from "./dough";
-import { BARREL, mallet } from "./mallet";
+import { BARREL, flourTrail, mallet } from "./mallet";
 
 /**
  * Mallet Bop: "A bonk with the mochi mallet." It swings the mallet round in
@@ -31,29 +30,15 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       alpha = smoothstep(-0.03, 0.02, t) * (1 - smoothstep(0.17, 0.27, t)),
       hangs = 1 - smoothstep(0.14, LASTS, t);
     flouredFan(fx, waist, a.range, angle, spread, color, hangs * 0.5);
-    if (!fx.reduced) {
-      // The flour's trail: a crescent, thin where the swing began.
-      const n = 16,
-        from = angle - spread + 2 * spread * smoothstep(0.05, LASTS, t),
-        side = (s: number, grow: number) =>
-          Array.from({ length: n + 1 }, (_, i) => {
-            const u = i / n;
-            return on(
-              from + (to - from) * u,
-              r + s * (BARREL.wide * 0.62 * u * hangs + grow),
-            );
-          }),
-        trail = (grow: number) => [
-          ...side(1, grow),
-          ...side(-1, grow).reverse(),
-        ];
-      if (to - from > 0.06) {
-        fx.solid
-          .fillStyle(MOONLIT.ink, 0.5 * hangs)
-          .fillPoints(trail(1.4), true);
-        fx.solid.fillStyle(0xfffaf2, 0.92 * hangs).fillPoints(trail(0), true);
-      }
-    }
+    if (!fx.reduced)
+      flourTrail(
+        fx.solid,
+        on,
+        angle - spread + 2 * spread * smoothstep(0.05, LASTS, t),
+        to,
+        r,
+        hangs,
+      );
     mallet(fx.solid, on(to, 20), on(to, r), to + Math.PI / 2, color, alpha);
   });
 };

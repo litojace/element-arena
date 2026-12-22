@@ -1,26 +1,26 @@
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
-import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
-import { ease, hash, type G } from "../../fx-kits";
+import { ease, hash } from "../../fx-kits";
 import type { MoveFx } from "../move";
 import { FEET, flour, flouredFan, lump, stretch } from "./dough";
-import { BARREL, mallet } from "./mallet";
+import { BARREL, flourTrail, mallet } from "./mallet";
 
 /**
  * Mochi Pound: "Three mallet pounds. The third stuns and knocks back." The
- * mallet comes down upright on a lump of dough: it is squashed flat, sticks
+ * mallet swings over and down on a lump of dough: it is squashed flat, sticks
  * to the wood in strings as the mallet lifts, and plumps up again. Each
  * pound has more dough under it than the one before.
  */
 const LANDS = 0.07,
   LIFTS = 0.17,
   LASTS = 0.62;
-/** How far above the dough the mallet starts its fall (px). */
-const RAISED = 78;
-/** The streaks' dark edge. */
-const STREAK = 0x4a2f55;
+/** How far back over its shoulder it swings from, and lifts to after (rad). */
+const RAISED = 1.3,
+  LIFTED = 0.36;
+/** How far ahead of the rabbit its paws hold the mallet (px). */
+const PAWS = 22;
 /** The dough's half width at each pound (px). */
 const DOUGH = [23, 30, 39];
 
@@ -43,35 +43,6 @@ function nextPound(scene: Phaser.Scene, who: string, a: Ability, now: number) {
     step = goesOn ? was.step + 1 : 1;
   chains.set(scene, all.set(who, { step, at: now }));
   return step;
-}
-
-/** Three streaks where the barrel fell, from `top`, thicker nearer to it. */
-function fallen(
-  g: G,
-  x: number,
-  top: number,
-  bottom: number,
-  color: number,
-  alpha: number,
-) {
-  if (alpha <= 0.02 || bottom - top < 6) return;
-  [-0.62, 0, 0.62].forEach((side, i) => {
-    const at = x + side * BARREL.wide,
-      from = top + (i === 1 ? 0 : 14);
-    if (from > bottom) return;
-    for (const [half, tone, strength] of [
-      [4.4, STREAK, 0.7],
-      [2.8, mixColour(color, 0xffffff, 0.72), 1],
-    ])
-      g.fillStyle(tone, strength * alpha).fillPoints(
-        [
-          { x: at, y: from },
-          { x: at + half, y: bottom },
-          { x: at - half, y: bottom },
-        ],
-        true,
-      );
-  });
 }
 
 const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
@@ -106,8 +77,28 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       high = half * (0.62 - 0.44 * flat),
       wide = half * (1 + 0.3 * flat),
       wood = 1 - smoothstep(0.26, 0.38, t),
-      bottom = foot.y - half * 0.2 - RAISED * (1 - down) - 30 * ease(up),
-      head = { x: foot.x, y: bottom - BARREL.long };
+      raised = RAISED * (1 - down) + LIFTED * ease(up),
+      long = reach - PAWS,
+      /** Where a point of the swing is, `far` px from the paws. */
+      on = (way: number, far: number) => ({
+        x: foot.x + Math.cos(angle) * (Math.cos(way) * far - long),
+        y:
+          foot.y -
+          half * 0.2 -
+          BARREL.long +
+          Math.sin(angle) * (Math.cos(way) * far - long) -
+          Math.sin(way) * far,
+      }),
+      head = on(raised, long),
+      // The barrel is across the handle, its lower end the one that pounds.
+      axis = Math.atan2(
+        Math.sin(angle) * Math.sin(raised) + Math.cos(raised),
+        Math.cos(angle) * Math.sin(raised),
+      ),
+      face = {
+        x: head.x + Math.cos(axis) * BARREL.long,
+        y: head.y + Math.sin(axis) * BARREL.long,
+      };
     if (!once.landed && t >= LANDS) {
       once.landed = true;
       fx.shake(110 + 30 * step, 0.003 + 0.001 * step);
@@ -139,30 +130,30 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         stretch(
           fx.stand(behind),
           { x: foot.x + off * 1.5, y: foot.y - high * 0.6 },
-          { x: foot.x + off * 0.8, y: bottom },
+          { x: face.x + off * 0.8, y: face.y },
           4.2 * (1 - up) + 0.4,
           color,
           wood * (1 - smoothstep(0.75, 1, up)),
         );
       }
-    // The way it came down, a moment longer than the fall: it is a quick one.
+    // The way it came down hangs a moment longer: the fall is a quick one.
     if (!fx.reduced)
-      fallen(
+      flourTrail(
         fx.stand(behind),
-        head.x,
-        foot.y - half * 0.2 - RAISED - 2 * BARREL.long,
-        head.y - BARREL.long,
-        color,
-        smoothstep(0, 0.03, t) * (1 - smoothstep(LANDS, LIFTS, t)),
+        on,
+        RAISED * (1 - smoothstep(LANDS, LIFTS, t)),
+        RAISED * (1 - down),
+        long,
+        1 - smoothstep(LANDS, LIFTS, t),
       );
     mallet(
       fx.stand(behind),
       {
-        x: now.x + Math.cos(angle) * 22,
-        y: now.y + Math.sin(angle) * 22 + 6 - 12 * (1 - down) - 10 * up,
+        x: now.x + Math.cos(angle) * PAWS,
+        y: now.y + Math.sin(angle) * PAWS + 6,
       },
       head,
-      Math.PI / 2,
+      axis,
       color,
       wood * smoothstep(-0.03, 0.02, t),
     );
