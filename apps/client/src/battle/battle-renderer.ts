@@ -19,6 +19,7 @@ import {
   setRaidCameraHudBottom,
 } from "./battle-state";
 import { soundedChampions } from "./scene-draw";
+import { matchRecordings } from "./match-recordings";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
 import { capGameFrames, type FrameCap, screenHz } from "../frame-cap";
 import { softwareRendering } from "../gpu-check";
@@ -232,25 +233,15 @@ function matchWarm(s: Snapshot) {
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
-  // A story stage's own sounds.
-  const sounds = matchSounds(s);
-  const heard = audio.soundsPrepared(sounds);
-  if (!heard) void audio.prepareSounds(sounds);
-  // Then its boss's sounds and its champions' skills', one decode after
-  // another.
-  const champions = soundedChampions(s),
-    boss = s.raid?.boss;
-  const roars = audio.bossPrepared(boss);
-  if (!roars) audio.prepareBoss(boss);
-  const voiced = audio.skillsPrepared(champions);
-  if (!voiced) audio.prepareSkills(champions);
+  // Then every recorded sound it plays.
+  const recorded = matchRecordings(audio, s);
   if (!scene.petsReady()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
   // failed to load counts as ready (that fight is quiet, as on a browser
   // that can't decode AAC).
-  return tuned && heard && roars && voiced;
+  return tuned && recorded;
 }
 let arenaLoadWatch = 0;
 /**
