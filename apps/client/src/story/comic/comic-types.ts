@@ -44,6 +44,12 @@ export interface ComicActor {
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
   /**
+   * Without the piece it holds or the light round it: Duskveil while its
+   * lantern hangs on a post. A champion in its own look, never "you" (whose
+   * skin may hold anything).
+   */
+  emptyHands?: true;
+  /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */

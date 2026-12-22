@@ -11,7 +11,6 @@
  */
 import type PhaserLib from "phaser";
 import { loadPhaser } from "../../phaser-runtime";
-import { rigAssets } from "../../animation/assets";
 import {
   loadRigTextures,
   setRigTextureScale,
@@ -37,7 +36,7 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
-import { championRig } from "./cast/champion";
+import { championAssets, championRig } from "./cast/champion";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { actorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
@@ -103,7 +102,7 @@ export class ComicRigGame {
         setRigTextureScale(this, zoom);
         pixels = keepRigPartsAsPixels(this);
         for (const o of unique)
-          if (!isGuest(o.who)) loadRigTextures(this, rigAssets(o.who, o.skin));
+          if (!isGuest(o.who)) loadRigTextures(this, championAssets(o.who, o));
       }
       create() {
         ready(this);
@@ -150,7 +149,7 @@ export class ComicRigGame {
   private rig(order: PoseOrder, index: number): ComicRig {
     const maker = isGuest(order.who)
       ? this.makers.get(order.who)
-      : championRig(order.who, order.skin, this);
+      : championRig(order.who, order, this);
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
     return maker(this.scene, index * CAST_DEPTH, order);
   }
