@@ -75,7 +75,7 @@ const PROBE = () => {
 /**
  * Layouts the page's script forced in the 1.5 s after a tap: it read a size
  * or a position after a change, and the browser laid the page out then and
- * there. As many on a fast page as on a slow one: 1 to 5 (22 Dec 2026).
+ * there. As many on a fast page as on a slow one: 1 to 6 (22 Dec 2026).
  */
 const MAX_FORCED_LAYOUTS = 8;
 /**
