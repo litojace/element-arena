@@ -99,7 +99,8 @@ export const storyC5 = {
   "story.keeper.shining": "{title} · SHINING",
   "story.line.c5Sharing": "Lumoth: Sharing is caring!",
   "story.line.c5LanesCut": "Halcyra: Lanes? Cut. You're welcome.",
-  "story.line.c5WontDim": "It won't dim. Carry its light to the glass.",
+  "story.line.c5WontDim":
+    "It can't stop. Pass its light on, friend to friend, to the big window!",
   "story.line.c5NotLooking": "Lumoth: Not looking. Not looking. Holding.",
   "story.line.c5Again": "Halcyra: Missed. Aim, breathe, again.",
   "story.line.c5Dims": "Prismell dims.",
