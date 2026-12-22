@@ -5,7 +5,7 @@
 import type { Comic } from "../comic-types";
 
 /** The chair and its near side are two pictures, so she sits in between. */
-const CHAIR = { x: 42, bottom: 8, height: 45 };
+const CHAIR = { x: 42, bottom: 6.5, height: 45 };
 
 export const CHAPTER_6_WISHES: Comic = {
   id: "ch6.wishes",
@@ -38,7 +38,7 @@ export const CHAPTER_6_WISHES: Comic = {
               facing: "left",
               mood: "happy",
               noShadow: true,
-              spot: { x: 42, bottom: 24, height: 29 },
+              spot: { x: 42, bottom: 25.6, height: 29 },
             },
             {
               who: "you",

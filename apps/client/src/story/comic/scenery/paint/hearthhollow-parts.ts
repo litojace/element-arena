@@ -333,16 +333,11 @@ function logEnd(
   seed: number,
   light: PeaksLight,
   k: number,
-  halves: boolean,
 ) {
-  const split = halves && hash01(seed, 2) > 0.5,
-    turn = hash01(seed, 3) * Math.PI * 2;
+  const turn = hash01(seed, 3) * Math.PI * 2;
   const shape = () => {
     c.beginPath();
-    if (split) {
-      const tilt = (hash01(seed, 5) - 0.5) * 0.36;
-      c.arc(x, y, r * 0.97, tilt, Math.PI + tilt);
-    } else c.ellipse(x, y, r, r * 0.95, turn, 0, Math.PI * 2);
+    c.ellipse(x, y, r, r * 0.95, turn, 0, Math.PI * 2);
     c.closePath();
   };
   shape();
@@ -411,7 +406,6 @@ export function woodpile(
         id,
         light,
         0.12 - (i / Math.max(1, n)) * 0.26 - (row === 0 ? 0.1 : 0),
-        row === rows - 1,
       );
     }
   }

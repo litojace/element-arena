@@ -18,14 +18,14 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { DUSK, NIGHT, PEAKS, ROOFS, aired } from "./peaks-light";
+import { DUSK, NIGHT, PEAKS, ROOFS, aired, peaksShade } from "./peaks-light";
 import { paperLantern } from "./peaks-props";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { teapot } from "./teapot";
 
 type Pt = readonly [number, number];
 
-const POT = { w: 300, h: 200 } as const;
+const POT = { w: 300, h: 214 } as const;
 
 // ── the ember ──
 
@@ -221,12 +221,27 @@ function coil(c: Ctx) {
   }
 }
 
+/** A teapot on the floor, its shade under it and to the right. */
+function standingPot(c: Ctx) {
+  peaksShade(
+    c,
+    (g) => {
+      g.beginPath();
+      g.ellipse(154, 189, 74, 11, 0, 0, Math.PI * 2);
+      g.fill();
+    },
+    0.6,
+    5,
+  );
+  teapot(c, 142, 190, 74, ROOFS.brick, DUSK);
+}
+
 export const FESTIVAL_THINGS_SET = {
   id: "festival-things",
   pictures: {
     "festival-teapot": {
       ...POT,
-      paint: (c) => teapot(c, 142, 190, 74, ROOFS.brick, DUSK),
+      paint: standingPot,
     },
     "festival-ember": { ...EMBER, paint: ember },
     "festival-lantern-lit": { ...LIT, paint: litLantern },

@@ -19,12 +19,14 @@ import {
   valueNoise,
   veil,
   type Ctx,
+  type RGB,
 } from "./brush";
 import { fadeAcross } from "./peaks-houses";
 import {
   DAWN,
   NIGHT,
   PEAKS,
+  ROOFS,
   aired,
   peaksShade,
   type PeaksLight,
@@ -308,6 +310,9 @@ function rocker(c: Ctx, dy: number, light: PeaksLight, k: number) {
   c.strokeStyle = css(aired(light, PEAKS.woodLit, k));
   c.stroke();
 }
+/** How low the arms lie, where they start and where they meet the back: under
+ *  the face of somebody small. */
+const ARM = { front: 232, back: 240 } as const;
 /** One side of the frame: rocker, legs, arm; `dx`, `dy` for the far one. */
 function chairSide(
   c: Ctx,
@@ -320,14 +325,68 @@ function chairSide(
   c.translate(dx, 0);
   rocker(c, dy, light, k);
   // The front leg runs on up to hold the arm.
-  bar(c, [118, 184 + dy], [106, 424 + dy], 17, light, k);
+  bar(c, [116, ARM.front + dy], [106, 424 + dy], 17, light, k);
   bar(c, [298, 290 + dy], [322, 414 + dy], 17, light, k);
-  bar(c, [96, 184 + dy], [328, 197 + dy], 21, light, k + 0.1);
+  bar(c, [96, ARM.front + dy], [338, ARM.back + dy], 21, light, k + 0.1);
   c.restore();
+}
+
+/** A stuffed cushion, its middle pressed flat: lit on top, its seam round it. */
+function cushion(
+  c: Ctx,
+  { x, y, w, h }: { x: number; y: number; w: number; h: number },
+  col: RGB,
+  light: PeaksLight,
+) {
+  const shape = () => {
+    c.beginPath();
+    c.moveTo(x + 6, y + 3);
+    c.quadraticCurveTo(x + w / 2, y + h * 0.16, x + w - 6, y + 3);
+    c.quadraticCurveTo(x + w + 6, y + h / 2, x + w - 5, y + h - 2);
+    c.quadraticCurveTo(x + w / 2, y + h * 1.04, x + 5, y + h - 2);
+    c.quadraticCurveTo(x - 6, y + h / 2, x + 6, y + 3);
+    c.closePath();
+  };
+  shape();
+  c.fillStyle = fadeAcross(c, x, x + w, col, light);
+  c.fill();
+  c.save();
+  c.clip();
+  // Its underside, in its own shade; and the light along its top.
+  veil(c, x - 6, w + 12, y + h * 0.5, y + h, light.shade, 0, 0.5);
+  c.beginPath();
+  c.moveTo(x + 14, y + 8);
+  c.quadraticCurveTo(x + w / 2, y + h * 0.36, x + w - 34, y + 8);
+  c.lineCap = "round";
+  c.lineWidth = pen(5);
+  c.strokeStyle = css(aired(light, col, 0.42), 0.6);
+  c.stroke();
+  c.restore();
+  c.beginPath();
+  c.moveTo(x + 1, y + h * 0.54);
+  c.quadraticCurveTo(x + w / 2, y + h * 0.68, x + w - 1, y + h * 0.54);
+  ink(c, 1.4, 0.5);
+  shape();
+  ink(c, 2.6, 0.85);
 }
 
 /** The chair, seen from its side, its back to the right; no near side. */
 function chair(c: Ctx, light: PeaksLight) {
+  // Its shade: darkest where the rockers touch the ground.
+  for (const [wide, tall, dark] of [
+    [168, 13, 0.4],
+    [84, 7, 0.5],
+  ])
+    peaksShade(
+      c,
+      (g) => {
+        g.beginPath();
+        g.ellipse(228, 440, wide, tall, 0, 0, Math.PI * 2);
+        g.fill();
+      },
+      dark,
+      6,
+    );
   chairSide(c, 22, -26, light, -0.24);
   // The back: slats between a head rail and the seat.
   bar(c, [334, 278], [388, 26], 19, light, -0.18);
@@ -342,7 +401,7 @@ function chair(c: Ctx, light: PeaksLight) {
     );
   bar(c, [310, 300], [364, 46], 19, light, 0.06);
   bar(c, [360, 44], [392, 22], 22, light, 0.14);
-  // The seat, and a cushion a year of evenings flat.
+  // The seat, and two cushions to bring somebody small up over the arms.
   trace(c, [
     [92, 300],
     [122, 272],
@@ -352,11 +411,8 @@ function chair(c: Ctx, light: PeaksLight) {
   c.fillStyle = css(aired(light, PEAKS.wood, 0.1));
   c.fill();
   ink(c, 3, 0.85);
-  c.beginPath();
-  c.roundRect(104, 268, 226, 24, 11);
-  c.fillStyle = fadeAcross(c, 104, 330, PEAKS.cord, light);
-  c.fill();
-  ink(c, 2.6, 0.85);
+  cushion(c, { x: 104, y: 262, w: 226, h: 30 }, PEAKS.cord, light);
+  cushion(c, { x: 116, y: 236, w: 204, h: 30 }, ROOFS.plum, light);
   bar(c, [94, 304], [320, 306], 16, light, 0.1);
 }
 
