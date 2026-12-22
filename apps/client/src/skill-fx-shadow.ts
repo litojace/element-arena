@@ -729,8 +729,7 @@ function graspWindup(
   }
   // Eyes glinting over the pool.
   fx.glow(x, y - 30, 30 + k * 30, color, 0.3 + k * 0.4);
-  if (!fx.reduced && k > 0.6 && Math.floor(now / 60) % 2 === 0)
-    g.scene.cameras.main.shake(50, 0.001, false);
+  if (k > 0.6 && Math.floor(now / 60) % 2 === 0) fx.shake(50, 0.001);
 }
 /**
  * Every tentacle bursts up at once across the arc and snaps shut on the
