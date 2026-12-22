@@ -68,6 +68,10 @@ export function recorder() {
         } else if (key === "ellipse") {
           const [x, y, rx, ry] = a;
           path.push([x - rx, y - ry, x + rx, y + ry]);
+        } else if (key === "fillRect") {
+          const [x, y, w, h] = a;
+          path = [[x, y, x + w, y + h]];
+          paint(0, target.fillStyle);
         } else if (key === "moveTo" || key === "lineTo") {
           const [x, y] = a;
           path.push([x, y, x, y]);

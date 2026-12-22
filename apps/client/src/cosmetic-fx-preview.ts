@@ -22,7 +22,7 @@ import {
   stepParticle,
   type FxParticle,
 } from "./skins/skin-fx";
-import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
+import { rigEntrance } from "./skins/rig-piece-fx";
 import { entranceLoopSeconds } from "./skins/entrance-loop";
 
 /**
@@ -204,22 +204,7 @@ function draw(live: Live, now: number, paint = true) {
       live.particles = [];
     }
     const chance = (rate: number, d: number) => Math.random() < rate * d;
-    if (
-      !drawCollectionVictory(
-        gf,
-        gb,
-        emit,
-        chance,
-        live.id,
-        0,
-        0,
-        1,
-        t,
-        dt,
-        first,
-      )
-    )
-      rigVictory(gb, live.id, 0, 0, 1, t);
+    drawCollectionVictory(gf, gb, emit, chance, live.id, 0, 0, 1, t, dt, first);
   }
   if (!still) step(live, dt);
   // Particles a finale emits behind the fighter stay on the back canvas.

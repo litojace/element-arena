@@ -44,7 +44,7 @@ import {
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../skins/collection-fx";
-import { rigEntrance, rigVictory } from "../skins/rig-piece-fx";
+import { rigEntrance } from "../skins/rig-piece-fx";
 import { wornArt } from "../skins/skin-art";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
@@ -464,7 +464,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       t,
       dt,
       celebrating,
-    ) || rigVictory(s.back, b.victory, x, ground, sc, t);
+    );
   for (const p of s.particles) stepParticle(p, dt);
   for (let i = s.particles.length - 1; i >= 0; i--)
     if (s.particles[i].age >= s.particles[i].life) s.particles.splice(i, 1);
