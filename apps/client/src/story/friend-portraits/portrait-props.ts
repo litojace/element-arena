@@ -19,13 +19,13 @@ export const marshmallow = (x: number, y: number, turn = 0) =>
     turn,
     `${line("M0 6V46", "#5a3a22", 4.4)}${solid("M-9 -8Q0 -12 9 -8L10 7Q0 11 -10 7Z", "#fff6e6")}${fill("M-8.4 -8Q0 -11.4 8.4 -8L8.8 -2Q4 0 0 -3Q-5 0 -8.8 -2Z", "#d99a55")}`,
   );
-/** A seat cushion with a button. */
+/** A round, plump meditation cushion, pleated down its side. */
 export const cushion = (x: number, y: number) =>
   at(
     x,
     y,
     0,
-    `${solid("M-32 -11Q0 -17 32 -11Q37 0 32 11Q0 17 -32 11Q-37 0 -32 -11Z", "#ff9ec4")}${line("M-24 -6Q0 -10 24 -6", "#ffd9e8", 2.4)}<circle r="3.4" fill="#ffd34d"/>`,
+    `${solid("M-30 -6Q-37 3 -31 11Q-20 18 0 18Q20 18 31 11Q37 3 30 -6Z", "#ff8db8")}${line("M-25 1Q-29 7 -25 13M-15 3Q-18 10 -15 16M-5 4Q-6 11 -5 17M5 4Q6 11 5 17M15 3Q18 10 15 16M25 1Q29 7 25 13", "#c9507f", 1.8)}<ellipse cy="-6" rx="31" ry="9.6" fill="#ffc0d8"/>${line("M-4 -6L-17 -8.6M4 -6L17 -8.6M-3 -4L-10 -0.4M3 -4L10 -0.4", "#e07ba3", 1.6)}<ellipse cy="-5.4" rx="3.6" ry="2.2" fill="#ffd34d"/>`,
   );
 /** A flower on its stem. */
 export const flower = (x: number, y: number, turn = 0) =>
@@ -33,19 +33,19 @@ export const flower = (x: number, y: number, turn = 0) =>
     x,
     y,
     turn,
-    `${line("M0 6V34", "#3f8a3a", 4)}${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-8" rx="6" ry="7.4" fill="#ffb3d1" transform="rotate(${a})"/>`).join("")}<circle r="4.6" fill="#ffd34d"/>`,
+    `${line("M0 6V44", "#3f8a3a", 4)}${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-8" rx="6" ry="7.4" fill="#ffb3d1" transform="rotate(${a})"/>`).join("")}<circle r="4.6" fill="#ffd34d"/>`,
   );
 /** A snowflake with six arms. */
 export const snowflake = (x: number, y: number) => {
   const arms = [0, 60, 120, 180, 240, 300]
     .map(
       (a) =>
-        `<path d="M0 0V-17M0 -11L-5 -15M0 -11L5 -15" transform="rotate(${a})"/>`,
+        `<path d="M0 0V-13.5M0 -8.5L-4 -12M0 -8.5L4 -12" transform="rotate(${a})"/>`,
     )
     .join("");
   const pass = (colour: string, width: number) =>
     `<g fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round">${arms}</g>`;
-  return at(x, y, 12, pass("#1d5f8f", 6.4) + pass("#ffffff", 3));
+  return at(x, y, 0, pass("#1d5f8f", 5.6) + pass("#ffffff", 2.6));
 };
 /** A long tail feather. */
 export const feather = (x: number, y: number, turn = 0) =>
@@ -61,7 +61,7 @@ export const duck = (x: number, y: number) =>
     x,
     y,
     0,
-    `${solid("M-20 0Q-24 -9 -17 -9Q-8 -5 2 -6L14 -6Q22 6 12 13Q0 18 -11 13Q-19 9 -20 0Z", "#ffd84a")}<circle cx="8" cy="-13" r="10.5" fill="#ffe27a"/>${solid("M17 -14Q26 -14 25 -10Q21 -7 16 -9Z", "#ff9a3d")}<circle cx="11" cy="-15.5" r="2" fill="#1b1636" stroke="none"/>${line("M-9 2Q-3 8 5 3", "#d99a1e", 2.2)}`,
+    `${solid("M-20 0Q-24 -9 -17 -9Q-8 -5 2 -6L14 -6Q22 6 12 13Q0 18 -11 13Q-19 9 -20 0Z", "#ffd84a")}<circle cx="8" cy="-13" r="10.5" fill="#ffe27a"/>${solid("M17 -14Q26 -14 25 -10Q21 -7 16 -9Z", "#ff9a3d")}<circle cx="11" cy="-15.5" r="2" fill="#1b1636" stroke="none"/>${solid("M-13 1Q-4 -6 5 1Q3 10 -6 9Q-12 7 -13 1Z", "#ffb92e")}${line("M-7 4Q-3 6 0 4", "#a86a10", 1.8)}`,
   );
 /** A mochi with a bite out of it, its filling showing. */
 export const mochi = (x: number, y: number, turn = 0) =>
@@ -87,15 +87,37 @@ export const sprout = (x: number, y: number) =>
     0,
     `${line("M0 -8V-22", "#3f8a3a", 4)}${solid("M0 -20Q-14 -33 -20 -24Q-14 -14 0 -20Z", "#8fdc5a")}${solid("M0 -21Q10 -36 19 -29Q14 -17 0 -21Z", "#b9ee7c")}${solid("M-12 -8H12L8.5 11H-8.5Z", "#d97a45")}${solid("M-14 -10H14V-4H-14Z", "#f09a62")}`,
   );
-/** The end of a ringed tail, held in both arms. */
+/** A ringed tail curled round in front, its tip up at the left. */
 export const huggedTail = (rings: string, coat: string, edge: string) => {
-  const d = "M172 164Q142 126 100 133Q60 139 30 166";
-  return `${line(d, edge, 25)}${line(d, coat, 20)}<path d="${d}" fill="none" stroke="${rings}" stroke-width="20" stroke-linecap="butt" stroke-dasharray="9 9"/>`;
+  const d =
+    "M120 160Q150 153 139 141Q128 131 98 137Q62 144 50 128Q43 117 48 107";
+  return `${line(d, edge, 20)}${line(d, coat, 15.5)}<path d="${d}" fill="none" stroke="${rings}" stroke-width="15.5" stroke-linecap="butt" stroke-dasharray="8 8"/>`;
+};
+/** A crook with its lantern lit, the hand's place on it at (x, y). */
+export const lanternStaff = (
+  x: number,
+  y: number,
+  glow: string,
+  wood: string,
+) => {
+  const crook = "M0 34V-32Q0 -46 11 -46Q21 -46 21 -36";
+  return at(
+    x,
+    y,
+    0,
+    `${line(crook, wood, 5.6)}${line(crook, "#8d74c9", 2)}<circle cx="21" cy="-21" r="15" fill="${glow}" stroke="none" opacity=".35"/>${solid("M13 -32H29L27 -11H15Z", "#fff0b8")}<ellipse cx="21" cy="-21" rx="4" ry="6.6" fill="${glow}" stroke="none"/>${line("M12 -33H30M14 -10H28M21 -33V-37", wood, 3.6)}`,
+  );
+};
+/** Mossloth's arm, bent up under its pot, three claws round the front. */
+export const clawedArm = (coat: string) => {
+  const claws =
+    "M144 127Q142 117 147 113M152 128Q151 118 154 113M160 126Q161 118 160 113";
+  return `${solid("M112 131Q119 124 126 130Q133 138 142 133Q144 124 153 123Q165 124 164 134Q160 146 143 151Q121 152 112 143Q108 136 112 131Z", coat)}${line("M122 137l3 4M131 142l4 3M150 142l4 -3", "#4a3f2c", 1.4)}${line(claws, "#3f3524", 5)}${line(claws, "#f6eccf", 2.4)}`;
 };
 /** The tip of a wing raised to the beak: a secret. */
 export const hush = (colour: string) =>
   solid(
-    "M142 158Q152 126 122 113Q106 107 101 113Q103 119 111 122Q105 125 107 129Q114 130 118 134Q113 146 118 158Z",
+    "M142 158Q153 126 124 111Q109 103 100 104.5Q101 111 109 114Q102 117 104.5 121.5Q112 122 116 127Q112 141 118 158Z",
     colour,
   );
 /** Three little sparks of static. */

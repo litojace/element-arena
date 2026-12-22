@@ -8,12 +8,14 @@ import type { CreaturePart } from "../../creature-design";
 import { creaturePalette as COATS } from "../../creature-palette";
 import {
   bigLeaf,
+  clawedArm,
   cushion,
   duck,
   feather,
   flower,
   huggedTail,
   hush,
+  lanternStaff,
   marshmallow,
   mochi,
   snowflake,
@@ -42,6 +44,8 @@ export interface FriendFace {
   drawn: string;
   /** Drawings of its own to leave out, by their path (its usual mouth). */
   hide: string[];
+  /** Drawings of its own to leave out, by selector (Coilemur's bracers). */
+  strip?: string[];
   /** Drawn over the forehead piece, in the head's units. */
   over?: string;
   /** Held in front of the body (portrait-props.ts), behind the front paws. */
@@ -256,12 +260,12 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
         COATS.auralynx.dark,
         2.4,
       ) + cheeks(26, 107),
-    prop: cushion(100, 138),
+    prop: cushion(100, 134),
     omit: ["wings"],
     parts: [
       shrunk("ears", 62, 0.8, 0.62),
-      { part: "armL", by: "translate(-2 -4) rotate(-24 72 131)", front: true },
-      { part: "armR", by: "translate(2 -4) rotate(24 128 131)", front: true },
+      { part: "armL", by: "translate(-7 -3) rotate(-22 72 131)", front: true },
+      { part: "armR", by: "translate(7 -3) rotate(22 128 131)", front: true },
     ],
   },
   // You're its favourite light: both paws on its cheeks.
@@ -302,9 +306,9 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     drawn:
       line("M88 106Q100 118 112 106", COATS.terradon.dark, 2.8) +
       cheeks(27, 108),
-    prop: flower(48, 98, -10),
+    prop: flower(45, 86, -20),
     parts: [
-      { part: "armL", by: "translate(-5 3) rotate(150 78 131)", front: true },
+      { part: "armL", by: "translate(-14 3) rotate(150 78 131)", front: true },
     ],
   },
   // The lantern is lit for you. Not haunted. Much.
@@ -321,13 +325,10 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       line("M92 107Q100 115 108 107", COATS.duskveil.glow, 2.6) +
       blush(78, 105, 4.6, 2.8) +
       blush(122, 105, 4.6, 2.8),
+    prop: lanternStaff(149, 137, COATS.duskveil.glow, COATS.duskveil.dark),
+    omit: ["tail"],
     parts: [
-      {
-        part: "tail",
-        by: "translate(154 116) scale(1.3) translate(-168.8 -125.6)",
-        front: true,
-      },
-      { part: "armR", by: "translate(4 -6) rotate(-40 126 130)", front: true },
+      { part: "armR", by: "translate(1 0) rotate(-50 120 132)", front: true },
     ],
   },
   // Stuck together now: its own tail in both arms, half for you.
@@ -349,12 +350,13 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       COATS.coilemur.light,
       COATS.coilemur.dark,
     ),
+    strip: ['.fighter-armL [ry="2.6"]', '.fighter-armR [ry="2.6"]'],
     omit: ["tail"],
     parts: [
       shrunk("ears", 62, 0.78, 0.7),
       shrunk("flame", 62, 0.78, 0.7),
-      { part: "armL", by: "translate(2 -5) rotate(-34 72 131)", front: true },
-      { part: "armR", by: "translate(-2 -5) rotate(34 128 131)", front: true },
+      { part: "armL", by: "translate(2 -2) rotate(-30 72 131)", front: true },
+      { part: "armR", by: "translate(-2 -2) rotate(30 128 131)", front: true },
     ],
   },
   // A snowflake for you, and only slightly melting.
@@ -368,11 +370,11 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       line("M91.5 108Q100 117 108.5 108", COATS.glacelle.dark, 2.4) +
       cheeks(25, 110) +
       '<path d="M126 62Q134 74 129 79Q123 81 121 75Q121 70 126 62Z" fill="#d8f6ff"/>',
-    prop: snowflake(50, 116),
+    prop: snowflake(48, 106),
     omit: ["wings"],
     parts: [
       shrunk("earFar", 62, 0.84),
-      { part: "armL", by: "translate(2 2) rotate(30 78 135)" },
+      { part: "armL", by: "translate(-3 10) rotate(30 78 135)", front: true },
     ],
   },
   // One feather, for you. It doesn't do this. Ever.
@@ -411,11 +413,11 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
         COATS.sunbara.dark,
         2.4,
       ) + cheeks(27, 103),
-    prop: duck(98, 139),
+    prop: duck(98, 135),
     parts: [
       shrunk("flame", 50, 0.86),
-      { part: "armL", by: "translate(1 0) rotate(-34 70 131)", front: true },
-      { part: "armR", by: "translate(-1 0) rotate(34 130 131)", front: true },
+      { part: "armL", by: "translate(-3 5) rotate(-26 70 131)", front: true },
+      { part: "armR", by: "translate(3 5) rotate(26 130 131)", front: true },
     ],
   },
   // Its last mochi. Half. It is being very brave about it.
@@ -444,11 +446,11 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
         COATS.astrabun.dark,
         2.4,
       ) + cheeks(26, 109),
-    prop: mochi(45, 103, -8),
+    prop: mochi(49, 104, -8),
     emptyHands: true,
     parts: [
       shrunk("ears", 60, 0.78, 0.54),
-      { part: "armL", by: "translate(-5 8) rotate(148 72 131)", front: true },
+      { part: "armL", by: "translate(-10 5) rotate(148 72 131)", front: true },
     ],
   },
   // It unrolls for you: peeking over its shiniest leaf.
@@ -485,13 +487,11 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       line("M89 109.5Q100 119 111 109.5", COATS.mossloth.dark, 2.6) +
       blush(72, 109, 5, 3) +
       blush(128, 109, 5, 3),
-    prop: sprout(157, 113),
+    prop: sprout(152, 113) + clawedArm("url(#mossloth-down-body)"),
+    omit: ["armR"],
     parts: [
       shrunk("flame", 60, 0.9, 0.7),
-      {
-        part: "armR",
-        by: "translate(0 0) rotate(-82 129 131) translate(129 131) scale(.8) translate(-129 -131)",
-      },
+      { part: "armL", by: "translate(5 -7)" },
     ],
   },
 };

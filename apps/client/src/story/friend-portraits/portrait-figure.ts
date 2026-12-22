@@ -6,17 +6,20 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { creatureSvgRenderer, HEAD_MARK } from "../../creature-design";
+import { creaturePalette } from "../../creature-palette";
 import { WAIST_UP, type FriendFace } from "./friend-faces";
 
 /** The blush, and its little lines, creature-design.ts puts on the cheeks. */
 const BLUSH = '[fill="#ff8fb0"], [fill="#c2268a"], [stroke="#ff6f6f"]';
+/** Claws are drawn bare, in cream: lost on the cream line round the figure. */
+const CLAWS = '[stroke="#f6eccf"], [stroke="#f4ead8"]';
 const NS = "http://www.w3.org/2000/svg";
 /** Where the head turns: the neck, in art units. */
 const NECK = "100 118";
 /** The cream line's width, in art units. It goes round what is solid, never a glow. */
 const RIM = 2.6;
 /** Gaps up to twice this wide are cream too, so no sliver shows through. */
-const GAP = 4.5;
+const GAP = 6.5;
 
 export function portraitFigure(id: CharacterId, face: FriendFace): string {
   const { x, y, side } = face.view ?? WAIST_UP;
@@ -51,6 +54,20 @@ export function portraitFigure(id: CharacterId, face: FriendFace): string {
     .querySelectorAll(BLUSH)
     .forEach((spot) => spot.remove());
   for (const path of face.hide) drawing(path).remove();
+  for (const selector of face.strip ?? []) {
+    one(selector);
+    svg.querySelectorAll(selector).forEach((piece) => piece.remove());
+  }
+  // Each claw gets the figure's outline, from a wider dark line under it.
+  svg.querySelectorAll(CLAWS).forEach((claw) => {
+    const edge = claw.cloneNode() as Element;
+    edge.setAttribute("stroke", creaturePalette[id].dark);
+    edge.setAttribute(
+      "stroke-width",
+      String(Number(claw.getAttribute("stroke-width")) + 2.6),
+    );
+    claw.before(edge);
+  });
   // Each part's art sits in its proportions' group: draw inside it.
   const eyes = one(".fighter-eyes > g");
   eyes.replaceChildren();
