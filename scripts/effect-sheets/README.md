@@ -51,6 +51,7 @@ python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
 skill's slot, `0` to `2`. `SKIN=<skin id>` dresses the caster. `PRIME=<slot>`
 casts a skill just before the ultimate (Lumoth's Kindle is 2),
 `BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
-puts the first one there, a court's edge for example. `MORE='[{"id":"b",…}]'`
+puts the first one there, a court's edge for example. `SLOW=4` films four
+pictures of each frame's time: slow motion, for what is over in a frame or two. `MORE='[{"id":"b",…}]'`
 seats more fighters in an ultimate's film (the fields of `Seat` in stage.ts),
 to have two cast at once or someone walk through it.
