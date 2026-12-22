@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FOUNDER_STATUS_PATH } from "../../packages/shared/src/founder-pack";
 import type {
   StorePlugin,
   StoreReceipt,
@@ -37,7 +38,7 @@ function fakeServer(owned = false) {
   const server = { owned };
   return {
     api: vi.fn(async (path: string) => {
-      if (path !== "/api/founder") {
+      if (path !== FOUNDER_STATUS_PATH) {
         server.owned = true;
         return { owned: true, duplicate: true, balance: 6000 };
       }
