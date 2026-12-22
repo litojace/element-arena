@@ -6,7 +6,12 @@ import { groundHeight } from "../../../packages/shared/src/world-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
-import { TIDEWYRM, type RaidWarning } from "../../../packages/shared/src/raid";
+import {
+  isRaider,
+  TIDEWYRM,
+  type RaidWarning,
+} from "../../../packages/shared/src/raid";
+import { inCompany } from "../../../packages/shared/src/raid-company";
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
@@ -153,6 +158,7 @@ export function drawLagoon(
     lagoonMemory.set(g, mem);
   }
   const flooded = (r.floodUntil ?? 0) > t;
+  const together = inCompany(r, state.players.filter(isRaider).length);
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
     const rise = Math.min(
@@ -271,7 +277,7 @@ export function drawLagoon(
       );
     }
     // Under High Tide, show how full each island is (two fit).
-    if (flooded && r.partySize > 1 && !isl.sunk) {
+    if (flooded && together && !isl.sunk) {
       const on = state.players.filter(
         (pl) => !pl.raidBoss && pl.hp > 0 && Math.hypot(pl.x - x, pl.y - y) < R,
       ).length;
