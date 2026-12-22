@@ -35,6 +35,16 @@ import {
   type LotlPlacement,
   type LotlWater,
 } from "./boss-tidelotl";
+import type { Frame } from "./boss-redesign/kit/atlas";
+import {
+  keepPage,
+  pageTexture,
+  queuePage,
+  type DesignPage,
+} from "./boss-redesign/kit/page";
+import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { bossRedesignOf } from "./boss-redesign/registry";
+import { cropAt } from "./boss-redesign/tidelotl/waterline";
 
 const MAIN = "lotl-main",
   SKIN = "lotl-skin";
@@ -91,13 +101,72 @@ function addFrames(scene: Phaser.Scene, a: Atlas) {
   const tex = addCanvasTexture(scene.textures, a.key, a.page);
   for (const [name, s] of a.slots) tex?.add(name, 0, s.sx, s.sy, s.w, s.h);
 }
+/** Where to find a piece: its texture and its place there. */
+interface Sheet {
+  find(piece: string): { key: string; slot: Slot } | undefined;
+  /** Pieces in more than one cell (a redesign's page only). */
+  splits?: Splits;
+}
+/** A look's page in the redesign, if it is drawn in one (boss-redesign/). */
+const designPage = (look: LotlLookId): DesignPage | undefined => {
+  const design = bossRedesignOf("tidewyrm");
+  return (
+    design && {
+      boss: "tidewyrm",
+      key: `${tidelotlAtlasKeys(look).main}-${design.name}`,
+      pieces: () => design.pieces(look),
+      picture: design.pictures?.[look],
+    }
+  );
+};
+/** Ask the battle's loader for its page, if it ships as a picture. */
+export const queueAtlas = (scene: Phaser.Scene, look: LotlLookId) => {
+  const page = designPage(look);
+  if (page) queuePage(scene, page);
+};
+const slotOf = ({ x, y, w, h, q, ox, oy }: Frame): Slot => ({
+  sx: x,
+  sy: y,
+  w,
+  h,
+  q,
+  ox: (ox * q) / w,
+  oy: (oy * q) / h,
+});
+/** The redesign's pages as sheets, by the frames each was made from. */
+const pageSheets = new WeakMap<object, Sheet>();
+function pageSheet(scene: Phaser.Scene, page: DesignPage): Sheet {
+  const { frames, splits } = pageTexture(scene, page);
+  let sheet = pageSheets.get(frames);
+  if (!sheet) {
+    const found = new Map(
+      Object.entries(frames).map(([name, f]) => [
+        name,
+        { key: page.key, slot: slotOf(f) },
+      ]),
+    );
+    sheet = { find: (piece) => found.get(piece), splits };
+    pageSheets.set(frames, sheet);
+  }
+  return sheet;
+}
+const atlasSheet = ({ main, skin }: SceneAtlas): Sheet => ({
+  find(piece) {
+    const atlas = main.slots.has(piece) ? main : skin,
+      slot = atlas.slots.get(piece);
+    return slot && { key: atlas.key, slot };
+  },
+});
+
 /** Paint both atlases now (while the battle loads), for the raid's phase and look. */
 export function prewarmAtlas(
   scene: Phaser.Scene,
   phase: number,
   look: LotlLookId = "raid",
 ) {
-  atlasFor(scene, phase, look);
+  const page = designPage(look);
+  if (page) pageTexture(scene, page);
+  else atlasFor(scene, phase, look);
 }
 const prepaintKey = (phase: number, look: LotlLookId) =>
   look === "ascendant" ? `tidewyrm:ascendant:${phase}` : `tidewyrm:${phase}`;
@@ -115,8 +184,11 @@ function paintPages(phase: number, look: LotlLookId) {
   };
 }
 /** Paint both pages ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = (phase = 1, look: LotlLookId = "raid") =>
-  keepPrepainted(prepaintKey(phase, look), () => paintPages(phase, look));
+export const prepaintAtlas = (phase = 1, look: LotlLookId = "raid") => {
+  const page = designPage(look);
+  if (page) keepPage(page);
+  else keepPrepainted(prepaintKey(phase, look), () => paintPages(phase, look));
+};
 function atlasFor(
   scene: Phaser.Scene,
   phase: number,
@@ -230,7 +302,7 @@ interface Sea {
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 /** The water's pieces keep their own colours whatever tints the body. */
-const UNTINTED = /^(swirl|foam|lace|ripple|veil|wake)/;
+const UNTINTED = /^(swirl|foam|lace|ripple|veil|wake|drop|aglow)/;
 const RING_LIFE = 1.9,
   PUFF_LIFE = 1.3;
 /**
@@ -409,6 +481,29 @@ function seaPlacements(
   return { back, front };
 }
 
+/** Today's pages, their skin repainted a little a frame when a phase begins. */
+function todaysSheet(
+  scene: Phaser.Scene,
+  phase: number,
+  look: LotlLookId,
+  o: Pick<TidelotlLook, "windKind" | "reduced">,
+): Sheet | undefined {
+  const A = atlasFor(scene, phase, look);
+  if (!A) return undefined;
+  // a new phase repaints the skin, but never while an attack winds up
+  if (phase !== A.phase && (!A.job || A.job.phase !== phase))
+    A.job = { phase, todo: pieceList(look).filter((p) => p.skin) };
+  if (A.job && !o.windKind) stepRepaint(scene, A, o.reduced ? 12 : 4);
+  return atlasSheet(A);
+}
+/** Two colors multiplied, as one tint over another. */
+const through = (a: number, b: number) =>
+  [16, 8, 0].reduce(
+    (sum, at) =>
+      sum | (Math.round((((a >> at) & 255) * ((b >> at) & 255)) / 255) << at),
+    0,
+  );
+
 /**
  * Show Tidelotl for this frame in the graphics layer `g`. Returns where its
  * head and pearl are in that layer, or false when the layer is not in a
@@ -419,12 +514,12 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   if (!scene?.sys?.isActive?.()) return false;
   const phase = clamp(Math.round(o.phase), 1, 3);
   const look: LotlLookId = o.look === "ascendant" ? "ascendant" : "raid";
-  const A = atlasFor(scene, phase, look);
-  if (!A) return false;
-  // a new phase repaints the skin, but never while an attack winds up
-  if (phase !== A.phase && (!A.job || A.job.phase !== phase))
-    A.job = { phase, todo: pieceList(look).filter((p) => p.skin) };
-  if (A.job && !o.windKind) stepRepaint(scene, A, o.reduced ? 12 : 4);
+  const page = designPage(look),
+    build = bossRedesignOf("tidewyrm")?.build;
+  const sheet = page
+    ? pageSheet(scene, page)
+    : todaysSheet(scene, phase, look, o);
+  if (!sheet) return false;
   let rig = rigs.get(g) ?? createRig(g, look);
   // A new look (a Spire floor swapping in its Ascendant): a fresh set of images.
   if (rig.look !== look) {
@@ -448,7 +543,10 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       ? 8 * clamp(o.castAge / 0.6) ** 0.8
       : 0;
   const facing = rig.facing + (rig.spin % 8) + sweep;
-  const P = tidelotlPose({ ...o, clock: o.clock });
+  const fx = fxFor(scene),
+    cue: LotlCue = { ...o, lavish: fx.lavish },
+    P = tidelotlPose(cue);
+  build?.temper?.settle(P, cue);
   const wet = !o.stranded && o.wet(o.x, o.y);
   const layout = tidelotlPlacements(
     P,
@@ -457,6 +555,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     wet,
     raidMapLow(),
     look,
+    build,
   );
   const shown = Math.round(facing) % 8,
     turned =
@@ -478,27 +577,34 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   rig.root.setData("facing", Math.round(facing) % 8);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha);
   rig.actor.setPosition(o.x, o.y);
-  const tint = o.dead
+  const state = o.dead
     ? 0x9b97a0
     : o.hurt > 0.65
       ? 0xffe5d8
       : o.gilded
         ? 0xffe1ad
         : 0xffffff;
+  // in the redesign a new chapter deepens its skin's color as it roars
+  const temper = build?.temper,
+    skin = temper && through(state, temper.tint(phase, P.turned ?? 1));
+  const tintOf = (piece: string) => {
+    if (UNTINTED.test(piece)) return 0xffffff;
+    return skin !== undefined && temper!.skin(piece) ? skin : state;
+  };
   const seen = new Set<string>();
   let order = 0;
-  for (const p of all) {
-    const atlas = A.main.slots.has(p.piece) ? A.main : A.skin,
-      slot = atlas.slots.get(p.piece);
-    if (!slot) continue;
+  for (const p of withCells(all, sheet.splits)) {
+    const found = sheet.find(p.piece);
+    if (!found) continue;
+    const { key, slot } = found;
     let img = rig.images.get(p.key);
     if (!img) {
-      img = scene.add.image(0, 0, atlas.key, p.piece) as Sorted;
+      img = scene.add.image(0, 0, key, p.piece) as Sorted;
       img.setName(`vector-part-${p.key}`);
       rig.actor.add(img);
       rig.images.set(p.key, img);
-    } else if (img.texture.key !== atlas.key || img.frame.name !== p.piece)
-      img.setTexture(atlas.key, p.piece);
+    } else if (img.texture.key !== key || img.frame.name !== p.piece)
+      img.setTexture(key, p.piece);
     seen.add(p.key);
     img.vz = order++;
     const isx = p.sx / slot.q,
@@ -510,7 +616,11 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       .setRotation(p.rot)
       .setScale(isx, isy)
       .setAlpha(clamp(p.alpha))
-      .setTint(UNTINTED.test(p.piece) ? 0xffffff : tint);
+      .setTint(tintOf(p.piece));
+    if (build) {
+      cropAt(img, p.cut);
+      continue;
+    }
     // in the water: keep only what is above the depth where the water turns opaque
     if (p.cut !== undefined && isy > 0) {
       const fh = slot.h,
@@ -526,7 +636,6 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   rig.actor.sort("vz");
   const pearl = { x: o.x + layout.pearl.x, y: o.y + layout.pearl.y };
   // the pearl's glow and, in the last phase, the top gills' (the effects engine's light)
-  const fx = fxFor(scene);
   if (!o.dead && P.h > -40 && (layout.pearlVisible || P.exposed > 0.05))
     fx.glow(
       pearl.x,

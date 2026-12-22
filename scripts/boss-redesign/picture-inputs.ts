@@ -13,10 +13,10 @@ export const PAINTED = `${SOURCE}painted/`;
 /** A shipped page, the boss and design it is of, and the folder that draws it. */
 export interface ShippedPage {
   page: string;
-  boss: "grumblecrag" | "gloomshade";
+  boss: "grumblecrag" | "tidewyrm" | "gloomshade";
   design: string;
   look?: "raid" | "ascendant";
-  folder: "cragmuff" | "inkpurr";
+  folder: "cragmuff" | "tidelotl" | "inkpurr";
 }
 export const SHIPPED: ShippedPage[] = [
   {
@@ -32,6 +32,20 @@ export const SHIPPED: ShippedPage[] = [
     design: "a",
     look: "ascendant",
     folder: "cragmuff",
+  },
+  {
+    page: "tidelotl-a-raid",
+    boss: "tidewyrm",
+    design: "a",
+    look: "raid",
+    folder: "tidelotl",
+  },
+  {
+    page: "tidelotl-a-ascendant",
+    boss: "tidewyrm",
+    design: "a",
+    look: "ascendant",
+    folder: "tidelotl",
   },
   {
     page: "inkpurr-a",

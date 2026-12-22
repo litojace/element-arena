@@ -28,7 +28,9 @@ export interface Cost {
 }
 const SCREEN = { width: 1688, height: 780, zoom: 1.32 };
 const FRAMES = 160;
-const ATLAS = /^(cragmuff|inkpurr)-atlas/;
+/** The bosses' own pages, by their textures' names. */
+const ATLAS =
+  /^((cragmuff|inkpurr|snoozaku|prismell|lumiwick|vtwins)-atlas|lotl-(main|skin))/;
 
 /** What it is doing while it is measured. */
 export interface Moment {
@@ -121,8 +123,10 @@ export async function measure(
     paintMs = 0;
   let parts: Cost["parts"] = {};
   const facings: number[] = [],
-    pixels = (i: Phaser.GameObjects.Image) =>
-      Math.abs(i.displayWidth * i.displayHeight) * SCREEN.zoom ** 2;
+    pixels = (i: Phaser.GameObjects.Image) => {
+      const { width, height } = i.isCropped ? (i as any)._crop : i.frame;
+      return Math.abs(width * i.scaleX * height * i.scaleY) * SCREEN.zoom ** 2;
+    };
   paint = () => {
     g.clear();
     state.time = clock;

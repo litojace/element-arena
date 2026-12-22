@@ -14,6 +14,7 @@ import {
 } from "./boss-cragmuff-rig";
 import {
   prewarmAtlas as tidewyrm,
+  queueAtlas as queueTidelotl,
   prepaintAtlas as prepaintTidelotl,
 } from "./boss-tidelotl-rig";
 import {
@@ -87,6 +88,8 @@ export function queueBossPage(
 ) {
   if (boss === "grumblecrag")
     queueCragmuff(scene, variant === "ascendant" ? "ascendant" : "raid");
+  if (boss === "tidewyrm")
+    queueTidelotl(scene, variant === "ascendant" ? "ascendant" : "raid");
   if (boss === "gloomshade") queueInkpurr(scene);
 }
 

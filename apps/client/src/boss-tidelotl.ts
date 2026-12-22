@@ -18,18 +18,13 @@ import {
   EYES,
   EXPRS,
   HEAD,
-  HEAD_YAW,
   MOUTHS,
   MOUTHS as MOUTH_LIST,
-  PEARL_DIR,
   TAIL_POSE,
   VIEW_YAW,
   clamp,
   ease,
-  gillGeom,
   lerp,
-  makeView,
-  norm3,
   paintBody,
   paintEye,
   paintFoamClump,
@@ -55,6 +50,20 @@ import {
   paintCrown,
   type LotlLookId,
 } from "./boss-tidelotl-paint";
+import {
+  moved as T,
+  mul,
+  scaled as S,
+  turned as R,
+  type Affine as M,
+} from "./boss-redesign/kit/affine";
+import { risen } from "./boss-redesign/kit/riser";
+import {
+  TODAY,
+  type LotlBuild,
+  type LotlGill,
+  type LotlSide,
+} from "./boss-redesign/tidelotl/skeleton";
 export type { LotlLookId } from "./boss-tidelotl-paint";
 
 void MOUTH_LIST;
@@ -264,50 +273,9 @@ export function tidelotlPieces(look: LotlLookId = "raid"): LotlPiece[] {
   return out;
 }
 
-// ── where things sit in each view ──
-export const ATT = VIEW_YAW.map((yaw) => {
-  const V = makeView(yaw),
-    o: Record<string, { x: number; y: number; z: number }> = {};
-  for (const k in ATTACH) o[k] = V.P(ATTACH[k]);
-  return o;
-});
-const GILL_AT = HEAD_YAW.map((_, v) => {
-  const o: Record<
-    string,
-    { x: number; y: number; z: number; tx: number; ty: number }
-  > = {};
-  for (const side of ["L", "R"] as const)
-    for (let i = 0; i < 3; i++) {
-      const g = gillGeom(v, side, i);
-      o[side + i] = {
-        x: g.R.x,
-        y: g.R.y,
-        z: g.z,
-        tx: g.T.x - g.R.x,
-        ty: g.T.y - g.R.y,
-      };
-    }
-  return o;
-});
-const onHead = (d: { x: number; y: number; z: number }) => ({
-  x: d.x * HEAD.rx,
-  y: d.y * HEAD.ry,
-  z: d.z * HEAD.rz,
-});
-const headPoint = (dir: { x: number; y: number; z: number }) =>
-  HEAD_YAW.map((y) => {
-    const V = makeView(y),
-      pt = onHead(dir),
-      n = V.N(
-        norm3(pt.x / HEAD.rx ** 2, pt.y / HEAD.ry ** 2, pt.z / HEAD.rz ** 2),
-      );
-    return { ...V.P(pt), vis: n.z };
-  });
-const PEARL_AT = headPoint(PEARL_DIR);
-const MOUTH_AT = headPoint(norm3(0, -0.34, 0.94));
+// ── the pose for a battle state ──
 const VIEW_LEN = [0.95, 1.18, 1.4, 1.18, 0.95];
 
-// ── the pose for a battle state ──
 export interface LotlCue {
   clock: number;
   phase: number;
@@ -330,6 +298,8 @@ export interface LotlCue {
   deathSink: number;
   /** Seconds since a new phase began, large when long past. */
   roarAge: number;
+  /** Full effects: the moving extras of a redesign's anger (fx-engine.ts). */
+  lavish?: boolean;
 }
 export interface LotlPose {
   /** Body centre above the water or the sand (rig px). */
@@ -344,8 +314,8 @@ export interface LotlPose {
   legB: LegPose;
   tail: string;
   trot: number;
-  expr: Expr;
-  mouth: Mouth;
+  expr: Expr | "annoyed" | "furious";
+  mouth: Mouth | "pout" | "snarl";
   puff: number;
   flare: number;
   droop: number;
@@ -356,6 +326,9 @@ export interface LotlPose {
   alpha: number;
   /** Seconds, for the gills' wave and the bob. */
   clock: number;
+  /** A redesign's anger: how far in its chapter's look is, and whether it stirs (0–1). */
+  turned?: number;
+  stir?: number;
 }
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
@@ -727,25 +700,6 @@ export function lotlFacing(angle: number, previous?: number) {
 }
 
 // ── placing the pieces ──
-type M = [number, number, number, number, number, number];
-const mul = (A: M, B: M): M => [
-  A[0] * B[0] + A[2] * B[1],
-  A[1] * B[0] + A[3] * B[1],
-  A[0] * B[2] + A[2] * B[3],
-  A[1] * B[2] + A[3] * B[3],
-  A[0] * B[4] + A[2] * B[5] + A[4],
-  A[1] * B[4] + A[3] * B[5] + A[5],
-];
-const T = (x: number, y: number): M => [1, 0, 0, 1, x, y];
-const R = (a: number): M => [
-  Math.cos(a),
-  Math.sin(a),
-  -Math.sin(a),
-  Math.cos(a),
-  0,
-  0,
-];
-const S = (x: number, y = x): M => [x, 0, 0, y, 0, 0];
 export interface LotlPlacement {
   /** Stable key for the image showing it (a second key set for the fading-in facing). */
   key: string;
@@ -933,21 +887,23 @@ function oneBoss(
   out: LotlPlacement[],
   wet: boolean,
   sea: { low: boolean; sections: Section[] },
-  look: LotlLookId = "raid",
+  look: LotlLookId,
+  build: LotlBuild,
 ) {
   const crown = look === "ascendant";
   const F = FACING[facing],
     v = F.v,
-    A = ATT[v],
-    lit = phase >= 2 ? 1 : 0;
+    A = build.at[v],
+    came = P.turned ?? 1,
+    lit = phase === 2 ? came : phase > 2 ? 1 : 0;
   let root: M = mul(R(P.lean), S(LOTL_SCALE * P.sx, LOTL_SCALE * P.sy));
   root = mul(root, T(0, -P.h));
   if (F.m) root = mul(root, S(-1, 1));
   if (P.brot) root = mul(root, R(P.brot));
   const items: { z: number; f: () => void }[] = [];
   const a0 = alpha * P.alpha;
-  const put = (key: string, piece: string, m: M, cut?: number) =>
-    out.push(place(pre + key, piece, m, a0, cut));
+  const put = (key: string, piece: string, m: M, cut?: number, seen = 1) =>
+    out.push(place(pre + key, piece, m, a0 * seen, cut));
   const tail = P.tail === "rest" && v >= 3 ? "restB" : P.tail;
   const trot = P.trot * (v === 0 || v === 4 ? 0.6 : 1);
   // where the water cuts the body, the head and the tail
@@ -977,13 +933,13 @@ function oneBoss(
         ry: HEAD.ry * (1 + P.puff * 0.03),
         rz: HEAD.rz * puffX,
       },
-      HEAD_YAW[v],
+      build.headYaw[v],
     );
     // the tail: where its fin's lower edge meets the water
-    const [p0, p1, p2] = TAIL_POSE[tail],
+    const [p0, p1, p2] = build.tailCurve(v, tail),
       TR = ATTACH.tail,
       yw = -s0 / CP,
-      finK = v >= 3 ? 0.5 : 1,
+      finK = build.fin(v),
       ct = Math.cos(trot),
       st = Math.sin(trot);
     let under = 0,
@@ -1107,12 +1063,8 @@ function oneBoss(
   items.push({
     z: A.tail.z - 30,
     f: () => {
-      put(
-        "tail",
-        `tail_${v}_${tail}`,
-        mul(root, mul(T(A.tail.x, A.tail.y), R(trot))),
-        tailCut,
-      );
+      for (const { key, piece, m } of build.tail(v, tail, trot))
+        put(key, piece, mul(root, m), tailCut);
       if (pre !== "") return;
       // where the fin skims the water: a little meniscus of foam and rings
       contacts.forEach((c, i) => {
@@ -1144,18 +1096,14 @@ function oneBoss(
   if (legs)
     for (const fb of ["F", "B"] as const)
       for (const side of ["L", "R"] as const) {
-        const hp = A["leg" + fb + side],
-          mirror = (v === 0 || v === 4) && side === "R";
+        const hp = A["leg" + fb + side];
         const pose = fb === "F" ? P.legF : P.legB === "up" ? "stand" : P.legB;
         items.push({
           z: hp.z - 4,
-          f: () =>
-            put(
-              `leg${fb}${side}`,
-              `leg_${v}_${mirror ? "L" : side}_${fb}_${pose}`,
-              mul(root, mul(T(hp.x, hp.y), S(mirror ? -1 : 1, 1))),
-              bodyCut,
-            ),
+          f: () => {
+            const { key, piece, m } = build.leg(v, side, fb, pose);
+            put(key, piece, mul(root, m), bodyCut);
+          },
         });
       }
   items.push({
@@ -1178,10 +1126,8 @@ function oneBoss(
     f: () => {
       backFoam(head, "h");
       const hm = mul(root, mul(T(A.head.x, A.head.y + P.hdy), R(P.hrot)));
-      const G = GILL_AT[hv];
-      const gill = (side: "L" | "R", i: number) => {
-        const g = G[side + i],
-          mirror = (hv === 0 || hv === 4) && side === "R";
+      const gill = (side: LotlSide, i: LotlGill) => {
+        const g = build.gill(hv, side, i)!;
         const wave =
           Math.sin(
             P.clock * (1.9 + P.gillAmp * 0.6) +
@@ -1190,44 +1136,48 @@ function oneBoss(
           ) *
           0.07 *
           P.gillAmp;
-        const sg = Math.sign(g.tx || 1) * (mirror ? -1 : 1);
         const rot =
           wave +
-          P.droop * 0.45 * sg -
-          P.flare * 0.12 * sg * (i === 0 ? 1 : i === 2 ? -1 : 0);
-        const sc = 1 + P.flare * 0.14;
-        put(
-          `gill${side}${i}`,
-          `gill_${hv}_${mirror ? "L" : side}_${i}_${lit}`,
-          mul(hm, mul(T(g.x, g.y), mul(R(rot), S(mirror ? -sc : sc, sc)))),
-          headCut,
+          P.droop * 0.45 * g.down -
+          P.flare * 0.12 * g.down * (i === 0 ? 1 : i === 2 ? -1 : 0);
+        const m = mul(
+          hm,
+          mul(T(g.x, g.y), mul(R(rot), mul(g.base, S(1 + P.flare * 0.14)))),
         );
+        // calm, lit, or (as a chapter turns) lit fading in over calm
+        if (lit < 1) put(`gill${side}${i}`, g.piece, m, headCut);
+        if (lit > 0)
+          put(
+            lit < 1 ? `gillhot${side}${i}` : `gill${side}${i}`,
+            build.hot(g.piece),
+            m,
+            headCut,
+            lit,
+          );
       };
-      const order: { side: "L" | "R"; i: number; z: number }[] = [];
+      const order: {
+        side: LotlSide;
+        i: LotlGill;
+        z: number;
+        front: boolean;
+      }[] = [];
       for (const side of ["L", "R"] as const)
-        for (let i = 0; i < 3; i++) order.push({ side, i, z: G[side + i].z });
+        for (const i of [0, 1, 2] as const) {
+          const g = build.gill(hv, side, i);
+          if (g) order.push({ side, i, z: g.z, front: g.front });
+        }
       order.sort((a, b) => a.z - b.z);
-      for (const o of order) if (o.z <= 0.02) gill(o.side, o.i);
+      for (const o of order) if (!o.front) gill(o.side, o.i);
       const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
       // Ascendant: the crown's far half under the head, its near half over it
       if (crown) put("crownB", `crownB_${hv}`, mul(hm, puff), headCut);
       put("head", `head_${hv}`, mul(hm, puff), headCut);
-      for (const e of EYES[hv]) {
-        const ex = e.peek ? "idle" : P.expr;
-        put(`eye${e.id}`, `eye_${hv}_${e.id}_${ex}`, mul(hm, puff), headCut);
-        if (hv === 0)
-          put(
-            "eyef",
-            `eye_${hv}_${e.id}_${ex}`,
-            mul(hm, mul(S(-1, 1), puff)),
-            headCut,
-          );
-      }
-      if (hv < 4)
-        put("mouth", `mouth_${hv}_${P.mouth}`, mul(hm, puff), headCut);
-      if (hv < 3) put("pearl", `pearl_${hv}`, mul(hm, puff), headCut);
+      if (phase > 2 && build.temper)
+        put("aglow", build.temper.aglow(hv), mul(hm, puff), headCut, came);
+      for (const { key, piece, m } of build.face(hv, P))
+        put(key, piece, mul(hm, mul(m, puff)), headCut);
       if (crown) put("crownF", `crownF_${hv}`, mul(hm, puff), headCut);
-      for (const o of order) if (o.z > 0.02) gill(o.side, o.i);
+      for (const o of order) if (o.front) gill(o.side, o.i);
       veil(head, "h");
       const at = (x: number, y: number, o: { x: number; y: number }) => {
         o.x = hm[0] * x + hm[2] * y + hm[4];
@@ -1236,11 +1186,11 @@ function oneBoss(
       at(0, 0, headPt);
       at(0, -HEAD.ry, top);
       const pm = mul(hm, puff);
-      pearl.x = pm[0] * PEARL_AT[hv].x + pm[2] * (PEARL_AT[hv].y - 3) + pm[4];
-      pearl.y = pm[1] * PEARL_AT[hv].x + pm[3] * (PEARL_AT[hv].y - 3) + pm[5];
-      at(MOUTH_AT[hv].x, MOUTH_AT[hv].y, mouth);
-      const g0 = G.L0;
-      at(g0.x + g0.tx, g0.y + g0.ty, gillTip);
+      const gem = build.pearl[hv];
+      pearl.x = pm[0] * gem.x + pm[2] * gem.y + pm[4];
+      pearl.y = pm[1] * gem.x + pm[3] * gem.y + pm[5];
+      at(build.mouth[hv].x, build.mouth[hv].y, mouth);
+      at(build.gillTip[hv].x, build.gillTip[hv].y, gillTip);
     },
   });
   items.sort((a, b) => a.z - b.z);
@@ -1249,7 +1199,7 @@ function oneBoss(
     head: headPt,
     top,
     pearl,
-    pearlVisible: PEARL_AT[hv].vis > 0,
+    pearlVisible: build.pearl[hv].seen,
     mouth,
     gillTip,
   };
@@ -1268,6 +1218,7 @@ export function tidelotlPlacements(
   wet: boolean,
   low = false,
   look: LotlLookId = "raid",
+  build: LotlBuild = TODAY,
 ): LotlLayout {
   const out: LotlPlacement[] = [];
   const f0 = ((Math.floor(facing) % 8) + 8) % 8,
@@ -1282,9 +1233,21 @@ export function tidelotlPlacements(
   out.push(place("deep", wet ? "deep" : "shadow", S(1), 0));
   const legs = !wet || P.h > 36;
   const sea = { low, sections: [] as Section[] };
-  const pts = oneBoss(P, f0, phase, "", 1, legs, out, wet, sea, look);
+  const pts = oneBoss(P, f0, phase, "", 1, legs, out, wet, sea, look, build);
   if (k > 0.03) {
-    oneBoss(P, (f0 + 1) % 8, phase, "b:", ease(k), false, out, wet, sea, look);
+    oneBoss(
+      P,
+      (f0 + 1) % 8,
+      phase,
+      "b:",
+      ease(k),
+      false,
+      out,
+      wet,
+      sea,
+      look,
+      build,
+    );
     for (let i = 0; i < 2; i++) {
       const a = facing * (Math.PI / 4) * 1.6 + i * Math.PI,
         h = (40 + i * 30) * LOTL_SCALE;
@@ -1347,6 +1310,7 @@ export function tidelotlPlacements(
       0.85 * P.alpha,
     );
   }
+  const came = P.turned ?? 1;
   // phases 2 and 3: water swirls round it
   if (phase >= 2 && P.h > -30 && P.h < 90 && P.alpha > 0.5) {
     const n = phase >= 3 ? 3 : 2,
@@ -1366,6 +1330,23 @@ export function tidelotlPlacements(
       );
     }
   }
+  // its anger throws up drops from where it sits in the water, or on the sand
+  if (build.temper && P.stir && above)
+    for (const r of build.temper.risers(phase)) {
+      const now = risen(r, P.clock);
+      if (now)
+        out.push(
+          place(
+            r.key,
+            r.piece,
+            mul(
+              T(r.from.x + now.x, r.from.y + now.y + (water?.cy ?? WATER_LINE)),
+              S(now.size),
+            ),
+            now.alpha * P.alpha * came,
+          ),
+        );
+    }
   return { placements: out, ...pts, water };
 }
 

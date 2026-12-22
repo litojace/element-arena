@@ -4,11 +4,16 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
 import { INKPURR_A } from "../../../apps/client/src/boss-redesign/inkpurr/design-a";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  a: { grumblecrag: CRAGMUFF_A, gloomshade: INKPURR_A },
+  a: {
+    grumblecrag: CRAGMUFF_A,
+    tidewyrm: TIDELOTL_A,
+    gloomshade: INKPURR_A,
+  },
 };
 /**
  * Draw the bosses in this redesign (none: today's): from the drawings as they
@@ -17,11 +22,17 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
 export function showDesign(look = "", shipped = false) {
   const designs = DESIGNS[look];
   if (!designs) throw Error(`no boss redesign "${look}"`);
-  const { grumblecrag, gloomshade } = designs;
+  const { grumblecrag, tidewyrm, gloomshade } = designs;
   useBossRedesign(
     "grumblecrag",
     grumblecrag
       ? { ...grumblecrag, pictures: shipped ? grumblecrag.pictures : {} }
+      : null,
+  );
+  useBossRedesign(
+    "tidewyrm",
+    tidewyrm
+      ? { ...tidewyrm, pictures: shipped ? tidewyrm.pictures : {} }
       : null,
   );
   useBossRedesign(

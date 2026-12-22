@@ -4,8 +4,10 @@ import type Phaser from "phaser";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { paintCragmuff } from "../../../apps/client/src/boss-cragmuff-rig";
 import { paintInkpurr } from "../../../apps/client/src/boss-inkpurr-rig";
+import { paintTidelotl } from "../../../apps/client/src/boss-tidelotl-rig";
 import * as cragmuff from "./cragmuff-moves";
 import * as inkpurr from "./inkpurr-moves";
+import * as tidelotl from "./tidelotl-moves";
 import type { Move } from "./moves";
 
 /** Where it is and in what form, whatever its move. */
@@ -34,6 +36,18 @@ export const ACTORS: Partial<Record<RaidBossId, Actor>> = {
         ...cragmuff.AT_REST,
         ...stance,
         exposed: stance.phase === 3,
+        look: ascendant ? "ascendant" : "raid",
+        ...cue,
+      }),
+  },
+  tidewyrm: {
+    feet: 0,
+    moves: tidelotl.MOVES,
+    show: (g, { time, ascendant, ...stance }, cue) =>
+      paintTidelotl(g, {
+        ...tidelotl.AT_REST,
+        ...stance,
+        clock: time,
         look: ascendant ? "ascendant" : "raid",
         ...cue,
       }),
