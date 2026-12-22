@@ -30,9 +30,32 @@ export const LASTS = {
   sounded: 1.3,
   /** One over a head, once the same player sounds the next. */
   giving: 0.16,
-  /** A ringing note's mark, going out. */
+  /** A ringing note's mark, lighting up and going out. */
+  lighting: 0.25,
   fading: 4,
 };
+
+/** A note ringing at the fountain, on the page's clock (s). */
+export interface Ringing {
+  from: number;
+  until: number;
+}
+/** How strongly (0..1) its mark is lit. */
+export const litNow = ({ from, until }: Ringing, now: number) =>
+  Math.max(
+    0,
+    Math.min(1, (now - from) / LASTS.lighting, (until - now) / LASTS.fading),
+  );
+/** Sounded `now`, while it rang (`was`) or not: it lights up from where it
+ * is, so a note played again never blinks. */
+export const ringAgain = (
+  was: Ringing | undefined,
+  now: number,
+  until: number,
+): Ringing => ({
+  from: now - (was ? litNow(was, now) : 0) * LASTS.lighting,
+  until,
+});
 
 /** A soft disc of a note's color, painted once. */
 export const noteGlow = (color: string) =>
@@ -120,26 +143,25 @@ export function drawNoteOver(
 /**
  * The eight marks round the rim while any note rings: the ringing ones in
  * color, each fading over its last seconds, the missing ones as empty rings
- * so friends see which to add. `left`: seconds each still rings; `shown`:
- * the empty rings' strength.
+ * so friends see which to add. `shown`: the empty rings' strength.
  */
 export function drawRinging(
   g: G,
   F: Basin,
-  left: ReadonlyMap<KeeperNoteId, { age: number; left: number }>,
+  ringing: ReadonlyMap<KeeperNoteId, Ringing>,
   shown: number,
-  time: number,
+  now: number,
   o: NoteLook,
 ) {
   if (shown <= 0) return;
   for (const [i, { id, color }] of KEEPER_NOTES.entries()) {
     const p = notePlace(F, id, RIM),
-      note = left.get(id),
-      on = note ? Math.min(1, note.age / 0.25, note.left / LASTS.fading) : 0;
+      note = ringing.get(id),
+      on = note ? litNow(note, now) : 0;
     if (on < 1)
       GFX.blit(g, carvedNote(id), p.x, p.y, 1, false, shown * (1 - on));
     if (on <= 0) continue;
-    const bob = o.reduced ? 0 : Math.sin(time * 2.4 + i) * 1.5;
+    const bob = o.reduced ? 0 : Math.sin(now * 2.4 + i) * 1.5;
     GFX.blit(g, noteShade(color), p.x, p.y + 9, 1, false, on);
     if (!o.low) GFX.blit(g, noteGlow(color), p.x, p.y, 0.7, false, on * 0.8);
     drawMark(g, id, p.x, p.y - 4 + bob, on);

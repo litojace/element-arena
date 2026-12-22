@@ -4,6 +4,7 @@ import {
   JET_S,
   LEAP,
 } from "../../apps/client/src/plaza/notes/note-jets";
+import { litNow, ringAgain } from "../../apps/client/src/plaza/notes/notes-art";
 import {
   jetPlace,
   notePlace,
@@ -63,6 +64,20 @@ describe("the marks round the rim", () => {
         Math.hypot(at[i]!.x - at[i - 1]!.x, at[i]!.y - at[i - 1]!.y),
         `${NOTE_IDS[i - 1]} to ${NOTE_IDS[i]}`,
       ).toBeGreaterThan(34);
+    }
+  });
+});
+
+describe("a ringing note's mark", () => {
+  it("lights up from where it is when its note sounds again: no blink", () => {
+    const first = ringAgain(undefined, 10, 30);
+    expect(litNow(first, 10)).toBe(0);
+    expect(litNow(first, 10.25)).toBe(1);
+    // Full, halfway out, and while still lighting up.
+    for (const now of [15, 28, 10.1]) {
+      const again = ringAgain(first, now, now + 20);
+      expect(litNow(again, now), `at ${now}`).toBeCloseTo(litNow(first, now));
+      expect(litNow(again, now + 0.25), `after ${now}`).toBe(1);
     }
   });
 });

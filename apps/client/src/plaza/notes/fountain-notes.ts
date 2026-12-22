@@ -20,7 +20,14 @@ import {
 import { t } from "../../i18n";
 import type { Spot } from "../plaza-scene-types";
 import { FOUNT } from "../plaza-scene-layout";
-import { drawNoteOver, drawNoteRing, drawRinging, LASTS } from "./notes-art";
+import {
+  drawNoteOver,
+  drawNoteRing,
+  drawRinging,
+  LASTS,
+  ringAgain,
+  type Ringing,
+} from "./notes-art";
 import { drawJets, drawSplash, jetsTop, SPLASH_S } from "./note-jets";
 import { NOTE_FOOT } from "./note-glyphs";
 import {
@@ -93,7 +100,7 @@ export type FountainNotesView = ReturnType<typeof createFountainNotes>;
 export function createFountainNotes(o: FountainNotesOptions) {
   const mine = new Set<KeeperNoteId>();
   let sounded: Sounded[] = [];
-  const ringing = new Map<KeeperNoteId, { from: number; until: number }>();
+  const ringing = new Map<KeeperNoteId, Ringing>();
   let show: Show | null = null;
   let lastPress = -1;
   let airClear = false;
@@ -190,11 +197,16 @@ export function createFountainNotes(o: FountainNotesOptions) {
     }
     const rings = new Map(heard.ringing.filter(([id]) => isNoteId(id)));
     for (const id of ringing.keys()) if (!rings.has(id)) ringing.delete(id);
-    for (const [id, ms] of rings)
-      ringing.set(id, {
-        from: id === heard.note ? now : (ringing.get(id)?.from ?? now),
-        until: now + ms / 1000,
-      });
+    for (const [id, ms] of rings) {
+      const was = ringing.get(id),
+        until = now + ms / 1000;
+      ringing.set(
+        id,
+        was && id !== heard.note
+          ? { ...was, until }
+          : ringAgain(was, now, until),
+      );
+    }
     bar.ringing(new Set(ringing.keys()));
     if (heard.answer) answer(heard.answer, now);
   };
@@ -347,19 +359,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
     /** With the fountain, in its place among the bodies. */
     drawFountain(g: CanvasRenderingContext2D) {
       const now = clock();
-      drawRinging(
-        g,
-        FOUNT,
-        new Map(
-          [...ringing].map(([id, n]) => [
-            id,
-            { age: now - n.from, left: n.until - now },
-          ]),
-        ),
-        marks,
-        now,
-        look(),
-      );
+      drawRinging(g, FOUNT, ringing, marks, now, look());
       if (!show) return;
       const age = now - show.startedAt;
       drawJets(
