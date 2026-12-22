@@ -71,10 +71,16 @@ const SHAKEN = [
 const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot, at) => {
   const fx = fxFor(scene);
   shot(170, (k) => {
-    const from = at?.part?.("armR", ...BLADE) ?? {
-      x: x + Math.cos(angle) * 24,
-      y: y + Math.sin(angle) * 24,
-    };
+    const blade = at?.part?.("armR", ...BLADE),
+      me = at?.() ?? { x, y },
+      ahead =
+        blade &&
+        (blade.x - me.x) * Math.cos(angle) + (blade.y - me.y) * Math.sin(angle),
+      // Turned away, the blade is behind him: the squirt still leaves in front.
+      from =
+        blade && ahead! > 0
+          ? blade
+          : { x: me.x + Math.cos(angle) * 24, y: me.y + Math.sin(angle) * 24 };
     for (const [turn, far] of SHAKEN)
       bead(
         fx.solid,
