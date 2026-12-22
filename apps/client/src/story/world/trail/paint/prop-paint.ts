@@ -27,6 +27,35 @@ const stand = (p: Placement): Stand => ({
   flip: p.flip,
 });
 
+/**
+ * The dark line right under each thing that stands on the ground, where no
+ * light reaches: on dark turf the soft shade alone leaves it floating.
+ */
+export function footShades(
+  c: Ctx,
+  placements: readonly Placement[],
+  cast: typeof castShade = castShade,
+) {
+  cast(c, (s) => {
+    for (const p of placements) {
+      const { flat, long, backdrop, foot = 0.86 } = PROP_SHAPES[p.kind];
+      if (flat || long || backdrop) continue;
+      const w = ((p.box.x1 - p.box.x0) / 2) * foot;
+      s.beginPath();
+      s.ellipse(
+        p.x + w * 0.06,
+        p.y - 2 * p.k,
+        w * 1.04,
+        Math.max(2.5, w * 0.15),
+        0,
+        0,
+        Math.PI * 2,
+      );
+      s.fill();
+    }
+  });
+}
+
 /** Every prop's contact shadow, east of its foot, in one soft layer (`cast`: the place's own shade). */
 export function contactShadows(
   c: Ctx,

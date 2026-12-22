@@ -17,12 +17,11 @@ import {
   type Stone,
 } from "../../../../comic/scenery/paint/heights-stones";
 import { DUSK, HEIGHTS } from "../../../../comic/scenery/paint/heights-light";
-import { cloudSea, cotton } from "../../../../comic/scenery/paint/heights-sky";
 import { openSky } from "../../../../comic/scenery/paint/heights-wide";
 import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
 import { roadYAt } from "../../trail-layout";
 import { FAR_W, type TrailLand } from "../land";
-import { contactShadows, paintProps } from "../prop-paint";
+import { contactShadows, footShades, paintProps } from "../prop-paint";
 import {
   SHOWN_H,
   TRAIL_H,
@@ -34,7 +33,9 @@ import { placeScenes, roadHalf } from "../trail-placement";
 import { road } from "../trail-road";
 import { terrace } from "../terrace";
 import { townAfar } from "./afar";
+import { cloudBank, cloudSeaOf, frontBank } from "./cloud-sea";
 import { DOCK_WAY, FLAG_WAY } from "./road-look";
+import { moorings } from "./moorings";
 import { HEIGHTS_SHAPES } from "./shapes";
 import { paintStone, spanOf, stonesOf } from "./stones";
 import { bridge, dockPosts, marbleSteps } from "./ways";
@@ -50,40 +51,15 @@ function far(c: Ctx) {
   c.restore();
 }
 
-/** The sea of cloud across the trail's width, never stretched. */
-function sea(c: Ctx, w: number) {
-  for (let x = 0, i = 0; x < w; x += FAR_W, i++) {
-    c.save();
-    c.beginPath();
-    c.rect(x, 0, FAR_W, TRAIL_H);
-    c.clip();
-    c.translate(x, -LIFT);
-    cloudSea(c, DUSK, { bottom: TRAIL_H + LIFT, seed: 500 + i * 31 });
-    c.restore();
-  }
-  // Cloud over each join, so no two rows end in one line.
-  for (let x = FAR_W; x < w; x += FAR_W)
-    for (let i = 0; i < 14; i++) {
-      const t = i / 13;
-      const y = HY + 26 + (SHOWN_H - HY) * t ** 1.5;
-      cotton(
-        c,
-        x + (i % 2 ? 14 : -14) * (1 + t),
-        y,
-        20 + 74 * t,
-        900 + i,
-        DUSK,
-        0.2 + t * 0.7,
-      );
-    }
-}
-
 /** How much of the lair's front the paving before it is as wide as. */
 const APPROACH = 0.62;
 
 /** Shade cast here: the evening's violet, not the Vale's warm brown. */
 const duskShade: typeof castShade = (c, draw, blur = 6 * UNIT) =>
-  shadowLayer(c, draw, 0.4, blur, "56,42,98");
+  shadowLayer(c, draw, 0.46, blur, "56,42,98");
+/** The dark right under a thing's foot: tighter, and deeper than that. */
+const duskFoot: typeof castShade = (c, draw, blur = 2.5 * UNIT) =>
+  shadowLayer(c, draw, 0.42, blur, "34,26,66");
 
 /** Paint `draw` only on the stones' turf: no road and no shade on the cloud. */
 function onTurf(c: Ctx, stones: readonly Stone[], draw: () => void) {
@@ -112,7 +88,7 @@ function ground(c: Ctx, frame: TrailFrame) {
   const stones = stonesOf(frame);
   const spans = stones.map(spanOf);
   const bends = layout.bends.slice(0, -1);
-  sea(c, w);
+  cloudSeaOf(c, DUSK, { hy: HY, bottom: SHOWN_H + 70, w });
   townAfar(c, frame);
   // The dock comes in over the first stone's edge.
   const quay = spans[0][0] + 46;
@@ -147,7 +123,10 @@ function ground(c: Ctx, frame: TrailFrame) {
         steps: { colour: HEIGHTS.marbleShade, lights: [-0.1], rise: 9 },
       },
     );
-  onTurf(c, stones, () => contactShadows(c, placements, duskShade));
+  onTurf(c, stones, () => {
+    contactShadows(c, placements, duskShade);
+    footShades(c, placements, duskFoot);
+  });
   // From stone to stone: over both edges' turf.
   for (let i = 1; i < stones.length; i++) {
     const [x0, x1] = [spans[i - 1][1] - 26, spans[i][0] + 26];
@@ -155,20 +134,9 @@ function ground(c: Ctx, frame: TrailFrame) {
     else marbleSteps(c, frame, x0 + 14, x1 - 14);
   }
   paintProps(c, placements);
-  // Cloud drawn up round the stones' hanging rock, along the cut.
-  for (let i = 0; i <= stones.length; i++) {
-    const x = i
-      ? i < stones.length
-        ? (spans[i - 1][1] + spans[i][0]) / 2
-        : spans[i - 1][1] + 60
-      : spans[0][0] - 40;
-    for (const [dx, dy, s] of [
-      [-96, 20, 42],
-      [88, 24, 46],
-      [-10, 34, 50],
-    ])
-      cotton(c, x + dx, SHOWN_H + dy, s, 800 + i * 7 + dx, DUSK, 0.6);
-  }
+  moorings(c, placements);
+  // The stones' hanging rock and the dock's posts stand in the sea.
+  cloudBank(c, frontBank(SHOWN_H), DUSK, 0, w);
 }
 
 export const HEIGHTS_LAND: TrailLand = { far, ground };

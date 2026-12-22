@@ -11,11 +11,12 @@ import { far, near, type SceneItem } from "../scene-item";
 const turned = (item: SceneItem): SceneItem => ({ ...item, flip: true });
 
 export const HEIGHTS_SCENES = {
-  // The dock: Skye's airship moored off it, the first pillow roof.
+  // The dock: Skye's airship moored off it to two posts on its far edge
+  // (moorings.ts), the first pillow roof.
   airDock: [
     far("airship", -345, 40, 0.95),
-    near("bollard", -395, -6),
-    near("bollard", -290, -6),
+    far("bollard", -398, -8, 1, "moorings"),
+    far("bollard", -292, -8, 1, "moorings"),
     far("barrel", -205, -12),
     far("barrel", -178, -10, 0.85, "cargo"),
     far("roseHouse", 182, 8, 1, "houses"),
@@ -38,18 +39,18 @@ export const HEIGHTS_SCENES = {
     turned(far("streetLamp", 142, 8, 0.95)),
     near("crystals", -142, 12, 0.9),
   ],
-  // Sheep clouds asleep, every face showing.
+  // Sheep clouds asleep, every face showing. Those on the near turf keep
+  // close by their stop: the comic halfway on is as big as a stop.
   sheepField: [
     far("sheep", -138, 38, 0.75),
     turned(far("sheep", 168, 8, 1, "flock")),
     far("pasture", 181, 56, 1, "flock"),
-    near("sheep", 170, 40, 0.95),
+    near("sheep", 148, 36, 0.66),
   ],
   shepherds: [
     far("lilacHouse", -182, 8, 1),
     far("puffTree", -166, 76, 0.75),
     turned(far("streetLamp", 142, 8, 0.95)),
-    turned(near("sheep", -168, 34, 0.9)),
     near("crystals", 146, 12, 0.8),
   ],
   // The dome and its telescope.

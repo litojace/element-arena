@@ -2,9 +2,8 @@
  * More of the town farther off, between the stops: a small stone each, too
  * far to be on the way, paled by the evening.
  */
-import { blob, type Ctx } from "../../../../comic/scenery/paint/brush";
+import { blob, mix, type Ctx } from "../../../../comic/scenery/paint/brush";
 import { DUSK } from "../../../../comic/scenery/paint/heights-light";
-import { cotton } from "../../../../comic/scenery/paint/heights-sky";
 import {
   floatingStone,
   type Stone,
@@ -14,6 +13,8 @@ import { toUnits, type TrailFrame } from "../trail-frame";
 
 /** From one stop to the next, in painting units (trail-layout.ts). */
 const STEP = 504;
+
+const MIST = mix(DUSK.haze, DUSK.cloudLit, 0.35);
 
 const AFAR: readonly {
   /** Past this stop, in the frame's order, by so much along the way. */
@@ -98,17 +99,10 @@ export function townAfar(c: Ctx, frame: TrailFrame) {
         DUSK,
       ),
     );
-    // Evening air over it, and cloud round its foot.
+    // Evening air over it, and mist its foot sinks into.
     blob(c, at.x, at.y + 6, rx * 1.3, rx * 0.8, DUSK.haze, 0.26);
-    for (const k of [-0.5, 0.05, 0.55])
-      cotton(
-        c,
-        at.x + k * rx,
-        at.y + at.depth + 12,
-        rx * 0.26,
-        700 + i * 9 + Math.round(k * 10),
-        DUSK,
-        0.35,
-      );
+    const foot = at.y + at.depth;
+    blob(c, at.x, foot + 4, rx * 1.2, rx * 0.26, MIST, 0.75);
+    blob(c, at.x - rx * 0.3, foot + 10, rx * 1.5, rx * 0.14, MIST, 0.6);
   });
 }

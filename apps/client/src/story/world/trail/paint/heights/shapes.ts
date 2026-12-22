@@ -44,14 +44,14 @@ const art = (
 });
 
 export const HEIGHTS_SHAPES: Readonly<Record<HeightsKind, PropShape>> = {
-  roseHouse: art("roseHouse", 112, { landmark: true }),
-  mintHouse: art("mintHouse", 112, { landmark: true }),
-  butterHouse: art("butterHouse", 112, { landmark: true }),
-  lilacHouse: art("lilacHouse", 112, { landmark: true }),
-  streetLamp: art("streetLamp", 44),
-  puffTree: art("puffTree", 78),
+  roseHouse: art("roseHouse", 112, { landmark: true, foot: 0.7 }),
+  mintHouse: art("mintHouse", 112, { landmark: true, foot: 0.7 }),
+  butterHouse: art("butterHouse", 112, { landmark: true, foot: 0.7 }),
+  lilacHouse: art("lilacHouse", 112, { landmark: true, foot: 0.7 }),
+  streetLamp: art("streetLamp", 44, { foot: 0.3 }),
+  puffTree: art("puffTree", 78, { foot: 0.2 }),
   sheep: art("sheep", 78),
-  observatory: art("observatory", 118, { landmark: true }),
+  observatory: art("observatory", 118, { landmark: true, foot: 0.7 }),
   // Floating, or moored in the air: they cast no shade on the turf.
   perch: art("perch", 124, { flat: true, between: true }),
   airship: art("airship", 236, { flat: true, landmark: true }),
@@ -60,7 +60,7 @@ export const HEIGHTS_SHAPES: Readonly<Record<HeightsKind, PropShape>> = {
   pasture: { w: 112, h: 34 },
   bollard: { w: 14, h: 34 },
   crystals: { w: 46, h: 44 },
-  starGlobe: { w: 66, h: 92, landmark: true },
+  starGlobe: { w: 66, h: 92, landmark: true, foot: 0.5 },
   mortar: { w: 58, h: 70, landmark: true },
   pillows: { w: 92, h: 58 },
   // The deck's lowest step; from its foot to the crescent's top.

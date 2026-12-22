@@ -26,6 +26,9 @@ export interface PropShape {
   between?: boolean;
   /** Lies in the ground (a pool): it casts no shadow. */
   flat?: boolean;
+  /** How much of its width meets the ground (a house's walls under its
+   *  eaves, a tree's trunk), 0..1; nearly all of it by default. */
+  foot?: number;
   /** A run of wall: its shadow is a strip along its foot. */
   long?: boolean;
   /**
