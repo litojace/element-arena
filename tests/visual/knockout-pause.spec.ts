@@ -7,6 +7,7 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { pauseClock } from "./paused-clock";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /*
@@ -78,7 +79,7 @@ async function openDuel(page: Page, size: (typeof SIZES)[number]) {
       { timeout: 30_000 },
     )
     .toBe(true);
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  await pauseClock(page);
   await cameraStill(page);
 }
 

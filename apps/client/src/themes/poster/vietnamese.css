@@ -110,6 +110,17 @@
   padding-top: 0.3em;
   margin-top: -0.25em;
 }
+/* Missions' on a phone: higher, or the head's cream line covers the dots
+   under NHIỆM VỤ and it reads NHIÊM VU. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]:lang(vi)
+    .missions-sheet
+    .ui-panel-head
+    .ui-heading
+    > .ui-title {
+    top: -0.19em;
+  }
+}
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
 :root[data-ui="poster"]:lang(vi) .pm-name {
