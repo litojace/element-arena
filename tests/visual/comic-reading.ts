@@ -58,7 +58,13 @@ export async function openComic(
   {
     musicOff = false,
     before,
-  }: { musicOff?: boolean; before?: () => void } = {},
+    saved = {},
+  }: {
+    musicOff?: boolean;
+    before?: () => void;
+    /** The phone's saved settings (localStorage) as the game starts. */
+    saved?: Readonly<Record<string, string>>;
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -72,6 +78,10 @@ export async function openComic(
   if (musicOff)
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   if (before) await page.addInitScript(before);
+  await page.addInitScript((settings) => {
+    for (const [key, value] of Object.entries(settings))
+      localStorage.setItem(key, value);
+  }, saved);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await openOver(page, comic);
@@ -168,6 +178,39 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       }
       return 0;
     };
+    /** A figure's face: the middle of its top, from its crown down. */
+    const faceOf = (f: HTMLCanvasElement) => {
+      const at = R(f);
+      const top = at.top + at.height * crownShare(f);
+      return new DOMRect(
+        at.left + at.width * 0.2,
+        top,
+        at.width * 0.6,
+        (at.bottom - top) * 0.4,
+      );
+    };
+    /** All a drifting sound passes over, from its animation's own frames. */
+    const driftOf = (sfx: HTMLElement) => {
+      const drift = sfx
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === "sc-drift");
+      if (!drift) return R(sfx);
+      const { delay = 0, duration = 0 } = drift.effect!.getTiming();
+      const was = drift.currentTime;
+      const boxes = [0.16, 0.6, 0.9].map((share) => {
+        drift.currentTime = delay + Number(duration) * share;
+        return R(sfx);
+      });
+      drift.currentTime = was;
+      const left = Math.min(...boxes.map((b) => b.left));
+      const top = Math.min(...boxes.map((b) => b.top));
+      return new DOMRect(
+        left,
+        top,
+        Math.max(...boxes.map((b) => b.right)) - left,
+        Math.max(...boxes.map((b) => b.bottom)) - top,
+      );
+    };
     for (const panel of root.querySelectorAll(
       ".sc-page.is-current .sc-panel",
     )) {
@@ -238,9 +281,14 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               : Math.abs(R(before).bottom - r.top - 3) < 1);
           if (!joined) out.push(`follow-on bubble not joined: ${words(text)}`);
         }
+        // Said on under it by its speaker after an answer, it gave its tail
+        // to those words (comic-bubbles.ts, clearEarlier).
+        const handedOn =
+          bubble.classList.contains("is-followed") ||
+          bubble.classList.contains("is-resumed");
         const tailShows =
           Number(getComputedStyle(bubble, "::before").opacity) > 0.05;
-        if (tailShows === bubble.classList.contains("is-followed"))
+        if (tailShows === handedOn)
           out.push(
             `${tailShows ? "a tail too many" : "no tail"}: ${words(text)}`,
           );
@@ -267,19 +315,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             .map((e) => ({ name: words(e), at: R(e) })),
           ...[...panel.querySelectorAll<HTMLCanvasElement>(".sc-actor")]
             .filter((f) => f.dataset.actor !== bubble.dataset.actor)
-            .map((f) => {
-              const at = R(f);
-              const top = at.top + at.height * crownShare(f);
-              return {
-                name: `${f.dataset.who}'s face`,
-                at: new DOMRect(
-                  at.left + at.width * 0.2,
-                  top,
-                  at.width * 0.6,
-                  (at.bottom - top) * 0.4,
-                ),
-              };
-            }),
+            .map((f) => ({ name: `${f.dataset.who}'s face`, at: faceOf(f) })),
         ];
         for (const { name, at } of inTheWay)
           for (let d = 1; d <= length; d++) {
@@ -307,11 +343,16 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         const f = R(figure);
         const canvas = figure as unknown as HTMLCanvasElement;
         const crown = f.top + f.height * crownShare(canvas);
+        // Upside down, its face is the lower half of its picture, over the
+        // ears it stands on.
+        const over = figure.dataset.over !== undefined;
         const head = {
           left: f.left,
           right: f.right,
-          top: crown,
-          bottom: crown + (f.bottom - crown) * 0.4,
+          top: over ? f.top + f.height * 0.45 : crown,
+          bottom: over
+            ? f.top + f.height * 0.75
+            : crown + (f.bottom - crown) * 0.4,
         };
         const away = (x: number, y: number) =>
           Math.hypot(
@@ -332,7 +373,8 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
           x: r.left + tail + length * Math.tan(lean),
           y: r.bottom + length,
         };
-        if (away(tip.x, tip.y) === 0 && tip.y > head.top + 4)
+        // (Upside down, it is reached from the side.)
+        if (!over && away(tip.x, tip.y) === 0 && tip.y > head.top + 4)
           out.push(
             `bubble tail stabs into its speaker (tip ${Math.round(tip.y - head.top)} px past the crown, bubble bottom ${Math.round(r.bottom - head.top)}, length ${Math.round(length)}): ${words(text)}`,
           );
@@ -341,13 +383,30 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         for (let j = i + 1; j < bubbles.length; j++) {
           const a = R(bubbles[i]),
             c = R(bubbles[j]);
-          // (A joined one under the other shares its 3 px edge.)
-          const edge = bubbles[j].classList.contains("is-follow") ? 3.5 : 0;
+          // (A joined one under the other shares its 3 px edge, to the pixel
+          // both boxes round to: comic-bubbles.ts, boxOf.)
+          const edge = bubbles[j].classList.contains("is-follow") ? 4.2 : 0;
           if (meet(a, new DOMRect(c.x, c.y + edge, c.width, c.height - edge)))
             out.push(
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
             );
         }
+      // They read in the order they are said: the next speaker's is lower,
+      // or to the right at about the same height (chapter 2's marsh had the
+      // answer first, 22 Dec).
+      for (let i = 1; i < bubbles.length; i++) {
+        const [said, next] = [bubbles[i - 1], bubbles[i]] as HTMLElement[];
+        if (said.dataset.who === next.dataset.who) continue;
+        const a = R(said),
+          c = R(next);
+        const lower = c.top - a.top;
+        const inOrder =
+          lower >= a.height / 2 || (lower > -a.height / 2 && c.left >= a.right);
+        if (!inOrder)
+          out.push(
+            `read before what it answers: ${words(next)} / ${words(said)}`,
+          );
+      }
       // A bubble never covers anyone's head: the middle of the figure, from
       // its crown down.
       for (const fig of panel.querySelectorAll<HTMLCanvasElement>(".sc-actor"))
@@ -388,6 +447,26 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
+      // A soft one never drifts over a face, from where it starts to where
+      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      for (const sfx of panel.querySelectorAll<HTMLElement>(
+        ".sc-sound.is-drift",
+      )) {
+        const path = driftOf(sfx);
+        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
+          ".sc-actor",
+        )) {
+          const at = faceOf(fig);
+          const w =
+            Math.min(path.right, at.right) - Math.max(path.left, at.left);
+          const h =
+            Math.min(path.bottom, at.bottom) - Math.max(path.top, at.top);
+          if (w > 4 && h > 4)
+            out.push(
+              `sound drifts over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
+            );
+        }
+      }
       // Lettered sound (KRUMP!) is never under a bubble.
       for (const sfx of panel.querySelectorAll(".sc-sound"))
         for (const b of bubbles) {
@@ -410,7 +489,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       // "TÚ" read "TU", 19 Dec).
       for (const tag of panel.querySelectorAll<HTMLElement>(".sc-you")) {
         const fig = panel.querySelector<HTMLCanvasElement>(
-          '.sc-actor[data-who="you"]',
+          '.sc-actor[data-who="you"]:not(.is-silhouette)',
         );
         if (fig) {
           // The painted feet: the last row with solid pixels.
@@ -469,8 +548,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
 /**
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
- * fighter, no skin ring). The feet are found in the picture's own pixels:
- * its sparks and the clear room round it reach further than the body.
+ * fighter, no skin ring), unless the panel says it has none (lying down,
+ * afloat). The feet are found in the picture's own pixels: its sparks and
+ * the clear room round it reach further than the body.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
@@ -500,10 +580,11 @@ export function shadowProblems(page: Page) {
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
+      // (Not a shadow of you on a wall.)
       const you = panel.querySelector<HTMLCanvasElement>(
-        '.sc-actor[data-who="you"]',
+        '.sc-actor[data-who="you"]:not(.is-silhouette)',
       );
-      if (!you) return;
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = bodyOf(you);
       if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
@@ -511,7 +592,13 @@ export function shadowProblems(page: Page) {
       );
       if (!shade) return out.push(`panel ${i}: no shadow under you`);
       const s = shade.getBoundingClientRect();
-      const dx = s.x + s.width / 2 - body.middle;
+      // A low sun throws it a little to the far side (story-scenery.css).
+      const aside = panel.classList.contains("is-sun-left")
+        ? 0.22
+        : panel.classList.contains("is-sun-right")
+          ? -0.22
+          : 0;
+      const dx = s.x + s.width / 2 - body.middle - aside * s.width;
       const dy = s.y + s.height / 2 - body.foot;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
@@ -544,8 +631,9 @@ export const pageProblems = async (page: Page, size: Size) => [
 ];
 
 /**
- * Every page of the comic, whole, checked; `reply` is picked where it asks
- * (its first when not named). Returns the pages read.
+ * Every page of the comic, whole, checked. A page that asks is answered with
+ * `reply` where it is one of its own, else with its first. Returns the pages
+ * read.
  */
 export async function checkEveryPage(
   page: Page,
@@ -569,12 +657,13 @@ export async function checkEveryPage(
       ),
       `${name} ${id}: stills only`,
     ).toHaveCount(0);
-    const replies = page.locator(
-      `.story-comic .sc-reply${reply ? `[data-reply="${reply}"]` : ""}`,
-    );
-    if (await replies.count()) await replies.first().click();
+    const replies = page.locator(".story-comic .sc-reply");
+    const named = page.locator(`.story-comic .sc-reply[data-reply="${reply}"]`);
+    if (await replies.count())
+      await ((await named.count()) ? named : replies.first()).click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    else throw new Error(`${name}: page ${id} has no way on`);
     if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;
