@@ -28,7 +28,7 @@ import type { Arena } from "../../apps/server/src/simulation";
 import { cloneArena } from "../../apps/server/src/bot-lookahead";
 import { isSpireArena, type SpireRoom } from "../../apps/server/src/spire";
 import type { RaidArena } from "../../apps/server/src/raid";
-import { HOLD_THE_MOUNTAIN } from "../../apps/server/src/raid-story-cragmuff";
+import { HOLD_THE_MOUNTAIN } from "../../apps/server/src/story/keepers/cragmuff";
 
 // A story stage's room on the game server (apps/server/src/story/,
 // handlers/story.ts), through real sockets: only behind the switch, only a

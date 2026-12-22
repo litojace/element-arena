@@ -166,12 +166,12 @@ for (const size of [SIZES[1], SIZES[3]])
     });
     try {
       const page = await context.newPage();
-      // Which entrance the battle plays (collection-fx.ts), once it bursts.
+      // Which entrance the battle plays (collection-fx.ts), once it draws.
       await page.addInitScript(() => ((window as any).__fxSeen = new Set()));
       await page.route(/\/skins\/collection-fx\.ts(?:\?|$)/, async (route) => {
         const response = await route.fetch();
         // Served as plain JavaScript (Vite strips the types).
-        const marker = "for (const p of fitEntrance(own, extra)) emit0(p);";
+        const marker = "drawn.draw(under, x, y, sc, t, front, flat, plain);";
         const body = await response.text();
         expect(body).toContain(marker);
         await route.fulfill({

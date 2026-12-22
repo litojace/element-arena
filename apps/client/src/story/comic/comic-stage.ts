@@ -20,20 +20,15 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { ComicRigGame } from "./comic-rig-game";
+import type { ComicBackdrop } from "./backdrops";
 import {
-  LAYER_DEPTH,
   layerPieces,
+  layersOf,
   loadScenery,
   paintedRock,
-  type LayerName,
 } from "./comic-backdrops";
 import { finalMood } from "./comic-timing";
-import type {
-  Comic,
-  ComicActor,
-  ComicBackdrop,
-  ComicPanel,
-} from "./comic-types";
+import type { Comic, ComicActor, ComicPanel } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
 export interface ComicYou {
@@ -141,7 +136,7 @@ export class ComicStage {
     root.querySelectorAll<HTMLElement>(".sc-panel").forEach((panel) => {
       const backdrop = panel.dataset.backdrop as ComicBackdrop | undefined;
       if (!backdrop) return;
-      for (const name of Object.keys(LAYER_DEPTH) as LayerName[])
+      for (const name of layersOf(backdrop))
         panel
           .querySelector(`.sc-layer.is-${name}`)
           ?.replaceChildren(...layerPieces(backdrop, name, this.scenery));

@@ -248,7 +248,8 @@ While it is off, the "ios" build leaves out its pictures, recorded sounds and
 words (`apps/client/build-tools/story-cut.ts`, used by `vite.config.ts`):
 about 850 KB on 22 Dec 2026, and more with each chapter. They are known by
 where they live (`src/story/`, `src/sounds/**/story-*`,
-`src/i18n/areas/story*/`), so a new chapter needs no change; story content
+`src/i18n/areas/story*/`, and the lines a story room sends,
+`packages/shared/src/story/lines/c<n>.ts`), so a new chapter needs no change; story content
 kept anywhere else would ship. About 35 KB of its code stays (results, stars,
 Keepers), along with its styles, because the game's own files import it. No
 screen reaches it. The reviewer's notes say so
@@ -273,6 +274,15 @@ The settings from step 2 go in App Store Connect instead of a file: the app
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (tick **Secret**) and
 `VITE_APPLE_SIGN_IN` = `on`. Without them the build stops at
 `scripts/check-native-env.mjs`, which names what is missing.
+
+Homebrew can exit with an error after installing everything (22 Dec 2026: a
+parallel download tripped over its own file, and two builds stopped there, with
+the same "Could not resolve package dependencies" after it). So the script
+downloads one file at a time, tries up to three times, and goes by whether
+Node 22 runs, not by Homebrew's exit code
+(`tests/unit/ios-ci-post-clone.test.ts`). When a build fails, read the first
+error in the "Run ci_post_clone.sh script" log: a later one is often only its
+result.
 
 The script must stay executable in git (`git ls-files -s` shows `100755`):
 Xcode Cloud skips a script it can't run.
@@ -304,7 +314,9 @@ testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 Xcode Cloud numbers its builds itself, so every upload has a higher build
 number without editing the project. The **version** (1.0, 1.1…) is still
 `MARKETING_VERSION` in the project: raise it for each App Store release,
-since the in-app update notice compares it (below).
+since the in-app update notice compares it (below). It is 1.1 on
+`main` since 1.0 went on sale (21 Dec 2026): App Store Connect takes no new
+build for a version that is already out.
 
 ## The update notice
 

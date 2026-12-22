@@ -38,12 +38,3 @@ export const WORLD_REGIONS: readonly WorldRegion[] = [
 export const WORLD_START: readonly [number, number] = [46, 94];
 /** The Spire's foot and tip, in the map's middle (map %, its picture's box). */
 export const WORLD_SPIRE = { x: 50, foot: 70, top: 25 } as const;
-
-/**
- * Each chapter's comics and the stage each comes before, so the trail
- * shows a comic as a stop of its own (story/comic/comics.ts has the
- * comics). It moves into the comics' data once that file carries it.
- */
-export const COMIC_BEFORE: Readonly<Record<string, string>> = {
-  "ch1.opening": "c1-t1",
-};
