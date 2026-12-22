@@ -161,6 +161,13 @@ pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
 lantern hangs on a post).
 
+`glasses: { pair: "coral", at: 2600 }` puts painted sunglasses on anyone: a
+champion in any skin, or a pet (`cast/sunglasses.ts`). They sit on the eyes
+that figure's own rig draws, so there is no place to give. With `at` they
+fade on as the panel plays; `slipped: 0.5` has them halfway down the nose.
+Someone seen from behind shows none. A Keeper's guest rig that wears a pair
+answers `eyes()`.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any

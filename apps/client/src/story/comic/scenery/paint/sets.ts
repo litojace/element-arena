@@ -20,6 +20,7 @@ import { SHADE_SET } from "./shade";
 import { SUN_ATRIUM_SET } from "./sun-atrium";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
+import { WORN_GLASSES_SET } from "./worn-glasses";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
@@ -38,4 +39,5 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   MIRROR_GARDEN_SET,
   SHADE_SET,
   SUN_ATRIUM_SET,
+  WORN_GLASSES_SET,
 ];

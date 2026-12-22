@@ -362,6 +362,10 @@ export class FighterRig {
       rigKey(this.character, dir, part, this.layersSuffix),
     );
   }
+  /** A part's picture, just rendered: a comic lays sunglasses over the eyes. */
+  picture(part: Part) {
+    return this.images.get(part);
+  }
   trigger(
     state: AnimationState,
     now: number,

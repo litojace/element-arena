@@ -11,6 +11,7 @@ import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { PoseOrder } from "../comic-actors";
+import type { EyesPlace } from "./sunglasses";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -25,6 +26,8 @@ export interface RigFrame {
   crest?: number;
   /** How far it holds out what is in its paw, radians (champions). */
   reach?: number;
+  /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
+  worn?: number;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
@@ -48,6 +51,8 @@ export interface ComicRig {
    * is drawn from its art as it is.
    */
   parts?: readonly RigPart[];
+  /** Where its eyes are, just rendered: none seen from behind. */
+  eyes?(): EyesPlace | undefined;
   destroy(): void;
 }
 

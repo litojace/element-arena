@@ -18,6 +18,7 @@ import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import type { BackgroundTheme } from "../../music-files";
+import type { WornPair } from "./scenery/worn-glasses-places";
 
 /**
  * Who stands in a panel: a champion or a guest (cast/), or "you" (your
@@ -33,6 +34,15 @@ export interface PanelSpot {
   bottom: number;
   /** Height, of the panel's height. */
   height: number;
+}
+
+/** Sunglasses on somebody's face (cast/sunglasses.ts). */
+export interface WornGlasses {
+  pair: WornPair;
+  /** They fade in at this ms of the panel: just put on. Unset: worn already. */
+  at?: number;
+  /** How far they have slid down the nose, of their own height. */
+  slipped?: number;
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
@@ -79,6 +89,8 @@ export interface ComicActor {
   mirrored?: boolean;
   /** Asleep: its eyes closed in soft curves. Pets only (cast/closed-eyes.ts). */
   asleep?: boolean;
+  /** Sunglasses it wears: champions and pets. */
+  glasses?: WornGlasses;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**

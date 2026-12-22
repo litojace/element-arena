@@ -70,6 +70,7 @@ export function motionEnds(panel: ComicPanel) {
     if (a.walkIn) ends.push(a.walkIn.ms);
     if (a.rise) ends.push(a.rise.at + a.rise.ms);
     if (a.fall) ends.push(a.fall.at + a.fall.ms);
+    if (a.glasses?.at) ends.push(a.glasses.at + GLASSES_MS);
     if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
@@ -100,6 +101,8 @@ export interface ActorFrame {
   crest?: number;
   /** How far it holds out what is in its paw now, if the data says so. */
   reach?: number;
+  /** How far its sunglasses have come into view, 0 to 1, if it wears any. */
+  worn?: number;
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -126,6 +129,16 @@ export function reachAt(a: ComicActor, ms: number): number | undefined {
   const out = easeInOut((ms - at) / REACH_MS);
   const back = easeInOut((ms - until + REACH_MS) / REACH_MS);
   return by * (out - back);
+}
+
+/** How long a pair of sunglasses takes to fade in, ms. */
+const GLASSES_MS = 260;
+
+/** How far an actor's sunglasses have come into view at `ms`. */
+export function wornAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.glasses) return undefined;
+  const { at } = a.glasses;
+  return at === undefined ? 1 : easeInOut((ms - at) / GLASSES_MS);
 }
 
 /** A blow of a mallet: raised, brought down, held in the dough, lifted, ms. */
@@ -215,6 +228,7 @@ export function actorFrame(
     mood: moodAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
     reach: still ? undefined : reachAt(a, ms),
+    worn: wornAt(a, ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =

@@ -42,7 +42,7 @@ export interface PanelCast {
   prop?: PropPicture;
 }
 
-function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
+function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
@@ -57,7 +57,11 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
       }),
     );
   const shade = out.at(-1);
-  shade?.setAttribute("data-who", a.who);
+  if (shade) {
+    shade.dataset.who = a.who;
+    // Its live rig moves it (comic-rig-game.ts).
+    shade.dataset.actor = String(index);
+  }
   if (shade && a.blinkOff) leaveAt(shade, a.blinkOff.at);
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
@@ -176,7 +180,8 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
     const figures = el("div", "sc-figures");
     for (const p of things)
       if (!isFront(p)) figures.append(...propNodes(p, cast.prop));
-    for (const a of people) figures.append(...actor(a, cast, true));
+    for (const a of people)
+      figures.append(...actor(a, panel.actors.indexOf(a), cast, true));
     for (const p of things)
       if (isFront(p)) figures.append(...propNodes(p, cast.prop));
     for (const s of sounds) figures.append(sound(s));
@@ -223,7 +228,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
   for (const a of panel.actors.filter((a) => !a.layer))
-    shot.append(...actor(a, cast, ground !== "none"));
+    shot.append(...actor(a, panel.actors.indexOf(a), cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));

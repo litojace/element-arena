@@ -34,8 +34,10 @@ import {
 } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
 import { championAssets, championRig, facingAssets } from "./cast/champion";
+import { glassesPictures, withGlasses } from "./cast/sunglasses";
+import { loadPictures } from "./scenery/pictures";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
-import { actorFrame } from "./comic-timing";
+import { actorFrame, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 import { ROOM, layOutStills, splitSheets } from "./still-sheet";
 
@@ -44,6 +46,8 @@ export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;
   painted: PaintedPose;
+  /** Its shadow on the ground, which goes where it goes. */
+  shade?: HTMLElement;
 }
 
 interface Playing {
@@ -64,6 +68,11 @@ const OWN_LOOK_ZOOM = 2;
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
 const CAST_DEPTH = 10;
+
+/** Its shadow stays under a figure as it walks in. */
+function followShade(shade: HTMLElement, { dx }: ActorFrame, width: number) {
+  shade.style.transform = `translateX(${(dx * width).toFixed(1)}px)`;
+}
 
 /** The guests among `orders`, their art painted, by who they are. */
 async function rigMakers(orders: readonly PoseOrder[]) {
@@ -87,6 +96,8 @@ export class ComicRigGame {
     /** The poses in a skin, in their champion's own look. */
     private readonly ownLooks: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
+    /** What they wear, by its picture's name. */
+    private readonly worn: ReadonlyMap<string, HTMLImageElement>,
     readonly pixels: RigPixels,
     readonly zoom: number,
     private readonly parking: HTMLElement,
@@ -151,7 +162,13 @@ export class ComicRigGame {
       scene: [ComicRigs],
       callbacks: { postBoot: (booted) => capGameFrames(booted) },
     });
-    const [scene, makers] = await Promise.all([loaded, rigMakers(unique)]);
+    const [scene, makers, worn] = await Promise.all([
+      loaded,
+      rigMakers(unique),
+      loadPictures(
+        unique.flatMap((o) => (o.glasses ? glassesPictures(o.glasses) : [])),
+      ),
+    ]);
     phaserGame.loop.sleep();
     game = new ComicRigGame(
       Phaser,
@@ -160,6 +177,7 @@ export class ComicRigGame {
       unique,
       ownLooks,
       makers,
+      worn,
       pixels,
       zoom,
       parking,
@@ -173,7 +191,10 @@ export class ComicRigGame {
       ? this.makers.get(order.who)
       : championRig(order.who, order, this);
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
-    return maker(this.scene, index * CAST_DEPTH, order);
+    const dressed = order.glasses
+      ? withGlasses(maker, order.glasses, this.worn)
+      : maker;
+    return dressed(this.scene, index * CAST_DEPTH, order);
   }
 
   /** Every pose's still picture, by its key. */
@@ -326,6 +347,7 @@ export class ComicRigGame {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
       c.last = ms;
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
+      if (c.shade) followShade(c.shade, f, p.width);
       const { figure } = c.painted;
       const { spot } = c.actor;
       const tall = (spot.height / 100) * p.height;
@@ -346,6 +368,7 @@ export class ComicRigGame {
           mood: f.mood,
           crest: f.crest,
           reach: f.reach,
+          worn: f.worn,
         },
         x,
         y,

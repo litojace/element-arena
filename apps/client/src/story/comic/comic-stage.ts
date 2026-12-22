@@ -59,6 +59,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     mirrored: a.mirrored,
     asleep: a.asleep,
     crest: a.crest?.lean,
+    glasses: a.glasses,
     mood: finalMood(a),
   };
 }
@@ -160,11 +161,16 @@ export class ComicStage {
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
     // Who stands in the scenery keeps its still (ComicActor.layer).
-    const cast = panel.actors.flatMap((actor) => {
+    const cast = panel.actors.flatMap((actor, i) => {
       if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
-      return painted ? [{ actor, order, painted }] : [];
+      const shade = shot.querySelector<HTMLElement>(
+        `.sc-shade[data-actor="${i}"]`,
+      );
+      return painted
+        ? [{ actor, order, painted, shade: shade ?? undefined }]
+        : [];
     });
     node.classList.remove("is-live");
     const { from, to } = cameraOf(panel);

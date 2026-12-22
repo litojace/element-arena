@@ -14,6 +14,7 @@ import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
 import type { SheetCell } from "./still-sheet";
 import { figureBox, type PixelBox } from "./figure-box";
+import type { WornGlasses } from "./comic-types";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -35,6 +36,8 @@ export interface PoseOrder {
   asleep?: boolean;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** The sunglasses it wears (ComicActor.glasses). */
+  glasses?: WornGlasses;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -61,6 +64,7 @@ export const poseKey = (p: PoseOrder) =>
     p.mirrored ? "mirrored" : "",
     p.asleep ? "asleep" : "",
     p.crest ?? "",
+    p.glasses ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0}` : "",
     p.mood ?? "",
   ].join("|");
 

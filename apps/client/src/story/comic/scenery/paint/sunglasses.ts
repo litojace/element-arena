@@ -6,6 +6,7 @@ import {
   castShade,
   css,
   grain,
+  hex,
   mix,
   rng,
   tone,
@@ -17,6 +18,9 @@ import { PROM } from "./promenade-palette";
 import { TAU } from "./promenade-props";
 import { inkAt } from "./promenade-view";
 
+/** The glass, from its top to its foot. */
+const GLASS = { top: hex("#2b2230"), foot: hex("#6a5468") };
+
 const FRAMES: readonly RGB[] = [
   PROM.gold,
   PROM.curtains[0],
@@ -26,6 +30,104 @@ const FRAMES: readonly RGB[] = [
   PROM.bronzeDeep,
   PROM.curtains[5],
 ];
+/** A frame's colour, by its pair's number. */
+export const frameOf = (kind: number) => FRAMES[kind % FRAMES.length];
+/** Every third pair is a cat's-eye; the rest are round, some of them big. */
+const isCatEye = (kind: number) => kind % 3 === 1;
+/** A lens's half width and height, in a pair `w` wide. */
+export const lensSize = (w: number, kind: number) => ({
+  rx: w * 0.225,
+  ry: w * (kind % 3 === 0 ? 0.17 : 0.2),
+});
+
+interface Lens {
+  cx: number;
+  /** The side its outer corner is on: -1 left, 1 right. */
+  k: number;
+  rx: number;
+  ry: number;
+  kind: number;
+  /** How dark the glass is, 1 opaque (eyes behind it show a little under 1). */
+  dark?: number;
+}
+/** One lens in its rim. */
+export function lens(
+  c: Ctx,
+  s: number,
+  { cx, k, rx, ry, kind, dark = 1 }: Lens,
+) {
+  const rim = frameOf(kind);
+  const outline = (grow: number) => {
+    if (isCatEye(kind)) {
+      // Hearts would be a joke of their own; these are cat's-eyes.
+      c.moveTo(cx - k * rx * grow, -ry * 0.5 * grow);
+      c.quadraticCurveTo(
+        cx,
+        -ry * 1.1 * grow,
+        cx + k * rx * 1.22 * grow,
+        -ry * 1.12 * grow,
+      );
+      c.quadraticCurveTo(
+        cx + k * rx * 1.1 * grow,
+        ry * 0.7 * grow,
+        cx,
+        ry * 0.95 * grow,
+      );
+      c.quadraticCurveTo(
+        cx - k * rx * 0.95 * grow,
+        ry * 0.8 * grow,
+        cx - k * rx * grow,
+        -ry * 0.5 * grow,
+      );
+    } else c.ellipse(cx, 0, rx * grow, ry * grow, 0, 0, TAU);
+    c.closePath();
+  };
+  c.beginPath();
+  outline(1.18);
+  // See-through glass has no rim behind it.
+  if (dark < 1) outline(0.9);
+  // The rim is a round tube: lit on top, its underside in shade.
+  const tube = c.createLinearGradient(0, -ry * 1.2, 0, ry * 1.2);
+  tube.addColorStop(0, css(mix(rim, PROM.white, 0.6)));
+  tube.addColorStop(0.35, css(rim));
+  tube.addColorStop(1, css(tone(rim, -0.36)));
+  c.fillStyle = tube;
+  c.fill("evenodd");
+  c.beginPath();
+  outline(1.18);
+  inkAt(c, s, 1.7);
+  c.beginPath();
+  outline(0.9);
+  const g = c.createLinearGradient(0, -ry, 0, ry);
+  g.addColorStop(0, css(GLASS.top, dark));
+  g.addColorStop(1, css(GLASS.foot, dark));
+  c.fillStyle = g;
+  c.fill();
+  inkAt(c, s, 1.2);
+  trace(c, [
+    [cx - rx * 0.5, -ry * 0.55],
+    [cx - rx * 0.1, -ry * 0.62],
+    [cx - rx * 0.42, ry * 0.4],
+    [cx - rx * 0.68, ry * 0.2],
+  ]);
+  c.fillStyle = css(PROM.white, 0.42);
+  c.fill();
+}
+
+/** The bridge between a pair's lenses. */
+export function bridge(c: Ctx, s: number, w: number, kind: number) {
+  const { ry } = lensSize(w, kind);
+  c.beginPath();
+  c.moveTo(-w * 0.07, -ry * 0.25);
+  c.quadraticCurveTo(0, -ry * 0.62, w * 0.07, -ry * 0.25);
+  c.lineTo(w * 0.07, -ry * 0.02);
+  c.quadraticCurveTo(0, -ry * 0.36, -w * 0.07, -ry * 0.02);
+  c.closePath();
+  c.fillStyle = css(frameOf(kind));
+  c.fill();
+  inkAt(c, s, 1.4);
+}
+
 /** A pair of sunglasses `w` wide, its middle at (x, y), turned by `turn`. */
 export function sunglasses(
   c: Ctx,
@@ -33,9 +135,7 @@ export function sunglasses(
   o: { x: number; y: number; w: number; turn?: number; kind: number },
 ) {
   const { x, y, w, turn = 0, kind } = o;
-  const rim = FRAMES[kind % FRAMES.length];
-  const rx = w * 0.225,
-    ry = w * (kind % 3 === 0 ? 0.17 : 0.2);
+  const { rx, ry } = lensSize(w, kind);
   c.save();
   c.translate(x, y);
   c.rotate(turn);
@@ -47,72 +147,12 @@ export function sunglasses(
       [k * w * 0.06, ry * 0.95],
       [k * w * 0.52, -ry * 0.16],
     ]);
-    c.fillStyle = css(tone(rim, -0.3));
+    c.fillStyle = css(tone(frameOf(kind), -0.3));
     c.fill();
     inkAt(c, s, 1.2);
   }
-  for (const k of [-1, 1]) {
-    const cx = k * w * 0.26;
-    const lens = (grow: number) => {
-      c.beginPath();
-      if (kind % 3 === 1) {
-        // Hearts would be a joke of their own; these are cat's-eyes.
-        c.moveTo(cx - k * rx * grow, -ry * 0.5 * grow);
-        c.quadraticCurveTo(
-          cx,
-          -ry * 1.1 * grow,
-          cx + k * rx * 1.22 * grow,
-          -ry * 1.12 * grow,
-        );
-        c.quadraticCurveTo(
-          cx + k * rx * 1.1 * grow,
-          ry * 0.7 * grow,
-          cx,
-          ry * 0.95 * grow,
-        );
-        c.quadraticCurveTo(
-          cx - k * rx * 0.95 * grow,
-          ry * 0.8 * grow,
-          cx - k * rx * grow,
-          -ry * 0.5 * grow,
-        );
-      } else c.ellipse(cx, 0, rx * grow, ry * grow, 0, 0, TAU);
-      c.closePath();
-    };
-    lens(1.18);
-    // The rim is a round tube: lit on top, its underside in shade.
-    const tube = c.createLinearGradient(0, -ry * 1.2, 0, ry * 1.2);
-    tube.addColorStop(0, css(mix(rim, PROM.white, 0.6)));
-    tube.addColorStop(0.35, css(rim));
-    tube.addColorStop(1, css(tone(rim, -0.36)));
-    c.fillStyle = tube;
-    c.fill();
-    inkAt(c, s, 1.7);
-    lens(0.9);
-    const g = c.createLinearGradient(0, -ry, 0, ry);
-    g.addColorStop(0, "#2b2230");
-    g.addColorStop(1, "#6a5468");
-    c.fillStyle = g;
-    c.fill();
-    inkAt(c, s, 1.2);
-    trace(c, [
-      [cx - rx * 0.5, -ry * 0.55],
-      [cx - rx * 0.1, -ry * 0.62],
-      [cx - rx * 0.42, ry * 0.4],
-      [cx - rx * 0.68, ry * 0.2],
-    ]);
-    c.fillStyle = css(PROM.white, 0.42);
-    c.fill();
-  }
-  c.beginPath();
-  c.moveTo(-w * 0.07, -ry * 0.25);
-  c.quadraticCurveTo(0, -ry * 0.62, w * 0.07, -ry * 0.25);
-  c.lineTo(w * 0.07, -ry * 0.02);
-  c.quadraticCurveTo(0, -ry * 0.36, -w * 0.07, -ry * 0.02);
-  c.closePath();
-  c.fillStyle = css(rim);
-  c.fill();
-  inkAt(c, s, 1.4);
+  for (const k of [-1, 1]) lens(c, s, { cx: k * w * 0.26, k, rx, ry, kind });
+  bridge(c, s, w, kind);
   c.restore();
 }
 

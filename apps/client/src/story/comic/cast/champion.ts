@@ -1,9 +1,16 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type { CharacterId } from "@arena/shared";
-import { rigAssets, type RigAsset } from "../../../animation/assets";
+import {
+  partLayout,
+  rigAssets,
+  skinSuffix,
+  type RigAsset,
+} from "../../../animation/assets";
+import { measuredBox } from "../../../animation/rig-bounds";
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
+import type { SkinLook } from "../../../creature-design";
 import { poseFor, type PoseOrder } from "../comic-actors";
 import { emptyHandedAssets } from "./empty-hands";
 import { FIGURE_MIDDLE, tiltOf, type ComicRig, type RigMaker } from "./guest";
@@ -47,6 +54,28 @@ export const facingAssets = (
 const facingKey = (champion: CharacterId, facing: string) =>
   `rig-${champion}-${facing}-`;
 
+/**
+ * Where a champion's eyes are, from its measured look: their middle from the
+ * joint its eyes turn on, and how wide they are from the front, in rig units.
+ */
+export function eyesOf(
+  champion: CharacterId,
+  facing: PoseOrder["facing"],
+  skin: SkinLook | null,
+) {
+  const look = champion + skinSuffix(champion, skin);
+  const seen = measuredBox(look, facing, "eyes"),
+    front = measuredBox(look, "down", "eyes");
+  if (!seen || !front) return undefined;
+  const { box, originX, originY } = partLayout(champion, "eyes", facing, skin);
+  const [x, y, w, h] = seen;
+  return {
+    x: (x + w / 2 - (box[0] + originX * box[2])) / ART_PER_RIG_UNIT,
+    y: (y + h / 2 - (box[1] + originY * box[3])) / ART_PER_RIG_UNIT,
+    width: front[2] / ART_PER_RIG_UNIT,
+  };
+}
+
 /** The rig keeps the look it was given: a pose has no skin for these hands. */
 class EmptyHandedRig extends FighterRig {
   override wear() {}
@@ -65,6 +94,7 @@ export const championRig =
     rig.setDepth(depth);
     let drawn = false;
     const seen = facingKey(champion, order.facing);
+    const eyes = eyesOf(champion, order.facing, look.skin);
     return {
       parts: assets
         .filter((a) => a.key.startsWith(seen))
@@ -99,6 +129,21 @@ export const championRig =
         );
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
+      },
+      eyes() {
+        const image = rig.picture("eyes");
+        if (!eyes || !image) return undefined;
+        const c = Math.cos(image.rotation),
+          s = Math.sin(image.rotation);
+        return {
+          image,
+          x: image.x + c * eyes.x - s * eyes.y,
+          y: image.y + s * eyes.x + c * eyes.y,
+          rotation: image.rotation,
+          width: eyes.width,
+          view: order.facing === "down" ? "front" : "side",
+          flip: order.facing === "right",
+        };
       },
       destroy: () => rig.destroy(),
     };
