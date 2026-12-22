@@ -74,11 +74,11 @@ export function doorLight(
   // Beside so much light everything else looks dimmer.
   c.save();
   c.globalCompositeOperation = "multiply";
-  blob(c, x, (sill + foot) / 2 + 6, 470, 118, [196, 164, 138], 0.62);
+  blob(c, x, (sill + foot) / 2 + 6, 470, 118, [188, 150, 122], 0.72);
   c.restore();
   c.save();
   c.globalCompositeOperation = "lighter";
-  fan(60 * k, 236, 0.07, 6);
+  fan(64 * k, 285, 0.085, 6);
   fan(26 * k, 120, 0.05, 6);
   const door = sill - 100 * k;
   blob(c, hall.x, door, 190 * k, 190 * k, PROM.goldLit, 0.5);

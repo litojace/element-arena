@@ -105,7 +105,7 @@ function turningSky(c: Ctx) {
     ],
     { col: mix(PROM.nightLow, PROM.duskMid, 0.5), much: 0.3, seed: 23 },
   );
-  stars(c, { n: 330, to: HY * 0.9, seed: 29, a: 0.95 });
+  stars(c, { n: 330, to: HY * 0.9, seed: 39, a: 0.95 });
   const pw = c.canvas.width,
     ph = c.canvas.height,
     k = pw / FAR_W;
