@@ -21,7 +21,12 @@
  * SEQUENCE=basic,0,1,2,ult films one champion's whole kit instead: each in
  * turn, GAP seconds apart (default 1.6), the dummy not casting back, and
  * writes <champion>-casts.json, the frame of each cast event, for laying
- * sound under the clip (scripts/skill-sfx/clips.ts).
+ * sound under the clip (scripts/skill-sfx/clips.ts). It may also hold
+ * "idle" and "left", "right", "up", "down": stand still, or walk that way,
+ * until the next one.
+ *
+ * REDESIGN=1 films the demo's redesigned champions
+ * (apps/client/src/champion-redesign) in place of the game's own.
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -39,7 +44,21 @@ const OUT = resolve(process.env.OUT ?? "ult-video");
 const GRAPHICS = process.env.GRAPHICS ?? "high";
 const REDUCED = process.env.MOTION === "reduced";
 const FPS = 30;
-/** A kit to film in turn: "basic", a skill's index (0–2) or "ult". */
+/**
+ * The walks a sequence can hold: an input's direction for the arena, and the
+ * key held for the client, which turns its own fighter by the player's hands.
+ */
+const WALKS: Record<string, { way: readonly [number, number]; key?: string }> =
+  {
+    idle: { way: [0, 0] },
+    left: { way: [-1, 0], key: "KeyA" },
+    right: { way: [1, 0], key: "KeyD" },
+    up: { way: [0, -1], key: "KeyW" },
+    down: { way: [0, 1], key: "KeyS" },
+  };
+/** Where the filmed champion starts on the court: START=560,330. */
+const START = (process.env.START ?? "640,470").split(",").map(Number);
+/** A kit to film in turn: "basic", a skill's index (0–2), "ult", a walk. */
 const SEQUENCE = (process.env.SEQUENCE ?? "").split(",").filter(Boolean);
 const GAP = Number(process.env.GAP) || 1.6;
 const FRAMES =
@@ -69,13 +88,14 @@ test("ultimate clips", async ({ browser }) => {
     if (m.type() === "error") console.log(`[console error] ${m.text()}`);
   });
   await page.addInitScript(
-    ([graphics, reduced]) => {
+    ([graphics, reduced, redesign]) => {
+      (window as any).__redesign = redesign;
       try {
         localStorage.setItem("ea-graphics", graphics as string);
         if (reduced) localStorage.setItem("ea-reduce-motion", "on");
       } catch {}
     },
-    [GRAPHICS, REDUCED] as const,
+    [GRAPHICS, REDUCED, process.env.REDESIGN === "1"] as const,
   );
   await page.clock.install();
   await openHub(page);
@@ -89,64 +109,78 @@ test("ultimate clips", async ({ browser }) => {
 
   for (const champion of CHAMPIONS) {
     // The arena, driven by the frame steps below rather than a timer.
-    await page.evaluate(async (champion) => {
-      const w = window as any;
-      const m = await import("/rooms.ts");
-      const a = new m.Arena("PVP123", "duel");
-      // Carry on the event numbering (the client skips events it has passed).
-      a.serial = w.__arena?.serial ?? 0;
-      a.add("me", "Player 1", champion);
-      a.add("dummy", "Dummy", champion === "voltkit" ? "cindrake" : "voltkit");
-      a.start();
-      a.phase = "playing";
-      a.deadline = a.time + 185;
-      const [me, dummy] = a.players;
-      me.x = 640;
-      me.y = 470;
-      dummy.x = 940;
-      dummy.y = 430;
-      w.__arena = a;
-      w.__cast = { me: -2, dummy: -2 };
-      w.__casts = [];
-      w.__frame = 0;
-      w.__tick = () => {
-        for (const [p, other, key] of [
-          [me, dummy, "me"],
-          [dummy, me, "dummy"],
-        ] as const) {
-          p.hp = Math.max(p.hp, 500);
-          const cast = w.__cast[key];
-          w.__cast[key] = -2;
-          if (cast === -1) p.ult = 100;
-          a.submit(p, {
-            ...m.blankInput(),
-            seq: p.ack + 1,
-            aimX: other.x,
-            aimY: other.y,
-            basic: cast === "basic",
-            skill:
-              cast === -1 ? m.ULT_SLOT : typeof cast === "number" ? cast : -1,
-          });
-        }
-        a.tick();
-        const snap = a.snapshot();
-        for (const e of snap.events ?? [])
-          // A snapshot carries recent events again: each counts once, by id.
-          if (
-            e.owner === "me" &&
-            (e.kind === "cast" || e.kind === "beam") &&
-            !w.__casts.some((c: any) => c.id === e.id)
-          )
-            w.__casts.push({
-              id: e.id,
-              frame: w.__frame,
-              kind: e.kind,
-              abilityId: e.abilityId,
+    await page.evaluate(
+      async ([champion, start]) => {
+        const w = window as any;
+        const m = await import("/rooms.ts");
+        const a = new m.Arena("PVP123", "duel");
+        // Carry on the event numbering (the client skips events it has passed).
+        a.serial = w.__arena?.serial ?? 0;
+        a.add("me", "Player 1", champion);
+        a.add(
+          "dummy",
+          "Dummy",
+          champion === "voltkit" ? "cindrake" : "voltkit",
+        );
+        a.start();
+        a.phase = "playing";
+        a.deadline = a.time + 185;
+        const [me, dummy] = a.players;
+        [me.x, me.y] = start;
+        dummy.x = 940;
+        dummy.y = 430;
+        w.__arena = a;
+        w.__cast = { me: -2, dummy: -2 };
+        w.__walk = [0, 0];
+        w.__casts = [];
+        w.__frame = 0;
+        w.__tick = () => {
+          for (const [p, other, key] of [
+            [me, dummy, "me"],
+            [dummy, me, "dummy"],
+          ] as const) {
+            p.hp = Math.max(p.hp, 500);
+            const cast = w.__cast[key];
+            w.__cast[key] = -2;
+            if (cast === -1) p.ult = 100;
+            a.submit(p, {
+              ...m.blankInput(),
+              seq: p.ack + 1,
+              // Walking, it looks where it goes.
+              ...(key === "me" && w.__walk.some(Boolean)
+                ? {
+                    dx: w.__walk[0],
+                    dy: w.__walk[1],
+                    aimX: p.x + w.__walk[0] * 300,
+                    aimY: p.y + w.__walk[1] * 300,
+                  }
+                : { aimX: other.x, aimY: other.y }),
+              basic: cast === "basic",
+              skill:
+                cast === -1 ? m.ULT_SLOT : typeof cast === "number" ? cast : -1,
             });
-        w.__snap = m.packSnapshot(snap);
-        w.__push();
-      };
-    }, champion);
+          }
+          a.tick();
+          const snap = a.snapshot();
+          for (const e of snap.events ?? [])
+            // A snapshot carries recent events again: each counts once, by id.
+            if (
+              e.owner === "me" &&
+              (e.kind === "cast" || e.kind === "beam") &&
+              !w.__casts.some((c: any) => c.id === e.id)
+            )
+              w.__casts.push({
+                id: e.id,
+                frame: w.__frame,
+                kind: e.kind,
+                abilityId: e.abilityId,
+              });
+          w.__snap = m.packSnapshot(snap);
+          w.__push();
+        };
+      },
+      [champion, START] as const,
+    );
     // The new fighter's art loads (real time: not filmed).
     for (let i = 0; i < 40; i++) {
       await page.evaluate(() => (window as any).__tick());
@@ -187,9 +221,15 @@ test("ultimate clips", async ({ browser }) => {
         );
         if (i >= 0) {
           const token = SEQUENCE[i];
+          const walk = WALKS[token] ?? WALKS.idle;
+          await page.evaluate((w) => ((window as any).__walk = w), walk.way);
+          const before = WALKS[SEQUENCE[i - 1]]?.key;
+          if (before) await page.keyboard.up(before);
+          if (walk.key) await page.keyboard.down(walk.key);
           const cast =
             token === "ult" ? -1 : token === "basic" ? "basic" : Number(token);
-          await page.evaluate((c) => ((window as any).__cast.me = c), cast);
+          if (!WALKS[token])
+            await page.evaluate((c) => ((window as any).__cast.me = c), cast);
         }
       } else {
         // Me at 0.3 s, the dummy's ultimate back at 2.6 s.

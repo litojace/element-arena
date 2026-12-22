@@ -54,12 +54,13 @@ function sun(k: Kit, t: Tones, x = 100) {
   const ray = mixHex(t.p.glow, t.p.accent, 0.3);
   const at = (rad: number, a: number) =>
     `${(x + Math.cos(a) * rad).toFixed(1)} ${(y + Math.sin(a) * rad).toFixed(1)}`;
-  const count = 11,
+  const count = 10,
     step = (Math.PI * 2) / count;
   const corona = [...Array(count).keys()]
     .map((i) => {
       const a = i * step - Math.PI / 2;
-      return `${i ? "L" : "M"}${at(r + 2, a - step / 2)}Q${at(r + 5.5, a - 0.13)} ${at(r + 10, a - 0.05)}Q${at(r + 12.5, a)} ${at(r + 10, a + 0.05)}Q${at(r + 5.5, a + 0.13)} ${at(r + 2, a + step / 2)}`;
+      const p = (off: number, rad: number) => at(r + rad, a + off);
+      return `${i ? "L" : "M"}${p(-step / 2, 2.6)}Q${p(-0.17, 3.4)} ${p(-0.12, 7)}Q${p(-0.07, 10.6)} ${p(0, 10.6)}Q${p(0.07, 10.6)} ${p(0.12, 7)}Q${p(0.17, 3.4)} ${p(step / 2, 2.6)}`;
     })
     .join("");
   return (
@@ -276,16 +277,18 @@ function pawFront(k: Kit, t: Tones, out: number) {
     )
   );
 }
-const pawSide = (k: Kit, t: Tones, x: number, tip: number) =>
-  k.form(
-    `M${x - 10} 120Q${x + 8} 114 ${x + 12} 128Q${x + 10} 146 ${tip + 8} 154Q${tip - 2} 159 ${tip - 8} 153Q${tip - 9} 146 ${x - 10} 138Z`,
-    coatFur(k, t),
-    flat(
-      `M${x - 16} 110H${x + 18}V122Q${x} 130 ${x - 16} 124Z`,
-      t.ember,
-      0.35,
-    ) + ticks(t, `M${x + 1} 132l-2 5M${x - 2} 142l-3 4`),
-  ) + line(`M${tip - 7} 150h4.5M${tip - 5.5} 154.5h4.5`, t.p.dark, 1.7, 0.65);
+const pawSide = (k: Kit, t: Tones, x: number, tip: number) => {
+  // The shoulder melts into the barrel: no line across the top of the arm.
+  const arm = `M${x + 10} 124Q${x + 11} 146 ${tip + 8} 154Q${tip - 2} 159 ${tip - 8} 153Q${tip - 9} 146 ${x - 9} 138`;
+  return (
+    k.form(
+      `${arm}L${x - 8} 126Z`,
+      coatFur(k, t),
+      ticks(t, `M${x + 1} 132l-2 5M${x - 2} 142l-3 4`),
+      { outline: arm },
+    ) + line(`M${tip - 7} 150h4.5M${tip - 5.5} 154.5h4.5`, t.p.dark, 1.7, 0.65)
+  );
+};
 
 /** The bath towel round its neck, one coral line woven along it. */
 const weave = (d: string) => line(d, "#ff8f6b", 2.3, 0.95);
@@ -326,12 +329,12 @@ export const sunbaraRedesign: Redesign = {
         armR: pawSide(k, t, 110, 92),
         scarf:
           towelLoop(
-            "M74 116Q100 130 130 114L132 125Q100 143 73 128Z",
+            "M74 113Q100 125 130 110L132 124Q100 142 73 127Z",
             k,
             t,
             "M70 124Q100 140 134 121V134H70Z",
           ) +
-          weave("M74 122Q100 136.5 131 119.5") +
+          weave("M74 120.5Q100 134.5 131 118") +
           (leftNear
             ? path("M116 124L123 153L110 156L105 129Z", TOWEL) +
               weave("M109.5 149.5L121.5 147")
@@ -371,11 +374,11 @@ export const sunbaraRedesign: Redesign = {
         flame: sun(k, t),
         scarf: back
           ? towelLoop(
-              "M64 115Q100 128 136 115L139 127Q100 144 61 127Z",
+              "M64 111Q100 124 136 111L139 126Q100 143 61 126Z",
               k,
               t,
               "M60 122Q100 140 140 122V136H60Z",
-            ) + weave("M63 121Q100 136 137 121")
+            ) + weave("M63 119.5Q100 134.5 137 119.5")
           : towelLoop(
               "M66 114Q100 130 134 114L139 125Q100 146 61 125Z",
               k,

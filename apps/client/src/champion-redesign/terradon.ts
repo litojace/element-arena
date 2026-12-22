@@ -236,7 +236,7 @@ function rim(
     [
       [0, mixHex(t.rockLight, t.p.light, 0.45)],
       [0.55, mixHex(t.rockLight, t.p.mid, 0.4)],
-      [1, t.rock],
+      [1, mixHex(t.rockLight, t.rock, 0.45)],
     ],
   );
   const at = (a: number, out: number) =>
@@ -453,7 +453,7 @@ const faceFill = (k: Kit, t: Tones) =>
       [0, mixHex(t.p.light, "#ffffff", 0.4)],
       [0.42, mixHex(t.p.light, t.p.mid, 0.35)],
       [0.86, t.p.mid],
-      [1, mixHex(t.p.mid, t.skinShade, 0.7)],
+      [1, mixHex(t.p.mid, t.skinShade, 0.5)],
     ],
   );
 /** Sleepy arcs over the eyes, raised: at peace, never cross. */

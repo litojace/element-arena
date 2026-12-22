@@ -146,5 +146,11 @@ function ribbonSides(spine: Spine) {
 }
 /** A shape that follows a spine, `half` wide on each side at each point. */
 export const ribbon = (spine: Spine) => smooth(ribbonSides(spine));
-/** That shape's edge, left open at the root, where it runs into a body. */
-export const ribbonEdge = (spine: Spine) => smooth(ribbonSides(spine), false);
+/**
+ * That shape's edge, left open at the root, where it runs into a body: the
+ * line starts `skip` spine points down on its left and on its right side.
+ */
+export function ribbonEdge(spine: Spine, [left, right] = [1, 1]) {
+  const sides = ribbonSides(spine);
+  return smooth(sides.slice(left, sides.length - right), false);
+}

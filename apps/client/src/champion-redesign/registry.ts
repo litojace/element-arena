@@ -7,7 +7,7 @@ import type { Palette } from "../creature-palette";
  * DEMO ONLY: redesigned champions that can stand in for the ones players
  * see. Nothing is registered by default, so the game draws exactly what it
  * drew before; the review scripts (scripts/champion-redesign/) and the
- * harness (`?redesign=1`) switch a design on with `useRedesign`.
+ * harness (tests/visual/harness/redesign.ts) switch a design on with `useRedesign`.
  */
 export type RedesignView = "down" | "left" | "up";
 
@@ -36,29 +36,32 @@ export interface Redesign {
   >;
   /** How far the art reaches below the standard feet line (ground.ts). */
   groundDrop?: number;
-  /** Parts that breathe or sway on their own, on top of the rig's motion. */
-  motion?: (
-    now: number,
-    part: (name: CreaturePart) => RigPart | undefined,
-    state: { dir: Facing; moving: boolean; attacking: boolean },
-  ) => void;
-}
-/** The few numbers of a rig image a design's own motion may touch. */
-export interface RigPart {
-  rotation: number;
-  scaleX: number;
-  scaleY: number;
 }
 
 const active = new Map<CharacterId, Redesign>();
-/** Bumped at each change, for whatever keeps drawings by champion. */
-let version = 0;
 
 /** Draw `id` in this design from now on (null: the game's own drawing). */
 export function useRedesign(id: CharacterId, design: Redesign | null) {
   if (design) active.set(id, design);
   else active.delete(id);
-  version++;
 }
 export const redesignOf = (id: CharacterId) => active.get(id);
-export const redesignVersion = () => version;
+
+/**
+ * Every part of a redesigned champion is cropped to the whole canvas. A
+ * design that is adopted gets measured crops like every other champion
+ * (scripts/rig-bounds); a demo needs none.
+ */
+export const REDESIGN_BOX = [-14, -30, 228, 236] as const;
+
+/** A redesigned champion's own joint for a part, if it moved. */
+export function redesignPivot(
+  id: CharacterId,
+  dir: Facing,
+  part: CreaturePart,
+): [number, number] | undefined {
+  const joint =
+    redesignOf(id)?.pivots?.[dir === "right" ? "left" : dir]?.[part];
+  if (!joint) return undefined;
+  return dir === "right" ? [200 - joint[0], joint[1]] : [...joint];
+}

@@ -52,13 +52,16 @@ const headIce = (k: Kit, t: Tones) =>
       [1, t.p.mid],
     ],
   );
-/** The throat: the head's ice thinning out until it is the body's. */
-const throat = (k: Kit, t: Tones, d: string) =>
+/**
+ * The throat, over the torso's markings: the head's own color where the two
+ * meet, thinning out below, so no seam shows. On the body, under a garment.
+ */
+const throat = (k: Kit, t: Tones) =>
   flat(
-    d,
+    "M70 100H132V132H70Z",
     k.linear(
       "throat",
-      [0, 118, 0, 137],
+      [0, 113, 0, 130],
       [
         [0, t.p.mid],
         [1, t.p.mid, 0],
@@ -66,14 +69,34 @@ const throat = (k: Kit, t: Tones, d: string) =>
     ),
   );
 const bodyIce = (k: Kit, t: Tones) =>
+  k.linear("ice", [92, 108, 112, 188], bodyRamp(t));
+const bodyRamp = (t: Tones): [number, string, number?][] => [
+  [0, t.p.mid],
+  [0.35, t.p.mid],
+  [0.75, t.blue],
+  [1, t.deep],
+];
+/** The torso's own ice, clearing at its foot into the tail behind it. */
+const torsoIce = (k: Kit, t: Tones) =>
   k.linear(
-    "ice",
+    "torso",
     [92, 108, 112, 188],
     [
       [0, t.p.mid],
       [0.35, t.p.mid],
-      [0.75, t.blue],
-      [1, t.deep],
+      [0.66, mixHex(t.p.mid, t.blue, 0.8)],
+      [0.86, t.blue, 0],
+    ],
+  );
+/** The shaded side of the torso, gone by the same height. */
+const torsoShade = (k: Kit, t: Tones) =>
+  k.linear(
+    "shade",
+    [0, 108, 0, 172],
+    [
+      [0, t.deep, 0.1],
+      [0.45, t.deep, 0.3],
+      [1, t.deep, 0],
     ],
   );
 
@@ -116,7 +139,6 @@ function headFront(k: Kit, t: Tones) {
   const outline =
     "M85.5 121Q83.5 118.5 78 116Q61 108 60.5 88Q61 54 100 54Q139 54 139.5 88Q139 108 122 116Q116.5 118.5 114.5 121";
   return (
-    throat(k, t, "M85.2 118.5H114.8Q113 126 118 138H82Q87 126 85.2 118.5Z") +
     k.form(
       d,
       headIce(k, t),
@@ -124,20 +146,18 @@ function headFront(k: Kit, t: Tones) {
         planes(k, ["M126 60L142 80L140 104L132 88Z"], t.deep, 0.18) +
         planes(k, ["M66 70L78 58L90 56L76 72L66 86Z"], "#ffffff", 0.75) +
         planes(k, ["M96 56L104 55L88 74L82 76Z"], "#ffffff", 0.5) +
-        dot(67, 108.5, 8.5, 4.8, BLUSH, 0.6) +
-        dot(133, 108.5, 8.5, 4.8, BLUSH, 0.6),
+        dot(74, 109.5, 7.5, 4.3, BLUSH, 0.6) +
+        dot(126, 109.5, 7.5, 4.3, BLUSH, 0.6),
       { outline },
-    ) +
-    line("M95.5 108.5Q100 112.4 104.5 108.5", t.p.dark, 2.1)
+    ) + line("M95.5 108.5Q100 112.4 104.5 108.5", t.p.dark, 2.1)
   );
 }
 function headSide(k: Kit, t: Tones) {
   const d =
-    "M128 88Q128 56 98 54Q68 54 61 80Q58 90 60 98Q63 113 82 117Q86 118 87 120H115Q117 114 121 110Q128 102 128 88Z";
+    "M128 88Q128 56 98 54Q68 54 61 80Q56.5 92 58.5 101Q62 115.5 82 118Q86 118.5 87 120H115Q117 114 121 110Q128 102 128 88Z";
   const outline =
-    "M87.5 122Q86.5 118.2 82 117Q63 113 60 98Q58 90 61 80Q68 54 98 54Q128 56 128 88Q128 102 121 110Q116.5 115 115 120";
+    "M87.5 122Q86.5 118.8 82 118Q62 115.5 58.5 101Q56.5 92 61 80Q68 54 98 54Q128 56 128 88Q128 102 121 110Q116.5 115 115 120";
   return (
-    throat(k, t, "M87 118.5H115Q113 126 118 138H82Q88 126 87 118.5Z") +
     k.form(
       d,
       headIce(k, t),
@@ -145,10 +165,9 @@ function headSide(k: Kit, t: Tones) {
         planes(k, ["M116 62L130 82L126 104L120 88Z"], t.deep, 0.18) +
         planes(k, ["M66 72L76 59L88 56L76 72L66 88Z"], "#ffffff", 0.75) +
         planes(k, ["M93 55L101 55L88 72L82 75Z"], "#ffffff", 0.5) +
-        dot(93, 108.5, 8, 4.6, BLUSH, 0.6),
+        dot(95, 109, 8, 4.6, BLUSH, 0.6),
       { outline },
-    ) +
-    line("M66 107Q69.5 110.4 74 107.2", t.p.dark, 2)
+    ) + line("M65.5 107.5Q69 111.4 74 108.6", t.p.dark, 2)
   );
 }
 function headBack(k: Kit, t: Tones) {
@@ -156,16 +175,13 @@ function headBack(k: Kit, t: Tones) {
     "M100 54Q139 54 139.5 88Q139 108 122 116Q117 117.6 115 120H85Q83 117.6 78 116Q61 108 60.5 88Q61 54 100 54Z";
   const outline =
     "M85.5 121Q83.5 118.5 78 116Q61 108 60.5 88Q61 54 100 54Q139 54 139.5 88Q139 108 122 116Q116.5 118.5 114.5 121";
-  return (
-    throat(k, t, "M85.2 118.5H114.8Q113 126 118 138H82Q87 126 85.2 118.5Z") +
-    k.form(
-      d,
-      headIce(k, t),
-      planes(k, ["M116 50L142 68L146 110L124 122L132 88Z"], t.blue, 0.28) +
-        planes(k, ["M100 60L122 78L112 116H88L78 78Z"], "#ffffff", 0.16) +
-        planes(k, ["M66 70L78 58L90 56L76 72L66 86Z"], "#ffffff", 0.75),
-      { outline },
-    )
+  return k.form(
+    d,
+    headIce(k, t),
+    planes(k, ["M116 50L142 68L146 110L124 122L132 88Z"], t.blue, 0.28) +
+      planes(k, ["M100 60L122 78L112 116H88L78 78Z"], "#ffffff", 0.16) +
+      planes(k, ["M66 70L78 58L90 56L76 72L66 86Z"], "#ffffff", 0.75),
+    { outline },
   );
 }
 
@@ -204,6 +220,16 @@ function heart(k: Kit, t: Tones, x: number, y: number, behind = false) {
     )
   );
 }
+const rootless = (k: Kit, t: Tones) =>
+  k.linear(
+    "root",
+    [98, 153, 103, 177],
+    [
+      [0, t.blue, 0],
+      [0.55, t.blue],
+      [1, mixHex(t.blue, t.deep, 0.6)],
+    ],
+  );
 /** The trailing end of the tail and its fluke, a swallow's fork of ice. */
 function tail(
   k: Kit,
@@ -212,6 +238,10 @@ function tail(
   fluke: string,
   ridge: string,
   sheen: string,
+  /** Where the edge starts, left and right (`ribbonEdge`). */
+  open: [number, number],
+  /** Drawn over the back, as from behind: its root clears into it. */
+  over = false,
 ) {
   const d = ribbon(spine);
   return (
@@ -227,9 +257,14 @@ function tail(
       ),
     ) +
     line(ridge, t.blue, 1.5, 0.7) +
-    k.form(d, bodyIce(k, t), line(sheen, "#ffffff", 2.6, 0.55), {
-      outline: ribbonEdge(spine.slice(1)),
-    })
+    k.form(
+      d,
+      over ? rootless(k, t) : bodyIce(k, t),
+      line(sheen, "#ffffff", 2.6, 0.55),
+      {
+        outline: ribbonEdge(spine, open),
+      },
+    )
   );
 }
 /**
@@ -241,23 +276,24 @@ function wing(k: Kit, t: Tones, name: string, dim = false) {
   const alpha = t.solid ? 1 : 0.93;
   const fill = k.linear(
     name,
-    [112, 128, 196, 92],
+    [110, 129, 196, 92],
     [
-      [0, dim ? t.blue : t.p.mid, t.solid ? 1 : 0.75],
-      [0.4, dim ? t.p.mid : t.pale, alpha],
+      [0, dim ? t.blue : t.p.mid, t.solid ? 1 : 0],
+      [0.16, dim ? t.blue : t.p.mid, t.solid ? 1 : 0.8],
+      [0.42, dim ? t.p.mid : t.pale, alpha],
       [1, dim ? t.pale : "#ffffff", alpha],
     ],
   );
   const d =
     "M112 122Q132 104 156 93Q178 84 194 86Q206 90 203 102Q199 113 185 116Q187 125 176 130Q167 133 159 129Q155 138 142 139Q124 140 112 134Q108 128 112 122Z";
   const open =
-    "M116 119Q134 103 156 93Q178 84 194 86Q206 90 203 102Q199 113 185 116Q187 125 176 130Q167 133 159 129Q155 138 142 139Q128 139.8 117 136";
+    "M121 114.6Q137 101 156 93Q178 84 194 86Q206 90 203 102Q199 113 185 116Q187 125 176 130Q167 133 159 129Q155 138 142 139Q131 139.6 122 137.4";
   return k.form(
     d,
     fill,
     // Folds between the lobes, and the light along the leading edge.
-    flat("M110 124Q150 112 185 116L176 130Q150 122 110 130Z", t.blue, 0.2) +
-      flat("M110 130Q140 124 159 129L142 141Q124 138 110 134Z", t.blue, 0.26) +
+    flat("M124 121Q152 112 185 116L176 130Q150 122 124 127Z", t.blue, 0.2) +
+      flat("M124 128Q142 125 159 129L142 141Q130 139 124 136Z", t.blue, 0.26) +
       line(
         "M132 118Q158 105 190 99M134 126Q152 120 172 122M130 132Q138 130 146 132",
         "#ffffff",
@@ -269,16 +305,24 @@ function wing(k: Kit, t: Tones, name: string, dim = false) {
   );
 }
 
+/** The wings hang from the shoulders, clear of the cheeks. */
+const WING_AT = "translate(0 5) rotate(4 116 126)";
+
 const BODY =
-  "M87 104Q86 112 80 118Q71 127 72.5 140Q75 156 87 166Q94 172 99 180L112 172Q117 162 123 152Q129 142 127.5 134Q126 124 120 118Q114 112 113 104Z";
+  "M80.5 106Q81 113.5 77 119Q70.5 128 72.5 141Q74.8 154 85.8 165Q94 172 99 180L112 172Q117 162 123 152Q129.5 142 128 132Q127 124 123 118.5Q119.5 113 119.5 106Z";
 const BODY_LINE =
-  "M86 108Q84.5 113.5 80 118Q71 127 72.5 140Q75 156 87 166M112 171Q117 162 123 152Q129 142 127.5 134Q126 124 120 118Q115.5 113.5 114 108";
+  "M80.4 111.5Q79.8 115 77 119Q70.5 128 72.5 141Q74.8 154 85.8 165M113.6 172Q117.5 162 123 152Q129.5 142 128 132Q127 124 123 118.5Q120.2 115 119.7 111.5";
+
+/** From behind, the tail's own edges carry on where these stop. */
+const BACK_LINE =
+  "M80.4 111.5Q79.8 115 77 119Q70.5 128 72.5 141Q74.8 154 85.8 165L89.5 168M115 165.4Q118.6 159.4 123 152Q129.5 142 128 132Q127 124 123 118.5Q120.2 115 119.7 111.5";
 
 function torso(k: Kit, t: Tones, behind: boolean) {
   return k.form(
     BODY,
-    bodyIce(k, t),
-    planes(k, ["M116 104L132 128L118 164L104 182L112 140Z"], t.deep, 0.26) +
+    // From behind the tail lies over the torso, so nothing need clear there.
+    behind ? bodyIce(k, t) : torsoIce(k, t),
+    flat("M116 104L132 128L118 164L104 182L112 140Z", torsoShade(k, t)) +
       heart(k, t, 100, 136, behind) +
       planes(
         k,
@@ -286,11 +330,15 @@ function torso(k: Kit, t: Tones, behind: boolean) {
         "#ffffff",
         0.55,
       ) +
+      throat(k, t) +
       line("M112 118Q118 130 112 148", "#ffffff", 1.7, 0.5),
-    { outline: BODY_LINE, extra: t.solid ? "" : ' fill-opacity=".96"' },
+    {
+      outline: behind ? BACK_LINE : BODY_LINE,
+      extra: t.solid ? "" : ' fill-opacity=".96"',
+    },
   );
 }
-const frontTail = (k: Kit, t: Tones) =>
+const frontTail = (k: Kit, t: Tones, over: boolean) =>
   tail(
     k,
     t,
@@ -317,7 +365,9 @@ const frontTail = (k: Kit, t: Tones) =>
       3,
     ),
     "M137 163L129 148M138 163L145 145M139 164L154 159",
-    "M92 158Q94 172 106 177",
+    "M92 160Q94 172 106 177",
+    over ? [1, 2] : [1, 3],
+    over,
   );
 
 export const glacelleRedesign: Redesign = {
@@ -368,32 +418,29 @@ export const glacelleRedesign: Redesign = {
             3,
           ),
           "M162 152L154 138M163 152L170 134M164 153L179 149",
-          "M108 154Q116 168 130 172",
+          "M112 160Q119 169 131 172",
+          [1, 2],
         ),
-        // The far wing, raised ahead: a paler shape past the near shoulder.
+        // The far wing, a beat ahead of the near one: it shows above it.
         armL: group(
           wing(k, t, "far", true),
-          "translate(196 8) scale(-.74 .84)",
+          "translate(6 2) rotate(-27 104 126) scale(.9 .84)",
         ),
         body: k.form(
-          "M88 104Q88 113 83 120Q77 129 80 142Q86 156 99 164Q107 169 114 176L128 162Q129 150 128 138Q127 124 120 116Q115 110 114 104Z",
-          bodyIce(k, t),
-          planes(
-            k,
-            ["M114 104L132 126L130 160L112 178L118 140Z"],
-            t.deep,
-            0.26,
-          ) +
+          "M81.8 106Q82.4 114 80 120.5Q76.4 130 80 142Q84.6 155 95.6 160.4Q102 162.6 107.8 165.6L122 174L131.8 159.6Q129 153 128 138Q127.6 126 124.5 119Q122 113 122 106Z",
+          torsoIce(k, t),
+          flat("M114 104L132 126L130 160L112 178L118 140Z", torsoShade(k, t)) +
             heart(k, t, 98, 137) +
             planes(
               k,
               ["M88 112L93 106L88 134L99 160L86 148L80 132Z"],
               "#ffffff",
               0.55,
-            ),
+            ) +
+            throat(k, t),
           {
             outline:
-              "M88 108Q87.2 113.8 83 120Q77 129 80 142Q86 156 99 164M128 159Q129 150 128 138Q127 124 120 116Q116.4 112 115 108",
+              "M81.8 112Q81.8 116 80 120.5Q76.4 130 80 142Q84.6 155 95.6 160.4Q102 162.6 107.8 165.6M131.8 159.6Q129 153 128 138Q127.6 126 124.5 119Q122.5 114 122.2 110.5",
             extra: t.solid ? "" : ' fill-opacity=".96"',
           },
         ),
@@ -401,15 +448,15 @@ export const glacelleRedesign: Redesign = {
         earFar: horn(k, t, 86, 1, 0.95),
         ears: horn(k, t, 104, 1),
         head: headSide(k, t),
-        eyes: eye(80, RING, 9.6, 11.6),
+        eyes: eye(82, RING, 9.6, 11.6),
       };
     } else {
       const back = dir === "up";
       layers = {
-        tail: frontTail(k, t),
+        tail: frontTail(k, t, back),
         body: torso(k, t, back),
-        armL: mirrored(wing(k, t, "wingL")),
-        armR: wing(k, t, "wingR"),
+        armL: mirrored(group(wing(k, t, "wingL"), WING_AT)),
+        armR: group(wing(k, t, "wingR"), WING_AT),
         [back ? "ears" : "earFar"]: horn(k, t, 84, -1) + horn(k, t, 116, 1),
         head: back ? headBack(k, t) : headFront(k, t),
         eyes: back ? "" : eye(79, RING, 9.6, 11.6) + eye(121, RING, 9.6, 11.6),

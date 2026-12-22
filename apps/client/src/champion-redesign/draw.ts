@@ -33,6 +33,8 @@ export function redesignedLayers(
   if (!design) return null;
   const { layers, defs } = design.draw({
     ...drawing,
+    // Its own ids: the game's drawing defines some of the same names.
+    prefix: `${drawing.prefix}-new`,
     dir: dir === "right" ? "left" : dir,
     leftNear: dir !== "right",
   });

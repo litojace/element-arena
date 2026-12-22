@@ -14,6 +14,11 @@ import {
 import { SKIN_ART, isMythicArt } from "../skins/skin-art";
 import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
+import {
+  REDESIGN_BOX,
+  redesignOf,
+  redesignPivot,
+} from "../champion-redesign/registry";
 import type { Facing } from "./controller";
 export type Part = CreaturePart;
 export const parts = creatureParts;
@@ -98,6 +103,7 @@ function box(
   look: SkinLook | null,
   joint: readonly number[],
 ) {
+  if (redesignOf(id)) return [...REDESIGN_BOX];
   const key = id + skinSuffix(id, look);
   let drawn = measuredBox(key, dir, part);
   if (drawn === undefined) {
@@ -130,9 +136,10 @@ export function partLayout(
   look: SkinLook | null = null,
 ) {
   const joint =
-    dir === "down"
+    redesignPivot(id, dir, part) ??
+    (dir === "down"
       ? definitions[part].pivot
-      : (profilePivot(id, dir, part) ?? definitions[part].pivot);
+      : (profilePivot(id, dir, part) ?? definitions[part].pivot));
   const q = pivot(part, joint[0], joint[1]);
   const b = box(id, part, dir, look, q);
   return {
