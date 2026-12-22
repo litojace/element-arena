@@ -13,8 +13,8 @@ import {
   crossings,
   othersThan,
   tailTo,
+  toBox,
   toHead,
-  toHeadBox,
   type Tail,
 } from "./tail";
 import { VOICE_LOOKS } from "./voices";
@@ -105,7 +105,7 @@ function tailCost(
       // (Across half the panel, nobody follows it.)
       Math.max(0, far - 75) * 2.5 +
       Math.max(0, shortest - far) * 9 +
-      Math.max(0, toHeadBox(tip, goal.figure) / unit - UNSURE.from) *
+      Math.max(0, toBox(tip, goal.figure.headBox) / unit - UNSURE.from) *
         UNSURE.cost +
       (tip.y < body.y ? 40 : 0);
   } else cost = Math.max(0, length - 40) * 0.4;

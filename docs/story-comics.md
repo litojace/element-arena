@@ -155,8 +155,10 @@ round it, so tails go to the face itself (a shellkin has one already,
 
 Bubbles are placed before their page shows, never in a frame: the first
 page's as the comic opens, the others' one panel at a time while it is read.
-A panel took about 35 ms in the cloud container (22 Dec: the slowest 98 ms,
-and 145 ms for the first one of all). Not measured on a real phone.
+A panel took about 30 ms in the cloud container (22 Dec: chapter 4's, the
+slowest 172 ms, for a first page with four speakers), and about 125 ms with
+its processor slowed to a quarter (the slowest 496 ms). Not measured on a
+real phone.
 
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):

@@ -24,6 +24,10 @@ interface Heard {
   at: number;
   sound: SoundId;
   volume: number;
+  /** The ratio it plays at: a cue tuned to its note. */
+  pitch: number;
+  /** Falls silent this many seconds in, when it is cut off. */
+  cut?: number;
 }
 const heard: Heard[] = [];
 const last = new Map<string, number>();
@@ -33,6 +37,7 @@ const recorder: ComicAudio = {
   unlock() {},
   holdMusic() {},
   prepare() {},
+  // The soundtrack decodes what it needs itself.
   prepareSounds: async () => {},
   cueSong: () => false,
   endSong() {},
@@ -42,7 +47,13 @@ const recorder: ComicAudio = {
     // The game's own rule: one sound isn't repeated within its gap.
     if (now - (last.get(call.key) ?? -1e9) < call.gap * 1000) return;
     last.set(call.key, now);
-    heard.push({ at: now, sound, volume: call.volume ?? 1 });
+    heard.push({
+      at: now,
+      sound,
+      volume: call.volume ?? 1,
+      pitch: call.pitch ?? 1,
+      cut: call.cut,
+    });
   },
 };
 
@@ -71,6 +82,8 @@ export async function soundtrack(from: number) {
     heard.map(async (h) => ({
       at: Math.max(0, h.at - from) / 1000,
       level: SOUND_FILES[h.sound].gain * h.volume,
+      pitch: h.pitch,
+      cut: h.cut,
       recording: await decoder.decodeAudioData(
         await (await fetch(SOUND_FILES[h.sound].url)).arrayBuffer(),
       ),

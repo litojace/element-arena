@@ -292,6 +292,12 @@ function panelWith(
       headBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
       covers: (p) =>
         inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70),
+      coversIn: {
+        left: x - r,
+        right: x + r,
+        top: y - r,
+        bottom: y + Math.max(r, 70),
+      },
     };
   });
   return {
@@ -449,6 +455,7 @@ describe("where bubbles go", () => {
       ...standing,
       covers: (p) =>
         standing.covers(p) || (Math.abs(p.x - 300) < 20 && p.y > 95),
+      coversIn: { ...standing.coversIn, top: 95 },
     };
     const said = speech(map, 0, LINES[2], { goals: [{ figure }] });
     const [fit] = trialsOf(said);

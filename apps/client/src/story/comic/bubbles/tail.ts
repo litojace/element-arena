@@ -4,6 +4,7 @@
  * allows, and long enough to always end beside its speaker. A voice from
  * outside the panel has its tail out over the panel's edge.
  */
+import type { FaceSpot } from "../cast/guest";
 import type { PanelEdge } from "../comic-types";
 import { rimAt, spanAt, type Oval, type Point } from "./oval";
 import type { TailCurve } from "./outline";
@@ -64,9 +65,11 @@ function clearWay(
   way: Point,
   far: number,
   half: number,
-  { covers }: Figure,
+  { covers, coversIn }: Figure,
 ) {
-  for (let d = 0; d < far; d += 2)
+  // (Nothing to meet before its box: thousands of tails are tried.)
+  const air = Math.max(0, Math.floor((toBox(root, coversIn) - half) / 2));
+  for (let d = air * 2; d < far; d += 2)
     for (const side of [0, -half, half])
       if (
         covers({
@@ -161,9 +164,9 @@ export function toHead(p: Point, { head }: Figure) {
   return Math.sqrt(least);
 }
 
-/** The same from the box its head is in: nearly as good, and quick enough for
- *  every place that is tried. */
-export function toHeadBox(p: Point, { headBox: box }: Figure) {
+/** How far a point is from a box, px (0: in it). With the box a head is in,
+ *  nearly as good as toHead, and quick enough for every place tried. */
+export function toBox(p: Point, box: FaceSpot) {
   return Math.hypot(
     Math.max(0, box.left - p.x, p.x - box.right),
     Math.max(0, box.top - p.y, p.y - box.bottom),

@@ -24,7 +24,7 @@ import {
 } from "./brush";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { column, fallenDrum, masonryAt } from "./stonework";
+import { column, fallenDrum, masonryAt, type ColumnShape } from "./stonework";
 import { pebble, rock } from "./vale-props";
 
 const { w: W, h: H } = FRAME;
@@ -33,8 +33,9 @@ const { w: W, h: H } = FRAME;
  * sky, the wall's top, its foot on the sand.
  */
 const RIM = H * 0.2,
-  WALL_TOP = H * 0.37,
   WALL_FOOT = H * 0.7;
+/** Where the wall round the floor starts, under the front row of seats. */
+export const WALL_TOP = H * 0.37;
 
 /** What one time of day does to the place. */
 interface ArenaLight {
@@ -111,9 +112,18 @@ function sky(c: Ctx, light: ArenaLight) {
   c.restore();
 }
 
-const ROWS = 5;
+/** The one ruined column that stands taller than the wall. */
+export const TALL_COLUMN: ColumnShape = {
+  x: W * 0.2,
+  y: H * 0.8,
+  h: 500,
+  r: 62,
+  seed: 31,
+};
+
+export const ROWS = 5;
 /** The top of a row of seats, the last one the rim: curving up at the sides. */
-const seatTop = (row: number) => (x: number) => {
+export const seatTop = (row: number) => (x: number) => {
   const up = (WALL_TOP - RIM) * (row / (ROWS - 1));
   return WALL_TOP - up - ((x / W - 0.5) * 2) ** 2 * (26 + up * 0.32);
 };
@@ -342,7 +352,7 @@ function floor(c: Ctx) {
 
 /** What the fight knocked over, outside where the cast stands. */
 function ruins(c: Ctx) {
-  column(c, { x: W * 0.2, y: H * 0.8, h: 500, r: 62, seed: 31 });
+  column(c, TALL_COLUMN);
   column(c, {
     x: W * 0.285,
     y: H * 0.77,

@@ -27,7 +27,13 @@ import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { masonryAt, roundLight } from "./stonework";
 import { hillRow, hillsOf, plain, tufts, verge } from "./vale-ground";
-import { coliseum, farPlain, farRange, mesa } from "./vale-land";
+import {
+  coliseum,
+  farPlain,
+  farRange,
+  mesa,
+  type ColiseumView,
+} from "./vale-land";
 import { bush, pebble, roundTree, roundTreeShade } from "./vale-props";
 import { horizonBank, skyDome, wisps } from "./vale-sky";
 
@@ -43,11 +49,17 @@ function far(c: Ctx) {
   mesa(c, -80, W * 0.24, HY - 200, 5, 0.2);
   mesa(c, W * 0.74, W + 60, HY - 220, 9, 0.2);
   farPlain(c);
-  coliseum(c, W * 0.575, { k: 2.4, far: 0.14, gate: "open", dust: 0.25 });
+  coliseum(c, SQUARE_COLISEUM.x, SQUARE_COLISEUM.view);
 }
 
+/** How the square sees the Coliseum: close behind it, its gate open. */
+export const SQUARE_COLISEUM: { x: number; view: ColiseumView } = {
+  x: W * 0.575,
+  view: { k: 2.4, far: 0.14, gate: "open", dust: 0.25 },
+};
+
 /** Six houses: three a side, the nearest at the frame's sides. */
-const HOUSES: readonly House[] = [
+export const HOUSES: readonly House[] = [
   {
     x: 0.33,
     y: HY + 92,

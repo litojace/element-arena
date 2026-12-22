@@ -13,10 +13,12 @@ import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicBackdrop } from "./backdrops";
+import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import type { BackgroundTheme } from "../../music-files";
+import type { PictureTiming } from "./timed-picture";
 
 /**
  * Who stands in a panel: a champion or a guest (cast/), or "you" (your
@@ -34,6 +36,44 @@ export interface PanelSpot {
   height: number;
 }
 
+/** Which way a figure looks (ComicActor.facing). */
+export type Facing = "down" | "left" | "right" | "up";
+
+/**
+ * A stretch a figure goes while its panel plays, from wherever it was. It
+ * stays where the last one takes it.
+ */
+export interface ActorLeg {
+  /** When it sets off and how long it takes, ms from the panel's start. */
+  at: number;
+  ms: number;
+  /** Where it gets to, from its spot, in percent of the panel (`up`: off
+   *  the ground, its shadow staying on it). */
+  to: { x?: number; up?: number };
+  /** How it goes; none: in the pose it holds (it floats, it slides). */
+  gait?: "walk" | "run";
+  /** How high it leaps on the way, in percent of the panel. */
+  leap?: number;
+}
+
+/** A painted picture a figure has with it (cast/thing-in-hand.ts). */
+export interface ThingInHand {
+  picture: string;
+  /** Its middle, from where the figure's rig stands (a champion's chest, 22
+   *  over its feet; a villager's feet) as it faces right, and its width, in
+   *  rig units: a champion is about 85 tall. */
+  x: number;
+  up: number;
+  width: number;
+  /** Degrees. */
+  tilt?: number;
+  /** Under its near arm, over its body (one with no arm: behind it). */
+  tucked?: boolean;
+}
+
+/** A backdrop layer someone can stand in (ComicActor.layer). */
+export type SceneryLayer = Extract<LayerName, "mid" | "near">;
+
 export interface ComicActor {
   who: ComicCast;
   /** The rig's own move (rig.ts), held still `at` seconds into it. */
@@ -41,7 +81,9 @@ export interface ComicActor {
   at?: number;
   /** Which way it looks: at the camera ("down"), to a side, or away ("up":
    *  seen from behind, over its shoulder). */
-  facing?: "down" | "left" | "right" | "up";
+  facing?: Facing;
+  /** It turns, each from `at` ms on. The still looks the last way. */
+  turns?: { at: number; facing: Facing }[];
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
   /**
@@ -55,7 +97,22 @@ export interface ComicActor {
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /** What it holds or has under its arm. */
+  has?: ThingInHand;
   spot: PanelSpot;
+  /**
+   * Asleep on its feet, its eyes closed; nodding off in the panel, from `at`
+   * ms on. Champions and pets (cast/closed-eyes.ts).
+   */
+  asleep?: true | { at: number };
+  /**
+   * It belongs to the scenery: it stands in this layer's picture, its spot
+   * in percent of that picture (its first one), so it keeps its place in
+   * the scene (on a street, on a crate) at every panel shape and moves
+   * with it. It keeps its still pose and only breathes: someone far off,
+   * or asleep on their feet.
+   */
+  layer?: SceneryLayer;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -84,10 +141,41 @@ export interface ComicActor {
    * sprout, pointing). Champions only.
    */
   crest?: { lean: number; tugs?: number[] };
+  /**
+   * It bears something up: its forehead to the ground, straining, shaking
+   * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
+   * for that long, and goes back down. Only guests drawn for it.
+   */
+  bears?: { lifts?: { at: number; ms: number }[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
+  /**
+   * A lamp behind it, `lamp` percent across the panel: the figure throws its
+   * own shape along the ground, away from it (cast-shadow.ts). Only for one
+   * that stays where it stands.
+   */
+  lamp?: number;
+  /**
+   * It floats this high over the ground (percent of the panel) at its spot:
+   * its shadow lies that far under it, smaller and paler.
+   */
+  floats?: number;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
+  /**
+   * It goes about the panel: off its spot to begin with, if `begins` says
+   * so, then each leg in turn (it leaps in; it walks off and comes back).
+   * With Reduce motion it stands at its spot throughout.
+   */
+  begins?: { x?: number; up?: number };
+  legs?: ActorLeg[];
+  /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
+  comes?: { at: number; ms: number };
+  leaves?: { at: number; ms: number };
+  /** An off-key Echo: see-through, as one figure. */
+  echo?: boolean;
+  /** Only its shape, dark: a shadow on a wall that moves by itself. */
+  silhouette?: boolean;
 }
 
 /**
@@ -138,6 +226,7 @@ export interface ComicBubble {
 /**
  * Lettered sound: the same letters in every language (03-chapter-1.md),
  * or `{ line }` for the few written in each (a sung note's name, a sign).
+ * A long one breaks where its line has a "\n", centred.
  */
 export interface ComicSound {
   text: string | { line: MessageKey };
@@ -150,8 +239,14 @@ export interface ComicSound {
   size: "loud" | "soft";
   /** When it lands, ms from the panel's start. */
   at?: number;
+  /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
+  tinted?: boolean;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
+  /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
+  until?: number;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
 }
 
 interface PropPlace {
@@ -167,16 +262,20 @@ export interface RockProp extends PropPlace {
 }
 
 /** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
-export interface PictureProp extends PropPlace {
+export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
   /** In front of the cast (a bucket hanging near the eye). */
   front?: boolean;
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope (story-scenery.css).
+   * on the water, a bucket swings on its rope, pebbles hop on ground that
+   * hums, a column tips over to its `tilt` (story-scenery.css).
    */
-  motion?: { kind: "wobble" | "shiver" | "bob" | "swing"; at: number };
+  motion?: {
+    kind: "wobble" | "shiver" | "bob" | "swing" | "hop" | "tip";
+    at: number;
+  };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.
@@ -237,10 +336,16 @@ export interface ComicPanel {
   ms: number;
   /**
    * Its sound cues (cues/), each at `at` ms, `volume` of its own
-   * (a faint snore), or tuned (comic-sounds.ts). The screen adds a swish as
-   * it comes in and a pop per bubble.
+   * (a faint snore), or tuned (comic-sounds.ts). `ofMotion`: the sound of
+   * something on its way (oars), silent when Reduce motion shows it there
+   * already. The screen adds a swish as it comes in and a pop per bubble.
    */
-  cues?: ({ at: number; cue: ComicCue; volume?: number } & CueTuning)[];
+  cues?: ({
+    at: number;
+    cue: ComicCue;
+    volume?: number;
+    ofMotion?: true;
+  } & CueTuning)[];
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of

@@ -22,12 +22,21 @@ import {
 import { ComicRigGame } from "./comic-rig-game";
 import type { ComicBackdrop } from "./backdrops";
 import {
+  fillLayer,
   layerPieces,
   layersOf,
   loadScenery,
   paintedProp,
 } from "./comic-backdrops";
-import { cameraOf, finalMood, finalPose } from "./comic-timing";
+import { canvasOf } from "./scenery/picture-canvas";
+import {
+  cameraOf,
+  facingAt,
+  finalFacing,
+  asleepAt,
+  finalMood,
+  finalPose,
+} from "./comic-timing";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -50,12 +59,20 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     skin: mine ? you.skin : null,
     pose: finalPose(a),
     at: a.at ?? 0.3,
-    facing: a.facing ?? "down",
+    facing: finalFacing(a),
+    turnsFrom: a.turns && [
+      facingAt(a, -1),
+      ...a.turns.map((turn) => turn.facing),
+    ],
     shell: a.shell ?? false,
     emptyHands: a.emptyHands,
+    silhouette: a.silhouette,
     light: a.light,
+    has: a.has,
     crest: a.crest?.lean,
+    bears: !!a.bears,
     mood: finalMood(a),
+    asleep: asleepAt(a, Infinity),
   };
 }
 
@@ -121,10 +138,7 @@ export class ComicStage {
     if (!picture) return undefined;
     const known = this.props.get(picture);
     if (known) return known;
-    const canvas = document.createElement("canvas");
-    canvas.width = picture.naturalWidth;
-    canvas.height = picture.naturalHeight;
-    canvas.getContext("2d")?.drawImage(picture, 0, 0);
+    const canvas = canvasOf(picture);
     this.props.set(picture, canvas);
     return canvas;
   }
@@ -138,9 +152,10 @@ export class ComicStage {
       const backdrop = panel.dataset.backdrop as ComicBackdrop | undefined;
       if (!backdrop) return;
       for (const name of layersOf(backdrop))
-        panel
-          .querySelector(`.sc-layer.is-${name}`)
-          ?.replaceChildren(...layerPieces(backdrop, name, this.scenery));
+        fillLayer(
+          panel.querySelector<HTMLElement>(`.sc-layer.is-${name}`),
+          layerPieces(backdrop, name, this.scenery),
+        );
     });
   }
 
@@ -154,10 +169,17 @@ export class ComicStage {
     if (!this.rigs || panel.memory) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
-    const cast = panel.actors.flatMap((actor) => {
+    const shades = panel.actors.map((_, i) =>
+      shot.querySelector<HTMLElement>(`.sc-shade[data-actor="${i}"]`),
+    );
+    // Who stands in the scenery keeps its still (ComicActor.layer).
+    const cast = panel.actors.flatMap((actor, i) => {
+      if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
-      return painted ? [{ actor, order, painted }] : [];
+      return painted
+        ? [{ actor, order, painted, shade: shades[i] ?? undefined }]
+        : [];
     });
     node.classList.remove("is-live");
     const { from, to } = cameraOf(panel);

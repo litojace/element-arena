@@ -40,8 +40,10 @@ export interface Figure {
   head: readonly Point[];
   /** The box its head is in, px. */
   headBox: FaceSpot;
-  /** Whether a tail coming for it has reached it at a point. */
+  /** Whether a tail coming for it has reached it at a point, */
   covers(p: Point): boolean;
+  /** and the box, px, outside which it never has. */
+  coversIn: FaceSpot;
 }
 
 export interface PanelMap {
@@ -190,6 +192,28 @@ const middleOf = (column: number, row: number): Point => ({
   y: (row + 0.5) * CELL,
 });
 
+/** The px box of squares from `left` to `right` and `top` to `bottom`. */
+const inPx = ({ left, right, top, bottom }: FaceSpot): FaceSpot => ({
+  left: left * CELL,
+  right: (right + 1) * CELL,
+  top: top * CELL,
+  bottom: (bottom + 1) * CELL,
+});
+
+/** The squares round all of a figure, the tip of a whisker too. */
+function boxRound(solid: Solid, { across, down }: Grid): FaceSpot {
+  const box = { left: across, right: 0, top: down, bottom: 0 };
+  for (let y = 0; y < down; y++)
+    for (let x = 0; x < across; x++)
+      if (solid(x, y)) {
+        box.left = Math.min(box.left, x);
+        box.right = Math.max(box.right, x);
+        box.top = Math.min(box.top, y);
+        box.bottom = y;
+      }
+  return box;
+}
+
 function figureOf(
   canvas: HTMLCanvasElement,
   at: Rect,
@@ -234,6 +258,7 @@ function figureOf(
   const reached: Solid = canvas.dataset.face
     ? (x, y) => faces.has(y * grid.across + x)
     : solid;
+  const headBox = inPx({ left, right, top: box.top, bottom: box.bottom });
   return {
     who: canvas.dataset.who ?? "",
     actor:
@@ -244,12 +269,8 @@ function figureOf(
     mouth: middleOf(share(0.5), box.mouth),
     brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
     head: head.map(([x, y]) => middleOf(x, y)),
-    headBox: {
-      left: left * CELL,
-      right: (right + 1) * CELL,
-      top: box.top * CELL,
-      bottom: (box.bottom + 1) * CELL,
-    },
+    headBox,
+    coversIn: canvas.dataset.face ? headBox : inPx(boxRound(solid, grid)),
     covers: (p) => reached(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
   };
 }

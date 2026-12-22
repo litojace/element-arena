@@ -142,7 +142,7 @@ export async function openComic(
     finished = false;
     node.classList.add("is-playing");
     node.classList.toggle("is-rigged", stage.play(panel, node, !stage.moving));
-    cues.play(panel);
+    cues.play(panel, stage.moving);
     return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */

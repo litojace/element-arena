@@ -61,6 +61,124 @@ function tileAt(x: number, y: number, s: number, seed: number, base: RGB): RGB {
   return col;
 }
 
+/** Its front wall, per texel: fitted stone, shaded under the eave. */
+const wallAt =
+  ({ x, y, w, h, seed, far = 0 }: House) =>
+  (tx: number, ty: number): [number, number, number, number] => {
+    const top = y - h;
+    const under = clamp01(1 - (ty - top) / (h * 0.16));
+    let col = masonryAt(tx, ty, {
+      course: h * 0.105,
+      block: h * 0.2,
+      seed: seed + 3,
+      base: tone(VALE.stone, 0.08),
+      moss: clamp01((ty - y + h * 0.2) / (h * 0.2)) * 0.4,
+    });
+    col = tone(col, 0.08 - ((tx - (x - w / 2)) / w) * 0.2 - under * 0.36);
+    return [...mix(col, VALE.haze, far), 255];
+  };
+
+/** A window's middle and top, its width and height; `d` which side. */
+const windowOf = ({ x, y, w, h }: House, d: number) => ({
+  x: x + d * w * 0.31,
+  y: y - h * 0.72,
+  w: w * 0.12,
+  h: h * 0.32,
+});
+
+/** Its door: half its width and its height, arch and all. */
+const doorOf = ({ w, h }: House) => ({ half: w * 0.13, high: h * 0.7 });
+
+/** The door's arched outline, `k` times as wide as the opening. */
+function doorway(c: Ctx, o: House, k: number) {
+  const { half, high } = doorOf(o);
+  c.beginPath();
+  c.moveTo(o.x - half * k, o.y);
+  c.lineTo(o.x - half * k, o.y - high + half);
+  c.arc(o.x, o.y - high + half, half * k, Math.PI, 0);
+  c.lineTo(o.x + half * k, o.y);
+  c.closePath();
+}
+
+/** The door's leaf shut: planks, a brass knob. */
+function shutDoor(c: Ctx, o: House) {
+  const { x, y, w, seed, paint, far = 0 } = o;
+  const { half: dw, high: dh } = doorOf(o);
+  const air = (col: RGB) => mix(col, VALE.haze, far);
+  doorway(c, o, 1);
+  grain(c, { x: x - dw, y: y - dh, w: dw * 2, h: dh }, 1.5, (tx, ty) => {
+    const plank = ((((tx - x) / (dw * 0.4)) % 1) + 1) % 1;
+    return [
+      ...air(
+        tone(
+          paint,
+          0.1 -
+            (tx - x) / (dw * 9) -
+            (plank < 0.08 ? 0.45 : 0) +
+            (fbm(tx / 4, ty / 50, seed, 3) - 0.5) * 0.4,
+        ),
+      ),
+      255,
+    ];
+  });
+  doorway(c, o, 1);
+  ink(c, 2.4, 0.85);
+  c.beginPath();
+  c.arc(x + dw * 0.66, y - dh * 0.42, w * 0.011, 0, Math.PI * 2);
+  c.fillStyle = css(air(VALE.amber));
+  c.fill();
+  ink(c, 1.6, 0.8);
+}
+
+/** One slatted shutter leaf; `lit` over 0 on a west-turned side. */
+function shutterLeaf(
+  c: Ctx,
+  { seed, paint, far = 0 }: House,
+  leaf: { x: number; y: number; w: number; h: number; lit: number },
+) {
+  const { x, y, w, h, lit } = leaf;
+  c.beginPath();
+  c.rect(x, y, w, h);
+  grain(c, leaf, 1.5, (tx, ty) => {
+    const slat = ((((ty - y - 3) / ((h - 6) / 9)) % 1) + 1) % 1;
+    const col = tone(
+      paint,
+      0.14 +
+        lit * 0.07 -
+        (slat > 0.8 ? 0.36 : slat * 0.12) +
+        (fbm(tx / 5, ty / 30, seed, 2) - 0.5) * 0.3,
+    );
+    return [...mix(col, VALE.haze, far), 255];
+  });
+  c.beginPath();
+  c.rect(x, y, w, h);
+  ink(c, 2, 0.8);
+}
+
+/**
+ * What a sleeping house shows instead, over `house` of the same: its
+ * shutters folded in over the windows, its wall where they hung, its door
+ * shut. A picture of its own, so a village can wake (paint/shutters.ts).
+ */
+export function shutHouse(c: Ctx, o: House) {
+  for (const d of [-1, 1]) {
+    const { x, y, w, h } = windowOf(o, d);
+    const wall = { x: x - w * 1.08, y: y - 6, w: w * 2.16, h: h + 6 };
+    c.beginPath();
+    c.rect(wall.x, wall.y, wall.w, wall.h);
+    grain(c, wall, 1.5, wallAt(o));
+    for (const e of [-1, 1])
+      shutterLeaf(c, o, {
+        x: e < 0 ? x - w * 0.54 : x,
+        y: y - 3,
+        w: w * 0.54,
+        h: h * 0.95,
+        lit: -e,
+      });
+  }
+  shutDoor(c, o);
+}
+
 export function house(c: Ctx, o: House) {
   const { x, y, w, h, seed, roof, paint, open = false, far = 0 } = o;
   const air = (col: RGB) => mix(col, VALE.haze, far);
@@ -119,27 +237,13 @@ export function house(c: Ctx, o: House) {
   // The front wall.
   c.beginPath();
   c.rect(x0, top, w, h);
-  grain(c, { x: x0, y: top, w, h }, 1.5, (tx, ty) => {
-    const under = clamp01(1 - (ty - top) / (h * 0.16));
-    let col = masonryAt(tx, ty, {
-      course: h * 0.105,
-      block: h * 0.2,
-      seed: seed + 3,
-      base: tone(VALE.stone, 0.08),
-      moss: clamp01((ty - y + h * 0.2) / (h * 0.2)) * 0.4,
-    });
-    col = tone(col, 0.08 - ((tx - x0) / w) * 0.2 - under * 0.36);
-    return [...air(col), 255];
-  });
+  grain(c, { x: x0, y: top, w, h }, 1.5, wallAt(o));
   c.beginPath();
   c.rect(x0, top, w, h);
   ink(c, 2.6, 0.85);
   // Windows either side of the door: a lintel, shutters, a flower box.
   for (const d of [-1, 1]) {
-    const wx = x + d * w * 0.31,
-      wy = y - h * 0.72,
-      ww = w * 0.12,
-      wh = h * 0.32;
+    const { x: wx, y: wy, w: ww, h: wh } = windowOf(o, d);
     c.beginPath();
     c.rect(wx - ww / 2, wy, ww, wh);
     const pane = c.createLinearGradient(0, wy, 0, wy + wh);
@@ -156,34 +260,14 @@ export function house(c: Ctx, o: House) {
     c.lineWidth = pen(w * 0.016);
     c.strokeStyle = css(air(VALE.woodLit));
     c.stroke();
-    for (const e of [-1, 1]) {
-      const sx = wx + e * ww * 0.78;
-      c.beginPath();
-      c.rect(sx - ww * 0.25, wy - 3, ww * 0.5, wh + 6);
-      grain(
-        c,
-        { x: sx - ww * 0.25, y: wy - 3, w: ww * 0.5, h: wh + 6 },
-        1.5,
-        (tx, ty) => {
-          const slat = ((((ty - wy) / (wh / 9)) % 1) + 1) % 1;
-          return [
-            ...air(
-              tone(
-                paint,
-                0.14 -
-                  e * 0.07 -
-                  (slat > 0.8 ? 0.36 : slat * 0.12) +
-                  (fbm(tx / 5, ty / 30, seed, 2) - 0.5) * 0.3,
-              ),
-            ),
-            255,
-          ];
-        },
-      );
-      c.beginPath();
-      c.rect(sx - ww * 0.25, wy - 3, ww * 0.5, wh + 6);
-      ink(c, 2, 0.8);
-    }
+    for (const e of [-1, 1])
+      shutterLeaf(c, o, {
+        x: wx + e * ww * 0.78 - ww * 0.25,
+        y: wy - 3,
+        w: ww * 0.5,
+        h: wh + 6,
+        lit: -e,
+      });
     timber(
       c,
       [
@@ -206,16 +290,8 @@ export function house(c: Ctx, o: House) {
     }
   }
   // The door under its stone arch, a step before it.
-  const dw = w * 0.13,
-    dh = h * 0.7;
-  const door = (k: number) => {
-    c.beginPath();
-    c.moveTo(x - dw * k, y);
-    c.lineTo(x - dw * k, y - dh + dw);
-    c.arc(x, y - dh + dw, dw * k, Math.PI, 0);
-    c.lineTo(x + dw * k, y);
-    c.closePath();
-  };
+  const { half: dw, high: dh } = doorOf(o);
+  const door = (k: number) => doorway(c, o, k);
   door(1.3);
   grain(
     c,
@@ -260,28 +336,7 @@ export function house(c: Ctx, o: House) {
     c.fill();
     ink(c, 2, 0.8);
   } else {
-    grain(c, { x: x - dw, y: y - dh, w: dw * 2, h: dh }, 1.5, (tx, ty) => {
-      const plank = ((((tx - x) / (dw * 0.4)) % 1) + 1) % 1;
-      return [
-        ...air(
-          tone(
-            paint,
-            0.1 -
-              (tx - x) / (dw * 9) -
-              (plank < 0.08 ? 0.45 : 0) +
-              (fbm(tx / 4, ty / 50, seed, 3) - 0.5) * 0.4,
-          ),
-        ),
-        255,
-      ];
-    });
-    door(1);
-    ink(c, 2.4, 0.85);
-    c.beginPath();
-    c.arc(x + dw * 0.66, y - dh * 0.42, w * 0.011, 0, Math.PI * 2);
-    c.fillStyle = css(air(VALE.amber));
-    c.fill();
-    ink(c, 1.6, 0.8);
+    shutDoor(c, o);
   }
   // The roof, hanging over the wall, bowed a little with age.
   const eave = top + h * 0.05,
