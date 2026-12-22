@@ -75,7 +75,7 @@ both at Normal a Hard bot 94%. Each row below is one health for Auralynx:
 
 A win takes about 45 s, 98 s at most. The hardest single hit is 28% of a full
 bar (43 of a Pangrove's 153), counted whole. A whole bar went within one second
-in 7 of 720 fights at x0.75, when both ultimates land together. Some champions
+in 7 of 936 fights at x0.75, when both ultimates land together. Some champions
 find it harder: Pangrove won 1 of 20 in the human-like bot's hands.
 
 T8, the Keeper: on the trail (x2.6 health) Easy, Normal and the human-like bot

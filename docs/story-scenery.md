@@ -124,6 +124,21 @@ sources on close changed nothing measured, so it isn't done. At 844 × 390
 3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
 the signpost, the oak and the pines).
 
+Letting the pictures go when a comic closes was measured again on 22 Dec
+and is worse. The whole browser (PSS of all its processes), three comics of
+chapter 1 read twice each, 844 × 390 at 3×, 30 s after the last one closed,
+two runs each; the Lobby before them took 846 to 866 MB:
+
+| On close                   | MB after   |
+| -------------------------- | ---------- |
+| Pictures kept (as shipped) | 989, 988   |
+| Pictures let go            | 1114, 1126 |
+
+Reopened, a comic that let go loads fresh copies. Not checked: an iPhone,
+and several chapters read in a row. If memory grows with each chapter, let
+go of the chapter before, not of each comic. The cast is another matter:
+its rig game is let go at every close (`story-comic-lets-go.spec.ts`).
+
 ## Motion
 
 Clouds drift (40 s), birds glide across once with a fade in and out
