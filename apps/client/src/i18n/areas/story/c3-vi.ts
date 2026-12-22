@@ -84,8 +84,7 @@ const lines: Lines<typeof storyC3> = {
   "story.keeper.light.back": "Quay lại vùng sáng!",
   "story.ch3.twin.duskveil": "Hù. …Ủa. Mình mà.",
   "story.ch3.twin.shadopus": "Tám tay, mười sáu tay. Không nhân chứng.",
-  "story.rule.random.c3":
-    "Bọn bản sao chọn tướng cho bạn. Mỗi hiệp một tướng mới!",
+  "story.rule.random.c3": "Mỗi hiệp một tướng, hên xui!",
   "story.rule.noUltimate.c3": "Luật quán trà: cấm tuyệt chiêu. Suỵt!",
   "story.line.c3LanternUp": "Duskveil: Đèn treo rồi. Tìm cái bóng đi.",
   "story.line.c3Gone": "Shadopus: Biến.",
