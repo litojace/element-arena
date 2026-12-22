@@ -27,6 +27,8 @@ export interface RaidPartyRule {
   damage?: number;
   /** Rites offered at the start (a story stage has none). */
   rites: boolean;
+  /** The run rolls its trait and a Gilded boss (a Keeper on the trail: neither). */
+  rolls: boolean;
   /** Raiders who are company: never party, pressure or self-revive. */
   companions: readonly string[];
 }

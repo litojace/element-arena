@@ -929,7 +929,7 @@ export const GLOOMSHADE = {
   revealMark: 6,
 } as const;
 /** How far lantern light reaches this run (wider on Moonlit). */
-export const lanternRadius = (trait: string) =>
+export const lanternRadius = (trait: string | undefined) =>
   trait === "moonlit" ? GLOOMSHADE.moonlitLightRadius : GLOOMSHADE.lightRadius;
 /** Grasping Hands: is the tile at (x, y) dark for this parity? */
 export function handsTileDark(x: number, y: number, parity: number) {
@@ -2403,6 +2403,12 @@ export const raidTraitFor = (boss: RaidBossId, seed: number) => {
   const list = RAID_BOSS_TRAITS[boss] ?? RAID_BOSS_TRAITS.grumblecrag!;
   return list[seed % list.length];
 };
+/** What a raid's room says as its run starts: "Ancient Cragmuff · …". */
+export function raidOpeningLine(trait: RaidTrait | undefined, boss: string) {
+  if (!trait) return boss;
+  const { name, text } = RAID_TRAITS[trait];
+  return `${name} ${boss} · ${text}`;
+}
 export const RAID_RITES = {
   grounded: {
     name: "Grounded",
@@ -2649,7 +2655,8 @@ export interface RaidState {
   variant?: RaidVariant;
   name: string;
   peril: number;
-  trait: RaidTrait;
+  /** The run's random trait; none in a story Keeper's stage. */
+  trait?: RaidTrait;
   gilded: boolean;
   phase: number;
   maxHp: number;
@@ -2879,7 +2886,8 @@ export interface RaidReceipt {
   id: string;
   boss: RaidBossId;
   peril: number;
-  trait: RaidTrait;
+  /** Every saved run has one (a story stage saves its own way). */
+  trait?: RaidTrait;
   gilded: boolean;
   /**
    * The run's Pacific date, stored on the run. The legacy solo rewards read
