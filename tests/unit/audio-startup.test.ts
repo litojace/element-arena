@@ -3,6 +3,17 @@ import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
+import { matchSounds } from "../../apps/client/src/battle-music";
+import {
+  comicRecordings,
+  panelCues,
+  prepareCues,
+  SOUND_WAIT_MS,
+} from "../../apps/client/src/story/comic/comic-cues";
+import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import type { Snapshot } from "@arena/shared";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
@@ -412,23 +423,81 @@ it("cues only a song already decoded: nothing is fetched or decoded when it is d
   expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
 });
 
+/** An AudioManager whose recorded sounds are noted as they are fetched. */
+function withSounds() {
+  const fetched: string[] = [];
+  const audio = recorded();
+  audio.sounds = new SoundLibrary(async (url) => {
+    fetched.push(url);
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  return { audio, fetched };
+}
 /** The story's recordings (sounds/sound-files.ts; owner, 21 Dec). */
+it("loads no recorded sound at launch: a player who never opens the story pays nothing", async () => {
+  allowed = true;
+  const { audio, fetched } = withSounds();
+  audio.start();
+  for (let i = 0; i < 6; i++) await flush();
+  // (Launch is over: its songs are in.)
+  expect(audio.decoded()).toContain("victory");
+  audio.set("effects", 0.3);
+  audio.set("effects", 0.6);
+  await flush();
+  expect(fetched).toEqual([]);
+  // A match that isn't the story's has none to wait for; a stage, its stars.
+  expect(matchSounds({} as Snapshot)).toEqual([]);
+  expect(matchSounds({ story: {} } as Snapshot).sort()).toEqual([
+    "star-1",
+    "star-2",
+    "star-3",
+    "star-fly",
+    "stars-all",
+  ]);
+});
+it("loads a comic's own recordings before it opens, and no other", async () => {
+  allowed = true;
+  const { audio, fetched } = withSounds();
+  audio.start();
+  await flush();
+  const comic = COMICS[0]!;
+  const own = comicRecordings(comic);
+  expect(audio.soundsPrepared(own)).toBe(false);
+  await prepareCues(comic, audio);
+  expect(audio.soundsPrepared(own)).toBe(true);
+  expect(audio.sounds.decoded().sort()).toEqual([...own].sort());
+  expect(fetched).toHaveLength(own.length);
+  // Every sound its panels play is among them.
+  for (const panel of comic.pages.flatMap((p) => p.panels))
+    for (const [, cue] of panelCues(panel))
+      expect(own, cue).toContain(COMIC_CUES[cue].recording);
+});
+it("opens a comic without a sound that never comes", async () => {
+  vi.useFakeTimers();
+  try {
+    let open = false;
+    const slow = { prepareSounds: () => new Promise<void>(() => {}) };
+    void prepareCues(COMICS[0]!, slow as unknown as ComicAudio).then(
+      () => (open = true),
+    );
+    await vi.advanceTimersByTimeAsync(SOUND_WAIT_MS - 1);
+    expect(open).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(open).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
 it("plays a cue's recording once it is decoded, its recipe until then", async () => {
   allowed = true;
-  const audio = recorded();
-  audio.sounds = new SoundLibrary(
-    async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
-  );
-  // Not decoded yet: the star's ting is its recipe (oscillators).
+  const { audio } = withSounds();
   audio.start();
   const ctx = contexts[0];
+  // Not decoded yet: the star's ting is its recipe (oscillators).
   const before = ctx.oscillators.length;
   audio.cue("star-1");
   expect(ctx.oscillators.length).toBeGreaterThan(before);
-  // Decoded at launch, after the Lobby's song: every recording.
-  await flush();
-  await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  await audio.prepareSounds(["star-2"]);
   const oscillators = ctx.oscillators.length;
   ctx.currentTime = 5;
   audio.cue("star-2");
@@ -440,23 +509,20 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   audio.cue("dash");
   expect(ctx.oscillators.length).toBeGreaterThan(oscillators);
 });
-it("leaves the recordings alone with the effects off, and fetches them when they come up", async () => {
+it("leaves the recordings alone with the effects off, and fetches those asked for when they come up", async () => {
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => (key === "arena-effects" ? "0" : null),
     setItem: vi.fn(),
   });
   allowed = true;
-  const fetched: string[] = [];
-  const audio = recorded();
-  audio.sounds = new SoundLibrary(async (url) => {
-    fetched.push(url);
-    return new TextEncoder().encode(url).buffer as ArrayBuffer;
-  });
+  const { audio, fetched } = withSounds();
   audio.start();
-  await flush();
+  await audio.prepareSounds(["star-1", "star-2"]);
   expect(fetched).toEqual([]);
+  // Nothing to wait for: they will not play.
+  expect(audio.soundsPrepared(["star-1", "star-2"])).toBe(true);
   audio.set("effects", 0.6);
   await flush();
   await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  expect(audio.sounds.decoded().sort()).toEqual(["star-1", "star-2"]);
 });
