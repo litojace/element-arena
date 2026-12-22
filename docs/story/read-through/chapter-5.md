@@ -75,7 +75,7 @@ V16) with the new lines, each within 80 characters.
 | ------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | caption | Seven Keepers hold the Hum, the song under everything. Four are back in tune. | Bảy Thú Giữ Nốt giữ Tiếng Ngân, khúc hát dưới vạn vật. Bốn con đã đúng tông. |
 | caption | But somewhere, a wrong note is hiding. We're going to find it.                | Mà đâu đó có một nốt sai đang trốn. Tụi mình đi tìm nó.                      |
-| caption | Last time: Snoozaku woke up. And at home, the fountain skipped a beat.        | Lần trước: Snoozaku thức dậy. Còn ở nhà, đài phun nước lỡ một nhịp.          |
+| caption | Last time: Snoozaku woke up. And at the Plaza, the fountain skipped a beat.   | (retold from the English)                                                    |
 
 ### V2. Under the arch: what we want, and why they leave
 

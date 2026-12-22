@@ -66,13 +66,13 @@ Then one more panel: Skye asleep at the wheel, a pencil moving by itself in its 
 
 ### Opening · what is wrong here
 
-| Key                            | Who      | English                                                                     | Mark  | Why                        |
-| ------------------------------ | -------- | --------------------------------------------------------------------------- | ----- | -------------------------- |
-| `story.ch4.opening.meditating` | Auralynx | I'm Auralynx. I'm not asleep. I'm meditating. It's louder than you'd think. | new   |                            |
-| `story.ch4.opening.yawned`     | Auralynx | Snoozaku yawned. It's been eating everyone's bad dreams.                    | today |                            |
-| `story.ch4.opening.tooFull`    | Auralynx | Since the Hum slipped, there are lots. It's too full to wake.               | today |                            |
-| `story.ch4.opening.goUp`       | Auralynx | It's our Keeper. If it can't wake, nobody can. So go up, and wake it.       | new   | what this chapter is about |
-| `story.ch4.opening.lastWord`   | Auralynx | The Hum sounds like a sentence missing its last word.                       | today | true, and nobody notices   |
+| Key                            | Who      | English                                                                      | Mark  | Why                        |
+| ------------------------------ | -------- | ---------------------------------------------------------------------------- | ----- | -------------------------- |
+| `story.ch4.opening.meditating` | Auralynx | I'm Auralynx. I'm not asleep. I'm meditating. It's louder than you'd think.  | new   |                            |
+| `story.ch4.opening.yawned`     | Auralynx | Snoozaku yawned. It's been eating everyone's bad dreams.                     | today |                            |
+| `story.ch4.opening.tooFull`    | Auralynx | Since the Hum slipped, there are lots. It's too full to wake.                | today |                            |
+| `story.ch4.opening.goUp`       | Auralynx | It's our Keeper. Until it wakes, nobody stays awake long. Go up and wake it. | new   | what this chapter is about |
+| `story.ch4.opening.lastWord`   | Auralynx | The Hum sounds like a sentence missing its last word.                        | today | true, and nobody notices   |
 
 ### Opening · catch me
 
@@ -205,15 +205,15 @@ Dawn. The mortar whole, a plate of round mochi, Astrabun covered in flour.
 
 ### Before stage T8 · the Dreamer
 
-| Key                             | Who        | English                                                           | Mark     | Why                                                              |
-| ------------------------------- | ---------- | ----------------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
-| `story.ch4.nest.walksThrough`   | Mystowl    | It wakes when someone walks through its dream.                    | today    | the reason for T8                                                |
-| `story.ch4.nest.theDreamer`     | Mystowl    | I can't see into that one. So you lead. You're the Dreamer.       | reworded |                                                                  |
-| `story.ch4.nest.bringMochi`     | Astrabun   | I'll bring the mochi!                                             | today    |                                                                  |
-| `story.ch4.nest.illLead`        | your reply | I'll lead.                                                        | today    |                                                                  |
-| `story.ch4.nest.whyMe`          | your reply | Why me?                                                           | today    |                                                                  |
-| `story.ch4.nest.spoilTheEnding` | Mystowl    | I'd spoil the ending. And Astrabun can't walk in a straight line. | new      | replaces "You were the only one awake. Again.", which isn't true |
-| `story.ch4.nest.keepGoing`      | Mystowl    | You just keep going. It's annoying. It's perfect.                 | new      |                                                                  |
+| Key                             | Who        | English                                                                | Mark     | Why                                                              |
+| ------------------------------- | ---------- | ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
+| `story.ch4.nest.walksThrough`   | Mystowl    | It wakes when someone walks through its dream.                         | today    | the reason for T8                                                |
+| `story.ch4.nest.theDreamer`     | Mystowl    | I can't see into that one. So you lead. You're the Dreamer.            | reworded |                                                                  |
+| `story.ch4.nest.bringMochi`     | Astrabun   | I'll bring the mochi!                                                  | today    |                                                                  |
+| `story.ch4.nest.illLead`        | your reply | I'll lead.                                                             | today    |                                                                  |
+| `story.ch4.nest.whyMe`          | your reply | Why me?                                                                | today    |                                                                  |
+| `story.ch4.nest.spoilTheEnding` | Mystowl    | I'm lost without spoilers. And Astrabun can't walk in a straight line. | new      | replaces "You were the only one awake. Again.", which isn't true |
+| `story.ch4.nest.keepGoing`      | Mystowl    | You just keep going. It's annoying. It's perfect.                      | new      |                                                                  |
 
 ### After stage T8 · Anyone Else Hungry?
 
@@ -259,17 +259,24 @@ Dawn. The mortar whole, a plate of round mochi, Astrabun covered in flour.
 
 The nest at night, everybody round the mortar, mochi in hand. Four small pictures float over the table like dream bubbles: the mountain, the drained sea, the cats, the nest.
 
-| Key                              | Who       | English                                              | Mark   | Why                                             |
-| -------------------------------- | --------- | ---------------------------------------------------- | ------ | ----------------------------------------------- |
-| `story.ch4.evening.title`        | title     | The Wrong Note                                       | today  |                                                 |
-| `story.ch4.evening.notMountain`  | Wombolder | Old Cragmuff said it wasn't the mountain.            | new    |                                                 |
-| `story.ch4.evening.notSea`       | Tidefin   | Tidelotl said it wasn't the sea.                     | new    |                                                 |
-| `story.ch4.evening.hidesBetter`  | Mystowl   | Inkpurr said it hides better than a hundred cats.    | new    |                                                 |
-| `story.ch4.evening.inMyMouth`    | Snoozaku  | And I had it in my mouth. Loud. Wrong. Then it hid.  | new    |                                                 |
-| `story.ch4.evening.gettingWorse` | Tidefin   | And if it keeps getting worse?                       | new +2 | the danger (arc, A1)                            |
-| `story.ch4.evening.hearNothing`  | Auralynx  | Then one day you tussle somebody, and hear nothing.  | new +2 | the worst thing that could happen in this world |
-| `story.ch4.evening.nothingAtAll` | Wombolder | …Nothing? At all?                                    | new +2 | give it a full beat before the next bubble      |
-| `story.ch4.evening.notAKeeper`   | Wombolder | So it isn't any of the Keepers. It's something else. | new    | the right clues, the wrong answer               |
+| Key                             | Who       | English                                              | Mark  | Why                               |
+| ------------------------------- | --------- | ---------------------------------------------------- | ----- | --------------------------------- |
+| `story.ch4.evening.title`       | title     | The Wrong Note                                       | today |                                   |
+| `story.ch4.evening.notMountain` | Wombolder | Old Cragmuff said it wasn't the mountain.            | new   |                                   |
+| `story.ch4.evening.notSea`      | Tidefin   | Tidelotl said it wasn't the sea.                     | new   |                                   |
+| `story.ch4.evening.hidesBetter` | Mystowl   | Inkpurr said it hides better than a hundred cats.    | new   |                                   |
+| `story.ch4.evening.inMyMouth`   | Snoozaku  | And I had it in my mouth. Loud. Wrong. Then it hid.  | new   |                                   |
+| `story.ch4.evening.notAKeeper`  | Wombolder | So it isn't any of the Keepers. It's something else. | new   | the right clues, the wrong answer |
+
+### The Wrong Note · if it gets worse (its own page)
+
+No clues over the table now, and no joke. Snoozaku is asleep again and Wombolder is standing, as on the page before.
+
+| Key                              | Who       | English                                             | Mark   | Why                                             |
+| -------------------------------- | --------- | --------------------------------------------------- | ------ | ----------------------------------------------- |
+| `story.ch4.evening.gettingWorse` | Tidefin   | And if it keeps getting worse?                      | new +2 | the danger (arc, A1)                            |
+| `story.ch4.evening.hearNothing`  | Auralynx  | Then one day you tussle somebody, and hear nothing. | new +2 | the worst thing that could happen in this world |
+| `story.ch4.evening.nothingAtAll` | Wombolder | …Nothing? At all?                                   | new +2 | give it a full beat before the next bubble      |
 
 ### The Wrong Note · it gets its name
 
@@ -299,10 +306,10 @@ Close on Mystowl. Everyone else has a paw up. You are in the picture, looking at
 
 ### Home
 
-| Key                             | Who     | English                                                                 | Mark  | Why |
-| ------------------------------- | ------- | ----------------------------------------------------------------------- | ----- | --- |
-| `story.ch4.evening.missedABeat` | caption | At home, where nothing had ever gone wrong, the fountain missed a beat. | today |     |
-| `story.ch4.evening.next`        | caption | Chapter 5 · Main Character · Coming soon                                | today |     |
+| Key                             | Who     | English                                                                       | Mark     | Why                            |
+| ------------------------------- | ------- | ----------------------------------------------------------------------------- | -------- | ------------------------------ |
+| `story.ch4.evening.missedABeat` | caption | Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat. | reworded | names the place in the picture |
+| `story.ch4.evening.next`        | caption | Chapter 5 · Main Character · Coming soon                                      | today    |                                |
 
 ### The Keeper fight (stage T8), read while dodging
 

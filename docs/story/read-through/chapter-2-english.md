@@ -50,7 +50,7 @@ The well from chapter 1's last page, sea water running over its rim, the scroll 
 | `story.ch2.opening.place`   | caption          | Pearlwater Shallows, by the sea. The sea isn't here right now.           | reworded | "keeps its own hours. Lately, nobody else's" is a riddle |
 | `story.ch2.opening.holdOn`  | Captain Barnacle | Afternoon. You'll want to hold on to something.                          | today    |                                                          |
 | `story.ch2.opening.teaTime` | Captain Barnacle | I ring the tea bell, and the tide comes in. A hundred years, never late. | reworded | sets up the DING at the end                              |
-| `story.ch2.opening.cross`   | Captain Barnacle | But this week it comes in when it's cross. It's quite often cross.       | new      |                                                          |
+| `story.ch2.opening.cross`   | Captain Barnacle | But this week it comes in when it's grumpy. And it's grumpy a lot.       | new      |                                                          |
 
 ### Opening · the decree
 
@@ -127,7 +127,7 @@ The camera stops on the roof for a beat: two see-through Tidefins are digging in
 | Key                          | Who              | English                                                                 | Mark | Why                                 |
 | ---------------------------- | ---------------- | ----------------------------------------------------------------------- | ---- | ----------------------------------- |
 | `story.ch2.roof.clear`       | Bosun            | Roof's clear, Captain! …Boat's still on it.                             | new  | the reaction to S2                  |
-| `story.ch2.roof.ringTheBell` | Captain Barnacle | Leave it there. The tide will fetch it down when it's in a better mood. | new  | the boat floats on the last evening |
+| `story.ch2.roof.ringTheBell` | Captain Barnacle | Leave it there. The tide will bring it down when it's in a better mood. | new  | the boat floats on the last evening |
 
 ### After stage T3 · the slide
 
@@ -320,7 +320,7 @@ The boat, Tidefin at the oars, one hand out to you. Glacelle on the sand, Tidelo
 | `story.why.c2.s2` | card | Two Echoes in Captain Barnacle's boat, on a roof. Clear them off. | new  |                                   |
 | `story.why.c2.t3` | card | Echoes are riding the tide in. Everything's faster.               | new  |                                   |
 | `story.why.c2.t4` | card | The winner slides first. Glacelle wants to slide first.           | new  |                                   |
-| `story.why.c2.s1` | card | Mossloth is late for a tussle. Very late. Help it turn up.        | new  |                                   |
+| `story.why.c2.s1` | card | Mossloth is late for a tussle. Very late. Help it show up.        | new  |                                   |
 | `story.why.c2.t5` | card | Tidefin's stuck. Pop the bubbles aimed at it.                     | new  |                                   |
 | `story.why.c2.t8` | card | The king wants everybody out. Go and ask why.                     | new  | the old line gave away the ending |
 

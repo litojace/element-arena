@@ -41,10 +41,10 @@ The seven small lights, two lit.
 
 The boat between the two shores: the sea behind it, dark gardens in front.
 
-| Key                      | Who     | English                                                            | Mark     | Why                         |
-| ------------------------ | ------- | ------------------------------------------------------------------ | -------- | --------------------------- |
-| `story.ch3.previously`   | caption | Last time: the tide came home. An old note said: ask the gardener. | reworded | the note is why we are here |
-| `story.ch3.before.rowed` | caption | We rowed to the gardens. And the gardens went dark.                | new      |                             |
+| Key                      | Who     | English                                                                        | Mark     | Why                                            |
+| ------------------------ | ------- | ------------------------------------------------------------------------------ | -------- | ---------------------------------------------- |
+| `story.ch3.previously`   | caption | Last time: the tide came home. An old note said a gardener once fixed the Hum. | reworded | why we want a gardener                         |
+| `story.ch3.before.rowed` | caption | The gardens across the water went dark. You rowed over to find the gardener.   | new      | the dark first, then the boat, as in chapter 2 |
 
 ### Opening · the jetty
 
@@ -100,15 +100,15 @@ Duskveil, still dizzy, points up at a row of grinning cats on a wall.
 
 1: black, but for one small circle of lantern light, with you, Duskveil and Shadopus squeezed into it. 2: the light finds a hedge clipped like a cat, and under it Bramble, a hedgehog with leaves in its quills and shears on its belly, asleep. 3: Bramble awake, proud, a paw on the hedge cat.
 
-| Key                              | Who      | English                                                            | Mark   | Why                                                        |
-| -------------------------------- | -------- | ------------------------------------------------------------------ | ------ | ---------------------------------------------------------- |
-| `story.ch3.gardener.stay`        | Duskveil | Phew. I'm me again. Stay in my light. Everybody gets lost in here. | new    | the reaction to T2                                         |
-| `story.ch3.gardener.evenTheMaze` | Shadopus | Even the maze.                                                     | new    |                                                            |
-| `story.ch3.gardener.ask`         | Shadopus | Excuse me. Are you the gardener? Did you fix the Hum, long ago?    | new    |                                                            |
-| `story.ch3.gardener.hedges`      | Bramble  | I'm A gardener! I do hedges. Mostly cats.                          | new    |                                                            |
-| `story.ch3.gardener.wheelbarrow` | Bramble  | Fix the Hum? I can't fix a wheelbarrow. You want the old one.      | new    |                                                            |
-| `story.ch3.gardener.forgets`     | Bramble  | It plants things, then forgets where.                              | new +L | "I've never met it awake" is out: it gives the answer away |
-| `story.ch3.gardener.favorite`    | Bramble  | I made these cats for Inkpurr. It can't tell its favorite anymore. | new    |                                                            |
+| Key                              | Who      | English                                                                     | Mark   | Why                                                        |
+| -------------------------------- | -------- | --------------------------------------------------------------------------- | ------ | ---------------------------------------------------------- |
+| `story.ch3.gardener.stay`        | Duskveil | Phew. I'm me again. Stay in my light. Everybody gets lost in here.          | new    | the reaction to T2                                         |
+| `story.ch3.gardener.evenTheMaze` | Shadopus | Even the maze.                                                              | new    |                                                            |
+| `story.ch3.gardener.ask`         | Shadopus | Excuse me. Are you the gardener? Did you fix the Hum, long ago?             | new    |                                                            |
+| `story.ch3.gardener.hedges`      | Bramble  | I'm A gardener! I do hedges. Mostly cats.                                   | new    |                                                            |
+| `story.ch3.gardener.wheelbarrow` | Bramble  | Fix the Hum? I can't fix a wheelbarrow. You want the old one.               | new    |                                                            |
+| `story.ch3.gardener.forgets`     | Bramble  | It plants things, then forgets where.                                       | new +L | "I've never met it awake" is out: it gives the answer away |
+| `story.ch3.gardener.favorite`    | Bramble  | I made these cats for Inkpurr. It can't tell which is its favorite anymore. | new    |                                                            |
 
 ### After stage T2 · Smudged
 
@@ -161,9 +161,9 @@ The teahouse window. Behind the glass, T5's two Echoes (Shadopus and Duskveil) a
 
 ### After stage T5 · one hint
 
-| Key                       | Who     | English                                                              | Mark | Why                                   |
-| ------------------------- | ------- | -------------------------------------------------------------------- | ---- | ------------------------------------- |
-| `story.ch3.teahouse.hint` | Mystowl | Lovely and quiet. So, one hint: bring a light. See who has a shadow. | new  | the reaction to T5, and how to win T8 |
+| Key                       | Who     | English                                                            | Mark | Why                                   |
+| ------------------------- | ------- | ------------------------------------------------------------------ | ---- | ------------------------------------- |
+| `story.ch3.teahouse.hint` | Mystowl | Nice and quiet. So, one hint: bring a light. See who has a shadow. | new  | the reaction to T5, and how to win T8 |
 
 ### Before side stage S2 · Left Behind
 

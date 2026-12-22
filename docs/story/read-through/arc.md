@@ -53,7 +53,7 @@ last three sentences only if they read the script.
 
 ### A1. What happens if it stops (chapter 4, inside P4-11)
 
-Just before Wombolder's "So it's not any of the Keepers.":
+A page of its own, right after Wombolder's "So it isn't any of the Keepers." and before "So we find it.":
 
 | Who       | English                                             | Tiếng Việt                            |
 | --------- | --------------------------------------------------- | ------------------------------------- |
@@ -97,9 +97,9 @@ everything.**
 | Chapter | Page one, then                                                                          | Page two: last time                                                                                                                                                                                         |
 | ------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2       | It's gone wrong. One Keeper is back in tune. Six to go.                                 | Last time: a mountain sat down. Then a royal order came up the well. / You followed the salt water to find out who sent it.                                                                                 |
-| 3       | It's gone wrong. Two are back in tune. Five to go.                                      | Last time: the tide came home. An old note said: ask the gardener. / We rowed to the gardens. And the gardens went dark.                                                                                    |
+| 3       | It's gone wrong. Two are back in tune. Five to go.                                      | Last time: the tide came home. An old note said a gardener once fixed the Hum. / The gardens across the water went dark. You rowed over to find the gardener.                                               |
 | 4       | It's gone wrong. Three are back in tune. It isn't helping much.                         | Last time: the lanterns came back on. Then everyone dozed off. / And Mystowl saw something in its tea. It won't say what.                                                                                   |
-| 5       | Four are back in tune. / But somewhere, a wrong note is hiding. We're going to find it. | Last time: Snoozaku woke up. And at home, the fountain skipped a beat.                                                                                                                                      |
+| 5       | Four are back in tune. / But somewhere, a wrong note is hiding. We're going to find it. | Last time: Snoozaku woke up. And at the Plaza, the fountain skipped a beat.                                                                                                                                 |
 | 6       | Five are back in tune. / Somewhere, a wrong note is hiding. Everyone is hunting it.     | Last time: the wrong note hid from Prismell's light. Who saw where it went? / Prismell said to ask the one who sees everything from up there. / Also, you met an Echo with your face. It popped. It's fine. |
 | 7       | Six are back in tune. / Somewhere, a wrong note is hiding. Everyone is hunting it.      | Last time: Lumiwick told you, and only you, where it hides. / Then, to the north, the sky picked a fight.                                                                                                   |
 | finale  | All seven are in tune. / And it still sounds wrong.                                     | Last time: something answered. The wrong note is right where you started. / On the way back, we picked up everybody.                                                                                        |
