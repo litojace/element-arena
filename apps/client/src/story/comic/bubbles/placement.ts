@@ -167,6 +167,12 @@ function aloneCost(
   return cost;
 }
 
+/** Whether the lower of two bubbles has its name between them. */
+function nameBetween(body: Oval, speech: Speech, other: Oval, said: Speech) {
+  const [upper, named] = body.y > other.y ? [other, speech] : [body, said];
+  return named.named && Math.abs(body.x - other.x) < upper.a + named.name / 2;
+}
+
 /** What standing among the ones before it costs a body. */
 function amongCost(body: Oval, speech: Speech, start: Start, all: Speech[]) {
   const { unit } = speech;
@@ -178,7 +184,7 @@ function amongCost(body: Oval, speech: Speech, start: Start, all: Speech[]) {
         apart(body, other) / unit -
         reachOf(speech) -
         reachOf(all[i]) -
-        (speech.named ? NAME_ROOM * 0.7 : 0);
+        (nameBetween(body, speech, other, all[i]) ? NAME_ROOM * 0.7 : 0);
       if (clear < BETWEEN) cost += (BETWEEN - clear) * 12;
     }
     // Read across, then down: the next is to the right at about the same
