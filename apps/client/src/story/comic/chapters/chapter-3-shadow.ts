@@ -107,7 +107,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            from: { x: 16, y: -5, zoom: 1.3 },
+            from: { x: 14, y: -5, zoom: 1.3 },
             to: { x: 12, y: -6, zoom: 1.37 },
             ms: 5000,
           },
