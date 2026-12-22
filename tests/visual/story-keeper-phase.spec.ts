@@ -735,10 +735,11 @@ for (const lang of ["es", "vi"] as const)
           const { raid } = (window as any).__keeper.arena;
           raid.story.rescue.king.y = 215;
           for (const [i, q] of raid.prisons.entries())
-            Object.assign(q, { x: 480 + 640 * i, y: 265 });
+            Object.assign(q, { x: 540 + 520 * i, y: 330 });
         });
         await run(page, 0.2, at);
-        await page.waitForTimeout(700);
+        // The camera eases there.
+        await page.waitForTimeout(1200);
         expect(await rescueUnderHud(page)).toEqual({
           pipsClear: true,
           plates: 0,
@@ -755,6 +756,7 @@ for (const lang of ["es", "vi"] as const)
         const r = await reads(page);
         expect(r.cue).toContain(RESCUE[lang].king);
         expect(r.cueCut).toBe(false);
+        expect((await rescueUnderHud(page)).plates).toBe(0);
         await expectMarksWhole(page, name("king"));
         await expectNoFontFallback(page, name("king"), { root: "#raid-hud" });
         await snap(page, info, name("king"));

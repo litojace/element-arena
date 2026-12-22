@@ -150,6 +150,7 @@ import {
   raidThreatsNear,
   underControls,
 } from "../raid-camera";
+import { keeperHeadroom } from "../story/keeper-phase";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -1941,7 +1942,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 vy: (follow ?? me)?.vy ?? 0,
               }
             : undefined,
-          raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
+          raidBoss && {
+            ...(this.positions.get(raidBoss.id) ?? raidBoss),
+            headroom: keeperHeadroom(state.raid),
+          },
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
           reducedMotion,

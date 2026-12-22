@@ -4,8 +4,8 @@
  * it: packages/shared/src/story/nobody-leaves.ts). At 5% health the sea
  * goes out and Tidelotl is left on the mosaic, flopping. It panics: it
  * seals both allies in Bubble Prisons and then itself, in one twice the
- * size, and all three drift north to the reef line while it fires volleys
- * from inside. You pop your friends out as the raid taught (three hits),
+ * size, which drifts north to the reef line while it fires volleys from
+ * inside; the friends' roll to either side of its way. You pop your friends out as the raid taught (three hits),
  * then the king the same way: three of its nine pips are yours alone to
  * light, so the allies can't finish it without you.
  *
@@ -110,10 +110,14 @@ function rescue(
   /** It panics: a bubble for each ally, one that misses you, then its own. */
   let nextSeal: number | undefined;
   const toSeal = raiders.filter((id) => id !== playerId);
+  let spotOf = friendSpots([]);
   const sealEveryone: Beat = (ctx, dt) => {
     const { arena, boss } = ctx;
     if (!boss) return false;
-    nextSeal ??= arena.time + N.flop;
+    if (nextSeal === undefined) {
+      nextSeal = arena.time + N.flop;
+      spotOf = friendSpots(toSeal.map((id) => fighter(ctx, id)));
+    }
     ctx.land();
     driftFriends(ctx, dt);
     if (arena.time < nextSeal) return false;
@@ -205,7 +209,7 @@ function rescue(
   const beats = [comeHome, sealEveryone, drift, comeBack];
   let beat = 0;
 
-  /** The friends' bubbles drift too, and wait short of the line; three hits pop one. */
+  /** The friends' bubbles roll to their spots and wait there; three hits pop one. */
   function driftFriends(ctx: GoContext, dt: number) {
     const { arena } = ctx;
     const lagoon = lagoonOf(ctx);
@@ -215,8 +219,7 @@ function rescue(
         lagoon.freeFromPrison(prison.playerId, false);
         continue;
       }
-      const left = N.friendsY - prison.y;
-      prison.y += Math.sign(left) * Math.min(Math.abs(left), speed * dt);
+      moveTo(prison, spotOf(p), N.friends.roll * dt);
       p.x = prison.x;
       p.y = prison.y;
       for (const pop of lagoon.popsOn(
@@ -284,16 +287,33 @@ const nearest = <T extends Point>(from: Point, all: readonly T[]) =>
       Math.hypot(b.x - from.x, b.y - from.y),
   )[0];
 
-/** Move the boss `step` px toward a spot: true once it is there. */
-function stepTo(boss: Fighter, to: Point, step: number) {
-  const left = Math.hypot(to.x - boss.x, to.y - boss.y);
-  if (left > 1) {
-    const d = normalize(to.x - boss.x, to.y - boss.y);
-    boss.x += d.x * Math.min(left, step);
-    boss.y += d.y * Math.min(left, step);
-    boss.angle = Math.atan2(d.y, d.x);
+/** One step toward `to`: true once it is there. */
+function moveTo(at: Point, to: Point, step: number) {
+  const left = Math.hypot(to.x - at.x, to.y - at.y);
+  if (left > 0) {
+    const go = Math.min(left, step) / left;
+    at.x += (to.x - at.x) * go;
+    at.y += (to.y - at.y) * go;
   }
   return left <= step;
+}
+
+/** Move the boss `step` px toward a spot: true once it is there. */
+function stepTo(boss: Fighter, to: Point, step: number) {
+  if (Math.hypot(to.x - boss.x, to.y - boss.y) > 1)
+    boss.angle = Math.atan2(to.y - boss.y, to.x - boss.x);
+  return moveTo(boss, to, step);
+}
+
+/** Each friend's own spot to wait at, left to right as they stand, so none crosses the king. */
+function friendSpots(friends: readonly (Fighter | undefined)[]) {
+  const spots = new Map(
+    friends
+      .filter((p) => !!p)
+      .sort((a, b) => a.x - b.x)
+      .map((p, i) => [p.id, N.friends.spots[i]]),
+  );
+  return ({ id, x, y }: Fighter): Point => spots.get(id) ?? { x, y };
 }
 
 /** The panic volley's last bubble: thrown at you, and wide. */

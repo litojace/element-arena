@@ -69,6 +69,10 @@ export function keeperCue(state: Snapshot, myId: string): string | undefined {
   return recentStoryLine(raid.message, state.time) ?? cue(state, myId) ?? "";
 }
 
+/** What the phase draws over the Keeper for players to read (px over its feet). */
+export const keeperHeadroom = (raid: RaidState) =>
+  viewOf(raid)?.headroom?.(raid) ?? 0;
+
 /** Where the answer arrow points during the phase, or none. */
 export const keeperAnswer = (
   raid: RaidState,

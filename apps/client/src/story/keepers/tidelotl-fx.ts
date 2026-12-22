@@ -22,7 +22,7 @@ import {
   popBubble,
   soapBubble,
   type Pop,
-} from "../../battle/tide-bubbles-art";
+} from "../../world-art/tide-bubbles";
 
 const { king: KING } = NOBODY_LEAVES;
 type King = NonNullable<NobodyLeavesState["king"]>;

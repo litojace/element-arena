@@ -11,16 +11,26 @@ import {
   tidelotlPose,
   type LotlCue,
 } from "../../apps/client/src/boss-tidelotl";
-import { keeperAnswer } from "../../apps/client/src/story/keeper-phase";
-import { pipOrder } from "../../apps/client/src/story/keepers/tidelotl-fx";
 import {
+  keeperAnswer,
+  keeperHeadroom,
+} from "../../apps/client/src/story/keeper-phase";
+import {
+  KING_BUBBLE,
+  pipOrder,
+} from "../../apps/client/src/story/keepers/tidelotl-fx";
+import {
+  KING_HEADROOM,
   RESCUE_ARROW_AFTER,
   toPop,
 } from "../../apps/client/src/story/keepers/tidelotl";
 import { resetStoryLines } from "../../apps/client/src/story/story-lines";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
-import type { NobodyLeavesState } from "../../packages/shared/src/story/nobody-leaves";
+import {
+  NOBODY_LEAVES,
+  type NobodyLeavesState,
+} from "../../packages/shared/src/story/nobody-leaves";
 
 /** A Tidelotl raid with the phase's state laid on it. */
 function phase(tries = 0, king: NobodyLeavesState["king"] | null = null) {
@@ -103,6 +113,26 @@ describe("the king's pips", () => {
   it("stand yours in the middle", () => {
     expect(pipOrder(["me", "a", "b"], "me")).toEqual(["a", "me", "b"]);
     expect(pipOrder(["a", "b"], "me")).toEqual(["a", "b"]);
+  });
+
+  it("fit in the room the camera keeps for them", () => {
+    const { lift, pips } = KING_BUBBLE;
+    const reach = lift + NOBODY_LEAVES.king.radius + pips.out + pips.r;
+    expect(KING_HEADROOM).toBeGreaterThan(reach);
+    expect(KING_HEADROOM).toBeLessThan(reach + 20);
+  });
+
+  it("stay in view with the foam line, from the ebb until the king is out", () => {
+    const { a } = phase();
+    const rescue = a.raid.story!.rescue!;
+    const topAt = (y: number) => y - keeperHeadroom(a.raid);
+    expect(topAt(420)).toBeLessThan(NOBODY_LEAVES.reefY);
+    rescue.king!.y = 210;
+    expect(topAt(210)).toBe(210 - KING_HEADROOM);
+    rescue.king = undefined;
+    expect(topAt(NOBODY_LEAVES.mosaic.y)).toBeLessThan(NOBODY_LEAVES.reefY);
+    rescue.islandAt = a.time;
+    expect(keeperHeadroom(a.raid)).toBe(0);
   });
 });
 
