@@ -36,7 +36,7 @@ export const TERRADON_SOUNDS: ChampionSounds = {
       cast: { clips: ["tuck-clunk"], db: LEVEL.skill },
       bed: {
         clip: "tuck-snore",
-        db: LEVEL.bed + 3,
+        db: LEVEL.bed + 1,
         while: "shell",
         rise: 0.15,
         fall: 0.06,
@@ -48,10 +48,10 @@ export const TERRADON_SOUNDS: ChampionSounds = {
     },
     // The ground cracks; it grumbles; a thud for each shock; pebbles settle.
     aftershock: {
-      cast: { clips: ["quake-crack"], db: LEVEL.skill },
+      cast: { clips: ["quake-crack"], db: LEVEL.skill + 1 },
       bed: {
         clip: "quake-grumble",
-        db: LEVEL.bed + 1,
+        db: LEVEL.bed - 1,
         while: "zone",
         rise: 0.3,
         fall: 0.15,

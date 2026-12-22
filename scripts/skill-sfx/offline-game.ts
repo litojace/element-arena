@@ -6,6 +6,7 @@ import type {
   ClipVoice,
 } from "../../apps/client/src/skill-audio/skill-audio";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
+import { isHeldBy } from "../../apps/client/src/skill-audio/held";
 
 /**
  * The game's own sound of a dumped round, played by the real AudioManager
@@ -154,7 +155,10 @@ const yoursAlone = (s: Snapshot): Snapshot => ({
       ...p,
       ...nothing,
       ...still,
-      statuses: statuses.filter((held) => held.kind !== "brace"),
+      burrow: undefined,
+      cyclone: undefined,
+      // (What only their skills give them: held.ts reads beds off these.)
+      statuses: statuses.filter((held) => !isHeldBy(held.kind)),
     };
   }),
 });

@@ -6,6 +6,7 @@
 import {
   CHARACTERS,
   RULES,
+  type Ability,
   type WireSnapshot,
 } from "../../packages/shared/src/index";
 import { kitOf } from "../../apps/client/src/skill-audio/skill-audio";
@@ -37,21 +38,34 @@ interface Stretch {
   /** The first snapshot without it. */
   to: number;
 }
+/** The statuses a skill leaves on its caster, and which skill leaves each. */
+const WORN = {
+  brace: (a) => a.kind === "taunt",
+  stealth: (a) => a.kind === "veil",
+  counter: (a) => a.kind === "counter",
+  shield: (a) => a.kind === "barrier",
+  empower: (a) => a.kind === "buff" && !a.status,
+  shell: (a) => a.kind === "rest",
+  giant: (a) => !!a.giant,
+} satisfies Record<string, (a: Ability) => boolean>;
 /** Which of your slots holds what in the snapshot (as the server set it). */
 function heldSlots(snapshot: WireSnapshot): Partial<Record<string, number>> {
   const me = snapshot.players.find((p) => p.id === "me")!;
-  const kinds = CHARACTERS[me.character].skills.map((a) => a.kind);
+  const { skills } = CHARACTERS[me.character];
+  const kinds = skills.map((a) => a.kind);
   const clamped = snapshot.players.some((p) =>
     p.statuses.some((s) => s.kind === "clamp" && s.by === "me"),
   );
-  const wearing = (kind: string) =>
-    me.hp > 0 && me.statuses.some((s) => s.kind === kind);
+  const worn = Object.entries(WORN)
+    .filter(
+      ([kind]) =>
+        me.hp > 0 && me.statuses.some((s) => s.kind === kind && !s.by),
+    )
+    .map(([kind, leaves]) => [kind, skills.findIndex(leaves)]);
   const thrown = snapshot.projectiles.some(
     (p) =>
       p.owner === "me" &&
-      CHARACTERS[me.character].skills.some(
-        (a) => a.boomerang && a.id === p.abilityId,
-      ),
+      skills.some((a) => a.boomerang && a.id === p.abilityId),
   );
   return {
     breath: me.channel?.skill,
@@ -59,11 +73,10 @@ function heldSlots(snapshot: WireSnapshot): Partial<Record<string, number>> {
     double: me.clone ? kinds.indexOf("clone") : undefined,
     clamp: clamped ? kinds.indexOf("clamp") : undefined,
     grab: me.grab?.skill,
-    brace: wearing("brace") ? kinds.indexOf("taunt") : undefined,
-    stealth: wearing("stealth") ? kinds.indexOf("veil") : undefined,
-    boomerang: thrown
-      ? CHARACTERS[me.character].skills.findIndex((a) => a.boomerang)
-      : undefined,
+    burrow: me.burrow?.slot,
+    cyclone: me.burrow ? undefined : me.cyclone?.slot,
+    ...Object.fromEntries(worn),
+    boomerang: thrown ? skills.findIndex((a) => a.boomerang) : undefined,
   };
 }
 /** When each of your skills with a bed was there, in the snapshots. */

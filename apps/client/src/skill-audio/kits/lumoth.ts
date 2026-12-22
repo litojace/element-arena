@@ -24,7 +24,7 @@ export const LUMOTH_SOUNDS: ChampionSounds = {
       cast: { clips: ["kindle-light"], db: LEVEL.skill },
       bed: {
         clip: "kindle-flutter",
-        db: LEVEL.bed,
+        db: LEVEL.bed - 3,
         while: "empower",
         rise: 0.4,
         fall: 0.2,

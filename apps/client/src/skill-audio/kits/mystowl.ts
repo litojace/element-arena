@@ -25,7 +25,7 @@ export const MYSTOWL_SOUNDS: ChampionSounds = {
       cast: { clips: ["cloak-fold"], db: LEVEL.skill },
       bed: {
         clip: "cloak-hum",
-        db: LEVEL.bed,
+        db: LEVEL.bed - 2,
         while: "shield",
         rise: 0.3,
         fall: 0.12,

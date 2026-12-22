@@ -60,18 +60,21 @@ Owner, 22 Dec: every skill's sound should fit it, "including how long the
 skill lasts and how many times it fires in one use". What each skill does,
 from the simulation: [skill-timing.md](skill-timing.md). Voltkit, Pyranda
 and Mossloth have the new sounds (the owner approved them on 22 Dec);
-Cindrake, Tidefin, Coilemur and Glacelle, then Sunbara, Astrabun, Wombolder
-and Shadopus have theirs for the owner to hear; the other 7 keep the
-synthesized casts above until then.
+so did Cindrake, Tidefin, Coilemur and Glacelle. Sunbara, Astrabun,
+Wombolder and Shadopus; Auralynx, Lumoth, Mystowl and Terradon; Duskveil,
+Halcyra and Pangrove have theirs for the owner to hear.
 
 A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
 
 - **wind-up**: the press of a skill that charges first;
 - **cast**: the press, or the end of the wind-up;
 - **shots**: one sound for each landing, bolt, pulse, hit, growth, turn or
-  burst; a chain's strikes (Mochi Pound) are its cast's takes, in order;
+  burst, each blow a guard takes, each wall a shell bounces off, each wisp a
+  lantern shoots; a chain's strikes (Mochi Pound) are its cast's takes, in
+  order;
 - **bed**: a loop held for as long as the field, glide, rush, breath, link,
-  double, clamp, grab, brace, boomerang or hiding lasts;
+  double, clamp, grab, brace, boomerang, hiding, guard, shield, light, shell,
+  mountain, tunnel or ring of blades lasts;
 - **end**: as it ends by itself, not when it is cut short (a link that
   snaps and a double shot down do close: that is something happening).
 
@@ -125,14 +128,23 @@ lower (`WATCHING_BEDS`), so their hits stand out.
 
 **Whose sounds are decoded** (`battle/scene-draw.ts`, `soundedChampions`):
 the champions whose art the battle draws, so a Spire climb has its Echoes'
-before the fight (11 champions a zone, plus the raiders'). A sheet is about
-2 MB decoded: a duel or 2v2 holds up to four, a climb about 11 to 15, some
-20 to 30 MB.
+before the fight (11 champions a zone, plus the raiders'). Each sheet is
+mono, decoded at 32 kHz as the songs are, held once however many fight with
+it, and let go before the next match's are fetched if that match doesn't
+need it. All 18 are 2.3 MB to download and 30.3 MB decoded, so:
+
+| In memory at most                                           | Decoded         |
+| ----------------------------------------------------------- | --------------- |
+| Four different champions, on average                        | 6.7 MB          |
+| The four heaviest (Pyranda, Voltkit, Glacelle, Terradon)    | 9.6 MB          |
+| A Spire zone's Echoes (11 champions), lightest and heaviest | 16.0 to 21.9 MB |
+| The heaviest zone, with four raiders of four others         | 28.1 MB         |
 
 The server and the snapshots are unchanged: everything needed was already
 sent. A bed starts only from the server's state, so a refused cast leaves
-none running. A champion without a sheet, or whose sheet isn't decoded,
-plays its synthesized cast.
+none running. A champion whose sheet couldn't be had plays its synthesized
+casts. A Spire blessing's ward is the same status as Wing Cloak's shield; it
+names who gave it, so no Mystowl hums for it.
 
 **Changing one:** edit `scripts/sounds/skill_sheets/<champion>.py`, then
 `python3 scripts/sounds/bake-skills.py <downloads> [--listen <folder>]
