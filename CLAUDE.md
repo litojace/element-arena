@@ -273,7 +273,8 @@ them box by box:
   cho text với icon chủ yếu thôi"). A word or icon takes a color where it
   tells the player something (a state, a rarity, an element, a rank,
   coins, XP, a mode), from the tokens; words that are only read stay cream
-  or ink. When in doubt, leave it plain. This replaces one rule only, the
+  or ink. When in doubt, leave it plain; the Lobby's six menu icons stay
+  cream (owner, 22 Dec). This replaces one rule only, the
   5 Dec "Colour, never one colour", which asked for a lively color on
   every button, tile and card of a set and a colorful backdrop: add no new
   colored bands, fields, rays or tiles behind icons. What has a color
