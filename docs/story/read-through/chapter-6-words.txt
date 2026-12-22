@@ -1,0 +1,1313 @@
+# Chapter 6's words, one block a line. words.py turns this into the tables.
+# "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== Before stage T1 · Come Down · the road in, and up
+= story.ch6.title | title
+en: Come Down
+vi: Xuống Đây Đi
+es: Ven, baja
+zh: 下来吧
+ja: おりておいで
+ko: 내려와요
+= story.ch6.opening.place | caption
+en: Candlewax Peaks. Every hearth is cold. Something up there is laughing.
+vi: Núi Sáp Nến. Bếp nhà nào cũng lạnh. Có ai đó đang cười ở tít trên cao.
+es: Picos de Cera. No hay un solo fogón caliente. Algo se ríe allá arriba.
+zh: 烛蜡峰。家家户户的炉子都是冷的。上面有什么在笑。
+ja: ろうそく峰。どの家の炉も冷たい。空の上で、何かが笑っている。
+ko: 촛농 봉우리. 집집마다 화덕이 식었어요. 저 위에서 뭔가가 웃고 있어요.
+== Before stage T1 · Come Down · Why you are here, in one line: small, under the small light
+= +story.ch6.opening.oneQuestion | caption
+en: You came to ask it one question: where is the wrong note?
+vi: Bạn tới đây để hỏi đúng một câu: nốt sai đang ở đâu?
+es: Viniste con una sola pregunta: ¿dónde está la nota equivocada?
+zh: 你来，是要问它一个问题：错音在哪里？
+ja: 聞きたいことは、ひとつだけ。まちがった音は、どこにいる？
+ko: 물어볼 건 딱 하나예요. 틀린 음은 어디 있을까요?
+== Before stage T1 · Come Down · the soup kitchen
+= quips.cindrake.tea | Cindrake
+en: Need your tea reheated? I got you.
+vi: Trà nguội hả? Đưa đây mình hâm cho.
+es: ¿Tu té se enfrió? Yo lo caliento.
+zh: 茶凉了？给我，帮你热一下。
+ja: お茶さめた？温め直してあげる。
+ko: 차 식었어요? 제가 데워 줄게요.
+= story.ch6.opening.gazpacho | Auntie Ladle
+en: The soup's cold too, dear. I'm calling it gazpacho.
+vi: Súp cũng nguội ngắt rồi con. Nên dì gọi nó là món súp lạnh.
+es: La sopa también se enfrió, corazón. Yo le digo gazpacho.
+zh: 汤也凉了，孩子。我就管它叫西班牙冷汤。
+ja: スープも冷めちゃってね。冷製スープってことにしてるの。
+ko: 수프도 식었지 뭐예요. 그래서 냉수프라고 부르고 있어요.
+== Before stage T1 · Come Down · Auntie Ladle has heard of you; a hungry guest counts for more
+= +story.ch6.opening.keeperPerson | Auntie Ladle
+en: You're that Keeper person. You look hungry.
+vi: Con là người hay giúp mấy Thú Giữ Nốt phải không? Nhìn con đói quá.
+es: Tú eres quien anda ayudando a los Guardianes. Tienes cara de hambre.
+zh: 你就是那个到处帮守音兽的孩子吧？看你饿的。
+ja: あなたね、キーパーを助けて回ってるって子は。おなかすいた顔してる。
+ko: 키퍼들을 도와주고 다닌다는 그분이죠? 배고파 보이네요.
+== Before stage T1 · Come Down · up between the chimneys
+= story.ch6.opening.youCant | Lumiwick
+en: HAH! Come up and get me! Oh wait. You can't!
+vi: HA! Lên đây mà bắt ta nè! À quên. Mấy đứa đâu có lên được!
+es: ¡JA! ¡Suban a atraparme! Ay, cierto. ¡No pueden!
+zh: 哈！上来抓我呀！哎呀，忘了。你们上不来！
+ja: ハッ！ここまでおいで！あ、そっか。来られないんだった！
+ko: 하! 올라와서 잡아 봐요! 아 참. 못 올라오죠!
+== Before stage T1 · Come Down · then down, to the doorstep under it
+= story.ch6.opening.seesAll | Auntie Ladle
+en: That's Lumiwick, dear. Our Keeper. It sees the whole world from up there.
+vi: Lumiwick đó con, Thú Giữ Nốt ở đây. Từ trên đó, nó nhìn thấy cả thế giới.
+es: Es Lumiwick, corazón. Nuestro Guardián. Desde allá arriba ve el mundo entero.
+zh: 那是天灯Lumiwick，我们的守音兽。它在上面能看见整个世界。
+ja: あれがLumiwick、うちのキーパーよ。あそこから世界じゅうが見えるの。
+ko: 저건 Lumiwick, 우리 키퍼예요. 저 위에서 온 세상을 다 봐요.
+= story.ch6.opening.stillUp | Auntie Ladle
+en: It went up the night the Hum slipped out of tune. It's still up.
+vi: Đêm Tiếng Ngân bị lệch, nó bay lên đó. Tới giờ vẫn chưa xuống.
+es: Subió la noche en que el Son se desafinó. Y ahí sigue.
+zh: 共鸣跑调的那天晚上，它飞了上去。到现在还没下来。
+ja: 「ひびき」がずれた夜に上がって、それっきり下りてこないの。
+ko: 울림이 어긋난 밤에 올라갔어요. 아직도 안 내려왔고요.
+== Before stage T1 · Come Down · Closer, by a cold hearth: what it did to the village
+= +story.ch6.opening.notOneFire | Auntie Ladle
+en: And not one fire in the village has stayed lit since.
+vi: Cũng từ đêm đó, trong làng không bếp nào giữ được lửa.
+es: Y desde entonces, en el pueblo no hay fuego que dure encendido.
+zh: 从那以后，村里的火点一次，灭一次。
+ja: それからは、村のどこで火をおこしても、すぐ消えちゃうのよ。
+ko: 그날 이후로 마을에서는 불을 피워도 금세 꺼져 버려요.
+= +story.ch6.opening.getInLine | Cindrake
+en: You've got a question for it? Get in line. I've got a list.
+vi: Bạn có chuyện muốn hỏi hả? Xếp hàng đi. Mình có cả một danh sách đây.
+es: ¿Quieres preguntarle algo? Haz fila. Yo traigo una lista.
+zh: 你有问题要问它？排队吧。我这儿有一整张单子呢。
+ja: 聞きたいこと？なら並んで。オレなんか、山ほどあるんだ。
+ko: 물어볼 게 있어요? 줄 서요. 저는 따질 게 한가득이거든요.
+== Before stage T1 · Come Down · The foot of the climb, under its old wax. "I'm going to fight the sky." lands first; the last bubble waits a beat
+= +story.ch6.opening.waxedShut | Auntie Ladle
+en: The only road up is waxed shut. It won't melt while the hearths are cold.
+vi: Đường lên núi bị sáp bịt kín rồi. Bếp còn lạnh thì sáp chưa chảy đâu.
+es: La cera tapó el único camino. No se derrite si los fogones están fríos.
+zh: 上山就一条路，被蜡封死了。炉子不热，蜡就化不开。
+ja: 上への道はひとつだけ。それがろうでふさがってて。炉が冷たいと溶けないの。
+ko: 올라가는 길은 하나뿐인데 촛농에 막혔어요. 화덕이 식어 있으면 안 녹아요.
+= story.ch6.opening.fightTheSky | Cindrake
+en: I'm going to fight the sky.
+vi: Mình sẽ đánh nhau với bầu trời.
+es: Me voy a pelear con el cielo.
+zh: 我要跟天空打一架。
+ja: 空とけんかしてくる。
+ko: 저 하늘이랑 한판 붙을 거예요.
+= +story.ch6.opening.bravestTail | Cindrake
+en: But first, come meet the bravest tail in town.
+vi: Nhưng trước hết, tới gặp cái đuôi gan dạ nhất làng đã.
+es: Pero antes, ven a conocer a la cola más valiente del pueblo.
+zh: 不过先来认识一下，全村最勇敢的尾巴。
+ja: でもその前に、村でいちばん勇気のあるしっぽを紹介するよ。
+ko: 그 전에, 마을에서 제일 용감한 꼬리부터 소개할게요.
+== Before stage T1 · Come Down · a tail in the woodpile
+= +story.ch6.opening.comingWithUs | Cindrake
+en: That's Pyranda. It's coming with us. It just doesn't know yet.
+vi: Pyranda đó. Bạn ấy sẽ đi cùng tụi mình. Chỉ là bạn ấy chưa biết thôi.
+es: Es Pyranda. Va a venir con nosotros. Solo que todavía no lo sabe.
+zh: 那是Pyranda。它会跟我们一起去。只是它自己还不知道。
+ja: あれがPyranda。いっしょに来るよ。本人はまだ知らないけど。
+ko: 쟤는 Pyranda예요. 우리랑 같이 갈 거예요. 본인은 아직 모르지만요.
+= quips.pyranda.hide | Pyranda
+en: Hiding in my tail. You saw nothing.
+vi: Mình núp vào đuôi. Bạn không thấy gì hết.
+es: Me escondo en mi cola. Tú no viste nada.
+zh: 我躲进尾巴里…你什么都没看见。
+ja: しっぽに隠れとこ…何も見てないよね？
+ko: 꼬리 뒤에 숨을게요. 못 본 걸로 해요.
+== Before stage T1 · Come Down · it loves that
+= story.ch6.opening.itLovesThat | Cindrake
+en: Say hi with a tussle. That's how you hear someone's note. It loves that.
+vi: Giao lưu một trận thay lời chào đi, để nghe nốt của nhau. Bạn ấy mê lắm.
+es: Salúdense con un amistoso, así se oyen las notas. Le encanta.
+zh: 切磋一场打个招呼吧，能听见对方的音。Pyranda最喜欢了。
+ja: まずは手合わせ！相手の音が聞こえるんだ。あの子、これが大好きでさ。
+ko: 인사로 대련 한판 해요. 그래야 서로 음이 들리거든요. 쟤가 좋아해요.
+= story.ch6.opening.inAdvance | Pyranda
+en: I d-do. Sorry. Sorry in advance.
+vi: Đ-đúng vậy. Xin lỗi. Xin lỗi trước nha.
+es: S-sí. Perdón. Perdón por adelantado.
+zh: 是、是的。对不起。先说声对不起。
+ja: う、うん。ごめんね。先に謝っとくね。
+ko: 마, 맞아요. 미안해요. 미리 미안해요.
+== After stage T1 · Eleven Sorries · pushing in on Pyranda
+= story.ch6.canyon.title | title
+en: Eleven Sorries
+vi: Mười Một Lần Xin Lỗi
+es: Once perdones
+zh: 十一次对不起
+ja: 11回のごめんね
+ko: 미안해요 열한 번
+= quips.pyranda.brave | Pyranda
+en: I was brave! Did you see? Was I brave?
+vi: Nãy mình gan dữ chưa? Bạn thấy không?
+es: ¿Fui valiente? ¿Viste? ¿Sí fui valiente?
+zh: 我刚才勇敢吗？你看到了吗？
+ja: 今の、勇気あった？見てた？ね？
+ko: 방금 저 용감했죠? 봤어요? 네?
+= story.ch6.canyon.veryBrave | your reply
+en: Very brave.
+vi: Gan dạ lắm.
+es: Muy valiente.
+zh: 特别勇敢。
+ja: すごく勇気あったよ。
+ko: 엄청 용감했어요.
+= story.ch6.canyon.elevenTimes | your reply
+en: You said sorry eleven times.
+vi: Bạn xin lỗi tới mười một lần.
+es: Pediste perdón once veces.
+zh: 你说了十一次对不起。
+ja: 「ごめん」って、11回言ってたよ。
+ko: 미안하다고 열한 번 했어요.
+== After stage T1 · Eleven Sorries · Told it was brave: all tail, and once more, please
+= +story.ch6.canyon.sayItAgain | Pyranda
+en: …Can you say it again? My tail didn't hear.
+vi: …Bạn nói lại lần nữa được không? Cái đuôi mình chưa nghe thấy.
+es: …¿Me lo repites? Mi cola no alcanzó a oír.
+zh: ……能再说一遍吗？我的尾巴没听见。
+ja: …もう一回言ってくれる？しっぽが聞いてなかったって。
+ko: …한 번만 더 말해 줄래요? 제 꼬리가 못 들었대요.
+== After stage T1 · Eleven Sorries · after "You said sorry eleven times": it kept count too
+= story.ch6.canyon.twelve | Pyranda
+en: Twelve. I counted. Sorry.
+vi: Mười hai. Mình có đếm. Xin lỗi.
+es: Doce. Las conté. Perdón.
+zh: 十二次。我数了。对不起。
+ja: ごめんね。…これで12回。数えてたの。
+ko: 열두 번이요. 세어 봤어요. 미안해요.
+== After stage T1 · Eleven Sorries · Cindrake, out of the ember rain: what falls there, and from whom
+= +story.ch6.canyon.droppingEmbers | Cindrake
+en: There you are! Lumiwick's dropping embers in the canyon again. Hot ones!
+vi: Đây rồi! Lumiwick lại thả tàn lửa xuống hẻm núi. Nóng lắm đó!
+es: ¡Ahí están! Lumiwick otra vez está tirando brasas al cañón. ¡Y queman!
+zh: 你们在这儿啊！Lumiwick又往峡谷里扔火星了。可烫了！
+ja: いたいた！Lumiwickがまた谷に火の粉を落としてる。あちちっ！
+ko: 여기 있었네요! Lumiwick이 또 협곡에 불씨를 떨어뜨려요. 엄청 뜨거워요!
+= +story.ch6.canyon.butterfingers | Lumiwick
+en: OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS!
+vi: ÚI! TUỘT TAY! À QUÊN! TA LÀM GÌ CÓ TAY!
+es: ¡UPS! ¡SE ME FUE DE LAS MANOS! ¡AY, CIERTO! ¡NO TENGO MANOS!
+zh: 哎呀！手滑了！哦，不对！我没有手！
+ja: おっと！手がすべった！あ、そっか！手、ないんだった！
+ko: 앗! 손이 미끄러졌네요! 아 참! 손이 없죠!
+== After stage T1 · Eleven Sorries · and who is at play in it: two Echoes, see-through, behind
+= +story.ch6.canyon.twoEchoes | Cindrake
+en: And two Echoes are playing in it. You know, the copies our tussles leave.
+vi: Có hai Echo đang nghịch trong đó. Là thứ mà mấy trận giao lưu để lại đó.
+es: Y ahí juegan dos Ecos. Ya sabes, las copias que dejan los amistosos.
+zh: 里面还有两个回响在玩。就是切磋完会留下来的那种。
+ja: しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るやつ。
+ko: 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 애들 있잖아요.
+= +story.ch6.canyon.clearThemOut | Cindrake
+en: Help me clear them out. Then I'm yelling at the sky.
+vi: Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời.
+es: Ayúdame a sacarlos. Después le voy a gritar al cielo.
+zh: 帮我把它们赶走。然后我要冲着天空大吼。
+ja: 追い出すの、手伝って。そのあと空に文句を言ってやる。
+ko: 쫓아내는 것 좀 도와줘요. 그다음엔 하늘에 대고 소리칠 거예요.
+== After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
+= story.ch6.wall.title | title
+en: One Small Light
+vi: Một Đốm Sáng Nhỏ
+es: Una lucecita
+zh: 一盏小小的光
+ja: 小さな光、ひとつ
+ko: 작은 불빛 하나
+= +story.ch6.canyon.niceDodging | Lumiwick
+en: HAH! Nice dodging! Or was that a dance?
+vi: HA! Né giỏi đó! Hay là đang nhảy múa vậy?
+es: ¡JA! ¡Qué bien esquivan! ¿O era un baile?
+zh: 哈！躲得不错嘛！还是说，你们在跳舞？
+ja: ハッ！よけるの上手！それとも、今のはダンス？
+ko: 하! 잘 피하네요! 아니면 춤춘 거예요?
+== After stage T2 · One Small Light · pushing in a little on Pyranda
+= story.ch6.canyon.sayThat | Cindrake
+en: Come down and say that!
+vi: Có giỏi thì xuống đây mà nói!
+es: ¡Baja y dímelo aquí!
+zh: 有本事下来说！
+ja: 下りてきて言ってみなよ！
+ko: 내려와서 말해 봐요!
+= story.ch6.canyon.noThankYou | Lumiwick
+en: NO THANK YOU!
+vi: KHÔNG THÈM!
+es: ¡NO, GRACIAS!
+zh: 不了，谢谢！
+ja: えんりょしとく！
+ko: 사양할게요!
+== After stage T2 · One Small Light · and what it looks at, over their heads
+= story.ch6.canyon.rude | Cindrake
+en: Okay. Rude.
+vi: Ờ. Bất lịch sự ghê.
+es: Okey. Qué modales.
+zh: 行吧。真没礼貌。
+ja: あっそ。失礼なやつ。
+ko: 참나. 무례하네요.
+= story.ch6.canyon.pastUs | Pyranda
+en: It's not looking at us. It's looking past us.
+vi: Lumiwick đâu có nhìn tụi mình. Bạn ấy đang nhìn chỗ khác, xa hơn nhiều.
+es: No nos está mirando. Mira algo que está más lejos.
+zh: 它不是在看我们。它在看我们后面，更远的地方。
+ja: わたしたちを見てるんじゃないよ。もっと遠くを見てる。
+ko: 우리를 보는 게 아니에요. 우리 너머, 더 먼 데를 봐요.
+== After stage T2 · One Small Light · The last ember, up off the sand and into a tail: it keeps glowing
+= +story.ch6.canyon.dontBother | Cindrake
+en: Don't bother. Embers always go out before we get them home.
+vi: Khỏi nhặt. Tàn lửa lúc nào cũng tắt trước khi mang được về nhà.
+es: Déjalas. Las brasas siempre se apagan antes de llegar a casa.
+zh: 别捡了。每次还没拿到家，火星就灭了。
+ja: 拾ってもむだだよ。火の粉は、家に着く前にいつも消えちゃうから。
+ko: 소용없어요. 불씨는 집에 가져가기도 전에 늘 꺼져 버려요.
+= +story.ch6.canyon.likesMyTail | Pyranda
+en: …This one likes my tail.
+vi: …Cái này thích đuôi mình nè.
+es: …A esta le gusta mi cola.
+zh: ……这一颗喜欢我的尾巴。
+ja: …この子、わたしのしっぽが好きみたい。
+ko: …얘는 제 꼬리가 좋은가 봐요.
+== After stage T2 · One Small Light · up to keep it company
+= story.ch6.wall.company | caption
+en: That night, one small light flew up to keep it company.
+vi: Đêm đó, có một đốm sáng nhỏ bay lên làm bạn với Lumiwick.
+es: Esa noche, una lucecita subió a hacerle compañía.
+zh: 那天夜里，一点小小的光飞了上去，陪着Lumiwick。
+ja: その夜、小さな光がひとつ、Lumiwickのそばへ飛んでいった。
+ko: 그날 밤, 작은 불빛 하나가 Lumiwick 곁으로 날아올랐어요.
+== After stage T2 · One Small Light · First light: Lumoth is back down, and awake again
+= +story.ch6.wall.sunbaraStayed | Lumoth
+en: Hi again! Sunbara stayed with Prismell. No refunds.
+vi: Lại gặp nhau rồi! Sunbara ở lại với Prismell. Không đổi trả.
+es: ¡Hola otra vez! Sunbara se quedó con Prismell. Sin devolución.
+zh: 又见面啦！Sunbara留下来陪Prismell了。不退不换。
+ja: また会えたね！SunbaraはPrismellのところに残ったよ。返品不可だって。
+ko: 또 만났네요! Sunbara는 Prismell 곁에 남았어요. 반품 불가래요.
+= +story.ch6.wall.aloneInTheDark | Lumoth
+en: But somebody was up there alone in the dark. So I came.
+vi: Nhưng trên kia có ai đó một mình trong bóng tối. Nên mình tới.
+es: Pero había alguien allá arriba, a solas en la oscuridad. Así que vine.
+zh: 可是上面有个家伙，孤零零地待在黑暗里。所以我来了。
+ja: でも、暗い空の上に、ひとりぼっちの誰かがいたの。だから来たんだ。
+ko: 그런데 저 위 어둠 속에 누가 혼자 있잖아요. 그래서 왔어요.
+== After stage T2 · One Small Light · and at first light, back at its foot, up all night
+= story.ch6.wall.oneSpot | Lumoth
+en: It didn't laugh all night. It just watches one spot.
+vi: Suốt đêm bạn ấy không cười lần nào. Chỉ nhìn mãi vào một chỗ.
+es: En toda la noche no se rió. Mira siempre el mismo lugar.
+zh: 它一整晚都没笑，就一直盯着一个地方。
+ja: ひと晩じゅう、一度も笑わなかった。ずっと、ひとつの場所を見てるの。
+ko: Lumiwick은 밤새 안 웃었어요. 그냥 한 곳만 바라봤어요.
+= story.ch6.wall.hummedAtMe | Lumoth
+en: I asked what's there. It hummed at me till I left.
+vi: Mình hỏi ở đó có gì. Bạn ấy cứ ngân nga cho tới lúc mình đi về.
+es: Le pregunté qué hay ahí. Se puso a tararear hasta que me fui.
+zh: 我问那儿有什么。它就一直哼歌，哼到我走。
+ja: 何があるのって聞いたら、帰るまでずっと鼻歌でごまかされた。
+ko: 거기 뭐가 있냐고 물었더니, 제가 갈 때까지 콧노래만 불렀어요.
+== After stage T2 · One Small Light · Cindrake has caught up; somebody says what it means
+= +story.ch6.wall.itKnows | Cindrake
+en: One spot? Then it knows where the wrong note is!
+vi: Một chỗ thôi hả? Vậy là Lumiwick biết nốt sai đang ở đâu!
+es: ¿El mismo lugar? ¡Entonces sabe dónde está la nota equivocada!
+zh: 一个地方？那它肯定知道错音在哪儿！
+ja: ひとつの場所？じゃあ、まちがった音の居場所を知ってるんだ！
+ko: 한 곳만요? 그럼 틀린 음이 어디 있는지 아는 거네요!
+= +story.ch6.wall.orWorried | Pyranda
+en: Or it's worried about something.
+vi: Hoặc là bạn ấy đang lo chuyện gì đó.
+es: O algo le preocupa.
+zh: 也可能，它在担心什么。
+ja: それか、何か心配してるのかも。
+ko: 아니면 뭔가 걱정하는 걸지도요.
+== After stage T2 · One Small Light · The plan: five embers, by tail
+= +story.ch6.wall.goingUp | Cindrake
+en: Either way, we're going up. We just need a warm hearth.
+vi: Kiểu gì thì mình cũng phải lên đó. Chỉ cần một cái bếp ấm trước đã.
+es: Sea lo que sea, vamos a subir. Solo nos falta un fogón caliente.
+zh: 不管是哪样，我们都要上去。先得有一个热炉子。
+ja: どっちにしても、上に行こう。それには、あったかい炉がひとつ要る。
+ko: 어느 쪽이든 올라가야죠. 따뜻한 화덕 하나만 있으면 돼요.
+= +story.ch6.wall.takesFive | Pyranda
+en: A hearth takes five. There are more by the lava. I can c-carry them.
+vi: Một bếp cần năm tàn lửa. Gần dung nham còn nhiều. Để mình m-mang cho.
+es: Un fogón pide cinco brasas. Hay más junto a la lava. Yo las l-llevo.
+zh: 一个炉子要五颗火星。熔岩那边还有。我、我来搬。
+ja: 炉ひとつに、火の粉が五つ。溶岩のそばにまだあるよ。わ、わたしが運ぶ。
+ko: 화덕 하나에 불씨 다섯 개예요. 용암 옆에 더 있어요. 제, 제가 나를게요.
+== After stage T2 · One Small Light · and two who want them too
+= +story.ch6.wall.walkWithMe | Pyranda
+en: But Echoes love anything that glows. Walk with me?
+vi: Nhưng Echo mê mấy thứ phát sáng lắm. Bạn đi cùng mình nha?
+es: Pero a los Ecos les encanta lo que brilla. ¿Me acompañas?
+zh: 可是回响最喜欢会发光的东西。你陪我一起走，好吗？
+ja: でもエコーは、光るものが大好きなの。いっしょに歩いてくれる？
+ko: 그런데 에코들은 빛나는 걸 엄청 좋아해요. 같이 걸어 줄래요?
+== Before side stage S1 · A Year of Wishes · The wall, wide: what these lanterns are, and who carries them
+= story.ch6.wishes.title | title
+en: A Year of Wishes
+vi: Điều Ước Cả Năm
+es: Un año de deseos
+zh: 一整年的愿望
+ja: 一年ぶんの願い
+ko: 일 년 치 소원
+= +story.ch6.wall.everyYear | Granny Maple
+en: Every year, we fold our wishes into lanterns.
+vi: Năm nào cả làng cũng gấp điều ước của mình vào đèn trời.
+es: Cada año doblamos nuestros deseos y los volvemos faroles.
+zh: 每年，我们都把愿望折成天灯。
+ja: 毎年ね、みんなの願いごとを、折ってランタンにするんだよ。
+ko: 해마다 우리는 소원을 접어서 등을 만든단다.
+= +story.ch6.wall.carriesThemUp | Granny Maple
+en: Lumiwick carries them up, higher than any lantern can fly.
+vi: Lumiwick mang chúng lên, cao hơn mọi chiếc đèn tự bay được.
+es: Lumiwick los sube, más alto de lo que vuela cualquier farol.
+zh: Lumiwick带着它们飞上去，飞得比哪盏灯都高。
+ja: それをLumiwickが空へ運ぶの。どんなランタンよりも高くね。
+ko: 그러면 Lumiwick이 그걸 갖고 올라가지. 어떤 등보다도 높이.
+== Before side stage S1 · A Year of Wishes · granny maple
+= story.ch6.wall.nobodyToCarry | Granny Maple
+en: Now there's a year of wishes here, and nobody to carry them up.
+vi: Giờ ở đây có điều ước của cả năm, mà không có ai mang lên.
+es: Ahora hay un año de deseos aquí, y nadie que los suba.
+zh: 现在这儿攒了一整年的愿望，却没人带它们上去。
+ja: 今は一年ぶんの願いごとがあるのに、運んでくれる子がいなくてねえ。
+ko: 이제 일 년 치 소원이 쌓였는데, 갖고 올라가 줄 이가 없구나.
+= +story.ch6.wall.takeThemDown | Granny Maple
+en: They'll spoil if they hang much longer. Help me take them down?
+vi: Treo lâu nữa thì hư mất. Con giúp bà gỡ xuống nha?
+es: Si siguen colgados se van a echar a perder. ¿Me ayudas a bajarlos?
+zh: 再挂下去就要坏了。帮我把它们取下来好吗？
+ja: このまま吊るしておくと、傷んじまう。下ろすのを手伝ってくれるかい？
+ko: 더 걸어 두면 상하고 말 거야. 내리는 걸 도와주겠니?
+== Before side stage S1 · A Year of Wishes · What the side stage is about: who comes for a glow
+= story.ch6.wall.moveGently | Granny Maple
+en: Gently, now. They glow when they move, and the Echoes will come for that.
+vi: Nhẹ tay thôi con. Đụng vào là đèn sáng, mà Echo thấy sáng là tới.
+es: Con cuidado. Al moverse brillan, y los Ecos van a venir por ese brillo.
+zh: 轻点儿。灯一动就会亮，回响看见亮光就会过来。
+ja: そうっとね。動かすと光るから、それを目当てにエコーが来るんだよ。
+ko: 살살 다루렴. 움직이면 빛이 나는데, 에코들이 그걸 보고 올 거란다.
+== After side stage S1 · Not One Crease · The wall bare, the kiosk full
+= +story.ch6.wishesSafe.title | title
+en: Not One Crease
+vi: Không Một Nếp Nhăn
+es: Ni una arruga
+zh: 一点都没皱
+ja: しわひとつない
+ko: 구김 하나 없이
+= +story.ch6.wall.allSafe | Granny Maple
+en: All safe. Not one wish creased. Thank you, dear.
+vi: An toàn hết rồi. Không điều ước nào bị nhăn. Cảm ơn con.
+es: Todos a salvo. Ni un deseo arrugado. Gracias, mi vida.
+zh: 都好好的，一个愿望也没弄皱。谢谢你，孩子。
+ja: みんな無事だよ。しわになった願いごとは、ひとつもない。ありがとうね。
+ko: 다 무사하구나. 구겨진 소원이 하나도 없어. 고맙다, 얘야.
+= +story.ch6.wall.theOldest | Granny Maple
+en: This one's the oldest. Such small, careful letters.
+vi: Cái này lâu nhất nè. Chữ nhỏ xíu, nắn nót từng nét.
+es: Este es el más viejo. Qué letras tan chiquitas, tan cuidadas.
+zh: 这一盏最旧了。字写得小小的，一笔一画。
+ja: これがいちばん古いね。小さな字で、ていねいに書いてある。
+ko: 이게 제일 오래된 거란다. 글씨가 조그맣고 또박또박하지.
+= +story.ch6.wall.notTelling | Granny Maple
+en: I know whose it is. I'm not telling.
+vi: Bà biết là của ai. Mà bà không nói đâu.
+es: Yo sé de quién es. Pero no lo voy a decir.
+zh: 我知道是谁的。我可不说。
+ja: 誰のかは知ってるよ。でも、ないしょ。
+ko: 누구 건지 난 알지. 하지만 말 안 할 거란다.
+== After stage T4 · Tail-Carry · first hearth
+= story.ch6.square.title | title
+en: Tail-Carry
+vi: Chở Bằng Đuôi
+es: Cola exprés
+zh: 用尾巴送
+ja: しっぽ便
+ko: 꼬리 배달
+= story.ch6.square.tailCarry | Cindrake
+en: Tail-carry. That's iconic.
+vi: Chở lửa bằng đuôi. Để đời luôn.
+es: Cola exprés. Icónico.
+zh: 用尾巴送火。绝了。
+ja: しっぽ便。こりゃ伝説だね。
+ko: 꼬리 배달이라니. 전설이네요.
+= quips.pyranda.tailLight | Pyranda
+en: My tail is a night-light. Very handy.
+vi: Đuôi mình là đèn ngủ. Tiện xỉu luôn.
+es: Mi cola es lamparita de noche. Muy útil.
+zh: 尾巴就是小夜灯，超方便。
+ja: しっぽが常夜灯。けっこう便利なの。
+ko: 제 꼬리는 수면등이에요. 완전 편해요.
+== After stage T4 · Tail-Carry · At Auntie Ladle's door: somebody says thank you
+= +story.ch6.square.firstBowl | Auntie Ladle
+en: Hot soup! First bowl goes to the tail.
+vi: Súp nóng đây! Tô đầu tiên dành cho cái đuôi.
+es: ¡Sopa caliente! El primer plato es para la cola.
+zh: 热汤来啦！第一碗给尾巴。
+ja: 熱いスープができたよ！最初の一杯は、しっぽさんに。
+ko: 뜨거운 수프 나왔어요! 첫 그릇은 꼬리한테 줄게요.
+= +story.ch6.square.eightToGo | Zip
+en: One hearth down, eight to go! I'll take it from here!
+vi: Xong một bếp, còn tám! Mấy bếp kia để em lo!
+es: ¡Un fogón listo, faltan ocho! ¡De los demás me encargo yo!
+zh: 点着一个，还剩八个！剩下的交给我！
+ja: 炉ひとつ、完了！残り八つ！あとはまかせて！
+ko: 화덕 하나 끝, 여덟 개 남았어요! 나머지는 저한테 맡겨요!
+== After stage T4 · Tail-Carry · What it won: the way up. The wax sags, runs, and lets go of the steps
+= +story.ch6.square.melting | Cindrake
+en: The wax! It's melting! The road's open!
+vi: Sáp kìa! Sáp đang chảy! Đường lên mở rồi!
+es: ¡La cera! ¡Se está derritiendo! ¡El camino está abierto!
+zh: 蜡！蜡在化！路开了！
+ja: ろうが！溶けてる！道が開いた！
+ko: 촛농이 녹아요! 길이 열렸어요!
+== After stage T4 · Tail-Carry · The way up, open; and who goes first
+= +story.ch6.square.withMe | Pyranda
+en: All the way up? Today? With m-me?
+vi: Lên tới tận trên đó? Hôm nay luôn? Với m-mình?
+es: ¿Hasta arriba? ¿Hoy? ¿C-conmigo?
+zh: 一直爬到上面？今天？带、带我一起？
+ja: 上まで？今日？わ、わたしも？
+ko: 저 위까지요? 오늘요? 저, 저도요?
+= +story.ch6.square.inFront | Cindrake
+en: With you in front. You're the one with the light.
+vi: Bạn còn đi đầu nữa đó. Bạn là người có đèn mà.
+es: Contigo al frente. Tú eres quien lleva la luz.
+zh: 你走最前面。带着光的是你呀。
+ja: 先頭はきみだよ。明かりを持ってるのは、きみなんだから。
+ko: 맨 앞에 서요. 불빛은 Pyranda한테 있잖아요.
+== Before side stage S2 · Forty-Six · What they are to it, before one is gone
+= story.ch6.grove.title | title
+en: Forty-Six
+vi: Bốn Mươi Sáu
+es: Cuarenta y seis
+zh: 四十六
+ja: 46こ
+ko: 마흔여섯
+= +story.ch6.square.oneADay | Pyranda
+en: Granny gives me a chestnut every day I'm brave. I keep them all.
+vi: Ngày nào mình gan dạ, bà cho mình một hạt dẻ. Mình giữ hết.
+es: Cada día que soy valiente, mi abuela me da una castaña. Las guardo todas.
+zh: 每勇敢一天，奶奶就给我一颗栗子。我全都留着。
+ja: 勇気を出せた日は、おばあちゃんが栗をひとつくれるの。ぜんぶ取ってある。
+ko: 용감했던 날마다 할머니가 알밤을 하나씩 주세요. 다 모아 뒀어요.
+= +story.ch6.square.alwaysFortySeven | Pyranda
+en: I count them when I'm nervous. It's always forty-seven.
+vi: Lúc nào hồi hộp thì mình đếm. Lần nào cũng đủ bốn mươi bảy.
+es: Las cuento cuando me dan nervios. Siempre me salen cuarenta y siete.
+zh: 紧张的时候我就数一数。每次都是四十七颗。
+ja: 緊張すると、数えるの。いつも、ちゃんと47こ。
+ko: 떨릴 때마다 세어 봐요. 언제나 마흔일곱 개예요.
+== Before side stage S2 · Forty-Six · forty six
+= story.ch6.square.fortySix | Pyranda
+en: Forty-four. Forty-five. Forty-six.
+vi: Bốn mươi bốn. Bốn mươi lăm. Bốn mươi sáu.
+es: Cuarenta y cuatro. Cuarenta y cinco. Cuarenta y seis.
+zh: 四十四。四十五。四十六。
+ja: 44。45。46。
+ko: 마흔넷. 마흔다섯. 마흔여섯.
+= story.ch6.square.onlyFortySix | Pyranda
+en: F-forty-six?
+vi: B-bốn mươi sáu?
+es: ¿C-cuarenta y seis?
+zh: 四、四十六？
+ja: よ、よんじゅうろく？
+ko: 마, 마흔여섯?
+= story.ch6.square.roastIt | Puff
+en: I only wanted to roast it.
+vi: Em chỉ định nướng nó thôi mà.
+es: Yo solo quería asarla.
+zh: 我只是想烤一烤嘛。
+ja: 焼いてみたかっただけだもん。
+ko: 그냥 구워 보고 싶었어요.
+== Before side stage S2 · Forty-Six · Puff, close: a would-be dragon owns up
+= +story.ch6.square.aDragon | Puff
+en: I'm a dragon. I was going to roast it with my own fire.
+vi: Em là rồng. Em định nướng nó bằng lửa của chính mình.
+es: Soy un dragón. La iba a asar con mi propio fuego.
+zh: 我是一条龙。我想用自己的火来烤。
+ja: ぼく、ドラゴンだから。自分の火で焼こうと思って。
+ko: 저는 용이거든요. 제 불로 구우려고 했어요.
+= +story.ch6.square.cameOutDamp | Puff
+en: …It came out damp.
+vi: …Mà phun ra toàn nước miếng.
+es: …Salió pura baba.
+zh: ……结果喷出来的是口水。
+ja: …出てきたの、よだれだった。
+ko: …그런데 침만 나왔어요.
+== Before side stage S2 · Forty-Six · Between the trees: three of Pyranda, and the forty-seventh
+= +story.ch6.square.playingCatch | Puff
+en: It rolled away! And now those Echoes are playing catch with it!
+vi: Rồi nó lăn mất! Giờ mấy Echo kia đang thảy nó qua thảy lại chơi!
+es: ¡Y se fue rodando! ¡Ahora esos Ecos juegan a lanzársela!
+zh: 然后栗子滚走了！现在有几个回响正拿它抛着玩呢！
+ja: そしたら転がってっちゃって！今、エコーたちがキャッチボールしてる！
+ko: 그러다 굴러가 버렸어요! 지금 저 에코들이 던지고 받으며 놀고 있어요!
+= +story.ch6.square.neverThrow | Pyranda
+en: Those are m-me. I'd never throw a snack that hard!
+vi: Mấy Echo đó là m-mình mà. Mình có bao giờ ném đồ ăn mạnh vậy đâu!
+es: Esos Ecos son y-yo. ¡Pero yo jamás jugaría así con la comida!
+zh: 那些回响都是我、我啊。我才不会那么用力扔零食！
+ja: あれ、わ、わたしのエコーだ。おやつをあんなに強く投げたりしないのに！
+ko: 쟤들, 저, 저잖아요! 저는 간식을 저렇게 세게 안 던져요!
+== After side stage S2 · Forty-Seven · All forty-seven, and an apology
+= +story.ch6.fortySeven.title | title
+en: Forty-Seven
+vi: Bốn Mươi Bảy
+es: Cuarenta y siete
+zh: 四十七
+ja: 47こ
+ko: 마흔일곱
+= +story.ch6.square.tailUnlit | Pyranda
+en: Forty-seven. This is from the night I slept without my tail lit.
+vi: Bốn mươi bảy. Hạt này là của cái đêm mình dám tắt đuôi đi ngủ.
+es: Cuarenta y siete. Esta es de la noche en que dormí con la cola apagada.
+zh: 四十七。这颗，是我头一回熄了尾巴睡觉换来的。
+ja: 47。これはね、しっぽの火を消して眠れた夜の栗なの。
+ko: 마흔일곱. 이건 꼬리 불을 끄고 잔 날 받은 거예요.
+= +story.ch6.square.shouldHaveTold | Puff
+en: I'm sorry. I should've told you.
+vi: Em xin lỗi. Đáng lẽ em phải nói sớm.
+es: Perdón. Debí decírtelo.
+zh: 对不起。我应该早点告诉你的。
+ja: ごめんなさい。ちゃんと言えばよかった。
+ko: 미안해요. 진작 말했어야 했는데.
+== After side stage S2 · Forty-Seven · From somebody who says it all day
+= +story.ch6.square.youJustDid | Pyranda
+en: You just did. That's brave. I'd know.
+vi: Em vừa nói rồi đó. Vậy là gan dạ. Chuyện này mình rành lắm.
+es: Me lo acabas de decir. Eso es ser valiente. De eso sé un poco.
+zh: 你刚刚说了呀。这就是勇敢。这个我懂。
+ja: 今、言えたよ。それって勇気だよ。わたしには、わかるの。
+ko: 방금 말했잖아요. 그게 용감한 거예요. 그건 제가 잘 알아요.
+== Before stage T5 · The Old Fire Ring · The ring where the festival's fire was, empty
+= +story.ch6.oldRing.title | title
+en: The Old Fire Ring
+vi: Vòng Lửa Cũ
+es: El viejo círculo de fuego
+zh: 旧火圈
+ja: 古い火の輪
+ko: 옛 모닥불 터
+= +story.ch6.steps.festivalFire | Pyranda
+en: We light the festival fire here. Lumiwick always came down for it.
+vi: Lửa lễ hội được đốt ở đây. Lần nào Lumiwick cũng xuống xem.
+es: Aquí prendemos el fuego del festival. Lumiwick siempre bajaba a verlo.
+zh: 庆典的篝火就是在这儿点的。Lumiwick每次都会下来。
+ja: お祭りの火は、ここで灯すの。Lumiwickは、いつも下りてきてくれた。
+ko: 축제 불은 여기서 피워요. 그때마다 Lumiwick이 꼭 내려왔어요.
+= +story.ch6.steps.toldUs | Pyranda
+en: It sat with us kids and told us what the world looks like.
+vi: Lumiwick ngồi với đám con nít tụi mình, kể thế giới trông ra sao.
+es: Se sentaba con los niños del pueblo y nos contaba cómo es el mundo.
+zh: 它跟我们这些小孩坐在一起，给我们讲世界是什么样子。
+ja: 小さかったわたしたちの隣に座って、世界の話をしてくれたの。
+ko: 꼬마였던 우리 옆에 앉아서 세상 얘기를 들려줬어요.
+== Before stage T5 · The Old Fire Ring · What didn't happen this year
+= +story.ch6.steps.itJustDidnt | Cindrake
+en: This year it just… didn't.
+vi: Năm nay thì… không xuống nữa.
+es: Este año… no bajó.
+zh: 今年它就是……没来。
+ja: 今年はただ…来なかった。
+ko: 올해는 그냥… 안 왔어요.
+== Before stage T5 · The Old Fire Ring · Something warm slides over the flags; two who like a glow drift in
+= +story.ch6.steps.oneWarmSpot | Pyranda
+en: There's still one warm spot. It moves when the wind does.
+vi: Vẫn còn một chỗ ấm. Gió thổi đi đâu là nó dời theo đó.
+es: Todavía queda un lugar tibio. Se mueve con el viento.
+zh: 还剩一块暖和的地方。风往哪儿吹，它就往哪儿移。
+ja: まだ一か所だけ、あったかいの。風が動くと、そこも動くんだ。
+ko: 아직 따뜻한 자리가 하나 있어요. 바람이 움직이면 같이 움직여요.
+== Before stage T5 · The Old Fire Ring · What it opens, and the catch
+= +story.ch6.steps.onlyFitsOne | Cindrake
+en: Hold it long enough and the last of the wax melts. It only fits one.
+vi: Đứng giữ chỗ đó đủ lâu thì sáp tan hết. Mà chỉ vừa một người.
+es: Si alguien aguanta ahí, se derrite el resto de la cera. Pero no cabe nadie más.
+zh: 在那儿站得够久，剩下的蜡就会化掉。可是只站得下一个。
+ja: そこに長く立ってれば、残りのろうが溶ける。ただし、一人用。
+ko: 거기 오래 서 있으면 남은 촛농이 다 녹아요. 그런데 한 명만 돼요.
+== Before stage T5 · The Old Fire Ring · Two who like a glow drift in; and one who would rather not
+= +story.ch6.steps.notIt | Pyranda
+en: N-not it! …Sorry.
+vi: Đ-đừng chọn mình! …Xin lỗi.
+es: ¡Y-yo no! …Perdón.
+zh: 别、别选我！……对不起。
+ja: わ、わたしはパス！…ごめんね。
+ko: 저, 저는 빼 줘요! …미안해요.
+== After stage T5 · Nine Seconds · nine
+= story.ch6.ring.title | title
+en: Nine Seconds
+vi: Chín Giây
+es: Nueve segundos
+zh: 九秒
+ja: 9秒
+ko: 구 초
+= story.ch6.steps.letMeTry | Pyranda
+en: You stood here all alone? Let me t-try. One. Two…
+vi: Nãy bạn đứng đây một mình đó hả? Để mình th-thử. Một. Hai…
+es: ¿Aguantaste aquí sin nadie más? D-déjame probar. Uno. Dos…
+zh: 你刚才是一个人站在这儿的？让、让我试试。一。二……
+ja: ここに、ひとりで立ってたの？わ、わたしもやってみる。いち。に…
+ko: 여기 혼자 서 있었어요? 저, 저도 해 볼게요. 하나. 둘…
+= story.ch6.steps.didNine | Pyranda
+en: …Nine. I d-did nine. I didn't like any of them.
+vi: …Chín. Được ch-chín giây rồi. Không thích giây nào hết.
+es: …Nueve. Aguanté n-nueve. No me gustó ninguno.
+zh: ……九。我、我站了九秒。一秒都不喜欢。
+ja: …きゅう。きゅ、9秒できた。1秒も好きじゃなかった。
+ko: …아홉. 아, 아홉까지 했어요. 1초도 안 빼고 다 싫었어요.
+== After stage T5 · Nine Seconds · It bolts out of the ring and behind you
+= story.ch6.steps.butNine | Cindrake
+en: But you did nine.
+vi: Nhưng bạn đứng được chín giây.
+es: Pero aguantaste nueve.
+zh: 可你站了九秒啊。
+ja: でも、9秒できたじゃん。
+ko: 그래도 아홉까지 했잖아요.
+= +story.ch6.steps.isNineBrave | Pyranda
+en: …Is nine brave?
+vi: …Chín giây có tính là gan dạ không?
+es: …¿Nueve es ser valiente?
+zh: ……九秒算勇敢吗？
+ja: …9秒って、勇気あるほう？
+ko: …아홉이면 용감한 거예요?
+== After stage T5 · Nine Seconds · An answer that is simply true
+= +story.ch6.steps.nineMore | Cindrake
+en: It's nine more than yesterday.
+vi: Nhiều hơn hôm qua chín giây đó.
+es: Son nueve más que ayer.
+zh: 比昨天多了九秒。
+ja: 昨日より、9秒も多いよ。
+ko: 어제보다 아홉이나 많죠.
+== After stage T5 · Nine Seconds · The stair is open; somebody big stands across it
+= +story.ch6.steps.greatHair | Cindrake
+en: Stair's open! …Who's that blocking it? Great hair.
+vi: Cầu thang mở rồi! …Ai chắn ngay đó vậy? Tóc đẹp ghê.
+es: ¡La escalera está libre! …¿Quién la está tapando? Qué buen pelo.
+zh: 台阶通了！……谁挡在那儿？发型真不错。
+ja: 階段が開いた！…誰だ、ふさいでるの？髪型、最高じゃん。
+ko: 계단이 열렸어요! …누가 막고 있죠? 머리 진짜 멋지네요.
+= +story.ch6.steps.yourEcho | Pyranda
+en: Cindrake. That's your Echo.
+vi: Cindrake. Echo của bạn đó.
+es: Cindrake. Es tu Eco.
+zh: Cindrake。那是你的回响。
+ja: Cindrake。あれ、きみのエコーだよ。
+ko: Cindrake. 저거, Cindrake 에코예요.
+= +story.ch6.steps.gotTheDive | Pyranda
+en: It stood under Lumiwick too long. It's got the dive.
+vi: Nó đứng dưới Lumiwick lâu quá, nên học được cú bổ nhào luôn rồi.
+es: Pasó demasiado tiempo debajo de Lumiwick. Ya aprendió a caer en picada.
+zh: 它在Lumiwick下面站得太久，连俯冲都学会了。
+ja: Lumiwickの真下に長くいたから、急降下を覚えちゃったの。
+ko: Lumiwick 밑에 너무 오래 있어서 급강하까지 배웠어요.
+== After stage T5 · Nine Seconds · It would not miss this for the world
+= +story.ch6.steps.youTakeThis | Cindrake
+en: …You take this one. I've always wondered what I look like.
+vi: …Trận này bạn đánh đi. Mình muốn coi thử nhìn mình ra sao.
+es: …Este te toca a ti. Siempre quise saber cómo me veo.
+zh: ……这场你来。我一直想看看自己打起来什么样。
+ja: …これはゆずるよ。自分がどう見えるか、ずっと気になってたんだ。
+ko: …이번엔 맡길게요. 제가 어떻게 보이는지 늘 궁금했거든요.
+== After stage T7 · That Laugh · first on Cindrake
+= story.ch6.steps.title | title
+en: That Laugh
+vi: Kiểu Cười Đó
+es: Esa risa
+zh: 那种笑声
+ja: あの笑い声
+ko: 그 웃음
+= story.ch6.steps.properTussle | Cindrake
+en: Finally. A proper tussle. And I only got to watch.
+vi: Cuối cùng cũng có một trận giao lưu ra trò. Mà mình chỉ được đứng xem.
+es: Por fin, un amistoso de verdad. Y a mí solo me tocó mirar.
+zh: 总算有一场像样的切磋了。可我只能在旁边看。
+ja: やっと本気の手合わせだ。なのにオレ、見てるだけだった。
+ko: 드디어 제대로 된 대련이네요. 저는 구경만 했지만요.
+= story.ch6.steps.lookGood | Cindrake
+en: …I look really good, huh?
+vi: …Mình nhìn ngầu thật ha?
+es: …Me veo increíble, ¿no?
+zh: ……我还挺帅的，对吧？
+ja: …オレ、めちゃくちゃかっこいいな？
+ko: …저 진짜 멋있네요, 그렇죠?
+== After stage T7 · That Laugh · then on Pyranda, looking up at the small light
+= +story.ch6.steps.soSmug | Cindrake
+en: There it goes again. So smug.
+vi: Lại cười nữa kìa. Nghe vênh váo ghê.
+es: Ahí va otra vez. Cómo presume.
+zh: 又在笑了。真够得意的。
+ja: ほら、また笑ってる。いばっちゃってさ。
+ko: 또 웃네요. 잘난 척은.
+= story.ch6.steps.notSmug | Pyranda
+en: It's not smug, you know. I know that laugh.
+vi: Không phải vênh váo đâu. Kiểu cười đó mình biết.
+es: No está presumiendo. Yo conozco esa risa.
+zh: 它其实不是得意。那种笑，我懂。
+ja: いばってるんじゃないよ。あの笑い方、わたし知ってる。
+ko: 잘난 척하는 거 아니에요. 저 그 웃음 알아요.
+= story.ch6.steps.nobodyAsks | Pyranda
+en: It's the one you do so nobody asks.
+vi: Mình cười kiểu đó để không ai hỏi gì hết.
+es: Es la que usas para que nadie pregunte.
+zh: 那是不想被人问的时候，才会有的笑。
+ja: 誰にも聞かれないように、笑うの。
+ko: 아무도 묻지 말라고 웃는 웃음이에요.
+== After stage T7 · That Laugh · The question, after a beat. The plan turns: ask first
+= +story.ch6.steps.asksWhat | Cindrake
+en: Asks what?
+vi: Hỏi gì?
+es: ¿Que pregunte qué?
+zh: 问什么？
+ja: 聞かれるって、何を？
+ko: 뭘 물어요?
+= +story.ch6.steps.ifYoureOkay | Pyranda
+en: If you're okay.
+vi: Hỏi mình có ổn không.
+es: Si estás bien.
+zh: 问“你还好吗”。
+ja: 「大丈夫？」って。
+ko: 괜찮냐고요.
+== After stage T7 · That Laugh · The plan turns: ask first
+= +story.ch6.steps.weAskFirst | Cindrake
+en: …Fine. We ask first. THEN I fight the sky.
+vi: …Thôi được. Hỏi trước. RỒI mình mới đánh nhau với bầu trời.
+es: …Bueno. Primero preguntamos. Y DESPUÉS peleo con el cielo.
+zh: ……行吧。先问它。然后我再跟天空打架。
+ja: …わかった。先に聞こう。空とけんかするのは、そのあと。
+ko: …알았어요. 먼저 물어봐요. 하늘이랑 붙는 건 그다음이고요.
+== Before stage T8 · What For? Soup? · it swoops over the party
+= story.ch6.terrace.title | title
+en: What For? Soup?
+vi: Lên Làm Gì? Xin Súp Hả?
+es: ¿A qué? ¿Por sopa?
+zh: 来干嘛？讨汤喝？
+ja: 何しに？スープ？
+ko: 왜요? 수프 얻으러?
+= story.ch6.terrace.allTheWayUp | Lumiwick
+en: HAH! Look at you, all the way up here!
+vi: HA! Coi mấy đứa kìa, leo lên tận đây luôn!
+es: ¡JA! ¡Miren quiénes llegaron hasta acá arriba!
+zh: 哈！瞧瞧你们，都爬到这儿来了！
+ja: ハッ！よくもまあ、こんな上まで！
+ko: 하! 이것 봐요, 여기까지 다 올라왔네요!
+= story.ch6.terrace.soup | Lumiwick
+en: What for? Soup?
+vi: Lên làm gì? Xin súp hả?
+es: ¿A qué? ¿Por sopa?
+zh: 来干嘛？讨汤喝？
+ja: 何しに？スープ？
+ko: 왜요? 수프 얻으러?
+= +story.ch6.terrace.cameToAsk | your reply
+en: We came to ask something.
+vi: Tụi mình tới để hỏi một chuyện.
+es: Venimos a preguntarte algo.
+zh: 我们是来问你一件事的。
+ja: 聞きたいことがあって来た。
+ko: 물어볼 게 있어서 왔어요.
+= +story.ch6.terrace.isThereSoup | your reply
+en: …Is there soup?
+vi: …Có súp thật hả?
+es: …¿Hay sopa?
+zh: ……有汤吗？
+ja: …スープ、あるの？
+ko: …수프 있어요?
+== Before stage T8 · What For? Soup? · at eye level, its flame guttering
+= story.ch6.terrace.whereItHides | Lumiwick
+en: I know what you're hunting. I saw where it hides.
+vi: Ta biết mấy đứa đang săn gì. Ta thấy chỗ nó trốn rồi.
+es: Sé qué andan cazando. Vi dónde se esconde.
+zh: 我知道你们在追什么。我看见它躲在哪儿了。
+ja: 何を追ってるか、知ってるよ。どこに隠れてるかも見えた。
+ko: 뭘 쫓는지 알아요. 어디 숨었는지도 봤고요.
+= story.ch6.terrace.snuffIt | Lumiwick
+en: I'm not telling you. You'll snuff it.
+vi: Ta không nói đâu. Mấy đứa sẽ dập tắt nó.
+es: No les voy a decir. La van a apagar.
+zh: 我才不告诉你们。你们会把它弄灭的。
+ja: 教えない。消しちゃうんでしょ。
+ko: 안 알려 줘요. 꺼 버릴 거잖아요.
+== Before stage T8 · What For? Soup? · Cindrake's answer, before Pyranda's
+= story.ch6.terrace.makeYou | Cindrake
+en: Then we'll make you.
+vi: Không nói hả? Vậy tụi mình đánh tới khi nào chịu nói thì thôi.
+es: Entonces te haremos hablar.
+zh: 那就打到你说为止。
+ja: じゃあ、言わせてみせる。
+ko: 그럼 말하게 만들죠.
+== Before stage T8 · What For? Soup? · then close: Pyranda steps out, and the laugh comes late
+= story.ch6.terrace.hideInTheSky | Pyranda
+en: You're not smug. I hide in my tail. You hide in the sky.
+vi: Bạn đâu có vênh váo. Mình trốn trong đuôi. Bạn trốn trên trời.
+es: No estás presumiendo. Yo me escondo en mi cola. Tú, en el cielo.
+zh: 你不是得意。我躲在尾巴里，你躲在天上。
+ja: いばってないよね。わたしはしっぽに隠れる。きみは空に隠れてる。
+ko: 잘난 척 아니죠. 저는 꼬리에 숨고, Lumiwick은 하늘에 숨어요.
+= story.ch6.terrace.lateLaugh | Lumiwick
+en: …HAH!
+vi: …HA!
+es: …¡JA!
+zh: ……哈！
+ja: …ハッ！
+ko: …하!
+== Before stage T8 · What For? Soup? · The quiet one: no joke, no HAH, nothing else moving. Keep it so
+= +story.ch6.terrace.areYouOkay | Pyranda
+en: Your flame's shaking. Are you okay?
+vi: Ngọn lửa của bạn đang run kìa. Bạn có ổn không?
+es: Tu llama está temblando. ¿Estás bien?
+zh: 你的火苗在发抖。你还好吗？
+ja: 火が、ふるえてるよ。大丈夫？
+ko: 불꽃이 떨고 있어요. 괜찮아요?
+= +story.ch6.terrace.flickeredOnce | Lumiwick
+en: …It flickered once. The night the Hum slipped.
+vi: …Nó từng chập chờn một lần. Đêm Tiếng Ngân bị lệch.
+es: …Una vez parpadeó. La noche en que el Son se desafinó.
+zh: ……它闪过一次，差点灭了。共鸣跑调的那天晚上。
+ja: …一度だけ、消えかけた。「ひびき」がずれた、あの夜に。
+ko: …한 번 깜빡였어요. 울림이 어긋난 그날 밤에.
+= +story.ch6.terrace.goneOut | Lumiwick
+en: …A lantern only comes down when it's gone out.
+vi: …Đèn trời chỉ rơi xuống khi lửa đã tắt.
+es: …Un farol solo baja cuando se apagó.
+zh: ……天灯只有灭了，才会落下来。
+ja: …空のランタンが下りるのは、火が消えたときだけ。
+ko: …하늘 등은 불이 꺼져야만 내려와요.
+== Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
+= +story.ch6.terrace.somewhereWarm | Pyranda
+en: What if there was somewhere warm to land?
+vi: Vậy nếu có một chỗ ấm để đáp xuống thì sao?
+es: ¿Y si hubiera un lugar tibio donde aterrizar?
+zh: 要是下面有个暖和的地方，能让你落脚呢？
+ja: もし、あったかい場所があったら？下りられるところが。
+ko: 내려앉을 따뜻한 자리가 있다면요?
+= +story.ch6.terrace.allColdDownThere | Lumiwick
+en: HAH! It's all cold down there! And I'm not coming to check!
+vi: HA! Dưới đó lạnh ngắt! Mà có ấm ta cũng không xuống coi đâu!
+es: ¡JA! ¡Allá abajo todo está frío! ¡Y no pienso bajar a comprobarlo!
+zh: 哈！下面到处都是冷的！我才不下去看呢！
+ja: ハッ！下はどこも冷たいよ！たしかめになんか行かないからね！
+ko: 하! 저 아래는 다 차가워요! 확인하러 내려갈 생각도 없고요!
+== Before stage T8 · What For? Soup? · The plan: three cold braziers, three of you
+= +story.ch6.terrace.wontHoldStill | Cindrake
+en: It won't hold still to be helped. So we tussle.
+vi: Lumiwick không chịu đứng yên cho mình giúp. Vậy thì giao lưu thôi.
+es: No se deja ayudar. Así que toca un amistoso.
+zh: 它不肯停下来让我们帮忙。那就切磋吧。
+ja: 逃げてばかりで助けられない。なら、手合わせで引きとめよう。
+ko: 가만히 있질 않으니 도와줄 수가 없네요. 그럼 대련해야죠.
+= +story.ch6.terrace.oneEach | Cindrake
+en: Then three braziers. Three of us. One each. Let's go!
+vi: Ba lư lửa, mà mình có ba người. Mỗi người một cái. Đi thôi!
+es: Y luego, tres braseros. Somos tres. Uno por cabeza. ¡Vamos!
+zh: 然后，三个火盆，我们三个。一人一个。上！
+ja: かがり火の台は三つ。こっちも三人。一人ひとつずつ。行こう！
+ko: 화로가 셋, 우리도 셋. 하나씩 맡아요. 가요!
+== Before stage T8 · What For? Soup? · One small dragon, one big brazier
+= +story.ch6.terrace.byMyself | Pyranda
+en: All by m-myself?
+vi: Mình phải giữ một m-mình hả?
+es: ¿Yo s-sin ayuda?
+zh: 我、我一个人？
+ja: わ、わたし、ひとりで？
+ko: 저, 저 혼자서요?
+= +story.ch6.terrace.canDoNine | Pyranda
+en: …Okay. I can do nine.
+vi: …Được. Chín giây thì mình làm được.
+es: …Bueno. Nueve sí puedo.
+zh: ……好。九秒，我能行。
+ja: …うん。9秒なら、できる。
+ko: …좋아요. 아홉까지는 할 수 있어요.
+== After stage T8 · Hold the String · Three tall fires; and Pyranda, still counting
+= story.ch6.landing.title | title
+en: Hold the String
+vi: Giữ Dây Nha
+es: Sujeta la cuerda
+zh: 拉好绳子
+ja: ひもを持ってて
+ko: 줄 잡아 줘요
+= +story.ch6.landing.twelve | Pyranda
+en: …Ten. Eleven. T-twelve.
+vi: …Mười. Mười một. M-mười hai.
+es: …Diez. Once. D-doce.
+zh: ……十。十一。十、十二。
+ja: …じゅう。じゅういち。じゅ、じゅうに。
+ko: …열. 열하나. 여, 열둘.
+== After stage T8 · Hold the String · And it looks: every fire is still burning
+= +story.ch6.landing.openYourEyes | Cindrake
+en: Pyranda. Open your eyes.
+vi: Pyranda. Mở mắt ra đi.
+es: Pyranda. Abre los ojos.
+zh: Pyranda。睁开眼睛。
+ja: Pyranda。目を開けて。
+ko: Pyranda. 눈 떠 봐요.
+== After stage T8 · Hold the String · The fight it came for, there for the taking
+= +story.ch6.landing.oneHit | Cindrake
+en: Its heart's wide open. One hit and I win.
+vi: Tim Lumiwick lộ ra rồi. Đánh một cú nữa là mình thắng.
+es: Tiene el corazón al descubierto. Un golpe y gano.
+zh: 它现在一点防备都没有。再来一下，我就赢了。
+ja: 心臓ががら空きだ。あと一発で、オレの勝ち。
+ko: 심장이 다 드러났어요. 한 방이면 제가 이겨요.
+== After stage T8 · Hold the String · It looks again, and lets the fight go
+= +story.ch6.landing.itsShaking | Cindrake
+en: …It's shaking.
+vi: …Lumiwick đang run.
+es: …Está temblando.
+zh: ……它在发抖。
+ja: …ふるえてる。
+ko: …떨고 있네요.
+= +story.ch6.landing.nobodySneeze | Cindrake
+en: Nobody hit it. Nobody even sneeze.
+vi: Không ai được đánh. Hắt xì cũng không.
+es: Que nadie le pegue. Que nadie estornude siquiera.
+zh: 谁都不许打它。连喷嚏都不许打。
+ja: 誰も手を出すなよ。くしゃみも禁止。
+ko: 아무도 때리지 마요. 재채기도 하지 마요.
+== After stage T8 · Hold the String · the quiet one
+= story.ch6.landing.didntGoOut | Lumiwick
+en: …It didn't go out.
+vi: …Lửa không tắt.
+es: …No se me apagó.
+zh: ……没有灭。
+ja: …消えなかった。
+ko: …안 꺼졌어요.
+== After stage T8 · Hold the String · and the answer, as quiet
+= story.ch6.landing.no | Pyranda
+en: No.
+vi: Ừ. Không tắt.
+es: No.
+zh: 嗯，没有灭。
+ja: うん。
+ko: 네.
+== After stage T8 · Hold the String · The end of the festival's string, held out
+= story.ch6.landing.holdTheString | Pyranda
+en: You can go back up, too. We'll hold the string.
+vi: Bạn vẫn bay lên lại được mà. Tụi mình giữ dây cho.
+es: También puedes volver a subir. Aquí te sujetamos la cuerda.
+zh: 你还能再飞上去的。绳子这头，有我们拉着。
+ja: また上がってもいいんだよ。ひもは、わたしたちが持ってるから。
+ko: 다시 올라가도 돼요. 줄은 우리가 잡고 있을게요.
+= +story.ch6.landing.ifItFlickers | Lumiwick
+en: …And if it flickers again?
+vi: …Lỡ lửa lại chập chờn thì sao?
+es: …¿Y si mi llama vuelve a parpadear?
+zh: ……要是火又闪了呢？
+ja: …また消えそうになったら？
+ko: …또 깜빡이면요?
+== After stage T8 · Hold the String · What changed
+= +story.ch6.landing.warmHereNow | Pyranda
+en: Then you come down. It's warm here now.
+vi: Thì bạn xuống đây. Giờ ở đây ấm rồi.
+es: Entonces bajas. Aquí ya hace calorcito.
+zh: 那就下来呀。现在这儿暖和了。
+ja: そしたら、下りておいで。ここはもう、あったかいから。
+ko: 그럼 내려오면 돼요. 이제 여긴 따뜻해요.
+== After stage T8 · Hold the String · the string
+= +story.ch6.landing.yelledForYou | Cindrake
+en: I couldn't leave my brazier. So I yelled for you two.
+vi: Nãy mình không rời lư lửa được, nên mới la to cổ vũ hai bạn.
+es: No podía dejar mi brasero. Por eso les grité ánimos desde ahí.
+zh: 刚才我得守着火盆，只能给你们俩大声加油。
+ja: かがり火から離れられなくてさ。だから、二人を大声で応援したんだ。
+ko: 화로를 떠날 수가 없었어요. 그래서 목이 터져라 응원했죠.
+= story.ch6.landing.cheering | Cindrake
+en: Cheering's a job too, huh. Who knew.
+vi: Cổ vũ cũng là một việc ha. Ai mà ngờ.
+es: O sea que animar también es un trabajo. Quién diría.
+zh: 原来加油也算干活。真没想到。
+ja: 応援も、立派な役目なんだな。知らなかった。
+ko: 응원도 한몫하네요. 누가 알았겠어요.
+= story.ch6.landing.veryLoud | Lumiwick
+en: You were very loud.
+vi: Ngươi la to thật đó.
+es: Gritaste muchísimo.
+zh: 你喊得可真大声。
+ja: すっごくうるさかった。
+ko: 진짜 시끄러웠어요.
+== After stage T8 · Hold the String · and the question, which it won't answer
+= story.ch6.landing.whereIsIt | Cindrake
+en: Thanks. So where is it? The wrong note.
+vi: Cảm ơn nha. Vậy nó ở đâu? Cái nốt sai đó.
+es: Gracias. ¿Y dónde está? La nota equivocada.
+zh: 谢啦。那错音到底在哪儿？
+ja: どうも。で、どこにいるの？まちがった音。
+ko: 고마워요. 그래서 어디 있어요? 그 틀린 음.
+= story.ch6.landing.neitherWillTheOwl | Lumiwick
+en: Not telling you. Mystowl won't, either.
+vi: Không nói với ngươi đâu. Mystowl cũng sẽ không nói.
+es: No te lo voy a decir. Y Mystowl tampoco.
+zh: 不告诉你。Mystowl也不会说的。
+ja: 教えない。Mystowlも、言わないよ。
+ko: 안 알려 줘요. Mystowl도 말 안 할걸요.
+== After stage T8 · Hold the String · Cindrake stomps off along the wall. You stay
+= +story.ch6.landing.findItOurselves | Cindrake
+en: Then we'll find it ourselves. And we WILL snuff it!
+vi: Vậy thì tụi mình tự tìm. Rồi tụi mình SẼ dập tắt nó!
+es: Entonces la buscamos por nuestra cuenta. ¡Y SÍ la vamos a apagar!
+zh: 那我们自己去找。而且，一定把它弄灭！
+ja: なら、自分たちで見つける。そして、ぜったい消してやる！
+ko: 그럼 우리가 직접 찾을게요. 그리고 꼭 꺼 버릴 거예요!
+= +story.ch6.landing.moreString | Cindrake
+en: …After I get more string.
+vi: …Để mình đi kiếm thêm dây đã.
+es: …Después de conseguir más cuerda.
+zh: ……先等我再去找点绳子。
+ja: …その前に、ひもをもっと取ってくる。
+ko: …줄 좀 더 구해 온 다음에요.
+== After stage T8 · Hold the String · to you alone
+= +story.ch6.landing.neverSaid | Lumiwick
+en: You never said you'd snuff it. I noticed.
+vi: Ngươi chưa từng nói là sẽ dập tắt nó. Ta để ý rồi.
+es: Tú nunca dijiste que la apagarías. Me di cuenta.
+zh: 你从来没说过要把它弄灭。我都听着呢。
+ja: きみは一度も「消す」って言わなかった。ちゃんと気づいてたよ。
+ko: 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요.
+= +story.ch6.landing.onlyForYou | Lumiwick
+en: So this is only for you.
+vi: Nên chuyện này ta chỉ nói cho ngươi biết.
+es: Así que esto es solo para ti.
+zh: 所以，这个只告诉你。
+ja: だから、これはきみにだけ教える。
+ko: 그러니까 이건 그쪽한테만 말할게요.
+= story.ch6.landing.whereYouStarted | Lumiwick
+en: …Under where you started.
+vi: …Ngay bên dưới nơi ngươi bắt đầu chuyến đi.
+es: …Debajo de donde empezaste.
+zh: ……就在你出发的地方，下面。
+ja: …きみが旅を始めた場所の、下。
+ko: …그쪽이 처음 출발한 곳, 그 아래예요.
+== After stage T8 · Back On · Every window lit. The soup joke lands last
+= story.ch6.festival.title | title
+en: Back On
+vi: Lễ Hội Lại Mở
+es: Sí hay festival
+zh: 庆典继续
+ja: お祭り、再開
+ko: 다시 축제
+= +story.ch6.festival.everyHearth | caption
+en: That night, every hearth in the village stayed lit.
+vi: Đêm đó, bếp nhà nào trong làng cũng cháy suốt.
+es: Esa noche, ningún fogón del pueblo se apagó.
+zh: 那天夜里，家家户户的炉子都烧了一整夜。
+ja: その夜、村じゅうの炉の火は、ひとつも消えなかった。
+ko: 그날 밤, 마을의 모든 화덕은 끝까지 꺼지지 않았어요.
+= +story.ch6.festival.missGazpacho | Auntie Ladle
+en: Soup's hot, dears. …I'll miss the gazpacho.
+vi: Súp nóng rồi mấy đứa ơi. …Dì sẽ nhớ món súp lạnh lắm.
+es: La sopa está caliente, corazones. …Voy a extrañar el gazpacho.
+zh: 汤热好啦，孩子们。……我会想念西班牙冷汤的。
+ja: スープ、熱いよ、みんな。…冷製スープが恋しくなるわね。
+ko: 여러분, 수프가 뜨거워요! …냉수프가 그리울 거예요.
+== After stage T8 · Back On · It was missed, and nobody scolds
+= +story.ch6.festival.youreLate | Granny Maple
+en: You're late, Lumiwick.
+vi: Con tới trễ đó, Lumiwick.
+es: Llegas tarde, Lumiwick.
+zh: 你来晚了，Lumiwick。
+ja: 遅かったねえ、Lumiwick。
+ko: 늦었구나, Lumiwick.
+= +story.ch6.festival.stillOn | Lumiwick
+en: …Is the festival still on?
+vi: …Lễ hội còn không bà?
+es: …¿Todavía hay festival?
+zh: ……庆典还办吗？
+ja: …お祭り、まだやってる？
+ko: …축제 아직 해요?
+== After stage T8 · Back On · Home
+= +story.ch6.festival.itIsNow | Granny Maple
+en: It is now.
+vi: Giờ thì còn.
+es: Ahora sí.
+zh: 你来了，就办。
+ja: 今、始まったところだよ。
+ko: 이제 시작이란다.
+== After stage T8 · Back On · The end of its counting: nobody has to tell it
+= +story.ch6.festival.fortyEight | Granny Maple
+en: One chestnut for every brave day, little one. That makes forty-eight.
+vi: Mỗi ngày gan dạ là một hạt dẻ, con à. Vậy là bốn mươi tám hạt.
+es: Una castaña por cada día valiente, mi vida. Con esta, cuarenta y ocho.
+zh: 勇敢一天，一颗栗子，小家伙。这下四十八颗了。
+ja: 勇気を出した日に、栗をひとつ。これで48こ目だね。
+ko: 용감한 날마다 알밤 하나씩이지, 아가. 이걸로 마흔여덟 개구나.
+= +story.ch6.festival.iWasBrave | Pyranda
+en: I was brave.
+vi: Hôm nay mình gan dạ thật.
+es: Fui valiente.
+zh: 我刚才很勇敢。
+ja: わたし、勇気を出せたんだ。
+ko: 저 용감했네요.
+= +story.ch6.festival.didntAsk | Pyranda
+en: …I didn't even have to ask!
+vi: …Mà lần này mình không cần hỏi ai hết!
+es: …¡Y ni siquiera tuve que preguntar!
+zh: ……这次，我都不用问别人了！
+ja: …今日は、聞かなくてもわかった！
+ko: …이번엔 안 물어봐도 알겠어요!
+== After stage T8 · Back On · The lanterns leave the ground; one is older, and small
+= +story.ch6.festival.thatOnesMine | Pyranda
+en: That one's mine! From when I was little. “Wish I was brave.”
+vi: Cái đó của mình! Từ hồi còn nhỏ. “Ước gì mình gan dạ.”
+es: ¡Ese es mío! De cuando era pequeñez. “Ojalá tuviera valor”.
+zh: 那盏是我的！我小时候写的。“希望我能勇敢。”
+ja: あれ、わたしの！小さいころの。「勇気が出せますように」って。
+ko: 저거 제 거예요! 어릴 때 쓴 거. “용감해지고 싶어요.”
+== After stage T8 · Back On · It lets its wish go
+= +story.ch6.festival.wantItBack | Cindrake
+en: Want it back?
+vi: Muốn lấy lại không?
+es: ¿Lo quieres de vuelta?
+zh: 要拿回来吗？
+ja: 取り戻す？
+ko: 돌려받을래요?
+= +story.ch6.festival.doneWithIt | Pyranda
+en: No. Let it go up. I'm done with it.
+vi: Không. Để nó bay lên đi. Mình không cần nữa.
+es: No. Que suba. Ya no lo necesito.
+zh: 不用。让它飞吧。我已经用不着许这个愿了。
+ja: ううん。空に行かせてあげて。わたしには、もういらないの。
+ko: 아뇨. 올려 보내요. 이제 필요 없어요.
+== After stage T8 · All the Way Up · up it goes, and the wishes with it
+= story.ch6.festival.note | lettering
+en: LA~
+vi: LA~
+es: LA~
+zh: 拉~
+ja: ラ〜
+ko: 라~
+= +story.ch6.promise.title | title
+en: All the Way Up
+vi: Lên Tới Tận Trời
+es: Hasta lo más alto
+zh: 一直飞到最高处
+ja: 空のてっぺんまで
+ko: 하늘 끝까지
+= story.ch6.festival.rideHome | caption
+en: That year, Lumiwick carried the wishes up itself. All the way up.
+vi: Năm đó, chính Lumiwick mang mọi điều ước lên. Lên tới tận trời.
+es: Ese año, fue Lumiwick quien subió los deseos. Hasta lo más alto.
+zh: 那一年，Lumiwick亲自把愿望送上了天。一直送到最高处。
+ja: その年の願いは、Lumiwickが自分で運んだ。空のてっぺんまで。
+ko: 그해 소원은 Lumiwick이 직접 가지고 올라갔어요. 하늘 끝까지.
+== After stage T8 · All the Way Up · level with Pyranda, half as loud
+= +story.ch6.festival.goingToFindIt | Lumiwick
+en: Cindrake and the others are going to find the wrong note, you know.
+vi: Nhóc biết không, Cindrake với mấy đứa kia sẽ tìm ra nốt sai đó.
+es: Cindrake y el resto van a encontrar la nota equivocada. Tarde o temprano.
+zh: Cindrake他们早晚会找到错音的。
+ja: ねえ、Cindrakeたちは、まちがった音を見つけちゃうよ。
+ko: 있잖아요, Cindrake랑 다들 결국 틀린 음을 찾아낼 거예요.
+= story.ch6.festival.dontLetThem | Lumiwick
+en: Don't let them snuff it.
+vi: Đừng để tụi nó dập tắt nốt đó.
+es: No dejes que la apaguen.
+zh: 别让他们把它弄灭。
+ja: あれを、消させないで。
+ko: 그걸 끄지 못하게 해 줘요.
+== After stage T8 · All the Way Up · Asked, and not answered: the sky speaks first
+= +story.ch6.festival.whatIsIt | Pyranda
+en: Wh-why? What is it?
+vi: S-sao vậy? Nó là gì?
+es: ¿P-por qué? ¿Qué es?
+zh: 为、为什么？它是什么？
+ja: ど、どうして？あれは何なの？
+ko: 왜, 왜요? 그게 뭔데요?
+== After stage T8 · All the Way Up · then up and out, to the north
+= story.ch6.festival.argument | caption
+en: To the north, the sky started an argument.
+vi: Ở phía bắc, bầu trời bắt đầu cãi nhau.
+es: Al norte, el cielo empezó a discutir.
+zh: 北边，天空吵起架来了。
+ja: 北のほうで、空がけんかを始めた。
+ko: 북쪽에서, 하늘이 말다툼을 시작했어요.
+== After stage T8 · All the Way Up · Goodbye at the village's edge: the whole village will hold the string
+= +story.ch6.festival.goOnAhead | Cindrake
+en: Trouble up north! Go on ahead. We'll catch up!
+vi: Phía bắc có chuyện rồi! Bạn với Pyranda đi trước đi. Mình theo sau!
+es: ¡Hay problemas al norte! Adelántense. ¡Yo voy detrás!
+zh: 北边出事了！你们先走。我们随后就到！
+ja: 北で何か起きてる！先に行って。すぐ追いつくから！
+ko: 북쪽에 큰일 났어요! 먼저 가요. 금방 따라갈게요!
+= +story.ch6.festival.whoHolds | Pyranda
+en: But who'll hold the string?
+vi: Nhưng ai sẽ giữ dây?
+es: ¿Pero quién va a sujetar la cuerda?
+zh: 可是谁来拉绳子呢？
+ja: でも、ひもは誰が持つの？
+ko: 그런데 줄은 누가 잡아요?
+= +story.ch6.festival.allOfUs | Granny Maple
+en: We will. All of us. Go be brave, little one.
+vi: Cả làng giữ. Tất cả luôn. Đi đi con, gan dạ lên.
+es: Nosotros. Todos. Ve a ser valiente, mi vida.
+zh: 我们来拉。大家一起。去吧，勇敢的小家伙。
+ja: わたしたちだよ、みんなでね。行っておいで、勇気を出して。
+ko: 우리가 잡지. 다 같이. 용감하게 다녀오렴, 아가.
+== After stage T8 · All the Way Up · What comes next: chapter 7's Keepers, only their shape
+= story.ch6.festival.next | caption
+en: Chapter 7 · Two Hearts, One Storm · Coming soon
+vi: Chương 7 · Hai Trái Tim, Một Cơn Bão · Sắp ra mắt
+es: Capítulo 7 · Dos corazones, una tormenta · Muy pronto
+zh: 第7章 · 两颗心，一场风暴 · 敬请期待
+ja: 第7章 · ふたつの心臓、ひとつの嵐 · 近日公開
+ko: 7장 · 심장 둘, 폭풍 하나 · 곧 공개
+== In the fights
+= story.keeper.flickering | the health bar of Lumiwick
+en: {title} · FLICKERING
+vi: {title} · CHẬP CHỜN
+es: {title} · PARPADEA
+zh: {title} · 忽明忽暗
+ja: {title} · ゆらめき中
+ko: {title} · 깜빡깜빡
+= story.line.c6Delivery | fight line
+en: Pyranda: Special delivery! Sorry!
+vi: Pyranda: Giao hàng tận nơi! Xin lỗi nha!
+es: Pyranda: ¡Entrega especial! ¡Perdón!
+zh: Pyranda：特快专递！对不起！
+ja: Pyranda：特急便です！ごめんね！
+ko: Pyranda: 특급 배송이에요! 미안해요!
+= story.line.c6Lit | fight line
+en: Cindrake: Brazier? Lit. Obviously.
+vi: Cindrake: Lư lửa hả? Thắp rồi. Dĩ nhiên.
+es: Cindrake: ¿El brasero? Encendido. Obvio.
+zh: Cindrake：火盆？点着了。还用说。
+ja: Cindrake：かがり火？もう点いてる。当然。
+ko: Cindrake: 화로요? 불붙였죠. 당연하잖아요.
+= story.line.c6NowhereToLand | fight line
+en: It won't land unless there's somewhere to land.
+vi: Không có chỗ đáp thì Lumiwick không chịu xuống đâu.
+es: No aterriza si no hay dónde aterrizar.
+zh: 没有地方落脚，它就不会下来。
+ja: 下りる場所がなければ、下りてこない。
+ko: 내려앉을 곳이 없으면 내려오지 않아요.
+= story.line.c6TailUp | fight line
+en: Cindrake: Tail up! You've got it!
+vi: Cindrake: Dựng đuôi lên! Bạn làm được mà!
+es: Cindrake: ¡Arriba esa cola! ¡Tú puedes!
+zh: Cindrake：尾巴翘起来！你可以的！
+ja: Cindrake：しっぽ上げて！いけるって！
+ko: Cindrake: 꼬리 세워요! 할 수 있어요!
+= story.line.c6IntoTheWind | fight line
+en: Cindrake: Walk INTO the wind! Trust me.
+vi: Cindrake: Đi NGƯỢC gió! Tin mình đi.
+es: Cindrake: ¡Camina CONTRA el viento! Hazme caso.
+zh: Cindrake：顶着风走！信我。
+ja: Cindrake：風に向かって歩いて！信じて。
+ko: Cindrake: 바람 쪽으로 걸어요! 저만 믿어요.
+= story.line.c6Again | fight line
+en: Cindrake: Again. I'm not even warm yet.
+vi: Cindrake: Nữa đi. Mình còn chưa nóng người mà.
+es: Cindrake: Otra vez. Ni he entrado en calor.
+zh: Cindrake：再来。我还没热身呢。
+ja: Cindrake：もう一回。まだ体も温まってない。
+ko: Cindrake: 다시요. 아직 몸도 안 풀렸어요.
+= story.line.c6Lands | fight line
+en: Lumiwick lands.
+vi: Lumiwick đáp xuống.
+es: Lumiwick aterriza.
+zh: Lumiwick稳稳落地了。
+ja: Lumiwickが下りてきた。
+ko: Lumiwick이 내려앉았어요.
