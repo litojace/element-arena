@@ -23,7 +23,7 @@ import {
   spireWaveLabel,
 } from "./spire-battle";
 import { setHudText } from "./hud-dom";
-import { keeperHolding } from "./story/keeper-phase";
+import { keeperHolding, keeperTitle } from "./story/keeper-phase";
 import { recentStoryLine, storyLine } from "./story/story-lines";
 
 const escape = (s: string) =>
@@ -126,7 +126,7 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
   if ((r.enrage ?? 0) > 0) title = t("raid.hud.furious", { title });
   // A story Keeper's phase: the boss holds, and the phase's line is the callout.
   const holding = keeperHolding(r);
-  if (holding) title = t("story.keeper.holding", { title });
+  title = keeperTitle(r, title);
   return {
     key: `${r.boss}|${twins.map((x) => `${x.id}:${x.name}`).join(",")}`,
     stormTwins,

@@ -67,7 +67,7 @@ const SAVED = stateOf(
 /** The stop Continue plays next in a state: the stop the map picks. */
 function nextOf(state: typeof STATE) {
   const c1 = state.chapters.find((c) => c.id === "c1")!;
-  const next = nextStop(trailStops(STORY_CHAPTERS[0]!, c1));
+  const next = nextStop(trailStops(STORY_CHAPTERS[0]!, c1, new Set()));
   return next ? stopId(next) : null;
 }
 const AFTER_WIN = nextOf(SAVED)!;

@@ -28,13 +28,19 @@ async function keep(info: TestInfo, name: string, body: Buffer) {
   }
 }
 
-async function ready(page: Page) {
+/** Wait until body `who`'s rig is painted ("me", or a name). */
+async function ready(page: Page, who = "me") {
   await expect
     .poll(
       () =>
-        page.evaluate(() =>
-          (window as any).__plaza.rigReady((window as any).__plaza.P),
-        ),
+        page.evaluate((who) => {
+          const p = (window as any).__plaza;
+          return p.rigReady(
+            who === "me"
+              ? p.P
+              : [...p.others.values()].find((o: any) => o.name === who),
+          );
+        }, who),
       {
         timeout: 20_000,
       },
@@ -164,6 +170,16 @@ test("pair emotes: the two step in and reach for each other", async ({
       ),
     )
     .toBe(true);
+  // Rin's parts are painted at their first emote. A pair emote lasts two
+  // seconds, less than that takes on a busy machine: painted before it.
+  await page.evaluate(() => {
+    const p = (window as any).__plaza;
+    p.showEmote(
+      [...p.others.values()].find((o: any) => o.name === "Rin"),
+      "👋",
+    );
+  });
+  await ready(page, "Rin");
   await page.evaluate(() => (window as any).__plaza.setZoom(1.6));
   for (const kind of ["highfive", "hug", "dance"]) {
     await page.evaluate((kind) => {
@@ -186,33 +202,35 @@ test("pair emotes: the two step in and reach for each other", async ({
       )
       .toBe(true);
     for (const age of [0.5, 0.8, 1.2]) {
-      await page.evaluate(
-        ([age, total]) => {
-          const p = (window as any).__plaza;
-          for (const b of [p.P, ...p.others.values()])
-            if (b.pairT > 0) b.pairT = b.emoteT = total - age;
+      // The moment and what it draws, read together: the screenshot of the
+      // moment before can outlast the emote.
+      const { clip, rigged, mine, hers } = await page.evaluate(
+        async ([kind, age, total]) => {
+          const p = (window as any).__plaza,
+            rin = [...p.others.values()].find((o: any) => o.name === "Rin");
+          for (const b of [p.P, rin]) {
+            p.startPair(b, kind);
+            b.pairT = b.emoteT = total - age;
+          }
+          // Two frames: one of them the Plaza has drawn this moment in.
+          for (let i = 0; i < 2; i++)
+            await new Promise((r) => requestAnimationFrame(r));
+          const c = p.worldClient(p.P.x + 55, p.P.y - 40);
+          return {
+            clip: { x: c.x - 160, y: c.y - 95, width: 320, height: 160 },
+            rigged: p.rigged(p.P) && p.rigged(rin),
+            mine: p.P.rigStep,
+            hers: rin.rigStep,
+          };
         },
-        [age, PLAZA_PAIR.playSeconds] as const,
+        [kind, age, PLAZA_PAIR.playSeconds] as const,
       );
-      await page.evaluate(
-        () => new Promise((r) => requestAnimationFrame(() => r(0))),
-      );
-      const clip = await page.evaluate(() => {
-        const p = (window as any).__plaza,
-          c = p.worldClient(p.P.x + 55, p.P.y - 40);
-        return { x: c.x - 160, y: c.y - 95, width: 320, height: 160 };
-      });
+      expect(rigged, `${kind} at ${age} s`).toBe(true);
       await keep(info, `pair-${kind}-${age}`, await page.screenshot({ clip }));
       if (age === 0.8) {
         // Each stepped toward the other, by the same amount.
-        const [mine, hers, gap] = await page.evaluate(() => {
-          const p = (window as any).__plaza,
-            rin = [...p.others.values()].find((o: any) => o.name === "Rin");
-          return [p.P.rigStep, rin.rigStep, Math.abs(rin.x - p.P.x)];
-        });
-        console.log(kind, mine, hers, gap);
-        expect(mine).toBeGreaterThan(5);
-        expect(hers).toBeCloseTo(mine, 0);
+        expect(mine, kind).toBeGreaterThan(5);
+        expect(hers, kind).toBeCloseTo(mine, 0);
       }
     }
     await page.evaluate(() => {
