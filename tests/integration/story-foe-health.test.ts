@@ -22,7 +22,7 @@ const champions = (room: StoryRoom, p: Fighter) =>
 const foesOf = (room: StoryRoom) => room.players.filter((p) => p.id !== "me");
 
 /** A duel's room with this foe, everyone still. */
-function duel(health?: number, encore = false) {
+function duel(health?: number, encore = false, encoreHealth?: number) {
   const row: Partial<StoryStage> = {
     kind: "duel",
     foes: [
@@ -30,6 +30,7 @@ function duel(health?: number, encore = false) {
         champion: "halcyra" as CharacterId,
         level: "hard",
         ...(health === undefined ? {} : { health }),
+        ...(encoreHealth === undefined ? {} : { encoreHealth }),
       },
     ],
   };
@@ -67,6 +68,11 @@ describe("a foe's own health in a duel", () => {
       Math.round(champions(arena, foe) * 0.65),
     );
     expect(seen.hp / fullHealth(shot, seen)).toBe(0.5);
+  });
+  it("is the Encore's own there, when the row gives one", () => {
+    const { arena, foe } = duel(0.65, true, 1.1);
+    expect(foe.hp).toBe(Math.round(champions(arena, foe) * 1.1));
+    expect(duel(0.65, false, 1.1).foe.hp).toBe(duel(0.65).foe.hp);
   });
   it("is the champion's in the Encore, and where the row says nothing", () => {
     for (const { arena, foe } of [duel(0.65, true), duel()]) {

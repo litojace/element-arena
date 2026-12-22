@@ -55,7 +55,7 @@ chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 | -------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                                  |
 | `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                            |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured health     | `STORY_KEEPERS`, `keepers/keepers.ts`                                 |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers    | `STORY_KEEPERS`, `keepers/keepers.ts`                                 |
 | `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                             |
 | `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                       |
 | `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)              |
@@ -100,6 +100,7 @@ docs/story/08-missing-rules.md on `claude/story-design`):
 | a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal      |
 | a foe's `encore: "normal"`                | Its own level in the stage's Encore, where every other foe is at Hard                                                                                |
 | a foe's `health: 0.65`                    | Its full health in the stage, times its champion's own (0.4 to 2). Its bar, heals and every share of health read it; the Encore keeps the champion's |
+| a foe's `encoreHealth: 1.1`               | The same in the stage's Encore, which never reads `health`                                                                                           |
 
 The star goals are in `star-goals.ts`, one doc line each. A goal the stage
 could never count (`answer-borrowed` with a captain whose move has no
@@ -217,6 +218,9 @@ export const nobodyLeaves = (seats: KeeperSeats) =>
   at 0. The goes lost are the stage's `first-try` goal.
 - `ctx.eased` is true after three lost goes (`easesAfter`, or `"never"`):
   play the easier numbers. `seats.encore` is the Encore: play the harder.
+- A Keeper's own measured numbers sit beside its phase: `health` (trail and
+  Encore) and `encoreDamage`, which makes every hit of the boss in the Encore
+  take that much more, the phase's own hits included.
 - The player's health stops at 1 while the phase holds (`keepsUp`).
 - `ctx.cast(attack, target)` starts one of the boss's own attacks, `land()`
   lands what is due and `clear()` stops them. The raid's own world (its

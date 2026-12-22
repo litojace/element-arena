@@ -188,6 +188,23 @@ describe("rules chapters 2–7 need", () => {
       expect(() => plan(wrong)).toThrow(/health is 0.4 to 2 times/);
   });
 
+  it("gives a foe its Encore's own health there, never in the stage", () => {
+    const [foe] = stage("c1-t1").foes;
+    const plan = (own: Partial<typeof foe>, encore: boolean) =>
+      storyRoomPlan({ ...stage("c1-t1"), foes: [{ ...foe!, ...own }] }, encore)
+        .foes[0]!;
+    expect(plan({ encoreHealth: 1.1 }, true).health).toBe(1.1);
+    expect(plan({ encoreHealth: 1.1 }, false)).not.toHaveProperty("health");
+    const both = { health: 0.65, encoreHealth: 1.1 };
+    expect(plan(both, false).health).toBe(0.65);
+    expect(plan(both, true).health).toBe(1.1);
+    // Refused in either room, so a wrong row never waits for its Encore.
+    for (const encore of [false, true])
+      expect(() => plan({ encoreHealth: 2.1 }, encore)).toThrow(
+        /health is 0.4 to 2 times/,
+      );
+  });
+
   it("has no Encore room for a stage without one", () => {
     const once = { ...stage("c1-t1"), encore: null };
     expect(storyRoomPlan(once, false).encore).toBe(false);
