@@ -484,7 +484,7 @@ export function createWorld({
       return lives
         .filter((l) => isFree(l, now))
         .sort((a, b) => Math.abs(a.at.x - x) - Math.abs(b.at.x - x))
-        .slice(0, LOOKERS)
+        .slice(0, Math.min(LOOKERS, acts))
         .map(({ id }) => ({ kind: "look", id, x }));
     },
 

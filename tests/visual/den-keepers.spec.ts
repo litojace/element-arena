@@ -393,21 +393,47 @@ test("in a friend's party the den holds the leader's Keepers, and yours are back
   }
 });
 
-/** Those that go somewhere or do something now; a blink is nothing. */
-const active = (page: Page) =>
-  page.evaluate(() => {
-    const does = document
-      .getAnimations()
-      .filter(
-        (a) =>
-          !(a instanceof CSSAnimation) &&
-          Number(a.effect!.getComputedTiming().duration) > 400,
-      )
-      .map((a) => (a.effect as KeyframeEffect).target!.closest(".dk"));
-    return [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")]
-      .filter((k) => k.classList.contains("is-going") || does.includes(k))
-      .map((k) => k.dataset.keeper!);
-  });
+/**
+ * Watches the den for `ms`, every frame: the most that went somewhere or did
+ * something at once, and everyone who did. A blink is nothing, and one whose
+ * moment is as good as over is done.
+ */
+const watchDen = (page: Page, ms: number) =>
+  page.evaluate(
+    (ms) =>
+      new Promise<{ most: string[]; did: string[] }>((done) => {
+        const until = performance.now() + ms,
+          did = new Set<string>();
+        let most: string[] = [];
+        const doing = (a: Animation) => {
+          const { duration, progress } = a.effect!.getComputedTiming();
+          return (
+            !(a instanceof CSSAnimation) &&
+            Number(duration) > 400 &&
+            (progress ?? 1) < 0.9
+          );
+        };
+        const look = () => {
+          const busy = document
+              .getAnimations()
+              .filter(doing)
+              .map((a) => (a.effect as KeyframeEffect).target!.closest(".dk")),
+            now = [
+              ...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk"),
+            ]
+              .filter(
+                (k) => k.classList.contains("is-going") || busy.includes(k),
+              )
+              .map((k) => k.dataset.keeper!);
+          for (const id of now) did.add(id);
+          if (now.length > most.length) most = now;
+          if (performance.now() < until) requestAnimationFrame(look);
+          else done({ most, did: [...did] });
+        };
+        look();
+      }),
+    ms,
+  );
 
 test("Low graphics keeps them all, and has two at most doing something at once", async ({
   browser,
@@ -424,14 +450,9 @@ test("Low graphics keeps them all, and has two at most doing something at once",
   try {
     await expect.poll(() => inDen(page)).toEqual([...BODIES]);
     await expect(page.locator("#lobby-keepers.is-light")).toHaveCount(1);
-    const did = new Set<string>();
-    for (let look = 0; look < 80; look++) {
-      const now = await active(page);
-      expect(now.length, `at once: ${now}`).toBeLessThanOrEqual(2);
-      now.forEach((id) => did.add(id));
-      await page.waitForTimeout(250);
-    }
-    expect(did.size, `did something: ${[...did]}`).toBeGreaterThan(2);
+    const { most, did } = await watchDen(page, 20_000);
+    expect(most.length, `at once: ${most}`).toBeLessThanOrEqual(2);
+    expect(did.length, `did something: ${did}`).toBeGreaterThan(2);
     expect(errors).toEqual([]);
   } finally {
     await context.close();
@@ -475,16 +496,14 @@ test("with Reduce motion they are still pictures that fade into the next, and a 
     // Their fade in as they are placed.
     await page.waitForTimeout(600);
     // Past many a moment of theirs: only fades, and one after the other.
-    let faded = 0;
+    const watched = watchDen(page, 30_000);
     for (let look = 0; look < 100; look++) {
-      const now = await moving();
-      expect(now.filter((what) => what !== "opacity")).toEqual([]);
-      const at = await active(page);
-      expect(at.length, `at once: ${at}`).toBeLessThanOrEqual(1);
-      faded += Number(now.length > 0);
+      expect((await moving()).filter((what) => what !== "opacity")).toEqual([]);
       await page.waitForTimeout(200);
     }
-    expect(faded).toBeGreaterThan(0);
+    const { most, did } = await watched;
+    expect(most.length, `at once: ${most}`).toBeLessThanOrEqual(1);
+    expect(did.length, `did something: ${did}`).toBeGreaterThan(2);
     await page.locator('.dk[data-keeper="grumblecrag"]').tap();
     await expect(page.locator(".dk-line")).toBeVisible();
     const face = await moving();

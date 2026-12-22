@@ -495,11 +495,13 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
           drawn.map((d) =>
             animate(d, [{ opacity: from }, { opacity: to }], FADES_MS),
           );
-      const out = fade(1, 0);
-      await Promise.all(out.map((a) => a.finished));
+      const over = (fades: Animation[]) =>
+        Promise.all(fades.map((a) => a.finished));
+      await over(fade(1, 0));
       if (gone) return;
       rest(at, seat ? 1 : turned);
-      fade(0, 1);
+      // It isn't there before it is seen: the next one waits for that.
+      await over(fade(0, 1));
     },
     /** Where it is for a while, between two stretches; false: called off. */
     async stays(ms: number) {

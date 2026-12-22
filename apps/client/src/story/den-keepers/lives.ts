@@ -115,7 +115,9 @@ export function createLives(
     const { from } = h.legs[0],
       stays = from[0] === h.to.x && from[1] === h.to.y;
     await puppetOf(h.id).fadeTo(stays ? undefined : h.to);
-    if (world === mine) mine.arrived(h.id, now);
+    if (world !== mine) return;
+    const next = mine.arrived(h.id, now);
+    if (next) happens(next, mine);
   }
 
   function happens(h: Happening, mine: World) {
