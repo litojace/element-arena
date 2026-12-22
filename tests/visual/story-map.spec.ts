@@ -1,3 +1,4 @@
+import { frameRoom } from "./frame-room";
 import { expect, test, type Page } from "@playwright/test";
 import {
   buildStoryState,
@@ -91,6 +92,39 @@ const friendsShown = (page: Page) =>
       next: r.querySelector(".friend-next")!.textContent,
     })),
   );
+
+/**
+ * The Notebook's star chests, one line each: what a chest pays sits on its
+ * star count's line and ends at the column's right edge, its item last, and
+ * every chest is on screen without scrolling. Returns what is wrong.
+ */
+const chestProblems = (page: Page) =>
+  page.locator(".wm-chests li").evaluateAll((rows) => {
+    const out: string[] = [];
+    const sheet = document
+      .querySelector(".wm-book-page")!
+      .getBoundingClientRect();
+    if (rows.length !== 4) out.push(`${rows.length} chests, not 4`);
+    rows.forEach((row, i) => {
+      const line = row.getBoundingClientRect(),
+        middle = line.top + line.height / 2;
+      const parts = [
+        ...row.querySelectorAll(".wm-reward-bits > *, .wm-prize"),
+      ].map((e) => e.getBoundingClientRect());
+      for (const p of parts)
+        if (Math.abs(p.top + p.height / 2 - middle) > 2)
+          out.push(`chest ${i + 1}: a prize is off its line`);
+      for (let k = 1; k < parts.length; k++)
+        if (parts[k].left < parts[k - 1].right)
+          out.push(`chest ${i + 1}: prize ${k + 1} is out of order`);
+      const last = row.querySelector(".wm-chest-pay")!.lastElementChild!;
+      if (Math.abs(last.getBoundingClientRect().right - line.right) > 1)
+        out.push(`chest ${i + 1}: not at the right edge`);
+      if (line.bottom > sheet.bottom || line.bottom > innerHeight)
+        out.push(`chest ${i + 1}: below the fold`);
+    });
+    return out;
+  });
 
 async function start(page: Page, size: Size, lang = "en", state = STATE) {
   await skipTour(page);
@@ -365,6 +399,11 @@ for (const size of SIZES)
           );
         expect(new Set(ends).size).toBe(1);
         await snap(page, info, `story-friends-${lang}-${size.name}`);
+        expect(await chestProblems(page)).toEqual([]);
+        const frame = page.locator(
+          ".wm-chests .wm-prize:has([data-frame-stars])",
+        );
+        expect(await frameRoom(frame)).toBeGreaterThanOrEqual(2);
         await page.locator(".friend-pays").scrollIntoViewIfNeeded();
         await snap(page, info, `story-friends-foot-${lang}-${size.name}`);
         expect(await shapeProblems(page)).toEqual([]);

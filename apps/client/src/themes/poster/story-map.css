@@ -610,10 +610,16 @@
   min-height: 32px;
   font: 700 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
 }
+/* One line a chest: the stars, then what it pays against the right edge,
+   its item last (docs/story-rewards.md). */
 :root[data-ui="poster"] .wm-chest-pay {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: flex-end;
+  gap: 8px;
+}
+:root[data-ui="poster"] .wm-chest-pay .wm-prizes {
+  flex: none;
 }
 :root[data-ui="poster"] .wm-chest-pay .ui-price {
   color: var(--tx-coin);
@@ -648,6 +654,25 @@
   }
   :root[data-ui="poster"] .wm-region {
     transform: translate(-50%, -28px);
+  }
+  /* The four chests in view without scrolling: items a finger big. */
+  :root[data-ui="poster"] .wm-chests {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .wm-chests li {
+    min-height: 28px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-prize.is-item {
+    width: 44px;
+    height: 44px;
+  }
+  /* The frame as much smaller as its button, its crest as clear of the edge. */
+  :root[data-ui="poster"]
+    .wm-chests
+    .wm-prize
+    .raid-cosmetic-preview[data-frame-stars] {
+    width: 22px;
+    height: 22px;
   }
 }
 /* Narrow screens (portrait, a split window): the card under the map. */
@@ -690,6 +715,12 @@
   }
   :root[data-ui="poster"] .wm-note {
     font-size: calc(12px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wm-spread {
+    column-gap: 48px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-count {
+    font-size: calc(15px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-mark {
     font-size: calc(13px * var(--text-scale, 1));
@@ -841,10 +872,4 @@
 :root[data-ui="poster"] .wm-chest-line svg {
   width: 16px;
   height: 16px;
-}
-:root[data-ui="poster"] .wm-chest-pay {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
 }

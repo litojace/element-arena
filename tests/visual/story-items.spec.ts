@@ -1,3 +1,4 @@
+import { frameRoom } from "./frame-room";
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { STORY_ENTRANCE, STORY_FRAME } from "../../packages/shared/src/journey";
@@ -313,25 +314,7 @@ for (const size of SIZES)
       );
       await expect(prize).toBeVisible();
       await settle(page);
-      const room = await prize.evaluate((b) => {
-        const pic = b.querySelector<HTMLElement>(".raid-cosmetic-preview")!;
-        const r = pic.getBoundingClientRect();
-        const box = b.getBoundingClientRect();
-        const edge = parseFloat(getComputedStyle(b).borderTopWidth);
-        const ring = getComputedStyle(pic, "::before");
-        const crest = getComputedStyle(pic, "::after");
-        const crestTop = r.top + parseFloat(crest.top);
-        const ringTop = r.top + parseFloat(ring.top);
-        const ringBottom = r.bottom - parseFloat(ring.bottom);
-        const ringLeft = r.left + parseFloat(ring.left);
-        const ringRight = r.right - parseFloat(ring.right);
-        return Math.min(
-          Math.min(crestTop, ringTop) - (box.top + edge),
-          box.bottom - edge - ringBottom,
-          ringLeft - (box.left + edge),
-          box.right - edge - ringRight,
-        );
-      });
+      const room = await frameRoom(prize);
       expect(room).toBeGreaterThanOrEqual(2);
       await snap(page, info, `story-chest-frame-prize-${label(size)}`);
       expect(errors).toEqual([]);
