@@ -20,8 +20,12 @@ import {
   PAINTED_DIR,
   inputsHash,
 } from "../../scripts/sticker-paint/inputs.mjs";
+import { championArt } from "../../scripts/sticker-paint/champion-art";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
-import { STICKER_ART } from "../../apps/client/src/story/stickers/paint/sticker-art";
+import {
+  STICKER_ART,
+  championsShown,
+} from "../../apps/client/src/story/stickers/paint/sticker-art";
 
 // Story mode's comic stickers (docs/story-stickers.md).
 const stickers = STICKER_PACKS.flatMap((p) => p.stickers);
@@ -95,6 +99,21 @@ describe("the pictures", () => {
       noted.inputs,
       "A sticker's drawing changed: paint again with `npx playwright test --config scripts/sticker-paint/playwright.config.ts` and commit story/stickers/painted/",
     ).toBe(inputsHash());
+  });
+
+  it("show every champion as it is drawn now", () => {
+    const { champions } = JSON.parse(
+        readFileSync(PAINTED_DIR + "inputs.json", "utf8"),
+      ),
+      now = championArt();
+    const redrawn = [...championsShown()]
+      .filter(([id]) => champions[id] !== now[id])
+      .map(([id, { stickers }]) => `${id} (${stickers.join(", ")})`);
+    expect(
+      redrawn,
+      'These champions were redrawn: place each sticker\'s face again (story/stickers/paint/sticker-art.ts; docs/story-stickers.md, "When a champion is redrawn"), paint with `npx playwright test --config scripts/sticker-paint/playwright.config.ts`, look at the pictures, and commit story/stickers/painted/',
+    ).toEqual([]);
+    expect(Object.keys(champions).sort()).toEqual(Object.keys(now).sort());
   });
 
   it("are never drawn by the game itself", () => {

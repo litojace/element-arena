@@ -2,9 +2,10 @@
 // to run it). The painting is the client's own code
 // (story/stickers/paint/build.ts), run in the visual harness's page; this
 // saves each picture as painted/<id>.webp and, when it painted them all, the
-// inputs' hash in painted/inputs.json.
+// inputs' hash and the champions' (champion-art.ts) in painted/inputs.json.
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { championArt } from "./champion-art";
 import { PAINTED_DIR, STICKERS_DIR, inputsHash } from "./inputs.mjs";
 
 const only = process.env.STICKERS?.split(",").filter(Boolean) ?? [];
@@ -31,6 +32,10 @@ test("paint the stickers", async ({ page }) => {
   if (!only.length)
     writeFileSync(
       `${PAINTED_DIR}inputs.json`,
-      JSON.stringify({ inputs: inputsHash() }, null, 2) + "\n",
+      JSON.stringify(
+        { inputs: inputsHash(), champions: championArt() },
+        null,
+        2,
+      ) + "\n",
     );
 });

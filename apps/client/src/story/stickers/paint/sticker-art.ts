@@ -4,6 +4,8 @@
  * marks round it. Drawn in a STICKER_SIZE square; die-cut.ts adds the rim.
  * A new chapter's stickers are entries here and in the shared catalogue.
  */
+import type { CharacterId } from "@arena/shared";
+import type { Mood } from "../../../creature-design";
 import {
   championFigures,
   eyelessFigure,
@@ -100,7 +102,9 @@ function keeper<K extends KeeperWithFigure>(
 export interface StickerArt {
   /** The champion poses it needs, painted before it is drawn. */
   poses?: readonly Pose[];
-  draw(c: Ctx, figures: Figure[]): void | Promise<void>;
+  /** A champion it draws its own eyes on; its picture comes after the poses. */
+  eyeless?: CharacterId;
+  draw(c: Ctx, figures: Figure[]): void;
 }
 
 export const STICKER_ART: Record<string, StickerArt> = {
@@ -117,9 +121,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c1-nap": {
-    async draw(c) {
-      const f = await eyelessFigure("terradon");
-      champion(c, f, { x: 112, top: 16, w: 284, bust: 238 }, asleep);
+    eyeless: "terradon",
+    draw(c, [turtle]) {
+      champion(c, turtle, { x: 112, top: 16, w: 284, bust: 238 }, asleep);
       marks.snore(c, 184, 82, 26);
       marks.snore(c, 212, 44, 33);
     },
@@ -145,9 +149,9 @@ export const STICKER_ART: Record<string, StickerArt> = {
 
   /* ---- Chapter 2: the tide ---- */
   "c2-awkward": {
-    async draw(c) {
-      const f = await eyelessFigure("tidefin");
-      champion(c, f, { x: 128, top: 2, w: 236, bust: 236 }, awkward);
+    eyeless: "tidefin",
+    draw(c, [fish]) {
+      champion(c, fish, { x: 128, top: 2, w: 236, bust: 236 }, awkward);
       marks.drop(c, 212, 50, 21, 0.2);
     },
   },
@@ -270,5 +274,26 @@ export const STICKER_ART: Record<string, StickerArt> = {
 export async function drawSticker(c: Ctx, id: string) {
   const art = STICKER_ART[id];
   if (!art) throw new Error(`sticker-art: no drawing for the sticker "${id}"`);
-  await art.draw(c, await championFigures(art.poses ?? []));
+  const figures = await championFigures(art.poses ?? []);
+  if (art.eyeless) figures.push(await eyelessFigure(art.eyeless));
+  art.draw(c, figures);
+}
+
+/** Every champion a sticker shows: in which ones, and in which moods. */
+export function championsShown() {
+  const shown = new Map<
+    CharacterId,
+    { stickers: string[]; moods: Set<Mood> }
+  >();
+  const add = (id: CharacterId, sticker: string, mood: Mood = "normal") => {
+    const at = shown.get(id) ?? { stickers: [], moods: new Set() };
+    if (!at.stickers.includes(sticker)) at.stickers.push(sticker);
+    at.moods.add(mood);
+    shown.set(id, at);
+  };
+  for (const [sticker, { poses, eyeless }] of Object.entries(STICKER_ART)) {
+    for (const p of poses ?? []) add(p.champion, sticker, p.mood);
+    if (eyeless) add(eyeless, sticker);
+  }
+  return shown;
 }

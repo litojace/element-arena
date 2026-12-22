@@ -85,10 +85,11 @@ drawings. Look at a new one at 3× and at 44 px on a court's floor.
 
 ## When a champion is redrawn
 
-Eleven of the 16 stickers show a champion. **No test fails when a champion's
-body changes** (its rig is not in the paint's hash), so whoever redraws one
-of these (all 18 get new bodies in version 2.0) also places its face again in
-`sticker-art.ts`, paints and looks:
+Eleven of the 16 stickers show a champion. `painted/inputs.json` remembers
+each one's drawing, and `tests/unit/stickers.test.ts` fails, naming the champion
+and its stickers, when it changes. Whoever redraws one of these (all 18 get
+new bodies in version 2.0) places its face again in `sticker-art.ts`, paints
+and looks:
 
 | Champion    | Stickers                |
 | ----------- | ----------------------- |
