@@ -37,6 +37,8 @@ export interface FawnLook {
    * Kept as it was if the other stage's atlas isn't painted.
    */
   turning?: { to: Stage; mix: number };
+  /** No shadow of its own: whoever shows it draws one (a fight's). */
+  noShadow?: boolean;
   /** Reduce motion (reduced-motion.ts `reducedMotion()`). */
   reduced?: boolean;
   /**
@@ -88,13 +90,16 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     o.from && o.from.mix < 1
       ? mixPose(fawnPose({ ...o, ...o.from, view }), now, o.from.mix)
       : now;
+  const shown = ({ part }: Placement) => !(o.noShadow && part === "shadow");
   const { pieces, anchors } = placeFawn(o.stage, o.facing, pose);
-  const drawn: Drawn[] = pieces.map((piece) => ({ piece, atlas, alpha: 1 }));
+  const drawn: Drawn[] = pieces
+    .filter(shown)
+    .map((piece) => ({ piece, atlas, alpha: 1 }));
   if (turning && next) {
     const { incoming, outgoing } = coatLight(turning.mix);
     for (const d of drawn) d.alpha = outgoing;
     layCoat(drawn, {
-      pieces: placeFawn(turning.to, o.facing, pose).pieces,
+      pieces: placeFawn(turning.to, o.facing, pose).pieces.filter(shown),
       atlas: next,
       alpha: incoming,
     });

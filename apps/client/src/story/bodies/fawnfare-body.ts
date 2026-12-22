@@ -153,6 +153,8 @@ function paint(frame: BodyFrame, facing: Facing, look: BodyLook) {
     turning: { to: "tuned", mix: coat },
     time: clock,
     facing,
+    // It stands on a champion's shadow (drawGround): never two at once.
+    noShadow: true,
     reduced,
     scale: FIGHT_SCALE,
   };
