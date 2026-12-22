@@ -32,6 +32,9 @@ function coat({ C, T, B, W }: Body, hem: number) {
 export const epicBackCut = (body: Body, hem: number) =>
   redesignOf(body.id) ? coat(body, hem) : panel(body, hem);
 
-/** Half the width of what lies across an Epic back's shoulders. */
-export const epicShoulder = ({ id, W }: Pick<Body, "id" | "W">) =>
-  redesignOf(id) ? W - SHOULDER_IN - 1 : W;
+/** What is sewn on an Epic back: as drawn, or cut at the slimmer coat's edge. */
+export function sewnOnEpicBack(body: Body, hem: number, svg: string) {
+  if (!redesignOf(body.id) || !svg) return svg;
+  const id = `epic-coat-${body.id}-${hem}`;
+  return `<defs><clipPath id="${id}"><path d="${coat(body, hem)}"/></clipPath></defs><g clip-path="url(#${id})">${svg}</g>`;
+}

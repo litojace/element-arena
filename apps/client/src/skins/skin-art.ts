@@ -2653,6 +2653,17 @@ export function accessorySvg(
       const w = side ? 36 : 44;
       const pad = (x: number) =>
         `<ellipse cx="${x}" cy="${top + 14}" rx="9" ry="11" fill="#ffd2e4" stroke="${ink}"/>`;
+      // A redesigned head shows its near ear only in profile: one pad, at the
+      // temple, its band going over the top to the far side.
+      if (side && redesignOf(id)) {
+        const x = cx - side * 6;
+        return [
+          [
+            "flame",
+            `<path d="M${x} ${top + 30}Q${x - side * 3} ${top + 6} ${cx + side * 2} ${top - 1}" stroke="#ff8fb8" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="${x}" cy="${top + 34}" rx="10" ry="12" fill="#ffd2e4" stroke="${ink}"/>`,
+          ],
+        ];
+      }
       return [
         [
           "flame",

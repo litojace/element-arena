@@ -18,7 +18,7 @@ import {
   creatureSvgRenderer,
 } from "../../apps/client/src/creature-design";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
-import { headOutline } from "../../apps/client/src/skins/head-fit";
+import { headOutline, headSpan } from "../../apps/client/src/skins/head-fit";
 import { epicBackCut } from "../../apps/client/src/skins/epic-coat";
 import {
   napeDrop,
@@ -79,6 +79,17 @@ describe("skins on a redesigned champion", () => {
     expect(edge()).toBe(back.C - back.W - 2);
     polish("pyranda");
     expect(edge()).toBeGreaterThan(back.C - back.W);
+  });
+
+  it("tie a bandana from edge to edge of the new skull, and leave today's", () => {
+    const ends = [63, 137] as const;
+    const kit = { ...FRONT, id: "cindrake" as const };
+    expect(tiedRound(kit, 60, ends).at(ends[0])).toBe(ends[0]);
+    polish("cindrake");
+    const [left, right] = headSpan(kit, 60);
+    const tied = tiedRound(kit, 60, ends);
+    expect(tied.at(ends[0])).toBeCloseTo(left + 1, 0);
+    expect(tied.at(ends[1])).toBeCloseTo(right - 1, 0);
   });
 
   it("move a nape collar down with a head that hangs lower, never up", () => {

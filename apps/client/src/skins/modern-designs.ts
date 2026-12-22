@@ -1,4 +1,4 @@
-import { epicBackCut } from "./epic-coat";
+import { epicBackCut, sewnOnEpicBack } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
@@ -147,7 +147,7 @@ const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
         k.path(epicBackCut(k, hem), color) +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="${color}" stroke="${k.ink}" stroke-width=".9" stroke-linejoin="round"/>` +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity=".28" stroke="none"/>` +
-          extra
+          sewnOnEpicBack(k, hem, extra)
       : // Cut from the champion's own back pattern (fashion-fits.ts), the
         // shape its front and profile are cut from, with the same edge.
         k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 6 + hem, 0, color, "none") + extra);

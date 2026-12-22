@@ -1,4 +1,3 @@
-import { epicShoulder } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
@@ -104,7 +103,7 @@ function design(id: CharacterId): Design {
       // leaves or a cotton tail.
       backUnder(k, r.suit,
         k.rect(k.C - 4, k.T - 2, 8, k.B - k.T + 4, 0, r.stripe, "none", 0) +
-          checker(k, k.C - epicShoulder(k), k.C + epicShoulder(k), k.T + 1, 2.6));
+          checker(k, k.C - k.W, k.C + k.W, k.T + 1, 2.6));
       const trait = BACK_TRAIT[id];
       if (trait?.kind === "shell" || trait?.kind === "rock") {
         const [, y0, , y1] = trait.box;
