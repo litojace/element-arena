@@ -240,7 +240,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
   const goals = stage.goals
     .map(
       (g, i) =>
-        `<li>${star((bits & (1 << i)) !== 0)}<span>${esc(goalText(g))}</span></li>`,
+        `<li>${star((bits & (1 << i)) !== 0)}<span>${esc(goalText(g, stage))}</span></li>`,
     )
     .join("");
   const act = state?.open

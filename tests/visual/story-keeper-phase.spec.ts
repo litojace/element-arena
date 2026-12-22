@@ -297,6 +297,78 @@ for (const lang of ["es", "vi"] as const)
       }
     });
 
+/** The count a phase of chapters 2–7 keeps (phase-goes.ts), as its bar shows it. */
+function countBar(page: Page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>(".raid-boss-health")!;
+    const fill = bar.querySelector<HTMLElement>(".raid-boss-fill")!;
+    const label = bar.querySelector<HTMLElement>(".raid-boss-pct")!;
+    const box = bar.getBoundingClientRect(),
+      words = document.createRange();
+    words.selectNodeContents(label);
+    const text = words.getBoundingClientRect();
+    return {
+      label: label.textContent,
+      says: bar.getAttribute("aria-valuetext"),
+      filled: fill.getBoundingClientRect().width / bar.clientWidth,
+      color: getComputedStyle(fill).backgroundColor,
+      marks: bar.querySelectorAll(".raid-health-mark").length,
+      stagger:
+        !!document.querySelector<HTMLElement>(".raid-stagger")?.offsetHeight,
+      inside: text.left >= box.left && text.right <= box.right,
+      offCentre: Math.abs(
+        (text.top + text.bottom) / 2 - (box.top + box.bottom) / 2,
+      ),
+    };
+  });
+}
+
+for (const size of SIZES)
+  test(`a phase that counts fills the bar with its count (vi at ${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openKeeper(page, size, "vi");
+      await toGoes(page, 0);
+      for (const done of [0, 4, 9]) {
+        await page.evaluate((done) => {
+          const k = (window as any).__keeper;
+          Object.assign(k.arena.raid.story, { done, of: 9 });
+          k.snapshot();
+        }, done);
+        await expect
+          .poll(async () => (await countBar(page)).filled)
+          .toBeCloseTo(done / 9, 1);
+        const bar = await countBar(page);
+        expect(bar).toMatchObject({
+          label: `${done}/9`,
+          says: `${done}/9`,
+          color: "rgb(62, 224, 122)",
+          marks: 0,
+          stagger: false,
+          inside: true,
+        });
+        expect(bar.offCentre).toBeLessThanOrEqual(2);
+        const name = `story-keeper-count-${done}-${size.name}`;
+        await expectMarksWhole(page, name);
+        await snap(page, info, name);
+      }
+      await expectNoFontFallback(page, `story-keeper-count-${size.name}`, {
+        root: "#raid-hud",
+      });
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
 // The landing's dust, with and without Reduce motion (no shake; the dust a
 // still frame that fades): a landing without you, so the fight goes on.
 for (const reduced of [false, true])
