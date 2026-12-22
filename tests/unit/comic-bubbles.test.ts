@@ -533,6 +533,29 @@ describe("where bubbles go", () => {
     );
     expect(unsure).toEqual([true, false]);
   });
+
+  // "THUYỀN TRƯỞNG BARNACLE", chapter 2's roof, 22 Dec: it touched Bosun's
+  // bubble at 667, and left the panel at 852.
+  it("keeps a name longer than its bubble in the panel and off the next", () => {
+    const map = panelWith([]);
+    const said = (name: number) =>
+      speech(map, 0, "Aye.", { goals: [], named: true, name });
+    const small = { a: 40, b: 25 };
+    const [fit] = trialsOf(said(60));
+    const byTheEdge = (name: number) =>
+      aloneCost({ x: 60, y: 120, ...small }, fit, said(name), false, map);
+    expect(byTheEdge(150)).toBeGreaterThan(byTheEdge(60) + 500);
+    // Its name level with the middle of the one beside it.
+    const first = { x: 300, y: 88, a: 60, b: 40 };
+    const other = speech(map, 0, "First.", { goals: [] });
+    const start = { ways: [{ body: first, fit, cost: 0 }], cost: 0 };
+    const beside = (name: number) =>
+      amongCost({ x: 170, y: 120, ...small }, said(name), start, [
+        other,
+        said(name),
+      ]);
+    expect(beside(150)).toBeGreaterThan(beside(60) + 40);
+  });
   it("counts a tail that stops at the feet of someone head down", () => {
     const map = panelWith([{ who: "a", x: 300, y: 190, r: 30 }]);
     const [standing] = map.figures;
