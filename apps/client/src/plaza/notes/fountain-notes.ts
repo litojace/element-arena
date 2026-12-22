@@ -20,14 +20,9 @@ import {
 import { t } from "../../i18n";
 import type { Spot } from "../plaza-scene-types";
 import { FOUNT } from "../plaza-scene-layout";
-import {
-  drawCrown,
-  drawJet,
-  drawNoteOver,
-  drawNoteRing,
-  drawRinging,
-  LASTS,
-} from "./notes-art";
+import { drawNoteOver, drawNoteRing, drawRinging, LASTS } from "./notes-art";
+import { drawJets, drawSplash, jetsTop, SPLASH_S } from "./note-jets";
+import { showLift } from "./note-places";
 import { heardAt, playNote, type NotesAudio } from "./note-sounds";
 import { notesBar, noteWonBy } from "./notes-bar";
 
@@ -59,9 +54,17 @@ interface Show {
   /** How many of its notes have sounded. */
   played: number;
   endsAt: number;
+  /** How much of the screen's bottom the keys cover (measured once). */
+  keysPx: number;
   /** What to say when it ends, to those who were near. */
   bravo?: string;
 }
+
+/** How high its jets leap (px): the whole scale's, and a part's. */
+const JET_TALL = 105,
+  JET_SHORT = 72;
+/** The LOBBY and PLAZA tabs along a phone's top, and a little air. */
+const TABS_PX = 54;
 
 /** Seconds, on the page's clock: a slow frame never slows the music. */
 const clock = () => performance.now() / 1000;
@@ -74,6 +77,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
   const ringing = new Map<KeeperNoteId, { from: number; until: number }>();
   let show: Show | null = null;
   let lastPress = -1;
+  let airClear = false;
   /** The empty marks' strength: they fade in and out with the first note. */
   let marks = 0;
   let steppedAt = clock();
@@ -173,7 +177,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
       whole,
       startedAt: now,
       played: 0,
-      endsAt: now + score.at(-1)!.at + LASTS.crown,
+      keysPx: bar.covers(),
+      endsAt: now + score.at(-1)!.at + SPLASH_S,
     };
     if (!whole) return;
     // Its notes ring on to the end of the show, then rest.
@@ -195,6 +200,13 @@ export function createFountainNotes(o: FountainNotesOptions) {
       ? t("storynotes.whole", { names: names.join(", ") })
       : undefined;
   }
+  /** The status line over the fountain steps aside for its jets. */
+  function clearTheAir(clear: boolean) {
+    if (clear === airClear) return;
+    airClear = clear;
+    o.hud.classList.toggle("is-fountain-playing", clear);
+  }
+  const jetHeight = () => (show?.whole ? JET_TALL : JET_SHORT);
   function endShow() {
     if (show?.whole) o.audio.holdMusic(false);
     if (show?.bravo && o.onScreen()) o.toast(show.bravo);
@@ -225,6 +237,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
       const now = clock(),
         dt = Math.min(0.25, now - steppedAt);
       steppedAt = now;
+      clearTheAir(!!show && loudness() > 0);
       if (!near && bar.open) closeBar();
       sounded = sounded.filter((s) => now - s.at < LASTS.sounded);
       for (const [id, n] of ringing)
@@ -248,10 +261,21 @@ export function createFountainNotes(o: FountainNotesOptions) {
       if (now >= show.endsAt) endShow();
     },
     /**
-     * How far (px) the camera looks up from you: during the whole scale's
-     * show, so its jets clear a phone's header. The camera eases there.
+     * How far the camera looks up from you while the fountain answers, so
+     * its jets clear a phone's tabs. `camera`: where it would look; `height`
+     * and `zoom`: the screen's, in its own pixels. The camera eases there.
      */
-    lift: () => (show?.whole && !o.reduced && loudness() > 0.95 ? 75 : 0),
+    lift(camera: number, height: number, zoom: number) {
+      if (!show || o.reduced || loudness() < 0.95) return 0;
+      return showLift({
+        camera,
+        view: height / zoom,
+        top: jetsTop(FOUNT, jetHeight()),
+        feet: o.me().y + 12,
+        header: TABS_PX / zoom,
+        keys: show.keysPx / zoom,
+      });
+    },
     /** How far (0..1) ringing notes lift the night round the fountain, so
      * their colours read after dark; it comes and goes as the marks do. */
     light: () => 0.85 * marks,
@@ -279,9 +303,15 @@ export function createFountainNotes(o: FountainNotesOptions) {
       );
       if (!show) return;
       const age = now - show.startedAt;
-      for (const n of show.score)
-        drawJet(g, FOUNT, n.note, age - n.at, show.whole ? 150 : 90, look());
-      if (show.whole) drawCrown(g, FOUNT, age - show.score.at(-1)!.at, look());
+      drawJets(
+        g,
+        FOUNT,
+        show.score.map((n) => ({ note: n.note, age: age - n.at })),
+        jetHeight(),
+        now,
+        look(),
+      );
+      if (show.whole) drawSplash(g, FOUNT, age - show.score.at(-1)!.at, look());
     },
     /** Over everyone. */
     drawOver(g: CanvasRenderingContext2D) {
@@ -293,6 +323,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
       o.socket.off("plaza-note", onNote);
       if (show?.whole) o.audio.holdMusic(false);
       show = null;
+      clearTheAir(false);
       closeBar();
     },
     /** For the tests: what rings now, and whether the fountain answers. */

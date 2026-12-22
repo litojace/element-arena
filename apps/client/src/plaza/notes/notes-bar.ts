@@ -30,10 +30,15 @@ function keyMarkup(note: KeeperNote, mine: boolean) {
   return `<button type="button" class="pz-note${mine ? "" : " is-locked"}" data-note="${note.id}" style="--note:${note.color}" aria-label="${esc(label)}">${mine ? "" : menuIcon("lock")}<b${octave}>${esc(noteName(note.id))}</b></button>`;
 }
 
+/** Left between the keys and whoever stands over them (px). */
+const KEY_AIR = 4;
+
 export interface NotesBar {
   readonly open: boolean;
   show(mine: ReadonlySet<KeeperNoteId>): void;
   hide(): void;
+  /** How much of the screen's bottom the open keys cover (px). */
+  covers(): number;
   /** Its key moves, as a struck bar does. */
   strike(note: KeeperNoteId): void;
   /** Marks the notes that ring at the fountain now. */
@@ -83,6 +88,8 @@ export function notesBar(
     hide() {
       bar.hidden = true;
     },
+    covers: () =>
+      bar.hidden ? 0 : host.clientHeight - bar.offsetTop + KEY_AIR,
     strike(id) {
       keyOf(id)?.animate(
         [

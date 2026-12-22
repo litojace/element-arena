@@ -6494,7 +6494,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
       const look = frame ?? {
         x: P.x + lead.x,
-        y: P.y - 40 + lead.y - notes.lift(),
+        y: P.y - 40 + lead.y - notes.lift(P.y - 40, NH, Z),
       };
       const want = plazaCamClamp(look.x, look.y, NW, NH, Z);
       cam.x += (want.x - cam.x) * camK(5);

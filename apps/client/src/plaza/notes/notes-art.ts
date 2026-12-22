@@ -2,10 +2,10 @@
  * How the Keepers' notes look on the Plaza (docs/keeper-notes.md, "What you
  * see"): the ring at your feet and the note over your head, the eight marks
  * along the fountain's rim that show what rings and what is missing, and the
- * jets of its answer. Everything fades in and out. Pure drawing: when each
- * thing happened is fountain-notes.ts's.
+ * marks its jets carry (note-jets.ts). Everything fades in and out. Pure
+ * drawing: when each thing happened is fountain-notes.ts's.
  *
- * Graphics Low: no glow on the water and no drops. Reduce motion: nothing
+ * Graphics Low: no glow on the water. Reduce motion: nothing
  * moves; each note's mark lights up in its place and fades.
  */
 import {
@@ -15,23 +15,24 @@ import {
 } from "../../../../../packages/shared/src/keeper-notes";
 import { fadeInOut, riseThenThin } from "../../animation/fade-curves";
 import { GFX } from "../../hub-art/gfx";
-import { waterOf } from "../plaza-fountain-art";
-import { NOTE_MARK } from "./note-mark";
+import { canvasDisplay } from "../../canvas-fonts";
+import { fitText } from "../plaza-words";
+import { notePlace, type Basin } from "./note-places";
+import { noteName } from "./notes-bar";
 
 export interface NoteLook {
   low: boolean;
   reduced: boolean;
 }
-type Basin = { x: number; y: number; rx: number; ry: number; wall: number };
 type G = CanvasRenderingContext2D;
 
 const INK = "#0d0d0f",
   PAPER = "#fff6e0";
 /** Seconds each lasts. */
-export const LASTS = { sounded: 1.3, jet: 1.15, crown: 2 };
+export const LASTS = { sounded: 1.3 };
 
 /** A soft disc of a note's color, painted once. */
-const glow = (color: string) =>
+export const noteGlow = (color: string) =>
   GFX.memo(`note-glow:${color}`, () =>
     GFX.sprite(96, 96, 48, 48, (g: G) => {
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, 48);
@@ -43,36 +44,69 @@ const glow = (color: string) =>
     }),
   );
 
-/** The note's mark: an eighth note in ink on its Keeper's color. */
-const mark = (color: string) =>
-  GFX.memo(`note-mark:${color}`, () =>
-    GFX.sprite(36, 36, 18, 18, (g: G) => {
-      g.beginPath();
-      g.arc(0, 0, NOTE_MARK.r, 0, 7);
-      g.fillStyle = color;
-      g.fill();
-      g.lineWidth = NOTE_MARK.edge;
-      g.strokeStyle = INK;
-      g.stroke();
-      g.fillStyle = INK;
-      g.fill(new Path2D(NOTE_MARK.head));
-      g.lineWidth = NOTE_MARK.line;
-      g.lineCap = "round";
-      g.lineJoin = "round";
-      g.stroke(new Path2D(NOTE_MARK.stem));
-    }),
-  );
+/** The mark's head: its radius, and the room its name has inside. */
+const HEAD = { r: 15.5, room: 25 };
 
-/** A note's place on the basin's near side, DO on the left to DO on the
- * right: `out` 1 is the water's edge. */
-function place(F: Basin, id: KeeperNoteId, out: number) {
-  const i = KEEPER_NOTES.findIndex((n) => n.id === id),
-    a = Math.PI * (1 - (i + 0.5) / KEEPER_NOTES.length),
-    w = waterOf(F);
-  return {
-    x: F.x + Math.cos(a) * w.rx * out,
-    y: F.y + w.dy + Math.sin(a) * w.ry * out,
-  };
+/**
+ * A note's mark: an eighth note whose head carries its name (DO, RÊ, ミ), for
+ * two notes can share a color. Ink on its Keeper's color; `empty`, not
+ * ringing: only its line and name, in paper. Painted once for each language,
+ * again when the font arrives.
+ */
+function mark(id: KeeperNoteId, empty: boolean) {
+  const name = noteName(id);
+  return GFX.memo(
+    `note-mark:${id}:${name}:${empty}:${document.fonts?.status}`,
+    () =>
+      GFX.sprite(56, 72, 22, 48, (g: G) => {
+        const line = empty ? PAPER : INK;
+        // The stem and its flag, behind the head.
+        g.strokeStyle = line;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(HEAD.r - 1.6, -4);
+        g.lineTo(HEAD.r - 1.6, -36);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(HEAD.r - 2.6, -37);
+        g.quadraticCurveTo(HEAD.r + 2, -28, HEAD.r + 10, -24);
+        g.quadraticCurveTo(HEAD.r + 14, -20, HEAD.r + 9, -13);
+        g.quadraticCurveTo(HEAD.r + 9, -20, HEAD.r - 2.6, -25);
+        g.closePath();
+        g.fillStyle = line;
+        g.fill();
+        g.beginPath();
+        g.arc(0, 0, HEAD.r, 0, 7);
+        g.fillStyle = empty ? "rgba(13,13,15,.55)" : keeperNote(id).color;
+        g.fill();
+        g.lineWidth = 2.4;
+        g.stroke();
+        // Its name, in the middle of the head by its own measure.
+        const font = (size: number) => `400 ${size}px ${canvasDisplay()}`,
+          width = fitText(g, name, font, 16, 10, HEAD.room),
+          m = g.measureText(name);
+        g.fillStyle = line;
+        g.textAlign = "center";
+        g.fillText(
+          name,
+          0,
+          (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+          width,
+        );
+      }),
+  );
+}
+
+/** A ringing note's mark, its head at (x, y). */
+export function drawMark(
+  g: G,
+  id: KeeperNoteId,
+  x: number,
+  y: number,
+  size: number,
+  alpha: number,
+) {
+  GFX.blit(g, mark(id, false), x, y, size, false, alpha);
 }
 
 /** Someone sounded a note at (x, y), `age` seconds ago: the ring on the
@@ -120,17 +154,10 @@ export function drawNoteOver(
 ) {
   const k = age / LASTS.sounded;
   if (k >= 1) return;
-  const up = o.reduced ? 20 : 46 * (1 - (1 - k) ** 2),
+  // (Low enough to clear the status line over a phone's fountain.)
+  const up = o.reduced ? 10 : 22 * (1 - (1 - k) ** 2),
     sway = o.reduced ? 0 : Math.sin(age * 5) * 5;
-  GFX.blit(
-    g,
-    mark(keeperNote(id).color),
-    x + sway,
-    y - 118 - up,
-    1.1,
-    false,
-    fadeInOut(k, 0.1, 0.4),
-  );
+  drawMark(g, id, x + sway, y - 106 - up, 1, fadeInOut(k, 0.1, 0.4));
 }
 
 /**
@@ -149,111 +176,14 @@ export function drawRinging(
 ) {
   if (shown <= 0) return;
   for (const [i, { id, color }] of KEEPER_NOTES.entries()) {
-    const p = place(F, id, 1.12),
+    const p = notePlace(F, id, 1.13),
       note = left.get(id),
       on = note ? Math.min(1, note.age / 0.25, note.left / 4) : 0;
-    g.globalAlpha = 0.75 * shown * (1 - on);
-    g.lineWidth = 2;
-    g.strokeStyle = PAPER;
-    g.fillStyle = "rgba(13,13,15,.35)";
-    g.beginPath();
-    g.arc(p.x, p.y, 9, 0, 7);
-    g.fill();
-    g.stroke();
-    g.globalAlpha = 1;
+    if (on < 1)
+      GFX.blit(g, mark(id, true), p.x, p.y, 1, false, shown * (1 - on));
     if (on <= 0) continue;
-    const bob = o.reduced ? 0 : Math.sin(time * 2.4 + i) * 2.5;
-    if (!o.low) GFX.blit(g, glow(color), p.x, p.y, 0.7, false, on * 0.8);
-    GFX.blit(g, mark(color), p.x, p.y - 3 + bob, 1, false, on);
+    const bob = o.reduced ? 0 : Math.sin(time * 2.4 + i) * 2;
+    if (!o.low) GFX.blit(g, noteGlow(color), p.x, p.y, 0.7, false, on * 0.8);
+    drawMark(g, id, p.x, p.y + bob, 1, on);
   }
-}
-
-/** One note of the fountain's answer: its jet leaps out of the basin. */
-export function drawJet(
-  g: G,
-  F: Basin,
-  id: KeeperNoteId,
-  age: number,
-  height: number,
-  o: NoteLook,
-) {
-  const k = age / LASTS.jet;
-  if (k <= 0 || k >= 1) return;
-  const { color } = keeperNote(id),
-    { x, y } = place(F, id, 0.8),
-    seen = fadeInOut(k, 0.12, 0.35);
-  if (!o.low) GFX.blit(g, glow(color), x, y, 1.1, false, seen * 0.8);
-  if (o.reduced) {
-    GFX.blit(g, mark(color), x, y - 34, 1.2, false, seen);
-    return;
-  }
-  const h = height * 4 * k * (1 - k),
-    top = y - h;
-  g.lineCap = "round";
-  for (const [width, stroke, a] of [
-    [9, color, 0.55],
-    [5, color, 1],
-    [2, "#ffffff", 0.9],
-  ] as const) {
-    g.globalAlpha = seen * a;
-    g.strokeStyle = stroke;
-    g.lineWidth = width;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x, top);
-    g.stroke();
-  }
-  // Its ring on the water, and the crown of drops falling back.
-  g.globalAlpha = riseThenThin(k);
-  g.strokeStyle = color;
-  g.lineWidth = 2.5;
-  g.beginPath();
-  g.ellipse(x, y, 6 + k * 24, 3 + k * 11, 0, 0, 7);
-  g.stroke();
-  if (!o.low) {
-    g.globalAlpha = seen;
-    g.fillStyle = color;
-    g.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2,
-        dx = x + Math.cos(a) * (4 + k * 26),
-        dy = top - Math.sin(k * Math.PI) * 10 + k * k * 34 + Math.sin(a) * 6;
-      g.moveTo(dx + 2.4, dy);
-      g.arc(dx, dy, 2.4, 0, 7);
-    }
-    g.fill();
-  }
-  g.globalAlpha = 1;
-  GFX.blit(g, mark(color), x, top - 16, 1.15, false, seen);
-}
-
-/** The whole scale's last chord: a crown of colored water over the top. */
-export function drawCrown(g: G, F: Basin, age: number, o: NoteLook) {
-  const k = age / LASTS.crown;
-  if (k <= 0 || k >= 1 || o.reduced) return;
-  const top = F.y - 160,
-    arms = o.low ? 8 : 24;
-  g.lineCap = "round";
-  g.lineWidth = o.low ? 4 : 5;
-  g.globalAlpha = fadeInOut(k, 0.12, 0.45);
-  for (let i = 0; i < arms; i++) {
-    const a = ((i + 0.5) / arms) * Math.PI * 2,
-      reach = (90 + (i % 3) * 26) * k,
-      at = (s: number) => ({
-        x: F.x + Math.cos(a) * reach * s,
-        y:
-          top +
-          Math.sin(a) * reach * 0.45 * s -
-          (120 + (i % 2) * 34) * 4 * (k * s * 0.6) * (1 - k * s * 0.6) +
-          k * k * s * 120,
-      }),
-      tail = at(0.78),
-      head = at(1);
-    g.strokeStyle = KEEPER_NOTES[i % KEEPER_NOTES.length]!.color;
-    g.beginPath();
-    g.moveTo(tail.x, tail.y);
-    g.lineTo(head.x, head.y);
-    g.stroke();
-  }
-  g.globalAlpha = 1;
 }

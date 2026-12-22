@@ -157,11 +157,17 @@ for (const size of SIZES)
       await expect
         .poll(async () => (await notes(page)).show)
         .toMatchObject({ whole: true });
+      // The time to the next Orb Shower steps aside for the jets.
+      const hud = page.locator(".pz-hud");
+      await expect(hud).toHaveClass(/is-fountain-playing/);
       await page.waitForTimeout(1500);
+      const soon = page.locator("#pz-event.soon");
+      if (await soon.count()) await expect(soon).toHaveCSS("opacity", "0");
       await snap(page, info, `notes-show-${label(size)}`);
       // Once it is over, who played it, clear of the keys.
       const bravo = page.locator("#toast", { hasText: "Nova" });
       await expect(bravo).toBeVisible({ timeout: 30_000 });
+      await expect(hud).not.toHaveClass(/is-fountain-playing/);
       await settle(page);
       const said = (await bravo.boundingBox())!;
       expect(
@@ -176,6 +182,46 @@ for (const size of SIZES)
         w.__plaza.place(at);
       });
       await expect(bar).toBeHidden();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+for (const size of SIZES.filter((s) => s.phone))
+  test(`the left thumb still walks beside the open keys at ${label(size)}`, async ({
+    browser,
+  }) => {
+    const { context, page, errors } = await opened(browser, size, NOTE_IDS);
+    try {
+      await page.locator('#pz-interact[data-id="notes"]').click();
+      const bar = page.locator(".pz-notes");
+      await expect(bar).toBeVisible();
+      await settle(page);
+      // Where a thumb rests: the bottom left corner, level with the keys.
+      const first = (await bar.locator("[data-note]").first().boundingBox())!,
+        left = size.island ? ISLAND.left : 0,
+        thumb = { x: left + 90, y: size.height - 60 };
+      expect(first.x - left, "room for a thumb and its ring").toBeGreaterThan(
+        150,
+      );
+      const x = () =>
+        page.evaluate(
+          () => (window as any).__plazaWorld.bodyOf("local").x as number,
+        );
+      const from = await x(),
+        touch = await context.newCDPSession(page),
+        finger = (type: string, points: { x: number; y: number }[]) =>
+          touch.send("Input.dispatchTouchEvent", {
+            type: type as "touchStart",
+            touchPoints: points,
+          });
+      await finger("touchStart", [thumb]);
+      await finger("touchMove", [{ x: thumb.x - 50, y: thumb.y }]);
+      await expect.poll(x).toBeLessThan(from - 40);
+      await finger("touchEnd", []);
+      expect((await notes(page)).ringing, "no note by mistake").toEqual([]);
+      await expect(bar).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();

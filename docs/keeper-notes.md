@@ -49,18 +49,38 @@ them. (Their note still counts at the fountain, which everyone shares.)
 
 ## What you see
 
-`plaza/notes/notes-art.ts`. A ring in the Keeper's color at the player's feet
-and the note over their head. Round the rim, eight marks: what rings, in color,
-and what is missing, as empty rings, so friends see which to add. The answer is
-jets of water in the notes' colors, and after the whole scale a crown of drops.
-All of it fades in and out. The camera looks up a little during the whole
-show, so a phone's header doesn't cover the jets.
+A note is one mark everywhere: an eighth note whose head carries its name in
+the player's language (DO, RÊ, ミ), on its Keeper's color. Two notes can share a
+color, so the name tells them apart (`plaza/notes/notes-art.ts`).
+
+- **Sounding one:** a ring in the Keeper's color at the player's feet and the
+  note over their head.
+- **Round the rim** (`note-places.ts`): eight marks an equal walk apart. What
+  rings is in color, what is missing an empty mark with its name, so friends
+  see which to add.
+- **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
+  are, with the note's color as a light in it. One gravity holds for all of it:
+  a jet leaps, holds and falls back, its drops arc down and ring the water, and
+  the note rides its crest up out of the water and down into it. The notes are
+  drawn over the water, so no drop crosses a name. After the whole scale the top
+  jet bursts, and its drops land in the basin.
+
+During an answer the camera looks up just enough for the jets to clear a phone's
+tabs, never so far that you end up behind the keys (`showLift`), and the time to
+the next Orb Shower fades out until it is over. A live shower's pill stays.
 
 After dark, ringing notes light the ground round the fountain (`light`), so
 rings, marks and jets keep their colors.
 
-Graphics Low drops the glow and the loose drops. With Reduce motion nothing
+Graphics Low drops the glow and the mist, and has fewer drops. With Reduce motion nothing
 leaps: each note's mark lights in its place and fades, and the camera stays.
+
+## The keys on a phone
+
+A finger on a key plays it, so it can't also start to walk. The keys leave the
+left thumb its corner, at least 150 px at the bottom left past the safe area:
+two rows of four on a phone up to 900 px wide, one row on a wider screen. The
+stick works there, and anywhere above the keys, while they are open.
 
 ## The sound
 
@@ -73,6 +93,8 @@ show.
 ## Tests
 
 `tests/unit/keeper-notes.test.ts` (the scale, the rules, the score),
+`tests/unit/keeper-notes-show.test.ts` (the water, the marks' places, the
+camera),
 `tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real
 server), `tests/visual/keeper-notes.spec.ts` (the keys at each size, the show,
-the light at night).
+the light at night, walking beside the keys).
