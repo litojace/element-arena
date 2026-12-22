@@ -62,6 +62,11 @@ it("ranks a hit on you over your own, and yours over others'", () => {
 it("plays a hit by who is hit and how hard", () => {
   expect(parts(hit({ target: "me", source: "p2" }))).toEqual(["taken"]);
   expect(parts(hit({ target: "p2", source: "me" }))).toEqual(["land-light"]);
+  // Boulder Swipe's 15 has weight; a lighter hit has not.
+  const mine = (value: number) =>
+    parts(hit({ target: "p2", source: "me", value }));
+  expect(mine(15)).toEqual(["land-heavy"]);
+  expect(mine(14)).toEqual(["land-light"]);
   const heavy = hit({ target: "p2", source: "me", value: 30, combo: true });
   expect(parts(heavy)).toEqual(["land-heavy", "combo"]);
   expect(parts(hit({ target: "p2", source: "me", ko: true }))).toEqual([

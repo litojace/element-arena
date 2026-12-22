@@ -15,7 +15,9 @@ export const GAME_LEVEL = {
   moment: -16,
   /** A hit you land, a small one and a big one. */
   dealt: -20.5,
-  dealtHeavy: -18,
+  dealtHeavy: -15,
+  /** A knockout between others. */
+  othersKo: -18,
   /** Your own moves. */
   move: -23.5,
   step: -27,
