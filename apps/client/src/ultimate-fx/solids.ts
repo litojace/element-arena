@@ -1,3 +1,4 @@
+import type { Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
 import type { G } from "../fx-kits";
@@ -108,6 +109,25 @@ export function footShade(
       .fillEllipse(x + w * 0.06, y + 1, w * k, w * 0.42 * k, 18);
 }
 
+/** A whole ring on the floor, round at any size (an area's edge). */
+export function floorRing(
+  g: G,
+  at: Pt,
+  r: number,
+  width: number,
+  color: number,
+  alpha: number,
+) {
+  if (alpha <= 0.01 || r <= 2) return;
+  g.lineStyle(width, color, alpha).strokeEllipse(
+    at.x,
+    at.y,
+    r * 2,
+    r * 2 * SQ,
+    r > 60 ? 64 : 32,
+  );
+}
+
 /** A band on the floor from angle `a0` to `a1`, for shades and grooves. */
 export function floorArc(
   g: G,
@@ -126,5 +146,48 @@ export function floorArc(
     Array.from({ length: n + 1 }, (_, i) =>
       onRing(x, y, r, a0 + ((a1 - a0) * i) / n),
     ),
+  );
+}
+
+/** Where a leap or a throw comes down: toward the aim, up to its range. */
+export const landingOf = (
+  a: Ability,
+  x: number,
+  y: number,
+  angle: number,
+  aimX: number,
+  aimY: number,
+): Pt => {
+  const d = Math.min(a.range || 0, Math.hypot(aimX - x, aimY - y));
+  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
+};
+
+/** A leaf, a feather: broad in the middle, from its foot to its tip. */
+export function leaf(
+  g: G,
+  base: Pt,
+  tip: Pt,
+  half: number,
+  color: number,
+  alpha: number,
+) {
+  const dx = tip.x - base.x,
+    dy = tip.y - base.y,
+    long = Math.max(1, Math.hypot(dx, dy)),
+    at = (along: number, side: number) => ({
+      x: base.x + dx * along - (dy / long) * side * half,
+      y: base.y + dy * along + (dx / long) * side * half,
+    });
+  g.fillStyle(color, alpha).fillPoints(
+    [
+      at(0, -0.7),
+      at(0.45, -1),
+      at(0.8, -0.6),
+      tip,
+      at(0.8, 0.6),
+      at(0.45, 1),
+      at(0, 0.7),
+    ],
+    true,
   );
 }

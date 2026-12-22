@@ -230,6 +230,12 @@ export class Fx {
   readonly floor: Phaser.GameObjects.Graphics;
   /** Normal-blend layer on the floor, under the light (contrast for bolts). */
   readonly floorSolid: Phaser.GameObjects.Graphics;
+  /**
+   * Normal-blend layer for solid ground laid over the court (a moon to stand
+   * on, a torn-up field): the fighters' own shadows and rings, and every
+   * warning on the floor, are drawn on top of it.
+   */
+  readonly ground: Phaser.GameObjects.Graphics;
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
@@ -293,6 +299,7 @@ export class Fx {
       .setDepth(0.3)
       .setBlendMode(ADD);
     this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
+    this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
     this.top = {
       solid: battleCurves(scene.add.graphics()).setDepth(3.6),
       sparks: battleCurves(scene.add.graphics())
@@ -342,6 +349,7 @@ export class Fx {
     this.floor.clear();
     if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
+    this.ground.clear();
     for (const layer of this.stands) layer.clear();
     this.standing.clear();
     this.current = this.top;
@@ -508,6 +516,7 @@ export class Fx {
     }
     for (const o of [
       this.decalLayer,
+      this.ground,
       this.floor,
       this.floorSolid,
       ...(this.vignette ? [this.vignette] : []),

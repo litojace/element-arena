@@ -6,10 +6,12 @@ import { TAU, ease, shotOn, skyOver, type G } from "../fx-kits";
 import {
   SQ,
   floorArc,
+  floorRing,
+  landingOf,
+  leaf,
   onRing,
   wallPiece,
   wallTones,
-  type Pt,
   footOf,
   type WallPiece,
   type WallTones,
@@ -121,12 +123,8 @@ function plan(
       fx.floorSolid.lineStyle(2.4, color, 0.9).lineBetween(p.x, p.y, q.x, q.y);
     }
   // The edge of what it hits, whole from the first moment.
-  fx.floorSolid
-    .lineStyle(THICK, INK, 0.7)
-    .strokeEllipse(x, y, (r - THICK / 2) * 2, (r - THICK / 2) * 2 * SQ);
-  fx.floorSolid
-    .lineStyle(3, color, 0.95)
-    .strokeEllipse(x, y, r * 2, r * 2 * SQ);
+  floorRing(fx.floorSolid, { x, y }, r - THICK / 2, THICK, INK, 0.7);
+  floorRing(fx.floorSolid, { x, y }, r, 3, color, 0.95);
 }
 
 /** Light running round the edge from the gate: its ends meet at the hit. */
@@ -251,36 +249,6 @@ function maze(
     wallPiece(fx.stand(footOf(p)), p, tones, Math.min(1, (1 - k) / 0.06));
 }
 
-/** A short feather, broad in the middle, from its quill to its tip. */
-function feather(
-  g: G,
-  base: Pt,
-  tip: Pt,
-  half: number,
-  color: number,
-  alpha: number,
-) {
-  const dx = tip.x - base.x,
-    dy = tip.y - base.y,
-    long = Math.max(1, Math.hypot(dx, dy)),
-    at = (along: number, side: number) => ({
-      x: base.x + dx * along - (dy / long) * side * half,
-      y: base.y + dy * along + (dx / long) * side * half,
-    });
-  g.fillStyle(color, alpha).fillPoints(
-    [
-      at(0, -0.7),
-      at(0.45, -1),
-      at(0.8, -0.6),
-      tip,
-      at(0.8, 0.6),
-      at(0.45, 1),
-      at(0, 0.7),
-    ],
-    true,
-  );
-}
-
 /** The great eye over the maze, an owl's: `open` 0 shut to 1. */
 function greatEye(
   fx: Fx,
@@ -315,8 +283,8 @@ function greatEye(
         x: base.x + out * long * 0.9,
         y: base.y - long * (0.6 + 0.4 * Math.abs(Math.sin(a))),
       };
-    feather(g, base, tip, 9, INK, alpha);
-    feather(
+    leaf(g, base, tip, 9, INK, alpha);
+    leaf(
       g,
       base,
       { x: tip.x - out * 2, y: tip.y + 4 },
@@ -372,9 +340,7 @@ export function mazeWindup(
   k: number,
 ) {
   const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
+    { x: tx, y: ty } = landingOf(a, x, y, angle, aimX, aimY);
   plan(fx, tx, ty, a.radius, color, 0.25 * k);
   greatEye(fx, tx, eyeAt(g, ty), color, 0.04, 0, smoothstep(0, 0.7, k));
 }
@@ -454,9 +420,7 @@ function strike(
       fx.floorSolid
         .fillStyle(color, 0.12 * (1 - smoothstep(0.7, 1, k)) + 0.3 * lit)
         .fillEllipse(x, y, r * 2, r * 2 * SQ);
-      fx.floorSolid
-        .lineStyle(4, PALE, lit)
-        .strokeEllipse(x, y, r * 2, r * 2 * SQ);
+      floorRing(fx.floorSolid, { x, y }, r, 4, PALE, lit);
     });
     maze(fx, x, y, r, tones, k);
     // The eye shuts on the blow and is gone.

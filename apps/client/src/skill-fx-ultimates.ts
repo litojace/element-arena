@@ -528,15 +528,6 @@ const lancePhysics: BeamFn = (scene, _a, x, y, tx, ty) => {
   }
   rocks(fx, tx, ty, 10, [80, 240], [2, 3.6], [0xdff4ff, 0x8ff6ff, 0x8a7a64]);
 };
-/** Full Moon: a crater, moon dust billowing, rocks thrown out. */
-const fullMoonPhysics: ImpactFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.radius || 170;
-  fx.decal({ kind: "crack", x, y, r: r * 0.6, color: 0x6a4fa0, life: 5 });
-  rocks(fx, x, y, 20, [80, r * 1.3], [2.5, 5], [0x9a8a78, 0xc9b8a4, 0x6b5a48]);
-  dustRing(fx, x, y, r, [0xfff3cf, 0xe8dcc0]);
-  fx.shake(240, 0.008);
-};
 export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   const cast = { ...kit.cast },
     zone = { ...kit.zone },
@@ -553,6 +544,5 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   cast.landslide = then(cast.landslide, landslideDig);
   impact.landslide = then(impact.landslide, landslidePhysics);
   beam["skyline-lance"] = then(beam["skyline-lance"], lancePhysics);
-  impact["full-moon"] = then(impact["full-moon"], fullMoonPhysics);
   return { ...kit, cast, zone, windup, impact, beam, projectile };
 }
