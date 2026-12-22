@@ -13,3 +13,9 @@ Pictures only, never merged. From the game's visual harness on `claude/story-sti
 enlarged, and at 44 px), the battle menu and stickers over heads, the tray,
 "Pick 4" and the raid menu, each at 667x375 in Vietnamese and Spanish.
 `design/` holds every screen as it is now.
+
+## Before the PR
+
+`design/` taken again on 22 Dec from ed55b336a, with main merged in. New:
+`sticker-raid*-841x701-es` (an open fold) and `sticker-raid*-1210x834-es` (an
+iPad), whose touch controls are bigger now.
