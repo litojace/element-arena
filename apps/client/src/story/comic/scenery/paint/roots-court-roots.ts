@@ -292,13 +292,13 @@ const CREEPERS: readonly (readonly Point[])[] = [
     [RIGHT - 210, TOP + 596],
   ],
   [
-    [LEFT + 460, FOOT + 20],
+    [LEFT + 452, FOOT + 66],
     [LEFT + 470, FOOT - 50],
     [LEFT + 540, FOOT - 82],
     [LEFT + 610, FOOT - 78],
   ],
   [
-    [RIGHT - 420, FOOT + 24],
+    [RIGHT - 414, FOOT + 66],
     [RIGHT - 440, FOOT - 44],
     [RIGHT - 380, FOOT - 92],
     [RIGHT - 300, FOOT - 104],
