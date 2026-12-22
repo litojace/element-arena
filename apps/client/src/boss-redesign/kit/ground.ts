@@ -15,7 +15,10 @@ export interface Shade {
 }
 /** How far the shade falls to the light's far side, as a share of its softness. */
 const ASIDE = 0.35;
-const STEPS = 9;
+const STEPS = 18;
+/** Where its first step lies and how far in its last one is, by its softness. */
+const OUT = 1.3,
+  IN = 1.75;
 
 const flat = ({ at, size }: Mass): Mass => ({
   at: vec(at.x, 0, at.z),
@@ -35,8 +38,11 @@ export function paintGround(
     ctx.save();
     ctx.translate(soft * ASIDE, 0);
     ctx.fillStyle = alpha(color, each);
-    for (let i = 0; i < STEPS; i++)
-      ctx.fill(outlineOf(floor, view, soft * (1 - (1.4 * i) / (STEPS - 1))));
+    // The outer steps lie far apart: it thins out to nothing, with no edge.
+    for (let i = 0; i < STEPS; i++) {
+      const inward = Math.sqrt(i / (STEPS - 1));
+      ctx.fill(outlineOf(floor, view, soft * (OUT - IN * inward)));
+    }
     ctx.restore();
   }
 }
