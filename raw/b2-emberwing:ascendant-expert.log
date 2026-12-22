@@ -1,0 +1,7 @@
+raid-sim: expert bots, 180 runs per cell, seed 2, bosses emberwing:ascendant, sizes 1,2,3,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+emberwing:ascendant A    1  0.35   19%   0%   65   36   39        209/276   89%/29%    0.8      161     52%   27%   heat-mark 0.4, ember-rain 0.2, wing-gust 0.1, scorched-earth 0.0
+emberwing:ascendant A    2  0.35   51%   0%   54   54   41        153/191  100%/87%    1.5       98     46%   45%   heat-mark 1.0, ember-rain 0.2, dive-bomb 0.1, snuff-gale 0.1
+emberwing:ascendant A    3  0.35   54%   0%   46   45   40        132/161   99%/91%    2.7      107     41%   54%   heat-mark 1.0, dive-bomb 1.0, ember-rain 0.3, scorched-earth 0.2
+emberwing:ascendant A    4  0.35   63%   0%   44   44   38        131/158   99%/97%    3.7      113     41%   55%   heat-mark 1.5, dive-bomb 1.3, ember-rain 0.3, scorched-earth 0.2
+done in 309 s
