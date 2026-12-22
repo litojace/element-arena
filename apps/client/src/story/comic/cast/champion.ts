@@ -1,9 +1,9 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type { CharacterId } from "@arena/shared";
-import { rigAssets } from "../../../animation/assets";
+import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import type { RigPixels } from "../../../animation/rig-raster";
-import { poseFor, type PoseOrder } from "../comic-actors";
+import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
 import { emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
@@ -25,6 +25,26 @@ export const championAssets = (
   { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
 ) => (emptyHands ? emptyHandedAssets(champion) : rigAssets(champion, skin));
 
+/** Of a champion's textures, those that show it facing `facings`. */
+export const facingAssets = (
+  assets: readonly RigAsset[],
+  champion: CharacterId,
+  facings: readonly PoseOrder["facing"][],
+) => {
+  const seen = facings.map((f) => facingKey(champion, f));
+  return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
+};
+/** Those a pose needs loaded: the ways it looks, and down, which the rig is
+ *  made facing whatever way it then turns. */
+export const poseAssets = (champion: CharacterId, order: PoseOrder) =>
+  facingAssets(championAssets(champion, order), champion, [
+    "down",
+    ...facingsOf(order),
+  ]);
+/** How its textures' keys start, facing one way (assets.ts, rigKey). */
+const facingKey = (champion: CharacterId, facing: string) =>
+  `rig-${champion}-${facing}-`;
+
 /** The rig keeps the look it was given: a pose has no skin for these hands. */
 class EmptyHandedRig extends FighterRig {
   override wear() {}
@@ -42,18 +62,13 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)
-    const seen = [order.facing, ...(order.turnsFrom ?? [])].map(
-      (facing) => `rig-${champion}-${facing}-`,
-    );
+    const shown = facingAssets(assets, champion, facingsOf(order));
     return {
-      parts: assets
-        .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
-        .map(({ key }) => ({
-          key,
-          painted: zoom * ART_PER_RIG_UNIT,
-          setShare: (share) => pixels.setShare(key, share),
-        })),
+      parts: shown.map(({ key }) => ({
+        key,
+        painted: zoom * ART_PER_RIG_UNIT,
+        setShare: (share) => pixels.setShare(key, share),
+      })),
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },

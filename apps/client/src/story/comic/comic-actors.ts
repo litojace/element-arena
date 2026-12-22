@@ -37,6 +37,20 @@ export interface PoseOrder {
   mood?: Mood;
 }
 
+/** Every way a pose's figure looks while its panel plays. */
+export const facingsOf = ({
+  facing,
+  turnsFrom = [],
+}: Pick<PoseOrder, "facing" | "turnsFrom">): Facing[] => [
+  ...new Set([facing, ...turnsFrom]),
+];
+
+/** `order` in the champion's own look: what its skin is sized by. */
+export const inOwnLook = (order: PoseOrder): PoseOrder => ({
+  ...order,
+  skin: null,
+});
+
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
   [
@@ -148,7 +162,9 @@ export interface PaintedPose {
   picture: PoseBox;
   /**
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
-   * and stands on the ground, a still and its live rig alike.
+   * and stands on the ground, a still and its live rig alike. In a skin it
+   * is the champion's own look's in this pose (comic-rig-game.ts): a tall
+   * hat or a halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
 }
