@@ -10,6 +10,7 @@ import { thrownRound, type Throw } from "../kit/thrown";
 import {
   breakLight,
   breakLook,
+  clearOfPillars,
   drawBillow,
   drawHeaved,
   drawStones,
@@ -97,14 +98,17 @@ export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
     seed = cast.id * 17,
     { fx, low, chapter } = stage;
   kept.floor ??= fracture(x, y, radius, low ? 8 : 11, 11 + chapter * 2, seed);
-  kept.rock ??= heavedRings(
-    x,
-    y,
-    radius,
-    low ? design.few : design.rings,
-    design.delay,
-    design.holds,
-    seed,
+  kept.rock ??= clearOfPillars(
+    heavedRings(
+      x,
+      y,
+      radius,
+      low ? design.few : design.rings,
+      design.delay,
+      design.holds,
+      seed,
+    ),
+    stage.state.raid!.pillars,
   );
   kept.stones ??= thrownRound(
     x,

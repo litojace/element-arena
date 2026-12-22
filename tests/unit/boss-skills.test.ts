@@ -3,7 +3,10 @@ import type { Snapshot } from "@arena/shared";
 import type { BossCast } from "../../apps/client/src/boss-performance";
 import cragmuff from "../../apps/client/src/boss-skills/sheets/cragmuff.json";
 import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
-import { heavedRings } from "../../apps/client/src/boss-skills/cragmuff/rock";
+import {
+  clearOfPillars,
+  heavedRings,
+} from "../../apps/client/src/boss-skills/cragmuff/rock";
 import {
   BROKEN_COURT,
   STONE_CROWN,
@@ -155,6 +158,14 @@ describe("Ground Slam", () => {
     for (const { rings, delay, holds } of [BROKEN_COURT, STONE_CROWN])
       for (const h of heavedRings(0, 0, 240, rings, delay, holds, 5))
         expect(h.rises).toBeLessThan(0.1);
+  });
+  it("never comes up through a pillar that stands", () => {
+    const rock = heavedRings(800, 450, 270, STONE_CROWN.rings, 0, 1, 9),
+      through = { x: rock[7].x, y: rock[7].y - 10 };
+    const kept = clearOfPillars(rock, [through]);
+    expect(kept).not.toContain(rock[7]);
+    expect(kept.length).toBeGreaterThan(rock.length - 4);
+    expect(clearOfPillars(rock, [{ ...through, broken: true }])).toEqual(rock);
   });
   it("cracks the floor inside the circle", () => {
     const { cracks, plates } = fracture(0, 0, 240, 11, 12, 9);

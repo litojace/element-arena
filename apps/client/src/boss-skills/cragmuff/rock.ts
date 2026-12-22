@@ -72,6 +72,23 @@ export function heavedRings(
     }),
   );
 }
+/** A standing pillar's block: half its width, and how far down it is drawn. */
+const PILLAR = { half: 36, below: 58 };
+/** Rock that would come up through a pillar still standing stays down. */
+export const clearOfPillars = (
+  rock: readonly Heaved[],
+  pillars: readonly { x: number; y: number; broken?: boolean }[],
+) =>
+  rock.filter(
+    (h) =>
+      !pillars.some(
+        (p) =>
+          !p.broken &&
+          Math.abs(h.x - p.x) < PILLAR.half + 34 * h.scale &&
+          h.y > p.y - 30 &&
+          h.y < p.y + PILLAR.below,
+      ),
+  );
 /** The tint of rock whose heat has gone: dull, so it reads as harmless. */
 const COLD = 0xa39a98;
 /** One piece of heaved rock, up out of the floor and back into it. */

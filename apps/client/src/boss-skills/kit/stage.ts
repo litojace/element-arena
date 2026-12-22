@@ -53,7 +53,7 @@ export function solidity(
       down = Math.min(box.foot, y) - Math.max(box.top, y - BODY.tall);
     hides = Math.max(
       hides,
-      smooth(across / BODY.half) * smooth((down / BODY.tall) * 2),
+      smooth(across / BODY.half) * smooth((down / BODY.tall) * 4),
     );
   }
   return 1 - (1 - SEE_THROUGH) * hides;
