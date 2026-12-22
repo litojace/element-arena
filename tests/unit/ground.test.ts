@@ -15,6 +15,7 @@ import {
 } from "../../apps/client/src/fighter-selection";
 import {
   BATTLE_GROUND_FLAT,
+  SHADOW_HALF,
   FOOTPRINT,
   MENU_GROUND_FLAT,
   MENU_GROUND_WIDE,
@@ -182,7 +183,11 @@ describe("the ground a champion stands on", () => {
     expect(battle).toContain("groundDrop(p.character)");
     expect(battle).toContain("footprintScale(p.character)");
     // Battle (PvP, raids, the Spire) keeps the court's shape and size.
-    expect(battle).toContain("48 * BATTLE_GROUND_FLAT");
+    expect(2 * SHADOW_HALF).toBe(48);
+    expect(battle).toContain("2 * SHADOW_HALF * BATTLE_GROUND_FLAT");
+    // Nothing on the ground hangs at a fixed height under the fighter
+    // (Mossloth's moss and the ice glint did, 10 px off its shadow).
+    expect(battle).not.toMatch(/Ellipse\(\s*x[^,;]*,\s*y [+-] \d/);
     expect(battle).not.toMatch(/MENU_GROUND|menuFootprint/);
     expect(battle).not.toMatch(/\b18 \/ 48\b/);
     // The Plaza, seen from above like the court: the battle's ground.
