@@ -226,6 +226,13 @@
 :root[data-ui="poster"] .wm-stop.is-picked:focus-visible .wm-dot {
   outline-offset: 7px;
 }
+/* Its stars step down clear of each ring that grows round it. */
+:root[data-ui="poster"] .wm-stop:focus-visible .wm-pips {
+  translate: 0 5px;
+}
+:root[data-ui="poster"] .wm-stop.is-picked .wm-pips {
+  translate: 0 9px;
+}
 
 /* Stars: a gold star (won) or an ink one with a cream edge (not yet). */
 :root[data-ui="poster"] .wm-star {

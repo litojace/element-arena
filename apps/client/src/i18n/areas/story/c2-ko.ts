@@ -67,7 +67,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "물 건너 잉크병 정원이 어두워졌어요. 등불이 하나씩 꺼지면서요.",
   "story.ch2.night.coming": "…같이 갈래요?",
-  "story.ch2.night.next": "3장 · 그림자가 있는 쪽 · 곧 공개",
+  "story.ch2.night.next": "3장 · 그림자 있는 하나 · 곧 공개",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 패닉 중",
   "story.keeper.kingsBubble": "왕의 거품: 한 명당 세 번씩!",

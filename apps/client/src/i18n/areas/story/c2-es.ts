@@ -67,7 +67,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Al otro lado, los Jardines del Tintero se apagaron. Farol por farol.",
   "story.ch2.night.coming": "…¿Vienes?",
-  "story.ch2.night.next": "Capítulo 3 · Quien tiene la sombra · Muy pronto",
+  "story.ch2.night.next": "Capítulo 3 · El que tiene sombra · Muy pronto",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · EN PÁNICO",
   "story.keeper.kingsBubble": "La burbuja del rey: ¡tres golpes cada uno!",

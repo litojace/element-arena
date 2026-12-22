@@ -1,5 +1,5 @@
-import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { ease, type Move } from "./champion-moves";
+import type { CharacterId } from "@arena/shared";
+import { ease, type MoveStage } from "./champion-moves";
 import type { Facing } from "./controller";
 
 /**
@@ -68,45 +68,52 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
 
 /** The far paw's turn (Seat.farArm) for most champions. */
 const FAR_ARM = 0.35;
-/** Seconds from standing to seated. */
+/** Seconds from standing to seated, and back up. */
 const SIT_DOWN = 0.45;
+const GET_UP = 0.3;
+/** How far down it is (0–1) when long cloth goes under the seat. */
+const CLOTH_UNDER = 0.6;
 /** How the body settles once seated: wider and lower (the head keeps its shape). */
 const SETTLE = { x: 0.05, y: 0.07 };
+
+/** How far down a champion is (1: seated) `t` seconds after it sat down. */
+export const sinking = (t: number) => ease(t, 0, SIT_DOWN);
+/** The same `t` seconds after it got up from `depth`. */
+export const rising = (depth: number, t: number) =>
+  depth * (1 - ease(t, 0, GET_UP));
+/** Whether long cloth is under the seat at that depth. */
+export const clothTucked = (depth: number) => depth >= CLOTH_UNDER;
 
 export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 
-const sit =
-  (id: CharacterId): Move =>
-  (s) => {
-    const seat = seatOf(id, s.facing);
-    const k = s.calm ? 1 : ease(s.t, 0, SIT_DOWN);
-    const { legL, legR, armL, armR, tail } = s.p;
-    s.move(0, seat.drop * k);
-    if (VIEW[s.facing] === "side") {
-      // Both legs reach forward, the far one a little less.
-      legL.rotation = -seat.legs * k;
-      legR.rotation = -seat.legs * 0.8 * k;
-      const reach = (seat.reach ?? 0) * s.side * k;
-      legL.x += reach;
-      legR.x += reach;
-      // Both paws too, onto the thighs: turned back, the far one hid
-      // behind the body and its claws showed alone under the leg.
-      armL.rotation -= (seat.farArm ?? FAR_ARM) * k;
-      armR.rotation -= (seat.arms ?? 0) * k;
-    } else {
-      legL.rotation = seat.legs * k;
-      legR.rotation = -seat.legs * k;
-      armL.rotation += (seat.arms ?? 0) * k;
-      armR.rotation -= (seat.arms ?? 0) * k;
-    }
-    // The tail lies still; the body breathes slowly.
-    tail.rotation *= 1 - 0.6 * k;
-    const breath = s.sway(1.6) * 0.008;
-    s.squash(1 + (SETTLE.x - breath) * k, 1 - (SETTLE.y - breath) * k);
+/** The seat's pose over whatever the champion does, `k` (0–1) of the way. */
+export function seatPose(id: CharacterId, s: MoveStage, k: number) {
+  const seat = seatOf(id, s.facing);
+  const to = (part: { rotation: number }, angle: number) => {
+    part.rotation += (angle - part.rotation) * k;
   };
-
-/** Every champion's sit, by its id. */
-export const SITS = Object.fromEntries(
-  (Object.keys(CHARACTERS) as CharacterId[]).map((id) => [id, sit(id)]),
-) as Record<CharacterId, Move>;
+  const { legL, legR, armL, armR, tail } = s.p;
+  s.move(0, seat.drop * k);
+  if (VIEW[s.facing] === "side") {
+    // Both legs reach forward, the far one a little less.
+    to(legL, -seat.legs);
+    to(legR, -seat.legs * 0.8);
+    const reach = (seat.reach ?? 0) * s.side * k;
+    legL.x += reach;
+    legR.x += reach;
+    // Both paws too, onto the thighs: turned back, the far one hid
+    // behind the body and its claws showed alone under the leg.
+    armL.rotation -= (seat.farArm ?? FAR_ARM) * k;
+    armR.rotation -= (seat.arms ?? 0) * k;
+  } else {
+    to(legL, seat.legs);
+    to(legR, -seat.legs);
+    armL.rotation += (seat.arms ?? 0) * k;
+    armR.rotation -= (seat.arms ?? 0) * k;
+  }
+  // The tail lies still; the body breathes slowly.
+  tail.rotation *= 1 - 0.6 * k;
+  const breath = s.sway(1.6) * 0.008;
+  s.squash(1 + (SETTLE.x - breath) * k, 1 - (SETTLE.y - breath) * k);
+}

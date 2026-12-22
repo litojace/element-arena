@@ -57,7 +57,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.bothWays": "井是两头通的嘛。",
   "story.ch2.night.wentDark": "水的那一边，墨池花园暗了下去。灯笼一盏接一盏。",
   "story.ch2.night.coming": "……一起走吗？",
-  "story.ch2.night.next": "第3章 · 有影子的那位 · 敬请期待",
+  "story.ch2.night.next": "第3章 · 有影子的那个 · 敬请期待",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 慌成一团",
   "story.keeper.kingsBubble": "国王的泡泡：每人打三下！",

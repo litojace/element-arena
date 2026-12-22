@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
+import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
 
 /**
@@ -178,11 +179,17 @@ export const putUnder = (k: Kit, svg: string) => {
   if (k.epic) k.backTailored = true;
   k.put("body", k.epic ? tailorBack(k, svg) : svg);
 };
+/**
+ * An áo dài's long panel (vạt), falling past the waist from `c`, in front
+ * or behind, with what is embroidered on it.
+ */
+export const aoDaiPanel = (k: Pick<Kit, "path" | "B" | "ink">, c: number, silk: string, extra = "") =>
+  drape(k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + extra);
 /** An áo dài's back: the top cut from the champion's back pattern, as its
  * front is, and the back panel (vạt sau) falling past the waist behind it,
  * the twin of the front panel. */
 export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
-  putUnder(k, k.path(`M${k.C - 8} ${k.B - 6}L${k.C + 8} ${k.B - 6}L${k.C + 7} ${k.B + 16}Q${k.C} ${k.B + 19} ${k.C - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) +
+  putUnder(k, aoDaiPanel(k, k.C, silk) +
     k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 8, 0, silk, "none") + extra));
 /**
  * Where a piece carried on the back rises over a shoulder (a lantern on a
@@ -715,7 +722,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) aoDaiBack(k, silk, scales(k.C, k.T + 10));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9), true);
+        k.put("body", aoDaiPanel(k, c, silk), true);
         k.put("body", torso(k, silk, k.line(`M${c + 2} ${k.T + 2}Q${c + 8} ${k.T + 5} ${c + 12} ${k.T + 11}`, gold, 0.9) + scales(c - 2, k.T + 12)) + k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9));
       }
       // Nón lá with a lotus lamp (hoa đăng) glowing on its tip.
@@ -737,7 +744,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) aoDaiBack(k, silk, mai(k.C - 6, k.T + 12, 2.2, 0) + mai(k.C + 6, k.T + 22, 2, 1));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + mai(c, k.B + 8, 2, 3), true);
+        k.put("body", aoDaiPanel(k, c, silk, mai(c, k.B + 8, 2, 3)), true);
         k.put("body", torso(k, silk, k.line(`M${c - 12} ${k.B - 4}Q${c - 2} ${k.T + 18} ${c + 10} ${k.T + 8}`, "#7a4a24", 0.9) + mai(c - 8, k.T + 16, 2.2, 0) + mai(c + 4, k.T + 11, 2, 1) + mai(c + 9, k.T + 20, 1.8, 2)) +
           k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9) + k.line(`M${c - 7} ${k.T - 2.6}H${c + 7}`, gold, 0.8));
       }
