@@ -57,8 +57,13 @@ const { w: W, h: H } = FRAME;
 /** From up here the horizon lies high. */
 const HY = 356;
 
-/** The Ring: the middle of its deck's near edge, and its deck's width. */
-export const WIDE_RING = { x: 2130, y: 286, w: 540 } as const;
+/** The caption's line lies above this: only sky behind it (story-captions.spec.ts). */
+const CAPTION_FOOT = 135;
+/**
+ * The Ring: the middle of its deck's near edge, and its deck's width. Its
+ * coils' sparks end under the caption, a camera's push included.
+ */
+export const WIDE_RING = { x: 2130, y: CAPTION_FOOT + 227, w: 470 } as const;
 const STAIR_FOOT = { x: WIDE_RING.x, y: 486 } as const;
 /** The main street's middle at `t` from the terminus (0) to the stair (1). */
 const street = (t: number) => {
@@ -460,10 +465,11 @@ function rails(c: Ctx) {
 
 /**
  * The terminus's overhead wire across the top of the frame, its bracket at
- * the left: what the camera looks past.
+ * the left: what the camera looks past. It hangs between the caption and
+ * the Ring's coils.
  */
 export function wideWire(c: Ctx) {
-  const at = catenaryPole(c, 560, H + 60, 940, 250);
-  wire(c, at, [W + 40, 70], 34, 5, COIL.copper);
-  wire(c, [-40, 104], at, 12, 5, COIL.copper);
+  const at = catenaryPole(c, 560, H + 60, 900, 250);
+  wire(c, at, [W + 40, CAPTION_FOOT - 20], 34, 5, COIL.copper);
+  wire(c, [-40, CAPTION_FOOT + 9], at, 12, 5, COIL.copper);
 }

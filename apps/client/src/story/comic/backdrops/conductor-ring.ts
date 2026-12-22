@@ -65,6 +65,5 @@ export const CONDUCTOR_RING_BACKDROPS = {
       near: [{ picture: "ring-cap" }],
     },
     ground: "painted",
-    light: "moon",
   },
 } satisfies Record<string, Backdrop>;

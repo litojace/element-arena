@@ -500,7 +500,51 @@ const ROOFTOPS: House[] = [
   far: k < 8 ? 0.26 : k < 13 ? 0.1 : 0,
 })) as House[];
 
+/** The rows between those roofs and the far town, hazier with distance. */
+const MID_ROOFS: readonly { y: number; s: number; far: number }[] = [
+  { y: HY + 92, s: 94, far: 0.4 },
+  { y: HY + 176, s: 140, far: 0.32 },
+];
+
+function midRoofs(c: Ctx) {
+  for (const [i, { y, s, far }] of MID_ROOFS.entries()) {
+    for (let x = -30 + i * 40, k = 0; x < W + s; k++) {
+      const size = s * (0.88 + ((k * 7 + i) % 5) * 0.06);
+      const side = x < W / 2 ? "west" : "east";
+      house(
+        c,
+        {
+          x,
+          y: y + ((k * 5 + i) % 3) * 8,
+          s: size,
+          floors: ([1, 2, 1, 1] as const)[(k + i) % 4],
+          roof: (["vault", "gable", "flat", "gable", "spool"] as const)[
+            (k * 3 + i) % 5
+          ],
+          wall: (["rust", "slate", "teal", "plum"] as const)[(k * 3 + i) % 4],
+          side,
+          seed: 560 + i * 60 + k,
+          far,
+        },
+        side === "west",
+      );
+      x += size * 1.12;
+    }
+    // Wet air pools at each row's foot, before the next row.
+    bloom(c, W / 2, y + 16, W * 0.75, s * 0.5, COIL.haze, 0.5 - i * 0.16);
+  }
+  // Below them only the dark between the houses.
+  const g = c.createLinearGradient(0, HY + 176, 0, HY + 290);
+  g.addColorStop(0, css(COIL.night, 0));
+  g.addColorStop(1, css(COIL.night, 0.92));
+  c.fillStyle = g;
+  c.fillRect(0, HY + 176, W, H);
+}
+
 function rooftops(c: Ctx) {
+  // The far town's feet go into the haze over the next streets.
+  bloom(c, W / 2, HY + 44, W * 0.75, 46, COIL.haze, 0.75);
+  midRoofs(c);
   for (const h of ROOFTOPS) house(c, h, false);
   // The street's dark comes up over their walls.
   const g = c.createLinearGradient(0, H * 0.62, 0, H);

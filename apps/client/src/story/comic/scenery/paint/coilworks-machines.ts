@@ -29,8 +29,18 @@ export function machine(
   c.restore();
 }
 
-/** The raid coil's own measures: its plinth's back edge and its lowest discs. */
-const RAID_COIL = { plinthBack: -76, discs: [-53, -68], disc: 20.4 } as const;
+/**
+ * The raid coil's own measures: its plinth's back edge, its lowest discs, and
+ * the middle of its toroid's hole, with the cup and ball that stand there.
+ */
+const RAID_COIL = {
+  plinthBack: -76,
+  discs: [-53, -68],
+  disc: 20.4,
+  hole: -246,
+  cup: { h: 7, foot: 10, top: 7.6 },
+  ball: 9,
+} as const;
 
 /**
  * The raid's tesla coil at eye level, its foot at (x, y). The raid looks down
@@ -88,8 +98,50 @@ export function standingCoil(
   c.clip();
   coil.draw(c);
   c.restore();
+  dischargeBall(c, glow);
   if (glow) coil.glow?.(c);
   c.restore();
+}
+
+/**
+ * The coil's ball, in the raid coil's own measures: seated in a steel cup
+ * that stands in the toroid's hole (the raid draws it loose over the hole).
+ * It shines only while the coil is live.
+ */
+export function dischargeBall(c: Ctx, live: boolean) {
+  const { hole, cup, ball } = RAID_COIL;
+  const top = hole - cup.h;
+  plate(
+    c,
+    [
+      [-cup.foot, hole + 2],
+      [-cup.top, top],
+      [cup.top, top],
+      [cup.foot, hole + 2],
+    ],
+    COIL.steel,
+    { line: 1.1, foot: 0.5, round: 0.7, grain: 0.2 },
+  );
+  const y = top - ball * 0.72;
+  form(
+    c,
+    (p) => {
+      p.beginPath();
+      p.arc(0, y, ball, 0, Math.PI * 2);
+    },
+    { x: -ball, y: y - ball, w: ball * 2, h: ball * 2 },
+    live ? COIL.westCore : mix(COIL.glassDark, COIL.steel, 0.35),
+    { line: 1.1, grain: 0.1 },
+  );
+  bloom(
+    c,
+    -ball * 0.3,
+    y - ball * 0.35,
+    ball * (live ? 0.8 : 0.4),
+    ball * (live ? 0.8 : 0.3),
+    [255, 255, 255],
+    live ? 0.95 : 0.4,
+  );
 }
 
 /** A wire hung between two fixings, `sag` low in its middle. */
@@ -277,8 +329,11 @@ export function switchLever(
   thrown: boolean,
 ) {
   const a = (thrown ? 1 : -1) * 0.5;
-  const px = x,
-    py = y - s * 0.395;
+  const slot = { x: x - s * 0.17, y: y - s * 0.44, w: s * 0.34, h: s * 0.07 };
+  const lip = slot.y + slot.h;
+  // It turns on a pin well inside the box, below the slot's lip.
+  const px = x - Math.sin(a) * s * 0.1,
+    py = lip + s * 0.06;
   const tip: Pt = [px + Math.sin(a) * s * 0.72, py - Math.cos(a) * s * 0.72];
   const nx = Math.cos(a) * s * 0.035,
     ny = Math.sin(a) * s * 0.035;
@@ -289,11 +344,16 @@ export function switchLever(
   });
   hazardBand(c, x - s * 0.24, y - s * 0.12, s * 0.48, s * 0.09);
   // The slot it swings in.
-  slab(c, x - s * 0.17, y - s * 0.44, s * 0.34, s * 0.07, COIL.night, {
+  slab(c, slot.x, slot.y, slot.w, slot.h, COIL.night, {
     r: s * 0.035,
     line: 1.6,
     grain: 0,
   });
+  // The slot's lip hides its foot, and the dark inside climbs up it.
+  c.save();
+  c.beginPath();
+  c.rect(x - s, y - s * 2, s * 2, lip - (y - s * 2));
+  c.clip();
   plate(
     c,
     [
@@ -305,6 +365,12 @@ export function switchLever(
     COIL.copper,
     { line: 2.4, brushed: "upright", foot: 0.45 },
   );
+  const dark = c.createLinearGradient(0, slot.y, 0, lip);
+  dark.addColorStop(0, css(COIL.night, 0));
+  dark.addColorStop(1, css(COIL.night, 0.95));
+  c.fillStyle = dark;
+  c.fillRect(slot.x + slot.h / 2, slot.y, slot.w - slot.h, slot.h);
+  c.restore();
   form(
     c,
     (p) => {

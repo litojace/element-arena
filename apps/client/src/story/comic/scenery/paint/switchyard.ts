@@ -481,8 +481,9 @@ function magnetYard(c: Ctx) {
   ] as const)
     cart(c, x, y, s, turn, col);
   // Small iron on the magnets' feet: buckets, a wheel, spanners.
-  bucket(c, 1172, HY - 40, 84, -1.35);
-  bucket(c, 2436, HY + 62, 84, 1.4);
+  // Each bucket's flat bottom sits on a limb's straight side.
+  bucket(c, 1175, HY - 40, 84, -1.52);
+  bucket(c, 2425, HY - 6, 84, 1.52);
   bucket(c, 1336, foot - 6, 74, 0.5);
   for (const [x, y, a] of [
     [1386, HY + 10, 0.9],
@@ -510,7 +511,7 @@ function magnetYard(c: Ctx) {
 function nearBucket(c: Ctx) {
   slab(c, -30, 250, 250, 260, COIL.tram, { line: 4, grain: 0.7, foot: 0.4 });
   slab(c, 190, 250, 66, 260, COIL.steelLit, { line: 4, brushed: "upright" });
-  bucket(c, 262, 370, 230, 1.42);
+  bucket(c, 257, 370, 230, 1.57);
 }
 
 /** Rain close to the eye, thin and leaning, over any storm scene. */
@@ -538,7 +539,7 @@ export const SWITCHYARD_SET = {
   pictures: {
     switchyard: layer(switchyard),
     "magnet-yard": layer(magnetYard),
-    "magnet-bucket": leftPiece(560, 500, nearBucket),
+    "magnet-bucket": leftPiece(610, 500, nearBucket),
     "coilworks-rain": layer(rain),
   },
 } satisfies ScenerySet;
