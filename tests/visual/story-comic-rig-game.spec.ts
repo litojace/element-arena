@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { ComicRigGame as RigGame } from "../../apps/client/src/story/comic/comic-rig-game";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
@@ -9,6 +10,18 @@ const SRC = new URL("../../apps/client/src/story/comic/", import.meta.url)
 
 /** The player's champion: the one whose art reaches furthest. */
 const YOU: ComicYou = { champion: "halcyra", skin: null };
+
+/** What is drawn: a figure's parts lie in containers. */
+interface Drawn {
+  texture?: { key: string };
+  list?: Drawn[];
+}
+/** The rig game while it plays a panel, its clock in the test's hands. */
+interface LiveGame {
+  playing: { start: number };
+  game: { step(time: number, delta: number): void };
+  scene: { children: { list: Drawn[] } };
+}
 
 /** Load comic `id`'s cast into a rig game, left at `window.rigGame`. */
 async function bootRigs(page: Page, id: string) {
@@ -53,4 +66,50 @@ for (const { id } of COMICS)
         .map(([key, { picture: box }]) => `${key} ${JSON.stringify(box)}`);
     }, SRC);
     expect(reaching).toEqual([]);
+  });
+
+// A figure whose art was never asked for is drawn in Phaser's placeholder,
+// black with green lines, and nothing else says so (chapter 6: Pyranda's
+// back, on the page before one she faces us in). So each comic is opened
+// cold, and every panel played from its first moment to its last.
+for (const { id } of COMICS)
+  test(`every figure of ${id} is drawn in its own art, all through`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const missing = await page.evaluate(
+      async ({ src, id, you }) => {
+        const [{ COMICS }, { ComicStage }, { motionEnds }] = await Promise.all([
+          import(/* @vite-ignore */ `/@fs${src}comics.ts`),
+          import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+          import(/* @vite-ignore */ `/@fs${src}comic-timing.ts`),
+        ]);
+        const comic = COMICS.find((c: { id: string }) => c.id === id) as Comic;
+        const stage = await ComicStage.open(comic, you);
+        const { rigs } = stage as unknown as { rigs?: LiveGame };
+        if (!rigs) throw new Error(`${id}: its cast didn't paint`);
+        const node = document.createElement("div");
+        node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
+        document.body.append(node);
+        const found = new Set<string>();
+        for (const page of comic.pages)
+          for (const [i, panel] of page.panels.entries()) {
+            if (!stage.play(panel, node, false)) continue;
+            for (let ms = 0; ms <= motionEnds(panel) + 100; ms += 100) {
+              rigs.playing.start = performance.now() - ms;
+              rigs.game.step(performance.now(), 16);
+              const drawn = [...rigs.scene.children.list];
+              for (const thing of drawn) {
+                drawn.push(...(thing.list ?? []));
+                if (/^__(MISSING|DEFAULT)$/.test(thing.texture?.key ?? ""))
+                  found.add(`${page.id}, panel ${i + 1}`);
+              }
+            }
+          }
+        stage.close();
+        return [...found];
+      },
+      { src: SRC, id, you: YOU },
+    );
+    expect(missing).toEqual([]);
   });

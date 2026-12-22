@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  facingsOf,
+  uniquePoses,
+  type PoseOrder,
+} from "../../apps/client/src/story/comic/comic-actors";
 import { poseAssets } from "../../apps/client/src/story/comic/cast/champion";
 
 /** Which ways a comic loads a champion's art for (cast/champion.ts). */
@@ -27,5 +31,29 @@ describe("the art a comic loads of a champion", () => {
       "right",
       "up",
     ]);
+  });
+});
+
+describe("the poses a comic paints", () => {
+  const facingUs = {
+    who: "pyranda",
+    skin: null,
+    pose: "idle",
+    at: 0.3,
+    facing: "left",
+    shell: false,
+  } as const;
+
+  it("keeps every way a pose looked before, whichever panel shows it last", () => {
+    const turned = { ...facingUs, turnsFrom: ["up"] } as const;
+    const other = { ...facingUs, turnsFrom: ["down"] } as const;
+    for (const orders of [
+      [turned, facingUs, other],
+      [other, facingUs, turned],
+    ]) {
+      const poses = uniquePoses(orders);
+      expect(poses).toHaveLength(1);
+      expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
+    }
   });
 });
