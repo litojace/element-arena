@@ -25,8 +25,11 @@ function frame(asked: Partial<LumiCue>, facing = 2) {
     ...lumiwickPlacements(pose, facing, undefined, LUMIWICK_A.build),
   };
 }
-/** How far an anchor may move (px): its crown is a little taller. */
-const ANCHOR = 5;
+/**
+ * How far each anchor may move (px). Today's crown curls over to one side and
+ * the new one stands straight, so its tip is over the middle.
+ */
+const ANCHORS = { head: 3, hem: 3, heart: 3, crest: 10 } as const;
 const pieces = ({ placements }: ReturnType<typeof frame>) =>
   placements.map((p) => p.piece);
 
@@ -61,11 +64,11 @@ describe("Lumiwick's redesign", () => {
             facing,
           ),
           now = frame({ flight }, facing);
-        for (const at of ["head", "crest", "hem", "heart"] as const)
+        for (const at of ["head", "hem", "heart", "crest"] as const)
           expect(
             Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
             `${at}, facing ${facing}, flight ${flight}`,
-          ).toBeLessThan(ANCHOR);
+          ).toBeLessThan(ANCHORS[at]);
         expect(now.eyes.length, `eyes, facing ${facing}`).toBe(
           today.eyes.length,
         );
