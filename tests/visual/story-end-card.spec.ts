@@ -32,7 +32,11 @@ for (const { id: lang } of LOCALES)
       );
       const caption = page.locator(".story-comic .sc-caption");
       const soon = MESSAGES[lang]["storymap.locked.soon"];
-      await expect(caption).toContainText(MESSAGES[lang]["storymap.region.3"]);
+      // By its title, or by its region's name in a build without it.
+      const words: Record<string, string> = MESSAGES[lang];
+      await expect(caption).toContainText(
+        words["story.ch3.title"] ?? words["storymap.region.3"]!,
+      );
       if (open) await expect(caption).not.toContainText(soon);
       else await expect(caption).toContainText(soon);
       await settle(page);

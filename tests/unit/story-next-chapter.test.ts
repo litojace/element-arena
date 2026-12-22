@@ -14,13 +14,9 @@ import {
   readingMs,
 } from "../../apps/client/src/story/comic/comic-timing";
 import { setOpenChapters } from "../../apps/client/src/story/next-chapter";
+import { chapterTitle } from "../../apps/client/src/story/world/region-words";
 
-const page = nextChapterPage(2, {
-  backdrop: "close",
-  width: 1,
-  ms: 2500,
-  actors: [],
-});
+const page = nextChapterPage(2);
 const [panel] = page.panels;
 const caption = () => panelCaption(panel, (line) => line)!.text;
 
@@ -32,11 +28,24 @@ afterEach(() => {
 describe("a chapter's last page", () => {
   it("names the chapter to come, and says it is coming until it is open", () => {
     expect(page.id).toBe("next");
-    expect(caption()).toBe("Chapter 2 · Pearlwater Shallows · Coming soon");
+    // By its title, or by its region's name in a build without it.
+    const title = chapterTitle(2);
+    expect(caption()).toBe(`Chapter 2 · ${title} · Coming soon`);
     setOpenChapters([1]);
     expect(caption()).toContain("Coming soon");
     setOpenChapters([1, 2]);
-    expect(caption()).toBe("Next: Chapter 2 · Pearlwater Shallows");
+    expect(caption()).toBe(`Next: Chapter 2 · ${title}`);
+  });
+
+  it("brings its own panel, and takes what the chapter gives it", () => {
+    expect(panel).toMatchObject({ backdrop: "close", width: 1, actors: [] });
+    const [own] = nextChapterPage(3, { element: "shadow", ms: 900 }).panels;
+    expect(own).toEqual({
+      ...panel,
+      element: "shadow",
+      ms: 900,
+      nextChapter: 3,
+    });
   });
 
   it("is a caption like any other: in time, and in no list of fixed lines", () => {
@@ -53,8 +62,7 @@ describe("a chapter's last page", () => {
     for (const { id } of LOCALES) {
       useLanguage(MESSAGES[id]);
       for (let chapter = 2; chapter <= 8; chapter++) {
-        const { nextChapter: _, ...rest } = panel;
-        const { panels } = nextChapterPage(chapter, rest);
+        const { panels } = nextChapterPage(chapter);
         const { text } = panelCaption(panels[0], (line) => line)!;
         expect(text.length, `${id} ${text}`).toBeLessThanOrEqual(80);
         expect(text, id).not.toContain("{");
