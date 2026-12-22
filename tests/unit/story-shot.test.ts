@@ -7,6 +7,15 @@ import {
   closeScene,
   frameTwo,
 } from "../../apps/client/src/story/story-shot";
+import {
+  HALL_AWAKE_SECONDS,
+  HALL_AWAKES,
+  HALL_SPAN,
+} from "../../apps/client/src/story/finale/hall-awakes";
+import { TOUCH_LIGHT } from "../../apps/client/src/story/finale/touch-light";
+import { raidCameraView } from "../../apps/client/src/raid-camera";
+import { COURT_LIGHTS } from "../../apps/client/src/story/comic/scenery/roots-court-lights-frame";
+import { FIRST_TUSSLE } from "../../packages/shared/src/story/first-tussle";
 import type { Snapshot } from "../../packages/shared/src/index";
 
 const screen = { width: 844, height: 390 };
@@ -61,7 +70,7 @@ describe("a story scene's closer shot", () => {
   });
 
   it("opens close, then eases out to the fight's own view", () => {
-    const shot = new StoryShot();
+    const shot = new StoryShot(() => {});
     const at = (step: string, delta = 16) =>
       shot.view(view, screen, room(step), where, delta, false).zoomX;
     const close = at("hush");
@@ -90,17 +99,69 @@ describe("a story scene's closer shot", () => {
   });
 
   it("has no closer shot at all with Reduce motion", () => {
-    const still = new StoryShot();
+    const still = new StoryShot(() => {});
     for (const step of ["hush", "look", "heel"])
       expect(still.view(view, screen, room(step), where, 16, true)).toEqual(
         view,
       );
-    const shot = new StoryShot();
+    const shot = new StoryShot(() => {});
     const told = {
       ...room("hush"),
       story: { tussle: { step: "bonk", since: 0, misses: 0 } },
     } as unknown as Snapshot;
     for (let i = 0; i < 5; i++)
       expect(shot.view(view, screen, told, where, 300, true)).toEqual(view);
+  });
+
+  const tussle = (step: string) =>
+    ({
+      ...room("hush"),
+      story: { tussle: { step, since: 0, misses: 0 } },
+    }) as unknown as Snapshot;
+  const hall = raidCameraView(screen.width, screen.height, 0, HALL_SPAN);
+
+  it("holds on the touch, then goes out to the whole hall without a jump", () => {
+    const shot = new StoryShot(() => expect.unreachable());
+    const at = (step: string, delta = 16) =>
+      shot.view(view, screen, tussle(step), where, delta, false);
+    for (let i = 0; i < 60; i++) at("bonk");
+    const close = at("bonk");
+    let was = close;
+    for (let ms = 16; ms < (HALL_AWAKES.hold + HALL_AWAKES.out) * 1000;) {
+      const now = at("note");
+      if (ms < HALL_AWAKES.hold * 1000) expect(now).toEqual(close);
+      expect(now.zoomX).toBeLessThanOrEqual(was.zoomX + 1e-9);
+      expect(1 - now.zoomX / was.zoomX).toBeLessThan(0.04);
+      was = now;
+      ms += 16;
+    }
+    expect(at("note", 32)).toEqual(hall);
+  });
+
+  it("has the middle of all eight lights in that view", () => {
+    const [w, h] = half(hall);
+    for (const { at } of COURT_LIGHTS) {
+      expect(Math.abs(at.x + at.w / 2 - hall.x)).toBeLessThan(w);
+      expect(Math.abs(at.y + at.h / 2 - hall.y)).toBeLessThan(h);
+    }
+  });
+
+  it("cross-fades there once with Reduce motion", () => {
+    let fades = 0;
+    const shot = new StoryShot(() => fades++);
+    const at = (delta: number) =>
+      shot.view(view, screen, tussle("note"), where, delta, true);
+    expect(at(HALL_AWAKES.hold * 1000 - 10)).toEqual(view);
+    expect(fades).toBe(0);
+    expect(at(20)).toEqual(view);
+    expect(at(16)).toEqual(hall);
+    expect(at(16)).toEqual(hall);
+    expect(fades).toBe(1);
+  });
+
+  it("is over, page and all, before the room ends", () => {
+    expect(FIRST_TUSSLE.note).toBeGreaterThan(
+      HALL_AWAKE_SECONDS + TOUCH_LIGHT.growMs / 1000 + 0.2,
+    );
   });
 });

@@ -174,6 +174,7 @@ function showComic(
     playedAt = performance.now() - opened;
     finished = false;
     node.classList.add("is-playing");
+    if (carried) node.classList.add("is-carried");
     node.classList.toggle(
       "is-rigged",
       stage.play(panel, node, { still: !stage.moving, from: opened }),

@@ -1262,7 +1262,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
-  private storyShot = new StoryShot();
+  private storyShot = new StoryShot(() => kit.crossFade(this.game));
   /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   /** Your next step comes in pushed by a hit: draw the push as a shove. */
@@ -2056,7 +2056,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (state?.story)
       view = this.storyShot.view(
         view,
-        this.scale,
+        {
+          width: this.scale.width,
+          height: this.scale.height,
+          hudBottom: raidCameraHudBottom,
+        },
         state,
         (id) => this.positions.get(id),
         delta,
@@ -2756,10 +2760,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           layerAt: this.layerAt,
           ground: g,
           reduced: reducedMotion,
-          word: (word) => {
-            if (!kit.lastNote.carries)
-              kit.showStoryWord(this, word, reducedMotion);
-          },
+          word: (word) => kit.showStoryWord(this, word, reducedMotion),
         });
         continue;
       }

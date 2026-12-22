@@ -236,6 +236,8 @@ export interface ComicSound {
   drift?: boolean;
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
+  /** The room already lettered it when the comic opens out of a fight. */
+  carried?: boolean;
 }
 
 interface PropPlace {

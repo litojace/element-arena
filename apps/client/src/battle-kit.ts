@@ -64,6 +64,7 @@ export { drawFloor, prepareFloor } from "./story/floor/floor-drawings";
 export { octaveCameraKeeper, octaveSpan } from "./story/octave/octave-camera";
 export { showStoryWord, wordPlace } from "./story/floor/story-word";
 export { dropStoryCourt, storyCourtLoaded } from "./story/court/court-pictures";
+export { crossFade } from "./story/finale/cross-fade";
 export { lastNote } from "./story/finale/last-note";
 export {
   SpireCourtRig,

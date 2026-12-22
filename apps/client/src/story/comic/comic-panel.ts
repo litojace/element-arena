@@ -127,6 +127,7 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
+  if (s.carried) node.classList.add("is-in-fight");
   if (s.until !== undefined) {
     node.classList.add("is-brief");
     node.style.setProperty("--until", `${s.until}ms`);

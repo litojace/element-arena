@@ -132,6 +132,24 @@
   opacity: 1;
   filter: none;
 }
+/* It is sung: the hall is yours to look at, and nothing is left to press. */
+:root[data-ui="poster"]
+  body.battle-active.story-sung
+  :is(.basic-hint, .movement-ability, .touch-buttons button, .joystick) {
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+:root[data-ui="poster"]
+  body.battle-active.story-sung
+  :is(#ability-3, .touch-buttons button.touch-ultimate.touch-ultimate) {
+  opacity: 0;
+  transition: opacity 0.4s ease-out 0.35s;
+}
+/* The picture that fades off the next one (story/finale/cross-fade.ts). */
+:root[data-ui="poster"] .story-cross-fade {
+  position: absolute;
+  pointer-events: none;
+}
 /* Nobody hurries you: after four seconds the button only breathes, for
    half a minute, then stays lit. */
 :root[data-ui="poster"]:where(:not([data-motion="reduced"]))

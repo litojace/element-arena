@@ -204,3 +204,8 @@
     opacity: 1;
   }
 }
+
+/* What the fight lettered already isn't said twice (ComicSound.carried). */
+:root[data-ui="poster"] .sc-panel.is-carried .sc-sound.is-in-fight {
+  display: none;
+}

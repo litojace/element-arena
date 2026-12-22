@@ -158,7 +158,11 @@ describe("First Tussle", () => {
       r.arena.events.filter((e) => e.abilityId === TUSSLE_NOTE);
     expect(notes()).toHaveLength(1);
     expect(r.arena.projectiles).toHaveLength(0);
-    r.until(() => r.arena.phase === "finished", undefined, 3);
+    r.until(
+      () => r.arena.phase === "finished",
+      undefined,
+      T.note + 0.5,
+    );
     expect(r.arena.raid.message).toBe(STORY_LINES.finaleDraw);
     expect(notes()).toHaveLength(1);
     expect(storyRunOf(r.arena)).toBe(r.run);

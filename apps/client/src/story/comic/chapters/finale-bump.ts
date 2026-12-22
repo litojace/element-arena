@@ -89,6 +89,7 @@ export const FINALE_BUMP: Comic = {
               at: TOUCH,
               // It goes first: DO! is the last word of the panel.
               drift: true,
+              carried: true,
             },
             {
               text: { line: "story.finale.sung" },

@@ -17,6 +17,7 @@ export function showEighthButton(state: Snapshot) {
   };
   mark("story-floor", !!eighth);
   mark("story-holds", eighth === "asks" || eighth === "sounds");
+  mark("story-sung", eighth === "sounds");
   mark("story-unhurt", nobodyIsHurt(state));
   if (eighth) {
     const word = eighth === "rests" ? "?" : noteName(OCTAVE_NOTES.length);

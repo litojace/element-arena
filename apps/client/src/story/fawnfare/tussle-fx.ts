@@ -32,8 +32,9 @@ import type { StepLine } from "./step-line";
 export const TUSSLE_FX = {
   bonkRing: { seconds: 0.45, from: 12, to: 46 },
   gap: { fadeIn: 0.6, breath: 1.6 },
-  rings: { apart: 0.07, seconds: 0.9, reach: 420 },
-  back: { at: 0.55, seconds: 0.85 },
+  // Out as far as the hall while the shot goes out, and back as one.
+  rings: { apart: 0.09, seconds: 1.7, reach: 780 },
+  back: { at: 1.15, seconds: 1.1 },
   shake: [220, 0.003] as const,
 };
 const FLAT = 0.65;
@@ -187,7 +188,7 @@ function noteRings(
   if (light <= 0) return;
   const k = reduced ? 0.3 : (1 - clamp(u)) ** 2;
   ring(fx, at, 30 + rings.reach * 0.8 * k, EIGHTH_COLOUR, 7, light);
-  fx.glow(at.x, at.y, 90, EIGHTH_COLOUR, 0.45 * light);
+  fx.glow(at.x, at.y, 90, EIGHTH_COLOUR, 0.28 * light);
 }
 function ring(
   fx: Fx,

@@ -61,8 +61,11 @@ export const FIRST_TUSSLE = {
    * sooner than `least` (s), and after `nudge` (s) Auralynx says one line.
    */
   bonk: { least: 0.25, nudge: 8 },
-  /** The note rings before the stage ends (s). */
-  note: 1.4,
+  /**
+   * The note rings before the stage ends (s): the client shows the hall
+   * awake and opens the last page within it (story/finale/hall-awakes.ts).
+   */
+  note: 3,
 } as const;
 
 /**

@@ -50,7 +50,12 @@ export function courtLights(c: Ctx, world: (c: Ctx) => void) {
       const caught = clamp01(
         (bright - catches.from) / (catches.to - catches.from),
       );
-      const k = (hall ? caught : 0.12 + 0.88 * caught) * reach(out, hall) * 255;
+      const k =
+        (hall
+          ? caught * unlit(at.x + u * at.w, at.y + v * at.h)
+          : 0.12 + 0.88 * caught) *
+        reach(out, hall) *
+        255;
       data[p] = data[p + 1] = data[p + 2] = k;
       data[p + 3] = 255;
     }
@@ -60,6 +65,19 @@ export function courtLights(c: Ctx, world: (c: Ctx) => void) {
   c.fillRect(0, 0, size.w, size.h);
   c.drawImage(sheet, 0, 0);
 }
+
+/** What the seven leave dark at a place (world px): the eighth's to light. */
+const unlit = (x: number, y: number) =>
+  COURT_LIGHTS.slice(0, WHOLE_HALL).reduce(
+    (dark, { at }) =>
+      dark *
+      (1 -
+        reach(
+          Math.hypot(((x - at.x) / at.w) * 2 - 1, ((y - at.y) / at.h) * 2 - 1),
+          false,
+        )),
+    1,
+  );
 
 /** How much of the light is left `out` of the way to its edge: none there. */
 function reach(out: number, hall: boolean) {
