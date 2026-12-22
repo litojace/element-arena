@@ -1091,6 +1091,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
   }
   positions = new Map<string, { x: number; y: number }>();
+  /** Enemies in stealth, by id: not drawn, and no effect may tell of them. */
+  private unseen = new Set<string>();
   labels = new Map<string, HTMLElement>();
   constructor() {
     super("arena");
@@ -1493,8 +1495,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     setScene(this);
     kit
       .fxFor(this)
-      .setFighters(this.positions, (id, part, ax, ay, views) =>
-        this.rigs.get(id)?.partPoint?.(part, ax, ay, views),
+      .setFighters(
+        this.positions,
+        (id, part, ax, ay, views) =>
+          this.rigs.get(id)?.partPoint?.(part, ax, ay, views),
+        this.unseen,
       );
     // A new renderer, often rebuilt mid-fight after a reconnect, and a
     // WebGL context given back: check the fighters' art (rig-health.ts).
@@ -2201,6 +2206,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         label.remove();
         this.labels.delete(id);
         this.positions.delete(id);
+        this.unseen.delete(id);
       }
     pollPad();
     this.keepTargetLock();
@@ -2683,8 +2689,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const plate = this.labels.get(p.id);
         if (plate) setHudHidden(plate, true);
         this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0, above: 0 });
+        this.unseen.add(p.id);
         continue;
       }
+      this.unseen.delete(p.id);
       const serverTime = state.time;
       // Nobody moves outside play: a round that ended mid-run, mid-dash or
       // mid-jump leaves those in the snapshot (the server stops, it doesn't

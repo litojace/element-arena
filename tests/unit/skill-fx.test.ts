@@ -120,4 +120,23 @@ describe("where an effect leaves its caster", () => {
     expect(fx.follow("gone")()).toBeUndefined();
     expect(fx.follow("gone").part?.("tail", 1, 1)).toBeUndefined();
   });
+
+  it("never tells an effect of a fighter this screen hides", () => {
+    const { scene } = fakeScene(),
+      fx = fxFor(scene),
+      near = { x: 10, y: 20 },
+      hider = { x: 90, y: 20 },
+      hidden = new Set(["hider"]);
+    fx.setFighters(
+      new Map([
+        ["near", near],
+        ["hider", hider],
+      ]),
+      undefined,
+      hidden,
+    );
+    expect([...fx.fighters()]).toEqual([near]);
+    hidden.delete("hider");
+    expect([...fx.fighters()]).toEqual([near, hider]);
+  });
 });
