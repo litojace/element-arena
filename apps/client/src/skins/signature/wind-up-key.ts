@@ -25,7 +25,7 @@ import {
  * Seconds: up at 0.25, clicks at 0.35, 0.65 and 0.95, steam 0.95–1.7, the
  * key unwinds 1.5–1.95, all down in the floor by 2.45.
  */
-const LENGTH = 2.6;
+const LENGTH = 2.5;
 /** Its size, and how far to the fighter's left it stands. */
 const SIZE = 0.8,
   ASIDE = 22;
@@ -321,7 +321,7 @@ function steam(g: G, s: Stage, t: number, plain: boolean) {
 export const WIND_UP_KEY: DrawnEntrance = {
   length: LENGTH,
   still: 1.2,
-  reach: { w: 268, h: 168, feet: 0.8 },
+  reach: { w: 250, h: 142, feet: 0.57 },
   draw(
     under,
     x,

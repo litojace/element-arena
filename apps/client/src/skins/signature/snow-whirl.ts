@@ -19,9 +19,9 @@ import {
  * round drift the fighter stands in, which sinks into the floor.
  *
  * Seconds: up at 0.35, turning till 1.1, down in the drift by 1.55; the drift
- * grows 0.9–1.5 and is gone by 2.55.
+ * grows 0.9–1.5 and is gone by 2.45.
  */
-const LENGTH = 2.6;
+const LENGTH = 2.5;
 
 const SNOW = { ink: 0x4a6da6, shade: 0xa9c9ec, base: 0xe4f2ff, lit: 0xffffff };
 /** Turns of the whirl, lowest first. */
@@ -249,7 +249,7 @@ function drift(g: G, s: Stage, k: number, near: boolean, plain: boolean) {
 export const SNOW_WHIRL: DrawnEntrance = {
   length: LENGTH,
   still: 0.6,
-  reach: { w: 248, h: 178, feet: 0.8 },
+  reach: { w: 248, h: 196, feet: 0.655 },
   draw(
     under,
     x,
@@ -262,7 +262,7 @@ export const SNOW_WHIRL: DrawnEntrance = {
   ) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
-      heap = easeOut(span(t, 0.9, 1.5)) * (1 - smoothstep(1.95, 2.55, t)),
+      heap = easeOut(span(t, 0.9, 1.5)) * (1 - smoothstep(1.9, 2.45, t)),
       there = Math.max(tallAt(t), heap);
     softPool(
       under,

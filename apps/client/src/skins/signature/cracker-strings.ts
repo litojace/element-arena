@@ -22,9 +22,9 @@ import {
  * cracker popping in turn; the paper flies and comes to lie on the floor.
  *
  * Seconds: poles up at 0.25, the fire climbs 0.4–1.45 (the right string a
- * beat behind), paper lies still by 2, poles and paper gone by 2.5.
+ * beat behind), paper lies still by 2.35, poles and paper gone by 2.46.
  */
-const LENGTH = 2.6;
+const LENGTH = 2.5;
 
 const BAMBOO = {
   ink: 0x32401a,
@@ -55,7 +55,7 @@ const upAt = (t: number) => {
   const k = span(t, 0, 0.25);
   return (
     (easeOut(k) + 0.08 * Math.sin(k * Math.PI * 2) * (1 - k)) *
-    (1 - easeIn(span(t, 2.1, 2.48)))
+    (1 - easeIn(span(t, 2.05, 2.45)))
   );
 };
 const FOOT = 108;
@@ -213,7 +213,7 @@ function pops(
 
 /** Scraps of red paper: thrown, turning over as they fall, lying still. */
 function scraps(g: G, s: Stage, t: number, plain: boolean, flat: number) {
-  const gone = smoothstep(2.15, 2.52, t);
+  const gone = smoothstep(2.1, 2.46, t);
   for (const o of POLES)
     for (let j = 0; j < (plain ? 12 : 26); j++) {
       const i = j % PAIRS,
@@ -264,7 +264,7 @@ function scraps(g: G, s: Stage, t: number, plain: boolean, flat: number) {
 export const CRACKER_STRINGS: DrawnEntrance = {
   length: LENGTH,
   still: 0.85,
-  reach: { w: 268, h: 168, feet: 0.8 },
+  reach: { w: 268, h: 150, feet: 0.685 },
   draw(
     under,
     x,
@@ -278,7 +278,7 @@ export const CRACKER_STRINGS: DrawnEntrance = {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
       up = upAt(t),
-      out = 1 - smoothstep(2.15, 2.52, t);
+      out = 1 - smoothstep(2.1, 2.46, t);
     for (const o of POLES)
       softPool(
         under,
