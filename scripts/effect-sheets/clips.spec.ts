@@ -3,7 +3,8 @@
  * clip.py to join: PIECE=entrance:<id>, victory:<id> or ultimate:<champion>.
  * Writes OUT/frames/0000.png on, OUT/round.json (its snapshots, for
  * scripts/pvp-video/audio.spec.ts to render the game's sound from) and
- * OUT/crop.json (where the fighter stands on the page).
+ * OUT/places.json (where the fighter stands on the page, frame by frame: the
+ * camera glides as a round starts and ends).
  */
 import { test } from "@playwright/test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -80,10 +81,7 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
   const frames = join(OUT, "frames");
   rmSync(frames, { recursive: true, force: true });
   mkdirSync(frames, { recursive: true });
-  writeFileSync(
-    join(OUT, "crop.json"),
-    JSON.stringify(await onPage(page, "me")),
-  );
+  const places: unknown[] = [];
   const snaps: unknown[] = [];
   const start = Math.round(LEAD_IN * FPS);
   for (let f = 0; f < SECONDS * FPS; f++) {
@@ -93,11 +91,13 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
         : startPhase(page, KIND === "entrance" ? "countdown" : "intermission"));
     await step(page);
     snaps.push(await page.evaluate(() => (window as any).__arena.snapshot()));
+    places.push(await onPage(page, "me"));
     await page.screenshot({
       path: join(frames, `${String(f).padStart(4, "0")}.png`),
       animations: "allow",
     });
   }
+  writeFileSync(join(OUT, "places.json"), JSON.stringify(places));
   writeFileSync(join(OUT, "round.json"), JSON.stringify({ tick: FPS, snaps }));
   await page.context().close();
 });

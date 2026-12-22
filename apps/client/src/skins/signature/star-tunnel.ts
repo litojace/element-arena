@@ -24,11 +24,16 @@ const GOLD = { ink: 0x4a2408, shade: 0xb0660f, base: 0xf0a92a, lit: 0xffe58a };
 const RINGS = [0xc3abff, 0x7fdcff, 0xff9fe8];
 const STAR = { ink: 0x4a2a86, lit: 0xfffbe6, shade: 0xffd36e };
 
-/** The tunnel's line, from the gate (0) to its far star (1): up and left. */
-const GATE: Pt = { x: -10, y: -59 },
-  BEND: Pt = { x: -76, y: -76 },
-  FAR: Pt = { x: -108, y: -148 };
-const GATE_R = 58,
+/**
+ * The tunnel's line, from the gate (0) to its far star (1): out to the left,
+ * then up beside the name plate, never under it. In the countdown a phone's
+ * camera stands far off, and the plate then covers what is within 90 of the
+ * fighter and more than 115 over the floor.
+ */
+const GATE: Pt = { x: -8, y: -55 },
+  BEND: Pt = { x: -84, y: -66 },
+  FAR: Pt = { x: -109, y: -138 };
+const GATE_R = 53,
   FAR_R = 5;
 /** The gate is turned a little away from us: narrower than it is tall. */
 const SQUEEZE = 0.84,
@@ -242,7 +247,7 @@ function farStar(g: G, s: Stage, t: number) {
 
 export const STAR_TUNNEL: DrawnEntrance = {
   length: LENGTH,
-  reach: { w: 256, h: 220, feet: 0.715 },
+  reach: { w: 256, h: 212, feet: 0.71 },
   still: 0.8,
   draw(
     under,

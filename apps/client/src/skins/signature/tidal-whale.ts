@@ -108,6 +108,12 @@ function bodyAt(head: number): Slice[] {
   return out;
 }
 
+/** Points of an ellipse round the feet. */
+const round = (s: Stage, rx: number, ry: number) =>
+  Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * TAU;
+    return s.at({ x: Math.cos(a) * rx, y: Math.sin(a) * ry });
+  });
 /** The pool: a wavy lip of foam, shallow water, deep water, moving light. */
 function sea(
   g: G,
@@ -135,6 +141,13 @@ function sea(
   g.fillStyle(SEA.rim, alpha).fillPoints(edge(133, 1), true);
   g.fillStyle(SEA.shallow, alpha).fillPoints(edge(130, 3), true);
   g.fillStyle(SEA.deep, 0.75 * alpha).fillPoints(edge(104, 4), true);
+  // The winner stands on it: their shadow, and a ripple round their feet.
+  g.fillStyle(INK, 0.45 * alpha).fillPoints(round(s, 30, 30 * f), true);
+  const ripple = (t * 0.7) % 1;
+  g.lineStyle(2 * s.u, FOAM, 0.8 * alpha * (1 - ripple)).strokePoints(
+    round(s, 30 + 26 * ripple, (30 + 26 * ripple) * f),
+    true,
+  );
   // Light on the swell: short curved crests, each with its dark trough.
   for (let i = 0; i < 9; i += plain ? 2 : 1) {
     const a = hash(i) * TAU,

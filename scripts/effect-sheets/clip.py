@@ -30,8 +30,9 @@ def font(size):
 def panel(film, i, zoom, shift):
     """Frame i of a film, cropped round its fighter and scaled by zoom."""
     frames = sorted((film / "frames").glob("*.png"))
-    im = Image.open(frames[min(i, len(frames) - 1)]).convert("RGB")
-    at = json.loads((film / "crop.json").read_text())
+    i = min(i, len(frames) - 1)
+    im = Image.open(frames[i]).convert("RGB")
+    at = json.loads((film / "places.json").read_text())[i]
     w, h = PANEL[0] / zoom, PANEL[1] / zoom
     x = at["x"] * 2 + shift[0] - w / 2
     y = at["y"] * 2 + shift[1] - h * 0.6

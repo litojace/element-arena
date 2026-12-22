@@ -6,6 +6,7 @@ import {
   ease,
   hash,
   lifeOf,
+  skyOver,
   type FxKit,
   type G,
   type Shot,
@@ -31,8 +32,12 @@ const PAPER = { deep: 0xd9711c, mid: 0xffa93a, lit: 0xffd873, core: 0xfff6cf };
 const WOOD = { base: 0x7a3f1d, lit: 0xc9823f };
 /** The ground's squash as the skill effects draw it. */
 const SQ = 0.82;
-/** How high the lantern's middle hangs: over a name and health bar. */
-const HANG = 142;
+/** How high the lantern's middle hangs: over a name and health bar, lower
+ * only where the screen ends. */
+const HANG = 158,
+  HANG_LOW = 118;
+const hangAt = (scene: Phaser.Scene, y: number) =>
+  skyOver(scene, y, HANG, HANG_LOW);
 
 const wingLook = (color: number): WingLook => ({
   ink: INK,
@@ -131,7 +136,10 @@ function lightBands(
   }
 }
 
-/** A small moth flying in along a curl, its shadow on the floor under it. */
+/**
+ * A small moth flying in along a curl, its shadow on the floor under it. On
+ * the layer under the fighters: it passes behind a face, never over one.
+ */
 function smallMoth(
   fx: Fx,
   x: number,
@@ -143,8 +151,16 @@ function smallMoth(
 ) {
   fx.floorSolid.fillStyle(INK, 0.28 * alpha).fillEllipse(x, y, 13, 6);
   const top = y - high;
-  mothWings(fx.solid, x, top, 9.5, 0.35 + 0.65 * Math.abs(beat), look, alpha);
-  fx.solid.fillStyle(INK, alpha).fillEllipse(x, top, 3.4, 9);
+  mothWings(
+    fx.floorSolid,
+    x,
+    top,
+    9.5,
+    0.35 + 0.65 * Math.abs(beat),
+    look,
+    alpha,
+  );
+  fx.floorSolid.fillStyle(INK, alpha).fillEllipse(x, top, 3.4, 9);
 }
 
 /**
@@ -261,7 +277,7 @@ function windup(
   lantern(
     fx,
     spot.x,
-    spot.y - HANG,
+    hangAt(g.scene, spot.y),
     0.35 + 0.45 * ease(k),
     0.14 + 0.12 * k,
     0.1,
@@ -369,7 +385,7 @@ function lure(g: G, z: Zone, progress: number, now: number) {
   // Its light on the floor, and falling from it.
   fx.glow(z.x, z.y, burst * 0.55, GOLD, 0.16 + k * 0.2, true);
   const sway = Math.sin(tick / 420) * 3,
-    y = z.y - HANG + Math.sin(tick / 300) * 3,
+    y = hangAt(g.scene, z.y) + Math.sin(tick / 300) * 3,
     size = 0.8 + 0.3 * k + 0.04 * k * Math.sin(tick / 90),
     flap = 0.5 + 0.4 * k + 0.09 * Math.sin(tick / 150);
   // The cone of its light, round where it meets the floor.
@@ -392,7 +408,7 @@ function lure(g: G, z: Zone, progress: number, now: number) {
       fx,
       z.x + Math.cos(a) * d,
       z.y + Math.sin(a) * d * SQ,
-      18 + (HANG - 24) * t * t,
+      18 + (z.y - y - 24) * t * t,
       Math.sin(tick / 55 + i * 2),
       look,
       Math.min(1, t * 6, (1 - t) * 6),
@@ -413,7 +429,8 @@ function burstOpen(
 ) {
   const fx = fxFor(scene),
     r = burstAt(scene, a, x, y),
-    look = wingLook(color);
+    look = wingLook(color),
+    top = hangAt(scene, y);
   fx.burst({
     x,
     y: y - 20,
@@ -446,7 +463,7 @@ function burstOpen(
       const way = hash(i + 3) * TAU,
         d = (18 + 60 * hash(i + 11)) * ease(k),
         px = x + Math.cos(way) * d,
-        py = y - HANG * (1 - k * k) + Math.sin(way) * d * 0.5,
+        py = y - (y - top) * (1 - k * k) + Math.sin(way) * d * 0.5,
         spin = way + k * 7,
         s = 6 + 5 * hash(i + 20);
       const scrap = [0, 1.9, 3.3, 4.7].map((q) => ({
