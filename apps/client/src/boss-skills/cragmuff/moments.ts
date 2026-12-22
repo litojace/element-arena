@@ -105,7 +105,7 @@ export function drawMoment(stage: Stage, m: Moment) {
   } else {
     // It comes down: dust in two rolls, and the stone it wore.
     shed(stage, m, low ? 7 : 18, 110, 1.3, 0.55, WOOL);
-    drawPuffs(stage, m.x, y, 100, low ? 5 : 11, m.age, 1.35, m.seed);
-    drawPuffs(stage, m.x, y, 180, low ? 0 : 12, m.age - 0.22, 1.1, m.seed + 40);
+    drawPuffs(stage, m.x, y, 100, low ? 5 : 9, m.age, 1.2, m.seed);
+    drawPuffs(stage, m.x, y, 170, low ? 0 : 8, m.age - 0.3, 1, m.seed + 40);
   }
 }
