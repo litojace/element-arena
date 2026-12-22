@@ -282,6 +282,7 @@ for (const [width, height] of [
       });
       const hole = (await stamp.boundingBox())!;
       const card = page.locator(".friend-card-panel");
+      const seen = new Map<string, number>();
       const shot = async (id: string) => {
         await card.evaluate((root, id) => {
           const el = root.querySelector("[data-portrait-frame]")!;
@@ -294,10 +295,19 @@ for (const [width, height] of [
               root.querySelector(".pf-stamps")!.classList.toggle("is-star", on),
             on,
           );
-          return (await page.screenshot({ clip })).toString("base64");
+          const png = (await page.screenshot({ clip })).toString("base64");
+          const kind = on ? "star" : "hole";
+          if (!seen.has(kind + png)) {
+            seen.set(kind + png, seen.size);
+            console.log(`PNG ${width} ${kind} ${seen.size - 1} ${png}`);
+          }
+          console.log(`MAP ${width} ${id} ${kind} ${seen.get(kind + png)}`);
+          return png;
         };
         return (await part(hole, false)) + (await part(star, true));
       };
+      console.log("GEO", width, JSON.stringify({ hole, star }));
+      await shot("none");
       const bare = await shot("none");
       const under: string[] = [];
       for (const id of FRAMES) if ((await shot(id)) !== bare) under.push(id);
