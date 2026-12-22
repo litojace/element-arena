@@ -1,13 +1,14 @@
 import { CHARACTERS, type Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
-import { hash, type G } from "../../fx-kits";
+import { TAU, hash, type G } from "../../fx-kits";
+import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
-import { FEET, flour, lump, splat, stretch } from "./dough";
+import { FEET, doughTones, flour, lump, splat, stretch } from "./dough";
 
 /**
  * Sticky Mochi: "The first enemy hit is Grounded (no dash or jump)." A soft
- * rice cake that wobbles as it flies, trailing a string of itself. It lands
+ * rice cake that wobbles as it flies, dripping a little of itself. It lands
  * round their feet and holds them down by strings that stretch and give.
  */
 function cake(g: G, pr: Projectile, now: number) {
@@ -16,29 +17,60 @@ function cake(g: G, pr: Projectile, now: number) {
     a = Math.atan2(pr.vy, pr.vx),
     flown = Math.max(0, pr.ability.range - pr.remaining),
     wobble = fx.reduced ? 0 : 0.13 * Math.sin(now / 55 + pr.id),
-    tail = 26 * smoothstep(0, 60, flown);
+    drips = smoothstep(0, 60, flown);
   fx.floorSolid
     .fillStyle(0x17132b, 0.24)
     .fillEllipse(pr.x, pr.y + 20, r * 2, r * 0.65);
-  if (tail > 4)
-    stretch(
+  // A drop that has come off it.
+  const lag = r * 2.35 * drips;
+  if (drips > 0.4)
+    lump(
       fx.solid,
-      { x: pr.x - Math.cos(a) * r * 0.6, y: pr.y - Math.sin(a) * r * 0.6 + 2 },
       {
-        x: pr.x - Math.cos(a) * (r + tail),
-        y: pr.y - Math.sin(a) * (r + tail) + 5 + 20 * wobble,
+        x: pr.x - Math.cos(a) * lag,
+        y: pr.y - Math.sin(a) * lag + 5 + 14 * wobble,
       },
-      4.4,
+      r * 0.2 * drips,
+      r * 0.22 * drips,
       pr.color,
       1,
     );
-  lump(
-    fx.solid,
-    { x: pr.x, y: pr.y + r * 0.42 },
-    r * (1 + wobble),
-    r * 1.25 * (1 - wobble),
-    pr.color,
-    1,
+  blob(fx.solid, pr, r, a + Math.PI, wobble, r * 0.95 * drips, pr.id, pr.color);
+}
+
+/**
+ * The cake in the air: one uneven blob, drawn out to a short drip `tail` px
+ * long at its back (`way`), squeezed and let go by `wobble`.
+ */
+function blob(
+  g: G,
+  at: Pt,
+  r: number,
+  way: number,
+  wobble: number,
+  tail: number,
+  seed: number,
+  color: number,
+) {
+  const tones = doughTones(color),
+    shape = (grow: number, share = 1, left = 0, up = 0) =>
+      Array.from({ length: 40 }, (_, i) => {
+        const a = (i / 40) * TAU,
+          behind = Math.max(0, Math.cos(a - way)),
+          far =
+            r * (1 + 0.09 * Math.sin(a * 3 + seed + wobble * 9)) +
+            r * 0.06 * Math.sin(a * 2 - seed) +
+            tail * behind ** 9;
+        return {
+          x: at.x - left + Math.cos(a) * (far * share * (1 + wobble) + grow),
+          y: at.y - up + Math.sin(a) * (far * share * (1 - wobble) + grow),
+        };
+      });
+  g.fillStyle(tones.ink, 1).fillPoints(shape(1.9), true);
+  g.fillStyle(tones.shade, 1).fillPoints(shape(0), true);
+  g.fillStyle(tones.top, 1).fillPoints(
+    shape(0, 0.74, r * 0.13, r * 0.17),
+    true,
   );
 }
 

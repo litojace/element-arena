@@ -5,7 +5,7 @@ import { fxFor } from "../../fx-engine";
 import { ease, hash } from "../../fx-kits";
 import type { MoveFx } from "../move";
 import { FEET, flour, flouredFan, lump, stretch } from "./dough";
-import { BARREL, flourTrail, mallet } from "./mallet";
+import { BARREL, flourTrail, grip, mallet } from "./mallet";
 
 /**
  * Mochi Pound: "Three mallet pounds. The third stuns and knocks back." The
@@ -19,8 +19,8 @@ const LANDS = 0.07,
 /** How far back over its shoulder it swings from, and lifts to after (rad). */
 const RAISED = 1.3,
   LIFTED = 0.36;
-/** How far ahead of the rabbit its paws hold the mallet (px). */
-const PAWS = 22;
+/** How far ahead of the rabbit the swing turns about (px). */
+const TURNS = 22;
 /** The dough's half width at each pound (px). */
 const DOUGH = [23, 30, 39];
 
@@ -80,8 +80,8 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       raised = RAISED * (1 - down) + LIFTED * ease(up),
       // Overhead it is behind the rabbit too, wherever the blow is aimed.
       overhead = Math.min(behind, now.y + FEET - 12),
-      long = reach - PAWS,
-      /** Where a point of the swing is, `far` px from the paws. */
+      long = reach - TURNS,
+      /** Where a point of the swing is, `far` px from its turning point. */
       on = (way: number, far: number) => ({
         x: foot.x + Math.cos(angle) * (Math.cos(way) * far - long),
         y:
@@ -150,10 +150,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       );
     mallet(
       fx.stand(raised > 0.5 ? overhead : behind),
-      {
-        x: now.x + Math.cos(angle) * PAWS,
-        y: now.y + Math.sin(angle) * PAWS + 6,
-      },
+      grip(at, now, angle),
       head,
       axis,
       color,

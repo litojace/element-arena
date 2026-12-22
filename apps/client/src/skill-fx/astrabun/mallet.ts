@@ -1,5 +1,6 @@
 import { mixColour } from "../../animation/colour-cycle";
-import type { G } from "../../fx-kits";
+import { landmark } from "../../fx-bits/landmarks";
+import type { Follow, G } from "../../fx-kits";
 import { MOONLIT } from "../../ultimate-fx/full-moon";
 import type { Pt } from "../../ultimate-fx/solids";
 
@@ -43,6 +44,23 @@ export function flourTrail(
     ];
   g.fillStyle(MOONLIT.ink, 0.5 * alpha).fillPoints(crescent(1.4), true);
   g.fillStyle(0xfffaf2, 0.92 * alpha).fillPoints(crescent(0), true);
+}
+
+/**
+ * Where the rabbit holds it: between its paws, a little up its belly and
+ * toward the blow. `body` stands in when it isn't drawn.
+ */
+export function grip(at: Follow | undefined, body: Pt, way: number): Pt {
+  const left = landmark(at, "astrabun", "pawL"),
+    right = landmark(at, "astrabun", "pawR"),
+    between =
+      left && right
+        ? { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 - 3 }
+        : { x: body.x, y: body.y + 9 };
+  return {
+    x: between.x + Math.cos(way) * 7,
+    y: between.y + Math.sin(way) * 4,
+  };
 }
 
 /** The mallet, held at `hand`, its barrel round `head` and along `axis`. */

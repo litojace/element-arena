@@ -1,8 +1,8 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import type { MoveFx } from "../move";
-import { flourKnocked, flouredFan } from "./dough";
-import { BARREL, flourTrail, mallet } from "./mallet";
+import { FEET, flourKnocked, flouredFan } from "./dough";
+import { BARREL, flourTrail, grip, mallet } from "./mallet";
 
 /**
  * Mallet Bop: "A bonk with the mochi mallet." It swings the mallet round in
@@ -39,7 +39,15 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         r,
         hangs,
       );
-    mallet(fx.solid, on(to, 20), on(to, r), to + Math.PI / 2, color, alpha);
+    mallet(
+      // Swung above its waist it is behind the rabbit: never over a face.
+      Math.sin(to) < -0.1 ? fx.stand(here.y + FEET - 12) : fx.solid,
+      grip(at, here, to),
+      on(to, r),
+      to + Math.PI / 2,
+      color,
+      alpha,
+    );
   });
 };
 

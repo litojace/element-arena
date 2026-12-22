@@ -40,6 +40,10 @@ const LANDMARKS = {
     /** The middle of its body, which hovers. */
     belly: ["body", 100, 138],
   },
+  astrabun: {
+    pawL: ["armL", 67, 148, { side: [76, 150], back: [72, 150] }],
+    pawR: ["armR", 133, 148, { side: [111, 150], back: [128, 150] }],
+  },
   coilemur: { tail: ["tail", 165, 69] },
 } as const satisfies Record<string, Record<string, Landmark>>;
 type Landmarks = typeof LANDMARKS;

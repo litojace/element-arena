@@ -22,6 +22,9 @@ import { FEET, flour, flourKnocked } from "./dough";
 const GOES = 0.36,
   LANDED = 0.62;
 
+/** How much of the crater's face goes once it has landed. */
+const THINS = 0.6;
+
 /** A rabbit's prints, hopping toward `way`: two long hind feet, two fore. */
 function prints(g: G, at: Pt, way: number, color: number, alpha: number) {
   const [dx, dy] = [Math.cos(way), Math.sin(way)],
@@ -97,12 +100,14 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
   const fx = fxFor(scene),
     r = a.radius,
     seed = hash(x * 3 + y) * 50,
-    ground = mixColour(MOONLIT.cream, color, 0.11),
-    shade = mixColour(MOONLIT.rose, color, 0.5);
+    ground = mixColour(mixColour(MOONLIT.cream, 0xf4f3ff, 0.45), color, 0.04),
+    shade = mixColour(mixColour(MOONLIT.rose, 0x8f93c8, 0.45), color, 0.3);
   shot(LANDED * 1000, (k) => {
     const t = k * LANDED,
       out = fx.reduced ? 1 : ease(smoothstep(-0.03, 0.12, t)),
       alpha = smoothstep(-0.03, 0.04, t) * (1 - smoothstep(0.42, 1, k)),
+      // Whole as it lands; then the floor, and any warning on it, shows through.
+      face = alpha * (1 - THINS * smoothstep(0.06, 0.14, t)),
       g = fx.ground,
       disc = (share: number, dx = 0, dy = 0) =>
         g.fillEllipse(
@@ -112,12 +117,12 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
           r * 2 * 0.82 * share * out,
           48,
         );
-    g.fillStyle(ground, 0.8 * alpha);
+    g.fillStyle(ground, 0.8 * face);
     disc(1);
     // A dish: its wall toward the light is in shade, the far one is lit.
-    g.fillStyle(shade, 0.34 * alpha);
+    g.fillStyle(shade, 0.34 * face);
     disc(0.88);
-    g.fillStyle(ground, 0.75 * alpha);
+    g.fillStyle(ground, 0.6 * face);
     disc(0.8, r * 0.05 * out, r * 0.05 * out);
     for (const [far, way, size] of [
       [0.6, 0.5, 9],
@@ -126,14 +131,14 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
       [0.7, 5.5, 5],
     ]) {
       const p = onRing(x, y, r * far * out, way);
-      g.fillStyle(shade, 0.55 * alpha).fillEllipse(
+      g.fillStyle(shade, (0.6 * (face + alpha)) / 2).fillEllipse(
         p.x,
         p.y,
         size * 2,
         size * 1.5,
         16,
       );
-      g.fillStyle(ground, alpha).fillEllipse(
+      g.fillStyle(ground, 0.8 * face).fillEllipse(
         p.x + 1.2,
         p.y + 1.2,
         size * 1.5,
