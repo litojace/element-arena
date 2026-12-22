@@ -11,8 +11,7 @@ const DUSKVEIL = {
   pose: "sit",
   facing: "down",
   emptyHands: true,
-  noShadow: true,
-  has: { picture: "gardens-held-lantern", x: 0, up: 8, width: 30 },
+  has: { picture: "gardens-held-lantern", x: 0, up: -5, width: 25 },
 } satisfies Partial<ComicActor>;
 
 const ROOF: ComicPanel["props"] = [
@@ -62,19 +61,18 @@ export const CHAPTER_3_ROOF: Comic = {
           ms: 5000,
           camera: {
             from: { x: 0, y: 0, zoom: 1 },
-            to: { x: 1, y: 0, zoom: 1.08 },
+            to: { x: 1, y: 4, zoom: 1.1 },
             ms: 5000,
           },
           props: ROOF,
           actors: [
-            { ...DUSKVEIL, spot: { x: 40, bottom: 18, height: 40 } },
+            { ...DUSKVEIL, spot: { x: 40, bottom: 17, height: 35 } },
             {
               who: "you",
               pose: "sit",
               facing: "down",
-              noShadow: true,
               tag: true,
-              spot: { x: 60, bottom: 18, height: 40 },
+              spot: { x: 60, bottom: 17, height: 35 },
             },
           ],
           cues: [
@@ -86,15 +84,15 @@ export const CHAPTER_3_ROOF: Comic = {
               who: "duskveil",
               line: "story.ch3.roof.never",
               left: 4,
-              right: 58,
-              top: 4,
+              right: 52,
+              top: 2,
               at: 600,
             },
             {
               who: "duskveil",
               line: "story.ch3.roof.lost",
               left: 4,
-              right: 58,
+              right: 52,
               top: 21,
               at: 2000,
             },

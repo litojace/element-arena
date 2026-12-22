@@ -2214,9 +2214,10 @@ pet's, a side's pictures in the order they were placed).
 
 "Lights On", the phase that ends chapter 3's raid stage, darkens the yard,
 fills it with sixteen copies of Inkpurr and leaves one lantern burning. The
-night is one flat fill over the court, and on Low the court's own soft
-layers under it are not drawn as well: what the night hides was being paid
-for twice.
+night is one flat fill over the court. The raid has a night of its own (a
+pool of dark at each lantern that is out, and soft edges); on Low it fades
+as the flat one comes in (`raid-gloomshade-art.ts`, `own`), so only one is
+paid for.
 
 Median ms a frame at 844×390, on Low, in software WebGL (the cloud
 container; no real phone was measured):

@@ -341,8 +341,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         for (let j = i + 1; j < bubbles.length; j++) {
           const a = R(bubbles[i]),
             c = R(bubbles[j]);
-          // (A joined one under the other shares its 3 px edge.)
-          const edge = bubbles[j].classList.contains("is-follow") ? 3.5 : 0;
+          // (A joined one under the other shares its 3 px edge, to the pixel
+          // both boxes round to: comic-bubbles.ts, boxOf.)
+          const edge = bubbles[j].classList.contains("is-follow") ? 4.2 : 0;
           if (meet(a, new DOMRect(c.x, c.y + edge, c.width, c.height - edge)))
             out.push(
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
@@ -410,7 +411,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       // "TÚ" read "TU", 19 Dec).
       for (const tag of panel.querySelectorAll<HTMLElement>(".sc-you")) {
         const fig = panel.querySelector<HTMLCanvasElement>(
-          '.sc-actor[data-who="you"]',
+          '.sc-actor[data-who="you"]:not(.is-silhouette)',
         );
         if (fig) {
           // The painted feet: the last row with solid pixels.
@@ -479,7 +480,10 @@ export function shadowProblems(page: Page) {
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
-      const you = panel.querySelector<HTMLElement>('.sc-actor[data-who="you"]');
+      // (Not a shadow of you on a wall.)
+      const you = panel.querySelector<HTMLElement>(
+        '.sc-actor[data-who="you"]:not(.is-silhouette)',
+      );
       if (!you) return;
       const body = you.getBoundingClientRect();
       if (body.bottom > frame.bottom - 2) return; // feet out of frame
