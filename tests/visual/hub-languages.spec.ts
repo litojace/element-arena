@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { pauseClock } from "./paused-clock";
 import {
   createRoom,
   openHub,
@@ -376,6 +377,7 @@ for (const lang of LANGS)
       await expect(sheet).toContainText(MESSAGES[lang]["hub.quick.searching"]);
       for (const state of ["searching", "offer"]) {
         if (state === "offer") {
+          await pauseClock(page);
           await page.clock.fastForward(21_000);
           await expect(sheet).toHaveAttribute("data-state", "offer");
         }

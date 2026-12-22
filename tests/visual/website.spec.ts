@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
 import { HOME, openSite, siteErrors } from "./site-open";
+import { pauseClock } from "./paused-clock";
 
 type Word = {
   name: string;
@@ -1190,6 +1191,7 @@ test.describe("website", () => {
     // The reader picks: it stays there.
     await picks.nth(4).click();
     await expect(show).not.toHaveClass(/turning/);
+    await pauseClock(page);
     await page.clock.runFor(15_000);
     await expect(picks.nth(4)).toHaveAttribute("aria-selected", "true");
   });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pauseClock } from "./paused-clock";
 import { openHub, openPlayModes, playMode, skipTour, snap } from "./helpers";
 
 // Quick Match (quick-match.ts, docs/pvp-plan.md item 1): for a player past
@@ -69,6 +70,7 @@ for (const size of SIZES)
       await snap(page, info, `quick-search-${size.width}`);
 
       // The wait runs out: the offer names the bot as a bot.
+      await pauseClock(page);
       await page.clock.fastForward(21_000);
       await expect(sheet).toHaveAttribute("data-state", "offer");
       await expect(sheet).toContainText("No one is free right now");
@@ -98,6 +100,7 @@ test("an unanswered offer starts a Quick Match bot by itself", async ({
   await lonelyQueue(page);
   await playMode(page, "quick");
   await expect(page.locator("#quick-search")).toBeVisible();
+  await pauseClock(page);
   await page.clock.fastForward(21_000);
   await expect(page.locator("#quick-search")).toHaveAttribute(
     "data-state",
