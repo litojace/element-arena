@@ -29,15 +29,15 @@ const halves = (times: number[]) =>
  */
 export const crown: Sculpture = {
   name: "crown",
-  width: 440,
-  height: 440,
-  ax: 220,
-  ay: 310,
+  width: 480,
+  height: 490,
+  ax: 240,
+  ay: 345,
   ink: INK,
   inkWidth: 1.1,
   frames: halves([0.06, 0.13, 0.22, 0.32, 0.43, 0.55, 0.68, 0.82]),
   form: `${WATER}
-const float N=11.;
+const float N=13.;
 float big(float i){return h31(vec3(i,3.,1.));}
 float R(){return mix(46.,92.,1.-pow(1.-uT,2.4));}
 float H(){float u=min(1.,uT/.42);return 158.*(1.-pow(1.-u,2.))*(1.-.62*smoothstep(.42,1.,uT))+8.;}
@@ -46,7 +46,8 @@ float lean(float k){return R()+(16.+34.*uT)*k*k+(10.+22.*uT)*pow(k,5.);}
 float map(vec3 p){
  float r=length(p.xy),a=atan(p.y,p.x)+3.14159,h=H();
  vec2 f=finger(a,N);float b=big(f.x);
- float lobe=(.45+.55*b)*exp(-f.y*f.y*(11.-5.*b));
+ // Points that taper to nothing, no two the same height.
+ float lobe=(.2+.8*b)*pow(1.-abs(f.y)*2.,1.35);
  float top=h*(.42+.58*lobe),k=clamp(p.z/h,0.,1.15);
  vec3 c=vec3(cos(a),sin(a),0.);
  float wob=(noise(vec3(c.xy*2.6,p.z*.014-uT*3.))-.5)*12.*k;
@@ -59,11 +60,11 @@ float map(vec3 p){
  if(uT>.3)d=smax(d,tear*26.,6.);
  gId=1.;
  for(int o=-1;o<=1;o++){float i=floor(a/TURN*N)+float(o),ii=mod(i,N),bb=big(ii),aa=(i+.5)/N*TURN-3.14159;
-  float zt=h*(.42+.58*(.45+.55*bb)),kt=zt/h;vec2 way=vec2(cos(aa),sin(aa));
-  // A fat drop swelling on each finger's end.
+  float zt=h*(.42+.58*(.2+.8*bb)),kt=zt/h;vec2 way=vec2(cos(aa),sin(aa));
+  // A drop pulling loose at each point.
   vec3 q=p-vec3(way*lean(kt),zt-2.);
-  float swell=(5.+6.*bb)*(1.-.45*smoothstep(.5,1.,uT));
-  d=smin(d,length(q)-swell,10.);
+  float swell=(2.4+3.2*bb)*(1.-.45*smoothstep(.5,1.,uT));
+  d=smin(d,length(q)-swell,6.);
   // And those that broke loose.
   for(int j=0;j<2;j++){float w=h31(vec3(ii,7.+float(j),2.)),fly=uT*(46.+66.*w)*(1.+float(j)*.5);
    vec3 e=p-vec3(way*(lean(kt)+fly)+vec2(-way.y,way.x)*(w-.5)*26.,zt*(1.-.5*uT)+(22.+40.*w)*sin(uT*3.3));
@@ -78,7 +79,7 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  float a=atan(p.y,p.x)+3.14159,k=clamp(p.z/H(),0.,1.);
  float streak=noise(vec3(cos(a)*11.,sin(a)*11.,p.z*.016-uT*4.))-.5;
  vec3 c=water(n,v,k,streak*1.5);
- c=mix(c,FOAM,smoothstep(.17,.25,streak)*.55*smoothstep(.1,.6,k));
+ c=mix(c,FOAM,smoothstep(.17,.25,streak)*.55*smoothstep(.1,.6,k)+smoothstep(.62,.86,k+streak*.5)*.75);
  return vec4(c,mix(1.,.86,k));}`,
 };
 

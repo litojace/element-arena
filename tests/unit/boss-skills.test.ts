@@ -14,6 +14,7 @@ import {
 } from "../../apps/client/src/boss-skills/draw";
 import { fracture } from "../../apps/client/src/boss-skills/kit/court";
 import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
+import { solidity } from "../../apps/client/src/boss-skills/kit/stage";
 import { cellOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import { flight } from "../../apps/client/src/boss-skills/kit/thrown";
 import {
@@ -153,6 +154,26 @@ describe("Ground Slam", () => {
       ...plates.flatMap((p) => p.corners),
     ];
     for (const p of corners) expect(Math.hypot(p.x, p.y)).toBeLessThan(240);
+  });
+});
+
+describe("raiders stay in sight", () => {
+  const rock = { left: 100, right: 180, top: 0, foot: 130 };
+  it("goes see-through in front of a raider, and only then", () => {
+    expect(solidity(rock, [])).toBe(1);
+    expect(solidity(rock, [{ x: 140, y: 110 }])).toBeLessThan(0.4);
+    // Beside it, far behind it, and in front of it.
+    expect(solidity(rock, [{ x: 40, y: 110 }])).toBe(1);
+    expect(solidity(rock, [{ x: 140, y: -20 }])).toBe(1);
+    expect(solidity(rock, [{ x: 140, y: 131 }])).toBe(1);
+  });
+  it("never jumps as they walk behind it", () => {
+    let last = 1;
+    for (let x = 40; x < 240; x += 4) {
+      const now = solidity(rock, [{ x, y: 110 }]);
+      expect(Math.abs(now - last)).toBeLessThan(0.25);
+      last = now;
+    }
   });
 });
 

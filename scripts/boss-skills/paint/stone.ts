@@ -41,10 +41,10 @@ float heap(vec3 p,vec2 wide,float size){
 /** A slab of the court heaved up on edge; uT is the way it leans (a turn). */
 export const slab: Sculpture = {
   name: "slab",
-  width: 156,
-  height: 156,
-  ax: 78,
-  ay: 98,
+  width: 164,
+  height: 164,
+  ax: 82,
+  ay: 104,
   ink: INK,
   inkWidth: 1.2,
   frames: Array.from({ length: 8 }, (_, i) => ({ t: i / 8, seed: i + 1 })),
@@ -120,7 +120,7 @@ float map(vec3 p){
  float d=horn(q,20.,132.,uSeed);
  d=min(d,horn(q-vec3(2.,19.,0.),13.,74.+20.*h11(3.),uSeed+1.7));
  d=min(d,horn(q-vec3(-5.,-18.,0.),12.,54.+24.*h11(5.),uSeed+3.1));
- d+=(fbm(q*.07)-.5)*4.;d=min(d,heap(p,vec2(31.,29.),13.5));gId=1.;
+ d+=(fbm(q*.07)-.5)*4.;d=min(d,heap(p,vec2(36.,22.),13.));gId=1.;
  vec3 e=q-vec3(20.,3.,6.);e.xz=rot(.42)*e.xz;
  float a=crystal(e,11.,78.);
  e=q-vec3(18.,-15.,2.);e.xz=rot(.62)*e.xz;a=min(a,crystal(e,8.5,58.));

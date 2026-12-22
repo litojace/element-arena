@@ -29,25 +29,19 @@ export function drawWave(stage: Stage, wave: RaidWave) {
     n = Math.max(1, Math.round((to - from) / (SPAN * scale))),
     step = (to - from) / n,
     way = across ? "side" : wave.dir > 0 ? "near" : "far",
-    piece = `wave-${way}-${wave.high ? "high" : "low"}`,
-    moment = Math.floor(stage.time * 9),
+    // One moment for the whole wave, or its stretches would not meet.
+    piece = `wave-${way}-${wave.high ? "high" : "low"}-${Math.floor(stage.time * 9) % 3}`,
     [first, last] = seen(stage, across);
   wake(stage, wave, from, to, across, first, last);
   for (let i = 0; i < n; i++) {
     const mid = from + (i + 0.5) * step;
     if (mid + step / 2 < first || mid - step / 2 > last) continue;
-    stage.put(
-      `${piece}-${(moment + i) % 3}`,
-      across ? wave.pos : mid,
-      across ? mid : wave.pos,
-      0,
-      {
-        // Stretched a hair to meet the next one.
-        scale: step / SPAN + 0.003,
-        flip: across && wave.dir < 0,
-        depth: LYING + (across ? mid / 1e7 : 0),
-      },
-    );
+    stage.put(piece, across ? wave.pos : mid, across ? mid : wave.pos, 0, {
+      // Stretched a hair to meet the next one.
+      scale: step / SPAN + 0.003,
+      flip: across && wave.dir < 0,
+      depth: LYING + (across ? mid / 1e7 : 0),
+    });
   }
   // The high one can't be jumped: its exact edges in the danger color.
   if (wave.high)
