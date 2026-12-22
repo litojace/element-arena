@@ -28,6 +28,7 @@
  * another version, on purpose).
  */
 import type Phaser from "phaser";
+import { COMMAND } from "./graphics-commands";
 
 /** The loaded Phaser library (it loads on demand: phaser-runtime.ts). */
 let P: typeof Phaser;
@@ -39,27 +40,6 @@ export const ARC_TOLERANCE = 0.25;
 /** Fewest and most segments for a whole circle (Phaser always used 100). */
 export const ARC_MIN_SEGMENTS = 12;
 export const ARC_MAX_SEGMENTS = 100;
-
-// Phaser 3.90's Graphics command codes (src/gameobjects/graphics/Commands.js).
-const ARC = 0,
-  BEGIN_PATH = 1,
-  CLOSE_PATH = 2,
-  FILL_RECT = 3,
-  LINE_TO = 4,
-  MOVE_TO = 5,
-  LINE_STYLE = 6,
-  FILL_STYLE = 7,
-  FILL_PATH = 8,
-  STROKE_PATH = 9,
-  FILL_TRIANGLE = 10,
-  STROKE_TRIANGLE = 11,
-  SAVE = 14,
-  RESTORE = 15,
-  TRANSLATE = 16,
-  SCALE = 17,
-  ROTATE = 18,
-  GRADIENT_FILL_STYLE = 21,
-  GRADIENT_LINE_STYLE = 22;
 
 /**
  * Segments for a whole circle of `radius` screen pixels: enough that no
@@ -252,17 +232,17 @@ export function renderGraphics(
   };
   for (let i = 0; i < commands.length; i++) {
     switch (commands[i]) {
-      case BEGIN_PATH:
+      case COMMAND.BEGIN_PATH:
         paths = 0;
         lastPath = null;
         pathOpen = true;
         break;
-      case CLOSE_PATH:
+      case COMMAND.CLOSE_PATH:
         pathOpen = false;
         if (lastPath && lastPath.points.length)
           lastPath.points.push(lastPath.points[0]);
         break;
-      case FILL_PATH:
+      case COMMAND.FILL_PATH:
         for (let p = 0; p < paths; p++) {
           const points = pathPool[p].points;
           if (convexPath(points, points.length))
@@ -270,7 +250,7 @@ export function renderGraphics(
           else pipeline.batchFillPath(points, currentMatrix, calcMatrix);
         }
         break;
-      case STROKE_PATH:
+      case COMMAND.STROKE_PATH:
         for (let p = 0; p < paths; p++)
           pipeline.batchStrokePath(
             pathPool[p].points,
@@ -280,20 +260,20 @@ export function renderGraphics(
             calcMatrix,
           );
         break;
-      case LINE_STYLE: {
+      case COMMAND.LINE_STYLE: {
         lineWidth = commands[++i];
         const color = commands[++i];
         const tint = getTint(color, commands[++i] * alpha);
         strokeTint.TL = strokeTint.TR = strokeTint.BL = strokeTint.BR = tint;
         break;
       }
-      case FILL_STYLE: {
+      case COMMAND.FILL_STYLE: {
         const color = commands[++i];
         const tint = getTint(color, commands[++i] * alpha);
         fillTint.TL = fillTint.TR = fillTint.BL = fillTint.BR = tint;
         break;
       }
-      case GRADIENT_FILL_STYLE: {
+      case COMMAND.GRADIENT_FILL_STYLE: {
         const aTL = commands[++i] * alpha;
         const aTR = commands[++i] * alpha;
         const aBL = commands[++i] * alpha;
@@ -304,7 +284,7 @@ export function renderGraphics(
         fillTint.BR = getTint(commands[++i], aBR);
         break;
       }
-      case GRADIENT_LINE_STYLE: {
+      case COMMAND.GRADIENT_LINE_STYLE: {
         lineWidth = commands[++i];
         const a = commands[++i] * alpha;
         strokeTint.TL = getTint(commands[++i], a);
@@ -313,7 +293,7 @@ export function renderGraphics(
         strokeTint.BR = getTint(commands[++i], a);
         break;
       }
-      case ARC: {
+      case COMMAND.ARC: {
         const x = commands[++i];
         const y = commands[++i];
         const radius = commands[++i];
@@ -364,7 +344,7 @@ export function renderGraphics(
         );
         break;
       }
-      case FILL_RECT:
+      case COMMAND.FILL_RECT:
         pipeline.batchFillRect(
           commands[++i],
           commands[++i],
@@ -374,7 +354,7 @@ export function renderGraphics(
           calcMatrix,
         );
         break;
-      case FILL_TRIANGLE:
+      case COMMAND.FILL_TRIANGLE:
         pipeline.batchFillTriangle(
           commands[++i],
           commands[++i],
@@ -386,7 +366,7 @@ export function renderGraphics(
           calcMatrix,
         );
         break;
-      case STROKE_TRIANGLE:
+      case COMMAND.STROKE_TRIANGLE:
         pipeline.batchStrokeTriangle(
           commands[++i],
           commands[++i],
@@ -399,31 +379,31 @@ export function renderGraphics(
           calcMatrix,
         );
         break;
-      case LINE_TO:
+      case COMMAND.LINE_TO:
         if (lastPath !== null)
           lastPath.points.push(
             pool.take(commands[++i], commands[++i], lineWidth),
           );
         else lastPath = newPath(commands[++i], commands[++i]);
         break;
-      case MOVE_TO:
+      case COMMAND.MOVE_TO:
         lastPath = newPath(commands[++i], commands[++i]);
         break;
-      case SAVE:
+      case COMMAND.SAVE:
         matrixStack.push(currentMatrix.copyToArray() as number[]);
         break;
-      case RESTORE:
+      case COMMAND.RESTORE:
         currentMatrix.copyFromArray(matrixStack.pop()!);
         unitScale = matrixScale(calcMatrix, currentMatrix);
         break;
-      case TRANSLATE:
+      case COMMAND.TRANSLATE:
         currentMatrix.translate(commands[++i], commands[++i]);
         break;
-      case SCALE:
+      case COMMAND.SCALE:
         currentMatrix.scale(commands[++i], commands[++i]);
         unitScale = matrixScale(calcMatrix, currentMatrix);
         break;
-      case ROTATE:
+      case COMMAND.ROTATE:
         currentMatrix.rotate(commands[++i]);
         break;
     }
@@ -459,12 +439,16 @@ function ellipsePath(
   const buffer = (g as unknown as { commandBuffer: number[] }).commandBuffer;
   const hw = width / 2,
     hh = height / 2;
-  buffer.push(BEGIN_PATH, MOVE_TO, x + hw, y);
+  buffer.push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, x + hw, y);
   for (let i = 1; i < smoothness; i++) {
     const angle = (i / smoothness) * Math.PI * 2;
-    buffer.push(LINE_TO, x + hw * Math.cos(angle), y + hh * Math.sin(angle));
+    buffer.push(
+      COMMAND.LINE_TO,
+      x + hw * Math.cos(angle),
+      y + hh * Math.sin(angle),
+    );
   }
-  buffer.push(LINE_TO, x + hw, y);
+  buffer.push(COMMAND.LINE_TO, x + hw, y);
 }
 
 let originals: Record<string, unknown> | undefined;
@@ -480,7 +464,7 @@ const replacements: Record<string, unknown> = {
   ) {
     ellipsePath(this, x, y, width, height, smoothness);
     (this as unknown as { commandBuffer: number[] }).commandBuffer.push(
-      FILL_PATH,
+      COMMAND.FILL_PATH,
     );
     return this;
   },
@@ -494,7 +478,7 @@ const replacements: Record<string, unknown> = {
   ) {
     ellipsePath(this, x, y, width, height, smoothness);
     (this as unknown as { commandBuffer: number[] }).commandBuffer.push(
-      STROKE_PATH,
+      COMMAND.STROKE_PATH,
     );
     return this;
   },
