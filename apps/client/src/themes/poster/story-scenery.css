@@ -149,10 +149,7 @@
   background: rgba(20, 32, 84, 0.42);
 }
 /* Painted by moonlight already: only the cast is dimmed to match. */
-:root[data-ui="poster"]
-  .story-comic
-  .is-light-moon
-  :is(.sc-actor, .sc-live, .sc-prop) {
+:root[data-ui="poster"] .story-comic .is-light-moon :is(.sc-actor, .sc-live) {
   filter: brightness(0.74) saturate(0.86) hue-rotate(6deg);
 }
 /* The narrator's words on a dark place: cream with the ink edge. */
