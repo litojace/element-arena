@@ -21,7 +21,7 @@ export const CHAPTER_1_RUMP: Comic = {
           ms: 4800,
           cues: [{ at: 250, cue: "whistle", volume: 0.7 }],
           camera: {
-            from: { x: 4, y: 0, zoom: 1.1 },
+            from: { x: 4, y: 0, zoom: 1.08 },
             to: { x: -3, y: 0, zoom: 1.08 },
             ms: 2400,
           },
