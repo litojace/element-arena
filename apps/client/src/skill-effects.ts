@@ -582,10 +582,11 @@ export function playBeam(
   ty: number,
   color: number,
   reduced: boolean,
+  at?: Follow,
 ) {
   const kit = KIT.beam[a.id];
   if (kit) {
-    kit(scene, a, x, y, tx, ty, color, shotIn(scene));
+    kit(scene, a, x, y, tx, ty, color, shotIn(scene), at);
     if (!reduced) physicalBeam(scene, a, x, y, tx, ty);
     return;
   }
@@ -625,10 +626,11 @@ export function playImpact(
   y: number,
   color: number,
   reduced: boolean,
+  at?: Follow,
 ) {
   const kit = KIT.impact[a.id];
   if (kit) {
-    kit(scene, a, x, y, color, shotIn(scene));
+    kit(scene, a, x, y, color, shotIn(scene), at);
     if (!reduced) physicalImpact(scene, a, x, y);
     return;
   }

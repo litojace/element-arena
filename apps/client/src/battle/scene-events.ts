@@ -182,6 +182,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.ty,
       event.color,
       reducedMotion,
+      event.owner ? kit.fxFor(this).follow(event.owner) : undefined,
     );
   // A blink's landing, a rush's contact, a tunnel surfacing, a storm bursting, a
   // seedling going off and a swap's landing play the move's impact effect.
@@ -208,7 +209,15 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       "rest",
     ].includes(ability.kind)
   ) {
-    kit.playImpact(this, ability, event.x, event.y, event.color, reducedMotion);
+    kit.playImpact(
+      this,
+      ability,
+      event.x,
+      event.y,
+      event.color,
+      reducedMotion,
+      event.owner ? kit.fxFor(this).follow(event.owner) : undefined,
+    );
     // Halcyon Rewind: the dive back from where it left.
     if (
       ability.kind === "rewind" &&
