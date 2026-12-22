@@ -9,11 +9,20 @@
 import type { ComicPanel } from "./comic-types";
 import { comicCall, type ComicAudio } from "./comic-sounds";
 import { COMIC_CUES, type ComicCue } from "./cues";
+import type { CueTuning } from "./cues/cue";
 
-/** Everything a panel plays, in order: [ms, cue, volume]. */
-export function panelCues(panel: ComicPanel): [number, ComicCue, number][] {
-  const out: [number, ComicCue, number][] = [[0, "turn", 1]];
-  for (const c of panel.cues ?? []) out.push([c.at, c.cue, c.volume ?? 1]);
+/** One sound of a panel: when (ms), which cue, its volume, its tuning. */
+type PanelCue = [number, ComicCue, number, CueTuning?];
+
+/** Everything a panel plays, in order. */
+export function panelCues(panel: ComicPanel): PanelCue[] {
+  const out: PanelCue[] = [[0, "turn", 1]];
+  for (const { at, cue, volume = 1, ...tuning } of panel.cues ?? [])
+    out.push(
+      Object.keys(tuning).length
+        ? [at, cue, volume, tuning]
+        : [at, cue, volume],
+    );
   for (const b of panel.bubbles ?? []) out.push([b.at ?? 0, "pop", 1]);
   return out.sort((a, b) => a[0] - b[0]);
 }
@@ -33,9 +42,12 @@ export class ComicCues {
   play(panel: ComicPanel) {
     this.stop();
     if (!this.audio) return;
-    for (const [at, cue, volume] of panelCues(panel)) {
+    for (const [at, cue, volume, tuning] of panelCues(panel)) {
       const play = () =>
-        this.audio?.sfx(comicCall(cue, volume), COMIC_CUES[cue].recording);
+        this.audio?.sfx(
+          comicCall(cue, volume, tuning),
+          COMIC_CUES[cue].recording,
+        );
       if (at <= 0) play();
       else this.timers.push(setTimeout(play, at));
     }

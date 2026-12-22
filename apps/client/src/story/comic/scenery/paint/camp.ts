@@ -16,6 +16,7 @@ import {
   rng,
   tone,
   valueNoise,
+  veil,
   type Ctx,
 } from "./brush";
 import {
@@ -26,6 +27,7 @@ import {
   swordRack,
   tent,
 } from "./camp-props";
+import { WHISTLE_SIZE, whistle } from "./camp-whistle";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { hillRow, hillsOf, plain, tufts, verge } from "./vale-ground";
@@ -41,14 +43,14 @@ function far(c: Ctx) {
   wisps(c);
   horizonBank(c);
   farRange(c);
-  // The canyon's back wall, deep in the cleft and pale with its dust.
-  mesa(c, W * 0.42, W * 0.66, HY - 210, 21, 0.62);
+  // The canyon's back wall, deep in the cleft, sunk in shade toward its
+  // foot, the dust hanging there: all of it behind the two cliffs.
+  mesa(c, W * 0.42, W * 0.66, HY - 230, 21, 0.4);
+  veil(c, W * 0.5, W * 0.1, HY - 200, HY + 6, [74, 40, 42], 0, 0.82);
+  bloom(c, W * 0.542, HY + 2, 150, 40, mix(VALE.haze, VALE.talus, 0.5), 0.5);
   // Echo Canyon's two cliffs, near and tall, leaving a mouth between them.
   mesa(c, W * 0.1, W * 0.53, HY - 330, 12, 0.1);
   mesa(c, W * 0.555, W * 0.96, HY - 300, 17, 0.12);
-  // The mouth lies in shade, with dust hanging in it.
-  bloom(c, W * 0.542, HY - 40, 60, 170, [72, 40, 40], 0.42);
-  bloom(c, W * 0.542, HY + 4, 190, 46, mix(VALE.haze, VALE.talus, 0.4), 0.7);
   farPlain(c);
 }
 
@@ -105,13 +107,13 @@ function ring(c: Ctx) {
 function mid(c: Ctx) {
   hillRow(c, HY + 52, hillsOf(6, 24, 34), H, 24, 0.3, 7);
   for (const [k, h, seed] of [
-    [0.13, 90, 1],
+    [0.13, 84, 1],
     [0.165, 70, 2],
-    [0.86, 96, 3],
+    [0.86, 88, 3],
     [0.9, 74, 4],
   ] as const)
     pineTree(c, W * k, HY + 46, h, seed, 0.3);
-  plain(c, HY + 66);
+  plain(c, HY + 66, true);
   // The camp's back row, small and paler.
   tent(c, W * 0.335, HY + 96, 170, 5, VALE.rockMid, 0.2);
   tent(c, W * 0.66, HY + 92, 160, 6, [94, 112, 156], 0.22);
@@ -123,13 +125,15 @@ function mid(c: Ctx) {
     bush(c, W * k, y, s, seed, 0.12);
   tufts(c, H * 0.89, H * 0.92, 420, 45, 20);
   ring(c);
-  ropes(c, W * 0.27, W * 0.73, H * 0.765, 92, 9, 90);
+  // Its end posts stand clear of the near tents' canvas.
+  ropes(c, W * 0.29, W * 0.728, H * 0.765, 92, 9, 90);
   // The near tents, one each side of the ring.
   tent(c, W * 0.215, H * 0.83, 440, 7, VALE.rockMid);
   tent(c, W * 0.795, H * 0.82, 410, 8, [78, 95, 136]);
-  swordRack(c, W * 0.69, H * 0.86, 128);
-  barrel(c, W * 0.298, H * 0.865, 82, 9);
-  barrel(c, W * 0.322, H * 0.885, 74, 10);
+  swordRack(c, W * 0.752, H * 0.862, 116);
+  // By the tent's wall, clear of its door and of its ropes' pegs.
+  barrel(c, W * 0.165, H * 0.85, 82, 9);
+  barrel(c, W * 0.184, H * 0.868, 74, 10);
   rock(c, W * 0.735, H * 0.9, 24, 65);
   tufts(c, H * 0.965, H + 14, 700, 47, 32);
   verge(c);
@@ -141,5 +145,6 @@ export const CAMP_SET = {
     "camp-far": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: far },
     "camp-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
     "camp-dummy": { ...DUMMY_SIZE, scale: DEN_SCALE, paint: dummy },
+    "camp-whistle": { ...WHISTLE_SIZE, scale: DEN_SCALE, paint: whistle },
   },
 } satisfies ScenerySet;

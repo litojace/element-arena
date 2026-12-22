@@ -35,6 +35,7 @@ import {
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { GUESTS } from "../../apps/client/src/story/comic/cast";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
@@ -119,6 +120,8 @@ describe("reading a comic", () => {
 });
 
 describe("the comics' data", () => {
+  /** A champion, or a guest (story/comic/cast/). */
+  const known = (who: string) => who in CHARACTERS || who in GUESTS;
   it("every line is in all six languages and fits three lines of a panel", () => {
     for (const c of COMICS) {
       const keys = [c.kicker, c.title, ...comicLines(c)];
@@ -152,12 +155,9 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(
-                CHARACTERS[a.who],
-                `${c.id} ${page.id} ${a.who}`,
-              ).toBeTruthy();
+              expect(known(a.who), `${c.id} ${page.id} ${a.who}`).toBe(true);
           for (const b of panel.bubbles ?? []) {
-            expect(CHARACTERS[b.who], `${c.id} ${b.line}`).toBeTruthy();
+            expect(known(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }
@@ -443,6 +443,29 @@ describe("the comic's sounds", () => {
       [...cues.map(([at]) => at)].sort((a, b) => a - b),
     );
   });
+  it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    const { comicCall } =
+      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { KEEPER_NOTES } =
+      await import("../../apps/client/src/story/comic/cues/notes");
+    const cues = panelCues({
+      ...comic.pages[2].panels[0],
+      bubbles: [],
+      cues: [
+        { at: 100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+        { at: 200, cue: "mm", cutAfter: 300 },
+      ],
+    }).slice(1);
+    const calls = cues.map(([, cue, volume, how]) =>
+      comicCall(cue, volume, how),
+    );
+    // FA is a fourth above DO.
+    expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
+    expect(calls[0].cut).toBeUndefined();
+    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
+  });
   it("drops what was still to come on the next panel, a finish or a close", async () => {
     const { vi } = await import("vitest");
     const { ComicCues } =
@@ -642,5 +665,44 @@ describe("a bubble's tail", () => {
     }
     expect(tailToward(box, { x: 150, y: 140 }).skew).toBeLessThan(0);
     expect(tailToward(box, { x: 420, y: 140 }).skew).toBeGreaterThan(0);
+  });
+
+  // Coach Cocoa's bubble, 22 Dec: the tail ate the bubble's corner, and one
+  // of its ink edges was half as thick as the other.
+  it("keeps the bubble's corner, and its two ink edges the border's width", async () => {
+    const { tailToward, tailPaper, BUBBLE_INK, TAIL_OVERLAP } =
+      await import("../../apps/client/src/story/comic/comic-bubbles");
+    const box = { left: 200, top: 20, width: 160, height: 50 };
+    const widest = 18;
+    for (const x of [0, 150, 280, 420, 900]) {
+      const { root } = tailToward(box, { x, y: 140 });
+      expect(root - widest, `${x}`).toBeGreaterThan(box.left + BUBBLE_INK);
+      expect(root + widest, `${x}`).toBeLessThan(
+        box.left + box.width - BUBBLE_INK,
+      );
+    }
+    for (const [length, half, skew] of [
+      [10, 12, 0],
+      [72, 18, 30],
+      [60, 18, -30],
+      [40, 12, 62],
+    ] as const) {
+      const at = `${length} px at ${skew}°`;
+      const slope = Math.tan((skew * Math.PI) / 180);
+      const paper = tailPaper(length, half, skew);
+      const tip = {
+        x: paper.shift + paper.length * slope,
+        y: paper.length - TAIL_OVERLAP,
+      };
+      // Its tip is as far from the line of each ink side.
+      for (const side of [-1, 1]) {
+        const [dx, dy] = [length * slope - side * half, length];
+        const off =
+          Math.abs((tip.x - side * half) * dy - tip.y * dx) /
+          Math.hypot(dx, dy);
+        expect(off, `${at}, side ${side}`).toBeCloseTo(BUBBLE_INK, 5);
+      }
+      expect(paper.half / paper.length, at).toBeCloseTo(half / length, 5);
+    }
   });
 });

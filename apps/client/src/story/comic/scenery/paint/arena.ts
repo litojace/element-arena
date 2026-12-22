@@ -16,9 +16,9 @@ import {
   hash01,
   ink,
   mix,
-  pen,
   rng,
   tone,
+  trace,
   valueNoise,
   type Ctx,
   type RGB,
@@ -29,9 +29,12 @@ import { column, fallenDrum, masonryAt } from "./stonework";
 import { pebble, rock } from "./vale-props";
 
 const { w: W, h: H } = FRAME;
-/** Heights: the rim of the seats, the wall's top, its foot on the sand. */
-const RIM = H * 0.12,
-  WALL_TOP = H * 0.34,
+/**
+ * Heights: the rim of the seats, low enough that a caption stands on clear
+ * sky, the wall's top, its foot on the sand.
+ */
+const RIM = H * 0.2,
+  WALL_TOP = H * 0.37,
   WALL_FOOT = H * 0.7;
 
 /** What one time of day does to the place. */
@@ -227,34 +230,75 @@ function sandAt(x: number, y: number, near: number): RGB {
   return col;
 }
 
-/** A hoof's print, two halves, `s` long, its far rim lit. */
-function hoof(c: Ctx, x: number, y: number, s: number, flat: number) {
-  for (const d of [-1, 1]) {
-    c.fillStyle = css(VALE.roadRut, 0.75);
-    c.beginPath();
-    c.ellipse(
-      x + d * s * 0.27,
-      y,
-      s * 0.22,
-      s * 0.5 * flat,
-      d * 0.12,
-      0,
-      Math.PI * 2,
-    );
+/**
+ * A ram's cloven print, `s` long, pointing `turn`: two toes, round at the
+ * heel, drawn to a point in front and leaning together there, pressed into
+ * the sand, its lower rim catching the light. `flat` is how low it is seen.
+ */
+function hoof(c: Ctx, x: number, y: number, s: number, flat: number, turn = 0) {
+  const toes = (dy: number, col: string) => {
+    c.save();
+    c.translate(x, y + dy);
+    c.scale(1, flat);
+    c.rotate(turn);
+    c.fillStyle = col;
+    for (const d of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(d * s * 0.06, -s * 0.5);
+      c.bezierCurveTo(
+        d * s * 0.4,
+        -s * 0.3,
+        d * s * 0.46,
+        s * 0.42,
+        d * s * 0.22,
+        s * 0.46,
+      );
+      c.bezierCurveTo(
+        d * s * 0.05,
+        s * 0.46,
+        d * s * 0.07,
+        0,
+        d * s * 0.06,
+        -s * 0.5,
+      );
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+  };
+  toes(s * 0.07, css(VALE.roadLit, 0.7));
+  toes(0, css(VALE.roadRut, 0.8));
+}
+
+/**
+ * A furrow dragged through the sand from `a` to `b`: it digs in, runs and
+ * lifts out again, so both ends thin to nothing; dark in the trough, the
+ * sand it threw up lit along its far side.
+ */
+function furrow(
+  c: Ctx,
+  a: readonly [number, number],
+  b: readonly [number, number],
+  seed: number,
+) {
+  const deep = (t: number) =>
+    Math.sin(Math.PI * t) ** 0.6 * (0.7 + fbm(t * 14, 2, 41 + seed, 3) * 0.6);
+  const band = (up: number, thick: number, col: string) => {
+    const pts: [number, number][] = [];
+    for (const side of [-1, 1])
+      for (let k = 0; k <= 60; k++) {
+        const t = side < 0 ? k / 60 : 1 - k / 60;
+        pts.push([
+          a[0] + (b[0] - a[0]) * t,
+          a[1] + (b[1] - a[1]) * t - up + (side * thick * deep(t)) / 2,
+        ]);
+      }
+    trace(c, pts);
+    c.fillStyle = col;
     c.fill();
-    c.fillStyle = css(VALE.roadLit, 0.8);
-    c.beginPath();
-    c.ellipse(
-      x + d * s * 0.27,
-      y + s * 0.5 * flat,
-      s * 0.18,
-      s * 0.09 * flat,
-      0,
-      0,
-      Math.PI * 2,
-    );
-    c.fill();
-  }
+  };
+  band(5, 6, css(VALE.roadLit, 0.5));
+  band(0, 9, css(VALE.roadRut, 0.5));
 }
 
 function floor(c: Ctx) {
@@ -274,24 +318,25 @@ function floor(c: Ctx) {
     [0.1, 0.83, 0.47, 0.76],
     [0.92, 0.93, 0.55, 0.77],
   ])
-    for (const d of [0, 1]) {
-      c.beginPath();
-      c.moveTo(W * x0, H * (y0 + d * 0.022));
-      c.quadraticCurveTo(
-        W * (x0 + x1) * 0.5,
-        H * ((y0 + y1) / 2 + d * 0.018),
-        W * x1,
-        H * (y1 + d * 0.012),
+    for (const d of [0, 1])
+      furrow(
+        c,
+        [W * x0, H * (y0 + d * 0.022)],
+        [W * x1, H * (y1 + d * 0.012)],
+        d,
       );
-      c.lineWidth = pen(12);
-      c.strokeStyle = css(VALE.roadRut, 0.45);
-      c.stroke();
-    }
+  // Prints in walks, one foot before the other, never strewn about.
   const r = rng(52);
-  for (let i = 0; i < 26; i++) {
-    const y = H * (0.75 + r() * 0.22);
-    hoof(c, r() * W, y, 12 + (y / H - 0.7) * 60, 0.4);
-  }
+  for (const [x0, y0, dir, n] of [
+    [0.3, 0.86, 1, 7],
+    [0.71, 0.94, -1, 8],
+    [0.14, 0.93, 1, 6],
+  ])
+    for (let i = 0; i < n; i++) {
+      const y = H * (y0 + (i % 2) * 0.016 - i * 0.004);
+      const s = 14 + (y / H - 0.7) * 70;
+      hoof(c, W * x0 + dir * i * s * 2.3, y, s, 0.42, dir * (1.3 + r() * 0.2));
+    }
   for (let i = 0; i < 90; i++)
     pebble(c, r() * W, H * (0.72 + r() * 0.27), 2 + r() * 5, 600 + i);
 }
@@ -369,6 +414,7 @@ function above(c: Ctx) {
       H * (0.2 + (i % 2) * 0.11 + r() * 0.04),
       62,
       0.85,
+      1.45 + r() * 0.2,
     );
   for (let i = 0; i < 80; i++)
     pebble(c, r() * W, r() * H, 3 + r() * 8, 640 + i);

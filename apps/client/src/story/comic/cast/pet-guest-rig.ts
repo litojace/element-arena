@@ -28,7 +28,8 @@ import {
   type PetTrick,
 } from "../../../pets/pet-rig";
 import type { PoseOrder } from "../comic-actors";
-import type { ComicRig, RigMaker } from "./guest";
+import { drawAtShare } from "../../../animation/shrunk-texture";
+import type { ComicRig, RigMaker, RigPart } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -54,6 +55,7 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
 };
 
 class PetGuest implements ComicRig {
+  readonly parts: RigPart[] = [];
   private readonly images = new Map<PetPart, Phaser.GameObjects.Image>();
   private readonly root: Phaser.GameObjects.Container;
   private readonly anim: PetAnimator;
@@ -68,18 +70,29 @@ class PetGuest implements ComicRig {
     scene: Phaser.Scene,
     depth: number,
     skin: PetSkin,
-    private readonly parts: PetParts,
+    private readonly painted: PetParts,
   ) {
     this.anim = new PetAnimator(skin);
     this.root = scene.add.container(0, 0).setDepth(depth);
     for (const view of PET_VIEWS)
-      for (const part of parts[view]) {
+      for (const part of painted[view]) {
         const key = `comic-pet-${skin.id}-${view}-${part.layer}`;
         if (!scene.textures.exists(key))
           addCanvasTexture(scene.textures, key, part.image);
         const image = scene.add.image(0, 0, key).setOrigin(0, 0);
         this.root.add(image);
         this.images.set(part, image);
+        const { image: full } = part;
+        this.parts.push({
+          key,
+          painted: full.width / part.w,
+          setShare: (share) =>
+            drawAtShare(
+              scene.textures.get(key),
+              { image: full, width: full.width, height: full.height },
+              share,
+            ),
+        });
       }
   }
   trigger(state: AnimationState, now: number, ms: number) {
@@ -146,7 +159,7 @@ class PetGuest implements ComicRig {
     for (const image of this.images.values()) image.setVisible(false);
     let index = 0;
     for (const part of partsInOrder(
-      this.parts[this.anim.view],
+      this.painted[this.anim.view],
       this.anim,
       this.order,
     )) {

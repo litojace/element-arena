@@ -6,12 +6,14 @@
  * - `?story-comic=ch1.opening` opens it once the Lobby is up (your fighter
  *   and its skin are known by then).
  * - `window.__storyComic.open(id)` opens one from a visual test and
- *   resolves with what was picked.
+ *   resolves with what was picked; `openData(comic)` one that a test
+ *   wrote itself (a layout no chapter has yet).
  */
 import { COMICS } from "./comic/comics";
 import type { ComicResult } from "./comic/comic-screen";
 import type { ComicAudio } from "./comic/comic-sounds";
-import { readComic } from "./comic/read-comic";
+import type { Comic } from "./comic/comic-types";
+import { readAsYou, readComic } from "./comic/read-comic";
 
 /** Open the comic `id` as you; rejects on an id no comic has. */
 export const openStoryComic = (
@@ -24,6 +26,7 @@ export const openStoryComic = (
 export function openComicFromUrl(audio?: ComicAudio) {
   (window as unknown as { __storyComic?: unknown }).__storyComic = {
     open: (id: string) => openStoryComic(id, audio),
+    openData: (comic: Comic) => readAsYou(comic, audio),
     ids: COMICS.map((c) => c.id),
   };
   const id = new URLSearchParams(location.search).get("story-comic");

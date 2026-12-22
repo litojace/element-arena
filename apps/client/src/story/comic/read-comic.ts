@@ -10,16 +10,29 @@ import { storyScreensAllowed } from "../story-flag";
 import { comicById, COMICS } from "./comics";
 import { openComic, type ComicResult } from "./comic-screen";
 import type { ComicAudio } from "./comic-sounds";
+import type { Comic } from "./comic-types";
 
-/** Open the comic `id`; rejects on an id no comic has, or with story screens off. */
-export function readComic(
-  id: string,
+/** Open this comic as you; rejects with story screens off. */
+export function readAsYou(
+  comic: Comic,
   audio?: ComicAudio,
 ): Promise<ComicResult> {
   if (!storyScreensAllowed())
     return Promise.reject(
       new Error("read-comic: story screens are off in this build"),
     );
+  return openComic(
+    comic,
+    { champion: selected, skin: wornSkin(selected) ?? null },
+    audio,
+  );
+}
+
+/** Open the comic `id`; rejects on an id no comic has, or with story screens off. */
+export function readComic(
+  id: string,
+  audio?: ComicAudio,
+): Promise<ComicResult> {
   const comic = comicById(id);
   if (!comic)
     return Promise.reject(
@@ -27,9 +40,5 @@ export function readComic(
         `read-comic: no comic "${id}" (have: ${COMICS.map((c) => c.id).join(", ")})`,
       ),
     );
-  return openComic(
-    comic,
-    { champion: selected, skin: wornSkin(selected) ?? null },
-    audio,
-  );
+  return readAsYou(comic, audio);
 }

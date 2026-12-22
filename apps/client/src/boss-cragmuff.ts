@@ -22,10 +22,9 @@ import {
   REAR_A,
   paintCragmuffPicture,
 } from "./boss-cragmuff-art";
+import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export type Phase = 1 | 2 | 3;
-/** The raid's Cragmuff, or its evolved form (the Spire's Ascendant Cragmuff). */
-export type CragmuffLookId = "raid" | "ascendant";
 export const CRAGMUFF_SCALE: number = BOSS_SCALE;
 /** The floor under the boss, below its position (the old rig's feet). */
 export const CRAGMUFF_FEET = 51;
