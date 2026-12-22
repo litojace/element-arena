@@ -22,7 +22,7 @@ import { GFX } from "../../hub-art/gfx";
 import { waterOf } from "../plaza-fountain-art";
 import { BOWLS, hash, mist } from "../plaza-fountain-water";
 import { drawMark, noteGlow, type NoteLook } from "./notes-art";
-import { notePlace, type Basin } from "./note-places";
+import { jetPlace, type Basin } from "./note-places";
 
 type G = CanvasRenderingContext2D;
 
@@ -34,9 +34,6 @@ const RIPPLE_S = 0.55;
 /** Until the last ripple of a jet, and of the last chord's splash. */
 export const JET_S = LEAP_S + 1.1;
 export const SPLASH_S = 2.2;
-
-/** Where in the basin the jets stand (1: the water's edge). */
-const JET_OUT = 0.74;
 
 /** How high (0..1) a jet stands `age` seconds after its note. */
 export function jetRise(age: number): number {
@@ -136,10 +133,11 @@ const lit = (g: G, color: string) =>
     return gr;
   });
 
-/** How far the water has swung to the side, `s` (0..1) of the way up. */
+/** How far the water has swung to the side, `s` (0..1) of the way up: all the
+ * jets nearly together, as in one breeze, so neighbours never close up. */
 const waver = (s: number, time: number, seed: number) =>
-  s * s * 3.6 * Math.sin(time * 5.1 + seed * 2.1 - s * 3.2) +
-  s * 1.1 * Math.sin(time * 11.3 + seed - s * 9);
+  s * s * 3.6 * Math.sin(time * 5.1 + seed * 0.25 - s * 3.2) +
+  s * 1.1 * Math.sin(time * 11.3 + seed * 0.3 - s * 9);
 /** Half its width there: foam at the foot, a rope of water, then thin. */
 const girth = (s: number) => 2 + 3 * (1 - s) + 5.5 * (1 - s) ** 9;
 
@@ -262,7 +260,7 @@ interface Spout {
 /** The top of the highest note a jet of `height` carries: the scale's ends
  * stand farthest up the screen. (Its head over the crest, then its stem.) */
 export const jetsTop = (F: Basin, height: number) =>
-  notePlace(F, KEEPER_NOTES[0]!.id, JET_OUT).y - height - 14 - 40;
+  jetPlace(F, KEEPER_NOTES[0]!.id).y - height - 14 - 40;
 
 function drawWater(g: G, p: Spout, height: number, time: number, low: boolean) {
   const { color, seed, h } = p,
@@ -332,9 +330,7 @@ export function drawJets(
     if (!ages.length) return [];
     // One nozzle: a note sounded again throws the same water up again.
     const h = height * Math.max(...ages.map(jetRise));
-    return [
-      { id, color, seed: semitone, ...notePlace(F, id, JET_OUT), ages, h },
-    ];
+    return [{ id, color, seed: semitone, ...jetPlace(F, id), ages, h }];
   });
   if (o.reduced) {
     for (const p of spouts) drawCalm(g, p, o.low);

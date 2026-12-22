@@ -61,8 +61,9 @@ color, so the name tells them apart (`plaza/notes/notes-art.ts`).
 - **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
   are, with the note's color as a light in it. One gravity holds for all of it:
   a jet leaps, holds and falls back, its drops arc down and ring the water, and
-  the note rides its crest up out of the water and down into it. The notes are
-  drawn over the water, so no drop crosses a name. After the whole scale the top
+  the note rides its crest up out of the water and down into it. The jets stand
+  even steps apart across the screen (`jetPlace`) and the notes are drawn over
+  the water, so neither a neighbour nor a drop covers a name. After the whole scale the top
   jet bursts, and its drops land in the basin.
 
 While notes ring the camera leans toward the fountain (`lean`), so a phone's

@@ -5,6 +5,7 @@ import {
   LEAP,
 } from "../../apps/client/src/plaza/notes/note-jets";
 import {
+  jetPlace,
   notePlace,
   showLift,
 } from "../../apps/client/src/plaza/notes/note-places";
@@ -51,6 +52,28 @@ describe("the marks round the rim", () => {
         Math.hypot(at[i]!.x - at[i - 1]!.x, at[i]!.y - at[i - 1]!.y),
         `${NOTE_IDS[i - 1]} to ${NOTE_IDS[i]}`,
       ).toBeGreaterThan(34);
+    }
+  });
+});
+
+describe("the jets in the basin", () => {
+  it("rise clear of one another's names, whatever their heights", () => {
+    const at = NOTE_IDS.map((id) => jetPlace(PLAZA_FOUNTAIN, id));
+    for (let i = 1; i < at.length; i++)
+      // Half a neighbour's head with its edge (16.7) and half a name (11).
+      expect(
+        at[i]!.x - at[i - 1]!.x,
+        `${NOTE_IDS[i - 1]} to ${NOTE_IDS[i]}`,
+      ).toBeGreaterThanOrEqual(27.7);
+  });
+
+  it("stand in the water", () => {
+    const { x, y, rx, ry } = PLAZA_FOUNTAIN;
+    for (const id of NOTE_IDS) {
+      const at = jetPlace(PLAZA_FOUNTAIN, id);
+      expect(Math.hypot((at.x - x) / (rx - 15), (at.y - y) / (ry - 11)), id)
+        // Room for the foam at their feet.
+        .toBeLessThan(0.92);
     }
   });
 });

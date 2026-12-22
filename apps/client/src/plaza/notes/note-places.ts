@@ -82,3 +82,21 @@ export function notePlace(F: Basin, id: KeeperNoteId, out: number) {
     y: F.y + w.dy + Math.sin(a) * w.ry * out,
   };
 }
+
+/** How far across the water the jets spread, and how near its front they
+ * stand (1: the water's edge). */
+const JETS = { across: 0.88, near: 0.74 };
+
+/**
+ * Where a note's jet stands in the basin: even steps across the screen, so
+ * two that rise side by side leave each other's names to be read.
+ */
+export function jetPlace(F: Basin, id: KeeperNoteId) {
+  const w = waterOf(F),
+    across =
+      Math.cos(END) * ((2 * NOTE_IDS.indexOf(id)) / (NOTE_IDS.length - 1) - 1);
+  return {
+    x: F.x + across * w.rx * JETS.across,
+    y: F.y + w.dy + Math.sqrt(1 - across * across) * w.ry * JETS.near,
+  };
+}
