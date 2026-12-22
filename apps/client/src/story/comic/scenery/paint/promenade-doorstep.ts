@@ -19,7 +19,7 @@ import { marbleBlock, turned } from "./promenade-marble";
 import { PROM } from "./promenade-palette";
 import { flowerHeap, pottedPalm } from "./promenade-planting";
 import { TAU, glint } from "./promenade-props";
-import { glasshouseDoor } from "./promenade-door";
+import { archHides, glasshouseDoor } from "./promenade-door";
 import { boards } from "./promenade-stall";
 import { inkAt } from "./promenade-view";
 
@@ -29,7 +29,7 @@ const bright = (col: RGB) => mix(col, PROM.marbleLit, 0.42);
 
 /** Whose doorstep: Madame Sunny's flowers, or Trinket's shiny things. */
 export type Doorstep = "sunny" | "trinket";
-const DOOR = { x: 1510, w: 360, top: 118, step: 742 } as const;
+const DOOR = { x: 1510, y: 118, w: 360, h: 624 } as const;
 
 /** A glasshouse's front filling the frame, its door, step and window box. */
 export const doorstep = (whose: Doorstep) => (c: Ctx) => {
@@ -98,7 +98,9 @@ function front(c: Ctx, curtain: RGB, w: number) {
     c.fillStyle = g;
     c.fill();
     inkAt(c, 1, 2.2);
-    sunRelief(c, 1, plain, { x: (x0 + x1) / 2, y: 124, r: 44 });
+    // No sun the door's arch would cut: only its tips would show.
+    const sun = { x: (x0 + x1) / 2, y: 124, r: 44 };
+    if (!archHides(DOOR, sun)) sunRelief(c, 1, plain, sun);
   }
   c.fillStyle = css(PROM.gold);
   c.fillRect(0, 130, w, 12);
@@ -191,9 +193,9 @@ function closedCurtain(
 
 /** The door in its arch (promenade-door.ts), two steps before it. */
 function door(c: Ctx, curtain: RGB, whose: Doorstep) {
-  const { x, w, top, step } = DOOR;
+  const { x, y, w, h } = DOOR;
   glasshouseDoor(c, {
-    box: { x, y: top, w, h: step - top },
+    box: DOOR,
     wood:
       whose === "sunny"
         ? mix(PROM.wood, PROM.gold, 0.35)
@@ -204,7 +206,7 @@ function door(c: Ctx, curtain: RGB, whose: Doorstep) {
   for (let i = 0; i < 2; i++)
     marbleBlock(c, 1.2, bright, {
       x: x + w / 2,
-      y: step + 34 + i * 36,
+      y: y + h + 34 + i * 36,
       w: w + 150 + i * 120,
       h: 26,
       top: 12,

@@ -184,6 +184,16 @@ function knob(c: Ctx, x: number, y: number) {
   inkAt(c, 1, 2);
 }
 
+/** How far the arch's marble stands round the door. */
+const ARCH = 44;
+/** Whether the arch round `door` hides any of a round thing on the wall behind. */
+export const archHides = (
+  door: Box,
+  thing: { x: number; y: number; r: number },
+) =>
+  Math.hypot(thing.x - (door.x + door.w / 2), thing.y - (door.y + door.w / 2)) <
+  door.w / 2 + ARCH + thing.r;
+
 /** The marble arch: its lit face, and the deep edge the door stands in. */
 function arch(c: Ctx, b: Box, wide: number) {
   const mid = b.x + b.w / 2,
@@ -277,7 +287,7 @@ export function glasshouseDoor(c: Ctx, { box, wood, curtain }: DoorLook) {
   const { x, w } = box,
     foot = box.y + box.h,
     head = box.y + w / 2;
-  arch(c, box, 44);
+  arch(c, box, ARCH);
   sunRelief(c, 1, plain, {
     x: x + w / 2,
     y: head - 2,
