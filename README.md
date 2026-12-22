@@ -26,3 +26,23 @@ Hearthhollow, each at the same four sizes (`-se`, `-p844`, `-island`,
   woodpile, the axe, a trunk's foot, the fallen leaves, a bough's edge
 
 `peaks/peaks-wide-*` were retaken: softer mortar, chimneys through the roof.
+
+## All of chapter 6's places (code at 3fa133e on claude/story-chapter-6)
+
+Taken in the game's own comic reader, with stand-in casts: the frame says
+"Chapter 1" because the panels borrow its comic until chapter 6's are written.
+Start with `all-places-667x375.webp`; `zoom-3x-places.png` holds the 3x crops.
+Each file is `<place>-<size>`: se 667x375, p844 844x390, island 852x393, desk.
+
+| Folder | Pictures | Panels |
+| --- | --- | --- |
+| canyon | canyon, canyon-rock | 5, 5a, 6 |
+| steps | ring, stair | 9, 10 |
+| terrace | terrace (cold), alight, edge | 11-16 |
+| wish-wall | wall-night, wall-dawn | 7, 7a |
+| hearthhollow | chimneys; storm, storm-gold, storm-blue; the six retaken | 2-4, 8, 17, 18 |
+| peaks | wide, retaken | 1 |
+
+Changed since the first set: the festival poles carry a hoop, not a crossbar
+(bare, they read as grave crosses); lanterns are shaded smoothly; braziers
+hold broken charcoal, not balls.
