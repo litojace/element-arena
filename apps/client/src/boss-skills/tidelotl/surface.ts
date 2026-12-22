@@ -1,6 +1,6 @@
 // Dive & Surface, Tidelotl's signature: the water darkens and boils where it
-// will come up, then a great body leaves the water. Two designs to choose
-// from, both as wide at their foot as the circle that hits.
+// will come up, then one column of water with the boss rising inside, that
+// opens as it falls. Its foot is as wide as the circle that hits.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
@@ -13,39 +13,13 @@ export const SURFACE_LIFE = AFTERMATH;
 interface Risen {
   pearls: Throw[];
 }
-interface SurfaceDesign {
-  piece: "crown" | "column";
-  /** Its foot's reach in its pictures (px): scaled to the hit circle. */
-  foot: number;
-  /** Thrown this much higher than its pictures. */
-  tall: number;
-  /** How long the water stands (s), and the moments its pictures show. */
-  stands: number;
-  moments: number[];
-  /** On Low it is over by this share of its life, before its widest pictures. */
-  few: { until: number; tall: number };
-  pearls: number;
-}
-/** A: a crown of thick water, a pearl off each point. */
-export const PEARL_CROWN: SurfaceDesign = {
-  piece: "crown",
-  foot: 112,
-  tall: 1.22,
-  stands: 0.95,
-  moments: [0.06, 0.13, 0.22, 0.32, 0.43, 0.55, 0.68, 0.82],
-  few: { until: 0.6, tall: 1 },
-  pearls: 9,
-};
-/** B: one column with the boss rising inside, that opens as it falls. */
-export const BREACHING_COLUMN: SurfaceDesign = {
-  piece: "column",
-  foot: 92,
-  tall: 1,
-  stands: 1.1,
-  moments: [0.06, 0.13, 0.22, 0.32, 0.44, 0.56, 0.7, 0.85],
-  few: { until: 0.5, tall: 0.94 },
-  pearls: 5,
-};
+/** The column's reach at its foot in its pictures (px): the hit's radius. */
+const FOOT = 92;
+/** How long the water stands (s), and the moments its pictures show. */
+const STANDS = 1.1,
+  MOMENTS = [0.06, 0.13, 0.22, 0.32, 0.44, 0.56, 0.7, 0.85];
+/** On Low it is over by this share of its life, before its widest pictures. */
+const FEW = { until: 0.5, tall: 0.94 };
 
 /** Once it stops following: something large comes up under the water. */
 export function surfaceWarning(stage: Stage, w: RaidWarning) {
@@ -82,11 +56,7 @@ const momentOf = (moments: readonly number[], u: number) => {
   return i;
 };
 
-export function drawSurfacing(
-  stage: Stage,
-  hit: Landing<Risen>,
-  design: SurfaceDesign,
-) {
+export function drawSurfacing(stage: Stage, hit: Landing<Risen>) {
   const { cast, age, kept } = hit,
     { x, y, radius } = cast,
     left = leftOf(age, clearsAt(hit, stage.state)),
@@ -95,24 +65,24 @@ export function drawSurfacing(
     dry = (stage.state.raid!.islands ?? []).some(
       (i) => !i.sunk && !i.gone && Math.hypot(x - i.x, y - i.y) < i.radius,
     ),
-    u = age / design.stands,
-    n = design.moments.length,
-    { until, tall } = low ? design.few : { until: 1, tall: design.tall };
+    u = age / STANDS,
+    n = MOMENTS.length,
+    { until, tall } = low ? FEW : { until: 1, tall: 1 };
   if (u < until) {
-    const i = momentOf(design.moments, u),
+    const i = momentOf(MOMENTS, u),
       // Between two pictures it goes on opening, so it never stands still.
-      drift = 1 + (u - design.moments[i]) * 0.28,
+      drift = 1 + (u - MOMENTS[i]) * 0.28,
       look = {
-        scale: (radius / design.foot) * drift,
+        scale: (radius / FOOT) * drift,
         tall,
         alpha: smooth((until - u) / 0.16) * left,
       };
     // In two halves: the boss comes up between them.
-    stage.put(`${design.piece}-${i}`, x, y, 0, {
+    stage.put(`column-${i}`, x, y, 0, {
       ...look,
       depth: stage.behindBoss(),
     });
-    stage.put(`${design.piece}-${n + i}`, x, y, 0, {
+    stage.put(`column-${n + i}`, x, y, 0, {
       ...look,
       depth: stage.beforeBoss(),
     });
@@ -146,12 +116,6 @@ export function drawSurfacing(
         seed + 50,
       );
   }
-  kept.pearls ??= throwPearls(
-    x,
-    y,
-    radius * 0.75,
-    low ? 4 : design.pearls,
-    seed,
-  );
+  kept.pearls ??= throwPearls(x, y, radius * 0.75, low ? 4 : 5, seed);
   drawPearls(stage, kept.pearls, age - 0.1);
 }

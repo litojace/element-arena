@@ -56,12 +56,12 @@ const CLIMB_MS = 24_000;
  */
 const LEGEND = process.env.MNL_LEGEND ?? null;
 /**
- * MNL_BOSS_SKILLS=<boss id>:<design> (e.g. grumblecrag:broken-court): the raid
- * is on that boss, its attacks drawn anew (boss-skills/switch.ts), and held to
- * the same rule. Cragmuff with today's effects by default.
+ * MNL_BOSS_SKILLS=<boss id> (e.g. tidewyrm): the raid is on that boss, its
+ * attacks drawn anew (boss-skills/switch.ts), and held to the same rule.
+ * Cragmuff with today's effects by default.
  */
-const [RAID_BOSS = "grumblecrag", BOSS_DESIGN] =
-  process.env.MNL_BOSS_SKILLS?.split(":") ?? [];
+const REDRAWN_BOSS = process.env.MNL_BOSS_SKILLS;
+const RAID_BOSS = REDRAWN_BOSS ?? "grumblecrag";
 const BOSS_SKILLS = `/@fs${fileURLToPath(
   new URL("../../apps/client/src/boss-skills/switch.ts", import.meta.url),
 )}`;
@@ -127,11 +127,10 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
  * fighter with a pet, and no Shop skin.
  */
 async function openMatch(page: Page, mode: Mode) {
-  if (BOSS_DESIGN)
+  if (REDRAWN_BOSS)
     await page.evaluate(
-      async ([file, boss, design]) =>
-        (await import(file)).useBossSkills(boss, design),
-      [BOSS_SKILLS, RAID_BOSS, BOSS_DESIGN],
+      async ([file, boss]) => (await import(file)).useBossSkills(boss, true),
+      [BOSS_SKILLS, REDRAWN_BOSS],
     );
   await page.evaluate(
     async ({ mode, pets, legend, oldColors, boss }) => {

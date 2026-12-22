@@ -34,10 +34,9 @@ export const cellOf = (boss: RedrawnBoss, name: string): Cell => {
 /** In a scene's preload: the boss's sheet, when its new attacks are on. */
 export function queueBossSkillSheet(scene: Phaser.Scene, id: RaidBossId) {
   if (!bossSkillsOf(id)) return;
-  const boss = id as RedrawnBoss,
-    key = sheetKey(boss);
+  const key = sheetKey(id);
   if (scene.textures.exists(key)) return;
-  const { url, cells } = SHEETS[boss];
+  const { url, cells } = SHEETS[id];
   scene.load.once(`filecomplete-image-${key}`, () => {
     const texture = scene.textures.get(key);
     for (const [name, [x, y, w, h]] of Object.entries(cells))

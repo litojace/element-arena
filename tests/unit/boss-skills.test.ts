@@ -8,9 +8,10 @@ import {
   heavedRings,
 } from "../../apps/client/src/boss-skills/cragmuff/rock";
 import {
-  BROKEN_COURT,
   drawSlam,
-  STONE_CROWN,
+  FEW_SLABS,
+  RING_DELAY,
+  SLABS,
 } from "../../apps/client/src/boss-skills/cragmuff/slam";
 import {
   drawBossSkills,
@@ -61,15 +62,15 @@ const state = (time: number, more: object = {}) =>
   ({ time, phase: "playing", raid: { seed: 1 }, ...more }) as Snapshot;
 
 afterEach(() => {
-  useBossSkills("grumblecrag", null);
-  useBossSkills("tidewyrm", null);
+  useBossSkills("grumblecrag", false);
+  useBossSkills("tidewyrm", false);
 });
 
 describe("the switch", () => {
   it("is off for every boss: today's effects draw every hit", () => {
     const casts = [cast("slam"), cast("volley")];
-    expect(bossSkillsOf("grumblecrag")).toBeUndefined();
-    expect(bossSkillsOf("tidewyrm")).toBeUndefined();
+    expect(bossSkillsOf("grumblecrag")).toBe(false);
+    expect(bossSkillsOf("tidewyrm")).toBe(false);
     expect(drawnAsToday("grumblecrag", casts)).toBe(casts);
   });
   it("draws nothing while off", () => {
@@ -93,7 +94,7 @@ describe("the switch", () => {
     ).not.toThrow();
   });
   it("hands over only the hits it has redrawn", () => {
-    useBossSkills("grumblecrag", "broken-court");
+    useBossSkills("grumblecrag", true);
     const casts = [cast("slam"), cast("volley"), cast("charge")];
     expect(drawnAsToday("grumblecrag", casts).map((c) => c.kind)).toEqual([
       "volley",
@@ -105,9 +106,8 @@ describe("the switch", () => {
 describe("the sheets", () => {
   it("has every picture the attacks ask for", () => {
     const names = {
-      grumblecrag: { slab: 8, spire: 8, chunk: 6, billow: 10 },
+      grumblecrag: { slab: 8, chunk: 6, billow: 10 },
       tidewyrm: {
-        crown: 16,
         column: 16,
         "wave-near-low": 3,
         "wave-near-high": 3,
@@ -115,6 +115,8 @@ describe("the sheets", () => {
         "wave-far-high": 3,
         "wave-side-low": 3,
         "wave-side-high": 3,
+        "wave-near-short": 3,
+        "wave-far-short": 3,
       },
     } as const;
     for (const boss of ["grumblecrag", "tidewyrm"] as const)
@@ -162,33 +164,23 @@ describe("Tidal Wave", () => {
 });
 
 describe("Ground Slam", () => {
-  it.each([
-    ["Broken Court", BROKEN_COURT],
-    ["Stone Crown", STONE_CROWN],
-  ])("%s stands out to the circle that hits, never past it", (_, design) => {
-    for (const rings of [design.rings, design.few]) {
+  it("stands out to the circle that hits, never past it", () => {
+    for (const rings of [SLABS, FEW_SLABS]) {
       for (const seed of [3, 77, 1202]) {
-        const far = heavedRings(
-          800,
-          450,
-          240,
-          rings,
-          design.delay,
-          design.holds,
-          seed,
-        ).map((h) => Math.hypot(h.x - 800, h.y - 450));
+        const far = heavedRings(800, 450, 240, rings, RING_DELAY, 1, seed).map(
+          (h) => Math.hypot(h.x - 800, h.y - 450),
+        );
         expect(Math.max(...far)).toBeLessThanOrEqual(240);
         expect(Math.max(...far)).toBeGreaterThan(240 * 0.82);
       }
     }
   });
   it("is all up within a tenth of a second of the hit", () => {
-    for (const { rings, delay, holds } of [BROKEN_COURT, STONE_CROWN])
-      for (const h of heavedRings(0, 0, 240, rings, delay, holds, 5))
-        expect(h.rises).toBeLessThan(0.1);
+    for (const h of heavedRings(0, 0, 240, SLABS, RING_DELAY, 1, 5))
+      expect(h.rises).toBeLessThan(0.1);
   });
   it("never comes up through a pillar that stands", () => {
-    const rock = heavedRings(800, 450, 270, STONE_CROWN.rings, 0, 1, 9),
+    const rock = heavedRings(800, 450, 270, SLABS, 0, 1, 9),
       through = { x: rock[7].x, y: rock[7].y - 10 };
     const kept = clearOfPillars(rock, [through]);
     expect(kept).not.toContain(rock[7]);
@@ -240,13 +232,7 @@ describe("raiders stay in sight", () => {
 
   const boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450 };
   /** The pictures a slam puts up `age` seconds in, with a raider at (x, y). */
-  function slamAround(
-    design: typeof BROKEN_COURT,
-    low: boolean,
-    age: number,
-    x: number,
-    y: number,
-  ) {
+  function slamAround(low: boolean, age: number, x: number, y: number) {
     const placed: PicturePlace[] = [],
       ink: object = new Proxy({}, { get: () => () => ink }),
       fx = {
@@ -272,20 +258,17 @@ describe("raiders stay in sight", () => {
         scaleY: 1,
       } as never,
     );
-    drawSlam(stage, { cast: cast("slam"), age, kept: {} } as Landing, design);
+    drawSlam(stage, { cast: cast("slam"), age, kept: {} } as Landing);
     return placed;
   }
-  it.each([
-    ["Broken Court", BROKEN_COURT],
-    ["Stone Crown", STONE_CROWN],
-  ])("%s hides no raider, wherever they stand in the circle", (_, design) => {
+  it("a slam hides no raider, wherever they stand in the circle", () => {
     let over = 0;
     for (const low of [false, true])
       for (const age of [0.03, 0.12, 0.3, 0.55, 0.8])
         for (let x = 560; x <= 1040; x += 24)
           for (let y = 210; y <= 690; y += 24) {
             if (Math.hypot(x - 800, y - 450) > 240) continue;
-            for (const p of slamAround(design, low, age, x, y)) {
+            for (const p of slamAround(low, age, x, y)) {
               const [, , w, h] = cellOf("grumblecrag", p.frame),
                 left = p.x - p.originX * w * p.scaleX,
                 top = p.y - p.originY * h * p.scaleY;

@@ -2,15 +2,8 @@
 import type { BossCast } from "../../boss-performance";
 import { Landings, type Landing } from "../kit/landings";
 import type { Stage } from "../kit/stage";
-import type { BossSkillDesigns } from "../switch";
 import { CHARGE_LIFE, drawCharge } from "./charge";
-import {
-  BROKEN_COURT,
-  drawSlam,
-  SLAM_LIFE,
-  slamWarning,
-  STONE_CROWN,
-} from "./slam";
+import { drawSlam, SLAM_LIFE, slamWarning } from "./slam";
 
 const LIFE: Partial<Record<BossCast["kind"], number>> = {
   slam: SLAM_LIFE,
@@ -23,12 +16,10 @@ export function drawCragmuffSkills(
   landings: Landings,
   casts: readonly BossCast[],
   clock: number,
-  design: BossSkillDesigns["grumblecrag"],
 ) {
-  const slam = design === "stone-crown" ? STONE_CROWN : BROKEN_COURT;
   for (const w of stage.state.raid!.warnings)
     if (w.kind === "slam") slamWarning(stage, w);
   for (const hit of landings.follow(stage.state, casts, clock, (k) => LIFE[k]))
-    if (hit.cast.kind === "slam") drawSlam(stage, hit as Landing, slam);
+    if (hit.cast.kind === "slam") drawSlam(stage, hit as Landing);
     else drawCharge(stage, hit as Landing);
 }

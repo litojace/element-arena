@@ -1,6 +1,6 @@
 // A recorded raid played in the running client, a server tick at a time, on a
 // clock that stands still between frames: the same fight, frame for frame, for
-// today's effects and a design's.
+// today's effects and the new ones.
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import {
@@ -93,8 +93,8 @@ export class RaidPlayer {
     level: Level,
     size: Size,
     counting: boolean,
-    /** The design to draw the boss's attacks in; none: today's. */
-    design: string | undefined,
+    /** The boss's attacks drawn anew, or today's. */
+    redrawn: boolean,
     work: (player: RaidPlayer) => Promise<void>,
   ) {
     const browser = await launchBrowser();
@@ -118,13 +118,13 @@ export class RaidPlayer {
         (boss) => (window as any).__room("raid", { boss }),
         recording.meta.boss,
       );
-      if (design)
+      if (redrawn)
         await page.evaluate(
-          async ([file, boss, design]) => {
+          async ([file, boss]) => {
             const { useBossSkills } = await import(file);
-            useBossSkills(boss, design);
+            useBossSkills(boss, true);
           },
-          [SWITCH, recording.meta.boss, design],
+          [SWITCH, recording.meta.boss],
         );
       await openPlayPanel(page);
       await createRoom(page);

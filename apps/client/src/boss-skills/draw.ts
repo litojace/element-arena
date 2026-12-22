@@ -8,7 +8,7 @@ import type { Fx } from "../fx-engine";
 import { CRAGMUFF_REDRAWN, drawCragmuffSkills } from "./cragmuff";
 import { Landings } from "./kit/landings";
 import { Stage } from "./kit/stage";
-import { bossSkillsOf } from "./switch";
+import { bossSkillsOf, type RedrawnBoss } from "./switch";
 import { drawTidelotlSkills, TIDELOTL_REDRAWN } from "./tidelotl";
 
 const landings = new WeakMap<Fx, Map<string, Landings>>();
@@ -19,9 +19,13 @@ const landingsOf = (fx: Fx, boss: string) => {
   if (!mine) all.set(boss, (mine = new Landings()));
   return mine;
 };
-const REDRAWN: Partial<Record<RaidBossId, readonly BossCast["kind"][]>> = {
+const REDRAWN: Record<RedrawnBoss, readonly BossCast["kind"][]> = {
   grumblecrag: CRAGMUFF_REDRAWN,
   tidewyrm: TIDELOTL_REDRAWN,
+};
+const DRAWN = {
+  grumblecrag: drawCragmuffSkills,
+  tidewyrm: drawTidelotlSkills,
 };
 
 /** The most pictures one frame of a fight shows at once. */
@@ -33,9 +37,7 @@ export function prepareBossSkills(fx: Fx, id: RaidBossId) {
 
 /** The hits today's effects still draw: those with no new effect that is on. */
 export const drawnAsToday = (id: RaidBossId, casts: BossCast[]) =>
-  bossSkillsOf(id)
-    ? casts.filter((c) => !REDRAWN[id]?.includes(c.kind))
-    : casts;
+  bossSkillsOf(id) ? casts.filter((c) => !REDRAWN[id].includes(c.kind)) : casts;
 
 export function drawBossSkills(
   g: Phaser.GameObjects.Graphics,
@@ -47,23 +49,12 @@ export function drawBossSkills(
   clock: number,
   low: boolean,
 ) {
-  const id = state.raid!.boss,
-    crag = bossSkillsOf("grumblecrag"),
-    tide = bossSkillsOf("tidewyrm");
-  if (id === "grumblecrag" && crag)
-    drawCragmuffSkills(
-      new Stage(fx, glow, state, boss, id, low, g.getWorldTransformMatrix()),
-      landingsOf(fx, boss.id),
-      casts,
-      clock,
-      crag,
-    );
-  else if (id === "tidewyrm" && tide)
-    drawTidelotlSkills(
-      new Stage(fx, glow, state, boss, id, low, g.getWorldTransformMatrix()),
-      landingsOf(fx, boss.id),
-      casts,
-      clock,
-      tide,
-    );
+  const id = state.raid!.boss;
+  if (!bossSkillsOf(id)) return;
+  DRAWN[id](
+    new Stage(fx, glow, state, boss, id, low, g.getWorldTransformMatrix()),
+    landingsOf(fx, boss.id),
+    casts,
+    clock,
+  );
 }

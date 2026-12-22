@@ -3,24 +3,15 @@
 // (the ids are the old names: packages/shared/src/raid-roster.ts).
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 
-/** The designs of each boss's effects there are to choose from. */
-export interface BossSkillDesigns {
-  grumblecrag: "broken-court" | "stone-crown";
-  tidewyrm: "pearl-crown" | "breaching-column";
-}
-export type RedrawnBoss = keyof BossSkillDesigns;
-const active: Partial<BossSkillDesigns> = {};
+/** The bosses whose attacks have been drawn anew. */
+export type RedrawnBoss = Extract<RaidBossId, "grumblecrag" | "tidewyrm">;
+const active = new Set<RaidBossId>();
 
-/** Draws a boss's attacks in this design from now on, or as today with null. */
-export function useBossSkills<Id extends RedrawnBoss>(
-  id: Id,
-  design: BossSkillDesigns[Id] | null,
-) {
-  if (design) active[id] = design;
-  else delete active[id];
+/** Draws a boss's attacks anew from now on, or as today. */
+export function useBossSkills(id: RedrawnBoss, on: boolean) {
+  if (on) active.add(id);
+  else active.delete(id);
 }
-/** The design a boss's attacks are drawn in, if not today's. */
-export const bossSkillsOf = <Id extends RaidBossId>(
-  id: Id,
-): Id extends RedrawnBoss ? BossSkillDesigns[Id] | undefined : undefined =>
-  (active as Record<string, unknown>)[id] as never;
+/** Whether a boss's attacks are drawn anew. */
+export const bossSkillsOf = (id: RaidBossId): id is RedrawnBoss =>
+  active.has(id);

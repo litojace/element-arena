@@ -94,7 +94,7 @@ const COLD = 0xa39a98;
 /** One piece of heaved rock, up out of the floor and back into it. */
 export function drawHeaved(
   stage: Stage,
-  piece: "slab" | "spire",
+  piece: "slab",
   h: Heaved,
   age: number,
   o: Put = {},

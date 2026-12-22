@@ -2,14 +2,7 @@
 import type { BossCast } from "../../boss-performance";
 import type { Landing, Landings } from "../kit/landings";
 import type { Stage } from "../kit/stage";
-import type { BossSkillDesigns } from "../switch";
-import {
-  BREACHING_COLUMN,
-  drawSurfacing,
-  PEARL_CROWN,
-  SURFACE_LIFE,
-  surfaceWarning,
-} from "./surface";
+import { drawSurfacing, SURFACE_LIFE, surfaceWarning } from "./surface";
 import { drawWave } from "./wave";
 
 /** A wave is drawn as it runs, not when it is cast: its cast shows nothing. */
@@ -20,10 +13,8 @@ export function drawTidelotlSkills(
   landings: Landings,
   casts: readonly BossCast[],
   clock: number,
-  design: BossSkillDesigns["tidewyrm"],
 ) {
-  const raid = stage.state.raid!,
-    surface = design === "breaching-column" ? BREACHING_COLUMN : PEARL_CROWN;
+  const raid = stage.state.raid!;
   for (const w of raid.warnings)
     if (w.kind === "dive") surfaceWarning(stage, w);
   // The Breaker Wall (with gaps) is another attack.
@@ -31,5 +22,5 @@ export function drawTidelotlSkills(
   for (const hit of landings.follow(stage.state, casts, clock, (kind) =>
     kind === "dive" ? SURFACE_LIFE : undefined,
   ))
-    drawSurfacing(stage, hit as Landing, surface);
+    drawSurfacing(stage, hit as Landing);
 }

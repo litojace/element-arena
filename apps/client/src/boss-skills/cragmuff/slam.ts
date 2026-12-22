@@ -1,5 +1,5 @@
 // Ground Slam, Cragmuff's signature: the court itself breaks, out to exactly
-// the circle that hits. In two designs to choose from.
+// the circle that hits, and heaves up in slabs into the lip of a crater.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { drawCracks, drawPlates, fracture, type Fracture } from "../kit/court";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
@@ -26,39 +26,17 @@ interface Broken {
 }
 type Slam = Landing<Broken>;
 
-/** What sets one design apart: its rock, how it stands and how it goes. */
-interface SlamDesign {
-  piece: "slab" | "spire";
-  /** Rings of rock: [share of the radius, how many, size]. */
-  rings: [number, number, number][];
-  /** The same on Low: fewer, larger. */
-  few: [number, number, number][];
-  /** Between one ring and the next (s): all up within a tenth of the hit. */
-  delay: number;
-  holds: number;
-}
-/** A: the court heaves up in slabs, into the lip of a crater. */
-export const BROKEN_COURT: SlamDesign = {
-  piece: "slab",
-  rings: [
-    [0.47, 6, 0.66],
-    [0.85, 15, 1],
-  ],
-  few: [[0.85, 7, 1.05]],
-  delay: 0.045,
-  holds: 0.56,
-};
-/** B: a crown of stone spires, amber in their breaks. */
-export const STONE_CROWN: SlamDesign = {
-  piece: "spire",
-  rings: [
-    [0.5, 5, 0.6],
-    [0.86, 11, 0.98],
-  ],
-  few: [[0.86, 8, 1.05]],
-  delay: 0.05,
-  holds: 0.54,
-};
+/** Rings of slabs, the lip of a crater: [share of the radius, how many, size]. */
+export const SLABS: [number, number, number][] = [
+  [0.47, 6, 0.66],
+  [0.85, 15, 1],
+];
+/** The same on Low: fewer. */
+export const FEW_SLABS: typeof SLABS = [[0.85, 7, 1.05]];
+/** Between one ring and the next (s): all up within a tenth of the hit. */
+export const RING_DELAY = 0.045;
+/** They stand this long before they sink back (s). */
+const HOLDS = 0.56;
 
 /** Before it lands: the floor strains under it, then holds its breath. */
 export function slamWarning(stage: Stage, w: RaidWarning) {
@@ -92,22 +70,14 @@ export function slamWarning(stage: Stage, w: RaidWarning) {
 }
 
 /** The blow and what it leaves. */
-export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
+export function drawSlam(stage: Stage, hit: Slam) {
   const { cast, age, kept } = hit,
     { x, y, radius } = cast,
     seed = cast.id * 17,
     { fx, low, chapter } = stage;
   kept.floor ??= fracture(x, y, radius, low ? 8 : 11, 11 + chapter * 2, seed);
   kept.rock ??= clearOfPillars(
-    heavedRings(
-      x,
-      y,
-      radius,
-      low ? design.few : design.rings,
-      design.delay,
-      design.holds,
-      seed,
-    ),
+    heavedRings(x, y, radius, low ? FEW_SLABS : SLABS, RING_DELAY, HOLDS, seed),
     stage.state.raid!.pillars,
   );
   kept.stones ??= thrownRound(
@@ -136,7 +106,7 @@ export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
     stage.glow(x, y, radius * 0.62, 0xffa040, 0.75 * light, true);
   for (const rock of kept.rock) {
     rock.sinks = Math.min(rock.sinks, clears);
-    drawHeaved(stage, design.piece, rock, age);
+    drawHeaved(stage, "slab", rock, age);
     // Where it breaks up again it goes in a puff of its own dust.
     if (fx.lavish && rock.seed % 2)
       drawBillow(

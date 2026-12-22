@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { billow } from "./dust";
 import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
-import { chunk, slab, spire } from "./stone";
-import { column, crown } from "./water";
+import { chunk, slab } from "./stone";
+import { column } from "./water";
 import { waves } from "./waves";
 
 const OUT = join(
@@ -19,13 +19,11 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
   cragmuff: [
     [slab, 1.4],
     [chunk, 1.5],
-    [spire, 1.3],
     [billow, 1.1],
   ],
   tidelotl: [
-    [crown, 0.95],
-    [column, 0.95],
-    ...waves.map((w): [Sculpture, number] => [w, 1.1]),
+    [column, 1.2],
+    ...waves.map((w): [Sculpture, number] => [w, 1.25]),
   ],
 };
 const asked = process.argv.slice(2);
