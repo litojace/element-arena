@@ -223,7 +223,7 @@ export const DOJO: RoomMap = {
       box: [578, 172, 714, 420],
       depth: 0,
       known: "drawn",
-      why: "Plaster beside the scroll: the only wall a snail can crawl; the rest is paper.",
+      why: "Plaster beside the scroll: the only bare wall; the rest is paper.",
     },
     {
       id: "paper",
@@ -232,7 +232,7 @@ export const DOJO: RoomMap = {
       box: [18, 192, 282, 288],
       depth: 0,
       known: "drawn",
-      why: "Paper doors: ink soaks in as a stain; a snail would tear them.",
+      why: "Paper doors: ink soaks in as a stain, and weighs nothing.",
     },
     {
       id: "air-left",
@@ -248,7 +248,7 @@ export const DOJO: RoomMap = {
       box: [482, 192, 574, 434],
       depth: 0,
       known: "drawn",
-      why: "Beside a red lantern: Lumiwick among its own.",
+      why: "Beside a red lantern: room for a twin, too narrow for a lantern with its ribbon.",
     },
     {
       id: "air-right",

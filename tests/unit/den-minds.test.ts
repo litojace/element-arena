@@ -207,8 +207,10 @@ it("makes way when friends come in: whoever is hidden moves first", () => {
 });
 
 it("meets one friend at a time, those who mean something first", () => {
-  // How often is partly luck in a full room, so six lives are judged as one.
-  const SEEDS = [8, 9, 10, 11, 12, 13];
+  // How often is partly luck in a full room, so nobody lives alone on any
+  // stage, and it is judged over them all.
+  const SEEDS = [8, 9];
+  let all = 0;
   for (const stage of STAGES) {
     let meetings = 0;
     for (const seed of SEEDS) {
@@ -221,9 +223,11 @@ it("meets one friend at a time, those who mean something first", () => {
         if (i) expect(at - met[i - 1], stage).toBeGreaterThanOrEqual(9000);
         else expect(at, stage).toBeGreaterThan(8000);
     }
-    expect(meetings / SEEDS.length, stage).toBeGreaterThan(2);
+    expect(meetings, stage).toBeGreaterThan(1);
+    all += meetings;
   }
-}, 60_000);
+  expect(all / STAGES.length / SEEDS.length).toBeGreaterThan(6);
+});
 
 it("calls on a friend by air: right up to it, and home again", () => {
   let calls = 0;

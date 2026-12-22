@@ -235,7 +235,7 @@ export const CABIN: RoomMap = {
       box: [1108, 156, 1260, 298],
       depth: 0,
       known: "drawn",
-      why: "Cold panes with thin bars between the curtains: a snail crawls across the falling snow.",
+      why: "Cold panes with thin bars between the curtains: ink runs over them, before the falling snow.",
     },
     {
       id: "behind-curtain-l",

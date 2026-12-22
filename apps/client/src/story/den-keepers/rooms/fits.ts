@@ -114,9 +114,15 @@ export function restRefusal(
   // On the floor it stands well out from the wall, and in the air it floats
   // out there, in front of what hangs; behind a curtain it is under it.
   if (["floor", "air", "inside"].includes(surface.kind)) return null;
+  // Whoever stands on a top before a window looks out of it.
+  const before = (o: RoomObject) =>
+    surface.kind === "top" && o.offers?.includes("glass");
   // The one in front, where several are.
   const under = [...room.objects]
     .reverse()
-    .find((o) => across(o) && o.id !== surface.on && overlap(lies, o.box));
+    .find(
+      (o) =>
+        across(o) && o.id !== surface.on && !before(o) && overlap(lies, o.box),
+    );
   return under ? `lies across: ${under.name}` : null;
 }

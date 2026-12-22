@@ -181,7 +181,7 @@ export const TREE: RoomMap = {
       box: [356, 226, 504, 374],
       depth: 0,
       known: "drawn",
-      why: "The round pane, its bars thin: a snail crawls across them.",
+      why: "The round pane, its bars thin: ink runs over them.",
     },
     {
       id: "bark",
@@ -190,7 +190,7 @@ export const TREE: RoomMap = {
       box: [1356, 350, 1496, 446],
       depth: 0,
       known: "drawn",
-      why: "The trunk under the owl: bark to crawl up, a little round.",
+      why: "The trunk under the owl: bark, a little round, for ink to run up.",
     },
     {
       id: "wall-mid",

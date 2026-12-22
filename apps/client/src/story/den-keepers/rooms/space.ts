@@ -203,7 +203,7 @@ export const SPACE: RoomMap = {
       free: [[346, 510]],
       depth: 45,
       known: "judged",
-      why: "A flat box as deep as the plant's dome is wide (36) and a little more, free for 160 in the middle, by the Earth: a snail or ink. Its lower half slopes and is all buttons.",
+      why: "A flat box as deep as the plant's dome is wide (36) and a little more, free for 160 in the middle, by the Earth: ink, whole. Its lower half slopes and is all buttons.",
       offers: ["electric", "view"],
     },
     {
@@ -233,7 +233,7 @@ export const SPACE: RoomMap = {
       box: [352, 194, 488, 330],
       depth: 0,
       known: "drawn",
-      why: "Clear round glass, no bars, wide enough for the whole snail: the best window of the eight rooms.",
+      why: "Clear round glass, no bars: the best window of the eight rooms for ink.",
     },
     {
       id: "glass-2",
@@ -250,7 +250,7 @@ export const SPACE: RoomMap = {
       box: [655, 256, 945, 382],
       depth: 0,
       known: "drawn",
-      why: "Bare hull under the winged star: steel holds a snail well.",
+      why: "Bare hull under the winged star.",
     },
     {
       id: "air-mid",
@@ -266,7 +266,7 @@ export const SPACE: RoomMap = {
       box: [975, 160, 1055, 440],
       depth: 0,
       known: "drawn",
-      why: "Free air by the second porthole: room for the lantern.",
+      why: "Free air by the second porthole: room for a twin.",
     },
   ],
 };

@@ -1,9 +1,9 @@
 /**
  * Whether there is a way to a place that the player can see
  * (docs/den-keepers.md, "Reach"). Everyone comes from the floor lane: a
- * walker over the lane and up a low step, the snail and the ink straight up
- * what is over it, a flier through the air. Crossing a trim is fine;
- * crossing a picture, a clock, a curtain or a neighbour is not.
+ * walker over the lane and up a low step, the ink straight up what is over
+ * it, a flier through the air. Crossing a trim is fine; crossing a picture,
+ * a clock, a curtain or a neighbour is not.
  */
 import type { BodyId } from "../who";
 import { BODIES } from "./bodies";

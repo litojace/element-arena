@@ -145,7 +145,7 @@ export const BEACH: RoomMap = {
       ],
       depth: 45,
       known: "judged",
-      why: "As deep as the big shell is wide, on two brackets, and free for 150 in the middle, in the sun: small things only. A snail; ink; no hooves, no pillow, no tub.",
+      why: "As deep as the big shell is wide, on two brackets, and free for 150 in the middle, in the sun: small things only: ink, whole. No hooves, no cloud, no tub.",
       offers: ["warm"],
     },
     {

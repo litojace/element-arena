@@ -10,14 +10,20 @@
 // y -100 to 800.
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
-import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { DENS, DEN_IDS } from "../../packages/shared/src/lobby-dens";
-import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import {
-  refusal,
   heightOf,
+  overlap,
 } from "../../apps/client/src/story/den-keepers/rooms/fits";
+import { reachRefusal } from "../../apps/client/src/story/den-keepers/rooms/reach";
+import {
+  nameOf,
+  type BodyId,
+} from "../../apps/client/src/story/den-keepers/who";
+import { BODIES } from "../../apps/client/src/story/den-keepers/rooms/bodies";
+import { placed } from "./planned";
+import { ROOM_PLANS } from "./room-plans";
 import type {
   Box,
   RoomMap,
@@ -107,11 +113,40 @@ class Labels {
   draw = () => this.markup;
 }
 
+const BODY_IDS = Object.keys(BODIES) as BodyId[];
+/** Who lives in this room: an outline as large as each, home solid, visits dashed. */
+function plannedArt(den: (typeof DEN_IDS)[number], labels: Labels) {
+  const plan = ROOM_PLANS[den];
+  if (!plan) return "";
+  const homes: [BodyId, Box][] = [];
+  return BODY_IDS.flatMap((id) => {
+    const { home, visits = [] } = plan[id];
+    return [home, ...visits].map((spot, i) => {
+      const box = placed(id, ROOMS[den], spot);
+      if (!i) {
+        const met = homes.find(([, b]) => overlap(b, box));
+        if (met)
+          throw new Error(`${den}: ${nameOf(id)} is in ${nameOf(met[0])}`);
+        homes.push([id, box]);
+      }
+      labels.put(
+        i ? `${nameOf(id)} visits` : nameOf(id),
+        [
+          [box[0] + 3, box[1] + 3],
+          [box[0] + 3, box[3] - 20],
+        ],
+        i ? "#fff" : "#ffe14d",
+        "#111",
+        13,
+      );
+      return `<rect x="${box[0]}" y="${box[1]}" width="${box[2] - box[0]}" height="${box[3] - box[1]}" rx="22" fill="#fff" fill-opacity="${i ? 0.12 : 0.34}" stroke="${i ? "#fff" : "#ffe14d"}" stroke-width="3" ${i ? 'stroke-dasharray="7 5"' : ""}/>`;
+    });
+  }).join("");
+}
+
 const letter = (i: number) => String.fromCharCode(65 + i);
 const names = (room: RoomMap, s: Surface) =>
-  DEN_KEEPER_IDS.filter((id) => refusal(id, room, s) === null).map(
-    (id) => RAID_BOSSES[id].name,
-  );
+  BODY_IDS.filter((id) => reachRefusal(id, room, s) === null).map(nameOf);
 
 function surfaceArt(room: RoomMap, s: Surface, i: number, labels: Labels) {
   const c = KIND[s.kind],
@@ -156,6 +191,7 @@ function surfaceArt(room: RoomMap, s: Surface, i: number, labels: Labels) {
 function page(den: (typeof DEN_IDS)[number]) {
   const room = ROOMS[den],
     labels = new Labels(),
+    planned = plannedArt(den, labels),
     picture = readFileSync(`${pictures}/${den}.png`).toString("base64");
   const surfaces = room.surfaces
     .map((s, i) => surfaceArt(room, s, i, labels))
@@ -188,13 +224,23 @@ function page(den: (typeof DEN_IDS)[number]) {
   const rows = room.surfaces
     .map((s, i) => {
       const who = names(room, s);
-      const refused = DEN_KEEPER_IDS.map(
-        (id) => [id, refusal(id, room, s)] as const,
+      const refused = BODY_IDS.map(
+        (id) => [id, reachRefusal(id, room, s)] as const,
       ).filter(([, why]) => why && !why.startsWith("not by nature"));
       const up = s.kind === "top" ? `, ${heightOf(room, s)} up` : "";
-      return `<li><b style="background:${KIND[s.kind]}">${letter(i)}</b><p><strong>${s.kind}${s.depth ? `, ${s.depth} deep (${s.known})` : ""}${up}</strong> ${s.why} <em>${who.length ? `Fits: ${who.join(", ")}.` : "Nobody."}</em>${refused.length ? ` <small>${refused.map(([id, why]) => `${RAID_BOSSES[id].name}: ${why}`).join(". ")}.</small>` : ""}</p></li>`;
+      return `<li><b style="background:${KIND[s.kind]}">${letter(i)}</b><p><strong>${s.kind}${s.depth ? `, ${s.depth} deep (${s.known})` : ""}${up}</strong> ${s.why} <em>${who.length ? `Fits: ${who.join(", ")}.` : "Nobody."}</em>${refused.length ? ` <small>${refused.map(([id, why]) => `${nameOf(id)}: ${why}`).join(". ")}.</small>` : ""}</p></li>`;
     })
     .join("");
+  const plan = ROOM_PLANS[den];
+  const lives = plan
+    ? BODY_IDS.map((id) => {
+        const { home, visits = [], does } = plan[id];
+        const at = [home, ...visits]
+          .map(([on]) => letter(room.surfaces.findIndex((s) => s.id === on)))
+          .join(", ");
+        return `<li><p><strong>${nameOf(id)} (${at})</strong> ${does}</p></li>`;
+      }).join("")
+    : "";
   const red = room.objects
     .filter((o) => o.not)
     .map((o) => `<span><i>${o.name}</i> ${o.not}</span>`)
@@ -202,10 +248,10 @@ function page(den: (typeof DEN_IDS)[number]) {
   const key = Object.entries(KIND)
     .map(([k, c]) => `<b style="background:${c}">${k}</b>`)
     .join("");
-  return `<style>*{box-sizing:border-box;margin:0}body{width:${W}px;background:#17161c;color:#eee;font:15px/1.35 "DejaVu Sans",sans-serif}h1{font-size:24px;padding:10px 14px;display:flex;gap:10px;align-items:center}h1 b{font-size:14px;color:#111;padding:2px 9px;border-radius:4px}h1 b.no{background:${RED};color:#fff}svg{display:block}ul{columns:2;column-gap:26px;padding:14px;list-style:none}li{break-inside:avoid;display:flex;gap:10px;padding:5px 0}li b{flex:none;width:26px;height:26px;border-radius:4px;color:#111;display:grid;place-items:center}em{font-style:normal;color:#ffe08a;font-weight:700}small{color:#a9a6b5;font-size:13px}.red{padding:4px 14px 18px;font-size:13px;color:#ffb9bf}.red span{margin-right:16px;display:inline-block}.red i{font-style:normal;font-weight:700;color:#fff;background:${RED};padding:0 5px;border-radius:3px}</style>
+  return `<style>*{box-sizing:border-box;margin:0}body{width:${W}px;background:#17161c;color:#eee;font:15px/1.35 "DejaVu Sans",sans-serif}h1{font-size:24px;padding:10px 14px;display:flex;gap:10px;align-items:center}h2{font-size:17px;padding:12px 14px 0;color:#ffe08a}h1 b{font-size:14px;color:#111;padding:2px 9px;border-radius:4px}h1 b.no{background:${RED};color:#fff}svg{display:block}ul{columns:2;column-gap:26px;padding:14px;list-style:none}li{break-inside:avoid;display:flex;gap:10px;padding:5px 0}li b{flex:none;width:26px;height:26px;border-radius:4px;color:#111;display:grid;place-items:center}em{font-style:normal;color:#ffe08a;font-weight:700}small{color:#a9a6b5;font-size:13px}.red{padding:4px 14px 18px;font-size:13px;color:#ffb9bf}.red span{margin-right:16px;display:inline-block}.red i{font-style:normal;font-weight:700;color:#fff;background:${RED};padding:0 5px;border-radius:3px}</style>
 <h1>${DENS[den].name}: the room map ${key}<b class="no">not a surface</b></h1>
-<svg width="${W}" height="${H}" viewBox="${X0} ${Y0} ${W} ${H}" font-family="DejaVu Sans" font-weight="700"><defs><pattern id="no" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="${RED}" stroke-width="3" stroke-opacity=".55"/></pattern></defs><image href="data:image/png;base64,${picture}" x="-200" y="-100" width="2000" height="900"/>${objects}${surfaces}${views}${labels.draw()}</svg>
-<ul>${rows}</ul><div class="red">${red}</div>`;
+<svg width="${W}" height="${H}" viewBox="${X0} ${Y0} ${W} ${H}" font-family="DejaVu Sans" font-weight="700"><defs><pattern id="no" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="${RED}" stroke-width="3" stroke-opacity=".55"/></pattern></defs><image href="data:image/png;base64,${picture}" x="-200" y="-100" width="2000" height="900"/>${objects}${surfaces}${planned}${views}${labels.draw()}</svg>
+${lives ? `<h2>Who lives where, and what each does there</h2><ul>${lives}</ul>` : ""}<h2>Every surface: what it is, how deep and how high (den units; Cragmuff is 108 wide)</h2><ul>${rows}</ul><h2>Nobody rests on these</h2><div class="red">${red}</div>`;
 }
 
 const browser = await chromium.launch(

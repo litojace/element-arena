@@ -229,7 +229,7 @@ export const LOCKER: RoomMap = {
       box: [516, 150, 868, 440],
       depth: 0,
       known: "drawn",
-      why: "Flat metal doors: a snail crawls over them, round the handles; ink runs down them.",
+      why: "Flat metal doors: ink runs over them, round the handles.",
     },
     {
       id: "air-right",

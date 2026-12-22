@@ -1,7 +1,10 @@
 // The dens' room maps (docs/den-keepers.md, "The room map"): the maps agree
 // with themselves, and nobody rests on a line in the picture.
 import { describe, expect, it } from "vitest";
-import { DEN_IDS } from "../../packages/shared/src/lobby-dens";
+import { DEN_IDS, type DenId } from "../../packages/shared/src/lobby-dens";
+import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
+import { placed } from "../../scripts/keeper-paint/planned";
+import { ROOM_PLANS } from "../../scripts/keeper-paint/room-plans";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import {
   floorDepth,
@@ -134,4 +137,34 @@ describe("nobody rests on a line in the picture", () => {
       refusal("gloomshade", ROOMS.club, surface(ROOMS.club, "shelf-top")),
     ).toMatch(/no free place/);
   });
+  it("lets someone on a top sit before a window, not before a picture", () => {
+    const top = surface(ROOMS.space, "console-top");
+    expect(restRefusal("gloomshade", ROOMS.space, top, 428, 384)).toBeNull();
+    const board: RoomMap = {
+      ...ROOMS.space,
+      objects: ROOMS.space.objects.map((o) =>
+        o.id === "window-1" ? { ...o, name: "Picture", offers: [] } : o,
+      ),
+    };
+    expect(restRefusal("gloomshade", board, top, 428, 384)).toBe(
+      "lies across: Picture",
+    );
+  });
+});
+
+describe("the plan for the rooms to come", () => {
+  it.each(Object.entries(ROOM_PLANS))(
+    "%s: holds each of the eight, no two in one place",
+    (den, plan) => {
+      const room = ROOMS[den as DenId];
+      const homes = Object.entries(plan).map(([id, { home, visits = [] }]) => {
+        for (const spot of visits) placed(id as BodyId, room, spot);
+        return [id, placed(id as BodyId, room, home)] as const;
+      });
+      expect(homes).toHaveLength(8);
+      for (const [i, [a, box]] of homes.entries())
+        for (const [b, other] of homes.slice(i + 1))
+          expect(overlap(box, other), `${a} is in ${b}`).toBe(false);
+    },
+  );
 });
