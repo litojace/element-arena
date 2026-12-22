@@ -351,8 +351,8 @@ loses a second or two, not the mood. Whoever read the comic goes straight in.
 - **One thing this needs from chapter 1:** a player who skipped the season's
   first comic never heard the line this pays off. Chapter 1's T1 should open
   the same way: Wombolder, before the bell, "You're new. New ones get a
-  tussle. It's manners.", the same key. It is not in chapter 1 today; it is
-  for LEAD to pass on.
+  tussle. It's manners.", the same key. It is not in chapter 1 today; LEAD gave it to
+  chapter 1's comic session on 22 Dec, and R11 to the kit.
 
 ### The first seconds of "Shh": it backs away from you
 
@@ -1124,8 +1124,10 @@ which others who finished see too.
 blow is the one the story asks you not to throw.
 
 **The high DO, and what it does with the other seven.** Each Keeper's note
-comes with its chapter; this one closes the scale. Proposed to LEAD and the
-note session, not decided:
+comes with its chapter; this one closes the scale. LEAD took all three on
+22 Dec as a **second step**, after the first version of the notes and the
+dens; none may hold up a chapter. The first two are the notes session's, the
+third the dens' session's:
 
 - **The whole octave.** Sound all eight in order, DO to DO, by the Plaza's
   fountain, and the jets leap one after another in their colors. Only a
