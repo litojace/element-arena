@@ -1,5 +1,6 @@
 import { hatOn, onWrapBand, wrapBandLine, wrapBandPath, type HatOptions } from "./head-fit";
 import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./modern-designs";
+import { antennaLanterns } from "./antenna-hang";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
 import { legendDetails, lanternSpot, malletHead, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
@@ -206,8 +207,6 @@ const DETAILS: Details = {
   // Hội An lantern maker: a gold khăn vấn wound round the head, and silk
   // lanterns with curved bamboo ribs, gold caps and red tassels.
   lumoth(k) {
-    const xs = k.side ? [k.hx + k.side * 22] : [k.hx - 42, k.hx + 42],
-      ly = k.ht - 2;
     // The khăn vấn: a wound silk turban, each turn of it shown.
     const y = k.ht + 6,
       w = k.side ? 41 : 47,
@@ -216,7 +215,7 @@ const DETAILS: Details = {
       const [tx, ty] = onBand(k, y, w, h, u);
       return k.path(`M${f(tx - 4)} ${f(ty - h / 2 + 0.6)}Q${f(tx + 1)} ${f(ty - 1)} ${f(tx + 3)} ${f(ty + h / 2 - 0.6)}`, "none", "#a8761a", 1.1);
     }).join("");
-    const lanterns = xs.map((x) => {
+    const lanterns = antennaLanterns(k).map(([x, ly]) => {
       const ribs = [-3.2, 0, 3.2].map((dx) => `M${x + dx * 0.6} ${ly - 6}Q${x + dx * 1.5} ${ly} ${x + dx * 0.6} ${ly + 6}`).join("");
       return k.line(ribs, "#7a2a14", 0.5) + k.rect(x - 3.6, ly - 8.4, 7.2, 2.4, 0.8, GOLD, GOLD_DARK, 0.4) + k.line(`M${x - 2} ${ly - 8.4}Q${x} ${ly - 12} ${x + 2} ${ly - 8.4}`, GOLD, 0.7) +
         tassel(k, x, ly + 7.6, 9, "#c8202e");

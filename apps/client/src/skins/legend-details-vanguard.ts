@@ -8,7 +8,7 @@ import {
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
-import { riptideVisor, VANGUARD_LOOK } from "./modern-vanguard";
+import { riptideVisor, staffLampSpot, VANGUARD_LOOK } from "./modern-vanguard";
 import { bandFront, skullTop, wrapBandLine } from "./head-fit";
 
 /**
@@ -429,9 +429,7 @@ const DETAILS: Details = {
       k.rect(x - 2, y + 30, 4, 2.4, 0.8, GOLD, GOLD_D, 0.5) +
       k.path(`M${x} ${y + 64}l-2.4 2.6l2.4 3.4l2.4 -3.4Z`, GOLD, GOLD_D, 0.5);
     // On the lamp's own layer: from behind the nearest (`scarf`).
-    if (k.back) k.put("scarf", lamp(k.C - 66, k.T - 24));
-    else if (k.side) k.put("flame", lamp(k.C - k.side * 58, k.T - 28));
-    else k.put("flame", lamp(k.C + 66, k.T - 24));
+    k.put(k.back ? "scarf" : "flame", lamp(...staffLampSpot(k)));
   },
   // Night Cartographer: the star map gets gilt corner brackets, a faint
   // grid and a compass point, and a brass projector at the hip casting it

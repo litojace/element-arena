@@ -1,8 +1,9 @@
 import { mixHex } from "../../champion-markings";
 import { alongSpine, definitions, dot, group, line, mirrored } from "../kit";
+import { FAR, NEAR, STEM, turned } from "../lumoth-antennae";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, collar, furOf, headOf } from "./base";
-import { star, type Spine } from "./materials";
+import { star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
@@ -24,16 +25,6 @@ const tonesOf = (p: Redesign["palette"]) => ({
 });
 
 // ------------------------------------------------------------------- Antennae
-/**
- * The stem: up from the crown, then over and outward. Its third number is
- * how long the comb's teeth are there.
- */
-const STEM: Spine = [
-  [113, 61, 9],
-  [116, 42, 11],
-  [130, 27, 8],
-  [153, 21, 2.5],
-];
 /** Pairs of teeth that lean toward the tip. */
 const COMB = alongSpine(STEM, 6, [0.18, 0.8])
   .flatMap(({ x, y, dx, dy, half }) =>
@@ -226,14 +217,7 @@ export const lumothPolished: Redesign = {
         // Rooted under its fluff and its head.
         earFar: k.tucked(
           side
-            ? group(
-                antenna(k, t, "f"),
-                "translate(-13 10) scale(.86) rotate(-13 112 62)",
-              ) +
-                group(
-                  antenna(k, t, "n"),
-                  "translate(14 9) scale(.86) rotate(6 112 62)",
-                )
+            ? turned(antenna(k, t, "f"), FAR) + turned(antenna(k, t, "n"), NEAR)
             : antenna(k, t, "r") + mirrored(antenna(k, t, "l")),
           { bottom: 58 },
         ),

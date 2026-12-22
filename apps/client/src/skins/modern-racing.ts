@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { strapEnd, tiedRound } from "./head-stretch";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
 /**
@@ -137,9 +138,12 @@ function design(id: CharacterId): Design {
         // Aviator goggles pushed up on a padded band, above the eyes.
         const span = k.side ? 0 : 19;
         const lens = (gx: number) => k.circle(gx, y - 4, 10, "#c8b080") + k.circle(gx, y - 4, 7.4, "#3a6a8a", k.ink, 0.6) + k.lume("twinkle", k.line(`M${gx - 3} ${y - 6}L${gx - 1} ${y - 8}`, "#ffffff", 1.4), 0, "#ffffff");
-        const strap = k.back
-          ? k.line(`M${x - 44} ${y + 2}Q${x} ${y + 8} ${x + 44} ${y + 2}`, "#5a3a24", 4)
-          : k.line(k.side ? `M${x + k.side * 6} ${y - 4}Q${x - k.side * 14} ${y - 8} ${x - k.side * 30} ${y + 6}` : `M${x - 44} ${y + 2}Q${x} ${y - 10} ${x + 44} ${y + 2}`, "#5a3a24", 4);
+        // Round to the back of the head: in profile from the lens, which stays put.
+        const lensX = x + k.side * 6,
+          behind = strapEnd(k, y + 6, x - k.side * 30);
+        const strap = k.side
+          ? k.line(`M${lensX} ${y - 4}Q${(lensX + behind) / 2 - k.side * 2} ${y - 8} ${behind} ${y + 6}`, "#5a3a24", 4)
+          : tiedRound(k, y + 2, [x - 44, x + 44]).fit(k.line(`M${x - 44} ${y + 2}Q${x} ${y + (k.back ? 8 : -10)} ${x + 44} ${y + 2}`, "#5a3a24", 4));
         k.put("flame", strap + (k.back ? "" : k.side ? lens(x + k.side * 8) : lens(x - span) + lens(x + span) + k.line(`M${x - span + 8} ${y - 4}H${x + span - 8}`, "#c8b080", 2)));
         break;
       }

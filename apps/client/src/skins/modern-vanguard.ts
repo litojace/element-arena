@@ -50,6 +50,12 @@ const STAR = "#fff6c8";
 const cx = (k: Kit) => k.C + k.side * 3;
 /** Which way the profile faces: +1 right, -1 left (1 from the front and back). */
 const dir = (k: Kit) => k.side || 1;
+/** Where Lumoth's staff lamp hangs: clear behind the head in profile. */
+export function staffLampSpot(k: Kit): [number, number] {
+  if (!k.side) return [k.C + (k.back ? -66 : 66), k.T - 24];
+  const y = k.T - 28;
+  return [pastNewHead(k, k.C - k.side * 58, y, -k.side, 8), y];
+}
 /** Tidefin's visor band, tied round its head (its pods sit at the ends). */
 export function riptideVisor(k: Kit) {
   const [back, front] = k.side ? [27, 31] : [36, 36];
@@ -742,9 +748,7 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     // behind; behind the shoulder in profile.
     // Held out clear of the head, so the lamp never covers an eye.
     // From behind it is the nearest piece (`scarf`), over the wings there.
-    if (k.back) k.put("scarf", lamp(k.C - 66, k.T - 24));
-    else if (k.side) k.put("flame", lamp(k.C - k.side * 58, k.T - 28));
-    else k.put("flame", lamp(k.C + 66, k.T - 24));
+    k.put(k.back ? "scarf" : "flame", lamp(...staffLampSpot(k)));
   },
   // Night Cartographer: a shield plate with a star compass, and a holo star
   // map floating at its right hip whose stars twinkle.

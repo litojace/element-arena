@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { antennaRoots } from "./antenna-hang";
 import { tiedRound } from "./head-stretch";
 import {
   DESIGNS,
@@ -568,12 +569,11 @@ export const HAN: Record<CharacterId, Design> = {
         RED,
         0.8,
       );
-    const y = k.ht - 4;
     k.put(
       "flame",
-      k.side
-        ? lantern(hx(k) + k.side * 6, y, 0)
-        : lantern(hx(k) - 22, y, 0) + lantern(hx(k) + 22, y, 1),
+      antennaRoots(k, k.ht - 4)
+        .map(([x, y], i) => lantern(x, y, i))
+        .join(""),
     );
   },
   // Seonbi, the Joseon scholar: a jade dopo robe tied with a blue cord, a

@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
+import { haloHeight } from "./halo-height";
 import type { Palette } from "./skin-art";
 
 export type RareCollection = "wayfarer" | "moonlit-tea" | "astral-court";
@@ -294,7 +295,7 @@ export function rareFashion(
           (back ? "" : circle(side ? C + side * 5 : C, mY + 3, 2.6, "#7fb6ff", gold, 1)),
       );
       // A circlet of stars floats over the head, tilted toward the viewer.
-      const cy = Math.max(10, head.top - 9),
+      const cy = haloHeight(id, Math.max(10, head.top - 9)),
         rx = side ? 12 : 17,
         ry = 4.5;
       put(

@@ -1,3 +1,4 @@
+import { antennaRoots } from "./antenna-hang";
 import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
@@ -501,12 +502,11 @@ export const HUA: Record<CharacterId, Design> = {
           ),
       );
     }
-    const y = k.ht - 2;
     k.put(
       "flame",
-      k.side
-        ? lantern(k, hx(k) + k.side * 6, y, 5.4, 0)
-        : lantern(k, hx(k) - 22, y, 5.4, 0) + lantern(k, hx(k) + 22, y, 5.4, 1),
+      antennaRoots(k, k.ht - 2)
+        .map(([x, y], i) => lantern(k, x, y, 5.4, i))
+        .join(""),
     );
   },
   // Jingju, a Peking opera heroine: a crimson robe with long white water

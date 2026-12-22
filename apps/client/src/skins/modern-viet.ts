@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { antennaLanterns } from "./antenna-hang";
 import {
   DESIGNS,
   aoDaiBack,
@@ -270,15 +271,12 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
       );
     }
     // The lanterns hang at the tips of the feathery antennae.
-    {
-      const xs = k.side ? [k.hx + k.side * 22] : [k.hx - 42, k.hx + 42];
-      k.put(
-        "flame",
-        xs
-          .map((x, i) => lantern(x, k.ht - 2, i ? "#e8322a" : "#ff8a3a", i))
-          .join(""),
-      );
-    }
+    k.put(
+      "flame",
+      antennaLanterns(k)
+        .map(([x, y], i) => lantern(x, y, i ? "#e8322a" : "#ff8a3a", i))
+        .join(""),
+    );
   },
   // Đèn kéo quân: an áo the of dark gauze with gold trim and a hexagonal
   // revolving lantern at the chest, its paper figures lit one after another.

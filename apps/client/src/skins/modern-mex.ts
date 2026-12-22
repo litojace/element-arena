@@ -1,4 +1,5 @@
 import { putInPaw } from "./arm-seat";
+import { pastNewHead } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -502,7 +503,7 @@ export const MEX: Record<CharacterId, Design> = {
       k.put(
         "wings",
         (k.side
-          ? [[k.C - k.side * 30, k.T - 4]]
+          ? [[pastNewHead(k, k.C - k.side * 30, k.T - 4, -k.side, 8), k.T - 4]]
           : [
               [k.L - 24, k.T - 2],
               [k.R + 24, k.T - 2],

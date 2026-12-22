@@ -17,15 +17,23 @@ import {
   creatureLayers,
   creatureSvgRenderer,
 } from "../../apps/client/src/creature-design";
+import {
+  antennaLanterns,
+  antennaRoots,
+} from "../../apps/client/src/skins/antenna-hang";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
+import { haloHeight } from "../../apps/client/src/skins/halo-height";
 import { headOutline, headSpan } from "../../apps/client/src/skins/head-fit";
 import { epicBackCut } from "../../apps/client/src/skins/epic-coat";
 import {
   napeDrop,
+  pastNewHead,
+  strapEnd,
   stretchedToHead,
   tiedRound,
 } from "../../apps/client/src/skins/head-stretch";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
+import type { Kit } from "../../apps/client/src/skins/modern-designs";
 import { malletHead } from "../../apps/client/src/skins/legend-details";
 
 /** The skins that hand Pyranda something in place of its chestnut. */
@@ -91,6 +99,48 @@ describe("skins on a redesigned champion", () => {
     const tied = tiedRound(kit, 60, ends);
     expect(tied.at(ends[0])).toBeCloseTo(left + 1, 0);
     expect(tied.at(ends[1])).toBeCloseTo(right - 1, 0);
+  });
+
+  it("end a strap and hang a slung piece behind the new skull in profile, and leave today's", () => {
+    const kit = { id: "lumoth" as const, side: -1, back: false };
+    expect(strapEnd(kit, 60, 120)).toBe(120);
+    expect(pastNewHead(kit, 120, 90, 1, 8)).toBe(120);
+    polish("lumoth");
+    const back = (y: number) => headSpan(kit, y)[1];
+    // The strap is on a head layer, which profiles widen about x = 100.
+    expect(100 + (strapEnd(kit, 60, 120) - 100) * 1.08).toBeCloseTo(
+      back(60) - 1,
+      0,
+    );
+    expect(pastNewHead(kit, 120, 90, 1, 8)).toBe(back(90) + 8);
+  });
+
+  it("hang lanterns from the new antennae, alike on both sides", () => {
+    const kit = { ...FRONT, id: "lumoth", hx: 100, ht: 45 } as Kit;
+    expect(antennaLanterns(kit)).toEqual([
+      [58, 43],
+      [142, 43],
+    ]);
+    expect(antennaRoots(kit, 41)).toEqual([
+      [78, 41],
+      [122, 41],
+    ]);
+    polish("lumoth");
+    for (const spots of [antennaLanterns(kit), antennaRoots(kit, 41)]) {
+      const [[left, y], [right, sameY]] = spots;
+      expect(left + right).toBeCloseTo(200, 5);
+      expect(y).toBe(sameY);
+    }
+    const [[facingLeft]] = antennaLanterns({ ...kit, side: -1 } as Kit),
+      [[facingRight]] = antennaLanterns({ ...kit, side: 1 } as Kit);
+    expect(facingLeft).toBeGreaterThan(100);
+    expect(facingLeft + facingRight).toBeCloseTo(200, 5);
+  });
+
+  it("float a halo clear above Lumoth's new fluff", () => {
+    expect(haloHeight("lumoth", 36)).toBe(36);
+    polish("lumoth");
+    expect(haloHeight("lumoth", 36)).toBeLessThan(22 - 8);
   });
 
   it("move a nape collar down with a head that hangs lower, never up", () => {

@@ -99,3 +99,17 @@ export const pastNewHead = (
   s: number,
   reach: number,
 ) => (redesignOf(k.id) ? clearOfHead(k, x, y, s, reach) : x);
+
+/**
+ * In profile, where a strap that starts at the face ends: at the back of a
+ * redesigned skull, or at `x` as today.
+ */
+export const strapEnd = (
+  k: Pick<Kit, "id" | "side" | "back">,
+  y: number,
+  x: number,
+) => {
+  if (!redesignOf(k.id) || !k.side) return x;
+  const [left, right] = headSpan(k, y);
+  return +layerX(k, k.side < 0 ? right - EDGE : left + EDGE).toFixed(1);
+};
