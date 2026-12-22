@@ -1,10 +1,12 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-es";
+import c7 from "./c7-es";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...c7,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",
