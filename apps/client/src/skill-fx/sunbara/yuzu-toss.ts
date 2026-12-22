@@ -75,7 +75,7 @@ function bursts(
   fx.shake(110, 0.003);
   shot(BURSTS, (k) => {
     const out = fx.reduced ? 1 : ease(smoothstep(0, 0.35, k)),
-      left = 1 - smoothstep(0.5, 1, k),
+      left = smoothstep(0, 0.05, k) * (1 - smoothstep(0.5, 1, k)),
       floor = splash.map((p) => ({ x: x + p.x * out, y: y + p.y * out }));
     fx.essential(() => {
       fx.ground

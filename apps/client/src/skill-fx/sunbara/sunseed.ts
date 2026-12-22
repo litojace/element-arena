@@ -117,7 +117,7 @@ function splits(
     tones = sunTones(color),
     lean = ((x + y) % 5) * 0.12 - 0.24;
   shot(SPLITS, (k) => {
-    const left = 1 - smoothstep(0.6, 1, k);
+    const left = smoothstep(0, 0.05, k) * (1 - smoothstep(0.6, 1, k));
     fx.glow(x, y, 30, tones.gold, 0.8 * fadeInOut(k, 0.08, 0.6));
     littleFlower(
       fx.solid,

@@ -135,7 +135,7 @@ function breaks(
         shows * (1 - smoothstep(fx.reduced ? 0.6 : 0.9, 1, k)),
       );
     });
-    fx.glow(from.x, from.y - 14, 76, tones.gold, 0.45 * up * floorLeft);
+    fx.glow(from.x, from.y - 14, 76, tones.gold, 0.45 * up * floorLeft, true);
   });
 }
 
