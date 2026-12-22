@@ -16,6 +16,7 @@ import { sheetReady } from "./pictures";
 import { placeMarkup } from "./place";
 import { murmurs, type KeeperVoice } from "./sounds";
 import { speechBubble } from "./speech";
+import { stirring } from "./stirs";
 import { placeOf, stageShape } from "./spots";
 import type { StageShape } from "./spots/types";
 
@@ -74,6 +75,7 @@ export function mountKeepers(
   const present = () => Array.from(room.querySelectorAll<HTMLElement>(".dk"));
   const stops = [
     liveliness(present, () => still() || unseen()),
+    stirring(present, () => still() || unseen()),
     murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
   ];
 

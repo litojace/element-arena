@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { partyStateSchema } from "../../packages/shared/src/accounts";
 import {
   DEN_KEEPER_IDS,
@@ -15,6 +15,10 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { HABITS } from "../../apps/client/src/story/den-keepers/habits";
 import { SHEETS } from "../../apps/client/src/story/den-keepers/painted/sheets";
 import { bubbleSpot } from "../../apps/client/src/story/den-keepers/bubble-spot";
+import {
+  STIR_AT_ONCE,
+  stirring,
+} from "../../apps/client/src/story/den-keepers/stirs";
 import {
   HIT,
   middleOf,
@@ -192,6 +196,46 @@ describe("where they live", () => {
           }
     },
   );
+});
+
+describe("who stirs", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("is two at a time, each in its turn, and none while resting", async () => {
+    vi.useFakeTimers();
+    const now = new Set<string>(),
+      had = new Set<string>();
+    let most = 0,
+      resting = false;
+    const den = DEN_KEEPER_IDS.map((id) => ({
+      classList: {
+        contains: () => now.has(id),
+        remove: () => now.delete(id),
+        add: () => {
+          now.add(id);
+          had.add(id);
+          most = Math.max(most, now.size);
+        },
+      },
+      // A turn: 5 s of its loops.
+      getAnimations: () => [
+        { finished: new Promise((done) => setTimeout(done, 5000)) },
+      ],
+    })) as unknown as HTMLElement[];
+    const stop = stirring(
+      () => den,
+      () => resting,
+    );
+    await vi.advanceTimersByTimeAsync(24_000);
+    expect(most).toBe(STIR_AT_ONCE);
+    expect([...had].sort()).toEqual([...DEN_KEEPER_IDS].sort());
+    resting = true;
+    await vi.advanceTimersByTimeAsync(6_000);
+    had.clear();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect([...now, ...had]).toEqual([]);
+    stop();
+  });
 });
 
 describe("a Keeper's line", () => {

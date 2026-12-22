@@ -2,7 +2,7 @@
  * The Keepers' moments (docs/den-keepers.md, "What each one does"): a
  * blink, a habit, the answer to a tap. Each is one short composited
  * animation (transform or opacity) on a few parts. Now and then one Keeper
- * at a time has a moment; the loops they rest in are CSS (den-keepers.css).
+ * at a time has a moment; what they do at rest is stirs.ts.
  */
 import { HABITS, type KeeperAct } from "./habits";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";

@@ -2,8 +2,9 @@
    in apps/client/src/story/den-keepers/layer.ts). Their box covers the
    den's and lies under the party; the plane and its scale are the den's own
    (.den-plane, .den-k in lobby-dens.css), so a spot is a place in the room.
-   Every loop is transform or opacity on one painted part: the compositor
-   runs it. Nothing moves for Reduce motion or Low graphics (.is-still). */
+   Every move is transform or opacity on painted parts: the compositor runs
+   it. Two Keepers at a time have a turn at it (.is-stirring, stirs.ts);
+   none for Reduce motion or Low graphics (.is-still). */
 :root[data-ui="poster"] .lobby-layer .den-keepers {
   position: absolute;
   inset: 0;
@@ -45,14 +46,17 @@
   width: 0;
   height: 0;
 }
-/* The room's light on it: the cabin's firelight, the ship's dusk. The sill
-   is the room's own, drawn again in its own colours. */
+/* The room's light on it: the cabin's firelight, the ship's dusk. Once for
+   the whole figure (one a part cost the Lobby frames), and once for each
+   piece it sits on; the sill is the room's own, in its own colours. */
 :root[data-ui="poster"]
   .den-keepers[data-den="cabin"]
-  .dk-part:not(.dk-piece-cabin-sill) {
+  :is(.dk-group > .dk-turn, .dk-piece:not(.dk-piece-cabin-sill)) {
   filter: brightness(0.94) sepia(0.14) saturate(1.08);
 }
-:root[data-ui="poster"] .den-keepers[data-den="space"] .dk-part {
+:root[data-ui="poster"]
+  .den-keepers[data-den="space"]
+  :is(.dk-group > .dk-turn, .dk-piece) {
   filter: brightness(0.9) saturate(0.94);
 }
 /* On the wall behind it, down and to the right: the dens' sun. */
@@ -81,49 +85,33 @@
   opacity: 0;
 }
 
-:root[data-ui="poster"] .den-keepers .dk-breathe {
-  animation: dk-breathe 3.8s ease-in-out;
+/* A turn: two rounds of each, from rest and back to it. */
+:root[data-ui="poster"] .dk.is-stirring .dk-breathe {
+  animation: dk-breathe 3.8s ease-in-out 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-soak {
-  animation: dk-soak 4.6s ease-in-out;
+:root[data-ui="poster"] .dk.is-stirring .dk-soak {
+  animation: dk-soak 4.6s ease-in-out 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-float {
-  animation: dk-float 3.4s ease-in-out calc(var(--i, 0) * -1.7s);
+:root[data-ui="poster"] .dk.is-stirring .dk-float {
+  animation: dk-float 3.4s ease-in-out calc(var(--i, 0) * 0.5s) 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-sway {
-  animation: dk-sway 3.2s ease-in-out;
+:root[data-ui="poster"] .dk.is-stirring .dk-sway {
+  animation: dk-sway 3.2s ease-in-out 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-glow {
-  animation: dk-glow 3.6s ease-in-out;
+:root[data-ui="poster"] .dk.is-stirring .dk-glow {
+  animation: dk-glow 3.6s ease-in-out 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-twinkle {
-  animation: dk-glow 2.4s ease-in-out;
+:root[data-ui="poster"] .dk.is-stirring .dk-twinkle {
+  animation: dk-glow 2.4s ease-in-out 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-rise {
-  animation: dk-rise 3.6s ease-out;
+:root[data-ui="poster"] .dk.is-stirring .dk-rise {
+  animation: dk-rise 3.6s ease-in-out 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-hang {
-  animation: dk-hang 5.2s ease-in-out;
+:root[data-ui="poster"] .dk.is-stirring .dk-hang {
+  animation: dk-hang 5.2s ease-in-out 2;
 }
-:root[data-ui="poster"] .den-keepers .dk-drift {
+:root[data-ui="poster"] .dk.is-stirring .dk-drift {
   animation: dk-drift 13s ease-in-out;
-}
-/* One rule loops them all: as the den's own pieces, they move for as long
-   as the Lobby shows (lobby-dens.css .den-m; tests/unit/ui-theme.test.ts). */
-:root[data-ui="poster"]
-  .den-keepers
-  :is(
-    .dk-breathe,
-    .dk-soak,
-    .dk-float,
-    .dk-sway,
-    .dk-glow,
-    .dk-twinkle,
-    .dk-rise,
-    .dk-hang,
-    .dk-drift
-  ) {
-  animation-iteration-count: infinite;
 }
 @keyframes dk-in {
   from {
@@ -131,11 +119,10 @@
   }
 }
 @keyframes dk-hang {
-  0%,
-  100% {
+  25% {
     transform: rotate(-1.8deg);
   }
-  50% {
+  75% {
     transform: rotate(1.8deg);
   }
 }
@@ -175,17 +162,15 @@
     opacity: 0.45;
   }
 }
+/* From its place up and away, then a new one grows there. */
 @keyframes dk-rise {
-  0% {
-    opacity: 0;
-    transform: translate(-6px, 10px) scale(0.6);
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
+  50% {
     opacity: 0;
     transform: translate(12px, -14px) scale(1.15);
+  }
+  50.1% {
+    opacity: 0;
+    transform: translate(-6px, 10px) scale(0.6);
   }
 }
 /* Paused while the Lobby is hidden whole, as the den is. */

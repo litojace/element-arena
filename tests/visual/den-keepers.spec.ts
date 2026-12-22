@@ -440,6 +440,36 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
   }
 });
 
+test("PLAY's top edge under the cabin's tub is PLAY's", async ({ browser }) => {
+  const { context, page } = await openAt(
+    browser,
+    SIZES[0],
+    { friends: DEN_KEEPER_IDS, home: DEN_KEEPER_IDS },
+    "en",
+    "cabin",
+  );
+  try {
+    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+    await settle(page);
+    const [play, tub] = await Promise.all(
+      ["#lobby-play", '.dk[data-keeper="tidewyrm"]'].map(
+        async (s) => (await page.locator(s).boundingBox())!,
+      ),
+    );
+    // The part of the edge the tub stands over, a finger's slip inside it.
+    const x = Math.min(tub.x + tub.width / 2, play.x + play.width - 12);
+    const hit = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.id,
+      [x, play.y + 3],
+    );
+    expect(hit).toBe("lobby-play");
+    await page.touchscreen.tap(x, play.y + 3);
+    await expect(page.locator(".dk-line")).toBeHidden();
+  } finally {
+    await context.close();
+  }
+});
+
 test("seven Keepers add no layout and no restyle to the Lobby's frames", async ({
   browser,
 }) => {
