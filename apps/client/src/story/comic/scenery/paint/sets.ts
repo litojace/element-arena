@@ -15,6 +15,7 @@ import { SHALLOWS_SET } from "./shallows";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { GARDENS_SET } from "./gardens";
 import { DOJO_SET } from "./dojo";
+import { LENS_CUSHION_SET } from "./lens-cushion";
 import { MIRROR_GARDEN_SET } from "./mirror-garden";
 import { PROMENADE_SET } from "./promenade";
 import { SHADE_SET } from "./shade";
@@ -41,5 +42,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   DOJO_SET,
   SHADE_SET,
   SUN_ATRIUM_SET,
+  LENS_CUSHION_SET,
   WORN_GLASSES_SET,
 ];

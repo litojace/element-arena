@@ -13,6 +13,9 @@ const YOU: ComicYou = { champion: "halcyra", skin: null };
 
 /** What is drawn: a figure's parts lie in containers. */
 interface Drawn {
+  x: number;
+  y: number;
+  rotation: number;
   texture?: { key: string };
   list?: Drawn[];
 }
@@ -179,3 +182,41 @@ for (const { id } of COMICS)
     );
     expect(moved).toEqual([]);
   });
+
+// Waking the game draws a frame at once, and the browser stamps the frame
+// after it with a moment earlier: a panel's clock ran back as it opened, and
+// Halcyra's head, looking about from before its cheer began, stayed in the
+// panel's corner to the end (22 Dec, before c5-t4).
+test("a frame stamped before the last one leaves every figure whole", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const lost = await page.evaluate(
+    async ({ src, you }) => {
+      const [{ CHAPTER_5_PHOTO }, { ComicStage }] = await Promise.all([
+        import(/* @vite-ignore */ `/@fs${src}chapters/chapter-5-photo.ts`),
+        import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+      ]);
+      const stage = await ComicStage.open(CHAPTER_5_PHOTO, you);
+      const { rigs } = stage as unknown as { rigs?: LiveGame };
+      if (!rigs) throw new Error("ch5.photo: its cast didn't paint");
+      const node = document.createElement("div");
+      node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
+      document.body.append(node);
+      stage.play(CHAPTER_5_PHOTO.pages[0].panels[0], node, false);
+      const { start } = rigs.playing;
+      for (const ms of [10, -60, 20, 40]) rigs.game.step(start + ms, 16);
+      const drawn = [...rigs.scene.children.list];
+      const found: string[] = [];
+      for (const thing of drawn) {
+        drawn.push(...(thing.list ?? []));
+        if (![thing.x, thing.y, thing.rotation].every(Number.isFinite))
+          found.push(thing.texture?.key ?? "a drawing");
+      }
+      stage.close();
+      return found;
+    },
+    { src: SRC, you: YOU },
+  );
+  expect(lost).toEqual([]);
+});
