@@ -203,6 +203,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Inkpurr se escondió entre sus copias hasta perderse. Lo encontramos.",
   "story.sofar.c3.two":
     "Algo se esconde todavía mejor. Y Mystowl sabe más de lo que dice.",
+  // Its stages, in a briefing's first line (story/stage-label.ts).
+  "story.name.c3-t8": "El que tiene sombra",
+  "story.name.c3-s1": "Quien enciende los faroles",
+  "story.name.c3-s2": "Se te quedó",
 };
 
 export default lines;

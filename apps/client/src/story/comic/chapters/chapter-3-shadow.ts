@@ -414,7 +414,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               light: 0.5,
               noShadow: true,
-              spot: { x: 35, bottom: 72, height: 9.5 },
+              spot: { x: 35, bottom: 72, height: 14 },
             },
           ],
           sounds: [

@@ -8,6 +8,14 @@ const lines: Lines<typeof storyC1> = {
   // The opening, before stage 1.
   "story.ch1.title": "大山从不开口求人",
   "story.ch1.opening.place": "岩绒谷。",
+  "story.name.c1-t1": "嗨。",
+  "story.name.c1-t2": "别吵醒大山",
+  "story.name.c1-t3": "石柱间的回响",
+  "story.name.c1-t4": "老手",
+  "story.name.c1-t5": "落石快跑",
+  "story.name.c1-t7": "敲门",
+  "story.name.c1-t8": "大山从不开口求人",
+  "story.name.c1-s2": "不败的屁股",
   "story.ch1.opening.came":
     "你是冲着斗技场来的，那是全谷最大的擂台。连零食都带好了。",
   "story.ch1.opening.blocked": "可是一块大石头堵住了路。而且，石头在打呼噜。",

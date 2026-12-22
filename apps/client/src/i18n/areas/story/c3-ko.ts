@@ -190,6 +190,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Inkpurr는 분신 속에 숨다가 자기를 잃어버렸어요. 우리가 찾아냈어요.",
   "story.sofar.c3.two":
     "더 잘 숨는 무언가가 있어요. 그리고 Mystowl은 뭔가 더 알고 있어요.",
+  // Its stages, in a briefing's first line (story/stage-label.ts).
+  "story.name.c3-t8": "그림자 있는 하나",
+  "story.name.c3-s1": "등불지기",
+  "story.name.c3-s2": "두고 간 것",
 };
 
 export default lines;

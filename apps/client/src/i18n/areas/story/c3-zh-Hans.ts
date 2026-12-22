@@ -167,6 +167,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.sofar.c3.one":
     "Inkpurr躲在自己的分身里，把自己也弄丢了。我们找到了它。",
   "story.sofar.c3.two": "有个东西比它还会躲。而且，Mystowl知道的比说的多。",
+  // Its stages, in a briefing's first line (story/stage-label.ts).
+  "story.name.c3-t8": "有影子的那个",
+  "story.name.c3-s1": "点灯的",
+  "story.name.c3-s2": "落下的影子",
 };
 
 export default lines;

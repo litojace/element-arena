@@ -123,6 +123,7 @@ export const storyC3 = {
   "story.ch3.boat.didYouFind": "…Did you find the gardener?",
   "story.ch3.boat.aGardener":
     "A gardener. Not THE gardener. Very nice cats, though.",
+  "story.ch3.boat.keepLooking": "Then we keep looking. I'll keep the boat.",
   // The cup
   "story.ch3.yawn.thereYouAre": "…Oh. There you are.",
   // The comic's masthead.
@@ -245,4 +246,13 @@ export const storyC3 = {
   "story.line.c3StepsIn": "Inkpurr steps into the light.",
   // T8's card, once its Encore is open (keepers/inkpurr.ts, encoreDamage).
   "story.encore.c3-t8": "Inkpurr hits 60% harder.",
+  // Its stages, in a briefing's first line (story/stage-label.ts).
+  "story.name.c3-t1": "Boo!",
+  "story.name.c3-t2": "Which One Am I?",
+  "story.name.c3-t4": "Hide and Seek",
+  "story.name.c3-t5": "Hush. Teahouse Rules.",
+  "story.name.c3-t7": "Hands at the Gate",
+  "story.name.c3-t8": "The One With the Shadow",
+  "story.name.c3-s1": "The Lamplighter",
+  "story.name.c3-s2": "Left Behind",
 };

@@ -7,6 +7,14 @@ const lines: Lines<typeof storyC1> = {
 
   // The opening, before stage 1.
   "story.ch1.title": "Núi Thì Không Nhờ Ai",
+  "story.name.c1-t1": "Chào.",
+  "story.name.c1-t2": "Đừng Đánh Thức Núi",
+  "story.name.c1-t3": "Echo Giữa Hàng Cột",
+  "story.name.c1-t4": "Tay Lão Luyện",
+  "story.name.c1-t5": "Chạy Đá Lở",
+  "story.name.c1-t7": "Gõ Cửa",
+  "story.name.c1-t8": "Núi Thì Không Nhờ Ai",
+  "story.name.c1-s2": "Cái Mông Bất Bại",
   "story.ch1.opening.place": "Thung Lũng Len Đá.",
   "story.ch1.opening.came":
     "Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Có đem theo đồ ăn vặt.",

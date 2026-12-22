@@ -197,6 +197,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、見つけた。",
   "story.sofar.c3.two":
     "もっとうまく隠れている何かがある。そしてMystowlは、まだ何か知っている。",
+  // Its stages, in a briefing's first line (story/stage-label.ts).
+  "story.name.c3-t8": "影のあるひとり",
+  "story.name.c3-s1": "あかり係",
+  "story.name.c3-s2": "わすれもの",
 };
 
 export default lines;

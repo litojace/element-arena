@@ -165,7 +165,7 @@ export const CHAPTER_3_BOAT: Comic = {
       panels: [
         {
           ...AT_THE_JETTY,
-          ms: 4600,
+          ms: 6000,
           props: [...boat, oar, web],
           actors: [
             shadopus,
@@ -200,6 +200,14 @@ export const CHAPTER_3_BOAT: Comic = {
               right: 9,
               top: 14,
               at: 2100,
+            },
+            {
+              who: "tidefin",
+              line: "story.ch3.boat.keepLooking",
+              left: 18,
+              right: 54,
+              top: 24,
+              at: 4100,
             },
           ],
         },

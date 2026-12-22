@@ -208,6 +208,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Inkpurr trốn giữa đám bản sao tới mức lạc mất chính mình. Giờ đã tìm lại được.",
   "story.sofar.c3.two":
     "Có thứ còn trốn giỏi hơn nữa. Và Mystowl biết nhiều hơn những gì đã nói.",
+  // Its stages, in a briefing's first line (story/stage-label.ts).
+  "story.name.c3-t8": "Đứa Có Cái Bóng",
+  "story.name.c3-s1": "Người Thắp Đèn",
+  "story.name.c3-s2": "Bị Bỏ Quên",
 };
 
 export default lines;

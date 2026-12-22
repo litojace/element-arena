@@ -5,9 +5,6 @@
  */
 import type { Comic } from "../comic-types";
 
-/** When the copy sees them looking. It stays: the words are about it. */
-const NOTICED = 2800;
-
 export const CHAPTER_3_MAZE: Comic = {
   id: "ch3.maze",
   place: { after: "c3-t2" },
@@ -19,7 +16,8 @@ export const CHAPTER_3_MAZE: Comic = {
       id: "smudging",
       panels: [
         {
-          // Panel 5 · close · eye level · 5 s.
+          // Panel 5 · close · eye level · 5 s. It grins on: that is how you
+          // tell a copy.
           backdrop: "gardens-path-close",
           width: 1,
           ms: 5400,
@@ -45,7 +43,6 @@ export const CHAPTER_3_MAZE: Comic = {
               pose: "idle",
               facing: "down",
               mood: "happy",
-              moods: [{ at: NOTICED, mood: "hurt" }],
               spot: { x: 27, bottom: -6, height: 78 },
             },
             {

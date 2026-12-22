@@ -311,7 +311,8 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         range.selectNodeContents(c);
         const a = range.getBoundingClientRect();
         for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
-          if (ms(p, "--go", Infinity) <= ms(c, "--at", 0)) continue;
+          const timed = p.closest<HTMLElement>(".sc-timed") ?? p;
+          if (ms(timed, "--go", Infinity) <= ms(c, "--at", 0)) continue;
           const d = R(p);
           if (
             a.left < d.right + 3 &&
