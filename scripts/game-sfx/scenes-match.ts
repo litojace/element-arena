@@ -1,11 +1,13 @@
 import {
   RULES,
+  rushGoals,
   type ArenaId,
   type Fighter,
 } from "../../packages/shared/src/index";
 import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
 import { Arena } from "../../apps/server/src/simulation";
 import { createSpireArena } from "../../apps/server/src/spire";
+import { BossStage } from "./boss-stage";
 import { Stage, add, put, type Point } from "./stage";
 
 /** What a match says besides its blows: pick-ups, rounds, a Spire climb. */
@@ -89,6 +91,73 @@ function rounds() {
   live();
   round("round-lost", "You lose the round", me, rival);
   return made();
+}
+/** Both of you fall at once: nobody's round. */
+function drawn() {
+  const { stage, me, rival, made } = duel();
+  put(me, { x: 500, y: 450 });
+  put(rival, { x: 760, y: 450 });
+  stage.scene("round-drawn", "Nobody wins: a drawn round", () => {
+    for (const [by, at] of [
+      [me, rival],
+      [rival, me],
+    ])
+      stage.presses.set(by, { basic: true, aim: at });
+    stage.wait(0.2);
+    // Whichever shot is quicker, they land together.
+    me.hp = rival.hp = 0;
+    stage.wait(1.1);
+  });
+  return made();
+}
+/** Orb Rush: a gem comes, you take it, you bank it. */
+function rush() {
+  const { stage, arena, me, made } = duel();
+  arena.mutators.add("rush");
+  arena.nextGem = Infinity;
+  const random = arena.random;
+  stage.scene("gems", "Orb Rush: a gem comes, you take it, you bank it", () => {
+    // In the open, up and right of you.
+    const spot = [0.42, 0.2];
+    arena.random = () => spot.shift() ?? 0.5;
+    arena.nextGem = arena.time;
+    stage.wait(0.1);
+    arena.random = random;
+    arena.nextGem = Infinity;
+    stage.wait(0.7);
+    walk(stage, me, arena.gems[0], () => !arena.gems.length);
+    stage.wait(0.3);
+    walk(stage, me, rushGoals("duel")[0], () => !me.gems);
+    stage.wait(0.4);
+  });
+  return made();
+}
+/** A raid's own signals: a teammate's ping, a puzzle's step, the boss furious. */
+function signals() {
+  const stage = new BossStage("emberwing", 3);
+  const { arena, me, mate } = stage;
+  stage.hold();
+  stage.scene("ping", "A teammate pings: stack on me", () => {
+    arena.ping(mate.id, "stack");
+    stage.wait(1);
+  });
+  const { elapsed } = arena.raid;
+  stage.scene("enrage", "Out of patience: the boss grows furious", () => {
+    arena.raid.elapsed = arena.tier().enrageAt;
+    stage.wait(1.4);
+  });
+  arena.raid.elapsed = elapsed;
+  arena.takeoff();
+  stage.wait(2);
+  stage.scene(
+    "step",
+    "A step of the boss's puzzle: you light a brazier",
+    () => {
+      arena.light(0, me);
+      stage.wait(1);
+    },
+  );
+  return stage.made();
 }
 /** Straight to `to` at a walk, until `done`. */
 function walk(stage: Stage, who: Fighter, to: Point, done: () => boolean) {
@@ -200,4 +269,12 @@ function spireFloor(floor: number, ready?: (arena: any) => boolean) {
   return { stage, arena, me };
 }
 
-export const MATCH_SCENES = { pickups, rounds, climb, escorts };
+export const MATCH_SCENES = {
+  pickups,
+  rounds,
+  drawn,
+  rush,
+  signals,
+  climb,
+  escorts,
+};
