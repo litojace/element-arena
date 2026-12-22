@@ -23,6 +23,7 @@ import { epicBackCut } from "../../apps/client/src/skins/epic-coat";
 import {
   napeDrop,
   stretchedToHead,
+  tiedRound,
 } from "../../apps/client/src/skins/head-stretch";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import { malletHead } from "../../apps/client/src/skins/legend-details";
