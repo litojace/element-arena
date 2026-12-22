@@ -12,11 +12,8 @@ import type { InkCircle } from "../animation/ink-circle";
 import { fadeInOut } from "../animation/fade-curves";
 import type { Fx } from "../fx-engine";
 import type { FinishSoundId } from "../sounds/sound-files";
-import {
-  KNOCKOUT_FINISHES,
-  type KnockoutCue,
-  type KnockoutFinish,
-} from "../skins/knockout-fx";
+import type { KnockoutCue, KnockoutFinish } from "../skins/knockout/finish";
+import { KNOCKOUT_FINISHES } from "../skins/knockout-fx";
 
 /** Just behind or in front of a fighter: a tenth of a ground pixel. */
 const HAIR = 1e-5;

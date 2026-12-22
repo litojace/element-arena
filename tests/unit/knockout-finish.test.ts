@@ -22,8 +22,8 @@ import {
   FINISH_RECIPES,
   finishCall,
 } from "../../apps/client/src/sounds/knockout-sounds";
+import { GROUND_REACH } from "../../apps/client/src/skins/knockout/finish";
 import {
-  GROUND_REACH,
   KNOCKOUT_FINISHES,
   knockoutPreview,
 } from "../../apps/client/src/skins/knockout-fx";

@@ -54,7 +54,8 @@ it once you own a finish, and to everyone once Story mode is out
    in `arena_shop_items` and its words in six languages.
 2. Its words in `i18n/areas/story/` and its recordings named `story-finish-*`,
    so the iPhone app leaves them out with the story's while Story mode is off.
-3. Its drawing in `skins/knockout-fx.ts`: a pure function of time, plain
+3. Its drawing, a file of its own in `skins/knockout/` listed in
+   `skins/knockout-fx.ts`: a pure function of time, plain
    Graphics calls only (no texture, no glow sprite), so a fight makes nothing
    and the Wardrobe and the tiles draw the same picture.
 4. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, and a
