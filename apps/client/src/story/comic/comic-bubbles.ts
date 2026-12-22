@@ -173,14 +173,22 @@ function headOf(
   };
 }
 
-/** A bubble's box in its panel's pixels, without its pop-in's scale. */
+/** A length the browser worked out, to its fraction of a pixel. */
+const exactPx = (e: HTMLElement, name: "top" | "height" | "marginTop") =>
+  parseFloat(getComputedStyle(e)[name]) || 0;
+
+/**
+ * A bubble's box in its panel's pixels, without its pop-in's scale. Its top
+ * and height are exact: `offsetTop` and `offsetHeight` round each to a whole
+ * pixel, and three roundings opened a gap between two joined bubbles.
+ */
 function boxOf(bubble: HTMLElement): Box {
   const slot = bubble.parentElement!;
   return {
     left: slot.offsetLeft + bubble.offsetLeft,
-    top: slot.offsetTop + bubble.offsetTop,
+    top: exactPx(slot, "top") + exactPx(bubble, "marginTop"),
     width: bubble.offsetWidth,
-    height: bubble.offsetHeight,
+    height: exactPx(bubble, "height"),
   };
 }
 
@@ -270,7 +278,7 @@ export function fitBubble(bubble: HTMLElement) {
     const top = isStacked(first, boxOf(bubble))
       ? first.top + first.height - BUBBLE_INK
       : first.top;
-    bubble.style.marginTop = `${top - slot.offsetTop}px`;
+    bubble.style.marginTop = `${top - exactPx(slot, "top")}px`;
   } else clearEarlier(bubble, panel);
   aimTail(bubble, head);
 }

@@ -209,10 +209,29 @@
   background: var(--paper);
   color: var(--ink);
 }
-:root[data-ui="poster"] .wm-region:focus-visible,
-:root[data-ui="poster"] .wm-stop:focus-visible {
+:root[data-ui="poster"] .wm-region:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
+}
+/* A stop's focus is a ring round its round marker, not a box round its
+   touch target. */
+:root[data-ui="poster"] .wm-stop:focus-visible {
+  outline: none;
+}
+:root[data-ui="poster"] .wm-stop:focus-visible .wm-dot {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+/* The picked stop's own cream ring is 7 px wide: the gold one goes round it. */
+:root[data-ui="poster"] .wm-stop.is-picked:focus-visible .wm-dot {
+  outline-offset: 7px;
+}
+/* Its stars step down clear of each ring that grows round it. */
+:root[data-ui="poster"] .wm-stop:focus-visible .wm-pips {
+  translate: 0 5px;
+}
+:root[data-ui="poster"] .wm-stop.is-picked .wm-pips {
+  translate: 0 9px;
 }
 
 /* Stars: a gold star (won) or an ink one with a cream edge (not yet). */

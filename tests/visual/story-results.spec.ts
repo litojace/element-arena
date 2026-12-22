@@ -449,7 +449,7 @@ test("all three stars come in one by one and end lit, with the row's glow", asyn
   await openStage(page, SIZES[0]!, "vi", "c1-t2", "ffa");
   await push(page, `s.phase = "finished"; s.winner = "me";`);
   // Nothing is fetched while the stars come in: their sounds were fetched
-  // and decoded at start (sounds/sound-files.ts), their art is the sheet's own.
+  // and decoded behind the stage's loading screen (matchSounds), their art is the sheet's own.
   await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(1);
   // (The page's own icon, which the browser fetches when it is idle, is
   // the tab's, not the reveal's.)

@@ -17,11 +17,17 @@ import type { ComicYou, PreparedComic } from "../comic/comic-screen";
 import { comicCall } from "../comic/comic-sounds";
 import type { Comic } from "../comic/comic-types";
 import { COMIC_CUES } from "../comic/cues";
+import type { SoundId } from "../../sounds/sound-files";
 import type { FloorAudio } from "../floor/floor-drawing";
 import { eighthButton } from "../floor/floor-rules";
 import { HALL_AWAKE_SECONDS } from "./hall-awakes";
 import { openTouchLight, type ScreenPoint } from "./touch-light";
 
+/** What plays round it: the seven held, and the note. */
+export const LAST_NOTE_SOUNDS: readonly SoundId[] = [
+  COMIC_CUES.sevenHeld.recording,
+  COMIC_CUES.eighthNote.recording,
+];
 /** How long the seven take to hand over to the note, which has them too. */
 export const HAND_OVER_SECONDS = 0.6;
 /** How long they take to fall silent when you leave before the press. */

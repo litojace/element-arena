@@ -13,7 +13,14 @@ import type {
   ComicProp,
 } from "./comic-types";
 import type { ComicCue } from "./cues";
-import { cameraOf, finalMood, finalPose } from "./comic-timing";
+import {
+  alphaAt,
+  cameraOf,
+  finalFacing,
+  finalMood,
+  finalPose,
+  wayAt,
+} from "./comic-timing";
 
 export interface Recap {
   /** What happened and what is open, in the narrator's voice. */
@@ -27,22 +34,35 @@ export interface Recap {
 const MS = 3000;
 const CAPTION_AT = 800;
 
-/** A figure as its panel left it: its last pose and face, at its place. */
+/**
+ * A figure as its panel left it: its last pose and face, looking its last
+ * way, where its legs took it. All that it is stays (a field added later
+ * too); what moves it in its panel, and the "You" tag, go.
+ */
 function ended(actor: ComicActor): ComicActor {
-  const { who, at, facing, shell, light, spot, crest, noShadow } = actor;
+  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
+    actor;
+  const { begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
+  const { x, up } = wayAt(actor, Infinity);
+  const { spot } = actor;
   return {
-    who,
-    at,
-    facing,
-    shell,
-    light,
-    spot,
-    noShadow,
+    ...stays,
     pose: finalPose(actor),
     mood: finalMood(actor),
+    facing: finalFacing(actor),
+    spot: { ...spot, x: spot.x + x, bottom: spot.bottom + up },
+    asleep: asleep && true,
     crest: crest && { lean: crest.lean },
+    bears: bears && {},
   };
 }
+
+/** Whether it is still in the panel at its end: it may have left. */
+const stayed = (actor: ComicActor) => alphaAt(actor, Infinity) > 0;
+
+/** Whether a thing is still there at its panel's end: it may have faded. */
+const lasted = (prop: ComicProp) =>
+  !("picture" in prop) || prop.until === undefined;
 
 /** A thing in the panel at rest, with nothing written on it. */
 function atRest(prop: ComicProp): ComicProp {
@@ -62,8 +82,8 @@ function memoryOf(panel: ComicPanel): ComicPanel {
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },
-    props: panel.props?.map(atRest),
-    actors: panel.actors.map(ended),
+    props: panel.props?.filter(lasted).map(atRest),
+    actors: panel.actors.filter(stayed).map(ended),
   };
 }
 

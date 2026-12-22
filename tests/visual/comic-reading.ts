@@ -483,38 +483,55 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
 /**
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
- * fighter, no skin ring). The picture's foot is its lowest painted row.
+ * fighter, no skin ring). The feet are found in the picture's own pixels:
+ * its sparks and the clear room round it reach further than the body.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
+    /** The body on screen: rows and columns with a real run of solid pixels. */
+    const bodyOf = (you: HTMLCanvasElement) => {
+      const { width, height } = you;
+      const px = you.getContext("2d")!.getImageData(0, 0, width, height).data;
+      const rows = new Uint32Array(height),
+        columns = new Uint32Array(width);
+      for (let i = 0; i < width * height; i++)
+        if (px[i * 4 + 3] >= 200) {
+          rows[Math.floor(i / width)]++;
+          columns[i % width]++;
+        }
+      const own = (n: number, _: number, all: Uint32Array) =>
+        n >= Math.max(3, all.length * 0.04);
+      const box = you.getBoundingClientRect();
+      const middle = (columns.findIndex(own) + columns.findLastIndex(own)) / 2;
+      return {
+        foot: box.top + (box.height * (rows.findLastIndex(own) + 1)) / height,
+        middle: box.left + (box.width * (middle + 0.5)) / width,
+      };
+    };
     const out: string[] = [];
     const panels = document.querySelectorAll(
       ".story-comic .sc-page.is-current .sc-panel.is-shown",
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
-      const you = panel.querySelector<HTMLElement>('.sc-actor[data-who="you"]');
+      const you = panel.querySelector<HTMLCanvasElement>(
+        '.sc-actor[data-who="you"]',
+      );
       if (!you) return;
-      const body = you.getBoundingClientRect();
-      // Its lowest solid row: the picture has room and a skin's sparks
-      // round the figure, more than a small one's shadow is high.
-      const { width, height } = you as HTMLCanvasElement;
-      const px = (you as HTMLCanvasElement)
-        .getContext("2d")!
-        .getImageData(0, 0, width, height).data;
-      let last = height - 1;
-      rows: for (; last > 0; last--)
-        for (let x = 0; x < width; x++)
-          if (px[(last * width + x) * 4 + 3] >= 200) break rows;
-      const feet = body.top + (body.height * (last + 1)) / height;
-      if (feet > frame.bottom - 2) return; // feet out of frame
+      const body = bodyOf(you);
+      if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
-      if (!shade) return out.push(`panel ${i}: no shadow under you`);
+      if (!shade) {
+        // A panel with no shadow at all means it: its ground tips.
+        if (panel.querySelector(".sc-shade"))
+          out.push(`panel ${i}: no shadow under you`);
+        return;
+      }
       const s = shade.getBoundingClientRect();
-      const dx = s.x + s.width / 2 - (body.x + body.width / 2);
-      const dy = s.y + s.height / 2 - feet;
+      const dx = s.x + s.width / 2 - body.middle;
+      const dy = s.y + s.height / 2 - body.foot;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
       if (Math.abs(dy) > s.height * 0.25)
@@ -524,10 +541,24 @@ export function shadowProblems(page: Page) {
   });
 }
 
+/**
+ * The same once the live cast is where it stays: `settle` ends the CSS, not
+ * a rig still on its way (a leap onto a jetty), and its shadow goes with it.
+ */
+async function restingShadows(page: Page) {
+  const until = Date.now() + 10_000;
+  let found = await shadowProblems(page);
+  while (found.length && Date.now() < until) {
+    await page.waitForTimeout(250);
+    found = await shadowProblems(page);
+  }
+  return found;
+}
+
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await shadowProblems(page)),
+  ...(await restingShadows(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];
 

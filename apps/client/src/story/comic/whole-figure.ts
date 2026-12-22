@@ -1,5 +1,6 @@
 /**
- * Lets a figure of a playing panel fade, or be cut off, as one picture. A rig is many
+ * Lets a figure of a playing panel fade, or be cut off, as one picture. A
+ * rig is many
  * images one over another: each at half strength shows the ones under it
  * through itself (a leg through a body). So what is drawn between this
  * pair's two marks goes to a sheet of its own first, and the sheet to the
@@ -15,6 +16,17 @@ interface CanvasMark extends Phaser.GameObjects.Extern {
   renderCanvas(renderer: CanvasRenderer): void;
 }
 
+/** Everything drawn on `sheet` so far, black. */
+function blacken(sheet: CanvasRenderingContext2D) {
+  sheet.save();
+  sheet.setTransform(1, 0, 0, 1, 0, 0);
+  sheet.globalAlpha = 1;
+  sheet.globalCompositeOperation = "source-in";
+  sheet.fillStyle = "#000";
+  sheet.fillRect(0, 0, sheet.canvas.width, sheet.canvas.height);
+  sheet.restore();
+}
+
 export class WholeFigure {
   /** How much of the figure shows, 0 to 1. */
   alpha = 1;
@@ -24,8 +36,16 @@ export class WholeFigure {
   private readonly marks: CanvasMark[];
   private panel?: CanvasRenderingContext2D;
 
-  /** For all that is drawn over depth `from` and under `to`. */
-  constructor(scene: Phaser.Scene, from: number, to: number) {
+  /**
+   * For all that is drawn over depth `from` and under `to`. `silhouette`:
+   * only its shape, black (its still: story.css, .is-silhouette).
+   */
+  constructor(
+    scene: Phaser.Scene,
+    from: number,
+    to: number,
+    private readonly silhouette = false,
+  ) {
     const mark = (
       depth: number,
       draw: (renderer: CanvasRenderer) => void,
@@ -42,7 +62,7 @@ export class WholeFigure {
   }
 
   private begin(renderer: CanvasRenderer) {
-    if (this.alpha >= 1 && this.floor === Infinity) return;
+    if (this.alpha >= 1 && this.floor === Infinity && !this.silhouette) return;
     const panel = renderer.currentContext;
     const { width, height } = panel.canvas;
     // (Setting a canvas's size also clears it.)
@@ -61,6 +81,7 @@ export class WholeFigure {
     const { panel } = this;
     if (!panel) return;
     this.panel = undefined;
+    if (this.silhouette) blacken(renderer.currentContext);
     renderer.currentContext = panel;
     panel.save();
     panel.setTransform(1, 0, 0, 1, 0, 0);

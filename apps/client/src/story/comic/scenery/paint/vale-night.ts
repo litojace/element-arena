@@ -29,7 +29,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { crowdLamps, HAND_LAMP_SIZE, paintHandLamp } from "./hand-lamps";
+import { crowdLamps } from "./hand-lamps";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { lit, onLayer, relight, rimLight } from "./shallows-light";
 import { NEAR_SIZE } from "./vale-ground";
@@ -230,7 +230,6 @@ export const VALE_NIGHT_SET = {
       scale: DEN_SCALE,
       paint: moonlit(dugEarth),
     },
-    "hand-lamp": { ...HAND_LAMP_SIZE, paint: paintHandLamp },
     "vale-night-lamps": { w: W, h: H, scale: DEN_SCALE, paint: crowdLamps },
   },
   soft: {

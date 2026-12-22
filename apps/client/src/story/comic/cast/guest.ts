@@ -12,6 +12,8 @@ import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
+import type { Room } from "../still-sheet";
+import type { Carried } from "./carried";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -22,14 +24,16 @@ export interface RigFrame {
   speed: number;
   /** Its face, or undefined for the one its move brings. */
   mood: Mood | undefined;
-  /** Its eyes closed in sleep (Fawnfare). */
-  asleep?: boolean;
   /** How far it has changed into its next look, 0 to 1. */
   changed: number;
   /** How far it leans, degrees (champions). */
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
+  bears?: number;
+  /** Its eyes closed in sleep (champions, pets, Fawnfare). */
+  asleep?: boolean;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
@@ -76,13 +80,29 @@ export type RigMaker = (
 ) => ComicRig;
 
 export interface Guest {
-  /** Its name on its bubbles: a proper name, the same in every language, or
-   *  `{ line }` for one with a title in it. */
+  /**
+   * Its name on its bubbles: a proper name, the same in every language, or
+   * the line it is written by ("Copy": what it is, not what it's called).
+   */
   name: string | { line: MessageKey };
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
+  /**
+   * How far behind the middle of its picture its feet are from the side, as
+   * a share of its shadow's width: a long neck and head reach out ahead.
+   */
+  feetBehind?: number;
+  /**
+   * The room it needs round its feet where a champion's (ROOM) is too small:
+   * a long shadow.
+   */
+  room?: Partial<Room>;
+  /** The painted pictures it always has with it (carried.ts). */
+  pictures?: readonly string[];
+  /** What it carries, and where on it (carried.ts). */
+  carries?: readonly Carried[];
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

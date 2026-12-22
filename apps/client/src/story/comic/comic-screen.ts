@@ -20,7 +20,7 @@ import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import { motionEnds, panelMs } from "./comic-timing";
-import { ComicCues } from "./comic-cues";
+import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
 import type { ComicAudio } from "./comic-sounds";
 import {
@@ -102,13 +102,18 @@ export interface PreparedComic {
   drop(): void;
 }
 
-/** Paint a comic's cast (comic-stage.ts) and build its pages, ahead. */
+/**
+ * Paint a comic's cast (comic-stage.ts), load its recorded sounds and build
+ * its pages, ahead.
+ */
 export async function prepareComic(
   script: Comic,
   you: ComicYou,
   audio?: ComicAudio,
 ): Promise<PreparedComic> {
-  const stage = await ComicStage.open(script, you);
+  const stage = await withRecordings(script, audio, () =>
+    ComicStage.open(script, you),
+  );
   const { comic } = stage;
   const built = buildLayer(comic, stage);
   return {
@@ -182,7 +187,7 @@ function showComic(
     if (opened)
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
-    cues.play(panel, { carried, from: opened });
+    cues.play(panel, { carried, from: opened, moving: stage.moving });
     carried = false;
     return true;
   };

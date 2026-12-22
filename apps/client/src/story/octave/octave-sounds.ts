@@ -16,6 +16,7 @@ import {
 } from "../../../../../packages/shared/src/story/octave-game";
 import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 import type { HeldSound } from "../../sounds/held-sound";
+import type { SoundId } from "../../sounds/sound-files";
 import { comicCall } from "../comic/comic-sounds";
 import { COMIC_CUES, type ComicCue } from "../comic/cues";
 import type { CueTuning } from "../comic/cues/cue";
@@ -32,6 +33,18 @@ const NOTES: readonly { above: number; held: ComicCue; flat: number }[] = [
   { above: KEEPER_NOTES.sol, held: "heldSol", flat: 0.28 },
   { above: KEEPER_NOTES.la, held: "heldLa", flat: 0.17 },
   { above: KEEPER_NOTES.ti, held: "heldTi", flat: 0.08 },
+];
+/** Every recording it can play. */
+export const OCTAVE_SOUNDS: readonly SoundId[] = [
+  ...new Set(
+    [
+      ...NOTES.map(({ held }) => held),
+      ...Object.values(MOVE_SOUNDS).flatMap((moves) =>
+        moves.map(({ cue }) => cue),
+      ),
+      ...(["fawnHum", "keeperNote", "sour"] satisfies ComicCue[]),
+    ].map((cue) => COMIC_CUES[cue].recording),
+  ),
 ];
 /** Softly: under the strikes, the hums and what you do. */
 const HELD_VOLUME = 0.55;

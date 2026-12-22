@@ -104,14 +104,12 @@ export interface ComicActor {
   emptyHands?: true;
   /** Its yuzu is somebody else's for now: Sunbara's head, bare. */
   bareHead?: true;
-  /** Its eyes closed in sleep; nodding off in the panel, from `at` ms on.
-   *  (Fawnfare's.) */
-  asleep?: true | { at: number };
   /** In an old picture's colours: somebody of a layer, long ago. */
   faded?: true;
-  /** Only its shape, dark: a crowd in the night (ComicActor.layer's). */
+  /** Only its shape, dark: a shadow on a wall that moves by itself, or with
+   *  `haze` a crowd in the night (somebody of a layer). */
   silhouette?: boolean;
-  /** How much night air lies before a silhouette: 0 (dark, none) to 1. */
+  /** How much night air lies before a silhouette: 0 (dark, little) to 1. */
   haze?: number;
   /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
@@ -121,6 +119,12 @@ export interface ComicActor {
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;
+  /**
+   * Asleep on its feet, its eyes closed; nodding off in the panel, from `at`
+   * ms on. Champions and pets (cast/closed-eyes.ts), and
+   * Fawnfare.
+   */
+  asleep?: true | { at: number };
   /**
    * It belongs to the scenery: it stands in this layer's picture, its spot
    * in percent of that picture (its first one), so it keeps its place in
@@ -158,6 +162,12 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
+  /**
+   * It bears something up: its forehead to the ground, straining, shaking
+   * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
+   * for that long, and goes back down. Only guests drawn for it.
+   */
+  bears?: { lifts?: { at: number; ms: number }[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   /**
@@ -183,6 +193,12 @@ export interface ComicActor {
    * newborn to tuned). The still shows it changed. Only guests with one.
    */
   changes?: { at: number; ms: number };
+  /**
+   * A lamp behind it, `lamp` percent across the panel: the figure throws its
+   * own shape along the ground, away from it (cast-shadow.ts). Only for one
+   * that stays where it stands.
+   */
+  lamp?: number;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.
@@ -221,7 +237,7 @@ export interface ComicActor {
    * An off-key Echo: see-through, as one figure. "old": one so old that it is
    * nearly solid again, so whoever it was reads against what is behind it.
    */
-  echo?: true | "old";
+  echo?: boolean | "old";
 }
 
 export interface ComicBubble {
@@ -267,10 +283,15 @@ export interface ComicSound {
   note?: number;
   /** When it lands, ms from the panel's start. */
   at?: number;
-  /** It drifts up and fades after landing (a hum, a snore), once. */
-  drift?: boolean;
+  /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
+  tinted?: boolean;
+  /** It drifts up and fades after landing (a hum, a snore), once; or down,
+   *  smaller and smaller (a hum into a well). */
+  drift?: boolean | "down";
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
   /** The room already lettered it when the comic opens out of a fight. */
   carried?: boolean;
 }
@@ -286,6 +307,8 @@ export type PanelCueData = {
   at: number;
   cue: ComicCue;
   volume?: number;
+  /** The sound of something on its way: silent when nothing moves. */
+  ofMotion?: true;
   /** The room already plays it when the comic opens out of a fight. */
   carried?: boolean;
 } & CueTuning;
@@ -303,9 +326,13 @@ export interface PictureProp extends PropPlace, PictureTiming {
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope (story-scenery.css).
+   * on the water, a bucket swings on its rope, pebbles hop on ground that
+   * hums, a column tips over to its `tilt` (story-scenery.css).
    */
-  motion?: { kind: "wobble" | "shiver" | "bob" | "swing"; at: number };
+  motion?: {
+    kind: "wobble" | "shiver" | "bob" | "swing" | "hop" | "tip";
+    at: number;
+  };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.
@@ -366,8 +393,9 @@ export interface ComicPanel {
   ms: number;
   /**
    * Its sound cues (cues/), each at `at` ms, `volume` of its own
-   * (a faint snore), or tuned (comic-sounds.ts). The screen adds a swish as
-   * it comes in and a pop per bubble.
+   * (a faint snore), or tuned (comic-sounds.ts). `ofMotion`: the sound of
+   * something on its way (oars), silent when Reduce motion shows it there
+   * already. The screen adds a swish as it comes in and a pop per bubble.
    */
   cues?: PanelCueData[];
   /**

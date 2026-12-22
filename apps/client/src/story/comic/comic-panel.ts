@@ -13,10 +13,10 @@
  * Reduce motion turns it off in one place.
  */
 import { noteTone } from "../octave/note-colours";
-import { girthOf, speakerTag } from "./cast";
+import { girthOf, shadowAside, speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { timed, type PictureTiming } from "./timed-picture";
-import { alphaAt, cameraOf, shadeNear } from "./comic-timing";
+import { alphaAt, arrivesAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -26,6 +26,7 @@ import {
 } from "./backdrops/backdrop";
 import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
+import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { el, placedFigure } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
@@ -69,13 +70,14 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     const { aside, width } = a.shade ?? { aside: 0, width: SHADE_WIDTH };
     const { x, bottom, height, aside: under = 0 } = a.spot;
     const wide = width * girthOf(a.who);
+    const feet = aside + shadowAside(a.who, a.facing) * wide;
     out.push(
       el("span", "sc-shade", {
         left: `${x}%`,
         bottom: `${bottom - (a.floats ?? 0)}%`,
         "--size": `${height}%`,
         "--wide": `${wide / SHADE_HEIGHT}`,
-        "--aside": `${(100 * (under + aside)) / wide}%`,
+        "--aside": `${(100 * (under + feet)) / wide}%`,
       }),
     );
     // A dark place's one light throws a longer one too.
@@ -83,7 +85,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       out[0].append(
         thrownNode({
           spot: a.spot,
-          feet: aside,
+          feet,
           wide: girthOf(a.who) * THROWN_WIDTH,
           place,
         }),
@@ -102,11 +104,16 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (place.light === "lanterns" && !a.silhouette)
       lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;
+    figure.dataset.actor = String(index);
     figure.dataset.pose = a.pose;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     figure.classList.toggle("is-faded", !!a.faded);
-    figure.style.setProperty("--haze", String(a.haze ?? 0));
+    if (a.haze !== undefined) {
+      figure.classList.add("is-hazy");
+      figure.style.setProperty("--haze", String(a.haze));
+    }
     figure.style.opacity = String(alphaAt(still, Infinity));
+    if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
     out.push(figure);
   }
   if (a.tag) {
@@ -115,8 +122,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       // Its top a fixed gap under the feet (story.css), so a mark over a
       // capital (Spanish "TÚ") never meets them.
       "--feet": `${a.spot.bottom}%`,
-      // Once its fighter has walked in.
-      "--at": `${a.walkIn?.ms ?? 0}ms`,
+      "--at": `${arrivesAt(a)}ms`,
     });
     tag.textContent = t("story.comic.you");
     out.push(tag);
@@ -145,10 +151,14 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.note !== undefined) node.style.color = noteTone(s.note);
+  // A translated one may take two lines, marks over its capitals.
+  if (typeof s.text !== "string") node.style.setProperty("--sound-line", "1.4");
   if (s.drift) node.classList.add("is-drift");
+  node.classList.toggle("is-sinking", s.drift === "down");
+  if (s.tinted) node.classList.add("is-tinted");
   if (s.carried) node.classList.add("is-in-fight");
   if (s.until !== undefined) {
-    node.classList.add("is-brief");
+    node.classList.add(s.lingers ? "is-lingering" : "is-brief");
     node.style.setProperty("--until", `${s.until}ms`);
   }
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);

@@ -37,6 +37,9 @@ export const withThing =
     const key = thingTexture(scene, thing, picture);
     const image = scene.add
       .image(0, 0, key)
+      // Its picture's own size, and its middle by that: the texture may be a
+      // smaller copy by now (setShare, when its panel played before).
+      .setSize(picture.width, picture.height)
       .setOrigin(0.5, 0.5)
       .setDepth(depth + (thing.tucked ? BEHIND_FIGURE : OVER_FIGURE));
     if (thing.clings) image.setBlendMode(SOURCE_ATOP);

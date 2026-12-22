@@ -1,12 +1,13 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
-import { rigAssets } from "../../../animation/assets";
+import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
+import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
-import { poseFor, type PoseOrder } from "../comic-actors";
-import { bentSproutAssets } from "./bent-sprout";
 import { bareHeadedAssets } from "./bare-head";
+import { bentSproutAssets } from "./bent-sprout";
+import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
 import { emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
@@ -28,8 +29,8 @@ export interface ChampionArt {
 /** What of a pose decides which textures its champion is drawn with. */
 type Look = Pick<PoseOrder, "skin" | "emptyHands" | "bareHead" | "crestBent">;
 
-/** The textures a pose's champion is drawn with. */
-export function championAssets(
+/** The rig parts a pose's champion is drawn with, before what sitting adds. */
+function ownAssets(
   champion: CharacterId,
   { skin, emptyHands, bareHead, crestBent }: Look,
 ) {
@@ -37,6 +38,28 @@ export function championAssets(
   if (bareHead) return bareHeadedAssets(champion);
   return crestBent ? bentSproutAssets() : rigAssets(champion, skin);
 }
+
+/** The textures a pose's champion is drawn with. */
+export const championAssets = (champion: CharacterId, look: Look) => {
+  const own = ownAssets(champion, look);
+  return [...own, ...seatedAssets(own)];
+};
+
+/** Of a champion's textures, those the rig draws facing `facings`. (It is
+ *  made facing down, whatever way it then turns.) */
+export const facingAssets = (
+  assets: readonly RigAsset[],
+  champion: CharacterId,
+  facings: ReadonlySet<PoseOrder["facing"]>,
+) => {
+  const seen = [...new Set(["down", ...facings])].map((f) =>
+    facingKey(champion, f),
+  );
+  return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
+};
+/** How its textures' keys start, facing one way (assets.ts, rigKey). */
+const facingKey = (champion: CharacterId, facing: string) =>
+  `rig-${champion}-${facing}-`;
 
 /** The rig keeps the look it was given: no skin has these parts. */
 class AlteredRig extends FighterRig {
@@ -56,10 +79,7 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)
-    const seen = [order.facing, ...(order.turnsFrom ?? [])].map(
-      (facing) => `rig-${champion}-${facing}-`,
-    );
+    const seen = facingsOf(order).map((f) => facingKey(champion, f));
     return {
       parts: assets
         .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
@@ -71,27 +91,14 @@ export const championRig =
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },
-      render(
-        { order, held, speed, mood, crest, lean },
-        x,
-        y,
-        now,
-        scale,
-        alpha,
-      ) {
+      render(frame, x, y, now, scale, alpha) {
+        const { order, held, speed, lean } = frame;
         // Seated as the panel opens: it sits already, it doesn't sit down.
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
         rig.root.setScale(scale);
-        rig.render(
-          poseFor(order, held, speed, mood, crest),
-          x,
-          y,
-          now,
-          alpha,
-          false,
-        );
+        rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
         if (lean) rig.root.rotation += (lean * Math.PI) / 180;
       },
       underArm(image) {

@@ -28,8 +28,8 @@ export const CHAPTER_1_OPENING: Comic = {
       // story review "The Eighth Note", point 5; account 1's LEAD on
       // #1505): the Vale is off-key before any words. The hum, then a
       // second, sour note over the windmill; the scene flinches (a light
-      // jolt) and you flinch, then squint; only then the place's name. Why you came,
-      // and the rock, are panel 2's caption.
+      // jolt) and you flinch, then squint; only then the place's name. Why you came
+      // is the next page's caption, the rock the one after.
       id: "road",
       panels: [
         {
@@ -99,15 +99,48 @@ export const CHAPTER_1_OPENING: Comic = {
       ],
     },
     {
-      // Panel 2 on its own page, wide: its caption (why you came, ending
-      // on the rock) needs the panel's top, and Terradon's bubble sits
-      // beside its head, clear of it.
+      // Why you came (the read-through, P1): the same road, the Coliseum on
+      // the horizon before you, your snacks in hand.
+      id: "why",
+      panels: [
+        {
+          backdrop: "vale-wide",
+          width: 1,
+          ms: 3600,
+          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
+          // Toward the Coliseum, where you are looking.
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.08 },
+            to: { x: -3, y: 1, zoom: 1.14 },
+            ms: 3600,
+          },
+          // The rock of the page before is still on the road ahead of you.
+          props: [{ rock: 7, spot: { x: 77, bottom: 19, height: 45 } }],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              mood: "happy",
+              facing: "right",
+              tag: true,
+              has: { picture: "snack-bundle", x: 32, up: -4, width: 42 },
+              walkIn: { from: -14, ms: 1500 },
+              spot: { x: 32, bottom: 20, height: 38 },
+            },
+          ],
+          caption: "story.ch1.opening.came",
+          captionAt: 500,
+        },
+      ],
+    },
+    {
+      // Panel 2 on its own page, wide: its caption (the rock) needs the
+      // panel's top, and Terradon's bubble sits beside its head, clear of it.
       id: "wake",
       panels: [
         {
           // Panel 2 · close · 3 s: the boulder wakes; it is Terradon. The
-          // caption says why you came and lands on the rock, which then
-          // talks.
+          // caption lands on the rock, which then talks.
           backdrop: "vale-close",
           width: 1,
           ms: 3000,
@@ -164,7 +197,7 @@ export const CHAPTER_1_OPENING: Comic = {
               at: 1400,
             },
           ],
-          caption: "story.ch1.opening.came",
+          caption: "story.ch1.opening.blocked",
         },
       ],
     },
@@ -215,7 +248,7 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 80, bottom: 12, height: 31 },
+              spot: { x: 80, bottom: 13, height: 31 },
               // Knocked a step back: surprised, not hurt (big eyes).
               beats: [{ at: 600, pose: "hurt" }],
               moods: [{ at: 600, mood: "focus" }],
@@ -254,14 +287,14 @@ export const CHAPTER_1_OPENING: Comic = {
     },
     {
       // Panel 3a · medium, over your shoulder · waits for your reply.
-      // Wombolder says the story's premise once, plainly (the review's
-      // point 5), before you answer.
+      // Wombolder says the story's premise once, plainly: a note, and what a
+      // tussle is for, before you answer.
       id: "reply",
       panels: [
         {
           backdrop: "vale-medium",
           width: 1,
-          ms: 1200,
+          ms: 3200,
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -285,10 +318,18 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.opening.premise",
-              left: 40,
-              right: 4,
-              top: 9,
+              left: 3,
+              right: 52,
+              top: 7,
               at: 300,
+            },
+            {
+              who: "wombolder",
+              line: "story.ch1.opening.premiseBump",
+              left: 51,
+              right: 3,
+              top: 7,
+              at: 2000,
             },
           ],
         },

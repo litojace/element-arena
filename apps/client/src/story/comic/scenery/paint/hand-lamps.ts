@@ -55,10 +55,6 @@ function handLamp(c: Ctx, x: number, y: number, s: number, foot: number) {
   }
 }
 
-/** One to hold in a paw: its light, its crook to the ground. */
-export const HAND_LAMP_SIZE = { w: 150, h: 260 } as const;
-export const paintHandLamp = (c: Ctx) => handLamp(c, 75, 75, 64, 256);
-
 /** Where they are held up: across (a part of the frame), up, and how big. */
 const LAMPS: readonly (readonly [number, number, number])[] = [
   [0.158, 0.47, 30],
