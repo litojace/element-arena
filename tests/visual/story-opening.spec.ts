@@ -18,15 +18,15 @@ const SIZES = [
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 
-/** The stage's room at its briefing, counting the "ready"s it is told. */
+/** Its briefing on screen, counting the "ready"s the room is told. */
 async function openBriefing(page: Page, lang: Locale) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   const errors = await openHub(page);
-  await page.evaluate(() => {
+  await page.evaluate(async (path) => {
     const w = window as any;
-    w.__room("pvp", { phase: "briefing" });
-    w.__snap.instructionsReady = [];
-    w.__snap.story = { stageId: "c1-t1", encore: false };
+    w.__stage = (await import(/* @vite-ignore */ path)).stageSnapshots("c1-t1");
+    w.__room("pvp", { mode: "duel", phase: "briefing" });
+    w.__snap = { ...w.__stage.briefing, code: w.__snap.code };
     w.__readies = 0;
     const reply = w.__reply;
     w.__reply = (ev: string, data: unknown) => {
@@ -36,7 +36,7 @@ async function openBriefing(page: Page, lang: Locale) {
       w.__readies++;
       return { ok: true };
     };
-  });
+  }, "/story-stage-room.ts");
   await expect
     .poll(() => page.evaluate(() => !!(window as any).__storyStage))
     .toBe(true);
@@ -93,6 +93,18 @@ for (const lang of ["es", "vi"] as const)
       await strip.locator("[data-opening=reply]").click();
       await expect(strip).toHaveCount(0);
       await expect.poll(() => readies(page)).toBe(1);
+      // The room answers: its clock runs, and nothing of the opening is left.
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__snap = { ...w.__stage.begun, code: w.__snap.code };
+        w.__push();
+      });
+      await expect(page.locator("body")).not.toHaveClass(/story-opening-on/);
+      // The stage is first to 2, and the bar says so.
+      await expect(page.locator("#round-label")).toHaveText("R1 · BO3");
+      if (size.phone)
+        await expect(page.locator(".touch-pad")).toHaveCSS("opacity", "1");
+      await snap(page, info, `${name}-begun`);
       expect(errors).toEqual([]);
       await page.close();
     });
