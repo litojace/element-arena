@@ -3,6 +3,7 @@ import { shard } from "../../fx-bits/crystal";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor } from "../../fx-engine";
 import { hash } from "../../fx-kits";
+import { PRISM } from "../../ultimate-fx/crystal";
 import { leaf } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { facetTones, splinters } from "./splinters";
@@ -13,13 +14,13 @@ import { facetTones, splinters } from "./splinters";
  */
 /** Seconds: out to full reach, breaking, and the last splinter gone. */
 const OUT = 0.05,
-  BREAKS = 0.13,
-  LASTS = 0.42;
-/** The three points: how far back, how long, how wide, turned how much. */
+  BREAKS = 0.16,
+  LASTS = 0.46;
+/** The three points: how far back, how long, how wide, turned how much, which light. */
 const POINTS = [
-  { back: 13, long: 22, half: 4.4, turn: -0.34 },
-  { back: 12, long: 20, half: 4.2, turn: 0.36 },
-  { back: 0, long: 38, half: 6.4, turn: 0 },
+  { back: 17, long: 31, half: 6.4, turn: -0.38, hue: 0 },
+  { back: 16, long: 28, half: 6, turn: 0.4, hue: 2 },
+  { back: 0, long: 52, half: 9, turn: 0, hue: 1 },
 ];
 
 const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
@@ -46,22 +47,22 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     if (whole > 0) {
       fx.floorSolid
         .fillStyle(0x2c2358, 0.22 * whole)
-        .fillEllipse(nose.x - dx * 15, nose.y + 12, 30, 7);
+        .fillEllipse(nose.x - dx * 15, nose.y + 12, 42, 9);
       // Where it came through, thin and gone before it breaks.
       const fades = 1 - smoothstep(0.04, BREAKS, t);
       for (let i = 0; i < 3; i++)
         leaf(
           fx.solid,
           {
-            x: paw.x - dy * (i - 1) * 4,
-            y: paw.y + dx * (i - 1) * 4,
+            x: paw.x - dy * (i - 1) * 6,
+            y: paw.y + dx * (i - 1) * 6,
           },
-          { x: nose.x - dx * 24, y: nose.y - dy * 24 },
-          2,
-          facetTones(color, i).core,
-          0.75 * fades,
+          { x: nose.x - dx * 34, y: nose.y - dy * 34 },
+          4,
+          PRISM[i],
+          0.8 * fades,
         );
-      POINTS.forEach(({ back, long, half, turn }, i) =>
+      POINTS.forEach(({ back, long, half, turn, hue }, i) =>
         shard(
           fx.solid,
           {
@@ -72,7 +73,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
           long,
           half,
           0.5 - i * 0.2,
-          facetTones(color, i),
+          facetTones(color, hue),
           whole,
         ),
       );
@@ -82,9 +83,9 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         fx,
         { x: nose.x - dx * 12, y: nose.y - dy * 12 },
         10,
-        fx.lavish ? 2 : 1,
-        fx.reduced ? 8 : 22,
-        8,
+        fx.lavish ? 3 : 2,
+        fx.reduced ? 10 : 30,
+        11,
         t - BREAKS,
         LASTS - BREAKS,
         seed,
