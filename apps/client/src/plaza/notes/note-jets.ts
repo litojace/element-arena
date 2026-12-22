@@ -23,6 +23,7 @@ import { GFX } from "../../hub-art/gfx";
 import { waterOf } from "../plaza-fountain-art";
 import { BOWLS, hash, mist } from "../plaza-fountain-water";
 import { noteGlow, type NoteLook } from "./notes-art";
+import { shadeOf } from "./note-mark";
 import { jetPlace, type Basin } from "./note-places";
 
 type G = CanvasRenderingContext2D;
@@ -128,7 +129,8 @@ const jetDrops = (height: number, seed: number, n: number) =>
 const lit = (g: G, color: string) =>
   GFX.memo(`note-lit:${color}`, () => {
     const gr = g.createLinearGradient(0, 0, 0, -1);
-    gr.addColorStop(0, color);
+    // Deepest at its foot, so a pale note's water isn't taken for plain.
+    gr.addColorStop(0, shadeOf(color, 0));
     gr.addColorStop(0.55, `${color}b0`);
     gr.addColorStop(1, `${color}50`);
     return gr;

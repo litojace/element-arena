@@ -8,6 +8,7 @@
  * in your den, docs/den-keepers.md). The server holds the rules
  * (apps/server/src/plaza-notes.ts); the browser plays and draws them.
  */
+import { elementTone } from "./element-tones.js";
 import { PLAZA_FOUNTAIN } from "./plaza.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
 import type { StoryChapterId, StoryStageId } from "./story/types.js";
@@ -18,6 +19,7 @@ interface Note<Id extends string> {
   chapter: StoryChapterId;
   /** Its Keeper; null: the finale's, told only by the story itself. */
   keeper: RaidBossId | null;
+  /** Its Keeper's element's (--el-*), as the story shows it everywhere. */
   color: string;
   /** Semitones above the low DO (C5). */
   semitone: number;
@@ -31,7 +33,7 @@ const of = <Id extends string>(
   id,
   chapter,
   keeper: boss,
-  color: RAID_BOSSES[boss].color,
+  color: elementTone(RAID_BOSSES[boss].element),
   semitone,
 });
 
@@ -44,12 +46,12 @@ export const KEEPER_NOTES = [
   of("sol", "c5", "prismatail", 7),
   of("la", "c6", "emberwing", 9),
   of("ti", "c7", "storm-twins", 11),
-  // The finale's, in Nature's green (the Poster token --el-nature).
+  // The finale's, in Nature's green.
   {
     id: "high-do",
     chapter: "finale",
     keeper: null,
-    color: "#7fcf6a",
+    color: elementTone("Nature"),
     semitone: 12,
   },
 ] as const satisfies readonly Note<string>[];

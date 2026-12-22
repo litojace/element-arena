@@ -17,7 +17,7 @@ import { fadeInOut, riseThenThin } from "../../animation/fade-curves";
 import { GFX } from "../../hub-art/gfx";
 import { notePlace, RIM, RIM_FLOAT, type Basin } from "./note-places";
 import { carvedNote, litNote, noteShade } from "./note-glyphs";
-import { NOTE_PEN } from "./note-mark";
+import { shadeOf } from "./note-mark";
 
 export interface NoteLook {
   low: boolean;
@@ -88,7 +88,7 @@ export function drawMark(g: G, { id, x, y, alpha, size }: NoteMark) {
  * Its shoulders are a deeper shade of the same color, so a pale note still
  * reads on pale paving. */
 const ringBand = (color: string) => {
-  const deep = mixHex(color, NOTE_PEN, 0.22);
+  const deep = shadeOf(color, 0.22);
   return [
     [0, `${deep}00`],
     [0.2, `${deep}38`],

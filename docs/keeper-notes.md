@@ -7,9 +7,12 @@ story's own idea ("The Eighth Note"), and a reason to bring friends. No coins.
 ## The scale
 
 `KEEPER_NOTES` in `packages/shared/src/keeper-notes.ts`: DO to TI for chapters
-1 to 7, the high DO for the finale. Each wears its Keeper's color from the raid
-roster; the finale's wears Nature's green and names nobody, so nothing is told
-before the story tells it.
+1 to 7, the high DO for the finale. Each wears its Keeper's element
+(`ELEMENT_TONES` in `packages/shared/src/element-tones.ts`, held to the
+`--el-*` tokens by a test), as the story's own pages do; the finale's wears
+Nature's green and names nobody, so nothing is told before the story tells it.
+SOL's (Light) is nearly cream: its shaded side deepens in its own hue
+(`shadeOf`, `plaza/notes/note-mark.ts`), or its ring is lost on the paving.
 
 A note is yours once its chapter's last stage is won. Nothing is granted or
 stored: the server reads the won stages (`notesOf`, `story/service.ts`), so
@@ -50,16 +53,16 @@ them. (Their note still counts at the fountain, which everyone shares.)
 ## What you see
 
 A note is one drawing everywhere (the owner's pick, 22 Dec 2026): an engraver's
-eighth note, a slender leaning head enamelled in its Keeper's color, with a warm
+eighth note, a slender leaning head enamelled in its Keeper's element, with a warm
 brown stem and flag in the Plaza's own pen. Its lines are in one place,
 `plaza/notes/note-mark.ts`: the canvas paints them (`note-glyphs.ts`), and
 `noteMarkSvg(color)` gives the same note as markup for the stage's card, its
 results and any other page. Draw it from there, never again by hand.
 
 On the Plaza each note has its name under it in the player's language (Do, Rê,
-ミ), since two notes can share a color.
+ミ), since color alone doesn't tell everyone two notes apart.
 
-- **Sounding one:** a ring in the Keeper's color at the player's feet, one soft
+- **Sounding one:** a ring in the note's color at the player's feet, one soft
   band with no line round it (the owner, 22 Dec 2026), and the note over their
   head, clear of their name. The next one takes its place.
 - **Round the rim** (`note-places.ts`): eight places an equal walk apart. What

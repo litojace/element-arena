@@ -23,8 +23,13 @@ import {
 import {
   NOTE_MARK,
   noteMarkSvg,
+  shadeOf,
 } from "../../apps/client/src/plaza/notes/note-mark";
-import { KEEPER_NOTES, NOTE_IDS } from "../../packages/shared/src/keeper-notes";
+import {
+  KEEPER_NOTES,
+  NOTE_IDS,
+  keeperNote,
+} from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 
 // The fountain's answer (docs/keeper-notes.md): water that leaps and falls
@@ -199,13 +204,33 @@ describe("the glass harp", () => {
   });
 });
 
+describe("a note's shaded side", () => {
+  const { color: sol } = keeperNote("sol");
+  it("deepens a pale note in its own hue, and leaves the rest as they are", () => {
+    for (const { id, color } of KEEPER_NOTES)
+      if (id !== "sol") expect(shadeOf(color, 0), id).toBe(color);
+    const [r, g, b] = [1, 3, 5].map((i) =>
+      Number.parseInt(shadeOf(sol, 0).slice(i, i + 2), 16),
+    );
+    expect(r! > g! && g! > b!, "still a yellow").toBe(true);
+  });
+
+  it("keeps SOL's ring clear of the Plaza's paving", () => {
+    // Its shoulders once came within a shade of the stone (22 Dec 2026).
+    const [stone, edge] = ["#ddceaf", shadeOf(sol, 0.22)].map((c) =>
+      Number.parseInt(c.slice(5), 16),
+    );
+    expect(stone! - edge!).toBeGreaterThan(60);
+  });
+});
+
 describe("the note's mark", () => {
   it("is one drawing, on the canvas and on a page", () => {
-    const svg = noteMarkSvg("#d9a35b");
+    const svg = noteMarkSvg("#c8955a");
     for (const line of [NOTE_MARK.head, NOTE_MARK.stem, NOTE_MARK.shine])
       expect(svg).toContain(line);
     // Two on one page never share a color: each has its own enamel.
     const id = (s: string) => /id="([^"]+)"/.exec(s)?.[1];
-    expect(id(noteMarkSvg("#4fd6c8"))).not.toBe(id(svg));
+    expect(id(noteMarkSvg("#4fb3ff"))).not.toBe(id(svg));
   });
 });

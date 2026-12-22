@@ -1,6 +1,6 @@
 /**
  * The Keepers' notes on the Plaza's canvas (docs/keeper-notes.md, "What you
- * see"): each with its name under it, for two notes can share a color. The
+ * see"): each with its name under it, for not everyone tells two colors apart. The
  * note's lines are note-mark.ts's. `litNote`: ringing. `carvedNote`: its
  * place in the fountain's stone while it doesn't ring. Painted once for each
  * language, again when the font arrives, round the head's middle at 0, 0.

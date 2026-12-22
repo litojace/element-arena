@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { elementTone } from "../../packages/shared/src/element-tones";
 import {
   KEEPER_NOTES,
   NOTE_IDS,
@@ -29,6 +30,14 @@ describe("the scale", () => {
     expect(new Set(keepers).size).toBe(8);
     for (const boss of Object.values(RAID_BOSSES))
       expect(keepers).toContain(boss.id);
+  });
+
+  it("wears each Keeper's element, no two the same", () => {
+    for (const note of KEEPER_NOTES)
+      expect(note.color, note.id).toBe(
+        elementTone(note.keeper ? RAID_BOSSES[note.keeper].element : "Nature"),
+      );
+    expect(new Set(KEEPER_NOTES.map((n) => n.color)).size).toBe(8);
   });
 
   it("gives a chapter's own Keeper's note for its last stage, and only that", () => {
