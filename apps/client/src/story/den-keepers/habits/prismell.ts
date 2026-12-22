@@ -34,6 +34,7 @@ export const prismell: KeeperHabit = {
     { parts: ["horns", ...HEAD], name: "neck" },
   ],
   over: { head: ["blink", "tap"], shell: ["rainbow", "glints"] },
+  always: ["glints"],
   pivots: {
     head: [26, -20],
     neck: [26, -20],

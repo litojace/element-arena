@@ -45,14 +45,31 @@ const SIDE_BY_SIDE: Partial<Record<BodyId, string>> = {
   crackle: "translate(27px, -13px)",
   fizz: "translate(-27px, 0)",
 };
+/** One body as a still picture: only the parts that show. A face or a loop's
+ * box is for one that moves, and each element counts where many stand in a
+ * row (tests/visual/lobby-dens.spec.ts, the den picker). */
+function stillMarkup(id: BodyId) {
+  const { groups, over, always = [], pivots }: KeeperHabit = HABITS[id];
+  return groups
+    .flatMap(({ parts }) => parts)
+    .map((name) =>
+      partMarkup(id, name, {
+        pivot: pivots?.[name],
+        over: over?.[name]?.filter((o) => always.includes(o)),
+      }),
+    )
+    .join("");
+}
 /** Still, in a small box of its own (den-keepers.css .dk-still). */
 export const keeperStill = (id: RaidBossId) =>
   `<span class="dk-still" data-still="${id}" aria-hidden="true"><span class="dk-feet">${[
     ...bodiesOf(id),
   ]
     .reverse()
-    .map(
-      (body) =>
-        `<span class="dk-group"${SIDE_BY_SIDE[body] ? ` style="transform:${SIDE_BY_SIDE[body]}"` : ""}>${figureMarkup(body)}</span>`,
-    )
+    .map((body) => {
+      const beside = SIDE_BY_SIDE[body];
+      return beside
+        ? `<span class="dk-group" style="transform:${beside}">${stillMarkup(body)}</span>`
+        : stillMarkup(body);
+    })
     .join("")}</span></span>`;

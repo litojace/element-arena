@@ -68,6 +68,7 @@ const loop: KeeperMove = {
 export const lumiwick: KeeperHabit = {
   groups: [{ parts: ["halo", "wick", ...RIBBONS, "body"], loop: "lantern" }],
   over: { body: ["warm", "blink", "tap", "sleepy"] },
+  always: ["warm"],
   loops: {
     wick: "flame",
   },

@@ -79,6 +79,8 @@ export interface KeeperHabit extends KeeperMoments {
    * faces, a light. It goes wherever that part goes, so a move is one move.
    */
   over?: Partial<Record<string, readonly string[]>>;
+  /** Of those, what shows at rest too (den-keepers.css has how much). */
+  always?: readonly string[];
   /** A part with a loop of its own inside its group. */
   loops?: Partial<Record<string, KeeperLoop>>;
   /** The place it keeps on the floor, and comes home to. */
