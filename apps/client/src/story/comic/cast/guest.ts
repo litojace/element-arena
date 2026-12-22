@@ -21,6 +21,8 @@ export interface RigFrame {
   speed: number;
   /** Its face, or undefined for the one its move brings. */
   mood: Mood | undefined;
+  /** How far its crest leans, radians (champions; a guest has none). */
+  crest?: number;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */

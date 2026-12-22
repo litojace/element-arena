@@ -47,6 +47,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     facing: a.facing ?? "down",
     shell: a.shell ?? false,
     light: a.light,
+    crest: a.crest?.lean,
     mood: finalMood(a),
   };
 }

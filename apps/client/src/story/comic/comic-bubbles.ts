@@ -22,6 +22,8 @@ import { fitLettering } from "./comic-lettering";
 export const BUBBLE_MAX_SHARE = 0.68;
 /** Nor shrinks its widest allowed line under this, in px. */
 const BUBBLE_MAX_FLOOR = 200;
+/** Clear px between the panel's top edge and a bubble's name tag. */
+const TAG_ROOM = 4;
 /** The tail's root stays this far inside the bubble's ends, in px. */
 const TAIL_ROOM = 18;
 /** The tail's tip stops this far short of its speaker's head, in px. */
@@ -82,11 +84,41 @@ export function solidTop(canvas: HTMLCanvasElement): number {
 /** A box in the panel's own pixels (its padding box). */
 export type Box = { left: number; top: number; width: number; height: number };
 
+/** A camera's shot, as a panel's style holds it (percent, percent, times). */
+export type Shot = { x: number; y: number; zoom: number };
+
+/**
+ * Where a point of the picture (px from the panel's top left, before the
+ * camera) shows on a panel of `width` by `height` px at `shot`: the camera
+ * zooms about the panel's middle, then slides (story.css, .sc-shot).
+ */
+export const throughCamera = (
+  point: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+  shot: Shot,
+) => ({
+  x: width / 2 + (point.x - width / 2) * shot.zoom + (shot.x / 100) * width,
+  y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
+});
+
+/** Where the panel's camera comes to rest. */
+function restingShot(panel: HTMLElement): Shot {
+  const read = (name: string, or: number) => {
+    const value = Number.parseFloat(panel.style.getPropertyValue(name));
+    return Number.isFinite(value) ? value : or;
+  };
+  return {
+    x: read("--cam-x1", 0),
+    y: read("--cam-y1", 0),
+    zoom: read("--cam-z1", 1),
+  };
+}
+
 /**
  * Where a bubble's speaker's head is, in the panel's pixels: the top of its
- * figure as the reader sees it (the camera's last frame, which is where a
- * panel rests), or the data's x at the panel's middle when the speaker
- * isn't in the panel.
+ * figure once the camera has come to rest (where the reader's eye does,
+ * whatever moment this is measured at), or the data's x at the panel's
+ * middle when the speaker isn't in the panel.
  */
 function headOf(
   bubble: HTMLElement,
@@ -96,25 +128,22 @@ function headOf(
   const figure = who
     ? panel.querySelector<HTMLElement>(`.sc-actor[data-who="${who}"]`)
     : null;
-  const frame = panel.getBoundingClientRect();
-  const originX = frame.left + panel.clientLeft;
-  const originY = frame.top + panel.clientTop;
-  if (figure) {
-    const r = figure.getBoundingClientRect();
-    if (r.width && r.height)
-      return {
-        x: r.left + r.width / 2 - originX,
-        y:
-          r.top +
-          r.height *
-            ((figure instanceof HTMLCanvasElement ? solidTop(figure) : 0) +
-              HEAD_AIM) -
-          originY,
-      };
+  const size = { width: panel.clientWidth, height: panel.clientHeight };
+  if (figure?.offsetWidth && figure.offsetHeight) {
+    const top = figure instanceof HTMLCanvasElement ? solidTop(figure) : 0;
+    return throughCamera(
+      {
+        // Its left edge is its middle: story.css slides it back by half.
+        x: figure.offsetLeft,
+        y: figure.offsetTop + figure.offsetHeight * (top + HEAD_AIM),
+      },
+      size,
+      restingShot(panel),
+    );
   }
   return {
-    x: (Number(bubble.dataset.to) / 100) * panel.clientWidth,
-    y: panel.clientHeight / 2,
+    x: (Number(bubble.dataset.to) / 100) * size.width,
+    y: size.height / 2,
   };
 }
 
@@ -142,6 +171,9 @@ export function fitBubble(bubble: HTMLElement) {
   bubble.style.maxWidth = `${Math.min(slotWidth, Math.max(panelWidth * BUBBLE_MAX_SHARE, BUBBLE_MAX_FLOOR))}px`;
   bubble.style.minWidth = `${Math.min(slotWidth, (tag?.offsetWidth ?? 0) + 2 * TAIL_ROOM)}px`;
   bubble.style.width = "";
+  // Its name tag hangs over its top edge: never past the panel's.
+  const over = TAG_ROOM - (tag?.offsetTop ?? 0) - slot.offsetTop;
+  bubble.style.marginTop = tag && over > 0 ? `${over}px` : "";
   const width = hugLines(bubble);
   const head = headOf(bubble, panel);
   const headInSlot = head.x - slot.offsetLeft;

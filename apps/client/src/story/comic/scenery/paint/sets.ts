@@ -9,6 +9,7 @@ import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
 import { HOLLOW_SET } from "./hollow";
 import { SQUARE_SET } from "./square";
+import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 
@@ -20,4 +21,5 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   WELL_SET,
   ARENA_SET,
   SQUARE_SET,
+  TIDELOTL_SHAPE_SET,
 ];

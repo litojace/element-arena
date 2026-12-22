@@ -74,7 +74,17 @@ of your own rather than an option to a shared one. `burst` and `close`
 
 Recordings are CC0, as close to life as can be found, each with its page,
 author and licence in the credits. Use a cue another chapter already has
-(`VALE_CUES`: hum, sour note, breeze, snore, burst, dirt) before adding one.
+before adding one: `VALE_CUES` (hum, sour note, breeze, snore, burst, dirt)
+and `CHAPTER_1_CUES` (rumble, a hum in tune, whistle, crystals, snort, stone
+settling, pebbles, bonk, a bell's C, water, a bubble).
+
+Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
+helpers are in `cutting.py`), then measure the set and copy the gains it
+prints into `files/<set>.ts`:
+
+```bash
+SET=<set> npx playwright test --config scripts/sounds/playwright.config.ts
+```
 
 ## Lettered sound
 

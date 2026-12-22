@@ -14,18 +14,17 @@
  */
 import { speakerTag } from "./cast";
 import { t } from "../../i18n";
-import { GFX } from "../../hub-art/gfx";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
+import { el, placed } from "./panel-nodes";
+import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
   ComicBubble,
   ComicPanel,
-  ComicProp,
   ComicSound,
-  PanelSpot,
 } from "./comic-types";
 
 /** What a panel needs from the opened comic: each actor's painted pose. */
@@ -36,43 +35,7 @@ export interface PanelCast {
    * A prop's picture painted in the scenery's look, or undefined: a rock
    * is the art kit's sprite instead, any other thing is left out.
    */
-  prop?(prop: ComicProp): HTMLCanvasElement | undefined;
-}
-
-/** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
-const ROCK_UNITS = 90;
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  style: Partial<Record<string, string>> = {},
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  for (const [name, value] of Object.entries(style))
-    if (value !== undefined) node.style.setProperty(name, value);
-  return node;
-}
-
-/** A painted picture placed by its spot: centred at x, standing at bottom. */
-function placed(
-  source: HTMLCanvasElement,
-  className: string,
-  spot: PanelSpot,
-  tilt = 0,
-) {
-  // A copy: the same pose may stand in two panels, and a node is in one place.
-  const copy = el("canvas", className, {
-    left: `${spot.x}%`,
-    bottom: `${spot.bottom}%`,
-    height: `${spot.height}%`,
-    "--tilt": `${tilt}deg`,
-  });
-  copy.width = source.width;
-  copy.height = source.height;
-  copy.getContext("2d")?.drawImage(source, 0, 0);
-  copy.setAttribute("aria-hidden", "true");
-  return copy;
+  prop?: PropPicture;
 }
 
 function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
@@ -109,45 +72,6 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   }
   return out;
 }
-
-/** A prop, set to move, with its words lettered on it. Front ones apart. */
-function prop(p: ComicProp, cast: PanelCast): HTMLElement[] {
-  const source =
-    cast.prop?.(p) ??
-    ("rock" in p ? GFX.rock(p.rock, ROCK_UNITS).c : undefined);
-  if (!source) return [];
-  const classes = ["sc-prop"];
-  if (p.soft) classes.push("is-soft");
-  if ("rock" in p) return [placed(source, classes.join(" "), p.spot, p.tilt)];
-  if (p.front) classes.push("is-front");
-  if (p.motion) classes.push(`is-${p.motion.kind}`);
-  const picture = placed(source, classes.join(" "), p.spot, p.tilt);
-  picture.dataset.picture = p.picture;
-  if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
-  if (!p.words) return [picture];
-  // Words ride on the picture: one box the picture fills moves them both.
-  const { line, at, left, top, width, height } = p.words;
-  const box = el("div", `${picture.className} is-lettered`);
-  box.style.cssText = picture.style.cssText;
-  box.style.aspectRatio = `${source.width} / ${source.height}`;
-  picture.className = "sc-prop-art";
-  picture.style.cssText = "";
-  const words = el("span", "sc-lettered", {
-    left: `${left}%`,
-    top: `${top}%`,
-    width: `${width}%`,
-    height: `${height}%`,
-    "--at": `${at}ms`,
-  });
-  const inner = el("span", "");
-  inner.textContent = t(line);
-  inner.dataset.line = line;
-  words.append(inner);
-  box.append(picture, words);
-  return [box];
-}
-
-const isFront = (p: ComicProp) => "picture" in p && !!p.front;
 
 function sound(s: ComicSound) {
   const node = el("span", `sc-sound is-${s.size}`, {
@@ -211,6 +135,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const { ground, light } = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
+    "--el": panel.element && `var(--el-${panel.element})`,
     "--cam-ms": `${camera.ms}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,
@@ -241,11 +166,15 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
       }),
     );
   const props = panel.props ?? [];
-  for (const p of props) if (!isFront(p)) shot.append(...prop(p, cast));
+  for (const p of props)
+    if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
+  for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
   for (const a of panel.actors)
     shot.append(...actor(a, cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near"));
-  for (const p of props) if (isFront(p)) shot.append(...prop(p, cast));
+  for (const p of props)
+    if (isFront(p)) shot.append(...propNodes(p, cast.prop));
+  for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
   if (light) shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);

@@ -1,4 +1,5 @@
 import { STAR_SOUNDS } from "./files/stars";
+import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import type { SoundFile } from "./files/sound-file";
 import { decode, readSong } from "../music-files";
@@ -16,11 +17,16 @@ import type { CueId } from "../sfx-recipes";
  */
 const ALL = {
   ...STORY_COMIC_SOUNDS,
+  ...STORY_CHAPTER_1_SOUNDS,
   ...STAR_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
-export const SOUND_SETS = [STORY_COMIC_SOUNDS, STAR_SOUNDS] as const;
+export const SOUND_SETS = [
+  STORY_COMIC_SOUNDS,
+  STORY_CHAPTER_1_SOUNDS,
+  STAR_SOUNDS,
+] as const;
 
 export type SoundId = keyof typeof ALL;
 export const SOUND_FILES: Readonly<Record<SoundId, SoundFile>> = ALL;

@@ -35,6 +35,7 @@ import {
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { GUESTS } from "../../apps/client/src/story/comic/cast";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
@@ -119,6 +120,8 @@ describe("reading a comic", () => {
 });
 
 describe("the comics' data", () => {
+  /** A champion, or a guest (story/comic/cast/). */
+  const known = (who: string) => who in CHARACTERS || who in GUESTS;
   it("every line is in all six languages and fits three lines of a panel", () => {
     for (const c of COMICS) {
       const keys = [c.kicker, c.title, ...comicLines(c)];
@@ -152,12 +155,9 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(
-                CHARACTERS[a.who],
-                `${c.id} ${page.id} ${a.who}`,
-              ).toBeTruthy();
+              expect(known(a.who), `${c.id} ${page.id} ${a.who}`).toBe(true);
           for (const b of panel.bubbles ?? []) {
-            expect(CHARACTERS[b.who], `${c.id} ${b.line}`).toBeTruthy();
+            expect(known(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }

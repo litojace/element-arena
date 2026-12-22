@@ -207,7 +207,7 @@ export class ComicRigGame {
     // front of the cast.
     host.insertBefore(
       game.canvas,
-      host.querySelector(".sc-layer.is-near, .sc-prop.is-front, .sc-light"),
+      host.querySelector(".sc-layer.is-near, .is-front, .sc-light"),
     );
     this.fit();
     playing.watch.observe(host);
@@ -259,7 +259,13 @@ export class ComicRigGame {
       const y =
         p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
       c.rig.render(
-        { order: c.order, held: f.held, speed: f.speed, mood: f.mood },
+        {
+          order: c.order,
+          held: f.held,
+          speed: f.speed,
+          mood: f.mood,
+          crest: f.crest,
+        },
         x,
         y,
         now,

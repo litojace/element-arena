@@ -254,3 +254,39 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-lettered {
   animation: sc-fade 500ms ease-out var(--at) both;
 }
+
+/* ── a puff of steam or dust: it swells, drifts and fades, once. With
+   Reduce motion there is none (it is only motion). ── */
+:root[data-ui="poster"] .story-comic .sc-puff {
+  position: absolute;
+  aspect-ratio: 1.7 / 1;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side at 28% 62%, var(--puff) 30%, transparent),
+    radial-gradient(closest-side at 52% 44%, var(--puff) 34%, transparent),
+    radial-gradient(closest-side at 76% 64%, var(--puff) 26%, transparent);
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-steam {
+  --puff: rgba(255, 252, 244, 0.86);
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-dust {
+  --puff: rgba(222, 200, 158, 0.72);
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-puff {
+  animation: sc-puff var(--ms) ease-out var(--at) both;
+}
+@keyframes sc-puff {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  22% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--blow), -22%) scale(1.3);
+  }
+}

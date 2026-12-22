@@ -23,6 +23,8 @@ export interface PoseOrder {
   shell: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
+  /** How far its crest leans at rest (ComicActor.crest). */
+  crest?: number;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -38,6 +40,7 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.light ?? "",
+    p.crest ?? "",
     p.mood ?? "",
   ].join("|");
 
@@ -176,6 +179,7 @@ export function poseFor(
   move: AnimationState,
   speed: number,
   mood: Mood | undefined,
+  crest: number | undefined,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -187,6 +191,7 @@ export function poseFor(
     greet: move === "wave",
     victory: move === "victory",
     sit: move === "sit",
+    crest,
     shell: order.shell,
     mood,
     // No skin ring on the painted road: at the fight's perspective it sat
@@ -207,7 +212,13 @@ export function holdStill(
   const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
     rig.render(
-      { order, held: order.pose, speed: 0, mood: order.mood },
+      {
+        order,
+        held: order.pose,
+        speed: 0,
+        mood: order.mood,
+        crest: order.crest,
+      },
       x,
       y,
       now,

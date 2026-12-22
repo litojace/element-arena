@@ -2,8 +2,9 @@
  * Pillarfoot's dry well, seen from over its rim (chapter 1, panels 8 and
  * 16). `well-dry`: its shaft of old stones going down to a dry bed, where
  * Acorn sits; `well-full`: the same well the next morning, brimming with
- * seawater. Each has its lip as a picture of its own (`…-lip`), in front of
- * the cast: at the bottom of the shaft, or leaning over the far side. Also
+ * seawater. In front of the cast, as a picture of its own: the dry well's
+ * lip (`well-dry-lip`: Acorn is at the bottom of the shaft), or the whole
+ * brimming well (`well-full-lip`: they stand behind it, leaning over). Also
  * `well-bucket`, dripping on its rope, and `well-bubble`, the royal
  * bubble with a scroll in it. The scroll is blank: its words are lettered
  * over it in the player's language (docs/scenery-style.md, 5).
@@ -59,8 +60,9 @@ const DRY: WellView = {
   lip: 150,
 };
 const FULL: WellView = {
-  mouth: { y: H * 0.74, rx: 1010, ry: 400 },
-  bed: { y: H * 0.765, rx: 985, ry: 384 },
+  // Low in the frame: its far rim leaves room for who leans over it.
+  mouth: { y: H * 0.9, rx: 1010, ry: 340 },
+  bed: { y: H * 0.925, rx: 985, ry: 325 },
   lip: 130,
 };
 
@@ -240,6 +242,16 @@ function sea(c: Ctx, o: Oval) {
     c.stroke();
   }
 }
+
+/** The whole well, its lip round its brim, in front of who stands behind. */
+const brimming = (view: WellView) => {
+  const stones = lip(view);
+  return (c: Ctx) => {
+    shaft(c, view, true);
+    sea(c, view.bed);
+    stones(c);
+  };
+};
 
 /** The lip: one ring of big worn stones, seen from above. */
 function lip(view: WellView) {
@@ -564,7 +576,7 @@ export const WELL_SET = {
     "well-dry": { ...big, opaque: true, paint: wholeWell(DRY, false) },
     "well-dry-lip": { ...big, paint: lip(DRY) },
     "well-full": { ...big, opaque: true, paint: wholeWell(FULL, true) },
-    "well-full-lip": { ...big, paint: lip(FULL) },
+    "well-full-lip": { ...big, paint: brimming(FULL) },
     "well-bubble": { ...BUBBLE, scale: DEN_SCALE, paint: bubble },
     "well-bucket": { ...BUCKET, scale: DEN_SCALE, paint: bucket },
   },
