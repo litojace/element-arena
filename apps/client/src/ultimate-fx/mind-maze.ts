@@ -1,0 +1,474 @@
+import type { Ability, Zone } from "@arena/shared";
+import { mixColour } from "../animation/colour-cycle";
+import { smoothstep } from "../animation/fade-curves";
+import { fxFor, type Fx } from "../fx-engine";
+import { TAU, ease, shotOn, skyOver, type G } from "../fx-kits";
+import {
+  SQ,
+  floorArc,
+  onRing,
+  wallPiece,
+  wallTones,
+  type Pt,
+  footOf,
+  type WallPiece,
+  type WallTones,
+} from "./solids";
+
+/**
+ * Mystowl · Mind Maze: "A maze at your aim: enemies caught take damage and
+ * are Confused." The maze's plan is cut into the floor, its outer wall on
+ * the very edge of what it hits, and light runs round that edge from the
+ * gate: when the two ends meet, it hits. Then the walls stand up along the
+ * plan, each ring turns a quarter against the next, and they fold down.
+ *
+ * What players must read is in `fx.essential`, at the zone's own radius: the
+ * edge, the floor inside it, and the light that closes on the hit.
+ */
+const INK = 0x24123f;
+const PALE = 0xfdf0ff;
+/** The walls are violet, whatever the skin; its own colour tints them. */
+const VIOLET = 0x7a4fe0;
+
+/** A ring of the maze, sizes as shares of the zone's radius. */
+interface Ring {
+  /** Its outer face. */
+  r: number;
+  /** Way through it: where, and how wide (radians), before it turns. */
+  gates: { at: number; wide: number }[];
+  /** Walls from this ring to the next one in, and where. */
+  spokes: number[];
+  /** Where those reach, and which way the ring turns. */
+  inner: number;
+  way: 1 | -1;
+  high: number;
+}
+const DOWN = Math.PI / 2;
+const RINGS: Ring[] = [
+  {
+    r: 1,
+    gates: [{ at: DOWN, wide: 0.42 }],
+    spokes: [DOWN + 0.75, DOWN + 2.5, DOWN - 1.5],
+    inner: 0.7,
+    way: 1,
+    high: 25,
+  },
+  {
+    r: 0.7,
+    gates: [
+      { at: -DOWN, wide: 0.6 },
+      { at: 0.5, wide: 0.6 },
+    ],
+    spokes: [-DOWN + 0.9, DOWN + 0.4],
+    inner: 0.4,
+    way: -1,
+    high: 21,
+  },
+  {
+    r: 0.4,
+    gates: [{ at: Math.PI - 0.4, wide: 1 }],
+    spokes: [],
+    inner: 0.4,
+    way: 1,
+    high: 17,
+  },
+];
+const THICK = 9;
+/** The gate: where the light starts round the edge, and the walls rise. */
+const GATE = DOWN;
+
+/** The stretches of wall a ring has between its gates. */
+function stretches(ring: Ring): [number, number][] {
+  const gates = [...ring.gates].sort((p, q) => p.at - q.at);
+  return gates.map((g, i) => {
+    const next = gates[(i + 1) % gates.length];
+    return [
+      g.at + g.wide / 2,
+      next.at - next.wide / 2 + (i + 1 === gates.length ? TAU : 0),
+    ];
+  });
+}
+
+/** The maze's plan in the floor: grooves where its walls will stand. */
+function plan(
+  fx: Fx,
+  x: number,
+  y: number,
+  r: number,
+  color: number,
+  k: number,
+) {
+  const deep = mixColour(color, INK, 0.65);
+  fx.floorSolid
+    .fillStyle(color, 0.1 + 0.14 * k)
+    .fillEllipse(x, y, r * 2, r * 2 * SQ);
+  for (const ring of RINGS.slice(1)) {
+    const rr = r * ring.r - THICK / 2;
+    for (const [a0, a1] of stretches(ring)) {
+      const to = a0 + (a1 - a0) * Math.min(1, k * 1.6);
+      floorArc(fx.floorSolid, x, y, rr, a0, to, THICK, deep, 0.75);
+      floorArc(fx.floorSolid, x, y, rr, a0, to, 2.4, color, 0.9);
+    }
+  }
+  for (const ring of RINGS)
+    for (const a of ring.spokes) {
+      const p = onRing(x, y, r * ring.inner, a),
+        far = ring.inner + (ring.r - ring.inner) * Math.min(1, k * 1.6),
+        q = onRing(x, y, r * far - THICK, a);
+      fx.floorSolid
+        .lineStyle(THICK, deep, 0.75)
+        .lineBetween(p.x, p.y, q.x, q.y);
+      fx.floorSolid.lineStyle(2.4, color, 0.9).lineBetween(p.x, p.y, q.x, q.y);
+    }
+  // The edge of what it hits, whole from the first moment.
+  fx.floorSolid
+    .lineStyle(THICK, INK, 0.7)
+    .strokeEllipse(x, y, (r - THICK / 2) * 2, (r - THICK / 2) * 2 * SQ);
+  fx.floorSolid
+    .lineStyle(3, color, 0.95)
+    .strokeEllipse(x, y, r * 2, r * 2 * SQ);
+}
+
+/** Light running round the edge from the gate: its ends meet at the hit. */
+function closingLight(fx: Fx, x: number, y: number, r: number, k: number) {
+  const reach = Math.PI * k;
+  if (reach < 0.02) return;
+  floorArc(
+    fx.floorSolid,
+    x,
+    y,
+    r - THICK / 2,
+    GATE - reach,
+    GATE + reach,
+    5,
+    PALE,
+    0.95,
+  );
+  for (const side of [-1, 1]) {
+    const p = onRing(x, y, r - THICK / 2, GATE + side * reach);
+    fx.floorSolid.fillStyle(0xffffff, 1).fillCircle(p.x, p.y, 5);
+    fx.glow(p.x, p.y, 22, PALE, 0.6, true);
+  }
+}
+
+/** Every wall of a ring turned by `turn`, `high(angle)` px high there. */
+function ringPieces(
+  ring: Ring,
+  x: number,
+  y: number,
+  r: number,
+  turn: number,
+  step: number,
+  high: (a: number) => number,
+): WallPiece[] {
+  const out: WallPiece[] = [],
+    ro = r * ring.r,
+    ri = ro - THICK,
+    at = (d: number, a: number) => onRing(x, y, d, a + turn);
+  for (const [a0, a1] of stretches(ring)) {
+    const n = Math.max(2, Math.round(((a1 - a0) * ro) / step));
+    for (let i = 0; i < n; i++) {
+      const p = a0 + ((a1 - a0) * i) / n,
+        q = a0 + ((a1 - a0) * (i + 1)) / n,
+        // Nearer the camera the outside shows, further off the inside does.
+        front = Math.sin((p + q) / 2 + turn) > 0,
+        [near, far] = front ? [ro, ri] : [ri, ro];
+      out.push({
+        near: [at(near, p), at(near, q)],
+        far: [at(far, p), at(far, q)],
+        h: high((p + q) / 2),
+        stops: [i === 0, i === n - 1],
+        odd: i % 2 === 1,
+      });
+    }
+  }
+  for (const a of ring.spokes) {
+    const from = r * ring.inner,
+      to = ri,
+      half = THICK / 2,
+      // Its long side that faces the camera.
+      side = Math.cos(a + turn) > 0 ? 1 : -1,
+      n = Math.max(1, Math.round((to - from) / step)),
+      edge = (d: number, s: number) => at(d, a + (s * half) / d);
+    for (let i = 0; i < n; i++) {
+      const d0 = from + ((to - from) * i) / n,
+        d1 = from + ((to - from) * (i + 1)) / n;
+      out.push({
+        near: [edge(d0, side), edge(d1, side)],
+        far: [edge(d0, -side), edge(d1, -side)],
+        h: high(a) * 0.92,
+      });
+    }
+  }
+  return out;
+}
+
+/** How long the maze stands after its hit (s), and its beats in shares. */
+const STANDS = 1.15;
+const RISEN = 0.16,
+  TURNED = 0.72;
+
+/** The walls up: they rise from the gate round, turn, and fold down. */
+function maze(
+  fx: Fx,
+  x: number,
+  y: number,
+  r: number,
+  tones: WallTones,
+  k: number,
+) {
+  const turn = fx.reduced
+      ? 0
+      : (Math.PI / 2) * smoothstep(RISEN * 0.8, TURNED, k),
+    step = fx.lavish ? 15 : 26,
+    down = ease(Math.min(1, Math.max(0, (k - TURNED) / (1 - TURNED)))),
+    pieces: WallPiece[] = [];
+  for (const ring of RINGS) {
+    const high = (a: number) => {
+      // Up in turn, the gate's posts first, with a little overshoot.
+      const away =
+          Math.abs(Math.atan2(Math.sin(a - GATE), Math.cos(a - GATE))) /
+          Math.PI,
+        up = Math.min(1, Math.max(0, (k - 0.05 * away) / (RISEN - 0.05)));
+      return (ring.high * Math.sin(up * 1.9) * (1 - down)) / Math.sin(1.9);
+    };
+    pieces.push(...ringPieces(ring, x, y, r, ring.way * turn, step, high));
+    // The shade along its foot, to the lower right.
+    for (const [a0, a1] of stretches(ring))
+      floorArc(
+        fx.floorSolid,
+        x + 3,
+        y + 3,
+        r * ring.r - THICK / 2,
+        a0 + ring.way * turn,
+        a1 + ring.way * turn,
+        THICK + 7,
+        INK,
+        0.3 * (1 - down) * Math.min(1, k / 0.06),
+      );
+  }
+  for (const p of pieces.sort((p, q) => footOf(p) - footOf(q)))
+    wallPiece(fx.stand(footOf(p)), p, tones, Math.min(1, (1 - k) / 0.06));
+}
+
+/** A short feather, broad in the middle, from its quill to its tip. */
+function feather(
+  g: G,
+  base: Pt,
+  tip: Pt,
+  half: number,
+  color: number,
+  alpha: number,
+) {
+  const dx = tip.x - base.x,
+    dy = tip.y - base.y,
+    long = Math.max(1, Math.hypot(dx, dy)),
+    at = (along: number, side: number) => ({
+      x: base.x + dx * along - (dy / long) * side * half,
+      y: base.y + dy * along + (dx / long) * side * half,
+    });
+  g.fillStyle(color, alpha).fillPoints(
+    [
+      at(0, -0.7),
+      at(0.45, -1),
+      at(0.8, -0.6),
+      tip,
+      at(0.8, 0.6),
+      at(0.45, 1),
+      at(0, 0.7),
+    ],
+    true,
+  );
+}
+
+/** The great eye over the maze, an owl's: `open` 0 shut to 1. */
+function greatEye(
+  fx: Fx,
+  x: number,
+  y: number,
+  color: number,
+  open: number,
+  look: number,
+  alpha: number,
+) {
+  if (alpha <= 0) return;
+  const g = fx.solid,
+    w = 84,
+    h = 40 * open,
+    lid = (dir: number, grow = 0) =>
+      Array.from({ length: 13 }, (_, i) => {
+        const t = i / 12 - 0.5;
+        return {
+          x: x + t * (w + grow) * 2,
+          y: y + dir * Math.cos(t * Math.PI) * (h + grow),
+        };
+      }),
+    shape = (grow: number) => [...lid(-1, grow), ...lid(1, grow).reverse()];
+  // Feathers over the brow, then the lids over their quills.
+  for (let i = 0; i < 11; i++) {
+    const a = Math.PI + ((i + 0.5) / 11) * Math.PI,
+      out = Math.cos(a),
+      base = { x: x + out * (w - 2), y: y + Math.sin(a) * (h * 0.94) },
+      // The two at the ends are an owl's tufts: longer, swept outward.
+      long = 21 + 13 * out ** 4,
+      tip = {
+        x: base.x + out * long * 0.9,
+        y: base.y - long * (0.6 + 0.4 * Math.abs(Math.sin(a))),
+      };
+    feather(g, base, tip, 9, INK, alpha);
+    feather(
+      g,
+      base,
+      { x: tip.x - out * 2, y: tip.y + 4 },
+      6,
+      mixColour(color, INK, i % 2 ? 0.12 : 0.34),
+      alpha,
+    );
+  }
+  g.fillStyle(INK, alpha).fillPoints(shape(13), true);
+  g.fillStyle(mixColour(color, INK, 0.45), alpha).fillPoints(shape(9), true);
+  g.fillStyle(mixColour(color, 0xffffff, 0.35), alpha).fillPoints(
+    [...lid(-1, 9), ...lid(-1, 3).reverse()],
+    true,
+  );
+  if (h < 3) return;
+  g.fillStyle(PALE, alpha).fillPoints(shape(0), true);
+  // The iris, cut off by the lids as they close: a stack of flat rounds.
+  const iris = 35,
+    ry = Math.min(iris, h * 0.97),
+    cy = y + look * Math.max(0, h - ry);
+  for (const [k, tone] of [
+    [1, INK],
+    [0.92, mixColour(color, INK, 0.3)],
+    [0.74, color],
+    [0.56, mixColour(color, 0xffffff, 0.45)],
+  ] as const)
+    g.fillStyle(tone, alpha).fillEllipse(x, cy, iris * 2 * k, ry * 2 * k, 26);
+  g.fillStyle(INK, alpha).fillEllipse(x, cy, 26, Math.min(26, ry * 1.5), 22);
+  // The upper lid's shade over the ball, and the light in the eye.
+  g.fillStyle(INK, 0.28 * alpha).fillPoints(
+    [
+      ...lid(-1),
+      ...lid(-1)
+        .reverse()
+        .map((p) => ({ x: p.x, y: p.y + h * 0.42 })),
+    ],
+    true,
+  );
+  g.fillStyle(0xffffff, alpha).fillEllipse(x - 13, cy - ry * 0.4, 10, 8, 14);
+}
+const eyeAt = (g: G, y: number) => skyOver(g.scene, y, 178, 150);
+
+/** Charging: the maze's plan where it will be, and Mystowl's gaze to it. */
+export function mazeWindup(
+  g: G,
+  a: Ability,
+  x: number,
+  y: number,
+  angle: number,
+  aimX: number,
+  aimY: number,
+  color: number,
+  k: number,
+) {
+  const fx = fxFor(g.scene),
+    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
+    tx = x + Math.cos(angle) * d,
+    ty = y + Math.sin(angle) * d;
+  plan(fx, tx, ty, a.radius, color, 0.25 * k);
+  greatEye(fx, tx, eyeAt(g, ty), color, 0.04, 0, smoothstep(0, 0.7, k));
+}
+
+/** The zone: the plan and the closing light, then the hit. */
+export function mindMaze(g: G, z: Zone, progress: number) {
+  const fx = fxFor(g.scene),
+    a = z.ability,
+    { x, y, radius: r, color } = z,
+    strikeAt = (a.tickDelay ?? 0.35) / a.duration,
+    eyeY = eyeAt(g, y);
+  if (progress < strikeAt) {
+    const k = progress / strikeAt;
+    fx.essential(() => {
+      plan(fx, x, y, r, color, 0.25 + 0.75 * k);
+      closingLight(fx, x, y, r, k);
+    });
+    greatEye(
+      fx,
+      x,
+      eyeY,
+      color,
+      0.04 + 0.96 * ease(Math.min(1, k * 1.5)),
+      k,
+      1,
+    );
+    return;
+  }
+  fx.trail(`maze${z.id}`, 999, () => strike(fx, x, y, r, color, eyeY));
+}
+
+/** The hit: the floor it covers lights up and its walls stand. */
+function strike(
+  fx: Fx,
+  x: number,
+  y: number,
+  r: number,
+  color: number,
+  eyeY: number,
+) {
+  const tones = wallTones(mixColour(color, VIOLET, 0.5), INK);
+  fx.ultimate(color, 850);
+  fx.shake(240, 0.008);
+  // Dust pushed out along the walls as they come up.
+  for (let i = 0; i < 12; i++) {
+    const at = onRing(x, y, r * (i % 3 ? 0.98 : 0.68), (i * TAU) / 12 + 0.2);
+    fx.burst({
+      ...at,
+      z: 3,
+      count: 1,
+      kind: "smoke",
+      color: [mixColour(color, 0xffffff, 0.5), 0xcdbfe0],
+      speed: [10, 40],
+      up: [12, 40],
+      life: [0.45, 0.8],
+      size: [7, 12],
+      drag: 2.4,
+    });
+  }
+  // Thoughts shaken loose, hanging weightless between the walls.
+  fx.burst({
+    x,
+    y,
+    z: 20,
+    count: 14,
+    kind: "mote",
+    color: [color, PALE],
+    speed: [r * 0.3, r * 0.9],
+    up: [30, 90],
+    life: [0.7, 1.2],
+    size: [1.4, 2.4],
+    drag: 2.6,
+  });
+  shotOn(fx.scene)(fx.reduced ? 520 : STANDS * 1000, (k) => {
+    const lit = 1 - smoothstep(0, 0.32, k);
+    fx.essential(() => {
+      fx.floorSolid
+        .fillStyle(color, 0.12 * (1 - smoothstep(0.7, 1, k)) + 0.3 * lit)
+        .fillEllipse(x, y, r * 2, r * 2 * SQ);
+      fx.floorSolid
+        .lineStyle(4, PALE, lit)
+        .strokeEllipse(x, y, r * 2, r * 2 * SQ);
+    });
+    maze(fx, x, y, r, tones, k);
+    // The eye shuts on the blow and is gone.
+    const shut = Math.min(1, k / 0.11);
+    greatEye(
+      fx,
+      x,
+      eyeY,
+      color,
+      Math.max(0.04, 1 - ease(shut)),
+      1,
+      1 - smoothstep(0.12, 0.3, k),
+    );
+  });
+}

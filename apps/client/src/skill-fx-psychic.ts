@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import type { Ability, Projectile, Zone } from "@arena/shared";
+import type { Ability, Projectile } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
 import {
   TAU,
@@ -10,6 +10,8 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { mazeWindup, mindMaze } from "./ultimate-fx/mind-maze";
+
 /**
  * Mystowl's kit: telekinesis. Space bends: rings split into cyan and pink
  * edges like light through a lens, motes hang weightless, glyphs burn into
@@ -345,152 +347,6 @@ function ward(
   void a;
 }
 
-// ───────────── Mind Maze ─────────────
-function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    c = z.color,
-    r = z.radius,
-    x = z.x,
-    y = z.y,
-    strikeAt = (a.tickDelay ?? 0.35) / a.duration;
-  if (progress < strikeAt) {
-    // Reticle closes on the target while an eye opens overhead.
-    const k = progress / strikeAt;
-    g.fillStyle(c, 0.06 + k * 0.1).fillEllipse(x, y, r * 2, r * 2 * 0.82);
-    lensRing(fx, x, y, r, c, 0.8, 3, 0.82, true);
-    lensRing(fx, x, y, r * (1.5 - k * 1.2), c, 0.5 + k * 0.5, 3, 0.82, true);
-    glyph(fx, x, y, r * 0.6, c, k, now / 500);
-    const ey = y - 120 - (1 - k) * 30,
-      open = Math.min(1, k * 1.6);
-    fx.solid.fillStyle(INK, 0.5 * open).fillEllipse(x, ey, 64, 30 * open);
-    fx.solid.fillStyle(c, 0.95 * open).fillEllipse(x, ey, 54, 24 * open);
-    fx.solid.fillStyle(WHITE, open).fillCircle(x, ey, 7 * open);
-    fx.glow(x, ey, 60, c, 0.5 * open);
-    if (fx.lavish) {
-      // Lashes of light round the eye, and its gaze settling on the mark.
-      for (let i = 0; i < 9; i++) {
-        const aa = Math.PI + (i / 8) * Math.PI,
-          l0 = 34,
-          l1 = 34 + 22 * open;
-        fx.g
-          .lineStyle(3, i % 2 ? PINK : CYAN, 0.95 * open)
-          .lineBetween(
-            x + Math.cos(aa) * l0,
-            ey + Math.sin(aa) * l0 * 0.55,
-            x + Math.cos(aa) * l1,
-            ey + Math.sin(aa) * l1 * 0.55,
-          );
-      }
-      for (const side of [-1, -0.35, 0.35, 1]) {
-        const gx = x + side * r * (1.1 - k * 0.4),
-          gy = y + Math.abs(side) * r * 0.2;
-        fx.g.lineStyle(2.5, c, 0.3 + k * 0.5).lineBetween(x, ey + 10, gx, gy);
-      }
-    }
-    return;
-  }
-  const k = (progress - strikeAt) / (1 - strikeAt);
-  fx.trail(`ts${z.id}`, 999, () => {
-    fx.decal({ kind: "glyph", x, y, r: r * 0.7, color: c, life: 3 });
-    floatMotes(fx, x, y, 22, c, r);
-    fx.burst({
-      x,
-      y,
-      z: 20,
-      count: 10,
-      kind: "smoke",
-      color: [c, PINK, 0x6a3fa0],
-      speed: [r * 0.6, r * 1.2],
-      up: [10, 40],
-      life: [0.6, 1],
-      size: [10, 16],
-      drag: 2.4,
-    });
-    fx.shake(140, 0.004);
-  });
-  // The maze: broken rings on the floor, turning against each other.
-  for (let i = 0; i < 3; i++) {
-    const rr = r * (0.35 + i * 0.3) * ease(Math.min(1, k * 2.5)),
-      dir = i % 2 ? 1 : -1,
-      a0 = dir * (now / 500) + i * 1.3;
-    for (let seg = 0; seg < 2; seg++) {
-      const b0 = a0 + seg * Math.PI,
-        pts = Array.from({ length: 12 }, (_, q) => {
-          const t = b0 + (q / 11) * 2.4;
-          return { x: x + Math.cos(t) * rr, y: y + Math.sin(t) * rr * 0.82 };
-        });
-      fx.floor
-        .lineStyle(4, i % 2 ? CYAN : PINK, 0.85 * (1 - k))
-        .strokePoints(pts, false);
-    }
-  }
-  if (fx.lavish) {
-    // Walls of the maze: short spokes joining the turning rings.
-    const grow = ease(Math.min(1, k * 2.5));
-    for (let i = 0; i < 12; i++) {
-      const aa = (i * TAU) / 12 + (i % 2 ? 1 : -1) * (now / 900),
-        r0 = r * (0.3 + (i % 2) * 0.32) * grow,
-        r1 = r0 + r * 0.34 * grow,
-        x0 = x + Math.cos(aa) * r0,
-        y0 = y + Math.sin(aa) * r0 * 0.82,
-        x1 = x + Math.cos(aa) * r1,
-        y1 = y + Math.sin(aa) * r1 * 0.82,
-        fade = 1 - k * 0.85;
-      fx.floor
-        .lineStyle(6, i % 2 ? PINK : CYAN, 0.9 * fade)
-        .lineBetween(x0, y0, x1, y1);
-      fx.floor.lineStyle(2, WHITE, 0.8 * fade).lineBetween(x0, y0, x1, y1);
-    }
-    // The eye overhead breaks into glinting shards that fall away.
-    if (k < 0.4) {
-      const f = 1 - k / 0.4,
-        ey = y - 120;
-      for (let i = 0; i < 6; i++) {
-        const aa = (i * TAU) / 6 + 0.3,
-          d = 10 + ease(k / 0.4) * 60,
-          px = x + Math.cos(aa) * d,
-          py = ey + Math.sin(aa) * d * 0.6 + k * 90;
-        fx.g
-          .lineStyle(3, i % 2 ? PINK : CYAN, 0.9 * f)
-          .lineBetween(px, py, px + Math.cos(aa + 1.2) * 8, py + 6);
-      }
-    }
-    // A lens ripple past the maze's edge, a beat behind.
-    if (k > 0.25)
-      lensRing(
-        fx,
-        x,
-        y,
-        r * (1.05 + ease((k - 0.25) / 0.75) * 0.4),
-        c,
-        0.9 * (1 - k),
-        3.5,
-        0.82,
-        true,
-      );
-  }
-  // The psychic hammer: a shaft from above, then the floor ripples.
-  const shaft = Math.max(0, 1 - k * 2.2);
-  fx.glow(x, y - 160, 70, c, 0.6 * shaft, false, 3.2);
-  fx.glow(x, y - 160, 26, WHITE, 0.9 * shaft, false, 4.5);
-  fx.glow(x, y, r * 1.3, c, 0.6 * (1 - k), true);
-  fx.glow(x, y - 10, r * 0.7, WHITE, Math.max(0, 1 - k * 3));
-  lensRing(fx, x, y, r * ease(Math.min(1, k * 1.6)), c, 1 - k, 7, 0.82, true);
-  if (k > 0.15)
-    lensRing(
-      fx,
-      x,
-      y,
-      r * 0.7 * ease(Math.min(1, (k - 0.15) * 2)),
-      c,
-      1 - k,
-      4,
-      0.82,
-      true,
-    );
-}
-
 // ───────────── Casts, hits ─────────────
 function dartCast(
   scene: Phaser.Scene,
@@ -541,49 +397,6 @@ function psychicHit(
       lensRing(fx, x, cy, 6 + ease((k - 0.2) / 0.8) * 22, color, 1 - k, 2, 1);
     fx.glow(x, cy, 30 * (1 - k * 0.5), color, 0.7 * (1 - k));
   });
-}
-/** Wind-up for the zone: the same reticle the server's hit area uses. */
-function strikeWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
-  lensRing(fx, tx, ty, a.radius, color, 0.6, 2, 0.82, true);
-  g.fillStyle(color, 0.05 + k * 0.1).fillEllipse(
-    tx,
-    ty,
-    a.radius * 2 * k,
-    a.radius * 2 * 0.82 * k,
-  );
-  glyph(fx, tx, ty, a.radius * 0.5, color, k * 0.8, now / 400);
-  fx.glow(x, y - 16, 20 + k * 30, color, 0.4 + k * 0.4);
-  if (fx.lavish) {
-    // A dotted thread of thought runs from Mystowl's brow to the mark.
-    const sx = x,
-      sy = y - 30,
-      steps = Math.max(4, Math.round(d / 22));
-    for (let i = 0; i < steps; i++) {
-      const t = (i + ((now / 260) % 1)) / steps;
-      if (t > k + 0.15) break;
-      const px = sx + (tx - sx) * t,
-        py = sy + (ty - sy) * t - Math.sin(t * Math.PI) * 30;
-      fx.g
-        .fillStyle(i % 2 ? PINK : CYAN, 0.6 + k * 0.3)
-        .fillCircle(px, py, 2 + k);
-    }
-  }
-  void hash;
 }
 
 /** Mind Dart lands: a small lens pulse and a few weightless motes. */
@@ -1288,8 +1101,8 @@ function fullMoonCrash(
 export const psychicKit: FxKit = {
   projectile: { "mind-dart": mindDart },
   beam: { "third-eye-ray": focusRay },
-  zone: { "mind-maze": thoughtstrike },
-  windup: { "mind-maze": strikeWindup, "full-moon": fullMoonWindup },
+  zone: { "mind-maze": mindMaze },
+  windup: { "mind-maze": mazeWindup, "full-moon": fullMoonWindup },
   cast: {
     "mind-dart": dartCast,
     "third-eye-ray": rayCast,
