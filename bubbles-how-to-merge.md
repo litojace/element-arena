@@ -1,8 +1,8 @@
 # How to merge the new speech bubbles (claude/story-bubbles)
 
 Merge `origin/claude/story-bubbles` into your chapter's branch (it holds
-claude/story-ch1-panels up to f5f53d3b, chapter 1's new pages and player
-included). Your panels work as they are.
+claude/story-ch1-panels up to 77984e6c, chapter 1's new pages and player
+included; the final commit is 70ada95a). Your panels work as they are.
 
 Tried on 22 Dec, 7:45 PM UTC, against each chapter's branch: chapter 1 merges
 clean. The others have 14 to 34 files in conflict, but nearly all of them are
@@ -27,6 +27,8 @@ this branch, keeps the two apart.
   `.sc-words` and `.sc-part` rules; keep your other ones.
 - `tests/visual/comic-reading.ts`: take the shared one, then add back what
   your chapter added. It calls `comic-bubble-problems.ts` for the bubbles.
+- `cast/index.ts` also: keep `shadowAside` beside `isKeeper`, `isFaceless` and
+  `faceOf`.
 - `i18n/areas/story/c1-*.ts` and `docs/story-server.md`: chapter 1's. Take the
   shared ones.
 - Finale: `aimShades(layer)` goes in the `keepFitted` callback, after
@@ -75,3 +77,6 @@ this branch, keeps the two apart.
 each tail ends by its own speaker, that no face is covered, and the reading
 order. If one panel fails, move its figures or its bubble's `left`/`right`
 wish, or shorten the line.
+
+Known and not the bubbles': `story-map.spec.ts` expects 17 stops on the trail
+and finds 24. It fails the same on claude/story-ch1-panels alone.
