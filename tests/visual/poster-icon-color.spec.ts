@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { colorOf, tokenColors } from "./css-color";
 import { hubMenu, openHub, skipTour, snap } from "./helpers";
 import { pinShopClock } from "./shop-clock";
@@ -6,14 +6,63 @@ import { shopServer } from "./shop-server";
 
 // Color on words and icons, where it tells the player something (owner,
 // 22 Dec 2026; docs/ui-themes.md, "Color on words and icons, not on
-// fields"). Each wears its meaning's token.
+// fields"). Each wears its meaning's token; the names beside them stay cream.
 // The results' marks are in result-rewards.spec.ts.
 
-const NAMES = ["--tx-ok", "--tx-time", "--r-mythic"] as const;
+const NAMES = [
+  "--paper",
+  "--ink",
+  "--tx-coin",
+  "--tx-new",
+  "--tx-ok",
+  "--tx-time",
+  "--r-mythic",
+] as const;
 /** The harness's fighter wears its Mythical. */
 const WORN = "voltkit-stormcrown";
 
 test.use({ viewport: { width: 844, height: 390 } });
+
+const railIcon = (page: Page, action: string) =>
+  colorOf(
+    page,
+    `.lobby-rail [data-lobby-action="${action}"] .lobby-rail-icon > svg`,
+  );
+
+test("the Lobby's menu icons wear what waits behind them, their names stay cream", async ({
+  page,
+}, info) => {
+  await skipTour(page);
+  await openHub(page);
+  const t = await tokenColors(page, NAMES);
+  expect(await railIcon(page, "fighters")).toEqual(
+    await colorOf(page, ".lobby-name h2"),
+  );
+  expect(await railIcon(page, "shop")).toEqual(t["--tx-coin"]);
+  expect(await railIcon(page, "wardrobe")).toEqual(t["--tx-new"]);
+  expect(await railIcon(page, "missions")).toEqual(t["--tx-time"]);
+  expect(await railIcon(page, "friends")).toEqual(t["--tx-ok"]);
+  // Your rank's own color once you have one, as the chip under the fighter.
+  await expect(page.locator("#lobby-rank-chip")).toBeVisible();
+  const rank = await page
+    .locator("#lobby-rank-chip")
+    .evaluate((el) => (el as HTMLElement).style.getPropertyValue("--rank"));
+  expect(
+    await page
+      .locator('.lobby-rail [data-lobby-action="ranks"]')
+      .evaluate((el) => (el as HTMLElement).style.getPropertyValue("--rank")),
+  ).toBe(rank);
+  if (!rank) expect(await railIcon(page, "ranks")).toEqual(t["--paper"]);
+  for (const action of ["fighters", "shop", "missions", "ranks", "friends"])
+    expect(
+      await colorOf(page, `.lobby-rail [data-lobby-action="${action}"] > span`),
+      `${action}'s name`,
+    ).toEqual(t["--paper"]);
+  await snap(page, info, "icon-color-lobby");
+  // The open screen's icon is ink on its cream block.
+  await hubMenu(page, "shop");
+  expect(await railIcon(page, "shop")).toEqual(t["--ink"]);
+});
 
 test("Missions: the clock is the time blue; a finished mission's count and tick are green", async ({
   page,

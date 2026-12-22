@@ -10,6 +10,7 @@
  * - Not an inline script in index.html: those are allowed by hash in the
  *   Content-Security-Policy and Render's headers.
  */
+import { FIGHTER_COLOUR_HOSTS } from "./app/fighter-colour-hosts";
 import { css as posterCss } from "./themes/poster/index";
 
 export type UiThemeId = "poster";
@@ -53,21 +54,7 @@ let elementColour = "";
 /** What Poster shows as the fighter's colour: the fighter's own, or the
  *  field colour the Lobby gives it (Voltkit). */
 let fieldColour = "";
-/**
- * Poster's chrome has colours of its own (cream, ink, gold and red; owner,
- * 27 Nov 2026). Where it still shows the Lobby fighter's element
- * colour, as `--fighter`: the Lobby's name plate, the raid room's backdrop
- * and the battle's sheets (a win is the fighter's colour). A rule in a
- * style sheet of its own rather than a property on the root: changing a
- * custom property on the root restyles every element on the page (about
- * 59 ms on a throttled phone at each fighter switch, 27 Nov 2026), while a
- * rule's change reaches only what its selector names, and what is made
- * later still gets it. In the Lobby that is the name plate alone, the one
- * thing there that reads it: on the whole Lobby layer each switch restyled
- * its 320-odd elements (about 45 ms on a 4× slowed CPU, 15 Dec 2026).
- */
-export const FIGHTER_COLOUR_HOSTS =
-  ".lobby-layer .lobby-name, .room-screen, #arena-overlay";
+/** The style sheet that holds --fighter (app/fighter-colour-hosts.ts). */
 const FIGHTER_SHEET = "ui-fighter-colour";
 function paintElementColour() {
   if (typeof document === "undefined") return;
@@ -109,7 +96,7 @@ export function setPageElementColour(colour: string) {
 /**
  * The Lobby fighter's element colour (a `#rrggbb`). The Lobby keeps it in
  * step (lobby-screen.ts). Poster shows it only on the fighter's own things
- * (`--fighter`, above), where `field` stands in for it when the Lobby
+ * (`--fighter`, app/fighter-colour-hosts.ts), where `field` stands in for it when the Lobby
  * gives one. Written only when it changes.
  */
 export function setUiElementColour(colour: string, field = colour) {

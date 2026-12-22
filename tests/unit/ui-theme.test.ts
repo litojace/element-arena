@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { FIGHTER_COLOUR_HOSTS } from "../../apps/client/src/app/fighter-colour-hosts";
 import {
-  FIGHTER_COLOUR_HOSTS,
   PAGE_ELEMENT_HOST,
   UI_THEME,
   UI_THEME_CSS,
@@ -189,9 +189,10 @@ describe("the fighter's colour, written where it is read", () => {
     expect(src).toContain("setPageElementColour(");
     expect(src).not.toMatch(/body\.style\.setProperty\(\s*"--element"/);
   });
-  it("in the Lobby, --fighter sits on the name plate, the one thing there that reads it", () => {
+  it("in the Lobby, --fighter sits on the name plate and the Fighters icon, the two things there that read it", () => {
     const hosts = FIGHTER_COLOUR_HOSTS.split(",").map((h) => h.trim());
     expect(hosts).toContain(".lobby-layer .lobby-name");
+    expect(hosts).toContain('.lobby-rail [data-lobby-action="fighters"]');
     expect(hosts).not.toContain(".lobby-layer");
   });
 });

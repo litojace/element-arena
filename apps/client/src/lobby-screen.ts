@@ -16,7 +16,12 @@ import { reducedMotion } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
-import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
+import {
+  setHudAttribute,
+  setHudHidden,
+  setHudStyle,
+  setHudText,
+} from "./hud-dom";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
@@ -659,6 +664,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.body.classList.add("hub-screen");
   const $ = <T extends HTMLElement>(id: string) =>
     layer.querySelector<T>(`#${id}`)!;
+  const ranksButton = layer.querySelector<HTMLElement>(
+    '.lobby-rail [data-lobby-action="ranks"]',
+  )!;
   // The pet you take along, beside your fighter (pets/lobby-pet.ts).
   const pet = mountLobbyPet($("lobby-fighter"));
   // Golden Hour (golden-hour.ts): a sticker on PLAY from a few hours before
@@ -1486,6 +1494,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         if (rank) chip.setAttribute("aria-label", rank.label);
         else chip.removeAttribute("aria-label");
       }
+      // The rail's Ranks icon wears your rank's color, whoever leads.
+      setHudStyle(ranksButton, "--rank", view.rank?.color ?? "");
       // Your win streak against people (BOUNTY): from 2 in a row, and the
       // bounty on you from 3. Not under a leader's fighter.
       const streak = host ? 0 : (view.economy?.pvpStreak?.now ?? 0);

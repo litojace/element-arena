@@ -568,7 +568,10 @@ game was yellow):
     the time blue, a finished mission's count and tick green; the result's
     XP mark is blue and its Rank mark your rank's color; a friend you can
     join reads green; what you wear in the Wardrobe is in its rarity's
-    color, and "Equipped" has a green tick.
+    color, and "Equipped" has a green tick. The Lobby's menu icons wear
+    what waits behind them (`--rail-icon`, `lobby.css`): your fighter's
+    element, coins, a new look (violet), XP, your rank (cream until you
+    have one), who is online; their names stay cream.
     Color is never the only sign: each keeps its word, number or shape.
   - A new word that means one of these takes its token, not a new colour;
     a sixth meaning is a change to this list first.

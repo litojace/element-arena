@@ -267,6 +267,31 @@
   width: 20px;
   height: 20px;
 }
+/* Each icon in the color of what waits behind it (owner, 22 Dec 2026:
+   color on words and icons, nothing behind them): your fighter's element,
+   coins, a new look, XP, your rank (cream until you have one), who is
+   online. The names stay cream, and the open screen's icon is ink. */
+:root[data-ui="poster"] .lobby-layer .lobby-rail .lobby-rail-icon > svg {
+  color: var(--rail-icon, var(--paper));
+}
+:root[data-ui="poster"] .lobby-layer [data-lobby-action="fighters"] {
+  --rail-icon: var(--fighter);
+}
+:root[data-ui="poster"] .lobby-layer [data-lobby-action="shop"] {
+  --rail-icon: var(--tx-coin);
+}
+:root[data-ui="poster"] .lobby-layer [data-lobby-action="wardrobe"] {
+  --rail-icon: var(--tx-new);
+}
+:root[data-ui="poster"] .lobby-layer [data-lobby-action="missions"] {
+  --rail-icon: var(--tx-time);
+}
+:root[data-ui="poster"] .lobby-layer [data-lobby-action="ranks"] {
+  --rail-icon: var(--rank);
+}
+:root[data-ui="poster"] .lobby-layer [data-lobby-action="friends"] {
+  --rail-icon: var(--tx-ok);
+}
 :root[data-ui="poster"] .lobby-layer .lobby-rail span {
   color: var(--paper);
   font: 400 calc(18px * var(--text-scale, 1)) / 1 var(--font-display);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { FIGHTER_COLOUR_HOSTS } from "../../apps/client/src/app/fighter-colour-hosts";
 import { hubMenu, openHub, skipTour, leaveRaids } from "./helpers";
 import { expectNewInShop, pinShopClock } from "./shop-clock";
 
@@ -227,15 +228,13 @@ test("Poster: words keep AA contrast in every element colour", async ({
   const shots = process.env.CONTRAST_SHOTS;
   for (const [name, hex] of Object.entries(COLOURS)) {
     await page.evaluate(
-      // Where the game writes the fighter's colour (ui-theme.ts,
-      // FIGHTER_COLOUR_HOSTS); on the element itself, over the game's rule.
-      (hex) => {
-        for (const host of document.querySelectorAll<HTMLElement>(
-          ".lobby-layer .lobby-name, .room-screen, #arena-overlay",
-        ))
+      // Where the game writes the fighter's colour
+      // (fighter-colour-hosts.ts); on the element itself, over the game's rule.
+      ([hosts, hex]) => {
+        for (const host of document.querySelectorAll<HTMLElement>(hosts))
           host.style.setProperty("--fighter", hex);
       },
-      hex,
+      [FIGHTER_COLOUR_HOSTS, hex] as const,
     );
     failures.push(...(await measure(page, `${name} lobby`)));
     if (shots) await page.screenshot({ path: `${shots}/${name}-lobby.png` });
