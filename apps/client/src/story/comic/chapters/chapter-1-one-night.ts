@@ -69,26 +69,26 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               facing: "right",
               light: 0.6,
               beats: [{ at: 300, pose: "basic" }],
-              spot: { x: 35, bottom: 12, height: 52 },
+              spot: { x: 37, bottom: 12, height: 52 },
             },
           ],
           sounds: [
             {
               text: "BONK!",
-              x: 53,
-              bottom: 52,
+              x: 54,
+              bottom: 36,
               tilt: -8,
               size: "loud",
               at: 540,
             },
             {
               text: { line: "story.ch1.oneNight.do" },
-              x: 66,
+              // The note holds over the square, clear of the crash under it.
+              x: 60,
               bottom: 62,
               tilt: 5,
               size: "loud",
               at: 1050,
-              drift: true,
             },
             {
               text: "mm~",

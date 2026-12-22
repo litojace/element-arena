@@ -361,8 +361,12 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* In the middle where the bubble is wider than its words (a "No." under a
+   long name). */
 :root[data-ui="poster"] .story-comic .sc-words {
   display: block;
+  width: fit-content;
+  margin-inline: auto;
 }
 
 /* ── bare words on the panel ──

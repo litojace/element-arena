@@ -60,7 +60,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               who: "terradon",
               pose: "sit",
               mood: "happy",
-              spot: { x: 80, bottom: 15, height: 36 },
+              spot: { x: 80, bottom: 18, height: 36 },
             },
             {
               who: "wombolder",
@@ -71,7 +71,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 2600, pose: "victory" },
                 { at: 3900, pose: "idle" },
               ],
-              spot: { x: 43, bottom: 13, height: 38 },
+              spot: { x: 43, bottom: 16, height: 38 },
             },
             {
               who: "you",
@@ -79,13 +79,13 @@ export const CHAPTER_1_PLAN_A: Comic = {
               facing: "down",
               tag: true,
               holds: [{ at: 1700, pose: "idle" }],
-              spot: { x: 27, bottom: 14, height: 32 },
+              spot: { x: 27, bottom: 17, height: 32 },
             },
           ],
           sounds: [
             {
               text: "hmmMMmm~",
-              x: 46,
+              x: 50,
               bottom: 20,
               tilt: -4,
               size: "soft",

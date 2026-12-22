@@ -88,22 +88,32 @@ export async function renderCasts(
 }
 
 /** Render a recorded sound at `level` through the effects bus (audio.ts). */
-export async function renderRecording(
+export const renderRecording = (
   recording: AudioBuffer,
   level: number,
   bus: number,
+) => renderRecordings([{ recording, level, at: 0 }], bus);
+
+/** Render recorded sounds, each `at` s, through one effects bus. */
+export async function renderRecordings(
+  plays: readonly { recording: AudioBuffer; level: number; at: number }[],
+  bus: number,
 ) {
+  const ends = plays.map((p) => p.at + p.recording.duration);
   const ctx = new OfflineAudioContext(
     1,
-    Math.ceil(RATE * (LEAD + recording.duration + 0.15)),
+    Math.ceil(RATE * (LEAD + Math.max(0, ...ends) + 0.15)),
     RATE,
   );
-  const source = ctx.createBufferSource();
-  source.buffer = recording;
-  const gain = ctx.createGain();
-  gain.gain.value = level;
-  source.connect(gain).connect(outputOf(ctx, bus));
-  source.start(LEAD);
+  const out = outputOf(ctx, bus);
+  for (const p of plays) {
+    const source = ctx.createBufferSource();
+    source.buffer = p.recording;
+    const gain = ctx.createGain();
+    gain.gain.value = p.level;
+    source.connect(gain).connect(out);
+    source.start(LEAD + p.at);
+  }
   return withoutLead(await ctx.startRendering());
 }
 

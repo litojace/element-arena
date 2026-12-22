@@ -149,9 +149,10 @@ for (const size of SIZES)
       const world = await page.locator(".wt-world").boundingBox();
       // Two to three screens of trail and more.
       expect(world!.width / view!.width).toBeGreaterThan(1.8);
-      // The next stop (T4) is picked and sits in the middle of the view.
+      // The next stop (T4's comic, not read yet) is picked and sits in the
+      // middle of the view.
       const next = page.locator(".wm-stop.is-picked");
-      await expect(next).toHaveAttribute("data-wm-stop", "c1-t4");
+      await expect(next).toHaveAttribute("data-wm-stop", "ch1.acorn");
       // The middle of what shows: left of the card floating over the trail.
       const card = await page.locator(".wm-card").boundingBox();
       const seen = card!.x - 12 - view!.x;
