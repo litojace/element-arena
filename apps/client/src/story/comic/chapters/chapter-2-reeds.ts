@@ -32,7 +32,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
             pose: "sit",
             facing: "down",
             mood: "happy",
-            spot: { x: 62, bottom: 12, height: 39 },
+            spot: { x: 62, bottom: 11, height: 34 },
           },
           {
             who: "tidefin",

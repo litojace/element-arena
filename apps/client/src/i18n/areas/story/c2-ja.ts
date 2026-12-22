@@ -24,7 +24,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.landCreature": "うん。速いね。陸の生き物にしては。",
   "story.ch2.pearls.stillOut":
     "Coralの真珠、まだ干潟にあるよ。お茶の時間には潮が戻る。",
-  "story.ch2.pearls.keepUp": "ついてきて！来なくてもいいけど！平気だし！",
+  "story.ch2.pearls.keepUp": "ついてきて！別にいいけど！平気！",
   "story.ch2.wreck.theScroll": "流れが強くて。戻ってきたのは、えっと。巻物。",
   "story.ch2.wreck.youHaveIt": "巻物、持ってるよ。",
   "story.ch2.wreck.forNothing": "…じゃあ何の用もなく戻ってきた。当然。",
@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.alone":
     "それで本当にだれも来ない。ひとりぼっち。クールじゃないよね。",
   "story.ch2.reeds.seedlings": "潮が苗をのみこんでるよ。",
-  "story.ch2.reeds.thingsGrow": "そのうち何とかなるよ…。育つものは育つ…。",
+  "story.ch2.reeds.thingsGrow": "そのうち何とかなる…。育つものは育つ…",
   "story.ch2.marsh.poppedThose":
     "あの泡、割ってくれたよね。こっちに来てたやつ。",
   "story.ch2.marsh.thanks": "…ありがと。ふだんは、だれも待たないんだけど。",

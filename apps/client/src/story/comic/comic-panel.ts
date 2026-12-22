@@ -90,6 +90,8 @@ function sound(s: ComicSound) {
     "--tilt": `${s.tilt}deg`,
     "--at": `${s.at ?? 0}ms`,
   });
+  // A translated one may take two lines, marks over its capitals.
+  if (typeof s.text !== "string") node.style.setProperty("--sound-line", "1.4");
   if (s.drift) node.classList.add("is-drift");
   if (s.until !== undefined) {
     node.classList.add("is-brief");

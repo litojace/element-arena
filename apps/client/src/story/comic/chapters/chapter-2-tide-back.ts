@@ -178,7 +178,7 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "down",
             mood: "focus",
             light: 0.8,
-            spot: { x: 50, bottom: 12, height: 48 },
+            spot: { x: 50, bottom: 11, height: 45 },
           },
         ],
         bubbles: [
@@ -316,8 +316,8 @@ export const TIDE_BACK: ComicPage[] = [
           },
           {
             text: "SPLOOSH",
-            x: 61,
-            bottom: 49,
+            x: 65,
+            bottom: 51.5,
             tilt: 7,
             size: "loud",
             at: 2350,

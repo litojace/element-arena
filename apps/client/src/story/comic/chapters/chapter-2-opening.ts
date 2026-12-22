@@ -19,7 +19,7 @@ const ORDER_UNDER_ARM: ThingInHand = {
 };
 
 /** Where Tidefin stands on the boardwalk as it talks to you (3, 3a). */
-const TIDEFIN_ON_DECK = { x: 60, bottom: 14, height: 41 } as const;
+const TIDEFIN_ON_DECK = { x: 60, bottom: 14, height: 37.5 } as const;
 
 export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
   // Panel 0: the letter in Pillarfoot's well, as chapter 1 left it.
@@ -228,7 +228,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           {
             who: "tidefin",
             line: "story.ch2.opening.sameSeal",
-            left: 14,
+            left: 5,
             right: 34,
             top: 5,
             at: 1100,
@@ -236,7 +236,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           {
             who: "tidefin",
             line: "story.ch2.opening.alone",
-            left: 14,
+            left: 5,
             right: 34,
             top: 20,
             at: 2900,
@@ -323,24 +323,24 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             ],
             beats: [{ at: 2300, pose: "blink" }],
             noShadow: true,
-            spot: { x: 27, bottom: -34, height: 104 },
+            spot: { x: 27, bottom: -34, height: 92 },
           },
         ],
         bubbles: [
           {
             who: "tidefin",
             line: "story.ch2.opening.notRelated",
-            left: 50,
+            left: 36,
             right: 5,
-            top: 14,
+            top: 8,
             at: 400,
           },
           {
             who: "tidefin",
             line: "story.ch2.opening.mightBe",
-            left: 50,
+            left: 36,
             right: 5,
-            top: 32,
+            top: 22,
             at: 2300,
           },
         ],

@@ -13,7 +13,7 @@ const FACE_TO_FACE: ComicActor[] = [
     facing: "right",
     mood: "focus",
     noShadow: true,
-    spot: { x: 32, bottom: -34, height: 98 },
+    spot: { x: 32, bottom: -38, height: 93 },
   },
   {
     who: "you",

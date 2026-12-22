@@ -52,7 +52,13 @@ for (const [chapter, ids] of CHAPTERS)
             { info },
           );
           const comic = COMICS.find((c) => c.id === id)!;
-          expect(pages, id).toEqual(comic.pages.map((p) => p.id));
+          // It picks the first reply: a page after another is not read.
+          const picked = comic.pages.map((p) => p.replies?.[0].id);
+          expect(pages, id).toEqual(
+            comic.pages
+              .filter((p) => !p.after || picked.includes(p.after))
+              .map((p) => p.id),
+          );
         }
         expect(errors).toEqual([]);
       } finally {

@@ -34,7 +34,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
               { at: 900, facing: "right" },
               { at: 3200, facing: "left" },
             ],
-            spot: { x: 34, bottom: 13, height: 36 },
+            spot: { x: 34, bottom: 11, height: 34 },
           },
           {
             who: "you",

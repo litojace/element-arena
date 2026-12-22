@@ -78,7 +78,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
         sounds: [
           {
             text: "KRRRIK",
-            x: 66,
+            x: 72,
             bottom: 62,
             tilt: -7,
             size: "loud",

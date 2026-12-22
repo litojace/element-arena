@@ -3,7 +3,7 @@ import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 
 /** On its idol's steps, the idol's frills behind its own. */
-const TIDELOTL_AT = { x: 55, bottom: 15, height: 56 } as const;
+const TIDELOTL_AT = { x: 55, bottom: 11, height: 49 } as const;
 
 /** The three of you at the foot of the frame, backs to us, Tidefin first. */
 const TINY: ComicActor[] = [
@@ -82,8 +82,8 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
         sounds: [
           {
             text: "SPLASH",
-            x: 68,
-            bottom: 54,
+            x: 76,
+            bottom: 40,
             tilt: 8,
             size: "loud",
             at: 800,
@@ -94,7 +94,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             who: "tidelotl",
             line: "story.ch2.idol.halt",
             left: 4,
-            right: 57,
+            right: 14,
             top: 4,
             at: 2400,
           },
@@ -102,7 +102,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             who: "tidelotl",
             line: "story.ch2.idol.out",
             left: 4,
-            right: 57,
+            right: 14,
             top: 20,
             at: 3600,
           },

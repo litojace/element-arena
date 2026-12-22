@@ -186,10 +186,11 @@ const UNDER_GAP = 4;
 /**
  * Moves a bubble down, name tag and all, clear of the ones already said:
  * who speaks again after an answer covers nobody's words, its own first
- * ones neither. Right over its speaker's next words, a bubble gives up its
+ * ones neither. It goes no lower than leaves its tail room over the head
+ * at `headY`. Right over its speaker's next words, a bubble gives up its
  * tail to them, as one that is followed at once does (story.css).
  */
-function clearEarlier(bubble: HTMLElement, panel: HTMLElement) {
+function clearEarlier(bubble: HTMLElement, panel: HTMLElement, headY: number) {
   const box = boxOf(bubble);
   const tagTop = bubble.querySelector<HTMLElement>(".sc-who")?.offsetTop ?? 0;
   const index = Number(bubble.dataset.index);
@@ -210,12 +211,11 @@ function clearEarlier(bubble: HTMLElement, panel: HTMLElement) {
         bubble.style.getPropertyValue("--at"),
       );
     }
-    if (above)
-      down = Math.max(
-        down,
-        said.top + said.height + UNDER_GAP - (box.top + tagTop),
-      );
+    // One that covers nothing stays where its data puts it, however close.
+    const covers = said.top + said.height - (box.top + tagTop);
+    if (above && covers > 0) down = Math.max(down, covers + UNDER_GAP);
   }
+  down = Math.min(down, headY - TAIL_GAP - TAIL_MIN - (box.top + box.height));
   if (down > 0) {
     const margin = Number.parseFloat(bubble.style.marginTop || "0") + down;
     bubble.style.marginTop = `${margin}px`;
@@ -252,6 +252,8 @@ export function fitBubble(bubble: HTMLElement) {
   bubble.style.left = `${left}px`;
   const before = bubbleBefore(bubble, panel);
   if (before) {
+    // Measured from the same edge, so no rounding opens a seam between them.
+    slot.style.top = before.parentElement!.style.top;
     const first = boxOf(before);
     // Right under the one before, sharing its bottom edge, or beside it,
     // their tops in line.
@@ -259,7 +261,7 @@ export function fitBubble(bubble: HTMLElement) {
       ? first.top + first.height - BUBBLE_INK
       : first.top;
     bubble.style.marginTop = `${top - slot.offsetTop}px`;
-  } else clearEarlier(bubble, panel);
+  } else clearEarlier(bubble, panel, head.y);
   aimTail(bubble, head);
 }
 

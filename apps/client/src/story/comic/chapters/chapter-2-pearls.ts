@@ -64,7 +64,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             holds: [{ at: 5400, pose: "idle" }],
             turns: [{ at: 5700, facing: "left" }],
             legs: [{ at: 5800, ms: 1200, to: { x: -60 }, gait: "run" }],
-            spot: { x: 34, bottom: 11, height: 38 },
+            spot: { x: 34, bottom: 10, height: 35 },
           },
         ],
         bubbles: [

@@ -238,9 +238,14 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               : Math.abs(R(before).bottom - r.top - 3) < 1);
           if (!joined) out.push(`follow-on bubble not joined: ${words(text)}`);
         }
+        // Said on under it by its speaker after an answer, it gave its tail
+        // to those words (comic-bubbles.ts, clearEarlier).
+        const handedOn =
+          bubble.classList.contains("is-followed") ||
+          bubble.classList.contains("is-resumed");
         const tailShows =
           Number(getComputedStyle(bubble, "::before").opacity) > 0.05;
-        if (tailShows === bubble.classList.contains("is-followed"))
+        if (tailShows === handedOn)
           out.push(
             `${tailShows ? "a tail too many" : "no tail"}: ${words(text)}`,
           );
