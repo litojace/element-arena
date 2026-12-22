@@ -336,9 +336,12 @@ describe("the Take along toast", () => {
 describe("the stage's lit floor", () => {
   it("shares its middle and flatness with the pet's shadow", () => {
     for (const petSpecies of PET_SPECIES_IDS) {
-      const skin = classicPetSkin(petSpecies);
+      const skin = PET_SKIN_BY_ID[classicPetSkin(petSpecies)]!;
       const { cy, rx, ry } = petShadowShape(skin);
-      const html = petStageMarkup({ petSpecies }, data());
+      const html = petStageMarkup(
+        { petSpecies },
+        { pets: null, economy: null },
+      );
       const y = Number(/--pet-floor-y:([\d.]+)%/.exec(html)![1]);
       const h = Number(/--pet-floor-h:([\d.]+)%/.exec(html)![1]);
       expect(y, petSpecies).toBe(cy);
