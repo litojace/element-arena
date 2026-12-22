@@ -46,7 +46,7 @@ const lines: Lines<typeof battle> = {
 
   "battle.prism.turn": "Xoay gương",
   "battle.prism.turn.title": "Đánh vào chiếc gương gần đó để xoay nó 45°",
-  "battle.prism.away": "Nhìn đi chỗ khác",
+  "battle.prism.away": "Quay mặt",
   "battle.prism.away.title": "Giữ để ngắm tránh khỏi Prismell khi nó Chói Lòa",
 
   "battle.twins.group": "Chọn ngắm vào bé nào",
