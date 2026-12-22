@@ -67,7 +67,8 @@ describe("a story scene's closer shot", () => {
     const close = at("hush");
     expect(close).toBeGreaterThan(view.zoomX * 1.5);
     let was = close;
-    for (let ms = 0; ms < STORY_SHOT.easeMs + 32; ms += 16) {
+    expect(at("look")).toBe(close);
+    for (let ms = 0; ms < STORY_SHOT.outMs + 32; ms += 16) {
       const now = at("heel");
       expect(now).toBeLessThanOrEqual(was);
       expect(was - now).toBeLessThan(0.03);
@@ -88,7 +89,12 @@ describe("a story scene's closer shot", () => {
     expect(closeScene(undefined)).toBeUndefined();
   });
 
-  it("never comes in later with Reduce motion", () => {
+  it("has no closer shot at all with Reduce motion", () => {
+    const still = new StoryShot();
+    for (const step of ["hush", "look", "heel"])
+      expect(still.view(view, screen, room(step), where, 16, true)).toEqual(
+        view,
+      );
     const shot = new StoryShot();
     const told = {
       ...room("hush"),

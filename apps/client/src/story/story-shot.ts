@@ -5,10 +5,13 @@
  * phone. The fight's own camera has the rest.
  *
  * It only ever shows a part of what that camera shows, so it needs no
- * bounds of its own. It eases in and out; with Reduce motion nothing
- * travels: a scene that opens close is close, and none comes in later.
+ * bounds of its own. It eases in and out; with Reduce motion there is none.
  */
 import type { Snapshot } from "../../../../packages/shared/src/index";
+import {
+  SHY_START,
+  shyTogether,
+} from "../../../../packages/shared/src/story/shy-start";
 import type { CameraView } from "../follow-camera";
 
 /** Room kept round the two (world px), and how far in it may come. */
@@ -16,8 +19,12 @@ export const STORY_SHOT = {
   besideThem: 300,
   overThem: 210,
   most: 2,
-  /** How long it takes to come in or go out again (ms). */
-  easeMs: 700,
+  /**
+   * How long it takes to come in, and to go out again (ms): the first wave
+   * of "Shh" waits until it is out.
+   */
+  inMs: 700,
+  outMs: SHY_START.out * 1000,
 };
 
 type At = { x: number; y: number };
@@ -28,7 +35,7 @@ const clamp = (n: number, lo: number, hi: number) =>
 export function closeScene(
   story: Snapshot["story"],
 ): "opening" | "later" | undefined {
-  if (story?.shy) return story.shy.step === "heel" ? undefined : "opening";
+  if (story?.shy) return shyTogether(story.shy.step) ? undefined : "opening";
   const step = story?.tussle?.step;
   return step === "bonk" || step === "note" ? "later" : undefined;
 }
@@ -83,9 +90,11 @@ export class StoryShot {
       this.in = scene === "opening" ? 1 : 0;
       this.two = undefined;
     }
-    const wants = scene === "opening" || (scene === "later" && !reduced);
-    const step = reduced ? 1 : delta / STORY_SHOT.easeMs;
-    this.in = clamp(this.in + (wants ? step : -step), 0, 1);
+    if (reduced) this.in = 0;
+    else {
+      const { inMs, outMs } = STORY_SHOT;
+      this.in = clamp(this.in + (scene ? delta / inMs : -delta / outMs), 0, 1);
+    }
     if (scene && state) {
       const [you, other] = [false, true].map((body) =>
         state.players.find((p) => !!p.body === body),

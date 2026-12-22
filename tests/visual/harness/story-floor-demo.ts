@@ -1,7 +1,6 @@
 /**
- * Local capture fixture: a story stage's floor game as the server builds it
- * (apps/server/src/story/floor/), run in the page with no accounts or
- * rewards: First Tussle. The client sees its snapshots as it would a real
+ * Local capture fixture: a stage of the finale as the server builds it, run
+ * in the page with no accounts or rewards: First Tussle, or "Shh". The client sees its snapshots as it would a real
  * room's. `step` runs the room on; `play` runs it live, frame by frame.
  */
 import {
@@ -12,37 +11,22 @@ import {
   type Input,
 } from "../../../packages/shared/src/index";
 import { STORY_CHAPTERS } from "../../../packages/shared/src/story/catalog";
-import { FINALE_T5 } from "../../../packages/shared/src/story/drafts/finale";
+import {
+  FINALE_T3,
+  FINALE_T5,
+} from "../../../packages/shared/src/story/drafts/finale";
 import { storyRoomPlan } from "../../../packages/shared/src/story/room-plan";
 import {
   createStoryRoom,
   seatStory,
 } from "../../../apps/server/src/story/story-room";
-import type { FloorGameMaker } from "../../../apps/server/src/story/floor/floor-game";
-import { FLOOR_GAMES } from "../../../apps/server/src/story/floor/floor-games";
-import { ShyStart } from "../../../apps/server/src/story/shy/shy-start";
-import {
-  FAWNFARE_ID,
-  FAWNFARE_NAME,
-} from "../../../packages/shared/src/story/first-tussle";
 import { audio } from "../../../apps/client/src/battle/scene-deps";
 import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/finale-bump";
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
-import type { FloorRoom } from "../../../apps/server/src/story/floor/floor-room";
 
-/** The first seconds of "Shh" on their own: no Echoes come after them. */
-export const shyDemo: FloorGameMaker = ({ arena, player, seat }) => {
-  const shy = new ShyStart(
-    seat(FAWNFARE_ID, FAWNFARE_NAME, "fawnfare"),
-    player,
-    arena.time,
-  );
-  return {
-    step: (dt) => shy.step(dt, arena.time),
-    snapshot: () => shy.snapshot(),
-  };
-};
+/** The finale's stages a scene is played in: "Shh" and First Tussle. */
+const STAGES = { shy: FINALE_T3, tussle: FINALE_T5 };
 
 /** Panel 17's page made ready behind First Tussle, as its stage will. */
 export const prepareLastPage = (champion: CharacterId) =>
@@ -58,11 +42,11 @@ export function createFloorDemo(
   serial = 0,
   champion: CharacterId = "voltkit",
   brief = false,
-  game: FloorGameMaker = FLOOR_GAMES["first-tussle"],
+  scene: keyof typeof STAGES = "tussle",
 ) {
-  const stage = FINALE_T5;
+  const stage = STAGES[scene];
   const plan = storyRoomPlan(stage, false, 4242);
-  const arena = createStoryRoom("STORY42", plan) as FloorRoom;
+  const arena = createStoryRoom("STORY42", plan);
   // The client skips events whose id it has passed (CLAUDE.md).
   arena.serial = serial;
   const me = arena.add("me", "Tester", champion);
@@ -77,11 +61,7 @@ export function createFloorDemo(
     },
     4242,
   );
-  // A scene that has no stage of its own yet is played in this one's room.
-  const own = FLOOR_GAMES["first-tussle"];
-  FLOOR_GAMES["first-tussle"] = game;
   arena.start();
-  FLOOR_GAMES["first-tussle"] = own;
   const begin = () => {
     arena.acknowledgeInstructions(me.id);
     for (let i = 0; i < 600 && arena.phase !== "playing"; i++)

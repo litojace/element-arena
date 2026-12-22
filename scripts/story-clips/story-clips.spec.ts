@@ -77,7 +77,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
         (w.__raidArena?.serial ?? 0) + 1000,
         champion,
         false,
-        game === "shy" ? m.shyDemo : undefined,
+        game,
       );
       w.__floor.snapshot();
       w.__told = () => {

@@ -11,7 +11,7 @@
  * green and the chord itself (fawnfare/tussle-fx.ts).
  */
 import type { Snapshot } from "../../../../../packages/shared/src/index";
-import type { HeldSound } from "../../held-sound";
+import type { HeldSound } from "../../sounds/held-sound";
 import { reducedMotion } from "../../reduced-motion";
 import type { SoundId } from "../../sounds/sound-files";
 import type { ComicYou, PreparedComic } from "../comic/comic-screen";

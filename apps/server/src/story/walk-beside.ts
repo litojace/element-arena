@@ -1,6 +1,7 @@
 /**
  * Walking up to a fighter's side, not its back or front: from there the two
- * are seen whole, neither behind the other's body or name plate.
+ * are seen whole, neither behind the other's body or name plate. What stands
+ * in the way it goes round.
  */
 import {
   RULES,
@@ -8,10 +9,19 @@ import {
   move,
   type Vec,
 } from "../../../../packages/shared/src/index.js";
+import { roomAlong } from "../bot.js";
+import { wayRound } from "./way-round.js";
+
+/** Its place stands this clear of a wall (px): room to walk up to it. */
+const CLEAR = RULES.radius + 4;
+/** At the corner it was going for, near enough to go on from (px). */
+const AT_CORNER = 4;
 
 export class BesideWalk {
   /** The side it comes to: 1 their right, -1 their left. */
   private side = 1;
+  /** The corner it is rounding, until it is there. */
+  private corner?: Vec;
 
   /**
    * `off`: how far beside them its place is (px). `swing`: how much wider
@@ -29,15 +39,32 @@ export class BesideWalk {
    * never in a wall.
    */
   step(at: Vec, other: Vec, by: number) {
-    const wide = this.swing * Math.abs(other.y - at.y);
-    const goal = () => other.x + this.side * (this.off + wide);
     if ((at.x - other.x) * this.side < -RULES.radius) this.side = -this.side;
-    if (blocked(goal(), other.y)) this.side = -this.side;
-    const dx = goal() - at.x,
-      dy = other.y - at.y,
+    if (blocked(other.x + this.side * this.off, other.y, CLEAR))
+      this.side = -this.side;
+    const goal = () => {
+      const wide = this.swing * Math.abs(other.y - at.y);
+      const x = other.x + this.side * this.off;
+      const wideX = x + this.side * wide;
+      return blocked(wideX, other.y, CLEAR) ? x : wideX;
+    };
+    const place = { x: goal(), y: other.y };
+    const next = this.wayTo(at, place);
+    const dx = next.x - at.x,
+      dy = next.y - at.y,
       left = Math.hypot(dx, dy),
       go = Math.min(by, left);
     if (left > 0.01) move(at, (dx / left) * go, (dy / left) * go);
-    return left - go < 1;
+    return Math.hypot(goal() - at.x, other.y - at.y) < 1;
+  }
+  /** Its place, or the next corner round what stands before it. */
+  private wayTo(at: Vec, place: Vec): Vec {
+    if (roomAlong(at, place)) this.corner = undefined;
+    else if (
+      !this.corner ||
+      Math.hypot(this.corner.x - at.x, this.corner.y - at.y) < AT_CORNER
+    )
+      this.corner = wayRound(at, place);
+    return this.corner ?? place;
   }
 }

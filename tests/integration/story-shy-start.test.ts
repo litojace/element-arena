@@ -9,16 +9,22 @@ import {
   useObstacles,
   type Fighter,
 } from "../../packages/shared/src/index";
-import { SPIRE_STAIRS } from "../../packages/shared/src/spire-court";
+import {
+  SPIRE_COURT_LAYOUTS,
+  SPIRE_STAIRS,
+} from "../../packages/shared/src/spire-court";
 import { SHY_START as S } from "../../packages/shared/src/story/shy-start";
 import { ShyStart } from "../../apps/server/src/story/shy/shy-start";
 
 const DT = 1 / RULES.tick;
+const body = () =>
+  ({ vx: 0, vy: 0, basicAt: 0, cooldowns: [0, 0, 0, 0], ult: 50 }) as Fighter;
 function scene() {
-  const me = { vx: 0, vy: 0 } as Fighter,
-    fawn = { vx: 0, vy: 0 } as Fighter;
+  const me = body(),
+    fawn = body();
   const shy = new ShyStart(fawn, me, 0);
   let now = 0;
+  shy.step(0, now);
   const apart = () => Math.hypot(me.x - fawn.x, me.y - fawn.y);
   /** Walk at `speed` towards it (or away, under 0) for `seconds`. */
   const run = (seconds: number, speed = 0, each?: () => void) => {
@@ -33,6 +39,12 @@ function scene() {
     }
   };
   return { me, fawn, shy, run, apart, view: () => shy.snapshot().shy };
+}
+
+/** Hold still until it does this. */
+function until(s: ReturnType<typeof scene>, step: string) {
+  for (let i = 0; i < 400 && s.view().step !== step; i++) s.run(DT);
+  expect(s.view().step).toBe(step);
 }
 
 // The Spire's open floor: only the stairs are solid.
@@ -62,8 +74,7 @@ describe("Fawnfare in the first seconds of Shh", () => {
     expect(s.view().step).toBe("peek");
     s.run(S.peek);
     expect(s.view().step).toBe("come");
-    s.run(3);
-    expect(s.shy.done).toBe(true);
+    until(s, "look");
     expect(Math.abs(s.apart() - S.heel)).toBeLessThan(1);
     // At your side, not behind your back.
     expect(Math.abs(s.fawn.y - s.me.y)).toBeLessThan(1);
@@ -80,26 +91,114 @@ describe("Fawnfare in the first seconds of Shh", () => {
     expect(s.view().step).toBe("back");
   });
 
-  it("holds the first wave back no longer than eight seconds", () => {
+  it("looks at you a second, then waits for the camera to be back out", () => {
+    const s = scene();
+    until(s, "look");
+    s.run(S.look - 0.05);
+    expect(s.view().step).toBe("look");
+    s.run(0.1);
+    expect(s.view().step).toBe("heel");
+    s.run(S.out - 0.1);
+    expect(s.shy.done).toBe(false);
+    s.run(0.1);
+    expect(s.shy.done).toBe(true);
+    expect(s.view().step).toBe("heel");
+  });
+
+  it("goes with you when you walk off meanwhile", () => {
+    const s = scene();
+    until(s, "heel");
+    const steps = new Set<string>();
+    s.run(S.out + 0.1, -250, () => steps.add(s.view().step));
+    expect([...steps]).toContain("follow");
+    expect(s.apart()).toBeLessThan(S.heel * 2.5);
+  });
+
+  it("comes after eight seconds, whatever you do", () => {
     const s = scene();
     s.run(S.most - 0.1, 200);
-    expect(s.shy.done).toBe(false);
+    expect(["back", "hush"]).toContain(s.view().step);
     s.run(0.2, 200);
-    expect(s.shy.done).toBe(true);
+    expect(s.view().step).toBe("come");
+    // Even to someone who runs from it.
+    s.run(S.latest - S.most, -300);
+    expect(["look", "heel", "follow"]).toContain(s.view().step);
+  });
+
+  it("hops back from a cast, a skill's or a basic attack's", () => {
+    for (const cast of [
+      (me: Fighter) => (me.basicAt += 0.5),
+      (me: Fighter) => (me.cooldowns[1] = 6),
+      (me: Fighter) => (me.ult = 0),
+    ]) {
+      const s = scene();
+      s.run(S.wait + S.peek + 0.3);
+      expect(s.view().step).toBe("come");
+      const { light } = s.view(),
+        apart = s.apart();
+      cast(s.me);
+      s.run(DT);
+      expect(s.view().step).toBe("back");
+      expect(s.view().light).toBeLessThan(light);
+      s.run(S.hop.seconds);
+      expect(s.view().step).toBe("hush");
+      expect(s.apart() - apart).toBeGreaterThan(S.hop.back * 0.8);
+      expect(s.apart() - apart).toBeLessThan(S.hop.back * 1.3);
+      // Still again, and it comes all the same.
+      until(s, "look");
+    }
+  });
+
+  it("backs off from a dash at it, not from one away", () => {
+    const at = scene();
+    at.run(RULES.dashDuration, RULES.dashSpeed);
+    expect(at.view().step).toBe("back");
+    const away = scene();
+    away.run(RULES.dashDuration, -RULES.dashSpeed);
+    expect(away.view().step).toBe("hush");
   });
 
   it("counts from the bell, not from the countdown before it", () => {
-    const me = { vx: 0, vy: 0 } as Fighter,
-      fawn = { vx: 0, vy: 0 } as Fighter;
+    const me = body(),
+      fawn = body();
     const shy = new ShyStart(fawn, me, 0);
-    // The room first steps it 5 s after it was made.
-    shy.step(0, 5);
+    // The room first steps it 5 s after it was made, that time its step.
+    shy.step(5, 5);
+    shy.step(DT, 5 + DT);
+    expect(shy.snapshot().shy.step).toBe("hush");
     for (let t = DT; t < S.most - 0.1; t += DT) {
       me.vy = -200;
       shy.step(DT, 5 + t);
     }
     expect(shy.done).toBe(false);
   });
+
+  it("reaches you wherever you both are, on every court of the Spire", () => {
+    for (const layout of Object.values(SPIRE_COURT_LAYOUTS)) {
+      useObstacles([SPIRE_STAIRS, ...layout.blocks]);
+      const spots: { x: number; y: number }[] = [];
+      // Every place on the stage's own court; the others a little coarser.
+      const every = layout.id === "gates" ? 1 : 1.6;
+      for (let x = 60; x < RULES.width; x += 185 * every)
+        for (let y = 60; y < RULES.height; y += 130 * every)
+          if (!blocked(x, y)) spots.push({ x, y });
+      for (const from of spots)
+        for (const to of spots) {
+          const s = scene();
+          Object.assign(s.fawn, from);
+          Object.assign(s.me, to);
+          // Not just taken as come at `latest`: it walks there.
+          for (let t = 0; t < S.latest - 0.1; t += DT * 4) {
+            s.run(DT * 4);
+            if (s.view().step === "look") break;
+          }
+          const where = `${layout.id} ${from.x},${from.y} → ${to.x},${to.y}`;
+          expect(s.view().step, where).toBe("look");
+          expect(blocked(s.fawn.x, s.fawn.y), where).toBe(false);
+          expect(s.apart(), where).toBeLessThan(S.heel + 12);
+        }
+    }
+  }, 60_000);
 
   it("never backs into a wall, cornered or not", () => {
     const s = scene();

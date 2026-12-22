@@ -20,6 +20,7 @@
 //
 // Breathing and blinking run under every pose. Reduce motion keeps the
 // pose but stills both (DESIGN.md: no breathing, no blink).
+import { SHY_START } from "../../../../../packages/shared/src/story/shy-start";
 import { STAGES, type Stage, type View } from "./anatomy";
 import { FACES, type Expression } from "./face";
 
@@ -335,7 +336,7 @@ function hush(pose: Pose, view: View, peeks: boolean) {
 }
 
 /** One hop back on its haunches (s), and how high (art units). */
-export const HOP = { seconds: 0.34, height: 9 };
+export const HOP = { seconds: SHY_START.hop.seconds, height: 9 };
 /** Backing off in short hops: hooves at its mouth, it has no others free. */
 function scoot(pose: Pose, view: View, t: number) {
   const u = (t % HOP.seconds) / HOP.seconds;

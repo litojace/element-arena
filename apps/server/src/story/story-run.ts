@@ -60,15 +60,13 @@ export class StoryRun {
   readonly allyIds: string[] = [];
   /** The foes seated at the start (a Spire room's Echoes come with its waves). */
   readonly foeIds = new Set<string>();
-  /** What the room adds to the story's part of a snapshot (a floor game). */
-  view?: () => Partial<StorySnapshot>;
   /** The stage's clock stopped before the room's end (stopClock). */
   private stoppedAt?: number;
   /** The foes who are captains of a match room (story-captain.ts). */
   readonly captainIds: string[] = [];
   /** What the player themselves did (the room's own hooks count here too). */
   readonly deeds = new DeedCounter();
-  /** What the room adds to the story's part of a snapshot (an escort). */
+  /** What the room adds to the story's part of a snapshot (an escort, a floor game). */
   view?: () => Partial<StorySnapshot>;
   private lastEvent = 0;
   private lastPhase = "";

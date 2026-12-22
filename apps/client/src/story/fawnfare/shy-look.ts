@@ -1,27 +1,25 @@
 // What Fawnfare looks like in the first seconds of "Shh" (docs/story/
 // finale.md, section 7; the steps are the server's, shared
 // story/shy-start.ts): hooves over its mouth, one coming down, its walk to
-// you; and its light, which your steps put out and your stillness brings back.
+// you, and at your heel; and its light, which your steps put out and your
+// stillness brings back.
 import type {
   ShySnapshot,
   ShyStep,
 } from "../../../../../packages/shared/src/story/shy-start";
 import type { BodyFrame } from "../bodies/body-drawing";
 import { EIGHTH_COLOUR } from "../octave/note-colours";
-import { stepPose, type StepLine, type StepLook } from "./step-line";
+import type { StepLook } from "./step-line";
 
-const LOOKS: Record<ShyStep, StepLook> = {
+export const SHY_LOOKS: Record<ShyStep, StepLook> = {
   hush: { move: "hush", expression: "scared" },
   back: { move: "scoot", expression: "scared" },
   peek: { move: "peek", expression: "curious" },
   come: { move: "walk", expression: "curious" },
+  look: { move: "stand", expression: "calm" },
   heel: { move: "stand", expression: "calm" },
+  follow: { move: "walk", expression: "calm" },
 };
-
-export const shyLook = (line: StepLine<ShyStep>, time: number) => ({
-  ...stepPose(line, LOOKS, time),
-  coat: 0,
-});
 
 /** Its light: a small lamp at its fork, and its pool on the floor. */
 const LAMP = { radius: 34, pool: 120, alpha: 0.26, floor: 0.34 };

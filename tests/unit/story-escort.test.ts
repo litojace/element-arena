@@ -47,7 +47,7 @@ function guard(
   const wait = (seconds: number) => {
     for (let i = 0; i < seconds * RULES.tick; i++) arena.tick();
   };
-  for (let i = 0; waveIn && i < 300 && echoes().length < 3; i++) arena.tick();
+  for (let i = 0; waveIn && i < 600 && echoes().length < 3; i++) arena.tick();
   return { ...room, arena, escort, echoes, wait };
 }
 const apart = (a: Fighter, b: { x: number; y: number }) =>

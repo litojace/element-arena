@@ -1,4 +1,4 @@
-import { holdSound, type HeldSound } from "./held-sound";
+import { holdSound, type HeldSound } from "./sounds/held-sound";
 import {
   MUSIC_TRACKS,
   MusicLibrary,
@@ -605,7 +605,7 @@ export class AudioManager {
     source.start(t + 0.005);
   }
   /**
-   * Hold a recording that can go round (held-sound.ts), `volume` of its
+   * Hold a recording that can go round (sounds/held-sound.ts), `volume` of its
    * level, until its `end`; undefined where it can't play now.
    */
   hold(sound: SoundId, volume = 1): HeldSound | undefined {

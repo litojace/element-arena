@@ -1,14 +1,12 @@
 /**
  * Fawnfare in a fight: its rig (story/fawnfare/) at a champion's size, on a
  * champion's shadow. What it does comes from the room: First Tussle's steps
- * (fawnfare/tussle-look.ts), the first seconds of "Shh"
- * (fawnfare/shy-look.ts), or, beside you elsewhere, a walk while it
- * moves and a stand while it doesn't.
+ * (fawnfare/tussle-look.ts), or what an escort does, the first seconds of
+ * "Shh" before it (fawnfare/escort-look.ts).
  */
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import type { TussleStep } from "../../../../../packages/shared/src/story/first-tussle";
-import type { ShyStep } from "../../../../../packages/shared/src/story/shy-start";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import type { Fx } from "../../fx-engine";
@@ -19,7 +17,8 @@ import {
   paintFawnfare,
   type FawnLook,
 } from "../fawnfare/fawnfare-rig";
-import { drawShyLight, shyLook } from "../fawnfare/shy-look";
+import { drawShyLight } from "../fawnfare/shy-look";
+import { careLook, careStep, type CareStep } from "../fawnfare/escort-look";
 import { StepLine, type StepPose } from "../fawnfare/step-line";
 import { tussleLook } from "../fawnfare/tussle-look";
 import type { Facing } from "../fawnfare/placement";
@@ -39,7 +38,7 @@ type BodyLook = StepPose & { coat: number };
 /** What a scene remembers of it between frames. */
 interface Memo {
   tussle: StepLine<TussleStep>;
-  shy: StepLine<ShyStep>;
+  care: StepLine<CareStep>;
   facing: Facing;
   /** When you last hit it (the room's time), and the last event read. */
   hitAt: number;
@@ -68,12 +67,10 @@ export const FAWNFARE_BODY: BodyDrawing = {
     ),
   draw(frame) {
     const memo = remember(frame);
-    const { tussle, shy } = frame.state.story ?? {};
+    const { tussle, shy, escort } = frame.state.story ?? {};
     const look = tussle
       ? tussleLook(memo.tussle, frame.time, memo.hitAt)
-      : shy
-        ? shyLook(memo.shy, frame.time)
-        : wander(frame);
+      : { ...careLook(memo.care, frame.time, escort?.hitAt), coat: 0 };
     drawGround(frame);
     const anchors = paint(frame, memo.facing, look);
     if (tussle) drawTussle(frame, memo.tussle, anchors);
@@ -88,16 +85,17 @@ function remember(frame: BodyFrame) {
     const lastEvent = state.events.at(-1)?.id ?? 0;
     memo = {
       tussle: new StepLine(),
-      shy: new StepLine(),
+      care: new StepLine(),
       facing: facingFor(angle),
       hitAt: -Infinity,
       lastEvent,
     };
     memos.set(fx, memo);
   }
-  const { tussle, shy } = state.story ?? {};
+  const { tussle } = state.story ?? {};
   if (tussle) memo.tussle.hear(tussle);
-  if (shy) memo.shy.hear(shy);
+  const care = careStep(state.story);
+  if (care) memo.care.hear({ step: care.step, since: care.since });
   for (const e of state.events) {
     if (e.id <= memo.lastEvent) continue;
     memo.lastEvent = e.id;
@@ -115,17 +113,6 @@ function steadyFacing(was: Facing, angle: number): Facing {
     facingFor(angle + TURN_SLACK) === was ||
     facingFor(angle - TURN_SLACK) === was;
   return wavers ? was : now;
-}
-
-/** Beside you, with no steps of its own: it walks, or stands. */
-function wander({ body, clock }: BodyFrame): BodyLook {
-  const walks = Math.hypot(body.vx, body.vy) > 12;
-  return {
-    move: walks ? "walk" : "stand",
-    t: clock,
-    expression: "calm",
-    coat: 0,
-  };
 }
 
 const feetOf = (y: number) => y + WORLD_ART.fighterFeet * FIGHT_SCALE;

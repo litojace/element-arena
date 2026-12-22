@@ -6,6 +6,7 @@
 import type { Fighter } from "../../../../packages/shared/src/index.js";
 import type { StoryEscortId } from "../../../../packages/shared/src/story/escort.js";
 import type { StorySnapshot } from "../../../../packages/shared/src/story/room-plan.js";
+import { ShyStart } from "./shy/shy-start.js";
 
 /** Made as the room starts; it may place the two of them. */
 export interface EscortOpening {
@@ -25,4 +26,6 @@ export type EscortOpeningMaker = (
 /** The escorts with an opening: one row each. */
 export const ESCORT_OPENINGS: Partial<
   Record<StoryEscortId, EscortOpeningMaker>
-> = {};
+> = {
+  fawnfare: (escort, player, now) => new ShyStart(escort, player, now),
+};

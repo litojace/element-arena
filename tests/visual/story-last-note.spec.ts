@@ -21,7 +21,7 @@ test("the seven hand over to the eighth without a gap", async ({ page }) => {
       const src = (f: string) =>
         import(/* @vite-ignore */ `/@fs${root}/apps/client/src/${f}`);
       const { SOUND_FILES } = await src("sounds/sound-files.ts");
-      const { holdSound } = await src("held-sound.ts");
+      const { holdSound } = await src("sounds/held-sound.ts");
       const { HAND_OVER_SECONDS } = await src("story/finale/last-note.ts");
       const RATE = 48000,
         WINDOW = 0.05;

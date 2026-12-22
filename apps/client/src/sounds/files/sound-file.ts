@@ -1,4 +1,4 @@
-import type { LoopPoints } from "../../held-sound";
+import type { LoopPoints } from "../held-sound";
 
 /** One recorded sound: its file and its level (sound-files.ts lists them all). */
 export interface SoundFile {
@@ -10,6 +10,6 @@ export interface SoundFile {
    * the set's `.levels.json`, which only the test reads).
    */
   gain: number;
-  /** Where it goes round while it is held (held-sound.ts), if it can be. */
+  /** Where it goes round while it is held (sounds/held-sound.ts), if it can be. */
   loop?: LoopPoints;
 }

@@ -6,10 +6,98 @@
  * that row: the files there are what the painted trails are made from
  * (scripts/trail-paint/inputs.mjs).
  */
-import type { StoryStage } from "../types.js";
+import { STORY_YOU } from "../types.js";
+import type { StoryReward, StoryStage } from "../types.js";
 
 /** The story content that will carry the finale: raised with its chapter. */
 const SINCE = 1;
+
+/** A trail stage's first clear (docs/story/finale.md, section 13). */
+const STAGE: StoryReward = { coins: 60, xp: 100, shards: 2 };
+
+/** T1, The Hunt: Pangrove and you down the road at night, seven Echoes. */
+export const FINALE_T1: StoryStage = {
+  id: "finale-t1",
+  trail: "main",
+  follows: null,
+  kind: "waves",
+  place: { spireZone: 1 },
+  foes: [
+    { champion: "wombolder", level: "normal", echo: true, wave: 0 },
+    { champion: "tidefin", level: "normal", echo: true, wave: 0 },
+    { champion: "duskveil", level: "normal", echo: true, wave: 1 },
+    { champion: "astrabun", level: "normal", echo: true, wave: 1 },
+    { champion: "lumoth", level: "normal", echo: true, wave: 2 },
+    { champion: "pyranda", level: "normal", echo: true, wave: 2 },
+    { champion: "coilemur", level: "normal", echo: true, wave: 2 },
+  ],
+  allies: ["pangrove"],
+  goals: [
+    { kind: "clear" },
+    { kind: "no-down" },
+    { kind: "ultimate", times: 2 },
+  ],
+  after: [],
+  encore: null,
+  firstClear: STAGE,
+  since: SINCE,
+};
+
+/** T2, Down: the Echo of the day Mossloth met Terradon, with Cindrake. */
+export const FINALE_T2: StoryStage = {
+  id: "finale-t2",
+  trail: "main",
+  follows: null,
+  kind: "teams",
+  place: { court: "crystal-hollow" },
+  foes: [
+    { champion: "mossloth", level: "normal", echo: true },
+    { champion: "terradon", level: "normal", echo: true },
+  ],
+  allies: ["cindrake"],
+  rounds: 2,
+  rules: [{ kind: "mutator", id: "glass" }],
+  goals: [
+    { kind: "clear" },
+    { kind: "round-above", health: 0.5 },
+    { kind: "ally-no-down", allies: ["cindrake"] },
+  ],
+  after: ["finale-t1"],
+  encore: null,
+  firstClear: STAGE,
+  since: SINCE,
+};
+
+/**
+ * T3, Shh: Fawnfare comes to you once you stand still (shy-start.ts); then
+ * you, Cindrake and Auralynx keep it safe from six Echoes, the last your own.
+ */
+export const FINALE_T3: StoryStage = {
+  id: "finale-t3",
+  trail: "main",
+  follows: null,
+  kind: "waves",
+  place: { spireZone: 1 },
+  foes: [
+    { champion: "glacelle", level: "normal", echo: true, wave: 0 },
+    { champion: "shadopus", level: "normal", echo: true, wave: 0 },
+    { champion: "mystowl", level: "normal", echo: true, wave: 1 },
+    { champion: "sunbara", level: "normal", echo: true, wave: 1 },
+    { champion: "voltkit", level: "normal", echo: true, wave: 2 },
+    { champion: STORY_YOU, level: "hard", echo: true, wave: 2 },
+  ],
+  allies: ["cindrake", "auralynx"],
+  rules: [{ kind: "escort", body: "fawnfare" }],
+  goals: [
+    { kind: "clear" },
+    { kind: "escort-above", health: 0.5 },
+    { kind: "no-ultimate" },
+  ],
+  after: ["finale-t2"],
+  encore: null,
+  firstClear: STAGE,
+  since: SINCE,
+};
 
 /**
  * T5, First Tussle: you and Fawnfare on the open floor. Its three items
@@ -28,7 +116,7 @@ export const FINALE_T5: StoryStage = {
     { kind: "bump-back", seconds: 0.5 },
   ],
   after: ["finale-t4"],
-  encore: "hard",
+  encore: null,
   firstClear: {
     coins: 100,
     xp: 100,
