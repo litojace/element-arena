@@ -51,6 +51,13 @@ const OPTIONAL = [
     type: "image/",
     max: 320,
   },
+  // The small Keepers in the dens (lobby-dens/keepers/painted/).
+  {
+    cache: "arena-keepers-v1",
+    test: /^\/assets\/keeper-[^/]+\.webp$/,
+    type: "image/",
+    max: 16,
+  },
   // The Plaza's painted pictures (plaza/painted/, about 200: its ground
   // and its sprites, docs/plaza-paint.md): a cache of their own too.
   {

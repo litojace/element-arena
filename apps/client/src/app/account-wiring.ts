@@ -1,3 +1,4 @@
+import { myKeepers } from "../lobby-dens/keepers/mine";
 import { invitedFriends } from "../party/party";
 import {
   denHooks,
@@ -283,6 +284,7 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       const dens = JSON.stringify([
         accountsUI?.dens ?? null,
         accountsUI?.denSaved ?? null,
+        myKeepers(),
       ]);
       const denChanged = dens !== densShown;
       densShown = dens;

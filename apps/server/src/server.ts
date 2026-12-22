@@ -84,6 +84,7 @@ import { MOVE_MESSAGE, supersededBy } from "./drain.js";
 const BASIC_IDS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
 import { PlazaWorld, type PlazaEvent } from "./plaza.js";
 import { PLAZA, type PlazaRecord } from "../../../packages/shared/src/plaza.js";
+import { keepersHome } from "../../../packages/shared/src/den-keepers.js";
 import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
 import {
   PARTY_AWAY_MS,
@@ -140,6 +141,7 @@ import {
 import { installMailRoutes } from "./mail/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
+import { createDenKeepers, installDenKeeperRoutes } from "./den-keepers.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
 import { finishStoryStage } from "./story/story-finish.js";
@@ -1008,6 +1010,7 @@ export function createArenaServer(
             look: saved.look,
             avatar: saved.avatar ?? null,
             ...(saved.den ? { den: saved.den } : {}),
+            ...(saved.keepers?.length ? { keepers: saved.keepers } : {}),
             // The pet they take along stands beside them (docs/pets.md).
             ...(saved.pet ? { pet: saved.pet } : {}),
             ...away,
@@ -1071,6 +1074,8 @@ export function createArenaServer(
       for (const s of accountSockets(gone.toId))
         s.emit("invite-withdrawn", { code: gone.code, fromId: gone.fromId });
   };
+  const storySettings = storyConfig(options.story);
+  const denKeepers = createDenKeepers(storySettings, accounts);
   /** Only the latest load per account may land (a newer save wins). */
   const partyAppearanceLoads = new Map<string, symbol>();
   /** Read a party member's saved appearance from their own account. */
@@ -1079,14 +1084,16 @@ export function createArenaServer(
     partyAppearanceLoads.set(accountId, request);
     const read = (name: string) =>
       Promise.resolve().then(() => accounts.rpc(token, name, {}));
-    const [skins, progress, avatar, den, pet] = await Promise.allSettled([
-      read("arena_my_looks"),
-      read("arena_raid_progress"),
-      read("arena_my_avatar"),
-      read("arena_my_den"),
-      // The pet they take along (Take along / Put away refresh this).
-      read("arena_my_pet"),
-    ]);
+    const [skins, progress, avatar, den, pet, keepers] =
+      await Promise.allSettled([
+        read("arena_my_looks"),
+        read("arena_raid_progress"),
+        read("arena_my_avatar"),
+        read("arena_my_den"),
+        // The pet they take along (Take along / Put away refresh this).
+        read("arena_my_pet"),
+        denKeepers.of(token),
+      ]);
     if (partyAppearanceLoads.get(accountId) !== request) return;
     partyAppearanceLoads.delete(accountId);
     const before = parties.appearanceOf(accountId);
@@ -1124,6 +1131,10 @@ export function createArenaServer(
             ? den.value
             : undefined
           : before?.den,
+      keepers:
+        keepers.status === "fulfilled"
+          ? keepersHome(keepers.value)
+          : before?.keepers,
       // Its look only, never its power or time; a failed read keeps it.
       pet:
         pet.status === "fulfilled"
@@ -1413,7 +1424,7 @@ export function createArenaServer(
   });
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
-    storyConfig(options.story),
+    storySettings,
     accounts,
     options.story?.store === undefined
       ? supabaseStoryStore()
@@ -1421,6 +1432,7 @@ export function createArenaServer(
     connectionLog,
   );
   installStoryRoutes(app, accounts, story);
+  installDenKeeperRoutes(app, accounts, denKeepers);
   const storyFinish = {
     story,
     tell: (accountId: string, event: string, payload?: unknown) => {

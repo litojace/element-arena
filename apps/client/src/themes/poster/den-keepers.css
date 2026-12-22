@@ -140,8 +140,21 @@
   transition: none;
 }
 
-/* Its line, in your fighter's bubble (lobby.css .lobby-emote-bubble). */
+/* Its line, in your fighter's bubble (lobby.css .lobby-emote-bubble), beside
+   its head (speech.ts); the tail turns to it. */
 :root[data-ui="poster"] .den-keepers .dk-line {
-  max-width: min(260px, calc(100vw - 16px));
+  padding: 5px 10px 6px;
+  font-size: calc(13px * var(--text-scale, 1));
   pointer-events: none;
+}
+:root[data-ui="poster"] .den-keepers .dk-line::after {
+  left: 100%;
+  top: 50%;
+  margin: -6px 0 0 -7px;
+  transform: rotate(-45deg);
+}
+:root[data-ui="poster"] .den-keepers .dk-line.is-right::after {
+  left: 0;
+  margin-left: -6px;
+  transform: rotate(135deg);
 }

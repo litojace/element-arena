@@ -5,7 +5,10 @@
  * lobby-screen.ts mounts it once and tells it the den, who lives there and
  * where the camera is.
  */
-import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
+import {
+  DEFAULT_DEN,
+  type DenId,
+} from "../../../../../packages/shared/src/lobby-dens";
 import {
   RAID_BOSSES,
   type RaidBossId,
@@ -16,6 +19,7 @@ import { scaleWith } from "../index";
 import { answer, liveliness } from "./acts";
 import { HABITS } from "./habits";
 import { partMarkup, sheetReady } from "./pictures";
+import { speechBubble } from "./speech";
 import { DEN_SPOTS, FLOATERS, HIT, type PerchId } from "./spots";
 
 /** How long a line stays. */
@@ -66,12 +70,9 @@ export function mountKeepers(box: HTMLElement): KeepersLayer {
     line = box.querySelector<HTMLOutputElement>(".dk-line")!;
   scaleWith(box);
   let shown = "";
+  let den: DenId = DEFAULT_DEN;
   let still = false;
-  let lineTimer: ReturnType<typeof setTimeout> | undefined;
-  const hush = () => {
-    clearTimeout(lineTimer);
-    line.hidden = true;
-  };
+  const speech = speechBubble(box, line);
   const resting = () =>
     still || document.hidden || !!box.closest(".is-away, .is-covered");
   const stop = liveliness(
@@ -79,31 +80,16 @@ export function mountKeepers(box: HTMLElement): KeepersLayer {
     resting,
   );
 
-  /** Its line over its head, inside the screen and under the top bar. */
-  const say = (keeper: HTMLElement, text: string) => {
-    line.textContent = text;
-    line.classList.remove("is-popping");
-    line.hidden = false;
-    const head = keeper.getBoundingClientRect(),
-      own = line.getBoundingClientRect(),
-      all = box.getBoundingClientRect();
-    const middle = head.left + head.width / 2 - all.left,
-      centre = Math.min(
-        Math.max(middle, own.width / 2 + 8),
-        all.width - own.width / 2 - 8,
-      );
-    line.style.left = `${Math.round(centre)}px`;
-    line.style.top = `${Math.round(head.top - all.top - own.height - 6)}px`;
-    line.style.setProperty("--tail", `${Math.round(middle - centre)}px`);
-    line.classList.add("is-popping");
-    clearTimeout(lineTimer);
-    lineTimer = setTimeout(hush, LINE_MS);
-  };
   room.addEventListener("click", (event) => {
     const keeper = (event.target as Element).closest<HTMLElement>(".dk");
     if (!keeper) return;
     answer(keeper, still, LINE_MS);
-    say(keeper, t(`keepers.say.${keeper.dataset.keeper as RaidBossId}`));
+    speech.say(
+      keeper,
+      den,
+      t(`keepers.say.${keeper.dataset.keeper as RaidBossId}`),
+      LINE_MS,
+    );
   });
 
   return {
@@ -113,9 +99,10 @@ export function mountKeepers(box: HTMLElement): KeepersLayer {
       const key = `${next.den}:${next.keepers.join()}`;
       if (key === shown) return;
       shown = key;
+      den = next.den;
       if (!next.keepers.length) {
         room.replaceChildren();
-        hush();
+        speech.hush();
         return;
       }
       // Whole at once: shown when every sheet it needs is decoded.
@@ -124,7 +111,7 @@ export function mountKeepers(box: HTMLElement): KeepersLayer {
       ).then(
         () => {
           if (shown !== key || !box.isConnected) return;
-          hush();
+          speech.hush();
           room.innerHTML = next.keepers
             .map((id) => keeperMarkup(id, next.den))
             .join("");
@@ -141,7 +128,7 @@ export function mountKeepers(box: HTMLElement): KeepersLayer {
     },
     dispose() {
       stop();
-      hush();
+      speech.hush();
     },
   };
 }

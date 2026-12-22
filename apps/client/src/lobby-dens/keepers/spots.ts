@@ -53,6 +53,7 @@ const onSwing = (x: number): KeeperSpot => ({
  * the shelves beside them, and the middle three stay over the head of a
  * fighter alone.
  */
+export const ROW_ENDS = { left: 420, right: 1237 };
 const ROW: KeeperSpots = {
   tidewyrm: { x: 474, y: 262 },
   emberwing: { x: 591, y: 222 },

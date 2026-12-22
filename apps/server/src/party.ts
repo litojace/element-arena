@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import type { RaidLoadout } from "../../../packages/shared/src/raid.js";
 import type { ChampionLook } from "../../../packages/shared/src/shop.js";
 import type { DenId } from "../../../packages/shared/src/lobby-dens.js";
+import type { RaidBossId } from "../../../packages/shared/src/raid-roster.js";
 import type { PetSpecies } from "../../../packages/shared/src/pets.js";
 import {
   PARTY_PLANS,
@@ -40,6 +41,8 @@ export interface PartyAppearance {
   avatar?: string | null;
   /** The den they stand in (lobby-dens.ts): guests see the leader's. */
   den?: DenId;
+  /** The Keepers at home in that den (den-keepers.ts). */
+  keepers?: RaidBossId[];
   /** The pet they take along (arena_my_pet): its look only; null: none. */
   pet?: { species: PetSpecies; skin: string } | null;
 }
