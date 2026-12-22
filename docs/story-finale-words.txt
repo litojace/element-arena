@@ -156,3 +156,23 @@ en: So it sang along.
 en: It isn't broken. It's one note short.
 = +story.finale.justNew | Wombolder
 en: So it isn't wrong. It's just new.
+== c8.shy · scared-to-sing
+= +story.finale.scaredToSing | Voltkit
+en: So how do you find your note if you're scared to sing?
+= +story.finale.sameAsIDid | Pyranda
+en: Same as I did. S-somebody bumps into you, and there it is.
+= +story.finale.neverBumped | Auralynx
+en: It's never bumped into anybody.
+== c8.shy · sniper-rule
+= quips.halcyra.sniper | Halcyra
+en: Sniper rule one: be very, very far away.
+= +story.finale.notToday | Halcyra
+en: Rule two: not today.
+== c8.shy · ting
+= quips.halcyra.patience | Halcyra
+en: Aim, breathe, wait… wait… now.
+== c8.shy · your-line
+= +story.finale.noWords | Wombolder
+en: …
+= story.ch1.opening.newOnes | the player's reply
+en: You're new. New ones get a tussle. It's manners.
