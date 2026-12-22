@@ -127,3 +127,68 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  float a=atan(p.y,p.x),streak=noise(vec3(cos(a)*11.,sin(a)*11.,p.z*.05-uT*4.))-.5;
  return vec4(mix(water(n,v,p.z/50.,streak*1.4),FOAM,smoothstep(.14,.22,streak)*.6),.95);}`,
 };
+
+/** Foam lying flat on the water; it is turned every way, so no light on a side. */
+const FLAT = `${WATER}
+float map(vec3 p){gId=1.;return p.z-.5;}`;
+
+/**
+ * A wisp of foam drawn out by moving water: thick in its middle, fine at both
+ * ends, torn along its inner side. It bows toward the top of its box.
+ */
+export const wisp: Sculpture = {
+  name: "wisp",
+  width: 132,
+  height: 34,
+  ax: 66,
+  ay: 17,
+  ink: INK,
+  inkWidth: 0,
+  frames: [3, 8, 12].map((seed) => ({ t: 0, seed })),
+  form: `${FLAT}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ float u=p.x/60.,taper=pow(max(0.,1.-u*u),1.3),h=h11(2.);
+ float y=p.y+5.*(1.-u*u)-2.2*(noise(vec3(p.x*.055,h*40.,1.))-.5);
+ // The thread itself, and hairs that trail off its inner side.
+ float wide=(4.4+6.*noise(vec3(p.x*.05+h*9.,3.,2.)))*taper;
+ float body=1.-smoothstep(wide*.55,wide+.9,abs(y));
+ float comb=noise(vec3(p.x*.09+y*.12,y*.55,h*30.)),trail=smoothstep(.5,.72,comb)*(1.-smoothstep(2.,3.+10.*taper,y))*step(0.,y)*taper;
+ float lace=.62+.38*bubbles(vec3(p.xy*3.2,h*20.));
+ float a=max(body*mix(.75,1.,lace),trail*.75)*smoothstep(0.,.12,taper);
+ return vec4(mix(SHALLOW,FOAM,max(body,.55)),clamp(a,0.,1.));}`,
+};
+
+/**
+ * One length of the edge of water running in over a floor: a thick lacy lip
+ * in front (down), a thin sheet of water behind it with torn foam on it. Its
+ * two ends meet, so lengths of it stand in a row.
+ */
+export const SHORE_LONG = 320;
+export const shore: Sculpture = {
+  name: "shore",
+  width: SHORE_LONG,
+  height: 68,
+  ax: SHORE_LONG / 2,
+  ay: 50,
+  ink: INK,
+  inkWidth: 0,
+  frames: [0.1, 0.5, 0.9].map((t) => ({ t, seed: 6 })),
+  form: `${FLAT}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ // Round a drum, so its right end carries on into its left.
+ float turn=p.x/320.*TURN;vec3 c=vec3(cos(turn),sin(turn),0.);
+ float bow=5.*sin(turn*2.+1.)+3.*sin(turn*3.+uT*2.)+6.*(noise(vec3(c.xy*3.6,uT*1.5))-.5);
+ float y=bow-p.y; // how far behind the lip
+ vec3 q=vec3(c.xy*51.,0.)+vec3(0.,0.,p.y);
+ float cell=bubbles(q*1.15),fine=bubbles(q*2.3+9.);
+ float lip=smoothstep(-1.5,1.,y)*(1.-smoothstep(5.,13.+7.*noise(vec3(c.xy*5.,3.)),y));
+ // Behind it, foam torn into a net that opens as it ages.
+ float net=1.-smoothstep(.10,.26+.1*(1.-uT),min(cell,fine+.15)),back=smoothstep(0.,6.,y)*(1.-smoothstep(14.,42.,y));
+ float foamy=max(lip*mix(.7,1.,smoothstep(.15,.5,cell)),net*back*.85);
+ float sheet=smoothstep(-1.,2.,y)*(1.-smoothstep(8.,44.,y));
+ // The floor darkens where the lip's own shadow falls ahead of it.
+ float shade=smoothstep(-7.,-1.,y)*(1.-step(0.,y));
+ vec3 col=mix(mix(SEA,SHALLOW,.45),FOAM,foamy);
+ if(y<0.&&lip<.02)return vec4(ABYSS*.5,shade*.4);
+ return vec4(col,max(foamy*.98,sheet*.55));}`,
+};

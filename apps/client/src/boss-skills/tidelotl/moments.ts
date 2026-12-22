@@ -55,7 +55,7 @@ function chapter(stage: Stage, m: Moment, y: number) {
         x: m.x + Math.cos(a) * far,
         y: y + Math.sin(a) * far * 0.85,
         way: a,
-        long: 34,
+        long: 62,
       };
     },
     0.5,

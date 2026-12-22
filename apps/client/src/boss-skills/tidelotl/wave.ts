@@ -37,6 +37,7 @@ export function roundIslands(
   const spans: Span[] = [];
   let start = from;
   for (const [a, b] of cuts) {
+    if (start >= to) break;
     if (a > start) spans.push([start, Math.min(a, to)]);
     start = Math.max(start, b);
   }

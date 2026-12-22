@@ -1,7 +1,7 @@
 // Tidelotl's world, shared by its attacks: what thrown water leaves on the
 // lagoon (foam that breaks up, rings, pearls that fall and sink).
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
-import type { Stage } from "../kit/stage";
+import { type Stage, UNDER_PIECES } from "../kit/stage";
 import { flight, thrownRound, type Throw } from "../kit/thrown";
 
 const FOAM = 0xf2ffff,
@@ -141,9 +141,11 @@ export const momentOf = (moments: readonly number[], u: number) => {
   while (i < moments.length - 1 && u > (moments[i] + moments[i + 1]) / 2) i++;
   return i;
 };
+/** A wisp of foam as painted: how long it is, and how far it bows (px). */
+const WISP = { long: 120, bow: 5 };
 /**
- * Short strokes of light and foam that ride the water: each runs along its
- * way, fades in and out, and starts again elsewhere.
+ * Wisps of foam that ride the water: each runs along its way, fades in and
+ * out, and starts again elsewhere.
  */
 export function streaks(
   stage: Stage,
@@ -159,7 +161,6 @@ export function streaks(
         y: number;
         way: number;
         long: number;
-        show?: number;
         /** How far it bows out, in the middle (px). */
         bend?: number;
       }
@@ -167,27 +168,22 @@ export function streaks(
   every = 1.1,
 ) {
   if (alpha <= 0.01) return;
-  const g = stage.fx.floorSolid;
   for (let i = 0; i < count; i++) {
     const at = stage.time / every + hash(i * 3 + 1),
       life = at % 1,
-      p = place(i, life, Math.floor(at));
-    if (!p) continue;
-    const show = alpha * Math.sin(life * Math.PI) * (p.show ?? 1),
-      // A shallow bend, so it lies on water and not on a ruler.
-      bend = p.bend ?? p.long * 0.16,
-      c = Math.cos(p.way),
-      s = Math.sin(p.way);
-    if (show <= 0.02) continue;
-    g.lineStyle(1.8 + p.long * 0.07, FOAM, show).beginPath();
-    for (let k = 0; k <= 6; k++) {
-      const u = k / 6 - 0.5,
-        off = bend * (1 - 4 * u * u),
-        px = p.x + c * u * p.long - s * off,
-        py = p.y + s * u * p.long + c * off;
-      if (k) g.lineTo(px, py);
-      else g.moveTo(px, py);
-    }
-    g.strokePath();
+      p = place(i, life, Math.floor(at)),
+      show = alpha * Math.sin(life * Math.PI);
+    if (!p || show <= 0.02) continue;
+    const scale = p.long / WISP.long,
+      // Its picture bows up; a long one keeps the round of the turn it is on.
+      bow = (p.bend ?? p.long * 0.045) / (WISP.bow * scale);
+    stage.put(`wisp-${i % 3}`, p.x, p.y, 0, {
+      scale,
+      tall: clamp(bow, 0.8, 1.6),
+      turn: p.way + Math.PI,
+      alpha: show,
+      depth: UNDER_PIECES,
+      clear: true,
+    });
   }
 }

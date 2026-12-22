@@ -7,7 +7,7 @@ import { billow } from "./dust";
 import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
 import { bubble, cell } from "./bubbles";
-import { geyser, swash, whirl } from "./lagoon";
+import { geyser, shore, swash, whirl, wisp } from "./lagoon";
 import { block, cluster, fire, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
@@ -40,6 +40,8 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     ...BREAKERS.map((w): [Sculpture, number] => [w, 1.15]),
     [geyser, 1.2],
     [swash, 1.1],
+    [wisp, 1.6],
+    [shore, 1.2],
     [whirl, 1],
     [bubble, 1.5],
     [cell, 1.3],

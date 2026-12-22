@@ -4,12 +4,10 @@ import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { TIDEWYRM } from "../../../../../packages/shared/src/raid";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Landing } from "../kit/landings";
-import type { Stage } from "../kit/stage";
+import { type Stage, UNDER_PIECES } from "../kit/stage";
 import { streaks } from "./water";
 import { COURT } from "./wave";
 
-const FOAM = 0xf2ffff,
-  DEEP = 0x0b4a63;
 /** How long the water takes to come in (s). */
 export const FLOOD_LIFE = 1.1;
 
@@ -32,12 +30,12 @@ export function tideWarning(stage: Stage, w: RaidWarning) {
     u = clamp((stage.time - start) / Math.max(0.1, w.at - start)),
     // The last quarter it stands still.
     pull = smooth(u / 0.2) * smooth((0.86 - u) / 0.16);
-  streaks(stage, stage.low ? 14 : 40, 0.9 * pull, (i, life, round) => {
+  streaks(stage, stage.low ? 10 : 28, 0.9 * pull, (i, life, round) => {
     const from = anywhere(stage, i, round),
       out = Math.atan2(from.y - 450, (from.x - 800) * 0.56),
       x = from.x + Math.cos(out) * life * 90,
       y = from.y + Math.sin(out) * life * 90;
-    return wet(x, y) ? { x, y, way: out, long: 46 } : undefined;
+    return wet(x, y) ? { x, y, way: out, long: 78 } : undefined;
   });
 }
 /** As it lands: lines of foam run in from every edge. */
@@ -49,7 +47,7 @@ export function drawTide(stage: Stage) {
   if (!floodUntil || floodUntil <= stage.time) return;
   streaks(
     stage,
-    stage.low ? 12 : 38,
+    stage.low ? 9 : 26,
     0.8 * smooth((floodUntil - stage.time) / 0.5),
     (i, life, round) => {
       const at = anywhere(stage, i, round),
@@ -59,56 +57,57 @@ export function drawTide(stage: Stage) {
             x,
             y: at.y + 6 * Math.sin(life * 5 + i),
             way: 0.25 * Math.sin(i * 2.1),
-            long: 30 + 44 * hash(i),
+            long: 50 + 60 * hash(i),
           }
         : undefined;
     },
     1.7,
   );
 }
-/** Foam along the front of the water as it closes in from all four sides. */
+/** A length of the water's edge as painted (px), and how far it spreads. */
+const SHORE = { long: 320, deep: 68 };
+
+/** The edge of the water as it closes in from all four sides. */
 function incoming(stage: Stage, u: number) {
-  const g = stage.fx.floorSolid,
-    { x: vx, y: vy, width, height } = stage.fx.scene.cameras.main.worldView,
-    shown = (x: number, y: number) =>
+  const { x: vx, y: vy, width, height } = stage.fx.scene.cameras.main.worldView,
+    near = SHORE.long / 2,
+    shown = (x: number, y: number, across: number, down: number) =>
       !width ||
-      (x > vx - 20 &&
-        x < vx + width + 20 &&
-        y > vy - 20 &&
-        y < vy + height + 20),
-    gap = stage.low ? 17 : 8,
-    alpha = 0.95 * smooth((1 - u) / 0.45);
-  const fleck = (x: number, y: number, size: number, show: number) => {
-    if (!shown(x, y)) return;
-    g.fillStyle(DEEP, 0.3 * alpha * show)
-      .fillCircle(x, y + 2, size)
-      .fillStyle(FOAM, alpha * show)
-      .fillCircle(x, y, size);
-  };
-  // A second, thinner line follows the first.
-  for (let k = 0; k < (stage.low ? 1 : 2); k++) {
-    const run = easeOut(clamp(u * 1.1 - k * 0.16));
-    if (run <= 0) continue;
-    const x = mix(COURT.left, 600, run),
-      y = mix(COURT.top, 340, run),
-      bow = (at: number) =>
-        (13 * Math.sin(at * 0.017 + k) + 6 * Math.sin(at * 0.051 + 2)) * run;
-    for (const [from, to, place] of [
-      [x, 1600 - x, (s: number, off: number) => [s, y + bow(s) - off]],
-      [x, 1600 - x, (s: number, off: number) => [s, 900 - y + bow(s) + off]],
-      [y, 900 - y, (s: number, off: number) => [x + bow(s) - off, s]],
-      [y, 900 - y, (s: number, off: number) => [1600 - x + bow(s) + off, s]],
-    ] as const)
-      for (let s = from, i = 0; s < to; s += gap, i++) {
-        const h = hash(i * 7 + k * 31),
-          h2 = hash(i * 3 + 5),
-          [px, py] = place(s, 15 * h2 * h2);
-        fleck(
-          px,
-          py,
-          (2 + 8 * h * h) * (1 - 0.4 * u) * (1 - 0.35 * k),
-          1 - 0.5 * h2,
-        );
-      }
+      (x > vx - across &&
+        x < vx + width + across &&
+        y > vy - down &&
+        y < vy + height + down),
+    alpha = smooth(u / 0.06) * smooth((1 - u) / 0.5);
+  const run = easeOut(clamp(u * 1.1)),
+    left = mix(COURT.left + 10, 560, run),
+    top = mix(COURT.top + 10, 330, run),
+    sides = [
+      // Where its middle is, which way it lies, and how long it is.
+      { x: 800, y: top, turn: 0, long: 1600 - 2 * left },
+      { x: 800, y: 900 - top, turn: Math.PI, long: 1600 - 2 * left },
+      { x: left, y: 450, turn: -Math.PI / 2, long: 900 - 2 * top },
+      { x: 1600 - left, y: 450, turn: Math.PI / 2, long: 900 - 2 * top },
+    ];
+  for (const [side, { x, y, turn, long }] of sides.entries()) {
+    const lengths = Math.max(1, Math.round(long / SHORE.long)),
+      scale = long / (lengths * SHORE.long),
+      across = turn % Math.PI === 0;
+    for (let i = 0; i < lengths; i++) {
+      const along = (i - (lengths - 1) / 2) * SHORE.long * scale,
+        px = across ? x + along : x,
+        py = across ? y : y + along;
+      if (
+        !shown(px, py, across ? near : SHORE.deep, across ? SHORE.deep : near)
+      )
+        continue;
+      stage.put(`shore-${side % 3}`, px, py, 0, {
+        scale,
+        tall: stage.low ? 0.75 : 1,
+        turn,
+        alpha,
+        depth: UNDER_PIECES,
+        clear: true,
+      });
+    }
   }
 }

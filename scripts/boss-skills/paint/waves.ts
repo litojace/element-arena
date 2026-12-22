@@ -91,6 +91,11 @@ float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);
  float round1=CLOSED&&a<-1.6?a+TURN:a;
  arc=smax(arc,(round1-(CLOSED?4.5:2.4))*b.z,4.);
  if(round1<-1.6)arc=1e3;
+ // The Breaker Wall's back is one slope from the ground onto the curl.
+ if(CLOSED){vec2 foot=vec2(-FRONT,-2.),to=b.xy-foot;float out1=b.z+LIP;
+  float rise=atan(to.y,to.x)+asin(min(.99,out1/length(to)));
+  float slope=dot(vec2(u,z)-foot,vec2(-sin(rise),cos(rise)));
+  d=min(d,smax(max(slope,max(u-b.x,dot(q,vec2(cos(rise),sin(rise))))),b.z-length(q),3.)*.8);}
  d=smin(d,arc,5.);gId=1.;
  // Its edge breaks into foam, thicker here and thinner there.
  vec2 tip=vec2(cos(e),sin(e))*(b.z+LIP*.5);
@@ -172,9 +177,9 @@ const wave = (way: Way, height: keyof typeof TALL): Sculpture => {
   return {
     name: `wave-${way}-${height}`,
     width: way === "side" ? deep + 50 : span,
-    height: way === "side" ? span + (cut ? 70 : 0) : deep + over,
+    height: way === "side" ? span + (cut ? 96 : 0) : deep + over,
     ax: way === "side" ? deep / 2 + 25 : span / 2,
-    ay: way === "side" ? span / 2 + (cut ? 55 : 0) : deep / 2 + over,
+    ay: way === "side" ? span / 2 + (cut ? 81 : 0) : deep / 2 + over,
     ink: INK,
     inkWidth: 0.8,
     endless: !cut,

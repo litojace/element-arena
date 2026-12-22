@@ -559,4 +559,16 @@ describe("the Breaker Wall", () => {
       [805, 864],
     ]);
   });
+  it("marks no danger past a stretch's end, however many islands follow", () => {
+    const islands = [
+      { x: 400, y: 450, radius: 100 },
+      { x: 900, y: 450, radius: 100 },
+    ] as never;
+    expect(roundIslands([36, 250], 450, false, islands)).toEqual([[36, 250]]);
+    expect(roundIslands([250, 600], 450, false, islands)).toEqual([
+      [250, 300],
+      [500, 600],
+    ]);
+    expect(roundIslands([250, 450], 450, false, islands)).toEqual([[250, 300]]);
+  });
 });
