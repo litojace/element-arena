@@ -31,6 +31,7 @@ import {
 import { place } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
+  alongTail,
   crossings,
   tailTo,
   toHead,
@@ -497,8 +498,9 @@ describe("where bubbles go", () => {
     const figure = { ...map.figures[0], mouth: { x: 150, y: 95 } };
     const body = { x: 320, y: 95, a: 60, b: 30 };
     const look = { ...VOICE_LOOKS.speech.tail, shared: false };
-    const { tip } = tailTo(body, { figure }, look, 1, map);
-    expect(toHead(tip, figure)).toBeGreaterThan(4);
+    const tail = tailTo(body, { figure }, look, 1, map);
+    const near = alongTail(tail).map((p) => toHead(p, figure));
+    expect(Math.min(...near)).toBeGreaterThan(10);
   });
 
   // Fizz's shout, chapter 7, 22 Dec: from its foot the tail hooked back up.
