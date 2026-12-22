@@ -15,7 +15,10 @@ import { SQ, floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
  * to it with every pull, until it bristles. When it ends they all drop, and
  * the magnet goes back under.
  *
- * It moves with Coilemur, legs either side, always behind (`fx.stand`).
+ * It moves with Coilemur and stands behind the group it gathers: whoever it
+ * drags in from the back stops in front of it. It is drawn behind every
+ * fighter in its field, so even one still on the way in, or a friend it
+ * doesn't pull, is never lost behind it.
  */
 const RED = 0xe0403f;
 const BLUE = 0x3b6fd8;
@@ -30,7 +33,9 @@ const GOES = 0.75;
 /* The horseshoe: a bend with a straight leg either side (world units). */
 const SPAN = 52;
 const THICK = 31;
-const LEG = 84;
+const LEG = 64;
+/** How far behind Coilemur it stands: past where a pull stops. */
+const BACK = 45;
 /** How much of its bend stays under the floor. */
 const BEDDED = 9;
 const TALL = LEG + SPAN + THICK / 2;
@@ -287,12 +292,13 @@ function field(
       const d = r * 0.97 * size * Math.sin(th) ** 2;
       return {
         x: at.x - Math.cos(th) * (SPAN + d * 0.9),
-        y: at.y + side * Math.sin(th) * d * SQ,
+        // From the poles' feet, out round Coilemur.
+        y: at.y - BACK * Math.cos(th) ** 2 + side * Math.sin(th) * d * SQ,
       };
     };
   for (const size of loops)
     for (const side of [-1, 1]) {
-      const n = 26,
+      const n = fx.lavish ? 44 : 26,
         pts = Array.from({ length: n + 1 }, (_, i) =>
           on(size, (i / n) * Math.PI, side),
         );
@@ -320,7 +326,7 @@ function field(
 
 function drawMagnet(fx: Fx, m: Moment<Zone>) {
   const z = m.held,
-    at = { x: z.x, y: z.y + 3 },
+    at = { x: z.x, y: z.y + 3 - BACK },
     now = fx.reduced ? 0 : fx.time,
     { tickDelay = 0, tickInterval = 0.4 } = z.ability,
     since = m.age - tickDelay,
@@ -331,7 +337,7 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
     jolt = (1 - beat) * 3 * (fx.reduced ? 0 : Math.sin(beat * 20)),
     foot = { x: at.x + jolt, y: at.y },
     sunk = BEDDED + (TALL - BEDDED) * Math.max(1 - up, under),
-    g = fx.stand(at.y),
+    g = fx.stand(z.y - z.radius * SQ),
     shown = (1 - smoothstep(0, 0.4, m.gone)) * Math.min(1, m.age / 0.12);
   if (shown > 0) {
     fx.essential(() => {

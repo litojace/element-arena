@@ -123,3 +123,12 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Leaf Storm (Pangrove)                            | ultimate | real leaf blades turn on their own shadows, then stick in the floor along the burst's edge |
 | Wraith Hunt (Duskveil)                           | ultimate | a cloaked wraith climbs out of a slit, stands behind its prey and swings a scythe          |
 | Chestnut Storm (Pyranda)                         | ultimate | a burr a mark splits open like a flower; the roasted nut bounces on to the next            |
+| Full Moon (Astrabun)                             | ultimate | the moon itself lands with everyone on it, then sinks as a pebble does in milk             |
+| Mountain Wake (Terradon)                         | ultimate | a snowy ridge stands up behind Terradon and walks with it on slabs of floor                |
+| Overgrowth (Mossloth)                            | ultimate | turf, ferns and coral flowers grow inside a hedge; thorn vines snap it shut                |
+| Sunlink (Sunbara)                                | ultimate | a ribbon of sunlight rolls out to an ally; a sunflower opens under them and turns          |
+| Mind Maze (Mystowl)                              | ultimate | light closes round a maze cut in the floor; its stone walls rise and sink back             |
+| Electromagnet (Coilemur)                         | ultimate | a horseshoe magnet rises from the floor; bolts and cogs leap and clank on to it            |
+| Skyline Lance (Halcyra)                          | ultimate | a feathered lance with a crystal point is thrown, stands shivering, comes apart            |
+| Landslide (Wombolder)                            | ultimate | a wave of earth and boulders grows ahead of the charge, breaks and rolls out               |
+| Whiteout (Glacelle)                              | ultimate | gusts pile snow in drifts along the edge; the first makes ice flowers grow                 |

@@ -8,19 +8,31 @@ export function deep(overrides: Record<string | symbol, unknown> = {}): any {
     apply: () => deep(),
   });
 }
+interface Counter {
+  onUpdate: (t: { getValue(): number }) => void;
+  onComplete: () => void;
+}
+function runThrough(cfg: Counter) {
+  for (const v of [0, 0.5, 1]) cfg.onUpdate({ getValue: () => v });
+  cfg.onComplete();
+}
 /**
  * A scene that notes how wide each ellipse is stroked, how far each arc
  * reaches, each line's ends, each filled ellipse and each filled outline. Its
  * tweens run through at once, at three moments, or never where they are
- * `held`: only what a frame draws is noted.
+ * `held`: only what a frame draws is noted, until `runHeld` runs them through.
  */
 export function fakeScene({ held = false } = {}) {
   const widths: number[] = [],
     arcs: number[] = [],
     lines: number[][] = [],
     ellipses: number[][] = [],
-    outlines: { x: number; y: number }[][] = [];
+    outlines: { x: number; y: number }[][] = [],
+    /** Each ellipse stroked: how wide, and how strong its line. */
+    rings: { wide: number; alpha: number }[] = [],
+    waiting: Counter[] = [];
   const graphics = () => {
+    let line = 1;
     const g: any = new Proxy(
       {},
       {
@@ -28,7 +40,11 @@ export function fakeScene({ held = false } = {}) {
           key === "scene"
             ? scene
             : (...a: any[]) => {
-                if (key === "strokeEllipse") widths.push(a[2]);
+                if (key === "lineStyle") line = a[2] ?? 1;
+                if (key === "strokeEllipse") {
+                  widths.push(a[2]);
+                  rings.push({ wide: a[2], alpha: line });
+                }
                 if (key === "fillEllipse") ellipses.push(a);
                 if (key === "fillPoints") outlines.push(a[0]);
                 if (key === "arc") arcs.push(a[2]);
@@ -50,15 +66,19 @@ export function fakeScene({ held = false } = {}) {
       main: { width: 1280, height: 720, zoom: 1, shake: () => undefined },
     },
     tweens: {
-      addCounter: (cfg: {
-        onUpdate: (t: { getValue(): number }) => void;
-        onComplete: () => void;
-      }) => {
-        if (held) return;
-        for (const v of [0, 0.5, 1]) cfg.onUpdate({ getValue: () => v });
-        cfg.onComplete();
+      addCounter: (cfg: Counter) => {
+        if (held) waiting.push(cfg);
+        else runThrough(cfg);
       },
     },
   });
-  return { scene, graphics, widths, arcs, lines, ellipses, outlines };
+  /** Runs what is held, and what that starts. */
+  const runHeld = () => {
+    for (let next = waiting.shift(); next; next = waiting.shift())
+      runThrough(next);
+  };
+  return {
+    ...{ scene, graphics, widths, arcs, lines, ellipses, outlines, rings },
+    runHeld,
+  };
 }

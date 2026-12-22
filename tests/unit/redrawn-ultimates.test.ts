@@ -12,11 +12,13 @@ import { fxFor } from "../../apps/client/src/fx-engine";
 import {
   drawWindup,
   drawZone,
+  playBeam,
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { solidAt } from "../../apps/client/src/ultimate-fx/sunlink";
+import { SNOW } from "../../apps/client/src/ultimate-fx/whiteout";
 
 /*
  * What an ultimate redrawn as a scene (ultimate-fx/) may never lose: the edge
@@ -33,6 +35,10 @@ interface Drawn {
   white: { wide: number; alpha: number }[];
   /** How high each wall's face stands (solids.ts `wallPiece`). */
   walls: number[];
+  /** Straight lines drawn: a lane's edges. */
+  lines: { from: Pt; to: Pt }[];
+  /** Whiteout's snow lying or blown over the floor, each piece's outline. */
+  snow: Pt[][];
 }
 /** Anything callable, chainable and readable: a stand-in for Phaser objects. */
 function deep(own: Record<string | symbol, unknown> = {}): any {
@@ -43,7 +49,7 @@ function deep(own: Record<string | symbol, unknown> = {}): any {
   });
 }
 function fakeScene() {
-  const drawn: Drawn = { edges: [], white: [], walls: [] };
+  const drawn: Drawn = { edges: [], white: [], walls: [], lines: [], snow: [] };
   const graphics = () => {
     let fill = { color: 0, alpha: 0 },
       line = 0;
@@ -56,11 +62,18 @@ function fakeScene() {
             : (...a: number[]) => {
                 if (key === "fillStyle") fill = { color: a[0], alpha: a[1] };
                 if (key === "lineStyle") line = a[2];
+                if (key === "lineBetween" && line >= 0.5)
+                  drawn.lines.push({
+                    from: { x: a[0], y: a[1] },
+                    to: { x: a[2], y: a[3] },
+                  });
                 if (key === "strokeEllipse" && line >= 0.5)
                   for (const angle of ALL_ROUND)
                     drawn.edges.push({ r: a[2] / 2, angle });
                 if (key === "fillPoints") {
-                  const [, b, top] = a[0] as unknown as Pt[];
+                  const outline = a[0] as unknown as Pt[],
+                    [, b, top] = outline;
+                  if (fill.color === SNOW) drawn.snow.push(outline);
                   if (b.x === top.x) drawn.walls.push(b.y - top.y);
                 }
                 if (key === "strokePoints" && line >= 0.5)
@@ -205,6 +218,44 @@ describe.each(Object.entries(LOOKS))("with %s", (_look, settings) => {
     for (const spot of drawn.white)
       if (spot.alpha > 0.5) expect(spot.wide).toBeLessThanOrEqual(60);
   });
+
+  it("Skyline Lance shows both edges of its lane, all its length", () => {
+    const { scene, graphics, drawn } = fakeScene(),
+      move = CHARACTERS.halcyra.skills[ULT_SLOT],
+      { color } = CHARACTERS.halcyra,
+      /** How far off its middle a line runs the whole way to `long`. */
+      lanes = (long: number) =>
+        drawn.lines
+          .filter(({ from, to }) => to.x - from.x === long && from.y === to.y)
+          .map(({ from }) => from.y);
+    Object.assign(fxFor(scene), settings);
+    for (const k of [0.2, 1]) {
+      drawn.lines.length = 0;
+      drawWindup(graphics(), move, 100, AT.y, 0, 900, AT.y, color, k, 1000);
+      const seen = lanes(move.range);
+      expect(Math.max(...seen) - Math.min(...seen), `at ${k}`).toBe(
+        move.radius * 2,
+      );
+    }
+    drawn.lines.length = 0;
+    playBeam(scene, move, 100, AT.y, 900, AT.y, color, false);
+    const seen = lanes(800);
+    expect(Math.max(...seen) - Math.min(...seen)).toBe(move.radius * 2);
+  });
+
+  it.each([undefined, "Avalanche"])(
+    "Landslide shows its whole blast (%s)",
+    (name) => {
+      const plain = CHARACTERS.wombolder.skills[ULT_SLOT],
+        rite = RITES.find((r) => r.name === name),
+        move = rite ? kitAbility("wombolder", [rite.id], plain.id)! : plain,
+        { scene, drawn } = fakeScene();
+      Object.assign(fxFor(scene), settings);
+      if (rite) expect(move.explosion).toBeGreaterThan(plain.explosion!);
+      playImpact(scene, move, AT.x, AT.y, CHARACTERS.wombolder.color, false);
+      expect(shownAt(drawn, move.explosion!)).toBe(1);
+    },
+  );
 });
 
 it("Sunlink's ribbon is half see-through all through its middle, so a fighter under it can be seen", () => {
@@ -251,3 +302,43 @@ it("Mind Maze's walls stand as long as its zone, and are flush 0.32 s after it, 
     expect(at(ends + 0.65)).toBe(0);
   }
 });
+
+it.each(Object.entries(LOOKS))(
+  "Whiteout's gusts thin to a thread over a fighter, with %s",
+  (_look, settings) => {
+    const move = CHARACTERS.glacelle.skills[ULT_SLOT],
+      { color } = CHARACTERS.glacelle;
+    /** How thick the snow is, at its thickest, within `reach` of AT. */
+    const thickest = (reach: number, fighters: Pt[]) => {
+      const { scene, graphics, drawn } = fakeScene(),
+        fx = fxFor(scene),
+        began = fx.time;
+      Object.assign(fx, { reduced: false, density: 1 }, settings);
+      fx.setFighters(new Map(fighters.map((at, i) => [String(i), at])));
+      for (let s = 0; s < move.duration; s += 0.05) {
+        fx.time = began + s * 1000;
+        drawZone(
+          graphics(),
+          zoneOf(move, color),
+          s / move.duration,
+          fx.time,
+          !!fx.reduced,
+        );
+        drawLetGo(scene);
+      }
+      // An outline runs along one side and back along the other.
+      return Math.max(
+        0,
+        ...drawn.snow.flatMap((o) =>
+          o
+            .slice(0, o.length / 2)
+            .map((p, i) => ({ p, q: o[o.length - 1 - i] }))
+            .filter(({ p }) => Math.hypot(p.x - AT.x, p.y - AT.y) < reach)
+            .map(({ p, q }) => Math.hypot(p.x - q.x, p.y - q.y)),
+        ),
+      );
+    };
+    expect(thickest(30, [AT])).toBeLessThan(2);
+    expect(thickest(120, [])).toBeGreaterThan(4);
+  },
+);

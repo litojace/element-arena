@@ -44,7 +44,7 @@ export const BESPOKE: ReadonlySet<string> = new Set([
   "spark-trail",
   "sunfire-pillar",
   "mind-maze",
-  // The older ultimates draw their own physics too (skill-fx-ultimates.ts).
+  // Every other ultimate throws its own about, too (ultimate-fx/).
   "electromagnet",
   "riptide-wave",
   "whiteout",
