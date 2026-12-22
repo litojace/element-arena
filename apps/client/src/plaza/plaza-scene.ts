@@ -160,6 +160,7 @@ import { fadeIn } from "../ui/motion";
 import { setInner } from "../ui/patch";
 import { memoryConstrained, sceneDensity } from "../render-budget";
 import { FrameCap } from "../frame-cap";
+import { LowPace } from "./plaza-low-pace";
 import { PreviewPerf } from "../preview-perf";
 import { sceneLines, setPerfSource } from "../perf-hud";
 import { depthSort, slices, spot } from "./plaza-depth";
@@ -226,7 +227,7 @@ import {
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
-import { paintBg } from "./plaza-ground-paint";
+import { paintGround, paintedMap } from "./plaza-painted";
 import {
   BOARD,
   CAFE,
@@ -324,7 +325,8 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   const socket = options.socket;
   const reduced = options.reduced;
-  /** Low graphics (slow phones): no ambient animals or night glow, 30 fps. */
+  /** Low graphics (slow phones): no ambient animals or night glow, a 1x
+   * canvas; as many frames as it holds (plaza-low-pace.ts). */
   let low = !!options.low;
   // The night's light map (not at Low). Shadows are the round ones under
   // each thing: shadows cast from the sun (drawn at half resolution) blurred
@@ -441,10 +443,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** The map board's small picture of the Plaza: made once, with the
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
-  let boardPic: ReturnType<typeof paintPlazaMap> | null = null;
+  let boardPic: HTMLCanvasElement | HTMLImageElement | null = null;
   function prep() {
-    paintBg(bg);
-    boardPic = paintPlazaMap(bg, GM, 264);
+    paintGround(bg);
+    // Painted when the game was built; drawn here if it didn't load.
+    boardPic = paintedMap(264) ?? paintPlazaMap(bg, GM, 264);
     // The animals' now-and-then poses (a duck's dabble, a flock's
     // wingbeat), so none is baked mid-visit the first time it comes.
     GFX.warmAnimalPoses();
@@ -2309,7 +2312,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   within(need("pz-fishbook"), '[data-fb="close"]').onclick = hideFishBook;
 
   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
-  let mapPic: ReturnType<typeof paintPlazaMap> | null = null,
+  let mapPic: HTMLCanvasElement | HTMLImageElement | null = null,
     mapDotsAt = 0;
   const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
@@ -2318,7 +2321,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
     );
   function renderMap() {
-    if (!mapPic) mapPic = paintPlazaMap(bg, GM, 900);
+    if (!mapPic) mapPic = paintedMap(900) ?? paintPlazaMap(bg, GM, 900);
     const cvm = need<HTMLCanvasElement>("pz-map-cv");
     if (cvm.width !== mapPic.width) {
       cvm.width = mapPic.width;
@@ -3308,6 +3311,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * The night's light map: each lamp, floodlight and lit window lifts the
    * darkness around it, so what it lights keeps its colours.
    */
+  /** Pools 15% stronger, to read on the painted ground (LEAD, 21 Dec). */
+  const NIGHT_LIFT = 1.15;
   /** A soft disc of one colour for the night's glows, made once. */
   const GLOW_DISCS = new Map();
   function glowDisc(c: string) {
@@ -3337,7 +3342,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     nightLight.follow(g);
     const L = (x: number, y: number, r: number, k: number, flat: number) => {
       if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
-      nightLight.light(x, y, r, k * n, flat);
+      nightLight.light(x, y, r, Math.min(1, k * NIGHT_LIFT) * n, flat);
     };
     for (const l of LAMPS) L(l.x, l.y - 6, 150, 0.48, 0.6);
     for (const f of FLOOD) L(f.x, f.y - 40, 320, 0.45, 0.66);
@@ -3355,7 +3360,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     nightLight.end(g);
   }
   function drawLamp(g: CanvasRenderingContext2D, l: (typeof LAMPS)[number]) {
-    GFX.shadow(g, l.x + 6, l.y + 2, 18, 6);
     GFX.blit(g, GFX.lamp(), l.x, l.y + 4, PLAZA_SCALE.lamp);
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
@@ -3637,7 +3641,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     i: number,
     time: number,
   ) {
-    GFX.shadow(g, x + 2, y + 1, 6, 2);
+    GFX.shadow(g, x, y + 1, 6, 2.2);
     g.fillStyle = "#f6f6f6";
     g.fillRect(x - 1.5, y - 44, 3, 44);
     g.fillStyle = "#c9c9c9";
@@ -3786,7 +3790,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     f: (typeof FLOOD)[number],
     n: number,
   ) {
-    GFX.shadow(g, f.x + 10, f.y + 2, 18, 6);
     // Baked mast, lit at night (plaza-pitch-art.ts).
     GFX.blit(g, floodMast(n > 0.3), f.x, f.y);
   }
@@ -4162,7 +4165,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   function drawLeader(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = LEADER;
-    GFX.shadow(g, x + 10, y + 3, 92, 14, 0.25);
     GFX.blit(g, leaderSprite(), x, y);
     // Bulbs along the top, chasing.
     for (let i = 0; i < 9; i++) {
@@ -4281,7 +4283,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       mh = Math.round((mw * H) / W),
       mx = -mw / 2,
       my = -134;
-    g.drawImage(boardPic as HTMLCanvasElement, mx, my, mw, mh);
+    g.drawImage(boardPic as CanvasImageSource, mx, my, mw, mh);
     g.strokeStyle = "rgba(60,30,10,.6)";
     g.lineWidth = 1.5;
     g.strokeRect(mx, my, mw, mh);
@@ -4349,7 +4351,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     return (boardTry = spr);
   }
   function drawBoard(g: CanvasRenderingContext2D) {
-    GFX.shadow(g, BOARD.x + 8, BOARD.y + 2, 76, 14);
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
   function drawGate(g: CanvasRenderingContext2D) {
@@ -4366,7 +4367,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     h: (typeof HOUSES)[number],
     n: number,
   ) {
-    GFX.shadow(g, h.x + 30 * HK, h.y + 4, 110 * HK, 22 * HK);
     GFX.blit(g, h.spr, h.x, h.y, HK);
     if (n > 0.05 && h.spr.win)
       h.spr.win.forEach(([wx, wy, ww, wh]) => {
@@ -5528,7 +5528,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           o.y,
           18,
           o.t.pine ? o.t.pine.ay : o.t.h + o.t.canopy.ay,
-          () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph),
+          // (Still things' shades are baked: plaza-still-shadows.ts.)
+          () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph, 0),
           { sw: crown, name: "tree" },
         );
       }),
@@ -5539,7 +5540,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           26,
           60,
           () => {
-            GFX.shadow(g, o.x + 6, o.y + 2, 36, 9);
             GFX.blit(g, o.spr, o.x, o.y + 4);
           },
           { sw: o.spr.w / 2, name: "bush" },
@@ -5552,7 +5552,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           16,
           34,
           () => {
-            GFX.shadow(g, o.x + 4, o.y + 2, 24, 6);
             GFX.blit(g, o.spr, o.x, o.y + 4);
           },
           { sw: o.spr.w / 2, name: "rock" },
@@ -5566,8 +5565,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           d.foot,
           d.h,
           () => {
-            if (d.shadow)
-              GFX.shadow(g, o.x + 3, o.y + 2, d.shadow[0], d.shadow[1]);
+            if (d.shadow) GFX.shadow(g, o.x, o.y + 2, d.shadow[0], d.shadow[1]);
             GFX.blit(g, d.spr(o.seed as number), o.x, o.y + 4);
           },
           { sw: d.sw ?? 0, name: o.kind },
@@ -5587,7 +5585,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 60,
         name: "bench",
         draw: () => {
-          GFX.shadow(g, o.x + 4, o.y + 2, 46, 8);
           GFX.blit(g, GFX.bench(), o.x, o.y + 4);
           if (o === CAT.b)
             GFX.cat(
@@ -6073,7 +6070,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   // repeated them every time you crossed a border. The banner is kept for
   // events (the Orb Shower).
   const DASH_EVERY = PLAZA.dashEvery;
-  let lastDraw = 0;
   /** How far the frames got (tests' failure reports, __plaza.health()):
    * called, drawn (past the frame cap), stepped (you moved), spotted (the
    * nearest spot looked up), each a count and the last time (ms). */
@@ -6091,10 +6087,14 @@ export function openPlaza(options: PlazaScreenOptions) {
   let debugOrder: string[] | false = false;
   // A 120 Hz phone: about 60 frames a second, as everywhere (frame-cap.ts).
   const cap = new FrameCap();
+  const lowPace = new LowPace((t) => cap.draw(t)); // Low: as fast as it holds
   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
   const drawn = new PreviewPerf();
   setPerfSource("plaza", () =>
-    running ? sceneLines("plaza", drawn, cv, probe) : undefined,
+    running
+      ? sceneLines("plaza", drawn, cv, probe) +
+        (low ? `\n${lowPace.describe()}` : "")
+      : undefined,
   );
   /**
    * Waiting for the Plaza to be whole on screen (the hub's cover between
@@ -6117,8 +6117,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       readyWaiters = [];
       for (const w of waiting) w();
     }
-    if (low ? now - lastDraw < 30 : !cap.draw(now)) return;
-    lastDraw = now;
+    if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
+      return;
     reach("drawn");
     drawn.draw(now, 0);
     if (probe) {
@@ -6726,7 +6726,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (!bg.width) {
         bg.width = GW;
         bg.height = GH;
-        paintBg(bg);
+        paintGround(bg);
       }
       // Already baked unless a battle let the Plaza's art go
       // (releaseHubArt): then baked again now, not mid-visit.

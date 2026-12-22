@@ -30,7 +30,7 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "满配广场：小动物、夜光和所有灯效全开，高分屏上清晰到爆。",
   "settings.graphics.note.low":
-    "轻量版广场，30 帧，老手机也能跑：没有小动物和夜光。对战里的攻击、预警和技能一个不少，只是装饰火花少一点。",
+    "轻量版广场，老手机也能跑：没有小动物和夜光，手机能跑多流畅就多流畅。对战里的攻击、预警和技能一个不少，只是装饰火花少一点。",
   "settings.graphics.note.auto":
     "默认从高画质开始。广场卡了会自动切到低；对战只在掉帧时少放点装饰火花。",
   "settings.graphics.note.autoLow":

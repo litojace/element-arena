@@ -188,5 +188,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     keptPainted: () => scene.keptPainted(),
   };
 }
+/** The Plaza's painted pictures, loaded before it opens (hub-worlds.ts). */
+export { plazaPaintReady } from "./plaza-painted";
 /** The Plaza's sprite cache (released before a battle). */
 export { GFX as hubGfx } from "../hub-art/gfx";
