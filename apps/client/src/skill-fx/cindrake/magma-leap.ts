@@ -127,7 +127,7 @@ function blobs(
     const lain = t - from - flies,
       cools = smoothstep(0, 0.16, lain),
       left = 1 - smoothstep(0.1, 0.36, lain),
-      g = fx.floorSolid;
+      g = fx.ground;
     g.fillStyle(tones.ink, 0.8 * left).fillEllipse(
       p.x,
       p.y,
@@ -206,7 +206,7 @@ function erupts(
         foot = onRing(x, y, r * PIT * 0.94 * opens, way);
       crustSlab(
         // Flat on the floor it is floor: whoever stands there stands on it.
-        falls < 1 ? fx.stand(foot.y) : fx.floorSolid,
+        falls < 1 ? fx.stand(foot.y) : fx.ground,
         {
           foot,
           way,

@@ -60,7 +60,7 @@ function rakedOut(z: Zone): Coal[] {
 
 /** The floor under them: ash with the rake's furrows in it. */
 function bed(fx: Fx, z: Zone, tones: FireTones, warm: number, alpha: number) {
-  const g = fx.floorSolid,
+  const g = fx.ground,
     r = z.radius;
   g.fillStyle(BED, 0.5 * alpha).fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 56);
   g.fillStyle(tones.deep, 0.3 * warm * alpha).fillEllipse(
@@ -98,8 +98,7 @@ const beds = drawnMemory<Zone, Coal[]>(
         heat = edgeLeft((k * GOES) / 1000),
         left = 1 - smoothstep(0.3, 1, k);
       bed(fx, z, tones, heat, left);
-      for (const c of coals)
-        charcoal(fx.floorSolid, c, 0.6 * heat, 1, tones, left);
+      for (const c of coals) charcoal(fx.ground, c, 0.6 * heat, 1, tones, left);
       edge(fx, z, tones, heat);
     }),
 );
@@ -126,7 +125,7 @@ function burning(g: G, z: Zone, progress: number) {
         breath = fx.reduced ? 0 : 0.15 * Math.sin(age * 3 + c.seed);
       charcoal(
         // Down, it is part of the floor people walk on.
-        down ? fx.floorSolid : fx.solid,
+        down ? fx.ground : fx.solid,
         down
           ? c
           : { ...c, y: c.y - 130 * (1 - falls), turn: c.turn + falls * 3 },
