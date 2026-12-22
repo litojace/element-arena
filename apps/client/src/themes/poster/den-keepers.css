@@ -121,6 +121,10 @@
   .dk-ground {
   opacity: 0;
 }
+/* On a wall there is no floor for it to fade on (puppet.ts, mount). */
+:root[data-ui="poster"] .dk.is-on-wall .dk-ground {
+  transition: none;
+}
 /* A strip's window. */
 :root[data-ui="poster"] .dk-window {
   overflow: hidden;

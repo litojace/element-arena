@@ -45,6 +45,8 @@ const SLIDING: Shape = { sx: 0.7, sy: 1.05 };
 const HOPPING: Shape = { ...SLIDING, y: -5 };
 /** Ink poured together, units: any picture of it can be this. */
 const POOL: Size = { w: 54, h: 22 };
+/** So much of each picture is ink, across and up: past it are drips, a tail. */
+const INKY: Partial<Record<View, number>> = { wall: 0.74, rest: 0.8, flow: 1 };
 const POURING = { gather: 300, open: 480 };
 /** On the floor without feet: nothing to hop with. */
 const NO_FEET: readonly View[] = ["flow", "crawl"];
@@ -80,6 +82,12 @@ const asLargeAs = (as: Size, size: Size): Shape => ({
   sx: as.w / size.w,
   sy: as.h / size.h,
 });
+/** Its ink poured together, whichever picture it is. */
+export const poured = (view: View, { w, h }: Size): Shape => {
+  const ink = INKY[view];
+  if (!ink) throw new Error(`den keepers: no ink in the view ${view}`);
+  return asLargeAs(POOL, { w: w * ink, h: h * ink });
+};
 /** Growing at a steady rate from very small, not in a jump at the start. */
 const SWELLING = "cubic-bezier(0.5, 0, 0.75, 0.7)";
 
@@ -98,8 +106,8 @@ export function swapOf(from: Pictured, to: Pictured, keeps = false): Swap {
   const views = [from.view, to.view];
   if (from.view !== to.view && views.includes("flow"))
     return {
-      gathers: gathering(asLargeAs(POOL, from)),
-      opens: opening(asLargeAs(POOL, to), 0.72, SWELLING),
+      gathers: gathering(poured(from.view, from)),
+      opens: opening(poured(to.view, to), 0.72, SWELLING),
       ms: POURING,
     };
   if (keeps && from.view === "rest" && to.view === "bubble")
@@ -143,15 +151,15 @@ export function swapOf(from: Pictured, to: Pictured, keeps = false): Swap {
 
 /** Up a wall out of its pool, or back down into it: `down` units apart. */
 export function poursOf(
-  floor: Size,
+  floor: Size & { view: View },
   /** Up from its middle, and down. */
   wall: Size & { bottom: number },
   down: number,
 ) {
-  const stain = asLargeAs(POOL, { w: wall.w, h: wall.h + wall.bottom });
+  const stain = poured("wall", { w: wall.w, h: wall.h + wall.bottom });
   return {
-    pool: asLargeAs(POOL, floor),
-    /** The stain on the floor's edge, as large as the pool. */
+    pool: poured(floor.view, floor),
+    /** The stain on the floor's edge, its ink as large as the pool. */
     stain: { ...stain, y: down - wall.bottom * stain.sy },
   };
 }

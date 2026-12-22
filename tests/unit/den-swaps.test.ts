@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { HABITS } from "../../apps/client/src/story/den-keepers/habits";
 import type { KeeperHabit } from "../../apps/client/src/story/den-keepers/habits/kit";
 import {
+  poured,
   poursOf,
   swapOf,
   type Pictured,
@@ -46,8 +47,13 @@ describe.each(
   it("is as large in both pictures at the change", () => {
     const was = drawn(from, gathers[gathers.length - 1]),
       is = drawn(to, opens[0]);
-    expect(is.w / was.w).toBeCloseTo(1, 1);
-    expect(is.top / was.top).toBeCloseTo(1, 1);
+    // Ink is as large by its ink: a tail stands out past it.
+    const inked = [a, b].includes("flow"),
+      [least, most] = inked ? [0.75, 1.3] : [0.95, 1.05];
+    for (const k of [is.w / was.w, is.top / was.top]) {
+      expect(k).toBeGreaterThan(least);
+      expect(k).toBeLessThan(most);
+    }
   });
   it("begins and ends whole", () => {
     for (const s of [gathers[0], opens[opens.length - 1]])
@@ -55,15 +61,26 @@ describe.each(
   });
 });
 
-it("up a wall and down, the stain on the floor is as large as the pool", () => {
+it("poured together, its ink is as much in every picture, on the floor's edge too", () => {
+  const down = 60,
+    flow = poured("flow", sizeIn("gloomshade", "flow"));
+  // As a puddle it is nothing but ink.
+  const pool = drawn(pictured("gloomshade", "flow"), flow),
+    wall = sizeIn("gloomshade", "wall");
   for (const view of ["flow", "rest"] as const) {
-    const floor = sizeIn("gloomshade", view),
-      wall = sizeIn("gloomshade", "wall"),
-      down = 60,
-      { pool, stain } = poursOf(floor, wall, down),
-      tall = (wall.h + wall.bottom) * stain.sy;
-    expect(wall.w * stain.sx).toBeCloseTo(floor.w * pool.sx, 5);
-    expect(tall).toBeCloseTo(floor.h * pool.sy, 5);
+    const size = sizeIn("gloomshade", view),
+      { pool: floor, stain } = poursOf({ view, ...size }, wall, down);
+    expect(floor).toEqual(poured(view, size));
+    // A tail or drips stand out past it, by no more than a third.
+    for (const [w, tall] of [
+      [size.w * floor.sx, size.h * floor.sy],
+      [wall.w * stain.sx, (wall.h + wall.bottom) * stain.sy],
+    ]) {
+      expect(w / pool.w).toBeGreaterThanOrEqual(0.999);
+      expect(w / pool.w).toBeLessThan(1.36);
+      expect(tall / pool.top).toBeGreaterThanOrEqual(0.999);
+      expect(tall / pool.top).toBeLessThan(1.36);
+    }
     // Its foot is on the floor.
     expect(stain.y + wall.bottom * stain.sy).toBeCloseTo(down, 5);
   }

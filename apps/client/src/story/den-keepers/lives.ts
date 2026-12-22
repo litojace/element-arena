@@ -22,8 +22,6 @@ import type { Sight } from "./sight";
 const TICK = 400;
 /** How long a flier stays with a friend it calls on. */
 const HELLO_MS = 2200;
-/** How long one keeps a face where nothing moves, ms. */
-const POSES_MS = 3600;
 
 type Met = Extract<Happening, { kind: "meet" }>;
 const failed = (what: string) => (error: unknown) =>
@@ -109,7 +107,7 @@ export function createLives(
 
   /** Still pictures: at another place, or with another face, by a fade. */
   async function fades(h: Happening, mine: World) {
-    if (h.kind === "act") return look(puppetOf(h.id).el, h.does, POSES_MS);
+    if (h.kind === "act") return look(puppetOf(h.id).el, h.does);
     if (h.kind === "look")
       return puppetOf(h.id).fadeTo(undefined, h.x < placeOf(h.id).x ? -1 : 1);
     if (h.kind === "meet") return undefined;

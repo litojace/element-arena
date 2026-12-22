@@ -3,6 +3,7 @@
 // the page): for den-minds, den-doings and den-order tests.
 import { DEN_KEEPER_IDS } from "../../../packages/shared/src/den-keepers";
 import { rng } from "../../../apps/client/src/lobby-dens/kit";
+import type { Pace } from "../../../apps/client/src/story/den-keepers/minds/paces";
 import {
   createWorld,
   type Happening,
@@ -36,6 +37,8 @@ export function live(
   seconds: number,
   each: (now: number, happened: Happening[]) => void = () => {},
   from = 0,
+  /** How long a trip takes. */
+  tripMs = rideMs,
 ) {
   const ends: { id: BodyId; at: number }[] = [];
   for (let now = from; now < from + seconds * 1000; now += 250) {
@@ -51,17 +54,18 @@ export function live(
       if (trip)
         ends.push({
           id: trip.id,
-          at: now + rideMs(trip.id, trip.legs),
+          at: now + tripMs(trip.id, trip.legs),
         });
     }
     each(now, happened);
   }
 }
-export const worldOn = (stage: string, seed = 7) =>
+export const worldOn = (stage: string, seed = 7, pace?: Pace) =>
   createWorld({
     room,
     ids: BODY_IDS,
     sight: SIGHTS[stage],
     random: rng(seed),
     now: 0,
+    pace,
   });

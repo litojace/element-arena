@@ -251,6 +251,8 @@ for (const [size, seats, lang] of [
   test(`each one's line reads whole and hides no control, one at a time (${lang}, ${seats} on the stage, ${label(size)})`, async ({
     browser,
   }, info) => {
+    // Eight lines, one after the other, each for as long as it stays.
+    test.setTimeout(240_000);
     for (const den of LIVED_IN) {
       const { context, page, errors } = await openAt(
         browser,
@@ -391,28 +393,75 @@ test("in a friend's party the den holds the leader's Keepers, and yours are back
   }
 });
 
-test("Reduce motion stills them, and a tap still gets its line and face", async ({
+/** Those that go somewhere or do something now; a blink is nothing. */
+const active = (page: Page) =>
+  page.evaluate(() => {
+    const does = document
+      .getAnimations()
+      .filter(
+        (a) =>
+          !(a instanceof CSSAnimation) &&
+          Number(a.effect!.getComputedTiming().duration) > 400,
+      )
+      .map((a) => (a.effect as KeyframeEffect).target!.closest(".dk"));
+    return [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")]
+      .filter((k) => k.classList.contains("is-going") || does.includes(k))
+      .map((k) => k.dataset.keeper!);
+  });
+
+test("Low graphics keeps them all, and has two at most doing something at once", async ({
   browser,
 }) => {
-  const { context, page } = await openAt(browser, SIZES[0], {
-    friends: DEN_KEEPER_IDS,
-    home: DEN_KEEPER_IDS,
-  });
+  const { context, page, errors } = await openAt(
+    browser,
+    SIZES[0],
+    SEVEN,
+    "en",
+    "club",
+    (page) =>
+      page.addInitScript(() => localStorage.setItem("ea-graphics", "low")),
+  );
   try {
     await expect.poll(() => inDen(page)).toEqual([...BODIES]);
+    await expect(page.locator("#lobby-keepers.is-light")).toHaveCount(1);
+    const did = new Set<string>();
+    for (let look = 0; look < 80; look++) {
+      const now = await active(page);
+      expect(now.length, `at once: ${now}`).toBeLessThanOrEqual(2);
+      now.forEach((id) => did.add(id));
+      await page.waitForTimeout(250);
+    }
+    expect(did.size, `did something: ${[...did]}`).toBeGreaterThan(2);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("with Reduce motion they are still pictures that fade into the next, and a tap gets its line and face", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await openAt(browser, SIZES[0], SEVEN);
+  try {
+    await expect.poll(() => inDen(page)).toEqual([...BODIES]);
+    /** What moves in them: how many animations, and of what. */
     const moving = () =>
-      page.evaluate(
-        () =>
-          document
-            .getAnimations()
-            .filter((a) =>
-              ((a.effect as KeyframeEffect).target as Element)?.closest(
-                "#lobby-keepers .dk",
-              ),
-            ).length,
+      page.evaluate(() =>
+        document
+          .getAnimations()
+          .map((a) => a.effect as KeyframeEffect)
+          .filter((e) => e.target?.closest("#lobby-keepers .dk"))
+          .flatMap((e) => {
+            const told = ["offset", "computedOffset", "easing", "composite"];
+            return [
+              ...new Set(e.getKeyframes().flatMap((k) => Object.keys(k))),
+            ].filter((k) => !told.includes(k));
+          }),
       );
     // Every one of them lives, all the time (the owner, 22 Dec).
-    await expect.poll(moving).toBeGreaterThan(BODIES.length);
+    await expect
+      .poll(async () => (await moving()).length)
+      .toBeGreaterThan(BODIES.length);
     // Caught on their way, they don't stay there: each is given a resting
     // place anew.
     const caught = page.locator("#lobby-keepers .dk.was-caught");
@@ -423,22 +472,25 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
     await askReducedMotion(page, true);
     await expect(caught).toHaveCount(0);
     await expect.poll(() => inDen(page)).toEqual([...BODIES]);
-    await expect.poll(moving).toBe(0);
-    // Past every moment they would have had (acts.ts: a blink in 0.7 to 1.7 s).
-    await page.waitForTimeout(2600);
-    expect(await moving()).toBe(0);
+    // Their fade in as they are placed.
+    await page.waitForTimeout(600);
+    // Past many a moment of theirs: only fades, and one after the other.
+    let faded = 0;
+    for (let look = 0; look < 100; look++) {
+      const now = await moving();
+      expect(now.filter((what) => what !== "opacity")).toEqual([]);
+      const at = await active(page);
+      expect(at.length, `at once: ${at}`).toBeLessThanOrEqual(1);
+      faded += Number(now.length > 0);
+      await page.waitForTimeout(200);
+    }
+    expect(faded).toBeGreaterThan(0);
     await page.locator('.dk[data-keeper="grumblecrag"]').tap();
     await expect(page.locator(".dk-line")).toBeVisible();
-    // Only its face: a fade, no hop.
-    const kinds = await page.evaluate(() =>
-      document
-        .getAnimations()
-        .map((a) => a.effect as KeyframeEffect)
-        .filter((e) => e.target?.closest("#lobby-keepers .dk"))
-        .flatMap((e) => e.getKeyframes().flatMap((k) => Object.keys(k))),
-    );
-    expect(kinds).toContain("opacity");
-    expect(kinds).not.toContain("transform");
+    const face = await moving();
+    expect(face).toContain("opacity");
+    expect(face).not.toContain("transform");
+    expect(errors).toEqual([]);
   } finally {
     await context.close();
   }

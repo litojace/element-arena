@@ -230,7 +230,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       onFloor = up ? shown : next;
     if (!onFloor) return;
     const { pool, stain } = poursOf(
-      sizeIn(id, onFloor),
+      { view: onFloor, ...sizeIn(id, onFloor) },
       sizeIn(id, "wall"),
       foot.y - middle.y,
     );
@@ -245,6 +245,8 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       pours = stretch.ms * 0.4,
       climbs = stretch.ms - pours;
     if (up) {
+      // Its shade stays on the floor: gone before it is on the wall.
+      ride(ground, [{ opacity: 1 }, { opacity: 0 }], pours);
       const letGo = await pose(onFloor, gathering(pool), pours);
       stand(true);
       el.style.zIndex = String(Math.round(middle.y));

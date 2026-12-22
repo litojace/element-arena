@@ -52,7 +52,8 @@ and its **surfaces** (floor, tops, walls, glass, air, behind a curtain) with
 the depth each has, what stands on it already and how that is known (read
 from the drawing, or judged by eye). `rooms/fits.ts` says whether a Keeper
 fits a surface, and why not. `npx tsx scripts/keeper-paint/room-maps.mts`
-draws the maps over the dens to look at.
+draws the maps over the dens to look at, with where each would live and what
+it would do there (`room-plans.ts` and `planned.ts` beside it).
 
 ## Who can be where
 
@@ -177,9 +178,24 @@ crawling, melted, in the bubble, on a wall, looking out past a curtain.
 
 **One picture at a time.** To turn round or to be another picture it gathers
 itself up, narrow and a little off its feet, is the other in one frame, and
-opens out: about 0.2 s (`moves/swaps.ts`). Never a fade from one into the
-other: for a frame or two a ram had two heads. Ink takes longer, for it
-pours: the puddle draws together as tall and wide as the cat it becomes.
+opens out: about 0.2 s (`moves/swaps.ts`, played by `posing.ts`). Never a
+fade from one into the other: for a frame or two a ram had two heads. The
+two are **as large as each other at the change**, worked out from how large
+each is painted (`sizeIn` in `views.ts`), or it blinks big, small and big:
+
+- Ink pours together into one small pool, whichever picture it is of: a cat,
+  a puddle, a stain at the foot of a wall. What counts is the ink; a tail
+  or a drip stands out past it.
+- Tidelotl turns round in its tub, ducks under the foam, and its bubble
+  grows out of it from small to whole before it lifts. Whatever is under the
+  rim is behind the tub's front. The same backwards when it comes home.
+- Snoozaku folds its legs to lie down and unfolds them to stand up. Home on
+  its cloud it turns first, stands a moment, and lies down.
+
+**Itself, on the way.** Inkpurr is ink on walls, glass and behind the
+curtain, and would hardly ever be seen as a cat. So between two such places
+it goes to one on the floor where the stage shows it whole (`minds/stops.ts`,
+`sits` in `minds/natures.ts`), rises, and is a cat there for a while.
 
 **A place it keeps** (`seat` in `habits/kit.ts`): Tidelotl's tub and
 Snoozaku's cloud stay on the floor while their Keepers are out, and nobody
@@ -187,6 +203,10 @@ takes the place. Snoozaku stretches with one eye half open, stands up in its
 cloud, hops off the back of it and walks in its sleep; the empty cloud rises
 and falls until it hops back on and lies down. Poked too often, or hidden
 behind a party, it drifts elsewhere on the cloud instead.
+
+Every button in the game glides to a new transform (`style.css`). A Keeper's
+doesn't (`transition: none` on `.dk`): put somewhere it is there at once, or
+its next picture slides in from where the last one was.
 
 Each has a shade on what it is on: under its feet, down and to the right on
 a wall (the dens' sun), only a thin one on glass, and on the floor under a
@@ -239,9 +259,21 @@ Off its feet its answer is another: behind a curtain Inkpurr ducks out of
 sight and peeps out again, and the bubble bounces. On its way it stops for as
 long as it talks.
 
-**Reduce motion and Low graphics** keep each still at one good place, also
-when it is switched on in the middle of things: a tap still brings the face
-and the line.
+## Low graphics and Reduce motion
+
+What a player has earned never disappears (the owner, 22 Dec): both keep all
+of them and their lives, with less going on (`minds/paces.ts`).
+
+- **Low graphics** is lighter: at most two at a time do something, one
+  of them on its way (three otherwise, two of them on their way), and what one's act would set off in another
+  is let go when there is no room for it. The small loops nobody misses
+  stop (`.is-light` in `themes/poster/den-keepers.css`).
+- **Reduce motion** is calm: nothing walks, hops or loops. One at a time
+  fades out and is at another place, looks the other way, or has another
+  face for a while (`fades` in `lives.ts`). Switched on in the middle of
+  things, each is at a resting place at once.
+
+A tap brings the face and the line in both.
 
 ## Sounds
 
@@ -296,6 +328,13 @@ when three are in (`story/den-keepers/prize.ts`).
 - `tests/unit/den-minds.test.ts`: eight lives on twenty measured stages: in
   sight, under no control, two at a time, never two in one place, no way
   through anything, no flight near a control.
+- `tests/unit/den-swaps.test.ts`: two pictures that change places are the
+  same size, for every pair, both ways.
+- `tests/unit/den-paces.test.ts`: fewer at once on Low graphics and with
+  Reduce motion, and every one still lives.
+- `tests/visual/den-keeper-swaps.spec.ts`: every trip that changes a picture,
+  drawn frame by frame (`stepped-motion.ts`): no jump in height or place, and
+  nothing of the bubble beside or under its tub.
 - `tests/unit/den-keepers.test.ts`: who is befriended, who is in or waits,
   where a line goes, painted sheets against the drawings.
 - `tests/integration/den-keepers.test.ts`, `den-keepers-routes.test.ts`:
@@ -324,8 +363,7 @@ layers anew whenever one starts or ends. So:
 - a loop is for what is seen at phone size, and waits while its body does
   something else or flies;
 - with three on the move or in the middle of something, the next whim waits
-  a moment (`BUSY_AT_ONCE` in `minds/world.ts`);
-- two at most travel at once.
+  a moment, and two at most travel at once (`PACES` in `minds/paces.ts`).
 
 22 Dec, a cloud container with software graphics, 667×375 at 2x, the page's
 main thread slowed 4 times, the Clubhouse alone; two real Lobbies in one

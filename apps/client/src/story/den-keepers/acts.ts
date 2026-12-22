@@ -92,11 +92,13 @@ export function act(keeper: HTMLElement, does: string) {
   play(keeper, found);
 }
 
-/** Only the face of what it does, for `ms`: a fade, and nothing moves. */
-export function look(keeper: HTMLElement, does: string, ms: number) {
+/** Only the face of what it does, for as long: a fade, and nothing moves. */
+export function look(keeper: HTMLElement, does: string) {
   const now = momentsNow(keeper),
-    parts = now?.acts[does]?.face?.parts ?? now?.tap.face;
-  if (parts) play(keeper, { face: { parts, ms }, moves: [] });
+    found = now?.acts[does];
+  if (!now || !found) return;
+  const parts = found.face?.parts ?? now.tap.face;
+  play(keeper, { face: { parts, ms: lasts(found) }, moves: [] });
 }
 
 /** The answer to a tap; `still` keeps only the face. */

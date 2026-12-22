@@ -4,7 +4,7 @@
  */
 export type Pace =
   | "lively"
-  /** Low graphics: two at a time do something, or go somewhere. */
+  /** Low graphics: two at a time do something, one of them on its way. */
   | "light"
   /** Reduce motion: one at a time, and it fades to it (../lives.ts). */
   | "calm";
@@ -21,6 +21,6 @@ export const PACES: Record<
   }
 > = {
   lively: { moves: 2, acts: 3, strict: false },
-  light: { moves: 2, acts: 2, strict: true },
+  light: { moves: 1, acts: 2, strict: true },
   calm: { moves: 1, acts: 1, strict: true },
 };
