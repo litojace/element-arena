@@ -22,15 +22,17 @@ import { blush, type Kit } from "./soft";
  */
 const BLUSH = "#ff8f7a";
 const LEATHER = "#9a6234";
+const ROCK = "#939099";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"]) => ({
   p,
   fur: furOf(p, 0.24),
   belly: mixHex(p.light, "#ffffff", 0.18),
-  rock: p.accent,
-  rockLit: mixHex(p.accent, "#fff3dc", 0.46),
-  rockTop: mixHex(p.accent, "#fff3dc", 0.22),
-  rockDeep: mixHex(p.accent, p.dark, 0.5),
+  /** Stone stays stone: a skin only tints it. */
+  rock: mixHex(ROCK, p.accent, 0.3),
+  rockLit: mixHex(ROCK, "#fff3dc", 0.48),
+  rockTop: mixHex(mixHex(ROCK, p.accent, 0.3), "#fff3dc", 0.22),
+  rockDeep: mixHex(ROCK, "#3a2c2c", 0.55),
   moss: [p.glow, mixHex(p.glow, p.dark, 0.46)] as const,
   shell: mixHex(p.light, "#ffffff", 0.2),
   shellDeep: mixHex(p.light, p.mid, 0.75),
@@ -93,22 +95,23 @@ const BOULDER: Record<RedesignView, Boulder> = {
   },
   left: {
     edge: [
-      [106, 110],
-      [124, 96],
-      [146, 100],
-      [161, 116],
-      [167, 138],
-      [159, 159],
-      [140, 169],
-      [118, 167],
-      [106, 150],
+      [106.3, 100.4],
+      [127.2, 84.2],
+      [152.7, 88.8],
+      [170.1, 107.4],
+      [177.1, 132.9],
+      [167.8, 157.2],
+      [145.8, 168.8],
+      [120.2, 166.5],
+      [106.3, 146.8],
     ],
-    lit: "M102 112L124 94L134 110L122 130L104 136Z",
-    top: "M124 94L148 96L164 114L150 120L134 110Z",
-    deep: "M102 146L124 152L142 158L158 142L170 134V174H104Z",
-    cracks: "M134 110L130 119M150 120L156 130M124 152L121 160",
-    moss: "M105 119Q101 109 112 106Q120 94 132 97Q146 93 151 103Q162 106 161 116Q157 123 150 117Q144 123 137 115Q130 121 124 114Q114 124 105 119Z",
-    mossLit: "M112 111Q120 101 131 102Q143 98 148 107",
+    lit: "M101.7 102.7L127.2 81.8L138.8 100.4L124.9 123.6L104 130.6Z",
+    top: "M127.2 81.8L155 84.2L173.6 105L157.4 112L138.8 100.4Z",
+    deep: "M101.7 142.2L127.2 149.1L148.1 156.1L166.6 137.5L180.6 128.2V174H104Z",
+    cracks:
+      "M138.8 100.4L134.2 110.8M157.4 112L164.3 123.6M127.2 149.1L123.7 158.4",
+    moss: "M105.2 110.8Q100.5 99.2 113.3 95.8Q122.6 81.8 136.5 85.3Q152.7 80.7 158.5 92.3Q171.3 95.8 170.1 107.4Q165.5 115.5 157.4 108.5Q150.4 115.5 142.3 106.2Q134.2 113.2 127.2 105Q115.6 116.6 105.2 110.8Z",
+    mossLit: "M113.3 101.6Q122.6 90 135.3 91.1Q149.2 86.5 155 96.9",
   },
 };
 /** An ammonite, half out of the stone: a groove round a ribbed coil. */
@@ -164,15 +167,15 @@ const boulder = (k: Kit, t: Tones, dir: RedesignView) => {
         (dir === "up"
           ? fossil(k, t, 101, 141, 16)
           : dir === "left"
-            ? fossil(k, t, 143, 140, 12)
+            ? fossil(k, t, 150, 135, 13.4)
             : ""),
     ) +
     (dir === "up"
       ? sprig(t, 128, 101)
       : dir === "left"
-        ? sprig(t, 146, 101)
+        ? sprig(t, 153, 90)
         : sprig(t, 141, 101)) +
-    moss(k, "moss", t.moss, b.moss, b.mossLit, [92, 124])
+    moss(k, "moss", t.moss, b.moss, b.mossLit, [86, 124])
   );
 };
 

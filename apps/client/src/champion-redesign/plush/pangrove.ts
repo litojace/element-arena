@@ -84,14 +84,23 @@ const cap = (t: Tones, dir: RedesignView) => {
       t,
       [8.6, 9.6],
       [
-        row([88, 102, 116], 54, lit, { center: 98, turn: 0.7, drop: 0.012 }),
-        row([80, 95, 110, 124], 62, mid, {
-          center: 94,
-          turn: 0.8,
+        row([84, 98, 112, 124], 54, lit, {
+          center: 98,
+          turn: 0.9,
+          drop: 0.012,
+        }),
+        row([77, 91, 105, 119, 131], 62, mid, {
+          center: 98,
+          turn: 0.9,
           drop: 0.009,
         }),
-        row([104, 119, 131], 74, deep, { center: 92, turn: 0.6, drop: 0.005 }),
-        row([121, 134], 88, deep, { center: 96, turn: 0.4, drop: 0.001 }),
+        row([98, 112, 126, 137], 74, mid, {
+          center: 92,
+          turn: 0.6,
+          drop: 0.004,
+        }),
+        row([106, 119, 132], 87, deep, { center: 96, turn: 0.4, drop: 0.001 }),
+        row([126, 138], 99, deep, { center: 100, turn: 0.2, drop: 0 }),
       ],
     );
   return tiled(

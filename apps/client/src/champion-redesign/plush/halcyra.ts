@@ -19,7 +19,11 @@ import { blush, type Kit } from "./soft";
  * its back.
  */
 const BLUSH = "#ff86a8";
-/** The beak keeps its own crystal under any skin's colors. */
+/**
+ * The beak keeps its own crystal under any skin's colors. A skin gives it a
+ * color of its own by the gradient's name (skins/halcyra-beaks.ts), which it
+ * looks for in the beak's own layer: so that gradient is defined there.
+ */
 const BEAK = { ice: "#c9f4ff", deep: "#6f8dff", ink: "#1c2456" };
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"]) => ({
@@ -85,26 +89,28 @@ const crest = (k: Kit, t: Tones, dir: RedesignView) => {
 
 // ----------------------------------------------------------------------- Head
 const FLASH = "M57 99Q59 115 79 124Q88 124 84 117Q75 111 74 102Q66 95 57 99Z";
-const beak = (k: Kit, side: boolean) => {
-  const fill = k.linear("beak", side ? [50, 88, 50, 106] : [92, 0, 108, 0], [
+const beak = (k: Kit, prefix: string, side: boolean) => {
+  const own = definitions(prefix);
+  const fill = own.linear("beak", side ? [50, 88, 50, 106] : [92, 0, 108, 0], [
     [0, "#ffffff"],
     [0.4, BEAK.ice],
     [1, BEAK.deep],
   ]);
-  return side
+  const art = side
     ? k.form(
         "M67 88Q48 94 34 101Q48 106 67 106Q61 97 67 88Z",
         fill,
-        flat("M66 98L34 101L50 108H68Z", BEAK.deep, 0.55) +
+        flat("M66 98L34 101L50 108H68Z", BEAK.ink, 0.24) +
           line("M61 93.6L45 98.4", "#ffffff", 2.4, 0.95),
       )
     : k.form(
         "M90.6 101Q100 94.6 109.4 101Q107.6 120 100 136Q92.4 120 90.6 101Z",
         fill,
-        flat("M100 96L112 98V136H100Z", BEAK.deep, 0.5) +
+        flat("M100 96L112 98V136H100Z", BEAK.ink, 0.22) +
           line("M96 103Q96.4 114 98.6 122", "#ffffff", 2.4, 0.95) +
           line("M94 102.4Q100 99 106 102.4", BEAK.ink, 1.6, 0.4),
       );
+  return own.take() + art;
 };
 /** The gem on its brow and the lens over its left eye: a skin may take them. */
 const sights = (t: Tones, gemX: number, lensX: number | null) => {
@@ -334,7 +340,7 @@ export const halcyraPolished: Redesign = {
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame: back
           ? ""
-          : `<g data-keep="beak">${beak(k, side)}</g>${
+          : `<g data-keep="beak">${beak(k, prefix, side)}</g>${
               bare
                 ? ""
                 : side
