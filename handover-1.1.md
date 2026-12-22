@@ -6,6 +6,7 @@ Commit để build: đầu nhánh `release/ios-1.1` (LEAD điền mã: ________)
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
+   - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
 3. Mở build vừa chạy, so mã commit với mã ở trên. Khác thì dừng, báo LEAD.
 4. Chờ **Archive** xanh (Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
 5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPhone và iPad.
@@ -30,7 +31,7 @@ Commit để build: đầu nhánh `release/ios-1.1` (LEAD điền mã: ________)
 ## Kiểm một lần trước bước 17 (session không xem được các mục này)
 
 - App Store Connect → **App Privacy**: có **Purchases → Purchase History**, Linked to the user, mục đích App Functionality, không dùng để tracking.
-- **App Information** → App Store Server Notifications, Version 2: cả Production và Sandbox đều trỏ về `https://<địa chỉ game server trên Render>/api/founder/apple/notifications`.
+- **App Information** → App Store Server Notifications, Version 2: cả Production và Sandbox đều trỏ về `https://element-arena-np34.onrender.com/api/founder/apple/notifications`.
 - Render → game server → **Environment**: có đủ các TÊN `FOUNDER_PACK_ENABLED`, `APPLE_APP_BUNDLE_ID`, `APPLE_APP_APPLE_ID`, `APPLE_ROOT_CAS`, `SUPABASE_SERVICE_ROLE_KEY`. Đừng gửi giá trị cho ai.
 - **Small Business Program** (phí 15% thay vì 30%): đã nộp đơn chưa? Nên nộp trước khi gói bán thật.
 
