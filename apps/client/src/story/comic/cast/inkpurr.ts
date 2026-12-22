@@ -5,9 +5,13 @@
  */
 import type { Guest } from "./guest";
 
+/** Its tail carries a moon higher than a champion's head. */
+const TOP = 200;
+
 const body = {
   element: "shadow",
   girth: 1.2,
+  room: { top: TOP },
 } satisfies Partial<Guest>;
 
 export const INKPURR_GUESTS = {
@@ -15,7 +19,7 @@ export const INKPURR_GUESTS = {
     ...body,
     name: "Inkpurr",
     // Its shadow, cast from a lantern at its side.
-    room: { right: 230, bottom: 130 },
+    room: { top: TOP, right: 230, bottom: 130 },
     prepare: async () => (await import("./inkpurr-rig")).prepareInkpurr(),
   },
   inkpurrCopy: {

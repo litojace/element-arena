@@ -47,7 +47,7 @@ describe("the sheet a comic's stills are painted on", () => {
   it("holds the shadow a lantern gives Inkpurr, and a copy has none", () => {
     // (Its shadow lay in Duskveil's picture beside it: Duskveil floated.)
     expect(roomOf({ who: "inkpurr" }).right).toBeGreaterThan(ROOM.right);
-    expect(roomOf({ who: "inkpurrCopy" })).toEqual(ROOM);
+    expect(roomOf({ who: "inkpurrCopy" }).right).toBe(ROOM.right);
     expect(roomOf({ who: "duskveil" })).toEqual(ROOM);
   });
 

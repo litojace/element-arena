@@ -30,7 +30,7 @@ const copy = (x: number, bottom: number, at: number): ComicActor => ({
   comes: { at, ms: 260 },
   begins: { up: -6 },
   legs: [{ at, ms: 300, to: { up: 0 } }],
-  spot: { x, bottom, height: 25 },
+  spot: { x, bottom, height: 17 },
 });
 
 export const CHAPTER_3_SHADOW: Comic = {
@@ -58,7 +58,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               ...inkpurr,
               facing: "down",
               mood: "hurt",
-              spot: { x: 42, bottom: 15, height: 24 },
+              spot: { x: 42, bottom: 18, height: 20.5 },
             },
             {
               who: "duskveil",
@@ -117,7 +117,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               moods: [{ at: 3200, mood: "normal" }],
               mood: "hurt",
-              spot: { x: 42, bottom: 15, height: 25 },
+              spot: { x: 42, bottom: 18, height: 21 },
             },
             {
               who: "duskveil",
@@ -166,15 +166,15 @@ export const CHAPTER_3_SHADOW: Comic = {
             ms: 4000,
           },
           actors: [
-            copy(51, 23, 200),
-            copy(61, 24, 500),
-            copy(71, 23, 800),
+            copy(51, 30.5, 200),
+            copy(61, 31.5, 500),
+            copy(71, 30.5, 800),
             {
               ...inkpurr,
               facing: "down",
               mood: "normal",
               beats: [{ at: 3000, pose: "blink" }],
-              spot: { x: 40, bottom: 14, height: 25 },
+              spot: { x: 40, bottom: 17, height: 21 },
             },
             {
               who: "duskveil",
@@ -263,7 +263,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               light: 0.5,
               noShadow: true,
-              spot: { x: 35, bottom: 69.5, height: 13 },
+              spot: { x: 35, bottom: 73, height: 9.5 },
             },
           ],
           sounds: [
