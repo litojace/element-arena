@@ -75,7 +75,7 @@ const lines: Lines<typeof storymap> = {
     "もうキミのもの！ここのステージをどれかクリアすると開くよ。Encoreは対象外。",
   "storymap.chest.got": "開けた。ぜんぶキミのもの。",
   "storymap.chest.holds": "中身",
-  "storymap.chest.opening": "宝箱オープン · スター{n}個",
+  "storymap.chest.opening": "宝箱オープン\nスター{n}個",
   "storymap.prize.see": "{name}を見る",
   "storymap.prize.how": "入手方法",
   "storymap.prize.howStage": "{stage}を初クリア",

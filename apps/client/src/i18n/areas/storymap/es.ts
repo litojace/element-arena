@@ -76,7 +76,7 @@ const lines: Lines<typeof storymap> = {
     "¡Ya es tuyo! Supera cualquier etapa de aquí y se abre. Los Encores no cuentan.",
   "storymap.chest.got": "Abierto. Todo tuyo.",
   "storymap.chest.holds": "Dentro",
-  "storymap.chest.opening": "Cofre abierto · {n} estrellas",
+  "storymap.chest.opening": "Cofre abierto\n{n}\u00a0estrellas",
   "storymap.prize.see": "Ver {name}",
   "storymap.prize.how": "Cómo conseguirlo",
   "storymap.prize.howStage": "Supera {stage} por primera vez",

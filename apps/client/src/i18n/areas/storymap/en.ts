@@ -82,7 +82,7 @@ export const storymap = {
     "It's yours! Clear any stage here to pop it open. Encores don't count.",
   "storymap.chest.got": "Opened. It's all yours.",
   "storymap.chest.holds": "Inside",
-  "storymap.chest.opening": "Chest opened · {n} stars",
+  "storymap.chest.opening": "Chest opened\n{n}\u00a0stars",
   "storymap.prize.see": "See {name}",
   "storymap.prize.how": "How to get it",
   "storymap.prize.howStage": "Clear {stage} for the first time",

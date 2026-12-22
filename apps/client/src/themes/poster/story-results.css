@@ -331,9 +331,9 @@
   /* Room above for the crest of the grandest one, lifted. */
   margin: 4px 2px 0;
 }
-/* Its stars stay together: "Mở rương · / 24 sao", never "24 / sao". */
+/* Two lines, as its string breaks: what happened, then its stars. */
 :root[data-ui="poster"] .story-sheet .story-pay.is-chest .story-pay-head {
-  text-wrap: balance;
+  white-space: pre-line;
 }
 :root[data-ui="poster"] .story-sheet .story-chest > .chest-art {
   position: absolute;

@@ -74,7 +74,7 @@ const lines: Lines<typeof storymap> = {
     "이제 당신 거예요! 여기 스테이지를 아무거나 클리어하면 열려요. Encore는 제외예요.",
   "storymap.chest.got": "열었어요. 전부 당신 거예요.",
   "storymap.chest.holds": "안에 든 것",
-  "storymap.chest.opening": "상자 오픈 · 별 {n}개",
+  "storymap.chest.opening": "상자 오픈\n별 {n}개",
   "storymap.prize.see": "{name} 보기",
   "storymap.prize.how": "얻는 법",
   "storymap.prize.howStage": "{stage} 첫 클리어",

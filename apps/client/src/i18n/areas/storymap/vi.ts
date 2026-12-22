@@ -74,7 +74,7 @@ const lines: Lines<typeof storymap> = {
     "Của bạn rồi đó! Qua một màn bất kỳ ở đây là rương bật mở. Encore không tính nha.",
   "storymap.chest.got": "Mở rồi. Của bạn hết đó.",
   "storymap.chest.holds": "Bên trong",
-  "storymap.chest.opening": "Mở rương · {n} sao",
+  "storymap.chest.opening": "Mở rương\n{n}\u00a0sao",
   "storymap.prize.see": "Xem {name}",
   "storymap.prize.how": "Cách lấy",
   "storymap.prize.howStage": "Qua {stage} lần đầu",

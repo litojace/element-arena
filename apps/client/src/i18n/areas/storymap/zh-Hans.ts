@@ -74,7 +74,7 @@ const lines: Lines<typeof storymap> = {
     "已经是你的了！在这里通关任意一关就会打开。Encore 不算哦。",
   "storymap.chest.got": "已打开，全都归你。",
   "storymap.chest.holds": "里面有",
-  "storymap.chest.opening": "宝箱打开 · {n} 星",
+  "storymap.chest.opening": "宝箱打开\n{n}\u00a0星",
   "storymap.prize.see": "查看 {name}",
   "storymap.prize.how": "获取方式",
   "storymap.prize.howStage": "首次通关 {stage}",
