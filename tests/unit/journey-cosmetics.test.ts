@@ -37,6 +37,8 @@ import {
   hasOwnFinale,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
+import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
+import { recorder } from "./fx-recorder";
 function graphics() {
   const commands: any[] = [];
   const g: any = new Proxy(
@@ -216,31 +218,25 @@ it("draws the Solar aura as its own sun, not the shared journey diamonds", () =>
   expect(count(astral.commands, "fillTriangle")).toBe(16); // 8 diamonds
 });
 
-it("bursts the Nova entrance inward and out, bigger than Comet arrival", () => {
-  const nova: any[] = [],
-    comet: any[] = [];
+it("gathers the Nova entrance's light in, then bursts wider than three fighters", () => {
+  const nova: any[] = [];
   expect(
     playCollectionEntrance((p) => nova.push(p), "nova-entrance", 0, 0, 1),
   ).toBe(true);
-  playCollectionEntrance((p) => comet.push(p), "comet-arrival", 0, 0, 1);
-  // Within the 48 particles a fighter's rig keeps (collection-fx.ts
-  // ENTRANCE_BUDGET; it emitted 100 before, of which the rig showed 48).
-  expect(nova.length).toBeGreaterThan(comet.length * 2);
-  expect(nova.length).toBeLessThanOrEqual(48);
-  const shapes = new Set(nova.map((p) => p.shape));
-  for (const shape of ["ray", "ring", "star", "beam", "shock"])
-    expect(shapes, shape).toContain(shape);
-  // Starlight rushing in: stars starting away from the centre, flying at it.
-  const cy = -40;
-  const inward = nova.filter(
-    (p) =>
-      p.shape === "star" &&
-      Math.hypot(p.x, p.y - cy) > 50 &&
-      p.vx * (0 - p.x) + p.vy * (cy - p.y) > 0,
-  );
-  // Thinned evenly to fit the budget, so still a ring rushing in.
-  expect(inward.length).toBeGreaterThanOrEqual(8);
-  expect(nova.every((p) => p.glow)).toBe(true);
+  // All drawn (skins/signature/nova.ts): no shared burst.
+  expect(nova).toEqual([]);
+  /** How wide it is off the floor at `t`. */
+  const wide = (t: number) => {
+    const { g, points } = recorder();
+    SIGNATURE_ENTRANCES["nova-entrance"].draw(g as never, 0, 0, 1, t);
+    const xs = points()
+      .filter(([, y]) => y < -45 && y > -52)
+      .map(([x]) => x);
+    return xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
+  };
+  // The held breath: a bead. The burst: blades to both sides.
+  expect(wide(0.58)).toBeLessThan(60);
+  expect(wide(0.9)).toBeGreaterThan(240);
 });
 
 it("plays the Eclipse finale: the moon covers the sun at totality, with one burst each", () => {

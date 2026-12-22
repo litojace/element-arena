@@ -78,17 +78,16 @@ const LOBBY_PAD_ENTRANCE: LobbyPad = { x: 100, top: 120, bottom: 60 };
 /**
  * Entrances that reach further, measured on the Lobby's stage (each
  * greeting's ink, frame by frame, 5 Dec 2026) with about 15% to spare:
- * columns of light, Rainbow's arch, Nova's burst.
+ * columns of light, Rainbow's arch. A signature scene says its own room
+ * (scenePad).
  */
 const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
-  "borealis-entrance": { x: 130, top: 300, bottom: 90 },
   "retro-entrance": { top: 280 },
   "rainbow-entrance": { x: 275 },
   "bubble-entrance": { x: 130, top: 145, bottom: 110 },
   dreamdrift: { x: 120 },
   firefall: { x: 160, top: 380 },
   "lightning-strike": { top: 200 },
-  "nova-entrance": { x: 260, top: 320, bottom: 160 },
   riptide: { x: 175, top: 125 },
   shadowstep: { x: 160, top: 260 },
   mountainborn: { x: 120 },
@@ -190,12 +189,15 @@ const PREVIEW_FX_MARGIN = 6;
  * PREVIEW_FX_TOP above the fighter to the floor under its feet, inside the
  * whole canvas: the camera moves up for it, and zooms out if the canvas is
  * too short for it (the trophy of Trophy victory rose out of the frame).
+ * `sceneTop`: how high a drawn scene reaches, where that is more
+ * (collection-fx.ts sceneRoom).
  */
 export function shopPreviewCamera(
   action: string,
   height: number,
   top = 0,
   maxZoom = Infinity,
+  sceneTop = 0,
 ) {
   const { y, scale, cameraY } = SHOP_PREVIEW;
   const below = Math.max(1, height - top);
@@ -203,7 +205,8 @@ export function shopPreviewCamera(
   // The fighter as it stood in the canvas below the band.
   let centerY = cameraY - top / (2 * zoom);
   if (previewZoom(action) < 1) {
-    const from = y - (PREVIEW_FX_TOP + PREVIEW_FX_MARGIN) * scale,
+    const from =
+        y - (Math.max(PREVIEW_FX_TOP, sceneTop) + PREVIEW_FX_MARGIN) * scale,
       to = y + (PREVIEW_FX_BOTTOM + PREVIEW_FX_MARGIN) * scale;
     zoom = Math.min(zoom, height / (to - from));
     // Wider than the stage shows (stageSideZoom): zoom out to fit it.
@@ -258,9 +261,16 @@ export function previewViewBox(
   height: number = SHOP_PREVIEW.height,
   top = 0,
   maxZoom = Infinity,
+  sceneTop = 0,
 ) {
   const { width, x, y, scale } = SHOP_PREVIEW;
-  const { zoom, centerY } = shopPreviewCamera(action, height, top, maxZoom);
+  const { zoom, centerY } = shopPreviewCamera(
+    action,
+    height,
+    top,
+    maxZoom,
+    sceneTop,
+  );
   const artScale = scale * 0.5 * zoom;
   const screenY = height / 2 + (y - centerY) * zoom;
   return [

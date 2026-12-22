@@ -33,6 +33,7 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Which id plays which scene                    | `skins/signature/index.ts`         |
 | Shared tools (stage, solid shapes, cut stars) | `skins/signature/shapes.ts`        |
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
+| Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
 
 Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
@@ -50,7 +51,13 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 
 ## Done
 
-| Piece                                       | Kind     | What it is                                                    |
-| ------------------------------------------- | -------- | ------------------------------------------------------------- |
-| Star-tunnel (`galaxy-entrance`)             | entrance | a far star opens into a tunnel down to a gold gate behind you |
-| Tidal Voyage finale (`season-tide-victory`) | victory  | a whale of stars leaps out of a pool, over you, and back in   |
+| Piece                                       | Kind     | What it is                                                         |
+| ------------------------------------------- | -------- | ------------------------------------------------------------------ |
+| Star-tunnel (`galaxy-entrance`)             | entrance | a far star opens into a tunnel down to a gold gate behind you      |
+| Tidal Voyage finale (`season-tide-victory`) | victory  | a whale of stars leaps out of a pool, over you, and back in        |
+| Skyfall (`borealis-entrance`)               | entrance | two drapes of northern light drop and swing open on the pole star  |
+| Nova (`nova-entrance`)                      | entrance | gold threads draw to a bead, which opens into an eight-bladed star |
+| Supernova (`galaxy-victory`)                | victory  | a red star shrinks, then blooms into a lopsided nebula             |
+| Meteor victory (`meteor-victory`)           | victory  | above the clouds, a meteor falls past the winner's shoulder        |
+| Sky-curtain (`borealis-victory`)            | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it |
+| Radiant Flare (Lumoth)                      | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings |
