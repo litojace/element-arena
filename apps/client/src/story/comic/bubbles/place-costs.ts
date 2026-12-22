@@ -169,6 +169,9 @@ function nameBetween(body: Oval, speech: Speech, other: Oval, said: Speech) {
   return named.named && Math.abs(body.x - other.x) < upper.a + named.name / 2;
 }
 
+/** How much lower still, in its own half heights, a later one starts a row. */
+const ROW = 0.6;
+
 /** What standing among the ones before it costs a body. */
 export function amongCost(
   body: Oval,
@@ -191,11 +194,14 @@ export function amongCost(
     // Read across, then down: the next is to the right at about the same
     // height, or lower by half a bubble at least, and its top too: of two
     // side by side, the one that starts higher is read first.
-    const from =
-      body.x > other.x + other.a * 0.3
-        ? other.y - other.b * 0.6
-        : other.y + Math.max(other.b, body.b - other.b * 0.5);
+    const onward = body.x > other.x + other.a * 0.3;
+    const from = onward
+      ? other.y - other.b * 0.6
+      : other.y + Math.max(other.b, body.b - other.b * 0.5);
     if (body.y < from) cost += 80 + ((from - body.y) * 5) / unit;
+    // (Back to the left it is best a whole row down.)
+    else if (!onward && !joined)
+      cost += (Math.max(0, from + body.b * ROW - body.y) * 3) / unit;
   });
   return cost;
 }

@@ -381,8 +381,10 @@ describe("where bubbles go", () => {
     const start = { ways: [{ body: first, fit, cost: 0 }], cost: 0 };
     const costAt = (y: number) =>
       amongCost({ x: 180, y, a: 60, b: 60 }, said, start, [said, said]);
-    expect(costAt(155)).toBe(0);
-    expect(costAt(125)).toBeGreaterThan(80);
+    // A row down is best (Tidefin's last line, chapter 2's pearls).
+    expect(costAt(190)).toBe(0);
+    expect(costAt(155)).toBeGreaterThan(60);
+    expect(costAt(125)).toBeGreaterThan(costAt(155) + 80);
   });
 
   it("turns a joined bubble round the one before, into reading order", () => {
