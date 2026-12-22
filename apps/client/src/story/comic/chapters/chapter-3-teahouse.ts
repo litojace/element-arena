@@ -270,8 +270,8 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           sounds: [
             {
               text: "LA LAAA",
-              x: 78,
-              bottom: 56,
+              x: 79.5,
+              bottom: 60,
               tilt: 7,
               size: "loud",
               tinted: true,
@@ -364,7 +364,7 @@ export const CHAPTER_3_HINT: Comic = {
           ms: 4600,
           camera: {
             from: { x: 0, y: 0, zoom: 1 },
-            to: { x: 2, y: -2, zoom: 1.05 },
+            to: { x: 0, y: 0, zoom: 1.05 },
             ms: 4000,
           },
           props: tables(),
@@ -390,8 +390,8 @@ export const CHAPTER_3_HINT: Comic = {
             {
               who: "mystowl",
               line: "story.ch3.teahouse.hint",
-              left: 22,
-              right: 22,
+              left: 10,
+              right: 10,
               top: 3,
               at: 700,
             },

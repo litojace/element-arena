@@ -28,18 +28,18 @@ const tidefin = {
   pose: "sit",
   facing: "down",
   noShadow: true,
-  spot: { x: 25.5, bottom: 10, height: 21 },
+  spot: { x: 27.4, bottom: 10, height: 21 },
 } satisfies ComicActor;
 
 /** Its real oar, stood up beside it; the web hangs between the two. */
 const oar = {
   picture: "gardens-oar",
-  spot: { x: 30.5, bottom: 6, height: 33 },
+  spot: { x: 32, bottom: 6, height: 33 },
   tilt: 4,
 };
 const web = {
   picture: "gardens-web",
-  spot: { x: 28.6, bottom: 21.5, height: 14 },
+  spot: { x: 30.2, bottom: 21.5, height: 14 },
 };
 /** Shadopus in the boat, where its other oar was. */
 const shadopus = {
@@ -47,10 +47,10 @@ const shadopus = {
   pose: "sit",
   facing: "right",
   noShadow: true,
-  spot: { x: 19.6, bottom: 10, height: 20 },
+  spot: { x: 19, bottom: 10, height: 20 },
 } satisfies ComicActor;
 /** The other one, for as long as anybody took it for an oar. */
-const OTHER = { x: 18.5, bottom: 6, height: 33 };
+const OTHER = { x: 18, bottom: 6, height: 33 };
 const TURNS = { at: 700, over: 500 };
 
 export const CHAPTER_3_BOAT: Comic = {
@@ -82,9 +82,9 @@ export const CHAPTER_3_BOAT: Comic = {
             {
               who: "tidefin",
               line: "story.ch3.boat.waited",
-              left: 45,
-              right: 8,
-              top: 14,
+              left: 24,
+              right: 26,
+              top: 7,
               at: 900,
             },
           ],
@@ -188,16 +188,16 @@ export const CHAPTER_3_BOAT: Comic = {
             {
               who: "tidefin",
               line: "story.ch3.boat.didYouFind",
-              left: 6,
-              right: 52,
-              top: 8,
+              left: 22,
+              right: 50,
+              top: 5,
               at: 500,
             },
             {
               who: "duskveil",
               line: "story.ch3.boat.aGardener",
-              left: 52,
-              right: 4,
+              left: 54,
+              right: 3,
               top: 14,
               at: 2100,
             },

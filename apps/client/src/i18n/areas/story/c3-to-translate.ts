@@ -119,7 +119,6 @@ export const storyC3ToTranslate = {
   "story.encore.c3-t8": "Inkpurr hits 60% harder.",
   // The names over pages of their own.
   "story.ch3.gardener.title": "The Gardener",
-  "story.ch3.wick.litTitle": "The Lost Ones",
   "story.ch3.teahouse.hintTitle": "One Hint",
   "story.ch3.workshop.backOnTitle": "Back On",
   "story.ch3.gate.title": "The Scary One",
