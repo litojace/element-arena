@@ -49,6 +49,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.kind.waves": "Oleadas",
   "storymap.kind.elite": "Élite",
   "storymap.kind.keeper": "Guardián",
+  "storymap.kind.first-tussle": "Primera ronda",
   "storymap.play": "Jugar",
   "storymap.locked.stage": "Supera antes la etapa anterior",
   "storymap.goals": "Tres estrellas",

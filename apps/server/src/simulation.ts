@@ -96,6 +96,7 @@ import {
 import { chooseRite, type BotBrain } from "./bot.js";
 import { projectileContact } from "./projectile-collision.js";
 import { planSpawns, rushGoalsFor } from "./spawns.js";
+import { isAnchored, isRaider } from "../../../packages/shared/src/raid.js";
 import { segmentClear } from "../../../packages/shared/src/raid-volley.js";
 /** Free-for-all starting corners (seat order), opposite corners first. */
 const FFA_SPAWNS = [
@@ -1097,6 +1098,8 @@ export class Arena {
     };
   }
   status(p: Fighter, kind: StatusKind, duration: number, by?: string) {
+    // Nothing sticks to a body its room moves (Fawnfare).
+    if (p.body) return;
     // Underground, harmful statuses (and combo marks) can't reach it.
     if (this.burrowed(p) && (DEBUFFS.includes(kind) || kind === "mark")) return;
     // A walking mountain (Mountain Wake) can't be slowed.
@@ -1508,9 +1511,9 @@ export class Arena {
   botTargetWeight(_p: Fighter) {
     return 1;
   }
-  /** Someone at the controls: not a bot, a boss or a Spire Echo. */
+  /** Someone at the controls: not a bot, a boss, a Spire Echo or a body. */
   isPerson(p: Fighter) {
-    return !this.bots.has(p.id) && !p.raidBoss && !p.echo;
+    return !this.bots.has(p.id) && isRaider(p);
   }
   /**
    * Is this fighter's pet power awake here? It must be powered (the server
@@ -2165,7 +2168,7 @@ export class Arena {
       type Option = { x: number; y: number; fighter?: Fighter; zone?: Zone };
       const options: Option[] = [
         ...enemies
-          .filter((e) => e.hp > 0 && !e.raidBoss && !this.has(e, "stealth"))
+          .filter((e) => e.hp > 0 && !isAnchored(e) && !this.has(e, "stealth"))
           .map((e): Option => ({ x: e.x, y: e.y, fighter: e })),
         ...this.zones
           .filter(
@@ -2287,7 +2290,7 @@ export class Arena {
         ? this.players.filter(
             (o) =>
               o !== p &&
-              !o.raidBoss &&
+              !isAnchored(o) &&
               this.teamOf(o) === team &&
               Math.hypot(o.x - p.x, o.y - p.y) <= a.range + this.hitRadius(o) &&
               this.lineClear(p, o),
@@ -2443,7 +2446,7 @@ export class Arena {
         born: this.time,
       });
       for (const q of this.players) {
-        if (q.hp <= 0 || q.out || q.raidBoss) continue;
+        if (q.hp <= 0 || q.out || isAnchored(q)) continue;
         const inside = Math.hypot(q.x - p.x, q.y - p.y) < R;
         q.statuses.push({
           kind: "cage",
@@ -3059,7 +3062,7 @@ export class Arena {
       p.grab = undefined;
       return;
     }
-    if (target.raidBoss || this.has(target, "brace")) return;
+    if (isAnchored(target) || this.has(target, "brace")) return;
     const x = p.x + Math.cos(p.angle) * 62,
       y = p.y + Math.sin(p.angle) * 62;
     if (!blocked(x, y)) {
@@ -3078,7 +3081,7 @@ export class Arena {
     const dir = { x: Math.cos(p.angle), y: Math.sin(p.angle) };
     const from = { x: target.x, y: target.y };
     let slam = false;
-    if (!target.raidBoss && !this.has(target, "brace")) {
+    if (!isAnchored(target) && !this.has(target, "brace")) {
       const far = a.throw ?? 380;
       for (let d = 10; d <= far && !slam; d += 10)
         slam = blocked(from.x + dir.x * d, from.y + dir.y * d, RULES.radius);
@@ -3251,7 +3254,7 @@ export class Arena {
       const moved = Math.hypot(enemy.x - was.x, enemy.y - was.y) > quake.move;
       // A raid boss is always on the move: the quake only hurts it (slowed
       // or staggered every half second, its attacks would lose their pace).
-      if (enemy.raidBoss) {
+      if (isAnchored(enemy)) {
         if (moved || leapt)
           this.damage(enemy, a.damage, zone.owner, { ...a, status: undefined });
         continue;
@@ -3460,7 +3463,7 @@ export class Arena {
         this.damage(enemy, a.damage, zone.owner, { ...a, status: undefined });
         continue;
       }
-      if (carry <= this.time || enemy.raidBoss) continue;
+      if (carry <= this.time || isAnchored(enemy)) continue;
       // Carried into a wall: slammed, and the carry ends.
       if (
         a.wallSlam &&
@@ -3559,7 +3562,7 @@ export class Arena {
       const full = maxHealth(enemy.character, this.mode, this.players.length);
       if (
         enemy.hp > 0 &&
-        !enemy.raidBoss &&
+        !isAnchored(enemy) &&
         enemy.hp < full * (a.hunt?.execute ?? 0)
       ) {
         this.event("burst", enemy, zone.color, undefined, owner.id, a.id);
@@ -3585,7 +3588,8 @@ export class Arena {
           this.damage(enemy, a.damage, zone.owner, a);
         continue;
       }
-      if (enemy.raidBoss || d > zone.radius + this.hitRadius(enemy)) continue;
+      if (isAnchored(enemy) || d > zone.radius + this.hitRadius(enemy))
+        continue;
       const pull = {
         until: this.time + CURRENT_HOLD,
         tx: zone.x,

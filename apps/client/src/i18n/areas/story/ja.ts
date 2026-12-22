@@ -2,9 +2,11 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ja";
 import type { story } from "./en";
+import finale from "./finale-ja";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...finale,
 
   "story.comic.label": "ストーリー",
   "story.comic.skip": "スキップ",
@@ -56,6 +58,8 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "ステージの罠を敵に{n}回当てる",
   "story.goal.pillars": "突進を柱に{n}回ぶつけさせる",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
+  "story.goal.bumpBack": "0.5秒以内にこつんと返す",
+  "story.goal.landsUnder": "{s}秒以内に当てさせてあげる",
   "story.goal.championOf": "{names}で勝つ",
 };
 export default lines;

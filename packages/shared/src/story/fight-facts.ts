@@ -56,6 +56,11 @@ export interface StoryFightFacts {
   pillars: number;
   /** Times the elite's borrowed move hit the player. */
   borrowedHits: number;
+  /**
+   * First Tussle: seconds between Fawnfare's headbutt landing and the
+   * player's nearest swing that reached it, before or after (none: null).
+   */
+  bumpBack: number | null;
 }
 
 /** Facts before anything happened: what a room starts counting from. */
@@ -73,6 +78,7 @@ export const freshFightFacts = (champion: CharacterId): StoryFightFacts => ({
   hazardOnFoes: 0,
   pillars: 0,
   borrowedHits: 0,
+  bumpBack: null,
 });
 
 const sum = (xs: readonly number[]) => xs.reduce((n, x) => n + x, 0);
@@ -85,6 +91,8 @@ export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
     case "clear":
       return true;
     case "under":
+    // First Tussle's clock stops when the headbutt lands.
+    case "lands-under":
       return f.seconds <= goal.seconds;
     case "last-wave-under":
       return f.waves.length > 0 && f.waves[f.waves.length - 1] <= goal.seconds;
@@ -125,6 +133,8 @@ export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
       return f.pillars >= goal.times;
     case "dodge-borrowed":
       return f.borrowedHits === 0;
+    case "bump-back":
+      return f.bumpBack !== null && f.bumpBack <= goal.seconds;
     case "champion-of":
       return goal.ids.includes(f.champion);
   }

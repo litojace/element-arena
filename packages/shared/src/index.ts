@@ -1468,6 +1468,12 @@ export interface Fighter extends Vec {
   echo?: boolean;
   /** The Spire's elite captain (an Echo with a boss mechanic and a bar). */
   elite?: boolean;
+  /**
+   * Someone on the court who is no champion (story mode's Fawnfare): drawn
+   * by its own art, moved by its room alone (`isAnchored`, raid.ts).
+   * `character` only names a kit it never uses.
+   */
+  body?: "fawnfare";
   /** This fighter's dash cooldown when not the usual (Spire blessings); prediction reads it too. */
   dashCd?: number;
   /** Equipped raid appearance (skin, aura, entrance, frame). */

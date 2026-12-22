@@ -2,9 +2,11 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
 import type { story } from "./en";
+import finale from "./finale-zh-Hans";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...finale,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
@@ -55,6 +57,8 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "让对手被场地陷阱击中 ×{n}",
   "story.goal.pillars": "引冲撞撞上 {n} 根柱子",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
+  "story.goal.bumpBack": "半秒内撞回去",
+  "story.goal.landsUnder": "{s} 秒内让它撞到你",
   "story.goal.championOf": "用{names}获胜",
 };
 export default lines;

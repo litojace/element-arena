@@ -2,9 +2,11 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ko";
 import type { story } from "./en";
+import finale from "./finale-ko";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...finale,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
@@ -56,6 +58,8 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "필드 함정으로 적 {n}회 맞히기",
   "story.goal.pillars": "돌진을 기둥에 {n}번 부딪히게 하기",
   "story.goal.dodgeBorrowed": "엘리트의 빌린 기술에 안 맞기",
+  "story.goal.bumpBack": "0.5초 안에 콩 받아 주기",
+  "story.goal.landsUnder": "{s}초 안에 맞아 주기",
   "story.goal.championOf": "{names}(으)로 승리",
 };
 export default lines;

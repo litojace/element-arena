@@ -2,9 +2,11 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-es";
 import type { story } from "./en";
+import finale from "./finale-es";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...finale,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",
@@ -58,6 +60,8 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "Que la trampa le dé al rival ×{n}",
   "story.goal.pillars": "Atrae la embestida a {n} pilares",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
+  "story.goal.bumpBack": "Devuelve el topetazo en medio segundo",
+  "story.goal.landsUnder": "Deja que te dé en menos de {s} s",
   "story.goal.championOf": "Gana con {names}",
 };
 export default lines;

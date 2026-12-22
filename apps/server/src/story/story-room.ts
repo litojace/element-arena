@@ -7,8 +7,8 @@
  *
  * Built so far: duels, team fights and free-for-alls, an arcade rule on
  * the stage's court, and wave and elite stages (a Spire room playing the
- * stage as its one floor; with allies, not yet), and a Keeper whose story
- * phase is built (story-keeper.ts).
+ * stage as its one floor; with allies, not yet), a Keeper whose story
+ * phase is built (story-keeper.ts), and a floor game (floor/).
  */
 import { BotBrain, botTitle } from "../bot.js";
 import type {
@@ -18,6 +18,7 @@ import type {
 import { STORY_ALLY_TITLE } from "../../../../packages/shared/src/story/names.js";
 import { storySpireFloor } from "../../../../packages/shared/src/story/spire-floor.js";
 import { StoryArcadeArena, StoryArena, storySpireRoom } from "./story-arena.js";
+import { FloorRoom } from "./floor/floor-room.js";
 import { RaidArena } from "../raid.js";
 import { keeperBuilt, keeperRules, storyKeeperRoom } from "./story-keeper.js";
 import { StoryRun, storyFighterName, type StoryRunStart } from "./story-run.js";
@@ -30,7 +31,7 @@ export const storyRoomBuilt = (plan: StoryRoomPlan) =>
 
 /** A story room of any kind built so far. */
 export type StoryRoom =
-  StoryArena | StoryArcadeArena | StorySpireRoom | StoryKeeperRoom;
+  StoryArena | StoryArcadeArena | StorySpireRoom | StoryKeeperRoom | FloorRoom;
 type StorySpireRoom = InstanceType<ReturnType<typeof storySpireRoom>>;
 type StoryKeeperRoom = InstanceType<ReturnType<typeof storyKeeperRoom>>;
 
@@ -56,6 +57,7 @@ export function createStoryRoom(code: string, plan: StoryRoomPlan): StoryRoom {
     arena.playOwnFloor(floor, def);
     return arena;
   }
+  if (plan.room === "floor" && plan.game) return new FloorRoom(code, plan.game);
   if (plan.room === "raid" && plan.boss && storyRoomBuilt(plan))
     return new (storyKeeperRoom(plan.boss))(code, plan.boss);
   throw new Error(
@@ -105,7 +107,8 @@ export function seatStory(
     return id;
   };
   // A Spire room brings its own Echoes, wave by wave.
-  if (plan.room === "spire") return run;
+  // A floor game seats its own cast (floor/).
+  if (plan.room === "spire" || plan.room === "floor") return run;
   plan.allies.forEach((a, i) =>
     run.allyIds.push(seat("ally", i, { ...a, echo: false })),
   );

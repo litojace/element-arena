@@ -2,9 +2,11 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
 import type { story } from "./en";
+import finale from "./finale-vi";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...finale,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
@@ -57,6 +59,8 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "Cho đối thủ dính bẫy sân ×{n}",
   "story.goal.pillars": "Dụ cú húc vào {n} cột",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
+  "story.goal.bumpBack": "Húc chào lại trong nửa giây",
+  "story.goal.landsUnder": "Để nó húc trúng trong {s} giây",
   "story.goal.championOf": "Thắng bằng {names}",
 };
 export default lines;

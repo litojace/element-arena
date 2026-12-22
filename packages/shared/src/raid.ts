@@ -2829,11 +2829,21 @@ export interface RaidState {
   contributions?: Record<string, RaidContribution>;
 }
 /**
- * A raider: not the boss and not one of the Spire's Echoes (team-1
- * champions). Raids filter their heroes with it, server and client alike.
+ * A raider: not the boss, not one of the Spire's Echoes (team-1 champions)
+ * and not a body that is no champion (Fawnfare). Raids filter their heroes
+ * with it, server and client alike.
  */
-export const isRaider = (p: { raidBoss?: boolean; echo?: boolean }) =>
-  !p.raidBoss && !p.echo;
+export const isRaider = (p: {
+  raidBoss?: boolean;
+  echo?: boolean;
+  body?: string;
+}) => !p.raidBoss && !p.echo && !p.body;
+/**
+ * Someone a champion's skill can hurt but never hold, carry, swap or take: a
+ * raid boss, or a body its room moves (`Fighter.body`).
+ */
+export const isAnchored = (p: { raidBoss?: boolean; body?: string }) =>
+  !!p.raidBoss || !!p.body;
 export interface RaidReceipt {
   id: string;
   boss: RaidBossId;

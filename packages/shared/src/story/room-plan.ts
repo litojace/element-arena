@@ -7,6 +7,8 @@
  *   an arcade rule on the stage's court instead runs in the arcade room.
  * - waves, elite: a Spire room with the stage's own floor.
  * - keeper: the Keeper's raid, its `story` variant (section 3a).
+ * - a floor game (types.ts, STORY_FLOOR_GAMES): a Spire zone's open floor
+ *   with the game's own rules and nobody to beat.
  *
  * The room's rules are **only the stage's own** (the lead's decision, 18
  * Dec): an arcade rule brings none of its weekly event's mutators (Quick
@@ -31,15 +33,18 @@ import {
 } from "../spire.js";
 import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
-import type {
-  StoryBotLevel,
-  StoryFoe,
-  StoryStage,
-  StoryStageId,
+import type { TussleSnapshot } from "./first-tussle.js";
+import {
+  floorGameOf,
+  type StoryBotLevel,
+  type StoryFloorGameId,
+  type StoryFoe,
+  type StoryStage,
+  type StoryStageId,
 } from "./types.js";
 
 /** The room a stage runs in. */
-export type StoryRoomKind = "match" | "arcade" | "spire" | "raid";
+export type StoryRoomKind = "match" | "arcade" | "spire" | "raid" | "floor";
 
 /** One opponent as a room seats it: its champion is always named. */
 export interface StoryRoomFoe {
@@ -64,6 +69,8 @@ export interface StoryRoomPlan {
   spireZone?: number;
   /** The Keeper's raid. */
   boss?: RaidBossId;
+  /** What a floor room plays. */
+  game?: StoryFloorGameId;
   /** The arcade rule of an arcade room. */
   arcade?: ArcadeId;
   /** The room's match rules: the stage's own, nothing else. */
@@ -114,6 +121,7 @@ const MODE: Record<StoryStage["kind"], StoryRoomPlan["mode"]> = {
   waves: "raid",
   elite: "raid",
   keeper: "raid",
+  "first-tussle": "raid",
 };
 
 /**
@@ -163,6 +171,20 @@ export function storyRoomPlan(
     if (!("raid" in place))
       throw new Error(`${where}: a Keeper stage is fought in its raid`);
     return { ...plan, room: "raid", boss: place.raid, rounds: null };
+  }
+  const game = floorGameOf(kind);
+  if (game) {
+    if (!("spireZone" in place))
+      throw new Error(`${where}: a ${kind} stage is played in the Spire`);
+    if (stage.foes.length || stage.allies?.length)
+      throw new Error(`${where}: a ${kind} stage seats nobody but the player`);
+    return {
+      ...plan,
+      room: "floor",
+      spireZone: place.spireZone,
+      game,
+      rounds: null,
+    };
   }
   if (kind === "waves" || kind === "elite") {
     if (!("spireZone" in place))
@@ -222,6 +244,8 @@ export interface StorySnapshot {
   encore: boolean;
   /** Played without ultimates (chapter 1's T2). */
   noUltimate?: true;
+  /** First Tussle's step, while its room plays it (floor/first-tussle.ts). */
+  tussle?: TussleSnapshot;
 }
 
 /** A story room's snapshot block, from its plan. */

@@ -75,6 +75,10 @@ export function goalText(goal: StarGoal): string {
       return t("story.goal.pillars", { n: goal.times });
     case "dodge-borrowed":
       return t("story.goal.dodgeBorrowed");
+    case "lands-under":
+      return t("story.goal.landsUnder", { s: goal.seconds });
+    case "bump-back":
+      return t("story.goal.bumpBack");
     case "champion-of":
       return t("story.goal.championOf", {
         names: names(goal.ids, "disjunction"),

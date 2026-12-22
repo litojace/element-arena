@@ -52,13 +52,16 @@ describe("the story's lines", () => {
   });
 
   it("are the words the server sends (no line written out by hand)", () => {
-    const folder = join(__dirname, "../../apps/server/src/story/keepers");
-    const files = readdirSync(folder).map((name) =>
-      readFileSync(join(folder, name), "utf8"),
-    );
-    // Every message a Keeper and its allies send comes from STORY_LINES.
+    const files = ["keepers", "floor"].flatMap((name) => {
+      const folder = join(__dirname, "../../apps/server/src/story", name);
+      return readdirSync(folder).map((file) =>
+        readFileSync(join(folder, file), "utf8"),
+      );
+    });
+    // Every message a Keeper, its allies or a floor game sends comes from
+    // STORY_LINES.
     for (const server of files) {
-      expect(server).not.toMatch(/message = ["`]/);
+      expect(server).not.toMatch(/message = ["`](?!["`])/);
       expect(server).not.toMatch(/say\([^;]*["`][^"`]*: [^"`]*["`]\);/);
     }
     const all = files.join("\n");

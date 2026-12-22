@@ -50,6 +50,10 @@ export type StarGoal =
   | { kind: "pillars"; times: number }
   /** Never be hit by the elite's borrowed move. */
   | { kind: "dodge-borrowed" }
+  /** Let Fawnfare's headbutt land within this many seconds (First Tussle). */
+  | { kind: "lands-under"; seconds: number }
+  /** Swing at Fawnfare within this many seconds of its headbutt (First Tussle). */
+  | { kind: "bump-back"; seconds: number }
   /** Win as one of these champions. */
   | { kind: "champion-of"; ids: readonly CharacterId[] };
 

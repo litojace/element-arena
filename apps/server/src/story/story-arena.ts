@@ -46,7 +46,11 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
     /** Every snapshot names the stage (the client's results and hush mark). */
     override snapshot(remaining = 0) {
       const s = super.snapshot(remaining);
-      if (this.story) s.story = storySnapshot(this.story.start.plan);
+      if (this.story)
+        s.story = {
+          ...storySnapshot(this.story.start.plan),
+          ...this.story.view?.(),
+        };
       return s;
     }
     override get roundsToWin() {

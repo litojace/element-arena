@@ -15,9 +15,11 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
+import { storyFinale } from "./finale-en";
 
 export const story = {
   ...storyC1,
+  ...storyFinale,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",
@@ -73,5 +75,7 @@ export const story = {
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
   "story.goal.pillars": "Bait the charge into {n} pillars",
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
+  "story.goal.bumpBack": "Bump back within half a second",
+  "story.goal.landsUnder": "Let it land within {s} seconds",
   "story.goal.championOf": "Win as {names}",
 };

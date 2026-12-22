@@ -22,7 +22,10 @@ import {
   spireZoneOf,
   type SpireFloorKind,
 } from "../../../packages/shared/src/spire";
-import { spireCourtLayout } from "../../../packages/shared/src/spire-court";
+import {
+  spireCourtLayout,
+  type SpireCourtFloor,
+} from "../../../packages/shared/src/spire-court";
 import { addCanvasTexture } from "./canvas-texture";
 import {
   SPIRE_SKY,
@@ -51,8 +54,11 @@ export interface SpireCourtView {
   zone: number;
   floor: number;
   kind: SpireFloorKind;
+  /** The bare floor, no cover (a story stage: spire-court.ts). */
+  open?: boolean;
 }
-const atlasKey = (v: SpireCourtView) => `spire-court-${v.zone}-${v.floor}`;
+const atlasKey = (v: SpireCourtView) =>
+  `spire-court-${v.zone}-${v.floor}${v.open ? "-open" : ""}`;
 const skyKey = (v: SpireCourtView) => `spire-sky-${v.zone}-${v.floor}`;
 type Img = Phaser.GameObjects.Image;
 const ADD = 1;
@@ -91,7 +97,7 @@ export function prepareSpireCourt(scene: Phaser.Scene, v: SpireCourtView) {
   const key = atlasKey(v);
   if (!scene.textures.exists(key)) {
     const k = SPIRE_ATLAS_K;
-    const pieces = spireFloorPieces(v.zone, v.floor, v.kind, k);
+    const pieces = spireFloorPieces(v.zone, v.floor, v.kind, k, v.open);
     const packed = packSpirePieces(pieces, k);
     const canvas = document.createElement("canvas");
     canvas.width = packed.width;
@@ -113,7 +119,7 @@ export function prewarmSpireCourt(
 }
 function pieceFrame(v: SpireCourtView, name: string) {
   // (World frames are recomputed from the art module: stable per floor.)
-  return spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K).find(
+  return spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open).find(
     (p) => p.name === name,
   );
 }
@@ -190,11 +196,11 @@ export class SpireCourtRig {
         base: 0.55 + spot.size * 0.25,
       });
     }
-    const layout = spireCourtLayout(v.floor, v.kind);
+    const layout = spireCourtLayout(v.floor, v.kind, v.open);
     if (!layout) return;
     // (The height's dusk is in the pieces' stone, painted; main.ts tints the
     // floor. Crystals and the number keep their own light: no tint here.)
-    this.number = place("number", -9.8);
+    if (!v.open) this.number = place("number", -9.8);
     layout.blocks.forEach((o, i) => {
       const front = o.y + o.h;
       this.blocks.push({
@@ -280,13 +286,16 @@ export class SpireCourtRig {
  * else the floor's (floors 11-20: zone 2).
  */
 export function spireCourtView(
-  raid:
-    | { spire?: { floor: number; kind: SpireFloorKind; zone?: number } }
-    | undefined,
+  raid: { spire?: SpireCourtFloor & { zone?: number } } | undefined,
 ): SpireCourtView | undefined {
   const s = raid?.spire;
   if (!s) return undefined;
-  return { zone: s.zone ?? spireZoneOf(s.floor), floor: s.floor, kind: s.kind };
+  return {
+    zone: s.zone ?? spireZoneOf(s.floor),
+    floor: s.floor,
+    kind: s.kind,
+    ...(s.open ? { open: true } : {}),
+  };
 }
 /**
  * The floor after `v` (painted while the stairs are open). A floor not in

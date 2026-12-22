@@ -22,7 +22,10 @@ import {
 import { storyEchoName } from "../../../../packages/shared/src/story/names.js";
 import type { StoryRunStatus } from "../../../../packages/shared/src/story/result.js";
 import type { StoryStageRecorded } from "../../../../packages/shared/src/story/rewards.js";
-import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
+import type {
+  StoryRoomPlan,
+  StorySnapshot,
+} from "../../../../packages/shared/src/story/room-plan.js";
 import type {
   StoryChapter,
   StoryStage,
@@ -54,6 +57,10 @@ export class StoryRun {
   readonly allyIds: string[] = [];
   /** The foes seated at the start (a Spire room's Echoes come with its waves). */
   readonly foeIds = new Set<string>();
+  /** What the room adds to the story's part of a snapshot (a floor game). */
+  view?: () => Partial<StorySnapshot>;
+  /** The stage's clock stopped before the room's end (stopClock). */
+  private stoppedAt?: number;
   private lastEvent = 0;
   private lastPhase = "";
   private round: StoryRoundFacts | null = null;
@@ -71,6 +78,14 @@ export class StoryRun {
   /** The player's fighter in the room. */
   player(arena: Arena) {
     return arena.players.find((p) => p.id === this.start.playerId);
+  }
+
+  /**
+   * Stop the stage's clock here: what follows (First Tussle's last note)
+   * isn't part of its time. Only the first call counts.
+   */
+  stopClock(arena: Arena) {
+    this.stoppedAt ??= arena.playTime;
   }
 
   /** Count what the last tick did. Called after every tick of the room. */
@@ -230,7 +245,8 @@ export class StoryRun {
         : arena.winnerTeam !== null &&
           arena.winnerTeam !== undefined &&
           arena.winnerTeam === arena.teamOf(me));
-    f.seconds = Math.max(0.001, Math.round(arena.playTime * 1000) / 1000);
+    const seconds = this.stoppedAt ?? arena.playTime;
+    f.seconds = Math.max(0.001, Math.round(seconds * 1000) / 1000);
     f.ultimatesCast = me.stats.ults ?? 0;
     if (arena instanceof RaidArena) {
       // A Spire elite's only raid attack is the move it borrowed.
