@@ -39,7 +39,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _(new)_ | I'm Auralynx. I'm not asleep. I'm meditating. It's louder than you'd think. |
 | Auralynx | _same_ | Snoozaku yawned. It's been eating everyone's bad dreams. |
 | Auralynx | _same_ | Since the Hum slipped, there are lots. It's too full to wake. |
-| Auralynx | _(new)_ | It's our Keeper. If it can't wake, nobody can. So go up, and wake it. |
+| Auralynx | _(new)_ | It's our Keeper. Until it wakes, nobody stays awake long. Go up and wake it. |
 | Auralynx | _same_ | The Hum sounds like a sentence missing its last word. |
 
 ### Opening · catch me
@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | I'll bring the mochi! |
 | your reply | _same_ | I'll lead. |
 | your reply | _same_ | Why me? |
-| Mystowl | _(new)_ | I'd spoil the ending. And Astrabun can't walk in a straight line. |
+| Mystowl | _(new)_ | I'm lost without spoilers. And Astrabun can't walk in a straight line. |
 | Mystowl | _(new)_ | You just keep going. It's annoying. It's perfect. |
 
 ### After stage T8 · Anyone Else Hungry?
@@ -218,10 +218,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _(new)_ | Tidelotl said it wasn't the sea. |
 | Mystowl | _(new)_ | Inkpurr said it hides better than a hundred cats. |
 | Snoozaku | _(new)_ | And I had it in my mouth. Loud. Wrong. Then it hid. |
+| Wombolder | _(new)_ | So it isn't any of the Keepers. It's something else. |
 | Tidefin | _(new)_ | And if it keeps getting worse? |
 | Auralynx | _(new)_ | Then one day you tussle somebody, and hear nothing. |
 | Wombolder | _(new)_ | …Nothing? At all? |
-| Wombolder | _(new)_ | So it isn't any of the Keepers. It's something else. |
 
 ### The Wrong Note · it gets its name
 
@@ -251,7 +251,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | _same_ | At home, where nothing had ever gone wrong, the fountain missed a beat. |
+| caption | At home, where nothing had ever gone wrong, the fountain missed a beat. | Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat. |
 | caption | _same_ | Chapter 5 · Main Character · Coming soon |
 
 ### The Keeper fight (stage T8), read while dodging

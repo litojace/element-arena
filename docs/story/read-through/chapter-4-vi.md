@@ -39,7 +39,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _(new)_ | Mình là Auralynx. Mình không ngủ, mình đang thiền. Thiền ồn hơn bạn tưởng đó. |
 | Auralynx | Snoozaku ngáp đó. Nó ăn hết ác mộng của mọi người. | Snoozaku vừa ngáp. Lâu nay Snoozaku ăn hết ác mộng của mọi người. |
 | Auralynx | Từ hồi Tiếng Ngân lệch, ác mộng nhiều lắm. Nó no quá, hổng dậy nổi. | Từ lúc Tiếng Ngân lệch, ác mộng nhiều lắm. Snoozaku no quá nên dậy không nổi. |
-| Auralynx | _(new)_ | Đó là Thú Giữ Nốt ở đây. Bạn ấy không dậy thì không ai dậy được. Lên gọi đi. |
+| Auralynx | _(new)_ | Đó là Thú Giữ Nốt ở đây. Bạn ấy còn ngủ thì ai cũng ngủ gật. Lên gọi dậy đi. |
 | Auralynx | Tiếng Ngân nghe như một câu thiếu chữ cuối. | Tiếng Ngân nghe như một câu nói bị thiếu chữ cuối. |
 
 ### Opening · catch me
@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | Mình mang mochi theo! |
 | your reply | _same_ | Để mình dẫn. |
 | your reply | _same_ | Sao lại là mình? |
-| Mystowl | _(new)_ | Mình mà dẫn thì lộ hết cái kết. Còn Astrabun đâu biết đi thẳng. |
+| Mystowl | _(new)_ | Không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng. |
 | Mystowl | _(new)_ | Còn bạn thì cứ thế mà đi tới. Phiền ghê. Mà vậy mới hay. |
 
 ### After stage T8 · Anyone Else Hungry?
@@ -218,10 +218,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _(new)_ | Tidelotl nói không phải tại biển. |
 | Mystowl | _(new)_ | Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo. |
 | Snoozaku | _(new)_ | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. |
+| Wombolder | _(new)_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
 | Tidefin | _(new)_ | Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao? |
 | Auralynx | _(new)_ | Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. |
 | Wombolder | _(new)_ | …Không nghe gì hết? Một chút cũng không? |
-| Wombolder | _(new)_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
 
 ### The Wrong Note · it gets its name
 
@@ -251,7 +251,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Ở nhà, nơi chưa từng có gì trục trặc, đài phun nước lỡ một nhịp. | Ở nhà, nơi chưa từng có gì trục trặc, đài phun nước bỗng lỡ một nhịp. |
+| caption | Ở nhà, nơi chưa từng có gì trục trặc, đài phun nước lỡ một nhịp. | Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp. |
 | caption | _same_ | Chương 5 · Nhân Vật Chính · Sắp ra mắt |
 
 ### The Keeper fight (stage T8), read while dodging

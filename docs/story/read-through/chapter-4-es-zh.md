@@ -39,7 +39,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _(new)_ | Soy Auralynx. No duermo, medito. Meditar hace más ruido de lo que crees. | _(new)_ | 我是Auralynx。我没睡，在冥想。冥想可比你想的要吵。 |
 | Auralynx | _same_ | Snoozaku bostezó. Se ha estado comiendo las pesadillas de todos. | _same_ | Snoozaku打了个哈欠。它一直在吃大家的噩梦。 |
 | Auralynx | Desde que falló el Son, hay muchas. De tan lleno, no despierta. | Desde que el Son desafina, hay muchas. Comió tanto que no puede despertar. | 共鸣走调以后，噩梦太多了。它撑得醒不过来。 | 共鸣跑调以后，噩梦多得很。它吃得太撑，醒不过来。 |
-| Auralynx | _(new)_ | Es nuestro Guardián. Si no despierta, nadie despierta. Sube y despiértalo. | _(new)_ | 它是我们的守音兽。它不醒，谁都醒不了。所以，上去叫醒它吧。 |
+| Auralynx | _(new)_ | Es nuestro Guardián. Mientras duerma, el sueño nos gana. Ve a despertarlo. | _(new)_ | 它是我们的守音兽。它不醒，谁都清醒不了多久。上去叫醒它吧。 |
 | Auralynx | _same_ | El Son suena como una frase a la que le falta la última palabra. | _same_ | 共鸣听起来，像一句话少了最后一个词。 |
 
 ### Opening · catch me
@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | ¡Yo llevo el mochi! | _same_ | 我带麻糬！ |
 | your reply | _same_ | Yo guío. | _same_ | 我来带路。 |
 | your reply | _same_ | ¿Por qué yo? | _same_ | 为什么是我？ |
-| Mystowl | _(new)_ | Yo arruinaría el final. Y Astrabun no sabe caminar en línea recta. | _(new)_ | 我会剧透结局。而Astrabun走不了直线。 |
+| Mystowl | _(new)_ | Sin saber el final, me pierdo. Y Astrabun no sabe caminar derecho. | _(new)_ | 看不到剧透，我就会迷路。Astrabun呢，又走不了直线。 |
 | Mystowl | _(new)_ | Tú simplemente sigues adelante. Qué fastidio. Qué perfección. | _(new)_ | 而你，就是会一直往前走。真气人。真完美。 |
 
 ### After stage T8 · Anyone Else Hungry?
@@ -218,10 +218,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _(new)_ | Tidelotl dijo que no era el mar. | _(new)_ | Tidelotl说，不是海的问题。 |
 | Mystowl | _(new)_ | Inkpurr dijo que eso se esconde mejor que cien gatos. | _(new)_ | Inkpurr说，它比一百只猫还会躲。 |
 | Snoozaku | _(new)_ | Y yo lo tuve en la boca. Ruidoso. Equivocado. Y se escondió. | _(new)_ | 我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。 |
+| Wombolder | _(new)_ | Entonces no es ningún Guardián. Es otra cosa. | _(new)_ | 所以，不是哪只守音兽。是别的什么东西。 |
 | Tidefin | _(new)_ | ¿Y si el Son sigue empeorando? | _(new)_ | 要是共鸣越来越糟呢？ |
 | Auralynx | _(new)_ | Entonces, un día chocarás con alguien y no oirás nada. | _(new)_ | 那总有一天，你跟人切磋，却再也听不见对方的音。 |
 | Wombolder | _(new)_ | …¿Nada? ¿Nada de nada? | _(new)_ | ……一个音都没有？一丁点都没有？ |
-| Wombolder | _(new)_ | Entonces no es ningún Guardián. Es otra cosa. | _(new)_ | 所以，不是哪只守音兽。是别的什么东西。 |
 
 ### The Wrong Note · it gets its name
 
@@ -251,7 +251,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | En casa, donde nunca había fallado nada, la fuente perdió un compás. | 在家里，在从没出过岔子的地方，喷泉漏了一拍。 | 而在家那边，从没出过岔子的地方，喷泉漏了一拍。 |
+| caption | En casa, donde nunca había fallado nada, la fuente perdió un compás. | Y en la Plaza, donde nunca falla nada, la fuente perdió un compás. | 在家里，在从没出过岔子的地方，喷泉漏了一拍。 | 而在广场，那个从不出岔子的地方，喷泉漏了一拍。 |
 | caption | _same_ | Capítulo 5 · Energía de protagonista · Muy pronto | _same_ | 第5章 · 主角光环 · 敬请期待 |
 
 ### The Keeper fight (stage T8), read while dodging

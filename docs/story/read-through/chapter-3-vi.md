@@ -14,8 +14,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn. | Lần trước: thủy triều đã về nhà. Một tờ giấy cũ dặn: hỏi người làm vườn. |
-| caption | _(new)_ | Cả nhóm chèo thuyền tới khu vườn. Và khu vườn tối sầm lại. |
+| caption | Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn. | Lần trước: biển về nhà. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân. |
+| caption | _(new)_ | Khu vườn bên kia bờ tối sầm lại. Bạn chèo thuyền qua tìm người làm vườn. |
 
 ### Opening · the jetty
 

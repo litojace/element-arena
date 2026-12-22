@@ -14,8 +14,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | Last time: the tide came home. Then a whole garden went dark. | Last time: the tide came home. An old note said: ask the gardener. |
-| caption | _(new)_ | We rowed to the gardens. And the gardens went dark. |
+| caption | Last time: the tide came home. Then a whole garden went dark. | Last time: the tide came home. An old note said a gardener once fixed the Hum. |
+| caption | _(new)_ | The gardens across the water went dark. You rowed over to find the gardener. |
 
 ### Opening · the jetty
 
@@ -75,7 +75,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Bramble | _(new)_ | I'm A gardener! I do hedges. Mostly cats. |
 | Bramble | _(new)_ | Fix the Hum? I can't fix a wheelbarrow. You want the old one. |
 | Bramble | _(new)_ | It plants things, then forgets where. |
-| Bramble | _(new)_ | I made these cats for Inkpurr. It can't tell its favorite anymore. |
+| Bramble | _(new)_ | I made these cats for Inkpurr. It can't tell which is its favorite anymore. |
 
 ### After stage T2 · Smudged
 
@@ -126,7 +126,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Mystowl | _(new)_ | Lovely and quiet. So, one hint: bring a light. See who has a shadow. |
+| Mystowl | _(new)_ | Nice and quiet. So, one hint: bring a light. See who has a shadow. |
 
 ### Before side stage S2 · Left Behind
 

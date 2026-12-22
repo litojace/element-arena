@@ -60,7 +60,7 @@ that are in the game now, old beside new.
 
 - **caption:** Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
 - **caption:** Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. Còn năm.
-- **caption:** Cả nhóm chèo thuyền tới khu vườn. Và khu vườn tối sầm lại.
+- **caption:** Khu vườn bên kia bờ tối sầm lại. Bạn chèo thuyền qua tìm người làm vườn.
 - **Duskveil:** Thôi được. Bạn còn đáng sợ hơn mình. Mình là Duskveil. Chào bạn.
 - **Duskveil:** Đó là Inkpurr, Thú Giữ Nốt ở đây. Hồi trước chỉ có đúng một con mèo.
 - **Duskveil:** Giờ Inkpurr tạo ra cả đống bản sao. Tìm được Inkpurr thật thì đèn sẽ sáng lại.
@@ -125,7 +125,7 @@ that are in the game now, old beside new.
 - **Astrabun:** Kia là Skye. Skye vừa ngủ vừa lái. Bay ngang qua thì vớt bạn lên luôn.
 - **the logbook:** Ai cũng ngủ… Mình vẫn bay… Hạ cánh êm…
 - **Auralynx:** Mình là Auralynx. Mình không ngủ, mình đang thiền. Thiền ồn hơn bạn tưởng đó.
-- **Auralynx:** Đó là Thú Giữ Nốt ở đây. Bạn ấy không dậy thì không ai dậy được. Lên gọi đi.
+- **Auralynx:** Đó là Thú Giữ Nốt ở đây. Bạn ấy còn ngủ thì ai cũng ngủ gật. Lên gọi dậy đi.
 - **Astrabun:** Mình biết đường lên! Sao mình cứ nhảy hoài hả? Chuyện dài lắm.
 - **Zest:** …mạnh nhất… khắp bầu trời…
 - **Mystowl:** Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua.
@@ -149,7 +149,7 @@ that are in the game now, old beside new.
 - **Astrabun:** Nhưng muốn làm mochi thì phải có người chịu ngồi yên.
 - **Astrabun:** Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.
 - **Snoozaku:** …không dậy được… ta mà dậy… là chúng thoát ra hết…
-- **Mystowl:** Mình mà dẫn thì lộ hết cái kết. Còn Astrabun đâu biết đi thẳng.
+- **Mystowl:** Không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng.
 - **Mystowl:** Còn bạn thì cứ thế mà đi tới. Phiền ghê. Mà vậy mới hay.
 - **Snoozaku:** Ác mộng thoát ra hết rồi. Mà chúng nhỏ xíu. Tại ta sợ nên chúng mới to.
 - **Wombolder:** Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên.
@@ -158,10 +158,10 @@ that are in the game now, old beside new.
 - **Tidefin:** Tidelotl nói không phải tại biển.
 - **Mystowl:** Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo.
 - **Snoozaku:** Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất.
+- **Wombolder:** Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.
 - **Tidefin:** Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?
 - **Auralynx:** Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.
 - **Wombolder:** …Không nghe gì hết? Một chút cũng không?
-- **Wombolder:** Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.
 - **Tidefin:** Mystowl? Bạn cũng đi chứ?
 - **Mystowl:** …Mình sẽ đi. Cũng nên có người đi.
 - **Wombolder:** …Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy?

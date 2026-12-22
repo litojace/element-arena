@@ -53,7 +53,7 @@ zh: 我一敲下午茶的钟，潮水就涨上来。一百年了，从没迟到�
 ja: お茶の鐘を鳴らすと、潮が満ちる。百年間、一度も遅れたことがない。
 ko: 제가 티타임 종을 치면 밀물이 들어와요. 백 년 동안 한 번도 안 늦었죠.
 = +story.ch2.opening.cross | Captain Barnacle
-en: But this week it comes in when it's cross. It's quite often cross.
+en: But this week it comes in when it's grumpy. And it's grumpy a lot.
 vi: Nhưng tuần này, thủy triều cứ cáu là lên. Mà nó thì cáu suốt.
 es: Pero esta semana sube cuando se enoja. Y se enoja bastante seguido.
 zh: 可这个星期，它一生气就涨。偏偏它老在生气。
@@ -250,7 +250,7 @@ zh: 屋顶清空了，船长！……船还在上面。
 ja: 屋根の上、片づきました、船長！…船はまだ乗ってますけど。
 ko: 지붕 정리 끝났습니다, 선장님! …배는 아직 위에 있지만요.
 = +story.ch2.roof.ringTheBell | Captain Barnacle
-en: Leave it there. The tide will fetch it down when it's in a better mood.
+en: Leave it there. The tide will bring it down when it's in a better mood.
 vi: Cứ để đó. Khi nào thủy triều vui lại, nó sẽ đưa tàu xuống.
 es: Déjalo ahí. La marea lo bajará cuando esté de mejor humor.
 zh: 先放着吧。等潮水心情好了，会把它接下来的。
@@ -802,7 +802,7 @@ zh: 谁赢谁先滑。Glacelle想先滑。
 ja: 勝ったほうが先にすべる。Glacelleも先にすべりたい。
 ko: 이기면 먼저 타요. Glacelle도 먼저 타고 싶대요.
 = +story.why.c2.s1 | card
-en: Mossloth is late for a tussle. Very late. Help it turn up.
+en: Mossloth is late for a tussle. Very late. Help it show up.
 vi: Mossloth trễ hẹn một trận giao lưu. Trễ lắm rồi. Giúp bạn ấy có mặt đi.
 es: Mossloth llega tarde a un amistoso. Muy tarde. Échale una mano.
 zh: Mossloth有场切磋，迟到很久很久了。帮它补上吧。

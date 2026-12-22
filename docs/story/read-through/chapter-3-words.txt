@@ -17,19 +17,19 @@ ja: 今は、ずれている。二人は元の音に戻った。残りは五人�
 ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다섯이 남았어요.
 == Opening · Previously, page 2
 = story.ch3.previously | caption
-en: Last time: the tide came home. An old note said: ask the gardener.
-vi: Lần trước: thủy triều đã về nhà. Một tờ giấy cũ dặn: hỏi người làm vườn.
-es: La vez pasada: volvió la marea. Un papel viejo decía: pregúntale al jardinero.
-zh: 上回：潮水回家了。一张旧字条上写着：去问园丁。
-ja: 前回：潮が帰ってきた。古いメモには「庭師に聞け」とあった。
-ko: 지난 이야기: 바닷물이 돌아왔어요. 옛 메모엔 “정원사에게 물어볼 것”.
+en: Last time: the tide came home. An old note said a gardener once fixed the Hum.
+vi: Lần trước: biển về nhà. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân.
+es: La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”.
+zh: 上回：潮水回家了。旧字条上说，曾有位园丁修好过共鸣。
+ja: 前回：潮が帰ってきた。古いメモには、昔、庭師が「ひびき」を直したとあった。
+ko: 지난 이야기: 바닷물이 돌아왔어요. 옛날에 한 정원사가 울림을 고쳤대요.
 = +story.ch3.before.rowed | caption
-en: We rowed to the gardens. And the gardens went dark.
-vi: Cả nhóm chèo thuyền tới khu vườn. Và khu vườn tối sầm lại.
-es: Remamos hasta los jardines. Y los jardines se quedaron a oscuras.
-zh: 我们划船去了花园。然后，花园暗了下来。
-ja: みんなでガーデンへこぎ出した。すると、ガーデンが暗くなった。
-ko: 우리는 정원으로 노를 저었어요. 그런데 정원이 깜깜해졌어요.
+en: The gardens across the water went dark. You rowed over to find the gardener.
+vi: Khu vườn bên kia bờ tối sầm lại. Bạn chèo thuyền qua tìm người làm vườn.
+es: Los jardines de enfrente quedaron a oscuras. Remaste a buscar al jardinero.
+zh: 对岸的花园暗了下来。你划船过去，找那位园丁。
+ja: 向こう岸のガーデンが暗くなった。庭師を探しに、舟をこぎ出した。
+ko: 물 건너 정원이 깜깜해졌어요. 정원사를 찾으러 노를 저어 갔어요.
 == Opening · the jetty
 = story.ch3.opening.place | caption
 en: Inkwell Gardens. Every lantern is out. And there are far too many cats.
@@ -240,7 +240,7 @@ zh: 它种完东西，就忘了种在哪儿。
 ja: 何か植えては、どこに植えたか忘れちゃうんだよ。
 ko: 뭘 심고는 어디 심었는지 잊어버려요.
 = +story.ch3.gardener.favorite | Bramble
-en: I made these cats for Inkpurr. It can't tell its favorite anymore.
+en: I made these cats for Inkpurr. It can't tell which is its favorite anymore.
 vi: Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy hết nhớ con nào là con cưng.
 es: Estos gatos son para Inkpurr. Ya no sabe cuál es su favorito.
 zh: 这些猫是给Inkpurr修的。它已经认不出自己最喜欢哪只了。
@@ -393,7 +393,7 @@ ja: あの二人に出てもらおう。静かにね。必殺技はなしで。
 ko: 저 둘을 내보내죠. 조용히요. 궁극기 없이.
 == After stage T5 · one hint
 = +story.ch3.teahouse.hint | Mystowl
-en: Lovely and quiet. So, one hint: bring a light. See who has a shadow.
+en: Nice and quiet. So, one hint: bring a light. See who has a shadow.
 vi: Yên tĩnh dễ chịu ghê. Vậy gợi ý một chút: đem theo đèn, xem ai có bóng.
 es: Qué paz. Va una pista: lleven una luz y miren quién tiene sombra.
 zh: 真安静，真好。那就给个提示：带上灯，看看谁有影子。

@@ -24,7 +24,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | Pearlwater Shallows. The tide keeps its own hours. Lately, nobody else's. | Pearlwater Shallows, by the sea. The sea isn't here right now. |
 | Captain Barnacle | _same_ | Afternoon. You'll want to hold on to something. |
 | Captain Barnacle | It's nearly tea time. The tide loves tea time. | I ring the tea bell, and the tide comes in. A hundred years, never late. |
-| Captain Barnacle | _(new)_ | But this week it comes in when it's cross. It's quite often cross. |
+| Captain Barnacle | _(new)_ | But this week it comes in when it's grumpy. And it's grumpy a lot. |
 
 ### Opening · the decree
 
@@ -91,7 +91,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Bosun | _(new)_ | Roof's clear, Captain! …Boat's still on it. |
-| Captain Barnacle | _(new)_ | Leave it there. The tide will fetch it down when it's in a better mood. |
+| Captain Barnacle | _(new)_ | Leave it there. The tide will bring it down when it's in a better mood. |
 
 ### After stage T3 · the slide
 
@@ -267,7 +267,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | Two Echoes in Captain Barnacle's boat, on a roof. Clear them off. |
 | card | _(new)_ | Echoes are riding the tide in. Everything's faster. |
 | card | _(new)_ | The winner slides first. Glacelle wants to slide first. |
-| card | _(new)_ | Mossloth is late for a tussle. Very late. Help it turn up. |
+| card | _(new)_ | Mossloth is late for a tussle. Very late. Help it show up. |
 | card | _(new)_ | Tidefin's stuck. Pop the bubbles aimed at it. |
 | card | _(new)_ | The king wants everybody out. Go and ask why. |
 
