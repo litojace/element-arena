@@ -61,7 +61,7 @@ export function motionEnds(panel: ComicPanel) {
   // drift on under the words.)
   const ends = [panel.ms, camera.at ? camera.at + camera.ms : 0];
   for (const a of panel.actors) {
-    if (a.walkIn) ends.push(a.walkIn.ms);
+    if (a.walkIn) ends.push((a.walkIn.at ?? 0) + a.walkIn.ms);
     if (a.rise) ends.push(a.rise.at + a.rise.ms);
     if (a.fall) ends.push(a.fall.at + a.fall.ms);
     if (a.dashOff) ends.push(a.dashOff.at + a.dashOff.ms);
@@ -129,7 +129,7 @@ export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
 /** Rig units a second a walk-in plays its walk cycle at. */
 const WALK_SPEED = 180;
-/** And a dash off, its run cycle. */
+/** And a run in or a dash off, its run cycle. */
 const DASH_SPEED = 420;
 
 /**
@@ -169,11 +169,14 @@ export function actorFrame(
     if (enters) frame.alpha = ms >= enters ? 1 : 0;
     return frame;
   }
-  if (a.walkIn && ms < a.walkIn.ms) {
-    const k = Math.max(0, ms) / a.walkIn.ms;
-    frame.dx = (a.walkIn.from / 100) * (1 - k);
-    frame.held = "walk";
-    frame.speed = WALK_SPEED;
+  if (a.walkIn) {
+    const { from, at = 0, how = "walk" } = a.walkIn;
+    const k = (ms - at) / a.walkIn.ms;
+    if (k < 1) frame.dx = (from / 100) * (1 - Math.max(0, k));
+    if (k >= 0 && k < 1 && how !== "pulled") {
+      frame.held = how;
+      frame.speed = how === "run" ? DASH_SPEED : WALK_SPEED;
+    }
   }
   if (a.rise) {
     const k = (ms - a.rise.at) / a.rise.ms;

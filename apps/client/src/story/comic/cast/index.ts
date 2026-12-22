@@ -5,13 +5,17 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import type { Guest } from "./guest";
+import { COILWORKS_RESIDENTS } from "./coilworks-residents";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
+import { STORM_TWINS } from "./storm-twins";
 import { VILLAGERS } from "./villagers";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
   ...VILLAGERS,
   ...HEIGHTS_RESIDENTS,
+  ...COILWORKS_RESIDENTS,
+  ...STORM_TWINS,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */

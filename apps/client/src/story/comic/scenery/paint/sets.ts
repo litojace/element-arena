@@ -18,6 +18,8 @@ import { GARDENS_SET } from "./gardens";
 import { HEIGHTS_SET } from "./heights";
 import { HOLLOW_SET } from "./hollow";
 import { SHALLOWS_SET } from "./shallows";
+import { MAP_NIGHT_SET } from "./map-night";
+import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { SQUARE_SET } from "./square";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
@@ -32,6 +34,8 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   NEON_ROOF_SET,
   SWITCHYARD_SET,
   CONDUCTOR_RING_SET,
+  SPLIT_GUTTER_SET,
+  MAP_NIGHT_SET,
   COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,

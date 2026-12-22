@@ -16,6 +16,8 @@ export const COILWORKS_SET = {
     "coilworks-far-clear": layer((c) => wideFar(c, "clear"), { opaque: true }),
     "coilworks-west": layer((c) => wideTown(c, "west")),
     "coilworks-east": layer((c) => wideTown(c, "east")),
+    // No power at all: the whole town dark.
+    "coilworks-out": layer((c) => wideTown(c, "none")),
     "coilworks-whole": layer((c) => wideTown(c, "both")),
     "coilworks-wire": layer(wideWire),
     "coilworks-sky": layer(townSky, { opaque: true }),

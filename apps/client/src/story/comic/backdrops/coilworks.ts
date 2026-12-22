@@ -9,11 +9,21 @@ import type { Backdrop, ScenePiece } from "./backdrop";
 
 const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
 
-/** The town from above, with one of its powers on, under one of its skies. */
-const wide = (town: string, far: string): Backdrop => ({
+/**
+ * The town from above, with one of its powers on, under one of its skies;
+ * `then` its power changes, in a fade.
+ */
+const wide = (
+  town: string,
+  far: string,
+  then?: { town: string; at: number; over: number },
+): Backdrop => ({
   layers: {
     far: [{ picture: far }],
-    mid: [{ picture: town }],
+    mid: [
+      { picture: town },
+      ...(then ? [{ picture: then.town, at: then.at, over: then.over }] : []),
+    ],
     near: [{ picture: "coilworks-wire" }],
   },
   ground: "painted",
@@ -21,10 +31,24 @@ const wide = (town: string, far: string): Backdrop => ({
 });
 
 export const COILWORKS_BACKDROPS = {
-  /** The west has the power, then the east; after the Twins, both. */
-  "coilworks-wide-west": wide("coilworks-west", "coilworks-far"),
-  "coilworks-wide-east": wide("coilworks-east", "coilworks-far"),
-  "coilworks-wide": wide("coilworks-whole", "coilworks-far-clear"),
+  /** The west has the power, then the east: a surge crosses the storm line. */
+  "coilworks-wide-swap": wide("coilworks-west", "coilworks-far", {
+    town: "coilworks-east",
+    at: 2000,
+    over: 600,
+  }),
+  /** Half of it lit, then none. */
+  "coilworks-wide-out": wide("coilworks-east", "coilworks-far", {
+    town: "coilworks-out",
+    at: 500,
+    over: 500,
+  }),
+  /** After the Twins: the dark half comes up, and stays. */
+  "coilworks-wide-whole": wide("coilworks-west", "coilworks-far-clear", {
+    town: "coilworks-whole",
+    at: 800,
+    over: 900,
+  }),
   /** The main street, the storm line, the washing across it. */
   "coilworks-street": {
     layers: {

@@ -45,9 +45,13 @@ export const RIBBON_ART = {
   /** Both twins' ring at the end: how far out, and how long. */
   ring: { reach: 330, lasts: 1.6 },
 };
-const FIZZ = 0xffd45e;
-const CRACKLE = 0x6fd2ff;
-const INK = 0x0c1b32;
+/** The ribbon's own colors, in the fight and in the comics. */
+export const RIBBON_COLORS = {
+  fizz: 0xffd45e,
+  crackle: 0x6fd2ff,
+  ink: 0x0c1b32,
+};
+const { fizz: FIZZ, crackle: CRACKLE, ink: INK } = RIBBON_COLORS;
 /** An unlit pip's hollow. */
 const HOLLOW = 0x4a5f80;
 const CREAM = 0xfff3d6;

@@ -12,6 +12,15 @@ import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
 import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
+import { CHAPTER_7_OPENING } from "./chapters/chapter-7-opening";
+import { CHAPTER_7_ROOF } from "./chapters/chapter-7-roof";
+import { CHAPTER_7_LISTEN } from "./chapters/chapter-7-listen";
+import { CHAPTER_7_TRAM } from "./chapters/chapter-7-tram";
+import { CHAPTER_7_BAND } from "./chapters/chapter-7-band";
+import { CHAPTER_7_YARD } from "./chapters/chapter-7-yard";
+import { CHAPTER_7_BEAT } from "./chapters/chapter-7-beat";
+import { CHAPTER_7_RING } from "./chapters/chapter-7-ring";
+import { CHAPTER_7_ANSWER } from "./chapters/chapter-7-answer";
 
 export const COMICS: readonly Comic[] = [
   CHAPTER_1_OPENING,
@@ -25,6 +34,15 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_1_ONE_NIGHT,
   CHAPTER_2_OPENING,
   CHAPTER_4_OPENING,
+  CHAPTER_7_OPENING,
+  CHAPTER_7_ROOF,
+  CHAPTER_7_LISTEN,
+  CHAPTER_7_TRAM,
+  CHAPTER_7_BAND,
+  CHAPTER_7_YARD,
+  CHAPTER_7_BEAT,
+  CHAPTER_7_RING,
+  CHAPTER_7_ANSWER,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

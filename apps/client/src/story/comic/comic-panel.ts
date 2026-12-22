@@ -75,7 +75,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
       // capital (Spanish "TÚ") never meets them.
       "--feet": `${a.spot.bottom}%`,
       // Once its fighter has walked in.
-      "--at": `${a.walkIn?.ms ?? 0}ms`,
+      "--at": `${(a.walkIn?.at ?? 0) + (a.walkIn?.ms ?? 0)}ms`,
     });
     tag.textContent = t("story.comic.you");
     out.push(tag);

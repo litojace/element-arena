@@ -5,6 +5,7 @@
 import type { Backdrop } from "./backdrop";
 import { COILWORKS_BACKDROPS } from "./coilworks";
 import { CONDUCTOR_RING_BACKDROPS } from "./conductor-ring";
+import { MAP_BACKDROPS } from "./map";
 import { NEON_ROOF_BACKDROPS } from "./neon-roof";
 import { PLAIN_BACKDROPS } from "./plain";
 import { SWITCHYARD_BACKDROPS } from "./switchyard";
@@ -27,6 +28,7 @@ export const BACKDROP_FILES = [
   NEON_ROOF_BACKDROPS,
   SWITCHYARD_BACKDROPS,
   CONDUCTOR_RING_BACKDROPS,
+  MAP_BACKDROPS,
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
   COLUMNS_BACKDROPS,
@@ -52,6 +54,7 @@ const ALL = {
   ...NEON_ROOF_BACKDROPS,
   ...SWITCHYARD_BACKDROPS,
   ...CONDUCTOR_RING_BACKDROPS,
+  ...MAP_BACKDROPS,
   ...SHALLOWS_BACKDROPS,
   ...WELL_BACKDROPS,
 } satisfies Record<string, Backdrop>;

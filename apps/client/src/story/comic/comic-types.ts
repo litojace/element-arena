@@ -103,7 +103,17 @@ export interface ComicActor {
   crest?: { lean: number; tugs?: number[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
-  walkIn?: { from: number; ms: number };
+  /**
+   * Coming in from `from` percent of the panel to the side, `ms` long from
+   * `at` (0: at once): on foot, at a run, or `pulled` in the pose it holds
+   * (dragged by a tail).
+   */
+  walkIn?: {
+    from: number;
+    ms: number;
+    at?: number;
+    how?: "walk" | "run" | "pulled";
+  };
   rise?: { at: number; ms: number };
   /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
   fall?: { at: number; ms: number };
@@ -184,11 +194,12 @@ export interface PictureProp extends PropPlace {
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, a sleeper
-   * stirs, a sleep bubble at a nose swells and shrinks with its breath
+   * stirs, a sleep bubble at a nose swells and shrinks with its breath, a
+   * tram arrives from the right
    * (story-scenery.css).
    */
   motion?: {
-    kind: "wobble" | "shiver" | "bob" | "swing" | "stir" | "snooze";
+    kind: "wobble" | "shiver" | "bob" | "swing" | "stir" | "snooze" | "arrive";
     at: number;
   };
   /**

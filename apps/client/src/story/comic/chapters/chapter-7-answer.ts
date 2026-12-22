@@ -1,0 +1,731 @@
+/**
+ * Chapter 7's end, panels 11 to 18 of docs/story/chapter-7.md on
+ * claude/story-design: three strikes in one moment, what the Twins were
+ * pulling at, their note, and the one that answers it. Then back.
+ */
+import type { Comic, ComicActor } from "../comic-types";
+
+/** The Twins over the Ring, side by side at last, the ribbon slack. */
+const TOGETHER: ComicActor[] = [
+  {
+    who: "ribbon",
+    pose: "idle",
+    mood: "happy",
+    noShadow: true,
+    spot: { x: 50, bottom: 38, height: 14 },
+  },
+  {
+    who: "crackle",
+    pose: "idle",
+    mood: "happy",
+    noShadow: true,
+    spot: { x: 41, bottom: 34, height: 32 },
+  },
+  {
+    who: "fizz",
+    pose: "idle",
+    noShadow: true,
+    spot: { x: 59, bottom: 34, height: 32 },
+  },
+];
+
+export const CHAPTER_7_ANSWER: Comic = {
+  id: "ch7.answer",
+  place: { after: "c7-t8" },
+  element: "electric",
+  kicker: "story.ch7.kicker",
+  title: "story.ch7.answer.title",
+  pages: [
+    {
+      // Panel 11 · split in three · 4 s: one instant, no words.
+      id: "same-moment",
+      panels: [
+        {
+          backdrop: "ring-storm-close",
+          width: 1,
+          ms: 4000,
+          // "One note, from two throats, together."
+          cues: [{ at: 300, cue: "twoThroats" }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.02 },
+            ms: 100,
+          },
+          props: [
+            {
+              picture: "split-gutter",
+              front: true,
+              spot: { x: 34, bottom: -3, height: 106 },
+            },
+            {
+              picture: "split-gutter",
+              front: true,
+              spot: { x: 67, bottom: -3, height: 106 },
+            },
+          ],
+          actors: [
+            {
+              who: "fizz",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              tilt: 10,
+              spot: { x: 24, bottom: 34, height: 46 },
+            },
+            {
+              who: "you",
+              pose: "basic",
+              at: 0.3,
+              facing: "right",
+              mood: "focus",
+              noShadow: true,
+              beats: [{ at: 60, pose: "basic" }],
+              spot: { x: 11, bottom: 8, height: 44 },
+            },
+            {
+              who: "crackle",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              tilt: 10,
+              spot: { x: 58, bottom: 34, height: 46 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 39, bottom: 8, height: 30 },
+            },
+            {
+              who: "coilemur",
+              pose: "basic",
+              at: 0.3,
+              facing: "right",
+              mood: "focus",
+              noShadow: true,
+              beats: [{ at: 60, pose: "basic" }],
+              spot: { x: 48, bottom: 8, height: 42 },
+            },
+            {
+              who: "ribbon",
+              pose: "idle",
+              light: 1,
+              noShadow: true,
+              spot: { x: 84, bottom: 48, height: 9 },
+            },
+          ],
+          sounds: [
+            {
+              text: "DING",
+              x: 50,
+              bottom: 6,
+              tilt: -3,
+              size: "loud",
+              at: 300,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 12 · wide · 6 s · the quiet panel: no joke, no lettering.
+      id: "not-apart",
+      panels: [
+        {
+          backdrop: "ring-clear",
+          width: 1,
+          ms: 6000,
+          cues: [{ at: 200, cue: "rainEnds" }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: -1, zoom: 1.12 },
+            ms: 6000,
+          },
+          actors: [
+            ...TOGETHER,
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "up",
+              spot: { x: 40, bottom: 16, height: 24 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "up",
+              spot: { x: 52, bottom: 16, height: 24 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "up",
+              spot: { x: 61, bottom: 16, height: 21 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "fizz",
+              line: "story.ch7.answer.notApart",
+              left: 46,
+              right: 4,
+              top: 7,
+              at: 1200,
+            },
+            {
+              who: "crackle",
+              line: "story.ch7.answer.nextNote",
+              left: 4,
+              right: 56,
+              top: 7,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 13 · nose to nose again, and it doesn't hurt anyone.
+      id: "rang-first",
+      panels: [
+        {
+          backdrop: "ring-clear-close",
+          width: 1,
+          ms: 3800,
+          cues: [
+            { at: 300, cue: "muffled", volume: 0.6 },
+            { at: 1500, cue: "grumble", volume: 0.3 },
+          ],
+          actors: [
+            {
+              who: "ribbon",
+              pose: "idle",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 50, bottom: 10, height: 24 },
+            },
+            {
+              who: "crackle",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+              noShadow: true,
+              spot: { x: 35, bottom: 4, height: 56 },
+            },
+            {
+              who: "fizz",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 65, bottom: 4, height: 56 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "fizz",
+              line: "story.ch7.answer.rangFirst",
+              left: 50,
+              right: 4,
+              top: 7,
+              at: 400,
+            },
+            {
+              who: "crackle",
+              line: "story.ch7.answer.didNot",
+              left: 6,
+              right: 56,
+              top: 10,
+              at: 1600,
+            },
+            {
+              who: "fizz",
+              line: "story.ch7.answer.didSo",
+              left: 72,
+              right: 3,
+              top: 28,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // And in front of them, a tail that has let go.
+      id: "good-here",
+      panels: [
+        {
+          backdrop: "ring-clear-close",
+          width: 1,
+          ms: 4600,
+          cues: [{ at: 300, cue: "powerDown", volume: 0.4 }],
+          actors: [
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 62, bottom: 4, height: 54 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 38, bottom: 4, height: 60 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "coilemur",
+              line: "story.ch7.answer.goNow",
+              left: 6,
+              right: 52,
+              top: 8,
+              at: 900,
+            },
+            {
+              who: "voltkit",
+              line: "story.ch7.answer.goodHere",
+              left: 52,
+              right: 4,
+              top: 14,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 14 · close · 5 s · the clue, from a Fizz that doesn't shout.
+      id: "answering",
+      panels: [
+        {
+          backdrop: "ring-clear-close",
+          width: 1,
+          ms: 5000,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 4, y: 2, zoom: 1.12 },
+            ms: 5000,
+          },
+          actors: [
+            {
+              who: "crackle",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 84, bottom: 14, height: 40 },
+            },
+            {
+              who: "fizz",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 34, bottom: 2, height: 64 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "fizz",
+              line: "story.ch7.answer.keepsAnswering",
+              left: 14,
+              right: 22,
+              top: 8,
+              at: 600,
+            },
+            {
+              who: "fizz",
+              line: "story.ch7.answer.off",
+              left: 48,
+              right: 26,
+              top: 34,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 15 · establishing · 9 s: both halves lit, then the note.
+      id: "note",
+      panels: [
+        {
+          backdrop: "coilworks-wide-whole",
+          width: 1,
+          ms: 9000,
+          // "The band, in time at last; one clean note, held, and held."
+          cues: [
+            { at: 600, cue: "band" },
+            { at: 5400, cue: "keeperNote", semitones: 11 },
+          ],
+          camera: {
+            from: { x: -4, y: 5, zoom: 1.24 },
+            to: { x: 0, y: 0, zoom: 1.02 },
+            ms: 4000,
+          },
+          actors: [
+            {
+              who: "ribbon",
+              pose: "idle",
+              mood: "happy",
+              layer: "mid",
+              noShadow: true,
+              spot: { x: 59, bottom: 79, height: 5 },
+            },
+            {
+              who: "crackle",
+              pose: "idle",
+              mood: "happy",
+              layer: "mid",
+              noShadow: true,
+              spot: { x: 55.6, bottom: 79, height: 13 },
+            },
+            {
+              who: "fizz",
+              pose: "idle",
+              mood: "happy",
+              layer: "mid",
+              noShadow: true,
+              spot: { x: 62.4, bottom: 79, height: 13 },
+            },
+          ],
+          sounds: [
+            {
+              text: { line: "story.ch7.answer.note" },
+              x: 36,
+              bottom: 68,
+              tilt: -4,
+              size: "loud",
+              at: 5400,
+            },
+            {
+              text: "…",
+              x: 47,
+              bottom: 68,
+              tilt: 0,
+              size: "soft",
+              at: 7600,
+            },
+          ],
+          caption: "story.ch7.answer.bothHalves",
+          captionAt: 1400,
+        },
+      ],
+    },
+    {
+      // Panel 15a · in the dark · 8 s: no words.
+      id: "in-the-dark",
+      panels: [
+        {
+          backdrop: "black",
+          width: 1,
+          ms: 8000,
+          // The held note, a breath, and one small voice, off, and brave.
+          cues: [
+            { at: 300, cue: "keeperNote", semitones: 11, volume: 0.35 },
+            { at: 2800, cue: "mm", cutAfter: 0.25 },
+            { at: 4200, cue: "mm" },
+            { at: 5400, cue: "answer" },
+          ],
+          actors: [],
+          sounds: [
+            {
+              text: { line: "story.ch7.answer.note" },
+              x: 50,
+              bottom: 84,
+              tilt: 0,
+              size: "soft",
+              at: 300,
+            },
+            {
+              text: "m",
+              x: 44,
+              bottom: 38,
+              tilt: 0,
+              size: "soft",
+              at: 2800,
+              until: 3300,
+            },
+            {
+              text: "mm~",
+              x: 50,
+              bottom: 38,
+              tilt: -3,
+              size: "soft",
+              at: 4200,
+              until: 5200,
+            },
+            {
+              text: "hmmmm…",
+              x: 50,
+              bottom: 56,
+              tilt: -7,
+              size: "loud",
+              at: 5400,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 16 · everyone has stopped, and turns the other way.
+      id: "wasnt-it",
+      panels: [
+        {
+          backdrop: "ring-silent",
+          width: 1,
+          ms: 4400,
+          cues: [{ at: 500, cue: "answerFar" }],
+          actors: [
+            ...TOGETHER.map((a) => ({ ...a, mood: "focus" as const })),
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 38, bottom: 16, height: 24 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 49, bottom: 16, height: 24 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 59, bottom: 16, height: 21 },
+            },
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 70, bottom: 16, height: 24 },
+            },
+          ],
+          sounds: [
+            {
+              text: "hmmmm…",
+              x: 86,
+              bottom: 50,
+              tilt: -5,
+              size: "soft",
+              at: 600,
+              drift: true,
+            },
+          ],
+          caption: "story.ch7.answer.wasntIt",
+          captionAt: 2200,
+        },
+      ],
+    },
+    {
+      // Then Crackle, close, its eyes wide open, at you.
+      id: "told-you",
+      panels: [
+        {
+          backdrop: "ring-clear-close",
+          width: 1,
+          ms: 4000,
+          actors: [
+            {
+              who: "crackle",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 38, bottom: 2, height: 64 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "crackle",
+              line: "story.ch7.answer.shareASky",
+              left: 16,
+              right: 16,
+              top: 8,
+              at: 400,
+            },
+            {
+              who: "crackle",
+              line: "story.ch7.answer.toldYou",
+              left: 50,
+              right: 10,
+              top: 34,
+              at: 2000,
+            },
+          ],
+        },
+      ],
+      replies: [
+        { id: "itDid", line: "story.ch7.answer.itDid" },
+        { id: "ratherNot", line: "story.ch7.answer.ratherNot" },
+      ],
+    },
+    {
+      // Over your shoulder.
+      id: "go-back",
+      panels: [
+        {
+          backdrop: "ring-clear",
+          width: 1,
+          ms: 3200,
+          cues: [{ at: 1800, cue: "breeze", volume: 0.6 }],
+          actors: [
+            {
+              who: "crackle",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 62, bottom: 22, height: 44 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              tag: true,
+              spot: { x: 32, bottom: 15, height: 44 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "crackle",
+              line: "story.ch7.answer.lookedBack",
+              left: 36,
+              right: 4,
+              top: 8,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 17 · establishing · 6 s: the whole hunt, at dawn.
+      id: "the-hunt",
+      panels: [
+        {
+          backdrop: "ring-stair",
+          width: 1,
+          ms: 6000,
+          // "Footsteps on steel; wind from the south."
+          cues: [
+            { at: 500, cue: "patter" },
+            { at: 900, cue: "breeze" },
+          ],
+          camera: {
+            from: { x: 5, y: 0, zoom: 1.12 },
+            to: { x: -5, y: 0, zoom: 1.12 },
+            ms: 4000,
+          },
+          actors: [
+            {
+              who: "mystowl",
+              pose: "idle",
+              mood: "focus",
+              spot: { x: 10, bottom: 23, height: 26 },
+            },
+            {
+              who: "auralynx",
+              pose: "idle",
+              mood: "happy",
+              spot: { x: 21, bottom: 21, height: 27 },
+            },
+            {
+              who: "tidefin",
+              pose: "idle",
+              spot: { x: 33, bottom: 19, height: 29 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 45, bottom: 18, height: 31 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 57, bottom: 19, height: 30 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+              spot: { x: 70, bottom: 18, height: 29 },
+            },
+            {
+              who: "cindrake",
+              pose: "walk",
+              facing: "right",
+              spot: { x: 82, bottom: 14, height: 31 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch7.answer.snuffIt",
+              left: 56,
+              right: 6,
+              top: 12,
+              at: 1600,
+            },
+            {
+              who: "tidefin",
+              line: "story.ch7.answer.allOfUs",
+              left: 14,
+              right: 48,
+              top: 12,
+              at: 3200,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 18 · the world map at night · 5 s.
+      id: "all-started",
+      panels: [
+        {
+          backdrop: "map-night",
+          width: 1,
+          ms: 5000,
+          // "A low, flat hum, once, from the map's west."
+          cues: [{ at: 3000, cue: "hum", volume: 0.8 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 14, y: 0, zoom: 1.32 },
+            at: 1800,
+            ms: 3000,
+          },
+          actors: [],
+          caption: "story.ch7.answer.allStarted",
+          captionAt: 3600,
+        },
+      ],
+    },
+    {
+      // What comes next has no Keeper, and no color yet.
+      id: "next",
+      panels: [
+        {
+          backdrop: "black",
+          width: 1,
+          ms: 2500,
+          actors: [],
+          sounds: [
+            { text: "?", x: 50, bottom: 46, tilt: 0, size: "loud", at: 300 },
+          ],
+          caption: "story.ch7.answer.next",
+          captionAt: 500,
+        },
+      ],
+    },
+  ],
+};
