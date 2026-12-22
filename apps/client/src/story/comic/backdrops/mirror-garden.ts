@@ -14,14 +14,6 @@ export const MIRROR_GARDEN_BACKDROPS = {
     layers: { far: FAR, mid: [{ picture: "mirror-garden" }] },
     ground: "painted",
   },
-  "mirror-garden-lantern": {
-    layers: {
-      far: FAR,
-      mid: [{ picture: "mirror-garden" }],
-      near: [{ picture: "mirror-garden-lantern", box: GARDEN_BOXES.lantern }],
-    },
-    ground: "painted",
-  },
   /** The mirror turns, and its rainbow lies on the hedge. */
   "mirror-garden-rainbow": {
     layers: {
@@ -35,6 +27,7 @@ export const MIRROR_GARDEN_BACKDROPS = {
           at: 2000,
         },
       ],
+      near: [{ picture: "mirror-garden-lantern", box: GARDEN_BOXES.lantern }],
     },
     ground: "painted",
   },

@@ -5,6 +5,9 @@
 import type { SceneBox } from "../backdrops/backdrop";
 
 export const ATRIUM_BOXES = {
-  /** The door's bronze edge, close on the left. */
-  door: { x: 330, y: 0, w: 330, h: 900 },
+  /**
+   * The door's bronze edge, close on the left: past where a full-width
+   * panel's side crops the frame (about x 710 on a desktop, 650 on a phone).
+   */
+  door: { x: 330, y: 0, w: 480, h: 900 },
 } as const satisfies Record<string, SceneBox>;

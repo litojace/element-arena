@@ -69,8 +69,10 @@ function peaks(
     const height = (base - y) / own[1];
     const gully = fbm(x / 13, y / 44, seed + 6, 3);
     const snow = clamp01((gully - 0.86 + height * 0.42) * 11);
-    if (height > 0.5)
-      shown = mix(shown, mix(PROM.white, col, lit ? 0.38 : 0.68), snow * 0.75);
+    // It thins out lower down, each gully's at a height of its own.
+    const line = 0.42 + (fbm(x / 17, 9, seed + 7, 2) - 0.5) * 0.36;
+    const kept = snow * clamp01((height - line) * 5);
+    shown = mix(shown, mix(PROM.white, col, lit ? 0.38 : 0.68), kept * 0.75);
     shown = mix(shown, PROM.nightLow, clamp01(0.62 - height) * 0.9);
     return [...shown, 255 * clamp01(deep / 1.6)] as [
       number,
