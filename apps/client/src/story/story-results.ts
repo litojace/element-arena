@@ -49,6 +49,7 @@ import {
   starRevealPlan,
 } from "./star-reveal";
 import { storyLine } from "./story-lines";
+import { stageLabel } from "./stage-label";
 
 /* ------------------------------------------------------------ the result */
 
@@ -116,24 +117,6 @@ export function storyResultOf(state: Snapshot) {
 export const forgetStoryResult = () => (latest = undefined);
 
 /* ------------------------------------------------------------ the words */
-
-/** "Stage 2", "Side stage 1", with " · Encore" for an Encore. */
-export function stageLabel(stageId: string, encore: boolean) {
-  const found = storyStage(stageId);
-  if (!found) return esc(stageId);
-  const { chapter, stage } = found;
-  const n =
-    chapter.stages
-      .filter((s) => s.trail === stage.trail)
-      .findIndex((s) => s.id === stage.id) + 1;
-  const name = t(
-    stage.trail === "main" ? "story.stage.main" : "story.stage.side",
-    {
-      n,
-    },
-  );
-  return encore ? t("story.stage.encore", { stage: name }) : name;
-}
 
 /** m:ss. */
 const clock = (seconds: number) => {
