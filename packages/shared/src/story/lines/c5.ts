@@ -9,7 +9,8 @@ export const C5_LINES = {
   /** Halcyra's Skyline Lance cuts the prism lances aimed at you. */
   c5LanesCut: "Halcyra: Lanes? Cut. You're welcome.",
   /** "Gray Is a Color" begins (chapter 5's Keeper, T8). */
-  c5WontDim: "It won't dim. Carry its light to the glass.",
+  c5WontDim:
+    "It can't stop. Pass its light on, friend to friend, to the big window!",
   /** The phase's first Glare: Lumoth never turns round. */
   c5NotLooking: "Lumoth: Not looking. Not looking. Holding.",
   /** The beam broke: once more. */

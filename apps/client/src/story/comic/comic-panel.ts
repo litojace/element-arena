@@ -213,6 +213,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
+  figure.classList.toggle("is-photo", !!panel.photo);
   if (light) figure.classList.add(`is-light-${light}`);
   if (sun) figure.classList.add(`is-sun-${sun}`);
   if (darkSky) figure.classList.add("is-dark-sky");

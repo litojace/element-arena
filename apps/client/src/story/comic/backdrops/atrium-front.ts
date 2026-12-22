@@ -13,4 +13,13 @@ export const ATRIUM_FRONT_BACKDROPS = {
     ground: "painted",
     light: "dusk",
   },
+  /** For the photo: Prismell's rainbow over everyone, its gray stripe in it. */
+  "atrium-front-photo": {
+    layers: {
+      far: [SKY],
+      mid: [FRONT, { picture: "atrium-front-rainbow" }],
+    },
+    ground: "painted",
+    light: "dusk",
+  },
 } satisfies Record<string, Backdrop>;

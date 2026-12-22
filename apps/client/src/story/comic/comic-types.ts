@@ -389,6 +389,12 @@ export interface ComicPanel {
    * darker than it was, fading in, its figures standing as they ended.
    */
   memory?: boolean;
+  /**
+   * A photograph somebody took: it comes up out of the white in its paper
+   * edge, everyone as the shutter caught them, and its caption is written
+   * along the foot of the paper.
+   */
+  photo?: boolean;
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**

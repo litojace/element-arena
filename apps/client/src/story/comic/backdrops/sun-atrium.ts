@@ -37,7 +37,7 @@ export const SUN_ATRIUM_BACKDROPS = {
       ],
     },
     ground: "painted",
-    light: "dim",
+    darkSky: true,
   },
   /** The other colors bloom back round the gray stripe, and stay. */
   "sun-atrium-bloom": {
@@ -50,7 +50,7 @@ export const SUN_ATRIUM_BACKDROPS = {
       ],
     },
     ground: "painted",
-    light: "dim",
+    darkSky: true,
   },
   "sun-atrium-soft": {
     layers: { mid: [{ picture: "sun-atrium-soft" }] },

@@ -6,7 +6,8 @@
  * is dark already, and the lamps have just been lit.
  *
  * - `atrium-front-sky`: the eastern sky, opaque;
- * - `atrium-front`: the Atrium and the round court before it.
+ * - `atrium-front`: the Atrium and the round court before it;
+ * - `atrium-front-rainbow`: Prismell's rainbow over the court, for the photo.
  */
 import { FRAME } from "../vale-frame";
 import { bloom, castShade, clamp01, css, mix, trace, type Ctx } from "./brush";
@@ -18,6 +19,7 @@ import {
   stars,
 } from "./promenade-ends";
 import { marbleFloor } from "./promenade-marble";
+import { RAINBOW, rainbowArch } from "./prism-rainbow";
 import { PROM } from "./promenade-palette";
 import { cypress, hedgeFill, pottedPalm } from "./promenade-planting";
 import {
@@ -253,11 +255,27 @@ function front(c: Ctx) {
   lights(c);
 }
 
+/** Over everyone, its feet on the marble at either side of them. */
+const rainbow = (c: Ctx) =>
+  rainbowArch(
+    c,
+    {
+      x: 1800,
+      y: 1080,
+      outer: 1050,
+      band: 47,
+      thick: 0.96,
+      feet: { from: 600, to: 800 },
+    },
+    (i) => RAINBOW[i],
+  );
+
 const whole = { w: FRAME.w, h: FRAME.h, scale: DEN_SCALE };
 export const ATRIUM_FRONT_SET = {
   id: "atrium-front",
   pictures: {
     "atrium-front-sky": { ...whole, opaque: true, paint: sky },
     "atrium-front": { ...whole, paint: front },
+    "atrium-front-rainbow": { ...whole, paint: rainbow },
   },
 } satisfies ScenerySet;

@@ -115,6 +115,8 @@ export function prismellPose(c: PrismellCue) {
     /** The heart: 0 shielded … 1 open. */
     open: 0,
     stars: 0,
+    /** Its head drawn in behind the shell's edge (0-1; seen from the side). */
+    shelter: 0,
     /** Beaten: tucked into the shell (0-1), the shell's light gone (0-1). */
     tuck: 0,
     dim: 0,
@@ -424,7 +426,9 @@ export function prismellPlacements(
     y: lerp(hBase.y + P.hy, sc.y + 26, tuck * 0.6),
   };
   const headM = mul(mul(m, T(headAt.x, headAt.y)), R(P.hrot));
-  const headZ = A.headFront ? 20 : 0;
+  // Seen from the front its head is before the shell, however low it lies.
+  const shelter = v > 0 && !back ? P.shelter : 0;
+  const headZ = shelter > 0.05 ? 6 : A.headFront ? 20 : 0;
   const headAlpha = 1 - smooth(0.25, 0.85, tuck);
   // the body (the foot and neck)
   // (the dim body lies under the lit one, so the fade never shows the floor through)
@@ -458,7 +462,10 @@ export function prismellPlacements(
   }
   ant(nearAnt, back ? headZ - 0.4 : headZ + 0.5);
   // the neck over the shell (front views) or the tail over it (back views)
-  if (!back) put("neck", `neck_${v}`, body, 0, 0, 15, { alpha: 1 - P.dim });
+  if (!back)
+    put("neck", `neck_${v}`, body, 0, 0, 15, {
+      alpha: (1 - P.dim) * (1 - shelter),
+    });
   else put("tail", `tail_${v}`, body, 0, 0, 15, { alpha: 1 - P.dim });
   if (P.dim > 0.01)
     put("shellD", `shellD_${v}`, shellM, 0, 0, shellZ - 0.01, {

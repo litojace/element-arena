@@ -31,7 +31,7 @@ const FACES: Record<Mood, Pose> = {
   normal: { look: "idle", mouth: "smirk" },
   happy: { look: "closed", mouth: "smile" },
   // Ashamed: its antennae hang.
-  hurt: { look: "hurt", mouth: "wavy", antL: -0.5, antR: 0.5 },
+  hurt: { look: "wide", mouth: "wavy", antL: -0.5, antR: 0.5 },
   dizzy: { look: "dizzy", mouth: "wavy" },
   // Nothing of the star left: it means it.
   focus: { look: "wide", mouth: "flat" },
@@ -39,11 +39,12 @@ const FACES: Record<Mood, Pose> = {
 
 /**
  * Hiding: low on the ground, its head drawn back against the shell and its
- * antennae in, only its eyes to be seen of it.
+ * antennae in; from the side, little but its eyes to be seen of it.
  */
 export const prismellHides = (k: number): Pose => ({
-  hx: -15 * k,
-  hy: 15 * k,
+  hx: -20 * k,
+  hy: 13 * k,
+  shelter: k,
   hrot: -0.1 * k,
   sx: 1 + 0.05 * k,
   sy: 1 - 0.16 * k,

@@ -164,11 +164,11 @@ export class ComicStage {
   /**
    * Play `panel` (its element `node`): its live rigs over its stills.
    * `still` (Reduce motion): poses change, nothing walks or rises. False
-   * if it plays none (Low graphics, a memory): its stills stay.
+   * if it plays none (Low graphics, a memory, a photo): its stills stay.
    */
   play(panel: ComicPanel, node: HTMLElement, still: boolean): boolean {
-    // (A memory is its stills: nobody in it breathes.)
-    if (!this.rigs || panel.memory) return false;
+    // (A memory and a photo are their stills: nobody in them breathes.)
+    if (!this.rigs || panel.memory || panel.photo) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
     const shades = panel.actors.map((_, i) =>
