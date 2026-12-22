@@ -72,14 +72,44 @@ A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
 
 How it plays:
 
-| Job                                                                                                                   | File                             |
-| --------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                      | `skill-audio/skill-tracker.ts`   |
-| Which clips a skill plays, and how loud                                                                               | `skill-audio/kits/<champion>.ts` |
-| Your press heard once, others quieter, at most four beds (yours first, one playing keeps its place, then the nearest) | `skill-audio/skill-audio.ts`     |
-| Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                              | `skill-audio/bed-voices.ts`      |
-| Decodes the match's champions behind the loading screen, lets the last match's go                                     | `skill-audio/sheet-library.ts`   |
-| The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md))   | `sounds/skills/`                 |
+| Job                                                                                                                    | File                             |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                       | `skill-audio/skill-tracker.ts`   |
+| Which clips a skill plays, and how loud                                                                                | `skill-audio/kits/<champion>.ts` |
+| Your press heard once, others quieter, at most three beds (yours first, one playing keeps its place, then the nearest) | `skill-audio/skill-audio.ts`     |
+| Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                               | `skill-audio/bed-voices.ts`      |
+| Decodes the match's champions behind the loading screen, lets the last match's go                                      | `skill-audio/sheet-library.ts`   |
+| The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md))    | `sounds/skills/`                 |
+
+**Room in a crowded fight** (`skill-audio/make-room.ts`). Every skill having
+its real sounds filled the gaps that make a hit stand out. So:
+
+- others' sounds are cut to their strike: 0.2 s, then a quick fade;
+- they come in lower the more has just started: 3 dB for each sound past the
+  first in the last 0.3 s, down to 12 dB for basics and pulses, half of that
+  for skills, nothing for a wind-up or an ultimate, which warn you;
+- your own sound, once 0.25 s old, drops 12 dB as you use another skill (an
+  ultimate never does);
+- every bed dips 8 dB for a moment under another skill's sound.
+
+One skill at a time, yours sound exactly as its kit says.
+
+Measured in 50 ms steps, 300 Hz to 9 kHz, new against today's (the targets
+were LEAD's: median within 1.5 dB, quietest quarter within 5 dB, at least 75%
+of today's jumps over 6 dB):
+
+| Round                                             | Median before, now | Quietest quarter before, now | Jumps kept before, now |
+| ------------------------------------------------- | ------------------ | ---------------------------- | ---------------------- |
+| Staged 2v2 (Pyranda, Mossloth against Voltkit ×2) | +4.4, +1.1 dB      | +12.9, +6.9 dB               | 55%, 79%               |
+| Pilot 2v2 (the same four)                         | +3.3, 0.0 dB       | +7.0, 0.0 dB                 | 52%, 79%               |
+
+The quietest quarter misses its target in the staged round: today those
+moments are close to silence, because a skill that lasts says nothing after its cast.
+Two renders of one mix differ by about 0.5 dB (the takes are picked at
+random).
+
+**When you only watch** (knocked out, or a spectator) others' beds are 5 dB
+lower (`WATCHING_BEDS`), so their hits stand out.
 
 The server and the snapshots are unchanged: everything needed was already
 sent. A bed starts only from the server's state, so a refused cast leaves
@@ -94,7 +124,7 @@ plays its synthesized cast.
 **Checked by:** `tests/unit/skill-parts.test.ts` plays every recorded skill
 in the simulation and fails when its count or length no longer matches its
 sound; `tests/unit/skill-audio.test.ts` (one sound a press, refusals, cut
-beds, the four-bed cap, memory); `tests/visual/skill-sheets.spec.ts` (level,
+beds, the three-bed cap, memory); `tests/visual/skill-sheets.spec.ts` (level,
 peak, attack and loop seams of every clip; it skips on CI, whose Chromium
 has no AAC decoder, so run it after a bake).
 
@@ -143,16 +173,12 @@ skill. Clips are scheduled at most 6 ms after their snapshot.
 
 In a real 2v2 round (29 s, all four fighters use their ultimate):
 
-- 493 sounds start; 21 of others' find no voice: basics, a few curtain
-  hits, swap bursts and single pulses or ends. Yours always play.
-  Others' skills may use 12 voices, their basics 9, yours 14.
-- Peak −3.2 dBFS, nothing clipped (today's sound: −3.7). Its loudest 50 ms
-  is 0.6 dB under today's, its median 2.5 dB over. The beds are about half
-  of that rise: without them the median is 1.2 dB over. The rest is the
-  sounds each strike now has.
-- A quieter-beds try (`BEDS=-3,-6`: yours 3 dB, others' 6 dB down) has its
-  median 1.7 dB over today's. Kits pick their takes at random, so two
-  renders of one level differ a little too.
+- 502 sounds start; 12 of others' find no voice: basics, curtain hits, swap
+  bursts. Yours always play. Others' skills may use 12 voices, their basics 9,
+  yours 14.
+- Peak −3.2 dBFS, nothing clipped (today's sound: −3.3). Its loudest 50 ms
+  is 0.4 dB under today's, its median the same (3.3 dB over before the skills
+  made room for one another).
 - The three champions' sounds take 7.3 MB decoded. A fight of four
   different champions is about 10 MB, by these three's average.
 - Download: 578 KB for three, so about 3.5 MB for all 18.

@@ -20,6 +20,8 @@ export interface BedWanted {
   fall: number;
 }
 
+/** Under another skill's sound a bed drops to `level` for `hold` s. */
+const DIP = { level: 0.4, down: 0.01, hold: 0.15, back: 0.08 };
 /** Cut short: gone in this long (s), without a click. */
 export const CUT_FADE = 0.06;
 /**
@@ -38,6 +40,8 @@ interface Bed {
   level: GainNode;
   /** Opens as it starts, closes as the skill ends. */
   gate: GainNode;
+  /** Dips under another skill's sound. */
+  room: GainNode;
   pan?: StereoPannerNode;
   gain: number;
   side: number;
@@ -64,6 +68,16 @@ export class BedVoices {
       else this.start(ctx, out, bed);
     }
   }
+  /** A sound of the skill `key` starts: every other skill's bed dips. */
+  dip(ctx: AudioContext, key: string) {
+    const t = ctx.currentTime;
+    for (const [held, { room }] of this.beds) {
+      if (held === key) continue;
+      room.gain.cancelScheduledValues(t);
+      room.gain.setTargetAtTime(DIP.level, t, DIP.down);
+      room.gain.setTargetAtTime(1, t + DIP.hold, DIP.back);
+    }
+  }
   /** Fade every bed out now (leaving a match, a new audio context). */
   quiet(ctx: AudioContext | undefined) {
     if (ctx) for (const key of [...this.beds.keys()]) this.cut(ctx, key);
@@ -75,13 +89,14 @@ export class BedVoices {
     const source = ctx.createBufferSource(),
       level = ctx.createGain(),
       gate = ctx.createGain(),
+      room = ctx.createGain(),
       pan = ctx.createStereoPanner?.();
     source.buffer = wanted.buffer;
     source.loop = true;
     source.loopStart = wanted.from;
     source.loopEnd = wanted.to;
     level.gain.value = wanted.gain;
-    source.connect(gate).connect(level);
+    source.connect(gate).connect(room).connect(level);
     if (pan) {
       pan.pan.value = wanted.pan;
       level.connect(pan).connect(out);
@@ -90,6 +105,7 @@ export class BedVoices {
       source,
       level,
       gate,
+      room,
       pan,
       gain: wanted.gain,
       side: wanted.pan,
@@ -99,7 +115,7 @@ export class BedVoices {
       fall: wanted.fall,
     };
     source.onended = () => {
-      for (const node of [source, gate, level, pan]) node?.disconnect();
+      for (const node of [source, gate, room, level, pan]) node?.disconnect();
     };
     this.schedule(bed, t);
     // Anywhere in the loop, so two of them never beat together.

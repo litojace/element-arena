@@ -6,7 +6,7 @@
  *     --config scripts/skill-sfx/playwright.config.ts play-match.spec.ts --trace off
  *
  * Writes OUT/today.wav and OUT/new.wav (48 kHz stereo, at the player's
- * default effects level; MUSIC=1 adds the match's song; BEDS=-3,-6 tries your
+ * default effects level; ONLY=today or new writes just that one; MUSIC=1 adds the match's song; BEDS=-3,-6 tries your
  * beds 3 dB and others' 6 dB under the game's), and OUT/timing.json:
  * every clip with its start, and every bed's first and last sound in the
  * rendered samples against its skill's first and last snapshot.
@@ -20,6 +20,8 @@ import { followSeat, asSeat } from "../pvp-video/timeline";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROUND = resolve(process.env.ROUND ?? "skill-sfx/kit.json");
 const OUT = resolve(process.env.OUT ?? "skill-sfx");
+/** Just this sound, without the measurements: quicker, to try a mix. */
+const ONLY = process.env.ONLY;
 const MUSIC = !!process.env.MUSIC;
 const BEDS = process.env.BEDS?.split(",").map(Number);
 if (BEDS && (BEDS.length !== 2 || BEDS.some(Number.isNaN)))
@@ -70,11 +72,12 @@ test("the game's sound of a round", async ({ page }) => {
       { root: ROOT, snaps, options },
     );
   mkdirSync(OUT, { recursive: true });
-  for (const sounds of ["today", "new"]) {
+  for (const sounds of ONLY ? [ONLY] : ["today", "new"]) {
     const { wav, loudest } = await inGame({ sounds, music: MUSIC, bedLevels });
     writeFileSync(join(OUT, `${sounds}.wav`), Buffer.from(wav, "base64"));
     expect(loudest, `${sounds}.wav is silent`).toBeGreaterThan(0.01);
   }
+  if (ONLY) return;
   const { clips, dropped, sheetBytes } = await inGame({
     sounds: "new",
     music: false,

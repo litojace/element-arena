@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CharacterId, Snapshot } from "@arena/shared";
+import { CHARACTERS, type CharacterId, type Snapshot } from "@arena/shared";
 import { OTHERS_VOLUME } from "../../apps/client/src/battle-sounds";
 import { BedVoices } from "../../apps/client/src/skill-audio/bed-voices";
+import { CROWD, OWN_RING } from "../../apps/client/src/skill-audio/make-room";
 import { SheetLibrary } from "../../apps/client/src/skill-audio/sheet-library";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
 import {
   MAX_BEDS,
   SkillAudio,
+  WATCHING_BEDS,
   type ClipCall,
 } from "../../apps/client/src/skill-audio/skill-audio";
 import { runSkill, type Press } from "../../scripts/skill-sfx/skill-timing";
@@ -24,8 +26,10 @@ class FakeParam {
   linearRampToValueAtTime(to: number, at: number) {
     this.points.push({ at, to, ramp: true });
   }
-  setTargetAtTime(to: number) {
+  targets: { to: number; at: number }[] = [];
+  setTargetAtTime(to: number, at: number) {
     this.value = to;
+    this.targets.push({ to, at });
   }
   read(t: number) {
     let last = { at: 0, to: this.value };
@@ -133,6 +137,18 @@ describe("a bed", () => {
     expect(made.sources[0].stop.mock.calls[0][0]).toBeLessThanOrEqual(1.1);
     expect(beds.playing).toEqual([]);
   });
+  it("dips under another skill's sound, never under its own", () => {
+    const beds = new BedVoices();
+    beds.sync(real(), bus, [wanted(3, "me:coals"), wanted(3, "foe:rod")]);
+    const dipped = () =>
+      [2, 5].map((room) => made.gains[room].gain.targets.map((t) => t.to));
+    beds.dip(real(), "me:coals");
+    // Down for the sound, then back.
+    expect(dipped()).toEqual([[], [expect.any(Number), 1]]);
+    expect(dipped()[1][0]).toBeLessThan(0.5);
+    beds.dip(real(), "me:spark");
+    expect(dipped()[0]).toHaveLength(2);
+  });
   it("ends on time with no more snapshots (a lost connection)", () => {
     new BedVoices().sync(real(), bus, [wanted(1)]);
     expect(gate().read(5)).toBe(0);
@@ -141,7 +157,7 @@ describe("a bed", () => {
 
 /** Skill audio with its sheets decoded, noting every clip it plays. */
 async function skillAudio(champions: CharacterId[]) {
-  const played: (ClipCall & { faded?: number })[] = [];
+  const played: (ClipCall & { faded?: number; left?: number })[] = [];
   let on = true;
   const audio = new SkillAudio(
     {
@@ -150,7 +166,12 @@ async function skillAudio(champions: CharacterId[]) {
         const clip: (typeof played)[number] = { ...call };
         if (!on) return undefined;
         played.push(clip);
-        return { fade: (seconds) => (clip.faded = seconds) };
+        return {
+          fade: (seconds, to = 0) => {
+            clip.faded = seconds;
+            clip.left = to;
+          },
+        };
       },
     },
     async () => new ArrayBuffer(8),
@@ -280,16 +301,16 @@ describe("beds in a crowded fight", () => {
     };
     audio.observe(crowd, "me");
     expect(audio.beds.playing).toEqual(
-      ["me", "a", "b", "c"].map((id) => `${id}:hot-coals`),
+      ["me", "a", "b"].map((id) => `${id}:hot-coals`),
     );
     expect(audio.beds.playing).toHaveLength(MAX_BEDS);
     // The two farthest change places by a step: nobody's bed is chopped up.
     const moved = structuredClone(crowd);
-    [moved.zones[3].x, moved.zones[4].x] = [crowd.zones[4].x, crowd.zones[3].x];
+    [moved.zones[2].x, moved.zones[3].x] = [crowd.zones[3].x, crowd.zones[2].x];
     const sources = made.sources.length;
     audio.observe({ ...moved, time: crowd.time + 0.03 }, "me");
     expect(audio.beds.playing).toEqual(
-      ["me", "a", "b", "c"].map((id) => `${id}:hot-coals`),
+      ["me", "a", "b"].map((id) => `${id}:hot-coals`),
     );
     expect(made.sources).toHaveLength(sources);
     audio.quiet();
@@ -297,6 +318,105 @@ describe("beds in a crowded fight", () => {
     silence();
     audio.observe({ ...crowd, time: crowd.time + 0.1 }, "me");
     expect(audio.beds.playing).toEqual([]);
+  });
+});
+
+describe("room in a crowded fight", () => {
+  const foes = 5;
+  /** Everybody casts Hot Coals (or basics) on one tick, near you. */
+  async function together(ability: string) {
+    const { audio, played } = await skillAudio(["pyranda"]);
+    const base = snapshots("pyranda", 1)[0].s;
+    const ids = ["me", ...Array.from({ length: foes }, (_, i) => `foe${i}`)];
+    const [fighter] = base.players;
+    const crowd = (events: Snapshot["events"]): Snapshot => ({
+      ...base,
+      time: base.time + events.length,
+      players: ids.map((id) => ({ ...fighter, id })),
+      events,
+    });
+    audio.observe(crowd([]), "me");
+    const casts = ids.slice(1).map((owner, i) => ({
+      id: 900 + i,
+      kind: "cast" as const,
+      owner,
+      abilityId: ability,
+      x: fighter.x,
+      y: fighter.y,
+      time: base.time,
+    }));
+    audio.observe(crowd(casts as Snapshot["events"]), "me");
+    expect(played).toHaveLength(foes);
+    return played.map((c) => c.gain);
+  }
+  const down = (gains: number[]) => 20 * Math.log10(gains.at(-1)! / gains[0]);
+  const { basic, skills } = CHARACTERS.pyranda;
+  it("others' basics come in lower the more there are, down to a floor", async () => {
+    // (Its takes differ a little in level, which the gain evens out.)
+    expect(down(await together(basic.id))).toBeLessThan(-6);
+    expect(down(await together(basic.id))).toBeGreaterThan(-CROWD.most - 4);
+  });
+  it("others' skills give way half as much, their ultimates not at all", async () => {
+    expect(down(await together(skills[0].id))).toBeCloseTo(-4.5, 1);
+    expect(down(await together(skills[3].id))).toBeCloseTo(0, 5);
+  });
+  it("others' sounds are cut to their strike; yours and a warning are whole", async () => {
+    const tails: Record<string, string[]> = {};
+    for (const listener of ["me", "foe"]) {
+      const { audio, played } = await skillAudio(["voltkit"]);
+      for (const { s } of snapshots("voltkit", 3)) audio.observe(s, listener);
+      tails[listener] = parts(
+        played.filter((c) => c.tail),
+        "thunderstorm",
+      ) as string[];
+    }
+    expect(tails.me).toEqual([]);
+    expect(tails.foe).toContain("cast");
+    expect(tails.foe).not.toContain("windUp");
+  });
+  it("your ring drops as you use another skill, not with its own pulses", async () => {
+    const { audio, played } = await skillAudio(["pyranda"]);
+    audio.press("hot-coals", "me");
+    ctx.currentTime = 0.1;
+    audio.press("ember-lob", "me");
+    // Too soon: the strike itself is never touched.
+    expect(played[0].left).toBeUndefined();
+    ctx.currentTime = 0.5;
+    audio.press("hot-coals", "me");
+    expect(played[0].left).toBeUndefined();
+    audio.press("ember-lob", "me");
+    expect(played[0].left).toBe(OWN_RING.level);
+  });
+});
+
+describe("beds while you only watch", () => {
+  it("are lower for others, once you are down; yours keeps its level", async () => {
+    const base = snapshots("pyranda", 1)[5].s;
+    const [zone] = base.zones,
+      [fighter] = base.players;
+    const scene = (hp: number): Snapshot => ({
+      ...base,
+      players: ["me", "foe"].map((id) => ({
+        ...fighter,
+        id,
+        hp: id === "me" ? hp : 100,
+      })),
+      zones: ["me", "foe"].map((owner, i) => ({ ...zone, id: 100 + i, owner })),
+    });
+    /** Each bed's level, yours first (each bed makes three gains, its level first). */
+    const levels = async (hp: number, listener = "me") => {
+      made.gains = [];
+      const { audio } = await skillAudio(["pyranda"]);
+      audio.observe(scene(hp), listener);
+      return [made.gains[0].gain.value, made.gains[3].gain.value];
+    };
+    const [yours, theirs] = await levels(100);
+    const [downYours, downTheirs] = await levels(0);
+    expect(downYours).toBeCloseTo(yours, 6);
+    expect(downTheirs / theirs).toBeCloseTo(WATCHING_BEDS, 6);
+    // A spectator only watches too.
+    for (const level of await levels(100, "nobody"))
+      expect(level).toBeLessThan(theirs * 0.7);
   });
 });
 
