@@ -12,6 +12,7 @@ import { fxFor } from "../../apps/client/src/fx-engine";
 import {
   drawWindup,
   drawZone,
+  playBeam,
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
@@ -33,6 +34,8 @@ interface Drawn {
   white: { wide: number; alpha: number }[];
   /** How high each wall's face stands (solids.ts `wallPiece`). */
   walls: number[];
+  /** Straight lines drawn: a lane's edges. */
+  lines: { from: Pt; to: Pt }[];
 }
 /** Anything callable, chainable and readable: a stand-in for Phaser objects. */
 function deep(own: Record<string | symbol, unknown> = {}): any {
@@ -43,7 +46,7 @@ function deep(own: Record<string | symbol, unknown> = {}): any {
   });
 }
 function fakeScene() {
-  const drawn: Drawn = { edges: [], white: [], walls: [] };
+  const drawn: Drawn = { edges: [], white: [], walls: [], lines: [] };
   const graphics = () => {
     let fill = { color: 0, alpha: 0 },
       line = 0;
@@ -56,6 +59,11 @@ function fakeScene() {
             : (...a: number[]) => {
                 if (key === "fillStyle") fill = { color: a[0], alpha: a[1] };
                 if (key === "lineStyle") line = a[2];
+                if (key === "lineBetween" && line >= 0.5)
+                  drawn.lines.push({
+                    from: { x: a[0], y: a[1] },
+                    to: { x: a[2], y: a[3] },
+                  });
                 if (key === "strokeEllipse" && line >= 0.5)
                   for (const angle of ALL_ROUND)
                     drawn.edges.push({ r: a[2] / 2, angle });
@@ -205,6 +213,44 @@ describe.each(Object.entries(LOOKS))("with %s", (_look, settings) => {
     for (const spot of drawn.white)
       if (spot.alpha > 0.5) expect(spot.wide).toBeLessThanOrEqual(60);
   });
+
+  it("Skyline Lance shows both edges of its lane, all its length", () => {
+    const { scene, graphics, drawn } = fakeScene(),
+      move = CHARACTERS.halcyra.skills[ULT_SLOT],
+      { color } = CHARACTERS.halcyra,
+      /** How far off its middle a line runs the whole way to `long`. */
+      lanes = (long: number) =>
+        drawn.lines
+          .filter(({ from, to }) => to.x - from.x === long && from.y === to.y)
+          .map(({ from }) => from.y);
+    Object.assign(fxFor(scene), settings);
+    for (const k of [0.2, 1]) {
+      drawn.lines.length = 0;
+      drawWindup(graphics(), move, 100, AT.y, 0, 900, AT.y, color, k, 1000);
+      const seen = lanes(move.range);
+      expect(Math.max(...seen) - Math.min(...seen), `at ${k}`).toBe(
+        move.radius * 2,
+      );
+    }
+    drawn.lines.length = 0;
+    playBeam(scene, move, 100, AT.y, 900, AT.y, color, false);
+    const seen = lanes(800);
+    expect(Math.max(...seen) - Math.min(...seen)).toBe(move.radius * 2);
+  });
+
+  it.each([undefined, "Avalanche"])(
+    "Landslide shows its whole blast (%s)",
+    (name) => {
+      const plain = CHARACTERS.wombolder.skills[ULT_SLOT],
+        rite = RITES.find((r) => r.name === name),
+        move = rite ? kitAbility("wombolder", [rite.id], plain.id)! : plain,
+        { scene, drawn } = fakeScene();
+      Object.assign(fxFor(scene), settings);
+      if (rite) expect(move.explosion).toBeGreaterThan(plain.explosion!);
+      playImpact(scene, move, AT.x, AT.y, CHARACTERS.wombolder.color, false);
+      expect(shownAt(drawn, move.explosion!)).toBe(1);
+    },
+  );
 });
 
 it("Sunlink's ribbon is half see-through all through its middle, so a fighter under it can be seen", () => {
