@@ -58,6 +58,7 @@ export { drawSunlink } from "./skill-fx-light";
 export { drawPreview, previewShape } from "./skill-preview";
 export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";
 export { fxFor } from "./fx-engine";
+export { bodiesReady, drawBody, prepareBodies } from "./story/bodies/bodies";
 export {
   SpireCourtRig,
   hasSpireSummitArena,

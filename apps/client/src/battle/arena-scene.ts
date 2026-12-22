@@ -102,6 +102,7 @@ import {
   arenaClock,
   drawArenaLive,
   drawComboMark,
+  drawnAsChampion,
   fighterDepth,
   type LookedFighter,
   lookOf,
@@ -1144,6 +1145,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const pet of this.pets.values()) if (!pet.ready) return false;
     return true;
   }
+  /** A story's bodies that aren't champions have their art (story/bodies/). */
+  bodiesReady(s: Snapshot) {
+    return kit.bodiesReady(this, s);
+  }
   /**
    * How far this scene's load is, as text that changes whenever something
    * more is in (the loading screen's wait counts from the last change:
@@ -1160,6 +1165,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorPending.size,
       this.floorArena,
       pets,
+      this.bodiesReady(s),
     ].join(" ");
   }
   /** How many of this snapshot's fighters are ready, of how many. */
@@ -1172,6 +1178,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   /** Queue whichever of this snapshot's fighters are still missing. */
   private requestFighters(s: Snapshot) {
+    kit.prepareBodies(this, s);
     if (this.fightersReady(s)) return;
     // Layers rasterized ahead (fighter-prepaint.ts) are added at once.
     const looks = this.sceneLooks(s);
@@ -1192,8 +1199,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * carries on. A rig of the fighter it was before is removed.
    */
   readyRig(p: LookedFighter) {
-    // A raid boss's seat is drawn as the boss (its own art), never as a rig.
-    if (p.raidBoss) return undefined;
+    // A raid boss's seat, or a story's body, is drawn by its own art.
+    if (!drawnAsChampion(p)) return undefined;
     const old = this.rigs.get(p.id);
     // A rig keeps its look until a new one it is given has loaded
     // (FighterRig.wear); its art going blank removes it (runArtChecks).
@@ -1408,7 +1415,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.petsFor = next;
     const wanted = new Map<string, string>();
     for (const p of next.players)
-      if (p.pet && !p.raidBoss) wanted.set(p.id, p.pet.skin);
+      if (p.pet && drawnAsChampion(p)) wanted.set(p.id, p.pet.skin);
     for (const [id, pet] of this.pets)
       if (wanted.get(id) !== pet.skin.id) {
         pet.destroy();
@@ -2152,7 +2159,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             .filter(
               (p) =>
                 p.id !== me.id &&
-                !p.raidBoss &&
+                drawnAsChampion(p) &&
                 !p.out &&
                 teamOf(p) === myTeam &&
                 (p.hp > 0 || !!state!.raid!.downed[p.id]) &&
@@ -2659,6 +2666,22 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         y = pos.y,
         c = CHARACTERS[p.character];
       if (serverPlayer.raidBoss) continue;
+      if (serverPlayer.body) {
+        kit.drawBody({
+          fx: kit.fxFor(this),
+          state,
+          body: serverPlayer,
+          x,
+          y,
+          angle: p.angle,
+          time: interpolated ? remoteFrames.lastSampleTime : state.time,
+          clock: this.feelClock / 1000,
+          layerAt: this.layerAt,
+          ground: g,
+          reduced: reducedMotion,
+        });
+        continue;
+      }
       // A climb's Echoes fade out once it ends (not frozen over the results).
       const shown = echoShown(state, serverPlayer, sampledAt);
       // Ink Cloud: an enemy in stealth is not drawn at all, not its shadow,

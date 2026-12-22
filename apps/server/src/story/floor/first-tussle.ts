@@ -11,6 +11,7 @@
 import {
   RULES,
   ULT_SLOT,
+  blocked,
   move,
   normalize,
   type Fighter,
@@ -29,6 +30,17 @@ import type { FloorContext, FloorGame } from "./floor-game.js";
 
 /** Its coat's gold: the colour of its burst when it lands. */
 const FAWN_GOLD = 0xf6c453;
+/** What an input is left with while everything holds. */
+const FREE_OF_MOVES = {
+  dx: 0,
+  dy: 0,
+  basic: false,
+  dash: false,
+  jump: false,
+} as const;
+/** Its lunge (px/s): from where it aimed to where it touches you. */
+const LUNGE_SPEED =
+  (T.wobble.at - T.headbutt.touch) / (T.headbutt.contact - T.headbutt.lunge);
 
 export const firstTussle = (context: FloorContext): FloorGame =>
   new FirstTussle(context);
@@ -44,6 +56,8 @@ class FirstTussle implements FloorGame {
   private heading = Math.PI / 2;
   /** How far it was slid lately (px): never past `push.most`. */
   private slid = 0;
+  /** The side of you it comes to: 1 your right, -1 your left. */
+  private side = 1;
   /** This headbutt has passed its moment. */
   private spent = false;
   /** The room's time its headbutt landed. */
@@ -83,7 +97,13 @@ class FirstTussle implements FloorGame {
   allow(input: Input): Input {
     if (this.landedAt === undefined) return input;
     if (this.doing === "bonk" && this.answers(input)) this.answer();
-    return { ...input, dx: 0, dy: 0, basic: false, dash: false, jump: false };
+    return {
+      ...input,
+      ...FREE_OF_MOVES,
+      // Eye to eye, whatever you aimed at.
+      aimX: this.at.x,
+      aimY: this.at.y,
+    };
   }
   /** The eighth button, or a basic that is ready to go. */
   private answers(input: Input) {
@@ -154,7 +174,7 @@ class FirstTussle implements FloorGame {
           }
           break;
         case "bonk":
-          this.waitForAnswer(age);
+          this.waitForAnswer(dt, age);
           break;
         case "note":
           if (age >= T.note) this.c.finish(STORY_LINES.finaleDraw);
@@ -177,8 +197,7 @@ class FirstTussle implements FloorGame {
     const speed = this.sure()
       ? T.sure.speed
       : Math.min(T.trot.most, T.trot.speed + this.misses * T.trot.perMiss);
-    this.approach(dt, speed);
-    if (this.distance() <= T.wobble.at + 1) this.go("wobble");
+    if (this.approach(dt, speed)) this.go("wobble");
     else if (!this.sure() && age >= T.trot.tired) this.missed();
   }
 
@@ -186,10 +205,9 @@ class FirstTussle implements FloorGame {
   private headbutt(dt: number, age: number) {
     const { arena, player } = this.c;
     const sure = this.sure();
-    if (sure && !this.spent) {
-      this.face(player);
-      this.approach(dt, T.sure.speed);
-    }
+    if (sure && !this.spent) this.face(player);
+    if (!this.spent && age >= T.headbutt.lunge)
+      this.close(dt, sure ? T.sure.speed : LUNGE_SPEED);
     if (!this.spent && age >= T.headbutt.contact) {
       const inAir = player.jumpUntil > arena.time;
       if (this.reaches() && !inAir) return this.land();
@@ -221,14 +239,8 @@ class FirstTussle implements FloorGame {
       vx: 0,
       vy: 0,
       dashUntil: 0,
-      lastInput: {
-        ...player.lastInput,
-        dx: 0,
-        dy: 0,
-        basic: false,
-        dash: false,
-        jump: false,
-      },
+      angle: this.heading + Math.PI,
+      lastInput: { ...player.lastInput, ...FREE_OF_MOVES },
     });
     arena.event("hit", player, FAWN_GOLD, T.headbutt.damage);
     Object.assign(arena.events[arena.events.length - 1], {
@@ -239,7 +251,8 @@ class FirstTussle implements FloorGame {
   }
 
   /** It waits for you: nobody plays the note for you. */
-  private waitForAnswer(age: number) {
+  private waitForAnswer(dt: number, age: number) {
+    this.close(dt, T.sure.speed);
     // A bolt already on its way when the hit landed is an answer too.
     if (this.lateBolt) this.answered = true;
     if (!this.answered) {
@@ -265,14 +278,28 @@ class FirstTussle implements FloorGame {
     if (this.distance() > 1)
       this.heading = Math.atan2(to.y - this.at.y, to.x - this.at.x);
   }
-  /** Towards you at `speed`, no nearer than its wobble's distance. */
+  /** Towards its place beside you at `speed`; true once it is there. */
   private approach(dt: number, speed: number) {
     const { player } = this.c;
-    const left = this.distance() - T.wobble.at;
-    if (left <= 0) return;
-    const d = normalize(player.x - this.at.x, player.y - this.at.y);
-    const by = Math.min(speed * dt, left);
-    move(this.at, d.x * by, d.y * by);
+    // The nearer side, kept until it is well across, and never in the wall.
+    const across = (this.at.x - player.x) * this.side;
+    const goal = () => player.x + this.side * T.wobble.at;
+    if (across < -RULES.radius) this.side = -this.side;
+    if (blocked(goal(), player.y)) this.side = -this.side;
+    const dx = goal() - this.at.x,
+      dy = player.y - this.at.y,
+      left = Math.hypot(dx, dy),
+      by = Math.min(speed * dt, left);
+    if (left > 0.01) move(this.at, (dx / left) * by, (dy / left) * by);
+    return left - by < 1;
+  }
+  /** Straight at you, until the two of you touch. */
+  private close(dt: number, speed: number) {
+    const { player } = this.c;
+    const by = Math.min(speed * dt, this.distance() - T.headbutt.touch);
+    if (by <= 0) return;
+    const to = normalize(player.x - this.at.x, player.y - this.at.y);
+    move(this.at, to.x * by, to.y * by);
   }
   private sure() {
     return this.misses + 1 >= T.sure.from;

@@ -12,6 +12,7 @@ import type { Stage } from "./anatomy";
 import { readyAtlas } from "./atlas";
 import type { Expression } from "./face";
 import { drawnView, placeFawn, type Facing } from "./placement";
+import { mixPose } from "./pose-mix";
 import { fawnPose, type FawnMove } from "./poses";
 
 /** What to show this frame. */
@@ -27,6 +28,8 @@ export interface FawnLook {
   time: number;
   facing: Facing;
   expression?: Expression;
+  /** The move it comes from, `mix` of the way into this one (0–1). */
+  from?: { move: FawnMove; t: number; mix: number };
   /** Reduce motion (reduced-motion.ts `reducedMotion()`). */
   reduced?: boolean;
   /**
@@ -71,7 +74,11 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
   if (!atlas) return false;
   const rig = rigs.get(g) ?? createRig(g);
   const view = drawnView(o.facing);
-  const pose = fawnPose({ ...o, view });
+  const now = fawnPose({ ...o, view });
+  const pose =
+    o.from && o.from.mix < 1
+      ? mixPose(fawnPose({ ...o, ...o.from, view }), now, o.from.mix)
+      : now;
   const { pieces, anchors } = placeFawn(o.stage, o.facing, pose);
   const unit = ART_UNIT * (o.scale ?? 1);
   rig.frame = scene.game.loop.frame;

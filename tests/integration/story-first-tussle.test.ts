@@ -10,6 +10,7 @@ import {
   RULES,
   ULT_SLOT,
   blankInput,
+  blocked,
   type CharacterId,
   type Input,
 } from "../../packages/shared/src/index";
@@ -108,7 +109,25 @@ describe("First Tussle", () => {
       expect(r.arena.playTime, id).toBeCloseTo(stillPlayerSeconds(), 0);
       expect(r.me.hp, id).toBe(full - 1);
       expect(r.view().misses, id).toBe(0);
+      // Side by side, touching: the two of you are seen whole.
+      expect(Math.abs(r.fawn.x - r.me.x), id).toBeCloseTo(T.headbutt.touch, 0);
+      expect(r.fawn.y, id).toBeCloseTo(r.me.y, 0);
     }
+  });
+
+  it("reaches you wherever you can stand, walls and stairs included", () => {
+    for (let x = 60; x <= 1540; x += 40)
+      for (let y = 60; y <= 840; y += 40) {
+        const r = tussle();
+        r.tick();
+        if (blocked(x, y)) continue;
+        Object.assign(r.me, { x, y, vx: 0, vy: 0 });
+        r.until(landed(r), undefined, 45);
+        expect(r.view().misses, `${x},${y}`).toBeLessThan(T.sure.from);
+        // Looking at each other.
+        const to = Math.atan2(r.fawn.y - r.me.y, r.fawn.x - r.me.x);
+        expect(Math.cos(r.me.angle - to), `${x},${y}`).toBeGreaterThan(0.99);
+      }
   });
 
   it("waits for you: no timer sounds the note, one line asks", () => {

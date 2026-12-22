@@ -15,7 +15,7 @@ export const FIRST_TUSSLE = {
   /** Where it waits: the gap at the top of the Octave's ring. */
   start: { x: 800, y: 220 },
   /** How far below it you stand when the bell goes. */
-  apart: 360,
+  apart: 280,
   /** Its health; it never falls below 1. */
   health: 100,
   /** It looks at Halcyra, then at you (s). */
@@ -28,13 +28,26 @@ export const FIRST_TUSSLE = {
     /** A chase this long (s) without reaching you counts as a miss. */
     tired: 5,
   },
-  /** It stops this far from you, and aims for this long (px, s). */
+  /**
+   * It stops beside you, this far off, and aims for this long (px, s):
+   * from the side, so the two of you and the hit are seen whole.
+   */
   wobble: { at: 70, seconds: 0.6 },
   /**
-   * Its one move: how long it lasts, when it lands (s), how far in front
-   * of it (px, to your edge), and how wide (the cosine of half its arc).
+   * Its one move: how long it lasts, when it lunges and when it lands (s),
+   * where it touches you (px between you), how far in front of it that
+   * still counts (px, to your edge), and how wide (the cosine of half its
+   * arc).
    */
-  headbutt: { seconds: 0.7, contact: 0.45, reach: 60, arc: 0.5, damage: 1 },
+  headbutt: {
+    seconds: 0.7,
+    lunge: 0.28,
+    contact: 0.45,
+    touch: 44,
+    reach: 40,
+    arc: 0.5,
+    damage: 1,
+  },
   /** It missed: it runs on this far (px), then sits down, surprised (s). */
   miss: { past: 90, seconds: 0.8 },
   /** From this try on it can't miss: the room walks it in, at this speed (px/s). */
@@ -71,6 +84,7 @@ export interface TussleSnapshot {
 /** Seconds a player who stands still waits for its hit, from the bell. */
 export const stillPlayerSeconds = () =>
   FIRST_TUSSLE.hello +
-  (FIRST_TUSSLE.apart - FIRST_TUSSLE.wobble.at) / FIRST_TUSSLE.trot.speed +
+  Math.hypot(FIRST_TUSSLE.apart, FIRST_TUSSLE.wobble.at) /
+    FIRST_TUSSLE.trot.speed +
   FIRST_TUSSLE.wobble.seconds +
   FIRST_TUSSLE.headbutt.contact;
