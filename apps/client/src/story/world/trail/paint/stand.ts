@@ -5,7 +5,7 @@
  */
 import type { Lamp } from "../../../comic/scenery/paint/night";
 
-/** A place's lamps as its props are painted (gardens/night-land.ts). */
+/** A place's lamps as its props are painted (gardens/land.ts). */
 export interface Burner {
   /** Whether they burn in the picture being painted. */
   on: boolean;

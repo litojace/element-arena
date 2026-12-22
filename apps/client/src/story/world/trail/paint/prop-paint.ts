@@ -11,10 +11,12 @@ import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
+import { SHALLOWS_DRAW } from "./shallows/draw";
 import { VALE_DRAW } from "./vale/draw";
 
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...VALE_DRAW,
+  ...SHALLOWS_DRAW,
   ...GARDENS_DRAW,
 };
 

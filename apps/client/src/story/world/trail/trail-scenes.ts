@@ -11,8 +11,9 @@
  * data: only the trail's painting reads it.
  *
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
- * claude/story-design, "The region" and "Main quests"); chapter 3's are
- * Inkwell Gardens' (docs/story/chapter-3.md there).
+ * claude/story-design, "The region" and "Main quests"); chapter 2's are
+ * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
+ * Gardens' (docs/story/chapter-3.md).
  */
 
 /** A place a stop can sit in. */
@@ -37,6 +38,24 @@ export type TrailSceneId =
   | "coliseum"
   /** Open grass, for a stop with no place of its own. */
   | "meadow"
+  /** Driftdock: houses on stilts where the ladder comes down. */
+  | "driftdock"
+  /** The lily pans under the boardwalk (Tidefin). */
+  | "lilyPans"
+  /** The Flats at low tide, pearls left out on them. */
+  | "pearlFlats"
+  /** The Pearl Bakery, a rowboat on its roof. */
+  | "bakery"
+  /** The current at the turn of the tide. */
+  | "current"
+  /** The Wreck, and Glacelle's slide frozen beside it. */
+  | "wreck"
+  /** The Reed Marsh (Mossloth, asleep). */
+  | "marsh"
+  /** The frozen pool, the causeway's first ruins. */
+  | "frostPool"
+  /** The Keeper's lair: Tidelotl's idol on its steps, at the Lagoon. */
+  | "idolSteps"
   /** The jetty Tidefin's boat lands at. */
   | "jetty"
   /** The first roofs over the quay (Duskveil). */
@@ -68,6 +87,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c1-t6": "canyon",
   "c1-t7": "gate",
   "c1-t8": "coliseum",
+  "ch2.opening": "driftdock",
+  "c2-t1": "lilyPans",
+  "c2-t2": "pearlFlats",
+  "c2-s2": "bakery",
+  "c2-t3": "current",
+  "c2-t4": "wreck",
+  "c2-s1": "marsh",
+  "c2-t5": "frostPool",
+  "c2-t8": "idolSteps",
   "ch3.opening": "jetty",
   "c3-t1": "quayRoofs",
   "c3-t2": "maze",
