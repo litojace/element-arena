@@ -54,8 +54,9 @@ star. Raw output: branch `claude/story-chapter-3-balance`. Run one again with
 | T7             | 40–49%    | 43–64%      | 100%            | under 50 s                    | 10–24%         |
 | S1             | 58%       | 69%         | 100%            | unchanged                     | 10%            |
 | S2             | 78%       | 86%         | 100%            | unchanged                     | 11%            |
-| T8, the Keeper | 99%       | 99%         | 100%            | unchanged                     | 21%            |
+| T8, the Keeper | 100%      | 99%         | 100%            | unchanged                     | 15%            |
 
+T8 is measured without a raid trait, as a first clear plays it (22 Dec).
 T7 moves the most from run to run. If real players get stuck, ease it first.
 
 The Encores aim at 55–70% for the human-like bot: T1 66, T2 64, T4 57, T5 54,
