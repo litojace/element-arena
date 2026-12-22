@@ -322,7 +322,15 @@ export async function checkEveryPage(
     await showWholePage(page);
     const id = await page.locator(".story-comic").getAttribute("data-page");
     pages.push(id!);
-    expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
+    // Bubbles are placed for the figures at rest, and the newest panel's may
+    // still be hopping (Wombolder out of the ground, on a desktop: 35 px): a
+    // fault counts when it is still there once their motion has played out.
+    await expect
+      .poll(() => pageProblems(page, size), {
+        message: `${name} ${id}`,
+        timeout: 10_000,
+      })
+      .toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
     const replies = page.locator(
