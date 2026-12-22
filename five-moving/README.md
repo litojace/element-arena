@@ -11,6 +11,9 @@ Every opponent is Cindrake unless a row says otherwise.
   Shadopus and Duskveil's Eclipse skin, as on an 844×390 phone, next to 3x.
 - `nap-time-18.png`: the same moment on all 18 champions.
 - `nap-time-widest.png`: the same moment on the eight widest skins, stage III.
+- `tiles-phone-and-desktop.png`, `tiles-large.png`: the Wardrobe's tiles (667x375
+  Vietnamese, 1440x900 English), at 3x.
+- `moon-before-after.png`: the moons' shading, approved clip against now, in a fight.
 - `clips/`: each finish by itself with its sound.
 - `frames/<finish>.png`: 0.2 s apart; rows are Cindrake, Shadopus, Eclipse.
 - `frames/copycat-splat-every-frame.png`: every frame from 0.2 to 0.9 s, 4x.

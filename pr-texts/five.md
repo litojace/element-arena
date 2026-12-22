@@ -14,8 +14,9 @@ The finishes of chapters 3 to 7, on the slot from the PR before this one. The ow
 | Lights Out | Lumiwick | A paper lantern blows them out like a candle |
 | Bad Hair Day | Storm Twins | A spark, and every hair stands on end |
 
-- **A finish can now hold the fallen fighter:** it stays solid, sits or closes its eyes until the show fades with it. The two finishes before these don't use it and look as they did.
+- **A finish can now hold the fallen fighter:** it stays solid, sits or closes its eyes until the show fades with it. The two finishes before these don't use it and look as they did; only their tiles' framing changed.
 - **Sized from each fighter's measured drawing.** Nap Time's moon hangs clear of all 18 champions and of the eight widest skins filmed; the widest reaches 50 units, and the moon's limit starts at 61.
+- **Since the approval,** one small repair: a moon's shading no longer spills into its hollow, which showed as specks on dark. In a fight it looks the same (`moon-before-after.png`).
 - **Sounds:** recordings with their licenses in `sounds/CREDITS.md`.
 
 **A music fix, as its own commit:** at launch, a duel's song could push out a raid's or the Spire's song already asked for, which the loading screen would then load again. Found by a unit test, not in play. Its test fails without the fix.
@@ -31,8 +32,9 @@ When the bosses' new look is approved, three small drawings that live in the fin
 ## Design check
 
 - **Colours and buttons (rules 2 and 3):** no new button and no new colour in the interface; five more tiles in the Wardrobe's row.
+- **Tiles:** each picture whole, over a small cloth doll standing in for a fighter; the Wardrobe gives finishes the whole picture box, the first two included.
 - **Ink boxes:** none added.
-- **Six languages:** names and lines in all six.
+- **Six languages:** names and lines in all six; tiles looked at in Vietnamese and Spanish at 667×375 and in English at 1440×900.
 - **Looked at:** each finish frame by frame over Cindrake, Shadopus and Duskveil's Eclipse skin, at the court's edge, against a wall, in four-player, on Low and with Reduce motion; Nap Time on all 18 champions; every frame of the copycats' paws at 4x.
 - **README:** no change, since players can't see them yet.
 
