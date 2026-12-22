@@ -64,14 +64,6 @@ export function sceneLooks(s: Snapshot): FighterLook[] {
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
 }
-/** The same for a blow, by who dealt it: a hit names them as its source. */
-export function hitSkillColor(
-  hit: Pick<Snapshot["events"][number], "source" | "owner">,
-  fighters: readonly Fighter[] = [],
-) {
-  const by = fighters.find((p) => p.id === (hit.source ?? hit.owner));
-  return by && skillColorOf(by);
-}
 /** Floors are baked at 2x on dense screens so they stay sharp when zoomed. */
 /**
  * Depth for things standing on the court: a narrow band around the rigs'
