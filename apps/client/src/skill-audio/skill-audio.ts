@@ -1,6 +1,7 @@
 import {
   CHARACTERS,
   type CharacterId,
+  type Fighter,
   type GameEvent,
   type Snapshot,
 } from "@arena/shared";
@@ -8,6 +9,7 @@ import type { Lane } from "../game-audio/mix-bus";
 import { heardAt, OTHERS_VOLUME, type SoundPriority } from "../battle-sounds";
 import { BedVoices, type BedWanted } from "./bed-voices";
 import { ClipPicker, gainFor } from "./clip-picker";
+import { isHidden } from "./held";
 import type { Clip, SkillKit, SoundPart } from "./kit";
 import { CHAMPION_SOUNDS } from "./kits";
 import { Crowd, OTHERS_TAIL, OwnRings, type Weight } from "./make-room";
@@ -114,6 +116,8 @@ export class SkillAudio {
   /** Wind-ups under way, by who is winding up. */
   private windUps = new Map<string, ClipVoice>();
   private picker = new ClipPicker();
+  /** Your chain under way (Mochi Pound), as the last snapshot had it. */
+  private chain?: Fighter["pound"];
   private crowd = new Crowd();
   private rings = new OwnRings();
 
@@ -142,18 +146,26 @@ export class SkillAudio {
     );
   }
   /** Your own press: its cast, or its wind-up. False: no recording here. */
-  press(ability: string, me: string) {
+  press(ability: string, me: string, does: "cast" | "windUp") {
     if (!this.plays(ability)) return false;
     const kit = kitOf(ability)!;
-    const name = kit.windUp ? "windUp" : "cast";
+    // (An upgrade can take a skill's wind-up away: Harvest Moon.)
+    const name = does === "windUp" && kit.windUp ? "windUp" : "cast";
     const voice = this.play(kit[name]!, name, ability, me, {
       volume: 1,
       pan: 0,
       priority: 2,
-      nth: 0,
+      nth: this.strikeOf(ability),
     });
     this.presses.set(pressKey(name, ability), { at: this.now(), voice });
     return true;
+  }
+  /** Which strike of its chain your press of this ability is (0 first). */
+  private strikeOf(ability: string) {
+    const skills = CHARACTERS[HOME.get(ability)!].skills;
+    return this.chain && skills[this.chain.skill]?.id === ability
+      ? this.chain.step
+      : 0;
   }
   /**
    * The server never took your press of this ability: its sound ends early.
@@ -171,8 +183,13 @@ export class SkillAudio {
     const { cues, beds, brokenOff } = this.tracker.observe(next);
     for (const owner of brokenOff) this.windUps.get(owner)?.fade(BREAK_FADE);
     const listener = next.players.find((p) => p.id === me);
+    this.chain = listener?.pound;
     const ear = { x: listener?.x, y: listener?.y };
-    for (const cue of cues) this.cue(cue, me, ear);
+    // Winding up doesn't show a hidden fighter yet (the cast does).
+    const hidden = new Set(next.players.filter(isHidden).map((p) => p.id));
+    for (const cue of cues)
+      if (cue.part !== "windUp" || cue.owner === me || !hidden.has(cue.owner))
+        this.cue(cue, me, ear);
     const watching = !listener || listener.hp <= 0 || !!listener.out;
     this.hold(beds, next.time, me, ear, watching ? WATCHING_BEDS : 1);
   }
@@ -184,6 +201,7 @@ export class SkillAudio {
     this.windUps.clear();
     this.crowd.clear();
     this.rings.clear();
+    this.chain = undefined;
   }
 
   private now() {
@@ -212,7 +230,7 @@ export class SkillAudio {
       cue.part === "windUp" || cue.part === "cast" || cue.part === "end"
         ? kit[cue.part]
         : kit.shots?.[cue.part];
-    if (!part) return;
+    if (!part || (part.yoursOnly && !mine)) return;
     const { pan, near } = heardAt(cue, ear);
     const voice = this.play(part, cue.part, cue.ability, cue.owner, {
       volume: mine ? 1 : OTHERS_VOLUME * near,
@@ -261,7 +279,7 @@ export class SkillAudio {
     const buffer = champion && this.sheets.ready(champion);
     if (!champion || !buffer) return undefined;
     const clips: Readonly<Record<string, Clip>> =
-      CHAMPION_SOUNDS[champion]!.sheet.clips;
+      CHAMPION_SOUNDS[champion].sheet.clips;
     return { buffer, clips };
   }
   private hold(
@@ -277,9 +295,11 @@ export class SkillAudio {
     const playing = this.beds.playing;
     const heard = beds
       .filter((bed) => this.plays(bed.ability))
-      .map((bed) => ({
+      .map((bed) => ({ bed, mine: bed.owner === me }))
+      .filter((h) => h.mine || !kitOf(h.bed.ability)!.bed!.yoursOnly)
+      .map(({ bed, mine }) => ({
         bed,
-        mine: bed.owner === me,
+        mine,
         playing: playing.includes(bed.key),
         ...heardAt(bed, ear),
       }))

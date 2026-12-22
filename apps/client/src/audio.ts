@@ -804,14 +804,15 @@ export class AudioManager {
   }
   /** Your own cast, on the key press. */
   cast(abilityId: string, me: string) {
-    if (!this.skills.press(abilityId, me)) this.sfx(ownCastCall(abilityId, me));
+    if (!this.skills.press(abilityId, me, "cast"))
+      this.sfx(ownCastCall(abilityId, me));
   }
   /**
    * Your own skill that winds up, on the key press. (Synthesized, it is
    * heard when the wind-up ends: battle-sounds.ts.)
    */
   windUp(abilityId: string, me: string) {
-    this.skills.press(abilityId, me);
+    this.skills.press(abilityId, me, "windUp");
   }
   /** The server refused this predicted press (cast-prediction.ts). */
   refused(action: CastAction, character: CharacterId) {

@@ -64,13 +64,15 @@ export interface SkillRun {
 const round = (s: number) => Math.round(s * 100) / 100;
 
 /** How far in front the enemy stands in the "hits" scene (px). */
-function gapFor(a: Ability) {
+export function gapFor(a: Ability) {
   if (["melee", "clamp", "throw", "pound"].includes(a.kind)) return 100;
   if (a.kind === "cone" || a.kind === "taunt") return 150;
   // Live Wire yanks an enemy past `yank.at` back at once: stand inside it.
   if (a.tether?.yank) return a.tether.yank.at - 50;
   if (a.screen) return a.screen.distance;
   if (a.kind === "nova" || a.kind === "gaze" || a.follow) return 100;
+  // A walking mountain hurts whoever it touches.
+  if (a.giant) return 70;
   if (["cage", "cyclone", "buff", "rest"].includes(a.kind)) return 110;
   return 300;
 }
@@ -138,6 +140,8 @@ export function runSkill(
   const spans = new Map<string, Span>();
   const seen = new Set(arena.events.map((e) => e.id));
   const zoneTick = new Map<number, number>();
+  /** Zones that have struck. */
+  const strikes = new Set<number>();
   const stage = new Map<number, number>();
   // (A combo mark only primes the next skill: it is no part of this one.)
   const had = new Set<string>(["mark", "stun"]);
@@ -199,8 +203,10 @@ export function runSkill(
       const caller = z.ability.kind === "storm";
       note(`zone${z.id}`, caller ? "storm" : "zone");
       const before = zoneTick.get(z.id);
-      if (before !== undefined && z.nextTick > before + 1e-6 && !caller)
+      if (before !== undefined && z.nextTick > before + 1e-6 && !caller) {
         ticks.push({ at: now(), what: "pulse" });
+        strikes.add(z.id);
+      }
       zoneTick.set(z.id, z.nextTick);
       if (z.ability.seed) {
         const grown = seedStage(z, arena.time);
@@ -208,6 +214,14 @@ export function runSkill(
           ticks.push({ at: now(), what: "grows" });
         stage.set(z.id, grown);
       }
+    }
+    for (const [id, nextTick] of zoneTick) {
+      if (arena.zones.some((z) => z.id === id)) continue;
+      zoneTick.delete(id);
+      // One that strikes again and again can on the step that ends it
+      // (Aftershock's sixth shock).
+      if (strikes.has(id) && nextTick <= arena.time + 1e-6)
+        ticks.push({ at: now(), what: "pulse" });
     }
     for (const pr of arena.projectiles)
       if (mine(pr.ability.id)) note(`shot${pr.id}`, "shot");

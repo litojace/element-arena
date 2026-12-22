@@ -7,7 +7,8 @@
  *
  * `skills` in the dump says where each one starts and ends (s), for the
  * captions and cuts (kit-clip.ts). The rival does what each skill needs to be
- * heard whole: steps on the seed once it has grown, shoots into the curtain.
+ * heard whole: stands in reach, steps on the seed once it has grown, shoots
+ * into the curtain or at a guard, runs until the wire snaps back.
  */
 import { writeFileSync } from "node:fs";
 import {
@@ -21,12 +22,18 @@ import {
   type Fighter,
 } from "../../packages/shared/src/index";
 import { Arena } from "../../apps/server/src/simulation";
+import { gapFor } from "./skill-timing";
 
 const DT = 1 / RULES.tick;
 /** Seconds before a skill is pressed, and after it is over. */
 const BEFORE = 0.4,
   AFTER = 0.9;
 const LONGEST = 9;
+/** What a skill leaves on its caster while it lasts. */
+const HOLDS = new Set<Fighter["statuses"][number]["kind"]>([
+  ...(["brace", "stealth", "counter", "shield"] as const),
+  ...(["empower", "shell", "giant"] as const),
+]);
 /**
  * The court, and where the player and the rival stand on it (px): a lane
  * between its walls, so every skill flies its whole way.
@@ -39,6 +46,8 @@ export interface FilmedSkill {
   id: string;
   name: string;
   from: number;
+  /** When it is pressed. */
+  pressed: number;
   to: number;
 }
 interface RivalMove {
@@ -47,19 +56,41 @@ interface RivalMove {
   walkTo?: { x: number; y: number };
   shoots?: boolean;
 }
-/** What the rival does during a skill, by the skill's own data. */
-function rivalMoves(a: Ability): {
+/** Seconds between a chain's strikes (Mochi Pound), as a player presses. */
+const CHAIN = 0.5;
+/** What the two do during a skill, by the skill's own data. */
+function movesFor(a: Ability): {
   stands?: { x: number; y: number };
   moves: RivalMove[];
+  /** Where the caster walks to once it has cast. */
+  casterTo?: { x: number; y: number };
+  /** Where the caster walks from, and for how long (s), before it presses. */
+  casterFrom?: { x: number; y: number; for: number };
 } {
   if (a.seed)
     return {
       stands: { x: THERE.x + 160, y: THERE.y },
       moves: [{ at: 3.5, walkTo: THERE }],
     };
-  if (a.screen)
+  // Shots for a curtain to burn, or a guard, wings and a shell to take.
+  if (a.screen || ["counter", "barrier", "rest"].includes(a.kind))
     return { moves: [0.5, 1.1, 1.7].map((at) => ({ at, shoots: true })) };
-  return { moves: [] };
+  if (a.rewind)
+    return {
+      moves: [],
+      casterFrom: { x: HERE.x, y: HERE.y + 240, for: a.rewind.seconds + 0.1 },
+    };
+  // In reach, and in time out of it: the wire snaps back.
+  const stands = { x: HERE.x + Math.min(300, gapFor(a)), y: HERE.y };
+  if (a.tether?.yank)
+    return { stands, moves: [{ at: 1.6, walkTo: { x: 760, y: HERE.y } }] };
+  // Off its own double, so both are seen.
+  if (a.kind === "clone")
+    return { stands, moves: [], casterTo: { x: HERE.x - 90, y: HERE.y + 90 } };
+  // Into the rival: the mountain walks over them, the tunnel comes up there.
+  if (a.giant || a.kind === "tunnel")
+    return { stands, moves: [], casterTo: { x: THERE.x + 60, y: THERE.y } };
+  return { stands, moves: [] };
 }
 
 const [champion, out] = process.argv.slice(2) as [CharacterId, string];
@@ -87,6 +118,13 @@ const put = (p: Fighter, at: { x: number; y: number }) => {
   p.y = at.y;
   p.vx = p.vy = 0;
 };
+/** One tick at a walk, so it is seen stepping there. */
+const stepTo = (p: Fighter, to: { x: number; y: number }) => {
+  const far = Math.hypot(to.x - p.x, to.y - p.y),
+    step = Math.min(1, 9 / (far || 1));
+  p.x += (to.x - p.x) * step;
+  p.y += (to.y - p.y) * step;
+};
 const press = (
   p: Fighter,
   at: { x: number; y: number },
@@ -109,42 +147,57 @@ function tick(mine?: "basic" | number, rivalShoots = false) {
   arena.tick(DT);
   snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
 }
-const wait = (s: number) => {
-  for (let i = 0; i < Math.round(s * RULES.tick); i++) tick();
+const wait = (s: number, first?: () => void) => {
+  for (let i = 0; i < Math.round(s * RULES.tick); i++) {
+    first?.();
+    tick();
+  }
 };
 const underWay = () =>
   arena.zones.length > 0 ||
   arena.projectiles.length > 0 ||
-  !!me.charge ||
-  me.jumpUntil > arena.time;
+  !!(me.charge || me.channel || me.tether || me.clone || me.grab) ||
+  !!(me.burrow || me.cyclone) ||
+  me.statuses.some((s) => HOLDS.has(s.kind)) ||
+  rival.statuses.some((s) => s.kind === "clamp") ||
+  Math.max(me.jumpUntil, me.dashUntil) > arena.time;
 
 for (const slot of ["basic", 0, 1, 2, ULT_SLOT] as const) {
   const ability = slot === "basic" ? kit.basic : kit.skills[slot];
-  const { stands = THERE, moves } = rivalMoves(ability);
-  put(me, HERE);
+  const { stands = THERE, moves, casterTo, casterFrom } = movesFor(ability);
+  put(me, casterFrom ?? HERE);
   put(rival, stands);
   me.statuses = [];
   rival.statuses = [];
   if (slot === ULT_SLOT) me.ult = RULES.ultMax;
   const from = seconds();
-  wait(BEFORE);
+  wait(casterFrom?.for ?? BEFORE, () => casterFrom && stepTo(me, HERE));
   const pressed = seconds();
   tick(slot);
   let walk: { x: number; y: number } | undefined;
   const left = [...moves];
+  let strikes = (ability.strikes?.length ?? 1) - 1;
   while (seconds() - pressed < LONGEST) {
     const due =
       left[0] && seconds() - pressed >= left[0].at ? left.shift() : undefined;
     walk = due?.walkTo ?? walk;
-    // At a walk, so it is seen stepping on the seed.
-    if (walk)
-      rival.x +=
-        Math.sign(walk.x - rival.x) * Math.min(9, Math.abs(walk.x - rival.x));
-    tick(undefined, due?.shoots);
-    if (!left.length && !underWay()) break;
+    if (walk) stepTo(rival, walk);
+    if (casterTo) stepTo(me, casterTo);
+    const again =
+      strikes > 0 &&
+      seconds() - pressed >= CHAIN * (ability.strikes!.length - strikes);
+    if (again) strikes--;
+    tick(again ? slot : undefined, due?.shoots);
+    if (!left.length && !strikes && !underWay()) break;
   }
   wait(AFTER);
-  skills.push({ id: ability.id, name: ability.name, from, to: seconds() });
+  skills.push({
+    id: ability.id,
+    name: ability.name,
+    from,
+    pressed,
+    to: seconds(),
+  });
 }
 writeFileSync(
   out,

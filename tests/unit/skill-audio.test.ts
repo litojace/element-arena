@@ -207,7 +207,7 @@ describe("your own cast", () => {
     const { audio, played } = await skillAudio(["pyranda"]);
     const cast = snapshots("pyranda", 1);
     audio.observe(cast[0].s, "me");
-    expect(audio.press("hot-coals", "me")).toBe(true);
+    expect(audio.press("hot-coals", "me", "cast")).toBe(true);
     // The server's word comes 150 ms later.
     ctx.currentTime = 0.15;
     for (const { s } of cast.slice(1)) audio.observe(s, "me");
@@ -222,7 +222,7 @@ describe("your own cast", () => {
     const { audio, played } = await skillAudio(["voltkit"]);
     const cast = snapshots("voltkit", 3);
     audio.observe(cast[0].s, "me");
-    audio.press("thunderstorm", "me");
+    audio.press("thunderstorm", "me", "windUp");
     for (const { s, at } of cast.slice(1)) {
       ctx.currentTime = 0.1 + at;
       audio.observe(s, "me");
@@ -236,6 +236,29 @@ describe("your own cast", () => {
       "tick",
       "end",
     ]);
+  });
+  it("is the cast itself where an upgrade takes the wind-up away", async () => {
+    // Harvest Moon lands at once, and so does Solar Pillar.
+    for (const [champion, press, ability] of [
+      ["astrabun", 3, "full-moon"],
+      ["cindrake", 2, "sunfire-pillar"],
+    ] as const) {
+      const { audio, played } = await skillAudio([champion]);
+      const instant = snapshots(champion, press).map(({ s }) => ({
+        ...s,
+        players: s.players.map((p) => ({ ...p, charge: undefined })),
+      }));
+      audio.observe(instant[0], "me");
+      audio.press(ability, "me", "cast");
+      expect(parts(played, ability), ability).toEqual(["cast"]);
+      for (const s of instant.slice(1)) audio.observe(s, "me");
+      const heard = parts(played, ability);
+      expect(heard.filter((p) => p === "cast")).toHaveLength(1);
+      expect(heard).not.toContain("windUp");
+      audio.press(ability, "me", "cast");
+      audio.refused(ability);
+      expect(played.at(-1)!.faded, `${ability} refused`).toBeGreaterThan(0);
+    }
   });
   it("sounds without a press (not predicted), and to others, quieter", async () => {
     const loudest: Record<string, number> = {};
@@ -274,8 +297,8 @@ describe("your own cast", () => {
     const { audio, played } = await skillAudio(["voltkit"]);
     const before = snapshots("voltkit", 1)[0].s;
     audio.observe(before, "me");
-    audio.press("lightning-rod", "me");
-    audio.press("spark-dart", "me");
+    audio.press("lightning-rod", "me", "cast");
+    audio.press("spark-dart", "me", "cast");
     audio.refused("lightning-rod");
     audio.observe({ ...before, time: before.time + 1 }, "me");
     expect(audio.beds.playing).toEqual([]);
@@ -283,18 +306,79 @@ describe("your own cast", () => {
     // Only that one's.
     expect(played[1].faded).toBeUndefined();
   });
+  it("a chain's strikes each have their own sound, on the press", async () => {
+    const { audio, played } = await skillAudio(["astrabun"]);
+    const { clips } = CHAMPION_SOUNDS.astrabun.sheet;
+    const chain = snapshots("astrabun", 1);
+    let strikes = 0;
+    for (const { s, at } of chain) {
+      ctx.currentTime = at;
+      // Each press is heard 50 ms before the server's word for it.
+      if (strikes < 3 && at >= strikes * 0.4 - 0.05) {
+        audio.press("mochi-pound", "me", "cast");
+        strikes++;
+      }
+      audio.observe(s, "me");
+    }
+    expect(played.map((c) => c.span!.at)).toEqual(
+      ["pound-1", "pound-2", "pound-3"].map(
+        (clip) => clips[clip as keyof typeof clips].at,
+      ),
+    );
+  });
   it("without its recording leaves the cast to the synthesized one", async () => {
     const { audio } = await skillAudio(["voltkit"]);
-    expect(audio.press("hot-coals", "me")).toBe(false);
-    expect(audio.press("tide-needle", "me")).toBe(false);
+    expect(audio.press("hot-coals", "me", "cast")).toBe(false);
+    expect(audio.press("tide-needle", "me", "cast")).toBe(false);
+  });
+});
+
+describe("a hidden fighter", () => {
+  const cloud = () => snapshots("shadopus", 2);
+  it("hears its own ink; nobody else hears more than the cast", async () => {
+    const heard: Record<string, unknown[]> = {};
+    for (const listener of ["me", "foe", "ally"]) {
+      const { audio, played } = await skillAudio(["shadopus"]);
+      let beds = 0;
+      for (const { s } of cloud()) {
+        audio.observe(s, listener);
+        beds = Math.max(beds, audio.beds.playing.length);
+      }
+      heard[listener] = [parts(played, "ink-cloud"), beds];
+    }
+    expect(heard).toEqual({
+      me: [["cast", "end"], 1],
+      foe: [["cast"], 0],
+      ally: [["cast"], 0],
+    });
+  });
+  it("winds up in silence for its foes until the cast shows it", async () => {
+    const stealth = { kind: "stealth" as const, until: 1e9, nextTick: 1e9 };
+    for (const [listener, first] of [
+      ["me", "windUp"],
+      ["foe", "cast"],
+    ]) {
+      const { audio, played } = await skillAudio(["shadopus"]);
+      for (const { s } of snapshots("shadopus", 3))
+        audio.observe(
+          {
+            ...s,
+            players: s.players.map((p) =>
+              p.id === "me" && p.charge ? { ...p, statuses: [stealth] } : p,
+            ),
+          },
+          listener,
+        );
+      expect(parts(played, "kraken-grasp")[0]).toBe(first);
+    }
   });
 });
 
 describe("a skill's level", () => {
   it("is its kit's once a centred stereo panner has taken its 3 dB", async () => {
     const { audio, played } = await skillAudio(["voltkit"]);
-    audio.press("static-lance", "me");
-    const { sheet, skills } = CHAMPION_SOUNDS.voltkit!;
+    audio.press("static-lance", "me", "cast");
+    const { sheet, skills } = CHAMPION_SOUNDS.voltkit;
     const out = played[0].gain * Math.SQRT1_2;
     expect(20 * Math.log10(out) + sheet.clips.lance.db).toBeCloseTo(
       skills["static-lance"].cast.db,
@@ -398,15 +482,15 @@ describe("room in a crowded fight", () => {
   });
   it("your ring drops as you use another skill, not with its own pulses", async () => {
     const { audio, played } = await skillAudio(["pyranda"]);
-    audio.press("hot-coals", "me");
+    audio.press("hot-coals", "me", "cast");
     ctx.currentTime = 0.1;
-    audio.press("ember-lob", "me");
+    audio.press("ember-lob", "me", "cast");
     // Too soon: the strike itself is never touched.
     expect(played[0].left).toBeUndefined();
     ctx.currentTime = 0.5;
-    audio.press("hot-coals", "me");
+    audio.press("hot-coals", "me", "cast");
     expect(played[0].left).toBeUndefined();
-    audio.press("ember-lob", "me");
+    audio.press("ember-lob", "me", "cast");
     expect(played[0].left).toBe(OWN_RING.level);
   });
 });
@@ -447,7 +531,9 @@ describe("the sheets in memory", () => {
     decodeAudioData: (_: ArrayBuffer, done: (b: AudioBuffer) => void) =>
       done(buffer(10)),
   } as unknown as BaseAudioContext;
-  const soundsOf = (c: CharacterId) => CHAMPION_SOUNDS[c];
+  /** (Terradon stands for a champion without recordings.) */
+  const soundsOf = (c: CharacterId) =>
+    c === "terradon" ? undefined : CHAMPION_SOUNDS[c];
 
   it("are the match's champions' only", async () => {
     const asked: string[] = [];
@@ -460,7 +546,7 @@ describe("the sheets in memory", () => {
     await vi.waitFor(() =>
       expect(sheets.settled(["voltkit", "pyranda", "terradon"])).toBe(true),
     );
-    // Terradon has no recorded sounds yet: nothing to ask for.
+    // Without recordings there is nothing to ask for.
     expect(asked).toHaveLength(2);
     expect(sheets.bytes).toBe(2 * 10 * 32000 * 4);
     sheets.want(context, ["pyranda", "mossloth"]);

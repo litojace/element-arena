@@ -16,6 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { followSeat, asSeat } from "../pvp-video/timeline";
+import { checkWire } from "./wire-check";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROUND = resolve(process.env.ROUND ?? "skill-sfx/kit.json");
@@ -36,6 +37,7 @@ test("the game's sound of a round", async ({ page }) => {
     if (m.type() !== "info" && m.type() !== "debug") console.log(m.text());
   });
   const dump = JSON.parse(readFileSync(ROUND, "utf8"));
+  checkWire(dump.snaps, ROUND);
   const seat = Number(process.env.PLAYER ?? followSeat(dump));
   const snaps = dump.snaps.map((s: object) => asSeat(s, seat));
   // The harness plays a silent stand-in for each song: here the real one.

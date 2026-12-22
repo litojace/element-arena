@@ -2,7 +2,8 @@
  * Writes docs/audio/skill-timing.md: what every skill really does over time
  * (skill-timing.ts runs each on the real simulation), next to what it sounds
  * like with the synthesized cast sounds (battle-sounds.ts), and where the
- * two disagree; under each, how it could sound (sound-ideas.ts).
+ * two disagree. The recorded sounds that follow it are in
+ * apps/client/src/skill-audio/kits/.
  *
  *   npx tsx scripts/skill-sfx/skill-timing-table.ts
  *
@@ -12,10 +13,9 @@
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHARACTERS, type CharacterId } from "../../packages/shared/src/index";
+import { CHARACTERS } from "../../packages/shared/src/index";
 import { eventSound } from "../../apps/client/src/battle-sounds";
 import { sfxLength } from "../../apps/client/src/sfx";
-import { RECORDING_PAGES, SOUND_IDEAS } from "./sound-ideas";
 import {
   CUT_AT,
   TRAP_AFTER,
@@ -221,22 +221,6 @@ function row(id: keyof typeof CHARACTERS, press: Press) {
   } |`;
 }
 
-/** What a skill's sound could be, for a champion not recorded yet. */
-function ideas(c: (typeof CHARACTERS)[CharacterId]) {
-  const own = SOUND_IDEAS[c.id];
-  if (!own) return `Recorded: \`apps/client/src/skill-audio/kits/${c.id}.ts\`.`;
-  return [
-    "| Skill | Sound idea | Recordings |",
-    "| --- | --- | --- |",
-    ...[c.basic, ...c.skills].map(({ id, name }) => {
-      const planned = own[id];
-      if (!planned)
-        throw new Error(`sound-ideas.ts: no idea for ${c.id}'s ${id}`);
-      return `| ${name} | ${planned.idea} | ${planned.from.join(", ")} |`;
-    }),
-  ].join("\n");
-}
-
 export function timingDoc() {
   const parts = Object.values(CHARACTERS).map((c) =>
     [
@@ -246,7 +230,7 @@ export function timingDoc() {
       "| --- | --- | --- | --- | --- | --- | --- | --- |",
       ...PRESSES.map((press) => row(c.id, press)),
       "",
-      ideas(c),
+      `Recorded: \`apps/client/src/skill-audio/kits/${c.id}.ts\`.`,
     ].join("\n"),
   );
   return `# What every skill does, and when
@@ -259,28 +243,13 @@ All times are seconds after the tick that acts on the press; the game runs 30 ti
 - **Fires**: each shot, landing, pulse or burst after the cast. Two runs, one with an enemy where the skill reaches and one with nobody near, tell what happens always and what only on an enemy.
 - **Lasts**: each piece of the skill's state, from when to when.
 - **Cut short**: what a knockout or a stun of the caster ${s(CUT_AT)} s after the press does to a skill that is still going.
-- **Sounds today (yours)**: what \`battle-sounds.ts\` plays for the caster, start to end. Everyone else hears the cast at 42% or less and none of the bursts. The hit sound on whoever is struck is left out: it is the same for every skill of an element.
+- **Sounds today (yours)**: what \`battle-sounds.ts\` plays for the caster, start to end, while a champion's recordings aren't there. Everyone else hears the cast at 42% or less and none of the bursts. The hit sound on whoever is struck is left out: it is the same for every skill of an element.
 
 **The round's end cuts everything**: \`endRound\` leaves the zones and shots in the snapshot, frozen, until the next round clears them, so a sound that follows them has to stop when the phase leaves "playing".
 
 **What sends no event.** A zone's landing or pulse (Chestnut Mortar's, every coal, a thunderbolt) sends an event only when it hits somebody. The client still knows: every snapshot (30 a second) carries each zone's \`nextTick\`, which moves on when the zone strikes, and its \`until\`. So do a wind-up (\`charge\`), a glide (\`jumpUntil\`), a breath (\`channel\`), a link (\`tether\`) and the statuses. Nothing needs adding to the server or \`packages/shared\`.
 
-**Sound ideas**: under each champion not recorded yet, what its parts could be (\`scripts/skill-sfx/sound-ideas.ts\`): a plan for the owner to weigh, nothing made or heard yet. The recordings are the pages at the end; what no page has is synthesized.
-
 ${parts.join("\n\n")}
-
-## The recordings the ideas would use
-
-OpenGameArt pages whose only licence is CC0 1.0, read on 22 Dec 2026.
-
-| Name | Page | Author |
-| --- | --- | --- |
-${Object.entries(RECORDING_PAGES)
-  .map(
-    ([name, { page, author }]) =>
-      `| ${name} | <https://opengameart.org/content/${page}> | ${author} |`,
-  )
-  .join("\n")}
 `;
 }
 

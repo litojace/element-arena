@@ -8,6 +8,7 @@ import type {
 } from "../../apps/client/src/skill-audio/skill-audio";
 import { roundOutcome } from "../../apps/client/src/battle/round-outcome";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
+import { isHeldBy } from "../../apps/client/src/skill-audio/held";
 import { RaidBossMotion } from "../../apps/client/src/raid-boss-motion";
 
 /**
@@ -177,16 +178,38 @@ async function until(ready: () => boolean, what: string) {
   throw new Error(`offline-game: ${what} not ready after 10 s`);
 }
 
-/** The snapshot with nobody else's fields or glides in it. */
+/** The snapshot with nothing in it that anybody else's bed holds on to. */
 const yoursAlone = (s: Snapshot): Snapshot => ({
   ...s,
   zones: s.zones.filter((z) => z.owner === "me"),
-  players: s.players.map((p) => (p.id === "me" ? p : { ...p, jumpUntil: 0 })),
+  projectiles: s.projectiles.filter((p) => p.owner === "me"),
+  players: s.players.map((p) => {
+    const statuses = p.statuses.filter(
+      (held) => held.kind !== "clamp" || held.by === "me",
+    );
+    if (p.id === "me") return { ...p, statuses };
+    const nothing = {
+      channel: undefined,
+      tether: undefined,
+      clone: undefined,
+      grab: undefined,
+    };
+    const still = { jumpUntil: 0, dashUntil: 0 };
+    return {
+      ...p,
+      ...nothing,
+      ...still,
+      burrow: undefined,
+      cyclone: undefined,
+      // (What only their skills give them: held.ts reads beds off these.)
+      statuses: statuses.filter((held) => !isHeldBy(held.kind)),
+    };
+  }),
 });
 
 /** The clip that starts here in its champion's sheet. */
 function clipAt(champion: CharacterId, at: number) {
-  const { clips } = CHAMPION_SOUNDS[champion]!.sheet;
+  const { clips } = CHAMPION_SOUNDS[champion].sheet;
   const found = Object.keys(clips).find((c) => clips[c].at === at);
   if (!found) throw new Error(`offline-game: no ${champion} clip at ${at} s`);
   return found;
