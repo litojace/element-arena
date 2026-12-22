@@ -1,0 +1,3 @@
+- PR body: hardest-hit table + tide + prison notes (LEAD 16:44Z: 1.5x stays, tide stays).
+- First film after the reset, on a phone: is it plain the WATER hurts (health drop as it happens), and which presses break the bubble?
+- Tell LEAD: playing bots were never KNOCKED OUT by the prison (I wrote "caught").
