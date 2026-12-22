@@ -739,23 +739,22 @@ function plazaIphone(c: Ctx) {
 function plazaIpad(c: Ctx) {
   const pink = token("mode-ffa");
   return [
-    headline(c, { ...PLAZA_HEADLINE, x: 0.03, y: 0.03, size: 8, rot: -3 }),
-    // Clear of the road where it crosses the seam (road.ts).
-    screen(c, { x: 0.255, y: 0.25, w: 0.62, tilt: 1.5, bare: true }),
+    headline(c, { ...PLAZA_HEADLINE, x: 0.03, y: 0.04, size: 8, rot: -3 }),
+    screen(c, { x: 0.33, y: 0.25, w: 0.62, tilt: 1.5, bare: true }),
     bubble(c, "meet @ the fountain", {
       x: 0.47,
       y: 0.08,
       rot: 3,
       tail: "right",
     }),
-    bubble(c, "gg!! rematch?", { x: 0.012, y: 0.37, rot: -4 }),
+    bubble(c, "gg!! rematch?", { x: 0.02, y: 0.33, rot: -4 }),
     bubble(c, "ur pet is so cute", {
       x: 0.55,
       y: 0.86,
       rot: 3,
       tail: "right",
     }),
-    token2(c, "heart", { x: 0.225, y: 0.3, s: 6, rot: -12, fill: pink }),
+    token2(c, "heart", { x: 0.31, y: 0.29, s: 6, rot: -12, fill: pink }),
     token2(c, "heart", { x: 0.92, y: 0.93, s: 6, rot: 14, fill: pink }),
     token2(c, "star", { x: 0.44, y: 0.93, s: 6, rot: 12, fill: GOLD }),
     // On the back of the floor, its shadow clear of the seam's medallion.
@@ -924,7 +923,7 @@ export const SHOTS: Shot[] = [
               );
             // On the iPad the back row stands just under the screen: a
             // small hop keeps the screen whole.
-            const act = { ...beat, air: beat.air && (c.ipad ? 1 : beat.air) };
+            const act = { ...beat, air: beat.air && (c.ipad ? 3 : beat.air) };
             // Each row stands in the gaps of the one in front.
             const x =
               left + (span * (k + nudge + 0.5 * (depth % 2) + 0.25)) / perRow;
@@ -944,9 +943,8 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.49 : 0.44;
       return [
         screen(c, {
-          // Clear of the road where it crosses the seam (road.ts).
-          x: c.ipad ? 0.38 : 0.485,
-          y: c.ipad ? 0.065 : 0.075,
+          x: c.ipad ? 0.45 : 0.505,
+          y: c.ipad ? 0.08 : 0.075,
           w,
           tilt: 2,
           bare: true,
@@ -1049,12 +1047,12 @@ export const SHOTS: Shot[] = [
         }),
         // Over the screen's top corners on the iPad, off its play.
         sticker(c, "Blue team", {
-          x: c.ipad ? 0.23 : 0.15,
+          x: c.ipad ? 0.2 : 0.15,
           y: c.ipad ? 0.26 : 0.24,
           rot: c.ipad ? -4 : -8,
         }),
         sticker(c, "Red team", {
-          x: c.ipad ? 0.77 : 0.85,
+          x: c.ipad ? 0.8 : 0.85,
           y: c.ipad ? 0.26 : 0.24,
           rot: c.ipad ? 4 : 8,
         }),
@@ -1161,7 +1159,7 @@ export const SHOTS: Shot[] = [
     scene: "spire",
     color: "mode-spire",
     compose: (c) => {
-      const tx = c.ipad ? 0.178 : 0.16;
+      const tx = c.ipad ? 0.17 : 0.16;
       const bottomW = (c.ipad ? 0.28 : 0.22) * c.width;
       const topW = bottomW * 0.42;
       // On the iPad the tower starts lower, so its medal clears the
@@ -1186,9 +1184,7 @@ export const SHOTS: Shot[] = [
         return `<polygon points="${cx - wAt(y0) / 2},${y0} ${cx + wAt(y0) / 2},${y0} ${cx + wAt(y1) / 2},${y1} ${cx - wAt(y1) / 2},${y1}" fill="${i % 2 ? token("mode-spire") : token("mode-spire-deep")}" stroke="${INK}" stroke-width="${0.5 * c.u}"/><text x="${cx}" y="${(y0 + y1) / 2 + (y0 - y1) * 0.22}" text-anchor="middle" font-family="Anton" font-size="${Math.max(2.6 * c.u, (y0 - y1) * 0.62)}" fill="${PAPER}" stroke="${INK}" stroke-width="${0.35 * c.u}" paint-order="stroke">${floors[i]}</text>`;
       };
       const w = c.ipad ? 0.55 : 0.55;
-      // (On the iPhone clear of the road at the seam; on the iPad the road
-      // runs over the screen's top corner there.)
-      const sx = 1 - w - (c.ipad ? 0.055 : 0.077);
+      const sx = 1 - w - 0.055;
       const sy = c.ipad ? 0.34 : 0.3;
       return [
         `<svg width="${c.width}" height="${c.height}" style="position:absolute;inset:0;z-index:2">${floors.map((_, i) => band(i)).join("")}</svg>`,
@@ -1432,17 +1428,11 @@ export const SHOTS: Shot[] = [
     compose: (c) => {
       // On the iPad a narrower screen leaves the spin room beside it.
       const w = c.ipad ? 0.5 : 0.5;
-      const qx = c.ipad ? 0.8 : 0.79;
+      const qx = c.ipad ? 0.78 : 0.79;
       const qy = c.ipad ? 0.5 : 0.5;
       const qr = c.ipad ? 7 : 9;
       return [
-        // Clear of the road at the seam; the road ends behind it.
-        screen(c, {
-          x: c.ipad ? 0.113 : 0.077,
-          y: c.ipad ? 0.3 : 0.27,
-          w,
-          tilt: -2,
-        }),
+        screen(c, { x: 0.045, y: c.ipad ? 0.3 : 0.27, w, tilt: -2 }),
         // The Roulette card's own dice (themes/poster/play-modes.css
         // .pm-dice): an ink tile tipped back, the mode's yellow "?", a cream
         // edge; round and soft behind it, a glow (owner, 16 Dec: no spikes).
@@ -1460,7 +1450,7 @@ export const SHOTS: Shot[] = [
           actor(c, id, {
             ...o,
             ...(c.ipad ? ipad : {}),
-            x: qx + ((c.ipad && ipad?.x) || o.x),
+            x: qx + o.x,
             h: c.ipad ? o.h * 0.7 : o.h,
           }),
         ),
@@ -1474,7 +1464,7 @@ export const SHOTS: Shot[] = [
           rot: 2,
         }),
         sticker(c, "New", {
-          x: c.ipad ? 0.2 : 0.122,
+          x: c.ipad ? 0.13 : 0.09,
           y: c.ipad ? 0.26 : 0.25,
           rot: -10,
           kind: "new",
@@ -1495,7 +1485,7 @@ const ROULETTE_SPIN: (Pick<
   id: CharacterId;
   /** Its spot on the floor and its height over it on the iPad, where the
    * figures are smaller (h × 0.7) and the floor starts higher. */
-  ipad?: Pick<Actor, "y" | "air" | "rot"> & { x?: number };
+  ipad?: Pick<Actor, "y" | "air">;
 })[] = [
   // The two flung out of the dice stay within MAX_JUMP of their height
   // over their shadows: each one's spot on the floor is just under it.
@@ -1508,8 +1498,7 @@ const ROULETTE_SPIN: (Pick<
     pose: ACTS.tuck,
     rot: -28,
     air: 25,
-    // Leaning in to the dice, its ears clear of the screen's frame.
-    ipad: { x: -0.133, y: 0.78, air: 16, rot: 10 },
+    ipad: { y: 0.78, air: 16 },
   },
   {
     id: "terradon",
@@ -1521,7 +1510,7 @@ const ROULETTE_SPIN: (Pick<
     rot: 30,
     air: 26,
     flip: true,
-    ipad: { x: 0.136, y: 0.725, air: 18 },
+    ipad: { y: 0.725, air: 18 },
   },
   {
     id: "duskveil",

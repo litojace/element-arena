@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { SHOTS, page, type Ctx } from "../../scripts/app-store/compose";
-import { LEVEL, roadRuns, roadY } from "../../scripts/app-store/road";
+import { roadRuns, roadY } from "../../scripts/app-store/road";
 import { seamProblems, type Picture } from "../../scripts/app-store/seam-check";
 
 // The gold road over the App Store screenshots (docs/app-store-screenshots.md,
 // "The road"): the store shows a gap between pictures, so the road must cross
 // each seam level and in sight (owner, 21 Dec: it "doesn't match from one
-// picture to the next").
+// picture to the next"), and flow in between (owner, 22 Dec: they like the
+// old curving road, not a straight one).
 const SIZES = {
   iphone: { width: 2622, height: 1206, u: 12.06, ipad: false },
   ipad: { width: 2752, height: 2064, u: 20.64, ipad: true },
@@ -19,15 +20,29 @@ describe.each(Object.entries(SIZES))("the road on the %s", (_, size) => {
   it.each(seams)("crosses seam %i level, at one height", (k) => {
     const x = k * size.width;
     const y = roadY(size, x)!;
-    for (let d = -LEVEL; d <= LEVEL; d++)
-      expect(roadY(size, x + d * size.u)).toBeCloseTo(y, 3);
+    for (const d of [-2, -1, 1, 2])
+      expect(Math.abs(roadY(size, x + d * size.u)! - y)).toBeLessThan(
+        0.2 * size.u,
+      );
   });
+  it.each(SHOTS.map((s, i) => [s.scene, i] as const))(
+    "curves through the %s shot",
+    (scene, index) => {
+      // (The iPhone's Plaza is full-bleed: only the road's two ends show.)
+      if (scene === "plaza" && !size.ipad) return;
+      const heights = Array.from({ length: 101 }, (_, i) =>
+        roadY(size, (index + i / 100) * size.width),
+      ).filter((y) => y !== null);
+      const swing = Math.max(...heights) - Math.min(...heights);
+      expect(swing).toBeGreaterThan(0.1 * size.height);
+    },
+  );
   it("starts inside the first shot and ends inside the last", () => {
     const runs = roadRuns(size);
     expect(runs[0].x0).toBeGreaterThan(0.5 * size.width);
-    expect(runs.at(-1)!.x1).toBeLessThan((SHOTS.length - 0.5) * size.width);
+    expect(runs.at(-1)!.x1).toBeLessThan((SHOTS.length - 0.05) * size.width);
   });
-  // page() throws when a figure, a sticker or a screen covers it there.
+  // page() throws when a sticker or a screen covers it there.
   it.each(SHOTS.map((s, i) => [s.scene, i] as const))(
     "is in sight at the edges of the %s shot",
     (_scene, index) => {

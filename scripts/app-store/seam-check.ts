@@ -1,21 +1,23 @@
 /**
  * Checks two finished App Store screenshots that sit next to each other
  * (docs/app-store-screenshots.md, "The road"): across their seam the gold
- * road keeps its height, runs level and stays in sight on both sides, and
+ * road keeps its height, is level at the edge and in sight on both sides, and
  * the backdrop, the floor line and the medallion meet in the same colors.
  */
-import { LEVEL, ROAD_WIDTH } from "./road";
+import { ROAD_WIDTH, SIGHT } from "./road";
 
 /** A picture's pixels, RGBA. */
 export type Picture = { width: number; height: number; data: Uint8Array };
 type Rgb = [number, number, number];
 
-/** How far the road's height may differ across the seam or along its level run, in u. */
+/** How far the road's height may differ across the seam or beside it, in u. */
 const HEIGHT_SLACK = 0.25;
+/** The road is level this near the seam, in u; past it, it may curve. */
+const EDGE = 2.5;
 /** How far a color may differ across the seam, per channel (0–255; JPEG noise is about 5). */
 const COLOR_SLACK = 14;
-/** A pixel this near the road's gold (per channel) is the road's or the medallion's. */
-const GOLD_SLACK = 34;
+/** A pixel this near the road's gold as it shows (roadTone), per channel, is the road's. */
+const GOLD_SLACK = 22;
 /** The blocks whose colors are compared: this tall in u, this wide in px. */
 const BLOCK = { tall: 4, wide: 3 };
 
@@ -91,8 +93,8 @@ export function seamProblems(
 ): string[] {
   const u = left.height / 100;
   const out: string[] = [];
-  // The road, column by column from the seam out to the end of its level run.
-  const steps = Array.from({ length: LEVEL }, (_, i) =>
+  // The road, column by column from the seam out to the end of its clear run.
+  const steps = Array.from({ length: SIGHT }, (_, i) =>
     Math.round((i + 0.3) * u),
   );
   const sides = [
@@ -115,11 +117,11 @@ export function seamProblems(
       out.push(
         `the road is out of sight on the ${name} at ${gone.join(", ")} u from the seam`,
       );
-    const seen = y.filter((v) => v !== null);
+    const seen = y.filter((v, i) => v !== null && i + 0.3 < EDGE);
     const drift = (Math.max(...seen) - Math.min(...seen)) / u;
     if (drift > HEIGHT_SLACK)
       out.push(
-        `the road slopes on the ${name}: ${drift.toFixed(2)} u over its level run`,
+        `the road slopes on the ${name}: ${drift.toFixed(2)} u at the edge`,
       );
   }
   const [a, b] = sides.map((s) => s.y.find((v) => v !== null));

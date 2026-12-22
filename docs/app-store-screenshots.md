@@ -67,21 +67,27 @@ Store shows them with a gap between, and Apple sets how wide, so the road
 never counts on one (owner, 21 Dec: on the live page it "doesn't match
 from one picture to the next"):
 
-- **Level at every seam.** It crosses each seam at one height, dead level
-  for the medallion's reach (`LEVEL`, 15 u) on both sides, so its two ends
-  line up whatever the gap is. Between seams it waves gently, a curve that
-  never swings past its waypoints (`ROAD`, one list per device).
+- **One flowing wave** (owner, 22 Dec: "t thích con đường kiểu cong cũ
+  thay vì thẳng như giờ", the old curving road, not a straight one). It is
+  a list of crests and troughs per device (`ROAD`) with half a cosine from
+  each to the next, never a straight run with short bends. It keeps the old
+  road's soft tone.
+- **Every seam lies on a crest or a trough.** A wave is level there by
+  itself, so its two ends line up at one height whatever the gap is. Keep a
+  seam's height clear of its medallion.
 - **In plain sight there.** It is a layer of its own over every shot's
-  backdrop and under its figures, screens and stickers, and nothing may
-  cover those 15 u: `finishShot` throws, naming what does. A shot that
-  paints its own backdrop puts it through `backdrop`, which blends it, its
-  shading and its floor into the strip at both edges, so the colors meet.
-- **It ends only behind something.** It starts behind a sticker in shot 1
-  and ends behind the PLAY screen in shot 10; across the iPhone's
-  full-bleed Plaza it stops behind a speech bubble and starts again behind
-  a heart. Never a fade or a cut.
-- **Never under a figure's feet**, where it would seem to hold it up, nor
-  over a face or a word.
+  backdrop and under its figures, screens and stickers. Nothing covers it
+  within 5 u of a seam (`SIGHT`): `finishShot` throws when a prop or a
+  screen does, and `seams.spec.ts` checks the figures in the picture. A
+  shot that paints its own backdrop puts it through `backdrop`, which
+  blends it, its shading and its floor into the strip at both edges, so
+  the colors meet.
+- **Its ends.** It starts behind a sticker in shot 1 and ends loose in shot
+  10, a round tip among the champions. Across the iPhone's full-bleed Plaza
+  it stops behind a speech bubble and starts again behind a heart. Never a
+  fade or a cut.
+- **Behind the show.** It may pass behind champions and devices, never over
+  a face or a word.
 
 `tests/unit/app-store-road.test.ts` checks the layout on both devices.
 `seams.spec.ts` runs after the pictures are made and checks the finished
