@@ -2,8 +2,9 @@
 
 22 Dec 2026. **Every page and every line, in play order**, merged from the two
 read-throughs: account 1's (`claude/story-read-through`, V1 to V17) and account
-2's (`claude/story-read-through-2`). **Waiting for the lead's yes: until then
-nothing here is final.** English only; the languages session retells it.
+2's (`claude/story-read-through-2`). **Final: the lead read and approved it on
+22 Dec**, with the points under "Drawing it" below. English only; the languages
+session retells it.
 
 **Marks.** _today_: the game's line now, word for word. _reworded_: a line in
 the game that changes. _new_: a line to add. A page that _stays_ is drawn and
@@ -12,10 +13,10 @@ keeps its words; _drawn, words change_ has a picture that serves as its base.
 |                           | Today | Planned |
 | ------------------------- | ----- | ------- |
 | Comics                    | 11    | 14      |
-| Pages                     |       | 84      |
+| Pages                     |       | 85      |
 | … that stay as drawn      |       | 4       |
 | … drawn, words change     |       | 22      |
-| … new                     |       | 58      |
+| … new                     |       | 59      |
 | Lines (longest: 76 of 80) |       | 170     |
 
 ## What each list gave, where they differed
@@ -44,8 +45,26 @@ gray before the stripe is on the hedge. "Darling. No photos.", "It was me, a
 bit.", "Nobody does that unless they're scared of a smudge.", the whole quiet
 panel, "Same polish?" and "…It had your face." are untouched.
 
-**One thing to weigh:** after the Keeper come 26 pages in three comics (gray,
+After the Keeper come 27 pages in three comics (gray,
 dusk, night). Each ends on its own beat, so a player can stop between them.
+
+## Drawing it: what every picture keeps
+
+- **One gray stripe.** "That night" the whole rainbow went gray, for a second.
+  Since then the colors are back and one stripe has stayed gray: on the hedge,
+  in the Shade's talk, and in every picture from `dont-look` on. On `dont-look`
+  the arch comes out of the white with only its gray stripe to be seen; on
+  `still-here` the other colors bloom back round it, and stay.
+- **Three lights.** `midnight`: a midnight sky over a street as bright as noon,
+  with no lamp needed. `bedtime` to `note`: the first dusk, gold going to
+  violet, lamps coming on. `in-the-dark`, then all of `ch5.night`: truly dark,
+  lit by lamps and the moon only.
+- **`sir-gleam`:** Halcyra, Sunbara, Lumoth and you are all on the page: "four
+  of you" is right.
+- **`c5-s2` can be skipped** and nothing after it needs it: the Shade says who
+  taught Halcyra to polish.
+- **Three bubbles** (`ta-daa`, `see-you`): checked first at 667×375 in Spanish
+  and Vietnamese; a page is split before a word is shrunk.
 
 ## What still has to be painted
 
@@ -606,11 +625,11 @@ From behind the four of you, looking up.
 | `story.ch5.atrium.focus`      | Halcyra | Lumoth. Focus.                                                | today |
 | `story.ch5.atrium.imFocusing` | Lumoth  | I AM focusing. That's the problem.                            | new   |
 
-## 12. `ch5.gray` · after c5-t8 · 7 pages
+## 12. `ch5.gray` · after c5-t8 · 8 pages
 
 ### `dont-look` · **NEW**
 
-The quiet panel, as scripted: the wash goes, and the first color is gray. Not a word more.
+The quiet panel, as scripted: the wash goes, and the first color is gray: one stripe of a white arch. Not a word more.
 
 | Key                        | Who      | English                       | Mark  |
 | -------------------------- | -------- | ----------------------------- | ----- |
@@ -625,7 +644,14 @@ Prismell in its shell up to the eyes.
 | ---------------------------- | -------- | ------------------------------------------------------------- | -------- |
 | `story.ch5.gray.ifAnyoneSaw` | Prismell | One night my rainbow came out gray. All seven stripes.        | reworded |
 | `story.ch5.gray.everAgain`   | Prismell | I thought, if anyone sees, nobody will ever look at me again. | new      |
-| `story.ch5.gray.turnedItUp`  | Prismell | So I turned it up. All the way. So nobody could look at all.  | reworded |
+
+### `turned-it-up` · **NEW**
+
+Closer. Its eyes go to the great window it shone through.
+
+| Key                         | Who      | English                                                      | Mark     |
+| --------------------------- | -------- | ------------------------------------------------------------ | -------- |
+| `story.ch5.gray.turnedItUp` | Prismell | So I turned it up. All the way. So nobody could look at all. | reworded |
 
 ### `favorite-rock` · **NEW**
 
@@ -639,7 +665,7 @@ Sunbara leans on the shell.
 
 ### `still-here` · **NEW**
 
-Prismell looks from one to the next. It comes out a little.
+Prismell looks from one to the next, and comes out a little. The other colors bloom back round the gray stripe.
 
 | Key                          | Who      | English                 | Mark |
 | ---------------------------- | -------- | ----------------------- | ---- |
@@ -734,7 +760,7 @@ Gilt, behind its camera, very small voice.
 
 ### `the-photo` · **NEW**
 
-clik. The photo fills the page: everyone, the gray rainbow across them, Halcyra late and half out of the frame, you in the middle.
+clik. The photo fills the page: everyone, the rainbow with its gray stripe across them, Halcyra late and half out of the frame, you in the middle.
 
 | Key                      | Who     | English                                       | Mark |
 | ------------------------ | ------- | --------------------------------------------- | ---- |
