@@ -21,7 +21,7 @@ const RATE = 48000;
 
 export interface OfflineOptions {
   /** Today's synthesized casts, or the champions' recorded skills. */
-  sounds: "today" | "new";
+  sounds: "today" | "new" | "game";
   music: boolean;
   /** Only your own beds, to measure where they really start and end. */
   bedsOnly?: boolean;
@@ -66,15 +66,18 @@ export async function playMatch(
     ...new Set(snaps[0].players.map((p) => p.character)),
   ] as CharacterId[];
   const live = ctx as unknown as AudioContext;
+  // "game": the game's other sounds new, the skills as they are today.
+  if (sounds !== "today") {
+    const boss = unpackSnapshot(snaps[0]).raid?.boss;
+    await audio.game.want(live, boss);
+    if (!audio.game.settled(boss)) throw new Error("offline-game: no sheets");
+  }
   if (sounds === "new") {
     audio.skills.sheets.want(live, champions);
     await until(() => audio.skills.sheets.settled(champions), "skill sheets");
     for (const c of champions)
       if (!audio.skills.sheets.ready(c))
         console.warn(`no recorded skills: ${c}`);
-    const boss = unpackSnapshot(snaps[0]).raid?.boss;
-    await audio.game.want(live, boss);
-    if (!audio.game.settled(boss)) throw new Error("offline-game: no sheets");
   }
   let snapshotAt = 0;
   if (music) {
