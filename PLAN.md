@@ -98,24 +98,53 @@ B's costs, to accept with open eyes:
   elements restyled per recalculation, 90th percentile 16, limit held).
 - The words of every pictured screen, on the darker and lighter part of the
   rays. Left under AA: the "Level 3!" line on a win, in all three looks, so it
-  is on main today.
+  is on main today (fixed on its own branch, below).
 - No fallback fonts in any picture; no `:has()` in the new CSS.
 - Zoomed 4 times: rail icons and labels, badge, name plate, mission rows and
   tags, rarity bands, NEW tags, result icons, roster tags, PLAY tiles, masthead.
 - Color is never the only signal: each colored thing keeps its word or icon.
 
-**Not checked:** a real phone, color-blind simulation, the other four languages,
-scrolling speed with rays on an older phone, and the 852x393 island inset.
-Wardrobe, Ranks, Friends and a fighter's page were tried in both looks but are
-drafts, not in the pictures. Rooms, Journey, raids and the Spire were not
-restyled.
+- 852x393 with the Dynamic Island inset (B: Lobby, PLAY, Shop, Missions,
+  Fighters): nothing under the island, nothing cut. Roulette's two tags take
+  two lines there and in Vietnamese at 667x375.
+- Color-blind simulation (Machado 2009, full strength; deuteranopia,
+  protanopia, tritanopia) of B's Fighters, Missions, PLAY and Shop. Every word
+  stays readable and a finished mission still stands apart from an open one.
+  Some places lose their own color: Shop and Missions both turn gray
+  (deuteranopia), Fighters and Wardrobe both blue (protanopia, close in
+  deuteranopia too), Missions and Ranks both teal (tritanopia). So a place's
+  color may never be its only sign: the icon and name on the rail, and the
+  masthead's title, stay.
+
+**Not checked:** a real phone, Spanish, Chinese, Japanese and Korean in the new
+looks, and scrolling speed with rays on an older phone. Wardrobe, Ranks, Friends
+and a fighter's page were tried in both looks but are drafts, not in the
+pictures. Rooms, Journey, raids and the Spire were not restyled.
+
+## Second round on B (the lead's notes, 22 Dec)
+
+- Fighters on their own element: near-white right behind the body and deeper
+  rays, so Cindrake, Pangrove and Mossloth stand clear. All 18 looked at.
+- Rarity art in the Shop: the dark ray is a deeper hue, not the color with ink
+  in it. Legendary is gold and orange, no longer mustard; a price stays the
+  paler `--gold` on ink.
+- PLAY cards: bigger names, and Roulette's two tags on one line at 844x390, so
+  the four share a shorter row of words. Each card's sentence stands on its
+  foot, so no card ends in an empty field. No words added.
+- Finished missions: a leaf green (`#24480d`) with an ink edge, clear of the
+  teal page (Lab distance 31).
 
 ## Found on main along the way
 
-- Missions at 844x390: the line over the title ("DAILY · NEW IN 20 H 0 MIN") is
-  cut at the top. Both looks fix it; main needs its own small fix.
-- Results: the "Level 3!" line fades to transparent, so on a win its words fall
-  to about 2 to 1 against the gold.
+Fixed on `claude/poster-cut-words`, a PR of its own:
+
+- Missions on a phone: the two lines were taller than the 44 px masthead. In
+  English the line over the title was pressed against the panel's edge (not cut,
+  as an earlier version of this page said). In Vietnamese the masthead's cream
+  line covered the dots under NHIỆM VỤ, which read NHIÊM VU.
+- Results on a phone: the "Level 3!" line sat in the 40 px that fade out over
+  the buttons when the sheet scrolls, so its words fell to about 2 to 1. Its own
+  colors were fine; it had to move, and now stands over the tiles.
 
 ## Rollout, once the owner has chosen
 
@@ -128,6 +157,15 @@ restyled.
 6. Results, dialogs, toasts; raids and the Spire where they need it.
 
 Each PR brings its own color checks in `tests/visual` and its README pictures.
+
+Where the color goes, agreed with account 2 on the issue (#320): in `tokens.css`
+and `kit.css` as far as it can. `story*.css` comes last, since they are drawing
+the comic's bubbles there. The Plaza is theirs: they get the tokens and apply
+them, after `claude/plaza-controls-line` is on main.
+
+Their open branches (22 Dec) also change `theme.css`, `lobby.css`, `screens.css`,
+`spire.css` and `vietnamese.css`, so the Lobby and result PRs agree their merge
+order there first.
 
 ## Running it
 
