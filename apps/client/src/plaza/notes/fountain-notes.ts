@@ -28,7 +28,7 @@ import {
   ringAgain,
   type Ringing,
 } from "./notes-art";
-import { drawJets, drawSplash, jetsTop, SPLASH_S } from "./note-jets";
+import { drawJets, drawSplash, JET_S, jetsTop, SPLASH_S } from "./note-jets";
 import { NOTE_FOOT } from "./note-glyphs";
 import {
   notesLift,
@@ -70,7 +70,7 @@ interface Sounded extends At {
   over?: number;
 }
 
-/** The answer being given: its notes, how high its jets leap, its end. */
+/** The answer being given: its notes and its end. */
 interface Show {
   score: ScoreNote[];
   whole: boolean;
@@ -102,6 +102,9 @@ export function createFountainNotes(o: FountainNotesOptions) {
   let sounded: Sounded[] = [];
   const ringing = new Map<KeeperNoteId, Ringing>();
   let show: Show | null = null;
+  /** The water thrown up for an answer's notes, on the page's clock. Each
+   * falls back in its own time, even once a bigger answer has begun. */
+  let jets: { note: KeeperNoteId; at: number; height: number }[] = [];
   let lastPress = -1;
   let airClear = false;
   /** Where the open keys start, down the screen (px; read as they open). */
@@ -225,6 +228,15 @@ export function createFountainNotes(o: FountainNotesOptions) {
       played: 0,
       endsAt: now + score.at(-1)!.at + SPLASH_S,
     };
+    jets = jets
+      .filter((j) => j.at <= now)
+      .concat(
+        score.map((n) => ({
+          note: n.note,
+          at: now + n.at,
+          height: jetHeight(),
+        })),
+      );
     if (!whole) return;
     // Its notes ring on to the end of the show, then rest.
     for (const [id, n] of ringing)
@@ -302,6 +314,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
       clearTheAir(!!show && loudness() > 0);
       if (!near && bar.open) closeBar();
       sounded = sounded.filter((s) => now - s.at < LASTS.sounded);
+      jets = jets.filter((j) => now - j.at < JET_S);
       for (const [id, n] of ringing)
         if (n.until <= now) {
           ringing.delete(id);
@@ -360,17 +373,20 @@ export function createFountainNotes(o: FountainNotesOptions) {
     drawFountain(g: CanvasRenderingContext2D) {
       const now = clock();
       drawRinging(g, FOUNT, ringing, marks, now, look());
-      if (!show) return;
-      const age = now - show.startedAt;
       drawJets(
         g,
         FOUNT,
-        show.score.map((n) => ({ note: n.note, age: age - n.at })),
-        jetHeight(),
+        jets.map(({ note, at, height }) => ({ note, age: now - at, height })),
         now,
         look(),
       );
-      if (show.whole) drawSplash(g, FOUNT, age - show.score.at(-1)!.at, look());
+      if (show?.whole)
+        drawSplash(
+          g,
+          FOUNT,
+          now - show.startedAt - show.score.at(-1)!.at,
+          look(),
+        );
     },
     /** Over everyone. */
     drawOver(g: CanvasRenderingContext2D) {
@@ -390,6 +406,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
       o.socket.off("plaza-note", onNote);
       if (show?.whole) o.audio.holdMusic(false);
       show = null;
+      jets = [];
       clearTheAir(false);
       closeBar();
     },
@@ -398,6 +415,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
       mine: [...mine],
       ringing: [...ringing.keys()],
       show: show && { whole: show.whole, played: show.played },
+      /** The notes whose water is up. */
+      jets: jets.filter((j) => j.at <= clock()).map((j) => j.note),
     }),
   };
 }

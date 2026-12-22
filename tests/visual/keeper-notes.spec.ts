@@ -311,6 +311,30 @@ for (const size of SIZES.filter((s) => s.lang !== "es"))
     }
   });
 
+test("the last answer's water falls back while the whole scale begins", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await opened(browser, SIZES[0], []);
+  try {
+    // Five wake a short answer; the other three come while its water is up.
+    await friendPlays(page, NOTE_IDS.slice(0, 7));
+    const began = page.waitForFunction(() => {
+      const { show, jets } = (window as any).__plaza.notes();
+      return show?.whole && { played: show.played, jets };
+    });
+    await friendPlays(page, NOTE_IDS.slice(7));
+    const { played, jets } = (await (await began).jsonValue()) as {
+      played: number;
+      jets: KeeperNoteId[];
+    };
+    expect(played, "seen before its first note").toBe(0);
+    expect(jets, "the five's water, still up").not.toEqual([]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test("without a note there is no button, and others' notes still ring", async ({
   browser,
 }) => {
