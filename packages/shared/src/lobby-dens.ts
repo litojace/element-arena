@@ -9,7 +9,7 @@
  * (party.room, the party-room event).
  *
  * The database sells, charges and checks (migrations
- * 20261205120000_lobby_dens.sql and 20261222120000_snow_cabin_level.sql);
+ * 20261205120000_lobby_dens.sql and 20261222130000_snow_cabin_level.sql);
  * this list is what the client shows and the game server accepts, and
  * tests/integration/lobby-dens.test.ts holds the two together.
  */

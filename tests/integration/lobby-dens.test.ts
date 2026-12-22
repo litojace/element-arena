@@ -11,7 +11,7 @@ import {
 
 /**
  * Dens in the database (migrations 20261205120000_lobby_dens.sql and
- * 20261222120000_snow_cabin_level.sql): the rules equal lobby-dens.ts, free
+ * 20261222130000_snow_cabin_level.sql): the rules equal lobby-dens.ts, free
  * dens from the start, level dens at their level, bought dens for coins with
  * a ledger row, choosing only what is open, the den the game server reads
  * for a party, and the apps built when the Snow Cabin cost coins. Every

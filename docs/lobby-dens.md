@@ -66,7 +66,7 @@ the server covers them:
   each). The database mirrors it in `arena_den_rule()`, and
   `tests/integration/lobby-dens.test.ts` holds the two equal.
 - **The database** (migrations `20261205120000_lobby_dens.sql` and
-  `20261222120000_snow_cabin_level.sql`):
+  `20261222130000_snow_cabin_level.sql`):
   - `arena_preferences.den` holds the den you stand in. `arena_dens_owned`
     holds those you bought.
   - `arena_dens` answers with your den and those that are yours: bought, or
