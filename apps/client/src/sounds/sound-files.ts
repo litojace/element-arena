@@ -53,9 +53,10 @@ const fetchBytes: SoundFetcher = async (url) => readSong(await fetch(url));
 
 /**
  * The recordings, each fetched and decoded once, when first asked for
- * (audio.ts: at launch, and as a comic opens). A buffer plays in any audio context, so a context made again
- * after the app comes back from the background keeps them. One whose
- * download or decode failed is not asked for again: its recipe plays.
+ * (audio.ts: at launch, and as a comic opens). A buffer plays in any audio
+ * context, so a context made again after the app comes back from the
+ * background keeps them. One whose download or decode failed is not asked
+ * for again: its recipe plays.
  */
 export class SoundLibrary {
   private buffers = new Map<SoundId, AudioBuffer>();
