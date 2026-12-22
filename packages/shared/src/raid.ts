@@ -824,6 +824,19 @@ export const TIDEWYRM = {
   /** Voltkit's Static Lance on a stranded Tidewyrm (water conducts). */
   lanceStagger: 15,
 } as const;
+/** How long High Tide lasts (s): longer for a Spring Tide Tidelotl. */
+export const highTideSeconds = (trait: RaidTrait | undefined) =>
+  trait === "spring-tide"
+    ? TIDEWYRM.highTide.springSeconds
+    : TIDEWYRM.highTide.seconds;
+/** How far High Tide's water is in at `time`: 0 as it starts to hurt, 1 (all in) 0.6 s later. */
+export const highTideRise = (
+  { floodUntil = 0, trait }: Pick<RaidState, "floodUntil" | "trait">,
+  time: number,
+) => {
+  const since = time - (floodUntil - highTideSeconds(trait));
+  return Math.min(1, Math.max(0, since / 0.6));
+};
 /**
  * Gloomshade's numbers (docs/raid-roster-design.md §5.2). Damage is before
  * the Peril multiplier.
