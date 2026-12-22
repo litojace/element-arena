@@ -82,6 +82,7 @@ import {
   loadFounder,
   onFounderChange,
   restoreFounder,
+  watchFounderPrice,
   type FounderDeps,
 } from "../iap/founder-purchase";
 import { openItemPreview } from "../item-preview";
@@ -291,10 +292,16 @@ export function openFittingRoom(
   });
   const onCompact = () => render();
   // The Founder pack's card redraws as its purchase moves on; its state is
-  // asked for again each time the Shop opens.
-  const stopFounder = onFounderChange(() => {
+  // asked for again each time the Shop opens, and its price while it is
+  // open and the store hasn't given one.
+  const stopFounderRedraw = onFounderChange(() => {
     if (!closed) render();
   });
+  const stopFounderPrice = hooks.founder ? watchFounderPrice() : undefined;
+  const stopFounder = () => {
+    stopFounderRedraw();
+    stopFounderPrice?.();
+  };
   if (hooks.founder) void loadFounder(hooks.founder);
   let template: HTMLElement;
   let panel: HubPanel;
