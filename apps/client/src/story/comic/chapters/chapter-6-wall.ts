@@ -343,7 +343,7 @@ export const CHAPTER_6_WALL: Comic = {
           ms: 5400,
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
-            to: { x: 0, y: -2, zoom: 1.08 },
+            to: { x: 0, y: 0, zoom: 1.08 },
             ms: 5400,
           },
           actors: [

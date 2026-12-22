@@ -7,7 +7,7 @@ import {
   COMICS,
   COMIC_LINE_MAX,
 } from "../../apps/client/src/story/comic/comics";
-import { storyC6New } from "../../apps/client/src/i18n/areas/story/c6-new-en";
+import { storyC6 } from "../../apps/client/src/i18n/areas/story/c6-en";
 import { quipWidth } from "../../apps/client/src/lobby-quips";
 
 const wide = (lang: Locale) => ["zh-Hans", "ja", "ko"].includes(lang);
@@ -88,10 +88,14 @@ describe("chapter 6's words", () => {
 
   it("every line written for a comic is said in one", () => {
     const said = JSON.stringify(COMICS);
-    // The second page of "Previously" waits for chapter 5's comics.
-    const waiting = /^story\.ch6\.before\.(yourFace|askIt)$/;
-    const unsaid = (Object.keys(storyC6New) as MessageKey[]).filter(
-      (key) => !waiting.test(key) && !said.includes(`"${key}"`),
+    // The second page of "Previously" waits for chapter 5's comics; the
+    // Keeper's phase says its own (story.keeper, story.line).
+    const waiting = /^story\.ch6\.(previously|before\.(yourFace|askIt))$/;
+    const unsaid = (Object.keys(storyC6) as MessageKey[]).filter(
+      (key) =>
+        key.startsWith("story.ch6.") &&
+        !waiting.test(key) &&
+        !said.includes(`"${key}"`),
     );
     expect(unsaid).toEqual([]);
   });

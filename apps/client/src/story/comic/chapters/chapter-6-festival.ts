@@ -212,8 +212,8 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           width: 1,
           ms: 6400,
           camera: {
-            from: { x: 0, y: -2, zoom: 1.16 },
-            to: { x: 0, y: -4, zoom: 1.24 },
+            from: { x: 0, y: 0, zoom: 1.16 },
+            to: { x: 0, y: 1, zoom: 1.24 },
             ms: 6400,
           },
           actors: [

@@ -409,8 +409,8 @@ export const CHAPTER_6_PROMISE: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.festival.whoHolds",
-              left: 30,
-              right: 46,
+              left: 33,
+              right: 50,
               top: 5,
               at: 2600,
             },

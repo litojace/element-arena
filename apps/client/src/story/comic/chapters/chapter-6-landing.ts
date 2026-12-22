@@ -33,6 +33,13 @@ const STRING_TIED: ComicProp = {
   tilt: -23,
 };
 
+/** The rest of the string, on the stones by Pyranda's paws. */
+const COIL_AT_ITS_FEET: ComicProp = {
+  picture: "festival-coil",
+  spot: { x: 49, bottom: 9, height: 11 },
+  front: true,
+};
+
 export const CHAPTER_6_LANDING: Comic = {
   id: "ch6.landing",
   place: { after: "c6-t8" },
@@ -59,7 +66,6 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-
               spot: { x: 56, bottom: 14, height: 40 },
             },
             {
@@ -393,7 +399,7 @@ export const CHAPTER_6_LANDING: Comic = {
       ],
     },
     {
-      // The end of the festival's string, held out.
+      // The festival's string, brought up in its coil.
       id: "up-again",
       panels: [
         {
@@ -401,17 +407,17 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 4400,
           camera: {
-            from: { x: 0, y: -5, zoom: 1.22 },
-            to: { x: 0, y: -6, zoom: 1.3 },
+            from: { x: 0, y: -2, zoom: 1.22 },
+            to: { x: 0, y: -3, zoom: 1.3 },
             ms: 6600,
           },
+          props: [COIL_AT_ITS_FEET],
           actors: [
             {
               who: "pyranda",
               pose: "idle",
               facing: "right",
               mood: "happy",
-              has: { picture: "festival-coil", x: 25, up: -6, width: 30 },
               spot: { x: 40, bottom: 14, height: 40 },
             },
             {
@@ -462,13 +468,13 @@ export const CHAPTER_6_LANDING: Comic = {
             to: { x: 0, y: -5, zoom: 1.28 },
             ms: 3800,
           },
+          props: [COIL_AT_ITS_FEET],
           actors: [
             {
               who: "pyranda",
               pose: "idle",
               facing: "right",
               mood: "happy",
-              has: { picture: "festival-coil", x: 25, up: -6, width: 30 },
               spot: { x: 40, bottom: 14, height: 40 },
             },
             {
@@ -502,7 +508,7 @@ export const CHAPTER_6_LANDING: Comic = {
         {
           backdrop: "sky-terrace-edge",
           width: 1,
-          ms: 5600,
+          ms: 3600,
           camera: {
             from: { x: 6, y: -2, zoom: 1.14 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -547,13 +553,57 @@ export const CHAPTER_6_LANDING: Comic = {
               top: 1,
               at: 500,
             },
+          ],
+        },
+      ],
+    },
+    {
+      id: "a-job-too",
+      panels: [
+        {
+          backdrop: "sky-terrace-edge",
+          width: 1,
+          ms: 5600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.05 },
+            to: { x: 1, y: 0, zoom: 1.08 },
+            ms: 2500,
+          },
+          props: [
+            STRING_TIED,
+            {
+              picture: "festival-coil",
+              spot: { x: 23, bottom: 5, height: 13 },
+              front: true,
+            },
+          ],
+          actors: [
+            LUMIWICK_TIED,
+            {
+              who: "puff",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              spot: { x: 12, bottom: 14, height: 22 },
+            },
+            CINDRAKE_TYING,
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 84, bottom: 13, height: 42 },
+            },
+          ],
+          cues: [{ at: 100, cue: "rockWind", volume: 0.5 }],
+          bubbles: [
             {
               who: "cindrake",
               line: "story.ch6.landing.cheering",
               left: 2,
               right: 54,
-              top: 16,
-              at: 2600,
+              top: 4,
+              at: 500,
             },
             {
               who: "lumiwick",
@@ -561,7 +611,7 @@ export const CHAPTER_6_LANDING: Comic = {
               left: 58,
               right: 8,
               top: 4,
-              at: 4200,
+              at: 2200,
             },
           ],
         },
@@ -576,8 +626,8 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 4000,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.12 },
-            to: { x: -2, y: 6, zoom: 1.18 },
+            from: { x: 0, y: 3, zoom: 1.12 },
+            to: { x: -2, y: 9, zoom: 1.18 },
             ms: 3600,
           },
           props: [STRING_TIED],
@@ -619,7 +669,7 @@ export const CHAPTER_6_LANDING: Comic = {
           ms: 5200,
           camera: {
             from: { x: 0, y: 0, zoom: 1.1 },
-            to: { x: 0, y: 0, zoom: 1.05 },
+            to: { x: 0, y: 1, zoom: 1.05 },
             ms: 5200,
           },
           actors: [
@@ -638,7 +688,7 @@ export const CHAPTER_6_LANDING: Comic = {
               beats: [{ at: 500, pose: "skill1" }],
               turns: [{ at: 2300, facing: "left" }],
               moods: [{ at: 2900, mood: "normal" }],
-              spot: { x: 20, bottom: 13, height: 38 },
+              spot: { x: 20, bottom: 12, height: 35 },
             },
             {
               who: "you",
@@ -654,7 +704,7 @@ export const CHAPTER_6_LANDING: Comic = {
               who: "cindrake",
               line: "story.ch6.landing.findItOurselves",
               left: 4,
-              right: 58,
+              right: 46,
               top: 2,
               at: 500,
             },
@@ -671,17 +721,17 @@ export const CHAPTER_6_LANDING: Comic = {
       ],
     },
     {
-      // Panel 16 · close · over your shoulder · 6.6 s: to you alone.
-      id: "where-you-started",
+      // Panel 16 · close · over your shoulder: to you alone.
+      id: "only-for-you",
       panels: [
         {
           backdrop: "sky-terrace-edge",
           width: 1,
-          ms: 6600,
+          ms: 4800,
           camera: {
-            from: { x: 0, y: 3, zoom: 1.34 },
-            to: { x: 0, y: 4, zoom: 1.46 },
-            ms: 6600,
+            from: { x: 0, y: 10, zoom: 1.34 },
+            to: { x: 0, y: 13, zoom: 1.46 },
+            ms: 4800,
           },
           actors: [
             {
@@ -704,7 +754,7 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.landing.neverSaid",
-              left: 66,
+              left: 50,
               right: 1,
               top: 4,
               at: 600,
@@ -712,18 +762,53 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.landing.onlyForYou",
-              left: 66,
+              left: 50,
               right: 1,
-              top: 27,
+              top: 20,
               at: 2600,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // The clue, closer still, and nothing beside it.
+      id: "where-you-started",
+      panels: [
+        {
+          backdrop: "sky-terrace-edge",
+          width: 1,
+          ms: 4200,
+          camera: {
+            from: { x: 0, y: 6, zoom: 1.5 },
+            to: { x: 0, y: 9, zoom: 1.66 },
+            ms: 4200,
+          },
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "focus",
+              light: 0.42,
+              noShadow: true,
+              spot: { x: 50, bottom: 24, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              noShadow: true,
+              spot: { x: 29, bottom: 2, height: 50 },
+            },
+          ],
+          bubbles: [
             {
               who: "lumiwick",
               line: "story.ch6.landing.whereYouStarted",
-              left: 66,
+              left: 48,
               right: 1,
-              top: 43,
-              at: 4600,
+              top: 5,
+              at: 900,
             },
           ],
         },

@@ -109,8 +109,8 @@ export const CHAPTER_6_CANYON: Comic = {
           width: 1,
           ms: 2200,
           camera: {
-            from: { x: -14, y: -11, zoom: 1.56 },
-            to: { x: -14, y: -12, zoom: 1.62 },
+            from: { x: -14, y: -7, zoom: 1.56 },
+            to: { x: -14, y: -8, zoom: 1.62 },
             ms: 2200,
           },
           actors: [

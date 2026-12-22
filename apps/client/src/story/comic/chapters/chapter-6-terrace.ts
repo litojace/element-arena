@@ -121,8 +121,8 @@ export const CHAPTER_6_TERRACE: Comic = {
           width: 1,
           ms: 3600,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.06 },
-            to: { x: -1, y: -2, zoom: 1.1 },
+            from: { x: 0, y: 0, zoom: 1.05 },
+            to: { x: -1, y: 0, zoom: 1.08 },
             ms: 4200,
           },
           actors: [
@@ -132,7 +132,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               mood: "happy",
               light: 0.22,
               noShadow: true,
-              spot: { x: 66, bottom: 15, height: 42 },
+              spot: { x: 66, bottom: 14, height: 38 },
             },
             {
               who: "pyranda",
@@ -293,8 +293,8 @@ export const CHAPTER_6_TERRACE: Comic = {
           width: 1,
           ms: 8000,
           camera: {
-            from: { x: 0, y: -6, zoom: 1.3 },
-            to: { x: 0, y: -8, zoom: 1.4 },
+            from: { x: 0, y: -1, zoom: 1.3 },
+            to: { x: 0, y: -2, zoom: 1.4 },
             ms: 8000,
           },
           actors: [
@@ -370,7 +370,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               begins: { x: 0, up: -34 },
               legs: [{ at: 1700, ms: 1000, to: { x: 0, up: 0 } }],
               beats: [{ at: 2700, pose: "basic" }],
-              spot: { x: 62, bottom: 56, height: 20 },
+              spot: { x: 68, bottom: 44, height: 20 },
             },
             {
               who: "cindrake",
@@ -411,9 +411,9 @@ export const CHAPTER_6_TERRACE: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.terrace.allColdDownThere",
-              left: 67,
-              right: 3,
-              top: 3,
+              left: 62,
+              right: 2,
+              top: 2,
               at: 2700,
             },
           ],
@@ -441,7 +441,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               mood: "focus",
               turns: [{ at: 2500, facing: "down" }],
               beats: [{ at: 2700, pose: "skill1" }],
-              spot: { x: 38, bottom: 12, height: 37 },
+              spot: { x: 38, bottom: 10, height: 35 },
             },
             {
               who: "pyranda",

@@ -20,8 +20,8 @@ export const CHAPTER_6_OLD_RING: Comic = {
           width: 1,
           ms: 4400,
           camera: {
-            from: { x: 0, y: -4, zoom: 1.16 },
-            to: { x: 0, y: 1, zoom: 1.04 },
+            from: { x: 0, y: -3, zoom: 1.16 },
+            to: { x: 0, y: 2, zoom: 1.04 },
             ms: 4400,
           },
           actors: [
@@ -38,7 +38,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               facing: "right",
               mood: "happy",
 
-              spot: { x: 42, bottom: 15, height: 36 },
+              spot: { x: 42, bottom: 14, height: 33 },
             },
             {
               who: "you",
@@ -53,17 +53,17 @@ export const CHAPTER_6_OLD_RING: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.steps.festivalFire",
-              left: 27,
-              right: 14,
-              top: 3,
+              left: 24,
+              right: 4,
+              top: 2,
               at: 500,
             },
             {
               who: "pyranda",
               line: "story.ch6.steps.toldUs",
-              left: 27,
-              right: 14,
-              top: 18,
+              left: 24,
+              right: 4,
+              top: 17,
               at: 2500,
             },
           ],

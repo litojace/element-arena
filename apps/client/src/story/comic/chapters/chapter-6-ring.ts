@@ -174,11 +174,11 @@ export const CHAPTER_6_RING: Comic = {
         {
           backdrop: "high-steps-stair",
           width: 1,
-          ms: 6000,
+          ms: 4200,
           camera: {
             from: { x: 0, y: 2, zoom: 1.14 },
             to: { x: 0, y: 0, zoom: 1.04 },
-            ms: 6000,
+            ms: 4200,
           },
           actors: [
             {
@@ -194,7 +194,6 @@ export const CHAPTER_6_RING: Comic = {
               facing: "down",
               mood: "happy",
               echo: true,
-              beats: [{ at: 3600, pose: "jump" }],
               noShadow: true,
               spot: { x: 51, bottom: 45, height: 34 },
             },
@@ -231,13 +230,65 @@ export const CHAPTER_6_RING: Comic = {
               top: 4,
               at: 2400,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // The stair is open; somebody big stands across it.
+      id: "got-the-dive",
+      panels: [
+        {
+          backdrop: "high-steps-stair",
+          width: 1,
+          ms: 4200,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: -4, y: -2, zoom: 1.12 },
+            ms: 4200,
+          },
+          actors: [
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 20, bottom: 12, height: 38 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "down",
+              mood: "happy",
+              echo: true,
+              beats: [{ at: 1400, pose: "jump" }],
+              noShadow: true,
+              spot: { x: 51, bottom: 45, height: 34 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              spot: { x: 80, bottom: 12, height: 36 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              tag: true,
+              spot: { x: 66, bottom: 13, height: 36 },
+            },
+          ],
+          cues: [{ at: 100, cue: "rockWind", volume: 0.6 }],
+          bubbles: [
             {
               who: "pyranda",
               line: "story.ch6.steps.gotTheDive",
-              left: 64,
-              right: 3,
-              top: 24,
-              at: 3900,
+              left: 58,
+              right: 2,
+              top: 4,
+              at: 500,
             },
           ],
         },
