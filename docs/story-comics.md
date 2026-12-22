@@ -110,6 +110,12 @@ needs only its row in `villagers.ts`; a Keeper needs a rig of its own
 (`cragmuff-rig.ts`), with a face for every `Mood`, lying down for `sit` and
 the moves its panels play.
 
+A guest whose art is one texture a part lists them in `parts`: the comic then
+draws each from a copy shrunk once to the size the figure stands at
+(`animation/shrunk-texture.ts`). A canvas skips pixels of a picture it draws
+under half its size, and a small figure's outlines come out in steps
+(`tests/visual/story-comic-figures.spec.ts`).
+
 Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
 pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it.

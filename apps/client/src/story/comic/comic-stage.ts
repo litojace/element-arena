@@ -27,7 +27,7 @@ import {
   loadScenery,
   paintedProp,
 } from "./comic-backdrops";
-import { finalMood, finalPose } from "./comic-timing";
+import { cameraOf, finalMood, finalPose } from "./comic-timing";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -158,7 +158,14 @@ export class ComicStage {
       return painted ? [{ actor, order, painted }] : [];
     });
     node.classList.remove("is-live");
-    this.rigs.play(shot, cast, () => node.classList.add("is-live"), still);
+    const { from, to } = cameraOf(panel);
+    this.rigs.play(
+      shot,
+      cast,
+      still ? to.zoom : Math.max(from.zoom, to.zoom),
+      () => node.classList.add("is-live"),
+      still,
+    );
   }
 
   /** Finish the playing panel's motion at once. */

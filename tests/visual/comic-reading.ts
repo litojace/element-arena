@@ -48,13 +48,17 @@ export async function openOver(page: Page, comic: string | Comic) {
 /**
  * The Lobby in `lang` at `size`, the comic opened over it. `musicOff`: the
  * Music slider at zero from the start, so the game asks for no song.
+ * `before`: run in the page before the game's own code.
  */
 export async function openComic(
   browser: Browser,
   comic: string | Comic,
   lang: Locale,
   size: Size,
-  { musicOff = false } = {},
+  {
+    musicOff = false,
+    before,
+  }: { musicOff?: boolean; before?: () => void } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -67,6 +71,7 @@ export async function openComic(
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   if (musicOff)
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
+  if (before) await page.addInitScript(before);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await openOver(page, comic);
