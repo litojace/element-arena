@@ -224,6 +224,16 @@
   margin-inline: auto;
 }
 
+/* Play again's room round its label is the kit's (kit.css, .is-primary:
+   1.1em of gold each side); the overlay's own padding took it back. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .story-sheet
+  .result-actions
+  #story-again {
+  padding-inline: calc(4px + 1.1em) calc(8px + 1.1em);
+}
+
 /* A phone held sideways: the stars and the goals closer. */
 @container (max-height: 460px) {
   :root[data-ui="poster"] .story-sheet .story-stars {
@@ -237,7 +247,10 @@
     gap: 0;
   }
   :root[data-ui="poster"] .story-sheet .story-goals li {
+    box-sizing: border-box;
     min-height: 28px;
+    /* Room between two goals of two lines each; one line keeps its height. */
+    padding-block: 3px;
   }
   :root[data-ui="poster"]
     .story-sheet

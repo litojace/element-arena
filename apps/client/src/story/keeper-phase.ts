@@ -6,7 +6,8 @@
  * own file's (story/keepers/, KEEPER_VIEWS); here is what the raid's HUD
  * asks, whichever Keeper it is:
  *
- * - the boss bar's title (raid-hud.ts);
+ * - the boss bar's title, and the phase's count in place of the boss's
+ *   health (raid-hud.ts);
  * - a circle's lit pips (raid-ui.ts);
  * - where the green answer arrow points (battle/answer-bearing.ts).
  *
@@ -32,6 +33,16 @@ const viewOf = (raid: RaidState) =>
 export function keeperTitle(raid: RaidState, title: string) {
   const view = viewOf(raid);
   return view ? t(view.holding, { title }) : title;
+}
+
+/**
+ * How far this go of the phase has come ("4/9"), for a phase that counts:
+ * the boss bar shows it, since the boss's health stands still.
+ */
+export function keeperCount(raid: RaidState) {
+  const { done = 0, of } = raid.story ?? {};
+  if (!keeperHolding(raid) || !of) return undefined;
+  return { label: `${Math.floor(done)}/${of}`, percent: (done / of) * 100 };
 }
 
 /**
