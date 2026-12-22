@@ -124,6 +124,7 @@ const wing = (k: Kit, t: Tones) => {
       dot(154, 143, 2.8, 2.8, t.p.accent) +
       dot(149, 135, 2.4, 2.4, t.p.accent) +
       dot(154, 143, 1.2, 1.2, "#eaffff"),
+    { kind: "lobe" },
   );
 };
 const TAIL: Spine = [

@@ -58,6 +58,7 @@ const gill = (
           0.42,
         ) +
         line("M5 -5Q9 -12 13 -9.4M38 -8Q41 -8 41.6 -4", "#ffffff", 2, 0.7),
+      { kind: "lobe" },
     ),
     `translate(${x} ${y}) rotate(${angle}) scale(${n.toFixed(2)})`,
   );

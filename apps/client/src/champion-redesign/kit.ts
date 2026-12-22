@@ -1,3 +1,4 @@
+import { mark, type MarkKind } from "../art/marks";
 /**
  * Drawing helpers for the redesigned champions: shapes with a form (a fill,
  * shading clipped inside it, then its outline), softly cut stone, ribbons
@@ -10,6 +11,11 @@ const f = (v: number) => +v.toFixed(2);
 /** An outlined shape (the renderer's own outline), or a bare one. */
 export const path = (d: string, fill: string, extra = "") =>
   `<path d="${d}" fill="${fill}"${extra}/>`;
+/** An outline with no fill; `kind` names it for the skins that restyle it. */
+export const edged = (d: string, kind?: MarkKind) => {
+  const edge = `<path d="${d}" fill="none"/>`;
+  return kind ? mark(edge, kind) : edge;
+};
 /** A shape with no outline. */
 export const flat = (d: string, fill: string, opacity = 1) =>
   path(d, fill, ` stroke="none"${opacity < 1 ? ` opacity="${opacity}"` : ""}`);
@@ -107,17 +113,23 @@ export function definitions(prefix: string) {
     /**
      * A shape with a form: its fill, `inner` (shading, markings, light) kept
      * inside it, then its outline over both. `outline` draws the line along
-     * another path, where part of the edge runs into its neighbor.
+     * another path, where part of the edge runs into its neighbor. `kind`
+     * marks that outline, the last thing drawn, so what a skin lays along it
+     * (a Goldmend's gold rim) is over the details inside.
      */
     form(
       d: string,
       fill: string,
       inner: string,
-      { outline = d, extra = "" }: { outline?: string; extra?: string } = {},
+      {
+        outline = d,
+        extra = "",
+        kind,
+      }: { outline?: string; extra?: string; kind?: MarkKind } = {},
     ) {
       const id = `${prefix}-clip${clips++}`;
       defs += `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
-      return `<path d="${d}" fill="${fill}" stroke="none"${extra}/><g clip-path="url(#${id})" stroke="none">${inner}</g>${outline ? `<path d="${outline}" fill="none"/>` : ""}`;
+      return `<path d="${d}" fill="${fill}" stroke="none"${extra}/><g clip-path="url(#${id})" stroke="none">${inner}</g>${outline ? edged(outline, kind) : ""}`;
     },
     /**
      * Art that runs on under another part, stopped a few units inside what

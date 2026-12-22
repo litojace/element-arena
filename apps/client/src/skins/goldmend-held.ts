@@ -1,5 +1,6 @@
 import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import { inMalletFrame, lanternSpot, poleInHand } from "./legend-details";
@@ -206,7 +207,9 @@ const veilCenser: Held = (k, light, hot) => {
 /**
  * Astrabun's crescent scepter, held where its mallet was (inMalletFrame):
  * a porcelain staff with gold bands, a gold knop, and a porcelain crescent
- * moon cradling an orb of its psychic light, a gold star above.
+ * moon cradling an orb of its psychic light, a gold star above. Beside the
+ * wider redesigned head it is held shorter and leaning out, orb and star
+ * clear of the cheek.
  */
 const crescentScepter: Held = (k, light, hot) =>
   k.put(
@@ -214,15 +217,16 @@ const crescentScepter: Held = (k, light, hot) =>
     named(
       "crescent-scepter",
       inMalletFrame(k, (x) => {
-        const hx = x + 7,
-          hy = 92;
+        const beside = redesignOf(k.id),
+          hx = x + 7,
+          hy = beside ? 104 : 92;
         // A crescent opening upward: a deep arc below, a shallow one inside it.
         const moon = `M${hx - 18} ${hy - 6}A18 18 0 0 0 ${hx + 18} ${hy - 6}A24 24 0 0 1 ${hx - 18} ${hy - 6}Z`;
         const staff = `M${x} 155L${x + 6} ${hy + 11}`;
-        return (
+        const scepter =
           k.line(staff, k.ink, 5.4) +
           k.line(staff, GLAZE.white, 3.6) +
-          [130, 114]
+          (beside ? [138, 124] : [130, 114])
             .map((y) =>
               k.line(`M${x + (155 - y) * 0.13 - 3} ${y}h6.5`, GLAZE.gilt, 2.6),
             )
@@ -247,8 +251,10 @@ const crescentScepter: Held = (k, light, hot) =>
             GLAZE.gilt,
             k.ink,
             0.6,
-          )
-        );
+          );
+        return beside
+          ? `<g transform="rotate(${k.side ? 12 : 16} ${x} 155)">${scepter}</g>`
+          : scepter;
       }),
     ),
   );

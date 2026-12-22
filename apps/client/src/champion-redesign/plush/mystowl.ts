@@ -1,4 +1,5 @@
 import { backMark } from "../back-mark";
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { definitions, flat, group, line, mirrored, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
@@ -148,9 +149,12 @@ const NIGHT = [
   [6, 12, 2.4],
   [-3, 21, 2.8],
 ] as const;
+/** A star of a wing, named for the skin that joins them (Goldmend). */
+const wingStar = (x: number, y: number, r: number, fill: string) =>
+  mark(star(x, y, r, fill), "star", [x, y, r]);
 const sky = (t: Tones, x: number, y: number) =>
   NIGHT.map(([dx, dy, r], i) =>
-    star(x + dx, y + dy, r, i % 2 ? "#ffffff" : t.p.glow),
+    wingStar(x + dx, y + dy, r, i % 2 ? "#ffffff" : t.p.glow),
   ).join("");
 const plumage = (k: Kit, t: Tones, name: string) =>
   k.linear(
@@ -176,6 +180,7 @@ const openWing = (k: Kit, t: Tones, name: string) =>
         2.2,
         0.65,
       ),
+    { kind: "lobe" },
   );
 /** The near wing, folded over its side. */
 const foldedWing = (k: Kit, t: Tones) =>
@@ -186,9 +191,10 @@ const foldedWing = (k: Kit, t: Tones) =>
       flat("M106 160Q128 160 142 152L170 160V180H106Z", t.night) +
       line("M99 142q5 7 11 1q5 7 11 0q5 5 10-3", t.down, 2.4, 0.9) +
       line("M100 131q4.6 5.6 9.6 0.6q4.6 5 9 0", t.fur.lit, 2.2, 0.7) +
-      star(122, 154, 3.6, t.p.glow) +
-      star(137, 160, 3, "#ffffff") +
-      star(150, 162, 2.4, t.p.glow),
+      wingStar(122, 154, 3.6, t.p.glow) +
+      wingStar(137, 160, 3, "#ffffff") +
+      wingStar(150, 162, 2.4, t.p.glow),
+    { kind: "lobe" },
   );
 /** Half the closed cloak, from behind. */
 const closedWing = (k: Kit, t: Tones, name: string) =>
@@ -199,6 +205,7 @@ const closedWing = (k: Kit, t: Tones, name: string) =>
       flat("M96 150Q108 158 119 151Q130 157 150 148V180H96Z", t.night) +
       line("M100 128q6 7 12 1q6 6 12 0q5 5 10-1", t.fur.lit, 2.2, 0.65) +
       line("M100 141Q109 146 118 139Q128 145 142 138", t.down, 2.2, 0.85),
+    { kind: "lobe" },
   );
 /**
  * From behind over a costume: the wings hang at its sides, so the garment
@@ -208,19 +215,24 @@ const partedBack = (k: Kit, t: Tones) => {
   const half = (name: string) =>
     group(
       closedWing(k, t, name) +
-        star(118, 158, 3.6, t.p.glow) +
-        star(131, 153, 2.6, "#ffffff"),
+        wingStar(118, 158, 3.6, t.p.glow) +
+        wingStar(131, 153, 2.6, "#ffffff"),
       "translate(36 0) scale(.8 1) rotate(-5 118 116)",
     );
   return half("r") + mirrored(half("l"));
 };
 const cloakBack = (k: Kit, t: Tones, skin: string | null) =>
-  closedWing(k, t, "r") +
-  mirrored(closedWing(k, t, "l")) +
-  star(118, 158, 3.6, t.p.glow) +
-  star(131, 153, 2.6, "#ffffff") +
-  star(80, 159, 2.8, "#ffffff") +
-  star(69, 154, 3.4, t.p.glow) +
+  // Each wing with its own stars, so a skin can join them (Goldmend).
+  `<g>${
+    closedWing(k, t, "r") +
+    wingStar(118, 158, 3.6, t.p.glow) +
+    wingStar(131, 153, 2.6, "#ffffff")
+  }</g>` +
+  mirrored(
+    closedWing(k, t, "l") +
+      wingStar(120, 159, 2.8, "#ffffff") +
+      wingStar(131, 154, 3.4, t.p.glow),
+  ) +
   backMark(
     "crescent",
     path(

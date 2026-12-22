@@ -28,7 +28,7 @@ export function goldmendPieces(
   id: string,
   stage: number,
 ): string {
-  const box = measure(layer);
+  const box = measure(layer, k.id);
   if (!box) return "";
   const grown = stage >= 3;
   return kinds

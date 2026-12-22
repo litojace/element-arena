@@ -1,4 +1,5 @@
 import { backMark } from "../back-mark";
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, line, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
@@ -143,10 +144,11 @@ const shell = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
         [0.5, t.shell],
         [1, t.shellDark],
       ]),
-      line(s.plates, t.shellDark, 4.4, 0.85) +
+      mark(line(s.plates, t.shellDark, 4.4, 0.85), "seam") +
         line(s.lit, t.p.light, 2.2, 0.55) +
         line(s.rim, t.shellDark, 11, 0.6) +
         line(s.rim, t.rim, 7),
+      { kind: "lobe" },
     ) +
     rooted +
     moss(k, "moss", [t.moss, t.mossDeep], s.moss, s.mossLit, [74, 108]) +

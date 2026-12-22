@@ -1,3 +1,4 @@
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import {
   alongSpine,
@@ -44,30 +45,35 @@ const tentacle = (
   side: 1 | -1,
   suckers = 4,
 ) => {
-  const ys = spine.map(([, y]) => y);
-  return k.form(
-    ribbon(spine),
-    k.linear(
-      name,
-      [0, Math.min(...ys) - 6, 0, Math.max(...ys) + 8],
-      [
-        [0, t.fur.coat],
-        [0.45, t.p.mid],
-        [1, t.fur.deep],
-      ],
-    ),
-    rounded(spine, spine[0][2], t.p.dark, side) +
-      alongSpine(spine, suckers, [0.36, 0.9])
-        .map(({ x, y, half, dx, dy }) =>
-          dot(
-            x - dy * half * 0.46 * side,
-            y + dx * half * 0.46 * side,
-            half * 0.34,
-            half * 0.34,
-            t.sucker,
-          ),
-        )
-        .join(""),
+  const ys = spine.map(([, y]) => y),
+    [x, y, r] = spine[spine.length - 1];
+  return (
+    k.form(
+      ribbon(spine),
+      k.linear(
+        name,
+        [0, Math.min(...ys) - 6, 0, Math.max(...ys) + 8],
+        [
+          [0, t.fur.coat],
+          [0.45, t.p.mid],
+          [1, t.fur.deep],
+        ],
+      ),
+      rounded(spine, spine[0][2], t.p.dark, side) +
+        alongSpine(spine, suckers, [0.36, 0.9])
+          .map(({ x, y, half, dx, dy }) =>
+            dot(
+              x - dy * half * 0.46 * side,
+              y + dx * half * 0.46 * side,
+              half * 0.34,
+              half * 0.34,
+              t.sucker,
+            ),
+          )
+          .join(""),
+    ) +
+    // Its tip, unseen: Goldmend dips it in gold ink.
+    mark(dot(x, y, r, r, "none"), "tip")
   );
 };
 const flip = (spine: Spine): Spine => spine.map(([x, y, r]) => [200 - x, y, r]);

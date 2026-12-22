@@ -1,4 +1,5 @@
 import { backMark, markShift } from "../back-mark";
+import { markGroup } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
@@ -110,7 +111,11 @@ const snail = (k: Kit, t: Tones, x: number, y: number) =>
 const blooms = (t: Tones, flowers: Garden["flowers"]) =>
   flowers
     .map(([x, y, r, color]) =>
-      flower(x, y, color === "petal" ? t.petal : "#ffffff", r),
+      markGroup(
+        flower(x, y, color === "petal" ? t.petal : "#ffffff", r),
+        "bloom",
+        [x, y, r],
+      ),
     )
     .join("");
 /** The snail's box on the moss, for flowers to give way to it. */

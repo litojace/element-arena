@@ -1,3 +1,4 @@
+import { mark, type MarkKind } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { alongSpine, flat, group, line, path, smooth, type Pt } from "../kit";
 import type { Kit } from "./soft";
@@ -90,21 +91,27 @@ export const crystal = (
   [ice, deep]: readonly [string, string],
   turn = 0,
   stroke = 1.8,
+  /** Its name for the skins that set it in gold, and its foot. */
+  tagged?: { kind: MarkKind; at?: readonly number[] },
 ) => {
-  const waist = +(-h * 0.22).toFixed(2);
+  const waist = +(-h * 0.22).toFixed(2),
+    edge = `M0 ${-h}L${w} ${waist}L0 ${h}L${-w} ${waist}Z`;
   return group(
-    path(
-      `M0 ${-h}L${w} ${waist}L0 ${h}L${-w} ${waist}Z`,
-      ice,
-      ` stroke-width="${stroke}"`,
-    ) +
+    path(edge, ice, ` stroke-width="${stroke}"`) +
       flat(`M0 ${-h}L0 ${h}L${w} ${waist}Z`, deep, 0.5) +
       flat(`M0 ${h}L${w} ${waist}L0 ${waist * 0.2}Z`, deep, 0.6) +
       flat(
         `M${-w * 0.16} ${-h * 0.72}L${-w * 0.7} ${waist}L${-w * 0.16} ${h * 0.1}Z`,
         "#ffffff",
         0.85,
-      ),
+      ) +
+      (tagged
+        ? mark(
+            path(edge, "none", ` stroke-width="${stroke}"`),
+            tagged.kind,
+            tagged.at,
+          )
+        : ""),
     `translate(${x} ${y})${turn ? ` rotate(${turn})` : ""}`,
   );
 };

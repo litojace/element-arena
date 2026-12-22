@@ -33,7 +33,10 @@ const TUFT =
   "M67 88Q53 88 47.6 96Q52 98 54 101Q47 104 46 111Q51 110.6 55 112.6Q52.6 118 56 123.4Q69 123 78 112Z";
 /** The ear on the viewer's left, a crystal grown from its tip. */
 const ear = (k: Kit, t: Tones, name: string, back: boolean) =>
-  crystal([68, 18], [5.6, 10.6], t.gem, -6) +
+  crystal([68, 18], [5.6, 10.6], t.gem, -6, 1.8, {
+    kind: "tip",
+    at: [0, 9, 1.05],
+  }) +
   k.form(
     `${EAR.edge}Z`,
     k.linear(
@@ -185,6 +188,7 @@ const ring = (t: Tones) => {
           t.gem,
           a * 20,
           1.6,
+          { kind: "lobe" },
         ),
       )
       .join("")

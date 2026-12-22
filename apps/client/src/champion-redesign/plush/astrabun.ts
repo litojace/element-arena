@@ -1,4 +1,5 @@
 import { backMark } from "../back-mark";
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, group, line, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
@@ -53,11 +54,12 @@ const ears = (k: Kit, t: Tones, dir: RedesignView) => {
   const one = (edge: string, inner: string) =>
     k.form(`${edge}Z`, coat, dir === "up" ? "" : flat(inner, inside), {
       outline: edge,
+      kind: "lobe",
     });
   const pair = (tall: (d: string) => string, folded: (d: string) => string) =>
     one(tall(TALL.edge), tall(TALL.inner)) +
     one(folded(FOLDED.edge), folded(FOLDED.inner)) +
-    path(folded(FOLDED.tip), coat);
+    mark(path(folded(FOLDED.tip), coat), "lobe");
   if (dir === "left") return pair(shift(11), shift(-1));
   const both = pair(shift(0), shift(0));
   return dir === "up" ? group(both, "translate(200 0) scale(-1 1)") : both;

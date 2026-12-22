@@ -1,4 +1,5 @@
 import { backMark } from "../back-mark";
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { duskveilSleeves } from "../duskveil-dress";
 import { lantern, litEye } from "../duskveil-light";
@@ -247,7 +248,7 @@ const crook = (k: Kit, t: Tones, root: string) => {
   const d = `${root}Q153 142 157 120Q160 98 171 93Q179 91 179 99`;
   return (
     line(d, t.p.dark, 7.6) +
-    line(d, mixHex(t.p.dark, t.p.light, 0.3), 4.2) +
+    mark(line(d, mixHex(t.p.dark, t.p.light, 0.3), 4.2), "seam") +
     line("M155 124Q159 101 169 95", mixHex(t.p.dark, t.p.light, 0.65), 1.6) +
     group(lantern(k, t.p, 0, 0), "translate(179 98) scale(.9)")
   );

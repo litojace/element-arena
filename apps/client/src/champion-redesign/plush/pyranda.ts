@@ -1,3 +1,4 @@
+import { markGroup } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../creature-design";
 import { pyrandaSweat } from "../../skins/pyranda-sweat";
@@ -156,7 +157,13 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
       // From behind the whole tail shows, down to its round root on the rump.
       { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
     ) +
-    ember(k, t.p.glow, tip.x, tip.y)
+    markGroup(ember(k, t.p.glow, tip.x, tip.y), "tip", [
+      tip.x,
+      tip.y - 6,
+      10,
+      0,
+      0,
+    ])
   );
 }
 

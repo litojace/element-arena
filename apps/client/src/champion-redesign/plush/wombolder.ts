@@ -1,4 +1,5 @@
 import { backMark } from "../back-mark";
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
@@ -159,6 +160,15 @@ const sprig = (t: Tones, x: number, y: number) =>
     vein: t.moss[1],
   }) +
   leaf([x, y], [x + 11, y - 9], 3.6, { blade: t.moss[0], vein: t.moss[1] });
+/** The fossil where a view shows it: none from the front. */
+const shellIn = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) =>
+  dir === "up"
+    ? backMark("fossil", fossil(k, t, 101, 141, 16), skin)
+    : dir === "left"
+      ? fossil(k, t, 150, 135, 13.4)
+      : "";
+/** Skins that set a stone of their own in the boulder, where the fossil is. */
+const SUN_STONE: ReadonlySet<string> = new Set(["wombolder-goldmend"]);
 const boulder = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const b = BOULDER[dir];
   return (
@@ -168,13 +178,10 @@ const boulder = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
       flat(b.top, t.rockTop) +
         flat(b.lit, t.rockLit) +
         flat(b.deep, t.rockDeep, 0.62) +
-        line(b.cracks, t.p.dark, 2.2, 0.5) +
-        (dir === "up"
-          ? backMark("fossil", fossil(k, t, 101, 141, 16), skin)
-          : dir === "left"
-            ? fossil(k, t, 150, 135, 13.4)
-            : ""),
+        (SUN_STONE.has(skin ?? "") ? "" : shellIn(k, t, dir, skin)),
+      { kind: "lobe" },
     ) +
+    mark(line(b.cracks, t.p.dark, 2.2, 0.5), "seam") +
     (dir === "up"
       ? sprig(t, 128, 101)
       : dir === "left"

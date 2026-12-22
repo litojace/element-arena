@@ -88,6 +88,7 @@ const crest = (k: Kit, t: Tones, dir: RedesignView) => {
         t,
         dots.map(([x, y, r]) => [dir === "up" ? 200 - x : x, y, r] as const),
       ),
+    { kind: "lobe" },
   );
 };
 
@@ -273,6 +274,7 @@ const wing = (
           } as const
         )[view].map(([x, y, r]) => [mirror ? 200 - x : x, y, r]),
       ),
+    { kind: "lobe" },
   );
 /** Over a costume: swung out from the shoulder, and back in profile. */
 const OPEN = {

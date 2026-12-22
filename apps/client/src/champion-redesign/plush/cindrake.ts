@@ -126,6 +126,7 @@ const wing = (k: Kit, t: Tones) => {
     line("M118 131Q136 113 160 109", t.rock, 10) +
       line("M124 123Q139 112 156 107.6", t.rockLit, 2.6) +
       line("M142 117Q149 126 158 135M135 121Q142 131 146 140", t.rock, 3),
+    { kind: "lobe" },
   );
 };
 /** Three rounded plates down its back, each with fire showing under it. */

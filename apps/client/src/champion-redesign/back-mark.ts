@@ -32,6 +32,7 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
     "sun-dynasty": [13, 2],
     "alma-mexicana": [-2, 21],
     "cozy-knit": [0, 17],
+    goldmend: [-9, -1],
   },
   fossil: {
     wayfarer: null,
@@ -50,7 +51,7 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
     "sun-dynasty": null,
     arirang: [0, 12],
   },
-  moon: { "sky-pirates": [0, 10], "hon-viet": [0, 9] },
+  moon: { "sky-pirates": [0, 10], "hon-viet": [0, 9], goldmend: [-5, 3] },
   mushroom: { "hon-viet": [13, -3] },
 };
 

@@ -1,3 +1,4 @@
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { alongSpine, definitions, dot, flat, line, path } from "../kit";
 import { tailOf } from "../limbs";
@@ -41,22 +42,25 @@ const scale = (
   [w, h]: readonly [number, number],
   [x, y, turn, fill]: Scale,
 ) => {
-  const a = (turn * Math.PI) / 180,
-    at = (u: number, v: number) =>
-      `${(x + (u * w * Math.cos(a) - v * h * Math.sin(a))).toFixed(1)} ${(y + (u * w * Math.sin(a) + v * h * Math.cos(a))).toFixed(1)}`;
-  return (
-    path(
-      `M${at(0, -1)}Q${at(0.95, -0.7)} ${at(0.92, 0)}Q${at(0.74, 0.66)} ${at(0, 1)}Q${at(-0.74, 0.66)} ${at(-0.92, 0)}Q${at(-0.95, -0.7)} ${at(0, -1)}Z`,
-      fill,
-      ` data-mark="scale" stroke="${t.p.dark}" stroke-width="1.7"`,
-    ) +
+  const at = (u: number, v: number) =>
+      `${(x + u * w).toFixed(1)} ${(y + v * h).toFixed(1)}`,
+    edge = `M${at(0, -1)}Q${at(0.95, -0.7)} ${at(0.92, 0)}Q${at(0.74, 0.66)} ${at(0, 1)}Q${at(-0.74, 0.66)} ${at(-0.92, 0)}Q${at(-0.95, -0.7)} ${at(0, -1)}Z`;
+  const drawn =
+    flat(edge, fill) +
     line(`M${at(0, -0.2)}L${at(0, 0.66)}`, t.rib, 1.7, 0.75) +
     line(
       `M${at(-0.62, -0.1)}Q${at(-0.5, 0.42)} ${at(-0.2, 0.64)}`,
       t.rib,
       1.3,
       0.5,
-    )
+    ) +
+    // Last, so a Goldmend's gold edge and rib lie over the leaf's own.
+    mark(path(edge, "none", ' stroke-width="1.7"'), "scale", [x, y, w, h]);
+  // Each line turned on its own, with no group round the leaf: what grows
+  // from the tail's tip (Goldmend's plume and olive) then lies over the rest.
+  return drawn.replaceAll(
+    "<path ",
+    `<path transform="rotate(${turn.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" `,
   );
 };
 /** Rows of scales, given from the top; each row lies over the next one. */

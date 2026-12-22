@@ -254,7 +254,7 @@ const crescentGem: HeadDesign = (h) => {
   const stars = h.stage >= 2 ? halo(h, starMark(k), MYSTOWL_HALO) : {};
   // On the forehead: not seen from behind.
   if (k.back) return stars;
-  const b = boxOf(h.own);
+  const b = boxOf(h.own, h.k.id);
   const top = skullTop(k),
     brow = browLine(k);
   const [x, y] = b ? mid(b) : bandFront(k, top + (brow - top) * 0.5, 4);
@@ -323,7 +323,7 @@ const starStitch: HeadDesign = ({ k, light }) => {
  */
 const orbitSigil: HeadDesign = (h) => {
   const { k, light, hot } = h;
-  const b = boxOf(h.own);
+  const b = boxOf(h.own, h.k.id);
   if (!b) return halo(h);
   const [x, cy] = mid(b),
     r = Math.min(10.5, (b.x1 - b.x0) * 0.7),
@@ -438,7 +438,7 @@ const featherCirclet: HeadDesign = (h) => {
  */
 const gildedYuzu: HeadDesign = (h) => {
   const { k, light, hot } = h;
-  const b = boxOf(h.own);
+  const b = boxOf(h.own, h.k.id);
   const top = skullTop(k);
   const [a, bb] = headSpan(k, top + 4);
   const x = b ? mid(b)[0] : layerX(k, (a + bb) / 2),
@@ -495,7 +495,7 @@ const gildedYuzu: HeadDesign = (h) => {
 /** Pangrove's sprout, re-made as two leaf-feathers, gold and porcelain, rising from the crown. */
 const leafFeathers: HeadDesign = (h) => {
   const { k, light } = h;
-  const b = boxOf(h.own);
+  const b = boxOf(h.own, h.k.id);
   const top = skullTop(k);
   const [a, bb] = headSpan(k, top + 4);
   const x = b ? mid(b)[0] : layerX(k, (a + bb) / 2),
@@ -597,13 +597,9 @@ const moonGlow: HeadDesign = ({ k, own, light, hot, stage }) => {
     `</g>`;
   // A little smaller than its own (owner, 15 Dec: "thu nhỏ mặt trăng lại
   // chút"), the crescent and its glow together, about the crescent's middle.
-  const nums = (
-    /\sd="([^"]+)"/.exec(moon)?.[1].match(/-?\d*\.?\d+/g) ?? []
-  ).map(Number);
-  const xs = nums.filter((_, i) => i % 2 === 0),
-    ys = nums.filter((_, i) => i % 2 === 1);
-  const cx = r1((Math.min(...xs) + Math.max(...xs)) / 2),
-    cy = r1((Math.min(...ys) + Math.max(...ys)) / 2);
+  const box = boxOf(moon, k.id);
+  if (!box) return { flame: own };
+  const [cx, cy] = mid(box).map(r1);
   const smaller = `<g transform="translate(${cx} ${cy}) scale(${MOON_SCALE}) translate(${-cx} ${-cy})">${moon}${glow}</g>`;
   return { flame: own.replace(moon, smaller) };
 };

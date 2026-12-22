@@ -1,3 +1,4 @@
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { alongSpine, definitions, dot, group, line, mirrored } from "../kit";
 import { FAR, NEAR, STEM, turned } from "../lumoth-antennae";
@@ -53,7 +54,7 @@ const antenna = (k: Kit, t: Tones, name: string) => {
     line(COMB, t.p.mid, 2.3) +
     line(STALK, t.p.dark, 3) +
     dot(x, y, 5, 5, t.p.dark) +
-    dot(x, y, 3.9, 3.9, t.p.glow) +
+    mark(dot(x, y, 3.9, 3.9, t.p.glow), "tip") +
     dot(x - 1.2, y - 1.4, 1.5, 1.5, "#ffffff")
   );
 };
@@ -62,7 +63,7 @@ const antenna = (k: Kit, t: Tones, name: string) => {
 /** A little moon: its ring, the dark round it and the light in it. */
 const moon = (t: Tones, x: number, y: number, r: number) =>
   dot(x, y, r * 1.7, r * 1.7, t.moon, 0.4) +
-  dot(x, y, r * 1.3, r * 1.36, t.p.accent) +
+  mark(dot(x, y, r * 1.3, r * 1.36, t.p.accent), "spot") +
   dot(x, y, r, r * 1.06, t.p.glow) +
   dot(x + r * 0.12, y + r * 0.1, r * 0.56, r * 0.64, t.p.dark) +
   dot(x - r * 0.24, y - r * 0.3, r * 0.24, r * 0.24, "#ffffff");
@@ -92,6 +93,7 @@ const wing = (
       line(d, t.moon, 4.6, 0.7) +
       line(veins, t.p.light, 2, 0.8) +
       marks,
+    { kind: "lobe" },
   );
 /** The wings on the viewer's right. */
 const upper = (k: Kit, t: Tones, side: string) =>

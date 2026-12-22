@@ -1,7 +1,9 @@
+import type { CharacterId } from "@arena/shared";
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
-import { svgPoints } from "./svg-points";
+import { redesignOf } from "../champion-redesign/registry";
+import { mainShape, svgPoints } from "./svg-points";
 
 /**
  * What the Goldmend pieces (goldmend-pieces.ts) and restyles
@@ -16,8 +18,6 @@ export interface Rect {
   y1: number;
 }
 export interface Box extends Rect {
-  /** Everything the layer draws. */
-  all: Rect;
   /** The main shape's first point (a tail's root, an arm's shoulder). */
   start: Pt;
 }
@@ -33,28 +33,36 @@ export const INK = GLAZE.ink;
 export const PALE = "#eef0f5";
 
 /**
- * Where a layer's own part sits, in canvas units (the layer's own
- * scale-and-move wrapper applied): the box of its main shape (its first),
- * the box of everything the part draws, and the first shape's first point
- * (a tail's root, an arm's shoulder).
+ * The main shape read with only its outermost group applied. A right-hand
+ * view is a mirror image inside another group, so pieces placed by this sit
+ * on the wrong side there (Glacelle's flap, Halcyra's wing, Mystowl's gem).
  */
-export function measure(drawn: string): Box | null {
-  // The part's own art: a skin's pattern laid over it comes after, masked.
-  const layer = drawn.split("<mask")[0];
-  const m = /^<g transform="matrix\(([^)]+)\)">/.exec(layer)?.[1];
+function outerShape(svg: string): [number, number][] | null {
+  const m = /^<g transform="matrix\(([^)]+)\)">/.exec(svg)?.[1];
   const [a, , , d, e, f] = m
     ? m.split(/[\s,]+/).map(Number)
     : [1, 0, 0, 1, 0, 0];
-  const toCanvas = (pts: Pt[]) =>
-    pts.map(([x, y]): Pt => [a * x + e, d * y + f]);
-  const first = /<(path|ellipse)\b[^>]*>/.exec(layer)?.[0];
-  const main = first ? toCanvas(svgPoints(first)) : [];
-  if (!main.length) return null;
-  return {
-    ...boxOf(main),
-    all: boxOf(toCanvas(svgPoints(layer))),
-    start: main[0],
-  };
+  const first = /<(path|ellipse|circle)\b[^>]*>/.exec(svg)?.[0];
+  return first
+    ? svgPoints(first).map(([x, y]) => [a * x + e, d * y + f])
+    : null;
+}
+/**
+ * Where a champion's own part sits, for the piece that takes its place. The
+ * drawings players see keep the reading they were made with until that is
+ * put right on main, on its own.
+ */
+export const partShape = (svg: string, id: CharacterId) =>
+  redesignOf(id) ? mainShape(svg) : outerShape(svg);
+/**
+ * Where a layer's own part sits, in canvas units (every group round it
+ * applied): the box of its main shape (its first), and that shape's first
+ * point (a tail's root, an arm's shoulder).
+ */
+export function measure(drawn: string, id: CharacterId): Box | null {
+  // The part's own art: a skin's pattern laid over it comes after, masked.
+  const main = partShape(drawn.split("<mask")[0], id);
+  return main?.length ? { ...boxOf(main), start: main[0] } : null;
 }
 export function boxOf(pts: Pt[]): Rect {
   const xs = pts.map((p) => p[0]),

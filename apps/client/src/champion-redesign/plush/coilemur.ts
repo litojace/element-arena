@@ -1,3 +1,4 @@
+import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../creature-design";
 import {
@@ -154,7 +155,12 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   };
   const middle = (gap.from + gap.to) / 2;
   const step = 0.8 / turns;
-  const rings = bars(alongSpine(spine, turns, [0.13, 0.13 + 0.8 - step]), 0.5);
+  const places = alongSpine(spine, turns, [0.13, 0.13 + 0.8 - step]),
+    rings = bars(places, 0.5),
+    inside = bars(
+      places.map((p) => ({ ...p, half: p.half - 4 })),
+      0.5,
+    );
   const light = k.radial(
     "lamp",
     [middle, gap.y, 24],
@@ -173,6 +179,9 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
         rounded(spine, half, t.p.dark),
       { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
     ) +
+    // The rings again, unseen, short of the tail's edge and out of its clip,
+    // with where its tip ends: Goldmend lights them and hangs a bell there.
+    mark(line(inside, "none", 0), "band", [tip.x, tip.y - 6]) +
     arc(gap.from, gap.to, gap.y, t) +
     spark(middle, gap.y, 6, t.p.glow) +
     dot(middle, gap.y, 2.2, 2.2, "#fffdf0")
