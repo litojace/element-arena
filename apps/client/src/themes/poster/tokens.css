@@ -150,6 +150,10 @@
   --tx-new-paper: #5b36d1;
   --tx-time: #5fd0ff;
   --tx-time-paper: #00648a;
+  /* A raider's signals (raid-pings.css): one colour each, the game's own. */
+  --ping-stack: var(--gold);
+  --ping-revive: var(--tx-ok);
+  --ping-bait: var(--sev-warn);
   /* Anton has one weight: never let the browser fake a bold of it. */
   font-synthesis: none;
   --font-display: "Anton", "Arial Narrow", sans-serif;
