@@ -10,6 +10,9 @@
  * - `gardens-wide`: the whole garden from the water, unlit;
  * - `gardens-wide-near`, `-middle`, `-last`: its lanterns by the water, half
  *   way up, at the Lantern Yard;
+ * - `gardens-row-far`, `gardens-row`, `-lit`: Teahouse Row's sky, the street
+ *   and its houses, their windows and lanterns lit;
+ * - `gardens-row-strays`: what the copies have moved there;
  * - `gardens-copy-1` to `-13`: Inkpurr's copies on the roofs and hedges;
  * - `gardens-boat-far`, `-near`: Tidefin's rowboat, its two sides;
  * - `-soft`: out of focus, behind a close shot.
@@ -18,9 +21,10 @@ import type { SceneBox } from "../../backdrops/backdrop";
 import { FRAME } from "../vale-frame";
 import type { Ctx } from "./brush";
 import { COPIES, copyBox, copyPicture } from "../gardens-copies";
-import { WIDE_LIGHTS } from "../gardens-lights";
+import { ROW_LIGHTS, ROW_STRAYS, WIDE_LIGHTS } from "../gardens-lights";
 import { BOAT } from "./gardens-boat";
 import { paintCopy } from "./gardens-copies";
+import { rowFar, rowLit, rowStrays, rowUnlit } from "./gardens-row";
 import { wideFar, wideLit, wideUnlit } from "./gardens-wide";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
@@ -80,11 +84,17 @@ export const GARDENS_SET = {
     "gardens-wide-near": cut(WIDE_LIGHTS.near, wideLit("near")),
     "gardens-wide-middle": cut(WIDE_LIGHTS.middle, wideLit("middle")),
     "gardens-wide-last": cut(WIDE_LIGHTS.far, wideLit("far")),
+    "gardens-row-far": { ...whole(rowFar), opaque: true },
+    "gardens-row": whole(rowUnlit),
+    "gardens-row-strays": cut(ROW_STRAYS, rowStrays),
+    "gardens-row-lit": cut(ROW_LIGHTS, rowLit),
     ...copies,
     ...BOAT,
   },
   soft: {
     "gardens-far-soft": { from: "gardens-far", blur: 14 },
+    "gardens-row-far-soft": { from: "gardens-row-far", blur: 14 },
+    "gardens-row-soft": { from: "gardens-row", blur: 9 },
     "gardens-wide-soft": { from: "gardens-wide", blur: 9 },
   },
 } satisfies ScenerySet;

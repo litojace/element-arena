@@ -8,13 +8,17 @@
  *   Yard's wall. Its lanterns are out; each group's light is a picture over
  *   the unlit one.
  *
- * A close shot shows both out of focus (painted so).
+ * Teahouse Row is the same: its sky, its street, what the copies have moved
+ * (gone once the lanterns are lit), its lights.
+ *
+ * A close shot shows each out of focus (painted so).
  */
 import { COPIES, copyBox, copyPicture } from "../scenery/gardens-copies";
-import { WIDE_LIGHTS } from "../scenery/gardens-lights";
+import { ROW_LIGHTS, ROW_STRAYS, WIDE_LIGHTS } from "../scenery/gardens-lights";
 import type { Backdrop, ScenePiece } from "./backdrop";
 
 const SKY: ScenePiece[] = [{ picture: "gardens-far" }];
+const ROW_SKY: ScenePiece[] = [{ picture: "gardens-row-far" }];
 
 /** Inkpurr's copies, their grins coming in one by one. */
 const GRINS: ScenePiece[] = COPIES.map((place, i) => ({
@@ -51,6 +55,36 @@ export const GARDENS_BACKDROPS = {
     layers: {
       far: [{ picture: "gardens-far-soft" }],
       mid: [{ picture: "gardens-wide-soft" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-row": {
+    layers: {
+      far: ROW_SKY,
+      mid: [
+        { picture: "gardens-row" },
+        { picture: "gardens-row-strays", box: ROW_STRAYS },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-row-lit": {
+    layers: {
+      far: ROW_SKY,
+      mid: [
+        { picture: "gardens-row" },
+        { picture: "gardens-row-lit", box: ROW_LIGHTS },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-row-close": {
+    layers: {
+      far: [{ picture: "gardens-row-far-soft" }],
+      mid: [{ picture: "gardens-row-soft" }],
     },
     ground: "painted",
     light: "moon",

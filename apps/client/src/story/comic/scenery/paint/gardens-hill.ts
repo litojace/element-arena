@@ -109,7 +109,7 @@ export function pathNear(x: number, z: number) {
 }
 
 /** Cobbles: rounded stones set close, by the nearest of jittered points. */
-function cobbleAt(
+export function cobbleAt(
   x: number,
   y: number,
   size: number,
