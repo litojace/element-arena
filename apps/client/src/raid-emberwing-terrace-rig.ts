@@ -239,7 +239,7 @@ export function paintSkyTerrace(
       });
     }
   }
-  // ── ember rain: a coal falling on each circle, then the burn it leaves
+  // ── ember rain: a coal over each circle from its warning on, then the burn it leaves
   keepLandings(rig.landings, r.warnings, state.time);
   for (const w of r.warnings) {
     if (w.kind !== "ember-rain") continue;
@@ -258,12 +258,18 @@ export function paintSkyTerrace(
     const d = sortAt(w.y + 2);
     put("ember-tail", e.x, e.y, {
       rot: e.turn,
-      sx: 1 + 0.08 * nz(t, w.id),
+      sx: e.size * (1 + 0.08 * nz(t, w.id)),
+      sy: e.size * e.tail * (1 + 0.06 * nz(t * 1.4, w.id + 3)),
       alpha: e.alpha,
       add: true,
       depth: d,
     });
-    put("ember", e.x, e.y, { rot: e.turn, alpha: e.alpha, depth: d + 1e-6 });
+    put("ember", e.x, e.y, {
+      s: e.size,
+      rot: e.turn,
+      alpha: e.alpha,
+      depth: d + 1e-6,
+    });
   }
   for (const l of rig.landings.values()) {
     const m = emberMark(l, state.time);

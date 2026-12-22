@@ -3,7 +3,7 @@
  * tail of fire behind it, and the burn it leaves (its soot, and the heat in
  * its cracks). ember-rain.ts says when and where each one shows.
  */
-import { TAU, crackLine, rng, type AddPiece, type Ctx } from "./kit";
+import { TAU, rng, type AddPiece, type Ctx } from "./kit";
 
 /** The burn's radius in its picture; a landing scales it to its circle. */
 export const MARK_R = 40;
@@ -89,14 +89,63 @@ function tail(ctx: Ctx) {
     ctx.fill();
   }
 }
-/** The seed the burn's cracks grow from, in its soot and in its heat alike. */
-const CRACKS = 61;
-/** The cracks out of the hit's heart. */
-function cracks(ctx: Ctx, width: number, color: string) {
-  const r = rng(CRACKS);
-  ctx.lineCap = "round";
-  for (let i = 0; i < 6; i++)
-    crackLine(ctx, r, 0, 0, (i / 6) * TAU + r() * 0.5, 4, 6, width, color);
+/** A crack in the stone: straight breaks, each narrower than the last. */
+interface Crack {
+  points: [number, number][];
+  /** Its width where it starts; it runs out to nothing. */
+  w: number;
+}
+/** The broken stone under the hit, the same in its soot and in its heat: each
+ * crack opens at the heart and forks once on its way out. */
+const BROKEN: Crack[] = (() => {
+  const r = rng(61),
+    found: Crack[] = [],
+    SPOKES = 6;
+  const run = (from: [number, number], a: number, steps: number, w: number) => {
+    const points = [from];
+    let [x, y] = from;
+    for (let i = 0; i < steps; i++) {
+      // Stone breaks in straight lines and sharp corners, left then right.
+      const turn = (i % 2 ? 1 : -1) * (0.22 + r() * 0.4),
+        len = 5 + r() * 4.5;
+      x += Math.cos(a + turn) * len;
+      y += Math.sin(a + turn) * len;
+      points.push([x, y]);
+    }
+    found.push({ points, w });
+    return points;
+  };
+  for (let i = 0; i < SPOKES; i++) {
+    const a = ((i + r() * 0.55) / SPOKES) * TAU;
+    const main = run([0, 0], a, i % 2 ? 3 : 4, 4.4);
+    run(main[2], a + (i % 2 ? 0.95 : -0.95), 2, 1.7);
+  }
+  return found;
+})();
+/** Fill the cracks, `wide` of their width, moved by `dy`. */
+function cracks(
+  ctx: Ctx,
+  wide: number,
+  color: string | CanvasGradient,
+  dy = 0,
+) {
+  ctx.fillStyle = color;
+  for (const { points, w } of BROKEN) {
+    const left: [number, number][] = [],
+      right: [number, number][] = [];
+    points.forEach(([x, y], i) => {
+      const [px, py] = points[Math.max(0, i - 1)],
+        [nx, ny] = points[Math.min(points.length - 1, i + 1)],
+        a = Math.atan2(ny - py, nx - px) + Math.PI / 2,
+        half = (w / 2) * wide * (1 - i / (points.length - 1));
+      left.push([x + Math.cos(a) * half, y + Math.sin(a) * half + dy]);
+      right.unshift([x - Math.cos(a) * half, y - Math.sin(a) * half + dy]);
+    });
+    ctx.beginPath();
+    for (const [x, y] of [...left, ...right]) ctx.lineTo(x, y);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 /** Soot thrown out from the hit: a dark heart, smudges to its edge, crumbs of coal. */
 function soot(ctx: Ctx) {
@@ -129,7 +178,9 @@ function soot(ctx: Ctx) {
       0.45,
     );
   }
-  cracks(ctx, 1.4, "rgba(5,3,3,0.75)");
+  // The broken stone: dark gaps, the light on their far edges.
+  cracks(ctx, 1.25, "rgba(178,132,108,0.34)", 0.9);
+  cracks(ctx, 1.15, "rgba(5,3,3,0.9)");
   for (let i = 0; i < 11; i++) {
     const a = r() * TAU,
       d = MARK_R * (0.25 + r() * 0.5),
@@ -155,7 +206,13 @@ function heat(ctx: Ctx) {
   g.addColorStop(1, "rgba(220,50,10,0)");
   ctx.fillStyle = g;
   ctx.fillRect(-MARK_R, -MARK_R, MARK_R * 2, MARK_R * 2);
-  cracks(ctx, 1.2, "rgba(255,170,70,0.95)");
+  // Hottest where the stone gapes, dying red toward the tips.
+  const run = ctx.createRadialGradient(0, 0, 0, 0, 0, MARK_R * 0.66);
+  run.addColorStop(0, "#fff0b4");
+  run.addColorStop(0.35, "#ffb040");
+  run.addColorStop(0.75, "#ee5716");
+  run.addColorStop(1, "rgba(180,34,8,0.5)");
+  cracks(ctx, 0.8, run);
 }
 
 /** The Ember Rain's pieces. */

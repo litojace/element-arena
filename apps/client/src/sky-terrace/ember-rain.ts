@@ -6,12 +6,19 @@
  * warning's (raid-emberwing-art.ts).
  */
 
-/** How long a coal is seen falling before it lands (seconds). */
-export const EMBER_FALL = 0.5;
 /** How long its burn stays on the floor. */
 export const MARK_LIFE = 2.6;
-/** How high up it is first seen. */
-const HEIGHT = 460;
+/** How high over its circle it is first seen, and where it lets go: over the
+ * name plate of whoever stands there, which it then crosses quickly. */
+const SEEN = 148;
+const LET_GO = 134;
+/** How long the drop takes (seconds), or this share of a short warning. */
+const DROP = 0.42;
+const DROP_SHARE = 0.45;
+/** A warning's length when it doesn't say when it started. */
+const WARNED = 1.5;
+/** How far to its side it is first seen. */
+const SIDE = 16;
 const TAU = Math.PI * 2;
 
 interface EmberWarning {
@@ -20,6 +27,7 @@ interface EmberWarning {
   x: number;
   y: number;
   radius: number;
+  startedAt?: number;
   at: number;
 }
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -29,19 +37,34 @@ const hash = (n: number) => {
   return v - Math.floor(v);
 };
 
-/** The coal in the air over its circle, or nothing before and after its fall. */
+/**
+ * The coal over its circle, from the moment it is warned until it lands: it
+ * sinks slowly on the hot air, then drops. Nothing before and after.
+ */
 export function fallingEmber(w: EmberWarning, now: number) {
-  const u = 1 - (w.at - now) / EMBER_FALL;
-  if (u < -1e-9 || u > 1 + 1e-9) return undefined;
-  const side = 110 + hash(w.id) * 70;
-  // Already falling when it comes into sight, and speeding up.
-  const speed = HEIGHT * (0.5 + u);
+  const start = w.startedAt ?? w.at - WARNED,
+    left = w.at - now;
+  if (now < start - 1e-9 || left < -1e-9) return undefined;
+  const drop = Math.min(DROP, (w.at - start) * DROP_SHARE),
+    sunk = clamp((now - start) / Math.max(1e-6, w.at - start - drop)),
+    /** How far into its drop: 0 while it sinks, 1 on the floor. */
+    u = clamp(1 - left / drop);
+  // It lets go at the speed it was sinking, then speeds up.
+  const height =
+    u > 0
+      ? LET_GO * (1 - 0.2 * u - 0.8 * u * u)
+      : SEEN + (LET_GO - SEEN) * sunk;
+  const side = (hash(w.id) < 0.5 ? -1 : 1) * SIDE * (height / SEEN);
   return {
-    x: w.x + side * (1 - u),
-    y: w.y - HEIGHT * (1 - 0.5 * u - 0.5 * u * u),
+    x: w.x + side,
+    y: w.y - height,
     /** Its tail's lean from straight up: back along its path. */
-    turn: Math.atan2(side, speed),
-    alpha: clamp(u / 0.2),
+    turn: Math.atan2(side, height || 1),
+    /** How long its tail streams, of the tail's picture. */
+    tail: 0.34 + 0.66 * clamp(u * 1.6),
+    /** Nearer as it comes down. */
+    size: 0.95 + 0.2 * u,
+    alpha: clamp((now - start) / 0.1),
   };
 }
 

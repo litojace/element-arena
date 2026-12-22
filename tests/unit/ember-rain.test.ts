@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  EMBER_FALL,
   MARK_LIFE,
   emberMark,
   fallingEmber,
@@ -16,29 +15,64 @@ const warning = {
   x: 600,
   y: 500,
   radius: 48,
+  startedAt: 8.5,
   at: 10,
 };
 
 describe("an ember of the Ember Rain", () => {
-  it("falls faster and faster onto the middle of its circle, right on time", () => {
-    expect(fallingEmber(warning, 10 - EMBER_FALL - 0.01)).toBeUndefined();
-    const path = [0.9, 0.6, 0.3, 0].map((left) =>
-      fallingEmber(warning, 10 - left * EMBER_FALL)!,
+  it("is seen over its circle from the moment it is warned", () => {
+    // A warning's first cue: nobody waits for the coal to learn where it falls.
+    expect(fallingEmber(warning, 8.49)).toBeUndefined();
+    const seen = fallingEmber(warning, 8.6)!;
+    expect(seen.alpha).toBeCloseTo(1);
+    expect(warning.y - seen.y).toBeGreaterThan(90);
+    expect(warning.y - seen.y).toBeLessThan(160);
+    expect(Math.abs(seen.x - warning.x)).toBeLessThan(warning.radius);
+  });
+
+  it("sinks slowly, then drops onto the middle of its circle right on time", () => {
+    const path = [1.4, 1, 0.6, 0.4, 0.2, 0].map((left) =>
+      fallingEmber(warning, 10 - left)!,
     );
-    for (let i = 1; i < path.length; i++)
+    for (let i = 1; i < path.length; i++) {
       expect(path[i].y).toBeGreaterThan(path[i - 1].y);
-    expect(path[3].y - path[2].y).toBeGreaterThan(path[1].y - path[0].y);
-    expect(path[3]).toMatchObject({ x: 600, y: 500 });
+      expect(path[i].tail).toBeGreaterThanOrEqual(path[i - 1].tail);
+    }
+    // The drop, not the sinking, covers most of its height.
+    expect(path[5].y - path[3].y).toBeGreaterThan(path[2].y - path[0].y);
+    expect(path[5]).toMatchObject({ x: 600, y: 500 });
     expect(fallingEmber(warning, 10.01)).toBeUndefined();
   });
 
-  it("trails its tail back the way it came, and fades in", () => {
-    const e = fallingEmber(warning, 10 - EMBER_FALL * 0.5)!;
-    // The tail points up (0) and leans to the side it falls from.
+  it("floats over the target's name plate, and crosses it quickly", () => {
+    // A raider's name and health bar stand 66 to 126 above their feet, on top
+    // of everything: a coal behind them is not seen.
+    let hidden = 0;
+    for (let t = 8.5; t <= 10; t += 1 / 60) {
+      const height = warning.y - fallingEmber(warning, t)!.y;
+      if (height > 66 && height < 126) hidden += 1 / 60;
+    }
+    expect(hidden).toBeLessThan(0.24);
+  });
+
+  it("keeps its time when the warning is a short one", () => {
+    const short = { ...warning, startedAt: 9.4 };
+    expect(fallingEmber(short, 9.55)!.alpha).toBe(1);
+    expect(fallingEmber(short, 9.55)!.y).toBeLessThan(500);
+    expect(fallingEmber(short, 10)).toMatchObject({ x: 600, y: 500 });
+  });
+
+  it("moves without a jump, its tail back along its path", () => {
+    let last = fallingEmber(warning, 8.5)!;
+    for (let t = 8.5; t <= 10; t += 1 / 60) {
+      const e = fallingEmber(warning, t)!;
+      expect(e.y - last.y).toBeLessThan(12);
+      expect(Math.abs(e.alpha - last.alpha)).toBeLessThan(0.25);
+      last = e;
+    }
+    const e = fallingEmber(warning, 9.8)!;
     expect(Math.sign(e.turn)).toBe(Math.sign(e.x - warning.x));
     expect(Math.abs(e.turn)).toBeLessThan(Math.PI / 4);
-    expect(fallingEmber(warning, 10 - EMBER_FALL)!.alpha).toBe(0);
-    expect(e.alpha).toBe(1);
   });
 
   it("leaves a mark only where it landed, inside its circle's edge", () => {

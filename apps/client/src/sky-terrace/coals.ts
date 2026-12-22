@@ -1,6 +1,6 @@
 /**
  * A brazier's coals: lumps heaped in its mouth, back to front. Cold they are
- * charred, with a little light on top; hot, the same lumps lie on a bed of
+ * charred under ash, one of them still alive; hot, the same lumps lie on a bed of
  * heat that shows in the gaps between them, under a skin of ash.
  */
 import { TAU, ellipsePath, rng, type Ctx } from "./kit";
@@ -66,17 +66,23 @@ export function coalBed(ctx: Ctx, mouth: Mouth, seed: number, hot: boolean) {
   ellipsePath(ctx, 0, mouth.y, mouth.rx, mouth.ry);
   ctx.clip();
   bed(ctx, mouth, hot);
-  lumps(ctx, mouth, heap(mouth, seed), hot);
+  const heaped = heap(mouth, seed);
+  lumps(ctx, mouth, heaped, hot);
+  if (!hot) asleep(ctx, mouth, heaped);
   walls(ctx, mouth, hot);
   ctx.restore();
 }
+/** The fire's foot stands behind the lumps nearer than this share of the mouth. */
+const FIRE_FOOT = 0.02;
 /** Only the nearest burning lumps, drawn over the fire's foot: it rises from
  * among the coals. */
 export function nearCoals(ctx: Ctx, mouth: Mouth, seed: number) {
   ctx.save();
   ellipsePath(ctx, 0, mouth.y, mouth.rx, mouth.ry);
   ctx.clip();
-  const near = heap(mouth, seed).filter((l) => l.y > mouth.y + mouth.ry * 0.36);
+  const near = heap(mouth, seed).filter(
+    (l) => l.y > mouth.y + mouth.ry * FIRE_FOOT,
+  );
   lumps(ctx, mouth, near, true);
   ctx.restore();
 }
@@ -139,6 +145,33 @@ function lumps(ctx: Ctx, mouth: Mouth, heaped: Lump[], hot: boolean) {
       ctx.fill();
     }
   }
+}
+/** Out, but not dead: pale ash on the heap, and one coal still alive in it. */
+function asleep(ctx: Ctx, mouth: Mouth, heaped: Lump[]) {
+  const r = rng(19);
+  for (const l of heaped) {
+    if (r() < 0.45) continue;
+    lumpPath(ctx, l, 0.5 + r() * 0.2, (r() - 0.5) * 1.4, -l.s * 0.32);
+    ctx.fillStyle = `rgba(206,198,190,${0.24 + r() * 0.22})`;
+    ctx.fill();
+  }
+  const near = (l: Lump) => Math.hypot(l.x + 5, (l.y - mouth.y - 1.5) * 2);
+  const live = heaped.reduce((a, b) => (near(b) < near(a) ? b : a));
+  let g = ctx.createRadialGradient(live.x, live.y, 0, live.x, live.y, 10);
+  g.addColorStop(0, "rgba(232,72,22,0.55)");
+  g.addColorStop(1, "rgba(200,40,12,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(live.x - 10, live.y - 10, 20, 20);
+  g = ctx.createLinearGradient(0, live.y - live.s, 0, live.y + live.s * 0.8);
+  g.addColorStop(0, "#5a2a22");
+  g.addColorStop(0.5, "#b03a16");
+  g.addColorStop(1, "#f07a2c");
+  lumpPath(ctx, live, 0.88);
+  ctx.fillStyle = g;
+  ctx.fill();
+  lumpPath(ctx, live, 0.42, -0.4, -live.s * 0.3);
+  ctx.fillStyle = "rgba(196,180,170,0.5)";
+  ctx.fill();
 }
 /** The far wall over the coals: in its own shade, or lit by them. */
 function walls(ctx: Ctx, mouth: Mouth, hot: boolean) {

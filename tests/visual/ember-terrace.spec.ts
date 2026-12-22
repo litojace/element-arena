@@ -300,10 +300,12 @@ test("an Ember Rain's coal falls on its circle with its tail behind it, then bur
   const errors = await enter(page);
   const warn = (left: number) => `s.raid.airborne = true;
     s.raid.warnings = [{ id: 7, kind: "ember-rain", x: 800, y: 480, radius: 48,
-      startedAt: s.time - 1, at: s.time + ${left} }];`;
-  await push(page, warn(0.9));
+      startedAt: s.time + ${left} - 1.5, at: s.time + ${left} }];`;
+  // From its warning on: the first cue is the coal over its circle.
+  await push(page, warn(1.35));
   let t = await terrace(page);
-  expect(t.count.ember, "still high, out of sight").toBeUndefined();
+  expect(t.count).toMatchObject({ ember: 1, "ember-tail": 1 });
+  await snap(page, info, "terrace-ember-warned");
 
   await push(page, warn(0.2));
   t = await terrace(page);
