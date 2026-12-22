@@ -73,5 +73,12 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.yourFace": "…きみの顔をしてた。",
   "story.ch5.night.leavesOne":
     "一勝負するたび、ひとつ残る。いっぱいやったからね。",
+  "story.keeper.shining": "{title} · 輝き中",
+  "story.line.c5Sharing": "Lumoth：分け合うって、いいよね！",
+  "story.line.c5LanesCut": "Halcyra：光の筋？切ったよ。お礼はいらない。",
+  "story.line.c5WontDim": "光が弱まらない。その光をガラスまで運ぼう。",
+  "story.line.c5NotLooking": "Lumoth：見ない。見ない。支えてる。",
+  "story.line.c5Again": "Halcyra：外れ。狙って、息をして、もう一回。",
+  "story.line.c5Dims": "Prismellの光がやわらいだ。",
 };
 export default lines;

@@ -71,6 +71,10 @@ export interface PrismellCue {
   prismHot?: number;
   /** Mirrors are flashing before a scramble. */
   scramble?: boolean;
+  /** Curled up tight in its shell without being beaten (0-1: a story's phase). */
+  curl?: number;
+  /** Its shell's light: 1 all the way up, 0 gone out of it (that phase's). */
+  light?: number;
 }
 export type PrismellPose = ReturnType<typeof prismellPose>;
 
@@ -255,6 +259,20 @@ export function prismellPose(c: PrismellCue) {
     P.hx -= 5 * c.hurt;
     P.hrot += 0.1 * c.hurt;
     P.srot += Math.sin(t * 40) * 0.03 * c.hurt;
+    P.blink = false;
+  }
+  if (c.curl && !c.dead) {
+    // tucked in, its light up: the shell alone gives the attacks' tells
+    const { curl, light = 1 } = c;
+    P.tuck = curl;
+    P.dim = 1 - light;
+    P.sy *= lerp(1, 0.9, curl);
+    P.lift -= 4 * curl;
+    P.look = "closed";
+    P.antLen = 1 - 0.85 * curl;
+    P.shine = Math.max(P.shine, 0.55 * curl) * light;
+    P.flash *= light;
+    P.glints *= light;
     P.blink = false;
   }
   if (c.dead) {

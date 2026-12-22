@@ -1,0 +1,91 @@
+/**
+ * What a battle makes or fetches while its fight runs (docs/match-preload.md:
+ * all must be none): textures added to the game, canvas read-backs, files
+ * fetched and audio decoded. For match-nothing-loads.spec.ts and any spec
+ * that holds a moment of its own to the same rule.
+ */
+import type { Page } from "@playwright/test";
+import { exposeBattleGame } from "./helpers";
+
+export interface Made {
+  textures: string[];
+  reads: string[];
+  fetched: string[];
+  decodes: number;
+  /** The first few textures made, each with where it was made. */
+  from: string[];
+}
+
+/** A floating label's own canvas (Phaser names it with a UUID). */
+export const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
+/** Marks a texture made between two Spire floors (no fight on). */
+export const BETWEEN = " (between floors)";
+/** The dev server's own files, never the game's. */
+export const ownFile = (url: string) => !/\/@vite\/|\/__/.test(url);
+
+/**
+ * Before the page opens: count what is made while the game's page says
+ * `__live` (countTextures sets it). The battle's game is `window[game]`.
+ */
+export async function instrument(page: Page, game = "__perfGame") {
+  await exposeBattleGame(page, game);
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__made = {
+      from: [] as string[],
+      textures: [] as string[],
+      reads: [] as string[],
+      fetched: [] as string[],
+      decodes: 0,
+    };
+    const read = CanvasRenderingContext2D.prototype.getImageData;
+    CanvasRenderingContext2D.prototype.getImageData = function (
+      ...args: Parameters<typeof read>
+    ) {
+      // (Not the one pixel Phaser reads from every new canvas texture, a
+      // floating label's own among them: CanvasTexture's constructor.)
+      const [, , width, height] = args;
+      if (w.__live && width * height > 4)
+        w.__made.reads.push(
+          `${width}x${height} ` +
+            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < "),
+        );
+      return read.apply(this, args);
+    };
+    for (const proto of [
+      (window as any).BaseAudioContext?.prototype,
+      (window as any).OfflineAudioContext?.prototype,
+    ]) {
+      if (!proto?.decodeAudioData) continue;
+      const decode = proto.decodeAudioData;
+      proto.decodeAudioData = function (...args: unknown[]) {
+        if (w.__live) w.__made.decodes++;
+        return decode.apply(this, args);
+      };
+    }
+    new PerformanceObserver((list) => {
+      if (!w.__live) return;
+      for (const e of list.getEntries()) w.__made.fetched.push(e.name);
+    }).observe({ type: "resource" });
+  });
+}
+
+/** From here on everything made counts, until `__live` is false. */
+export const countTextures = (page: Page, game = "__perfGame") =>
+  page.evaluate(
+    ([BETWEEN, game]) => {
+      const w = window as any;
+      w[game].textures.on("addtexture", (key: string) => {
+        if (!w.__live) return;
+        w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
+        // Where the first few came from, for the failure's message.
+        if (w.__made.from.length < 3)
+          w.__made.from.push(
+            `${key} < ` +
+              (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
+          );
+      });
+      w.__live = true;
+    },
+    [BETWEEN, game] as const,
+  );

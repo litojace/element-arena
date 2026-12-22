@@ -10,9 +10,10 @@
  */
 import { C1_LINES } from "./lines/c1.js";
 import { C4_LINES } from "./lines/c4.js";
+import { C5_LINES } from "./lines/c5.js";
 
 /** Every chapter's lines: a new chapter adds its own here. */
-export const STORY_LINES_BY_CHAPTER = [C1_LINES, C4_LINES] as const;
+export const STORY_LINES_BY_CHAPTER = [C1_LINES, C4_LINES, C5_LINES] as const;
 
 type AllOf<U> = (U extends unknown ? (u: U) => void : never) extends (
   all: infer A,

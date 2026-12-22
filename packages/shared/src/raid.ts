@@ -31,6 +31,7 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { GrayIsAColorState } from "./story/gray-is-a-color.js";
 export * from "./raid-roster.js";
 export const RAID = {
   name: "Cragmuff",
@@ -2619,6 +2620,8 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 5's phase, "Gray Is a Color": the light you carry to the glass. */
+  glass?: GrayIsAColorState;
 }
 export interface RaidState {
   /**

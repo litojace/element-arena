@@ -76,5 +76,12 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.walkedIn": "Llegó caminando desde las afueras.",
   "story.ch5.night.yourFace": "…Tenía tu cara.",
   "story.ch5.night.leavesOne": "Cada ronda deja uno. Y ya van muchas.",
+  "story.keeper.shining": "{title} · BRILLANDO",
+  "story.line.c5Sharing": "Lumoth: ¡Compartir es querer!",
+  "story.line.c5LanesCut": "Halcyra: ¿Rayos? Cortados. De nada.",
+  "story.line.c5WontDim": "No quiere apagarse. Lleva su luz al vitral.",
+  "story.line.c5NotLooking": "Lumoth: No miro. No miro. Aguanto.",
+  "story.line.c5Again": "Halcyra: Fallaste. Apunta, respira y otra vez.",
+  "story.line.c5Dims": "Prismell baja la luz.",
 };
 export default lines;

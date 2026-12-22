@@ -1,0 +1,98 @@
+# Story chapter 5: balance runs
+
+22 December 2026, on `claude/story-chapter-5-stages`. A bot plays the
+player's seat in the server's own story room, its champion turning through
+the whole roster (`scripts/balance/story-stages.ts`, 54 games a row).
+
+## The Keeper, Prismell (`c5-t8`)
+
+Goals: the design's fight of three to four minutes; a Normal bot wins at
+least 65% and an Easy one 45%; the Encore, 50 to 75% by the human-like bot
+(`packages/shared/src/story/allies.ts`).
+
+### First, the allies
+
+At the default health (x1.7), before the allies had rules of their own for
+the light: Easy 20%, Normal 22%, human-like 35%, Hard 39%, and the "nobody
+goes down" star 0 to 2%. The raid's stand-in rule parked both allies in the
+beam, which burns, and they went down about five times a fight. Tried at x1,
+Normal bots. Two runs of the same rules, 72 games each, gave 56% and 42%, so
+only wide gaps count in the rows of 72:
+
+| Rule                                                                                                        | Games | Wins | You down | Allies down |
+| ----------------------------------------------------------------------------------------------------------- | ----- | ---- | -------- | ----------- |
+| Both stand in the beam (the raid's)                                                                         | 72    | 56%  | 1.0      | 4.8         |
+| One links, the others keep near the middle                                                                  | 72    | 35%  | 2.4      | 3.5         |
+| One links, the others keep to the sides                                                                     | 72    | 6%   | 3.8      | 4.3         |
+| Both in the beam, unburnt (the raid's Polished)                                                             | 216   | 100% | 0.6      | 0.2         |
+| **One carries when you are hurt or away, unburnt; one turns mirrors; none can open the shield without you** | 216   | 94%  | 1.7      | 1.1         |
+
+The last is the rule (`apps/server/src/story/keepers/prismell-relay.ts`).
+The row above it wins more because the allies solve the light alone.
+
+### Then its health
+
+216 games a row, four sets of seeds.
+
+| Setting | Health   | Bot        | Wins | Win time |
+| ------- | -------- | ---------- | ---- | -------- |
+| Trail   | x1.0     | Normal     | 94%  | 3:34     |
+| Trail   | **x1.1** | Easy       | 88%  | 4:01     |
+| Trail   | **x1.1** | Normal     | 88%  | 3:48     |
+| Trail   | **x1.1** | Human-like | 90%  | 3:13     |
+| Trail   | **x1.1** | Hard       | 93%  | 3:24     |
+| Trail   | x1.2     | Normal     | 87%  | 4:08     |
+| Trail   | x1.5     | Normal     | 78%  | 4:49     |
+| Encore  | x1.2     | Human-like | 81%  | 5:03     |
+| Encore  | **x1.4** | Human-like | 74%  | 5:35     |
+| Encore  | **x1.4** | Hard       | 72%  | 5:46     |
+
+"Nobody goes down" at x1.1 (54 games): Normal 22%, human-like 33%, Hard 43%.
+The phase, "Gray Is a Color", was not lost by a bot in the runs read one by
+one: fights are lost before it.
+
+After the phase's places moved (Prismell clear of its window, a fan 0.52
+radians between lanes), 108 games a row: trail Normal 90%, human-like 96%;
+Encore human-like 77%. The same within the noise, so the health stays.
+
+## The other stages
+
+Wins (54 games), with chapter 1's beside them.
+
+| Stage                            | Normal     | Human-like |
+| -------------------------------- | ---------- | ---------- |
+| `c5-t1` duel                     | 72%        | 98%        |
+| `c5-t2` teams                    | 35%        | 76%        |
+| `c5-t3` waves                    | 43%        | 96%        |
+| `c5-t4` free-for-all             | 9%         | 81%        |
+| `c5-t5` elite                    | 100%       | 100%       |
+| `c5-t6` duel, Halcyra Hard       | 0%         | 26%        |
+| **`c5-t6` duel, Halcyra Normal** | 57%        | 100%       |
+| `c5-s2` free-for-all             | 31%        | 91%        |
+| Chapter 1, `t1` to `t7`, `s2`    | 57 to 100% | 85 to 100% |
+
+`c5-t6` opens the Keeper's stage, so it plays between the two, for 65 to 80%
+human-like wins: **Hard with x0.65 of its health** (`StoryFoe.health`). Its
+Encore is Hard at full health. On the field itself, two sets of seeds
+(9000, 21000):
+
+| `c5-t6`          | Games | Normal | Human-like | Win time (human-like) |
+| ---------------- | ----- | ------ | ---------- | --------------------- |
+| **Hard, x0.65**  | 216   | **7%** | **68%**    | 35 s                  |
+| Encore, Hard, x1 | 108   | -      | 21%        | 53 s                  |
+
+How it was picked, before the field was there (by scaling the damage
+Halcyra takes, so a few points off the real ones):
+
+| Halcyra  | Health    | Games | Normal  | Human-like |
+| -------- | --------- | ----- | ------- | ---------- |
+| Normal   | x1.3      | 108   | -       | 93%        |
+| Normal   | x1.5      | 216   | 11%     | 87%        |
+| Normal   | x1.6      | 108   | 10%     | 75%        |
+| Normal   | x2        | 108   | -       | 57%        |
+| **Hard** | **x0.65** | 216   | **12%** | **70%**    |
+| Hard     | x0.7      | 108   | 8%      | 60%        |
+| Hard     | x0.85     | 108   | -       | 36%        |
+
+Hard with x0.65 was the one to take: the longest reach
+and the frailest body, and a duel of half a minute instead of over one.

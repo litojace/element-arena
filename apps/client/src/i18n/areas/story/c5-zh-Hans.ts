@@ -58,5 +58,12 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.walkedIn": "它是从镇子边上走过来的。",
   "story.ch5.night.yourFace": "……它长着你的脸。",
   "story.ch5.night.leavesOne": "每过一次招，就会留下一个。咱们过了好多招。",
+  "story.keeper.shining": "{title} · 闪耀中",
+  "story.line.c5Sharing": "Lumoth：分享就是爱！",
+  "story.line.c5LanesCut": "Halcyra：光线？切断了。不用谢。",
+  "story.line.c5WontDim": "它不肯暗下来。把它的光带到彩窗那里。",
+  "story.line.c5NotLooking": "Lumoth：不看。不看。稳住。",
+  "story.line.c5Again": "Halcyra：没中。瞄准，呼吸，再来。",
+  "story.line.c5Dims": "Prismell 暗了下来。",
 };
 export default lines;
