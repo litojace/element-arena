@@ -23,7 +23,8 @@ const crescent = (along: number) =>
 const tailOf = (stage: Stage) => stage.boss.angle + Math.PI;
 
 export function sweepWarning(stage: Stage, w: RaidWarning) {
-  const u = smooth(stage.progress(w));
+  const progress = stage.progress(w),
+    u = smooth(progress);
   drawSwell(
     stage,
     {
@@ -36,7 +37,8 @@ export function sweepWarning(stage: Stage, w: RaidWarning) {
       shape: crescent,
       seed: w.id,
     },
-    smooth(u * 3),
+    // Gone as the crescent leaps from it.
+    smooth(u * 3) * smooth((1 - progress) / 0.06),
   );
 }
 export function drawSweep(stage: Stage, hit: Landing<{ from: number }>) {

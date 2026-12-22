@@ -36,7 +36,10 @@ export function tideWarning(stage: Stage, w: RaidWarning) {
       out = Math.atan2(from.y - 450, (from.x - 800) * 0.56),
       x = from.x + Math.cos(out) * life * 90,
       y = from.y + Math.sin(out) * life * 90;
-    return wet(x, y) ? { x, y, way: out, long: 78 } : undefined;
+    // Little waves across the way they run, each bowed toward the edge.
+    return wet(x, y)
+      ? { x, y, way: out - Math.PI / 2, long: 84, bend: 14 }
+      : undefined;
   });
 }
 /** As it lands: lines of foam run in from every edge. */
