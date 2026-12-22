@@ -1,21 +1,21 @@
 # Chapter 5's words, one block a line. words.py turns this into the tables.
 # "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
 == Opening · before stage T1 · hum-so-far
-= +story.ch5.before.hum | caption
+= story.ch5.before.hum | caption
 en: Seven Keepers hold the Hum, the song under everything.
 vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
 es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
 zh: 共鸣是藏在万物里的一首歌，由七只守音兽守着。
 ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
 ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
-= +story.ch5.before.count | caption
+= story.ch5.before.count | caption
 en: Four are back in tune.
 vi: Bốn Thú Giữ Nốt đã đúng nốt trở lại.
 es: Cuatro Guardianes ya volvieron a afinar.
 zh: 四只守音兽已经找回了音。
 ja: 四人は、元の音に戻った。
 ko: 키퍼 넷이 자기 음을 찾았어요.
-= +story.ch5.before.hunt | caption
+= story.ch5.before.hunt | caption
 en: But somewhere, a wrong note is hiding. We're going to find it.
 vi: Nhưng có một nốt sai đang trốn ở đâu đó. Cả nhóm sẽ đi tìm nó.
 es: Pero en algún lugar se esconde una nota equivocada. La vamos a encontrar.
@@ -39,14 +39,14 @@ zh: 棱镜大道。现在是半夜。这道光好像还不知道。
 ja: プリズム通り。真夜中。なのに、光だけは昼のまま。
 ko: 프리즘 산책로. 한밤중이에요. 저 빛만 그걸 모르나 봐요.
 == Opening · before stage T1 · welcome
-= +story.ch5.opening.welcome | Flash
+= story.ch5.opening.welcome | Flash
 en: Welcome to the Promenade! Only three of you? Here. Sunglasses. Trust me.
 vi: Chào mừng tới Đại Lộ! Có ba người thôi à? Nè, kính râm. Đeo đi, tin mình.
 es: ¡Les doy la bienvenida al Paseo! ¿Solo tres? Tomen: lentes de sol. Háganme caso.
 zh: 欢迎来到棱镜大道！就三位？来，墨镜戴上。信我。
 ja: プリズム通りへようこそ！三人だけ？はい、サングラス。いいから、かけて。
 ko: 프리즘 산책로에 어서 와요! 셋뿐이에요? 자, 선글라스요. 꼭 껴요.
-= +story.ch5.opening.astrabun | Tidefin
+= story.ch5.opening.astrabun | Tidefin
 en: Astrabun stayed to make breakfast. Snoozaku wakes up hungry now.
 vi: Astrabun ở lại nấu bữa sáng rồi. Giờ Snoozaku hễ thức dậy là đói.
 es: Astrabun se quedó a hacer el desayuno. Ahora Snoozaku se despierta con hambre.
@@ -69,7 +69,7 @@ zh: 大半夜还戴墨镜。这么亮，肯定有人看见过什么。
 ja: 真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。
 ko: 한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요.
 == Opening · before stage T1 · ask-the-light
-= +story.ch5.opening.seesEverything | Tidefin
+= story.ch5.opening.seesEverything | Tidefin
 en: A light that big sees everything. We should ask it about the wrong note.
 vi: Ánh sáng lớn cỡ đó chắc thấy hết mọi thứ. Mình tới đó hỏi về nốt sai đi.
 es: Una luz tan grande lo ve todo. Hay que preguntarle por la nota equivocada.
@@ -84,7 +84,7 @@ zh: 你去问吧。我一个挖土的，哪受得了这么亮。连自己的爪�
 ja: きみが聞いてきて。オレの目にはまぶしすぎる。自分の手も見えないよ。
 ko: 네가 물어봐. 땅 파는 나한텐 너무 밝아. 내 앞발도 안 보여.
 == Opening · before stage T1 · at-your-speed
-= +story.ch5.opening.stillSkipping | Wombolder
+= story.ch5.opening.stillSkipping | Wombolder
 en: And that fountain's still skipping. Somebody should go home and watch it.
 vi: Với lại đài phun nước vẫn còn lỡ nhịp. Phải có ai về canh chừng nó chứ.
 es: Y la fuente sigue perdiendo compases. Alguien tiene que volver a vigilarla.
@@ -99,21 +99,21 @@ zh: 我陪你回去。……按你的速度。
 ja: いっしょに行くよ。…そっちの速さで。
 ko: 저도 같이 가요. …걸음은 제가 맞출게요.
 == Opening · before stage T1 · madame-sunny
-= +story.ch5.opening.goodNoon | Madame Sunny
+= story.ch5.opening.goodNoon | Madame Sunny
 en: Good evening. Or good noon. I'm Madame Sunny. I always face the sun.
 vi: Chào buổi tối. Hay trưa nhỉ? Bà là Madame Sunny. Bà luôn quay về phía mặt trời.
 es: Buenas noches. ¿O buen mediodía? Soy Madame Sunny. Siempre miro hacia el sol.
 zh: 晚上好。还是该说中午好？我是Madame Sunny，一向面朝太阳。
 ja: こんばんは。それとも、こんにちは？Madame Sunnyよ。いつもお日さまを向いてるの。
 ko: 좋은 밤이에요. 아니, 좋은 낮인가? Madame Sunny예요. 늘 해를 바라보죠.
-= +story.ch5.opening.ourKeeper | Madame Sunny
+= story.ch5.opening.ourKeeper | Madame Sunny
 en: That isn't the sun, dear. That's Prismell. Our Keeper.
-vi: Kia không phải mặt trời đâu con. Đó là Prismell, Thú Giữ Nốt của vùng này.
+vi: Kia đâu phải mặt trời, con. Đó là Prismell, Thú Giữ Nốt ở đây.
 es: Pero eso no es el sol, mi cielo. Es Prismell. Nuestro Guardián.
 zh: 那可不是太阳，孩子。那是Prismell，我们这儿的守音兽。
 ja: あれはお日さまじゃないの。Prismell。この町のキーパーよ。
 ko: 저건 해가 아니에요. Prismell이에요. 우리 키퍼죠.
-= +story.ch5.opening.noteOfLight | Madame Sunny
+= story.ch5.opening.noteOfLight | Madame Sunny
 en: It holds the note of light.
 vi: Prismell giữ nốt của ánh sáng.
 es: Sostiene la nota de la luz.
@@ -135,7 +135,7 @@ es: Desde entonces no pega un ojo. Nosotros tampoco.
 zh: 从那以后，它就没合过眼。我们也没有。
 ja: それから一睡もしてないの。こっちもね。
 ko: 그 뒤로 눈 한 번 안 붙였어요. 우리도요.
-= +story.ch5.opening.goAndAsk | Madame Sunny
+= story.ch5.opening.goAndAsk | Madame Sunny
 en: You could ask it. If you can get near it with your eyes open.
 vi: Con thử hỏi xem. Nếu con tới gần được mà vẫn mở mắt nổi.
 es: Podrías preguntarle. Si logras acercarte con los ojos abiertos.
@@ -173,14 +173,14 @@ es: ¡Tú también brillas! ¿Vas a la luz grande? ¡Yo también! Me sé el cami
 zh: 你也亮闪闪的！你要去找那道大光？我也是！我认路。
 ja: きみもキラキラだ！あの大きな光のところに行くの？いっしょだね！道、知ってるよ。
 ko: 그쪽도 반짝반짝하네요! 큰 빛 보러 가요? 저도요! 길은 제가 알아요.
-= +story.ch5.opening.newOnes | Lumoth
+= story.ch5.opening.newOnes | Lumoth
 en: New ones get a tussle first, right? Right.
 vi: Mà mới gặp thì phải giao lưu một trận trước chứ ha? Ừ, đúng rồi.
 es: A las caras nuevas les toca primero un amistoso, ¿no? Sí.
 zh: 新来的都得先切磋一场，对吧？对。
 ja: はじめましての時は、まず手合わせ、だよね？だよね。
 ko: 처음 만나면 먼저 대련 한판이죠? 맞죠.
-= +story.ch5.opening.whoImFlyingWith | Lumoth
+= story.ch5.opening.whoImFlyingWith | Lumoth
 en: That's how I hear who I'm flying with.
 vi: Có vậy mình mới nghe ra mình đang bay cùng ai.
 es: Así oigo tu nota y sé con quién vuelo.
@@ -188,7 +188,7 @@ zh: 这样我才听得出，跟我一起飞的是谁。
 ja: そうすれば、誰といっしょに飛ぶのか、音でわかるんだ。
 ko: 그래야 같이 날 친구의 음이 들리거든요.
 == Dojo · after stage T1 · fly-with-me
-= +story.ch5.dojo.flyWithMe | Lumoth
+= story.ch5.dojo.flyWithMe | Lumoth
 en: Okay! You're brighter than you look. You can fly with me.
 vi: Được đó! Bạn tỏa sáng hơn mình tưởng. Cho bạn bay cùng.
 es: ¡Bien! Brillas más de lo que parece. Puedes volar conmigo.
@@ -202,7 +202,7 @@ es: Esa luz no quiere bajar. Nadie duerme hace semanas.
 zh: 那道光就是不肯变暗。好几个星期没人睡觉了。
 ja: あの光、暗くなってくれないの。何週間も、誰も寝てない。
 ko: 저 빛은 도무지 안 어두워져요. 몇 주째 아무도 못 잤어요.
-= +story.ch5.dojo.palms | Lumoth
+= story.ch5.dojo.palms | Lumoth
 en: The palms have a tan.
 vi: Mấy cây cọ còn rám nắng luôn.
 es: Hasta las palmeras se broncearon.
@@ -210,14 +210,14 @@ zh: 连棕榈树都晒黑了。
 ja: ヤシの木まで日焼けしてる。
 ko: 야자수까지 새까맣게 선탠했어요.
 == Dojo · after stage T1 · night-light
-= +story.ch5.dojo.nightLight | Lumoth
+= story.ch5.dojo.nightLight | Lumoth
 en: I'm a night-light, you know. “Scared of the dark? I've got you.”
 vi: Mình là đèn ngủ mà. “Sợ tối hả? Có mình đây rồi.”
 es: Soy una lamparita de noche. “¿Miedo a la oscuridad? Aquí estoy.”
 zh: 我可是小夜灯。“怕黑吗？有我在。”
 ja: わたし、常夜灯なの。「暗いのこわい？わたしがいるよ。」
 ko: 전 수면등이거든요. “어두운 거 무서워요? 제가 있잖아요.”
-= +story.ch5.dojo.noDark | Lumoth
+= story.ch5.dojo.noDark | Lumoth
 en: …There's no dark. So nobody needs me. So I look at lamps.
 vi: …Mà giờ đâu còn bóng tối. Không ai cần mình. Nên mình ngắm đèn.
 es: …Ya no hay oscuridad. Nadie me necesita. Por eso miro lámparas.
@@ -233,14 +233,14 @@ zh: 而且那道光，真的太、太、太好看了。
 ja: しかも、あの光、すっっごくきれいなの。
 ko: 게다가 저 빛은 진짜 너무너무 예뻐요.
 == Dojo · after stage T1 · someone-in-the-pond
-= +story.ch5.dojo.echoes | Lumoth
+= story.ch5.dojo.echoes | Lumoth
 en: Echoes! Leftovers from old tussles. They love anything that shines.
 vi: Echo kìa! Mấy trận giao lưu cũ để lại đó. Cái gì phát sáng là tụi nó mê.
 es: ¡Ecos! Son lo que dejan los amistosos. Les encanta todo lo que brilla.
 zh: 是回响！以前切磋留下来的。会发光的它们都喜欢。
 ja: エコーだ！前の手合わせのあとに残ったやつ。光るものが大好きなの。
 ko: 에코다! 예전 대련에서 남은 애들이에요. 빛나는 건 다 좋아해요.
-= +story.ch5.dojo.wakeItUp | Lumoth
+= story.ch5.dojo.wakeItUp | Lumoth
 en: And somebody's floating in the middle. Should we wake it up?
 vi: Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không?
 es: Y hay alguien flotando en medio. ¿Estará durmiendo?
@@ -248,14 +248,14 @@ zh: 中间还漂着一位。要不要叫醒它？
 ja: しかも、まん中に誰か浮いてる。起こしたほうがいい？
 ko: 근데 한가운데 누가 떠 있어요. 깨워야 할까요?
 == Dojo · after stage T1 · not-worried
-= +story.ch5.dojo.notWorried | Sunbara
+= story.ch5.dojo.notWorried | Sunbara
 en: I'm awake. I'm just not worried.
 vi: Mình có ngủ đâu. Chỉ là mình không lo thôi.
 es: No duermo. Es que no me preocupo.
 zh: 我醒着呢。就是不担心。
 ja: 起きてるよ。心配してないだけ。
 ko: 깨어 있어요. 그냥 걱정이 안 될 뿐이에요.
-= +story.ch5.dojo.aBitWorried | Lumoth
+= story.ch5.dojo.aBitWorried | Lumoth
 en: I'm a bit worried. In light this strong, every hit stings more.
 vi: Mình thì hơi lo. Sáng cỡ này, trúng đòn nào cũng rát hơn.
 es: A mí sí me preocupa un poco. Con tanta luz, cada golpe arde más.
@@ -270,7 +270,7 @@ es: ¡Hola! Ya somos amigos. Sin devolución.
 zh: 嗨朋友！现在是好朋友了，不退不换。
 ja: やあ友だち！もう友だちね。返品不可。
 ko: 안녕, 친구! 이제 우리 친구예요. 반품 불가.
-= +story.ch5.pond.almostGotUp | Sunbara
+= story.ch5.pond.almostGotUp | Sunbara
 en: I'm Sunbara. Thanks. I almost got up.
 vi: Mình là Sunbara. Cảm ơn nha. Suýt nữa là mình phải đứng dậy rồi.
 es: Soy Sunbara. Gracias. Casi me tuve que levantar.
@@ -278,7 +278,7 @@ zh: 我是Sunbara。谢啦。差点就得站起来了。
 ja: Sunbaraだよ。ありがと。もうちょっとで、立ち上がるところだった。
 ko: Sunbara예요. 고마워요. 하마터면 일어날 뻔했어요.
 == Pond · after stage T2 · lonely
-= +story.ch5.pond.whereAreYours | Lumoth
+= story.ch5.pond.whereAreYours | Lumoth
 en: Where are your sunglasses?
 vi: Sao bạn không đeo kính râm?
 es: ¿Y tus lentes de sol?
@@ -300,21 +300,21 @@ zh: 我觉得，它一定很孤单。
 ja: 光は、さみしいんだと思うな。
 ko: 전 저 빛이 외로운 것 같아요.
 == Pond · after stage T2 · the-plan
-= +story.ch5.pond.sitNextToIt | Sunbara
+= story.ch5.pond.sitNextToIt | Sunbara
 en: I'll come along. I want to go and sit next to it for a while.
 vi: Cho mình đi cùng. Mình muốn tới ngồi cạnh nó một lát.
 es: Voy con ustedes. Quiero sentarme un rato al lado de esa luz.
 zh: 我也去。我想到它旁边坐一会儿。
 ja: いっしょに行くよ。しばらく、あの光のとなりに座ってたいの。
 ko: 저도 같이 갈래요. 그 옆에 가서 잠깐 앉아 있고 싶어요.
-= +story.ch5.pond.wholePlan | Lumoth
+= story.ch5.pond.wholePlan | Lumoth
 en: That's your whole plan?
 vi: Kế hoạch chỉ có vậy thôi hả?
 es: ¿Ese es todo tu plan?
 zh: 你的计划就这样？
 ja: 作戦って、それだけ？
 ko: 그게 계획 전부예요?
-= +story.ch5.pond.goodPlan | Sunbara
+= story.ch5.pond.goodPlan | Sunbara
 en: It's a good plan. I'm bringing a yuzu.
 vi: Kế hoạch hay mà. Mình sẽ mang theo một quả yuzu.
 es: Es un buen plan. Voy a llevar un yuzu.
@@ -322,14 +322,14 @@ zh: 这计划挺好的。我还带个柚子。
 ja: いい作戦だよ。ゆずも持っていくし。
 ko: 좋은 계획이에요. 유자도 가져갈 거고요.
 == Pond · after stage T2 · wall-of-light
-= +story.ch5.pond.bendIt | Lumoth
+= story.ch5.pond.bendIt | Lumoth
 en: The light's a wall from here on. Turn the garden's mirrors, and it bends.
 vi: Từ đây ánh sáng như bức tường. Xoay mấy tấm gương trong vườn là nó rẽ hướng.
 es: De aquí en adelante, la luz es un muro. Si giras los espejos, se desvía.
 zh: 再往前，光就像一堵墙。转动花园里的镜子，光就会拐弯。
 ja: ここから先は光の壁。庭の鏡を回せば、光が曲がるよ。
 ko: 여기부터는 빛이 벽이에요. 정원 거울을 돌리면 빛이 꺾여요.
-= +story.ch5.pond.oneProblem | Lumoth
+= story.ch5.pond.oneProblem | Lumoth
 en: One problem. My Echoes can't walk past a mirror. They're all still in there.
 vi: Khổ nỗi Echo của mình cứ thấy gương là đứng ngắm. Tụi nó còn ở trong đó hết.
 es: El problema: mis Ecos no pueden dejar de mirarse al espejo. Siguen todos ahí.
@@ -337,21 +337,21 @@ zh: 有个问题。我的回响一见镜子就走不动。现在全都还在里�
 ja: ひとつ問題。わたしのエコーたち、鏡に見とれて、みんなまだ中にいるの。
 ko: 문제가 하나 있어요. 제 에코들이 거울에 홀려서 아직 다 저 안에 있어요.
 == Pond · after stage T2 · ooh-a-mirror
-= +story.ch5.pond.canYou | your reply
+= story.ch5.pond.canYou | your reply
 en: Can you?
-vi: Còn bạn, thấy gương mà đi tiếp nổi không?
+vi: Còn bạn thì đi qua nổi không?
 es: ¿Y tú sí puedes?
 zh: 那你走得动吗？
 ja: きみは平気？
 ko: 그쪽은 안 홀릴 자신 있어요?
-= +story.ch5.pond.howMany | your reply
+= story.ch5.pond.howMany | your reply
 en: How many are there?
 vi: Có mấy đứa?
 es: ¿Cuántos son?
 zh: 有多少个？
 ja: 何人いるの？
 ko: 몇이나 있어요?
-= +story.ch5.pond.oohAMirror | Lumoth
+= story.ch5.pond.oohAMirror | Lumoth
 en: …Ooh, a mirror.
 vi: …Ồ, cái gương.
 es: …¡Un espejo!
@@ -359,14 +359,14 @@ zh: ……哇，镜子。
 ja: …わぁ、鏡。
 ko: …와, 거울이다.
 == Mirrors · after stage T3 · rainbow
-= +story.ch5.mirrors.aRainbow | Waltz
+= story.ch5.mirrors.aRainbow | Waltz
 en: A rainbow! We haven't had one in weeks!
 vi: Cầu vồng kìa! Mấy tuần rồi mới có lại đó!
 es: ¡Un arcoíris! ¡Hace semanas que no había ninguno!
 zh: 彩虹！好几个星期没见过了！
 ja: 虹だ！何週間ぶりだろう！
 ko: 무지개다! 몇 주 만이에요!
-= +story.ch5.mirrors.oneGrayStripe | Waltz
+= story.ch5.mirrors.oneGrayStripe | Waltz
 en: …Why is one stripe gray?
 vi: …Sao có một sọc màu xám vậy?
 es: …¿Por qué una franja es gris?
@@ -381,14 +381,14 @@ es: Shh, pimpollo. De eso no se habla.
 zh: 嘘，小花瓣。这事咱们不提。
 ja: しーっ、いい子ね。その話はしないの。
 ko: 쉿, 꽃잎아. 그 얘기는 안 하는 거예요.
-= +story.ch5.mirrors.youSaid | Waltz
+= story.ch5.mirrors.youSaid | Waltz
 en: You said nobody knows why it won't turn down.
 vi: Khoan. Bà nói không ai biết vì sao Prismell không chịu giảm sáng mà?
 es: Usted dijo que nadie sabe por qué no baja la luz.
 zh: 可您说过，没人知道它为什么不肯调暗。
 ja: でも、光を弱めないわけは誰も知らないって、言ってたよね。
 ko: Prismell이 왜 빛을 안 줄이는지 아무도 모른다면서요.
-= +story.ch5.mirrors.nobodyAsked | Madame Sunny
+= story.ch5.mirrors.nobodyAsked | Madame Sunny
 en: …Nobody asked, petal.
 vi: …Vì chưa ai hỏi Prismell cả, con à.
 es: …Es que nadie se lo ha preguntado, pimpollo.
@@ -396,14 +396,14 @@ zh: ……因为谁也没去问过它，小花瓣。
 ja: …誰も、本人に聞かなかったのよ。
 ko: …아무도 Prismell한테 안 물어봤거든요, 꽃잎아.
 == Mirrors · after stage T3 · being-kind
-= +story.ch5.mirrors.thatNight | Madame Sunny
+= story.ch5.mirrors.thatNight | Madame Sunny
 en: That night, the rainbow on the wall went gray. All of it. One second.
 vi: Đêm đó, cầu vồng của Prismell trên tường hóa xám. Xám hết. Đúng một giây.
 es: Esa noche, el arcoíris de Prismell se puso gris. Entero. Por un segundo.
 zh: 那天夜里，Prismell照在墙上的彩虹灰了。整条都灰了，就一秒。
 ja: あの夜ね、Prismellの虹が灰色になったの。全部。ほんの一秒だけ。
 ko: 그날 밤, Prismell의 무지개가 전부 회색이 됐어요. 딱 1초 동안요.
-= +story.ch5.mirrors.beingKind | Madame Sunny
+= story.ch5.mirrors.beingKind | Madame Sunny
 en: We all saw. Nobody said a word. We thought we were being kind.
 vi: Ai cũng thấy. Mà không ai nói gì. Cứ tưởng im lặng là tử tế.
 es: Todos lo vimos. Nadie dijo nada. Creíamos que era lo más amable.
@@ -411,14 +411,14 @@ zh: 大家都看见了，却谁也没说。我们还以为这样是体贴。
 ja: みんな見てた。でも誰も言わなかった。それがやさしさだと思ったの。
 ko: 다들 봤는데 아무도 말 안 했어요. 그게 배려인 줄 알았거든요.
 == Mirrors · after stage T3 · street-is-full
-= +story.ch5.mirrors.walkThrough | Sunbara
+= story.ch5.mirrors.walkThrough | Sunbara
 en: The mirrors turned. We can walk through.
 vi: Gương xoay rồi. Mình đi qua được rồi.
 es: Los espejos ya giraron. Podemos pasar.
 zh: 镜子转过来了。可以走了。
 ja: 鏡が回ったよ。通れるね。
 ko: 거울이 돌아갔어요. 이제 지나갈 수 있어요.
-= +story.ch5.mirrors.photoBooth | Lumoth
+= story.ch5.mirrors.photoBooth | Lumoth
 en: Walk where? The street's full. Is that… a photo booth?
 vi: Đi đâu được? Đường chật cứng người. Đó là… chỗ chụp hình hả?
 es: ¿Por dónde? La calle está llena. ¿Eso es… un puesto de fotos?
@@ -426,7 +426,7 @@ zh: 往哪儿走？街上全是人。那是……拍照的地方？
 ja: どこを？通りは人でいっぱい。あれって…写真を撮るところ？
 ko: 어디로요? 길이 꽉 찼어요. 저거… 사진 부스예요?
 == Photo · before stage T4 · autograph
-= +story.ch5.photo.autograph | Gilt
+= story.ch5.photo.autograph | Gilt
 en: You're the one who woke Snoozaku! Can I have an autograph?
 vi: Bạn là người đánh thức Snoozaku đúng không? Cho mình xin chữ ký nha!
 es: ¡Tú despertaste a Snoozaku! ¿Me das un autógrafo?
@@ -434,7 +434,7 @@ zh: 把Snoozaku叫醒的就是你吧！能给我签个名吗？
 ja: Snoozakuを起こした子だよね！サインもらえる？
 ko: Snoozaku를 깨운 분이죠! 사인 좀 해 줄래요?
 == Photo · before stage T4 · ta-daa
-= +story.ch5.photo.theHalcyra | Gilt
+= story.ch5.photo.theHalcyra | Gilt
 en: It's HALCYRA! THE Halcyra! Never mind the autograph!
 vi: HALCYRA kìa! Đích thân HALCYRA luôn! Thôi khỏi chữ ký nha!
 es: ¡Es HALCYRA! ¡HALCYRA en persona! ¡Olvida el autógrafo!
@@ -456,21 +456,21 @@ zh: 全场射程最远。我知道，很经典。
 ja: 射程はアリーナ最長。知ってる、伝説でしょ。
 ko: 사거리 경기장 최장. 네, 알아요. 레전드.
 == Photo · before stage T4 · one-photo
-= +story.ch5.photo.oneLeft | Gilt
+= story.ch5.photo.oneLeft | Gilt
 en: One photo left on the roll! The star of the Promenade, please!
 vi: Cuộn phim còn đúng một tấm! Xin mời ngôi sao của Đại Lộ!
 es: ¡Queda una sola foto en el rollo! ¡Que pase la estrella del Paseo!
 zh: 胶卷只剩一张了！有请大道上最亮的明星！
 ja: フィルムはあと一枚！プリズム通りのスター、どうぞ！
 ko: 필름이 한 장 남았어요! 산책로의 스타, 나와 주세요!
-= +story.ch5.photo.thatWouldBeMe | Halcyra
+= story.ch5.photo.thatWouldBeMe | Halcyra
 en: That would be me.
 vi: Là mình chứ ai.
 es: O sea, yo.
 zh: 那就是我了。
 ja: つまり、わたしだね。
 ko: 그럼 저네요.
-= +story.ch5.photo.theFlash | Lumoth
+= story.ch5.photo.theFlash | Lumoth
 en: The flash is a LAMP! I want to be in it!
 vi: Đèn flash cũng là ĐÈN! Mình cũng muốn chụp!
 es: ¡El flash es una LÁMPARA! ¡Yo quiero salir en la foto!
@@ -478,14 +478,14 @@ zh: 闪光灯也是灯！我也要拍！
 ja: フラッシュって、ランプだよ！いっしょに写りたい！
 ko: 플래시도 램프예요! 저도 찍을래요!
 == Photo · before stage T4 · last-one-standing
-= +story.ch5.photo.notMe | Sunbara
+= story.ch5.photo.notMe | Sunbara
 en: That one isn't me, by the way. I'm over here.
 vi: Khoan, đứa đó là Echo. Mình ở đằng này nè.
 es: Por cierto, ese es un Eco. Yo estoy acá.
 zh: 顺便说一声，那个是回响。我在这边。
 ja: ちなみに、それ、エコーだよ。本物はこっち。
 ko: 참고로 걔는 에코예요. 전 여기 있어요.
-= +story.ch5.photo.lastOneStanding | Halcyra
+= story.ch5.photo.lastOneStanding | Halcyra
 en: You're ALL in my shot. Fine. Last one standing gets the picture.
 vi: Mọi người chen hết vào hình của mình rồi. Được. Ai trụ lại cuối cùng thì chụp.
 es: TODOS se metieron en mi foto. Bien: solo sale quien quede en pie.
@@ -493,14 +493,14 @@ zh: 你们全挤进我的镜头了。行吧。谁站到最后，就拍谁。
 ja: 全員、写りこんでるよ。じゃあ勝負だ。最後まで立ってた子が写る。
 ko: 다들 제 사진에 끼어들었네요. 좋아요. 끝까지 서 있는 쪽이 찍혀요.
 == Picture · after stage T4 · all-white
-= +story.ch5.picture.allWhite | Gilt
+= story.ch5.picture.allWhite | Gilt
 en: Here it comes… here it comes… It's… all white.
 vi: Hình ra rồi… ra rồi nè… Ủa… trắng tinh.
 es: Ya sale… ya sale… Salió… toda blanca.
 zh: 出来了……出来了……怎么……全是白的。
 ja: 出てくるよ…出てくるよ…あれ…真っ白。
 ko: 나온다… 나온다… 어… 새하얘요.
-= +story.ch5.picture.iLookGreat | Lumoth
+= story.ch5.picture.iLookGreat | Lumoth
 en: I look great.
 vi: Mình lên hình đẹp ghê.
 es: Qué bien salí.
@@ -508,14 +508,14 @@ zh: 我真上镜。
 ja: いい写りだね、わたし。
 ko: 저 잘 나왔네요.
 == Picture · after stage T4 · thats-once
-= +story.ch5.picture.notOnePhoto | Halcyra
+= story.ch5.picture.notOnePhoto | Halcyra
 en: We can't take ONE photo until Prismell turns that down.
 vi: Prismell mà không giảm sáng thì khỏi chụp được tấm NÀO hết.
 es: Ni UNA foto se puede tomar hasta que Prismell baje esa luz.
 zh: Prismell不把光调暗，我们一张照片都拍不成。
 ja: Prismellが光を弱めてくれないと、写真一枚撮れやしない。
 ko: Prismell이 저 빛을 줄이기 전엔 사진 한 장 못 찍어요.
-= +story.ch5.picture.thatsOnce | Halcyra
+= story.ch5.picture.thatsOnce | Halcyra
 en: And you. You stood in the middle of MY scene. That's once. I'm counting.
 vi: Còn bạn. Bạn đứng ngay giữa sân khấu của MÌNH. Lần một. Mình đếm đó.
 es: Y tú. Te robaste MI escena. Va una. Las estoy contando.
@@ -523,14 +523,14 @@ zh: 还有你，居然站在我的镜头正中间。这是第一次抢我风头�
 ja: それと、きみ。わたしの見せ場を取ったね。一回目。数えてるから。
 ko: 그리고 그쪽. 제 주인공 자리를 뺏었죠. 한 번이에요. 세고 있어요.
 == Picture · after stage T4 · doing-you
-= +story.ch5.picture.doingYou | Sunbara
+= story.ch5.picture.doingYou | Sunbara
 en: Halcyra? Somebody down there is doing you. With bigger lights.
 vi: Halcyra ơi? Dưới kia có ai đang bắt chước bạn. Mà đèn còn to hơn.
 es: ¿Halcyra? Alguien de allá te está imitando. Y con luces más grandes.
 zh: Halcyra？那边有个家伙在学你。光比你的还亮。
 ja: Halcyra？あっちで誰かがきみの真似してる。しかも、光はもっと派手。
 ko: Halcyra? 저기서 누가 그쪽 흉내를 내요. 조명은 더 크고요.
-= +story.ch5.picture.anEchoOfMe | Halcyra
+= story.ch5.picture.anEchoOfMe | Halcyra
 en: An Echo of ME? With Prismell's lances? Without asking?!
 vi: Echo của MÌNH? Xài tia sáng của Prismell? Mà không hỏi một tiếng?!
 es: ¿Un Eco MÍO? ¿Con los rayos de Prismell? ¡¿Sin pedir permiso?!
@@ -538,14 +538,14 @@ zh: 我的回响？还用着Prismell的光束？问都不问一声？！
 ja: わたしのエコー？しかもPrismellの光線つき？ことわりもなく！？
 ko: 제 에코잖아요! Prismell의 빛줄기까지 써요? 허락도 없이?!
 == Picture · after stage T4 · they-pick-things-up
-= +story.ch5.picture.pickThingsUp | Sunbara
+= story.ch5.picture.pickThingsUp | Sunbara
 en: It stood in a Keeper's light too long. They pick things up.
 vi: Nó đứng trong ánh sáng của Thú Giữ Nốt lâu quá. Echo bắt chước lẹ lắm.
 es: Pasó demasiado tiempo en la luz de un Guardián. Los Ecos aprenden cosas.
 zh: 它在守音兽的光里待太久了。回响学东西很快。
 ja: キーパーの光を長く浴びすぎたんだね。エコーは、すぐ覚えちゃうから。
 ko: 키퍼의 빛 속에 너무 오래 있었네요. 에코는 이것저것 잘 배우거든요.
-= +story.ch5.picture.illWatch | Halcyra
+= story.ch5.picture.illWatch | Halcyra
 en: It's in our way. Go on. I'll watch. From over there.
 vi: Nó chắn đường rồi. Bạn lên đấu đi. Mình đứng đằng kia coi.
 es: Nos tapa el camino. Ve tú. Yo miro. Desde allá.
@@ -553,7 +553,7 @@ zh: 它挡着路呢。你上吧。我看着。在那边看。
 ja: 道をふさいでるね。どうぞ、行ってきて。見ててあげる。あっちから。
 ko: 길을 막고 있네요. 그쪽이 상대해요. 전 저쪽에서 구경할게요.
 == Court · after stage T5 · yuzu
-= +story.ch5.court.toasted | Sunbara
+= story.ch5.court.toasted | Sunbara
 en: One of those lances toasted my yuzu.
 vi: Có tia sáng nướng luôn quả yuzu của mình rồi.
 es: Uno de esos rayos me tostó el yuzu.
@@ -575,7 +575,7 @@ es: Le ganaste a mi Eco. Delante de todos. Otra escena robada. Van dos.
 zh: 你打赢了我的回响，还当着大家的面。第二次抢我风头了。
 ja: わたしのエコーに勝ったね。みんなの前で。見せ場を取ったの、二回目だよ。
 ko: 제 에코를 이겼네요. 다들 보는 앞에서. 주인공 자리 뺏은 게 두 번째예요.
-= +story.ch5.court.mainCharacter | Halcyra
+= story.ch5.court.mainCharacter | Halcyra
 en: Fine. Today, you're the main character.
 vi: Thôi được. Hôm nay, bạn là nhân vật chính.
 es: Está bien. Hoy, el papel protagónico es tuyo.
@@ -590,7 +590,7 @@ es: Un poquito también es mío.
 zh: 也有我一点点吧。
 ja: わたしも、ちょっとは主役だったよね。
 ko: 저도 쪼금은 주인공이었어요.
-= +story.ch5.court.itWasNot | Halcyra
+= story.ch5.court.itWasNot | Halcyra
 en: It was not.
 vi: Không có đâu.
 es: Para nada.
@@ -598,7 +598,7 @@ zh: 没有。
 ja: ないない。
 ko: 아니거든요.
 == Court · after stage T5 · duel-me
-= +story.ch5.court.walkingInWith | Halcyra
+= story.ch5.court.walkingInWith | Halcyra
 en: I'm going to see Prismell too. I want to know who I'm walking in with.
 vi: Mình cũng đi gặp Prismell. Mình muốn biết ai sẽ cùng mình vào đó.
 es: Yo también voy a ver a Prismell. Quiero saber con quién voy a entrar.
@@ -613,7 +613,7 @@ zh: 所以，来跟我单挑。按我的方式。隔得远远的。
 ja: だから手合わせしよう。わたしのやり方で。うんと遠くから。
 ko: 그러니까 저랑 일대일로 대련해요. 제 방식으로, 아주 멀리서요.
 == Shade · after stage T6 · bench
-= +story.ch5.shade.letsSayIWon | Halcyra
+= story.ch5.shade.letsSayIWon | Halcyra
 en: Let's say I won. …No? Fine. You won. Don't tell Gilt.
 vi: Coi như mình thắng nha. …Không hả? Thôi được, bạn thắng. Đừng kể Gilt nghe.
 es: Digamos que gané yo. …¿No? Bien. Ganaste. No le digas a Gilt.
@@ -644,14 +644,14 @@ zh: 天天擦成这样……准是怕被谁看见哪怕一点污渍。
 ja: そこまでするのは、くもりひとつがこわいからだよ。
 ko: 그렇게까지 닦는 건, 얼룩 하나라도 들킬까 봐 무서운 거예요.
 == Shade · after stage T6 · you-saw-it
-= +story.ch5.shade.grayStripe | your reply
+= story.ch5.shade.grayStripe | your reply
 en: I saw a rainbow with a gray stripe.
 vi: Mình thấy cầu vồng có một sọc xám.
 es: Vi un arcoíris con una franja gris.
 zh: 我看见彩虹有一道是灰的。
 ja: 虹に一本、灰色のすじがあったよ。
 ko: 회색 줄이 있는 무지개를 봤어요.
-= +story.ch5.shade.whatKind | your reply
+= story.ch5.shade.whatKind | your reply
 en: What kind of smudge?
 vi: Vết bẩn gì vậy?
 es: ¿Qué clase de mancha?
@@ -659,14 +659,14 @@ zh: 什么样的污渍？
 ja: どんなくもり？
 ko: 어떤 얼룩이요?
 == Shade · after stage T6 · a-gray-one
-= +story.ch5.shade.aGrayOne | Lumoth
+= story.ch5.shade.aGrayOne | Lumoth
 en: A gray one! The stripe on the hedge! THAT was the smudge!
 vi: Vết màu xám! Cái sọc trên hàng rào cây đó! Vết bẩn là NÓ!
 es: ¡Una gris! ¡La franja del seto! ¡ESA era la mancha!
 zh: 灰色的！树篱上那道灰！那就是污渍！
 ja: 灰色のだ！生け垣に映ってた、あのすじ！あれがくもりだったんだ！
 ko: 회색이요! 산울타리에 비친 그 줄! 그게 얼룩이었어요!
-= +story.ch5.shade.nobodyCanLook | Halcyra
+= story.ch5.shade.nobodyCanLook | Halcyra
 en: …It isn't showing off. It's making sure nobody can look.
 vi: …Prismell không hề khoe. Sáng chói vậy là để không ai nhìn được.
 es: …No brilla para presumir. Brilla para que nadie pueda mirar.
@@ -674,7 +674,7 @@ zh: ……它不是在炫耀。它是想让谁都看不清。
 ja: …見せびらかしてるんじゃない。誰にも見られないようにしてるんだ。
 ko: …자랑하는 게 아니네요. 아무도 못 보게 빛나는 거예요.
 == Shade · after stage T6 · come-on
-= +story.ch5.shade.allAlone | Halcyra
+= story.ch5.shade.allAlone | Halcyra
 en: And I let it do that alone. For weeks. …Come on.
 vi: Vậy mà mình để Prismell một mình. Suốt mấy tuần. …Đi thôi.
 es: Y dejé a Prismell en esto a solas. Por semanas. …Vamos.
@@ -697,14 +697,14 @@ zh: 谁捡到归谁！我是Trinket，亮晶晶的都归我。
 ja: 拾ったもん勝ち！Trinketはね、キラキラしたものを集めてるの。
 ko: 주운 쪽이 임자예요! 전 Trinket이고, 반짝이는 건 다 제 거예요.
 == Doorstep · before side stage S2 · a-show
-= +story.ch5.doorstep.unless | Trinket
+= story.ch5.doorstep.unless | Trinket
 en: Unless… there's a show. I haven't seen a show in weeks.
 vi: Trừ khi… diễn cho mình xem. Mấy tuần rồi mình chưa được xem buổi nào.
 es: A menos que… haya función. Hace semanas que no veo ninguna.
 zh: 除非……有表演看。我都好几个星期没看过表演了。
 ja: でも…ショーを見せてくれるなら返すよ。もう何週間も見てないんだ。
 ko: 공연을 보여 주면 또 모르죠. 몇 주째 한 편도 못 봤거든요.
-= +story.ch5.doorstep.parade | Trinket
+= story.ch5.doorstep.parade | Trinket
 en: A costume parade! Everybody's somebody new, every round!
 vi: Diễu hành hóa trang! Mỗi hiệp, ai cũng hóa thành người khác!
 es: ¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo!
@@ -719,7 +719,7 @@ es: …¿Cuántos trajes?
 zh: ……要换几套衣服？
 ja: …衣装は、どれを着るの？
 ko: …의상은 몇 벌인데요?
-= +story.ch5.doorstep.allOfThem | Trinket
+= story.ch5.doorstep.allOfThem | Trinket
 en: ALL of them.
 vi: TẤT CẢ.
 es: TODOS.
@@ -727,7 +727,7 @@ zh: 每一套。
 ja: ぜんぶ。
 ko: 전부 다요.
 == Window · after side stage S2 · a-deal
-= +story.ch5.window.aDeal | Trinket
+= story.ch5.window.aDeal | Trinket
 en: Best show in weeks! A deal's a deal. I'm keeping the sunglasses, though.
 vi: Diễn hay nhất mấy tuần nay! Nè, trả thấu kính. Nhưng kính râm mình giữ.
 es: ¡La mejor función en semanas! Toma. Pero me quedo tus lentes de sol.
@@ -735,14 +735,14 @@ zh: 几个星期来最棒的表演！说话算话。不过墨镜归我了。
 ja: 最高のショーだった！約束は約束。でも、サングラスはもらっとくね。
 ko: 몇 주 만에 최고의 공연이었어요! 약속은 지켜요. 대신 선글라스는 제 거예요.
 == Window · after side stage S2 · the-kingfisher
-= +story.ch5.window.theKingfisher | Halcyra
+= story.ch5.window.theKingfisher | Halcyra
 en: See that window? The kingfisher is me. Prismell polished the glass itself.
 vi: Thấy ô kính kia không? Chim bói cá đó là mình. Tự tay Prismell mài kính đó.
 es: ¿Ves ese vitral? El martín pescador soy yo. El vidrio lo pulió Prismell.
 zh: 看见那扇窗了吗？上面的翠鸟就是我。玻璃是Prismell亲自磨的。
 ja: あの窓、見える？カワセミがわたし。ガラスはPrismellが自分で磨いたんだ。
 ko: 저 창문 보여요? 물총새가 저예요. Prismell이 유리를 직접 다듬었고요.
-= +story.ch5.window.shine | Halcyra
+= story.ch5.window.shine | Halcyra
 en: It gave me this lens, too. It said: if they're going to look at you, shine.
 vi: Thấu kính này cũng là Prismell cho. Còn dặn: người ta đã nhìn thì cứ tỏa sáng.
 es: También me dio esta lente. Me dijo: si te van a mirar, brilla.
@@ -750,7 +750,7 @@ zh: 这块镜片也是它送的。它说：既然都看着你，那就亮给大�
 ja: このレンズもくれた。「どうせ見られるなら、輝きなさい」って。
 ko: 이 렌즈도 줬어요. “어차피 다들 볼 거면, 반짝여 봐요”라면서요.
 == Window · after side stage S2 · obviously
-= +story.ch5.window.obviously | Halcyra
+= story.ch5.window.obviously | Halcyra
 en: I didn't say thank you, that day. I said “obviously”.
 vi: Hôm đó mình không nói cảm ơn. Mình nói “tất nhiên rồi”.
 es: Ese día no le di las gracias. Le dije “obvio”.
@@ -758,14 +758,14 @@ zh: 那天我没说谢谢。我只说了句“那当然”。
 ja: あの日、ありがとうって言わなかった。「当然でしょ」って言ったんだ。
 ko: 그때 고맙다고 안 했어요. “당연하죠”라고 했죠.
 == Atrium · before stage T8 · sir-gleam
-= +story.ch5.atrium.halt | Sir Gleam
+= story.ch5.atrium.halt | Sir Gleam
 en: Halt! I've guarded this light for weeks. I see four of you. And spots.
 vi: Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm.
 es: ¡Alto! Llevo semanas cuidando esta luz. Veo a cuatro. Y muchas lucecitas.
 zh: 站住！我守着这道光好几个星期了。我看见四位，还有好多光斑。
 ja: 止まれ！この光を何週間も守ってきた。四人見えるぞ。あと、チカチカも。
 ko: 멈춰라! 몇 주째 이 빛을 지켜 왔다. 넷이 보이는구나. 반짝이는 점들도.
-= +story.ch5.atrium.overHere | Lumoth
+= story.ch5.atrium.overHere | Lumoth
 en: We're over here.
 vi: Tụi mình ở đằng này mà.
 es: Estamos acá.
@@ -773,14 +773,14 @@ zh: 我们在这边。
 ja: こっちだよ。
 ko: 저희 여기 있는데요.
 == Atrium · before stage T8 · it-sounded-sad
-= +story.ch5.atrium.noVisitors | Sir Gleam
+= story.ch5.atrium.noVisitors | Sir Gleam
 en: It said no visitors. …It sounded sad.
 vi: Prismell dặn không tiếp khách. …Giọng nghe buồn lắm.
 es: Prismell no quiere visitas. …Sonaba triste.
 zh: 它说不见客。……声音听着很难过。
 ja: 面会はお断り、とのことだ。…悲しそうな声だった。
 ko: Prismell은 아무도 만나지 않겠다고 했다. …슬픈 목소리였다.
-= +story.ch5.atrium.neverSawYou | Sir Gleam
+= story.ch5.atrium.neverSawYou | Sir Gleam
 en: So I never saw you. I can't see anyone.
 vi: Nên coi như ta không thấy ai. Mà đúng là ta có thấy được ai đâu.
 es: Así que pasen: no vi a nadie. La verdad, no veo nada.
@@ -788,14 +788,14 @@ zh: 所以，我没看见你们。反正我谁都看不见。
 ja: だから、誰も見なかったことにする。というか、何も見えん。
 ko: 그러니 난 아무도 못 본 거다. 실은 아무것도 안 보인다.
 == Atrium · before stage T8 · no-shadows
-= +story.ch5.atrium.cantSee | Halcyra
+= story.ch5.atrium.cantSee | Halcyra
 en: I can't see a thing.
 vi: Mình không thấy gì hết.
 es: No veo absolutamente nada.
 zh: 我什么都看不见。
 ja: 何も見えない。
 ko: 아무것도 안 보여요.
-= +story.ch5.atrium.bestDay | Lumoth
+= story.ch5.atrium.bestDay | Lumoth
 en: Me neither. Best day of my life.
 vi: Mình cũng vậy. Ngày tuyệt nhất đời mình.
 es: Yo tampoco. El mejor día de mi vida.
@@ -810,7 +810,7 @@ es: Das mucho calorcito. Qué rico.
 zh: 你好暖和呀。真舒服。
 ja: すごくあったかいね。気持ちいい。
 ko: 엄청 따뜻하네요. 좋아요.
-= +story.ch5.atrium.broughtAYuzu | Sunbara
+= story.ch5.atrium.broughtAYuzu | Sunbara
 en: I brought you a yuzu. It's toasted.
 vi: Mình mang cho bạn quả yuzu nè. Nướng rồi đó.
 es: Te traje un yuzu. Está tostado.
@@ -833,14 +833,14 @@ zh: 还有你……居然站在我的光里。
 ja: それで…誰の許しで、私の光の中にいるの？
 ko: 그리고 그쪽은… 제 조명 안에 계시네요.
 == Atrium · before stage T8 · turn-it-down
-= +story.ch5.atrium.aLittle | Sunbara
+= story.ch5.atrium.aLittle | Sunbara
 en: Everybody's tired. Could you turn it down a little?
 vi: Ai cũng mệt rồi. Bạn giảm sáng một chút được không?
 es: Ya nadie puede más de sueño. ¿Podrías bajar la luz un poquito?
 zh: 大家都累坏了。能不能调暗一点点？
 ja: みんな疲れてるの。ちょっとだけ、光を弱めてくれない？
 ko: 다들 지쳤어요. 빛을 조금만 줄여 줄래요?
-= +story.ch5.atrium.letYouSee | Prismell
+= story.ch5.atrium.letYouSee | Prismell
 en: Turn it down? And let you all SEE?
 vi: Giảm sáng? Để cho ai cũng THẤY hết à?
 es: ¿Bajarla? ¿Para que todos VEAN?
@@ -848,14 +848,14 @@ zh: 调暗？好让你们全都看见？
 ja: 弱める？それで、みんなに見せろっていうの？
 ko: 줄이라고요? 그럼 다들 보게 되잖아요.
 == Atrium · before stage T8 · see-what
-= +story.ch5.atrium.seeWhat | Halcyra
+= story.ch5.atrium.seeWhat | Halcyra
 en: See what, Prismell?
 vi: Thấy gì, Prismell?
 es: ¿Que veamos qué, Prismell?
 zh: 看见什么，Prismell？
 ja: 見せるって、何を？Prismell。
 ko: 뭘 보게 되는데요, Prismell?
-= +story.ch5.atrium.showGoesOn | Prismell
+= story.ch5.atrium.showGoesOn | Prismell
 en: …Nothing. A star doesn't turn DOWN, darling. The show goes on.
 vi: …Không có gì. Ngôi sao không GIẢM sáng, cưng à. Màn diễn phải tiếp tục.
 es: …Nada. Una estrella nunca BAJA su luz, cariño. El show continúa.
@@ -863,7 +863,7 @@ zh: ……没什么。明星是不会变暗的，亲爱的。演出继续。
 ja: …何でもないわ。スターは光を弱めないの、ダーリン。ショーは続くのよ。
 ko: …아무것도 아니에요. 스타는 빛을 줄이지 않아요, 자기. 쇼는 계속돼요.
 == Atrium · before stage T8 · focus
-= +story.ch5.atrium.soWeTussle | Halcyra
+= story.ch5.atrium.soWeTussle | Halcyra
 en: It won't tell us. So we tussle. That's how you hear somebody.
 vi: Prismell không chịu nói. Vậy thì giao lưu. Đó là cách để nghe được nhau.
 es: No nos va a decir. Entonces, un amistoso. Así se oyen las notas.
@@ -877,7 +877,7 @@ es: Lumoth. Enfoque.
 zh: Lumoth。专心。
 ja: Lumoth。集中。
 ko: Lumoth. 집중.
-= +story.ch5.atrium.imFocusing | Lumoth
+= story.ch5.atrium.imFocusing | Lumoth
 en: I AM focusing. That's the problem.
 vi: Mình ĐANG tập trung mà. Tập trung vào ánh sáng đó, mới khổ.
 es: ¡Si ya me enfoqué! En la luz. Ese es el problema.
@@ -907,7 +907,7 @@ es: Una noche, mi arcoíris salió gris. Las siete franjas.
 zh: 有一晚，我的彩虹变成了灰色。七道全是。
 ja: ある夜、私の虹が灰色になったの。七本とも、ぜんぶ。
 ko: 어느 날 밤, 제 무지개가 회색으로 나왔어요. 일곱 줄 전부요.
-= +story.ch5.gray.everAgain | Prismell
+= story.ch5.gray.everAgain | Prismell
 en: I thought, if anyone sees, nobody will ever look at me again.
 vi: Ta nghĩ, lỡ ai thấy, thì sẽ chẳng còn ai muốn nhìn ta nữa.
 es: Pensé: si alguien lo ve, nadie volverá a mirarme jamás.
@@ -922,6 +922,13 @@ es: Así que subí la luz. Al máximo. Para que nadie pudiera mirar.
 zh: 所以我把光开大。开到最大。这样谁都看不清我了。
 ja: だから光を強くしたの。全開に。誰にも、何も見えないように。
 ko: 그래서 빛을 키웠어요. 끝까지. 아무도 못 쳐다보게요.
+= story.ch5.gray.oneNeverDid | Prismell
+en: Six colors came back. One never did. So I couldn't turn it down.
+vi: Sáu màu đã trở lại. Một màu thì không. Nên ta đâu dám giảm sáng.
+es: Seis colores volvieron. Uno no. Por eso no podía bajar la luz.
+zh: 六种颜色回来了。有一种再也没回来。所以我不敢把光调暗。
+ja: 六色は戻ったの。一色だけ、戻らなかった。だから、光を弱められなかった。
+ko: 여섯 색은 돌아왔어요. 하나만 안 돌아왔죠. 그래서 빛을 줄일 수 없었어요.
 == Gray · after stage T8 · favorite-rock
 = story.ch5.gray.favoriteRock | Sunbara
 en: Gray's a color. It's my favorite rock's color.
@@ -930,14 +937,14 @@ es: El gris es un color. Es el de mi piedra favorita.
 zh: 灰色也是颜色呀。我最喜欢的石头就是灰色的。
 ja: 灰色だって色だよ。いちばん好きな石の色。
 ko: 회색도 색이에요. 제가 제일 좋아하는 돌 색이거든요.
-= +story.ch5.gray.yourRock | Prismell
+= story.ch5.gray.yourRock | Prismell
 en: …Your favorite ROCK?
 vi: …CỤC ĐÁ cưng thích nhất á?
 es: …¿Tu PIEDRA favorita?
 zh: ……你最喜欢的“石头”？
 ja: …好きな、石？
 ko: …제일 좋아하는 ‘돌’이요?
-= +story.ch5.gray.veryGoodRock | Sunbara
+= story.ch5.gray.veryGoodRock | Sunbara
 en: It's a very good rock.
 vi: Cục đá đó đẹp lắm.
 es: Es una piedra muy buena.
@@ -945,28 +952,28 @@ zh: 那是块很好很好的石头。
 ja: すごく、いい石なんだよ。
 ko: 아주 좋은 돌이에요.
 == Gray · after stage T8 · still-here
-= +story.ch5.gray.youAllSawIt | Prismell
+= story.ch5.gray.youAllSawIt | Prismell
 en: …You all saw it.
 vi: …Mọi người thấy hết rồi.
 es: …Todos lo vieron.
 zh: ……你们都看见了。
 ja: …みんな、見たのね。
 ko: …다들 봤군요.
-= +story.ch5.gray.yes | Lumoth
+= story.ch5.gray.yes | Lumoth
 en: Yes.
 vi: Thấy rồi.
 es: Sí.
 zh: 看见了。
 ja: うん。
 ko: 네.
-= +story.ch5.gray.stillHere | Prismell
+= story.ch5.gray.stillHere | Prismell
 en: And you're still here.
 vi: Vậy mà vẫn còn ở đây.
 es: Y siguen aquí.
 zh: 可你们还在这儿。
 ja: それでも、いてくれるのね。
 ko: 그런데도 여기 있네요.
-= +story.ch5.gray.noRefunds | Sunbara
+= story.ch5.gray.noRefunds | Sunbara
 en: I told you. No refunds.
 vi: Mình nói rồi mà. Không đổi trả.
 es: Ya lo dije. Sin devolución.
@@ -981,7 +988,7 @@ es: Esa noche, cariño, oí algo que cantaba. Desafinaba.
 zh: 那天夜里，亲爱的，我听见有个声音在唱歌。还跑了调。
 ja: あの夜ね、ダーリン、何かが歌うのが聞こえたの。ずれた音で。
 ko: 그날 밤에요, 자기, 뭔가 노래하는 소리를 들었어요. 음이 어긋났죠.
-= +story.ch5.gray.colorsWent | Prismell
+= story.ch5.gray.colorsWent | Prismell
 en: That's when my colors went. I turned my light on it, and it went quiet.
 vi: Ngay lúc đó, màu của ta biến mất. Ta rọi đèn vào, thì nó im bặt.
 es: Al oírlo, se me fueron los colores. Le apunté con mi luz y se calló.
@@ -996,14 +1003,14 @@ zh: 连聚光灯都躲的，准没安好心。
 ja: スポットライトから隠れるなんて、ろくなものじゃないわ。
 ko: 스포트라이트를 피하는 건 뭔가 꿍꿍이가 있는 거예요.
 == Gray · after stage T8 · you-hid-too
-= +story.ch5.gray.youHidToo | Sunbara
+= story.ch5.gray.youHidToo | Sunbara
 en: You were hiding too. You weren't up to no good.
 vi: Bạn cũng trốn mà. Bạn đâu có ý xấu.
 es: Tú también te escondías. Y no tramabas nada malo.
 zh: 你也躲起来了呀。你又没安什么坏心。
 ja: きみも隠れてたよ。でも、悪いことはしてなかった。
 ko: 그쪽도 숨어 있었잖아요. 꿍꿍이는 없었고요.
-= +story.ch5.gray.thatsDifferent | Prismell
+= story.ch5.gray.thatsDifferent | Prismell
 en: …That's different, darling. I'm me.
 vi: …Chuyện đó khác, cưng à. Ta là ta.
 es: …Es distinto, cariño. Yo soy yo.
@@ -1011,7 +1018,7 @@ zh: ……那不一样，亲爱的。我是我。
 ja: …それは別よ、ダーリン。私は、私だもの。
 ko: …그건 다르죠, 자기. 저는 저니까요.
 == Gray · after stage T8 · find-it
-= +story.ch5.gray.thatsIt | Halcyra
+= story.ch5.gray.thatsIt | Halcyra
 en: So that's the wrong note. It turned Prismell gray.
 vi: Đó chính là nốt sai. Nó làm Prismell hóa xám.
 es: Entonces esa es la nota equivocada. Dejó gris a Prismell.
@@ -1026,14 +1033,14 @@ zh: 那就去找到它。别让它再毁掉别的。
 ja: なら、見つけよう。ほかの何かを台なしにされる前に。
 ko: 그럼 우리가 찾아내요. 또 뭘 망치기 전에요.
 == Dusk · after stage T8 · bedtime
-= +story.ch5.dusk.basket | Flash
+= story.ch5.dusk.basket | Flash
 en: Sunglasses in the basket, please! Best party ever. Go to bed!
 vi: Bỏ kính râm vô giỏ nha! Tiệc này vui nhất từ trước tới giờ. Giờ thì đi ngủ!
 es: ¡Lentes en la canasta, por favor! ¡Qué gran fiesta! Y ahora, ¡a dormir!
 zh: 墨镜请放篮子里！史上最棒的派对。快去睡觉！
 ja: サングラスはかごへどうぞ！最高のパーティーだったね。さあ、寝よう！
 ko: 선글라스는 바구니에요! 최고의 파티였어요. 이제 자러 가요!
-= +story.ch5.dusk.aLeft | Madame Sunny
+= story.ch5.dusk.aLeft | Madame Sunny
 en: Oh, that's better. I'd forgotten there was a left.
 vi: Ôi, quay cổ được rồi, dễ chịu ghê. Bà quên mất là còn có bên trái.
 es: Ay, qué alivio. Se me había olvidado que se puede mirar a la izquierda.
@@ -1041,14 +1048,14 @@ zh: 哎呀，舒服多了。我都忘了自己还能往左转。
 ja: ああ、楽になった。左も向けるってこと、忘れてたわ。
 ko: 아, 살 것 같네요. 왼쪽도 볼 수 있다는 걸 잊고 있었어요.
 == Dusk · after stage T8 · we-saw
-= +story.ch5.dusk.weSaw | Madame Sunny
+= story.ch5.dusk.weSaw | Madame Sunny
 en: We saw it that night, dear. We should have said so. It was lovely.
 vi: Đêm đó ai cũng thấy, con à. Lẽ ra bà phải nói với con: màu xám đẹp lắm.
 es: Esa noche lo vimos, mi cielo. Debimos decírtelo. Era precioso.
 zh: 那晚我们都看见了。早该告诉你的：灰色也很好看。
 ja: あの夜、見てたのよ。言えばよかったわね。きれいだったって。
 ko: 그날 밤 우리도 봤어요. 말해 줄걸 그랬어요. 참 예뻤다고.
-= +story.ch5.dusk.couldHaveSaid | Prismell
+= story.ch5.dusk.couldHaveSaid | Prismell
 en: …You could have SAID, darling.
 vi: …Sao không NÓI sớm, cưng ơi.
 es: …Me lo hubieras DICHO, cariño.
@@ -1056,7 +1063,7 @@ zh: ……你倒是早说呀，亲爱的。
 ja: …言ってくれれば、よかったのに、ダーリン。
 ko: …말을 하지 그랬어요, 자기.
 == Dusk · after stage T8 · ive-got-you
-= +story.ch5.dusk.notScared | Waltz
+= story.ch5.dusk.notScared | Waltz
 en: It's dark. I'm not scared. I'm just saying it's dark.
 vi: Tối rồi. Mình không có sợ đâu. Mình chỉ nói là tối vậy thôi.
 es: Está oscuro. No es miedo. Solo digo que está oscuro.
@@ -1086,7 +1093,7 @@ zh: 同款，亲爱的。
 ja: 同じつや出しよ、ダーリン。
 ko: 같은 거예요, 자기.
 == Dusk · after stage T8 · thank-you
-= +story.ch5.dusk.thankYou | Halcyra
+= story.ch5.dusk.thankYou | Halcyra
 en: …Thank you. For the beak.
 vi: …Cảm ơn. Vì đã dạy mình đánh bóng mỏ.
 es: …Gracias. Por el pico.
@@ -1101,14 +1108,14 @@ zh: ……经典。
 ja: …伝説ね。
 ko: …레전드.
 == Dusk · after stage T8 · one-photo-please
-= +story.ch5.dusk.onePhoto | Gilt
-en: Prismell? Would you… could we… one photo?
-vi: Prismell ơi? Cho tụi mình… nếu được thì… chụp chung một tấm nha?
-es: ¿Prismell? ¿Podríamos… sería posible… una foto?
-zh: Prismell？能不能……可不可以……拍一张？
-ja: Prismell？あの…もし、よかったら…写真、一枚だけ？
-ko: Prismell? 저기… 혹시… 사진 한 장만요?
-= +story.ch5.dusk.onePhotoThen | Prismell
+= story.ch5.dusk.onePhoto | Gilt
+en: Prismell? I found one more roll. Would you… could we… one photo?
+vi: Prismell ơi? Mình tìm được thêm cuộn phim. Hay là… tụi mình chụp một tấm nha?
+es: ¿Prismell? Encontré otro rollo. ¿Podríamos… sería posible… una foto?
+zh: Prismell？我又找到一卷胶卷。能不能……可不可以……拍一张？
+ja: Prismell？フィルムがもう一本あったよ。あの…もしよかったら…一枚だけ？
+ko: Prismell? 필름을 하나 더 찾았어요. 저기… 혹시… 사진 한 장만요?
+= story.ch5.dusk.onePhotoThen | Prismell
 en: Darling. …ONE photo.
 vi: Cưng à. …MỘT tấm thôi.
 es: Cariño. …UNA foto.
@@ -1116,7 +1123,7 @@ zh: 亲爱的。……就一张。
 ja: ダーリン。…一枚だけよ。
 ko: 자기. …딱 한 장이에요.
 == Dusk · after stage T8 · the-photo
-= +story.ch5.dusk.cameOut | caption
+= story.ch5.dusk.cameOut | caption
 en: It came out beautifully. Especially the gray.
 vi: Tấm hình đẹp tuyệt. Đẹp nhất là sọc xám.
 es: La foto salió preciosa. Sobre todo el gris.
@@ -1139,7 +1146,7 @@ zh: 天黑了。大家都说，黑也是种好看的颜色。
 ja: 日が暮れた。暗い色もきれいだねと、みんなが言った。
 ko: 어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요.
 == The count · its own page, the seven lights
-= +story.ch5.noteBack | caption
+= story.ch5.noteBack | caption
 en: SOL's Keeper is back in tune. Five so far. Two to go.
 vi: Thú Giữ Nốt SON đã đúng nốt trở lại. Được năm rồi. Còn hai.
 es: El Guardián del SOL volvió a afinar. Van cinco. Faltan dos.
@@ -1147,7 +1154,7 @@ zh: “索”的守音兽找回了音。这是第五只，还有两只。
 ja: 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。
 ko: “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요.
 == Night · after stage T8 · didnt-see
-= +story.ch5.night.inMyEyes | Prismell
+= story.ch5.night.inMyEyes | Prismell
 en: I didn't see where it went, darling. The light was in my eyes.
 vi: Ta không thấy nốt sai đi đâu, cưng à. Đèn của ta làm chính ta chói mắt.
 es: No vi adónde se fue esa nota, cariño. Me encandilaba mi propia luz.
@@ -1170,7 +1177,7 @@ zh: 它已经好几个星期没下来了。
 ja: もう何週間も降りてきてないの。
 ko: 몇 주째 안 내려오고 있어요.
 == Night · after stage T8 · go-to-bed
-= +story.ch5.night.sleepFirst | Prismell
+= story.ch5.night.sleepFirst | Prismell
 en: Go home and sleep first. You look terrible, darling.
 vi: Về nhà ngủ một giấc đã. Trông cưng tàn tạ lắm.
 es: Primero ve a casa a dormir. Te ves fatal, cariño.
@@ -1178,21 +1185,21 @@ zh: 先回家睡一觉吧。你看着憔悴极了，亲爱的。
 ja: まずは帰って寝なさい。ひどい顔よ、ダーリン。
 ko: 일단 집에 가서 자요. 얼굴이 말이 아니에요, 자기.
 == Night · after stage T8 · see-you
-= +story.ch5.night.stillNoRefunds | Sunbara
+= story.ch5.night.stillNoRefunds | Sunbara
 en: Bye, friend. Still no refunds.
 vi: Tạm biệt bạn thân. Vẫn không đổi trả nha.
 es: Nos vemos. Y recuerda: sin devolución.
 zh: 再见，朋友。还是不退不换哦。
 ja: またね、友だち。まだまだ返品不可だよ。
 ko: 잘 가요, 친구. 여전히 반품 불가예요.
-= +story.ch5.night.illStay | Halcyra
+= story.ch5.night.illStay | Halcyra
 en: I'll stay a while. Somebody has to make a star go to bed.
 vi: Mình ở lại một thời gian. Phải có ai bắt Prismell đi ngủ chứ.
 es: Me quedo un tiempo. Alguien tiene que mandar a dormir a la estrella.
 zh: 我再待一阵子。总得有人催这位明星去睡觉。
 ja: しばらく残るよ。スターを寝かしつける係がいるからね。
 ko: 전 좀 더 있을게요. 누군가는 스타를 재워야죠.
-= +story.ch5.night.callMe | Halcyra
+= story.ch5.night.callMe | Halcyra
 en: But if you find that wrong note, call me. I have the reach.
 vi: Nhưng tìm ra nốt sai thì gọi mình nha. Xa mấy mình cũng với tới.
 es: Pero si encuentras la nota equivocada, llámame. Alcance me sobra.
@@ -1200,14 +1207,14 @@ zh: 不过找到那个错音，记得叫我。我的射程够远。
 ja: でも、まちがった音を見つけたら呼んで。射程なら、任せて。
 ko: 대신 틀린 음을 찾으면 불러요. 아무리 멀어도 닿으니까요.
 == Night · after stage T8 · all-by-itself
-= +story.ch5.night.allByItself | Lumoth
+= story.ch5.night.allByItself | Lumoth
 en: That one's all by itself up there. In the dark.
 vi: Đốm sáng kia ở trên đó một mình. Trong bóng tối.
 es: Esa luz no tiene a nadie allá arriba. En la oscuridad.
 zh: 那点光，孤零零地挂在上面。四周黑漆漆的。
 ja: あの光、ひとりぼっちだ。あんな暗いところで。
 ko: 저 빛은 저 위에 혼자 있어요. 어둠 속에.
-= +story.ch5.night.sitWithIt | Lumoth
+= story.ch5.night.sitWithIt | Lumoth
 en: …I'll go on ahead. Somebody should sit with it.
 vi: …Mình đi trước nha. Phải có ai tới ngồi cùng chứ.
 es: …Me adelanto. Alguien debería hacerle compañía.
@@ -1215,7 +1222,7 @@ zh: ……我先飞过去了。总得有人去陪陪它。
 ja: …先に行くね。誰かが、そばにいてあげなきゃ。
 ko: …저 먼저 갈게요. 누가 옆에 있어 줘야죠.
 == Night · after stage T8 · home
-= +story.ch5.night.actualNight | caption
+= story.ch5.night.actualNight | caption
 en: Home. Night. Actual night.
 vi: Về tới nhà. Đêm rồi. Đêm thật sự.
 es: En casa. De noche. Noche de verdad.
@@ -1245,14 +1252,14 @@ es: Es un Eco. Cada amistoso deja uno, y ya van muchos.
 zh: 每切磋一场，就会留下一个回响。咱们都切磋好多场了。
 ja: 手合わせのたびに、エコーがひとり残る。いっぱいやったからね。
 ko: 대련할 때마다 에코가 하나씩 남잖아요. 우린 많이 했고요.
-= +story.ch5.night.wasListening | Wombolder
+= story.ch5.night.wasListening | Wombolder
 en: It didn't want to fight. It was listening.
 vi: Nó không muốn đánh. Nó đang lắng nghe.
 es: No quería pelear. Estaba escuchando.
 zh: 它不想打架。它在听。
 ja: あいつ、戦う気はなさそうだった。じっと何かを聞いてたんだ。
 ko: 걘 싸우러 온 게 아니었어. 뭔가 듣고 있더라고.
-= +story.ch5.night.toWhat | Tidefin
+= story.ch5.night.toWhat | Tidefin
 en: To what?
 vi: Nghe gì?
 es: ¿Qué cosa?
@@ -1260,14 +1267,14 @@ zh: 听什么？
 ja: 何を？
 ko: 뭘요?
 == Night · after stage T8 · looked-sad
-= +story.ch5.night.lookedSad | Wombolder
+= story.ch5.night.lookedSad | Wombolder
 en: …I don't know. The fountain stopped, and it looked sad.
 vi: …Không biết nữa. Đài phun nước ngừng một cái là mặt nó buồn hiu.
 es: …No sé. Se detuvo la fuente, y ese Eco puso cara triste.
 zh: ……不知道。喷泉一停，它就一脸难过。
 ja: …わからない。噴水が止まったら、悲しそうな顔をしてた。
 ko: …모르겠어. 분수가 멈추니까 걔가 슬퍼 보였어.
-= +story.ch5.night.gettingWorse | Tidefin
+= story.ch5.night.gettingWorse | Tidefin
 en: It keeps stopping. It's getting worse.
 vi: Đài phun nước cứ ngừng hoài. Càng ngày càng nặng.
 es: La fuente se detiene a cada rato. Va de mal en peor.
@@ -1275,64 +1282,121 @@ zh: 喷泉老是停。越来越严重了。
 ja: 噴水が何度も止まるんだ。だんだんひどくなってる。
 ko: 분수가 자꾸 멈춰요. 점점 심해지고 있어요.
 == Night · after stage T8 · next
-= +story.ch5.night.next | caption
+= story.ch5.night.next | caption
 en: Chapter 6 · Come Down · Coming soon
 vi: Chương 6 · Xuống Đây Đi · Sắp ra mắt
 es: Capítulo 6 · Ven, baja · Muy pronto
 zh: 第6章 · 下来吧 · 敬请期待
 ja: 第6章 · おりておいで · 近日公開
 ko: 6장 · 내려와요 · 곧 공개
+== The stages' names, at the end of a briefing's first line
+= story.name.c5-t1 | name
+en: Ooh, Shiny
+vi: Ồ, Lấp Lánh
+es: Ay, cómo brilla
+zh: 哇，亮闪闪
+ja: わぁ、キラキラ
+ko: 와, 반짝반짝
+= story.name.c5-t2 | name
+en: The Glare
+vi: Chói Lòa
+es: El deslumbre
+zh: 炫光
+ja: グレア
+ko: 섬광
+= story.name.c5-t3 | name
+en: The Mirror Garden
+vi: Vườn Gương
+es: El jardín de los espejos
+zh: 镜子花园
+ja: 鏡の庭
+ko: 거울 정원
+= story.name.c5-t4 | name
+en: Spotlight
+vi: Đèn Sân Khấu
+es: Bajo el reflector
+zh: 聚光灯下
+ja: スポットライト
+ko: 스포트라이트
+= story.name.c5-t5 | name
+en: Prism Lances
+vi: Giáo Lăng Kính
+es: Lanzas de prisma
+zh: 棱镜长枪
+ja: プリズムランス
+ko: 프리즘 창
+= story.name.c5-t6 | name
+en: From Very Far Away
+vi: Từ Rất Xa
+es: Desde muy, muy lejos
+zh: 来自很远的地方
+ja: ずっと遠くから
+ko: 아주 먼 곳에서
+= story.name.c5-t8 | name
+en: Main Character
+vi: Nhân Vật Chính
+es: Energía de protagonista
+zh: 主角光环
+ja: 主役オーラ全開
+ko: 주인공은 나야 나
+= story.name.c5-s2 | name
+en: Costume Change
+vi: Thay Trang Phục
+es: Cambio de vestuario
+zh: 换装时间
+ja: 衣装チェンジ
+ko: 의상 체인지
 == Stage cards · why this fight
-= +story.why.c5.t1 | card
+= story.why.c5-t1 | card
 en: Lumoth thinks you're a lamp. Say hi the usual way.
 vi: Lumoth tưởng bạn là cái đèn. Thì chào nhau bằng một trận thôi.
 es: Lumoth cree que eres una lámpara. Salúdense con un amistoso.
 zh: Lumoth以为你是盏灯。切磋一场，打个招呼吧。
 ja: Lumothにランプと思われてる。いつもの手合わせで、ごあいさつ。
 ko: Lumoth는 나를 램프로 알아요. 늘 하던 대로 인사해요.
-= +story.why.c5.t2 | card
+= story.why.c5-t2 | card
 en: Two Echoes want Sunbara's pond. Sunbara isn't worried.
 vi: Hai Echo muốn chiếm ao của Sunbara. Sunbara thì không lo.
 es: Dos Ecos quieren el estanque de Sunbara. Sunbara, sin apuro.
 zh: 两个回响想抢Sunbara的池塘。Sunbara一点也不急。
 ja: エコーがふたり、Sunbaraの池をねらってる。本人は気にしてない。
 ko: 에코 둘이 Sunbara의 연못을 노려요. Sunbara는 태평하고요.
-= +story.why.c5.t3 | card
+= story.why.c5-t3 | card
 en: Turn the mirrors. Mind the Echoes who love them.
 vi: Xoay mấy tấm gương. Coi chừng đám Echo mê gương.
 es: Gira los espejos. Cuidado con los Ecos que los adoran.
 zh: 转动镜子。小心那些迷上镜子的回响。
 ja: 鏡を回そう。鏡に夢中のエコーには気をつけて。
 ko: 거울을 돌려요. 거울에 푹 빠진 에코들을 조심해요.
-= +story.why.c5.t4 | card
+= story.why.c5-t4 | card
 en: One photo left. Last one standing gets the picture.
 vi: Còn đúng một tấm hình. Ai trụ lại cuối cùng thì được chụp.
 es: Queda una foto en el rollo. Sale quien quede en pie al final.
 zh: 胶卷只剩一张。谁站到最后，就拍谁。
 ja: フィルムはあと一枚。最後まで立ってた子が写る。
 ko: 사진은 한 장 남았어요. 끝까지 서 있는 쪽이 찍혀요.
-= +story.why.c5.t5 | card
+= story.why.c5-t5 | card
 en: An Echo took Halcyra's look and Prismell's lances.
 vi: Một Echo lấy dáng của Halcyra và tia sáng của Prismell.
 es: Un Eco tomó la cara de Halcyra y los rayos de Prismell.
 zh: 有个回响学了Halcyra的样子，还会用Prismell的光束。
 ja: Halcyraそっくりのエコーが、Prismellの光線を使ってる。
 ko: Halcyra를 꼭 닮은 에코가 Prismell의 빛줄기까지 써요.
-= +story.why.c5.t6 | card
+= story.why.c5-t6 | card
 en: Halcyra wants to know who it's walking in with.
 vi: Halcyra muốn biết ai sẽ cùng mình vào gặp Prismell.
 es: Halcyra quiere saber con quién va a ver a Prismell.
 zh: 去见Prismell之前，Halcyra想先认识认识你。
 ja: Prismellに会う前に、Halcyraはきみのことを知りたい。
 ko: Prismell을 만나기 전에, Halcyra는 나를 알고 싶대요.
-= +story.why.c5.s2 | card
+= story.why.c5-s2 | card
 en: Win Trinket's parade, and Halcyra's lens goes home.
 vi: Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra.
 es: Gana el desfile de Trinket y la lente vuelve con Halcyra.
 zh: 赢下Trinket的换装游行，拿回Halcyra的镜片。
 ja: Trinketのパレードで勝って、Halcyraのレンズを取り戻そう。
 ko: Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요.
-= +story.why.c5.t8 | card
+= story.why.c5-t8 | card
 en: It won't turn down, and it won't say why.
 vi: Prismell không chịu giảm sáng, mà cũng không nói vì sao.
 es: Prismell no quiere bajar la luz ni decir por qué.
@@ -1347,14 +1411,14 @@ es: ¡Prismell no puede parar! Pasen la luz de mano en mano hasta el vitral.
 zh: Prismell停不下来！大家接力，把它的光传到大窗户那儿！
 ja: Prismellは自分で止まれない。光を仲間でつないで、大きな窓へ！
 ko: Prismell은 혼자 못 멈춰요. 친구끼리 빛을 이어서 큰 창문까지!
-= +story.sofar.c5.one | Notebook
+= story.sofar.c5.one | Notebook
 en: Prismell shone so hard that nobody could see its gray stripe. It's lovely.
 vi: Prismell sáng chói lên để không ai thấy sọc xám. Mà sọc đó đẹp lắm.
 es: Prismell brilló muchísimo para esconder su franja gris. Y es preciosa.
 zh: Prismell把光开到最大，好让谁都看不见那道灰。其实那道灰很好看。
 ja: Prismellは、灰色のすじを隠したくて光っていた。とてもきれいなのに。
 ko: Prismell은 눈부신 빛으로 회색 줄을 가렸어요. 참 예쁜데 말이에요.
-= +story.sofar.c5.two | Notebook
+= story.sofar.c5.two | Notebook
 en: It heard something sing off-key that night. It lit it up. It went quiet.
 vi: Đêm đó, Prismell nghe có thứ hát lệch tông. Rọi đèn vào thì nó im bặt.
 es: Esa noche oyó algo que cantaba y desafinaba. Le apuntó su luz y se calló.
