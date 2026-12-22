@@ -95,3 +95,12 @@ the seven grays as the rainbow spreads. `phase/after-review/`: before (left)
 and after at 667; plain white panes (left) against color, then gray; the eye
 before, after and at desktop, enlarged with nearest neighbor. The two action
 labels are still the old ones here: #1563 changes them.
+
+## Rule 12: door, counter, hall window
+
+`rule-12/`: the game's own comic reader, before on the left, after on the
+right (`before-after-desktop` 1440 x 900, `before-after-phone-667` 667 x 375
+at 2x): Madame Sunny's door, Trinket's door, the counter, the stall, the
+hall, the gray rainbow. Enlarged from the shipped pictures, before left or
+above: `door-3x`, `counter-2x`, `trinket-box-3x`, `stall`; `hall-window-2x`
+is the new window alone. `backdrops/1440-en` and `667-en` are new.
