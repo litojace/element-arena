@@ -109,7 +109,7 @@ const lines: Lines<typeof quips> = {
   "quips.auralynx.cage": "Lồng Pha Lê. Không ai ra. Không ai vào.",
   "quips.auralynx.prism": "Bắn Lăng Kính! Chậm lại chút nha bạn.",
   "quips.auralynx.swingWild": "Đánh ẩu là ăn cốc. Luật võ đường.",
-  "quips.auralynx.earTufts": "Lông tai mình nghe được hết kế của bạn.",
+  "quips.auralynx.earTufts": "Tai mình nghe được hết kế hoạch của bạn.",
   "quips.auralynx.zen": "Mười giây thiền. Rồi, ổn rồi.",
   "quips.auralynx.reflect": "Đòn của bạn, mình phản lại. Cảm ơn nha!",
   "quips.auralynx.purr": "Võ sư không kêu rừ rừ. …Đó không phải rừ rừ.",
