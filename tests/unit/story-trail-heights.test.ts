@@ -6,7 +6,11 @@ import {
   standsOn,
   stonesOf,
 } from "../../apps/client/src/story/world/trail/paint/heights/stones";
-import type { HeightsKind } from "../../apps/client/src/story/world/trail/paint/heights/shapes";
+import {
+  ART_BOXES,
+  type HeightsKind,
+} from "../../apps/client/src/story/world/trail/paint/heights/shapes";
+import { LOST_DREAMS } from "../../apps/client/src/story/world/trail/paint/heights/lost-dreams";
 import {
   frontRim,
   onTurf,
@@ -19,7 +23,10 @@ import {
 } from "../../apps/client/src/story/comic/scenery/paint/heights-stones";
 import { rng } from "../../apps/client/src/story/comic/scenery/paint/brush";
 import { LOOKOUT } from "../../apps/client/src/story/world/trail/paint/heights/land";
-import { trailStops } from "../../apps/client/src/story/world/world-model";
+import {
+  stopId,
+  trailStops,
+} from "../../apps/client/src/story/world/world-model";
 import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
 import {
   trailFrame,
@@ -31,7 +38,7 @@ import type { PropKind } from "../../apps/client/src/story/world/trail/paint/tra
 // Dozy Heights' road runs from one floating stone to the next: whatever
 // stands beside it must have turf under it, never cloud (the first painting
 // had trees and lamps out past the stones' ends).
-const AIRBORNE: readonly HeightsKind[] = ["airship", "perch"];
+const AIRBORNE: readonly HeightsKind[] = ["airship", "perch", "lostDreams"];
 /** What stands on the dock's planks, west of the first stone. */
 const ON_DOCK: readonly HeightsKind[] = ["bollard", "barrel", "coil"];
 const isOneOf = (kinds: readonly PropKind[], kind: PropKind) =>
@@ -57,6 +64,38 @@ describe("Dozy Heights' trail", () => {
           `${frame.ids[p.stop]}'s ${p.kind} at ${Math.round(p.x)}, ${Math.round(p.y)}`,
       );
     expect(adrift).toEqual([]);
+  });
+
+  // A comic after the opening has no scene of its own (trail-way.ts), so what
+  // tells of it is laid by its neighbour: move the comic and this says so.
+  it.each([
+    ["ch4.captain", "dreamtPond"],
+    ["ch4.captain", "crook"],
+    ["ch4.back-again", "lostDreams"],
+  ] as const)("keeps beside %s its own %s", (id, kind) => {
+    const [state] = freshStoryState([chapter]).chapters;
+    const stops = trailStops(chapter, state, new Set());
+    const at = stops.findIndex((stop) => stopId(stop) === id);
+    const [x] = toUnits(wayLayout(stops).spots[at]);
+    const mine = placeScenes(frame).placements.filter((p) => p.kind === kind);
+    expect(mine).toHaveLength(1);
+    expect(Math.abs(mine[0].x - x)).toBeLessThan(60);
+  });
+
+  it("floats the five lost dreams apart, whole in their box", () => {
+    const { x: x0, y: y0, w, h } = ART_BOXES.lostDreams;
+    LOST_DREAMS.forEach(([of, x, y, across], i) => {
+      const r = across / 2;
+      expect(x - r, of).toBeGreaterThanOrEqual(x0);
+      expect(x + r, of).toBeLessThanOrEqual(x0 + w);
+      expect(y - r, of).toBeGreaterThanOrEqual(y0);
+      expect(y + r, of).toBeLessThanOrEqual(y0 + h);
+      for (const [other, ox, oy, oAcross] of LOST_DREAMS.slice(i + 1))
+        expect(
+          Math.hypot(x - ox, y - oy) - r - oAcross / 2,
+          `${of} and ${other}`,
+        ).toBeGreaterThan(3);
+    });
   });
 
   // Chapter 4's comics after its Keeper stood at the island's very tip, on

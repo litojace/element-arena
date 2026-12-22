@@ -10,6 +10,10 @@ import { observatory } from "../../../../comic/scenery/paint/heights-dome";
 import { sheepCloud } from "../../../../comic/scenery/paint/heights-field";
 import { DUSK } from "../../../../comic/scenery/paint/heights-light";
 import {
+  crook,
+  dreamtPond,
+} from "../../../../comic/scenery/paint/heights-pasture";
+import {
   house,
   puffTree,
   streetLamp,
@@ -26,6 +30,7 @@ import {
   pillows,
   starGlobe,
 } from "./built";
+import { lostDreams } from "./lost-dreams";
 import { nest } from "./nest";
 import {
   ART_BOXES,
@@ -39,6 +44,8 @@ const home =
   (c: Ctx, { seed }: Stand) =>
     house(c, { x: 0, y: 0, s: 138, seed, ...look }, DUSK);
 
+/** How much rounder the dreamt pond lies under the trail's higher camera. */
+const POND_ROUNDER = 1.7;
 /** Lamps whose light reaches past the room comic-prop.ts leaves. */
 const PADS: Partial<Record<ArtKind, number>> = { streetLamp: 96, airship: 60 };
 
@@ -61,6 +68,16 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
   barrel: (c) => barrel(c, 0, 0, 104, DUSK),
   coil: (c) => coil(c, 0, 0, 116, DUSK),
   airship: (c) => airship(c, 0, 0, 300),
+  // Leaning just so far that its hook hangs over its own foot.
+  crook: (c) => crook(c, 0, 0, 236, 28, DUSK),
+  // Seen from higher up than in the comic, so rounder; and laid on twice,
+  // as its rings are faint for a thing drawn this small.
+  dreamtPond: (c) => {
+    c.scale(1, POND_ROUNDER);
+    dreamtPond(c, DUSK);
+    dreamtPond(c, DUSK);
+  },
+  lostDreams: (c) => lostDreams(c, DUSK),
 };
 
 const borrowed = (kind: ArtKind) => (c: Ctx, s: Stand) =>

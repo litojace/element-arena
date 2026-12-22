@@ -20,6 +20,9 @@ export const ART_BOXES = {
   barrel: { x: -46, y: -106, w: 92, h: 114 },
   coil: { x: -62, y: -70, w: 150, h: 74 },
   airship: { x: -170, y: -76, w: 390, h: 212 },
+  crook: { x: -38, y: -240, w: 76, h: 244 },
+  dreamtPond: { x: 28, y: 0, w: 364, h: 164 },
+  lostDreams: { x: 0, y: 0, w: 320, h: 344 },
 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
 
@@ -55,6 +58,10 @@ export const HEIGHTS_SHAPES: Readonly<Record<HeightsKind, PropShape>> = {
   // Floating, or moored in the air: they cast no shade on the turf.
   perch: art("perch", 124, { flat: true, between: true }),
   airship: art("airship", 236, { flat: true, landmark: true }),
+  // Rings on the turf and dreams in the air: nothing here casts a shade.
+  dreamtPond: art("dreamtPond", 94, { flat: true }),
+  lostDreams: art("lostDreams", 184, { flat: true, between: true }),
+  crook: art("crook", 27),
   barrel: art("barrel", 28),
   coil: art("coil", 40),
   pasture: { w: 112, h: 34 },

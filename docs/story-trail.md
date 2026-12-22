@@ -43,6 +43,10 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   stages).
 - `trail/trail-way.ts`: every other comic, a small book on the painted road
   between two scenes; where it sits is worked out when the trail shows.
+  Such a comic has no scene of its own. What tells of it is an item of its
+  neighbor's scene, set beside it (chapter 4: the dreamt pond and the crook
+  by "Wide Awake", the five lost dreams over the bridge by the second "Don't
+  Look Down").
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
 - `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
   `trail-arrival.ts`: the markup, the pan, the win's animation.
