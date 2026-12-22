@@ -27,7 +27,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá. | Bạn đang tới Đấu Trường, nơi cả vùng hay giao lưu. Có đem theo đồ ăn vặt. |
+| caption | Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá. | Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Có đem theo đồ ăn vặt. |
 | caption | _(new)_ | Nhưng có một tảng đá chắn ngang đường. Mà tảng đá đó đang ngáy. |
 | Terradon | _same_ | Ừm… năm phút nữa… hay năm chục phút… |
 
@@ -36,14 +36,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Tui đào nguyên cái hầm để chào bạn. Chào. |
-| Wombolder | Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó. | Bạn mới tới hả? Vậy phải giao lưu một trận. Phép lịch sự mà. |
+| Wombolder | Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó. | Bạn mới tới. Mới tới thì phải giao lưu một trận. Phép lịch sự mà. |
 
-### Opening · page 3a, your reply (English still to be settled)
+### Opening · page 3a, your reply
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | Phải đụng nhau mới nghe được nốt của nhau. Vậy đó. | Ai cũng có một nốt nhạc riêng trong người, giống như cái chuông vậy. |
-| Wombolder | _(new)_ | Giao lưu một trận là nốt ngân lên, vậy là quen nhau. Sẵn sàng chưa? |
+| Wombolder | Phải đụng nhau mới nghe được nốt của nhau. Vậy đó. | Giao lưu là để chào nhau. Ai cũng có một nốt nhạc trong người, như cái chuông. |
+| Wombolder | _(new)_ | Mà phải đụng nhau mới nghe được nốt của nhau. Vậy thì đụng thôi! Sẵn sàng chưa? |
 | your reply | Chơi luôn. | Sẵn sàng. Vào đi! |
 | your reply | …Cục đá đó có sao hông? | …Tảng đá kia có sao không? |
 | Wombolder | Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi. | Cụ Terradon đó. Cụ khỏe lắm. Khỏe suốt hai trăm năm nay rồi. |
@@ -52,16 +52,22 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
+| Wombolder | _(new)_ | Đó, nghe chưa! Nốt của bạn đó. Tui thích nha. |
 | Wombolder | Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông? | Giao lưu vui ghê! Giờ đứng yên một chút. Dưới chân rung rung, thấy không? |
 
-### Plan A · new page, the Hum (P2, English still to be settled)
+### Plan A · new page, the Hum (P2)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Đó là Tiếng Ngân, bài hát dưới lòng đất. Mọi thứ đều sống theo nhịp của nó. |
-| Terradon | _(new)_ | Mỗi vùng giữ một nốt của bài hát đó. Vùng này giữ nốt ĐÔ. |
+| Wombolder | _(new)_ | Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó. |
+| Terradon | _(new)_ | Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ. |
+
+### Plan A · new page, the memory (P2)
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
 | Wombolder | _(new)_ | Thú Giữ Nốt ở đây là bác Cragmuff. Sáng nào bác cũng húc cột để chỉnh tông. |
-| Wombolder | _(new)_ | Tuần này bác không húc. Không ai đánh thức, cả làng ngủ quên. Rồi đá lăn xuống. |
+| Wombolder | _(new)_ | Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống. |
 
 ### Plan A · page 2
 
@@ -78,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _(new)_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
 | Wombolder | _(new)_ | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
 | Wombolder | _(new)_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
-| Wombolder | _(new)_ | À, Echo đó: bản sao của tụi mình. Tiếng Ngân lệch là tụi nó chạy ra. |
+| Wombolder | _(new)_ | À, Echo đó. Trận nào cũng để lại một đứa. Tiếng Ngân lệch là tụi nó sổng ra. |
 | Wombolder | _(new)_ | Giao lưu với tụi nó một trận là yên ngay. |
 
 ### New page after stage T2, Plan A lands (P4)
@@ -122,7 +128,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coach Cocoa | _(new)_ | Dừng lại! Vào hẻm núi mà ra vẻ ta đây là bị đá đè. Cấm vào một mình. |
+| Coach Cocoa | _(new)_ | Dừng lại! Hẻm núi này chuyên nuốt mấy đứa ra vẻ ta đây. Cấm vào một mình. |
 | Coach Cocoa | _(new)_ | Hai đứa đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua. |
 | Terradon | _(new)_ | Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không? |
 
@@ -140,7 +146,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Coach Cocoa | _(new)_ | Trại này có một nhà vô địch chưa từng thua. Chính là Echo của Wombolder kìa. |
 | Wombolder | _(new)_ | Cái mông thì y chang tui, mà duyên thì không có chút nào. |
-| Wombolder | _(new)_ | Vào đi, đánh tui đi. À không, đánh nó đó. Bạn hiểu ý tui mà. |
+| Wombolder | _(new)_ | Vào đi, đánh tui đi. …Tui bên kia kìa. |
+
+### New page after side stage S2, a new champion
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| Coach Cocoa | _(new)_ | Trại có nhà vô địch mới rồi! Muốn nói gì với nhà vô địch cũ không? |
+| Wombolder | _(new)_ | Nó đánh y chang tui. Nên suýt nữa là thắng rồi. |
 
 ### New page before stage T5, Plan C (P9)
 
@@ -158,7 +171,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Terradon | Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì sao nó đứng yên. | Con cứ hỏi làm sao để qua. Vậy có ai hỏi vì sao Cragmuff đứng đó chưa? |
 | Wombolder | …Tại nó lì? | …Tại bác ấy lì? |
 | Terradon | Tại nó đang đỡ một thứ. | Vì Cragmuff đang đỡ một thứ gì đó. |
-| Terradon | _(new)_ | Trăm năm trước, Tiếng Ngân cũng lệch một lần. Rồi tự nhiên hết. |
+| Terradon | _(new)_ | Trăm năm trước, Tiếng Ngân cũng lệch một lần. Rồi nó tự ổn lại. |
 | Terradon | _(new)_ | Hình như có ai đó trồng cái gì đó… Zzz… |
 | Wombolder | _(new)_ | Trồng CÁI GÌ? |
 
@@ -209,7 +222,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Cragmuff | _(new)_ | Ta buông núi ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông. |
-| Cragmuff | Không phải ta. Chưa bao giờ là ta. | Ta cứ tưởng là lỗi của ta. Hóa ra từ đầu tới giờ không phải tại ta. |
+| Cragmuff | Không phải ta. Chưa bao giờ là ta. | Ta cứ tưởng là lỗi của ta. Không phải. Từ đầu tới giờ đều không phải tại ta. |
 | Cragmuff | …Hừ. Cấm kể với ai là ta đã ngồi xuống. | …Hừ. Cấm kể ai nghe chuyện ta ngồi xuống. |
 | Wombolder | Kể hết luôn. | Tui kể cho cả làng nghe. |
 
@@ -242,6 +255,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Wombolder | _(new)_ | Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch. |
 | Wombolder | _(new)_ | Tui ở lại đây. Phải có người ngồi đỡ núi chung với bác Cragmuff chứ. |
+| Wombolder | _(new)_ | Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà. |
 | Terradon | _(new)_ | Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ. |
 | your reply | _(new)_ | Phải có người đi hỏi vì sao chứ. |
 | your reply | _(new)_ | Vậy là… được đi biển miễn phí hả? |
@@ -250,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Đêm đó, mặt đất ngân đáp lại. | Đêm đó Cragmuff ngáy. Và dưới lòng đất, có tiếng ngân đáp lại. |
+| caption | Đêm đó, mặt đất ngân đáp lại. | Đêm đó, lần đầu tiên, mặt đất ngân đáp lại. |
 | caption | _same_ | Chương 2 · Lúc Triều Rút · Sắp ra mắt |
 
 ### The Keeper fight (stage T8) and the stage rule
@@ -280,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | Hạ Echo của Wombolder để giành ngôi vô địch của trại. |
 | card | _(new)_ | Cùng Pangrove băng qua hẻm núi. Coi chừng đá rơi. |
 | card | _(new)_ | Đứng trong vòng tròn tới khi cây cột ngân lên. Ở đây gõ cửa kiểu đó. |
-| card | _(new)_ | Cragmuff đang đỡ một thứ gì đó. Vào phụ một tay đi. |
+| card | _(new)_ | Cragmuff ở trong đó một mình. Vào xem sao. |
 
 ### The Notebook, "So far"
 

@@ -27,7 +27,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | Vienes por el Coliseo. El camino, cerrado. Por una roca. | Vas camino al Coliseo, donde todos juegan amistosos. Hasta llevas comida. | 你是冲着斗技场来的。路被堵住了。堵路的是一块石头。 | 你是为斗技场来的，全谷的人都爱去那儿切磋。你连零食都带好了。 |
+| caption | Vienes por el Coliseo. El camino, cerrado. Por una roca. | Vas camino al Coliseo, la arena más grande del valle. Hasta llevas comida. | 你是冲着斗技场来的。路被堵住了。堵路的是一块石头。 | 你是冲着斗技场来的，那是全谷最大的擂台。连零食都带好了。 |
 | caption | _(new)_ | Pero una roca bloquea el camino. Y la roca está roncando. | _(new)_ | 可是一块大石头堵住了路。而且，石头在打呼噜。 |
 | Terradon | _same_ | Mmm… cinco minutitos más… o cincuenta… | _same_ | 嗯…再睡五分钟…或者五十分钟… |
 
@@ -36,14 +36,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | Cavé un túnel solo para saludar. Hola. | _same_ | 挖了条隧道来打招呼。嗨。 |
-| Wombolder | Cara nueva, ¿eh? A las caras nuevas les toca una ronda. Son modales. | ¡Cara nueva! Te toca un amistoso, una pelea de amigos. Es cuestión de modales. | 新面孔啊。新来的都得先过两招，这是规矩。 | 新面孔啊！新来的都要先切磋一场。这是礼貌。 |
+| Wombolder | Cara nueva, ¿eh? A las caras nuevas les toca una ronda. Son modales. | Cara nueva. A las caras nuevas les toca un amistoso. Es de buena educación. | 新面孔啊。新来的都得先过两招，这是规矩。 | 新来的呀。新来的都要先切磋一场。这是礼貌。 |
 
-### Opening · page 3a, your reply (English still to be settled)
+### Opening · page 3a, your reply
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | No se oye tu nota hasta que chocamos. Así es. | Todos llevamos una nota adentro, como una campana. | 不碰一下，就听不到你的音。就这样。 | 每个人身体里都藏着一个音，就像一口钟。 |
-| Wombolder | _(new)_ | Chocamos, las notas suenan, y así nos conocemos. ¿Empezamos? | _(new)_ | 切磋就是互相敲一敲。音一响，咱们就算认识了。准备好没？ |
+| Wombolder | No se oye tu nota hasta que chocamos. Así es. | Un amistoso es nuestro saludo. Todos llevamos una nota adentro, como campanas. | 不碰一下，就听不到你的音。就这样。 | 切磋就是我们打招呼的方式。每个人身体里都有一个音，像一口钟。 |
+| Wombolder | _(new)_ | Pero nadie oye tu nota hasta que chocamos. ¡Así que a chocar! ¿Empezamos? | _(new)_ | 可是不碰一碰，就听不见对方的音。所以，来碰一碰吧！准备好没？ |
 | your reply | _same_ | ¡Dale! | 来就来。 | 来吧！ |
 | your reply | _same_ | …¿La roca está bien? | _same_ | ……那块石头没事吧？ |
 | Wombolder | Es Terradon. Está bien. Lleva doscientos años bien. | Es Terradon. Está bien. Lleva doscientos años así de bien. | 那是Terradon。它没事，两百年来一直没事。 | 那是Terradon。它好着呢，都好了两百年了。 |
@@ -52,16 +52,22 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
+| Wombolder | _(new)_ | ¡Ahí está! Esa es tu nota. Me gusta. | _(new)_ | 听见啦！这就是你的音。我喜欢。 |
 | Wombolder | Buena ronda. Vale. Ahora quieto todo el mundo. ¿Lo notas? | ¡Buen amistoso! Ahora no te muevas. ¿Sientes eso bajo los pies? | 打得过瘾。好，先别动。感觉到没？ | 切磋得真痛快！先别动。脚底下，感觉到没？ |
 
-### Plan A · new page, the Hum (P2, English still to be settled)
+### Plan A · new page, the Hum (P2)
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _(new)_ | Es el Son: una canción bajo la tierra. Todo se mueve a su ritmo. | _(new)_ | 这叫“共鸣”，是大地底下的一首歌。万物都跟着它的调子走。 |
-| Terradon | _(new)_ | Cada región cuida una nota de esa canción. La nuestra es DO. | _(new)_ | 每片土地都守着歌里的一个音。我们这儿守的是“哆”。 |
+| Wombolder | _(new)_ | Es el Son, la canción de fondo del mundo. Todo sigue su ritmo. | _(new)_ | 这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。 |
+| Terradon | _(new)_ | Siete regiones, siete notas. La nuestra es la primera: DO. | _(new)_ | 七片土地，七个音。我们这儿守的是第一个：“哆”。 |
+
+### Plan A · new page, the memory (P2)
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | Cragmuff es el Guardián. Su cabezazo de cada mañana afina todo y nos despierta. | _(new)_ | Cragmuff是这儿的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。 |
-| Wombolder | _(new)_ | Pero esta semana, nada. Nadie despierta a tiempo. Y ahora caen rocas. | _(new)_ | 可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。 |
+| Wombolder | _(new)_ | Pero esta semana, nada. Toda la aldea se quedó dormida. Y luego cayeron rocas. | _(new)_ | 可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。 |
 
 ### Plan A · page 2
 
@@ -78,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _(new)_ | Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas. | _(new)_ | 嘘，小声点！我是村长。这阵子一吵就掉石头。 |
 | Wombolder | _(new)_ | Entonces el plan A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | _(new)_ | 那A计划改走地下。我来挖，你跟上，谁都别放大招。 |
 | Wombolder | _(new)_ | …Espera, ¿soy yo? Me veo genial. | _(new)_ | ……等等，那不是我吗？真有型。 |
-| Wombolder | _(new)_ | Ah, son Ecos: copias nuestras. Se alborotan cuando el Son desafina. | _(new)_ | 哦，是回响，我们的分身。共鸣一跑调，它们就全跑出来了。 |
+| Wombolder | _(new)_ | Ah, son Ecos. Los dejan nuestros amistosos. Si el Son desafina, se escapan. | _(new)_ | 哦，是回响。每场切磋都会留下一个。共鸣一跑调，它们就全跑出来了。 |
 | Wombolder | _(new)_ | Un buen amistoso y se calman. | _(new)_ | 好好切磋一场，它们就安静了。 |
 
 ### New page after stage T2, Plan A lands (P4)
@@ -122,7 +128,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Coach Cocoa | _(new)_ | ¡Alto! En ese cañón llueven rocas. Nadie entra sin compañía. | _(new)_ | 站住！这峡谷里，逞能的都被石头砸扁了。谁都不许一个人进去。 |
+| Coach Cocoa | _(new)_ | ¡Alto! Ese cañón se come a los presumidos. Nadie entra sin compañía. | _(new)_ | 站住！这峡谷专吃爱逞能的。谁都不许一个人进去。 |
 | Coach Cocoa | _(new)_ | Demuestren que saben pelear en equipo y los dejo pasar. | _(new)_ | 让我瞧瞧你们俩会不会打配合。会，就放你们过去。 |
 | Terradon | _(new)_ | Ya llegué. Salí ayer. …¿Me perdí de algo? | _(new)_ | 我到了。昨天就出发了。……没错过什么吧？ |
 
@@ -140,7 +146,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Coach Cocoa | _(new)_ | El Eco de Wombolder tiene el título del campamento. Nunca ha perdido. | _(new)_ | 瞧，营地冠军，从没输过。它就是你这位朋友的回响。 |
 | Wombolder | _(new)_ | Esa cosa tiene mi trasero, pero nada de mi encanto. | _(new)_ | 屁股跟我一模一样，魅力可差远了。 |
-| Wombolder | _(new)_ | Vamos, gáname. Digo, gánale a esa cosa. Tú me entiendes. | _(new)_ | 上，打败我！我是说，打败它。你懂的。 |
+| Wombolder | _(new)_ | Vamos, gáname. …A mi otro yo, digo. | _(new)_ | 上吧，打败我！……那边那个我。 |
+
+### New page after side stage S2, a new champion
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| Coach Cocoa | _(new)_ | ¡El título cambia de manos! ¿Unas palabras para el Eco? | _(new)_ | 营地换冠军啦！有什么话想对上一任说吗？ |
+| Wombolder | _(new)_ | Peleó como yo. Por eso casi gana. | _(new)_ | 它打起来跟我一样。所以差点就赢了。 |
 
 ### New page before stage T5, Plan C (P9)
 
@@ -158,7 +171,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Terradon | Peque. Siempre preguntas cómo pasar. Pregunta por qué no se ha movido. | Siempre preguntas cómo pasar. Pregunta por qué no se mueve. | 小家伙，你老问怎么绕过它。问问它为什么一直不动。 | 小家伙，你光问怎么过去。就没想过问问它，为什么不肯动？ |
 | Wombolder | …¿Porque es terco? | …¿Por terquedad? | _same_ | ……因为它倔？ |
 | Terradon | _same_ | Porque está sosteniendo algo. | 因为它在撑着什么。 | 因为它正撑着什么东西。 |
-| Terradon | _(new)_ | El Son ya desafinó una vez, hace cien años. Luego se arregló solo. | _(new)_ | 一百年前，共鸣也跑过一次调。后来不知怎么的，又好了。 |
+| Terradon | _(new)_ | El Son ya desafinó una vez, hace cien años. Luego se arregló solo. | _(new)_ | 一百年前，共鸣也跑过一次调。后来它自己就好了。 |
 | Terradon | _(new)_ | Creo que alguien plantó algo… Zzz… | _(new)_ | 好像是有人种了什么……Zzz…… |
 | Wombolder | _(new)_ | ¿Plantó QUÉ? | _(new)_ | 种了什么？！ |
 
@@ -209,7 +222,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Cragmuff | _(new)_ | Solté la montaña. Me senté con ustedes. Y el Son sigue desafinado. | _(new)_ | 我松开了大山，跟你们一起坐下了。可共鸣还是跑调。 |
-| Cragmuff | No soy yo. Nunca fui yo. | Creí que era culpa mía. Pero no soy yo. Nunca fui yo. | 不是我。从来都不是我。 | 我还以为是我的错。原来不是。从来都不是。 |
+| Cragmuff | No soy yo. Nunca fui yo. | Creí que era culpa mía. No soy yo. Nunca fui yo. | 不是我。从来都不是我。 | 我还以为是我的错。不是我。从来都不是我。 |
 | Cragmuff | …Hmpf. No cuentes que me senté. | …Hmpf. No le cuenten a nadie que me senté. | ……哼。不许说我坐下过。 | ……哼。不许告诉别人我坐下过。 |
 | Wombolder | Se lo cuento a todos. | Se lo voy a contar a todo el mundo. | 我要告诉所有人。 | 我要告诉全村。 |
 
@@ -242,6 +255,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | Aquí caen rocas y del pozo sale agua de mar. No es solo nuestra nota. | _(new)_ | 这边掉石头，那边井里冒海水。看来跑调的，不止我们这一个音。 |
 | Wombolder | _(new)_ | Yo me quedo. Alguien tiene que sentarse con Cragmuff donde tiembla. | _(new)_ | 我留下。总得有人陪Cragmuff坐在晃得最厉害的地方。 |
+| Wombolder | _(new)_ | Ya apareceré por ahí. Siempre aparezco. | _(new)_ | 不过我会冒出来的。我老这样。 |
 | Terradon | _(new)_ | Tú sigue el agua. Luego te alcanzo. …No me esperes. | _(new)_ | 顺着水走吧。我随后就到。……别等我。 |
 | your reply | _(new)_ | Alguien tiene que preguntar por qué. | _(new)_ | 总得有人去问问为什么。 |
 | your reply | _(new)_ | Entonces… ¿viaje gratis a la playa? | _(new)_ | 所以……免费海边游？ |
@@ -250,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | Esa noche, el suelo zumbó de vuelta. | Esa noche Cragmuff roncó. Y la tierra le respondió tarareando. | 那天夜里，大地哼了回来。 | 那天夜里，Cragmuff打着呼噜。大地哼着歌回应了它。 |
+| caption | Esa noche, el suelo zumbó de vuelta. | Esa noche, por primera vez, la tierra respondió tarareando. | 那天夜里，大地哼了回来。 | 那天夜里，大地第一次哼着歌回应了。 |
 | caption | _same_ | Capítulo 2 · Marea baja · Muy pronto | _same_ | 第2章 · 退潮 · 敬请期待 |
 
 ### The Keeper fight (stage T8) and the stage rule
@@ -261,7 +275,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | Ya no te está mirando. | Cragmuff ya no te está mirando. | 它已经不看你了。 | Cragmuff不再盯着你了。 |
 | Terradon | Terradon: …Cabe uno más. | Terradon: …Cabe alguien más. | _same_ | Terradon：……还能再挤一个。 |
 | Wombolder | _same_ | Wombolder: ¿Vienes o qué? | Wombolder：你来不来啊？ | Wombolder：你到底来不来？ |
-| Terradon | Terradon: Mm. Pesa. ¿Lo compartimos? | Terradon: Mm. Cómo pesa. ¿La sostenemos entre todos? | Terradon：嗯。好重。一起扛？ | Terradon：嗯。好重。一起撑吧？ |
+| Terradon | Terradon: Mm. Pesa. ¿Lo compartimos? | Terradon: Mm. Cómo pesa. ¿La sostienes conmigo? | Terradon：嗯。好重。一起扛？ | Terradon：嗯。好重。一起撑吧？ |
 | Wombolder | Wombolder: ¡Círculo! ¡Todos apretujados! | Wombolder: ¡Todos al círculo! ¡Bien juntitos! | Wombolder：圈圈！大家挤一挤！ | Wombolder：都进圈里来！挤一挤！ |
 | Wombolder | Wombolder: Hazme sitio. | Wombolder: Hazme un lugarcito. | Wombolder：挪一挪。 | Wombolder：挪一挪，给我个位置。 |
 | caption | _same_ | Cragmuff se sienta. | Cragmuff 坐了下来。 | Cragmuff坐了下来。 |
@@ -280,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | Quítale el título del campamento al Eco de Wombolder. | _(new)_ | 打败Wombolder的回响，拿下营地冠军。 |
 | card | _(new)_ | Cruza el cañón con Pangrove. Cuidado con las rocas. | _(new)_ | 和Pangrove一起冲过峡谷。小心落石。 |
 | card | _(new)_ | Defiende el círculo hasta que cante el pilar. Así se toca la puerta. | _(new)_ | 守住圆圈，直到柱子响起来。这儿就是这么敲门的。 |
-| card | _(new)_ | Cragmuff está sosteniendo algo. Ve a ayudar. | _(new)_ | Cragmuff正撑着什么。去搭把手。 |
+| card | _(new)_ | Cragmuff está ahí adentro, sin nadie. Ve a ver. | _(new)_ | Cragmuff独自待在里面。去看看吧。 |
 
 ### The Notebook, "So far"
 

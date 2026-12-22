@@ -74,12 +74,12 @@ ja: ストーンウール谷。
 ko: 돌양털 골짜기.
 == Opening · page 2, the rock (P1)
 = story.ch1.opening.came | caption
-en: You came for the Coliseum, where the whole Vale tussles. You even packed snacks.
-vi: Bạn đang tới Đấu Trường, nơi cả vùng hay giao lưu. Có đem theo đồ ăn vặt.
-es: Vas camino al Coliseo, donde todos juegan amistosos. Hasta llevas comida.
-zh: 你是为斗技场来的，全谷的人都爱去那儿切磋。你连零食都带好了。
-ja: めざすは闘技場。谷じゅうが手合わせに集まる場所だ。おやつも持った。
-ko: 온 골짜기가 대련하러 모이는 콜로세움에 가는 길이에요. 간식도 챙겼어요.
+en: You came for the Coliseum, the Vale's biggest arena. You even packed snacks.
+vi: Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Có đem theo đồ ăn vặt.
+es: Vas camino al Coliseo, la arena más grande del valle. Hasta llevas comida.
+zh: 你是冲着斗技场来的，那是全谷最大的擂台。连零食都带好了。
+ja: めざすは闘技場。谷でいちばん大きな会場だ。おやつも持った。
+ko: 골짜기에서 제일 큰 경기장, 콜로세움에 가는 길이에요. 간식도 챙겼어요.
 = +story.ch1.opening.blocked | caption
 en: But a rock is blocking the road. And the rock is snoring.
 vi: Nhưng có một tảng đá chắn ngang đường. Mà tảng đá đó đang ngáy.
@@ -103,29 +103,29 @@ zh: 挖了条隧道来打招呼。嗨。
 ja: あいさつのためにトンネル掘った。よっ。
 ko: 인사하려고 땅굴 팠어요. 안녕.
 = story.ch1.opening.newOnes | Wombolder
-en: You're new! New ones get a friendly tussle. It's manners.
-vi: Bạn mới tới hả? Vậy phải giao lưu một trận. Phép lịch sự mà.
-es: ¡Cara nueva! Te toca un amistoso, una pelea de amigos. Es cuestión de modales.
-zh: 新面孔啊！新来的都要先切磋一场。这是礼貌。
-ja: 見ない顔だね！新入りとは、まず手合わせ。それが礼儀だよ。
-ko: 못 보던 얼굴이네! 처음 만나면 대련 한판. 그게 예의야.
-== Opening · page 3a, your reply (English still to be settled)
+en: You're new. New ones get a tussle. It's manners.
+vi: Bạn mới tới. Mới tới thì phải giao lưu một trận. Phép lịch sự mà.
+es: Cara nueva. A las caras nuevas les toca un amistoso. Es de buena educación.
+zh: 新来的呀。新来的都要先切磋一场。这是礼貌。
+ja: 新顔だね。新顔とは、まず手合わせ。それが礼儀だよ。
+ko: 새로 왔구나. 새로 오면 대련 한판. 그게 예의야.
+== Opening · page 3a, your reply
 = story.ch1.opening.premise | Wombolder
-en: Everybody has a note inside, like a bell. You just can't hear it yet.
-vi: Ai cũng có một nốt nhạc riêng trong người, giống như cái chuông vậy.
-es: Todos llevamos una nota adentro, como una campana.
-zh: 每个人身体里都藏着一个音，就像一口钟。
-ja: 誰でも、体の中に自分だけの音を持ってる。鐘みたいにね。
-ko: 누구나 몸속에 자기만의 음이 하나 있어. 종처럼 말이야.
+en: A tussle's how we say hello. Everybody has a note inside, like a bell.
+vi: Giao lưu là để chào nhau. Ai cũng có một nốt nhạc trong người, như cái chuông.
+es: Un amistoso es nuestro saludo. Todos llevamos una nota adentro, como campanas.
+zh: 切磋就是我们打招呼的方式。每个人身体里都有一个音，像一口钟。
+ja: 手合わせは、ここのあいさつ。誰でも体の中に音をひとつ持ってる。鐘みたいにね。
+ko: 대련은 여기 인사야. 누구나 몸속에 음이 하나 있어. 종처럼 말이야.
 = +story.ch1.opening.premiseBump | Wombolder
-en: We bump, we hear each other's note, and then we know each other. Ready?
-vi: Giao lưu một trận là nốt ngân lên, vậy là quen nhau. Sẵn sàng chưa?
-es: Chocamos, las notas suenan, y así nos conocemos. ¿Empezamos?
-zh: 切磋就是互相敲一敲。音一响，咱们就算认识了。准备好没？
-ja: 手合わせでぶつかると、その音が鳴る。で、もう友だち。準備はいい？
-ko: 대련하면서 부딪히면 그 음이 울려. 그럼 벌써 친구지. 준비됐어?
+en: But you can't hear somebody's note until you bump. So we bump! Ready?
+vi: Mà phải đụng nhau mới nghe được nốt của nhau. Vậy thì đụng thôi! Sẵn sàng chưa?
+es: Pero nadie oye tu nota hasta que chocamos. ¡Así que a chocar! ¿Empezamos?
+zh: 可是不碰一碰，就听不见对方的音。所以，来碰一碰吧！准备好没？
+ja: でも、ぶつからないと相手の音は聞こえない。だから、ぶつかろう！準備はいい？
+ko: 그런데 부딪혀야 상대의 음이 들려. 그러니까 부딪혀 보자! 준비됐어?
 = story.ch1.opening.bringIt | your reply
-en: Ready. Bring it on.
+en: Bring it on.
 vi: Sẵn sàng. Vào đi!
 es: ¡Dale!
 zh: 来吧！
@@ -146,6 +146,13 @@ zh: 那是Terradon。它好着呢，都好了两百年了。
 ja: あれはTerradon。平気だよ。もう二百年、ずっと平気。
 ko: 저건 Terradon이야. 멀쩡해. 이백 년째 멀쩡해.
 == Plan A · page 1, after stage T1
+= +story.ch1.planA.thatsYours | Wombolder
+en: There it is! That's your note. I like it.
+vi: Đó, nghe chưa! Nốt của bạn đó. Tui thích nha.
+es: ¡Ahí está! Esa es tu nota. Me gusta.
+zh: 听见啦！这就是你的音。我喜欢。
+ja: 聞こえた！今のがきみの音だよ。オレ、好きだな。
+ko: 들린다! 이게 네 음이야. 마음에 들어.
 = story.ch1.planA.feelThat | Wombolder
 en: Good tussle! Now hold still a second. Feel that, under your feet?
 vi: Giao lưu vui ghê! Giờ đứng yên một chút. Dưới chân rung rung, thấy không?
@@ -153,21 +160,22 @@ es: ¡Buen amistoso! Ahora no te muevas. ¿Sientes eso bajo los pies?
 zh: 切磋得真痛快！先别动。脚底下，感觉到没？
 ja: いい手合わせだった！じっとしてて。足の下、何か感じる？
 ko: 멋진 대련이었어! 이제 가만히 있어 봐. 발밑에서 뭔가 느껴져?
-== Plan A · new page, the Hum (P2, English still to be settled)
+== Plan A · new page, the Hum (P2)
 = +story.ch1.planA.theHum | Wombolder
-en: That's the Hum. It's a song under the ground, and everything moves to it.
-vi: Đó là Tiếng Ngân, bài hát dưới lòng đất. Mọi thứ đều sống theo nhịp của nó.
-es: Es el Son: una canción bajo la tierra. Todo se mueve a su ritmo.
-zh: 这叫“共鸣”，是大地底下的一首歌。万物都跟着它的调子走。
-ja: 地面の下を流れてる歌、「ひびき」だよ。みんな、これに合わせて動いてるんだ。
-ko: 이게 “울림”이야. 땅 밑에 흐르는 노래지. 온 세상이 여기에 맞춰 움직여.
+en: That's the Hum, the song under everything. The whole world keeps time to it.
+vi: Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó.
+es: Es el Son, la canción de fondo del mundo. Todo sigue su ritmo.
+zh: 这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。
+ja: これが「ひびき」。いつも、どこでも流れてる歌。世界じゅうが、これに合わせて動く。
+ko: 이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.
 = +story.ch1.planA.ourNote | Terradon
-en: Each land looks after one note of that song. Ours is DO.
-vi: Mỗi vùng giữ một nốt của bài hát đó. Vùng này giữ nốt ĐÔ.
-es: Cada región cuida una nota de esa canción. La nuestra es DO.
-zh: 每片土地都守着歌里的一个音。我们这儿守的是“哆”。
-ja: どの土地も、歌の音をひとつずつ受け持っておる。ここは「ド」じゃ。
-ko: 지역마다 그 노래의 음을 하나씩 맡고 있단다. 여기는 “도”를 맡았지.
+en: Seven lands, seven notes. Ours is the first one: DO.
+vi: Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.
+es: Siete regiones, siete notas. La nuestra es la primera: DO.
+zh: 七片土地，七个音。我们这儿守的是第一个：“哆”。
+ja: 土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。
+ko: 일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.
+== Plan A · new page, the memory (P2)
 = +story.ch1.planA.theKeeper | Wombolder
 en: Cragmuff is our Keeper. One headbutt a morning tunes the mountain and wakes us.
 vi: Thú Giữ Nốt ở đây là bác Cragmuff. Sáng nào bác cũng húc cột để chỉnh tông.
@@ -176,9 +184,9 @@ zh: Cragmuff是这儿的守音兽。每天早上撞一下柱子，大山不跑�
 ja: Cragmuffは谷を守るキーパー。毎朝の頭突きで、山の音が合って、村も目を覚ます。
 ko: Cragmuff가 우리 키퍼야. 아침마다 기둥을 들이받아 음을 맞추고 마을을 깨워.
 = +story.ch1.planA.thisWeek | Wombolder
-en: But this week, no headbutt. Nobody woke up. Then rocks started falling.
-vi: Tuần này bác không húc. Không ai đánh thức, cả làng ngủ quên. Rồi đá lăn xuống.
-es: Pero esta semana, nada. Nadie despierta a tiempo. Y ahora caen rocas.
+en: But this week, no headbutt. The whole village overslept. Then rocks fell.
+vi: Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống.
+es: Pero esta semana, nada. Toda la aldea se quedó dormida. Y luego cayeron rocas.
 zh: 可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。
 ja: でも今週は頭突きなし。おかげで村じゅう寝坊、そのうえ岩まで落ちてくる。
 ko: 그런데 이번 주엔 박치기가 없었어. 다들 늦잠을 자고, 바위까지 떨어져.
@@ -227,12 +235,12 @@ zh: ……等等，那不是我吗？真有型。
 ja: …待って、あれオレ？かっこいいじゃん。
 ko: …잠깐, 저거 나야? 멋진데.
 = +story.ch1.shh.echoes | Wombolder
-en: Oh. Echoes. Copies of us that shake loose when the Hum is off.
-vi: À, Echo đó: bản sao của tụi mình. Tiếng Ngân lệch là tụi nó chạy ra.
-es: Ah, son Ecos: copias nuestras. Se alborotan cuando el Son desafina.
-zh: 哦，是回响，我们的分身。共鸣一跑调，它们就全跑出来了。
-ja: ああ、エコーか。オレたちのそっくりさん。ひびきがずれると出てくるんだ。
-ko: 아, 에코구나. 우리랑 똑같이 생겼지. 울림이 어긋나면 튀어나와.
+en: Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose.
+vi: À, Echo đó. Trận nào cũng để lại một đứa. Tiếng Ngân lệch là tụi nó sổng ra.
+es: Ah, son Ecos. Los dejan nuestros amistosos. Si el Son desafina, se escapan.
+zh: 哦，是回响。每场切磋都会留下一个。共鸣一跑调，它们就全跑出来了。
+ja: ああ、エコーか。手合わせのあとに残るんだ。ひびきがずれると、逃げ出してくる。
+ko: 아, 에코구나. 대련을 하면 하나씩 남아. 울림이 어긋나면 뛰쳐나와.
 = +story.ch1.shh.settle | Wombolder
 en: One good tussle and they settle down.
 vi: Giao lưu với tụi nó một trận là yên ngay.
@@ -285,7 +293,7 @@ zh: 哦，别管我头上的小芽。它这周老往一个方向指。
 ja: あ、頭の芽は気にしないで。今週ずっと、同じほうを指してるんだ。
 ko: 아, 머리 위 새싹은 신경 쓰지 마요. 일주일째 한쪽만 가리켜요.
 = story.ch1.sprout.probably | Pangrove
-en: It's probably nothing.
+en: Probably nothing.
 vi: Chắc không có gì đâu.
 es: Seguro que no es nada.
 zh: 应该没什么事。
@@ -365,12 +373,12 @@ ja: いえいえ。頭突きだけです。
 ko: 아뇨, 아뇨. 박치기만 해요.
 == New page before stage T4, Coach Cocoa's rule (P8)
 = +story.ch1.rule.stop | Coach Cocoa
-en: Stop! Rocks flatten show-offs in that canyon. Nobody goes in alone.
-vi: Dừng lại! Vào hẻm núi mà ra vẻ ta đây là bị đá đè. Cấm vào một mình.
-es: ¡Alto! En ese cañón llueven rocas. Nadie entra sin compañía.
-zh: 站住！这峡谷里，逞能的都被石头砸扁了。谁都不许一个人进去。
-ja: 止まって！あの峡谷じゃ、目立つやつから順に岩の下敷きだ。一人じゃ行かせないよ。
-ko: 멈춰요! 저 협곡에서 잘난 척하면 바위에 깔려요. 혼자는 못 들어가요.
+en: Stop! That canyon eats show-offs. Nobody goes in alone.
+vi: Dừng lại! Hẻm núi này chuyên nuốt mấy đứa ra vẻ ta đây. Cấm vào một mình.
+es: ¡Alto! Ese cañón se come a los presumidos. Nadie entra sin compañía.
+zh: 站住！这峡谷专吃爱逞能的。谁都不许一个人进去。
+ja: 止まって！あの峡谷は、目立ちたがりを食べちゃうよ。一人じゃ行かせない。
+ko: 멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요.
 = +story.ch1.rule.show | Coach Cocoa
 en: Show me the two of you can fight as a pair, and I'll let you through.
 vi: Hai đứa đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua.
@@ -423,12 +431,27 @@ zh: 屁股跟我一模一样，魅力可差远了。
 ja: あいつ、おしりはオレと同じだけど、魅力がゼロ。
 ko: 저 녀석, 엉덩이는 나랑 똑같은데 매력은 하나도 없어.
 = +story.ch1.rump.beatMe | Wombolder
-en: Go on, beat me up. I mean, beat that up. You know what I mean.
-vi: Vào đi, đánh tui đi. À không, đánh nó đó. Bạn hiểu ý tui mà.
-es: Vamos, gáname. Digo, gánale a esa cosa. Tú me entiendes.
-zh: 上，打败我！我是说，打败它。你懂的。
-ja: さあ、オレを倒して。いや、あっちのオレをね。
-ko: 자, 나를 이겨 줘. 아니, 저쪽 나 말이야. 무슨 말인지 알지?
+en: Go on. Beat me up. …The other me.
+vi: Vào đi, đánh tui đi. …Tui bên kia kìa.
+es: Vamos, gáname. …A mi otro yo, digo.
+zh: 上吧，打败我！……那边那个我。
+ja: さあ、オレを倒して。…あっちのオレをね。
+ko: 자, 나를 이겨 줘. …저쪽 나 말이야.
+== New page after side stage S2, a new champion
+= +story.ch1.rump.newChampion | Coach Cocoa
+en: New camp champion! Any words for the old one?
+vi: Trại có nhà vô địch mới rồi! Muốn nói gì với nhà vô địch cũ không?
+es: ¡El título cambia de manos! ¿Unas palabras para el Eco?
+zh: 营地换冠军啦！有什么话想对上一任说吗？
+ja: キャンプの新チャンピオン誕生！前の王者に、ひとことある？
+ko: 새 캠프 챔피언이 나왔네요! 전 챔피언에게 한마디 할래요?
+= +story.ch1.rump.nearlyWon | Wombolder
+en: It fought like me. So it nearly won.
+vi: Nó đánh y chang tui. Nên suýt nữa là thắng rồi.
+es: Peleó como yo. Por eso casi gana.
+zh: 它打起来跟我一样。所以差点就赢了。
+ja: オレそっくりの戦い方だった。だから、惜しかったね。
+ko: 나처럼 싸우더라. 그러니까 거의 이길 뻔했지.
 == New page before stage T5, Plan C (P9)
 = +story.ch1.canyon.planC | Wombolder
 en: Plan C: straight through the canyon to the gate. Then I bulldoze it.
@@ -481,10 +504,10 @@ zh: 因为它正撑着什么东西。
 ja: 何かを支えておるからじゃ。
 ko: 무언가를 떠받치고 있어서란다.
 = +story.ch1.askWhy.onceBefore | Terradon
-en: The Hum slipped once before, a hundred years ago. Then it fixed itself.
-vi: Trăm năm trước, Tiếng Ngân cũng lệch một lần. Rồi tự nhiên hết.
+en: The Hum slipped once before, a hundred years ago. Then it sorted itself out.
+vi: Trăm năm trước, Tiếng Ngân cũng lệch một lần. Rồi nó tự ổn lại.
 es: El Son ya desafinó una vez, hace cien años. Luego se arregló solo.
-zh: 一百年前，共鸣也跑过一次调。后来不知怎么的，又好了。
+zh: 一百年前，共鸣也跑过一次调。后来它自己就好了。
 ja: 百年前にも、ひびきは一度ずれた。そのうち、ひとりでに直ったがの。
 ko: 백 년 전에도 울림이 한 번 어긋났지. 그러다 저절로 나았단다.
 = +story.ch1.askWhy.planted | Terradon
@@ -575,14 +598,14 @@ zh: 我这儿老掉石头。不把你们赶走，会砸着你们。
 ja: われのそばには岩が落ちてくる。それで、みんな追い払った。
 ko: 내 곁에 있으면 바위에 맞는다. 그래서 다들 쫓아냈다.
 = story.ch1.goodWhile.withYourFace | Wombolder
-en: So you've been holding up a whole mountain. All alone. With your face.
+en: So you've been holding up a whole mountain. Alone. With your face.
 vi: Vậy là bác đỡ nguyên một ngọn núi. Có một mình. Bằng cái mặt.
 es: O sea que sostenías una montaña entera. Sin ayuda. Con la cara.
 zh: 所以你一直撑着整座山。就你自己。用脸。
 ja: つまり、山をまるごと支えてたの？ひとりで？顔で？
 ko: 그러니까 산을 통째로 떠받친 거야? 혼자서? 얼굴로?
 = +story.ch1.goodWhile.whyNot | Wombolder
-en: Why didn't you ask somebody for help?
+en: Why didn't you ask for help?
 vi: Sao bác không nhờ ai giúp?
 es: ¿Por qué no pediste ayuda?
 zh: 你怎么不找人帮忙？
@@ -634,21 +657,21 @@ zh: 我松开了大山，跟你们一起坐下了。可共鸣还是跑调。
 ja: 支えるのをやめて、みんなで座った。なのに、ひびきはまだずれている。
 ko: 떠받치던 산을 놓고 너희와 같이 앉았다. 그런데도 울림은 아직 어긋나 있다.
 = story.ch1.goodWhile.neverMe | Cragmuff
-en: I thought it was my fault. But it isn't me. It was never me.
-vi: Ta cứ tưởng là lỗi của ta. Hóa ra từ đầu tới giờ không phải tại ta.
-es: Creí que era culpa mía. Pero no soy yo. Nunca fui yo.
-zh: 我还以为是我的错。原来不是。从来都不是。
-ja: われのせいだと思っていた。だが、違う。はじめから、違ったのだ。
-ko: 내 탓인 줄 알았다. 그런데 아니군. 처음부터 내 탓이 아니었어.
+en: I thought it was my fault. It's not me. It was never me.
+vi: Ta cứ tưởng là lỗi của ta. Không phải. Từ đầu tới giờ đều không phải tại ta.
+es: Creí que era culpa mía. No soy yo. Nunca fui yo.
+zh: 我还以为是我的错。不是我。从来都不是我。
+ja: われのせいだと思っていた。違う。はじめから、違ったのだ。
+ko: 내 탓인 줄 알았다. 내가 아니군. 처음부터 내가 아니었어.
 = story.ch1.goodWhile.tellNoOne | Cragmuff
-en: …Hmph. Don't tell anyone I sat down.
+en: …Hmph. Tell no one I sat down.
 vi: …Hừ. Cấm kể ai nghe chuyện ta ngồi xuống.
 es: …Hmpf. No le cuenten a nadie que me senté.
 zh: ……哼。不许告诉别人我坐下过。
 ja: …フン。座ったことは、誰にも言うな。
 ko: …흥. 내가 앉았다고 아무한테도 말하지 마라.
 = story.ch1.goodWhile.everyone | Wombolder
-en: I'm telling everyone.
+en: Telling everyone.
 vi: Tui kể cho cả làng nghe.
 es: Se lo voy a contar a todo el mundo.
 zh: 我要告诉全村。
@@ -728,6 +751,13 @@ es: Yo me quedo. Alguien tiene que sentarse con Cragmuff donde tiembla.
 zh: 我留下。总得有人陪Cragmuff坐在晃得最厉害的地方。
 ja: オレは残る。揺れるところに、Cragmuffと一緒に座るやつが必要だからね。
 ko: 나는 남을게. 누군가는 Cragmuff랑 흔들리는 자리에 앉아야지.
+= +story.ch1.goodbye.popUp | Wombolder
+en: I'll pop up. I always do.
+vi: Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà.
+es: Ya apareceré por ahí. Siempre aparezco.
+zh: 不过我会冒出来的。我老这样。
+ja: でも、ひょっこり顔を出すよ。いつもそうだからね。
+ko: 그래도 불쑥 튀어나올게. 늘 그러잖아.
 = +story.ch1.goodbye.followWater | Terradon
 en: Follow the water. I'll catch up. …Don't wait for me.
 vi: Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ.
@@ -751,12 +781,12 @@ ja: つまり…タダで海に行ける？
 ko: 그러니까… 공짜 바다 여행?
 == For One Day · last pages
 = story.ch1.oneNight.hummedBack | caption
-en: That night Cragmuff snored, and the ground hummed back.
-vi: Đêm đó Cragmuff ngáy. Và dưới lòng đất, có tiếng ngân đáp lại.
-es: Esa noche Cragmuff roncó. Y la tierra le respondió tarareando.
-zh: 那天夜里，Cragmuff打着呼噜。大地哼着歌回应了它。
-ja: その夜、Cragmuffのいびきに、地面が歌で返事をした。
-ko: 그날 밤 Cragmuff가 코를 골자, 땅이 흥얼거리며 대답했어요.
+en: That night, for the first time, the ground hummed back.
+vi: Đêm đó, lần đầu tiên, mặt đất ngân đáp lại.
+es: Esa noche, por primera vez, la tierra respondió tarareando.
+zh: 那天夜里，大地第一次哼着歌回应了。
+ja: その夜、はじめて、地面が歌で返事をした。
+ko: 그날 밤, 처음으로 땅이 흥얼거리며 대답했어요.
 = story.ch1.oneNight.next | caption
 en: Chapter 2 · Tide's Out · Coming soon
 vi: Chương 2 · Lúc Triều Rút · Sắp ra mắt
@@ -773,35 +803,35 @@ zh: {title} · 硬撑中
 ja: {title} · 踏ん張り中
 ko: {title} · 버티는 중
 = story.line.notLooking | caption
-en: Cragmuff isn't looking at you anymore.
+en: It isn't looking at you anymore.
 vi: Cragmuff hết để ý tới bạn rồi.
 es: Cragmuff ya no te está mirando.
 zh: Cragmuff不再盯着你了。
 ja: Cragmuffは、もうきみをにらんでいない。
 ko: Cragmuff가 이제 이쪽을 노려보지 않아요.
 = story.line.roomForOne | Terradon
-en: Terradon: …There's room for one more.
+en: Terradon: …Room for one more.
 vi: Terradon: …Còn chỗ cho một đứa nữa đó.
 es: Terradon: …Cabe alguien más.
 zh: Terradon：……还能再挤一个。
 ja: Terradon：…あと一人、入れるぞ。
 ko: Terradon: …한 명 더 들어올 자리가 있단다.
 = story.line.comingOrWhat | Wombolder
-en: Wombolder: Are you coming or what?
+en: Wombolder: You coming or what?
 vi: Wombolder: Bạn có vào không đây?
 es: Wombolder: ¿Vienes o qué?
 zh: Wombolder：你到底来不来？
 ja: Wombolder：来るの？来ないの？
 ko: Wombolder: 올 거야, 말 거야?
 = story.line.meteorShare | Terradon
-en: Terradon: Mm. That's heavy. Shall we share it?
+en: Terradon: Mm. Heavy. Share it with me?
 vi: Terradon: Ừm. Nặng quá. Vào đỡ chung với cụ không?
-es: Terradon: Mm. Cómo pesa. ¿La sostenemos entre todos?
+es: Terradon: Mm. Cómo pesa. ¿La sostienes conmigo?
 zh: Terradon：嗯。好重。一起撑吧？
-ja: Terradon：うむ。重いのう。みんなで分けるかの？
-ko: Terradon: 흠. 무겁구나. 나눠 들겠느냐?
+ja: Terradon：うむ。重いのう。一緒に支えてくれるかの？
+ko: Terradon: 흠. 무겁구나. 같이 받쳐 주겠느냐?
 = story.line.meteorSquish | Wombolder
-en: Wombolder: Everybody in the circle! Squish together!
+en: Wombolder: In the circle! Everybody squish!
 vi: Wombolder: Cả nhóm vào vòng tròn! Đứng sát lại!
 es: Wombolder: ¡Todos al círculo! ¡Bien juntitos!
 zh: Wombolder：都进圈里来！挤一挤！
@@ -822,7 +852,7 @@ zh: Cragmuff坐了下来。
 ja: Cragmuffが腰を下ろした。
 ko: Cragmuff가 자리에 앉아요.
 = story.line.terradonBlocks | Terradon
-en: Terradon: Mm. Leave it to me.
+en: Terradon: Mm. Got it.
 vi: Terradon: Ừm. Để cụ lo.
 es: Terradon: Mm. Déjamelo a mí.
 zh: Terradon：嗯。交给我。
@@ -893,12 +923,12 @@ zh: 守住圆圈，直到柱子响起来。这儿就是这么敲门的。
 ja: 柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。
 ko: 기둥이 울릴 때까지 원 안에 서 있어요. 여기선 그게 노크예요.
 = +story.why.c1.t8 | card
-en: Cragmuff is holding something up. Go and help.
-vi: Cragmuff đang đỡ một thứ gì đó. Vào phụ một tay đi.
-es: Cragmuff está sosteniendo algo. Ve a ayudar.
-zh: Cragmuff正撑着什么。去搭把手。
-ja: Cragmuffが何かを支えている。手を貸しに行こう。
-ko: Cragmuff가 뭔가를 떠받치고 있어요. 가서 도와줘요.
+en: Cragmuff is in there, all alone. Go and see.
+vi: Cragmuff ở trong đó một mình. Vào xem sao.
+es: Cragmuff está ahí adentro, sin nadie. Ve a ver.
+zh: Cragmuff独自待在里面。去看看吧。
+ja: Cragmuffは中にひとりきり。様子を見に行こう。
+ko: Cragmuff가 안에 혼자 있어요. 가서 살펴봐요.
 == The Notebook, "So far"
 = +story.sofar.c1.one | Notebook
 en: Cragmuff was holding the mountain up alone. Now it has company.

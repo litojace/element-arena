@@ -35,7 +35,7 @@ it blind, without the English, and their notes are in it.
 | --- | --- | --- |
 | Say who and what. A reader of one bubble knows who does it | "Đất ngân sai. Nó rung hoài." | "Tiếng Ngân lệch rồi. Nó làm cả ngọn núi rung lên." |
 | Whole sentences. A two-word sentence only when the pause is the joke | "Ai bén mảng tới là nó húc. Nên. Kế A. Tui ủi." | "Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào." |
-| Explain a story word the first time, on the page, in a character's mouth | "Phải đụng nhau mới nghe được nốt của nhau. Vậy đó." | "Ai cũng có một nốt nhạc riêng trong người, giống như cái chuông vậy." and one bubble more |
+| Explain a story word the first time, on the page, in a character's mouth | "Phải đụng nhau mới nghe được nốt của nhau. Vậy đó." | "Ai cũng có một nốt nhạc trong người, như cái chuông." and one bubble more |
 | A pun that dies is replaced: a new joke, or the plain feeling | "Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu." | "Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng." |
 | No English idiom word for word | "Nãy mình bận đỉnh ở chỗ khác." (c5) | "Xin lỗi tới trễ. Mình mắc tỏa sáng ở chỗ khác." |
 | | "Trừ khi có diễn." (c5) | "Ai nhặt được thì của người đó. Trừ khi tối nay có buổi diễn." |
@@ -54,7 +54,7 @@ recommendation. The other languages keep one word each, in every chapter.
 | English | vi | es | zh-Hans | ja | ko |
 | --- | --- | --- | --- | --- | --- |
 | a tussle, to tussle | **giao lưu một trận, trận giao lưu** | un amistoso | 切磋 | 手合わせ | 대련 (한판) |
-| tusslers (the royal order) | khách tới giao lưu | (the order bans "los amistosos") | 切磋者 | 手合わせ目当ての者 | (the order says "대련하러 오지 말 것") |
+| tusslers (the royal order) | khách tới giao lưu | (the order bans "los amistosos") | 切磋者 | 手合わせ目当ての者 | (the order says "대련하러 오는 것을 금하노라") |
 | a note (yours, a land's) | nốt nhạc at first, then nốt | nota | 音 | 音 | 음 |
 | **the Hum** | **Tiếng Ngân** | **el Son** | **共鸣** | **ひびき** | **울림** |
 | out of tune | **lệch tông** | desafinado | 跑调 | ずれる | 어긋나다 |
@@ -69,22 +69,23 @@ recommendation. The other languages keep one word each, in every chapter.
 
 The seven places keep the names on the story map.
 
-### Choices still open, each in a real line
+### The three word choices, each in a real line
 
-The tussle is decided. These three wait for the owner, and the first of each
-list is what the sample uses.
+The lead session took the first of each list (22 Dec). The owner can still
+pick another.
 
 **A note** (what everybody has inside)
 
-1. nốt nhạc: "Ai cũng có một nốt nhạc riêng trong người, giống như cái chuông vậy."
+1. nốt nhạc: "Ai cũng có một nốt nhạc trong người, như cái chuông."
 2. nốt riêng: "Ai cũng có một nốt riêng, giống như cái chuông vậy."
 3. âm riêng: "Ai cũng có một âm riêng trong người, giống như cái chuông vậy."
    Weaker: ĐÔ, RÊ, MI are nốt, never âm.
 
-**The Hum** (the song under the ground)
+**The Hum** (the song under everything; never "under the ground", in any
+language: it points at the place chapter 6 reveals)
 
-1. Tiếng Ngân, explained: "Đó là Tiếng Ngân, bài hát dưới lòng đất."
-2. Khúc Ngân: "Đó là Khúc Ngân, bài hát dưới lòng đất." It says "song" by
+1. Tiếng Ngân, explained: "Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ."
+2. Khúc Ngân: "Đó là Khúc Ngân, bài hát ẩn trong mọi thứ." It says "song" by
    itself, and it is prettier and rarer.
 3. Bài Hát Đất: "Đó là Bài Hát Đất. Mọi thứ đều sống theo nhịp của nó." The
    clearest to a child, and the least magical.
@@ -98,8 +99,8 @@ list is what the sample uses.
 3. nốt lạc: "Phải tìm cho ra cái nốt lạc đó." Lạc is both off-key (lạc giọng)
    and lost (đi lạc). The prettiest, but "lost" hints at the finale too early.
 
-**Echo and Keeper** stay as the game has them. An Echo is "bản sao của tụi
-mình" the first time. For the Keeper, "Thần Giữ Nốt" is grander and makes them
+**Echo and Keeper** stay as the game has them. The first time,
+Wombolder says where an Echo comes from: "Trận nào cũng để lại một đứa." For the Keeper, "Thần Giữ Nốt" is grander and makes them
 gods, which the story denies, and "Người Giữ Nốt" makes a ram a person.
 
 ## How each one speaks

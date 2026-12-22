@@ -27,7 +27,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | 闘技場が目当てで来た。でも道はふさがってる。岩で。 | めざすは闘技場。谷じゅうが手合わせに集まる場所だ。おやつも持った。 | 콜로세움 보러 왔는데 길이 막혔어요. 바위 하나 때문에요. | 온 골짜기가 대련하러 모이는 콜로세움에 가는 길이에요. 간식도 챙겼어요. |
+| caption | 闘技場が目当てで来た。でも道はふさがってる。岩で。 | めざすは闘技場。谷でいちばん大きな会場だ。おやつも持った。 | 콜로세움 보러 왔는데 길이 막혔어요. 바위 하나 때문에요. | 골짜기에서 제일 큰 경기장, 콜로세움에 가는 길이에요. 간식도 챙겼어요. |
 | caption | _(new)_ | でも、道は岩でふさがっている。しかもその岩、いびきをかいている。 | _(new)_ | 그런데 바위 하나가 길을 막고 있어요. 게다가 코까지 골아요. |
 | Terradon | _same_ | ん〜…あと5分…いや50分… | _same_ | 음… 5분만 더… 아니 50분… |
 
@@ -36,14 +36,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | あいさつのためにトンネル掘った。よっ。 | _same_ | 인사하려고 땅굴 팠어요. 안녕. |
-| Wombolder | 見ない顔だね。新入りはまず一勝負。礼儀だよ。 | 見ない顔だね！新入りとは、まず手合わせ。それが礼儀だよ。 | 처음 보는 얼굴이네요. 신입은 한판 붙는 게 예의예요. | 못 보던 얼굴이네! 처음 만나면 대련 한판. 그게 예의야. |
+| Wombolder | 見ない顔だね。新入りはまず一勝負。礼儀だよ。 | 新顔だね。新顔とは、まず手合わせ。それが礼儀だよ。 | 처음 보는 얼굴이네요. 신입은 한판 붙는 게 예의예요. | 새로 왔구나. 새로 오면 대련 한판. 그게 예의야. |
 
-### Opening · page 3a, your reply (English still to be settled)
+### Opening · page 3a, your reply
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | ぶつからなきゃ、音は聞こえない。そういうこと。 | 誰でも、体の中に自分だけの音を持ってる。鐘みたいにね。 | 부딪혀 봐야 서로의 음이 들려요. 그러니까요. | 누구나 몸속에 자기만의 음이 하나 있어. 종처럼 말이야. |
-| Wombolder | _(new)_ | 手合わせでぶつかると、その音が鳴る。で、もう友だち。準備はいい？ | _(new)_ | 대련하면서 부딪히면 그 음이 울려. 그럼 벌써 친구지. 준비됐어? |
+| Wombolder | ぶつからなきゃ、音は聞こえない。そういうこと。 | 手合わせは、ここのあいさつ。誰でも体の中に音をひとつ持ってる。鐘みたいにね。 | 부딪혀 봐야 서로의 음이 들려요. 그러니까요. | 대련은 여기 인사야. 누구나 몸속에 음이 하나 있어. 종처럼 말이야. |
+| Wombolder | _(new)_ | でも、ぶつからないと相手の音は聞こえない。だから、ぶつかろう！準備はいい？ | _(new)_ | 그런데 부딪혀야 상대의 음이 들려. 그러니까 부딪혀 보자! 준비됐어? |
 | your reply | かかってきな。 | よし、いこう！ | 덤벼요! | 좋아요, 덤벼요! |
 | your reply | …その岩、大丈夫？ | …あの岩、大丈夫？ | _same_ | …저 바위, 괜찮아요? |
 | Wombolder | あれはTerradon。平気だよ。二百年ずっと平気。 | あれはTerradon。平気だよ。もう二百年、ずっと平気。 | 저건 Terradon이에요. 괜찮아요. 이백 년째 괜찮아요. | 저건 Terradon이야. 멀쩡해. 이백 년째 멀쩡해. |
@@ -52,14 +52,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
+| Wombolder | _(new)_ | 聞こえた！今のがきみの音だよ。オレ、好きだな。 | _(new)_ | 들린다! 이게 네 음이야. 마음에 들어. |
 | Wombolder | いい勝負だった。よし、じっとして。感じる？ | いい手合わせだった！じっとしてて。足の下、何か感じる？ | 잘 놀았어요. 자, 이제 가만히. 느껴져요? | 멋진 대련이었어! 이제 가만히 있어 봐. 발밑에서 뭔가 느껴져? |
 
-### Plan A · new page, the Hum (P2, English still to be settled)
+### Plan A · new page, the Hum (P2)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _(new)_ | 地面の下を流れてる歌、「ひびき」だよ。みんな、これに合わせて動いてるんだ。 | _(new)_ | 이게 “울림”이야. 땅 밑에 흐르는 노래지. 온 세상이 여기에 맞춰 움직여. |
-| Terradon | _(new)_ | どの土地も、歌の音をひとつずつ受け持っておる。ここは「ド」じゃ。 | _(new)_ | 지역마다 그 노래의 음을 하나씩 맡고 있단다. 여기는 “도”를 맡았지. |
+| Wombolder | _(new)_ | これが「ひびき」。いつも、どこでも流れてる歌。世界じゅうが、これに合わせて動く。 | _(new)_ | 이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰. |
+| Terradon | _(new)_ | 土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。 | _(new)_ | 일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지. |
+
+### Plan A · new page, the memory (P2)
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | Cragmuffは谷を守るキーパー。毎朝の頭突きで、山の音が合って、村も目を覚ます。 | _(new)_ | Cragmuff가 우리 키퍼야. 아침마다 기둥을 들이받아 음을 맞추고 마을을 깨워. |
 | Wombolder | _(new)_ | でも今週は頭突きなし。おかげで村じゅう寝坊、そのうえ岩まで落ちてくる。 | _(new)_ | 그런데 이번 주엔 박치기가 없었어. 다들 늦잠을 자고, 바위까지 떨어져. |
 
@@ -78,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _(new)_ | お静かに。村長のPlodです。大きな音を立てると、岩が落ちてきます。 | _(new)_ | 조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요. |
 | Wombolder | _(new)_ | じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなしね。 | _(new)_ | 그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지! |
 | Wombolder | _(new)_ | …待って、あれオレ？かっこいいじゃん。 | _(new)_ | …잠깐, 저거 나야? 멋진데. |
-| Wombolder | _(new)_ | ああ、エコーか。オレたちのそっくりさん。ひびきがずれると出てくるんだ。 | _(new)_ | 아, 에코구나. 우리랑 똑같이 생겼지. 울림이 어긋나면 튀어나와. |
+| Wombolder | _(new)_ | ああ、エコーか。手合わせのあとに残るんだ。ひびきがずれると、逃げ出してくる。 | _(new)_ | 아, 에코구나. 대련을 하면 하나씩 남아. 울림이 어긋나면 뛰쳐나와. |
 | Wombolder | _(new)_ | 手合わせすれば、おとなしくなるよ。 | _(new)_ | 대련 한판 하면 얌전해져. |
 
 ### New page after stage T2, Plan A lands (P4)
@@ -122,7 +128,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Coach Cocoa | _(new)_ | 止まって！あの峡谷じゃ、目立つやつから順に岩の下敷きだ。一人じゃ行かせないよ。 | _(new)_ | 멈춰요! 저 협곡에서 잘난 척하면 바위에 깔려요. 혼자는 못 들어가요. |
+| Coach Cocoa | _(new)_ | 止まって！あの峡谷は、目立ちたがりを食べちゃうよ。一人じゃ行かせない。 | _(new)_ | 멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요. |
 | Coach Cocoa | _(new)_ | ふたりで息を合わせて戦えるところ、見せてごらん。そしたら通してあげる。 | _(new)_ | 둘이 손발을 맞춰 싸울 수 있는지 보여 줘요. 그럼 보내 줄게요. |
 | Terradon | _(new)_ | 着いたぞ。きのう出発したんじゃ。…何か見逃したかの？ | _(new)_ | 이제 왔단다. 어제 출발했지. …내가 놓친 게 있느냐? |
 
@@ -140,7 +146,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Coach Cocoa | _(new)_ | うちのキャンプのチャンピオン、負けなしだよ。ほら、そこの友だちのエコーさ。 | _(new)_ | 저쪽이 우리 캠프 챔피언이에요. 진 적이 없죠. Wombolder의 에코랍니다. |
 | Wombolder | _(new)_ | あいつ、おしりはオレと同じだけど、魅力がゼロ。 | _(new)_ | 저 녀석, 엉덩이는 나랑 똑같은데 매력은 하나도 없어. |
-| Wombolder | _(new)_ | さあ、オレを倒して。いや、あっちのオレをね。 | _(new)_ | 자, 나를 이겨 줘. 아니, 저쪽 나 말이야. 무슨 말인지 알지? |
+| Wombolder | _(new)_ | さあ、オレを倒して。…あっちのオレをね。 | _(new)_ | 자, 나를 이겨 줘. …저쪽 나 말이야. |
+
+### New page after side stage S2, a new champion
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| Coach Cocoa | _(new)_ | キャンプの新チャンピオン誕生！前の王者に、ひとことある？ | _(new)_ | 새 캠프 챔피언이 나왔네요! 전 챔피언에게 한마디 할래요? |
+| Wombolder | _(new)_ | オレそっくりの戦い方だった。だから、惜しかったね。 | _(new)_ | 나처럼 싸우더라. 그러니까 거의 이길 뻔했지. |
 
 ### New page before stage T5, Plan C (P9)
 
@@ -209,7 +222,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Cragmuff | _(new)_ | 支えるのをやめて、みんなで座った。なのに、ひびきはまだずれている。 | _(new)_ | 떠받치던 산을 놓고 너희와 같이 앉았다. 그런데도 울림은 아직 어긋나 있다. |
-| Cragmuff | オレじゃない。はじめから、オレじゃなかった。 | われのせいだと思っていた。だが、違う。はじめから、違ったのだ。 | 내가 아니야. 처음부터 내가 아니었어. | 내 탓인 줄 알았다. 그런데 아니군. 처음부터 내 탓이 아니었어. |
+| Cragmuff | オレじゃない。はじめから、オレじゃなかった。 | われのせいだと思っていた。違う。はじめから、違ったのだ。 | 내가 아니야. 처음부터 내가 아니었어. | 내 탓인 줄 알았다. 내가 아니군. 처음부터 내가 아니었어. |
 | Cragmuff | …フン。座ったことは誰にも言うな。 | …フン。座ったことは、誰にも言うな。 | …흥. 내가 앉았다는 말은 하지 마. | …흥. 내가 앉았다고 아무한테도 말하지 마라. |
 | Wombolder | みんなに言う。 | 村じゅうに言う。 | 다 말할 건데요. | 온 마을에 다 말할 건데. |
 
@@ -242,6 +255,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | ここは落石、井戸には海の水。ずれてるのは、この谷の音だけじゃない。 | _(new)_ | 여긴 바위가 떨어지고, 우물엔 바닷물. 우리 음만 어긋난 게 아닌가 봐. |
 | Wombolder | _(new)_ | オレは残る。揺れるところに、Cragmuffと一緒に座るやつが必要だからね。 | _(new)_ | 나는 남을게. 누군가는 Cragmuff랑 흔들리는 자리에 앉아야지. |
+| Wombolder | _(new)_ | でも、ひょっこり顔を出すよ。いつもそうだからね。 | _(new)_ | 그래도 불쑥 튀어나올게. 늘 그러잖아. |
 | Terradon | _(new)_ | 水をたどるのじゃ。わしも追いつく。…待たんでよいぞ。 | _(new)_ | 물을 따라가거라. 나도 곧 뒤따르마. …기다리진 말고. |
 | your reply | _(new)_ | 誰かが、わけを聞きに行かなきゃ。 | _(new)_ | 누군가는 이유를 물어봐야죠. |
 | your reply | _(new)_ | つまり…タダで海に行ける？ | _(new)_ | 그러니까… 공짜 바다 여행? |
@@ -250,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | その夜、地面がひびきを返した。 | その夜、Cragmuffのいびきに、地面が歌で返事をした。 | 그날 밤, 땅이 흥얼흥얼 답했어요. | 그날 밤 Cragmuff가 코를 골자, 땅이 흥얼거리며 대답했어요. |
+| caption | その夜、地面がひびきを返した。 | その夜、はじめて、地面が歌で返事をした。 | 그날 밤, 땅이 흥얼흥얼 답했어요. | 그날 밤, 처음으로 땅이 흥얼거리며 대답했어요. |
 | caption | _same_ | 第2章 · 潮が引くとき · 近日公開 | _same_ | 2장 · 썰물 · 곧 공개 |
 
 ### The Keeper fight (stage T8) and the stage rule
@@ -261,7 +275,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | もう、きみを見ていない。 | Cragmuffは、もうきみをにらんでいない。 | 이제 너를 보고 있지 않아. | Cragmuff가 이제 이쪽을 노려보지 않아요. |
 | Terradon | _same_ | Terradon：…あと一人、入れるぞ。 | Terradon: …한 명 더 들어올 자리 있다. | Terradon: …한 명 더 들어올 자리가 있단다. |
 | Wombolder | _same_ | Wombolder：来るの？来ないの？ | _same_ | Wombolder: 올 거야, 말 거야? |
-| Terradon | Terradon：うむ。重い。分け合うか？ | Terradon：うむ。重いのう。みんなで分けるかの？ | Terradon: 음. 무겁군. 나눠 들까? | Terradon: 흠. 무겁구나. 나눠 들겠느냐? |
+| Terradon | Terradon：うむ。重い。分け合うか？ | Terradon：うむ。重いのう。一緒に支えてくれるかの？ | Terradon: 음. 무겁군. 나눠 들까? | Terradon: 흠. 무겁구나. 같이 받쳐 주겠느냐? |
 | Wombolder | Wombolder：円だ！みんなギュッと！ | Wombolder：みんな輪に入って！ぎゅっと！ | Wombolder: 원이다! 다들 꽉 붙어! | Wombolder: 다들 원 안으로! 꼭 붙어! |
 | Wombolder | _same_ | Wombolder：ちょっと詰めて。 | Wombolder: 좀 비켜 봐. | Wombolder: 옆으로 좀 가 봐. |
 | caption | Cragmuffは座りこんだ。 | Cragmuffが腰を下ろした。 | Cragmuff가 털썩 앉는다. | Cragmuff가 자리에 앉아요. |
@@ -280,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。 | _(new)_ | Wombolder의 에코를 이기고 새 캠프 챔피언이 돼요. |
 | card | _(new)_ | Pangroveと峡谷を駆け抜けよう。落石に注意。 | _(new)_ | Pangrove와 협곡을 달려요. 떨어지는 바위 조심! |
 | card | _(new)_ | 柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。 | _(new)_ | 기둥이 울릴 때까지 원 안에 서 있어요. 여기선 그게 노크예요. |
-| card | _(new)_ | Cragmuffが何かを支えている。手を貸しに行こう。 | _(new)_ | Cragmuff가 뭔가를 떠받치고 있어요. 가서 도와줘요. |
+| card | _(new)_ | Cragmuffは中にひとりきり。様子を見に行こう。 | _(new)_ | Cragmuff가 안에 혼자 있어요. 가서 살펴봐요. |
 
 ### The Notebook, "So far"
 
