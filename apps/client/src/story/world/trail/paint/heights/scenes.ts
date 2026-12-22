@@ -34,7 +34,7 @@ export const HEIGHTS_SCENES = {
   ],
   // A stone between two bridges; Auralynx's perch and its cairn.
   bridgeStone: [
-    far("puffTree", -142, 32, 0.95),
+    far("puffTree", -128, 10, 0.8),
     far("perch", 252, 52, 1.1),
     turned(far("streetLamp", 142, 8, 0.95)),
     near("crystals", -142, 12, 0.9),

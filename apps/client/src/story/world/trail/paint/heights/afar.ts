@@ -79,6 +79,7 @@ export function townAfar(c: Ctx, frame: TrailFrame) {
       ry: rx * 0.17,
       depth: rx * 0.62,
       seed: 331 + i * 13,
+      whole: true,
     };
     floatingStone(c, at, DUSK);
     trees.forEach(([dx, h], k) =>

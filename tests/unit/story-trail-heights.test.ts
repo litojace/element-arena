@@ -7,6 +7,17 @@ import {
   stonesOf,
 } from "../../apps/client/src/story/world/trail/paint/heights/stones";
 import type { HeightsKind } from "../../apps/client/src/story/world/trail/paint/heights/shapes";
+import {
+  frontRim,
+  onTurf,
+  rockFoot,
+  rockUnder,
+} from "../../apps/client/src/story/comic/scenery/paint/heights-outline";
+import {
+  meadowSpots,
+  rootsOf,
+} from "../../apps/client/src/story/comic/scenery/paint/heights-stones";
+import { rng } from "../../apps/client/src/story/comic/scenery/paint/brush";
 import { LOOKOUT } from "../../apps/client/src/story/world/trail/paint/heights/land";
 import { trailStops } from "../../apps/client/src/story/world/world-model";
 import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
@@ -59,6 +70,37 @@ describe("Dozy Heights' trail", () => {
       const [x, y] = toUnits(spot);
       expect(x + 60).toBeLessThan(toUnits(spots[keeper])[0] + LOOKOUT);
       expect(standsOn(last, x, y, 60)).toBe(true);
+    }
+  });
+
+  // Grass stood in the sky past the last island's rim (22 Dec): the meadow
+  // was sown in an ellipse, the island's end was slimmer.
+  it("sows every tuft and flower inside its stone's own rim", () => {
+    // And in plain ovals, whose rim wears in the furthest.
+    const ovals = Array.from({ length: 12 }, (_, seed) => ({
+      ...stones[0],
+      full: 1,
+      seed,
+    }));
+    for (const s of [...stones, ...ovals]) {
+      const feet = meadowSpots(s, 900, rng(s.seed + 21));
+      expect(feet.length).toBeGreaterThan(400);
+      expect(feet.filter(([x, y]) => !onTurf(s, x, y, 4))).toEqual([]);
+    }
+  });
+
+  it("hangs every root over rock, never past where it has ended", () => {
+    for (const s of stones) {
+      const front = frontRim(s),
+        foot = rockFoot(s, front);
+      const roots = rootsOf(s, front, foot, rng(s.seed + 40));
+      expect(roots.length).toBeGreaterThan(1);
+      for (const { x, y, long } of roots)
+        expect(long).toBeLessThan(rockUnder(foot, x, y));
+      // Rock under the turf right out to both ends.
+      const [west, east] = [front[0][0], front[front.length - 1][0]];
+      expect(foot[foot.length - 1][0] - west).toBeLessThan(s.rx * 0.05);
+      expect(east - foot[0][0]).toBeLessThan(s.rx * 0.05);
     }
   });
 

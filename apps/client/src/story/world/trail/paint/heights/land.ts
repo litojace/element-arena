@@ -13,10 +13,8 @@ import {
   type castShade,
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
-import {
-  topRim,
-  type Stone,
-} from "../../../../comic/scenery/paint/heights-stones";
+import { topRim } from "../../../../comic/scenery/paint/heights-outline";
+import type { Stone } from "../../../../comic/scenery/paint/heights-stones";
 import { DUSK, HEIGHTS } from "../../../../comic/scenery/paint/heights-light";
 import { openSky } from "../../../../comic/scenery/paint/heights-wide";
 import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
