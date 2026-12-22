@@ -42,10 +42,9 @@ const LUMOTH: ComicActor = {
   pose: "idle",
   facing: "left",
   glasses: { pair: "gold" },
-  noShadow: true,
   spot: {
     x: 87,
-    bottom: 15.5 + tall(COURT_COLUMN.h - COURT_COLUMN.top),
+    bottom: 15.5 + tall(COURT_COLUMN.h - COURT_COLUMN.top) - 0.8,
     height: 21,
   },
 };

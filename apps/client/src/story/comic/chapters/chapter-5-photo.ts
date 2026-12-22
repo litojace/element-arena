@@ -11,7 +11,7 @@ const panel: ComicPanel = {
   ms: 6200,
   // Low on the empty frame, then out to the crowd.
   camera: {
-    from: { x: -10, y: -16, zoom: 1.4 },
+    from: { x: -7, y: -8, zoom: 1.26 },
     to: { x: -1, y: 0, zoom: 1.03 },
     at: 900,
     ms: 1500,
@@ -55,8 +55,8 @@ const panel: ComicPanel = {
   sounds: [
     {
       text: "TA-DAA",
-      x: 70,
-      bottom: 66,
+      x: 77,
+      bottom: 81,
       tilt: -8,
       size: "loud",
       at: 640,
