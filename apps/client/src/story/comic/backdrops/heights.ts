@@ -19,6 +19,10 @@
  * heights-observatory is the inside of the dome, its slit open on a sky of
  * its own (heights-slit-sky).
  * heights-bridge is the bridge to the Nest at night, under the moon.
+ * heights-nest is the Nest, by night and at dawn; heights-balcony is its
+ * balcony at dawn, the airship at it and the town behind, and
+ * heights-lookout the same balcony at night (the light on the horizon is a
+ * prop, heights-glare: it brightens).
  * heights-edge is the end of the port's turf from above, nothing past it but
  * the sea of cloud (the whirl in it is a prop, heights-whirl: it turns).
  */
@@ -84,6 +88,31 @@ export const HEIGHTS_BACKDROPS = {
     layers: {
       far: [{ picture: "heights-night" }],
       mid: [{ picture: "heights-nest" }],
+    },
+    ground: "painted",
+    light: "moon",
+    sun: "right",
+  },
+  "heights-nest-dawn": {
+    layers: {
+      far: [{ picture: "heights-dawn" }],
+      mid: [{ picture: "heights-nest-dawn" }],
+    },
+    ground: "painted",
+    sun: "right",
+  },
+  "heights-balcony": {
+    layers: {
+      far: [{ picture: "heights-dawn" }, { picture: "heights-town-dawn" }],
+      mid: [{ picture: "heights-balcony" }],
+    },
+    ground: "painted",
+    sun: "right",
+  },
+  "heights-lookout": {
+    layers: {
+      far: [{ picture: "heights-night" }],
+      mid: [{ picture: "heights-lookout" }],
     },
     ground: "painted",
     light: "moon",

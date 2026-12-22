@@ -6,10 +6,15 @@
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
 
 /** Its mortar, beside it at every panel shape. */
-const mortar: PictureProp = {
-  picture: "heights-mortar",
-  spot: { x: 86.2, bottom: 18.2, height: 18 },
+const MORTAR_SPOT = { x: 86.2, bottom: 18.2, height: 16 };
+const mortar: PictureProp = { picture: "heights-mortar", spot: MORTAR_SPOT };
+/** The log it stands on, to reach over the rim. */
+const itsLog: PictureProp = {
+  picture: "heights-log",
+  spot: { x: 82.6, bottom: 17.6, height: 13.3 },
 };
+/** When the mallet lands: each its "pound", its "thunk" and its dent. */
+const POUNDS = [2900, 3650, 4400];
 /** On the bridge's post, all through. */
 const onItsPost = { x: 50, bottom: 38.6, height: 23 };
 /** Astrabun by the mortar, its eyes on the moon. */
@@ -18,7 +23,7 @@ const alone: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
-  spot: { x: 79.6, bottom: 20, height: 24 },
+  spot: { x: 82.7, bottom: 28, height: 24 },
 };
 /** Both pages: over the bridge, Mystowl still in sight, Astrabun far down it. */
 const OVER_THE_BRIDGE = { x: -15, y: 5, zoom: 1.3 };
@@ -66,7 +71,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
             },
             alone,
           ],
-          props: [mortar],
+          props: [itsLog, mortar],
           bubbles: [
             {
               who: "mystowl",
@@ -92,14 +97,14 @@ export const CHAPTER_4_BRIDGE: Comic = {
       id: "guard-my-mortar",
       panels: [
         {
-          // Over to Astrabun, with you. It doesn't hop. One soft pound.
+          // Over to Astrabun, with you. It stays this time, and pounds.
           backdrop: "heights-bridge",
           width: 1,
-          ms: 4200,
-          cues: [{ at: 3300, cue: "pound", volume: 0.7 }],
+          ms: 5000,
+          cues: POUNDS.map((at) => ({ at, cue: "pound", volume: 0.7 })),
           camera: {
             from: OVER_THE_BRIDGE,
-            to: { x: -25, y: 0, zoom: 1.5 },
+            to: { x: -20, y: 5, zoom: 1.4 },
             ms: 1500,
           },
           actors: [
@@ -112,33 +117,40 @@ export const CHAPTER_4_BRIDGE: Comic = {
               walkIn: { from: -4, ms: 1300 },
               spot: { x: 71.6, bottom: 21, height: 24 },
             },
-            { ...alone, beats: [{ at: 3100, pose: "basic" }] },
+            { ...alone, facing: "down", pounds: POUNDS },
           ],
-          props: [mortar],
-          sounds: [
+          props: [
+            itsLog,
             {
-              text: "thunk",
-              x: 88,
-              bottom: 45,
-              tilt: 6,
-              size: "soft",
-              at: 3300,
+              picture: "heights-mortar-struck",
+              spot: MORTAR_SPOT,
+              struck: { picture: "heights-mochi-heap", at: POUNDS, foot: 41 },
             },
           ],
+          // Right over the mortar, one for each blow.
+          sounds: POUNDS.map((at, i) => ({
+            text: "thunk",
+            x: [80.4, 79.8, 80.8][i],
+            bottom: [29, 30.5, 29][i],
+            tilt: [6, -7, 5][i],
+            size: "soft",
+            at,
+            ...(i < POUNDS.length - 1 ? { until: at + 400 } : {}),
+          })),
           bubbles: [
             {
               who: "astrabun",
               line: "story.ch4.bridge.anythingNice",
-              left: 34,
-              right: 23,
+              left: 33,
+              right: 21,
               top: 4,
               at: 1100,
             },
             {
               who: "astrabun",
               line: "story.ch4.bridge.guardMortar",
-              left: 34,
-              right: 23,
+              left: 33,
+              right: 21,
               top: 18,
               at: 2300,
             },

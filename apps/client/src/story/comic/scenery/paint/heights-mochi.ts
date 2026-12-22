@@ -8,6 +8,11 @@ import { HEIGHTS, type HeightsLight } from "./heights-light";
 
 export const BOWL_BOX = { w: 150, h: 112 } as const;
 
+export const MOCHI_BOX = { w: 60, h: 44 } as const;
+/** One of them, to hand to someone. */
+export const oneMochi = (c: Ctx, light: HeightsLight) =>
+  mochi(c, MOCHI_BOX.w / 2, MOCHI_BOX.h - 6, 26, light);
+
 /** One round of mochi, dusted, resting at (x, y) by its foot. */
 export function mochi(
   c: Ctx,

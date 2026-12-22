@@ -496,7 +496,7 @@ function armillary(c: Ctx, x: number, foot: number, light: HeightsLight) {
 }
 
 /** Where the Professor nods off: a round rug at the pier's foot. */
-const RUG = { x: 1440, y: 838, rx: 210, ry: 34 };
+const RUG = { x: 1372, y: 838, rx: 210, ry: 34 };
 
 function rug(c: Ctx, light: HeightsLight) {
   const { x, y, rx, ry } = RUG;

@@ -16,6 +16,18 @@ const SIZE = 0.62;
 const CURL_MS = 900;
 /** Asleep, its belly rises and falls: a breath in seconds, and how far. */
 const BREATH = { seconds: 3.6, deep: 0.035 } as const;
+/** How long its own moves take, ms (a champion's are over sooner). */
+const LASTS: Partial<Record<AnimationState, number>> = {
+  // A great yawn.
+  victory: 1700,
+  // Taking what it is given, then chewing it.
+  basic: 1400,
+  skill1: 1800,
+  // Lifting its nightcap.
+  skill2: 2600,
+};
+/** How often its mouth works while it chews a mouthful. */
+const CHEWS = 4;
 /** Awake, a slow blink: every so many seconds, for so long. */
 const BLINK = { every: 4.3, seconds: 0.16 } as const;
 
@@ -30,8 +42,8 @@ const AWAKE: Pose = { ...CALM, zz: 0 };
 const FACES: Record<Mood, Pose> = {
   normal: { ...AWAKE, expr: "idle", mouth: "smile" },
   happy: { ...AWAKE, expr: "closed", mouth: "smile" },
-  // A bad taste: its face pinched shut.
-  hurt: { ...AWAKE, expr: "hurt", mouth: "flat" },
+  // A bad taste: its face pinched shut, its trunk curled tight.
+  hurt: { ...AWAKE, expr: "hurt", mouth: "flat", trunk: "up" },
   dizzy: { ...AWAKE, expr: "dizzy", mouth: "flat" },
   focus: { ...AWAKE, expr: "wide", mouth: "smile" },
 };
@@ -51,9 +63,17 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
       sx: 1 - 0.03 * swell,
       capGlow: swell,
     };
-  // Its trunk reaches out and takes what it is given.
-  if (move === "basic")
-    return { trunk: "up", nod: 0.06 * swell, mouth: k > 0.7 ? "o" : "smile" };
+  // It leans its trunk out and takes what it is given.
+  if (move === "basic") return { nod: 0.2 * swell, headUp: -2 * swell };
+  // Chewing: slow, its cheeks working.
+  if (move === "skill1")
+    return {
+      mouth: Math.sin(k * CHEWS * Math.PI * 2) > 0 ? "flat" : "smile",
+      nod: 0.05 * Math.sin(k * CHEWS * Math.PI * 2) * swell,
+    };
+  // Its nightcap lifts, and its stars catch the light.
+  if (move === "skill2")
+    return { cap: -0.3 * swell, headUp: 4 * swell, capGlow: 1.2 * swell };
   // A shiver.
   if (move === "blink")
     return { roll: Math.sin(k * Math.PI * 10) * 0.03 * (1 - k), nod: 0.06 };
@@ -69,7 +89,7 @@ export async function prepareSnoozaku(): Promise<RigMaker> {
     let nap: number | undefined;
     let last = 0;
     return {
-      trigger: (state, now, ms) => move.play(state, now, ms),
+      trigger: (state, now, ms) => move.play(state, now, LASTS[state] ?? ms),
       render({ order, held, mood }, x, y, now, scale, alpha) {
         const time = now / 1000;
         const doing = move.at(now, held);

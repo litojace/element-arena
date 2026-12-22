@@ -38,7 +38,7 @@ export const CHAPTER_4_DOME: Comic = {
               asleep: true,
               facing: "right",
               layer: "mid",
-              spot: { x: 40.6, bottom: 6.4, height: 17 },
+              spot: { x: 37.4, bottom: 6.4, height: 17 },
             },
             {
               who: "astrabun",
@@ -104,21 +104,21 @@ export const CHAPTER_4_DOME: Comic = {
               asleep: true,
               facing: "right",
               layer: "mid",
-              spot: { x: 40.6, bottom: 6.4, height: 17 },
+              spot: { x: 37.4, bottom: 6.4, height: 17 },
             },
             {
               who: "mystowl",
               pose: "idle",
               mood: "hurt",
               moods: [{ at: 1500, mood: "normal" }],
-              spot: { x: 23, bottom: 4.6, height: 30 },
+              spot: { x: 20.4, bottom: 3.6, height: 28 },
             },
           ],
           props: [
             {
               picture: "heights-sparks",
               front: true,
-              spot: { x: 23, bottom: 1.5, height: 38 },
+              spot: { x: 20.4, bottom: 1, height: 36 },
               motion: { kind: "fade", at: 900 },
             },
           ],

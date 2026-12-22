@@ -19,7 +19,8 @@ export interface Balloon {
 export const onBalloon = (b: Balloon, u: number, v: number) =>
   [b.x + b.rx * u * Math.sqrt(1 - v * v), b.y + b.ry * v] as const;
 
-export function balloon(c: Ctx, b: Balloon, light: HeightsLight) {
+/** `from`: how high up (`v`) its stripes show; under that, none is in view. */
+export function balloon(c: Ctx, b: Balloon, light: HeightsLight, from = 0.6) {
   const cloth = [HEIGHTS.cloth.rose, HEIGHTS.cream];
   const gores = 10;
   form(
@@ -42,7 +43,7 @@ export function balloon(c: Ctx, b: Balloon, light: HeightsLight) {
         const seam = (k: number) => {
           const u = Math.sin(((k / gores) * 2 - 1) * (Math.PI / 2));
           return Array.from({ length: 25 }, (_, i) =>
-            onBalloon(b, u, 0.6 + (i / 24) * 0.4),
+            onBalloon(b, u, from + (i / 24) * (1 - from)),
           );
         };
         for (let k = 0; k < gores; k++) {

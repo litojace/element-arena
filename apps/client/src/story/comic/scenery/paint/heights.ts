@@ -5,6 +5,14 @@
  */
 import { FRAME } from "../vale-frame";
 import type { Ctx } from "./brush";
+import {
+  balcony,
+  balconyAtNight,
+  glare,
+  GLARE_BOX,
+  townFromNest,
+} from "./heights-balcony";
+import { cupOfTea, TEA_BOX } from "./heights-tea";
 import { nightBridge, nightSky } from "./heights-bridge";
 import { sleepBubble } from "./heights-bubble";
 import { shipDeck } from "./heights-deck";
@@ -25,9 +33,9 @@ import {
   handBell,
   portEdge,
 } from "./heights-edge";
-import { DAWN, DUSK, NIGHT } from "./heights-light";
-import { MORTAR_BOX, mortar } from "./heights-mortar";
-import { BOWL_BOX, mochiBowl } from "./heights-mochi";
+import { DAWN, DUSK, NIGHT, type HeightsLight } from "./heights-light";
+import { LOG_BOX, MORTAR_BOX, log, mochiHeap, mortar } from "./heights-mortar";
+import { BOWL_BOX, MOCHI_BOX, mochiBowl, oneMochi } from "./heights-mochi";
 import { nest } from "./heights-nest";
 import { WISP_BOX, nightmareWisp } from "./heights-nightmare";
 import { observatoryRoom, slitSky } from "./heights-observatory";
@@ -54,6 +62,9 @@ const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
   scale: DEN_SCALE,
   paint,
 });
+
+/** The sunrise from the Nest: the sun just over the clouds, by the crescent. */
+const NEST_DAWN: HeightsLight = { ...DAWN, glowAt: [0.655, 0.5] };
 
 const lostDream = (of: SmallDream): ScenePicture => ({
   ...DREAM_BOX,
@@ -125,14 +136,46 @@ export const HEIGHTS_SET = {
       scale: 1.6,
       paint: (c) => mortar(c, NIGHT),
     },
+    "heights-mortar-struck": {
+      ...MORTAR_BOX,
+      scale: 1.6,
+      paint: (c) => mortar(c, NIGHT, "struck"),
+    },
+    "heights-mochi-heap": {
+      ...MORTAR_BOX,
+      scale: 1.6,
+      paint: (c) => mochiHeap(c, NIGHT),
+    },
+    "heights-log": { ...LOG_BOX, scale: 1.6, paint: (c) => log(c, NIGHT) },
     "heights-nest": big((c) => nest(c, NIGHT, 0.24)),
+    "heights-dawn": big((c) => openSky(c, NEST_DAWN), true),
     "heights-nest-dawn": big((c) => nest(c, DAWN)),
+    "heights-town-dawn": big((c) => townFromNest(c, DAWN)),
+    "heights-balcony": big((c) => balcony(c, DAWN)),
+    "heights-tea": {
+      ...TEA_BOX,
+      scale: 2,
+      paint: (c) => cupOfTea(c, NIGHT),
+    },
+    "heights-lookout": big((c) => balconyAtNight(c, NIGHT)),
+    // (All soft.)
+    "heights-glare": { ...GLARE_BOX, scale: 1, paint: glare },
+    "heights-mortar-dawn": {
+      ...MORTAR_BOX,
+      scale: 1.2,
+      paint: (c) => mortar(c, DAWN, "stepped"),
+    },
     // (All soft: half its size shows the same.)
     "heights-nightmare": { ...WISP_BOX, scale: 0.8, paint: nightmareWisp },
     "heights-mochi-bowl": {
       ...BOWL_BOX,
       scale: 2,
       paint: (c) => mochiBowl(c, NIGHT),
+    },
+    "heights-mochi-dawn": {
+      ...MOCHI_BOX,
+      scale: 3,
+      paint: (c) => oneMochi(c, DAWN),
     },
     "heights-hand-bell": {
       ...BELL_BOX,

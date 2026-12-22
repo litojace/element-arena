@@ -224,7 +224,7 @@ function port(c: Ctx, light: HeightsLight) {
     cotton(c, x, y, s, x, light, 0.5);
 }
 
-function sheepField(c: Ctx, light: HeightsLight) {
+function sheepField(c: Ctx, light: HeightsLight, awake: boolean) {
   floatingStone(c, FIELD, light);
   const rim = Array.from({ length: 13 }, (_, i) => {
     const a = Math.PI * (1.06 + (i / 12) * 0.88);
@@ -256,8 +256,20 @@ function sheepField(c: Ctx, light: HeightsLight) {
     ),
   );
   flock.forEach(([u, v, size, dir], i) =>
-    sheepCloud(c, ...on(FIELD, u, v), size, 60 + i, light, dir),
+    sheepCloud(c, ...on(FIELD, u, v), size, 60 + i, light, dir, 0, awake),
   );
+  if (awake)
+    sheepCloud(
+      c,
+      STIRRER.x,
+      STIRRER.y,
+      STIRRER.size,
+      STIRRER.seed,
+      light,
+      1,
+      0,
+      awake,
+    );
 }
 
 function observatoryHill(c: Ctx, light: HeightsLight) {
@@ -285,11 +297,15 @@ function observatoryHill(c: Ctx, light: HeightsLight) {
   streetLamp(c, ...on(HILL, -0.56, 0.3), 92, light, 1);
 }
 
-/** The town: every stone, and the ways between them. */
-export function wideMid(c: Ctx, light: HeightsLight) {
+/**
+ * The town: every stone, and the ways between them. `fromNest`: as it is
+ * seen from the Nest on the last morning, the flock up on its feet, and no
+ * steps to the Nest, which end where the eye is.
+ */
+export function wideMid(c: Ctx, light: HeightsLight, fromNest = false) {
   // Marble steps from the hill's near edge up to the Nest's own balcony:
   // over our eyes seen from beneath, smaller as they climb away.
-  const steps = 6;
+  const steps = fromNest ? -1 : 6;
   for (let i = steps; i >= 0; i--) {
     const t = i / steps;
     const x = NEST.x + NEST.w / 2 + 30 + 160 * t ** 1.4,
@@ -302,7 +318,7 @@ export function wideMid(c: Ctx, light: HeightsLight) {
   observatoryHill(c, light);
   ropeBridge(c, on(FIELD, 0.93, 0.0), on(HILL, -0.95, 0.15), 26, light, 0.85);
   port(c, light);
-  sheepField(c, light);
+  sheepField(c, light, fromNest);
   ropeBridge(c, on(PORT, 0.95, 0.12), on(FIELD, -0.95, 0.05), 22, light, 1);
   // Cloud drawn up round the stones' hanging points.
   for (const [s, w, seed] of [

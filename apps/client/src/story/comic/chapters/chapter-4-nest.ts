@@ -36,7 +36,7 @@ const lookingUp = { pose: "idle", facing: "up", mood: "normal" } as const;
 const BOWL_HEIGHT = 7;
 
 /** Panel 10: over Mystowl's shoulder, on you and Astrabun. */
-const OVER_ITS_SHOULDER = { x: 0, y: -21, zoom: 1.5 };
+const OVER_ITS_SHOULDER = { x: 15, y: -21, zoom: 1.5 };
 const byTheStairs: ComicActor[] = [
   { ...asleep },
   {
@@ -182,7 +182,7 @@ export const CHAPTER_4_NEST: Comic = {
               facing: "up",
               noShadow: true,
               beats: [{ at: 1700, pose: "basic" }],
-              spot: { x: 33, bottom: -12, height: 48 },
+              spot: { x: 27.5, bottom: -6.5, height: 48 },
             },
           ],
           props: [...wisps, itsBowl],
@@ -191,7 +191,7 @@ export const CHAPTER_4_NEST: Comic = {
               who: "mystowl",
               line: "story.ch4.nest.walksThrough",
               left: 3,
-              right: 46,
+              right: 53,
               top: 4,
               at: 400,
             },
@@ -199,14 +199,14 @@ export const CHAPTER_4_NEST: Comic = {
               who: "mystowl",
               line: "story.ch4.nest.theDreamer",
               left: 3,
-              right: 46,
+              right: 53,
               top: 18,
               at: 1600,
             },
             {
               who: "astrabun",
               line: "story.ch4.nest.bringMochi",
-              left: 58,
+              left: 65,
               right: 3,
               top: 34,
               at: 2800,
@@ -245,7 +245,7 @@ export const CHAPTER_4_NEST: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 33, bottom: -12, height: 48 },
+              spot: { x: 27.5, bottom: -6.5, height: 48 },
             },
           ],
           props: [...wisps, itsBowl],
@@ -254,7 +254,7 @@ export const CHAPTER_4_NEST: Comic = {
               who: "mystowl",
               line: "story.ch4.nest.onlyOneAwake",
               left: 3,
-              right: 40,
+              right: 53,
               top: 8,
               at: 400,
             },

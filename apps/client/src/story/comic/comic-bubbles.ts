@@ -214,6 +214,20 @@ function boxOf(bubble: HTMLElement): Box {
   };
 }
 
+/**
+ * Where a bubble ends below, to the fraction of a pixel: `boxOf` rounds its
+ * slot, its margin and its height each to a whole one, and three roundings
+ * together part a joined bubble from the one it follows by over a pixel.
+ */
+function exactBottom(bubble: HTMLElement) {
+  const px = (value: string) => parseFloat(value) || 0;
+  return (
+    px(getComputedStyle(bubble.parentElement!).top) +
+    px(bubble.style.marginTop) +
+    px(getComputedStyle(bubble).height)
+  );
+}
+
 /** The bubble another follows on from (one speaker, two in a row). */
 const bubbleBefore = (bubble: HTMLElement, panel: HTMLElement) =>
   bubble.classList.contains("is-follow")
@@ -256,9 +270,9 @@ export function fitBubble(bubble: HTMLElement) {
     // Right under the one before, sharing its bottom edge, or beside it,
     // their tops in line.
     const top = isStacked(first, boxOf(bubble))
-      ? first.top + first.height - BUBBLE_INK
+      ? exactBottom(before) - BUBBLE_INK
       : first.top;
-    bubble.style.marginTop = `${top - slot.offsetTop}px`;
+    bubble.style.marginTop = `${top - (parseFloat(getComputedStyle(slot).top) || 0)}px`;
   }
   aimTail(bubble, head, longestTail(panel.clientHeight));
 }

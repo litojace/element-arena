@@ -362,7 +362,7 @@ function balustrade(c: Ctx, light: HeightsLight, rail: Stretch) {
   for (const [x, y] of posts) newel(c, x, y, up, size, light);
 }
 
-function baluster(
+export function baluster(
   c: Ctx,
   x: number,
   y: number,
@@ -406,7 +406,7 @@ function baluster(
 }
 
 /** A post, its cap ready for a lantern. */
-function newel(
+export function newel(
   c: Ctx,
   x: number,
   y: number,

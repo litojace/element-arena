@@ -19,7 +19,7 @@ export const CHAPTER_4_ROOF: Comic = {
       panels: [
         {
           // Panel 5 · medium, tilting up · 6.5 s: from Astrabun to Mystowl,
-          // floating asleep, to a dream the size of a house. The camera is
+          // dozing on the ridge, to a dream the size of a house. The camera is
           // nearly there when Mystowl speaks, so its bubble points at it.
           backdrop: "heights-roof",
           width: 1,
@@ -72,17 +72,16 @@ export const CHAPTER_4_ROOF: Comic = {
               spot: { x: 51, bottom: 13.8, height: 21 },
             },
             {
-              // Asleep in the air; awake for a word; asleep; awake again.
+              // Asleep on the ridge beside you; awake for a word; asleep; awake again.
               who: "mystowl",
-              pose: "idle",
+              pose: "sit",
               mood: "happy",
               moods: [
                 { at: 2000, mood: "normal" },
                 { at: 3500, mood: "happy" },
                 { at: 4400, mood: "normal" },
               ],
-              noShadow: true,
-              spot: { x: 59.2, bottom: 25, height: 17 },
+              spot: { x: 57.2, bottom: 12.8, height: 20 },
             },
           ],
           props: [
@@ -105,8 +104,8 @@ export const CHAPTER_4_ROOF: Comic = {
               // Mystowl's, off again mid-word.
               text: "z",
               layer: "mid",
-              x: 57.2,
-              bottom: 41,
+              x: 60.2,
+              bottom: 33,
               tilt: 8,
               size: "soft",
               at: 3500,
