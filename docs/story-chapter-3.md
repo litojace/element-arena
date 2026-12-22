@@ -59,5 +59,6 @@ star. Raw output: branch `claude/story-chapter-3-balance`. Run one again with
 T7 moves the most from run to run. If real players get stuck, ease it first.
 
 The Encores aim at 55–70% for the human-like bot: T1 66, T2 64, T4 57, T5 54,
-T7 69, S1 64, S2 63, T8 71. Nobody at full health falls to one hit in them;
+T7 69, S1 64, S2 63, T8 71. The Hard bot wins 81% of T1's and 56% of T7's
+(144 fights each). Nobody at full health falls to one hit in them;
 the hardest is T8's lunge, 115 of 132 health.

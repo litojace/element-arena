@@ -261,7 +261,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.whatMakes",
               left: 22,
               right: 4,
-              top: 3,
+              top: 2,
               at: 1200,
             },
             {
@@ -270,7 +270,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.looked",
               left: 44,
               right: 22,
-              top: 25,
+              top: 27.5,
               at: 3000,
             },
           ],
