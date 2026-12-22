@@ -290,7 +290,7 @@ export function poseFor(
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
-    plain: order.silhouette,
+    noEffects: order.silhouette,
   };
 }
 

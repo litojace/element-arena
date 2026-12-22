@@ -951,7 +951,7 @@ export class FighterRig {
     // its own action (Rockslide Flex) replaces the champion's victory move.
     const ownMove =
       state === "wave"
-        ? pose.plain
+        ? pose.noEffects
           ? plainWave
           : ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
@@ -1819,7 +1819,7 @@ export class FighterRig {
       });
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
-    if (art && !pose.plain) {
+    if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
         g,
@@ -1872,7 +1872,7 @@ export class FighterRig {
       state === "wave" &&
       this.fxState !== "wave" &&
       pose.look?.entrance &&
-      !pose.plain
+      !pose.noEffects
     )
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
@@ -1885,9 +1885,9 @@ export class FighterRig {
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
-    if (state === "wave" && pose.look?.entrance && !pose.plain)
+    if (state === "wave" && pose.look?.entrance && !pose.noEffects)
       drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t, g);
-    if (state === "victory" && pose.look?.victory && !pose.plain)
+    if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
         g,
         under,
