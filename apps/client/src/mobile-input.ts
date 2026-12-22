@@ -444,9 +444,10 @@ interface ContextSlot {
   shape: "row" | "arc";
 }
 /**
- * The two on a screen bigger than a phone's, where a row left of the target
- * button is past a thumb's reach (docs/mobile-combat-layout.md, "Bigger
- * screens"): each in a gap outside Dash. Look away, the urgent one, is the
+ * The two round Dash, the same place on every screen (owner, 22 Dec 2026; a
+ * row left of the target button is farther from the thumb:
+ * docs/mobile-combat-layout.md, "A boss's own two buttons"): each in a gap
+ * outside Dash. Look away, the urgent one, is the
  * nearer, between Dash and the ultimate; Turn mirror is between Dash and the
  * target button. They keep the pad's gap to the buttons beside them, and wear
  * their names on top, where the court is free (style.css, `.is-arc`).
@@ -495,9 +496,9 @@ function pairSlot(
   return contextPair(aim, targets, size, gap, minTop);
 }
 /**
- * A boss's two contextual actions (Turn mirror, Look away), side by side in
- * the court's free top-right corner: left of the target button, level with
- * it, and lifted over any cluster button below them with room for their
+ * A boss's two contextual actions (Turn mirror, Look away) where the arc has
+ * no room (pairSlot): side by side in the court's free top-right corner, left
+ * of the target button, level with it, and lifted over any cluster button below them with room for their
  * names (owner, 24 Nov 2026: both always showing, up there, not one at a
  * time by skill 1). They never rise past `minTop` (the cluster's y of the
  * HUD's allowance: a squat screen's boss bar is just above); where lifting

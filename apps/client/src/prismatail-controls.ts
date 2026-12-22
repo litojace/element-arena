@@ -5,10 +5,9 @@ import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
 
 /**
- * Phones (owner, 24 Nov 2026): the pair sits side by side in the touch
- * cluster's contextual slot, the court's free top-right corner left of the
- * target button, both always showing (one at a time, by skill 1, was hard to
- * find mid-fight). Turn mirror dims with no mirror in reach; Look away lights
+ * Touch screens (owner, 24 Nov and 22 Dec 2026): the pair stands round Dash,
+ * in the touch cluster's contextual slot, both always showing (one at a time,
+ * by skill 1, was hard to find mid-fight). Turn mirror dims with no mirror in reach; Look away lights
  * up while Glare winds up, with the wind-up as a ring. Desktop keeps both as
  * labelled buttons.
  *

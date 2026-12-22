@@ -166,6 +166,17 @@
     #000 calc(100% - 5px)
   );
 }
+/* Under the thumb: pushed in and cream (chosen), its color on the ring. */
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  button:is(:active, [aria-pressed="true"]) {
+  transform: scale(0.92);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 4px var(--prism-act);
+  animation: none;
+}
 @keyframes prism-call {
   from {
     box-shadow:

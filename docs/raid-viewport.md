@@ -63,13 +63,12 @@ On a landscape phone (touch, at most 600 CSS px tall; tablets keep the overview)
   When the boss still ends up under the buttons or the joystick, it gets the
   off-screen arrow, and right-side ally arrows sit by the buttons (never under
   them or over the clock).
-- **Prismatail's Turn mirror / Look away** on phones are one round contextual
-  button in the touch cluster's slot, left of skill 1 (above it on a narrow
-  screen; `mobileLayout`'s `context`), as action games put an interact prompt
-  by the skills. It shows only when usable: Turn mirror by a mirror, Look away
-  while Glare winds up (taking the slot, with the wind-up as a gold ring). The
-  follow camera keeps your raider clear of the slot. Desktop keeps both as
-  labelled buttons.
+- **Prismatail's Turn mirror / Look away** on touch screens are two round
+  buttons round Dash, both always showing
+  ([mobile-combat-layout.md](mobile-combat-layout.md), "A boss's own two
+  buttons"). Turn mirror lights up by a mirror, Look away while Glare winds
+  up, with the wind-up as a gold ring. The follow camera keeps your raider
+  clear of them. Desktop keeps both as labeled buttons.
 - Players who prefer the overview tick **Whole court in raids** in Settings →
   Controls (phones only; `raidCourt` in the saved controls). The Ascendant
   specs that read the whole arena against the HUD and touch controls choose it.
