@@ -13,7 +13,7 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 - **Fair:** it delays, hides and changes nothing in the fight, and is over within the 1.1 s before the next screen (#1558).
 - **Lighter** on Low graphics and with Reduce motion.
 - **The slot:** `knockout`, equipped and previewed in the Wardrobe and on the prize card, sent to everyone in the match.
-- **Sounds:** recordings with their licenses in `sounds/CREDITS.md`.
+- **Sounds:** recordings with their licenses in `sounds/CREDITS.md`. A match loads the ones its players wear behind its loading screen, since main stopped loading recordings at launch (#1576); `match-nothing-loads` now checks it.
 
 ## Story mode off, and the App Store's 1.0
 
@@ -34,8 +34,8 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Checks
 
-- Main at 017f681 (#1558 in) merged in. Unit and integration: 8,237 passed, 1 skipped, 1 failed: the story trail's fingerprint, since painted again (same picture; its 12 tests pass).
-- On 3d4806b: `match-nothing-loads`, `finish-sounds`, `knockout-finish`, `knockout-pause`, `round-end-camera`, the Wardrobe and every story screen: 222 passed.
+- On cdbe83a (main at 7e1f17f merged in): unit and integration, 8,250 passed, 1 skipped; `match-nothing-loads`, 8 passed.
+- On 3d4806b (main at 017f681): `match-nothing-loads`, `finish-sounds`, `knockout-finish`, `knockout-pause`, `round-end-camera`, the Wardrobe and every story screen: 222 passed.
 - `effect-budget` ran on the five's branch, which holds these two as well: within every limit.
 
 **Lane: FULL** (a migration, the battle, shared rules, the harness, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
