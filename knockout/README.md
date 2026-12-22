@@ -1,11 +1,10 @@
 # Wraith Hunt takes someone
 
-A separate look from the eight, to be approved on its own.
+Approved. It is on `claude/ultimates-upgrade` as d752b621e, its own commit.
 
-- `before-after.mp4`: today's game and the new one, light court then dark, with
-  the approved sounds. The camera's move is the game's own at a round's end.
-- `knockout.patch`: the change with its tests, on `claude/ultimates-upgrade`.
-  It is not on that branch until it is approved.
+- `before-after.mp4`: the game before and the new one, light court then dark,
+  with the approved sounds. Filmed before the circle on the floor was given
+  its fade at the end (`../edges-fade.webp`).
 
 No soul leaves the body. The wraith bows its head, the light in its hood
 flickers out, and one small teal flame curls up and fades. With enemies left it
