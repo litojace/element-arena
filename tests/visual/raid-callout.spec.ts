@@ -93,8 +93,16 @@ const move = (page: Page, id: string, x: number, y: number) =>
   );
 
 for (const view of [
-  { name: "667x375", width: 667, height: 375, lang: "vi", island: false },
-  { name: "852x393-island", width: 852, height: 393, lang: "es", island: true },
+  { name: "667x375", width: 667, height: 375, lang: "vi", touch: true },
+  {
+    name: "852x393-island",
+    width: 852,
+    height: 393,
+    lang: "es",
+    touch: true,
+    island: true,
+  },
+  { name: "1440x900", width: 1440, height: 900, lang: "vi", touch: false },
 ] as const)
   test(`the callout reads on all seven raid courts, and a name fades behind it (${view.name}, ${view.lang})`, async ({
     browser,
@@ -102,8 +110,8 @@ for (const view of [
     test.setTimeout(240_000);
     const context = await browser.newContext({
       viewport: { width: view.width, height: view.height },
-      isMobile: true,
-      hasTouch: true,
+      isMobile: view.touch,
+      hasTouch: view.touch,
     });
     try {
       const page = await context.newPage();
@@ -112,7 +120,7 @@ for (const view of [
         view.lang,
       );
       const errors = await openHub(page);
-      if (view.island) await setInsets(page, ISLAND);
+      if ("island" in view) await setInsets(page, ISLAND);
       await page.evaluate(() =>
         (window as any).__room("raid", { boss: "grumblecrag" }),
       );
