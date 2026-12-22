@@ -971,6 +971,14 @@ es: El rey quiere que todos se vayan. Quédate y averigua qué pasa.
 zh: 国王要大家都走。留下来，弄清出了什么事。
 ja: 王さまはみんなを追い出したい。残って、わけを確かめよう。
 ko: 왕은 모두 나가래요. 남아서 무슨 일인지 알아봐요.
+== What wins the Keeper's stage, its briefing's goal
+= story.win.c2-t8 | goal
+en: Lead Tidelotl's dive onto an island to strand it. Then pop your friends out, and the king.
+vi: Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn mình, và của nhà vua.
+es: Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.
+zh: 让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。
+ja: Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。
+ko: Tidelotl을 섬에 좌초시켜요. 그다음 친구들의 거품과 왕의 거품을 터뜨려요.
 == The Notebook, "So far"
 = story.sofar.c2.one | Notebook
 en: Tidelotl flooded everyone out, because everyone leaves. We stayed.

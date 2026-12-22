@@ -176,7 +176,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | I wanted to be the thing in the dark. Not the lost one. |
 | your reply | _same_ | Your lantern found me first. |
 | your reply | _same_ | You were a bit scary. |
-| Duskveil | _same_ | Look. The lamplighter's got a few of them going again. |
+| Duskveil | _same_ | Look. The lamplighter's got some lanterns lit again. |
 | Duskveil | _same_ | I got lost in the maze once. I lit this and waited for somebody. |
 | Duskveil | _same_ | …Oh. |
 | Duskveil | _same_ | A bit?! |
@@ -331,6 +331,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | Two loud Echoes. One quiet teahouse. No ultimates. |
 | card | _(new)_ | It blocks the Lantern Yard's gate. Stay on the bright squares. |
 | card | _(new)_ | Dozens of cats. One shadow. Bring the light. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| goal | _same_ | When it goes dark, find the one with a shadow. Don't hit it. Stand by it in the light. |
 
 ### The Notebook, "So far"
 

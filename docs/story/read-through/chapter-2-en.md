@@ -302,6 +302,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Tidefin's stuck. Pop the bubbles aimed at it. |
 | card | _same_ | The king wants everybody out. Stay, and find out what's wrong. |
 
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| goal | _same_ | Lead Tidelotl's dive onto an island to strand it. Then pop your friends out, and the king. |
+
 ### The Notebook, "So far"
 
 | Who | English, today | English, new |

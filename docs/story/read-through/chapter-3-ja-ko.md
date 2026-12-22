@@ -70,20 +70,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Shadopusだよ。腕は8本、目撃者はゼロ。 | _same_ | 저는 Shadopus예요. 팔은 여덟, 목격자는 없음. |
 | Shadopus | _same_ | 山を座らせたのって、きみだよね。 | _same_ | 산을 앉힌 게 그쪽이군요. |
 | Shadopus | _same_ | 分身たちが遊びたいって。みんなの顔を入れかえるから、自分を当ててみて。 | _same_ | 분신들이 놀재요. 모두의 얼굴을 바꿔 놓을 테니 자기를 찾아보래요. |
-| Shadopus | _(new)_ | 勝てば、顔を返してくれるって。準備はいい？ | _(new)_ | 이기면 얼굴을 돌려준대요. 준비됐어요? |
+| Shadopus | _same_ | 勝てば、顔を返してくれるって。準備はいい？ | _same_ | 이기면 얼굴을 돌려준대요. 준비됐어요? |
 
 ### After stage T2 · the gardener (new comic)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Duskveil | _(new)_ | ふう、元の自分だ。 | _(new)_ | 휴, 제 얼굴로 돌아왔네요. |
-| Duskveil | _(new)_ | 庭師を探してるの？迷路にひとりいるよ。行こう！ | _(new)_ | 정원사를 찾아요? 미로에 한 명 있어요. 가요! |
-| Duskveil | ふう、元の自分だ。灯りから離れないで。ここ、みんな迷うから。 | 灯りから離れないで。ここ、みんな迷うから。 | 휴, 제 얼굴로 돌아왔네요. 제 불빛 안에 있어요. 여기선 다들 길을 잃거든요. | 제 불빛 안에 있어요. 여기선 다들 길을 잃거든요. |
+| Duskveil | _same_ | ふう、元の自分だ。 | _same_ | 휴, 제 얼굴로 돌아왔네요. |
+| Duskveil | _same_ | 庭師を探してるの？迷路にひとりいるよ。行こう！ | _same_ | 정원사를 찾아요? 미로에 한 명 있어요. 가요! |
+| Duskveil | _same_ | 灯りから離れないで。ここ、みんな迷うから。 | _same_ | 제 불빛 안에 있어요. 여기선 다들 길을 잃거든요. |
 | Shadopus | _same_ | 迷路まで迷うんだよ。 | _same_ | 미로도 길을 잃어요. |
 | Shadopus | _same_ | すみません。あなたが、あの庭師？ずっと昔、ひびきを直した？ | _same_ | 실례해요. 혹시 그 정원사예요? 오래전에 울림을 고친? |
 | Bramble | _same_ | 庭師は庭師だよ！生け垣を刈るの。だいたい、猫の形に。 | _same_ | 정원사는 정원사죠! 울타리 나무를 다듬어요. 거의 다 고양이 모양으로요. |
 | Bramble | _same_ | ひびきを直す？手押し車も直せないのに。それ、年寄りの庭師のほうだね。 | _same_ | 울림을 고쳐요? 전 손수레도 못 고쳐요. 찾는 건 그 나이 많은 정원사겠네요. |
-| Bramble | 何か植えては、どこに植えたか忘れちゃうんだよ。 | 年寄りの庭師は、何か植えては、どこに植えたか忘れちゃうんだよ。 | 뭘 심고는 어디 심었는지 잊어버려요. | 그 나이 많은 정원사는 뭘 심고는 어디 심었는지 잊어버려요. |
+| Bramble | _same_ | 年寄りの庭師は、何か植えては、どこに植えたか忘れちゃうんだよ。 | _same_ | 그 나이 많은 정원사는 뭘 심고는 어디 심었는지 잊어버려요. |
 | Bramble | _same_ | この猫たちは、Inkpurrのため。もう、どれがお気に入りかもわからないみたい。 | _same_ | 이 고양이들은 Inkpurr 거예요. 이젠 어느 걸 제일 좋아했는지도 모른대요. |
 
 ### After stage T2 · Smudged
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | わたしが隠れるのは、楽しいから。でも、Inkpurrは楽しそうじゃない。 | _same_ | 저는 재미로 숨어요. Inkpurr는 재미있어서 숨는 게 아니에요. |
 | Shadopus | _same_ | だから追わない。屋根の上に隠れれば、向こうから来るよ。 | _same_ | 그러니 쫓지 마요. 지붕 위에 숨으면 알아서 찾아올 거예요. |
 | Shadopus | _same_ | 本物は、にやにやしてないはず。それが目印だよ。 | _same_ | 진짜는 히죽거리지 않을 거예요. 그걸 찾아요. |
-| Shadopus | _(new)_ | 屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。 | _(new)_ | 지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요. |
+| Shadopus | _same_ | 屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。 | _same_ | 지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요. |
 
 ### Before side stage S1 · The Lamplighter
 
@@ -104,15 +104,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | あかり係 | _same_ | 등불지기 |
 | Wick | _same_ | 灯りをともす係だよ。暗いのがこわいの。 | _same_ | 저는 등불지기예요. 어둠이 무서워요. |
 | Wick | _same_ | だから、この係になったの。 | _same_ | 그래서 등불지기가 됐어요. |
-| Wick | 火は、やかんのところでもらえるの。でも窓が明るいと、エコーが寄ってきちゃう。 | 火は、かまどでもらえるの。でも窓が明るいと、エコーが寄ってきちゃう。 | 주전자 데우던 불로 등을 켤게요. 근데 에코가 불 켜진 창문을 좋아해요. | 화덕 불로 등을 켤 수 있어요. 근데 에코가 불 켜진 창문을 좋아해요. |
-| Wick | _(new)_ | 窓を守っててくれない？ちょっとのあいだだけ。 | _(new)_ | 창문 좀 지켜 줄래요? 잠깐이면 돼요. |
+| Wick | _same_ | 火は、かまどでもらえるの。でも窓が明るいと、エコーが寄ってきちゃう。 | _same_ | 화덕 불로 등을 켤 수 있어요. 근데 에코가 불 켜진 창문을 좋아해요. |
+| Wick | _same_ | 窓を守っててくれない？ちょっとのあいだだけ。 | _same_ | 창문 좀 지켜 줄래요? 잠깐이면 돼요. |
 
 ### After side stage S1
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wick | _(new)_ | 灯りがついた！ありがとう。もう、前ほどこわくないよ。 | _(new)_ | 불이 켜졌어요! 고마워요. 이제 덜 무서워요. |
-| Wick | _(new)_ | Wickだよ。灯りをともす係なの。 | _(new)_ | 저는 Wick이에요. 등불지기죠. |
+| Wick | _same_ | 灯りがついた！ありがとう。もう、前ほどこわくないよ。 | _same_ | 불이 켜졌어요! 고마워요. 이제 덜 무서워요. |
+| Wick | _same_ | Wickだよ。灯りをともす係なの。 | _same_ | 저는 Wick이에요. 등불지기죠. |
 | Wick | _same_ | 自分が見るためじゃないの。迷子が、ここを見つけられるように灯すの。 | _same_ | 제가 보려고 켜는 게 아니에요. 길 잃은 이가 저를 찾으라고 켜는 거예요. |
 | Duskveil | _same_ | …そっか。 | _same_ | …그렇군요. |
 
@@ -133,7 +133,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | 結末って、なんの？ | _same_ | 무슨 결말이요? |
 | Mystowl | _same_ | うん。あと、しーっ。茶屋のルール。 | _same_ | 네. 그리고 쉿. 찻집 규칙이에요. |
 | Old Plum | _same_ | お茶を待って、もう九日。おまけに今度は、歌まで聞こえるよ。 | _same_ | 차를 아흐레나 기다렸는데. 이젠 노래까지 들리는구먼. |
-| Mystowl | _(new)_ | あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。 | _(new)_ | 저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요. |
+| Mystowl | _same_ | あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。 | _same_ | 저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요. |
 | Mystowl | _same_ | あの二人に出てもらおう。静かにね。必殺技はなしで。 | _same_ | 저 둘을 내보내죠. 조용히요. 궁극기 없이. |
 
 ### After stage T5 · one hint
@@ -176,8 +176,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | 闇にひそむアレになりたかった。迷子じゃなくて。 | _same_ | 어둠 속의 그것이 되고 싶었어요. 길 잃은 애 말고요. |
 | your reply | _same_ | きみの灯りが、先に見つけてくれたんだよ。 | _same_ | 그 랜턴이 저를 먼저 찾아 줬잖아요. |
 | your reply | _same_ | ちょっとこわかったよ。 | _same_ | 조금은 무서웠어요. |
-| Duskveil | _(new)_ | 見て。あかり係が、またいくつか灯してくれた。 | _(new)_ | 봐요. 등불지기가 몇 개를 다시 켰어요. |
-| Duskveil | _(new)_ | 前に迷路で迷子になってね。これを灯して、誰か来るのを待ってたんだ。 | _(new)_ | 전에 미로에서 길을 잃었어요. 이걸 켜고 누가 오길 기다렸죠. |
+| Duskveil | 見て。あかり係が、またいくつか灯してくれた。 | 見て。あかり係が、ランタンをまたいくつか灯してくれた。 | 봐요. 등불지기가 몇 개를 다시 켰어요. | 봐요. 등불지기가 등불을 몇 개 다시 켰어요. |
+| Duskveil | _same_ | 前に迷路で迷子になってね。これを灯して、誰か来るのを待ってたんだ。 | _same_ | 전에 미로에서 길을 잃었어요. 이걸 켜고 누가 오길 기다렸죠. |
 | Duskveil | _same_ | …あ。 | _same_ | …아. |
 | Duskveil | _same_ | ちょっとだけ？！ | _same_ | 조금요?! |
 
@@ -185,8 +185,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Shadopus | _(new)_ | 最初に暗くなったのはランタン広場。本物のInkpurrは、きっとそこだよ。 | _(new)_ | 등불 마당이 제일 먼저 어두워졌어요. 진짜 Inkpurr는 분명 거기 있어요. |
-| Duskveil | _(new)_ | じゃあ、わたしの灯りを持っていこう。先に行くね。 | _(new)_ | 그럼 제 불빛을 가져가요. 제가 앞장설게요. |
+| Shadopus | _same_ | 最初に暗くなったのはランタン広場。本物のInkpurrは、きっとそこだよ。 | _same_ | 등불 마당이 제일 먼저 어두워졌어요. 진짜 Inkpurr는 분명 거기 있어요. |
+| Duskveil | _same_ | じゃあ、わたしの灯りを持っていこう。先に行くね。 | _same_ | 그럼 제 불빛을 가져가요. 제가 앞장설게요. |
 | Duskveil | _same_ | …あのエコー、わたしにそっくり。なのに、ほんとにこわい。どうやってるの？ | _same_ | …저 에코, 저랑 똑같은데 진짜 무서워요. 어떻게 하는 거죠? |
 | Shadopus | _same_ | Inkpurrの闇に長くいすぎて、手が生えちゃったんだね。 | _same_ | Inkpurr의 어둠 속에 너무 오래 살아서 손까지 자랐어요. |
 | Shadopus | _same_ | それに、「こわかった？」って聞かないしね。 | _same_ | 게다가 “무서웠어요?” 하고 묻지도 않죠. |
@@ -208,7 +208,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | —ぼくらの— | _same_ | —여기는— |
 | copy | _same_ | —ランタン広場へ。 | _same_ | —등불 마당. |
 | copy | _same_ | ぼくらのどれに用かな？ | _same_ | 우리 중에 누굴 찾아? |
-| Shadopus, a whisper | _(new)_ | 答えないで。灯りを向けて。影があるのが本物だよ。 | _(new)_ | 대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요. |
+| Shadopus, a whisper | _same_ | 答えないで。灯りを向けて。影があるのが本物だよ。 | _same_ | 대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요. |
 | Duskveil | _same_ | ばあ。 | _same_ | 왁. |
 | copies | _same_ | …かわいい〜。 | _same_ | …귀여워라. |
 
@@ -239,8 +239,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | それが何であれ— | _same_ | 그게 뭐든 간에— |
 | copy | _same_ | —ぼくらより隠れるのがうまい。 | _same_ | —우리보다 더 잘 숨어. |
 | copy | _same_ | ぼくら、すごくうまいのに。 | _same_ | 우리도 진짜 잘 숨는데. |
-| copy | _(new)_ | もう、隠れなくていいんだ。 | _(new)_ | 우린 이제 안 숨어도 돼. |
-| Inkpurr | _(new)_ | ありがとう、予備のぼくたち。これからは、ぼくがぼくをやる。 | _(new)_ | 고마워, 예비용 나들. 이젠 내가 나로 있을게. |
+| copy | _same_ | もう、隠れなくていいんだ。 | _same_ | 우린 이제 안 숨어도 돼. |
+| Inkpurr | _same_ | ありがとう、予備のぼくたち。これからは、ぼくがぼくをやる。 | _same_ | 고마워, 예비용 나들. 이젠 내가 나로 있을게. |
 
 ### After stage T8 · the note
 
@@ -264,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | 見てたよ。もう一本のオールが、わたし。 | _same_ | 제가 봤어요. 다른 쪽 노가 저였거든요. |
 | Tidefin | _same_ | …庭師は見つかった？ | _same_ | …정원사는 찾았어요? |
 | Duskveil | _same_ | 庭師はいた。「あの」庭師じゃなかったけど。猫はとってもよかったよ。 | _same_ | 정원사를 찾긴 했어요. 그 정원사는 아니고요. 고양이는 참 예뻤어요. |
-| Tidefin | _(new)_ | じゃあ、探しつづけよう。ボートは任せて。 | _(new)_ | 그럼 계속 찾아요. 배는 제가 맡을게요. |
+| Tidefin | _same_ | じゃあ、探しつづけよう。ボートは任せて。 | _same_ | 그럼 계속 찾아요. 배는 제가 맡을게요. |
 
 ### The cup
 
@@ -297,7 +297,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | rule | _same_ | 分身たちがキャラを選ぶよ。毎ラウンド交代！ | _same_ | 분신들이 캐릭터를 골라 줘요. 라운드마다 새로! |
 | rule | _same_ | 茶屋のルール：必殺技は禁止。しーっ！ | _same_ | 찻집 규칙: 궁극기 금지. 쉿! |
 | Duskveil | _same_ | Duskveil：ランタン、吊るしたよ。影を探して。 | _same_ | Duskveil: 랜턴 걸었어요. 그림자를 찾아요. |
-| Shadopus | Shadopus：ドロン。 | Shadopus：見えた？はい、消えた。 | Shadopus: 뿅. | Shadopus: 보이죠? 이제 안 보이죠. |
+| Shadopus | _same_ | Shadopus：見えた？はい、消えた。 | _same_ | Shadopus: 보이죠? 이제 안 보이죠. |
 | Inkpurr | _same_ | Inkpurr：どれが— | _same_ | Inkpurr: 어느 게— |
 | Inkpurr | _same_ | Inkpurr：—どれが本物の— | _same_ | Inkpurr: —어느 게 진짜— |
 | Inkpurr | _same_ | Inkpurr：—ぼく？ | _same_ | Inkpurr: —나야? |
@@ -310,11 +310,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| name | _(new)_ | ばあっ！ | _(new)_ | 왁! |
-| name | _(new)_ | わたしはどれ？ | _(new)_ | 나는 어느 쪽? |
-| name | _(new)_ | かくれんぼ | _(new)_ | 숨바꼭질 |
-| name | _(new)_ | しーっ。茶屋のルール。 | _(new)_ | 쉿. 찻집 규칙. |
-| name | _(new)_ | 門の前の手 | _(new)_ | 문 앞의 손들 |
+| name | _same_ | ばあっ！ | _same_ | 왁! |
+| name | _same_ | わたしはどれ？ | _same_ | 나는 어느 쪽? |
+| name | _same_ | かくれんぼ | _same_ | 숨바꼭질 |
+| name | _same_ | しーっ。茶屋のルール。 | _same_ | 쉿. 찻집 규칙. |
+| name | _same_ | 門の前の手 | _same_ | 문 앞의 손들 |
 | name | _same_ | 影のあるひとり | _same_ | 그림자 있는 하나 |
 | name | _same_ | あかり係 | _same_ | 등불지기 |
 | name | _same_ | わすれもの | _same_ | 두고 간 것 |
@@ -324,13 +324,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | card | _same_ | Duskveilがこわがらせたいみたい。つきあってあげよう。 | _same_ | Duskveil이 겁주고 싶대요. 한번 해 보게 해 줘요. |
-| card | 分身がみんなの顔を入れかえる。誰になっても、勝とう。 | 分身に顔を入れかえられた！勝って、自分の顔を取り戻そう。 | 분신들이 모두의 얼굴을 바꿔요. 누가 되든 이겨 봐요. | 분신들이 얼굴을 바꿔 놨어요. 이기고 내 얼굴을 되찾아요. |
+| card | _same_ | 分身に顔を入れかえられた！勝って、自分の顔を取り戻そう。 | _same_ | 분신들이 얼굴을 바꿔 놨어요. 이기고 내 얼굴을 되찾아요. |
 | card | _same_ | Wickが灯りをともす間、窓を守ろう。 | _same_ | Wick이 등을 켜는 동안 창문을 지켜요. |
-| card | Shadopusと屋根に隠れよう。笑っていない子を探して。 | 屋根にエコーが！倒したら、笑っていない猫を探そう。 | Shadopus와 지붕에 숨어요. 웃지 않는 쪽을 찾아요. | 지붕에 에코가 있어요! 이긴 다음 안 웃는 고양이를 찾아요. |
+| card | _same_ | 屋根にエコーが！倒したら、笑っていない猫を探そう。 | _same_ | 지붕에 에코가 있어요! 이긴 다음 안 웃는 고양이를 찾아요. |
 | card | _same_ | 影が勝手に行っちゃった。取り戻しに行こう。 | _same_ | 그림자가 혼자 가 버렸어요. 가서 데려와요. |
 | card | _same_ | うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。 | _same_ | 시끄러운 에코 둘. 조용한 찻집 하나. 궁극기 금지. |
-| card | Duskveilの顔をしたエコー。こっちは、ほんとにこわい。 | エコーがランタン広場の門をふさいでる。明るいマスに立とう。 | Duskveil의 얼굴을 한 에코. 이쪽은 진짜 무서워요. | 에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요. |
+| card | _same_ | エコーがランタン広場の門をふさいでる。明るいマスに立とう。 | _same_ | 에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요. |
 | card | _same_ | 猫が何十匹。影はひとつ。灯りを持って行こう。 | _same_ | 고양이 수십 마리. 그림자는 하나. 빛을 가져가요. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| goal | _(new)_ | 暗くなったら、影のある子を探そう。たたかないで。灯りの中で、そばにいてあげよう。 | _(new)_ | 어두워지면 그림자 있는 쪽을 찾아요. 때리지 말고, 빛 안에서 곁에 있어 줘요. |
 
 ### The Notebook, "So far"
 

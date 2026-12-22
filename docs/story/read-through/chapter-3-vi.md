@@ -70,15 +70,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Mình là Shadopus. Tám tay, không nhân chứng. |
 | Shadopus | _same_ | Còn bạn là người làm cả ngọn núi chịu ngồi xuống. |
 | Shadopus | _same_ | Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào. |
-| Shadopus | _(new)_ | Thắng là tụi nó trả mặt lại cho mình. Sẵn sàng chưa? |
+| Shadopus | _same_ | Thắng là tụi nó trả mặt lại cho mình. Sẵn sàng chưa? |
 
 ### After stage T2 · the gardener (new comic)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Duskveil | _(new)_ | Phù. Mình lại là mình rồi. |
-| Duskveil | _(new)_ | Bạn tìm người làm vườn hả? Trong mê cung có một người đó. Đi thôi! |
-| Duskveil | Phù. Mình lại là mình rồi. Đi sát đèn của mình nha. Trong này ai cũng lạc hết. | Đi sát đèn của mình nha. Trong này ai cũng lạc hết. |
+| Duskveil | _same_ | Phù. Mình lại là mình rồi. |
+| Duskveil | _same_ | Bạn tìm người làm vườn hả? Trong mê cung có một người đó. Đi thôi! |
+| Duskveil | _same_ | Đi sát đèn của mình nha. Trong này ai cũng lạc hết. |
 | Shadopus | _same_ | Chính cái mê cung cũng bị lạc luôn mà. |
 | Shadopus | _same_ | Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân? |
 | Bramble | _same_ | Mình cũng là người làm vườn mà! Mình tỉa bụi cây. Đa số là hình mèo. |
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Mình trốn cho vui. Còn Inkpurr thì không vui chút nào. |
 | Shadopus | _same_ | Nên đừng rượt theo. Mình trốn trên mái nhà, tụi nó sẽ tự tìm tới. |
 | Shadopus | _same_ | Inkpurr thật sẽ không cười toe toét đâu. Cứ tìm đứa không cười. |
-| Shadopus | _(new)_ | Trên mái có Echo! Giao lưu trước đã, rồi mình tìm đứa không cười. |
+| Shadopus | _same_ | Trên mái có Echo! Giao lưu trước đã, rồi mình tìm đứa không cười. |
 
 ### Before side stage S1 · The Lamplighter
 
@@ -105,14 +105,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wick | _same_ | Mình là người thắp đèn. Mình sợ bóng tối. |
 | Wick | _same_ | Vì vậy mình mới làm người thắp đèn. |
 | Wick | _same_ | Mình lấy lửa từ bếp để thắp đèn được. Mà tụi Echo mê cửa sổ sáng đèn lắm. |
-| Wick | _(new)_ | Bạn canh cửa sổ giùm mình được không? Một lúc thôi. |
+| Wick | _same_ | Bạn canh cửa sổ giùm mình được không? Một lúc thôi. |
 
 ### After side stage S1
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wick | _(new)_ | Đèn sáng rồi! Cảm ơn bạn. Giờ mình đỡ sợ rồi. |
-| Wick | _(new)_ | Mình là Wick, người thắp đèn. |
+| Wick | _same_ | Đèn sáng rồi! Cảm ơn bạn. Giờ mình đỡ sợ rồi. |
+| Wick | _same_ | Mình là Wick, người thắp đèn. |
 | Wick | _same_ | Mình thắp đèn đâu phải để thấy đường. Để ai đi lạc còn tìm được mình. |
 | Duskveil | _same_ | …Ra là vậy. |
 
@@ -133,7 +133,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | Trận nào? |
 | Mystowl | _same_ | Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà. |
 | Old Plum | _same_ | Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa. |
-| Mystowl | _(new)_ | Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr. |
+| Mystowl | _same_ | Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr. |
 | Mystowl | _same_ | Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu. |
 
 ### After stage T5 · one hint
@@ -176,8 +176,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | Mình muốn làm thứ nấp trong bóng tối. Chứ không phải đứa bị lạc. |
 | your reply | _same_ | Đèn của bạn tìm ra mình mà. |
 | your reply | _same_ | Bạn cũng hơi đáng sợ thật mà. |
-| Duskveil | _(new)_ | Nhìn kìa. Người thắp đèn làm sáng lại được mấy cái rồi. |
-| Duskveil | _(new)_ | Có lần mình bị lạc trong mê cung. Mình thắp đèn này lên, đợi có ai tới. |
+| Duskveil | Nhìn kìa. Người thắp đèn làm sáng lại được mấy cái rồi. | Nhìn kìa. Mấy cái đèn lồng sáng lại rồi, nhờ người thắp đèn đó. |
+| Duskveil | _same_ | Có lần mình bị lạc trong mê cung. Mình thắp đèn này lên, đợi có ai tới. |
 | Duskveil | _same_ | …Ồ. |
 | Duskveil | _same_ | Hơi thôi hả?! |
 
@@ -185,8 +185,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Shadopus | _(new)_ | Sân Đèn Lồng tối trước tiên. Chắc chắn Inkpurr thật ở đó. |
-| Duskveil | _(new)_ | Vậy thì đem đèn của mình theo. Mình đi trước cho. |
+| Shadopus | _same_ | Sân Đèn Lồng tối trước tiên. Chắc chắn Inkpurr thật ở đó. |
+| Duskveil | _same_ | Vậy thì đem đèn của mình theo. Mình đi trước cho. |
 | Duskveil | _same_ | …Echo đó giống hệt mình. Mà nó đáng sợ THẬT. Sao nó làm được vậy? |
 | Shadopus | _same_ | Nó ở trong bóng tối của Inkpurr lâu quá nên mọc ra cả tay. |
 | Shadopus | _same_ | Với lại, hù xong nó không bao giờ hỏi có sợ không. |
@@ -208,7 +208,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | —tới— |
 | copy | _same_ | —Sân Đèn Lồng. |
 | copy | _same_ | Ngươi tìm đứa nào trong bọn ta? |
-| Shadopus, a whisper | _(new)_ | Đừng trả lời. Rọi đèn đi. Đứa nào có bóng mới là thật. |
+| Shadopus, a whisper | _same_ | Đừng trả lời. Rọi đèn đi. Đứa nào có bóng mới là thật. |
 | Duskveil | _same_ | Hù. |
 | copies | _same_ | …Dễ thương ghê. |
 
@@ -239,8 +239,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | Dù nó là cái gì— |
 | copy | _same_ | —nó trốn giỏi hơn bọn ta. |
 | copy | _same_ | Mà bọn ta trốn giỏi lắm đó. |
-| copy | _(new)_ | Bọn ta không cần trốn nữa. |
-| Inkpurr | _(new)_ | cảm ơn nha, mấy ta dự phòng. từ giờ ta là ta. |
+| copy | _same_ | Bọn ta không cần trốn nữa. |
+| Inkpurr | _same_ | cảm ơn nha, mấy ta dự phòng. từ giờ ta là ta. |
 
 ### After stage T8 · the note
 
@@ -264,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Mình thấy. Mình là cái mái chèo còn lại. |
 | Tidefin | _same_ | …Vậy có tìm được người làm vườn không? |
 | Duskveil | _same_ | Có một người làm vườn. Không phải người mình tìm. Mà mấy con mèo đẹp lắm. |
-| Tidefin | _(new)_ | Vậy thì mình tìm tiếp. Chiếc thuyền cứ để mình lo. |
+| Tidefin | _same_ | Vậy thì mình tìm tiếp. Chiếc thuyền cứ để mình lo. |
 
 ### The cup
 
@@ -297,7 +297,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | rule | _same_ | Tụi bản sao chọn tướng cho bạn. Mỗi hiệp một tướng mới! |
 | rule | _same_ | Luật của quán trà: cấm tuyệt chiêu. Suỵt! |
 | Duskveil | _same_ | Duskveil: Đèn treo rồi. Tìm cái bóng đi. |
-| Shadopus | Shadopus: Mình biến mất đây. | Shadopus: Mới thấy đây. Giờ hết thấy rồi. |
+| Shadopus | _same_ | Shadopus: Mới thấy đây. Giờ hết thấy rồi. |
 | Inkpurr | _same_ | Inkpurr: Đứa nào— |
 | Inkpurr | _same_ | Inkpurr: —đứa nào mới— |
 | Inkpurr | _same_ | Inkpurr: —là ta? |
@@ -310,11 +310,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| name | _(new)_ | Hù! |
-| name | _(new)_ | Mình Là Đứa Nào? |
-| name | _(new)_ | Trốn Tìm |
-| name | _(new)_ | Suỵt. Luật Quán Trà. |
-| name | _(new)_ | Những Bàn Tay Ở Cổng |
+| name | _same_ | Hù! |
+| name | _same_ | Mình Là Đứa Nào? |
+| name | _same_ | Trốn Tìm |
+| name | _same_ | Suỵt. Luật Quán Trà. |
+| name | _same_ | Những Bàn Tay Ở Cổng |
 | name | _same_ | Đứa Có Cái Bóng |
 | name | _same_ | Người Thắp Đèn |
 | name | _same_ | Bị Bỏ Quên |
@@ -324,13 +324,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | card | _same_ | Duskveil muốn hù bạn. Cho bạn ấy thử đi. |
-| card | Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi. | Tụi bản sao tráo mặt mọi người. Thắng để lấy lại mặt của bạn. |
+| card | _same_ | Tụi bản sao tráo mặt mọi người. Thắng để lấy lại mặt của bạn. |
 | card | _same_ | Canh cửa sổ trong lúc Wick thắp đèn. |
-| card | Trốn trên mái nhà cùng Shadopus. Tìm đứa không cười. | Trên mái có Echo! Thắng rồi thì tìm con mèo không cười. |
+| card | _same_ | Trên mái có Echo! Thắng rồi thì tìm con mèo không cười. |
 | card | _same_ | Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi. |
 | card | _same_ | Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu. |
-| card | Đứa Echo này giống hệt Duskveil. Mà nó đáng sợ thật. | Một Echo chắn cổng Sân Đèn Lồng. Đứng ở mấy ô sáng nha. |
+| card | _same_ | Một Echo chắn cổng Sân Đèn Lồng. Đứng ở mấy ô sáng nha. |
 | card | _same_ | Mấy chục con mèo. Một cái bóng. Nhớ đem đèn. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| goal | _(new)_ | Khi tối om, tìm Inkpurr nào có bóng. Đừng đánh, cứ đứng cạnh bạn ấy trong vùng sáng. |
 
 ### The Notebook, "So far"
 

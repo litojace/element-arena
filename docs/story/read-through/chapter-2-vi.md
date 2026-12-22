@@ -25,7 +25,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Captain Barnacle | _same_ | Chào buổi chiều. Nhóc nên bám chắc vào cái gì đó đi. |
 | Captain Barnacle | _same_ | Ta rung chuông giờ trà là nước lên. Cả trăm năm nay chưa trễ lần nào. |
 | Captain Barnacle | _same_ | Nhưng tuần này, thủy triều cứ cáu là lên. Mà nó thì cáu suốt. |
-| Captain Barnacle | Biển lại cứ rung hoài. Sánh hết cả trà của ta. | Biển thì cứ rung hoài, sánh hết cả trà của ta. |
+| Captain Barnacle | _same_ | Biển thì cứ rung hoài, sánh hết cả trà của ta. |
 
 ### Opening · the decree
 
@@ -47,7 +47,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Bạn muốn đi cùng hả? Vậy phải theo kịp mình đã. |
-| Tidefin | Solo đi. Sòng phẳng. Mà nhanh nha. | Đấu tay đôi đi. Sòng phẳng. Mà nhanh nha. |
+| Tidefin | _same_ | Đấu tay đôi đi. Sòng phẳng. Mà nhanh nha. |
 | your reply | _same_ | Bạn với Tidelotl là họ hàng hả? |
 | your reply | _same_ | Mình cũng mê tốc độ lắm. |
 | Tidefin | _same_ | Không có họ hàng gì hết. |
@@ -59,8 +59,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Tidefin | _same_ | Được. Bạn nhanh đó. So với dân trên cạn. |
 | Glacelle | _same_ | Chào bạn. Mình là Glacelle. Kia là Tidefin. Lúc nào cũng vậy đó. |
-| Glacelle | Đó là Echo. Tụi nó bắt chước tụi mình: khuôn mặt, cả lời nói luôn. | Đó là Echo. Tụi nó bắt chước tụi mình, từ khuôn mặt tới lời nói. |
-| Tidefin | Ê! Câu đó của MÌNH mà! | Ê! Câu đó là của MÌNH mà! |
+| Glacelle | _same_ | Đó là Echo. Tụi nó bắt chước tụi mình, từ khuôn mặt tới lời nói. |
+| Tidefin | _same_ | Ê! Câu đó là của MÌNH mà! |
 | Coral | _same_ | Ngọc của cô! Cô đem phơi, vậy mà tụi Echo lấy ra chơi bắn bi! |
 | Glacelle | _same_ | Nước có thể lên bất cứ lúc nào. Bạn giúp tụi mình gom ngọc lại nha? |
 | Tidefin | _same_ | Theo kịp mình đi! Không thì thôi! Mình ổn mà! |
@@ -70,7 +70,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Coral | _same_ | Đủ hết, không thiếu viên nào! Con giỏi quá. Ở lại uống trà với cô nha. |
-| Tidefin | Ngọc xong rồi. Giờ mình đi gặp Tidelotl đây. Một mình! | Gom ngọc xong! Giờ mình đi gặp Tidelotl đây. Một mình! |
+| Tidefin | _same_ | Gom ngọc xong! Giờ mình đi gặp Tidelotl đây. Một mình! |
 
 ### After stage T2 · the wreck
 
@@ -112,7 +112,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Glacelle | _same_ | Mình làm ra nó, nên mình trượt trước. |
 | Puddle | _same_ | Không được! Ai thắng trận giao lưu thì được trượt trước! Luật là vậy! |
 | Glacelle | _same_ | …Chấp nhận được. |
-| Puddle | Với lại Echo của Pangrove cũng đòi trượt kìa! | Với lại Echo của Pangrove cũng đòi trượt nữa kìa! |
+| Puddle | _same_ | Với lại Echo của Pangrove cũng đòi trượt nữa kìa! |
 
 ### After stage T4 · why it floods the beach
 
@@ -121,8 +121,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Glacelle | _same_ | Trận hay đó. Mình trượt chung đi. Đừng nói Puddle nha. |
 | caption | _same_ | Cầu trượt dài tới tận bãi sậy, gần đền của Tidelotl. |
 | Glacelle | _same_ | Thật ra Tidelotl không xấu tính đâu. |
-| Glacelle | Bạn ấy cho nước ngập bãi, nên chẳng ai ở lại được. | Bạn ấy cứ cho nước ngập bãi, nên chẳng ai ở lại được. |
-| Glacelle | Thế là ai cũng đi thật. Còn lại mỗi bạn ấy. Vậy đâu có vui. | Thế là ai cũng đi hết. Giờ còn mỗi Tidelotl. Vậy đâu có vui. |
+| Glacelle | _same_ | Bạn ấy cứ cho nước ngập bãi, nên chẳng ai ở lại được. |
+| Glacelle | _same_ | Thế là ai cũng đi hết. Giờ còn mỗi Tidelotl. Vậy đâu có vui. |
 
 ### Before side stage S1 · the reeds
 
@@ -164,16 +164,16 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Tidefin | Hạ được một đứa Echo rồi. | Hạ được một đứa Echo rồi! |
-| Tidefin | …Ủa, sao giờ thành hai đứa? | …Khoan. Sao giờ thành hai đứa? |
+| Tidefin | _same_ | Hạ được một đứa Echo rồi! |
+| Tidefin | _same_ | …Khoan. Sao giờ thành hai đứa? |
 | on the bubble | THẤY CHƯA?\nCÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN. | THẤY CHƯA? CÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN. |
-| Glacelle | Mỗi trận giao lưu đều để lại Echo. Trận này để lại hai. Tidelotl đúng một nửa. | Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa. |
+| Glacelle | _same_ | Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa. |
 
 ### Before stage T8 · it's practicing (new comic)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Glacelle đóng băng một con đường trên mặt nước, tới đền của Tidelotl. | Glacelle đóng băng mặt nước thành con đường tới đền của Tidelotl. |
+| caption | _same_ | Glacelle đóng băng mặt nước thành con đường tới đền của Tidelotl. |
 | Tidelotl | _same_ | ĐỨNG LẠI! …Chưa được. ĐỨNG LẠI! …Trầm hơn. ĐỨNG LẠI. |
 | Tidefin | _same_ | …Bạn ấy đang tập kìa. |
 | Glacelle | _same_ | Không ai được cười. |
@@ -185,8 +185,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidelotl | _same_ | ĐỨNG LẠI! Lệnh hoàng gia! |
 | Tidelotl | _same_ | Các ngươi giao lưu làm rung cả biển của trẫm! Vậy nên tất cả: ĐI RA! |
 | Tidelotl | _same_ | …Nhìn ngươi quen quen. |
-| Tidefin | Tụi mình không đi đâu. Có chuyện gì, nói tụi mình nghe đi. | Tụi mình không đi đâu hết. Có chuyện gì, kể tụi mình nghe đi. |
-| Tidelotl | Các ngươi không đi? Vậy để sóng của trẫm tiễn các ngươi ra! | Không chịu đi? Vậy thì để sóng của trẫm tiễn các ngươi! |
+| Tidefin | _same_ | Tụi mình không đi đâu hết. Có chuyện gì, kể tụi mình nghe đi. |
+| Tidelotl | _same_ | Không chịu đi? Vậy thì để sóng của trẫm tiễn các ngươi! |
 
 ### After stage T8 · everybody leaves
 
@@ -194,7 +194,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Tidelotl | _same_ | nước rút rồi… |
 | Tidelotl | _same_ | …là ai cũng bỏ em đi hết. |
-| Tidelotl | nên em đuổi đi trước. vậy thì đâu còn ai bỏ em được nữa. | nên em đuổi mọi người đi trước. vậy thì đâu còn ai bỏ em nữa. |
+| Tidelotl | _same_ | nên em đuổi mọi người đi trước. vậy thì đâu còn ai bỏ em nữa. |
 | Tidefin | _same_ | Nước rút rồi lại lên. Tụi mình cũng sẽ quay lại. |
 | caption | _same_ | Không ai bỏ đi. Nước lên lại thật chậm, như đang xin phép. |
 
@@ -231,7 +231,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Một cái chai trôi vào bờ. Trong chai có tờ giấy. | Một cái chai trôi vào bờ. Bên trong có một tờ giấy. |
+| caption | _same_ | Một cái chai trôi vào bờ. Bên trong có một tờ giấy. |
 | the letter | _same_ | Tự nhắc mình: lần trước Tiếng Ngân lệch, người làm vườn đã sửa. Nhớ hỏi— |
 | Tidefin | _same_ | Đây là chữ cụ Terradon. Viết chữ mà như đang ngủ gật. |
 | Glacelle | _same_ | Mấy cái giếng thông với nhau. Chai này trôi từ tận Thung Lũng tới đây. |
@@ -280,7 +280,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| name | Chào, Nhanh Ghê | Chào Nhanh Kẻo Lỡ |
+| name | _same_ | Chào Nhanh Kẻo Lỡ |
 | name | _same_ | Gom Ngọc Trước Khi Nước Lên |
 | name | _same_ | Dòng Nước Xiết |
 | name | _same_ | Cầu Trượt |
@@ -301,6 +301,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Mossloth trễ hẹn lắm rồi. Giúp bạn ấy giao lưu trận này đi. |
 | card | _same_ | Tidefin bị kẹt rồi. Chọc vỡ bong bóng nhắm vào bạn ấy đi. |
 | card | _same_ | Nhà vua đuổi ai cũng đi. Ở lại hỏi xem có chuyện gì. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| goal | Dụ Tidelotl lặn lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn bè, và của vua. | Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn mình, và của nhà vua. |
 
 ### The Notebook, "So far"
 
