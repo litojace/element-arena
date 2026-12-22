@@ -37,10 +37,17 @@ export interface Redesign {
     Record<RedesignView, Partial<Record<CreaturePart, [number, number]>>>
   >;
   /**
-   * Limbs that are not arms (a fin): the turn the rig gives one for an arm's
-   * pose, made its own. `up` is the sign that lifts it in this view.
+   * The turn a limb gives for the game's arm pose (rig-limbs.ts). `up` is the
+   * sign that raises it outward in this view.
    */
-  limbSwing?: (turn: number, up: 1 | -1, casting: boolean) => number;
+  limbSwing?: (
+    turn: number,
+    pose: { up: 1 | -1; casting: boolean; lateral: boolean },
+  ) => number;
+  /** A raised arm: how far its shoulder slides (rig units), and its length. */
+  armReach?: { slide: number; length: number };
+  /** How the arm with an upright prop is held (rig.ts, UPRIGHT_PROP_ARM). */
+  propArm?: { front: number; side: number; swing: number; sideSwing?: number };
   /** The body's own garment pattern, where the old cut no longer fits it. */
   garmentCut?: Record<RedesignView, string>;
   /** How far the art reaches below the standard feet line (ground.ts). */

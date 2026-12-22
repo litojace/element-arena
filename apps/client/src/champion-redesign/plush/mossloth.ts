@@ -15,6 +15,8 @@ import { bodyOf, claws, furOf, glossyNose, headOf } from "./base";
 import { moss } from "./garden";
 import { matte, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Mossloth, polished: the sloth that sits so still a garden grew on it, and
@@ -250,6 +252,8 @@ export const mosslothPolished: Redesign = {
     glow: "#9dd563",
     accent: "#ff9cc2",
   },
+  ...PAWS,
+  pivots: jointsOf({ arm: [118, 128] }),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

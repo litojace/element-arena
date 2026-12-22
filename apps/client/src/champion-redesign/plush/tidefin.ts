@@ -4,6 +4,8 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { matte, metal } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Tidefin, polished: the little sea corsair. Its gills fan up like coral,
@@ -272,6 +274,9 @@ export const tidefinPolished: Redesign = {
     glow: "#ff86b0",
     accent: "#27386f",
   },
+  ...PAWS,
+  propArm: { front: 0.15, side: 0, swing: 0.5, sideSwing: 0.7 },
+  pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

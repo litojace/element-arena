@@ -25,8 +25,8 @@
  * "idle" and "left", "right", "up", "down": stand still, or walk that way,
  * until the next one.
  *
- * REDESIGN=1 films the demo's redesigned champions
- * (apps/client/src/champion-redesign) in place of the game's own.
+ * REDESIGN=polished (direction A) or sketch films the demo's redesigned
+ * champions (apps/client/src/champion-redesign) in place of the game's own.
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -96,7 +96,7 @@ test("ultimate clips", async ({ browser }) => {
         if (reduced) localStorage.setItem("ea-reduce-motion", "on");
       } catch {}
     },
-    [GRAPHICS, REDUCED, process.env.REDESIGN === "1"] as const,
+    [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
   await page.clock.install();
   await openHub(page);

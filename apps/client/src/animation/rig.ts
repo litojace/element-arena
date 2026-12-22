@@ -51,6 +51,7 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { redesignOf } from "../champion-redesign/registry";
+import { reachLimbs, swingLimbs } from "../champion-redesign/rig-limbs";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import {
@@ -1022,7 +1023,7 @@ export class FighterRig {
     // An upright prop stays upright: its arm never swings overhead.
     const prop = this.propHold();
     if (prop !== undefined && (state === "wave" || state === "victory")) {
-      const held = UPRIGHT_PROP_ARM[this.character]!;
+      const held = this.propArm!;
       const swing =
         (this.dir === "left" || this.dir === "right"
           ? held.sideSwing
@@ -1037,20 +1038,16 @@ export class FighterRig {
     // down on the belly) goes outward by as much instead (owner, 28 Nov
     // 2026: props never cut into the body). Side on, the swing is free.
     if (prop !== undefined && attack && (dir === "down" || dir === "up")) {
-      const inner = prop - UPRIGHT_PROP_ARM[this.character]!.swing;
+      const inner = prop - this.propArm!.swing;
       if (armR.rotation < inner)
         armR.rotation = Math.min(
-          prop + UPRIGHT_PROP_ARM[this.character]!.swing,
+          prop + this.propArm!.swing,
           2 * inner - armR.rotation,
         );
     }
-    // Demo: a redesigned champion's fins move as fins, not as arms.
-    const limbSwing = redesignOf(this.character)?.limbSwing;
-    if (limbSwing) {
-      const lateral = dir === "left" || dir === "right";
-      armL.rotation = limbSwing(armL.rotation, 1, attack);
-      armR.rotation = limbSwing(armR.rotation, lateral ? 1 : -1, attack);
-    }
+    // Demo: a redesigned champion's limbs take the pose their own way.
+    const redesign = redesignOf(this.character);
+    if (redesign) swingLimbs(redesign, { armL, armR }, dir, attack);
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {
@@ -1089,6 +1086,13 @@ export class FighterRig {
       );
       image.rotation = old + delta * blend;
     }
+    if (redesign)
+      reachLimbs(
+        redesign,
+        { armL, armR },
+        dir,
+        prop === undefined ? undefined : "armR",
+      );
     // ---- Follow-through springs.
     if (!reduced && dt > 0) {
       if (state !== this.lastState) {
@@ -1487,8 +1491,13 @@ export class FighterRig {
   }
 
   /** The arm angle that keeps an upright prop standing (UPRIGHT_PROP_ARM). */
+  private get propArm() {
+    return (
+      redesignOf(this.character)?.propArm ?? UPRIGHT_PROP_ARM[this.character]
+    );
+  }
   private propHold() {
-    const prop = UPRIGHT_PROP_ARM[this.character];
+    const prop = this.propArm;
     if (!prop) return undefined;
     return this.dir === "left" || this.dir === "right" ? prop.side : prop.front;
   }

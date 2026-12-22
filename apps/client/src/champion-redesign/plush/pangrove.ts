@@ -6,6 +6,8 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, claws, furOf, glossyNose, headFrom, HEADS } from "./base";
 import type { Spine } from "./materials";
 import { blush, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Pangrove, polished: the pangolin whose coat is living leaves. They lie in
@@ -273,6 +275,8 @@ export const pangrovePolished: Redesign = {
     glow: "#ffd05e",
     accent: "#3f9350",
   },
+  ...PAWS,
+  pivots: jointsOf({ tail: [116, 152] }),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

@@ -6,6 +6,8 @@ import { bodyOf, furOf, headOf } from "./base";
 import { moss } from "./garden";
 import { matte } from "./materials";
 import { blush, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Terradon, polished: the sleepy tortoise boy who gardens on his own shell:
@@ -250,6 +252,8 @@ export const terradonPolished: Redesign = {
     glow: "#8ed066",
     accent: "#7e6a55",
   },
+  ...PAWS,
+  pivots: jointsOf({ tail: [122, 159] }),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

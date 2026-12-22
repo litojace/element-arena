@@ -29,6 +29,8 @@ import {
   type Fur,
   type Kit,
 } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -309,6 +311,8 @@ const pyrandaIn = (b: Build): Redesign => ({
     glow: "#ffd257",
     accent: "#fff8ec",
   },
+  ...PAWS,
+  pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),

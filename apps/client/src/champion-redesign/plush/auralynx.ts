@@ -5,6 +5,8 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Auralynx, polished: the little lynx monk, with crystals that are really
@@ -218,6 +220,8 @@ export const auralynxPolished: Redesign = {
     glow: "#c9f4ff",
     accent: "#262d5c",
   },
+  ...PAWS,
+  pivots: jointsOf({ tail: [112, 158] }),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

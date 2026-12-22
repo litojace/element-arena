@@ -325,7 +325,7 @@ const LEFT_WING_AT =
  * How a fin moves: it paddles a little as the body walks, and a cast sweeps
  * it up and back, where an arm would reach forward and cover the heart.
  */
-const finSwing = (turn: number, up: 1 | -1, casting: boolean) =>
+const finSwing: Redesign["limbSwing"] = (turn, { up, casting }) =>
   casting
     ? up * 0.5 * Math.tanh(Math.abs(turn) * 1.4)
     : 0.3 * Math.tanh(turn / 0.3);

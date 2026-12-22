@@ -1,5 +1,5 @@
 // The whole cast at battle size on real courts: a crop of each champion's own
-// frame from a film of the running game (scripts/ult-video with REDESIGN=1,
+// frame from a film of the running game (scripts/ult-video with REDESIGN=sketch,
 // SHOTS=1, SEQUENCE=down,left GAP=.3), the pixels a phone shows.
 //   npx tsx scripts/champion-redesign/cast-courts.ts <out.png> <filmDir> <court=Name,court=Name>
 import { execFileSync } from "node:child_process";

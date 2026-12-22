@@ -1,5 +1,6 @@
 import { mixHex } from "../champion-markings";
 import { definitions, dot, flat, line, oval, path } from "./kit";
+import { jointsOf } from "./plush/joints";
 import type { Layers, Redesign, RedesignContext } from "./registry";
 
 /**
@@ -325,6 +326,19 @@ export const sunbaraRedesign: Redesign = {
     left: "M-19 124Q4 114 23 121Q36 127 41 140L46 156Q36 167 12 166Q-10 167 -27 158Q-31 146 -27 137Q-24 128 -19 124Z",
     up: "M-30 124Q0 114 30 124Q42 133 44 149L45 159Q22 169 0 165Q-22 169 -45 159L-44 149Q-42 133 -30 124Z",
   },
+  // The rig's joints, on the shoulders and hips of this body.
+  pivots: jointsOf({
+    arm: [134, 124],
+    leg: [121, 156],
+    side: {
+      arm: [111, 127],
+      farArm: [83, 127],
+      legs: [
+        [86, 156],
+        [116, 156],
+      ],
+    },
+  }),
   draw(ctx) {
     const { dir, eye, prefix, leftNear } = ctx;
     const k = definitions(prefix),

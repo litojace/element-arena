@@ -14,6 +14,8 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Cindrake, polished: the little magma drake whose hair is a fire. Its
@@ -158,22 +160,8 @@ const TAIL: Spine = [
   [164, 144, 9],
   [167, 131, 5.6],
 ];
-const tail = (k: Kit, t: Tones, back: boolean, lit: boolean) => {
+const tail = (k: Kit, t: Tones, back: boolean) => {
   const [tip] = alongSpine(TAIL, 1, [1, 1]);
-  const spade = lit
-    ? wick(k, t, tip.x, tip.y - 2)
-    : path(
-        `M${tip.x} ${tip.y - 19}Q${tip.x + 13} ${tip.y - 8} ${tip.x + 8} ${tip.y + 2}Q${tip.x} ${tip.y + 7} ${tip.x - 8} ${tip.y + 2}Q${tip.x - 13} ${tip.y - 8} ${tip.x} ${tip.y - 19}Z`,
-        k.linear(
-          "spade",
-          [tip.x - 9, tip.y - 16, tip.x + 9, tip.y + 6],
-          [
-            [0, t.rockLit],
-            [0.7, t.rock],
-            [1, t.ember],
-          ],
-        ),
-      );
   return (
     k.form(
       ribbon(TAIL),
@@ -188,7 +176,7 @@ const tail = (k: Kit, t: Tones, back: boolean, lit: boolean) => {
       ),
       rounded(TAIL, 11, t.p.dark),
       { outline: back ? ribbon(TAIL) : ribbonEdge(TAIL, [0, 0]) },
-    ) + spade
+    ) + wick(k, t, tip.x, tip.y - 2)
   );
 };
 /** A crooked little smile with one fang. */
@@ -248,7 +236,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 
-const cindrakeWith = (tailFlame: boolean): Redesign => ({
+export const cindrakePolished: Redesign = {
   palette: {
     light: "#ffe0b0",
     mid: "#f8693c",
@@ -256,6 +244,8 @@ const cindrakeWith = (tailFlame: boolean): Redesign => ({
     glow: "#ffd24d",
     accent: "#4b2620",
   },
+  ...PAWS,
+  pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
@@ -280,7 +270,7 @@ const cindrakeWith = (tailFlame: boolean): Redesign => ({
             side: bracer(k, t, 88.5, 146, 58),
           },
         }),
-        tail: tail(k, t, back, tailFlame),
+        tail: tail(k, t, back),
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
           ? horn(k, t, shift(-24), "hornFar")
@@ -298,7 +288,4 @@ const cindrakeWith = (tailFlame: boolean): Redesign => ({
       defs: k.take(),
     };
   },
-});
-export const cindrakePolished = cindrakeWith(true);
-/** The same with a rock spade at the tail's end in place of its flame. */
-export const cindrakeUnlitTail = cindrakeWith(false);
+};

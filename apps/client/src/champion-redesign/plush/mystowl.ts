@@ -5,6 +5,7 @@ import { bodyOf, furOf, headOf } from "./base";
 import { feather, talons } from "./feathers";
 import { crystal, star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
+import { jointsOf } from "./joints";
 
 /**
  * Mystowl, polished: the small astral owl. It folds its wings round itself
@@ -226,6 +227,11 @@ export const mystowlPolished: Redesign = {
     glow: "#9ff7ff",
     accent: "#ffd6f0",
   },
+  pivots: jointsOf({
+    tail: [122, 157],
+    side: { tail: [128, 157] },
+    backTail: [100, 157],
+  }),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

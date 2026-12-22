@@ -4,6 +4,8 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf, napeTicks } from "./base";
 import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Astrabun, polished: the moon rabbit with its mochi mallet, and the night
@@ -203,6 +205,13 @@ export const astrabunPolished: Redesign = {
     glow: "#ffe9a3",
     accent: "#8a5cff",
   },
+  ...PAWS,
+  propArm: { front: 0.05, side: -0.1, swing: 0.5 },
+  pivots: jointsOf({
+    tail: [118, 156],
+    side: { tail: [122, 155] },
+    backTail: [100, 156],
+  }),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

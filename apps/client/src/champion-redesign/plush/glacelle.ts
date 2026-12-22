@@ -3,6 +3,8 @@ import { definitions, dot, flat, group, line, mirrored } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { furOf, headOf } from "./base";
 import { blush, lampLight, underHead, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { FLIPPERS } from "./limb-motion";
 
 /**
  * Glacelle, polished: the sea angel with a warm heart. The ice it is made of
@@ -196,6 +198,11 @@ export const glacellePolished: Redesign = {
     glow: "#ff9a6b",
     accent: "#d9f6ff",
   },
+  ...FLIPPERS,
+  pivots: jointsOf({
+    arm: [122, 135],
+    side: { arm: [107, 137], farArm: [109, 125] },
+  }),
   draw(ctx) {
     const { dir, eye, prefix, replaced } = ctx;
     const k = definitions(prefix),

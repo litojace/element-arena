@@ -28,6 +28,8 @@ import {
   type Fur,
   type Kit,
 } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Coilemur, cute first: a silly little lemur, tongue out, whose fat ringed
@@ -323,6 +325,8 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     glow: "#ffd84a",
     accent: "#d67334",
   },
+  ...PAWS,
+  pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),

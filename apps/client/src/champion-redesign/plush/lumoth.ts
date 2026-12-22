@@ -4,6 +4,8 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, collar, furOf, headOf } from "./base";
 import { star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Lumoth, polished: the luna moth in its cloud collar. The eye spots on its
@@ -163,6 +165,8 @@ export const lumothPolished: Redesign = {
     glow: "#ffeb8c",
     accent: "#ffffff",
   },
+  ...PAWS,
+  pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

@@ -14,6 +14,8 @@ import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { bodyOf, furOf, headFrom } from "./base";
 import { rounded, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { FLIPPERS } from "./limb-motion";
 
 /**
  * Shadopus, polished: the midnight octopus bandit. Its mask is a real cloth,
@@ -306,6 +308,13 @@ export const shadopusPolished: Redesign = {
     glow: "#ff74d4",
     accent: "#1a1136",
   },
+  ...FLIPPERS,
+  pivots: jointsOf({
+    arm: [115, 125],
+    leg: [110, 152],
+    tail: [114, 146],
+    side: { arm: [108, 126], farArm: [94, 126] },
+  }),
   draw(ctx) {
     const { dir, prefix, palette } = ctx,
       k = definitions(prefix),

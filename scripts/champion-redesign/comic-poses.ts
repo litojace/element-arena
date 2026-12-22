@@ -27,7 +27,7 @@ const ids = (only?.split(",") ?? Object.keys(REDESIGNS)) as CharacterId[];
 
 await withPage({ width: 844, height: 390 }, async (page) => {
   await page.addInitScript(() => {
-    (window as { __redesign?: boolean }).__redesign = true;
+    (window as { __redesign?: string }).__redesign = "sketch";
   });
   await page.goto(HARNESS, { waitUntil: "load" });
   for (const id of ids) {

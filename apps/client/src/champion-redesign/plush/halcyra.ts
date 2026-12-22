@@ -12,6 +12,8 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { feather, talons } from "./feathers";
 import { blush, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Halcyra, polished: the kingfisher marksman. A shaggy crest, a crystal beak,
@@ -291,6 +293,13 @@ export const halcyraPolished: Redesign = {
     glow: "#a9f1ff",
     accent: "#ff9a4a",
   },
+  ...PAWS,
+  pivots: jointsOf({
+    arm: [120, 125],
+    tail: [120, 157],
+    side: { arm: [106, 126], tail: [124, 157] },
+    backTail: [100, 157],
+  }),
   draw({ dir, eye, prefix, palette, replaced, leftNear }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

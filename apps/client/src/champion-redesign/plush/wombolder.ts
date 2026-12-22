@@ -15,6 +15,8 @@ import { bodyOf, claws, furOf, glossyNose, headOf, napeTicks } from "./base";
 import { moss } from "./garden";
 import { matte, metal, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Wombolder, polished: the stubborn wombat with a boulder on its back. The
@@ -301,6 +303,8 @@ export const wombolderPolished: Redesign = {
     glow: "#96cf62",
     accent: "#939099",
   },
+  ...PAWS,
+  pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
