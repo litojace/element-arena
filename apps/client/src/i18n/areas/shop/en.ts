@@ -1283,7 +1283,8 @@ export const shop = {
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",
   "shop.founder.failed": "Couldn't reach the store. Try again in a moment.",
-  "shop.founder.noPrice": "Price unavailable",
+  "shop.founder.already":
+    "Already bought the Founder pack? Bring it back here.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "Welcome, Founder!",
   "shop.founder.thanks":

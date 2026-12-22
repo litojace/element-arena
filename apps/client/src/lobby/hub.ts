@@ -155,7 +155,7 @@ import type { HubDeps as Deps } from "../main";
 let audio!: Deps["audio"],
   socket!: Deps["socket"],
   appOutdated!: Deps["appOutdated"],
-  iphoneBeta!: Deps["iphoneBeta"],
+  iphoneAppOffer!: Deps["iphoneAppOffer"],
   chat!: Deps["chat"],
   chatMode!: Deps["chatMode"],
   battleChat!: Deps["battleChat"],
@@ -189,7 +189,7 @@ export function bindHub(deps: Deps) {
     audio,
     socket,
     appOutdated,
-    iphoneBeta,
+    iphoneAppOffer,
     chat,
     chatMode,
     battleChat,
@@ -734,7 +734,7 @@ function syncHubScenes(hub: boolean) {
   document.body.classList.toggle("hub-active", hub);
   if (!hub) return;
   appOutdated.sync();
-  iphoneBeta.sync();
+  iphoneAppOffer.sync();
   // Against the markup last written, not innerHTML: the browser writes the
   // den icon's SVG back differently (<path/> as <path></path>), so the
   // switch was redrawn on every sync and a tap between its pointerdown and

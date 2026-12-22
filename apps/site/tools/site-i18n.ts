@@ -160,6 +160,29 @@ export function headingPreloads(lang: SiteLocale): string {
     .join("\n    ");
 }
 
+/** Apple's App Store badge on the English page: its file and its size. */
+const ENGLISH_BADGE =
+  /src="badges\/app-store-en\.svg"([^>]*?)\swidth="\d+"\s+height="\d+"/;
+
+/** The page with `lang`'s own badge. Apple draws each at its own width. */
+function withStoreBadge(html: string, lang: SiteLocale): string {
+  if (!ENGLISH_BADGE.test(html))
+    throw new Error(
+      "site-i18n: index.html no longer shows badges/app-store-en.svg with its width and height; update ENGLISH_BADGE",
+    );
+  const file = `badges/app-store-${lang}.svg`;
+  const size = read(file).match(
+    /<svg[^>]*\swidth="([\d.]+)" height="([\d.]+)"/,
+  );
+  if (!size) throw new Error(`site-i18n: ${file} has no width and height`);
+  const [width, height] = size.slice(1).map((n) => Math.round(Number(n)));
+  return html.replace(
+    ENGLISH_BADGE,
+    (_all, between) =>
+      `src="${file}"${between} width="${width}" height="${height}"`,
+  );
+}
+
 export function translatePage(
   lang: SiteLocale,
   html = read("index.html"),
@@ -187,6 +210,7 @@ export function translatePage(
       "site-i18n: index.html no longer preloads Anton's Latin half; update ENGLISH_PRELOAD",
     );
   out = out.replace(ENGLISH_PRELOAD, headingPreloads(lang));
+  out = withStoreBadge(out, lang);
   // Addresses one folder down; this page's own address and language.
   out = out
     .replace(

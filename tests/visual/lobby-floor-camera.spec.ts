@@ -199,10 +199,14 @@ for (const size of SIZES)
     }
   });
 
-test("in every den a party of four stands clear of the props", async ({
-  browser,
-}, info) => {
-  for (const den of DENS) {
+// One test per den: each opens the whole Lobby in its own context, and the
+// eight together took 60 to 84 s of the suite's 90 s on CI, by the runner
+// (main's full runs, 19 to 22 Dec), then ran out on a slower one (run
+// 51033624957, 22 Dec).
+for (const den of DENS)
+  test(`in the ${den} den a party of four stands clear of the props`, async ({
+    browser,
+  }, info) => {
     const { context, page, errors } = await open(browser, SIZES[2], den);
     try {
       await party(page, 4, den);
@@ -228,8 +232,7 @@ test("in every den a party of four stands clear of the props", async ({
     } finally {
       await context.close();
     }
-  }
-});
+  });
 
 test("the camera dollies with the party, and Reduce motion snaps", async ({
   browser,
