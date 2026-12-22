@@ -16,6 +16,7 @@ import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
 import {
   REDESIGN_BOX,
+  raisedArmsOf,
   redesignOf,
   redesignPivot,
 } from "../champion-redesign/registry";
@@ -68,6 +69,13 @@ export function moodKey(id: CharacterId, dir: Facing, mood: Mood, suffix = "") {
     ? rigKey(id, dir, "eyes", suffix)
     : `${rigKey(id, dir, "eyes")}-${mood}${suffix}`;
 }
+/** The texture of a redesigned champion's arm drawn to be raised. */
+export const raisedKey = (
+  id: CharacterId,
+  dir: Facing,
+  arm: "armL" | "armR",
+  suffix = "",
+) => `${rigKey(id, dir, arm)}-raised${suffix}`;
 /** Each part's joint in the front view (art units, before proportions). */
 const definitions: Record<Part, { pivot: number[] }> = {
   tail: { pivot: [130, 137] },
@@ -457,7 +465,37 @@ function makeRigAssets(
       .flatMap((dir) =>
         MOODS.map((mood) => asset(id, dir, "eyes", mood, look)),
       ),
+    ...raisedArmAssets(id, look, directions),
   ];
+}
+/**
+ * Demo: a redesigned champion's arms as they look raised. Costumes are cut for
+ * the resting arm, so a skin keeps that one until its sleeves are fitted.
+ */
+function raisedArmAssets(
+  id: CharacterId,
+  look: SkinLook | null,
+  directions: readonly Facing[],
+): RigAsset[] {
+  const arms = raisedArmsOf(id);
+  if (look || !arms.length) return [];
+  return directions.flatMap((dir) => {
+    const render = creatureSvgRenderer(
+      id,
+      dir,
+      "normal",
+      null,
+      false,
+      "raised",
+    );
+    return arms.map((arm) => {
+      const drawn = asset(id, dir, arm, "normal", null, render);
+      const key = raisedKey(id, dir, arm);
+      artWidths.set(key, drawn.width);
+      artOrigins.set(key, [drawn.originX, drawn.originY]);
+      return { ...drawn, key };
+    });
+  });
 }
 /** A point of the creature art (200×190 canvas) in rig pixels from its root. */
 export function rigPoint(part: Part, x: number, y: number) {

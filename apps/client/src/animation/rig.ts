@@ -35,6 +35,7 @@ import { loadRigTextures, textureResolution } from "./rig-textures";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
+  raisedKey,
   parts,
   partsFor,
   rigAnchorsFor,
@@ -54,6 +55,7 @@ import { redesignOf } from "../champion-redesign/registry";
 import {
   floorTail,
   reachLimbs,
+  type RaisedArms,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
 import { hexToNumber, wornArt } from "../skins/skin-art";
@@ -292,6 +294,7 @@ export class FighterRig {
   /** The given layers by key, and the suffix of their look. */
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
+  private raised: RaisedArms = { armL: false, armR: false };
   /**
    * `assets` may be a Shop skin's set (its keys end in the skin's suffix):
    * the rig then starts in it, and the battle needn't load the champion's
@@ -343,6 +346,21 @@ export class FighterRig {
     const rest = rigAnchorsFor(this.character, dir).headY;
     const point = rest + rigPoint("head", ax, ay).y - asset.y;
     return y + (point - this.restLift) * this.baseY;
+  }
+  /** Demo: give each arm of a redesigned champion the drawing for its angle. */
+  private showArms(dir: Facing, raised: RaisedArms) {
+    this.raised = raised;
+    for (const arm of ["armL", "armR"] as const) {
+      const image = this.images.get(arm)!;
+      const up = raisedKey(this.character, dir, arm, this.suffix);
+      const key =
+        raised[arm] && this.scene.textures.exists(up)
+          ? up
+          : rigKey(this.character, dir, arm, this.suffix);
+      if (image.texture.key === key) continue;
+      const [ox, oy] = artOrigins.get(key) ?? [image.originX, image.originY];
+      image.setTexture(key).setOrigin(ox, oy);
+    }
   }
   private layer(dir: Facing, part: Part) {
     return this.layers.get(
@@ -1091,11 +1109,15 @@ export class FighterRig {
       image.rotation = old + delta * blend;
     }
     if (redesign)
-      reachLimbs(
-        redesign,
-        { armL, armR },
+      this.showArms(
         dir,
-        prop === undefined ? undefined : "armR",
+        reachLimbs(
+          redesign,
+          { armL, armR },
+          dir,
+          this.raised,
+          prop === undefined ? undefined : "armR",
+        ),
       );
     // ---- Follow-through springs.
     if (!reduced && dt > 0) {

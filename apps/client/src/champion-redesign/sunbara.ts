@@ -1,6 +1,7 @@
 import { mixHex } from "../champion-markings";
 import { definitions, dot, flat, line, oval, path } from "./kit";
 import { jointsOf } from "./plush/joints";
+import { raisedArms } from "./plush/raised-arm";
 import type { Layers, Redesign, RedesignContext } from "./registry";
 
 /**
@@ -327,6 +328,7 @@ export const sunbaraRedesign: Redesign = {
     up: "M-30 124Q0 114 30 124Q42 133 44 149L45 159Q22 169 0 165Q-22 169 -45 159L-44 149Q-42 133 -30 124Z",
   },
   armReach: { slide: 5, length: 1.35 },
+  raisedArms: true,
   // The rig's joints, on the shoulders and hips of this body.
   pivots: jointsOf({
     arm: [134, 124],
@@ -445,6 +447,16 @@ export const sunbaraRedesign: Redesign = {
               .join(""),
       };
     }
+    if (ctx.arms === "raised")
+      Object.assign(
+        layers,
+        raisedArms(k, dir, {
+          fur: { lit: t.p.mid, coat: t.p.mid, mid: t.coat, ink: t.p.dark },
+          pad: t.snout,
+          shoulder: { front: [134, 124], side: [109, 127] },
+          size: 1.12,
+        }),
+      );
     return { layers, defs: k.take() };
   },
 };

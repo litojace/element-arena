@@ -2,12 +2,12 @@ import type { Redesign } from "../registry";
 
 type Motion = Pick<Redesign, "limbSwing" | "armReach" | "tailDrop">;
 
-/** The plush tails are fat and start near the floor. */
-const LOW_TAIL = 0.2;
+/** The plush tails are fat and lie on the floor: they swing up from it. */
+const LOW_TAIL = 0.07;
 /** Paws: they cross the belly less than long arms did, and raise to the side. */
-const RAISE = 1.1;
+const RAISE = 1.5;
 /** In profile a raised paw reaches forward; higher, the head would hide it. */
-const FORWARD = 1.1;
+const FORWARD = 0.85;
 export const PAWS: Motion = {
   limbSwing(turn, { up, lateral }) {
     if (lateral) return FORWARD * Math.tanh(turn / FORWARD);

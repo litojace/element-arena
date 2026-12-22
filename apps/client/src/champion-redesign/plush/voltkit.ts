@@ -18,6 +18,7 @@ import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Voltkit, polished: the storm glider with its goggles up, wings lit by
@@ -307,8 +308,9 @@ export const voltkitPolished: Redesign = {
     accent: "#27a5c9",
   },
   ...PAWS,
+  raisedArms: true,
   pivots: jointsOf({ tail: [106, 157] }),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up";
@@ -320,6 +322,8 @@ export const voltkitPolished: Redesign = {
           belly: t.cream,
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, { fur: t.fur, pad: t.cream })),
         tail: tail(k, t, back),
         wings: dir === "left" ? wings : wings + mirrored(wings),
         scarf: kerchief(k, t, dir),

@@ -37,32 +37,51 @@ export function swingLimbs(
 const REACH_FROM = 0.4,
   REACH_FULL = 1.5;
 /**
+ * Where the drawing of a raised arm takes over, and where it gives way again
+ * (radians): apart, so an arm that hovers there doesn't flicker.
+ */
+const RAISED_AT = 0.62,
+  LOWERED_AT = 0.46;
+/** Its length as it takes over: the paw is where the resting arm's was. */
+const RAISED_FROM = 0.84;
+/** Which arms show the drawing made for being raised. */
+export type RaisedArms = Record<"armL" | "armR", boolean>;
+
+/**
  * A short arm that is raised reaches out past the big head: its shoulder
  * slides toward the body's edge and it grows to its full length. At rest it
- * is as it was drawn. `still` is an arm that holds something.
+ * is as it was drawn. `still` is an arm that holds something. Answers which
+ * arms are now raised.
  */
 export function reachLimbs(
-  { armReach }: Redesign,
-  { armL, armR }: Arms,
+  { armReach, raisedArms }: Redesign,
+  arms: Arms,
   dir: Facing,
+  was: RaisedArms,
   still?: "armR",
-) {
-  if (!armReach) return;
+): RaisedArms {
+  const now: RaisedArms = { armL: false, armR: false };
+  if (!armReach) return now;
   const lateral = isLateral(dir);
-  for (const [limb, out] of [
-    [armL, -1],
-    [armR, 1],
+  for (const [name, out] of [
+    ["armL", -1],
+    ["armR", 1],
   ] as const) {
-    if (still && limb === armR) continue;
-    const raised = lateral ? Math.abs(limb.rotation) : -out * limb.rotation;
+    if (still === name) continue;
+    const limb = arms[name];
+    const turn = lateral ? Math.abs(limb.rotation) : -out * limb.rotation;
     const k = Math.min(
       1,
-      Math.max(0, (raised - REACH_FROM) / (REACH_FULL - REACH_FROM)),
+      Math.max(0, (turn - REACH_FROM) / (REACH_FULL - REACH_FROM)),
     );
     const eased = k * k * (3 - 2 * k);
+    now[name] = !!raisedArms && turn > (was[name] ? LOWERED_AT : RAISED_AT);
     if (!lateral) limb.x += out * armReach.slide * eased;
-    limb.scaleY *= 1 + (armReach.length - 1) * eased;
+    limb.scaleY *= now[name]
+      ? RAISED_FROM + (1 - RAISED_FROM) * eased
+      : 1 + (armReach.length - 1) * eased;
   }
+  return now;
 }
 
 /** A low tail swings down only as far as the floor, easing toward it. */

@@ -29,7 +29,7 @@ import { goldmendHead } from "./skins/goldmend-heads";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
 import { HEAD, SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
-import { redesignOf } from "./champion-redesign/registry";
+import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { redesignedLayers } from "./champion-redesign/draw";
 import { usedDefs } from "./champion-redesign/used-defs";
 /**
@@ -279,6 +279,7 @@ export function creatureLayers(
   mood: Mood = "normal",
   worn?: SkinLook | null,
   flat: Flat = false,
+  arms: ArmPose = "rest",
 ) {
   const look = lookFor(id, worn);
   const art = look ? SKIN_ART[look.skin] : undefined;
@@ -1263,6 +1264,7 @@ export function creatureLayers(
     solid: !!art?.solid,
     skin: look?.skin ?? null,
     replaced: art?.replaces ?? [],
+    arms,
   });
   if (redesigned) {
     Object.assign(layers, redesigned.layers);
@@ -1424,8 +1426,16 @@ export function creatureSvgRenderer(
   mood: Mood = "normal",
   look?: SkinLook | null,
   flat: Flat = false,
+  arms: ArmPose = "rest",
 ) {
-  const { defs, layers: drawn } = creatureLayers(id, dir, mood, look, flat);
+  const { defs, layers: drawn } = creatureLayers(
+    id,
+    dir,
+    mood,
+    look,
+    flat,
+    arms,
+  );
   const redesigned = redesignOf(id) !== undefined;
   // Lines at the weight the game draws them (art-outline.ts).
   const layers = Object.fromEntries(

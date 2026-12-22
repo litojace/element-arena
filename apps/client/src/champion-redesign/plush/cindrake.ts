@@ -17,6 +17,7 @@ import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { RAISED_WRIST, raisedArms } from "./raised-arm";
 
 /**
  * Cindrake, polished: the little magma drake whose hair is a fire. Its
@@ -246,8 +247,9 @@ export const cindrakePolished: Redesign = {
     accent: "#4b2620",
   },
   ...PAWS,
+  raisedArms: true,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
@@ -271,6 +273,12 @@ export const cindrakePolished: Redesign = {
             side: bracer(k, t, 88.5, 146, 58),
           },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.belly,
+            worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
+          })),
         tail: tail(k, t, back),
         wings: side ? wings : wings + mirrored(wings),
         earFar: side

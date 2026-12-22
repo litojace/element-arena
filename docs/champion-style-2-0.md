@@ -88,12 +88,21 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
 - **A big head hides a short arm.** Raised beside the head, a paw disappears behind
   it. It slides toward the body's edge and grows as it rises (`armReach`: 4 units
   and 1.55 for paws, 1.1 for a sloth's long arms), and at rest is as drawn.
-- **Paws cross the belly half as far** as long arms did, and rise to about 63° at
+- **A raised arm has its own drawing.** Arms that rest folded on the belly go limp
+  when they turn outward: the paw hangs and a cheer reads as a shrug. Draw the arm
+  a second time, straight, the paw open with its toes spread, the palm pads toward
+  the viewer from the front only (`plush/raised-arm.ts`, `raisedArms`). What is worn on
+  the arm goes on both drawings, and a paw always shows past a cuff or coil. The
+  rig changes over at 36° going up and 26° coming down (`reachLimbs`), when both
+  drawings have the paw in the same place, so nothing pops. Arms that are long and
+  straight at rest (Mossloth, wings) need no second drawing.
+- **Paws cross the belly half as far** as long arms did, and rise to about 86° at
   full strength, softly after that (`PAWS` in `plush/limb-motion.ts`). In profile
-  a raised paw reaches forward, never up behind the head.
+  a raised paw reaches forward, level, never up behind the chin.
 - **Fins and tentacles only beat** (`FLIPPERS`): they already reach out at rest.
-- **A fat, low tail sinks into the floor** when it swings down. Give it a limit
-  (`tailDrop`), and keep it clear of the body when it swings up.
+- **Feet and tail share one floor.** The curve of a fat tail lies on the line the
+  feet stand on (y 174 to 176 in drawing units), never under it. It swings up
+  from there and hardly down (`tailDrop` 0.07), clear of the body.
 - **A held thing stays upright and in sight** (`propArm`): it never crosses the
   body from the front, and in profile it turns only as far as it still shows
   (`sideRange`): not up behind the head, not flat across the hip.

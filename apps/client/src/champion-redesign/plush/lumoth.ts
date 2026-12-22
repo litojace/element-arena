@@ -6,6 +6,7 @@ import { star, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Lumoth, polished: the luna moth in its cloud collar. The eye spots on its
@@ -183,8 +184,9 @@ export const lumothPolished: Redesign = {
     accent: "#ffffff",
   },
   ...PAWS,
+  raisedArms: true,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -213,6 +215,8 @@ export const lumothPolished: Redesign = {
             ),
           },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, { fur: t.fur, pad: t.belly })),
         tail: "",
         wings: side
           ? group(lower(k, t, "n"), "translate(-5 1) rotate(-3 112 130)") +

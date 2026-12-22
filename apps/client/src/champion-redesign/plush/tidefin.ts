@@ -6,6 +6,7 @@ import { matte, metal } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Tidefin, polished: the little sea corsair. Its gills fan up like coral,
@@ -284,9 +285,10 @@ export const tidefinPolished: Redesign = {
     accent: "#27386f",
   },
   ...PAWS,
+  raisedArms: true,
   propArm: { front: 0.15, side: 0, swing: 0.5, sideRange: [0.4, 0.12] },
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -315,6 +317,8 @@ export const tidefinPolished: Redesign = {
               .join(""),
           },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, { fur: t.fur, pad: t.belly })),
         tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
         scarf: sash(k, t, dir),
         earFar: side ? topGill(k, t, 128, "n") : pair(topGill),

@@ -3,12 +3,13 @@
 // ultimate, victory.
 //   npx tsx scripts/champion-redesign/motion-clip.ts <outDir> <champion>...
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { FilmLook, FilmStep } from "../../tests/visual/harness/rig-film";
-import { withHarness, withRigPage } from "./harness";
+import { FPS, filmRig } from "./film-rig";
+import { withHarness } from "./harness";
 import { saveSheet } from "./sheet";
 
 const [, , out, ...ids] = process.argv as [
@@ -17,7 +18,6 @@ const [, , out, ...ids] = process.argv as [
   string,
   ...CharacterId[],
 ];
-const FPS = 30;
 /** As long as in a match (input/controls.ts, castDuration). */
 const CAST_MS = { basic: 220, ultimate: 650 };
 const STEPS: (FilmStep & { label: string })[] = [
@@ -29,9 +29,6 @@ const STEPS: (FilmStep & { label: string })[] = [
   { label: "Ultimate", move: "skill3", seconds: 1.6, castMs: CAST_MS.ultimate },
   { label: "Victory", move: "victory", seconds: 3.2 },
 ];
-const FRAMES = Math.round(
-  STEPS.reduce((sum, { seconds }) => sum + seconds, 0) * FPS,
-);
 const LOOK: FilmLook = {
   cell: { width: 400, height: 460 },
   scale: 3.9,
@@ -44,34 +41,6 @@ const CASTS = [
   { name: "New", cast: "polished" },
 ] as const;
 
-/** Films one version of the champion into numbered PNGs. */
-const film = (
-  dir: string,
-  index: number,
-  cast: (typeof CASTS)[number]["cast"],
-  id: CharacterId,
-) =>
-  withRigPage(cast, async (page) => {
-    await page.evaluate(
-      async ([id, steps, look]) => {
-        const m = await import("/rig-film.ts" as string);
-        const film = m.rigFilm(id, ["down", "left", "up"], steps, look);
-        (window as any).__film = film;
-        await film.loaded;
-      },
-      [id, STEPS, LOOK] as const,
-    );
-    for (let f = 0; f < FRAMES; f++) {
-      const url = await page.evaluate(
-        (fps) => (window as any).__film.next(fps) as string,
-        FPS,
-      );
-      writeFileSync(
-        join(dir, `${index}-${String(f).padStart(4, "0")}.png`),
-        Buffer.from(url.slice(url.indexOf(",") + 1), "base64"),
-      );
-    }
-  });
 /** The strip of words above each version: whose it is, and what it does. */
 const label = (file: string, id: CharacterId, version: string, move: string) =>
   saveSheet(
@@ -83,7 +52,18 @@ const label = (file: string, id: CharacterId, version: string, move: string) =>
 await withHarness(async () => {
   for (const id of ids) {
     const dir = mkdtempSync(join(tmpdir(), "motion-clip-"));
-    await Promise.all(CASTS.map(({ cast }, i) => film(dir, i, cast, id)));
+    await Promise.all(
+      CASTS.map(({ cast }, i) =>
+        filmRig(
+          join(dir, `${i}`),
+          cast,
+          id,
+          ["down", "left", "up"],
+          STEPS,
+          LOOK,
+        ),
+      ),
+    );
     const labels = CASTS.flatMap(({ name }, c) =>
       STEPS.map(({ label: move }, i) => ({
         file: join(dir, `label-${c}-${i}.png`),

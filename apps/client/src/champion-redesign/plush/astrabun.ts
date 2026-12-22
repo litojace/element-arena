@@ -6,6 +6,7 @@ import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Astrabun, polished: the moon rabbit with its mochi mallet, and the night
@@ -211,13 +212,14 @@ export const astrabunPolished: Redesign = {
     accent: "#8a5cff",
   },
   ...PAWS,
+  raisedArms: true,
   propArm: { front: 0.05, side: -0.1, swing: 0.5, sideRange: [0.8, 0.16] },
   pivots: jointsOf({
     tail: [118, 156],
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left";
@@ -235,6 +237,8 @@ export const astrabunPolished: Redesign = {
           held,
           marks: { up: stars(t) },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, { fur: t.fur, pad: t.white })),
         tail: cotton(
           k,
           t,

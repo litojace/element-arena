@@ -8,6 +8,7 @@ import { matte } from "./materials";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Terradon, polished: the sleepy tortoise boy who gardens on his own shell:
@@ -253,8 +254,9 @@ export const terradonPolished: Redesign = {
     accent: "#7e6a55",
   },
   ...PAWS,
+  raisedArms: true,
   pivots: jointsOf({ tail: [122, 159] }),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -279,6 +281,12 @@ export const terradonPolished: Redesign = {
             side: pauldron(k, t, 103, 125, "stone"),
           },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.belly,
+            worn: back ? "" : pauldron(k, t, 0, 0, "stone"),
+          })),
         tail: back
           ? ""
           : path(

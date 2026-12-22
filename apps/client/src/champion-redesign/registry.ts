@@ -10,6 +10,8 @@ import type { Palette } from "../creature-palette";
  * harness (tests/visual/harness/redesign.ts) switch a design on with `useRedesign`.
  */
 export type RedesignView = "down" | "left" | "up";
+/** Arms are drawn as they rest, or straight with the paw open to be raised. */
+export type ArmPose = "rest" | "raised";
 
 /** What a design is given to draw one view with. */
 export interface RedesignContext {
@@ -29,6 +31,7 @@ export interface RedesignContext {
   replaced: readonly CreaturePart[];
   /** False only in a right view, which shows the champion's right side. */
   leftNear: boolean;
+  arms: ArmPose;
 }
 export type Layers = Partial<Record<CreaturePart, string>>;
 export interface Redesign {
@@ -48,6 +51,11 @@ export interface Redesign {
   ) => number;
   /** A raised arm: how far its shoulder slides (rig units), and its length. */
   armReach?: { slide: number; length: number };
+  /**
+   * The design draws its arms a second time for when they are raised
+   * (RedesignContext.arms); the rig changes over by the arm's angle.
+   */
+  raisedArms?: true;
   /**
    * The most a tail turns down toward the floor (radians), for a fat tail that
    * lies low and would sink into it.
@@ -79,6 +87,12 @@ export function useRedesign(id: CharacterId, design: Redesign | null) {
   else active.delete(id);
 }
 export const redesignOf = (id: CharacterId) => active.get(id);
+/** The arms a champion has a raised drawing of: one that holds something stays. */
+export function raisedArmsOf(id: CharacterId): ("armL" | "armR")[] {
+  const design = redesignOf(id);
+  if (!design?.raisedArms) return [];
+  return design.propArm ? ["armL"] : ["armL", "armR"];
+}
 
 /**
  * Every part of a redesigned champion is cropped to the whole canvas. A

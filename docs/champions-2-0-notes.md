@@ -8,6 +8,8 @@ Where the work stands, for whoever picks it up. Rules:
   Cindrake keeps its tail flame, Coilemur is silver, Sunbara and Pyranda are locked.
   The first 18 sketches are shelved.
 - **Done:** joints and moves for all 18 (`motion-strips-1.png` to `-4.png`, two clips);
+  a second drawing of the arm for when it is raised, for the 12 who fold their paws
+  (`raised-arms.mp4`; skins keep the resting arm until their sleeves are fitted);
   the lead's notes on the drawings (`notes-before-after.png`).
 - **Next, in order:** a real court at phone size (a duel and a 2v2, pale and dark
   court) with the frame cost against today's; then the skins: Astrabun's mallet
@@ -28,27 +30,29 @@ Where the work stands, for whoever picks it up. Rules:
 
 ## Direction A
 
-Width in game units, from the front (limit 48). Area limit 144,851. "Skins" is a
+Width in game units, from the front (limit 48). Area limit 144,851, the most a champion
+takes today; the raised arms are counted, and put Cindrake, Lumoth and Auralynx 1.7 to
+3.7% over it. On adoption a left arm can be the right one flipped, which halves that. "Skins" is a
 first look at all 28 on a small sheet (`all-skins.ts`), not a measured count.
 
 | Champion  | Width | Area, today → A   | SVG KB, today → A | Skins to refit | What goes wrong                                                                                          |
 | --------- | ----- | ----------------- | ----------------- | -------------- | -------------------------------------------------------------------------------------------------------- |
-| Pyranda   | 47    | 111,321 → 121,330 | 80 → 60           | none found yet | Skins put their own mark in place of the worry drop, as today                                            |
-| Coilemur  | 47    | 118,612 → 119,771 | 83 → 71           | about 1        | Goldmend's ear ornament lands on the eye                                                                 |
-| Voltkit   | 47    | 126,082 → 137,106 | 83 → 80           | about 1        | Goldmend's gilded wings are lost                                                                         |
-| Cindrake  | 45    | 131,845 → 141,060 | 85 → 80           | about 2        | The two Mythicals' horns, wings and tail                                                                 |
-| Tidefin   | 48    | 132,794 → 138,894 | 82 → 84           | about 1        | Goldmend's gilded gills are lost                                                                         |
-| Terradon  | 35    | 93,755 → 95,920   | 89 → 63           | about 2        | Goldmend's shell wheel; Bonsai's tree over the sprout's flower                                           |
-| Astrabun  | 41    | 104,071 → 108,577 | 86 → 58           | about 6        | One fix: the emblem on the mallet sits higher than the new mallet                                        |
-| Auralynx  | 44    | 142,590 → 143,972 | 90 → 86           | about 1        | Goldmend's gilded stars are lost from the ring                                                           |
-| Lumoth    | 48    | 144,851 → 142,976 | 89 → 85           | about 2        | Goldmend's gilded wings are lost; the fuller fluff covers the front of the Abyssal helmet                |
+| Pyranda   | 47    | 111,321 → 126,008 | 80 → 69           | none found yet | Skins put their own mark in place of the worry drop, as today                                            |
+| Coilemur  | 47    | 118,612 → 125,643 | 83 → 86           | about 1        | Goldmend's ear ornament lands on the eye                                                                 |
+| Voltkit   | 47    | 126,082 → 143,322 | 83 → 89           | about 1        | Goldmend's gilded wings are lost                                                                         |
+| Cindrake  | 45    | 131,845 → 147,276 | 85 → 93           | about 2        | The two Mythicals' horns, wings and tail                                                                 |
+| Tidefin   | 48    | 132,794 → 140,814 | 82 → 88           | about 1        | Goldmend's gilded gills are lost                                                                         |
+| Terradon  | 35    | 93,755 → 102,398  | 89 → 75           | about 2        | Goldmend's shell wheel; Bonsai's tree over the sprout's flower                                           |
+| Astrabun  | 41    | 104,071 → 110,497 | 86 → 61           | about 6        | One fix: the emblem on the mallet sits higher than the new mallet                                        |
+| Auralynx  | 44    | 142,590 → 150,188 | 90 → 98           | about 1        | Goldmend's gilded stars are lost from the ring                                                           |
+| Lumoth    | 48    | 144,851 → 149,192 | 89 → 93           | about 2        | Goldmend's gilded wings are lost; the fuller fluff covers the front of the Abyssal helmet                |
 | Mystowl   | 47    | 109,441 → 105,996 | 110 → 59          | about 3        | Goldmend's cloak is lost; the crescent shows under the Scholar's and the Witch's hats                    |
 | Duskveil  | 45    | 107,513 → 115,176 | 72 → 49           | about 3        | The moon on the back of the hood meets a hat, a cord and an umbrella                                     |
 | Glacelle  | 42    | 106,796 → 125,658 | 128 → 60          | about 2        | The snow cap sits over Nova Vanguard's tiara; Goldmend's feather fins                                    |
 | Halcyra   | 35    | 93,908 → 108,209  | 85 → 52           | about 1        | Goldmend's gilded crest and back wings are lost                                                          |
-| Wombolder | 40    | 103,954 → 105,238 | 89 → 73           | about 3        | A number and a strap cross the fossil (Stars & Stripes, Starlight Idol); Goldmend's gilded stone is lost |
+| Wombolder | 40    | 103,954 → 112,606 | 89 → 84           | about 3        | A number and a strap cross the fossil (Stars & Stripes, Starlight Idol); Goldmend's gilded stone is lost |
 | Shadopus  | 45    | 91,515 → 102,923  | 83 → 119          | about 2        | Goldmend's rings on the arms are lost; Masquerade wears its mask over the cloth one, as today            |
-| Pangrove  | 43    | 105,650 → 112,404 | 108 → 117         | about 2        | Goldmend's gilded scales and flowers; the Stars & Stripes vest is hidden by the arms                     |
+| Pangrove  | 43    | 105,650 → 119,772 | 108 → 128         | about 2        | Goldmend's gilded scales and flowers; the Stars & Stripes vest is hidden by the arms                     |
 | Mossloth  | 41    | 92,470 → 97,638   | 101 → 72          | about 3        | The acorn cap and the bonsai meet the new crown; Goldmend's flowers                                      |
 
 Sunbara keeps its sketch (41 wide, area 121,415, about 10 skins). In all about 45 of
@@ -149,7 +153,9 @@ What the story needs of each body, and the panels to look at again:
 ## Tools
 
 - `motion-strips.ts` films every move from the rig, today above and new below;
-  `motion-clip.ts` makes a labeled clip. `before-after.ts` sets a round of notes beside
+  `motion-clip.ts` makes a labeled clip, `cast-clip.ts` one of many champions at once.
+  `court/` films a scripted duel and 2v2 on two courts, today and new (`sheet.ts`), and
+  measures their frames. `before-after.ts` sets a round of notes beside
   an older checkout of the branch.
 - `compare-sheet.ts` sets a group's new drawings under today's; `candidates.ts` lists every drawing
   that `width.ts` and `cost.ts` measure.

@@ -21,11 +21,6 @@ export interface Figure {
   body: { front: string; side: string };
   arm: { front: string; side: string };
   foot: { out: number; half: number };
-  /** Where a cuff goes round the wrist: the viewer's right, and in profile. */
-  wrist: {
-    front: readonly [number, number];
-    side: readonly [number, number];
-  };
 }
 /** Today's build, a little softer. */
 export const TODAY_FIGURE: Figure = {
@@ -40,7 +35,6 @@ export const TODAY_FIGURE: Figure = {
     side: "M106 122Q98 121 94 129Q89 137 80 141Q73 145 77 151Q82 156 93 152Q106 147 110 135Q112 125 106 122",
   },
   foot: { out: 17, half: 15 },
-  wrist: { front: [119, 147], side: [88.5, 146] },
 };
 /** Fur on a ball at (x, y): the light sits up and to the left on it. */
 export const ball = (

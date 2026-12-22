@@ -7,6 +7,7 @@ import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Auralynx, polished: the little lynx monk, with crystals that are really
@@ -221,8 +222,9 @@ export const auralynxPolished: Redesign = {
     accent: "#262d5c",
   },
   ...PAWS,
+  raisedArms: true,
   pivots: jointsOf({ tail: [112, 158] }),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -251,6 +253,12 @@ export const auralynxPolished: Redesign = {
               crystal([100, 146], [9, 15], t.gem),
           },
         }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.white,
+            worn: gauntlet(t, [0, 13], 0),
+          })),
         tail: tail(k, t),
         wings: ring(t),
         scarf: mane(k, t, dir),

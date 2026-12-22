@@ -30,6 +30,7 @@ import {
 } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { RAISED_WRIST, raisedArms } from "./raised-arm";
 
 /**
  * Coilemur, cute first: a silly little lemur, tongue out, whose fat ringed
@@ -341,6 +342,12 @@ const cuff = (t: Tones, x: number, y: number, half: number, angle: number) => {
   }</g>`;
 };
 
+/** Up the forearm, so a paw shows past it: middle, half width, angle. */
+const COIL = {
+  front: [126, 145, 7.4, -52],
+  side: [98, 141, 7.6, 40],
+} as const;
+
 const coilemurIn = (b: Build, top: number): Redesign => ({
   palette: {
     light: "#fff7e9",
@@ -350,6 +357,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     accent: "#d67334",
   },
   ...PAWS,
+  raisedArms: true,
   pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
@@ -385,8 +393,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           ball(k, "body", fur, [100, 152, 36]),
           dot(80, 148, 16, 22, t.cream, 0.95) + underHead(k, fur.deep),
         ),
-        armR:
-          limb("arm", figure.arm.side) + cuff(t, ...figure.wrist.side, 7, 58),
+        armR: limb("arm", figure.arm.side) + cuff(t, ...COIL.side),
         earFar:
           ear(k, t, b, "earFar", shift(b.ear.far)) +
           ear(k, t, b, "earNear", shift(b.ear.near)),
@@ -400,10 +407,10 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         limb(`arm${out}`, sided(out)(figure.arm.front)) +
         cuff(
           t,
-          100 + out * (figure.wrist.front[0] - 100),
-          figure.wrist.front[1],
-          6.4,
-          out * -82,
+          100 + out * (COIL.front[0] - 100),
+          COIL.front[1],
+          COIL.front[2],
+          out * COIL.front[3],
         );
       layers = {
         tail: magnet(k, t, b.tail.front, b.tail.turns, back),
@@ -432,6 +439,15 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           : "",
       };
     }
+    if (ctx.arms === "raised")
+      Object.assign(
+        layers,
+        raisedArms(k, dir, {
+          fur,
+          pad: BLUSH,
+          worn: cuff(t, 0, RAISED_WRIST - 5, 7.6, 0),
+        }),
+      );
     return { layers, defs: k.take() };
   },
 });

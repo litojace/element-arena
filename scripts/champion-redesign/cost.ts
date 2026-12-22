@@ -7,6 +7,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { partsFor } from "../../apps/client/src/animation/assets";
 import {
+  raisedArmsOf,
   useRedesign,
   type Redesign,
 } from "../../apps/client/src/champion-redesign/registry";
@@ -21,10 +22,25 @@ function drawings(id: CharacterId, design: Redesign | null) {
   useRedesign(id, design);
   const drawn = DIRS.flatMap((dir) => {
     const render = creatureSvgRenderer(id, dir, "normal", null);
-    return partsFor(id).map((part) => ({
-      name: `${dir}.${part}`,
-      svg: render(part, `${X} ${Y} ${W} ${H}`),
-    }));
+    const raised = creatureSvgRenderer(
+      id,
+      dir,
+      "normal",
+      null,
+      false,
+      "raised",
+    );
+    const view = `${X} ${Y} ${W} ${H}`;
+    return [
+      ...partsFor(id).map((part) => ({
+        name: `${dir}.${part}`,
+        svg: render(part, view),
+      })),
+      ...raisedArmsOf(id).map((arm) => ({
+        name: `${dir}.${arm} raised`,
+        svg: raised(arm, view),
+      })),
+    ];
   });
   useRedesign(id, null);
   return drawn;

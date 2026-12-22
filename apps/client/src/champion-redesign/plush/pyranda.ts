@@ -33,6 +33,7 @@ import {
 } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -97,18 +98,18 @@ const BUILD: Build = {
   strap: true,
   tail: {
     front: [
-      [106, 158, 8],
-      [128, 166, 14],
-      [150, 158, 19],
-      [163, 136, 19],
+      [106, 155, 8],
+      [128, 160.5, 13.5],
+      [149, 154, 19],
+      [163, 134, 19],
       [165, 114, 14],
       [168, 98, 5],
     ],
     side: [
-      [112, 158, 8],
-      [131, 165, 14],
-      [151, 157, 19],
-      [163, 136, 19],
+      [112, 155, 8],
+      [131, 160.5, 13.5],
+      [150, 154, 19],
+      [163, 134, 19],
       [165, 114, 14],
       [168, 98, 5],
     ],
@@ -317,6 +318,7 @@ const pyrandaIn = (b: Build): Redesign => ({
     accent: "#fff8ec",
   },
   ...PAWS,
+  raisedArms: true,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
@@ -395,6 +397,8 @@ const pyrandaIn = (b: Build): Redesign => ({
         eyes: back ? "" : look(100 - e.out) + look(100 + e.out),
       };
     }
+    if (ctx.arms === "raised")
+      Object.assign(layers, raisedArms(k, dir, { fur: sock, pad: t.belly }));
     return { layers, defs: k.take() };
   },
 });
