@@ -474,6 +474,8 @@
   text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
+  /* Japanese and Chinese too break only after a mark, never in a word. */
+  word-break: keep-all;
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-lettered {
   animation: sc-fade 500ms ease-out var(--at) both;

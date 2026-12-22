@@ -444,18 +444,15 @@
   font: 800 14px / 1.2 var(--font-body);
   letter-spacing: 0;
   --btn-tracking: 0;
+  /* A long reply (Spanish, Vietnamese, at 667) takes two even lines. */
+  white-space: normal;
+  text-wrap: balance;
 }
 :root[data-ui="poster"]
   .ui-btn:is([data-comic="reply"], [data-opening="reply"])::before {
   content: "▸";
   margin-right: 8px;
   color: var(--gold);
-}
-/* A long one takes two lines: side by side they share the foot's room. */
-:root[data-ui="poster"] .story-comic .sc-reply > span {
-  white-space: normal;
-  word-break: auto-phrase;
-  text-wrap: balance;
 }
 /* Cream is what is chosen (going back to a page whose reply was picked). */
 :root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"] {

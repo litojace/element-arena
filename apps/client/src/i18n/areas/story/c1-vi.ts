@@ -9,202 +9,214 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.title": "Núi Thì Không Nhờ Ai",
   "story.ch1.opening.place": "Thung Lũng Len Đá.",
   "story.ch1.opening.came":
-    "Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá.",
+    "Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Có đem theo đồ ăn vặt.",
   "story.ch1.opening.blocked":
-    "But a rock is blocking the road. And the rock is snoring.",
+    "Nhưng có một tảng đá chắn ngang đường. Mà tảng đá đó đang ngáy.",
   "story.ch1.opening.newOnes":
-    "Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó.",
+    "Bạn mới tới. Mới tới thì phải giao lưu một trận. Phép lịch sự mà.",
   "story.ch1.opening.premise":
-    "Phải đụng nhau mới nghe được nốt của nhau. Vậy đó.",
+    "Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu.",
   "story.ch1.opening.premiseBump":
-    "So we tussle. Bump into me, and I'll hear yours. Nobody gets hurt.",
-  "story.ch1.opening.bringIt": "Chơi luôn.",
-  "story.ch1.opening.rockOkay": "…Cục đá đó có sao hông?",
+    "Nên mình mới giao lưu. Đụng tui đi, tui sẽ nghe được nốt của bạn. Không đau đâu.",
+  "story.ch1.opening.bringIt": "Vào đi!",
+  "story.ch1.opening.rockOkay": "…Tảng đá kia có sao không?",
   "story.ch1.opening.itsFine":
-    "Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi.",
+    "Cụ Terradon đó. Cụ khỏe lắm. Khỏe suốt hai trăm năm nay rồi.",
 
   // Plan A, before stage 2.
-  "story.ch1.planA.title": "Kế A",
-  "story.ch1.planA.thatsYours": "There it is! That's your note. I like it.",
-  "story.ch1.planA.feelThat": "Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông?",
+  "story.ch1.planA.title": "Kế Hoạch A",
+  "story.ch1.planA.thatsYours": "Đó, nghe chưa! Nốt của bạn đó. Tui thích nha.",
+  "story.ch1.planA.feelThat":
+    "Giao lưu vui ghê! Giờ đứng yên một chút. Dưới chân rung rung, thấy không?",
   "story.ch1.planA.theHum":
-    "That's the Hum, the song under everything. The whole world keeps time to it.",
+    "Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó.",
   "story.ch1.planA.ourNote":
-    "Seven lands, seven notes. Ours is the first one: DO.",
+    "Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.",
   "story.ch1.planA.theKeeper":
-    "Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.",
+    "Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy.",
   "story.ch1.planA.thisWeek":
-    "But this week, no headbutt. The whole village overslept. Then rocks fell.",
+    "Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống.",
   "story.ch1.planA.wonky":
-    "Tiếng Ngân lệch tông rồi. Lão Cragmuff tự nhốt mình trong Đấu Trường.",
-  "story.ch1.planA.bulldoze": "Ai bén mảng tới là nó húc. Nên. Kế A. Tui ủi.",
-  "story.ch1.planA.everyPlan": "…Kế nào của con cũng vậy mà…",
+    "Tiếng Ngân lệch tông rồi, mà bác Cragmuff lại tự nhốt mình trong Đấu Trường.",
+  "story.ch1.planA.bulldoze":
+    "Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào.",
+  "story.ch1.planA.everyPlan": "…Con nghĩ ra kế hoạch nào cũng y như vậy hết…",
   "story.ch1.shh.softly":
-    "Softly, please. I'm the mayor. Loud noises bring the rocks down.",
+    "Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó.",
   "story.ch1.shh.underground":
-    "Then Plan A goes underground. I dig, you follow, and no ultimates.",
-  "story.ch1.shh.isThatMe": "…Wait, is that me? I look great.",
+    "Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu.",
+  "story.ch1.shh.isThatMe": "…Khoan, kia là tui hả? Nhìn phong độ ghê.",
   "story.ch1.shh.echoes":
-    "Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose.",
-  "story.ch1.shh.settle": "One good tussle and they settle down.",
+    "À, Echo đó. Có trận để lại một đứa. Tiếng Ngân lệch là tụi nó sổng ra.",
+  "story.ch1.shh.settle": "Giao lưu với tụi nó một trận là yên ngay.",
 
   // After stage 2.
-  "story.ch1.planB.title": "Plan B",
+  "story.ch1.planB.title": "Kế Hoạch B",
   "story.ch1.planB.fell":
-    "Plan A was going great. Then the tunnel fell on my head.",
-  "story.ch1.planB.quietWay": "…And that was the quiet way?",
-  "story.ch1.planB.over": "Plan B: we climb over.",
+    "Kế hoạch A đang ngon lành. Rồi cái hầm sập xuống đầu tui.",
+  "story.ch1.planB.quietWay": "…Vậy mà gọi là đi khẽ đó hả?",
+  "story.ch1.planB.over": "Kế hoạch B: mình leo qua.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "Cái Mầm",
   "story.ch1.sprout.hello":
-    "Hi! I'm Pangrove. I dug twelve holes, and now there's an Echo in every one.",
-  "story.ch1.sprout.helpMe": "Help me clear them out and I'll come with you!",
+    "Chào bạn! Mình là Pangrove. Mình đào mười hai cái hố, giờ hố nào cũng có Echo.",
+  "story.ch1.sprout.helpMe":
+    "Bạn giúp mình đuổi tụi nó ra, rồi mình đi cùng bạn luôn!",
   "story.ch1.sprout.dontMind":
-    "Kệ cái mầm đi. Cả tuần nay nó vậy á. Cứ chỉ chỉ.",
-  "story.ch1.sprout.probably": "Chắc hổng có gì đâu.",
+    "À, đừng để ý cái mầm trên đầu mình. Cả tuần nay nó cứ chỉ về một hướng.",
+  "story.ch1.sprout.probably": "Chắc không có gì đâu.",
 
   // After stage 3.
   "story.ch1.planC.title": "Four Seconds",
-  "story.ch1.planC.see": "See? The Coliseum, right there! Plan B works!",
+  "story.ch1.planC.see":
+    "Thấy chưa? Đấu Trường ngay kia kìa! Kế hoạch B thành công!",
   "story.ch1.planC.fourSeconds":
-    "Climbing up took all morning. Coming down took four seconds.",
-  "story.ch1.planC.planC": "…Okay. Plan C.",
+    "Leo lên mất cả buổi sáng. Rớt xuống mất bốn giây.",
+  "story.ch1.planC.planC": "…Được rồi. Kế hoạch C.",
 
   // Before stage 4.
-  "story.ch1.acorn.title": "Một Nốt",
+  "story.ch1.acorn.title": "Một Nốt Nhạc",
   "story.ch1.acorn.oneNote":
-    "Acorn ngân nga đúng một nốt, suốt ngày. Cả làng không ai biết đó là nốt gì.",
+    "Bé Acorn ngân nga đúng một nốt suốt ngày. Cả làng không ai biết đó là nốt gì.",
   "story.ch1.acorn.dryWell":
-    "It hums down the dry well. The well has never hummed back.",
+    "Bé hay ngân nga xuống cái giếng cạn. Giếng chưa bao giờ đáp lại.",
   "story.ch1.acorn.card":
-    "The children made Cragmuff a get-well card. We all miss that awful headbutt.",
-  "story.ch1.acorn.deliver": "But nobody is brave enough to deliver it.",
-  "story.ch1.acorn.takeIt": "I'll take it.",
-  "story.ch1.acorn.bite": "…Does it bite?",
-  "story.ch1.acorn.headbutts": "Oh no, no. It only headbutts.",
+    "Tụi nhỏ làm thiệp chúc bác Cragmuff mau khỏe. Ai cũng nhớ tiếng bác húc cột.",
+  "story.ch1.acorn.deliver": "Nhưng chưa ai dám mang đi đưa.",
+  "story.ch1.acorn.takeIt": "Để mình đưa cho.",
+  "story.ch1.acorn.bite": "…Bác ấy có cắn không?",
+  "story.ch1.acorn.headbutts": "Đâu có. Bác ấy chỉ húc thôi.",
   "story.ch1.rule.stop":
-    "Stop! That canyon eats show-offs. Nobody goes in alone.",
+    "Dừng lại! Hẻm núi này chuyên nuốt mấy đứa ra vẻ ta đây. Cấm vào một mình.",
   "story.ch1.rule.show":
-    "Show me the two of you can fight as a pair, and I'll let you through.",
-  "story.ch1.rule.imHere":
-    "I'm here. I set off yesterday. …Did I miss anything?",
+    "Hai đứa đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua.",
+  "story.ch1.rule.imHere": "Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không?",
 
   // After stage 4.
-  "story.ch1.coach.title": "Chuyện Echo",
-  "story.ch1.coach.notMonsters": "Echo hả? Hổng phải quái vật đâu.",
+  "story.ch1.coach.title": "Echo Là Gì?",
+  "story.ch1.coach.notMonsters": "Echo hả? Không phải quái vật đâu.",
   "story.ch1.coach.spire":
-    "Every tussle rings the Spire, that tower over there. Some never stop ringing.",
+    "Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi.",
   "story.ch1.coach.stillGoing":
-    "Là một trận vờn hay của ai đó, vẫn còn vang hoài.",
+    "Echo là vậy đó: một trận thật hay của ai đó, tới giờ vẫn còn vang.",
 
   // The side stage's page before, and after.
   "story.ch1.rump.title": "The Other Me",
   "story.ch1.rump.champion":
-    "This camp's champion has never lost. It's an Echo of your friend there.",
-  "story.ch1.rump.charm": "That thing has my rump and none of my charm.",
-  "story.ch1.rump.beatMe": "Go on. Beat me up. …The other me.",
+    "Trại này có một nhà vô địch chưa từng thua. Chính là Echo của Wombolder kìa.",
+  "story.ch1.rump.charm":
+    "Cái mông thì y chang tui, mà duyên thì không có chút nào.",
+  "story.ch1.rump.beatMe": "Vào đi, đánh tui đi. …Tui bên kia kìa.",
   "story.ch1.rumpWon.title": "New Champion",
-  "story.ch1.rump.newChampion": "New camp champion! Any words for the old one?",
-  "story.ch1.rump.nearlyWon": "It fought like me. So it nearly won.",
+  "story.ch1.rump.newChampion":
+    "Trại có nhà vô địch mới rồi! Muốn nói gì với nhà vô địch cũ không?",
+  "story.ch1.rump.nearlyWon":
+    "Nó đánh y chang tui. Nên suýt nữa là nó thắng rồi.",
 
   // Before stage 5.
-  "story.ch1.canyon.title": "Plan C",
+  "story.ch1.canyon.title": "Kế Hoạch C",
   "story.ch1.canyon.planC":
-    "Plan C: straight through the canyon to the gate. Then I bulldoze it.",
-  "story.ch1.canyon.longerWalk": "…So it's Plan A with a longer walk…",
+    "Kế hoạch C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi.",
+  "story.ch1.canyon.longerWalk": "…Vậy là Kế hoạch A, mà đi bộ xa hơn…",
   "story.ch1.canyon.youAndI":
-    "There are Echoes halfway. You and I will handle them. Watch for falling rocks!",
+    "Giữa đường có Echo, bạn với mình lo vụ đó. Coi chừng đá rơi nha!",
 
   // After stage 5.
-  "story.ch1.askWhy.title": "Hỏi Vì Sao",
+  "story.ch1.askWhy.title": "Hãy Hỏi Vì Sao",
   "story.ch1.askWhy.threePlans":
-    "That's three plans! How do we get past that thing?",
+    "Ba kế hoạch rồi đó! Làm sao mới qua được bác Cragmuff đây?",
   "story.ch1.askWhy.ask":
-    "Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì sao nó đứng yên.",
-  "story.ch1.askWhy.stubborn": "…Tại nó lì?",
-  "story.ch1.askWhy.holding": "Tại nó đang đỡ một thứ.",
+    "Con cứ hỏi làm sao để qua. Vậy có ai hỏi vì sao Cragmuff đứng đó chưa?",
+  "story.ch1.askWhy.stubborn": "…Tại bác ấy lì?",
+  "story.ch1.askWhy.holding": "Vì Cragmuff đang đỡ một thứ gì đó.",
   "story.ch1.askWhy.onceBefore":
-    "The Hum slipped once before, a hundred years ago. Then it sorted itself out.",
-  "story.ch1.askWhy.planted": "I think somebody planted something… Zzz…",
-  "story.ch1.askWhy.plantedWhat": "Planted WHAT?",
+    "Trăm năm trước, Tiếng Ngân cũng từng lệch một lần. Rồi nó tự ổn lại.",
+  "story.ch1.askWhy.planted": "Hình như có ai đó trồng cái gì đó… Zzz…",
+  "story.ch1.askWhy.plantedWhat": "Trồng CÁI GÌ?",
 
   // Before stage 7.
   "story.ch1.knock.title": "The Old Knock",
   "story.ch1.knock.halt":
-    "Halt! Nobody goes in. Nobody has come out, either. I'm getting worried.",
+    "Đứng lại! Không ai được vào. Mà cũng chưa ai ra. Tôi bắt đầu lo rồi đó.",
   "story.ch1.knock.oldKnock":
-    "The gate only opens to the old knock: stay in the ring till the pillar sings.",
+    "Muốn mở cổng phải gõ kiểu xưa: đứng trong vòng tròn tới khi cột ngân lên.",
   "story.ch1.knock.turns":
-    "Those two Echoes want in as well. And they don't take turns.",
+    "Hai Echo kia cũng muốn vào. Mà không biết xếp hàng.",
   "story.ch1.knockWon.title": "Still Warm",
   "story.ch1.knock.breakfast":
-    "That's the knock! …Tell Cragmuff we kept its breakfast warm.",
+    "Đúng tiếng gõ đó rồi! …Nhắn bác Cragmuff là phần ăn sáng vẫn còn nóng nha.",
 
   // Before the Keeper.
   "story.ch1.goAway.title": "Đi Chỗ Khác",
   "story.ch1.goAway.goAway": "Hừ. Đi chỗ khác.",
-  "story.ch1.goAway.no": "Hông.",
+  "story.ch1.goAway.no": "Không.",
   "story.ch1.hmph": "…Hừ.",
 
   // After the Keeper.
-  "story.ch1.goodWhile.title": "Một Lúc Lâu",
-  "story.ch1.goodWhile.humsWrong": "Đất ngân sai. Nó rung hoài.",
+  "story.ch1.goodWhile.title": "Ngồi Với Nhau Một Lúc",
+  "story.ch1.goodWhile.humsWrong":
+    "Tiếng Ngân lệch rồi. Nó làm cả ngọn núi rung lên.",
   "story.ch1.goodWhile.outOfTune":
-    "Núi thì không được lệch tông. Nên ta giữ cho nó yên.",
+    "Núi thì không được lệch tông. Nên ta đỡ cho nó đứng yên.",
   "story.ch1.goodWhile.keptAway":
-    "Rocks fall near me. So I chased you all away.",
+    "Đứng gần ta là bị đá rơi trúng. Nên ta mới đuổi hết đi.",
   "story.ch1.goodWhile.withYourFace":
-    "Vậy là ông đỡ nguyên một ngọn núi. Một mình. Bằng cái mặt.",
-  "story.ch1.goodWhile.whyNot": "Why didn't you ask for help?",
-  "story.ch1.goodWhile.doesntAsk": "A mountain doesn't ask.",
-  "story.ch1.goodWhile.meNeither": "…Yeah. Me neither.",
+    "Vậy là bác đỡ nguyên một ngọn núi. Có một mình. Bằng cái mặt.",
+  "story.ch1.goodWhile.whyNot": "Sao bác không nhờ ai giúp?",
+  "story.ch1.goodWhile.doesntAsk": "Núi thì không nhờ ai.",
+  "story.ch1.goodWhile.meNeither": "…Ừm. Tui cũng vậy.",
   "story.ch1.goodWhile.thenDont":
-    "Then don't ask. We're only sitting down. Right here, on the wobbly bit.",
+    "Thì khỏi nhờ. Cụ với tụi nhỏ ngồi chơi thôi mà. Ngồi ngay chỗ đang rung.",
   "story.ch1.goodWhile.while":
-    "Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu.",
-  "story.ch1.goodWhile.horns": "…They drew my horns too small.",
+    "Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng.",
+  "story.ch1.goodWhile.horns": "…Trong thiệp, tụi nhỏ vẽ sừng ta bé quá.",
   "story.ch1.goodWhile.stillWrong":
-    "I let go of the mountain. We all sat down. The Hum is still out of tune.",
-  "story.ch1.goodWhile.neverMe": "Không phải ta. Chưa bao giờ là ta.",
-  "story.ch1.goodWhile.tellNoOne": "…Hừ. Cấm kể với ai là ta đã ngồi xuống.",
-  "story.ch1.goodWhile.everyone": "Kể hết luôn.",
+    "Ta buông núi ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông.",
+  "story.ch1.goodWhile.neverMe":
+    "Ta cứ tưởng là lỗi của ta. Không phải. Từ đầu tới giờ đều không phải tại ta.",
+  "story.ch1.goodWhile.tellNoOne": "…Hừ. Cấm kể ai nghe chuyện ta ngồi xuống.",
+  "story.ch1.goodWhile.everyone": "Tui kể cho cả làng nghe.",
 
   // The last comic.
-  "story.ch1.oneNight.title": "Được Một Đêm",
+  "story.ch1.oneNight.title": "Được Một Ngày",
   "story.ch1.oneNight.do": "ĐÔ~",
   "story.ch1.oneNight.onTime":
-    "The whole village is up on time! I just had breakfast in the actual morning!",
-  "story.ch1.oneNight.rangTrue": "Thung Lũng ngân chuẩn tông. Được một đêm.",
+    "Cả làng dậy đúng giờ rồi! Lâu lắm tôi mới được ăn sáng vào buổi sáng!",
+  "story.ch1.oneNight.rangTrue":
+    "Cả Thung Lũng lại ngân đúng tông. Nhưng chỉ được tới giờ đi ngủ.",
   "story.ch1.oneNight.gateOpen":
-    "You came here to tussle. The gate's open. …One match.",
+    "Nhóc tới đây để giao lưu mà. Cổng mở rồi đó. …Một trận thôi.",
   "story.ch1.oneNight.everybody":
-    "It said one match. It was the whole village, all day long.",
-  "story.ch1.oneNight.order": "Theo lệnh hoàng gia: cấm dân vờn bén mảng.",
-  "story.ch1.oneNight.hundredYears": "Cái giếng này khô cả trăm năm rồi mà.",
-  "story.ch1.oneNight.whosRoyal": "…Hoàng gia là ai dị?",
-  "story.ch1.oneNight.hummedBack": "Đêm đó, mặt đất ngân đáp lại.",
+    "Nói một trận thôi, mà cả làng ra giao lưu nguyên ngày.",
+  "story.ch1.oneNight.order": "Lệnh hoàng gia: không tiếp khách tới giao lưu.",
+  "story.ch1.oneNight.hundredYears":
+    "Giếng này cạn cả trăm năm rồi. Sao giờ lại đầy nước biển?",
+  "story.ch1.oneNight.whosRoyal": "…Hoàng gia nào vậy?",
+  "story.ch1.oneNight.hummedBack":
+    "Đêm đó, lần đầu tiên, mặt đất ngân đáp lại.",
   "story.ch1.oneNight.next": "Chương 2 · Lúc Triều Rút · Sắp ra mắt",
   "story.ch1.goodbye.notOnlyOurs":
-    "Rocks fall here, and there's sea in our well. So it isn't only our note.",
+    "Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch.",
   "story.ch1.goodbye.staying":
-    "I'm staying here. Somebody has to sit on the wobbly bit with Cragmuff.",
-  "story.ch1.goodbye.popUp": "I'll pop up. I always do.",
+    "Tui ở lại đây. Phải có người ngồi đỡ núi chung với bác Cragmuff chứ.",
+  "story.ch1.goodbye.popUp": "Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà.",
   "story.ch1.goodbye.followWater":
-    "Follow the water. I'll catch up. …Don't wait for me.",
-  "story.ch1.goodbye.askWhy": "Somebody has to ask why.",
-  "story.ch1.goodbye.beachTrip": "So… free beach trip?",
+    "Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ.",
+  "story.ch1.goodbye.askWhy": "Phải có người đi hỏi vì sao chứ.",
+  "story.ch1.goodbye.beachTrip": "Vậy là… được đi biển miễn phí hả?",
 
-  "story.keeper.holding": "{title} · ĐANG GỒNG",
-  "story.line.notLooking": "Nó không còn nhìn bạn nữa.",
-  "story.line.roomForOne": "Terradon: …Còn chỗ cho một đứa nữa nè.",
-  "story.line.comingOrWhat": "Wombolder: Bạn có vô hông dị?",
-  "story.line.meteorShare": "Terradon: Ừm. Nặng ghê. Chia nhau hông?",
-  "story.line.meteorSquish": "Wombolder: Vòng tròn! Chen vô hết!",
-  "story.line.scootOver": "Wombolder: Xích qua chút coi.",
+  "story.keeper.holding": "{title} · ĐANG GẮNG ĐỠ",
+  "story.line.notLooking": "Cragmuff hết để ý tới bạn rồi.",
+  "story.line.roomForOne": "Terradon: …Còn chỗ cho một đứa nữa đó.",
+  "story.line.comingOrWhat": "Wombolder: Bạn có vào không đây?",
+  "story.line.meteorShare":
+    "Terradon: Ừm. Nặng quá. Vào đỡ chung với cụ không?",
+  "story.line.meteorSquish": "Wombolder: Cả nhóm vào vòng tròn! Đứng sát lại!",
+  "story.line.scootOver": "Wombolder: Xích qua một chút nha bác.",
   "story.line.sitsDown": "Cragmuff ngồi xuống.",
-  "story.line.terradonBlocks": "Terradon: Ừm. Để ta.",
-  "story.line.wombolderRams": "Wombolder: Cột! Của tui!",
+  "story.line.terradonBlocks": "Terradon: Ừm. Để cụ lo.",
+  "story.line.wombolderRams": "Wombolder: Cây cột đó để tui!",
   "story.rule.noUltimate.c1":
     "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
 };
