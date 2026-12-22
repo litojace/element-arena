@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2, 4, 5, 7 and 6, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 and 4 to 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -139,6 +139,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-heights-sounds.py` (chapter 4), `cut-peaks-sounds.py` (chapter 6), `cut-promenade-sounds.py` (chapter 5) and `cut-shared-notes.py` (the notes every chapter tunes); all but the first share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5), `cut-peaks-sounds.py` (chapter 6), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

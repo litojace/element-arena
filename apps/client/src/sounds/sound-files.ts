@@ -6,7 +6,6 @@ import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
 import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
 import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
-import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import type { SoundFile } from "./files/sound-file";

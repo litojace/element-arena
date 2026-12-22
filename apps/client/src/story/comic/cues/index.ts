@@ -7,7 +7,6 @@ import type { CueSpec } from "./cue";
 import { COILWORKS_CUES } from "./coilworks";
 import { HEIGHTS_CUES } from "./heights";
 import { NOTE_CUES } from "./notes";
-import { HEIGHTS_CUES } from "./heights";
 import { PEAKS_CUES } from "./peaks";
 import { PLAZA_CUES } from "./plaza";
 import { PROMENADE_CUES } from "./promenade";
