@@ -70,6 +70,27 @@ recorded fight and instants, High, 844×390, today's body. Six moments
   today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
   Dynamic Island's size, and a desktop.
 
+## Inkpurr, every attack: `inkpurr/`
+
+Living ink and moonlight. Made like the two before: today on the left, the new
+one on the right, the same recorded fight and instants, High, 844×390, today's
+body. Six moments (`.webp`) and a clip at real speed (`.mp4`, no sound) of each.
+
+- `mirror-split` ★: Inkpurr sinks into a pool that holds the moon; it bursts,
+  and small ink cats leap out to where the real one and the copies will stand.
+  Every body arrives the same way, so nothing tells which is real.
+- `shadow-lunge`, `grasping-hands`, `lantern-snuff`, `creeping-curse`,
+  `nightmare-pulse`: the ordinary attacks.
+- `new-chapter`, `defeat`: a bigger split; Inkpurr melts back into its pool.
+  The victory screen covers the defeat soon after it starts.
+- `ascendant-nightfall`, `ascendant-shade-pounce`: the Ascendant form's moves.
+  Nightfall covers the whole yard but the pools and the reach of lit lanterns,
+  just where the rules say it is safe.
+- `close-*`: 3×, the two warnings also in gray.
+- `low-medium-reduced.webp`: Low, Medium and Reduce motion, which keeps
+  today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
+  Dynamic Island's size, and a desktop.
+
 ## Pilot, first round: two directions for a signature attack
 
 Left to right: today, A, B. The same recorded fight and the same instants, in
