@@ -232,10 +232,15 @@ In-app purchase, submitted with this version: the Founder Pack (Non-Consumable, 
 - What it gives, once per account: 6,000 in-game coins, the Founder frame, the Founder aura and the "Founder" title. They arrive right after the purchase.
 - Restore purchases: the button beside "Buy". It asks the App Store what this Apple Account owns and brings the pack back to the game account that bought it. It never adds the coins twice. Once the pack is owned, the card says "Yours!" instead of both buttons.
 - If the App Store returns no price, the card is hidden and only "Restore purchases" shows, at the bottom of the Today tab.
+
+The app also contains a small amount of unfinished code for a future story mode. It is switched off and players cannot reach it.
 ```
 
-The last line describes the build with "Founder pack: no dead card while the
-store gives no price" in it: drop it if 1.1 is built without that change.
+The line about no price describes a build with #1550 in it: drop it if 1.1 is
+built without that change.
+The story mode sentence is true of a build with or without #1551, which leaves
+the mode's pictures, sounds and words out of the app; "a small amount" needs
+#1551 in it.
 **OWNER:** the demo account's login goes only in App Store Connect (section
 6), never here.
 
