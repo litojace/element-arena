@@ -55,7 +55,7 @@ chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 | -------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                                  |
 | `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                            |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured health     | `STORY_KEEPERS`, `keepers/keepers.ts`                                 |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers    | `STORY_KEEPERS`, `keepers/keepers.ts`                                 |
 | `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                             |
 | `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                       |
 | `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)              |
@@ -89,15 +89,18 @@ A chapter's stages are rows; the rooms and the counting are here already.
 What a row can ask for beyond chapter 1's (chapters 2–7 need them:
 docs/story/08-missing-rules.md on `claude/story-design`):
 
-| In the row                                | What the room does                                                                                                                                 |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own |
-| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                 |
-| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)        |
-| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                  |
-| `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                             |
-| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                |
-| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal    |
+| In the row                                | What the room does                                                                                                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own   |
+| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                   |
+| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)          |
+| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                    |
+| `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                               |
+| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                  |
+| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal      |
+| a foe's `encore: "normal"`                | Its own level in the stage's Encore, where every other foe is at Hard                                                                                |
+| a foe's `health: 0.65`                    | Its full health in the stage, times its champion's own (0.4 to 2). Its bar, heals and every share of health read it; the Encore keeps the champion's |
+| a foe's `encoreHealth: 1.1`               | The same in the stage's Encore, which never reads `health`                                                                                           |
 
 The star goals are in `star-goals.ts`, one doc line each. A goal the stage
 could never count (`answer-borrowed` with a captain whose move has no
@@ -121,6 +124,30 @@ bot in the player's seat and prints wins, time and stars
 from a row with `openStage` (`tests/helpers/story-room.ts`).
 
 Not built yet: the finale's own rooms.
+
+### What a wave or elite stage says on screen
+
+These stages run in a Spire room, whose snapshot says "floor 1". The game
+reads the stage's own row instead (`apps/client/src/story/story-floor.ts`):
+the top bar has the stage's name or its captain's, the waves the row has
+and the Echoes left; the callout names the move the row lends its captain;
+the briefing (`story-floor-card.ts`) has what comes and the three stars. A
+new row needs no words of its own. A climb keeps the Spire's
+(`tests/unit/story-floor-hud.test.ts`, `tests/visual/story-floor.spec.ts`).
+
+A stage's `rules` are said in words on its card on the trail, and in this
+briefing (`stageRuleLines`, `apps/client/src/story/story-rules.ts`): the
+plain line `story.rule.<rule>`, or the chapter's own where it has
+`story.rule.<rule>.c<n>` in its six files. A match's length (`quick`), a
+calm court and an escort say nothing there.
+Keep a rule to one line where you can: on the smallest phone (667×375) a card
+with a two-line rule has no room for two goals of two lines each, and the
+reward goes under PLAY. Look in Spanish and Vietnamese, the longest.
+
+`tests/integration/story-start-places.test.ts` opens every stage of the
+catalog and fails when a fighter first stands inside a stone: the player,
+the allies, each wave's Echoes, a captain's helpers. It doesn't look at
+where a Keeper's phase moves them.
 
 ### A stage's own opening
 
@@ -195,6 +222,9 @@ export const nobodyLeaves = (seats: KeeperSeats) =>
   at 0. The goes lost are the stage's `first-try` goal.
 - `ctx.eased` is true after three lost goes (`easesAfter`, or `"never"`):
   play the easier numbers. `seats.encore` is the Encore: play the harder.
+- A Keeper's own measured numbers sit beside its phase: `health` (trail and
+  Encore) and `encoreDamage`, which makes every hit of the boss in the Encore
+  take that much more, the phase's own hits included.
 - The player's health stops at 1 while the phase holds (`keepsUp`).
 - `ctx.cast(attack, target)` starts one of the boss's own attacks, `land()`
   lands what is due and `clear()` stops them. The raid's own world (its

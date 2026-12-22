@@ -25,6 +25,7 @@ import {
   cutOut,
   heldMove,
   holdStill,
+  facingsOf,
   inOwnLook,
   liveDensity,
   partShare,
@@ -39,7 +40,7 @@ import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { WholeFigure } from "./whole-figure";
-import { actorFrame, type ActorFrame } from "./comic-timing";
+import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 import { layOutStills, splitSheets } from "./still-sheet";
 
@@ -48,11 +49,14 @@ const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light";
 
 /**
  * The first thing of the panel's camera layer in front of its cast. One that
- * comes or slides is inside a wrapper (timed-picture.ts): then that.
+ * comes or slides is inside a wrapper (timed-picture.ts): then that. (A prop
+ * in front within a scenery layer is behind the cast with that layer.)
  */
 const firstInFront = (host: HTMLElement) =>
   Array.from(host.children).find(
-    (n) => n.matches(IN_FRONT) || n.querySelector(IN_FRONT),
+    (n) =>
+      n.matches(IN_FRONT) ||
+      (n.matches(".sc-timed") && n.querySelector(IN_FRONT)),
   ) ?? null;
 
 /** An actor of the playing panel, with its pose's still picture. */
@@ -101,13 +105,11 @@ async function rigMakers(orders: readonly PoseOrder[]) {
   );
 }
 
-/** A figure this high up (percent of the panel) has half its shadow left. */
-const SHADE_HALF_UP = 14;
-
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
 function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
-  const near = 1 / (1 + f.aloft / SHADE_HALF_UP);
-  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px) scale(${near.toFixed(3)})`;
+  const near = shadeNear(f.aloft);
+  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
+  shade.style.scale = near.toFixed(3);
   shade.style.opacity = (f.alpha * near).toFixed(3);
 }
 
@@ -161,7 +163,7 @@ export class ComicRigGame {
                 facingAssets(
                   championAssets(o.who, o),
                   o.who,
-                  new Set([o.facing, ...(o.turnsFrom ?? [])]),
+                  new Set(facingsOf(o)),
                 ),
               );
         };

@@ -183,7 +183,7 @@ describe("a picture that comes, slides and goes", () => {
       "utf8",
     );
     const [, x1, y1, x2, y2] = css
-      .slice(css.indexOf(".is-ridden"))
+      .slice(css.indexOf(".is-leg"))
       .match(/cubic-bezier\(([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)/)!
       .map(Number);
     const bezier = (a: number, b: number, t: number) =>
@@ -213,6 +213,17 @@ describe("a picture that comes, slides and goes", () => {
         slide: { from: { x: 9, y: 0 }, at: 0, ms: 900 },
       }),
     ).toBe(900);
+    expect(
+      timingEnds({
+        until: 100,
+        grow: {
+          from: { x: 0.2, y: 1 },
+          about: { x: 50, y: 90 },
+          at: 400,
+          ms: 1200,
+        },
+      }),
+    ).toBe(1600);
   });
 
   it("keeps its panel playing until then", () => {

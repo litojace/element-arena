@@ -41,6 +41,35 @@
 :root[data-ui="poster"] .story-comic .sc-scene.is-left {
   left: -3%;
 }
+/* Whoever stands in the scenery (ComicActor.layer): their box lies over the
+   layer's picture. They keep their still while the panel's rigs play, and
+   breathe, slowly, from the feet; the motion stops with the panel's. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-playing
+  .sc-figures
+  .sc-actor {
+  visibility: visible;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-figures
+  .sc-actor {
+  transform-origin: 50% 100%;
+  animation: sc-scene-doze 1.9s ease-in-out 6 alternate both;
+}
+:root[data-ui="poster"] .story-comic .sc-figures .sc-actor:nth-of-type(2n) {
+  animation-duration: 2.3s;
+}
+@keyframes sc-scene-doze {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.985, 1.03);
+  }
+}
 /* A few birds, small and high, a little left of the middle. */
 :root[data-ui="poster"] .story-comic .sc-scene.is-flock {
   left: 34%;
@@ -102,6 +131,35 @@
     transform: skewX(-2.4deg);
   }
 }
+/* A bell is rung: it swings from its hook, wide, then less and less. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-ringing {
+  transform-origin: var(--hook);
+  animation: sc-scene-ring 3.4s ease-in-out var(--ring-at) both;
+}
+@keyframes sc-scene-ring {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(9deg);
+  }
+  30% {
+    transform: rotate(-7deg);
+  }
+  48% {
+    transform: rotate(4.6deg);
+  }
+  66% {
+    transform: rotate(-2.6deg);
+  }
+  84% {
+    transform: rotate(1.1deg);
+  }
+}
 /* Still (Reduce motion): the birds stay where they are, at rest. */
 :root[data-ui="poster"] .story-comic:not(.is-moving) .sc-scene.is-glide {
   opacity: 0.9;
@@ -145,18 +203,23 @@
   --does-go: sc-fade-out var(--fade) ease-in-out var(--go) forwards;
 }
 :root[data-ui="poster"] .story-comic .sc-timed.is-sliding {
-  --slide-ease: cubic-bezier(0.25, 0.6, 0.35, 1);
-  --does-slide: sc-slide-in var(--slide-ms) var(--slide-ease) var(--slide-at)
-    both;
+  --does-slide: sc-slide-in var(--slide-ms)
+    var(--slide-ease, cubic-bezier(0.25, 0.6, 0.35, 1)) var(--slide-at) both;
 }
-/* The smoothstep an actor's leg eases by, to the pixel: who sits in it. */
-:root[data-ui="poster"] .story-comic .sc-timed.is-ridden {
+/* Exactly k * k * (3 - 2 * k), the way an actor's leg goes (comic-timing.ts). */
+:root[data-ui="poster"] .story-comic .sc-timed.is-leg {
   --slide-ease: cubic-bezier(0.3333, 0, 0.6667, 1);
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-growing {
+  transform-origin: var(--grow-about);
+  --does-grow: sc-grow-in var(--grow-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
+    var(--grow-at) both;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-timed {
   --fade: var(--over, 600ms);
   animation:
-    var(--does-come, none), var(--does-go, none), var(--does-slide, none);
+    var(--does-come, none), var(--does-go, none), var(--does-slide, none),
+    var(--does-grow, none);
 }
 :root[data-ui="poster"]
   .story-comic:not(.is-moving)
@@ -168,6 +231,11 @@
 @keyframes sc-fade-out {
   to {
     opacity: 0;
+  }
+}
+@keyframes sc-grow-in {
+  from {
+    scale: var(--grow-from);
   }
 }
 @keyframes sc-slide-in {
@@ -216,7 +284,14 @@
 /* The narrator's words on a dark place: cream with the ink edge. */
 :root[data-ui="poster"]
   .story-comic
-  :is(.is-light-dim, .is-light-night, .is-light-moon, .is-black, .is-memory)
+  :is(
+    .is-light-dim,
+    .is-light-night,
+    .is-light-moon,
+    .is-dark-sky,
+    .is-black,
+    .is-memory
+  )
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);

@@ -2,6 +2,7 @@
 // (cast-shadow.ts), and what is left when a panel goes dark.
 import { describe, expect, it } from "vitest";
 import { shadowLean } from "../../apps/client/src/story/comic/cast-shadow";
+import type { ComicSound } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 const panels = COMICS.flatMap((comic) =>
@@ -40,8 +41,11 @@ describe("a panel in the dark", () => {
 
   it("never ends empty, as if its picture had failed to load", () => {
     expect(dark.length).toBeGreaterThan(0);
+    // (One that drifts, or is over at its time, leaves nothing behind.)
+    const stays = (s: ComicSound) =>
+      !s.drift && (s.until === undefined || s.lingers);
     for (const { at, panel } of dark)
-      expect((panel.sounds ?? []).filter((s) => s.lingers).length, at).toBe(1);
+      expect((panel.sounds ?? []).filter(stays).length, at).toBe(1);
   });
 
   it("dims its last sound before it is over", () => {

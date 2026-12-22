@@ -34,4 +34,9 @@ export interface StoryKeeper {
    * STORY_KEEPER's (packages/shared/src/story/allies.ts).
    */
   health?: { trail: number; encore: number };
+  /**
+   * The boss's hits in the Encore, times what they take on the trail, the
+   * phase's own hits included (1 when left out).
+   */
+  encoreDamage?: number;
 }

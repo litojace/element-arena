@@ -48,6 +48,12 @@ export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   skin: null,
 });
 
+/** Every way it looks in its panel: at the end, and before each turn. */
+export const facingsOf = (order: PoseOrder): readonly Facing[] => [
+  order.facing,
+  ...(order.turnsFrom ?? []),
+];
+
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
   [

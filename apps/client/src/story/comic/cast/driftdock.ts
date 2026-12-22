@@ -10,15 +10,22 @@ import { villager } from "./villagers";
 const TEACUP: Carried = {
   picture: "shallows-teacup",
   on: "footR",
-  held: { x: 3, y: -9, r: -0.5 },
-  at: { front: { x: 66, y: 66, w: 21 }, side: { x: 30, y: 66, w: 21 } },
+  held: { x: 1, y: 2, r: -1.35 },
+  turn: 1.35,
+  at: { front: { x: 60, y: 74, w: 20 } },
 };
 const BUBBLE: Carried = {
   picture: "shallows-bubble",
-  at: { front: { x: -9, y: -1, w: 118 }, side: { x: -9, y: -1, w: 118 } },
+  // Its feet a little above the curve they sink towards.
+  at: { front: { x: -9, y: -11, w: 118 }, side: { x: -9, y: -11, w: 118 } },
 };
 const captain = (...carries: Carried[]) =>
-  villager("Captain Barnacle", "water", "pet-shellkin-captain", carries);
+  villager(
+    { line: "story.ch2.captainBarnacle" },
+    "water",
+    "pet-shellkin-captain",
+    carries,
+  );
 
 export const DRIFTDOCK = {
   barnacle: captain(TEACUP),

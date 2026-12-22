@@ -6,7 +6,8 @@
  *   water, its lamps coming on;
  * - `shallows-boat`: Captain Barnacle's own boat, in front of the captain;
  * - `shallows-bell-arm` and `shallows-bell`: near, the harbor office's tea
- *   bell, its bracket apart so the bell can swing from `BELL_HOOK`;
+ *   bell, its bracket apart so the bell can swing from its hook; both fill
+ *   one frame, so they stay together at every panel size;
  * - `shallows-glow`: a light brightening, for the idol's pearl.
  */
 import { FRAME, HORIZON } from "../vale-frame";
@@ -134,8 +135,8 @@ function captainsBoat(c: Ctx) {
 }
 
 const ARM_SIZE = { w: 620, h: 900 } as const;
-/** Where on the arm's picture the bell hangs. */
-export const BELL_HOOK = { x: 400, y: 196 } as const;
+/** Where in that frame the bell hangs (backdrops/shallows.ts swings it). */
+const BELL_HOOK = { x: 400, y: 196 } as const;
 
 function bellArm(c: Ctx) {
   // The office's corner post and wall, from the frame's left edge.
@@ -240,7 +241,14 @@ export const SHALLOWS_EVENING_SET = {
     },
     "shallows-boat": { ...BOAT_SIZE, scale: DEN_SCALE, paint: captainsBoat },
     "shallows-bell-arm": { ...ARM_SIZE, scale: DEN_SCALE, paint: bellArm },
-    "shallows-bell": { ...BELL_SIZE, scale: DEN_SCALE, paint: teaBell },
+    "shallows-bell": {
+      ...ARM_SIZE,
+      scale: DEN_SCALE,
+      paint(c) {
+        c.translate(BELL_HOOK.x - BELL_SIZE.w / 2, BELL_HOOK.y - 6);
+        teaBell(c);
+      },
+    },
     "shallows-glow": { ...GLOW_SIZE, scale: DEN_SCALE, paint: glow },
   },
 } satisfies ScenerySet;

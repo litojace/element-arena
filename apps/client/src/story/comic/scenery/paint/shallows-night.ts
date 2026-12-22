@@ -9,6 +9,7 @@
  * - `shallows-idol-top`: the idol's crown underfoot, its frills at the sides;
  * - `shallows-bottle`, `shallows-letter`: the note, corked, and its paper.
  */
+import { LANTERN_SIZE } from "../shallows-lanterns";
 import { FRAME, HORIZON } from "../vale-frame";
 import {
   bloom,
@@ -26,7 +27,7 @@ import {
   tone,
   type Ctx,
 } from "./brush";
-import { LANTERN_SIZE, gardenShore, lanternGlow } from "./shallows-garden";
+import { gardenShore, lanternGlow } from "./shallows-garden";
 import { idolHead } from "./shallows-idol";
 import { onLayer, relight, rimLight } from "./shallows-light";
 import { mossed } from "./shallows-moss";
@@ -48,7 +49,8 @@ import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-const MOON = [W * 0.335, 128] as const;
+// Under where the caption runs, and clear of every head.
+const MOON = [W * 0.335, 214] as const;
 
 const moonlit = (c: Ctx) =>
   relight(c, HY - 60, H, [150, 172, 222], SHALLOWS.nightShade);

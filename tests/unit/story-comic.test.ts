@@ -448,7 +448,9 @@ describe("the comic's sounds", () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
     // Chapter 3's boat glides in to its oars; with Reduce motion it is there.
-    const panel = comicById("ch3.opening")!.pages[0].panels[0];
+    const panel = comicById("ch3.opening")!.pages.find(
+      (p) => p.id === "gardens",
+    )!.panels[0];
     const names = (moving: boolean) =>
       panelCues(panel, moving).map(([, cue]) => cue);
     const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);

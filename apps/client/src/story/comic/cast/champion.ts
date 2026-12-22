@@ -1,10 +1,11 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
+import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
-import { poseFor, type PoseOrder } from "../comic-actors";
+import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
 import { emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
@@ -13,6 +14,9 @@ const SEATED_MS = 1000;
 
 /** The rig draws its art at half size (rig.ts): art units a rig unit. */
 const ART_PER_RIG_UNIT = 2;
+
+/** The arm nearest the reader, in its parts' keys (rigKey in assets.ts). */
+const NEAR_ARM = /^rig-[a-z]+-(down|left|right|up)-armR\b/;
 
 /** Its parts' pixels, and how many of them an art unit is. */
 export interface ChampionArt {
@@ -64,9 +68,7 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    const seen = [order.facing, ...(order.turnsFrom ?? [])].map((facing) =>
-      facingKey(champion, facing),
-    );
+    const seen = facingsOf(order).map((f) => facingKey(champion, f));
     return {
       parts: assets
         .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
@@ -86,6 +88,19 @@ export const championRig =
         drawn = true;
         rig.root.setScale(scale);
         rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
+      },
+      underArm(image) {
+        const { list } = rig.root;
+        const arm = list.findIndex((part) =>
+          NEAR_ARM.test((part as Phaser.GameObjects.Image).texture?.key),
+        );
+        if (arm < 0) return false;
+        // (Turning puts its parts in another order: each frame.)
+        const at = list.indexOf(image);
+        if (at < 0) rig.root.addAt(image, arm);
+        else if (at !== arm - 1)
+          rig.root.moveTo(image, at < arm ? arm - 1 : arm);
+        return true;
       },
       destroy: () => rig.destroy(),
     };

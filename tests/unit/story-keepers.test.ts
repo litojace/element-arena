@@ -31,11 +31,13 @@ describe("a Keeper's story", () => {
   it("has its view on screen, worded in every language with the boss's title", () => {
     expect(Object.keys(KEEPER_VIEWS).sort()).toEqual([...built].sort());
     for (const boss of built)
-      for (const { id } of LOCALES)
-        expect(
-          MESSAGES[id][KEEPER_VIEWS[boss]!.holding],
-          `${boss} ${id}`,
-        ).toContain("{title}");
+      for (const { id } of LOCALES) {
+        const { holding, settled } = KEEPER_VIEWS[boss]!;
+        for (const key of [holding, ...(settled ? [settled.title] : [])])
+          expect(MESSAGES[id][key], `${boss} ${id} ${key}`).toContain(
+            "{title}",
+          );
+      }
   });
 
   it("begins its phase in the raid's last chapter, with health left", () => {

@@ -50,6 +50,12 @@ export interface ComicRig {
    * is drawn from its art as it is.
    */
   parts?: readonly RigPart[];
+  /**
+   * Puts `image` under its near arm, over its body, and returns true (a
+   * figure with no such arm: false). An image under the arm is placed from
+   * its anchor, in rig units, and goes where the body goes.
+   */
+  underArm?(image: Phaser.GameObjects.Image): boolean;
   destroy(): void;
 }
 
@@ -81,6 +87,8 @@ export interface Guest {
    * a long shadow.
    */
   room?: Partial<Room>;
+  /** The painted pictures it always has with it (carried.ts). */
+  pictures?: readonly string[];
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

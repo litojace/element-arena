@@ -23,7 +23,7 @@ import { itemFacts, type ItemPreview } from "../../item-preview";
 import { titleColorOf } from "../../title-colors";
 import { titleTag } from "../../title-tag";
 import { esc, price, shardPrice } from "../../ui/components";
-import { stageLabel } from "../story-results";
+import { stageLabel } from "../stage-label";
 
 /** The amounts, then a button for each title and item. */
 export function rewardBits(reward: StoryReward) {

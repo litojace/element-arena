@@ -1,17 +1,19 @@
 /**
- * Chapter 3's opening comic, before its first stage (T1): panels 1 to 3b of
+ * Chapter 3's opening comic, before its first stage (T1): panels 0 to 3b of
  * docs/story/chapter-3.md on claude/story-design (section 10, "Opening",
  * with their drawing and motion notes).
  */
 import type { Comic, ComicPage } from "../comic-types";
+import { previously } from "../previously";
 import type { PictureTiming } from "../timed-picture";
+import { CHAPTER_2_ENDING } from "./chapter-2-ending";
 
 /** Tidefin's rowboat at the jetty, its far side and its near side. */
 const BOAT = { x: 18, bottom: 2, height: 17.5 };
 /** The last stretch it glides, and how long that takes. */
 const GLIDE = { from: -16, ms: 3500 };
 const gliding: PictureTiming = {
-  slide: { from: { x: GLIDE.from, y: 0 }, at: 0, ms: GLIDE.ms, aboard: true },
+  slide: { from: { x: GLIDE.from, y: 0 }, at: 0, ms: GLIDE.ms, asLeg: true },
 };
 /** Where you stand on the jetty; in the boat you stand `BOW` off that. */
 const JETTY = { x: 43, bottom: 15, height: 21 };
@@ -69,6 +71,10 @@ export const CHAPTER_3_OPENING: Comic = {
   kicker: "story.ch3.kicker",
   title: "story.ch3.title",
   pages: [
+    // Panel 0 · "Previously": the garden across the water, gone dark · 3 s.
+    previously(CHAPTER_2_ENDING, "went-dark", {
+      caption: "story.ch3.previously",
+    }),
     {
       // Panel 1 · establishing · high angle, down to the boat · 6 s.
       id: "gardens",

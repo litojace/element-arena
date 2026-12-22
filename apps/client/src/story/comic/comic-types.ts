@@ -13,6 +13,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicBackdrop } from "./backdrops";
+import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
@@ -58,14 +59,20 @@ export interface ActorLeg {
 /** A painted picture a figure has with it (cast/thing-in-hand.ts). */
 export interface ThingInHand {
   picture: string;
-  /** Its middle, from the figure's feet, and its width, in rig units: a
-   *  champion is about 100 tall. */
+  /** Its middle, from where the figure's rig stands (a champion's chest, 22
+   *  over its feet; a villager's feet) as it faces right, and its width, in
+   *  rig units: a champion is about 85 tall. */
   x: number;
   up: number;
   width: number;
   /** Degrees. */
   tilt?: number;
+  /** Under its near arm, over its body (one with no arm: behind it). */
+  tucked?: boolean;
 }
+
+/** A backdrop layer someone can stand in (ComicActor.layer). */
+export type SceneryLayer = Extract<LayerName, "mid" | "near">;
 
 export interface ComicActor {
   who: ComicCast;
@@ -98,6 +105,14 @@ export interface ComicActor {
    * ms on. Champions and pets (cast/closed-eyes.ts).
    */
   asleep?: true | { at: number };
+  /**
+   * It belongs to the scenery: it stands in this layer's picture, its spot
+   * in percent of that picture (its first one), so it keeps its place in
+   * the scene (on a street, on a crate) at every panel shape and moves
+   * with it. It keeps its still pose and only breathes: someone far off,
+   * or asleep on their feet.
+   */
+  layer?: SceneryLayer;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -134,6 +149,11 @@ export interface ComicActor {
    * that stays where it stands.
    */
   lamp?: number;
+  /**
+   * It floats this high over the ground (percent of the panel) at its spot:
+   * its shadow lies that far under it, smaller and paler.
+   */
+  floats?: number;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
   /**
@@ -178,6 +198,7 @@ export interface ComicBubble {
 /**
  * Lettered sound: the same letters in every language (03-chapter-1.md),
  * or `{ line }` for the few written in each (a sung note's name, a sign).
+ * A long one breaks where its line has a "\n", centred.
  */
 export interface ComicSound {
   text: string | { line: MessageKey };

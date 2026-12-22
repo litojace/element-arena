@@ -12,7 +12,7 @@ import type { Guest } from "./guest";
  * are otherwise just now (its lantern is out).
  */
 export const villager = (
-  name: string,
+  name: Guest["name"],
   element: string,
   skin: string,
   carries: readonly Carried[] = [],
@@ -20,6 +20,7 @@ export const villager = (
 ): Guest => ({
   name,
   element,
+  pictures: carries.map(({ picture }) => picture),
   prepare: async () =>
     (await import("./pet-guest-rig")).preparePet(skin, carries, colors),
 });

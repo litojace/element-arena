@@ -4,28 +4,13 @@
  * paper lanterns along it. The lanterns' light is not here: a panel lays
  * `lanternGlow` over each and puts them out one by one.
  */
+import { LANTERNS, LANTERN_HEART, LANTERN_SIZE } from "../shallows-lanterns";
 import { FRAME, HORIZON } from "../vale-frame";
 import { bloom, css, fbm, hash01, ink, pen, type Ctx } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-
-/**
- * Where the lanterns hang, left to right: [across the frame, up from the
- * horizon in px, size]. The panel's data places a glow at each
- * (chapters/chapter-2-*.ts), and chapter 3 opens on the same shore.
- */
-export const LANTERNS: readonly (readonly [number, number, number])[] = [
-  [0.352, 26, 0.86],
-  [0.388, 38, 1],
-  [0.423, 30, 0.92],
-  [0.466, 52, 1.12],
-  [0.503, 40, 0.96],
-  [0.547, 58, 1.16],
-  [0.586, 36, 0.9],
-  [0.628, 28, 0.82],
-];
 
 /** A tree that holds the string up at one end: [across, wide, tall, kind]. */
 type Tree = readonly [number, number, number, "round" | "tall" | "spread"];
@@ -209,10 +194,6 @@ export function gardenShore(c: Ctx) {
     ink(c, 1.4, 0.8);
   }
 }
-
-export const LANTERN_SIZE = { w: 130, h: 190 } as const;
-/** Where in its picture the lantern itself hangs, from the top. */
-export const LANTERN_HEART = 65;
 
 /** One lantern lit: paper, its warmth, and its light on the water below. */
 export function lanternGlow(c: Ctx) {

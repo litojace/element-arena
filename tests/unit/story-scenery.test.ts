@@ -20,8 +20,9 @@ import {
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
@@ -39,13 +40,6 @@ const made = SCENERY_SETS.flatMap((s) => [
   ...Object.keys(s.pictures),
   ...Object.keys(s.soft ?? {}),
 ]);
-/** What a comic's figures have with them (ComicActor.has), by name. */
-const heldPictures = (comic: Comic) =>
-  comic.pages.flatMap((page) =>
-    page.panels.flatMap((panel) =>
-      panel.actors.flatMap((actor) => actor.has?.picture ?? []),
-    ),
-  );
 
 describe("the story comic's painted scenery", () => {
   it.each(SCENERY_SETS.map((s) => s.id))(
@@ -110,7 +104,15 @@ describe("the story comic's painted scenery", () => {
 
   it("shows every picture that is painted", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
-    // picture is in a backdrop, or in a panel of some comic, or in a hand.
+    // picture is in a backdrop, in a panel of some comic, in a hand, or
+    // always with someone who is in one (the Captain's teacup).
+    const held = COMICS.flatMap(({ pages }) => pages)
+      .flatMap(({ panels }) => panels)
+      .flatMap(({ actors }) => actors)
+      .flatMap(({ who, has }) => [
+        ...(has ? [has.picture] : []),
+        ...(isGuest(who) ? ((GUESTS[who] as Guest).pictures ?? []) : []),
+      ]);
     const shown = new Set([
       ...Object.values(BACKDROPS).flatMap(({ layers }) =>
         Object.values(layers).flatMap((pieces) =>
@@ -118,7 +120,7 @@ describe("the story comic's painted scenery", () => {
         ),
       ),
       ...COMICS.flatMap(propPicturesFor),
-      ...COMICS.flatMap(heldPictures),
+      ...held,
     ]);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });
@@ -217,5 +219,25 @@ describe("the story comic's painted scenery", () => {
       "utf8",
     );
     expect(backdrops).not.toMatch(/getContext|createElement\("canvas"\)/);
+  });
+});
+
+// Chapter 2's last night: panel 15 showed the garden dark before panel 16
+// put its lanterns out.
+describe("the garden's lanterns across the water", () => {
+  const lanterns = (id: keyof typeof BACKDROPS) =>
+    BACKDROPS[id].layers.far!.filter((p) => p.picture === "shallows-lantern");
+
+  it("burn at the idol's steps until they go out, one after another", () => {
+    const out = lanterns("shallows-idol-top").map((p) => p.until!);
+    expect(out).toHaveLength(8);
+    expect(out).toEqual([...new Set(out)].sort((a, b) => a - b));
+    for (const lit of ["shallows-idol-steps", "shallows-idol-note"] as const) {
+      expect(lanterns(lit), lit).toHaveLength(out.length);
+      expect(
+        lanterns(lit).every((p) => p.until === undefined),
+        lit,
+      ).toBe(true);
+    }
   });
 });
