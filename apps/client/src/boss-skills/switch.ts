@@ -4,7 +4,10 @@
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 
 /** The bosses whose attacks have been drawn anew. */
-export type RedrawnBoss = Extract<RaidBossId, "grumblecrag" | "tidewyrm">;
+export type RedrawnBoss = Extract<
+  RaidBossId,
+  "grumblecrag" | "tidewyrm" | "gloomshade"
+>;
 const active = new Set<RaidBossId>();
 
 /** Draws a boss's attacks anew from now on, or as today. */

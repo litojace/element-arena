@@ -2,6 +2,7 @@
 // (boss-performance.ts forgets them after 0.85 s). Their clock follows the
 // frames but never runs ahead of the server, and stands still in a pause.
 import type { Snapshot } from "@arena/shared";
+import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { BossCast } from "../../boss-performance";
 import { clamp } from "./motion";
 
@@ -9,6 +10,8 @@ export interface Landing<Extra = object> {
   /** Its age when the next warning came: kit/aftermath.ts. */
   warned?: number;
   cast: BossCast;
+  /** Its warning as it last stood, for what a cast doesn't carry. */
+  warning?: RaidWarning;
   age: number;
   landed: number;
   /** What its effect keeps between frames (its broken shapes, its trail). */
@@ -16,6 +19,7 @@ export interface Landing<Extra = object> {
 }
 export class Landings {
   private readonly all = new Map<number, Landing>();
+  private warnings = new Map<number, RaidWarning>();
   private last = -1;
   private raid = -1;
 
@@ -43,10 +47,12 @@ export class Landings {
       if (!this.all.has(cast.id) && life(cast.kind))
         this.all.set(cast.id, {
           cast: { ...cast },
+          warning: this.warnings.get(cast.id),
           age: cast.age,
           landed: state.time - cast.age,
           kept: {},
         });
+    this.warnings = new Map((state.raid?.warnings ?? []).map((w) => [w.id, w]));
     for (const [id, hit] of this.all)
       if (hit.age > (life(hit.cast.kind) ?? 0)) this.all.delete(id);
     return this.all.values();

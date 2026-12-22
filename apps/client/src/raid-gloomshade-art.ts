@@ -1,7 +1,7 @@
+import { bossSkillsOf } from "./boss-skills/switch";
 import { paintInkpurr } from "./boss-inkpurr-rig";
 import {
   BEAM_SECONDS,
-  BLOB_STAGGER,
   BURST_SECONDS,
   FIZZLE_SECONDS,
   GRAB_SECONDS,
@@ -20,6 +20,7 @@ import {
   pulseWave,
   splitAppear,
   splitBlobs,
+  splitPaths,
   type InkStreak,
   type SplitBlob,
 } from "./raid-inkpurr-fx";
@@ -488,6 +489,9 @@ function paintYard(
   }
 }
 
+/** Boss skills 2.0 draws the ink itself; Reduce motion keeps this one. */
+const drawnAnew = (reduced: boolean) => bossSkillsOf("gloomshade") && !reduced;
+
 /** Every Gloomshade warning. Returns false for kinds it doesn't draw. */
 export function drawGloomshadeWarning(
   g: G,
@@ -601,16 +605,17 @@ export function drawGloomshadeWarning(
           h - 6,
         );
         // Ink hands rising out of the stone (raid-inkpurr-fx.ts).
-        handsOnTile(
-          g,
-          (c + 0.5) * tw,
-          (rr + 0.5) * th + 30,
-          Math.min(1, progress * 1.3),
-          t,
-          c * 3 + rr,
-          reduced,
-          low,
-        );
+        if (!drawnAnew(reduced))
+          handsOnTile(
+            g,
+            (c + 0.5) * tw,
+            (rr + 0.5) * th + 30,
+            Math.min(1, progress * 1.3),
+            t,
+            c * 3 + rr,
+            reduced,
+            low,
+          );
       }
     if (shifting) {
       // A turn-around arrow in the corner: this board will flip.
@@ -655,18 +660,20 @@ export function drawGloomshadeWarning(
       )
       .strokePath();
     // the little ink ghost coming down on them (beside the name tag)
-    inkGhost(
-      g,
-      x + 52,
-      y - 56 - (1 - progress) * 50,
-      1.4,
-      0.5 + progress * 0.5,
-      0,
-      low,
-    );
+    if (!drawnAnew(reduced))
+      inkGhost(
+        g,
+        x + 52,
+        y - 56 - (1 - progress) * 50,
+        1.4,
+        0.5 + progress * 0.5,
+        0,
+        low,
+      );
     return true;
   }
   if (w.kind === "split") {
+    if (drawnAnew(reduced)) return true;
     // It shivers apart: rings spinning out from it.
     for (let k = 0; k < 3; k++) {
       const a = (reduced ? 0 : t * 4) + (k * Math.PI * 2) / 3;
@@ -751,7 +758,8 @@ export function drawGloomshade(
       cues.push("roar");
     }
   if (m.seen.size > 200) m.seen = new Set(r.warnings.map((w) => w.id));
-  const low = fxFor(g.scene).density < 0.5;
+  const low = fxFor(g.scene).density < 0.5,
+    anew = drawnAnew(reduced);
   // New copies: a split. The ink of every body before it (all alike)
   // divides into glossy blobs that arc out to every spot, the real one's
   // included, and each body pops up where its blob lands. Blobs leave in
@@ -762,24 +770,19 @@ export function drawGloomshade(
   if (split) {
     m.splitAt = m.time;
     cues.push("slam");
-    const before = [m.last ?? { x: boss.x, y: boss.y }, ...m.copies.values()]
-      .map((b) => ({ x: b.x, y: b.y }))
-      .sort((a, b) => a.x - b.x);
-    const spots = [
-      { id: 0, x: boss.x, y: boss.y },
-      ...(r.decoys ?? []).map((d) => ({ id: d.id, x: d.x, y: d.y })),
-    ].sort((a, b) => a.x - b.x);
-    m.popDelay = new Map(spots.map((s, k) => [s.id, k * BLOB_STAGGER]));
-    m.blobs = spots.map((s, k) => {
-      const f = before[k % before.length];
-      return {
-        from: { x: f.x, y: f.y - 70 },
-        to: { x: s.x, y: s.y },
-        delay: k * BLOB_STAGGER,
-        arc: 120 + k * 20,
-      };
-    });
-    for (const f of before) m.puff(f.x, f.y - 30, low ? 8 : 14, CURSE, reduced);
+    const before = [m.last ?? { x: boss.x, y: boss.y }, ...m.copies.values()],
+      paths = splitPaths(before, [
+        { id: 0, x: boss.x, y: boss.y },
+        ...(r.decoys ?? []),
+      ]);
+    m.popDelay = new Map(paths.map((p) => [p.id, p.delay]));
+    m.blobs = paths.map((p) => ({
+      ...p,
+      from: { x: p.from.x, y: p.from.y - 70 },
+    }));
+    if (!anew)
+      for (const f of before)
+        m.puff(f.x, f.y - 30, low ? 8 : 14, CURSE, reduced);
   }
   // Found: the copies vanish in a gold burst. A copy popped by a hit (or a
   // split's old copies) bursts into violet motes.
@@ -788,10 +791,11 @@ export function drawGloomshade(
   const found = exposed && !m.exposed && live;
   if (found) {
     cues.push("crash");
-    m.bursts.push({ x: boss.x, y: boss.y - 60, t0: m.time, size: 1.4 });
+    if (!anew)
+      m.bursts.push({ x: boss.x, y: boss.y - 60, t0: m.time, size: 1.4 });
   }
   for (const [id, c] of m.copies)
-    if (!now.has(id) && live && !split)
+    if (!now.has(id) && live && !split && !anew)
       if (found) {
         m.bursts.push({ x: c.x, y: c.y - 40, t0: m.time, size: 1 });
         m.puff(c.x, c.y - 40, low ? 6 : 12, MOON, reduced);
@@ -810,7 +814,7 @@ export function drawGloomshade(
   if (dead && m.deathAt < 0) {
     m.deathAt = m.time;
     cues.push("fall");
-    m.puff(boss.x, boss.y - 40, 30, LAMP_HOT, reduced, 120);
+    if (!anew) m.puff(boss.x, boss.y - 40, 30, LAMP_HOT, reduced, 120);
   }
   m.hp = boss.hp;
   m.phase = r.phase;
@@ -841,7 +845,7 @@ export function drawGloomshade(
   // Inkpurr's ink lunges (raid-inkpurr-fx.ts): each lane is followed while it
   // is warned; when it lands, an ink streak races down it and leaves a splat.
   const ids = new Set(r.warnings.map((w) => w.id));
-  for (const w of r.warnings)
+  for (const w of anew ? [] : r.warnings)
     if (w.kind === "lunge")
       m.lunges.set(w.id, {
         x: w.x,
@@ -964,9 +968,9 @@ export function drawGloomshade(
   // In the air, in front of everyone: the split's blobs, the curse's beam
   // from every body's gem alike, and the found bursts.
   const air = at ? at("ink-air", 1000) : g;
-  splitBlobs(air, m.blobs, t - m.splitAt, reduced, low);
+  if (!anew) splitBlobs(air, m.blobs, t - m.splitAt, reduced, low);
   for (const w of r.warnings) {
-    if (w.kind !== "curse") continue;
+    if (w.kind !== "curse" || anew) continue;
     const target = state.players.find((p) => p.id === w.targetId && p.hp > 0);
     const age = state.time - (w.startedAt ?? w.at - 1);
     if (!target || age < 0 || age > BEAM_SECONDS) continue;

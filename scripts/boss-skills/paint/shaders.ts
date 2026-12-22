@@ -47,6 +47,8 @@ void main(){
  if(!hit)return;
  p+=v*t;map(p);float id=gId;vec3 n=normalAt(p);
  vec4 c=paint(p,n,v,id);
+ // Painted less than nothing: left out, outline and all.
+ if(c.a<0.)return;
  oColor=vec4(c.rgb*c.a,c.a);oForm=vec4(n.xy,t,id);
 }`;
 

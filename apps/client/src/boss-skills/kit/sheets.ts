@@ -4,6 +4,8 @@ import type Phaser from "phaser";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import cragmuffCells from "../sheets/cragmuff.json";
 import cragmuff from "../sheets/cragmuff.webp";
+import inkpurrCells from "../sheets/inkpurr.json";
+import inkpurr from "../sheets/inkpurr.webp";
 import tidelotlCells from "../sheets/tidelotl.json";
 import tidelotl from "../sheets/tidelotl.webp";
 import lagoonCells from "../sheets/tidelotl-lagoon.json";
@@ -29,6 +31,7 @@ const SHEETS: Record<RedrawnBoss, readonly Sheet[]> = {
     sheet("tidelotl", tidelotl, tidelotlCells),
     sheet("tidelotl-lagoon", lagoon, lagoonCells),
   ],
+  gloomshade: [sheet("inkpurr", inkpurr, inkpurrCells)],
 };
 /** A picture by its name: the texture it is on, and where. */
 export function pictureOf(boss: RedrawnBoss, name: string) {

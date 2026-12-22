@@ -7,6 +7,7 @@ import type { BossCast } from "../boss-performance";
 import type { Fx } from "../fx-engine";
 import { drawCragmuffSkills } from "./cragmuff";
 import { followOf } from "./kit/follow";
+import { drawInkpurrSkills } from "./inkpurr";
 import { Stage } from "./kit/stage";
 import { bossSkillsOf } from "./switch";
 import { drawTidelotlSkills } from "./tidelotl";
@@ -14,6 +15,7 @@ import { drawTidelotlSkills } from "./tidelotl";
 const DRAWN = {
   grumblecrag: drawCragmuffSkills,
   tidewyrm: drawTidelotlSkills,
+  gloomshade: drawInkpurrSkills,
 };
 
 /** The most pictures one frame of a fight shows at once. */

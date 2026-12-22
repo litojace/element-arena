@@ -100,6 +100,17 @@ export class Stage {
   get chapter() {
     return Math.min(3, Math.max(1, this.state.raid!.phase));
   }
+  /** Whether any of a box about (x, y), so far each way, is on screen. */
+  sees(x: number, y: number, across: number, down = across) {
+    const view = this.fx.scene.cameras.main.worldView;
+    return (
+      !view?.width ||
+      (x > view.x - across &&
+        x < view.x + view.width + across &&
+        y > view.y - down &&
+        y < view.y + view.height + down)
+    );
+  }
   behindBoss() {
     return this.fx.depthAt(this.boss.y) - TICK;
   }

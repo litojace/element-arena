@@ -2,6 +2,7 @@
 // the whole floor, with light moving on it for as long as it stands.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { TIDEWYRM } from "../../../../../packages/shared/src/raid";
+import { closeIn } from "../kit/edges";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Landing } from "../kit/landings";
 import { type Stage, UNDER_PIECES } from "../kit/stage";
@@ -69,45 +70,20 @@ const SHORE = { long: 320, deep: 68 };
 
 /** The edge of the water as it closes in from all four sides. */
 function incoming(stage: Stage, u: number) {
-  const { x: vx, y: vy, width, height } = stage.fx.scene.cameras.main.worldView,
-    near = SHORE.long / 2,
-    shown = (x: number, y: number, across: number, down: number) =>
-      !width ||
-      (x > vx - across &&
-        x < vx + width + across &&
-        y > vy - down &&
-        y < vy + height + down),
-    alpha = smooth(u / 0.06) * smooth((1 - u) / 0.5);
-  const run = easeOut(clamp(u * 1.1)),
-    left = mix(COURT.left + 10, 560, run),
-    top = mix(COURT.top + 10, 330, run),
-    sides = [
-      // Where its middle is, which way it lies, and how long it is.
-      { x: 800, y: top, turn: 0, long: 1600 - 2 * left },
-      { x: 800, y: 900 - top, turn: Math.PI, long: 1600 - 2 * left },
-      { x: left, y: 450, turn: -Math.PI / 2, long: 900 - 2 * top },
-      { x: 1600 - left, y: 450, turn: Math.PI / 2, long: 900 - 2 * top },
-    ];
-  for (const [side, { x, y, turn, long }] of sides.entries()) {
-    const lengths = Math.max(1, Math.round(long / SHORE.long)),
-      scale = long / (lengths * SHORE.long),
-      across = turn % Math.PI === 0;
-    for (let i = 0; i < lengths; i++) {
-      const along = (i - (lengths - 1) / 2) * SHORE.long * scale,
-        px = across ? x + along : x,
-        py = across ? y : y + along;
-      if (
-        !shown(px, py, across ? near : SHORE.deep, across ? SHORE.deep : near)
-      )
-        continue;
-      stage.put(`shore-${side % 3}`, px, py, 0, {
-        scale,
+  const run = easeOut(clamp(u * 1.1));
+  closeIn(
+    stage,
+    mix(COURT.left + 10, 560, run),
+    mix(COURT.top + 10, 330, run),
+    {
+      ...SHORE,
+      name: (side) => `shore-${side % 3}`,
+      look: {
         tall: stage.low ? 0.75 : 1,
-        turn,
-        alpha,
+        alpha: smooth(u / 0.06) * smooth((1 - u) / 0.5),
         depth: UNDER_PIECES,
         clear: true,
-      });
-    }
-  }
+      },
+    },
+  );
 }

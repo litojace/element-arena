@@ -1,5 +1,5 @@
 // Sculpts every boss's effect pictures and writes the sheets the game loads:
-//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon]
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,20 @@ import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
 import { bubble, cell } from "./bubbles";
 import { geyser, shore, swash, whirl, wisp } from "./lagoon";
+import { ghost, kitten, mitt, reach } from "./ink-paws";
+import {
+  climb,
+  lick,
+  moon,
+  night,
+  pool,
+  print,
+  splat,
+  stroke,
+  swell,
+  wellFar,
+  wellNear,
+} from "./ink-spills";
 import { block, cluster, fire, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
@@ -45,6 +59,23 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [whirl, 1],
     [bubble, 1.5],
     [cell, 1.3],
+  ],
+  inkpurr: [
+    [mitt, 1.4],
+    [reach, 1.3],
+    [kitten, 1.4],
+    [ghost, 1.5],
+    [stroke, 1.3],
+    [pool, 1.2],
+    [moon, 1.6],
+    [wellFar, 1.1],
+    [wellNear, 1.1],
+    [lick, 1.4],
+    [swell, 1.4],
+    [splat, 1.2],
+    [print, 2.6],
+    [climb, 1.4],
+    [night, 1.2],
   ],
 };
 const asked = process.argv.slice(2);
