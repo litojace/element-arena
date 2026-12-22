@@ -1,6 +1,10 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type { CharacterId } from "@arena/shared";
-import { rigAssets, type RigAsset } from "../../../animation/assets";
+import {
+  partLayout,
+  rigAssets,
+  type RigAsset,
+} from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
@@ -75,6 +79,9 @@ export const championRig =
     let drawn = false;
     const seen = facingKey(champion, order.facing);
     const worn = glassesOnChampion(champion, order.facing, look.skin);
+    const head = partLayout(champion, "head", order.facing, look.skin);
+    /** From the joint its head turns on up to its top, rig units. */
+    const crown = (head.originY * head.box[3]) / ART_PER_RIG_UNIT;
     return {
       parts: assets
         .filter((a) => a.key.startsWith(seen))
@@ -115,14 +122,24 @@ export const championRig =
         if (!over) return [];
         const c = Math.cos(over.rotation),
           s = Math.sin(over.rotation);
-        return worn.at.map(({ x, y, flip }) => ({
+        return worn.at.map(({ x, y, flip, turn }) => ({
           over,
           x: over.x + c * x - s * y,
           y: over.y + s * x + c * y,
-          rotation: over.rotation,
+          rotation: over.rotation + turn,
           width: worn.width,
           flip,
         }));
+      },
+      crownOn() {
+        const head = rig.picture("head");
+        if (!head) return undefined;
+        const turn = head.rotation;
+        return {
+          root: head.parentContainer,
+          x: head.x + Math.sin(turn) * crown,
+          y: head.y - Math.cos(turn) * crown,
+        };
       },
       destroy: () => rig.destroy(),
     };

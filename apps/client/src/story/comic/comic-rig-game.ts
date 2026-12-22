@@ -25,6 +25,7 @@ import {
   cutOut,
   heldMove,
   holdStill,
+  hasMoreOn,
   inOwnLook,
   liveDensity,
   partShare,
@@ -34,6 +35,7 @@ import {
 } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
 import { championAssets, championRig, facingAssets } from "./cast/champion";
+import { withStars } from "./cast/seeing-stars";
 import { glassesPictures, withGlasses } from "./cast/sunglasses";
 import { loadPictures } from "./scenery/pictures";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
@@ -112,7 +114,7 @@ export class ComicRigGame {
       ...new Map(list.map((o) => [poseKey(o), o])).values(),
     ];
     const unique = each(orders);
-    const ownLooks = each(unique.filter((o) => o.skin).map(inOwnLook));
+    const ownLooks = each(unique.filter(hasMoreOn).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -196,7 +198,8 @@ export class ComicRigGame {
     const dressed = order.glasses
       ? withGlasses(maker, order.glasses, this.worn)
       : maker;
-    return dressed(this.scene, index * CAST_DEPTH, order);
+    const whole = order.stars ? withStars(dressed) : dressed;
+    return whole(this.scene, index * CAST_DEPTH, order);
   }
 
   /** Every pose's still picture, by its key. */
@@ -204,7 +207,7 @@ export class ComicRigGame {
     const own = this.paint(this.ownLooks, OWN_LOOK_ZOOM);
     const stills = this.paint(this.unique, this.zoom);
     for (const o of this.unique)
-      if (o.skin)
+      if (hasMoreOn(o))
         stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
     return stills;
   }

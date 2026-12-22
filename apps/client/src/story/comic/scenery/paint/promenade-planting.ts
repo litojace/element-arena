@@ -146,11 +146,30 @@ export function palmTub(
 
 /** A palm in its marble tub at the context's origin. */
 export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
-  const { h, side, tan, seed } = p;
+  const { h, side, seed } = p;
   const r = rng(seed);
-  const tub = h * 0.17,
-    wide = h * 0.13;
-  const lean = (r() - 0.5) * h * 0.05;
+  const tub = h * 0.17;
+  palm(c, s, haze, p, { lean: (r() - 0.5) * h * 0.05, foot: tub, r });
+  palmTub(c, s, haze, { tub, wide: h * 0.13, side, seed });
+}
+
+/**
+ * A palm's trunk and crown, no pot: its trunk starts at `foot` over the
+ * context's origin and bends `lean` to one side on its way up. `browned`:
+ * how brown its tanned tips have gone, of all the way.
+ */
+export function palm(
+  c: Ctx,
+  s: number,
+  haze: Haze,
+  { h, side, tan, seed }: PalmLook,
+  {
+    lean,
+    foot: tub,
+    browned = 0.62,
+    r = rng(seed),
+  }: { lean: number; foot: number; browned?: number; r?: () => number },
+) {
   const cx = lean,
     cy = -h;
   // Fronds at the back first, then the trunk, then those in front.
@@ -166,7 +185,11 @@ export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
     return (t: number) => {
       const lit = mix(green, PROM.leafLit, toward * 0.36);
       return tan
-        ? mix(lit, PROM.leafTan, toward ** 1.6 * clamp01(t * 1.15 - 0.1) * 0.62)
+        ? mix(
+            lit,
+            PROM.leafTan,
+            toward ** 1.6 * clamp01(t * 1.15 - 0.1) * browned,
+          )
         : lit;
     };
   };
@@ -216,7 +239,6 @@ export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
   c.arc(cx, cy + h * 0.012, h * 0.022, 0, Math.PI * 2);
   c.fillStyle = css(haze(PROM.barkDeep));
   c.fill();
-  palmTub(c, s, haze, { tub, wide, side, seed });
 }
 
 /**

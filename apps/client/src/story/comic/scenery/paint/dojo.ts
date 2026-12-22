@@ -16,6 +16,7 @@ import { bambooFence, culm, type Culm } from "./dojo-bamboo";
 import { deck } from "./dojo-deck";
 import { azalea, eastGlow, gardenStone, gravelBed } from "./dojo-garden";
 import { foldingScreen } from "./dojo-screen";
+import { palm } from "./promenade-planting";
 import { petals } from "./mirror-garden-parts";
 import { overTheRoofs } from "./mirror-garden-wide";
 import { PROM } from "./promenade-palette";
@@ -48,10 +49,24 @@ const clump = (x: number, wide: number, n: number, seed: number): Culm[] =>
     };
   });
 
+/** Over the fence from the street, its tips browned by the light it faces. */
+function leaningPalm(c: Ctx) {
+  c.save();
+  c.translate(1130, FENCE.foot);
+  palm(
+    c,
+    1,
+    (col) => mix(col, PROM.glareHaze, 0.12),
+    { h: 452, side: 1, tan: true, seed: 12 },
+    { lean: 200, foot: 0, browned: 1 },
+  );
+  c.restore();
+}
+
 export function dojo(c: Ctx) {
   for (const stem of [
     ...clump(250, 420, 6, 70),
-    ...clump(1010, 420, 6, 80),
+    ...clump(850, 300, 4, 80),
     ...clump(3330, 420, 6, 90),
   ])
     culm(c, behind, stem);
@@ -71,6 +86,7 @@ export function dojo(c: Ctx) {
     lean: 96,
     seed: 104,
   });
+  leaningPalm(c);
   gravelBed(c, FENCE.foot - 8, DECK + 6);
   castShade(c, (g) => g.fillRect(-20, FENCE.foot - 6, FRAME.w + 40, 18), 8);
   bambooFence(c, { x0: -20, x1: FRAME.w + 20, ...FENCE, seed: 110 });

@@ -98,6 +98,8 @@ export interface ComicActor {
   asleep?: boolean;
   /** Sunglasses it wears: champions and pets. */
   glasses?: WornGlasses;
+  /** It sees stars: they go round over its head (cast/seeing-stars.ts). Champions. */
+  stars?: true;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**

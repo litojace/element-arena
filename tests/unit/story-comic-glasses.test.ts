@@ -48,6 +48,9 @@ describe("sunglasses in a comic", () => {
       // Behind: an arm's end either side, as wide apart as the eyes or more.
       const [a, b] = back?.at ?? [];
       if (!a || !b || a.x > -15 || b.x < 15) lost.push(`${key} back`);
+      // Each lies along the head's edge, its end never turned away from it.
+      if (a && b && (a.turn > 0 || b.turn < 0 || b.turn > 1))
+        lost.push(`${key} back turned ${a.turn}, ${b.turn}`);
       if (a && b && front && b.x - a.x < front.width * 0.9)
         lost.push(`${key} back ${b.x - a.x} for eyes ${front.width}`);
     }

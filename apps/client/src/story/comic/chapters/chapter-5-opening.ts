@@ -170,7 +170,10 @@ const atYourSpeed: ComicPanel = {
   ],
 };
 
-/** Panel 3 · close · slightly low · 4 s: a flower stuck facing the light. */
+/**
+ * Panel 3 · close · slightly low · 4 s: a flower stuck facing the light. You
+ * stand between it and the light, so it faces you both.
+ */
 const madameSunny: ComicPanel = {
   backdrop: "promenade-door",
   width: 1,
@@ -184,19 +187,18 @@ const madameSunny: ComicPanel = {
     {
       who: "you",
       pose: "idle",
-      facing: "right",
+      facing: "left",
       tag: true,
       glasses: { pair: "coral" },
-      spot: { x: 12, bottom: 14, height: 44 },
+      spot: { x: 84, bottom: 14, height: 44 },
     },
     {
-      // It speaks to you over its shoulder: its stem won't turn.
       who: "madameSunny",
       pose: "idle",
       facing: "right",
       tilt: 7,
       glasses: { pair: "lilac" },
-      spot: { x: 52, bottom: 14, height: 38 },
+      spot: { x: 38, bottom: 14, height: 38 },
     },
   ],
   cues: [{ at: 600, cue: "creak" }],
@@ -204,16 +206,16 @@ const madameSunny: ComicPanel = {
     {
       who: "madameSunny",
       line: "story.ch5.opening.allTheWayUp",
-      left: 32,
-      right: 6,
+      left: 22,
+      right: 24,
       top: 3,
       at: 900,
     },
     {
       who: "madameSunny",
       line: "story.ch5.opening.hasntBlinked",
-      left: 36,
-      right: 8,
+      left: 22,
+      right: 24,
       top: 26,
       at: 2600,
     },

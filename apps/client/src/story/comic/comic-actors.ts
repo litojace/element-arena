@@ -40,15 +40,20 @@ export interface PoseOrder {
   crest?: number;
   /** The sunglasses it wears (ComicActor.glasses). */
   glasses?: WornGlasses;
+  /** Stars go round over its head (ComicActor.stars). */
+  stars?: boolean;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
 
-/** `order` in the champion's own look: what its skin is sized by. */
+/** `order` in the champion's own look and no stars: what it is sized by. */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
+  stars: undefined,
 });
+/** Whether its picture holds more than what it is sized by. */
+export const hasMoreOn = (order: PoseOrder) => !!order.skin || !!order.stars;
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -70,6 +75,7 @@ export const poseKey = (p: PoseOrder) =>
     p.glasses
       ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
       : "",
+    p.stars ? "stars" : "",
     p.mood ?? "",
   ].join("|");
 

@@ -42,16 +42,13 @@ export const CHAPTER_5_DOJO: Comic = {
             to: { x: 2, y: 0, zoom: 1.1 },
             ms: 4000,
           },
-          actors: [
-            { ...LUMOTH, mood: "dizzy", moods: [{ at: 500, mood: "happy" }] },
-            YOU,
-          ],
+          actors: [{ ...LUMOTH, mood: "dizzy", stars: true }, YOU],
           bubbles: [
             {
               who: "lumoth",
               line: "story.ch5.dojo.wontTurnDown",
-              left: 27,
-              right: 25,
+              left: 40,
+              right: 12,
               top: 4,
               at: 800,
             },
@@ -78,8 +75,8 @@ export const CHAPTER_5_DOJO: Comic = {
             {
               who: "lumoth",
               line: "story.ch5.dojo.soPretty",
-              left: 10,
-              right: 44,
+              left: 40,
+              right: 12,
               top: 4,
               at: 600,
             },

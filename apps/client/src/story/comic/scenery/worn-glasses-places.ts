@@ -12,7 +12,7 @@ export const wornPairs = Object.keys(WORN_PAIRS) as WornPair[];
 
 /**
  * Which way its wearer looks: at us, to the left (turned over: right), or
- * away, where one arm's end shows at the head's right edge (turned over: left).
+ * away, where one arm's tip shows at the head's right edge (turned over: left).
  */
 export type GlassesView = "front" | "side" | "back";
 export const glassesViews: readonly GlassesView[] = ["front", "side", "back"];
@@ -27,7 +27,7 @@ export const PAIR_WIDTH = 86;
 export const GLASSES_BOX = {
   front: { w: 104, h: 52, on: { x: 52, y: 26 } },
   side: { w: 78, h: 52, on: { x: 22, y: 26 } },
-  back: { w: 28, h: 36, on: { x: 22, y: 10 } },
+  back: { w: 18, h: 24, on: { x: 14, y: 6 } },
 } as const satisfies Record<
   GlassesView,
   { w: number; h: number; on: { x: number; y: number } }

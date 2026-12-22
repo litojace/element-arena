@@ -23,8 +23,11 @@ const SCALE = 4;
 /** The pen, as fine as on the stall's pairs at their size. */
 const PEN = 1.5;
 const DARK = 0.72;
-/** How thick an arm's end is, seen from behind. */
-const ROD = 5.9;
+/** How thick an arm's tip is, seen from behind, and its edge's pen. */
+const TIP = 3.3;
+const TIP_PEN = 1.15;
+/** The head's own outline, which a tip comes out from under. */
+const HEAD_LINE = 1.5;
 /** A pair's width from its middle to a lens's, and its rims' reach past it. */
 const W = PAIR_WIDTH / 1.05;
 
@@ -75,23 +78,25 @@ const DRAW: Record<GlassesView, (c: Ctx, kind: number) => void> = {
     ]);
     lens(c, PEN, { cx: 0, k: 1, rx: near, ry, kind, dark: DARK });
   },
-  /** Round the head's edge, and down behind the ear: a slim, bent rod. */
+  /** Its arm runs along the head's side, out of sight: only its tip shows, inside the head's edge, bent down along it. */
   back(c, kind) {
     const rim = frameOf(kind);
+    c.beginPath();
+    c.rect(-40, -40, 40 - HEAD_LINE, 80);
+    c.clip();
     const rod = () => {
       c.beginPath();
-      c.moveTo(1.5, -1);
-      c.lineTo(-5, -1);
-      c.quadraticCurveTo(-12, -0.5, -13.5, 7);
-      c.lineTo(-14, 15);
+      c.moveTo(3, -1.6);
+      c.quadraticCurveTo(-5.4, -1.8, -6, 4);
+      c.lineTo(-5.4, 12);
     };
     c.lineCap = c.lineJoin = "round";
     rod();
-    c.lineWidth = pen(ROD + 2 * 1.8);
+    c.lineWidth = pen(TIP + 2 * TIP_PEN);
     c.strokeStyle = inkCss();
     c.stroke();
-    c.lineWidth = pen(ROD);
-    const g = c.createLinearGradient(-6, -4, -12, 16);
+    c.lineWidth = pen(TIP);
+    const g = c.createLinearGradient(-2, -4, -6, 12);
     g.addColorStop(0, css(mix(rim, PROM.white, 0.4)));
     g.addColorStop(0.35, css(rim));
     g.addColorStop(1, css(tone(rim, -0.3)));

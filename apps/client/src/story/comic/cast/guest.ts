@@ -11,6 +11,7 @@ import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { PoseOrder } from "../comic-actors";
+import type { CrownPlace } from "./seeing-stars";
 import type { GlassesPlace } from "./sunglasses";
 
 /** What a figure does this frame. */
@@ -56,6 +57,8 @@ export interface ComicRig {
    * edge of its head seen from behind.
    */
   glassesOn?(): readonly GlassesPlace[];
+  /** The top of its head, just rendered, in the container it draws in. */
+  crownOn?(): CrownPlace | undefined;
   destroy(): void;
 }
 
