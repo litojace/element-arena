@@ -8,6 +8,8 @@ export const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
 /** 0 → 1 as `t` goes from `a` to `b`. */
 export const span = (t: number, a: number, b: number) =>
   clamp01((t - a) / (b - a));
+/** From `a` to `b`, `k` of the way (0 to 1). */
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const easeOut = (k: number) => 1 - (1 - k) ** 3;
 export const easeIn = (k: number) => k * k;
 /** A pop with a little overshoot (0 → 1). */

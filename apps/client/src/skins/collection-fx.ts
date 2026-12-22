@@ -12,6 +12,7 @@ import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
 import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
+import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 
 /**
  * The Shop's all-fighter collection pieces in play: auras under the fighter,
@@ -414,14 +415,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       burst(18, (i) => ({ x: x + rnd(-24, 24) * sc, y: top, vx: rnd(-150, 150), vy: rnd(-260, -120), life: rnd(0.9, 1.3), size: 2.6 * sc, color: [0xff6fa8, 0x6fd6ff, 0xffd65b, 0x8fe06a][i % 4], shape: "confetti", spin: rnd(-12, 12) }));
       return true;
     }
-    case "galaxy-entrance":
-      // Rings fall inward like a tunnel of stars.
-      for (let k = 0; k < 4; k++) emit({ x, y: y - 10 * sc, vx: 0, vy: 0, life: 0.3 + k * 0.12, size: (14 - k * 3) * sc, color: k % 2 ? 0x9fd8ff : 0xc86bff, shape: "ring" });
-      burst(20, (i) => {
-        const a = (i / 20) * TAU;
-        return { x: x + Math.cos(a) * 60 * sc, y: y - 10 * sc + Math.sin(a) * 30 * sc, vx: -Math.cos(a) * 150, vy: -Math.sin(a) * 75, life: 0.4, size: 2.4 * sc, color: 0xffffff, shape: "star" };
-      });
-      return true;
     case "retro-entrance": {
       // Player One spawns: a column of pixels drops onto the spot as a
       // blocky beam, a ring of pixels skids out over the ground and a few
@@ -1130,6 +1123,8 @@ export function fitEntrance(own: FxParticle[], extra: FxParticle[], budget = ENT
 }
 /** A one-off burst when the round greeting starts, plus its rarity flourish. */
 export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number, flourishOnly = false) {
+  // A signature entrance is all drawn: no burst, no shared flourish.
+  if (id in SIGNATURE_ENTRANCES) return true;
   // A soft halo under each particle, unless it says otherwise (big pieces
   // such as a gift box's walls would turn into a blur).
   const own: FxParticle[] = [],
@@ -1240,6 +1235,7 @@ export const DRAWN_ENTRANCES: Record<string, DrawnEntrance> = {
   "rainbow-entrance": { length: ARCH.clouds[1], reach: { w: 256, h: 136, feet: 0.74 }, still: 0.55, draw: drawRainbowArch },
   ...RAID_DRAWN_ENTRANCES,
   ...SEASON_DRAWN_ENTRANCES,
+  ...SIGNATURE_ENTRANCES,
 };
 /** The room an entrance's burst takes in a thumbnail (DrawnEntrance.reach). */
 export type EntranceReach = DrawnEntrance["reach"];
@@ -1263,7 +1259,6 @@ export const ENTRANCE_FRAME: EntranceReach = { w: 104, h: 92, feet: 0.82 };
 const BURST_REACH: Record<string, EntranceReach> = {
   "borealis-entrance": { w: 150, h: 185, feet: 0.795 },
   "portal-entrance": { w: 120, h: 151, feet: 0.732 },
-  "galaxy-entrance": { w: 120, h: 118, feet: 0.705 },
   "bubble-entrance": { w: 126, h: 124, feet: 0.73 },
   "festival-entrance": { w: 126, h: 123, feet: 0.747 },
   "nova-entrance": { w: 136, h: 127, feet: 0.732 },
@@ -1277,11 +1272,18 @@ const BURST_REACH: Record<string, EntranceReach> = {
 /** The room an entrance takes in a thumbnail: drawn, wide burst or usual. */
 export const entranceReach = (id: string): EntranceReach =>
   DRAWN_ENTRANCES[id]?.reach ?? BURST_REACH[id] ?? ENTRANCE_FRAME;
+/** The room a finale takes in a thumbnail: its scene's, or the usual. */
+export const victoryReach = (id: string): EntranceReach =>
+  SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
+/** The moment a finale's catalogue tile shows, if it names its own. */
+export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTORIES[id]?.still;
+/** Whether a finale is a scene of its own, without the shared sparkles. */
+export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;
 /** Draw an entrance's drawn part. False when it has none or has played. */
-export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G) {
+export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G, flat?: number, plain = false) {
   const drawn = DRAWN_ENTRANCES[id];
   if (!drawn || t < 0 || t > drawn.length) return false;
-  drawn.draw(under, x, y, sc, t, front);
+  drawn.draw(under, x, y, sc, t, front, flat, plain);
   return true;
 }
 /**
@@ -1289,6 +1291,8 @@ export function drawCollectionEntrance(under: G, id: string, x: number, y: numbe
  * draws on `under` and every particle is emitted `behind`: a finale plays
  * behind the champion and never covers its face. `_front` (the layer in
  * front of the fighter) is accepted for the call shape but never drawn on.
+ * `flat`: how flat the ground is seen, where the caller knows it.
+ * `plain`: Low graphics (a signature scene without its extras).
  */
 export function drawCollectionVictory(
   _front: G,
@@ -1302,7 +1306,14 @@ export function drawCollectionVictory(
   t: number,
   dt: number,
   first: boolean,
+  flat?: number,
+  plain = false,
 ) {
+  const scene = SIGNATURE_VICTORIES[id];
+  if (scene) {
+    if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain);
+    return true;
+  }
   const emit0 = emit;
   emit = (p) => emit0({ ...p, glow: true, behind: true });
   // The raid bosses' finales (raid-victory-fx.ts), then the rest.

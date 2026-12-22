@@ -35,6 +35,7 @@ export interface DrawnEntrance {
    * Draw it `t` seconds in. `front`: a layer over the fighter, for what
    * lies on the near half of the ground (a match passes it; elsewhere it is
    * `under`). `flat`: the ground plane's flatness where the caller knows it.
+   * `plain`: Low graphics: the object itself, without its extras.
    */
   draw: (
     under: G,
@@ -44,6 +45,7 @@ export interface DrawnEntrance {
     t: number,
     front?: G,
     flat?: number,
+    plain?: boolean,
   ) => void;
 }
 
