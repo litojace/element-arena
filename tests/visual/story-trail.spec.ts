@@ -273,9 +273,8 @@ for (const size of SIZES)
         .evaluate((stop) => {
           const dot = stop.querySelector(".wm-dot")!;
           // The cream ring's reach: the shadows laid with no offset.
-          const rings = getComputedStyle(dot).boxShadow.matchAll(
-            /0px 0px 0px (\d+)px/g,
-          );
+          const rings =
+            getComputedStyle(dot).boxShadow.matchAll(/0px 0px 0px (\d+)px/g);
           const reach = Math.max(...[...rings].map((m) => Number(m[1])));
           return {
             reach,
