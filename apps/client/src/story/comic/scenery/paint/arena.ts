@@ -20,7 +20,6 @@ import {
   css,
   fbm,
   grain,
-  hash01,
   ink,
   mix,
   rng,
@@ -84,9 +83,6 @@ const LIGHT = {
     stars: true,
   },
 } satisfies Record<string, ArenaLight>;
-
-/** Two hollows worn in the wall where a pair of horns leaned for weeks. */
-const WORN = [W * 0.468, W * 0.532] as const;
 
 /** The open sky, over the rim only (it has its own light, not the wash's). */
 function sky(c: Ctx, light: ArenaLight) {
@@ -173,15 +169,6 @@ function wall(c: Ctx) {
       const drip = valueNoise(x / 13, 3, 25);
       if (drip > 0.74)
         col = tone(col, -(drip - 0.74) * 0.9 * clamp01(1 - v * 1.25));
-      for (const wx of WORN) {
-        const d = Math.hypot((x - wx) / 62, (y - WALL_TOP - 178) / 50);
-        if (d < 1)
-          col = tone(
-            mix(col, tone(VALE.stone, 0.18), 0.5 * (1 - d)),
-            (y - WALL_TOP - 178) / 260 +
-              (hash01(Math.floor((x + y * 0.4) / 5), 3) - 0.5) * 0.22 * (1 - d),
-          );
-      }
       return [...col, 255];
     },
   );

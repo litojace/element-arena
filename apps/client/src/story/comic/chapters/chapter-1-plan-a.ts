@@ -508,14 +508,14 @@ export const CHAPTER_1_PLAN_A: Comic = {
               pose: "idle",
               facing: "left",
               moods: [{ at: 3100, mood: "happy" }],
-              spot: { x: 60, bottom: 13, height: 42 },
+              spot: { x: 51, bottom: 13, height: 42 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 81, bottom: 14, height: 34 },
+              spot: { x: 77, bottom: 14, height: 34 },
             },
           ],
           bubbles: [
