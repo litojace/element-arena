@@ -98,7 +98,10 @@ export function layerPieces(
  * so their spots are parts of the picture. Without a picture they are left
  * out: nobody stands in the air.
  */
-export function fillLayer(slot: HTMLElement | null, pieces: HTMLImageElement[]) {
+export function fillLayer(
+  slot: HTMLElement | null,
+  pieces: HTMLImageElement[],
+) {
   if (!slot) return;
   const figures = slot.querySelector<HTMLElement>(":scope > .sc-figures");
   const [first] = pieces;
@@ -106,7 +109,9 @@ export function fillLayer(slot: HTMLElement | null, pieces: HTMLImageElement[]) 
     figures.style.aspectRatio = `${first.naturalWidth} / ${first.naturalHeight}`;
     figures.classList.add(
       "sc-scene",
-      ...first.className.split(" ").filter((name) => /^is-(centre|left)$/.test(name)),
+      ...first.className
+        .split(" ")
+        .filter((name) => /^is-(centre|left)$/.test(name)),
     );
   }
   slot.replaceChildren(...pieces, ...(figures && first ? [figures] : []));

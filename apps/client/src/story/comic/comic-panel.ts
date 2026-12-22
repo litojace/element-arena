@@ -245,7 +245,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   }
   const shot = el("div", "sc-shot");
   const layers = layersOf(panel.backdrop);
-  for (const name of layers) if (name !== "near") shot.append(layer(name, panel, cast));
+  for (const name of layers)
+    if (name !== "near") shot.append(layer(name, panel, cast));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
   if (panel.hole)
     shot.append(

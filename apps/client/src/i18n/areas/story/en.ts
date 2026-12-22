@@ -16,10 +16,12 @@
  */
 import { storyC1 } from "./c1-en";
 import { storyC2 } from "./c2-en";
+import { storyC4 } from "./c4-en";
 
 export const story = {
   ...storyC1,
   ...storyC2,
+  ...storyC4,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",

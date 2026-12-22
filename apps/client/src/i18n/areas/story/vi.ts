@@ -2,11 +2,13 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
 import c2 from "./c2-vi";
+import c4 from "./c4-vi";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
+  ...c4,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
