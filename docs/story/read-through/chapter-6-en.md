@@ -430,7 +430,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Pyranda | _(new)_ | Your flame's shaking. Are you okay? |
 | Lumiwick | _(new)_ | …It flickered once. The night the Hum slipped. |
-| Lumiwick | _(new)_ | …A lantern only comes down when it's gone out. |
+| Lumiwick | _(new)_ | …What if I come down, and it goes out? |
 
 ### Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
 
@@ -532,7 +532,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Lumiwick | _(new)_ | You never said you'd snuff it. I noticed. |
 | Lumiwick | _(new)_ | So this is only for you. |
-| Lumiwick | _same_ | …Under where you started. |
+| Lumiwick | _same_ | …Right below where you started. |
 
 ### After stage T8 · Back On · Every window lit. The soup joke lands last
 

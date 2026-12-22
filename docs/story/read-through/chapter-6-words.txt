@@ -923,12 +923,12 @@ zh: ……它闪过一次，差点灭了。共鸣跑调的那天晚上。
 ja: …一度だけ、消えかけた。「ひびき」がずれた、あの夜に。
 ko: …한 번 깜빡였어요. 울림이 어긋난 그날 밤에.
 = +story.ch6.terrace.goneOut | Lumiwick
-en: …A lantern only comes down when it's gone out.
-vi: …Đèn trời chỉ rơi xuống khi lửa đã tắt.
-es: …Un farol solo baja cuando se apagó.
-zh: ……天灯只有灭了，才会落下来。
-ja: …空のランタンが下りるのは、火が消えたときだけ。
-ko: …하늘 등은 불이 꺼져야만 내려와요.
+en: …What if I come down, and it goes out?
+vi: …Lỡ ta xuống, rồi lửa tắt thì sao?
+es: …¿Y si bajo y se me apaga?
+zh: ……要是我下来，火灭了呢？
+ja: …もし下りて、火が消えちゃったら？
+ko: …내려갔다가 꺼지면 어떡해요?
 == Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
 = +story.ch6.terrace.somewhereWarm | Pyranda
 en: What if there was somewhere warm to land?
@@ -1127,7 +1127,7 @@ zh: 所以，这个只告诉你。
 ja: だから、これはきみにだけ教える。
 ko: 그러니까 이건 그쪽한테만 말할게요.
 = story.ch6.landing.whereYouStarted | Lumiwick
-en: …Under where you started.
+en: …Right below where you started.
 vi: …Ngay bên dưới nơi ngươi bắt đầu chuyến đi.
 es: …Justo debajo de donde empezaste.
 zh: ……就在你出发的地方，正下方。

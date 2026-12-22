@@ -430,7 +430,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Pyranda | _(new)_ | 火が、ふるえてるよ。大丈夫？ | _(new)_ | 불꽃이 떨고 있어요. 괜찮아요? |
 | Lumiwick | _(new)_ | …一度だけ、消えかけた。「ひびき」がずれた、あの夜に。 | _(new)_ | …한 번 깜빡였어요. 울림이 어긋난 그날 밤에. |
-| Lumiwick | _(new)_ | …空のランタンが下りるのは、火が消えたときだけ。 | _(new)_ | …하늘 등은 불이 꺼져야만 내려와요. |
+| Lumiwick | _(new)_ | …もし下りて、火が消えちゃったら？ | _(new)_ | …내려갔다가 꺼지면 어떡해요? |
 
 ### Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
 

@@ -430,7 +430,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Pyranda | _(new)_ | Ngọn lửa của bạn đang run kìa. Bạn có ổn không? |
 | Lumiwick | _(new)_ | …Nó từng chập chờn một lần. Đêm Tiếng Ngân bị lệch. |
-| Lumiwick | _(new)_ | …Đèn trời chỉ rơi xuống khi lửa đã tắt. |
+| Lumiwick | _(new)_ | …Lỡ ta xuống, rồi lửa tắt thì sao? |
 
 ### Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
 

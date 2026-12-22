@@ -430,7 +430,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Pyranda | _(new)_ | Tu llama está temblando. ¿Estás bien? | _(new)_ | 你的火苗在发抖。你还好吗？ |
 | Lumiwick | _(new)_ | …Una vez parpadeó. La noche en que el Son se desafinó. | _(new)_ | ……它闪过一次，差点灭了。共鸣跑调的那天晚上。 |
-| Lumiwick | _(new)_ | …Un farol solo baja cuando se apagó. | _(new)_ | ……天灯只有灭了，才会落下来。 |
+| Lumiwick | _(new)_ | …¿Y si bajo y se me apaga? | _(new)_ | ……要是我下来，火灭了呢？ |
 
 ### Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
 
