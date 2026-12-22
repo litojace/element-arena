@@ -23,7 +23,9 @@ import {
 const LONGEST = 1.45;
 /** Between the crash and what it throws up: the held beat (s). */
 const BEAT = 0.07;
-export const CHARGE_LIFE = LONGEST + BEAT + AFTERMATH;
+/** The longest its core stays open (s). */
+const OPEN = 5;
+export const CHARGE_LIFE = LONGEST + BEAT + Math.max(AFTERMATH, OPEN);
 interface Step extends Point {
   at: number;
 }
@@ -31,6 +33,8 @@ interface Run {
   trail: Step[];
   stop: Step;
   crashed: boolean;
+  /** Where and when its armor broke open. */
+  opened: Step;
   floor: Fracture;
   rock: Heaved[];
   stones: Throw[];
@@ -135,7 +139,10 @@ export function drawCharge(stage: Stage, hit: Landing<Run>) {
   if (!kept.stop) return;
   const since = age - struck;
   if (since < 0) return;
-  if (kept.crashed) crash(stage, hit, since, clears - struck, seed);
+  if (kept.crashed) {
+    crash(stage, hit, since, clears - struck, seed);
+    openCore(stage, hit);
+  }
   // A miss: it skids to a stop and shoves up a heap of what it plowed.
   else
     for (let i = 0; i < 5; i++) {
@@ -214,11 +221,12 @@ function crash(
       seed + i,
     );
   }
-  if (cast.kind === "avalanche")
-    drawBreastplate(
-      stage,
-      { x: stop.x, y: stop.y - CRAGMUFF_FEET * 0.6 },
-      since,
-      fade,
-    );
+}
+/** While its core is open its breastplate lies where it broke on the pillar. */
+function openCore(stage: Stage, { age, kept }: Landing<Run>) {
+  const { exposedUntil } = stage.state.raid!,
+    left = exposedUntil - stage.state.time;
+  if (left <= 0) return;
+  const at = (kept.opened ??= { x: stage.boss.x, y: stage.boss.y, at: age });
+  drawBreastplate(stage, at, age - at.at, smooth(left / 0.35));
 }

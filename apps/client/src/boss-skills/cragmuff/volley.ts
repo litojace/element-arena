@@ -28,16 +28,13 @@ interface Boulder {
   stopped: boolean;
   seed: number;
 }
-/** Rows down the cone: [share of its length, how many boulders]. */
-const ROWS: [number, number][] = [
-  [0.34, 1],
-  [0.6, 2],
-  [0.85, 3],
-];
-const FEW_ROWS: typeof ROWS = [
-  [0.48, 1],
-  [0.82, 3],
-];
+/** How many boulders fill the cone. */
+const COUNT = { full: 6, low: 4 };
+/** The places they choose from: shares of its length and of its width. */
+const FAR = [0.34, 0.6, 0.85],
+  ACROSS = [-0.84, -0.56, -0.28, 0, 0.28, 0.56, 0.84];
+/** Any closer and one would lie on another (px). */
+const BESIDE = 90;
 /** A boulder's break in the floor (px). */
 const CRATER = 62;
 /** Its one bounce: how far on, how high (px), and how long (s). */
@@ -48,40 +45,56 @@ const ON = 26,
 const APART = 27;
 const aimOf = (w: Cone) => Math.atan2(w.ty - w.y, w.tx - w.x);
 
-/** Where a boulder comes down: to one side of a pillar in its way, if it can. */
-function landing(stage: Stage, w: Cone, across: number, far: number) {
-  let stopped: Point | undefined;
-  for (const aside of [0, 0.3, -0.3, 0.6, -0.6]) {
-    const k = across + aside;
-    if (Math.abs(k) > 0.95) continue;
-    const angle = aimOf(w) + k * (w.spread ?? 0.45) * 0.86,
-      to = {
-        x: clamp(w.x + Math.cos(angle) * w.radius * far, 90, 1510),
-        y: clamp(w.y + Math.sin(angle) * w.radius * far, 90, 810),
-      },
-      stop = pillarStop(stage.state.raid!, w.x, w.y, to.x, to.y);
-    if (!stop) return { to, stopped: false };
-    stopped ??= stop;
-  }
-  // Nothing gets past the pillar: that is where to hide.
-  return { to: stopped!, stopped: true };
-}
-function bouldersOf(stage: Stage, w: Cone): Boulder[] {
-  return (stage.low ? FEW_ROWS : ROWS).flatMap(([far, count], row) =>
-    Array.from({ length: count }, (_, i) => {
-      const seed = w.id * 13 + row * 7 + i,
-        across = ((i + 0.5) / count) * 2 - 1 + (hash(seed) - 0.5) * 0.16,
-        off = aimOf(w) + (hash(seed + 2) - 0.5) * 1.6;
-      return {
-        from: { x: w.x + Math.cos(off) * 40, y: w.y + Math.sin(off) * 24 },
-        ...landing(stage, w, across, far - 0.05 * hash(seed + 1)),
-        flight: 0.42 + 0.2 * far,
-        lob: 90 + 70 * hash(seed + 3),
-        scale: 0.86 + 0.24 * hash(seed + 4),
-        seed,
-      };
+/** Every place a boulder can reach, or where a pillar stops it. */
+function places(stage: Stage, w: Cone) {
+  return FAR.flatMap((far, row) =>
+    ACROSS.map((across, i) => {
+      const s = w.id * 13 + row * 7 + i,
+        angle =
+          aimOf(w) + (across + 0.1 * (hash(s) - 0.5)) * (w.spread ?? 0.45),
+        length = w.radius * (far - 0.05 * hash(s + 1)),
+        to = {
+          x: clamp(w.x + Math.cos(angle) * length, 90, 1510),
+          y: clamp(w.y + Math.sin(angle) * length, 90, 810),
+        },
+        // Nothing gets past the pillar: that is where to hide.
+        stop = pillarStop(stage.state.raid!, w.x, w.y, to.x, to.y);
+      return { to: stop ?? to, stopped: !!stop, seed: s };
     }),
   );
+}
+/**
+ * Spread out over the open cone, each as far as can be from the rest; what is
+ * left over breaks on the pillars in its way.
+ */
+export function bouldersOf(stage: Stage, w: Cone): Boulder[] {
+  const all = places(stage, w),
+    count = stage.low ? COUNT.low : COUNT.full,
+    apart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y),
+    chosen: typeof all = [],
+    room = (p: (typeof all)[number]) =>
+      Math.min(Infinity, ...chosen.map((c) => apart(c.to, p.to)));
+  for (const stopped of [false, true]) {
+    const from = all.filter((p) => p.stopped === stopped);
+    if (!chosen.length && from.length) chosen.push(from[w.id % from.length]);
+    while (from.length && chosen.length < count) {
+      const next = from.reduce((a, b) => (room(b) > room(a) ? b : a));
+      if (room(next) < BESIDE) break;
+      chosen.push(next);
+    }
+  }
+  return chosen.map(({ to, stopped, seed }) => {
+    const off = aimOf(w) + (hash(seed + 2) - 0.5) * 1.6;
+    return {
+      from: { x: w.x + Math.cos(off) * 40, y: w.y + Math.sin(off) * 24 },
+      to,
+      stopped,
+      flight: 0.42 + (0.2 * apart(w, to)) / w.radius,
+      lob: 90 + 70 * hash(seed + 3),
+      scale: 0.86 + 0.24 * hash(seed + 4),
+      seed,
+    };
+  });
 }
 /** Which of its six pictures it has rolled to. */
 const rolled = (turn: number) => Math.floor(turn) % 6;

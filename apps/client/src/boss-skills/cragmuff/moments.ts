@@ -60,17 +60,17 @@ const LOCKED = 0.62;
  */
 function chapter(stage: Stage, m: Moment, y: number) {
   const { age, seed } = m;
-  const { cracks } = fracture(m.x, y, 250, stage.low ? 8 : 12, 12, seed);
-  drawCracks(
-    stage.fx.floorSolid,
-    cracks,
-    smooth(age / 0.55),
-    breakLook(
+  const { cracks } = fracture(m.x, y, 250, stage.low ? 8 : 12, 12, seed),
+    look = breakLook(
       stage.chapter,
       1 - smooth((age - 1.15) / 0.5),
       Math.max(0, age - LOCKED),
-    ),
-  );
+    );
+  drawCracks(stage.fx.floorSolid, cracks, smooth(age / 0.55), look);
+  // Where they meet, under its hooves.
+  stage.fx.floorSolid
+    .fillStyle(look.dark, 0.95 * look.alpha * smooth(age / 0.1))
+    .fillCircle(m.x, y, 25);
   // Held still, it is seen with its armor off.
   drawPlatesLift(stage, { x: m.x, y }, age, stage.calm ? 9 : LOCKED, seed);
   if (age < LOCKED) return;

@@ -5,13 +5,17 @@ import {
   drawCairn,
   drawPlatesLift,
 } from "../../apps/client/src/boss-skills/cragmuff/armor";
+import { drawCharge } from "../../apps/client/src/boss-skills/cragmuff/charge";
 import { drawDebris } from "../../apps/client/src/boss-skills/cragmuff/debris";
 import {
   columnsIn,
   drawEruption,
 } from "../../apps/client/src/boss-skills/cragmuff/eruption";
 import { drawMeteor } from "../../apps/client/src/boss-skills/cragmuff/meteor";
-import { drawVolley } from "../../apps/client/src/boss-skills/cragmuff/volley";
+import {
+  bouldersOf,
+  drawVolley,
+} from "../../apps/client/src/boss-skills/cragmuff/volley";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
@@ -119,4 +123,50 @@ describe("its armor", () => {
     expect(pile(1.8)).toHaveLength(6);
     expect(pile(1.8)).toEqual(pile(3));
   });
+});
+
+it("the volley fills the open cone, no boulder on another", () => {
+  for (const low of [false, true])
+    for (let id = 1; id < 40; id++) {
+      const cone = { id, x: 800, y: 450, tx: 300, ty: 450, radius: 560 };
+      let to: { x: number; y: number }[] = [];
+      pictured(low, { pillars: DOWN }, (stage) => {
+        to = bouldersOf(stage, { ...cone, spread: 0.45 }).map((b) => b.to);
+      });
+      expect(to).toHaveLength(low ? 4 : 6);
+      for (const [i, a] of to.entries())
+        for (const b of to.slice(0, i))
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(90);
+      // From near its point to its far end, and on both sides.
+      const far = to.map((p) => 800 - p.x);
+      expect(Math.max(...far) - Math.min(...far)).toBeGreaterThan(200);
+      expect(to.some((p) => p.y < 420) && to.some((p) => p.y > 480)).toBe(true);
+    }
+});
+
+it("its breastplate lies there for as long as its core is open", () => {
+  const kept = {};
+  const plates = (age: number, time: number) =>
+    pictured(
+      false,
+      {
+        time,
+        pillars: [{ x: 800, y: 450, broken: true }],
+        // The next warning is on the floor already: the rest has made way.
+        warnings: [{ kind: "fissure", at: 11 }],
+        raid: { exposedUntil: 14, phase: 1 },
+      },
+      (stage) =>
+        drawCharge(stage, {
+          key: "7",
+          cast: cast("avalanche"),
+          age,
+          kept,
+        } as never),
+    ).filter((p) => p.frame!.startsWith("laid"));
+  // It stops at once: it is already at the pillar.
+  for (let age = 0; age < 0.6; age += 1 / 30) plates(age, 10 + age);
+  expect(plates(2.5, 12.5)).toHaveLength(2);
+  expect(plates(3.9, 13.9)[0].alpha).toBeLessThan(0.5);
+  expect(plates(4.1, 14.1)).toHaveLength(0);
 });

@@ -1,11 +1,11 @@
 // Falling Debris: grit first, then a block off the arena's roof. Its shadow
-// gathers under it, it lands on one corner, breaks the whole circle and
-// stands there a moment before it crumbles.
+// gathers under it, it lands on one corner, breaks the whole circle, tips
+// over and lies there whole.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import { fracture, type Fracture } from "../kit/court";
 import type { Landing } from "../kit/landings";
-import { blend, clamp, hash, smooth, TAU } from "../kit/motion";
+import { blend, clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound, type Throw } from "../kit/thrown";
 import {
@@ -93,11 +93,20 @@ export function drawDebris(stage: Stage, hit: Landing<Fallen>) {
   drawBroken(stage, kept.floor, smooth(age / 0.07), fade, age);
   drawShock(stage, x, y, radius, age);
   drawRim(stage, x, y, radius, age, 16);
-  // It rocks once on its corner, and is dull and still.
-  const rock = Math.sin(age * 22) * 0.09 * smooth((0.35 - age) / 0.35);
-  stage.put(`block-${cast.id % 3}`, x, y - 14, 0, {
+  // It tips off its corner toward the back of what it hit, rocks once and
+  // lies there, dull and still: behind whoever stands in the middle.
+  const tips = easeOut((age - 0.04) / 0.2),
+    side = cast.id % 2 ? 1 : -1,
+    bx = x + side * radius * 0.42 * tips,
+    by = y - 14 - radius * 0.3 * tips;
+  stage.fx.floorSolid
+    .fillStyle(0x1c0f08, 0.36 * fade)
+    .fillEllipse(bx + 7, by + 6, 88 * size, 44 * size);
+  stage.put(`block-${cast.id % 3}`, bx, by, 12 * Math.sin(tips * Math.PI), {
     scale: size,
-    turn: rock,
+    turn:
+      side * 0.5 * Math.sin(tips * Math.PI) +
+      Math.sin(age * 22) * 0.08 * smooth((0.5 - age) / 0.3) * tips,
     tall: 1 - 0.55 * (1 - fade),
     alpha: fade,
     tint: blend(0xffffff, COLD, smooth((age - 0.2) / 0.3)),

@@ -199,7 +199,9 @@ describe("Ground Slam", () => {
 });
 
 describe("Rock Volley", () => {
-  const cone = { x: 800, y: 450, tx: 300, ty: 450, radius: 560, spread: 0.45 };
+  // On open floor: the middle of the court is a pillar.
+  const at = { x: 1000, y: 450 },
+    cone = { ...at, tx: 500, ty: 450, radius: 560, spread: 0.45 };
   it("lands every boulder inside the cone, and none past a pillar", () => {
     for (const low of [false, true])
       for (let id = 1; id < 40; id++) {
@@ -211,11 +213,12 @@ describe("Rock Volley", () => {
         pictured(low, { pillars: OBSTACLES.map(() => ({})) }, (stage) =>
           drawVolley(stage, hit as never),
         );
-        expect(hit.kept.boulders!.length).toBeGreaterThan(3);
+        // The middle pillar stands in most of this cone.
+        expect(hit.kept.boulders!.length).toBeGreaterThanOrEqual(3);
         for (const { to } of hit.kept.boulders!) {
-          const off = Math.atan2(to.y - 450, 800 - to.x);
+          const off = Math.atan2(to.y - at.y, at.x - to.x);
           expect(Math.abs(off)).toBeLessThanOrEqual(0.45);
-          expect(Math.hypot(to.x - 800, to.y - 450)).toBeLessThanOrEqual(560);
+          expect(Math.hypot(to.x - at.x, to.y - at.y)).toBeLessThanOrEqual(560);
         }
       }
   });
