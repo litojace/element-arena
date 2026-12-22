@@ -72,10 +72,22 @@ export const TRIGGER_MS = 700;
 /** Pixels of empty room kept round a trimmed figure. */
 const TRIM_ROOM = 6;
 
-/** Most pixels per rig unit: six poses at 6 are a 4800 × 2400 canvas. */
-const MAX_ZOOM = 6;
+/** Most pixels per rig unit: a full sheet at 6 is a 4800 × 2400 canvas. */
+export const MAX_ZOOM = 6;
 /** Poses per row of the painting canvas. */
 export const ROW = 4;
+/**
+ * Poses painted at a time. All of a long comic's on one canvas (43 poses
+ * were 63 million pixels) is more than an iPhone's canvas may hold: 4096 ×
+ * 4096 before WebKit's bug 271002, and past it nothing is drawn.
+ */
+export const SHEET = ROW * 2;
+
+/** The painting canvas for `poses` poses at `zoom` px a rig unit. */
+export const sheetSize = (poses: number, zoom: number) => ({
+  width: Math.min(ROW, poses) * CELL * zoom,
+  height: Math.ceil(Math.min(SHEET, poses) / ROW) * CELL * zoom,
+});
 
 /**
  * Pixels per rig unit: sharp at the size a panel shows a figure on this

@@ -37,6 +37,12 @@ export interface ComicYou {
   skin: SkinLook | null;
 }
 
+/** Every pose a comic's panels show, for the player `you`. */
+export const ordersOf = (comic: Comic, you: ComicYou) =>
+  comic.pages.flatMap((p) =>
+    p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
+  );
+
 /** Each actor as a pose order: "you" becomes your champion and skin. */
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
   const mine = a.who === "you";
@@ -79,9 +85,7 @@ export class ComicStage {
    */
   static async open(comic: Comic, you: ComicYou) {
     const scenery = loadScenery(comic);
-    const orders = comic.pages.flatMap((p) =>
-      p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
-    );
+    const orders = ordersOf(comic, you);
     // Live rigs unless Low graphics. With Reduce motion they still change
     // pose, as the stages' rigs do (comic-timing.ts, actorFrame).
     const motion = !lowGraphics();

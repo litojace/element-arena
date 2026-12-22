@@ -2,8 +2,8 @@
  * The comic's one small Phaser game (canvas renderer, loaded on demand:
  * phaser-runtime.ts). When the comic opens it loads every actor's rig
  * parts once, kept as pixels (animation/rig-raster.ts: a canvas never gets
- * an SVG image in a frame), and paints each pose's still picture in one
- * frame (comic-actors.ts). Then, with motion on, it plays the panel being
+ * an SVG image in a frame), and paints each pose's still picture, a
+ * sheet of them a frame (comic-actors.ts). Then, with motion on, it plays the panel being
  * read: its canvas goes into that panel and the panel's actors move as the
  * game's own rigs do, breathing, blinking, walking in, flinching, cheering
  * (comic-timing.ts says when). One panel plays at a time; the others show
@@ -11,7 +11,7 @@
  */
 import type PhaserLib from "phaser";
 import { loadPhaser } from "../../phaser-runtime";
-import { rigAssets } from "../../animation/assets";
+import type { RigAsset } from "../../animation/assets";
 import {
   loadRigTextures,
   setRigTextureScale,
@@ -26,6 +26,7 @@ import {
   ANCHOR_Y,
   CELL,
   ROW,
+  SHEET,
   TRIGGER_MS,
   cutOut,
   heldMove,
@@ -33,11 +34,12 @@ import {
   liveDensity,
   partShare,
   poseKey,
+  sheetSize,
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
-import { championRig } from "./cast/champion";
+import { championRig, championSets, lookKey } from "./cast/champion";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { actorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
@@ -85,8 +87,9 @@ export class ComicRigGame {
     private readonly scene: PhaserLib.Scene,
     private readonly unique: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
-    readonly pixels: RigPixels,
-    readonly zoom: number,
+    private readonly looks: ReadonlyMap<string, RigAsset[]>,
+    private readonly pixels: RigPixels,
+    private readonly zoom: number,
     private readonly parking: HTMLElement,
   ) {}
 
@@ -94,6 +97,7 @@ export class ComicRigGame {
   static async boot(orders: readonly PoseOrder[], zoom: number) {
     const Phaser: typeof PhaserLib = await loadPhaser();
     const unique = [...new Map(orders.map((o) => [poseKey(o), o])).values()];
+    const looks = championSets(unique);
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -102,8 +106,7 @@ export class ComicRigGame {
       preload() {
         setRigTextureScale(this, zoom);
         pixels = keepRigPartsAsPixels(this);
-        for (const o of unique)
-          if (!isGuest(o.who)) loadRigTextures(this, rigAssets(o.who, o.skin));
+        for (const assets of looks.values()) loadRigTextures(this, assets);
       }
       create() {
         ready(this);
@@ -116,12 +119,10 @@ export class ComicRigGame {
     parking.style.cssText =
       "position:fixed;left:-99999px;top:0;pointer-events:none";
     document.body.append(parking);
-    const cell = CELL * zoom;
     const phaserGame = new Phaser.Game({
       type: Phaser.CANVAS,
       parent: parking,
-      width: Math.min(ROW, unique.length) * cell,
-      height: Math.ceil(unique.length / ROW) * cell,
+      ...sheetSize(unique.length, zoom),
       transparent: true,
       banner: false,
       audio: { noAudio: true },
@@ -139,6 +140,7 @@ export class ComicRigGame {
       scene,
       unique,
       makers,
+      looks,
       pixels,
       zoom,
       parking,
@@ -148,30 +150,42 @@ export class ComicRigGame {
 
   /** A figure for `order`, drawn over the `index` before it. */
   private rig(order: PoseOrder, index: number): ComicRig {
-    const maker = isGuest(order.who)
-      ? this.makers.get(order.who)
-      : championRig(order.who, order.skin, this);
+    const maker = this.maker(order);
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
     return maker(this.scene, index * CAST_DEPTH, order);
   }
 
-  /** Every pose's still picture, by its key, drawn in one frame. */
+  private maker(order: PoseOrder): RigMaker | undefined {
+    if (isGuest(order.who)) return this.makers.get(order.who);
+    const assets = this.looks.get(lookKey(order));
+    const { pixels, zoom } = this;
+    return assets && championRig(order.who, { assets, pixels, zoom });
+  }
+
+  /** Every pose's still picture, by its key, a sheet of them a frame. */
   paintStills(): Map<string, PaintedPose> {
-    const { game, scene, unique, zoom } = this;
-    scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
-    const rigs = unique.map((o, i) => this.rig(o, i));
+    const { unique, zoom } = this;
+    this.scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
+    const out = new Map<string, PaintedPose>();
+    for (let i = 0; i < unique.length; i += SHEET)
+      this.paintSheet(unique.slice(i, i + SHEET), out);
+    return out;
+  }
+
+  /** Paint one canvas of poses and cut each out of it, into `out`. */
+  private paintSheet(poses: PoseOrder[], out: Map<string, PaintedPose>) {
+    const { game, zoom } = this;
+    const rigs = poses.map((o, i) => this.rig(o, i));
     let last = 0;
-    unique.forEach((o, i) => {
+    poses.forEach((o, i) => {
       const x = (i % ROW) * CELL + CELL * ANCHOR_X,
         y = Math.floor(i / ROW) * CELL + CELL * ANCHOR_Y;
       last = Math.max(last, holdStill(rigs[i], o, x, y));
     });
     game.step(last, 0);
-    const out = new Map<string, PaintedPose>();
-    const cell = CELL * zoom;
-    unique.forEach((o, i) => {
+    poses.forEach((o, i) => {
       try {
-        out.set(poseKey(o), cutOut(game.canvas, cell, i, zoom));
+        out.set(poseKey(o), cutOut(game.canvas, CELL * zoom, i, zoom));
       } catch (error) {
         throw new Error(
           `comic-rig-game: ${poseKey(o)}: ${error instanceof Error ? error.message : String(error)}`,
@@ -179,7 +193,6 @@ export class ComicRigGame {
       }
     });
     for (const rig of rigs) rig.destroy();
-    return out;
   }
 
   /**
@@ -330,9 +343,15 @@ export class ComicRigGame {
     this.parking.append(this.game.canvas);
   }
 
+  /**
+   * Let the game and all its art go. Phaser does that on the game's next
+   * frame, and a loop asleep has none: without this wake every closed comic
+   * stayed in memory, and the next opened slower.
+   */
   destroy() {
     this.stop();
     this.game.destroy(true);
+    this.game.loop.wake();
     this.parking.remove();
   }
 }
