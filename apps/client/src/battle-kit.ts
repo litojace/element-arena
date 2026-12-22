@@ -60,6 +60,7 @@ export {
   drawMountain,
   giantLasts,
 } from "./ultimate-fx/mountain-wake";
+export { knowFighters } from "./ultimate-fx/fighter-spots";
 export { drawLetGo } from "./ultimate-fx/held";
 export { drawLasting } from "./skill-fx";
 export { holdSunlink } from "./ultimate-fx/sunlink";

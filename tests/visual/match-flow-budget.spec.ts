@@ -136,17 +136,19 @@ for (const quality of ["high", "low"] as const)
       expect(look, "the look measured").toBe("poster");
       // A dressed four-player match, in its briefing from the first snapshot.
       // The four kits with the most glow light (effect-budget.spec.ts: each
-      // one's heaviest cast 0.36-0.47 screens), so the fight is as crowded
+      // one's heaviest cast 0.16-0.41 screens), so the fight is as crowded
       // as Low's glow budget is for. Voltkit, Cindrake, Tidefin and Lumoth
       // peaked at 1.38 screens on 10 Nov 2026 but only 0.63-0.75 after the
       // skill revolution (19 Nov, here and on CI): under the 0.75 budget, so
-      // it never had to engage. These peak at about 1.0 on High.
+      // it never had to engage; Mystowl and Coilemur went the same way when
+      // their ultimates were redrawn (22 Dec: 0.13 and 0.01). Measure again
+      // (EFFECT_BUDGET_MEASURE=1) when these four are redrawn.
       await page.evaluate(async (pets) => {
         const w = window as any;
         w.__room("pvp", { mode: "ffa", phase: "briefing" });
         const m = await import("/rooms.ts");
         const a = new m.Arena("PVP123", "ffa");
-        ["pyranda", "sunbara", "mystowl", "coilemur"].forEach((c, i) =>
+        ["pyranda", "cindrake", "sunbara", "tidefin"].forEach((c, i) =>
           a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
         );
         a.players.forEach((p: any, i: number) => m.dressUp(p, i));

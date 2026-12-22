@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
+import { lanceWindup, skylineLance } from "./ultimate-fx/skyline-lance";
 import {
   TAU,
   ease,
@@ -607,7 +608,6 @@ function focusWindup(
   const fx = fxFor(g.scene),
     cos = Math.cos(angle),
     sin = Math.sin(angle),
-    lance = a.id === "skyline-lance",
     sy = y - LIFT,
     len = a.range,
     ex = x + cos * len,
@@ -633,7 +633,7 @@ function focusWindup(
     );
   // Focus brackets sliding out along the lane.
   for (let i = 0; i < 3; i++) {
-    const t = ((now / (lance ? 700 : 450) + i / 3) % 1) * (0.3 + k * 0.7),
+    const t = ((now / 450 + i / 3) % 1) * (0.3 + k * 0.7),
       px = x + cos * len * t,
       py = sy + sin * len * t;
     fx.g
@@ -652,91 +652,13 @@ function focusWindup(
       );
   }
   // The visor lens: rings closing on the beak.
-  const rr = (lance ? 46 : 30) * (1.4 - k);
+  const rr = 30 * (1.4 - k);
   fx.g.lineStyle(2, color, 0.5 + k * 0.4).strokeEllipse(bx, by, rr * 2, rr * 2);
   fx.g
     .lineStyle(1.5, KING, 0.4 + k * 0.4)
     .strokeEllipse(bx, by, rr * 1.2, rr * 1.2);
-  fx.glow(
-    bx,
-    by,
-    (lance ? 30 : 16) + k * (lance ? 60 : 26),
-    color,
-    0.45 + k * 0.45,
-  );
-  fx.glow(bx, by, 6 + k * (lance ? 16 : 8), 0xffffff, 0.6 + k * 0.4);
-  if (lance) {
-    // Skyline Lance: wings of light open and aura pours into the beak.
-    for (const side of [-1, 1]) {
-      const pts = Array.from({ length: 9 }, (_, j) => {
-        const t = j / 8,
-          aa = angle + Math.PI + side * (0.6 + t * 1.3 * (0.4 + k * 0.6)),
-          d = 30 + t * 50 * (0.5 + k * 0.5);
-        return {
-          x: x + Math.cos(aa) * d,
-          y: sy - 10 + Math.sin(aa) * d * 0.6 - t * 18 * k,
-        };
-      });
-      fx.g.lineStyle(4 + k * 4, color, 0.3 + k * 0.4).strokePoints(pts, false);
-      fx.g.lineStyle(1.5, GLASS, 0.5 + k * 0.4).strokePoints(pts, false);
-    }
-    fx.trail(`sl${Math.round(x)}${Math.round(y)}`, 0.03, () => {
-      for (let i = 0; i < 2; i++) {
-        const aa = Math.random() * TAU,
-          d = 70 + Math.random() * 40;
-        fx.burst({
-          x: bx + Math.cos(aa) * d,
-          y: by + LIFT + Math.sin(aa) * d * 0.6,
-          z: LIFT,
-          count: 1,
-          kind: "spark",
-          color: [color, CYAN, PINK],
-          angle: aa + Math.PI,
-          spread: 0.05,
-          speed: [d * 2.6, d * 3],
-          life: [0.3, 0.34],
-          size: [1, 1.6],
-          drag: 0.4,
-        });
-      }
-    });
-    if (k > 0.8)
-      fx.g
-        .lineStyle(2, 0xffffff, (k - 0.8) * 4)
-        .lineBetween(x + nx, sy + ny, ex + nx, ey + ny)
-        .lineBetween(x - nx, sy - ny, ex - nx, ey - ny);
-    if (fx.lavish) {
-      // A halo of feathers turns over Halcyra as the light gathers.
-      for (let i = 0; i < 8; i++) {
-        const aa = now / 500 + (i * TAU) / 8,
-          hr = 34 + k * 10,
-          hx = x + Math.cos(aa) * hr,
-          hy = sy - 40 + Math.sin(aa) * hr * 0.35;
-        fx.g
-          // It gathers from nothing over the wind-up's first frames.
-          .lineStyle(
-            4,
-            i % 2 ? KING : GLASS,
-            (0.45 + k * 0.5) * Math.min(1, k / 0.08),
-          )
-          .lineBetween(hx, hy, hx + Math.cos(aa) * 12, hy - 10);
-      }
-      // Where the lance will stop: four marks closing on the lane's end.
-      for (let i = 0; i < 4; i++) {
-        const aa = (i * TAU) / 4 + Math.PI / 4,
-          out = a.radius * (2.2 - k),
-          tick = a.radius * 0.5;
-        fx.g
-          .lineStyle(2, 0xffffff, 0.3 + k * 0.6)
-          .lineBetween(
-            ex + Math.cos(aa) * out,
-            ey + Math.sin(aa) * out * 0.82,
-            ex + Math.cos(aa) * (out - tick),
-            ey + Math.sin(aa) * (out - tick) * 0.82,
-          );
-      }
-    }
-  }
+  fx.glow(bx, by, 16 + k * 26, color, 0.45 + k * 0.45);
+  fx.glow(bx, by, 6 + k * 8, 0xffffff, 0.6 + k * 0.4);
 }
 function focusShot(
   scene: Phaser.Scene,
@@ -946,157 +868,6 @@ function rewindLand(
   });
 }
 
-// ───────────── Skyline Lance (ultimate): a lance of aura across the court ─────────────
-function skylineLance(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  tx: number,
-  ty: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    sy = y - LIFT,
-    ey = ty - LIFT,
-    len = Math.hypot(tx - x, ty - y),
-    dir = Math.atan2(ty - y, tx - x),
-    cos = Math.cos(dir),
-    sin = Math.sin(dir),
-    w = a.radius * 2;
-  fx.ultimate(color, 900);
-  fx.shake(280, 0.007);
-  shards(fx, tx, ty, 24, color, { angle: dir, spread: 1.2, power: 1.6 });
-  fx.decal({ kind: "scorch", x: tx, y: ty, r: a.radius * 1.6, color, life: 4 });
-  fx.burst({
-    x: x + cos * 24,
-    y: y + sin * 24,
-    z: LIFT,
-    count: 20,
-    kind: "spark",
-    color: [color, GLASS, CYAN],
-    angle: dir + Math.PI,
-    spread: 0.9,
-    speed: [120, 360],
-    up: [20, 160],
-    life: [0.3, 0.6],
-    size: [1, 1.8],
-    grav: 600,
-  });
-  if (fx.lavish)
-    // Motes of aura shaken loose round Halcyra by the recoil.
-    fx.burst({
-      x,
-      y: y - 10,
-      z: LIFT,
-      count: 14,
-      kind: "mote",
-      color: [color, KING, GLASS],
-      speed: [40, 140],
-      up: [40, 160],
-      life: [0.5, 0.9],
-      size: [1, 2],
-      drag: 2.2,
-    });
-  shot(fx.reduced ? 260 : 760, (k) => {
-    const fire = Math.min(1, k / 0.08),
-      fade = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5,
-      ww = w * (k < 0.5 ? 1 : 1 - (k - 0.5) * 1.6),
-      reach = len * ease(fire);
-    const ex = x + cos * reach,
-      eyy = sy + sin * reach;
-    // Soft light pooled under and around the whole length.
-    for (let d = 0; d <= reach; d += 90) {
-      fx.glow(
-        x + cos * d,
-        y + sin * d,
-        a.radius * 2.2,
-        color,
-        0.3 * fade,
-        true,
-      );
-      fx.glow(x + cos * d, sy + sin * d, a.radius * 1.8, color, 0.28 * fade);
-    }
-    fx.g.lineStyle(ww * 1.7, color, 0.25 * fade).lineBetween(x, sy, ex, eyy);
-    fx.g.lineStyle(ww, color, 0.7 * fade).lineBetween(x, sy, ex, eyy);
-    prismLine(fx, x, sy, ex, eyy, 2.5, 0.8 * fade);
-    fx.g
-      .lineStyle(Math.max(1.5, ww * 0.35), 0xffffff, fade)
-      .lineBetween(x, sy, ex, eyy);
-    if (fx.lavish && reach > 20) {
-      // Two strands of aura twist round the lance, pink and cyan.
-      const nx = -sin,
-        ny = cos;
-      for (const [phase, c] of [
-        [0, PINK],
-        [Math.PI, CYAN],
-      ] as const) {
-        const pts = [];
-        for (let d = 0; d <= reach; d += 14) {
-          const off = Math.sin(d / 38 - k * 26 + phase) * ww * 0.85;
-          pts.push({
-            x: x + cos * d + nx * off,
-            y: sy + sin * d + ny * off * 0.82,
-          });
-        }
-        fx.g.lineStyle(4.5, c, 0.95 * fade).strokePoints(pts, false);
-        fx.g.lineStyle(1.5, 0xffffff, 0.7 * fade).strokePoints(pts, false);
-      }
-    }
-    // Shock rings racing down the lance.
-    for (let i = 0; i < 6; i++) {
-      const t = (k * 2.2 + i / 6) % 1,
-        px = x + cos * reach * t,
-        py = sy + sin * reach * t,
-        s = w * (0.8 + t * 0.6);
-      fx.g
-        .lineStyle(2, i % 2 ? GLASS : KING, 0.7 * fade)
-        .strokeEllipse(px, py, s * 0.55, s * 1.6);
-    }
-    // Muzzle: a horizon-wide flare from the crystal beak.
-    const mx = x + cos * 22,
-      my = sy + sin * 22;
-    fx.glow(mx, my, w * 2 * fade, color, 0.9 * fade);
-    fx.glow(mx, my, w * 0.8, 0xffffff, fade);
-    fx.g
-      .lineStyle(3, 0xffffff, 0.7 * Math.max(0, 1 - k * 2))
-      .lineBetween(mx - 260, my, mx + 260, my);
-    // Where it stops: a burst the width of the lance.
-    if (fire >= 1) {
-      fx.glow(tx, ey, w * 2.2 * (1 - k * 0.3), color, 0.8 * fade);
-      fx.glow(tx, ey, w * 0.9, 0xffffff, Math.max(0, 1 - k * 2));
-      fx.shockwave(tx, ty, w * 1.6 * ease(Math.min(1, k * 2)), k, CYAN, 10);
-      if (fx.lavish) {
-        // A sunburst of light where it stops, and a second ring.
-        const f = Math.max(0, 1 - k * 1.25);
-        for (let i = 0; i < 12; i++) {
-          const aa = (i * TAU) / 12 + dir,
-            inner = w * 0.6,
-            outer = w * (1.6 + ease(Math.min(1, k * 2)) * 1.8);
-          fx.g
-            .lineStyle(5, i % 2 ? GLASS : KING, 0.95 * f)
-            .lineBetween(
-              tx + Math.cos(aa) * inner,
-              ey + Math.sin(aa) * inner * 0.82,
-              tx + Math.cos(aa) * outer,
-              ey + Math.sin(aa) * outer * 0.82,
-            );
-        }
-        if (k > 0.2)
-          fx.shockwave(
-            tx,
-            ty,
-            w * 2.4 * ease((k - 0.2) / 0.8),
-            (k - 0.2) / 0.8,
-            PINK,
-            6,
-          );
-      }
-    }
-  });
-}
-
 export const auraKit: FxKit = {
   projectile: {
     "prism-shot": prismShot,
@@ -1107,7 +878,7 @@ export const auraKit: FxKit = {
   windup: {
     "crystal-cage": CRYSTAL_CAGE.windup,
     "focus-shot": focusWindup,
-    "skyline-lance": focusWindup,
+    "skyline-lance": lanceWindup,
   },
   cast: {
     "prism-jab": prismJab,

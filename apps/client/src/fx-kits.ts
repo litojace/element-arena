@@ -15,6 +15,10 @@ export type Shot = (ms: number, draw: (k: number) => void) => void;
  * then `done`. A tween's first frame only starts it (Phaser calls `onStart`,
  * not `onUpdate`), and the engine wipes its layers each frame, so that frame
  * is drawn here too: without it every effect blinks off for a frame.
+ *
+ * Begun from inside another tween (what an effect leaves when it ends), its
+ * own tween starts in this very frame, and that draws it: drawing it now as
+ * well would show it twice as dark for one frame.
  */
 export function drawEachFrame(
   scene: Phaser.Scene,
@@ -22,7 +26,7 @@ export function drawEachFrame(
   draw: (k: number) => void,
   done: () => void = () => undefined,
 ) {
-  draw(0);
+  if (scene.tweens.processing !== true) draw(0);
   scene.tweens.addCounter({
     from: 0,
     to: 1,
