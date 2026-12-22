@@ -11,6 +11,7 @@ import {
   type G,
   type Shot,
 } from "../fx-kits";
+import { burstReach, flareReach, noteFlare } from "./flare-reach";
 import { mothWings, type WingLook } from "./moth-wings";
 
 /**
@@ -324,40 +325,14 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   });
 };
 
-/**
- * How far a flare's burst reaches. A snapshot names a zone's ability by id,
- * so its burst comes at the usual size; the zone's own radius is the real
- * one, and a Kindled flare draws in and bursts wider by the same share.
- */
-const burstOf = (z: Zone) =>
-  ((z.ability.explosion ?? 160) * z.radius) / z.ability.radius;
-/** How wide each hanging flare will burst: the burst's event says no size. */
-const hanging = new WeakMap<
-  Phaser.Scene,
-  { x: number; y: number; burst: number }[]
->();
-/** The zone's place is rounded on its way here, and the event's apart. */
-const SAME_SPOT = 6;
-function noteBurst(scene: Phaser.Scene, z: Zone, burst: number) {
-  const others = (hanging.get(scene) ?? []).filter(
-    (f) => Math.hypot(f.x - z.x, f.y - z.y) > SAME_SPOT,
-  );
-  hanging.set(scene, [...others, { x: z.x, y: z.y, burst }].slice(-8));
-}
-const burstAt = (scene: Phaser.Scene, a: Ability, x: number, y: number) =>
-  hanging.get(scene)?.find((f) => Math.hypot(f.x - x, f.y - y) <= SAME_SPOT)
-    ?.burst ??
-  a.explosion ??
-  160;
-
 /** The lure: the lantern hangs, fills with light and opens its wings. */
 function lure(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
     k = lifeOf(z, progress),
-    burst = burstOf(z),
+    burst = flareReach(z),
     look = wingLook(z.color),
     tick = fx.reduced ? 0 : now;
-  noteBurst(g.scene, z, burst);
+  noteFlare(g.scene, z);
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(GOLD, 0.1 + k * 0.16)
@@ -432,7 +407,7 @@ function burstOpen(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
-    r = burstAt(scene, a, x, y),
+    r = burstReach(scene, a, x, y),
     look = wingLook(color),
     top = hangAt(scene, y);
   fx.burst({

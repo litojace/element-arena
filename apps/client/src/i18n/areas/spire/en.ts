@@ -350,7 +350,7 @@ export const spire = {
   "spire.zone.5.ascendant": "Ascendant Prismell",
   "spire.zone.5.guide": "Prismell's raid, step by step",
   "spire.zone.5.bossLead":
-    "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, hit a mirror to turn it, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
+    "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
   "spire.zone.5.bossReads":
     "Halos close over the spot you usually dodge to, standing still to attack draws a Prism Lance, a Prism Lance may curl into a Halo Crush (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.6.name": "Sky Terrace",
