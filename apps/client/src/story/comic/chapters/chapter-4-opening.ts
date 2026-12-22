@@ -209,7 +209,7 @@ export const CHAPTER_4_OPENING: Comic = {
             },
             {
               text: "BOING",
-              x: 19,
+              x: 16.5,
               bottom: 47,
               tilt: -7,
               size: "loud",
@@ -361,9 +361,9 @@ export const CHAPTER_4_OPENING: Comic = {
           sounds: [
             {
               text: "fwip",
-              // Where it stood.
-              x: 37,
-              bottom: 27,
+              // Behind where it stood (with Reduce motion, stands).
+              x: 48.5,
+              bottom: 17,
               tilt: -9,
               size: "loud",
               at: 4600,

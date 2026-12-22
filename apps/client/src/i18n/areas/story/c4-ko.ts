@@ -18,23 +18,28 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.lastWord": "울림이 꼭 마지막 단어가 빠진 문장처럼 들려요.",
   "story.ch4.opening.anyway": "아무튼요! 눈 깜빡하면 사라져요. 진짜로요.",
   "story.ch4.opening.catchMe": "저 잡으면 설명해 줄게요!",
+  "story.ch4.roof.title": "새어 나왔어요",
   "story.ch4.roof.caughtMe": "좋아요, 잡혔네요. 나중에 말해 줄게요. 약속.",
   "story.ch4.roof.except": "전부 내다봤어요. 딱 하나—",
   "story.ch4.roof.myNap": "—이 낮잠만 빼고요. 쿨쿨.",
   "story.ch4.roof.itLeaked":
     "…Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요.",
+  "story.ch4.field.title": "또 까먹었어요",
   "story.ch4.field.counting": "삼백열두 마리, 삼백—",
   "story.ch4.field.lostCount": "—어떡해, 또 어디까지 셌는지 까먹었어요.",
+  "story.ch4.edge.title": "아래 보지 마요",
   "story.ch4.edge.goodDreams": "좋은 꿈들이—",
   "story.ch4.edge.gettingAway":
     "—도망가요. 미안해요. 원래는 일찍 일어나는데요.",
   "story.ch4.edge.dontLook": "아래 보지 마요. 저는 맨날 보지만요.",
+  "story.ch4.dome.title": "경치 좋네요",
   "story.ch4.dome.niceView": "…와. 경치 좋네요.",
   "story.ch4.dome.anyway": "아무튼요!",
   "story.ch4.dome.thatWasMe":
     "그거 저였어요. 뭐든 다 보는 저요. 제가 봐도 얄미워요.",
   "story.ch4.dome.proveMeWrong":
     "다음에 뭘 할지도 알아요. 제가 틀렸다고 보여 줘요. 제발요.",
+  "story.ch4.bridge.title": "이건 못 봤어요",
   "story.ch4.bridge.didntSee": "그건 못 내다봤어요. 분해요. 근데 멋져요.",
   "story.ch4.bridge.goAndAsk":
     "쟤가 왜 자꾸 뛰어가 버리는지도 안 보여요. 가서 물어봐 줘요.",
@@ -42,6 +47,7 @@ const lines: Lines<typeof storyC4> = {
     "아무도 Snoozaku한테 맛있는 걸 갖다준 적이 없어요.",
   "story.ch4.bridge.guardMortar":
     "그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요?",
+  "story.ch4.nest.title": "악몽 하나만 더",
   "story.ch4.nest.oneMore": "음… 하나만 더… 악몽…",
   "story.ch4.nest.theyCanRest": "…그러면… 다들… 푹 쉬겠지…",
   "story.ch4.nest.walksThrough": "누가 그 꿈속을 지나가면 깨어나요.",
@@ -51,6 +57,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.illLead": "제가 앞장설게요.",
   "story.ch4.nest.whyMe": "왜 저예요?",
   "story.ch4.nest.onlyOneAwake": "혼자만 깨어 있었잖아요. 이번에도요.",
+  "story.ch4.morning.title": "배고픈 분 또 있어요?",
   "story.ch4.morning.anyoneHungry":
     "…음. 좋은 아침이에요. 배고픈 분 또 있어요?",
   "story.ch4.morning.tryThis": "이거 먹어 봐요. 떡이에요.",
@@ -67,6 +74,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.note": "파~",
   "story.ch4.morning.restingEyes":
     "모두 한꺼번에 깼어요. 다들 눈만 잠깐 감고 있었대요.",
+  "story.ch4.evening.title": "틀린 음",
   "story.ch4.evening.weFindIt":
     "그럼 뭔가가 울림을 망치고 있는 거네요. 우리가 찾아요.",
   "story.ch4.evening.weStopIt": "그리고 멈추게 해요.",

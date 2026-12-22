@@ -262,6 +262,8 @@ export interface ComicPanel {
    * dirt); without it the near layer stays where it is.
    */
   shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
+  /** From `at` ms on a dream closes over the eye: its glass, all round the frame. */
+  engulf?: { at: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */

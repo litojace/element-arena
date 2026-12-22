@@ -30,6 +30,7 @@ export const storyC4 = {
   "story.ch4.opening.anyway": "Anyway! Blink and you'll miss me. Literally.",
   "story.ch4.opening.catchMe": "Catch me and I'll explain!",
   // After T1 (panel 5): Zest's dream.
+  "story.ch4.roof.title": "It Leaked",
   "story.ch4.roof.caughtMe":
     "Okay, you caught me. I'll explain later. Promise.",
   "story.ch4.roof.except": "I foresaw all of this. Except—",
@@ -37,13 +38,16 @@ export const storyC4 = {
   "story.ch4.roof.itLeaked":
     "…That's Zest's dream. It leaked. Everyone's ultimate is ready in there.",
   // After T2 (panel 6): the Sheep Field.
+  "story.ch4.field.title": "Lost Count",
   "story.ch4.field.counting": "Three hundred and twelve, three hundred and—",
   "story.ch4.field.lostCount": "—oh no, I've lost count again.",
   // S1's own stop (panel 6a): the lost dreams.
+  "story.ch4.edge.title": "Don't Look Down",
   "story.ch4.edge.goodDreams": "The good dreams are—",
   "story.ch4.edge.gettingAway": "—getting away. So sorry. I'm usually up.",
   "story.ch4.edge.dontLook": "Don't look down. I always look down.",
   // After T5 (panel 7): the Observatory.
+  "story.ch4.dome.title": "Nice View",
   "story.ch4.dome.niceView": "…Huh. Nice view.",
   "story.ch4.dome.anyway": "Anyway!",
   "story.ch4.dome.thatWasMe":
@@ -51,6 +55,7 @@ export const storyC4 = {
   "story.ch4.dome.proveMeWrong":
     "I know what you'll do next, too. Prove me wrong. Please.",
   // After T6 (panel 8): the bridge, the mortar.
+  "story.ch4.bridge.title": "Didn't See That Coming",
   "story.ch4.bridge.didntSee": "I didn't see that coming. Annoying. Wonderful.",
   "story.ch4.bridge.goAndAsk":
     "I also can't see why that one keeps hopping away. Go and ask.",
@@ -59,6 +64,7 @@ export const storyC4 = {
   "story.ch4.bridge.guardMortar":
     "So I'm making mochi. All night. Guard my mortar?",
   // Before T8 (panels 9 to 10a): the Nest, the Dreamer, your reply.
+  "story.ch4.nest.title": "One More Bad Dream",
   "story.ch4.nest.oneMore": "mm… one more… bad dream…",
   "story.ch4.nest.theyCanRest": "…for the road… so they can… rest…",
   "story.ch4.nest.walksThrough":
@@ -69,6 +75,7 @@ export const storyC4 = {
   "story.ch4.nest.whyMe": "Why me?",
   "story.ch4.nest.onlyOneAwake": "You were the only one awake. Again.",
   // After T8 (panels 11 to 14): the morning, the quiet panel, the clue, the note.
+  "story.ch4.morning.title": "Anyone Else Hungry?",
   "story.ch4.morning.anyoneHungry": "…mm. Good morning. Is anyone else hungry?",
   "story.ch4.morning.tryThis": "Try this. It's mochi.",
   "story.ch4.morning.justNice": "It doesn't mean anything. It's just nice.",
@@ -85,6 +92,7 @@ export const storyC4 = {
   "story.ch4.morning.restingEyes":
     "Everyone woke up at once. Everyone said they'd only been resting their eyes.",
   // The cliffhanger (panels 15 and 16): the wrong note, home.
+  "story.ch4.evening.title": "The Wrong Note",
   "story.ch4.evening.weFindIt":
     "Then something's making the Hum wrong. We find it.",
   "story.ch4.evening.weStopIt": "And we stop it.",

@@ -20,23 +20,28 @@ const lines: Lines<typeof storyC4> = {
     "El Son suena como una frase a la que le falta la última palabra.",
   "story.ch4.opening.anyway": "¡En fin! Parpadeas y ya no estoy. Literal.",
   "story.ch4.opening.catchMe": "¡Atrápame y te lo explico!",
+  "story.ch4.roof.title": "Se escapó",
   "story.ch4.roof.caughtMe":
     "Bueno, me atrapaste. Luego te lo explico. Lo prometo.",
   "story.ch4.roof.except": "Todo esto lo vi venir. Menos—",
   "story.ch4.roof.myNap": "—mi siesta. Zzz.",
   "story.ch4.roof.itLeaked":
     "…Ese sueño es de Zest. Se escapó. Ahí todos tienen lista su definitiva.",
+  "story.ch4.field.title": "Perdió la cuenta",
   "story.ch4.field.counting": "Trescientas doce, trescientas—",
   "story.ch4.field.lostCount": "—ay, no, ya perdí la cuenta otra vez.",
+  "story.ch4.edge.title": "No mires abajo",
   "story.ch4.edge.goodDreams": "Los sueños bonitos se—",
   "story.ch4.edge.gettingAway": "—están escapando. Perdón. Yo siempre madrugo.",
   "story.ch4.edge.dontLook": "No mires abajo. Yo siempre miro abajo.",
+  "story.ch4.dome.title": "Bonita vista",
   "story.ch4.dome.niceView": "…Vaya. Bonita vista.",
   "story.ch4.dome.anyway": "¡En fin!",
   "story.ch4.dome.thatWasMe":
     "Esa era mi cara. Viéndolo todo. Hasta yo me caigo mal.",
   "story.ch4.dome.proveMeWrong":
     "También sé lo que harás ahora. Demuéstrame que no. Por favor.",
+  "story.ch4.bridge.title": "Eso no lo vio venir",
   "story.ch4.bridge.didntSee":
     "Eso no lo vi venir. Qué fastidio. Qué maravilla.",
   "story.ch4.bridge.goAndAsk":
@@ -45,6 +50,7 @@ const lines: Lines<typeof storyC4> = {
     "Nadie le ha llevado nunca nada rico a Snoozaku.",
   "story.ch4.bridge.guardMortar":
     "Así que hago mochi. Toda la noche. ¿Me cuidas el mortero?",
+  "story.ch4.nest.title": "Una pesadilla más",
   "story.ch4.nest.oneMore": "mm… una más… otra pesadilla…",
   "story.ch4.nest.theyCanRest": "…y ya… para que… descansen…",
   "story.ch4.nest.walksThrough":
@@ -54,6 +60,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.illLead": "Yo guío.",
   "story.ch4.nest.whyMe": "¿Por qué yo?",
   "story.ch4.nest.onlyOneAwake": "Solo tú seguías sin dormir. Otra vez.",
+  "story.ch4.morning.title": "¿Alguien más tiene hambre?",
   "story.ch4.morning.anyoneHungry":
     "…mm. Buenos días. ¿Alguien más tiene hambre?",
   "story.ch4.morning.tryThis": "Prueba esto. Es mochi.",
@@ -70,6 +77,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.note": "FA~",
   "story.ch4.morning.restingEyes":
     "Todos despertaron a la vez. Todos dijeron que solo descansaban los ojos.",
+  "story.ch4.evening.title": "La nota equivocada",
   "story.ch4.evening.weFindIt":
     "Entonces algo hace fallar el Son. Hay que encontrarlo.",
   "story.ch4.evening.weStopIt": "Y callarlo.",

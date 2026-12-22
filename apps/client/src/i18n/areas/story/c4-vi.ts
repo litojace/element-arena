@@ -19,23 +19,28 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.anyway":
     "Mà thôi! Chớp mắt là mất dấu mình. Theo nghĩa đen.",
   "story.ch4.opening.catchMe": "Bắt được mình thì mình kể!",
+  "story.ch4.roof.title": "Rỉ Ra Rồi",
   "story.ch4.roof.caughtMe": "Rồi, bị bắt rồi. Lát mình kể. Hứa.",
   "story.ch4.roof.except": "Mình thấy trước hết rồi. Trừ—",
   "story.ch4.roof.myNap": "—giấc ngủ trưa. Khò.",
   "story.ch4.roof.itLeaked":
     "…Giấc mơ của Zest bị rỉ ra đó. Trong đó ai cũng sẵn tuyệt chiêu.",
+  "story.ch4.field.title": "Lại Đếm Lộn",
   "story.ch4.field.counting": "Ba trăm mười hai, ba trăm mười—",
   "story.ch4.field.lostCount": "—thôi xong, lại đếm lộn rồi.",
+  "story.ch4.edge.title": "Đừng Nhìn Xuống",
   "story.ch4.edge.goodDreams": "Mấy giấc mơ đẹp—",
   "story.ch4.edge.gettingAway":
     "—bay mất rồi. Xin lỗi nha. Mọi khi mình dậy sớm lắm.",
   "story.ch4.edge.dontLook": "Đừng nhìn xuống. Mình thì nhìn hoài.",
+  "story.ch4.dome.title": "Đẹp Ghê",
   "story.ch4.dome.niceView": "…Hừm. Đẹp ghê.",
   "story.ch4.dome.anyway": "Mà thôi!",
   "story.ch4.dome.thatWasMe":
     "Đứa hồi nãy là mình đó. Cái gì cũng thấy. Mình còn thấy phiền.",
   "story.ch4.dome.proveMeWrong":
     "Bạn sắp làm gì mình cũng biết luôn. Làm mình sai thử coi. Năn nỉ.",
+  "story.ch4.bridge.title": "Cái Này Thì Không Thấy Trước",
   "story.ch4.bridge.didntSee":
     "Mình hổng thấy trước cú đó. Bực ghê. Mà hay ghê.",
   "story.ch4.bridge.goAndAsk":
@@ -43,6 +48,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.anythingNice": "Chưa ai đem cho Snoozaku món gì ngon hết.",
   "story.ch4.bridge.guardMortar":
     "Nên mình giã mochi. Nguyên đêm. Canh cái cối giùm nha?",
+  "story.ch4.nest.title": "Thêm Một Ác Mộng",
   "story.ch4.nest.oneMore": "ưm… thêm một… ác mộng…",
   "story.ch4.nest.theyCanRest": "…nữa thôi… cho mọi người… ngủ ngon…",
   "story.ch4.nest.walksThrough": "Có ai đi qua giấc mơ của nó thì nó sẽ dậy.",
@@ -51,6 +57,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.illLead": "Để mình dẫn.",
   "story.ch4.nest.whyMe": "Sao lại là mình?",
   "story.ch4.nest.onlyOneAwake": "Tại bạn là người duy nhất còn thức. Lần nữa.",
+  "story.ch4.morning.title": "Có Ai Đói Hông?",
   "story.ch4.morning.anyoneHungry": "…ưm. Chào buổi sáng. Có ai đói hông?",
   "story.ch4.morning.tryThis": "Ăn thử đi. Mochi đó.",
   "story.ch4.morning.justNice": "Hổng có ý gì đâu. Chỉ là ngon thôi.",
@@ -66,6 +73,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.note": "FA~",
   "story.ch4.morning.restingEyes":
     "Cả thị trấn thức dậy một lượt. Ai cũng nói mình chỉ nhắm mắt chút thôi.",
+  "story.ch4.evening.title": "Nốt Sai",
   "story.ch4.evening.weFindIt":
     "Vậy là có thứ làm Tiếng Ngân lệch. Tụi mình đi tìm nó.",
   "story.ch4.evening.weStopIt": "Rồi dập tắt nó.",

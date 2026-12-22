@@ -23,7 +23,12 @@ const HY = H * HORIZON;
 const TAU = Math.PI * 2;
 
 /** Where the moon hangs in the wide view: clear of the Nest, and small. */
-export const MOON = { x: W * 0.415, y: H * 0.235, r: 46 } as const;
+export interface Moon {
+  x: number;
+  y: number;
+  r: number;
+}
+export const MOON: Moon = { x: W * 0.415, y: H * 0.235, r: 46 };
 
 /** The sky to a little under the horizon, the sun's bloom, a faint mottle. */
 export function dome(c: Ctx, light: HeightsLight) {
@@ -49,7 +54,7 @@ export function dome(c: Ctx, light: HeightsLight) {
 }
 
 /** Stars: thick overhead and on the side away from the sun, none low down. */
-export function starField(c: Ctx, light: HeightsLight) {
+export function starField(c: Ctx, light: HeightsLight, moon: Moon = MOON) {
   if (light.stars <= 0) return;
   const r = rng(271);
   for (let i = 0; i < 620; i++) {
@@ -59,7 +64,7 @@ export function starField(c: Ctx, light: HeightsLight) {
       (1 - y / (HY * 0.86)) * (0.35 + 0.65 * Math.min(1, (x / W) * 1.3));
     const k = r();
     if (k > dark) continue;
-    if (Math.hypot(x - MOON.x, y - MOON.y) < MOON.r * 1.7) continue;
+    if (Math.hypot(x - moon.x, y - moon.y) < moon.r * 1.7) continue;
     const big = r() > 0.93;
     const s = big ? 2.3 + r() : 0.9 + r() * 0.9;
     const col: RGB = r() < 0.3 ? [255, 236, 200] : [232, 226, 255];
@@ -78,7 +83,7 @@ export function starField(c: Ctx, light: HeightsLight) {
 export function crescentMoon(
   c: Ctx,
   light: HeightsLight,
-  { x, y, r }: { x: number; y: number; r: number } = MOON,
+  { x, y, r }: Moon = MOON,
 ) {
   const a = light.moon;
   if (a <= 0) return;

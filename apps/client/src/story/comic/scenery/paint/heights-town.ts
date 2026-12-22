@@ -197,6 +197,51 @@ function tassel(c: Ctx, x: number, y: number, h: number, light: HeightsLight) {
   ink(c, 1.3, 0.6);
 }
 
+/** The seam's height at a roof's tips, and how far out they reach. */
+const seamY = (y: number, s: number) => y - wallH(s) - s * 0.06;
+const roofHalf = (s: number) => s * 0.76;
+
+/** A pillow roof's outline, for its body and what lies on it. */
+export function roofLine(p: Ctx, { x, y, s }: House) {
+  const cy = seamY(y, s),
+    half = roofHalf(s);
+  p.beginPath();
+  p.moveTo(x - half, cy - s * 0.05);
+  p.bezierCurveTo(
+    x - half * 0.72,
+    cy - s * 0.2,
+    x - half * 0.66,
+    y - s * 1.26,
+    x,
+    y - s * 1.25,
+  );
+  p.bezierCurveTo(
+    x + half * 0.66,
+    y - s * 1.26,
+    x + half * 0.72,
+    cy - s * 0.2,
+    x + half,
+    cy - s * 0.05,
+  );
+  p.bezierCurveTo(
+    x + half * 0.86,
+    cy + s * 0.12,
+    x + half * 0.6,
+    cy + s * 0.25,
+    x,
+    cy + s * 0.24,
+  );
+  p.bezierCurveTo(
+    x - half * 0.6,
+    cy + s * 0.25,
+    x - half * 0.86,
+    cy + s * 0.12,
+    x - half,
+    cy - s * 0.05,
+  );
+  p.closePath();
+}
+
 /**
  * A pillow for a roof: two tips drawn out past the walls, a full crown, its
  * underside sagging round them, a piped seam from tip to tip, a button that
@@ -204,46 +249,10 @@ function tassel(c: Ctx, x: number, y: number, h: number, light: HeightsLight) {
  */
 export function pillowRoof(c: Ctx, h: House, light: HeightsLight) {
   const { x, y, s, far = 0 } = h;
-  const cy = y - wallH(s) - s * 0.06; // the seam's height at the tips
-  const half = s * 0.76;
+  const cy = seamY(y, s),
+    half = roofHalf(s);
   const col = HEIGHTS.cloth[h.roof];
-  const path = (p: Ctx) => {
-    p.beginPath();
-    p.moveTo(x - half, cy - s * 0.05);
-    p.bezierCurveTo(
-      x - half * 0.72,
-      cy - s * 0.2,
-      x - half * 0.66,
-      y - s * 1.26,
-      x,
-      y - s * 1.25,
-    );
-    p.bezierCurveTo(
-      x + half * 0.66,
-      y - s * 1.26,
-      x + half * 0.72,
-      cy - s * 0.2,
-      x + half,
-      cy - s * 0.05,
-    );
-    p.bezierCurveTo(
-      x + half * 0.86,
-      cy + s * 0.12,
-      x + half * 0.6,
-      cy + s * 0.25,
-      x,
-      cy + s * 0.24,
-    );
-    p.bezierCurveTo(
-      x - half * 0.6,
-      cy + s * 0.25,
-      x - half * 0.86,
-      cy + s * 0.12,
-      x - half,
-      cy - s * 0.05,
-    );
-    p.closePath();
-  };
+  const path = (p: Ctx) => roofLine(p, h);
   const top = y - s * 1.27;
   const box = { x: x - half, y: top, w: half * 2, h: cy + s * 0.26 - top };
   const seam = (p: Ctx, dy = 0) => {
@@ -487,8 +496,10 @@ export function streetLamp(
     HEIGHTS.lamp,
     0.34 * light.lamps,
   );
+  // The post, solid (what is behind it must not show in its edge), from
+  // inside its foot.
   c.beginPath();
-  c.moveTo(x, y);
+  c.moveTo(x, y - h * 0.04);
   c.lineTo(x, y - h * 0.8);
   c.bezierCurveTo(
     x,
@@ -498,7 +509,7 @@ export function streetLamp(
     x + dir * h * 0.24,
     y - h * 0.84,
   );
-  ink(c, h * 0.05 + 1.6, 0.8);
+  ink(c, h * 0.05 + 1.6, 1);
   c.lineWidth = pen(h * 0.05);
   c.strokeStyle = css(lit(HEIGHTS.goldDeep, 0.2, light));
   c.stroke();
@@ -511,7 +522,7 @@ export function streetLamp(
     { x: x - h * 0.05, y: y - h * 0.06, w: h * 0.1, h: h * 0.06 },
     HEIGHTS.goldDeep,
     light,
-    { line: 1.4 },
+    { line: 1.4, lineAlpha: 1 },
   );
   const lx = x + dir * h * 0.24,
     ly = y - h * 0.74,
@@ -523,7 +534,7 @@ export function streetLamp(
   g.addColorStop(1, css(mix(HEIGHTS.marbleShade, HEIGHTS.lamp, light.lamps)));
   c.fillStyle = g;
   c.fill();
-  ink(c, 1.5, 0.6);
+  ink(c, 1.5, 1);
   lampLight(c, lx, ly, r, light);
 }
 

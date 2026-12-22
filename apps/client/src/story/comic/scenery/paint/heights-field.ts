@@ -54,6 +54,9 @@ export function sheepCloud(
       c.arc(px, py, pr + grow, 0, Math.PI * 2);
     }
     c.rect(x - s * 0.38, y - s * 0.36, s * 0.76, s * 0.3);
+    // Solid under the crown's puffs, or ink shows between two of them.
+    c.moveTo(x + s * 0.41, y - s * 0.17);
+    c.ellipse(x, y - s * 0.17, s * 0.41, s * 0.28, 0, 0, Math.PI * 2);
   };
   // Ink under the fleece's outline, then the fleece in one mass.
   outline(pen(2) / 2 + 0.7);

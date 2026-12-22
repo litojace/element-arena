@@ -64,6 +64,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
     figure.dataset.who = a.who;
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     figure.dataset.pose = a.pose;
+    if (a.noShadow) figure.dataset.noShadow = "";
     if (a.afloat) setAfloat(figure, a.spot);
     out.push(figure);
   }
@@ -234,6 +235,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   if (light && light !== "moon") shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);
+  if (panel.engulf)
+    figure.append(el("div", "sc-engulf", { "--at": `${panel.engulf.at}ms` }));
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) if (!s.layer) figure.append(sound(s));
   (panel.bubbles ?? []).forEach((b, i, all) => {

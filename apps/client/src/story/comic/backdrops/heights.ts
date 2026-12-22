@@ -12,6 +12,10 @@
  * the mast, the coil of rope you sleep on, the balloon's belly on top.
  * heights-dock is Pillow Port's dock at standing height, its end under the
  * moon; Auralynx's stone across the gap is a prop, heights-perch.
+ * heights-roof is a pillow roof's crown over the port, looking away from
+ * the Deck (so its sky is its own, heights-sky), with room above for a
+ * dream to drift by (the props heights-dream-in and heights-dream).
+ * heights-field is the Sheep Field up close under the same sky.
  */
 import type { Backdrop } from "./backdrop";
 
@@ -30,6 +34,24 @@ export const HEIGHTS_BACKDROPS = {
     layers: {
       far: [{ picture: "heights-far" }],
       mid: [{ picture: "heights-dock" }],
+    },
+    ground: "painted",
+    light: "dusk",
+    sun: "left",
+  },
+  "heights-roof": {
+    layers: {
+      far: [{ picture: "heights-sky" }],
+      mid: [{ picture: "heights-roof" }],
+    },
+    ground: "painted",
+    light: "dusk",
+    sun: "left",
+  },
+  "heights-field": {
+    layers: {
+      far: [{ picture: "heights-sky" }],
+      mid: [{ picture: "heights-field" }],
     },
     ground: "painted",
     light: "dusk",

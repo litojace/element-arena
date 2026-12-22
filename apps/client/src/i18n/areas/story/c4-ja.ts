@@ -21,22 +21,27 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.anyway":
     "それはさておき！まばたきしたら消えてる。文字どおり。",
   "story.ch4.opening.catchMe": "つかまえたら教えてあげる！",
+  "story.ch4.roof.title": "もれてきた",
   "story.ch4.roof.caughtMe": "うん、つかまった。あとで話すよ。約束。",
   "story.ch4.roof.except": "全部見えてたよ。ただし—",
   "story.ch4.roof.myNap": "—この昼寝だけは。ぐう。",
   "story.ch4.roof.itLeaked":
     "…Zestの夢だ。もれてきてる。あの中なら、だれでも必殺技がすぐ使える。",
+  "story.ch4.field.title": "またわからない",
   "story.ch4.field.counting": "三百十二匹、三百—",
   "story.ch4.field.lostCount": "—ああ、またわからなくなっちゃった。",
+  "story.ch4.edge.title": "下は見ないで",
   "story.ch4.edge.goodDreams": "いい夢がみんな—",
   "story.ch4.edge.gettingAway": "—逃げちゃう。ごめんね。いつもは早起きなの。",
   "story.ch4.edge.dontLook": "下は見ないで。こっちはいつも見ちゃうけど。",
+  "story.ch4.dome.title": "いい眺め",
   "story.ch4.dome.niceView": "…へえ。いい眺め。",
   "story.ch4.dome.anyway": "それはさておき！",
   "story.ch4.dome.thatWasMe":
     "あれはわたし。何でもお見通し。自分でもうっとうしい。",
   "story.ch4.dome.proveMeWrong":
     "次にきみが何をするかも知ってる。はずれだって見せて。お願い。",
+  "story.ch4.bridge.title": "これは見えなかった",
   "story.ch4.bridge.didntSee": "今のは見えなかった。くやしい。すばらしい。",
   "story.ch4.bridge.goAndAsk":
     "あの子がなぜいつも跳んで逃げるのかも、見えない。聞いてきて。",
@@ -44,6 +49,7 @@ const lines: Lines<typeof storyC4> = {
     "Snoozakuにおいしいものをあげた子、今までだれもいないの。",
   "story.ch4.bridge.guardMortar":
     "だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？",
+  "story.ch4.nest.title": "悪い夢、もうひとつ",
   "story.ch4.nest.oneMore": "んむ… もうひとつ… 悪い夢…",
   "story.ch4.nest.theyCanRest": "…それで… みんなが… 休めるなら…",
   "story.ch4.nest.walksThrough": "だれかが夢の中を歩けば、目を覚ます。",
@@ -52,6 +58,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.illLead": "先頭はまかせて。",
   "story.ch4.nest.whyMe": "なんで自分が？",
   "story.ch4.nest.onlyOneAwake": "起きてたのはきみだけだから。今回もね。",
+  "story.ch4.morning.title": "おなかすいた子はいる？",
   "story.ch4.morning.anyoneHungry":
     "…んむ。おはよう。ほかにも、おなかすいた子はいる？",
   "story.ch4.morning.tryThis": "食べてみて。おもちだよ。",
@@ -68,6 +75,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.note": "ファ～",
   "story.ch4.morning.restingEyes":
     "みんな一斉に目を覚ました。全員、目を休めてただけだと言った。",
+  "story.ch4.evening.title": "まちがった音",
   "story.ch4.evening.weFindIt":
     "じゃあ、何かが「ひびき」を狂わせてるんだ。見つけるぞ。",
   "story.ch4.evening.weStopIt": "そして、黙らせる。",

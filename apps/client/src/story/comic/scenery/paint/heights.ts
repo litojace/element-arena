@@ -9,19 +9,29 @@ import type { Ctx } from "./brush";
 import { shipDeck } from "./heights-deck";
 import { PERCH_BOX, perch, portDock } from "./heights-dock";
 import { observatory, observatoryShade } from "./heights-dome";
+import {
+  DREAM_BOX,
+  dreamGlass,
+  dreamInside,
+  dreamOfLotus,
+} from "./heights-dream";
 import { fence, sheepCloud } from "./heights-field";
 import { duskShade, groundShade } from "./heights-form";
 import { DUSK, type HeightsLight } from "./heights-light";
 import { nestFromAfar } from "./heights-nest-far";
+import { POND_BOX, dreamtPond, pasture } from "./heights-pasture";
+import { roofTops } from "./heights-roof";
 import { RAIL_SIZE, shipRail } from "./heights-ship";
 import {
   cloudSea,
   cotton,
+  MOON,
   crescentMoon,
   dome,
   starField,
   streaks,
   wisp,
+  type Moon,
 } from "./heights-sky";
 import {
   flagPath,
@@ -153,12 +163,16 @@ const HOUSES: readonly House[] = [
   },
 ];
 
-function far(c: Ctx, light: HeightsLight) {
+function sky(c: Ctx, light: HeightsLight, moon?: Moon) {
   dome(c, light);
-  starField(c, light);
+  starField(c, light, moon);
   streaks(c, light);
-  crescentMoon(c, light);
+  crescentMoon(c, light, moon);
   cloudSea(c, light);
+}
+
+function far(c: Ctx, light: HeightsLight) {
+  sky(c, light);
   nestFromAfar(c, NEST.x, NEST.y, NEST.w, light);
   // Two banks of cloud that hold the Deck up.
   cotton(c, NEST.x - 190, NEST.y + 150, 44, 61, light, 0.35);
@@ -322,6 +336,11 @@ export const HEIGHTS_SET = {
   id: "heights",
   pictures: {
     "heights-far": big((c) => far(c, DUSK), true),
+    "heights-sky": big(
+      // Turned right, away from the Cloud Deck: the moon is further left.
+      (c) => sky(c, DUSK, { ...MOON, x: W * 0.335 }),
+      true,
+    ),
     "heights-mid": big((c) => mid(c, DUSK)),
     "heights-rail": {
       ...RAIL_SIZE,
@@ -335,6 +354,29 @@ export const HEIGHTS_SET = {
       ...PERCH_BOX,
       scale: 1.4,
       paint: (c) => perch(c, DUSK),
+    },
+    "heights-roof": big((c) => roofTops(c, DUSK)),
+    // Sharper: seen close.
+    "heights-dream-in": {
+      ...DREAM_BOX,
+      scale: 1.4,
+      paint: (c) => dreamInside(c, DUSK),
+    },
+    "heights-dream": {
+      ...DREAM_BOX,
+      scale: 1.4,
+      paint: (c) => dreamGlass(c, DUSK),
+    },
+    "heights-field": big((c) => pasture(c, DUSK)),
+    "heights-dream-lotus": {
+      ...DREAM_BOX,
+      scale: 1.4,
+      paint: (c) => dreamOfLotus(c, DUSK),
+    },
+    "heights-pond": {
+      ...POND_BOX,
+      scale: 1.4,
+      paint: (c) => dreamtPond(c, DUSK),
     },
     "heights-bubble": { w: 60, h: 60, scale: 2, paint: sleepBubble },
     "heights-sheep": {
