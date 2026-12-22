@@ -8,6 +8,7 @@ Each candidate is as loud, through a phone speaker's range (300 Hz to 9 kHz,
 its loudest 50 ms), as a sound of the chapter the owner has approved, give or
 take the dB written beside it. The chosen ones move into that script."""
 import glob
+import os
 import re
 import subprocess
 import sys
@@ -134,6 +135,23 @@ def main():
     moments.sort(key=lambda row: ("off-beat", "catch", "the-climb").index(row[0]))
     for name, rows in (("new-sounds", singles), ("new-moments", moments)):
         write(name, rows)
+        clips(name, rows)
+
+
+def clips(name, rows):
+    """Each sound of a listening file as a file of its own, at the same level."""
+    os.makedirs(f"{OUT}/clips", exist_ok=True)
+    for page, what, y in rows:
+        slug = re.sub(r"[^a-z0-9]+", "-", f"{page} {what}".lower()).strip("-")[:60]
+        encode(y * 10 ** (LIFT_DB / 20), f"{OUT}/clips/{name}-{slug}.mp3")
+        print(f"  {slug}: {len(y) / SR:.2f} s")
+
+
+def encode(y, path):
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-b:a", "160k", path],
+        input=y.astype(np.float32).tobytes(), check=True,
+    )
 
 
 def write(name, rows):
@@ -146,10 +164,7 @@ def write(name, rows):
     print(name, f"{len(out) / SR:.1f} s, peak {np.abs(out).max():.2f}")
     if np.abs(out).max() >= 1:
         raise ValueError(f"{name}: clips at the shared lift")
-    subprocess.run(
-        ["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-b:a", "160k", f"{OUT}/{name}.mp3"],
-        input=out.astype(np.float32).tobytes(), check=True,
-    )
+    encode(out, f"{OUT}/{name}.mp3")
     print("\n".join(listing))
 
 
