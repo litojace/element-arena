@@ -29,8 +29,7 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       3: "Teeth bared, wool on end, horns cracked through with embers, molten seams.",
       "3gilded":
         "The same temper in gold: gilded is the color of the whole boss.",
-      "3ascendant":
-        "The same temper in the Ascendant's night colors, with its ring.",
+      "3ascendant": "The same temper in the Ascendant's fight, with its ring.",
     },
   },
   gloomshade: {
@@ -42,14 +41,13 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       2: "Ears going back, narrow pupils, one fang out. The first tongues of ink climb off his back.",
       3: "Ears flat, slit pupils, a hiss. A crest of boiling ink, and hot light rising inside him.",
       "3gilded": "The same temper in gold and plum.",
-      "3ascendant":
-        "The same temper in the Ascendant's night colors, with its ring.",
+      "3ascendant": "The same temper in the Ascendant's fight, with its ring.",
     },
   },
   tidewyrm: {
     name: "Tidelotl",
     design:
-      "Wet turquoise skin with dark freckles and light playing over it, feathery coral gills, a cream belly, a pearl in a shell on its brow, a leaf-shaped tail fin.",
+      "Wet turquoise skin with a few soft freckles and light playing over it, feathery coral gills, a cream belly, a pearl in a shell on its brow, a leaf-shaped tail fin.",
     ladder: {
       1: "A wide, easy smile.",
       2: "A pout and one narrowed look. The gills lift and quiver, the skin darkens, drops leap from the water.",
@@ -86,12 +84,11 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
     design:
       "A lantern of crumpled paper lit from inside, a gold cap with its flame on it, a red band of gold studs, a glowing heart under it with a tassel, long red ribbons edged in gold.",
     ladder: {
-      1: "A sleepy, knowing smile.",
+      1: "A warm, fanged smile.",
       2: "Brows down, a pout. Its paper scorches along the rims and the flame climbs.",
       3: "It burns through: glowing cracks, a crown of fire, embers rising off it.",
       "3gilded": "The same temper in gold.",
-      "3ascendant":
-        "The same temper in the Ascendant's night colors, with its ring.",
+      "3ascendant": "The same temper in the Ascendant's fight, with its ring.",
     },
   },
   "storm-twins": {

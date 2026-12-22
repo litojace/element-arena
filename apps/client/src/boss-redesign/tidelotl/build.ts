@@ -5,7 +5,7 @@ import { moved, mul, scaled, turned, type Affine } from "../kit/affine";
 import { DEG, VIEWS, add, vec, type Pt, type Vec } from "../kit/view";
 import { frondTip } from "./gill";
 import { LEG } from "./legs";
-import { onHead } from "./place";
+import { onHead, pearlLie } from "./place";
 import { HEAD_VIEWS, JOINTS, MOUTH, PEARL } from "./shape";
 import type { LotlBuild, LotlFrond, LotlGill, LotlSide } from "./skeleton";
 import { LEAF, STALK } from "./tail";
@@ -225,8 +225,9 @@ export const BUILD: LotlBuild = {
     ];
   },
   pearl: VIEWS.map((_, view) => {
-    const [x, y] = pearlAt(view);
-    return { x, y: y - 4, seen: view < 3 };
+    const [x, y] = pearlAt(view),
+      { ball } = pearlLie(view);
+    return { x: x + ball.x, y: y + ball.y, seen: view < 3 };
   }),
   mouth: VIEWS.map((_, view) => onHead(view, 0, MOUTH.y(0))),
   gillTip,

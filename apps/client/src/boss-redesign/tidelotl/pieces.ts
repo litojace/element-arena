@@ -16,8 +16,7 @@ import { LEG_BOX, paintLeg } from "./legs";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
 import { ABYSS, LAGOON, type LotlLook } from "./palette";
 import { PEARL_BOX, paintPearl } from "./pearl";
-import { onHead } from "./place";
-import { PEARL } from "./shape";
+import { pearlLie } from "./place";
 import { FURY, litHead } from "./temper";
 import { LEAF_BOX, STALK_BOX, STALK_ROOT, paintLeaf, paintStalk } from "./tail";
 
@@ -111,8 +110,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       box: PEARL_BOX,
       q: QUALITY.pearl,
       outline: { color: m.coral[0], width: 1.1 },
-      paint: (c) =>
-        paintPearl(c, v === 2 ? 0.62 : onHead(v, PEARL.x, PEARL.y).wide, m),
+      paint: (c) => paintPearl(c, pearlLie(v), m),
     });
   }
   for (const i of [0, 1, 2] as const)

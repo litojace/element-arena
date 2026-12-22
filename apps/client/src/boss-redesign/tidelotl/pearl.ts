@@ -11,15 +11,37 @@ import {
   type Ctx,
 } from "../kit/brush";
 import { alpha, tone } from "../kit/color";
+import type { Pt } from "../kit/view";
 import type { Materials } from "./palette";
 
 export const PEARL_R = 13.5;
+/** The pearl's middle, over the shell's hinge. */
+export const PEARL_Y = -4;
 export const PEARL_BOX: [number, number, number, number] = [-36, -24, 36, 32];
 
-/** `wide`: how much of its width shows, 1 square to us. */
-export function paintPearl(ctx: Ctx, wide: number, m: Materials) {
-  // The shell's fan opens downward behind the pearl.
+/** How the shell lies on the brow in a view. */
+export interface Lie {
+  /** How much of its width shows, 1 square to us. */
+  wide: number;
+  /** How far down the brow runs from straight down, toward the nose. */
+  lean: number;
+  /** The pearl's middle: it stands out from the brow, seen from the side. */
+  ball: Pt;
+}
+/** The pearl is round from everywhere; only its shell turns with the brow. */
+export function paintPearl(ctx: Ctx, lie: Lie, m: Materials) {
+  ctx.save();
+  ctx.translate(0, PEARL_Y);
+  ctx.rotate(-lie.lean);
+  ctx.translate(0, -PEARL_Y);
+  paintShell(ctx, lie.wide, m);
+  ctx.restore();
+  paintBall(ctx, lie.ball, m);
+}
+/** The scallop: a fan opening downward behind the pearl. */
+function paintShell(ctx: Ctx, wide: number, m: Materials) {
   const RIBS = 11,
+    shell = new Path2D(),
     at = (i: number, r: number) => {
       const a = Math.PI * (0.02 + (0.96 * i) / RIBS);
       return {
@@ -34,6 +56,7 @@ export function paintPearl(ctx: Ctx, wide: number, m: Materials) {
     fan.lineTo(a.x, a.y);
     fan.quadraticCurveTo(tip.x * 1.05, tip.y * 1.05, b.x, b.y);
     fan.closePath();
+    shell.addPath(fan);
     ctx.fillStyle = linear(ctx, { x: 0, y: 0 }, tip, [
       [0.35, tone(m.coral, 0.22)],
       [0.72, tone(m.coral, 0.56)],
@@ -51,17 +74,23 @@ export function paintPearl(ctx: Ctx, wide: number, m: Materials) {
       0.6,
     );
   }
-  const r = PEARL_R,
-    y = -4;
-  wash(
-    ctx,
-    1.5 * wide,
-    y + 5,
-    r * 1.3 * wide,
-    r * 1.12,
-    tone(m.coral, 0, 0.6),
-    tone(m.coral, 0, 0),
+  // The pearl's shade on it, and on nothing beside it.
+  inside(ctx, shell, () =>
+    wash(
+      ctx,
+      0,
+      PEARL_Y + 4,
+      PEARL_R * 1.35,
+      PEARL_R * 1.2,
+      tone(m.coral, 0, 0.6),
+      tone(m.coral, 0, 0),
+    ),
   );
+}
+function paintBall(ctx: Ctx, { x, y }: Pt, m: Materials) {
+  const r = PEARL_R;
+  ctx.save();
+  ctx.translate(x, 0);
   ctx.fillStyle = radial(
     ctx,
     { x: 0, y },
@@ -113,4 +142,5 @@ export function paintPearl(ctx: Ctx, wide: number, m: Materials) {
   });
   dot(ctx, -4.6, y - 5.4, 4, 2.9, m.gleam, -0.6);
   dot(ctx, 4.4, y + 5.4, 1.5, 1.1, alpha(m.gleam, 0.9), -0.6);
+  ctx.restore();
 }

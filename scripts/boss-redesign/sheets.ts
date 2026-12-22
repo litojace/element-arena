@@ -6,6 +6,7 @@
 //     its anger, phase by phase, beside gilded and Ascendant
 // The shots folder holds views/<boss>[-a].png (stand.ts, turned 0,90,180) and
 // raid/<boss>@<rung>[-a].png (raid-shot.ts at 2x), close/ the same at 4x.
+// The twins' views are two files, storm-twins-0 and storm-twins-1.
 import { RUNG_NAMES, RUNGS, wordsOf } from "./sheet-words";
 import { data, saveSheet } from "./sheet-page";
 
@@ -42,6 +43,16 @@ const FRAMED: Partial<Record<string, Framing>> = {
     close: { x: 441, y: 141 },
     enlarged: 3,
   },
+  emberwing: {
+    middle: { x: 440, y: 110 },
+    close: { x: 440, y: 100 },
+    enlarged: 3.2,
+  },
+  "storm-twins": {
+    middle: { x: 458, y: 118 },
+    close: { x: 458, y: 113 },
+    enlarged: 2.4,
+  },
 };
 const framingOf = (boss: string) => FRAMED[boss] ?? FRAMING;
 
@@ -51,6 +62,14 @@ const raid = (file: string, scale: number, middle: Pt) =>
 /** One of the three views on a stand's strip. */
 const view = (file: string, at: number) =>
   `<i class="view" style="background-size:300% auto;background-image:url(${data(`${shots}/views/${file}.png`)});background-position:${at * 50}% 62%"></i>`;
+/** A pair's view: each on half the cell, cut from the middle of its own strip. */
+const PAIR = { cell: 300, half: 200, up: 10 };
+const pairView = (files: string[], at: number) =>
+  `<div style="display:flex;height:100%;background:#a9bacb">${files.map((file) => `<i style="display:block;width:${PAIR.half}px;height:100%;background:url(${data(`${shots}/views/${file}.png`)}) ${-(at * PAIR.cell + (PAIR.cell - PAIR.half) / 2)}px ${PAIR.up}px / ${PAIR.cell * 3}px auto no-repeat"></i>`).join("")}</div>`;
+const viewsOf = (boss: string, look: string, at: number) =>
+  boss === "storm-twins"
+    ? pairView([`${boss}-0${look}`, `${boss}-1${look}`], at)
+    : view(boss + look, at);
 const cell = (height: number, inside: string) =>
   `<div style="height:${height}px">${inside}</div>`;
 const heads = (names: string[]) =>
@@ -67,7 +86,7 @@ const cast = (boss: string) => {
   ]
     .map(
       ([label, look]) =>
-        `<div class="row">${label}</div>${cell(380, raid(`raid/${boss}@1${look}`, 2, framingOf(boss).middle))}${[0, 1, 2].map((at) => cell(380, view(boss + look, at))).join("")}`,
+        `<div class="row">${label}</div>${cell(380, raid(`raid/${boss}@1${look}`, 2, framingOf(boss).middle))}${[0, 1, 2].map((at) => cell(380, viewsOf(boss, look, at))).join("")}`,
     )
     .join("")}
   <div class="row">Painting</div>${cell(380, `<img class="painting" src="${data(`apps/client/src/art/raid-splash/${boss}.webp`)}">`)}
