@@ -32,11 +32,11 @@ afterEach(() => {
 describe("a chapter's last page", () => {
   it("names the chapter to come, and says it is coming until it is open", () => {
     expect(page.id).toBe("next");
-    expect(caption()).toBe("Chapter 2 · Pearlwater Shallows · Coming soon");
+    expect(caption()).toBe("Chapter 2 · Tide's Out · Coming soon");
     setOpenChapters([1]);
     expect(caption()).toContain("Coming soon");
     setOpenChapters([1, 2]);
-    expect(caption()).toBe("Next: Chapter 2 · Pearlwater Shallows");
+    expect(caption()).toBe("Next: Chapter 2 · Tide's Out");
   });
 
   it("is a caption like any other: in time, and in no list of fixed lines", () => {

@@ -134,7 +134,6 @@ const lines: Lines<typeof storyC2> = {
     "ふたりで行って。わたしは残って、Tidelotlにもっと長いすべり台を作るから。",
   "story.ch2.night.comeBack": "王の命令である：帰ってこい！…おねがい。",
   "story.ch2.night.coming": "…来る？",
-  "story.ch2.night.next": "第3章 · 影のあるひとり · 近日公開",
   "story.keeper.panicking": "{title} · 大パニック",
   "story.keeper.atPeace": "{title} · もう安心",
   "story.encore.c2-t8": "Tidelotlの攻撃が50%強くなる。",
@@ -158,5 +157,8 @@ const lines: Lines<typeof storyC2> = {
     "Mosslothは手合わせに遅刻中。大遅刻。出られるように手伝おう。",
   "story.why.c2-t5": "Tidefinが動けない。ねらってくる泡を割ってあげよう。",
   "story.why.c2-t8": "王さまはみんなを追い出したい。わけを聞きに行こう。",
+  "story.sofar.c2.one":
+    "Tidelotlは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。",
+  "story.sofar.c2.two": "揺れの元は海じゃない。古いメモいわく、庭師に聞け。",
 };
 export default lines;

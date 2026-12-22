@@ -135,7 +135,6 @@ const lines: Lines<typeof storyC2> = {
     "Vayan ustedes dos. Alguien tiene que hacerle a Tidelotl un tobogán más largo.",
   "story.ch2.night.comeBack": "Por orden de la Corona: ¡REGRESEN! …Por favor.",
   "story.ch2.night.coming": "…¿Vienes?",
-  "story.ch2.night.next": "Capítulo 3 · El que tiene sombra · Muy pronto",
   "story.keeper.panicking": "{title} · EN PÁNICO",
   "story.keeper.atPeace": "{title} · A SALVO",
   "story.encore.c2-t8": "Tidelotl pega un 50% más fuerte.",
@@ -165,5 +164,9 @@ const lines: Lines<typeof storyC2> = {
     "Tidefin no puede salir. Revienta las burbujas que le apuntan.",
   "story.why.c2-t8":
     "El rey quiere que todos se vayan. Ve a preguntarle por qué.",
+  "story.sofar.c2.one":
+    "Tidelotl echó a todos antes de que se fueran. Igual nos quedamos.",
+  "story.sofar.c2.two":
+    "El temblor no viene del mar. Un papel viejo dice: pregúntale al jardinero.",
 };
 export default lines;

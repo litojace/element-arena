@@ -102,7 +102,6 @@ const lines: Lines<typeof storyC2> = {
     "你们俩去吧。总得有谁给Tidelotl修一个更长的滑梯。",
   "story.ch2.night.comeBack": "王室有令：一定要回来！……求你们了。",
   "story.ch2.night.coming": "……一起走吗？",
-  "story.ch2.night.next": "第3章 · 有影子的那个 · 敬请期待",
   "story.keeper.panicking": "{title} · 慌成一团",
   "story.keeper.atPeace": "{title} · 安心了",
   "story.encore.c2-t8": "Tidelotl 的每一击伤害都多 50%。",
@@ -124,5 +123,8 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-s1": "Mossloth有场切磋，迟到很久很久了。帮它补上吧。",
   "story.why.c2-t5": "Tidefin被困住了。戳破冲它去的泡泡。",
   "story.why.c2-t8": "国王要大家都走。去问问为什么。",
+  "story.sofar.c2.one":
+    "Tidelotl怕大家离开，就先用水把大家赶走。我们留下来了。",
+  "story.sofar.c2.two": "晃动不是从海里来的。一张旧纸条说：去问园丁。",
 };
 export default lines;

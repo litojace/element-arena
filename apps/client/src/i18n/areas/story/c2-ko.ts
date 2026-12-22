@@ -131,7 +131,6 @@ const lines: Lines<typeof storyC2> = {
     "둘이 다녀와요. 누군가는 Tidelotl한테 더 긴 미끄럼틀을 만들어 줘야죠.",
   "story.ch2.night.comeBack": "왕실의 명이다: 꼭 돌아와라! …제발.",
   "story.ch2.night.coming": "…같이 갈래요?",
-  "story.ch2.night.next": "3장 · 그림자 있는 하나 · 곧 공개",
   "story.keeper.panicking": "{title} · 패닉 중",
   "story.keeper.atPeace": "{title} · 이제 안심",
   "story.encore.c2-t8": "Tidelotl의 공격이 50% 더 아파요.",
@@ -156,5 +155,9 @@ const lines: Lines<typeof storyC2> = {
     "Mossloth가 대련에 늦었어요. 아주 많이요. 나갈 수 있게 도와줘요.",
   "story.why.c2-t5": "Tidefin이 갇혔어요. 그쪽으로 날아가는 거품을 터뜨려요.",
   "story.why.c2-t8": "왕은 모두 나가래요. 왜 그런지 물어보러 가요.",
+  "story.sofar.c2.one":
+    "Tidelotl은 다들 떠날까 봐 물로 먼저 내쫓았어요. 우리는 남았어요.",
+  "story.sofar.c2.two":
+    "흔들림은 바다에서 온 게 아니에요. 옛 메모엔 “정원사에게 물어볼 것”.",
 };
 export default lines;

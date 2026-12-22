@@ -142,7 +142,6 @@ const lines: Lines<typeof storyC2> = {
     "Hai bạn đi đi. Phải có người ở lại làm cho Tidelotl cái cầu trượt dài hơn.",
   "story.ch2.night.comeBack": "Lệnh hoàng gia: PHẢI QUAY LẠI! …Làm ơn đi mà.",
   "story.ch2.night.coming": "…Đi chung không?",
-  "story.ch2.night.next": "Chương 3 · Đứa Có Bóng · Sắp ra mắt",
   "story.keeper.panicking": "{title} · HOẢNG LOẠN",
   "story.keeper.atPeace": "{title} · YÊN LÒNG RỒI",
   "story.encore.c2-t8": "Tidelotl đánh đau hơn 50%.",
@@ -171,5 +170,9 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t5":
     "Tidefin bị kẹt rồi. Chọc vỡ mấy bong bóng đang nhắm vào bạn ấy.",
   "story.why.c2-t8": "Nhà vua muốn mọi người đi hết. Vào hỏi xem vì sao.",
+  "story.sofar.c2.one":
+    "Tidelotl dâng nước đuổi mọi người, vì ai rồi cũng bỏ đi. Cả nhóm đã ở lại.",
+  "story.sofar.c2.two":
+    "Tiếng Ngân rung không phải do biển. Một tờ giấy cũ dặn: hỏi người làm vườn.",
 };
 export default lines;

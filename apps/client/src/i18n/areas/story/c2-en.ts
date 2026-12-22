@@ -147,7 +147,6 @@ export const storyC2 = {
     "You two go. Somebody has to build Tidelotl a longer slide.",
   "story.ch2.night.comeBack": "By royal order: COME BACK! …Please.",
   "story.ch2.night.coming": "…Coming?",
-  "story.ch2.night.next": "Chapter 3 · The One With the Shadow · Coming soon",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · PANICKING",
   "story.keeper.atPeace": "{title} · SAFE AND SOUND",
@@ -173,4 +172,9 @@ export const storyC2 = {
     "Mossloth is late for a tussle. Very late. Help it show up.",
   "story.why.c2-t5": "Tidefin's stuck. Pop the bubbles aimed at it.",
   "story.why.c2-t8": "The king wants everybody out. Go and ask why.",
+  // Once it is finished, in the Notebook's "So far" (story/world/so-far.ts).
+  "story.sofar.c2.one":
+    "Tidelotl flooded everyone out, because everyone leaves. We stayed.",
+  "story.sofar.c2.two":
+    "The wobble isn't from the sea. An old note says: ask the gardener.",
 };

@@ -2,6 +2,7 @@
  * Chapter 2's last pages: panels 14 to 16, its note, what answers it in the
  * dark, and the cliffhanger; then what comes next (chapter-2-ending.ts).
  */
+import { nextChapterPage } from "../comic-caption";
 import type { ComicActor, ComicPage } from "../comic-types";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
@@ -433,27 +434,20 @@ export const NIGHT: ComicPage[] = [
       },
     ],
   },
-  {
-    // What comes next: chapter 3's Keeper, only its shape.
-    id: "next",
-    panels: [
-      {
-        backdrop: "close",
-        element: "shadow",
-        width: 1,
-        ms: 2500,
-        camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 0, y: 0, zoom: 1.08 },
-          ms: 2500,
-        },
-        props: [
-          { picture: "inkpurr-shape", spot: { x: 50, bottom: 6, height: 68 } },
-        ],
-        actors: [],
-        caption: "story.ch2.night.next",
-        captionAt: 500,
-      },
+  // What comes next: chapter 3's Keeper, only its shape.
+  nextChapterPage(3, {
+    backdrop: "close",
+    element: "shadow",
+    width: 1,
+    ms: 2500,
+    camera: {
+      from: { x: 0, y: 0, zoom: 1.02 },
+      to: { x: 0, y: 0, zoom: 1.08 },
+      ms: 2500,
+    },
+    props: [
+      { picture: "inkpurr-shape", spot: { x: 50, bottom: 6, height: 68 } },
     ],
-  },
+    actors: [],
+  }),
 ];
