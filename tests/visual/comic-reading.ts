@@ -487,20 +487,43 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
  * fighter, no skin ring), unless the panel says it has none (lying down,
- * afloat). The picture's foot is its lowest painted row.
+ * afloat). The feet are found in the picture's own pixels: its sparks and
+ * the clear room round it reach further than the body.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
+    /** The body on screen: rows and columns with a real run of solid pixels. */
+    const bodyOf = (you: HTMLCanvasElement) => {
+      const { width, height } = you;
+      const px = you.getContext("2d")!.getImageData(0, 0, width, height).data;
+      const rows = new Uint32Array(height),
+        columns = new Uint32Array(width);
+      for (let i = 0; i < width * height; i++)
+        if (px[i * 4 + 3] >= 200) {
+          rows[Math.floor(i / width)]++;
+          columns[i % width]++;
+        }
+      const own = (n: number, _: number, all: Uint32Array) =>
+        n >= Math.max(3, all.length * 0.04);
+      const box = you.getBoundingClientRect();
+      const middle = (columns.findIndex(own) + columns.findLastIndex(own)) / 2;
+      return {
+        foot: box.top + (box.height * (rows.findLastIndex(own) + 1)) / height,
+        middle: box.left + (box.width * (middle + 0.5)) / width,
+      };
+    };
     const out: string[] = [];
     const panels = document.querySelectorAll(
       ".story-comic .sc-page.is-current .sc-panel.is-shown",
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
-      const you = panel.querySelector<HTMLElement>('.sc-actor[data-who="you"]');
+      const you = panel.querySelector<HTMLCanvasElement>(
+        '.sc-actor[data-who="you"]',
+      );
       if (!you || you.dataset.noShadow !== undefined) return;
-      const body = you.getBoundingClientRect();
-      if (body.bottom > frame.bottom - 2) return; // feet out of frame
+      const body = bodyOf(you);
+      if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
@@ -512,9 +535,8 @@ export function shadowProblems(page: Page) {
         : panel.classList.contains("is-sun-right")
           ? -0.22
           : 0;
-      const dx =
-        s.x + s.width / 2 - (body.x + body.width / 2) - aside * s.width;
-      const dy = s.y + s.height / 2 - body.bottom;
+      const dx = s.x + s.width / 2 - body.middle - aside * s.width;
+      const dy = s.y + s.height / 2 - body.foot;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
       if (Math.abs(dy) > s.height * 0.25)

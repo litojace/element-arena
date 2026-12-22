@@ -251,11 +251,13 @@
   background: color-mix(in oklab, var(--el) 70%, var(--ink));
   border-top: 3px solid var(--ink);
 }
-/* Painted figures and props: centred on their x, standing on their foot. */
+/* Painted figures and props: centred on their x (a figure's
+   body, wherever it is in its picture: --across, panel-nodes.ts), standing
+   on their foot. */
 :root[data-ui="poster"] .story-comic :is(.sc-actor, .sc-prop) {
   position: absolute;
   width: auto;
-  translate: -50% 0;
+  translate: var(--across, -50%) 0;
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }
@@ -283,6 +285,11 @@
 /* In its element's own colour: a sleeper's lilac Zs. */
 :root[data-ui="poster"] .story-comic .sc-sound.is-tinted {
   color: color-mix(in oklab, var(--el) 60%, var(--paper));
+}
+/* On black its ink edge can't be seen, and the shadow past it read as a
+   stray stroke: the words alone. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-black .sc-sound {
+  filter: none;
 }
 
 /* ── bubbles: cream, ink words, the speaker's name in its element ── */

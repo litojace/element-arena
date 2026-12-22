@@ -5,12 +5,6 @@
     "recipePhone": -39.7,
     "recipeFull": -41.3
   },
-  "story-hum-true": {
-    "phone": -18.2,
-    "full": -10.5,
-    "recipePhone": -39.8,
-    "recipeFull": -43
-  },
   "story-whistle": {
     "phone": -13.2,
     "full": -14.4,
@@ -46,12 +40,6 @@
     "full": -17.8,
     "recipePhone": -31.3,
     "recipeFull": -35
-  },
-  "story-do": {
-    "phone": -15.6,
-    "full": -17.4,
-    "recipePhone": -34.6,
-    "recipeFull": -35.2
   },
   "story-water": {
     "phone": -19.7,

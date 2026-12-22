@@ -19,8 +19,9 @@ import { BACKDROPS } from "./backdrops";
 import type { Backdrop } from "./backdrops/backdrop";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
+import type { PaintedPose } from "./comic-actors";
 import { blink, leaveAt } from "./panel-blink";
-import { el, placed, setAfloat } from "./panel-nodes";
+import { el, placedFigure, setAfloat } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
@@ -33,7 +34,7 @@ import type {
 /** What a panel needs from the opened comic: each actor's painted pose. */
 export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
-  pose(actor: ComicActor): HTMLCanvasElement | undefined;
+  pose(actor: ComicActor): PaintedPose | undefined;
   /**
    * A prop's picture painted in the scenery's look, or undefined: a rock
    * is the art kit's sprite instead, any other thing is left out.
@@ -59,7 +60,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   shade?.setAttribute("data-who", a.who);
   if (shade && a.blinkOff) leaveAt(shade, a.blinkOff.at);
   if (painted) {
-    const figure = placed(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     figure.dataset.pose = a.pose;

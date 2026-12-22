@@ -145,7 +145,10 @@ function shaft(c: Ctx, view: WellView, wet: boolean) {
       const each = (seen * course) / ((mouth.rx / bed.rx - 1) * 620);
       col = mix(tone(base, -0.12), col, clamp01((each - 15) / 15));
       // The morning sun reaches down its east side; the west is in shade.
-      const lit = Math.cos(a) * 0.2 + Math.sin(a) * 0.1;
+      // So is the far wall, under its own rim (a caption lies on it).
+      const down = Math.sin(a);
+      const far = down < 0 && !wet ? -0.5 * Math.sqrt(-down) : down * 0.1;
+      const lit = Math.cos(a) * 0.2 + far;
       col = tone(col, lit * (1 - t * 0.6) - t * (wet ? 0.1 : 0.5));
       return [...col, 255];
     },

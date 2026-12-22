@@ -2,8 +2,7 @@
  * Inside the Raid Coliseum (chapter 1, panels 11 to 14 and 17): a sand
  * floor before the long, plain north wall Cragmuff braced against, stone
  * seats climbing over it to an open sky. One place in three lights: the
- * fight's dusty day, the late sun after it, the night of the cliffhanger;
- * and the sand alone, from above, for the panel that looks down.
+ * fight's dusty day, the late sun after it, the night of the cliffhanger.
  */
 import { FRAME } from "../vale-frame";
 import {
@@ -398,30 +397,6 @@ const place = (light: ArenaLight) => (c: Ctx) => {
   }
 };
 
-/** The sand from above: no wall, prints leading in, nothing broken in it. */
-function above(c: Ctx) {
-  c.beginPath();
-  c.rect(0, 0, W, H);
-  grain(c, { x: 0, y: 0, w: W, h: H }, 1.5, (x, y) => [
-    ...tone(sandAt(x, y * 0.55, 1), -0.02 - (y / H) * 0.08),
-    255,
-  ]);
-  const r = rng(57);
-  for (let i = 0; i < 22; i++)
-    hoof(
-      c,
-      W * (0.16 + i * 0.033) + r() * 24,
-      H * (0.2 + (i % 2) * 0.11 + r() * 0.04),
-      62,
-      0.85,
-      1.45 + r() * 0.2,
-    );
-  for (let i = 0; i < 80; i++)
-    pebble(c, r() * W, r() * H, 3 + r() * 8, 640 + i);
-  wash(c, LIGHT.late);
-  bloom(c, W * 0.2, 0, W * 0.5, H, LIGHT.late.sun.col, 0.3);
-}
-
 const whole = (light: ArenaLight) => ({
   w: W,
   h: H,
@@ -436,12 +411,5 @@ export const ARENA_SET = {
     "arena-day": whole(LIGHT.day),
     "arena-late": whole(LIGHT.late),
     "arena-night": whole(LIGHT.night),
-    "arena-above": {
-      w: W,
-      h: H,
-      opaque: true,
-      scale: DEN_SCALE,
-      paint: above,
-    },
   },
 } satisfies ScenerySet;
