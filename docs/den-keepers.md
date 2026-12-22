@@ -367,13 +367,18 @@ layers anew whenever one starts or ends. So:
 
 22 Dec, a cloud container with software graphics, 667×375 at 2x, the page's
 main thread slowed 4 times, the Clubhouse alone; two real Lobbies in one
-browser, with eight small Keepers and without, 30 turns each a run; three
-runs together (two on Low), means ± one standard error (a 95% range is about
-twice as wide):
+browser, with eight small Keepers and without, 30 turns each a run; the runs
+of a row together, means ± one standard error (a 95% range is about twice as
+wide):
 
-| Graphics | Without, frames a second | With them  | Main thread a frame | Animations at once |
-| -------- | ------------------------ | ---------- | ------------------- | ------------------ |
-| Normal   | 35 to 42                 | −4.3 ± 0.7 | +3.3 ± 0.6 ms       | 14                 |
-| Low      | 60, the most there is    | under 1    | +3.3 ± 0.1 ms       | 8                  |
+| Graphics                      | Runs | Without, frames a second | With them  | Main thread a frame | Animations at once |
+| ----------------------------- | ---- | ------------------------ | ---------- | ------------------- | ------------------ |
+| Normal                        | 3    | 45 to 53                 | −5.8 ± 0.9 | +2.6 ± 0.5 ms       | 13                 |
+| Normal, before the due blinks | 3    | 35 to 42                 | −4.3 ± 0.7 | +3.3 ± 0.6 ms       | 14                 |
+| Low, before the due blinks    | 2    | 60, the most there is    | under 1    | +3.3 ± 0.1 ms       | 8                  |
+
+Compare the time a frame, not the frames lost: the container ran faster for
+some runs than for others, and the same work costs more frames a second where
+there are more to lose.
 
 Not measured on a real phone, nor with Reduce motion.
