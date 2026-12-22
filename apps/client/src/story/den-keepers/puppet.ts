@@ -552,6 +552,12 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
         return;
       await turn("rest", x < from ? -1 : 1).catch(() => {});
     },
+    /** Where it is for a while, between two stretches; false: called off. */
+    async stays(ms: number) {
+      const mine = trip;
+      await wait(ms).catch(() => {});
+      return !gone && mine === trip;
+    },
     travelling: () => going.length > 0,
     /** Hold its trip where it is, for a reason; it goes on when none is left. */
     hold(why: string) {

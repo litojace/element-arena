@@ -53,6 +53,14 @@ const surface = (den: keyof typeof ROOMS, id: string) => {
 type Go = Extract<Happening, { kind: "go" }>;
 type World = ReturnType<typeof createWorld>;
 
+/** What someone sets out on: a trip, or a call on a friend and back. */
+const tripOf = (h: Happening) =>
+  h.kind === "go"
+    ? { id: h.id, legs: h.legs }
+    : h.kind === "meet" && h.call
+      ? { id: h.call.id, legs: [h.call.there, h.call.back] }
+      : undefined;
+
 /** Live `seconds` in steps of a quarter, a trip taking as long as its legs. */
 function live(
   world: World,
@@ -70,8 +78,12 @@ function live(
     }
     for (const h of world.next(now)) {
       happened.push(h);
-      if (h.kind === "go")
-        ends.push({ id: h.id, at: now + h.legs.reduce((s, l) => s + l.ms, 0) });
+      const trip = tripOf(h);
+      if (trip)
+        ends.push({
+          id: trip.id,
+          at: now + trip.legs.reduce((s, l) => s + l.ms, 0),
+        });
     }
     each(now, happened);
   }
@@ -147,13 +159,16 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
         expect(openAir(sight, p.at.box), p.at.id).toBe(true);
     live(world, 600, (_, happened) => {
       for (const h of happened) {
-        if (h.kind !== "go" || h.legs[0].way !== "fly") continue;
+        const trip = tripOf(h);
+        if (trip?.legs[0].way !== "fly") continue;
         flights++;
-        const { w, h: tall } = BODIES[h.id];
-        for (const { x, y } of rideOf(h.id, h.legs).flatMap((s) => s.samples))
+        const { w, h: tall } = BODIES[trip.id];
+        for (const { x, y } of rideOf(trip.id, trip.legs).flatMap(
+          (s) => s.samples,
+        ))
           expect(
             openAir(sight, [x - w / 2, y - tall, x + w / 2, y]),
-            `${h.id} to ${h.to.id} at ${x},${y}`,
+            `${trip.id} (${h.kind}) at ${x},${y}`,
           ).toBe(true);
       }
     });
@@ -237,6 +252,39 @@ it("meets one friend at a time, those who mean something first", () => {
     for (const [i, at] of met.slice(1).entries())
       expect(at - met[i], stage).toBeGreaterThanOrEqual(9000);
   }
+});
+
+it("calls on a friend by air: right up to it, and home again", () => {
+  let calls = 0;
+  for (const stage of STAGES)
+    for (const seed of [3, 9]) {
+      const world = worldOn(stage, seed);
+      live(world, 300, (_, happened) => {
+        for (const h of happened) {
+          if (h.kind !== "meet" || !h.call) continue;
+          calls++;
+          const { id, there, back } = h.call,
+            { first, second } = h.meeting,
+            places = new Map(world.places().map((p) => [p.id, p.at])),
+            friend = places.get(first === id ? second : first)!.box,
+            me = BODIES[id],
+            [x, y] = there.to;
+          expect([...there.from]).toEqual([
+            places.get(id)!.x,
+            places.get(id)!.y,
+          ]);
+          expect(back.to).toEqual(there.from);
+          expect(
+            overlap(
+              [x - me.w / 2 - 1, y - me.h - 1, x + me.w / 2 + 1, y + 1],
+              friend,
+            ),
+            `${stage}: ${id} by its friend`,
+          ).toBe(true);
+        }
+      });
+    }
+  expect(calls).toBeGreaterThan(20);
 });
 
 it("answers a tap, and goes elsewhere after one too many", () => {

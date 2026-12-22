@@ -10,7 +10,6 @@ import { overlap } from "../rooms/fits";
 import { slotsOf, type AtHand, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import {
-  openAir,
   badlySeen,
   behindFighters,
   grown,
@@ -20,7 +19,7 @@ import {
 } from "../sight";
 import { ALONG, UP } from "../moves/gaits";
 import { pathTo, type Leg, type Track } from "../moves/paths";
-import { arc } from "../moves/ride";
+import { callOn, flightTo, type Call } from "./flights";
 import { firstPlaces } from "./opening";
 import {
   BARE,
@@ -44,6 +43,8 @@ const NEAR = 190;
 const MEET_AGAIN = 150_000;
 /** One meeting at a time, and none as the Lobby opens, ms. */
 const MEETS_APART = 9000;
+/** How long both stay for it, ms. */
+const MEETING_MS = 7000;
 /** A visit in the bubble, before it goes home to the tub, ms. */
 const VISIT = [7000, 12_000] as const;
 /** How far a stroll goes, with nowhere better to be. */
@@ -54,10 +55,6 @@ const APART = 6;
 const SLACK = 0.08;
 /** The same on the floor while arrangements are tried, to try more. */
 const LOOSE = 0.3;
-/** Between two looks along a flight, units. */
-const FLIGHT_STEP = 12;
-/** The arcs a flier may take, the nicest first (moves/ride.ts). */
-const BOWS = [1, 0, -1, -3] as const;
 /** Who can go up a wall leaves the floor to those who can't. */
 const LEAVES_FLOOR = 0.3;
 export type Happening =
@@ -71,7 +68,8 @@ export type Happening =
     }
   /** It does something with what is at hand. */
   | { kind: "do"; id: RaidBossId; what: AtHand }
-  | { kind: "meet"; meeting: Meeting }
+  /** Two meet; whoever flies calls on the other, and says when it is back. */
+  | { kind: "meet"; meeting: Meeting; call?: Call }
   /** It turns to look at the player's fighter, or another. */
   | { kind: "look"; id: RaidBossId; x: number };
 
@@ -94,12 +92,6 @@ interface Life {
   track?: Track;
 }
 
-const moved = ([x0, y0, x1, y1]: Box, dx: number, dy: number): Box => [
-  x0 + dx,
-  y0 + dy,
-  x1 + dx,
-  y1 + dy,
-];
 const middle = (b: Box) => (b[0] + b[2]) / 2;
 
 export interface WorldAsked {
@@ -185,20 +177,8 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       (s) =>
         !others.some((b) => overlap(grown(b, APART), s.box)) &&
         (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps) &&
-        (ALONG[life.id] !== "fly" || flightTo(s, from) !== undefined),
+        (ALONG[life.id] !== "fly" || flightTo(seen, s, from) !== undefined),
     );
-  /** The arc that keeps a flier in the open air all the way, if one does. */
-  function flightTo(to: Slot, from?: Slot): number | undefined {
-    if (!openAir(seen, to.box)) return undefined;
-    // Whoever isn't in it already may get back to it.
-    if (!from || !openAir(seen, from.box)) return BOWS[0];
-    return BOWS.find((bow) =>
-      arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP, bow).every(
-        ({ at: [x, y] }) =>
-          openAir(seen, moved(from.box, x - from.x, y - from.y)),
-      ),
-    );
-  }
   /**
    * The places worth going to: under no control, and hardly more hidden
    * than the best one free. On the floor clear of every fighter wherever
@@ -296,7 +276,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     const busy = going().map((l) => l.track);
     const track: Track = busy.includes("back") ? "front" : "back";
     life.track = track;
-    const bow = flightTo(to, life.at);
+    const bow = flightTo(seen, to, life.at);
     return pathTo({ id: life.id, room, from: life.at, to, track, scoots, bow });
   }
 
@@ -353,6 +333,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
    */
   function meeting(now: number): Happening | undefined {
     if (now < meetsAt) return undefined;
+    if (going().length >= MOVE_AT_ONCE) return undefined;
     const idle = lives.filter((l) => !l.going);
     const near = idle.flatMap((a) =>
       idle
@@ -371,12 +352,28 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     met.set(`${a.id}+${b.id}`, now);
     meetsAt = now + MEETS_APART;
     for (const l of [a, b]) l.needs.company = 0;
+    const visitor = [m.first, m.second]
+        .map(lifeOf)
+        .find((l) => ALONG[l.id] === "fly"),
+      friend = visitor === a ? b : a,
+      call =
+        visitor &&
+        callOn(
+          seen,
+          visitor.id,
+          visitor.at,
+          friend.at.box,
+          taken(visitor).filter((box) => box !== friend.at.box),
+        );
+    // Nobody leaves in the middle of it.
+    for (const l of [a, b]) l.due = Math.max(l.due, now + MEETING_MS);
+    if (visitor && call) visitor.going = true;
     if (m.scatters) {
       const first = lifeOf(m.first);
       first.upset = true;
       first.due = now + 2200;
     }
-    return { kind: "meet", meeting: m };
+    return { kind: "meet", meeting: m, ...(call && { call }) };
   }
 
   return {
@@ -418,6 +415,8 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       life.track = undefined;
       stay(life, now);
       if (life.home && life.at !== life.home) life.due = now + between(VISIT);
+      // Chased off: it is gone as soon as it is back.
+      if (life.upset) life.due = now + 500;
       const gives = givesAt(id, life.at, taken(life));
       for (const n of NEEDS) life.needs[n] *= 1 - Math.min(1, gives[n] ?? 0);
       const { likes } = NATURES[id];

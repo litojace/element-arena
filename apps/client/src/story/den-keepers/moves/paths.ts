@@ -45,7 +45,7 @@ const far = ([xa, ya]: Point, [xb, yb]: Point) => Math.hypot(xb - xa, yb - ya);
 /** Onto a wall, or off it: long enough to see it turn. */
 const MOUNT_MS = 480;
 
-function leg(id: RaidBossId, way: Way, from: Point, to: Point): Leg {
+export function legOf(id: RaidBossId, way: Way, from: Point, to: Point): Leg {
   if (way === "mount") return { way, from, to, ms: MOUNT_MS };
   const speed = SPEED[id][way];
   if (!speed) throw new Error(`den keepers: ${id} doesn't ${way}`);
@@ -208,7 +208,7 @@ export function pathTo({
   let at = start;
   for (const [way, point] of stops) {
     if (far(at, point) > 1)
-      legs.push({ ...leg(id, way, at, point), ...(way === "fly" && { bow }) });
+      legs.push({ ...legOf(id, way, at, point), ...(way === "fly" && { bow }) });
     at = point;
   }
   return legs;

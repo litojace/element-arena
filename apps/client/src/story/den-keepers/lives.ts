@@ -10,7 +10,7 @@ import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster"
 import { rng } from "../../lobby-dens/kit";
 import { act, answer, light } from "./acts";
 import { createWorld, type Happening, type World } from "./minds/world";
-import type { Meeting } from "./minds/natures";
+import type { Leg } from "./moves/paths";
 import { rideOf } from "./moves/ride";
 import { createPuppet, type Puppet } from "./puppet";
 import { ROOMS } from "./rooms";
@@ -21,6 +21,12 @@ import type { Sight } from "./sight";
 const TICK = 400;
 /** How long a face stays that isn't an answer to you. */
 const FACE_MS = 1500;
+/** How long a lantern stays by the shell it lights (habits.ts). */
+const LIT_MS = 3600;
+
+type Met = Extract<Happening, { kind: "meet" }>;
+const failed = (what: string) => (error: unknown) =>
+  console.error(`den keepers: ${what}`, error);
 
 export interface LivesOf {
   den: DenId;
@@ -80,21 +86,34 @@ export function createLives(
     act(puppet.el);
     if (offer === "electric" || offer === "noise") lightUp(of);
   }
-  async function meets({ first, second, scatters, lights }: Meeting) {
-    const a = puppetOf(first),
+  /** Whoever flies goes up to the other first, and back when it is over. */
+  async function meets({ meeting, call }: Met, mine: World) {
+    const { first, second, scatters, lights } = meeting,
+      a = puppetOf(first),
       b = puppetOf(second),
-      ax = placeOf(first).x,
-      bx = placeOf(second).x;
-    await Promise.all([a.face(bx, ax), b.face(ax, bx)]);
+      caller = call && puppetOf(call.id),
+      whereIs = (id: RaidBossId) =>
+        id === call?.id ? call.there.to[0] : placeOf(id).x;
+    const goes = async (leg: Leg) =>
+      (await caller!.travel(rideOf(call!.id, [leg]), placeOf(call!.id))) &&
+      world === mine;
+    if (call && !(await goes(call.there))) return;
+    await Promise.all([
+      a.face(whereIs(second), whereIs(first)),
+      b.face(whereIs(first), whereIs(second)),
+    ]);
     act(a.el);
     if (scatters) answer(b.el, false, FACE_MS);
     else act(b.el);
     if (lights) light(b.el);
+    if (!call) return;
+    if (!(await caller!.stays(lights ? LIT_MS : FACE_MS))) return;
+    if (await goes(call.back)) mine.arrived(call.id, now);
   }
 
   function happens(h: Happening, mine: World) {
     if (h.kind === "do") void uses(h.id, h.what);
-    else if (h.kind === "meet") void meets(h.meeting);
+    else if (h.kind === "meet") meets(h, mine).catch(failed("a meeting"));
     else if (h.kind === "look") void puppetOf(h.id).face(h.x, placeOf(h.id).x);
     else
       void puppetOf(h.id)
@@ -104,9 +123,7 @@ export function createLives(
           const does = mine.arrived(h.id, now);
           if (does) happens(does, mine);
         })
-        .catch((error: unknown) =>
-          console.error(`den keepers: ${h.id}'s trip to ${h.to.id}`, error),
-        );
+        .catch(failed(`${h.id}'s trip to ${h.to.id}`));
   }
 
   const covered = "covered";
