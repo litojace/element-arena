@@ -4,14 +4,15 @@
  * journey through the chapter's places, each stop in its own small scene
  * painted around it, and the Keeper's stop a big set piece at the end.
  *
- * Data only: a scene's painter is in trail/paint/scenes/, and a new chapter
- * adds its stops here and, for a new place, a painter there. Keyed by stop
+ * Data only: a scene's painter is in its place's folder (trail/paint/vale/), and a new
+ * chapter adds its stops here and, for a new place, a folder there. Keyed by stop
  * id (a stage's, or its comic's), so a stage the chapter drops simply
  * leaves its row unused. Kept on the client, not in the shared chapter
  * data: only the trail's painting reads it.
  *
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
- * claude/story-design, "The region" and "Main quests").
+ * claude/story-design, "The region" and "Main quests"); chapter 3's are
+ * Inkwell Gardens' (docs/story/chapter-3.md there).
  */
 
 /** A place a stop can sit in. */
@@ -35,7 +36,25 @@ export type TrailSceneId =
   /** The Keeper's lair: the Coliseum itself, the road climbing to it. */
   | "coliseum"
   /** Open grass, for a stop with no place of its own. */
-  | "meadow";
+  | "meadow"
+  /** The jetty Tidefin's boat lands at. */
+  | "jetty"
+  /** The first roofs over the quay (Duskveil). */
+  | "quayRoofs"
+  /** The hedge maze: cats' eyes, topiary cats. */
+  | "maze"
+  /** Teahouse Row: Wick the lamplighter's door, lanterns on their cords. */
+  | "teahouseRow"
+  /** The tall roofs, a copy of Inkpurr up on one. */
+  | "highRoofs"
+  /** The Lantern Workshop, its lanterns out to dry. */
+  | "workshop"
+  /** The teahouse by the lily pond and its bridge. */
+  | "teahouse"
+  /** The way up to the Yard: its wall, copies on it. */
+  | "yardWall"
+  /** The Keeper's lair: the Lantern Yard's gate, Inkpurr on its roof. */
+  | "lanternYard";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -49,6 +68,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c1-t6": "canyon",
   "c1-t7": "gate",
   "c1-t8": "coliseum",
+  "ch3.opening": "jetty",
+  "c3-t1": "quayRoofs",
+  "c3-t2": "maze",
+  "c3-s1": "teahouseRow",
+  "c3-t4": "highRoofs",
+  "c3-s2": "workshop",
+  "c3-t5": "teahouse",
+  "c3-t7": "yardWall",
+  "c3-t8": "lanternYard",
 };
 
 /** The scene a stop sits in. */

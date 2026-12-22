@@ -17,6 +17,7 @@ import type { RoadLook } from "../trail-road";
 export const VALE_ROAD: RoadLook = {
   base: VALE.road,
   shade: VALE.soilDeep,
+  wear: 10,
   at(s, x, y) {
     // Worn paler down the middle, the morning's sun on the packed sand.
     let col = mix(VALE.road, VALE.roadLit, clamp01(0.7 - Math.abs(s) * 0.8));

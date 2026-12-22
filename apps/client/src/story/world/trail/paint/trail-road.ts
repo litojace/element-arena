@@ -25,6 +25,10 @@ export interface RoadLook {
   base: RGB;
   /** Its shade on the ground below. */
   shade: RGB;
+  /** How far its edges wander, in painting units. */
+  wear: number;
+  /** A built road's side, seen below its near edge. */
+  side?: { deep: number; colour: RGB };
   /** The colour at (x, y), `s` of the way across: -1 north edge, 1 south. */
   at(s: number, x: number, y: number): RGB;
   /** One small thing lying on it, `size` big. */
@@ -75,10 +79,11 @@ function outline(
   line: readonly P[],
   n: readonly P[],
   half: readonly number[],
+  wander: number,
 ) {
   const side = (i: number, s: number) => {
     const [x, y] = line[i];
-    const wear = (fbm(x / 70, s * 9, 3, 3) - 0.5) * 10 * depthScale(y);
+    const wear = (fbm(x / 70, s * 9, 3, 3) - 0.5) * wander * depthScale(y);
     const h = half[i] + wear;
     return [x + n[i][0] * h * s, y + n[i][1] * h * s] as const;
   };
@@ -128,26 +133,36 @@ export function road(
   const line = roadLine(bends);
   const n = normals(line);
   const half = halves(line, widenEnd);
-  // Its shade on the grass below, then the sand.
-  outline(c, line, n, half);
+  // Its shade on the ground below, then its side, then its top.
+  const deep = look.side?.deep ?? 0;
+  outline(c, line, n, half, look.wear);
   c.save();
-  c.translate(0, 5);
+  c.translate(0, 5 + deep);
   c.fillStyle = css(look.shade, 0.3);
   c.fill();
   c.restore();
-  outline(c, line, n, half);
+  if (look.side) {
+    c.save();
+    c.translate(0, look.side.deep);
+    outline(c, line, n, half, look.wear);
+    c.fillStyle = css(look.side.colour);
+    c.fill();
+    ink(c, 1.4, 0.5);
+    c.restore();
+  }
+  outline(c, line, n, half, look.wear);
   c.fillStyle = css(look.base);
   c.fill();
   const ys = line.map(([, y]) => y);
   const most = Math.max(...half);
   const top = Math.min(...ys) - most * 2;
   const foot = Math.max(...ys) + most * 2;
-  outline(c, line, n, half);
+  outline(c, line, n, half, look.wear);
   grain(c, { x: 0, y: top, w: width, h: foot - top }, 1.5, (x, y) => {
     const col = look.at(across(line, n, half, x, y), x, y);
     return [...col, 255] as [number, number, number, number];
   });
-  outline(c, line, n, half);
+  outline(c, line, n, half, look.wear);
   ink(c, 1.4, 0.28);
   // What lies on it, a few to a stretch.
   const r = rng(17);

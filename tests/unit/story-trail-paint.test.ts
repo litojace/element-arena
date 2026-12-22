@@ -122,7 +122,7 @@ describe("the story trails' painted pictures", () => {
 
       it("keep each scene inside its own span, apart from its neighbours'", () => {
         for (const p of placements) {
-          const span = sceneSpan(frame, p.stop);
+          const span = sceneSpan(frame, p.stop, PROP_SHAPES[p.kind].between);
           expect(
             p.box.x0,
             `${frame.ids[p.stop]} ${p.kind}`,

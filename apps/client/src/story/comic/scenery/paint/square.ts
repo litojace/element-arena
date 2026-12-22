@@ -10,7 +10,7 @@ import { FRAME, HORIZON } from "../vale-frame";
 import {
   coliseum,
   coliseumParts,
-} from "../../../world/trail/paint/props/coliseum";
+} from "../../../world/trail/paint/vale/coliseum";
 import {
   bloom,
   castShade,

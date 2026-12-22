@@ -6,9 +6,10 @@
  * placement and its test read these. Each place keeps its own kinds
  * (vale/shapes.ts) and draws them at the same size (vale/draw.ts).
  */
+import { GARDENS_SHAPES, type GardensKind } from "./gardens/shapes";
 import { VALE_SHAPES, type ValeKind } from "./vale/shapes";
 
-export type PropKind = ValeKind;
+export type PropKind = ValeKind | GardensKind;
 
 export interface PropShape {
   /** Width and height at size 1, in painting units. */
@@ -19,6 +20,13 @@ export interface PropShape {
   /** May stand behind a stop, farther off (the Keeper's lair). */
   backdrop?: boolean;
   /**
+   * Stands between two stops, on both scenes' ground: it may cross out of
+   * its own scene's span, never into anything of the neighbour's.
+   */
+  between?: boolean;
+  /** Lies in the ground (a pool): it casts no shadow. */
+  flat?: boolean;
+  /**
    * How deep its footprint is on the ground at size 1 (half its depth,
    * seen from the camera), for a building whose foot is its front edge:
    * its contact shadow lies round the whole footprint.
@@ -28,4 +36,5 @@ export interface PropShape {
 
 export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
   ...VALE_SHAPES,
+  ...GARDENS_SHAPES,
 };
