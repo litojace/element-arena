@@ -3,7 +3,7 @@ import type { Snapshot, Fighter } from "@arena/shared";
 import { prismMirrorNear } from "../../../packages/shared/src/raid-prismatail";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
-import { TurnMirrorPress } from "./turn-mirror-press";
+import { TurnMirrorPress } from "./battle/turn-mirror-press";
 
 /**
  * Phones (owner, 24 Nov 2026): the pair sits side by side in the touch
