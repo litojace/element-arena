@@ -42,11 +42,24 @@ export const SHALLOWS = {
   pearl: hex("#fdf6ee"),
   moss: hex("#7d9a5c"),
   weed: hex("#5c7a4a"),
+  reed: hex("#a9a860"),
   // The flats: wet sand, its ripples, dry crests, the damp under a pool.
   sandDry: hex("#eedcb2"),
   sand: hex("#d6bd8d"),
   sandWet: hex("#b2946a"),
   sandDeep: hex("#836847"),
+  // Dusk over the Flats: the sky from the zenith down to the low sun.
+  duskZenith: hex("#59639f"),
+  duskHigh: hex("#a57fae"),
+  duskMid: hex("#ee9a8d"),
+  duskLow: hex("#ffc27a"),
+  duskSun: hex("#fff0c2"),
+  duskCloud: hex("#f7b39c"),
+  duskCloudShade: hex("#8f79a8"),
+  /** What dusk leaves of a daylit colour (multiplied over the painting). */
+  duskLight: hex("#ffd2ae"),
+  duskShade: hex("#b899bd"),
+  lampLight: hex("#ffd27a"),
   // Wood: driftwood gray-brown planks, tarred hulls.
   wood: hex("#ad9272"),
   woodLit: hex("#d6c09a"),

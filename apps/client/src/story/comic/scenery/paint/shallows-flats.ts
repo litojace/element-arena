@@ -55,12 +55,24 @@ const poolAt = (x: number, y: number) => {
   );
 };
 
-/** What the sky shows in still water at y: the horizon's light, then blue. */
-export const mirrored = (y: number): RGB => {
+/** The sky as still water shows it, from the horizon up. */
+export interface MirroredSky {
+  low: RGB;
+  mid: RGB;
+  high: RGB;
+}
+const AFTERNOON: MirroredSky = {
+  low: SHALLOWS.skyLow,
+  mid: SHALLOWS.skyMid,
+  high: SHALLOWS.skyHigh,
+};
+
+/** What the sky shows in still water at y: the horizon's light first. */
+export const mirrored = (y: number, sky = AFTERNOON): RGB => {
   const up = clamp01((y - HY) / (DECK_TOP - HY));
   return mix(
-    mix(SHALLOWS.skyLow, SHALLOWS.skyMid, clamp01(up * 2.2)),
-    SHALLOWS.skyHigh,
+    mix(sky.low, sky.mid, clamp01(up * 2.2)),
+    sky.high,
     clamp01(up * 1.3 - 0.25),
   );
 };
@@ -70,12 +82,18 @@ export const mirrored = (y: number): RGB => {
  * alone leaves it: a scene's own ground, on `poolAt`'s scale.
  */
 export type Lay = (x: number, y: number) => number;
+/** A scene's Flats: how its ground lies, and the sky over its pools. */
+export interface Ground {
+  lay?: Lay;
+  sky?: MirroredSky;
+}
+const LEVEL: Lay = () => 0;
 
 /** Wet rippled sand and its pools, per texel. */
 function flatsAt(
   x: number,
   y: number,
-  lay: Lay,
+  { lay = LEVEL, sky = AFTERNOON }: Ground,
 ): [number, number, number, number] {
   const shore = shoreAt(x);
   if (y < shore) return [0, 0, 0, 0];
@@ -94,7 +112,8 @@ function flatsAt(
   const wave = Math.sin((Z / 11 + warp + X / 90) * Math.PI);
   const strength = clamp01((y - HY - 70) / 120) * (0.5 + bank * 0.6);
   col = tone(col, wave * 0.15 * strength);
-  if (wave < -0.6) col = mix(col, mirrored(y), (-wave - 0.6) * 0.5 * strength);
+  if (wave < -0.6)
+    col = mix(col, mirrored(y, sky), (-wave - 0.6) * 0.5 * strength);
   col = tone(col, (fbm(X / 9, Z / 9, 80, 2) - 0.5) * 0.16);
   col = tone(col, (valueNoise(x / 1.7, y / 1.7, 86) - 0.5) * 0.12 * near);
   const pool = poolAt(x, y) + lay(x, y);
@@ -108,7 +127,7 @@ function flatsAt(
     const water = tone(
       mix(
         mix(SHALLOWS.sandWet, SHALLOWS.shoal, 0.5),
-        mix(mirrored(y), SHALLOWS.lagoon, 0.3),
+        mix(mirrored(y, sky), SHALLOWS.lagoon, sky === AFTERNOON ? 0.3 : 0.12),
         0.4 + depth * 0.55,
       ),
       shiver * 0.2,
@@ -130,7 +149,7 @@ function flatsAt(
   if (wash < 26)
     col = mix(
       col,
-      mix(SHALLOWS.shoal, mirrored(y), 0.4),
+      mix(SHALLOWS.shoal, mirrored(y, sky), 0.4),
       (1 - wash / 26) * 0.75,
     );
   if (wash < 4 + lace * 7 && lace > 0.4) col = mix(col, SHALLOWS.foam, 0.85);
@@ -139,12 +158,13 @@ function flatsAt(
 }
 
 /** The whole of the Flats, from the shoreline to the frame's foot. */
-export function flats(c: Ctx, lay: Lay = () => 0) {
-  texture(c, 0, HY + 20, W, H - HY - 20, 1, (x, y) => flatsAt(x, y, lay));
+export function flats(c: Ctx, ground: Ground = {}) {
+  texture(c, 0, HY + 20, W, H - HY - 20, 1, (x, y) => flatsAt(x, y, ground));
 }
 
 /** Whether (x, y) is dry enough to leave a thing lying on. */
-export const drySand = (x: number, y: number) => poolAt(x, y) < -0.05;
+export const drySand = (x: number, y: number, lay = LEVEL) =>
+  poolAt(x, y) + lay(x, y) < -0.05;
 
 /** A starfish lying on the sand, foreshortened. */
 export function seaStar(c: Ctx, x: number, y: number, s: number, seed: number) {
@@ -239,12 +259,16 @@ export function scallop(c: Ctx, x: number, y: number, s: number, seed: number) {
  * What the tide left on the Flats: stars, shells, weed, pebbles, from the
  * shore down to `foot`.
  */
-export function strandline(c: Ctx, seed: number, foot = DECK_TOP) {
+export function strandline(
+  c: Ctx,
+  seed: number,
+  { foot = DECK_TOP, lay = LEVEL }: { foot?: number; lay?: Lay } = {},
+) {
   const r = rng(seed);
   for (let i = 0; i < 70; i++) {
     const x = r() * W,
       y = HY + 92 + r() ** 0.8 * (foot - HY - 104);
-    if (!drySand(x, y)) continue;
+    if (!drySand(x, y, lay)) continue;
     const near = (y - HY) / (DECK_TOP - HY);
     const kind = r();
     if (kind < 0.2) seaStar(c, x, y, 7 + near * 9, i);

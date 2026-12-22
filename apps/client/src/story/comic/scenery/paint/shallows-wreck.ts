@@ -35,8 +35,8 @@ const bank = (x: number) => 834 + (fbm(x / 300, 0.5, 251, 3) - 0.5) * 46;
 const lay: Lay = (_x, y) => -clamp01((y - HY - 100) / 70) * 0.16;
 
 function wreckside(c: Ctx) {
-  flats(c, lay);
-  strandline(c, 252, 800);
+  flats(c, { lay });
+  strandline(c, 252, { foot: 800, lay });
   current(c, bank);
   oldPosts(c, [
     [W * 0.79, HY + 168, 190, 0.06],
