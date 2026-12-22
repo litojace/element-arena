@@ -72,7 +72,8 @@ function drawSheet(fx: Fx, { held, age, gone }: Moment<Sheet>) {
     // It freezes outward from the aim, quickly: it hurts at once.
     grown = smoothstep(-0.03, 0.14, age),
     alpha = 1 - smoothstep(0.35, 1, gone),
-    g = fx.floorSolid;
+    // Under every shadow, ring and warning: they show on the ice.
+    g = fx.ground;
   if (!gone) {
     fx.essential(() => {
       const inner = rim(at, r * 0.92 * grown, 0, TAU, seed + 9);

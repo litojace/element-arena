@@ -139,7 +139,7 @@ function puddle(
   age: number,
 ) {
   if (size <= 0.02 || alpha <= 0) return;
-  const g = fx.floorSolid,
+  const g = fx.ground,
     half = PUDDLE * size;
   g.lineStyle(3, WATER.ink, 0.55 * alpha).strokePoints(
     pool(at, half, 1),

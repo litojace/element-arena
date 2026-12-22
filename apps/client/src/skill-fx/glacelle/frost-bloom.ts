@@ -94,7 +94,7 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
         : smoothstep(-0.02, 0.05, since) * (1 - smoothstep(0.05, 0.3, since)),
     alpha = smoothstep(-0.05, 0.08, age) * (1 - smoothstep(0.3, 1, gone)),
     turn = hash(seed) * TAU,
-    g = fx.floorSolid;
+    g = fx.ground;
   fx.essential(() => {
     g.fillStyle(ICE.ink, (0.16 + 0.14 * opens) * alpha).fillEllipse(
       at.x,

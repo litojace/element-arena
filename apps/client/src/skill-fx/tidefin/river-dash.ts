@@ -43,7 +43,8 @@ function river(
     alpha = 1 - smoothstep(0.5, 1, dry),
     runs = long - start;
   if (runs < 10 || alpha <= 0) return;
-  const g = fx.floorSolid,
+  // Under the fighters' shadows and rings, as water lying on a floor is.
+  const g = fx.ground,
     n = Math.max(6, Math.ceil(runs / 9)),
     // Stations along it, closer together round its two ends.
     ends = [0, 0.04, 0.15, 0.4, 0.75].map((d) => d * HALF),
