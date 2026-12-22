@@ -112,9 +112,9 @@ export function coilworksCrest() {
   const FOOT = 13;
   const TIE = -9;
   const wireOf = (s) => (s < 0 ? [C.yellow, C.yellowLit] : [C.blue, C.blueLit]);
-  const draw = (d, s) => {
+  const draw = (d, s, ink = 8.4) => {
     const [colour, lit] = wireOf(s);
-    return line(d, INK, 8.4) + line(d, colour, 5.8) + line(d, lit, 1.6);
+    return line(d, INK, ink) + line(d, colour, 5.8) + line(d, lit, 1.6);
   };
   /** Where strand `s` is at `t` (0 the foot, 1 the tie). */
   const at = (t, s) => [
@@ -125,7 +125,7 @@ export function coilworksCrest() {
     `M${P(...Array.from({ length: 9 }, (_, i) => at(from + ((to - from) * i) / 8, s)))}`;
   // The feet, from each half of the ring.
   // Dark behind the plait, so its gaps are clean.
-  let b = `<path d='M-6 -8H6L7 13H-7Z' fill='${INK}'/>`;
+  let b = `<path d='M-8 -8H8L8.4 12H-8.4Z' fill='${INK}'/>`;
   for (const s of [-1, 1])
     b += draw(`M${s * 20} 18C${s * 14} 11 ${s * 10} 18 ${s * 5.6} ${FOOT}`, s);
   // One crossing at a time: the strand in front is drawn second.
@@ -134,7 +134,7 @@ export function coilworksCrest() {
     const front = k % 2 ? 1 : -1;
     b +=
       draw(strand(-front, from, to), -front) +
-      draw(strand(front, from, to), front);
+      draw(strand(front, from, to), front, 10);
   }
   for (const s of [-1, 1])
     b += inked(
