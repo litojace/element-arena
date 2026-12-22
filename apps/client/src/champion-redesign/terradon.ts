@@ -162,7 +162,11 @@ function mountainFront(k: Kit, t: Tones, name: string) {
       t.rockLight,
       0.8,
     ) +
-    flat("M158 27L147 38L140 58L146 68L153 54L162 64L161 44Z", t.rockLight, 0.75) +
+    flat(
+      "M158 27L147 38L140 58L146 68L153 54L162 64L161 44Z",
+      t.rockLight,
+      0.75,
+    ) +
     // Ledges: the strata show where the rock breaks.
     line(
       "M26 66L42 70L54 62M20 86L40 88M72 60L86 64M152 80L168 78M108 52L126 56L136 48M84 26L96 30",
