@@ -359,6 +359,24 @@ describe("your own cast", () => {
   });
 });
 
+describe("Whiteout", () => {
+  it("freezes on its first gust only", async () => {
+    const { audio, played } = await skillAudio(["glacelle"]);
+    for (const { s, at } of snapshots("glacelle", 3)) {
+      ctx.currentTime = at;
+      audio.observe(s, "me");
+    }
+    const { at: freeze } =
+      CHAMPION_SOUNDS.glacelle!.sheet.clips["white-freeze"];
+    const gusts = played
+      .filter((c) => c.key.endsWith(":whiteout:tick"))
+      .map((c) => c.span!.at);
+    expect(gusts).toHaveLength(6);
+    expect(gusts[0]).toBe(freeze);
+    expect(gusts.slice(1)).not.toContain(freeze);
+  });
+});
+
 describe("a hidden fighter", () => {
   const cloud = () => snapshots("shadopus", 2);
   it("hears its own ink; nobody else hears more than the cast", async () => {

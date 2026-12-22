@@ -25,6 +25,12 @@ def narrowing(start, end, n):
     )
 
 
+def shiver(n=0.34):
+    """A thrown shaft stuck fast: it shakes, and stills."""
+    t = np.arange(int(n * SR)) / SR
+    return tone(330, 300, n, 0.004, n, "reed") * (0.5 + 0.5 * np.cos(2 * np.pi * 21 * t))
+
+
 def make(cut):
     sheet = Sheet("halcyra")
 
@@ -75,7 +81,8 @@ def make(cut):
         (kee(1.03), 0.1, 0.7),
         (narrowing(440, 2600, 0.55), 0, 0.8),
     ))
-    # It pierces the court, and rolls away over it.
+    # It pierces the court, and rolls away over it; 0.07 s on it is in the
+    # floor, crystal in stone, and its tail shivers.
     roll = noise(420, 1800, 1.1, 0.03, 0.85, to=0.4)
     t = np.arange(len(roll)) / SR
     sheet.once("lance-pierce", mix(
@@ -85,5 +92,8 @@ def make(cut):
         (tone(3000, 900, 0.5, 0.002, 0.42, "soft"), 0, 0.5),
         (roll * (0.7 + 0.3 * np.sin(2 * np.pi * 6 * t)), 0.05, 0.4),
         (bell(1568, 0.7, 0.2), 0.05, 0.2),
+        (cut.load(BREAKING + "bfh1_rock_hit_01.ogg", 0.01), 0.07, 1.1),
+        (cut.load(BREAKING + "bfh1_glass_hit_01.ogg", 0.01), 0.07, 0.4),
+        (shiver(), 0.08, 0.9),
     ))
     return sheet

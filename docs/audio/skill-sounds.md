@@ -270,13 +270,13 @@ see-through for everybody.
 
 #### Glacelle
 
-| Skill        | Sounds, seconds after the press                                                                                              | Bed: starts, ends against its skill |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Rime Shard   | shard 0.00                                                                                                                   | –                                   |
-| Black Ice    | ice-creak 0.00; ice-spread 0.17; ice-groan (bed) 0.17; ice-nip 0.53, 1.03, 1.53, 2.03; ice-break 2.20                        | +13 ms, -25 ms                      |
-| Frost Bloom  | bloom-seed 0.00; bloom-open 0.23; bloom-freeze 0.77                                                                          | –                                   |
-| Frost Breath | breath-out 0.00; breath-blow (bed) 0.00; breath-chill 0.10, 0.30, 0.50, 0.70, 0.90; breath-end 1.03                          | +7 ms, -27 ms                       |
-| Whiteout     | white-inhale 0.00; white-gust 0.37; white-howl (bed) 0.37; white-sting 0.70, 1.13, 1.60, 2.03, 2.50, 2.93; white-settle 3.00 | +13 ms, -30 ms                      |
+| Skill        | Sounds, seconds after the press                                                                                                           | Bed: starts, ends against its skill |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Rime Shard   | shard 0.00                                                                                                                                | –                                   |
+| Black Ice    | ice-creak 0.00; ice-spread 0.17; ice-groan (bed) 0.17; ice-nip 0.53, 1.03, 1.53, 2.03; ice-break 2.20                                     | +13 ms, -25 ms                      |
+| Frost Bloom  | bloom-seed 0.00; bloom-open 0.23; bloom-freeze 0.77                                                                                       | –                                   |
+| Frost Breath | breath-out 0.00; breath-blow (bed) 0.00; breath-chill 0.10, 0.30, 0.50, 0.70, 0.90; breath-end 1.03                                       | +7 ms, -27 ms                       |
+| Whiteout     | white-inhale 0.00; white-gust 0.37; white-howl (bed) 0.37; white-freeze 0.70; white-sting 1.13, 1.60, 2.03, 2.50, 2.93; white-settle 3.00 | +13 ms, -30 ms                      |
 
 In crowded rounds of Expert bots (phone range, the match's song off), before
 the skills made room for one another:

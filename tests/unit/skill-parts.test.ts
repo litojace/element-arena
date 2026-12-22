@@ -145,9 +145,12 @@ for (const id of CHAMPIONS)
           .map((t) => t.at);
         if (kit.shots?.tick) {
           near(times(cues, "tick"), pulses, START);
-          // Counted sounds: one for each strike, no more, no fewer.
+          // Counted sounds: one for each strike, and any an upgrade adds
+          // (Permafrost's two).
           if (kit.shots.tick.pick === "nth")
-            expect(kit.shots.tick.clips).toHaveLength(pulses.length);
+            expect(kit.shots.tick.clips.length).toBeGreaterThanOrEqual(
+              pulses.length,
+            );
         }
 
         // What lasts is held to its end; a trap waits in silence.
