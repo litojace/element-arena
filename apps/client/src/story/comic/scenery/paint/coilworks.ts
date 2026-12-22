@@ -20,4 +20,9 @@ export const COILWORKS_SET = {
     "coilworks-wire": layer(wideWire),
     "coilworks-sky": layer(townSky, { opaque: true }),
   },
+  soft: {
+    "coilworks-far-soft": { from: "coilworks-far", blur: 9 },
+    "coilworks-far-clear-soft": { from: "coilworks-far-clear", blur: 9 },
+    "coilworks-sky-soft": { from: "coilworks-sky", blur: 9 },
+  },
 } satisfies ScenerySet;

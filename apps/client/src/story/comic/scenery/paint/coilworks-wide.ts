@@ -86,7 +86,6 @@ export function wideFar(c: Ctx, weather: Weather) {
   stormClouds(c, HY, weather);
   if (weather === "storm") rainCurtains(c, HY * 0.55, HY + 60);
   farLand(c);
-  ringFromAfar(c, WIDE_RING.x, WIDE_RING.y, WIDE_RING.w, 0.16);
   if (weather !== "storm") return;
   lightning(c, 41, [2985, 60], [3120, HY + 6], {
     col: COIL.east,
@@ -208,6 +207,7 @@ function row(i: number): House[] {
 }
 
 export function wideTown(c: Ctx, power: Power) {
+  ringFromAfar(c, WIDE_RING.x, WIDE_RING.y, WIDE_RING.w, 0.16);
   ground(c);
   for (let i = 0; i < ROWS.length; i++) {
     const houses = row(i);

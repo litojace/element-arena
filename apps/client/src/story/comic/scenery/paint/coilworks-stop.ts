@@ -6,7 +6,7 @@
  * can come in along the track behind the platform.
  */
 import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
-import { bloom, css, fbm, ink, mix, texture, type Ctx } from "./brush";
+import { bloom, css, ink, mix, type Ctx } from "./brush";
 import {
   footprint,
   lightPool,
@@ -17,6 +17,7 @@ import {
   underfoot,
 } from "./coilworks-form";
 import { layer, piece } from "./coilworks-frame";
+import { slabFloor } from "./coilworks-ground";
 import { house, streetLamp, type House } from "./coilworks-houses";
 import { catenaryPole, hazardBand, wire } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
@@ -79,29 +80,14 @@ function back(c: Ctx) {
 
 /** The platform: worn slabs, a striped edge, the shelter and its lamp. */
 function platform(c: Ctx) {
-  c.fillStyle = css(COIL.slate);
-  c.fillRect(0, EDGE, W, H - EDGE);
-  texture(c, 0, EDGE, W, H - EDGE, 3, (x, y) => {
-    const n = fbm(x / 110, y / 26, 19, 3) - 0.48;
-    const to = n > 0 ? COIL.streetLit : COIL.night;
-    return [to[0], to[1], to[2], Math.abs(n) * 190];
-  });
-  // Slabs in perspective, their joints meeting far behind the houses.
-  const rows = [EDGE + 24, EDGE + 60, EDGE + 108, EDGE + 172, H];
-  rows.forEach((y, i) => {
-    c.beginPath();
-    c.moveTo(0, y);
-    c.lineTo(W, y);
-    ink(c, 1.8 + i * 0.3, 0.45);
-    const y0 = i ? rows[i - 1] : EDGE + 24;
-    for (let k = -22; k <= 22; k++) {
-      const u = (k + (i % 2) * 0.5) * 96;
-      const at = (yy: number) => W / 2 + u * (1 + (yy - EDGE) / 260);
-      c.beginPath();
-      c.moveTo(at(y0), y0);
-      c.lineTo(at(y), y);
-      ink(c, 1.6 + i * 0.2, 0.4);
-    }
+  slabFloor(c, {
+    top: EDGE,
+    rows: [EDGE + 24, EDGE + 60, EDGE + 108, EDGE + 172, H],
+    col: COIL.slate,
+    lit: COIL.streetLit,
+    pitch: 96,
+    widen: 260,
+    grain: [110, 26],
   });
   bloom(c, W * 0.24, EDGE + 90, W * 0.3, 110, COIL.west, 0.16);
   bloom(c, W * 0.8, EDGE + 90, W * 0.3, 110, COIL.east, 0.12);

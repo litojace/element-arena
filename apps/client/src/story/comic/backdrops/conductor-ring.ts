@@ -1,0 +1,63 @@
+/**
+ * The Conductor Ring (chapter 7, panels 9 to 17; painted by scenery/paint/
+ * conductor-ring.ts): its lower deck, its top in the storm and after it, and
+ * its south stair at dawn.
+ */
+import type { Backdrop } from "./backdrop";
+
+export const CONDUCTOR_RING_BACKDROPS = {
+  /** The lower deck, switch three's lever thrown at the left. */
+  "ring-lower": {
+    layers: {
+      far: [{ picture: "coilworks-far" }],
+      mid: [{ picture: "ring-lower" }],
+      near: [{ picture: "ring-lever", anchor: "left" }],
+    },
+    ground: "painted",
+  },
+  /** The top while the Twins argue: every coil live. */
+  "ring-storm": {
+    layers: {
+      far: [{ picture: "coilworks-far" }],
+      mid: [{ picture: "ring-top" }, { picture: "ring-top-live" }],
+      near: [{ picture: "ring-coil", anchor: "left" }],
+    },
+    ground: "painted",
+  },
+  /** The top after it, over the barrier's copper cap. */
+  "ring-clear": {
+    layers: {
+      far: [{ picture: "coilworks-far-clear" }],
+      mid: [{ picture: "ring-top" }],
+      near: [{ picture: "ring-cap" }],
+    },
+    ground: "painted",
+  },
+  /** The same, by a coil that has gone silent. */
+  "ring-silent": {
+    layers: {
+      far: [{ picture: "coilworks-far-clear" }],
+      mid: [{ picture: "ring-top" }],
+      near: [{ picture: "ring-coil-still", anchor: "left" }],
+    },
+    ground: "painted",
+  },
+  /** Close on a face or the ribbon: only its sky, out of focus. */
+  "ring-storm-close": {
+    layers: { far: [{ picture: "coilworks-far-soft" }] },
+    ground: "none",
+  },
+  "ring-clear-close": {
+    layers: { far: [{ picture: "coilworks-far-clear-soft" }] },
+    ground: "none",
+  },
+  /** The south stair at dawn, the long road beyond it. */
+  "ring-stair": {
+    layers: {
+      far: [{ picture: "ring-south" }],
+      mid: [{ picture: "ring-stair" }],
+      near: [{ picture: "ring-cap" }],
+    },
+    ground: "painted",
+  },
+} satisfies Record<string, Backdrop>;

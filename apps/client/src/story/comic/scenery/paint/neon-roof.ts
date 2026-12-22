@@ -9,14 +9,12 @@ import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
 import {
   bloom,
   css,
-  fbm,
   hash01,
   hex,
   ink,
   mix,
   pen,
   rng,
-  texture,
   type Ctx,
   type RGB,
 } from "./brush";
@@ -30,6 +28,7 @@ import {
   underfoot,
 } from "./coilworks-form";
 import { layer } from "./coilworks-frame";
+import { slabFloor } from "./coilworks-ground";
 import { mast } from "./coilworks-houses";
 import { hazardBand, insulators } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
@@ -308,28 +307,14 @@ function parapet(c: Ctx) {
 
 /** The roof underfoot: wet pavers with the signs lying in them. */
 function pavers(c: Ctx) {
-  c.fillStyle = css(NEON.floor);
-  c.fillRect(0, FOOT, W, H - FOOT);
-  texture(c, 0, FOOT, W, H - FOOT, 3, (x, y) => {
-    const n = fbm(x / 130, y / 24, 51, 3) - 0.48;
-    const to = n > 0 ? NEON.floorLit : COIL.night;
-    return [to[0], to[1], to[2], Math.abs(n) * 220];
-  });
-  const rows = [FOOT + 26, FOOT + 60, FOOT + 106, FOOT + 166, FOOT + 240, H];
-  rows.forEach((y, i) => {
-    c.beginPath();
-    c.moveTo(0, y);
-    c.lineTo(W, y);
-    ink(c, 1.8 + i * 0.35, 0.5);
-    const y0 = i ? rows[i - 1] : FOOT;
-    for (let k = -26; k <= 26; k++) {
-      const u = (k + (i % 2) * 0.5) * 104;
-      const at = (yy: number) => W / 2 + u * (0.86 + (yy - FOOT) / 330);
-      c.beginPath();
-      c.moveTo(at(y0), y0);
-      c.lineTo(at(y), y);
-      ink(c, 1.6 + i * 0.25, 0.42);
-    }
+  slabFloor(c, {
+    top: FOOT,
+    rows: [FOOT + 26, FOOT + 60, FOOT + 106, FOOT + 166, FOOT + 240, H],
+    col: NEON.floor,
+    lit: NEON.floorLit,
+    pitch: 104,
+    widen: 330,
+    grain: [130, 24],
   });
   // Each sign's light, long and broken on the wet.
   for (const [x, col] of [

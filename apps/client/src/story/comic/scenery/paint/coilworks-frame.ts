@@ -14,6 +14,25 @@ export const layer = (
   paint,
 });
 
+/**
+ * What frames a shot from its left foot, `w` units wide: the frame's full
+ * height, as the comic shows it (story-scenery.css, .is-left), painted from
+ * its foot up in a box `h` high.
+ */
+export const leftPiece = (
+  w: number,
+  h: number,
+  paint: (c: Ctx) => void,
+): ScenePicture => ({
+  w,
+  h: FRAME.h,
+  scale: DEN_SCALE,
+  paint: (c) => {
+    c.translate(0, FRAME.h - h);
+    paint(c);
+  },
+});
+
 /** A small picture `w` by `h` units, at the same scale. */
 export const piece = (
   w: number,

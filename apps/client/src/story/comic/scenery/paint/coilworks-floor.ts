@@ -13,7 +13,7 @@ import {
   type Prop,
 } from "../../../../world-art/conductor-ring-parts";
 import { FRAME, ROAD_TOP } from "../vale-frame";
-import { bloom, css, fbm, ink, mix, texture, type Ctx } from "./brush";
+import { bloom, css, mix, type Ctx } from "./brush";
 import {
   footprint,
   glowAt,
@@ -22,6 +22,7 @@ import {
   underfoot,
 } from "./coilworks-form";
 import { layer } from "./coilworks-frame";
+import { slabFloor } from "./coilworks-ground";
 import { hazardBand, insulators, machine } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
 import type { ScenerySet } from "./scene-picture";
@@ -95,36 +96,15 @@ function wall(c: Ctx) {
 
 function deck(c: Ctx) {
   const top = WALL_FOOT;
-  c.fillStyle = css(COIL.steel);
-  c.fillRect(0, top, W, H - top);
-  texture(c, 0, top, W, H - top, 3, (x, y) => {
-    const n =
-      fbm(x / 160, y / 5, 9, 3) * 0.6 + fbm(x / 90, y / 40, 29, 3) * 0.4 - 0.48;
-    const to = n > 0 ? COIL.steelLit : COIL.night;
-    return [to[0], to[1], to[2], Math.abs(n) * 210];
-  });
-  // Deck plates, riveted, their seams meeting behind the stage.
-  const rows = [top + 34, top + 84, top + 156, top + 250, H];
-  rows.forEach((y, i) => {
-    c.beginPath();
-    c.moveTo(0, y);
-    c.lineTo(W, y);
-    ink(c, 1.8 + i * 0.4, 0.5);
-    const y0 = i ? rows[i - 1] : top;
-    for (let k = -12; k <= 12; k++) {
-      const u = (k + (i % 2) * 0.5) * 210;
-      const at = (yy: number) => W / 2 + u * (0.9 + (yy - top) / 380);
-      c.beginPath();
-      c.moveTo(at(y0), y0);
-      c.lineTo(at(y), y);
-      ink(c, 1.7 + i * 0.3, 0.5);
-      for (const d of [10, 26]) {
-        c.beginPath();
-        c.arc(at(y) + d, y - 7, 2.4, 0, Math.PI * 2);
-        c.fillStyle = css(COIL.steelLit, 0.7);
-        c.fill();
-      }
-    }
+  slabFloor(c, {
+    top,
+    rows: [top + 34, top + 84, top + 156, top + 250, H],
+    col: COIL.steel,
+    lit: COIL.steelLit,
+    pitch: 210,
+    widen: 380,
+    grain: [160, 5],
+    riveted: true,
   });
   const g = c.createLinearGradient(0, top, 0, H);
   g.addColorStop(0, css(COIL.night, 0.5));

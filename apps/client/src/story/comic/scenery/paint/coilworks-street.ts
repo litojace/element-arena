@@ -26,7 +26,7 @@ import {
   stormShade,
   underfoot,
 } from "./coilworks-form";
-import { layer, piece } from "./coilworks-frame";
+import { layer, leftPiece, piece } from "./coilworks-frame";
 import { accent, house, streetLamp, type House } from "./coilworks-houses";
 import { insulators, onWire, pole, wire } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
@@ -536,7 +536,7 @@ export const COILWORKS_STREET_SET = {
   id: "coilworks-street",
   pictures: {
     "coilworks-street": layer(mid),
-    "coilworks-basket": piece(430, 300, basket),
+    "coilworks-basket": leftPiece(430, 300, basket),
     "coilworks-sock": piece(90, 100, (c) => sock(c, 30, 8, 80, COIL.west)),
   },
   soft: { "coilworks-street-soft": { from: "coilworks-street", blur: 9 } },
