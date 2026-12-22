@@ -580,6 +580,11 @@
      recolour it without redrawing it. */
   position: relative;
   isolation: isolate;
+  /* The kit's room round the label (kit.css, 1.1em of the block on each
+     side), over the block's own inset below: "JUGAR OTRA VEZ" had 8 px on
+     its left and 3 on its right, and every label sat right of the middle. */
+  padding-left: calc(4px + 1.1em);
+  padding-right: calc(9px + 1.1em);
   background: none;
   color: var(--sheet-cta-ink, var(--gold));
   box-shadow: none;
