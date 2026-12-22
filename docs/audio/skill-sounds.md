@@ -110,10 +110,10 @@ of today's jumps over 6 dB):
 
 | Round                                             | Median before, now | Quietest quarter before, now | Jumps kept before, now |
 | ------------------------------------------------- | ------------------ | ---------------------------- | ---------------------- |
-| Staged 2v2 (Pyranda, Mossloth against Voltkit ×2) | +4.4, +1.1 dB      | +12.2, +6.1 dB               | 54%, 78%               |
-| Pilot 2v2 (the same four)                         | +2.3, −1.0 dB      | +3.1, −4.0 dB                | 63%, 97%               |
-| First group's 2v2                                 | +1.2, −2.3 dB      | +16.6, +12.6 dB              | 84%, 104%              |
-| Second group's 2v2                                | +1.5, +0.5 dB      | +9.2, +5.4 dB                | 93%, 106%              |
+| Staged 2v2 (Pyranda, Mossloth against Voltkit ×2) | +4.4, +1.1 dB      | +12.9, +6.9 dB               | 55%, 79%               |
+| Pilot 2v2 (the same four)                         | +3.3, 0.0 dB       | +7.0, 0.0 dB                 | 52%, 79%               |
+| First group's 2v2                                 | +1.6, −2.2 dB      | +19.6, +12.6 dB              | 77%, 105%              |
+| Second group's 2v2                                | +2.1, +0.6 dB      | +9.1, +5.4 dB                | 85%, 101%              |
 
 The quietest quarter misses its target in three: today those moments are
 close to silence, because a skill that lasts says nothing after its cast.
@@ -251,7 +251,8 @@ see-through for everybody.
 | Frost Breath | breath-out 0.00; breath-blow (bed) 0.00; breath-chill 0.10, 0.30, 0.50, 0.70, 0.90; breath-end 1.03                          | +7 ms, -27 ms                       |
 | Whiteout     | white-inhale 0.00; white-gust 0.37; white-howl (bed) 0.37; white-sting 0.70, 1.13, 1.60, 2.03, 2.50, 2.93; white-settle 3.00 | +13 ms, -30 ms                      |
 
-In crowded rounds of Expert bots (phone range, the match's song off):
+In crowded rounds of Expert bots (phone range, the match's song off), before
+the skills made room for one another:
 
 | Round                                               | Today's median | New median | New peak  | Sounds | Others' dropped | Yours dropped | Decoded |
 | --------------------------------------------------- | -------------- | ---------- | --------- | ------ | --------------- | ------------- | ------- |
@@ -312,7 +313,14 @@ to 15 ms after their skill and end between 70 ms before it and 68 ms after it
 | Ink Cloud     | cloud-poof 0.00; cloud-hush (bed) 0.00; cloud-drip 2.53                          | +15 ms, -28 ms                      |
 | Kraken Grasp  | kraken-coil 0.00; kraken-reach 0.27; kraken-stretch (bed) 0.27; kraken-slam 0.77 | +7 ms, +7 ms                        |
 
-@@ROUNDS@@
+In crowded rounds of Expert bots, with the room the skills now make:
+
+| Round                                                | Today's median | New median | New peak  | Sounds | Others' dropped | Yours dropped | Decoded |
+| ---------------------------------------------------- | -------------- | ---------- | --------- | ------ | --------------- | ------------- | ------- |
+| 2v2: Wombolder, Sunbara against Shadopus, Astrabun   | −37.7 dB       | −38.0 dB   | −3.3 dBFS | 164    | 0               | 0             | 5.4 MB  |
+| Free-for-all: Shadopus, Tidefin, Wombolder, Astrabun | −40.8 dB       | −42.3 dB   | −3.3 dBFS | 254    | 0               | 0             | 6.1 MB  |
+
+Eleven champions' files are 1.6 MB, so all 18 should come to about 2.7 MB.
 
 ## Loudness, measured
 
