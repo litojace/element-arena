@@ -271,6 +271,13 @@ zh: 五个都在！这个是我的。梦见了一张更大的网。
 ja: 五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。
 ko: 다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠.
 == Before stage T5 · that isn't Mystowl (new page)
+= +story.ch4.captain.title | title
+en: Wide Awake
+vi: Tỉnh Như Sáo
+es: Bien despierto
+zh: 清醒过头
+ja: ぱっちり
+ko: 말똥말똥
 = +story.ch4.dome.foresee | the Echo
 en: I foresee a star. On you. In three.
 vi: Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.

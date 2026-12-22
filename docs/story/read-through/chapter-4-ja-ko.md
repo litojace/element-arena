@@ -99,6 +99,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
+| title | _(new)_ | ぱっちり | _(new)_ | 말똥말똥 |
 | the Echo | _(new)_ | 星が見える。きみの上に。三秒後。 | _(new)_ | 별이 보여요. 그쪽 머리 위에. 3초 뒤에. |
 | Astrabun | _(new)_ | 起きてるときのMystowlって、あんな感じ？ | _(new)_ | Mystowl이 깨어 있으면 저런 모습이군요. |
 | Astrabun | _(new)_ | あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！ | _(new)_ | 저건 에코예요. Snoozaku의 별똥별을 배웠네요. 계속 움직여요! |

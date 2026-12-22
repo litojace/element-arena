@@ -99,6 +99,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
+| title | _(new)_ | Wide Awake |
 | the Echo | _(new)_ | I foresee a star. On you. In three. |
 | Astrabun | _(new)_ | Is that what Mystowl's like when it's awake? |
 | Astrabun | _(new)_ | It's an Echo, and it learned Snoozaku's falling stars. Keep moving! |

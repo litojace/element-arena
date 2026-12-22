@@ -99,6 +99,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
+| title | _(new)_ | Bien despierto | _(new)_ | 清醒过头 |
 | the Echo | _(new)_ | Preveo una estrella. Sobre ti. En tres. | _(new)_ | 我预见到一颗星星。砸中你。三秒后。 |
 | Astrabun | _(new)_ | ¿Así es Mystowl cuando no duerme? | _(new)_ | Mystowl醒着的时候就是这样吗？ |
 | Astrabun | _(new)_ | Es un Eco, y aprendió la lluvia de estrellas de Snoozaku. ¡No pares! | _(new)_ | 那是回响，学会了Snoozaku的落星。别停下脚步！ |

@@ -99,6 +99,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
+| title | _(new)_ | Tỉnh Như Sáo |
 | the Echo | _(new)_ | Mình thấy sao sắp rơi trúng bạn. Ba giây nữa. |
 | Astrabun | _(new)_ | Mystowl lúc tỉnh là như vậy đó hả? |
 | Astrabun | _(new)_ | Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! |
