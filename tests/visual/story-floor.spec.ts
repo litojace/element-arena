@@ -50,8 +50,12 @@ for (const lang of ["en", "es", "vi"] as const)
         await expect(page.locator("#raid-instructions")).toBeEnabled({
           timeout: 40_000,
         });
-        if (lang === "en")
-          await expect(card).not.toContainText(/floor|blessing|climb/i);
+        // The Spire's words, but for the stage's reason: its chapter wrote it.
+        if (lang === "en") {
+          const why = await card.locator(".story-why").innerText();
+          const said = (await card.innerText()).replace(why, "");
+          expect(said).not.toMatch(/floor|blessing|climb/i);
+        }
         // The one button stands in the middle of its foot, at every width.
         const [foot, button] = await Promise.all(
           [".rc-foot", "#raid-instructions"].map((at) =>
