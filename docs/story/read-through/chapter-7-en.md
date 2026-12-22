@@ -399,7 +399,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Coilemur | _same_ | If either of you lets go, it snaps. |
-| Ribbon | _same_ | WE KNOW. |
+| Fizz and Crackle | _same_ | WE KNOW. |
 
 ### Before stage T8 · We Know · tussle-first
 

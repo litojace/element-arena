@@ -399,7 +399,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Coilemur | Một trong hai buông ra là nó đứt đó. | Một trong hai buông ra là dải sét này đứt đó. |
-| Ribbon | _same_ | BIẾT RỒI. |
+| Fizz and Crackle | _same_ | BIẾT RỒI. |
 
 ### Before stage T8 · We Know · tussle-first
 
@@ -450,7 +450,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Fizz | _(new)_ | Crackle! BẮT LẤY! |
-| Crackle | _(new)_ | …Bắt được rồi. …Ta nhớ trò này. |
+| Crackle | _(new)_ | …Bắt được rồi. …Ta nhớ trò này quá. |
 
 ### After stage T8 · The Next Note · town-lit
 

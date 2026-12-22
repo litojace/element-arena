@@ -875,7 +875,7 @@ es: Si cualquiera de los dos suelta, la cinta se rompe.
 zh: 你们谁一松手，这条带子就断了。
 ja: どっちかが離したら、リボンが切れちゃうよ。
 ko: 둘 중 하나라도 놓으면, 리본이 끊어져요.
-= story.ch7.ring.weKnow | Ribbon
+= story.ch7.ring.weKnow | Fizz and Crackle
 en: WE KNOW.
 vi: BIẾT RỒI.
 es: YA SABEMOS.
@@ -996,7 +996,7 @@ ja: Crackle！キャッチ！
 ko: Crackle! 받아!
 = +story.ch7.answer.missedThis | Crackle
 en: …Got it. …I missed this.
-vi: …Bắt được rồi. …Ta nhớ trò này.
+vi: …Bắt được rồi. …Ta nhớ trò này quá.
 es: …La tengo. …Extrañaba esto.
 zh: ……接住了。……好久没这么玩了。
 ja: …とった。…これ、ずっとやりたかった。

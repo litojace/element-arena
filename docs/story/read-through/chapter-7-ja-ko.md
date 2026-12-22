@@ -399,7 +399,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Coilemur | どっちかがはなしたら、切れちゃうよ。 | どっちかが離したら、リボンが切れちゃうよ。 | 둘 중 하나라도 놓으면 끊어져요. | 둘 중 하나라도 놓으면, 리본이 끊어져요. |
-| Ribbon | 知ってる。 | わかってるよ！ | 우리도 알아. | 우리도 안다고! |
+| Fizz and Crackle | 知ってる。 | わかってるよ！ | 우리도 알아. | 우리도 안다고! |
 
 ### Before stage T8 · We Know · tussle-first
 

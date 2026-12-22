@@ -399,7 +399,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Coilemur | Si cualquiera de los dos suelta, se rompe. | Si cualquiera de los dos suelta, la cinta se rompe. | 你们谁一松手，它就断了。 | 你们谁一松手，这条带子就断了。 |
-| Ribbon | _same_ | YA SABEMOS. | _same_ | 知道啦。 |
+| Fizz and Crackle | _same_ | YA SABEMOS. | _same_ | 知道啦。 |
 
 ### Before stage T8 · We Know · tussle-first
 
