@@ -82,6 +82,7 @@ const lines: Lines<typeof storyC3> = {
   "story.keeper.light.back": "灯りの中へ戻って！",
   "story.ch3.twin.duskveil": "ばあ。…あ、わたしだ。",
   "story.ch3.twin.shadopus": "腕が8本、16本。目撃者はゼロ。",
+  "story.rule.random.c3": "分身たちがキャラを選ぶよ。毎ラウンド交代！",
   "story.rule.noUltimate.c3": "茶屋のルール：必殺技は禁止。しーっ！",
   "story.line.c3LanternUp": "Duskveil：ランタン、吊るしたよ。影を探して。",
   "story.line.c3Gone": "Shadopus：ドロン。",

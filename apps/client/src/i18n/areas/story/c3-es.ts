@@ -88,6 +88,8 @@ const lines: Lines<typeof storyC3> = {
   "story.keeper.light.back": "¡Vuelve a la luz!",
   "story.ch3.twin.duskveil": "Bu. …Ah. Si soy yo.",
   "story.ch3.twin.shadopus": "Ocho brazos, dieciséis brazos. Cero testigos.",
+  "story.rule.random.c3":
+    "Las copias eligen tu luchador. ¡Uno nuevo cada ronda!",
   "story.rule.noUltimate.c3": "Reglas de la casa de té: sin definitivas. ¡Shh!",
   "story.line.c3LanternUp": "Duskveil: Farol colgado. Busca la sombra.",
   "story.line.c3Gone": "Shadopus: Me esfumé.",

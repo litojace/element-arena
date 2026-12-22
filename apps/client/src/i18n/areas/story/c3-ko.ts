@@ -82,6 +82,7 @@ const lines: Lines<typeof storyC3> = {
   "story.keeper.light.back": "다시 빛 안으로!",
   "story.ch3.twin.duskveil": "왁. …어, 저네요.",
   "story.ch3.twin.shadopus": "팔 여덟, 팔 열여섯. 목격자는 없음.",
+  "story.rule.random.c3": "분신들이 캐릭터를 골라 줘요. 라운드마다 새로!",
   "story.rule.noUltimate.c3": "찻집 규칙: 궁극기 금지. 쉿!",
   "story.line.c3LanternUp": "Duskveil: 랜턴 걸었어요. 그림자를 찾아요.",
   "story.line.c3Gone": "Shadopus: 뿅.",

@@ -106,6 +106,8 @@ export const storyC3 = {
   // T5's card.
   "story.ch3.twin.duskveil": "Boo. …Oh. It's me.",
   "story.ch3.twin.shadopus": "Eight arms, sixteen arms. Zero witnesses.",
+  "story.rule.random.c3":
+    "The copies pick your fighter. A new one every round!",
   "story.rule.noUltimate.c3": "Teahouse rules: no ultimates. Hush!",
   // What T8's fight says (packages/shared/src/story/lines/c3.ts).
   "story.line.c3LanternUp": "Duskveil: Lantern's up. Look for the shadow.",

@@ -76,6 +76,7 @@ const lines: Lines<typeof storyC3> = {
   "story.keeper.light.back": "回到光里来！",
   "story.ch3.twin.duskveil": "哇。……哦，是我自己。",
   "story.ch3.twin.shadopus": "八条手，十六条手。零个目击者。",
+  "story.rule.random.c3": "分身们替你选英雄，每回合换一个！",
   "story.rule.noUltimate.c3": "茶馆规矩：不许放大招。嘘！",
   "story.line.c3LanternUp": "Duskveil：灯笼挂好了。找影子。",
   "story.line.c3Gone": "Shadopus：不见咯。",
