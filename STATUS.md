@@ -1,4 +1,4 @@
-# Where the entrances and victories stand (22 Dec, 1:10 PM PT)
+# Where the entrances and victories stand (22 Dec, 2:10 PM PT)
 
 | Group | What | Drawn | Filmed | Checked by the owner |
 | --- | --- | --- | --- | --- |
@@ -6,7 +6,7 @@
 | 2 | the four seasons' entrances, Trail's End | yes | yes | approved, PR #1583 |
 | 3 | three seasons' victories, Meteor and Eclipse finales | yes | yes | approved, PR #1583 |
 | 4 | the seven raid keepers' victories | yes | yes, `group4/` | not yet; six passed by LEAD, Crescent Bow redrawn and sent again |
-| 5 | the eight Epic victories | yes | filming | ideas approved by LEAD |
+| 5 | the eight Epic victories | yes | yes, `group5/` | not yet; sent to LEAD |
 | 6 | Portal, Firecracker, Flurry, Wind-up entrances | yes | next | ideas approved by LEAD |
 
 **Next:** film 5 and 6 (`tools/g456.sh`, then `tools/build456.sh`); for 4 to 6, effect-budget,
