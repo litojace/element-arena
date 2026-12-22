@@ -123,6 +123,21 @@ from a row with `openStage` (`tests/helpers/story-room.ts`).
 
 Not built yet: the finale's own rooms.
 
+### What a wave or elite stage says on screen
+
+These stages run in a Spire room, whose snapshot says "floor 1". The game
+reads the stage's own row instead (`apps/client/src/story/story-floor.ts`):
+the top bar has the stage's name or its captain's, the waves the row has
+and the Echoes left; the callout names the move the row lends its captain;
+the briefing (`story-floor-card.ts`) has what comes and the three stars. A
+new row needs no words of its own. A climb keeps the Spire's
+(`tests/unit/story-floor-hud.test.ts`, `tests/visual/story-floor.spec.ts`).
+
+`tests/integration/story-start-places.test.ts` opens every stage of the
+catalog and fails when a fighter first stands inside a stone: the player,
+the allies, each wave's Echoes, a captain's helpers. It doesn't look at
+where a Keeper's phase moves them.
+
 ### A stage's own opening
 
 Whoever skipped a stage's comic, or comes back to the stage another day,
