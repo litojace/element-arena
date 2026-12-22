@@ -1,0 +1,23 @@
+// ioscheck.mjs <repo> <dist>: what story content (words, pictures, sounds) a build holds
+import { readdirSync, readFileSync } from "node:fs"; import { createHash } from "node:crypto"; import { pathToFileURL } from "node:url";
+const [repo, dist] = process.argv.slice(2);
+const walk = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${e.parentPath}/${e.name}`);
+const files = walk(dist), text = files.filter((f) => /\.(js|css|html|json|webmanifest)$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
+const hash = (f) => createHash("sha1").update(readFileSync(f)).digest("hex");
+const shipped = new Set(files.map(hash));
+const src = `${repo}/apps/client/src`;
+const media = [...walk(`${src}/story`), ...walk(`${src}/sounds`).filter((f) => /\/story[-/]/.test(f.slice(src.length)))].filter((f) => /\.(webp|png|jpe?g|svg|m4a|mp3|ogg|wav)$/.test(f));
+const inBuild = media.filter((f) => shipped.has(hash(f)) || text.includes(readFileSync(f).toString("base64").slice(0, 120)));
+const areas = readdirSync(`${src}/i18n/areas`).filter((a) => a.startsWith("story"));
+let words = 0; const found = [];
+const esc = (s) => [s, JSON.stringify(s).slice(1, -1), s.replace(/[^\x00-\x7f]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))];
+const others = readdirSync(`${src}/i18n/areas`).filter((a) => !a.startsWith("story")).flatMap((a) => walk(`${src}/i18n/areas/${a}`)).map((f) => readFileSync(f, "utf8")).join("\n");
+for (const a of areas) for (const f of walk(`${src}/i18n/areas/${a}`))
+  for (const m of readFileSync(f, "utf8").matchAll(/"(story[\w.-]*\.[^"]+)":\s*("(?:[^"\\]|\\.)*")/g)) {
+    const line = JSON.parse(m[2]); if (line.length < 6 || others.includes(line)) continue; words++;
+    if (esc(line).some((x) => text.includes(x))) found.push(`${f.slice(src.length)} ${m[1]}: ${line}`);
+  }
+console.log(`${files.length} files; media ${inBuild.length}/${media.length}; lines ${found.length}/${words}; keys "story.": ${(text.match(/"story(map)?\.[a-z]/g) ?? []).length}`);
+console.log(inBuild.slice(0, 5).join("\n")); console.log(found.slice(0, 40).join("\n"));
+const own = walk(`${repo}/packages/shared/src/story`).flatMap((f) => [...readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "").matchAll(/"([^"\n]{12,})"/g)].map((m) => [f.split("/story/")[1], m[1]])).filter(([, s]) => / /.test(s) && text.includes(s));
+console.log(`shared/story sentences in the build: ${own.length}`); console.log(own.map((x) => x.join(": ")).slice(0, 60).join("\n"));

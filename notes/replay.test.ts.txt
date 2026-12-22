@@ -1,0 +1,66 @@
+import { it, vi } from "vitest";
+import { writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { storyStage } from "../../packages/shared/src/story/catalog";
+import { storyRoomPlan } from "../../packages/shared/src/story/room-plan";
+import { FIGHTER_IDS } from "../../packages/shared/src/index";
+import { createStoryRoom, seatStory } from "../../apps/server/src/story/story-room";
+import { createRaidArena } from "../../apps/server/src/raid-bosses";
+import { ArcadeArena } from "../../apps/server/src/arcade";
+import { Arena } from "../../apps/server/src/simulation";
+import { SPIRE_ROOMS } from "../../apps/server/src/spire";
+import { BotBrain } from "../../apps/server/src/bot";
+const dice = (seed: number) => {
+  let r = (seed * 7919 + 1) % 2147483647, u = 0;
+  const next = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  vi.stubGlobal("crypto", { randomUUID: () => `u${++u}`, getRandomValues: (a: any) => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(next() * 2 ** 31); return a; } });
+  vi.spyOn(Math, "random").mockImplementation(next);
+};
+const out: string[] = [];
+const run = (name: string, a: any, seconds = 400) => {
+  a.start();
+  for (const p of a.players) a.acknowledgeInstructions(p.id);
+  const h = createHash("sha256");
+  let i = 0;
+  for (; i < 30 * seconds && a.phase !== "finished"; i++) {
+    a.tick();
+    if (i % 5 === 0) h.update(JSON.stringify(a.snapshot()));
+  }
+  h.update(JSON.stringify(a.snapshot()));
+  out.push(`${name} ticks=${i} ${a.phase} ${a.raid?.message ?? ""} tries=${a.raid?.story?.tries} stars=${a.story?.stars} ${h.digest("hex").slice(0, 24)}`);
+};
+const what = process.env.WHAT ?? "story";
+it("replays", () => {
+  vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-22T00:00:00Z"));
+  if (what.includes("story"))
+    for (const id of (process.env.STAGES ?? "c1-t8,c1-t8,c1-t8,c1-t8,c1-t8,c1-t8,c1-t1,c1-t2,c1-t3,c1-t4,c1-t5,c1-t7,c1-s2").split(","))
+      for (const encore of [false, true]) {
+        const { chapter, stage } = storyStage(id)!;
+        const seed = 100 + out.length * 7;
+        dice(seed);
+        const plan = storyRoomPlan(stage, encore, seed);
+        const a: any = createStoryRoom("R", plan);
+        a.add("me", "T", FIGHTER_IDS[out.length % FIGHTER_IDS.length]);
+        seatStory(a, { accountId: "x", playerId: "me", chapter, stage, plan }, seed);
+        a.bots.set("me", new BotBrain("me", "normal", seed));
+        run(`${id} encore=${encore}`, a);
+      }
+  if (what.includes("rooms")) {
+    const seat = (a: any, n: number, level: any, k: number) => {
+      for (let i = 0; i < n; i++) { const id = `b${i}`; const p = a.add(id, id, FIGHTER_IDS[(k * 5 + i * 3) % FIGHTER_IDS.length]); p.ready = p.locked = true; if (a.mode === "teams") p.team = i % 2; a.bots.set(id, new BotBrain(id, level, 50 + k * 10 + i)); }
+    };
+    let k = 0;
+    for (const level of ["easy", "hard", "expert", "human"] as const)
+      for (const mode of ["duel", "teams", "ffa"] as const)
+        for (const rule of [null, "rush", "crown", "orbs"] as const) {
+          if (process.env.SLOW === undefined && (level === "expert" || level === "human") && mode !== "duel") continue;
+          dice(++k); const a: any = new Arena("R", mode); if (rule) a.mutators = new Set([rule]);
+          seat(a, mode === "duel" ? 2 : 4, level, k); run(`${mode} ${level} ${rule}`, a, 120);
+        }
+    for (const ev of ["meteor-mayhem", "crown-chase", "ultimate-overload"] as const) { dice(++k); const a: any = new ArcadeArena("R", ev, "w", "duel"); seat(a, 2, "hard", k); run(`arcade ${ev}`, a, 120); }
+    for (const b of ["grumblecrag","tidewyrm","gloomshade","somnara","prismatail","emberwing","storm-twins"] as const)
+      for (const n of [1, 3]) { dice(++k); const a: any = createRaidArena("R", b); for (let i = 0; i < n; i++) { const id = `b${i}`; a.add(id, id, FIGHTER_IDS[(k + i * 3) % FIGHTER_IDS.length]); a.bots.set(id, new BotBrain(id, "hard", 50 + k + i)); } run(`raid ${b} ${n}`, a, 150); }
+    for (const z of [1, 4]) { dice(++k); const a: any = new (SPIRE_ROOMS as any)[z]("R"); a.add("b0", "b0", "voltkit"); a.bots.set("b0", new BotBrain("b0", "hard", 9)); run(`spire ${z}`, a, 100); }
+  }
+  writeFileSync(process.env.OUT!, out.join("\n") + "\n");
+}, 600000);
