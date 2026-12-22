@@ -1203,7 +1203,7 @@ ko: …이번엔 안 물어봐도 알겠어요!
 == After stage T8 · Back On · The lanterns leave the ground; one is older, and small
 = +story.ch6.festival.thatOnesMine | Pyranda
 en: That one's mine! I was too scared to send it. “Wish I was brave.”
-vi: Cái đó của mình! Hồi đó mình sợ, không dám gửi. “Ước gì mình gan dạ.”
+vi: Cái đó của mình! Hồi nhỏ mình sợ, không dám gửi. “Ước gì mình gan dạ.”
 es: ¡Ese es mío! Me daba miedo mandarlo. “Ojalá tuviera valor”.
 zh: 那盏是我的！那时候我不敢送上去。“希望我能勇敢。”
 ja: あれ、わたしの！怖くて、飛ばせなかったの。「勇気が出せますように」って。

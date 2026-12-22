@@ -567,7 +567,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | Cái đó của mình! Hồi đó mình sợ, không dám gửi. “Ước gì mình gan dạ.” |
+| Pyranda | _(new)_ | Cái đó của mình! Hồi nhỏ mình sợ, không dám gửi. “Ước gì mình gan dạ.” |
 
 ### After stage T8 · Back On · It lets its wish go
 
