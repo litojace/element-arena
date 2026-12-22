@@ -10,7 +10,7 @@ import {
 } from "../../../../packages/shared/src/index";
 import { neededFighters, type FighterLook } from "../animation/fighter-loading";
 import { reducedMotion, state } from "../app/app-state";
-import { courtClock } from "../court-clock";
+import { courtClock } from "./court-clock";
 import { fighterSkillColor } from "../skins/skin-art";
 import { ECHO_SKILL_COLOR } from "../spire-art";
 import { windChevrons } from "../wind-band";

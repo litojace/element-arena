@@ -7,7 +7,7 @@ import {
   type Rect,
   type Snapshot,
 } from "../../../../packages/shared/src/index";
-import { courtClock } from "../court-clock";
+import { courtClock } from "../battle/court-clock";
 import type { HazardId } from "./court-sounds";
 
 /**

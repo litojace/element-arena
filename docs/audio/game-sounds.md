@@ -115,6 +115,22 @@ floor has (section 4's list): `tests/unit/raid-audio.test.ts` reads those off
 - Scenes: `scripts/game-sfx/scenes-ascendant.ts`, `scenes.ts ascendant-1` to
   `ascendant-7`.
 
+## Court hazards (section 2)
+
+One sheet for the five courts (`courts.py`, `court-sounds.ts`), decoded with
+the fight's. A court still has no background: each sound is one danger's.
+
+- **The warning** is read from the court's clock (`battle/court-clock.ts`), as its
+  drawing is (`hazard-tracker.ts`), and heard only within a step of the hazard:
+  120 px (`hazard-audio.ts`). That is four or five a minute in a duel between
+  bots; at 300 px it was ten, and ticked like a background. Standing in it, it
+  is an alert and always finds a voice.
+- **The strike** is the server's event, for everyone, and dies away with
+  distance: 18 dB down across the court, where one goes off every few seconds.
+- The block's sinking is heard beside it only.
+- Scenes: `scenes.ts court-<arena id>` (you beside it, then in it) and
+  `kitchen`, a duel on the court whose hazards go off most.
+
 ## What must be heard, in a crowded fight (22 Dec)
 
 How often each stands out over the median of the 0.5 s before it, today and
@@ -259,9 +275,8 @@ Code: `battle-sounds.ts` `eventSound`, `sfx-recipes.ts` `hitRecipe` and `CUES`.
 
 ## 2. Court hazards (PvP)
 
-The server sends an event only at the strike. The warning can be read from the
-court's clock, as its drawing does (client only). Strikes play at 0.8 and fall
-with distance. A warning should sound only near you.
+Made ("Court hazards", above). "Today" is before them. The server sends an
+event only at the strike; the warning is the client's own.
 
 | Hazard, court          | Warning, then what                             | Today                | Level                        | Verdict                                                                   |
 | ---------------------- | ---------------------------------------------- | -------------------- | ---------------------------- | ------------------------------------------------------------------------- |
