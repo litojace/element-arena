@@ -59,7 +59,7 @@ export const CHAPTER_6_OPENING: Comic = {
           sounds: [
             {
               text: "hah-hah-hah",
-              x: 70,
+              x: 66,
               bottom: 62,
               tilt: 8,
               size: "soft",
@@ -105,7 +105,7 @@ export const CHAPTER_6_OPENING: Comic = {
               beats: [{ at: 400, pose: "skill1" }],
               // The pot it is warming, held in front of it.
               has: { picture: "festival-teapot", x: 41, up: 13, width: 44 },
-              spot: { x: 36, bottom: 13, height: 41 },
+              spot: { x: 37.2, bottom: 13, height: 41 },
             },
             {
               who: "puff",
