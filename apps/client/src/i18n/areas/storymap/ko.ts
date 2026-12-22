@@ -60,6 +60,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "첫 클리어",
   "storymap.reward.paid": "첫 클리어 · 받음",
 
+  "storymap.book.sofar": "지금까지",
   "storymap.book.stamp": "챕터 도장",
   "storymap.book.stamp.got": "획득! 반짝반짝.",
   "storymap.book.stamp.todo": "키퍼를 이기면 이 페이지에 도장 쾅",

@@ -154,10 +154,25 @@ card, and in its briefing, whatever room it is in (`stageWhy`,
 `story.why.<stage id>` for each of its stages, in one file,
 `i18n/areas/story/c<n>-why.ts`, joined in each language's own file as chapter
 1's is (`c1-why.ts`: English everywhere until the owner has approved the other
-languages' voice). At most 80 characters; up to about 64 it takes two lines on
+languages' voice). At most 80 characters; up to about 70 it takes two lines on
 the smallest phone, and past that three, which a card with a rule has no room
 for. A stage without a line shows nothing, and nothing moves;
 `tests/unit/story-why.test.ts` fails when a stage in the catalog has none.
+
+A match's briefing (the Reveal) also says the stage's own rules, in the words
+its card uses (`stageRuleLines`), in place of a weekly arcade event's tip and
+its "No rating change". A Keeper's is titled with its plain name; the run's
+trait is still rolled, and told under it.
+
+### What happened so far
+
+The Notebook opens on "So far" once a chapter is finished: two lines a
+chapter, newest first, for whoever comes back and forgot (`soFar`,
+`apps/client/src/story/world/so-far.ts`). A chapter gives them as
+`story.sofar.<chapter id>.one` and `.two` in `i18n/areas/story/c<n>-sofar.ts`,
+joined in each language's own file as chapter 1's is (`c1-sofar.ts`). At most
+80 characters each. A chapter that has none, isn't finished or is locked isn't
+there, and with none to tell the Notebook has no such page.
 
 `tests/integration/story-start-places.test.ts` opens every stage of the
 catalog and fails when a fighter first stands inside a stone: the player,

@@ -69,6 +69,7 @@ export const storymap = {
   "storymap.reward.paid": "First clear · paid",
 
   // The World Notebook: one spread a region.
+  "storymap.book.sofar": "So far",
   "storymap.book.stamp": "Chapter stamp",
   "storymap.book.stamp.got": "Yours. Shiny.",
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",

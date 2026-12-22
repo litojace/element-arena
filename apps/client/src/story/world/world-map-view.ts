@@ -9,8 +9,8 @@
  *   picked region's card (Continue in gold).
  * - Map, a chapter's trail: its comic and its stages as stops in order,
  *   each with its three stars, and the picked stop's card (Play in gold).
- * - Notebook: the picked region's spread: its stamp, its star chests and
- *   its comics to read again.
+ * - Notebook: what happened so far (so-far.ts), and the picked region's
+ *   spread: its stamp, its star chests and its comics to read again.
  *
  * Words through t(); colour only through tokens (--mode-story, --el-*,
  * --gold, --tx-ok, the roster's colours). Styles:
@@ -52,7 +52,9 @@ import {
   withEncore,
 } from "./encore";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
+import { noteOf, regionName } from "./region-words";
 import { rewardBits, rewardBlock } from "./reward-view";
+import { soFar, soFarChip, soFarPage } from "./so-far";
 import { stopSpot, trailMarkup } from "./trail/trail-view";
 
 /** Where leaving goes: PLAY when the map was opened from there. */
@@ -68,10 +70,6 @@ const pips = (bits: number, after = "") =>
 const count = (n: number, of: number) =>
   `<span class="wm-count">${star(true)}<span>${n} / ${of}</span></span>`;
 
-const regionName = (order: number) =>
-  order <= 7 ? t(`storymap.region.${order}` as MessageKey) : "???";
-const noteOf = (order: number) =>
-  order <= 7 ? t(`storymap.note.${order}` as MessageKey) : "?";
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
 const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
@@ -229,9 +227,11 @@ function stopMarkup(
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */
+const chapterLine = (element: string, chapterOrder: number) =>
+  t("storymap.chapter", { n: chapterOrder, element: elementName(element) });
 /** A card's kicker: the chapter and its element. */
 const cardKick = (element: string, chapterOrder: number) =>
-  `<small class="wm-kick">${esc(t("storymap.chapter", { n: chapterOrder, element: elementName(element) }))}</small>`;
+  `<small class="wm-kick">${esc(chapterLine(element, chapterOrder))}</small>`;
 /** A card's top edge in the chapter's element colour. */
 const cardEdge = (element: string) =>
   `style="--wm-edge:${elementToken(element)}"`;
@@ -280,10 +280,12 @@ function notebook(
   read: ReadonlySet<string>,
 ) {
   const picked = cards.find((c) => c.region.order === view.region) ?? cards[0];
+  const told = soFar(cards);
+  const telling = view.book === "sofar" && told.length > 0;
   const chips = cards
     .map(
       (c) =>
-        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}" data-wm-region="${c.region.order}" aria-pressed="${c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(noteOf(c.region.order))}</i></button>`,
+        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}" data-wm-region="${c.region.order}" aria-pressed="${!telling && c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(noteOf(c.region.order))}</i></button>`,
     )
     .join("");
   const s = picked.status;
@@ -310,7 +312,15 @@ function notebook(
             return `<li><span>${esc(comic ? t(comic.title) : "")}</span><button type="button" class="ui-btn wm-read" data-wm-read="${esc(stopId(x))}"><span>${esc(t("storymap.comic.read"))}</span></button></li>`;
           })
           .join("")}</ul></section></div>`;
-  return `<div class="wm-book" data-wm-place="notebook"><div class="wm-chips" role="group">${chips}</div><div class="wm-book-page" style="--wm-edge:${keeperColor(picked)}"><h3 class="wm-card-title">${esc(regionName(picked.region.order))}</h3>${page}</div></div>`;
+  const row = `<div class="wm-chips" role="group">${told.length ? soFarChip(telling) : ""}${chips}</div>`;
+  if (telling) {
+    const page = soFarPage(told, {
+      kick: (c) => chapterLine(c.element, c.order),
+      color: (c) => elementToken(c.element),
+    });
+    return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page">${page}</div></div>`;
+  }
+  return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page" style="--wm-edge:${keeperColor(picked)}"><h3 class="wm-card-title">${esc(regionName(picked.region.order))}</h3>${page}</div></div>`;
 }
 
 /* ------------------------------------------------------------ the page */

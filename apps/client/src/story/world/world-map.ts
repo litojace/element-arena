@@ -63,6 +63,7 @@ export interface WorldMapHandle {
 const FOCUS_KEYS = [
   "data-wm-tab",
   "data-wm-region",
+  "data-wm-sofar",
   "data-wm-stop",
   "data-wm-chest",
   "data-wm-item",
@@ -124,6 +125,7 @@ export function openWorldMap(
     tab: o.tab ?? "map",
     region: 1,
     place: "world",
+    book: "sofar",
     stop: null,
   };
   let state: StoryState | undefined;
@@ -310,6 +312,10 @@ export function openWorldMap(
       view.tab = tab as WorldTab;
       return render();
     }
+    if (hit("data-wm-sofar") !== null) {
+      view.book = "sofar";
+      return render();
+    }
     const region = hit("data-wm-region");
     if (region) {
       const order = Number(region);
@@ -319,6 +325,7 @@ export function openWorldMap(
         order === view.region &&
         picked()?.status.kind === "open";
       view.region = order;
+      if (view.tab === "notebook") view.book = "region";
       if (again) {
         view.place = "trail";
         view.stop = null;

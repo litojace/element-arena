@@ -61,6 +61,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "Primera vez",
   "storymap.reward.paid": "Primera vez · cobrado",
 
+  "storymap.book.sofar": "Hasta ahora",
   "storymap.book.stamp": "Sello del capítulo",
   "storymap.book.stamp.got": "Tuyo. Brillante.",
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",

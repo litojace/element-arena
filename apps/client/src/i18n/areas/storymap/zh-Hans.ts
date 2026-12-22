@@ -60,6 +60,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "首次通关",
   "storymap.reward.paid": "首次通关 · 已领取",
 
+  "storymap.book.sofar": "前情",
   "storymap.book.stamp": "章节印章",
   "storymap.book.stamp.got": "到手啦，闪闪的。",
   "storymap.book.stamp.todo": "打败守音兽，给这页盖章",
