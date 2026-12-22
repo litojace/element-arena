@@ -64,6 +64,14 @@ describe("a champion beside you in a Spire room", () => {
     expect(alone.partyRule).toBeUndefined();
   });
 
+  it("tells the client the Echoes it brings, to load before the fight", () => {
+    const { arena, stand } = openStage(stage);
+    if (!isSpireArena(arena)) throw new Error("not a Spire room");
+    expect(arena.spire.state.roster).toEqual(["glacelle", "mossloth"]);
+    stand();
+    expect(arena.spire.state.roster).toEqual(["glacelle", "mossloth"]);
+  });
+
   it("stands up again on its own, and its fall never ends the stage", () => {
     const { arena, run, stand } = openStage({ ...stage, allies: ["tidefin"] });
     stand();
