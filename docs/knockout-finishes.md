@@ -62,9 +62,11 @@ it once you own a finish, and to everyone once Story mode is out
    `skins/knockout-fx.ts`: a pure function of time, plain
    Graphics calls only (no texture, no glow sprite), so a fight makes nothing
    and the Wardrobe and the tiles draw the same picture.
-4. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, and a
-   recipe in `knockout-sounds.ts`. `tests/visual/finish-sounds.spec.ts` holds
-   them at their recipe's level and under the knockout's own hit.
+4. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, its line
+   in `sounds/files/knockout.ts` and its levels beside it, and a recipe in
+   `knockout-sounds.ts`. `tests/visual/finish-sounds.spec.ts` holds them at
+   their recipe's level and under the knockout's own hit. A match loads the
+   ones its players wear behind its loading screen (`matchSounds`).
 5. Its place in a chapter's chest.
 6. Clips: `scripts/finish-video/` (README there). Look at them frame by frame,
    zoomed.

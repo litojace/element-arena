@@ -56,6 +56,27 @@ export type PlayCue = (
   small: boolean,
 ) => void;
 
+type Fight = Pick<Snapshot, "players" | "raid">;
+const wornBy = (
+  player: Fight["players"][number] | undefined,
+): KnockoutFinish | undefined =>
+  KNOCKOUT_FINISHES[player?.raidLook?.knockout ?? ""];
+
+/**
+ * The recordings this match's finishes may play, each once: they are loaded
+ * behind its loading screen (../battle-music.ts, matchSounds). None in raids
+ * and the Spire, where none plays (finishFor).
+ */
+export function finishSounds(state: Fight): FinishSoundId[] {
+  if (state.raid) return [];
+  const worn = state.players.flatMap((p) => wornBy(p) ?? []);
+  return [
+    ...new Set(
+      worn.flatMap((f) => [...f.cues, ...f.groundCues].map((c) => c.sound)),
+    ),
+  ];
+}
+
 /**
  * The finish a hit's knockout plays, or null: none for a knockout nobody
  * else is credited with (the closing ring, overtime), and none in raids and
@@ -64,13 +85,11 @@ export type PlayCue = (
  */
 export function finishFor(
   event: GameEvent,
-  state: Pick<Snapshot, "players" | "raid"> | null | undefined,
+  state: Fight | null | undefined,
 ): KnockoutFinish | null {
   if (event.kind !== "hit" || !event.ko || !event.target || !state) return null;
   if (state.raid || !event.source || event.source === event.target) return null;
-  const by = state.players.find((p) => p.id === event.source);
-  const worn = by?.raidLook?.knockout;
-  return (worn && KNOCKOUT_FINISHES[worn]) || null;
+  return wornBy(state.players.find((p) => p.id === event.source)) ?? null;
 }
 
 export class KnockoutFinishes {
