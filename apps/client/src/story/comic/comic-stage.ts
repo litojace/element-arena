@@ -27,7 +27,7 @@ import {
   loadScenery,
   paintedRock,
 } from "./comic-backdrops";
-import { finalMood } from "./comic-timing";
+import { finalMood, finalPose } from "./comic-timing";
 import type { Comic, ComicActor, ComicPanel } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -40,12 +40,13 @@ export interface ComicYou {
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
   const mine = a.who === "you";
   return {
-    champion: mine ? you.champion : (a.who as CharacterId),
+    who: a.who === "you" ? you.champion : a.who,
     skin: mine ? you.skin : null,
-    pose: a.pose,
+    pose: finalPose(a),
     at: a.at ?? 0.3,
     facing: a.facing ?? "down",
     shell: a.shell ?? false,
+    light: a.light,
     mood: finalMood(a),
   };
 }

@@ -7,19 +7,22 @@
  * opens). The panels show these canvases; a panel that plays shows its
  * live rigs instead (comic-live.ts).
  */
-import { CHARACTERS, type CharacterId } from "@arena/shared";
-import type { FighterRig } from "../../animation/rig";
+import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
+import { isGuest, type ComicSpeaker } from "./cast";
+import type { ComicRig } from "./cast/guest";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
-  champion: CharacterId;
+  who: ComicSpeaker;
   skin: SkinLook | null;
   pose: AnimationState;
   at: number;
   facing: "down" | "left" | "right" | "up";
   shell: boolean;
+  /** How brightly its lights burn (ComicActor.light). */
+  light?: number;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -27,13 +30,14 @@ export interface PoseOrder {
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
   [
-    p.champion,
+    p.who,
     p.skin?.skin ?? "",
     p.skin?.stage ?? 0,
     p.pose,
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.light ?? "",
     p.mood ?? "",
   ].join("|");
 
@@ -54,6 +58,8 @@ const HELD: readonly AnimationState[] = [
   "walk",
   "run",
 ];
+/** How long a triggered move plays, ms. */
+export const TRIGGER_MS = 700;
 /** Pixels of empty room kept round a trimmed figure. */
 const TRIM_ROOM = 6;
 
@@ -172,7 +178,7 @@ export function poseFor(
   mood: Mood | undefined,
 ): AnimationPose {
   return {
-    hp: CHARACTERS[order.champion].health,
+    hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
     speed,
     angle: ANGLE[order.facing],
     dash: false,
@@ -191,17 +197,23 @@ export function poseFor(
 
 /** Hold each rig still `at` seconds into its pose, as its own frames would. */
 export function holdStill(
-  rig: FighterRig,
+  rig: ComicRig,
   order: PoseOrder,
   x: number,
   y: number,
 ) {
   const start = 5000;
-  rig.controller.reset();
-  if (!heldMove(order.pose)) rig.trigger(order.pose, start, 700);
+  if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
   const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
-    rig.render(poseFor(order, order.pose, 0, order.mood), x, y, now, 1, false);
+    rig.render(
+      { order, held: order.pose, speed: 0, mood: order.mood },
+      x,
+      y,
+      now,
+      1,
+      1,
+    );
     if (now >= end) return end;
   }
 }
