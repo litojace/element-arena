@@ -11,6 +11,7 @@ import {
   fbm,
   hash01,
   mix,
+  pen,
   rng,
   texture,
   tone,
@@ -209,17 +210,17 @@ export function floatWater(c: Ctx) {
       c.beginPath();
       c.ellipse(cx, line - 4 + dy, rx, rx * 0.24, 0, from, to);
       c.strokeStyle = css(col, a);
-      c.lineWidth = wide;
+      c.lineWidth = pen(wide);
       c.lineCap = "round";
       c.stroke();
     }
   };
   // In front of the body only at the waist; whole rings farther out.
-  ring(126, 0.95, 4, 0.06, Math.PI - 0.06);
-  ring(190, 0.7, 3.4, -0.5, Math.PI + 0.35);
-  ring(262, 0.46, 3, 0.2, Math.PI * 0.86);
-  ring(262, 0.4, 3, Math.PI * 1.1, Math.PI * 1.34);
-  ring(262, 0.4, 3, Math.PI * 1.7, Math.PI * 1.9);
+  ring(126, 0.95, 5.3, 0.06, Math.PI - 0.06);
+  ring(190, 0.7, 4.5, -0.5, Math.PI + 0.35);
+  ring(262, 0.46, 4, 0.2, Math.PI * 0.86);
+  ring(262, 0.4, 4, Math.PI * 1.1, Math.PI * 1.34);
+  ring(262, 0.4, 4, Math.PI * 1.7, Math.PI * 1.9);
 }
 
 /** Big lily pads across the foot of the shot, nearer than the pond. */
