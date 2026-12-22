@@ -212,24 +212,6 @@ export function drawProjectile(
         );
       return;
     }
-    case "glint":
-    case "wing-dust": {
-      const points = 5;
-      const spin = t * 3;
-      trail(g, pr, c, 0.05, r * 1.4, 0.2);
-      g.fillStyle(c, 0.25).fillCircle(pr.x, pr.y, r * 1.6);
-      g.fillStyle(c);
-      star(g, pr.x, pr.y, r * 1.25, points, spin, 0.45);
-      g.fillStyle(WHITE, 0.9);
-      star(g, pr.x, pr.y, r * 0.55, points, spin, 0.4);
-      if (!reduced && hash(seed) > 0.6)
-        g.fillStyle(WHITE, 0.8).fillCircle(
-          pr.x - Math.cos(angle) * r * 2,
-          pr.y - Math.sin(angle) * r * 2,
-          2,
-        );
-      return;
-    }
     case "prism-shot": {
       trail(g, pr, c, 0.06, r * 1.5, 0.2);
       g.fillStyle(c, 0.25).fillCircle(pr.x, pr.y, r * 1.5);

@@ -1,15 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
-import {
-  TAU,
-  ease,
-  hash,
-  type FxKit,
-  type G,
-  type Shot,
-  type Follow,
-} from "./fx-kits";
+import { TAU, ease, hash, type FxKit, type G, type Shot } from "./fx-kits";
 import { CREAM, GOLD, INK, glitter, healPlus } from "./fx-bits/light";
 import { sunlinkCast } from "./ultimate-fx/sunlink";
 /**
@@ -55,193 +47,6 @@ function flare(
 ) {
   fx.glow(x, y, len, color, alpha * 0.8, false, 0.05);
   fx.glow(x, y, len * 0.5, 0xffffff, alpha, false, 0.04);
-}
-
-// ───────────── Glint ─────────────
-function glint(g: G, pr: Projectile, now: number) {
-  const fx = fxFor(g.scene),
-    r = pr.ability.radius,
-    c = pr.color,
-    a = Math.atan2(pr.vy, pr.vx),
-    x = pr.x,
-    y = pr.y - 12;
-  fx.glow(pr.x, pr.y + 6, r * 2, c, 0.25, true);
-  fx.g
-    .lineStyle(r * 1.2, c, 0.25)
-    .lineBetween(x - Math.cos(a) * 60, y - Math.sin(a) * 60, x, y);
-  fx.g
-    .lineStyle(2, CREAM, 0.7)
-    .lineBetween(x - Math.cos(a) * 40, y - Math.sin(a) * 40, x, y);
-  fx.glow(x, y, r * 2.4, c, 0.4);
-  twinkle(fx, x, y, r * 1.5, c, 1, now / 120);
-  flare(fx, x, y, r * 4 + Math.sin(now / 50) * r, c, 0.6);
-  fx.trail(`gl${pr.id}`, 0.03, () => glitter(fx, x, pr.y, 1, c, 0.3));
-}
-
-// ───────────── Wing Dust: five glittering motes ─────────────
-function fallingStar(g: G, pr: Projectile, now: number) {
-  const fx = fxFor(g.scene),
-    r = pr.ability.radius,
-    c = pr.color,
-    a = Math.atan2(pr.vy, pr.vx),
-    x = pr.x,
-    y = pr.y - 14,
-    tail = 70;
-  // Comet tail: wide and soft at the back, white-hot near the star.
-  for (let i = 0; i < 4; i++) {
-    const t = i / 3;
-    fx.g
-      .lineStyle(r * (2.2 - t * 1.6), t > 0.6 ? CREAM : c, 0.18 + t * 0.35)
-      .lineBetween(
-        x - Math.cos(a) * tail * (1 - t * 0.7),
-        y - Math.sin(a) * tail * (1 - t * 0.7),
-        x,
-        y,
-      );
-  }
-  fx.glow(x, y, r * 2.6, c, 0.45);
-  twinkle(fx, x, y, r * 1.4, c, 1, now / 300 + pr.id, 5);
-  fx.trail(`sf${pr.id}`, 0.04, () =>
-    glitter(fx, x - Math.cos(a) * 10, pr.y, 1, c, 0.3),
-  );
-}
-function starImpact(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  glitter(fx, x, y, 8, color);
-  shot(300, (k) => {
-    twinkle(fx, x, y - 12, 16 * (1 - k), color, 1 - k, k * 2);
-    flare(fx, x, y - 12, 50 * (1 - k * 0.5), color, 1 - k);
-  });
-}
-
-// ───────────── Eyespot Flash: the eyespots open and flash ─────────────
-/**
- * Eyespot Flash: two big eyespots open on the wings in front of Lumoth and
- * a ring of light flashes out to the ability's radius (whoever is looking at
- * Lumoth is stunned).
- */
-function eyespotFlash(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  // Start where the caster is drawn (not the server position it was cast from).
-  const origin = at?.() ?? { x: x0, y: y0 },
-    { x, y } = origin;
-  const fx = fxFor(scene),
-    reach = a.radius;
-  // The flash: a ring of light out to its reach (whoever looks is stunned).
-  glitter(fx, x, y, 18, color, 1);
-  shot(fx.reduced ? 220 : 520, (k) => {
-    const { x, y } = at?.() ?? origin;
-    const out = ease(Math.min(1, k * 1.6)),
-      fade = 1 - k;
-    fx.floor
-      .lineStyle(6, GOLD, 0.55 * fade)
-      .strokeEllipse(x, y, reach * 2 * out, reach * 2 * out * 0.82);
-    fx.floor
-      .lineStyle(2, CREAM, 0.8 * fade)
-      .strokeEllipse(x, y, reach * 1.9 * out, reach * 1.9 * out * 0.82);
-    fx.floor
-      .fillStyle(GOLD, 0.1 * fade)
-      .fillEllipse(x, y, reach * 2 * out, reach * 2 * out * 0.82);
-    if (k < 0.2) fx.glow(x, y - 22, 90, 0xffffff, 0.6 * (1 - k / 0.2));
-    // A camera-flash streak across the eyes.
-    if (k < 0.35)
-      fx.glow(x, y - 30, reach * 0.9, CREAM, 0.5 * (1 - k / 0.35), false, 0.12);
-  });
-  // Wing scales shake loose and glitter down in the flash.
-  fx.burst({
-    x,
-    y,
-    z: 36,
-    count: 16,
-    kind: "mote",
-    color: [GOLD, CREAM, color],
-    speed: [60, reach * 0.8],
-    up: [20, 90],
-    life: [0.7, 1.2],
-    size: [1, 2.2],
-    grav: 90,
-    drag: 1.8,
-  });
-  shot(fx.reduced ? 200 : 460, (k) => {
-    // The strike stays on the caster while it moves.
-    const { x, y } = at?.() ?? origin,
-      cy = y - 22;
-    const open = Math.min(1, k / 0.25),
-      fade = k > 0.55 ? 1 - (k - 0.55) / 0.45 : 1,
-      r = 20 * open;
-    for (const side of [-1, 1]) {
-      const ex = x + Math.cos(angle + side * 0.8) * 46,
-        ey = cy + Math.sin(angle + side * 0.8) * 30;
-      fx.solid.fillStyle(INK, 0.5 * fade).fillCircle(ex, ey, r * 1.25);
-      fx.solid.fillStyle(CREAM, fade).fillCircle(ex, ey, r);
-      fx.solid.fillStyle(GOLD, fade).fillCircle(ex, ey, r * 0.7);
-      fx.solid.fillStyle(INK, fade).fillCircle(ex, ey, r * 0.4);
-      fx.solid
-        .fillStyle(0xffffff, fade)
-        .fillCircle(ex - r * 0.15, ey - r * 0.18, r * 0.14);
-      fx.glow(ex, ey, r * 3, GOLD, 0.5 * fade);
-    }
-  });
-}
-function kindle(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    cy = y - 16;
-  glitter(fx, x, y, 14, color, 0.6);
-  shot(fx.reduced ? 300 : 1000, (k) => {
-    const fade = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1,
-      form = ease(Math.min(1, k * 3));
-    // Sparkles spiralling up around Lumoth.
-    for (let i = 0; i < 8; i++) {
-      const t = (k * 1.4 + i / 8) % 1,
-        aa = t * TAU * 1.5 + i,
-        px = x + Math.cos(aa) * 30,
-        py = cy + 10 - t * 60 + Math.sin(aa) * 8;
-      twinkle(
-        fx,
-        px,
-        py,
-        5 * (1 - t * 0.5),
-        i % 2 ? color : GOLD,
-        fade * (1 - t * 0.3),
-        t * 6,
-      );
-    }
-    // The halo settles above the head.
-    fx.solid
-      .lineStyle(6, INK, 0.25 * fade * form)
-      .strokeEllipse(x, cy - 44, 46 * form, 14 * form);
-    fx.g
-      .lineStyle(5, GOLD, 0.9 * fade * form)
-      .strokeEllipse(x, cy - 44, 44 * form, 13 * form);
-    fx.g
-      .lineStyle(2, CREAM, fade * form)
-      .strokeEllipse(x, cy - 44, 44 * form, 13 * form);
-    fx.glow(x, cy - 44, 36, color, 0.5 * fade * form);
-    fx.glow(x, cy, 50 * (0.8 + Math.sin(k * 20) * 0.1), color, 0.35 * fade);
-  });
 }
 
 // ───────────── Casts and hits ─────────────
@@ -760,17 +565,11 @@ function daybreak(
 
 export const lightKit: FxKit = {
   projectile: {
-    glint,
-    "wing-dust": fallingStar,
     sunseed,
     "yuzu-toss": yuzuToss,
   },
   zone: { "warm-spring": warmSpring },
   cast: {
-    glint: lightCast,
-    "wing-dust": lightCast,
-    "eyespot-flash": eyespotFlash,
-    kindle,
     sunseed: lightCast,
     "yuzu-toss": yuzuCast,
     "warm-spring": springCast,
@@ -778,8 +577,6 @@ export const lightKit: FxKit = {
     sunlink: sunlinkCast,
   },
   impact: {
-    glint: starImpact,
-    "wing-dust": starImpact,
     sunseed: sunseedImpact,
     "yuzu-toss": yuzuBurst,
   },

@@ -57,6 +57,7 @@ export { drawSiphon } from "./skill-fx-water";
 export { krakenHold } from "./ultimate-fx/kraken-grasp";
 export { holdClampFuse } from "./skill-fx/coilemur/static-clamp";
 export { holdLiveWire } from "./skill-fx/coilemur/live-wire";
+export { holdKindled } from "./skill-fx/lumoth/kindle";
 export { holdRodLine } from "./skill-fx/voltkit/rod-line";
 export {
   MOUNTAIN_RING,

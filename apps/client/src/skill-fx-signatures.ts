@@ -854,41 +854,6 @@ const focusShot: BeamFn = (scene, _a, x, y, tx, ty) => {
 
 // ───────────── Light ─────────────
 const SUN = [0xfff2a8, 0xffd76a, 0xffb347];
-const glintTrail = shed(0.05, (fx, x, y, back) =>
-  glints(fx, x, y, 1, [WHITE, 0xfff6c2], [5, 25], { angle: back, spread: 0.5 }),
-);
-const glintPop: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // A twinkle bursts into a star of tiny sparks.
-  sparks(fx, x, y, 5, [WHITE, 0xfff6c2], 0.5);
-};
-const kindle: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // A small warmth catches: embers rise round it in the heat.
-  embers(fx, x, y, 8, 30);
-  fx.glow(x, y, 40, 0xffd76a, 0.3, true);
-};
-const wingDustTrail = shed(0.05, (fx, x, y) =>
-  // Wing scales glitter and sift down slowly behind it.
-  fx.burst({
-    x,
-    y,
-    z: 18,
-    count: 1,
-    kind: "mote",
-    color: SUN,
-    speed: [5, 20],
-    up: [-10, 10],
-    life: [0.8, 1.2],
-    size: [0.8, 1.5],
-    grav: 40,
-    drag: 2.2,
-  }),
-);
-const wingDustHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  glints(fx, x, y, 6, SUN, [30, 90]);
-};
 const daybreak: CastFn = (scene, a, x, y) => {
   const fx = fxFor(scene),
     r = a.radius || 150;
@@ -1102,9 +1067,6 @@ const SIGNATURES: Record<string, Sig> = {
   "shatter-paw": { cast: shatterPaw },
   "aura-quill": { projectile: quillTrail, impact: quillHit },
   "focus-shot": { beam: focusShot },
-  glint: { projectile: glintTrail, impact: glintPop },
-  kindle: { cast: kindle },
-  "wing-dust": { projectile: wingDustTrail, impact: wingDustHit },
   daybreak: { cast: daybreak },
   sunseed: { projectile: sunseedTrail, impact: sunseedPop },
   "warm-spring": { zone: warmSpring },

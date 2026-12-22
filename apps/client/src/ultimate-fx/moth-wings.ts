@@ -51,6 +51,77 @@ const LOWER = soft(
 );
 const EYES = { upper: { x: 0.66, y: -0.38 }, lower: { x: 0.48, y: 0.42 } };
 
+/** Puts a point of the right-hand wings in the world, for either side. */
+function placed(
+  x: number,
+  y: number,
+  span: number,
+  /** How open, and to which side (negative: the left wings). */
+  open: number,
+  flat: number,
+  turn: number,
+) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return (p: Pt): Pt => {
+    const [u, v] = [open * span * p.x, span * p.y];
+    return { x: x + u * cos - v * sin, y: y + flat * (u * sin + v * cos) };
+  };
+}
+
+/** Where the big eyespots of a pair of wings are, left and right. */
+export const wingEyes = (x: number, y: number, span: number, open: number) =>
+  [-1, 1].map((side) => placed(x, y, span, side * open, 1, 0)(EYES.upper));
+
+/** Points on the wings' edges that their veins run out to. */
+const VEINS = [UPPER, LOWER].flatMap((shape) =>
+  [0.2, 0.34, 0.48, 0.62].map((k) => shape[Math.floor(shape.length * k)]),
+);
+/**
+ * The veins alone, alight, on a breath of wing: for wings made of light that
+ * burn down. `lit` 1 is out to the edge, 0 is dark; an ember sits where each
+ * one is burning.
+ */
+export function wingVeins(
+  g: G,
+  x: number,
+  y: number,
+  span: number,
+  open: number,
+  look: WingLook,
+  lit: number,
+  alpha: number,
+) {
+  if (alpha <= 0 || open <= 0) return;
+  for (const side of [-1, 1]) {
+    const put = placed(x, y, span, side * open, 1, 0),
+      root = put({ x: 0.06, y: 0 });
+    for (const shape of [LOWER, UPPER]) {
+      const edge = shape.map(put);
+      g.fillStyle(look.wing, 0.34 * alpha).fillPoints(edge, true);
+      g.lineStyle(3, look.ink, 0.5 * alpha).strokePoints(edge, true);
+      g.lineStyle(1.5, look.wing, 0.9 * alpha).strokePoints(edge, true);
+    }
+    const run = (k: number, wide: number, color: number, strength: number) => {
+      g.lineStyle(wide, color, strength * alpha);
+      for (const v of VEINS) {
+        const tip = put({ x: v.x * k, y: v.y * k });
+        g.lineBetween(root.x, root.y, tip.x, tip.y);
+      }
+    };
+    run(0.94, 1.4, look.ink, 0.45);
+    if (lit <= 0) continue;
+    // The last of it is still past the body that stands before them.
+    const far = 0.46 + 0.48 * lit;
+    run(far, 4, look.gold, 0.85);
+    run(far, 1.6, look.light, 1);
+    for (const v of VEINS) {
+      const tip = put({ x: v.x * far, y: v.y * far });
+      g.fillStyle(look.gold, alpha).fillCircle(tip.x, tip.y, 3);
+      g.fillStyle(look.light, alpha).fillCircle(tip.x, tip.y, 1.6);
+    }
+  }
+}
+
 export interface WingLook {
   ink: number;
   /** The wing's own colour; its rim and root are mixed from it. */
@@ -61,7 +132,8 @@ export interface WingLook {
 
 /**
  * The pair round (x, y), `span` from body to tip. `open`: 0 shut to 1 flat;
- * `flat`: how much the ground's view squashes them (1 in the air).
+ * `flat`: how much the ground's view squashes them (1 in the air); `turn`:
+ * the way the moth heads, 0 up the screen.
  */
 export function mothWings(
   g: G,
@@ -72,15 +144,14 @@ export function mothWings(
   look: WingLook,
   alpha: number,
   flat = 1,
+  turn = 0,
 ) {
   if (alpha <= 0 || open <= 0) return;
   const deep = mixColour(look.wing, look.ink, 0.35),
     pale = mixColour(look.wing, look.light, 0.6);
   for (const side of [-1, 1]) {
-    const put = (p: Pt, k = 1, from: Pt = { x: 0, y: 0 }): Pt => ({
-      x: x + side * open * span * (from.x + (p.x - from.x) * k),
-      y: y + span * flat * (from.y + (p.y - from.y) * k),
-    });
+    const place = placed(x, y, span, side * open, flat, turn),
+      put = (p: Pt, k = 1) => place({ x: p.x * k, y: p.y * k });
     for (const [shape, eye] of [
       [LOWER, EYES.lower],
       [UPPER, EYES.upper],
