@@ -1,38 +1,57 @@
-The seconds each of the eight moved in the two clips, measured from the page's own parts, second 0 to 39.
+The seconds each of the eight moved in the clips, measured from the page's own parts, second 0 to the end (05 and 06: 40 s, 07: 30 s).
 # moved clearly (6 px or more)   + moved (2 px or more)   . less than that (a blink or a breath can hide here)
+The times under each row are when it began something. "answers a tap" is a tap played for the clip.
 
-ALONE (05): walks: Snoozaku 2.8-20.4, Cragmuff 11.0-26.0 (after three taps at 4, 6 and 8), Prismell 22.6-38.0, Tidelotl's bubble from 28.2
-Cragmuff  ..++#.#.#.+###############++.#.....##...  longest still 5s at 30
-          3.0 shakes, 4.2 answers a tap, 6.2 answers a tap, 8.2 answers a tap, 29.0 butts, 35.8 snorts
-Tidelotl  .+#+...#++...##...##+..++#+#############  longest still 3s at 4
-          1.8 rocks, 7.4 orders, 13.0 dips, 18.6 rocks, 25.8 orders
-Inkpurr   #.....#+.....++...+###+..+#+....++.....#  longest still 5s at 1
-          0.2 shivers, 5.8 looks, 13.4 swells, 19.0 shivers, 25.0 looks, 32.2 swells, 39.4 shivers
-Snoozaku  ###+#######+#########++#+.##++##+###.##+  longest still 1s at 25
-          1.4 wakes, 20.6 nods, 33.4 snuggles
-Prismell  ...##.+....#.#..+#+...++#######+#####+#+  longest still 4s at 7
-          3.8 feels, 11.0 poses, 16.2 glistens, 38.0 nods
-Lumiwick  #########+##++++####+#+##+#+####++#++##+  longest still 0s
-          5.4 showsOff, 10.2 showsOff, 17.0 beams, 23.4 puffs, 29.4 loops, 37.4 beams
-Fizz      ###+####################################  longest still 0s
-          1.4 twirls, 5.8 bounces, 8.2 calls, 14.6 giggles, 20.2 twirls, 21.8 calls, 27.8 bounces, 32.6 giggles, 37.4 zips
-Crackle   #++++#.#+#++++#++###+.###+##++###+#+++++  longest still 1s at 6
-          5.4 sighs, 9.8 refuses, 17.4 stretches, 23.4 refuses, 30.6 sighs, 37.0 stretches
+ALONE (05): walks: Snoozaku from 3.0, home and lying down at 22.0; Cragmuff 10.7-26.0; Inkpurr down the wall at 27.2, a cat from 28.7; Tidelotl's bubble from 26.8
+Cragmuff  ..#+#.#.#.#################.##....+#...#  longest still 4s at 30
+          2.8 shakes, 4.2 answers a tap, 6.2 answers a tap, 8.2 answers a tap, 28.7 snorts, 34.5 butts, 39.7 shakes
+Tidelotl  .+##.++##++..##....+##+.+.##############  longest still 4s at 15
+          1.7 rocks, 7.2 orders, 13.0 dips, 20.5 rocks
+Inkpurr   #....+#+....+.....#+..#######..##+...+##  longest still 5s at 13
+          0.0 shivers, 5.5 looks, 11.8 swells, 18.5 shivers, 31.8 melts, 38.8 swishes
+Snoozaku  +######################+##++##++#####+++  longest still 0s
+          1.2 wakes, 22.3 nods, 33.8 snuggles
+Prismell  .+.+.+....##..++++....#.#+..##+.+.+#+...  longest still 4s at 6
+          3.5 poses, 10.7 feels, 15.7 glistens, 22.0 poses, 28.3 feels, 34.2 glistens
+Lumiwick  ###+#####+####+####+#+#++####+####+##++#  longest still 0s
+          5.3 showsOff, 11.0 showsOff, 16.5 beams, 22.3 dozes, 30.7 drifts, 35.3 beams
+Fizz      ########################################  longest still 0s
+          1.2 twirls, 5.5 bounces, 8.2 calls, 14.2 zips, 18.8 bounces, 20.5 calls, 26.7 giggles, 33.3 bounces, 37.7 twirls
+Crackle   #++++#+#+#+++++++##+.#+.+#+++#+++#######  longest still 1s at 20
+          5.2 sighs, 9.5 refuses, 16.8 stretches, 22.0 nods, 28.3 checks
 
-PARTY OF FOUR (06): walks: Prismell 2.0-32.4, Snoozaku 5.2-27.6, Cragmuff 28.0-35.6 (after three taps at 20, 22 and 24), Tidelotl's bubble from 36.0
-Cragmuff  .+#.....+#..+.##....#.#.#.+.#######+#+..  longest still 5s at 3
-          2.0 stamps, 8.8 butts, 14.4 snorts, 20.2 shakes, 20.2 answers a tap, 22.2 answers a tap, 24.2 answers a tap, 35.8 butts
-Tidelotl  .+.##.....+++..+#++..##..++#+...+##.####  longest still 5s at 5
-          3.2 dips, 10.4 orders, 15.6 rocks, 21.2 dips, 27.2 orders, 32.8 rocks
-Inkpurr   ..+....+...+#+....+.....+.....+#+#+....+  longest still 5s at 19
-          2.0 swells, 7.2 shivers, 11.6 looks, 18.0 swells, 24.4 shivers, 30.0 looks, 34.2 shivers, 38.8 swells
-Snoozaku  +++##+##########+##########++++#++#+.+#+  longest still 1s at 36
-          0.8 snuggles, 3.6 wakes, 29.6 nods
-Prismell  ..++###########++#+############+...+++.+  longest still 3s at 32
-          35.2 glistens
-Lumiwick  ##+++#+###+++++###+#+#+####+#+##+++++#++  longest still 0s
-          0.8 loops, 1.2 answers a tap, 7.2 showsOff, 12.8 dozes, 17.8 beams, 23.6 loops, 30.0 showsOff, 36.8 dozes
-Fizz      ###################+####################  longest still 0s
-          2.4 bounces, 5.0 calls, 11.2 giggles, 16.0 bounces, 21.6 twirls, 23.2 calls, 28.4 bounces, 32.8 giggles, 38.0 zips
-Crackle   #+#+++++++++++++..+++#++++#+.+#+++######  longest still 2s at 16
-          6.4 nods, 12.8 grumbles, 19.2 stretches, 24.8 refuses, 32.0 checks
+PARTY OF FOUR (06): walks: Tidelotl's bubble 5.0-21.7; Inkpurr behind the curtain 13.7, out on the wall 16.0, floor 17.2, up the wall 19.3; Prismell from 24.5; Cragmuff from 32.7 (to the end)
+Cragmuff  ..+#....++.....+#...+++##.+.++++########  longest still 5s at 10
+          2.8 stamps, 8.7 shakes, 15.8 butts, 22.8 snorts, 24.2 answers a tap, 29.8 shakes
+Tidelotl  +#+.##################.++++..++##..##+..  longest still 2s at 27
+          0.5 rocks, 23.7 orders, 30.7 dips, 35.3 rocks
+Inkpurr   ...#+....##++#..########+.....+......+#+  longest still 6s at 31
+          2.8 tilts, 9.2 leansOut, 24.2 shivers, 29.8 swells, 37.0 looks
+Snoozaku  #+++#++#+.+#++#+.##+.+#++#+++#++#+.+#+++  longest still 1s at 9
+          1.7 nods, 3.2 answers a tap, 17.3 snuggles, 27.2 nods, 37.7 snuggles
+Prismell  ..#.#+.##+..+++....#.#...+########..+###  longest still 4s at 15
+          2.0 poses, 8.0 feels, 11.8 glistens, 19.3 poses, 34.2 answers a tap
+Lumiwick  +++############+++###++###+#+++++##+++##  longest still 0s
+          3.2 drifts, 13.3 beams, 18.8 showsOff, 23.7 loops, 27.5 beams, 33.3 puffs, 38.2 loops
+Fizz      ###+#######+#######+###############+####  longest still 0s
+          0.8 zips, 6.0 twirls, 8.2 calls, 13.8 giggles, 20.0 zips, 30.5 giggles, 32.7 twirls, 37.7 bounces
+Crackle   +++++++++++++.#+#+.#+++++.+##+##++++.+++  longest still 1s at 13
+          0.2 checks, 6.3 grumbles, 9.5 nods, 14.2 sighs, 20.8 checks, 26.7 stretches, 33.8 nods, 39.7 sighs
+
+EXTRA (07): Inkpurr down the wall 2.2, a cat 4.5-21.7, up the wall 24.0, behind the curtain 25.2, peeks 27.5; Cragmuff walks 7.0-12.7
+Cragmuff  ....########+..##....+#++.+++.  longest still 4s at 0
+          4.2 snorts, 15.5 stamps, 21.7 butts, 26.8 shakes
+Tidelotl  .....#+#.+...##.++.##+..++#.##  longest still 5s at 0
+          5.7 orders, 13.2 rocks, 19.3 dips, 24.8 orders, 28.0 orders
+Inkpurr   #####+.##....##....######..##+  longest still 4s at 9
+          7.2 melts, 13.2 pounces, 19.3 swishes, 28.2 tilts
+Snoozaku  ##.##++##.##++##+###.##++##+##  longest still 1s at 2
+          6.0 nods, 15.0 nods, 25.3 snuggles, 29.2 wakes
+Prismell  ..#.###+...##+#...++...+##..#+  longest still 3s at 8
+          2.2 poses, 6.0 nods, 12.0 feels, 15.0 shines, 23.3 glistens, 28.0 nods
+Lumiwick  #+########+++++##+#######+#+#+  longest still 0s
+          8.5 beams, 15.0 beams, 21.7 beams, 28.0 dozes
+Fizz      ####+#########################  longest still 0s
+          1.3 zips, 4.8 twirls, 13.8 giggles, 17.8 bounces, 28.0 teases
+Crackle   ####++#+#+++++++#+++#++++++++#  longest still 0s
+          2.3 checks, 6.3 nods, 10.8 stretches, 16.7 grumbles, 22.8 checks, 29.2 snaps
