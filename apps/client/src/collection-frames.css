@@ -1,0 +1,727 @@
+/* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
+   Steamworks, Borealis; the reward frames for owning every Void Knight,
+   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; the
+   Founder pack's; and Story mode's Stonewool frame).
+   Artwork is drawn as scalable SVG so the same frame reads clearly from a
+   small identity portrait up to the large fitting-room review. ::before is
+   the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
+   ::after the frame's own ornament. Generated from scripts/frame-art.mjs. */
+.raid-cosmetic-preview:is(
+  [data-cosmetic="candy-frame"],
+  [data-cosmetic="garden-frame"],
+  [data-cosmetic="festival-frame"],
+  [data-cosmetic="winter-frame"],
+  [data-cosmetic="void-frame"],
+  [data-cosmetic="cyber-frame"],
+  [data-cosmetic="arcade-frame"],
+  [data-cosmetic="seaside-frame"],
+  [data-cosmetic="steamworks-frame"],
+  [data-cosmetic="borealis-frame"],
+  [data-cosmetic="laurel-frame"],
+  [data-cosmetic="crown-frame"],
+  [data-cosmetic="weekend-cup-frame"],
+  [data-cosmetic="founder-frame"],
+  [data-cosmetic="stonewool-frame"]
+) {
+  box-shadow: none;
+}
+.raid-cosmetic-preview:is(
+    [data-cosmetic="candy-frame"],
+    [data-cosmetic="garden-frame"],
+    [data-cosmetic="festival-frame"],
+    [data-cosmetic="winter-frame"],
+    [data-cosmetic="void-frame"],
+    [data-cosmetic="cyber-frame"],
+    [data-cosmetic="arcade-frame"],
+    [data-cosmetic="seaside-frame"],
+    [data-cosmetic="steamworks-frame"],
+    [data-cosmetic="borealis-frame"],
+    [data-cosmetic="laurel-frame"],
+    [data-cosmetic="crown-frame"],
+    [data-cosmetic="weekend-cup-frame"],
+    [data-cosmetic="founder-frame"],
+    [data-cosmetic="stonewool-frame"]
+  )::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.raid-cosmetic-preview:is(
+    [data-cosmetic="candy-frame"],
+    [data-cosmetic="garden-frame"],
+    [data-cosmetic="festival-frame"],
+    [data-cosmetic="winter-frame"],
+    [data-cosmetic="void-frame"],
+    [data-cosmetic="cyber-frame"],
+    [data-cosmetic="arcade-frame"],
+    [data-cosmetic="seaside-frame"],
+    [data-cosmetic="steamworks-frame"],
+    [data-cosmetic="borealis-frame"],
+    [data-cosmetic="laurel-frame"],
+    [data-cosmetic="crown-frame"],
+    [data-cosmetic="weekend-cup-frame"],
+    [data-cosmetic="founder-frame"],
+    [data-cosmetic="stonewool-frame"]
+  )::after {
+  content: "";
+  position: absolute;
+  inset: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #0008);
+  pointer-events: none;
+}
+
+/* Candy: a chocolate-chip cookie with dripping icing, sprinkles and a bonbon. */
+.raid-cosmetic-preview[data-cosmetic="candy-frame"]::before {
+  background-image: url("./frames/collection-cookie.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="candy-frame"]::after {
+  top: -9%;
+  right: -16%;
+  width: 36%;
+  height: 20%;
+  transform: rotate(32deg);
+  background-image: url("./frames/collection-bonbon.svg");
+}
+
+/* Garden: two vines twisting round, leaves, blossoms and a large bloom. */
+.raid-cosmetic-preview[data-cosmetic="garden-frame"]::before {
+  background-image: url("./frames/collection-vine.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="garden-frame"]::after {
+  top: -14%;
+  left: -14%;
+  width: 34%;
+  height: 34%;
+  transform: none;
+  background-image: url("./frames/collection-blossom.svg");
+}
+
+/* Festival: red lacquer, gold lattice and coins, a hanging knot and tassel. */
+.raid-cosmetic-preview[data-cosmetic="festival-frame"]::before {
+  background-image: url("./frames/collection-tassel.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="festival-frame"]::after {
+  left: 50%;
+  bottom: -37%;
+  width: 14%;
+  height: 28%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-knot.svg");
+}
+
+/* Winter: faceted ice, a snow cap, icicles all round the lower edge and a
+   snowflake crest — cold and spiky where Festival is warm and round. */
+.raid-cosmetic-preview[data-cosmetic="winter-frame"]::before {
+  background-image: url("./frames/collection-icicle.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="winter-frame"]::after {
+  top: -20%;
+  left: 50%;
+  width: 26%;
+  height: 26%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-snowflake.svg");
+}
+
+/* Both premium sets are Epic. Their rarity edge and halo take each set's
+   colours so the two frames never share the same purple trim. */
+.raid-cosmetic-preview[data-cosmetic="festival-frame"] {
+  --frame-glow: #ff5a3aaa;
+}
+.raid-cosmetic-preview[data-cosmetic="festival-frame"][data-tier="epic"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    var(--ui-accent),
+    #ff5a3a,
+    #fff1b8,
+    #c4161c,
+    var(--ui-accent)
+  );
+}
+.raid-cosmetic-preview[data-cosmetic="winter-frame"] {
+  --frame-glow: #7fd0ffbb;
+}
+.raid-cosmetic-preview[data-cosmetic="winter-frame"][data-tier="epic"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #ffffff,
+    #7fd0ff,
+    #e6f6ff,
+    #3d9be0,
+    #ffffff
+  );
+}
+
+/* Void Knight (reward for all sixteen Void Knights): black steel with
+   outward blades and violet runes, a crown of blades over crossed swords. */
+.raid-cosmetic-preview[data-cosmetic="void-frame"]::before {
+  background-image: url("./frames/collection-void-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="void-frame"]::after {
+  top: -33%;
+  left: 50%;
+  width: 40%;
+  height: 40%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-void-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="void-frame"] {
+  --frame-glow: #b48cffaa;
+}
+/* Mythic, but its halo stays in the knight's violet, not the rainbow. */
+.raid-cosmetic-preview[data-cosmetic="void-frame"][data-tier="mythic"]
+  > .tier-glow {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #b48cffcc,
+    #5a3a9acc,
+    #efe6ffcc,
+    #5a3a9acc,
+    #b48cffcc
+  );
+}
+.raid-cosmetic-preview[data-cosmetic="void-frame"][data-tier="mythic"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #b48cff,
+    #1f2230,
+    #efe6ff,
+    #5a3a9a,
+    #b48cff
+  );
+}
+
+/* Cyber Mecha (reward for all sixteen Cyber Mechas): segmented chrome,
+   neon circuits, status lights and HUD brackets, a V-fin on top. */
+.raid-cosmetic-preview[data-cosmetic="cyber-frame"]::before {
+  background-image: url("./frames/collection-mecha-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="cyber-frame"]::after {
+  top: -25%;
+  left: 50%;
+  width: 40%;
+  height: 30%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-mecha-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="cyber-frame"] {
+  --frame-glow: #3ff0ffaa;
+}
+.raid-cosmetic-preview[data-cosmetic="cyber-frame"][data-tier="epic"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #3ff0ff,
+    #dfe6f0,
+    #ff4fd8,
+    #8693a8,
+    #3ff0ff
+  );
+}
+
+/* Arcade (reward for all eight Arcade skins): neon tubes in magenta and
+   cyan round a synthwave grid, pixel sparkles and a joystick on top. */
+.raid-cosmetic-preview[data-cosmetic="arcade-frame"]::before {
+  background-image: url("./frames/collection-neon-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="arcade-frame"]::after {
+  top: -27%;
+  left: 50%;
+  width: 34%;
+  height: 34%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-joystick.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="arcade-frame"] {
+  --frame-glow: #ff4fd8aa;
+}
+.raid-cosmetic-preview[data-cosmetic="arcade-frame"][data-tier="epic"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #ff4fd8,
+    #2ff3ff,
+    var(--ui-accent),
+    #7a2bd6,
+    #ff4fd8
+  );
+}
+
+/* Weekend Cup (1st place's prize, never sold; docs/weekend-cup.md): flat
+   two-tone gold laurels with an ink outline climb from a red ribbon to the
+   Cup on top, stars either side. */
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]::before {
+  background-image: url("./frames/collection-cup-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]::after {
+  top: -31%;
+  left: 50%;
+  width: 36%;
+  height: 32%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-cup-trophy.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"] {
+  --frame-glow: var(--ui-accent) aa;
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"][data-tier="legendary"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    var(--ui-accent),
+    #fff4c0,
+    #ff2e4d,
+    #d99a1e,
+    var(--ui-accent)
+  );
+}
+
+/* Founder (the Founder pack's, never sold for coins; docs/founder/):
+   midnight indigo and platinum, a keystone gem holding a heart on top.
+   Still: no effect (owner, 15 Dec). Its rarity edge and halo take the
+   Founder colours (--founder, poster tokens.css), never the gold of what to
+   press. */
+.raid-cosmetic-preview[data-cosmetic="founder-frame"]::before {
+  background-image: url("./frames/collection-founder-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"]::after {
+  top: -30%;
+  left: 50%;
+  width: 44%;
+  height: 31%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-founder-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"] {
+  --frame-glow: color-mix(in srgb, var(--founder, #8c9bff) 67%, transparent);
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"][data-tier="legendary"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    var(--founder, #8c9bff),
+    #eef2fb,
+    var(--founder-deep, #2b3480),
+    #eef2fb,
+    var(--founder, #8c9bff)
+  );
+}
+
+/* Stonewool (Story mode, chapter 1's 12-star chest, never sold;
+   docs/story-rewards.md): fitted stones in Cragmuff's colour, rolls of
+   wool over them and amber crystals set in the band; a woolly boulder
+   holding amber on top. Still, like every frame. Epic: its rarity edge is
+   the tier's own. */
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::before {
+  background-image: url("./frames/collection-stonewool-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-stonewool-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"] {
+  --frame-glow: #ffb43aaa;
+}
+
+/* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----
+   Their frames, and the small pictures of their other pieces, live here
+   rather than in style.css. */
+
+/* Seaside: a twisted rope set with scallop shells and pearls, a starfish. */
+.raid-cosmetic-preview[data-cosmetic="seaside-frame"]::before {
+  background-image: url("./frames/collection-shell-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="seaside-frame"]::after {
+  right: -13%;
+  bottom: -11%;
+  width: 34%;
+  height: 34%;
+  transform: rotate(16deg);
+  background-image: url("./frames/collection-starfish.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="seaside-frame"] {
+  --frame-glow: #ff9a76aa;
+}
+
+/* Steamworks: a riveted brass cog with a copper gear, a wind-up key on top. */
+.raid-cosmetic-preview[data-cosmetic="steamworks-frame"]::before {
+  background-image: url("./frames/collection-cog-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-frame"]::after {
+  top: -33%;
+  left: 50%;
+  width: 34%;
+  height: 30%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-wind-key.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-frame"] {
+  --frame-glow: #e0a23aaa;
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-frame"][data-tier="epic"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #e0a23a,
+    #fff1c4,
+    #c8683a,
+    #8a5a1c,
+    #e0a23a
+  );
+}
+
+/* Borealis: a night sky ringed by curtains of northern light, the pole
+   star on top. Mythical, but its halo stays in the lights' green and violet. */
+.raid-cosmetic-preview[data-cosmetic="borealis-frame"]::before {
+  background-image: url("./frames/collection-polar-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 40%;
+  height: 40%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-polar-star.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-frame"] {
+  --frame-glow: #4dffb8aa;
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-frame"][data-tier="mythic"]
+  > .tier-glow {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #4dffb8cc,
+    #8ff0ffcc,
+    #b48cffcc,
+    #14305acc,
+    #4dffb8cc
+  );
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-frame"][data-tier="mythic"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #4dffb8,
+    #14305a,
+    #eafff6,
+    #b48cff,
+    #4dffb8
+  );
+}
+
+/* Small avatars that show no frame art: a ring in the set's colours. */
+:is(.raid-party-avatar, .raid-score-avatar, .player-avatar):is(
+  [data-raid-cosmetic~="seaside-frame"],
+  [data-raid-cosmetic~="steamworks-frame"],
+  [data-raid-cosmetic~="borealis-frame"]
+) {
+  position: relative;
+  border-radius: 50%;
+}
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="seaside-frame"] {
+  box-shadow:
+    0 0 0 3px #e9c98f,
+    0 0 0 5px #ff9a76;
+}
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="steamworks-frame"] {
+  box-shadow:
+    0 0 0 3px #d9982f,
+    0 0 0 5px #5a3a12;
+}
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="borealis-frame"] {
+  box-shadow:
+    0 0 0 3px #14305a,
+    0 0 0 4px #4dffb8,
+    0 0 10px 3px #b48cff66;
+}
+
+/* Colours restyle the portrait (in play, the rig recolours the textures). */
+.raid-cosmetic-preview[data-cosmetic="seaside-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="seaside-colours"]
+  > svg {
+  filter: sepia(0.75) hue-rotate(-22deg) saturate(1.9) brightness(1.06);
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="steamworks-colours"]
+  > svg {
+  filter: sepia(0.95) saturate(1.7) brightness(0.92);
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="borealis-colours"]
+  > svg {
+  filter: grayscale(0.3) sepia(0.6) hue-rotate(105deg) saturate(2)
+    brightness(0.9);
+}
+
+/* Auras: a ring under the portrait in the set's style. */
+.raid-cosmetic-preview[data-cosmetic="seaside-aura"] {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 5px #7fe0d888;
+  background: radial-gradient(circle, #14213a 56%, #ff9a7655);
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-aura"] {
+  box-shadow:
+    0 0 0 2px #e0a23a,
+    0 0 0 4px #5a3a12,
+    0 0 0 5px #ffe6a6;
+  background: radial-gradient(circle, #14213a 56%, #e0a23a44);
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-aura"] {
+  box-shadow:
+    0 0 0 2px #4dffb8,
+    0 0 12px 4px #b48cff88;
+  background: radial-gradient(circle, #14213a 50%, #4dffb844, #b48cff55);
+}
+
+/* Entrances and victories: a hint of the moment behind the preview. */
+.raid-cosmetic-preview[data-cosmetic="seaside-entrance"] {
+  background: linear-gradient(#14213a 58%, #f2c98a 58% 82%, #7fe0d8 82%);
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-entrance"] {
+  background:
+    radial-gradient(circle at 50% 30%, #f4f1e6aa 0 22%, transparent 40%),
+    linear-gradient(#14213a 78%, #e0a23a 78%);
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-entrance"] {
+  background: linear-gradient(
+    90deg,
+    #14213a 20%,
+    #4dffb888 38%,
+    #8ff0ffaa 50%,
+    #b48cff88 62%,
+    #14213a 80%
+  );
+}
+.raid-cosmetic-preview[data-cosmetic="seaside-victory"] {
+  background:
+    linear-gradient(transparent 68%, #2f9ec4 68% 80%, #8fe6e8 80%),
+    radial-gradient(circle at 50% 68%, #ffe08a 0 26%, #ff8a4c 40%, #14213a 62%);
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-victory"] {
+  background: radial-gradient(
+    circle,
+    #4a2f14 0 6%,
+    #fff6dc 7% 44%,
+    #e0a23a 45% 54%,
+    #14213a 56%
+  );
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-victory"] {
+  background:
+    linear-gradient(#4dffb866, transparent 46%),
+    linear-gradient(transparent 14%, #b48cff66 34%, transparent 62%), #0a1430;
+}
+
+/* ---- Singles: pieces sold on their own, outside any set ---- */
+
+/* Laurel: a gold laurel wreath, open at the top, tied with a red ribbon. */
+.raid-cosmetic-preview[data-cosmetic="laurel-frame"]::before {
+  background-image: url("./frames/collection-laurel-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="laurel-frame"]::after {
+  bottom: -27%;
+  left: 50%;
+  width: 34%;
+  height: 30%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-ribbon-bow.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="laurel-frame"] {
+  --frame-glow: #e2b23aaa;
+}
+
+/* Crown: a jewelled gold band under a three-pointed crown. */
+.raid-cosmetic-preview[data-cosmetic="crown-frame"]::before {
+  background-image: url("./frames/collection-crown-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="crown-frame"]::after {
+  top: -34%;
+  left: 50%;
+  width: 42%;
+  height: 32%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-crown.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="crown-frame"] {
+  --frame-glow: #e8b33aaa;
+}
+
+/* Small avatars: a ring in the frame's colours. */
+:is(.raid-party-avatar, .raid-score-avatar, .player-avatar):is(
+  [data-raid-cosmetic~="laurel-frame"],
+  [data-raid-cosmetic~="crown-frame"]
+) {
+  position: relative;
+  border-radius: 50%;
+}
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="laurel-frame"] {
+  box-shadow:
+    0 0 0 3px #e2b23a,
+    0 0 0 4px #6a4a10;
+}
+:is(
+  .raid-party-avatar,
+  .raid-score-avatar,
+  .player-avatar
+)[data-raid-cosmetic~="crown-frame"] {
+  box-shadow:
+    0 0 0 3px #e8b33a,
+    0 0 0 5px #5a3c0c,
+    0 0 0 6px #e0303a;
+}
+
+/* Auras, entrances and victories: a hint of the piece behind the preview. */
+.raid-cosmetic-preview[data-cosmetic="firefly-aura"] {
+  box-shadow:
+    0 0 0 2px #d8ff7a,
+    0 0 10px 3px #fff3a066;
+  background:
+    radial-gradient(circle at 24% 70%, #fff3a0 0 3%, transparent 6%),
+    radial-gradient(circle at 76% 34%, #fff3a0 0 3%, transparent 6%),
+    radial-gradient(circle at 64% 80%, #d8ff7a 0 2.4%, transparent 5%),
+    radial-gradient(circle, #14213a 56%, #3a4a1a);
+}
+.raid-cosmetic-preview[data-cosmetic="crystal-aura"] {
+  box-shadow:
+    0 0 0 2px #b48cff,
+    0 0 0 4px #e6dcff88,
+    0 0 0 5px #8ff0ff;
+  background: radial-gradient(circle, #14213a 56%, #b48cff55, #8ff0ff44);
+}
+.raid-cosmetic-preview[data-cosmetic="bubble-entrance"] {
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      transparent 0 38%,
+      #cff6ffcc 40% 42%,
+      #ffc8f055 44%,
+      transparent 47%
+    ),
+    radial-gradient(circle at 34% 30%, #ffffffaa 0 4%, transparent 6%), #14213a;
+}
+.raid-cosmetic-preview[data-cosmetic="portal-entrance"] {
+  background:
+    radial-gradient(
+      ellipse 60% 18% at 50% 82%,
+      #4de8d8 0 30%,
+      #9a5cff 50%,
+      transparent 72%
+    ),
+    linear-gradient(transparent 30%, #9a5cff44 80%), #14213a;
+}
+.raid-cosmetic-preview[data-cosmetic="trophy-victory"] {
+  background:
+    radial-gradient(circle at 50% 40%, #ffe08a88 0 26%, transparent 46%),
+    linear-gradient(#14213a 72%, #6a4a2a 72%);
+}
+.raid-cosmetic-preview[data-cosmetic="meteor-victory"] {
+  background:
+    linear-gradient(225deg, transparent 22%, #ffd36bcc 24%, transparent 30%),
+    linear-gradient(225deg, transparent 46%, #9fd8ffaa 47.5%, transparent 52%),
+    radial-gradient(circle at 50% 30%, #3a2a6a, #0e1230 70%);
+}
+.raid-cosmetic-preview[data-cosmetic="music-aura"] {
+  box-shadow:
+    0 0 0 2px #ff6fa8,
+    0 0 0 4px #6fd6ff88;
+  background:
+    radial-gradient(circle at 26% 30%, #ff6fa8 0 3.4%, transparent 5%),
+    radial-gradient(circle at 74% 26%, #6fd6ff 0 3.4%, transparent 5%),
+    radial-gradient(circle at 70% 76%, var(--ui-accent) 0 3%, transparent 4.6%),
+    radial-gradient(circle, #14213a 56%, #3a2a5a);
+}
+.raid-cosmetic-preview[data-cosmetic="rune-aura"] {
+  box-shadow:
+    0 0 0 2px #ffd36b,
+    0 0 0 4px #6a3aff66,
+    0 0 0 5px #ffd36b;
+  background: radial-gradient(circle, #14213a 54%, #6a3aff55 70%, #ffd36b33);
+}
+.raid-cosmetic-preview[data-cosmetic="smoke-entrance"] {
+  background:
+    radial-gradient(circle at 22% 78%, #b7bfcc88 0 12%, transparent 20%),
+    radial-gradient(circle at 78% 78%, #8a93a688 0 12%, transparent 20%),
+    radial-gradient(circle at 30% 26%, #9be07a 0 2.6%, transparent 4%), #14213a;
+}
+.raid-cosmetic-preview[data-cosmetic="rainbow-entrance"] {
+  background:
+    radial-gradient(
+      circle at 50% 96%,
+      transparent 0 40%,
+      #a77bff99 41% 44%,
+      #4fb6ff99 44% 47%,
+      #5fdc7a99 47% 50%,
+      #ffe06699 50% 53%,
+      #ff9f4399 53% 56%,
+      #ff4f5a99 56% 59%,
+      transparent 60%
+    ),
+    #14213a;
+}
+.raid-cosmetic-preview[data-cosmetic="balloon-victory"] {
+  background:
+    radial-gradient(ellipse 9% 11% at 22% 30%, #ff4f6a 0 90%, transparent 100%),
+    radial-gradient(ellipse 9% 11% at 78% 24%, #4fb6ff 0 90%, transparent 100%),
+    radial-gradient(
+      ellipse 8% 10% at 66% 62%,
+      var(--ui-accent) 0 90%,
+      transparent 100%
+    ),
+    #14213a;
+}
+.raid-cosmetic-preview[data-cosmetic="disco-victory"] {
+  background:
+    linear-gradient(200deg, transparent 30%, #ff4fd844 34%, transparent 46%),
+    linear-gradient(160deg, transparent 30%, #4fb6ff44 34%, transparent 46%),
+    radial-gradient(
+      circle at 50% 18%,
+      #e6ebf7 0 9%,
+      #9aa3b8 10%,
+      transparent 12%
+    ),
+    #14213a;
+}

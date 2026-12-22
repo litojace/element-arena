@@ -1,0 +1,60 @@
+/* The first match's coach (battle-coach.ts): one line just above the skill
+   buttons it talks about (fighters start near the top, under their names);
+   on a phone under the scoreboard, clear of the thumbs. It never takes a
+   tap. */
+.battle-coach {
+  pointer-events: none;
+  z-index: 40;
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  padding: 7px 14px 7px 8px;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 700;
+  white-space: nowrap;
+  animation: coach-in 260ms ease-out;
+}
+.battle-coach kbd {
+  flex: none;
+  padding: 3px 8px;
+  font: 800 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-display);
+  letter-spacing: 0.06em;
+}
+.battle-coach > span:not(.coach-dots) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.coach-dots {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.coach-dots i {
+  width: 12px;
+  height: 4px;
+  background: #ffffff33;
+}
+.coach-dots i.is-done {
+  background: #43d971;
+}
+.battle-active.touch-mode .battle-coach {
+  position: fixed;
+  top: calc(var(--safe-top) + 64px);
+  bottom: auto;
+  z-index: 79;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+@keyframes coach-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+:where(:root[data-motion="reduced"]) .battle-coach {
+  animation: none;
+}

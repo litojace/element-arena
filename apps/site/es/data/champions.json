@@ -1,0 +1,1435 @@
+[
+ {
+  "id": "voltkit",
+  "name": "Voltkit",
+  "element": "Eléctrico",
+  "elementId": "electric",
+  "role": "Velocista a distancia",
+  "description": "Un petauro bebé que guarda estática en sus antenas. Planea sobre los problemas y es letal a distancia.",
+  "color": "#ffd65b",
+  "health": 135,
+  "speed": 270,
+  "reach": 680,
+  "basic": {
+   "name": "Dardo Chispa",
+   "icon": "spark-dart",
+   "description": "Un rayo eléctrico rápido.",
+   "kind": "projectile",
+   "damage": 6,
+   "interval": 0.27
+  },
+  "skills": [
+   {
+    "name": "Lanza Estática",
+    "icon": "static-lance",
+    "description": "Un rayo veloz hacia donde apuntas. Paraliza un ratito.",
+    "kind": "projectile",
+    "damage": 20,
+    "cooldown": 8,
+    "status": "paralysis"
+   },
+   {
+    "name": "Pararrayos",
+    "icon": "lightning-rod",
+    "description": "Clava una vara donde apuntas por 3 segundos: los enemigos que crucen la línea entre tú y la vara reciben daño y quedan paralizados. Las paredes cortan la línea.",
+    "kind": "zone",
+    "damage": 10,
+    "cooldown": 10,
+    "status": "paralysis"
+   },
+   {
+    "name": "Planeo Estático",
+    "icon": "static-glide",
+    "description": "Una descarga empuja y ralentiza a los enemigos cercanos, y luego planeas: en el aire y 30% más rápido.",
+    "kind": "buff",
+    "damage": 0,
+    "cooldown": 12,
+    "status": "haste"
+   }
+  ],
+  "ultimate": {
+   "name": "Tormenta Eléctrica",
+   "icon": "thunderstorm",
+   "description": "Cuatro rayos caen sobre el enemigo más cercano a donde apuntas, en cualquier parte de la cancha. Cada uno paraliza.",
+   "kind": "storm",
+   "damage": 14,
+   "cooldown": 20,
+   "status": "paralysis"
+  },
+  "skins": [
+   {
+    "id": "voltkit-stormcrown",
+    "name": "Espectro Tormenta",
+    "rarity": "mythical"
+   },
+   {
+    "id": "voltkit-goldmend",
+    "name": "Esmalte Trueno",
+    "rarity": "mythical"
+   },
+   {
+    "id": "voltkit-nova-vanguard",
+    "name": "Mensajero Pulso",
+    "rarity": "legendary"
+   },
+   {
+    "id": "voltkit-sky-pirates",
+    "name": "Corsario Tormenta",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "coilemur",
+  "name": "Coilemur",
+  "element": "Eléctrico",
+  "elementId": "electric",
+  "role": "Agarrador",
+  "description": "Un lémur de cola anillada cuya cola rayada es un electroimán vivo. Jala a los que huyen y ya no los suelta.",
+  "color": "#f2c94c",
+  "health": 150,
+  "speed": 250,
+  "reach": 140,
+  "basic": {
+   "name": "Zarpazo Bobina",
+   "icon": "coil-swipe",
+   "description": "Un zarpazo rápido y chispeante frente a ti.",
+   "kind": "melee",
+   "damage": 12,
+   "interval": 0.36
+  },
+  "skills": [
+   {
+    "name": "Látigo Imán",
+    "icon": "magnet-lash",
+    "description": "Chasquea la cola hacia donde apuntas: el primer enemigo golpeado es arrastrado hacia ti.",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 11
+   },
+   {
+    "name": "Pinza Estática",
+    "icon": "static-clamp",
+    "description": "Pégale una carga al enemigo de enfrente. Estalla un momento después, paraliza y salta a los enemigos cercanos.",
+    "kind": "clamp",
+    "damage": 28,
+    "cooldown": 12,
+    "status": "paralysis"
+   },
+   {
+    "name": "Cable Vivo",
+    "icon": "live-wire",
+    "description": "Corre 30% más rápido y conecta un cable al enemigo más cercano a donde apuntas por 2.5 segundos. Si se aleja mucho, el cable lo jala de vuelta y lo paraliza.",
+    "kind": "tether",
+    "damage": 3,
+    "cooldown": 11
+   }
+  ],
+  "ultimate": {
+   "name": "Electroimán",
+   "icon": "electromagnet",
+   "description": "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales toques.",
+   "kind": "zone",
+   "damage": 7,
+   "cooldown": 20,
+   "status": "paralysis"
+  },
+  "skins": [
+   {
+    "id": "coilemur-cometcaller",
+    "name": "Verdugo Voltio",
+    "rarity": "mythical"
+   },
+   {
+    "id": "coilemur-goldmend",
+    "name": "Esmalte Voltaico",
+    "rarity": "mythical"
+   },
+   {
+    "id": "coilemur-nova-vanguard",
+    "name": "Corredor Flux",
+    "rarity": "legendary"
+   },
+   {
+    "id": "coilemur-sky-pirates",
+    "name": "Corredor de Jarcias",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "cindrake",
+  "name": "Cindrake",
+  "element": "Fuego",
+  "elementId": "fire",
+  "role": "Daño explosivo",
+  "description": "Un tritón de magma bien robusto con una cresta de fuego viva. Acumula quemaduras y pega más fuerte de cerca.",
+  "color": "#ff7a4f",
+  "health": 150,
+  "speed": 240,
+  "reach": 170,
+  "basic": {
+   "name": "Chasquido de Brasa",
+   "icon": "cinder-snap",
+   "description": "Una ráfaga corta de fuego frente a ti.",
+   "kind": "melee",
+   "damage": 14,
+   "interval": 0.5
+  },
+  "skills": [
+   {
+    "name": "Cresta Llameante",
+    "icon": "crest-flare",
+    "description": "Un cono corto de fuego por medio segundo. Quema.",
+    "kind": "cone",
+    "damage": 4,
+    "cooldown": 8,
+    "status": "burn"
+   },
+   {
+    "name": "Salto de Magma",
+    "icon": "magma-leap",
+    "description": "Salta hacia donde apuntas, por encima de los ataques de suelo, y haz erupción donde caes. Quema.",
+    "kind": "leap",
+    "damage": 16,
+    "cooldown": 13,
+    "status": "burn"
+   },
+   {
+    "name": "Grietas de Calor",
+    "icon": "heat-cracks",
+    "description": "Tus grietas se abren por 2.5 segundos y chamuscan a los enemigos cercanos.",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Pilar Solar",
+   "icon": "sunfire-pillar",
+   "description": "Un pilar de fuego que sigue tu puntería por 3 segundos. Quema.",
+   "kind": "steer",
+   "damage": 6,
+   "cooldown": 20,
+   "status": "burn"
+  },
+  "skins": [
+   {
+    "id": "cindrake-sunforged",
+    "name": "Forja Infernal",
+    "rarity": "mythical"
+   },
+   {
+    "id": "cindrake-goldmend",
+    "name": "Corazón de Horno",
+    "rarity": "mythical"
+   },
+   {
+    "id": "cindrake-nova-vanguard",
+    "name": "Forjador Solar",
+    "rarity": "legendary"
+   },
+   {
+    "id": "cindrake-sky-pirates",
+    "name": "Bucanero Ceniza",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "pyranda",
+  "name": "Pyranda",
+  "element": "Fuego",
+  "elementId": "fire",
+  "role": "Artillería",
+  "description": "Un panda rojo tímido, el “zorro de fuego”, con una flama en la punta de la cola. Lanza castañas ardientes desde atrás y se enrolla en su cola cuando lo atrapan.",
+  "color": "#ff8a3d",
+  "health": 158,
+  "speed": 235,
+  "reach": 760,
+  "basic": {
+   "name": "Brasa Bombeada",
+   "icon": "ember-lob",
+   "description": "Una brasa de largo alcance. Empuja a los enemigos que golpea de cerca.",
+   "kind": "projectile",
+   "damage": 10,
+   "interval": 0.43
+  },
+  "skills": [
+   {
+    "name": "Mortero de Castañas",
+    "icon": "chestnut-mortar",
+    "description": "Lanza una castaña ardiente por encima de las paredes hacia donde apuntas. Quema.",
+    "kind": "zone",
+    "damage": 22,
+    "cooldown": 8,
+    "status": "burn"
+   },
+   {
+    "name": "Brasas Ardientes",
+    "icon": "hot-coals",
+    "description": "Esparce brasas ardientes por 4 segundos que queman a quien se pare en ellas.",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 12,
+    "status": "burn"
+   },
+   {
+    "name": "Cortina de Brasas",
+    "icon": "ember-curtain",
+    "description": "Una cortina de brasas a lo ancho de donde apuntas por 3 segundos: quema los disparos enemigos, y quema y empuja a los enemigos sobre ella.",
+    "kind": "screen",
+    "damage": 7,
+    "cooldown": 10,
+    "status": "burn"
+   }
+  ],
+  "ultimate": {
+   "name": "Tormenta de Castañas",
+   "icon": "chestnut-storm",
+   "description": "Cinco explosiones de castañas avanzan hacia donde apuntas, por encima de las paredes: daño, quemadura y empujón.",
+   "kind": "creep",
+   "damage": 26,
+   "cooldown": 20,
+   "status": "burn"
+  },
+  "skins": [
+   {
+    "id": "pyranda-harvest-moon",
+    "name": "Señor de Ceniza",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pyranda-goldmend",
+    "name": "Horno de Brasas",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pyranda-nova-vanguard",
+    "name": "Médico Ceniza",
+    "rarity": "legendary"
+   },
+   {
+    "id": "pyranda-sky-pirates",
+    "name": "Saqueador de Especias",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "tidefin",
+  "name": "Tidefin",
+  "element": "Agua",
+  "elementId": "water",
+  "role": "Asesino ágil",
+  "description": "Un ajolote duelista con faja de río. El luchador más rápido: pica, se escabulle, se regenera y remata.",
+  "color": "#4fd6e6",
+  "health": 136,
+  "speed": 285,
+  "reach": 640,
+  "basic": {
+   "name": "Aguja de Marea",
+   "icon": "tide-needle",
+   "description": "Un chorro de agua rápido.",
+   "kind": "projectile",
+   "damage": 5,
+   "interval": 0.24
+  },
+  "skills": [
+   {
+    "name": "Sifón Branquial",
+    "icon": "gill-siphon",
+    "description": "Engancha al enemigo más cercano a donde apuntas por 2 segundos y drénalo: te curas la mitad del daño.",
+    "kind": "tether",
+    "damage": 3,
+    "cooldown": 10
+   },
+   {
+    "name": "Impulso Fluvial",
+    "icon": "river-dash",
+    "description": "Impúlsate hacia donde apuntas, atravesando enemigos. Si cruzas uno, el enfriamiento baja a 3 segundos.",
+    "kind": "surf",
+    "damage": 20,
+    "cooldown": 9
+   },
+   {
+    "name": "Doble de Marea",
+    "icon": "tide-double",
+    "description": "Deja un doble que bloquea un disparo y sal disparado más rápido, curándote un poquito.",
+    "kind": "clone",
+    "damage": 0,
+    "cooldown": 15,
+    "status": "haste"
+   }
+  ],
+  "ultimate": {
+   "name": "Ola Resaca",
+   "icon": "riptide-wave",
+   "description": "Dos muros de agua cruzan la cancha hacia donde apuntas, por encima de las paredes, arrastrando enemigos. Si chocan contra una pared, quedan aturdidos.",
+   "kind": "wave",
+   "damage": 18,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "tidefin-moontide",
+    "name": "Saqueador Abisal",
+    "rarity": "mythical"
+   },
+   {
+    "id": "tidefin-goldmend",
+    "name": "Marea Celadón",
+    "rarity": "mythical"
+   },
+   {
+    "id": "tidefin-nova-vanguard",
+    "name": "Ranger Resaca",
+    "rarity": "legendary"
+   },
+   {
+    "id": "tidefin-sky-pirates",
+    "name": "Almirante Marea",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "glacelle",
+  "name": "Glacelle",
+  "element": "Agua",
+  "elementId": "water",
+  "role": "Controladora de hielo",
+  "description": "Un ángel de mar flotante de la plataforma de hielo. Ralentiza y luego te congela por completo; la única con Congelación de verdad.",
+  "color": "#9fe8ff",
+  "health": 158,
+  "speed": 255,
+  "reach": 660,
+  "basic": {
+   "name": "Esquirla de Escarcha",
+   "icon": "rime-shard",
+   "description": "Un fragmentito de hielo.",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.325
+  },
+  "skills": [
+   {
+    "name": "Hielo Negro",
+    "icon": "black-ice",
+    "description": "Hielo negro donde apuntas por 2 segundos: los enemigos encima resbalan por todos lados y reciben daño.",
+    "kind": "zone",
+    "damage": 3,
+    "cooldown": 13,
+    "status": "float"
+   },
+   {
+    "name": "Flor de Escarcha",
+    "icon": "frost-bloom",
+    "description": "Una flor de escarcha brota donde apuntas y, tras un momento, congela a todos adentro.",
+    "kind": "zone",
+    "damage": 14,
+    "cooldown": 12,
+    "status": "freeze"
+   },
+   {
+    "name": "Aliento Helado",
+    "icon": "frost-breath",
+    "description": "Un cono helado por 1 segundo que ralentiza. Cuatro alientos seguidos congelan por completo a un enemigo.",
+    "kind": "cone",
+    "damage": 4,
+    "cooldown": 12,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "Ventisca Blanca",
+   "icon": "whiteout",
+   "description": "Una ventisca donde apuntas por 2.6 segundos: la primera ráfaga congela, las demás pican.",
+   "kind": "zone",
+   "damage": 6,
+   "cooldown": 20,
+   "status": "freeze"
+  },
+  "skins": [
+   {
+    "id": "glacelle-polaris",
+    "name": "Plaga de Escarcha",
+    "rarity": "mythical"
+   },
+   {
+    "id": "glacelle-goldmend",
+    "name": "Esmalte Escarcha",
+    "rarity": "mythical"
+   },
+   {
+    "id": "glacelle-nova-vanguard",
+    "name": "Tejedora de Escarcha",
+    "rarity": "legendary"
+   },
+   {
+    "id": "glacelle-sky-pirates",
+    "name": "Corsaria Escarcha",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "auralynx",
+  "name": "Auralynx",
+  "element": "Aura",
+  "elementId": "aura",
+  "role": "Especialista en contraataques",
+  "description": "Un lince monje con puños de cristal. Resistente, paciente y brutal contra los ataques descuidados.",
+  "color": "#7f9cff",
+  "health": 170,
+  "speed": 235,
+  "reach": 130,
+  "basic": {
+   "name": "Jab Prisma",
+   "icon": "prism-jab",
+   "description": "Un puñetazo de energía a corta distancia.",
+   "kind": "melee",
+   "damage": 12,
+   "interval": 0.345
+  },
+  "skills": [
+   {
+    "name": "Disparo Prisma",
+    "icon": "prism-shot",
+    "description": "Lanza un fragmento de cristal que ralentiza.",
+    "kind": "projectile",
+    "damage": 28,
+    "cooldown": 6,
+    "status": "slow"
+   },
+   {
+    "name": "Zarpa Rompedora",
+    "icon": "shatter-paw",
+    "description": "Un zarpazo aplastante: empuje enorme y un aturdimiento breve.",
+    "kind": "melee",
+    "damage": 28,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "Guardia Facetada",
+    "icon": "facet-guard",
+    "description": "Lánzate hacia donde apuntas. Por 1.6 segundos, los disparos te hacen la mitad del daño y reflejas el 35%; los golpes de cerca, un 30% menos.",
+    "kind": "counter",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Jaula de Cristal",
+   "icon": "crystal-cage",
+   "description": "Un anillo de cristal se alza a tu alrededor por 2.5 segundos: nada lo cruza. Los enemigos dentro reciben daño y son atraídos.",
+   "kind": "cage",
+   "damage": 20,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "auralynx-celestial-sage",
+    "name": "Guardián Espectral",
+    "rarity": "mythical"
+   },
+   {
+    "id": "auralynx-goldmend",
+    "name": "Relicario Prisma",
+    "rarity": "mythical"
+   },
+   {
+    "id": "auralynx-nova-vanguard",
+    "name": "Centinela Prisma",
+    "rarity": "legendary"
+   },
+   {
+    "id": "auralynx-sky-pirates",
+    "name": "Navegante Prisma",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "halcyra",
+  "name": "Halcyra",
+  "element": "Aura",
+  "elementId": "aura",
+  "role": "Tiradora",
+  "description": "Un martín pescador que concentra aura en un pico de cristal. El mayor alcance de la arena y el cuerpo más frágil.",
+  "color": "#6f8dff",
+  "health": 141,
+  "speed": 260,
+  "reach": 760,
+  "basic": {
+   "name": "Pluma de Aura",
+   "icon": "aura-quill",
+   "description": "Una pluma rápida y de largo alcance: hasta 50% más de daño entre más lejos vuela.",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.37
+  },
+  "skills": [
+   {
+    "name": "Pluma Ancla",
+    "icon": "pinning-quill",
+    "description": "Una pluma pesada que amarra a su objetivo por 1.4 segundos: no puede alejarse mucho de donde recibió el golpe.",
+    "kind": "projectile",
+    "damage": 12,
+    "cooldown": 8,
+    "status": "leash"
+   },
+   {
+    "name": "Tiro Enfocado",
+    "icon": "focus-shot",
+    "description": "Apunta un momento y dispara un rayo instantáneo de lado a lado de la cancha: más daño a larga distancia. Las paredes lo bloquean.",
+    "kind": "beam",
+    "damage": 25,
+    "cooldown": 12
+   },
+   {
+    "name": "Rebobinado Alción",
+    "icon": "halcyon-rewind",
+    "description": "Vuelve en picada a donde estabas hace 2 segundos y recupera parte de la vida perdida desde entonces.",
+    "kind": "rewind",
+    "damage": 0,
+    "cooldown": 17
+   }
+  ],
+  "ultimate": {
+   "name": "Lanza del Horizonte",
+   "icon": "skyline-lance",
+   "description": "Tras una carga larga, una lanza de aura cruza toda la cancha. Las paredes y los señuelos la detienen.",
+   "kind": "beam",
+   "damage": 40,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "halcyra-starfletch",
+    "name": "Plumanoche",
+    "rarity": "mythical"
+   },
+   {
+    "id": "halcyra-goldmend",
+    "name": "Heraldo del Halo",
+    "rarity": "mythical"
+   },
+   {
+    "id": "halcyra-nova-vanguard",
+    "name": "Capitana Vendaval",
+    "rarity": "legendary"
+   },
+   {
+    "id": "halcyra-sky-pirates",
+    "name": "As de la Cofa",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "lumoth",
+  "name": "Lumoth",
+  "element": "Luz",
+  "elementId": "light",
+  "role": "Todoterreno",
+  "description": "Una polilla esponjosa que suelta polvito brillante. Equilibrada a cualquier distancia; Avivar convierte la presión en una carrera.",
+  "color": "#86f0c0",
+  "health": 141,
+  "speed": 265,
+  "reach": 700,
+  "basic": {
+   "name": "Destello",
+   "icon": "glint",
+   "description": "Un rayo de estrella brillante.",
+   "kind": "projectile",
+   "damage": 6,
+   "interval": 0.31
+  },
+  "skills": [
+   {
+    "name": "Polvo de Alas",
+    "icon": "wing-dust",
+    "description": "Cinco motas de polvo de alas en abanico.",
+    "kind": "barrage",
+    "damage": 8,
+    "cooldown": 8
+   },
+   {
+    "name": "Ojos Relámpago",
+    "icon": "eyespot-flash",
+    "description": "Golpea a los enemigos cercanos; los que te estén apuntando quedan aturdidos.",
+    "kind": "gaze",
+    "damage": 8,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "Avivar",
+    "icon": "kindle",
+    "description": "Por 5 segundos, haces 25% más de daño y atacas 30% más rápido.",
+    "kind": "buff",
+    "damage": 0,
+    "cooldown": 13
+   }
+  ],
+  "ultimate": {
+   "name": "Bengala Radiante",
+   "icon": "radiant-flare",
+   "description": "Una bengala donde apuntas atrae a los enemigos cercanos por 2 segundos, luego estalla y aturde.",
+   "kind": "lure",
+   "damage": 24,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "lumoth-starweaver",
+    "name": "Portaluz Caído",
+    "rarity": "mythical"
+   },
+   {
+    "id": "lumoth-goldmend",
+    "name": "Reliquia Lumen",
+    "rarity": "mythical"
+   },
+   {
+    "id": "lumoth-nova-vanguard",
+    "name": "Guardián Lumen",
+    "rarity": "legendary"
+   },
+   {
+    "id": "lumoth-sky-pirates",
+    "name": "Vigía del Farol",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "sunbara",
+  "name": "Sunbara",
+  "element": "Luz",
+  "elementId": "light",
+  "role": "Soporte",
+  "description": "Un capibara que toma el sol con un yuzu brillante en la cabeza. Amigo de todos; cura a sus compañeros desde lejos.",
+  "color": "#ffc26b",
+  "health": 203,
+  "speed": 240,
+  "reach": 620,
+  "basic": {
+   "name": "Semilla Solar",
+   "icon": "sunseed",
+   "description": "Una semillita de luz tibia.",
+   "kind": "projectile",
+   "damage": 7,
+   "interval": 0.335
+  },
+  "skills": [
+   {
+    "name": "Yuzu al Aire",
+    "icon": "yuzu-toss",
+    "description": "Un yuzu que revienta: te curas una quinta parte del daño que hace.",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 7
+   },
+   {
+    "name": "Manantial Tibio",
+    "icon": "warm-spring",
+    "description": "Abre un manantial tibio donde apuntas por 3.5 segundos: cura a los aliados dentro, y a ti la mitad.",
+    "kind": "zone",
+    "damage": 0,
+    "cooldown": 12
+   },
+   {
+    "name": "Amanecer",
+    "icon": "daybreak",
+    "description": "Un destello de luz a tu alrededor que aturde un ratito.",
+    "kind": "nova",
+    "damage": 10,
+    "cooldown": 15,
+    "status": "stun"
+   }
+  ],
+  "ultimate": {
+   "name": "Lazo Solar",
+   "icon": "sunlink",
+   "description": "Une con luz de sol al aliado más cercano a donde apuntas y cúralo por 4 segundos. Sin aliados a tu alcance, te curas tú (menos).",
+   "kind": "tether",
+   "damage": 0,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "sunbara-daybreak",
+    "name": "Templario Eclipse",
+    "rarity": "mythical"
+   },
+   {
+    "id": "sunbara-goldmend",
+    "name": "Esmalte del Alba",
+    "rarity": "mythical"
+   },
+   {
+    "id": "sunbara-nova-vanguard",
+    "name": "Defensor del Alba",
+    "rarity": "legendary"
+   },
+   {
+    "id": "sunbara-sky-pirates",
+    "name": "Patrón del Ocaso",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "mystowl",
+  "name": "Mystowl",
+  "element": "Psíquico",
+  "elementId": "psychic",
+  "role": "Duelista de alto poder",
+  "description": "Un búho flotante de tres ojos. Ataques lentos y pesados; controla el espacio con el rayo de su tercer ojo, un shhh que silencia y su capa de alas.",
+  "color": "#ff79d2",
+  "health": 138,
+  "speed": 255,
+  "reach": 700,
+  "basic": {
+   "name": "Dardo Mental",
+   "icon": "mind-dart",
+   "description": "Un rayo psíquico.",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.39
+  },
+  "skills": [
+   {
+    "name": "Rayo del Tercer Ojo",
+    "icon": "third-eye-ray",
+    "description": "Un rayo instantáneo hacia donde apuntas. Ralentiza. Las paredes lo bloquean.",
+    "kind": "beam",
+    "damage": 15,
+    "cooldown": 8,
+    "status": "slow"
+   },
+   {
+    "name": "Shhh",
+    "icon": "hush",
+    "description": "Empuja a los enemigos cercanos y Siléncialos: sin habilidades por 1.2 segundos.",
+    "kind": "nova",
+    "damage": 10,
+    "cooldown": 12,
+    "status": "silence"
+   },
+   {
+    "name": "Capa de Alas",
+    "icon": "wing-cloak",
+    "description": "Bloquea el 60% del daño por 3 segundos.",
+    "kind": "barrier",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Laberinto Mental",
+   "icon": "mind-maze",
+   "description": "Un laberinto donde apuntas: los enemigos atrapados reciben daño y quedan Confundidos, con el movimiento al revés.",
+   "kind": "zone",
+   "damage": 24,
+   "cooldown": 20,
+   "status": "confuse"
+  },
+  "skins": [
+   {
+    "id": "mystowl-oracle",
+    "name": "Inquisidor del Vacío",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mystowl-goldmend",
+    "name": "Porcelana Oráculo",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mystowl-nova-vanguard",
+    "name": "Cartógrafo Nocturno",
+    "rarity": "legendary"
+   },
+   {
+    "id": "mystowl-sky-pirates",
+    "name": "Intendente de Mapas",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "astrabun",
+  "name": "Astrabun",
+  "element": "Psíquico",
+  "elementId": "psychic",
+  "role": "Duelista de teletransporte",
+  "description": "Un conejo lunar con mazo de mochi. Brinca por el espacio para caerte justo encima.",
+  "color": "#d78bff",
+  "health": 132,
+  "speed": 262,
+  "reach": 145,
+  "basic": {
+   "name": "Mazazo",
+   "icon": "mallet-bop",
+   "description": "Un coscorrón con el mazo de mochi.",
+   "kind": "melee",
+   "damage": 14,
+   "interval": 0.41
+  },
+  "skills": [
+   {
+    "name": "Salto Lunar",
+    "icon": "moon-hop",
+    "description": "Teletranspórtate hacia donde apuntas (no a través de paredes), con una pequeña explosión al caer.",
+    "kind": "blink",
+    "damage": 12,
+    "cooldown": 7
+   },
+   {
+    "name": "Machaca Mochi",
+    "icon": "mochi-pound",
+    "description": "Tres mazazos: úsalo otra vez antes de 1.4 segundos para el siguiente. El tercero aturde y empuja.",
+    "kind": "pound",
+    "damage": 10,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "Mochi Pegajoso",
+    "icon": "sticky-mochi",
+    "description": "Mochi pegajoso: el primer enemigo golpeado queda Pegado al suelo por 0.9 segundos (sin impulso ni salto).",
+    "kind": "projectile",
+    "damage": 8,
+    "cooldown": 13,
+    "status": "grounded"
+   }
+  ],
+  "ultimate": {
+   "name": "Luna Llena",
+   "icon": "full-moon",
+   "description": "Elévate y luego cae en picada donde apuntas con una onda expansiva enorme.",
+   "kind": "blink",
+   "damage": 36,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "astrabun-full-moon",
+    "name": "Duelista de la Grieta",
+    "rarity": "mythical"
+   },
+   {
+    "id": "astrabun-goldmend",
+    "name": "Reliquia Estelar",
+    "rarity": "mythical"
+   },
+   {
+    "id": "astrabun-nova-vanguard",
+    "name": "Zancada Cometa",
+    "rarity": "legendary"
+   },
+   {
+    "id": "astrabun-sky-pirates",
+    "name": "Contramaestre Lunar",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "terradon",
+  "name": "Terradon",
+  "element": "Tierra",
+  "elementId": "earth",
+  "role": "Tanque defensivo",
+  "description": "Una tortuga roca dormilona que mueve el suelo mismo: rebota en las paredes dentro de su caparazón, sacude la cancha y despierta como una montaña andante.",
+  "color": "#c79a5b",
+  "health": 186,
+  "speed": 222,
+  "reach": 150,
+  "basic": {
+   "name": "Barrido Roca",
+   "icon": "boulder-swipe",
+   "description": "Un barrido amplio frente a ti.",
+   "kind": "melee",
+   "damage": 15,
+   "interval": 0.6
+  },
+  "skills": [
+   {
+    "name": "Caparazón Rebote",
+    "icon": "shell-ricochet",
+    "description": "Sal disparado en tu caparazón hacia donde apuntas, rebotando en hasta 2 paredes y apartando enemigos.",
+    "kind": "surf",
+    "damage": 16,
+    "cooldown": 8
+   },
+   {
+    "name": "Al Caparazón",
+    "icon": "shell-up",
+    "description": "Métete en tu caparazón por 1.5 segundos (no te mueves): recibes 45% menos daño, devuelves el 40% de los disparos y te curas, luego sales de golpe empujando enemigos.",
+    "kind": "rest",
+    "damage": 0,
+    "cooldown": 16,
+    "status": "shell"
+   },
+   {
+    "name": "Réplica",
+    "icon": "aftershock",
+    "description": "El suelo a tu alrededor tiembla por 3 segundos: los enemigos que se mueven reciben daño y se ralentizan; un impulso o salto los aturde.",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 14,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "Montaña Despierta",
+   "icon": "mountain-wake",
+   "description": "Conviértete en montaña por 4 segundos: 40% más rápido, más grande e imparable. Los enemigos con los que chocas salen volando.",
+   "kind": "buff",
+   "damage": 18,
+   "cooldown": 20,
+   "status": "giant"
+  },
+  "skins": [
+   {
+    "id": "terradon-world-shell",
+    "name": "Baluarte Obsidiana",
+    "rarity": "mythical"
+   },
+   {
+    "id": "terradon-goldmend",
+    "name": "Montaña Remendada",
+    "rarity": "mythical"
+   },
+   {
+    "id": "terradon-nova-vanguard",
+    "name": "Bosque Baluarte",
+    "rarity": "legendary"
+   },
+   {
+    "id": "terradon-sky-pirates",
+    "name": "Capitán Casco de Hierro",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "wombolder",
+  "name": "Wombolder",
+  "element": "Tierra",
+  "elementId": "earth",
+  "role": "Embestidor",
+  "description": "Un wombat con un trasero como roca. Entra arrasando, bloquea con su parte trasera y nunca deja de excavar.",
+  "color": "#b08a62",
+  "health": 173,
+  "speed": 232,
+  "reach": 140,
+  "basic": {
+   "name": "Pompazo",
+   "icon": "rump-bump",
+   "description": "Un empujón amplio con el trasero.",
+   "kind": "melee",
+   "damage": 16,
+   "interval": 0.535
+  },
+  "skills": [
+   {
+    "name": "Embestida Excavadora",
+    "icon": "burrow-rush",
+    "description": "Embiste hacia donde apuntas: el primer enemigo golpeado sale empujado y aturdido, más fuerte contra una pared.",
+    "kind": "rush",
+    "damage": 16,
+    "cooldown": 9,
+    "status": "stun"
+   },
+   {
+    "name": "Bumerán de Arbusto",
+    "icon": "bush-boomerang",
+    "description": "Un bumerán que golpea enemigos a la ida y otra vez a la vuelta.",
+    "kind": "projectile",
+    "damage": 11,
+    "cooldown": 8
+   },
+   {
+    "name": "Pisotón Rencoroso",
+    "icon": "grudge-thump",
+    "description": "Provoca a los enemigos cercanos por 1.1 segundos: tienen que caminar hacia ti. Quedas Firme: sin empujes ni jalones.",
+    "kind": "taunt",
+    "damage": 8,
+    "cooldown": 14,
+    "status": "taunt"
+   }
+  ],
+  "ultimate": {
+   "name": "Derrumbe",
+   "icon": "landslide",
+   "description": "Una embestida larga e imparable que hace erupción al impactar. Más daño contra una pared.",
+   "kind": "rush",
+   "damage": 30,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "wombolder-saturnine",
+    "name": "Coloso de Hierro",
+    "rarity": "mythical"
+   },
+   {
+    "id": "wombolder-goldmend",
+    "name": "Reliquia de Roca",
+    "rarity": "mythical"
+   },
+   {
+    "id": "wombolder-nova-vanguard",
+    "name": "Mariscal Sismo",
+    "rarity": "legendary"
+   },
+   {
+    "id": "wombolder-sky-pirates",
+    "name": "Guardián del Ancla",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "duskveil",
+  "name": "Duskveil",
+  "element": "Sombra",
+  "elementId": "shadow",
+  "role": "Embaucador / control de zona",
+  "description": "Un fuego fatuo encapuchado con farol. Cuelga su farol embrujado para defender terreno y ataca desde las sombras a todo lo que su fuego fantasma ilumina.",
+  "color": "#9c6bff",
+  "health": 148,
+  "speed": 260,
+  "reach": 700,
+  "basic": {
+   "name": "Fuego Fatuo",
+   "icon": "lantern-wisp",
+   "description": "Un rayo fantasmal.",
+   "kind": "projectile",
+   "damage": 9,
+   "interval": 0.345
+  },
+  "skills": [
+   {
+    "name": "Sombra Reptante",
+    "icon": "shade-crawl",
+    "description": "Tu sombra atrapa al primer enemigo que alcanza: daño y un Enraizado corto (sin moverse ni impulsarse).",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 8,
+    "status": "root"
+   },
+   {
+    "name": "Fuego Fantasma",
+    "icon": "ghostfire",
+    "description": "Tres llamas fantasma que queman e iluminan al objetivo (Iluminado).",
+    "kind": "barrage",
+    "damage": 6,
+    "cooldown": 12,
+    "status": "burn"
+   },
+   {
+    "name": "Farol Embrujado",
+    "icon": "haunted-lantern",
+    "description": "Cuelga tu farol donde apuntas: por 4 segundos le dispara al enemigo más cercano bajo su luz.",
+    "kind": "zone",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Caza Espectral",
+   "icon": "wraith-hunt",
+   "description": "Un espectro caza al enemigo más cercano por 3 segundos, atravesando paredes. Noquea a un enemigo con menos del 20% de vida.",
+   "kind": "hunt",
+   "damage": 5,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "duskveil-eclipse",
+    "name": "Soberano Carmesí",
+    "rarity": "mythical"
+   },
+   {
+    "id": "duskveil-goldmend",
+    "name": "Vasija Creciente",
+    "rarity": "mythical"
+   },
+   {
+    "id": "duskveil-nova-vanguard",
+    "name": "Faro Eco",
+    "rarity": "legendary"
+   },
+   {
+    "id": "duskveil-sky-pirates",
+    "name": "Barco Fantasma",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "shadopus",
+  "name": "Shadopus",
+  "element": "Sombra",
+  "elementId": "shadow",
+  "role": "Asesino sigiloso",
+  "description": "Un pulpo de medianoche que desaparece en su propia tinta. Frágil, rápido y se va antes de que voltees.",
+  "color": "#7b5cff",
+  "health": 132,
+  "speed": 278,
+  "reach": 150,
+  "basic": {
+   "name": "Latigazo Tentáculo",
+   "icon": "tentacle-lash",
+   "description": "Un latigazo rápido de tentáculos.",
+   "kind": "melee",
+   "damage": 11,
+   "interval": 0.305
+  },
+  "skills": [
+   {
+    "name": "Chorro de Tinta",
+    "icon": "ink-jet",
+    "description": "Tinta en los ojos: Cegados por 0.7 segundos, sus ataques básicos fallan.",
+    "kind": "projectile",
+    "damage": 9,
+    "cooldown": 11,
+    "status": "blind"
+   },
+   {
+    "name": "Golpe de Tinta",
+    "icon": "ink-strike",
+    "description": "Un golpe filoso de ocho brazos frente a ti.",
+    "kind": "melee",
+    "damage": 24,
+    "cooldown": 12
+   },
+   {
+    "name": "Nube de Tinta",
+    "icon": "ink-cloud",
+    "description": "Desaparece por 2.5 segundos con un arranque de velocidad. Usar habilidades o recibir daño te revela; tu primer golpe después hace 30% más.",
+    "kind": "veil",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Agarre Kraken",
+   "icon": "kraken-grasp",
+   "description": "Agarra al enemigo de enfrente y aviéntalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
+   "kind": "throw",
+   "damage": 32,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "shadopus-nebula",
+    "name": "Acechador Abisal",
+    "rarity": "mythical"
+   },
+   {
+    "id": "shadopus-goldmend",
+    "name": "Esmalte de Tinta",
+    "rarity": "mythical"
+   },
+   {
+    "id": "shadopus-nova-vanguard",
+    "name": "Oráculo Abismal",
+    "rarity": "legendary"
+   },
+   {
+    "id": "shadopus-sky-pirates",
+    "name": "Capitán Kraken",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "pangrove",
+  "name": "Pangrove",
+  "element": "Naturaleza",
+  "elementId": "nature",
+  "role": "Excavador acorazado",
+  "description": "Un pangolín cuyas escamas son hojas vivas. Tres placas de armadura absorben golpes; se jala con la lengua, cava un túnel bajo la cancha para salir debajo de ti, suelta sus placas como cuchillas y las hace remolino.",
+  "color": "#7fcf6a",
+  "health": 137,
+  "speed": 245,
+  "reach": 150,
+  "passive": "Placas de armadura",
+  "basic": {
+   "name": "Barrido de Escamas",
+   "icon": "scale-swipe",
+   "description": "Un barrido de escamas de hoja frente a ti.",
+   "kind": "melee",
+   "damage": 15,
+   "interval": 0.455
+  },
+  "skills": [
+   {
+    "name": "Lengua Gancho",
+    "icon": "tongue-grapple",
+    "description": "Una lengua pegajosa: el primer enemigo golpeado se ralentiza y tú sales disparado hacia él. Si pega en una pared, vas hacia la pared.",
+    "kind": "grapple",
+    "damage": 14,
+    "cooldown": 8,
+    "status": "slow"
+   },
+   {
+    "name": "Metralla de Escamas",
+    "icon": "scale-shrapnel",
+    "description": "Suelta dos placas de armadura como un abanico de cuchillas: más placas, más cuchillas. Vuelven a crecer.",
+    "kind": "shrapnel",
+    "damage": 6,
+    "cooldown": 11
+   },
+   {
+    "name": "Túnel",
+    "icon": "tunnel",
+    "description": "Cava bajo tierra hasta 1 segundo (úsalo otra vez para salir): nada te puede golpear. Al salir lanzas a los enemigos cercanos y te crece una placa.",
+    "kind": "tunnel",
+    "damage": 12,
+    "cooldown": 14
+   }
+  ],
+  "ultimate": {
+   "name": "Tormenta de Hojas",
+   "icon": "leaf-storm",
+   "description": "Tres cuchillas de hoja giran a tu alrededor por 2.5 segundos, ralentizando y empujando enemigos, y luego estallan. Nada te empuja.",
+   "kind": "cyclone",
+   "damage": 4,
+   "cooldown": 20,
+   "status": "slow"
+  },
+  "skins": [
+   {
+    "id": "pangrove-evergrove",
+    "name": "Guardián Espino",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pangrove-goldmend",
+    "name": "Esmalte en Flor",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pangrove-nova-vanguard",
+    "name": "Bastión Zarza",
+    "rarity": "legendary"
+   },
+   {
+    "id": "pangrove-sky-pirates",
+    "name": "Corsario de la Selva",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "mossloth",
+  "name": "Mossloth",
+  "element": "Naturaleza",
+  "elementId": "nature",
+  "role": "Jardinero del tiempo",
+  "description": "Un perezoso de tres dedos con un jardín de musgo en la espalda. El musgo crece si se queda quieto; planta semillas que crecen, ralentiza el tiempo mismo y cambia de lugar con toda la flojera.",
+  "color": "#9bd36a",
+  "health": 146,
+  "speed": 240,
+  "reach": 640,
+  "passive": "Jardín de musgo",
+  "basic": {
+   "name": "Escupe Semillas",
+   "icon": "seed-spit",
+   "description": "Escupe una semilla dura.",
+   "kind": "projectile",
+   "damage": 9,
+   "interval": 0.3
+  },
+  "skills": [
+   {
+    "name": "Brote",
+    "icon": "seedling",
+    "description": "Planta una semilla donde apuntas (hasta 3). El primer enemigo que la pise recibe daño y queda Enraizado, más entre más haya crecido.",
+    "kind": "seedling",
+    "damage": 28,
+    "cooldown": 5,
+    "status": "root"
+   },
+   {
+    "name": "Hora Perezosa",
+    "icon": "sloth-time",
+    "description": "Una burbuja donde apuntas por 3 segundos: los enemigos y sus disparos dentro van a un tercio de su velocidad.",
+    "kind": "timewarp",
+    "damage": 0,
+    "cooldown": 9
+   },
+   {
+    "name": "Cambio Flojito",
+    "icon": "lazy-swap",
+    "description": "Cambia de lugar con el enemigo o brote tuyo más cercano a donde apuntas. Un enemigo cambiado queda ralentizado.",
+    "kind": "swap",
+    "damage": 0,
+    "cooldown": 11,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "Maleza Salvaje",
+   "icon": "overgrowth",
+   "description": "Un jardín salvaje donde apuntas por 2.5 segundos ralentiza a los enemigos encima y enraíza a quien siga ahí al final. Tus brotes florecen.",
+   "kind": "garden",
+   "damage": 5,
+   "cooldown": 20,
+   "status": "root"
+  },
+  "skins": [
+   {
+    "id": "mossloth-moonbloom",
+    "name": "Centinela Marchito",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mossloth-goldmend",
+    "name": "Reliquia de Loto",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mossloth-nova-vanguard",
+    "name": "Guardián de Nubes",
+    "rarity": "legendary"
+   },
+   {
+    "id": "mossloth-sky-pirates",
+    "name": "Pirata de Hamaca",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ }
+]

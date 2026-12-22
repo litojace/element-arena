@@ -1,0 +1,224 @@
+/* Poster's tokens: ink black, cream paper, the game's gold and a hot red;
+   nothing rounded, hard offset shadows instead of glass. The game's shared
+   tokens (ui/tokens.css) are re-pointed here, so every screen built on them
+   follows before any rule of its own.
+
+   One chrome for every fighter (owner, 27 Nov 2026, "direction G"):
+   - --paper, cream: words on ink, the Lobby's clippings, and the accent
+     (--el) of every chosen thing: a chosen tab, the open screen on the
+     rail, a pressed chip, a picked tile's frame.
+   - --gold: what to press (the primary button, PLAY), coins, progress.
+   - --hot: the level badge, a sale, leaving. Nothing else.
+   - A fighter's element colour only where it means the fighter: what
+     carries its own --el (a stage, a card, an element chip, a boss's
+     banner), and the Lobby fighter's on the Lobby's field, name plate and
+     seats, the raid room's backdrop and the battle's sheets, which read
+     --fighter (ui-theme.ts writes it there, not on the root). */
+:root[data-ui="poster"] {
+  --ink: #0d0d0f;
+  --ink-1: #151518;
+  --ink-2: #1e1e22;
+  --ink-3: #2a2a30;
+  --hot: #ff2e4d;
+  --paper: #f4ead5;
+  --gold: #ffd65b;
+  /* A story star won (story-results.css): the game's gold, the colour of
+     a reward, given to stars on 20 Dec 2026, when they first had one. */
+  --star: var(--gold);
+  /* The chrome's accent. Not the fighter's colour: see above. */
+  --el: var(--paper);
+  /* A masthead: ink, cream words, a cream rule under it; what sits on it
+     (a close button, a switch) is a lighter ink block. */
+  --head-bg: var(--ink);
+  --head-ink: var(--paper);
+  --head-dim: rgba(244, 234, 213, 0.78);
+  --head-box: var(--ink-3);
+  /* A panel's board: a step lighter than its masthead, with a halftone so
+     faint it only keeps the ink from lying flat (it was the masthead's own
+     ink, and the masthead was told from the board by its rule alone). */
+  --board: #17171b;
+  --board-dots: radial-gradient(
+      circle,
+      rgba(244, 234, 213, 0.05) 1.2px,
+      transparent 1.7px
+    )
+    0 0 / 9px 9px;
+  /* A bare icon: a control drawn straight on a scene (the Plaza, the
+     playfield, the Lobby's field, a fighter's stage) with no block behind
+     it (docs/ui-themes.md, "Bare icons"; owner, 27–28 Nov). The icon is
+     cream with an ink outline, four 1 px shadows with no blur, and a hard
+     fifth below it, so it reads on a light scene and a dark one; its word
+     is drawn the same way in text shadows. Under a finger, or open, it is
+     gold. The one recipe every bare icon reads. */
+  --bare-ink: var(--paper);
+  --bare-hot: var(--gold);
+  --bare-icon-edge: drop-shadow(1px 0 0 var(--ink))
+    drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink))
+    drop-shadow(0 -1px 0 var(--ink)) drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
+  --bare-word-edge:
+    1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink),
+    0 -1px 0 var(--ink), 1px 2px 0 rgba(0, 0, 0, 0.55);
+  /* A bare chevron (the ‹ and › that step through fighters), pointing
+     left: a clip-path for a ::before filled in currentColor, mirrored for
+     the right one. Drawn, not typed: Anton's ‹ is a thin mark at x-height. */
+  --bare-chevron: polygon(62% 0, 100% 16%, 38% 50%, 100% 84%, 62% 100%, 0 50%);
+  /* Contrast (WCAG AA, measured for every element, boss and Spire colour:
+     tests/visual/poster-contrast.spec.ts). Every --el is light, so what is
+     drawn on --el is ink, never white (ink on the darkest, Shadow's
+     #8a6bff, is 5.2:1), and --el on ink reads at 5.2:1 or more.
+     --hot-fill is the red behind white words (4.85:1; --hot itself is
+     3.65:1, so it stays for shadows and lines). --on-el-dim is the quieter
+     ink on --el: 4.6:1 on Shadow. */
+  /* Each way to play has one colour, defined here once and used wherever
+     the mode shows: PLAY's mode cards and tiles, the rooms list's badges
+     (owner, 5 Dec 2026: "one thing, one colour, everywhere"; docs/ui-themes.md,
+     "Mode colours"). All light, so ink goes on them, as on --el. None is red
+     (leaving), gold (the main action) or cream (chosen). */
+  --mode-duel: #7cc6ff;
+  --mode-teams: #ff8a73;
+  --mode-ffa: #f58ae0;
+  --mode-roulette: #f3e53b;
+  --mode-bots: #9fc6dc;
+  --mode-practice: #e2cf9f;
+  --mode-raids: #ff9d4d;
+  /* The Lobby's Spire card has been Spire-violet since 27 Nov. */
+  --mode-spire: #a98bf0;
+  --mode-spire-deep: #5b3fa0;
+  --mode-room: #5eead4;
+  /* The Plaza's interact button (Fish, Take photo, Volt Boba, the map, the
+     leaderboard, the Story's Trailhead): pond blue, the Fish button's own
+     since 5 Dec, now on every spot's button (owner, 21 Dec 2026: "nên được
+     thiết kế màu xanh dương giống câu cá ... dễ nổi bật hơn"). An owner-set
+     exception to "gold is what to press" for the Plaza's spots
+     (docs/ui-themes.md, "Plaza interact buttons are blue"). White words on
+     it; --pz-act-step is its hard step, --pz-act-deep the words' shadow. */
+  --pz-act: #2f8fd8;
+  --pz-act-step: #1d5f9a;
+  --pz-act-deep: #10406b;
+  /* The story mode (owner, 17 Dec 2026, as the lead relayed: docs/story/
+     04-systems.md, "A color for the mode"): a leaf green near the Nature
+     champions' own, where the story ends. Light, so ink goes on it; it
+     is a field under ink words, where --tx-ok is a word colour on ink. */
+  --mode-story: #a6e06e;
+  /* The two sides of a team match, Blue team (team 0) and Red team (team
+     1): one colour each wherever a side shows, the court's rings and zones,
+     its health bars, the room and the results (owner, 16 Dec 2026: "blue
+     team mà thanh máu lại màu xanh lá"; rule 3). The court's own pair, the
+     colours players meet most; canvas code reads the same values
+     (battle/team-colors.ts). */
+  --team-blue: #5ab0ff;
+  --team-red: #ff5d6c;
+  /* The Founder pack's colour (owner's pick, 15 Dec 2026: docs/founder/):
+     indigo with platinum, on its frame, its aura and the Founder title. A
+     colour no rarity, mode or state had: between Rare's blue and the
+     Spire's violet, told apart by its deep twin and the platinum with it.
+     Light, so ink goes on it; on ink it reads at 5.6:1 or more (--ink-3). */
+  --founder: #8c9bff;
+  --founder-deep: #2b3480;
+  --hot-fill: #e0143a;
+  --on-el-dim: rgba(13, 13, 15, 0.88);
+  /* Words that carry a meaning (owner, 28-29 Nov 2026: "more colour in
+     text than plain cream, above all what needs the player's attention";
+     docs/ui-themes.md, "Text colour"). Five meanings, learnt once; body
+     copy stays cream or ink. Each has a darker twin for cream cards. The
+     colour goes on the number or key word, never a paragraph.
+     - coin: coins, prices, rewards (the gold of what to press).
+     - hot: urgent: a limited offer's clock, time almost up.
+     - ok: done, online, joinable (severity's green).
+     - new: new, unlocked, an event (the NEW badge's violet, lifted).
+     - time: a countdown that isn't urgent, and XP.
+     On ink each holds 4.5:1 or more against the lightest panel ink
+     (--ink-3); each -paper twin 4.5:1 or more on cream
+     (tests/visual/poster-text-colour.spec.ts). */
+  --tx-coin: var(--gold);
+  --tx-coin-paper: #7a5200;
+  --tx-hot: #ff5268;
+  --tx-hot-paper: #b8122d;
+  --tx-ok: #3ee07a;
+  --tx-ok-paper: #166a33;
+  --tx-new: #b39bff;
+  --tx-new-paper: #5b36d1;
+  --tx-time: #5fd0ff;
+  --tx-time-paper: #00648a;
+  /* Anton has one weight: never let the browser fake a bold of it. */
+  font-synthesis: none;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-bg-0: var(--ink);
+  --ui-bg-1: var(--ink-1);
+  --ui-bg-2: var(--ink-2);
+  --ui-bg-3: var(--ink-3);
+  --ui-glass: var(--ink);
+  --ui-line: rgba(255, 255, 255, 0.12);
+  --ui-line-2: rgba(255, 255, 255, 0.24);
+  /* One white: words on ink are the cream paper too. Pure white stays only
+     on red (the level badge, a sale), where cream would miss AA. */
+  --ui-text: var(--paper);
+  --ui-dim: #b8b8c0;
+  --ui-faint: #92929b;
+  /* Words in the element colour on ink panels: --el, lifted to at least
+     OKLCH lightness 0.72 where it is darker (Shadow, Inkpurr), so it reads
+     at 4.5:1 on the lightest panel ink (--ink-3); lighter colours are
+     unchanged. Older browsers keep --el (below). */
+  --el-text: var(--el);
+  --ui-accent: var(--el-text);
+  --ui-accent-hi: var(--el-text);
+  --ui-accent-lo: var(--el-text);
+  --ui-accent-deep: var(--ink);
+  --ui-accent-ink: var(--ink);
+  --rad-xs: 0px;
+  --rad-sm: 0px;
+  --rad-md: 0px;
+  --rad-lg: 0px;
+  --rad-xl: 0px;
+  --rad-pill: 2px;
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+  --glass-thin: var(--ink);
+  --glass-regular: var(--ink);
+  --glass-thick: var(--ink);
+  --glass-solid: var(--ink);
+  --glass-opaque: var(--ink);
+  --glass-blur: none;
+  --glass-blur-panel: none;
+  --glass-rim: transparent;
+  --glass-rim-on: var(--el);
+  --fill-well: #070708;
+  --fill-card: var(--ink-2);
+  --fill-card-hi: var(--ink-3);
+  --fill-bar: #070708;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --btn-primary-bg: var(--gold);
+  --btn-primary-ink: var(--ink);
+  --cta-bg: var(--gold);
+  --icon-btn-bg: var(--ink);
+  --icon-btn-line: transparent;
+  --shadow-1: 5px 5px 0 rgba(0, 0, 0, 0.35);
+  --shadow-2: 8px 8px 0 rgba(0, 0, 0, 0.4);
+  --topbar-bg: var(--ink);
+  --panel-top: var(--ink-1);
+  --panel-bottom: var(--ink-1);
+  --panel-line: transparent;
+  --gold-edge: var(--ink);
+  --scroll-track: var(--ink);
+  --scroll-thumb: var(--el);
+  --scroll-thumb-light: var(--el);
+}
+/* The whole-screen field (the Lobby under its den, the raid room, a win's
+   sheet): the game's gold, 20% of the way to the cream, the same for every
+   fighter (owner, 4 Dec: nothing changes colour with the fighter but the
+   fighter's own name plate and seats, which keep --fighter). Mixed in
+   oklab; without color-mix it is the gold as it is. */
+:root[data-ui="poster"] :is(.lobby-layer, .room-screen, #arena-overlay) {
+  --field: var(--gold);
+}
+@supports (color: color-mix(in oklab, red 80%, white)) {
+  :root[data-ui="poster"] :is(.lobby-layer, .room-screen, #arena-overlay) {
+    --field: color-mix(in oklab, var(--gold) 80%, #f4ead5);
+  }
+}
+@supports (color: oklch(from red l c h)) {
+  :root[data-ui="poster"] {
+    --el-text: oklch(from var(--el) max(l, 0.72) c h);
+  }
+}

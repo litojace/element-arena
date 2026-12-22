@@ -1,0 +1,158 @@
+/* Signature portrait frames: the frames that used to be a plain ring now
+   have art of their own (owner, 18 Nov 2026). Same layout as the other
+   frames: ::before is the art (viewBox -70…70 around a radius-50
+   portrait, hence inset -20%). Still images: nothing animates.
+   Generated from scripts/signature-frame-art.mjs. */
+.raid-cosmetic-preview.raid-cosmetic-preview:is(
+    [data-cosmetic="wayfarer-frame"],
+    [data-cosmetic="champion-laurel"],
+    [data-cosmetic="galaxy-frame"],
+    [data-cosmetic="retro-frame"],
+    [data-cosmetic="season-aurora-frame"],
+    [data-cosmetic="season-ember-frame"],
+    [data-cosmetic="season-tide-frame"],
+    [data-cosmetic="season-astral-frame"]
+  ) {
+  position: relative;
+  border-radius: 50% !important;
+  box-shadow: none;
+  background: none;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview:is(
+    [data-cosmetic="wayfarer-frame"],
+    [data-cosmetic="champion-laurel"],
+    [data-cosmetic="galaxy-frame"],
+    [data-cosmetic="retro-frame"],
+    [data-cosmetic="season-aurora-frame"],
+    [data-cosmetic="season-ember-frame"],
+    [data-cosmetic="season-tide-frame"],
+    [data-cosmetic="season-astral-frame"]
+  )::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+/* The art carries every ornament: no separate one (the old planet). */
+.raid-cosmetic-preview.raid-cosmetic-preview:is(
+    [data-cosmetic="wayfarer-frame"],
+    [data-cosmetic="champion-laurel"],
+    [data-cosmetic="galaxy-frame"],
+    [data-cosmetic="retro-frame"],
+    [data-cosmetic="season-aurora-frame"],
+    [data-cosmetic="season-ember-frame"],
+    [data-cosmetic="season-tide-frame"],
+    [data-cosmetic="season-astral-frame"]
+  )::after {
+  content: none;
+}
+
+/* Wayfarer (Rare): rope ring, compass points and a compass crown. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="wayfarer-frame"] {
+  --frame-glow: #9ff3d8aa;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="wayfarer-frame"]::before {
+  background-image: url("./frames/signature-wayfarer-frame.svg");
+}
+
+/* Champion laurel (Legendary): a gold medal with laurels in relief, a star and a blue ribbon. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="champion-laurel"] {
+  --frame-glow: #ffd36bcc;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="champion-laurel"]::before {
+  background-image: url("./frames/signature-champion-laurel.svg");
+}
+
+/* Planet-ring (Mythic): nebula and stars, a ringed planet and an orbit behind the portrait. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="galaxy-frame"] {
+  --frame-glow: #a77bffaa;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="galaxy-frame"]::before {
+  background-image: url("./frames/signature-galaxy-frame.svg");
+}
+
+/* Cartridge (Rare): the portrait is a game cartridge's label. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="retro-frame"] {
+  --frame-glow: #7fb2ffaa;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="retro-frame"]::before {
+  background-image: url("./frames/signature-retro-frame.svg");
+}
+
+/* Aurora Trails: northern lights, stars and snowy pines. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-aurora-frame"] {
+  --frame-glow: #9ff3d8bb;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-aurora-frame"]::before {
+  background-image: url("./frames/signature-season-aurora-frame.svg");
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-aurora-frame"][data-tier]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #9ff3d8,
+    #ffffff,
+    #b6a0ff,
+    #4fc9a8,
+    #9ff3d8
+  );
+}
+
+/* Ember Festival: fireworks over the top, paper lanterns below. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-ember-frame"] {
+  --frame-glow: #ffb980bb;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-ember-frame"]::before {
+  background-image: url("./frames/signature-season-ember-frame.svg");
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-ember-frame"][data-tier]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #ffb980,
+    #fff1c4,
+    #ff7a3a,
+    #ffe39d,
+    #ffb980
+  );
+}
+
+/* Tidal Voyage: a ship's wheel with a ripple of sea. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-tide-frame"] {
+  --frame-glow: #86deffbb;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-tide-frame"]::before {
+  background-image: url("./frames/signature-season-tide-frame.svg");
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-tide-frame"][data-tier]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #86deff,
+    #ffffff,
+    #b9f5e9,
+    #3aa6d6,
+    #86deff
+  );
+}
+
+/* Astral Carnival: a striped tent band, valance, marquee bulbs and stars. */
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-astral-frame"] {
+  --frame-glow: #d2b0ffbb;
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-astral-frame"]::before {
+  background-image: url("./frames/signature-season-astral-frame.svg");
+}
+.raid-cosmetic-preview.raid-cosmetic-preview[data-cosmetic="season-astral-frame"][data-tier]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #d2b0ff,
+    #fff0fa,
+    #ffb5da,
+    #8a5fd6,
+    #d2b0ff
+  );
+}

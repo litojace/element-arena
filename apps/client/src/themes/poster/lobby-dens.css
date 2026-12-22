@@ -1,0 +1,1059 @@
+/* Dens (docs/lobby-dens.md; drawings in apps/client/src/lobby-dens/): the
+   room behind the party on the Lobby's stage, and the picker's thumbnails.
+
+   Colour: the drawings' .w .wd .wh (wall, deep, light) and .wo .wo2 (wood)
+   take the den's own palette (kit.ts svg(): --den-w…), so a den is a place
+   whoever stands in it. Nothing in a den follows the shown fighter
+   (owner, 4 Dec).
+
+   Motion: each moving piece names its loop (.den-sway, .den-flicker…) and
+   its start (--d, a negative delay), on a box of its own over the den's
+   still <svg> (.den-plane, lobby-dens/motion-layers.ts), and every loop
+   animates only transform and opacity: the compositor runs it and nothing
+   is painted again (inside the <svg> a moving piece repainted the whole
+   backdrop every frame, 15 Dec). A fading loop (den-glow…) multiplies the
+   piece's own opacity (--o), so a faint glow breathes without turning
+   bright. Every moving piece also has .den-m, so each rule ends in a class
+   (no attribute or * at the end: the whole page's rules are checked on
+   every battle HUD change). Nothing moves for Reduce motion, Low graphics
+   (.is-still, lobby-screen.ts) or in a thumbnail. */
+:root[data-ui="poster"] .den-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--field);
+  pointer-events: none;
+  /* Its moving pieces lay out and paint inside it, never the page's. */
+  contain: strict;
+}
+:root[data-ui="poster"] .den-art > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+:root[data-ui="poster"] .den-art .w {
+  fill: var(--den-w);
+}
+:root[data-ui="poster"] .den-art .wd {
+  fill: var(--den-wd);
+}
+:root[data-ui="poster"] .den-art .wh {
+  fill: var(--den-wh);
+}
+:root[data-ui="poster"] .den-art .wo {
+  fill: var(--den-wo);
+}
+:root[data-ui="poster"] .den-art .wo2 {
+  fill: var(--den-wo2);
+}
+
+/* The den moves whenever any of it can be seen: under a sheet, a panel
+   or a dialog, and while they open and close (owner, 10 Dec). It pauses
+   only where the Lobby is hidden whole, under a full-screen layer (PLAY's
+   mode screen, Rooms: is-away, lobby-screen.ts LOBBY_HIDERS), and moves
+   again from the frame that layer starts to leave. Paused, not stopped:
+   it picks up where it was. (In the Plaza the Lobby is not drawn, and in
+   a match it is gone.) */
+:root[data-ui="poster"]
+  .lobby-layer.is-away
+  .den-plane
+  :is(.den-m, .den-gust, .den-stir) {
+  animation-play-state: paused;
+}
+
+/* The moving pieces (lobby-dens/motion-layers.ts, docs/lobby-dens.md
+   "Moving pieces, composited"): each its own box over the den's still
+   <svg>, so the compositor moves it and nothing is painted again. The
+   plane stands at the box's bottom middle, where the <svg>'s xMidYMax
+   slice puts the drawing's (800, 720), and draws in drawing units scaled
+   as the <svg> is (--k, index.ts): max(width / 1600, height / 720). */
+:root[data-ui="poster"] .den-art > .den-plane {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+:root[data-ui="poster"] .den-plane > .den-k {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--k, 1)) translate(-800px, -720px);
+}
+:root[data-ui="poster"] .den-plane :is(.den-g, .den-o, .den-m, .den-run) {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+:root[data-ui="poster"] .den-plane :is(.den-g, .den-o) {
+  transform-origin: 0 0;
+}
+:root[data-ui="poster"] .den-plane .den-run {
+  display: block;
+  overflow: visible;
+}
+
+/* Every moving piece turns and scales about its own box. */
+:root[data-ui="poster"] .den-plane .den-m {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation-delay: var(--d, 0s);
+}
+:root[data-ui="poster"] .den-plane :is(.den-m, .den-gust, .den-stir) {
+  animation-iteration-count: infinite;
+}
+:root[data-ui="poster"] .den-plane .den-sway {
+  --amp: 3deg;
+  transform-origin: 50% 0;
+  animation-name: den-flutter;
+  animation-duration: calc(4.6s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-sway-slow {
+  --amp: 1.6deg;
+  transform-origin: 50% 0;
+  animation-name: den-flutter;
+  animation-duration: calc(7s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-rustle {
+  /* A palm's crown (dens/beach.ts): its leaves stir about the trunk's top,
+     slow and small, and the trunk stays put (owner, 8 Dec: "rung rinh tán
+     cây nhẹ thôi chứ đừng đung đưa nguyên cái thân cây"). No gusts. */
+  --amp: 1.8deg;
+  animation-name: den-flutter;
+  animation-duration: calc(6.4s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-from-foot {
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"] .den-plane .den-orbit {
+  animation-name: den-turn;
+  animation-duration: 26s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-spin {
+  animation-name: den-turn;
+  animation-duration: 14s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-mote {
+  animation-name: den-mote;
+  animation-duration: calc(7.8s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-drift {
+  animation-name: den-drift;
+  animation-duration: calc(14s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-plane .den-bob {
+  animation-name: den-bob;
+  animation-duration: calc(1.8s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-plane .den-hover {
+  animation-name: den-hover;
+  animation-duration: calc(2.6s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-plane .den-breathe {
+  transform-origin: 50% 100%;
+  animation-name: den-breathe;
+  animation-duration: calc(4.2s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-door {
+  transform-origin: 100% 50%;
+  animation-name: den-door;
+  animation-duration: calc(4.6s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-plane .den-scuttle {
+  animation-name: den-scuttle;
+  animation-duration: 6s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-plane .den-crawl {
+  /* The Beach Hut's crabs (dens/beach.ts): short scuttles with rests
+     between, slower than den-scuttle (owner, 8 Dec: "con cua bò từ từ thôi
+     nhanh quá"): 64 px each way in 16 s, 16 px a step over 2.4 s. */
+  animation-name: den-crawl;
+  animation-duration: 16s;
+  animation-timing-function: linear;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-plane .den-flicker {
+  transform-origin: 50% 100%;
+  animation-name: den-flicker;
+  animation-duration: calc(1.9s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-glow {
+  animation-name: den-glow;
+  animation-duration: calc(4.6s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-hum {
+  animation-name: den-hum;
+  animation-duration: calc(2.2s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-plane .den-twinkle {
+  animation-name: den-twinkle;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-blink {
+  animation-name: den-blink;
+  animation-duration: 1.6s;
+  animation-timing-function: steps(1);
+}
+:root[data-ui="poster"] .den-plane .den-window {
+  animation-name: den-window;
+  animation-duration: 9s;
+  animation-timing-function: steps(1);
+}
+:root[data-ui="poster"] .den-plane .den-neon {
+  animation-name: den-neon;
+  animation-duration: calc(11s * var(--s, 1));
+  animation-timing-function: steps(1);
+}
+:root[data-ui="poster"] .den-plane .den-beacon {
+  animation-name: den-beacon;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-plane .den-wink {
+  animation-name: den-wink;
+  animation-duration: calc(7s * var(--s, 1));
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-steam {
+  animation-name: den-steam;
+  animation-duration: calc(2.8s * var(--s, 1));
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-plane .den-smoke {
+  animation-name: den-steam;
+  animation-duration: calc(4.4s * var(--s, 1));
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-plane .den-zz {
+  animation-name: den-steam;
+  animation-duration: calc(3.4s * var(--s, 1));
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-plane .den-spark {
+  animation-name: den-spark;
+  animation-duration: calc(2.4s * var(--s, 1));
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-plane .den-fall {
+  animation-name: den-fall;
+  animation-duration: var(--t, 9s);
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-petals {
+  /* What the stage shows of the dojo, and where the party stands on it
+     (drawing units): lobby-dens/index.ts sets it from camera.ts denView;
+     until measured, a phone's alone (PHONE_VIEW). */
+  --den-left: 160;
+  --den-width: 1280;
+  --den-top: 0;
+  --den-lane-l: 580;
+  --den-lane-r: 980;
+}
+:root[data-ui="poster"] .den-art .den-petal {
+  /* Each petal (dens/dojo.ts) starts just above the top edge of the den
+     as seen, at its place across it (--x0), owner 9 Dec. */
+  transform: translate(
+    calc(var(--x0) * 1px),
+    calc((var(--den-top) - 30) * 1px)
+  );
+}
+:root[data-ui="poster"] .den-plane :is(.den-sakura, .den-sakura-turn) {
+  /* Each falls in the first 55% of its loop (--t, 15 to 17 s), lands,
+     lies still ~31% (about 5 s), fades, and falls again from the top
+     (owner, 8 Dec). The fall and the flutter share the loop, so a landed
+     petal never moves. */
+  animation-duration: var(--t, 16s);
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-sakura {
+  /* From above the top edge down to where it lands (--fl). */
+  --fy: calc((var(--fl) - var(--den-top) + 30) * 1px);
+  animation-name: den-sakura-fall;
+}
+:root[data-ui="poster"] .den-plane .den-sakura-turn {
+  animation-name: den-sakura-turn;
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-plane .den-cross {
+  animation-name: den-slide;
+  animation-duration: var(--t, 20s);
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-stream {
+  animation-name: den-slide;
+  animation-duration: var(--t, 20s);
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-wave {
+  animation-name: den-slide;
+  animation-duration: 7s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-flow {
+  animation-name: den-flow;
+  animation-duration: 1.6s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-scan {
+  animation-name: den-scan;
+  animation-duration: 2.4s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-shoot {
+  animation-name: den-shoot;
+  animation-duration: 11s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-plane .den-comet {
+  animation-name: den-comet;
+  animation-duration: 13s;
+  animation-timing-function: linear;
+}
+
+/* Wind (owner, 5 Dec: "thông minh và tự nhiên hơn"): now and then a gust
+   crosses the room from left to right, a weak one and a strong one in each
+   21 s, swinging what hangs or grows (each piece's --gx, its place across
+   the den, 0 to 1: lobby-dens/index.ts placeGusts) on top of its own idle
+   flutter. A stir (.is-stirred, stirDen: a new fighter in the middle, a
+   friend joining) sends one more gust through and makes the flames flare.
+   Each runs on a box of its own inside the piece (.den-gust, .den-stir:
+   lobby-dens/motion-layers.ts), turning about the same point, so the turns
+   add up and every animation stays one the compositor can run (two on one
+   box, added with animation-composition, it can't). The stir and the flare
+   loop like every den piece (one rule loops them all,
+   tests/unit/ui-theme.test.ts), but over 3.4 s, the time .is-stirred stays
+   (STIR_MS), and they move only in its first 2.4 s (the flare 1.6 s), so
+   each piece, its delay included, has come to rest before the class goes. */
+:root[data-ui="poster"] .den-plane :is(.den-gust, .den-stir) {
+  position: absolute;
+  inset: 0;
+  transform-origin: inherit;
+}
+:root[data-ui="poster"] .den-plane :is(.den-sway, .den-sway-slow) > .den-gust {
+  animation-name: den-gust;
+  animation-duration: 21s;
+  animation-delay: calc(var(--gx, 0) * 1.6s - 5s);
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"]
+  .den-art.is-stirred
+  .den-plane
+  :is(.den-sway, .den-sway-slow)
+  > .den-gust
+  > .den-stir {
+  animation-name: den-stir;
+  animation-duration: 3.4s;
+  animation-delay: calc(var(--gx, 0) * 0.9s);
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"]
+  .den-art.is-stirred
+  .den-plane
+  .den-flicker
+  > .den-gust
+  > .den-stir {
+  animation-name: den-flare;
+  animation-duration: 3.4s;
+  animation-delay: calc(var(--gx, 0) * 0.9s);
+  animation-timing-function: ease-in-out;
+}
+
+/* Nothing moves for Reduce motion (the player's switch), Low graphics and
+   the picker's thumbnails; nor the ink drawing a den shows until its
+   painted one is in (its pieces still sit inside its <svg>, where moving
+   would repaint it whole). */
+:root[data-ui="poster"]
+  .den-art.is-still
+  .den-plane
+  :is(.den-m, .den-gust, .den-stir),
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .den-plane
+  :is(.den-m, .den-gust, .den-stir) {
+  animation: none !important;
+}
+/* A clock's second hand (kit.ts clock(), turned each second by index.ts)
+   hides there too; the hour and minute hands keep the time. So do the
+   dojo's falling petals, which would hang at the top: only those lying on
+   the floor show. */
+:root[data-ui="poster"] .den-art.is-still :is(.den-sec, .den-petal),
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .den-art
+  :is(.den-sec, .den-petal) {
+  display: none;
+}
+
+/* A swing that never quite repeats within its beat: uneven reaches either
+   side, as a light draught moves a thing. */
+@keyframes den-flutter {
+  0%,
+  100% {
+    transform: rotate(calc(var(--amp) * -0.8));
+  }
+  18% {
+    transform: rotate(calc(var(--amp) * 0.6));
+  }
+  33% {
+    transform: rotate(calc(var(--amp) * -0.2));
+  }
+  52% {
+    transform: rotate(calc(var(--amp) * 0.9));
+  }
+  71% {
+    transform: rotate(calc(var(--amp) * -0.5));
+  }
+  86% {
+    transform: rotate(calc(var(--amp) * 0.3));
+  }
+}
+/* Two gusts in 21 s, a weak one and a strong one, each dying away. */
+@keyframes den-gust {
+  0%,
+  26%,
+  38%,
+  72%,
+  92%,
+  100% {
+    transform: rotate(0deg);
+  }
+  29% {
+    transform: rotate(calc(var(--amp) * 1.2));
+  }
+  32% {
+    transform: rotate(calc(var(--amp) * -0.5));
+  }
+  35% {
+    transform: rotate(calc(var(--amp) * 0.25));
+  }
+  75% {
+    transform: rotate(calc(var(--amp) * 2.4));
+  }
+  78.5% {
+    transform: rotate(calc(var(--amp) * -1.1));
+  }
+  82% {
+    transform: rotate(calc(var(--amp) * 1.4));
+  }
+  85.5% {
+    transform: rotate(calc(var(--amp) * -0.6));
+  }
+  89% {
+    transform: rotate(calc(var(--amp) * 0.3));
+  }
+}
+/* A stir's gust: quick and lively, settling in 2.4 s. */
+@keyframes den-stir {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8.5% {
+    transform: rotate(calc(var(--amp) * 2.2));
+  }
+  21% {
+    transform: rotate(calc(var(--amp) * -1.4));
+  }
+  34% {
+    transform: rotate(calc(var(--amp) * 0.9));
+  }
+  46.5% {
+    transform: rotate(calc(var(--amp) * -0.45));
+  }
+  59.5% {
+    transform: rotate(calc(var(--amp) * 0.15));
+  }
+}
+@keyframes den-flare {
+  0%,
+  47%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.12, 1.22);
+  }
+  28% {
+    transform: scale(0.98, 0.95);
+  }
+}
+@keyframes den-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Dust wanders up on the air, not along a line. */
+@keyframes den-mote {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(10px, -9px);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate(4px, -20px);
+    opacity: 0.85;
+  }
+  75% {
+    transform: translate(16px, -30px);
+    opacity: 0.45;
+  }
+}
+@keyframes den-drift {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes den-bob {
+  to {
+    transform: translateY(-8px);
+  }
+}
+@keyframes den-hover {
+  to {
+    transform: translateY(-14px) rotate(1.5deg);
+  }
+}
+/* Breathing in, a short hold, and a slower breath out. */
+@keyframes den-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  38%,
+  52% {
+    transform: scale(1.03, 1.07);
+  }
+}
+@keyframes den-door {
+  to {
+    transform: scaleX(0.8);
+  }
+}
+@keyframes den-crawl {
+  0%,
+  10% {
+    transform: translateX(0);
+    animation-timing-function: ease-in-out;
+  }
+  25%,
+  35% {
+    transform: translateX(16px);
+    animation-timing-function: ease-in-out;
+  }
+  50%,
+  60% {
+    transform: translateX(32px);
+    animation-timing-function: ease-in-out;
+  }
+  75%,
+  85% {
+    transform: translateX(48px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateX(64px);
+  }
+}
+@keyframes den-scuttle {
+  0%,
+  20% {
+    transform: translateX(0);
+  }
+  80%,
+  100% {
+    transform: translateX(64px);
+  }
+}
+/* A flame never beats in time: seven uneven licks in each turn. */
+@keyframes den-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  13% {
+    transform: scale(1.04, 0.93);
+  }
+  27% {
+    transform: scale(0.97, 1.06);
+  }
+  41% {
+    transform: scale(1.06, 0.95);
+  }
+  56% {
+    transform: scale(0.98, 1.03);
+  }
+  68% {
+    transform: scale(1.03, 0.9);
+  }
+  83% {
+    transform: scale(0.95, 1.08);
+  }
+}
+/* A glow brightens slowly, wavers, and fades back. */
+@keyframes den-glow {
+  0%,
+  100% {
+    opacity: calc(var(--o, 1) * 0.6);
+  }
+  35% {
+    opacity: calc(var(--o, 1) * 1);
+  }
+  48% {
+    opacity: calc(var(--o, 1) * 0.84);
+  }
+  62% {
+    opacity: calc(var(--o, 1) * 0.97);
+  }
+}
+@keyframes den-hum {
+  from {
+    opacity: calc(var(--o, 1) * 0.8);
+  }
+  to {
+    opacity: calc(var(--o, 1) * 1);
+  }
+}
+@keyframes den-twinkle {
+  0%,
+  100% {
+    opacity: calc(var(--o, 1) * 1);
+  }
+  50% {
+    opacity: calc(var(--o, 1) * 0.25);
+  }
+}
+@keyframes den-blink {
+  0% {
+    opacity: calc(var(--o, 1) * 1);
+  }
+  50% {
+    opacity: calc(var(--o, 1) * 0.25);
+  }
+}
+@keyframes den-window {
+  0% {
+    opacity: calc(var(--o, 1) * 1);
+  }
+  60% {
+    opacity: calc(var(--o, 1) * 0.08);
+  }
+}
+/* A neon tube holds, then stutters: twice in each turn, never alike. */
+@keyframes den-neon {
+  0%,
+  30.5%,
+  32.5%,
+  34%,
+  71.5%,
+  73.5% {
+    opacity: 1;
+  }
+  30%,
+  32%,
+  33.4% {
+    opacity: 0.3;
+  }
+  71% {
+    opacity: 0.5;
+  }
+}
+@keyframes den-beacon {
+  from {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+/* A blink, and now and then a double one. */
+@keyframes den-wink {
+  0%,
+  58%,
+  62%,
+  86%,
+  89.5%,
+  93.5%,
+  100% {
+    transform: scaleY(1);
+  }
+  60%,
+  88%,
+  91.5% {
+    transform: scaleY(0.1);
+  }
+}
+/* Steam and smoke rise, lean and spread as they thin. */
+@keyframes den-steam {
+  0% {
+    transform: translate(0, 0) scale(0.85);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.85;
+  }
+  60% {
+    transform: translate(4px, -15px) scale(1.12);
+  }
+  100% {
+    transform: translate(-3px, -30px) scale(1.45);
+    opacity: 0;
+  }
+}
+@keyframes den-spark {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(12px, -150px);
+    opacity: 0;
+  }
+}
+@keyframes den-fall {
+  to {
+    transform: translateY(var(--fall));
+  }
+}
+@keyframes den-sakura-fall {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  55%,
+  86% {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 0;
+  }
+}
+/* Sway side to side, turn, and flip through the edge (scaleX through 0)
+   while falling; flat on the floor (squashed in depth) from 55%. */
+@keyframes den-sakura-turn {
+  0% {
+    transform: translateX(0) scale(1, 1) rotate(0deg) scaleX(1);
+  }
+  10% {
+    transform: translateX(calc(var(--sw) * 16px)) scale(1, 1) rotate(50deg)
+      scaleX(0.15);
+  }
+  20% {
+    transform: translateX(calc(var(--sw) * -12px)) scale(1, 1) rotate(110deg)
+      scaleX(-0.9);
+  }
+  30% {
+    transform: translateX(calc(var(--sw) * 14px)) scale(1, 1) rotate(160deg)
+      scaleX(-0.2);
+  }
+  40% {
+    transform: translateX(calc(var(--sw) * -9px)) scale(1, 1) rotate(220deg)
+      scaleX(0.9);
+  }
+  48% {
+    transform: translateX(calc(var(--sw) * 5px)) scale(1, 0.8)
+      rotate(calc(var(--ra) * 0.8)) scaleX(0.5);
+  }
+  55%,
+  100% {
+    transform: translateX(0) scale(1, 0.55) rotate(var(--ra)) scaleX(1);
+  }
+}
+@keyframes den-slide {
+  to {
+    transform: translateX(var(--x));
+  }
+}
+@keyframes den-flow {
+  to {
+    transform: translateX(78px);
+  }
+}
+@keyframes den-scan {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(120px);
+    opacity: 0;
+  }
+}
+@keyframes den-shoot {
+  0% {
+    transform: translate(1500px, 40px);
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  9% {
+    transform: translate(900px, 230px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(900px, 230px);
+    opacity: 0;
+  }
+}
+@keyframes den-comet {
+  0% {
+    transform: translate(560px, 150px);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  14% {
+    transform: translate(290px, 250px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(290px, 250px);
+    opacity: 0;
+  }
+}
+
+/* Your den's icon, first in the top bar's scene switch, beside the Lobby's
+   tab (hub-scene.ts): a sofa on the switch's ink, cream as the Plaza's
+   word, gold under a finger and while its sheet is open. Narrower than a
+   tab: 40 px, 34 on a phone, whose hit area phone-fit.css takes to 44. */
+:root[data-ui="poster"] .hub-scenes > .hub-den {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  background: none;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .hub-scenes > .hub-den .menu-option-icon {
+  width: 22px;
+  height: 22px;
+  /* The button's colour (a menu icon brings its own). */
+  color: inherit;
+}
+:root[data-ui="poster"] .hub-scenes > .hub-den:is(:hover, :focus-visible),
+:root[data-ui="poster"] .hub-scenes.is-den-open > .hub-den {
+  color: var(--gold);
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .hub-scenes > .hub-den {
+    width: 34px;
+  }
+  :root[data-ui="poster"] .hub-scenes > .hub-den .menu-option-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+/* The den is the Lobby's room: on the Plaza its icon folds away, and pops
+   back as the Lobby returns (owner, 4 Dec; hub-scene.ts markHubScene makes
+   it inert there). It closes to nothing, the gap beside it too, so the
+   switch shrinks to its two tabs and stays centred where it was placed. */
+:root[data-ui="poster"] .hub-scenes > .hub-den {
+  transition:
+    width 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    margin 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.2s ease 0.06s,
+    scale 0.3s cubic-bezier(0.34, 1.6, 0.64, 1),
+    visibility 0s;
+}
+:root[data-ui="poster"]
+  .hub-scenes[data-scene]:where(:not([data-scene="lobby"]))
+  > .hub-den {
+  width: 0;
+  margin-right: -2px;
+  opacity: 0;
+  scale: 0.4;
+  visibility: hidden;
+  overflow: hidden;
+  transition:
+    width 0.24s ease,
+    margin 0.24s ease,
+    opacity 0.14s ease,
+    scale 0.2s ease,
+    visibility 0s linear 0.24s;
+}
+/* As strong as the rule above, and after it: no fold, no pop. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .hub-scenes[data-scene]
+  > .hub-den {
+  transition: none;
+}
+
+/* The picker: a tile per den, its picture over its name and what it takes
+   (in use, free, yours, a level, a price). Four across on a wide screen,
+   two rows; on a phone the sheet scrolls. */
+:root[data-ui="poster"] .den-picker-note {
+  margin: 0 0 12px;
+  color: var(--ui-dim);
+  font: 600 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .den-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+:root[data-ui="poster"] .den-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .den-tile:is(:hover, :focus-visible) {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+}
+:root[data-ui="poster"] .den-tile.is-use {
+  border-color: var(--hot);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+:root[data-ui="poster"] .den-picker.is-busy .den-tile {
+  cursor: progress;
+  opacity: 0.7;
+}
+:root[data-ui="poster"] .den-art.den-thumb {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  aspect-ratio: 20 / 9;
+  border-bottom: 3px solid var(--ink);
+}
+/* A thumbnail is one small picture of the den (lobby-dens/index.ts
+   denThumb), at the box's own 20:9. */
+:root[data-ui="poster"] .den-art.den-thumb > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:root[data-ui="poster"] .den-tile.is-level .den-thumb,
+:root[data-ui="poster"] .den-tile.is-coins .den-thumb {
+  filter: saturate(0.55) brightness(0.92);
+}
+:root[data-ui="poster"] .den-tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* A long name keeps its line; the tag drops under it on a narrow tile. */
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+:root[data-ui="poster"] .den-tile-foot b {
+  min-width: 0;
+  white-space: nowrap;
+  font: 400 calc(15px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .den-tile-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 800 calc(11px * var(--text-scale, 1)) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .den-tile-tag .menu-option-icon {
+  width: 13px;
+  height: 13px;
+}
+:root[data-ui="poster"] .den-tile.is-use .den-tile-tag {
+  background: var(--hot);
+  color: var(--ink);
+}
+/* A price: the coins' gold on the tag's ink (kit.css, .ui-price). */
+/* The confirm's picture (askConfirm's art). */
+:root[data-ui="poster"] .ui-modal-art .den-art.den-thumb {
+  border: 3px solid var(--ink);
+}
+
+/* No band over the room (owner, 4 Dec: option E). The drawing runs up
+   under the top bar, which stands bare on it: the card and the switch are
+   ink blocks, the coins' number and the gear carry their own outline and
+   shadow. Every den keeps the strip behind the bar (above y 106 of its 720
+   units, where a phone's card ends) to plain wall, ceiling or sky
+   (docs/lobby-dens.md, "Drawing a den"; lobby-dens.spec.ts). */
+
+/* The Lobby's camera (lobby-dens/camera.ts, docs/lobby-dens.md "The
+   camera"). Each den is drawn past its 1600×720 box, so the drawing shows
+   past its box here (the den's own box still crops it; the picker's
+   thumbnails keep the box). With friends, lobby-screen.ts sets its
+   transform: the room shrinks about the screen's bottom middle and rises
+   so the party's feet stand on the floor. The move is one transform on the
+   drawing, never its pieces, eased like the fighters' glide (a little
+   longer: the room settles after them). Reduce motion and Low graphics
+   snap, as the fighters do (.is-still, lobby-screen.ts). */
+:root[data-ui="poster"] .lobby-backdrop .den-art > svg {
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"] .lobby-backdrop .den-art > :is(svg, .den-plane) {
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-ui="poster"]
+  .lobby-backdrop
+  .den-art.is-still
+  > :is(svg, .den-plane),
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .lobby-backdrop
+  .den-art
+  > :is(svg, .den-plane) {
+  transition: none;
+}

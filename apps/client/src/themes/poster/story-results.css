@@ -1,0 +1,351 @@
+/*
+ * A story stage's results (story/story-results.ts): the match's results
+ * sheet (match-sheet.css, sheets.css), with the stage's three stars, its
+ * goals, the time, the first clear's pay and whether the stars are saved.
+ *
+ * Won or lost, the sheet is ink with cream words (is-dark, sheets.css:
+ * the owner, 20 Dec 2026), unlike a match's or a raid's win, which is the
+ * fighter's element colour: the stars and words stand on bare ink. A star
+ * won is --star (the game's gold: tokens.css) with an ink edge and a
+ * cream glint; one not won is a dim cream outline. The goals met are
+ * bold cream, the rest the quieter --ui-dim. NEW is the game's one "new"
+ * tag (--tx-new). The pay is a price, so it keeps its card (CLAUDE.md,
+ * rule 4): coins gold, XP --tx-time, as everywhere.
+ */
+:root[data-ui="poster"] #arena-overlay .story-sheet .panel-scroll {
+  color: var(--paper);
+}
+:root[data-ui="poster"] .story-sheet .story-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0 10px;
+}
+:root[data-ui="poster"] .story-sheet .story-stars i {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .story-sheet :is(.story-stars, .story-goal-star) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linejoin: round;
+}
+/* A star not won: its outline, dim, in the words' colour. */
+:root[data-ui="poster"] .story-sheet .story-star-body {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-width: 1.2;
+}
+:root[data-ui="poster"] .story-sheet .story-star-glint {
+  display: none;
+}
+/* A star won: --star (tokens.css), an ink edge and a cream glint, laid
+   over its empty slot (story-results.ts, WON_STAR). */
+:root[data-ui="poster"] .story-sheet svg.story-star-won {
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-star-won .story-star-body {
+  fill: var(--star);
+  stroke: var(--ink);
+  stroke-opacity: 1;
+}
+:root[data-ui="poster"] .story-sheet .story-star-won .story-star-glint {
+  display: inline;
+  fill: var(--paper);
+  opacity: 0.9;
+}
+
+/* The stars' reveal (story/star-reveal.ts): each star won pops in with a
+   ring of its colour, its goal's row lights and fades, and all three give
+   the row one glow. These are its parts at rest: the ring and the lights
+   clear (opacity 0); the reveal's Web Animations bring them in and take
+   them out, and Reduce motion never starts them. */
+:root[data-ui="poster"] .story-sheet .story-stars {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-ui="poster"] .story-sheet .story-stars i {
+  position: relative;
+}
+:root[data-ui="poster"] .story-sheet .story-star-ring {
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--star);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-sheet .story-stars-glow {
+  position: absolute;
+  inset: -12px -28px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--star) 45%, transparent),
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-sheet .story-goal-glow {
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--star) 20%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The goals not met, in the quieter cream. */
+:root[data-ui="poster"] .story-sheet .story-goals li:not(.is-met) {
+  color: var(--ui-dim);
+}
+
+:root[data-ui="poster"] .story-sheet .story-goals {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+}
+:root[data-ui="poster"] .story-sheet .story-goals li {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  text-align: start;
+}
+:root[data-ui="poster"] .story-sheet .story-goals li.is-met {
+  font-weight: 700;
+}
+:root[data-ui="poster"] .story-sheet .story-goal-star {
+  position: relative;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+}
+:root[data-ui="poster"] .story-sheet .story-goal-words {
+  flex: 1 1 auto;
+}
+:root[data-ui="poster"] .story-sheet :is(.story-time, .story-note) {
+  margin: 10px 0 0;
+  text-align: center;
+}
+:root[data-ui="poster"] .story-sheet .story-time {
+  font-variant-numeric: tabular-nums;
+}
+/* (The sheet's notes are grey on its ink; these take the sheet's words.) */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .story-sheet
+  :is(p.story-stars, p.story-time, p.story-note) {
+  color: inherit;
+}
+:root[data-ui="poster"] .story-sheet .story-pay {
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+  padding: 8px 16px 10px;
+  /* On the ink sheet: one step lighter, with an edge, as the recap card
+     on a defeat's sheet has (screens.css). */
+  border: 1px solid var(--ui-line-2);
+  background: var(--ink-1);
+  color: var(--paper);
+  text-align: center;
+}
+:root[data-ui="poster"] #arena-overlay .story-sheet .story-pay-head {
+  margin: 0 0 6px;
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 0.8em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .story-sheet .story-pay-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-xp {
+  color: var(--tx-time);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* Whether the stars are kept: bare words (CLAUDE.md, rule 4), with the
+   state's colour on a mark before them (severity.css): a tick once saved,
+   the sign when they couldn't be. */
+:root[data-ui="poster"] #arena-overlay#arena-overlay .story-sheet p.story-save {
+  margin: 10px 0 0;
+  color: inherit;
+  text-align: center;
+  font-weight: 700;
+}
+:root[data-ui="poster"]
+  .story-sheet
+  .story-save:is(.is-saved, .is-error)::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+  vertical-align: -0.14em;
+  background: var(--sev-ok);
+  -webkit-mask: var(--sev-tick) center / contain no-repeat;
+  mask: var(--sev-tick) center / contain no-repeat;
+}
+:root[data-ui="poster"] .story-sheet .story-save.is-error::before {
+  background: var(--sev-danger);
+  -webkit-mask-image: var(--sev-sign);
+  mask-image: var(--sev-sign);
+}
+
+/* Play again and Leave: one size, the wider label's (CLAUDE.md, rule 5). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .story-sheet
+  .result-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-inline: auto;
+}
+
+/* A phone held sideways: the stars and the goals closer. */
+@container (max-height: 460px) {
+  :root[data-ui="poster"] .story-sheet .story-stars {
+    margin: 0 0 6px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-stars i {
+    width: 38px;
+    height: 38px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goals {
+    gap: 0;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goals li {
+    min-height: 28px;
+  }
+  :root[data-ui="poster"]
+    .story-sheet
+    :is(.story-time, .story-note, .story-save, .story-pays) {
+    margin-top: 6px;
+  }
+}
+
+/* Two columns where the sheet is wide (every phone held sideways, a
+   Keeper's narrower sheet too): the
+   stars and goals, then the time, the pay and the save line beside them,
+   so a phone shows it all without scrolling. One under the other where it
+   is narrow. */
+:root[data-ui="poster"] .story-sheet .story-body {
+  container-type: inline-size;
+}
+:root[data-ui="poster"] .story-sheet .story-col {
+  min-width: 0;
+}
+@container (min-width: 440px) {
+  :root[data-ui="poster"] .story-sheet .story-cols {
+    display: grid;
+    /* The note's column wraps first, the goals keep their line. */
+    grid-template-columns: minmax(0, max-content) minmax(0, 17em);
+    justify-content: center;
+    align-items: center;
+    gap: 0 28px;
+  }
+  :root[data-ui="poster"]
+    .story-sheet
+    .story-cols
+    .story-col
+    + .story-col
+    > :first-child {
+    margin-top: 0;
+  }
+}
+
+/* A big screen: the sheet's words and stars a size up, so they don't sit
+   small in the middle of it. */
+@container (min-height: 640px) {
+  :root[data-ui="poster"] .story-sheet .story-body {
+    font-size: 1.2em;
+  }
+  :root[data-ui="poster"] .story-sheet .story-stars i {
+    width: 60px;
+    height: 60px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goal-star {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-goals li {
+    min-height: 40px;
+  }
+}
+
+/* A star chest this win opened (story-results.ts, chest-reveal.ts): its
+   own card under the first clear, the chest (closed and open drawn one
+   over the other; at rest only the open one shows), its stars and what it
+   held. Gold while closed, cream once open (chest-art.ts). */
+:root[data-ui="poster"] .story-sheet .story-pays {
+  display: grid;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+}
+/* The first clear and a chest, one under the other: one width. */
+:root[data-ui="poster"] .story-sheet .story-pays > .story-pay {
+  width: auto;
+  margin: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-pay.is-chest {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  text-align: left;
+}
+:root[data-ui="poster"] .story-sheet .story-chest {
+  position: relative;
+  grid-row: span 2;
+  width: 40px;
+  height: 35px;
+}
+:root[data-ui="poster"] .story-sheet .story-chest .wt-chest-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-chest {
+  /* Its ink edge is lost on the ink sheet: a faint cream rim instead. */
+  filter: drop-shadow(
+    0 0 1px color-mix(in srgb, var(--paper) 55%, transparent)
+  );
+}
+:root[data-ui="poster"] .story-sheet .story-chest-closed {
+  opacity: 0;
+}
+:root[data-ui="poster"] .story-sheet .story-pay.is-chest .story-pay-row {
+  justify-content: flex-start;
+}
+:root[data-ui="poster"] .story-sheet .story-pay .raid-cosmetic-preview {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}

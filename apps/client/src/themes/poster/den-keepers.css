@@ -1,0 +1,160 @@
+/* The small Keepers in the Lobby's den (docs/den-keepers.md; markup and taps
+   in apps/client/src/lobby-dens/keepers/layer.ts). Their box covers the
+   den's and lies under the party; the plane and its scale are the den's own
+   (.den-plane, .den-k in lobby-dens.css), so a spot is a place in the room.
+   Every loop is transform or opacity on one painted part: the compositor
+   runs it. Nothing moves for Reduce motion or Low graphics (.is-still). */
+:root[data-ui="poster"] .lobby-layer .den-keepers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .den-keepers .dk-plane {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  /* The den's own camera move (lobby-dens.css, "The Lobby's camera"). */
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-ui="poster"] .den-keepers .dk-k {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--k, 1)) translate(-800px, -720px);
+}
+:root[data-ui="poster"] .den-keepers .dk {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  animation: dk-in 0.4s ease-out;
+}
+:root[data-ui="poster"] .den-keepers .dk-feet {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 0;
+}
+:root[data-ui="poster"] .den-keepers :is(.dk-group, .dk-part) {
+  position: absolute;
+  display: block;
+}
+:root[data-ui="poster"] .den-keepers .dk-group {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+/* Closed eyes and the face for a tap wait over the one at rest. */
+:root[data-ui="poster"] .den-keepers .dk-face {
+  opacity: 0;
+}
+
+:root[data-ui="poster"] .den-keepers .dk-breathe {
+  animation: dk-breathe 3.8s ease-in-out infinite;
+}
+:root[data-ui="poster"] .den-keepers .dk-soak {
+  animation: dk-soak 4.6s ease-in-out infinite;
+}
+:root[data-ui="poster"] .den-keepers .dk-float {
+  animation: dk-float 3.4s ease-in-out calc(var(--i, 0) * -1.7s) infinite;
+}
+:root[data-ui="poster"] .den-keepers .dk-sway {
+  animation: dk-sway 3.2s ease-in-out infinite;
+}
+:root[data-ui="poster"] .den-keepers .dk-glow {
+  animation: dk-glow 3.6s ease-in-out infinite;
+}
+:root[data-ui="poster"] .den-keepers .dk-twinkle {
+  animation: dk-glow 2.4s ease-in-out infinite;
+}
+:root[data-ui="poster"] .den-keepers .dk-rise {
+  animation: dk-rise 3.6s ease-out infinite;
+}
+@keyframes dk-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dk-breathe {
+  50% {
+    transform: scale(1.012, 1.03);
+  }
+}
+@keyframes dk-soak {
+  50% {
+    transform: translateY(3px) rotate(-1.4deg);
+  }
+}
+@keyframes dk-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes dk-sway {
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes dk-glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes dk-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-6px, 10px) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -14px) scale(1.15);
+  }
+}
+/* Paused while the Lobby is hidden whole, as the den is. */
+:root[data-ui="poster"]
+  .lobby-layer.is-away
+  .den-keepers
+  :is(.dk-group, .dk-part) {
+  animation-play-state: paused;
+}
+:root[data-ui="poster"]
+  .den-keepers.is-still
+  :is(.dk, .dk-plane, .dk-group, .dk-part) {
+  animation: none;
+  transition: none;
+}
+
+/* Its line, in your fighter's bubble (lobby.css .lobby-emote-bubble), beside
+   its head (speech.ts); the tail turns to it. */
+:root[data-ui="poster"] .den-keepers .dk-line {
+  padding: 5px 10px 6px;
+  font-size: calc(13px * var(--text-scale, 1));
+  pointer-events: none;
+}
+:root[data-ui="poster"] .den-keepers .dk-line::after {
+  left: 100%;
+  top: 50%;
+  margin: -6px 0 0 -7px;
+  transform: rotate(-45deg);
+}
+:root[data-ui="poster"] .den-keepers .dk-line.is-right::after {
+  left: 0;
+  margin-left: -6px;
+  transform: rotate(135deg);
+}
