@@ -1,0 +1,31 @@
+raid-sim: expert bots, 60 runs per cell, seed 1, bosses grumblecrag,tidewyrm,gloomshade,somnara,prismatail,emberwing,storm-twins, sizes 1,2,3,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+grumblecrag  1    1  0.35   72%   0%   36   41   26        104/136  100%/97%    0.8      155     50%   45%   charge 0.3, eruption 0.1, share 0.1, slam 0.1
+grumblecrag  1    2  0.35   73%   0%   32   32   24         90/116  100%/97%    1.4      167     49%   50%   share 0.5, eruption 0.3, slam 0.2, charge 0.1
+grumblecrag  1    3  0.35   87%   0%   30   31   23         85/104  100%/97%    1.6      129     49%   56%   charge 0.5, eruption 0.3, slam 0.3, share 0.3
+grumblecrag  1    4  0.35   92%   0%   27   30   22          79/94 100%/100%    1.8      132     47%   54%   charge 0.5, slam 0.4, eruption 0.3, debris 0.1
+tidewyrm     2    1  0.35   90%   0%   43   53   44        140/172 100%/100%    0.3       73     60%   24%   wave 0.1, slam 0.1, undertow 0.1, dive 0.0
+tidewyrm     2    2  0.35   95%   0%   39   49   43        131/183 100%/100%    0.5       65     58%   27%   wave 0.2, dive 0.1, bubbles 0.1, undertow 0.1
+tidewyrm     2    3  0.35   98%   0%   34   42   38        114/142 100%/100%    0.3       54     59%   31%   bubbles 0.1, dive 0.1, wave 0.1, slam 0.0
+tidewyrm     2    4  0.35  100%   0%   34   36   38        108/135 100%/100%    0.5       49     58%   33%   wave 0.2, bubbles 0.1, dive 0.1, hightide 0.1
+gloomshade   2    1  0.35   72%   8%   50   45   43        129/245   90%/85%    0.4       24     35%    6%   lunge 0.3, curse 0.1, snuff 0.0
+gloomshade   2    2  0.35   90%   0%   47   42   35        126/178  100%/97%    0.3       28     34%   18%   lunge 0.3, pulse 0.0, curse 0.0
+gloomshade   2    3  0.35   92%   0%   45   38   34        120/147  100%/95%    0.5       76     49%   19%   lunge 0.3, curse 0.2, snuff 0.1
+gloomshade   2    4  0.35   98%   0%   41   36   31        108/129 100%/100%    0.5       62     47%   28%   lunge 0.3, curse 0.1, snuff 0.1
+somnara      2    1  0.35   92%   0%   30   37   34         99/136 100%/100%    0.2       78     66%   24%   nightmare 0.1, tail-splash 0.1, lullaby 0.0, falling-stars 0.0
+somnara      2    2  0.35   60%   0%   37   37   39        110/133  100%/78%    0.9       76     51%   20%   nightmare 0.5, lullaby 0.2, tail-splash 0.2, whale-song 0.0
+somnara      2    3  0.35   78%   0%   38   36   36        109/137  100%/92%    1.1       76     52%   23%   tail-splash 0.4, lullaby 0.3, nightmare 0.3, whale-song 0.1
+somnara      2    4  0.35   73%   0%   33   35   34        103/120  100%/85%    1.9       77     52%   27%   nightmare 0.7, lullaby 0.6, tail-splash 0.5, falling-stars 0.1
+prismatail   3    1  0.35   42%   0%   62   61   60        192/276   98%/82%    0.6       97     25%   38%   halo-crush 0.3, fan-display 0.2, refraction 0.1, prism-lance 0.0
+prismatail   3    2  0.35   77%   0%   52   55   73        177/257 100%/100%    0.8       60     25%   40%   halo-crush 0.5, fan-display 0.3, refraction 0.1
+prismatail   3    3  0.35   92%   0%   50   55   65        174/214 100%/100%    1.1       65     29%   37%   halo-crush 0.7, fan-display 0.4, prism-lance 0.1, refraction 0.0
+prismatail   3    4  0.35   98%   0%   46   56   55        160/200 100%/100%    1.8       63     29%   40%   halo-crush 0.9, fan-display 0.6, refraction 0.2, prism-lance 0.1
+emberwing    3    1  0.35   68%   0%   46   43   36        128/170  100%/93%    0.3      100     43%   29%   heat-mark 0.2, ember-rain 0.1, dive-bomb 0.0, scorched-earth 0.0
+emberwing    3    2  0.35   93%   0%   46   34   31        109/147  100%/97%    0.4       71     40%   33%   heat-mark 0.3, dive-bomb 0.0, flame-ring 0.0, ember-rain 0.0
+emberwing    3    3  0.35   88%   0%   44   31   27        103/119  100%/97%    1.2       98     43%   36%   dive-bomb 0.7, heat-mark 0.3, scorched-earth 0.1, wing-gust 0.1
+emberwing    3    4  0.35   98%   0%   38   30   26         94/109 100%/100%    1.0       80     41%   41%   dive-bomb 0.6, heat-mark 0.2, scorched-earth 0.1, wing-gust 0.1
+storm-twins  3    1  0.35   13%   0%   40   40   50        165/229   62%/28%    0.9      239     47%    0%   chain-lightning 0.5, twin-rush 0.2, link-beam 0.1, thunderclap 0.0
+storm-twins  3    2  0.35   53%   0%   52   62   55        180/221   87%/73%    3.4      173     47%    0%   chain-lightning 1.7, link-beam 1.0, twin-rush 0.6, thunderclap 0.2
+storm-twins  3    3  0.35   82%   0%   43   57   53        154/183   98%/95%    5.1      140     53%    0%   chain-lightning 2.0, link-beam 1.5, twin-rush 1.0, thunderclap 0.4
+storm-twins  3    4  0.35   97%   0%   43   52   50        148/175   98%/97%    6.9      136     56%    3%   chain-lightning 2.8, link-beam 2.3, twin-rush 1.0, thunderclap 0.8
+done in 713 s

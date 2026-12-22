@@ -1,0 +1,9 @@
+raid-sim: human bots, 60 runs per cell, seed 1, bosses gloomshade,somnara, sizes 2,3,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+gloomshade   2    2  0.35   93%   0%   40   33   34        107/137  100%/95%    0.2       25     35%   15%   lunge 0.1, curse 0.0
+gloomshade   2    3  0.35   97%   0%   36   29   25         88/122  100%/98%    0.6       77     48%   23%   lunge 0.3, curse 0.2, hands 0.0, snuff 0.0
+gloomshade   2    4  0.35   98%   0%   33   26   22          83/98 100%/100%    0.2       61     48%   24%   lunge 0.2, curse 0.1
+somnara      2    2  0.35   70%   0%   30   32   29         94/124  100%/85%    0.7       84     51%   20%   nightmare 0.3, lullaby 0.3, tail-splash 0.1, falling-stars 0.0
+somnara      2    3  0.35   83%   0%   28   26   28         81/102  100%/87%    0.7       66     54%   25%   nightmare 0.3, lullaby 0.1, tail-splash 0.1, falling-stars 0.0
+somnara      2    4  0.35   72%   0%   25   27   24          76/86  100%/83%    1.5       83     54%   28%   lullaby 0.6, nightmare 0.5, tail-splash 0.3, whale-song 0.1
+done in 100 s
