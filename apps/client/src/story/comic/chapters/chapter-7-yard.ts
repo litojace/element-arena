@@ -266,7 +266,7 @@ export const CHAPTER_7_YARD: Comic = {
         {
           backdrop: "yard-gate",
           width: 1,
-          ms: 6800,
+          ms: 5200,
           cues: [
             { at: 300, cue: "rain", volume: 0.6 },
             { at: 900, cue: "grumble", volume: 0.4 },
@@ -274,21 +274,21 @@ export const CHAPTER_7_YARD: Comic = {
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
-            ms: 6800,
+            ms: 5200,
           },
           actors: [
-            {
-              who: "voltkit",
-              pose: "idle",
-              facing: "left",
-              spot: { x: 84.5, bottom: 14, height: 30 },
-            },
             {
               who: "coilemur",
               pose: "idle",
               facing: "left",
               mood: "focus",
               spot: { x: 76, bottom: 14, height: 35 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 84.5, bottom: 14, height: 30 },
             },
             {
               who: "you",
@@ -331,13 +331,62 @@ export const CHAPTER_7_YARD: Comic = {
               top: 28,
               at: 2900,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Closer, on who will be at the other end of the tail.
+      id: "right-here",
+      panels: [
+        {
+          backdrop: "yard-gate",
+          width: 1,
+          ms: 2600,
+          cues: [{ at: 200, cue: "rain", volume: 0.5 }],
+          camera: {
+            from: { x: -22, y: 4, zoom: 1.46 },
+            to: { x: -24, y: 4, zoom: 1.52 },
+            ms: 2600,
+          },
+          actors: [
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              spot: { x: 76, bottom: 14, height: 35 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 84.5, bottom: 14, height: 30 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 94, bottom: 14, height: 34 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              echo: true,
+              spot: { x: 45, bottom: 14, height: 34 },
+            },
+          ],
+          bubbles: [
             {
               who: "voltkit",
               line: "story.ch7.yard.rightHere",
-              left: 70,
-              right: 2,
-              top: 30,
-              at: 5200,
+              left: 52,
+              right: 3,
+              top: 10,
+              at: 400,
             },
           ],
         },
