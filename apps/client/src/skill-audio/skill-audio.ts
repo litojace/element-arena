@@ -1,4 +1,9 @@
-import type { CharacterId, GameEvent, Snapshot } from "@arena/shared";
+import {
+  CHARACTERS,
+  type CharacterId,
+  type GameEvent,
+  type Snapshot,
+} from "@arena/shared";
 import { heardAt, OTHERS_VOLUME } from "../battle-sounds";
 import { BedVoices, type BedWanted } from "./bed-voices";
 import type { Clip, SkillKit, SoundPart } from "./kit";
@@ -25,6 +30,8 @@ export interface ClipCall {
   key: string;
   gap: number;
   priority: 1 | 2;
+  /** A basic attack: others' give way before their skills do. */
+  basic: boolean;
 }
 /** A sound under way, to end before its time. */
 export interface ClipVoice {
@@ -37,7 +44,11 @@ export interface SkillOutput {
   playClip(call: ClipCall): ClipVoice | undefined;
 }
 
-/** Beds at once: yours always, then the nearest others' up to this many. */
+/**
+ * Beds at once: yours always, then others' up to this many. One already
+ * playing keeps its place (else two as far away would take turns, each
+ * chopped up), and a free place goes to the nearest.
+ */
 export const MAX_BEDS = 4;
 /** A press waits this long for the server's cast before it is forgotten. */
 const PRESS_WAITS = 2.5;
@@ -52,6 +63,7 @@ const HOME = new Map<string, CharacterId>(
     Object.keys(sounds.skills).map((id) => [id, sounds.champion] as const),
   ),
 );
+const BASICS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
 /** An ability's sound parts, if its champion has recorded ones. */
 export const kitOf = (ability: string): SkillKit | undefined =>
   CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
@@ -197,6 +209,7 @@ export class SkillAudio {
       key: `skill:${owner}:${ability}:${name}`,
       gap: SAME_MOMENT,
       priority: how.priority,
+      basic: BASICS.has(ability),
     });
   }
   private pick(part: SoundPart, name: string, nth: number) {
@@ -224,15 +237,21 @@ export class SkillAudio {
   ) {
     const effects = this.out.effects();
     if (!effects) return;
+    const playing = this.beds.playing;
     const heard = beds
       .filter((bed) => this.plays(bed.ability))
       .map((bed) => ({
         bed,
         mine: bed.owner === me,
+        playing: playing.includes(bed.key),
         ...heardAt(bed, ear),
       }))
-      // Yours first, then the nearest.
-      .sort((a, b) => Number(b.mine) - Number(a.mine) || b.near - a.near)
+      .sort(
+        (a, b) =>
+          Number(b.mine) - Number(a.mine) ||
+          Number(b.playing) - Number(a.playing) ||
+          b.near - a.near,
+      )
       .filter((h, i) => h.mine || i < MAX_BEDS);
     const wanted = heard.map(({ bed, mine, pan, near }): BedWanted => {
       const { buffer, clips } = this.sheetOf(bed.ability)!;

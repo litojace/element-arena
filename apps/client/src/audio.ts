@@ -94,8 +94,13 @@ function limiter(ctx: AudioContext, threshold: number) {
   node.connect(ctx.destination);
   return node;
 }
-/** Sounds at once: yours always up to the first, others' up to the second. */
+/**
+ * Sounds at once. Yours start up to the first; others' skills up to the
+ * second, so an ultimate's strikes aren't lost in basic attacks; the rest
+ * of others' up to the third.
+ */
 const SFX_VOICES = 14;
+const SFX_VOICES_SKILLS = 12;
 const SFX_VOICES_OTHERS = 9;
 export class AudioManager {
   private lastRaidSound = new Map<string, number>();
@@ -602,19 +607,25 @@ export class AudioManager {
    * May this sound start now? Not within its key's gap, and past a few at
    * once other players' sounds give way to yours.
    */
-  private admit(call: Pick<SoundCall, "key" | "gap" | "priority">) {
+  private admit(
+    call: Pick<SoundCall, "key" | "gap" | "priority">,
+    others = SFX_VOICES_OTHERS,
+  ) {
     const on = this.audible();
     if (!on) return undefined;
     const t = on.ctx.currentTime;
     if (t - (this.sfxLast.get(call.key) ?? -10) < call.gap) return undefined;
-    const most = call.priority === 2 ? SFX_VOICES : SFX_VOICES_OTHERS;
+    const most = call.priority === 2 ? SFX_VOICES : others;
     if (this.sfxVoices >= most) return undefined;
     this.sfxLast.set(call.key, t);
     return on;
   }
   /** A stretch of a recording as an effect (skill-audio/skill-audio.ts). */
   private playClip(call: ClipCall) {
-    const on = this.admit(call);
+    const on = this.admit(
+      call,
+      call.basic ? SFX_VOICES_OTHERS : SFX_VOICES_SKILLS,
+    );
     return on && this.startClip(on.ctx, on.bus, call);
   }
   private startClip(

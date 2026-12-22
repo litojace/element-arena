@@ -48,7 +48,7 @@ test("the game's sound of a round", async ({ page }) => {
         const game = await import(src("scripts/skill-sfx/offline-game.ts"));
         const report = await import(src("scripts/skill-sfx/sound-report.ts"));
         const { wavBase64 } = await import(src("tests/visual/sfx-measure.ts"));
-        const { buffer, started, sheetBytes } = await game.playMatch(
+        const { buffer, started, dropped, sheetBytes } = await game.playMatch(
           snaps,
           options,
         );
@@ -57,6 +57,7 @@ test("the game's sound of a round", async ({ page }) => {
           sheetBytes: sheetBytes as number,
           loudest: Math.max(...envelope),
           clips: report.clipReport(started) as object[],
+          dropped: dropped as object[],
           beds: report.bedReport(snaps, envelope) as object[],
           wav: wavBase64(buffer) as string,
         };
@@ -69,7 +70,10 @@ test("the game's sound of a round", async ({ page }) => {
     writeFileSync(join(OUT, `${sounds}.wav`), Buffer.from(wav, "base64"));
     expect(loudest, `${sounds}.wav is silent`).toBeGreaterThan(0.01);
   }
-  const { clips, sheetBytes } = await inGame({ sounds: "new", music: false });
+  const { clips, dropped, sheetBytes } = await inGame({
+    sounds: "new",
+    music: false,
+  });
   const { beds } = await inGame({
     sounds: "new",
     music: false,
@@ -78,7 +82,7 @@ test("the game's sound of a round", async ({ page }) => {
   writeFileSync(
     join(OUT, "timing.json"),
     JSON.stringify(
-      { sheetMB: +(sheetBytes / 1e6).toFixed(2), clips, beds },
+      { sheetMB: +(sheetBytes / 1e6).toFixed(2), clips, dropped, beds },
       null,
       1,
     ),

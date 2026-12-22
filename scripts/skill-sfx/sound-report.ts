@@ -32,23 +32,35 @@ interface Stretch {
 export function bedStretches(snaps: WireSnapshot[]): Stretch[] {
   const open = new Map<string, Stretch>(),
     done: Stretch[] = [];
-  let glide: string | undefined;
+  let glide: { ability: string; until: number } | undefined;
+  let seen = 0;
   snaps.forEach((s, i) => {
     const t = i / RULES.tick;
+    const me = s.players.find((p) => p.id === "me")!;
     const here = new Set<string>();
-    if (s.phase === "playing")
+    for (const e of s.events) {
+      if (e.id <= seen) continue;
+      seen = e.id;
+      // A plain jump is airborne too: only the skill's own cast glides.
+      if (
+        e.kind === "cast" &&
+        e.owner === "me" &&
+        kitOf(e.abilityId ?? "")?.bed?.while === "glide"
+      )
+        glide = { ability: e.abilityId!, until: me.jumpUntil };
+    }
+    if (s.phase === "playing") {
       for (const z of s.zones)
         if (z.owner === "me" && kitOf(z.abilityId)?.bed?.while === "zone")
           here.add(z.abilityId);
-    const me = s.players.find((p) => p.id === "me")!;
-    glide =
-      s.events.findLast?.(
-        (e) =>
-          e.kind === "cast" &&
-          e.owner === "me" &&
-          kitOf(e.abilityId ?? "")?.bed?.while === "glide",
-      )?.abilityId ?? glide;
-    if (glide && me.hp > 0 && (me.jumpUntil ?? 0) > s.time) here.add(glide);
+      if (
+        glide &&
+        me.hp > 0 &&
+        me.jumpUntil === glide.until &&
+        glide.until > s.time
+      )
+        here.add(glide.ability);
+    }
     for (const id of here)
       if (!open.has(id)) open.set(id, { ability: id, from: t, to: t });
     for (const [id, stretch] of open)

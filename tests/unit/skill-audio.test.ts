@@ -283,6 +283,15 @@ describe("beds in a crowded fight", () => {
       ["me", "a", "b", "c"].map((id) => `${id}:hot-coals`),
     );
     expect(audio.beds.playing).toHaveLength(MAX_BEDS);
+    // The two farthest change places by a step: nobody's bed is chopped up.
+    const moved = structuredClone(crowd);
+    [moved.zones[3].x, moved.zones[4].x] = [crowd.zones[4].x, crowd.zones[3].x];
+    const sources = made.sources.length;
+    audio.observe({ ...moved, time: crowd.time + 0.03 }, "me");
+    expect(audio.beds.playing).toEqual(
+      ["me", "a", "b", "c"].map((id) => `${id}:hot-coals`),
+    );
+    expect(made.sources).toHaveLength(sources);
     audio.quiet();
     expect(audio.beds.playing).toEqual([]);
     silence();

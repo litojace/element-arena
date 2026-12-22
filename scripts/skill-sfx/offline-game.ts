@@ -1,6 +1,10 @@
-import type { CharacterId, WireSnapshot } from "@arena/shared";
+import type { CharacterId, Snapshot, WireSnapshot } from "@arena/shared";
 import { RULES, unpackSnapshot } from "@arena/shared";
 import { AudioManager } from "../../apps/client/src/audio";
+import type {
+  ClipCall,
+  ClipVoice,
+} from "../../apps/client/src/skill-audio/skill-audio";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
 
 /**
@@ -18,7 +22,7 @@ export interface OfflineOptions {
   /** Today's synthesized casts, or the champions' recorded skills. */
   sounds: "today" | "new";
   music: boolean;
-  /** Only the beds, to measure where they really start and end. */
+  /** Only your own beds, to measure where they really start and end. */
   bedsOnly?: boolean;
 }
 /** One source the game started: which clip, when, and when it was cut. */
@@ -59,13 +63,14 @@ export async function playMatch(
       if (!audio.skills.sheets.ready(c))
         console.warn(`no recorded skills: ${c}`);
   }
+  let snapshotAt = 0;
   if (music) {
     audio.setTheme("pvp");
     await audio.tracks.load(live, "pvp");
   }
   await audio.sounds.load(live);
+  const dropped = watchDropped(audio, () => snapshotAt);
   const started: Started[] = [];
-  let snapshotAt = 0;
   watchSources(ctx, audio, champions, started, () => snapshotAt);
   const Real = window.AudioContext;
   window.AudioContext = function () {
@@ -81,7 +86,9 @@ export async function playMatch(
   let seen = 0,
     ultReady = true;
   const hear = (wire: WireSnapshot) => {
-    const s = unpackSnapshot(wire);
+    const s = bedsOnly
+      ? yoursAlone(unpackSnapshot(wire))
+      : unpackSnapshot(wire);
     const me = s.players.find((p) => p.id === "me");
     audio.countdown(s.phase, s.remaining);
     audio.observe(s, "me");
@@ -109,6 +116,7 @@ export async function playMatch(
   return {
     rate: RATE,
     started,
+    dropped,
     sheetBytes: audio.skills.sheets.bytes,
     buffer,
   };
@@ -121,6 +129,13 @@ async function until(ready: () => boolean, what: string) {
   }
   throw new Error(`offline-game: ${what} not ready after 10 s`);
 }
+
+/** The snapshot with nobody else's fields or glides in it. */
+const yoursAlone = (s: Snapshot): Snapshot => ({
+  ...s,
+  zones: s.zones.filter((z) => z.owner === "me"),
+  players: s.players.map((p) => (p.id === "me" ? p : { ...p, jumpUntil: 0 })),
+});
 
 /** The clip that starts here in its champion's sheet. */
 function clipAt(champion: CharacterId, at: number) {
@@ -142,6 +157,21 @@ export function envelope(buffer: AudioBuffer) {
       for (let i = k * step; i < (k + 1) * step; i++) sum += lane[i] ** 2;
     return Math.sqrt(sum / step / lanes.length);
   });
+}
+
+/** Notes every part the game had no voice free for (audio.ts `admit`). */
+function watchDropped(audio: AudioManager, now: () => number) {
+  const dropped: { at: number; part: string }[] = [];
+  const game = audio as unknown as {
+    playClip: (call: ClipCall) => ClipVoice | undefined;
+  };
+  const play = game.playClip.bind(audio);
+  game.playClip = (call) => {
+    const voice = play(call);
+    if (!voice) dropped.push({ at: now(), part: call.key });
+    return voice;
+  };
+  return dropped;
 }
 
 /** Notes every clip of a sheet the game starts, and when it stops it. */

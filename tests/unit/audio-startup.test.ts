@@ -2,6 +2,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
+import type {
+  ClipCall,
+  ClipVoice,
+} from "../../apps/client/src/skill-audio/skill-audio";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
@@ -459,4 +463,38 @@ it("leaves the recordings alone with the effects off, and fetches them when they
   await flush();
   await flush();
   expect(audio.sounds.decoded()).toHaveLength(13);
+});
+
+/** The champions' recorded skills (skill-audio/) share the effects' voices. */
+it("keeps room for others' skills over their basics, and for yours over both", () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  const ctx = contexts[0];
+  ctx.state = "running";
+  const game = audio as unknown as {
+    playClip: (call: ClipCall) => ClipVoice | undefined;
+  };
+  let n = 0;
+  /** How many of 20 more such clips get a voice. */
+  const started = (priority: 1 | 2, basic: boolean) =>
+    Array.from({ length: 20 }, () =>
+      game.playClip({
+        buffer: {} as AudioBuffer,
+        gain: 1,
+        rate: 1,
+        pan: 0,
+        key: `clip-${n++}`,
+        gap: 0,
+        priority,
+        basic,
+      }),
+    ).filter(Boolean).length;
+  expect(started(1, true)).toBe(9);
+  expect(started(1, false)).toBe(3);
+  expect(started(2, true)).toBe(2);
+  // Muted: none at all.
+  audio.set("effects", 0);
+  ctx.sources.forEach((s) => (s.onended as (() => void) | null)?.());
+  expect(started(2, false)).toBe(0);
 });
