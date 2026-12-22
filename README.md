@@ -89,6 +89,10 @@ body. Six moments (`.webp`) and a clip at real speed (`.mp4`, no sound) of each.
 - `round-2-before-after`: 3×, the second round's changes: Nightfall's soft
   light, claws without a violet outline, the ink cat at the head of the lunge.
   The defeat is the same drawing in both.
+- Third round: `grasping-hands` (1.4 times as large as it strikes), `defeat`
+  (the moon is whole only once the cat is under), `new-chapter`,
+  `ascendant-nightfall` and `close-nightfall` (bowed, uneven ripples) filmed
+  again. `round-3-small-and-low`: 667×375 and Low.
 - `ascendant-nightfall`, `ascendant-shade-pounce`: the Ascendant form's moves.
   Nightfall covers the whole yard but the pools and the reach of lit lanterns,
   just where the rules say it is safe.
