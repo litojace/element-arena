@@ -26,11 +26,7 @@ export function trailNow(
 ): TrailSeen {
   let reach = 0;
   stops.forEach((s, i) => {
-    const open =
-      s.kind === "comic"
-        ? stops[i + 1]?.kind === "stage" &&
-          !!(stops[i + 1] as Extract<TrailStop, { kind: "stage" }>).state?.open
-        : !!s.state?.open;
+    const open = s.kind === "comic" ? s.open : !!s.state?.open;
     if (open) reach = i;
   });
   const stars: Record<string, number> = {};

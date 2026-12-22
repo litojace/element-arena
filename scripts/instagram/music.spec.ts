@@ -1,6 +1,6 @@
 /**
- * The skins Reel's sound (docs/instagram.md): the game's music, the Lobby's
- * recording the Shop plays (docs/music.md, music-files.ts), at its level in
+ * A skins Reel's sound (docs/instagram.md): one of the game's recordings
+ * (docs/music.md, music-files.ts; MUSIC_SONG picks it), at its level in
  * the game and through the game's music bus, rendered into an
  * OfflineAudioContext. Instagram's API can't add its library's music to a
  * Reel, so the Reel carries this.
@@ -20,14 +20,21 @@ const ROOT = path.resolve(
   "../..",
 );
 /**
- * The Lobby's song, Arena Stance (owner, 10 Dec), from where its full band
- * comes in after the quiet intro: the hit at 34.78 s, just past the short
- * silence before it (34.5-34.75 s). From there it runs 70 s before its
- * quiet break (about 108 s), longer than any Reel. MUSIC_FROM moves it.
+ * The songs a Reel can carry, each from where its full band plays. Reels
+ * take turns (owner, 22 Dec: "lấy làm nhạc nền cho reel luân phiên"): a new
+ * one uses a song the last one didn't (docs/instagram.md, "Music takes
+ * turns"). The Lobby's loud stretch is 36 s long, then it goes quiet.
  */
+const SONGS = { "pvp-alt": 0, pvp: 6.85, lobby: 36.56 };
+const song = (process.env.MUSIC_SONG ?? "pvp-alt") as keyof typeof SONGS;
+if (!(song in SONGS))
+  throw new Error(
+    `MUSIC_SONG=${song}: pick one of ${Object.keys(SONGS).join(", ")}`,
+  );
+/** MUSIC_FROM moves where it starts, in seconds of the song. */
 const MUSIC = {
-  theme: "lobby",
-  from: Number(process.env.MUSIC_FROM ?? 34.76),
+  theme: song,
+  from: Number(process.env.MUSIC_FROM ?? SONGS[song]),
   // A longer Reel asks for more (make-showcase.py: MUSIC_SECONDS=40).
   seconds: Number(process.env.MUSIC_SECONDS ?? 28),
 };

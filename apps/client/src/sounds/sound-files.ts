@@ -1,26 +1,7 @@
-import burstUrl from "./story-burst.m4a";
-import breezeUrl from "./story-breeze.m4a";
-import finishBoulderUrl from "./story-finish-boulder.m4a";
-import finishBubbleUrl from "./story-finish-bubble.m4a";
-import finishPopUrl from "./story-finish-pop.m4a";
-import finishSplatUrl from "./story-finish-splat.m4a";
-import finishMewUrl from "./story-finish-mew.m4a";
-import finishCurtainUrl from "./story-finish-curtain.m4a";
-import finishRosesUrl from "./story-finish-roses.m4a";
-import finishBlowUrl from "./story-finish-blow.m4a";
-import finishSnoreUrl from "./story-finish-snore.m4a";
-import finishZapUrl from "./story-finish-zap.m4a";
-import humUrl from "./story-hum.m4a";
-import patterUrl from "./story-patter.m4a";
-import popUrl from "./story-pop.m4a";
-import snoreUrl from "./story-snore.m4a";
-import sourUrl from "./story-sour.m4a";
-import turnUrl from "./story-turn.m4a";
-import star1Url from "./star-1.m4a";
-import star2Url from "./star-2.m4a";
-import star3Url from "./star-3.m4a";
-import starFlyUrl from "./star-fly.m4a";
-import starsAllUrl from "./stars-all.m4a";
+import { KNOCKOUT_SOUNDS } from "./files/knockout";
+import { STAR_SOUNDS } from "./files/stars";
+import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import type { SoundFile } from "./files/sound-file";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
 
@@ -31,71 +12,26 @@ import type { CueId } from "../sfx-recipes";
  * through the effects bus like the synthesized effects (audio.ts `sfx`),
  * so the Effects slider and mute apply. All are fetched and decoded at
  * launch, a few kilobytes each, so none loads when it is due; a sound
- * whose file can't be had plays its synthesized recipe instead.
+ * whose file can't be had plays its synthesized recipe instead. New ones
+ * are a set of their own in files/ and one line here.
  */
-export type SoundId =
-  | "story-hum"
-  | "story-sour"
-  | "story-breeze"
-  | "story-snore"
-  | "story-burst"
-  | "story-patter"
-  | "story-turn"
-  | "story-pop"
-  | "star-1"
-  | "star-2"
-  | "star-3"
-  | "star-fly"
-  | "stars-all"
-  | FinishSoundId;
+const ALL = {
+  ...STORY_COMIC_SOUNDS,
+  ...STAR_SOUNDS,
+  ...KNOCKOUT_SOUNDS,
+} satisfies Record<string, SoundFile>;
+
+/** The files, apart, so a test can see no two use one name. */
+export const SOUND_SETS = [
+  STORY_COMIC_SOUNDS,
+  STAR_SOUNDS,
+  KNOCKOUT_SOUNDS,
+] as const;
+
+export type SoundId = keyof typeof ALL;
 /** The knockout finishes' (knockout-sounds.ts). */
-export type FinishSoundId =
-  | "story-finish-boulder"
-  | "story-finish-bubble"
-  | "story-finish-pop"
-  | "story-finish-splat"
-  | "story-finish-mew"
-  | "story-finish-curtain"
-  | "story-finish-roses"
-  | "story-finish-blow"
-  | "story-finish-snore"
-  | "story-finish-zap";
-
-export interface SoundFile {
-  url: string;
-  /**
-   * Its level on the effects bus, against the recipe it stands in for:
-   * the files peak at -1 dBFS, and this brings each one's loudest 50 ms to
-   * its recipe's (measured as docs/music.md does; PR #1505).
-   */
-  gain: number;
-}
-
-export const SOUND_FILES: Record<SoundId, SoundFile> = {
-  "story-hum": { url: humUrl, gain: 0.1 },
-  "story-sour": { url: sourUrl, gain: 0.1 },
-  "story-breeze": { url: breezeUrl, gain: 0.059 },
-  "story-snore": { url: snoreUrl, gain: 0.126 },
-  "story-burst": { url: burstUrl, gain: 0.282 },
-  "story-patter": { url: patterUrl, gain: 0.082 },
-  "story-turn": { url: turnUrl, gain: 0.299 },
-  "story-pop": { url: popUrl, gain: 0.401 },
-  "star-1": { url: star1Url, gain: 0.653 },
-  "star-2": { url: star2Url, gain: 0.728 },
-  "star-3": { url: star3Url, gain: 0.94 },
-  "star-fly": { url: starFlyUrl, gain: 0.071 },
-  "stars-all": { url: starsAllUrl, gain: 1.246 },
-  "story-finish-boulder": { url: finishBoulderUrl, gain: 0.692 },
-  "story-finish-bubble": { url: finishBubbleUrl, gain: 0.248 },
-  "story-finish-pop": { url: finishPopUrl, gain: 0.295 },
-  "story-finish-splat": { url: finishSplatUrl, gain: 0.977 },
-  "story-finish-mew": { url: finishMewUrl, gain: 0.153 },
-  "story-finish-curtain": { url: finishCurtainUrl, gain: 0.351 },
-  "story-finish-roses": { url: finishRosesUrl, gain: 0.282 },
-  "story-finish-blow": { url: finishBlowUrl, gain: 0.263 },
-  "story-finish-snore": { url: finishSnoreUrl, gain: 0.269 },
-  "story-finish-zap": { url: finishZapUrl, gain: 0.733 },
-};
+export type FinishSoundId = keyof typeof KNOCKOUT_SOUNDS;
+export const SOUND_FILES: Readonly<Record<SoundId, SoundFile>> = ALL;
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */
 export const CUE_SOUNDS: Partial<Record<CueId, SoundId>> = {

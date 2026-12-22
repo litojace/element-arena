@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
+import { PVP_SONGS } from "../../apps/client/src/music/pvp-song";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 
@@ -436,7 +437,7 @@ it("launch's warm-up never drops the song a match has asked for", async () => {
   expect(audio.decoded()).toEqual(
     expect.arrayContaining(["lobby", "raid", "victory"]),
   );
-  expect(audio.decoded()).not.toContain("pvp");
+  for (const duel of PVP_SONGS) expect(audio.decoded()).not.toContain(duel);
 });
 
 /** The story's recordings (sounds/sound-files.ts; owner, 21 Dec). */
