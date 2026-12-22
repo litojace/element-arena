@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  LUMI_SCALE,
   lumiwickPlacements,
   lumiwickPose,
   type LumiCue,
@@ -25,11 +26,13 @@ function frame(asked: Partial<LumiCue>, facing = 2) {
     ...lumiwickPlacements(pose, facing, undefined, LUMIWICK_A.build),
   };
 }
+/** How far today's crown curls over in front of it (`CURL_TIP`), in px. */
+const CURL = 13 * LUMI_SCALE;
 /**
- * How far each anchor may move (px). Today's crown curls over to one side and
- * the new one stands straight, so its tip is over the middle.
+ * How far each anchor may move (px). The new crown stands straight, so its tip
+ * is over the middle, where today's leans out by the curl.
  */
-const ANCHORS = { head: 3, hem: 3, heart: 3, crest: 10 } as const;
+const ANCHORS = { head: 3, hem: 3, heart: 3, crest: CURL + 1 };
 const pieces = ({ placements }: ReturnType<typeof frame>) =>
   placements.map((p) => p.piece);
 
