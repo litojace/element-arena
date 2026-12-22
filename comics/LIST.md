@@ -7,7 +7,7 @@ c5-s2, c5-t8. There is no T7; S2 follows T6.
 | Comic          | On the trail | Panels    | Who                                                  | State                     |
 | -------------- | ------------ | --------- | ---------------------------------------------------- | ------------------------- |
 | Opening        | before c5-t1 | 0 to 4a   | Wombolder, Tidefin, Flash, Madame Sunny, Lumoth, you | drawn, 8 pages            |
-| After T1       | after c5-t1  | 5         | Lumoth, you                                          | to draw                   |
+| After T1       | after c5-t1  | 5         | Lumoth, you                                          | drawn, 2 pages            |
 | After T2       | after c5-t2  | 6         | Sunbara, Lumoth, you                                 | to draw                   |
 | After T3       | after c5-t3  | 7         | Waltz, Madame Sunny                                  | to draw                   |
 | The photo spot | before c5-t4 | 8         | Halcyra, Lumoth, Gilt, you                           | to draw                   |
@@ -18,5 +18,6 @@ c5-s2, c5-t8. There is no T7; S2 follows T6.
 | After T8       | after c5-t8  | 12 to 15a | Prismell and the cast                                | 15a drawn; needs Prismell |
 | Cliffhanger    | after c5-t8  | 16, 17    | Lumiwick's silhouette, then the next chapter's card  | to draw                   |
 
-Every backdrop and every line (six languages) is ready. Prismell needs a
+Every line (six languages) is ready, and every backdrop: the Dojo's (panel 5)
+was missing from the first list and is painted now. Prismell needs a
 figure that can move in a comic, as Cragmuff and Snoozaku have.

@@ -111,3 +111,7 @@ is the new window alone. `backdrops/1440-en` and `667-en` are new.
 opening comic in the game's own reader, each page as it ends (`vi-667x375-*`
 at 2x, `es-1440x900-*`), `zoom-3x` (nearest neighbor), and `motion-*`, frames
 0.2 s apart.
+
+The opening's five fixes: `opening/fixes-zoom-2.5x` (nearest neighbor) and
+`glasses-from-behind`, the arms' ends on all 18 champions (the three pets
+show none). `comics/dojo/`: the comic after T1, laid out the same way.
