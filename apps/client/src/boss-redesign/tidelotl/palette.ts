@@ -38,7 +38,7 @@ export const LAGOON: Materials = {
   ripple: "#ffe28a",
   sky: "#9fe9ff",
   gleam: "#ffffff",
-  speck: "#123e66",
+  speck: "#17607f",
   star: "#d6fff2",
   starry: 0.35,
   coral: ["#a32a4c", "#d9486a", "#f5748a", "#ff9fa8", "#ffc9c8", "#fff0ea"],

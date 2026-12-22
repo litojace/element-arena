@@ -27,19 +27,23 @@ export const BAND = { top: -47, cord: -49.4, rim: -63.4 };
 /** Studs round the band, and how high they sit. */
 export const STUDS = { every: Math.PI / 8, y: -56.4, r: 2.7 };
 
-/** Where a point of the face shows in a view: x and y are the lantern's own. */
+/**
+ * Where a point of the face shows in a view: x and y are the lantern's own.
+ * Its height is the front's in every view, so the eyes stay level.
+ */
 export function onFace(view: number, x: number, y: number): Placed {
   const V = FACE_VIEWS[view],
     phi = x / lanternR(y),
     at = V.at(surf(phi, y)),
+    front = FACE_VIEWS[0].at(surf(phi, y)),
     n = vec(Math.sin(phi), 0, Math.cos(phi)),
     across = V.turn(vec(Math.cos(phi), 0, -Math.sin(phi)));
   return {
     x: at.x,
-    y: at.y,
+    y: front.y,
     facing: V.turn(n).z,
     wide: Math.hypot(across.x, across.y),
-    tilt: Math.atan2(-across.y, across.x),
+    tilt: view === 0 ? Math.atan2(-across.y, across.x) : 0,
   };
 }
 export const EYE = { x: 25, y: 6 };

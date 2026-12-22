@@ -58,7 +58,7 @@ export const belly = (p: Vec) => smooth(-4, -26, p.y + Math.abs(p.x) * 0.16);
 
 const crown = (p: Vec) =>
   smooth(-34, 20, p.y) * (1 - 0.8 * smooth(26, 56, p.z) * smooth(48, 24, p.y));
-export const speckledHead = (p: Vec) => Math.max(0.12, crown(p));
+export const speckledHead = (p: Vec) => crown(p);
 export const speckledBody = (p: Vec) => smooth(-22, 6, p.y);
 export const CHEEKS = [1, -1].map((side) => ({
   at: vec(66 * side, -5, 44),

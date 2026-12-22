@@ -77,15 +77,15 @@ export function paintLeg(ctx: Ctx, sideways: boolean, m: Materials) {
   ctx.fill(limb);
   inside(ctx, limb, () => {
     const rand = seeded(sideways ? 3 : 4);
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 9; i++) {
       const r = 0.7 + rand() * 1.3;
       dot(
         ctx,
         lerp(-15, 17, rand()),
-        lerp(-14, LEG - 2, i / 20),
+        lerp(-14, LEG - 2, i / 9),
         r * 1.2,
         r,
-        alpha(m.speck, 0.72),
+        alpha(m.speck, 0.55),
         rand() * 2,
       );
     }

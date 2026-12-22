@@ -84,7 +84,7 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
   emberwing: {
     name: "Lumiwick",
     design:
-      "A lantern of folded paper lit from inside, a gold filigree crown with its flame in it, red bands of gold flowers, long paper ribbons that curl.",
+      "A lantern of crumpled paper lit from inside, a gold cap with its flame on it, a red band of gold studs, a glowing heart under it with a tassel, long red ribbons edged in gold.",
     ladder: {
       1: "A sleepy, knowing smile.",
       2: "Brows down, a pout. Its paper scorches along the rims and the flame climbs.",

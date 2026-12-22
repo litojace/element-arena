@@ -60,8 +60,8 @@ export function paintStalk(ctx: Ctx, m: Materials) {
   ctx.fill(flesh);
   inside(ctx, flesh, () => {
     const rand = seeded(9);
-    for (let i = 0; i < 34; i++) {
-      const x = -18 + (i / 34) * 76,
+    for (let i = 0; i < 15; i++) {
+      const x = -18 + (i / 15) * 76,
         r = (0.8 + rand() * 1.7) * (1 - x / 130);
       dot(
         ctx,
@@ -69,7 +69,7 @@ export function paintStalk(ctx: Ctx, m: Materials) {
         lerp(-17, 8, rand()) * (1 - x / 90),
         r * 1.35,
         r,
-        alpha(m.speck, 0.75),
+        alpha(m.speck, 0.55),
         rand() * 2,
       );
     }

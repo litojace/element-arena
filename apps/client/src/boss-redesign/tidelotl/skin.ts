@@ -31,15 +31,14 @@ export function skinOf(m: Materials, coat: Coat): Material {
     m.blush,
   ].map(rgb);
 
-  /** Dark blots, large and small, with pale specks strewn between. */
+  /** A few soft blots, large and small, with pale specks strewn between. */
   const speckles = (color: Rgb, { p, seen }: Skin, pale: number) => {
     const thick = coat.speckled(p) * (1 - pale);
     if (thick <= 0.02) return color;
     let out = color;
     for (const [size, salt, share] of [
-      [18, 11, 0.6],
-      [10.5, 23, 0.72],
-      [6.5, 31, 0.5],
+      [18, 11, 0.36],
+      [10.5, 23, 0.3],
     ]) {
       const wavy = noise(scaled(p, size * 0.45), salt + 5) * 0.34,
         c = cell(scaled(p, size), salt),
@@ -48,7 +47,7 @@ export function skinOf(m: Materials, coat: Coat): Material {
         out = blend(
           out,
           speck,
-          smooth(r + 0.07, r - 0.05, c.near + wavy - 0.12) * 0.82,
+          smooth(r + 0.07, r - 0.05, c.near + wavy - 0.12) * 0.66,
         );
     }
     const s = cell(scaled(p, 13), 41);
