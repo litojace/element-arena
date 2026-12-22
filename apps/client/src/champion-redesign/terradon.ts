@@ -121,69 +121,62 @@ function mountainFront(k: Kit, t: Tones, name: string) {
   const edge: Pt[] = [
     [30, 150],
     [10, 128],
-    [12, 104],
-    [24, 82],
-    [30, 56],
-    [42, 32],
-    [50, 8],
-    [60, -14],
-    [70, -2],
-    [78, 18],
-    [90, 34],
-    [104, 40],
-    [114, 30],
-    [122, 16],
-    [135, 2],
-    [146, 14],
-    [152, 34],
-    [164, 52],
-    [172, 78],
-    [187, 102],
+    [11, 104],
+    [20, 84],
+    [24, 62],
+    [34, 40],
+    [38, 18],
+    [50, -4],
+    [58, -26],
+    [68, -36],
+    [78, -20],
+    [86, 2],
+    [96, 11],
+    [108, 16],
+    [122, 18],
+    [136, 24],
+    [149, 38],
+    [158, 29],
+    [167, 42],
+    [170, 60],
+    [178, 82],
+    [188, 102],
     [190, 128],
     [170, 150],
   ];
   const art =
     // The far slopes, in shade.
     flat(
-      "M60 -20L70 -2L78 18L92 36L88 60L112 120H74L68 74L76 52L66 34L68 14Z",
+      "M68 -40L80 -20L88 2L98 10L124 20L112 56L120 120H74L70 74L80 48L70 26L74 4Z",
       t.rockDark,
       0.62,
     ) +
     flat(
-      "M135 -4L146 14L152 34L164 52L174 80L190 104V130L166 116L158 84L144 62L148 44L138 28Z",
+      "M158 26L168 42L171 60L180 82L192 104V130L168 116L162 86L150 66L156 50L152 40Z",
       t.rockDark,
       0.62,
     ) +
     // The lit planes that face the sun.
     flat(
-      "M60 -16L50 8L42 32L30 56L38 64L48 44L54 48L60 24Z",
+      "M68 -40L48 -4L36 20L22 62L32 70L44 46L52 52L60 24L66 -2Z",
       t.rockLight,
       0.8,
     ) +
-    flat("M135 0L122 16L112 34L120 44L128 32L133 36Z", t.rockLight, 0.75) +
+    flat("M158 27L147 38L140 58L146 68L153 54L162 64L161 44Z", t.rockLight, 0.75) +
     // Ledges: the strata show where the rock breaks.
     line(
-      "M32 62L46 66L56 60M26 82L44 84M70 60L82 64M146 72L160 70M118 54L132 56L140 50",
+      "M26 66L42 70L54 62M20 86L40 88M72 60L86 64M152 80L168 78M108 52L126 56L136 48M84 26L96 30",
       t.rockDark,
       1.8,
       0.55,
     ) +
     // Snow, and the shaded half of it.
     flat(
-      "M60 -20L40 34L47 27L52 35L58 24L64 34L69 22L75 29L86 30L70 -4Z",
+      "M68 -42L34 26L43 17L49 27L57 13L64 26L71 12L78 21L84 12L98 20L82 -14Z",
       t.snow,
     ) +
     flat(
-      "M60 -20L64 6L62 24L64 34L69 22L75 29L86 30L70 -4Z",
-      t.snowShade,
-      0.75,
-    ) +
-    flat(
-      "M135 -4L118 24L125 21L130 29L136 20L142 27L146 20L154 28L146 12Z",
-      t.snow,
-    ) +
-    flat(
-      "M135 -4L138 14L136 20L142 27L146 20L154 28L146 12Z",
+      "M68 -42L74 -10L68 10L64 26L71 12L78 21L84 12L98 20L82 -14Z",
       t.snowShade,
       0.75,
     ) +
@@ -263,70 +256,58 @@ function rim(
 }
 
 /**
- * The mountain in profile, facing left: the near (low) peak in front of the
- * tall one, the slope running down its back to the rim behind its hip.
+ * The mountain in profile, facing left: a low shoulder toward the neck, the
+ * summit over the hip, the slope running down its back to the rim.
  */
 function mountainSide(k: Kit, t: Tones) {
   const edge: Pt[] = [
     [98, 96],
-    [100, 58],
-    [108, 30],
-    [116, 6],
-    [126, -14],
-    [136, 0],
-    [143, 18],
-    [152, 6],
-    [163, 20],
-    [168, 40],
-    [178, 60],
-    [183, 84],
-    [195, 108],
-    [194, 134],
+    [101, 66],
+    [110, 46],
+    [118, 34],
+    [126, 24],
+    [134, 0],
+    [142, -20],
+    [151, -34],
+    [161, -18],
+    [166, 4],
+    [175, 24],
+    [178, 50],
+    [187, 72],
+    [190, 92],
+    [198, 110],
+    [196, 134],
     [180, 154],
     [150, 166],
     [118, 168],
     [104, 140],
   ];
   const art =
-    // The tall peak stands behind, a shade cooler.
+    // The back slope, in shade.
     flat(
-      "M126 -20L136 0L144 20L138 44L128 60L132 34L124 18Z",
+      "M151 -40L163 -18L168 4L177 24L180 50L189 72L204 110V130L182 118L174 88L160 64L166 44L156 22L158 0Z",
       t.rockDark,
       0.6,
     ) +
+    // The lit planes, and the shoulder toward the neck.
     flat(
-      "M126 -18L114 8L106 32L100 58L112 60L118 34L124 18Z",
+      "M151 -40L140 -20L132 2L124 26L128 56L138 44L144 50L150 22L153 -4Z",
       t.rockLight,
-      0.6,
+      0.7,
     ) +
-    flat(
-      "M126 -20L108 30L115 25L120 33L127 23L132 31L137 23L146 26L137 0Z",
-      t.snow,
-    ) +
-    flat(
-      "M126 -20L128 6L127 23L132 31L137 23L146 26L137 0Z",
-      t.snowShade,
-      0.75,
-    ) +
-    // The near peak.
-    flat(
-      "M152 2L163 20L168 40L179 60L184 84L200 110V130L180 118L172 88L160 64L164 48L155 30Z",
+    flat("M118 32L108 46L100 66V84L112 74L120 52Z", t.rockLight, 0.7) +
+    line(
+      "M132 74L148 72M162 66L178 66M108 78L122 82M164 30L174 30",
       t.rockDark,
-      0.6,
+      1.8,
+      0.55,
     ) +
     flat(
-      "M152 4L142 22L134 48L126 74L138 72L146 50L152 34Z",
-      t.rockLight,
-      0.8,
-    ) +
-    line("M152 6L142 22L134 50L128 70", t.p.dark, 1.8, 0.5) +
-    line("M130 82L146 80M158 66L172 66M140 60L150 62", t.rockDark, 1.8, 0.55) +
-    flat(
-      "M152 -2L138 32L145 27L150 34L155 25L160 32L166 28L170 34L163 16Z",
+      "M151 -40L124 26L132 17L138 26L146 12L152 25L159 12L165 21L171 14L180 24L166 -10Z",
       t.snow,
     ) +
     flat(
-      "M152 -2L156 16L155 25L160 32L166 28L170 34L163 16Z",
+      "M151 -40L157 -8L154 10L152 25L159 12L165 21L171 14L180 24L166 -10Z",
       t.snowShade,
       0.75,
     ) +
