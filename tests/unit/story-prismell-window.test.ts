@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Fx } from "../../apps/client/src/fx-engine";
-import { drawWindow } from "../../apps/client/src/story/keepers/prismell-window";
+import {
+  SEVEN_GRAYS,
+  drawWindow,
+} from "../../apps/client/src/story/keepers/prismell-window";
 import { GRAY_IS_A_COLOR as G } from "../../packages/shared/src/story/gray-is-a-color";
 
 /** How tall the window may stand: what the visual spec keeps under the HUD. */
@@ -13,7 +16,7 @@ interface Triangle {
 }
 
 /** What a frame of the window draws, with these panes lit. */
-function drawn(panes: number[], alpha = 1) {
+function drawn(panes: number[], alpha = 1, gray = 0) {
   const triangles: Triangle[] = [],
     alphas = new Set<number>();
   let color = 0,
@@ -32,7 +35,7 @@ function drawn(panes: number[], alpha = 1) {
     fillCircle: () => g,
   };
   const fx = { floorSolid: g, glow: () => glows++ } as unknown as Fx;
-  drawWindow(fx, panes, alpha);
+  drawWindow(fx, panes, alpha, gray);
   return { triangles, alphas, glows };
 }
 const all = (lit: number) => Array<number>(G.panes).fill(lit);
@@ -81,6 +84,29 @@ describe("the sunburst window of Gray Is a Color", () => {
     expect(Math.max(...drawn(all(0), 0.25).alphas)).toBeLessThanOrEqual(0.25);
     expect(drawn(all(0)).glows).toBe(0);
     expect(drawn(all(1)).glows).toBe(G.panes);
+  });
+
+  it("lights each pane in its own color, and drains them all to the seven grays", () => {
+    const vivid = (c: number) =>
+      Math.max(c >> 16, (c >> 8) & 255, c & 255) -
+      Math.min(c >> 16, (c >> 8) & 255, c & 255);
+    const mostVivid = (gray: number) =>
+      Math.max(
+        ...changed(drawn(all(1), 1, gray).triangles, dark).map((t) =>
+          vivid(t.color),
+        ),
+      );
+    expect(mostVivid(0)).toBeGreaterThan(60);
+    expect(mostVivid(1)).toBeLessThan(35);
+    const colors = [...all(0).keys()].map((i) => {
+      const one = all(0);
+      one[i] = 1;
+      return changed(drawn(one).triangles, dark)
+        .map((t) => t.color)
+        .join();
+    });
+    expect(new Set(colors).size).toBe(G.panes);
+    expect(SEVEN_GRAYS).toHaveLength(G.panes);
   });
 
   it("stays light enough to draw every frame, and under the boss bar", () => {

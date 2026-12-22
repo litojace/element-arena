@@ -7,6 +7,7 @@
  * frame into the effects engine's floor layer: no picture to make or load.
  */
 import { GRAY_IS_A_COLOR as G } from "../../../../../packages/shared/src/story/gray-is-a-color";
+import { PRISM_COLORS } from "../../../../../packages/shared/src/raid-prismatail";
 import {
   type Facet,
   GILT,
@@ -22,9 +23,23 @@ import {
 } from "../../cut-facets";
 import type { Fx } from "../../fx-engine";
 
-/** A pane's facet: dark and lit, and how far from the hub it is (0–1). */
+/** The rainbow's seven bands: every gray has its own name (chapter-5.md). */
+export const SEVEN_GRAYS = [
+  0xf4f1ea, // pearl
+  0xd3d8df, // silver
+  0x8d99a8, // slate
+  0xa3a29d, // pewter
+  0x767a84, // smoke
+  0xbdb9b6, // dove
+  0x8f8a82, // stone
+] as const;
+/** Prismell's own colors (PRISM_COLORS), in a rainbow's order. */
+const SEVEN_COLORS = [0, 6, 1, 2, 3, 4, 5].map((i) => PRISM_COLORS[i]!);
+
+/** A pane's facet: dark, lit, gone gray, and how far from the hub it is (0–1). */
 interface GlassFacet extends Facet {
-  lit: readonly [number, number];
+  lit: Tones;
+  gray: Tones;
   far: number;
 }
 
@@ -32,6 +47,17 @@ interface GlassFacet extends Facet {
 const FAN = { inner: 50, glass: 123, frame: 140, rise: 1.1 } as const;
 const NIGHT = { shade: 0x1f1a35, body: 0x3f3866, shine: 0x8f88c4 } as const;
 const LIT = { shade: 0xc9c8d8, body: 0xfffaf0, shine: 0xffffff } as const;
+/** Pane `i` lit: white light through pale colored glass, or through its gray. */
+const COLORED = SEVEN_COLORS.map((c): Material => ({
+  shade: mix(LIT.shade, c, 0.75),
+  body: mix(LIT.body, c, 0.55),
+  shine: mix(LIT.shine, c, 0.15),
+}));
+const GRAYED = SEVEN_GRAYS.map((c): Material => ({
+  shade: mix(c, LEAD, 0.2),
+  body: c,
+  shine: mix(c, LIT.shine, 0.7),
+}));
 
 const onFan = (angle: number, r: number): Point => [
   G.glass.x + Math.cos(angle) * r,
@@ -68,7 +94,8 @@ function paneFacets(i: number): GlassFacet[] {
     facets.push({
       at: quad,
       tones: [tone(NIGHT, facing[0]), tone(NIGHT, facing[1])],
-      lit: [tone(LIT, facing[0]), tone(LIT, facing[1])],
+      lit: [tone(COLORED[i]!, facing[0]), tone(COLORED[i]!, facing[1])],
+      gray: [tone(GRAYED[i]!, facing[0]), tone(GRAYED[i]!, facing[1])],
       far: out[r]!,
     });
   for (let r = 0; r <= lastR; r++)
@@ -220,16 +247,30 @@ const studs = Array.from({ length: G.panes }, (_, i) => {
   };
 });
 
-/** A facet's two tones, `k` of the way from dark to lit. */
-const between = (f: GlassFacet, k: number) =>
-  [mix(f.tones[0], f.lit[0], k), mix(f.tones[1], f.lit[1], k)] as const;
+type Tones = readonly [number, number];
+/** A pair of tones, `k` of the way from one to the other. */
+const between = (from: Tones, to: Tones, k: number): Tones =>
+  k <= 0
+    ? from
+    : k >= 1
+      ? to
+      : [mix(from[0], to[0], k), mix(from[1], to[1], k)];
 
 let cut: GlassFacet[][] | undefined;
 const glass = () =>
   (cut ??= Array.from({ length: G.panes }, (_, i) => paneFacets(i)));
 
-/** The window, each pane as far lit from the hub out as `panes` says (0–1). */
-export function drawWindow(fx: Fx, panes: readonly number[], alpha: number) {
+/**
+ * The window, each pane as far lit from the hub out as `panes` says (0–1),
+ * each in its own color; `gray` is how far those colors have drained into
+ * the seven grays (0–1), as the last pane throws its rainbow.
+ */
+export function drawWindow(
+  fx: Fx,
+  panes: readonly number[],
+  alpha: number,
+  gray = 0,
+) {
   // It stands on the floor: under every fighter.
   const g = fx.floorSolid;
   const all = (facets: readonly Facet[]) =>
@@ -251,11 +292,12 @@ export function drawWindow(fx: Fx, panes: readonly number[], alpha: number) {
     for (const f of glass()[i]!) {
       // The light runs out from the hub, each cut brightening as it passes.
       const k = Math.min(1, Math.max(0, lit * 1.25 - f.far) / 0.25);
-      fill(g, f.at, k === 0 ? f.tones : k === 1 ? f.lit : between(f, k), alpha);
+      const light = between(f.lit, f.gray, gray);
+      fill(g, f.at, between(f.tones, light, k), alpha);
     }
-    if (lit > 0) {
+    if (lit > 0 && gray < 1) {
       const [x, y] = onFan(paneAngle(i, 0.5), FAN.glass * 0.7);
-      fx.glow(x, y, 44, LIT.body, 0.3 * lit * alpha, true);
+      fx.glow(x, y, 44, COLORED[i]!.body, 0.3 * lit * alpha * (1 - gray), true);
     }
   });
   all(BARS);

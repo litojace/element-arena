@@ -51,6 +51,10 @@ The row above it wins more because the allies solve the light alone.
 The phase, "Gray Is a Color", was not lost by a bot in the runs read one by
 one: fights are lost before it.
 
+After the phase's places moved (Prismell clear of its window, a fan 0.52
+radians between lanes), 108 games a row: trail Normal 90%, human-like 96%;
+Encore human-like 77%. The same within the noise, so the health stays.
+
 ## The other stages
 
 Wins (54 games), with chapter 1's beside them.
@@ -68,3 +72,18 @@ Wins (54 games), with chapter 1's beside them.
 | Chapter 1, `t1` to `t7`, `s2`    | 57 to 100% | 85 to 100% |
 
 `c5-t6` opens the Keeper's stage, so it plays at Normal; its Encore is Hard.
+Between the two, for 65 to 80% human-like wins (measured by scaling the
+damage it takes; the kit's `health` for a foe is asked for on issue #320):
+
+| Halcyra  | Health    | Games | Normal  | Human-like |
+| -------- | --------- | ----- | ------- | ---------- |
+| Normal   | x1.3      | 108   | -       | 93%        |
+| Normal   | x1.5      | 216   | 11%     | 87%        |
+| Normal   | x1.6      | 108   | 10%     | 75%        |
+| Normal   | x2        | 108   | -       | 57%        |
+| **Hard** | **x0.65** | 216   | **12%** | **70%**    |
+| Hard     | x0.7      | 108   | 8%      | 60%        |
+| Hard     | x0.85     | 108   | -       | 36%        |
+
+Hard with x0.65 is the one to take once the field exists: the longest reach
+and the frailest body, and a duel of half a minute instead of over one.

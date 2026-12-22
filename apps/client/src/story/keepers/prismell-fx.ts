@@ -18,7 +18,7 @@ import { GRAY_IS_A_COLOR as G } from "../../../../../packages/shared/src/story/g
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
 import { storyShine } from "./prismell";
-import { drawWindow } from "./prismell-window";
+import { SEVEN_GRAYS, drawWindow } from "./prismell-window";
 
 const TAU = Math.PI * 2;
 /** How long a pane takes to light or go dark, and the window to come in (s). */
@@ -27,16 +27,6 @@ const WINDOW_IN = 0.9;
 /** The rainbow spreads over the floor this long (s). */
 const RAINBOW = 2;
 
-/** The rainbow's seven bands: every gray has its own name (chapter-5.md). */
-export const SEVEN_GRAYS = [
-  0xf4f1ea, // pearl
-  0xd3d8df, // silver
-  0x8d99a8, // slate
-  0xa3a29d, // pewter
-  0x767a84, // smoke
-  0xbdb9b6, // dove
-  0x8f8a82, // stone
-] as const;
 const LEAD = 0x231d33;
 const GOLD = 0xd9ae5c;
 const LIGHT = 0xfffdf4;
@@ -89,7 +79,7 @@ export function drawGrayIsAColor(
     glass?.wonAt === undefined ? 0 : Math.max(0, state.time - glass.wonAt);
   paleCourt(fx, a * (1 - smoothstep(0, RAINBOW, won)));
   if (won > 0) grayRainbow(fx, won, reduced);
-  drawWindow(fx, m.panes, a);
+  drawWindow(fx, m.panes, a, smoothstep(0, RAINBOW, won));
   const rings = a * (1 - smoothstep(0, 0.6, won));
   if (rings > 0) drawRings(fx, rings, !!glass?.held, clock, low, reduced);
 }
