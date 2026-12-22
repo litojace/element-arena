@@ -874,6 +874,9 @@ on `claude/story-ch1-panels` on 22 Dec:
 - **To look at again by eye once the bodies change:** the sitting pose
   (it moves each champion's own legs), who touches whom, and each bubble's
   tail, which ends at the speaker's head.
+- **To look at again once the bosses are redrawn:** Cragmuff's pen line. A
+  comic draws it from the raid's own file with a dark line round it and a
+  soft painted shadow (LEAD's OK, 22 Dec).
 
 ## The story review "The Eighth Note" (21 Dec)
 
