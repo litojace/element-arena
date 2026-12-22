@@ -54,10 +54,15 @@ const call = (page: Page, name: string, arg: unknown) =>
 const ffmpeg = (...args: string[]) =>
   execFileSync(FFMPEG, ["-y", "-loglevel", "error", ...args]);
 
-/** Step the page one frame. */
-async function step(page: Page) {
-  await page.clock.runFor(STEP);
-  await call(page, "stepAnimations", STEP);
+/**
+ * Step the page past frame `frame`. Playwright's clock takes whole
+ * milliseconds and rounds up, so each step is a whole number that keeps to
+ * the frames' own times: 33.3 ms at every step ran the sound 2% slow.
+ */
+async function step(page: Page, frame: number) {
+  const ms = Math.round((frame + 1) * STEP) - Math.round(frame * STEP);
+  await page.clock.runFor(ms);
+  await call(page, "stepAnimations", ms);
 }
 
 /** The comic open at its first frame, on the stepped clock. */
@@ -142,7 +147,7 @@ for (const id of COMICS)
             animations: "allow",
             clip: box ?? undefined,
           });
-        await step(page);
+        await step(page, frame);
         // Closing, it fades to what is under it: not part of the comic.
         if (!(await page.locator(".story-comic:not(.is-closing)").count()))
           break;
@@ -151,6 +156,11 @@ for (const id of COMICS)
           await reply.first().evaluate((b: HTMLElement) => b.click());
       }
       expect(frame, `${id} never ended`).toBeLessThan(MOST_FRAMES);
+      const lasted = (await page.evaluate(() => performance.now())) - from;
+      expect(
+        Math.abs(lasted - (frame + 1) * STEP),
+        `${id}: its sound and picture drift apart (ms)`,
+      ).toBeLessThan(2 * STEP);
 
       mkdirSync(OUT, { recursive: true });
       const name = join(OUT, `${id}-${lang}-${WIDTH}x${HEIGHT}`);
