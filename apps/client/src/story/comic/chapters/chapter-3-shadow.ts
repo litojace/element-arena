@@ -6,7 +6,7 @@
  * lettered sound. Panel 13a has no words: something in the dark hums back.
  */
 import type { Comic, ComicActor } from "../comic-types";
-import { KEEPER_NOTES } from "../cues/notes";
+import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
 /** The real one, in the hung lantern's light: the only one with a shadow. */
 const inkpurr = {
@@ -361,13 +361,18 @@ export const CHAPTER_3_SHADOW: Comic = {
               semitones: KEEPER_NOTES.mi,
               volume: 0.25,
             },
-            { at: 1200, cue: "mm", semitones: 2 },
-            { at: 2000, cue: "mm", semitones: KEEPER_NOTES.mi },
+            { at: 1200, cue: "mm", semitones: 2, volume: HUM_IN_THE_DARK },
+            {
+              at: 2000,
+              cue: "mm",
+              semitones: KEEPER_NOTES.mi,
+              volume: HUM_IN_THE_DARK,
+            },
             {
               at: 2600,
               cue: "mm",
               semitones: KEEPER_NOTES.mi + 12,
-              volume: 2,
+              volume: 2 * HUM_IN_THE_DARK,
               cutAfter: 400,
             },
             { at: 3000, cue: "tinyBump" },
