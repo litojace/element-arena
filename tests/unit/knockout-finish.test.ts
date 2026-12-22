@@ -15,7 +15,9 @@ import {
   GROUND_DEPTH,
   KnockoutFinishes,
   finishFor,
+  finishSounds,
 } from "../../apps/client/src/battle/knockout-finish";
+import { matchSounds } from "../../apps/client/src/battle-music";
 import { circleRound } from "../../apps/client/src/animation/ink-circle";
 import type { Fx } from "../../apps/client/src/fx-engine";
 import {
@@ -166,6 +168,30 @@ describe("whose finish plays", () => {
     ],
   ])("none for %s", (_, event, s) => {
     expect(finishFor(event, s)).toBeNull();
+  });
+});
+
+describe("the recordings a match loads before it starts", () => {
+  it.each(FINISHES)("every one %s plays, small version too", (id, finish) => {
+    const loaded = matchSounds(state({ players: [fighter("a", id)] }));
+    for (const cue of [...finish.cues, ...finish.groundCues])
+      expect(loaded).toContain(cue.sound);
+  });
+  it("each once, whoever wears it, and only those worn", () => {
+    const one = finishSounds(
+      state({ players: [fighter("a", FINISHES[0][0])] }),
+    );
+    const two = finishSounds(
+      state({
+        players: [fighter("a", FINISHES[0][0]), fighter("b", FINISHES[0][0])],
+      }),
+    );
+    expect(two).toEqual(one);
+    expect(new Set(one).size).toBe(one.length);
+    expect(finishSounds(state({ players: [fighter("a")] }))).toEqual([]);
+  });
+  it("none in raids and the Spire, where none plays", () => {
+    expect(finishSounds(state({ raid: {} }))).toEqual([]);
   });
 });
 
