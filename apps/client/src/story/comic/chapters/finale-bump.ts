@@ -57,7 +57,7 @@ export const FINALE_BUMP: Comic = {
               stays: true,
               mood: "happy",
               facing: "left",
-              turns: { at: 300, ms: 1600 },
+              changes: { at: 300, ms: 1600 },
               shade: { aside: 0.16, width: 0.9 },
               spot: { x: 40, bottom: 10, height: 41 },
             },

@@ -1,6 +1,6 @@
 /**
  * Fawnfare drawn in a comic: the fight's pieces and poses (story/fawnfare/),
- * posed by the comic's data. `turned` is its coat, newborn to tuned.
+ * posed by the comic's data. `changed` is its coat, newborn to tuned.
  */
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
@@ -45,7 +45,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
     const note = new LastingNote();
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood, turned }, x, y, now, scale, alpha) {
+      render({ order, held, mood, changed }, x, y, now, scale, alpha) {
         const doing = move.at(now, held);
         // A headbutt it holds is one that landed: it stays leaning in.
         const landed = held === "basic" && !doing.k;
@@ -58,7 +58,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           y: 0,
           q: PAINT,
           stage: "newborn",
-          turning: { to: "tuned", mix: turned },
+          turning: { to: "tuned", mix: changed },
           move: own,
           t: own === "headbutt" ? doing.k * HEADBUTT_SECONDS : time,
           time,

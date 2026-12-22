@@ -12,6 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
+import type { Facing, ThingInHand } from "./comic-types";
 import { figureBox, type PixelBox } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -20,7 +21,9 @@ export interface PoseOrder {
   skin: SkinLook | null;
   pose: AnimationState;
   at: number;
-  facing: "down" | "left" | "right" | "up";
+  facing: Facing;
+  /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
+  turnsFrom?: readonly Facing[];
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
@@ -30,8 +33,10 @@ export interface PoseOrder {
   crest?: number;
   /** Leaning, in degrees (ComicActor.lean). */
   lean?: number;
-  /** Turned into its next look (ComicActor.turns), as the still shows it. */
-  turned?: boolean;
+  /** Changed into its next look (ComicActor.changes), as the still shows it. */
+  changed?: boolean;
+  /** What it has with it (ComicActor.has). */
+  has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -50,8 +55,9 @@ export const poseKey = (p: PoseOrder) =>
     p.light ?? "",
     p.crest ?? "",
     p.lean ?? "",
-    p.turned ? "turned" : "",
+    p.changed ? "changed" : "",
     p.mood ?? "",
+    p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 
 export const ANGLE = {
@@ -273,7 +279,7 @@ export function holdStill(
         held: order.pose,
         speed: 0,
         mood: order.mood,
-        turned: order.turned ? 1 : 0,
+        changed: order.changed ? 1 : 0,
         crest: order.crest,
       },
       x,

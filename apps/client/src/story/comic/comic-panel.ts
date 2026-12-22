@@ -14,7 +14,7 @@
  */
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
-import { cameraOf } from "./comic-timing";
+import { alphaAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -49,7 +49,7 @@ export interface PanelCast {
 const SHADE_WIDTH = 0.45,
   SHADE_HEIGHT = 0.09;
 
-function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
+function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
@@ -61,18 +61,26 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
     out.push(
       el("span", "sc-shade", {
         left: `${x}%`,
-        bottom: `${bottom}%`,
+        bottom: `${bottom - (a.floats ?? 0)}%`,
         "--size": `${height}%`,
         "--wide": `${wide / SHADE_HEIGHT}`,
         "--aside": `${(100 * (under + aside)) / wide}%`,
       }),
     );
   }
-  out.at(-1)?.setAttribute("data-who", a.who);
+  for (const shade of out) {
+    shade.dataset.who = a.who;
+    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
+    shade.dataset.actor = String(index);
+    const near = shadeNear(a.floats ?? 0);
+    shade.style.scale = String(near);
+    shade.style.opacity = String(alphaAt(a, Infinity) * near);
+  }
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
+    figure.style.opacity = String(alphaAt(a, Infinity));
     out.push(figure);
   }
   if (a.tag) {
@@ -98,6 +106,10 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
+  if (s.until !== undefined) {
+    node.classList.add("is-brief");
+    node.style.setProperty("--until", `${s.until}ms`);
+  }
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
@@ -157,15 +169,31 @@ function speakerX(panel: ComicPanel, b: ComicBubble) {
   return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
 }
 
-/** A backdrop layer's slot, filled once the panel has its size (comic-stage.ts). */
-const layer = (name: LayerName) =>
-  el("div", `sc-layer is-${name}`, { "--depth": String(LAYER_DEPTH[name]) });
+/**
+ * A backdrop layer's slot, filled once the panel has its size
+ * (comic-stage.ts), with whoever stands in its picture over it.
+ */
+function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
+  const slot = el("div", `sc-layer is-${name}`, {
+    "--depth": String(LAYER_DEPTH[name]),
+  });
+  const people = panel.actors.flatMap((a, i) =>
+    a.layer === name ? actor(a, i, cast, true) : [],
+  );
+  if (people.length) {
+    // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
+    const figures = el("div", "sc-figures");
+    figures.append(...people);
+    slot.append(figures);
+  }
+  return slot;
+}
 
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
   const place: Backdrop = BACKDROPS[panel.backdrop];
-  const { ground, light } = place;
+  const { ground, light, darkSky } = place;
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--el": panel.element && `var(--el-${panel.element})`,
@@ -182,6 +210,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
   if (light) figure.classList.add(`is-light-${light}`);
+  if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -190,7 +219,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   }
   const shot = el("div", "sc-shot");
   const layers = layersOf(panel.backdrop);
-  for (const name of layers) if (name !== "near") shot.append(layer(name));
+  for (const name of layers)
+    if (name !== "near") shot.append(layer(name, panel, cast));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
   const props = panel.props ?? [];
   for (const p of props)
@@ -200,9 +230,10 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     figure.classList.add("has-rings");
     shot.append(ringsNode(panel.rings));
   }
-  for (const a of panel.actors)
-    shot.append(...actor(a, cast, ground !== "none"));
-  if (layers.includes("near")) shot.append(layer("near"));
+  panel.actors.forEach((a, i) => {
+    if (!a.layer) shot.append(...actor(a, i, cast, ground !== "none"));
+  });
+  if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));

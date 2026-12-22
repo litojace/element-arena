@@ -14,6 +14,7 @@ import gullUrl from "../story-gull.m4a";
 import iceCrackUrl from "../story-ice-crack.m4a";
 import iceSettleUrl from "../story-ice-settle.m4a";
 import lapUrl from "../story-lap.m4a";
+import longBubbleUrl from "../story-long-bubble.m4a";
 import reedsUrl from "../story-reeds.m4a";
 import slideUrl from "../story-slide.m4a";
 import splashUrl from "../story-splash.m4a";
@@ -24,26 +25,27 @@ import wetStepsUrl from "../story-wet-steps.m4a";
 import wobbleUrl from "../story-wobble.m4a";
 
 export const STORY_SHALLOWS_SOUNDS = {
-  "story-blip": { url: blipUrl, gain: 0.057 },
-  "story-cheer": { url: cheerUrl, gain: 0.046 },
-  "story-chime": { url: chimeUrl, gain: 0.079 },
-  "story-cork": { url: corkUrl, gain: 0.082 },
-  "story-cork-pop": { url: corkPopUrl, gain: 0.051 },
-  "story-creak": { url: creakUrl, gain: 0.087 },
+  "story-blip": { url: blipUrl, gain: 0.076 },
+  "story-cheer": { url: cheerUrl, gain: 0.041 },
+  "story-chime": { url: chimeUrl, gain: 0.066 },
+  "story-cork": { url: corkUrl, gain: 0.076 },
+  "story-cork-pop": { url: corkPopUrl, gain: 0.065 },
+  "story-creak": { url: creakUrl, gain: 0.086 },
   "story-drip": { url: dripUrl, gain: 0.054 },
-  "story-fanfare": { url: fanfareUrl, gain: 0.082 },
+  "story-fanfare": { url: fanfareUrl, gain: 0.062 },
   "story-glass-drip": { url: glassDripUrl, gain: 0.068 },
   "story-great-splash": { url: greatSplashUrl, gain: 0.172 },
   "story-gull": { url: gullUrl, gain: 0.044 },
   "story-ice-crack": { url: iceCrackUrl, gain: 0.111 },
-  "story-ice-settle": { url: iceSettleUrl, gain: 0.09 },
-  "story-lap": { url: lapUrl, gain: 0.06 },
-  "story-reeds": { url: reedsUrl, gain: 0.09 },
+  "story-ice-settle": { url: iceSettleUrl, gain: 0.035 },
+  "story-lap": { url: lapUrl, gain: 0.062 },
+  "story-long-bubble": { url: longBubbleUrl, gain: 0.045 },
+  "story-reeds": { url: reedsUrl, gain: 0.085 },
   "story-slide": { url: slideUrl, gain: 0.062 },
-  "story-splash": { url: splashUrl, gain: 0.195 },
+  "story-splash": { url: splashUrl, gain: 0.184 },
   "story-tea-bell": { url: teaBellUrl, gain: 0.114 },
-  "story-trickle": { url: trickleUrl, gain: 0.037 },
-  "story-wave": { url: waveUrl, gain: 0.078 },
+  "story-trickle": { url: trickleUrl, gain: 0.03 },
+  "story-wave": { url: waveUrl, gain: 0.074 },
   "story-wet-steps": { url: wetStepsUrl, gain: 0.065 },
-  "story-wobble": { url: wobbleUrl, gain: 0.038 },
+  "story-wobble": { url: wobbleUrl, gain: 0.036 },
 } satisfies Record<string, SoundFile>;

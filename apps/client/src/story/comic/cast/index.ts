@@ -3,15 +3,20 @@
  * guests registered here, a line for each file of theirs.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { FAWNFARE_GUEST } from "./fawnfare";
+import { DRIFTDOCK } from "./driftdock";
 import type { Guest } from "./guest";
+import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
   ...VILLAGERS,
   ...FAWNFARE_GUEST,
+  ...TIDELOTL_GUEST,
+  ...DRIFTDOCK,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */
@@ -34,7 +39,7 @@ export function speakerTag(who: ComicSpeaker): {
 } {
   if (isGuest(who)) {
     const { name, element }: Guest = GUESTS[who];
-    return { name, element };
+    return { name: typeof name === "string" ? name : t(name.line), element };
   }
   const { name, element } = CHARACTERS[who];
   return { name, element: element.toLowerCase() };

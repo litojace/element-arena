@@ -7,12 +7,13 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "潮が引くとき",
   "story.ch2.before.last":
     "前回：山が座った。そして井戸が海でいっぱいになった。",
+  "story.ch2.captainBarnacle": "Barnacle 船長",
   "story.ch2.opening.place":
     "パールウォーター浅瀬。潮には潮の時間がある。最近は、自分の都合だけ。",
   "story.ch2.opening.holdOn": "ごきげんよう。何かにつかまっておくといいぞ。",
   "story.ch2.opening.teaTime":
     "もうすぐお茶の時間だ。潮はお茶の時間が大好きでね。",
-  "story.ch2.opening.decree": "王の命令である：満潮。いますぐ。",
+  "story.ch2.opening.decree": "王の命令である：\n満潮。いますぐ。",
   "story.ch2.opening.sameSeal":
     "同じ印だ。Tidelotlの。井戸という井戸に送りつけてる。",
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
@@ -68,5 +69,18 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.coming": "…来る？",
+  "story.ch2.night.next": "第3章 · 影のあるほう · 近日公開",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · 大パニック",
+  "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
+  "story.line.c2TidefinHoldStill": "Tidefin：じっとして！",
+  "story.line.c2GlacelleHoldStill": "Glacelle：じっとして！",
+  "story.line.c2WhichOne": "Tidefin：どっちが本物でしょう。",
+  "story.line.c2Pretty": "Glacelle：きれい。はい、動かないで。",
+  "story.line.c2TideOut": "潮が引いた。ぜんぶ。",
+  "story.line.c2TidefinOut": "Tidefin：出られた！ありがと。",
+  "story.line.c2GlacelleOut": "Glacelle：中、寒かった。ありがとう。",
+  "story.line.c2Again": "Tidefin：もう一回。もっと速く。",
+  "story.line.c2TideBack": "Tidelotlは、潮が戻るのを許した。",
 };
 export default lines;

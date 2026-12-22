@@ -10,6 +10,7 @@
 import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
+import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 
 /** What a figure does this frame. */
@@ -21,8 +22,8 @@ export interface RigFrame {
   speed: number;
   /** Its face, or undefined for the one its move brings. */
   mood: Mood | undefined;
-  /** How far it has turned into its next look, 0 to 1. */
-  turned: number;
+  /** How far it has changed into its next look, 0 to 1. */
+  changed: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
 }
@@ -48,6 +49,12 @@ export interface ComicRig {
    * is drawn from its art as it is.
    */
   parts?: readonly RigPart[];
+  /**
+   * Puts `image` under its near arm, over its body, and returns true (a
+   * figure with no such arm: false). An image under the arm is placed from
+   * its anchor, in rig units, and goes where the body goes.
+   */
+  underArm?(image: Phaser.GameObjects.Image): boolean;
   destroy(): void;
 }
 
@@ -65,8 +72,9 @@ export type RigMaker = (
 ) => ComicRig;
 
 export interface Guest {
-  /** Its name on its bubbles (a proper name: the same in every language). */
-  name: string;
+  /** Its name on its bubbles: a proper name, the same in every language, or
+   *  `{ line }` for one with a title in it. */
+  name: string | { line: MessageKey };
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
   /** How much wider than a champion it stands, for its shadow on the ground. */
