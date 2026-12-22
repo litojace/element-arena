@@ -270,61 +270,6 @@ const dustRing = (
     }),
   );
 
-/** Whiteout: snow driving sideways, ice chips, frost on the floor. */
-const whiteoutPhysics: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    wind = 0.4;
-  fx.trail(`wo-frost${z.id}`, 999, () =>
-    fx.decal({
-      kind: "wet",
-      x: z.x,
-      y: z.y,
-      r: r * 0.95,
-      color: 0xdff8ff,
-      life: z.ability.duration + 1.5,
-    }),
-  );
-  if (progress > 0.95) return;
-  fx.trail(`wo-snow${z.id}`, 0.02, () => {
-    const px = z.x - r + Math.random() * r * 0.6,
-      py = z.y + (Math.random() * 2 - 1) * r * SQ;
-    fx.burst({
-      x: px,
-      y: py,
-      z: 40 + Math.random() * 60,
-      count: 1,
-      kind: "mote",
-      color: [WHITE, 0xdff8ff, 0xb8ecff],
-      angle: wind,
-      spread: 0.3,
-      speed: [r * 1.2, r * 1.8],
-      up: [-40, 0],
-      life: [0.7, 1.1],
-      size: [1.2, 2.4],
-      grav: 60,
-      drag: 0.3,
-    });
-  });
-  fx.trail(`wo-chip${z.id}`, 0.15, () => {
-    const aa = Math.random() * TAU,
-      d = Math.random() * r;
-    fx.burst({
-      x: z.x + Math.cos(aa) * d,
-      y: z.y + Math.sin(aa) * d * SQ,
-      z: 4,
-      count: 2,
-      kind: "debris",
-      color: [0xdff8ff, 0xb8ecff],
-      speed: [30, 90],
-      up: [80, 180],
-      life: [0.4, 0.7],
-      size: [1.2, 2.2],
-      grav: 1000,
-      bounce: 0.45,
-    });
-  });
-};
 /** Chestnut Storm: when it lands, shells shatter, fires flare, smoke columns. */
 const stormPhysics: ZoneFn = (g, z, progress) => {
   const fx = fxFor(g.scene),
@@ -496,7 +441,6 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   cast["crystal-cage"] = then(kit.cast["crystal-cage"], cage);
   zone["sunfire-pillar"] = then(kit.zone["sunfire-pillar"], sunfire);
   // The physical side of every older ultimate.
-  zone.whiteout = then(zone.whiteout, whiteoutPhysics);
   zone["chestnut-storm"] = then(zone["chestnut-storm"], stormPhysics);
   cast.landslide = then(cast.landslide, landslideDig);
   impact.landslide = then(impact.landslide, landslidePhysics);

@@ -100,16 +100,32 @@ function plan(
   color: number,
   k: number,
 ) {
-  const deep = mixColour(color, INK, 0.65);
   fx.floorSolid
     .fillStyle(color, 0.1 + 0.14 * k)
     .fillEllipse(x, y, r * 2, r * 2 * SQ);
+  grooves(fx, x, y, r, color, k, 1);
+  // The edge of what it hits, whole from the first moment.
+  floorRing(fx.floorSolid, { x, y }, r - THICK / 2, THICK, INK, 0.7);
+  floorRing(fx.floorSolid, { x, y }, r, 3, color, 0.95);
+}
+/** The grooves of the inner walls, cut as far as `k` (0 to 1) says. */
+function grooves(
+  fx: Fx,
+  x: number,
+  y: number,
+  r: number,
+  color: number,
+  k: number,
+  alpha: number,
+) {
+  if (alpha <= 0) return;
+  const deep = mixColour(color, INK, 0.65);
   for (const ring of RINGS.slice(1)) {
     const rr = r * ring.r - THICK / 2;
     for (const [a0, a1] of stretches(ring)) {
       const to = a0 + (a1 - a0) * Math.min(1, k * 1.6);
-      floorArc(fx.floorSolid, x, y, rr, a0, to, THICK, deep, 0.75);
-      floorArc(fx.floorSolid, x, y, rr, a0, to, 2.4, color, 0.9);
+      floorArc(fx.floorSolid, x, y, rr, a0, to, THICK, deep, 0.75 * alpha);
+      floorArc(fx.floorSolid, x, y, rr, a0, to, 2.4, color, 0.9 * alpha);
     }
   }
   for (const ring of RINGS)
@@ -118,13 +134,12 @@ function plan(
         far = ring.inner + (ring.r - ring.inner) * Math.min(1, k * 1.6),
         q = onRing(x, y, r * far - THICK, a);
       fx.floorSolid
-        .lineStyle(THICK, deep, 0.75)
+        .lineStyle(THICK, deep, 0.75 * alpha)
         .lineBetween(p.x, p.y, q.x, q.y);
-      fx.floorSolid.lineStyle(2.4, color, 0.9).lineBetween(p.x, p.y, q.x, q.y);
+      fx.floorSolid
+        .lineStyle(2.4, color, 0.9 * alpha)
+        .lineBetween(p.x, p.y, q.x, q.y);
     }
-  // The edge of what it hits, whole from the first moment.
-  floorRing(fx.floorSolid, { x, y }, r - THICK / 2, THICK, INK, 0.7);
-  floorRing(fx.floorSolid, { x, y }, r, 3, color, 0.95);
 }
 
 /** Light running round the edge from the gate: its ends meet at the hit. */
@@ -204,7 +219,8 @@ function ringPieces(
 /** How long the maze stands after its hit (s), and its beats in shares. */
 const STANDS = 1.15;
 const RISEN = 0.16,
-  TURNED = 0.72;
+  TURNED = 0.7,
+  FOLDED = 0.88;
 
 /** The walls up: they rise from the gate round, turn, and fold down. */
 function maze(
@@ -219,7 +235,7 @@ function maze(
       ? 0
       : (Math.PI / 2) * smoothstep(RISEN * 0.8, TURNED, k),
     step = fx.lavish ? 15 : 26,
-    down = ease(Math.min(1, Math.max(0, (k - TURNED) / (1 - TURNED)))),
+    down = ease(Math.min(1, Math.max(0, (k - TURNED) / (FOLDED - TURNED)))),
     pieces: WallPiece[] = [];
   for (const ring of RINGS) {
     const high = (a: number) => {
@@ -228,7 +244,9 @@ function maze(
           Math.abs(Math.atan2(Math.sin(a - GATE), Math.cos(a - GATE))) /
           Math.PI,
         up = Math.min(1, Math.max(0, (k - 0.05 * away) / (RISEN - 0.05)));
-      return (ring.high * Math.sin(up * 1.9) * (1 - down)) / Math.sin(1.9);
+      const stands = (ring.high * Math.sin(up * 1.9)) / Math.sin(1.9);
+      // Folded, its top still lies on the floor for as long as it fades.
+      return Math.max(k > TURNED ? 0.6 : 0, stands * (1 - down));
     };
     pieces.push(...ringPieces(ring, x, y, r, ring.way * turn, step, high));
     // The shade along its foot, to the lower right.
@@ -246,7 +264,7 @@ function maze(
       );
   }
   for (const p of pieces.sort((p, q) => footOf(p) - footOf(q)))
-    wallPiece(fx.stand(footOf(p)), p, tones, Math.min(1, (1 - k) / 0.06));
+    wallPiece(fx.stand(footOf(p)), p, tones, 1 - smoothstep(FOLDED, 1, k));
 }
 
 /** The great eye over the maze, an owl's: `open` 0 shut to 1. */
@@ -422,6 +440,8 @@ function strike(
         .fillEllipse(x, y, r * 2, r * 2 * SQ);
       floorRing(fx.floorSolid, { x, y }, r, 4, PALE, lit);
     });
+    // Its plan stays until the walls stand on it.
+    grooves(fx, x, y, r, color, 1, 1 - smoothstep(0.05, RISEN, k));
     maze(fx, x, y, r, tones, k);
     // The eye shuts on the blow and is gone.
     const shut = Math.min(1, k / 0.11);
