@@ -1,0 +1,773 @@
+diff --git a/apps/client/src/auto-lowered.ts b/apps/client/src/auto-lowered.ts
+new file mode 100644
+index 0000000..2e62f20
+--- /dev/null
++++ b/apps/client/src/auto-lowered.ts
+@@ -0,0 +1,35 @@
++/**
++ * When Auto turns the graphics down by itself, the game says so in one line
++ * (owner's rules, 22 Dec 2026: players took a lower level for a broken game).
++ * The choosing is battle-quality.ts's and graphics-quality.ts's; this only
++ * tells.
++ */
++import { BATTLE_LEVELS, type BattleQuality } from "./battle-quality";
++import { rememberAutoLow } from "./graphics-quality";
++import { t } from "./i18n";
++
++type Say = (message: string) => void;
++
++/** A fight's: told at its next break, never over live play. */
++export class BattleLoweredNotice {
++  /** The level before Auto's first change not told yet. */
++  private from: BattleQuality | undefined;
++  /** Auto went from one level to another. */
++  changed(from: BattleQuality) {
++    this.from ??= from;
++  }
++  /** Play has stopped, at level `now`: said if that is lower than before
++   *  (it may have gone back up meanwhile). */
++  atBreak(now: BattleQuality, say: Say) {
++    const from = this.from;
++    this.from = undefined;
++    if (from && BATTLE_LEVELS.indexOf(now) > BATTLE_LEVELS.indexOf(from))
++      say(t("settings.graphics.lowered.battle"));
++  }
++}
++
++/** The Plaza ran at `fps`: Low there from now on, and said at once. */
++export function lowerPlaza(fps: number, say: Say) {
++  rememberAutoLow(`Plaza ran at ${Math.round(fps)} fps`);
++  say(t("settings.graphics.lowered.plaza"));
++}
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index a9564ae..d9a7e47 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -77,6 +77,8 @@ import {
+   state,
+   watching,
+ } from "../app/app-state";
++import { toast } from "../app/toast";
++import { BattleLoweredNotice } from "../auto-lowered";
+ import type { CourtId } from "../arena-courts";
+ import type { GroundTextures } from "../court-paint/ground-textures";
+ import type { PaintJob } from "../court-paint/jobs";
+@@ -159,6 +161,7 @@ import {
+   FEET_BELOW,
+ } from "./camera-subject";
+ import { knockoutPaused } from "./knockout-pause";
++import { ambientFighters, petAura } from "./own-first";
+ import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
+ import type { PillarRig } from "../raid-grumble-pillars-rig";
+ import type { LayerAt } from "../raid-layers";
+@@ -1351,6 +1354,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+    * Feed live-play frame times to the quality governor (never menus, hidden
+    * tabs or rounds not being played) and apply its decoration knobs.
+    */
++  private readonly lowered = new BattleLoweredNotice();
+   private applyBattleQuality(now: number) {
+     const live =
+       state?.phase === "playing" &&
+@@ -1364,8 +1368,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+     // 17 Nov 2026); the Plaza measures itself.
+     if (live) {
+       netMeter.frame(performance.now());
+-      battleQuality.frame(now);
+-    } else battleQuality.pause();
++      const before = battleQuality.current();
++      if (battleQuality.frame(now)) this.lowered.changed(before);
++    } else {
++      battleQuality.pause();
++      if (state?.phase !== "playing" && !document.hidden)
++        this.lowered.atBreak(battleQuality.current(), toast);
++    }
+     const fx = kit.fxFor(this);
+     const raid = state?.raid;
+     battlePerf.frame(
+@@ -2627,18 +2636,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+           ),
+         );
+     }
+-    // Ambient costume effects for at most two living fighters (you first).
+-    // Mythical ornaments and the compact Epic signatures still animate
+-    // outside this budget.
+-    const ambient = new Set(
+-      [...state.players]
++    // Ambient costume effects for at most two living fighters, you first and
++    // at every level (own-first.ts). Mythical ornaments and the compact Epic
++    // signatures still animate outside this budget.
++    const ambient = ambientFighters(
++      state.players
+         .filter((q) => {
+           const art = wornArt(q.character, q.championLooks?.[q.character]);
+           return q.hp > 0 && (isMythicArt(art) || art?.signature);
+         })
+-        .sort((a, b) => Number(b.id === myId) - Number(a.id === myId))
+-        .slice(0, battleQuality.knobs().mythicAmbient)
+         .map((q) => q.id),
++      myId,
++      battleQuality.knobs().mythicAmbient,
+     );
+     const sampledAt = performance.now();
+     // Out of play (a new round, the results), your fighter is drawn where
+@@ -3054,6 +3063,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+           reduced: reducedMotion,
+           fx,
+           ambient: fx.density >= 0.6,
++          aura: petAura({
++            mine: p.id === myId,
++            room: fx.density >= 0.6,
++            reduced: reducedMotion,
++          }),
+           ground: g,
+           flat: BATTLE_GROUND_FLAT,
+           // Its wanders keep to open ground: the court's walls and pillars
+diff --git a/apps/client/src/battle/own-first.ts b/apps/client/src/battle/own-first.ts
+new file mode 100644
+index 0000000..fa814c7
+--- /dev/null
++++ b/apps/client/src/battle/own-first.ts
+@@ -0,0 +1,35 @@
++/**
++ * Whose cosmetics show in full in a fight where the graphics level has not
++ * the room for everyone's: yours first, and yours at every level (owner's
++ * rules, 22 Dec 2026: docs/network-performance.md, "What each graphics level
++ * keeps").
++ */
++
++/**
++ * The fighters whose skins get their light and small effects: `wearers` (the
++ * living ones whose skin has any), you before anyone, `room` of them
++ * (battle-quality.ts `mythicAmbient`), and you even where there is room for
++ * none.
++ */
++export function ambientFighters(
++  wearers: readonly string[],
++  me: string,
++  room: number,
++): Set<string> {
++  const mine = wearers.includes(me);
++  const others = wearers.filter((id) => id !== me);
++  return new Set([
++    ...(mine ? [me] : []),
++    ...others.slice(0, Math.max(0, room - (mine ? 1 : 0))),
++  ]);
++}
++
++/** How a pet's glow and a Mythical's aura show round it: with Reduce motion
++ * held still; where decorations are thinned (Low), only your own pet's. */
++export type PetAura = "moving" | "still" | "none";
++export const petAura = (o: {
++  mine: boolean;
++  /** The battle has room for its decorations (not Low). */
++  room: boolean;
++  reduced: boolean;
++}): PetAura => (!o.mine && !o.room ? "none" : o.reduced ? "still" : "moving");
+diff --git a/apps/client/src/i18n/areas/settings/en.ts b/apps/client/src/i18n/areas/settings/en.ts
+index 3f128fd..2fa1ada 100644
+--- a/apps/client/src/i18n/areas/settings/en.ts
++++ b/apps/client/src/i18n/areas/settings/en.ts
+@@ -20,7 +20,8 @@ export const settings = {
+   "settings.vibration": "Vibration",
+   "settings.vibration.note": "Buzz when hits land.",
+   "settings.motion": "Reduce motion",
+-  "settings.motion.note": "Calmer fighters, effects and menus.",
++  "settings.motion.note":
++    "Calmer, not off: your aura, entrances and effects hold still and fade.",
+ 
+   "settings.display": "Display",
+   "settings.graphics": "Graphics",
+@@ -30,11 +31,15 @@ export const settings = {
+   "settings.graphics.note.high":
+     "The living Plaza: animals, night glow and every light, sharp on high-resolution screens.",
+   "settings.graphics.note.low":
+-    "A lighter Plaza for older phones: no animals or night glow, as smooth as your phone can go. Battles keep every attack, telegraph and skill but draw fewer decorative sparks.",
++    "A lighter Plaza for older phones: no animals or night glow, as smooth as your phone can go. Battles keep every attack, warning and skill, and everything you wear; only sharpness and extra sparks go.",
+   "settings.graphics.note.auto":
+-    "Starts on High. The Plaza switches to Low if it runs slowly; battles trim decorative sparks only while frames stay slow.",
++    "Picks for you. The Plaza goes to Low if it runs slowly, battles adapt on their own, and we'll tell you when Auto turns something down.",
+   "settings.graphics.note.autoLow":
+     "Auto picked {level} for the Plaza on this device ({why}). Battles adapt on their own. Pick High to try it again.",
++  "settings.graphics.lowered.battle":
++    "Frames were slipping, so Auto turned battle graphics down a notch. Everything you're wearing stays on.",
++  "settings.graphics.lowered.plaza":
++    "The Plaza was running slow, so Auto switched it to Low. Settings can switch it back.",
+   "settings.graphics.why.gpu": "it draws without a graphics card",
+   "settings.graphics.why.fps": "the Plaza ran at {fps} fps",
+   "settings.graphics.why.slow": "it ran slowly",
+diff --git a/apps/client/src/i18n/areas/settings/es.ts b/apps/client/src/i18n/areas/settings/es.ts
+index 49064e6..0214a07 100644
+--- a/apps/client/src/i18n/areas/settings/es.ts
++++ b/apps/client/src/i18n/areas/settings/es.ts
+@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
+   "settings.vibration": "Vibración",
+   "settings.vibration.note": "Bzz bzz cada vez que conectas un golpe.",
+   "settings.motion": "Reducir movimiento",
+-  "settings.motion.note": "Luchadores, efectos y menús en modo zen.",
++  "settings.motion.note":
++    "Modo zen, no apagado: tu aura, entradas y efectos se quedan quietos y se desvanecen.",
+ 
+   "settings.display": "Pantalla",
+   "settings.graphics": "Gráficos",
+@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
+   "settings.graphics.note.high":
+     "La Plaza a todo lo que da: animalitos, brillo nocturno y todas las luces, nítida en pantallas de alta resolución.",
+   "settings.graphics.note.low":
+-    "Una Plaza ligerita para celulares viejitos: sin animalitos ni brillo nocturno, tan fluida como aguante tu cel. En combate siguen todos los ataques, avisos y habilidades, solo con menos chispitas decorativas.",
++    "Una Plaza ligerita para celulares viejitos: sin animalitos ni brillo nocturno, tan fluida como aguante tu cel. En combate siguen todos los ataques, avisos, habilidades y lo que llevas puesto; solo bajan la nitidez y las chispitas.",
+   "settings.graphics.note.auto":
+-    "Empieza en Alto. La Plaza baja a Bajo si va lenta; en combate solo se quitan chispitas mientras los fotogramas vayan lentos.",
++    "Elige por ti. La Plaza baja a Bajo si va lenta, los combates se ajustan solos y te avisamos cuando Auto baje algo.",
+   "settings.graphics.note.autoLow":
+     "Auto eligió {level} para la Plaza en este dispositivo ({why}). Los combates se ajustan solos. Elige Alto para intentarlo otra vez.",
++  "settings.graphics.lowered.battle":
++    "Los fotogramas iban lentos, así que Auto bajó un poquito los gráficos del combate. Todo lo que llevas puesto sigue ahí.",
++  "settings.graphics.lowered.plaza":
++    "La Plaza iba lenta, así que Auto la pasó a Bajo. Puedes cambiarla en Ajustes.",
+   "settings.graphics.why.gpu": "dibuja sin tarjeta gráfica",
+   "settings.graphics.why.fps": "la Plaza iba a {fps} fps",
+   "settings.graphics.why.slow": "iba lento",
+diff --git a/apps/client/src/i18n/areas/settings/ja.ts b/apps/client/src/i18n/areas/settings/ja.ts
+index 3a9b04b..20141bf 100644
+--- a/apps/client/src/i18n/areas/settings/ja.ts
++++ b/apps/client/src/i18n/areas/settings/ja.ts
+@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
+   "settings.vibration": "バイブ",
+   "settings.vibration.note": "攻撃が当たるとブルッと震えるよ。",
+   "settings.motion": "モーションを減らす",
+-  "settings.motion.note": "キャラも演出もメニューも、まったりモードに。",
++  "settings.motion.note":
++    "消えずに、まったり：オーラも登場も演出も、止まったままふわっと出て消えるよ。",
+ 
+   "settings.display": "表示",
+   "settings.graphics": "グラフィック",
+@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
+   "settings.graphics.note.high":
+     "全部のせプラザ：動物たち、夜の光、すべてのライトがキラキラ。高解像度の画面でもくっきり。",
+   "settings.graphics.note.low":
+-    "軽量プラザで古いスマホにもやさしい：動物と夜の光はお休み、スマホが出せるだけなめらかに。バトルの攻撃・予兆・スキルはそのまま、飾りの火花だけ控えめに。",
++    "軽量プラザで古いスマホにもやさしい：動物と夜の光はお休み、スマホが出せるだけなめらかに。バトルの攻撃・予兆・スキル・身につけたものはそのまま、くっきり感と飾りの火花だけ控えめに。",
+   "settings.graphics.note.auto":
+-    "最初は高でスタート。プラザが重いときは低に切り替え、バトルはカクつく間だけ飾りの火花をカット。",
++    "おまかせで選ぶよ。プラザが重いときは低に切り替え、バトルは自動で調整。下げたときはお知らせするね。",
+   "settings.graphics.note.autoLow":
+     "この端末のプラザには、オートが{level}を選んだよ（{why}）。バトルは自動で調整。もう一回試すなら高を選んでね。",
++  "settings.graphics.lowered.battle":
++    "カクついてたから、オートがバトルの画質をちょっと下げたよ。身につけてるものは全部そのまま。",
++  "settings.graphics.lowered.plaza":
++    "プラザが重かったから、オートが低に切り替えたよ。設定で戻せるよ。",
+   "settings.graphics.why.gpu": "グラフィックカードなしで描画中",
+   "settings.graphics.why.fps": "プラザが{fps}fpsだった",
+   "settings.graphics.why.slow": "動きが重かった",
+diff --git a/apps/client/src/i18n/areas/settings/ko.ts b/apps/client/src/i18n/areas/settings/ko.ts
+index c9545f4..2858f25 100644
+--- a/apps/client/src/i18n/areas/settings/ko.ts
++++ b/apps/client/src/i18n/areas/settings/ko.ts
+@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
+   "settings.vibration": "진동",
+   "settings.vibration.note": "공격이 맞으면 징~ 하고 울려요.",
+   "settings.motion": "동작 줄이기",
+-  "settings.motion.note": "캐릭터, 이펙트, 메뉴 모두 차분 모드로.",
++  "settings.motion.note":
++    "꺼지지 않고 차분하게: 오라, 등장, 이펙트가 멈춘 채 스르륵 나타났다 사라져요.",
+ 
+   "settings.display": "화면",
+   "settings.graphics": "그래픽",
+@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
+   "settings.graphics.note.high":
+     "풀옵션 광장: 동물 친구들, 밤 조명, 모든 빛까지. 고해상도 화면에서도 선명함 실화?",
+   "settings.graphics.note.low":
+-    "가벼운 광장으로 오래된 폰도 쌩쌩: 동물과 밤 조명은 잠깐 쉬고, 폰이 버티는 만큼 부드럽게. 전투의 공격, 예고, 스킬은 그대로, 장식 불꽃만 줄여요.",
++    "가벼운 광장으로 오래된 폰도 쌩쌩: 동물과 밤 조명은 잠깐 쉬고, 폰이 버티는 만큼 부드럽게. 전투의 공격, 예고, 스킬과 착용한 건 그대로, 선명함과 장식 불꽃만 줄여요.",
+   "settings.graphics.note.auto":
+-    "처음엔 높음으로 시작해요. 광장이 버벅이면 낮음으로 바뀌고, 전투는 프레임이 느린 동안만 장식 불꽃을 줄여요.",
++    "알아서 골라 줘요. 광장이 버벅이면 낮음으로 바뀌고, 전투는 알아서 맞춰지고, 낮출 땐 꼭 알려 드려요.",
+   "settings.graphics.note.autoLow":
+     "이 기기의 광장은 자동이 {level}을 골랐어요({why}). 전투는 알아서 맞춰져요. 다시 해 보려면 높음을 고르세요.",
++  "settings.graphics.lowered.battle":
++    "프레임이 떨어져서 자동이 전투 그래픽을 한 단계 낮췄어요. 착용한 건 전부 그대로예요.",
++  "settings.graphics.lowered.plaza":
++    "광장이 느려서 자동이 낮음으로 바꿨어요. 설정에서 되돌릴 수 있어요.",
+   "settings.graphics.why.gpu": "그래픽 카드 없이 그리는 중",
+   "settings.graphics.why.fps": "광장이 {fps}fps로 돌아감",
+   "settings.graphics.why.slow": "느리게 돌아감",
+diff --git a/apps/client/src/i18n/areas/settings/vi.ts b/apps/client/src/i18n/areas/settings/vi.ts
+index 1951d4a..b4f7ff0 100644
+--- a/apps/client/src/i18n/areas/settings/vi.ts
++++ b/apps/client/src/i18n/areas/settings/vi.ts
+@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
+   "settings.vibration": "Rung",
+   "settings.vibration.note": "Rung rung mỗi lần ra đòn trúng nè.",
+   "settings.motion": "Giảm chuyển động",
+-  "settings.motion.note": "Tướng, hiệu ứng và menu chill hơn hẳn.",
++  "settings.motion.note":
++    "Chill hơn chứ hổng mất: hào quang, màn ra sân và hiệu ứng đứng yên, hiện rồi mờ dần.",
+ 
+   "settings.display": "Hiển thị",
+   "settings.graphics": "Đồ hoạ",
+@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
+   "settings.graphics.note.high":
+     "Plaza full topping: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
+   "settings.graphics.note.low":
+-    "Plaza nhẹ tênh cho máy đời cũ: tạm vắng thú nhỏ và đèn đêm, mượt hết mức máy chạy được. Vào trận vẫn đủ mọi đòn, cảnh báo và chiêu, chỉ bớt mấy tia lấp lánh trang trí thôi.",
++    "Plaza nhẹ tênh cho máy đời cũ: tạm vắng thú nhỏ và đèn đêm, mượt hết mức máy chạy được. Vào trận vẫn đủ mọi đòn, cảnh báo, chiêu và mọi món bạn mặc, chỉ bớt độ nét và mấy tia lấp lánh thôi.",
+   "settings.graphics.note.auto":
+-    "Mở màn ở mức Cao. Plaza tự hạ xuống Thấp nếu bị giật; trong trận chỉ bớt tia lấp lánh khi khung hình còn chậm.",
++    "Tự chọn giùm bạn. Plaza hạ xuống Thấp nếu bị giật, trận đấu tự điều chỉnh, và có hạ gì thì game sẽ báo bạn nha.",
+   "settings.graphics.note.autoLow":
+     "Tự động đã chọn {level} cho Plaza trên máy này ({why}). Trận đấu tự điều chỉnh. Chọn Cao để thử lại nha.",
++  "settings.graphics.lowered.battle":
++    "Khung hình hơi đuối nên Tự động hạ đồ hoạ trận xuống một nấc nha. Đồ bạn mặc vẫn còn đủ hết.",
++  "settings.graphics.lowered.plaza":
++    "Plaza chạy hơi chậm nên Tự động chuyển sang Thấp nha. Muốn đổi lại thì vào Cài đặt.",
+   "settings.graphics.why.gpu": "máy đang vẽ mà không có card đồ hoạ",
+   "settings.graphics.why.fps": "Plaza chỉ chạy {fps} fps",
+   "settings.graphics.why.slow": "máy chạy hơi đuối",
+diff --git a/apps/client/src/i18n/areas/settings/zh-Hans.ts b/apps/client/src/i18n/areas/settings/zh-Hans.ts
+index c8a2a62..69eb998 100644
+--- a/apps/client/src/i18n/areas/settings/zh-Hans.ts
++++ b/apps/client/src/i18n/areas/settings/zh-Hans.ts
+@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
+   "settings.vibration": "振动",
+   "settings.vibration.note": "打中的时候嗡嗡一下～",
+   "settings.motion": "减弱动态效果",
+-  "settings.motion.note": "英雄、特效和菜单都更佛系。",
++  "settings.motion.note":
++    "更佛系，但不会消失：光环、登场和特效静静地出现，再慢慢淡出。",
+ 
+   "settings.display": "显示",
+   "settings.graphics": "画质",
+@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
+   "settings.graphics.note.high":
+     "满配广场：小动物、夜光和所有灯效全开，高分屏上清晰到爆。",
+   "settings.graphics.note.low":
+-    "轻量版广场，老手机也能跑：没有小动物和夜光，手机能跑多流畅就多流畅。对战里的攻击、预警和技能一个不少，只是装饰火花少一点。",
++    "轻量版广场，老手机也能跑：没有小动物和夜光，手机能跑多流畅就多流畅。对战里的攻击、预警、技能和你的装扮一个不少，只是清晰度和装饰火花少一点。",
+   "settings.graphics.note.auto":
+-    "默认从高画质开始。广场卡了会自动切到低；对战只在掉帧时少放点装饰火花。",
++    "自动帮你选。广场卡了会切到低，对战会自己调整，调低了会告诉你一声。",
+   "settings.graphics.note.autoLow":
+     "自动已为这台设备的广场选了{level}画质（{why}）。对战会自己调整。想再试试就选高。",
++  "settings.graphics.lowered.battle":
++    "刚才有点掉帧，自动把对战画质调低了一档。你身上的装扮一件不少。",
++  "settings.graphics.lowered.plaza":
++    "广场刚才有点卡，自动切到了低画质。想换回来就去设置。",
+   "settings.graphics.why.gpu": "没有用上显卡",
+   "settings.graphics.why.fps": "广场只跑到 {fps} 帧",
+   "settings.graphics.why.slow": "运行有点卡",
+diff --git a/apps/client/src/pets/pet-follow.ts b/apps/client/src/pets/pet-follow.ts
+index b75b208..4258bc4 100644
+--- a/apps/client/src/pets/pet-follow.ts
++++ b/apps/client/src/pets/pet-follow.ts
+@@ -14,6 +14,8 @@
+  */
+ import { mythicSprites, type MythicSprite } from "./mythic-fx";
+ import { drawMythicInFight } from "./mythic-fx-battle";
++import { MYTHIC_STILL_S, mythicStill } from "./mythic-still";
++import type { PetAura } from "../battle/own-first";
+ import type Phaser from "phaser";
+ import type { Fx, ParticleKind } from "../fx-engine";
+ import {
+@@ -143,6 +145,8 @@ export interface PetFrame {
+   /** Effects engine, and whether this pet may give off particles. */
+   fx: Fx;
+   ambient: boolean;
++  /** How its glow, and a Mythical's aura, show round it. */
++  aura: PetAura;
+   /** The scene's shared graphics, for the shadow. */
+   ground: Phaser.GameObjects.Graphics;
+   /** The ground's flatness (shadow ellipses). */
+@@ -595,6 +599,9 @@ export class PetFollower {
+         .setDepth(f.depth(this.y));
+       if (proc) img.setTint(mixTint(this.procColor, proc * 0.8));
+       else img.clearTint();
++      const face = (spun?.flip ?? this.flip) ? -1 : 1;
++      const base = this.poseBase(face, lift, tilt, sx, sy);
++      this.drawAura(f, base, drawn, face, lift);
+     }
+     // Its shadow on the ground, smaller as it rises.
+     const shade = petShade(lift);
+@@ -619,9 +626,9 @@ export class PetFollower {
+     const cy = this.y - lift - PET_SIZE * 0.4;
+     if (proc && !f.reduced)
+       f.fx.glow(this.x, cy, 26 + 20 * (1 - proc), this.procColor, 0.5 * proc);
+-    // Skin effects: only where the battle has room for them.
+-    if (f.reduced || !f.ambient || f.alpha < 1) return;
+-    if (this.skin.glow) {
++    // Its glow, then what it gives off: that only where the battle has room.
++    if (f.alpha < 1) return;
++    if (this.skin.glow && f.aura !== "none") {
+       const pulse = 0.7 + Math.sin(t * 2) * 0.15;
+       const color = this.skin.shimmer
+         ? lerpColor(
+@@ -632,6 +639,7 @@ export class PetFollower {
+         : colorNumber(this.skin.glow);
+       f.fx.glow(this.x, this.y - lift - 6, 21, color, 0.32 * pulse, true);
+     }
++    if (f.reduced || !f.ambient) return;
+     // (A Mythical's head sprites take the place of its particles.)
+     const effect = this.skin.mythic ? undefined : this.skin.effect;
+     if (effect) {
+@@ -706,20 +714,7 @@ export class PetFollower {
+     sy: number,
+     proc: number,
+   ) {
+-    const k = PET_SIZE / 100,
+-      c = Math.cos(tilt),
+-      s = Math.sin(tilt),
+-      ax = this.anim.face * sx * k,
+-      ay = sy * k;
+-    // translate(x, y - lift) · rotate(tilt) · scale(ax, ay) · translate(-50, -92)
+-    const base: Mat = [
+-      c * ax,
+-      s * ax,
+-      -s * ay,
+-      c * ay,
+-      this.x - (c * ax * 50 - s * ay * 92),
+-      this.y - lift - (s * ax * 50 + c * ay * 92),
+-    ];
++    const base = this.poseBase(this.anim.face, lift, tilt, sx, sy);
+     const mats = this.anim.matrices(this.mats);
+     const tint = proc ? mixTint(this.procColor, proc * 0.8) : 0;
+     // Another view's parts, shown last frame before a turn: hidden.
+@@ -753,41 +748,67 @@ export class PetFollower {
+       if (tint) image.setTint(tint);
+       else image.clearTint();
+     }
+-    // A Mythical's aura and head sprites (mythic-fx.ts), on High and
+-    // Medium, where the battle has room for its skin's effects.
+-    if (
+-      this.skin.mythic &&
+-      !f.reduced &&
+-      f.ambient &&
+-      f.alpha >= 1 &&
+-      f.fx.lavish
+-    ) {
++    this.drawAura(f, base, this.anim.view, this.anim.face, lift, {
++      accTop: mats.accTop,
++      body: mats.body,
++    });
++  }
++  /** The art's units (its 100, feet at 50, 92) to the world, as posed. */
++  private poseBase(
++    face: number,
++    lift: number,
++    tilt: number,
++    sx: number,
++    sy: number,
++  ): Mat {
++    const k = PET_SIZE / 100,
++      c = Math.cos(tilt),
++      s = Math.sin(tilt),
++      ax = face * sx * k,
++      ay = sy * k;
++    // translate(x, y - lift) · rotate(tilt) · scale(ax, ay) · translate(-50, -92)
++    return [
++      c * ax,
++      s * ax,
++      -s * ay,
++      c * ay,
++      this.x - (c * ax * 50 - s * ay * 92),
++      this.y - lift - (s * ax * 50 + c * ay * 92),
++    ];
++  }
++  /**
++   * A Mythical's aura and head sprites (mythic-fx.ts) round it, `base` its
++   * pose and `bones` its parts' (none as one picture): moving, or with
++   * Reduce motion held at one moment (mythic-still.ts).
++   */
++  private drawAura(
++    f: PetFrame,
++    base: Mat,
++    view: PetView,
++    face: number,
++    lift: number,
++    bones: { accTop?: Mat; body?: Mat } = {},
++  ) {
++    if (!this.skin.mythic || f.aura === "none" || f.alpha < 1) return;
++    const still = f.aura === "still";
++    if (still) mythicStill(this.skin, view, this.sprites);
++    else
+       mythicSprites(
+         this.skin,
+         f.fx.time,
+-        { view: this.anim.view, moving: this.going },
++        { view, moving: this.going },
+         this.sprites,
+       );
+-      // Its aura where it stands: its spot and facing, never its pose
+-      // (translate(x, y) · scale(face k, k) · translate(-50, -92)).
+-      const ground: Mat = [
+-        this.anim.face * k,
+-        0,
+-        0,
+-        k,
+-        this.x - this.anim.face * k * 50,
+-        this.y - k * 92,
+-      ];
+-      drawMythicInFight(
+-        f.fx,
+-        this.sprites,
+-        f.fx.time,
+-        base,
+-        { accTop: mats.accTop, body: mats.body },
+-        ground,
+-        lift,
+-      );
+-    }
++    drawMythicInFight(
++      f.fx,
++      this.sprites,
++      still ? MYTHIC_STILL_S : f.fx.time,
++      base,
++      bones,
++      // Its aura where it stands: its spot and facing, never its pose.
++      this.poseBase(face, 0, 0, 1, 1),
++      lift,
++    );
+   }
+   destroy() {
+     this.destroyed = true;
+diff --git a/apps/client/src/plaza/plaza-scene.ts b/apps/client/src/plaza/plaza-scene.ts
+index a72de29..37dd28f 100644
+--- a/apps/client/src/plaza/plaza-scene.ts
++++ b/apps/client/src/plaza/plaza-scene.ts
+@@ -11,6 +11,7 @@
+  */
+ import { onHidden, onWindowBlur } from "../app/lifecycle";
+ import { riseThenThin } from "../animation/fade-curves";
++import { lowerPlaza } from "../auto-lowered";
+ import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
+ import type { ChatQuick } from "../../../../packages/shared/src/chat";
+ import type { Reply } from "@arena/shared";
+@@ -85,11 +86,7 @@ import {
+   hubIconImage as ICON_IMG,
+   textWithIcon,
+ } from "../hub-art/icons";
+-import {
+-  FrameRateProbe,
+-  graphicsSetting,
+-  rememberAutoLow,
+-} from "../graphics-quality";
++import { FrameRateProbe, graphicsSetting } from "../graphics-quality";
+ import {
+   ALBUM_LIMIT,
+   albumImages,
+@@ -6136,7 +6133,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+           resize();
+           probe = new FrameRateProbe(0);
+         } else if (verdict === "low") {
+-          rememberAutoLow(`Plaza ran at ${Math.round(probe.lastFps)} fps`);
++          lowerPlaza(probe.lastFps, pzToast);
+           probe = undefined;
+           goLow();
+         } else if (verdict === "ok")
+diff --git a/tests/unit/auto-lowered.test.ts b/tests/unit/auto-lowered.test.ts
+new file mode 100644
+index 0000000..3125d9d
+--- /dev/null
++++ b/tests/unit/auto-lowered.test.ts
+@@ -0,0 +1,55 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import {
++  BattleLoweredNotice,
++  lowerPlaza,
++} from "../../apps/client/src/auto-lowered";
++import { t } from "../../apps/client/src/i18n";
++
++/** Owner's rules, 22 Dec: when Auto lowers the graphics by itself, the game
++ * says so in one line. */
++const BATTLE = t("settings.graphics.lowered.battle");
++
++describe("Auto lowered the battle's graphics", () => {
++  it("is said once, at the next break", () => {
++    const notice = new BattleLoweredNotice(),
++      say = vi.fn();
++    notice.atBreak("high", say);
++    expect(say).not.toHaveBeenCalled();
++    // High to Medium to Low in one round: one line.
++    notice.changed("high");
++    notice.changed("medium");
++    notice.atBreak("low", say);
++    notice.atBreak("low", say);
++    expect(say.mock.calls).toEqual([[BATTLE]]);
++  });
++  it("is not said when Auto went up, or came back up by the break", () => {
++    const notice = new BattleLoweredNotice(),
++      say = vi.fn();
++    notice.changed("medium");
++    notice.atBreak("high", say);
++    notice.changed("high");
++    notice.changed("medium");
++    notice.atBreak("high", say);
++    expect(say).not.toHaveBeenCalled();
++  });
++});
++
++describe("Auto lowered the Plaza's graphics", () => {
++  const kept = new Map<string, string>();
++  beforeEach(() => {
++    kept.clear();
++    vi.stubGlobal("localStorage", {
++      getItem: (k: string) => kept.get(k) ?? null,
++      setItem: (k: string, v: string) => void kept.set(k, v),
++      removeItem: (k: string) => void kept.delete(k),
++    });
++  });
++  it("is remembered with how slow it was, and said", () => {
++    const say = vi.fn();
++    lowerPlaza(41.4, say);
++    expect(kept.get("ea-graphics-auto")).toBe("low");
++    expect(kept.get("ea-graphics-auto-why")).toBe("Plaza ran at 41 fps");
++    expect(say.mock.calls).toEqual([[t("settings.graphics.lowered.plaza")]]);
++    vi.unstubAllGlobals();
++  });
++});
+diff --git a/tests/unit/own-first.test.ts b/tests/unit/own-first.test.ts
+new file mode 100644
+index 0000000..0118832
+--- /dev/null
++++ b/tests/unit/own-first.test.ts
+@@ -0,0 +1,37 @@
++import { describe, expect, it } from "vitest";
++import {
++  ambientFighters,
++  petAura,
++} from "../../apps/client/src/battle/own-first";
++import { BATTLE_QUALITY } from "../../apps/client/src/battle-quality";
++
++/** Owner's rules, 22 Dec: other players' cosmetics go before yours, and
++ * yours show at every graphics level (battle/own-first.ts). */
++describe("whose skin keeps its light and small effects", () => {
++  const shown = (level: keyof typeof BATTLE_QUALITY, wearers: string[]) => [
++    ...ambientFighters(wearers, "me", BATTLE_QUALITY[level].mythicAmbient),
++  ];
++  it("yours at every level, before anyone's", () => {
++    const all = ["pal", "foe", "me"];
++    expect(shown("high", all)).toEqual(["me", "pal"]);
++    expect(shown("medium", all)).toEqual(["me"]);
++    expect(shown("low", all)).toEqual(["me"]);
++  });
++  it("without such a skin on you, the room goes to others: none on Low", () => {
++    expect(shown("high", ["pal", "foe", "far"])).toEqual(["pal", "foe"]);
++    expect(shown("medium", ["pal", "foe"])).toEqual(["pal"]);
++    expect(shown("low", ["pal", "foe"])).toEqual([]);
++  });
++});
++
++describe("a pet's aura in a fight", () => {
++  it("is yours at every level, everyone's where there is room", () => {
++    expect(petAura({ mine: true, room: false, reduced: false })).toBe("moving");
++    expect(petAura({ mine: false, room: false, reduced: false })).toBe("none");
++    expect(petAura({ mine: false, room: true, reduced: false })).toBe("moving");
++  });
++  it("holds still with Reduce motion, never gone", () => {
++    expect(petAura({ mine: true, room: false, reduced: true })).toBe("still");
++    expect(petAura({ mine: false, room: true, reduced: true })).toBe("still");
++  });
++});
+diff --git a/tests/visual/own-cosmetics-low.spec.ts b/tests/visual/own-cosmetics-low.spec.ts
+new file mode 100644
+index 0000000..e07922c
+--- /dev/null
++++ b/tests/visual/own-cosmetics-low.spec.ts
+@@ -0,0 +1,99 @@
++import { expect, test } from "@playwright/test";
++import {
++  exposeBattleGame,
++  openHub,
++  openPlayPanel,
++  pushUntilBattle,
++  snap,
++  startPractice,
++} from "./helpers";
++
++/*
++ * The owner's rules of 22 Dec (docs/network-performance.md, "What each
++ * graphics level keeps"): at Low your own skin keeps its light and your pet
++ * its aura, and other players' go first; with Reduce motion every pet's aura
++ * is there, held still.
++ */
++for (const level of ["low", "reduced"] as const)
++  test(`your skin's light and your pet's aura show in a fight: ${level}`, async ({
++    browser,
++  }, info) => {
++    test.setTimeout(120_000);
++    const context = await browser.newContext({
++      viewport: { width: 844, height: 390 },
++      isMobile: true,
++      hasTouch: true,
++      reducedMotion: level === "reduced" ? "reduce" : "no-preference",
++    });
++    const page = await context.newPage();
++    const errors: string[] = [];
++    page.on("pageerror", (e) => errors.push(e.message));
++    await page.addInitScript(
++      (graphics) => localStorage.setItem("ea-graphics", graphics),
++      level === "low" ? "low" : "high",
++    );
++    await exposeBattleGame(page, "__own");
++    await openHub(page);
++    await page.evaluate(() => {
++      const w = window as any;
++      w.__room("practice", {
++        arena: "classic",
++        pos: [900, 640, 1300, 640],
++        character: "voltkit",
++      });
++      for (const p of w.__snap.players) {
++        p.championLooks = {
++          [p.character]: { skin: `${p.character}-goldmend`, stage: 3 },
++        };
++        p.pet = {
++          species: "quillpup",
++          skin: "pet-quillpup-cometking",
++          power: false,
++        };
++      }
++    });
++    await openPlayPanel(page);
++    await startPractice(page);
++    await pushUntilBattle(page);
++    await page.evaluate(() => {
++      const w = window as any;
++      w.__snap.phase = "playing";
++      w.__snap.remaining = 90;
++      w.__push();
++    });
++    /** How many lights a fighter's skin shows, and its pet's aura sprites. */
++    const shown = (mine: boolean) =>
++      page.evaluate((mine) => {
++        const scene = (window as any).__own.scene.getScene("arena");
++        const id = [...scene.rigs.keys()].find((k) => (k === "me") === mine);
++        const lights = [...(scene.rigs.get(id)?.glows?.values() ?? [])];
++        return {
++          light: lights.some((l: any) => l.visible),
++          aura: scene.pets.get(id)?.sprites.length > 0,
++        };
++      }, mine);
++    await expect
++      .poll(() => shown(true), { timeout: 30_000 })
++      .toEqual({ light: true, aura: true });
++    // Another's: the first to go at Low, all there otherwise.
++    const there = level !== "low";
++    await expect
++      .poll(() => shown(false), { timeout: 30_000 })
++      .toEqual({ light: there, aura: there });
++    // Held still: the same sprites at the same strength later.
++    if (level === "reduced") {
++      const aura = () =>
++        page.evaluate(() =>
++          JSON.stringify(
++            (window as any).__own.scene.getScene("arena").pets.get("me")
++              .sprites,
++          ),
++        );
++      const before = await aura();
++      await page.waitForTimeout(900);
++      expect(await aura()).toBe(before);
++    }
++    await snap(page, info, `own-cosmetics-${level}`);
++    expect(errors).toEqual([]);
++    await context.close();
++  });

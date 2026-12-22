@@ -1,7 +1,7 @@
 From 7cef296349e4d131b3fea3fb12ab6c4ec76888e7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:30:57 +0000
-Subject: [PATCH 1/4] Reduce motion shows entrances, victories and skin
+Subject: [PATCH 1/5] Reduce motion shows entrances, victories and skin
  effects, still
 
 A fight's rig and the Plaza stopped before their effects with Reduce motion
@@ -1419,7 +1419,7 @@ index 0000000..8747143
 From 6d9ceaef38bd1f0fdd075f42cc96635b5e9b5d5a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:55:13 +0000
-Subject: [PATCH 2/4] Low's Wardrobe plays Entrance, Victory and Ultimate as a
+Subject: [PATCH 2/5] Low's Wardrobe plays Entrance, Victory and Ultimate as a
  still moment
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -2501,7 +2501,7 @@ index 1f50cc4..3a987f4 100644
 From d89cdfcc747bbc312bbb92b2c36c79186096afba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:00:17 +0000
-Subject: [PATCH 3/4] A Mythical pet keeps its aura, still, at Low and with
+Subject: [PATCH 3/5] A Mythical pet keeps its aura, still, at Low and with
  Reduce motion
 
 In the Lobby, on the Shop's and My Pets stage and in the Plaza.
@@ -2984,7 +2984,7 @@ index ea9a10c..5bad0ee 100644
 From 5eeb57059fb11c324f8ba8f137119d09382a0dc2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:16:34 +0000
-Subject: [PATCH 4/4] Docs and tests: Reduce motion and Low show every piece,
+Subject: [PATCH 4/5] Docs and tests: Reduce motion and Low show every piece,
  still
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -3174,6 +3174,109 @@ index 749fe11..2ffd139 100644
    });
  
    it("a skin for another champion shows nothing (as in a match)", () => {
+-- 
+2.43.0
+
+
+From 19ae96deb7fb1876a2211f4f9a46c60df8a58acb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:57:07 +0000
+Subject: [PATCH 5/5] A finale is held at its best moment (0.9 s), and the
+ still pet's test checks it never changes
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJsScFxUekxwN9ui8WE
+---
+ apps/client/src/skins/still-piece.ts  |  5 +++--
+ scripts/cosmetic-levels/fight.spec.ts |  6 ++++--
+ tests/visual/pets.spec.ts             | 27 +++++++++++++++++++++++++--
+ 3 files changed, 32 insertions(+), 6 deletions(-)
+
+diff --git a/apps/client/src/skins/still-piece.ts b/apps/client/src/skins/still-piece.ts
+index 4e541e1..30afa5d 100644
+--- a/apps/client/src/skins/still-piece.ts
++++ b/apps/client/src/skins/still-piece.ts
+@@ -39,8 +39,9 @@ export interface StillPiece {
+ }
+ 
+ /** The moment held of a piece that names none (s): a burst opened but not
+- *  yet thinned, a finale risen. */
+-const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 1.2 };
++ *  yet thinned; a finale at its best, by 0.9 s (docs/signature-effects.md,
++ *  "Three beats": at 1.2 Splashdown's wave had already gone). */
++const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
+ /** The steps a burst is run in up to its moment. */
+ const STEP_S = 0.05;
+ 
+diff --git a/scripts/cosmetic-levels/fight.spec.ts b/scripts/cosmetic-levels/fight.spec.ts
+index 88a5523..4697250 100644
+--- a/scripts/cosmetic-levels/fight.spec.ts
++++ b/scripts/cosmetic-levels/fight.spec.ts
+@@ -53,7 +53,7 @@ for (const level of wanted("LEVELS", LEVELS))
+       await createRoom(page);
+       await pushUntilBattle(page);
+       await page.evaluate(
+-        async ({ champion, skin, look, pet, friend }) => {
++        async ({ champion, skin, look, pet, friend, friendX }) => {
+           const w = window as any;
+           const m = await import("/rooms.ts" as string);
+           const a = new m.Arena("PVP123", "teams");
+@@ -76,7 +76,8 @@ for (const level of wanted("LEVELS", LEVELS))
+             pet: { species, skin: pet, power: false },
+           });
+           Object.assign(pal, {
+-            x: 930,
++            // (FRIEND_X: further off, to see one piece by itself.)
++            x: friendX,
+             y: 500,
+             team: 0,
+             raidLook: { ...friend.look, victory: "trophy-victory" },
+@@ -98,6 +99,7 @@ for (const level of wanted("LEVELS", LEVELS))
+           look: LOOK,
+           pet: PET,
+           friend: FRIEND,
++          friendX: Number(process.env.FRIEND_X ?? 930),
+         },
+       );
+       const step = async (frames: number) => {
+diff --git a/tests/visual/pets.spec.ts b/tests/visual/pets.spec.ts
+index 67664db..afe0d32 100644
+--- a/tests/visual/pets.spec.ts
++++ b/tests/visual/pets.spec.ts
+@@ -252,8 +252,31 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
+           ).length,
+     );
+     expect(running).toBe(0);
+-    // ...and the svg's pet shows, not the moving one (pet-stage-rig.ts).
+-    await expect(page.locator(".pet-stage-show .pet-stage-rig")).toHaveCount(0);
++    // ...and the moving pet (pet-stage-rig.ts) isn't there: one picture with
++    // its aura round it (pet-stage-still.ts), never drawn again.
++    const still = page.locator(".pet-stage-show .pet-stage-rig");
++    await expect(still).toHaveCount(1);
++    await expect(page.locator(".pet-stage-show .is-rigged")).toHaveCount(1);
++    const pixels = () =>
++      still.evaluate((c: HTMLCanvasElement) => {
++        const { data } = c
++          .getContext("2d")!
++          .getImageData(0, 0, c.width, c.height);
++        let sum = 0,
++          painted = 0;
++        for (let i = 0; i < data.length; i++) {
++          sum = (sum * 31 + data[i]) >>> 0;
++          if (i % 4 === 3 && data[i]) painted++;
++        }
++        return { sum, painted };
++      });
++    const before = await pixels();
++    expect(before.painted).toBeGreaterThan(1000);
++    await page.waitForTimeout(1200);
++    expect(await pixels()).toEqual(before);
++    // Another rarity shows all it has in the svg: no canvas for it.
++    await page.click('.pet-grid [data-pet-skin="pet-quillpup-classic"]');
++    await expect(still).toHaveCount(0);
+     expect((await box(page, ".pet-stage-show .pet-art")).width).toBeGreaterThan(
+       80,
+     );
 -- 
 2.43.0
 
