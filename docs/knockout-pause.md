@@ -11,6 +11,9 @@ The code is `apps/client/src/battle/knockout-pause.ts`, on the device only:
   bots included, so it says nothing about anyone.
 - **Not:** time running out, a rule won (the crown), a forfeit, a disconnect,
   a story stage, a raid, the Spire, solo practice. They keep their timing.
+  A story Keeper's fight may ask for a last moment of its own before the
+  results: its `KeeperView.ending`, in ms (`endingPause`; Inkpurr stepping
+  into the light).
   A forfeit during the wait ends it at once.
 - **The server's clock runs on.** The time to pick an upgrade is 12 s; about
   11 of them show.
