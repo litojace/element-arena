@@ -144,7 +144,9 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       licks(k);
       return outlines.slice(before).flat();
     };
-    const root = Math.min(...drawnAt(0.5, 0).map((p) => p.x)) - AT.x;
+    // The tongue itself, over its shade on the floor at its feet.
+    const tongue = drawnAt(0.5, 0).filter((p) => p.y < AT.y + FEET - 12),
+      root = Math.min(...tongue.map((p) => p.x)) - AT.x;
     expect(Math.max(...asked)).toBeLessThan(70);
     expect(root).toBeGreaterThan(15);
     // Hauled past where it caught, then bounced back off its target.

@@ -116,6 +116,20 @@ const spit = (fx: Fx, x: number, y: number, count: number) =>
     grav: 620,
   });
 
+/** The tongue's soft shade on the floor from one end to the other, round at both. */
+function shade(g: G, from: Pt, to: Pt, alpha: number) {
+  const way = Math.atan2(to.y - from.y, to.x - from.x),
+    cap = (at: Pt, middle: number) =>
+      [-2, -1, 0, 1, 2].map((i) => ({
+        x: at.x + Math.cos(middle + (i * Math.PI) / 4) * 5,
+        y: at.y + Math.sin(middle + (i * Math.PI) / 4) * 4,
+      }));
+  g.fillStyle(0x17132b, 0.2 * alpha).fillPoints(
+    [...cap(to, way), ...cap(from, way + Math.PI)],
+    true,
+  );
+}
+
 function lick(
   scene: Phaser.Scene,
   a: Ability,
@@ -176,14 +190,12 @@ function lick(
       spit(fx, tx, ty, 5);
     }
     // Its shade on the floor, along under it.
-    fx.floorSolid
-      .lineStyle(8, 0x17132b, 0.2 * alpha)
-      .lineBetween(
-        body.x,
-        body.y + FEET - 4,
-        tip.x,
-        body.y + (ty - body.y) * far + FEET - 4,
-      );
+    shade(
+      fx.floorSolid,
+      { x: body.x, y: body.y + FEET - 4 },
+      { x: tip.x, y: body.y + (ty - body.y) * far + FEET - 4 },
+      alpha,
+    );
     // It comes out from behind the snout, but for one turned to the camera:
     // hauled in, Pangrove is ahead of the mouth its rig last told of.
     tongue(
