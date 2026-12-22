@@ -9,7 +9,7 @@ never sold in the Shop.
 | -------------- | ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Woolly Boulder | Cragmuff    | Chapter 1, 24-star chest | A gray boulder in a wool cap drops with a thud, breaks along its cracks, and leaves them lying in a nest of wool |
 | Royal Bubble   | Tidelotl    | Chapter 2 (not out yet)  | A bubble closes round them, lifts them a hand high under a tiny crown, and pops                                  |
-| Copycat Splat  | Inkpurr     | Chapter 3 (not out yet)  | Three ink copies rise from their puddles round them, strike a pose and sink back                                 |
+| Copycat Splat  | Inkpurr     | Chapter 3 (not out yet)  | Three ink copies rise from their puddles: two giggle behind a paw, one throws both paws up, and they sink back   |
 | Nap Time       | Snoozaku    | Chapter 4 (not out yet)  | They yawn, sink onto a moon cushion, a quilt settles round their shoulders, and one bubble grows and pops        |
 | Curtain Call   | Prismell    | Chapter 5 (not out yet)  | A spotlight and a rainbow come up over them, and roses land at their feet                                        |
 | Lights Out     | Lumiwick    | Chapter 6 (not out yet)  | A paper lantern blows them out like a candle: they go dark, and the smoke makes a pleased little cloud           |
@@ -84,3 +84,16 @@ it once you own a finish, and to everyone once Story mode is out
 `scripts/finish-video/ko-in-view.ts` measures it with bot duels; the numbers
 are in [knockout-pause.md](knockout-pause.md). The fallen player always sees
 it: their own camera is on them.
+
+## To repaint
+
+These small drawings of the bosses live in the finishes' own files, not read
+from the bosses' art. Once the bosses' new look is approved, redraw them to
+match:
+
+- Inkpurr's three copies: `skins/knockout/copycat-splat.ts`.
+- The Storm Twins: `skins/knockout/bad-hair-day.ts`.
+- Lumiwick: `skins/knockout/lights-out.ts`.
+
+A paw or hand in a finish is a round mitten, never one digit held up or
+pointed: at phone size that reads as a rude finger.

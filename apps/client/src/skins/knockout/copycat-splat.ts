@@ -27,6 +27,8 @@ const GOLD: Tone = {
 };
 const EAR = 0xd59ae6;
 const BLUSH = 0xe75fa8;
+/** The beans under his paws. */
+const BEAN = 0xf29ac6;
 
 /** One of the three copies. */
 interface Copy {
@@ -37,24 +39,50 @@ interface Copy {
   /** Which way it looks: -1 left, 1 right, or on the way between. */
   look: number;
   /** The side its tail comes out on, and whether it lies along the floor
-   * (clear of a paw held up beside it). */
+   * (clear of a paw thrown up beside it). */
   tail: -1 | 1;
   low: boolean;
-  /** Whom it blames. */
-  at: readonly Pt[];
-  /** How far its paws are out, 0..1. */
-  point: number;
+  /** It giggles behind a paw, or throws both open paws up. */
+  pose: "giggle" | "cheer";
+  /** How far its paws are up, 0..1. */
+  paws: number;
 }
 
-/** A paw out at `to`, a toe extended, from the body's side at `from`. */
-function paw(g: G, from: Pt, to: Pt, s: number, out: number) {
-  const aim = Math.atan2(to.y - from.y, to.x - from.x),
-    reach = (k: number): Pt => ({
-      x: from.x + Math.cos(aim) * k * s * out,
-      y: from.y + Math.sin(aim) * k * s * out,
-    });
-  limb(g, [reach(0), reach(6), reach(13)], () => 6.6 * s, INKPURR, 1.9);
-  limb(g, [reach(13), reach(21)], () => 3.4 * s, INKPURR, 1.7);
+/**
+ * A paw at the end of a short thick arm from `from` to `to`: one round
+ * mitten, wider than the arm, never a toe by itself (a thin one held up
+ * reads as a rude finger). Its beans show when it is `open` to us, two short
+ * grooves when we see its back.
+ */
+function paw(g: G, from: Pt, to: Pt, s: number, open: boolean) {
+  const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + 1.5 * s };
+  limb(g, smoothLine([from, mid, to], 5), () => 9.4 * s, INKPURR, 1.9);
+  const lean = Math.max(-0.5, Math.min(0.5, (to.x - from.x) / (30 * s)));
+  const pen = posed(g, { about: to, turn: open ? lean : 0 });
+  form(
+    pen,
+    arcOf(to.x, to.y, 7.8 * s, 7.1 * s, 0, Math.PI * 2, 22),
+    INKPURR,
+    1.9,
+  );
+  if (open) {
+    pen.fillStyle(BEAN, 1).fillEllipse(to.x, to.y + 2 * s, 6.4 * s, 4.8 * s);
+    for (const [u, v] of [
+      [-3.9, -2],
+      [0, -3.8],
+      [3.9, -2],
+    ])
+      pen.fillEllipse(to.x + u * s, to.y + v * s, 2.7 * s, 2.7 * s);
+    return;
+  }
+  pen.lineStyle(1.3 * s, INKPURR.ink, 0.75);
+  for (const u of [-2.3, 2.3])
+    pen.lineBetween(
+      to.x + u * s,
+      to.y - 5.6 * s,
+      to.x + u * 0.9 * s,
+      to.y - 2.6 * s,
+    );
 }
 
 /** The ink it comes out of. */
@@ -67,9 +95,9 @@ function puddle(g: G, x: number, y: number, s: number, k: number, a: number) {
 
 /**
  * One ink copy of him, out of its puddle: round, cat-eared, a tail that ends
- * in his moon, a paw out at each one it blames.
+ * in his moon, and his paws in their pose.
  */
-function copycat(g: G, { x, y, s, look, tail, low, at, point }: Copy) {
+function copycat(g: G, { x, y, s, look, tail, low, pose, paws }: Copy) {
   const p = (u: number, v: number): Pt => ({ x: x + u * s, y: y + v * s });
   // His tail behind him, and the moon at its tip.
   const curl = low
@@ -83,11 +111,21 @@ function copycat(g: G, { x, y, s, look, tail, low, at, point }: Copy) {
   limb(g, smoothLine(curl, 6), (k) => (9 - 4 * k) * s, INKPURR, 1.8);
   const moon = low ? p(tail * 47, -7) : p(tail * 25, -34);
   form(g, crescent(moon.x, moon.y, 7 * s, tail > 0 ? -0.3 : 2.6), GOLD, 1.6);
-  // Held up on both sides, his paws come from behind it, below the face.
-  const both = at.length > 1;
-  if (both && point > 0)
-    for (const to of at)
-      paw(g, p(Math.sign(to.x - x) * 17, -8), to, s, point * 1.45);
+  /** A paw on its way from where it rests to where the pose has it. */
+  const up = (rest: Pt, to: Pt): Pt => ({
+    x: rest.x + (to.x - rest.x) * paws,
+    y: rest.y + (to.y - rest.y) * paws,
+  });
+  // Thrown up on both sides, his arms come from behind him.
+  if (pose === "cheer" && paws > 0)
+    for (const side of [-1, 1])
+      paw(
+        g,
+        p(side * 14, -12),
+        up(p(side * 16, -10), p(side * 30, -27)),
+        s,
+        true,
+      );
   // One round body, two ears.
   const body = [
     ...arcOf(x, y - 19 * s, 21 * s, 19 * s, -0.56, Math.PI + 0.56, 30),
@@ -111,6 +149,18 @@ function copycat(g: G, { x, y, s, look, tail, low, at, point }: Copy) {
   form(g, [f(0, -37), f(2.6, -33), f(0, -29), f(-2.6, -33)], GOLD, 1.2);
   for (const side of [-1, 1]) {
     const e = f(side * 8.4, -23);
+    g.fillStyle(BLUSH, 0.6).fillEllipse(
+      e.x + side * 3.4 * s,
+      e.y + 6.6 * s,
+      7 * s,
+      3.6 * s,
+    );
+    // Eyes shut tight while it giggles.
+    if (pose === "giggle" && paws > 0.5) {
+      const happy = arcOf(e.x, e.y + 2 * s, 5 * s, 5 * s, 3.5, 5.92, 9);
+      g.lineStyle(2.6 * s, INKPURR.ink, 1).strokePoints(happy);
+      continue;
+    }
     g.fillStyle(INKPURR.ink, 1).fillEllipse(e.x, e.y, 12 * s, 9.6 * s);
     g.fillStyle(GOLD.base, 1).fillEllipse(e.x, e.y + 0.5 * s, 9.6 * s, 7.4 * s);
     g.fillStyle(INKPURR.ink, 1).fillEllipse(
@@ -128,12 +178,6 @@ function copycat(g: G, { x, y, s, look, tail, low, at, point }: Copy) {
       { x: e.x - 6.4 * s, y: e.y - (side < 0 ? -0.6 : 0.6) * s },
       { x: e.x + 6.4 * s, y: e.y - (side < 0 ? 0.6 : -0.6) * s },
     ]);
-    g.fillStyle(BLUSH, 0.6).fillEllipse(
-      e.x + side * 3.4 * s,
-      e.y + 6.6 * s,
-      7 * s,
-      3.6 * s,
-    );
   }
   const tooth = -tail;
   // A wide cat grin, shut, its ends curled up, and one small tooth.
@@ -154,12 +198,10 @@ function copycat(g: G, { x, y, s, look, tail, low, at, point }: Copy) {
     true,
   );
   g.lineStyle(2 * s, INKPURR.ink, 1).strokePoints(grin);
-  if (both) return;
-  // One paw out in front of him, the other to his chest (who, me?).
-  const chest = p(tail * 6.5, -6.4);
-  g.fillStyle(INKPURR.ink, 1).fillEllipse(chest.x, chest.y, 12 * s, 10 * s);
-  g.fillStyle(INKPURR.light, 1).fillEllipse(chest.x, chest.y, 8.6 * s, 6.8 * s);
-  if (point > 0) paw(g, p(-tail * 14, -13), at[0], s, point);
+  if (pose === "cheer") return;
+  // One paw over his mouth, the other on his belly: he can't hold it in.
+  paw(g, p(-tail * 17, -7), up(p(-tail * 13, -7), f(0, -12)), s, false);
+  paw(g, p(tail * 17, -7), p(tail * 11, -4.6), s, false);
 }
 
 /** They have melted back into their puddles, and those dried, here (s). */
@@ -176,13 +218,12 @@ export const copycatSplat: KnockoutFinish = {
     { at: 0.36, sound: "story-finish-mew" },
   ],
   full(behind, front, t, rich, body = USUAL) {
-    // Round the fallen one and clear of them. The two at the sides blame the
-    // one in front; he blames them both. No paw points across the fighter.
+    // Round the fallen one and clear of them. The two at the sides giggle
+    // behind a paw; the one in front throws his up: wasn't me!
     const out = body.r + 30,
       left = { x: body.x - out, y: 0 },
       right = { x: body.x + out, y: 0 },
-      near = { x: body.x, y: body.y + body.r + 52 },
-      nose = { x: near.x, y: near.y - 22 };
+      near = { x: body.x, y: body.y + body.r + 52 };
     const melt = easeIn(span(t, ...MELT)),
       dry = 1 - smooth(span(t, ...DRY));
     if (dry <= 0) return;
@@ -196,8 +237,8 @@ export const copycatSplat: KnockoutFinish = {
         look: 1,
         tail: -1,
         low: false,
-        at: [nose],
-        point: 0,
+        pose: "giggle",
+        paws: 0,
         born: 0,
       },
       {
@@ -206,8 +247,8 @@ export const copycatSplat: KnockoutFinish = {
         look: -1,
         tail: 1,
         low: false,
-        at: [nose],
-        point: 0,
+        pose: "giggle",
+        paws: 0,
         born: 0.05,
       },
       {
@@ -216,11 +257,8 @@ export const copycatSplat: KnockoutFinish = {
         look: glance,
         tail: 1,
         low: true,
-        at: [
-          { x: left.x, y: left.y - 18 },
-          { x: right.x, y: right.y - 18 },
-        ],
-        point: 0,
+        pose: "cheer",
+        paws: 0,
         born: 0.1,
       },
     ];
@@ -231,21 +269,26 @@ export const copycatSplat: KnockoutFinish = {
       if (spread <= 0) continue;
       puddle(front, x, y, s, spread * (0.7 + 0.3 * dry), spread * dry);
       if (up <= 0.03) continue;
-      // Each blames with a small jab as the paw comes out, and one more.
-      const point =
-        pop(span(t, born + 0.24, born + 0.36)) *
+      // The paws come up, dip once and come up again.
+      const paws =
+        pop(span(t, born + 0.22, born + 0.34)) *
         (1 -
-          0.2 * life(t, born + 0.42, born + 0.48, born + 0.48, born + 0.55)) *
-        (1 - span(t, MELT[0] - 0.04, MELT[0] + 0.08));
+          0.16 * life(t, born + 0.42, born + 0.48, born + 0.48, born + 0.55)) *
+        (1 - smooth(span(t, MELT[0] - 0.04, MELT[0] + 0.08)));
+      // Shaking with giggles, a little and then less.
+      const shake =
+        c.pose === "giggle"
+          ? 0.035 * Math.sin((t - born) * 30) * life(t, 0.34, 0.44, 0.6, 0.78)
+          : 0;
       // Out of the ink thin and tall, back into it wide and flat.
       copycat(
         posed(front, {
           about: { x, y },
           sx: Math.min(1, 0.6 + 0.4 * up) + 0.25 * melt,
-          sy: up,
+          sy: up * (1 + shake),
           a: span(t, born + 0.07, born + 0.13) * (1 - span(melt, 0.7, 1)),
         }),
-        { ...c, point },
+        { ...c, paws },
       );
     }
     if (!rich) return;

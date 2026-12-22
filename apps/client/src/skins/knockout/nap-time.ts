@@ -12,6 +12,7 @@ import {
   STREWN,
   TAU,
   USUAL,
+  type Fallen,
   type G,
   type KnockoutFinish,
   type Pt,
@@ -352,6 +353,18 @@ function bubble(g: G, x: number, y: number, r: number, a: number) {
   );
 }
 
+/** How far right of them the moon hangs at height `y`: past an ear, a frill
+ * or a feather that reaches there, as they are drawn. */
+function clearOf(body: Fallen, y: number) {
+  let right = 34;
+  body.edge.forEach((far, i) => {
+    const w = (i / body.edge.length) * TAU;
+    if (Math.abs(body.y + Math.sin(w) * far - y) < 16)
+      right = Math.max(right, body.x + Math.cos(w) * far);
+  });
+  return Math.min(74, right + 13);
+}
+
 /** A little "z": one line of three. */
 function zed(g: G, x: number, y: number, s: number, a: number) {
   const z = [
@@ -439,8 +452,8 @@ export const napTime: KnockoutFinish = {
     // His moon over them, and a small "z" going up to it.
     const night = smooth(span(t, 0.4, 0.54)) * out;
     if (night <= 0) return;
-    const mx = Math.min(50, Math.max(43, head.x + head.r + 14)),
-      my = Math.max(-78, head.y - head.r * 0.72 - up);
+    const my = Math.max(-78, head.y - head.r * 0.72 - up),
+      mx = clearOf(body, my + up);
     form(
       posed(front, { about: { x: mx, y: my }, a: night }),
       crescent(mx, my, 8.4),
