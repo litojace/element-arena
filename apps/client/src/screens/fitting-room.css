@@ -277,6 +277,13 @@
   width: 100cqw;
   height: 100cqh;
 }
+/* The fighter's portrait at the foot (fighterPortrait: one picture, not
+   its ~430 inline elements) fills its box as its inline drawing did, not
+   at the items' 92%. */
+.fit-room .fit-foot-art > .fighter-portrait {
+  width: 100cqw;
+  height: 100cqh;
+}
 /* Effect pieces (aura, entrance, victory, frame) and Colors are drawn by
    cosmetic-picture.ts at a small default size: fill the picture box, as a
    square that fits its height too. The picture box is already their stage,

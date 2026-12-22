@@ -63,5 +63,24 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.chest.got": "Đã mở",
   "storymap.book.comics": "Truyện tranh",
   "storymap.book.empty": "Chưa có gì hết. Mở chương này để lấp đầy trang.",
+
+  "storymap.chest.label": "Rương sao ở mốc {n} sao",
+  "storymap.chest.opened": "Rương sao ở mốc {n} sao, đã mở",
+  "storymap.chest.count": "{n}/{of}",
+  "storymap.chest.title": "Rương {n} sao",
+  "storymap.chest.toGo": "Còn thiếu: {n} sao",
+  "storymap.chest.got": "Mở rồi. Của bạn hết đó.",
+  "storymap.chest.holds": "Bên trong",
+  "storymap.chest.opening": "Mở rương · {n} sao",
+  "storymap.prize.see": "Xem {name}",
+  "storymap.prize.how": "Cách lấy",
+  "storymap.prize.howStage": "Qua {stage} lần đầu",
+  "storymap.prize.howChest": "Gom đủ {n} sao trong chương này",
+  "storymap.prize.yours": "Của bạn",
+  "storymap.prize.notYet": "Chưa phải của bạn",
+  "storymap.prize.only": "Chỗ khác có không",
+  "storymap.prize.onlyLine":
+    "Không đâu. Chỉ chế độ Cốt truyện có, cứ khoe thả ga.",
+  "storymap.prize.what": "Là gì",
 };
 export default lines;

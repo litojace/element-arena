@@ -1238,6 +1238,13 @@ export const shop = {
   "shop.title.rival-slayer": "Rival Slayer",
   "shop.title.twice-mythic": "Twice Mythic",
   "shop.title.founder": "Founder",
+  "shop.title.cragmuff-s-bestie": "Cragmuff's Bestie",
+  "shop.reward.stonewool-frame": "Stonewool frame",
+  "shop.reward.stonewool-frame.text":
+    "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
+  "shop.reward.trails-end-entrance": "Trail's End entrance",
+  "shop.reward.trails-end-entrance.text":
+    "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

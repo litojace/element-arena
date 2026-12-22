@@ -150,7 +150,9 @@ test("Settings picks the Plaza's graphics; the Plaza reloads at once", async ({
     "aria-checked",
     "true",
   );
-  await expect(page.locator(".prefs-graphics-note")).toContainText("30 fps");
+  await expect(page.locator(".prefs-graphics-note")).toContainText(
+    "older phones",
+  );
   await snap(page, info, "settings-graphics-low");
   await expect(page.locator(".plaza-layer")).toHaveAttribute(
     "data-graphics",

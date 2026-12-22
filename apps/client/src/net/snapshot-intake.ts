@@ -34,7 +34,13 @@ import {
 import type { NetMeter } from "../battle-perf";
 import { t } from "../i18n";
 import { shownPick, type LobbySelection } from "../lobby-selection";
+import { knockbackShove } from "../battle/knockback-shove";
 import { correctionCause } from "../networking/correction-cause";
+import {
+  expectedPush,
+  pushResidual,
+  withoutPush,
+} from "../networking/expected-push";
 import type { InterpolationBuffer } from "../networking/interpolation";
 import { followSnapshots } from "../networking/snapshot-stream";
 import type {
@@ -44,7 +50,12 @@ import type {
 } from "../networking/timeline-lead";
 import { kit, phaser } from "../phaser-runtime";
 import { localizeStoryNames } from "../story/story-names";
-import { carryCurrent, raidCarry, serverSteps } from "../predict-fighter";
+import {
+  carryCurrent,
+  carryTaunt,
+  raidCarry,
+  serverSteps,
+} from "../predict-fighter";
 import type { setupPWA } from "../pwa";
 
 /*
@@ -64,6 +75,7 @@ interface SceneHooks {
   syncInputClock(): void;
   observeSnapshot(next: Snapshot, previous?: Snapshot): void;
   effect(event: Snapshot["events"][number]): void;
+  shoveSelf(dx: number, dy: number): void;
 }
 
 export interface SnapshotIntakeContext {
@@ -230,6 +242,7 @@ export function followRoomSnapshots(
     if (!local) return; // never: a copy of your seat (narrows the import)
     prepareBattlePrediction();
     carryCurrent(local, state.time);
+    carryTaunt(local, state.players, state.time);
     // Tidelotl's Undertow, Bubble Prison and roots move you before your input
     // does: predicted from this snapshot on (stepRaidCarry in predict()).
     setRaidCarryNow(
@@ -242,16 +255,32 @@ export function followRoomSnapshots(
     );
     for (const { input, tick } of steps)
       predict(local, input, state.time + tick / RULES.tick);
-    if (predicted)
+    if (predicted) {
+      const was = previous?.players.find((p) => p.id === myId);
+      const fresh = state.events.filter((e) => e.id > eventId);
+      const at = state.time,
+        players = state.players;
+      const cause = correctionCause(me, was, fresh, at).cause;
+      // Raids carry you (raidCarry) in ways a replay of a copy would miss.
+      const push = state.raid
+        ? undefined
+        : expectedPush(me, was, fresh, state.players);
+      const unpushed = withoutPush(me, push, (ghost) => {
+        carryCurrent(ghost, at);
+        carryTaunt(ghost, players, at);
+        for (const { input, tick } of steps)
+          predict(ghost, input, at + tick / RULES.tick);
+      });
       netMeter.correction(
         Math.hypot(local.x - predicted.x, local.y - predicted.y),
-        correctionCause(
-          me,
-          previous?.players.find((p) => p.id === myId),
-          state.events.filter((e) => e.id > eventId),
-          state.time,
-        ).cause,
+        cause,
+        pushResidual(unpushed, predicted),
       );
+      // A hit's knockback is drawn as a shove, not a jump (predicted-draw.ts).
+      const shove =
+        cause === "hit" ? knockbackShove(local, unpushed, push) : undefined;
+      if (shove) scene()?.shoveSelf(shove.x, shove.y);
+    }
     for (const event of state.events)
       if (event.id > eventId) {
         if (scene() && state.phase !== "lobby") scene()?.effect(event);

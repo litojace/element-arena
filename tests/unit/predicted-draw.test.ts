@@ -148,3 +148,126 @@ describe("drawing your own fighter past a late step", () => {
     expect(frameAt).toBeLessThan(30 * STEP + STEP * 2 + 20);
   });
 });
+
+/**
+ * Running right at 270 px/s, drawn at 60 fps, hit by pushes (`at` ms:
+ * `dx`, `dy`): each comes in with the step after it, as a snapshot's
+ * replay brings it, shoved or not. The drawn x and y every frame.
+ */
+function pushedRun(
+  pushes: { at: number; dx: number; dy: number }[],
+  shove: boolean,
+  late = 0,
+) {
+  const draw = new PredictedDraw(STEP);
+  const frames: { now: number; x: number; y: number }[] = [];
+  let x = 0,
+    y = 450,
+    due = 0;
+  const left = [...pushes];
+  for (let now = 0; now < 1500; now += 1000 / 60) {
+    while (due + late <= now) {
+      x += 270 / 30;
+      while (left.length && left[0].at <= due) {
+        const p = left.shift()!;
+        x += p.dx;
+        y += p.dy;
+        if (shove) draw.shove(p.dx, p.dy);
+      }
+      draw.step(x, y, due);
+      due += STEP;
+    }
+    const at = draw.sample(now);
+    if (at) frames.push({ now, ...at });
+  }
+  return frames;
+}
+const moves = (frames: { x: number; y: number }[]) =>
+  frames.slice(1).map((f, i) => ({
+    dx: f.x - frames[i].x,
+    dy: f.y - frames[i].y,
+  }));
+
+describe("drawing a hit's knockback on your own fighter", () => {
+  it("shoves it over about 100 ms, never back, where a jump used to cross one step", () => {
+    const push = [{ at: 600, dx: 0, dy: 20 }];
+    const jumped = moves(pushedRun(push, false)).map((m) => m.dy);
+    const shoved = moves(pushedRun(push, true)).map((m) => m.dy);
+    // Before: the whole 20 px in two frames.
+    expect(jumped.filter((d) => d > 0.01).length).toBeLessThanOrEqual(2);
+    // Now: over 6 frames (100 ms), easing out, and never back.
+    const going = shoved.filter((d) => d > 0.01);
+    expect(going.length).toBeGreaterThanOrEqual(5);
+    expect(going.length).toBeLessThanOrEqual(7);
+    for (const d of shoved) expect(d).toBeGreaterThanOrEqual(-1e-9);
+    for (let i = 1; i < going.length; i++)
+      expect(going[i]).toBeLessThanOrEqual(going[i - 1] + 1e-9);
+    expect(Math.max(...going)).toBeLessThan(Math.max(...jumped));
+    // And it ends where the push put it, as the steps do.
+    const end = pushedRun(push, true).at(-1)!;
+    expect(end.y).toBeCloseTo(470, 6);
+    expect(end.x).toBeCloseTo(pushedRun(push, false).at(-1)!.x, 6);
+  });
+
+  it("goes on running evenly while it is shoved", () => {
+    for (const m of moves(pushedRun([{ at: 600, dx: 0, dy: 20 }], true)).slice(
+      15,
+    ))
+      expect(m.dx).toBeCloseTo(270 / 60, 1);
+  });
+
+  it("shoves a long push too, rather than drawing it at once", () => {
+    const frames = pushedRun([{ at: 600, dx: 0, dy: 400 }], true);
+    const dy = moves(frames).map((m) => m.dy);
+    expect(Math.max(...dy)).toBeLessThan(400 * 0.35);
+    expect(frames.at(-1)!.y).toBeCloseTo(850, 6);
+    // Without it, the 400 px step is drawn at once.
+    expect(
+      Math.max(
+        ...moves(pushedRun([{ at: 600, dx: 0, dy: 400 }], false)).map(
+          (m) => m.dy,
+        ),
+      ),
+    ).toBeCloseTo(400, 0);
+  });
+
+  it("carries on from where it is drawn when a second push comes mid-shove", () => {
+    const dy = moves(
+      pushedRun(
+        [
+          { at: 600, dx: 0, dy: 20 },
+          { at: 640, dx: 0, dy: 20 },
+        ],
+        true,
+      ),
+    ).map((m) => m.dy);
+    for (const d of dy) expect(d).toBeGreaterThanOrEqual(-1e-9);
+    // No restart: no frame moves more than the first push's first frame
+    // plus the second's.
+    expect(Math.max(...dy)).toBeLessThan(2 * 20 * 0.35);
+  });
+
+  it("pushed back against the way it runs, moves back smoothly instead of waiting and jumping", () => {
+    const dx = moves(pushedRun([{ at: 600, dx: -20, dy: 0 }], true)).map(
+      (m) => m.dx,
+    );
+    for (const d of dx) expect(Math.abs(d)).toBeLessThan(6);
+  });
+
+  it("starts the shove from the first frame that draws it, when the step is handed over late", () => {
+    const dy = moves(pushedRun([{ at: 600, dx: 0, dy: 20 }], true, 20)).map(
+      (m) => m.dy,
+    );
+    expect(Math.max(...dy)).toBeLessThan(20 * 0.35);
+    for (const d of dy) expect(d).toBeGreaterThanOrEqual(-1e-9);
+  });
+
+  it("forgets a shove on a reset", () => {
+    const draw = new PredictedDraw(STEP);
+    draw.step(100, 200, 0);
+    draw.shove(0, 50);
+    draw.reset();
+    draw.step(300, 400, STEP);
+    expect(draw.sample(STEP + 1)).toEqual({ x: 300, y: 400 });
+  });
+});

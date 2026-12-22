@@ -1,8 +1,5 @@
-import {
-  CHARACTERS,
-  type Fighter,
-  type GameEvent,
-} from "../../../../packages/shared/src/index";
+import type { Fighter, GameEvent } from "../../../../packages/shared/src/index";
+import { abilityMoves } from "./expected-push";
 
 /**
  * Why a snapshot moved your predicted fighter (a correction). The phone
@@ -12,7 +9,8 @@ import {
  * - hit: a hit on you that pushes or pulls (or one from an ability the
  *   client does not know, such as a raid boss's);
  * - status: a status that changes how you move landed or ended (stun,
- *   freeze, root, slow, taunt, a current...);
+ *   freeze, root, slow, taunt, a current...), or a taunt holds you: you walk
+ *   at someone else, whose next turn the phone cannot know (carryTaunt);
  * - move: your own dash or movement skill ran (the server placed it);
  * - other: none of these. Common "other" corrections mean the prediction
  *   is wrong somewhere: reproduce with scripts/perf/correction-sim.ts.
@@ -37,12 +35,6 @@ export const MOVEMENT_STATUSES = new Set<string>([
   "haste",
 ]);
 
-const KNOCKBACK = new Map<string, number>(
-  Object.values(CHARACTERS).flatMap((c) =>
-    [c.basic, ...c.skills].map((a) => [a.id, a.knockback ?? 0] as const),
-  ),
-);
-
 export interface CorrectionReason {
   cause: CorrectionCause;
   /** What did it: the abilities that hit, or the statuses. */
@@ -62,11 +54,9 @@ export function correctionCause(
   const hits = fresh.filter((e) => e.kind === "hit" && e.target === me.id);
   // Damage with no ability (a burn ticking) never moves you; an ability the
   // client has no kit for (a raid boss's attack) might.
-  const pushed = hits.filter((e) => {
-    if (e.abilityId === undefined) return false;
-    const k = KNOCKBACK.get(e.abilityId);
-    return k === undefined || k !== 0;
-  });
+  const pushed = hits.filter(
+    (e) => e.abilityId !== undefined && abilityMoves(e.abilityId),
+  );
   if (pushed.length)
     return {
       cause: "hit",
@@ -98,5 +88,7 @@ export function correctionCause(
       (e) => e.owner === me.id && (e.kind === "dash" || e.kind === "cast"),
     );
   if (moving) return { cause: "move", detail: "" };
+  if (me.statuses.some((s) => s.kind === "taunt" && s.until > time))
+    return { cause: "status", detail: "taunted" };
   return { cause: "other", detail: hits.map((e) => e.abilityId).join(",") };
 }

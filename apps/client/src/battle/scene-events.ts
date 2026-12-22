@@ -10,6 +10,7 @@ import {
   abilityColor,
   allAbilities,
   audio,
+  battlePerf,
   battleQuality,
   castDuration,
   castPredictor,
@@ -39,8 +40,10 @@ import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
 import { fighterDepth, skillColorOf } from "./scene-draw";
 import { fighterPack } from "../animation/pack-config";
+import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
+import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
@@ -110,6 +113,8 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
   // Your own cast or dash that was already shown on the key press (a
   // predicted cast) is not played a second time when the server confirms.
   const echo = event.owner === myId && this.predictedEcho(event);
+  // Which frames were near a skill of yours or a hit on you (battle-perf).
+  if (!echo) battlePerf.moment(fightMoment(event, myId));
   // Which sound, how loud and where: battle-sounds.ts.
   const listener = state?.players.find((p) => p.id === myId);
   audio.event(event, { me: myId, x: listener?.x, y: listener?.y, echo });
@@ -263,7 +268,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
     );
   if (event.kind === "burst" && event.slam) {
     this.comboText(event, t("battle.float.wallSlam"));
-    if (!reducedMotion) this.cameras.main.shake(140, 0.004);
+    if (!reducedMotion) pushCamera(this.cameras.main, 140, 0.004);
   }
   if (
     ability &&
@@ -434,7 +439,7 @@ export function hazardBurst(
     });
     const me = state?.players.find((p) => p.id === myId);
     if (me && hazard && inHazard(hazard, me.x, me.y, 60))
-      this.cameras.main.shake(140, 0.004, false);
+      pushCamera(this.cameras.main, 140, 0.004);
     return;
   }
   const ring = this.add
@@ -450,7 +455,7 @@ export function hazardBurst(
   });
   const me = state?.players.find((p) => p.id === myId);
   if (me && Math.hypot(me.x - event.x, me.y - event.y) < radius + 60)
-    this.cameras.main.shake(140, 0.004, false);
+    pushCamera(this.cameras.main, 140, 0.004);
 }
 
 /** "SOAKED!" over a combo payoff, at most once per fighter per moment. */
@@ -613,7 +618,8 @@ export function ultimateMoment(this: ArenaScene, owner: Fighter) {
   const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
   this.ultimateCallout(owner, skillName(ult), color);
   // Its own art's shake comes after and doesn't cut this one short.
-  if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
+  if (feel.shakeMs)
+    pushCamera(this.cameras.main, feel.shakeMs, feel.shake, { strong: true });
   kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
   rumble(feel.rumbleMs, feel.rumble);
   if (feel.zoom > 1) this.ultPunch = { at: now, feel };
@@ -672,7 +678,12 @@ export function surfaceEffect(
     const target = state?.players.find((p) => p.id === event.target);
     // Bosses are big; their hits don't need a puff at their feet.
     if (!target || target.raidBoss) return;
-    ({ x, y } = target);
+    // Your own fighter's puff is at its feet as drawn: its knockback is
+    // drawn as a shove (predicted-draw.ts), so the server's spot, already
+    // pushed, would kick dust up ahead of it.
+    ({ x, y } =
+      (target.id === myId ? this.positions.get(target.id) : undefined) ??
+      target);
     kind = event.ko ? "ko" : "hit";
   } else if (event.kind === "land") kind = "land";
   else if (event.kind === "dash") kind = "dash";
@@ -709,7 +720,14 @@ export function feelHit(this: ArenaScene, event: Snapshot["events"][number]) {
   if ((event.value ?? 0) >= 4)
     this.flashUntil.set(event.target!, now + feel.flashMs);
   if (feel.stopMs) this.stopUntil = Math.max(this.stopUntil, now + feel.stopMs);
-  if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, false);
+  if (feel.shakeMs) {
+    // The way the blow went: from whoever dealt it to whoever it hit.
+    const from = state?.players.find((p) => p.id === event.source);
+    pushCamera(this.cameras.main, feel.shakeMs, feel.shake, {
+      strong: state?.phase !== "playing",
+      ...(from ? { x: event.x - from.x, y: event.y - from.y } : {}),
+    });
+  }
   rumble(feel.rumbleMs, feel.rumble);
   if (event.ko && !reducedMotion && state?.phase !== "playing") {
     // Knockout: hold the moment and push the camera in, then ease back.

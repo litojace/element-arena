@@ -64,5 +64,23 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.chest.got": "開けた",
   "storymap.book.comics": "マンガ",
   "storymap.book.empty": "まだ何もないよ。この章を開けばページが埋まる。",
+
+  "storymap.chest.label": "スター{n}個の宝箱",
+  "storymap.chest.opened": "スター{n}個の宝箱、開封済み",
+  "storymap.chest.count": "{n}/{of}",
+  "storymap.chest.title": "スター{n}個の宝箱",
+  "storymap.chest.toGo": "あとスター{n}個",
+  "storymap.chest.got": "開けた。ぜんぶキミのもの。",
+  "storymap.chest.holds": "中身",
+  "storymap.chest.opening": "宝箱オープン · スター{n}個",
+  "storymap.prize.see": "{name}を見る",
+  "storymap.prize.how": "入手方法",
+  "storymap.prize.howStage": "{stage}を初クリア",
+  "storymap.prize.howChest": "この章でスターを{n}個集める",
+  "storymap.prize.yours": "入手済み",
+  "storymap.prize.notYet": "まだ持ってない",
+  "storymap.prize.only": "ほかで手に入る？",
+  "storymap.prize.onlyLine": "ムリ。ストーリー限定だから、堂々と見せびらかそ。",
+  "storymap.prize.what": "これは何",
 };
 export default lines;

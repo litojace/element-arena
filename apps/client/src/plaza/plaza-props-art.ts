@@ -4,6 +4,7 @@
  * Light from the top left, as everywhere on the Plaza.
  */
 import { GFX } from "../hub-art/gfx";
+import { PLAZA_SHADOW_ALPHA } from "../ground";
 import { canvasDisplay } from "../canvas-fonts";
 
 const { sprite, memo, ball, rnd, srand, mix, rgba } = GFX;
@@ -24,9 +25,9 @@ export function flowerArch(span = 70, rise = 112, white = false) {
         srand(77);
         for (const px of [-span, span]) {
           // The post's shadow, its wood, grain, lit edge and cap.
-          g.fillStyle = "rgba(30,40,20,.25)";
+          g.fillStyle = `rgba(0,0,0,${PLAZA_SHADOW_ALPHA})`;
           g.beginPath();
-          g.ellipse(px + 6, 2, 14, 5, 0, 0, 7);
+          g.ellipse(px, 2, 11, 4.5, 0, 0, 7);
           g.fill();
           const gg = g.createLinearGradient(px - 9, 0, px + 9, 0);
           if (white) {

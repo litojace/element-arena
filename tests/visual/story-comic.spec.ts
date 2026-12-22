@@ -73,7 +73,8 @@ const shownPanels = (page: Page) =>
  * a panel still playing only finishes its motion).
  */
 async function stepOnce(page: Page, act: () => Promise<unknown>) {
-  const comic = page.locator(".story-comic");
+  // A comic fading out after its close counts as closed.
+  const comic = page.locator(".story-comic:not(.is-closing)");
   const where = async () =>
     (await comic.count())
       ? `${await comic.getAttribute("data-page")}/${await comic.getAttribute("data-shown")}`
@@ -94,6 +95,23 @@ async function holdSkip(page: Page, ms: number) {
   await page.waitForTimeout(ms);
   await page.mouse.up();
 }
+
+/**
+ * A page's near layer (a framing tuft, or the burst's clods of dirt): how
+ * opaque it is and which animations run on it.
+ */
+const nearLayer = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const near = document.querySelector<HTMLElement>(
+      `.story-comic .sc-page[data-page="${id}"] .sc-layer.is-near`,
+    )!;
+    return {
+      opacity: getComputedStyle(near).opacity,
+      animations: near
+        .getAnimations()
+        .map((a) => (a as CSSAnimation).animationName),
+    };
+  }, id);
 
 /** Tap Next until the page's panels are all shown. */
 async function showWholePage(page: Page) {
@@ -371,7 +389,11 @@ function comicProblems(page: Page, inset: Insets | undefined) {
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
         if (!within(R(c), box))
           out.push(`words leave their panel: ${words(c)}`);
-        for (const b of bubbles) {
+        // A bubble's name tag sits above its box: it counts as the bubble.
+        for (const b of bubbles.flatMap((b) => [
+          b,
+          b.querySelector(".sc-who")!,
+        ])) {
           const a = R(c),
             d = R(b);
           if (
@@ -448,7 +470,7 @@ async function checkEveryPage(
     if (await reply.count()) await reply.click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
-    if (!(await page.locator(".story-comic").count())) break;
+    if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;
 }
@@ -469,7 +491,7 @@ for (const lang of LANGS)
         { ...PHONE, phone: true },
         info,
       );
-      expect(pages).toEqual(["road", "wake", "reply", "rock"]);
+      expect(pages).toEqual(["road", "wake", "burst", "reply", "rock"]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -526,12 +548,26 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await expect(shownPanels(page)).toHaveCount(1);
     // Panel 2 has just begun (it plays 3 s): the first tap finishes it.
     await tapPage();
-    await expect(shownPanels(page)).toHaveCount(1);
+    await expect(comic).toHaveAttribute("data-page", "wake");
     await tapPage();
-    await expect(shownPanels(page)).toHaveCount(2);
-    // Back hides the last panel, then goes to the page before.
+    await expect(comic).toHaveAttribute("data-page", "burst");
+    // A turn fades, never cuts: the new page is on top, and the page it
+    // left hides only once the new one has faded in.
+    expect(
+      await page.evaluate(() => {
+        const at = (id: string) =>
+          getComputedStyle(
+            document.querySelector(`.story-comic .sc-page[data-page="${id}"]`)!,
+          );
+        return {
+          onTop: at("burst").zIndex,
+          leftHides: at("wake").transitionDelay,
+        };
+      }),
+    ).toEqual({ onTop: "1", leftHides: "0.26s" });
+    // Back goes to the page before, one page at a time.
     await page.locator(".sc-back").click();
-    await expect(shownPanels(page)).toHaveCount(1);
+    await expect(comic).toHaveAttribute("data-page", "wake");
     await page.locator(".sc-back").click();
     await expect(comic).toHaveAttribute("data-page", "road");
     for (let i = 0; i < 3; i++)
@@ -552,8 +588,27 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await expect(
       page.locator('.sc-reply[data-reply="rockOkay"]'),
     ).toHaveAttribute("aria-pressed", "true");
-    // The other reply skips the extra page and ends the comic.
-    await page.locator('.sc-reply[data-reply="bringIt"]').click();
+    // The other reply skips the extra page and ends the comic, which fades
+    // off the Lobby under it (never a cut), taking no more taps.
+    const closing = await page.evaluate(() => {
+      document
+        .querySelector<HTMLElement>('.sc-reply[data-reply="bringIt"]')!
+        .click();
+      const layer = document.querySelector<HTMLElement>(".story-comic");
+      const style = layer && getComputedStyle(layer);
+      return {
+        there: !!layer,
+        closing: !!layer?.classList.contains("is-closing"),
+        fade: style?.transitionProperty + " " + style?.transitionDuration,
+        taps: style?.pointerEvents,
+      };
+    });
+    expect(closing).toEqual({
+      there: true,
+      closing: true,
+      fade: "opacity 0.28s",
+      taps: "none",
+    });
     await expect(comic).toHaveCount(0);
     expect(await page.evaluate(() => (window as any).__comicDone)).toEqual({
       picked: { reply: "bringIt" },
@@ -599,13 +654,13 @@ for (const lang of ["en", "vi", "es"] as const)
           `story-comic-${lang}-${label(size)}`,
           size,
         );
-        expect(pages).toEqual(["road", "wake", "reply", "rock"]);
+        expect(pages).toEqual(["road", "wake", "burst", "reply", "rock"]);
         // The pictures, page by page (reopened, each page whole).
         await page.evaluate(() => {
           const w = window as any;
           w.__comicDone = w.__storyComic.open("ch1.opening");
         });
-        for (const id of ["road", "wake", "reply", "rock"]) {
+        for (const id of ["road", "wake", "burst", "reply", "rock"]) {
           await expect(page.locator(".story-comic")).toHaveAttribute(
             "data-page",
             id,
@@ -648,24 +703,32 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
         '.sc-page[data-page="road"] .sc-panel.is-playing.is-live .sc-live',
       ),
     ).toHaveCount(1);
+    // Panel 1's jolt (the sour note) leaves its framing tuft in place: only
+    // the burst's shake throws its near layer past the camera.
+    await page.waitForTimeout(2600);
+    const road = await nearLayer(page, "road");
+    expect(road.opacity).toBe("1");
+    expect(road.animations).not.toContain("sc-fly");
     await stepOnce(page, () => page.locator(".sc-pages").click());
     await expect(
       page.locator('.sc-page[data-page="wake"] .sc-panel.is-playing .sc-live'),
     ).toHaveCount(1);
     await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
     // Auto: the next panel comes by itself once this one has been read.
+    // (On the burst, its clods of dirt fly: checked when it comes.)
     await page.locator(".sc-auto").click();
     await expect(page.locator(".sc-auto")).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await expect(page.locator(".story-comic")).toHaveAttribute(
-      "data-shown",
-      "2",
+      "data-page",
+      "burst",
       {
         timeout: 15_000,
       },
     );
+    expect((await nearLayer(page, "burst")).animations).toContain("sc-fly");
     await page.keyboard.press("Escape");
     await expect(comic).toHaveCount(0);
 
@@ -680,8 +743,12 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     await expect(comic).toBeVisible({ timeout: 30_000 });
     await expect(comic).not.toHaveClass(/is-moving/);
     await expect(page.locator(".sc-live")).toHaveCount(1);
+    // Still: panel 1's tuft stays; the burst's clods aren't drawn.
+    expect((await nearLayer(page, "road")).opacity).toBe("1");
+    expect((await nearLayer(page, "burst")).opacity).toBe("0");
     for (let i = 0; i < 2; i++)
       await stepOnce(page, () => page.locator(".sc-pages").click());
+    await expect(comic).toHaveAttribute("data-page", "burst");
     await page.waitForTimeout(1500);
     const moving = await page.evaluate(() =>
       document
@@ -699,10 +766,18 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     expect(
       await page
         .locator(
-          '.sc-page[data-page="wake"] .sc-panel[data-panel="1"] .sc-shot',
+          '.sc-page[data-page="burst"] .sc-panel[data-panel="0"] .sc-shot',
         )
         .evaluate((e) => getComputedStyle(e).transform),
     ).toBe("matrix(1.08, 0, 0, 1.08, 0, 0)");
+    // With Reduce motion the comic closes at once, as its pages turn.
+    const gone = await page.evaluate(() => {
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+      return document.querySelectorAll(".story-comic").length;
+    });
+    expect(gone).toBe(0);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

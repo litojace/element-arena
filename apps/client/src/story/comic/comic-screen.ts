@@ -21,6 +21,7 @@ import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import { motionEnds, panelMs } from "./comic-timing";
 import { ComicCues } from "./comic-cues";
+import { ComicMusic } from "./comic-music";
 import type { ComicAudio } from "./comic-sounds";
 import {
   canStepBack,
@@ -44,6 +45,12 @@ export interface ComicResult {
 
 /** How long Skip is held to leave (story.css fills it over the same time). */
 export const SKIP_HOLD_MS = 600;
+/**
+ * How long the comic takes to fade off what is under it when it closes
+ * (story.css reads it as --close-ms): never a cut (CLAUDE.md, "Effects fade
+ * in and out, never blink"). With Reduce motion it goes at once.
+ */
+export const CLOSE_MS = 280;
 
 const button = (className: string, label: string, action: string) =>
   `<button type="button" class="ui-btn ${className}" data-comic="${action}"><span>${label}</span></button>`;
@@ -58,6 +65,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", t("story.comic.label"));
   layer.dataset.comic = comic.id;
+  layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${comic.element})`);
   layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${t(comic.kicker)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
   const box = layer.querySelector<HTMLElement>(".sc-pages")!;
@@ -95,6 +103,7 @@ export async function openComic(
 ): Promise<ComicResult> {
   const stage = await ComicStage.open(comic, you);
   const cues = new ComicCues(audio);
+  const music = new ComicMusic(comic, audio);
   const { layer, pages } = buildLayer(comic, stage);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
@@ -113,14 +122,17 @@ export async function openComic(
   let finish!: (result: ComicResult) => void;
   const ended = new Promise<ComicResult>((resolve) => (finish = resolve));
 
-  /** The newest panel plays; the one before goes back to its stills. */
+  /**
+   * The newest panel plays; the one before goes back to its stills. True
+   * when it began just now (not a redraw of the one playing).
+   */
   const playNewest = () => {
     const panel = comic.pages[state.page].panels[state.shown - 1];
     const node =
       pages[state.page].querySelectorAll<HTMLElement>(".sc-panel")[
         state.shown - 1
       ];
-    if (node === playing) return;
+    if (node === playing) return false;
     playing?.classList.remove("is-live", "is-playing");
     playing = node;
     playedAt = performance.now();
@@ -128,6 +140,7 @@ export async function openComic(
     node.classList.add("is-playing");
     stage.play(panel, node, !stage.moving);
     cues.play(panel);
+    return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */
   const scheduleAuto = () => {
@@ -153,6 +166,7 @@ export async function openComic(
       if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     stage.finish();
     cues.stop();
+    music.hurry();
     return true;
   };
   /** Next: finish the playing panel's motion first, then step on. */
@@ -182,18 +196,28 @@ export async function openComic(
       : "";
     layer.dataset.page = page.id;
     layer.dataset.shown = String(state.shown);
-    playNewest();
+    music.follow(state, playNewest());
     scheduleAuto();
   };
+  let closing = false;
   const close = (skipped: boolean) => {
+    if (closing) return;
+    closing = true;
     clearTimeout(autoTimer);
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
     cues.close();
+    music.close();
     stopFitting();
-    stage.close();
-    layer.remove();
+    // The game goes on at once; the comic fades off what is under it.
     finish({ picked: state.picked, skipped });
+    const gone = () => {
+      stage.close();
+      layer.remove();
+    };
+    if (!stage.moving) return gone();
+    layer.classList.add("is-closing");
+    setTimeout(gone, CLOSE_MS);
   };
   const go = (to: ReaderState) => {
     state = to;

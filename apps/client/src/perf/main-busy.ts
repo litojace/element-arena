@@ -12,14 +12,7 @@
  * canvas). Browsers without the entry type (Safari, Firefox) show nothing.
  */
 
-/** What a long animation frame entry holds that the meter reads. */
-export interface LongFrame {
-  startTime: number;
-  duration: number;
-  /** When rendering (style, layout, paint) began; 0 when it didn't. */
-  renderStart: number;
-  scripts: readonly { duration: number }[];
-}
+import { observeLongFrames, renderedFor, type LongFrame } from "./long-frames";
 
 export interface MainBusy {
   /** Long frames a second. */
@@ -47,8 +40,7 @@ export function mainBusy(
     n++;
     busy += f.duration;
     for (const s of f.scripts) script += s.duration;
-    if (f.renderStart > 0)
-      render += Math.max(0, f.startTime + f.duration - f.renderStart);
+    render += renderedFor(f);
   }
   const share = (ms: number) => Math.min(1, ms / window);
   return {
@@ -70,24 +62,15 @@ export function mainBusyLine(b: MainBusy) {
  * where the browser has no such entries.
  */
 export function watchMainBusy() {
-  if (
-    typeof PerformanceObserver === "undefined" ||
-    !PerformanceObserver.supportedEntryTypes?.includes("long-animation-frame")
-  )
-    return undefined;
   let frames: LongFrame[] = [];
-  const observer = new PerformanceObserver((list) => {
-    frames.push(...(list.getEntries() as unknown as LongFrame[]));
-  });
-  observer.observe({ type: "long-animation-frame" });
+  const watch = observeLongFrames((more) => frames.push(...more));
+  if (!watch) return undefined;
   return {
     line() {
       const now = performance.now();
       frames = frames.filter((f) => f.startTime + f.duration >= now - 2000);
       return mainBusyLine(mainBusy(frames, now));
     },
-    stop() {
-      observer.disconnect();
-    },
+    stop: watch.stop,
   };
 }

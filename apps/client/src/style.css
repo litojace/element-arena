@@ -9187,6 +9187,12 @@ body.lobby-active #menu {
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf) {
   visibility: hidden;
 }
+/* A still drawn as one picture (art/stage-picture.ts, at Low, where no rig
+   draws over it) steps aside whole if a rig comes after all (graphics
+   raised during a visit): never a fighter twice. */
+.fighter-rig-stage.is-ready:not(.is-swapping) image.stage-picture {
+  visibility: hidden;
+}
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf),
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf) * {
   animation-play-state: paused !important;

@@ -1178,6 +1178,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.rival-slayer": "ライバル撃破",
   "shop.title.twice-mythic": "ダブルミシック",
   "shop.title.founder": "創設メンバー",
+  "shop.title.cragmuff-s-bestie": "Cragmuffの大親友",
+  "shop.reward.stonewool-frame": "ストーンウールフレーム",
+  "shop.reward.stonewool-frame.text":
+    "ぴったり組んだ石、もこもこの羊毛、そして三つの琥珀の結晶。ストーンウール谷から。ストーリーモードでしかもらえない",
+  "shop.reward.trails-end-entrance": "小道の果て登場",
+  "shop.reward.trails-end-entrance.text":
+    "岩がドスンと落ちて、もふもふの羊毛に弾け、琥珀の火花が散る。ストーンウール谷の星を全部集めた証",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",
