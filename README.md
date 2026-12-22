@@ -6,3 +6,10 @@ Pictures only, never merged. From the game's visual harness on `claude/story-sti
 - `sticker-battle-menu-*`: the quick chat menu in a fight. `sticker-battle-*`: a teammate's and a rival's sticker, held open for the picture.
 - `sticker-tray-*`, `sticker-pick-*`: the chat drawer, sending and picking the four for battle.
 - `sticker-plaza-wheel-*`, `sticker-plaza-*`: the emote wheel, and a sticker over your head.
+
+## Second round (after LEAD's review)
+
+`review-2/`: the two redrawn faces beside their neighbours (big, at 44 px
+enlarged, and at 44 px), the battle menu and stickers over heads, the tray,
+"Pick 4" and the raid menu, each at 667x375 in Vietnamese and Spanish.
+`design/` holds every screen as it is now.
