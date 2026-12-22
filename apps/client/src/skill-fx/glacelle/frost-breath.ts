@@ -7,6 +7,7 @@ import type { CrystalTones } from "../../ultimate-fx/crystal";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import { leaf, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
+import { rimed } from "./rimed";
 
 /**
  * Frost Breath: "A freezing cone that slows." Her breath rolls out along the
@@ -172,4 +173,4 @@ const channel: MoveFx["channel"] = (
     drawBreath,
   );
 
-export const frostBreath: MoveFx = { channel };
+export const frostBreath: MoveFx = { channel, hit: rimed(2, 9) };

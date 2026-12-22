@@ -12,6 +12,7 @@ import {
   type Pt,
 } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
+import { rimed } from "./rimed";
 
 /**
  * Black Ice: "Black ice at your aim: enemies on it slide about." One dark
@@ -204,6 +205,7 @@ function windup(
 
 export const blackIce: MoveFx = {
   windup,
+  hit: rimed(3, 9),
   zone: (g, z: Zone) =>
     hold<Sheet>(
       g.scene,

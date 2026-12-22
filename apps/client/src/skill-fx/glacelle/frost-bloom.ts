@@ -14,6 +14,7 @@ import {
   type Pt,
 } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
+import { rimed } from "./rimed";
 
 /**
  * Frost Bloom: "Frost blooms at your aim and, after a moment, freezes
@@ -217,6 +218,7 @@ function windup(
 
 export const frostBloom: MoveFx = {
   windup,
+  hit: rimed(6, 13),
   zone: (g, z: Zone) =>
     hold<Bloom>(
       g.scene,
