@@ -135,9 +135,17 @@ export const CHAPTER_7: StoryChapter = {
       follows: null,
       kind: "teams",
       place: { court: "conductor-ring" },
-      // The lesson: two captains, one moment. At Normal (captain.ts).
+      // The lesson: two captains, one moment. At Normal (captain.ts). In the
+      // Encore only Voltkit plays at Hard: with both there a human-like bot
+      // won 7% of its games (scripts/balance/story-stages.ts, 54 games, 22 Dec).
       foes: [
-        { champion: "auralynx", level: "normal", echo: true, captain: true },
+        {
+          champion: "auralynx",
+          level: "normal",
+          encore: "normal",
+          echo: true,
+          captain: true,
+        },
         { champion: "voltkit", level: "normal", echo: true, captain: true },
       ],
       allies: ["coilemur"],
