@@ -1,7 +1,7 @@
 import type { Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
+import { INK } from "../../fx-bits/current";
 import { footShade, onRing } from "../../ultimate-fx/solids";
-import { INK } from "./bolt";
 
 /** Lightning Rod's rod: copper, on three legs, with rings of white china. */
 const COPPER = { body: 0xcf7a3e, lit: 0xf6bd85, shade: 0x82401f },

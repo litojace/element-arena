@@ -8,8 +8,9 @@ import { ease, type Follow, type G, type Shot } from "../../fx-kits";
 import { burnFigure, strokePieces, type Pt } from "../../ultimate-fx/lightning";
 import { SQ, footShade } from "../../ultimate-fx/solids";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { ARC, INK, boltTones, type BoltTones } from "../../fx-bits/current";
 import type { MoveFx } from "../move";
-import { ARC, INK, boltTones, cutBolt, type BoltTones } from "./bolt";
+import { cutBolt } from "./bolt";
 import { paw } from "./landmarks";
 import { paralysed } from "./paralysed";
 

@@ -4,6 +4,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
+import { paw } from "./landmarks";
 import {
   ARC,
   INK,
@@ -11,8 +12,7 @@ import {
   currentLine,
   drawCurrent,
   drawSpurs,
-} from "./bolt";
-import { paw } from "./landmarks";
+} from "../../fx-bits/current";
 import { ROD_TOP } from "./rod";
 
 /**

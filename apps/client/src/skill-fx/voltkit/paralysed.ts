@@ -1,7 +1,7 @@
 import { fadeInOut } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { boltTones, currentLine, drawCurrent } from "../../fx-bits/current";
 import type { HitFx } from "../move";
-import { boltTones, currentLine, drawCurrent } from "./bolt";
 
 /** Paralysed for `ms`: two arcs hold whoever is hit between them, beside the
  * face, then let go. */

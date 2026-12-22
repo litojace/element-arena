@@ -6,8 +6,9 @@ import { ease, hash, TAU, type Follow, type Shot } from "../../fx-kits";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { footShade, onRing } from "../../ultimate-fx/solids";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { INK, boltTones, type BoltTones } from "../../fx-bits/current";
 import type { MoveFx } from "../move";
-import { INK, boltTones, cutBolt, type BoltTones } from "./bolt";
+import { cutBolt } from "./bolt";
 
 /**
  * Voltkit · Static Glide: rubbed fur lets go. A ring of little bolts standing

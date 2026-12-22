@@ -4,8 +4,9 @@ import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import { hash, TAU, type Follow, type G, type Shot } from "../../fx-kits";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { boltTones, currentLine, drawCurrent } from "../../fx-bits/current";
 import type { MoveFx } from "../move";
-import { boltTones, currentLine, cutBolt, drawCurrent } from "./bolt";
+import { cutBolt } from "./bolt";
 import { tailTip } from "./landmarks";
 
 /**
