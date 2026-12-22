@@ -121,6 +121,11 @@
     top: -0.19em;
   }
 }
+/* A mission's difficulty: the tilde of DỄ stood 1 px under its tag's top
+   edge, with 5 px free below. The words go down 2 px, the tag stays. */
+:root[data-ui="poster"]:lang(vi) .missions-diff {
+  padding-block: 4px 0;
+}
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
 :root[data-ui="poster"]:lang(vi) .pm-name {

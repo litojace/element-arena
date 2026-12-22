@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { rankColor } from "../../packages/shared/src/accounts";
 import { colorOf, tokenColors } from "./css-color";
 import { hubMenu, openHub, skipTour, snap } from "./helpers";
 import { pinShopClock } from "./shop-clock";
@@ -42,17 +43,9 @@ test("the Lobby's menu icons wear what waits behind them, their names stay cream
   expect(await railIcon(page, "wardrobe")).toEqual(t["--tx-new"]);
   expect(await railIcon(page, "missions")).toEqual(t["--tx-time"]);
   expect(await railIcon(page, "friends")).toEqual(t["--tx-ok"]);
-  // Your rank's own color once you have one, as the chip under the fighter.
+  // No rank yet: plain.
   await expect(page.locator("#lobby-rank-chip")).toBeVisible();
-  const rank = await page
-    .locator("#lobby-rank-chip")
-    .evaluate((el) => (el as HTMLElement).style.getPropertyValue("--rank"));
-  expect(
-    await page
-      .locator('.lobby-rail [data-lobby-action="ranks"]')
-      .evaluate((el) => (el as HTMLElement).style.getPropertyValue("--rank")),
-  ).toBe(rank);
-  if (!rank) expect(await railIcon(page, "ranks")).toEqual(t["--paper"]);
+  expect(await railIcon(page, "ranks")).toEqual(t["--paper"]);
   for (const action of ["fighters", "shop", "missions", "ranks", "friends"])
     expect(
       await colorOf(page, `.lobby-rail [data-lobby-action="${action}"] > span`),
@@ -62,6 +55,37 @@ test("the Lobby's menu icons wear what waits behind them, their names stay cream
   // The open screen's icon is ink on its cream block.
   await hubMenu(page, "shop");
   expect(await railIcon(page, "shop")).toEqual(t["--ink"]);
+});
+
+test("a ranked player's Ranks icon wears their rank's color, as the chip under the fighter does", async ({
+  page,
+}, info) => {
+  await skipTour(page);
+  await page.addInitScript(() => {
+    (window as any).__progress = {
+      matches: 62,
+      wins: 36,
+      fighters: { voltkit: { matches: 31, wins: 20 } },
+      achievements: [],
+      season: { id: "2026-11", matches: 0, wins: 0 },
+      rating: {
+        rating: 1218,
+        matches: 62,
+        peak: 1240,
+        rank: "Tempest III",
+        placementLeft: 0,
+        next: { name: "Tempest II", at: 1250 },
+        shield: false,
+      },
+    };
+  });
+  await openHub(page);
+  await expect(page.locator("#lobby-rank-chip")).toHaveText("Tempest III");
+  const [r, g, b] = rankColor("Tempest III")
+    .match(/[0-9a-f]{2}/gi)!
+    .map((pair) => parseInt(pair, 16));
+  expect((await railIcon(page, "ranks")).slice(0, 3)).toEqual([r, g, b]);
+  await snap(page, info, "icon-color-lobby-ranked");
 });
 
 test("Missions: the clock is the time blue; a finished mission's count and tick are green", async ({
