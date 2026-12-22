@@ -30,6 +30,11 @@ export function townSky(c: Ctx) {
     w: 5,
   });
   ringFromAfar(c, SKY_RING.x, SKY_RING.y, SKY_RING.w, 0.34);
+  townRoofs(c, (h) => h.side === "west");
+}
+
+/** The town's rooftops along the horizon, `lit` where someone has power. */
+export function townRoofs(c: Ctx, lit: (h: House) => boolean) {
   const roofs: House[] = [];
   for (let x = -20, k = 0; x < W + 60; x += 84 + (k % 3) * 9, k++)
     roofs.push({
@@ -45,7 +50,7 @@ export function townSky(c: Ctx) {
       seed: 210 + k,
       far: 0.42,
     });
-  for (const h of roofs) house(c, h, h.side === "west");
+  for (const h of roofs) house(c, h, lit(h));
   bloom(c, W / 2, HY + 20, W * 0.7, 60, COIL.haze, 0.4);
   // Their feet go into wet air, so no scene's ground cuts them off straight.
   bloom(c, W / 2, HY + 46, W * 0.8, 44, COIL.haze, 0.95);

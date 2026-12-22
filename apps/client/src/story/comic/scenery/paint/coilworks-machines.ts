@@ -501,8 +501,8 @@ export function copperBarrier(
 
 /**
  * The Conductor Ring from afar: its deck `w` wide on a stepped rise, a coil
- * at each corner, the stair up its south face. (x, y) is the middle of the
- * deck's near edge.
+ * at each corner (`live`: sparking), the stair up its south face. (x, y) is
+ * the middle of the deck's near edge.
  */
 export function ringFromAfar(
   c: Ctx,
@@ -510,6 +510,7 @@ export function ringFromAfar(
   y: number,
   w: number,
   far = 0.2,
+  { live = true } = {},
 ) {
   const k = w / 560;
   const d = 62 * k;
@@ -562,7 +563,7 @@ export function ringFromAfar(
   }
   // Coils at the back corners, the back rail, the deck, then the front.
   const coil = (dx: number, dy: number, s: number, seed: number) =>
-    standingCoil(c, x + dx * w, y + dy, s * k, seed);
+    standingCoil(c, x + dx * w, y + dy, s * k, seed, { glow: live });
   coil(-0.4, -d + 6 * k, 0.52, 3);
   coil(0.4, -d + 6 * k, 0.52, 9);
   copperBarrier(c, x - w * 0.42, y - d, w * 0.84, 20 * k, 6);

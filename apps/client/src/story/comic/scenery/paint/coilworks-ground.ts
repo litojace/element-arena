@@ -3,8 +3,8 @@
  * the works floor, the roof's pavers, the Ring's decks. Courses across,
  * closer together far off, and joints that close on the frame's middle.
  */
-import { FRAME } from "../vale-frame";
-import { css, fbm, ink, texture, type Ctx, type RGB } from "./brush";
+import { FRAME, HORIZON } from "../vale-frame";
+import { css, fbm, ink, mix, rng, texture, type Ctx, type RGB } from "./brush";
 import { COIL } from "./coilworks-palette";
 
 const { w: W, h: H } = FRAME;
@@ -61,4 +61,29 @@ export function slabFloor(
       }
     }
   });
+}
+
+/** Wet cinders from the horizon down, stones close to the eye. */
+export function cinders(c: Ctx) {
+  const top = H * HORIZON + 34;
+  c.fillStyle = css(COIL.cinder);
+  c.fillRect(0, top, W, H - top);
+  texture(c, 0, top, W, H - top, 3, (x, y) => {
+    const k = (y - top + 14) / (H - top);
+    const n = fbm(x / (110 * k + 14), y / (26 * k + 3), 61, 4) - 0.48;
+    const to = n > 0 ? COIL.streetLit : COIL.night;
+    return [to[0], to[1], to[2], Math.abs(n) * 240];
+  });
+  const r = rng(88);
+  for (let i = 0; i < 900; i++) {
+    const t = r() ** 0.6,
+      x = r() * W,
+      y = top + 6 + (H - top) * t,
+      s = 1.6 + t * 7 * (0.5 + r());
+    c.beginPath();
+    c.ellipse(x, y, s, s * 0.6, r(), 0, Math.PI * 2);
+    c.fillStyle = css(mix(COIL.cinder, COIL.steelLit, 0.05 + r() * 0.2));
+    c.fill();
+    ink(c, 1.2, 0.4);
+  }
 }
