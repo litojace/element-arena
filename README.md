@@ -79,3 +79,8 @@ hold broken charcoal, not balls.
   Spanish, 667×375), a check that they have the room; not the real build. The
   second sheet: the two pages moved for it, A left, today's boxes right. The
   first sheet was taken before those two moved.
+- `comics/real/`: chapter 6's comics in the game (`claude/story-chapter-6`),
+  every page in story order: 667×375 and 852×393 (island) in Vietnamese,
+  844×390 (island) and 1440×900 in Spanish, with today's bubbles (account 2's
+  manga bubbles aren't in it yet). `ch6-zoomed-4x-852x393-vi`: the small marks,
+  nearest-neighbor. "In the dark" is black by the script (panel 17a).
