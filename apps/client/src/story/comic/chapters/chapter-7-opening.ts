@@ -3,11 +3,13 @@
  * argument, who asks you to settle it, and two friends who can't let go of
  * each other.
  *
- * (The second "Previously" page shows chapter 6's last picture and comes with
- * that chapter's comics: previously.ts, story.ch7.previously.)
+ * The two pages after them show chapter 6's own pictures (previously.ts).
  */
 import type { Comic } from "../comic-types";
 import { humSoFar } from "../hum-so-far";
+import { previously } from "../previously";
+import { CHAPTER_6_LANDING } from "./chapter-6-landing";
+import { CHAPTER_6_PROMISE } from "./chapter-6-promise";
 import { overTheTown } from "./chapter-7-twins";
 
 export const CHAPTER_7_OPENING: Comic = {
@@ -25,6 +27,17 @@ export const CHAPTER_7_OPENING: Comic = {
         "story.ch7.previously.count",
         "story.ch7.previously.hunting",
       ],
+    }),
+    // Previously: the whisper only you heard.
+    previously(CHAPTER_6_LANDING, "where-you-started", {
+      id: "only-you",
+      caption: "story.ch7.previously.onlyYou",
+    }),
+    // Previously: the storm in the north.
+    previously(CHAPTER_6_PROMISE, "argument", {
+      id: "sky-fight",
+      caption: "story.ch7.previously.skyFight",
+      cue: "grumble",
     }),
     {
       // From above: the power is in the west; a surge, and it is in the east.

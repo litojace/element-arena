@@ -4,6 +4,8 @@
  */
 import type { Comic, ComicActor } from "../comic-types";
 import { HUM_BEFORE_THE_ANSWER } from "../cues/notes";
+import { previously } from "../previously";
+import { CHAPTER_6_LANDING } from "./chapter-6-landing";
 import { LISTENING, TOGETHER, overTheTown } from "./chapter-7-twins";
 
 /** Everyone who hunted the wrong note, at the head of the south stair. */
@@ -498,20 +500,13 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
         },
       ],
     },
+    // What only you were told: chapter 6's own picture of it, and your answer.
     {
-      // What only you were told (Chapter 6's own picture comes here once that\nchapter's comic is in this branch: previously.ts).
-      id: "remember",
-      panels: [
-        {
-          backdrop: "black",
-          width: 1,
-          ms: 2600,
-          cues: [{ at: 300, cue: "breeze", volume: 0.3 }],
-          actors: [],
-          caption: "story.ch7.lastNote.whispered",
-          captionAt: 400,
-        },
-      ],
+      ...previously(CHAPTER_6_LANDING, "where-you-started", {
+        id: "remember",
+        caption: "story.ch7.lastNote.whispered",
+        cue: "breeze",
+      }),
       replies: [
         { id: "itDid", line: "story.ch7.lastNote.itDid" },
         { id: "ratherNot", line: "story.ch7.lastNote.ratherNot" },
