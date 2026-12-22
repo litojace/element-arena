@@ -10,3 +10,12 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `08-arms-main/`: main's own side view (d4ae84ca), standing: the flat arm top, and Tidefin's blade behind its arm. For #1555.
 - `09-every-skin/`: the skins that reach furthest past their champion (halos, hats, an umbrella, long hems), in the comic, sitting and standing.
 - `10-marker-focus/`: the trail's markers with keyboard focus, 3x.
+
+22 Dec, all from the game at f7698bb0 of claude/story-ch1-panels:
+
+- `11-clips/`: every comic of chapter 1, whole, with its sounds, in English and Vietnamese (844x390, 30 fps, 2x). A clip has no music: a comic's song plays only in the game.
+- `12-strips/`: each clip as a strip of frames 0.2 s apart, left to right, top to bottom.
+- `13-opening/`: the opening on main and now: the Vale's four nature fixes, Wombolder's hole, one name tag for two joined bubbles.
+- `14-reduce-motion/`: five panels with Reduce motion on, at 0, 0.5, 1, 2, 3 and 4 s or a little more: words, sound words and faces change; the camera and the cast stay put.
+- `04-sitting/hon-viet-*`: Hồn Việt seated, its long front panel tucked under (Tidefin and Sunbara in the panel; nine champions zoomed).
+- `10-marker-focus/focus-stars-clear-3x.jpg`: the stars clear of the focus ring and the picked marker's ring, 1.5 s after focus.
