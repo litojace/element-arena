@@ -7,9 +7,8 @@
    Colour (CLAUDE.md, rules 2 and 3): the kicker "Story" and the rays wear
    --mode-story, as the Story tile on PLAY does. Gold is Continue, Start,
    Play and Read, the stars and the coins. Cream is what is chosen (the
-   region's or stop's ring, the switch). Each region wears its Keeper's
-   roster colour (RAID_BOSSES[id].color), with its note beside it; a
-   chapter's card its element's (--el-*). Words are ink or cream. */
+   region's or stop's ring, the switch). A region, its Keeper's note and a
+   chapter's card all wear the Keeper's element (--el-*). Words are ink or cream. */
 :root[data-ui="poster"] .wm-screen {
   --rs: var(--mode-story);
   --wm-card-w: 236px;

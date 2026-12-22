@@ -20,7 +20,10 @@ import {
   CHARACTERS,
   type CharacterId,
 } from "../../../../../packages/shared/src/index";
-import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
+import {
+  RAID_BOSSES,
+  type RaidBossId,
+} from "../../../../../packages/shared/src/raid-roster";
 import { fighterAvatar } from "../../fighter-art";
 import { locale, t, type MessageKey } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
@@ -73,8 +76,11 @@ const count = (n: number, of: number) =>
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
 const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
+/** A Keeper's note and its ring: its element's colour, as everywhere else. */
+const keeperToken = (keeper: RaidBossId) =>
+  elementToken(RAID_BOSSES[keeper].element);
 const keeperColor = (c: RegionCard) =>
-  c.region.keeper ? RAID_BOSSES[c.region.keeper].color : "var(--ink-3)";
+  c.region.keeper ? keeperToken(c.region.keeper) : "var(--ink-3)";
 
 /** A server date ("2026-12-26", US Pacific) as the player's language says a day. */
 function day(date: string) {
@@ -222,7 +228,7 @@ function stopMarkup(
   const label = withEncore(stageLabel(stop.stage.id, false), encore);
   // The Keeper's stop wears its boss's own colour (one thing, one colour:
   // its region's medallion wears it too).
-  const boss = keeper ? `;--k:${RAID_BOSSES[keeper].color}` : "";
+  const boss = keeper ? `;--k:${keeperToken(keeper)}` : "";
   return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : lock}</span>${pips(stop.state?.stars ?? 0, encoreMark(encore))}</button>`;
 }
 
