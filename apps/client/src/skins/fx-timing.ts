@@ -9,6 +9,8 @@ export const span = (t: number, a: number, b: number) =>
   clamp01((t - a) / (b - a));
 export const easeOut = (k: number) => 1 - (1 - k) ** 3;
 export const easeIn = (k: number) => k * k;
+/** Level at both ends. */
+export const smooth = (k: number) => k * k * (3 - 2 * k);
 /** A pop with a little overshoot (0 → 1). */
 export const pop = (k: number) =>
   k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;

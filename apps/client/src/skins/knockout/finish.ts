@@ -27,8 +27,11 @@ export interface KnockoutCue {
 export interface KnockoutFinish {
   /** Seconds the full show takes. */
   length: number;
-  /** The moment a catalogue tile and Reduce motion hold. */
+  /** The moment a catalogue tile, a thumbnail and Reduce motion hold. */
   still: number;
+  /** Reduce motion fades softly from `still` to this one, where `still`
+   *  hides the fighter: the picture it ends on shows who fell. */
+  rest?: number;
   /** The room a thumbnail gives it, in units; `feet`: how far down. */
   reach: { w: number; h: number; feet: number };
   /**

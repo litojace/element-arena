@@ -25,6 +25,8 @@ import {
 import { GROUND_REACH } from "../../apps/client/src/skins/knockout/finish";
 import {
   KNOCKOUT_FINISHES,
+  finishLoop,
+  heldPictures,
   knockoutPreview,
 } from "../../apps/client/src/skins/knockout-fx";
 
@@ -205,7 +207,7 @@ describe("playing one", () => {
     }
     expect(shows.lift("b", 1700, false)).toBeGreaterThan(10);
     expect(shows.lift("a", 1700, false)).toBe(0);
-    shows.draw(fx, "b", at, 2100);
+    shows.draw(fx, "b", at, 1800);
     expect(play.mock.calls.map((c) => c[0])).toEqual([
       "story-finish-bubble",
       "story-finish-pop",
@@ -228,7 +230,7 @@ describe("playing one", () => {
   });
   it("Reduce motion: one held picture that fades in and out", () => {
     const { shows, fx, layers } = stage("intermission", true);
-    for (const now of [1010, 1500, 1700, 2310]) shows.draw(fx, "b", at, now);
+    for (const now of [1010, 1400, 1700, 2070]) shows.draw(fx, "b", at, now);
     const [a, , b, , c, , d] = layers;
     expect(b.drawn).toEqual(c.drawn);
     expect(a.alpha).toBeLessThan(0.1);
@@ -299,7 +301,7 @@ describe.each(FINISHES)("%s", (id, finish) => {
     expect(knockoutPreview(id, 1, false)).toMatchObject({ down: true });
     expect(knockoutPreview(id, 0, true)).toMatchObject({
       down: true,
-      at: finish.still,
+      at: finish.rest ?? finish.still,
     });
   });
 });
@@ -308,7 +310,47 @@ describe("a finish's show", () => {
   it.each(FINISHES)("%s has said it all when the next screen comes", (_, f) => {
     // 1.1 s after the knockout, of which the hit's own freeze takes a tenth.
     for (const c of f.cues) expect(c.at).toBeLessThan(0.9);
-    expect(f.length).toBeGreaterThan(1.1);
+    // Nothing is left in the air over where they lie.
+    for (let t = 1.03; t < f.length; t += 0.02) {
+      const { g, drawn } = recorder();
+      f.full(g, g, t, true);
+      for (const d of drawn) expect(d.y - d.ry, `${t}`).toBeGreaterThan(-45);
+    }
+  });
+  it.each(FINISHES)(
+    "%s: a thumbnail opens on its picture, then plays",
+    (_, f) => {
+      for (const t of [0, 1, 2.3]) expect(finishLoop(f, t)).toBe(f.still);
+      expect(finishLoop(f, 2.5)).toBeCloseTo(f.still + 0.1);
+      const seen = Array.from({ length: 400 }, (_, i) =>
+        finishLoop(f, i / 100),
+      );
+      expect(Math.min(...seen)).toBeLessThan(0.02);
+      expect(Math.max(...seen)).toBeLessThan(f.length);
+    },
+  );
+  it("Cragmuff's boulder comes in at its full size, from above, faded in", () => {
+    const boulder = KNOCKOUT_FINISHES["woolly-boulder-finish"];
+    const stone = (t: number) => {
+      const { g, drawn } = recorder();
+      boulder.full(recorder().g, g, t, true);
+      return drawn.reduce((a, b) => (b.rx > a.rx ? b : a));
+    };
+    expect(stone(0.01).rx).toBeCloseTo(stone(0.25).rx, 0);
+    expect(stone(0.01).y).toBeLessThan(-180);
+    expect(stone(0.01).alpha).toBeLessThan(0.3);
+    expect(stone(0.1).alpha).toBe(1);
+  });
+  it("Reduce motion ends on the fighter in the nest, not under the boulder", () => {
+    const boulder = KNOCKOUT_FINISHES["woolly-boulder-finish"];
+    expect(heldPictures(boulder, 0.1)).toEqual([
+      { at: boulder.still, alpha: 1 },
+    ]);
+    expect(heldPictures(boulder, 0.6)).toEqual([
+      { at: boulder.rest, alpha: 1 },
+    ]);
+    const [stone, nest] = heldPictures(boulder, 0.38);
+    expect(stone.alpha + nest.alpha).toBeCloseTo(1);
   });
   it("Tidelotl's bubble holds everything the fallen fighter draws", () => {
     const bubble = KNOCKOUT_FINISHES["royal-bubble-finish"];
@@ -318,7 +360,7 @@ describe("a finish's show", () => {
       { x: 18, y: -26, r: 56 },
       { x: -11, y: -40, r: 80 },
     ])
-      for (let t = 0.25; t < 0.8; t += 0.02) {
+      for (let t = 0.25; t < 0.75; t += 0.02) {
         const { g, drawn } = recorder();
         bubble.full(recorder().g, g, t, true, body);
         // The water itself: the widest filled shape.
@@ -341,8 +383,8 @@ describe("a finish's show", () => {
       const top = -30 - bubble.lift!(t) - 45 - 8;
       return drawn.some((d) => d.y + d.ry < top && d.alpha > 0.05);
     };
-    expect(above(0.5)).toBe(false);
-    expect(above(0.75)).toBe(true);
+    expect(above(0.52)).toBe(false);
+    expect(above(0.7)).toBe(true);
   });
 });
 

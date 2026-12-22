@@ -37,7 +37,11 @@ the screen coming in. The hit's own freeze (about 0.1 s) counts in that time.
 - **The last hit's number** floats up over the fighter for 0.65 s, so nothing
   that matters is drawn there before it has faded (Tidelotl's crown).
 - **Low graphics:** fewer pieces (`rich` false).
-- **Reduce motion:** one held picture that fades in and out.
+- **Reduce motion:** one held picture that fades in and out. Where it would
+  hide the fighter (the boulder), it fades softly to one that shows them
+  (`rest`: the wool nest).
+- **A thumbnail** opens on the finish's own picture (`still`) and stays on it
+  most of its loop (`finishLoop`).
 - **Older apps** don't know the slot: the server sends the worn finish in
   `raidLook`, which they read slot by slot, so they show nothing.
 

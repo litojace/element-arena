@@ -13,7 +13,7 @@ import { fadeInOut } from "../animation/fade-curves";
 import type { Fx } from "../fx-engine";
 import type { FinishSoundId } from "../sounds/sound-files";
 import type { KnockoutCue, KnockoutFinish } from "../skins/knockout/finish";
-import { KNOCKOUT_FINISHES } from "../skins/knockout-fx";
+import { KNOCKOUT_FINISHES, heldPictures } from "../skins/knockout-fx";
 
 /** Just behind or in front of a fighter: a tenth of a ground pixel. */
 const HAIR = 1e-5;
@@ -23,7 +23,7 @@ const HAIR = 1e-5;
  * at -10.
  */
 export const GROUND_DEPTH = -1;
-/** Reduce motion: the held picture's fades, as shares of its time. */
+/** Reduce motion: the held pictures' fades, as shares of its time. */
 const STILL_FADE = 0.2;
 
 interface Show {
@@ -136,14 +136,19 @@ export class KnockoutFinishes {
       );
       return;
     }
-    const alpha = fx.reduced ? stillAlpha(t, finish) : 1;
-    finish.full(
-      fx.layer(at.depth - HAIR, at.x, at.feetY, at.scale, alpha),
-      fx.layer(at.depth + HAIR, at.x, at.feetY, at.scale, alpha),
-      fx.reduced ? finish.still : t,
-      rich,
-      fallenBody(at),
-    );
+    const pictures = fx.reduced
+      ? heldPictures(finish, t / finish.length)
+      : [{ at: t, alpha: 1 }];
+    const whole = fx.reduced ? stillAlpha(t, finish) : 1,
+      body = fallenBody(at);
+    for (const { at: moment, alpha } of pictures)
+      finish.full(
+        fx.layer(at.depth - HAIR, at.x, at.feetY, at.scale, alpha * whole),
+        fx.layer(at.depth + HAIR, at.x, at.feetY, at.scale, alpha * whole),
+        moment,
+        rich,
+        body,
+      );
   }
 }
 /** Its circle from the ground under it: where it lies when nothing lifts it. */

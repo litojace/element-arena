@@ -105,13 +105,14 @@ function boulder(
   w: number,
   h: number,
   rich: boolean,
+  a = 1,
 ) {
   const y = bottom - h * 0.94,
     at = placed(x, y, w, h),
     rock = ROCK.map(at);
-  g.fillStyle(STONE, 1).fillPoints(rock, true);
+  g.fillStyle(STONE, a).fillPoints(rock, true);
   // Its flat faces: light on the upper left, shade underneath.
-  g.fillStyle(STONE_LIGHT, 1).fillPoints(
+  g.fillStyle(STONE_LIGHT, a).fillPoints(
     [
       ROCK[0],
       ROCK[1],
@@ -122,7 +123,7 @@ function boulder(
     ].map((p) => at(p as [number, number])),
     true,
   );
-  g.fillStyle(STONE_DARK, 1).fillPoints(
+  g.fillStyle(STONE_DARK, a).fillPoints(
     [
       ROCK[7],
       ROCK[8],
@@ -139,7 +140,7 @@ function boulder(
     [MOSS, 0],
     [MOSS_LIGHT, -0.05],
   ] as const) {
-    g.fillStyle(color, 1);
+    g.fillStyle(color, a);
     for (const [u, v, k] of rich
       ? [
           [-0.78, 0.34, 0.15],
@@ -159,22 +160,22 @@ function boulder(
       [0.74, 0.1, 0.035],
     ]) {
       const p = at([u, v]);
-      g.fillStyle(STONE_DARK, 1).fillEllipse(p.x, p.y, w * k * 2, h * k * 1.5);
+      g.fillStyle(STONE_DARK, a).fillEllipse(p.x, p.y, w * k * 2, h * k * 1.5);
     }
-  g.lineStyle(2, INK, 0.9);
+  g.lineStyle(2, INK, 0.9 * a);
   for (const crack of CRACKS) g.strokePoints(crack.map(at));
-  g.lineStyle(2.4, INK, 1).strokePoints(rock, true, true);
+  g.lineStyle(2.4, INK, a).strokePoints(rock, true, true);
   // The cap: one thick cloud with one edge, over the top third.
   const cap = CAP.map(([u, v, k]) => ({ ...at([u, v]), r: k * w }));
-  g.fillStyle(INK, 1);
+  g.fillStyle(INK, a);
   for (const p of cap) g.fillCircle(p.x, p.y, p.r + 1.9);
-  g.fillStyle(WOOL_SHADE, 1);
+  g.fillStyle(WOOL_SHADE, a);
   for (const p of cap) g.fillCircle(p.x, p.y, p.r);
-  g.fillStyle(WOOL, 1);
+  g.fillStyle(WOOL, a);
   for (const p of cap)
     g.fillCircle(p.x - p.r * 0.1, p.y - p.r * 0.18, p.r * 0.84);
   if (!rich) return;
-  g.lineStyle(1.5, WOOL_SHADE, 1);
+  g.lineStyle(1.5, WOOL_SHADE, a);
   for (const [u, v] of [
     [-0.42, -0.84],
     [0.12, -1.02],
@@ -242,6 +243,10 @@ const solidUntilSmall = (size: number) => clamp01(size * 3);
 /** The boulder lands here (s), and breaks here. */
 const LAND = 0.3,
   BURST = 0.52;
+/** How high it comes from, and when the last light tufts are down (s): in
+ * time for the next screen. */
+const FROM = 170,
+  OVER = 1.02;
 /** Its half width for a fighter of the usual size: about 1.4 fighters wide. */
 const BOULDER = 43;
 /** Where each tuft of the nest comes to rest: x, y, size. */
@@ -260,6 +265,7 @@ const WISPS = [0.35, 0.95, 0.15, 0.7] as const;
 export const woollyBoulder: KnockoutFinish = {
   length: 1.35,
   still: 0.4,
+  rest: 1.1,
   reach: { w: 152, h: 98, feet: 0.84 },
   cues: [{ at: LAND, sound: "story-finish-boulder" }],
   full(behind, front, t, rich, fallen) {
@@ -270,12 +276,22 @@ export const woollyBoulder: KnockoutFinish = {
       fit = Math.max(0.9, Math.min(1.5, body.r / USUAL.r)),
       w = BOULDER * fit,
       h = w * 0.92;
-    // Its shadow gathers under it as it drops.
+    // Its shadow gathers under it as it drops: wide and faint, then small
+    // round its edge and dark.
     const near = span(t, 0, LAND);
     const gone = span(t, BURST, BURST + 0.2);
-    behind
-      .fillStyle(0x1b120c, 0.34 * near * (1 - gone))
-      .fillEllipse(x, 2, w * (0.8 + 1.5 * near), w * (0.8 + 1.5 * near) * 0.36);
+    for (const edge of rich ? [1, 0.6, 0.2, 0] : [0.5, 0]) {
+      const wide = w * (0.7 + 1.6 * near) + edge * 46 * (1 - near);
+      behind
+        .fillStyle(
+          0x1b120c,
+          (rich ? 0.1 : 0.18) *
+            (0.3 + 0.7 * near) *
+            span(t, 0, 0.08) *
+            (1 - gone),
+        )
+        .fillEllipse(x, 2, wide, wide * 0.36);
+    }
     // Dust thrown out along the ground: a hard landing.
     const dust = span(t, LAND, LAND + 0.5);
     if (dust > 0 && dust < 1)
@@ -327,15 +343,15 @@ export const woollyBoulder: KnockoutFinish = {
       const drop = 1 - easeIn(near),
         hop = Math.sin(span(t, LAND + 0.02, LAND + 0.13) * Math.PI) * 4,
         give = Math.sin(span(t, LAND, LAND + 0.07) * Math.PI) * 0.07;
-      // It comes in out of nothing, never at full size in one frame.
-      const grow = 0.15 + 0.85 * easeOut(span(t, 0, 0.12));
       boulder(
         front,
         x,
-        11 - drop * 135 - hop,
-        w * (1 + give) * grow,
-        h * (1 - give) * grow,
+        11 - drop * FROM - hop,
+        w * (1 + give),
+        h * (1 - give),
         rich,
+        // Out of the air above, at its full size: a stone doesn't grow.
+        span(t, 0, 0.08),
       );
       return;
     }
@@ -359,7 +375,7 @@ export const woollyBoulder: KnockoutFinish = {
     if (rich)
       // A few light ones drift down last.
       for (let i = 0; i < WISPS.length; i++) {
-        const k = span(t, BURST, 1.2),
+        const k = span(t, BURST, OVER),
           side = (i - 1.5) * 23 * fit;
         tuft(
           front,

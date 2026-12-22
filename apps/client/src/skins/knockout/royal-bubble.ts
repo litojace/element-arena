@@ -67,10 +67,16 @@ function crown(g: G, x: number, y: number, s: number, turn: number, a: number) {
 
 /** It has closed round them here (s), and pops here. */
 const CLOSED = 0.2,
-  POP = 0.82;
+  POP = 0.76;
 /** The crown comes down on it here: once the last hit's number has faded
  * (0.65 s, battle/scene-events.ts), which floats up right where it sits. */
-const CROWNED = [0.55, 0.66] as const;
+const CROWNED = [0.53, 0.62] as const;
+/** The last drop and the crown are down and gone here (s): the next screen
+ * must not come in over them. */
+const OVER = 1.02;
+/** Steps of a drawn circle: Phaser's 32 show their corners on the
+ * Wardrobe's stage. */
+const ROUND = 96;
 /** The bubble's skin stands this far off the fighter in it. */
 const ROOM = 6;
 /** How high the royal order lifts them, in units: a hand. */
@@ -91,7 +97,7 @@ const CROWN_DROPS: [number, number][] = [
   [32, -34],
 ];
 export const royalBubble: KnockoutFinish = {
-  length: 1.35,
+  length: 1.1,
   still: 0.75,
   reach: { w: 126, h: 146, feet: 0.94 },
   lift: bubbleLift,
@@ -109,16 +115,18 @@ export const royalBubble: KnockoutFinish = {
       // It wobbles outward only: never through the fighter in it.
       const rx = R * k * (1 + Math.max(0, wob)),
         ry = R * k * (1 + Math.max(0, -wob));
-      behind.fillStyle(WATER, 0.2).fillEllipse(cx, cy, rx * 2, ry * 2);
-      front.fillStyle(WATER, 0.2).fillEllipse(cx, cy, rx * 2, ry * 2);
+      behind.fillStyle(WATER, 0.2).fillEllipse(cx, cy, rx * 2, ry * 2, ROUND);
+      front.fillStyle(WATER, 0.2).fillEllipse(cx, cy, rx * 2, ry * 2, ROUND);
       // Its skin: a dark edge, the water, a light inside line.
-      front.lineStyle(3.6, DEEP, 0.75).strokeEllipse(cx, cy, rx * 2, ry * 2);
-      front.lineStyle(2, WATER, 1).strokeEllipse(cx, cy, rx * 2, ry * 2);
+      front
+        .lineStyle(3.6, DEEP, 0.75)
+        .strokeEllipse(cx, cy, rx * 2, ry * 2, ROUND);
+      front.lineStyle(2, WATER, 1).strokeEllipse(cx, cy, rx * 2, ry * 2, ROUND);
       // Light on it, from the upper left, and its answer lower right.
       const arc = (from: number, to: number, r: number) => {
         const pts: Pt[] = [];
-        for (let i = 0; i <= 8; i++) {
-          const w = from + ((to - from) * i) / 8;
+        for (let i = 0; i <= 14; i++) {
+          const w = from + ((to - from) * i) / 14;
           pts.push({
             x: cx + Math.cos(w) * rx * r,
             y: cy + Math.sin(w) * ry * r,
@@ -184,11 +192,11 @@ export const royalBubble: KnockoutFinish = {
           );
       }
     // Its droplets make one last crown over them, then fall as rain.
-    const form = easeOut(span(t, POP, POP + 0.14)),
-      fall = easeIn(span(t, POP + 0.24, 1.35)),
-      a = 1 - span(t, 1.18, 1.35);
+    const form = easeOut(span(t, POP, POP + 0.08)),
+      fall = easeIn(span(t, POP + 0.06, OVER)),
+      a = 1 - span(t, OVER - 0.1, OVER);
     CROWN_DROPS.forEach(([dx, dy], i) => {
-      const y = top + dy * form + fall * (46 + hash(i) * 14);
+      const y = top + dy * form + fall * (78 + hash(i) * 16);
       drop(
         front,
         cx + dx * (0.4 + 0.6 * form),
@@ -199,11 +207,11 @@ export const royalBubble: KnockoutFinish = {
       );
     });
     // The gold one tips off and tumbles beside them.
-    const off = span(t, POP, 1.35);
+    const off = span(t, POP, OVER);
     crown(
       front,
       cx + 38 * easeOut(off),
-      top - R - 2 - 14 * Math.sin(off * Math.PI) + 96 * off * off,
+      top - R - 2 - 10 * Math.sin(off * Math.PI) + R * 1.9 * off * off,
       1,
       off * 2.4,
       a,

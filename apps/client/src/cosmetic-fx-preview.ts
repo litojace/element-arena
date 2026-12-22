@@ -13,7 +13,7 @@ import {
 } from "./skins/collection-fx";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
-import { KNOCKOUT_FINISHES } from "./skins/knockout-fx";
+import { KNOCKOUT_FINISHES, finishLoop } from "./skins/knockout-fx";
 import { reducedMotionQuery } from "./reduced-motion";
 import "./cosmetic-fx.css";
 import {
@@ -82,8 +82,6 @@ const stillAt = (live: Pick<Live, "id" | "kind">) =>
   (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
   (live.kind === "knockout" && KNOCKOUT_FINISHES[live.id]?.still) ||
   FROZEN_AT[live.kind];
-/** A finish's loop on a live thumbnail: the show, then a short rest (s). */
-const FINISH_REST = 0.4;
 /** Steps the frozen moment is simulated in (the live loop's longest step). */
 const FROZEN_STEP = 0.05;
 /** Graphics that draw nothing: the steps before a frozen moment. */
@@ -208,10 +206,13 @@ function draw(live: Live, now: number, paint = true) {
       );
   } else if (live.kind === "knockout") {
     const finish = KNOCKOUT_FINISHES[live.id];
+    // A tile's still is stepped up to its moment (drawFrozen).
     const t = still
       ? stillAt(live)
-      : ((now - live.start) / 1000) % (finish.length + FINISH_REST);
-    if (t < finish.length) finish.full(gb, gf, t, true);
+      : live.frozen
+        ? (now - live.start) / 1000
+        : finishLoop(finish, (now - live.start) / 1000);
+    finish.full(gb, gf, t, true);
   } else {
     const period = 3.6;
     const t = still ? 1 : ((now - live.start) / 1000) % period;
