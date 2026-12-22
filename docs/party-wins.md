@@ -89,4 +89,21 @@ branch `claude/party-rewards-data`):
 
 The fights get shorter; they don't get clearly easier to win. Snoozaku's
 parties still win less often than a solo raider, and at 400 per extra raider a
-human-like pair still won only 68%, so its health isn't why.
+human-like pair still won only 68%, so its health isn't why: this health
+change does not fix Snoozaku's pairs. The cause and a proposal are measured
+apart from this change.
+
+## Where a player sees it
+
+- **Missions**, under the daily gift: today's 60 coins and the next reward,
+  with the whole list a tap away (`apps/client/src/party/`).
+- **The results** of a raid or a climb: one line, what the win paid or why it
+  didn't ("Add each other as friends to earn 60 coins next time").
+- **The reward cards**, for each new title or Look.
+
+The Besties frame is drawn in `scripts/party-frame-art.mjs`.
+
+## Deleting an account
+
+A row says how many friends were there, never who, and belongs to one player:
+it goes with the account (`on delete cascade`). Nothing else keeps the names.
