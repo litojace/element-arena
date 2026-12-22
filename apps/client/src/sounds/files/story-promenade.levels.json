@@ -1,0 +1,110 @@
+{
+  "story-breath-out": {
+    "phone": -17.5,
+    "full": -16.6,
+    "recipePhone": -43.7,
+    "recipeFull": -45
+  },
+  "story-crowd-gasp": {
+    "phone": -17.9,
+    "full": -18.2,
+    "recipePhone": -38.3,
+    "recipeFull": -41.9
+  },
+  "story-flap": {
+    "phone": -15.7,
+    "full": -15.3,
+    "recipePhone": -41.7,
+    "recipeFull": -43.4
+  },
+  "story-flutter": {
+    "phone": -16.6,
+    "full": -17.2,
+    "recipePhone": -46.2,
+    "recipeFull": -47.8
+  },
+  "story-frog": {
+    "phone": -14.1,
+    "full": -15.6,
+    "recipePhone": -45.4,
+    "recipeFull": -46.8
+  },
+  "story-glass-chime": {
+    "phone": -19.6,
+    "full": -21.5,
+    "recipePhone": -42.4,
+    "recipeFull": -43.2
+  },
+  "story-glass-rise": {
+    "phone": -15.5,
+    "full": -16.9,
+    "recipePhone": -38,
+    "recipeFull": -39.2
+  },
+  "story-glass-tink": {
+    "phone": -15.2,
+    "full": -16.4,
+    "recipePhone": -43.9,
+    "recipeFull": -45.2
+  },
+  "story-polish": {
+    "phone": -17.4,
+    "full": -18.3,
+    "recipePhone": -44.8,
+    "recipeFull": -45.4
+  },
+  "story-scuffle": {
+    "phone": -22.6,
+    "full": -20.7,
+    "recipePhone": -49.3,
+    "recipeFull": -50.5
+  },
+  "story-shell-hum": {
+    "phone": -11.8,
+    "full": -13.1,
+    "recipePhone": -42.1,
+    "recipeFull": -45.8
+  },
+  "story-shell-scrape": {
+    "phone": -16.3,
+    "full": -16.5,
+    "recipePhone": -44.6,
+    "recipeFull": -45.9
+  },
+  "story-shimmer": {
+    "phone": -16.6,
+    "full": -17.1,
+    "recipePhone": -47.4,
+    "recipeFull": -49.6
+  },
+  "story-shutters": {
+    "phone": -22.9,
+    "full": -24.1,
+    "recipePhone": -41.6,
+    "recipeFull": -43
+  },
+  "story-sigh": {
+    "phone": -14,
+    "full": -16,
+    "recipePhone": -47,
+    "recipeFull": -50.8
+  },
+  "story-sizzle": {
+    "phone": -18.2,
+    "full": -18.8,
+    "recipePhone": -44.2,
+    "recipeFull": -46
+  },
+  "story-squeak": {
+    "phone": -16.5,
+    "full": -17.4,
+    "recipePhone": -44.6,
+    "recipeFull": -45.3
+  },
+  "story-steps-away": {
+    "phone": -19.7,
+    "full": -20.7,
+    "recipePhone": -46.8,
+    "recipeFull": -48.5
+  }
+}
