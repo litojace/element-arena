@@ -58,11 +58,11 @@ export const OCTAVE = {
   ribbon: { full: 2, within: 0.5, stray: 0.4 },
 } as const;
 
-/** Your party, by the wall: clear of the Keepers and of every note's floor. */
+/** Your party, by the wall: clear of the Keepers, of what they say over their heads, and of every note's floor. */
 export const OCTAVE_PARTY = [
   { champion: "lumoth", ...OCTAVE.light.lumoth },
-  { champion: "cindrake", x: 668, y: 140 },
-  { champion: "auralynx", x: 932, y: 140 },
+  { champion: "cindrake", x: 505, y: 125 },
+  { champion: "auralynx", x: 1095, y: 125 },
 ] as const;
 
 /**
