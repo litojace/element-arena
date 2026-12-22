@@ -1,0 +1,60 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  askFriendsAgain,
+  friendLevel,
+  loadFriendsMet,
+} from "../../apps/client/src/story/friends-met";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import {
+  buildStoryState,
+  NO_STORY_PROGRESS,
+  progressWith,
+} from "../../packages/shared/src/story/progress";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+
+/** The server's answer for an account that has won these stages. */
+const answer = (...won: string[]) =>
+  buildStoryState(
+    won.reduce(
+      (progress, stageId) =>
+        progressWith(progress, { stageId, stars: 1, champion: "voltkit" }),
+      NO_STORY_PROGRESS,
+    ),
+    STORY_CHAPTERS.map((c) => ({
+      chapter: c.id,
+      released: true,
+    })),
+    STORY_CONTENT,
+    STORY_CHAPTERS,
+  );
+const wombolderFirst = STORY_CHAPTERS[0].friends.find(
+  (f) => f.champion === "wombolder",
+)!.stage;
+
+describe("Friends met in the story, for the Lobby", () => {
+  beforeEach(() => {
+    askFriendsAgain();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  it("knows a friend once the server says so, for that account only", async () => {
+    expect(friendLevel("a", "wombolder")).toBe(0);
+    await loadFriendsMet("a", async () => answer(wombolderFirst));
+    expect(friendLevel("a", "wombolder")).toBe(1);
+    expect(friendLevel("a", "voltkit")).toBe(0);
+    expect(friendLevel("b", "wombolder")).toBe(0);
+    expect(friendLevel(undefined, "wombolder")).toBe(0);
+  });
+
+  it("asks once a Lobby visit, and keeps what it knew when an answer fails", async () => {
+    const api = vi.fn(async () => answer(wombolderFirst) as unknown);
+    await loadFriendsMet("a", api);
+    await loadFriendsMet("a", api);
+    expect(api).toHaveBeenCalledTimes(1);
+    askFriendsAgain();
+    api.mockRejectedValueOnce(new Error("offline"));
+    await loadFriendsMet("a", api);
+    expect(api).toHaveBeenCalledTimes(2);
+    expect(friendLevel("a", "wombolder")).toBe(1);
+  });
+});

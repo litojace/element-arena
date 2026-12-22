@@ -449,14 +449,94 @@ export const CHAMPION_QUIPS: Record<CharacterId, readonly Quip[]> = {
   ],
 };
 
+/** Said, with its own lines, by a champion whose first heart you have. */
+export const FRIEND_QUIPS: Record<CharacterId, readonly Quip[]> = {
+  voltkit: [
+    q("wave", "quips.voltkit.friendOne"),
+    q("victory", "quips.voltkit.friendTwo"),
+  ],
+  cindrake: [
+    q("wave", "quips.cindrake.friendOne"),
+    q("victory", "quips.cindrake.friendTwo"),
+  ],
+  tidefin: [
+    q("wave", "quips.tidefin.friendOne"),
+    q("victory", "quips.tidefin.friendTwo"),
+  ],
+  auralynx: [
+    q("wave", "quips.auralynx.friendOne"),
+    q("victory", "quips.auralynx.friendTwo"),
+  ],
+  lumoth: [
+    q("wave", "quips.lumoth.friendOne"),
+    q("victory", "quips.lumoth.friendTwo"),
+  ],
+  mystowl: [
+    q("wave", "quips.mystowl.friendOne"),
+    q("victory", "quips.mystowl.friendTwo"),
+  ],
+  terradon: [
+    q("wave", "quips.terradon.friendOne"),
+    q("victory", "quips.terradon.friendTwo"),
+  ],
+  duskveil: [
+    q("wave", "quips.duskveil.friendOne"),
+    q("victory", "quips.duskveil.friendTwo"),
+  ],
+  coilemur: [
+    q("wave", "quips.coilemur.friendOne"),
+    q("victory", "quips.coilemur.friendTwo"),
+  ],
+  pyranda: [
+    q("wave", "quips.pyranda.friendOne"),
+    q("victory", "quips.pyranda.friendTwo"),
+  ],
+  glacelle: [
+    q("wave", "quips.glacelle.friendOne"),
+    q("victory", "quips.glacelle.friendTwo"),
+  ],
+  halcyra: [
+    q("wave", "quips.halcyra.friendOne"),
+    q("victory", "quips.halcyra.friendTwo"),
+  ],
+  sunbara: [
+    q("wave", "quips.sunbara.friendOne"),
+    q("victory", "quips.sunbara.friendTwo"),
+  ],
+  astrabun: [
+    q("wave", "quips.astrabun.friendOne"),
+    q("victory", "quips.astrabun.friendTwo"),
+  ],
+  wombolder: [
+    q("wave", "quips.wombolder.friendOne"),
+    q("victory", "quips.wombolder.friendTwo"),
+  ],
+  shadopus: [
+    q("wave", "quips.shadopus.friendOne"),
+    q("victory", "quips.shadopus.friendTwo"),
+  ],
+  pangrove: [
+    q("wave", "quips.pangrove.friendOne"),
+    q("victory", "quips.pangrove.friendTwo"),
+  ],
+  mossloth: [
+    q("wave", "quips.mossloth.friendOne"),
+    q("victory", "quips.mossloth.friendTwo"),
+  ],
+};
+
 /** A line for this champion, never `last` again (index into its pool). */
 export function pickQuip(
   champion: CharacterId,
   last: string | undefined,
   poked: boolean,
   random: () => number = Math.random,
+  friend = false,
 ): Quip {
-  const own = CHAMPION_QUIPS[champion] ?? [];
+  const own = [
+    ...(CHAMPION_QUIPS[champion] ?? []),
+    ...(friend ? (FRIEND_QUIPS[champion] ?? []) : []),
+  ];
   // Poked again and again: those answers. Otherwise its own voice more
   // often than the shared pool (two in three).
   const pool = poked

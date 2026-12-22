@@ -4,6 +4,7 @@ import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   CHAMPION_QUIPS,
   COMMON_QUIPS,
+  FRIEND_QUIPS,
   POKED_QUIPS,
   QUIP_MAX_LENGTH,
   QUIP_MOVE_MS,
@@ -16,6 +17,7 @@ const all = [
   ...COMMON_QUIPS,
   ...POKED_QUIPS,
   ...Object.values(CHAMPION_QUIPS).flat(),
+  ...Object.values(FRIEND_QUIPS).flat(),
 ];
 
 describe("Lobby fighter lines", () => {
@@ -81,6 +83,25 @@ describe("Lobby fighter lines", () => {
       // a row" compares the words said.
       const texts = all.map((q) => lines[q.key]);
       expect(new Set(texts).size, id).toBe(texts.length);
+    }
+  });
+  it("a friend says its two own lines more, and only a friend", () => {
+    for (const id of FIGHTER_IDS) {
+      const lines = FRIEND_QUIPS[id].map((quip) => quip.text);
+      expect(lines).toHaveLength(2);
+      const heard = (friend: boolean) => {
+        const said = new Set<string>();
+        for (let i = 0; i < 200; i++) {
+          // Its own voice, then each line of the pool in turn.
+          const draws = [0, (i + 0.5) / 200];
+          said.add(
+            pickQuip(id, undefined, false, () => draws.shift()!, friend).text,
+          );
+        }
+        return lines.filter((line) => said.has(line));
+      };
+      expect(heard(true), id).toEqual(lines);
+      expect(heard(false), id).toEqual([]);
     }
   });
   it("never says the same line twice in a row", () => {
