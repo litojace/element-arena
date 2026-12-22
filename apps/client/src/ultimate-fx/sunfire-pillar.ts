@@ -39,9 +39,12 @@ const RAYS = 12;
  * shares of the radius: whoever it burns is seen in front of it. */
 const WIDE = 0.42,
   BACK = 0.34;
-/** The drake's climb after it lands, and the pillar's going (seconds). */
+/**
+ * The drake's climb after it lands, and the pillar's going (seconds): it
+ * stands until its last burn, 0.27 s before it is over.
+ */
 const CLIMB = 0.95,
-  LEAVE = 0.42;
+  LEAVE = 0.26;
 /**
  * Seconds the lava takes to go dark once it no longer burns, and to be gone:
  * floor that is over must not look as if it still hits.

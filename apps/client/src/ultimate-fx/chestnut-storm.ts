@@ -401,9 +401,9 @@ function nut(
 
 /**
  * Seconds from one burr to the next, and that each is seen going up. The
- * cast's sound thumps at 0.26, 0.40 and 0.54 s: the last three leaving.
+ * cast's sound pops once for each, as far apart (storm-volley, pyranda.py).
  */
-const LAUNCH = 0.135,
+const LAUNCH = 0.055,
   UP = 0.31;
 
 /** One burr on its way up, `up` 0 → 1, on a streak of fire. */
