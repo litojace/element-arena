@@ -425,6 +425,29 @@
   }
 }
 
+/* A nightmare seeping out of a sleeper and drawn back in, over and over. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-seep {
+  transform-origin: 50% 100%;
+  animation: sc-prop-seep 4.6s ease-in-out var(--at) infinite both;
+}
+@keyframes sc-prop-seep {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(26%) scale(0.5);
+  }
+  30%,
+  62% {
+    opacity: 1;
+  }
+  46% {
+    transform: translateY(-10%) scale(1.04) rotate(5deg);
+  }
+}
+
 /* Sparks going out: a slow fade, drifting up a little. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-prop.is-fade {
   opacity: 0;

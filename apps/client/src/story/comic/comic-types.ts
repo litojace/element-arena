@@ -150,6 +150,8 @@ export interface ComicSound {
   size: "loud" | "soft";
   /** When it lands, ms from the panel's start. */
   at?: number;
+  /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
+  tinted?: boolean;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
@@ -201,6 +203,7 @@ export interface PictureProp extends PropPlace {
       | "whirl"
       | "sink"
       | "pop"
+      | "seep"
       | "fade";
     at: number;
   };

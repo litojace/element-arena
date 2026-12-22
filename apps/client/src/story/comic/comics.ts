@@ -11,6 +11,7 @@ import { CHAPTER_1_GO_AWAY } from "./chapters/chapter-1-go-away";
 import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
 import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
+import { CHAPTER_4_NEST } from "./chapters/chapter-4-nest";
 import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
 import { CHAPTER_4_BRIDGE } from "./chapters/chapter-4-bridge";
 import { CHAPTER_4_DOME } from "./chapters/chapter-4-dome";
@@ -35,6 +36,7 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_4_EDGE,
   CHAPTER_4_DOME,
   CHAPTER_4_BRIDGE,
+  CHAPTER_4_NEST,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

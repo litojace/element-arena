@@ -5,7 +5,7 @@
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import { SNOOZAKU_FEET, type SnoozakuPose } from "../../../boss-snoozaku";
-import { paintSnoozaku, prewarmAtlas } from "../../../boss-snoozaku-rig";
+import { paintSnoozaku, prewarmCloseAtlas } from "../../../boss-snoozaku-rig";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
@@ -21,8 +21,12 @@ const BLINK = { every: 4.3, seconds: 0.16 } as const;
 
 type Pose = Partial<SnoozakuPose>;
 
+/** No dream wisps before its face: a comic draws what leaves it. */
+const CALM: Pose = { wisps: 0 };
+/** How far down its body rests on its paws, asleep (rig px). */
+const REST = 13;
 /** Awake for good: it doesn't doze off by itself, as it does in the raid. */
-const AWAKE: Pose = { zz: 0 };
+const AWAKE: Pose = { ...CALM, zz: 0 };
 const FACES: Record<Mood, Pose> = {
   normal: { ...AWAKE, expr: "idle", mouth: "smile" },
   happy: { ...AWAKE, expr: "closed", mouth: "smile" },
@@ -59,7 +63,7 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
 /** Paint its atlas with the scene, then make rigs of it. */
 export async function prepareSnoozaku(): Promise<RigMaker> {
   return (scene, depth): ComicRig => {
-    prewarmAtlas(scene);
+    prewarmCloseAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     let nap: number | undefined;
@@ -94,6 +98,7 @@ export async function prepareSnoozaku(): Promise<RigMaker> {
           y: -SNOOZAKU_FEET,
           angle: ANGLE[order.facing],
           gilded: false,
+          close: true,
           time,
           phase: 1,
           reduced: false,
@@ -109,7 +114,7 @@ export async function prepareSnoozaku(): Promise<RigMaker> {
           deadAge: 0,
           pose:
             nap > 0
-              ? undefined
+              ? { ...CALM, bob: -REST * nap }
               : {
                   ...FACES[mood ?? "normal"],
                   ...(blinking ? { expr: "closed" } : {}),

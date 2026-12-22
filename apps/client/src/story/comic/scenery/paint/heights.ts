@@ -27,7 +27,9 @@ import {
 } from "./heights-edge";
 import { DAWN, DUSK, NIGHT } from "./heights-light";
 import { MORTAR_BOX, mortar } from "./heights-mortar";
+import { BOWL_BOX, mochiBowl } from "./heights-mochi";
 import { nest } from "./heights-nest";
+import { WISP_BOX, nightmareWisp } from "./heights-nightmare";
 import { observatoryRoom, slitSky } from "./heights-observatory";
 import { POND_BOX, dreamtPond, pasture } from "./heights-pasture";
 import { roofTops } from "./heights-roof";
@@ -125,6 +127,13 @@ export const HEIGHTS_SET = {
     },
     "heights-nest": big((c) => nest(c, NIGHT, 0.24)),
     "heights-nest-dawn": big((c) => nest(c, DAWN)),
+    // (All soft: half its size shows the same.)
+    "heights-nightmare": { ...WISP_BOX, scale: 0.8, paint: nightmareWisp },
+    "heights-mochi-bowl": {
+      ...BOWL_BOX,
+      scale: 2,
+      paint: (c) => mochiBowl(c, NIGHT),
+    },
     "heights-hand-bell": {
       ...BELL_BOX,
       scale: 2,
