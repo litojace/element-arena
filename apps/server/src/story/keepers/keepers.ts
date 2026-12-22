@@ -7,7 +7,9 @@
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster.js";
 import { CRAGMUFF } from "./cragmuff.js";
 import type { StoryKeeper } from "./keeper.js";
+import { STORM_TWINS_KEEPER } from "./storm-twins.js";
 
 export const STORY_KEEPERS: Partial<Record<RaidBossId, StoryKeeper>> = {
   grumblecrag: CRAGMUFF,
+  "storm-twins": STORM_TWINS_KEEPER,
 };

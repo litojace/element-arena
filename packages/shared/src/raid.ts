@@ -31,6 +31,7 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { OneBeatState } from "./story/one-beat.js";
 export * from "./raid-roster.js";
 export const RAID = {
   name: "Cragmuff",
@@ -2619,6 +2620,8 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 7's phase, "One Beat": the ribbon's beat and its swing. */
+  beat?: OneBeatState;
 }
 export interface RaidState {
   /**

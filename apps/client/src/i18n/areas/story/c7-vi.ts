@@ -79,5 +79,16 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.allOfUs": "Lẹ lên. …Mà đi đủ mặt nha.",
   "story.ch7.answer.allStarted": "Trở về nơi mọi chuyện bắt đầu.",
   "story.ch7.answer.next": "Chương cuối · Nốt Thứ Tám · Sắp ra mắt",
+  "story.line.c7Together": "Đánh hai đứa cùng một lúc nha!",
+  "story.line.c7YoursIsFizz":
+    "Coilemur: Crackle để mình. Fizz của bạn. Sáng rực là đánh.",
+  "story.line.c7Count": "Voltkit: Ba, hai, một, xẹt!",
+  "story.line.c7TooSoon": "Voltkit: Nhanh quá! Mà tới MÌNH còn thấy nhanh đó.",
+  "story.line.c7Missed": "Coilemur: …Nhịp sau nha. Cùng mình.",
+  "story.line.c7Again": "Voltkit: Xẹt! Lại nào!",
+  "story.line.c7RingTogether": "Hai Song Sinh ngân cùng lúc.",
+  "story.line.c7GroupHug": "Coilemur: Nam Châm Điện! Mọi người, ôm tập thể!",
+  "story.line.c7Mine": "Voltkit: Xẹt! Của mình!",
+  "story.keeper.outOfSync": "{title} · LỆCH NHỊP",
 };
 export default lines;

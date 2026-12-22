@@ -77,5 +77,16 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.allOfUs": "急いで。…みんなでね。",
   "story.ch7.answer.allStarted": "すべてが始まった場所へ。",
   "story.ch7.answer.next": "最終章 · 八番目の音 · 近日公開",
+  "story.line.c7Together": "二人を同時に打とう。ぴったり同じ瞬間に。",
+  "story.line.c7YoursIsFizz":
+    "Coilemur：Crackleはこっち。Fizzは任せた。いちばん光ったらね。",
+  "story.line.c7Count": "Voltkit：3、2、1、ビリッ！",
+  "story.line.c7TooSoon": "Voltkit：早すぎ！このVoltkitが言うんだよ？",
+  "story.line.c7Missed": "Coilemur：…次だよ。いっしょに。",
+  "story.line.c7Again": "Voltkit：ビリッ！もう一回！",
+  "story.line.c7RingTogether": "双子の音がひとつになった。",
+  "story.line.c7GroupHug": "Coilemur：電磁石！みんな、まとめてハグ！",
+  "story.line.c7Mine": "Voltkit：ビリッ！いただき！",
+  "story.keeper.outOfSync": "{title} · リズムばらばら",
 };
 export default lines;

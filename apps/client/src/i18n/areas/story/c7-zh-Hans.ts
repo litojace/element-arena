@@ -69,5 +69,15 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.allOfUs": "快点。……大家一起。",
   "story.ch7.answer.allStarted": "回到一切开始的地方。",
   "story.ch7.answer.next": "终章 · 第八个音 · 敬请期待",
+  "story.line.c7Together": "同时打它们俩。就在同一刻。",
+  "story.line.c7YoursIsFizz": "Coilemur：Crackle归我，Fizz归你。最亮的时候打。",
+  "story.line.c7Count": "Voltkit：三、二、一，滋！",
+  "story.line.c7TooSoon": "Voltkit：太快啦！连我都说快。",
+  "story.line.c7Missed": "Coilemur：……下一拍。跟我一起。",
+  "story.line.c7Again": "Voltkit：滋！再来！",
+  "story.line.c7RingTogether": "双子一起响了。",
+  "story.line.c7GroupHug": "Coilemur：电磁铁！大家一起抱抱！",
+  "story.line.c7Mine": "Voltkit：滋！这个归我！",
+  "story.keeper.outOfSync": "{title} · 不合拍",
 };
 export default lines;

@@ -78,5 +78,16 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.allOfUs": "Rápido. …Todos.",
   "story.ch7.answer.allStarted": "De vuelta a donde empezó todo.",
   "story.ch7.answer.next": "Final · La Octava Nota · Muy pronto",
+  "story.line.c7Together": "Golpéalos juntos. En el mismo instante.",
+  "story.line.c7YoursIsFizz":
+    "Coilemur: Crackle es para mí. Fizz, para ti. Cuando brille.",
+  "story.line.c7Count": "Voltkit: ¡Tres, dos, uno, zap!",
+  "story.line.c7TooSoon": "Voltkit: ¡Muy rápido! Y mira que lo digo YO.",
+  "story.line.c7Missed": "Coilemur: …La próxima. Conmigo.",
+  "story.line.c7Again": "Voltkit: ¡Zzt! ¡Otra vez!",
+  "story.line.c7RingTogether": "Los Gemelos suenan juntos.",
+  "story.line.c7GroupHug": "Coilemur: ¡Electroimán! ¡Todos, abrazo grupal!",
+  "story.line.c7Mine": "Voltkit: ¡Zzt! ¡Es mío!",
+  "story.keeper.outOfSync": "{title} · A DESTIEMPO",
 };
 export default lines;

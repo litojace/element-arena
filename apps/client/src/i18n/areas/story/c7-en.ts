@@ -95,4 +95,16 @@ export const storyC7 = {
   "story.ch7.answer.allStarted": "Back where it all started.",
   // The card for what comes next: the finale, by its name on the world map.
   "story.ch7.answer.next": "Finale · The Eighth Note · Coming soon",
+  // Its Keepers' phase, "One Beat": the lines (story/lines/c7.ts) and the bar.
+  "story.line.c7Together": "Strike them together. Same moment.",
+  "story.line.c7YoursIsFizz":
+    "Coilemur: Crackle's mine. Fizz is yours. On the glow.",
+  "story.line.c7Count": "Voltkit: Three, two, one, zap!",
+  "story.line.c7TooSoon": "Voltkit: Too fast! And that's ME saying it.",
+  "story.line.c7Missed": "Coilemur: …Next one. With me.",
+  "story.line.c7Again": "Voltkit: Zzt! Again!",
+  "story.line.c7RingTogether": "The Twins ring together.",
+  "story.line.c7GroupHug": "Coilemur: Electromagnet! Everybody, group hug!",
+  "story.line.c7Mine": "Voltkit: Zzt! Mine!",
+  "story.keeper.outOfSync": "{title} · OUT OF SYNC",
 };

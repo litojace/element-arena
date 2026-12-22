@@ -76,5 +76,16 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.allOfUs": "빨리요. …다 같이요.",
   "story.ch7.answer.allStarted": "모든 게 시작된 곳으로.",
   "story.ch7.answer.next": "최종장 · 여덟 번째 음 · 곧 공개",
+  "story.line.c7Together": "둘을 함께 쳐요. 똑같은 순간에.",
+  "story.line.c7YoursIsFizz":
+    "Coilemur: Crackle은 제가, Fizz는 당신이. 제일 빛날 때요.",
+  "story.line.c7Count": "Voltkit: 셋, 둘, 하나, 찌릿!",
+  "story.line.c7TooSoon": "Voltkit: 너무 빨라요! 제가 이런 말을 다 하네요.",
+  "story.line.c7Missed": "Coilemur: …다음 박자예요. 저랑 같이.",
+  "story.line.c7Again": "Voltkit: 찌릿! 다시!",
+  "story.line.c7RingTogether": "쌍둥이가 함께 울려요.",
+  "story.line.c7GroupHug": "Coilemur: 전자석! 다들 단체 포옹이에요!",
+  "story.line.c7Mine": "Voltkit: 찌릿! 제 거예요!",
+  "story.keeper.outOfSync": "{title} · 엇박자",
 };
 export default lines;
