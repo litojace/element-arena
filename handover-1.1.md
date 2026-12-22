@@ -11,7 +11,10 @@ Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này 
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
 3. Mở build vừa chạy, mã commit phải bắt đầu bằng `cc2e1676`. Khác thì dừng, báo LEAD.
 4. Chờ **Archive** xanh (Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
-5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPhone và iPad.
+5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPhone. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
+   - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên iPad luôn.
+   - Chỉ có một iPhone và một iPad: khoan cài 1.1 lên iPad. Xong kiểm tra bản 1.0 ở bước 18 thì cài và làm phần iPad, trước khi gửi.
+   - Đừng trông vào việc cài 1.1 rồi quay lại 1.0: chưa tìm thấy trang Apple nào ghi rõ cách làm khi bản thử còn hạn.
 6. Thử phần "Thử trước" ở dưới. Có gì sai thì dừng, báo LEAD.
 
 ## B. Điền trang phiên bản 1.1
@@ -42,7 +45,10 @@ Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này 
 17. **Trước khi bật gói:** #1572 phải đã vào main và server đã deploy xong (LEAD xác nhận). Chưa thì đừng bật: người chơi bản 1.0 sẽ thấy nút chết "Price unavailable".
 
     Rồi mới vào Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu, chờ deploy xong. Người chơi bản 1.0 không thấy thẻ nào.
-18. Thử phần "Thử Founder" ở dưới.
+18. Thử, theo thứ tự:
+    - **Đầu tiên, trên máy còn bản 1.0 của App Store:** đăng nhập một tài khoản đã lưu, CHƯA có gói Founder → Shop → Today. Phải KHÔNG có thẻ Founder, không có nút chết "Price unavailable". Nếu có: đặt lại `FOUNDER_PACK_ENABLED` = `off` ngay, báo LEAD.
+    - Rồi thử phần "Thử Founder" ở dưới, trên máy có bản 1.1.
+    - Nếu iPad còn chờ: cài 1.1 lên iPad và làm phần iPad của "Thử trước". Sai gì thì tắt gói, báo LEAD, đừng gửi.
 19. Không có giá, hoặc mua thử hỏng: KHÔNG gửi, đặt lại `FOUNDER_PACK_ENABLED` = `off`, báo LEAD.
 20. Đạt hết: vào lại bản nháp → **Submit for Review**. Trạng thái chuyển sang **Waiting for Review**. Giữ gói bật suốt lúc Apple duyệt.
 
@@ -55,7 +61,7 @@ iPhone
 - PLAY → **Vs AI**, đánh 1 trận: trúng đòn thì tướng trượt lùi mượt, không giật nhảy; camera đẩy nhẹ một cái, không rung lắc; nút bấm y như cũ.
 - Lobby → **PLAZA**: đồng cỏ, cây, quảng trường, bến tàu có tranh mới; chỗ nào dùng được (câu cá, Photo Spot…) có nút xanh dương sáng.
 
-iPad
+iPad (nếu đang giữ iPad ở bản 1.0 thì để tới bước 18)
 - Đánh 1 trận: joystick và nút skill to hơn, giãn ra hơn, ngón cái với tới hết, không nút nào đè nhau.
 - Raid **Prismell**: khi có Turn mirror và Look away, hai nút đứng quanh Dash, Look away bên trái, Turn mirror bên phải, tên nằm phía trên và đọc rõ.
 - Đang giữ joystick thì xoay iPad từ ngang bên này sang ngang bên kia: nút về đúng chỗ, tướng không tự chạy mãi sau khi thả tay.
