@@ -77,6 +77,15 @@ describe("Nobody Leaves on the HUD", () => {
     resetStoryLines();
   });
 
+  // The bar went on reading PANICKING over a king at peace.
+  it("reads SAFE AND SOUND once the king sits on the fifth island", () => {
+    const { a, view } = phase();
+    a.raid.story!.rescue!.king = undefined;
+    expect(view().title).toBe("TIDELOTL · PANICKING");
+    a.raid.story!.rescue!.islandAt = a.time;
+    expect(view().title).toBe("TIDELOTL · SAFE AND SOUND");
+  });
+
   it("reads PANICKING and the phase's line, then whom to pop", () => {
     const { a, seal, view } = phase();
     seal(1200, 300);

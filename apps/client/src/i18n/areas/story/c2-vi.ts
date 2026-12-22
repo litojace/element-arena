@@ -70,6 +70,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.next": "Chương 3 · Đứa Có Bóng · Sắp ra mắt",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · HOẢNG LOẠN",
+  "story.keeper.atPeace": "{title} · YÊN LÒNG RỒI",
   "story.keeper.kingsBubble": "Bong bóng của vua: mỗi đứa ba đòn!",
   "story.line.c2TidefinHoldStill": "Tidefin: Đứng yên!",
   "story.line.c2GlacelleHoldStill": "Glacelle: Đứng yên!",

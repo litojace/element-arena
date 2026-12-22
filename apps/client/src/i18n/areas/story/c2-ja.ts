@@ -72,6 +72,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.next": "第3章 · 影のあるひとり · 近日公開",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 大パニック",
+  "story.keeper.atPeace": "{title} · もう安心",
   "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
   "story.line.c2TidefinHoldStill": "Tidefin：じっとして！",
   "story.line.c2GlacelleHoldStill": "Glacelle：じっとして！",

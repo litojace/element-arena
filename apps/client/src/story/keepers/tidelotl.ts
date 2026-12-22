@@ -4,7 +4,8 @@
  * keepers/nobody-leaves.ts; its numbers, packages/shared/src/story/
  * nobody-leaves.ts):
  *
- * - the boss bar's title reads "· PANICKING";
+ * - the boss bar's title reads "· PANICKING", and "· SAFE AND SOUND" once
+ *   the king sits on the fifth island with you;
  * - once the phase's last line has been read, the callout says who to pop:
  *   a friend still sealed, then the king;
  * - after a lost go, the green answer arrow points there too.
@@ -99,6 +100,10 @@ export function friendsPlate({ raid, time }: Snapshot, id: string) {
 
 export const TIDELOTL_VIEW: KeeperView = {
   holding: "story.keeper.panicking",
+  settled: {
+    title: "story.keeper.atPeace",
+    when: (raid) => raid.story?.rescue?.islandAt !== undefined,
+  },
   cue,
   headroom,
   plate: friendsPlate,

@@ -153,10 +153,12 @@ export const NIGHT: ComicPage[] = [
             mood: "focus",
             has: {
               picture: "shallows-bottle",
-              x: 19,
-              up: -5,
+              // In its belt, under its arm, the paper in it showing.
+              x: 7,
+              up: -3,
               width: 13,
-              tilt: 10,
+              tilt: 48,
+              tucked: true,
             },
             spot: { x: 38, bottom: 13, height: 38 },
           },

@@ -60,6 +60,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.next": "第3章 · 有影子的那个 · 敬请期待",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 慌成一团",
+  "story.keeper.atPeace": "{title} · 安心了",
   "story.keeper.kingsBubble": "国王的泡泡：每人打三下！",
   "story.line.c2TidefinHoldStill": "Tidefin：别动！",
   "story.line.c2GlacelleHoldStill": "Glacelle：别动！",
