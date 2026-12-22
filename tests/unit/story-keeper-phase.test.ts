@@ -8,11 +8,13 @@ import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { raidHudView, resetRaidHud } from "../../apps/client/src/raid-hud";
 import { resetHealthTrails } from "../../apps/client/src/raid-health-trail";
 import {
-  KEEPER_ARROW_AFTER,
   keeperAnswer,
-  keeperCircle,
   sharePipsLit,
 } from "../../apps/client/src/story/keeper-phase";
+import {
+  KEEPER_ARROW_AFTER,
+  keeperCircle,
+} from "../../apps/client/src/story/keepers/cragmuff";
 import { storyLine } from "../../apps/client/src/story/story-lines";
 import { dustFade } from "../../apps/client/src/story/keepers/cragmuff-dust-fx";
 import { setLocale } from "../../apps/client/src/i18n";
@@ -36,7 +38,12 @@ const circle = (over: Partial<RaidWarning> = {}): RaidWarning => ({
   ...over,
 });
 const raid = (story: RaidState["story"], warnings: RaidWarning[]) =>
-  ({ bossId: "boss", story, warnings }) as unknown as RaidState;
+  ({
+    boss: "grumblecrag",
+    bossId: "boss",
+    story,
+    warnings,
+  }) as unknown as RaidState;
 
 describe("the phase's circle", () => {
   it("is the Shared Meteor on the boss, only while it holds", () => {

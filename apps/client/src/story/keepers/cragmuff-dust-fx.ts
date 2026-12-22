@@ -14,7 +14,8 @@
 import type { Snapshot } from "@arena/shared";
 import type { Fx } from "../../fx-engine";
 import { cloud } from "../../grumble-attack-fx";
-import { keeperCircle, keeperHolding } from "../keeper-phase";
+import { keeperHolding } from "../keeper-phase";
+import { keeperCircle } from "./cragmuff";
 
 /** The dust's numbers. */
 export const KEEPER_DUST = {
