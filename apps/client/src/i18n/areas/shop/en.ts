@@ -1239,6 +1239,12 @@ export const shop = {
   "shop.title.twice-mythic": "Twice Mythic",
   "shop.title.founder": "Founder",
   "shop.title.cragmuff-s-bestie": "Cragmuff's Bestie",
+  "shop.title.tidelotl-s-bestie": "Tidelotl's Bestie",
+  "shop.title.inkpurr-s-bestie": "Inkpurr's Bestie",
+  "shop.title.snoozaku-s-bestie": "Snoozaku's Bestie",
+  "shop.title.prismell-s-bestie": "Prismell's Bestie",
+  "shop.title.lumiwick-s-bestie": "Lumiwick's Bestie",
+  "shop.title.the-twins-bestie": "The Twins' Bestie",
   "shop.reward.stonewool-frame": "Stonewool frame",
   "shop.reward.stonewool-frame.text":
     "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",

@@ -1158,6 +1158,12 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "더블 신화",
   "shop.title.founder": "창립 멤버",
   "shop.title.cragmuff-s-bestie": "Cragmuff의 베프",
+  "shop.title.tidelotl-s-bestie": "Tidelotl의 베프",
+  "shop.title.inkpurr-s-bestie": "Inkpurr의 베프",
+  "shop.title.snoozaku-s-bestie": "Snoozaku의 베프",
+  "shop.title.prismell-s-bestie": "Prismell의 베프",
+  "shop.title.lumiwick-s-bestie": "Lumiwick의 베프",
+  "shop.title.the-twins-bestie": "쌍둥이의 베프",
   "shop.reward.stonewool-frame": "돌양털 프레임",
   "shop.reward.stonewool-frame.text":
     "꼭 맞게 쌓은 돌, 복슬복슬한 양털 뭉치, 호박 결정 세 개. 돌양털 골짜기에서 왔어요. 스토리 모드에서만 받을 수 있어요",

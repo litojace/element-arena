@@ -1243,6 +1243,12 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.founder": "Miembro Fundador",
   "shop.title.cragmuff-s-bestie": "BFF de Cragmuff",
+  "shop.title.tidelotl-s-bestie": "BFF de Tidelotl",
+  "shop.title.inkpurr-s-bestie": "BFF de Inkpurr",
+  "shop.title.snoozaku-s-bestie": "BFF de Snoozaku",
+  "shop.title.prismell-s-bestie": "BFF de Prismell",
+  "shop.title.lumiwick-s-bestie": "BFF de Lumiwick",
+  "shop.title.the-twins-bestie": "BFF de los Gemelos",
   "shop.reward.stonewool-frame": "Marco Lanapiedra",
   "shop.reward.stonewool-frame.text":
     "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",

@@ -1179,6 +1179,12 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "ダブルミシック",
   "shop.title.founder": "創設メンバー",
   "shop.title.cragmuff-s-bestie": "Cragmuffの大親友",
+  "shop.title.tidelotl-s-bestie": "Tidelotlの大親友",
+  "shop.title.inkpurr-s-bestie": "Inkpurrの大親友",
+  "shop.title.snoozaku-s-bestie": "Snoozakuの大親友",
+  "shop.title.prismell-s-bestie": "Prismellの大親友",
+  "shop.title.lumiwick-s-bestie": "Lumiwickの大親友",
+  "shop.title.the-twins-bestie": "双子の大親友",
   "shop.reward.stonewool-frame": "ストーンウールフレーム",
   "shop.reward.stonewool-frame.text":
     "ぴったり組んだ石、もこもこの羊毛、そして三つの琥珀の結晶。ストーンウール谷から。ストーリーモードでしかもらえない",

@@ -5,6 +5,8 @@ import {
   STORY_FRAMES,
 } from "../../packages/shared/src/journey";
 import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
+import { KEEPER_TITLES } from "../../packages/shared/src/story/keeper-titles";
+import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
@@ -46,23 +48,25 @@ const raids = (loadout: Record<string, string>) => ({
   loadout,
 });
 
-/** The Lobby with a chapter's frame worn and chapter 1's Keeper's title on. */
+type Chapter = keyof typeof STORY_FRAMES;
+/** The Lobby with a chapter's frame worn and its Keeper's title on. */
 async function asStoryHero(
   page: Page,
   size: Size,
   lang: Locale = "en",
-  frame: string = STORY_FRAMES.c1.id,
+  chapter: Chapter = "c1",
 ) {
   await page.addInitScript(
-    ({ raids, title, lang }) => {
+    ({ raids, title, titleColor, lang }) => {
       const w = window as any;
       w.__raids = raids;
-      w.__accountPatch = { title, titleColor: "#d9a35b" };
+      w.__accountPatch = { title, titleColor };
       localStorage.setItem("ea-locale", lang);
     },
     {
-      raids: raids({ frame }),
-      title: C1_KEEPER_TITLE,
+      raids: raids({ frame: STORY_FRAMES[chapter].id }),
+      title: KEEPER_TITLES[chapter].title,
+      titleColor: RAID_BOSSES[KEEPER_TITLES[chapter].keeper].color,
       lang,
     },
   );
@@ -87,7 +91,8 @@ for (const size of SIZES.filter((s) => s.width === 667 || !s.phone))
   }, info) => {
     test.setTimeout(240_000);
     const drawn = new Set<string>();
-    for (const [chapter, { id }] of Object.entries(STORY_FRAMES)) {
+    for (const chapter of Object.keys(STORY_FRAMES) as Chapter[]) {
+      const { id } = STORY_FRAMES[chapter];
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
         isMobile: size.phone,
@@ -95,7 +100,7 @@ for (const size of SIZES.filter((s) => s.width === 667 || !s.phone))
       });
       try {
         const page = await context.newPage();
-        const errors = await asStoryHero(page, size, "en", id);
+        const errors = await asStoryHero(page, size, "en", chapter);
         await expect(
           page.locator(`#account-profile [data-portrait-frame="${id}"]`),
         ).toBeVisible();
