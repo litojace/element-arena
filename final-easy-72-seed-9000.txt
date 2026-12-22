@@ -1,0 +1,8 @@
+c1-t1 encore (duel) as easy · wins 0/72 (0%) · win time - s · stars 0% / 0% / 0% · hardest hit 22% (landslide from Wombolder on voltkit)
+c1-t2 encore (ffa) as easy · wins 0/72 (0%) · win time - s · stars 0% / 0% / 0% · hardest hit 19% (burrow-rush from Wombolder Echo on voltkit)
+c1-t3 encore (waves) as easy · wins 1/72 (1%) · win time 70 s · stars 1% / 0% / 1% · hardest hit 11% (landslide from Echo Wombolder on mossloth)
+c1-t4 encore (teams) as easy · wins 6/72 (8%) · win time 45 s · stars 8% / 4% / 8% · foes after an ally 5% of the time (ally:player 0.05), damage ally:player 0.38 · hardest hit 25% (landslide from Wombolder Echo on cindrake)
+c1-t5 encore (teams) as easy · wins 2/72 (3%) · win time 32 s · stars 3% / 3% / 0% · foes after an ally 2% of the time (ally:player 0.02), damage ally:player 0.32 · hardest hit 28% (landslide from Wombolder Echo on pangrove)
+c1-t7 encore (ffa) as easy · wins 24/72 (33%) · win time 102 s · stars 33% / 0% / 10% · hardest hit 25% (landslide from Wombolder Echo on halcyra)
+c1-t8 encore (keeper) as easy · wins 37/72 (51%) · win time 150 s · stars 51% / 4% / 4% · hardest hit 86% (tremor from Cragmuff on voltkit)
+c1-s2 encore (elite) as easy · wins 0/72 (0%) · win time - s · stars 0% / 0% / 0% · hardest hit 12% (landslide from Echo Captain Wombolder on tidefin)

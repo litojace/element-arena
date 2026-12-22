@@ -1,0 +1,8 @@
+c1-t1 encore (duel) as human · wins 46/72 (64%) · win time 33 s · stars 64% / 17% / 58% · hardest hit 23% (landslide from Wombolder on shadopus)
+c1-t2 encore (ffa) as human · wins 41/72 (57%) · win time 35 s · stars 57% / 25% / 3% · hardest hit 19% (burrow-rush from Wombolder Echo on voltkit)
+c1-t3 encore (waves) as human · wins 45/72 (63%) · win time 50 s · stars 63% / 42% / 47% · hardest hit 9% (burrow-rush from Echo Wombolder on halcyra)
+c1-t4 encore (teams) as human · wins 42/72 (58%) · win time 33 s · stars 58% / 33% / 31% · foes after an ally 5% of the time (ally:player 0.05), damage ally:player 0.51 · hardest hit 24% (landslide from Wombolder Echo on shadopus)
+c1-t5 encore (teams) as human · wins 43/72 (60%) · win time 29 s · stars 60% / 57% / 3% · foes after an ally 3% of the time (ally:player 0.03), damage ally:player 0.35 · hardest hit 25% (landslide from Wombolder Echo on astrabun)
+c1-t7 encore (ffa) as human · wins 49/72 (68%) · win time 80 s · stars 68% / 0% / 39% · hardest hit 25% (landslide from Wombolder Echo on halcyra)
+c1-t8 encore (keeper) as human · wins 41/72 (57%) · win time 136 s · stars 57% / 4% / 11% · hardest hit 85% (tremor from Cragmuff on tidefin)
+c1-s2 encore (elite) as human · wins 49/72 (68%) · win time 37 s · stars 68% / 22% / 0% · hardest hit 12% (landslide from Echo Captain Wombolder on tidefin)
