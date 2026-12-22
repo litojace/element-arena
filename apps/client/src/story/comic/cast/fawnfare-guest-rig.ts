@@ -22,6 +22,8 @@ const MOVES: Partial<Record<AnimationState, FawnMove>> = {
   sit: "sit",
   basic: "headbutt",
   hurt: "hush",
+  // One hoof off its mouth, to see.
+  wave: "peek",
 };
 const FACES: Record<Mood, Expression> = {
   normal: "calm",
@@ -51,7 +53,11 @@ export async function prepareFawnfare(): Promise<RigMaker> {
         const doing = move.at(now, held);
         // A headbutt it holds is one that landed: it stays leaning in.
         const landed = held === "basic" && !doing.k;
-        const own = landed ? "bump" : (MOVES[doing.move] ?? "stand");
+        // A blink shuts its eyes over whatever it holds.
+        const eyesShut = doing.move === "blink";
+        const own = landed
+          ? "bump"
+          : (MOVES[eyesShut ? held : doing.move] ?? "stand");
         const time = now / 1000;
         const from = moves.at(own, now);
         for (const g of [layer, behind])
@@ -66,6 +72,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           from: from && { ...from, t: time },
           t: own === "headbutt" ? doing.k * HEADBUTT_SECONDS : time,
           time,
+          eyesShut,
           facing: order.facing,
           noShadow: true,
           ...(mood && { expression: FACES[mood] }),

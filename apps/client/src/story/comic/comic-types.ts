@@ -194,6 +194,17 @@ export interface ComicActor {
    * seen. The still is cut there too.
    */
   into?: { bottom: number; at?: number };
+  /**
+   * Somebody of a layer, `from` times its size (about a point of the layer's
+   * picture, percent) until `at`, then down to its own over `ms`: how tall a
+   * crowd looks to someone small and scared. Still: at its size.
+   */
+  looms?: {
+    from: number;
+    about: { x: number; y: number };
+    at: number;
+    ms: number;
+  };
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };

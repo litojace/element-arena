@@ -5,18 +5,20 @@
  * (ComicPanel.lamp), and the shadows that light throws. One picture, three
  * shots:
  *
- * - `root-cavern`: its middle, the light, the cast round it;
+ * - `root-cavern`: its middle, the light, the cast round it
+ *   (`root-cavern-lamps`: by the lamps they hold, none on the floor);
  * - `root-west`: the tunnel's mouth and the Long Root coming down;
  * - `root-east`: the Nest and the Old Garden.
  *
  * And the tunnel that leads there (scenery/paint/roots-tunnel.ts), by the
  * light the hunt carries: `root-tunnel`, the two old Echoes on their moss.
  * And its end (scenery/paint/roots-ridge.ts): `root-ridge`, the top of the
- * Long Root from the dark below it, the hunt's lamps behind them.
+ * Long Root from the dark below it, the hunt's lamps behind them. And
+ * `root-hollow` (roots-hollow.ts), where Fawnfare hides, seen close.
  */
 import type { Backdrop } from "./backdrop";
 
-const hall = (across: number): Backdrop => ({
+const hall = (across: number, carried?: true): Backdrop => ({
   layers: {
     mid: [
       { picture: "roots-hall", across },
@@ -24,11 +26,12 @@ const hall = (across: number): Backdrop => ({
     ],
   },
   ground: "painted",
-  lamp: { x: 50, bottom: 29 },
+  lamp: { x: 50, bottom: 29, ...(carried && { carried }) },
 });
 
 export const ROOTS_BACKDROPS = {
   "root-cavern": hall(50),
+  "root-cavern-lamps": hall(50, true),
   "root-west": hall(22),
   "root-east": hall(78),
   "root-tunnel": {
@@ -45,6 +48,14 @@ export const ROOTS_BACKDROPS = {
   "root-ridge": {
     layers: { mid: [{ picture: "roots-ridge", across: 42 }] },
     ground: "painted",
-    light: "moon",
+    lamp: { x: 42, bottom: 46, carried: true },
+  },
+  "root-hollow": {
+    layers: {
+      mid: [{ picture: "roots-hollow" }],
+      near: [{ picture: "roots-hollow-near" }],
+    },
+    ground: "painted",
+    lamp: { x: 50, bottom: 42, carried: true },
   },
 } satisfies Record<string, Backdrop>;

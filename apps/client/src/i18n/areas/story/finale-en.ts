@@ -61,9 +61,20 @@ export const storyFinale = {
   "story.finale.firstTussle": "That was a first tussle. You can always tell.",
   "story.finale.comeOut": "WRONG NOTE! COME OUT! WE'RE NOT SCARED!",
   "story.finale.comeOutEcho": "…SCARED! …ared! …red!",
+  "story.finale.aBaby": "…It's a baby.",
+  "story.finale.broughtEverybody": "…I brought everybody.",
+  "story.finale.scaredOfMe": "…It's scared of me. I don't like it.",
+  "story.finale.thatsIt":
+    "That's it. That's the wrong note. That's all it ever was.",
+  "story.finale.lumiwickTold":
+    "Lumiwick told me: don't let them snuff it. I didn't know what it meant.",
+  "story.finale.nobodysSnuffing": "…Nobody's snuffing anything.",
   "story.finale.breath":
     "It thinks the world shakes because of it. So it holds its breath.",
   "story.finale.didntSay": "I didn't say.",
   "story.finale.wouldnt": "You wouldn't have listened.",
   "story.finale.listening": "You're listening now.",
+  "story.finale.wereWrong": "…We were wrong. Loudly, too.",
+  "story.finale.allOfUs": "All of us.",
+  "story.finale.iWasWrong": "I was wrong.",
 };

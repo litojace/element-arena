@@ -29,6 +29,8 @@ export interface FawnLook {
   time: number;
   facing: Facing;
   expression?: Expression;
+  /** It presses its eyes shut (poses.ts). */
+  eyesShut?: boolean;
   /** The move it comes from, `mix` of the way into this one (0–1). */
   from?: { move: FawnMove; t: number; mix: number };
   /**

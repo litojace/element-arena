@@ -71,6 +71,8 @@ export interface FawnPoseInput {
   /** The scene's clock in seconds (breathing, blinking). */
   time: number;
   expression?: Expression;
+  /** It presses its eyes shut, whatever the rest of its face does. */
+  eyesShut?: boolean;
   /** Reduce motion (the player's switch, reduced-motion.ts). */
   reduced?: boolean;
   /** Keeps two Fawnfares from blinking together. */
@@ -199,6 +201,7 @@ export function fawnPose(input: FawnPoseInput): Pose {
     if ("open" in FACES[expression].eyes && blinking(time, input.seed))
       pose.eyes = "blink";
   }
+  if (input.eyesShut) pose.eyes = "blink";
   return pose;
 }
 

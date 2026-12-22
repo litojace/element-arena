@@ -14,6 +14,7 @@
  */
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
+import { timed, type PictureTiming } from "./timed-picture";
 import { alphaAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
@@ -58,6 +59,8 @@ const THROWN_WIDTH = 0.4;
 
 function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
+  // How it is once its panel has played; in a layer its timing sees to it.
+  const still = a.layer ? { ...a, comes: undefined, leaves: undefined } : a;
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
   // foot is at spot.bottom), on every panel that shows the ground.
@@ -91,7 +94,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     shade.dataset.actor = String(index);
     const near = shadeNear(a.floats ?? 0);
     shade.style.scale = String(near);
-    shade.style.opacity = String(alphaAt(a, Infinity) * near);
+    shade.style.opacity = String(alphaAt(still, Infinity) * near);
   }
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot, a.into?.bottom);
@@ -101,7 +104,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     figure.dataset.pose = a.pose;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     figure.style.setProperty("--haze", String(a.haze ?? 0));
-    figure.style.opacity = String(alphaAt(a, Infinity));
+    figure.style.opacity = String(alphaAt(still, Infinity));
     out.push(figure);
   }
   if (a.tag) {
@@ -116,8 +119,21 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     tag.textContent = t("story.comic.you");
     out.push(tag);
   }
-  return out;
+  return a.layer ? timed(timingOf(a), out) : out;
 }
+
+/** Someone of a layer has no rig to fade or shrink it: its picture is timed. */
+const timingOf = ({ comes, leaves, looms }: ComicActor): PictureTiming => ({
+  at: comes?.at,
+  until: leaves?.at,
+  over: (comes ?? leaves)?.ms,
+  grow: looms && {
+    from: { x: looms.from, y: looms.from },
+    about: looms.about,
+    at: looms.at,
+    ms: looms.ms,
+  },
+});
 
 function sound(s: ComicSound) {
   const node = el("span", `sc-sound is-${s.size}`, {

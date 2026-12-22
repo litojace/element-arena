@@ -6,8 +6,9 @@
  * sits at the end of the tunnel. The script stacks its two halves; on a
  * phone each would be too low to read, so each is a panel of its own.
  */
-import type { Comic, ComicActor, ThingInHand } from "../comic-types";
+import type { Comic, ComicActor } from "../comic-types";
 import { hunt } from "./finale-hunt";
+import { MOSS, type OldOne } from "./finale-old-ones";
 
 /**
  * Where they dig: across, the road there, and the hole's near lip, which
@@ -22,35 +23,12 @@ const DOWN = { at: 520, ms: 950 };
 /** Cindrake has jumped in after them, once it has been read. */
 const LANDS = 4300;
 
-/** The moss the years have put on them: on the head and the shell. */
-const grown = (which: string, x: number, up: number): ThingInHand => ({
-  picture: `old-moss-${which}`,
-  x,
-  up,
-  width: 59,
-  clings: true,
-});
-const MOSS = {
-  terradon: {
-    back: grown("terradon-back", 6.8, 14),
-    side: grown("terradon-side", -3.1, 17.4),
-  },
-  mossloth: {
-    back: grown("mossloth-back", 6.8, 18),
-    side: grown("mossloth-side", -2.4, 17.9),
-  },
-};
-
 /**
  * An old Echo on its moss: its back to us until `TURNS`, then its face,
  * very slowly (one fades into the other: it is only an Echo).
  */
 const TURNS = { at: 2300, ms: 900 };
-const old = (
-  who: "mossloth" | "terradon",
-  x: number,
-  looks: "left" | "down",
-): ComicActor[] => {
+const old = (who: OldOne, x: number, looks: "left" | "down"): ComicActor[] => {
   const seat = {
     who,
     pose: "sit",
@@ -65,11 +43,7 @@ const old = (
 };
 
 /** An old Echo getting up off its moss at `at`, to stand in the way. */
-const onItsFeet = (
-  who: "mossloth" | "terradon",
-  x: number,
-  at: number,
-): ComicActor => ({
+const onItsFeet = (who: OldOne, x: number, at: number): ComicActor => ({
   who,
   pose: "sit",
   holds: [{ at, pose: "idle" }],
