@@ -57,6 +57,15 @@ describe("Prismell's redesign", () => {
     expect([...missing]).toEqual([]);
   });
 
+  it("moves its feelers as a pair, each the mirror of the other", () => {
+    for (const [name, move] of Object.entries(MOVES))
+      for (const phase of [1, 2, 3])
+        for (let t = 0; t < move.seconds; t += 0.17) {
+          const { pose } = frame({ ...move.cue(t), clock: t, phase });
+          expect(pose.antL, `${name}, phase ${phase}`).toBeCloseTo(-pose.antR);
+        }
+  });
+
   it("keeps its heart, shell and head where they are today", () => {
     for (const exposed of [false, true])
       for (let facing = 0; facing < 8; facing++) {
@@ -190,7 +199,9 @@ describe("Prismell's anger", () => {
       today = prismellPose({ ...STILL, ...cue }),
       { pose } = frame(cue);
     expect(pose.mouth).toBe(today.mouth);
-    for (const part of ["sy", "srot", "antL", "antR"] as const)
+    for (const part of ["sy", "srot"] as const)
       expect(pose[part]).toBeCloseTo(today[part]);
+    // Mirrored, its feelers still open just as wide.
+    expect(pose.antR - pose.antL).toBeCloseTo(today.antR - today.antL);
   });
 });

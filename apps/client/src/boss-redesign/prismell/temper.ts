@@ -39,10 +39,21 @@ const SEAMS: Record<number, { low: number; high: number; beat: number }> = {
   3: { low: 0.55, high: 0.95, beat: 4.6 },
 };
 
+/**
+ * Its feelers move as a pair, one the mirror of the other. Swaying the same
+ * way they looked turned to the side on a face seen straight on.
+ */
+function mirrorFeelers(P: PrismellPose) {
+  const together = (P.antL + P.antR) / 2;
+  P.antL -= together;
+  P.antR -= together;
+}
+
 export const TEMPER: PrismellTemper = {
   settle(P, c) {
     const phase = Math.round(c.phase),
       at = POSTURE[phase];
+    mirrorFeelers(P);
     if (!at || c.dead) return;
     P.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);
     P.look = LOOKS[phase]?.[P.look] ?? P.look;
@@ -58,7 +69,7 @@ export const TEMPER: PrismellTemper = {
         grown(POSTURE, phase, P.turned!, of),
       quiver = P.stir ? has((at) => at.quiver) * Math.sin(c.clock * 9) : 0;
     P.antL += (has((at) => at.feelers) + quiver) * rest;
-    P.antR -= (has((at) => at.feelers) - quiver) * rest;
+    P.antR -= (has((at) => at.feelers) + quiver) * rest;
     P.sy += has((at) => at.tall) * rest;
     P.srot += has((at) => at.tip) * rest;
   },
