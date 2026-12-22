@@ -80,7 +80,8 @@ export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
     joints: [
       {
         key: "tail",
-        piece: (v) => (v === 0 ? null : `tail_${v}`),
+        // From the front, straight or turned, the body hides all of it.
+        piece: (v) => (v < 2 ? null : `tail_${v}`),
         on: "body",
         at: VIEWS.map((V) => V.at(tail)),
         behind: [true, true, true, false, false],

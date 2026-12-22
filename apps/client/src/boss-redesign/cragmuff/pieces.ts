@@ -298,9 +298,10 @@ export function cragmuffPieces(d: Measures): PieceSpec[] {
     add(`tuft_${v}`, [-90, -90, 90, 80], QUALITY.loose, (c) =>
       paintTuft(c, faces[v], m, d.tuft),
     );
-    add(`tail_${v}`, [-60, -50, 60, 70], QUALITY.loose, (c) =>
-      paintTail(c, v, d),
-    );
+    if (v > 1)
+      add(`tail_${v}`, [-60, -50, 60, 70], QUALITY.loose, (c) =>
+        paintTail(c, v, d),
+      );
     for (const phase of [1, 2, 3])
       for (const part of ["back", "front"] as const) {
         const coils = d.coils[v][part];

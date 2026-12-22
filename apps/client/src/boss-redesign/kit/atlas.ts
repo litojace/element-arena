@@ -54,7 +54,7 @@ const PAD = 8;
 /** The piece's own pixels kept round each cell, for its edges to filter into. */
 const RIM = 1;
 /** Another cell is worth it for this many square units less to blend. */
-const WORTH = 1300;
+const WORTH = 800;
 /** How far inside a cover's edge a piece still goes on under it (units). */
 const TUCK = 3;
 /** A swinging piece's root is left out this far of the way to its cover's edge: a squash brings the edge nearer. */
