@@ -100,13 +100,14 @@ for (const size of SIZES)
         for (const c of CASES) {
           const stop = page.locator(`.wt-view [data-wm-stop="${c.id}"]`);
           await stop.evaluate((e: HTMLElement) => e.click());
-          // Panned to its stops, as a player who taps one sees them.
-          const at = await stop.evaluate((e) => {
-            const r = e.getBoundingClientRect();
-            return r.x + r.width / 2;
+          // Bring it into view as Tab does (trail-mount.ts, onFocus): at
+          // once with Reduce motion on, and with no wheel event to lose on
+          // a busy machine.
+          await stop.evaluate((e: HTMLElement) => {
+            e.blur();
+            e.focus({ preventScroll: true });
+            e.blur();
           });
-          await page.mouse.move(120, size.height / 2);
-          await page.mouse.wheel(0, at - size.width * 0.3);
           await expect(stop).toBeInViewport({ ratio: 1 });
           await settle(page);
           await expect(stop.locator(".wm-encore-note")).toHaveCount(c.mark);
