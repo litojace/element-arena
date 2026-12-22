@@ -2,7 +2,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
-import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
+import {
+  SOUND_FILES,
+  SoundLibrary,
+} from "../../apps/client/src/sounds/sound-files";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
@@ -95,8 +98,11 @@ function recorded() {
   audio.sounds = new SoundLibrary(null);
   return audio;
 }
+/** Every recording, whatever the comics add to the list. */
+const RECORDINGS = Object.keys(SOUND_FILES).length;
+/** Lets what is queued finish: the recordings decode one after another. */
 const flush = async () => {
-  for (let i = 0; i < 40; i++) await Promise.resolve();
+  for (let i = 0; i < 40 + RECORDINGS * 12; i++) await Promise.resolve();
 };
 /** The files the context has played, by name. */
 const played = (ctx: FakeAudioContext) =>
@@ -428,7 +434,7 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   // Decoded at launch, after the Lobby's song: every recording.
   await flush();
   await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  expect(audio.sounds.decoded()).toHaveLength(RECORDINGS);
   const oscillators = ctx.oscillators.length;
   ctx.currentTime = 5;
   audio.cue("star-2");
@@ -458,5 +464,5 @@ it("leaves the recordings alone with the effects off, and fetches them when they
   audio.set("effects", 0.6);
   await flush();
   await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  expect(audio.sounds.decoded()).toHaveLength(RECORDINGS);
 });
