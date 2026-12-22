@@ -28,12 +28,15 @@ as sharp: `prewarmCloseAtlas`). **No picture of this chapter or of the
 Plaza has a champion painted into it**, so a new drawing needs nothing
 painted again.
 
-Two things are drawn to fit a champion and want a look when its drawing
-changes:
+Three things are drawn to fit a champion or Snoozaku and want a look when
+its drawing changes:
 
 - Astrabun's mallet, painted on its near arm: how far the arm turns in a
   blow (`MALLET` in `comic-timing.ts`) and where it holds the mochi out
   (`reach` in `chapter-4-morning.ts`).
+- Snoozaku's trunk landing on the mochi in Astrabun's paw, and the mochi's
+  way to its mouth (`basic` in `cast/snoozaku-rig.ts`, `justNice` in
+  `chapter-4-morning.ts`).
 - Snoozaku's paw print in the mortar at dawn (`heights-mortar.ts`).
 
 Chapter 5's Keeper on the last card is painted (`scenery/paint/prismell-shape.ts`,
