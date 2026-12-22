@@ -70,9 +70,9 @@ const CARRIERS: readonly Carrier[] = [
     from: "nestFoot",
     to: "cloudNest",
     west: 190,
-    east: 640,
+    east: 900,
     deep: 140,
-    fullEast: 1.35,
+    fullEast: 1.2,
     crystals: [{ at: 0.45, down: 0.12, shards: 4, size: 1, lean: 0.15 }],
   },
 ];

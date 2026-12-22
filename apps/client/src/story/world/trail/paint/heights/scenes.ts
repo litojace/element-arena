@@ -79,5 +79,7 @@ export const HEIGHTS_SCENES = {
     near("pillows", 182, 30, 0.8),
     far("puffTree", 318, 2, 1, "trees"),
     far("puffTree", 372, 18, 0.85, "trees"),
+    // The lookout past it, where the last comics are read.
+    turned(far("streetLamp", 622, 8, 0.95)),
   ],
 } satisfies Record<string, readonly SceneItem[]>;

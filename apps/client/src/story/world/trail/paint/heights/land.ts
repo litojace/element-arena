@@ -6,6 +6,7 @@
  * the last, where the Nest stands.
  */
 import {
+  fbm,
   mix,
   shadowLayer,
   UNIT,
@@ -20,6 +21,7 @@ import { DUSK, HEIGHTS } from "../../../../comic/scenery/paint/heights-light";
 import { openSky } from "../../../../comic/scenery/paint/heights-wide";
 import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
 import { roadYAt } from "../../trail-layout";
+import { splitAt } from "../../trail-way";
 import { FAR_W, type TrailLand } from "../land";
 import { contactShadows, footShades, paintProps } from "../prop-paint";
 import {
@@ -54,6 +56,9 @@ function far(c: Ctx) {
 /** How much of the lair's front the paving before it is as wide as. */
 const APPROACH = 0.62;
 
+/** How far past the Nest its road runs on, in units. */
+export const LOOKOUT = 640;
+
 /** Shade cast here: the evening's violet, not the Vale's warm brown. */
 const duskShade: typeof castShade = (c, draw, blur = 6 * UNIT) =>
   shadowLayer(c, draw, 0.46, blur, "56,42,98");
@@ -82,12 +87,42 @@ function between(c: Ctx, x0: number, x1: number, draw: () => void) {
   c.restore();
 }
 
+/** Paint `draw` only up to a road's worn, rounded end at (x, y). */
+function toRoadEnd(c: Ctx, x: number, y: number, draw: () => void) {
+  const half = roadHalf(y) + 6;
+  c.save();
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.lineTo(x - half, 0);
+  for (let i = 0; i <= 28; i++) {
+    const a = (i / 28 - 0.5) * Math.PI;
+    const worn = 1 + (fbm(i * 0.55, 3, 418, 3) - 0.5) * 0.34;
+    c.lineTo(
+      x - half + Math.cos(a) * half * 1.25 * worn,
+      y + Math.sin(a) * half,
+    );
+  }
+  c.lineTo(x - half, TRAIL_H);
+  c.lineTo(0, TRAIL_H);
+  c.closePath();
+  c.clip();
+  draw();
+  c.restore();
+}
+
 function ground(c: Ctx, frame: TrailFrame) {
   const { layout, w } = frame;
   const { placements } = placeScenes(frame);
   const stones = stonesOf(frame);
   const spans = stones.map(spanOf);
-  const bends = layout.bends.slice(0, -1);
+  // Past the Nest the road runs on to a lookout: the last comics' (trail-way.ts).
+  const onward = layout.bends[layout.bends.length - 1];
+  const roadEnd = onward[0][0] * TRAIL_H + LOOKOUT;
+  const bends = [
+    ...layout.bends.slice(0, -1),
+    // Longer than it shows: toRoadEnd rounds it off.
+    splitAt(onward, (roadEnd + 80) / TRAIL_H)[0],
+  ];
   cloudSeaOf(c, DUSK, { hy: HY, bottom: SHOWN_H + 70, w });
   townAfar(c, frame);
   // The dock comes in over the first stone's edge.
@@ -95,12 +130,17 @@ function ground(c: Ctx, frame: TrailFrame) {
   dockPosts(c, frame, quay - 40);
   const offRoad = (x: number, y: number) => {
     const ry = roadYAt(layout.bends, x / TRAIL_H) * TRAIL_H;
-    return Math.abs(y - ry) > roadHalf(ry) + 8;
+    return x > roadEnd || Math.abs(y - ry) > roadHalf(ry) + 8;
   };
   stones.forEach((s) => paintStone(c, s, offRoad));
   // Each stone's road runs to its own turf's edge, never out over the cloud.
   onTurf(c, stones, () =>
-    between(c, quay - 6, w, () => road(c, bends, w, FLAG_WAY)),
+    toRoadEnd(
+      c,
+      roadEnd,
+      roadYAt(bends, roadEnd / TRAIL_H - 0.01) * TRAIL_H,
+      () => between(c, quay - 6, w, () => road(c, bends, w, FLAG_WAY)),
+    ),
   );
   between(c, 0, quay, () => road(c, bends, w, DOCK_WAY));
   // The road runs onto the Nest's own marble.

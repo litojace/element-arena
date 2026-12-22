@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { freshStoryState } from "../../apps/client/src/story/world/world-model";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
   spanOf,
@@ -6,7 +7,13 @@ import {
   stonesOf,
 } from "../../apps/client/src/story/world/trail/paint/heights/stones";
 import type { HeightsKind } from "../../apps/client/src/story/world/trail/paint/heights/shapes";
-import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import { LOOKOUT } from "../../apps/client/src/story/world/trail/paint/heights/land";
+import { trailStops } from "../../apps/client/src/story/world/world-model";
+import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
+import {
+  trailFrame,
+  toUnits,
+} from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
 import type { PropKind } from "../../apps/client/src/story/world/trail/paint/trail-props";
 
@@ -39,6 +46,20 @@ describe("Dozy Heights' trail", () => {
           `${frame.ids[p.stop]}'s ${p.kind} at ${Math.round(p.x)}, ${Math.round(p.y)}`,
       );
     expect(adrift).toEqual([]);
+  });
+
+  // Chapter 4's comics after its Keeper stood at the island's very tip, on
+  // grass (22 Dec): the road and the turf run on past the last of them.
+  it("runs its road under every comic after the Keeper", () => {
+    const [state] = freshStoryState([chapter]).chapters;
+    const { spots, keeper } = wayLayout(trailStops(chapter, state, new Set()));
+    const last = stones[stones.length - 1];
+    expect(spots.length - 1).toBeGreaterThan(keeper);
+    for (const spot of spots.slice(keeper + 1)) {
+      const [x, y] = toUnits(spot);
+      expect(x + 60).toBeLessThan(toUnits(spots[keeper])[0] + LOOKOUT);
+      expect(standsOn(last, x, y, 60)).toBe(true);
+    }
   });
 
   it("leaves room for a bridge between every two stones", () => {
