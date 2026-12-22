@@ -524,10 +524,10 @@ end is the stained-glass wall, not the heart.
 
 1. **It won't dim.** At 5% health (damage stops there, as it does at each
    chapter's line in the raid), the shield stays up and stops mattering.
-   Prismell curls tight in its shell, right in front of the window, and
-   turns the Glare all the way up: from anywhere you could pass the light
-   to the glass, the Keeper is in the way, so aiming at the window is
-   aiming at Prismell.
+   Prismell curls tight in its shell beside the window's foot, clear of
+   the panes so they can be counted, and turns the Glare all the way up:
+   from your ring the two stand so close that aiming at either is aiming
+   at both.
    Its bar reads **Shining** (vi: **Đang Chói**). It can't be hit. The
    court goes pale, and the back wall's sunburst window, all seven panes
    of it, goes dark against the brightness. The callout line: "It won't
@@ -541,12 +541,12 @@ end is the stained-glass wall, not the heart.
    to you.
 3. **The move: hold the beam on the glass, and keep time.** Aim at the
    window. While your aim is on it and the beam is unbroken, the panes
-   fill with plain white light, one every 1.5 s: seven panes, ten and a
-   half seconds of holding.
+   fill with Prismell's own seven colors, soft and pale, one every 1.5 s:
+   seven panes, ten and a half seconds of holding.
 4. **What pushes back.** Prismell keeps two of its attacks:
    - **The Glare**, every 4 s, with the raid's 1.8 s wind-up (the crest
      brightens and the court's shadows shorten as it builds). It blinds
-     whoever aims within 30° of Prismell, and the window is right behind
+     whoever aims within 30° of Prismell or of the window beside
      it. Turn your aim away before the flash, as the raid teaches, then
      back to the glass. Facing it as it flashes blinds you for the raid's
      1.5 s and you drop the beam. Panes don't fill while you look away;
@@ -568,7 +568,8 @@ end is the stained-glass wall, not the heart.
 6. **How it ends.** The seventh pane lights. Prismell's own light goes out
    of the beam and into the glass, and the window throws its rainbow
    across the whole atrium, and the rainbow is gray: pearl, silver, slate,
-   pewter, smoke, dove and stone. The Glare is gone. The stage ends on
+   pewter, smoke, dove and stone. The panes' colors drain into the same
+   seven grays as it spreads. The Glare is gone. The stage ends on
    **"Prismell dims."** (vi: **"Prismell dịu lại."**), not "defeated!".
 
 **Why it works.** All fight the sunbeam has been a weapon: you pass it
