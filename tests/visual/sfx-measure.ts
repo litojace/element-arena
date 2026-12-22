@@ -66,15 +66,44 @@ export async function renderCasts(
   // The same noise for every render, so a sound measures alike in any order.
   const noiseData = seedRandom();
   const { sfxLength } = await import("../../apps/client/src/sfx");
-  const seconds =
-    LEAD + Math.max(...casts.map((c) => c.at + sfxLength(c.recipe))) + 0.15;
+  const seconds = Math.max(...casts.map((c) => c.at + sfxLength(c.recipe)));
+  return renderThrough(bus, channels, seconds, (ctx, out) => {
+    const noise = ctx.createBuffer(1, RATE, RATE);
+    noise.copyToChannel(noiseData, 0);
+    for (const c of casts)
+      playRecipe(ctx, out, noise, c.recipe, LEAD + c.at, {
+        volume: c.volume ?? 1,
+        pan: c.pan ?? 0,
+      });
+  });
+}
+/** Render a recording as audio.ts plays it: at `gain` through the bus. */
+export async function renderRecording(
+  recording: AudioBuffer,
+  bus: number | null,
+  gain = 1,
+) {
+  return renderThrough(bus, 1, recording.duration, (ctx, out) => {
+    const source = ctx.createBufferSource(),
+      level = ctx.createGain();
+    source.buffer = recording;
+    level.gain.value = gain;
+    source.connect(level).connect(out);
+    source.start(LEAD);
+  });
+}
+/** `seconds` of what `play` starts at LEAD, bare or through the bus. */
+async function renderThrough(
+  bus: number | null,
+  channels: number,
+  seconds: number,
+  play: (ctx: OfflineAudioContext, out: AudioNode) => void,
+) {
   const ctx = new OfflineAudioContext(
     channels,
-    Math.ceil(RATE * seconds),
+    Math.ceil(RATE * (LEAD + seconds + 0.15)),
     RATE,
   );
-  const noise = ctx.createBuffer(1, RATE, RATE);
-  noise.copyToChannel(noiseData, 0);
   let out: AudioNode = ctx.destination;
   if (bus !== null) {
     const gain = ctx.createGain();
@@ -88,11 +117,7 @@ export async function renderCasts(
     gain.connect(limiter).connect(ctx.destination);
     out = gain;
   }
-  for (const c of casts)
-    playRecipe(ctx, out, noise, c.recipe, LEAD + c.at, {
-      volume: c.volume ?? 1,
-      pan: c.pan ?? 0,
-    });
+  play(ctx, out);
   const t0 = performance.now();
   const whole = await ctx.startRendering();
   const ms = performance.now() - t0;
@@ -110,7 +135,22 @@ export async function renderCasts(
 
 const db = (power: number) =>
   Math.round(10 * Math.log10(Math.max(power, 1e-12)) * 10) / 10;
-/** Loudest 50 ms through 300 Hz – 9 kHz (dBFS RMS) and the peak (dBFS). */
+/** The power of a channel's loudest 50 ms. */
+function loudest50(samples: Float32Array) {
+  const win = Math.round(RATE * 0.05);
+  let sum = 0,
+    loudest = 0;
+  for (let i = 0; i < samples.length; i++) {
+    sum += samples[i] ** 2;
+    if (i >= win) sum -= samples[i - win] ** 2;
+    loudest = Math.max(loudest, sum / win);
+  }
+  return loudest;
+}
+/**
+ * Loudest 50 ms through 300 Hz – 9 kHz and in full (dBFS RMS), and the peak
+ * (dBFS).
+ */
 export async function measure(buffer: AudioBuffer) {
   const ctx = new OfflineAudioContext(1, buffer.length, RATE);
   const source = ctx.createBufferSource();
@@ -130,19 +170,15 @@ export async function measure(buffer: AudioBuffer) {
   node.connect(ctx.destination);
   source.start();
   const phone = (await ctx.startRendering()).getChannelData(0);
-  const win = Math.round(RATE * 0.05);
-  let sum = 0,
-    loudest = 0;
-  for (let i = 0; i < phone.length; i++) {
-    sum += phone[i] ** 2;
-    if (i >= win) sum -= phone[i - win] ** 2;
-    loudest = Math.max(loudest, sum / win);
-  }
   let peak = 0;
   for (let ch = 0; ch < buffer.numberOfChannels; ch++)
     for (const v of buffer.getChannelData(ch))
       peak = Math.max(peak, Math.abs(v));
-  return { phoneDb: db(loudest), peakDb: db(peak * peak) };
+  return {
+    phoneDb: db(loudest50(phone)),
+    fullDb: db(loudest50(buffer.getChannelData(0))),
+    peakDb: db(peak * peak),
+  };
 }
 
 /** A 16-bit PCM WAV of the buffer, base64. */

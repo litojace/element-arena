@@ -106,7 +106,7 @@ export function fillLayer(slot: HTMLElement | null, pieces: HTMLImageElement[]) 
     figures.style.aspectRatio = `${first.naturalWidth} / ${first.naturalHeight}`;
     figures.classList.add(
       "sc-scene",
-      ...[...first.classList].filter((name) => /^is-(centre|left)$/.test(name)),
+      ...first.className.split(" ").filter((name) => /^is-(centre|left)$/.test(name)),
     );
   }
   slot.replaceChildren(...pieces, ...(figures && first ? [figures] : []));

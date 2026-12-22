@@ -76,6 +76,17 @@ Recordings are CC0, as close to life as can be found, each with its page,
 author and licence in the credits. Use a cue another chapter already has
 (`VALE_CUES`: hum, sour note, breeze, snore, burst, dirt) before adding one.
 
+Two sounds are the same in every chapter and only change pitch (`NOTE_CUES`):
+`mm`, the small hidden hum, and `keeperNote`, the clean note a Keeper gives
+back. A panel's cue tunes them, and may stop them:
+
+```ts
+cues: [
+  { at: 3400, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+  { at: 600, cue: "mm", semitones: 5, cutAfter: 300 },
+];
+```
+
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may

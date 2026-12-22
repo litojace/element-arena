@@ -16,6 +16,7 @@ import type { ComicBackdrop } from "./backdrops";
 import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
+import type { CueTuning } from "./cues/cue";
 import type { BackgroundTheme } from "../../music-files";
 
 /**
@@ -184,10 +185,10 @@ export interface ComicPanel {
   ms: number;
   /**
    * Its sound cues (cues/), each at `at` ms, `volume` of its own
-   * (a faint snore). The screen adds a swish as it comes in and a pop per
-   * bubble.
+   * (a faint snore), or tuned (comic-sounds.ts). The screen adds a swish as
+   * it comes in and a pop per bubble.
    */
-  cues?: { at: number; cue: ComicCue; volume?: number }[];
+  cues?: ({ at: number; cue: ComicCue; volume?: number } & CueTuning)[];
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of
