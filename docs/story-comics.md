@@ -102,6 +102,11 @@ previously(CHAPTER_2_ENDING, "went-dark", {
 `then` puts up to two more lines under a "Previously" caption; any panel can
 do the same with `captionThen`.
 
+Once a chapter's Keeper is healed and its note is heard, the same picture says
+it plainly, on a page of its own: `noteBack(2, "story.ch2.noteBack")` ("RE's
+Keeper is back in tune. Two so far. Five to go."). The number is the
+chapter's own, so its light is the one that catches.
+
 ## A new sound
 
 | What                  | Where                                                          | Index                   |
