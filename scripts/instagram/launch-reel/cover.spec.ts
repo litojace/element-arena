@@ -1,7 +1,7 @@
 /**
  * Takes the launch Reel's cover picture (README.md here): one moment of a
  * filmed fight, from close up, filling the whole 9:16 frame. Writes
- * OUT/cover/<dump>-<frame>-<height>.png at 1080 x 1920 for cover.ts to put
+ * OUT/cover/<dump>-<frame>-<height>.png at 1620 x 2880 for cover.ts to put
  * the words on.
  *
  *   PW_CHROMIUM=<chrome> npx playwright test \
@@ -26,8 +26,9 @@ const frames = list(process.env.FRAMES) ?? [COVER_SHOT.frame];
 const height = Number(process.env.HEIGHT) || COVER_SHOT.height;
 const on = process.env.ON?.split(",") ?? COVER_SHOT.on;
 
-const SCALE = 2;
-const PART = { width: COVER.width / SCALE, height: COVER.height / SCALE };
+/** Drawn at 3x and shown at 2x, which smooths the game's fine edges. */
+const SCALE = 3;
+const PART = { width: COVER.width / 2, height: COVER.height / 2 };
 /** Landscape, as the game runs; the picture is its middle. */
 const PAGE = { width: 1100, height: PART.height, scale: SCALE };
 

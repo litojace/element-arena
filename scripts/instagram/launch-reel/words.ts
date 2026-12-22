@@ -129,9 +129,10 @@ const lineSize = (text: string) =>
   );
 
 /** The news as it stands on a plate: the small line over the big one. */
-const newsWords = `<div class="words" style="padding:16px 38px 12px 30px">
-    <div style="font-size:50px;line-height:1.2">${NEWS.text}</div>
-    <div style="font-size:116px;line-height:1.14">${NEWS.big}</div>
+const newsWords = (big: number) =>
+  `<div class="words" style="padding:${0.14 * big}px ${0.32 * big}px ${0.1 * big}px ${0.26 * big}px">
+    <div style="font-size:${0.43 * big}px;line-height:1.2">${NEWS.text}</div>
+    <div style="font-size:${big}px;line-height:1.14">${NEWS.big}</div>
   </div>`;
 
 /** A shot's line on its plate, sitting on the picture's top edge. */
@@ -139,7 +140,7 @@ export function linePage(shot: Exclude<ShotName, "end">) {
   const { text, big, edge } = LINES[shot];
   const size = lineSize(text);
   const words = big
-    ? newsWords
+    ? newsWords(116)
     : `<div class="words" style="font-size:${size}px;line-height:1.2;padding:${0.2 * size}px ${0.46 * size}px ${0.14 * size}px ${0.38 * size}px">${text}</div>`;
   return shell(
     `<div style="position:absolute;left:${KEEP.left + 6}px;${big ? `top:${KEEP.top + 18}px` : `bottom:${COVER.height - PICTURE.y - 36}px`};transform:rotate(-1.6deg);transform-origin:left center" data-keep="line">
@@ -167,9 +168,32 @@ export function endPage() {
      <div style="position:absolute;inset:0;background:${HALFTONE};opacity:.6"></div>
      <div style="position:absolute;left:0;right:0;top:${heart - mark / 2 - 60}px;display:flex;flex-direction:column;align-items:center">
        <div id="mark" data-keep="wordmark" style="height:${mark}px;width:${(mark * 640) / 380}px;filter:drop-shadow(10px 12px 0 ${INK}99)">${WORDMARK}</div>
-       <div data-keep="out" class="plate" style="margin-top:56px;transform:rotate(-1.6deg)">${newsWords}</div>
+       <div data-keep="out" class="plate" style="margin-top:56px;transform:rotate(-1.6deg)">${newsWords(150)}</div>
        <div data-keep="free" class="words" style="margin-top:58px;font-size:84px;line-height:1.2;color:${PAPER};-webkit-text-stroke:6px ${INK};paint-order:stroke fill;text-shadow:4px 6px 0 ${INK}8c">${END.free}</div>
        <div data-keep="iap" style="margin-top:22px;font:600 34px/1.3 Archivo;letter-spacing:.02em;color:${PAPER};text-shadow:0 2px 4px ${INK}cc">${END.small}</div>
+     </div>`,
+    INK,
+  );
+}
+
+/**
+ * The cover, also the Reel's story: the picture (cover.spec.ts) to every
+ * edge, the wordmark over it and the news under the fighters, on ink
+ * shades that keep both easy to read.
+ */
+export function coverPage(picture: string) {
+  const mark = 290;
+  // Solid ink at the very edge, where Instagram's own bars sit.
+  const shade = (from: string, to: string) =>
+    `linear-gradient(${from}, ${INK} 0, ${INK} 6%, ${INK}00 ${to})`;
+  return shell(
+    `<img src="file://${picture}" style="position:absolute;inset:0;width:100%;height:100%">
+     <div style="position:absolute;inset:0;background:${shade("180deg", "32%")}, ${shade("0deg", "42%")}"></div>
+     <div style="position:absolute;left:0;right:0;top:${KEEP.top + 6}px;display:flex;justify-content:center">
+       <div data-keep="wordmark" style="height:${mark}px;width:${(mark * 640) / 380}px;filter:drop-shadow(9px 11px 0 ${INK}99)">${WORDMARK}</div>
+     </div>
+     <div style="position:absolute;left:0;right:0;bottom:${COVER.height - KEEP.bottom + 14}px;display:flex;justify-content:center">
+       <div data-keep="news" class="plate" style="transform:rotate(-1.6deg)">${newsWords(152)}</div>
      </div>`,
     INK,
   );

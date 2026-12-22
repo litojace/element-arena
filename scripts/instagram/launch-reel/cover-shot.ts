@@ -14,7 +14,7 @@ export const COVER_SHOT = {
    * The camera's step from the middle of them, in world units: a boss is
    * drawn wide and high above the spot it stands on.
    */
-  shift: { x: 25, y: -90 },
+  shift: { x: 25, y: -78 },
 };
 export const coverFile = (dump: string, frame: number, height: number) =>
   `${OUT}/cover/${dump}-${frame}-${height}.png`;
