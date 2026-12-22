@@ -1,8 +1,9 @@
 /**
  * The Plaza's floor at eye level: the round square of worn pavers in rings
- * about the fountain with the eight elements' star inlaid, its kerb, the
- * path south and the meadow round it. Colours: the Plaza's own
- * (plaza/plaza-ground-paint.ts, plaza/paint/ground.ts).
+ * about the fountain, its kerb, the path south and the meadow round it.
+ * Colours: the Plaza's own (plaza/plaza-ground-paint.ts,
+ * plaza/paint/ground.ts). The eight elements' star inlaid there is left out:
+ * from this low, a sliver of a ray or two shows, and it reads as a stain.
  */
 import { meadowAt } from "../../../../plaza/paint/ground";
 import { FRAME } from "../vale-frame";
@@ -32,18 +33,6 @@ const PAVER: readonly RGB[] = [
 ].map(hex);
 const GROUT = hex("#a08d6a");
 const KERB = hex("#b9a98a");
-/** The star's eight rays, each its element's colour. */
-const RAYS: readonly RGB[] = [
-  "#ffd84a",
-  "#ff7a45",
-  "#4fb3ff",
-  "#7fe7ff",
-  "#fff1a8",
-  "#c47dff",
-  "#c8955a",
-  "#8a6bff",
-].map(hex);
-
 /** One ring of pavers' width and a paver's length, in picture units. */
 const RING = 74;
 const PAVER_LONG = 112;
@@ -51,16 +40,6 @@ const PAVER_LONG = 112;
 /** Where between two edges `v` lies, dark `wide` in from each: 0 in a joint. */
 const joint = (v: number, size: number, wide: number) =>
   clamp01(Math.min(v, size - v) / wide);
-
-/** The star: how far inside its ray (0 outside), and which. */
-function rayAt(r: number, angle: number) {
-  const turn = ((((angle / TAU) * 8) % 8) + 8) % 8;
-  const k = Math.floor(turn);
-  const off = Math.abs(turn - k - 0.5) * (TAU / 8) * r;
-  const to = 690;
-  const half = 46 * clamp01((to - r) / (to - SQUARE.basin)) ** 0.8;
-  return { k, inside: clamp01((half - off) / 5) };
-}
 
 function squareAt(x: number, z: number, s: number): RGB {
   const r = Math.hypot(x, z),
@@ -83,8 +62,6 @@ function squareAt(x: number, z: number, s: number): RGB {
   // Worn: each paver a little of its own, stains over many.
   col = mix(col, GROUT, 0.16 * fbm(x / 60, z / 60, 3, 3));
   col = mix(col, [104, 88, 60], clamp01(fbm(x / 210, z / 170, 9, 3) - 0.5));
-  const ray = rayAt(r, angle);
-  if (ray.inside > 0) col = mix(col, RAYS[ray.k], 0.46 * ray.inside);
   return mix(col, GROUT, (1 - j) * (0.25 + 0.55 * crisp));
 }
 

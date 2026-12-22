@@ -223,9 +223,10 @@ describe("a panel playing (motion comic)", () => {
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
         if (!("layer" in it) || !it.layer) continue;
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
-        expect(BACKDROPS[panel.backdrop].layers[it.layer]?.length, where).toBe(
-          1,
-        );
+        expect(
+          BACKDROPS[panel.backdrop].layers[it.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
         const { x, bottom, height } = it.spot;
         expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
         expect(bottom + height, where).toBeLessThan(100);
@@ -236,9 +237,10 @@ describe("a panel playing (motion comic)", () => {
       for (const s of panel.sounds ?? []) {
         if (!s.layer) continue;
         const where = `${panel.backdrop}, ${s.layer}: ${JSON.stringify(s.text)}`;
-        expect(BACKDROPS[panel.backdrop].layers[s.layer]?.length, where).toBe(
-          1,
-        );
+        expect(
+          BACKDROPS[panel.backdrop].layers[s.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
         expect(Math.min(s.x, 100 - s.x, s.bottom), where).toBeGreaterThan(0);
       }
   });

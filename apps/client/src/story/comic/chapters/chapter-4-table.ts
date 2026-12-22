@@ -345,6 +345,7 @@ export const theWrongNote: ComicPanel = {
     {
       who: "astrabun",
       line: "story.ch4.evening.theWrongNote",
+      voice: "whisper",
       left: 43,
       right: 28,
       top: 33,
@@ -376,7 +377,8 @@ export const areYouIn: ComicPanel = {
   ms: 5600,
   camera: {
     from: { x: -20, y: -1, zoom: 1.5 },
-    to: { x: -28, y: -7, zoom: 1.72 },
+    // (All of Tidefin still in it, its gills too.)
+    to: { x: -24, y: -7, zoom: 1.72 },
     at: 1800,
     ms: 2600,
   },

@@ -127,6 +127,8 @@ const lines: Lines<typeof storyC4> = {
     "揺れるところなら心配いらない。村のみんなが交代で座ってる。",
   "story.ch4.morning.gotHungry": "飛行船を待ってた。そしたら、おなかがすいた。",
   "story.ch4.morning.note": "ファ〜",
+  "story.ch4.noteBack":
+    "「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。",
   "story.ch4.morning.restingEyes":
     "みんな一斉に目を覚ました。全員、目を休めてただけだと言った。",
   "story.ch4.morning.finishedBoo":
@@ -183,5 +185,13 @@ const lines: Lines<typeof storyC4> = {
     "会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。",
   "story.sofar.c4.two":
     "それを「まちがった音」と呼ぶ。見つけに行く。Mystowlは、黙ってしまった。",
+  "story.name.c4-t1": "まばたき",
+  "story.name.c4-t2": "強くなる夢",
+  "story.name.c4-t4": "大きくなる夢",
+  "story.name.c4-t5": "降ってくる星",
+  "story.name.c4-t6": "お見通し",
+  "story.name.c4-t7": "ひと晩じゅう、ぺったん",
+  "story.name.c4-t8": "夢食いは、なんの夢を見る？",
+  "story.name.c4-s1": "迷子の夢、五つ",
 };
 export default lines;

@@ -104,6 +104,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.inShifts": "晃的那块地方别担心。村里人轮班坐着呢。",
   "story.ch4.morning.gotHungry": "我等飞艇来着。等着等着就饿了。",
   "story.ch4.morning.note": "发~",
+  "story.ch4.noteBack": "“发”的守音兽找回了音。这是第四只，还有三只。",
   "story.ch4.morning.restingEyes":
     "大家一下子全醒了。个个都说自己只是闭了会儿眼。",
   "story.ch4.morning.finishedBoo":
@@ -152,5 +153,13 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t8": "穿过它的梦。带好同伴，看好点心。",
   "story.sofar.c4.one": "四只守音兽都说“不是我”。那就是别的什么东西。",
   "story.sofar.c4.two": "我们叫它错音，要去把它找出来。Mystowl却不说话了。",
+  "story.name.c4-t1": "一眨眼",
+  "story.name.c4-t2": "变强的梦",
+  "story.name.c4-t4": "变大的梦",
+  "story.name.c4-t5": "星星掉下来",
+  "story.name.c4-t6": "先知",
+  "story.name.c4-t7": "捣上一整晚",
+  "story.name.c4-t8": "食梦兽会做什么梦",
+  "story.name.c4-s1": "五个走丢的梦",
 };
 export default lines;

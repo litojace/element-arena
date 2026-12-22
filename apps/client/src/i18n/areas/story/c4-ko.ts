@@ -128,6 +128,8 @@ const lines: Lines<typeof storyC4> = {
     "흔들리는 자리는 걱정 마. 마을에서 교대로 앉아 있어.",
   "story.ch4.morning.gotHungry": "비행선을 기다렸어요. 그러다 배가 고파졌고요.",
   "story.ch4.morning.note": "파~",
+  "story.ch4.noteBack":
+    "“파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요.",
   "story.ch4.morning.restingEyes":
     "모두 한꺼번에 깼어요. 다들 눈만 잠깐 감고 있었대요.",
   "story.ch4.morning.finishedBoo":
@@ -183,5 +185,13 @@ const lines: Lines<typeof storyC4> = {
     "키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요.",
   "story.sofar.c4.two":
     "그걸 틀린 음이라고 부르기로 했어요. 찾으러 갈 거예요. Mystowl은 말이 없어졌어요.",
+  "story.name.c4-t1": "깜빡",
+  "story.name.c4-t2": "강해지는 꿈",
+  "story.name.c4-t4": "커다래지는 꿈",
+  "story.name.c4-t5": "떨어지는 별",
+  "story.name.c4-t6": "다 보는 눈",
+  "story.name.c4-t7": "밤새 쿵쿵",
+  "story.name.c4-t8": "꿈 먹는 맥은 무슨 꿈을 꿀까요",
+  "story.name.c4-s1": "잃어버린 꿈 다섯 개",
 };
 export default lines;

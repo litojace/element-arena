@@ -203,6 +203,7 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "snoozaku",
               line: "story.ch4.nest.oneMore",
+              voice: "whisper",
               left: 20,
               right: 20,
               top: 4,
@@ -211,6 +212,7 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "snoozaku",
               line: "story.ch4.nest.theyCanRest",
+              voice: "whisper",
               left: 20,
               right: 20,
               top: 17,

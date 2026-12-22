@@ -146,6 +146,9 @@ export const storyC4 = {
     "Don't worry about the wobbly bit. The village sits on it in shifts.",
   "story.ch4.morning.gotHungry": "I waited for the airship. Then I got hungry.",
   "story.ch4.morning.note": "FA~",
+  // Its own page after the note: the seven lights, the fourth catching.
+  "story.ch4.noteBack":
+    "FA's Keeper is back in tune. Four so far. Three to go.",
   "story.ch4.morning.restingEyes":
     "Everyone woke up at once. Everyone said they'd only been resting their eyes.",
   "story.ch4.morning.finishedBoo":
@@ -213,4 +216,13 @@ export const storyC4 = {
     "Four Keepers, and all four said “it's not me”. So it's something else.",
   "story.sofar.c4.two":
     "We call it the wrong note. We're going to find it. Mystowl went quiet.",
+  // Each stage's name, on its briefing's first line.
+  "story.name.c4-t1": "Blink",
+  "story.name.c4-t2": "A Dream of Power",
+  "story.name.c4-t4": "A Dream of Being Big",
+  "story.name.c4-t5": "Falling Stars",
+  "story.name.c4-t6": "The Seer",
+  "story.name.c4-t7": "Pound Through the Night",
+  "story.name.c4-t8": "What the Dream-Eater Dreams",
+  "story.name.c4-s1": "Five Lost Dreams",
 };

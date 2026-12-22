@@ -10,6 +10,7 @@ import type {
   PictureProp,
 } from "../comic-types";
 import { KEEPER_NOTES } from "../cues/notes";
+import { noteBack } from "../hum-so-far";
 
 /** On its bed (heights-nest.ts BED), sitting up. */
 const awake: ComicActor = {
@@ -613,6 +614,7 @@ export const CHAPTER_4_MORNING: Comic = {
     { id: "smelled-mochi", panels: [smelledMochi] },
     { id: "in-shifts", panels: [inShifts] },
     { id: "the-note", panels: [theNote] },
+    noteBack({ tuned: 4, line: "story.ch4.noteBack" }),
     { id: "finished-boo", panels: [finishedBoo] },
   ],
 };

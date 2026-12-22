@@ -5,6 +5,7 @@ export const SNOOZAKU_GUEST = {
   snoozaku: {
     name: "Snoozaku",
     element: "psychic",
+    keeper: true,
     girth: 2,
     prepare: async () => (await import("./snoozaku-rig")).prepareSnoozaku(),
   },

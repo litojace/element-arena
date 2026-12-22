@@ -131,6 +131,8 @@ const lines: Lines<typeof storyC4> = {
     "¿La parte que tiembla? La aldea se turna para sentarse ahí.",
   "story.ch4.morning.gotHungry": "Esperé el dirigible. Luego me dio hambre.",
   "story.ch4.morning.note": "FA~",
+  "story.ch4.noteBack":
+    "El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.",
   "story.ch4.morning.restingEyes":
     "Todos despertaron a la vez. Todos dijeron que solo descansaban los ojos.",
   "story.ch4.morning.finishedBoo":
@@ -183,8 +185,7 @@ const lines: Lines<typeof storyC4> = {
     "Alguien pequeño sueña en grande. El camino pasa justo por ahí.",
   "story.why.c4-s1":
     "Cinco sueños bonitos se cayeron por la borda. Tráelos de vuelta.",
-  "story.why.c4-t5":
-    "Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas.",
+  "story.why.c4-t5": "Este Eco de Mystowl no tiene sueño y te lanza estrellas.",
   "story.why.c4-t6": "Mystowl sabe lo que harás. Haz otra cosa.",
   "story.why.c4-t7": "Que las pesadillas no toquen el mochi. En toda la noche.",
   "story.why.c4-t8":
@@ -193,5 +194,13 @@ const lines: Lines<typeof storyC4> = {
     "Cuatro Guardianes, y los cuatro dijeron “no soy yo”. Entonces es otra cosa.",
   "story.sofar.c4.two":
     "Le decimos la nota equivocada. Vamos a buscarla. Mystowl se quedó en silencio.",
+  "story.name.c4-t1": "Parpadeo",
+  "story.name.c4-t2": "Un sueño de poder",
+  "story.name.c4-t4": "El sueño de ser grande",
+  "story.name.c4-t5": "Estrellas que caen",
+  "story.name.c4-t6": "Quien todo lo ve",
+  "story.name.c4-t7": "Mazo toda la noche",
+  "story.name.c4-t8": "Con qué sueña el comesueños",
+  "story.name.c4-s1": "Cinco sueños perdidos",
 };
 export default lines;
