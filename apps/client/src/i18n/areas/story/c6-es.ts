@@ -82,6 +82,8 @@ const lines: Lines<typeof storyC6> = {
     "Ese año, los deseos subieron con transporte incluido.",
   "story.ch6.festival.dontLetThem": "No dejes que la apaguen.",
   "story.ch6.festival.argument": "Al norte, el cielo empezó a discutir.",
+  "story.ch6.festival.next":
+    "Capítulo 7 · Dos corazones, una tormenta · Muy pronto",
   "story.keeper.flickering": "{title} · PARPADEA",
   "story.line.c6Delivery": "Pyranda: ¡Entrega especial! ¡Perdón!",
   "story.line.c6Lit": "Cindrake: ¿El brasero? Encendido. Obvio.",

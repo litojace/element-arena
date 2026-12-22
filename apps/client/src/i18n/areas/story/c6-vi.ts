@@ -83,6 +83,8 @@ const lines: Lines<typeof storyC6> = {
     "Năm đó, điều ước bay lên trời mà có xe đưa rước hẳn hoi.",
   "story.ch6.festival.dontLetThem": "Đừng để tụi nó dập tắt cái đó.",
   "story.ch6.festival.argument": "Phía bắc, bầu trời bắt đầu cãi nhau.",
+  "story.ch6.festival.next":
+    "Chương 7 · Hai Trái Tim, Một Cơn Bão · Sắp ra mắt",
   "story.keeper.flickering": "{title} · CHẬP CHỜN",
   "story.line.c6Delivery": "Pyranda: Giao hàng tận nơi! Xin lỗi nha!",
   "story.line.c6Lit": "Cindrake: Lư lửa hả? Thắp rồi. Dĩ nhiên.",

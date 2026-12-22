@@ -285,5 +285,32 @@ export const CHAPTER_6_FESTIVAL: Comic = {
         },
       ],
     },
+    {
+      // What comes next: chapter 7's Keepers, only their shape.
+      id: "next",
+      panels: [
+        {
+          backdrop: "close",
+          element: "electric",
+          width: 1,
+          ms: 2500,
+          cues: [{ at: 200, cue: "grumble", volume: 0.6 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 2500,
+          },
+          props: [
+            {
+              picture: "storm-twins-shape",
+              spot: { x: 50, bottom: 5, height: 76 },
+            },
+          ],
+          actors: [],
+          caption: "story.ch6.festival.next",
+          captionAt: 500,
+        },
+      ],
+    },
   ],
 };

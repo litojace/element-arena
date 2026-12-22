@@ -67,6 +67,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.rideHome": "那一年，愿望们坐着专车飞上了天。",
   "story.ch6.festival.dontLetThem": "别让他们把它弄灭。",
   "story.ch6.festival.argument": "在北边，天空吵起架来了。",
+  "story.ch6.festival.next": "第7章 · 两颗心，一场风暴 · 敬请期待",
   "story.keeper.flickering": "{title} · 忽明忽暗",
   "story.line.c6Delivery": "Pyranda：特快专递！对不起！",
   "story.line.c6Lit": "Cindrake：火盆？点着了。还用说。",

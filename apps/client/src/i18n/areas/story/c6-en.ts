@@ -104,6 +104,7 @@ export const storyC6 = {
   // The cliffhanger (panel 18).
   "story.ch6.festival.dontLetThem": "Don't let them snuff it.",
   "story.ch6.festival.argument": "To the north, the sky started an argument.",
+  "story.ch6.festival.next": "Chapter 7 · Two Hearts, One Storm · Coming soon",
   // The Keeper's phase, "A Place to Land": its bar's title, and the lines the
   // room sends (packages/shared/src/story/lines/c6.ts).
   "story.keeper.flickering": "{title} · FLICKERING",

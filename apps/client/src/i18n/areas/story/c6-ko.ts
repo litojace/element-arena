@@ -80,6 +80,7 @@ const lines: Lines<typeof storyC6> = {
     "그해 소원들은 전용차를 타고 하늘로 올라갔어요.",
   "story.ch6.festival.dontLetThem": "그거, 끄지 못하게 해 줘요.",
   "story.ch6.festival.argument": "북쪽에서, 하늘이 말다툼을 시작했어요.",
+  "story.ch6.festival.next": "7장 · 심장 둘, 폭풍 하나 · 곧 공개",
   "story.keeper.flickering": "{title} · 깜빡깜빡",
   "story.line.c6Delivery": "Pyranda: 특급 배송이에요! 미안해요!",
   "story.line.c6Lit": "Cindrake: 화로요? 켰죠. 당연하잖아요.",

@@ -28,6 +28,7 @@ import { HOLLOW_SET } from "./hollow";
 import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
 import { SQUARE_SET } from "./square";
+import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
@@ -61,5 +62,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SKY_TERRACE_SET,
   WISH_WALL_SET,
   FESTIVAL_THINGS_SET,
+  STORM_TWINS_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
 ];
