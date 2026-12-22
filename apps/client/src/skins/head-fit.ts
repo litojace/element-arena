@@ -42,6 +42,15 @@ function rowsOf(o: HeadOutline) {
 export const headSpan = (k: Pick<Kit, "id" | "side" | "back">, y: number) =>
   outlineSpan(headOutline(k), y);
 
+/** The height of an outline's last measured row. */
+export function outlineBottom(o: HeadOutline) {
+  let last = 0;
+  rowsOf(o).forEach(([a, b], i) => {
+    if (a || b) last = i;
+  });
+  return o.top + last * HEAD_ROW_STEP;
+}
+
 /** An outline's left and right edge at height y (art units), interpolated. */
 export function outlineSpan(o: HeadOutline, y: number): [number, number] {
   const rows = rowsOf(o);
@@ -155,15 +164,8 @@ export const browLine = (k: Pick<Kit, "id" | "side" | "back">) =>
  * The head's lowest point in the kit's view (the last measured row): what
  * grows from the back (a Goldmend's wings) roots below it.
  */
-export function headBottom(k: Pick<Kit, "id" | "side" | "back">) {
-  const o = headOutline(k);
-  const rows = rowsOf(o);
-  let last = 0;
-  rows.forEach(([a, b], i) => {
-    if (a || b) last = i;
-  });
-  return o.top + last * HEAD_ROW_STEP;
-}
+export const headBottom = (k: Pick<Kit, "id" | "side" | "back">) =>
+  outlineBottom(headOutline(k));
 
 /**
  * Where a piece that rises behind the head (a lantern on a pole slung across

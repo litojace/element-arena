@@ -19,6 +19,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
 import { headOutline } from "../../apps/client/src/skins/head-fit";
+import { stretchedToHead } from "../../apps/client/src/skins/head-stretch";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import { malletHead } from "../../apps/client/src/skins/legend-details";
 
@@ -51,6 +52,21 @@ describe("skins on a redesigned champion", () => {
     expect(headOutline(kit)).toBe(HEAD_SHAPE.pyranda.down);
     polish("pyranda");
     expect(headOutline(kit)).toBe(REDESIGN_HEAD_SHAPE.pyranda.down);
+  });
+
+  it("wear a glass helmet stretched from today's skull to the new one", () => {
+    const dot = "<i/>";
+    expect(stretchedToHead("shadopus", "down", dot)).toBe(dot);
+    for (const id of Object.keys(POLISHED) as CharacterId[]) {
+      polish(id);
+      const [sx, , , sy, tx] = /matrix\((.*?)\)/
+        .exec(stretchedToHead(id, "down", dot))![1]
+        .split(" ")
+        .map(Number);
+      // On the middle line, whatever hangs out on one side of the head.
+      expect(sx * 100 + tx, id).toBeCloseTo(100, 1);
+      for (const s of [sx, sy]) expect(Math.abs(s - 1), id).toBeLessThan(0.25);
+    }
   });
 
   it("put their emblem on the new mallet's head, mirrored in the right view", () => {
