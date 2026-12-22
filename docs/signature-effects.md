@@ -81,4 +81,12 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away   |
 | Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl   |
 | Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows |
+| Fireworks (`festival-victory`)                   | victory  | two rockets climb out of paper tubes: a red peony, a gold willow   |
+| Flower-shower (`garden-victory`)                 | victory  | whole blossoms twirl down, heap at the feet, blow away             |
+| Clock-tower (`steamworks-victory`)               | victory  | a brick clock tower grinds up; at twelve its bell rings thrice     |
+| Trophy (`trophy-victory`)                        | victory  | a gold cup with silk ribbons rises and brims with stars            |
+| Balloon (`balloon-victory`)                      | victory  | two bunches of balloons bob up, are let go and get small           |
+| Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it            |
+| Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow     |
+| Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage      |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings |
