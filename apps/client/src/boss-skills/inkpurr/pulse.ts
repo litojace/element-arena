@@ -91,7 +91,10 @@ export function drawPulse(
   const falling = smooth((age - ROLLS * 0.8) / 0.3),
     left = smooth(age / 0.06) * (1 - falling);
   if (left > 0.01)
-    wave(stage, x, y, r, { tall: 1 - 0.5 * falling, alpha: left });
+    wave(stage, x, y, r, {
+      tall: (stage.low ? 0.75 : 1) * (1 - 0.5 * falling),
+      alpha: left,
+    });
   for (const c of hit.kept.copies) {
     const v = age / 0.5;
     if (v >= 1 || !stage.sees(c.x, c.y, 130)) continue;

@@ -5,6 +5,7 @@ import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { before, behind, type Bodies, type Popped } from "./bodies";
 import {
+  big,
   drawDrops,
   drawGather,
   drawLick,
@@ -99,7 +100,7 @@ function chapter(stage: Stage, m: Moment, splits: boolean) {
       ["near", before(stage, m.y)],
     ] as const)
       stage.put(`well-${half}-${1 + nth(easeOut(u), 5)}`, m.x, y, 0, {
-        scale: 1.15,
+        scale: 1.15 * big(stage),
         alpha: smooth(u / 0.1) * (1 - smooth((u - 0.7) / 0.3)),
         depth,
       });

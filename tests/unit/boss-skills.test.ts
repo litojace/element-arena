@@ -44,66 +44,12 @@ import {
   type PicturePlace,
 } from "../../apps/client/src/battle/fx-pictures";
 
+import { cast, depthAt, pictured, state } from "./boss-skills-stage";
+
 /*
  * Boss skills 2.0 (apps/client/src/boss-skills): off until its version
  * ships, and when on it draws exactly the area that hits.
  */
-const cast = (kind: BossCast["kind"], more: Partial<BossCast> = {}) =>
-  ({
-    id: 7,
-    kind,
-    age: 0,
-    angle: 0,
-    x: 800,
-    y: 450,
-    tx: 800,
-    ty: 450,
-    radius: 240,
-    ...more,
-  }) as BossCast;
-const state = (time: number, more: object = {}) =>
-  ({ time, phase: "playing", raid: { seed: 1 }, ...more }) as Snapshot;
-
-const depthAt = (y: number) => 2 + y / 10000;
-/** The pictures `draw` puts up, with a raider (`me`) and warnings about. */
-function pictured(
-  low: boolean,
-  { me = { x: 0, y: 0 }, warnings = [] as object[], pillars = [] as object[] },
-  draw: (stage: Stage) => void,
-) {
-  const placed: PicturePlace[] = [],
-    boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450 },
-    ink: object = new Proxy({}, { get: () => () => ink }),
-    fx = {
-      lavish: !low,
-      floorSolid: ink,
-      solid: ink,
-      essential: (warn: () => void) => warn(),
-      depthAt,
-      standDepth: (ground: number) => depthAt(ground - 21),
-      picture: (p: PicturePlace) => placed.push(p),
-    };
-  draw(
-    new Stage(
-      fx as never,
-      () => {},
-      state(10, {
-        raid: { seed: 1, phase: 3, pillars, warnings },
-        players: [boss, { id: "me", hp: 100, ...me }],
-      }),
-      boss as never,
-      "grumblecrag",
-      low,
-      {
-        transformPoint: (px: number, py: number) => ({ x: px, y: py }),
-        scaleX: 1,
-        scaleY: 1,
-      } as never,
-    ),
-  );
-  return placed;
-}
-
 afterEach(() => {
   useBossSkills("grumblecrag", false);
   useBossSkills("tidewyrm", false);

@@ -5,6 +5,8 @@ import { LYING, type Put, type Stage } from "../kit/stage";
 import { flight, thrownRound, type Throw } from "../kit/thrown";
 import { INK } from "./palette";
 
+/** On Low the widest pictures are drawn a little smaller. */
+export const big = (stage: Stage) => (stage.low ? 0.84 : 1);
 /** Where its body meets the floor, below its middle; what it sorts by. */
 export const FOOT = 21,
   SORTS = 12;
@@ -20,7 +22,11 @@ export function drawPool(
   depth = LYING,
 ) {
   if (alpha > 0.01 && scale > 0.02)
-    stage.put(`pool-${seed % 2}`, x, y, 0, { scale, alpha, depth });
+    stage.put(`pool-${seed % 2}`, x, y, 0, {
+      scale: scale * big(stage),
+      alpha,
+      depth,
+    });
 }
 /** The moon in a pool: `calm` 1 lies still, 0 is broken by the ripples. */
 export function drawMoon(

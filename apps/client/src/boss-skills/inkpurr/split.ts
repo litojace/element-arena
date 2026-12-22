@@ -8,6 +8,7 @@ import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { before, behind, type Bodies } from "./bodies";
 import {
+  big,
   drawDrops,
   drawGather,
   drawMoon,
@@ -33,6 +34,7 @@ function well(
   alpha: number,
 ) {
   if (alpha <= 0.01 || !stage.sees(x, y, 140, 190)) return;
+  scale *= big(stage);
   for (const [half, depth] of [
     ["far", behind(stage, y)],
     ["near", before(stage, y)],
