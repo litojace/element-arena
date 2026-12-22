@@ -82,3 +82,25 @@ npx playwright test --config scripts/sticker-paint/playwright.config.ts
 
 `tests/unit/stickers.test.ts` fails when the pictures are older than the
 drawings. Look at a new one at 3× and at 44 px on a court's floor.
+
+## When a champion is redrawn
+
+Eleven of the 16 stickers show a champion. `painted/inputs.json` remembers
+each one's drawing, and `tests/unit/stickers.test.ts` fails, naming the champion
+and its stickers, when it changes. Whoever redraws one of these (all 18 get
+new bodies in version 2.0) places its face again in `sticker-art.ts`, paints
+and looks:
+
+| Champion    | Stickers                |
+| ----------- | ----------------------- |
+| `terradon`  | `c1-nap`                |
+| `wombolder` | `c1-hello`, `c1-dizzy`  |
+| `tidefin`   | `c2-awkward`            |
+| `glacelle`  | `c2-oops`               |
+| `duskveil`  | `c3-boo`, `c3-not-cute` |
+| `shadopus`  | `c3-sneaky`             |
+| `astrabun`  | `c4-mochi`, `c4-help`   |
+| `mystowl`   | `c4-surprise`           |
+
+The other five show Keepers: `c1-hmph`, `c2-royal`, `c2-stay`, `c3-which`,
+`c4-yawn`.

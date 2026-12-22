@@ -1,4 +1,10 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Browser,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
@@ -29,16 +35,12 @@ const SIZES = [
   { width: 852, height: 393, phone: true, island: true, lang: "en" },
   { width: 1440, height: 900, phone: false, island: false, lang: "en" },
 ] as const;
-type Size = (typeof SIZES)[number];
+type Size = Omit<(typeof SIZES)[number], "lang"> & { lang: Locale };
 const label = (s: Size) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
 const ALL = ["stickers-c1", "stickers-c2", "stickers-c3", "stickers-c4"];
 
-async function opened(
-  browser: Browser,
-  size: Omit<Size, "lang"> & { lang: Locale },
-  owned: string[],
-) {
+async function opened(browser: Browser, size: Size, owned: string[]) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
     isMobile: size.phone,
@@ -120,6 +122,20 @@ const holdStickers = (page: Page) =>
     const timer = setInterval(hold, 30);
     w.__letGo = () => clearInterval(timer);
   });
+/** Every button of the open menu is at least 44 px each way (a sticker's
+ * picture is smaller than its button). */
+const expectTouchSized = async (grid: Locator) =>
+  expect(
+    await grid.locator("button").evaluateAll((all) =>
+      all
+        .map((b) => {
+          const { width, height } = b.getBoundingClientRect();
+          return { name: b.getAttribute("aria-label"), width, height };
+        })
+        .filter((b) => b.width < 43.99 || b.height < 43.99),
+    ),
+    "menu buttons under 44 px",
+  ).toEqual([]);
 /** Whether every sticker shown in `selector` has its picture. */
 const painted = (page: Page, selector: string) =>
   expect
@@ -146,6 +162,7 @@ for (const size of SIZES) {
       await settle(page);
       // The newest pack until you pick.
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
+      await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
       expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
       await snap(page, info, `sticker-battle-menu-${label(size)}`);
@@ -155,6 +172,26 @@ for (const size of SIZES) {
       expect(await sent(page)).toEqual([
         { channel: "room", quick: "heart", sticker: "c4-mochi" },
       ]);
+      // A press anywhere else closes it at once, the joystick's included.
+      for (const at of size.phone
+        ? [
+            [size.width / 2, size.height - 20],
+            [80, size.height - 90],
+          ]
+        : [[size.width / 2, size.height / 2]]) {
+        await page.click("#battle-chat");
+        await expect(page.locator("#battle-chat")).toHaveAttribute(
+          "aria-expanded",
+          "true",
+        );
+        if (size.phone) await page.touchscreen.tap(at[0]!, at[1]!);
+        else await page.mouse.click(at[0]!, at[1]!);
+        await expect(page.locator("#battle-chat")).toHaveAttribute(
+          "aria-expanded",
+          "false",
+        );
+        await expect(grid).toBeHidden();
+      }
       // A teammate's and a rival's: over their names and in the feed.
       await page.evaluate(() => {
         const w = window as any;
@@ -324,7 +361,15 @@ for (const size of SIZES) {
   });
 }
 
-for (const size of SIZES.filter((s) => s.phone))
+// Every language here: the calls' widths decide how near Dash the menu ends.
+const RAID_SIZES = [
+  ...SIZES.filter((s) => s.phone),
+  ...(["zh-Hans", "ja", "ko"] as const).map((lang) => ({
+    ...SIZES[0],
+    lang,
+  })),
+];
+for (const size of RAID_SIZES)
   test(`stickers in a raid's quick chat at ${label(size)}`, async ({
     browser,
   }, info) => {
@@ -346,6 +391,7 @@ for (const size of SIZES.filter((s) => s.phone))
       await settle(page);
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
       await expect(grid.locator("[data-battle-ping]")).toHaveCount(3);
+      await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
       expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
       await snap(page, info, `sticker-raid-menu-${label(size)}`);
@@ -362,17 +408,19 @@ for (const size of SIZES.filter((s) => s.phone))
           .flatMap((s) => [...document.querySelectorAll(s)])
           .filter((e) => {
             const r = e.getBoundingClientRect();
+            // The skills' buttons keep 8 px more.
+            const off = e.matches(".touch-pad button") ? 8 : 0;
             return (
               r.width &&
-              g.left < r.right &&
-              r.left < g.right &&
-              g.top < r.bottom &&
-              r.top < g.bottom
+              g.left < r.right + off &&
+              r.left < g.right + off &&
+              g.top < r.bottom + off &&
+              r.top < g.bottom + off
             );
           })
           .map((e) => e.className.toString());
       });
-      expect(over, "what the open menu covers").toEqual([]);
+      expect(over, "what the open menu covers or crowds").toEqual([]);
       // A teammate's, over their head: on the arena's floor, under the rest.
       await grid.locator('[data-battle-sticker="c4-mochi"]').click();
       await expect(grid).toBeHidden();

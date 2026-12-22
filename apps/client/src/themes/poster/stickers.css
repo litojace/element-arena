@@ -1,7 +1,7 @@
 /* Comic stickers (docs/story-stickers.md): die-cut pictures with a cream rim
    of their own, so none sits on a white bubble. In the battle's quick chat, the
-   chat drawer's tray, the Plaza's wheel, in the feed, and
-   a chapter's pack as a prize. Cream is what is chosen (the picks). */
+   chat drawer's tray, the Plaza's wheel, the feed, and a
+   chapter's pack as a prize. Cream is what is chosen (the picks). */
 :root[data-ui="poster"] .sticker {
   display: block;
   width: 100%;
@@ -13,9 +13,13 @@
 }
 
 /* ── the battle: the menu's first row, over the calls (three rows, as
-   without stickers: battle-chat.ts), in four equal columns ── */
+   without stickers: battle-chat.ts), in four equal columns. No taller than
+   without them, and little wider: open, it lies over the clock ── */
 :root[data-ui="poster"] .battle-chat-grid.has-stickers {
   grid-template-columns: repeat(4, 1fr);
+}
+:root[data-ui="poster"] .battle-chat-grid.has-stickers button {
+  padding: 0 7px;
 }
 :root[data-ui="poster"]
   .battle-chat-grid.has-stickers:not(.is-watching)
@@ -31,12 +35,11 @@
 :root[data-ui="poster"] .battle-chat-grid button.is-sticker {
   display: grid;
   place-items: center;
-  height: 52px;
-  padding: 2px;
+  padding: 0;
 }
 :root[data-ui="poster"] .battle-chat-grid button.is-sticker .sticker {
-  width: 48px;
-  height: 48px;
+  width: 42px;
+  height: 42px;
 }
 /* In a raid on a phone the menu opens under the boss's bar and the party's
    list, right over the joystick: the stickers go two by two beside the calls,
@@ -52,7 +55,8 @@
   body.battle-raid.touch-mode
   .battle-chat-grid.has-stickers
   button {
-  padding: 0 7px;
+  /* Spanish, the widest, stays 8 px off Dash. */
+  padding: 0 6px;
 }
 :root[data-ui="poster"]
   body.battle-raid.touch-mode
@@ -66,16 +70,7 @@
   .battle-chat-grid.has-stickers
   button.is-sticker {
   width: 48px;
-  height: 44px;
   padding: 0;
-}
-:root[data-ui="poster"]
-  body.battle-raid.touch-mode
-  .battle-chat-grid.has-stickers
-  button.is-sticker
-  .sticker {
-  width: 42px;
-  height: 42px;
 }
 :root[data-ui="poster"] .battle-chat-say .sticker {
   display: inline-block;
