@@ -46,7 +46,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.goal":
     "Phải nhờ bác Cragmuff húc cây cột đó lại. Bạn đi chung với tui không?",
   "story.ch1.planA.imIn": "Đi chứ! Mình đi thôi!",
-  "story.ch1.planA.isThereB": "Ừ. …Có Kế hoạch B không?",
+  "story.ch1.planA.isThereB": "Đi. …Mà có Kế\u00a0hoạch\u00a0B không?",
   "story.ch1.shh.softly":
     "Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó.",
   "story.ch1.shh.underground":
