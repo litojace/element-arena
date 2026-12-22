@@ -1,0 +1,103 @@
+// A design's skeleton, worked out from its measures: where every piece hangs
+// in each drawn view.
+import type { CragmuffAnchor, CragmuffBuild } from "../../boss-cragmuff-build";
+import { faceViewAt, unit, vec, VIEWS, type Vec } from "../kit/view";
+import { eyesAt } from "./face";
+import type { Measures } from "./pieces";
+
+/** The rearing pose: nose up about the hind hips. */
+const REAR = 0.6;
+/** Stones stuck in the fleece while the volley winds up: a direction, a stone. */
+const LODGED: [Vec, number][] = [
+  [vec(0.7, 0.2, 0.55), 0],
+  [vec(-0.75, 0.25, 0.5), 1],
+  [vec(0.9, -0.1, -0.3), 2],
+  [vec(-0.9, -0.05, -0.2), 3],
+  [vec(0.2, 0.6, 0.75), 1],
+  [vec(-0.3, 0.65, 0.65), 0],
+];
+
+export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
+  const { center, size } = d.coat,
+    pivot = vec(0, d.hips.BL.y, d.hips.BL.z);
+  const reared = (p: Vec) => {
+    const y = p.y - pivot.y,
+      z = p.z - pivot.z;
+    return vec(
+      p.x,
+      pivot.y + y * Math.cos(REAR) + z * Math.sin(REAR),
+      pivot.z + z * Math.cos(REAR) - y * Math.sin(REAR),
+    );
+  };
+  // The head's height is the same in every view, so its eyes keep one line.
+  const headY = VIEWS[2].at(head).y;
+  return {
+    anchors: VIEWS.map((V) => {
+      const up = V.at(reared(head));
+      const anchors: Record<CragmuffAnchor, Vec> = {
+        FL: V.at(d.hips.FL),
+        FR: V.at(d.hips.FR),
+        BL: V.at(d.hips.BL),
+        BR: V.at(d.hips.BR),
+        head: V.at(head),
+        headR: { ...up, y: up.y + headY - V.at(head).y },
+        gem: V.at(d.core),
+        gemR: V.at(reared(d.core)),
+        body: V.at(center),
+      };
+      return anchors;
+    }),
+    headY,
+    legLength: d.leg.length,
+    rearAngle: REAR,
+    pitch: VIEWS.map((V) => (V.index % 2 ? 0.72 : V.index === 2 ? 1 : 0)),
+    lodged: VIEWS.map((V) =>
+      LODGED.map(([dir, n]) => {
+        const a = unit(dir);
+        return {
+          n,
+          q: V.at(
+            vec(
+              center.x + a.x * (size.x + 8),
+              center.y + a.y * (size.y + 8),
+              center.z + a.z * (size.z + 8),
+            ),
+          ),
+          c: V.turn(a).z,
+        };
+      }),
+    ),
+    // From behind, the coil's middle is behind the body: its rim glows.
+    hornGlow: d.coils.map(({ back, front }, v) =>
+      [...back, ...front].map(({ x, y, away }) =>
+        [0, 1, 2, 3].map(() => ({
+          x: x + (v > 2 ? away * d.horn.radius * 0.6 : 0),
+          y: y - (v > 2 ? d.horn.radius * 0.7 : 0),
+        })),
+      ),
+    ),
+    eyes: [0, 1, 2].map((v) => eyesAt(d.head, faceViewAt(d.faceYaw[v]))),
+    joints: [
+      {
+        key: "tail",
+        piece: (v) => (v === 0 ? null : `tail_${v}`),
+        on: "body",
+        at: VIEWS.map((V) => V.at(tail)),
+        behind: [true, true, true, false, false],
+        sway: 0.1,
+        give: 0.8,
+      },
+      {
+        key: "tuft",
+        piece: (v) => `tuft_${v}`,
+        on: "head",
+        at: d.faceYaw.map((yaw) =>
+          faceViewAt(yaw).at(vec(0, d.head.y * 0.98, d.head.z * 0.05)),
+        ),
+        behind: [false, false, false, false, false],
+        sway: 0.03,
+        give: 0.35,
+      },
+    ],
+  };
+}

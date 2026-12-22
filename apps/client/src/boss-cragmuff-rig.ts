@@ -14,6 +14,7 @@ import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { buildAtlas } from "./boss-cragmuff-art";
+import { bossRedesignOf } from "./boss-redesign/registry";
 import { nextFacing } from "./boss-vector-grumble";
 import {
   CRAGMUFF_FEET,
@@ -26,9 +27,18 @@ import {
 } from "./boss-cragmuff";
 
 export const CRAGMUFF_ATLAS = "cragmuff-atlas";
+/** A look's own name: after the design it is drawn in, if not today's. */
+const named = (start: string, look: CragmuffLookId, between: string) =>
+  [
+    start,
+    bossRedesignOf("grumblecrag")?.name,
+    look === "ascendant" ? look : undefined,
+  ]
+    .filter(Boolean)
+    .join(between);
 /** Each look's atlas texture. */
 export const cragmuffAtlasKey = (look: CragmuffLookId = "raid") =>
-  look === "ascendant" ? `${CRAGMUFF_ATLAS}-ascendant` : CRAGMUFF_ATLAS;
+  named(CRAGMUFF_ATLAS, look, "-");
 
 export interface CragmuffLook extends Omit<CragmuffCue, "stride" | "speed"> {
   /** The boss's position in the graphics layer (the floor is FEET below). */
@@ -60,10 +70,8 @@ interface Rig {
   stride: number;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
-const frames: Record<CragmuffLookId, Map<string, Frame>> = {
-  raid: new Map(),
-  ascendant: new Map(),
-};
+/** Each atlas's pieces, by its texture. */
+const frames = new Map<string, Map<string, Frame>>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
@@ -74,28 +82,50 @@ export const prewarmAtlas = (
 ) => {
   atlas(scene, look);
 };
-const paintAtlas = (look: CragmuffLookId) => () => buildAtlas(1, look);
-const prepaintKey = (look: CragmuffLookId) =>
-  look === "ascendant" ? "grumblecrag:ascendant" : "grumblecrag";
+/** A look's page and where each piece lies on it. */
+interface Sheet {
+  canvas: HTMLCanvasElement;
+  pieces: Record<string, (Frame & { x: number; y: number }) | null>;
+}
+const paintAtlas = (look: CragmuffLookId) => (): Sheet => {
+  const design = bossRedesignOf("grumblecrag");
+  if (design) {
+    const { canvas, frames: pieces } = design.paint();
+    return { canvas, pieces };
+  }
+  const { pages, pieces } = buildAtlas(1, look);
+  return {
+    canvas: pages[0],
+    pieces: Object.fromEntries(
+      Object.entries(
+        pieces as Record<string, (Frame & { sx: number; sy: number }) | null>,
+      ).map(([name, p]) => [name, p && { ...p, x: p.sx, y: p.sy }]),
+    ),
+  };
+};
+const prepaintKey = (look: CragmuffLookId) => named("grumblecrag", look, ":");
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
 export const prepaintAtlas = (look: CragmuffLookId = "raid") =>
   keepPrepainted(prepaintKey(look), paintAtlas(look));
 function atlas(scene: Phaser.Scene, look: CragmuffLookId) {
   const key = cragmuffAtlasKey(look);
-  if (scene.textures.exists(key) && frames[look].size) return key;
-  const A = takePrepainted(prepaintKey(look), paintAtlas(look));
-  const canvas: HTMLCanvasElement = A.pages[0];
+  const known = frames.get(key);
+  if (scene.textures.exists(key) && known) return { key, sizes: known };
+  const { canvas, pieces } = takePrepainted(
+    prepaintKey(look),
+    paintAtlas(look),
+  );
   if (scene.textures.exists(key)) scene.textures.remove(key);
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, key, canvas);
-  for (const [name, p] of Object.entries(
-    A.pieces as Record<string, (Frame & { sx: number; sy: number }) | null>,
-  )) {
+  const sizes = new Map<string, Frame>();
+  for (const [name, p] of Object.entries(pieces)) {
     if (!p) continue;
-    texture?.add(name, 0, p.sx, p.sy, p.w, p.h);
-    frames[look].set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
+    texture?.add(name, 0, p.x, p.y, p.w, p.h);
+    sizes.set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
   }
-  return key;
+  frames.set(key, sizes);
+  return { key, sizes };
 }
 
 /**
@@ -126,9 +156,16 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
   rig.y = o.y;
   rig.clock = o.time;
   const P = cragmuffPose({ ...o, stride: rig.stride, speed: rig.speed });
-  const placed = cragmuffPlacements(P, facing, phase, o.time, o.reduced, look);
-  const sheet = atlas(scene, look);
-  const sizes = frames[look];
+  const placed = cragmuffPlacements(
+    P,
+    facing,
+    phase,
+    o.time,
+    o.reduced,
+    look,
+    bossRedesignOf("grumblecrag")?.build,
+  );
+  const { key: sheet, sizes } = atlas(scene, look);
   const SC = CRAGMUFF_SCALE;
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing);

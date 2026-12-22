@@ -1,0 +1,22 @@
+// The one switch for the bosses' redesign. Nothing is registered, so the
+// game draws today's bosses; a boss drawn anew is put here by its id (the
+// ids are the old names: packages/shared/src/raid-roster.ts).
+import type { CragmuffDesign } from "./cragmuff/design";
+
+export interface BossDesigns {
+  grumblecrag: CragmuffDesign;
+}
+const active: Partial<BossDesigns> = {};
+
+/** Draw a boss in this design from now on, or as today with null. */
+export function useBossRedesign<Id extends keyof BossDesigns>(
+  id: Id,
+  design: BossDesigns[Id] | null,
+) {
+  if (design) active[id] = design;
+  else delete active[id];
+}
+/** The design a boss is drawn in, if not today's. */
+export const bossRedesignOf = <Id extends keyof BossDesigns>(
+  id: Id,
+): BossDesigns[Id] | undefined => active[id];

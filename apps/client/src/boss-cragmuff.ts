@@ -9,19 +9,12 @@
  * all four), the fleece, the horns behind, the head, the eyes, the mouth and
  * the horns in front. Phases 2–3 add one picture of cracks and crystals.
  */
+import { BOSS_SCALE, FACING, paintCragmuffPicture } from "./boss-cragmuff-art";
 import {
-  ATT,
-  BOSS_SCALE,
-  EYEP,
-  FACING,
-  HEAD_Y,
-  HORNC,
-  LEG_L,
-  LODGEDP,
-  PITCH_SCREEN,
-  REAR_A,
-  paintCragmuffPicture,
-} from "./boss-cragmuff-art";
+  TODAY,
+  type CragmuffAnchor,
+  type CragmuffBuild,
+} from "./boss-cragmuff-build";
 
 export type Phase = 1 | 2 | 3;
 /** The raid's Cragmuff, or its evolved form (the Spire's Ascendant Cragmuff). */
@@ -379,15 +372,14 @@ export function cragmuffPlacements(
   clock: number,
   reduced = false,
   look: CragmuffLookId = "raid",
+  build: CragmuffBuild = TODAY,
 ) {
+  const { legLength, rearAngle } = build;
   const ascendant = look === "ascendant";
   const F = FACING[((facing % 8) + 8) % 8],
     v: number = F.v,
-    A = ATT[v] as unknown as Record<
-      string,
-      { x: number; y: number; z: number }
-    >,
-    ps: number = PITCH_SCREEN[v];
+    A: Record<CragmuffAnchor, Pt & { z: number }> = build.anchors[v],
+    ps: number = build.pitch[v];
   const out: Placement[] = [];
   const glows: Placement[] = [];
   const root: M = F.m ? S(-1, 1) : I;
@@ -397,7 +389,7 @@ export function cragmuffPlacements(
     piv = P.sit > 0.01 ? front : hind;
   const legShort = Math.max(P.flop, 0) * 24;
   const ang =
-    (P.pitch - (P.rear - (rearOn ? REAR_A : 0)) * 0.8) * ps -
+    (P.pitch - (P.rear - (rearOn ? rearAngle : 0)) * 0.8) * ps -
     P.sit * 0.3 * ps +
     P.brot;
   let Mb = T(0, P.bdy + legShort + P.sit * 20 * (1 - 0.4 * ps));
@@ -415,7 +407,7 @@ export function cragmuffPlacements(
   if (!rearOn && still) {
     out.push(place("legs", `legs4_${v}`, body));
     for (const k of ["FL", "FR", "BL", "BR"] as const)
-      hooves.push(ap(body, A[k].x, A[k].y + LEG_L));
+      hooves.push(ap(body, A[k].x, A[k].y + legLength));
   } else if (!rearOn) {
     const order = (["FL", "FR", "BL", "BR"] as const)
       .slice()
@@ -445,13 +437,26 @@ export function cragmuffPlacements(
         mul(T(hip.x, hip.y), mul(R(rot), S(1, 1 - 0.62 * fold))),
       );
       out.push(place("leg" + k, `leg_${v}_${farK}`, m));
-      hooves.push(ap(m, 0, LEG_L));
+      hooves.push(ap(m, 0, legLength));
     }
   }
+  // the loose pieces trail behind the pose, each on its own joint
+  const sway = reduced ? 0 : Math.sin(clock * 2.1 + 1.1);
+  const hang = (on: "head" | "body", under: boolean, from: M) =>
+    build.joints.flatMap((j) => {
+      const piece = j.piece(v);
+      if (!piece || j.on !== on || j.behind[v] !== under) return [];
+      const turn =
+        j.sway * sway - j.give * (on === "head" ? P.head : P.brot + ang) * ps;
+      const m = mul(from, mul(T(j.at[v].x, j.at[v].y), R(turn)));
+      return [place(j.key, piece, m)];
+    });
+  out.push(...hang("body", true, body));
   out.push(place("body", rearOn ? `bodyR_${v}` : `body_${v}`, body));
+  out.push(...hang("body", false, body));
   if (rearOn)
     for (const k of ["BL", "BR"] as const)
-      hooves.push(ap(body, A[k].x, A[k].y + LEG_L));
+      hooves.push(ap(body, A[k].x, A[k].y + legLength));
   if (phase >= 2 || ascendant) {
     // cracks and crystals in one picture; rearing, it rides up with the chest
     // (Ascendant: magma veins from chapter 1)
@@ -460,16 +465,14 @@ export function cragmuffPlacements(
           body,
           mul(
             T(hind.x, hind.y),
-            mul(R(-REAR_A * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
+            mul(R(-rearAngle * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
           ),
         )
       : body;
     out.push(place("over", `over_${v}_${phase}`, m, 1 - P.dim * 0.5));
   }
   if (P.rocks > 0.02)
-    for (const [i, r] of (
-      LODGEDP[v] as unknown as { n: number; q: Pt; c: number }[]
-    ).entries())
+    for (const [i, r] of build.lodged[v].entries())
       if (r.c > 0.1)
         out.push(
           place(
@@ -505,7 +508,11 @@ export function cragmuffPlacements(
     );
   }
   // the head group: horns behind, head, face, horns in front
-  const hp = ap(Mb, rearOn ? A.headR.x : A.head.x, rearOn ? A.headR.y : HEAD_Y);
+  const hp = ap(
+    Mb,
+    rearOn ? A.headR.x : A.head.x,
+    rearOn ? A.headR.y : build.headY,
+  );
   const hdown = P.head * (1 - ps) * 12;
   const head = mul(
     root,
@@ -528,9 +535,11 @@ export function cragmuffPlacements(
     headItems.push(place("mouth", `mouth_${v}_${P.mouth}`, head));
   };
   horns("B");
+  headItems.push(...hang("head", true, head));
   headItems.push(place("head", `head_${v}`, head));
   if (!faceOver) face();
   horns("F");
+  headItems.push(...hang("head", false, head));
   // Ascendant: the crest of crystals on its crown (dims with the horns)
   if (ascendant)
     headItems.push(place("crest", `crest_${v}`, head, 1 - P.dim * 0.6));
@@ -540,7 +549,7 @@ export function cragmuffPlacements(
   else out.push(...headItems);
   // glows: the horns (a wind-up makes them blaze), the open core
   const on = 1 - P.dim;
-  const hornPts = (HORNC[v] as unknown as Pt[][]).map((arr) =>
+  const hornPts = build.hornGlow[v].map((arr) =>
     ap(head, arr[phase].x, arr[phase].y),
   );
   if (on > 0.02)
@@ -585,8 +594,7 @@ export function cragmuffPlacements(
         ),
       );
     }
-  const eyes =
-    v <= 2 ? (EYEP[v] as unknown as Pt[]).map((e) => ap(head, e.x, e.y)) : [];
+  const eyes = v <= 2 ? build.eyes[v].map((e) => ap(head, e.x, e.y)) : [];
   if (!core) core = ap(body, A.body.x, A.body.y);
   return {
     images: out,
@@ -604,7 +612,7 @@ export function cragmuffPlacements(
 let guideUrls: Record<string, string> = {};
 /** The ram's outline in the briefing picture at scale 1 (rig px around the floor point). */
 const GUIDE_BOUNDS = { x0: -105, x1: 126, y0: -190, y1: 13 };
-const GUIDE_GEM = (ATT[1] as unknown as { gem: { x: number; y: number } }).gem;
+const GUIDE_GEM = TODAY.anchors[1].gem;
 /**
  * The boss as an image URL for the briefing diagrams (drawn once per look),
  * with the crop around it and where its core sits. The URL is empty without

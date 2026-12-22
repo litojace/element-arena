@@ -1,0 +1,57 @@
+// In the running client's page: a raid's real server arena, held still for a
+// picture. Two climbers stand in front of the boss and nothing is cast.
+import {
+  createRaidArena,
+  packSnapshot,
+} from "../../../tests/visual/harness/rooms";
+import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+
+/** Where the boss stands (arena px); each of the twins stands a step to its side. */
+const BOSS_SPOT = [800, 400];
+/** Clear of its arena's pillars. */
+const SPOTS_OF_THEIR_OWN: Partial<Record<RaidBossId, number[]>> = {
+  grumblecrag: [930, 520],
+};
+const TWIN_STEP = 95;
+/** From the boss: the climbers, and the point it looks at, three-quarters on. */
+const CLIMBERS = [
+  [-75, 215],
+  [95, 200],
+];
+const LOOKS_AT = [130, 130];
+const TICKS = 40;
+
+export async function stageRaid(boss: RaidBossId) {
+  const page = window as any;
+  const arena: any = createRaidArena("RAID42", boss);
+  // Carry on the event numbering, or the client skips what happens.
+  arena.serial = (page.__arena?.serial ?? 0) + 5000;
+  arena.add("me", "Blaze", "voltkit");
+  arena.add("p2", "Frost", "glacelle");
+  arena.configure(1);
+  arena.start();
+  arena.phase = "playing";
+  arena.raid.gilded = false;
+  arena.nextAttack = 1e6;
+  const [x, y] = SPOTS_OF_THEIR_OWN[boss] ?? BOSS_SPOT;
+  for (let t = 0; t < TICKS; t++) {
+    arena.deadline = arena.time + 80;
+    arena.raid.submerged = false;
+    arena.raid.warnings = [];
+    arena.heroes().forEach((hero: any, i: number) => {
+      hero.x = x + CLIMBERS[i][0];
+      hero.y = y + CLIMBERS[i][1];
+      hero.hp = Math.max(hero.hp, 80);
+    });
+    arena.tick();
+    const bosses = arena.players.filter((p: any) => p.raidBoss);
+    bosses.forEach((b: any, i: number) => {
+      b.x = x + (bosses.length > 1 ? (i * 2 - 1) * TWIN_STEP : 0);
+      b.y = y;
+      b.angle = Math.atan2(y + LOOKS_AT[1] - b.y, x + LOOKS_AT[0] - b.x);
+    });
+    page.__snap = packSnapshot(arena.snapshot());
+    page.__push();
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+}
