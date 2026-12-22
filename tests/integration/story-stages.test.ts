@@ -737,9 +737,16 @@ it("drops the stage's first Shared Meteor on Terradon, with its line", async () 
   const s = await start(TO_T8);
   const { a, allies, boss } = await keeper(s);
   const terradon = allies.find((p) => p.character === "terradon")!;
-  // Cragmuff's first chapter has no meteor: on to its second.
+  // Cragmuff's first chapter has no meteor: on to its second. Terradon is
+  // kept standing on the way: in about 1 fight in 1,500 Cragmuff knocks it
+  // down first, and a downed raider is never marked, so the raid picks
+  // someone else (tests/unit/story-cues.test.ts).
   boss.hp = a.raid.maxHp * 0.6;
-  until(() => a.raid.warnings.some((w) => w.kind === "share"), 90);
+  const standing = terradon.hp;
+  until(() => {
+    terradon.hp = standing;
+    return a.raid.warnings.some((w) => w.kind === "share");
+  }, 90);
   const first = a.raid.warnings.find((w) => w.kind === "share")!;
   expect(first.targetId).toBe(terradon.id);
   expect(a.raid.message).toBe(STORY_LINES.meteorShare);
