@@ -1,5 +1,6 @@
 import { mixHex } from "../champion-markings";
-import { dot, flat, line, path, stone, type Pt } from "./kit";
+import { flat, line, path, stone, type Pt } from "./kit";
+import { flower } from "./plants";
 import type { Kit, Tones } from "./terradon-tones";
 
 /** The mountain Terradon carries, and the rim of the shell it stands in. */
@@ -12,21 +13,6 @@ const rockFill = (k: Kit, t: Tones, behind = false) =>
     [0.45, t.rock],
     [1, t.rockDark],
   ]);
-
-/** One flower of the meadow. */
-export const flower = (x: number, y: number, petal: string, r = 2.6) =>
-  [0, 1, 2, 3, 4]
-    .map((i) => {
-      const a = (i * 2 * Math.PI) / 5;
-      return dot(
-        x + Math.cos(a) * r,
-        y + Math.sin(a) * r,
-        r * 0.86,
-        r * 0.86,
-        petal,
-      );
-    })
-    .join("") + dot(x, y, r * 0.62, r * 0.62, "#fff3a0");
 
 /**
  * The foot of the mountain is a tortoise's shell again: a row of big plates,

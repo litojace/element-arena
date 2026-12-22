@@ -1,7 +1,8 @@
 import { mixHex } from "../champion-markings";
 import { definitions, dot, flat, group, line, mirrored, path } from "./kit";
 import type { Layers, Redesign } from "./registry";
-import { flower, mountainFront, mountainSide, rim } from "./terradon-mountain";
+import { flower } from "./plants";
+import { mountainFront, mountainSide, rim } from "./terradon-mountain";
 import { tonesOf, type Kit, type Tones } from "./terradon-tones";
 
 /**

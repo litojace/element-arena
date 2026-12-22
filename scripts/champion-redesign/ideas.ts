@@ -11,4 +11,10 @@ export const IDEAS: Partial<Record<CharacterId, string>> = {
   glacelle: "One line of ice around a warm heart.",
   sunbara: "Lit by its own sun.",
   wombolder: "The door of its own burrow, with a tally of who bounced off.",
+  mossloth: "A garden that forgot to move.",
+  pangrove: "A bud that can close, with one long nose looking out.",
+  astrabun: "Its ears are the crescent moon, with the night inside them.",
+  lumoth: "A lampshade of wings, with the light inside.",
+  mystowl: "An eclipse that looks back.",
+  duskveil: "The lantern is the only thing that is really there.",
 };

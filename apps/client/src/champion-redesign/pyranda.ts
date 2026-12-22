@@ -291,9 +291,9 @@ export const pyrandaRedesign: Redesign = {
             [102, 156, 8],
             [122, 166, 14],
             [145, 161, 20.5],
-            [160, 141, 20],
+            [159, 141, 20],
             [162, 123, 14],
-            [168.5, 110, 4],
+            [166.5, 110, 4],
           ],
           back,
         ),
@@ -331,7 +331,8 @@ export const pyrandaRedesign: Redesign = {
             ? "M124 118Q138 126 140 142Q138 152 130 151Q122 148 122 138"
             : "M118 117Q134 122 146 134Q152 143 144 147Q130 148 118 134",
         ),
-        earFar: ear(k, t, -1, { back }) + ear(k, t, 1, { back }),
+        earFar:
+          ear(k, t, -1, { back, dx: -2 }) + ear(k, t, 1, { back, dx: -2 }),
         head: back ? headBack(k, t) : headFront(k, t),
         eyes: back
           ? ""

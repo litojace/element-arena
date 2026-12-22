@@ -4,6 +4,9 @@ import { cindrakeRedesign } from "./cindrake";
 import { coilemurRedesign } from "./coilemur";
 import { glacelleRedesign } from "./glacelle";
 import { pyrandaRedesign } from "./pyranda";
+import { astrabunRedesign } from "./astrabun";
+import { mosslothRedesign } from "./mossloth";
+import { pangroveRedesign } from "./pangrove";
 import type { Redesign } from "./registry";
 import { sunbaraRedesign } from "./sunbara";
 import { terradonRedesign } from "./terradon";
@@ -21,4 +24,7 @@ export const REDESIGNS: Partial<Record<CharacterId, Redesign>> = {
   glacelle: glacelleRedesign,
   sunbara: sunbaraRedesign,
   wombolder: wombolderRedesign,
+  astrabun: astrabunRedesign,
+  mossloth: mosslothRedesign,
+  pangrove: pangroveRedesign,
 };
