@@ -29,6 +29,9 @@ export interface PropShape {
   /** How much of its width meets the ground (a house's walls under its
    *  eaves, a tree's trunk), 0..1; nearly all of it by default. */
   foot?: number;
+  /** How far east of its middle that is at size 1 (a lamp's post, to one
+   *  side of its arm); west once it is turned round. */
+  footAt?: number;
   /** A run of wall: its shadow is a strip along its foot. */
   long?: boolean;
   /**

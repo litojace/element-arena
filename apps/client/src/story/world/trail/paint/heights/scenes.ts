@@ -42,13 +42,12 @@ export const HEIGHTS_SCENES = {
   // Sheep clouds asleep, every face showing. East of the stop the comic
   // "Wide Awake" sits on the road (its ring as big as a stop's), where you
   // come out of Lotus' dream: the pond it dreamt lies before it, the
-  // shepherd's crook and the flock behind, all clear of its ring.
+  // flock and the shepherd's crook on its fence behind, all clear of its ring.
   sheepField: [
     far("cloudSheep", -138, 38, 0.75),
-    far("crook", 139, 28, 1, "flock"),
     turned(far("cloudSheep", 188, 34, 0.95, "flock")),
-    far("pasture", 194, 71, 0.76, "flock"),
-    near("dreamtPond", 181, 76),
+    far("pasture", 188, 71, 0.76, "flock"),
+    near("pond", 181, 76),
   ],
   // The five dreams that blew over the edge float over the bridge east of
   // it, where the comic about bringing them back is read.

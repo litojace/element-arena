@@ -20,8 +20,6 @@ export const ART_BOXES = {
   barrel: { x: -46, y: -106, w: 92, h: 114 },
   coil: { x: -62, y: -70, w: 150, h: 74 },
   airship: { x: -170, y: -76, w: 390, h: 212 },
-  crook: { x: -38, y: -240, w: 76, h: 244 },
-  dreamtPond: { x: 28, y: 0, w: 364, h: 164 },
   lostDreams: { x: 0, y: 0, w: 320, h: 344 },
 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
@@ -29,6 +27,7 @@ export type ArtKind = keyof typeof ART_BOXES;
 export type HeightsKind =
   | ArtKind
   | "pasture"
+  | "pond"
   | "bollard"
   | "crystals"
   | "starGlobe"
@@ -51,20 +50,21 @@ export const HEIGHTS_SHAPES: Readonly<Record<HeightsKind, PropShape>> = {
   mintHouse: art("mintHouse", 112, { landmark: true, foot: 0.7 }),
   butterHouse: art("butterHouse", 112, { landmark: true, foot: 0.7 }),
   lilacHouse: art("lilacHouse", 112, { landmark: true, foot: 0.7 }),
-  streetLamp: art("streetLamp", 44, { foot: 0.3 }),
+  // Its post stands to one side of its arm.
+  streetLamp: art("streetLamp", 44, { foot: 0.3, footAt: -12.5 }),
   puffTree: art("puffTree", 78, { foot: 0.2 }),
   cloudSheep: art("cloudSheep", 78),
   observatory: art("observatory", 118, { landmark: true, foot: 0.7 }),
   // Floating, or moored in the air: they cast no shade on the turf.
   perch: art("perch", 124, { flat: true, between: true }),
   airship: art("airship", 236, { flat: true, landmark: true }),
-  // Rings on the turf and dreams in the air: nothing here casts a shade.
-  dreamtPond: art("dreamtPond", 94, { flat: true }),
+  // Dreams in the air, and water in the ground: nothing to cast a shade.
   lostDreams: art("lostDreams", 184, { flat: true, between: true }),
-  crook: art("crook", 27),
+  pond: { w: 94, h: 42, flat: true },
   barrel: art("barrel", 28),
   coil: art("coil", 40),
-  pasture: { w: 112, h: 34 },
+  // A fence, a crook leaning on its west end.
+  pasture: { w: 128, h: 80 },
   bollard: { w: 14, h: 34 },
   crystals: { w: 46, h: 44 },
   starGlobe: { w: 66, h: 92, landmark: true, foot: 0.5 },

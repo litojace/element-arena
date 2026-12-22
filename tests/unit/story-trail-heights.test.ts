@@ -10,6 +10,7 @@ import {
   ART_BOXES,
   type HeightsKind,
 } from "../../apps/client/src/story/world/trail/paint/heights/shapes";
+import { footX } from "../../apps/client/src/story/world/trail/paint/prop-paint";
 import { LOST_DREAMS } from "../../apps/client/src/story/world/trail/paint/heights/lost-dreams";
 import {
   frontRim,
@@ -69,8 +70,8 @@ describe("Dozy Heights' trail", () => {
   // A comic after the opening has no scene of its own (trail-way.ts), so what
   // tells of it is laid by its neighbour: move the comic and this says so.
   it.each([
-    ["ch4.captain", "dreamtPond"],
-    ["ch4.captain", "crook"],
+    ["ch4.captain", "pond"],
+    ["ch4.captain", "pasture"],
     ["ch4.back-again", "lostDreams"],
   ] as const)("keeps beside %s its own %s", (id, kind) => {
     const [state] = freshStoryState([chapter]).chapters;
@@ -80,6 +81,20 @@ describe("Dozy Heights' trail", () => {
     const mine = placeScenes(frame).placements.filter((p) => p.kind === kind);
     expect(mine).toHaveLength(1);
     expect(Math.abs(mine[0].x - x)).toBeLessThan(60);
+  });
+
+  // The lamps' shadows once lay beside their feet (22 Dec).
+  it("shades every street lamp under its own foot, whichever way it turns", () => {
+    const lamps = placeScenes(frame).placements.filter(
+      (p) => p.kind === "streetLamp",
+    );
+    expect(new Set(lamps.map((p) => p.flip))).toEqual(new Set([true, false]));
+    // Its post stands at 0 in its box; turned round, at 42 (draw.ts).
+    const { x, w } = ART_BOXES.streetLamp;
+    for (const p of lamps) {
+      const post = ((p.flip ? 42 : 0) - (x + w / 2)) / w;
+      expect(footX(p)).toBeCloseTo(p.x + post * (p.box.x1 - p.box.x0), 0);
+    }
   });
 
   it("floats the five lost dreams apart, whole in their box", () => {

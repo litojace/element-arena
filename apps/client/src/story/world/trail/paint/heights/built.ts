@@ -8,7 +8,12 @@ import {
   trace,
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
-import { form, solid } from "../../../../comic/scenery/paint/heights-form";
+import {
+  duskShade,
+  form,
+  solid,
+} from "../../../../comic/scenery/paint/heights-form";
+import { crook } from "../../../../comic/scenery/paint/heights-pasture";
 import { fence } from "../../../../comic/scenery/paint/heights-field";
 import {
   DUSK,
@@ -17,22 +22,52 @@ import {
 } from "../../../../comic/scenery/paint/heights-light";
 import { pillow } from "../../../../comic/scenery/paint/heights-cushions";
 import { post } from "../../../../comic/scenery/paint/heights-town";
+import { drawComic } from "../comic-prop";
 import type { Stand } from "../stand";
 import { HEIGHTS_SHAPES } from "./shapes";
 
-/** A run of the Sheep Field's fence. */
+/** The crook, in the comic painter's own units, and the lean it rests at. */
+const CROOK = {
+  box: { x: -16, y: -240, w: 78, h: 244 },
+  h: 236,
+  lean: 52,
+} as const;
+/** The fence, whose west end the crook leans on, and the crook's foot. */
+const FENCE = { x: 8, w: 112, h: 34 } as const;
+const CROOK_FOOT = { x: -54, down: 8, size: 0.35 } as const;
+
+/** A run of the Sheep Field's fence, the shepherd's crook leant on it. */
 export function pasture(c: Ctx, s: Stand) {
-  const { w, h } = HEIGHTS_SHAPES.pasture;
   const line = {
-    x: s.x,
+    x: s.x + FENCE.x * s.k,
     y: s.y,
-    rx: (w / 2 - 3) * s.k,
+    rx: (FENCE.w / 2 - 3) * s.k,
     ry: 0,
     depth: 0,
     seed: s.seed,
   };
   const spots = [-1, -0.5, 0, 0.5, 1].map((u) => [u, 0] as const);
-  fence(c, line, spots, h * s.k, DUSK);
+  fence(c, line, spots, FENCE.h * s.k, DUSK);
+  const x = s.x + CROOK_FOOT.x * s.k,
+    y = s.y + CROOK_FOOT.down * s.k,
+    k = CROOK_FOOT.size * s.k;
+  duskShade(
+    c,
+    (shade) => {
+      shade.beginPath();
+      shade.ellipse(x + 5 * s.k, y, 10 * s.k, 2.6 * s.k, 0, 0, Math.PI * 2);
+      shade.fill();
+    },
+    2,
+  );
+  const { box } = CROOK;
+  drawComic(
+    c,
+    { box, paint: (own) => crook(own, 0, 0, CROOK.h, CROOK.lean, DUSK) },
+    { ...s, x: x + (box.x + box.w / 2) * k, y: y + (box.y + box.h) * k },
+    box.w * k,
+    DUSK.haze,
+  );
 }
 
 /** A mooring post, a rope made fast round it. */
