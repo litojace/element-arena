@@ -15,6 +15,7 @@ const lines: Lines<typeof story> = {
 
   "story.title.ally": "盟友",
   "story.echo.name": "{name}的回响",
+  "story.keeper.count": "阶段进度",
   "story.rule.noUltimate": "本关不能用大招。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",

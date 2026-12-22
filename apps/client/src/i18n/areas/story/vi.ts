@@ -15,6 +15,7 @@ const lines: Lines<typeof story> = {
 
   "story.title.ally": "Đồng minh",
   "story.echo.name": "Echo {name}",
+  "story.keeper.count": "Tiến độ giai đoạn",
   "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",

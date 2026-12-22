@@ -15,6 +15,7 @@ const lines: Lines<typeof story> = {
 
   "story.title.ally": "아군",
   "story.echo.name": "{name} 에코",
+  "story.keeper.count": "페이즈 진행도",
   "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",

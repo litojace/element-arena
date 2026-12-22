@@ -15,6 +15,7 @@ const lines: Lines<typeof story> = {
 
   "story.title.ally": "味方",
   "story.echo.name": "{name}のエコー",
+  "story.keeper.count": "フェーズの進み具合",
   "story.rule.noUltimate": "ここでは必殺技なし。",
 
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",

@@ -23,6 +23,8 @@ export const STORY_LINES = Object.assign(
   ...STORY_LINES_BY_CHAPTER,
 ) as AllOf<(typeof STORY_LINES_BY_CHAPTER)[number]>;
 export type StoryLineKey = keyof typeof STORY_LINES;
+/** A line's own words, as the server sends them. */
+export type StoryLine = (typeof STORY_LINES)[StoryLineKey];
 
 const BY_WORDS = new Map(
   (Object.entries(STORY_LINES) as [StoryLineKey, string][]).map(

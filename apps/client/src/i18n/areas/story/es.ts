@@ -15,6 +15,7 @@ const lines: Lines<typeof story> = {
 
   "story.title.ally": "Aliado",
   "story.echo.name": "Eco de {name}",
+  "story.keeper.count": "Progreso de la fase",
   "story.rule.noUltimate": "Aquí no hay definitivas.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",

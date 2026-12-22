@@ -29,6 +29,8 @@ export const story = {
   // A story room's seats (story/story-names.ts).
   "story.title.ally": "Ally",
   "story.echo.name": "{name} Echo",
+  // A Keeper's phase that counts, read aloud with its "4/9" (raid-hud.ts).
+  "story.keeper.count": "Phase progress",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here.",
 
