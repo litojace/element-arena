@@ -131,7 +131,7 @@ What has no recording is synthesized (`sfx.ts`): a recipe is up to eight short l
 The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trước", the story first). These are the comic's hum, sour note, breeze, snore, burst, dirt patter, page turn and bubble pop, and the star reveal's tings, whoosh and chime.
 
 - **The files:** CC0 recordings from OpenGameArt, cut, levelled and encoded as AAC .m4a, a few kilobytes each, in `apps/client/src/sounds/`. `CREDITS.md` there has each one's source, author and licence; `scripts/sounds/cut-story-sounds.py` remakes them.
-- **The data:** `sounds/sound-files.ts` lists each file and its level (`SOUND_FILES`), and which cue plays which (`CUE_SOUNDS`). The comic's map is `COMIC_RECORDINGS` in `story/comic/comic-sounds.ts`.
+- **The data:** `sounds/files/` holds each set's files and levels, `sounds/sound-files.ts` lists the sets (`SOUND_FILES`) and which cue plays which (`CUE_SOUNDS`). The comic's cues, each with its recording, are in `story/comic/cues/` ([story-comics.md](story-comics.md), "A new sound").
 - **Playback:** they go through the effects bus like the synthesized effects (`audio.ts` `sfx`), so the Effects slider and mute apply.
 - **Loading:** all are fetched and decoded at launch, after the Lobby's song and before the others, one at a time. None loads when it is due.
 - **A missing file:** if a file can't be had, its synthesized recipe plays instead (CI's Chromium, which has no AAC decoder, hears the recipes).
