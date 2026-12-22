@@ -129,12 +129,40 @@ for (const size of SIZES)
       }
     });
 
+type Watching = Window & { __dimmed?: Map<string, number> };
+/** Looks each frame at how much of each shows, all its views together. */
+const watchTheirViews = (page: Page) =>
+  page.evaluate(() => {
+    const dimmed = ((window as Watching).__dimmed = new Map());
+    const look = () => {
+      for (const k of document.querySelectorAll<HTMLElement>(
+        "#lobby-keepers .dk",
+      )) {
+        // Behind a curtain it is out of sight, and comes in with a fade.
+        if (["away", "peek"].includes(k.dataset.view!)) continue;
+        const through = [...k.querySelectorAll(".dk-view.is-on")]
+          .map((v) => 1 - Number(getComputedStyle(v).opacity))
+          .reduce((a, b) => a * b, 1);
+        const way = `${k.dataset.keeper} ${k.dataset.view}`;
+        dimmed.set(way, Math.min(dimmed.get(way) ?? 1, 1 - through));
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+/** Who has been less than 60% there since, and how much of them was. */
+const dimmest = (page: Page) =>
+  page.evaluate(() =>
+    [...(window as Watching).__dimmed!].filter(([, shows]) => shows < 0.6),
+  );
+
 test("they get about, two at a time, and every one is always somewhere", async ({
   browser,
 }) => {
   const { context, page, errors } = await openAt(browser, SIZES[0], SEVEN);
   try {
     await expect.poll(() => inDen(page)).toEqual([...BODIES]);
+    await watchTheirViews(page);
     const seen = new Map<string, Set<string>>();
     for (let look = 0; look < 60; look++) {
       const now = await page.evaluate(() =>
@@ -155,6 +183,9 @@ test("they get about, two at a time, and every one is always somewhere", async (
       }
       await page.waitForTimeout(400);
     }
+    // A view gives way to the next without a hole between them: on a turn
+    // the bubble once went out and came back (22 Dec).
+    expect(await dimmest(page)).toEqual([]);
     const went = [...seen].filter(([, at]) => at.size > 2).map(([id]) => id);
     expect(went.length, `went: ${went}`).toBeGreaterThan(1);
     expect(errors).toEqual([]);
@@ -391,7 +422,7 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
     await expect(caught).toHaveCount(0);
     await expect.poll(() => inDen(page)).toEqual([...BODIES]);
     await expect.poll(moving).toBe(0);
-    // Past every moment they would have had (acts.ts: one in 0.9 to 2.2 s).
+    // Past every moment they would have had (acts.ts: a blink in 0.7 to 1.7 s).
     await page.waitForTimeout(2600);
     expect(await moving()).toBe(0);
     await page.locator('.dk[data-keeper="grumblecrag"]').tap();

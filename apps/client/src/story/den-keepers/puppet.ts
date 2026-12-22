@@ -112,8 +112,10 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
 
   /** One view fades into another; `null` is none at all. */
   function change(to: View | null, way: 1 | -1 = dir, ms = FADE) {
-    const old = shown ? viewOf(shown) : null,
-      next = to ? viewOf(to) : null;
+    const next = to ? viewOf(to) : null,
+      was = shown ? viewOf(shown) : null,
+      // Only turned round: its other side fades out as a copy of it.
+      old = was && was === next ? copyOf(was) : was;
     dir = way;
     shown = to;
     el.dataset.view = to ?? "away";
@@ -122,17 +124,25 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       next.classList.add("is-on");
       animate(next, [{ opacity: 0 }, { opacity: 1 }], ms, "ease-out");
     }
-    if (old && old !== next) {
+    if (old) {
       const out = animate(
         old,
         [{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }],
         ms,
       );
-      out.finished.then(
-        () => old !== (shown && viewOf(shown)) && old.classList.remove("is-on"),
-        () => {},
-      );
+      const done = () => {
+        if (old !== was) old.remove();
+        else if (old !== (shown && viewOf(shown)))
+          old.classList.remove("is-on");
+      };
+      out.finished.then(done, old === was ? () => {} : done);
     }
+  }
+  /** What a view shows now, over it, for a moment. */
+  function copyOf(view: HTMLElement) {
+    const copy = view.cloneNode(true) as HTMLElement;
+    view.after(copy);
+    return copy;
   }
   const wait = (ms: number) =>
     // An animation, so it stops when the Lobby is covered (hold()).
