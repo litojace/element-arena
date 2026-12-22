@@ -1,5 +1,23 @@
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 
+/**
+ * Phaser reads a shape's first point without looking: a shape of no points
+ * throws there, and an error in a frame ends the game's frame loop. The
+ * catalogue's canvas lets one through, so the recorder must not.
+ */
+function asStrictAsPhaser<T extends object>(g: T): T {
+  const own = g as Record<string, (...a: unknown[]) => unknown>;
+  for (const name of ["strokePoints", "fillPoints"]) {
+    const draw = own[name];
+    own[name] = (points, ...rest) => {
+      if (!(points as unknown[]).length)
+        throw new Error(`${name}: a shape of no points (Phaser throws)`);
+      return draw(points, ...rest);
+    };
+  }
+  return g;
+}
+
 /** A 2D context that records what is drawn and where. */
 export function recorder() {
   const calls: string[] = [];
@@ -64,7 +82,9 @@ export function recorder() {
   });
   return {
     ctx: ctx as unknown as CanvasRenderingContext2D,
-    g: canvasGraphics(ctx as unknown as CanvasRenderingContext2D),
+    g: asStrictAsPhaser(
+      canvasGraphics(ctx as unknown as CanvasRenderingContext2D),
+    ),
     calls,
     bounds: () => ({ minX, maxX, minY, maxY }),
     /** Points of every shape that can be seen (an ellipse: its middle). */

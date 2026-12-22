@@ -133,6 +133,18 @@ describe("signature effects", () => {
     },
   );
 
+  it.each(ALL.map((s) => [s.id, s] as const))(
+    "%s draws at whatever moment a frame falls",
+    (id, scene) => {
+      for (const plain of [false, true])
+        for (let t = 0; t <= scene.length + 0.05; t += 1 / 480)
+          expect(
+            () => scene.at(t, plain),
+            `${id} at ${t.toFixed(3)} s`,
+          ).not.toThrow();
+    },
+  );
+
   it("play no particles: the shared bursts and flourishes are not theirs", () => {
     for (const { id } of entrances) {
       const emitted: unknown[] = [];

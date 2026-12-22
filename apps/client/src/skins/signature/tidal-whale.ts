@@ -312,7 +312,9 @@ function whale(
   const joints = [0.06, 0.24, 0.42, 0.6, 0.78, 0.94]
     .map((at, i) => ({ q: near(at), k: i % 2 ? 0.62 : 0.12 }))
     .flatMap(({ q, k }) => (q ? [s.at(off(q, k))] : []));
-  g.lineStyle(1.5 * s.u, STAR.shade, 0.9 * alpha).strokePoints(joints);
+  // None is out of the water yet as its nose breaks the surface.
+  if (joints.length > 1)
+    g.lineStyle(1.5 * s.u, STAR.shade, 0.9 * alpha).strokePoints(joints);
   for (const [i, q] of body.entries())
     if (!plain && i % 3 === 1 && q.s > 0.25) {
       const p = s.at(off(q, mix(-0.2, 0.75, hash(i))));
