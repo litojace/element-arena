@@ -19,8 +19,8 @@ import {
 import { lanternDescent } from "../../apps/client/src/story/keepers/lumiwick";
 import { columnRise } from "../../apps/client/src/story/keepers/lumiwick-fx";
 import {
-  flameHides,
-  flameVeil,
+  fireSides,
+  hiddenByFire,
 } from "../../apps/client/src/story/keepers/lumiwick-fire";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { RaidState } from "../../packages/shared/src/raid";
@@ -93,33 +93,49 @@ describe("the columns of light", () => {
 
 describe("a brazier's fire", () => {
   const bowl = { x: 600, y: 560 };
-  const by = (x: number, y: number, hp = 50) =>
-    flameHides({ players: [{ x, y, hp }] } as unknown as Snapshot, bowl);
+  const room = (...at: [number, number, number?][]) =>
+    ({
+      players: at.map(([x, y, hp = 50]) => ({ x, y, hp })),
+    }) as unknown as Snapshot;
+  const by = (...at: [number, number, number?][]) =>
+    hiddenByFire(room(...at), bowl);
 
   it("hides who stands behind it, not who stands in front or beside", () => {
-    expect(by(600, 545)).toBe(true);
-    expect(by(615, 560)).toBe(true);
-    expect(by(600, 600)).toBe(false);
-    expect(by(660, 545)).toBe(false);
-    expect(by(600, 440)).toBe(false);
+    expect(by([600, 545])).toBe(545);
+    expect(by([615, 560])).toBe(560);
+    expect(by([600, 600])).toBeUndefined();
+    expect(by([660, 545])).toBeUndefined();
+    expect(by([600, 440])).toBeUndefined();
+    expect(by([600, 545, 0])).toBeUndefined();
   });
 
-  it("sinks to half and fades to about a third there, over a moment", () => {
+  it("has to pass the farthest back of all it hides", () => {
+    expect(by([600, 555], [590, 530], [610, 700])).toBe(530);
+  });
+
+  it("crosses from in front of them to behind, whole, over a moment", () => {
     const key = {};
-    const at = (clock: number, hidden: boolean) =>
-      flameVeil(key, 0, hidden, clock);
-    expect(at(0, false)).toEqual({ tall: 1, alpha: 1 });
+    const at = (clock: number, hidden?: number) =>
+      fireSides(key, 0, hidden, clock);
+    expect(at(0)).toMatchObject({ front: 1, behind: 0, brazier: 1 });
     let last = 1;
     for (let clock = 0.02; clock < 0.5; clock += 0.02) {
-      const { alpha } = at(clock, true);
-      expect(last - alpha).toBeLessThan(0.12);
-      last = alpha;
+      const { front, behind } = at(clock, 545);
+      expect(front + behind).toBeCloseTo(1);
+      expect(last - front).toBeGreaterThanOrEqual(0);
+      expect(last - front).toBeLessThan(0.12);
+      last = front;
     }
-    expect(at(0.6, true).tall).toBeCloseTo(0.5);
-    expect(at(0.6, true).alpha).toBeCloseTo(0.35);
-    expect(at(0.62, false).alpha).toBeLessThan(0.5);
+    const passed = at(0.6, 545);
+    expect(passed).toMatchObject({ front: 0, behind: 1, y: 545 });
+    expect(passed.brazier).toBeCloseTo(0.35);
+    // Stepping out: it comes back from where they stood.
+    const back = at(0.65);
+    expect(back.y).toBe(545);
+    expect(back.front).toBeGreaterThan(0);
+    expect(back.behind).toBeGreaterThan(0);
     // Another brazier's fire is its own.
-    expect(flameVeil(key, 1, false, 0.62)).toEqual({ tall: 1, alpha: 1 });
+    expect(fireSides(key, 1, undefined, 0.65).front).toBe(1);
   });
 });
 

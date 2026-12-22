@@ -20,7 +20,11 @@ import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import type { LayerAt } from "./raid-layers";
 import { landingState } from "./story/keepers/lumiwick";
-import { flameHides, flameVeil } from "./story/keepers/lumiwick-fire";
+import {
+  fireSides,
+  hiddenByFire,
+  IN_FRONT,
+} from "./story/keepers/lumiwick-fire";
 import {
   RIM,
   SCORCH_R,
@@ -317,56 +321,66 @@ export function paintSkyTerrace(
     // The brazier stands up and sorts with the raiders.
     const d = sortAt(b.y + 30);
     // The story's phase keeps its holders in sight behind their braziers.
-    const veil = landingState(r)
-      ? flameVeil(g, bi, flameHides(state, b), state.time)
-      : { tall: 1, alpha: 1 };
-    put("body", b.x, b.y, { alpha: veil.alpha, depth: d });
+    const sides = landingState(r)
+      ? fireSides(g, bi, hiddenByFire(state, b), state.time)
+      : IN_FRONT;
+    put("body", b.x, b.y, { alpha: sides.brazier, depth: d });
     if (L.heat > 0)
       put("coals", b.x, b.y, {
-        alpha: clamp(L.heat * 1.1) * veil.alpha,
+        alpha: clamp(L.heat * 1.1) * sides.brazier,
         depth: d + 1e-6,
       });
     const fs = L.flame * (L.lit ? boost : 1);
     if (fs > 0) {
+      // Its fire, `depth` over the bowl or just behind who stands there.
+      const burn: typeof put = (name, x, y, o = {}) => {
+        const { alpha = 1, depth = 0 } = o;
+        const side = (share: number, from: number) =>
+          put(name, x, y, { ...o, alpha: alpha * share, depth: from + depth });
+        side(sides.front, d);
+        if (sides.behind > 0) side(sides.behind, sortAt(sides.y) - 2e-5);
+      };
       const f1 = nz(t, bi * 5),
         f2 = nz(t * 1.3, bi * 5 + 2);
       const sput =
         L.dying && !reduced ? 0.86 + 0.14 * Math.sin(t * 19 + bi) : 1;
       const fy = b.y + RIM.iy + 1;
-      put("flame-o", b.x - 4 + f2 * 2, fy, {
+      burn("flame-o", b.x - 4 + f2 * 2, fy, {
         sx: fs * 0.7,
-        sy: fs * (0.62 + f2 * 0.1) * sput * veil.tall,
+        sy: fs * (0.62 + f2 * 0.1) * sput,
         rot: -0.28 + f2 * 0.08,
-        alpha: (L.lit ? 0.9 : 0.75) * veil.alpha,
-        depth: d + 2e-6,
+        alpha: L.lit ? 0.9 : 0.75,
+        depth: 2e-6,
       });
-      put("flame-o", b.x + f1 * 1.5, fy, {
+      burn("flame-o", b.x + f1 * 1.5, fy, {
         sx: fs * (1 + f1 * 0.06),
-        sy: fs * (1 + f1 * 0.14) * sput * veil.tall,
-        alpha: veil.alpha,
+        sy: fs * (1 + f1 * 0.14) * sput,
         rot: f1 * 0.05,
-        depth: d + 3e-6,
+        depth: 3e-6,
       });
-      put("flame-c", b.x + f1, fy + 1, {
+      burn("flame-c", b.x + f1, fy + 1, {
         sx: fs * 1.05,
-        sy: fs * (1 + f2 * 0.12) * sput * veil.tall,
+        sy: fs * (1 + f2 * 0.12) * sput,
         add: true,
-        alpha: (L.lit ? 1 : 0.8) * veil.alpha,
-        depth: d + 4e-6,
+        alpha: L.lit ? 1 : 0.8,
+        depth: 4e-6,
       });
-      put("rimfront", b.x, b.y, { alpha: veil.alpha, depth: d + 5e-6 });
+      put("rimfront", b.x, b.y, {
+        alpha: sides.brazier,
+        depth: d + 5e-6,
+      });
       if (!low) {
-        put("glow", b.x, fy - 20 * fs, {
+        burn("glow", b.x, fy - 20 * fs, {
           s: 0.5 + 0.55 * fs,
           add: true,
-          alpha: (L.lit ? 0.7 : 0.45) * (0.88 + 0.12 * f1) * veil.alpha,
-          depth: d + 6e-6,
+          alpha: (L.lit ? 0.7 : 0.45) * (0.88 + 0.12 * f1),
+          depth: 6e-6,
         });
         if (!reduced) {
           const n = L.lit ? 3 : 1;
           for (let i = 0; i < n; i++) {
             const ph = (t * (0.7 + i * 0.13) + i / n + bi * 0.37) % 1;
-            put(
+            burn(
               "spark",
               b.x + Math.sin(i * 2.1 + t * 2.6 + bi) * 10 * ph,
               fy - 14 - ph * 64 * fs,
@@ -374,16 +388,16 @@ export function paintSkyTerrace(
                 s: 0.9 - ph * 0.4,
                 add: true,
                 alpha: 1 - ph,
-                depth: d + 7e-6,
+                depth: 7e-6,
               },
             );
           }
           if (L.dying) {
             const ph = (t * 0.6 + bi * 0.3) % 1;
-            put("smoke", b.x + ph * 8, fy - 30 - ph * 46, {
+            burn("smoke", b.x + ph * 8, fy - 30 - ph * 46, {
               s: 0.55 + ph * 0.8,
               alpha: 0.9 * (1 - ph) * Math.min(1, ph * 4),
-              depth: d + 8e-6,
+              depth: 8e-6,
             });
           }
         }

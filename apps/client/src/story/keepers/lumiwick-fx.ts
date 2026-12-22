@@ -19,7 +19,12 @@ import {
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
 import { landingState, ringHolder } from "./lumiwick";
-import { flameHides, flameVeil } from "./lumiwick-fire";
+import {
+  fireSides,
+  footOf,
+  hiddenByFire,
+  type FireSides,
+} from "./lumiwick-fire";
 
 /** How long your ring's mark takes to come in and go (s). */
 const MARK_FADE = 0.3;
@@ -39,6 +44,9 @@ const COLUMN = {
     [20, 0.75, CORE, 0.85],
   ],
 } as const;
+
+/** Enough to sort a light just past what stands on the same line (px). */
+const NUDGE = 0.2;
 
 /**
  * How tall a column stands (0-1) at a share of the count. Reduce motion:
@@ -81,7 +89,7 @@ export function drawPlaceToLand(
       fx,
       b,
       columnRise(b.progress, reduced),
-      flameVeil(fx, i, flameHides(state, b), clock),
+      fireSides(fx, i, hiddenByFire(state, b), clock),
       clock + i,
       reduced,
     );
@@ -116,28 +124,31 @@ function column(
   fx: Fx,
   bowl: { x: number; y: number },
   rise: number,
-  veil: ReturnType<typeof flameVeil>,
+  sides: FireSides,
   clock: number,
   reduced: boolean,
 ) {
   if (rise <= 0) return;
   const breath = reduced ? 1 : 1 + Math.sin(clock * 5) * 0.04;
   const foot = bowl.y - COLUMN.bowl;
-  fx.at(bowl.y);
-  for (const [wide, reach, color, light] of COLUMN.lights) {
-    const half = wide * (0.6 + 0.4 * rise),
-      tall = COLUMN.tall * reach * rise * breath * veil.tall;
-    fx.glow(
-      bowl.x,
-      foot - tall * 0.3,
-      half,
-      color,
-      light * Math.min(1, rise * 3) * veil.alpha,
-      false,
-      (tall * 0.7) / half,
-    );
-  }
-  fx.at(null);
+  const lights = (share: number) => {
+    for (const [wide, reach, color, light] of COLUMN.lights) {
+      const half = wide * (0.6 + 0.4 * rise),
+        tall = COLUMN.tall * reach * rise * breath;
+      fx.glow(
+        bowl.x,
+        foot - tall * 0.3,
+        half,
+        color,
+        light * Math.min(1, rise * 3) * share,
+        false,
+        (tall * 0.7) / half,
+      );
+    }
+  };
+  // Just past the bowl's own flames, or just behind who stands there.
+  fx.lightsStandingAt(footOf(bowl) + NUDGE, () => lights(sides.front));
+  fx.lightsStandingAt(sides.y - NUDGE, () => lights(sides.behind));
 }
 
 /** Two small shake lines on each side of a fighter that trembles and stays. */
