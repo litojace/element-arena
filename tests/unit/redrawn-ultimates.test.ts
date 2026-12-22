@@ -15,6 +15,8 @@ import {
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
+import { solidAt } from "../../apps/client/src/ultimate-fx/sunlink";
 
 /*
  * What an ultimate redrawn as a scene (ultimate-fx/) may never lose: the edge
@@ -29,6 +31,8 @@ interface Drawn {
   edges: { r: number; angle: number }[];
   /** Bright white rounds: how wide, and how solid. */
   white: { wide: number; alpha: number }[];
+  /** How high each wall's face stands (solids.ts `wallPiece`). */
+  walls: number[];
 }
 /** Anything callable, chainable and readable: a stand-in for Phaser objects. */
 function deep(own: Record<string | symbol, unknown> = {}): any {
@@ -39,7 +43,7 @@ function deep(own: Record<string | symbol, unknown> = {}): any {
   });
 }
 function fakeScene() {
-  const drawn: Drawn = { edges: [], white: [] };
+  const drawn: Drawn = { edges: [], white: [], walls: [] };
   const graphics = () => {
     let fill = { color: 0, alpha: 0 },
       line = 0;
@@ -55,6 +59,10 @@ function fakeScene() {
                 if (key === "strokeEllipse" && line >= 0.5)
                   for (const angle of ALL_ROUND)
                     drawn.edges.push({ r: a[2] / 2, angle });
+                if (key === "fillPoints") {
+                  const [, b, top] = a[0] as unknown as Pt[];
+                  if (b.x === top.x) drawn.walls.push(b.y - top.y);
+                }
                 if (key === "strokePoints" && line >= 0.5)
                   for (const p of a[0] as unknown as Pt[]) {
                     const dx = p.x - AT.x,
@@ -197,4 +205,49 @@ describe.each(Object.entries(LOOKS))("with %s", (_look, settings) => {
     for (const spot of drawn.white)
       if (spot.alpha > 0.5) expect(spot.wide).toBeLessThanOrEqual(60);
   });
+});
+
+it("Sunlink's ribbon is half see-through all through its middle, so a fighter under it can be seen", () => {
+  for (let t = 0.2; t <= 0.84; t += 0.02)
+    expect(solidAt(t)).toBeLessThanOrEqual(0.56);
+  // Solid where it is tied: to the yuzu and to the flower.
+  expect(solidAt(0)).toBe(1);
+  expect(solidAt(1)).toBe(1);
+});
+
+// Its stone slide starts on the first snapshot without the zone and thuds
+// 0.32 s later (skill-sounds): the walls go with the zone, not a clock.
+it("Mind Maze's walls stand as long as its zone, and are flush 0.32 s after it, however soon it ends", () => {
+  const move = CHARACTERS.mystowl.skills[ULT_SLOT],
+    { color } = CHARACTERS.mystowl;
+  for (const ends of [move.duration, move.tickDelay! + 0.25]) {
+    const { scene, graphics, drawn } = fakeScene(),
+      fx = fxFor(scene),
+      began = fx.time,
+      /** The tallest wall drawn `s` seconds into the zone. */
+      tallest = (s: number) => {
+        drawn.walls.length = 0;
+        fx.time = began + s * 1000;
+        if (s < ends)
+          drawZone(
+            graphics(),
+            zoneOf(move, color),
+            s / move.duration,
+            fx.time,
+            false,
+          );
+        drawLetGo(scene);
+        return Math.max(0, ...drawn.walls);
+      };
+    const frames = Array.from({ length: 90 }, (_, i) => {
+      const s = i / 60;
+      return { s, high: tallest(s) };
+    });
+    const at = (s: number) => frames.find((f) => f.s >= s)!.high;
+    expect(at(ends - 0.03)).toBeGreaterThan(20);
+    expect(at(ends + 0.05)).toBeGreaterThan(15);
+    expect(at(ends + 0.2)).toBeGreaterThan(3);
+    expect(at(ends + 0.35)).toBeLessThan(1);
+    expect(at(ends + 0.65)).toBe(0);
+  }
 });

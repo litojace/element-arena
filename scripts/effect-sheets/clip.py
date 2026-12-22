@@ -2,13 +2,14 @@
 """Joins films of one effect (clips.spec.ts) into a before-and-after clip.
 
   clip.py OUT.mp4 --part "Light court,High=<old>,<new>" --part "Low=,<new>" \
-      --slow "Slow=<old>,<new>"
+      --slow "Slow=<old>,<new>@20-45"
 
 Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
-scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
+scripts/skill-sfx/play-match.spec.ts). --slow then plays a pair at a third of the
 speed, closer and without sound (once for each time it is given). A part may
-name one film only: it plays as the newer one, under AFTER.
+name one film only: it plays as the newer one, under AFTER. "@20-45" at the
+end plays those frames alone, for one moment of a long film.
 """
 import argparse, json, subprocess, tempfile
 from pathlib import Path
@@ -63,6 +64,13 @@ def films_of(text):
     return films if len(films) > 1 else [None, *films]
 
 
+def stretch(text):
+    """("<films>", first, last) of "<films>@first-last"; last None: to the end."""
+    films, _, frames = text.partition("@")
+    first, _, last = (frames or "0-").partition("-")
+    return films, int(first), int(last) if last else None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("out", type=Path)
@@ -78,22 +86,23 @@ def main():
     with tempfile.TemporaryDirectory(dir=a.out.parent) as tmp:
         tmp = Path(tmp)
         for title, films, slow, zoom in parts:
+            films, first, last = stretch(films)
             films = films_of(films)
             newest = [f for f in films if f][-1]
-            length = len(list((newest / "frames").glob("*.png")))
+            length = len(list((newest / "frames").glob("*.png"))[first:last])
             if slow == 1 and (newest / "audio.wav").exists():
-                sounds.append((newest / "audio.wav", n / FPS, length / FPS))
+                sounds.append((newest / "audio.wav", n / FPS, first / FPS, length / FPS))
             for i in range(length * slow):
-                write(tmp, n, films, i // slow, title, zoom, shift)
+                write(tmp, n, films, first + i // slow, title, zoom, shift)
                 n += 1
         seconds = n / FPS
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(tmp / "%05d.png")]
-        for wav, _, _ in sounds:
+        for wav, *_ in sounds:
             cmd += ["-i", str(wav)]
         if sounds:
             lanes = "".join(
-                f"[{k + 1}:a]atrim=0:{d:.3f},afade=t=out:st={d - 0.25:.3f}:d=0.25,adelay={round(s * 1000)}:all=1[a{k}];"
-                for k, (_, s, d) in enumerate(sounds)
+                f"[{k + 1}:a]atrim={at:.3f}:{at + d:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={d - 0.25:.3f}:d=0.25,adelay={round(s * 1000)}:all=1[a{k}];"
+                for k, (_, s, at, d) in enumerate(sounds)
             )
             mix = "".join(f"[a{k}]" for k in range(len(sounds)))
             lanes += f"{mix}amix=inputs={len(sounds)}:normalize=0,apad[out]"

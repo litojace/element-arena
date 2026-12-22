@@ -11,7 +11,7 @@ import { hold, type Moment } from "./held";
 import { SQ, floorArc, leaf, type Pt } from "./solids";
 
 /**
- * Sunbara · Sunlink: "Link your sun to the ally nearest your aim." A broad
+ * Sunbara · Sunlink: "Link your sun to the ally nearest your aim." A slim
  * ribbon of sunlight rolls out from the yuzu on Sunbara's head to the ally's
  * feet, little suns roll along it, and where it lands a sunflower opens and
  * turns under the ally while it heals. When the link ends the ribbon rolls
@@ -30,7 +30,12 @@ const LEAF = 0x7ccf5a;
 const OUT = 0.32;
 const UP = 0.4;
 /** Half the ribbon's width. */
-const HALF = 8.5;
+const HALF = 5;
+/** How far its light spreads past its edge, and its ink line's width. */
+const SOFT = 4;
+const LINE = 1.2;
+/** The yuzu on Sunbara's head, over the point it sorts by. */
+const YUZU = 38;
 
 interface Ends {
   x: number;
@@ -67,7 +72,7 @@ function drawRibbon(fx: Fx, { held: r, age, gone: rolled }: Moment<Ends>) {
 function pathOf(r: Ends, len: number): (t: number) => Pt {
   const ux = (r.tx - r.x) / len,
     uy = (r.ty - r.y) / len,
-    from = { x: r.x, y: r.y - 44 },
+    from = { x: r.x, y: r.y - YUZU },
     to = {
       x: r.tx - ux * 38,
       y: r.ty + WORLD_ART.fighterFeet - uy * 38 * SQ - 2,
@@ -85,6 +90,16 @@ function pathOf(r: Ends, len: number): (t: number) => Pt {
   };
 }
 
+/** Its width along the way: a point at each end, full in the middle. */
+const widthAt = (t: number) =>
+  0.16 + 0.84 * smoothstep(0, 0.3, t) * (1 - smoothstep(0.7, 1, t));
+/**
+ * How solid it is along the way: half see-through all through its middle,
+ * where it hangs over the court, so whoever walks under it can be seen.
+ */
+export const solidAt = (t: number) =>
+  1 - 0.45 * smoothstep(0.04, 0.2, t) * (1 - smoothstep(0.84, 0.96, t));
+
 /** The ribbon between `a` and `b` of its way, with a roll at its open end. */
 function band(
   fx: Fx,
@@ -97,13 +112,14 @@ function band(
   if (b - a < 0.02) return;
   // Behind both of them, so it never covers a face.
   const g = fx.stand(Math.min(r.y, r.ty) + WORLD_ART.fighterFeet - 16),
-    n = 22,
-    // It ripples as cloth does, still where it is tied.
+    n = 26,
+    // A slow wave runs along it from Sunbara to the ally, still at its ends.
+    wave = (t: number) => t * 9 - now / 300,
     at = (t: number): Pt => {
       const p = path(t);
       return {
         x: p.x,
-        y: p.y + Math.sin(t * 11 - now / 260) * 4.5 * Math.sin(t * Math.PI),
+        y: p.y + Math.sin(wave(t)) * 4 * Math.sin(t * Math.PI),
       };
     },
     spots = Array.from({ length: n + 1 }, (_, i) => {
@@ -112,44 +128,63 @@ function band(
         q = at(Math.min(1, t + 0.02)),
         o = at(Math.max(0, t - 0.02)),
         long = Math.max(0.01, Math.hypot(q.x - o.x, q.y - o.y));
-      return { t, p, nx: -(q.y - o.y) / long, ny: (q.x - o.x) / long };
+      return {
+        t,
+        p,
+        wide: widthAt(t),
+        nx: -(q.y - o.y) / long,
+        ny: (q.x - o.x) / long,
+      };
     }),
-    edge = (side: number, half: number) =>
-      spots.map((s) => ({
-        x: s.p.x + s.nx * half * side,
-        y: s.p.y + s.ny * half * side,
-      }));
+    // A line along it, `k` of its half width and `px` more off its middle.
+    edge = (k: number, px = 0) =>
+      spots.map((s) => {
+        const d = (HALF * k + px) * s.wide;
+        return { x: s.p.x + s.nx * d, y: s.p.y + s.ny * d };
+      });
   // Its shade on the floor, straight under it.
   const ground = (t: number): Pt => ({
     x: r.x + (r.tx - r.x) * t + 4,
     y: r.y + (r.ty - r.y) * t + WORLD_ART.fighterFeet + 3,
   });
   fx.floorSolid
-    .lineStyle(13, 0x3a2412, 0.16)
+    .lineStyle(8, 0x3a2412, 0.13)
     .lineBetween(ground(a).x, ground(a).y, ground(b).x, ground(b).y);
-  g.fillStyle(INK, 1).fillPoints(
-    [...edge(-1, HALF + 2), ...edge(1, HALF + 2).reverse()],
-    true,
-  );
-  const top = edge(-1, HALF),
-    low = edge(1, HALF),
-    mid = edge(1, HALF * 0.35);
-  for (let i = 0; i < n; i++) {
-    // Lit where it turns up to the sky, deeper where it turns away.
-    const t = spots[i].t,
-      turn = 0.5 + 0.5 * Math.cos(t * 11 - now / 260),
-      face = mixColour(YELLOW, CREAM, 0.6 * turn);
-    g.fillStyle(face, 1).fillPoints(
-      [top[i], top[i + 1], low[i + 1], low[i]],
-      true,
-    );
-    g.fillStyle(mixColour(ORANGE, YELLOW, 0.55 * turn), 1).fillPoints(
-      [mid[i], mid[i + 1], low[i + 1], low[i]],
-      true,
-    );
+  // Strip by strip, none over another, so what is behind shows evenly.
+  const strip = (
+    up: Pt[],
+    down: Pt[],
+    color: (turn: number) => number,
+    alpha = 1,
+  ) => {
+    for (let i = 0; i < n; i++) {
+      const { t } = spots[i];
+      g.fillStyle(
+        // Lit where it turns up to the sky, deeper where it turns away.
+        color(0.5 + 0.5 * Math.cos(wave(t))),
+        alpha * solidAt(t),
+      ).fillPoints([up[i], up[i + 1], down[i + 1], down[i]], true);
+    }
+  };
+  const top = edge(-1),
+    low = edge(1),
+    warm = edge(-0.45),
+    shade = edge(0.35),
+    ink = () => 0xa3521a;
+  for (const [near, far, alpha] of [
+    [LINE, LINE + SOFT / 2, 0.42],
+    [LINE + SOFT / 2, LINE + SOFT, 0.2],
+  ]) {
+    strip(edge(-1, -far), edge(-1, -near), () => GOLD, alpha);
+    strip(edge(1, near), edge(1, far), () => GOLD, alpha);
   }
-  if (b < 1) roll(g, at(b), 5 + 8 * (1 - b), now);
-  if (a > 0) roll(g, at(a), 5 + 7 * a, -now);
+  strip(edge(-1, -LINE), top, ink);
+  strip(low, edge(1, LINE), ink);
+  strip(top, warm, (turn) => mixColour(0xffc02e, YELLOW, turn));
+  strip(warm, shade, (turn) => mixColour(0xffe88a, CREAM, turn));
+  strip(shade, low, (turn) => mixColour(0xff9420, 0xffb52e, turn));
+  if (b < 1) roll(g, at(b), 4.5 + 4 * (1 - b), now);
+  if (a > 0) roll(g, at(a), 4.5 + 3.5 * a, -now);
   // The suns ride its upper edge from Sunbara to the ally, rolling.
   const count = fx.lavish ? 4 : 2;
   for (let i = 0; i < count; i++) {
@@ -157,15 +192,15 @@ function band(
       shown = smoothstep(0, 0.12, t) * (1 - smoothstep(0.9, 1, t));
     if (t < a + 0.03 || t > b - 0.03) continue;
     const p = at(t);
-    littleSun(g, { x: p.x, y: p.y - HALF - 6 * shown }, 7.5 * shown, t * 14);
+    littleSun(g, { x: p.x, y: p.y - HALF - 4 * shown }, 5.5 * shown, t * 14);
   }
 }
 
 /** The part still rolled up: the end of a roll of ribbon. */
 function roll(g: G, p: Pt, r: number, turn: number) {
-  g.fillStyle(INK, 1).fillCircle(p.x, p.y, r + 2);
+  g.fillStyle(INK, 1).fillCircle(p.x, p.y, r + 1.4);
   g.fillStyle(YELLOW, 1).fillCircle(p.x, p.y, r);
-  g.lineStyle(2, ORANGE, 1).strokePoints(
+  g.lineStyle(1.5, ORANGE, 1).strokePoints(
     Array.from({ length: 18 }, (_, i) => {
       const a = turn / 40 + i * 0.62,
         d = r * (1 - i / 18);
