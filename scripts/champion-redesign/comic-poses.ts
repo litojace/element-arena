@@ -4,7 +4,7 @@
 //   npx vite --config tests/visual/vite.config.ts
 //   npx tsx scripts/champion-redesign/comic-poses.ts <outDir> [champion,champion,…]
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { REDESIGNS } from "../../apps/client/src/champion-redesign/index";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
 import { withPage } from "./browser";
 import { saveSheet } from "./sheet";
@@ -23,11 +23,11 @@ const MOVES: [PoseOrder["pose"], number, PoseOrder["facing"]][] = [
   ["idle", 0.3, "up"],
 ];
 const [, , out, only] = process.argv;
-const ids = (only?.split(",") ?? Object.keys(REDESIGNS)) as CharacterId[];
+const ids = (only?.split(",") ?? Object.keys(POLISHED)) as CharacterId[];
 
 await withPage({ width: 844, height: 390 }, async (page) => {
   await page.addInitScript(() => {
-    (window as { __redesign?: string }).__redesign = "sketch";
+    (window as { __redesign?: string }).__redesign = "polished";
   });
   await page.goto(HARNESS, { waitUntil: "load" });
   for (const id of ids) {

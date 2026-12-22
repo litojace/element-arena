@@ -31,7 +31,11 @@ import {
   type AnimationState,
   type Facing,
 } from "./controller";
-import { loadRigTextures, textureResolution } from "./rig-textures";
+import {
+  loadRigTextures,
+  showTexture,
+  textureResolution,
+} from "./rig-textures";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
@@ -359,9 +363,9 @@ export class FighterRig {
       const key = art?.key ?? rigKey(this.character, dir, arm, this.suffix);
       const flipX = !!art?.flipX;
       if (image.texture.key === key && image.flipX === flipX) continue;
-      const [ox, oy] = art?.origin ??
+      const origin = art?.origin ??
         artOrigins.get(key) ?? [image.originX, image.originY];
-      image.setTexture(key).setOrigin(ox, oy).setFlipX(flipX);
+      showTexture(image, key, origin, flipX);
     }
   }
   /** Which arms have a raised drawing in this view, as this look wears them. */
