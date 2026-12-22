@@ -10,7 +10,8 @@ import { facetTones, splinters } from "./splinters";
 /**
  * Shatter Paw: a lynx's paw of crystal, claws out, slaps the floor under
  * whoever is in reach, seen from above. The floor cracks out from under it,
- * and the paw breaks up and flies on along the blow. It lies on the ground, so faces stay clear.
+ * and the paw breaks up and flies on along the blow. It lies on the ground,
+ * so faces stay clear.
  */
 /** Seconds: down flat, breaking, and the cracks gone. */
 const DOWN = 0.05,
@@ -180,6 +181,9 @@ function brokenFloor(
   });
 }
 
+/** Where the splinters start: this far behind the paw's middle, px. */
+const HEEL = 32;
+
 /** Those gaps, dark, their near lips catching her crystal's light. */
 function cracks(g: G, gaps: Pt[][], color: number, alpha: number) {
   const light = facetTones(color, 1).lit;
@@ -230,10 +234,11 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       // Thrown on along the arc, and no further than her reach.
       splinters(
         fx,
-        { x: floor.x - dx * 14, y: floor.y - 5 - dy * 14 },
+        { x: floor.x - dx * HEEL, y: floor.y - 5 - dy * HEEL * SQ },
         5,
-        fx.lavish ? 4 : 2,
-        ((CLAWS * PAW + 14) / 1.2) * (fx.reduced ? 0.5 : 1),
+        fx.lavish ? 3 : 2,
+        // The furthest goes 1.2 times this (`chips`): to her claws' tips.
+        ((CLAWS * PAW + HEEL) / 1.2) * (fx.reduced ? 0.6 : 1),
         25,
         t - BREAKS,
         LASTS - BREAKS,
