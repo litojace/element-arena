@@ -50,6 +50,22 @@ describe("a comic's figures", () => {
       }
   });
 
+  // Plan A, 22 Dec: "you" waved, and a gate opened under a Mythical skin.
+  // The rig's wave and victory are a champion's whole arena entrance and
+  // finale, with its skin's own: one hides, one flies, one brings a gate.
+  it('asks "you", who may be anyone in any skin, for no entrance or finale', () => {
+    for (const { at, panel } of panels)
+      for (const a of panel.actors) {
+        if (a.who !== "you") continue;
+        const moves = [
+          a.pose,
+          ...[...(a.holds ?? []), ...(a.beats ?? [])].map((m) => m.pose),
+        ];
+        for (const move of ["wave", "victory"])
+          expect(moves, `${at}`).not.toContain(move);
+      }
+  });
+
   it("has no guest that no panel draws", () => {
     const drawn = new Set(
       panels.flatMap((p) => p.panel.actors.map((a) => a.who)),

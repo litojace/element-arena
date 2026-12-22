@@ -67,13 +67,14 @@ export const CHAPTER_1_ASK_WHY: Comic = {
       id: "holding",
       panels: [
         {
-          // Its answer, by itself.
+          // Its answer, by itself: the camera has gone to it (the hollow and
+          // its crystals come nearer with it), it stands where it stood.
           backdrop: "hollow",
           width: 1,
           ms: 2400,
           camera: {
-            from: { x: -2, y: 1, zoom: 1.1 },
-            to: { x: -2, y: 1, zoom: 1.16 },
+            from: { x: -18, y: 5, zoom: 1.9 },
+            to: { x: -19, y: 5.5, zoom: 1.98 },
             ms: 2400,
           },
           actors: [
@@ -81,8 +82,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               who: "terradon",
               pose: "idle",
               mood: "focus",
-              noShadow: true,
-              spot: { x: 56, bottom: -26, height: 92 },
+              spot: { x: 62, bottom: 12, height: 52 },
             },
           ],
           bubbles: [

@@ -113,6 +113,10 @@ pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 - **`light: "dim"`** on a backdrop makes the caption cream.
 - **`element`** on a panel gives it another chapter's colour (the card that
   says what comes next).
+- **"You"** is any champion in any skin: never its `wave` or `victory`, which
+  are whole arena entrances and finales. A mood on `idle` says it.
+- **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
+  stays where it stood, so its place comes nearer with it.
 - **"You" with its name** needs room under its feet where the camera comes
   to rest (`story-comic-cast.test.ts`).
 

@@ -75,10 +75,10 @@ export const CHAPTER_1_PLAN_A: Comic = {
             },
             {
               who: "you",
-              pose: "wave",
-              facing: "down",
+              pose: "idle",
+              mood: "happy",
+              facing: "right",
               tag: true,
-              holds: [{ at: 1700, pose: "idle" }],
               spot: { x: 27, bottom: 17, height: 32 },
             },
           ],
