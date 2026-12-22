@@ -4,7 +4,6 @@ import {
   alongSpine,
   definitions,
   dot,
-  flat,
   line,
   mirroredPath,
   oval,
@@ -286,8 +285,10 @@ const slyEye = (
   if (mood !== "normal" && mood !== "focus")
     return halo + feeling(x, 8, 9, t.p.glow);
   const lid = mood === "focus" ? 91.4 : 89.4;
-  return (
-    halo +
+  // The eye is cut along the lid, so the mask shows over it, its light whole.
+  const edge = (out: number, y: number) =>
+    `M${x - out} ${y}Q${x} ${y - 6} ${x + out} ${y}`;
+  const ball =
     dot(
       x,
       95,
@@ -305,17 +306,12 @@ const slyEye = (
     ) +
     dot(x, 96, 3.8, 5, t.p.dark, 0.85) +
     dot(x - 3.2, 93, 2.9, 2.8, "#ffffff") +
-    dot(x + 3.4, 99, 1.4, 1.4, "#ffffff", 0.9) +
-    flat(
-      `M${x - 11} ${lid + 2}Q${x} ${lid - 4} ${x + 11} ${lid + 2}V83H${x - 11}Z`,
-      k.url("mask"),
-    ) +
-    line(
-      `M${x - 9.6} ${lid + 2.4}Q${x} ${lid - 3.6} ${x + 9.6} ${lid + 2.4}`,
-      t.p.glow,
-      1.9,
-    ) +
-    (mood === "focus" ? brow(x, 7.5, 9.5, t.p.glow) : "")
+    dot(x + 3.4, 99, 1.4, 1.4, "#ffffff", 0.9);
+  return (
+    halo +
+    k.cut(ball, `${edge(11, lid + 2)}V108H${x - 11}Z`) +
+    line(edge(9.6, lid + 2.4), t.p.glow, 1.9) +
+    (mood === "focus" ? brow(x, 6.6, 9.5, t.p.glow) : "")
   );
 };
 
@@ -328,6 +324,7 @@ export const shadopusPolished: Redesign = {
     accent: "#1a1136",
   },
   ...FLIPPERS,
+  lowBrow: 3.2,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({

@@ -313,7 +313,7 @@ export const tidefinPolished: Redesign = {
   // gill and the tail's fin.
   poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },
   polePaw: { left: [84.5, 150.5] },
-  lowBrow: 3.8,
+  lowLid: 3,
   pivots: jointsOf(),
   castHand: {
     down: { part: "armR", at: [140, 148] },

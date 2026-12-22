@@ -89,6 +89,12 @@ export function definitions(prefix: string) {
   let clips = 0,
     tucks = 0;
   const url = (name: string) => `url(#${prefix}-${name})`;
+  /** Art kept inside a path. */
+  const cut = (art: string, d: string) => {
+    const id = `${prefix}-tuck${tucks++}`;
+    defs += `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
+    return `<g clip-path="url(#${id})">${art}</g>`;
+  };
   const stops = (list: readonly (readonly [number, string, number?])[]) =>
     list
       .map(
@@ -150,10 +156,9 @@ export function definitions(prefix: string) {
         bottom = 300,
       }: Partial<Record<"left" | "top" | "bottom", number>>,
     ) {
-      const id = `${prefix}-tuck${tucks++}`;
-      defs += `<clipPath id="${id}"><path d="M${left} ${top}H300V${bottom}H${left}Z"/></clipPath>`;
-      return `<g clip-path="url(#${id})">${art}</g>`;
+      return cut(art, `M${left} ${top}H300V${bottom}H${left}Z`);
     },
+    cut,
     take: () => `<defs>${defs}</defs>`,
   };
 }

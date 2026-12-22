@@ -319,7 +319,7 @@ export const voltkitPolished: Redesign = {
     ...IN_PAWS,
     down: { ...IN_PAWS.down!, rest: [122, 139], over: true },
   },
-  lowBrow: 3.8,
+  lowLid: 3,
   pivots: jointsOf({ tail: [106, 157] }),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),

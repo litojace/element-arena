@@ -337,6 +337,8 @@ export const sunbaraRedesign: Redesign = {
     lateral ? softly(turn, LOW_FORWARD) : turn,
   armReach: { slide: 5, length: 1.35 },
   raisedArms: true,
+  // Clear of the fringe, which lies over the face.
+  lowBrow: 2.8,
   // The rig's joints, on the shoulders and hips of this body.
   pivots: jointsOf({
     arm: [134, 124],

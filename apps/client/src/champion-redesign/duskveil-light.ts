@@ -68,25 +68,23 @@ export function lantern(k: Kit, p: Palette, x: number, y: number) {
   );
 }
 
-/** The light of an open eye, narrowed when it fights, its glint inside it. */
-const pupil = (x: number, narrow: boolean, glow: string) => {
-  const core = mixHex(glow, "#ffffff", 0.55);
-  return narrow
-    ? dot(x, 95, 8.4, 7, glow) +
-        dot(x, 97, 5, 4, core) +
-        dot(x - 3, 92.6, 2.6, 2.4, "#ffffff")
-    : dot(x, 93, 8.4, 11, glow) +
-        dot(x, 96, 5, 6, core) +
-        dot(x - 2.8, 88.6, 2.8, 3.4, "#ffffff");
-};
+/** The light of an open eye, its glint inside it. */
+const pupil = (x: number, glow: string) =>
+  dot(x, 93, 8.4, 11, glow) +
+  dot(x, 96, 5, 6, mixHex(glow, "#ffffff", 0.55)) +
+  dot(x - 2.8, 88.6, 2.8, 3.4, "#ffffff");
 
 /** A lit eye in the dark; a mood is a line of the same light. */
 export const litEye = (
   k: Kit,
-  { brow, feeling, mood, palette: p }: RedesignContext,
+  { feeling, lidded, mood, palette: p }: RedesignContext,
   x: number,
 ) => {
-  const open = mood === "normal" || mood === "focus";
+  const light = () => {
+    if (mood === "normal") return pupil(x, p.glow);
+    if (mood === "focus") return lidded(pupil(x, p.glow), x, 8.4, 11, p.glow);
+    return feeling(x, 9, 10, p.glow);
+  };
   return (
     dot(
       x,
@@ -101,10 +99,6 @@ export const litEye = (
           [1, p.glow, 0],
         ],
       ),
-    ) +
-    (open
-      ? pupil(x, mood === "focus", p.glow) +
-        (mood === "focus" ? brow(x, 7.5, 9.5, p.glow) : "")
-      : feeling(x, 9, 10, p.glow))
+    ) + light()
   );
 };

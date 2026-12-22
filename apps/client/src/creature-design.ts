@@ -13,7 +13,7 @@ import {
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
 import { FACE, FRAME } from "./art/creature-scale";
-import { focusBrow } from "./art/focus-brow";
+import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
 import { takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
 import {
@@ -386,12 +386,9 @@ export function creatureLayers(
     return "";
   };
   /** A determined brow over an eye (the "focus" expression). */
+  const browed = { redesign: redesignOf(id) };
   const brow = (x: number, w: number, h: number, ink = INK) =>
-    focusBrow({ x, w, h, toNose: toNose(x) }, ink, {
-      redesign: redesignOf(id),
-      side: profile,
-      coat: ink === INK ? p : undefined,
-    });
+    focusBrow({ x, w, h, toNose: toNose(x) }, ink, browed);
   // Big glossy chibi eye: dark iris, element-coloured ring, two catchlights.
   // Each champion draws it in its own shape (EYE_STYLE) so faces read apart.
   const style = EYE_STYLE[id] ?? "round";
@@ -537,10 +534,10 @@ export function creatureLayers(
       y = 93;
     if (mood !== "normal" && mood !== "focus") return moodEye(x, w, h);
     const open = styledEye(x, y, w, h, ring);
-    return (
-      (mood === "focus" ? open + brow(x, w, h) : open) +
-      finish(x, y, w, h, style, irisColour(ring))
-    );
+    const lit = finish(x, y, w, h, style, irisColour(ring));
+    if (mood === "normal") return open + lit;
+    const place = { x, y, w, h, toNose: toNose(x), style };
+    return fightingEye(open, lit, place, INK, browed);
   };
   const frontEyes = (ring = p.glow, w = 9, h = 11) =>
     eye(79, ring, w, h) + eye(121, ring, w, h);
@@ -1261,6 +1258,8 @@ export function creatureLayers(
     mood,
     eye,
     brow,
+    lidded: (open, x, w, h, glow) =>
+      fightingLight(open, { x, y: 93, w, h, toNose: toNose(x) }, glow),
     feeling: moodEye,
     solid: !!art?.solid,
     skin: look?.skin ?? null,
