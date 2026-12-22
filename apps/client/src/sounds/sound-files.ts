@@ -6,6 +6,7 @@ import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
 import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
 import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
+import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import type { SoundFile } from "./files/sound-file";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
@@ -29,6 +30,7 @@ const ALL = {
   ...STORY_HEIGHTS_SOUNDS,
   ...STORY_PLAZA_SOUNDS,
   ...STORY_PEAKS_SOUNDS,
+  ...STORY_PROMENADE_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
@@ -41,6 +43,7 @@ export const SOUND_SETS = [
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
   STORY_PEAKS_SOUNDS,
+  STORY_PROMENADE_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;
