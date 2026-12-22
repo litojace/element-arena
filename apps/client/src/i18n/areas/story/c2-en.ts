@@ -173,6 +173,8 @@ export const storyC2 = {
   "story.keeper.panicking": "{title} · PANICKING",
   "story.keeper.atPeace": "{title} · SAFE AND SOUND",
   "story.encore.c2-t8": "Tidelotl hits 50% harder.",
+  "story.win.c2-t8":
+    "Lead Tidelotl's dive onto an island to strand it. Then pop your friends out, and the king.",
   "story.keeper.kingsBubble": "The king's bubble: three hits from each of you!",
   "story.line.c2TidefinHoldStill": "Tidefin: Keep mashing! I'm coming!",
   "story.line.c2GlacelleHoldStill": "Glacelle: Keep mashing. I'm on it.",

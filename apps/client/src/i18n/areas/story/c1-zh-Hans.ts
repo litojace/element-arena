@@ -188,5 +188,21 @@ const lines: Lines<typeof storyC1> = {
 
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "本关不能用大招。嘘，别吵醒大山。",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c1-t1": "Wombolder在跟你打招呼。它打招呼就这样。",
+  "story.why.c1-t2": "地道里有回响。动静小点，不然地道会塌。",
+  "story.why.c1-t3": "请走Pangrove十二个洞里的回响，然后爬上石柱。",
+  "story.why.c1-t4": "让Coach Cocoa瞧瞧，你会跟伙伴打配合。",
+  "story.why.c1-s2": "打败Wombolder的回响，拿下营地冠军。",
+  "story.why.c1-t5": "和Pangrove一起冲过峡谷。小心落石。",
+  "story.why.c1-t7": "守住圆圈，直到柱子响起来。这儿就是这么敲门的。",
+  "story.why.c1-t8": "走进圆圈，一起撑住大山。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c1-t8":
+    "引Cragmuff撞上石柱，消耗它的体力。等它停手，就走进它的圆圈。",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c1.one": "Cragmuff一直独自撑着大山。现在有伙伴陪着它了。",
+  "story.sofar.c1.two":
+    "共鸣又跑调了，但这不是Cragmuff的错。那到底是怎么回事？",
 };
 export default lines;

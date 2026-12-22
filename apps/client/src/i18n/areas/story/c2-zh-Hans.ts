@@ -125,6 +125,8 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.panicking": "{title} · 慌成一团",
   "story.keeper.atPeace": "{title} · 安心了",
   "story.encore.c2-t8": "Tidelotl 的每一击伤害都多 50%。",
+  "story.win.c2-t8":
+    "让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。",
   "story.keeper.kingsBubble": "国王的泡泡：每人打三下！",
   "story.line.c2TidefinHoldStill": "Tidefin：继续狂按攻击！我来啦！",
   "story.line.c2GlacelleHoldStill": "Glacelle：继续狂按攻击。交给我。",

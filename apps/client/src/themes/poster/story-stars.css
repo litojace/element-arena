@@ -30,18 +30,4 @@
     margin-top: 5px;
     font-size: calc(11px * var(--text-scale, 1));
   }
-  /* A phone has room for the stars or for "The Reveal", which tells a story
-     stage nothing its first line doesn't. */
-  :root[data-ui="poster"]
-    #arena-overlay
-    .overlay-card.match-reveal.is-story
-    > h2 {
-    display: none;
-  }
-  :root[data-ui="poster"]
-    #arena-overlay
-    .overlay-card.match-reveal.is-story
-    > .eyebrow {
-    margin-bottom: 6px;
-  }
 }

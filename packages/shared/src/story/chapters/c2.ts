@@ -144,7 +144,7 @@ export const CHAPTER_2: StoryChapter = {
       allies: ["tidefin"],
       goals: [
         { kind: "clear" },
-        { kind: "ally-no-down", allies: ["tidefin"] },
+        { kind: "no-down" },
         { kind: "answer-borrowed", times: 9 },
       ],
       after: ["c2-t4"],
@@ -163,7 +163,7 @@ export const CHAPTER_2: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "pillars", times: 5 },
-        { kind: "first-try" },
+        { kind: "skill-hits", skill: "riptide-wave", most: 3 },
       ],
       after: ["c2-t5"],
       encore: "hard",
@@ -209,8 +209,8 @@ export const CHAPTER_2: StoryChapter = {
       rules: [{ kind: "mutator", id: "orbs" }],
       goals: [
         { kind: "clear" },
-        { kind: "no-down" },
-        { kind: "orbs-taken", times: 9 },
+        { kind: "each-wave-under", seconds: 40 },
+        { kind: "orbs-taken", times: 7 },
       ],
       after: ["c2-t2"],
       encore: "hard",

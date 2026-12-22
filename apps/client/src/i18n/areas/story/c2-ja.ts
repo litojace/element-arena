@@ -158,6 +158,8 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.panicking": "{title} · 大パニック",
   "story.keeper.atPeace": "{title} · もう安心",
   "story.encore.c2-t8": "Tidelotlの攻撃が50%強くなる。",
+  "story.win.c2-t8":
+    "Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。",
   "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
   "story.line.c2TidefinHoldStill": "Tidefin：攻撃連打を続けて！今行くよ！",
   "story.line.c2GlacelleHoldStill": "Glacelle：攻撃連打を続けて。まかせて。",

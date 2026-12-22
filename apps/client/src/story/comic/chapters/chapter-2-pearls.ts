@@ -95,7 +95,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
       {
         backdrop: "shallows-dock-end",
         width: 1,
-        ms: 7400,
+        ms: 6000,
         cues: [{ at: 3000, cue: "chime", volume: 0.6 }],
         camera: {
           from: { x: -10, y: 0, zoom: 1.24 },
@@ -133,7 +133,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             pose: "idle",
             facing: "right",
             mood: "normal",
-            moods: [{ at: 4600, mood: "focus" }],
+            moods: [{ at: 4400, mood: "focus" }],
             has: ORDER_ON_CHEST,
             spot: { x: 52, bottom: 12, height: 36 },
           },
@@ -156,15 +156,57 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             top: 10,
             at: 2900,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // …and whose line that was. A page of its own: the copy comes first.
+    id: "my-line",
+    panels: [
+      {
+        backdrop: "shallows-dock-end",
+        width: 1,
+        ms: 3600,
+        cues: [{ at: 300, cue: "wetSteps", volume: 0.5 }],
+        camera: {
+          from: { x: -10, y: 0, zoom: 1.3 },
+          to: { x: -12, y: 0, zoom: 1.42 },
+          ms: 2600,
+        },
+        props: [PEARLS],
+        actors: [
+          {
+            // Pleased with itself.
+            who: "tidefin",
+            pose: "idle",
+            facing: "left",
+            echo: true,
+            mood: "happy",
+            beats: [{ at: 1900, pose: "basic" }],
+            spot: { x: 77, bottom: SAND - 3, height: 31 },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "focus",
+            legs: [{ at: 200, ms: 500, to: { x: 0 }, gait: "run" }],
+            begins: { x: -7 },
+            has: ORDER_ON_CHEST,
+            spot: { x: 57, bottom: 12, height: 36 },
+          },
+        ],
+        bubbles: [
           {
             who: "tidefin",
             line: "story.ch2.pearls.myLine",
-            from: 3,
+            from: 1,
             voice: "shout",
-            left: 40,
+            left: 32,
             right: 36,
-            top: 28,
-            at: 4900,
+            top: 8,
+            at: 700,
           },
         ],
       },

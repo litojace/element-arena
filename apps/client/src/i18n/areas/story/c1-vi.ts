@@ -229,5 +229,26 @@ const lines: Lines<typeof storyC1> = {
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
     "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c1-t1":
+    "Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó.",
+  "story.why.c1-t2":
+    "Trong hầm có Echo. Đánh khẽ thôi, không thì sập trần hầm.",
+  "story.why.c1-t3":
+    "Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.",
+  "story.why.c1-t4": "Cho Coach Cocoa thấy bạn biết đánh cặp.",
+  "story.why.c1-s2": "Hạ Echo của Wombolder để giành ngôi vô địch của trại.",
+  "story.why.c1-t5": "Cùng Pangrove băng qua hẻm núi. Coi chừng đá rơi.",
+  "story.why.c1-t7":
+    "Đứng trong vòng tròn tới khi cột ngân lên. Ở đây gõ cửa vậy đó.",
+  "story.why.c1-t8": "Bước vào vòng tròn, cùng nhau đỡ lấy ngọn núi.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c1-t8":
+    "Dụ Cragmuff húc cột đá cho đuối sức. Khi nó ngừng đánh, bước vào vòng tròn của nó.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c1.one":
+    "Cragmuff từng đỡ ngọn núi một mình. Giờ đã có bạn đỡ chung.",
+  "story.sofar.c1.two":
+    "Tiếng Ngân lại lệch, mà không phải tại Cragmuff. Vậy thì tại ai?",
 };
 export default lines;

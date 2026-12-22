@@ -172,6 +172,8 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.panicking": "{title} · HOẢNG LOẠN",
   "story.keeper.atPeace": "{title} · YÊN LÒNG RỒI",
   "story.encore.c2-t8": "Tidelotl đánh đau hơn 50%.",
+  "story.win.c2-t8":
+    "Dụ Tidelotl lặn lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn bè, và của vua.",
   "story.keeper.kingsBubble": "Bong bóng của vua: mỗi bạn đánh ba cái!",
   "story.line.c2TidefinHoldStill":
     "Tidefin: Bấm đánh liên tục đi! Mình tới đây!",

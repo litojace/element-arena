@@ -155,6 +155,8 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.panicking": "{title} · 패닉 중",
   "story.keeper.atPeace": "{title} · 이제 안심",
   "story.encore.c2-t8": "Tidelotl의 공격이 50% 더 아파요.",
+  "story.win.c2-t8":
+    "Tidelotl을 섬에 좌초시켜요. 그다음 친구들의 거품과 왕의 거품을 터뜨려요.",
   "story.keeper.kingsBubble": "왕의 거품 터뜨리기: 한 명당 세 번씩!",
   "story.line.c2TidefinHoldStill": "Tidefin: 계속 공격 연타해요! 지금 가요!",
   "story.line.c2GlacelleHoldStill":

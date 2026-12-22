@@ -229,4 +229,24 @@ export const storyC1 = {
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
     "No ultimates here. Shh, don't wake the mountain.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c1-t1": "Wombolder is saying hi. This is how it says hi.",
+  "story.why.c1-t2":
+    "Echoes in the tunnel! Fight quietly, or the roof comes down.",
+  "story.why.c1-t3":
+    "Clear the Echoes out of Pangrove's holes, then climb a column.",
+  "story.why.c1-t4": "Show Coach Cocoa you can fight beside a friend.",
+  "story.why.c1-s2": "Take the camp title from Wombolder's own Echo.",
+  "story.why.c1-t5": "Run the canyon with Pangrove. Watch for falling rocks.",
+  "story.why.c1-t7":
+    "Stay in the ring till the pillar sings. That's how you knock.",
+  "story.why.c1-t8": "Step into the circle and hold the mountain up together.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c1-t8":
+    "Lead Cragmuff into pillars to wear it down. When it stops fighting, step into its circle.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c1.one":
+    "Cragmuff was holding the mountain up alone. Now it has company.",
+  "story.sofar.c1.two":
+    "The Hum slipped again, and it isn't Cragmuff's fault. So whose is it?",
 };
