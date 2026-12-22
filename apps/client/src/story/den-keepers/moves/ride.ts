@@ -93,7 +93,7 @@ function bending(
 }
 
 /** Fliers go in a low arc. */
-function arc(from: Point, to: Point, step: number): Trace {
+export function arc(from: Point, to: Point, step: number): Trace {
   const length = far(from, to),
     lift = Math.min(26, length * 0.14),
     n = Math.max(2, Math.round(length / step));
@@ -134,12 +134,24 @@ function stretchOf(way: Way, trace: Trace, speed: number): Stretch {
   };
 }
 
+/** Whoever looks where it goes stops to turn; on a wall it bends round. */
+const turnsBack = (way: Way, points: readonly Point[], to: Point) => {
+  if (way === "climb" || way === "seep") return false;
+  const [a, b] = points.slice(-2);
+  return (b[0] - a[0]) * (to[0] - b[0]) < 0;
+};
+
 /** The whole trip; a climber heads up when it is at rest. */
 export function rideOf(id: RaidBossId, legs: readonly Leg[]): Stretch[] {
   const runs: { way: Way; ms: number; points: Point[] }[] = [];
   for (const { way, from, to, ms } of legs) {
     const last = runs[runs.length - 1];
-    if (last && last.way === way && way !== "mount") last.points.push(to);
+    if (
+      last?.way === way &&
+      way !== "mount" &&
+      !turnsBack(way, last.points, to)
+    )
+      last.points.push(to);
     else runs.push({ way, ms, points: [from, to] });
   }
   return runs.map(({ way, ms, points }) => {

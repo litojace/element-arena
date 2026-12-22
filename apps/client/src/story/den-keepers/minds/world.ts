@@ -9,9 +9,18 @@ import type { RaidBossId } from "../../../../../../packages/shared/src/raid-rost
 import { overlap } from "../rooms/fits";
 import { slotsOf, type AtHand, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
-import { behindHeads, hidden, inSight, type Sight } from "../sight";
-import { UP } from "../moves/gaits";
+import {
+  awayFromControls,
+  behindFigures,
+  grown,
+  hidden,
+  inSight,
+  inTheOpen,
+  type Sight,
+} from "../sight";
+import { ALONG, UP } from "../moves/gaits";
 import { pathTo, type Leg, type Track } from "../moves/paths";
+import { arc } from "../moves/ride";
 import {
   BARE,
   FRIEND,
@@ -39,6 +48,8 @@ const STROLL = 320;
 const APART = 6;
 /** Arrangements tried at the opening: the one that hides least is kept. */
 const TRIES = 24;
+/** Between two looks along a flight, units. */
+const FLIGHT_STEP = 12;
 /** Who can go up a wall leaves the floor to those who can't. */
 const LEAVES_FLOOR = 0.3;
 /** The order they find their first places in: the hardest to place first. */
@@ -86,11 +97,11 @@ interface Life {
   track?: Track;
 }
 
-const grown = (box: Box, by: number): Box => [
-  box[0] - by,
-  box[1] - by,
-  box[2] + by,
-  box[3] + by,
+const moved = ([x0, y0, x1, y1]: Box, dx: number, dy: number): Box => [
+  x0 + dx,
+  y0 + dy,
+  x1 + dx,
+  y1 + dy,
 ];
 const middle = (b: Box) => (b[0] + b[2]) / 2;
 
@@ -157,7 +168,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       random() * 0.12 -
       Math.max(0, crowd - 1) * 0.35 -
       hidden(seen, slot.box) * 0.3 -
-      behindHeads(seen, slot.box) * 1.5 -
+      behindFigures(seen, slot.box) * 1.5 -
       (UP[life.id] && slot.surface.kind === "floor" ? LEAVES_FLOOR : 0) -
       (life.upset ? -away / 700 : away / 2600) -
       (slot.has.some((h) => life.lately.includes(h.of)) ? 0.5 : 0)
@@ -174,25 +185,44 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     life.slots.filter(
       (s) =>
         !others.some((b) => overlap(grown(b, APART), s.box)) &&
-        (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps),
+        (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps) &&
+        (ALONG[life.id] !== "fly" || fliesTo(s, from)),
     );
+  /** Whether a flier is well away from every control there and all the way. */
+  function fliesTo(to: Slot, from?: Slot) {
+    if (!awayFromControls(seen, to.box)) return false;
+    // Whoever is too near one already gets away from it.
+    if (!from || !awayFromControls(seen, from.box)) return true;
+    return arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP).every(
+      ({ at: [x, y] }) =>
+        awayFromControls(seen, moved(from.box, x - from.x, y - from.y)),
+    );
+  }
+
+  /**
+   * The places worth going to: on the floor in the open, or else in sight.
+   * At the opening, better half seen than nowhere: the least hidden.
+   */
+  function goodOf(free: readonly Slot[], from?: Slot): readonly Slot[] {
+    const seenWell = free.filter((s) => inSight(seen, s.box)),
+      open = seenWell.filter(
+        ({ surface, box }) => surface.kind !== "floor" || inTheOpen(seen, box),
+      );
+    // Nobody leaves the open to stand behind an ear.
+    if (open.length || (from && inTheOpen(seen, from.box))) return open;
+    if (seenWell.length || from) return seenWell;
+    return [...free]
+      .sort((a, b) => hidden(seen, a.box) - hidden(seen, b.box))
+      .slice(0, 1);
+  }
 
   /** The best place for it now, other than where it is. */
   function choose(life: Life, from?: Slot): Slot | undefined {
     const others = taken(life),
       free = freeFor(life, others, from);
-    const open = free.filter((s) => inSight(seen, s.box));
-    // Better half seen than nowhere: the least hidden, when nothing is free.
-    const from2 = open.length
-      ? open
-      : from
-        ? []
-        : [...free]
-            .sort((a, b) => hidden(seen, a.box) - hidden(seen, b.box))
-            .slice(0, 1);
     let best: Slot | undefined,
       most = -Infinity;
-    for (const slot of from2) {
+    for (const slot of goodOf(free, from)) {
       const s = score(life, slot, others, from);
       if (s > most) [best, most] = [slot, s];
     }
@@ -241,6 +271,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       at.set(life, first);
       lives.push(life);
       if (!inSight(seen, first.box)) hides += hidden(seen, first.box);
+      else hides += behindFigures(seen, first.box);
     }
     return { at, hides };
   }

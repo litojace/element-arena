@@ -93,12 +93,17 @@ const patches = (room: RoomMap, x: number) =>
       x < s.box[2],
   );
 
-/** Someone out past a curtain's edge: only half of it shows (moves/paths.ts). */
+/** From a peeking face's middle to where it sits. */
+const PEEK_SITS = 32;
+/**
+ * Someone out past a curtain's edge, half of it in sight (moves/paths.ts):
+ * sitting on the sill. Higher up nothing would hold it.
+ */
 function peeks(room: RoomMap, s: Surface): [number, number][] {
   const edge = room.objects.find((o) => o.id === s.on)?.edge;
   if (!edge) return [];
   return edge.points
-    .filter(([, y]) => y - 60 > s.box[1] && y < s.box[3])
+    .filter(([, y]) => Math.abs(y + PEEK_SITS - s.box[3]) < 4)
     .map(([x, y]) => [x, y]);
 }
 

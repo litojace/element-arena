@@ -31,7 +31,7 @@ const turning = (cls: string, inner: string) =>
   `<span class="dk-bend ${cls}">${inner}</span>`;
 
 const snailOnWall = (part: Draw) =>
-  `<span class="dk-cast">${turning("is-shell", part("wall-shade"))}</span>` +
+  `<span class="dk-cast">${turning("is-shell", part("wall-shade"))}${turning("is-tail", part("wall-tail-shade"))}</span>` +
   turning(
     "is-tail",
     part("wall-tail") + part("wall-tail-ripple", "dk-ripple"),

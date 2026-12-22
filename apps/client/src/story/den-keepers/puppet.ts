@@ -83,7 +83,8 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
   const left = document.createElement("span");
   left.className = flies(id) ? "dk-ground is-far" : "dk-seat";
   const leaves = flies(id) || id === "tidewyrm";
-  if (id === "tidewyrm") left.innerHTML = seatMarkup(id);
+  if (id === "tidewyrm")
+    left.innerHTML = `<span class="dk-ground"></span>${seatMarkup(id)}`;
   if (leaves) box.append(left);
   box.append(el);
 

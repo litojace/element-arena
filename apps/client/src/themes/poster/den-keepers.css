@@ -90,14 +90,23 @@
   transition: opacity 0.3s;
   pointer-events: none;
 }
-/* The cloud and the tub are wider than their foot. */
+/* The cloud floats a hand's breadth up, its shade under it; the tub is wide
+   and stands on the boards. */
 :root[data-ui="poster"]
-  .dk:is([data-keeper="somnara"], [data-keeper="tidewyrm"])[data-view="rest"]
+  .dk[data-keeper="somnara"][data-view="rest"]
   .dk-ground {
-  left: -66px;
-  top: -12px;
-  width: 142px;
-  height: 25px;
+  left: -62px;
+  top: 0;
+  width: 136px;
+  height: 22px;
+}
+:root[data-ui="poster"]
+  :is(.dk[data-keeper="tidewyrm"][data-view="rest"], .dk-seat)
+  .dk-ground {
+  left: -62px;
+  top: -10px;
+  width: 136px;
+  height: 27px;
 }
 :root[data-ui="poster"] .dk-ground.is-far {
   opacity: 0.85;

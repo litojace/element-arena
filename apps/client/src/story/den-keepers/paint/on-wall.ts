@@ -165,7 +165,23 @@ const footParts = (half: Half): KeeperPart[] => [
     frames: RIPPLE.frames,
   },
 ];
-/** Its shade on what it is on, soft: set off by the game (den-keepers.css). */
+/**
+ * Its shade on what it is on, soft: set off by the game (den-keepers.css).
+ * In two, one melting into the other, so the tail's turns with the tail.
+ */
+const SHADE_MELTS = [14, 32] as const;
+const shadeOf = (half: Half) => (c: Ctx) => {
+  shade(c);
+  const [y0, y1] = SHADE_MELTS,
+    keep = c.createLinearGradient(0, y0, 0, y1);
+  keep.addColorStop(half === "fore" ? 0 : 1, "#000");
+  keep.addColorStop(half === "fore" ? 1 : 0, "transparent");
+  c.save();
+  c.globalCompositeOperation = "destination-in";
+  c.fillStyle = keep;
+  c.fillRect(-100, -100, 200, 200);
+  c.restore();
+};
 function shade(c: Ctx) {
   const all = sheetLike(c);
   sole(all);
@@ -183,7 +199,8 @@ function shade(c: Ctx) {
 
 /** Prismell on a wall, head up. */
 export const snailOnWall = (): KeeperPart[] => [
-  { name: "wall-shade", paint: shade },
+  { name: "wall-shade", paint: shadeOf("fore") },
+  { name: "wall-tail-shade", paint: shadeOf("tail") },
   { name: "wall-stalk-l", paint: stalk(-1) },
   { name: "wall-stalk-r", paint: stalk(1) },
   ...footParts("tail"),

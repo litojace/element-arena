@@ -18,6 +18,7 @@ test("live", async ({ browser }) => {
     localStorage.setItem("ea-locale", lang as string);
     let a = (seed as number) >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }, [DEN_KEEPER_IDS, lang, seed] as const);
+  if (process.env.CAST) await page.clock.install();
   const errors = await openLobby(page); if (w === 852) await setInsets(page, ISLAND);
   page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
   if (seats > 1) await page.evaluate((p) => (window as any).__sock.fire("party", p), { code: "PARTY9", leader: LEAD, members: SEATS.slice(0, seats), room: null, invites: [] });
@@ -27,6 +28,31 @@ test("live", async ({ browser }) => {
   console.log(await page.evaluate(() => [...document.querySelectorAll(".dk-ground.is-far")].map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return JSON.stringify([s.opacity, s.display, s.backgroundImage.slice(0, 60), s.transform, r.x, r.y, r.width, r.height, e.parentElement!.className]); }).join("\n")));
   const where = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((e) => `${e.dataset.keeper}:${e.dataset.view}:${getComputedStyle(e).transform.replace("matrix(", "").split(",").slice(4).map((v) => Math.round(parseFloat(v))).join(",")}`).join("  "));
   console.log(await where());
+  if (process.env.CAST) {
+    // Every frame drawn at 2x: the page's clock and its animations stepped together.
+    const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });
+    const fps = 25, dt = 1000 / fps, log: string[] = [];
+    await page.clock.pauseAt(new Date(Date.now() + 1500));
+    const stepAll = (ms: number) => page.evaluate((ms) => {
+      const w = window as any, mine: Map<Animation, number> = (w.__held ??= new Map());
+      for (const a of document.getAnimations()) {
+        const held = (a as any).__held ?? false;
+        if (a.playState === "paused" && !held) continue; // paused by the game
+        const end = Number(a.effect!.getComputedTiming().endTime);
+        const at = held ? (a as any).__at : 0;
+        const next = at + ms;
+        if (next >= end) { (a as any).__held = false; a.finish(); continue; }
+        a.pause(); a.currentTime = next; (a as any).__held = true; (a as any).__at = next;
+      }
+      void mine;
+    }, ms);
+    for (let i = 0; i < Number(process.env.CAST) * fps; i++) {
+      await stepAll(dt); await page.clock.runFor(dt);
+      await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 });
+      if (i % 5 === 0) log.push(`${i} ${await where()}`);
+    }
+    writeFileSync(`${dir}/log.txt`, log.join("\n"));
+  }
   if (secs) {
     const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });
     // Every moment is a frame of its own: the page's clock is stepped.

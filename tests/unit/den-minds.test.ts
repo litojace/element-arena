@@ -16,7 +16,9 @@ import {
   sizeAt,
   TRACKS,
 } from "../../apps/client/src/story/den-keepers/moves/paths";
+import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
+import { BODIES } from "../../apps/client/src/story/den-keepers/rooms/bodies";
 import {
   isBand,
   overlap,
@@ -29,8 +31,10 @@ import { slotsOf } from "../../apps/client/src/story/den-keepers/rooms/slots";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
 import {
   AT_A_PINCH,
+  awayFromControls,
   hidden,
   inSight,
+  inTheOpen,
   type Sight,
 } from "../../apps/client/src/story/den-keepers/sight";
 import MEASURED from "./fixtures/den-sights.json";
@@ -121,6 +125,28 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
       expect(trips.get(id) ?? 0, id).toBeGreaterThan(1);
   });
 
+  it("fly well away from every control, there and all the way", () => {
+    const world = worldOn(stage, 5),
+      sight = SIGHTS[stage];
+    let flights = 0;
+    for (const p of world.places())
+      if (p.at.surface.kind === "air")
+        expect(awayFromControls(sight, p.at.box), p.at.id).toBe(true);
+    live(world, 600, (_, happened) => {
+      for (const h of happened) {
+        if (h.kind !== "go" || h.legs[0].way !== "fly") continue;
+        flights++;
+        const { w, h: tall } = BODIES[h.id];
+        for (const { x, y } of rideOf(h.id, h.legs).flatMap((s) => s.samples))
+          expect(
+            awayFromControls(sight, [x - w / 2, y - tall, x + w / 2, y]),
+            `${h.id} to ${h.to.id} at ${x},${y}`,
+          ).toBe(true);
+      }
+    });
+    expect(flights).toBeGreaterThan(3);
+  });
+
   it("go every step of the way, through nothing", () => {
     const world = worldOn(stage, 21);
     const from = new Map(world.places().map((p) => [p.id, p.at]));
@@ -159,6 +185,20 @@ function followed(
     }
   });
 }
+
+it.each(STAGES.filter((s) => s.endsWith("/1")))(
+  "whoever stands on the floor stands clear of a lone fighter: %s",
+  (stage) => {
+    const world = worldOn(stage, 12);
+    live(world, 600, () => {
+      for (const p of world.places())
+        if (!p.going && p.at.surface.kind === "floor")
+          expect(inTheOpen(SIGHTS[stage], p.at.box), `${p.id} ${p.at.id}`).toBe(
+            true,
+          );
+    });
+  },
+);
 
 it("replays the same lives from the same seed", () => {
   const told = (seed: number) => {
@@ -267,6 +307,11 @@ describe("there is a way there in sight, or it is no place", () => {
                 `${leg.way} from ${from.id} to ${to.id}`,
               ).toBe(false);
       }
+  });
+  it("looks out from behind a curtain only where the sill holds it", () => {
+    for (const s of slotsOf("gloomshade", room))
+      if (s.surface.kind === "inside")
+        expect(Math.abs(s.surface.box[3] - s.y - 32), s.id).toBeLessThan(4);
   });
   it("lives on the one stretch of floor it can walk, not past the arcade", () => {
     for (const id of DEN_KEEPER_IDS)

@@ -10,10 +10,12 @@ export interface Sight {
   view: Box;
   /** Bodies, not their tap boxes: someone resting behind one isn't seen. */
   fighters: readonly Box[];
-  /** Each one's head and ears, wider than its body: same order. */
-  heads: readonly Box[];
+  /** Each one whole, with its ears and its tail: same order. */
+  figures: readonly Box[];
   /** Controls, cards and names. */
   controls: readonly Box[];
+  /** How far from a control whoever flies stays, on its way too. */
+  berth: number;
 }
 
 const area = ([x0, y0, x1, y1]: Box) =>
@@ -23,6 +25,12 @@ const shared = (a: Box, b: Box): Box => [
   Math.max(a[1], b[1]),
   Math.min(a[2], b[2]),
   Math.min(a[3], b[3]),
+];
+export const grown = ([x0, y0, x1, y1]: Box, by: number): Box => [
+  x0 - by,
+  y0 - by,
+  x1 + by,
+  y1 + by,
 ];
 /** How much of `a` is under `b`, 0 to 1. */
 export const covered = (a: Box, b: Box) => area(shared(a, b)) / area(a);
@@ -57,12 +65,18 @@ export function hidden(sight: Sight, box: Box): number {
     (pressed ? 10 : 0)
   );
 }
-/** How much of it is behind heads and ears: allowed, but better not. */
-export const behindHeads = (sight: Sight, box: Box) =>
-  sight.heads.reduce((sum, h) => sum + covered(box, h), 0);
+/** How much of it is behind an ear, an arm or a tail: better not. */
+export const behindFigures = (sight: Sight, box: Box) =>
+  sight.figures.reduce((sum, f) => sum + covered(box, f), 0);
+/** Whether someone in the air at `box` is well away from every control. */
+export const awayFromControls = ({ controls, berth }: Sight, box: Box) =>
+  controls.every((c) => covered(grown(box, berth), c) === 0);
 
 /** Whether one may rest there on this stage. */
 export const inSight = (sight: Sight, box: Box) => hidden(sight, box) < 1;
+/** In sight, and clear of every fighter to its ears and tail: the best. */
+export const inTheOpen = (sight: Sight, box: Box) =>
+  inSight(sight, box) && behindFigures(sight, box) === 0;
 /**
  * The most that may be hidden where a stage has no clear place left: about a
  * third behind a fighter, on a 4:3 screen with a party of two.

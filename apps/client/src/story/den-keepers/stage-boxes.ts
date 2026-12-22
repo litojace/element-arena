@@ -16,8 +16,10 @@ const NAMES = "#lobby-fighter-tag";
 
 /** A fighter's own body in its picture: the middle of it. */
 const BESIDE = 0.22;
-/** Its head and ears: wider, down to about its chin. */
-const HEAD = { beside: 0.16, down: 0.45 };
+/** All of it, ears and tail: a little empty margin is left out. */
+const WHOLE = 0.1;
+/** Fliers stay this far from a control, px: 8 past its shadow. */
+const BERTH = 12;
 
 /** The slanted slab under the rail, as steps: [left, top, right, bottom], px. */
 function slabSteps(stage: HTMLElement, steps = 6) {
@@ -68,10 +70,8 @@ export function measureSight(
   return {
     view: [x(all.left), y(all.top), x(all.right), y(all.bottom)],
     fighters: fighters.map((f) => slimmer(f, BESIDE)),
-    heads: fighters.map((f) => {
-      const [x0, y0, x1, y1] = slimmer(f, HEAD.beside);
-      return [x0, y0, x1, y0 + (y1 - y0) * HEAD.down];
-    }),
+    figures: fighters.map((f) => slimmer(f, WHOLE)),
+    berth: BERTH / s,
     controls: [
       // The rail by its slab, which is wider and slants.
       ...boxes(`${OFF_THE_RAIL}, ${NAMES}`),
@@ -81,7 +81,7 @@ export function measureSight(
 }
 /** Whether two looks at the stage are the same to within a few units. */
 export const sameSight = (a: Sight, b: Sight) => {
-  // The heads move with the bodies.
+  // The whole figures move with the bodies.
   const flat = ({ view, fighters, controls }: Sight) =>
     [view, ...fighters, ...controls].flat();
   const p = flat(a),
