@@ -405,27 +405,30 @@ export function mobileLayout(
     height: ring.height + 2 * margin,
     targets: order.map((action) => targets.find((t) => t.action === action)!),
     aim,
-    context:
-      pair && grown > 1 && style === "corner"
-        ? pairArc(
-            targets,
-            aim,
-            // A phone's size: what grows here is the room round them.
-            Math.max(44, 52 * PHONE_SCALE * prefs.buttonSize),
-            gap,
-          )
-        : contextPair(
-            aim,
-            targets,
-            Math.max(44, 52 * scale),
-            gap,
-            clusterHeight - height,
-          ),
+    context: pair
+      ? pairSlot(
+          targets,
+          aim,
+          // A phone's size: what grows here is the room round them.
+          Math.max(44, 52 * Math.min(scale, PHONE_SCALE * prefs.buttonSize)),
+          gap,
+          clusterHeight - height,
+          style,
+        )
+      : contextPair(
+          aim,
+          targets,
+          Math.max(44, 52 * scale),
+          gap,
+          clusterHeight - height,
+        ),
   };
 }
 
 /** Room under a contextual button for its name (CSS px). */
 const CONTEXT_LABEL = 12;
+/** Room over a contextual button for its name in the arc (style.css, `.is-arc`). */
+const ARC_LABEL = 17;
 /** Where a boss's two contextual buttons go: their box, and one's size. */
 interface ContextSlot {
   /** The box's centre. */
@@ -474,6 +477,22 @@ function pairArc(
     height: box.height,
     shape: "arc",
   };
+}
+/** Where the boss's pair goes: the arc, or a row where the arc has no room. */
+function pairSlot(
+  targets: readonly TouchTarget[],
+  aim: { x: number; y: number; size: number },
+  size: number,
+  gap: number,
+  minTop: number,
+  style: CombatLayoutStyle,
+): ContextSlot {
+  if (style === "corner") {
+    const arc = pairArc(targets, aim, size, gap);
+    // Its top name too stays under the HUD (a squat screen's boss bar).
+    if (arc.y - arc.height / 2 - ARC_LABEL >= minTop) return arc;
+  }
+  return contextPair(aim, targets, size, gap, minTop);
 }
 /**
  * A boss's two contextual actions (Turn mirror, Look away), side by side in
