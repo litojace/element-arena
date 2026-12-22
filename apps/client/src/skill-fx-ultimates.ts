@@ -9,7 +9,6 @@ const WHITE = 0xffffff;
 const SQ = 0.82;
 type CastFn = NonNullable<FxKit["cast"]>[string];
 type ZoneFn = NonNullable<FxKit["zone"]>[string];
-type ImpactFn = NonNullable<FxKit["impact"]>[string];
 const then =
   <A extends unknown[]>(
     base: ((...a: A) => void) | undefined,
@@ -217,58 +216,9 @@ const cage: CastFn = (scene, a, x, y, _angle, color) => {
 // Each set piece above gets what it would really throw about: debris that
 // falls and bounces, smoke and dust that roll and settle, marks left on the
 // floor, things pulled in or blown away.
-type Fx = ReturnType<typeof fxFor>;
 const ring = (n: number, f: (a: number, i: number) => void) => {
   for (let i = 0; i < n; i++) f((i / n) * TAU, i);
 };
-const rocks = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  speed: [number, number],
-  size: [number, number] = [2.5, 5],
-  color = [0x8a7a64, 0x6b5a48, 0xa8957a],
-) =>
-  fx.burst({
-    x,
-    y,
-    z: 6,
-    count: n,
-    kind: "debris",
-    color,
-    speed,
-    up: [200, 460],
-    life: [0.7, 1.2],
-    size,
-    grav: 1100,
-    bounce: 0.35,
-  });
-const dustRing = (
-  fx: Fx,
-  x: number,
-  y: number,
-  r: number,
-  color = [0xc4a678, 0xd9bf8f],
-) =>
-  ring(18, (a) =>
-    fx.burst({
-      x: x + Math.cos(a) * 30,
-      y: y + Math.sin(a) * 15,
-      z: 4,
-      count: 1,
-      kind: "smoke",
-      color,
-      angle: a,
-      spread: 0.1,
-      speed: [r * 0.9, r * 1.3],
-      up: [5, 30],
-      life: [0.7, 1.1],
-      size: [14, 22],
-      drag: 2.2,
-    }),
-  );
-
 /** Chestnut Storm: when it lands, shells shatter, fires flare, smoke columns. */
 const stormPhysics: ZoneFn = (g, z, progress) => {
   const fx = fxFor(g.scene),
@@ -334,62 +284,6 @@ const stormPhysics: ZoneFn = (g, z, progress) => {
     });
   });
 };
-/** Landslide: dirt sprays from the burrow, then the eruption flings boulders. */
-const landslideDig: CastFn = (scene, _a, x, y, angle) => {
-  const fx = fxFor(scene);
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: 14,
-    kind: "debris",
-    color: [0x5a4330, 0x8a7a64],
-    angle: angle + Math.PI,
-    spread: 0.7,
-    speed: [80, 220],
-    up: [120, 280],
-    life: [0.5, 0.8],
-    size: [1.8, 3.2],
-    grav: 1100,
-    bounce: 0.3,
-  });
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: 6,
-    kind: "smoke",
-    color: [0xc4a678, 0xd9bf8f],
-    angle: angle + Math.PI,
-    spread: 0.6,
-    speed: [40, 120],
-    up: [10, 40],
-    life: [0.6, 1],
-    size: [12, 18],
-    drag: 2,
-  });
-};
-const landslidePhysics: ImpactFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.explosion ?? 130;
-  fx.decal({ kind: "crack", x, y, r: r * 0.8, color: 0x6b5640, life: 5 });
-  rocks(fx, x, y, 22, [60, r * 1.6], [3, 6.5]);
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 10,
-    kind: "smoke",
-    color: [0xc4a678, 0xd9bf8f, 0x8a7a64],
-    speed: [20, 80],
-    up: [80, 180],
-    life: [1, 1.6],
-    size: [18, 28],
-    grav: -10,
-    drag: 1.2,
-  });
-  dustRing(fx, x, y, r);
-};
 export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   const cast = { ...kit.cast },
     zone = { ...kit.zone },
@@ -400,7 +294,5 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   zone["sunfire-pillar"] = then(kit.zone["sunfire-pillar"], sunfire);
   // The physical side of every older ultimate.
   zone["chestnut-storm"] = then(zone["chestnut-storm"], stormPhysics);
-  cast.landslide = then(cast.landslide, landslideDig);
-  impact.landslide = then(impact.landslide, landslidePhysics);
   return { ...kit, cast, zone, windup, impact, projectile };
 }
