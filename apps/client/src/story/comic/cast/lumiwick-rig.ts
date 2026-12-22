@@ -3,14 +3,18 @@
  * (boss-lumiwick-rig.ts), posed by the comic's data (lumiwick-pose.ts)
  * instead of a fight.
  */
+import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
+import { drawFramesAtShare } from "../../../animation/shrunk-atlas";
+import { lumiwickPieces } from "../../../boss-lumiwick-paint";
 import {
+  LUMI_ATLAS,
   paintLumiwick,
   prepaintLumiwick,
   prewarmLumiwick,
 } from "../../../boss-lumiwick-rig";
 import { ANGLE } from "../comic-actors";
-import type { ComicRig, RigMaker } from "./guest";
+import type { ComicRig, RigMaker, RigPart } from "./guest";
 import { lumiwickAt } from "./lumiwick-pose";
 import { TriggeredMove } from "./triggered-move";
 
@@ -37,6 +41,23 @@ const AT_PEACE = {
   roarAge: 99,
 } as const;
 
+/** Its pieces, by how finely each was painted (atlas px a raid unit). */
+const piecesByDetail = () => {
+  const names = new Map<number, string[]>();
+  for (const { name, q } of lumiwickPieces())
+    names.set(q, [...(names.get(q) ?? []), name]);
+  return names;
+};
+
+/** What it is drawn from: its atlas, in one part a level of detail. */
+const partsIn = (scene: Phaser.Scene): RigPart[] =>
+  [...piecesByDetail()].map(([q, names]) => ({
+    key: `${LUMI_ATLAS}@${q}`,
+    painted: q / SIZE,
+    setShare: (share) =>
+      drawFramesAtShare(scene.textures.get(LUMI_ATLAS), names, share),
+  }));
+
 /** Paint its atlas, then make rigs of it. */
 export async function prepareLumiwick(): Promise<RigMaker> {
   prepaintLumiwick();
@@ -49,6 +70,7 @@ export async function prepareLumiwick(): Promise<RigMaker> {
       before: AnimationState = "idle",
       since = 0;
     return {
+      parts: partsIn(scene),
       trigger: (move, now, ms) => moves.play(move, now, ms),
       render({ order, held, mood }, x, y, now, scale, alpha) {
         if (held !== holds) {

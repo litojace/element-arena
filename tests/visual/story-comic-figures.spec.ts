@@ -25,18 +25,18 @@ const SMALL: Comic = {
           backdrop: "arena-day",
           width: 1,
           ms: 4000,
-          actors: (["you", "wombolder", "acorn", "cragmuff"] as const).map(
-            (who, i) => ({
-              who,
-              pose: "idle" as const,
-              facing: "right" as const,
-              spot: {
-                x: 15 + 22 * i,
-                bottom: 8,
-                height: who === "cragmuff" ? 60 : 24,
-              },
-            }),
-          ),
+          actors: (
+            ["you", "wombolder", "acorn", "cragmuff", "lumiwick"] as const
+          ).map((who, i) => ({
+            who,
+            pose: "idle" as const,
+            facing: "right" as const,
+            spot: {
+              x: 12 + 19 * i,
+              bottom: 8,
+              height: who === "cragmuff" ? 60 : 24,
+            },
+          })),
           bubbles: [],
         },
       ],
@@ -44,10 +44,12 @@ const SMALL: Comic = {
   ],
 };
 
-/** The biggest each picture was drawn on the playing panel's canvas, canvas
- *  px a picture px (an eye that blinks is drawn flat for a moment). */
+/** The biggest each picture, and each frame of an atlas, was drawn on the
+ *  playing panel's canvas, canvas px a picture px (an eye that blinks is
+ *  drawn flat for a moment). */
 const drawnSizes = () => {
-  const sizes = new Map<unknown, { name: string; size: number }>();
+  const sizes = new Map<string, { name: string; size: number }>();
+  const pictures = new Map<unknown, number>();
   const draw = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function (
     this: CanvasRenderingContext2D,
@@ -59,9 +61,14 @@ const drawnSizes = () => {
         (Math.hypot(m.a, m.b) * a[7]) / a[3],
         (Math.hypot(m.c, m.d) * a[8]) / a[4],
       );
-      const known = sizes.get(a[0]);
+      if (!pictures.has(a[0])) pictures.set(a[0], pictures.size);
+      const frame = [pictures.get(a[0]), a[1], a[2]].join();
+      const known = sizes.get(frame);
       if (!known || size > known.size)
-        sizes.set(a[0], { name: `${a[0].width}×${a[0].height}`, size });
+        sizes.set(frame, {
+          name: `${a[3]}×${a[4]} of ${a[0].width}×${a[0].height}`,
+          size,
+        });
     }
     return (draw as (...a: any[]) => void).apply(this, a);
   } as typeof draw;
@@ -91,7 +98,7 @@ for (const [width, height] of [
         }
       ).__drawnSizes(),
     );
-    // Two champions, a pet and a Keeper: many parts, or nothing was read.
+    // Two champions, a pet and two Keepers: many parts, or nothing was read.
     expect(drawn.length).toBeGreaterThan(20);
     expect(drawn.filter((d) => d.size < LEAST)).toEqual([]);
     await context.close();
