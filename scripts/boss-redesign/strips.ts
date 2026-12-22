@@ -23,7 +23,7 @@ const order: Strips = {
   strips,
   looks: looks.split(","),
   frames: Number(frames),
-  cell: Math.round(230 * Number(zoom)),
+  cell: Math.round(250 * Number(zoom)),
   zoom: Number(zoom),
   background: "#a9bacb",
 };
