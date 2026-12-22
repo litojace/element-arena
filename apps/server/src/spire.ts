@@ -197,7 +197,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         wave: 0,
         waves: 0,
         echoesLeft: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
         spawns: [],
         blessings: {},
         offers: {},
@@ -235,12 +235,22 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         : spireWaves(floor, partySize);
     }
     /**
+     * Every champion whose Echo may come in this room: clients load them
+     * all behind the loading screen (scene-draw.ts, `sceneLooks`).
+     */
+    private echoRoster(): SpireState["roster"] {
+      if (!this.ownFloor) return spireRoster(this.zone);
+      const echoes = this.ownFloor.def.waves.flat();
+      return [...new Set(echoes.map((echo) => echo.character))];
+    }
+    /**
      * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
      * stage's waves or elite: docs/story/04-systems.md, section 3). The climb
      * starts and ends on it, so no blessing is dealt and no checkpoint moves.
      */
     playOwnFloor(floor: number, def: SpireFloor) {
       this.ownFloor = { floor, def };
+      this.spire.state.roster = this.echoRoster();
       this.configureSpire({ startFloor: floor, ceiling: floor });
     }
     /** The zone's boss floor (or the top that is built). */
@@ -302,7 +312,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         offers: {},
         saves: [],
         climbSeconds: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
