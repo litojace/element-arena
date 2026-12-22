@@ -251,7 +251,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     for (const arm of arms) {
       const r = { ...arm, x: arm.x + x - begun.x, y: arm.y + y - begun.y };
       // Not once they open: whoever is thrown flies past them.
-      if (t < OPEN) arm.down = keepsDown(r, origin, fx.fighters);
+      if (t < OPEN) arm.down = keepsDown(r, origin, fx.fighters());
       const pose = fx.reduced
         ? { ...gripping(r, SHUT, a.range, 0, arm.down), sunk: 0 }
         : gripping(r, t, a.range, time, arm.down);
