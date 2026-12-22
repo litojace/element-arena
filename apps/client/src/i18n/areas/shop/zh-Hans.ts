@@ -1105,12 +1105,12 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "双重神话",
   "shop.title.founder": "创始元老",
   "shop.title.cragmuff-s-bestie": "Cragmuff 的好闺蜜",
-  "shop.reward.stonewool-frame": "石绒头像框",
+  "shop.reward.stonewool-frame": "岩绒头像框",
   "shop.reward.stonewool-frame.text":
-    "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自石绒谷。只有剧情模式才送",
+    "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自岩绒谷。只有剧情模式才送",
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
-    "一块巨石“咚”地落下，炸成蓬松羊毛，溅出琥珀火花。石绒谷的星星全拿满，一看就懂",
+    "一块巨石“咚”地落下，炸成蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

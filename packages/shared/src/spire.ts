@@ -155,7 +155,7 @@ export const SPIRE_ZONES: Record<number, SpireZone> = {
     ascendantMoves: ["eclipse", "umbral-prism"],
     bossName: "Prismell",
     bossLead:
-      "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, hit a mirror to turn it, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
+      "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
     bossReads:
       "Halos close over the spot you usually dodge to, standing still to attack draws a Prism Lance, a Prism Lance may curl into a Halo Crush (shown in full), and it hunts whoever kneels to revive.",
     // Light (Lumoth, Sunbara: Lumoth's Radiant Flare fans the sunbeam out in

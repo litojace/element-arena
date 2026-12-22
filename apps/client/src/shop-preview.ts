@@ -10,7 +10,8 @@ import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels } from "./animation/rig-raster";
-import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
+import { roundStrokeCorners } from "./animation/canvas-corners";
+import { sceneRoom, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
 import {
@@ -99,13 +100,10 @@ type Framing = {
   scale: number;
   cameraY: number;
 };
-/** The Lobby's framing fits the entrance the fighter wears (lobbyFraming). */
-const framingFor = (
-  placement: PreviewPlacement,
-  entrance?: string | null,
-): Framing =>
+/** Before a look is known: the Lobby's then fits what the fighter wears. */
+const framingFor = (placement: PreviewPlacement): Framing =>
   placement === "lobby"
-    ? lobbyFraming(entrance)
+    ? lobbyFraming()
     : placement === "selection"
       ? SELECTION_PREVIEW
       : SHOP_PREVIEW;
@@ -225,19 +223,20 @@ export function mountShopPreview(
    *  units (stageSideRoom: a phone's stage hides the canvas's sides).
    *  Measured on resize. */
   let sideRoom = Infinity;
-  /** The zoom that keeps a drawn entrance's width on the stage (Rainbow's
+  /** The zoom that keeps a drawn scene's width on the stage (Rainbow's
    *  arch on a phone; stageSideZoom). */
-  const sideZoom = () =>
-    stageSideZoom(
-      sideRoom,
-      action === "entrance" && look.entrance
-        ? (DRAWN_ENTRANCES[look.entrance]?.reach.w ?? 0) / 2
-        : 0,
-    );
+  const sideZoom = () => stageSideZoom(sideRoom, sceneRoom(action, look).half);
+  const sceneTop = () => sceneRoom(action, look).top;
   const camera = () =>
     selection
       ? { zoom: previewZoom(action), centerY: framing.cameraY }
-      : shopPreviewCamera(action, viewportHeight, topBand, sideZoom());
+      : shopPreviewCamera(
+          action,
+          viewportHeight,
+          topBand,
+          sideZoom(),
+          sceneTop(),
+        );
   /** Moved into a new panel (updatePanel's keepPose): drawing waits for
    *  its first paint, and Phaser re-reads its parent at the first measure. */
   let settling = false,
@@ -289,7 +288,13 @@ export function mountShopPreview(
     // The still fighter is raised onto the light's floor as the rig is
     // (fighter-art.ts stageLift); the light stays.
     if (!selection) {
-      const frame = previewViewBox(action, viewportHeight, topBand, sideZoom());
+      const frame = previewViewBox(
+        action,
+        viewportHeight,
+        topBand,
+        sideZoom(),
+        sceneTop(),
+      );
       host
         .querySelector(":scope > .stage-light")
         ?.setAttribute("viewBox", frame);
@@ -543,15 +548,12 @@ export function mountShopPreview(
           ? { [piece.slot]: id }
           : {};
     action = host.dataset.previewAction!;
-    // The Lobby's canvas makes room for this look's entrance; its box grows
+    // The Lobby's canvas makes room for what this look plays; its box grows
     // to match (lobby.css reads the pad). The size observer, observing the
     // new host, resizes the canvas.
     lobbyBounds = undefined;
     if (placement === "lobby") {
-      const lobby = lobbyFraming(
-        look.entrance,
-        host.dataset.previewMoves !== undefined,
-      );
+      const lobby = lobbyFraming(look, host.dataset.previewMoves !== undefined);
       framing = lobby;
       lobbyBounds = {
         x0: lobby.x - lobby.width / 2,
@@ -676,6 +678,7 @@ export function mountShopPreview(
       // A canvas renders an SVG image's vectors on every draw: each part
       // is painted once and drawn from its pixels (animation/rig-raster.ts).
       keepRigPartsAsPixels(this);
+      roundStrokeCorners(this);
       this.floor = this.add.graphics().setDepth(0);
       this.aura = this.add
         .graphics()

@@ -10,6 +10,8 @@ import {
   drawCollectionVictory,
   entranceReach,
   playCollectionEntrance,
+  victoryReach,
+  victoryStill,
 } from "./skins/collection-fx";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
@@ -84,6 +86,7 @@ const FROZEN_AT: Record<Kind, number> = {
 /** The moment a tile of this item shows: its own, else its kind's. */
 const stillAt = (live: Pick<Live, "id" | "kind">) =>
   (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
+  (live.kind === "victory" && victoryStill(live.id)) ||
   (live.kind === "knockout" && KNOCKOUT_FINISHES[live.id]?.still) ||
   FROZEN_AT[live.kind];
 /** Steps the frozen moment is simulated in (the live loop's longest step). */
@@ -153,20 +156,14 @@ function draw(live: Live, now: number, paint = true) {
     const reach =
       live.kind === "entrance"
         ? entranceReach(live.id)
-        : (KNOCKOUT_FINISHES[live.id]?.reach ?? ENTRANCE_FRAME);
+        : live.kind === "victory"
+          ? victoryReach(live.id)
+          : (KNOCKOUT_FINISHES[live.id]?.reach ?? ENTRANCE_FRAME);
     const scale =
       live.kind === "aura"
         ? Math.min((w * 0.86) / 128, h / 110)
-        : live.kind === "entrance" || live.kind === "knockout"
-          ? Math.min(w / reach.w, h / reach.h)
-          : Math.min(w / 165, h / 118);
-    const feetY =
-      h *
-      (live.kind === "aura"
-        ? 0.65
-        : live.kind === "entrance" || live.kind === "knockout"
-          ? reach.feet
-          : 0.82);
+        : Math.min(w / reach.w, h / reach.h);
+    const feetY = h * (live.kind === "aura" ? 0.65 : reach.feet);
     for (const c of [back, front])
       c.setTransform(scale, 0, 0, scale, w / 2, feetY);
     gb = canvasGraphics(back);
@@ -219,7 +216,9 @@ function draw(live: Live, now: number, paint = true) {
     drawThumbnail(finish, gb, gf, t);
   } else {
     const period = 3.6;
-    const t = still ? 1 : ((now - live.start) / 1000) % period;
+    const t = still
+      ? (victoryStill(live.id) ?? 1)
+      : ((now - live.start) / 1000) % period;
     const cycle = Math.floor((now - live.start) / 1000 / period);
     const first = cycle !== live.cycle;
     if (first) {
