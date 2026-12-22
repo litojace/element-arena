@@ -135,6 +135,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  /* No taller than the coins beside it: PLAY stays in view on a phone. */
+  height: 16px;
   color: var(--paper);
 }
 :root[data-ui="poster"] .note-chip svg {
