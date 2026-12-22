@@ -10,6 +10,7 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { MoveFx } from "../move";
 import { stoneHit } from "../stone-hit";
 import { clamp01, pop } from "../../skins/fx-timing";
+import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, leaf, type Pt } from "../../ultimate-fx/solids";
 
 /**
@@ -237,6 +238,15 @@ function burstOpen(
     const ms = k * BURST,
       fly = fx.reduced ? 1 : clamp01(ms / FLY),
       fade = 1 - smoothstep(0.5, 1, k);
+    // How far the burst hits: there at once, and gone before the scutes.
+    floorEdge(
+      fx,
+      x,
+      y,
+      r,
+      { width: 3, color: tones.pale, ink: tones.ink },
+      0.85 * (1 - smoothstep(0.25, 0.75, k)),
+    );
     for (const s of SCUTES) {
       // Its far edge comes to rest on the edge of what the burst reaches.
       const d = 30 + (r - 46) * ease(fly),

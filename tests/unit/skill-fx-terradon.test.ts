@@ -85,7 +85,7 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
   });
 
   it("throws Shell Up's scutes out to the edge of its burst", () => {
-    const { scene, ellipses } = stage(),
+    const { scene, ellipses, widths } = stage(),
       a = move("shell-up");
     terradonFx["shell-up"].impact!(
       scene,
@@ -93,8 +93,9 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
       AT.x,
       AT.y,
       0xc79a5b,
-      shotAt(0.45),
+      shotAt(0.2, 0.45),
     );
+    expect(widths).toContain(a.burst!.radius * 2);
     // Each scute's shade, 28 px wide, lies under it.
     const out = ellipses
       .filter(([, , w]) => w < 60)
