@@ -143,9 +143,10 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           {
             who: "tidelotl",
             line: "story.ch2.idol.familiar",
-            left: 56,
+            // Down over its own head: any higher and the idol says it.
+            left: 45,
             right: 4,
-            top: 5,
+            top: 22,
             at: 700,
           },
           {
@@ -153,7 +154,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             line: "story.ch2.opening.notRelated",
             left: 6,
             right: 58,
-            top: 34,
+            top: 41,
             at: 2000,
           },
         ],

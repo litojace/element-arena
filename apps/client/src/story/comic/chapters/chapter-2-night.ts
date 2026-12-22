@@ -169,7 +169,7 @@ export const NIGHT: ComicPage[] = [
     id: "note-to-self",
     panels: [
       {
-        backdrop: "shallows-idol-steps",
+        backdrop: "shallows-idol-note",
         width: 1,
         ms: 4600,
         camera: {

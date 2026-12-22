@@ -153,6 +153,33 @@ test("with Reduce motion it is where it ends up, and what went is gone", async (
   await context.close();
 });
 
+// The stills went only with motion on, so with Reduce motion a figure that
+// turns stood there twice: its still, turned already, behind the live one.
+test("with Reduce motion the live cast takes its stills' place", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    comicOf({
+      actors: [
+        {
+          who: "wombolder",
+          pose: "idle",
+          facing: "right",
+          turns: [{ at: 8000, facing: "left" }],
+          spot: { x: 25, bottom: 5, height: 30 },
+        },
+      ],
+    }),
+    "en",
+    PHONE,
+    { before: () => localStorage.setItem("ea-reduce-motion", "on") },
+  );
+  await expect(page.locator(".sc-panel.is-live .sc-live")).toBeVisible();
+  await expect(page.locator(".sc-panel.is-live .sc-actor")).toBeHidden();
+  await context.close();
+});
+
 // Tidefin's third line after an answer lay over their first (chapter 2).
 test("words said later cover nobody's earlier ones", async ({ browser }) => {
   const said = (who: "wombolder" | "pangrove", at: number, top: number) => ({

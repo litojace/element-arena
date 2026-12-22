@@ -19,23 +19,24 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
         },
         actors: [
           {
+            // Its eye on the bakery wall.
             who: "bosun",
             pose: "idle",
-            facing: "left",
+            facing: "right",
             beats: [{ at: 2500, pose: "blink" }],
-            spot: { x: 34, bottom: 24, height: 26 },
+            spot: { x: 66, bottom: 20, height: 26 },
           },
           {
             who: "you",
             pose: "idle",
-            facing: "right",
+            facing: "left",
             spot: { x: 50, bottom: 21, height: 34 },
           },
           {
             who: "barnacle",
             pose: "idle",
             facing: "down",
-            spot: { x: 63, bottom: 19, height: 26 },
+            spot: { x: 34, bottom: 22, height: 26 },
           },
           {
             // Two Echoes in the flotsam in the boat, wherever the panel's
@@ -62,17 +63,17 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
           {
             who: "barnacle",
             line: "story.ch2.roof.myFleet",
-            left: 44,
-            right: 22,
-            top: 34,
+            left: 3,
+            right: 60,
+            top: 20,
             at: 1300,
           },
           {
             who: "bosun",
             line: "story.ch2.roof.whichWay",
-            left: 3,
-            right: 60,
-            top: 20,
+            left: 45,
+            right: 6,
+            top: 33,
             at: 2700,
           },
         ],

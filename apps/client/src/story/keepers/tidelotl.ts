@@ -66,14 +66,21 @@ function headroom(raid: RaidState) {
 /** A sealed friend's name: gone this soon (s); back within this of its spot and this clear of the other's (px). */
 const NAME = { goes: 0.2, near: 70, clear: 110, back: 50 };
 
+/** How long the friends' names take to go once the island is up (s). */
+const NAMES_FADE = 0.4;
+
 /**
  * The friends' bubbles cross each other and pass under the boss bar as they
- * roll to their spots, so their names wait until they are nearly there.
+ * roll to their spots, so their names wait until they are nearly there. On
+ * the island at the end they go: everyone stands close, and the one name
+ * that must read there is yours (the friends' stay in the corner).
  */
 export function friendsPlate({ raid, time }: Snapshot, id: string) {
+  const rescue = raid?.story?.rescue;
+  if (rescue?.islandAt !== undefined && id !== rescue.you)
+    return Math.max(0, 1 - (time - rescue.islandAt) / NAMES_FADE);
   const prison =
-    raid?.story?.rescue &&
-    raid.prisons?.find(({ playerId }) => playerId === id);
+    rescue && raid.prisons?.find(({ playerId }) => playerId === id);
   if (!prison) return undefined;
   const goes = 1 - (time - prison.startedAt) / NAME.goes;
   const away = Math.min(

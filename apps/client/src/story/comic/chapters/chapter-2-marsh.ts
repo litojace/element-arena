@@ -244,7 +244,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
           {
             text: "POP",
             x: 58,
-            bottom: 50,
+            bottom: 58,
             tilt: 8,
             size: "loud",
             at: POP_AT,

@@ -145,6 +145,22 @@ describe("a sealed friend's name", () => {
     const { a } = phase();
     expect(keeperPlate(a.snapshot(), "p1")).toBe(1);
   });
+
+  it("go once the fifth island is up, and yours stays", () => {
+    const { a } = phase();
+    const rescue = a.raid.story!.rescue!;
+    a.raid.prisons = [];
+    const plate = (id: string) => keeperPlate(a.snapshot(), id);
+    expect(plate("p1")).toBe(1);
+    rescue.king = undefined;
+    rescue.islandAt = a.time;
+    expect(plate("p1")).toBe(1);
+    a.time += 0.2;
+    expect(plate("p1")).toBeCloseTo(0.5);
+    a.time += 1;
+    expect(plate("p1")).toBe(0);
+    expect(plate(rescue.you)).toBe(1);
+  });
 });
 
 describe("the water's edge", () => {

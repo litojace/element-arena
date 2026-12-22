@@ -6,7 +6,7 @@ import type { ComicPage } from "../comic-types";
 
 /** Where the four of them sit on the island (12). */
 const SIT = {
-  tidefin: { x: 35, bottom: 17, height: 33 },
+  tidefin: { x: 31, bottom: 17, height: 33 },
   tidelotl: { x: 50, bottom: 17, height: 32 },
   glacelle: { x: 65, bottom: 18, height: 34 },
   you: { x: 77, bottom: 15, height: 30 },
@@ -225,7 +225,7 @@ export const TIDE_BACK: ComicPage[] = [
         props: [
           {
             picture: "shallows-ramp",
-            spot: { x: 79, bottom: 5, height: 25 },
+            spot: { x: 79, bottom: 4, height: 28 },
             at: 550,
             over: 700,
           },
@@ -294,8 +294,12 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "right",
             mood: "happy",
             light: 0.9,
-            begins: { x: -21, up: 9 },
-            legs: [{ at: 1650, ms: 700, to: { x: 0, up: 0 } }],
+            begins: { x: -20, up: 13 },
+            // Up onto the crest, then down.
+            legs: [
+              { at: 1300, ms: 350, to: { x: -16.5, up: 20 }, leap: 3 },
+              { at: 1650, ms: 700, to: { x: 0, up: 0 } },
+            ],
             beats: [{ at: 1650, pose: "dash" }],
             // Afloat on its belly, looking back at them.
             holds: [{ at: 2300, pose: "sit" }],
@@ -306,9 +310,10 @@ export const TIDE_BACK: ComicPage[] = [
         ],
         sounds: [
           {
+            // Over the slide's far end: clear of the king hopping up it.
             text: "krik",
-            x: 68,
-            bottom: 36,
+            x: 83,
+            bottom: 58,
             tilt: -6,
             size: "soft",
             at: 520,
@@ -316,9 +321,9 @@ export const TIDE_BACK: ComicPage[] = [
           },
           {
             text: "SPLOOSH",
-            x: 65,
-            bottom: 51.5,
-            tilt: 7,
+            x: 71,
+            bottom: 76,
+            tilt: 5,
             size: "loud",
             at: 2350,
           },
@@ -327,9 +332,9 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.oneMoreGo",
-            left: 44,
+            left: 50,
             right: 3,
-            top: 8,
+            top: 35,
             at: 3100,
           },
         ],

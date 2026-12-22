@@ -62,20 +62,29 @@ const KINGS_COLUMN: ScenePiece = {
   until: 2400,
 };
 
-/** The garden's lanterns, lit; they go out one by one, left to right. */
+/** The garden's lanterns, lit, on the night picture drawn at `at`, `scale`
+ *  times its size. */
+const lanternsLit = ({ x, y, scale } = { x: 0, y: 0, scale: 1 }) =>
+  LANTERNS.map(([k, up, size]) => ({
+    picture: "shallows-lantern" as const,
+    box: {
+      x: x + (k * FRAME.w - (LANTERN_SIZE.w / 2) * size) * scale,
+      y: y + (HORIZON * FRAME.h - up - LANTERN_HEART * size) * scale,
+      w: LANTERN_SIZE.w * size * scale,
+      h: LANTERN_SIZE.h * size * scale,
+    },
+  }));
+/** They go out one by one, left to right (panel 16). */
 const LANTERNS_GO_OUT = { first: 800, each: 400, fade: 500 } as const;
-const GARDEN_LANTERNS: ScenePiece[] = LANTERNS.map(([k, up, size], i) => ({
-  picture: "shallows-lantern",
-  box: {
-    x: k * FRAME.w - (LANTERN_SIZE.w / 2) * size,
-    y: HORIZON * FRAME.h - up - LANTERN_HEART * size,
-    w: LANTERN_SIZE.w * size,
-    h: LANTERN_SIZE.h * size,
-  },
+const LANTERNS_OUT: ScenePiece[] = lanternsLit().map((lantern, i) => ({
+  ...lantern,
   until: LANTERNS_GO_OUT.first + i * LANTERNS_GO_OUT.each,
   over: LANTERNS_GO_OUT.fade,
   always: true,
 }));
+/** Close on the note (panel 15), the night is nearer: the moon is out of
+ *  the shot, so no bubble cuts it. */
+const NIGHT_NEAR = { x: -1100, y: -126, scale: 1.25 } as const;
 
 /** One painted ground the cast stands on, under a sky, with what is near. */
 const place = (
@@ -186,11 +195,29 @@ export const SHALLOWS_BACKDROPS = {
     darkSky: true,
   },
   "shallows-idol-steps": {
-    ...place(NIGHT, "shallows-idol-steps"),
+    ...place([...NIGHT, ...lanternsLit()], "shallows-idol-steps"),
+    light: "moon",
+  },
+  "shallows-idol-note": {
+    ...place(
+      [
+        {
+          picture: "shallows-night",
+          box: {
+            x: NIGHT_NEAR.x,
+            y: NIGHT_NEAR.y,
+            w: FRAME.w * NIGHT_NEAR.scale,
+            h: FRAME.h * NIGHT_NEAR.scale,
+          },
+        },
+        ...lanternsLit(NIGHT_NEAR),
+      ],
+      "shallows-idol-steps",
+    ),
     light: "moon",
   },
   "shallows-idol-top": {
-    ...place([...NIGHT, ...GARDEN_LANTERNS], "shallows-idol-top"),
+    ...place([...NIGHT, ...LANTERNS_OUT], "shallows-idol-top"),
     light: "moon",
   },
 } satisfies Record<string, Backdrop>;

@@ -60,7 +60,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
             line: "story.ch2.reeds.seedlings",
             left: 6,
             right: 50,
-            top: 10,
+            top: 27,
             at: 2400,
           },
           {
@@ -68,7 +68,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
             line: "story.ch2.reeds.thingsGrow",
             left: 52,
             right: 4,
-            top: 25,
+            top: 38,
             at: 3700,
           },
         ],

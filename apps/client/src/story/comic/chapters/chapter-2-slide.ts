@@ -62,7 +62,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             mood: "normal",
             moods: [{ at: 3300, mood: "happy" }],
             holds: [{ at: 3300, pose: "victory" }],
-            spot: { x: 31, bottom: 11, height: 23 },
+            spot: { x: 28, bottom: 11, height: 23 },
           },
           {
             who: "glacelle",
@@ -86,8 +86,9 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           },
           {
             text: "mm~",
-            x: 36.5,
-            bottom: 32,
+            // From Flurry's mouth, off every face.
+            x: 28.5,
+            bottom: 13,
             tilt: -6,
             size: "soft",
             at: 4300,

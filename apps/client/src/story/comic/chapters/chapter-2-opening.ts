@@ -3,20 +3,9 @@
  * of docs/story/chapter-2.md on claude/story-design (section 10,
  * "Opening", with their drawing and motion notes).
  */
-import type { ThingInHand } from "../comic-types";
 import { previously } from "../previously";
-import { chapter2 } from "./chapter-2";
+import { chapter2, ORDER_ON_CHEST, ORDER_UNDER_ARM } from "./chapter-2";
 import { CHAPTER_1_ONE_NIGHT } from "./chapter-1-one-night";
-
-/** The royal order from Pillarfoot's well, damp, under your arm. */
-const ORDER_UNDER_ARM: ThingInHand = {
-  picture: "shallows-order",
-  x: 17,
-  up: -6,
-  width: 40,
-  tilt: -10,
-  tucked: true,
-};
 
 /** Where Tidefin stands on the boardwalk as it talks to you (3, 3a). */
 const TIDEFIN_ON_DECK = { x: 60, bottom: 14, height: 37.5 } as const;
@@ -210,7 +199,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             begins: { x: 13, up: -14 },
             legs: [{ at: 120, ms: 500, to: { x: 0, up: 0 }, leap: 22 }],
             comes: { at: 80, ms: 140 },
-            has: { ...ORDER_UNDER_ARM, x: 14, tilt: -20 },
+            has: ORDER_ON_CHEST,
             spot: TIDEFIN_ON_DECK,
           },
         ],

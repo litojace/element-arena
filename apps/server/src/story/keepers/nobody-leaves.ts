@@ -47,11 +47,18 @@ const OUT_LINES: Partial<Record<Fighter["character"], StoryLine>> = {
 };
 /** The wash of a bubble bursting. */
 const FOAM = 0xbff6ff;
-/** Where round the king each raider hits its bubble from, and stands at the end. */
+/** Where round the king each raider hits its bubble from. */
 const BESIDE = [
   { x: 0, y: 105 },
   { x: -112, y: 60 },
   { x: 112, y: 60 },
+];
+/** Where each sits by the king on the island at the end: a friend at
+ *  each side of it, up clear of your name plate. */
+const AT_HOME = [
+  { x: 0, y: 105 },
+  { x: -118, y: -34 },
+  { x: 118, y: -34 },
 ];
 /** How far from a bubble's edge a bot swings: beside it, or an ally clear of the volleys. */
 const SWINGS_FROM = 55;
@@ -258,9 +265,10 @@ function rescue(
       // Sealed: it waits for you (its own mashing opens nothing here).
       const sealed = raid.prisons ?? [];
       if (sealed.some((q) => q.playerId === bot.id)) return still;
-      const place = BESIDE[raiders.indexOf(bot.id)] ?? BESIDE[0];
+      const seat = raiders.indexOf(bot.id);
       if (state.islandAt !== undefined || poppedAt !== undefined)
-        return walkTo(bot, still, offset(N.mosaic, place));
+        return walkTo(bot, still, offset(N.mosaic, AT_HOME[seat]));
+      const place = BESIDE[seat];
       const king = state.king;
       // Before the bubbles: your friends hurry to either side of the king.
       if (!king)

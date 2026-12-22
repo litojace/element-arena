@@ -1,5 +1,5 @@
 /** Chapter 2 after its second stage (T2): panel 5, Tidefin comes back. */
-import { chapter2 } from "./chapter-2";
+import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
   {
@@ -34,6 +34,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
               { at: 900, facing: "right" },
               { at: 3200, facing: "left" },
             ],
+            has: ORDER_ON_CHEST,
             spot: { x: 34, bottom: 11, height: 34 },
           },
           {
