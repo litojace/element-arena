@@ -130,8 +130,8 @@ export const CHAPTER_4_NEST: Comic = {
             },
             {
               text: "ZZZZ…",
-              x: 23,
-              bottom: 56,
+              x: 17,
+              bottom: 46,
               tilt: -7,
               size: "loud",
               tinted: true,

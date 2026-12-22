@@ -182,7 +182,6 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 3200, mood: "normal" }],
               tilt: 90,
-              noShadow: true,
               spot: { x: 47.2, bottom: 21.5, height: 21 },
             },
             {
@@ -224,16 +223,16 @@ export const CHAPTER_4_OPENING: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.opening.onTop",
-              left: 3,
-              right: 62,
+              left: 2,
+              right: 63,
               top: 9,
               at: 2600,
             },
             {
               who: "astrabun",
               line: "story.ch4.opening.awake",
-              left: 3,
-              right: 62,
+              left: 2,
+              right: 63,
               top: 36,
               at: 4000,
             },
