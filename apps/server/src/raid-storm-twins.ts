@@ -171,7 +171,7 @@ export class StormTwinsArena extends RaidArena {
   override boss() {
     return this.players.find((p) => p.raidBoss && p.hp > 0) ?? super.boss();
   }
-  protected twins() {
+  twins() {
     return this.players.filter((p) => p.raidBoss);
   }
   protected meta(p: Fighter) {
@@ -269,8 +269,7 @@ export class StormTwinsArena extends RaidArena {
       p.charge = undefined;
       p.channel = undefined;
       p.lastInput = blankInput();
-      this.raid.stormBeam = undefined;
-      this.beamHits.clear();
+      this.clearBeam();
       this.raid.stormRushes = (this.raid.stormRushes ?? []).filter(
         (r) => r.id !== p.id,
       );
@@ -743,39 +742,50 @@ export class StormTwinsArena extends RaidArena {
     if (beam) {
       const [a, b] = this.twins();
       if (a.hp <= 0 || b.hp <= 0 || beam.until <= this.time) {
-        r.stormBeam = undefined;
-        this.beamHits.clear();
+        this.clearBeam();
       } else {
         beam.points = stormBeamPoints(a, b, beam.post, this.beamPosts());
-        this.hitBy = "link-beam";
-        for (const p of this.heroes())
-          if (
-            p.hp > 0 &&
-            !this.beamHits.has(p.id) &&
-            p.jumpUntil <= this.time &&
-            beam.points
-              .slice(1)
-              .some(
-                (point, i) =>
-                  stormSegmentDistance(p, beam.points[i], point) <=
-                  S.link.width + RULES.radius,
-              )
-          ) {
-            this.beamHits.add(p.id);
-            const source = this.boss()!,
-              mirror = p.character === "auralynx" && this.has(p, "counter");
-            this.damage(
-              p,
-              r.trait === "bickering" ? S.link.bickeringDamage : S.link.damage,
-              source.id,
-            );
-            if (mirror) this.addBossStagger(source, 20);
-          }
-        this.hitBy = undefined;
+        this.strikeBeam();
       }
     }
     if (r.stormChain && r.stormChain.until <= this.time)
       r.stormChain = undefined;
+  }
+  /** The beam is gone, and whoever it struck can be struck by the next. */
+  clearBeam() {
+    this.raid.stormBeam = undefined;
+    this.beamHits.clear();
+  }
+  /** The beam as it lies now strikes whoever touches it, once each. */
+  strikeBeam() {
+    const r = this.raid,
+      beam = r.stormBeam;
+    if (!beam) return;
+    this.hitBy = "link-beam";
+    for (const p of this.heroes())
+      if (
+        p.hp > 0 &&
+        !this.beamHits.has(p.id) &&
+        p.jumpUntil <= this.time &&
+        beam.points
+          .slice(1)
+          .some(
+            (point, i) =>
+              stormSegmentDistance(p, beam.points[i], point) <=
+              S.link.width + RULES.radius,
+          )
+      ) {
+        this.beamHits.add(p.id);
+        const source = this.boss()!,
+          mirror = p.character === "auralynx" && this.has(p, "counter");
+        this.damage(
+          p,
+          r.trait === "bickering" ? S.link.bickeringDamage : S.link.damage,
+          source.id,
+        );
+        if (mirror) this.addBossStagger(source, 20);
+      }
+    this.hitBy = undefined;
   }
   protected override bossStep(dt: number, _boss: Fighter) {
     const r = this.raid,
@@ -786,24 +796,8 @@ export class StormTwinsArena extends RaidArena {
     for (const p of this.twins()) {
       if (p.hp <= 0 || this.bossExposed(p)) continue;
       p.lastInput = blankInput();
-      const rush = r.stormRushes?.find((q) => q.id === p.id);
-      if (rush) {
-        const before = { x: p.x, y: p.y },
-          d = normalize(rush.tx - p.x, rush.ty - p.y),
-          step = Math.min(2200 * dt, Math.hypot(rush.tx - p.x, rush.ty - p.y));
-        p.x += d.x * step;
-        p.y += d.y * step;
-        this.hitBy = "twin-rush";
-        for (const hero of this.heroes())
-          if (
-            hero.hp > 0 &&
-            !this.rushHits.has(hero.id) &&
-            stormSegmentDistance(hero, before, p) <= S.rush.width + RULES.radius
-          ) {
-            this.rushHits.add(hero.id);
-            this.damage(hero, S.rush.damage, p.id);
-          }
-        this.hitBy = undefined;
+      if (this.runRush(p, dt)) {
+        // It runs its lane.
       } else if (
         holding ||
         r.warnings.some((w) => w.kind === "twin-rush" && w.casterId === p.id)
@@ -831,21 +825,43 @@ export class StormTwinsArena extends RaidArena {
         p.y += d.y * step;
       }
     }
-    if (r.stormRushes?.length) {
-      r.stormRushes = r.stormRushes.filter(
-        (q) =>
-          q.until > this.time &&
-          this.twins().some(
-            (p) =>
-              p.id === q.id &&
-              p.hp > 0 &&
-              Math.hypot(p.x - q.tx, p.y - q.ty) > 5,
-          ),
-      );
-      if (!r.stormRushes.length) {
-        this.rushHits.clear();
+    this.settleRushes();
+  }
+  /** A twin in a Twin Rush runs on, through whoever is in its lane (false: it isn't in one). */
+  runRush(p: Fighter, dt: number) {
+    const rush = this.raid.stormRushes?.find((q) => q.id === p.id);
+    if (!rush) return false;
+    const before = { x: p.x, y: p.y },
+      d = normalize(rush.tx - p.x, rush.ty - p.y),
+      step = Math.min(2200 * dt, Math.hypot(rush.tx - p.x, rush.ty - p.y));
+    p.x += d.x * step;
+    p.y += d.y * step;
+    this.hitBy = "twin-rush";
+    for (const hero of this.heroes())
+      if (
+        hero.hp > 0 &&
+        !this.rushHits.has(hero.id) &&
+        stormSegmentDistance(hero, before, p) <= S.rush.width + RULES.radius
+      ) {
+        this.rushHits.add(hero.id);
+        this.damage(hero, S.rush.damage, p.id);
       }
-    }
+    this.hitBy = undefined;
+    return true;
+  }
+  /** The rushes that got to their lane's end, or ran out of time, are over. */
+  settleRushes() {
+    const r = this.raid;
+    if (!r.stormRushes?.length) return;
+    r.stormRushes = r.stormRushes.filter(
+      (q) =>
+        q.until > this.time &&
+        this.twins().some(
+          (p) =>
+            p.id === q.id && p.hp > 0 && Math.hypot(p.x - q.tx, p.y - q.ty) > 5,
+        ),
+    );
+    if (!r.stormRushes.length) this.rushHits.clear();
   }
   protected override botHint(
     bot: Fighter,
