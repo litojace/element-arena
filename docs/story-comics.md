@@ -139,12 +139,28 @@ pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
 lantern hangs on a post).
 
+`asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
+on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
+a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
+for all, so a silhouette of "you" may wave.
+
+A figure that needs more room round it than a champion does (a long cast
+shadow) says so in its guest's `room`: every still is painted on one sheet
+(`still-sheet.ts`), and what reaches past its cell shows in its neighbour's
+picture. A pet guest may take other `colors` than its look's
+(`villagers.ts`). Where one guest stands in a panel more than once
+(Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
+among the panel's actors.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
   place. `front` puts it over the cast; `motion` moves it once or a few
   times (`wobble`, `shiver`, `bob`, `swing`); `words` letters a line on it
-  in the player's language, never in the picture.
+  in the player's language, never in the picture. `at` and `until` say when
+  it comes and goes, `slide` brings it in from the side, and an actor named
+  `aboard` rides it with the same easing (the boat). A sound `ofMotion` is
+  dropped with Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
@@ -185,7 +201,8 @@ cues: [
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
 drift up and fade. One that doesn't drift stays: keep two apart. The letters are the same in every language:
-`text: "KRUMP!"`. For the few that are written in each (a note's name, a
+`text: "KRUMP!"`. `until` takes one away again before a bubble needs its
+place, and `tinted` gives it the scene's element colour. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 
 ## Rules the owner set for every comic
