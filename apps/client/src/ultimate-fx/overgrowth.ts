@@ -51,6 +51,8 @@ const hedgeOf = (n: number): Spot[] =>
     (p, q) => Math.sin(p.a) - Math.sin(q.a),
   );
 
+/** The hedge is a low border: fighters walk over it, so it is no wall. */
+const LOW = 0.6;
 /** How many flowers open, one after another. */
 const BLOOMS = 11;
 
@@ -279,8 +281,8 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     else if (p.kind === "hedge") {
       // Small, a clump is a small bush, not a big one pressed flat.
       const wide = Math.min(1, 0.3 + 0.7 * up);
-      hedgeEdge(fx, foot, size * wide, up / wide, alpha);
-      hedge(g, foot, p.n, size * wide, up / wide, alpha);
+      hedgeEdge(fx, foot, size * wide, (up / wide) * LOW, alpha);
+      hedge(g, foot, p.n, size * wide, (up / wide) * LOW, alpha);
     } else {
       const turn = p.n / BLOOMS,
         open = pop(clamp01((s.bloom - turn * 0.85) / 0.15));
