@@ -105,7 +105,7 @@ export const lanternStaff = (
     x,
     y,
     0,
-    `${line(crook, wood, 5.6)}${line(crook, "#8d74c9", 2)}<circle cx="21" cy="-21" r="15" fill="${glow}" stroke="none" opacity=".35"/>${solid("M13 -32H29L27 -11H15Z", "#fff0b8")}<ellipse cx="21" cy="-21" rx="4" ry="6.6" fill="${glow}" stroke="none"/>${line("M12 -33H30M14 -10H28M21 -33V-37", wood, 3.6)}`,
+    `${line(crook, wood, 5.6)}${line(crook, "#8d74c9", 2)}<circle cx="21" cy="-21" r="15" fill="${glow}" stroke="none" opacity=".35"/>${solid("M13 -32H29L27 -11H15Z", "#171126")}<ellipse cx="21" cy="-21.5" rx="4.6" ry="7.6" fill="${glow}" stroke="none"/><ellipse cx="21" cy="-19.5" rx="1.9" ry="3.4" fill="#eafff8" stroke="none"/>${line("M12 -33H30M14 -10H28M21 -33V-37", wood, 3.6)}`,
   );
 };
 /** Mossloth's arm, bent up under its pot, three claws round the front. */

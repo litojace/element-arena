@@ -338,6 +338,8 @@ export const server = {
   "server.db.photoRemoved":
     "Your last picture was removed. You can add one again in a few days.",
   "server.db.avatar": "Choose an avatar from the library.",
+  "server.db.avatarFriend":
+    "Win two hearts from this champion in the story first.",
   "server.db.reports": "Too many reports. Please wait a few minutes.",
   "server.db.gift": "Today's gift is already yours. Come back tomorrow.",
   "server.db.mailMissing": "That mail is not in your mailbox.",

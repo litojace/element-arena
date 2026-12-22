@@ -10,6 +10,8 @@ import {
   type ProfileTab,
   type ProfileView,
 } from "./profile-view";
+import { friendAvatarLocked } from "./avatar-picker";
+import { AVATAR_BY_ID } from "../../../../packages/shared/src/avatars";
 import { esc } from "../ui/components";
 import { sharePlayerCard } from "./profile-card";
 import { historyController, type HistoryQuery } from "./match-history";
@@ -286,6 +288,13 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       focusOn(`[data-ui-profile-tab="${view.tab}"]`);
     } else if (d.profileAvatarStyle) {
       view.avatarStyle = d.profileAvatarStyle as ProfileView["avatarStyle"];
+      view.avatarStatus = "";
+      render();
+    } else if (d.profileAvatarLocked) {
+      view.avatarStatus = friendAvatarLocked(
+        AVATAR_BY_ID.get(d.profileAvatarLocked)!,
+        hooks.data(),
+      );
       render();
     } else if (d.profileAvatar) void wearAvatar(d.profileAvatar);
     else if (d.profilePhoto !== undefined)

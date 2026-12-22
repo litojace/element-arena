@@ -73,6 +73,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.later": "后面的章节继续",
   "storymap.friend.done": "铁杆好友，官宣啦。",
   "storymap.friend.up": "友情升级",
+  "storymap.friend.avatarRule": "故事模式里拿到英雄的{all}颗心，画像就归你。",
+  "storymap.friend.avatarLocked":
+    "{name}只把这张留给好朋友：现在{n}/{all}颗心。",
   "storymap.book.empty": "这里还空着。开启本章就能填满。",
 
   "storymap.chest.label": "{n} 星宝箱",

@@ -306,6 +306,8 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "Ảnh trước của bạn đã bị gỡ. Vài ngày nữa bạn có thể thêm lại nha.",
   "server.db.avatar": "Chọn avatar trong thư viện nha.",
+  "server.db.avatarFriend":
+    "Giành 2 tim của tướng này trong Cốt truyện trước nha.",
   "server.db.reports": "Bạn báo cáo nhiều quá. Đợi vài phút nha.",
   "server.db.gift": "Quà hôm nay bạn nhận rồi. Mai quay lại nha.",
   "server.db.mailMissing": "Thư này không có trong hộp thư của bạn.",

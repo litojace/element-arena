@@ -1,7 +1,18 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { AVATAR_IDS } from "../../packages/shared/src/avatars";
+import { AVATARS } from "../../packages/shared/src/avatars";
+import type { CharacterId } from "../../packages/shared/src/index";
+import {
+  STORY_CHAPTERS,
+  storyChapter,
+} from "../../packages/shared/src/story/catalog";
+import { friendPayoutsDue } from "../../packages/shared/src/story/friendship";
+import {
+  NO_STORY_PROGRESS,
+  progressWith,
+} from "../../packages/shared/src/story/progress";
+import { storyStageReceipt } from "../../packages/shared/src/story/rewards";
 
 // Player avatars (migration 20261119100000): a player sets their own avatar
 // from the library, reads it back, and their friends see it.
@@ -49,13 +60,15 @@ it("starts with no avatar; a player sets and reads their own", async () => {
   expect(await mine()).toBeNull();
 });
 
-it("takes only library avatars (the same 77 ids as avatars.ts)", async () => {
-  // 52 first (20261119100000), the second batch's 25 since 20261119160000.
-  expect(AVATAR_IDS).toHaveLength(77);
+it("takes only library avatars (the same ids as avatars.ts)", async () => {
+  // 52 first (20261119100000), the second batch's 25 since 20261119160000:
+  // everyone's. The friends' 18 have their own tests below.
+  const free = AVATARS.filter((a) => !a.friendOf);
+  expect(free).toHaveLength(77);
   await as(ana);
-  for (const id of AVATAR_IDS)
+  for (const { id } of free)
     await db.query("select public.arena_set_avatar($1)", [id]);
-  for (const bad of ["ea-avatar-078", "ea-avatar-000", "x", "", null])
+  for (const bad of ["ea-avatar-096", "ea-avatar-000", "x", "", null])
     await expect(
       db.query("select public.arena_set_avatar($1)", [bad]),
     ).rejects.toThrow();
@@ -87,4 +100,80 @@ it("keeps the writes to the player's own row", async () => {
     [ana],
   );
   expect(r.rows[0].avatar).toBe("ea-avatar-040");
+});
+
+// The friends' portraits (migration 20261222130000): refused until the game
+// server has saved that champion's second heart, whoever asks.
+const c1 = storyChapter("c1")!;
+const hero: CharacterId = "wombolder";
+const deed = (n: 1 | 2) =>
+  c1.friends.find((f) => f.champion === hero && f.deed === n)!.stage;
+const portraitOf = (champion: CharacterId) =>
+  AVATARS.find((a) => a.friendOf === champion)!.id;
+const wear = async (id: string) =>
+  (await db.query<{ v: string }>("select public.arena_set_avatar($1) v", [id]))
+    .rows[0].v;
+const REFUSED = "Win two hearts from this champion in the story first.";
+
+/** The game server saves these wins of `player`'s, one after the other. */
+async function win(player: string, ...stages: string[]) {
+  let progress = NO_STORY_PROGRESS;
+  await db.exec("reset role;set role service_role");
+  for (const stageId of stages) {
+    const won = { stageId, stars: 1, champion: "voltkit" as CharacterId };
+    const receipt = {
+      ...storyStageReceipt(c1, {
+        ...won,
+        accountId: player,
+        seconds: 75,
+        encore: false,
+      }),
+      friends: friendPayoutsDue(progressWith(progress, won), STORY_CHAPTERS),
+    };
+    progress = progressWith(progress, won);
+    await db.query("select public.arena_story_record_stage($1::jsonb)", [
+      JSON.stringify(receipt),
+    ]);
+  }
+}
+
+it("refuses every friend's portrait to a player with no hearts", async () => {
+  await as(ben);
+  for (const a of AVATARS.filter((a) => a.friendOf))
+    await expect(wear(a.id)).rejects.toThrow(REFUSED);
+  expect(await mine()).toBeNull();
+});
+
+it("refuses it with one heart, and takes it with two, from that champion only", async () => {
+  await win(ben, deed(1));
+  await as(ben);
+  await expect(wear(portraitOf(hero))).rejects.toThrow(REFUSED);
+  await win(ben, deed(1), deed(2));
+  await as(ben);
+  expect(await wear(portraitOf(hero))).toBe(portraitOf(hero));
+  expect(await mine()).toBe(portraitOf(hero));
+  // Not another champion's, and not another player.
+  await expect(wear(portraitOf("voltkit"))).rejects.toThrow(REFUSED);
+  await as(ana);
+  await expect(wear(portraitOf(hero))).rejects.toThrow(REFUSED);
+});
+
+it("a player can't write the heart that opens it", async () => {
+  await as(ana);
+  await expect(
+    db.query(
+      `insert into public.arena_story_claims(player_id, ref, paid) values ('${ana}', 'friend:${hero}:2', '{}')`,
+    ),
+  ).rejects.toThrow(/permission denied/);
+});
+
+it("asks for the same champion as avatars.ts, portrait by portrait", async () => {
+  await db.exec("reset role");
+  for (const { id, friendOf } of AVATARS) {
+    const { rows } = await db.query<{ v: string | null }>(
+      "select public.arena_avatar_friend($1) v",
+      [id],
+    );
+    expect(rows[0].v, id).toBe(friendOf ?? null);
+  }
 });

@@ -4,7 +4,8 @@
  * and halftone, cut to the avatars' circle. Run in a browser page by
  * scripts/friend-portraits, which saves them. Never loaded by the game.
  */
-import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { AVATARS } from "../../../../../packages/shared/src/avatars";
 import { webpOf } from "../comic/scenery/paint/build";
 import { FRIEND_FACES } from "./friend-faces";
 import { portraitFigure } from "./portrait-figure";
@@ -83,13 +84,13 @@ function portrait(champion: CharacterId, figure: HTMLImageElement) {
   return out;
 }
 
-/** Every portrait by champion, as base64 WebP. `only` limits it to some. */
+/** The portraits by avatar id, as base64 WebP. `only` limits it to some champions. */
 export async function paintPortraits(only: readonly string[] = []) {
   const out: Record<string, string> = {};
-  for (const id of FIGHTER_IDS) {
-    const face = FRIEND_FACES[id];
-    if (only.length && !only.includes(id)) continue;
-    out[id] = webpOf(portrait(id, await picture(id, portraitFigure(id, face))));
+  for (const { id, friendOf } of AVATARS) {
+    if (!friendOf || (only.length && !only.includes(friendOf))) continue;
+    const figure = portraitFigure(friendOf, FRIEND_FACES[friendOf]);
+    out[id] = webpOf(portrait(friendOf, await picture(friendOf, figure)));
   }
   return out;
 }

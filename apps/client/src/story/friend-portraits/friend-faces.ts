@@ -370,11 +370,11 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       line("M91.5 108Q100 117 108.5 108", COATS.glacelle.dark, 2.4) +
       cheeks(25, 110) +
       '<path d="M126 62Q134 74 129 79Q123 81 121 75Q121 70 126 62Z" fill="#d8f6ff"/>',
-    prop: snowflake(48, 106),
+    prop: snowflake(51, 110),
     omit: ["wings"],
     parts: [
       shrunk("earFar", 62, 0.84),
-      { part: "armL", by: "translate(-3 10) rotate(30 78 135)", front: true },
+      { part: "armL", by: "translate(-5 8) rotate(36 78 135)", front: true },
     ],
   },
   // One feather, for you. It doesn't do this. Ever.
@@ -416,8 +416,8 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     prop: duck(98, 135),
     parts: [
       shrunk("flame", 50, 0.86),
-      { part: "armL", by: "translate(-3 5) rotate(-26 70 131)", front: true },
-      { part: "armR", by: "translate(3 5) rotate(26 130 131)", front: true },
+      { part: "armL", by: "translate(-2 -1) rotate(-31 70 131)", front: true },
+      { part: "armR", by: "translate(4 -1) rotate(31 130 131)", front: true },
     ],
   },
   // Its last mochi. Half. It is being very brave about it.

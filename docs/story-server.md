@@ -102,6 +102,11 @@ many are won, in any order (`packages/shared/src/story/friendship.ts`):
   database. It refuses a key it doesn't know, so `wonAs` is sent only to a
   server that asks (`p_won_as`), and a receipt without `friends` pays none.
 
+What a level opens beside the shards: at the first heart the champion says
+two lines of its own in the Lobby (`lobby-quips.ts`, `FRIEND_QUIPS`), at the
+second you may wear its Comic portrait (docs/hidden-picks.md, "Avatars").
+Both read `apps/client/src/story/friends-met.ts`.
+
 Every champion is open to every account, and the Keeper can be fought as a
 champion who also stands beside you there, so no heart is out of reach.
 `GET /api/story` sends `friends`: the champions of the chapters shown, with

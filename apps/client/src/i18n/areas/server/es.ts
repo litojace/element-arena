@@ -338,6 +338,8 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "Quitamos tu última imagen. Puedes poner otra en unos días.",
   "server.db.avatar": "Elige un avatar de la galería.",
+  "server.db.avatarFriend":
+    "Primero consigue dos corazones de este campeón en la Historia.",
   "server.db.reports": "Demasiados reportes. Espera unos minutos.",
   "server.db.gift": "Ya tienes el regalo de hoy. Vuelve mañana.",
   "server.db.mailMissing": "Ese correo no está en tu buzón.",

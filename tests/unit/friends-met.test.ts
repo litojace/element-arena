@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   askFriendsAgain,
   friendLevel,
+  friendLevels,
   loadFriendsMet,
 } from "../../apps/client/src/story/friends-met";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
@@ -44,6 +45,23 @@ describe("Friends met in the story, for the Lobby", () => {
     expect(friendLevel("a", "voltkit")).toBe(0);
     expect(friendLevel("b", "wombolder")).toBe(0);
     expect(friendLevel(undefined, "wombolder")).toBe(0);
+  });
+
+  it("gives the player card every friend at once, once every asker has the answer", async () => {
+    expect(friendLevels("c")).toBeUndefined();
+    let reply = (_: unknown) => {};
+    const api = vi.fn(() => new Promise((done) => (reply = done)));
+    const lobby = loadFriendsMet("c", api);
+    // The card opens while the Lobby's question is still out.
+    let known: unknown;
+    const card = loadFriendsMet("c", api).then(
+      () => (known = friendLevels("c")?.get("wombolder")),
+    );
+    reply(answer(wombolderFirst));
+    await Promise.all([lobby, card]);
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(known).toBe(1);
+    expect(friendLevels("d")).toBeUndefined();
   });
 
   it("asks once a Lobby visit, and keeps what it knew when an answer fails", async () => {

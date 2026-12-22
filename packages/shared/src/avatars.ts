@@ -7,16 +7,25 @@
  * pictures are 256 px WebP in apps/client/public/assets/avatars/<id>.webp,
  * transparent outside their circle; the frame is drawn by the game.
  *
+ * The fourth style, Comic, is the friends' portraits (Dec 2026): each
+ * champion as it looks at a friend, worn once it has given you
+ * FRIEND_AVATAR_HEARTS hearts in the story (story/friendship.ts). The game
+ * paints them itself (scripts/friend-portraits), and the database refuses
+ * one without those hearts (migration 20261222130000).
+ *
  * Every avatar here is free. The id is what is saved (arena_profiles.avatar).
  */
 import { z } from "zod";
+import type { CharacterId } from "./index.js";
 
-export type AvatarStyle = "soft-3d" | "anime-2d" | "expressions";
+export type AvatarStyle = "soft-3d" | "anime-2d" | "expressions" | "comic";
 export interface Avatar {
   id: string;
   name: string;
   style: AvatarStyle;
   kind: "champion" | "boss";
+  /** The champion whose friends may wear it (the Comic style); none: everyone. */
+  friendOf?: CharacterId;
 }
 
 const LIST: [string, string, AvatarStyle, Avatar["kind"]][] = [
@@ -99,6 +108,24 @@ const LIST: [string, string, AvatarStyle, Avatar["kind"]][] = [
   ["ea-avatar-075", "Prismell", "expressions", "boss"],
   ["ea-avatar-076", "Lumiwick", "expressions", "boss"],
   ["ea-avatar-077", "Storm Twins", "expressions", "boss"],
+  ["ea-avatar-078", "Voltkit", "comic", "champion"],
+  ["ea-avatar-079", "Cindrake", "comic", "champion"],
+  ["ea-avatar-080", "Tidefin", "comic", "champion"],
+  ["ea-avatar-081", "Auralynx", "comic", "champion"],
+  ["ea-avatar-082", "Lumoth", "comic", "champion"],
+  ["ea-avatar-083", "Mystowl", "comic", "champion"],
+  ["ea-avatar-084", "Terradon", "comic", "champion"],
+  ["ea-avatar-085", "Duskveil", "comic", "champion"],
+  ["ea-avatar-086", "Coilemur", "comic", "champion"],
+  ["ea-avatar-087", "Pyranda", "comic", "champion"],
+  ["ea-avatar-088", "Glacelle", "comic", "champion"],
+  ["ea-avatar-089", "Halcyra", "comic", "champion"],
+  ["ea-avatar-090", "Sunbara", "comic", "champion"],
+  ["ea-avatar-091", "Astrabun", "comic", "champion"],
+  ["ea-avatar-092", "Wombolder", "comic", "champion"],
+  ["ea-avatar-093", "Shadopus", "comic", "champion"],
+  ["ea-avatar-094", "Pangrove", "comic", "champion"],
+  ["ea-avatar-095", "Mossloth", "comic", "champion"],
 ];
 export const AVATARS: readonly Avatar[] = LIST.map(
   ([id, name, style, kind]) => ({
@@ -106,6 +133,8 @@ export const AVATARS: readonly Avatar[] = LIST.map(
     name,
     style,
     kind,
+    // A champion's id is its name in small letters.
+    ...(style === "comic" && { friendOf: name.toLowerCase() as CharacterId }),
   }),
 );
 export const AVATAR_IDS = AVATARS.map((a) => a.id) as [string, ...string[]];
@@ -118,7 +147,10 @@ export const AVATAR_STYLES: { id: AvatarStyle; name: string }[] = [
   { id: "soft-3d", name: "Soft 3D" },
   { id: "anime-2d", name: "Anime 2D" },
   { id: "expressions", name: "Expressions" },
+  { id: "comic", name: "Comic" },
 ];
+/** The hearts a champion gives before you wear its Comic portrait. */
+export const FRIEND_AVATAR_HEARTS = 2;
 export const avatarSchema = z.enum(AVATAR_IDS);
 
 /**

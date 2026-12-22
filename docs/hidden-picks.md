@@ -153,6 +153,26 @@ battle, on the briefing, in the picker and on the Lobby's party stage
   They were made for the game (Nov 2026) as 256 px WebP files in
   `apps/client/public/assets/avatars/`, about 12 KB each. All are free.
   A new player has `ea-avatar-001` until they choose.
+- **Comic, the friends' portraits** (22 Dec, for story mode):
+  `ea-avatar-078` to `095`, one a champion, with the look it keeps for a
+  friend. You wear one once that champion has given you two hearts
+  (`FRIEND_AVATAR_HEARTS`; docs/story-server.md, "Friendship").
+  - **The lock is the database's.** `arena_set_avatar` (migration
+    20261222130000) refuses one unless the player has the claim
+    `friend:<champion>:2`, which only the game server writes when it saves a
+    won stage. There is no other way to save a library avatar, so nothing
+    the client sends can open one.
+  - **The picker** (`apps/client/src/screens/avatar-picker.ts`) shows the
+    style once the story has introduced a champion, with the champions met
+    so far; while story mode is off nobody has met any, so there is no
+    Comic style. A locked portrait says how many hearts are missing.
+  - **Drawn by the game** (`apps/client/src/story/friend-portraits/`, one
+    row a champion in `friend-faces.ts`). After changing one, or a
+    champion's own look: `npx playwright test --config
+    scripts/friend-portraits/playwright.config.ts`, look at each at 28 px
+    and at 3x, and commit the pictures.
+  - Tests: `tests/integration/player-avatars.test.ts` (the lock),
+    `tests/visual/friend-avatars.spec.ts` (the picker, six languages).
 - **Choosing:** the player card's **Avatar** tab shows one style at a
   time; a tap wears an avatar and it is saved at once (`/api/account/avatar`).
 - **Storage:** `arena_profiles.avatar`, from migration

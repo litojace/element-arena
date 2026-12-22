@@ -73,6 +73,10 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.later": "Còn nữa ở chương sau nha",
   "storymap.friend.done": "Bạn thân chính hiệu luôn.",
   "storymap.friend.up": "Thân thêm rồi nè",
+  "storymap.friend.avatarRule":
+    "Tướng nào tặng {all} tim trong Cốt truyện là dùng được.",
+  "storymap.friend.avatarLocked":
+    "{name} chỉ dành tấm này cho bạn thân: mới {n}/{all} tim thôi.",
   "storymap.book.empty": "Chưa có gì hết. Mở chương này để lấp đầy trang.",
 
   "storymap.chest.label": "Rương sao ở mốc {n} sao",

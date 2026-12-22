@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { FIGHTER_IDS } from "@arena/shared";
+import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
@@ -8,11 +8,14 @@ import {
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 
 /**
- * Before the page opens: the story's server says every champion has given
- * this player its first heart, so each says its friend lines in the Lobby
- * (apps/client/src/story/friends-met.ts).
+ * Before the page opens: what the story's server says each champion has
+ * given this player, as heart bits (friendship.ts), read by
+ * apps/client/src/story/friends-met.ts.
  */
-export async function befriendAll(page: Page) {
+export async function befriend(
+  page: Page,
+  hearts: Partial<Record<CharacterId, number>>,
+) {
   const state = {
     ...buildStoryState(
       NO_STORY_PROGRESS,
@@ -20,9 +23,16 @@ export async function befriendAll(page: Page) {
       STORY_CONTENT,
       STORY_CHAPTERS,
     ),
-    friends: FIGHTER_IDS.map((champion) => ({ champion, hearts: 1 })),
+    friends: Object.entries(hearts).map(([champion, hearts]) => ({
+      champion,
+      hearts,
+    })),
   };
   await page.addInitScript((state) => {
     (window as unknown as { __story: unknown }).__story = state;
   }, state);
 }
+
+/** Every champion's first heart, so each says its friend lines in the Lobby. */
+export const befriendAll = (page: Page) =>
+  befriend(page, Object.fromEntries(FIGHTER_IDS.map((id) => [id, 0b001])));

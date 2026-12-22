@@ -290,6 +290,7 @@ const lines: Lines<typeof server> = {
   "server.db.photoOwn": "这是你自己的图片。",
   "server.db.photoRemoved": "你上一张图片已被移除，过几天可以再上传。",
   "server.db.avatar": "请从头像库里选一个。",
+  "server.db.avatarFriend": "先在故事模式里拿到这位英雄的两颗心吧。",
   "server.db.reports": "举报太频繁了，请等几分钟。",
   "server.db.gift": "今天的礼物已经领过啦，明天再来吧。",
   "server.db.mailMissing": "你的邮箱里没有这封邮件。",

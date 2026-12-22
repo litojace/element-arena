@@ -139,3 +139,38 @@
     font-size: calc(14px * var(--text-scale, 1));
   }
 }
+
+/* The player card's Comic avatars (screens/avatar-picker.ts): a friend's
+   portrait before its second heart is dimmed under a padlock, as a locked
+   stage is on the world map. */
+:root[data-ui="poster"] .pf-avatar.is-locked {
+  position: relative;
+}
+:root[data-ui="poster"] .pf-avatar.is-locked .portrait-avatar {
+  filter: grayscale(1) brightness(0.5);
+}
+:root[data-ui="poster"] .pf-avatar-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .pf-avatar-lock svg {
+  width: 40%;
+  height: 40%;
+}
+:root[data-ui="poster"] .pf-avatar-rule {
+  margin: 0 0 var(--sp-2);
+}
+/* Four styles beside the card on a phone: each on one line, the row full. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pf-avatar-styles {
+    display: flex;
+  }
+  :root[data-ui="poster"] .pf-avatar-styles > button {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+}

@@ -73,6 +73,10 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.later": "나머지는 뒤 챕터에서 이어져요",
   "storymap.friend.done": "찐친 인증 완료!",
   "storymap.friend.up": "우정 업",
+  "storymap.friend.avatarRule":
+    "스토리에서 하트 {all}개를 받으면 쓸 수 있어요.",
+  "storymap.friend.avatarLocked":
+    "{name}의 이 그림은 친구 전용이에요: 지금 하트 {n}/{all}.",
   "storymap.book.empty": "아직 비어 있어요. 이 챕터를 열면 채워져요.",
 
   "storymap.chest.label": "별 {n}개 상자",

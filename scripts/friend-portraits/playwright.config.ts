@@ -2,12 +2,13 @@ import { defineConfig } from "@playwright/test";
 import visual from "../../tests/visual/playwright.config";
 
 /**
- * Paint the champions' comic portraits (docs/story-server.md,
- * "Friendship") into the folder OUT names:
+ * Paint the champions' Comic portraits (docs/hidden-picks.md, "Avatars")
+ * into the avatar library, each under its avatar's id:
  *
- *   OUT=<folder> npx playwright test --config scripts/friend-portraits/playwright.config.ts
+ *   npx playwright test --config scripts/friend-portraits/playwright.config.ts
  *
- * `CHAMPIONS=terradon,wombolder` paints some.
+ * `CHAMPIONS=terradon,wombolder` paints some; `OUT=<folder>` paints them
+ * elsewhere, to look at first.
  */
 export default defineConfig({
   ...visual,

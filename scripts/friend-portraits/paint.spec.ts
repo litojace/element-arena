@@ -8,11 +8,13 @@ import { fileURLToPath } from "node:url";
 const SRC = fileURLToPath(
   new URL("../../apps/client/src/story/friend-portraits/", import.meta.url),
 );
+const LIBRARY = fileURLToPath(
+  new URL("../../apps/client/public/assets/avatars/", import.meta.url),
+);
 const only = process.env.CHAMPIONS?.split(",").filter(Boolean) ?? [];
 
 test("paint the portraits", async ({ page }) => {
-  const out = process.env.OUT;
-  if (!out) throw new Error("friend-portraits: set OUT to a folder");
+  const out = process.env.OUT ?? LIBRARY;
   await page.goto("/");
   const pictures = await page.evaluate(
     async ({ src, only }) => {

@@ -79,6 +79,9 @@ export interface ProfileData {
   /** Your avatar (null: the default), framed as you wear it: a library
    * id or your picture ("photo:<id>"). */
   avatar: string | null;
+  /** Your story friends' hearts by champion (story/friends-met.ts), once
+   * known: who the story has introduced, for the Comic avatars. */
+  friends?: ReadonlyMap<string, number>;
   /** You may use your own picture (an account, 13 and over). */
   canUsePhoto?: boolean;
   look?: RaidLoadout;
