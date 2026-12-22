@@ -6,7 +6,8 @@ import { fxFor } from "./fx-engine";
 import { electricKit } from "./skill-fx-electric";
 import { fireKit } from "./skill-fx-fire";
 import { waterKit } from "./skill-fx-water";
-import { auraKit, rewindDive } from "./skill-fx-aura";
+import { auraKit } from "./skill-fx-aura";
+import { rewindDive } from "./skill-fx/halcyra/halcyon-rewind";
 import {
   physicalBeam,
   physicalCast,

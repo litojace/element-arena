@@ -63,6 +63,7 @@ export {
 export { knowFighters } from "./ultimate-fx/fighter-spots";
 export { drawLetGo } from "./ultimate-fx/held";
 export { drawLasting } from "./skill-fx";
+export { holdPin } from "./skill-fx/halcyra/pinning-quill";
 export { holdSunlink } from "./ultimate-fx/sunlink";
 export { drawPreview, previewShape } from "./skill-preview";
 export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";

@@ -3451,24 +3451,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           to: held,
           color: CHARACTERS[p.character].color,
         });
-      // Pinning Quill: a taut line back to the quill that pins it.
+      // Pinning Quill: the quill they were hit with, and its cord.
       const pin = serverPlayer.statuses.find(
         (s) => s.kind === "leash" && s.until > serverTime && s.tx !== undefined,
       );
-      if (pin) {
-        g.lineStyle(2, 0x9fb4ff, 0.8).lineBetween(
-          x,
-          y - jump,
-          pin.tx!,
-          pin.ty!,
-        );
-        g.fillStyle(0xffe58f, 1).fillCircle(pin.tx!, pin.ty!, 4);
-        g.lineStyle(2, 0x9fb4ff, 0.55).strokeCircle(
-          pin.tx!,
-          pin.ty!,
-          pin.amount ?? 110,
-        );
-      }
+      if (pin)
+        kit.holdPin(this, {
+          id: p.id,
+          at: { x, y: y - jump },
+          from: { x: pin.tx!, y: pin.ty! },
+          reach: pin.amount ?? 110,
+          color: CHARACTERS.halcyra.color,
+        });
       // Passives everyone can read: Pangrove's plates (lit leaves, dim when
       // broken) and Mossloth's moss (tufts, and a green ring at its feet).
       const passive = CHARACTERS[p.character].passive;

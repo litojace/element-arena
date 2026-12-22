@@ -929,30 +929,6 @@ const down = (
     drag: 3,
     bounce: 0.05,
   });
-const quillTrail = shed(0.07, (fx, x, y, back) =>
-  glints(fx, x, y, 1, [WHITE, 0xe8d8ff], [5, 25], { angle: back, spread: 0.5 }),
-);
-const quillHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // The quill strikes and frays: a little down floats away.
-  down(fx, x, y, 6, [WHITE, 0xe8d8ff, 0xc9b8ff]);
-};
-const focusShot: BeamFn = (scene, _a, x, y, tx, ty) => {
-  const fx = fxFor(scene),
-    len = Math.hypot(tx - x, ty - y) || 1;
-  // A focused shot heats the air along its line and pierces where it ends.
-  for (let d = 50; d < len; d += 80)
-    glints(
-      fx,
-      x + ((tx - x) * d) / len,
-      y + ((ty - y) * d) / len,
-      1,
-      [0xe8d8ff, WHITE],
-      [5, 20],
-    );
-  sparks(fx, tx, ty, 6, [WHITE, 0xe8d8ff, 0xc59bff], 0.7);
-  fx.decal({ kind: "scorch", x: tx, y: ty, r: 10, color: 0xb89cff, life: 2 });
-};
 
 // ───────────── Light ─────────────
 const SUN = [0xfff2a8, 0xffd76a, 0xffb347];
@@ -1204,8 +1180,6 @@ const SIGNATURES: Record<string, Sig> = {
   },
   "scale-swipe": { cast: scaleSwipe },
   "tongue-grapple": { beam: tongueLick },
-  "aura-quill": { projectile: quillTrail, impact: quillHit },
-  "focus-shot": { beam: focusShot },
   glint: { projectile: glintTrail, impact: glintPop },
   kindle: { cast: kindle },
   "wing-dust": { projectile: wingDustTrail, impact: wingDustHit },
