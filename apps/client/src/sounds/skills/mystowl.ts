@@ -18,5 +18,6 @@ export const MYSTOWL_SHEET = {
     "maze-breath": { at: 6.0596, length: 0.1994, db: -1.2 },
     "maze-hoots": { at: 6.349, length: 0.3662, db: -5.7 },
     "maze-snap": { at: 6.8051, length: 0.5132, db: -6.9 },
+    "maze-walls": { at: 7.4084, length: 0.4700, db: -9.0 },
   },
 } satisfies SoundSheet;

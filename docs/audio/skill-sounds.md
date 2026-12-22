@@ -381,7 +381,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
 | Third-Eye Ray | ray-stare 0.00                                                                     | –                                   |
 | Hush          | hush-shh 0.00                                                                      | –                                   |
 | Wing Cloak    | cloak-fold 0.00; cloak-hum (bed) 0.00; cloak-tap 0.73, 1.40, 1.97; cloak-open 3.03 | +13 ms, -25 ms                      |
-| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57                                  | –                                   |
+| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57; maze-walls 0.93                 | –                                   |
 
 #### Terradon
 
