@@ -5,3 +5,47 @@ final | c3-t4 encore (teams) as human · wins 41/72 (57%) · win time 39 s · st
 final | c3-t2 encore (ffa) as human · wins 46/72 (64%) · win time 98 s · stars 64% / 40% / 63%
 final | c3-t7 encore (elite) as human · wins 34/72 (47%) · win time 33 s · stars 47% / 43% / 47%
 final | c3-t5 encore (teams) as human · wins 39/72 (54%) · win time 64 s · stars 54% / 26% / 33% · foes after an ally 1% of the time (ally:player 0.01), damage ally:player 0.11
+final | c3-s1 encore (waves) as human · wins 49/72 (68%) · win time 76 s · stars 68% / 43% / 10%
+final | c3-s2 encore (teams) as human · wins 45/72 (63%) · win time 47 s · stars 63% / 31% / 11% · foes after an ally 6% of the time (ally:player 0.06), damage ally:player 0.63
+final | c3-t1 encore (duel) as hard · wins 54/72 (75%) · win time 46 s · stars 75% / 75% / 32%
+final | c3-t8 encore (keeper) as human · wins 52/72 (72%) · win time 250 s · stars 72% / 61% / 4%
+final | c3-t4 encore (teams) as hard · wins 52/72 (72%) · win time 41 s · stars 72% / 38% / 65% · foes after an ally 6% of the time (ally:player 0.07), damage ally:player 0.79
+final | c3-t7 encore (elite) as hard · wins 25/72 (35%) · win time 34 s · stars 35% / 32% / 35%
+final | c3-t5 encore (teams) as hard · wins 42/72 (58%) · win time 56 s · stars 58% / 33% / 35% · foes after an ally 1% of the time (ally:player 0.01), damage ally:player 0.12
+final | c3-t2 encore (ffa) as hard · wins 58/72 (81%) · win time 98 s · stars 81% / 53% / 79%
+final | c3-s1 encore (waves) as hard · wins 42/72 (58%) · win time 76 s · stars 58% / 31% / 8%
+final | c3-s2 encore (teams) as hard · wins 48/72 (67%) · win time 44 s · stars 67% / 38% / 15% · foes after an ally 6% of the time (ally:player 0.06), damage ally:player 0.69
+final | c3-t1 (duel) as easy · wins 36/72 (50%) · win time 114 s · stars 50% / 28% / 31%
+final | c3-t8 encore (keeper) as hard · wins 44/72 (61%) · win time 251 s · stars 61% / 53% / 1%
+final | c3-t4 (teams) as easy · wins 59/72 (82%) · win time 52 s · stars 82% / 56% / 61% · foes after an ally 8% of the time (ally:player 0.08), damage ally:player 0.73
+final | c3-t7 (elite) as easy · wins 29/72 (40%) · win time 70 s · stars 40% / 33% / 31%
+final | c3-s1 (waves) as easy · wins 42/72 (58%) · win time 112 s · stars 58% / 25% / 6%
+final | c3-t5 (teams) as easy · wins 50/72 (69%) · win time 175 s · stars 69% / 51% / 49% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.09
+final | c3-t2 (ffa) as easy · wins 38/72 (53%) · win time 264 s · stars 53% / 28% / 53%
+final | c3-s2 (teams) as easy · wins 56/72 (78%) · win time 54 s · stars 78% / 46% / 0% · foes after an ally 8% of the time (ally:player 0.08), damage ally:player 0.68
+final | c3-t1 (duel) as normal · wins 64/72 (89%) · win time 84 s · stars 89% / 74% / 46%
+final | c3-t8 (keeper) as easy · wins 71/72 (99%) · win time 147 s · stars 99% / 49% / 17%
+final | c3-t4 (teams) as normal · wins 66/72 (92%) · win time 48 s · stars 92% / 68% / 65% · foes after an ally 6% of the time (ally:player 0.07), damage ally:player 0.81
+final | c3-t7 (elite) as normal · wins 37/72 (51%) · win time 57 s · stars 51% / 39% / 49%
+final | c3-t5 (teams) as normal · wins 66/72 (92%) · win time 123 s · stars 92% / 61% / 63% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.13
+final | c3-t2 (ffa) as normal · wins 65/72 (90%) · win time 174 s · stars 90% / 71% / 88%
+final | c3-s1 (waves) as normal · wins 50/72 (69%) · win time 106 s · stars 69% / 44% / 10%
+final | c3-s2 (teams) as normal · wins 62/72 (86%) · win time 46 s · stars 86% / 60% / 11% · foes after an ally 7% of the time (ally:player 0.08), damage ally:player 0.74
+final | c3-t1 (duel) as human · wins 72/72 (100%) · win time 43 s · stars 100% / 100% / 74%
+final | c3-t8 (keeper) as normal · wins 71/72 (99%) · win time 138 s · stars 99% / 36% / 21%
+final | c3-t4 (teams) as human · wins 72/72 (100%) · win time 37 s · stars 100% / 93% / 94% · foes after an ally 7% of the time (ally:player 0.08), damage ally:player 0.79
+final | c3-t7 (elite) as human · wins 72/72 (100%) · win time 29 s · stars 100% / 96% / 100%
+final | c3-t5 (teams) as human · wins 72/72 (100%) · win time 57 s · stars 100% / 94% / 54% · foes after an ally 4% of the time (ally:player 0.05), damage ally:player 0.15
+final | c3-t2 (ffa) as human · wins 72/72 (100%) · win time 86 s · stars 100% / 96% / 97%
+final | c3-s1 (waves) as human · wins 72/72 (100%) · win time 56 s · stars 100% / 100% / 11%
+final | c3-s2 (teams) as human · wins 72/72 (100%) · win time 36 s · stars 100% / 78% / 32% · foes after an ally 7% of the time (ally:player 0.07), damage ally:player 0.74
+final | c3-t8 (keeper) as human · wins 72/72 (100%) · win time 116 s · stars 100% / 26% / 18%
+final | c3-t1 (duel) as hard · wins 72/72 (100%) · win time 42 s · stars 100% / 100% / 86%
+final | c3-t4 (teams) as hard · wins 72/72 (100%) · win time 39 s · stars 100% / 81% / 92% · foes after an ally 8% of the time (ally:player 0.09), damage ally:player 0.97
+final | c3-t7 (elite) as hard · wins 72/72 (100%) · win time 31 s · stars 100% / 93% / 100%
+final | c3-t5 (teams) as hard · wins 71/72 (99%) · win time 58 s · stars 99% / 93% / 56% · foes after an ally 5% of the time (ally:player 0.05), damage ally:player 0.18
+final | c3-t2 (ffa) as hard · wins 72/72 (100%) · win time 86 s · stars 100% / 100% / 96%
+final | c3-s1 (waves) as hard · wins 72/72 (100%) · win time 58 s · stars 100% / 100% / 11%
+final | c3-s2 (teams) as hard · wins 71/72 (99%) · win time 36 s · stars 99% / 82% / 24% · foes after an ally 7% of the time (ally:player 0.08), damage ally:player 0.85
+final | c3-t8 (keeper) as hard · wins 72/72 (100%) · win time 122 s · stars 100% / 33% / 19%
+done
