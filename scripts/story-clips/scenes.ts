@@ -28,7 +28,7 @@ export const SCENES: Record<string, Scene> = {
   shy: {
     game: "shy",
     champion: "voltkit",
-    seconds: 7.4,
+    seconds: 9,
     hands: (t) => ({
       dy: between(t, 0.5, 1.2) || between(t, 1.9, 2.3) ? -1 : 0,
     }),

@@ -16,7 +16,7 @@ const fullSeen = new Map<string, number>();
 export function fullHealth(s: Snapshot, p: Fighter) {
   // A story's escort is no champion: the room says how much it has.
   const escort = s.story?.escort;
-  if (escort?.id === p.id) return escort.health;
+  if (escort && escort.id === p.id) return escort.health;
   const key = `${s.code}:${p.id}:${p.character}`;
   if (
     !s.raid &&

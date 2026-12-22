@@ -26,9 +26,22 @@ throttle. Nothing here was measured on a real phone.
 
 A Cragmuff raid today holds 41.8 MB of textures (its floor is 22 of them).
 Adding the other six Keepers to that fight, with Prismell's mirrors (4.8 MB,
-which the Octave doesn't need), brought it to 79.3 MB, and Chromium's own
-memory dump grew by 42 MB in the page and 27 MB in the GPU process (one run,
-a few MB of noise; an atlas is held twice, as a canvas and as a texture).
+which the Octave doesn't need), brought it to 79.3 MB in each of four runs.
+What Chromium's own memory dump says all its processes hold grew by 74 to
+86 MB (an atlas is held twice, as a canvas and as a texture):
+
+| Run | Raid (MB) | With seven (MB) |  Grew | of it the page | the GPU process |
+| --- | --------: | --------------: | ----: | -------------: | --------------: |
+| 1   |     718.5 |           804.9 | +86.4 |          +49.6 |           +35.8 |
+| 2   |     731.5 |           808.6 | +77.1 |          +49.1 |           +28.3 |
+| 3   |     731.3 |           805.1 | +73.8 |          +47.3 |           +27.3 |
+| 4   |     722.9 |           805.5 | +82.6 |          +49.5 |           +33.4 |
+
+**iPhone's WebKit was not measured.** It closes a page that takes too much
+memory, sooner than Chromium does, so there is a cheap way down: on Low
+graphics the six Keepers who stand still are drawn from pictures at half
+size (a quarter of the memory), and only the one whose note it is keeps its
+full atlas.
 
 **Painting them** is the real cost: the first frame of each, which paints
 its atlas, took 2.2 s for all seven here and 10.2 s at 4×.

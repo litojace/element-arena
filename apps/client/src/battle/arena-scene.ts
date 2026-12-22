@@ -160,6 +160,7 @@ import {
   FEET_BELOW,
 } from "./camera-subject";
 import { StoryShot } from "../story/story-shot";
+import { escortOf, eyeToEye } from "../story/escort-aim";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -923,6 +924,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (stormAim) aimAt = stormAim;
     const prismAim = state ? prismatailAim(state, local) : undefined;
     if (prismAim) aimAt = prismAim;
+    const eyes = state && eyeToEye(state);
+    if (eyes) aimAt = { x: eyes.x, y: eyes.y };
     aimAt = {
       x: Ph.Math.Clamp(aimAt.x, 0, RULES.width),
       y: Ph.Math.Clamp(aimAt.y, 0, RULES.height),
@@ -1001,7 +1004,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const bodies = found?.length ? found : undefined;
     const target =
       targetLock.resolve<Targetable>(extra ?? enemies) ??
-      (bodies ? bodies[0] : enemies[0]);
+      (bodies ? bodies[0] : enemies[0]) ??
+      (state && escortOf(state));
     return { enemies, extra, bodies, target };
   }
   /** Warm Spring or Sunlink cast with no cursor: whom, and until when (ms). */

@@ -60,6 +60,8 @@ export interface ShySnapshot {
   step: ShyStep;
   /** The room's time the step began. */
   since: number;
+  /** The room's time the two of you were together from, once you are. */
+  togetherAt?: number;
   /** How bright its light is: 1 full, `light.least` at its dimmest. */
   light: number;
 }

@@ -45,7 +45,7 @@ export function createFloorDemo(
   scene: keyof typeof STAGES = "tussle",
 ) {
   const stage = STAGES[scene];
-  const plan = storyRoomPlan(stage, false, 4242);
+  const plan = storyRoomPlan(stage, false, 4242, champion);
   const arena = createStoryRoom("STORY42", plan);
   // The client skips events whose id it has passed (CLAUDE.md).
   arena.serial = serial;

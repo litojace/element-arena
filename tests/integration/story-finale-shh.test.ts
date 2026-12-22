@@ -80,6 +80,20 @@ describe("Shh, in its own room", () => {
     expect(echoes()).toBe(2);
   });
 
+  it("has the allies stand and watch until it is over, then fight", () => {
+    const { arena, me, until, play, echoes } = shh();
+    const allies = arena.heroes().filter((p) => p !== me);
+    expect(allies.map((p) => p.character)).toEqual(["cindrake", "auralynx"]);
+    const stood = allies.map((p) => [p.x, p.y]);
+    until("look");
+    play(S.look + S.out - 0.2);
+    expect(allies.map((p) => [p.x, p.y])).toEqual(stood);
+    expect(arena.snapshot().projectiles).toEqual([]);
+    for (let i = 0; i < 300 && !echoes(); i++) play(1 / RULES.tick);
+    play(3);
+    expect(allies.map((p) => [p.x, p.y])).not.toEqual(stood);
+  });
+
   it("isn't hurt by any champion's cast, but hops back from it", () => {
     for (const [name, cast] of [
       ["basic attack", { basic: true }],

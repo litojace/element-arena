@@ -6,6 +6,7 @@
 import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
 import type { BodyDrawing, BodyFrame } from "./body-drawing";
+import { drawEscortBar } from "./escort-bar";
 import { FAWNFARE_BODY } from "./fawnfare-body";
 import { MORTAR_BODY } from "./mortar-body";
 
@@ -27,5 +28,6 @@ export function drawBody(frame: BodyFrame) {
   const { body } = frame.body;
   if (!body) return false;
   BODIES[body].draw(frame);
+  drawEscortBar(frame);
   return true;
 }

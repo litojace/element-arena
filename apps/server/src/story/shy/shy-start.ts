@@ -47,7 +47,7 @@ export class ShyStart implements EscortOpening {
   /** Its hop back from a cast goes on until then. */
   private hopsUntil = -Infinity;
   /** When it had come to you, and you had looked at each other. */
-  private togetherSince = Infinity;
+  private togetherAt?: number;
   private over = false;
   private readonly beside = new BesideWalk(S.heel, S.swing);
   private readonly casts: CastWatch;
@@ -77,6 +77,9 @@ export class ShyStart implements EscortOpening {
       shy: {
         step: this.doing,
         since: this.since,
+        ...(this.togetherAt === undefined
+          ? {}
+          : { togetherAt: this.togetherAt }),
         light: Math.round(this.light * 100) / 100,
       },
     };
@@ -131,7 +134,7 @@ export class ShyStart implements EscortOpening {
   private look(now: number) {
     this.light = 1;
     if (now - this.since < S.look) return;
-    this.togetherSince = now;
+    this.togetherAt = now;
     this.go("heel", now);
   }
 
@@ -141,7 +144,7 @@ export class ShyStart implements EscortOpening {
       const there = this.beside.step(this.fawn, this.player, S.hurry * dt);
       this.go(there ? "heel" : "follow", now);
     }
-    if (now - this.togetherSince < S.out) return;
+    if (now - (this.togetherAt ?? now) < S.out) return;
     this.go("heel", now);
     this.over = true;
   }
