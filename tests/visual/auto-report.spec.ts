@@ -120,7 +120,6 @@ test("on Auto, a rematch reports where it started, not where the first match did
     expect(first.setting).toBe("auto");
     expect(first.start).toBe("high");
     expect(first.quality).not.toBe("high");
-    expect(first.learned).toBe("kept");
 
     await newDuel(page);
     await page.evaluate(() => (window as any).__push());

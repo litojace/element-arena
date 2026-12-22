@@ -2,7 +2,6 @@ import type { Snapshot } from "../../../../packages/shared/src/index";
 import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
 import { matchMusic } from "../battle-music";
-import { LEARNED_AT_START } from "../battle-quality";
 import {
   appShell,
   BUILD,
@@ -255,15 +254,14 @@ function watchArenaLoad() {
   }, 250);
 }
 /** On Auto: the level this match started at, and why (battle-quality.ts),
- *  so a report shows whether Auto began Low or stepped down to it; whether
- *  this device still had what Auto learned; and how each window was judged. */
+ *  so a report shows whether Auto began Low or stepped down to it; and how
+ *  each window was judged. */
 function autoFields() {
   if (graphicsSetting() !== "auto") return {};
   const { level, why } = battleQuality.matchStart;
   return {
     start: level,
     startWhy: why,
-    ...(LEARNED_AT_START ? { learned: LEARNED_AT_START } : {}),
     ...(battleQuality.comfort ? { comfort: battleQuality.comfort } : {}),
   };
 }

@@ -487,12 +487,8 @@ what was on screen. Each report now also carries:
   line instead of hiding in one average.
 - On Auto, `start` and `startWhy` (section 5), each match's own: until the
   build of 22 Dec 2026 a rematch in the same room repeated the first match's,
-  so read older rows' only for the first match in a room. `learned` says
-  whether what Auto keeps on the device was there when the page started
-  (`kept`), or not (`fresh`: a new device, or its storage was wiped); `kept`
-  with a new device's `startWhy` means the level was forgotten in Settings,
-  or never changed. `comfort` has a digit for each 4 s window Auto judged
-  (the first 300): 0 is comfortable, else the lines it missed added up, 1 for
+  so read older rows' only for the first match in a room. `comfort` has a
+  digit for each 4 s window Auto judged (the first 300): 0 is comfortable, else the lines it missed added up, 1 for
   the average pace, 2 for the slowest tenth of frames, 4 for stutter
   (`COMFORT_MISS`). Auto steps up after five 0s in a row.
 - `workP50` and `workP95`: our own work per frame (Phaser's step through

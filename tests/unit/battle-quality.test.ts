@@ -9,7 +9,6 @@ import {
   COMFORT_WINDOWS,
   comfortMisses,
   LEARNED_GENERATION,
-  learnedStore,
   isAndroid,
   type BattleCeiling,
   type BattleQuality,
@@ -488,28 +487,4 @@ it("says which comfort line each window missed", () => {
   const manual = governor("low");
   manual.run(20, 40);
   expect(manual.g.comfort).toBe("");
-});
-
-it("tells a wiped device from one whose level was only forgotten", () => {
-  const data = new Map<string, string>();
-  const store = {
-    getItem: (k: string) => data.get(k) ?? null,
-    setItem: (k: string, v: string) => void data.set(k, v),
-    removeItem: (k: string) => void data.delete(k),
-  };
-  expect(learnedStore(store)).toBe("fresh");
-  forgetOlderLearning(store);
-  data.set("ea-battle-quality", "high");
-  expect(learnedStore(store)).toBe("kept");
-  // Settings → Auto again forgets the level, not the mark.
-  data.delete("ea-battle-quality");
-  expect(learnedStore(store)).toBe("kept");
-  data.clear();
-  expect(learnedStore(store)).toBe("fresh");
-  const blocked = {
-    getItem: () => {
-      throw new Error("blocked");
-    },
-  };
-  expect(learnedStore(blocked)).toBeUndefined();
 });

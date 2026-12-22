@@ -141,9 +141,6 @@ export const battlePerfSchema = z
         "ceiling",
       ])
       .optional(),
-    /** On Auto: whether what Auto keeps on the device was there when the
-     * page started ("fresh": a new device, or its storage was wiped). */
-    learned: z.enum(["kept", "fresh"]).optional(),
     /** On Auto: each 4 s window's comfort verdict, a digit each: 0
      * comfortable, else the lines missed added up (1 pace, 2 p90, 4 jank;
      * client battle-quality.ts, COMFORT_MISS). */

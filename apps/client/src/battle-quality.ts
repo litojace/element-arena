@@ -152,29 +152,6 @@ const CEILING_KEY = "ea-battle-ceiling";
 export const LEARNED_GENERATION = "2";
 const GENERATION_KEY = "ea-battle-learned";
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-/**
- * Whether what Auto keeps on this device was still there, for the match
- * report: "fresh" on a new device, or one whose storage was wiped (the app
- * reinstalled, site data cleared). Picking Auto again in Settings forgets
- * the level but leaves the mark, so it reads "kept" with a new device's
- * `startWhy`. Undefined when storage can't be read.
- */
-export type LearnedStore = "kept" | "fresh";
-export function learnedStore(
-  store: Pick<Storage, "getItem"> | undefined = typeof localStorage ===
-  "undefined"
-    ? undefined
-    : localStorage,
-): LearnedStore | undefined {
-  try {
-    if (!store) return undefined;
-    return store.getItem(GENERATION_KEY) === null ? "fresh" : "kept";
-  } catch {
-    return undefined;
-  }
-}
-/** As the page started: read here, before the governor leaves its mark. */
-export const LEARNED_AT_START = learnedStore();
 /** Forget a level learned under an older build. Returns whether it did. */
 export function forgetOlderLearning(
   store: Store | undefined = typeof localStorage === "undefined"
