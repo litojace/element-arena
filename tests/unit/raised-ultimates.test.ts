@@ -18,6 +18,12 @@ import { pieceAt } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { drawnMemory } from "../../apps/client/src/ultimate-fx/drawn-memory";
+import {
+  bowing,
+  noticeReap,
+  tookSomebody,
+  type Taking,
+} from "../../apps/client/src/ultimate-fx/wraith-bow";
 import { deep, fakeScene } from "./ultimate-scene";
 
 const ultimate = (id: CharacterId) => CHARACTERS[id].skills[ULT_SLOT];
@@ -186,6 +192,39 @@ describe("the raised ultimates draw the true edge", () => {
     expect(fingers.length).toBeGreaterThan(12);
     for (const [, y0, , y1] of fingers)
       expect(Math.min(y0, y1)).toBeGreaterThan(hood + 12);
+  });
+
+  it("duskveil: whom it takes keeps their soul: it bows, and its light goes out", () => {
+    const { scene, outlines } = fakeScene({ held: true });
+    playImpact(scene, ultimate("duskveil"), 500, 400, 0, true);
+    expect(outlines).toEqual([]);
+
+    const z = zoneOf(ultimate("duskveil"), 50, 3),
+      kept: Taking = {},
+      took = { x: z.x + 40, y: z.y, time: 1000 };
+    tookSomebody(scene, took);
+    noticeReap(scene, kept, z, 1000);
+    expect(bowing(kept, 1000)).toMatchObject({ down: 0, light: 1 });
+    expect(bowing(kept, 2500)).toEqual({ down: 1, light: 0, flame: undefined });
+    // Its light fades: no jump from one frame to the next, flicker and all.
+    for (let ms = 1000; ms < 2500; ms += 1000 / 60)
+      expect(
+        Math.abs(bowing(kept, ms + 1000 / 60).light - bowing(kept, ms).light),
+      ).toBeLessThan(0.3);
+    // Off to the next one, it is lit again.
+    noticeReap(scene, kept, { ...z, x: z.x + 200 }, 2500);
+    expect(bowing(kept, 3000)).toMatchObject({ down: 0, light: 1 });
+    // Another's wraith, far from there, never bowed.
+    const other: Taking = {};
+    noticeReap(scene, other, { ...z, x: z.x + 400 }, 1000);
+    expect(bowing(other, 2000)).toMatchObject({ down: 0, light: 1 });
+  });
+
+  it("duskveil: its time up, it goes, though the round's end keeps its zone", () => {
+    const { graphics, outlines } = fakeScene({ held: true }),
+      z = zoneOf(ultimate("duskveil"), 50, 3);
+    drawZone(graphics(), z, 1, 3000, false);
+    expect(outlines).toEqual([]);
   });
 
   it("shadopus: an arm keeps down before a fighter behind it", () => {

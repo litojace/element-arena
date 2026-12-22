@@ -19,6 +19,7 @@ export const WRAITH = {
   steel: 0xe8f3ff,
   steelDark: 0x7f8fc6,
   cold: 0x8dffe6,
+  flame: 0x2fcdb4,
 };
 export interface WraithPose {
   /** The middle of its hood. */
@@ -30,6 +31,8 @@ export interface WraithPose {
   drag: Pt;
   /** -1 looks left, 1 right. */
   face: number;
+  /** How far its head is bent forward, 0 to 1. */
+  bow: number;
   /** Seconds. */
   time: number;
   seed: number;
@@ -132,9 +135,23 @@ const HOLLOW: [number, number][] = [
   [-7, 8],
   [-8, -5],
 ];
+/** How far down it can bend its head (radians), and lower it. */
+const BENDS = 0.8,
+  SINKS = 18;
+/** A place on its head, `x` toward where it looks, bent about its neck. */
+export function onHead(w: WraithPose, x: number, y: number): Pt {
+  const a = BENDS * w.bow,
+    // The neck sits low at the back of the hood.
+    dx = x + 4,
+    dy = y - 14;
+  return {
+    x: w.x + (dx * Math.cos(a) - dy * Math.sin(a) - 4) * w.face,
+    y: w.y + dx * Math.sin(a) + dy * Math.cos(a) + 14 + SINKS * w.bow,
+  };
+}
 function hood(g: Pen, w: WraithPose, eyes: number, alpha: number) {
   const put = (pts: [number, number][]) =>
-      rounded(pts.map(([x, y]) => ({ x: w.x + x * w.face, y: w.y + y }))),
+      rounded(pts.map(([x, y]) => onHead(w, x, y))),
     outer = put(HOOD);
   g.lineStyle(4.6, WRAITH.ink, alpha).strokePoints(outer, true, true);
   g.fillStyle(WRAITH.mid, alpha).fillPoints(outer, true);
@@ -160,7 +177,7 @@ function hood(g: Pen, w: WraithPose, eyes: number, alpha: number) {
             [-10, -8],
             [4, -17],
           ]
-      ).map(([x, y]) => ({ x: w.x + x, y: w.y + y })),
+      ).map(([x, y]) => onHead(w, x * w.face, y)),
       1,
     ),
     true,
@@ -174,10 +191,10 @@ function hood(g: Pen, w: WraithPose, eyes: number, alpha: number) {
   ])
     g.fillStyle(WRAITH.cold, eyes * alpha).fillPoints(
       [
-        { x: w.x + (x - 3) * w.face, y: w.y - tilt * 1.5 },
-        { x: w.x + (x + 0.5) * w.face, y: w.y - 1.8 },
-        { x: w.x + (x + 3) * w.face, y: w.y + tilt * 1.5 },
-        { x: w.x + x * w.face, y: w.y + 3 },
+        onHead(w, x - 3, -tilt * 1.5),
+        onHead(w, x + 0.5, -1.8),
+        onHead(w, x + 3, tilt * 1.5),
+        onHead(w, x, 3),
       ],
       true,
     );
