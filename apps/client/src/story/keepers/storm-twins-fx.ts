@@ -59,6 +59,7 @@ const LAMP = {
   glass: 0x35486a,
   glassFoot: 0x23314e,
   litFoot: 0xe09a2c,
+  core: 0xfffbe0,
 };
 const CREAM = 0xfff3d6;
 /** The Link Beam's own warning (raid-storm-twins-art.ts). */
@@ -234,13 +235,14 @@ function pips(fx: Fx, fizz: StormPoint, beat: OneBeatState, now: number) {
     const lit =
       beat.lit[i] === undefined ? 0 : smooth((now - beat.lit[i]) / pops);
     lamp(g, x, y, r, shown, lit);
-    if (lit > 0) fx.glow(x, y, 26 * lit, FIZZ, 0.5 * lit * shown);
+    if (lit > 0) fx.glow(x, y, 32 * lit, FIZZ, 0.6 * lit * shown);
   }
 }
 
 /**
- * A small glass lamp in a steel rim, lit from above: dark, its glass shows a
- * hollow; lit, a star stands in it, so its shape tells it as well as its color.
+ * A small glass lamp in a steel rim, lit from above. Dark, it is a hollow in
+ * its rim; lit, the glass fills to the edge and six short rays stand out
+ * past it, so its outline tells it as well as its color.
  */
 function lamp(
   g: Fx["solid"],
@@ -250,6 +252,10 @@ function lamp(
   shown: number,
   lit: number,
 ) {
+  if (lit > 0) {
+    g.fillStyle(CREAM, shown * lit).fillPoints(rays(x, y, r, 14 * lit), true);
+    g.fillStyle(INK, shown * lit).fillPoints(rays(x, y, r, 8 * lit), true);
+  }
   g.fillStyle(CREAM, shown).fillCircle(x, y, r + 5);
   g.fillStyle(INK, shown).fillCircle(x, y, r + 3);
   g.fillStyle(LAMP.rimShade, shown).fillCircle(x, y, r + 1.5);
@@ -258,10 +264,9 @@ function lamp(
   g.fillStyle(LAMP.glassFoot, shown).fillCircle(x, y, r - 3.5);
   g.fillStyle(LAMP.glass, shown).fillCircle(x, y - 1.5, r - 5);
   if (lit > 0) {
-    g.fillStyle(LAMP.litFoot, shown * lit).fillCircle(x, y, r - 3.5);
-    g.fillStyle(FIZZ, shown * lit).fillCircle(x, y - 1.5, r - 5);
-    g.fillStyle(INK, shown * lit).fillPoints(star(x, y, r * 0.92 * lit), true);
-    g.fillStyle(CREAM, shown * lit).fillPoints(star(x, y, r * 0.7 * lit), true);
+    g.fillStyle(LAMP.litFoot, shown * lit).fillCircle(x, y, r + 1.5);
+    g.fillStyle(FIZZ, shown * lit).fillCircle(x, y - 1.5, r - 0.5);
+    g.fillStyle(LAMP.core, shown * lit).fillCircle(x, y - 3, r * 0.4);
   }
   // The sky caught on the glass.
   g.fillStyle(0xffffff, 0.75 * shown * (1 - lit)).fillEllipse(
@@ -272,13 +277,17 @@ function lamp(
   );
 }
 
-/** A four-pointed star, `r` to its tips. */
-const star = (x: number, y: number, r: number): StormPoint[] =>
-  Array.from({ length: 8 }, (_, i) => {
-    const a = (i * Math.PI) / 4 - Math.PI / 2;
-    const far = i % 2 ? r * 0.4 : r;
-    return { x: x + Math.cos(a) * far, y: y + Math.sin(a) * far };
-  });
+/** Where a lit lamp's rays point, degrees from up: none aside, at the next. */
+const RAYS = [0, 45, 135, 180, 225, 315];
+/** Rays round a lamp `r` wide, `out` past its rim. */
+const rays = (x: number, y: number, r: number, out: number): StormPoint[] =>
+  RAYS.flatMap((ray) =>
+    [-17, 0, 17].map((side) => {
+      const a = ((ray + side - 90) * Math.PI) / 180;
+      const far = side === 0 ? r + out : r;
+      return { x: x + Math.cos(a) * far, y: y + Math.sin(a) * far };
+    }),
+  );
 
 /** The ribbon gives in the middle: each half springs back to its twin, and fades. */
 function snapped(fx: Fx, points: StormPoint[], u: number) {
