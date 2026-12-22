@@ -822,12 +822,20 @@
   }
 }
 
-/* The replies fade in one after the other. */
+/* The replies fade in one after the other, once the page's last bubble is up
+   (comic-screen.ts, repliesAt). Until then they keep their room, and can't be
+   pressed. */
 :root[data-ui="poster"] .story-comic .sc-reply {
-  animation: sc-fade 300ms ease-out both;
+  animation: sc-reply 300ms ease-out var(--replies-at, 0ms) both;
 }
 :root[data-ui="poster"] .story-comic .sc-reply:nth-child(2) {
-  animation-delay: 260ms;
+  animation-delay: calc(var(--replies-at, 0ms) + 260ms);
+}
+@keyframes sc-reply {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* Hold Skip to leave: a cream line fills along its foot while held. */
