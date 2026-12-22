@@ -83,13 +83,6 @@ export const CHAPTER_7_OPENING: Comic = {
             to: { x: 1.5, y: 0, zoom: 1.08 },
             ms: 5400,
           },
-          props: [
-            {
-              picture: "sock-stuck",
-              spot: { x: 55.5, bottom: 29, height: 12 },
-              front: true,
-            },
-          ],
           actors: [
             {
               who: "you",
@@ -104,6 +97,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
+              has: { picture: "sock-stuck", x: 45, up: 23, width: 26 },
               spot: { x: 61, bottom: 14, height: 34 },
             },
           ],
@@ -146,19 +140,13 @@ export const CHAPTER_7_OPENING: Comic = {
             to: { x: 0, y: 0, zoom: 1.06 },
             ms: 2200,
           },
-          props: [
-            {
-              picture: "sock-stuck",
-              spot: { x: 44, bottom: 17, height: 21 },
-              front: true,
-            },
-          ],
           actors: [
             {
               who: "rinse",
               pose: "idle",
               facing: "left",
               mood: "happy",
+              has: { picture: "sock-stuck", x: 45, up: 23, width: 26 },
               noShadow: true,
               spot: { x: 54, bottom: -9, height: 60 },
             },
@@ -190,17 +178,10 @@ export const CHAPTER_7_OPENING: Comic = {
             { at: 700, cue: "grumble", volume: 0.5 },
           ],
           camera: {
-            from: { x: 1.5, y: 0, zoom: 1.08 },
-            to: { x: 1.5, y: 1, zoom: 1.1 },
+            from: { x: 1.5, y: 0, zoom: 1.06 },
+            to: { x: 1.5, y: 0, zoom: 1.08 },
             ms: 7600,
           },
-          props: [
-            {
-              picture: "sock-stuck",
-              spot: { x: 55.5, bottom: 29, height: 12 },
-              front: true,
-            },
-          ],
           actors: [
             {
               who: "you",
@@ -213,6 +194,7 @@ export const CHAPTER_7_OPENING: Comic = {
               who: "rinse",
               pose: "idle",
               facing: "left",
+              has: { picture: "sock-stuck", x: 45, up: 23, width: 26 },
               beats: [{ at: 2600, pose: "jump" }],
               spot: { x: 61, bottom: 14, height: 34 },
             },
@@ -266,6 +248,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
+              has: { picture: "sock-stuck", x: 50, up: 23, width: 26 },
               moods: [{ at: 4400, mood: "happy" }],
               noShadow: true,
               spot: { x: 32, bottom: -9, height: 58 },
@@ -367,28 +350,27 @@ export const CHAPTER_7_OPENING: Comic = {
       ],
     },
     {
-      // Close on the two of them.
-      id: "stuck",
+      // Close on one of them, then on the other.
+      id: "let-go",
       panels: [
         {
           backdrop: "neon-roof-close",
-          width: 1,
-          ms: 5800,
+          width: 0.5,
+          ms: 2200,
           cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 5800,
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 2200,
           },
           actors: [
             {
               who: "voltkit",
               pose: "idle",
               mood: "dizzy",
-              moods: [{ at: 2600, mood: "normal" }],
               tilt: 168,
               noShadow: true,
-              spot: { x: 56, bottom: 16, height: 36 },
+              spot: { x: 52, bottom: 8, height: 50 },
             },
             {
               who: "coilemur",
@@ -396,33 +378,93 @@ export const CHAPTER_7_OPENING: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: true,
-              spot: { x: 42.5, bottom: 4, height: 60 },
+              spot: { x: 20, bottom: -14, height: 84 },
             },
           ],
           bubbles: [
             {
               who: "voltkit",
               line: "story.ch7.opening.letGoBestie",
-              left: 58,
+              left: 46,
               right: 3,
               top: 6,
               at: 400,
             },
+          ],
+        },
+        {
+          backdrop: "neon-roof-close",
+          width: 0.5,
+          ms: 2400,
+          camera: {
+            from: { x: -4, y: 0, zoom: 1.1 },
+            to: { x: -4, y: 0, zoom: 1.14 },
+            ms: 2400,
+          },
+          actors: [
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 50, bottom: -9, height: 60 },
+            },
+          ],
+          bubbles: [
             {
               who: "coilemur",
               line: "quips.coilemur.stuckTogether",
-              left: 3,
-              right: 56,
+              left: 5,
+              right: 8,
               top: 8,
-              at: 1800,
+              at: 500,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Still upside down.
+      id: "stuck",
+      panels: [
+        {
+          backdrop: "neon-roof-close",
+          width: 1,
+          ms: 3400,
+          cues: [{ at: 200, cue: "buzz", volume: 0.4 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 3400,
+          },
+          actors: [
+            {
+              who: "voltkit",
+              pose: "idle",
+              mood: "normal",
+              moods: [{ at: 500, mood: "hurt" }],
+              tilt: 168,
+              noShadow: true,
+              spot: { x: 60, bottom: 16, height: 36 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              noShadow: true,
+              spot: { x: 46.5, bottom: 4, height: 60 },
+            },
+          ],
+          bubbles: [
             {
               who: "voltkit",
               line: "story.ch7.opening.stuck",
-              left: 58,
+              left: 61,
               right: 3,
-              top: 28,
-              at: 3900,
+              top: 8,
+              at: 500,
             },
           ],
         },

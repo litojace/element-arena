@@ -6,11 +6,11 @@
  */
 import { FRAME } from "../vale-frame";
 import { bloom, css, ink, mix, pen, type Ctx } from "./brush";
-import { shedWall } from "./coilworks-floor";
 import { glowAt, plate, slab } from "./coilworks-form";
 import { layer } from "./coilworks-frame";
 import { hazardBand } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
+import { shedFloor, shedWall } from "./coilworks-shed";
 import { chairRow, equalizer, truss } from "./coilworks-stage";
 import type { ScenerySet } from "./scene-picture";
 
@@ -148,6 +148,7 @@ export const COILWORKS_SCREEN_SET = {
     "coilworks-screen": layer(
       (c) => {
         shedWall(c);
+        shedFloor(c);
         glass(c);
       },
       { opaque: true },

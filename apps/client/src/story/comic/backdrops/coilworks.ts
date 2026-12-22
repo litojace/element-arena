@@ -130,7 +130,7 @@ export const COILWORKS_BACKDROPS = {
       mid: [{ picture: "coilworks-screen" }],
       near: [{ picture: "coilworks-screen-front" }],
     },
-    ground: "none",
+    ground: "painted",
     light: "moon",
   },
 } satisfies Record<string, Backdrop>;

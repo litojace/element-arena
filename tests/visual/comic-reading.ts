@@ -318,11 +318,13 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         const f = R(figure);
         const canvas = figure as unknown as HTMLCanvasElement;
         const crown = f.top + f.height * crownShare(canvas);
+        // Upside down (comic-panel.ts, data-over) it hangs in the lower part.
+        const over = figure.dataset.over !== undefined;
         const head = {
           left: f.left,
           right: f.right,
-          top: crown,
-          bottom: crown + (f.bottom - crown) * 0.4,
+          top: over ? f.top + f.height * 0.4 : crown,
+          bottom: over ? f.bottom : crown + (f.bottom - crown) * 0.4,
         };
         const away = (x: number, y: number) =>
           Math.hypot(

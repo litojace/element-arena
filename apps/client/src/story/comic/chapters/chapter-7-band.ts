@@ -26,8 +26,8 @@ export const CHAPTER_7_BAND: Comic = {
             { at: 1400, cue: "powerDown", volume: 0.3 },
           ],
           camera: {
-            from: { x: -20, y: 0, zoom: 1.2 },
-            to: { x: -20, y: 0, zoom: 1.24 },
+            from: { x: -9.5, y: 0, zoom: 1.2 },
+            to: { x: -10, y: 0, zoom: 1.24 },
             ms: 3200,
           },
           actors: [
@@ -38,7 +38,7 @@ export const CHAPTER_7_BAND: Comic = {
               mood: "hurt",
               noShadow: true,
               beats: [{ at: 500, pose: "victory" }],
-              spot: { x: 50, bottom: -6, height: 54 },
+              spot: { x: 42, bottom: -6, height: 54 },
             },
           ],
           bubbles: [
@@ -58,8 +58,8 @@ export const CHAPTER_7_BAND: Comic = {
           ms: 3200,
           cues: [{ at: 300, cue: "muffled", volume: 0.3 }],
           camera: {
-            from: { x: 20, y: 0, zoom: 1.2 },
-            to: { x: 20, y: 0, zoom: 1.24 },
+            from: { x: 9.5, y: 0, zoom: 1.2 },
+            to: { x: 10, y: 0, zoom: 1.24 },
             ms: 3200,
           },
           actors: [
@@ -69,7 +69,7 @@ export const CHAPTER_7_BAND: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: true,
-              spot: { x: 50, bottom: -6, height: 54 },
+              spot: { x: 58, bottom: -6, height: 54 },
             },
           ],
           bubbles: [
@@ -251,16 +251,16 @@ export const CHAPTER_7_BAND: Comic = {
               pose: "idle",
               facing: "down",
               mood: "happy",
-              noShadow: true,
-              spot: { x: 54, bottom: 14, height: 56 },
+              spot: { x: 60, bottom: 20, height: 52 },
             },
             {
               who: "spike",
               pose: "idle",
               facing: "right",
               mood: "happy",
+              layer: "near",
               noShadow: true,
-              spot: { x: 15, bottom: -8, height: 46 },
+              spot: { x: 38.5, bottom: 1, height: 42 },
             },
           ],
           bubbles: [
@@ -268,8 +268,8 @@ export const CHAPTER_7_BAND: Comic = {
               who: "spike",
               line: "story.ch7.band.lookHuge",
               left: 3,
-              right: 30,
-              top: 5,
+              right: 50,
+              top: 4,
               at: 600,
             },
           ],

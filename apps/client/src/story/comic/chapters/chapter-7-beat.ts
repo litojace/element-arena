@@ -171,7 +171,7 @@ export const CHAPTER_7_BEAT: Comic = {
               echo: true,
               noShadow: true,
               fall: { at: 2300, ms: 500 },
-              spot: { x: 46, bottom: 44, height: 17 },
+              spot: { x: 46, bottom: 37, height: 17 },
             },
             {
               who: "coilemur",
@@ -181,7 +181,7 @@ export const CHAPTER_7_BEAT: Comic = {
               echo: true,
               noShadow: true,
               fall: { at: 2600, ms: 500 },
-              spot: { x: 55, bottom: 40, height: 19 },
+              spot: { x: 55, bottom: 35, height: 19 },
             },
             {
               who: "coilemur",

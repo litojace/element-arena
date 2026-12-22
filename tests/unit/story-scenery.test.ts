@@ -101,7 +101,8 @@ describe("the story comic's painted scenery", () => {
 
   it("shows every picture that is painted", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
-    // picture is in a backdrop, or in a panel of some comic.
+    // picture is in a backdrop, or in a panel of some comic: by itself, or
+    // with a figure.
     const shown = new Set([
       ...Object.values(BACKDROPS).flatMap(({ layers }) =>
         Object.values(layers).flatMap((pieces) =>
@@ -109,6 +110,13 @@ describe("the story comic's painted scenery", () => {
         ),
       ),
       ...COMICS.flatMap(propPicturesFor),
+      ...COMICS.flatMap(({ pages }) =>
+        pages.flatMap(({ panels }) =>
+          panels.flatMap(({ actors }) =>
+            actors.flatMap((actor) => actor.has?.picture ?? []),
+          ),
+        ),
+      ),
     ]);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });

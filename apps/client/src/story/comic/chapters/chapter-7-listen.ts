@@ -214,8 +214,8 @@ export const CHAPTER_7_LISTEN: Comic = {
           ms: 3000,
           cues: [{ at: 200, cue: "current", volume: 0.5 }],
           camera: {
-            from: { x: 26, y: 16, zoom: 1.2 },
-            to: { x: 27, y: 16, zoom: 1.24 },
+            from: { x: 10, y: 9, zoom: 1.22 },
+            to: { x: 12, y: 10, zoom: 1.25 },
             ms: 3000,
           },
           actors: [
@@ -232,9 +232,9 @@ export const CHAPTER_7_LISTEN: Comic = {
             {
               who: "auralynx",
               line: "story.ch7.listen.bestSeat",
-              left: 8,
-              right: 8,
-              top: 6,
+              left: 32,
+              right: 10,
+              top: 5,
               at: 500,
             },
           ],
@@ -453,8 +453,8 @@ export const CHAPTER_7_LISTEN: Comic = {
           ms: 2600,
           cues: [{ at: 100, cue: "current", volume: 0.3 }],
           camera: {
-            from: { x: 6, y: 0, zoom: 1.1 },
-            to: { x: 6, y: 0, zoom: 1.14 },
+            from: { x: 4, y: 0, zoom: 1.1 },
+            to: { x: 5, y: 0, zoom: 1.14 },
             ms: 2600,
           },
           actors: [
@@ -555,8 +555,8 @@ export const CHAPTER_7_LISTEN: Comic = {
           ms: 2800,
           cues: [{ at: 100, cue: "current", volume: 0.4 }],
           camera: {
-            from: { x: 20, y: 0, zoom: 1.2 },
-            to: { x: 20, y: 0, zoom: 1.24 },
+            from: { x: 9.5, y: 0, zoom: 1.2 },
+            to: { x: 10, y: 0, zoom: 1.24 },
             ms: 2800,
           },
           actors: [
@@ -566,7 +566,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               facing: "left",
               mood: "happy",
               noShadow: true,
-              spot: { x: 50, bottom: -8, height: 58 },
+              spot: { x: 58, bottom: -8, height: 58 },
             },
           ],
           bubbles: [

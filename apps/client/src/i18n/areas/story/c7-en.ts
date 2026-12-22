@@ -223,7 +223,7 @@ export const storyC7 = {
     "It knows where the wrong note hides. And it told one person.",
   "story.ch7.lastNote.you": "…You.",
   "story.ch7.lastNote.whispered":
-    'Lumiwick had whispered it: "…Under where you started."',
+    "Lumiwick had whispered it: “…Under where you started.”",
   "story.ch7.lastNote.itDid": "It did.",
   "story.ch7.lastNote.ratherNot": "…I'd rather not say.",
   "story.ch7.lastNote.lookedBack":

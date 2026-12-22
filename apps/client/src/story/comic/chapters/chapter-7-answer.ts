@@ -124,7 +124,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               mood: "happy",
               light: 0.4,
               noShadow: true,
-              spot: { x: 50, bottom: 14, height: 18, width: 30 },
+              spot: { x: 50, bottom: 14, height: 18, width: 34 },
             },
             {
               who: "fizz",
@@ -380,8 +380,8 @@ export const CHAPTER_7_ANSWER: Comic = {
             { at: 1500, cue: "static", volume: 0.6 },
           ],
           camera: {
-            from: { x: 0, y: 2, zoom: 1.06 },
-            to: { x: 0, y: 2, zoom: 1.06 },
+            from: { x: 0, y: 0, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.06 },
             ms: 100,
           },
           props: [
@@ -397,7 +397,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 50, bottom: 36, height: 8, width: 27 },
+              spot: { x: 50, bottom: 36, height: 8, width: 34 },
             },
             {
               who: "fizz",
@@ -497,13 +497,6 @@ export const CHAPTER_7_ANSWER: Comic = {
             to: { x: 1, y: 0, zoom: 1.08 },
             ms: 5600,
           },
-          props: [
-            {
-              picture: "sock-pair",
-              spot: { x: 52.4, bottom: 13, height: 22 },
-              front: true,
-            },
-          ],
           actors: [
             {
               who: "you",
@@ -517,6 +510,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
+              has: { picture: "sock-pair", x: 47, up: 12, width: 40 },
               spot: { x: 62, bottom: 14, height: 34 },
             },
           ],

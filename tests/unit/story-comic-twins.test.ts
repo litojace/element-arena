@@ -126,10 +126,14 @@ describe("where a comic's panels lay the ribbon", () => {
       // A half bell, of the panel's width: under it, never past its middle.
       // Its arms sway, so an end that only they held came loose.
       const bell = 4;
-      if (panel.props?.length) {
+      const bars =
+        panel.props?.filter(
+          (p) => "picture" in p && p.picture === "split-gutter",
+        ) ?? [];
+      if (bars.length) {
         // Alone in a split panel's last part: from under the gutter's bar,
         // never past it, out through the frame.
-        const gutter = Math.max(...panel.props.map((p) => p.spot.x));
+        const gutter = Math.max(...bars.map((p) => p.spot.x));
         expect(Math.abs(ribbon.x - half - gutter), where).toBeLessThan(0.7);
         expect(ribbon.x + half, where).toBeGreaterThan(100);
         continue;

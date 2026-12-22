@@ -141,8 +141,8 @@ export const CHAPTER_7_YARD: Comic = {
             { at: 500, cue: "rain", volume: 0.5 },
           ],
           camera: {
-            from: { x: -27, y: -6, zoom: 1.45 },
-            to: { x: -29, y: -7, zoom: 1.52 },
+            from: { x: -21, y: -6, zoom: 1.45 },
+            to: { x: -24, y: -7, zoom: 1.52 },
             ms: 5400,
           },
           actors: [
@@ -302,7 +302,7 @@ export const CHAPTER_7_YARD: Comic = {
               facing: "right",
               mood: "focus",
               echo: true,
-              spot: { x: 17, bottom: 15, height: 37 },
+              spot: { x: 17, bottom: 14, height: 35 },
             },
             {
               who: "voltkit",
@@ -310,7 +310,7 @@ export const CHAPTER_7_YARD: Comic = {
               facing: "right",
               mood: "focus",
               echo: true,
-              spot: { x: 45, bottom: 15, height: 37 },
+              spot: { x: 45, bottom: 14, height: 34 },
             },
           ],
           bubbles: [
