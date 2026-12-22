@@ -7,6 +7,7 @@ import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
 import {
   MAX_BEDS,
   SkillAudio,
+  WATCHING_BEDS,
   type ClipCall,
 } from "../../apps/client/src/skill-audio/skill-audio";
 import { runSkill, type Press } from "../../scripts/skill-sfx/skill-timing";
@@ -358,6 +359,37 @@ describe("beds in a crowded fight", () => {
     silence();
     audio.observe({ ...crowd, time: crowd.time + 0.1 }, "me");
     expect(audio.beds.playing).toEqual([]);
+  });
+});
+
+describe("beds while you only watch", () => {
+  it("are lower for others, once you are down; yours keeps its level", async () => {
+    const base = snapshots("pyranda", 1)[5].s;
+    const [zone] = base.zones,
+      [fighter] = base.players;
+    const scene = (hp: number): Snapshot => ({
+      ...base,
+      players: ["me", "foe"].map((id) => ({
+        ...fighter,
+        id,
+        hp: id === "me" ? hp : 100,
+      })),
+      zones: ["me", "foe"].map((owner, i) => ({ ...zone, id: 100 + i, owner })),
+    });
+    /** Each bed's level, yours first (gains come in pairs: level, gate). */
+    const levels = async (hp: number, listener = "me") => {
+      made.gains = [];
+      const { audio } = await skillAudio(["pyranda"]);
+      audio.observe(scene(hp), listener);
+      return [made.gains[0].gain.value, made.gains[2].gain.value];
+    };
+    const [yours, theirs] = await levels(100);
+    const [downYours, downTheirs] = await levels(0);
+    expect(downYours).toBeCloseTo(yours, 6);
+    expect(downTheirs / theirs).toBeCloseTo(WATCHING_BEDS, 6);
+    // A spectator only watches too.
+    for (const level of await levels(100, "nobody"))
+      expect(level).toBeLessThan(theirs * 0.7);
   });
 });
 

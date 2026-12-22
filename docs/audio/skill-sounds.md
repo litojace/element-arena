@@ -60,16 +60,18 @@ Owner, 22 Dec: every skill's sound should fit it, "including how long the
 skill lasts and how many times it fires in one use". What each skill does,
 from the simulation: [skill-timing.md](skill-timing.md). Voltkit, Pyranda
 and Mossloth have the new sounds (the owner approved them on 22 Dec);
-Cindrake, Tidefin, Coilemur and Glacelle have theirs for the owner to hear;
-the other 11 keep the synthesized casts above until then.
+Cindrake, Tidefin, Coilemur and Glacelle, then Sunbara, Astrabun, Wombolder
+and Shadopus have theirs for the owner to hear; the other 7 keep the
+synthesized casts above until then.
 
 A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
 
 - **wind-up**: the press of a skill that charges first;
 - **cast**: the press, or the end of the wind-up;
-- **shots**: one sound for each landing, bolt, pulse, hit, growth or burst;
-- **bed**: a loop held for as long as the field, glide, breath, link, double or
-  clamp lasts;
+- **shots**: one sound for each landing, bolt, pulse, hit, growth, turn or
+  burst; a chain's strikes (Mochi Pound) are its cast's takes, in order;
+- **bed**: a loop held for as long as the field, glide, rush, breath, link,
+  double, clamp, grab, brace, boomerang or hiding lasts;
 - **end**: as it ends by itself, not when it is cut short (a link that
   snaps and a double shot down do close: that is something happening).
 
@@ -78,12 +80,19 @@ How it plays:
 | Job                                                                                                                   | File                             |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                      | `skill-audio/skill-tracker.ts`   |
-| Says what a breath, a link, a double or a clamp is held by, and until when                                            | `skill-audio/held.ts`            |
+| Says what a breath, a link, a clamp, a boomerang… is held by, and until when                                           | `skill-audio/held.ts`            |
 | Which clips a skill plays, and how loud                                                                               | `skill-audio/kits/<champion>.ts` |
 | Your press heard once, others quieter, at most four beds (yours first, one playing keeps its place, then the nearest) | `skill-audio/skill-audio.ts`     |
 | Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                              | `skill-audio/bed-voices.ts`      |
 | Decodes the match's champions behind the loading screen, lets the last match's go                                     | `skill-audio/sheet-library.ts`   |
 | The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md))   | `sounds/skills/`                 |
+
+**Hidden stays hidden.** What a fighter in stealth does is heard by its own
+player only (`yoursOnly`): the water of Ink Cloud, its end, a wind-up begun
+inside it. A clamp on somebody hidden is heard at its caster.
+
+**When you only watch** (knocked out, or a spectator) others' beds are 5 dB
+lower (`WATCHING_BEDS`), so their hits stand out.
 
 The server and the snapshots are unchanged: everything needed was already
 sent. A bed starts only from the server's state, so a refused cast leaves
@@ -226,6 +235,56 @@ skills that last now fill them, still under the pilot's 2v2. Its line-up is
 three of the kits with the most sounds a use (Cindrake, Glacelle, Pyranda)
 and Coilemur. Seven champions' files are 1.2 MB, so all 18
 should come to about 3.1 MB (the pilot's three alone suggested 3.5).
+
+### The second group, measured: Sunbara, Astrabun, Wombolder, Shadopus
+
+Measured the same way, on 22 Dec, with the same two gaps (no ear here, no
+phone). Clips are scheduled at most 6 ms after their snapshot; beds start 7
+to 15 ms after their skill and end between 70 ms before it and 68 ms after it
+(the latest are the rushes, which stop short on whoever they meet).
+
+#### Sunbara
+
+| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
+| --- | --- | --- |
+| Sunseed | seed 0.00 | – |
+| Yuzu Toss | yuzu-throw 0.00; yuzu-splash 0.30 | – |
+| Warm Spring | spring-open 0.00; spring-simmer (bed) 0.00; spring-bubble 0.27, 0.77, 1.27, 1.77, 2.27, 2.77, 3.27; spring-sigh 3.53 | +13 ms, -45 ms |
+| Daybreak | day-burst 0.00 | – |
+| Sunlink | link-catch 0.00; link-light (bed) 0.00; link-off 4.03 | +15 ms, -28 ms |
+
+#### Astrabun
+
+| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
+| --- | --- | --- |
+| Mallet Bop | bonk 0.00 | – |
+| Moon Hop | hop 0.00 | – |
+| Mochi Pound | pound 0.00, 0.50, 1.03 | – |
+| Sticky Mochi | mochi-throw 0.00; mochi-splat 0.27 | – |
+| Full Moon | moon-wind 0.00; moon-crash 0.37 | – |
+
+#### Wombolder
+
+| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
+| --- | --- | --- |
+| Rump Bump | rump 0.00 | – |
+| Burrow Rush | rush-start 0.00; rush-dig (bed) 0.00; rush-bump 0.23 | +8 ms, +60 ms |
+| Bush Boomerang | bush-throw 0.00; bush-whir (bed) 0.00; bush-turn 0.53; bush-catch 1.17 | +7 ms, -70 ms |
+| Grudge Thump | grudge-stomp 0.00; grudge-grumble (bed) 0.00; grudge-snort 1.53 | +12 ms, -27 ms |
+| Landslide | slide-rumble 0.00; slide-go 0.27; slide-roll (bed) 0.27; slide-crash 0.47; slide-settle 0.47 | +8 ms, +68 ms |
+
+#### Shadopus
+
+| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
+| --- | --- | --- |
+| Tentacle Lash | lash 0.00 | – |
+| Ink Jet | ink-squirt 0.00 | – |
+| Ink Strike | strike 0.00 | – |
+| Ink Cloud | cloud-poof 0.00; cloud-hush (bed) 0.00; cloud-drip 2.53 | +15 ms, -28 ms |
+| Kraken Grasp | kraken-coil 0.00; kraken-reach 0.27; kraken-stretch (bed) 0.27; kraken-slam 0.77 | +7 ms, +7 ms |
+
+
+@@ROUNDS@@
 
 ## Loudness, measured
 

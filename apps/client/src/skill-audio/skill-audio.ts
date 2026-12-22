@@ -52,6 +52,12 @@ export interface SkillOutput {
  * chopped up), and a free place goes to the nearest.
  */
 export const MAX_BEDS = 4;
+/**
+ * Others' beds while you only watch (knocked out, or a spectator): 5 dB
+ * lower. None of your own sounds stand out of them then, so at full level
+ * they run together into one carpet over the others' hits.
+ */
+export const WATCHING_BEDS = 10 ** (-5 / 20);
 /** A press waits this long for the server's cast before it is forgotten. */
 const PRESS_WAITS = 2.5;
 /** A refused cast's sound, or a wind-up broken off, is gone in this long. */
@@ -161,7 +167,8 @@ export class SkillAudio {
     for (const cue of cues)
       if (cue.part !== "windUp" || cue.owner === me || !hidden.has(cue.owner))
         this.cue(cue, me, ear);
-    this.hold(beds, next.time, me, ear);
+    const watching = !listener || listener.hp <= 0 || !!listener.out;
+    this.hold(beds, next.time, me, ear, watching ? WATCHING_BEDS : 1);
   }
   /** Out of the match, or a new audio context: nothing goes on. */
   quiet() {
@@ -251,6 +258,8 @@ export class SkillAudio {
     time: number,
     me: string | null | undefined,
     ear: { x?: number; y?: number },
+    /** On others' beds, over their usual place under yours. */
+    others: number,
   ) {
     const effects = this.out.effects();
     if (!effects) return;
@@ -281,7 +290,8 @@ export class SkillAudio {
         buffer,
         from: clip.at,
         to: clip.at + clip.length,
-        gain: gainFor(part.db, clip) * (mine ? 1 : OTHERS_VOLUME * near),
+        gain:
+          gainFor(part.db, clip) * (mine ? 1 : OTHERS_VOLUME * near * others),
         pan: mine ? pan * 0.5 : pan,
         left: bed.until - time,
         rise: part.rise,
