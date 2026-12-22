@@ -19,7 +19,10 @@ interface Drawn {
 /** The rig game while it plays a panel, its clock in the test's hands. */
 interface LiveGame {
   playing: { start: number };
-  game: { step(time: number, delta: number): void };
+  game: {
+    canvas: HTMLCanvasElement;
+    step(time: number, delta: number): void;
+  };
   scene: { children: { list: Drawn[] } };
 }
 
@@ -112,4 +115,67 @@ for (const { id } of COMICS)
       { src: SRC, id, you: YOU },
     );
     expect(missing).toEqual([]);
+  });
+
+// Each part of a figure is drawn from a copy near the size it stands at
+// (animation/shrunk-texture.ts), made as its panel first plays. A panel that
+// plays again, after Back, starts from those copies: same figures, same place.
+for (const { id } of COMICS)
+  test(`the figures of ${id} stand where they stood when a panel plays again`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const moved = await page.evaluate(
+      async ({ src, id, you }) => {
+        const [{ COMICS }, { ComicStage }, { motionEnds }] = await Promise.all([
+          import(/* @vite-ignore */ `/@fs${src}comics.ts`),
+          import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+          import(/* @vite-ignore */ `/@fs${src}comic-timing.ts`),
+        ]);
+        const comic = COMICS.find((c: { id: string }) => c.id === id) as Comic;
+        const stage = await ComicStage.open(comic, you);
+        const { rigs } = stage as unknown as { rigs?: LiveGame };
+        if (!rigs) throw new Error(`${id}: its cast didn't paint`);
+        const node = document.createElement("div");
+        node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
+        document.body.append(node);
+        const now = performance.now() + 60_000;
+        /** The panel's columns and rows with something drawn, at its end. */
+        const drawn = (ms: number) => {
+          rigs.playing.start = now - ms;
+          rigs.game.step(now, 16);
+          const { width, height } = rigs.game.canvas;
+          const d = rigs.game.canvas
+            .getContext("2d")!
+            .getImageData(0, 0, width, height).data;
+          const seen = new Uint8Array(width * height);
+          for (let i = 0; i < seen.length; i++)
+            seen[i] = d[i * 4 + 3] > 200 ? 1 : 0;
+          return seen;
+        };
+        const found: string[] = [];
+        for (const page of comic.pages)
+          for (const [i, panel] of page.panels.entries()) {
+            const ms = motionEnds(panel) + 1000;
+            if (!stage.play(panel, node, false)) continue;
+            const first = drawn(ms);
+            stage.play(panel, node, false);
+            const again = drawn(ms);
+            let all = 0,
+              off = 0;
+            for (let k = 0; k < first.length; k++) {
+              if (first[k]) all++;
+              if (first[k] !== again[k]) off++;
+            }
+            if (off > all * 0.01)
+              found.push(
+                `${page.id}, panel ${i + 1}: ${((off / all) * 100).toFixed(1)}%`,
+              );
+          }
+        stage.close();
+        return found;
+      },
+      { src: SRC, id, you: YOU },
+    );
+    expect(moved).toEqual([]);
   });
