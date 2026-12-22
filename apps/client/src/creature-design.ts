@@ -31,6 +31,7 @@ import { mark, markGroup } from "./art/marks";
 import { HEAD, SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf } from "./champion-redesign/registry";
 import { redesignedLayers } from "./champion-redesign/draw";
+import { usedDefs } from "./champion-redesign/used-defs";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
  * articulated rig (see animation/assets.ts for each part's crop bounds and pivot).
@@ -1424,6 +1425,7 @@ export function creatureSvgRenderer(
   flat: Flat = false,
 ) {
   const { defs, layers: drawn } = creatureLayers(id, dir, mood, look, flat);
+  const redesigned = redesignOf(id) !== undefined;
   // Lines at the weight the game draws them (art-outline.ts).
   const layers = Object.fromEntries(
     Object.entries(drawn).map(([p, svg]) => [
@@ -1493,6 +1495,6 @@ export function creatureSvgRenderer(
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="${CHAMPION_OUTLINE}" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${redesigned ? usedDefs(defs, content) : defs}<g stroke="${stroke}" stroke-width="${CHAMPION_OUTLINE}" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
   };
 }
