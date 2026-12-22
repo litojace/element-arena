@@ -126,15 +126,21 @@ export function bubbleProblems(page: Page) {
           r.width,
           r.height,
         );
-      const heads = [
+      const faces = [
         ...panel.querySelectorAll<HTMLCanvasElement>("canvas.sc-actor"),
-      ]
-        .filter(
-          (f) =>
-            !f.classList.contains("is-silhouette") &&
-            f.dataset.faceless === undefined &&
-            Number(f.style.opacity || 1) >= 0.1,
-        )
+      ].filter(
+        (f) =>
+          !f.classList.contains("is-silhouette") &&
+          !f.classList.contains("is-faded") &&
+          f.dataset.faceless === undefined,
+      );
+      const stays = (f: HTMLElement) => Number(f.style.opacity || 1) >= 0.1;
+      // One who has gone by the panel's end, but spoke, is where it stood.
+      const spokeAndWent = (f: HTMLElement) =>
+        bubbles.some((b) => b.dataset.who === f.dataset.who) &&
+        !faces.some((o) => o.dataset.who === f.dataset.who && stays(o));
+      const heads = faces
+        .filter((f) => stays(f) || spokeAndWent(f))
         .map((f) => headOf(f, panel))
         .filter((h) => h !== undefined);
 
