@@ -35,9 +35,9 @@ Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **A
 
 ## B2. Chờ build mới
 
-8. Tải 20 ảnh trong zip **MỚI** (LEAD gửi link), đúng thứ tự 01 đến 10: 10 ảnh `iphone` vào phần iPhone, 10 ảnh `ipad` vào phần iPad. Còn ảnh cũ thì xóa. Đừng dùng zip bạn đang có: ảnh 06 còn hai nút cũ.
-9. **What's New in This Version**: dán bản cuối mà bạn đã duyệt. Bản nháp các dòng thêm: `whats-new-1.1-additions.md`. Chưa dán `whats-new-1.1.txt`.
-   - Ô **Notes** của App Review Information: xóa chữ cũ, dán `reviewer-notes-1.1.txt` khi LEAD báo đó là bản cuối.
+8. Tải 20 ảnh trong zip **MỚI** ([tải ở đây](https://github.com/litojace/element-arena/raw/89186a3f32e1e4dd98834d039d410c58c6ac4d3a/app-store-screenshots-1.1.zip)), đúng thứ tự 01 đến 10: 10 ảnh `iphone` vào phần iPhone, 10 ảnh `ipad` vào phần iPad. Còn ảnh cũ thì xóa. Đừng dùng zip cũ: ảnh 01 và 06 trong đó đã lỗi thời. Đợi LEAD báo build mới đã chốt rồi mới tải lên.
+9. **What's New in This Version**: dán `whats-new-1.1-proposed.txt`, sau khi bạn duyệt (bản tiếng Việt của các dòng mới: `whats-new-1.1-additions.md`).
+   - Ô **Notes** của App Review Information: xóa chữ cũ, dán `reviewer-notes-1.1-proposed.txt`, sau khi bạn duyệt.
 
 10. Mục **Build** → **(+)** → chọn build mới, số ở đầu trang (KHÔNG phải 578) → **Done** → **Save**.
 
@@ -68,24 +68,25 @@ Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **A
 
 ## Thử trên TestFlight
 
-**Thử lại build mới** (mục có dấu * chỉ thử nếu LEAD báo phần đó có trong build)
+**Thử lại build mới**
 
 iPad, sau khi cài đè
 - TestFlight ghi đúng số build mới, không phải 578.
-- Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt.
-- 2 trận Vs AI: hai trận phát hai bài khác nhau. * Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
+- Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
+- 2 trận Vs AI: hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
 - Raid **Prismell**: đủ hai nút Turn mirror và Look away, đúng hình bạn đã duyệt, quanh Dash, không đè nút nào.
-  - Đứng cạnh gương, bấm Turn mirror một cái: gương xoay một nấc. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
+  - Đứng cạnh gương, bấm Turn mirror một cái: gương xoay một nấc; bấm nhanh hai cái: hai nấc. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
   - Giữ Look away: nút đổi sang màu kem và tướng quay lưng lại boss; thả ra thì hết.
-- * Raid **Lumiwick**: lò than mới, thấy rõ lúc tắt và lúc cháy.
-- * Raid **Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
-- * Chữ báo chiêu trong raid: đọc rõ, không bị cắt (thử thêm tiếng Tây Ban Nha).
-- * Chọn den: Snow Cabin ghi "Lv 15"; tài khoản cấp 15 trở lên đứng vào được, không mất coins.
+- Raid **Lumiwick**: lò than mới, thấy rõ lúc tắt và lúc cháy.
+- Raid **Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
+- Chữ báo chiêu trong raid: đọc rõ, không bị cắt (thử thêm tiếng Tây Ban Nha).
+- Wardrobe hoặc Shop: xem thử vài màn ra sân và ăn mừng (Skyfall, Tidal Voyage, Ember Festival): cảnh mới, không bị cắt ở mép.
+- Chọn den: Snow Cabin ghi "Lv 15"; tài khoản cấp 15 trở lên đứng vào được, không mất coins.
 
 iPhone (sau khi xong kiểm tra bản 1.0 ở bước 18, hoặc ngay nếu có máy thứ ba)
-- 1 trận Vs AI và Lobby: vào bình thường, có nhạc, không báo lỗi.
+- 1 trận Vs AI và Lobby: vào bình thường, có nhạc, không báo lỗi. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
 - Raid **Prismell**: hai nút không đè nút khác, tên đọc rõ.
-- * Match history: mỗi dòng đọc đủ chữ. * Missions: dòng trên cùng không bị cắt.
+- Match history: mỗi dòng đọc đủ chữ. Missions: dòng trên cùng không bị cắt.
 
 Build mới lấy từ main, nên làm lại cả "Thử trước" ở dưới, trừ mục bạn đã báo đạt trên 578.
 
