@@ -21,7 +21,7 @@ found, so expect the others to rise.
 | --------- | ------------------------------------------------------ | ----- | ----------------- | -------------- | ------------------------------------------------------------------------ |
 | Voltkit   | A kite with a storm in it                              | 47    | 126,082 → 144,944 | about 2        | The two Mythicals' own pieces                                            |
 | Cindrake  | A banked ember: a dark crust over live fire            | 47    | 131,845 → 127,785 | about 10       | Headbands cross the crust                                                |
-| Tidefin   | A river runs over it and stands up as a wave           | 48    | 132,794 → 117,402 | about 3        | The Mythicals; garments' lower corner under the tail                     |
+| Tidefin   | A river runs over it and stands up as a wave           | 48    | 132,794 → 116,367 | about 3        | The Mythicals; garments' lower corner under the tail                     |
 | Auralynx  | A monk at rest, fists of crystal on its knees          | 48    | 142,590 → 138,302 | about 3        | Fists cover a garment's sides from behind                                |
 | Lumoth    | A lampshade of wings, with the light inside            | 47    | 144,851 → 138,612 | about 4        | Goldmend's gilded wings are lost; hands cover a small front              |
 | Mystowl   | An eclipse that looks back                             | 48    | 109,441 → 109,978 | about 6        | Bands and goggles cross the third eye; Goldmend's wings are lost         |

@@ -26,7 +26,7 @@ await saveSheet(
   `${out}/cast.png`,
   `<h1>Champions 2.0: ${drawn.length} of ${everyone.length}</h1><p>Sketches, drawn by the game's own renderer. Front, side, back.</p><div class="cast">${drawn.map(card).join("")}</div>`,
   `.cast{display:grid;grid-template-columns:repeat(3,620px);gap:26px 22px}.views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:4px;position:relative}
-.views i{position:absolute;left:0;top:0;z-index:1;background:#141414;color:#efe6d2;font-style:normal;padding:2px 8px;font-size:15px}section h2{margin:6px 0 0}section p{margin:0}`,
+.views i{position:absolute;left:0;bottom:0;z-index:1;background:#141414;color:#efe6d2;font-style:normal;padding:2px 8px;font-size:15px}section h2{margin:6px 0 0}section p{margin:0}`,
 );
 
 const black = (dir: "down" | "left", isNew: boolean) =>
