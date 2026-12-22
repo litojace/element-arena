@@ -140,6 +140,12 @@ need it. All 18 are 2.3 MB to download and 30.3 MB decoded, so:
 | A Spire zone's Echoes (11 champions), lightest and heaviest | 16.0 to 21.9 MB |
 | The heaviest zone, with four raiders of four others         | 28.1 MB         |
 
+Measured in Chromium with the game's own loader (22 Dec): three matches in a
+row of twelve different champions held 9.5, 8.7 and 5.4 MB, never more than
+9.5 at once, and the heaviest zone's 11 Echoes 21.9 MB. That counts the
+sheets the game holds; when the browser gives a dropped one's memory back was
+not measured, nor any of it on a phone.
+
 The server and the snapshots are unchanged: everything needed was already
 sent. A bed starts only from the server's state, so a refused cast leaves
 none running. A champion whose sheet couldn't be had plays its synthesized
@@ -427,8 +433,8 @@ In crowded rounds of Expert bots, with the room the skills now make:
 | Free-for-all: the same four                       | −47.7 dB       | −41.0 dB   | 86%        | −3.3 dBFS | 235    | 0               | 0             | 5.5 MB  |
 
 Three medians are over the 1.5 dB target: today those rounds are near
-silence between casts (−40 to −53 dB). The new ones, −37.4 to −44.3 dB, sit
-among the other groups' rounds (−30.0 to −42.3 dB). The two of yours dropped
+silence between casts (−40 to −53 dB). The new ones, −37.4 to −44.3 dB, are no
+louder than the other groups' rounds (−30.0 to −42.3 dB). The two of yours dropped
 are Shell Ricochet turning back twice in one corner, a snapshot apart: it
 knocks once.
 
