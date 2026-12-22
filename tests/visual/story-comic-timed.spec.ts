@@ -202,22 +202,53 @@ test("words said later cover nobody's earlier ones", async ({ browser }) => {
     "vi",
     PHONE,
   );
-  const [first, , last] = await page
+  const boxes = await page
     .locator(".story-comic .sc-bubble")
     .evaluateAll((all) =>
       all.map((b) => {
-        const slot = b.parentElement as HTMLElement;
-        const bubble = b as HTMLElement;
-        const top = slot.offsetTop + bubble.offsetTop;
-        const tag = bubble.querySelector<HTMLElement>(".sc-who");
-        return {
-          top: top + (tag?.offsetTop ?? 0),
-          foot: top + bubble.offsetHeight,
-          resumed: bubble.classList.contains("is-resumed"),
-        };
+        const { left, right, top, bottom } = b.getBoundingClientRect();
+        return { left, right, top, bottom };
       }),
     );
-  expect(last.top).toBeGreaterThanOrEqual(first.foot);
-  expect(first.resumed, "the first hands its tail to the later one").toBe(true);
+  expect(boxes).toHaveLength(3);
+  const apart = (a: (typeof boxes)[0], b: (typeof boxes)[0]) =>
+    a.right <= b.left ||
+    b.right <= a.left ||
+    a.bottom <= b.top ||
+    b.bottom <= a.top;
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) expect(apart(a, b)).toBe(true);
+  await context.close();
+});
+
+// A place's light grades its cast's colours with a filter; it once took the
+// one that makes a silhouette black, so "you" stood there in full colour
+// wherever the still shows: on Low graphics, and as a page turns.
+test("a shadow on the wall is black in its still too, under moonlight", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    comicOf({
+      backdrop: "gardens-workshop",
+      actors: [
+        {
+          who: "you",
+          pose: "idle",
+          facing: "right",
+          silhouette: true,
+          spot: SPOT,
+        },
+      ],
+    }),
+    "en",
+    PHONE,
+    { before: () => localStorage.setItem("ea-graphics", "low") },
+  );
+  await expect(page.locator(".sc-panel.is-light-moon")).toHaveCount(1);
+  await expect(page.locator(".sc-actor.is-silhouette")).toHaveCSS(
+    "filter",
+    "brightness(0)",
+  );
   await context.close();
 });

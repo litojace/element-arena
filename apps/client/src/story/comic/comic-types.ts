@@ -164,6 +164,12 @@ export interface ComicActor {
    * hard to its side, and a hop with it. Astrabun, seen from the front.
    */
   pounds?: readonly number[];
+  /**
+   * It bears something up: its forehead to the ground, straining, shaking
+   * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
+   * for that long, and goes back down. Only guests drawn for it.
+   */
+  bears?: { lifts?: { at: number; ms: number }[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   /**
@@ -203,27 +209,50 @@ export interface ComicActor {
   silhouette?: boolean;
 }
 
+/**
+ * How a line is said, shown by its bubble (bubbles/voices.ts): plain speech,
+ * a shout's burst, a whisper's broken line, a small voice (shy, shaky, a
+ * sigh) in a thinner one, or a Keeper's double line.
+ */
+export type BubbleVoice = "speech" | "shout" | "whisper" | "small" | "grand";
+
+/** A side of the panel. */
+export type PanelEdge = "top" | "bottom" | "left" | "right";
+
 export interface ComicBubble {
-  /** Who speaks: its name tag takes its element's colour. */
+  /** Who speaks. */
   who: ComicSpeaker;
   /**
    * Which of the panel's actors it is, by its place in their list, where
-   * several are the same one (Inkpurr's copies, a word each).
+   * several are the same one (Inkpurr's copies, a word each). Without it
+   * the real one speaks, not an Echo of them.
    */
   from?: number;
+  /** Who says it with them, in one breath: the bubble has a tail to each. */
+  with?: ComicSpeaker;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
+  /** How it is said. Without it: speech, or grand for a Keeper. */
+  voice?: BubbleVoice;
   /**
-   * The area it may take: left and right edges and top, in percent of the
-   * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts). Two in a row by
-   * one speaker are joined: the second's `top` then follows the first's.
+   * Its speaker is outside the panel, past this edge: its tail leaves by it.
+   * (Without it, someone who isn't in the panel is past the nearer side.)
+   */
+  offstage?: PanelEdge;
+  /**
+   * About where it goes: left and right edges and top, in percent of the
+   * panel. A wish, not a box: the bubble is shaped round its words and
+   * placed near here where it covers no face, its tail at its speaker
+   * (bubbles/placement.ts). One speaker's second in a row is joined to the
+   * first wherever that is.
    */
   left: number;
   right: number;
   top: number;
   /** When it pops in, ms from the panel's start (with motion). */
   at?: number;
+  /** When it goes again, ms, while its panel plays on. */
+  until?: number;
 }
 
 /**
@@ -244,8 +273,9 @@ export interface ComicSound {
   at?: number;
   /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
   tinted?: boolean;
-  /** It drifts up and fades after landing (a hum, a snore), once. */
-  drift?: boolean;
+  /** It drifts up and fades after landing (a hum, a snore), once; or down,
+   *  smaller and smaller (a hum into a well). */
+  drift?: boolean | "down";
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
   /** At `until` it only dims, and trembles there: a word that never finishes. */
@@ -281,8 +311,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope, a sleeper
-   * stirs, a sleep bubble at a nose swells and shrinks with its breath,
+   * on the water, a bucket swings on its rope, pebbles hop on ground that
+   * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble at a nose swells and shrinks with its breath,
    * a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
    * out, a far light brightens and stays, a jet of water dips low and rises again,
    * falling water thins out and runs again, a pencil writes by itself
@@ -296,6 +326,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "shiver"
       | "bob"
       | "swing"
+      | "hop"
+      | "tip"
       | "stir"
       | "snooze"
       | "whirl"

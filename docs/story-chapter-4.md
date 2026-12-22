@@ -12,7 +12,7 @@ pictures have to be painted again when a champion's drawing changes.
 | T8 on screen                      | `apps/client/src/story/keepers/snoozaku*.ts`                                                                          |
 | Words in six languages            | `apps/client/src/i18n/areas/story/c4-*.ts`                                                                            |
 | The comic                         | `chapters/chapter-4-*.ts`, a file per stop on the trail                                                               |
-| Backdrops and things in the scene | `scenery/paint/heights*.ts` and `backdrops/heights.ts`                                                                |
+| Backdrops and things in the scene | `scenery/paint/dozy-heights.ts` (its views in `heights-*.ts`) and `backdrops/dozy-heights.ts`                         |
 | The Plaza by its fountain         | `scenery/paint/plaza*.ts` and `backdrops/plaza-fountain.ts` (shared: chapters 5 and 7 and the finale)                 |
 | The four clues over the mortar    | `scenery/paint/clues.ts`: a dream bubble for each of chapters 1 to 4, by those chapters' own brushes                  |
 | Who lives there                   | `cast/heights-residents.ts` (pets the game has) and `cast/snoozaku*.ts` (the raid's own drawing)                      |
@@ -119,7 +119,7 @@ of it), `cotton` (one heap: at a post's foot, in a dream, seen from above) and
 `wisp` (the run a stone's foot sinks in). The comic asks for `loose: 1`, which
 makes crests uneven: a panel shows them larger than the trail does, where an
 even crest reads as a string of beads. After a change, look at dusk
-(`heights-far`), night (`heights-night`) and dawn (`heights-dawn`).
+(`heights-dusk`), night (`heights-night`) and dawn (`heights-dawn`).
 
 ## The fountain
 

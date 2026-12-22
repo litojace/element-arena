@@ -99,7 +99,7 @@ export function somnaraSequenceLength(
   phase: number,
   peril: number,
   partySize: number,
-  trait: string,
+  trait: string | undefined,
 ) {
   const base = phase === 1 ? 3 : 2 + peril;
   return Math.max(

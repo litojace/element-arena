@@ -7,7 +7,7 @@
  */
 import type { MessageKey } from "../../i18n";
 import { CATCH } from "./backdrops/hum";
-import type { ComicPage } from "./comic-types";
+import type { ComicPage, ComicPanel } from "./comic-types";
 import { KEEPER_NOTES } from "./cues/notes";
 
 /** The notes the Keepers give back, in order, for the light that catches. */
@@ -24,36 +24,61 @@ export interface HumSoFar {
   lines: readonly [MessageKey, MessageKey, MessageKey?];
 }
 
+/** The seven lights, the newest of `tuned` catching, and the page's words. */
+const sevenLights = (
+  id: string,
+  tuned: HumSoFar["tuned"],
+  words: Pick<ComicPanel, "caption" | "captionAt" | "captionThen">,
+): ComicPage => ({
+  id,
+  panels: [
+    {
+      backdrop: `hum-${tuned}`,
+      width: 1,
+      ms: MS,
+      camera: {
+        from: { x: 0, y: 0, zoom: 1 },
+        to: { x: 0, y: 0, zoom: 1.05 },
+        ms: MS,
+      },
+      actors: [],
+      cues: [
+        {
+          at: CATCH.at,
+          cue: "keeperNote",
+          semitones: NOTES[tuned - 1],
+          volume: 0.35,
+        },
+      ],
+      ...words,
+    },
+  ],
+});
+
 export const humSoFar = ({ tuned, lines }: HumSoFar): ComicPage => {
   const [hum, count, hunt] = lines;
-  return {
-    id: "hum-so-far",
-    panels: [
-      {
-        backdrop: `hum-${tuned}`,
-        width: 1,
-        ms: MS,
-        camera: {
-          from: { x: 0, y: 0, zoom: 1 },
-          to: { x: 0, y: 0, zoom: 1.05 },
-          ms: MS,
-        },
-        actors: [],
-        cues: [
-          {
-            at: CATCH.at,
-            cue: "keeperNote",
-            semitones: NOTES[tuned - 1],
-            volume: 0.35,
-          },
-        ],
-        caption: hum,
-        captionAt: 300,
-        captionThen: [
-          { line: count, at: CATCH.at + 300 },
-          ...(hunt ? [{ line: hunt, at: CATCH.at + 2300 }] : []),
-        ],
-      },
+  return sevenLights("hum-so-far", tuned, {
+    caption: hum,
+    captionAt: 300,
+    captionThen: [
+      { line: count, at: CATCH.at + 300 },
+      ...(hunt ? [{ line: hunt, at: CATCH.at + 2300 }] : []),
     ],
-  };
+  });
 };
+
+/**
+ * After a chapter's Keeper is back in tune: its light catches, and one line
+ * says whose note is back and how many are to go. `tuned` counts it.
+ */
+export const noteBack = ({
+  tuned,
+  line,
+}: {
+  tuned: HumSoFar["tuned"];
+  line: MessageKey;
+}): ComicPage =>
+  sevenLights("note-back", tuned, {
+    caption: line,
+    captionAt: CATCH.at + 300,
+  });

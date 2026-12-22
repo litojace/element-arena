@@ -167,7 +167,7 @@ const lines: Lines<typeof quips> = {
   "quips.terradon.awakeNow": "Mình tỉnh rồi! Thắng lẹ rồi ngủ tiếp.",
 
   "quips.duskveil.lantern": "Lồng Đèn Ma Ám. Nó bắn. Lịch sự lắm.",
-  "quips.duskveil.boo": "Hù! …Có sợ hông? Nói thiệt đi.",
+  "quips.duskveil.boo": "Hù! …Có sợ không? Nói thật đi.",
   "quips.duskveil.pokeGhost": "Ma đâu chọc được! …Ơ. Chọc được thiệt.",
   "quips.duskveil.shadows": "Bóng tối về phe tụi mình. Nó nói vậy á.",
   "quips.duskveil.ghostfire": "Lửa Ma! Ba đốm lửa nhỏ, cay xè.",

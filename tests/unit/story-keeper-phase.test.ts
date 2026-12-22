@@ -111,7 +111,9 @@ describe("the phase's lines", () => {
     await setLocale("vi");
     expect(storyLine(STORY_LINES.sitsDown)).toBe("Cragmuff ngồi xuống.");
     await setLocale("es");
-    expect(storyLine(STORY_LINES.notLooking)).toBe("Ya no te está mirando.");
+    expect(storyLine(STORY_LINES.notLooking)).toBe(
+      "Cragmuff ya no te está mirando.",
+    );
     // Any other message shows as it was sent.
     expect(storyLine("Wake the mountain")).toBe("Wake the mountain");
   });

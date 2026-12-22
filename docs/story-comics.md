@@ -20,7 +20,9 @@ chapter's document on `claude/story-design` (`docs/story/`).
    stage's id. `after` plays once that stage is won, before the side stage
    it opens. Two comics at one place play in `comics.ts`'s order. The map
    takes it from there: it locks the comic until its place is reached,
-   Continue plays it once, and the Notebook keeps it to read again.
+   Continue plays it once, and the Notebook keeps it to read again. A side
+   stage's `before` comic plays on the way to that stage and its `after` comic
+   once it is won, never in the middle of the main trail (`world-model.ts`).
 3. **Its stop on the map:** the comic that opens the chapter has a scene of
    its own: a row in `TRAIL_SCENES` (`story/world/trail/trail-scenes.ts`)
    for its id, then paint the trail ([story-trail.md](story-trail.md)).
@@ -137,18 +139,58 @@ hum's. The comic's are measured again; the stars' saved ones
 
 ## Bubbles, and what reads every comic
 
-**Two bubbles in a row by one speaker** in a panel are drawn as one: the
-first has the name tag, the last has the tail, and the first gives its tail
-up as the next comes in. Put the second's area beside the first's and a link
-joins them, tops in line; put it under (their areas overlap across) and it
-sits against the first's bottom edge. Either way its own `top` is only a
-hint, so a line that wraps in one language never opens a gap or covers the
-next (`comic-bubbles.ts`; `tests/visual/story-comic-joined.spec.ts`).
+A panel gives each line its speaker, its words, a place and a time:
+
+```ts
+{ who: "wombolder", line: "story.ch1.opening.bringIt", left: 2, right: 60, top: 6, at: 300 }
+```
+
+The bubble shapes itself round the words, in the player's language and at
+the screen's size (`comic/comic-bubbles.ts`, which says what each file in
+`comic/bubbles/` does). `left`, `right` and `top` (percent of the panel) are
+a wish: the bubble goes near there, clear of every face, of lettering and of
+the other bubbles, close to its speaker, and read in the order the lines are
+listed. So nothing is tuned by hand for one language. If a bubble has
+nowhere good to go, move the figures or shorten the line.
+
+**The tail says who speaks.** It ends by the speaker's head, nearer to it
+than to anyone else's. A name is lettered over the bubble only at a
+speaker's first line in the comic, and again wherever the tail alone can't
+say it (someone small in front of someone big, a voice from outside). A
+screen reader hears the name on every line. Two lines in a row by one
+speaker are joined into one outline, and the tail passes to the second as it
+comes in.
+
+All of these are optional:
+
+| Field      | What it does                                                                                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `voice`    | `shout` (a burst, heavier letters), `whisper` (a broken line), `small` (shy or shaky: a thinner line), `grand` (a Keeper's double line), `speech`. Without it: `grand` for a Keeper, `speech` for anyone else. No voice makes the letters smaller. |
+| `offstage` | The speaker is outside the panel, past this edge: the tail leaves by it and the name shows.                                                                                                                                                        |
+| `with`     | Who says it with them, in one breath: a tail toward each, and both names.                                                                                                                                                                          |
+| `from`     | Which of the panel's actors, by its place in their list, when several are the same one. The real one is taken before an Echo (`echo: true`) without it.                                                                                            |
+| `until`    | When the bubble fades out again while its panel plays on, ms.                                                                                                                                                                                      |
+
+A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
+for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
+round it, so tails go to the face itself (a shellkin has one already,
+`cast/pet-face.ts`); `faceless: true` for a thing.
+
+Bubbles are placed before their page shows, never in a frame: the first
+page's as the comic opens, the others' one panel at a time while it is read.
+A panel took about 30 ms in the cloud container (22 Dec: chapter 4's, the
+slowest 172 ms, for a first page with four speakers), and about 125 ms with
+its processor slowed to a quarter (the slowest 496 ms). Not measured on a
+real phone.
 
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
-words whole, tails at their speakers' heads and across nothing, no head
-under a bubble. A new comic needs no test of its own for that.
+words whole and inside their paper, each tail at its own speaker and across no other tail, no face
+under a bubble, a tail or a name, bubbles in reading order
+(`tests/visual/comic-bubble-problems.ts` measures them from what is drawn).
+A new comic needs no test of its own for that. Every kind of bubble, how it
+comes in and goes, and Reduce motion are in
+`tests/visual/story-comic-bubbles.spec.ts`.
 
 ## Someone who isn't a champion
 
@@ -178,7 +220,8 @@ under half its size, and a small figure's outlines come out in steps
 
 Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
 pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
-`crest` bends a champion's crest and tugs it.
+`crest` bends a champion's crest and tugs it, `bears` puts Cragmuff's forehead
+to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
 lantern hangs on a post).
 
@@ -202,11 +245,12 @@ among the panel's actors.
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
   place. `front` puts it over the cast; `motion` moves it once or a few
-  times (`wobble`, `shiver`, `bob`, `swing`); `words` letters a line on it
-  in the player's language, never in the picture. `at` and `until` say when
-  it comes and goes, `slide` brings it in from the side, and an actor named
-  `aboard` rides it with the same easing (the boat). A sound `ofMotion` is
-  dropped with Reduce motion, whose panel stands still.
+  times (`wobble`, `shiver`, `bob`, `swing`, `hop`; `tip` leans it over to its
+  `tilt`); `words` letters a line on it in the player's language, never in the
+  picture. `at` and `until` say when it comes and goes, `slide` brings it in
+  from the side (faster and faster with `falls`), and an actor named `aboard`
+  rides it with the same easing (the boat). A sound `ofMotion` is dropped with
+  Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
@@ -336,9 +380,11 @@ do.
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
-drift up and fade. One that doesn't drift stays: keep two apart. The letters are the same in every language:
-`text: "KRUMP!"`. `until` takes one away again before a bubble needs its
-place, and `tinted` gives it the scene's element colour. For the few that are written in each (a note's name, a
+drift up and fade (`drift: true`), or sink away from you (`drift: "down"`, a
+hum into a well). One that doesn't drift stays: keep two apart. The letters
+are the same in every language: `text: "KRUMP!"`. `until` takes one away again
+before a bubble needs its place, and `tinted` gives it the scene's element
+colour. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 
 ## Rules the owner set for every comic

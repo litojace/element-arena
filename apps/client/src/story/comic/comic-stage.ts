@@ -74,6 +74,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     has: a.has,
     crest: a.crest?.lean,
     arms: armsAtRest(a),
+    bears: !!a.bears,
     mood: finalMood(a),
     asleep: asleepAt(a, Infinity),
   };

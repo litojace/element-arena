@@ -1,6 +1,7 @@
 /**
- * Chapter 1, panel 8a: after the fourth stage, before the side stage it
- * opens. Coach Cocoa says what an Echo is.
+ * Chapter 1, panel 8a (the read-through, P8a): after the fourth stage,
+ * before the side stage it opens. Coach Cocoa says what an Echo is, with
+ * the Spire on the horizon.
  */
 import type { Comic } from "../comic-types";
 
@@ -63,13 +64,85 @@ export const CHAPTER_1_COACH: Comic = {
               top: 10,
               at: 500,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // The tower over there; and one great match, going on by itself.
+      id: "still-ringing",
+      panels: [
+        {
+          backdrop: "spire-view",
+          width: 1,
+          ms: 5200,
+          cues: [{ at: 900, cue: "crystalChime", volume: 0.8 }],
+          camera: {
+            from: { x: -2, y: 0, zoom: 1.05 },
+            to: { x: 2, y: 0, zoom: 1.1 },
+            ms: 5200,
+          },
+          props: [
+            {
+              picture: "camp-whistle",
+              spot: { x: 30, bottom: 15.8, height: 9.0 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "cocoa",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              beats: [{ at: 700, pose: "basic" }],
+              spot: { x: 29, bottom: 12, height: 27 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 13, bottom: 15, height: 33 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              echo: true,
+              comes: { at: 2700, ms: 900 },
+              beats: [
+                { at: 3300, pose: "basic" },
+                { at: 4500, pose: "blink" },
+              ],
+              spot: { x: 51, bottom: 17, height: 29 },
+            },
+            {
+              who: "halcyra",
+              pose: "idle",
+              facing: "left",
+              echo: true,
+              comes: { at: 2700, ms: 900 },
+              beats: [{ at: 3900, pose: "basic" }],
+              spot: { x: 80, bottom: 17, height: 29 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "cocoa",
+              line: "story.ch1.coach.spire",
+              left: 3,
+              right: 47,
+              top: 5,
+              at: 400,
+            },
             {
               who: "cocoa",
               line: "story.ch1.coach.stillGoing",
-              left: 48,
-              right: 3,
-              top: 10,
-              at: 1800,
+              left: 8,
+              right: 50,
+              top: 25,
+              at: 2800,
             },
           ],
         },

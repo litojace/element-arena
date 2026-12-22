@@ -2,21 +2,37 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
+import { CHAPTER_3_BOAT } from "./chapters/chapter-3-boat";
+import { CHAPTER_3_GARDENER } from "./chapters/chapter-3-gardener";
+import { CHAPTER_3_GATE, CHAPTER_3_GATE_HELD } from "./chapters/chapter-3-gate";
 import { CHAPTER_3_OPENING } from "./chapters/chapter-3-opening";
 import { CHAPTER_3_ROW } from "./chapters/chapter-3-row";
 import { CHAPTER_3_MAZE } from "./chapters/chapter-3-maze";
-import { CHAPTER_3_WICK } from "./chapters/chapter-3-wick";
-import { CHAPTER_3_TEAHOUSE } from "./chapters/chapter-3-teahouse";
-import { CHAPTER_3_WORKSHOP } from "./chapters/chapter-3-workshop";
+import { CHAPTER_3_WICK, CHAPTER_3_WICK_LIT } from "./chapters/chapter-3-wick";
+import {
+  CHAPTER_3_HINT,
+  CHAPTER_3_TEAHOUSE,
+} from "./chapters/chapter-3-teahouse";
+import {
+  CHAPTER_3_BACK_ON,
+  CHAPTER_3_WORKSHOP,
+} from "./chapters/chapter-3-workshop";
 import { CHAPTER_3_ROOF } from "./chapters/chapter-3-roof";
 import { CHAPTER_3_YARD } from "./chapters/chapter-3-yard";
 import { CHAPTER_3_SHADOW } from "./chapters/chapter-3-shadow";
 import { CHAPTER_3_YAWN } from "./chapters/chapter-3-yawn";
 import { CHAPTER_1_PLAN_A } from "./chapters/chapter-1-plan-a";
+import { CHAPTER_1_PLAN_B } from "./chapters/chapter-1-plan-b";
 import { CHAPTER_1_SPROUT } from "./chapters/chapter-1-sprout";
+import { CHAPTER_1_PLAN_C } from "./chapters/chapter-1-plan-c";
 import { CHAPTER_1_ACORN } from "./chapters/chapter-1-acorn";
 import { CHAPTER_1_COACH } from "./chapters/chapter-1-coach";
+import { CHAPTER_1_RUMP } from "./chapters/chapter-1-rump";
+import { CHAPTER_1_RUMP_WON } from "./chapters/chapter-1-rump-won";
+import { CHAPTER_1_CANYON } from "./chapters/chapter-1-canyon";
 import { CHAPTER_1_ASK_WHY } from "./chapters/chapter-1-ask-why";
+import { CHAPTER_1_KNOCK } from "./chapters/chapter-1-knock";
+import { CHAPTER_1_KNOCK_WON } from "./chapters/chapter-1-knock-won";
 import { CHAPTER_1_GO_AWAY } from "./chapters/chapter-1-go-away";
 import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
@@ -47,10 +63,17 @@ import { CHAPTER_4_ROOF } from "./chapters/chapter-4-roof";
 export const COMICS: readonly Comic[] = [
   CHAPTER_1_OPENING,
   CHAPTER_1_PLAN_A,
+  CHAPTER_1_PLAN_B,
   CHAPTER_1_SPROUT,
+  CHAPTER_1_PLAN_C,
   CHAPTER_1_ACORN,
   CHAPTER_1_COACH,
+  CHAPTER_1_RUMP,
+  CHAPTER_1_RUMP_WON,
+  CHAPTER_1_CANYON,
   CHAPTER_1_ASK_WHY,
+  CHAPTER_1_KNOCK,
+  CHAPTER_1_KNOCK_WON,
   CHAPTER_1_GO_AWAY,
   CHAPTER_1_GOOD_WHILE,
   CHAPTER_1_ONE_NIGHT,
@@ -66,13 +89,20 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_2_ENDING,
   CHAPTER_3_OPENING,
   CHAPTER_3_ROW,
+  CHAPTER_3_GARDENER,
   CHAPTER_3_MAZE,
   CHAPTER_3_WICK,
+  CHAPTER_3_WICK_LIT,
   CHAPTER_3_TEAHOUSE,
+  CHAPTER_3_HINT,
   CHAPTER_3_WORKSHOP,
+  CHAPTER_3_BACK_ON,
   CHAPTER_3_ROOF,
+  CHAPTER_3_GATE,
+  CHAPTER_3_GATE_HELD,
   CHAPTER_3_YARD,
   CHAPTER_3_SHADOW,
+  CHAPTER_3_BOAT,
   CHAPTER_3_YAWN,
   CHAPTER_4_OPENING,
   CHAPTER_4_ROOF,

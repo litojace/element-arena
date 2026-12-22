@@ -41,6 +41,8 @@ export interface PoseOrder {
   crest?: number;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
+  /** It bears something up at the panel's end (ComicActor.bears). */
+  bears?: boolean;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -76,9 +78,9 @@ export const poseKey = (p: PoseOrder) =>
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
-    p.asleep ? "asleep" : "",
     p.crest ?? "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
+    p.bears ? "bears" : "",
     p.mood ?? "",
     p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",
@@ -328,6 +330,7 @@ export function holdStill(
         mood: order.mood,
         crest: order.crest,
         arms: order.arms,
+        bears: order.bears ? 1 : undefined,
         asleep: order.asleep,
       },
       x,

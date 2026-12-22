@@ -18,8 +18,8 @@ export const C1_LINES = {
    * phase, a line that grows (03-chapter-1.md, "T8"): the first lands on
    * Terradon.
    */
-  meteorShare: "Terradon: Mm. Heavy. Share?",
-  meteorSquish: "Wombolder: Circle! Everybody squish!",
+  meteorShare: "Terradon: Mm. Heavy. Share it with me?",
+  meteorSquish: "Wombolder: In the circle! Everybody squish!",
   /** Wombolder sits down in the circle, the first time. */
   scootOver: "Wombolder: Scoot over.",
   /** The player was in it: the stage is won. */
@@ -27,5 +27,5 @@ export const C1_LINES = {
   /** Terradon's Stone shell stops a charge head-on, on cue (the allies' raid tricks). */
   terradonBlocks: "Terradon: Mm. Got it.",
   /** Wombolder rams Cragmuff into a pillar, on cue. */
-  wombolderRams: "Wombolder: Pillar! Mine!",
+  wombolderRams: "Wombolder: That pillar's mine!",
 } as const;

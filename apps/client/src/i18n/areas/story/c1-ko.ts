@@ -4,75 +4,217 @@ import type { storyC1 } from "./c1-en";
 
 const lines: Lines<typeof storyC1> = {
   "story.ch1.kicker": "1장",
+
+  // The opening, before stage 1.
   "story.ch1.title": "산은 부탁하지 않아요",
+  "story.name.c1-t1": "안녕.",
+  "story.name.c1-t2": "산을 깨우지 마",
+  "story.name.c1-t3": "기둥 사이의 에코",
+  "story.name.c1-t4": "노련한 솜씨",
+  "story.name.c1-t5": "낙석 달리기",
+  "story.name.c1-t7": "똑똑",
+  "story.name.c1-t8": "산은 부탁하지 않아요",
+  "story.name.c1-s2": "무패의 엉덩이",
   "story.ch1.opening.place": "돌양털 골짜기.",
   "story.ch1.opening.came":
-    "콜로세움 보러 왔는데 길이 막혔어요. 바위 하나 때문에요.",
-  "story.ch1.opening.newOnes":
-    "처음 보는 얼굴이네요. 신입은 한판 붙는 게 예의예요.",
-  "story.ch1.opening.premise": "부딪혀 봐야 서로의 음이 들려요. 그러니까요.",
-  "story.ch1.opening.bringIt": "덤벼요!",
+    "골짜기에서 제일 큰 경기장, 콜로세움에 가는 길이에요. 간식도 챙겼어요.",
+  "story.ch1.opening.blocked":
+    "그런데 바위 하나가 길을 막고 있어요. 게다가 코까지 골아요.",
+  "story.ch1.opening.newOnes": "새로 왔구나. 새로 오면 대련 한판. 그게 예의야.",
+  "story.ch1.opening.premise":
+    "누구나 몸속에 음이 하나 있어. 밖에서는 안 들려.",
+  "story.ch1.opening.premiseBump":
+    "그래서 대련하는 거야. 나한테 부딪히면 네 음이 들려. 아무도 안 다쳐.",
+  "story.ch1.opening.bringIt": "좋아요, 덤벼요!",
   "story.ch1.opening.rockOkay": "…저 바위, 괜찮아요?",
-  "story.ch1.opening.itsFine":
-    "저건 Terradon이에요. 괜찮아요. 이백 년째 괜찮아요.",
-  // Panels 4 to 17, a comic each (comic/chapters/chapter-1-*.ts).
+  "story.ch1.opening.itsFine": "저건 Terradon이야. 멀쩡해. 이백 년째 멀쩡해.",
+
+  // Plan A, before stage 2.
   "story.ch1.planA.title": "플랜 A",
-  "story.ch1.planA.feelThat": "잘 놀았어요. 자, 이제 가만히. 느껴져요?",
+  "story.ch1.planA.thatsYours": "들린다! 이게 네 음이야. 마음에 들어.",
+  "story.ch1.planA.feelThat":
+    "멋진 대련이었어! 이제 가만히 있어 봐. 발밑에서 뭔가 느껴져?",
+  "story.ch1.planA.theHum":
+    "이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.",
+  "story.ch1.planA.ourNote":
+    "일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
+  "story.ch1.planA.theKeeper":
+    "Cragmuff가 “도”의 키퍼야. 아침마다 박치기로 산의 음을 맞추고 마을을 깨워.",
+  "story.ch1.planA.thisWeek":
+    "그런데 이번 주엔 박치기가 없었어. 다들 늦잠을 자고, 바위까지 떨어져.",
   "story.ch1.planA.wonky":
-    "땅의 울림이 음 이탈했어요. Cragmuff는 콜로세움에 틀어박혔고요.",
+    "울림은 어긋났는데, Cragmuff는 콜로세움에 틀어박혀서 안 나와.",
   "story.ch1.planA.bulldoze":
-    "길에 나오면 다 들이받아요. 그래서 A안. 제가 밀어붙여요.",
+    "가까이 가면 누구든 들이받아. 그래서 플랜 A. 내가 그대로 밀고 들어가.",
   "story.ch1.planA.everyPlan": "…네 작전은 늘 그거였지…",
+  "story.ch1.shh.softly":
+    "조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요.",
+  "story.ch1.shh.underground":
+    "그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지!",
+  "story.ch1.shh.isThatMe": "…잠깐, 저거 나야? 멋진데.",
+  "story.ch1.shh.echoes":
+    "아, 에코구나. 대련을 하면 가끔 남아. 울림이 어긋나면 뛰쳐나와.",
+  "story.ch1.shh.settle": "대련 한판 하면 얌전해져.",
+
+  // After stage 2.
+  "story.ch1.planB.title": "플랜 B",
+  "story.ch1.planB.fell":
+    "플랜 A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진.",
+  "story.ch1.planB.quietWay": "…그게 조용히 한 거예요?",
+  "story.ch1.planB.over": "플랜 B. 위로 넘어가자.",
+
+  // Before stage 3.
   "story.ch1.sprout.title": "새싹",
+  "story.ch1.sprout.hello":
+    "안녕! Pangrove예요. 구멍을 열두 개 팠는데, 구멍마다 에코가 들어갔어요.",
+  "story.ch1.sprout.helpMe": "내보내는 것 좀 도와줘요. 그럼 저도 따라갈게요!",
   "story.ch1.sprout.dontMind":
-    "새싹은 신경 쓰지 마요. 일주일 내내 저래요. 어딜 가리켜요.",
+    "아, 머리 위 새싹은 신경 쓰지 마요. 일주일째 한쪽만 가리켜요.",
   "story.ch1.sprout.probably": "별일 아닐 거예요.",
+
+  // After stage 3.
+  "story.ch1.planC.title": "Four Seconds",
+  "story.ch1.planC.see": "봐! 콜로세움이 바로 저기야! 플랜 B 성공!",
+  "story.ch1.planC.fourSeconds": "올라가는 데 오전 내내. 내려오는 데 4초.",
+  "story.ch1.planC.planC": "…좋아. 플랜 C.",
+
+  // Before stage 4.
   "story.ch1.acorn.title": "음 하나",
   "story.ch1.acorn.oneNote":
-    "Acorn은 온종일 음 하나만 흥얼거려요. 마을에선 무슨 음인지 아무도 몰라요.",
+    "꼬마 Acorn은 온종일 같은 음만 흥얼거려요. 무슨 음인지 아무도 몰라요.",
+  "story.ch1.acorn.dryWell":
+    "마른 우물에 대고 흥얼거려요. 우물이 대답한 적은 한 번도 없어요.",
+  "story.ch1.acorn.card":
+    "아이들이 Cragmuff에게 줄 카드를 만들었어요. 그 시끄러운 박치기가 그립네요.",
+  "story.ch1.acorn.deliver": "그런데 아무도 전해 줄 엄두를 못 내요.",
+  "story.ch1.acorn.takeIt": "제가 전할게요.",
+  "story.ch1.acorn.bite": "…깨물어요?",
+  "story.ch1.acorn.headbutts": "아뇨, 아뇨. 박치기만 해요.",
+  "story.ch1.rule.stop":
+    "멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요.",
+  "story.ch1.rule.show":
+    "둘이 손발을 맞춰 싸울 수 있는지 보여 줘요. 그럼 보내 줄게요.",
+  "story.ch1.rule.imHere": "이제 왔단다. 어제 출발했지. …내가 놓친 게 있느냐?",
+
+  // After stage 4.
   "story.ch1.coach.title": "에코 이야기",
-  "story.ch1.coach.notMonsters": "에코요? 괴물 아니에요.",
-  "story.ch1.coach.stillGoing": "누군가의 멋진 한판이 아직 안 끝난 거예요.",
-  "story.ch1.askWhy.title": "이유를 물어라",
+  "story.ch1.coach.notMonsters": "에코요? 괴물이 아니에요.",
+  "story.ch1.coach.spire":
+    "대련할 때마다 저 멀리 Spire 탑이 울려요. 가끔은 그 소리가 멈추지 않죠.",
+  "story.ch1.coach.stillGoing":
+    "그게 에코예요. 누군가의 멋진 대련이 아직도 울리고 있는 거죠.",
+
+  // The side stage's page before, and after.
+  "story.ch1.rump.title": "The Other Me",
+  "story.ch1.rump.champion":
+    "저쪽이 우리 캠프 챔피언이에요. 진 적이 없죠. Wombolder의 에코랍니다.",
+  "story.ch1.rump.charm": "저 녀석, 엉덩이는 나랑 똑같은데 매력은 하나도 없어.",
+  "story.ch1.rump.beatMe": "자, 나를 이겨 줘. …저쪽 나 말이야.",
+  "story.ch1.rumpWon.title": "New Champion",
+  "story.ch1.rump.newChampion":
+    "새 캠프 챔피언이 나왔네요! 전 챔피언은 어땠어요?",
+  "story.ch1.rump.nearlyWon": "나처럼 싸우더라. 그러니까 거의 이길 뻔했지.",
+
+  // Before stage 5.
+  "story.ch1.canyon.title": "플랜 C",
+  "story.ch1.canyon.planC":
+    "플랜 C. 협곡을 곧장 지나 콜로세움 문까지. 그다음 내가 밀고 들어가.",
+  "story.ch1.canyon.longerWalk": "…더 많이 걷는 플랜 A로구나…",
+  "story.ch1.canyon.youAndI":
+    "중간에 에코가 있어요. 우리 둘이 맡아요. 떨어지는 바위 조심하고요!",
+
+  // After stage 5.
+  "story.ch1.askWhy.title": "이유를 물어보렴",
+  "story.ch1.askWhy.threePlans":
+    "벌써 세 번째 작전이야! 대체 어떻게 해야 들어가지?",
   "story.ch1.askWhy.ask":
-    "꼬마야. 지나갈 방법만 묻는구나. 왜 안 움직이는지 물어보렴.",
-  "story.ch1.askWhy.stubborn": "…고집이 세서요?",
+    "꼬마야, 들어갈 방법만 묻는구나. Cragmuff가 왜 꼼짝 않는지 물어보렴.",
+  "story.ch1.askWhy.stubborn": "…고집이 세서?",
   "story.ch1.askWhy.holding": "무언가를 떠받치고 있어서란다.",
+  "story.ch1.askWhy.onceBefore":
+    "백 년 전에도 울림이 한 번 어긋났지. 그러다 저절로 나았단다.",
+  "story.ch1.askWhy.planted": "누가 뭔가를 심었던 것 같은데… Zzz…",
+  "story.ch1.askWhy.plantedWhat": "뭘 심었는데?!",
+
+  // Before stage 7.
+  "story.ch1.knock.title": "The Old Knock",
+  "story.ch1.knock.halt":
+    "멈추시오! 아무도 못 들어가오. 그런데 나온 이도 없소. 슬슬 걱정이오.",
+  "story.ch1.knock.oldKnock":
+    "문은 옛 방식으로만 열리오. 기둥이 울릴 때까지 원 안에 서 있으시오.",
+  "story.ch1.knock.turns": "저 두 에코도 들어가려 하오. 줄 설 줄도 모르오.",
+  "story.ch1.knockWon.title": "Still Warm",
+  "story.ch1.knock.breakfast":
+    "훌륭한 노크였소! …Cragmuff에게 전해 주시오. 아침밥은 따뜻하게 데워 뒀다고.",
+
+  // Before the Keeper.
   "story.ch1.goAway.title": "저리 가",
   "story.ch1.goAway.goAway": "흥. 저리 가.",
-  "story.ch1.goAway.no": "싫어요.",
+  "story.ch1.goAway.no": "싫어.",
   "story.ch1.hmph": "…흥.",
+
+  // After the Keeper.
   "story.ch1.goodWhile.title": "한참 동안",
-  "story.ch1.goodWhile.humsWrong": "땅의 울림이 이상해. 자꾸 흔들려.",
+  "story.ch1.goodWhile.humsWrong": "울림이 어긋났다. 산이 통째로 흔들린다.",
   "story.ch1.goodWhile.outOfTune":
-    "산이 음 이탈할 순 없지. 그래서 붙잡고 있었다.",
+    "산의 음은 어긋나면 안 된다. 그래서 산이 못 움직이게 떠받치고 있었다.",
+  "story.ch1.goodWhile.keptAway":
+    "내 곁에 있으면 바위에 맞는다. 그래서 다들 쫓아냈다.",
   "story.ch1.goodWhile.withYourFace":
-    "그러니까 산을 통째로 떠받친 거예요? 혼자서? 얼굴로?",
+    "그러니까 산을 통째로 떠받친 거야? 혼자서? 얼굴로?",
+  "story.ch1.goodWhile.whyNot": "왜 아무한테도 부탁 안 했어?",
+  "story.ch1.goodWhile.doesntAsk": "산은 부탁하지 않는다.",
+  "story.ch1.goodWhile.meNeither": "…응. 나도 그래.",
+  "story.ch1.goodWhile.thenDont":
+    "그럼 부탁하지 말게. 우린 그냥 앉아 있을 뿐이라네. 마침 흔들리는 자리에.",
   "story.ch1.goodWhile.while":
-    "한참 동안 아무도 말이 없었어요. 참 좋은 한참이었어요.",
-  "story.ch1.goodWhile.neverMe": "내가 아니야. 처음부터 내가 아니었어.",
-  "story.ch1.goodWhile.tellNoOne": "…흥. 내가 앉았다는 말은 하지 마.",
-  "story.ch1.goodWhile.everyone": "다 말할 건데요.",
-  "story.ch1.oneNight.title": "하룻밤만",
+    "한참 동안 아무도 말이 없었어요. 그런데 마음은 참 편했어요.",
+  "story.ch1.goodWhile.horns": "…뿔을 너무 작게 그렸군.",
+  "story.ch1.goodWhile.stillWrong":
+    "떠받치던 산을 놓고 너희와 같이 앉았다. 그런데도 울림은 아직 어긋나 있다.",
+  "story.ch1.goodWhile.neverMe":
+    "내 탓인 줄 알았다. 아니군. 처음부터 내 탓이 아니었어.",
+  "story.ch1.goodWhile.tellNoOne": "…흥. 내가 앉았다고 아무한테도 말하지 마라.",
+  "story.ch1.goodWhile.everyone": "온 마을에 다 말할 건데.",
+
+  // The last comic.
+  "story.ch1.oneNight.title": "하루만",
   "story.ch1.oneNight.do": "도~",
-  "story.ch1.oneNight.rangTrue": "골짜기의 음이 딱 맞았어요. 하룻밤만요.",
-  "story.ch1.oneNight.order": "왕실의 명: 싸움꾼 출입 금지.",
-  "story.ch1.oneNight.hundredYears": "이 우물은 백 년이나 말라 있었는데요.",
-  "story.ch1.oneNight.whosRoyal": "…“왕실”이 누군데요?",
-  "story.ch1.oneNight.hummedBack": "그날 밤, 땅이 흥얼흥얼 답했어요.",
+  "story.ch1.oneNight.onTime":
+    "온 마을이 제시간에 일어났어요! 드디어 아침밥을 아침에 먹었네요!",
+  "story.ch1.oneNight.rangTrue":
+    "온 골짜기의 음이 다시 딱 맞았어요. 하지만 잠잘 시간까지만요.",
+  "story.ch1.oneNight.gateOpen":
+    "대련하러 왔다며. 문은 열려 있다. …한 판만이다.",
+  "story.ch1.oneNight.everybody":
+    "한 판만이라더니, 온 마을이 하루 종일 대련했어요.",
+  "story.ch1.oneNight.order": "왕실의 명이다. 대련하러 오는 것을 금하노라.",
+  "story.ch1.oneNight.hundredYears":
+    "백 년이나 말라 있던 우물인데, 왜 바닷물이 차 있죠?",
+  "story.ch1.oneNight.whosRoyal": "…왕실이라니, 어느 왕실?",
+  "story.ch1.oneNight.hummedBack":
+    "그날 밤, 처음으로 땅이 흥얼거리며 대답했어요.",
   "story.ch1.oneNight.next": "2장 · 썰물 · 곧 공개",
+  "story.ch1.goodbye.notOnlyOurs":
+    "여긴 바위가 떨어지고, 우물엔 바닷물. 우리 음만 어긋난 게 아닌가 봐.",
+  "story.ch1.goodbye.staying":
+    "나는 남을게. 누군가는 Cragmuff랑 흔들리는 자리에 앉아야지.",
+  "story.ch1.goodbye.popUp": "그래도 불쑥 튀어나올게. 늘 그러잖아.",
+  "story.ch1.goodbye.followWater":
+    "물을 따라가거라. 나도 곧 뒤따르마. …기다리진 말고.",
+  "story.ch1.goodbye.askWhy": "누군가는 이유를 물어봐야죠.",
+  "story.ch1.goodbye.beachTrip": "그러니까… 공짜 바다 여행?",
 
   "story.keeper.holding": "{title} · 버티는 중",
-  "story.line.notLooking": "이제 너를 보고 있지 않아.",
-  "story.line.roomForOne": "Terradon: …한 명 더 들어올 자리 있다.",
+  "story.line.notLooking": "Cragmuff가 이제 이쪽을 노려보지 않아요.",
+  "story.line.roomForOne": "Terradon: …한 명 더 들어올 자리가 있단다.",
   "story.line.comingOrWhat": "Wombolder: 올 거야, 말 거야?",
-  "story.line.meteorShare": "Terradon: 음. 무겁군. 나눠 들까?",
-  "story.line.meteorSquish": "Wombolder: 원이다! 다들 꽉 붙어!",
-  "story.line.scootOver": "Wombolder: 좀 비켜 봐.",
-  "story.line.sitsDown": "Cragmuff가 털썩 앉는다.",
-  "story.line.terradonBlocks": "Terradon: 음. 맡겨라.",
-  "story.line.wombolderRams": "Wombolder: 기둥! 내 거!",
-  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
+  "story.line.meteorShare": "Terradon: 흠. 무겁구나. 같이 받쳐 주겠느냐?",
+  "story.line.meteorSquish": "Wombolder: 다들 원 안으로! 꼭 붙어!",
+  "story.line.scootOver": "Wombolder: 옆으로 좀 가 봐.",
+  "story.line.sitsDown": "Cragmuff가 자리에 앉아요.",
+  "story.line.terradonBlocks": "Terradon: 흠. 맡겨 두렴.",
+  "story.line.wombolderRams": "Wombolder: 저 기둥은 내가 맡을게!",
   "story.rule.noUltimate.c1": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
 };
 export default lines;

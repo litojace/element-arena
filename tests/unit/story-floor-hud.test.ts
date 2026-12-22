@@ -102,7 +102,7 @@ describe("a story stage's briefing in a Spire room", () => {
     const { briefing } = room(stage("c1-t3"));
     const { kicker, title, body } = card(briefing);
     expect([kicker, title]).toEqual([
-      "Story · Chapter 1 · Stage 3",
+      "Story · Chapter 1 · Stage 3 · Echoes in the Columns",
       "Beat every Echo!",
     ]);
     expect(body).toContain("3 waves of Echoes");

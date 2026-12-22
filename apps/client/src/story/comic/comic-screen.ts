@@ -14,7 +14,9 @@
  * plays what was made. Behind the story flag (story-flag.ts): no player can
  * open it yet.
  */
-import { keepBubblesFitted } from "./comic-bubbles";
+import { ComicBubbles } from "./comic-bubbles";
+import { keepFitted } from "./comic-fit";
+import { fitLettering } from "./comic-lettering";
 import { t } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
@@ -177,6 +179,7 @@ export async function openComic(
   };
   const draw = () => {
     const page = comic.pages[state.page];
+    bubbles.ready(state.page);
     pages.forEach((node, i) => {
       node.classList.toggle("is-current", i === state.page);
       if (i === state.page)
@@ -211,6 +214,7 @@ export async function openComic(
     cues.close();
     music.close();
     stopFitting();
+    bubbles.close();
     // The game goes on at once; the comic fades off what is under it.
     finish({ picked: state.picked, skipped });
     const gone = () => {
@@ -285,8 +289,13 @@ export async function openComic(
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
-  const stopFitting = keepBubblesFitted(layer);
+  // (The backdrops first: the bubbles keep off whoever stands in one.)
   stage.paintBackdrops(layer);
+  const bubbles = new ComicBubbles(comic, pages);
+  const stopFitting = keepFitted(layer, (why) => {
+    fitLettering(layer);
+    bubbles.refit(why);
+  });
   draw();
   next.focus({ preventScroll: true });
   return ended;

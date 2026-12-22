@@ -21,6 +21,7 @@ import {
   type Fighter,
   type Input,
 } from "../../../../../packages/shared/src/index.js";
+import { STORY_KEEPER } from "../../../../../packages/shared/src/story/allies.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
 import type { GloomshadeArena } from "../../raid-gloomshade.js";
 import type { RaidStoryContext, RaidStoryHint } from "../../raid-story.js";
@@ -164,5 +165,19 @@ function withThePlayer(
     : { ...wait, dx: 0, dy: 0 };
 }
 
+/**
+ * Its Encore against its solo raid (docs/story-chapter-3.md, "Balance"). At
+ * the everyday ×1 the human-like bot won 97%; more health alone made the
+ * fight long before it made it hard (×2.4: 71%, 330 s), so it hits harder
+ * too: 71%, 250 s. No hit takes a full-health fighter down: the hardest, a
+ * lunge at full rage, is 87% of the lightest champion's health.
+ */
+const ENCORE = { health: 1.8, damage: 1.6 };
+
 /** Chapter 3's Keeper stage (keepers.ts). */
-export const INKPURR: StoryKeeper = { phase: lightsOn, hint: inkpurrAllies };
+export const INKPURR: StoryKeeper = {
+  phase: lightsOn,
+  hint: inkpurrAllies,
+  health: { trail: STORY_KEEPER.health, encore: ENCORE.health },
+  encoreDamage: ENCORE.damage,
+};

@@ -236,14 +236,23 @@ const setDown: Lamp = {
   shine: () => {},
 };
 
-type Group = "row" | "set";
+/** Wick's window, the first lit again: at the third house's right. */
+const WICKS = { house: 2, right: HOUSES[2].x1 };
+
+type Group = "row" | "set" | "window";
 
 function daylight(c: Ctx, lamps: Lamps<Group>) {
   const burn = (...l: Lamp[]) => lamps.add("row", ...l);
   behind(c);
   street(c);
   houseShade(c, HOUSES);
-  for (const h of HOUSES) house(c, h, burn);
+  HOUSES.forEach((h, i) =>
+    house(c, h, (lamp) => {
+      burn(lamp);
+      if (i === WICKS.house && lamp.x > WICKS.right - 130)
+        lamps.add("window", lamp);
+    }),
+  );
   lamps.add("set", setDown);
   petals(c, 700, KERB + 60, 150, 26, 40, 5);
   petals(c, 2280, KERB + 70, 170, 28, 46, 6);
@@ -316,7 +325,7 @@ export function rowFar(c: Ctx) {
 export const rowUnlit = (c: Ctx) => paintMoonlit(c, SCENE);
 export const rowStrays = (c: Ctx) => paintMoonlit(c, STRAYS);
 /** The street with what was moved in it: a light on it falls on that too. */
-const STRAYED: NightScene<"row" | "set"> = {
+const STRAYED: NightScene<Group> = {
   ...SCENE,
   daylight(c, lamps) {
     SCENE.daylight(c, lamps);
@@ -326,4 +335,6 @@ const STRAYED: NightScene<"row" | "set"> = {
 export const rowSetDown = (c: Ctx) => void paintLamplight(c, STRAYED, "set");
 export const setDownLantern = (c: Ctx) =>
   duskveilLantern(c, SET_DOWN, { ...OWN_FLAME, throws: GARDEN.amber, air: 1 });
+/** Only Wick's window burning, in the whole dark street. */
+export const rowWindow = (c: Ctx) => void paintLamplight(c, SCENE, "window");
 export const rowLit = (c: Ctx) => void paintLamplight(c, SCENE, "row");

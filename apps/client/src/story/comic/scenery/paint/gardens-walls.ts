@@ -3,7 +3,7 @@
  * chapter-3.md on claude/story-design), by moonlight, their middle clear:
  *
  * - `gardens-doorway` (panel 5a): a door in Teahouse Row left open on a dark
- *   room, where Wick stands;
+ *   room, where Wick stands; `-lit`: its lantern burning again;
  * - `gardens-workshop` (panel 6a): the Lantern Workshop's long white wall,
  *   lanterns nobody has finished along its eaves, for a shadow to be on.
  */
@@ -27,7 +27,12 @@ import { paperLantern } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
 import { petals, tuft } from "./gardens-plants";
 import { cloths, darkRoom } from "./gardens-street";
-import { paintMoonlit, type NightScene } from "./night";
+import {
+  paintLamplight,
+  paintMoonlit,
+  type Lamp,
+  type NightScene,
+} from "./night";
 
 const { w: W, h: H } = FRAME;
 
@@ -215,8 +220,27 @@ const scene = (daylight: (c: Ctx) => void, bright: number): NightScene => ({
   daylight,
   moon: () => bright,
 });
-const DOORWAY = scene(doorway, 0.94);
+/** Wick's lantern, on its back in the doorway, burning again. */
+const WICKS: Lamp = {
+  x: W / 2,
+  y: 560,
+  reach: 760,
+  pool: { x: W / 2, y: 780, rx: 640, ry: 130 },
+  power: 1.2,
+  halo: 0,
+  shine: () => {},
+};
+const DOORWAY: NightScene<"wick"> = {
+  w: W,
+  h: H,
+  moon: () => 0.94,
+  daylight(c, lamps) {
+    doorway(c);
+    lamps.add("wick", WICKS);
+  },
+};
 const WORKSHOP = scene(workshop, 1.12);
 
+export const doorwayLit = (c: Ctx) => void paintLamplight(c, DOORWAY, "wick");
 export const doorwayUnlit = (c: Ctx) => paintMoonlit(c, DOORWAY);
 export const workshopWall = (c: Ctx) => paintMoonlit(c, WORKSHOP);

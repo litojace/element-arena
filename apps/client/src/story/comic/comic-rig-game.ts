@@ -420,6 +420,7 @@ export class ComicRigGame {
           mood: f.mood,
           crest: f.crest,
           arms: f.arms,
+          bears: f.bears,
           asleep: f.asleep,
         },
         x,
