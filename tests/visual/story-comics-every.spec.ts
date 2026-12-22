@@ -43,9 +43,19 @@ const answers = (comic: Comic): (string | undefined)[] => {
   const each = ids.filter((id) => leads(id) || id === same);
   return each.length ? each : [undefined];
 };
-/** The pages a reader who picked `reply` sees. */
-const pagesAfter = (comic: Comic, reply?: string) =>
-  comic.pages.filter((p) => !p.after || p.after === reply).map((p) => p.id);
+/**
+ * The pages a reader sees who answers each page that asks as checkEveryPage
+ * does: `reply` where it is one of the page's own, else its first.
+ */
+const pagesAfter = (comic: Comic, reply?: string) => {
+  const picked = comic.pages.map(
+    ({ replies = [] }) =>
+      (replies.find((r) => r.id === reply) ?? replies[0])?.id,
+  );
+  return comic.pages
+    .filter((p) => !p.after || picked.includes(p.after))
+    .map((p) => p.id);
+};
 
 /** What one test reads at most: about a minute and a half on the cloud container. */
 const PAGES_A_TEST = 40;
