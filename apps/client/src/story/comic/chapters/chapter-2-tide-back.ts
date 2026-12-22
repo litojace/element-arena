@@ -40,6 +40,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "normal",
+            has: ORDER_ON_CHEST,
             spot: { x: 22, bottom: 24, height: 27 },
           },
           {
@@ -118,6 +119,7 @@ export const TIDE_BACK: ComicPage[] = [
             ],
             turns: [{ at: 2300, facing: "right" }],
             holds: [{ at: 3500, pose: "sit" }],
+            has: ORDER_ON_CHEST,
             spot: SIT.tidefin,
           },
           {

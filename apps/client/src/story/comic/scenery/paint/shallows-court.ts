@@ -71,7 +71,7 @@ const COLUMNS: { left: readonly Column[]; right: readonly Column[] } = {
 };
 
 /** The idol's base, five steps up out of the water. */
-const PLINTH: Stair = {
+export const PLINTH: Stair = {
   x: 44,
   z: depthOf(HY + 172),
   half: 144,
@@ -85,7 +85,7 @@ const PLINTH: Stair = {
   edge: [SHALLOWS.duskSun, 0.8],
 };
 /** The landing the cast stands on: the first stone, wet. */
-const LANDING = {
+export const LANDING = {
   x0: -700,
   x1: 700,
   near: depthOf(H - 66),
@@ -102,7 +102,7 @@ const LANDING = {
  * `top` is the light at its top: the sky's glow, or the shade of its foot
  * for what turns a broad face to us, away from the sun.
  */
-function againstSun(
+export function againstSun(
   c: Ctx,
   foot: (x: number) => number,
   rim: number,
@@ -274,14 +274,14 @@ function ramp(c: Ctx) {
   relight(c, 0, RAMP_SIZE.h, [255, 238, 224], [204, 190, 224]);
 }
 
-const AFLOAT_SIZE = { w: 460, h: 120 } as const;
+export const AFLOAT_SIZE = { w: 460, h: 120 } as const;
 /** The evening's own water, close to the eye (shallows-return). */
 const NEAR_WATER: RGB = [110, 146, 173];
 /**
  * The water in front of someone afloat: over their belly from its waterline
  * down, foam where they push it aside, gone into the sea around it.
  */
-function afloat(c: Ctx) {
+export function afloat(c: Ctx) {
   const { w, h } = AFLOAT_SIZE;
   texture(c, 0, 0, w, h, 1, (x, y) => {
     const u = (x - w / 2) / (w / 2);

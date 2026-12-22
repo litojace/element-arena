@@ -22,6 +22,7 @@ import { CHAPTER_2_ICE } from "./chapters/chapter-2-ice";
 import { CHAPTER_2_CAME, CHAPTER_2_REEDS } from "./chapters/chapter-2-reeds";
 import { CHAPTER_2_STUCK } from "./chapters/chapter-2-stuck";
 import { CHAPTER_2_MARSH } from "./chapters/chapter-2-marsh";
+import { CHAPTER_2_PRACTICE } from "./chapters/chapter-2-practice";
 import { CHAPTER_2_IDOL } from "./chapters/chapter-2-idol";
 import { CHAPTER_2_ENDING } from "./chapters/chapter-2-ending";
 
@@ -47,6 +48,7 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_2_CAME,
   CHAPTER_2_STUCK,
   CHAPTER_2_MARSH,
+  CHAPTER_2_PRACTICE,
   CHAPTER_2_IDOL,
   CHAPTER_2_ENDING,
 ];

@@ -121,16 +121,21 @@ function driftdockAtDusk(c: Ctx) {
   }
 }
 
-const BOAT_SIZE = { w: 460, h: 230 } as const;
-/** The captain's boat, near enough to step into: it goes over the captain. */
-function captainsBoat(c: Ctx) {
+export const BOAT_SIZE = { w: 460, h: 230 } as const;
+/** The captain's boat, near enough to step into: it goes over whoever is in
+ *  it, in the light of `top` down to `foot`. */
+export function captainsBoat(
+  c: Ctx,
+  top = SHALLOWS.lateLight,
+  foot = SHALLOWS.lateShade,
+) {
   boatOnWater(
     c,
     BOAT_SIZE.w / 2,
     132,
     400,
     { band: SHALLOWS.paintBlue, seed: 211, bow: 1, nearSide: true },
-    (b) => relight(b, 0, BOAT_SIZE.h, SHALLOWS.lateLight, SHALLOWS.lateShade),
+    (b) => relight(b, 0, BOAT_SIZE.h, top, foot),
   );
 }
 
@@ -239,7 +244,11 @@ export const SHALLOWS_EVENING_SET = {
       scale: DEN_SCALE,
       paint: driftdockAtDusk,
     },
-    "shallows-boat": { ...BOAT_SIZE, scale: DEN_SCALE, paint: captainsBoat },
+    "shallows-boat": {
+      ...BOAT_SIZE,
+      scale: DEN_SCALE,
+      paint: (c) => captainsBoat(c),
+    },
     "shallows-bell-arm": { ...ARM_SIZE, scale: DEN_SCALE, paint: bellArm },
     "shallows-bell": {
       ...ARM_SIZE,
