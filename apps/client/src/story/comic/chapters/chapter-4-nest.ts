@@ -252,7 +252,7 @@ export const CHAPTER_4_NEST: Comic = {
           bubbles: [
             {
               who: "mystowl",
-              line: "story.ch4.nest.onlyOneAwake",
+              line: "story.ch4.nest.spoilTheEnding",
               left: 3,
               right: 53,
               top: 8,

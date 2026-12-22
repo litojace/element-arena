@@ -1,8 +1,10 @@
 /** Japanese: every line of c4-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC4 } from "./c4-en";
+import { STORY_C4_UNTOLD } from "./c4-untold";
 
 const lines: Lines<typeof storyC4> = {
+  ...STORY_C4_UNTOLD,
   "story.ch4.kicker": "第4章",
   "story.ch4.title": "夢食いは、なんの夢を見る？",
   "story.ch4.previously":
@@ -57,7 +59,6 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.bringMochi": "おもち、持ってくね！",
   "story.ch4.nest.illLead": "先頭はまかせて。",
   "story.ch4.nest.whyMe": "なんで自分が？",
-  "story.ch4.nest.onlyOneAwake": "起きてたのはきみだけだから。今回もね。",
   "story.ch4.morning.title": "おなかすいた子はいる？",
   "story.ch4.morning.anyoneHungry":
     "…んむ。おはよう。ほかにも、おなかすいた子はいる？",

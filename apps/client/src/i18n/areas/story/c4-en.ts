@@ -21,12 +21,21 @@ export const storyC4 = {
     "You fell asleep in the gardens. You woke up somewhere much higher.",
   "story.ch4.opening.onTop": "I land right on top. Every time.",
   "story.ch4.opening.awake": "Hi! You're awake! Nobody's been awake in days.",
+  "story.ch4.opening.skye":
+    "That's Skye. It flies in its sleep. It scooped you up on the way past.",
+  "story.ch4.opening.logbook": "Everybody slept… I flew… Landed fine…",
+  "story.ch4.opening.meditating":
+    "I'm Auralynx. I'm not asleep. I'm meditating. It's louder than you'd think.",
   "story.ch4.opening.yawned":
     "Snoozaku yawned. It's been eating everyone's bad dreams.",
   "story.ch4.opening.tooFull":
     "Since the Hum slipped, there are lots. It's too full to wake.",
+  "story.ch4.opening.goUp":
+    "It's our Keeper. If it can't wake, nobody can. So go up, and wake it.",
   "story.ch4.opening.lastWord":
     "The Hum sounds like a sentence missing its last word.",
+  "story.ch4.opening.explain":
+    "I know the way up! Why am I always hopping? Long story.",
   "story.ch4.opening.anyway": "Anyway! Blink and you'll miss me. Literally.",
   "story.ch4.opening.catchMe": "Catch me and I'll explain!",
   // After T1 (panel 5): Zest's dream.
@@ -35,71 +44,130 @@ export const storyC4 = {
     "Okay, you caught me. I'll explain later. Promise.",
   "story.ch4.roof.except": "I foresaw all of this. Except—",
   "story.ch4.roof.myNap": "—my nap. Zzz.",
+  "story.ch4.roof.strongest": "…strongest… in the whole sky…",
   "story.ch4.roof.itLeaked":
     "…That's Zest's dream. It leaked. Everyone's ultimate is ready in there.",
+  "story.ch4.roof.onTheBridge":
+    "And it's sitting on our bridge. So we go through.",
   // After T2 (panel 6): the Sheep Field.
   "story.ch4.field.title": "Lost Count",
+  "story.ch4.field.popped":
+    "Pop! Zest won. In the dream, I mean. Look at that smile.",
   "story.ch4.field.counting": "Three hundred and twelve, three hundred and—",
   "story.ch4.field.lostCount": "—oh no, I've lost count again.",
+  "story.ch4.field.taller": "…look… I'm taller than the tower…",
+  "story.ch4.field.beBig":
+    "It's a kid's dream. Everyone's huge in there. In we go!",
+  "story.ch4.field.smallAgain":
+    "Phew. Small again. I couldn't hop. I just… thudded.",
   // S1's own stop (panel 6a): the lost dreams.
   "story.ch4.edge.title": "Don't Look Down",
   "story.ch4.edge.goodDreams": "The good dreams are—",
   "story.ch4.edge.gettingAway": "—getting away. So sorry. I'm usually up.",
+  "story.ch4.edge.echoesToo":
+    "And the Echoes are chasing them. Could you bring them back?",
   "story.ch4.edge.dontLook": "Don't look down. I always look down.",
+  "story.ch4.edge.allFive":
+    "All five! This one's mine. It's about a bigger net.",
+  "story.ch4.dome.foresee": "I foresee a star. On you. In three.",
+  "story.ch4.dome.isThatWhat": "Is that what Mystowl's like when it's awake?",
+  "story.ch4.dome.theStars":
+    "It's an Echo, and it learned Snoozaku's falling stars. Keep moving!",
   // After T5 (panel 7): the Observatory.
   "story.ch4.dome.title": "Nice View",
   "story.ch4.dome.niceView": "…Huh. Nice view.",
+  "story.ch4.dome.otherMallet": "I left my other mallet there.",
   "story.ch4.dome.anyway": "Anyway!",
   "story.ch4.dome.thatWasMe":
-    "That was me. Seeing everything. Even I find me annoying.",
+    "That was me, seeing everything. Even I find me annoying.",
   "story.ch4.dome.proveMeWrong":
     "I know what you'll do next, too. Prove me wrong. Please.",
   // After T6 (panel 8): the bridge, the mortar.
   "story.ch4.bridge.title": "Didn't See That Coming",
   "story.ch4.bridge.didntSee": "I didn't see that coming. Annoying. Wonderful.",
+  "story.ch4.bridge.whosTheGardener": "Who's the gardener?",
+  "story.ch4.bridge.whatDidYouSee": "What did you see in the tea?",
+  "story.ch4.bridge.zzz": "…Zzz.",
+  "story.ch4.bridge.notAsleep": "You're not asleep.",
+  "story.ch4.bridge.doItWrong":
+    "…If I tell you, you'll do it wrong. I've seen it.",
   "story.ch4.bridge.goAndAsk":
-    "I also can't see why that one keeps hopping away. Go and ask.",
+    "I can't see why Astrabun keeps hopping away. Go and ask it.",
+  "story.ch4.bridge.home": "I said I'd explain. So. That's home. Up there.",
+  "story.ch4.bridge.sitStill":
+    "If I sit still, I miss it. So I don't sit still.",
+  "story.ch4.bridge.toMakeMochi":
+    "But somebody has to sit still to make mochi.",
   "story.ch4.bridge.anythingNice":
-    "Nobody's ever brought Snoozaku anything nice.",
+    "And nobody's ever brought Snoozaku anything nice.",
   "story.ch4.bridge.guardMortar":
-    "So I'm making mochi. All night. Guard my mortar?",
+    "So I'm making mochi. All night. Will you guard my mortar?",
+  "story.ch4.bridge.done": "Done! I sat still ALL NIGHT. Don't tell anyone.",
   // Before T8 (panels 9 to 10a): the Nest, the Dreamer, your reply.
   "story.ch4.nest.title": "One More Bad Dream",
   "story.ch4.nest.oneMore": "mm… one more… bad dream…",
   "story.ch4.nest.theyCanRest": "…for the road… so they can… rest…",
+  "story.ch4.nest.getOut": "…can't wake… or they'll all… get out…",
   "story.ch4.nest.walksThrough":
     "It wakes when someone walks through its dream.",
-  "story.ch4.nest.theDreamer": "I can't see in. You're the Dreamer.",
+  "story.ch4.nest.theDreamer":
+    "I can't see into that one. So you lead. You're the Dreamer.",
   "story.ch4.nest.bringMochi": "I'll bring the mochi!",
   "story.ch4.nest.illLead": "I'll lead.",
   "story.ch4.nest.whyMe": "Why me?",
-  "story.ch4.nest.onlyOneAwake": "You were the only one awake. Again.",
+  "story.ch4.nest.spoilTheEnding":
+    "I'd spoil the ending. And Astrabun can't walk in a straight line.",
+  "story.ch4.nest.keepGoing":
+    "You just keep going. It's annoying. It's perfect.",
   // After T8 (panels 11 to 14): the morning, the quiet panel, the clue, the note.
   "story.ch4.morning.title": "Anyone Else Hungry?",
   "story.ch4.morning.anyoneHungry": "…mm. Good morning. Is anyone else hungry?",
+  "story.ch4.morning.gotOut":
+    "The bad dreams got out. And they were small. I'd made them big.",
   "story.ch4.morning.tryThis": "Try this. It's mochi.",
   "story.ch4.morning.justNice": "It doesn't mean anything. It's just nice.",
   "story.ch4.morning.firstInWeeks":
-    "It was the first thing in weeks that it ate and wasn't a nightmare.",
+    "It was the first thing it had eaten in weeks that wasn't a nightmare.",
   "story.ch4.morning.nobodys":
-    "There's one I can't shake. A dream that's nobody's.",
+    "There's one dream I can't shake. It isn't anybody's.",
   "story.ch4.morning.loudWrong": "Loud. Wrong.",
   "story.ch4.morning.itHid": "It hid when I chewed.",
   "story.ch4.morning.smelledMochi":
-    "Smelled mochi from the Vale. Dug up. Well, flew.",
+    "I smelled mochi all the way from the Vale. So I dug up. Well, flew.",
+  "story.ch4.morning.inShifts":
+    "Don't worry about the wobbly bit. The village sits on it in shifts.",
   "story.ch4.morning.gotHungry": "I waited for the airship. Then I got hungry.",
   "story.ch4.morning.note": "FA~",
   "story.ch4.morning.restingEyes":
     "Everyone woke up at once. Everyone said they'd only been resting their eyes.",
+  "story.ch4.morning.finishedBoo":
+    "In the gardens, Duskveil finished its “Boo”. Nobody was there.",
   // The cliffhanger (panels 15 and 16): the wrong note, home.
   "story.ch4.evening.title": "The Wrong Note",
+  "story.ch4.evening.notMountain": "Old Cragmuff said it wasn't the mountain.",
+  "story.ch4.evening.notSea": "Tidelotl said it wasn't the sea.",
+  "story.ch4.evening.hidesBetter":
+    "Inkpurr said it hides better than a hundred cats.",
+  "story.ch4.evening.inMyMouth":
+    "And I had it in my mouth. Loud. Wrong. Then it hid.",
+  "story.ch4.evening.gettingWorse": "And if it keeps getting worse?",
+  "story.ch4.evening.hearNothing":
+    "Then one day you tussle somebody, and hear nothing.",
+  "story.ch4.evening.nothingAtAll": "…Nothing? At all?",
+  "story.ch4.evening.notAKeeper":
+    "So it isn't any of the Keepers. It's something else.",
   "story.ch4.evening.weFindIt":
-    "Then something's making the Hum wrong. We find it.",
+    "Something's going around making the Hum wrong. So we find it.",
   "story.ch4.evening.weStopIt": "And we stop it.",
-  "story.ch4.evening.outThere": "Something out there's a wrong note.",
+  "story.ch4.evening.outThere":
+    "Every song has notes. Something out there is a wrong one.",
   "story.ch4.evening.theWrongNote": "…The wrong note.",
+  "story.ch4.evening.youIn": "Mystowl? Are you in?",
+  "story.ch4.evening.somebodyShould": "…I'll come. Somebody should.",
   "story.ch4.evening.whereStart": "So where do we start?",
   "story.ch4.evening.nobodysSlept": "Start where nobody's slept in weeks.",
+  "story.ch4.evening.midnightSun":
+    "…It's midnight. Why is it sunny over there?",
   "story.ch4.evening.missedABeat":
     "At home, where nothing had ever gone wrong, the fountain missed a beat.",
   "story.ch4.evening.next": "Chapter 5 · Main Character · Coming soon",

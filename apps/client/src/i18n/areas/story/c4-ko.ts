@@ -1,8 +1,10 @@
 /** Korean: every line of c4-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC4 } from "./c4-en";
+import { STORY_C4_UNTOLD } from "./c4-untold";
 
 const lines: Lines<typeof storyC4> = {
+  ...STORY_C4_UNTOLD,
   "story.ch4.kicker": "4장",
   "story.ch4.title": "꿈 먹는 맥은 무슨 꿈을 꿀까요",
   "story.ch4.previously":
@@ -56,7 +58,6 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.bringMochi": "떡은 제가 들고 갈게요!",
   "story.ch4.nest.illLead": "제가 앞장설게요.",
   "story.ch4.nest.whyMe": "왜 저예요?",
-  "story.ch4.nest.onlyOneAwake": "혼자만 깨어 있었잖아요. 이번에도요.",
   "story.ch4.morning.title": "배고픈 분 또 있어요?",
   "story.ch4.morning.anyoneHungry":
     "…음. 좋은 아침이에요. 배고픈 분 또 있어요?",

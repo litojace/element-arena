@@ -1,8 +1,10 @@
 /** Simplified Chinese: every line of c4-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC4 } from "./c4-en";
+import { STORY_C4_UNTOLD } from "./c4-untold";
 
 const lines: Lines<typeof storyC4> = {
+  ...STORY_C4_UNTOLD,
   "story.ch4.kicker": "第4章",
   "story.ch4.title": "食梦兽会做什么梦",
   "story.ch4.previously": "上回：灯笼又亮了。然后大家全睡着了。",
@@ -47,7 +49,6 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.bringMochi": "我带麻糬！",
   "story.ch4.nest.illLead": "我来带路。",
   "story.ch4.nest.whyMe": "为什么是我？",
-  "story.ch4.nest.onlyOneAwake": "因为只有你醒着。又是你。",
   "story.ch4.morning.title": "还有谁饿了吗？",
   "story.ch4.morning.anyoneHungry": "……唔。早上好。还有谁饿了吗？",
   "story.ch4.morning.tryThis": "尝尝这个，是麻糬。",

@@ -1,8 +1,10 @@
 /** Spanish: every line of c4-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC4 } from "./c4-en";
+import { STORY_C4_UNTOLD } from "./c4-untold";
 
 const lines: Lines<typeof storyC4> = {
+  ...STORY_C4_UNTOLD,
   "story.ch4.kicker": "Capítulo 4",
   "story.ch4.title": "Con qué sueña el comesueños",
   "story.ch4.previously":
@@ -59,7 +61,6 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.bringMochi": "¡Yo llevo el mochi!",
   "story.ch4.nest.illLead": "Yo guío.",
   "story.ch4.nest.whyMe": "¿Por qué yo?",
-  "story.ch4.nest.onlyOneAwake": "Solo tú seguías sin dormir. Otra vez.",
   "story.ch4.morning.title": "¿Alguien más tiene hambre?",
   "story.ch4.morning.anyoneHungry":
     "…mm. Buenos días. ¿Alguien más tiene hambre?",

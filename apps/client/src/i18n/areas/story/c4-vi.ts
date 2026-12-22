@@ -1,8 +1,10 @@
 /** Vietnamese: every line of c4-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC4 } from "./c4-en";
+import { STORY_C4_UNTOLD } from "./c4-untold";
 
 const lines: Lines<typeof storyC4> = {
+  ...STORY_C4_UNTOLD,
   "story.ch4.kicker": "Chương 4",
   "story.ch4.title": "Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì?",
   "story.ch4.previously":
@@ -56,7 +58,6 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.bringMochi": "Mình mang mochi theo!",
   "story.ch4.nest.illLead": "Để mình dẫn.",
   "story.ch4.nest.whyMe": "Sao lại là mình?",
-  "story.ch4.nest.onlyOneAwake": "Tại bạn là người duy nhất còn thức. Lần nữa.",
   "story.ch4.morning.title": "Có Ai Đói Hông?",
   "story.ch4.morning.anyoneHungry": "…ưm. Chào buổi sáng. Có ai đói hông?",
   "story.ch4.morning.tryThis": "Ăn thử đi. Mochi đó.",
