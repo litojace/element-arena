@@ -1,0 +1,152 @@
+/* The Keepers' notes (docs/keeper-notes.md): the eight keys by the Plaza's
+   fountain (plaza/notes/notes-bar.ts), and a note as a story prize. Each key
+   is its Keeper's own color (--note, from KEEPER_NOTES), the words in ink. */
+
+/* Along the bottom, its right end clear of Dash and Jump: a little
+   xylophone, each bar a step shorter up the scale. */
+:root[data-ui="poster"] .plaza-layer .pz-notes {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: var(--hud-y-b);
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  transform: translateX(-50%);
+  animation: pz-notes-in 0.18s ease-out;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-notes {
+  left: auto;
+  /* Jump, Dash (64px) and the gaps between and beside them. */
+  right: calc(var(--hud-x-r) + var(--pz-jump) + 64px + 2 * var(--hud-gap));
+  transform: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-notes[hidden] {
+  display: none;
+}
+@keyframes pz-notes-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The keys are up: the button that opened them would stand on them. */
+:root[data-ui="poster"] .plaza-layer .is-playing-notes .pz-interact {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  box-sizing: border-box;
+  width: 44px;
+  height: 66px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  background: var(--note);
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(2) {
+  height: 64px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(3) {
+  height: 62px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(4) {
+  height: 60px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(5) {
+  height: 58px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(6) {
+  height: 56px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(7) {
+  height: 54px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(8) {
+  height: 52px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note b {
+  position: relative;
+  font: 400 calc(17px * var(--text-scale, 1)) / 1.3 var(--font-display);
+}
+/* The high DO: a dot over it, as sheet music writes an octave up. */
+:root[data-ui="poster"] .plaza-layer .pz-note b.is-high::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+/* Not won yet: ink, its color only on the edge along the bottom. */
+:root[data-ui="poster"] .plaza-layer .pz-note.is-locked {
+  background: var(--ink-2);
+  border-bottom: 5px solid var(--note);
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer .pz-note.is-locked b {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer .pz-note.is-locked svg {
+  width: 14px;
+  height: 14px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note.is-locked b.is-high::before {
+  display: none;
+}
+/* Ringing at the fountain now: a cream edge, as what is chosen. */
+:root[data-ui="poster"] .plaza-layer .pz-note::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 3px solid var(--paper);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note.is-ringing::after {
+  opacity: 1;
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-notes .pz-notes-close {
+  width: 44px;
+  height: 44px;
+  margin-left: 3px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The note a chapter's last stage gives: its mark, then what it is for. */
+:root[data-ui="poster"] .note-prize {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.25 var(--font-body);
+  text-align: left;
+}
+:root[data-ui="poster"] .note-prize i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--note);
+}
+:root[data-ui="poster"] .note-prize svg {
+  width: 24px;
+  height: 24px;
+}

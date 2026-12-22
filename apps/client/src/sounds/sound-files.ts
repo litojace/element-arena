@@ -6,12 +6,21 @@ import popUrl from "./story-pop.m4a";
 import snoreUrl from "./story-snore.m4a";
 import sourUrl from "./story-sour.m4a";
 import turnUrl from "./story-turn.m4a";
+import noteDoUrl from "./story-note-do.m4a";
+import noteReUrl from "./story-note-re.m4a";
+import noteMiUrl from "./story-note-mi.m4a";
+import noteFaUrl from "./story-note-fa.m4a";
+import noteSolUrl from "./story-note-sol.m4a";
+import noteLaUrl from "./story-note-la.m4a";
+import noteTiUrl from "./story-note-ti.m4a";
+import noteHighDoUrl from "./story-note-high-do.m4a";
 import star1Url from "./star-1.m4a";
 import star2Url from "./star-2.m4a";
 import star3Url from "./star-3.m4a";
 import starFlyUrl from "./star-fly.m4a";
 import starsAllUrl from "./stars-all.m4a";
 import { decode, readSong } from "../music-files";
+import type { KeeperNoteId } from "../../../../packages/shared/src/keeper-notes";
 import type { CueId } from "../sfx-recipes";
 
 /**
@@ -32,6 +41,8 @@ export type SoundId =
   | "story-patter"
   | "story-turn"
   | "story-pop"
+  // The Keepers' notes at the Plaza's fountain (plaza/notes/).
+  | `story-note-${KeeperNoteId}`
   | "star-1"
   | "star-2"
   | "star-3"
@@ -57,6 +68,14 @@ export const SOUND_FILES: Record<SoundId, SoundFile> = {
   "story-patter": { url: patterUrl, gain: 0.082 },
   "story-turn": { url: turnUrl, gain: 0.299 },
   "story-pop": { url: popUrl, gain: 0.401 },
+  "story-note-do": { url: noteDoUrl, gain: 0.279 },
+  "story-note-re": { url: noteReUrl, gain: 0.272 },
+  "story-note-mi": { url: noteMiUrl, gain: 0.279 },
+  "story-note-fa": { url: noteFaUrl, gain: 0.275 },
+  "story-note-sol": { url: noteSolUrl, gain: 0.285 },
+  "story-note-la": { url: noteLaUrl, gain: 0.282 },
+  "story-note-ti": { url: noteTiUrl, gain: 0.339 },
+  "story-note-high-do": { url: noteHighDoUrl, gain: 0.288 },
   "star-1": { url: star1Url, gain: 0.653 },
   "star-2": { url: star2Url, gain: 0.728 },
   "star-3": { url: star3Url, gain: 0.94 },

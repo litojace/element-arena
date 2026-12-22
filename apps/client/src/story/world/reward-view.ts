@@ -48,9 +48,17 @@ export function rewardBits(reward: StoryReward) {
   return `<span class="wm-reward-bits">${amounts}</span>${prizes ? `<span class="wm-prizes">${prizes}</span>` : ""}`;
 }
 
-/** A reward under its label ("First clear"), dimmed once it is paid. */
-export function rewardBlock(label: string, reward: StoryReward, paid: boolean) {
-  return `<div class="wm-reward${paid ? " is-paid" : ""}"><span>${esc(label)}</span>${rewardBits(reward)}</div>`;
+/**
+ * A reward under its label ("First clear"), dimmed once it is paid; `more`:
+ * markup for what it brings besides (a Keeper's note).
+ */
+export function rewardBlock(
+  label: string,
+  reward: StoryReward,
+  paid: boolean,
+  more = "",
+) {
+  return `<div class="wm-reward${paid ? " is-paid" : ""}"><span>${esc(label)}</span>${rewardBits(reward)}${more}</div>`;
 }
 
 /** Where a title or an item is won: a stage's first clear or a star chest. */

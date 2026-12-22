@@ -1,0 +1,194 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import type { Locale } from "../../apps/client/src/i18n/all";
+import {
+  NOTE_IDS,
+  type KeeperNoteId,
+} from "../../packages/shared/src/keeper-notes";
+import { openPlaza, settle, skipTour, snap } from "./helpers";
+import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+
+// The Keepers' notes (docs/keeper-notes.md): the keys by the Plaza's
+// fountain, what is heard and seen there, and the fountain's answer.
+const SIZES = [
+  { width: 667, height: 375, phone: true, island: false, lang: "vi" },
+  { width: 667, height: 375, phone: true, island: false, lang: "es" },
+  { width: 852, height: 393, phone: true, island: true, lang: "en" },
+  { width: 1440, height: 900, phone: false, island: false, lang: "en" },
+] as const;
+type Size = (typeof SIZES)[number];
+const label = (s: Size) =>
+  `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
+/** In front of the basin, where its Interact button is offered. */
+const BY_FOUNTAIN = { x: 1350, y: 1030 };
+
+async function opened(
+  browser: Browser,
+  size: Omit<Size, "lang"> & { lang: Locale },
+  held: readonly KeeperNoteId[],
+  reduced = false,
+) {
+  const context = await browser.newContext({
+    viewport: { width: size.width, height: size.height },
+    isMobile: size.phone,
+    hasTouch: size.phone,
+    deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
+    reducedMotion: reduced ? "reduce" : "no-preference",
+  });
+  const page = await context.newPage();
+  await skipTour(page);
+  await page.addInitScript(
+    ({ held, lang }) => {
+      (window as any).__keeperNotes = held;
+      localStorage.setItem("ea-locale", lang);
+    },
+    { held, lang: size.lang },
+  );
+  const errors = await openPlaza(page);
+  if (size.island) await setInsets(page, ISLAND);
+  await page.evaluate((at) => {
+    const w = window as any;
+    // Every note played, as the page asked the game's sound for it.
+    w.__heard = [];
+    Object.assign(w.__plazaWorld.bodyOf("local"), at);
+    w.__plaza.place(at);
+  }, BY_FOUNTAIN);
+  return { context, page, errors };
+}
+const notes = (page: Page) =>
+  page.evaluate(() => (window as any).__plaza.notes());
+const press = (page: Page, id: KeeperNoteId) =>
+  page.locator(`[data-note="${id}"]`).dispatchEvent("pointerdown");
+/** A friend beside the fountain sounds these, one after another. */
+const friendPlays = (page: Page, ids: readonly KeeperNoteId[]) =>
+  page.evaluate(async (ids) => {
+    const w = window as any,
+      world = w.__plazaWorld;
+    if (!world.bodyOf("friend")) {
+      world.join("friend", "acct-friend", {
+        name: "Nova",
+        title: null,
+        titleColor: null,
+        level: 9,
+        character: "voltkit",
+        skin: null,
+      });
+      Object.assign(world.bodyOf("friend"), { x: 1500, y: 1010 });
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    for (const id of ids) {
+      w.__sayNote("friend", id);
+      await new Promise((r) => setTimeout(r, 320));
+    }
+  }, ids);
+
+for (const size of SIZES)
+  test(`the keys, a friend and the whole scale at ${label(size)}`, async ({
+    browser,
+  }, info) => {
+    // DO to FA are yours; the friend holds the rest.
+    const { context, page, errors } = await opened(
+      browser,
+      size,
+      NOTE_IDS.slice(0, 4),
+    );
+    try {
+      const play = page.locator('#pz-interact[data-id="notes"]');
+      await expect(play).toBeVisible();
+      await snap(page, info, `notes-button-${label(size)}`);
+      await play.click();
+      const bar = page.locator(".pz-notes");
+      await expect(bar).toBeVisible();
+      await expect(play).toBeHidden();
+      await settle(page);
+      await expect(bar.locator("[data-note]")).toHaveCount(8);
+      await expect(bar.locator(".is-locked")).toHaveCount(4);
+      expect(await layoutProblems(page, ".pz-notes")).toEqual([]);
+      const row = (await bar.boundingBox())!;
+      expect(row.x).toBeGreaterThanOrEqual(size.island ? ISLAND.left : 0);
+      for (const id of ["pz-dash", "pz-jump", "pz-emote-btn", "pz-map-btn"]) {
+        const b = await page.locator(`#${id}`).boundingBox();
+        if (!b) continue;
+        const clear =
+          row.x + row.width <= b.x ||
+          b.x + b.width <= row.x ||
+          row.y + row.height <= b.y ||
+          b.y + b.height <= row.y;
+        expect(clear, `the keys, clear of ${id}`).toBe(true);
+      }
+
+      // One of yours, then a locked one: it says whose it is.
+      await press(page, "mi");
+      await expect
+        .poll(async () => (await notes(page)).ringing)
+        .toEqual(["mi"]);
+      await page.waitForTimeout(250);
+      await snap(page, info, `notes-one-${label(size)}`);
+      await press(page, "la");
+      await expect(page.locator("body")).toContainText("Lumiwick");
+      expect((await notes(page)).ringing).toEqual(["mi"]);
+
+      // Three: a small answer. All eight, with a friend: the show.
+      for (const id of ["do", "re"] as const) {
+        await page.waitForTimeout(350);
+        await press(page, id);
+      }
+      await expect
+        .poll(async () => (await notes(page)).show)
+        .toMatchObject({ whole: false });
+      await page.waitForTimeout(350);
+      await press(page, "fa");
+      await friendPlays(page, NOTE_IDS.slice(4));
+      await expect
+        .poll(async () => (await notes(page)).show)
+        .toMatchObject({ whole: true });
+      await expect(page.locator("body")).toContainText("Nova");
+      await page.waitForTimeout(1500);
+      await snap(page, info, `notes-show-${label(size)}`);
+      // Walking off puts the keys away.
+      await page.evaluate(() => {
+        const w = window as any,
+          at = { x: 1350, y: 1400 };
+        Object.assign(w.__plazaWorld.bodyOf("local"), at);
+        w.__plaza.place(at);
+      });
+      await expect(bar).toBeHidden();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+test("without a note there is no button, and others' notes still ring", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await opened(browser, SIZES[0], []);
+  try {
+    await friendPlays(page, ["do", "mi"]);
+    await expect
+      .poll(async () => (await notes(page)).ringing)
+      .toEqual(["do", "mi"]);
+    await expect(page.locator("#pz-interact")).toBeHidden();
+    await expect(page.locator(".pz-notes")).toBeHidden();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Reduce motion: the show lights the marks, nothing leaps", async ({
+  browser,
+}, info) => {
+  const size = SIZES[2];
+  const { context, page, errors } = await opened(browser, size, [], true);
+  try {
+    await friendPlays(page, NOTE_IDS);
+    await expect
+      .poll(async () => (await notes(page)).show)
+      .toMatchObject({ whole: true });
+    await page.waitForTimeout(1200);
+    await snap(page, info, `notes-show-calm-${label(size)}`);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

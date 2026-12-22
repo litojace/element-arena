@@ -1,0 +1,294 @@
+/**
+ * The Keepers' notes at the Plaza's fountain (docs/keeper-notes.md): the
+ * keys you play yours on, every note heard here, and the fountain's answer.
+ * plaza-scene.ts owns the loop and the canvas; it calls `step` and the two
+ * draws each frame. The server says what was sounded (`plaza-note`).
+ */
+import type { Socket } from "socket.io-client";
+import { PLAZA_FOUNTAIN } from "../../../../../packages/shared/src/plaza";
+import type { Reply } from "../../../../../packages/shared/src/index";
+import {
+  fountainScore,
+  isNoteId,
+  NOTE_IDS,
+  NOTE_RULES,
+  type KeeperNote,
+  type KeeperNoteId,
+  type PlazaNoteHeard,
+  type ScoreNote,
+} from "../../../../../packages/shared/src/keeper-notes";
+import { t } from "../../i18n";
+import type { Spot } from "../plaza-scene-types";
+import { FOUNT } from "../plaza-scene-layout";
+import {
+  drawCrown,
+  drawJet,
+  drawNoteOver,
+  drawNoteRing,
+  drawRinging,
+  LASTS,
+} from "./notes-art";
+import { heardAt, playNote, type NotesAudio } from "./note-sounds";
+import { notesBar, noteWonBy } from "./notes-bar";
+
+type At = { x: number; y: number };
+
+export interface FountainNotesOptions {
+  socket: Socket;
+  /** Where the keys go: the Plaza's HUD. */
+  hud: Element;
+  audio: NotesAudio;
+  /** Whether to ask for this player's own notes (story screens shown). */
+  playable: boolean;
+  me: () => At & { id: number | null };
+  /** A walker here now, and their name; undefined: gone, or not here yet. */
+  walker: (id: number) => (At & { name: string }) | undefined;
+  /** Blocked by this player: neither heard, seen nor named. */
+  blocked: (id: number) => boolean;
+  onScreen: () => boolean;
+  low: () => boolean;
+  reduced: boolean;
+  toast: (message: string) => void;
+}
+
+/** The answer being given: its notes, how high its jets leap, its end. */
+interface Show {
+  score: ScoreNote[];
+  whole: boolean;
+  startedAt: number;
+  /** How many of its notes have sounded. */
+  played: number;
+  endsAt: number;
+}
+
+/** Seconds, on the page's clock: a slow frame never slows the music. */
+const clock = () => performance.now() / 1000;
+
+export type FountainNotesView = ReturnType<typeof createFountainNotes>;
+
+export function createFountainNotes(o: FountainNotesOptions) {
+  const mine = new Set<KeeperNoteId>();
+  let sounded: (At & { note: KeeperNoteId; at: number })[] = [];
+  const ringing = new Map<KeeperNoteId, { from: number; until: number }>();
+  let show: Show | null = null;
+  let lastPress = -1;
+  /** The empty marks' strength: they fade in and out with the first note. */
+  let marks = 0;
+  let steppedAt = clock();
+  const look = () => ({ low: o.low(), reduced: o.reduced });
+  const loudness = () => {
+    const me = o.me();
+    return heardAt(
+      Math.hypot(me.x - PLAZA_FOUNTAIN.x, me.y - PLAZA_FOUNTAIN.y),
+    );
+  };
+
+  const spot: Spot = {
+    id: "notes",
+    x: PLAZA_FOUNTAIN.x,
+    y: PLAZA_FOUNTAIN.y,
+    r: NOTE_RULES.reach,
+    label: t("storynotes.button"),
+    icon: "note",
+    act: () => (bar.open ? closeBar() : openBar()),
+  };
+  const bar = notesBar(o.hud, { press, close: closeBar });
+  function openBar() {
+    // Asked again: a note won since the Plaza opened is there.
+    askMine();
+    bar.show(mine);
+    bar.ringing(new Set(ringing.keys()));
+    o.hud.classList.add("is-playing-notes");
+  }
+  function closeBar() {
+    bar.hide();
+    o.hud.classList.remove("is-playing-notes");
+  }
+
+  /** (A server from before the notes never answers: none, then.) */
+  function askMine() {
+    o.socket
+      .timeout(8000)
+      .emit(
+        "plaza-notes",
+        {},
+        (failed: unknown, r?: Reply & { notes?: unknown }) => {
+          if (failed || !r?.ok || !Array.isArray(r.notes)) return;
+          const had = mine.size;
+          for (const id of r.notes) if (isNoteId(id)) mine.add(id);
+          if (bar.open && mine.size > had) bar.show(mine);
+        },
+      );
+  }
+
+  function press(note: KeeperNote) {
+    const { id } = note;
+    if (!mine.has(id)) return o.toast(noteWonBy(note));
+    const now = clock();
+    if (now - lastPress < NOTE_RULES.gapMs / 1000) return;
+    lastPress = now;
+    // Yours sounds as you press it; the server's word lights the fountain.
+    playNote(o.audio, id, 1);
+    bar.strike(id);
+    const { x, y } = o.me();
+    sounded.push({ note: id, x, y, at: now });
+    o.socket
+      .timeout(8000)
+      .emit("plaza-note", { note: id }, (failed: unknown, r?: Reply) => {
+        if (!failed && r && !r.ok && r.error) o.toast(r.error);
+      });
+  }
+
+  const onNote = (heard: PlazaNoteHeard) => {
+    if (!isNoteId(heard?.note) || !o.onScreen()) return;
+    const now = clock(),
+      yours = heard.by === o.me().id;
+    if (!yours && !o.blocked(heard.by)) {
+      playNote(o.audio, heard.note, 0.8 * loudness());
+      const who = o.walker(heard.by);
+      if (who) sounded.push({ note: heard.note, x: who.x, y: who.y, at: now });
+    }
+    const rings = new Map(heard.ringing.filter(([id]) => isNoteId(id)));
+    for (const id of ringing.keys()) if (!rings.has(id)) ringing.delete(id);
+    for (const [id, ms] of rings)
+      ringing.set(id, {
+        from: id === heard.note ? now : (ringing.get(id)?.from ?? now),
+        until: now + ms / 1000,
+      });
+    bar.ringing(new Set(ringing.keys()));
+    if (heard.answer) answer(heard.answer, now);
+  };
+  o.socket.on("plaza-note", onNote);
+
+  function answer(
+    { notes, crew }: NonNullable<PlazaNoteHeard["answer"]>,
+    now: number,
+  ) {
+    const score = fountainScore(notes, [...ringing.keys()], crew.length > 1),
+      whole = notes === NOTE_IDS.length;
+    show = {
+      score,
+      whole,
+      startedAt: now,
+      played: 0,
+      endsAt: now + score.at(-1)!.at + LASTS.crown,
+    };
+    if (!whole) return;
+    // Its notes ring on to the end of the show, then rest.
+    for (const [id, n] of ringing)
+      ringing.set(id, { ...n, until: show.endsAt + 1 });
+    if (loudness() < 0.3) return;
+    // The Plaza's song steps back for it.
+    o.audio.holdMusic(true);
+    const names = crew
+      .filter((id) => !o.blocked(id))
+      .flatMap((id) => o.walker(id)?.name ?? []);
+    o.toast(
+      crew.length > 1 && names.length
+        ? t("storynotes.whole", { names: names.join(", ") })
+        : t("storynotes.whole.solo"),
+    );
+  }
+  function endShow() {
+    if (show?.whole) o.audio.holdMusic(false);
+    show = null;
+  }
+
+  if (o.playable) askMine();
+
+  return {
+    spot,
+    /** Whether this player has a note to play (the spot shows). */
+    get playable() {
+      return mine.size > 0;
+    },
+    /** A key pressed (lowercase): whether it was the notes'. */
+    key(k: string) {
+      if (!bar.open) return false;
+      if (k === "escape") closeBar();
+      else if (k.length === 1 && "12345678".includes(k))
+        o.hud
+          .querySelector<HTMLElement>(`[data-note="${NOTE_IDS[+k - 1]}"]`)
+          ?.click();
+      else return false;
+      return true;
+    },
+    /** Each frame, `near`: at the fountain, free to play. */
+    step(near: boolean) {
+      const now = clock(),
+        dt = Math.min(0.25, now - steppedAt);
+      steppedAt = now;
+      if (!near && bar.open) closeBar();
+      sounded = sounded.filter((s) => now - s.at < LASTS.sounded);
+      for (const [id, n] of ringing)
+        if (n.until <= now) {
+          ringing.delete(id);
+          bar.ringing(new Set(ringing.keys()));
+        }
+      const want = ringing.size ? 1 : 0;
+      marks +=
+        Math.sign(want - marks) * Math.min(Math.abs(want - marks), dt * 2);
+      if (!show) return;
+      const age = now - show.startedAt;
+      while (show.played < show.score.length) {
+        const next = show.score[show.played]!;
+        if (next.at > age) break;
+        show.played++;
+        // (Not a heap of late notes at once, back from another screen.)
+        if (age - next.at < 0.25)
+          playNote(o.audio, next.note, 0.9 * loudness());
+      }
+      if (now >= show.endsAt) endShow();
+    },
+    /**
+     * How far (px) the camera looks up from you: during the whole scale's
+     * show, so its jets clear a phone's header. The camera eases there.
+     */
+    lift: () => (show?.whole && !o.reduced && loudness() > 0.95 ? 75 : 0),
+    /** On the ground, under everyone. */
+    drawGround(g: CanvasRenderingContext2D) {
+      const now = clock();
+      for (const s of sounded)
+        drawNoteRing(g, s.note, s.x, s.y, now - s.at, look());
+    },
+    /** With the fountain, in its place among the bodies. */
+    drawFountain(g: CanvasRenderingContext2D) {
+      const now = clock();
+      drawRinging(
+        g,
+        FOUNT,
+        new Map(
+          [...ringing].map(([id, n]) => [
+            id,
+            { age: now - n.from, left: n.until - now },
+          ]),
+        ),
+        marks,
+        now,
+        look(),
+      );
+      if (!show) return;
+      const age = now - show.startedAt;
+      for (const n of show.score)
+        drawJet(g, FOUNT, n.note, age - n.at, show.whole ? 150 : 90, look());
+      if (show.whole) drawCrown(g, FOUNT, age - show.score.at(-1)!.at, look());
+    },
+    /** Over everyone. */
+    drawOver(g: CanvasRenderingContext2D) {
+      const now = clock();
+      for (const s of sounded)
+        drawNoteOver(g, s.note, s.x, s.y, now - s.at, look());
+    },
+    close() {
+      o.socket.off("plaza-note", onNote);
+      endShow();
+      closeBar();
+    },
+    /** For the tests: what rings now, and whether the fountain answers. */
+    state: () => ({
+      mine: [...mine],
+      ringing: [...ringing.keys()],
+      show: show && { whole: show.whole, played: show.played },
+    }),
+  };
+}

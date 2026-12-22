@@ -102,6 +102,57 @@ const MEASURED: Record<
     recipePhone: -45.1,
     recipeFull: -44.9,
   },
+  // The Keepers' notes, 22 Dec, the same way but for the last stages after
+  // the bus: that rendering reads star-1 5 dB over its row above, file and
+  // recipe alike, so compare a note only with its own recipe.
+  "story-note-do": {
+    phone: -15.7,
+    full: -17.1,
+    recipePhone: -26.8,
+    recipeFull: -28.3,
+  },
+  "story-note-re": {
+    phone: -15.8,
+    full: -17,
+    recipePhone: -27.1,
+    recipeFull: -28.3,
+  },
+  "story-note-mi": {
+    phone: -16.2,
+    full: -17.3,
+    recipePhone: -27.3,
+    recipeFull: -28.3,
+  },
+  "story-note-fa": {
+    phone: -16.2,
+    full: -17.1,
+    recipePhone: -27.4,
+    recipeFull: -28.3,
+  },
+  "story-note-sol": {
+    phone: -16.6,
+    full: -17.3,
+    recipePhone: -27.5,
+    recipeFull: -28.3,
+  },
+  "story-note-la": {
+    phone: -16.7,
+    full: -17.4,
+    recipePhone: -27.7,
+    recipeFull: -28.3,
+  },
+  "story-note-ti": {
+    phone: -18.4,
+    full: -18.9,
+    recipePhone: -27.8,
+    recipeFull: -28.3,
+  },
+  "story-note-high-do": {
+    phone: -17,
+    full: -17.4,
+    recipePhone: -27.8,
+    recipeFull: -28.3,
+  },
   "stars-all": {
     phone: -25.8,
     full: -22.4,
@@ -138,6 +189,11 @@ describe("the story's recorded sounds", () => {
       // Its row in the credits: the file, a source page and CC0.
       const row = credits.split("\n").find((l) => l.includes(`${id}.m4a`));
       expect(row, `${id} in CREDITS.md`).toBeDefined();
+      // Made by a script of the game's own: nobody's recording in it.
+      if (id.startsWith("story-note-")) {
+        expect(row, id).toMatch(/make-keeper-notes\.py.*\| the game's own \|$/);
+        continue;
+      }
       expect(row, id).toMatch(/https:\/\/opengameart\.org\/content\//);
       expect(row, id).toMatch(/\| CC0 \|$/);
     }

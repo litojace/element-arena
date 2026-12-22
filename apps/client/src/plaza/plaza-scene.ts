@@ -63,6 +63,7 @@ import {
 } from "../../../../packages/shared/src/plaza";
 import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
 import { drawFountainLive } from "./plaza-fountain-water";
+import { createFountainNotes } from "./notes/fountain-notes";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { flowerArch, signWords } from "./plaza-props-art";
@@ -1309,6 +1310,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       return;
     }
     start();
+    if (notes.key(k)) return;
     // + and − (or =) zoom in and out.
     if (k === "+" || k === "=" || k === "-" || k === "_") {
       setZoom(zoomF * (k === "-" || k === "_" ? 1 / 1.15 : 1.15));
@@ -2139,6 +2141,18 @@ export function openPlaza(options: PlazaScreenOptions) {
       },
     },
   ];
+  const notes = createFountainNotes({
+    ...options.notes,
+    socket,
+    hud: within(layer, ".pz-hud"),
+    me: () => ({ x: P.x, y: P.y, id: meId }),
+    walker: (id) => (id === meId ? P : others.get(id)),
+    blocked: (id) => !!options.isBlocked?.(profiles.get(id)?.accountId ?? ""),
+    onScreen: options.onScreen,
+    low: () => low,
+    reduced,
+    toast: pzToast,
+  });
   // Fishing at the pond (plaza-fishing.ts): a mode with its own buttons, the
   // camera in close; the server picks the bite and the fish.
   let catchTimer = 0;
@@ -3395,6 +3409,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       { low, reduced, glints: night() < 0.5 },
       () => GFX.blit(g, fountainTiers(), x, y),
     );
+    notes.drawFountain(g);
   }
   /** The screen's words, painted again only when they change. */
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
@@ -5422,6 +5437,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     // Where a click sent you, on the ground under everyone.
     if (!photo) drawClickMark(g, time);
+    notes.drawGround(g);
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
       g.fillStyle = `rgba(159,208,255,${0.18 + Math.sin(time * 3 + x) * 0.1})`;
@@ -5877,6 +5893,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         GFX.shadow(g, b.x, b.y + 160, 8, 2.5, 0.15);
         GFX.bird(g, "sparrow", "fly", time + b.o, b.x, b.y, 0.9, 1);
       });
+    notes.drawOver(g);
     for (const f of FX) {
       const k = f.t / f.life;
       if (f.text) {
@@ -6423,8 +6440,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         if (FX[i].t > FX[i].life) FX.splice(i, 1);
       if (!low) updateAnimals(dt);
       near =
-        SPOTS.find((s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r) ||
-        null;
+        [...SPOTS, ...(notes.playable ? [notes.spot] : [])].find(
+          (s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r,
+        ) || null;
+      notes.step(near === notes.spot && !fishing.active);
       reach("spotted");
       const ib = need("pz-interact");
       // The fight steps at the server's pace (PLAZA_FIGHT.tickMs), and the
@@ -6472,7 +6491,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         fz += (fzWant - fz) * camK(4);
         Z = zBase * fz;
       }
-      const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };
+      const look = frame ?? {
+        x: P.x + lead.x,
+        y: P.y - 40 + lead.y - notes.lift(),
+      };
       const want = plazaCamClamp(look.x, look.y, NW, NH, Z);
       cam.x += (want.x - cam.x) * camK(5);
       cam.y += (want.y - cam.y) * camK(5);
@@ -6761,6 +6783,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       socket.off("plaza-potd", onPotd);
       socket.off("plaza-gift-gone", onGiftGone);
       socket.off("plaza-fish", onFish);
+      notes.close();
       clearTimeout(catchTimer);
       fishing.reset();
       socket.off("plaza-pair-ask", onPairAsk);
@@ -6848,6 +6871,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       sendPet(x: number, y: number, tx: number, ty: number) {
         Object.assign(PET, { x, y, tx, ty, wait: 0 });
       },
+      /** The Keepers' notes ringing, and the fountain's answer (tests). */
+      notes: () => notes.state(),
       /** The click marker now (tests). */
       clickMark: () => (clickMark ? { ...clickMark } : null),
       /** Tests: zoom to a factor of the usual (as a pinch or the wheel). */

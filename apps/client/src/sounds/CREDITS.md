@@ -1,6 +1,6 @@
 # Recorded sounds: sources and licences
 
-Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
+Every file here but the Keepers' notes, which the game made itself, is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
 Each licence was read on the file's own OpenGameArt page on 21 Dec 2026. Pages offering several licences, or CC0 together with another licence, were left out.
 
@@ -17,6 +17,7 @@ Each licence was read on the file's own OpenGameArt page on 21 Dec 2026. Pages o
 | `star-1.m4a`, `star-2.m4a`, `star-3.m4a` | A story star landing, C6, E6 and G6 | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.12 s on, sped up from its own C4 (266 Hz, measured) to each note; within 1 cent | StarNinjas (credit "appreciated") | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `stars-all.m4a` | All three stars: the tings' bell running C, E, G and the octave | The same `ding.1.ogg`, as the three tings 70 ms apart, the octave (C7) shifted up from the C6 ting so it rings as long | StarNinjas | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `star-fly.m4a` | A star flying into its slot | `swishes/swish-9.wav` (from `swishes.zip`) | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
+| `story-note-do.m4a`, `story-note-re.m4a`, `story-note-mi.m4a`, `story-note-fa.m4a`, `story-note-sol.m4a`, `story-note-la.m4a`, `story-note-ti.m4a`, `story-note-high-do.m4a` | The Keepers' notes at the Plaza's fountain, C5 to C6 | None: a struck metal bar computed by `scripts/sounds/make-keeper-notes.py` | Element Arena | (made for the game) | the game's own |
 
 ## How they were made
 
@@ -33,6 +34,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting script is `scripts/sounds/cut-story-sounds.py`.
+The cutting script is `scripts/sounds/cut-story-sounds.py`. The Keepers' notes have a script of their own, `scripts/sounds/make-keeper-notes.py`, which makes them from nothing (docs/keeper-notes.md, "The sound").
 
 The downloads were the files on each page above, unchanged, on 21 Dec 2026.

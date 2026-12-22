@@ -1,4 +1,6 @@
 // The Plaza server, in the page: the real PlazaWorld with the player in it.
+import type { KeeperNoteId } from "../../../packages/shared/src/keeper-notes";
+import { FountainNotes, NotePace } from "../../../apps/server/src/plaza-notes";
 import { PlazaWorld } from "../../../apps/server/src/plaza";
 import { positionPlazaVisitor } from "./plaza-position";
 import { plazaClock, plazaTicker } from "./plaza-ticks";
@@ -79,6 +81,18 @@ w.__plazaOtherGift = (
   if (t) w.__sock?.fire("plaza-gift", t.gift);
   return other.profile.id;
 };
+const fountain = new FountainNotes(),
+  notePace = new NotePace();
+/** `who` (a key in the world) sounds a note, as the server tells everyone. */
+const sayNote = (who: string, note: KeeperNoteId) => {
+  const heard = fountain.sound(
+    note,
+    { account: who, walker: world.whereIs(who)!.id },
+    Date.now(),
+  );
+  setTimeout(() => w.__sock?.fire("plaza-note", heard));
+};
+w.__sayNote = sayNote;
 const handle = (ev: string, data: any) => {
   if (ev === "plaza-join") {
     const me = world.join(ME, "acct-me", {
@@ -131,6 +145,18 @@ const handle = (ev: string, data: any) => {
     const r = world.pairAnswer(ME, data?.from, data?.yes === true, Date.now());
     if (!r.ok) return r;
     if (!r.declined) setTimeout(() => w.__sock?.fire("plaza-pair", r.start));
+    return { ok: true };
+  }
+  // The Keepers' notes: the server's own rules (plaza-notes.ts), the notes
+  // you hold given by the test (__keeperNotes).
+  if (ev === "plaza-notes") return { ok: true, notes: w.__keeperNotes ?? [] };
+  if (ev === "plaza-note") {
+    if (!notePace.take(ME, Date.now()))
+      return {
+        ok: false,
+        error: "Easy, maestro! Let the notes ring a moment.",
+      };
+    sayNote(ME, data.note);
     return { ok: true };
   }
   if (ev === "plaza-emote")

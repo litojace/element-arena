@@ -238,6 +238,11 @@ const lines: Lines<typeof server> = {
   "server.push.offFailed":
     "No se pudieron desactivar las notificaciones. Intenta de nuevo.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "Todavía no tienes esa nota.",
+  "server.notes.away": "Toca tus notas junto a la fuente.",
+  "server.notes.fast": "¡Calma, maestro! Deja que suenen un momento.",
+
   "server.chat.nobody": "Aquí no hay nadie con quien chatear.",
   "server.chat.sticker": "Todavía no tienes ese sticker.",
   "server.chat.mode": "Elige libre, rápido o apagado.",

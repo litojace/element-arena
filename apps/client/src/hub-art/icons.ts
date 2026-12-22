@@ -141,6 +141,12 @@ const ICON_SRC: Record<string, string> = (() => {
       p("M20 12.5H7.5l-3 2.5 3 2.5H20z", "#f4ead5") +
       c(12, 8, 0.9, "#4f7a32") +
       c(12, 15, 0.9, "#8a7a5c"),
+    // The Keepers' notes (plaza/notes/): two notes under one beam.
+    note:
+      l("M9 17.5V6l10-2v11.5", 2, "#5a4a78") +
+      p("M9 5.6 19 3.6v3.2L9 8.8z", "#ffd65b") +
+      c(6.8, 17.6, 2.7, "#ffd65b") +
+      c(16.8, 15.6, 2.7, "#ffd65b"),
     // The Orb Ball pitch's ball.
     ball:
       c(12, 12, 8.5, "#f6f3ff") +

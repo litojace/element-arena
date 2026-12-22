@@ -576,6 +576,11 @@ export class PlazaWorld {
   accountOf(key: string) {
     return this.visitors.get(key)?.accountId;
   }
+  /** A visitor's Plaza copy, walker id and spot (the fountain's notes). */
+  whereIs(key: string) {
+    const v = this.visitors.get(key);
+    return v && { plaza: v.plaza, id: v.profile.id, x: v.body.x, y: v.body.y };
+  }
   /** Everyone in the same copy as this visitor (chat's Nearby channel). */
   mates(key: string) {
     const me = this.visitors.get(key);

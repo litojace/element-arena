@@ -25,6 +25,7 @@ import { plaza } from "./areas/plaza/en";
 import { chat } from "./areas/chat/en";
 import { story } from "./areas/story/en";
 import { storymap } from "./areas/storymap/en";
+import { storynotes } from "./areas/storynotes/en";
 import { storystickers } from "./areas/storystickers/en";
 import type { Lines, Locale } from "./define";
 
@@ -56,6 +57,7 @@ const AREAS = [
   spire,
   story,
   storymap,
+  storynotes,
   storystickers,
 ] as const;
 
