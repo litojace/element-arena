@@ -1,12 +1,15 @@
 /**
- * The timing curves the drawn cosmetic effects share (entrances, victories,
- * knockout finishes): pure functions of a moment, so a thumbnail, the
- * Wardrobe's stage and a match all draw the same frame at the same time.
+ * The curves the Look effects time themselves with (entrances, victories,
+ * auras, knockout finishes): each takes a moment and gives back 0 to 1.
+ * Pure, so an effect drawn at the same moment is the same picture in a match,
+ * on a stage, in a thumbnail and in the Plaza.
  */
 export const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
-/** How far `t` is through [a, b], 0..1. */
+/** 0 → 1 as `t` goes from `a` to `b`. */
 export const span = (t: number, a: number, b: number) =>
   clamp01((t - a) / (b - a));
+/** From `a` to `b`, `k` of the way (0 to 1). */
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const easeOut = (k: number) => 1 - (1 - k) ** 3;
 export const easeIn = (k: number) => k * k;
 /** Level at both ends. */
