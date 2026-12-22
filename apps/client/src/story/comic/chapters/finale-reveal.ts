@@ -83,19 +83,18 @@ const crest = (): ComicActor[] =>
  * are as big as they are, and somebody's friends.
  */
 const SETTLES = { at: 2000, ms: 800 };
+/** (Not Terradon and Mossloth: they come down in their own time, c8.seed.) */
 const FRIENDS: readonly Standing[] = [
   ["glacelle", 28, 40, 27],
   ["auralynx", 34, 41, 27],
   ["halcyra", 38.6, 41, 27],
   ["coilemur", 46.5, 42, 27],
   ["lumoth", 55, 42, 26],
-  ["astrabun", 64.5, 41, 27],
-  ["mossloth", 69.5, 41, 27],
-  ["sunbara", 74.5, 40, 27],
+  ["astrabun", 65.5, 41, 27],
+  ["sunbara", 72.5, 40, 27],
   ["shadopus", 31, 35, 30],
   ["pangrove", 37, 35, 30],
-  ["terradon", 63, 35, 31],
-  ["voltkit", 69, 35, 30],
+  ["voltkit", 68.5, 35, 30],
   ["wombolder", 25, 33, 32],
   ["tidefin", 75.5, 33, 32],
 ];
@@ -153,7 +152,7 @@ const FAR_SIDE: readonly (readonly [...Standing, nth: number])[] = [
   ["coilemur", 53, 50.5, 17.5, 4],
   ["astrabun", 58.5, 49, 17.5, 3],
   ["halcyra", 63, 45, 18.5, 2],
-  ["mossloth", 35.4, 45, 18.5, 7],
+  ["duskveil", 35.4, 45, 18.5, 7],
 ];
 const turnsRound = ([
   who,
@@ -857,14 +856,14 @@ export const FINALE_REVEAL: Comic = {
               who: "fawnfare",
               pose: "hurt",
               stays: true,
-              holds: [{ at: 1200, pose: "wave" }],
+              holds: [{ at: 1200, pose: "victory" }],
               moods: [
                 { at: 0, mood: "hurt" },
                 { at: 1200, mood: "dizzy" },
               ],
               facing: "left",
               shade: { aside: 0.1, width: 0.5 },
-              spot: { x: 61, bottom: 12, height: 36 },
+              spot: { x: 59, bottom: 12, height: 40 },
             },
           ],
           sounds: [

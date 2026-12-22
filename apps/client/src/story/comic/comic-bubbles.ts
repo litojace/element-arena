@@ -129,12 +129,13 @@ function restingShot(panel: HTMLElement): Shot {
   };
 }
 
-/** Who speaks, themselves before the dark shape they were first seen as. */
+/** Who speaks, themselves before the dark shape or the old picture they are in too. */
 const speakerIn = (panel: HTMLElement, who: string) => {
   const figure = `.sc-actor[data-who="${who}"]`;
   return (
-    panel.querySelector<HTMLElement>(`${figure}:not(.is-silhouette)`) ??
-    panel.querySelector<HTMLElement>(figure)
+    panel.querySelector<HTMLElement>(
+      `${figure}:not(.is-silhouette, .is-faded)`,
+    ) ?? panel.querySelector<HTMLElement>(figure)
   );
 };
 

@@ -12,6 +12,7 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
+import { noteTone } from "../octave/note-colours";
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { timed, type PictureTiming } from "./timed-picture";
@@ -103,6 +104,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
+    figure.classList.toggle("is-faded", !!a.faded);
     figure.style.setProperty("--haze", String(a.haze ?? 0));
     figure.style.opacity = String(alphaAt(still, Infinity));
     out.push(figure);
@@ -142,6 +144,7 @@ function sound(s: ComicSound) {
     "--tilt": `${s.tilt}deg`,
     "--at": `${s.at ?? 0}ms`,
   });
+  if (s.note !== undefined) node.style.color = noteTone(s.note);
   if (s.drift) node.classList.add("is-drift");
   if (s.carried) node.classList.add("is-in-fight");
   if (s.until !== undefined) {

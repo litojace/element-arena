@@ -423,6 +423,7 @@ export class ComicRigGame {
           held: f.held,
           speed: f.speed,
           mood: f.mood,
+          asleep: f.asleep,
           changed: f.changed,
           lean: f.lean,
           crest: f.crest,

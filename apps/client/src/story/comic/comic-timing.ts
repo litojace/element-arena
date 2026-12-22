@@ -129,6 +129,8 @@ export interface ActorFrame {
   ground?: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
+  /** Its eyes are closed in sleep. */
+  asleep: boolean;
   /** How far it has changed into its next look, 0 to 1 (ComicActor.changes). */
   changed: number;
   /** How far its crest leans now, if the data bends it. */
@@ -204,7 +206,7 @@ export function wayAt(a: ComicActor, ms: number) {
     const { x = 0, up = 0 } = leg.to;
     // On its feet it goes at one pace, floating it eases off and in; a leap
     // keeps its pace across.
-    const share = leg.gait || leg.leap ? k : k * k * (3 - 2 * k);
+    const share = leg.gait || leg.rides || leg.leap ? k : k * k * (3 - 2 * k);
     way.x += (x - way.x) * share;
     way.up += (up - way.up) * share;
     leap = 4 * (leg.leap ?? 0) * k * (1 - k);
@@ -223,6 +225,10 @@ export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
 
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
+
+/** Whether an actor sleeps at `ms`: all along, or since it nodded off. */
+export const asleepAt = ({ asleep }: ComicActor, ms: number) =>
+  asleep === true || (!!asleep && asleep.at <= ms);
 
 const sine = (degrees: number) => Math.sin((degrees * Math.PI) / 180);
 
@@ -264,6 +270,7 @@ export function actorFrame(
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
+    asleep: asleepAt(a, ms),
     changed: changedAt(a, ms),
     lean: leanAt(a, ms),
     aside: 0,

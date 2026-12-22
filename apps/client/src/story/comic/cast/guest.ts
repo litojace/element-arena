@@ -22,6 +22,8 @@ export interface RigFrame {
   speed: number;
   /** Its face, or undefined for the one its move brings. */
   mood: Mood | undefined;
+  /** Its eyes closed in sleep (Fawnfare). */
+  asleep?: boolean;
   /** How far it has changed into its next look, 0 to 1. */
   changed: number;
   /** How far it leans, degrees (champions). */

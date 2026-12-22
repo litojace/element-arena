@@ -28,6 +28,8 @@ export interface PoseOrder {
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Without what it carries on its head (ComicActor.bareHead). */
+  bareHead?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** How far its crest leans at rest (ComicActor.crest). */
@@ -42,6 +44,8 @@ export interface PoseOrder {
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
+  /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
+  asleep?: boolean;
 }
 
 /** The same pose is painted once, however many panels show it. */
@@ -55,12 +59,14 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.bareHead ? "bare-headed" : "",
     p.light ?? "",
     p.crest ?? "",
     p.crestBent ? "bent" : "",
     p.lean ?? "",
     p.changed ? "changed" : "",
     p.mood ?? "",
+    p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 
@@ -278,6 +284,7 @@ export function holdStill(
         held: order.pose,
         speed: 0,
         mood: order.mood,
+        asleep: order.asleep,
         changed: order.changed ? 1 : 0,
         lean: order.lean,
         crest: order.crest,

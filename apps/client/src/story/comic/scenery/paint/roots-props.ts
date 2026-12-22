@@ -107,8 +107,14 @@ export function sittingStone(c: Ctx, x: number, y: number, w: number) {
   }
 }
 
-/** The watering can, rusted through, `s` tall, standing at (x, y). */
-export function wateringCan(c: Ctx, x: number, y: number, s: number) {
+/** The watering can, `s` tall, standing at (x, y): rusted through, or new. */
+export function wateringCan(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  rusted = true,
+) {
   const way = side(x);
   const w = s * 0.74;
   const metal = (
@@ -129,6 +135,7 @@ export function wateringCan(c: Ctx, x: number, y: number, s: number) {
       const at = Math.max(-1, Math.min(1, k));
       const rusty = clamp01((flakes - 0.42) * 5);
       const tin = lit(ROOTS.slate, ROOTS.slateLit, ROOTS.slateDeep, at, px, py);
+      if (!rusted) return solid(tin);
       const rust = lit(ROOTS.rust, ROOTS.amber, ROOTS.rustDeep, at, px, py);
       return solid(mix(tin, rust, 0.35 + rusty * 0.65));
     });
@@ -147,7 +154,11 @@ export function wateringCan(c: Ctx, x: number, y: number, s: number) {
     ] as const;
   });
   band(c, hoop, s * 0.085);
-  c.fillStyle = css(lit(ROOTS.rust, ROOTS.amber, ROOTS.rustDeep, -0.1, x, y));
+  c.fillStyle = css(
+    rusted
+      ? lit(ROOTS.rust, ROOTS.amber, ROOTS.rustDeep, -0.1, x, y)
+      : lit(ROOTS.slate, ROOTS.slateLit, ROOTS.slateDeep, -0.1, x, y),
+  );
   c.fill();
   ink(c, 2.4, 0.9);
   // The spout, up and away, and its rose.
@@ -199,7 +210,7 @@ export function wateringCan(c: Ctx, x: number, y: number, s: number) {
   );
   c.beginPath();
   c.ellipse(x, y - s * 0.86, w * 0.44, s * 0.075, 0, 0, Math.PI * 2);
-  c.fillStyle = css(ROOTS.rustDeep);
+  c.fillStyle = css(rusted ? ROOTS.rustDeep : ROOTS.slateDeep);
   c.fill();
   ink(c, 2.2, 0.9);
   for (const band of [0.62, 0.2]) {
@@ -213,6 +224,7 @@ export function wateringCan(c: Ctx, x: number, y: number, s: number) {
     );
     ink(c, 1.5, 0.6);
   }
+  if (!rusted) return;
   const hole: [number, number][] = [
     [x + w * 0.02, y - s * 0.5],
     [x + w * 0.16, y - s * 0.46],

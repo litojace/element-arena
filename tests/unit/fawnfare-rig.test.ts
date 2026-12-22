@@ -172,6 +172,7 @@ describe("Fawnfare's poses", () => {
         "walk",
         "hush",
         "scoot",
+        "offer",
         "peek",
       ].sort(),
     );

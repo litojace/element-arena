@@ -30,11 +30,26 @@ const hall = (across: number, carried?: true): Backdrop => ({
   lamp: { x: 50, bottom: 29, ...(carried && { carried }) },
 });
 
+/** When the old picture gives way to now, ms from its panel's start. */
+export const BACK_TO_NOW = { at: 6200, over: 1500 };
+
 export const ROOTS_BACKDROPS = {
   "root-cavern": hall(50),
   "root-cavern-lamps": hall(50, true),
   "root-west": hall(22),
   "root-east": hall(78),
+  // A hundred years ago, then now, from the same spot (c8.seed, panel 11).
+  "root-long-ago": {
+    layers: {
+      mid: [
+        { picture: "roots-hall-then", across: 78 },
+        { picture: "roots-hall", across: 78, ...BACK_TO_NOW },
+        { picture: "roots-shade", across: 78, lamplit: true, ...BACK_TO_NOW },
+      ],
+    },
+    ground: "painted",
+    lamp: { x: 50, bottom: 29, carried: true },
+  },
   "root-tunnel": {
     layers: {
       mid: [

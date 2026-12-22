@@ -8,6 +8,8 @@ import { ROOTS_COURT_SET } from "./roots-court";
 import { ROOTS_ABOVE_SET } from "./roots-above";
 import { ROOTS_HOLLOW_SET } from "./roots-hollow";
 import { ROOTS_RIDGE_SET } from "./roots-ridge";
+import { ROOTS_THEN_SET } from "./roots-then";
+import { ROOTS_THINGS_SET } from "./roots-things";
 import { ROOTS_TUNNEL_SET } from "./roots-tunnel";
 import type { ScenerySet } from "./scene-picture";
 import { SHALLOWS_SET } from "./shallows";
@@ -53,6 +55,8 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   ROOTS_RIDGE_SET,
   ROOTS_ABOVE_SET,
   ROOTS_HOLLOW_SET,
+  ROOTS_THEN_SET,
+  ROOTS_THINGS_SET,
   SQUARE_SET,
   INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,

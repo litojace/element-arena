@@ -1,0 +1,109 @@
+/**
+ * Small things the finale's cast has about it (ThingInHand), each a picture
+ * of its own: the yuzu Sunbara lends Fawnfare, and the snail that has taken
+ * Mossloth for a rock.
+ */
+import { bloom, css, grain, ink, mix, type Ctx, type RGB } from "./brush";
+import type { ScenerySet } from "./scene-picture";
+
+const YUZU = { w: 150, h: 150 } as const;
+/** Sunbara's own fruit (creature-design.ts, its gradient and its leaf). */
+const PEEL: RGB = [255, 206, 74],
+  PEEL_LIT: RGB = [255, 246, 194],
+  PEEL_DEEP: RGB = [224, 138, 22],
+  LEAF: RGB = [124, 196, 106];
+
+const ball = (
+  c: Ctx,
+  { x, y, rx, ry }: { x: number; y: number; rx: number; ry: number },
+  colour: (turn: number) => RGB,
+) => {
+  const shape = () => {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  };
+  shape();
+  grain(
+    c,
+    { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 },
+    1.5,
+    // Lit from its upper left.
+    (px, py) =>
+      colour(Math.hypot((px - x) / rx + 0.32, (py - y) / ry + 0.4) / 1.5),
+  );
+  shape();
+};
+
+function yuzu(c: Ctx) {
+  ball(c, { x: 72, y: 94, rx: 52, ry: 48 }, (away) =>
+    away < 0.5
+      ? mix(PEEL_LIT, PEEL, away * 2)
+      : mix(PEEL, PEEL_DEEP, Math.min(1, away * 2 - 1)),
+  );
+  ink(c, 4, 0.9);
+  bloom(c, 54, 74, 20, 12, [255, 255, 255], 0.6);
+  c.beginPath();
+  c.moveTo(72, 48);
+  c.quadraticCurveTo(94, 6, 138, 22);
+  c.quadraticCurveTo(114, 56, 72, 48);
+  c.closePath();
+  c.fillStyle = css(LEAF);
+  c.fill();
+  ink(c, 3.6, 0.9);
+}
+
+const SNAIL = { w: 170, h: 120 } as const;
+const SKIN: RGB = [214, 196, 150],
+  SHELL: RGB = [186, 122, 74],
+  SHELL_LIT: RGB = [232, 184, 126],
+  SHELL_DEEP: RGB = [116, 68, 48];
+
+function snail(c: Ctx) {
+  // Its foot, its neck and head up at the left, two stalks.
+  for (const [x, y] of [
+    [20, 18],
+    [42, 14],
+  ] as const) {
+    c.beginPath();
+    c.moveTo(36, 56);
+    c.quadraticCurveTo(x + 6, 40, x, y);
+    ink(c, 4, 0.9);
+    c.beginPath();
+    c.arc(x, y, 5, 0, Math.PI * 2);
+    c.fillStyle = css(SKIN);
+    c.fill();
+    ink(c, 3, 0.9);
+  }
+  c.beginPath();
+  c.moveTo(20, 64);
+  c.bezierCurveTo(16, 44, 44, 42, 48, 60);
+  c.bezierCurveTo(54, 84, 74, 92, 98, 94);
+  c.bezierCurveTo(124, 96, 146, 100, 164, 111);
+  c.quadraticCurveTo(110, 117, 48, 113);
+  c.bezierCurveTo(28, 110, 24, 84, 20, 64);
+  c.closePath();
+  c.fillStyle = css(SKIN);
+  c.fill();
+  ink(c, 3.6, 0.9);
+  ball(c, { x: 100, y: 66, rx: 44, ry: 42 }, (away) =>
+    away < 0.45
+      ? mix(SHELL_LIT, SHELL, away / 0.45)
+      : mix(SHELL, SHELL_DEEP, Math.min(1, (away - 0.45) / 0.55)),
+  );
+  ink(c, 3.8, 0.9);
+  c.beginPath();
+  for (let i = 0; i <= 70; i++) {
+    const a = i * 0.17 + 2.6,
+      r = 40 * (1 - i / 74);
+    c.lineTo(100 + Math.cos(a) * r, 66 + Math.sin(a) * r * 0.95);
+  }
+  ink(c, 2.8, 0.7);
+}
+
+export const ROOTS_THINGS_SET = {
+  id: "roots-things",
+  pictures: {
+    "lent-yuzu": { ...YUZU, paint: yuzu },
+    "resting-snail": { ...SNAIL, paint: snail },
+  },
+} satisfies ScenerySet;

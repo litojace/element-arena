@@ -14,7 +14,8 @@
 // - bump: a headbutt landed, and stayed in: its head bowed, its brow
 //   resting on whoever took it, the buds up ("DO!").
 // - hush: sitting, both hooves over its mouth, small; scoot: the same,
-//   backing off in short hops; peek: one hoof comes down ("Shh").
+//   backing off in short hops; peek: one hoof comes down ("Shh"); offer:
+//   that hoof, held out to whoever is there.
 // - sit: hind legs folded under the haunches, forelegs straight, the tail
 //   curled forward. Its rest in the Plaza and the comic.
 //
@@ -33,7 +34,8 @@ export type FawnMove =
   | "sit"
   | "hush"
   | "scoot"
-  | "peek";
+  | "peek"
+  | "offer";
 export const FAWN_MOVES: readonly FawnMove[] = [
   "stand",
   "walk",
@@ -44,6 +46,7 @@ export const FAWN_MOVES: readonly FawnMove[] = [
   "hush",
   "scoot",
   "peek",
+  "offer",
 ];
 
 /** The expression each move wears unless it is given one. */
@@ -57,6 +60,7 @@ export const MOVE_FACE: Record<FawnMove, Expression> = {
   hush: "scared",
   scoot: "scared",
   peek: "curious",
+  offer: "curious",
 };
 
 /** How long a headbutt takes, crouch to recovery (seconds). */
@@ -192,6 +196,10 @@ export function fawnPose(input: FawnPoseInput): Pose {
     sit(pose, stage, view);
     hush(pose, view, move === "peek");
     if (move === "scoot" && !reduced) scoot(pose, view, t);
+  }
+  if (move === "offer") {
+    sit(pose, stage, view);
+    offer(pose, view);
   }
   if (!reduced) {
     const b = breath(stage, time);
@@ -334,6 +342,16 @@ function hush(pose: Pose, view: View, peeks: boolean) {
       if (l?.kind === "reach") l.by = [l.by[0] - 3, l.by[1] - 3];
     }
   }
+}
+
+/** Where its hooves are as it holds one out in profile, from its mouth. */
+const OFFER = { out: [-12, 31], kept: [4, 0] } as const;
+/** One hoof still at its mouth, the other held out, low, to a friend. */
+function offer(pose: Pose, view: View) {
+  hush(pose, view, true);
+  if (view !== "left") return;
+  pose.legs.legFarFore = { kind: "reach", by: [...OFFER.kept] };
+  pose.legs.legNearFore = { kind: "reach", by: [...OFFER.out] };
 }
 
 /** One hop back on its haunches (s), and how high (art units). */

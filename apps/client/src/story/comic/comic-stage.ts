@@ -34,6 +34,7 @@ import {
   facingAt,
   finalFacing,
   finalMood,
+  asleepAt,
   finalPose,
   opensAt,
 } from "./comic-timing";
@@ -61,6 +62,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     ],
     shell: a.shell ?? false,
     emptyHands: a.emptyHands,
+    bareHead: a.bareHead,
     light: a.light,
     lean: a.lean,
     changed: !!a.changes,
@@ -68,6 +70,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     crest: a.crest?.lean,
     crestBent: a.crest?.bent,
     mood: finalMood(a),
+    asleep: asleepAt(a, Infinity),
   };
 }
 

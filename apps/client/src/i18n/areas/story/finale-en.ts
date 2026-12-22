@@ -81,4 +81,29 @@ export const storyFinale = {
     "Tidelotl said our tussles shake things loose. …It was half right.",
   "story.finale.everyEcho": "Every Echo we ever shook loose. They hear it too.",
   "story.finale.thisSide": "Nobody snuffs anybody. I've got this side.",
+  "story.finale.satDown": "…Mine sat down. Mine NEVER sits down.",
+  "story.finale.notAngry":
+    "They weren't angry. They wanted it to finish the song.",
+  "story.finale.upAlready": "Oh. That. Is it up already?",
+  "story.finale.whatYear": "What year is it?",
+  "story.finale.youPlanted": "YOU planted it?!",
+  "story.finale.dayWeMet":
+    "You planted it the day we met. The Hum had a wobble that day, too.",
+  "story.finale.oneMoreNote": "It wanted one more note. So I planted one.",
+  "story.finale.wobbleStopped":
+    "And the wobble stopped! I thought you'd fixed it.",
+  "story.finale.didFixIt": "I did fix it. I just didn't say how long it takes.",
+  "story.finale.thenISat": "I was going to water it. …Then I sat down.",
+  "story.finale.askGardener": "I left myself a note: ask the gardener.",
+  "story.finale.forgotWho": "I forgot to write who.",
+  "story.finale.rightPastYou":
+    "We asked every gardener in the world. We walked right PAST you!",
+  "story.finale.veryPolite": "I know. You were very polite.",
+  "story.finale.and": "AND?!",
+  "story.finale.wasTheBaby": "So it WAS the baby?",
+  "story.finale.wokeUp":
+    "It slept for a hundred years. This season it woke up, and heard a song.",
+  "story.finale.sangAlong": "So it sang along.",
+  "story.finale.oneNoteShort": "It isn't broken. It's one note short.",
+  "story.finale.justNew": "So it isn't wrong. It's just new.",
 };

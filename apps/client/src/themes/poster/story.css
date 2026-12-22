@@ -266,6 +266,12 @@
     hue-rotate(210deg) saturate(2);
 }
 
+/* Somebody in a picture from long ago: its colours gone to sepia and moss. */
+:root[data-ui="poster"] .story-comic .sc-panel .sc-actor.is-faded {
+  filter: grayscale(1) sepia(0.75) hue-rotate(8deg) saturate(1.15)
+    brightness(0.86);
+}
+
 /* ── lettered sound: cream, ink edge, the element as its hard shadow ── */
 :root[data-ui="poster"] .story-comic .sc-sound {
   position: absolute;

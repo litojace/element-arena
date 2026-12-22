@@ -55,6 +55,8 @@ export interface ActorLeg {
   /** Where it gets to, from its spot, in percent of the panel (`up`: off
    *  the ground, its shadow staying on it). */
   to: { x?: number; up?: number };
+  /** On the back of someone who walks: at their pace, in its own pose. */
+  rides?: true;
   /** How it goes; none: in the pose it holds (it floats, it slides). */
   gait?: "walk" | "run";
   /** How high it leaps on the way, in percent of the panel. */
@@ -100,6 +102,13 @@ export interface ComicActor {
    * skin may hold anything).
    */
   emptyHands?: true;
+  /** Its yuzu is somebody else's for now: Sunbara's head, bare. */
+  bareHead?: true;
+  /** Its eyes closed in sleep; nodding off in the panel, from `at` ms on.
+   *  (Fawnfare's.) */
+  asleep?: true | { at: number };
+  /** In an old picture's colours: somebody of a layer, long ago. */
+  faded?: true;
   /** Only its shape, dark: a crowd in the night (ComicActor.layer's). */
   silhouette?: boolean;
   /** How much night air lies before a silhouette: 0 (dark, none) to 1. */
@@ -253,6 +262,9 @@ export interface ComicSound {
    * note's alone: the largest, green, landing slowly and long to fade.
    */
   size: SoundSize;
+  /** A sung note's name, by its place on the scale (0 is DO): it takes its
+   *  Keeper's colour (octave/note-colours.ts). */
+  note?: number;
   /** When it lands, ms from the panel's start. */
   at?: number;
   /** It drifts up and fades after landing (a hum, a snore), once. */
