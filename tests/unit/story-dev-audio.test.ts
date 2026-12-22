@@ -22,6 +22,7 @@ describe("story-dev", () => {
       sfx() {},
       holdMusic() {},
       prepare() {},
+      prepareSounds: async () => {},
       cueSong: () => true,
       endSong() {},
     };

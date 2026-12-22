@@ -3,7 +3,7 @@ import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
 import {
-  SOUND_FILES,
+  LAUNCH_SOUNDS,
   SoundLibrary,
 } from "../../apps/client/src/sounds/sound-files";
 
@@ -99,8 +99,8 @@ function recorded() {
   audio.sounds = new SoundLibrary(null);
   return audio;
 }
-/** Every recording, whatever the comics add to the list. */
-const RECORDINGS = Object.keys(SOUND_FILES).length;
+/** The recordings ready from launch, whatever is added to the list. */
+const RECORDINGS = LAUNCH_SOUNDS.length;
 /** Lets what is queued finish: the recordings decode one after another. */
 const flush = async () => {
   for (let i = 0; i < 40 + RECORDINGS * 12; i++) await Promise.resolve();
@@ -432,7 +432,7 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   const before = ctx.oscillators.length;
   audio.cue("star-1");
   expect(ctx.oscillators.length).toBeGreaterThan(before);
-  // Decoded at launch, after the Lobby's song: every recording.
+  // Decoded at launch, after the Lobby's song: those any screen may play.
   await flush();
   await flush();
   expect(audio.sounds.decoded()).toHaveLength(RECORDINGS);
@@ -466,4 +466,43 @@ it("leaves the recordings alone with the effects off, and fetches them when they
   await flush();
   await flush();
   expect(audio.sounds.decoded()).toHaveLength(RECORDINGS);
+});
+
+// The story's recordings once all came at launch, one after another. With
+// five chapters' sounds there, 30 were still coming when a duel had started
+// (match-nothing-loads.spec.ts, 22 Dec 2026).
+it("fetches a comic's own recordings as it opens, none at launch", async () => {
+  allowed = true;
+  const fetched: string[] = [];
+  const audio = recorded();
+  audio.sounds = new SoundLibrary(async (url) => {
+    fetched.push(url);
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  expect(audio.sounds.decoded().sort()).toEqual([...LAUNCH_SOUNDS].sort());
+  const launched = fetched.length;
+  await audio.prepareSounds(["story-hum", "story-pop", "star-1"]);
+  expect(audio.sounds.ready("story-hum")).toBeDefined();
+  expect(audio.sounds.ready("story-pop")).toBeDefined();
+  expect(audio.sounds.ready("story-burst")).toBeUndefined();
+  expect(fetched).toHaveLength(launched + 2);
+});
+it("remembers a comic's recordings while the effects are off", async () => {
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => (key === "arena-effects" ? "0" : null),
+    setItem: vi.fn(),
+  });
+  allowed = true;
+  const audio = recorded();
+  audio.sounds = new SoundLibrary(
+    async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
+  );
+  audio.start();
+  await audio.prepareSounds(["story-hum"]);
+  expect(audio.sounds.decoded()).toEqual([]);
+  audio.set("effects", 0.6);
+  await flush();
+  expect(audio.sounds.ready("story-hum")).toBeDefined();
 });

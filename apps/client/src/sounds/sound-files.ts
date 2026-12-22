@@ -16,10 +16,11 @@ import type { CueId } from "../sfx-recipes";
  * first): short CC0 recordings, cut and levelled (sounds/CREDITS.md has
  * each one's source, author and licence, and how it was cut). They play
  * through the effects bus like the synthesized effects (audio.ts `sfx`),
- * so the Effects slider and mute apply. All are fetched and decoded at
- * launch, a few kilobytes each, so none loads when it is due; a sound
- * whose file can't be had plays its synthesized recipe instead. New ones
- * are a set of their own in files/ and one line here.
+ * so the Effects slider and mute apply. Those any screen may play
+ * (LAUNCH_SOUNDS) are fetched and decoded at launch, a comic's own as it
+ * opens (audio.ts, `prepareSounds`), so none loads when it is due, nor
+ * during a fight; a sound whose file can't be had plays its synthesized
+ * recipe instead. New ones are a set of their own in files/ and one line here.
  */
 const ALL = {
   ...STORY_COMIC_SOUNDS,
@@ -58,19 +59,25 @@ export const CUE_SOUNDS: Partial<Record<CueId, SoundId>> = {
   "stars-all": "stars-all",
 };
 
+/** Those a cue of the game's may play on any screen: ready from launch. */
+export const LAUNCH_SOUNDS: readonly SoundId[] = Object.values(CUE_SOUNDS);
+
 /** Downloads a sound's bytes; null turns the recordings off (a test). */
 export type SoundFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
 const fetchBytes: SoundFetcher = async (url) => readSong(await fetch(url));
 
 /**
- * The recordings, fetched and decoded once, all at launch (audio.ts
- * `start`). A buffer plays in any audio context, so a context made again
- * after the app comes back from the background keeps them. One whose
- * download or decode failed is not asked for again: its recipe plays.
+ * The recordings, each fetched and decoded once, when first asked for
+ * (audio.ts: at launch, and as a comic opens). A buffer plays in any audio
+ * context, so a context made again after the app comes back from the
+ * background keeps them. One whose download or decode failed is not asked
+ * for again: its recipe plays.
  */
 export class SoundLibrary {
   private buffers = new Map<SoundId, AudioBuffer>();
-  private loading?: Promise<void>;
+  private asked = new Set<SoundId>();
+  /** One decode at a time (iOS's WebKit has crashed decoding several). */
+  private queue: Promise<void> = Promise.resolve();
   constructor(private fetcher: SoundFetcher = fetchBytes) {}
   /** The decoded recording, if it is ready. */
   ready(id: SoundId) {
@@ -80,22 +87,30 @@ export class SoundLibrary {
   decoded() {
     return [...this.buffers.keys()];
   }
-  /** Fetch and decode every sound, one after another; once. */
-  load(context: BaseAudioContext) {
-    if (!this.fetcher) return Promise.resolve();
-    this.loading ??= (async () => {
-      for (const id of Object.keys(SOUND_FILES) as SoundId[]) {
-        // Left out of this build (build-tools/story-cut.ts).
-        if (!SOUND_FILES[id].url) continue;
-        try {
-          const bytes = await this.fetcher!(SOUND_FILES[id].url);
-          this.buffers.set(id, await decode(context, bytes));
-        } catch (error) {
-          // Said in the console (Safari's Web Inspector on an iPhone).
-          console.warn(`Sound: ${id} not loaded, its recipe plays`, error);
-        }
-      }
-    })();
-    return this.loading;
+  /** Fetch and decode `ids`, one after another, each once: done when all are. */
+  load(context: BaseAudioContext, ids: Iterable<SoundId>) {
+    const { fetcher } = this;
+    if (!fetcher) return Promise.resolve();
+    for (const id of ids) {
+      if (this.asked.has(id)) continue;
+      this.asked.add(id);
+      this.queue = this.queue.then(() => this.fetchOne(context, id, fetcher));
+    }
+    return this.queue;
+  }
+  private async fetchOne(
+    context: BaseAudioContext,
+    id: SoundId,
+    fetcher: NonNullable<SoundFetcher>,
+  ) {
+    const { url } = SOUND_FILES[id];
+    // (No file: a build without the story leaves it out.)
+    if (!url) return;
+    try {
+      this.buffers.set(id, await decode(context, await fetcher(url)));
+    } catch (error) {
+      // Said in the console (Safari's Web Inspector on an iPhone).
+      console.warn(`Sound: ${id} not loaded, its recipe plays`, error);
+    }
   }
 }

@@ -23,6 +23,8 @@ import type { CueTuning } from "./cues/cue";
 export interface ComicAudio extends ComicMusicAudio {
   /** Let a tap start the audio context (a page tap is not a button). */
   unlock(): void;
+  /** Fetch and decode recordings about to play; done when they are ready. */
+  prepareSounds(ids: Iterable<SoundId>): Promise<void>;
   /** A cue: `sound`'s recording when it is decoded, else its recipe. */
   sfx(call: SoundCall | null, sound?: SoundId): void;
   /** Fade the song out while the comic is open, back in when it closes. */
