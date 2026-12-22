@@ -122,6 +122,16 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   state from three sides, today above and new below. Look for a gap at a joint, a
   part cut off, a thing out of the paw, a tail through the body, a prop out of sight.
 
+## The light of a cast
+
+One soft light in the champion's color at the hand it casts with, in place of
+today's ring, element sign and Cindrake's wedge (`champion-redesign/cast-light.ts`).
+It is bigger for a bigger move, fades in over 80 ms and out over 120, and has no
+bands and no pulse. `castHand` names the hand, fin, wing or grip when it is not the
+soft build's paw. From behind, the body, shell and tail are in front of it, so only
+what reaches past the outline shows; a hand that swings out clear of the body
+(`out`) has its light over it for as long as it is out.
+
 ## Outline
 
 The game's own: drawn at 2.1, thinned to 0.8 by the renderer, in the palette's
@@ -132,6 +142,16 @@ the line is left open. Inner lines are 1.5 to 2.1.
 
 - Eyes are the game's own drawing, each champion keeping its style and ring
   color. 7.5 to 10 wide, set low and well apart. Every mood must still work.
+- **A fighting face lowers an eyelid; nothing is painted over the eye**
+  (`art/fighting-lid.ts`). The eye is cut along a line that comes down toward the
+  nose, so the coat, its markings and a skin's pattern show over the lid with no
+  step in color. The eye's outline follows the edge, and the star sinks with the
+  lid and stays whole. The brow (3.4) lies just above and along it, with clear
+  coat between them. Under a strap or a band the lid and the brow come down
+  together (`lowLid`). An eye of light (Duskveil) takes the same cut, no outline.
+  Closed eyes (Sunbara) get the brow alone, clear of the fringe (`lowBrow`).
+- **A blink is one clean closed lid**, the happy eyes' arc turned over, never the
+  open eye squashed flat.
 - The nose and mouth are the animal's. Blush stays, at about 60%.
 
 ## The back
