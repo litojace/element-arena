@@ -1,7 +1,7 @@
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
-import { duskveilSleeves, nearSleeve } from "../duskveil-dress";
+import { duskveilSleeves, nearShoulder, nearSleeve } from "../duskveil-dress";
 import { lantern, litEye } from "../duskveil-light";
 import { definitions, dot, flat, group, line, path } from "../kit";
 import { sided } from "../limbs";
@@ -184,27 +184,30 @@ const sleeve = (
   name: string,
   at: (d: string) => string,
   handX: number,
-) =>
-  dot(handX, 156, 7, 6.6, t.p.dark) +
-  dot(handX, 156, 5.7, 5.3, mixHex(t.p.light, "#ffffff", 0.3)) +
-  k.form(
-    `${at("M118 119Q138 124 146 138Q150 146 150 152Q142 158 129 154Q127 143 115 134")}Z`,
-    k.linear(
-      name,
-      [0, 118, 0, 156],
-      [
-        [0, t.p.mid],
-        [0.55, t.coat],
-        [1, t.p.mid],
-      ],
-    ),
-    line(at("M129 151Q140 154 150 149"), t.deep, 3.4, 0.55),
-    {
-      outline: at(
-        "M118 119Q138 124 146 138Q150 146 150 152Q142 158 129 154Q127 143 115 134",
-      ),
-    },
+  shoulder = "",
+) => {
+  const edge = at(
+    `M118 119Q138 124 146 138Q150 146 150 152Q142 158 129 154Q127 143 115 134${shoulder}`,
   );
+  return (
+    dot(handX, 156, 7, 6.6, t.p.dark) +
+    dot(handX, 156, 5.7, 5.3, mixHex(t.p.light, "#ffffff", 0.3)) +
+    k.form(
+      `${edge}Z`,
+      k.linear(
+        name,
+        [0, 118, 0, 156],
+        [
+          [0, t.p.mid],
+          [0.55, t.coat],
+          [1, t.p.mid],
+        ],
+      ),
+      line(at("M129 151Q140 154 150 149"), t.deep, 3.4, 0.55),
+      { outline: edge },
+    )
+  );
+};
 const mantle = (k: Kit, t: Tones, dir: RedesignView) => {
   const side = dir === "left";
   const d = side
@@ -285,7 +288,7 @@ export const duskveilPolished: Redesign = {
           : sleeve(k, t, "sleeveL", sided(-1), 60) + (dressed?.armL ?? ""),
         armR:
           (side
-            ? sleeve(k, t, "sleeveN", nearSleeve, 82)
+            ? sleeve(k, t, "sleeveN", nearSleeve, 82, nearShoulder(119))
             : sleeve(k, t, "sleeveR", sided(1), 140)) + (dressed?.armR ?? ""),
         scarf: mantle(k, t, dir),
         tail: crook(

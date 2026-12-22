@@ -1,11 +1,12 @@
 import { mixHex } from "../../champion-markings";
 import {
+  alongSpine,
   line,
   mirroredPath,
   mirroredStrokes,
   path,
-  ribbon,
-  ribbonEdge,
+  smooth,
+  type SpinePoint,
 } from "../kit";
 import type { RedesignView, Sleeve } from "../registry";
 import type { Spine } from "./materials";
@@ -156,33 +157,52 @@ const SPINE_EASE: Record<Sleeve["cut"], readonly [number, number]> = {
   fitted: [2, 2.4],
   wide: [2, 6.4],
 };
-/** Half as long as a cuff on a tentacle is. */
-const SPINE_CUFF = 2.6;
+/** A tentacle's cuff: half its length, and how far it bows toward the tip. */
+const SPINE_CUFF = { half: 2.3, bow: 3.2, over: 0.9 };
+/** The spine point a sleeve on a tentacle ends at: past the first bend. */
+const SPINE_WRIST = 2;
+
+/** A band that wraps a tentacle at one place on its spine. */
+function wristband({ x, y, half, dx, dy }: SpinePoint) {
+  const { half: long, bow, over } = SPINE_CUFF,
+    wide = half + over;
+  const at = (along: number, across: number) =>
+    `${(x + dx * along - dy * across).toFixed(1)} ${(y + dy * along + dx * across).toFixed(1)}`;
+  return `M${at(-long, wide)}Q${at(bow - long, 0)} ${at(-long, -wide)}L${at(long, -wide)}Q${at(2 * bow + long, 0)} ${at(long, wide)}Z`;
+}
 /** A sleeve on a tentacle: it covers the first bend and leaves the curl bare. */
 export function spineSleeve(k: Kit, sleeve: Sleeve, arm: Spine, name: string) {
-  const [root, elbow, wrist] = arm;
   const [snug, hem] = SPINE_EASE[sleeve.cut];
-  const cloth: Spine = [
-    [root[0], root[1], root[2] + snug],
-    [elbow[0], elbow[1], elbow[2] + (snug + hem) / 2],
-    [wrist[0], wrist[1], wrist[2] + hem],
-  ];
-  const length = Math.hypot(wrist[0] - elbow[0], wrist[1] - elbow[1]);
-  const along = (by: number) =>
-    [
-      wrist[0] + ((wrist[0] - elbow[0]) / length) * by,
-      wrist[1] + ((wrist[1] - elbow[1]) / length) * by,
-      wrist[2] + hem + 1,
-    ] as const;
+  // Along the whole arm's curve, so the hem lies square across it.
+  const spots = alongSpine(arm, 6, [0, SPINE_WRIST / (arm.length - 1)]).map(
+    (spot, i, { length }) => ({
+      ...spot,
+      half: spot.half + snug + (hem - snug) * (i / (length - 1)),
+    }),
+  );
+  const side = (way: 1 | -1) =>
+    spots.map(({ x, y, half, dx, dy }): readonly [number, number] => [
+      x - dy * half * way,
+      y + dx * half * way,
+    ]);
+  const [root] = spots,
+    cap = root.half * 1.6,
+    [startX, startY] = side(1)[0];
+  const round = [root.x - root.dx * cap, root.y - root.dy * cap];
+  // Down one side, straight across the hem, up the other, round the shoulder.
+  const down = smooth(side(1), false),
+    up = smooth(side(-1).reverse(), false).replace("M", "L"),
+    over = [...round, startX, startY].map((n) => n.toFixed(1)).join(" ");
+  const cloth = `${down}${up}Q${over}Z`;
   return sewn(
     k,
     sleeve,
     {
-      cloth: ribbon(cloth),
-      edge: ribbonEdge(cloth),
-      cuff: ribbon([along(-SPINE_CUFF), along(SPINE_CUFF)]),
+      cloth,
+      edge: cloth,
+      cuff: wristband(spots[spots.length - 1]),
       folds: "",
-      light: [0, root[1] - 8, 0, wrist[1] + 12],
+      light: [0, arm[0][1] - 8, 0, arm[SPINE_WRIST][1] + 12],
     },
     name,
   );
