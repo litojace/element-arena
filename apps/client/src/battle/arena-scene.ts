@@ -3303,7 +3303,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         );
       }
       // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
-      // Sunlink: the ribbon to the ally it heals (drawn after the loop).
+      // Sunlink: the ribbon to the ally it heals (held.ts).
       const linked =
         serverPlayer.tether &&
         CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
@@ -3639,7 +3639,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         above,
       });
     }
-    kit.drawSunlinks(this);
+    kit.drawLetGo(this);
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);

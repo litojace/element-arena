@@ -7,6 +7,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type G } from "../fx-kits";
 import { CREAM, GOLD, glitter, healPlus } from "../fx-bits/light";
 import { clamp01, pop } from "../skins/fx-timing";
+import { hold, type Moment } from "./held";
 import { SQ, floorArc, leaf, type Pt } from "./solids";
 
 /**
@@ -16,9 +17,8 @@ import { SQ, floorArc, leaf, type Pt } from "./solids";
  * turns under the ally while it heals. When the link ends the ribbon rolls
  * itself up toward the ally and the flower closes.
  *
- * battle/arena-scene.ts says each frame who is linked (`holdSunlink`), and
- * then has every ribbon drawn (`drawSunlinks`): one that is no longer held
- * rolls up where it last hung.
+ * battle/arena-scene.ts says each frame who is linked (`holdSunlink`); a
+ * ribbon no longer held rolls up where it last hung (held.ts).
  */
 const INK = 0x7a3b12;
 const YELLOW = 0xffd145;
@@ -38,35 +38,13 @@ interface Ends {
   tx: number;
   ty: number;
 }
-interface Ribbon extends Ends {
-  since: number;
-  /** When it was last held (the scene's clock, ms). */
-  at: number;
-}
-const ribbons = new WeakMap<Phaser.Scene, Map<string, Ribbon>>();
 
 /** `id`'s sun is linked this frame, from (x, y) to the ally at (tx, ty). */
 export function holdSunlink(scene: Phaser.Scene, id: string, ends: Ends) {
-  const now = fxFor(scene).time,
-    held = ribbons.get(scene) ?? new Map<string, Ribbon>(),
-    was = held.get(id);
-  ribbons.set(scene, held);
-  held.set(id, { ...ends, since: was?.since ?? now, at: now });
+  hold(scene, `sunlink:${id}`, ends, UP, drawRibbon);
 }
 
-/** Every ribbon in the scene this frame, held or rolling up. */
-export function drawSunlinks(scene: Phaser.Scene) {
-  const held = ribbons.get(scene);
-  if (!held?.size) return;
-  const fx = fxFor(scene);
-  for (const [id, r] of held) {
-    const free = (fx.time - r.at) / 1000;
-    if (free > UP || (fx.reduced && free > 0)) held.delete(id);
-    else drawRibbon(fx, r, (fx.time - r.since) / 1000, clamp01(free / UP));
-  }
-}
-
-function drawRibbon(fx: Fx, r: Ribbon, age: number, rolled: number) {
+function drawRibbon(fx: Fx, { held: r, age, gone: rolled }: Moment<Ends>) {
   const feet = WORLD_ART.fighterFeet,
     at = { x: r.tx, y: r.ty + feet },
     len = Math.hypot(r.tx - r.x, r.ty - r.y),

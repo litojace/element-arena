@@ -270,48 +270,6 @@ const dustRing = (
     }),
   );
 
-/** Electromagnet: filings and grit dragged in from the rim, sparks at the core. */
-const electromagnetPhysics: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    r = z.radius;
-  if (progress > 0.95) return;
-  fx.trail(`em-pull${z.id}`, 0.03, () => {
-    const aa = Math.random() * TAU,
-      px = z.x + Math.cos(aa) * r,
-      py = z.y + Math.sin(aa) * r * SQ;
-    fx.burst({
-      x: px,
-      y: py,
-      z: 6,
-      count: 1,
-      kind: "debris",
-      color: [0xd4dde9, 0x8a94a4, 0x6b5a48],
-      angle: aa + Math.PI,
-      spread: 0.15,
-      speed: [r * 1.2, r * 1.8],
-      up: [10, 40],
-      life: [0.45, 0.6],
-      size: [1.2, 2.2],
-      drag: 0.4,
-    });
-  });
-  fx.trail(`em-core${z.id}`, 0.08, () =>
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 20,
-      count: 2,
-      kind: "spark",
-      color: [WHITE, 0xff5f57, 0x9fe8ff],
-      speed: [60, 180],
-      up: [80, 220],
-      life: [0.3, 0.5],
-      size: [0.9, 1.5],
-      grav: 1000,
-      bounce: 0.4,
-    }),
-  );
-};
 /** Whiteout: snow driving sideways, ice chips, frost on the floor. */
 const whiteoutPhysics: ZoneFn = (g, z, progress) => {
   const fx = fxFor(g.scene),
@@ -538,7 +496,6 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   cast["crystal-cage"] = then(kit.cast["crystal-cage"], cage);
   zone["sunfire-pillar"] = then(kit.zone["sunfire-pillar"], sunfire);
   // The physical side of every older ultimate.
-  zone.electromagnet = then(zone.electromagnet, electromagnetPhysics);
   zone.whiteout = then(zone.whiteout, whiteoutPhysics);
   zone["chestnut-storm"] = then(zone["chestnut-storm"], stormPhysics);
   cast.landslide = then(cast.landslide, landslideDig);
