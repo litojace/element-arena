@@ -15,7 +15,7 @@ const INK = ["body", "tail", "paw"],
   FACE = ["body"];
 
 export const inkpurr: KeeperHabit = {
-  groups: [{ parts: ["puddle"] }, { parts: INK, loop: "breathe" }],
+  groups: [{ parts: ["puddle"] }, { parts: INK }],
   over: { body: ["blink", "tap"], "wall-eyes": ["wall-blink"] },
   loops: { tail: "sway" },
   pivots: { ...pivot(INK, 0, 0), tail: [-28, -14] },

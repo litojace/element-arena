@@ -7,14 +7,12 @@
 
 /** A loop's class in themes/poster/den-keepers.css: `dk-<loop>`. */
 export type KeeperLoop =
-  | "breathe"
   | "doze"
   | "soak"
   | "sway"
   | "rise"
   | "lantern" // Lumiwick on the air
   | "flame"
-  | "ribbon"
   | "bounce" // Fizz on the air
   | "hover"; // Crackle on the air
 
@@ -164,6 +162,46 @@ export const shine = (
 /** One point for several parts that turn together. */
 export const pivot = (parts: readonly string[], x: number, y: number) =>
   Object.fromEntries(parts.map((p) => [p, [x, y] as const]));
+
+/**
+ * Frames played for `ms` from `at`, as frames of a whole act of `all` ms: at
+ * rest before and after. Without a first frame they begin from where the
+ * part is.
+ */
+export const within = (
+  frames: readonly Keyframe[],
+  { at = 0, ms }: { at?: number; ms: number },
+  all: number,
+): Keyframe[] => {
+  const placed = frames.map((f, i) => ({
+    ...f,
+    offset: (at + ms * (f.offset ?? i / (frames.length - 1))) / all,
+  }));
+  return [
+    ...(at > 0 && frames[0].offset === 0 ? [{ ...placed[0], offset: 0 }] : []),
+    ...placed,
+    ...(at + ms < all ? [{ ...placed[placed.length - 1], offset: 1 }] : []),
+  ];
+};
+/** Another face on, as an act's move: in and out by a short fade. */
+export const faceMove = ({
+  parts,
+  ms,
+  at = 0,
+}: NonNullable<KeeperAct["face"]>): KeeperMove => {
+  const fade = Math.min(0.4, 90 / ms);
+  return {
+    parts,
+    ms,
+    at,
+    frames: [
+      { opacity: 0, offset: 0 },
+      { opacity: 1, offset: fade },
+      { opacity: 1, offset: 1 - fade },
+      { opacity: 0, offset: 1 },
+    ],
+  };
+};
 
 /** From its first move to its last, ms. */
 export const lasts = ({ moves, face }: KeeperAct) =>

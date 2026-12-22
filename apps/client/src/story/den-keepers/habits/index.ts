@@ -17,7 +17,7 @@ import { snoozaku } from "./snoozaku";
 import { tidelotl, tidelotlOut } from "./tidelotl";
 
 export type { KeeperAct, KeeperLoop, KeeperMoments, KeeperMove } from "./kit";
-export { lasts, WHOLE } from "./kit";
+export { faceMove, lasts, WHOLE, within } from "./kit";
 
 export const HABITS: Record<BodyId, KeeperHabit> = {
   grumblecrag: cragmuff,

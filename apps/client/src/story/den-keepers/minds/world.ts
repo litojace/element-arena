@@ -56,6 +56,8 @@ import {
 
 /** At most this many go somewhere at once. */
 export const MOVE_AT_ONCE = 2;
+/** With so many on the move or in the middle of something, a whim waits. */
+const BUSY_AT_ONCE = 3;
 /** Taps further apart than this are forgotten, ms. */
 const REMEMBERS = 9000;
 /** The same two don't meet again for so long, ms. */
@@ -355,7 +357,14 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
   }
 
   const actOf = (life: Life, now: number) => {
-    const act = doing(life, now, asked.sight, () => taken(lives, life), random);
+    const act = doing(
+      life,
+      now,
+      asked.sight,
+      () => taken(lives, life),
+      random,
+      lives.filter((l) => !isFree(l, now)).length >= BUSY_AT_ONCE,
+    );
     if (act) minded(act, now);
     return act;
   };
@@ -390,7 +399,8 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
         const m = meeting(now);
         if (m) happens.push(m);
       }
-      for (const life of lives) {
+      // Whoever has been quiet the longest first.
+      for (const life of [...lives].sort((a, b) => a.stirs - b.stirs)) {
         const act = actOf(life, now);
         if (act) happens.push(act);
       }

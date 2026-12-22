@@ -4,8 +4,15 @@
  * (transform or opacity) of painted parts; what they are is habits/, when
  * they happen is minds/.
  */
-import { bareFace, wearFace, wearsFace } from "./faces";
-import { momentsOf, WHOLE, type KeeperAct, type KeeperMove } from "./habits";
+import {
+  faceMove,
+  lasts,
+  momentsOf,
+  WHOLE,
+  within,
+  type KeeperAct,
+  type KeeperMove,
+} from "./habits";
 import type { BodyId } from "./who";
 import type { RestingView } from "./rooms/slots";
 
@@ -25,11 +32,12 @@ function momentsNow(keeper: HTMLElement) {
     : undefined;
 }
 
-/** What each does now, to stop it for a tap. */
+/** What each does now, to stop it for a tap; and until when it has a face on. */
 const playing = new WeakMap<HTMLElement, Map<Animation, HTMLElement>>();
+const faceUntil = new WeakMap<HTMLElement, number>();
 
-/** Its breath and bob wait meanwhile (den-keepers.css): two at once on one
- * body are never seen, and each running one costs the Lobby every frame. */
+/** Its loop waits meanwhile (den-keepers.css): under an act it isn't seen, and
+ * every running animation costs the Lobby something each frame. */
 const BUSY = "is-busy";
 
 function run(
@@ -51,19 +59,22 @@ function run(
     });
 }
 
-const face = (
-  keeper: HTMLElement,
-  { parts: names, ms, at }: NonNullable<KeeperAct["face"]>,
-) => wearFace(keeper, parts(keeper, names), ms, at);
-const play = (keeper: HTMLElement, moves: readonly KeeperMove[]) => {
-  for (const { parts: names, frames, ms, at = 0 } of moves)
-    for (const el of parts(keeper, names))
-      run(keeper, el, frames, { duration: ms, delay: at });
-};
+/**
+ * All of them together, a face with them, from one moment to one: the
+ * browser sorts the Lobby's layers anew at every start and every end, which
+ * costs more than what runs in between (docs/den-keepers.md, "What they cost
+ * the Lobby").
+ */
+function play(keeper: HTMLElement, { moves, face }: KeeperAct) {
+  const all = lasts({ moves, face });
+  if (face) faceUntil.set(keeper, performance.now() + (face.at ?? 0) + face.ms);
+  for (const move of face ? [...moves, faceMove(face)] : moves)
+    for (const el of parts(keeper, move.parts))
+      run(keeper, el, within(move.frames, move, all), { duration: all });
+}
 
 /** Whatever it was doing ends, gently: each part goes back to rest. */
 function stop(keeper: HTMLElement) {
-  bareFace(keeper);
   const was = [...(playing.get(keeper) ?? [])].map(([a, el]) => {
     const { transform, opacity } = getComputedStyle(el);
     return { a, el, from: { transform, opacity } };
@@ -78,8 +89,7 @@ export function act(keeper: HTMLElement, does: string) {
   const found = momentsNow(keeper)?.acts[does];
   // Off again already, or not where that can be done.
   if (!found) return;
-  if (found.face) face(keeper, found.face);
-  play(keeper, found.moves);
+  play(keeper, found);
 }
 
 /** The answer to a tap; `still` keeps only the face. */
@@ -87,13 +97,13 @@ export function answer(keeper: HTMLElement, still: boolean, ms: number) {
   const tap = momentsNow(keeper)?.tap;
   if (!tap) return;
   stop(keeper);
-  face(keeper, { parts: tap.face, ms });
-  if (still) return;
-  // From where it was stopped, not from rest.
-  play(
-    keeper,
-    tap.moves.map((m) => ({ ...m, frames: m.frames.slice(1) })),
-  );
+  play(keeper, {
+    face: { parts: tap.face, ms },
+    // From where it was stopped, not from rest.
+    moves: still
+      ? []
+      : tap.moves.map((m) => ({ ...m, frames: m.frames.slice(1) })),
+  });
 }
 
 const pick = <T>(list: readonly T[]) =>
@@ -112,21 +122,24 @@ export function blinking(
   const next = () => {
     timer = setTimeout(
       () => {
-        const awake = resting()
-          ? []
-          : keepers().filter(
-              (k) => momentsNow(k)?.blinks.length && !wearsFace(k),
-            );
+        const now = performance.now(),
+          awake = resting()
+            ? []
+            : keepers().filter(
+                (k) =>
+                  momentsNow(k)?.blinks.length &&
+                  now >= (faceUntil.get(k) ?? 0),
+              );
         if (awake.length) {
           const keeper = pick(awake);
-          face(keeper, {
-            parts: momentsNow(keeper)!.blinks,
-            ms: BLINK_MS,
+          play(keeper, {
+            face: { parts: momentsNow(keeper)!.blinks, ms: BLINK_MS },
+            moves: [],
           });
         }
         next();
       },
-      450 + Math.random() * 700,
+      700 + Math.random() * 1000,
     );
   };
   next();

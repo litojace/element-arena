@@ -37,7 +37,6 @@ export const prismell: KeeperHabit = {
   groups: [
     {
       parts: ["body", ...SHELL, "horns", ...HEAD],
-      loop: "breathe",
     },
   ],
   over: { head: ["blink", "tap"], shell: ["rainbow", "glints"] },

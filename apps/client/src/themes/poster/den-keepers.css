@@ -166,13 +166,9 @@
   width: 0;
   height: 0;
 }
-/* Closed eyes and the face for a tap wait over the one at rest (faces.ts). */
+/* Closed eyes and the face for a tap wait over the one at rest. */
 :root[data-ui="poster"] .dk-face {
   opacity: 0;
-  transition: opacity 90ms ease-in-out;
-}
-:root[data-ui="poster"] .dk-face.is-worn {
-  opacity: 1;
 }
 
 /* How lit a lantern's paper is; an act takes it up or down from here
@@ -187,9 +183,6 @@
 /* What each runs all the time, wherever it rests: they breathe, and those in
    the air bob, sway and flicker, softly, each at its own pace, so no two of
    them ever move as one. */
-:root[data-ui="poster"] .den-keepers .dk-breathe {
-  animation: dk-breathe 3.8s ease-in-out infinite;
-}
 :root[data-ui="poster"] .den-keepers .dk-doze {
   animation: dk-doze 4.8s ease-in-out infinite;
 }
@@ -208,9 +201,6 @@
 :root[data-ui="poster"] .den-keepers .dk-flame {
   animation: dk-flame 2.6s ease-in-out infinite;
 }
-:root[data-ui="poster"] .den-keepers .dk-ribbon {
-  animation: dk-ribbon 2.9s ease-in-out infinite;
-}
 :root[data-ui="poster"] .den-keepers .dk-bounce {
   transform-origin: 0 -44px;
   animation: dk-bounce 1.6s ease-in-out infinite;
@@ -222,11 +212,6 @@
 @keyframes dk-in {
   from {
     opacity: 0;
-  }
-}
-@keyframes dk-breathe {
-  50% {
-    transform: scale(1.015, 1.035);
   }
 }
 /* Deep and slow: in, a while, and out. */
@@ -279,15 +264,6 @@
   }
   80% {
     transform: rotate(-6deg) scale(1.05, 0.9);
-  }
-}
-@keyframes dk-ribbon {
-  0%,
-  100% {
-    transform: rotate(-10deg);
-  }
-  50% {
-    transform: rotate(12deg);
   }
 }
 /* The Twins swim as jellyfish do: gathered in, then up on a push. One in

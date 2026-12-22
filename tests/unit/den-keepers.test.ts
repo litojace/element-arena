@@ -12,9 +12,12 @@ import {
 import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
+  faceMove,
   HABITS,
   momentsOf,
   WHOLE,
+  within,
+  type KeeperAct,
 } from "../../apps/client/src/story/den-keepers/habits";
 import { SHEETS } from "../../apps/client/src/story/den-keepers/painted/sheets";
 import { bubbleSpot } from "../../apps/client/src/story/den-keepers/bubble-spot";
@@ -258,6 +261,45 @@ describe("the painted Keepers", () => {
           if (parts !== WHOLE && parts.some((p) => over.includes(p)))
             for (const f of frames) expect(f).not.toHaveProperty("transform");
     }
+  });
+
+  // An act's moves are played over its whole length (habits/kit.ts within):
+  // a second one of the same part would hide the first.
+  it.each(BODY_IDS)("%s: no two moves of an act pull at one part", (id) => {
+    for (const view of restsAs(id)) {
+      const { tap, acts } = momentsOf(id, view),
+        doings: [string, KeeperAct][] = [
+          ["tap", { moves: tap.moves, face: { parts: tap.face, ms: 1000 } }],
+          ...Object.entries(acts),
+        ];
+      for (const [name, { moves, face }] of doings) {
+        const pulls = [...moves, ...(face ? [faceMove(face)] : [])].flatMap(
+          ({ parts, frames }) =>
+            (parts === WHOLE ? [WHOLE] : [...parts]).map(
+              (p) => `${p} ${"transform" in frames[1] ? "moves" : "shows"}`,
+            ),
+        );
+        expect(new Set(pulls).size, `${view}, ${name}: ${pulls}`).toBe(
+          pulls.length,
+        );
+      }
+    }
+  });
+
+  it("a move keeps its moments inside a longer act, at rest around them", () => {
+    const frames = [
+      { offset: 0, opacity: 0 },
+      { offset: 0.5, opacity: 1 },
+      { offset: 1, opacity: 0 },
+    ];
+    expect(within(frames, { at: 500, ms: 1000 }, 2000)).toEqual([
+      { offset: 0, opacity: 0 },
+      { offset: 0.25, opacity: 0 },
+      { offset: 0.5, opacity: 1 },
+      { offset: 0.75, opacity: 0 },
+      { offset: 1, opacity: 0 },
+    ]);
+    expect(within(frames, { ms: 1000 }, 1000)).toEqual(frames);
   });
 
   it("each answers a tap with a move wherever it rests, and has a few things to do", () => {

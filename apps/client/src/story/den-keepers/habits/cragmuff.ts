@@ -4,7 +4,7 @@ import { hop, move, wag, WHOLE, type KeeperHabit } from "./kit";
 const HEAD = ["head"];
 
 export const cragmuff: KeeperHabit = {
-  groups: [{ parts: ["body", ...HEAD], loop: "breathe" }],
+  groups: [{ parts: ["body", ...HEAD] }],
   over: { head: ["blink", "tap"] },
   pivots: { head: [22, -52], body: [0, 0] },
   blinks: ["blink"],

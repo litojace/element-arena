@@ -25,6 +25,8 @@ export interface Doing {
 }
 /** A cue nobody could take in time is let go, ms. */
 const TOO_LATE = 2600;
+/** So long a whim waits for the others to be done, ms. */
+const PATIENT = 1400;
 /** How many of its last acts it doesn't repeat. */
 const REMEMBERS = 2;
 
@@ -86,13 +88,17 @@ function whim(
   return from ? from[Math.floor(random() * from.length)] : greetingOf(life);
 }
 
-/** What it does now, if it is time: its cue first, else a whim. */
+/**
+ * What it does now, if it is time: its cue first, else a whim, which waits a
+ * little while the den is `full` of doings.
+ */
 export function doing(
   life: Life,
   now: number,
   sight: Sight,
   others: () => readonly Box[],
   random: Random,
+  full: boolean,
 ): Doing | undefined {
   life.cues = life.cues.filter((c) => now - c.at < TOO_LATE);
   if (!isFree(life, now)) return undefined;
@@ -103,5 +109,6 @@ export function doing(
   }
   // One that is coming up isn't spoilt by a whim.
   if (now < life.stirs || cueSoon(life, now)) return undefined;
+  if (full && now < life.stirs + PATIENT) return undefined;
   return begin(life, whim(life, sight, others(), random), now, random);
 }

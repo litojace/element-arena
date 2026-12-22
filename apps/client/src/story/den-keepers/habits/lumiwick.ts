@@ -70,7 +70,6 @@ export const lumiwick: KeeperHabit = {
   over: { body: ["warm", "blink", "tap", "sleepy"] },
   loops: {
     wick: "flame",
-    "ribbon-near": "ribbon",
   },
   pivots: {
     body: [0, -20],
