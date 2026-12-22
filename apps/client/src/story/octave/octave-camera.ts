@@ -31,7 +31,9 @@ export function octaveCameraKeeper(
   return {
     x: middle("x"),
     y: middle("y"),
-    headroom: tall + LINE.high,
+    // From there to over the highest head (OctaveKeeper.above), and its line.
+    headroom:
+      middle("y") - Math.min(...homes.map(({ y }) => y)) + tall + LINE.high,
     room: LINE.half,
   };
 }

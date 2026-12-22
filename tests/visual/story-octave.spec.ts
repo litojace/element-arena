@@ -13,6 +13,7 @@ import { madeAndFetched, onceQuiet, openFloorRoom } from "./story-floor-room";
 const SIZES = [
   { name: "667x375 vi", width: 667, height: 375, phone: true, lang: "vi" },
   { name: "667x375 es", width: 667, height: 375, phone: true, lang: "es" },
+  { name: "844x390 vi", width: 844, height: 390, phone: true, lang: "vi" },
   {
     name: "852x393 ja",
     width: 852,
@@ -62,7 +63,7 @@ const CAMERA_MS = 1200;
 
 /**
  * What covers the Keeper whose note it is, or its line: a touch button, the
- * HUD's line or notes, the screen's edge. Its body is taken narrow (half of
+ * HUD's line or notes, the screen's edge; and a head its line is over. Its body is taken narrow (half of
  * it a side), from its feet to the top of its head.
  */
 const coveredKeeper = (page: Page, note: number) =>
@@ -70,10 +71,11 @@ const coveredKeeper = (page: Page, note: number) =>
     const { KEEPER_ROWS } = await import("/story-floor-demo.ts");
     const scene = (window as any).__floorGame.scene.getScene("arena");
     const { aimView: view, scale } = scene;
+    const game = scale.canvas.getBoundingClientRect();
     const across = (x: number) =>
-      ((x - view.x) * view.zoomX + scale.width / 2) * scale.zoom;
+      game.left + ((x - view.x) * view.zoomX + scale.width / 2) * scale.zoom;
     const down = (y: number) =>
-      ((y - view.y) * view.zoomY + scale.height / 2) * scale.zoom;
+      game.top + ((y - view.y) * view.zoomY + scale.height / 2) * scale.zoom;
     const { homes, tall } = KEEPER_ROWS[note];
     const HALF = 40;
     const seen = homes.map(
@@ -127,6 +129,14 @@ const coveredKeeper = (page: Page, note: number) =>
       }
     }
     for (const line of lines) {
+      const said = line.getBoundingClientRect();
+      for (const [name, head] of seen)
+        if (
+          said.left < head.right &&
+          said.right > head.left &&
+          said.bottom > head.top + 4
+        )
+          problems.push(`"${line.textContent}" is over the head of ${name}`);
       const { fontSize, lineHeight } = getComputedStyle(line);
       if (parseFloat(fontSize) < 12)
         problems.push(`"${line.textContent}" is ${fontSize}`);

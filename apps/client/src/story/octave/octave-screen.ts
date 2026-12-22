@@ -23,7 +23,7 @@ import type { FloorDrawing, FloorFrame } from "../floor/floor-drawing";
 import { lightHall } from "./hall-light";
 import { heldNote } from "./held-note";
 import { barkAt } from "./keeper-barks";
-import { KEEPER_ROWS, type Spot } from "./keeper-table";
+import type { Spot } from "./keeper-table";
 import { NOTE_CUES } from "./note-cues";
 import { prepareNotePictures } from "./note-pictures";
 import { noteName } from "./note-words";
@@ -130,14 +130,12 @@ class Stage {
     const age = moment.t + OCTAVE.see;
     for (const bark of barkAt(note, age))
       if (age - bark.at <= LATE && this.once(`bark-${bark.line}`)) {
-        const at = this.keepers[note].at[bark.body];
         word({
           look: "bark",
           note,
           text: t(bark.line),
           lifeMs: bark.lifeMs,
-          x: at.x,
-          y: at.y - KEEPER_ROWS[note].tall,
+          ...this.keepers[note].above(bark.body),
         });
       }
   }

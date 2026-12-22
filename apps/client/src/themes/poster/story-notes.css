@@ -23,7 +23,10 @@
   overflow: visible;
   color: var(--bare-ink);
   font: 700 calc(15px * var(--text-scale, 1)) / 18px var(--font-body);
-  text-shadow: var(--bare-word-edge);
+  /* A whole edge of ink: notes that hold pass under it as the view moves. */
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: none;
 }
 :root[data-ui="poster"] .story-notes {
   display: flex;

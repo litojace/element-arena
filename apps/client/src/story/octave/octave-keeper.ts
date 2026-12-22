@@ -47,10 +47,10 @@ export class OctaveKeeper {
     this.shade(this.row.homes.map(() => 0));
   }
 
-  /** Over its head: where what it says goes. */
-  get above(): Spot {
-    const { x, y } = this.at[0];
-    return { x, y: y - this.row.tall };
+  /** Over body `index`, higher than every head it has: where what it says goes. */
+  above(index = 0): Spot {
+    const highest = Math.min(...this.at.map((feet) => feet.y));
+    return { x: this.at[index].x, y: highest - this.row.tall };
   }
 
   /**
