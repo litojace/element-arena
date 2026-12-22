@@ -36,9 +36,9 @@ export async function withHarness(work: () => Promise<void>) {
 }
 
 /** A blank page on the harness; `cast` draws the redesigned champions. */
-export const withRigPage = (
+export const withRigPage = <T>(
   cast: RedesignCast | null,
-  work: (page: Page) => Promise<void>,
+  work: (page: Page) => Promise<T>,
 ) =>
   withPage({ width: 1600, height: 1200 }, async (page) => {
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
@@ -50,5 +50,5 @@ export const withRigPage = (
       (window as any).__redesign = cast;
       await import("/redesign.ts" as string);
     }, cast);
-    await work(page);
+    return work(page);
   });
