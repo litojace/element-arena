@@ -6,7 +6,7 @@ import {
 } from "../../../packages/shared/src/raid-prismatail";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
-import { TurnMirrorPress } from "./turn-mirror-press";
+import { TurnMirrorPress } from "./battle/turn-mirror-press";
 
 /**
  * Touch screens (owner, 24 Nov and 22 Dec 2026): the pair stands round Dash,

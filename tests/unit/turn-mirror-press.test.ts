@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TurnMirrorPress } from "../../apps/client/src/turn-mirror-press";
+import { TurnMirrorPress } from "../../apps/client/src/battle/turn-mirror-press";
 
 const STEP = 1000 / 30;
 /** Which inputs carry a press, as "1" and "0", for taps before given inputs. */
