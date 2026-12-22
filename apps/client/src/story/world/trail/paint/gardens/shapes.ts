@@ -12,18 +12,19 @@ export const ART_BOXES = {
   tallHouse: { x: 0, y: 138, w: 520, h: 522 },
   workshop: { x: 0, y: 150, w: 600, h: 510 },
   teahouse: { x: 456, y: 264, w: 754, h: 228 },
-  bridge: { x: 2430, y: 440, w: 730, h: 170 },
   rowboat: { x: 14, y: 18, w: 232, h: 74 },
 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
 
 export type GardensKind =
   | ArtKind
+  | "bridge"
   | "roofCopy"
   | "stoneLantern"
   | "lanternLine"
   | "topiaryCat"
-  | "hedgeWall"
+  | "hedgeMaze"
+  | "mazeCopy"
   | "hedgeCopy"
   | "cherry"
   | "maple"
@@ -56,12 +57,13 @@ export const GARDENS_SHAPES: Readonly<Record<GardensKind, PropShape>> = {
   roofCopy: { ...tallHouse, h: tallHouse.h + COPY_H },
   workshop: art("workshop", 118, { landmark: true }),
   teahouse: art("teahouse", 216, { landmark: true, between: true }),
-  bridge: art("bridge", 176, { landmark: true, between: true, flat: true }),
+  bridge: { w: 172, h: 88, landmark: true, between: true, flat: true },
   rowboat: art("rowboat", 92, { flat: true }),
   stoneLantern: { w: 36, h: 66, landmark: true },
   lanternLine: { w: 108, h: 104 },
   topiaryCat: { w: 58, h: 74 },
-  hedgeWall: { w: 112, h: 58 },
+  hedgeMaze: { w: 112, h: 214, landmark: true },
+  mazeCopy: { w: 112, h: 214, landmark: true },
   hedgeCopy: { w: 112, h: 58 + COPY_H, landmark: true },
   cherry: { w: 112, h: 118 },
   maple: { w: 104, h: 110 },

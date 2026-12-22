@@ -83,14 +83,21 @@ function rim(
   }
 }
 
-export function lilyPond(c: Ctx, s: Stand) {
-  const rx = 41 * s.k,
-    ry = 14 * s.k,
-    y = s.y - 18 * s.k;
-  oval(c, s.x, y, rx, ry, s.seed, 1);
-  lilies(c, s.x + 4 * s.k, y + 1, rx * 0.7, ry * 0.6, 7, s.seed, 11 * s.k);
-  rim(c, s.x, y, rx, ry, 9 * s.k, s.seed);
+/** A lily pond at (x, y), `rx` by `ry`, set in stones. */
+export function pond(
+  c: Ctx,
+  [x, y]: readonly [number, number],
+  rx: number,
+  ry: number,
+  { k, seed }: Pick<Stand, "k" | "seed">,
+) {
+  oval(c, x, y, rx, ry, seed, 1);
+  lilies(c, x + 4 * k, y + 1, rx * 0.7, ry * 0.6, 7, seed, 11 * k);
+  rim(c, x, y, rx, ry, 9 * k, seed);
 }
+
+export const lilyPond = (c: Ctx, s: Stand) =>
+  pond(c, [s.x, s.y - 18 * s.k], 41 * s.k, 14 * s.k, s);
 
 /**
  * Sinks what is on this sheet to its waterline at `y`: what lies under it is
@@ -118,18 +125,4 @@ export function afloat(c: Ctx, x: number, y: number, half: number) {
     c.lineWidth = pen(7);
     c.stroke();
   }
-}
-
-/** The pond the comic's bridge crosses, in the bridge's own units. */
-export function pondUnder(
-  c: Ctx,
-  box: { x: number; y: number; w: number; h: number },
-) {
-  const x = box.x + box.w / 2,
-    ry = 52,
-    y = box.y + box.h - ry - 16,
-    rx = box.w * 0.44;
-  oval(c, x, y, rx, ry, 31, 1.5);
-  lilies(c, x - 40, y + 30, rx * 0.6, 14, 9, 22, 26);
-  rim(c, x, y, rx, ry, 30, 41);
 }

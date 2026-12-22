@@ -7,10 +7,7 @@
  */
 import { css, pen, type Ctx } from "../../../../comic/scenery/paint/brush";
 import { timberPost } from "../../../../comic/scenery/paint/gardens-build";
-import {
-  bridge,
-  teahouse,
-} from "../../../../comic/scenery/paint/gardens-houses";
+import { teahouse } from "../../../../comic/scenery/paint/gardens-houses";
 import type { Depth } from "../../../../comic/scenery/paint/gardens-lamps";
 import {
   lanternString,
@@ -37,7 +34,8 @@ import { Lamps, type Lamp } from "../../../../comic/scenery/paint/night";
 import { SHALLOWS } from "../../../../comic/scenery/paint/shallows-palette";
 import { rowboat } from "../../../../comic/scenery/paint/shallows-village";
 import type { Stand } from "../stand";
-import { hedgeWall } from "./hedges";
+import { drumBridge } from "./drum-bridge";
+import { hedgeMaze, hedgeWall } from "./hedges";
 import { drawLit, inkCopy } from "./lit-art";
 import {
   ART_BOXES,
@@ -45,7 +43,7 @@ import {
   type ArtKind,
   type GardensKind,
 } from "./shapes";
-import { afloat, lilyPond, pondUnder } from "./water";
+import { afloat, lilyPond } from "./water";
 import { yardGate, yardWall } from "./yard";
 
 type Burn = (...lamps: Lamp[]) => void;
@@ -119,10 +117,6 @@ const ART: Readonly<
     );
   },
   teahouse: (c, burn) => teahouse(c, new OneBurn(c, burn)),
-  bridge: (c) => {
-    pondUnder(c, ART_BOXES.bridge);
-    bridge(c);
-  },
   rowboat: (c, _burn, seed) => {
     rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed });
     afloat(c, 130, 74, 74);
@@ -192,6 +186,7 @@ export const GARDENS_DRAW: Readonly<
   Record<GardensKind, (c: Ctx, s: Stand) => void>
 > = {
   ...BORROWED,
+  bridge: drumBridge,
   rowboat: mooredBoat,
   roofCopy: (c, s) => {
     BORROWED.tallHouse(c, s);
@@ -210,7 +205,19 @@ export const GARDENS_DRAW: Readonly<
   lanternLine,
   topiaryCat: (c, s) =>
     topiaryCat(c, s.x, s.y, 72 * s.k, s.seed, s.flip ? -1 : 1),
-  hedgeWall: (c, s) => hedgeWall(c, s, 112 * s.k, 56 * s.k),
+  hedgeMaze,
+  mazeCopy: (c, s) => {
+    hedgeMaze(c, s);
+    const side = s.flip ? -1 : 1;
+    inkCopy(
+      c,
+      s,
+      [s.x - 26 * side * s.k, s.y - 48 * s.k],
+      0.32 * s.k,
+      1,
+      "rest",
+    );
+  },
   hedgeCopy: (c, s) => {
     hedgeWall(c, s, 112 * s.k, 56 * s.k);
     inkCopy(c, s, [s.x - 18 * s.k, s.y - 50 * s.k], 0.32 * s.k, 1, "rest");

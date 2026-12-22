@@ -45,15 +45,11 @@ export const GARDENS_SCENES = {
     before("shrub", 205, 20, 0.8),
     before("lilyPond", -166, 56),
   ],
-  // The hedge maze: rows of it going back, cats cut from the green.
+  // The hedge maze: a corner of it each side, a cat cut from the green in
+  // its ways; one of the two has a cat on its hedge that is not green.
   maze: [
-    far("hedgeWall", -181, 8, 1, "hedge"),
-    far("topiaryCat", -168, 60, 0.95, "hedge"),
-    far("hedgeWall", -182, 112, 1, "hedge"),
-    far("hedgeWall", -186, 176, 0.95, "hedge"),
-    far("hedgeCopy", 181, 8, 1, "hedge"),
-    far("hedgeWall", 182, 98, 1, "hedge"),
-    far("hedgeWall", 186, 160, 0.95, "hedge"),
+    far("hedgeMaze", -181, 8, 1),
+    turned(far("mazeCopy", 181, 8, 1)),
     before("topiaryCat", -168, 10, 0.8),
     turned(before("topiaryCat", 176, 10, 0.8)),
   ],
@@ -102,8 +98,8 @@ export const GARDENS_SCENES = {
   ],
   // Under the Yard's wall: more of them, watching.
   yardWall: [
-    far("hedgeCopy", -176, 8, 1),
-    tree("maple", -176, 84, 1.1),
+    far("hedgeCopy", -176, 106, 0.95),
+    tree("maple", -172, 178, 1),
     far("yardPost", 142, 6, 1),
     far("yardWall", 184, 40, 0.95, "yard"),
     tree("cherry", 178, 96, 1.1),
