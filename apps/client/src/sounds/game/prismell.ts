@@ -5,7 +5,7 @@ import url from "./prismell.m4a";
 export const PRISMELL_SHEET = {
   url,
   clips: {
-    "lance-warn": { at: 0.0900, length: 1.4500, db: -9.0 },
-    "lance-hit": { at: 1.6300, length: 0.4152, db: -10.5 },
+    "lance-warn": { at: 0.09, length: 1.45, db: -9.0 },
+    "lance-hit": { at: 1.63, length: 0.4152, db: -10.5 },
   },
 } satisfies SoundSheet;
