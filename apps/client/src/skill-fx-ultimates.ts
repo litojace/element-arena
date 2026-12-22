@@ -217,7 +217,6 @@ const cage: CastFn = (scene, a, x, y, _angle, color) => {
 // Each set piece above gets what it would really throw about: debris that
 // falls and bounces, smoke and dust that roll and settle, marks left on the
 // floor, things pulled in or blown away.
-type BeamFn = NonNullable<FxKit["beam"]>[string];
 type Fx = ReturnType<typeof fxFor>;
 const ring = (n: number, f: (a: number, i: number) => void) => {
   for (let i = 0; i < n; i++) f((i / n) * TAU, i);
@@ -391,52 +390,11 @@ const landslidePhysics: ImpactFn = (scene, a, x, y) => {
   });
   dustRing(fx, x, y, r);
 };
-/** Skyline Lance: the shock along the lane kicks up dust and grit and scars it. */
-const lancePhysics: BeamFn = (scene, _a, x, y, tx, ty) => {
-  const fx = fxFor(scene),
-    len = Math.hypot(tx - x, ty - y),
-    ang = Math.atan2(ty - y, tx - x);
-  for (let d = 30; d < len; d += 60) {
-    const px = x + Math.cos(ang) * d,
-      py = y + Math.sin(ang) * d;
-    fx.burst({
-      x: px,
-      y: py,
-      z: 4,
-      count: 2,
-      kind: "debris",
-      color: [0x8a7a64, 0xdff4ff],
-      angle: ang + (Math.random() < 0.5 ? 1.57 : -1.57),
-      spread: 0.5,
-      speed: [60, 160],
-      up: [120, 260],
-      life: [0.4, 0.7],
-      size: [1.4, 2.6],
-      grav: 1100,
-      bounce: 0.35,
-    });
-    fx.burst({
-      x: px,
-      y: py,
-      z: 4,
-      count: 1,
-      kind: "smoke",
-      color: [0xd9cbb4, 0xdff4ff],
-      speed: [10, 40],
-      up: [10, 30],
-      life: [0.6, 1],
-      size: [12, 18],
-      drag: 2,
-    });
-  }
-  rocks(fx, tx, ty, 10, [80, 240], [2, 3.6], [0xdff4ff, 0x8ff6ff, 0x8a7a64]);
-};
 export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   const cast = { ...kit.cast },
     zone = { ...kit.zone },
     windup = { ...kit.windup },
     impact = { ...kit.impact },
-    beam = { ...kit.beam },
     projectile = { ...kit.projectile };
   cast["crystal-cage"] = then(kit.cast["crystal-cage"], cage);
   zone["sunfire-pillar"] = then(kit.zone["sunfire-pillar"], sunfire);
@@ -444,6 +402,5 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   zone["chestnut-storm"] = then(zone["chestnut-storm"], stormPhysics);
   cast.landslide = then(cast.landslide, landslideDig);
   impact.landslide = then(impact.landslide, landslidePhysics);
-  beam["skyline-lance"] = then(beam["skyline-lance"], lancePhysics);
-  return { ...kit, cast, zone, windup, impact, beam, projectile };
+  return { ...kit, cast, zone, windup, impact, projectile };
 }
