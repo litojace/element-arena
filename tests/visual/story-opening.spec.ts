@@ -89,8 +89,9 @@ for (const lang of ["es", "vi"] as const)
       await expectNoFontFallback(page, name, { root: ".story-opening" });
       await expectMarksWhole(page, name);
       await snap(page, info, name);
-      // Your reply ends it, and the room is told once.
-      await strip.locator("[data-opening=reply]").click();
+      // Your reply, or a tap anywhere on the court, ends it, and the room is told once.
+      if (lang === "vi") await page.mouse.click(size.width / 2, 120);
+      else await strip.locator("[data-opening=reply]").click();
       await expect(strip).toHaveCount(0);
       await expect.poll(() => readies(page)).toBe(1);
       // The room answers: its clock runs, and nothing of the opening is left.
@@ -125,7 +126,7 @@ test("the opening is said once, and goes with its room", async ({
   });
   await expect(strip).toHaveCount(0);
   expect(await readies(page)).toBe(0);
-  // Back at a briefing it wasn't heard yet: a tap anywhere says the reply.
+  // Back at a briefing it wasn't heard yet: a tap on the words says the reply.
   await page.evaluate(() => {
     const w = window as any;
     w.__snap.phase = "briefing";
@@ -133,7 +134,7 @@ test("the opening is said once, and goes with its room", async ({
   });
   await ready(page);
   await expect(strip).toBeVisible();
-  await page.mouse.click(400, 60);
+  await strip.locator(".so-line").click();
   await expect.poll(() => readies(page)).toBe(1);
   // Heard: the next try goes straight in.
   await page.evaluate(() => {

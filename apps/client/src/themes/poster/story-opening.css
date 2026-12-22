@@ -57,18 +57,10 @@
 :root[data-ui="poster"] .story-opening .ui-btn {
   max-width: 300px;
 }
-/* What the player says: the comic's reply button. */
+/* What the player says is the comic's reply button (story.css). */
 :root[data-ui="poster"] .story-opening [data-opening="reply"] {
   height: auto;
   min-height: 44px;
-  text-transform: none;
-  font: 800 14px / 1.2 var(--font-body);
-  letter-spacing: 0;
-  --btn-tracking: 0;
-}
-:root[data-ui="poster"] .story-opening [data-opening="reply"]::before {
-  content: "▸";
-  color: var(--gold);
 }
 @media (min-height: 520px) {
   :root[data-ui="poster"] .story-opening {
