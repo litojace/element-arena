@@ -213,8 +213,8 @@ export const CHAPTER_3_BOAT: Comic = {
           ...AT_THE_JETTY,
           ms: 3200,
           camera: {
-            from: { x: 16, y: -6, zoom: 1.5 },
-            to: { x: 16, y: -6, zoom: 1.56 },
+            from: { x: 27, y: -39, zoom: 2 },
+            to: { x: 27, y: -40, zoom: 2.06 },
             ms: 3000,
           },
           props: [...boat, oar, web],
