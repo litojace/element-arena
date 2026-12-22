@@ -37,7 +37,7 @@ const CARRY_ON = [-10, 5, 20, 35, 50, 65, 80, 100, 115, 130, 145, 160, 172].map(
   (degrees) => (degrees * Math.PI) / 180,
 );
 /** Starts kept after each line; more where the next is joined to it. */
-const KEPT = { free: 64, carried: 200 };
+const KEPT = { free: 128, carried: 200 };
 
 /** One line's ways: what it costs, whatever else is said. */
 interface Way {
@@ -113,7 +113,7 @@ function tailCost(
       Math.max(0, 13 - far) * 6 +
       (tip.y < body.y ? 40 : 0);
   } else cost = Math.max(0, length - 40) * 0.4;
-  return cost + crossings(tail, goal, map) * 12;
+  return cost + crossings(tail, goal, map) * 20;
 }
 
 /** A place past the panel's edge: only where there is no other. */
@@ -187,7 +187,7 @@ function amongCost(body: Oval, speech: Speech, start: Start, all: Speech[]) {
       body.x > other.x + other.a * 0.3
         ? other.y - other.b * 0.6
         : other.y + other.b;
-    if (body.y < from) cost += 25 + ((from - body.y) * 2) / unit;
+    if (body.y < from) cost += 40 + ((from - body.y) * 4) / unit;
   });
   return cost;
 }

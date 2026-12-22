@@ -58,6 +58,16 @@ describe("where a bubble's words break", () => {
     ]);
   });
 
+  // Chapter 2's roof, 22 Dec: 船が見えるぞ！… / ところで、海はどっち？
+  it("starts a line with the pause that begins its sentence", () => {
+    expect(broken("船が見えるぞ！…ところで、海はどっち？", 2, "ja")).toEqual([
+      "船が見えるぞ！",
+      "…ところで、海はどっち？",
+    ]);
+    expect(piecesOf("还没有。……", "zh-Hans").at(-1)).toMatch(/……$/u);
+    expect(piecesOf("还没有。……", "zh-Hans").at(-1)).not.toMatch(/^…/u);
+  });
+
   it("starts a line with a new sentence where that costs little", () => {
     expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
   });

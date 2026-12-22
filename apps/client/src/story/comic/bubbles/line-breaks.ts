@@ -37,8 +37,15 @@ export function piecesOf(text: string, locale: string): string[] {
   const words = new Intl.Segmenter(locale, { granularity: "word" });
   for (const { segment } of words.segment(text)) {
     const last = out.at(-1);
+    // (A pause after a sentence begins the next one: …近い, not 終わり！….)
+    const pauses =
+      last !== undefined &&
+      ONLY_MARKS.test(segment) &&
+      SENTENCE_END.test(last) &&
+      !ONLY_MARKS.test(last);
     const joins =
       last !== undefined &&
+      !pauses &&
       (CLOSING.test(segment) ||
         OPENING.test(last) ||
         ONLY_MARKS.test(last) ||
@@ -46,6 +53,11 @@ export function piecesOf(text: string, locale: string): string[] {
         (back.test(segment) && !SENTENCE_END.test(last)));
     if (joins) out[out.length - 1] = last + segment;
     else out.push(segment);
+  }
+  // A pause with nothing after it stays with the words before.
+  if (out.length > 1 && ONLY_MARKS.test(out.at(-1)!)) {
+    const pause = out.pop()!;
+    out[out.length - 1] += pause;
   }
   return out;
 }
