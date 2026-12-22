@@ -147,12 +147,12 @@ const lines: Lines<typeof misc> = {
   "misc.app.comingTitle": "Bản cập nhật sắp tới",
   "misc.app.comingText":
     "Game có chiêu mới mà bản app này chưa biết. Bạn vẫn chơi được, nhưng sẽ không thấy chúng trong trận. Bản app mới sắp ra rồi nha.",
-  "misc.beta.kicker": "iPhone beta",
-  "misc.beta.title": "Chơi như một app",
-  "misc.beta.text":
-    "TussleTails cho iPhone đang beta trên TestFlight, app của Apple để thử app mới, với {places} suất. Cùng tài khoản, cùng tiến độ: cài TestFlight từ App Store, rồi tham gia.",
-  "misc.beta.join": "Tham gia beta",
-  "misc.beta.notNow": "Để sau",
+  "misc.iphoneApp.kicker": "Ra mắt rồi",
+  "misc.iphoneApp.title": "App tới rồi nè!",
+  "misc.iphoneApp.text":
+    "TussleTails cho iPhone và iPad đã có trên App Store, miễn phí luôn. Đăng nhập đúng tài khoản là tiến độ đi theo bạn. Đang chơi khách thì nhớ lưu tài khoản trước nha.",
+  "misc.iphoneApp.get": "Tải app",
+  "misc.iphoneApp.notNow": "Để sau",
 
   "misc.appIcon.failed": "Biểu tượng app chưa đổi được: {reason}.",
   "misc.appIcon.tryAgain": "thử lại nha",
