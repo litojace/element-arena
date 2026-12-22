@@ -12,7 +12,7 @@ import { drawnByImpact, type MoveFx } from "../move";
  * turning over as it flies so its faces catch the light in turn, two crumbs
  * dropping off behind it. It breaks into chips that bounce on the floor.
  */
-const LONG = 32;
+const LONG = 41;
 
 function fly(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
@@ -20,14 +20,16 @@ function fly(g: G, pr: Projectile, now: number) {
     [dx, dy] = [Math.cos(a), Math.sin(a)],
     flown = Math.max(0, pr.ability.range - pr.remaining),
     time = fx.reduced ? 0 : now / 1000,
-    half = pr.ability.radius * 0.78;
+    half = pr.ability.radius * 0.95,
+    // It leaves her small, clear of her face.
+    grown = 0.55 + 0.45 * smoothstep(0, 40, flown);
   fx.floorSolid
     .fillStyle(ICE.ink, 0.22)
-    .fillEllipse(pr.x - dx * 3, pr.y + 20, 20, 6);
+    .fillEllipse(pr.x - dx * 3, pr.y + 20, 27, 8);
   if (!fx.reduced && flown > 30)
     for (let i = 0; i < 2; i++) {
       const k = (time * 3.6 + i / 2 + pr.id * 0.31) % 1,
-        back = 16 + 34 * k;
+        back = 22 + 40 * k;
       shard(
         fx.solid,
         {
@@ -35,8 +37,8 @@ function fly(g: G, pr: Projectile, now: number) {
           y: pr.y - dy * back + 16 * k * k,
         },
         a + k * 5,
-        8 * smoothstep(0, 0.2, k),
-        2.6,
+        11 * smoothstep(0, 0.2, k),
+        3.4,
         0,
         ICE,
         1 - smoothstep(0.55, 1, k),
@@ -46,8 +48,8 @@ function fly(g: G, pr: Projectile, now: number) {
     fx.solid,
     { x: pr.x, y: pr.y },
     a,
-    LONG,
-    half,
+    LONG * grown,
+    half * grown,
     Math.sin(time * 15 + pr.id),
     ICE,
   );
@@ -64,8 +66,8 @@ function breaks(scene: Phaser.Scene, x: number, y: number, shot: Shot) {
       { x, y: y + 4 },
       15,
       fx.lavish ? 6 : 4,
-      24,
-      11,
+      32,
+      14,
       k * life,
       life,
       seed,
@@ -90,8 +92,8 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, _color, shot, at) => {
           y: from.y + Math.sin(angle + turn) * 13 * k + 12 * k * k,
         },
         angle + turn * (1 + 3 * k),
-        8 * smoothstep(-0.2, 0.2, k),
-        2.6,
+        10 * smoothstep(-0.2, 0.2, k),
+        3.2,
         0,
         ICE,
         1 - smoothstep(0.55, 1, k),
