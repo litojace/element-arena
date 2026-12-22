@@ -108,16 +108,24 @@ function court({ arena: id, name, area, event }: CourtScene) {
   };
   // It goes off on a clock: once unfilmed, then each from its next warning.
   let last = strike(far);
-  const film = (caption: string, where: Point) => {
-    while (stage.now < last + period - warn - BEFORE) {
+  const wait = (until: number, where: Point) => {
+    while (stage.now < until) {
       stand(where);
       stage.tick();
     }
+  };
+  const film = (caption: string, where: Point) => {
+    wait(last + period - warn - BEFORE, where);
     stage.scene(id, caption, () => (last = strike(where)));
   };
   film(`${name}, beside you`, beside);
-  // The block shoves you off it: there is no standing under that one.
-  if (!layout.shifting) film(`${name}, under you`, middle);
+  if (layout.shifting) {
+    // The block shoves you off it, so there is no standing under that one;
+    // but it sinks again.
+    const sinks = last + layout.shifting.up;
+    wait(sinks - BEFORE, beside);
+    stage.scene(id, `${name} sinks`, () => wait(sinks, beside));
+  } else film(`${name}, under you`, middle);
   return {
     snaps: stage.snaps,
     skills: stage.scenes,

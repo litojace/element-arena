@@ -31,9 +31,9 @@ def burners(sheet, cut):
     whoosh = full(lowpass(highpass(cut.load(SPELLS + "spell_fire_05.ogg"), 200), 5000))
     for i, rate in enumerate((1.1, 1.25, 0.98)):
         sheet.once(f"burner-{i + 1}", mix(
-            (fade(speed(whoosh, rate)[: int(0.5 * SR)], 0, 0.25), 0, 0.9),
-            (tone(420 * rate, 150, 0.2, 0.004, 0.18, "soft"), 0, 0.4),
-            (full(noise(450, 1400, 0.42, 0.02, 0.35, to=0.6)), 0, 0.6),
+            (fade(speed(whoosh, rate)[: int(0.5 * SR)], 0, 0.3), 0, 0.8),
+            (tone(460 * rate, 170, 0.2, 0.003, 0.17, "soft"), 0, 0.75),
+            (full(noise(450, 1400, 0.42, 0.008, 0.25, to=0.6)), 0, 0.6),
         ))
 
 

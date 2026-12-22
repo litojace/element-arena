@@ -48,6 +48,14 @@ it("warns once of a hazard you stand in, for as long as it has left", () => {
   expect(calls[0]).toMatchObject({ priority: 3, volume: 1 });
   expect(calls[0].fit).toBeGreaterThan(vent.warn - 0.1);
 });
+it("warns quieter beside it, and not further off than a step takes you in", () => {
+  const span: [number, number] = [0.5, vent.offset + 0.1];
+  const beside = (px: number) =>
+    heard("ember-forge", { x: vent.x + vent.radius + px, y: vent.y }, span);
+  expect(beside(60)[0].volume).toBeLessThan(1);
+  expect(beside(60)[0].priority).toBe(2);
+  expect(beside(130)).toEqual([]);
+});
 it("says nothing of one you could not walk into, nor to who is out", () => {
   const span: [number, number] = [0, vent.offset + vent.period];
   const away = { x: vent.x < 800 ? 1500 : 100, y: vent.y < 450 ? 850 : 50 };
@@ -71,6 +79,20 @@ it("keeps a court with nothing about to strike quiet", () => {
   for (const [id, { hazards, shifting }] of Object.entries(ARENAS))
     if (!shifting && hazards.every((h) => h.kind === "ice"))
       expect(heard(id as ArenaId, { x: 800, y: 450 }, [0, 20]), id).toEqual([]);
+});
+it("strikes far quieter across the court than beside you", () => {
+  const volume = (x: number) =>
+    eventSound(
+      {
+        kind: "hazard",
+        id: 1,
+        x,
+        y: 450,
+        abilityId: "hazard-vent",
+      } as GameEvent,
+      { me: "me", x: 100, y: 450 },
+    )!.recorded!.volume;
+  expect(volume(1500) / volume(100)).toBeLessThan(0.25);
 });
 it("strikes with its own sound, each kind of hazard", () => {
   const strike = (abilityId: string) =>

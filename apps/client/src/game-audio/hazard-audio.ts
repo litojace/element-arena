@@ -9,8 +9,11 @@ import { HazardTracker, type Area, type HazardCue } from "./hazard-tracker";
  * could still be caught: a court full of ticking would warn of nothing.
  */
 
-/** About as far as a fighter walks while a hazard warns (px). */
-const REACH = 300;
+/**
+ * This close to a hazard, a step takes you in (px): a warning every 12 s or
+ * so in a duel. At 300 it was every 6, and ticked like a background.
+ */
+const REACH = 120;
 /** At that edge a warning is this much of what it is inside the hazard. */
 const FARTHEST = 0.5;
 /** Two burners that light together are one warning (s). */

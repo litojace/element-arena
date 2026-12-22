@@ -201,7 +201,11 @@ function hazardCall(
   const volume = 0.8 * near;
   return {
     recipe: CUES[HAZARDS[hazard]],
-    recorded: { sounds: [{ sheet: "courts", part: hazard }], volume },
+    // One goes off every few seconds somewhere: across the court, hardly heard.
+    recorded: {
+      sounds: [{ sheet: "courts", part: hazard }],
+      volume: 0.8 * near ** 3,
+    },
     key: `hazard:${hazard}`,
     gap: 0.2,
     volume,

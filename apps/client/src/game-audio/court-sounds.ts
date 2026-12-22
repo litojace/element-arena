@@ -13,7 +13,8 @@ export type CourtSoundId = HazardId | `${HazardId}-warn` | "wall-sinks";
 const some = (name: string, n: number) =>
   Array.from({ length: n }, (_, i) => `${name}-${i + 1}`);
 
-const strike = GAME_LEVEL.moment - 1;
+/** Played at 0.8 where you stand (battle-sounds.ts), less from further off. */
+const strike = GAME_LEVEL.moment + 3.5;
 export const COURT_SOUNDS: {
   sheet: SoundSheet;
   parts: Record<CourtSoundId, SoundPart>;

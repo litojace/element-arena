@@ -5,7 +5,7 @@
  *
  *   npx tsx scripts/game-sfx/scenes.ts <scene> <out.json>
  *
- * Scenes: fight, teams, raid, raid-ultimate (whole fights) and
+ * Scenes: fight, teams, kitchen, raid, raid-ultimate (whole fights) and
  * boss-scenes.ts's bosses and scenes-courts.ts's hazards.
  * `skills` in the dump names each scene with its start and end (s), as
  * kit-dump.ts does, so kit-clip.ts cuts and captions them. The warnings
@@ -176,6 +176,27 @@ function teams() {
   );
   return { snaps, meta: { mode: "teams", arena: arena.arenaId } };
 }
+/** A duel on the court whose hazards go off most: do their sounds crowd it? */
+function kitchen() {
+  const { snaps, arena } = whole(
+    {
+      kind: "pvp",
+      mode: "duel",
+      arena: "ember-forge",
+      fighters: FIGHTERS.slice(0, 2),
+      floors: [0, 0],
+    },
+    SEED,
+    KITCHEN_SECONDS,
+  );
+  const to = snaps.length / RULES.tick;
+  return {
+    snaps,
+    skills: [{ id: "kitchen", name: "A duel in Sweet Kitchen", from: 0, to }],
+    meta: { mode: "duel", arena: arena.arenaId },
+  };
+}
+const KITCHEN_SECONDS = 20;
 /** BOSS=<id> (raid-roster.ts) for another boss than Cragmuff. */
 const BOSS = process.env.BOSS ?? "grumblecrag";
 function raid(seconds = SECONDS) {
@@ -227,6 +248,7 @@ const scenes = {
   // few SEEDs: a browser can't take a much longer one at once.
   "raid-long": () => raid(50),
   "raid-ultimate": raidUltimate,
+  kitchen,
   ...BOSS_SCENES,
   ...COURT_SCENES,
 };
