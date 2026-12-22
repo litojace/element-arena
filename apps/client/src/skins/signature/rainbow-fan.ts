@@ -71,13 +71,18 @@ function openAt(i: number, t: number) {
 const upAt = (t: number) =>
   easeOut(span(t, 0.04, 0.26)) * (1 - smoothstep(2.52, 2.92, t) ** 1.5);
 
+/**
+ * How long crystal `i` stands when shut. Shorter than the middle one: a fan
+ * that opened at full length would sweep through the name plate, and seven
+ * tips at one height read as a bunch with its top cut off.
+ */
+const shutLong = (i: number) => CRYSTALS[3].long - 11 * Math.abs(i - 3);
+
 /** From along a crystal (`v` 0 foot, 1 tip; `w` across it) to the screen. */
 function placer(s: Stage, o: Crystal, i: number, t: number) {
   const open = openAt(i, t),
     lean = o.lean * open,
-    // Shut, the tall ones are only as far out as the middle one: a fan that
-    // opened at full length would sweep through the name plate.
-    long = mix(CRYSTALS[3].long, o.long, Math.min(1, open ** 2)),
+    long = mix(shutLong(i), o.long, Math.min(1, open ** 2)),
     c = Math.cos(lean),
     n = Math.sin(lean),
     // Sinking, it slides down along its own length.
