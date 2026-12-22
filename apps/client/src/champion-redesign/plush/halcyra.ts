@@ -117,8 +117,8 @@ const beak = (k: Kit, prefix: string, side: boolean) => {
       );
   return own.take() + art;
 };
-/** The gem on its brow and the lens over its left eye: a skin may take them. */
-const sights = (t: Tones, gemX: number, lensX: number | null) => {
+/** The gem on its brow and the lens over its left eye: a skin may take either. */
+const sights = (t: Tones, gemX: number | null, lensX: number | null) => {
   const lens = (x: number) =>
     `<circle cx="${x}" cy="93" r="17.4" fill="${t.p.glow}" fill-opacity=".14" stroke="${t.p.dark}" stroke-width="6.4"/>` +
     `<circle cx="${x}" cy="93" r="17.4" fill="none" stroke="${t.brass}" stroke-width="3.4"/>` +
@@ -131,15 +131,16 @@ const sights = (t: Tones, gemX: number, lensX: number | null) => {
     ) +
     line(`M${x + 14} 106Q${x + 21} 112 ${x + 17} 120`, t.p.dark, 4.6) +
     line(`M${x + 14} 106Q${x + 21} 112 ${x + 17} 120`, t.brass, 2.2);
-  return `<g data-swap="1">${
+  const gem = (x: number) =>
     path(
-      `M${gemX} 59L${gemX + 5.6} 67L${gemX} 76L${gemX - 5.6} 67Z`,
+      `M${x} 59L${x + 5.6} 67L${x} 76L${x - 5.6} 67Z`,
       t.p.glow,
       ' stroke-width="1.8"',
     ) +
-    flat(`M${gemX} 60V75L${gemX + 4.8} 67Z`, t.p.mid, 0.6) +
-    line(`M${gemX - 3} 66.4L${gemX - 0.8} 63`, "#ffffff", 1.6) +
-    (lensX === null ? "" : lens(lensX))
+    flat(`M${x} 60V75L${x + 4.8} 67Z`, t.p.mid, 0.6) +
+    line(`M${x - 3} 66.4L${x - 0.8} 63`, "#ffffff", 1.6);
+  return `<g data-swap="1">${
+    (gemX === null ? "" : gem(gemX)) + (lensX === null ? "" : lens(lensX))
   }</g>`;
 };
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
@@ -317,7 +318,7 @@ export const halcyraPolished: Redesign = {
     left: { part: "armR", at: [98, 148] },
     up: { part: "wings", at: [131, 163] },
   },
-  draw({ dir, eye, prefix, palette, replaced, leftNear }) {
+  draw({ dir, eye, prefix, palette, replaced, crowned, leftNear }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -384,8 +385,8 @@ export const halcyraPolished: Redesign = {
               bare
                 ? ""
                 : side
-                  ? sights(t, 83, leftNear ? 79 : null)
-                  : sights(t, 100, 121)
+                  ? sights(t, crowned ? null : 83, leftNear ? 79 : null)
+                  : sights(t, crowned ? null : 100, 121)
             }`,
       },
       defs: k.take(),

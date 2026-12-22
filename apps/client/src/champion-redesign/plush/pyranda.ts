@@ -6,6 +6,7 @@ import {
   alongSpine,
   bars,
   definitions,
+  airLight,
   dot,
   flat,
   line,
@@ -126,10 +127,9 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
   const [tip] = alongSpine(spine, 1, [1, 1]);
   const { fur } = t;
   return (
-    dot(
+    airLight(
       tip.x,
       tip.y,
-      30,
       30,
       k.radial(
         "lamp",

@@ -1265,6 +1265,7 @@ export function creatureLayers(
     solid: !!art?.solid,
     skin: look?.skin ?? null,
     replaced: art?.replaces ?? [],
+    crowned: !!art?.mythic,
     arms,
     sleeve: sleeveOf(id, art, p),
   });

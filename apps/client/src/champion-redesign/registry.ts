@@ -38,6 +38,8 @@ export interface RedesignContext {
   skin: string | null;
   /** The champion's own pieces a skin takes off (SkinArt.replaces). */
   replaced: readonly CreaturePart[];
+  /** A skin's crown sits where the champion's own brow gem does. */
+  crowned: boolean;
   /** False only in a right view, which shows the champion's right side. */
   leftNear: boolean;
   arms: ArmPose;

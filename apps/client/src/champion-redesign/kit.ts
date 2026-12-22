@@ -44,6 +44,12 @@ export const dot = (
     fill,
     ` stroke="none"${opacity < 1 ? ` opacity="${opacity}"` : ""}`,
   );
+/**
+ * The light a lamp or a flame throws round itself, on the open air: what a
+ * skin lays over its part (a pattern) stays off it (art/pattern-over.ts).
+ */
+export const airLight = (x: number, y: number, r: number, fill: string) =>
+  `<circle data-light="1" cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${fill}" stroke="none"/>`;
 export const line = (d: string, color: string, width = 2, opacity = 1) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${opacity < 1 ? ` opacity="${opacity}"` : ""}/>`;
 export const group = (art: string, transform: string) =>

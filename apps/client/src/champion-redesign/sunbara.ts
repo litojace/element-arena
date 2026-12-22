@@ -1,5 +1,5 @@
 import { mixHex } from "../champion-markings";
-import { definitions, dot, flat, line, oval, path } from "./kit";
+import { airLight, definitions, dot, flat, line, oval, path } from "./kit";
 import { jointsOf } from "./plush/joints";
 import { LOW_FORWARD, softly } from "./plush/limb-motion";
 import { raisedArms } from "./plush/raised-arm";
@@ -78,7 +78,7 @@ function sun(k: Kit, t: Tones, x = 100) {
     })
     .join("");
   return (
-    dot(x, y, 36, 36, glow) +
+    airLight(x, y, 36, glow) +
     path(`${corona}Z`, ray, ' stroke-width="1.8"') +
     oval(x, y + 0.5, r, r * 0.95, skin) +
     // Peel: a few pores, a dimple where the stalk was, a crescent of light.

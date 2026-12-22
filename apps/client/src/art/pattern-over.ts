@@ -22,7 +22,9 @@ export function overShape(
   const bare = shape
     .replace(/<defs\b[^>]*>[\s\S]*?<\/defs>/g, "")
     .replace(/<(clipPath|mask)\b[^>]*>[\s\S]*?<\/\1>/g, "")
-    .replace(/\sclass="[^"]*"/g, "");
+    .replace(/\sclass="[^"]*"/g, "")
+    // A lamp's light on the air is no part of the shape (redesign kit).
+    .replace(/<circle data-light="1"[^>]*>/g, "");
   return (
     `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${bare}</g></mask>` +
     `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`

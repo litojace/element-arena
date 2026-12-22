@@ -1,6 +1,7 @@
 import { headSeat } from "./head-seat";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
+import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
 import { type Mythic, type Palette } from "./skin-art";
@@ -232,6 +233,7 @@ export function awakeningSvg(
     dir,
     side: dir === "left" ? -1 : dir === "right" ? 1 : 0,
     back: dir === "up",
+    lowMuzzle: dir !== "down" && dir !== "up" && !!redesignOf(champion),
   };
   // Head pieces go on the crest layer, unless the champion's own crest sits
   // behind its head in this view (Cindrake): then on the head itself.
@@ -262,7 +264,21 @@ type View = {
   dir: Facing;
   side: number;
   back: boolean;
+  /** In profile, a redesigned head's muzzle hangs over the near shoulder. */
+  lowMuzzle: boolean;
 };
+/** A pauldron's two spikes (root, bend, tip, width), out from its middle. */
+const PAULDRON_SPIKES = {
+  up: [
+    [[2, -2], [8, -10], [13, -17], 6],
+    [[9, 1], [15, -4], [20, -8], 5],
+  ],
+  // Swept forward under the chin.
+  forward: [
+    [[3, -1], [12, -5], [21, -5], 6],
+    [[9, 4], [16, 4], [23, 5], 5],
+  ],
+} as const;
 
 // ---------------------------------------------------------------- drawing kit
 const shape = (d: string, fill = STEEL, width = 1.5) =>
@@ -618,16 +634,21 @@ const P = (v: View, d: number) => 100 + v.side * 5 + d * (v.side ? 0.72 : 1);
 
 /** A plate gorget under the chin; stage II adds spiked pauldrons. */
 function gorget(v: View) {
-  const { k, stage, side, back } = v;
+  const { k, stage, side, back, lowMuzzle } = v;
   const y = k.neck ?? 124;
   let out = "";
   if (stage >= 2)
     for (const s of [-1, 1]) {
       const cx = P(v, s * 30);
       const X = (d: number) => cx + s * d * (side ? 0.72 : 1);
+      const sweep = lowMuzzle && s === side ? "forward" : "up",
+        at = ([dx, dy]: readonly [number, number]): [number, number] => [
+          X(dx),
+          y + dy,
+        ];
+      for (const [root, bend, tip, width] of PAULDRON_SPIKES[sweep])
+        out += spike(at(root), at(bend), at(tip), width);
       out +=
-        spike([X(2), y - 2], [X(8), y - 10], [X(13), y - 17], 6) +
-        spike([X(9), y + 1], [X(15), y - 4], [X(20), y - 8], 5) +
         shape(
           `M${pt(X(-11), y + 1)}Q${pt(X(2), y - 11)} ${pt(X(14), y + 3)}Q${pt(X(13), y + 13)} ${pt(X(-2), y + 13)}Z`,
           PLATE,

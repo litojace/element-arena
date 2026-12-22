@@ -1,6 +1,6 @@
 import { mixHex } from "../champion-markings";
 import type { Palette } from "../creature-palette";
-import { dot, flat, line, path, type definitions } from "./kit";
+import { airLight, dot, flat, line, path, type definitions } from "./kit";
 import type { RedesignContext } from "./registry";
 
 /** Duskveil's two lights: its lantern, and its eyes in the dark. */
@@ -27,7 +27,7 @@ export function lantern(k: Kit, p: Palette, x: number, y: number) {
   return (
     // The glow and the cord stay when a skin hangs a light of its own; this
     // lamp's roof covers the cord.
-    dot(x, y + 21, 26, 26, glow) +
+    airLight(x, y + 21, 26, glow) +
     line(`M${at(0, 5)}L${at(0, 14)}`, p.dark, 2.2) +
     `<g data-held="1">${
       path(

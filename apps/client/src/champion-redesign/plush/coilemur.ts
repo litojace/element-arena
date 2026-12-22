@@ -5,6 +5,7 @@ import {
   alongSpine,
   bars,
   definitions,
+  airLight,
   dot,
   flat,
   line,
@@ -170,7 +171,7 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
     ],
   );
   return (
-    dot(middle, gap.y, 24, 24, light) +
+    airLight(middle, gap.y, 24, light) +
     k.form(
       ribbon(spine),
       t.steel,

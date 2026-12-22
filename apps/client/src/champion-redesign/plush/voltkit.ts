@@ -3,6 +3,7 @@ import {
   alongSpine,
   bars,
   definitions,
+  airLight,
   dot,
   flat,
   line,
@@ -139,10 +140,9 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
   const [tip] = alongSpine(TAIL, 1, [1, 1]);
   const [x, y] = [tip.x, tip.y - 7];
   return (
-    dot(
+    airLight(
       x,
       y,
-      15,
       15,
       k.radial(
         "charge",
