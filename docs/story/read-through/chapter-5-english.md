@@ -649,9 +649,10 @@ Prismell in its shell up to the eyes.
 
 Closer. Its eyes go to the great window it shone through.
 
-| Key                         | Who      | English                                                      | Mark     |
-| --------------------------- | -------- | ------------------------------------------------------------ | -------- |
-| `story.ch5.gray.turnedItUp` | Prismell | So I turned it up. All the way. So nobody could look at all. | reworded |
+| Key                          | Who      | English                                                          | Mark     |
+| ---------------------------- | -------- | ---------------------------------------------------------------- | -------- |
+| `story.ch5.gray.turnedItUp`  | Prismell | So I turned it up. All the way. So nobody could look at all.     | reworded |
+| `story.ch5.gray.oneNeverDid` | Prismell | Six colors came back. One never did. So I couldn't turn it down. | new      |
 
 ### `favorite-rock` · **NEW**
 
@@ -751,12 +752,12 @@ The two cloths stop.
 
 ### `one-photo-please` · **NEW**
 
-Gilt, behind its camera, very small voice.
+Gilt, a new roll of film in its hand, very small voice.
 
-| Key                           | Who      | English                                   | Mark |
-| ----------------------------- | -------- | ----------------------------------------- | ---- |
-| `story.ch5.dusk.onePhoto`     | Gilt     | Prismell? Would you… could we… one photo? | new  |
-| `story.ch5.dusk.onePhotoThen` | Prismell | Darling. …ONE photo.                      | new  |
+| Key                           | Who      | English                                                          | Mark |
+| ----------------------------- | -------- | ---------------------------------------------------------------- | ---- |
+| `story.ch5.dusk.onePhoto`     | Gilt     | Prismell? I found one more roll. Would you… could we… one photo? | new  |
+| `story.ch5.dusk.onePhotoThen` | Prismell | Darling. …ONE photo.                                             | new  |
 
 ### `the-photo` · **NEW**
 
@@ -774,6 +775,14 @@ The boulevard, lamps coming on. SOL~
 | ---------------------------- | --------- | --------------------------------------------------------- | ----- |
 | `story.ch5.dusk.note`        | lettering | SOL~                                                      | today |
 | `story.ch5.dusk.colorOfDark` | caption   | It got dark. Everyone said it was a lovely color of dark. | today |
+
+### `note-back` · **NEW**
+
+The shared page: seven lights, five lit (`humSoFar({ tuned: 5 })`).
+
+| Key                  | Who     | English                                               | Mark |
+| -------------------- | ------- | ----------------------------------------------------- | ---- |
+| `story.ch5.noteBack` | caption | SOL's Keeper is back in tune. Five so far. Two to go. | new  |
 
 ### `in-the-dark` · stays
 
@@ -889,3 +898,16 @@ The next-chapter card: Lumiwick's silhouette, small and high.
 | `story.line.c5WontDim` | caption in the fight | It can't stop. Pass its light on, friend to friend, to the big window!     | reworded |
 | `story.sofar.c5.one`   | Notebook             | Prismell shone so hard that nobody could see its gray stripe. It's lovely. | new      |
 | `story.sofar.c5.two`   | Notebook             | It heard something sing off-key that night. It lit it up. It went quiet.   | new      |
+
+## The stages' names, on each briefing's first line
+
+| Key                | English            |
+| ------------------ | ------------------ |
+| `story.name.c5-t1` | Ooh, Shiny         |
+| `story.name.c5-t2` | The Glare          |
+| `story.name.c5-t3` | The Mirror Garden  |
+| `story.name.c5-t4` | Spotlight          |
+| `story.name.c5-t5` | Prism Lances       |
+| `story.name.c5-t6` | From Very Far Away |
+| `story.name.c5-t8` | Main Character     |
+| `story.name.c5-s2` | Costume Change     |

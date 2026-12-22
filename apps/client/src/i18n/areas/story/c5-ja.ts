@@ -20,7 +20,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.nobodysSlept":
     "Auralynxは「何週間も誰も眠れてない所から探して」って。うん、ここだな。",
   "story.ch5.opening.sunglasses":
-    "真夜中にサングラスなんて。きっとここの誰かが、何か見てるよ。",
+    "真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。",
   "story.ch5.opening.seesEverything":
     "あんなに大きな光なら、何でも見えてるはず。まちがった音のこと、聞こう。",
   "story.ch5.opening.tooBright":
@@ -62,11 +62,11 @@ const lines: Lines<typeof storyC5> = {
     "しかも、まん中に誰か浮いてる。起こしたほうがいい？",
   "story.ch5.dojo.notWorried": "起きてるよ。心配してないだけ。",
   "story.ch5.dojo.aBitWorried":
-    "こっちは、ちょっと心配。光がこんなに強いと、攻撃がいつもより痛いの。",
+    "こっちは、ちょっと心配。光がこんなに強いと、当たった時すごく痛いの。",
   "story.ch5.pond.almostGotUp":
     "Sunbaraだよ。ありがと。もうちょっとで、立ち上がるところだった。",
   "story.ch5.pond.whereAreYours": "サングラスは？",
-  "story.ch5.pond.hiding": "みんな、光から隠れてるの。",
+  "story.ch5.pond.hiding": "いらない。みんな、あの光から隠れてばっかりだね。",
   "story.ch5.pond.lonely": "光は、さみしいんだと思うな。",
   "story.ch5.pond.sitNextToIt":
     "いっしょに行くよ。しばらく、あの光のとなりに座ってたいの。",
@@ -74,7 +74,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.goodPlan": "いい作戦だよ。ゆずも持っていくし。",
   "story.ch5.pond.bendIt": "ここから先は光の壁。庭の鏡を回せば、光が曲がるよ。",
   "story.ch5.pond.oneProblem":
-    "ひとつ問題。わたしのエコー、鏡に見とれて動かないの。みんなまだ中にいる。",
+    "ひとつ問題。わたしのエコーたち、鏡に見とれて、みんなまだ中にいるの。",
   "story.ch5.pond.canYou": "きみは平気？",
   "story.ch5.pond.howMany": "何人いるの？",
   "story.ch5.pond.oohAMirror": "…わぁ、鏡。",
@@ -82,7 +82,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.oneGrayStripe": "…なんで、一本だけ灰色なの？",
   "story.ch5.mirrors.hush": "しーっ、いい子ね。その話はしないの。",
   "story.ch5.mirrors.youSaid":
-    "光を弱めない理由は、誰も知らないって言ってたのに。",
+    "でも、光を弱めないわけは誰も知らないって、言ってたよね。",
   "story.ch5.mirrors.nobodyAsked": "…誰も、本人に聞かなかったのよ。",
   "story.ch5.mirrors.thatNight":
     "あの夜ね、Prismellの虹が灰色になったの。全部。ほんの一秒だけ。",
@@ -102,7 +102,7 @@ const lines: Lines<typeof storyC5> = {
     "フラッシュって、ランプだよ！いっしょに写りたい！",
   "story.ch5.photo.notMe": "ちなみに、それ、エコーだよ。本物はこっち。",
   "story.ch5.photo.lastOneStanding":
-    "全員、写りこんでるよ。いいよ。最後まで立ってた子が写るってことで。",
+    "全員、写りこんでるよ。じゃあ勝負だ。最後まで立ってた子が写る。",
   "story.ch5.picture.allWhite": "出てくるよ…出てくるよ…あれ…真っ白。",
   "story.ch5.picture.iLookGreat": "いい写りだね、わたし。",
   "story.ch5.picture.notOnePhoto":
@@ -128,7 +128,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.court.walkingInWith":
     "わたしもPrismellに会いに行く。その前に、きみがどんな子か知りたい。",
   "story.ch5.court.duelMe":
-    "だから決闘しよう。わたしのやり方で。うんと遠くから。",
+    "だから手合わせしよう。わたしのやり方で。うんと遠くから。",
   "story.ch5.shade.letsSayIWon":
     "わたしの勝ちってことで。…だめ？わかった、きみの勝ち。Giltには内緒ね。",
   "story.ch5.shade.polishedDaily":
@@ -150,10 +150,10 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.doorstep.findersKeepers":
     "拾ったもん勝ち！Trinketはね、キラキラしたものを集めてるの。",
   "story.ch5.doorstep.unless":
-    "でも…ショーがあるなら別。もう何週間も見てないんだ。",
+    "でも…ショーを見せてくれるなら返すよ。もう何週間も見てないんだ。",
   "story.ch5.doorstep.parade":
     "仮装パレード！ラウンドごとに、みんな別の誰かになるの！",
-  "story.ch5.doorstep.howMany": "…衣装は何着？",
+  "story.ch5.doorstep.howMany": "…衣装は、どれを着るの？",
   "story.ch5.doorstep.allOfThem": "ぜんぶ。",
   "story.ch5.window.aDeal":
     "最高のショーだった！約束は約束。でも、サングラスはもらっとくね。",
@@ -194,6 +194,8 @@ const lines: Lines<typeof storyC5> = {
     "こんな姿を見られたら、もう誰も私を見てくれない。そう思ったの。",
   "story.ch5.gray.turnedItUp":
     "だから光を強くしたの。全開に。誰にも、何も見えないように。",
+  "story.ch5.gray.oneNeverDid":
+    "Six colors came back. One never did. So I couldn't turn it down.",
   "story.ch5.gray.favoriteRock": "灰色だって色だよ。いちばん好きな石の色。",
   "story.ch5.gray.yourRock": "…好きな、石？",
   "story.ch5.gray.veryGoodRock": "すごく、いい石なんだよ。",
@@ -211,7 +213,7 @@ const lines: Lines<typeof storyC5> = {
     "きみも隠れてたよ。でも、悪いことはしてなかった。",
   "story.ch5.gray.thatsDifferent": "…それは別よ、ダーリン。私は、私だもの。",
   "story.ch5.gray.thatsIt":
-    "それが、まちがった音だ。Prismellを灰色にした犯人。",
+    "あの夜の歌が、まちがった音だ。Prismellを灰色にした犯人だよ。",
   "story.ch5.gray.findIt": "なら、見つけよう。ほかの何かを台なしにされる前に。",
   "story.ch5.dusk.basket":
     "サングラスはかごへどうぞ！最高のパーティーだったね。さあ、寝よう！",
@@ -223,14 +225,16 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.samePolish": "同じつや出し？",
   "story.ch5.dusk.samePolishDarling": "同じつや出しよ、ダーリン。",
   "story.ch5.dusk.thankYou": "…ありがとう。くちばしのこと。",
-  "story.ch5.dusk.iconic": "…伝説。",
+  "story.ch5.dusk.iconic": "…伝説ね。",
   "story.ch5.dusk.onePhoto": "Prismell？あの…もし、よかったら…写真、一枚だけ？",
   "story.ch5.dusk.onePhotoThen": "ダーリン。…一枚だけよ。",
   "story.ch5.dusk.cameOut":
     "写真は、とてもきれいに撮れた。とくに、灰色のところが。",
-  "story.ch5.dusk.note": "ソ～",
+  "story.ch5.dusk.note": "ソ〜",
   "story.ch5.dusk.colorOfDark":
     "日が暮れた。暗い色もきれいだねと、みんなが言った。",
+  "story.ch5.noteBack":
+    "「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。",
   "story.ch5.night.inMyEyes":
     "あの音がどこへ行ったかは見てないの、ダーリン。自分の光がまぶしくて。",
   "story.ch5.night.askTheOne":
@@ -249,7 +253,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.yourFace": "…きみの顔をしてた。",
   "story.ch5.night.leavesOne":
     "手合わせのたびに、エコーがひとり残る。いっぱいやったからね。",
-  "story.ch5.night.wasListening": "戦う気はなかった。何かを聞いてたんだ。",
+  "story.ch5.night.wasListening":
+    "あいつ、戦う気はなさそうだった。じっと何かを聞いてたんだ。",
   "story.ch5.night.toWhat": "何を？",
   "story.ch5.night.lookedSad":
     "…わからない。噴水が止まったら、悲しそうな顔をしてた。",
@@ -264,8 +269,6 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5NotLooking": "Lumoth：見ない。見ない。支えてる。",
   "story.line.c5Again": "Halcyra：外れ。狙って、息をして、もう一回。",
   "story.line.c5Dims": "Prismellの光がやわらいだ。",
-
-  // Why each fight happens, on its stage card (story/stage-why.ts).
   "story.why.c5-t1":
     "Lumothにランプと思われてる。いつもの手合わせで、ごあいさつ。",
   "story.why.c5-t2":
@@ -276,5 +279,17 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-t6": "Prismellに会う前に、Halcyraはきみのことを知りたい。",
   "story.why.c5-s2": "Trinketのパレードで勝って、Halcyraのレンズを取り戻そう。",
   "story.why.c5-t8": "Prismellは光を弱めない。わけも言わない。",
+  "story.name.c5-t1": "Ooh, Shiny",
+  "story.name.c5-t2": "The Glare",
+  "story.name.c5-t3": "The Mirror Garden",
+  "story.name.c5-t4": "Spotlight",
+  "story.name.c5-t5": "Prism Lances",
+  "story.name.c5-t6": "From Very Far Away",
+  "story.name.c5-t8": "Main Character",
+  "story.name.c5-s2": "Costume Change",
+  "story.sofar.c5.one":
+    "Prismellは、灰色のすじを隠したくて光っていた。とてもきれいなのに。",
+  "story.sofar.c5.two":
+    "あの夜、Prismellはずれた歌声を聞いた。光を向けると、ぴたりと黙った。",
 };
 export default lines;

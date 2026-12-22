@@ -21,7 +21,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.nobodysSlept":
     "Auralynx dijo que empezáramos por donde nadie duerme. Pues aquí es.",
   "story.ch5.opening.sunglasses":
-    "Lentes de sol a medianoche. Aquí alguien tuvo que ver algo.",
+    "Lentes de sol a medianoche. Con tanta luz, alguien tuvo que ver algo.",
   "story.ch5.opening.seesEverything":
     "Una luz tan grande lo ve todo. Hay que preguntarle por la nota equivocada.",
   "story.ch5.opening.tooBright":
@@ -46,7 +46,7 @@ const lines: Lines<typeof storyC5> = {
     "¡Tú también brillas! ¿Vas a la luz grande? ¡Yo también! Me sé el camino.",
   "story.ch5.opening.newOnes":
     "A las caras nuevas les toca primero un amistoso, ¿no? Sí.",
-  "story.ch5.opening.whoImFlyingWith": "Así oigo con quién vuelo.",
+  "story.ch5.opening.whoImFlyingWith": "Así oigo tu nota y sé con quién vuelo.",
   "story.ch5.dojo.flyWithMe":
     "¡Bien! Brillas más de lo que parece. Puedes volar conmigo.",
   "story.ch5.dojo.wontTurnDown":
@@ -63,7 +63,7 @@ const lines: Lines<typeof storyC5> = {
     "Y hay alguien flotando en medio. ¿Estará durmiendo?",
   "story.ch5.dojo.notWorried": "No duermo. Es que no me preocupo.",
   "story.ch5.dojo.aBitWorried":
-    "Yo sí, un poco. Con tanta luz, cada golpe arde más.",
+    "A mí sí me preocupa un poco. Con tanta luz, cada golpe arde más.",
   "story.ch5.pond.almostGotUp":
     "Soy Sunbara. Gracias. Casi me tuve que levantar.",
   "story.ch5.pond.whereAreYours": "¿Y tus lentes de sol?",
@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.bendIt":
     "De aquí en adelante, la luz es un muro. Si giras los espejos, se desvía.",
   "story.ch5.pond.oneProblem":
-    "Un problema: mis Ecos no pueden ver un espejo sin pararse. Siguen todos ahí.",
+    "El problema: mis Ecos no pueden dejar de mirarse al espejo. Siguen todos ahí.",
   "story.ch5.pond.canYou": "¿Y tú sí puedes?",
   "story.ch5.pond.howMany": "¿Cuántos son?",
   "story.ch5.pond.oohAMirror": "…¡Un espejo!",
@@ -108,7 +108,7 @@ const lines: Lines<typeof storyC5> = {
     "¡El flash es una LÁMPARA! ¡Yo quiero salir en la foto!",
   "story.ch5.photo.notMe": "Por cierto, ese es un Eco. Yo estoy acá.",
   "story.ch5.photo.lastOneStanding":
-    "TODOS se metieron en mi foto. Bien. Sale en ella quien quede en pie.",
+    "TODOS se metieron en mi foto. Bien: solo sale quien quede en pie.",
   "story.ch5.picture.allWhite": "Ya sale… ya sale… Salió… toda blanca.",
   "story.ch5.picture.iLookGreat": "Qué bien salí.",
   "story.ch5.picture.notOnePhoto":
@@ -130,7 +130,7 @@ const lines: Lines<typeof storyC5> = {
     "Le ganaste a mi Eco. Delante de todos. Otra escena robada. Van dos.",
   "story.ch5.court.mainCharacter":
     "Está bien. Hoy, el papel protagónico es tuyo.",
-  "story.ch5.court.meABit": "Un poquito también fue mío.",
+  "story.ch5.court.meABit": "Un poquito también es mío.",
   "story.ch5.court.itWasNot": "Para nada.",
   "story.ch5.court.walkingInWith":
     "Yo también voy a ver a Prismell. Quiero saber con quién voy a entrar.",
@@ -142,7 +142,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.wholeShell":
     "Prismell. Se pule el caparazón entero. Todos los días, sin falta.",
   "story.ch5.shade.scaredOfASmudge":
-    "Tanto pulir solo se explica por miedo a que se note una mancha.",
+    "Nadie se pule tanto si no teme que le vean una mancha.",
   "story.ch5.shade.grayStripe": "Vi un arcoíris con una franja gris.",
   "story.ch5.shade.whatKind": "¿Qué clase de mancha?",
   "story.ch5.shade.aGrayOne":
@@ -200,6 +200,8 @@ const lines: Lines<typeof storyC5> = {
     "Pensé: si alguien lo ve, nadie volverá a mirarme jamás.",
   "story.ch5.gray.turnedItUp":
     "Así que subí la luz. Al máximo. Para que nadie pudiera mirar.",
+  "story.ch5.gray.oneNeverDid":
+    "Six colors came back. One never did. So I couldn't turn it down.",
   "story.ch5.gray.favoriteRock":
     "El gris es un color. Es el de mi piedra favorita.",
   "story.ch5.gray.yourRock": "…¿Tu PIEDRA favorita?",
@@ -222,7 +224,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.findIt":
     "Hay que encontrarla. Antes de que arruine algo más.",
   "story.ch5.dusk.basket":
-    "¡Lentes en la canasta, por favor! La mejor fiesta de todas. ¡A dormir!",
+    "¡Lentes en la canasta, por favor! ¡Qué gran fiesta! Y ahora, ¡a dormir!",
   "story.ch5.dusk.aLeft":
     "Ay, qué alivio. Se me había olvidado que se puede mirar a la izquierda.",
   "story.ch5.dusk.weSaw":
@@ -240,6 +242,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.note": "SOL~",
   "story.ch5.dusk.colorOfDark":
     "Oscureció. Todos dijeron que la noche tenía un color precioso.",
+  "story.ch5.noteBack":
+    "El Guardián del SOL volvió a afinar. Van cinco. Faltan dos.",
   "story.ch5.night.inMyEyes":
     "No vi adónde se fue esa nota, cariño. Me encandilaba mi propia luz.",
   "story.ch5.night.askTheOne":
@@ -276,8 +280,6 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5NotLooking": "Lumoth: No miro. No miro. Aguanto.",
   "story.line.c5Again": "Halcyra: Fallaste. Apunta, respira y otra vez.",
   "story.line.c5Dims": "Prismell baja la luz.",
-
-  // Why each fight happens, on its stage card (story/stage-why.ts).
   "story.why.c5-t1":
     "Lumoth cree que eres una lámpara. Salúdense con un amistoso.",
   "story.why.c5-t2":
@@ -290,5 +292,17 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2":
     "Gana el desfile de Trinket y la lente vuelve con Halcyra.",
   "story.why.c5-t8": "Prismell no quiere bajar la luz ni decir por qué.",
+  "story.name.c5-t1": "Ooh, Shiny",
+  "story.name.c5-t2": "The Glare",
+  "story.name.c5-t3": "The Mirror Garden",
+  "story.name.c5-t4": "Spotlight",
+  "story.name.c5-t5": "Prism Lances",
+  "story.name.c5-t6": "From Very Far Away",
+  "story.name.c5-t8": "Main Character",
+  "story.name.c5-s2": "Costume Change",
+  "story.sofar.c5.one":
+    "Prismell brilló muchísimo para esconder su franja gris. Y es preciosa.",
+  "story.sofar.c5.two":
+    "Esa noche oyó algo que cantaba y desafinaba. Le apuntó su luz y se calló.",
 };
 export default lines;

@@ -15,7 +15,8 @@ const lines: Lines<typeof storyC5> = {
     "Astrabun留下来做早饭了。现在Snoozaku一醒来就喊饿。",
   "story.ch5.opening.nobodysSlept":
     "Auralynx说，先去好几个星期没人睡着的地方。嗯，就是这儿了。",
-  "story.ch5.opening.sunglasses": "墨镜。大半夜的。这儿肯定有人看见了什么。",
+  "story.ch5.opening.sunglasses":
+    "大半夜还戴墨镜。这么亮，肯定有人看见过什么。",
   "story.ch5.opening.seesEverything":
     "这么大的光，肯定什么都看得见。去问问它错音的事吧。",
   "story.ch5.opening.tooBright":
@@ -85,7 +86,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.picture.iLookGreat": "我真上镜。",
   "story.ch5.picture.notOnePhoto": "Prismell不把光调暗，我们一张照片都拍不成。",
   "story.ch5.picture.thatsOnce":
-    "还有你，居然站在我的镜头正中间。第一次抢我风头。我记着呢。",
+    "还有你，居然站在我的镜头正中间。这是第一次抢我风头，我记着呢。",
   "story.ch5.picture.doingYou": "Halcyra？那边有个家伙在学你。光比你的还亮。",
   "story.ch5.picture.anEchoOfMe":
     "我的回响？还用着Prismell的光束？问都不问一声？！",
@@ -100,20 +101,21 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.court.meABit": "也有我一点点吧。",
   "story.ch5.court.itWasNot": "没有。",
   "story.ch5.court.walkingInWith":
-    "我也要去见Prismell。我想知道，跟我一起进去的是谁。",
+    "我也要去见Prismell。进门之前，我想知道跟我一起去的是谁。",
   "story.ch5.court.duelMe": "所以，来跟我单挑。按我的方式。隔得远远的。",
   "story.ch5.shade.letsSayIWon":
     "就当是我赢了。……不行？好吧，你赢了。别告诉Gilt。",
   "story.ch5.shade.polishedDaily": "水晶鸟喙，天天抛光。你知道是谁教我的吗？",
   "story.ch5.shade.wholeShell": "Prismell。它抛光的是一整个壳。天天如此。",
-  "story.ch5.shade.scaredOfASmudge": "除非是怕被看见一点点污渍，不然谁会这样。",
+  "story.ch5.shade.scaredOfASmudge":
+    "天天擦成这样……准是怕被谁看见哪怕一点污渍。",
   "story.ch5.shade.grayStripe": "我看见彩虹有一道是灰的。",
   "story.ch5.shade.whatKind": "什么样的污渍？",
   "story.ch5.shade.aGrayOne": "灰色的！树篱上那道灰！那就是污渍！",
   "story.ch5.shade.nobodyCanLook": "……它不是在炫耀。它是想让谁都看不清。",
   "story.ch5.shade.allAlone": "我却让它独自撑着。好几个星期。……走吧。",
   "story.ch5.doorstep.thatsMine":
-    "那块镜片是我的。我抛光喙的时候，要用它照着看。",
+    "咦，那块镜片是我的！我抛光喙，全靠它照着看。",
   "story.ch5.doorstep.findersKeepers":
     "谁捡到归谁！我是Trinket，亮晶晶的都归我。",
   "story.ch5.doorstep.unless": "除非……有表演看。我都好几个星期没看过表演了。",
@@ -124,7 +126,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.window.theKingfisher":
     "看见那扇窗了吗？上面的翠鸟就是我。玻璃是Prismell亲自磨的。",
   "story.ch5.window.shine":
-    "这块镜片也是它送的。它说：既然大家都看着你，那就亮给他们看。",
+    "这块镜片也是它送的。它说：既然都看着你，那就亮给大家看。",
   "story.ch5.window.obviously": "那天我没说谢谢。我只说了句“那当然”。",
   "story.ch5.atrium.halt":
     "站住！我守着这道光好几个星期了。我看见四位，还有好多光斑。",
@@ -136,20 +138,22 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.atrium.veryWarm": "你好暖和呀。真舒服。",
   "story.ch5.atrium.broughtAYuzu": "我给你带了柚子。烤过的。",
   "story.ch5.atrium.noPhotos": "亲爱的。禁止拍照。",
-  "story.ch5.atrium.inMyLight": "而你……居然站在我的光里。",
+  "story.ch5.atrium.inMyLight": "还有你……居然站在我的光里。",
   "story.ch5.atrium.aLittle": "大家都累坏了。能不能调暗一点点？",
   "story.ch5.atrium.letYouSee": "调暗？好让你们全都看见？",
   "story.ch5.atrium.seeWhat": "看见什么，Prismell？",
   "story.ch5.atrium.showGoesOn":
     "……没什么。明星是不会变暗的，亲爱的。演出继续。",
-  "story.ch5.atrium.soWeTussle": "它不肯说。那就切磋吧。这样才能听见对方。",
+  "story.ch5.atrium.soWeTussle": "它不肯说。那就切磋吧。这样就能听见它的音。",
   "story.ch5.atrium.focus": "Lumoth。专心。",
   "story.ch5.atrium.imFocusing": "我很专心啊。就是太专心看它了。",
   "story.ch5.gray.dontLook": "亲爱的……别看。",
   "story.ch5.gray.prettiest": "啊。这道是最好看的。",
   "story.ch5.gray.ifAnyoneSaw": "有一晚，我的彩虹变成了灰色。七道全是。",
   "story.ch5.gray.everAgain": "我想，要是被谁看见，就再也不会有人愿意看我了。",
-  "story.ch5.gray.turnedItUp": "所以我把光开大。开到最大。这样谁都没法看了。",
+  "story.ch5.gray.turnedItUp": "所以我把光开大。开到最大。这样谁都看不清我了。",
+  "story.ch5.gray.oneNeverDid":
+    "Six colors came back. One never did. So I couldn't turn it down.",
   "story.ch5.gray.favoriteRock": "灰色也是颜色呀。我最喜欢的石头就是灰色的。",
   "story.ch5.gray.yourRock": "……你最喜欢的“石头”？",
   "story.ch5.gray.veryGoodRock": "那是块很好很好的石头。",
@@ -168,7 +172,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.findIt": "那就去找到它。别让它再毁掉别的。",
   "story.ch5.dusk.basket": "墨镜请放篮子里！史上最棒的派对。快去睡觉！",
   "story.ch5.dusk.aLeft": "哎呀，舒服多了。我都忘了自己还能往左转。",
-  "story.ch5.dusk.weSaw": "那晚我们都看见了。早该告诉你的。很好看。",
+  "story.ch5.dusk.weSaw": "那晚我们都看见了。早该告诉你的：灰色也很好看。",
   "story.ch5.dusk.couldHaveSaid": "……你倒是早说呀，亲爱的。",
   "story.ch5.dusk.notScared": "天黑了。我不是怕。我就是说一声天黑了。",
   "story.ch5.dusk.samePolish": "用的是同款抛光膏？",
@@ -178,8 +182,9 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.onePhoto": "Prismell？能不能……可不可以……拍一张？",
   "story.ch5.dusk.onePhotoThen": "亲爱的。……就一张。",
   "story.ch5.dusk.cameOut": "照片拍得好极了。尤其是那道灰。",
-  "story.ch5.dusk.note": "SOL~",
+  "story.ch5.dusk.note": "索~",
   "story.ch5.dusk.colorOfDark": "天黑了。大家都说，黑也是种好看的颜色。",
+  "story.ch5.noteBack": "“索”的守音兽找回了音。这是第五只，还有两只。",
   "story.ch5.night.inMyEyes":
     "那个错音去了哪儿，我没看见，亲爱的。我自己的光太晃眼了。",
   "story.ch5.night.askTheOne": "去问问高处那位吧，它什么都看得见。",
@@ -208,15 +213,25 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5NotLooking": "Lumoth：不看。不看。稳住。",
   "story.line.c5Again": "Halcyra：没中。瞄准，呼吸，再来。",
   "story.line.c5Dims": "Prismell 暗了下来。",
-
-  // Why each fight happens, on its stage card (story/stage-why.ts).
   "story.why.c5-t1": "Lumoth以为你是盏灯。切磋一场，打个招呼吧。",
   "story.why.c5-t2": "两个回响想抢Sunbara的池塘。Sunbara一点也不急。",
   "story.why.c5-t3": "转动镜子。小心那些迷上镜子的回响。",
   "story.why.c5-t4": "胶卷只剩一张。谁站到最后，就拍谁。",
   "story.why.c5-t5": "有个回响学了Halcyra的样子，还会用Prismell的光束。",
-  "story.why.c5-t6": "Halcyra想知道，要跟自己一起进去的是谁。",
+  "story.why.c5-t6": "去见Prismell之前，Halcyra想先认识认识你。",
   "story.why.c5-s2": "赢下Trinket的换装游行，拿回Halcyra的镜片。",
   "story.why.c5-t8": "Prismell不肯调暗，也不肯说为什么。",
+  "story.name.c5-t1": "Ooh, Shiny",
+  "story.name.c5-t2": "The Glare",
+  "story.name.c5-t3": "The Mirror Garden",
+  "story.name.c5-t4": "Spotlight",
+  "story.name.c5-t5": "Prism Lances",
+  "story.name.c5-t6": "From Very Far Away",
+  "story.name.c5-t8": "Main Character",
+  "story.name.c5-s2": "Costume Change",
+  "story.sofar.c5.one":
+    "Prismell把光开到最大，好让谁都看不见那道灰。其实那道灰很好看。",
+  "story.sofar.c5.two":
+    "那晚，Prismell听见有个声音唱跑了调。拿光一照，就没声了。",
 };
 export default lines;

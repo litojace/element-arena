@@ -23,7 +23,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.sunglasses":
     "한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요.",
   "story.ch5.opening.seesEverything":
-    "저렇게 큰 빛이라면 다 봤을 거예요. 틀린 음을 봤는지 물어봐요.",
+    "저렇게 큰 빛이면 뭐든 다 보이겠죠. 틀린 음에 대해 물어봐요.",
   "story.ch5.opening.tooBright":
     "네가 물어봐. 땅 파는 나한텐 너무 밝아. 내 앞발도 안 보여.",
   "story.ch5.opening.stillSkipping":
@@ -64,7 +64,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.almostGotUp":
     "Sunbara예요. 고마워요. 하마터면 일어날 뻔했어요.",
   "story.ch5.pond.whereAreYours": "선글라스는요?",
-  "story.ch5.pond.hiding": "다들 빛을 피해서 숨어요.",
+  "story.ch5.pond.hiding": "안 써요. 다들 저 빛을 피해 숨기만 하잖아요.",
   "story.ch5.pond.lonely": "전 저 빛이 외로운 것 같아요.",
   "story.ch5.pond.sitNextToIt":
     "저도 같이 갈래요. 그 옆에 가서 잠깐 앉아 있고 싶어요.",
@@ -80,7 +80,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.aRainbow": "무지개다! 몇 주 만이에요!",
   "story.ch5.mirrors.oneGrayStripe": "…왜 한 줄만 회색이에요?",
   "story.ch5.mirrors.hush": "쉿, 꽃잎아. 그 얘기는 안 하는 거예요.",
-  "story.ch5.mirrors.youSaid": "왜 빛을 안 줄이는지 아무도 모른다면서요.",
+  "story.ch5.mirrors.youSaid":
+    "Prismell이 왜 빛을 안 줄이는지 아무도 모른다면서요.",
   "story.ch5.mirrors.nobodyAsked":
     "…아무도 Prismell한테 안 물어봤거든요, 꽃잎아.",
   "story.ch5.mirrors.thatNight":
@@ -105,7 +106,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.picture.notOnePhoto":
     "Prismell이 저 빛을 줄이기 전엔 사진 한 장 못 찍어요.",
   "story.ch5.picture.thatsOnce":
-    "그리고 그쪽. 제 장면을 뺏었죠. 한 번이에요. 세고 있어요.",
+    "그리고 그쪽. 제 주인공 자리를 뺏었죠. 한 번이에요. 세고 있어요.",
   "story.ch5.picture.doingYou":
     "Halcyra? 저기서 누가 그쪽 흉내를 내요. 조명은 더 크고요.",
   "story.ch5.picture.anEchoOfMe":
@@ -117,14 +118,14 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.court.toasted": "아까 그 빛줄기에 유자가 구워졌어요.",
   "story.ch5.court.yuzusFine": "괜찮아요. 또 자라거든요. 구운 것도 맛있고요.",
   "story.ch5.court.twiceNow":
-    "제 에코를 이겼네요. 다들 보는 앞에서. 장면 뺏은 게 두 번째예요.",
+    "제 에코를 이겼네요. 다들 보는 앞에서. 주인공 자리 뺏은 게 두 번째예요.",
   "story.ch5.court.mainCharacter": "좋아요. 오늘은 그쪽이 주인공이에요.",
   "story.ch5.court.meABit": "저도 쪼금은 주인공이었어요.",
   "story.ch5.court.itWasNot": "아니거든요.",
   "story.ch5.court.walkingInWith":
-    "저도 Prismell을 보러 가요. 누구랑 같이 들어가는지 알고 싶어요.",
+    "저도 Prismell을 보러 가요. 그 전에 그쪽이 누군지 알고 싶어요.",
   "story.ch5.court.duelMe":
-    "그러니까 저랑 일대일로 해요. 제 방식으로. 아주 멀리서요.",
+    "그러니까 저랑 일대일로 대련해요. 제 방식으로, 아주 멀리서요.",
   "story.ch5.shade.letsSayIWon":
     "제가 이긴 걸로 하죠. …안 돼요? 네, 그쪽이 이겼어요. Gilt한텐 비밀이에요.",
   "story.ch5.shade.polishedDaily":
@@ -132,7 +133,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.wholeShell":
     "Prismell이요. 껍데기를 통째로 광내요. 하루도 안 빠지고요.",
   "story.ch5.shade.scaredOfASmudge":
-    "얼룩 하나가 무섭지 않고서야 아무도 그렇게까지 안 해요.",
+    "그렇게까지 닦는 건, 얼룩 하나라도 들킬까 봐 무서운 거예요.",
   "story.ch5.shade.grayStripe": "회색 줄이 있는 무지개를 봤어요.",
   "story.ch5.shade.whatKind": "어떤 얼룩이요?",
   "story.ch5.shade.aGrayOne":
@@ -187,6 +188,8 @@ const lines: Lines<typeof storyC5> = {
     "누가 보기라도 하면, 다신 아무도 절 안 봐 줄 것 같았어요.",
   "story.ch5.gray.turnedItUp":
     "그래서 빛을 키웠어요. 끝까지. 아무도 못 쳐다보게요.",
+  "story.ch5.gray.oneNeverDid":
+    "Six colors came back. One never did. So I couldn't turn it down.",
   "story.ch5.gray.favoriteRock":
     "회색도 색이에요. 제가 제일 좋아하는 돌 색이거든요.",
   "story.ch5.gray.yourRock": "…제일 좋아하는 ‘돌’이요?",
@@ -198,7 +201,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.somethingSang":
     "그날 밤에요, 자기, 뭔가 노래하는 소리를 들었어요. 음이 어긋났죠.",
   "story.ch5.gray.colorsWent":
-    "그때 제 색이 사라졌어요. 빛을 비췄더니, 뚝 그치더라고요.",
+    "그때 제 색이 사라졌어요. 빛을 비추니까 노래도 뚝 그쳤고요.",
   "story.ch5.gray.upToNoGood":
     "스포트라이트를 피하는 건 뭔가 꿍꿍이가 있는 거예요.",
   "story.ch5.gray.youHidToo": "그쪽도 숨어 있었잖아요. 꿍꿍이는 없었고요.",
@@ -224,6 +227,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.note": "솔~",
   "story.ch5.dusk.colorOfDark":
     "어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요.",
+  "story.ch5.noteBack":
+    "“솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요.",
   "story.ch5.night.inMyEyes":
     "틀린 음이 어디로 갔는지는 못 봤어요, 자기. 제 빛에 눈이 부셔서요.",
   "story.ch5.night.askTheOne":
@@ -234,11 +239,12 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.stillNoRefunds": "잘 가요, 친구. 여전히 반품 불가예요.",
   "story.ch5.night.illStay": "전 좀 더 있을게요. 누군가는 스타를 재워야죠.",
   "story.ch5.night.callMe":
-    "대신 틀린 음을 찾으면 불러요. 멀리 닿는 건 자신 있거든요.",
+    "대신 틀린 음을 찾으면 불러요. 아무리 멀어도 닿으니까요.",
   "story.ch5.night.allByItself": "저 빛은 저 위에 혼자 있어요. 어둠 속에.",
   "story.ch5.night.sitWithIt": "…저 먼저 갈게요. 누가 옆에 있어 줘야죠.",
   "story.ch5.night.actualNight": "집이에요. 밤이고요. 진짜 밤.",
-  "story.ch5.night.walkedIn": "마을 끝에서 걸어 들어왔어요. 혼자서요.",
+  "story.ch5.night.walkedIn":
+    "아까 누가 마을 끝에서 걸어 들어왔어요. 혼자서요.",
   "story.ch5.night.yourFace": "…너랑 얼굴이 똑같았어.",
   "story.ch5.night.leavesOne":
     "대련할 때마다 에코가 하나씩 남잖아요. 우린 많이 했고요.",
@@ -252,19 +258,29 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5Sharing": "Lumoth: 나누면 사랑이지!",
   "story.line.c5LanesCut": "Halcyra: 빛줄기? 잘랐어. 고맙단 말은 됐어.",
   "story.line.c5WontDim":
-    "Prismell은 혼자 못 멈춰요. 빛을 서로 이어서 큰 창문까지 보내요!",
+    "Prismell은 혼자 못 멈춰요. 친구끼리 빛을 이어서 큰 창문까지!",
   "story.line.c5NotLooking": "Lumoth: 안 본다. 안 본다. 버틴다.",
   "story.line.c5Again": "Halcyra: 빗나갔네. 조준하고, 숨 쉬고, 다시.",
   "story.line.c5Dims": "Prismell의 빛이 잦아든다.",
-
-  // Why each fight happens, on its stage card (story/stage-why.ts).
   "story.why.c5-t1": "Lumoth는 나를 램프로 알아요. 늘 하던 대로 인사해요.",
   "story.why.c5-t2": "에코 둘이 Sunbara의 연못을 노려요. Sunbara는 태평하고요.",
   "story.why.c5-t3": "거울을 돌려요. 거울에 푹 빠진 에코들을 조심해요.",
   "story.why.c5-t4": "사진은 한 장 남았어요. 끝까지 서 있는 쪽이 찍혀요.",
   "story.why.c5-t5": "Halcyra를 꼭 닮은 에코가 Prismell의 빛줄기까지 써요.",
-  "story.why.c5-t6": "Halcyra는 누구랑 같이 들어가는지 알고 싶대요.",
+  "story.why.c5-t6": "Prismell을 만나기 전에, Halcyra는 나를 알고 싶대요.",
   "story.why.c5-s2": "Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요.",
   "story.why.c5-t8": "Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.",
+  "story.name.c5-t1": "Ooh, Shiny",
+  "story.name.c5-t2": "The Glare",
+  "story.name.c5-t3": "The Mirror Garden",
+  "story.name.c5-t4": "Spotlight",
+  "story.name.c5-t5": "Prism Lances",
+  "story.name.c5-t6": "From Very Far Away",
+  "story.name.c5-t8": "Main Character",
+  "story.name.c5-s2": "Costume Change",
+  "story.sofar.c5.one":
+    "Prismell은 눈부신 빛으로 회색 줄을 가렸어요. 참 예쁜데 말이에요.",
+  "story.sofar.c5.two":
+    "그날 밤 Prismell은 어긋난 노랫소리를 들었어요. 빛을 비추자 뚝 그쳤고요.",
 };
 export default lines;

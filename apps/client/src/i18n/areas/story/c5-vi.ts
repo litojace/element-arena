@@ -201,6 +201,8 @@ const lines: Lines<typeof storyC5> = {
     "Ta nghĩ, lỡ ai thấy, thì sẽ chẳng còn ai muốn nhìn ta nữa.",
   "story.ch5.gray.turnedItUp":
     "Nên ta bật sáng lên. Hết cỡ. Để không ai nhìn được nữa.",
+  "story.ch5.gray.oneNeverDid":
+    "Six colors came back. One never did. So I couldn't turn it down.",
   "story.ch5.gray.favoriteRock":
     "Xám cũng là màu mà. Màu cục đá mình thích nhất đó.",
   "story.ch5.gray.yourRock": "…CỤC ĐÁ cưng thích nhất á?",
@@ -240,6 +242,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.note": "SON~",
   "story.ch5.dusk.colorOfDark":
     "Trời tối. Ai cũng nói chưa thấy đêm nào có màu đẹp như vậy.",
+  "story.ch5.noteBack":
+    "Thú Giữ Nốt SON đã đúng nốt trở lại. Được năm rồi. Còn hai.",
   "story.ch5.night.inMyEyes":
     "Ta không thấy nốt sai đi đâu, cưng à. Đèn của ta làm chính ta chói mắt.",
   "story.ch5.night.askTheOne":
@@ -276,8 +280,6 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5NotLooking": "Lumoth: Không nhìn. Không nhìn. Giữ đây.",
   "story.line.c5Again": "Halcyra: Trượt rồi. Ngắm, hít thở, lại nào.",
   "story.line.c5Dims": "Prismell dịu lại.",
-
-  // Why each fight happens, on its stage card (story/stage-why.ts).
   "story.why.c5-t1":
     "Lumoth tưởng bạn là cái đèn. Thì chào nhau bằng một trận thôi.",
   "story.why.c5-t2":
@@ -290,5 +292,17 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2":
     "Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra.",
   "story.why.c5-t8": "Prismell không chịu giảm sáng, mà cũng không nói vì sao.",
+  "story.name.c5-t1": "Ooh, Shiny",
+  "story.name.c5-t2": "The Glare",
+  "story.name.c5-t3": "The Mirror Garden",
+  "story.name.c5-t4": "Spotlight",
+  "story.name.c5-t5": "Prism Lances",
+  "story.name.c5-t6": "From Very Far Away",
+  "story.name.c5-t8": "Main Character",
+  "story.name.c5-s2": "Costume Change",
+  "story.sofar.c5.one":
+    "Prismell sáng chói lên để không ai thấy sọc xám. Mà sọc đó đẹp lắm.",
+  "story.sofar.c5.two":
+    "Đêm đó, Prismell nghe có thứ hát lệch tông. Rọi đèn vào thì nó im bặt.",
 };
 export default lines;

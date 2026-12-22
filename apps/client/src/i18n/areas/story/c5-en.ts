@@ -211,6 +211,8 @@ export const storyC5 = {
     "I thought, if anyone sees, nobody will ever look at me again.",
   "story.ch5.gray.turnedItUp":
     "So I turned it up. All the way. So nobody could look at all.",
+  "story.ch5.gray.oneNeverDid":
+    "Six colors came back. One never did. So I couldn't turn it down.",
   "story.ch5.gray.favoriteRock":
     "Gray's a color. It's my favorite rock's color.",
   "story.ch5.gray.yourRock": "…Your favorite ROCK?",
@@ -243,12 +245,14 @@ export const storyC5 = {
   "story.ch5.dusk.samePolishDarling": "Same polish, darling.",
   "story.ch5.dusk.thankYou": "…Thank you. For the beak.",
   "story.ch5.dusk.iconic": "…Iconic.",
-  "story.ch5.dusk.onePhoto": "Prismell? Would you… could we… one photo?",
+  "story.ch5.dusk.onePhoto":
+    "Prismell? I found one more roll. Would you… could we… one photo?",
   "story.ch5.dusk.onePhotoThen": "Darling. …ONE photo.",
   "story.ch5.dusk.cameOut": "It came out beautifully. Especially the gray.",
   "story.ch5.dusk.note": "SOL~",
   "story.ch5.dusk.colorOfDark":
     "It got dark. Everyone said it was a lovely color of dark.",
+  "story.ch5.noteBack": "SOL's Keeper is back in tune. Five so far. Two to go.",
   // ch5.night
   "story.ch5.night.inMyEyes":
     "I didn't see where it went, darling. The light was in my eyes.",
@@ -296,4 +300,18 @@ export const storyC5 = {
   "story.why.c5-t6": "Halcyra wants to know who it's walking in with.",
   "story.why.c5-s2": "Win Trinket's parade, and Halcyra's lens goes home.",
   "story.why.c5-t8": "It won't turn down, and it won't say why.",
+  // Each stage's name, on its briefing's first line.
+  "story.name.c5-t1": "Ooh, Shiny",
+  "story.name.c5-t2": "The Glare",
+  "story.name.c5-t3": "The Mirror Garden",
+  "story.name.c5-t4": "Spotlight",
+  "story.name.c5-t5": "Prism Lances",
+  "story.name.c5-t6": "From Very Far Away",
+  "story.name.c5-t8": "Main Character",
+  "story.name.c5-s2": "Costume Change",
+  // The chapter in two lines, for the Notebook's "So far".
+  "story.sofar.c5.one":
+    "Prismell shone so hard that nobody could see its gray stripe. It's lovely.",
+  "story.sofar.c5.two":
+    "It heard something sing off-key that night. It lit it up. It went quiet.",
 };
