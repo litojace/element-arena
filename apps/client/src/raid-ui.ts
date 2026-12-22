@@ -115,6 +115,19 @@ const time = (s: number) =>
 export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
+/**
+ * The boss's name over its briefing, with the run's trait ("Ancient
+ * Cragmuff"). A story stage's Keeper goes by its name, as the comic calls
+ * it; the trait is told further down, with the fighter's own rules.
+ */
+const briefingTitle = (s: Snapshot) =>
+  s.story
+    ? raidBossTitle(s.raid!)
+    : t("raid.brief.name", {
+        trait: traitName(s.raid!.trait),
+        boss: raidBossTitle(s.raid!),
+      });
+
 export function renderRaidUI(
   state: Snapshot,
   me: Fighter,
@@ -185,12 +198,7 @@ export function renderRaidUI(
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
     // arena loading, then straight into the fight.
-    title = spire
-      ? spire.title
-      : t("raid.brief.name", {
-          trait: traitName(r.trait),
-          boss: raidBossTitle(r),
-        });
+    title = spire ? spire.title : briefingTitle(state);
     body = `<p class="rc-solo-start">${escape(t("raid.brief.soloStart"))}</p>`;
     actions = uiActions(
       uiButton(
@@ -204,10 +212,7 @@ export function renderRaidUI(
     );
   } else if (spire) ({ title, body, actions } = spire);
   else if (state.phase === "briefing") {
-    title = t("raid.brief.name", {
-      trait: traitName(r.trait),
-      boss: raidBossTitle(r),
-    });
+    title = briefingTitle(state);
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
       .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
       .join(" · ");

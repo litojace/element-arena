@@ -211,9 +211,9 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
             {
               who: "dew",
               line: "story.ch4.edge.allFive",
-              left: 14,
-              right: 30,
-              top: 6,
+              left: 6,
+              right: 26,
+              top: 4,
               at: 700,
             },
           ],

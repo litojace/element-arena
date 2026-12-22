@@ -157,7 +157,6 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun": "…지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해?",
   "story.ch4.evening.missedABeat":
     "아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
-  "story.ch4.evening.next": "5장 · 주인공은 나야 나 · 곧 공개",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "여기 Snoozaku는 거의 두 배로 아프게 때려요. 코인은 없고 영광뿐.",
@@ -180,5 +179,9 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t6": "Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
   "story.why.c4-t7": "악몽이 떡에 손대지 못하게 해요. 밤새요.",
   "story.why.c4-t8": "꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요.",
+  "story.sofar.c4.one":
+    "키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요.",
+  "story.sofar.c4.two":
+    "그걸 틀린 음이라고 부르기로 했어요. 찾으러 갈 거예요. Mystowl은 말이 없어졌어요.",
 };
 export default lines;

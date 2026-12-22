@@ -148,7 +148,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               who: "mystowl",
               from: 0,
               line: "story.ch4.dome.foresee",
-              left: 44,
+              left: 34,
               right: 2,
               top: 2,
               at: 1900,

@@ -232,10 +232,10 @@ export const CHAPTER_4_EVENING: Comic = {
     { id: "in-the-dark", panels: [inTheDark] },
     { id: "missed-a-beat", panels: [missedABeat] },
     nextCard({
+      chapter: 5,
       element: "light",
       picture: "prismell-shape",
       height: 70,
-      caption: "story.ch4.evening.next",
       cue: "crystalChime",
       volume: 0.6,
     }),

@@ -77,12 +77,15 @@ const onTheTable: PictureProp[] = [
   },
 ];
 
-/** What each land said, in the order the lands were visited. */
+/**
+ * What each land said, in the order the lands were visited: two on each side
+ * of the moon-bed, the last two either side of the moon.
+ */
 const CLUES = [
-  { picture: "clue-mountain", x: 28.5, bottom: 75 },
-  { picture: "clue-sea", x: 40.5, bottom: 76.5 },
-  { picture: "clue-cats", x: 59.5, bottom: 76.5 },
-  { picture: "clue-nest", x: 71.5, bottom: 75 },
+  { picture: "clue-mountain", x: 20, bottom: 75 },
+  { picture: "clue-sea", x: 37, bottom: 76.5 },
+  { picture: "clue-cats", x: 63, bottom: 76.5 },
+  { picture: "clue-nest", x: 81, bottom: 75 },
 ] as const;
 const CLUE_HEIGHT = 16.5;
 /** The first `n` clues over the table, the last of them coming in at `at`. */
@@ -196,9 +199,9 @@ export const notAKeeper: ComicPanel = {
     {
       who: "wombolder",
       line: "story.ch4.evening.notAKeeper",
-      left: 3,
-      right: 56,
-      top: 31,
+      left: 15,
+      right: 52,
+      top: 29,
       at: 600,
     },
   ],

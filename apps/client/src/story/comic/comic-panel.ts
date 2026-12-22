@@ -13,7 +13,8 @@
  * Reduce motion turns it off in one place.
  */
 import { girthOf, speakerTag } from "./cast";
-import { t } from "../../i18n";
+import { t, type MessageKey } from "../../i18n";
+import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import type { Backdrop } from "./backdrops/backdrop";
@@ -276,12 +277,14 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
       figure.append(link);
     }
   });
-  if (panel.caption) {
+  const words = panelCaption(panel, (line) => t(line as MessageKey));
+  if (words) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
+      ...(panel.captionLeft && { "--left": `${panel.captionLeft}%` }),
     });
-    caption.textContent = t(panel.caption);
-    caption.dataset.line = panel.caption;
+    caption.textContent = words.text;
+    caption.dataset.line = words.line;
     for (const { line, at } of panel.captionThen ?? []) {
       const then = el("span", "sc-caption-then", { "--at": `${at}ms` });
       then.textContent = t(line);

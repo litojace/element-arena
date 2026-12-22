@@ -157,7 +157,6 @@ const lines: Lines<typeof storyC4> = {
     "…今、真夜中だよね。なんであっちだけ、お日さまが出てるんだ？",
   "story.ch4.evening.missedABeat":
     "いつもは平和なプラザで、噴水が一拍とばした。",
-  "story.ch4.evening.next": "第5章 · 主役オーラ全開 · 近日公開",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "ここのSnoozakuは、攻撃が2倍近く強い。コインなし、名誉だけ。",
@@ -180,5 +179,9 @@ const lines: Lines<typeof storyC4> = {
     "Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。",
   "story.why.c4-t7": "悪い夢を、おもちに近づけないで。ひと晩じゅう。",
   "story.why.c4-t8": "夢の中を進もう。仲間を連れて。おやつも守って。",
+  "story.sofar.c4.one":
+    "会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。",
+  "story.sofar.c4.two":
+    "それを「まちがった音」と呼ぶ。見つけに行く。Mystowlは、黙ってしまった。",
 };
 export default lines;

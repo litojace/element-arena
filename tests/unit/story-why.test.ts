@@ -23,7 +23,7 @@ describe("why a stage's fight happens", () => {
 
   it("is drawn as plain words, and not at all where a stage has none", () => {
     expect(stageWhy("c1-t1")).toBe(
-      '<p class="story-why">Wombolder says hi. This is how it says hi.</p>',
+      '<p class="story-why">Wombolder is saying hi. This is how it says hi.</p>',
     );
     // A row still being written, and a room outside the story.
     expect(stageWhy("c9-t1")).toBe("");

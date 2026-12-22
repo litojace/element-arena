@@ -225,8 +225,9 @@ const justNice: ComicPanel = {
     { at: 2000, cue: "chew" },
   ],
   camera: {
-    from: { x: 6, y: 9, zoom: 1.75 },
-    to: { x: 6, y: 9, zoom: 1.9 },
+    // The moon-bed's tip and its stars under the words.
+    from: { x: 6, y: 20, zoom: 1.42 },
+    to: { x: 6, y: 22, zoom: 1.48 },
     ms: 5000,
   },
   actors: [
@@ -302,17 +303,17 @@ const cantShake: ComicPanel = {
     {
       who: "snoozaku",
       line: "story.ch4.morning.nobodys",
-      left: 32,
-      right: 12,
-      top: 7,
+      left: 26,
+      right: 4,
+      top: 5,
       at: 900,
     },
     {
       who: "snoozaku",
       line: "story.ch4.morning.loudWrong",
-      left: 32,
-      right: 12,
-      top: 20,
+      left: 26,
+      right: 4,
+      top: 18,
       at: 2200,
     },
   ],
@@ -563,6 +564,8 @@ const theNote: ComicPanel = {
     },
   ],
   caption: "story.ch4.morning.restingEyes",
+  // On the sky, clear of the balloon.
+  captionLeft: 37,
   captionAt: 3000,
 };
 

@@ -77,12 +77,21 @@ export const CHAPTER_4_DOME: Comic = {
             at: 600,
             ms: 4200,
           },
-          actors: [],
+          // Beside the eyepiece, out of the picture: its words' tail leaves
+          // by the left edge.
+          actors: [
+            {
+              who: "astrabun",
+              pose: "idle",
+              noShadow: true,
+              spot: { x: -10, bottom: -4, height: 30 },
+            },
+          ],
           bubbles: [
             {
               who: "astrabun",
               line: "story.ch4.dome.otherMallet",
-              left: 3,
+              left: 0,
               right: 60,
               top: 6,
               at: 2600,

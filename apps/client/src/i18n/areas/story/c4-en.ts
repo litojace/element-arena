@@ -178,7 +178,6 @@ export const storyC4 = {
     "…It's midnight. Why is it sunny over there?",
   "story.ch4.evening.missedABeat":
     "Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat.",
-  "story.ch4.evening.next": "Chapter 5 · Main Character · Coming soon",
 
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
@@ -208,4 +207,10 @@ export const storyC4 = {
   "story.why.c4-t7": "Keep the nightmares off the mochi. All night.",
   "story.why.c4-t8":
     "Walk through its dream. Lead your friends. Mind the snack.",
+
+  // The chapter in two lines, for the Notebook's "So far" (story/world/so-far.ts).
+  "story.sofar.c4.one":
+    "Four Keepers, and all four said “it's not me”. So it's something else.",
+  "story.sofar.c4.two":
+    "We call it the wrong note. We're going to find it. Mystowl went quiet.",
 };

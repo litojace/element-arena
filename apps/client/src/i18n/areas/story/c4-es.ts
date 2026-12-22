@@ -162,7 +162,6 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun": "…Es medianoche. ¿Por qué hay sol allá?",
   "story.ch4.evening.missedABeat":
     "Y en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
-  "story.ch4.evening.next": "Capítulo 5 · Energía de protagonista · Muy pronto",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Aquí Snoozaku pega casi el doble. Sin monedas, pura gloria.",
@@ -190,5 +189,9 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t7": "Que las pesadillas no toquen el mochi. En toda la noche.",
   "story.why.c4-t8":
     "Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi.",
+  "story.sofar.c4.one":
+    "Cuatro Guardianes, y los cuatro dijeron “no soy yo”. Entonces es otra cosa.",
+  "story.sofar.c4.two":
+    "Le decimos la nota equivocada. Vamos a buscarla. Mystowl se quedó en silencio.",
 };
 export default lines;

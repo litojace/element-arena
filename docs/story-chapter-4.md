@@ -52,10 +52,6 @@ the morning and the evening. The evening's hunt, the pages round the mortar,
 is in `chapter-4-table.ts`; the opening's dock is in `chapter-4-dock.ts`, and
 the rope bridge two comics share in `chapter-4-crossing.ts`.
 
-Until the owner's yes to the Vietnamese, `i18n/areas/story/c4-untold.ts` lists
-the lines it lacks (English for now) and the ones whose English changed. That
-file goes before the chapter's pull request.
-
 ## The stages, measured
 
 `npx tsx scripts/balance/story-stages.ts <level> <games> <stage>` with a bot in
