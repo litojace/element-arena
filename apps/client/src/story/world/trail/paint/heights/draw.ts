@@ -54,7 +54,8 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
     streetLamp(c, 0, 0, 148, DUSK, s.flip ? -1 : 1);
   },
   puffTree: (c, s) => puffTree(c, 0, 0, 168, s.seed, DUSK),
-  sheep: (c, s) => sheepCloud(c, 0, -4, 150, s.seed, DUSK, s.flip ? -1 : 1),
+  cloudSheep: (c, s) =>
+    sheepCloud(c, 0, -4, 150, s.seed, DUSK, s.flip ? -1 : 1),
   observatory: (c) => observatory(c, 0, 0, 190, DUSK),
   perch: (c) => perch(c, DUSK),
   barrel: (c) => barrel(c, 0, 0, 104, DUSK),

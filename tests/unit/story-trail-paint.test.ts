@@ -32,7 +32,10 @@ import {
   billowsOf,
 } from "../../apps/client/src/story/world/trail/paint/heights/cloud-sea";
 import { cleatsOf } from "../../apps/client/src/story/world/trail/paint/heights/moorings";
-import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
+import {
+  PLACE_SHAPES,
+  PROP_SHAPES,
+} from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
 
 // The story trails' landscapes are painted once, by scripts/trail-paint, and
@@ -58,6 +61,13 @@ const RING_KNOWN: Record<string, string[]> = {
 };
 
 describe("the story trails' painted pictures", () => {
+  // Chapter 4's cloud sheep once took the meadow sheep's name, and would
+  // have stood in chapter 1's meadow at its next painting.
+  it("give each kind of prop to one place only", () => {
+    const kinds = PLACE_SHAPES.flatMap((shapes) => Object.keys(shapes));
+    expect(kinds.filter((kind, i) => kinds.indexOf(kind) !== i)).toEqual([]);
+  });
+
   const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
 
   it("are of the painters, layout and chapters as they are now", () => {
