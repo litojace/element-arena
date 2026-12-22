@@ -23,6 +23,8 @@ const SOIL = 0x6e4c30;
 const DEEP = 0x432c1b;
 const CLAY = 0xa87a4c;
 const STONE = 0xa79a88;
+/** Earth spread thin and dried. */
+const DRY = 0xc2aa8a;
 
 const FEET = WORLD_ART.fighterFeet;
 /** Half the lane as the warning shows it, and half the furrow. */
@@ -442,10 +444,13 @@ export function landslideBreaks(
       rolled = fx.reduced ? 1 : ease(clamp01(t / 0.42)),
       left = 1 - smoothstep(0.55, 1, k),
       spread = r * (0.2 + 0.74 * rolled);
-    // The floor it buries, dark and torn at its rim.
+    // The floor it buries: dark and torn at its rim, and dry and pale in the
+    // middle, where it is spread thin, so Wombolder stands out on it.
     for (const [size, c, alpha] of [
       [1, DEEP, 0.75],
-      [0.86, SOIL, 0.6],
+      [0.88, SOIL, 0.8],
+      [0.76, mixColour(SOIL, DRY, 0.5), 0.85],
+      [0.64, DRY, 0.85],
     ])
       fx.ground.fillStyle(c, alpha * left).fillPoints(
         Array.from({ length: 36 }, (_, i) =>

@@ -4,19 +4,21 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type G } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
+import { clearOfFighters } from "./fighter-spots";
 import { hold, type Moment } from "./held";
 import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
 
 /**
  * Glacelle · Whiteout: "A blizzard at your aim: the first gust freezes, the
- * rest sting." A blizzard has a direction: snow drives across from the left,
- * covers the floor and piles up in drifts along the edge, deepest on the far
+ * rest sting." A blizzard has a direction: snow drives across from the left
+ * and piles up in drifts along the edge, deepest on the far
  * side. The first gust freezes the edge and the ground at the aim into ice
  * flowers; each gust after it sends a bank of powder across. Then the wind
  * drops, the last flakes settle and it all melts.
  *
- * Drifts and flowers stand among the fighters, no higher than a knee; the
- * snow in the air is thin streaks, so nobody is ever lost in it.
+ * It comes in gusts, banks of curling ribbons with the floor bare between
+ * them, and thins out round every fighter. Drifts and flowers stand
+ * among the fighters, no higher than a knee, so nobody is ever lost in it.
  */
 const WHITE = 0xffffff;
 const SNOW = 0xf1f9ff;
@@ -42,7 +44,8 @@ function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
       const a = (i / 8) * Math.PI;
       return {
         x: foot.x + (Math.cos(a) * w) / 2,
-        y: foot.y + Math.sin(a) * w * 0.13,
+        // Flat on the floor until it has piled up.
+        y: foot.y + Math.sin(a) * w * 0.13 * Math.min(1, h / 9),
       };
     });
   g.fillStyle(DEEP, 0.55 * alpha).fillPoints(
@@ -98,45 +101,118 @@ function iceFlower(g: G, foot: Pt, size: number, seed: number, color: number) {
 }
 
 /**
- * The snow lying on the floor: long tongues the wind has combed out to the
- * right, the court dark between them, creeping along as they are blown.
+ * The snow lying on the floor: blown in from the edge, deepest on the far
+ * side, its rim ragged. The middle is swept clear by the wind, so whoever
+ * stands there stands out.
  */
-function snowfield(fx: Fx, z: Zone, cover: number, now: number) {
+function lying(fx: Fx, z: Zone, cover: number) {
   if (cover <= 0.01) return;
   const g = fx.ground,
-    rows = fx.lavish ? 21 : 13,
-    r = z.radius * 0.95;
-  g.fillStyle(DEEP, 0.4 * cover).fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 64);
-  for (let i = 0; i < rows; i++) {
-    const v = ((i + 0.5) / rows) * 1.88 - 0.94,
-      wide = Math.sqrt(1 - v * v) * r,
-      y = z.y + v * r * SQ,
-      high = ((r * SQ) / rows) * 1.25;
-    for (let n = 0; n < 2; n++) {
-      const s = z.id + i * 5.3 + n * 17,
-        long = wide * (0.62 + 0.5 * hash(s)) * smoothstep(0, 0.8, cover),
-        // Blown along, and back at the start once it has thinned to nothing.
-        k = (n / 2 + hash(s + 2) * 0.3 + now / (5200 + 2400 * hash(s + 4))) % 1,
-        thick = high * Math.sin(k * Math.PI) ** 0.6,
-        head = z.x + (k * 2.1 - 1.05) * wide + long * 0.4,
-        x1 = Math.min(z.x + wide, head),
-        x0 = Math.max(z.x - wide, head - long);
-      if (x1 - x0 < 12) continue;
-      const tongue = (lower: number, share: number) =>
-        [
-          [0, 0],
-          [0.3, -0.45],
-          [0.72, -0.62],
-          [0.94, -0.34],
-          [1, 0.05],
-          [0.9, 0.36],
-          [0.55, 0.42],
-        ].map(([u, w]) => ({
-          x: x0 + (x1 - x0) * u * share,
-          y: y + w * thick * share + lower,
-        }));
-      g.fillStyle(SHADE, 0.85 * cover).fillPoints(tongue(2.6, 1), true);
-      g.fillStyle(SNOW, 0.92 * cover).fillPoints(tongue(0, 0.985), true);
+    r = z.radius * 0.97,
+    n = 96,
+    ring = (share: (a: number) => number, lower = 0) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const a = (i / n) * TAU,
+          p = onRing(z.x, z.y, r * share(a), a);
+        return { x: p.x, y: p.y + lower };
+      }),
+    // Tongues the wind has drawn out, of no even size.
+    deep = (a: number) =>
+      0.13 +
+      0.09 * (0.5 + 0.5 * Math.cos(a)) +
+      0.05 * Math.sin(a * 5 + z.id) +
+      0.04 * Math.sin(a * 11 + z.id * 2.3),
+    snow = (more: number, lower: number) => [
+      ...ring(() => 1),
+      ...ring((a) => 1 - (deep(a) + more) * cover, lower).reverse(),
+    ];
+  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 64);
+  g.fillStyle(SHADE, 0.8 * cover).fillPoints(snow(0.025, 2), true);
+  g.fillStyle(SNOW, 0.9 * cover).fillPoints(snow(0, 0), true);
+}
+
+/**
+ * One ribbon of driven snow from `tail`: slightly slanted, never straight, its
+ * front end curling over. It thins to nothing over a fighter and at the edge.
+ */
+function ribbon(
+  fx: Fx,
+  z: Zone,
+  tail: Pt,
+  long: number,
+  thick: number,
+  seed: number,
+  alpha: number,
+) {
+  const n = fx.lavish ? 18 : 12,
+    curl = 2.6 + 1.5 * hash(seed + 1),
+    slant = 0.12 + 0.14 * hash(seed + 2),
+    upper: Pt[] = [],
+    lower: Pt[] = [];
+  let { x, y } = tail,
+    seen = 0;
+  for (let i = 0; i <= n; i++) {
+    const u = i / n,
+      over = clamp01((u - 0.7) / 0.3),
+      heading = slant + 0.3 * Math.sin(u * 4.4 + seed) - curl * over ** 1.4,
+      // Shorter steps as it curls: a tight hook, not a wide loop.
+      step = (long / n) * (1 - 0.45 * over),
+      off = Math.hypot(x - z.x, (y - z.y) / SQ) / z.radius,
+      half =
+        (thick / 2) *
+        Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
+        clamp01((0.95 - off) / 0.12) *
+        (0.12 + 0.88 * clearOfFighters(fx.scene, x, y));
+    seen = Math.max(seen, half);
+    upper.push({
+      x: x + Math.sin(heading) * half,
+      y: y - Math.cos(heading) * half,
+    });
+    lower.push({
+      x: x - Math.sin(heading) * half,
+      y: y + Math.cos(heading) * half,
+    });
+    x += Math.cos(heading) * step;
+    y += Math.sin(heading) * step * SQ;
+  }
+  if (seen < 0.6) return;
+  const shape = [...upper, ...lower.reverse()],
+    g = fx.ground;
+  g.fillStyle(SHADE, 0.8 * alpha).fillPoints(
+    shape.map((p) => ({ x: p.x + 1, y: p.y + 2.4 })),
+    true,
+  );
+  g.fillStyle(SNOW, 0.95 * alpha).fillPoints(shape, true);
+}
+
+/**
+ * The gusts crossing the floor from the left, two or three at a time (fewer on
+ * Low): each a loose bank of ribbons, no two of a size, with the floor bare
+ * between one gust and the next.
+ */
+function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
+  if (force <= 0.02) return;
+  const every = tick * (fx.lavish ? 1.5 : 2),
+    crosses = tick * 3.2,
+    ribbons = fx.lavish ? 7 : 5,
+    last = Math.floor(since / every);
+  for (let b = last; (since - b * every) / crosses < 1; b--) {
+    const k = (since - b * every) / crosses;
+    for (let i = 0; i < ribbons; i++) {
+      const s = z.id * 3 + b * 41 + i * 7.7,
+        v = ((i + 0.15 + 0.7 * hash(s)) / ribbons) * 1.7 - 0.85,
+        long = z.radius * (0.3 + 0.45 * hash(s + 3) ** 1.5),
+        // Ahead in the middle, where nothing slows it, and ragged.
+        front = k * 2.5 - 1.1 - 0.25 * v * v + 0.26 * (hash(s + 5) - 0.5);
+      ribbon(
+        fx,
+        z,
+        { x: z.x + front * z.radius - long, y: z.y + v * z.radius * SQ },
+        long,
+        4.5 + 10 * hash(s + 6) ** 1.6,
+        s,
+        force * smoothstep(0, 0.12, k) * (1 - smoothstep(0.85, 1, k)),
+      );
     }
   }
 }
@@ -159,17 +235,21 @@ function driven(
       far = hash(seed + i * 3.1),
       k = (now / (620 + 460 * far) + hash(seed + i * 7.3)) % 1,
       x = at.x + (k * 2 - 1) * wide * r,
-      y = at.y + v * r * SQ - (10 + 62 * far) + k * 16,
-      shown = Math.sin(k * Math.PI) ** 0.7 * force;
+      // Each on its own wavering way, as light things fly.
+      y = at.y + v * r * SQ - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
+      shown =
+        Math.sin(k * Math.PI) ** 0.7 *
+        force *
+        (0.2 + 0.8 * clearOfFighters(fx.scene, x, y));
     // A dark edge under each, or white would be lost on the snow.
-    if (i % 5 === 0) {
-      const size = 2.6 + 1.8 * far;
-      g.fillStyle(DEEP, 0.6 * shown).fillCircle(x, y, size + 1.3);
+    if (i % 4) {
+      const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
+      g.fillStyle(DEEP, 0.55 * shown).fillCircle(x, y, size + 1.2);
       g.fillStyle(WHITE, shown).fillCircle(x, y, size);
       continue;
     }
-    const long = 20 + 34 * far,
-      thin = 2 + far;
+    const long = 14 + 20 * far,
+      thin = 1.6 + far;
     leaf(
       g,
       { x: x - long, y: y - 5 },
@@ -197,7 +277,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
       y,
       z.radius * 0.24,
       SNOW,
-      strength * Math.sin(k * Math.PI) * 0.62,
+      strength * Math.sin(k * Math.PI) * 0.5 * clearOfFighters(fx.scene, x, y),
       0.7,
     );
   }
@@ -254,13 +334,13 @@ function standing(
   left: number,
 ) {
   const r = z.radius,
-    count = fx.lavish ? 26 : 16,
+    count = fx.lavish ? 26 : 19,
     things: { foot: Pt; draw: (g: G) => void }[] = [];
   for (let i = 0; i < count; i++) {
     const a = ((i + 0.3 * hash(z.id + i)) / count) * TAU,
       lee = 0.5 + 0.5 * Math.cos(a),
       foot = onRing(z.x, z.y, r * (0.93 + 0.04 * hash(i * 3)), a),
-      w = ((r * TAU) / count) * (1.05 + 0.5 * hash(i * 7 + z.id)),
+      w = ((r * TAU) / 26) * (1.05 + 0.5 * hash(i * 7 + z.id)),
       h = (8 + 15 * lee + 5 * hash(i * 5)) * piled * left;
     things.push({ foot, draw: (g) => drift(g, foot, w, h, left) });
   }
@@ -332,7 +412,14 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
     frozen = fx.reduced ? Number(since >= 0) : clamp01(since / 0.35),
     beat = since < 0 ? 1 : clamp01((since % tickInterval) / tickInterval),
     first = since >= 0 && since < tickInterval;
-  snowfield(fx, z, smoothstep(0, 0.5, age) * left, now);
+  lying(fx, z, smoothstep(0, 0.8, age) * left);
+  gusts(
+    fx,
+    z,
+    fx.reduced ? tickInterval * 1.6 : since,
+    tickInterval,
+    smoothstep(0, 0.4, age) * calm,
+  );
   if (calm > 0) edge(fx, z, z.radius, z.color, calm);
   frost(fx, z, frozen, 0.8 * left * (1 - smoothstep(0.45, 1, since)));
   standing(fx, z, 0.25 + 0.75 * smoothstep(0, 1.6, age), frozen, left);
@@ -343,7 +430,7 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
     z.id,
     now,
     Math.min(1, 0.7 + age) * calm * (0.75 + 0.25 * (1 - beat)),
-    fx.lavish ? 58 : 24,
+    fx.lavish ? 52 : 20,
   );
   if (!gone && !fx.reduced) powder(fx, z, beat, first ? 1 : 0.7);
 }
