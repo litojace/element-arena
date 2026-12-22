@@ -59,22 +59,26 @@ what it is.
 Owner, 22 Dec: every skill's sound should fit it, "including how long the
 skill lasts and how many times it fires in one use". What each skill does,
 from the simulation: [skill-timing.md](skill-timing.md). Voltkit, Pyranda
-and Mossloth have the new sounds, for the owner to hear first; the other 15
-keep the synthesized casts above until then.
+and Mossloth have the new sounds (the owner approved them on 22 Dec);
+Cindrake, Tidefin, Coilemur and Glacelle have theirs for the owner to hear;
+the other 11 keep the synthesized casts above until then.
 
 A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
 
 - **wind-up**: the press of a skill that charges first;
 - **cast**: the press, or the end of the wind-up;
 - **shots**: one sound for each landing, bolt, pulse, hit, growth or burst;
-- **bed**: a loop held for as long as the field, glide or bubble lasts;
-- **end**: as it ends by itself, not when it is cut short.
+- **bed**: a loop held for as long as the field, glide, breath, link, double or
+  clamp lasts;
+- **end**: as it ends by itself, not when it is cut short (a link that
+  snaps and a double shot down do close: that is something happening).
 
 How it plays:
 
 | Job                                                                                                                   | File                             |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                      | `skill-audio/skill-tracker.ts`   |
+| Says what a breath, a link, a double or a clamp is held by, and until when                                            | `skill-audio/held.ts`            |
 | Which clips a skill plays, and how loud                                                                               | `skill-audio/kits/<champion>.ts` |
 | Your press heard once, others quieter, at most four beds (yours first, one playing keeps its place, then the nearest) | `skill-audio/skill-audio.ts`     |
 | Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                              | `skill-audio/bed-voices.ts`      |
@@ -156,6 +160,72 @@ In a real 2v2 round (29 s, all four fighters use their ultimate):
 - The three champions' sounds take 7.3 MB decoded. A fight of four
   different champions is about 10 MB, by these three's average.
 - Download: 578 KB for three, so about 3.5 MB for all 18.
+
+### The first group, measured: Cindrake, Tidefin, Coilemur, Glacelle
+
+Measured the same way as the pilot, on 22 Dec. Nobody has judged it by ear
+here, and it hasn't been played on a phone. Clips are scheduled at most 6 ms
+after their snapshot; beds start 7 to 20 ms after their skill and end between
+52 ms before it and 70 ms after it (the latest is Live Wire's, snapped early).
+
+New in this group: a bed that lasts as long as a breath, a link, a double or
+a clamp (`skill-audio/held.ts`), read from the state the server already sends.
+Tide Double's bubbling tells a foe nothing new: the screen draws the double
+see-through for everybody.
+
+#### Cindrake
+
+| Skill          | Sounds, seconds after the press                                                                                                | Bed: starts, ends against its skill |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Cinder Snap    | snap 0.00                                                                                                                      | –                                   |
+| Crest Flare    | flare 0.00; flare-roar (bed) 0.00; flare-puff 0.10, 0.20, 0.30, 0.43, 0.53; flare-shut 0.53                                    | +8 ms, -25 ms                       |
+| Magma Leap     | leap 0.00; leap-land 0.33                                                                                                      | –                                   |
+| Heat Cracks    | cracks-open 0.00; cracks-simmer (bed) 0.00; cracks-spit 0.23, 0.63, 1.03, 1.43, 1.83, 2.23; cracks-cool 2.53                   | +7 ms, -52 ms                       |
+| Sunfire Pillar | pillar-inhale 0.00; pillar-rise 0.17; pillar-roar (bed) 0.17; pillar-thump 0.43, 0.93, 1.43, 1.93, 2.43, 2.93; pillar-out 3.20 | +13 ms, -25 ms                      |
+
+#### Tidefin
+
+| Skill        | Sounds, seconds after the press                                                                             | Bed: starts, ends against its skill |
+| ------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Tide Needle  | needle 0.00                                                                                                 | –                                   |
+| Gill Siphon  | siphon-slurp 0.00; siphon-gurgle (bed) 0.00; siphon-sip 0.33, 0.63, 0.93, 1.23, 1.53, 1.83; siphon-off 2.13 | +8 ms, -30 ms                       |
+| River Dash   | dash 0.00; dash-slap 0.27                                                                                   | –                                   |
+| Tide Double  | double-out 0.00; double-bob (bed) 0.00; double-pop 3.53                                                     | +20 ms, -33 ms                      |
+| Riptide Wave | wave-swell 0.00; wave-crash 0.37; wave-roll (bed) 0.37; wave-slap 0.80, 2.33; wave-drain 3.63               | +12 ms, -20 ms                      |
+
+#### Coilemur
+
+| Skill         | Sounds, seconds after the press                                                                                     | Bed: starts, ends against its skill |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Coil Swipe    | swipe 0.00                                                                                                          | –                                   |
+| Magnet Lash   | lash-wind 0.00; lash 0.27; lash-pull 0.50                                                                           | –                                   |
+| Static Clamp  | clamp-on 0.00; clamp-fuse (bed) 0.00; clamp-blow 0.90                                                               | +15 ms, +5 ms                       |
+| Live Wire     | wire-hook 0.00; wire-on 0.27; wire-taut (bed) 0.27; wire-jolt 0.80, 1.30, 1.80, 1.87; wire-yank 1.87; wire-off 1.87 | +10 ms, +70 ms                      |
+| Electromagnet | magnet-on 0.00; magnet-hum (bed) 0.00; magnet-pull 0.20, 0.63, 1.03, 1.43, 1.83; magnet-off 2.03                    | +12 ms, -27 ms                      |
+
+#### Glacelle
+
+| Skill        | Sounds, seconds after the press                                                                                              | Bed: starts, ends against its skill |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Rime Shard   | shard 0.00                                                                                                                   | –                                   |
+| Black Ice    | ice-creak 0.00; ice-spread 0.17; ice-groan (bed) 0.17; ice-nip 0.53, 1.03, 1.53, 2.03; ice-break 2.20                        | +13 ms, -25 ms                      |
+| Frost Bloom  | bloom-seed 0.00; bloom-open 0.23; bloom-freeze 0.77                                                                          | –                                   |
+| Frost Breath | breath-out 0.00; breath-blow (bed) 0.00; breath-chill 0.10, 0.30, 0.50, 0.70, 0.90; breath-end 1.03                          | +7 ms, -27 ms                       |
+| Whiteout     | white-inhale 0.00; white-gust 0.37; white-howl (bed) 0.37; white-sting 0.70, 1.13, 1.60, 2.03, 2.50, 2.93; white-settle 3.00 | +13 ms, -30 ms                      |
+
+In crowded rounds of Expert bots (phone range, the match's song off):
+
+| Round                                               | Today's median | New median | New peak  | Sounds | Others' dropped | Yours dropped | Decoded |
+| --------------------------------------------------- | -------------- | ---------- | --------- | ------ | --------------- | ------------- | ------- |
+| Pilot 2v2 (Voltkit ×2, Pyranda, Mossloth)           | −32.5 dB       | −30.0 dB   | −3.2 dBFS | 493    | 21              | 0             | 7.3 MB  |
+| 2v2: Cindrake, Tidefin against Coilemur, Glacelle   | −36.2 dB       | −35.0 dB   | −3.4 dBFS | 292    | 5               | 0             | 8.6 MB  |
+| Free-for-all: Glacelle, Pyranda, Cindrake, Coilemur | −47.1 dB       | −32.2 dB   | −3.0 dBFS | 259    | 1               | 0             | 9.1 MB  |
+
+The free-for-all has long quiet stretches today, when few fighters are left;
+skills that last now fill them, still under the pilot's 2v2. Its line-up is
+three of the kits with the most sounds a use (Cindrake, Glacelle, Pyranda)
+and Coilemur. Seven champions' files are 1.2 MB, so all 18
+should come to about 3.1 MB (the pilot's three alone suggested 3.5).
 
 ## Loudness, measured
 

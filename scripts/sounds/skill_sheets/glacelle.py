@@ -3,7 +3,7 @@ breath. Its motif is a falling minor third, B6 then G#6 ("ting-ting")."""
 import numpy as np
 
 from skill_sheet import Sheet, bell, even, loop, noise, tone
-from sound_cut import SR, fade, lowpass, mix, speed
+from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
 from .recordings import FREEZE, ICE, SFX_2, WIND
 
@@ -89,10 +89,15 @@ def make(cut):
         (noise(700, 2600, 0.36, 0.05, 0.28, to=1.5), 0, 0.7),
         (tone(1318.5, 1661.2, 0.26, 0.06, 0.2, "sine"), 0.02, 0.22),
     ))
+    # Frost on the breath, and a shiver in it (Voltkit's glide is plain wind).
+    n = int(1.75 * SR)
+    rime = frost[int(0.15 * SR): int(1.15 * SR)]
+    shiver = 0.62 + 0.38 * np.sin(2 * np.pi * 9 * np.arange(n) / SR)
     airy = mix(
-        (even(speed(gust, 1.7)[: int(1.9 * SR)], 0.1, 0.9), 0, 0.8),
-        (noise(1100, 3000, 1.9, 0, 1e6), 0, 0.22),
-        (tone(1661.2, 1661.2, 1.9, 0, 1e6, "sine", (6, 0.012)), 0, 0.06),
+        (highpass(even(np.concatenate([rime, rime[::-1]])[:n], 0.06, 0.9), 900) * shiver, 0, 0.9),
+        (noise(1500, 3800, 1.75, 0, 1e6), 0, 0.14),
+        (tone(HIGH, HIGH, 1.75, 0, 1e6, "sine", (9, 0.02)) * shiver, 0, 0.09),
+        (tone(2489, 2489, 1.75, 0, 1e6, "sine", (7, 0.02)), 0, 0.05),
     )
     sheet.bed("breath-blow", loop(airy, 1.3, 0.45))
     for i, rate in enumerate((1.0, 1.12, 1.26)):
