@@ -367,12 +367,13 @@ layers anew whenever one starts or ends. So:
 
 22 Dec, a cloud container with software graphics, 667×375 at 2x, the page's
 main thread slowed 4 times, the Clubhouse alone; two real Lobbies in one
-browser, with Keepers and without, 30 turns each, means ± one standard
-error (a 95% range is about twice as wide):
+browser, with eight small Keepers and without, 30 turns each a run; three
+runs together (two on Low), means ± one standard error (a 95% range is about
+twice as wide):
 
-| Living                        | Frames a second | Main thread a frame |
-| ----------------------------- | --------------- | ------------------- |
-| Eight, each doing things      | −4.7 ± 1.6      | +3.8 ± 1.1 ms       |
-| Seven, mostly at rest, before | −4.2 ± 1.5      | +1.3 ± 0.9 ms       |
+| Graphics | Without, frames a second | With them  | Main thread a frame | Animations at once |
+| -------- | ------------------------ | ---------- | ------------------- | ------------------ |
+| Normal   | 35 to 42                 | −4.3 ± 0.7 | +3.3 ± 0.6 ms       | 14                 |
+| Low      | 60, the most there is    | under 1    | +3.3 ± 0.1 ms       | 8                  |
 
-Reduce motion and Low graphics keep them still. Not measured on a real phone.
+Not measured on a real phone, nor with Reduce motion.

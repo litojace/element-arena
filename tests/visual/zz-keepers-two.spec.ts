@@ -5,7 +5,7 @@ import { openAt, SIZES } from "./den-keepers-stage";
 import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 test("two", async ({ browser }) => {
   test.setTimeout(900_000);
-  const open = async (home: readonly any[]) => { const { page, context } = await openAt(browser, SIZES[0], { friends: DEN_KEEPER_IDS, home: home as any }); const cdp = await context.newCDPSession(page); await cdp.send("Performance.enable"); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); return { page, cdp, context }; };
+  const open = async (home: readonly any[]) => { const { page, context } = await openAt(browser, SIZES[0], { friends: DEN_KEEPER_IDS, home: home as any }, "en", "club", async (p: Page) => { if (process.env.LOW) await p.addInitScript(() => localStorage.setItem("ea-graphics", "low")); }); const cdp = await context.newCDPSession(page); await cdp.send("Performance.enable"); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); return { page, cdp, context }; };
   const two = { none: await open([]), all: await open(DEN_KEEPER_IDS) }, rows: Record<string, number[][]> = { none: [], all: [] };
   const metrics = async (c: any) => Object.fromEntries((await c.send("Performance.getMetrics")).metrics.map((m: any) => [m.name, m.value]));
   const look = async (n: "none" | "all") => {
