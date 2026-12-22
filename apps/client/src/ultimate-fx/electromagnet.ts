@@ -298,7 +298,7 @@ function field(
     };
   for (const size of loops)
     for (const side of [-1, 1]) {
-      const n = 26,
+      const n = fx.lavish ? 44 : 26,
         pts = Array.from({ length: n + 1 }, (_, i) =>
           on(size, (i / n) * Math.PI, side),
         );

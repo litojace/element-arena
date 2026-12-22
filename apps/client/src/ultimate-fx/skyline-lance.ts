@@ -73,8 +73,8 @@ function feather(
       y: (dx / long) * side * half * 0.4,
     },
     past = (k: number): Pt => ({ x: base.x + dx * k, y: base.y + dy * k });
-  leaf(g, base, past(1 + 2 / long), half + 1.5, INK, alpha);
-  leaf(g, base, tip, half, color, alpha);
+  leaf(g, past(-2 / long), past(1 + 2 / long), half + 1.5, INK, alpha, 0);
+  leaf(g, base, tip, half, color, alpha, 0);
   leaf(
     g,
     { x: base.x + off.x, y: base.y + off.y },
@@ -82,11 +82,14 @@ function feather(
     half * 0.5,
     mixColour(color, WHITE, 0.6),
     alpha,
+    0,
   );
-  const quill = past(0.8);
-  g.lineStyle(1, INK, 0.55 * alpha).lineBetween(
-    base.x,
-    base.y,
+  // Its quill, bare where it held to the shaft.
+  const quill = past(0.8),
+    root = past(-0.14);
+  g.lineStyle(1.2, INK, 0.65 * alpha).lineBetween(
+    root.x,
+    root.y,
     quill.x,
     quill.y,
   );
@@ -440,14 +443,15 @@ export function skylineLance(
     // Its hole, and its shade lying along the floor behind it.
     const shade = 1 - smoothstep(STANDS, lasts, t);
     footShade(fx, foot.x, foot.y, 22, shade);
-    fx.floorSolid
-      .lineStyle(9, INK, 0.2 * shade)
-      .lineBetween(
-        foot.x,
-        foot.y,
-        foot.x + 6 - cos * LONG * 0.8,
-        foot.y + 2 - sin * LONG * 0.8,
-      );
+    leaf(
+      fx.floorSolid,
+      foot,
+      { x: foot.x + 6 - cos * LONG * 0.85, y: foot.y + 2 - sin * LONG * 0.85 },
+      8,
+      INK,
+      0.2 * shade,
+      0,
+    );
     burst(fx, foot, stood, color);
   });
 }

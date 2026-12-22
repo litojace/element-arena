@@ -173,7 +173,14 @@ export function landslideWindup(
   }
   if (fx.reduced) return;
   // Wombolder scrapes a foot: earth heaps up ahead, clods fly out behind.
-  wave(fx, { x: x + cos * 6, y: y + FEET + sin * 6 }, angle, 0.3 * k, now, 1);
+  wave(
+    fx,
+    { x: x + cos * 6, y: y + FEET + sin * 6 },
+    angle,
+    0.3 * k,
+    now,
+    smoothstep(0, 0.7, k),
+  );
   fx.trail(`lk${Math.round(x)}`, 0.07, () => {
     const out = { angle: angle + Math.PI, spread: 0.6 };
     rocks(fx, x - cos * 14, y - sin * 14, 1, [60, 160], [90, 220], {
@@ -220,11 +227,12 @@ function wave(
   }
   const stones = fx.lavish ? 5 : 3;
   for (let i = 0; i < stones; i++) {
-    // Up the back of the wave, over its crest and under again.
+    // Up the back of the wave, over its crest and under again, never as far
+    // back as Wombolder's face.
     const run = (now / 420 + i / stones) % 1,
-      t = hash(i * 7 + 2) * 1.8 - 0.9,
+      t = hash(i * 7 + 2) * 1.4 - 0.7,
       over = Math.sin(run * Math.PI),
-      foot = onRing(at.x, at.y, 18 + 34 * run * size, angle + t),
+      foot = onRing(at.x, at.y, 38 + 22 * run * size, angle + t),
       r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over) * up;
     things.push({
       y: foot.y + 4,
