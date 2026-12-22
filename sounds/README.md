@@ -27,3 +27,9 @@
  36.6 s  story-yawn
  39.6 s  story-fountain
 ```
+
+## muffled-before-after.mp3
+
+`story-muffled` (the voices in the dark, panel 15a): 0.0 s before, 3.2 s
+after, both at the game's level with the same lift as the first file. The
+new cut keeps the voices' 500 to 900 Hz, which a phone's speaker plays.
