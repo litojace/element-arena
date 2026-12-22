@@ -1,8 +1,9 @@
 /**
- * Local capture fixture: chapter 1's Keeper stage (c1-t8) as the server
- * builds it (story/story-room.ts: the raid room, its allies and the "Hold
- * the Mountain" phase), run in the page with no accounts or rewards. The
- * client sees its snapshots as it would a real story raid's.
+ * Local capture fixture: a Keeper stage as the server builds it (story/
+ * story-room.ts: the raid room, its allies and the Keeper's story phase),
+ * run in the page with no accounts or rewards: chapter 1's (c1-t8, "Hold
+ * the Mountain") unless a spec names another. The client sees its snapshots
+ * as it would a real story raid's.
  */
 import { storyStage } from "../../../packages/shared/src/story/catalog";
 import { storyRoomPlan } from "../../../packages/shared/src/story/room-plan";
@@ -13,8 +14,8 @@ import {
 } from "../../../apps/server/src/story/story-room";
 import type { RaidArena } from "../../../apps/server/src/raid";
 
-export function createStoryKeeperDemo(serial = 0) {
-  const { chapter, stage } = storyStage("c1-t8")!;
+export function createStoryKeeperDemo(serial = 0, stageId = "c1-t8") {
+  const { chapter, stage } = storyStage(stageId)!;
   const plan = storyRoomPlan(stage, false, 4242);
   const arena = createStoryRoom("STORY42", plan) as unknown as RaidArena;
   // The client skips events whose id it has passed (CLAUDE.md).
