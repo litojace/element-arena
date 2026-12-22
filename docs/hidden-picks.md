@@ -157,8 +157,7 @@ battle, on the briefing, in the picker and on the Lobby's party stage
   `ea-avatar-078` to `095`, one a champion, with the look it keeps for a
   friend. You wear one once that champion has given you two hearts
   (`FRIEND_AVATAR_HEARTS`; docs/story-server.md, "Friendship").
-  - **The lock is the database's.** `arena_set_avatar` (migration
-    20261222130000) refuses one unless the player has the claim
+  - **The lock is the database's.** `arena_set_avatar` (migration 20261222130000) refuses one unless the player has the claim
     `friend:<champion>:2`, which only the game server writes when it saves a
     won stage. There is no other way to save a library avatar, so nothing
     the client sends can open one.
@@ -169,7 +168,7 @@ battle, on the briefing, in the picker and on the Lobby's party stage
   - **Drawn by the game** (`apps/client/src/story/friend-portraits/`, one
     row a champion in `friend-faces.ts`). After changing one, or a
     champion's own look: `npx playwright test --config
-    scripts/friend-portraits/playwright.config.ts`, look at each at 28 px
+scripts/friend-portraits/playwright.config.ts`, look at each at 28 px
     and at 3x, and commit the pictures.
   - Tests: `tests/integration/player-avatars.test.ts` (the lock),
     `tests/visual/friend-avatars.spec.ts` (the picker, six languages).
