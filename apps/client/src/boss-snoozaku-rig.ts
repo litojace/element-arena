@@ -17,6 +17,7 @@ import {
   snoozakuPose,
   type Phase,
   type SnoozakuCue,
+  type SnoozakuPose,
 } from "./boss-snoozaku";
 
 export const SNOOZAKU_ATLAS = "snoozaku-atlas";
@@ -28,6 +29,8 @@ export interface SnoozakuLook extends Omit<SnoozakuCue, "stride" | "speed"> {
   /** Where it faces (screen radians). */
   angle: number;
   gilded: boolean;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<SnoozakuPose>;
 }
 
 type Frame = { w: number; h: number; q: number; ox: number; oy: number };
@@ -91,7 +94,10 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   rig.x = o.x;
   rig.y = o.y;
   rig.clock = o.time;
-  const P = snoozakuPose({ ...o, stride: rig.stride, speed: rig.speed });
+  const P = {
+    ...snoozakuPose({ ...o, stride: rig.stride, speed: rig.speed }),
+    ...o.pose,
+  };
   const placed = snoozakuPlacements(P, facing, phase, o.time, o.reduced);
   const sheet = atlas(scene);
   const SC = SNOOZAKU_SCALE;

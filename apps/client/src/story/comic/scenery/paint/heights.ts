@@ -25,8 +25,9 @@ import {
   handBell,
   portEdge,
 } from "./heights-edge";
-import { DUSK, NIGHT } from "./heights-light";
+import { DAWN, DUSK, NIGHT } from "./heights-light";
 import { MORTAR_BOX, mortar } from "./heights-mortar";
+import { nest } from "./heights-nest";
 import { observatoryRoom, slitSky } from "./heights-observatory";
 import { POND_BOX, dreamtPond, pasture } from "./heights-pasture";
 import { roofTops } from "./heights-roof";
@@ -122,6 +123,8 @@ export const HEIGHTS_SET = {
       scale: 1.6,
       paint: (c) => mortar(c, NIGHT),
     },
+    "heights-nest": big((c) => nest(c, NIGHT, 0.24)),
+    "heights-nest-dawn": big((c) => nest(c, DAWN)),
     "heights-hand-bell": {
       ...BELL_BOX,
       scale: 2,

@@ -80,6 +80,15 @@ export const HEIGHTS_BACKDROPS = {
     light: "moon",
     sun: "right",
   },
+  "heights-nest": {
+    layers: {
+      far: [{ picture: "heights-night" }],
+      mid: [{ picture: "heights-nest" }],
+    },
+    ground: "painted",
+    light: "moon",
+    sun: "right",
+  },
   "heights-edge": {
     layers: {
       far: [{ picture: "heights-below" }],

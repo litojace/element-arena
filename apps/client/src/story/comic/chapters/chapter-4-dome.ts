@@ -54,7 +54,7 @@ export const CHAPTER_4_DOME: Comic = {
             {
               text: "fwip",
               x: 71,
-              bottom: 47,
+              bottom: 41,
               tilt: -9,
               size: "loud",
               at: 2950,

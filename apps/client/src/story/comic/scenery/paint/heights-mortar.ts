@@ -2,7 +2,7 @@
  * Astrabun's mortar (chapter 4): hewn from one round of trunk, waisted, two
  * grips cut in its foot, a round of mochi heaped in its hollow.
  */
-import { blob, css, ink, mix, type Ctx } from "./brush";
+import { blob, css, ink, mix, pen, type Ctx } from "./brush";
 import { duskShade, form, groundShade } from "./heights-form";
 import { HEIGHTS, type HeightsLight } from "./heights-light";
 
@@ -38,7 +38,7 @@ export function mortar(c: Ctx, light: HeightsLight) {
     c.beginPath();
     c.ellipse(x, top + 74 + dy, 62, 11, 0, 0.06, Math.PI - 0.06);
     ink(c, 10, 0.8);
-    c.lineWidth = 4.6;
+    c.lineWidth = pen(6.1);
     c.strokeStyle = css(HEIGHTS.rope);
     c.stroke();
   }
