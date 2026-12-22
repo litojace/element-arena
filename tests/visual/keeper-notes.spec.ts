@@ -1,9 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { notePlace } from "../../apps/client/src/plaza/notes/note-places";
 import {
   NOTE_IDS,
   type KeeperNoteId,
 } from "../../packages/shared/src/keeper-notes";
+import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 import { openPlaza, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -227,6 +229,59 @@ for (const size of SIZES.filter((s) => s.phone))
       await context.close();
     }
   });
+
+test("no button covers a missing mark, standing left of the fountain", async ({
+  browser,
+}) => {
+  const small = SIZES.find((s) => s.width === 667)!;
+  const { context, page, errors } = await opened(browser, small, NOTE_IDS);
+  try {
+    // As far left of the basin as the notes still open.
+    await page.evaluate(() => {
+      const w = window as any,
+        at = { x: 1185, y: 985 };
+      Object.assign(w.__plazaWorld.bodyOf("local"), at);
+      w.__plaza.place(at);
+    });
+    await page.locator('#pz-interact[data-id="notes"]').click();
+    await expect(page.locator(".pz-notes")).toBeVisible();
+    // Each mark's head, and the buttons that lie over it.
+    const marks = NOTE_IDS.map((id) => ({
+      id,
+      ...notePlace(PLAZA_FOUNTAIN, id, 1.13),
+    }));
+    const covered = () =>
+      page.evaluate((marks) => {
+        const v = (window as any).__plaza.view(),
+          buttons = [...document.querySelectorAll(".pz-hud button")].map((b) =>
+            b.getBoundingClientRect(),
+          );
+        return marks
+          .filter((m) => {
+            const x = (m.x - v.x0) * v.z,
+              y = (m.y - v.y0) * v.z,
+              r = 15 * v.z;
+            return buttons.some(
+              (b) =>
+                b.width > 0 &&
+                x + r > b.left &&
+                x - r < b.right &&
+                y + r > b.top &&
+                y - r < b.bottom,
+            );
+          })
+          .map((m) => m.id);
+      }, marks);
+    await expect
+      .poll(covered, { message: "before a note, from here" })
+      .not.toEqual([]);
+    await press(page, NOTE_IDS[0]!);
+    await expect.poll(covered).toEqual([]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
 
 test("without a note there is no button, and others' notes still ring", async ({
   browser,

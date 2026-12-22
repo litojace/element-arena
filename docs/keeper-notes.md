@@ -65,9 +65,11 @@ color, so the name tells them apart (`plaza/notes/notes-art.ts`).
   drawn over the water, so no drop crosses a name. After the whole scale the top
   jet bursts, and its drops land in the basin.
 
-During an answer the camera looks up just enough for the jets to clear a phone's
-tabs, never so far that you end up behind the keys (`showLift`), and the time to
-the next Orb Shower fades out until it is over. A live shower's pill stays.
+While notes ring the camera leans toward the fountain (`lean`), so a phone's
+buttons on the right don't cover the missing marks. During an answer it also
+looks up just enough for the jets to clear a phone's tabs, never so far that you
+end up behind the keys (`showLift`), and the time to the next Orb Shower fades
+out until it is over. A live shower's pill stays.
 
 After dark, ringing notes light the ground round the fountain (`light`), so
 rings, marks and jets keep their colors.

@@ -63,6 +63,8 @@ interface Show {
 /** How high its jets leap (px): the whole scale's, and a part's. */
 const JET_TALL = 105,
   JET_SHORT = 72;
+/** How much of the way to the fountain the camera leans while notes ring. */
+const LEAN = 0.6;
 /** The LOBBY and PLAZA tabs along a phone's top, and a little air. */
 const TABS_PX = 54;
 
@@ -263,6 +265,13 @@ export function createFountainNotes(o: FountainNotesOptions) {
       }
       if (now >= show.endsAt) endShow();
     },
+    /**
+     * How far the camera leans from you toward the fountain while notes ring,
+     * so a phone's buttons on the right don't cover the missing marks. It
+     * comes and goes as the marks do, and as you walk up or away.
+     */
+    lean: (camera: number) =>
+      o.reduced ? 0 : (FOUNT.x - camera) * LEAN * marks * loudness(),
     /**
      * How far the camera looks up from you while the fountain answers, so
      * its jets clear a phone's tabs. `camera`: where it would look; `height`

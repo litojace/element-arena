@@ -6493,7 +6493,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         Z = zBase * fz;
       }
       const look = frame ?? {
-        x: P.x + lead.x,
+        x: P.x + lead.x + notes.lean(P.x),
         y: P.y - 40 + lead.y - notes.lift(P.y - 40, NH, Z),
       };
       const want = plazaCamClamp(look.x, look.y, NW, NH, Z);
