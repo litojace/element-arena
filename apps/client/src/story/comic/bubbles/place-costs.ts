@@ -212,7 +212,7 @@ function tailTrouble(
   for (const p of way) {
     if (others.some((o) => holds(o, p, 2 * unit))) crossed += 30;
     for (const figure of rivals)
-      if (toHead(p, figure) < 2.5 * unit) crossed += 20;
+      if (toHead(p, figure) < 2.5 * unit) crossed += 45;
   }
   if (own) {
     const near = toHead(tail.tip, own);
