@@ -49,7 +49,9 @@ and Hard for a skilled one.
   Tidelotl hits 1.5 times as hard (`ENCORE_DAMAGE`), and a win still takes
   288 s: at ×3 health in place of ×2 it won half too, but in 419 s, and
   attacks a fifth sooner changed nothing (22 of 24). In T4's both foes have
-  1.1 times their health (`encoreHealth`). Easy and Normal win 33% and 38%
+  1.1 times their health (`encoreHealth`). No single hit of Tidelotl's takes
+  a full-health fighter down there: the hardest seen took 74% (a Tidefin,
+  at its last step of rage; every champion, three games each). Easy and Normal win 33% and 38%
   of T8's, 6% and 12% of T4's.
 - **Watch once people play:** T8 (nearly every bot wins it) and the Encores.
 
