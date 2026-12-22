@@ -21,11 +21,15 @@ import { road } from "../trail-road";
 import { GATE } from "./gate";
 import { PROMENADE_HOUR } from "./hour";
 import { doorLight, lampGlows, lampsOf, windowsOf } from "./light";
-import { pavingAt, RUNWAY } from "./road-look";
+import { pavingAt, runwayTo } from "./road-look";
 import { promenadeShades } from "./shades";
 import { PROMENADE_SHAPES } from "./shapes";
 import { canal, hedge, kerb, lawn, townRow } from "./town";
-import { edgesAt, LEAN, middleAt } from "./way";
+import { edgesAt, LEAN, middleAt, runOn } from "./way";
+
+/** How far past the picture's end its stone is laid: none of it stops, or
+ *  is cut to a corner, where a wide view can see. */
+const PAST_END = 60;
 
 /** The boulevard's pale paving, from the gate on. */
 function paving(c: Ctx, frame: TrailFrame, from: number) {
@@ -36,8 +40,9 @@ function paving(c: Ctx, frame: TrailFrame, from: number) {
   const y0 = edgesAt(bends, from);
   c.moveTo(from, y0.near);
   c.lineTo(from + (y0.near - y0.far) * LEAN, y0.far);
-  for (let x = from + 150; x <= w; x += 20) c.lineTo(x, edgesAt(bends, x).far);
-  for (let x = w; x >= from; x -= 20) c.lineTo(x, edgesAt(bends, x).near);
+  const to = w + PAST_END;
+  for (let x = from + 150; x <= to; x += 20) c.lineTo(x, edgesAt(bends, x).far);
+  for (let x = to; x >= from; x -= 20) c.lineTo(x, edgesAt(bends, x).near);
   c.closePath();
   c.fillStyle = css(PROM.marble);
   c.fill();
@@ -77,9 +82,8 @@ export const PROMENADE_LAND: TrailLand = {
     });
     paving(c, frame, from);
     hedge(c, frame, from + 150, w);
-    // Past the picture's end, so its last stone is never cut to a corner.
-    kerb(c, frame, from, w + 60);
-    road(c, bends, w, RUNWAY);
+    kerb(c, frame, from, w + PAST_END);
+    road(c, runOn(bends, PAST_END), w, runwayTo(w));
     if (lair)
       terrace(
         c,

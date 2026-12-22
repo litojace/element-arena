@@ -8,6 +8,7 @@ import {
   trace,
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
+import { ATRIUM } from "../../../../comic/scenery/paint/promenade-ends";
 import { PROM } from "../../../../comic/scenery/paint/promenade-palette";
 import type { Placement } from "../trail-placement";
 import { HALL_BOX } from "./hall";
@@ -39,6 +40,32 @@ export function lampGlows(c: Ctx, lamps: readonly Lit[]) {
     blob(c, x, y, 20, 20, PROM.goldLit, 0.55);
   }
   c.restore();
+}
+
+/**
+ * The Glare in the opening itself, its foot at (x, sill): blazing between
+ * the two leaves, up to the door's head and no higher, with a soft glow on
+ * the leaves and the frame that hold it.
+ */
+function doorway(c: Ctx, x: number, sill: number, k: number) {
+  const { w, h } = ATRIUM.door;
+  const within = (half: number, tall: number, draw: () => void) => {
+    c.save();
+    c.beginPath();
+    c.rect(x - half * k, sill - tall * k, half * 2 * k, tall * k);
+    c.clip();
+    draw();
+    c.restore();
+  };
+  const middle = sill - h * 0.42 * k;
+  within(w + 22, h + 24, () =>
+    blob(c, x, middle, (w + 26) * k, h * 0.68 * k, PROM.goldLit, 0.42),
+  );
+  // Between the leaves' inner edges (promenade-ends.ts, bronzeDoors).
+  within(21, h, () => {
+    c.fillStyle = css(PROM.white, 0.9);
+    c.fillRect(x - 21 * k, sill - h * k, 42 * k, h * k);
+  });
 }
 
 /**
@@ -80,8 +107,6 @@ export function doorLight(
   c.globalCompositeOperation = "lighter";
   fan(64 * k, 285, 0.085, 6);
   fan(26 * k, 120, 0.05, 6);
-  const door = sill - 100 * k;
-  blob(c, hall.x, door, 190 * k, 190 * k, PROM.goldLit, 0.5);
-  blob(c, hall.x, door + 8 * k, 40 * k, 150 * k, PROM.white, 0.9);
+  doorway(c, hall.x, sill, k);
   c.restore();
 }

@@ -5,6 +5,7 @@
  */
 import {
   css,
+  pen,
   tone,
   type Ctx,
   type RGB,
@@ -18,6 +19,7 @@ import { PROM } from "../../../../comic/scenery/paint/promenade-palette";
 import {
   cypress,
   flowerHeap,
+  palmTub,
 } from "../../../../comic/scenery/paint/promenade-planting";
 import {
   crystalStatue,
@@ -118,6 +120,53 @@ function colonnade(c: Ctx, s: Stand) {
   });
 }
 
+/** A cypress in a marble tub like the palm's: it grows out of soil. */
+function pottedCypress(c: Ctx, s: Stand) {
+  const tub = 92;
+  palmTub(c, 1, clear, { tub, wide: 66, side: 1, seed: s.seed });
+  c.save();
+  c.translate(0, -tub + 3);
+  cypress(c, 1, clear, { h: 540, side: 1, tan: true, seed: s.seed });
+  c.restore();
+}
+
+/** The fountain's highest jet: the top bowl's water, how high the jet goes,
+ *  how far out it lands (promenade-props.ts, fountain). */
+const JET = { from: -294, top: -396, out: 33 } as const;
+
+/** The jet's crown: a clear stem of water that rounds over at its top and
+ *  falls back into the top bowl, each thread apart from the next. */
+function jetCrown(c: Ctx) {
+  const { from, top, out } = JET;
+  c.save();
+  c.lineCap = "round";
+  const stroke = (wide: number, col: RGB, alpha: number) => {
+    // A falling thread thins out on its way down.
+    const g = c.createLinearGradient(0, top, 0, from);
+    g.addColorStop(0, css(col, alpha));
+    g.addColorStop(0.45, css(col, alpha * 0.8));
+    g.addColorStop(1, css(col, alpha * 0.35));
+    c.lineWidth = pen(wide);
+    c.strokeStyle = g;
+    c.stroke();
+  };
+  for (const u of [-1, 1, -0.52, 0.52]) {
+    const high = top + 8 + Math.abs(u) * 16;
+    c.beginPath();
+    c.moveTo(0, high + 26);
+    c.bezierCurveTo(u * 3, high - 8, u * out, high - 8, u * out, from + 3);
+    stroke(12, PROM.water, 0.8);
+    stroke(6, PROM.white, 1);
+  }
+  // The stem they all fall from, and its rounded head.
+  c.beginPath();
+  c.moveTo(0, from);
+  c.lineTo(0, top + 25);
+  stroke(20, PROM.water, 0.9);
+  stroke(10.6, PROM.white, 1);
+  c.restore();
+}
+
 /** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */
 const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
   peachGlasshouse: house(PROM.curtains[0], 1),
@@ -126,10 +175,12 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
   giltLamp: (c, s) =>
     lampPost(c, 1, clear, { side: 1, on: true, seed: s.seed }),
   palm: (c, s) => trailPalm(c, { side: s.flip ? -1 : 1, seed: s.seed }),
-  cypress: (c, s) =>
-    cypress(c, 1, clear, { h: 630, side: 1, tan: true, seed: s.seed }),
+  cypress: pottedCypress,
   sunStall: (c) => stall(c, 1),
-  fountain: (c, s) => fountain(c, 1, clear, { side: 1, seed: s.seed }),
+  fountain: (c, s) => {
+    fountain(c, 1, clear, { side: 1, seed: s.seed });
+    jetCrown(c);
+  },
   crystalBird: (c, s) =>
     crystalStatue(c, 1, clear, {
       side: s.flip ? 1 : -1,

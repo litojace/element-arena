@@ -161,6 +161,7 @@ export const PROMENADE_HOUR = {
       col: PROM.peak,
       air: rangeAir,
       joins: 34,
+      snow: "gullies",
     });
   },
   /** Light the finished ground by the hour, and by each lamp at night. */

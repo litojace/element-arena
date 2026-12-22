@@ -41,7 +41,7 @@ const lines: Lines<typeof story> = {
   "story.rule.orbs": "Caen el doble de orbes.",
   "story.rule.crown":
     "Quédate a solas en el círculo central para ganar la ronda.",
-  "story.rule.random": "¡Sorpresa! Un luchador al azar cada ronda.",
+  "story.rule.random": "Luchador sorpresa cada ronda.",
   "story.rule.speed": "Todo el mundo corre mucho más.",
   "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
   "story.rule.rush": "Recoge gemas y llévalas a casa.",

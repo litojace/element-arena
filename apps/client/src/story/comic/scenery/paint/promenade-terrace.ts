@@ -36,6 +36,29 @@ export type Summit = readonly [x: number, high: number, wide: number];
 /** Night air: a peak's foot sinks into it. */
 const nightAir = (col: RGB, height: number) =>
   mix(col, PROM.nightLow, clamp01(0.62 - height) * 0.9);
+/** Snow caught in patches, thinner lower down, each at its own height. */
+function inPatches(x: number, y: number, height: number, seed: number) {
+  const gully = fbm(x / 13, y / 44, seed + 6, 3);
+  const snow = clamp01((gully - 0.86 + height * 0.42) * 11);
+  const line = 0.42 + (fbm(x / 17, 9, seed + 7, 2) - 0.5) * 0.36;
+  return snow * clamp01((height - line) * 5);
+}
+/**
+ * Snow along a crest and down its gullies, `off` from the summit and `deep`
+ * under the crest: each gully runs down and away from the summit and
+ * narrows to nothing, the higher its head the longer.
+ */
+function inGullies(off: number, deep: number, height: number, seed: number) {
+  // Where on the crest this gully started; it bends as the rock makes it.
+  const bend = (fbm(off / 24, deep / 26, seed + 9, 3) - 0.5) * 30;
+  const away = clamp01(Math.abs(off) / 40) * Math.sign(off);
+  const head = off - away * deep * 0.42 + bend * clamp01(deep / 24);
+  const cut = 1 - Math.abs(2 * fbm(head / 21, 4.7, seed + 6, 2) - 1);
+  const high = clamp01((height + deep / 150 - 0.5) * 2.2);
+  const reach = (4 + 66 * clamp01((cut - 0.6) * 2.6) ** 1.6) * high;
+  const ragged = (fbm(off / 7, deep / 9, seed + 8, 2) - 0.5) * 8;
+  return clamp01((reach - deep + ragged) / 9) * clamp01(1.1 - deep / 80);
+}
 /**
  * A range of dark peaks: sharp summits, one flank each to the starlight,
  * a little snow caught in the high gullies, mist at their feet.
@@ -52,10 +75,13 @@ export function peaks(
     /** Where two peaks meet, how gently their flanks run together: 0 (as
      *  the comic's own) cuts one off at the other. */
     joins?: number;
+    /** How the snow lies: "patches" (the comic's own) or "gullies", along
+     *  the crests and down between the spurs, thinning out. */
+    snow?: "patches" | "gullies";
   },
 ) {
   const air = o.air ?? nightAir;
-  const { base, range, seed, col, joins = 0 } = o;
+  const { base, range, seed, col, joins = 0, snow = "patches" } = o;
   const tall = Math.max(...range.map(([, high]) => high)) + 30;
   const crag = (x: number) =>
     (fbm(x / 34, 3.1, seed + 2, 4) - 0.5) * 34 +
@@ -77,18 +103,17 @@ export function peaks(
     return { top, own, next, apart: high - second };
   };
   /** The rock, snow and air at (x, y) on this summit's side. */
-  const rock = ([px, ph]: Summit, x: number, y: number): RGB => {
+  const rock = ([px, ph]: Summit, x: number, y: number, deep: number): RGB => {
     // The arete runs down from the summit, wandering; west of it is lit.
     const arete = px + (fbm(y / 30, px, seed + 4, 3) - 0.5) * 80;
     const spur = fbm(x / 26 + y / 60, y / 80, seed + 5, 3) - 0.5;
     const lit = x < arete + spur * 60;
     let shown = tone(col, (lit ? 0.12 : -0.2) + spur * 0.3);
     const height = (base - y) / ph;
-    const gully = fbm(x / 13, y / 44, seed + 6, 3);
-    const snow = clamp01((gully - 0.86 + height * 0.42) * 11);
-    // It thins out lower down, each gully's at a height of its own.
-    const line = 0.42 + (fbm(x / 17, 9, seed + 7, 2) - 0.5) * 0.36;
-    const kept = snow * clamp01((height - line) * 5);
+    const kept =
+      snow === "gullies"
+        ? inGullies(x - px, deep, height, seed + px)
+        : inPatches(x, y, height, seed);
     shown = mix(shown, mix(PROM.white, col, lit ? 0.38 : 0.68), kept * 0.75);
     return air(shown, height, x);
   };
@@ -96,9 +121,9 @@ export function peaks(
     const { top, own, next, apart } = flank(x),
       deep = y - top;
     if (deep < 0) return [0, 0, 0, 0];
-    let shown = rock(own, x, y);
+    let shown = rock(own, x, y, deep);
     if (apart < joins)
-      shown = mix(shown, rock(next, x, y), (1 - apart / joins) / 2);
+      shown = mix(shown, rock(next, x, y, deep), (1 - apart / joins) / 2);
     return [...shown, 255 * clamp01(deep / 1.6)] as [
       number,
       number,

@@ -165,8 +165,24 @@ function wing(c: Ctx, way: number) {
   c.restore();
 }
 
+/** The wall between the hall and a wing, set back in their shade: without
+ *  it the hedge behind shows through the joint. */
+function link(c: Ctx, way: number) {
+  const inner = ATRIUM.w / 2 - 60,
+    outer = WING.x - WING.w / 2 + 20;
+  c.fillStyle = css(tone(PROM.marbleDeep, -0.12));
+  c.fillRect(
+    Math.min(way * inner, way * outer),
+    -WING.h,
+    outer - inner,
+    WING.h + FOOT - 6,
+  );
+}
+
 /** The hall at the context's origin, its lowest step at FOOT. */
 export function hallFront(c: Ctx) {
+  link(c, -1);
+  link(c, 1);
   atriumFront(c, 0, 0, 1, clear);
   wing(c, -1);
   wing(c, 1);

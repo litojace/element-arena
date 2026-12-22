@@ -33,7 +33,7 @@ const toSeam = (u: number, slab: number) => {
   return Math.min(f, 1 - f) * slab;
 };
 
-function runwayAt(s: number, x: number, y: number): RGB {
+function runwayAt(s: number, x: number, y: number, end: number): RGB {
   const across = Math.abs(s);
   const off = s * HALF;
   if (across > BORDER) {
@@ -42,7 +42,7 @@ function runwayAt(s: number, x: number, y: number): RGB {
     const half = ((1 - BORDER) / 2) * HALF;
     let col = marbleAt(x * 2, y * 3, 33, 0.7, PROM.roseDeep);
     const d =
-      Math.abs(((((x / STONES) % 1) + 1) % 1) - 0.5) * STONES * 0.42 +
+      Math.abs((((((x - end) / STONES) % 1) + 1) % 1) - 0.5) * STONES * 0.42 +
       Math.abs(across * HALF - mid);
     col = mix(col, PROM.marbleLit, 0.9 * clamp01(3.1 - d));
     const fillet = Math.abs(Math.abs(across * HALF - mid) - half + 0.9);
@@ -57,14 +57,17 @@ function runwayAt(s: number, x: number, y: number): RGB {
   return mix(col, PROM.gold, seam * 0.75);
 }
 
-/** The runway: cut stone, so its edges run true. */
-export const RUNWAY: RoadLook = {
+/**
+ * The runway: cut stone, so its edges run true. Its inlay is set out from
+ * `end`, the picture's, which falls between two diamonds.
+ */
+export const runwayTo = (end: number): RoadLook => ({
   base: ROSE,
   shade: PROM.marbleDeep,
   wear: 0,
-  at: runwayAt,
+  at: (s, x, y) => runwayAt(s, x, y, end),
   litter: () => {},
-};
+});
 
 /** The pale slabs beside it, deeper toward the eye, `off` units from it. */
 export function pavingAt(off: number, x: number, y: number): RGB {
