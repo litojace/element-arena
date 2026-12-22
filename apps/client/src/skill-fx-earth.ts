@@ -10,67 +10,13 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { SAND, DUST, DARK, ROCK, dust, rocks } from "./skill-fx-earth-bits";
 /**
  * Terradon's kit: weight. Rock chips with shadows that bounce and settle,
  * rolling dust, cracked floor, rock spikes. Sizes come from the shared
  * abilities (range, arc, radius).
  */
-const SAND = 0xd9bf8f;
-const DUST = 0xc4a678;
-const DARK = 0x6b5640;
-const ROCK = [0x8a7a66, 0x6e604f, 0xa8977d];
 const LEAF = 0x9be07a;
-
-/** Dust puffs that roll outward and settle. */
-const dust = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  speed: [number, number],
-  o: { angle?: number; spread?: number; size?: [number, number] } = {},
-) =>
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: n,
-    kind: "smoke",
-    color: [SAND, DUST, 0xe6d3ad],
-    speed,
-    up: [10, 50],
-    life: [0.6, 1.2],
-    size: o.size ?? [10, 18],
-    drag: 3,
-    angle: o.angle,
-    spread: o.spread,
-  });
-const rocks = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  speed: [number, number],
-  up: [number, number],
-  o: { angle?: number; spread?: number; size?: [number, number] } = {},
-) =>
-  fx.burst({
-    x,
-    y,
-    z: 6,
-    count: n,
-    kind: "debris",
-    color: ROCK,
-    speed,
-    up,
-    life: [0.7, 1.2],
-    size: o.size ?? [2.5, 5],
-    grav: 1100,
-    drag: 1.4,
-    bounce: 0.3,
-    angle: o.angle,
-    spread: o.spread,
-  });
 
 /** A rock spire at (x, y), `up` 0 → 1 of its height, with its shadow. */
 function spire(fx: Fx, x: number, y: number, h: number, w: number, up: number) {
