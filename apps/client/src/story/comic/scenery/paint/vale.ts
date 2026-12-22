@@ -59,33 +59,11 @@ import {
 } from "./vale-props";
 import { CAST, FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
+import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { BOULDER_SIZE, boulder } from "./vale-boulder";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-
-/** One picture: its size, whether it covers every pixel, how it's painted. */
-export interface ScenePicture {
-  /** Its size in the frame's units (what the painter draws to). */
-  w: number;
-  h: number;
-  opaque?: boolean;
-  /**
-   * Pixels per unit it is saved at (build.ts): 1 unless given. The big
-   * layers are saved at DEN_SCALE.
-   */
-  scale?: number;
-  paint(c: Ctx): void;
-}
-
-/**
- * Pixels per frame unit the big layers are saved at: 720 px tall, a den's
- * own 1 px a drawing unit (lobby-dens/paint-kit.ts paintScale), and the
- * dens' pen exactly (pen() draws at INK_LINE of a den width at this scale).
- * At 900 px their decoded pixels took 61 to 65 MB at 844x390 3x; at 720,
- * 39 MB, looking the same (docs/story-scenery.md, "Memory").
- */
-export const DEN_SCALE = 720 / FRAME.h;
 
 function far(c: Ctx) {
   skyDome(c);
@@ -232,23 +210,24 @@ function mid(c: Ctx) {
   verge(c);
 }
 
-export const VALE_PICTURES = {
-  "vale-far": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: far },
-  "vale-clouds": {
-    w: W,
-    h: Math.round(H * 0.5),
-    scale: DEN_SCALE,
-    paint: cottonClouds,
+export const VALE_SET = {
+  id: "vale",
+  pictures: {
+    "vale-far": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: far },
+    "vale-clouds": {
+      w: W,
+      h: Math.round(H * 0.5),
+      scale: DEN_SCALE,
+      paint: cottonClouds,
+    },
+    "vale-birds": { ...BIRDS_SIZE, paint: birds },
+    "vale-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
+    "vale-near": { ...NEAR_SIZE, scale: DEN_SCALE, paint: nearTuft },
+    "burst-near": { ...CLODS_SIZE, scale: DEN_SCALE, paint: clods },
+    "vale-boulder": { ...BOULDER_SIZE, paint: boulder },
   },
-  "vale-birds": { ...BIRDS_SIZE, paint: birds },
-  "vale-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
-  "vale-near": { ...NEAR_SIZE, scale: DEN_SCALE, paint: nearTuft },
-  "burst-near": { ...CLODS_SIZE, scale: DEN_SCALE, paint: clods },
-  "vale-boulder": { ...BOULDER_SIZE, paint: boulder },
-} satisfies Record<string, ScenePicture>;
-
-/** Pictures made from another out of focus: its name, and the blur in px. */
-export const SOFT_PICTURES = {
-  "vale-far-soft": { from: "vale-far", blur: 14 },
-  "vale-mid-soft": { from: "vale-mid", blur: 9 },
-} satisfies Record<string, { from: keyof typeof VALE_PICTURES; blur: number }>;
+  soft: {
+    "vale-far-soft": { from: "vale-far", blur: 14 },
+    "vale-mid-soft": { from: "vale-mid", blur: 9 },
+  },
+} satisfies ScenerySet;
