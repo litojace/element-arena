@@ -24,7 +24,7 @@ export const PRISMELL_SOUNDS: BossSounds = {
         pick: "nth",
       },
     },
-    // Room: its tail opens, feather by feather.
+    // Room: a fan of light opens, ray by ray.
     "fan-display": {
       warning: { clips: ["fan-warn"], db: GAME_LEVEL.warning },
       hit: { clips: ["fan-hit"], db: GAME_LEVEL.moment + 0.5 },
@@ -37,6 +37,18 @@ export const PRISMELL_SOUNDS: BossSounds = {
     // Circle, from above: a ring of glass sinks round somebody.
     "halo-crush": {
       warning: { clips: ["halo-warn"], db: GAME_LEVEL.warning - 0.5 },
+      hit: { clips: ["halo-hit"], db: GAME_LEVEL.moment },
+    },
+    // Its Ascendant form's own (the Spire's boss floors).
+    // Circle, where the light falls; then it opens somewhere else.
+    eclipse: {
+      warning: { clips: ["eclipse-warn"], db: GAME_LEVEL.warning - 0.5 },
+      hit: { clips: ["eclipse-hit"], db: GAME_LEVEL.moment },
+    },
+    // On a raider, for all to hear: the others hand them the light.
+    "umbral-prism": {
+      begins: { clips: ["umbral"], db: GAME_LEVEL.warning },
+      warning: { clips: ["umbral-last-warn"], db: GAME_LEVEL.warning - 0.5 },
       hit: { clips: ["halo-hit"], db: GAME_LEVEL.moment },
     },
   },
@@ -55,5 +67,6 @@ export const PRISMELL_SOUNDS: BossSounds = {
     shield: { clips: ["shield"], db: GAME_LEVEL.moment + 1 },
     turn: { clips: ["turn-1", "turn-2"], db: GAME_LEVEL.moment - 3 },
     scramble: { clips: ["scramble"], db: GAME_LEVEL.moment - 2 },
+    cleansed: { clips: ["cleansed"], db: GAME_LEVEL.moment - 1 },
   },
 };

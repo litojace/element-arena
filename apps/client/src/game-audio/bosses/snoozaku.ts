@@ -27,6 +27,13 @@ export const SNOOZAKU_SOUNDS: BossSounds = {
     "whale-song": {
       warning: { clips: ["snore-warn"], db: GAME_LEVEL.warning - 1 },
     },
+    // Its Ascendant form's own (the Spire's boss floors).
+    // Room: sleep floods in, breath by breath; one raider sees the way. It
+    // comes from the middle: which pad stays awake is theirs to call.
+    "dream-tide": {
+      warning: { clips: ["tide-warn"], db: GAME_LEVEL.warning - 1 },
+      hit: { clips: ["tide-hit"], db: GAME_LEVEL.moment },
+    },
   },
   moments: {
     chapter: { clips: ["chapter"], db: GAME_LEVEL.moment + 0.5 },

@@ -28,5 +28,9 @@ export const TWINS_SHEET = {
     "clock-3": { at: 18.5284, length: 0.2177, db: -9.0 },
     chapter: { at: 18.8361, length: 1.0598, db: -9.6 },
     beaten: { at: 19.9859, length: 1.8733, db: -7.3 },
+    "mirror-warn": { at: 21.9492, length: 1.9676, db: -8.3 },
+    "overload-warn": { at: 24.0068, length: 1.4688, db: -8.6 },
+    "short-warn": { at: 25.5656, length: 2.8998, db: -5.4 },
+    "short-hit": { at: 28.5553, length: 0.7568, db: -6.7 },
   },
 } satisfies SoundSheet;

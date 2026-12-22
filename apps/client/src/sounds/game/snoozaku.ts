@@ -28,5 +28,7 @@ export const SNOOZAKU_SHEET = {
     nightmare: { at: 17.3494, length: 1.0518, db: -5.0 },
     chapter: { at: 18.4912, length: 1.6353, db: -7.4 },
     beaten: { at: 20.2166, length: 2.1447, db: -6.1 },
+    "tide-warn": { at: 22.4512, length: 3.3998, db: -6.4 },
+    "tide-hit": { at: 25.941, length: 0.8922, db: -4.5 },
   },
 } satisfies SoundSheet;

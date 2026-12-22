@@ -27,5 +27,8 @@ export const LUMIWICK_SHEET = {
     "burnt-out": { at: 19.3306, length: 0.3546, db: -5.7 },
     chapter: { at: 19.7752, length: 1.4194, db: -7.0 },
     beaten: { at: 21.2846, length: 2.1889, db: -5.8 },
+    "gale-warn": { at: 23.5635, length: 1.5191, db: -9.1 },
+    "gale-hit": { at: 25.1726, length: 0.3946, db: -8.0 },
+    wicks: { at: 25.6572, length: 1.0738, db: -6.8 },
   },
 } satisfies SoundSheet;

@@ -27,5 +27,11 @@ export const INKPURR_SHEET = {
     "pulse-hit": { at: 15.3907, length: 0.7041, db: -4.5 },
     chapter: { at: 16.1849, length: 1.659, db: -7.2 },
     beaten: { at: 17.9339, length: 2.2102, db: -5.6 },
+    "night-warn": { at: 20.2341, length: 1.6999, db: -6.9 },
+    "night-hit": { at: 22.024, length: 0.8466, db: -5.1 },
+    "pounce-warn": { at: 22.9606, length: 1.1586, db: -4.7 },
+    "pounce-hit-1": { at: 24.2092, length: 0.4976, db: -5.4 },
+    "pounce-hit-2": { at: 24.7968, length: 0.4327, db: -5.5 },
+    "pounce-hit-3": { at: 25.3195, length: 0.5654, db: -6.0 },
   },
 } satisfies SoundSheet;

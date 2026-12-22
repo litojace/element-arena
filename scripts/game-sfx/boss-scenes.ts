@@ -9,6 +9,7 @@ import {
 import { quietZoneAt } from "../../packages/shared/src/raid-somnara";
 import { createSpireArena } from "../../apps/server/src/spire";
 import { BossStage } from "./boss-stage";
+import { ascendant } from "./scenes-ascendant";
 import { inkpurr } from "./scenes-inkpurr";
 import { lumiwick } from "./scenes-lumiwick";
 import { prismell } from "./scenes-prismell";
@@ -241,4 +242,11 @@ export const BOSS_SCENES = {
   "captain-5": () => captain(5),
   "captain-6": () => captain(6),
   "captain-7": () => captain(7),
+  "ascendant-1": () => ascendant("grumblecrag"),
+  "ascendant-2": () => ascendant("tidewyrm"),
+  "ascendant-3": () => ascendant("gloomshade"),
+  "ascendant-4": () => ascendant("somnara"),
+  "ascendant-5": () => ascendant("prismatail"),
+  "ascendant-6": () => ascendant("emberwing"),
+  "ascendant-7": () => ascendant("storm-twins"),
 };

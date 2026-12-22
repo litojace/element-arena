@@ -118,10 +118,33 @@ def voices(sheet, paper):
     ))
 
 
+def ascendant(sheet, paper):
+    """Its Ascendant form's own; the rest is the raid's."""
+    # Room: night comes down in long steps, and a small bell in each pool of
+    # moonlight says where to be.
+    n = 1.7
+    night = sum(tone(hz, hz * 0.62, n, 0.05, 1e6, "soft", (4, 0.015)) for hz in (440, 523.3, 659.3)) / 3
+    moon = [(bell(hz, 0.5, 0.25), 0.42 * i, 0.35 + 0.06 * i) for i, hz in enumerate((880, 987.8, 880, 1174.7))]
+    sheet.warning("night", mix((swelling(night), 0, 0.75), *moon, (grow(noise(900, 2400, n, 0.05, 1e6, to=0.35), 0.15), 0, 0.25))[: int(n * SR)])
+    sheet.once("night-hit", mix(
+        (fade(speed(paper.boom, 1.2), 0, 0.6), 0, 0.7), (tone(560, 90, 0.4, 0.003, 0.36, "soft"), 0, 0.8), (fade(noise(500, 2000, 0.6, 0.01, 0.5, to=0.35), 0, 0.1), 0, 0.4),
+        (bell(880, 0.7, 0.25), 0.16, 0.4),
+    ))
+    # Circle, from above: "mrr-mrr", and something with claws is in the air.
+    n = 1.16
+    mrr = fade(mix((purr(0.12, 330, 420), 0, 0.8), (paper.scratch(0.6), 0, 0.5)), 0.004, 0.02)
+    sheet.warning("pounce", mix((double(mrr, 0.16), 0, 0.95), (falling(n - 0.34, 1050, 380, (9, 0.05)), 0.34, 0.42), (grow(noise(600, 1700, n - 0.34, 0.03, 1e6, to=0.7), 0.2), 0.34, 0.2)))
+    for i, rate in enumerate((1.0, 1.15, 0.88)):
+        sheet.once(f"pounce-hit-{i + 1}", mix(
+            (tone(430 * rate, 110, 0.18, 0.002, 0.15, "soft"), 0, 0.9), (speed(paper.ink, 1.1 * rate), 0, 0.6), (speed(paper.swipe, 1.2 * rate), 0, 0.5), (paper.rip(0.18, 1.2 * rate), 0.03, 0.4),
+        ))
+
+
 def make(cut):
     sheet, paper = BossSheet("inkpurr"), Paper(cut)
     captain(sheet, paper)
     warnings(sheet, paper)
     blows(sheet, paper)
     voices(sheet, paper)
+    ascendant(sheet, paper)
     return sheet

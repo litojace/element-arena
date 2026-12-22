@@ -29,5 +29,10 @@ export const TIDELOTL_SHEET = {
     freed: { at: 22.646, length: 0.5361, db: -7.2 },
     chapter: { at: 23.2722, length: 1.8353, db: -3.8 },
     beaten: { at: 25.1975, length: 1.9112, db: -6.0 },
+    "breaker-warn": { at: 27.1987, length: 1.5996, db: -6.1 },
+    "geyser-warn": { at: 28.8883, length: 1.1996, db: -6.9 },
+    "geyser-hit-1": { at: 30.1779, length: 1.3024, db: -8.8 },
+    "geyser-hit-2": { at: 31.5703, length: 1.1071, db: -6.8 },
+    "geyser-hit-3": { at: 32.7673, length: 0.9382, db: -5.9 },
   },
 } satisfies SoundSheet;
