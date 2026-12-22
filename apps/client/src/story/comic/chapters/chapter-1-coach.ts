@@ -132,7 +132,7 @@ export const CHAPTER_1_COACH: Comic = {
               who: "cocoa",
               line: "story.ch1.coach.spire",
               left: 3,
-              right: 55,
+              right: 47,
               top: 5,
               at: 400,
             },

@@ -466,6 +466,9 @@
   font: 800 14px / 1.2 var(--font-body);
   letter-spacing: 0;
   --btn-tracking: 0;
+  /* A long reply (Spanish, Vietnamese, at 667) takes two even lines. */
+  white-space: normal;
+  text-wrap: balance;
 }
 :root[data-ui="poster"] .story-comic .sc-reply::before {
   content: "▸";
