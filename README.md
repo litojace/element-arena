@@ -51,3 +51,30 @@ Cut by measurement (spectrogram, level): nobody has listened to them yet.
 `fixes/`: palms, dusk gate, bench, pond, cut from the comic reader at
 1440 x 900 (2x), some enlarged 2 or 3 times. The matching pictures in
 `backdrops/667-en` and `1440-en` are new; `667-vi` still has the old ones.
+
+## The Keeper's phase, "Gray Is a Color"
+
+`phase/`: Prismell's story phase in the game's own raid scene (in the visual
+harness), in five moments: it waits for you, you hold the light, the Glare,
+the lances, the last pane's gray rainbow. At 852 x 393 with the Dynamic
+Island in Spanish, 667 x 375 and 1440 x 900 in Vietnamese, and `-calm`: Low
+graphics with Reduce motion on. `zoom-4x/`: the window, the eye, the ring and
+the lanes at 4x, nearest neighbor.
+
+`fixes/window-box-brackets.png`: the glasshouses' window boxes now hang on
+brackets (docs/scenery-style.md, section 8).
+
+## Second choices for three sounds
+
+`sounds/second-choices.mp3`: each first choice (A), then its second (B), at
+the same loudness. All CC0, from packs already credited
+(`sounds/second-choices.py`). Not listened to either.
+
+```
+  0.0 s  story-sigh, first choice (A), peak 0.02, 1.11 s
+  1.8 s  story-sigh, second choice (B), peak 0.02, 1.23 s
+  4.4 s  story-squeak, first choice (A), peak 0.03, 0.39 s
+  5.5 s  story-squeak, second choice (B), peak 0.03, 0.60 s
+  7.5 s  story-polish, first choice (A), peak 0.04, 2.11 s
+ 10.4 s  story-polish, second choice (B), peak 0.03, 2.32 s
+```
