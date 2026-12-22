@@ -78,28 +78,7 @@ const speedAt = ({ gone }: Sample, { length }: Stretch) =>
 const PLAYS: Partial<Record<Stretch["way"], Play>> = {
   walk,
   step: walk,
-  crawl(of) {
-    strips(() => STRIDE.crawl)(of);
-    const { stretch, q, ride, wave } = of,
-      soft = Math.min(0.4, 400 / stretch.ms);
-    // Its ripple only while it glides.
-    for (const ripple of q(".dk-ripple"))
-      ride(
-        ripple,
-        [
-          { opacity: 0 },
-          { opacity: 1, offset: soft },
-          { opacity: 1, offset: 1 - soft },
-          { opacity: 0 },
-        ],
-        stretch.ms,
-      );
-    for (const body of q(".dk-in"))
-      wave(body, (s) => {
-        const k = Math.sin((s.gone / STRIDE.crawl) * Math.PI) ** 2;
-        return `scale(${px(1 + 0.03 * k)}, ${px(1 - 0.015 * k)})`;
-      });
-  },
+  crawl: strips(() => STRIDE.crawl),
   flow({ stretch, q, wave }) {
     for (const body of q(".dk-in"))
       wave(body, (s) => {

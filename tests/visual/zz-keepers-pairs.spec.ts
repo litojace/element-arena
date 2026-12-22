@@ -10,14 +10,14 @@ test("pairs", async ({ browser }) => {
   const cdp = await context.newCDPSession(page);
   await cdp.send("Performance.enable");
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  const names = (process.env.STATES ?? "none,paused,noloops,all").split(","), rows: Record<string, number[][]> = {};
+  const names = (process.env.STATES ?? "none,all").split(","), rows: Record<string, number[][]> = {};
   const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
   for (let i = 0; i < Number(process.env.ROUNDS ?? 80); i++) for (const n of [...names].sort(() => Math.random() - 0.5)) {
     await page.evaluate((n) => {
       const w = window as any, box = document.getElementById("lobby-keepers")!;
       for (const a of w.__held ?? []) a.play(); w.__held = [];
       box.style.display = n === "none" ? "none" : "";
-      if (n === "paused" || n === "noloops") w.__held = document.getAnimations().filter((a) => a.playState === "running" && ((a.effect as KeyframeEffect).target as Element)?.closest?.(".dk") && (n === "paused" || (a as any).animationName));
+      if (n === "none" || n === "paused" || n === "noloops") w.__held = document.getAnimations().filter((a) => a.playState === "running" && ((a.effect as KeyframeEffect).target as Element)?.closest?.(".dk") && (n !== "noloops" || (a as any).animationName));
       for (const a of w.__held) a.pause();
     }, n);
     await page.waitForTimeout(180);

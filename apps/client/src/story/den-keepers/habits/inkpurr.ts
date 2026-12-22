@@ -1,24 +1,21 @@
 /** Inkpurr: a cat of ink: whole, a stain on a wall, or behind a curtain. */
-import {
-  hop,
-  move,
-  pivot,
-  wag,
-  type KeeperHabit,
-  type KeeperMoments,
-} from "./kit";
+import { hop, move, wag, type KeeperHabit, type KeeperMoments } from "./kit";
 
-const INK = ["body", "tail", "paw"],
-  SELF = ["body", "paw"],
+const INK = ["cat", "tail"],
+  SELF = ["cat"],
   STAIN = ["wall-stain"],
   EYES = ["wall-eyes"],
   FACE = ["body"];
 
 export const inkpurr: KeeperHabit = {
-  groups: [{ parts: ["puddle"] }, { parts: INK }],
+  groups: [
+    { parts: ["puddle"] },
+    { parts: ["body", "paw"], name: "cat" },
+    { parts: ["tail"] },
+  ],
   over: { body: ["blink", "tap"], "wall-eyes": ["wall-blink"] },
   loops: { tail: "sway" },
-  pivots: { ...pivot(INK, 0, 0), tail: [-28, -14] },
+  pivots: { cat: [0, 0], body: [0, 0], tail: [-28, -14] },
   blinks: ["blink"],
   tap: { face: ["tap"], moves: [hop(SELF, 14)] },
   greets: "swishes",

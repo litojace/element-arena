@@ -2,25 +2,24 @@
 import {
   hop,
   move,
-  pivot,
   wag,
   WHOLE,
   type KeeperHabit,
   type KeeperMoments,
 } from "./kit";
 
-const LOTL = ["gills", "body"],
+const LOTL = ["lotl"],
   BUBBLE = ["bubble"];
 
 export const tidelotl: KeeperHabit = {
   groups: [
     { parts: ["back"] },
-    { parts: LOTL, loop: "soak" },
+    { parts: ["gills", "body"], loop: "soak", name: "lotl" },
     { parts: ["front"] },
     { parts: ["paw"] },
   ],
   over: { body: ["blink", "tap"], bubble: ["bubble-blink", "bubble-tap"] },
-  pivots: { ...pivot(LOTL, 0, -30), paw: [26, -26] },
+  pivots: { lotl: [0, -30], paw: [26, -26] },
   blinks: ["blink"],
   tap: {
     face: ["tap"],

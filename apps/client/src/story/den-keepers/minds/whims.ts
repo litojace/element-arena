@@ -26,7 +26,7 @@ export interface Doing {
 /** A cue nobody could take in time is let go, ms. */
 const TOO_LATE = 2600;
 /** So long a whim waits for the others to be done, ms. */
-const PATIENT = 1400;
+const PATIENT = 800;
 /** How many of its last acts it doesn't repeat. */
 const REMEMBERS = 2;
 

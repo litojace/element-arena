@@ -117,7 +117,7 @@
   .dk-ground {
   opacity: 0;
 }
-/* A strip's window; its ripple shows only as it crawls. */
+/* A strip's window. */
 :root[data-ui="poster"] .dk-window {
   overflow: hidden;
 }
@@ -125,9 +125,6 @@
   position: absolute;
   left: 0;
   top: 0;
-}
-:root[data-ui="poster"] .dk-ripple {
-  opacity: 0;
 }
 /* The arcade's screen as someone plays with it (lives.ts). */
 :root[data-ui="poster"] .dk-screen {

@@ -46,8 +46,7 @@ const VIEWS: Record<BodyId, Partial<Record<View, (part: Draw) => string>>> = {
   somnara: { front: (p) => p("turning"), walk: (p) => p("walk") },
   prismatail: {
     front: (p) => p("turning"),
-    crawl: (p) =>
-      p("crawl-horns") + p("crawl") + p("crawl-ripple", "dk-ripple"),
+    crawl: (p) => p("crawl-horns") + p("crawl") + p("crawl-ripple"),
   },
   emberwing: { front: (p) => p("turning") },
   fizz: { front: (p) => p("turning") },

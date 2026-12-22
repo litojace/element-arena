@@ -2,8 +2,6 @@
 import { move, shine, WHOLE, type KeeperHabit, type KeeperMove } from "./kit";
 
 const HEAD = ["head"],
-  /** Its neck, from where its horns turn. */
-  NECK_FROM_HORNS = [0, 18] as const,
   SHELL = ["shell"];
 
 /** Colours come up in its shell and go, slowly. */
@@ -17,10 +15,7 @@ const rainbow = (ms: number, most = 0.95) =>
 const headTurns = (
   ms: number,
   stands: Parameters<typeof move>[2],
-): KeeperMove[] => [
-  move(HEAD, ms, stands),
-  move(["horns"], ms, stands, { about: NECK_FROM_HORNS }),
-];
+): KeeperMove => move(["neck"], ms, stands);
 /** Its horns in, and out again. */
 const horns = (ms: number, within: number, until: number, at = 0) =>
   move(
@@ -35,13 +30,13 @@ const horns = (ms: number, within: number, until: number, at = 0) =>
 
 export const prismell: KeeperHabit = {
   groups: [
-    {
-      parts: ["body", ...SHELL, "horns", ...HEAD],
-    },
+    { parts: ["body", ...SHELL] },
+    { parts: ["horns", ...HEAD], name: "neck" },
   ],
   over: { head: ["blink", "tap"], shell: ["rainbow", "glints"] },
   pivots: {
     head: [26, -20],
+    neck: [26, -20],
     // In the middle of its head: they go in behind it.
     horns: [26, -38],
     shell: [-10, -20],
@@ -52,7 +47,7 @@ export const prismell: KeeperHabit = {
   tap: {
     face: ["tap"],
     moves: [
-      ...headTurns(1000, [
+      headTurns(1000, [
         [0.3, { turn: -14 }],
         [0.75, { turn: -9 }],
       ]),
@@ -65,7 +60,7 @@ export const prismell: KeeperHabit = {
     poses: {
       face: { parts: ["tap"], at: 350, ms: 2000 },
       moves: [
-        ...headTurns(2800, [
+        headTurns(2800, [
           [0.2, { turn: -17, y: -3 }],
           [0.8, { turn: -15, y: -3 }],
         ]),
@@ -83,7 +78,7 @@ export const prismell: KeeperHabit = {
           [0.25, { turn: 6 }],
           [0.7, { turn: -8, y: -3 }],
         ]),
-        ...headTurns(2600, [
+        headTurns(2600, [
           [0.3, { turn: 7 }],
           [0.72, { turn: -9 }],
         ]),
@@ -102,7 +97,7 @@ export const prismell: KeeperHabit = {
           [0.6, { x: 5 }],
           [0.85, { x: 5 }],
         ]),
-        ...headTurns(3000, [
+        headTurns(3000, [
           [0.18, { turn: 9 }],
           [0.4, { turn: -10 }],
           [0.6, { turn: 5 }],
@@ -163,7 +158,7 @@ export const prismell: KeeperHabit = {
     nods: {
       cue: true,
       moves: [
-        ...headTurns(1300, [
+        headTurns(1300, [
           [0.3, { turn: 9 }],
           [0.65, { turn: -7 }],
         ]),

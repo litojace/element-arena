@@ -222,7 +222,10 @@ describe("the painted Keepers", () => {
   it.each(BODY_IDS)("%s has every part its views and moves name", (id) => {
     expect(existsSync(`${PAINTED_DIR}keeper-${id}.webp`)).toBe(true);
     const painted = SHEETS[id].parts.map((p) => p.name),
-      h = HABITS[id];
+      h = HABITS[id],
+      // What an act may move: a part, or a group of them.
+      moved = [...painted, ...h.groups.flatMap((g) => g.name ?? [])];
+    expect(new Set(moved).size).toBe(moved.length);
     // Each once: a part is found by its name.
     expect(new Set(painted).size).toBe(painted.length);
     expect(painted).toEqual(
@@ -242,13 +245,13 @@ describe("the painted Keepers", () => {
           ...(face?.parts ?? []),
           ...moves.flatMap((m) => (m.parts === WHOLE ? [] : [...m.parts])),
         ])
-          expect(painted, `${view}: ${name}`).toContain(name);
+          expect(moved, `${view}: ${name}`).toContain(name);
     }
     for (const name of [
       ...Object.keys(h.loops ?? {}),
       ...Object.keys(h.pivots ?? {}),
     ])
-      expect(painted).toContain(name);
+      expect(moved).toContain(name);
   });
 
   // One animation a move: a head once turned with each face over it too.

@@ -53,12 +53,13 @@ export const stripFrames = (id: BodyId, name: string) => {
 };
 
 type Pivot = readonly [number, number];
+/** A pivot from the feet, as a transform origin. */
+export const pivotAt = ([x, y]: Pivot = [0, 0]) =>
+  `${x * KEEPER_SIZE}px ${y * KEEPER_SIZE}px`;
 /** Where a part turns, from the feet: its pivot, or its own middle. */
 export function originOf(id: BodyId, name: string, pivot?: Pivot) {
   const { x, y, w, h } = partOf(id, name);
-  return pivot
-    ? `${pivot[0] * KEEPER_SIZE}px ${pivot[1] * KEEPER_SIZE}px`
-    : `${x + w / 2}px ${y + h / 2}px`;
+  return pivot ? pivotAt(pivot) : `${x + w / 2}px ${y + h / 2}px`;
 }
 
 /**

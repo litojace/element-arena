@@ -6,7 +6,7 @@
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { HABITS } from "./habits";
 import type { KeeperHabit } from "./habits/kit";
-import { originOf, partMarkup } from "./pictures";
+import { originOf, partMarkup, pivotAt } from "./pictures";
 import { bodiesOf, type BodyId } from "./who";
 
 /** A part as its habit has it: where it turns, and what lies over it. */
@@ -28,10 +28,15 @@ export function figureMarkup(id: BodyId) {
       : markup;
   };
   return habit.groups
-    .map(
-      ({ parts, loop }) =>
-        `<span class="dk-group${loop ? ` dk-${loop}` : ""}">${parts.map(part).join("")}</span>`,
-    )
+    .map(({ parts, loop, name }) => {
+      const inside = parts.map(part).join(""),
+        named = name
+          ? `<span class="dk-group" data-part="${name}" style="transform-origin:${pivotAt(habit.pivots?.[name])}">${inside}</span>`
+          : inside;
+      return loop || !name
+        ? `<span class="dk-group${loop ? ` dk-${loop}` : ""}">${named}</span>`
+        : named;
+    })
     .join("");
 }
 

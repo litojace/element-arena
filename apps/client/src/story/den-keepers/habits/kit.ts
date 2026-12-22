@@ -48,8 +48,15 @@ export interface KeeperMoments<Name extends string = string> {
   greets: Name;
 }
 export interface KeeperHabit extends KeeperMoments {
-  /** Its painted parts at rest, back to front; a group moves as one. */
-  groups: readonly { parts: readonly string[]; loop?: KeeperLoop }[];
+  /**
+   * Its painted parts at rest, back to front, in groups: a loop moves its
+   * group, and so does an act by the group's `name`, as if it were a part.
+   */
+  groups: readonly {
+    parts: readonly string[];
+    loop?: KeeperLoop;
+    name?: string;
+  }[];
   /**
    * What lies over a part, drawn on it, unseen till it is wanted: other
    * faces, a light. It goes wherever that part goes, so a move is one move.

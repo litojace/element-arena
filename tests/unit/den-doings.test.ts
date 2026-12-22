@@ -81,10 +81,22 @@ describe.each(STAGES)("on the stage %s", (stage) => {
         if (id === "fizz" || id === "crackle") set[id].push(now);
       }
     });
-    expect(set.fizz.length).toBeGreaterThan(set.crackle.length);
     expect(set.crackle.length).toBeGreaterThan(2);
     for (const t of set.fizz) expect(set.crackle).not.toContain(t);
   });
+});
+
+// Over all of them: on one stage chance can make them even.
+it("Fizz is the one who is off more often", () => {
+  const trips = { fizz: 0, crackle: 0 };
+  for (const stage of STAGES)
+    live(worldOn(stage, 8), 300, (_, happened) => {
+      for (const h of happened) {
+        const id = tripOf(h)?.id;
+        if (id === "fizz" || id === "crackle") trips[id]++;
+      }
+    });
+  expect(trips.fizz).toBeGreaterThan(trips.crackle * 1.1);
 });
 
 it("the Twins are side by side about half the time, and off alone the rest", () => {

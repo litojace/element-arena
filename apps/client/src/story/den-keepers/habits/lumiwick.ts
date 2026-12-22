@@ -181,12 +181,6 @@ export const lumiwick: KeeperHabit = {
           [0.76, 2.4],
           [0.88, 1.5],
         ]),
-        halo(4600, [
-          [0.18, 0.6],
-          [0.68, 0.6],
-          [0.77, 1.6],
-        ]),
-        streams(1100, 30, 3300),
       ],
     },
     /** Look at me: side to side, brighter each time. */
@@ -210,10 +204,6 @@ export const lumiwick: KeeperHabit = {
           [0.3, 1.7],
           [0.6, 2],
         ]),
-        lit(2200, [
-          [0.3, 1],
-          [0.8, 0.9],
-        ]),
       ],
     },
     /** A light for whoever comes by. */
@@ -228,10 +218,6 @@ export const lumiwick: KeeperHabit = {
         lit(1900, [
           [0.25, 1],
           [0.75, 1],
-        ]),
-        flame(1900, [
-          [0.25, 1.8],
-          [0.75, 1.5],
         ]),
         halo(1900, [
           [0.28, 1.7],

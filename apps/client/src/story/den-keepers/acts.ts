@@ -21,7 +21,7 @@ const parts = (keeper: HTMLElement, names: KeeperMove["parts"]) =>
   names === WHOLE
     ? Array.from(keeper.querySelectorAll<HTMLElement>(`${VIEW} .dk-do`))
     : Array.from(
-        keeper.querySelectorAll<HTMLElement>(`${VIEW} .dk-part`),
+        keeper.querySelectorAll<HTMLElement>(`${VIEW} [data-part]`),
       ).filter((el) => names.includes(el.dataset.part!));
 export const idOf = (keeper: HTMLElement) => keeper.dataset.keeper as BodyId;
 /** Its moments as it looks now; none on its way somewhere. */
