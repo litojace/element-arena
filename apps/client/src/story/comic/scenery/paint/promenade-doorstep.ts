@@ -14,10 +14,12 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { brassRail, sunRelief } from "./brass";
 import { marbleBlock, turned } from "./promenade-marble";
 import { PROM } from "./promenade-palette";
 import { flowerHeap, pottedPalm } from "./promenade-planting";
-import { TAU, glint, sunburst } from "./promenade-props";
+import { TAU, glint } from "./promenade-props";
+import { glasshouseDoor } from "./promenade-door";
 import { boards } from "./promenade-stall";
 import { inkAt } from "./promenade-view";
 
@@ -96,7 +98,7 @@ function front(c: Ctx, curtain: RGB, w: number) {
     c.fillStyle = g;
     c.fill();
     inkAt(c, 1, 2.2);
-    sunburst(c, 1, plain, (x0 + x1) / 2, 124, 44);
+    sunRelief(c, 1, plain, { x: (x0 + x1) / 2, y: 124, r: 44 });
   }
   c.fillStyle = css(PROM.gold);
   c.fillRect(0, 130, w, 12);
@@ -187,56 +189,21 @@ function closedCurtain(
   inkAt(c, 1, 2.4);
 }
 
-/** The door: gilt-framed, curtained like the rest, two steps before it. */
+/** The door in its arch (promenade-door.ts), two steps before it. */
 function door(c: Ctx, curtain: RGB, whose: Doorstep) {
   const { x, w, top, step } = DOOR;
-  const mid = x + w / 2;
-  // Its marble surround and round head.
-  c.beginPath();
-  c.moveTo(x - 44, step);
-  c.lineTo(x - 44, top + w / 2);
-  c.arc(mid, top + w / 2, w / 2 + 44, Math.PI, 0);
-  c.lineTo(x + w + 44, step);
-  c.closePath();
-  const g = c.createLinearGradient(x - 44, 0, x + w + 44, 0);
-  g.addColorStop(0, css(PROM.marbleLit));
-  g.addColorStop(1, css(tone(PROM.marbleMid, -0.05)));
-  c.fillStyle = g;
-  c.fill();
-  inkAt(c, 1, 2.6);
-  sunburst(c, 1, plain, mid, top + w / 2 - 2, w / 2 + 8);
-  c.fillStyle = css(PROM.gold);
-  c.fillRect(x - 4, top + w / 2, w + 8, 14);
-  boards(c, 1, {
-    pts: [
-      [x, step],
-      [x + w, step],
-      [x + w, top + w / 2 + 14],
-      [x, top + w / 2 + 14],
-    ],
-    wide: 46,
-    upright: true,
-    col:
+  glasshouseDoor(c, {
+    box: { x, y: top, w, h: step - top },
+    wood:
       whose === "sunny"
         ? mix(PROM.wood, PROM.gold, 0.35)
         : mix(PROM.bronze, PROM.roseDeep, 0.3),
-    seed: 41,
+    curtain: (pane) =>
+      closedCurtain(c, pane.x, pane.y, pane.w, pane.h, curtain, 77),
   });
-  closedCurtain(c, x + 52, top + w / 2 + 52, w - 104, 190, curtain, 77);
-  // Panels below the glass, a bell pull, a knob.
-  c.beginPath();
-  c.rect(x + 52, step - 132, w - 104, 92);
-  c.fillStyle = css(tone(PROM.woodDeep, 0.12), 0.5);
-  c.fill();
-  inkAt(c, 1, 2);
-  c.beginPath();
-  c.arc(x + w - 30, step - 186, 13, 0, TAU);
-  c.fillStyle = css(PROM.goldLit);
-  c.fill();
-  inkAt(c, 1, 2);
   for (let i = 0; i < 2; i++)
     marbleBlock(c, 1.2, bright, {
-      x: mid,
+      x: x + w / 2,
       y: step + 34 + i * 36,
       w: w + 150 + i * 120,
       h: 26,
@@ -270,11 +237,8 @@ function boxFront(c: Ctx, x: number, y: number, w: number) {
     wide: 28,
     seed: 15,
   });
-  c.fillStyle = css(PROM.gold);
-  c.fillRect(x - w / 2 - 5, y - 6, w + 10, 13);
-  c.beginPath();
-  c.rect(x - w / 2 - 5, y - 6, w + 10, 13);
-  inkAt(c, 1, 1.8);
+  castShade(c, (g) => g.fillRect(x - w / 2 + 2, y + 6, w - 4, 7), 4);
+  brassRail(c, { x: x - w / 2 - 5, y: y - 6, w: w + 10, h: 13 }, 1.8);
 }
 /** What holds a window's box up: a gilt bracket on the wall, seen from the front. */
 function boxBracket(c: Ctx, x: number, y: number) {
@@ -305,6 +269,54 @@ function boxBracket(c: Ctx, x: number, y: number) {
   inkAt(c, 1, 1.8);
 }
 
+/** A cut crystal `tall` high, six-sided: each face its own tone. */
+function cutCrystal(c: Ctx, tall: number, col: RGB) {
+  const waist = -tall * 0.6,
+    tip: [number, number] = [2, -tall];
+  const faces: readonly [readonly [number, number][], RGB][] = [
+    // The shaft: lit side, front, shaded side.
+    [
+      [
+        [-18, 0],
+        [-7, 0],
+        [-9, waist + 5],
+        [-23, waist],
+      ],
+      mix(col, PROM.white, 0.72),
+    ],
+    [
+      [
+        [-7, 0],
+        [9, 0],
+        [11, waist + 5],
+        [-9, waist + 5],
+      ],
+      mix(col, PROM.white, 0.28),
+    ],
+    [
+      [
+        [9, 0],
+        [18, 0],
+        [23, waist],
+        [11, waist + 5],
+      ],
+      tone(col, -0.3),
+    ],
+    // The point, each face a little steeper to the light.
+    [[[-23, waist], [-9, waist + 5], tip], mix(col, PROM.white, 0.88)],
+    [[[-9, waist + 5], [11, waist + 5], tip], mix(col, PROM.white, 0.5)],
+    [[[11, waist + 5], [23, waist], tip], tone(col, -0.16)],
+  ];
+  for (const [pts, face] of faces) {
+    trace(c, pts);
+    c.fillStyle = css(face);
+    c.fill();
+    inkAt(c, 1, 1.1, 0.35);
+  }
+  trace(c, [[-18, 0], [18, 0], [23, waist], tip, [-23, waist]]);
+  inkAt(c, 1, 2);
+}
+
 /** Trinket's shelf: jars, cups and crystal, each polished. */
 function shinyShelf(c: Ctx, x: number, y: number, w: number) {
   const n = Math.round(w / 64);
@@ -316,29 +328,7 @@ function shinyShelf(c: Ctx, x: number, y: number, w: number) {
     if (i % 3 === 0) {
       // A cut crystal.
       const tall = 74 + k * 26;
-      const cut: [number, number][] = [
-        [-18, 0],
-        [18, 0],
-        [23, -tall * 0.6],
-        [0, -tall],
-        [-23, -tall * 0.6],
-      ];
-      trace(c, cut);
-      c.fillStyle = css(
-        mix(PROM.prism[(i + 2) % PROM.prism.length], PROM.white, 0.25),
-      );
-      c.fill();
-      inkAt(c, 1, 2);
-      trace(c, [
-        [-18, 0],
-        [-6, 0],
-        [-8, -tall * 0.62],
-        [0, -tall],
-        [-23, -tall * 0.6],
-      ]);
-      c.fillStyle = css(PROM.white, 0.5);
-      c.fill();
-      inkAt(c, 1, 1.4, 0.5);
+      cutCrystal(c, tall, PROM.prism[(i + 2) % PROM.prism.length]!);
       glint(c, 12, -tall * 0.8, 13);
     } else
       turned(c, 1, {
@@ -354,7 +344,7 @@ function shinyShelf(c: Ctx, x: number, y: number, w: number) {
         base:
           i % 3 === 1 ? PROM.gold : mix(PROM.curtains[i % 6], PROM.white, 0.2),
         at: (u, _t, col) =>
-          Math.abs(u - 0.4) < 0.12 ? mix(col, PROM.white, 0.8) : col,
+          mix(col, PROM.white, 0.8 * clamp01(1.6 - Math.abs(u - 0.4) / 0.08)),
       });
     c.restore();
   }

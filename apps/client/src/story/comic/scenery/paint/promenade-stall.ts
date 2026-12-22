@@ -10,114 +10,27 @@ import {
   grain,
   hash01,
   mix,
-  rng,
   tone,
   trace,
   valueNoise,
   type Ctx,
   type RGB,
 } from "./brush";
+import { sunRelief } from "./brass";
 import { ionicColumn } from "./promenade-marble";
 import { PROM } from "./promenade-palette";
-import { TAU, sunburst } from "./promenade-props";
+import { TAU } from "./promenade-props";
 import { inkAt } from "./promenade-view";
+import {
+  basket,
+  basketShade,
+  pairShade,
+  standingPair,
+  sunglasses,
+} from "./sunglasses";
 
 type Haze = (col: RGB) => RGB;
 const plain: Haze = (col) => col;
-
-const FRAMES: readonly RGB[] = [
-  PROM.gold,
-  PROM.curtains[0],
-  PROM.curtains[3],
-  PROM.marbleLit,
-  PROM.curtains[2],
-  PROM.bronzeDeep,
-  PROM.curtains[5],
-];
-/** A pair of sunglasses `w` wide, its middle at (x, y), turned by `turn`. */
-export function sunglasses(
-  c: Ctx,
-  s: number,
-  o: { x: number; y: number; w: number; turn?: number; kind: number },
-) {
-  const { x, y, w, turn = 0, kind } = o;
-  const rim = FRAMES[kind % FRAMES.length];
-  const rx = w * 0.225,
-    ry = w * (kind % 3 === 0 ? 0.17 : 0.2);
-  c.save();
-  c.translate(x, y);
-  c.rotate(turn);
-  // The arms, folded behind.
-  for (const k of [-1, 1]) {
-    trace(c, [
-      [k * w * 0.5, -ry * 0.5],
-      [k * w * 0.06, ry * 0.75],
-      [k * w * 0.06, ry * 0.95],
-      [k * w * 0.52, -ry * 0.16],
-    ]);
-    c.fillStyle = css(tone(rim, -0.3));
-    c.fill();
-    inkAt(c, s, 1.2);
-  }
-  for (const k of [-1, 1]) {
-    const cx = k * w * 0.26;
-    const lens = (grow: number) => {
-      c.beginPath();
-      if (kind % 3 === 1) {
-        // Hearts would be a joke of their own; these are cat's-eyes.
-        c.moveTo(cx - k * rx * grow, -ry * 0.5 * grow);
-        c.quadraticCurveTo(
-          cx,
-          -ry * 1.1 * grow,
-          cx + k * rx * 1.22 * grow,
-          -ry * 1.12 * grow,
-        );
-        c.quadraticCurveTo(
-          cx + k * rx * 1.1 * grow,
-          ry * 0.7 * grow,
-          cx,
-          ry * 0.95 * grow,
-        );
-        c.quadraticCurveTo(
-          cx - k * rx * 0.95 * grow,
-          ry * 0.8 * grow,
-          cx - k * rx * grow,
-          -ry * 0.5 * grow,
-        );
-      } else c.ellipse(cx, 0, rx * grow, ry * grow, 0, 0, TAU);
-      c.closePath();
-    };
-    lens(1.18);
-    c.fillStyle = css(rim);
-    c.fill();
-    inkAt(c, s, 1.7);
-    lens(0.9);
-    const g = c.createLinearGradient(0, -ry, 0, ry);
-    g.addColorStop(0, "#2b2230");
-    g.addColorStop(1, "#6a5468");
-    c.fillStyle = g;
-    c.fill();
-    inkAt(c, s, 1.2);
-    trace(c, [
-      [cx - rx * 0.5, -ry * 0.55],
-      [cx - rx * 0.1, -ry * 0.62],
-      [cx - rx * 0.42, ry * 0.4],
-      [cx - rx * 0.68, ry * 0.2],
-    ]);
-    c.fillStyle = css(PROM.white, 0.42);
-    c.fill();
-  }
-  c.beginPath();
-  c.moveTo(-w * 0.07, -ry * 0.25);
-  c.quadraticCurveTo(0, -ry * 0.62, w * 0.07, -ry * 0.25);
-  c.lineTo(w * 0.07, -ry * 0.02);
-  c.quadraticCurveTo(0, -ry * 0.36, -w * 0.07, -ry * 0.02);
-  c.closePath();
-  c.fillStyle = css(rim);
-  c.fill();
-  inkAt(c, s, 1.4);
-  c.restore();
-}
 
 /** Planed boards inside `pts`, their grain along x or y. */
 export function boards(
@@ -257,7 +170,7 @@ function stall(c: Ctx, s: number) {
     c.fill();
     inkAt(c, s, 2);
   }
-  sunburst(c, s, plain, 0, peak + 3, 50);
+  sunRelief(c, s, plain, { x: 0, y: peak + 3, r: 50 });
   // The counter: a thick top, a boarded front, a heap in a basket.
   boards(c, s, {
     pts: [
@@ -270,115 +183,125 @@ function stall(c: Ctx, s: number) {
     upright: true,
     seed: 5,
   });
-  trace(c, [
-    [-w / 2 - 16, -top + 24],
-    [w / 2 + 16, -top + 24],
-    [w / 2 + 6, -top],
-    [-w / 2 - 6, -top],
-  ]);
-  c.fillStyle = css(tone(PROM.wood, 0.4));
-  c.fill();
-  inkAt(c, s, 2.2);
-  basket(c, s, 92, -top + 6, 118);
-  for (const [x, k] of [
-    [-122, 1],
-    [-48, 4],
-  ] as const)
-    sunglasses(c, s, { x, y: -top - 6, w: 62, kind: k });
-}
-
-/** A round wicker basket `w` wide standing at (x, y), heaped with pairs. */
-export function basket(c: Ctx, s: number, x: number, y: number, w: number) {
-  const r = rng(17);
-  for (let i = 0; i < 9; i++)
-    sunglasses(c, s, {
-      x: x + (r() - 0.5) * w * 0.66,
-      y: y - w * 0.5 - r() * w * 0.2,
-      w: w * 0.46,
-      turn: (r() - 0.5) * 1.3,
-      kind: i,
-    });
-  const pts: [number, number][] = [
-    [x - w * 0.42, y],
-    [x + w * 0.42, y],
-    [x + w * 0.52, y - w * 0.5],
-    [x - w * 0.52, y - w * 0.5],
+  castShade(c, (g) => g.fillRect(-w / 2, -top + 24, w, 16), 7);
+  boards(c, s, {
+    pts: [
+      [-w / 2 - 14, -top + 14],
+      [w / 2 + 14, -top + 14],
+      [w / 2 + 4, -top - 4],
+      [-w / 2 - 4, -top - 4],
+    ],
+    wide: 9,
+    col: tone(PROM.wood, 0.34),
+    seed: 6,
+  });
+  counterLip(c, s, { x: -w / 2 - 16, y: -top + 13, w: w + 32, h: 13 });
+  const pairs = [
+    { x: -122, foot: -top + 7, w: 62, kind: 1, turn: 0 },
+    { x: -48, foot: -top + 7, w: 62, kind: 4, turn: 0 },
   ];
-  trace(c, pts);
-  grain(
-    c,
-    { x: x - w * 0.55, y: y - w * 0.5, w: w * 1.1, h: w * 0.5 },
-    Math.max(0.7, 1 / s),
-    (px, py) => {
-      const step = w * 0.075;
-      const row = Math.floor((py - y) / step),
-        u = (px - x) / (w * 0.5);
-      const cell = (px / (step * 1.9) + (row % 2) * 0.5) % 1;
-      const f = ((cell % 1) + 1) % 1;
-      let col = tone(PROM.wood, 0.24 - Math.abs(f - 0.5) * 0.7);
-      if ((((py - y) / step) % 1) + 1 < 0.16) col = tone(col, -0.4);
-      col = tone(col, u * 0.16 - 0.04);
-      return [...col, 255];
-    },
-  );
-  trace(c, pts);
-  inkAt(c, s, 2);
-  c.beginPath();
-  c.ellipse(x, y - w * 0.5, w * 0.55, w * 0.06, 0, 0, TAU);
-  c.fillStyle = css(tone(PROM.wood, 0.3));
-  c.fill();
-  inkAt(c, s, 1.9);
+  for (const p of pairs) pairShade(c, p);
+  basketShade(c, 92, -top + 8, 118);
+  for (const p of pairs) standingPair(c, s, p);
+  basket(c, s, 92, -top + 8, 118);
 }
 
+/**
+ * The stall's counter, close: a thick top seen a little from above, its
+ * rounded lip, the boarded front in the lip's shade. The light comes from
+ * the far doors, so what stands on it throws its shade toward us.
+ */
 export function counterTop(c: Ctx) {
   const { w } = PROMENADE_BOXES.counter;
   // The shelf lies along the box's foot, the basket's heap over it.
   const rise = 90,
     h = PROMENADE_BOXES.counter.h - rise;
+  const lip = { y: 118, h: 26 };
   c.save();
   c.translate(0, rise);
   boards(c, 1.6, {
     pts: [
-      [8, 52],
-      [w - 8, 52],
-      [w - 2, 124],
-      [2, 124],
+      [2, lip.y + lip.h],
+      [w - 2, lip.y + lip.h],
+      [w - 2, h],
+      [2, h],
+    ],
+    wide: 92,
+    upright: true,
+    col: tone(PROM.wood, -0.16),
+    seed: 10,
+  });
+  const under = c.createLinearGradient(0, lip.y + lip.h, 0, h);
+  under.addColorStop(0, "rgba(44,24,14,0.62)");
+  under.addColorStop(1, "rgba(44,24,14,0.08)");
+  c.fillStyle = under;
+  c.fillRect(2, lip.y + lip.h, w - 4, h - lip.y - lip.h);
+  boards(c, 1.6, {
+    pts: [
+      [26, 46],
+      [w - 26, 46],
+      [w - 2, lip.y + 2],
+      [2, lip.y + 2],
     ],
     wide: 24,
     col: tone(PROM.wood, 0.24),
     seed: 9,
   });
-  boards(c, 1.6, {
-    pts: [
-      [2, 124],
-      [w - 2, 124],
-      [w - 2, h],
-      [2, h],
-    ],
-    wide: 30,
-    col: tone(PROM.wood, -0.1),
-    seed: 10,
-  });
-  castShade(
-    c,
-    (g) => {
-      for (let i = 0; i < 7; i++) {
-        g.beginPath();
-        g.ellipse(190 + i * 212, 104, 80, 10, 0, 0, TAU);
-        g.fill();
-      }
-    },
-    8,
-  );
-  for (let i = 0; i < 7; i++)
-    if (i !== 5)
-      sunglasses(c, 1.6, {
-        x: 186 + i * 212,
-        y: 72 + (i % 2) * 8,
-        w: 146,
-        turn: (hash01(i, 6) - 0.5) * 0.2,
-        kind: i,
-      });
+  // The far edge catches the doors' light.
+  const sheen = c.createLinearGradient(0, 46, 0, lip.y);
+  sheen.addColorStop(0, css(PROM.goldLit, 0.6));
+  sheen.addColorStop(0.5, css(PROM.goldLit, 0.12));
+  sheen.addColorStop(1, css(PROM.goldLit, 0));
+  trace(c, [
+    [26, 46],
+    [w - 26, 46],
+    [w - 2, lip.y],
+    [2, lip.y],
+  ]);
+  c.fillStyle = sheen;
+  c.fill();
+  counterLip(c, 1.6, { x: 0, w, ...lip });
+  const pairs = Array.from({ length: 7 }, (_, i) => i)
+    .filter((i) => i !== 5)
+    .map((i) => ({
+      x: 186 + i * 212,
+      foot: 104 - (i % 2) * 14,
+      w: 146,
+      kind: i,
+      turn: (hash01(i, 6) - 0.5) * 0.12,
+    }));
+  pairs.forEach((p) => pairShade(c, p));
+  basketShade(c, 1250, 112, 190);
+  for (const p of pairs) standingPair(c, 1.6, p);
   basket(c, 1.6, 1250, 112, 190);
   c.restore();
+}
+/** The counter's front edge, rounded: a lit roll over a dark underside. */
+function counterLip(
+  c: Ctx,
+  s: number,
+  { x, y, w, h }: { x: number; y: number; w: number; h: number },
+) {
+  c.save();
+  // The board's own middle: no joint shows in the lip.
+  c.translate(x, y - 100);
+  boards(c, s, {
+    pts: [
+      [0, 100],
+      [w, 100],
+      [w, 100 + h],
+      [0, 100 + h],
+    ],
+    wide: 400,
+    col: tone(PROM.wood, 0.1),
+    seed: 12,
+  });
+  c.restore();
+  const g = c.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, css(PROM.goldLit, 0.75));
+  g.addColorStop(0.3, css(PROM.goldLit, 0.1));
+  g.addColorStop(0.62, "rgba(60,32,18,0.12)");
+  g.addColorStop(1, "rgba(60,32,18,0.6)");
+  c.fillStyle = g;
+  c.fillRect(x, y, w, h);
 }

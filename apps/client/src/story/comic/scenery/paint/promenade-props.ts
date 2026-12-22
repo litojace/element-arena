@@ -17,6 +17,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { sunRelief } from "./brass";
 import { flowerHeap } from "./promenade-planting";
 import { marbleBlock, turned } from "./promenade-marble";
 import { PROM } from "./promenade-palette";
@@ -418,7 +419,7 @@ export function photoFrame(c: Ctx, s: number, haze: Haze) {
   beads(mid[0], mid[1]);
   beads(mid[1], mid[2]);
   beads(mid[2], mid[3]);
-  sunburst(c, s, haze, 0, -foot - h - thick * 0.7, 74);
+  sunRelief(c, s, haze, { x: 0, y: -foot - h - thick * 0.7, r: 74 });
   for (const k of [-1, 1])
     flowerHeap(c, s, haze, {
       x: k * (w / 2 + thick * 0.5),
@@ -428,40 +429,4 @@ export function photoFrame(c: Ctx, s: number, haze: Haze) {
       n: 26,
       seed: 71 + k,
     });
-}
-/** A gilt half sun: rays over a disc. */
-export function sunburst(
-  c: Ctx,
-  s: number,
-  haze: Haze,
-  x: number,
-  y: number,
-  r: number,
-) {
-  const n = 13;
-  for (let i = 0; i < n; i++) {
-    const a = Math.PI + ((i + 0.5) / n) * Math.PI,
-      w = Math.PI / n / 2.1,
-      q = r * (i % 2 ? 0.86 : 1.12);
-    trace(c, [
-      [x + Math.cos(a - w) * r * 0.42, y + Math.sin(a - w) * r * 0.42],
-      [x + Math.cos(a) * q, y + Math.sin(a) * q],
-      [x + Math.cos(a + w) * r * 0.42, y + Math.sin(a + w) * r * 0.42],
-    ]);
-    c.fillStyle = css(haze(i % 2 ? PROM.gold : PROM.goldLit));
-    c.fill();
-    inkAt(c, s, 1.6);
-  }
-  c.beginPath();
-  c.arc(x, y, r * 0.46, Math.PI, 0);
-  c.closePath();
-  c.fillStyle = css(haze(tone(PROM.gold, 0.2)));
-  c.fill();
-  inkAt(c, s, 2);
-  c.beginPath();
-  c.arc(x, y, r * 0.28, Math.PI, 0);
-  c.closePath();
-  c.fillStyle = css(haze(PROM.rose));
-  c.fill();
-  inkAt(c, s, 1.6);
 }

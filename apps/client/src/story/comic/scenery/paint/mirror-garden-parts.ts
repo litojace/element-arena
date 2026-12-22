@@ -17,10 +17,11 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { sunRelief } from "./brass";
 import { marbleBlock, turned } from "./promenade-marble";
 import { PROM } from "./promenade-palette";
 import { hedgeFill } from "./promenade-planting";
-import { TAU, glint, sunburst } from "./promenade-props";
+import { TAU, glint } from "./promenade-props";
 import { inkAt } from "./promenade-view";
 
 type Haze = (col: RGB) => RGB;
@@ -81,7 +82,7 @@ export function gardenMirror(
     inkAt(c, s, 0.8, 0.5);
   }
   mirrorGlass(c, s, haze, { cy, rx: rx * 0.82, ry: ry * 0.89, turn });
-  sunburst(c, s, haze, 0, cy - ry + 3, 40);
+  sunRelief(c, s, haze, { x: 0, y: cy - ry + 3, r: 40 });
   c.beginPath();
   c.arc(0, cy + ry + 7, 12, 0, TAU);
   c.fillStyle = css(haze(PROM.goldLit));

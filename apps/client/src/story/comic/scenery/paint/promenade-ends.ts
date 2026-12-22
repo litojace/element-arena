@@ -19,9 +19,10 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { sunRelief } from "./brass";
 import { ionicColumn, marbleBlock } from "./promenade-marble";
 import { PROM } from "./promenade-palette";
-import { TAU, glint, sunburst } from "./promenade-props";
+import { TAU, glint } from "./promenade-props";
 import { inkAt } from "./promenade-view";
 
 /** A sky from its top to `foot`, per texel: broad bands, faint streaks. */
@@ -163,7 +164,7 @@ export function atriumFront(
   c.fillStyle = css(haze(tone(PROM.marbleMid, -0.1)));
   c.fill();
   inkAt(c, k, 1.6);
-  sunburst(c, k, haze, 0, eave - 14, 72);
+  sunRelief(c, k, haze, { x: 0, y: eave - 14, r: 72 });
   for (const [px, py] of [
     [-w / 2 + 8, eave],
     [w / 2 - 8, eave],
@@ -413,7 +414,7 @@ export function westArch(
   c.fillStyle = css(haze(PROM.marbleMid));
   c.fill();
   inkAt(c, k, 2.4);
-  sunburst(c, k, haze, 0, eave - 6, 62);
+  sunRelief(c, k, haze, { x: 0, y: eave - 6, r: 62 });
   for (const [px, py] of [
     [-outer - 12, eave],
     [outer + 12, eave],

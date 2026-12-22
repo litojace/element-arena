@@ -11,7 +11,6 @@ import {
   clamp01,
   css,
   fbm,
-  hash01,
   mix,
   rng,
   texture,
@@ -35,6 +34,7 @@ import {
   stand,
   viewFrom,
 } from "./promenade-view";
+import { PANES, atriumWindow } from "./sun-atrium-window";
 
 /** Air in the hall: its far corners go to warm dusk, not to haze. */
 const HALL = viewFrom(1800, { haze: [70, 50, 66], half: 2300, glare: false });
@@ -48,17 +48,6 @@ const PLAN = {
 } as const;
 /** The window, in ground units on the back wall. */
 const SUN = { up: 235, r: 960 } as const;
-/** Colored glass, deeper than the court's pale prism tints. */
-const PANES: readonly RGB[] = [
-  [236, 92, 84],
-  [244, 142, 62],
-  [250, 200, 78],
-  [122, 188, 98],
-  [72, 172, 194],
-  [96, 122, 214],
-  [172, 102, 202],
-];
-
 export function atriumHall(c: Ctx) {
   const v = HALL;
   eveningSky(
@@ -184,45 +173,7 @@ function backWall(c: Ctx) {
   c.fill();
   inkAt(c, 1, 2.2);
   const [cx, cy] = see(v, 0, SUN.up, d);
-  const r = SUN.r * s;
-  // A deep marble reveal, a gilt ring, then the glass.
-  half(c, cx, cy, r + 34, mix(PROM.marble, [120, 80, 74], 0.3));
-  half(c, cx, cy, r + 14, PROM.gold);
-  half(c, cx, cy, r, PROM.bronzeDeep);
-  const rings = [
-    [0.27, 0.5],
-    [0.515, 0.75],
-    [0.765, 0.985],
-  ] as const;
-  rings.forEach(([q0, q1], ring) => {
-    const n = 14 * (ring + 1) * (ring === 2 ? 2 / 3 : 1);
-    for (let i = 0; i < n; i++) {
-      const a = Math.PI + (i / n) * Math.PI,
-        b = a + Math.PI / n;
-      c.beginPath();
-      c.arc(cx, cy, r * q1, a + 0.008, b - 0.008);
-      c.arc(cx, cy, r * q0, b - 0.012, a + 0.012, true);
-      c.closePath();
-      // Bands of the rainbow outward, each ray a shade of its own.
-      const own = hash01(i * 1.3, ring + 5);
-      const at = ((i + 0.5) / n) * PANES.length;
-      const hue = PANES[(Math.floor(at) + ring * 2) % PANES.length];
-      const glow = c.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
-      glow.addColorStop(0, css(mix(hue, PROM.goldLit, 0.72)));
-      glow.addColorStop(0.6, css(tone(hue, 0.18 + own * 0.2)));
-      glow.addColorStop(1, css(tone(hue, own * 0.16 - 0.04)));
-      c.fillStyle = glow;
-      c.fill();
-      inkAt(c, 1, 2.1, 0.85);
-    }
-  });
-  half(c, cx, cy, r * 0.25, [255, 238, 178]);
-  half(c, cx, cy, r * 0.15, PROM.white);
-  c.fillStyle = css(PROM.gold);
-  c.fillRect(cx - r - 34, cy, (r + 34) * 2, 10);
-  c.beginPath();
-  c.rect(cx - r - 34, cy, (r + 34) * 2, 10);
-  inkAt(c, 1, 1.6);
+  const sill = atriumWindow(c, { x: cx, y: cy, r: SUN.r * s });
   // The dado under it, in long blocks.
   for (let i = -6; i < 6; i++) {
     c.save();
@@ -231,22 +182,13 @@ function backWall(c: Ctx) {
       x: 0,
       y: 0,
       w: 118,
-      h: y1 - cy - 11,
+      h: y1 - sill,
       top: 0,
       seed: 600 + i,
     });
     c.restore();
   }
 }
-function half(c: Ctx, x: number, y: number, r: number, col: RGB) {
-  c.beginPath();
-  c.arc(x, y, r, Math.PI, 0);
-  c.closePath();
-  c.fillStyle = css(col);
-  c.fill();
-  inkAt(c, 1, 2);
-}
-
 const PALMS: readonly (readonly [number, number, number])[] = [
   [-1010, 1330, 540],
   [1010, 1330, 540],
@@ -401,7 +343,9 @@ function lightAndDark(c: Ctx) {
       ey = cy + 210 + Math.cos(a) * 330;
     const g = c.createLinearGradient(cx, cy, ex, ey);
     const hue = PANES[(i * 3) % PANES.length];
-    g.addColorStop(0, css(mix(hue, PROM.goldLit, 0.6), 0.11));
+    // They gather a little off the glass: no edge where one begins.
+    g.addColorStop(0, css(mix(hue, PROM.goldLit, 0.6), 0));
+    g.addColorStop(0.3, css(mix(hue, PROM.goldLit, 0.6), 0.11));
     g.addColorStop(1, css(hue, 0));
     trace(c, [
       [cx + Math.sin(a) * 90 - wide * 0.2, cy],
