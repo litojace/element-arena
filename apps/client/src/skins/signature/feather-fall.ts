@@ -82,15 +82,8 @@ const FALL = 0.95;
 
 /** The bare quill at its foot, before the vane. */
 const QUILL = 0.2;
-/**
- * Half as wide as it is `k` of the way along: a bare quill, then a slim
- * vane, which starts further up once the fire has eaten the foot to `from`.
- */
-const breadth = (k: number, from: number) =>
-  0.13 +
-  0.87 *
-    Math.sin(Math.PI * span(k, QUILL, 1) ** 1.35) *
-    (from > 0 ? smoothstep(from + 0.03, from + 0.27, k) : 1);
+/** Half as wide as its vane is `k` of the way along: slim, none at the quill. */
+const vane = (k: number) => Math.sin(Math.PI * span(k, QUILL, 1) ** 1.35);
 
 /** Where the vane has split, as worn feathers do: each side its own places. */
 const SPLITS = [
@@ -105,6 +98,28 @@ const split = (side: number, k: number) =>
       0,
       ...SPLITS[side].filter((c) => k < c).map((c) => 1 - (c - k) / 0.035),
     );
+
+/**
+ * The feather's measurements all along it, taken once: every feather has the
+ * same line, and a frame reads it at some three thousand places. Where the
+ * line is, which way is up from it, and how wide the vane is on each side.
+ */
+const STEPS = 400;
+const SHAPE = Array.from({ length: STEPS + 1 }, (_, i) => {
+  const k = i / STEPS,
+    p = curveAt(LINE, k),
+    a = curveAt(LINE, Math.max(0, k - 0.02)),
+    b = curveAt(LINE, Math.min(1, k + 0.02)),
+    l = Math.hypot(b.x - a.x, b.y - a.y);
+  return {
+    x: p.x,
+    y: p.y,
+    upX: (b.y - a.y) / l,
+    upY: (a.x - b.x) / l,
+    vane: vane(k),
+    worn: [split(0, k), split(1, k)],
+  };
+});
 
 /** Its colours from the quill's foot to the tip: ember, flame, gold. */
 const ALONG: [from: number, shade: number, lit: number][] = [
@@ -130,19 +145,15 @@ function plume(
   const n = plain ? 14 : 30,
     /** A point `off` the quill (−1 to 1 is edge to edge), `k` along it. */
     across = (k: number, off: number) => {
-      const p = curveAt(LINE, k),
-        q = curveAt(LINE, Math.min(1, k + 0.02)),
-        b = curveAt(LINE, Math.max(0, k - 0.02)),
-        l = Math.hypot(q.x - b.x, q.y - b.y) || 1,
+      const p = SHAPE[Math.round(Math.min(1, k) * STEPS)],
+        // The vane starts further up once the fire has eaten its foot.
+        left = from > 0 ? smoothstep(from + 0.03, from + 0.27, k) : 1,
         w =
           off *
-          breadth(k, from) *
+          (0.13 + 0.87 * p.vane * left) *
           wide *
-          (plain ? 1 : split(off > 0 ? 0 : 1, k));
-      return at({
-        x: p.x * long + ((q.y - b.y) / l) * w,
-        y: p.y * long - ((q.x - b.x) / l) * w,
-      });
+          (plain ? 1 : p.worn[off > 0 ? 0 : 1]);
+      return at({ x: p.x * long + p.upX * w, y: p.y * long + p.upY * w });
     },
     edge = (off: number, start: number, end: number) => {
       const m = Math.max(3, Math.ceil(n * (end - start)));
