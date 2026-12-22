@@ -12,6 +12,12 @@ question. But it answers three of them so briefly that a child, or anybody back
 after a month, will miss the answer: that the baby _is_ the wrong note, what
 Mossloth's seed was _for_, and why bumping is what it needs.
 
+> **Account 1's list for the finale is the agreed one** ([finale.md on
+> `claude/story-read-through`](https://github.com/litojace/element-arena/blob/claude/story-read-through/docs/story/read-through/finale.md)).
+> The pages it takes from here are named in
+> [checks-by-account-2.md](checks-by-account-2.md). This stays as the second
+> reading behind it.
+
 ## What works, and must stay
 
 - "EVERYBODY QUIET! WE'RE SNEAKING!"

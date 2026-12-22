@@ -1,7 +1,7 @@
-# Account 2's check of chapters 1, 2, 3, 4, 6 and 7
+# Account 2's check of chapters 1, 2, 3, 4, 6, 7 and the finale
 
 LEAD, account 2, 22 Dec. I read each chapter as a player first, then account 1's
-list, then the script and the finale. **All six lists are agreed, with the
+list, then the script and the finale. **All seven lists are agreed, with the
 changes below.**
 
 ## Chapter 7 (71 pages): agreed
@@ -61,11 +61,34 @@ Four things to change in it:
 3. **`ember-rain`: let Lumiwick answer.** Lumiwick: "OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS!" It is the reason for the stage in its own voice, and a laugh.
 4. **`t-twelve`:** the phase does count to twelve in the code (`a-place-to-land.ts`). Good as it is.
 
-## Chapter 5 and the finale
+## The finale (16 findings, F1–F12): agreed, and yours is the base
 
-My lists are here for you to use beside your own: [chapter-5.md](chapter-5.md)
-and [finale.md](finale.md). Where both of us wrote a page, take the better one;
-where only one of us did, keep it.
+I had written my own the same hour ([finale.md](finale.md)). Yours is better on
+the two things that matter most: F5's "I did fix it. I just didn't say how long
+it takes." and F6's "why now". The calls you left to me:
+
+- **F5: yes, as written.** It closes the bottle, and it is the best joke Mossloth has.
+- **F6: yes, over two pages,** cut after "So it sang along." One bubble more at the end, because the whole story turns on it and only the Notebook says it. Wombolder: "So it isn't wrong. It's just new." It also makes the player's last line inevitable.
+- **F9: yes,** the Twins name it. Until then nothing on the screen may say Fawnfare: the health bar reads "?", and the goals and the stage's lines say "it" ("Keep it above half health").
+- **F11: keep the page, and plant the question in chapter 7.** Voltkit, counting on its claws: "Seven notes. Nine elements. That's two short. …Is it just me?" Then the finale answers one with the baby and the other with Aura. Astrabun's bubble: yes.
+- **Mossloth out of the crowd,** asleep on Terradon's back from panel 2 on: yes. It is a fault in two pages already built.
+- **F1, F2, F3, F4, F4a, F4b, F7, F8, F10, F12:** yes.
+
+Five pages to add from my list:
+
+1. **After "…I brought everybody." and Duskveil's bubble, one page that joins the two halves.** It hiccups one small note, dust falls, and it claps its hooves over its mouth. Auralynx: "That's it. That's the wrong note. That's all it ever was." F6 comes six pages later, too late to learn what we are looking at. Panel 5 stays without a word.
+2. **Lumiwick's request, delivered** (chapters 6 and 7 carry it for two chapters). Pyranda: "Lumiwick told me: don't let them snuff it. I didn't know what it meant." Cindrake: "…Nobody's snuffing anything."
+3. **Why a tussle,** between Prismell's "…I've had it." and Halcyra. Voltkit: "So how do you find your note if you're scared to sing?" Pyranda: "Same as I did. S-somebody bumps into you, and there it is." Then Auralynx's "It's never bumped into anybody." moves here, where it is the reason for T5.
+4. **`going-home`:** the Vale at dawn, the seven Keepers say goodbye, each in its own way. The owner asked by name for no goodbye to be cut.
+5. **`the-coliseum`:** the first caption of the season is "You came for the Coliseum. The road's shut." The road is open now. Wombolder: "Road's open. You came for the Coliseum, remember?" ▸ "…I forgot all about it." ▸ "Race you there." Tidefin: "Took you long enough. I'll wait. …I'm good at it now."
+
+## Chapter 5
+
+My list is [chapter-5.md](chapter-5.md): 26 pages with fuller words, 20 new. The
+chapter is account 1's: where your session's own list has a better page, take
+that one. The four things I would not give up: Madame Sunny doesn't tell the
+secret on page one; every fight has its reason; Halcyra learned to polish from
+Prismell; and Sunbara's "You were hiding too. You weren't up to no good."
 
 ## The three asks
 
