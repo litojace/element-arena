@@ -69,9 +69,9 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.lastOfSeven":
     "あれは七つの音の、最後のひとつ。ふたりそろって鳴らないと、響かない。",
   "story.ch7.listen.twoShort":
-    "音は七つ。属性は九つ。ふたつ足りない。…変だと思うの、自分だけ？",
+    "属性は九つあるのに、音は七つ。ふたつ足りない。…変だよね？",
   "story.ch7.listen.lastWord":
-    "七つそろっても、ひびきは、最後のひとことが抜けた文みたいなんだ。",
+    "七つそろっても、ひびきはまだ、最後のひとことが出てこない感じなんだ。",
   "story.ch7.listen.whatWord": "で、そのひとことって何？！",
   "story.ch7.listen.hopedYouKnew": "…きみなら知ってるかと思って。",
   "story.ch7.listen.ifItRuns":
@@ -90,10 +90,10 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.gettingWorse":
     "うちの噴水、ずっと拍をとばしてる。どんどんひどくなってるんだ。",
   "story.ch7.tram.everyGardener":
-    "途中で会った庭師みんなに聞いたけど、ひびきを直した人はいなかった。",
+    "会った庭師みんなに聞いたけど、昔ひびきを直した人は、いなかったよ。",
   "story.ch7.tram.oneAsleep": "ひとりは寝てた。起こしたら悪いだろ。",
   "story.ch7.tram.lastKeeper":
-    "それで、手伝いに来たんだ。これが最後のキーパー。あとは、まちがった音だけ。",
+    "だから、手伝いに来たんだ。双子が最後のキーパー。あとは、まちがった音だけ。",
   "story.ch7.tram.findIt":
     "まちがった音な。見つけて、止めて、オレは歩いて帰る。",
   "story.ch7.tram.nobodyKnows":
@@ -108,10 +108,10 @@ const lines: Lines<typeof storyC7> = {
     "気をつけな。あそこじゃ、鉄のものは全部くっつき合ってる。",
   "story.ch7.marks.knowTheFeeling": "その気持ち、わかる。",
   "story.ch7.marks.twinsTrick":
-    "あのエコー、しっぽはこっちと同じ。技は双子のだ。",
+    "あのエコー、このしっぽとそっくりだ。しかも、双子の技を使ってる。",
   "story.ch7.marks.tooLong": "双子の真下に、長くいすぎたんだ。",
   "story.ch7.marks.weMatch":
-    "みんなにプラスかマイナスの印をつけるんだ。…Voltkit？こっちと同じ印だね。",
+    "あいつ、みんなにプラスかマイナスの印をつけるんだ。…Voltkit？同じ印だね。",
   "story.ch7.marks.free": "自由だー！さあ、ふたりで行こう！印が消える前に！",
   "story.ch7.band.title": "サウンドチェック",
   "story.ch7.band.twice":
@@ -120,7 +120,7 @@ const lines: Lines<typeof storyC7> = {
     "前は双子が、上でリズムをとってくれてた。今はどなるだけ。",
   "story.ch7.band.soundCheck": "サウンドチェック！バンド全員、いくよ！",
   "story.ch7.band.eightChairs": "メンバーは七人。いすは八つ。",
-  "story.ch7.band.alwaysEight": "昔から八つなんだ。聞かないで。",
+  "story.ch7.band.alwaysEight": "昔から八つなんだ。わけは聞かないで。",
   "story.ch7.band.weDustIt":
     "誰もすわらない席だよ。それでも毎晩、ほこりは払ってる。",
   "story.ch7.band.allEchoes": "うわ。最前列、エコーだらけだ。",
@@ -146,7 +146,8 @@ const lines: Lines<typeof storyC7> = {
     "あのレバーで、リングへの階段に明かりがつく。守ってるのはエコー隊長ふたり。",
   "story.ch7.yard.sameTime":
     "きみとふたりで行こう。同時に倒せたら、もっといい。",
-  "story.ch7.yard.rightHere": "ここにいるよ。どうせ動けないし。",
+  "story.ch7.yard.rightHere":
+    "ここで待ってるよ。どうせ、しっぽから離れられないし。",
   "story.ch7.beat.title": "ひとつの拍",
   "story.ch7.beat.movedTogether": "通れたのは、いっしょに動いたからだね。",
   "story.ch7.beat.twinsNeed": "双子に足りないのは、それなんだ。",
@@ -157,7 +158,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.beat.moreFall":
     "双子がどなるたびに、リングからエコーが落ちてくる。",
   "story.ch7.beat.betweenShouts": "なら、どなる合間に上ろう。ほら、早く早く！",
-  "story.ch7.ring.title": "知ってる",
+  "story.ch7.ring.title": "わかってる",
   "story.ch7.ring.soManyStairs": "ふう！階段、多すぎ！",
   "story.ch7.ring.wereCarried": "運ばれてただけでしょ。",
   "story.ch7.ring.visitors":
@@ -167,7 +168,8 @@ const lines: Lines<typeof storyC7> = {
     "ふたりとも、くたくただね。ちょっとだけ、手を離したら？",
   "story.ch7.ring.loseOurNote": "音がなくなっちゃうよ？！離すならCrackleが先！",
   "story.ch7.ring.youFirst": "…そっちが先。",
-  "story.ch7.ring.itSnaps": "どっちかが離したら、リボンが切れちゃうよ。",
+  "story.ch7.ring.itSnaps":
+    "…あ、だめだ。どっちかが離したら、リボンが切れちゃう。",
   "story.ch7.ring.weKnow": "わかってるよ！",
   "story.ch7.ring.weTussle":
     "話してもだめだね。手合わせしよう。相手の音は、そうやって聞くんだ。",
@@ -184,7 +186,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.didSo": "ある！",
   "story.ch7.answer.tailLetGo": "嵐がやんだ。しっぽも離れたよ。",
   "story.ch7.answer.goNow": "…もう行っていいよ。",
-  "story.ch7.answer.goodHere": "…ここでいい。",
+  "story.ch7.answer.goodHere": "…ここがいい。",
   "story.ch7.answer.catch": "Crackle！キャッチ！",
   "story.ch7.answer.missedThis": "…とった。…これ、ずっとやりたかった。",
   "story.ch7.answer.bothHalves":
@@ -195,7 +197,7 @@ const lines: Lines<typeof storyC7> = {
     "おそろいじゃなくていいの。離れなければ、それでいいのよ。",
   "story.ch7.lastNote.title": "最後の音",
   "story.ch7.lastNote.nothingAfter":
-    "もうひとつ、話がある。ふたりの音は、最後の音。あとには何も続かないはず。",
+    "そうだ、もうひとつ。ふたりの音は、最後の音。あとには何も続かないはず。",
   "story.ch7.lastNote.somethingAnswered":
     "なのに、どっちかが鳴ると、何かが返事をした。ずれた音で。",
   "story.ch7.lastNote.thoughtFizz": "…Fizzだと思ってた。",
@@ -225,7 +227,7 @@ const lines: Lines<typeof storyC7> = {
     "ずっと下のほう。みんなが来た道を、戻った先だよ。",
   "story.ch7.lastNote.snuffIt": "じゃあ、消しに行こう。",
   "story.ch7.lastNote.weAllGo":
-    "急いで！…いや。今度は、先に行くのはなし。みんなで行こう。",
+    "急ごう！…いや。今度は、先に行くのはなし。みんなで行こう。",
   "story.ch7.lastNote.wait":
     "C-Cindrake、待って！Lumiwickに頼まれたことがあるの。あのね…",
   "story.ch7.lastNote.onTheWay": "歩きながら聞くよ！",
@@ -238,7 +240,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.next": "最終章 · 八番目の音 · 近日公開",
   "story.line.c7Together": "双子に同時に当てよう。ぴったり同じ瞬間に。",
   "story.line.c7YoursIsFizz":
-    "Coilemur：Fizzは任せた。Crackleはこっち。いちばん光った時にね。",
+    "Coilemur：Fizzはまかせた。Crackleはこっち。いちばん光った時にね。",
   "story.line.c7Count": "Voltkit：3、2、1、ビリッ！",
   "story.line.c7TooSoon":
     "Voltkit：早すぎ！このVoltkitが言うんだから、相当だよ！",

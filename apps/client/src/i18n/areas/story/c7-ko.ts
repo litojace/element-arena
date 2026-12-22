@@ -59,8 +59,9 @@ const lines: Lines<typeof storyC7> = {
     "에코들이 뽁 터졌어요. 그러자 온 마을이 깜깜해졌어요.",
   "story.ch7.listen.itsYou": "너야! 음이 어긋난 건 너라고!",
   "story.ch7.listen.sigh": "…하아. 난 아니야. 너잖아, Fizz.",
-  "story.ch7.listen.holdingOn": "너무 꽉 붙잡아서 서로가 안 보이나 봐요.",
-  "story.ch7.listen.whoDoesThat": "…네. 이상하네요. 누가 그렇게까지 해요.",
+  "story.ch7.listen.holdingOn": "둘이 너무 꽉 붙잡아서, 서로가 안 보이나 봐요.",
+  "story.ch7.listen.whoDoesThat":
+    "…네. 이상하네요. 누가 그렇게까지 꽉 붙잡아요?",
   "story.ch7.listen.noIdea": "…글쎄요.",
   "story.ch7.listen.whyThere": "Auralynx?! 왜 변압기 위에 앉아 있어요?",
   "story.ch7.listen.bestSeat":
@@ -68,7 +69,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.twoClaps":
     "천둥을 들어 봐요. 두 번 울려요. 동시에 울린 적이 없어요.",
   "story.ch7.listen.lastOfSeven":
-    "일곱 음 중 마지막 음이에요. 둘이 함께 울려야만 소리가 나요.",
+    "저게 일곱 음 중 마지막이에요. 둘이 함께 울려야만 소리가 나요.",
   "story.ch7.listen.twoShort":
     "음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요?",
   "story.ch7.listen.lastWord":
@@ -91,11 +92,11 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.gettingWorse":
     "집 앞 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어.",
   "story.ch7.tram.everyGardener":
-    "오는 길에 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없대요.",
+    "오는 길에 만난 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없었어요.",
   "story.ch7.tram.oneAsleep": "한 명은 자고 있더라. 깨우면 실례잖아.",
   "story.ch7.tram.lastKeeper":
-    "그래서 도우러 왔어요. 쌍둥이가 마지막 키퍼고, 이제 틀린 음만 남아요.",
-  "story.ch7.tram.findIt": "틀린 음. 찾아서, 멈추게 하고, 난 집까지 걸어갈래.",
+    "그래서 도우러 왔어요. 쌍둥이가 마지막 키퍼예요. 그다음엔 틀린 음뿐이에요.",
+  "story.ch7.tram.findIt": "틀린 음만 찾아서 멈추면, 난 집에 갈 거야. 걸어서.",
   "story.ch7.tram.nobodyKnows":
     "근데 그게 어디 숨었는지는 아무도 모르잖아요. …그렇죠?",
   "story.ch7.tram.twinsFirst": "…쌍둥이부터 도와요.",
@@ -107,7 +108,7 @@ const lines: Lines<typeof storyC7> = {
     "조심해요. 저 안에선 쇠붙이란 쇠붙이는 다 서로 붙어 있어요.",
   "story.ch7.marks.knowTheFeeling": "그 기분 알아요.",
   "story.ch7.marks.twinsTrick":
-    "저 에코, 제 꼬리가 달렸어요. 쌍둥이 기술도 쓰고요.",
+    "저 에코, 꼬리가 저랑 똑같아요. 쌍둥이 기술도 쓰고요.",
   "story.ch7.marks.tooLong": "쌍둥이 밑에 너무 오래 서 있었나 봐요.",
   "story.ch7.marks.weMatch":
     "저 에코가 플러스나 마이너스 표식을 붙여요. …Voltkit? 우린 같네요.",
@@ -124,7 +125,7 @@ const lines: Lines<typeof storyC7> = {
     "거긴 아무도 안 앉아요. 그래도 매일 밤 먼지를 털어요.",
   "story.ch7.band.allEchoes": "어. 맨 앞줄이 전부 에코예요.",
   "story.ch7.band.lookHuge":
-    "큰 화면에 나오고 있어요! 더 크게 움직여요! 관객을 사로잡아요!",
+    "그쪽이 큰 화면에 나와요! 더 크게 움직여요! 관객을 사로잡아요!",
   "story.ch7.bandAfter.title": "깨끗한 화음 하나",
   "story.ch7.bandAfter.oneChord":
     "방금 소리가 딱 한 번 났어요! 한 번요! 들었어요?!",
@@ -164,7 +165,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.ring.loseOurNote":
     "그러다 우리 음을 잃으면?! Crackle 먼저 놓으라고 해!",
   "story.ch7.ring.youFirst": "…네가 먼저 놔.",
-  "story.ch7.ring.itSnaps": "둘 중 하나라도 놓으면, 리본이 끊어져요.",
+  "story.ch7.ring.itSnaps":
+    "아, 안 되겠네요. 둘 중 하나라도 놓으면, 리본이 끊어져요.",
   "story.ch7.ring.weKnow": "우리도 안다고!",
   "story.ch7.ring.weTussle":
     "말로는 안 돼요. 대련해요. 서로의 음은 그렇게 듣는 거니까요.",
@@ -191,7 +193,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.haveToHold": "똑같지 않아도 돼. 서로 놓지만 않으면 된단다.",
   "story.ch7.lastNote.title": "마지막 음",
   "story.ch7.lastNote.nothingAfter":
-    "할 말이 더 있어. 우린 마지막 음이야. 뒤엔 아무 음도 없어야 해.",
+    "할 말이 더 있어. 우린 마지막 음이야. 원래 뒤엔 아무 음도 없어야 해.",
   "story.ch7.lastNote.somethingAnswered":
     "근데 우리 중 하나가 울릴 때마다 뭔가가 대답했어. 어긋난 소리로.",
   "story.ch7.lastNote.thoughtFizz": "…난 Fizz인 줄 알았어.",

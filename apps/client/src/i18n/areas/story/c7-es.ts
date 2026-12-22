@@ -12,7 +12,7 @@ const lines: Lines<typeof storyC7> = {
     "En algún lugar se esconde una nota equivocada. Todos la andan cazando.",
   "story.ch7.previously.onlyYou":
     "La vez pasada: Lumiwick te dijo solo a ti dónde se esconde la nota equivocada.",
-  "story.ch7.previously.skyFight": "Y al norte, el cielo empezó a discutir.",
+  "story.ch7.previously.skyFight": "Y al norte, el cielo se puso a discutir.",
   "story.ch7.opening.place":
     "Taller de Bobinas. Medio pueblo tiene carga positiva; el otro medio, negativa.",
   "story.ch7.opening.changeSides":
@@ -49,7 +49,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.roof.notMe":
     "No soy yo. La tormenta me cargó la cola. No puedo soltar.",
   "story.ch7.roof.whenTheyDo":
-    "O sea: dejan de discutir, se acaba la tormenta y tu cola me suelta.",
+    "O sea: si los Gemelos hacen las paces, se va la tormenta y tu cola me suelta.",
   "story.ch7.roof.together": "Está bien. Vamos en grupo, los tres. ¡Rápido!",
   "story.ch7.roof.myFur": "Se me erizó el pelo. Eso nunca es buena señal.",
   "story.ch7.roof.wakesEchoes":
@@ -74,9 +74,9 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.lastOfSeven":
     "Los Gemelos son la última de las siete notas. Solo suena si van a la vez.",
   "story.ch7.listen.twoShort":
-    "Siete notas. Nueve elementos. Faltan dos. …¿Nadie más lo nota?",
+    "Siete notas para nueve elementos. Faltan dos. …¿Nadie más lo nota?",
   "story.ch7.listen.lastWord":
-    "Y aun con todas, el Son es una frase a la que le falta la última palabra.",
+    "Y aun con las siete, el Son es una frase a la que le falta la última palabra.",
   "story.ch7.listen.whatWord": "¡¿Y cuál es esa palabra?!",
   "story.ch7.listen.hopedYouKnew": "…Esperaba que tú supieras.",
   "story.ch7.listen.ifItRuns":
@@ -95,15 +95,15 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.gettingWorse":
     "La fuente de casa sigue perdiendo el compás. Y cada vez peor.",
   "story.ch7.tram.everyGardener":
-    "Y les preguntamos a los jardineros del camino. Ninguno arregló el Son.",
+    "En el camino preguntamos a cada jardinero. Ninguno había arreglado el Son.",
   "story.ch7.tram.oneAsleep":
     "Uno estaba durmiendo. Despertarlo era de mala educación.",
   "story.ch7.tram.lastKeeper":
-    "Y vinimos a ayudar. Son los últimos Guardianes. Luego, la nota equivocada.",
+    "Así que vinimos a ayudar. Faltan los Gemelos y luego, la nota equivocada.",
   "story.ch7.tram.findIt":
     "La nota equivocada. La encontramos, la detenemos y yo vuelvo a casa a pie.",
   "story.ch7.tram.nobodyKnows": "Pero nadie sabe dónde se esconde. …¿Verdad?",
-  "story.ch7.tram.twinsFirst": "…Primero ayudemos a los Gemelos.",
+  "story.ch7.tram.twinsFirst": "…Primero, los Gemelos.",
   "story.ch7.tram.lookATram": "¡Mira, un tranvía!",
   "story.ch7.tram.beingWeird": "Algo escondes. …Bueno. Primero los Gemelos.",
   "story.ch7.marks.title": "Más y menos",
@@ -143,7 +143,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.shush": "…Shh.",
   "story.ch7.yard.guarding": "Estoy bien. Estoy cuidando este farol.",
   "story.ch7.yard.theirGame":
-    "El patio atrae todo por el juego que jugaban aquí Fizz y Crackle.",
+    "De tanto jugar aquí, Fizz y Crackle dejaron el patio hecho un imán.",
   "story.ch7.yard.playedCatch":
     "Cada tarde jugaban aquí a lanzarse la pelota. La pelota era un rayo.",
   "story.ch7.yard.justInCase":
@@ -170,12 +170,12 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.ring.tellFizz":
     "…Uuuf. Díganle a Fizz que quien desafina es Fizz.",
   "story.ch7.ring.soTired":
-    "Ya no pueden más del cansancio. ¿Por qué no sueltan un segundo?",
+    "Ya no pueden más del cansancio. ¿Por qué no sueltan la cinta un segundo?",
   "story.ch7.ring.loseOurNote":
     "¡¿Y perder nuestra nota?! ¡Que suelte primero Crackle!",
   "story.ch7.ring.youFirst": "…Suelta tú primero.",
   "story.ch7.ring.itSnaps":
-    "Si cualquiera de los dos suelta, la cinta se rompe.",
+    "Ah, no… Si cualquiera de los dos suelta, la cinta se rompe.",
   "story.ch7.ring.weKnow": "YA SABEMOS.",
   "story.ch7.ring.weTussle":
     "Hablar no basta. Hagamos un amistoso. Así se escucha la nota de alguien.",
@@ -185,8 +185,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.title": "La nota que sigue",
   "story.ch7.answer.heardYou": "…¿Crackle? ¡Te oí! ¡No desafinabas!",
   "story.ch7.answer.neitherWereYou": "…Tú tampoco.",
-  "story.ch7.answer.notApart": "No tirábamos para separarnos.",
-  "story.ch7.answer.nextNote": "Los dos tirábamos hacia la nota que sigue.",
+  "story.ch7.answer.notApart": "No queríamos separarnos.",
+  "story.ch7.answer.nextNote": "Los dos íbamos hacia la nota que sigue.",
   "story.ch7.answer.rangFirst": "¡Pero yo soné primero!",
   "story.ch7.answer.didNot": "…Claro que no.",
   "story.ch7.answer.didSo": "¡CLARO que sí!",
@@ -203,7 +203,7 @@ const lines: Lines<typeof storyC7> = {
     "No tienen que ser iguales. Basta con que no se suelten.",
   "story.ch7.lastNote.title": "La última nota",
   "story.ch7.lastNote.nothingAfter":
-    "Otra cosa. Somos la última nota. Después no debería sonar nada.",
+    "Otra cosa. Se supone que somos la última nota. Después no debería sonar nada.",
   "story.ch7.lastNote.somethingAnswered":
     "Pero cada vez que sonaba uno de los dos, algo contestaba. Y desafinaba.",
   "story.ch7.lastNote.thoughtFizz": "…Creí que era Fizz.",
@@ -213,7 +213,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.wasntIt":
     "Todos esperaban la nota que sigue. La que sonó no era esa.",
   "story.ch7.lastNote.whatWasThat": "¡¿QUÉ fue ESO?!",
-  "story.ch7.lastNote.thatsIt": "…Es esa. La nota equivocada.",
+  "story.ch7.lastNote.thatsIt": "…Eso fue la nota equivocada.",
   "story.ch7.lastNote.shareASky":
     "Compartimos cielo con Lumiwick. Y Lumiwick habla mucho.",
   "story.ch7.lastNote.toldOne":
@@ -246,7 +246,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.next": "Final · La Octava Nota · Muy pronto",
   "story.line.c7Together": "Golpéalos a la vez. En el mismo instante.",
   "story.line.c7YoursIsFizz":
-    "Coilemur: Crackle es para mí. Fizz, para ti. Pega cuando brille.",
+    "Coilemur: Crackle es para mí. Fizz, para ti. Pega cuando brillen.",
   "story.line.c7Count": "Voltkit: ¡Tres, dos, uno, zap!",
   "story.line.c7TooSoon": "Voltkit: ¡Demasiado pronto! Y mira que lo digo YO.",
   "story.line.c7Missed": "Coilemur: …La próxima. Conmigo.",

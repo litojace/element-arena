@@ -43,7 +43,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.roof.myFur": "我的毛全竖起来了。准没好事。",
   "story.ch7.roof.wakesEchoes":
     "电涌来了！它会唤醒回响，就是切磋后留下的那些分身。",
-  "story.ch7.roof.everyOne": "全醒了，还个个满电。各打各的！",
+  "story.ch7.roof.everyOne": "全醒了，还个个满电。谁跟谁都不是一伙的！",
   "story.ch7.listen.title": "听",
   "story.ch7.listen.wentDark": "回响“啵”的一声全没了。接着，整个镇子一片漆黑。",
   "story.ch7.listen.itsYou": "是你！跑调的是你！",
@@ -56,7 +56,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.twoClaps": "听雷声。一共两声，从没一起响过。",
   "story.ch7.listen.lastOfSeven":
     "那是七个音里的最后一个。要它们俩一起响，这个音才响得起来。",
-  "story.ch7.listen.twoShort": "七个音。九种元素。少了两个。……就我觉得怪吗？",
+  "story.ch7.listen.twoShort":
+    "元素有九种，音却只有七个。少了两个。……就我觉得怪吗？",
   "story.ch7.listen.lastWord":
     "就算七个音都响，共鸣还是像一句话少了最后一个词。",
   "story.ch7.listen.whatWord": "那到底是哪个词？！",
@@ -72,11 +73,10 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.fastest": "我这辈子没坐过这么快的车。",
   "story.ch7.tram.aSnail": "就坐了一站。连蜗牛都超过我们了。",
   "story.ch7.tram.gettingWorse": "家那边的喷泉老是漏拍。越来越严重了。",
-  "story.ch7.tram.everyGardener":
-    "一路上的园丁我们都问过了。没人修过什么共鸣。",
+  "story.ch7.tram.everyGardener": "一路上遇到园丁我们就问。谁都没修过共鸣。",
   "story.ch7.tram.oneAsleep": "有一位在睡觉。我们不好意思吵醒人家。",
   "story.ch7.tram.lastKeeper":
-    "所以我们来帮忙。这是最后的守音兽，之后就只剩那个错音了。",
+    "所以我们来帮忙。双子是最后的守音兽，之后就只剩那个错音了。",
   "story.ch7.tram.findIt": "那个错音。找到它，让它停下，然后我走路回家。",
   "story.ch7.tram.nobodyKnows": "可是，没人知道它躲在哪儿。……对吧？",
   "story.ch7.tram.twinsFirst": "……先去帮双子吧。",
@@ -122,7 +122,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.beat.movedTogether": "我们能闯过来，全靠动作一致。",
   "story.ch7.beat.twinsNeed": "双子缺的就是这个。",
   "story.ch7.beat.notAWinner": "不用分输赢。只要一个节拍。",
-  "story.ch7.beat.sameBeat": "那我们就跟它们俩一起切磋，踩准同一拍？",
+  "story.ch7.beat.sameBeat": "那我们跟它们俩切磋，还得在同一拍打中它们俩？",
   "story.ch7.beat.iHope": "这样它们总算能一起响了。希望吧。",
   "story.ch7.beat.moreFall": "它们每吼一声，导电环上就掉下更多回响。",
   "story.ch7.beat.betweenShouts": "那就趁它们歇口气的时候爬。快快快！",
@@ -134,7 +134,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.ring.soTired": "你们俩都累坏了。为什么不松开歇一会儿？",
   "story.ch7.ring.loseOurNote": "那我们的音不就没了？！要松也是Crackle先松！",
   "story.ch7.ring.youFirst": "……你先松。",
-  "story.ch7.ring.itSnaps": "你们谁一松手，这条带子就断了。",
+  "story.ch7.ring.itSnaps": "啊，不行。你们谁一松手，这条带子就断了。",
   "story.ch7.ring.weKnow": "知道啦。",
   "story.ch7.ring.weTussle": "光说没用。来切磋。这样才听得到彼此的音。",
   "story.ch7.ring.takeFizz": "你对付Fizz。Crackle交给我。",
@@ -158,7 +158,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.haveToHold": "不用一模一样。能牵住彼此就行。",
   "story.ch7.lastNote.title": "最后一个音",
   "story.ch7.lastNote.nothingAfter":
-    "还有件事。我们是最后一个音，后面不该再有音了。",
+    "还有件事。我们是最后一个音。按理说，后面不该再有音了。",
   "story.ch7.lastNote.somethingAnswered":
     "可我们谁一响，就有什么东西应一声。还跑调。",
   "story.ch7.lastNote.thoughtFizz": "……我以为是Fizz。",
@@ -181,7 +181,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.byDawn":
     "那一声，大家都听见了。天亮时，追错音的人全到了导电环。",
   "story.ch7.lastNote.whereIsIt": "那它在哪儿？",
-  "story.ch7.lastNote.downThere": "在下面。沿着我们来时的路往回走。",
+  "story.ch7.lastNote.downThere": "在下面很远的地方。沿着我们来时的路往回走。",
   "story.ch7.lastNote.snuffIt": "那就去把它弄灭。",
   "story.ch7.lastNote.weAllGo": "快！……不。这次谁也别跑在前头。大家一起走。",
   "story.ch7.lastNote.wait": "C-Cindrake，等等！Lumiwick托了我一件事。它说……",

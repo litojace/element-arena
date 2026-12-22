@@ -187,7 +187,7 @@ export const storyC7 = {
     "You're both so tired. Why not let go for a second?",
   "story.ch7.ring.loseOurNote": "And lose our note?! Crackle can let go first!",
   "story.ch7.ring.youFirst": "…You let go first.",
-  "story.ch7.ring.itSnaps": "If either of you lets go, it snaps.",
+  "story.ch7.ring.itSnaps": "Oh. …If either of you lets go, it snaps.",
   "story.ch7.ring.weKnow": "WE KNOW.",
   "story.ch7.ring.weTussle":
     "Talking won't do it. We tussle. That's how you hear someone's note.",
