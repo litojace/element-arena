@@ -5,6 +5,16 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "第6章",
   "story.ch6.title": "おりておいで",
+  "story.ch6.canyon.title": "11回のごめんね",
+  "story.ch6.wall.title": "小さなひとつの光",
+  "story.ch6.wishes.title": "一年ぶんの願い",
+  "story.ch6.square.title": "しっぽ便",
+  "story.ch6.grove.title": "46こ",
+  "story.ch6.ring.title": "9秒",
+  "story.ch6.steps.title": "あの笑い声",
+  "story.ch6.terrace.title": "何しに？スープ？",
+  "story.ch6.landing.title": "ひもを持ってて",
+  "story.ch6.festival.title": "願いの送迎つき",
   "story.ch6.previously":
     "前回：Prismellが灰色を見せた。そして自分に会って、ぱちん。",
   "story.ch6.opening.place":

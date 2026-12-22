@@ -13,6 +13,17 @@ export const storyC6 = {
   // Its name, over every page.
   "story.ch6.kicker": "Chapter 6",
   "story.ch6.title": "Come Down",
+  // Each later comic's own, in the Notebook and over its pages.
+  "story.ch6.canyon.title": "Eleven Sorries",
+  "story.ch6.wall.title": "One Small Light",
+  "story.ch6.wishes.title": "A Year of Wishes",
+  "story.ch6.square.title": "Tail-Carry",
+  "story.ch6.grove.title": "Forty-Six",
+  "story.ch6.ring.title": "Nine Seconds",
+  "story.ch6.steps.title": "That Laugh",
+  "story.ch6.terrace.title": "What For? Soup?",
+  "story.ch6.landing.title": "Hold the String",
+  "story.ch6.festival.title": "Their Own Ride Home",
   // Panel 0: previously.
   "story.ch6.previously":
     "Last time: Prismell showed its gray. Then you met yourself, and popped.",

@@ -5,6 +5,16 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "Capítulo 6",
   "story.ch6.title": "Baja, ven",
+  "story.ch6.canyon.title": "Once perdones",
+  "story.ch6.wall.title": "Una lucecita",
+  "story.ch6.wishes.title": "Un año de deseos",
+  "story.ch6.square.title": "Entrega a cola",
+  "story.ch6.grove.title": "Cuarenta y seis",
+  "story.ch6.ring.title": "Nueve segundos",
+  "story.ch6.steps.title": "Esa risa",
+  "story.ch6.terrace.title": "¿A qué? ¿Por sopa?",
+  "story.ch6.landing.title": "Sujeta la cuerda",
+  "story.ch6.festival.title": "Con transporte propio",
   "story.ch6.previously":
     "La vez pasada: Prismell mostró su gris. Luego te viste a ti, y ¡plop!",
   "story.ch6.opening.place":

@@ -186,6 +186,9 @@
 :root[data-ui="poster"] .story-comic .is-light-late .sc-light {
   background: rgba(255, 150, 70, 0.13);
 }
+:root[data-ui="poster"] .story-comic .is-light-dusk .sc-light {
+  background: rgba(96, 52, 128, 0.1);
+}
 :root[data-ui="poster"] .story-comic .is-light-dim .sc-light {
   background: rgba(46, 24, 44, 0.2);
 }
@@ -216,7 +219,14 @@
 /* The narrator's words on a dark place: cream with the ink edge. */
 :root[data-ui="poster"]
   .story-comic
-  :is(.is-light-dim, .is-light-night, .is-light-moon, .is-black, .is-memory)
+  :is(
+    .is-light-dusk,
+    .is-light-dim,
+    .is-light-night,
+    .is-light-moon,
+    .is-black,
+    .is-memory
+  )
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);

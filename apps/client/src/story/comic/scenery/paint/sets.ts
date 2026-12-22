@@ -22,6 +22,7 @@ import { HEARTHHOLLOW_KITCHEN_SET } from "./hearthhollow-kitchen";
 import { HEARTHHOLLOW_SKY_SET } from "./hearthhollow-sky";
 import { HEARTHHOLLOW_WOODPILE_SET } from "./hearthhollow-woodpile";
 import { HIGH_STEPS_SET } from "./high-steps";
+import { FESTIVAL_THINGS_SET } from "./festival-things";
 import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
 import { PEAKS_SET } from "./peaks";
@@ -59,5 +60,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   CANYON_SET,
   SKY_TERRACE_SET,
   WISH_WALL_SET,
+  FESTIVAL_THINGS_SET,
   TIDELOTL_SHAPE_SET,
 ];

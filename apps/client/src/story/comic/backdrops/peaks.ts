@@ -17,6 +17,6 @@ export const PEAKS_BACKDROPS = {
       near: [{ picture: "peaks-urn", anchor: "left" }],
     },
     ground: "painted",
-    light: "late",
+    light: "dusk",
   },
 } satisfies Record<string, Backdrop>;

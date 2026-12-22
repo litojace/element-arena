@@ -5,6 +5,16 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "第6章",
   "story.ch6.title": "下来吧",
+  "story.ch6.canyon.title": "十一次对不起",
+  "story.ch6.wall.title": "一盏小小的光",
+  "story.ch6.wishes.title": "一整年的愿望",
+  "story.ch6.square.title": "用尾巴送",
+  "story.ch6.grove.title": "四十六",
+  "story.ch6.ring.title": "九秒",
+  "story.ch6.steps.title": "那种笑声",
+  "story.ch6.terrace.title": "来干嘛？讨汤喝？",
+  "story.ch6.landing.title": "拉好绳子",
+  "story.ch6.festival.title": "专车接送",
   "story.ch6.previously":
     "上回：Prismell露出了灰色。然后你遇见了你自己，啵的一声。",
   "story.ch6.opening.place": "烛蜡峰。家家的炉子都是冷的。上面有谁在笑。",

@@ -4,6 +4,17 @@ import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
 import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 import { CHAPTER_3_OPENING } from "./chapters/chapter-3-opening";
+import { CHAPTER_6_OPENING } from "./chapters/chapter-6-opening";
+import { CHAPTER_6_CANYON } from "./chapters/chapter-6-canyon";
+import { CHAPTER_6_WALL } from "./chapters/chapter-6-wall";
+import { CHAPTER_6_WISHES } from "./chapters/chapter-6-wishes";
+import { CHAPTER_6_SQUARE } from "./chapters/chapter-6-square";
+import { CHAPTER_6_GROVE } from "./chapters/chapter-6-grove";
+import { CHAPTER_6_RING } from "./chapters/chapter-6-ring";
+import { CHAPTER_6_STEPS } from "./chapters/chapter-6-steps";
+import { CHAPTER_6_TERRACE } from "./chapters/chapter-6-terrace";
+import { CHAPTER_6_LANDING } from "./chapters/chapter-6-landing";
+import { CHAPTER_6_FESTIVAL } from "./chapters/chapter-6-festival";
 import { CHAPTER_1_PLAN_A } from "./chapters/chapter-1-plan-a";
 import { CHAPTER_1_SPROUT } from "./chapters/chapter-1-sprout";
 import { CHAPTER_1_ACORN } from "./chapters/chapter-1-acorn";
@@ -25,6 +36,17 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_1_ONE_NIGHT,
   CHAPTER_2_OPENING,
   CHAPTER_3_OPENING,
+  CHAPTER_6_OPENING,
+  CHAPTER_6_CANYON,
+  CHAPTER_6_WALL,
+  CHAPTER_6_WISHES,
+  CHAPTER_6_SQUARE,
+  CHAPTER_6_GROVE,
+  CHAPTER_6_RING,
+  CHAPTER_6_STEPS,
+  CHAPTER_6_TERRACE,
+  CHAPTER_6_LANDING,
+  CHAPTER_6_FESTIVAL,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

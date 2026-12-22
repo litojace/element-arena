@@ -1,9 +1,12 @@
 /**
  * The Wish Wall on Candlewax Peaks' east side (chapter 6, panels 7 and 7a;
- * painted by scenery/paint/wish-wall.ts): by night and at first light. Both
- * stand in one frame, so a panel can turn one into the other.
+ * painted by scenery/paint/wish-wall.ts): by night, at first light, and the
+ * one turning into the other.
  */
 import type { Backdrop } from "./backdrop";
+
+/** The first light comes up over the night. */
+const DAYBREAK = { at: 200, over: 1000 } as const;
 
 export const WISH_WALL_BACKDROPS = {
   "wish-wall-night": {
@@ -18,6 +21,19 @@ export const WISH_WALL_BACKDROPS = {
     layers: {
       far: [{ picture: "wish-wall-dawn-far" }],
       mid: [{ picture: "wish-wall-dawn" }],
+    },
+    ground: "painted",
+  },
+  "wish-wall-daybreak": {
+    layers: {
+      far: [
+        { picture: "wish-wall-night-far" },
+        { picture: "wish-wall-dawn-far", ...DAYBREAK },
+      ],
+      mid: [
+        { picture: "wish-wall-night" },
+        { picture: "wish-wall-dawn", ...DAYBREAK },
+      ],
     },
     ground: "painted",
   },

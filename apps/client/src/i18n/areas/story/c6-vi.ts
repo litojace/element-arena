@@ -5,6 +5,16 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "Chương 6",
   "story.ch6.title": "Xuống Đây Đi",
+  "story.ch6.canyon.title": "Mười Một Lần Xin Lỗi",
+  "story.ch6.wall.title": "Một Đốm Sáng Nhỏ",
+  "story.ch6.wishes.title": "Điều Ước Cả Năm",
+  "story.ch6.square.title": "Chở Bằng Đuôi",
+  "story.ch6.grove.title": "Bốn Mươi Sáu",
+  "story.ch6.ring.title": "Chín Giây",
+  "story.ch6.steps.title": "Kiểu Cười Đó",
+  "story.ch6.terrace.title": "Chi Vậy? Xin Súp Hả?",
+  "story.ch6.landing.title": "Giữ Dây Nha",
+  "story.ch6.festival.title": "Xe Đưa Rước Hẳn Hoi",
   "story.ch6.previously":
     "Lần trước: Prismell khoe màu xám. Rồi bạn gặp chính bạn, cái bụp.",
   "story.ch6.opening.place":

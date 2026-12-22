@@ -5,6 +5,16 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "6장",
   "story.ch6.title": "내려와요",
+  "story.ch6.canyon.title": "미안해요 열한 번",
+  "story.ch6.wall.title": "작은 불빛 하나",
+  "story.ch6.wishes.title": "일 년 치 소원",
+  "story.ch6.square.title": "꼬리 배달",
+  "story.ch6.grove.title": "마흔여섯",
+  "story.ch6.ring.title": "구 초",
+  "story.ch6.steps.title": "그 웃음",
+  "story.ch6.terrace.title": "왜요? 수프 얻으러?",
+  "story.ch6.landing.title": "끈 잡아 줘요",
+  "story.ch6.festival.title": "소원 전용 차편",
   "story.ch6.previously":
     "지난 이야기: Prismell이 회색을 보여 줬어요. 그리고 나를 만났는데, 뽁.",
   "story.ch6.opening.place":

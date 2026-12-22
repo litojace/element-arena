@@ -624,11 +624,43 @@ const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
   paint,
 });
 
+const LOGS = { w: 570, h: 200 } as const;
+const COUNTED = { w: 620, h: 190 } as const;
+/** Pyranda's chestnuts, laid in rows to be counted: forty-six of them. */
+function counted(c: Ctx, light: PeaksLight) {
+  let id = 0;
+  [11, 12, 11, 12].forEach((n, row) => {
+    const near = 0.8 + row * 0.12,
+      y = 44 + row * 38 + row * row * 2,
+      gap = 46 * near;
+    for (let i = 0; i < n; i++, id++)
+      chestnut(
+        c,
+        COUNTED.w / 2 + (i - (n - 1) / 2) * gap + (hash01(id, 661) - 0.5) * 9,
+        y + (hash01(id, 662) - 0.5) * 8,
+        17 * near,
+        1.3 + hash01(id, 663) * 0.9,
+        light,
+      );
+  });
+}
+
 export const HEARTHHOLLOW_WOODPILE_SET = {
   id: "hearthhollow-woodpile",
   pictures: {
     "hearthhollow-dusk": big((c) => skyAndField(c, DUSK), true),
     "hearthhollow-woodpile": big((c) => pile(c, DUSK)),
     "hearthhollow-grove": big((c) => grove(c, DUSK)),
+    "hearthhollow-chestnuts": { ...COUNTED, paint: (c) => counted(c, DUSK) },
+    // The pile's front row, a prop: whoever hides in the pile is behind it.
+    "hearthhollow-logs": {
+      ...LOGS,
+      paint: (c) =>
+        woodpile(
+          c,
+          { x: 270, y: 166, w: 500, rows: 2, r: 45, seed: 655 },
+          DUSK,
+        ),
+    },
   },
 } satisfies ScenerySet;
