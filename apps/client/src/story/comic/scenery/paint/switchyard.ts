@@ -29,6 +29,7 @@ import {
   puddle,
   slab,
   stormShade,
+  thickness,
   underfoot,
 } from "./coilworks-form";
 import { layer, leftPiece } from "./coilworks-frame";
@@ -277,6 +278,38 @@ function switchyard(c: Ctx) {
   }
 }
 
+/** The sheen down a horseshoe's round bar: bright by one edge, dark by the other. */
+function barLight(
+  c: Ctx,
+  {
+    x,
+    foot,
+    h,
+    w,
+    t,
+  }: { x: number; foot: number; h: number; w: number; t: number },
+) {
+  const sheen = (g: CanvasGradient) => {
+    g.addColorStop(0, css(COIL.night, 0.35));
+    g.addColorStop(0.26, css(COIL.cream, 0.42));
+    g.addColorStop(0.44, css(COIL.cream, 0));
+    g.addColorStop(1, css(COIL.night, 0.5));
+    return g;
+  };
+  const bend = foot - w * 0.5;
+  for (const [from, to] of [
+    [x - w / 2, x - w / 2 + t],
+    [x + w / 2, x + w / 2 - t],
+  ]) {
+    c.fillStyle = sheen(c.createLinearGradient(from, 0, to, 0));
+    c.fillRect(Math.min(from, to), foot - h, t, bend - (foot - h));
+  }
+  c.fillStyle = sheen(
+    c.createRadialGradient(x, bend, w / 2, x, bend, w / 2 - t),
+  );
+  c.fillRect(x - w / 2, bend, w, w / 2);
+}
+
 /** A horseshoe magnet on its cradle, `h` high: a gatepost. */
 function horseshoe(c: Ctx, x: number, foot: number, h: number, col: RGB) {
   const w = h * 0.56,
@@ -293,6 +326,20 @@ function horseshoe(c: Ctx, x: number, foot: number, h: number, col: RGB) {
     p.arc(x, foot - w * 0.5, w / 2, 0, Math.PI);
     p.closePath();
   };
+  thickness(c, path, mix(col, COIL.night, 0.55), [t * 0.42, -t * 0.26], 3);
+  // The ends of its two poles, bare steel, lit from the sky.
+  for (const px of [x - w / 2, x + w / 2 - t])
+    plate(
+      c,
+      [
+        [px, foot - h],
+        [px + t * 0.42, foot - h - t * 0.26],
+        [px + t * 1.42, foot - h - t * 0.26],
+        [px + t, foot - h],
+      ],
+      COIL.steelLit,
+      { line: 3, foot: 0, round: 0.4 },
+    );
   form(c, path, { x: x - w / 2, y: foot - h, w, h }, col, {
     line: 3,
     grain: 0.7,
@@ -302,6 +349,7 @@ function horseshoe(c: Ctx, x: number, foot: number, h: number, col: RGB) {
       p.fillRect(x - w / 2, foot - h, w, h * 0.17);
       p.fillStyle = css(COIL.night, 0.5);
       p.fillRect(x - w / 2, foot - h * 0.83, w, 4);
+      barLight(p, { x, foot, h, w, t });
     },
   });
   // The concrete cradle its bend stands in, bolted down.
@@ -431,6 +479,52 @@ function bucket(c: Ctx, x: number, y: number, s: number, turn: number) {
   c.restore();
 }
 
+/** A claw hammer held to the magnet by its head at (x, y), its wood hanging. */
+function hammer(c: Ctx, x: number, y: number, turn: number) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(turn);
+  slab(c, -7, 0, 14, 112, COIL.woodLit, {
+    line: 2.2,
+    r: 6,
+    brushed: "upright",
+  });
+  slab(c, -8.5, 66, 17, 48, COIL.tram, { line: 2, r: 7 });
+  // Its head: the claw curling down to the left, the face to the right.
+  form(
+    c,
+    (p) => {
+      p.beginPath();
+      p.moveTo(-10, -13);
+      p.quadraticCurveTo(-34, -14, -44, 12);
+      p.quadraticCurveTo(-28, 0, -10, 10);
+      p.lineTo(16, 10);
+      p.lineTo(18, 6);
+      p.lineTo(28, 6);
+      p.lineTo(28, 13);
+      p.lineTo(40, 13);
+      p.lineTo(40, -16);
+      p.lineTo(28, -16);
+      p.lineTo(28, -9);
+      p.lineTo(18, -9);
+      p.lineTo(16, -13);
+      p.closePath();
+    },
+    { x: -44, y: -16, w: 84, h: 29 },
+    COIL.steelLit,
+    {
+      line: 2.4,
+      foot: 0.6,
+      pattern: (p) => {
+        p.fillStyle = css(COIL.cream, 0.6);
+        p.fillRect(-26, -10, 42, 4);
+        p.fillRect(29.5, -13, 9, 4);
+      },
+    },
+  );
+  c.restore();
+}
+
 const RUST = hex("#7c4a35");
 function magnetYard(c: Ctx) {
   cinders(c);
@@ -485,22 +579,9 @@ function magnetYard(c: Ctx) {
   bucket(c, 1175, HY - 40, 84, -1.52);
   bucket(c, 2425, HY - 6, 84, 1.52);
   bucket(c, 1336, foot - 6, 74, 0.5);
-  for (const [x, y, a] of [
-    [1386, HY + 10, 0.9],
-    [2236, HY - 10, -0.7],
-    [2392, HY - 128, 0.5],
-  ] as const) {
-    c.save();
-    c.translate(x, y);
-    c.rotate(a);
-    slab(c, -8, -52, 16, 104, COIL.steelLit, {
-      line: 2,
-      r: 7,
-      brushed: "upright",
-    });
-    slab(c, -19, -66, 38, 26, COIL.steelLit, { line: 2, r: 9 });
-    c.restore();
-  }
+  hammer(c, 1373, HY - 96, 0.32);
+  hammer(c, 2228, HY - 62, -0.28);
+  hammer(c, 2394, HY - 158, 0.42);
   stormShade(c, (s) => underfoot(s, 2620, foot + 26, 90));
   streetLamp(c, 2620, foot + 24, 430, "east", true, -1);
   puddle(c, 1010, 800, 160, COIL.west);
@@ -509,8 +590,43 @@ function magnetYard(c: Ctx) {
 
 /** A bucket stuck to a magnet's foot, close to the eye, bottom left. */
 function nearBucket(c: Ctx) {
-  slab(c, -30, 250, 250, 260, COIL.tram, { line: 4, grain: 0.7, foot: 0.4 });
-  slab(c, 190, 250, 66, 260, COIL.steelLit, { line: 4, brushed: "upright" });
+  // The top of the bar, then its face: the paint, and the bare pole.
+  const [top, up, back] = [250, 34, 30];
+  for (const [from, to, col] of [
+    [-60, 190, mix(COIL.tram, COIL.cream, 0.32)],
+    [190, 256, mix(COIL.steelLit, COIL.cream, 0.35)],
+  ] as const)
+    plate(
+      c,
+      [
+        [from, top],
+        [from - back, top - up],
+        [to - back, top - up],
+        [to, top],
+      ],
+      col,
+      { line: 4, grain: 0.4, foot: 0, round: 0.4 },
+    );
+  const sheen = (p: Ctx) => {
+    const g = p.createLinearGradient(0, top, 0, 510);
+    g.addColorStop(0, css(COIL.cream, 0.1));
+    g.addColorStop(0.14, css(COIL.cream, 0.34));
+    g.addColorStop(0.32, css(COIL.cream, 0));
+    p.fillStyle = g;
+    p.fillRect(-60, top, 330, 260);
+  };
+  slab(c, -60, top, 250, 260, COIL.tram, {
+    line: 4,
+    grain: 0.7,
+    foot: 0.55,
+    pattern: sheen,
+  });
+  slab(c, 190, top, 66, 260, COIL.steelLit, {
+    line: 4,
+    brushed: "upright",
+    foot: 0.55,
+    pattern: sheen,
+  });
   bucket(c, 257, 370, 230, 1.57);
 }
 

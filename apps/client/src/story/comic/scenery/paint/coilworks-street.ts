@@ -316,6 +316,8 @@ function laundry(c: Ctx) {
   insulators(c, x - w * 0.46 + 10, top - 70, 19, 2, -1, COIL.steelLit);
 }
 
+type Pt = readonly [number, number];
+
 /** A sock, its cuff at (x, y), hanging plumb; `s` its length. */
 export function sock(c: Ctx, x: number, y: number, s: number, col: RGB) {
   const path = (p: Ctx) => {
@@ -371,8 +373,43 @@ export function sock(c: Ctx, x: number, y: number, s: number, col: RGB) {
         Math.PI * 2,
       );
       p.fill();
+      knit(p, x, y, s);
     },
   });
+}
+
+/** A sock's knit: a ribbed cuff and its shade, the creases at the ankle. */
+function knit(c: Ctx, x: number, y: number, s: number) {
+  for (let i = -3; i <= 3; i++) {
+    c.beginPath();
+    c.moveTo(x + i * s * 0.05, y + s * 0.01);
+    c.lineTo(x + i * s * 0.05, y + s * 0.14);
+    ink(c, s * 0.022, 0.28);
+  }
+  c.fillStyle = css(COIL.night, 0.3);
+  c.fillRect(x - s * 0.3, y + s * 0.15, s * 0.7, s * 0.05);
+  for (const [dy, a] of [
+    [0.56, 0.4],
+    [0.66, 0.28],
+  ]) {
+    c.beginPath();
+    c.moveTo(x - s * 0.02, y + s * (dy + 0.08));
+    c.quadraticCurveTo(
+      x + s * 0.1,
+      y + s * (dy + 0.05),
+      x + s * 0.22,
+      y + s * (dy - 0.03),
+    );
+    ink(c, s * 0.028, a);
+  }
+  // Light down its shin.
+  const g = c.createLinearGradient(x - s * 0.17, 0, x + s * 0.17, 0);
+  g.addColorStop(0.1, css(COIL.cream, 0));
+  g.addColorStop(0.35, css(COIL.cream, 0.28));
+  g.addColorStop(0.65, css(COIL.night, 0));
+  g.addColorStop(1, css(COIL.night, 0.3));
+  c.fillStyle = g;
+  c.fillRect(x - s * 0.17, y + s * 0.2, s * 0.36, s * 0.42);
 }
 
 /** A wooden peg over the line. */
@@ -557,37 +594,110 @@ function rooftops(c: Ctx) {
   c.restore();
 }
 
+/** A washed cloth dropped on the heap: soft lobes, folds falling from its top. */
+function cloth(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  lean: number,
+  col: RGB,
+) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(lean);
+  form(
+    c,
+    (p) => {
+      p.beginPath();
+      p.moveTo(-s * 0.98, s * 0.55);
+      p.bezierCurveTo(
+        -s * 1.06,
+        s * 0.1,
+        -s * 0.82,
+        -s * 0.3,
+        -s * 0.5,
+        -s * 0.3,
+      );
+      p.bezierCurveTo(
+        -s * 0.34,
+        -s * 0.66,
+        s * 0.04,
+        -s * 0.72,
+        s * 0.2,
+        -s * 0.46,
+      );
+      p.bezierCurveTo(
+        s * 0.52,
+        -s * 0.6,
+        s * 0.78,
+        -s * 0.34,
+        s * 0.76,
+        -s * 0.12,
+      );
+      p.bezierCurveTo(
+        s * 1.02,
+        s * 0.04,
+        s * 1.02,
+        s * 0.36,
+        s * 0.94,
+        s * 0.55,
+      );
+      p.closePath();
+    },
+    { x: -s * 1.06, y: -s * 0.72, w: s * 2.1, h: s * 1.3 },
+    col,
+    { line: 2.6, grain: 0.25, foot: 0.55 },
+  );
+  // Each fold opens as it falls: a dark valley, its far lip in the light.
+  for (const [top, y, foot, wide] of [
+    [-0.42, -0.24, -0.78, 0.2],
+    [0.02, -0.42, -0.24, 0.24],
+    [0.36, -0.3, 0.3, 0.17],
+    [0.6, -0.12, 0.6, 0.14],
+  ]) {
+    const lip = (dx: number): Pt => [s * (foot + dx), s * 0.55];
+    const bend = (dx: number): Pt => [
+      s * ((top + foot) / 2 + dx - 0.05),
+      s * (y + 0.36),
+    ];
+    const fold = (from: number, to: number, col: RGB, a: number) => {
+      c.beginPath();
+      c.moveTo(s * top, s * y);
+      c.quadraticCurveTo(...bend(from), ...lip(from));
+      c.lineTo(...lip(to));
+      c.quadraticCurveTo(...bend(to), s * top, s * y);
+      const g = c.createLinearGradient(0, s * y, 0, s * 0.55);
+      g.addColorStop(0, css(col, 0));
+      g.addColorStop(0.35, css(col, a));
+      g.addColorStop(1, css(col, a));
+      c.fillStyle = g;
+      c.fill();
+    };
+    fold(0, wide, COIL.night, 0.38);
+    fold(wide, wide * 1.8, COIL.cream, 0.2);
+    c.beginPath();
+    c.moveTo(s * top, s * y);
+    c.quadraticCurveTo(...bend(0), ...lip(0));
+    ink(c, 2.4, 0.6);
+  }
+  c.restore();
+}
+
 /** A laundry basket, heaped, close to the eye. */
 function basket(c: Ctx) {
   const x = 210,
     y = 300,
     w = 330,
     h = 150;
-  for (const [k, col] of [
-    COIL.cream,
-    COIL.west,
-    COIL.east,
-    COIL.tram,
-    COIL.cream,
-  ].entries())
-    form(
-      c,
-      (p) => {
-        p.beginPath();
-        p.ellipse(
-          x + (k - 2) * 60,
-          y - h - 6 - (k % 2) * 26,
-          66,
-          46,
-          (k - 2) * 0.24,
-          0,
-          Math.PI * 2,
-        );
-      },
-      { x: x + (k - 2) * 60 - 70, y: y - h - 90, w: 140, h: 130 },
-      mix(col, COIL.night, 0.12),
-      { line: 2.6, grain: 0.4 },
-    );
+  for (const [dx, lift, size, col, lean] of [
+    [-118, 0, 74, COIL.cream, -0.3],
+    [104, -4, 76, COIL.cream, 0.26],
+    [-62, 34, 80, COIL.west, -0.12],
+    [48, 40, 84, COIL.tram, 0.16],
+    [-6, 8, 70, COIL.east, 0.05],
+  ] as const)
+    cloth(c, x + dx, y - h - 4 - lift, size, lean, mix(col, COIL.night, 0.1));
   sock(c, x + 118, y - h - 40, 96, COIL.west);
   plate(
     c,

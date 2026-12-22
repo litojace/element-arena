@@ -317,6 +317,59 @@ export function signalPost(
   });
 }
 
+/** The switch's box: a lit lid, a front and a shaded side, bolted together. */
+function switchBox(c: Ctx, x: number, y: number, s: number) {
+  const left = x - s * 0.24,
+    right = x + s * 0.24,
+    top = y - s * 0.5;
+  const back = s * 0.075,
+    up = s * 0.085;
+  plate(
+    c,
+    [
+      [right, top],
+      [right + back, top - up],
+      [right + back, y - up],
+      [right, y],
+    ],
+    COIL.steelDeep,
+    { line: 2.6, brushed: "along", round: 0.4, foot: 0.5 },
+  );
+  plate(
+    c,
+    [
+      [left, top],
+      [left + back, top - up],
+      [right + back, top - up],
+      [right, top],
+    ],
+    COIL.steelLit,
+    { line: 2.6, brushed: "along", round: 0.5, foot: 0 },
+  );
+  slab(c, left, top, s * 0.48, s * 0.5, COIL.steel, {
+    line: 2.6,
+    brushed: "along",
+  });
+  // The lid's light caught along the front's top edge.
+  c.fillStyle = css(COIL.steelLit, 0.7);
+  c.fillRect(left + s * 0.012, top + s * 0.012, s * 0.456, s * 0.012);
+  hazardBand(c, left, y - s * 0.12, s * 0.48, s * 0.09);
+  // The cover round the slot, and its four bolts.
+  slab(c, x - s * 0.205, y - s * 0.465, s * 0.41, s * 0.12, COIL.steelLit, {
+    r: s * 0.02,
+    line: 1.8,
+    brushed: "along",
+  });
+  for (const bx of [-0.19, 0.19])
+    for (const by of [-0.28, -0.17]) {
+      c.beginPath();
+      c.arc(x + s * bx, y + s * by, s * 0.014, 0, Math.PI * 2);
+      c.fillStyle = css(COIL.steelLit);
+      c.fill();
+      ink(c, 1.4);
+    }
+}
+
 /**
  * A district switch: a copper lever as tall as a person on a slotted box.
  * `thrown` leans it right, waiting leans it left.
@@ -337,12 +390,7 @@ export function switchLever(
   const tip: Pt = [px + Math.sin(a) * s * 0.72, py - Math.cos(a) * s * 0.72];
   const nx = Math.cos(a) * s * 0.035,
     ny = Math.sin(a) * s * 0.035;
-  slab(c, x - s * 0.24, y - s * 0.5, s * 0.48, s * 0.5, COIL.steel, {
-    r: s * 0.04,
-    line: 2.6,
-    brushed: "along",
-  });
-  hazardBand(c, x - s * 0.24, y - s * 0.12, s * 0.48, s * 0.09);
+  switchBox(c, x, y, s);
   // The slot it swings in.
   slab(c, slot.x, slot.y, slot.w, slot.h, COIL.night, {
     r: s * 0.035,

@@ -148,6 +148,32 @@ export function plate(
   form(c, (p) => trace(p, pts), box, col, look);
 }
 
+/**
+ * The thickness behind a flat face: `path` swept back by (dx, dy), in the
+ * face's color with less light on it. Paint it first, the face over it.
+ */
+export function thickness(
+  c: Ctx,
+  path: Path,
+  col: RGB,
+  [dx, dy]: readonly [number, number],
+  line = 2.6,
+) {
+  const steps = Math.ceil(Math.hypot(dx, dy));
+  const sweep = (each: () => void) => {
+    for (let i = 0; i <= steps; i++) {
+      c.save();
+      c.translate((dx * i) / steps, (dy * i) / steps);
+      path(c);
+      each();
+      c.restore();
+    }
+  };
+  sweep(() => ink(c, line * 2, 1));
+  c.fillStyle = css(col);
+  sweep(() => c.fill());
+}
+
 /** The storm's shade on the ground: deep blue, one layer under everything. */
 export const stormShade = (c: Ctx, draw: (s: Ctx) => void, blur = 9) =>
   shadowLayer(c, draw, 0.55, blur, "6,8,24");
