@@ -62,6 +62,8 @@ interface Use {
 
 /** A piece gone this close to its `until` ended by itself (s): two ticks. */
 const ON_TIME = 0.07;
+/** A storm's bolt stays this long after it strikes (simulation.ts, s). */
+const BOLT_LINGERS = 0.05;
 /** A shot burnt by a curtain ends this close to its line (px). */
 const CURTAIN_REACH = 34;
 
@@ -79,7 +81,12 @@ function zoneEnd(zone: Zone, owner: Fighter | undefined) {
     return 0;
   const every = a.tickInterval ?? 0.8;
   const calls = Math.ceil((zone.until - zone.nextTick) / every - 0.01) - 1;
-  return zone.nextTick + Math.max(0, calls) * every + (a.tickDelay ?? 0.55);
+  return (
+    zone.nextTick +
+    Math.max(0, calls) * every +
+    (a.tickDelay ?? 0.55) +
+    BOLT_LINGERS
+  );
 }
 /** A storm's own zone, which strikes nobody (its bolts are zones too). */
 const callsBolts = (zone: Zone) =>

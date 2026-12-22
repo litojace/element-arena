@@ -54,6 +54,55 @@ what it is.
 | Pangrove  | Leafy rustle, wood-block scales, digging       | two wood-block knocks           |
 | Mossloth  | A lazy "ptoo", sprouts, a slowing tick-tock    | slow third down                 |
 
+## Sounds in parts (a pilot, 22 Dec)
+
+Owner, 22 Dec: every skill's sound should fit it, "including how long the
+skill lasts and how many times it fires in one use". What each skill does,
+from the simulation: [skill-timing.md](skill-timing.md). Voltkit, Pyranda
+and Mossloth have the new sounds, for the owner to hear first; the other 15
+keep the synthesized casts above until then.
+
+A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
+
+- **wind-up**: the press of a skill that charges first;
+- **cast**: the press, or the end of the wind-up;
+- **shots**: one sound for each landing, bolt, pulse, hit, growth or burst;
+- **bed**: a loop held for as long as the field, glide or bubble lasts;
+- **end**: as it ends by itself, not when it is cut short.
+
+How it plays:
+
+| Job                                                                                                                 | File                             |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                    | `skill-audio/skill-tracker.ts`   |
+| Which clips a skill plays, and how loud                                                                             | `skill-audio/kits/<champion>.ts` |
+| Your press heard once, others quieter, at most four beds (yours first, then the nearest)                            | `skill-audio/skill-audio.ts`     |
+| Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                            | `skill-audio/bed-voices.ts`      |
+| Decodes the match's champions behind the loading screen, lets the last match's go                                   | `skill-audio/sheet-library.ts`   |
+| The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md)) | `sounds/skills/`                 |
+
+The server and the snapshots are unchanged: everything needed was already
+sent. A bed starts only from the server's state, so a refused cast leaves
+none running. A champion without a sheet, or whose sheet isn't decoded,
+plays its synthesized cast.
+
+**Changing one:** edit `scripts/sounds/skill_sheets/<champion>.py`, then
+`python3 scripts/sounds/bake-skills.py <downloads> [--listen <folder>]
+<champion>`. `<downloads>` holds one folder per OpenGameArt page
+(`skill_sheets/recordings.py`).
+
+**Checked by:** `tests/unit/skill-parts.test.ts` plays every recorded skill
+in the simulation and fails when its count or length no longer matches its
+sound; `tests/unit/skill-audio.test.ts` (one sound a press, refusals, cut
+beds, the four-bed cap, memory); `tests/visual/skill-sheets.spec.ts` (level,
+peak, attack and loop seams of every clip; it skips on CI, whose Chromium
+has no AAC decoder, so run it after a bake).
+
+**Filming one:** `scripts/skill-sfx/kit-dump.ts` (a kit in the simulation),
+`scripts/pvp-video/record.spec.ts` (the picture), `play-match.spec.ts` (the
+game's own audio code over it, and `timing.json`, the measurements) and
+`kit-clip.ts` (each skill with today's sound, then the new one).
+
 ## Loudness, measured
 
 Each recipe's `gain` is fitted from measurement, as docs/music.md

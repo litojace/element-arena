@@ -145,6 +145,8 @@ Battle and skill sounds stay synthesized.
 
 ### Skill sounds: every champion its own
 
+Voltkit, Pyranda and Mossloth have recorded skill sounds in parts, a pilot ([docs/audio/skill-sounds.md](audio/skill-sounds.md), "Sounds in parts"); what follows is every other champion's.
+
 Every skill has its own cast sound, written for what it does and who casts it (owner, 14 Dec: "thiết kế lại âm thanh đặc biệt của từng skill của mỗi tướng"; its design and measurements: [docs/audio/skill-sounds.md](audio/skill-sounds.md)). They live in `apps/client/src/skill-sounds/`, one sheet per champion, one recipe per ability id, built from a few instruments (`instruments.ts`: tone, noise, ping, glass, thump, crack, bubble):
 
 - **A champion has an identity**: its animal, element and personality give it a palette (Voltkit chirps and crackles, Pyranda "pomf"s like a mortar, Glacelle rings like glass) and a **two-note motif** heard in its key skills and its ultimate.
