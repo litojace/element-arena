@@ -56,6 +56,12 @@ const BEHIND = 17;
 const CALLED = 110;
 /** Where a fighter struck at `y` has its feet, and the bolt its foot. */
 const FOOT = 12;
+/**
+ * Seconds a burn glows, and stays. Out before the next bolt falls on it, then
+ * dark and matt: a mark left behind never looks like floor that still hits.
+ */
+const BURNS = 0.5,
+  STAYS = 1.5;
 
 // ───────────── The storm: one cloud from the cast to the last bolt ─────────────
 interface Storm {
@@ -254,10 +260,10 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
   storm.charge = 1;
   fx.shake(last ? 190 : 120, last ? 0.006 : 0.004);
   chips(fx, x, y, c, last);
-  const seconds = fx.reduced ? 700 : 1700;
-  shotOn(scene)(seconds, (k) => {
-    const t = (k * seconds) / 1000;
-    lightningFlower(fx, z, burn, t, seconds / 1000);
+  const seconds = fx.reduced ? 0.7 : STAYS;
+  shotOn(scene)(seconds * 1000, (k) => {
+    const t = k * seconds;
+    lightningFlower(fx, z, burn, t, seconds);
     boltStands(fx, bolt, y, c, size, t);
     if (t < 0.1) fx.glow(x, y, 15, PALE, 0.6 * (1 - t / 0.1));
     if (t < 0.45) fx.glow(x, y, r * 0.75, c, 0.45 * (1 - t / 0.45), true);
@@ -298,7 +304,7 @@ function lightningFlower(
     out = ease(Math.min(1, t / 0.14)),
     show = (p: Piece) => (p.far <= out ? 1 : 0),
     stay = 1 - smoothstep(seconds * 0.72, seconds, t),
-    heat = 1 - smoothstep(0.12, 1.05, t),
+    heat = 1 - smoothstep(0.12, BURNS, t),
     white = 1 - smoothstep(0.06, 0.2, t);
   // The floor it hit, lit to its edge as it hits.
   const hit = 1 - smoothstep(0.05, 0.42, t);

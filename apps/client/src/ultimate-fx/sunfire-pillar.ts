@@ -42,6 +42,12 @@ const WIDE = 0.42,
 /** The drake's climb after it lands, and the pillar's going (seconds). */
 const CLIMB = 0.95,
   LEAVE = 0.42;
+/**
+ * Seconds the lava takes to go dark once it no longer burns, and to be gone:
+ * floor that is over must not look as if it still hits.
+ */
+const COOLS = 0.3,
+  CRUSTED = 1.2;
 /** How much of the sun is lit when the cast lets go. */
 const CARVED = 0.35;
 
@@ -272,16 +278,16 @@ const pillars = drawnMemory(
   (scene, z, kept) => {
     if (!kept.landed) return;
     const fx = fxFor(scene),
-      ms = fx.reduced ? 500 : 1300,
+      seconds = fx.reduced ? 0.5 : CRUSTED,
       { x, y, radius: r, id } = z;
-    shotOn(scene)(ms, (k) => {
+    shotOn(scene)(seconds * 1000, (k) => {
       burntPath(fx, kept.path, r, id);
       lavaFloor(
         fx,
         x,
         y,
         r,
-        1 - smoothstep(0, 0.6, k),
+        1 - smoothstep(0, COOLS, k * seconds),
         1 - smoothstep(0.6, 1, k),
         id,
       );
