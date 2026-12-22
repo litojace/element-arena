@@ -8,6 +8,7 @@ import {
   outOf,
   softPool,
   stageAt,
+  TAU,
   type G,
   type Pen,
   type Pt,
@@ -171,6 +172,26 @@ const PILE = [
   [19, 0.42, 17, 0.42, -1],
   [0, 0.76, 33, 0.3, 0],
 ] as const;
+/** Where the blocks meet: x, and how high (0 the floor, 1 the top). */
+const SEAMS = [
+  [
+    [-13, 0.7],
+    [-15, 0.56],
+    [-14, 0.36],
+    [-17, 0.14],
+  ],
+  [
+    [15, 0.52],
+    [16, 0.36],
+    [15, 0.18],
+  ],
+] as const;
+/** The outline of an ellipse, `rx` by `ry`. */
+const ovalAt = (c: Pt, rx: number, ry: number): Pt[] =>
+  Array.from({ length: 18 }, (_, i) => ({
+    x: c.x + rx * Math.cos((i / 18) * TAU),
+    y: c.y + ry * Math.sin((i / 18) * TAU),
+  }));
 function pile(pen: Pen, s: Stage, t: number, plain: boolean) {
   const h = pileHeight(t);
   if (h <= 0.6) return;
@@ -203,23 +224,25 @@ function pile(pen: Pen, s: Stage, t: number, plain: boolean) {
         0.7,
       );
   }
-  // Amber light in the cracks between the blocks.
+  // Amber light in the seams between the blocks, running down into them.
   const glow = smoothstep(0.35, 0.7, t) * (1 - smoothstep(2.4, 2.7, t));
-  for (const [x, y, w] of [
-    [-24, 0.5, 5],
-    [24, 0.46, 5],
-    [2, 0.6, 6],
-  ])
-    pen.line(
-      [
-        s.at({ x: x - w, y: -y * h + 1.5 }),
-        s.at({ x, y: -y * h - 1 }),
-        s.at({ x: x + w, y: -y * h + 1 }),
-      ],
-      2.4 * s.u,
-      AMBER.base,
-      glow,
-    );
+  for (const seam of SEAMS)
+    for (const [tone, wide] of [
+      [AMBER.base, 3],
+      [AMBER.lit, 1.2],
+    ])
+      pen.line(
+        seam.map(([x, y]) => s.at({ x, y: 6 - y * (h + 6) })),
+        wide * s.u,
+        tone,
+        glow,
+      );
+  // The feet's own shadow on the top slab.
+  pen.fill(
+    ovalAt({ x: 0, y: -h + 1.2 }, 21, 2.6).map(s.at),
+    ROCK.ink,
+    0.42 * smoothstep(8, 20, h),
+  );
 }
 
 /** Dust rolling out low as it breaks through, and again as it sinks. */
