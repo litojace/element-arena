@@ -3,7 +3,7 @@
 // in the game, CC0 and credited, short, levelled to the recipe it stands in
 // for, and decoded before the screen that plays them shows.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CUE_SOUNDS,
   SOUND_FILES,
@@ -147,6 +147,24 @@ describe("the story's recorded sounds", () => {
     offline = false;
     await bad.load(ctx, ["story-hum"]);
     expect(bad.ready("story-hum")).toBeDefined();
+  });
+
+  // The iPhone app has no story files while story mode is off
+  // (build-tools/story-cut.ts): each address is empty there.
+  it("never asks for a sound its build left out, nor waits for it", async () => {
+    const hum = SOUND_FILES["story-hum"] as { url: string };
+    const { url } = hum;
+    hum.url = "";
+    try {
+      const fetcher = vi.fn(async () => new ArrayBuffer(8));
+      const lib = new SoundLibrary(fetcher);
+      await lib.load({} as BaseAudioContext, ["story-hum"]);
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(lib.settled(["story-hum"])).toBe(true);
+      expect(lib.ready("story-hum")).toBeUndefined();
+    } finally {
+      hum.url = url;
+    }
   });
 
   it("decodes one at a time, songs in the same line", async () => {
