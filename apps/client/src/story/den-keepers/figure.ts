@@ -4,11 +4,23 @@
  * show it standing still (`keeperStill`).
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
-import { HABITS } from "./habits";
+import { HABITS, type KeeperLoop } from "./habits";
 import { partMarkup } from "./pictures";
 
-export function figureMarkup(id: RaidBossId) {
+/** The seats a Keeper brings itself: Tidelotl's tub, Snoozaku's cloud. */
+const OWN_SEAT = ["back", "front", "paw"];
+
+/**
+ * `floats`: it keeps bobbing by itself, else it settles and only breathes;
+ * `bare`: without the seat it brings.
+ */
+export function figureMarkup(
+  id: RaidBossId,
+  { floats, bare }: { floats?: boolean; bare?: boolean } = {},
+) {
   const habit = HABITS[id];
+  const settled = (loop?: KeeperLoop) =>
+    loop === "float" && !floats ? "breathe" : loop;
   const part = (name: string) => {
     const loop = habit.loops?.[name];
     const face = habit.blinks.includes(name) || habit.faces.includes(name);
@@ -22,7 +34,10 @@ export function figureMarkup(id: RaidBossId) {
   return habit.groups
     .map(
       (g, i) =>
-        `<span class="dk-group${g.loop ? ` dk-${g.loop}` : ""}" style="--i:${i}">${g.parts.map(part).join("")}</span>`,
+        `<span class="dk-group${g.loop ? ` dk-${settled(g.loop)}` : ""}" style="--i:${i}">${g.parts
+          .filter((name) => !bare || !OWN_SEAT.includes(name))
+          .map(part)
+          .join("")}</span>`,
     )
     .join("");
 }

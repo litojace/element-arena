@@ -8,7 +8,7 @@ import { storyProgressSchema } from "../../packages/shared/src/story/progress";
  * story progress, and which Keepers you sent out. Every migration runs, in
  * order, and this one twice.
  */
-const MIGRATION = "20261222190000_den_keepers.sql";
+const MIGRATION = "20261222150000_den_keepers.sql";
 const ana = "00000000-0000-4000-8000-000000000e01";
 const bo = "00000000-0000-4000-8000-000000000e02";
 let db: PGlite;

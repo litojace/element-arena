@@ -1,5 +1,5 @@
 /**
- * The small Keepers in the Lobby's den (lobby-dens/keepers/,
+ * The small Keepers in the Lobby's den (story/den-keepers/,
  * docs/den-keepers.md): what each says when it is tapped, in its voice
  * (docs/story/01-world-bible.md). One line beside its head: keep it short.
  */

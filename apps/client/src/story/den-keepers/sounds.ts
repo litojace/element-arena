@@ -10,7 +10,7 @@ import {
   COMIC_RECORDINGS,
   type ComicAudio,
   type ComicCue,
-} from "../../story/comic/comic-sounds";
+} from "../comic/comic-sounds";
 
 const SOUNDS: Partial<Record<RaidBossId, ComicCue>> = { somnara: "snore" };
 /** Its level against the comic's. */

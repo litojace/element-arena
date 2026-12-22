@@ -1,5 +1,5 @@
 /* The small Keepers in the Lobby's den (docs/den-keepers.md; markup and taps
-   in apps/client/src/lobby-dens/keepers/layer.ts). Their box covers the
+   in apps/client/src/story/den-keepers/layer.ts). Their box covers the
    den's and lies under the party; the plane and its scale are the den's own
    (.den-plane, .den-k in lobby-dens.css), so a spot is a place in the room.
    Every loop is transform or opacity on one painted part: the compositor
@@ -39,6 +39,22 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   animation: dk-in 0.4s ease-out;
+}
+:root[data-ui="poster"] :is(.dk-at, .dk-turn, .dk-shade) {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* The room's light on it: the cabin's firelight, the ship's dusk. */
+:root[data-ui="poster"] .den-keepers[data-den="cabin"] .dk-part {
+  filter: brightness(0.94) sepia(0.14) saturate(1.08);
+}
+:root[data-ui="poster"] .den-keepers[data-den="space"] .dk-part {
+  filter: brightness(0.9) saturate(0.94);
+}
+/* On the wall behind it, down and to the right: the dens' sun. */
+:root[data-ui="poster"] .dk-shade {
+  transform: translate(9px, 7px);
 }
 :root[data-ui="poster"] .dk-feet {
   position: absolute;
@@ -83,6 +99,12 @@
 :root[data-ui="poster"] .den-keepers .dk-rise {
   animation: dk-rise 3.6s ease-out;
 }
+:root[data-ui="poster"] .den-keepers .dk-hang {
+  animation: dk-hang 5.2s ease-in-out;
+}
+:root[data-ui="poster"] .den-keepers .dk-drift {
+  animation: dk-drift 13s ease-in-out;
+}
 /* One rule loops them all: as the den's own pieces, they move for as long
    as the Lobby shows (lobby-dens.css .den-m; tests/unit/ui-theme.test.ts). */
 :root[data-ui="poster"]
@@ -94,13 +116,35 @@
     .dk-sway,
     .dk-glow,
     .dk-twinkle,
-    .dk-rise
+    .dk-rise,
+    .dk-hang,
+    .dk-drift
   ) {
   animation-iteration-count: infinite;
 }
 @keyframes dk-in {
   from {
     opacity: 0;
+  }
+}
+@keyframes dk-hang {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+@keyframes dk-drift {
+  25% {
+    transform: translate(6px, -7px) rotate(3deg);
+  }
+  50% {
+    transform: translate(-3px, -10px) rotate(-1deg);
+  }
+  75% {
+    transform: translate(-7px, -2px) rotate(-4deg);
   }
 }
 @keyframes dk-breathe {

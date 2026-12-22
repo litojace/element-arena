@@ -1,4 +1,4 @@
-import { myKeepers, savedKeepers } from "../lobby-dens/keepers/mine";
+import { myKeepers, savedKeepers } from "../story/den-keepers/mine";
 import { invitedFriends } from "../party/party";
 import {
   denHooks,

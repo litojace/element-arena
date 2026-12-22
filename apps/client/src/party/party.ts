@@ -1,4 +1,4 @@
-import { savedKeepers } from "../lobby-dens/keepers/mine";
+import { savedKeepers } from "../story/den-keepers/mine";
 import {
   partyStateSchema,
   type PartyState,

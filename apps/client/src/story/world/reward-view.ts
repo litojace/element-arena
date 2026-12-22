@@ -16,7 +16,7 @@ import {
   RAID_BOSSES,
   type RaidBossId,
 } from "../../../../../packages/shared/src/raid-roster";
-import { keeperStill } from "../../lobby-dens/keepers/figure";
+import { keeperStill } from "../den-keepers/figure";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import type {
   StoryChapter,

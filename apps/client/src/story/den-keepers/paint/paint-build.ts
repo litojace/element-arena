@@ -6,15 +6,16 @@
  * sheets and their boxes into `keepers/painted/`; the game only shows them.
  */
 import type { PaintedPart } from "../parts";
-import type { Ctx } from "../../paint-kit";
+import type { Ctx } from "../../../lobby-dens/paint-kit";
 import { KEEPER_SIZE } from "../spots";
 import { LOOKS } from "./looks";
-import { PERCHES } from "./perches";
+import { FURNITURE, PERCHES } from "./furniture";
+import type { KeeperPart } from "./looks";
 
 /** Sheet px a drawing unit: sharp on a 3x phone (1.6) and a 2x desktop (2.5). */
 export const PX = 2;
 /** The room a part is painted in, round the feet (drawing units). */
-const ROOM = { x: 130, up: 190, down: 50 };
+const ROOM = { x: 130, up: 190, down: 120 };
 const GAP = 2;
 
 export interface PaintedSheet {
@@ -35,12 +36,26 @@ function canvasOf(w: number, h: number) {
   return { canvas, ctx };
 }
 
+interface SheetPart {
+  name: string;
+  /** Drawing units a unit of its painter: a Keeper is drawn KEEPER_SIZE. */
+  size: number;
+  paint(c: Ctx): void;
+}
+const sized =
+  (size: number) =>
+  ({ name, paint }: { name: string; paint(c: Ctx): void }): SheetPart => ({
+    name,
+    size,
+    paint,
+  });
+
 /** Paint one part and cut it to its own pixels. */
-function cut(sheet: string, name: string, paint: (c: Ctx) => void) {
+function cut(sheet: string, { name, size, paint }: SheetPart) {
   const W = ROOM.x * 2 * PX,
     H = (ROOM.up + ROOM.down) * PX;
   const { canvas, ctx } = canvasOf(W, H);
-  const k = PX * KEEPER_SIZE;
+  const k = PX * size;
   ctx.setTransform(k, 0, 0, k, ROOM.x * PX, ROOM.up * PX);
   paint(ctx);
   const { data } = ctx.getImageData(0, 0, W, H);
@@ -67,11 +82,8 @@ function cut(sheet: string, name: string, paint: (c: Ctx) => void) {
   return { name, canvas, x0, y0, w, h };
 }
 
-function sheetOf(
-  id: string,
-  parts: readonly { name: string; paint(c: Ctx): void }[],
-): PaintedSheet {
-  const cuts = parts.map((p) => cut(id, p.name, p.paint));
+function sheetOf(id: string, parts: readonly SheetPart[]): PaintedSheet {
+  const cuts = parts.map((p) => cut(id, p));
   const width = Math.max(520, ...cuts.map((c) => c.w + GAP * 2));
   let x = GAP,
     y = GAP,
@@ -111,12 +123,42 @@ function sheetOf(
   };
 }
 
+/** Not in a Keeper's shade: faces over the one at rest, light, its seat. */
+const NO_SHADE = /blink|tap|halo|zz|glints|puddle|^back$|^front$|^paw$/;
+/** Its shade on the wall behind it: its outline, soft (place.ts sets it off). */
+function shadeOf(look: readonly KeeperPart[]): KeeperPart {
+  return {
+    name: "shade",
+    paint(c) {
+      const { width, height } = c.canvas;
+      const { canvas, ctx } = canvasOf(width, height);
+      ctx.setTransform(c.getTransform());
+      for (const part of look) if (!NO_SHADE.test(part.name)) part.paint(ctx);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "source-in";
+      ctx.fillStyle = "rgba(24,12,20,.34)";
+      ctx.fillRect(0, 0, width, height);
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.filter = `blur(${1.6 * PX}px)`;
+      c.drawImage(canvas, 0, 0);
+      c.restore();
+    },
+  };
+}
+
+const named = (painters: Record<string, (c: Ctx) => void>) =>
+  Object.entries(painters).map(([name, paint]) => ({ name, paint }));
+
 export function paintKeepers(): PaintedSheet[] {
   return [
-    ...Object.entries(LOOKS).map(([id, look]) => sheetOf(id, look())),
-    sheetOf(
-      "perches",
-      Object.entries(PERCHES).map(([name, paint]) => ({ name, paint })),
-    ),
+    ...Object.entries(LOOKS).map(([id, look]) => {
+      const parts = look();
+      return sheetOf(id, [...parts, shadeOf(parts)].map(sized(KEEPER_SIZE)));
+    }),
+    sheetOf("perches", [
+      ...named(PERCHES).map(sized(KEEPER_SIZE)),
+      ...named(FURNITURE).map(sized(1)),
+    ]),
   ];
 }

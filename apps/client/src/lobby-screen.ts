@@ -47,8 +47,8 @@ import {
   type LobbyPetHandle,
   type LobbyPetLook,
 } from "./pets/lobby-pet";
-import { mountKeepers } from "./lobby-dens/keepers/layer";
-import type { KeeperVoice } from "./lobby-dens/keepers/sounds";
+import { mountKeepers } from "./story/den-keepers/layer";
+import type { KeeperVoice } from "./story/den-keepers/sounds";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import {
   DEFAULT_DEN,
@@ -380,7 +380,7 @@ export interface LobbyView {
   rank?: RankChip | null;
   /** The den behind the party (lobby-dens.ts): the leader's in their party. */
   den?: DenId;
-  /** The small Keepers living in that den (lobby-dens/keepers/). */
+  /** The small Keepers living in that den (story/den-keepers/). */
   keepers?: readonly RaidBossId[];
   /**
    * The pet you take along (docs/pets.md, "In the Lobby"): it stands beside
@@ -1677,6 +1677,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       keepers.show({
         den: view.den ?? DEFAULT_DEN,
         keepers: view.keepers ?? [],
+        fighters: count,
         still: lowGraphics(),
       });
       // A den drawn while hidden learns where its pieces stand once seen.

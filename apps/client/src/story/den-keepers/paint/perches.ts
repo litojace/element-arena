@@ -7,8 +7,20 @@
  * Every perch is drawn round the point the Keeper's feet stand on (0, 0).
  * Never loaded by the game (tests/unit/den-keepers-painted.test.ts).
  */
-import { css, hex, mix, rng, type Ctx, type RGB } from "../../paint-kit";
-import { KEEPER_SIZE, SWING_ROPE, type PerchId } from "../spots";
+import {
+  css,
+  hex,
+  mix,
+  rng,
+  type Ctx,
+  type RGB,
+} from "../../../lobby-dens/paint-kit";
+import { KEEPER_SIZE } from "../spots";
+import { SWING_ROPE } from "../spots/row";
+
+/** The first layout's shelves and swings (spots/row.ts). */
+export type PerchId =
+  "oak" | "walnut" | "bamboo" | "steel" | "hull" | "swing" | "longSwing";
 
 const PEN = "rgba(66,36,18,.82)";
 const PEN_W = 1.3;

@@ -26,7 +26,7 @@ import raid from "../areas/raid/ja";
 import spire from "../areas/spire/ja";
 import story from "../areas/story/ja";
 import storymap from "../areas/storymap/ja";
-import keepers from "../areas/keepers/ja";
+import keepers from "../areas/storykeepers/ja";
 
 const lines: Messages = {
   ...settings,

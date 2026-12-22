@@ -22,7 +22,7 @@ import {
   pressKeeper,
   syncKeeperRow,
   type KeeperPickerHooks,
-} from "./lobby-dens/keepers/picker";
+} from "./story/den-keepers/picker";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { menuIcon } from "./menu-icons";
 import { t } from "./i18n";

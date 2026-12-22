@@ -9,20 +9,17 @@ import {
   DEFAULT_DEN,
   type DenId,
 } from "../../../../../packages/shared/src/lobby-dens";
-import {
-  RAID_BOSSES,
-  type RaidBossId,
-} from "../../../../../packages/shared/src/raid-roster";
+import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
 import { reducedMotion } from "../../reduced-motion";
-import { cameraTransform, type DenCamera } from "../camera";
-import { scaleWith } from "../index";
+import { cameraTransform, type DenCamera } from "../../lobby-dens/camera";
+import { scaleWith } from "../../lobby-dens/index";
 import { answer, idOf, liveliness } from "./acts";
-import { figureMarkup } from "./figure";
-import { partMarkup, sheetReady } from "./pictures";
+import { sheetReady } from "./pictures";
+import { placeMarkup } from "./place";
 import { murmurs, type KeeperVoice } from "./sounds";
 import { speechBubble } from "./speech";
-import { DEN_SPOTS, FLOATERS, HIT, type PerchId } from "./spots";
+import { placeOf } from "./spots";
 
 /** How long a line stays. */
 const LINE_MS = 2600;
@@ -30,6 +27,8 @@ const LINE_MS = 2600;
 export interface KeepersShown {
   den: DenId;
   keepers: readonly RaidBossId[];
+  /** How many stand on the stage: some Keepers live elsewhere beside more. */
+  fighters: number;
   /** Low graphics: nothing moves (nor with Reduce motion, read live). */
   still: boolean;
 }
@@ -37,15 +36,6 @@ export interface KeepersLayer {
   show(shown: KeepersShown): void;
   aim(camera: DenCamera): void;
   dispose(): void;
-}
-
-function keeperMarkup(id: RaidBossId, den: DenId) {
-  const { perch, at } = DEN_SPOTS[den],
-    { x, y, perch: own } = at[id];
-  const seat = FLOATERS.has(id)
-    ? ""
-    : partMarkup("perches", (own ?? perch) satisfies PerchId, "dk-perch");
-  return `<button type="button" class="dk" data-keeper="${id}" aria-label="${RAID_BOSSES[id].name}" style="left:${x - HIT.w / 2}px;top:${y - HIT.h}px;width:${HIT.w}px;height:${HIT.h}px"><span class="dk-feet">${seat}${figureMarkup(id)}</span></button>`;
 }
 
 export function mountKeepers(
@@ -58,7 +48,8 @@ export function mountKeepers(
     line = box.querySelector<HTMLOutputElement>(".dk-line")!;
   scaleWith(box);
   let shown = "";
-  let den: DenId = DEFAULT_DEN;
+  let den: DenId = DEFAULT_DEN,
+    fighters = 1;
   let low = false;
   const still = () => low || reducedMotion();
   const speech = speechBubble(box, line);
@@ -76,17 +67,22 @@ export function mountKeepers(
     const id = idOf(keeper);
     answer(keeper, still(), LINE_MS);
     voice(id);
-    speech.say(keeper, den, t(`keepers.say.${id}`), LINE_MS);
+    speech.say(
+      keeper,
+      placeOf(den, id, fighters),
+      t(`keepers.say.${id}`),
+      LINE_MS,
+    );
   });
 
   return {
     show(next) {
       low = next.still;
       box.classList.toggle("is-still", low);
-      const key = `${next.den}:${next.keepers.join()}`;
+      const key = `${next.den}:${next.fighters}:${next.keepers.join()}`;
       if (key === shown) return;
       shown = key;
-      den = next.den;
+      ({ den, fighters } = next);
       if (!next.keepers.length) {
         room.replaceChildren();
         speech.hush();
@@ -99,8 +95,9 @@ export function mountKeepers(
         () => {
           if (shown !== key || !box.isConnected) return;
           speech.hush();
+          box.dataset.den = next.den;
           room.innerHTML = next.keepers
-            .map((id) => keeperMarkup(id, next.den))
+            .map((id) => placeMarkup(id, placeOf(next.den, id, next.fighters)))
             .join("");
         },
         (error: unknown) => {

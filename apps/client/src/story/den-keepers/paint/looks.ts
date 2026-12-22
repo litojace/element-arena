@@ -14,7 +14,7 @@ import type { PrismellPose } from "../../../boss-prismell";
 import type { SnoozakuPose } from "../../../boss-snoozaku";
 import type { LotlPose } from "../../../boss-tidelotl";
 import type { TwinPose } from "../../../boss-vector-twins";
-import type { Ctx } from "../../paint-kit";
+import type { Ctx } from "../../../lobby-dens/paint-kit";
 import { cloud, tubBack, tubFront } from "./perches";
 import { drawPieces, RIGS, type KeeperRig } from "./rigs";
 

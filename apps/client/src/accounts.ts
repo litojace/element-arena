@@ -135,7 +135,7 @@ import { noteServerTime } from "./server-clock";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
-import { preloadKeepers } from "./lobby-dens/keepers/pictures";
+import { preloadKeepers } from "./story/den-keepers/pictures";
 import { storyScreensAllowed } from "./story/story-flag";
 import { DEN_KEEPER_IDS } from "../../../packages/shared/src/den-keepers";
 import { preloadDens } from "./lobby-dens";
@@ -144,7 +144,7 @@ import {
   loadKeepers,
   myKeepers,
   setKeeperHome,
-} from "./lobby-dens/keepers/mine";
+} from "./story/den-keepers/mine";
 import { warmFonts } from "./font-warm";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
@@ -1060,7 +1060,7 @@ export class AccountUI {
       // Before the dens' migration: the default den.
     }
   }
-  /** The Keepers living in your den (lobby-dens/keepers/mine.ts): at sign-in, and as a story win brings one home. */
+  /** The Keepers living in your den (story/den-keepers/mine.ts): at sign-in, and as a story win brings one home. */
   async loadKeepers(accountId = this.account?.id) {
     if (!accountId) return;
     try {

@@ -16,7 +16,7 @@ Story mode off nobody has one, and the Lobby looks as it did.
   `packages/shared/src/den-keepers.ts`. There is no item and nothing to
   claim, so an account that beat a Keeper before this existed has it.
 - **At home or out**: the player's choice, in the **Your den** sheet
-  (`lobby-dens/keepers/picker.ts`). A row of seven squares over the dens:
+  (`story/den-keepers/picker.ts`). A row of seven squares over the dens:
   cream is at home, ink is out, a dim shape with a lock is one you haven't
   befriended (a tap says how). A new friend is at home.
 - **In a party, the leader's**, as the den is. The leader's client sends
@@ -25,14 +25,14 @@ Story mode off nobody has one, and the Lobby looks as it did.
 
 The database keeps only who was sent out:
 `arena_preferences.den_keepers_away`, written by `arena_den_keeper_home`
-(migration `20261222190000_den_keepers.sql`; the server alone may call it).
+(migration `20261222150000_den_keepers.sql`; the server alone may call it).
 `GET` and `POST /api/account/den-keepers`
 (`apps/server/src/den-keepers.ts`) read and change it; sending out one you
 haven't befriended is refused.
 
 ## Where they stand
 
-`lobby-dens/keepers/spots.ts`, in the den's own drawing units, moved by the
+`story/den-keepers/spots.ts`, in the den's own drawing units, moved by the
 den's camera. One row high on the wall, 117 units apart, between the rail
 and the Journey card, above every fighter, name and control, for one
 player and for a party of four. Low ones at the row's ends clear the player
@@ -78,7 +78,7 @@ the effects volume, and is silent under a screen and in the Plaza.
 A Keeper is its raid boss, in the raid's own art (`paint/rigs.ts` takes the
 boss's rig), posed for the den (`paint/looks.ts`) with its seat
 (`paint/perches.ts`). The game never draws one: a script paints each into a
-sheet of parts, `lobby-dens/keepers/painted/keeper-*.webp`, and the game
+sheet of parts, `story/den-keepers/painted/keeper-*.webp`, and the game
 shows the parts as pictures that turn by transform and opacity. After
 changing a pose, a seat, `spots.ts` or a boss's art:
 
@@ -94,14 +94,14 @@ fails on an old one).
 The first clear of the Keeper's stage brings it. The stage's card shows it
 as a button beside the title (`keeperButton` in
 `story/world/reward-view.ts`), its preview says what it is and how to get
-it, and the results say who just moved in (`lobby-dens/keepers/prize.ts`).
+it, and the results say who just moved in (`story/den-keepers/prize.ts`).
 
 ## A new Keeper
 
 1. Its chapter names it (`keeper` and `finale`): that makes it winnable.
 2. A place in `ROW` and, on the Rooftop, a swing if it doesn't float.
 3. Its pose in `paint/looks.ts`, its row in `habits.ts`; paint it.
-4. Its line in six languages (`i18n/areas/keepers/`).
+4. Its line in six languages (`i18n/areas/storykeepers/`).
 
 ## Tests
 

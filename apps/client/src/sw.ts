@@ -51,7 +51,7 @@ const OPTIONAL = [
     type: "image/",
     max: 320,
   },
-  // The small Keepers in the dens (lobby-dens/keepers/painted/).
+  // The small Keepers in the dens (story/den-keepers/painted/).
   {
     cache: "arena-keepers-v1",
     test: /^\/assets\/keeper-[^/]+\.webp$/,

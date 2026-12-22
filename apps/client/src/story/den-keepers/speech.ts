@@ -4,9 +4,8 @@
  * bar is right above their heads and the fighters right below their feet,
  * so a bubble over or under them would hide one of those.
  */
-import { DEN_SPOTS, HIT, ROW_ENDS } from "./spots";
-import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
-import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
+import { HIT, middleOf, ROW_ENDS } from "./spots";
+import type { KeeperPlace } from "./spots/types";
 
 /** Between the bubble and the Keeper, and the bubble's widest. */
 const GAP = 4,
@@ -18,8 +17,13 @@ export function speechBubble(box: HTMLElement, line: HTMLElement) {
     clearTimeout(timer);
     line.hidden = true;
   };
-  const say = (keeper: HTMLElement, den: DenId, text: string, ms: number) => {
-    const at = DEN_SPOTS[den].at[keeper.dataset.keeper as RaidBossId],
+  const say = (
+    keeper: HTMLElement,
+    place: KeeperPlace,
+    text: string,
+    ms: number,
+  ) => {
+    const at = middleOf(place),
       own = keeper.getBoundingClientRect(),
       all = box.getBoundingClientRect(),
       unit = own.width / HIT.w;

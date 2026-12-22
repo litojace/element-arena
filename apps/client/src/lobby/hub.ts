@@ -17,8 +17,8 @@ import {
 import { playerLevel } from "../../../../packages/shared/src/journey";
 import { DEFAULT_DEN } from "../../../../packages/shared/src/lobby-dens";
 import { keepersHome } from "../../../../packages/shared/src/den-keepers";
-import { myKeepers } from "../lobby-dens/keepers/mine";
-import { keeperVoice } from "../lobby-dens/keepers/sounds";
+import { myKeepers } from "../story/den-keepers/mine";
+import { keeperVoice } from "../story/den-keepers/sounds";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import {
   pacificDate,

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const CLIENT = fileURLToPath(
   new URL("../../apps/client/src/", import.meta.url),
 );
-export const KEEPERS_DIR = CLIENT + "lobby-dens/keepers/";
+export const KEEPERS_DIR = CLIENT + "story/den-keepers/";
 export const PAINTED_DIR = KEEPERS_DIR + "painted/";
 
 /** The files, relative to apps/client/src/, in a fixed order. */
@@ -17,9 +17,9 @@ export function inputFiles() {
   const bosses =
     /^boss-(cragmuff|tidelotl|inkpurr|snoozaku|prismell|lumiwick|vector-twins)(-(art|paint|shape))?\.ts$/;
   return [
-    "lobby-dens/keepers/spots.ts",
+    "story/den-keepers/spots.ts",
     ...readdirSync(KEEPERS_DIR + "paint").map(
-      (f) => `lobby-dens/keepers/paint/${f}`,
+      (f) => `story/den-keepers/paint/${f}`,
     ),
     ...readdirSync(CLIENT).filter((f) => bosses.test(f)),
   ].sort();

@@ -10,14 +10,14 @@ import {
 import { DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { HABITS } from "../../apps/client/src/lobby-dens/keepers/habits";
-import { SHEETS } from "../../apps/client/src/lobby-dens/keepers/painted/sheets";
+import { HABITS } from "../../apps/client/src/story/den-keepers/habits";
+import { SHEETS } from "../../apps/client/src/story/den-keepers/painted/sheets";
 import {
   DEN_SPOTS,
   FLOATERS,
   HIT,
   ROW_ENDS,
-} from "../../apps/client/src/lobby-dens/keepers/spots";
+} from "../../apps/client/src/story/den-keepers/spots";
 import { bringsKeeper } from "../../apps/client/src/story/story-result-events";
 import {
   KEEPERS_DIR,
@@ -113,7 +113,7 @@ describe("the painted Keepers", () => {
     const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
     expect(
       noted.inputs,
-      `A Keeper's pose, perch or boss art changed: paint them again with \`${RUN}\` and commit lobby-dens/keepers/painted/`,
+      `A Keeper's pose, perch or boss art changed: paint them again with \`${RUN}\` and commit story/den-keepers/painted/`,
     ).toBe(inputsHash());
   });
 
