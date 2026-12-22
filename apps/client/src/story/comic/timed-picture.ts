@@ -16,9 +16,16 @@ export interface PictureTiming {
   over?: number;
   /**
    * It slides to its place from this far off, in percent of the panel, from
-   * `at` ms on for `ms` (a wave rolls in). Still: it's in its place.
+   * `at` ms on for `ms` (a wave rolls in). Still: it's in its place. With
+   * `asLeg` it starts and stops as gently as an actor's leg without a gait
+   * (comic-timing.ts), so a boat and who sits in it glide as one.
    */
-  slide?: { from: { x: number; y: number }; at: number; ms: number };
+  slide?: {
+    from: { x: number; y: number };
+    at: number;
+    ms: number;
+    asLeg?: boolean;
+  };
   /**
    * It grows to its size from `x` by `y` of it, about a point of its layer
    * (percent), from `at` ms on for `ms`: a wave coming nearer from the
@@ -52,6 +59,7 @@ export function timed(
     at !== undefined && "is-coming",
     until !== undefined && "is-going",
     slide && "is-sliding",
+    slide?.asLeg && "is-leg",
     grow && "is-growing",
     always && "is-always",
   ];

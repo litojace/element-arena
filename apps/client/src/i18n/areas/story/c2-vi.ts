@@ -10,7 +10,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.captainBarnacle": "Thuyền trưởng Barnacle",
   "story.ch2.opening.place":
     "Đầm Ngọc Trai. Thủy triều có giờ của nó. Dạo này, chẳng theo giờ ai.",
-  "story.ch2.opening.holdOn": "Chào buổi chiều. Nhóc nên bám vào gì đi.",
+  "story.ch2.opening.holdOn": "Chào buổi chiều. Nhóc bám vào đâu đó đi.",
   "story.ch2.opening.teaTime":
     "Sắp tới giờ trà rồi. Thủy triều mê giờ trà lắm.",
   "story.ch2.opening.decree": "THEO LỆNH HOÀNG GIA:\nNƯỚC LÊN. NGAY.",

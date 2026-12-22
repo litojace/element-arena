@@ -16,7 +16,8 @@ const TEACUP: Carried = {
 };
 const BUBBLE: Carried = {
   picture: "shallows-bubble",
-  at: { front: { x: -9, y: -1, w: 118 }, side: { x: -9, y: -1, w: 118 } },
+  // Its feet a little above the curve they sink towards.
+  at: { front: { x: -9, y: -11, w: 118 }, side: { x: -9, y: -11, w: 118 } },
 };
 const captain = (...carries: Carried[]) =>
   villager(

@@ -66,7 +66,7 @@ export interface ThingInHand {
   width: number;
   /** Degrees. */
   tilt?: number;
-  /** Behind the figure: tucked under its arm. */
+  /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
 }
 
@@ -126,6 +126,11 @@ export interface ComicActor {
   crest?: { lean: number; tugs?: number[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
+  /**
+   * It floats this high over the ground (percent of the panel) at its spot:
+   * its shadow lies that far under it, smaller and paler.
+   */
+  floats?: number;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
   /**
@@ -178,6 +183,8 @@ export interface ComicSound {
   at?: number;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
+  /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
+  until?: number;
 }
 
 interface PropPlace {

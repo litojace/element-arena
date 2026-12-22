@@ -14,7 +14,7 @@
  */
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
-import { alphaAt, cameraOf } from "./comic-timing";
+import { alphaAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
@@ -48,7 +48,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     out.push(
       el("span", "sc-shade", {
         left: `${a.spot.x}%`,
-        bottom: `${a.spot.bottom}%`,
+        bottom: `${a.spot.bottom - (a.floats ?? 0)}%`,
         "--size": `${a.spot.height}%`,
         "--girth": `${girthOf(a.who)}`,
       }),
@@ -57,7 +57,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     shade.dataset.who = a.who;
     // (Its live figure takes it along as it goes: comic-rig-game.ts.)
     shade.dataset.actor = String(index);
-    shade.style.opacity = String(alphaAt(a, Infinity));
+    const near = shadeNear(a.floats ?? 0);
+    shade.style.scale = String(near);
+    shade.style.opacity = String(alphaAt(a, Infinity) * near);
   }
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
@@ -89,6 +91,10 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
+  if (s.until !== undefined) {
+    node.classList.add("is-brief");
+    node.style.setProperty("--until", `${s.until}ms`);
+  }
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;

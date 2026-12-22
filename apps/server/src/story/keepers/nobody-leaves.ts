@@ -5,9 +5,10 @@
  * goes out and Tidelotl is left on the mosaic, flopping. It panics: it
  * seals both allies in Bubble Prisons and then itself, in one twice the
  * size, which drifts north to the reef line while it fires volleys from
- * inside; the friends' roll to either side of its way. You pop your friends out as the raid taught (three hits),
- * then the king the same way: three of its nine pips are yours alone to
- * light, so the allies can't finish it without you.
+ * inside. Your friends wait in theirs on either side of its way. You pop
+ * them out as the raid taught (three hits), then the king the same way:
+ * three of its nine pips are yours alone to light, so the allies can't
+ * finish it without you.
  *
  * It is lost when the king's bubble crosses the line: the sea walks back
  * in, nobody is hurt, and the next go starts with it going out again
@@ -57,6 +58,9 @@ const SWINGS_FROM = 55;
 const SHOOTS_FROM = 190;
 /** How near you a loose bubble is when a free ally shoots it. */
 const GUARDS = 320;
+
+/** From a friend's middle to the edge of the nearest bubble, at least. */
+const FROM_FRIEND = TIDEWYRM.prison.radius + N.friends.clear;
 
 /** One beat of a go: true once it is over. */
 type Beat = (ctx: GoContext, dt: number) => boolean;
@@ -110,14 +114,11 @@ function rescue(
   /** It panics: a bubble for each ally, one that misses you, then its own. */
   let nextSeal: number | undefined;
   const toSeal = raiders.filter((id) => id !== playerId);
-  let spotOf = friendSpots([]);
+  const spotOf = friendSpots(toSeal.map((id) => fighter(first, id)));
   const sealEveryone: Beat = (ctx, dt) => {
     const { arena, boss } = ctx;
     if (!boss) return false;
-    if (nextSeal === undefined) {
-      nextSeal = arena.time + N.flop;
-      spotOf = friendSpots(toSeal.map((id) => fighter(ctx, id)));
-    }
+    nextSeal ??= arena.time + N.flop;
     ctx.land();
     driftFriends(ctx, dt);
     if (arena.time < nextSeal) return false;
@@ -209,6 +210,14 @@ function rescue(
   const beats = [comeHome, sealEveryone, drift, comeBack];
   let beat = 0;
 
+  /** Pushes a friend's bubble off the king and off the other friend's. */
+  function keepClear({ arena, boss }: GoContext, prison: Point) {
+    const others = (arena.raid.prisons ?? []).filter((q) => q !== prison);
+    if (boss) keepOff(prison, boss, N.king.radius + FROM_FRIEND);
+    for (const q of others)
+      keepOff(prison, q, TIDEWYRM.prison.radius + FROM_FRIEND);
+  }
+
   /** The friends' bubbles roll to their spots and wait there; three hits pop one. */
   function driftFriends(ctx: GoContext, dt: number) {
     const { arena } = ctx;
@@ -220,6 +229,7 @@ function rescue(
         continue;
       }
       moveTo(prison, spotOf(p), N.friends.roll * dt);
+      keepClear(ctx, prison);
       p.x = prison.x;
       p.y = prison.y;
       for (const pop of lagoon.popsOn(
@@ -252,7 +262,11 @@ function rescue(
       if (state.islandAt !== undefined || poppedAt !== undefined)
         return walkTo(bot, still, offset(N.mosaic, place));
       const king = state.king;
-      if (!king) return undefined;
+      // Before the bubbles: your friends hurry to either side of the king.
+      if (!king)
+        return bot.id === playerId
+          ? undefined
+          : walkTo(bot, still, spotOf(bot));
       // The player's seat (the balance runs): your friends first, then the king.
       const yours = bot.id === playerId;
       const friend = yours && nearest(bot, sealed);
@@ -286,6 +300,15 @@ const nearest = <T extends Point>(from: Point, all: readonly T[]) =>
       Math.hypot(a.x - from.x, a.y - from.y) -
       Math.hypot(b.x - from.x, b.y - from.y),
   )[0];
+
+/** Moves `at` straight out until it is `least` px from `from`. */
+function keepOff(at: Point, from: Point, least: number) {
+  const far = Math.hypot(at.x - from.x, at.y - from.y);
+  if (far >= least) return;
+  const out = normalize(at.x - from.x || 1, at.y - from.y);
+  at.x = from.x + out.x * least;
+  at.y = from.y + out.y * least;
+}
 
 /** One step toward `to`: true once it is there. */
 function moveTo(at: Point, to: Point, step: number) {

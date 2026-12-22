@@ -174,8 +174,12 @@
   --does-go: sc-fade-out var(--fade) ease-in-out var(--go) forwards;
 }
 :root[data-ui="poster"] .story-comic .sc-timed.is-sliding {
-  --does-slide: sc-slide-in var(--slide-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
-    var(--slide-at) both;
+  --does-slide: sc-slide-in var(--slide-ms)
+    var(--slide-ease, cubic-bezier(0.25, 0.6, 0.35, 1)) var(--slide-at) both;
+}
+/* Exactly k * k * (3 - 2 * k), the way an actor's leg goes (comic-timing.ts). */
+:root[data-ui="poster"] .story-comic .sc-timed.is-leg {
+  --slide-ease: cubic-bezier(0.3333, 0, 0.6667, 1);
 }
 :root[data-ui="poster"] .story-comic .sc-timed.is-growing {
   transform-origin: var(--grow-about);

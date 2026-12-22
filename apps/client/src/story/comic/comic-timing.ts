@@ -86,6 +86,12 @@ export function motionEnds(panel: ComicPanel) {
   return Math.max(...ends);
 }
 
+/** A figure this high up (percent of the panel) has half its shadow left. */
+const SHADE_HALF_UP = 14;
+
+/** How big and dark its shadow is with it `aloft` over the ground, 0 to 1. */
+export const shadeNear = (aloft: number) => 1 / (1 + aloft / SHADE_HALF_UP);
+
 /** Where a live actor is `ms` into its panel. */
 export interface ActorFrame {
   /** The move it plays from its pose flags now (idle, wave, victory, walk). */
@@ -213,7 +219,7 @@ export function actorFrame(
     held: base,
     dx: 0,
     dy: 0,
-    aloft: 0,
+    aloft: a.floats ?? 0,
     alpha: alphaAt(a, ms),
     facing: facingAt(a, ms),
     speed: 0,
@@ -240,7 +246,7 @@ export function actorFrame(
     const way = wayAt(a, ms);
     frame.dx += way.x / 100;
     frame.dy -= way.up / a.spot.height;
-    frame.aloft = way.up;
+    frame.aloft += way.up;
     const gait = way.going?.gait;
     if (gait) {
       frame.held = gait;

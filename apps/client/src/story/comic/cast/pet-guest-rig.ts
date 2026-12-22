@@ -41,6 +41,9 @@ const PAINT = PET_PAINT_RES[2];
 const FEET = { x: 50, y: 92 };
 /** How far (art units) and how slowly one in a bubble bobs. */
 const ADRIFT = { by: 2.6, ms: 2800 };
+/** How far (radians) and how slowly it paddles there, each foot in its turn. */
+const PADDLE = { by: 0.2, ms: 1700 };
+const FEET_IN_TURN = ["footL", "legBR", "legBL", "footR"] as const;
 /** How far shut its eyes are when a panel says so (a hum, a smile). */
 const SHUT = 0.12;
 
@@ -150,6 +153,11 @@ class PetGuest implements ComicRig {
       look: 0,
     });
     if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
+    if (this.floats)
+      FEET_IN_TURN.forEach((foot, i) => {
+        const turn = now / PADDLE.ms + i / FEET_IN_TURN.length;
+        this.anim.pose[foot].r += PADDLE.by * Math.sin(turn * Math.PI * 2);
+      });
     for (const { on, held } of this.carries)
       if (on && held) Object.assign(this.anim.pose[on], held);
     const pose = trick

@@ -12,8 +12,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         ms: 4600,
         cues: [{ at: 100, cue: "trickle", volume: 0.8 }],
         camera: {
-          from: { x: 4, y: 0, zoom: 1.12 },
-          to: { x: 4, y: 0, zoom: 1.12 },
+          from: { x: 4, y: 0, zoom: 1.1 },
+          to: { x: 4, y: 0, zoom: 1.1 },
           ms: 1000,
         },
         props: [

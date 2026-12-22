@@ -70,7 +70,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 4600, ms: 2900, to: { x: 0 } },
             ],
             spot: { x: 24, bottom: 22, height: 30 },
-            noShadow: true,
+            floats: 7,
           },
         ],
         bubbles: [
@@ -202,13 +202,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             begins: { x: 13, up: -14 },
             legs: [{ at: 120, ms: 500, to: { x: 0, up: 0 }, leap: 22 }],
             comes: { at: 80, ms: 140 },
-            has: {
-              ...ORDER_UNDER_ARM,
-              tucked: false,
-              x: 19,
-              up: -5,
-              tilt: -20,
-            },
+            has: { ...ORDER_UNDER_ARM, x: 14, tilt: -20 },
             spot: TIDEFIN_ON_DECK,
           },
         ],

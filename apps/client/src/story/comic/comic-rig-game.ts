@@ -42,7 +42,7 @@ import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { WholeFigure } from "./whole-figure";
-import { actorFrame, type ActorFrame } from "./comic-timing";
+import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 
 /** An actor of the playing panel, with its pose's still picture. */
@@ -88,13 +88,11 @@ async function rigMakers(orders: readonly PoseOrder[]) {
   );
 }
 
-/** A figure this high up (percent of the panel) has half its shadow left. */
-const SHADE_HALF_UP = 14;
-
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
 function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
-  const near = 1 / (1 + f.aloft / SHADE_HALF_UP);
-  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px) scale(${near.toFixed(3)})`;
+  const near = shadeNear(f.aloft);
+  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
+  shade.style.scale = near.toFixed(3);
   shade.style.opacity = (f.alpha * near).toFixed(3);
 }
 

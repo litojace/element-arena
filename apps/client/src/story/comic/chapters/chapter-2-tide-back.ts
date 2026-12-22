@@ -24,7 +24,7 @@ export const TIDE_BACK: ComicPage[] = [
         cues: [{ at: 200, cue: "trickle", volume: 0.7 }],
         camera: {
           from: { x: 0, y: 6, zoom: 1.14 },
-          to: { x: 0, y: -3, zoom: 1.16 },
+          to: { x: 0, y: -3, zoom: 1.14 },
           ms: 4000,
         },
         actors: [
