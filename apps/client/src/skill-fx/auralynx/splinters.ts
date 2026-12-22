@@ -22,6 +22,7 @@ export function splinters(
   life: number,
   seed: number,
   color: number,
+  toward?: { way: number; wide: number },
 ) {
   for (let i = 0; i < 3; i++)
     chips(
@@ -35,5 +36,6 @@ export function splinters(
       life,
       seed + i * 17,
       facetTones(color, i),
+      toward,
     );
 }

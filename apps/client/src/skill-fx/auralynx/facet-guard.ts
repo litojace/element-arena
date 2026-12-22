@@ -1,6 +1,6 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
-import { TAU, hash } from "../../fx-kits";
+import { TAU } from "../../fx-kits";
 import type { CrystalTones } from "../../ultimate-fx/crystal";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/solids";
@@ -8,22 +8,22 @@ import type { LastingFx, MoveFx } from "../move";
 import { facetTones } from "./splinters";
 
 /**
- * Facet Guard: six panes of cut crystal stand round her at the waist and
+ * Facet Guard: six pointed crystals stand round her feet, hip high, and
  * turn while the guard holds, catching the light in turn. The moment it is
  * over they stop, drop flat and fade. They stay under her chin.
  */
 const PANES = 6;
-/** Half the ring they walk, across and down; their middle under hers. */
-const WIDE = 34,
-  DEEP = 14,
-  WAIST = 9;
-const HIGH = 18,
-  HALF = 10;
+/** Half the ring they walk, across and down, round her `FEET`. */
+const WIDE = 36,
+  DEEP = 15,
+  FEET = 18;
+const HIGH = 29,
+  HALF = 9;
 /** Seconds to drop and fade, and to turn once round. */
 const GOES = 0.38,
   ROUND = 2.6;
 
-/** One pane on its foot at `at`: `face` is how much of it we see. */
+/** One crystal on its foot at `at`: `face` is how much of it we see. */
 function pane(
   fx: Fx,
   at: Pt,
@@ -34,35 +34,30 @@ function pane(
   alpha: number,
 ) {
   const g = fx.stand(at.y),
-    half = HALF * (0.28 + 0.72 * Math.abs(face)),
+    half = HALF * (0.55 + 0.45 * Math.abs(face)),
     spot = (u: number, v: number): Pt => ({
       x: at.x + u * half,
       y: at.y - v * high + u * face * 1.5,
     }),
-    edge = [
-      spot(-1, 0.26),
-      spot(-1, 0.76),
-      spot(-0.45, 1),
-      spot(0.45, 1),
-      spot(1, 0.76),
-      spot(1, 0.26),
-      spot(0.4, 0),
-      spot(-0.4, 0),
-    ];
-  g.lineStyle(2.8, tones.ink, alpha).strokePoints(edge, true, true);
-  g.fillStyle(tones.mid, 0.94 * alpha).fillPoints(edge, true);
-  g.fillStyle(tones.lit, 0.94 * alpha).fillPoints(
-    [edge[0], edge[1], edge[2], spot(-0.3, 0.7), spot(-0.3, 0.3), edge[7]],
-    true,
-  );
-  g.fillStyle(tones.shade, 0.94 * alpha).fillPoints(
-    [edge[4], edge[5], edge[6], spot(0.4, 0.3), spot(0.4, 0.7)],
+    [left, right, tip] = [spot(-1, 0.64), spot(1, 0.64), spot(-0.12, 1)],
+    [heelL, heelR, toe] = [spot(-0.72, 0.05), spot(0.72, 0.05), spot(0.1, 0)],
+    // The edge toward us, where its lit face meets its shaded one.
+    ridge = spot(0.1, 0.56),
+    edge = [heelL, left, tip, right, heelR, toe];
+  fx.ground
+    .fillStyle(tones.ink, 0.28 * alpha)
+    .fillEllipse(at.x + 3, at.y + 1, half * 2.5, half * 0.9);
+  g.lineStyle(3, tones.ink, alpha).strokePoints(edge, true, true);
+  g.fillStyle(tones.mid, alpha).fillPoints([heelL, left, ridge, toe], true);
+  g.fillStyle(tones.lit, alpha).fillPoints([left, tip, ridge], true);
+  g.fillStyle(tones.shade, alpha).fillPoints(
+    [tip, right, heelR, toe, ridge],
     true,
   );
   if (shine > 0.02)
     g.fillStyle(tones.core, shine * alpha).fillPoints(edge, true);
   g.lineStyle(1.3, tones.core, 0.95 * alpha).strokePoints(
-    [edge[1], edge[2], edge[3]],
+    [left, ridge, tip],
     false,
   );
 }
@@ -93,10 +88,10 @@ function drawGuard(fx: Fx, { held, age, gone }: Moment<Guard>) {
         fx,
         {
           x: at.x + Math.cos(a) * WIDE * out,
-          y: at.y + WAIST + HIGH * 0.5 + near * DEEP * out + lands * 0.4,
+          y: at.y + FEET + near * DEEP * out + lands * 0.4,
         },
         near,
-        HIGH * up * (1 - 0.82 * drop) + 2 * hash(i),
+        HIGH * up * (1 - 0.82 * drop),
         shine * (1 - drop),
         facetTones(color, i),
         alpha,
@@ -117,7 +112,7 @@ const lasting: LastingFx = (scene, { id, x, y, color }) =>
 const cast: MoveFx["cast"] = (scene, _a, x, y, _angle, color) =>
   fxFor(scene).burst({
     x,
-    y: y + WAIST,
+    y: y + FEET - 9,
     z: 8,
     count: 5,
     kind: "debris",

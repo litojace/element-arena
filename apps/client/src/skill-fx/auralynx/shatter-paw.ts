@@ -9,14 +9,21 @@ import { facetTones, splinters } from "./splinters";
 
 /**
  * Shatter Paw: a lynx's paw of crystal, claws out, slaps the floor under
- * whoever is in reach, seen from above. The floor cracks in a star and the
- * paw breaks up on it. It lies on the ground, so faces stay clear.
+ * whoever is in reach, seen from above. The floor cracks out from under it,
+ * and the paw breaks up and flies on along the blow. It lies on the ground, so faces stay clear.
  */
 /** Seconds: down flat, breaking, and the cracks gone. */
 const DOWN = 0.05,
   BREAKS = 0.2,
   LASTS = 0.75;
 const INK = 0x2c2358;
+/** Its size, and how far ahead of its middle its claws end at size 1 (px). */
+const PAW = 1.15,
+  CLAWS = 52;
+/** How many cracks, how far the longest runs, and the ring that joins them. */
+const CRACKS = 9,
+  SPREAD = 88,
+  RING = 44;
 
 /** Where a spot of the paw lies: `along` toward the claws, `side` across. */
 type Place = (along: number, side: number) => Pt;
@@ -95,43 +102,93 @@ function paw(
   );
 }
 
-/** The floor cracked in a star under it, each crack thinning to a point. */
-function cracks(
-  g: G,
+/** A jagged line across the floor from one spot to another. */
+function jagged(from: Pt, to: Pt, jog: number, seed: number): Pt[] {
+  const n = 5,
+    long = Math.hypot(to.x - from.x, to.y - from.y) || 1,
+    [nx, ny] = [-(to.y - from.y) / long, (to.x - from.x) / long];
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const k = i / n,
+      // One way, then the other: a break, never a bend.
+      off =
+        i === 0 || i === n
+          ? 0
+          : (i % 2 ? 1 : -1) * jog * (0.35 + hash(seed + i * 2.3));
+    return {
+      x: from.x + (to.x - from.x) * k + nx * off,
+      y: from.y + (to.y - from.y) * k + ny * off,
+    };
+  });
+}
+
+/** A gap along `line`, `wide` where it starts and closing toward its end. */
+function gap(line: Pt[], wide: number, ends = 0): Pt[] {
+  const [a, b] = [line[0], line[line.length - 1]],
+    long = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+    [nx, ny] = [-(b.y - a.y) / long, (b.x - a.x) / long],
+    side = (s: number) =>
+      line.map((p, i) => {
+        const w = s * (wide + (ends - wide) * (i / (line.length - 1)));
+        return { x: p.x + nx * w, y: p.y + ny * w };
+      });
+  return [...side(1), ...side(-1).reverse()];
+}
+
+/**
+ * The floor broken under it: gaps that run out jagged and uneven, fork, and
+ * are joined by a broken ring, none further off than her reach. They start
+ * `from` px out: under the paw's rim while it lies there, from the middle
+ * once it has broken up.
+ */
+function brokenFloor(
   at: Pt,
-  r: number,
+  reach: (way: number) => number,
+  from: number,
   seed: number,
-  color: number,
-  alpha: number,
-) {
-  // Dark, with her light at the bottom of it.
-  for (const [half, tone] of [
-    [4.2, INK],
-    [1.7, facetTones(color, 1).lit],
-  ])
-    for (let i = 0; i < 8; i++) {
-      const way = ((i + 0.6 * hash(seed + i)) / 8) * TAU,
-        far = r * (0.62 + 0.38 * hash(seed + i * 5)),
-        side = (s: number) =>
-          [
-            [0.12, 0],
-            [0.42, 0.2],
-            [0.66, -0.1],
-            [1, 0.08],
-          ].map(([k, off]) => {
-            const wide = s * half * (1 - k) ** 0.7;
-            return {
-              x: at.x + Math.cos(way + off) * far * k - Math.sin(way) * wide,
-              y:
-                at.y +
-                (Math.sin(way + off) * far * k + Math.cos(way) * wide) * SQ,
-            };
-          });
-      g.fillStyle(tone, 0.9 * alpha).fillPoints(
-        [...side(1), ...side(-1).reverse()],
-        true,
-      );
-    }
+): Pt[][] {
+  const spot = (way: number, d: number): Pt => ({
+      x: at.x + Math.cos(way) * d,
+      y: at.y + Math.sin(way) * d * SQ,
+    }),
+    ways = Array.from(
+      { length: CRACKS },
+      (_, i) => ((i + 0.7 * hash(seed + i * 1.3)) / CRACKS) * TAU,
+    ),
+    far = ways.map(
+      (way, i) => reach(way) * (i % 2 ? 0.62 : 0.85 + 0.15 * hash(seed + i)),
+    ),
+    ring = ways.map((way, i) => spot(way, Math.min(RING, far[i] * 0.8)));
+  return ways.flatMap((way, i) => {
+    const own = seed + i * 7,
+      fork = far[i] * 0.55,
+      turn = (hash(own) < 0.5 ? -1 : 1) * 0.38,
+      next = (i + 1) % CRACKS;
+    return [
+      gap(jagged(spot(way, from), spot(way, far[i]), 5, own), 6.5),
+      ...(fork > from
+        ? [
+            gap(
+              jagged(spot(way, fork), spot(way + turn, far[i] * 0.9), 3, own),
+              3.2,
+            ),
+          ]
+        : []),
+      ...(hash(own + 3) < 0.7
+        ? [gap(jagged(ring[i], ring[next], 3, own + 5), 2.4, 1.2)]
+        : []),
+    ];
+  });
+}
+
+/** Those gaps, dark, their near lips catching her crystal's light. */
+function cracks(g: G, gaps: Pt[][], color: number, alpha: number) {
+  const light = facetTones(color, 1).lit;
+  for (const pts of gaps)
+    g.fillStyle(light, 0.9 * alpha).fillPoints(
+      pts.map((p) => ({ x: p.x + 1.2, y: p.y + 2.2 })),
+      true,
+    );
+  for (const pts of gaps) g.fillStyle(INK, alpha).fillPoints(pts, true);
 }
 
 const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
@@ -140,41 +197,49 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     seed = hash(x * 3 + y) * 70,
     [dx, dy] = [Math.cos(angle), Math.sin(angle)],
     // Its claws end at her reach; it stays where it struck.
-    floor = {
-      x: here.x + dx * (a.range - 48),
-      y: here.y + 14 + dy * (a.range - 48),
+    out = a.range - CLAWS * PAW,
+    floor = { x: here.x + dx * out, y: here.y + 14 + dy * out },
+    /** How far a crack may run that way and still be within her reach. */
+    reach = (way: number) => {
+      const along = Math.cos(way - angle) * out;
+      return Math.min(
+        SPREAD,
+        Math.sqrt(along * along + a.range * a.range - out * out) - along,
+      );
     };
-  fx.shake(160, 0.0045);
+  fx.shake(180, 0.0055);
   shot(LASTS * 1000, (k) => {
     const t = k * LASTS,
       down = smoothstep(-DOWN, DOWN, t),
-      size = 1.3 - 0.3 * down,
-      whole = down * (1 - smoothstep(BREAKS - 0.02, BREAKS + 0.03, t)),
+      size = PAW * (1.3 - 0.3 * down),
+      breaks = smoothstep(BREAKS - 0.02, BREAKS + 0.03, t),
+      whole = down * (1 - breaks),
       place: Place = (along, side) => ({
         x: floor.x + (dx * along - dy * side) * size,
         y: floor.y + (dy * along + dx * side) * size * SQ - (1 - down) * 26,
       });
+    // Under the paw, on the same floor: the paw is painted after them.
     cracks(
-      fx.floorSolid,
-      floor,
-      62,
-      seed,
+      fx.ground,
+      brokenFloor(floor, reach, (1 - breaks) * 30 * PAW + 5, seed),
       color,
-      smoothstep(0, DOWN, t) * (1 - smoothstep(0.45, 1, k)),
+      smoothstep(0, DOWN, t) * (1 - smoothstep(0.5, 1, k)),
     );
     if (whole > 0) paw(fx.ground, place, angle, color, size, whole);
     if (t > BREAKS)
+      // Thrown on along the arc, and no further than her reach.
       splinters(
         fx,
-        { x: floor.x, y: floor.y - 5 },
+        { x: floor.x - dx * 14, y: floor.y - 5 - dy * 14 },
         5,
-        fx.lavish ? 3 : 2,
-        fx.reduced ? 26 : 56,
-        16,
+        fx.lavish ? 4 : 2,
+        ((CLAWS * PAW + 14) / 1.2) * (fx.reduced ? 0.5 : 1),
+        25,
         t - BREAKS,
         LASTS - BREAKS,
         seed,
         color,
+        { way: angle, wide: 1.2 },
       );
   });
 };

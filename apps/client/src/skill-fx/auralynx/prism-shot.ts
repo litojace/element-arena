@@ -1,12 +1,16 @@
 import type { Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
-import { hash, type G } from "../../fx-kits";
+import { TAU, hash, type G } from "../../fx-kits";
 import { PRISM } from "../../ultimate-fx/crystal";
-import { leaf } from "../../ultimate-fx/solids";
+import { leaf, type Pt } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
 import { prismBar } from "./prism-bar";
 import { facetTones, splinters } from "./splinters";
+
+/** Fans of light let out where it breaks, and one colour's width (radians). */
+const FANS = 3,
+  BEAM_WIDE = 0.36;
 
 /**
  * Prism Shot: a heavy three-sided bar of glass thrown end over end, the
@@ -54,37 +58,60 @@ function fly(g: G, pr: Projectile, now: number) {
   );
 }
 
+/**
+ * The light it held, let out along the floor: fans of straight-edged beams,
+ * the three colours side by side as a prism throws them, strongest at the
+ * break and thinning outward.
+ */
+function spectrum(g: G, at: Pt, far: number, turn: number, alpha: number) {
+  for (let i = 0; i < FANS * PRISM.length; i++) {
+    const band = i % PRISM.length,
+      from =
+        turn + (Math.floor(i / PRISM.length) / FANS) * TAU + band * BEAM_WIDE,
+      long = far * (band === 1 ? 1 : 0.84),
+      spot = (way: number, k: number): Pt => ({
+        x: at.x + Math.cos(way) * long * k,
+        y: at.y + Math.sin(way) * long * k * 0.66,
+      });
+    for (const [near, end, strength] of [
+      [0.06, 0.45, 1],
+      [0.45, 0.75, 0.72],
+      [0.75, 1, 0.4],
+    ])
+      g.fillStyle(PRISM[band], strength * alpha).fillPoints(
+        [
+          spot(from, near),
+          spot(from, end),
+          spot(from + BEAM_WIDE, end),
+          spot(from + BEAM_WIDE, near),
+        ],
+        true,
+      );
+  }
+}
+
 const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
   const fx = fxFor(scene),
     life = 0.55,
     seed = hash(x + y * 5) * 60;
   shot(life * 1000, (k) => {
     const t = k * life,
-      fan = smoothstep(-0.05, 0.07, t) * (1 - smoothstep(0.12, 0.34, t));
-    // The light it held, let out at once along the floor.
+      fan = smoothstep(-0.05, 0.05, t) * (1 - smoothstep(0.14, 0.4, t));
     if (fan > 0)
-      for (let i = 0; i < 6; i++) {
-        const way = seed + (i / 6) * Math.PI * 2,
-          far = a.radius * (1.7 + 1.3 * smoothstep(0, 0.2, t));
-        leaf(
-          fx.floorSolid,
-          { x: x + Math.cos(way) * 6, y: y + 16 + Math.sin(way) * 5 },
-          {
-            x: x + Math.cos(way) * far,
-            y: y + 16 + Math.sin(way) * far * 0.6,
-          },
-          9,
-          PRISM[i % 3],
-          0.9 * fan,
-        );
-      }
+      spectrum(
+        fx.ground,
+        { x, y: y + 16 },
+        a.radius * (2.7 + 1.9 * smoothstep(0, 0.16, t)),
+        seed,
+        0.95 * fan,
+      );
     splinters(
       fx,
       { x, y: y + 8 },
       10,
       fx.lavish ? 4 : 2,
-      fx.reduced ? 18 : 58,
-      16,
+      fx.reduced ? 22 : 72,
+      22,
       t,
       life,
       seed,

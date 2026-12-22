@@ -113,12 +113,16 @@ export function chips(
   life: number,
   seed: number,
   tones: CrystalTones,
+  /** Thrown `wide` radians either side of `way`; without it, all round. */
+  toward?: { way: number; wide: number },
 ) {
   const alpha = 1 - smoothstep(0.65, 1, t / life);
   if (alpha <= 0) return;
   for (let i = 0; i < count; i++) {
     const own = hash(seed + i * 3.7),
-      way = (i / count) * TAU + own,
+      way = toward
+        ? toward.way + toward.wide * (((i + own) / count) * 2 - 1)
+        : (i / count) * TAU + own,
       far = power * (0.5 + 0.7 * hash(seed + i * 1.9)) * (1 - Math.exp(-6 * t)),
       up = 25 + 60 * own,
       // Up and down once, then a low hop, then it lies.
