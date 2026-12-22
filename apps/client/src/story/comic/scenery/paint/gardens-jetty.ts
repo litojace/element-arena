@@ -5,6 +5,7 @@
  */
 import {
   blob,
+  castShade,
   css,
   fbm,
   grain,
@@ -93,6 +94,27 @@ function pile(c: Ctx, x: number, y: number, top: number, w: number) {
   }
 }
 
+/** The jetty's shade on the lake, to the right of the moon, broken by ripples. */
+function shadeOnWater(c: Ctx) {
+  const side = (x: number, y: number) => at(x, depthAt(y, WATER), WATER)[0];
+  const from = at(0, QUAY, WATER)[1],
+    to = at(0, END, WATER)[1];
+  castShade(
+    c,
+    (s) => {
+      for (let y = from; y < to; y += 3) {
+        // It reaches farther out, and tears wider, the nearer the eye.
+        const near = (y - from) / (to - from);
+        const tear = (fbm(y / 7, 3, 61, 2) - 0.5) * (40 + near * 70);
+        const x0 = side(LEFT, y),
+          x1 = side(RIGHT, y) + 16 + near * 26 + tear;
+        s.fillRect(x0, y, x1 - x0, 3.2);
+      }
+    },
+    6,
+  );
+}
+
 /**
  * Draw `paint` on the lake only: nothing on the jetty's boards (light on
  * the water, laid on after the scene).
@@ -116,19 +138,7 @@ export function jetty(c: Ctx) {
   // Depth steps evenly by how tall a board shows, so none is a sliver.
   const y0 = at(0, QUAY - 0.004, DECK)[1],
     y1 = at(0, END, DECK)[1];
-  // Its shade on the water, then the piles that stand behind the boards' lip.
-  const [sx0, sy0] = at(LEFT, QUAY, WATER),
-    [sx1] = at(RIGHT, QUAY, WATER),
-    [sx2, sy2] = at(RIGHT, END, WATER),
-    [sx3] = at(LEFT, END, WATER);
-  trace(c, [
-    [sx0 + 12, sy0],
-    [sx1 + 34, sy0],
-    [sx2 + 60, sy2],
-    [sx3 + 14, sy2],
-  ]);
-  c.fillStyle = css(GARDEN.waterDeep, 0.75);
-  c.fill();
+  shadeOnWater(c);
   for (const z of [0.9, 0.8, 0.72])
     for (const x of [LEFT, RIGHT]) {
       const [px, py] = at(x, z, WATER);

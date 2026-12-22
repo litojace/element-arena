@@ -124,7 +124,7 @@ export function hedge(c: Ctx, h: Hedge, seed: number, lamps: Garden) {
   }
   for (const e of h.eyes ?? [])
     lamps.add(
-      "eyes",
+      "always",
       catEyes(
         c,
         A[0] + (B[0] - A[0]) * e,

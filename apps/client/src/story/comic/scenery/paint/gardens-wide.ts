@@ -8,10 +8,11 @@
  */
 import { FRAME } from "../vale-frame";
 import { clamp01, css, mix, rng, type Ctx } from "./brush";
-import { CREST, POND, QUAY, at, ground, shore } from "./gardens-hill";
+import { CREST, POND, QUAY, across, at, ground, shore } from "./gardens-hill";
 import { bridge, teahouse, yardWall } from "./gardens-houses";
 import { jetty, onWater } from "./gardens-jetty";
 import type { Depth, Garden } from "./gardens-lamps";
+import { glowPoint } from "./gardens-lanterns";
 import { MAZE, hedge } from "./gardens-maze";
 import { GARDEN } from "./gardens-palette";
 import { Planting } from "./gardens-planting";
@@ -113,11 +114,29 @@ function planting(on: Planting) {
   on.pondStones();
 }
 
+/**
+ * Glim, the kid who still glows a little, on the path to the teahouse: in
+ * the dark, the only warm thing in the picture.
+ */
+function glim(on: Planting, lamps: Garden) {
+  const z = 1.22;
+  const [x, y] = at(across(0.363, z), z);
+  on.add(z, () =>
+    lamps.add("always", {
+      ...glowPoint(x, y - 13, 13, 0.55),
+      reach: 150,
+      pool: { x, y, rx: 120, ry: 30 },
+      halo: 120,
+    }),
+  );
+}
+
 function daylight(c: Ctx, lamps: Garden) {
   ground(c);
   const on = new Planting(c, lamps);
   buildings(c, on, lamps);
   planting(on);
+  glim(on, lamps);
   on.paint();
   shore(c);
   jetty(c);
@@ -126,11 +145,11 @@ function daylight(c: Ctx, lamps: Garden) {
 const MOON_AT = { x: W * 0.375, y: H * 0.125, r: 38 };
 
 /** The moon over the hill: brighter up on the crest and by the water. */
-const SCENE: NightScene<Depth | "eyes"> = {
+const SCENE: NightScene<Depth | "always"> = {
   w: W,
   h: H,
   daylight,
-  always: ["eyes"],
+  always: ["always"],
   moon: (x, y) =>
     1.02 -
     0.2 * clamp01(Math.abs(x - MOON_AT.x) / (W * 0.6)) -

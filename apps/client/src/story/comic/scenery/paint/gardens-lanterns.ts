@@ -146,6 +146,9 @@ export function paperLantern(
     g.lineTo(x, cy + r * 1.7);
     ink(g, 1.1, 0.8);
   };
+  // Out, its paper is thin and gray, a ghost of its colour: only a flame
+  // behind it brings the colour up.
+  const out = mix(col, GARDEN.stoneShade, 0.78);
   const paper = c.createRadialGradient(
     x - r * 0.35,
     cy - r * 0.4,
@@ -154,9 +157,9 @@ export function paperLantern(
     cy,
     r * 1.15,
   );
-  paper.addColorStop(0, css(tone(col, 0.35)));
-  paper.addColorStop(0.6, css(col));
-  paper.addColorStop(1, css(tone(col, -0.35)));
+  paper.addColorStop(0, css(tone(out, 0.22)));
+  paper.addColorStop(0.6, css(out));
+  paper.addColorStop(1, css(tone(out, -0.35)));
   body(c);
   c.fillStyle = paper;
   c.fill();

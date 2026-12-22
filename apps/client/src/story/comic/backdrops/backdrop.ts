@@ -19,9 +19,19 @@ export interface ScenePiece {
    * small and high (the birds).
    */
   anchor?: "centre" | "top" | "left" | "flock";
-  /** Clouds drift, birds glide across, a near tuft sways (story-scenery.css). */
-  motion?: "drift" | "glide" | "sway";
+  /**
+   * Clouds drift, birds glide across, a near tuft sways, crystals' light
+   * rises and falls (story-scenery.css).
+   */
+  motion?: "drift" | "glide" | "sway" | "breathe";
 }
+
+/**
+ * The light a place stands in, if not plain day: laid thinly over its cast
+ * too, so a figure is lit as its scene is (story-scenery.css). In "dim" and
+ * "night" a caption is cream, not ink.
+ */
+export type SceneLight = "late" | "dim" | "night";
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
@@ -32,4 +42,5 @@ export interface Backdrop {
    * no figure casts a shade).
    */
   ground: "painted" | "strip" | "none";
+  light?: SceneLight;
 }
