@@ -14,8 +14,18 @@ Picture: `claude/skills-upgrade-c` at 03d944f1.
 - **Shell Ricochet, Aftershock:** no change. The scrape, the knocks off the
   walls and the hopping plates have their sounds already.
 
+## Voltkit (`voltkit.mp4`, `voltkit.patch`)
+
+Picture: `claude/skills-upgrade-a` at eb85f6b73.
+
+- **Static Lance:** wherever it lands, on somebody or not, its point goes into
+  the floor 0.06 s on and it splits at 0.3 s. A miss had no landing sound.
+- **Spark Dart, Lightning Rod, Static Glide:** no change. The dart's bits and
+  the ring's bolts are light static, and the rod folds as its current dies.
+
 ## Applying the patches
 
 `git am` on `claude/for-1-1-sounds` (made at 4475f42b), in this order:
 `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
-`redrawn-skills/terradon.patch`. Terradon's also goes on alone.
+`redrawn-skills/terradon.patch`, `redrawn-skills/voltkit.patch`. The last two
+also go on alone.
