@@ -245,6 +245,8 @@ function jumps(
     seed = Math.round(x + ty);
   shot(320, (k) => {
     const alpha = fadeInOut(k, 0.1, 0.45),
+      // Behind both, so it crosses neither face, whichever way it jumps.
+      g = fx.stand(Math.min(y, ty) - 2),
       strand = (n: number) =>
         currentLine(
           { x, y: y - 8 },
@@ -258,13 +260,13 @@ function jumps(
           },
         );
     drawCurrent(
-      fx.solid,
+      g,
       strand(1),
       2.4,
       { body: ARC, lit: 0xffffff, shade: ARC },
       alpha,
     );
-    drawCurrent(fx.solid, strand(0), 3.4, boltTones(color), alpha);
+    drawCurrent(g, strand(0), 3.4, boltTones(color), alpha);
   });
 }
 
