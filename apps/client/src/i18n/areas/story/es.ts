@@ -1,14 +1,18 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-es";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-es";
 import c3 from "./c3-es";
+import { storyC3Why } from "./c3-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
   ...c2,
   ...c3,
+  ...storyC3Why,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",
@@ -127,7 +131,7 @@ const lines: Lines<typeof story> = {
     "Noquea a {n} rivales con {s} s de diferencia como mucho",
   "story.goal.roundElements": "Gana rondas con {n} elementos distintos",
   "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
-  "story.goal.escortAbove.fawnfare": "Que Fawnfare no baje del {pct}% de vida",
+  "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.championOf": "Gana con {names}",
 };

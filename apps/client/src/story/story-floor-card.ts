@@ -12,6 +12,7 @@ import { LIVE_COUNTDOWN } from "../overlay";
 import { spireMechanicBorrowed, spireMechanicHint } from "../spire-words";
 import { actions, esc } from "../ui/components";
 import { stageKicker } from "./stage-label";
+import { stageWhy } from "./stage-why";
 import { storyCaptainName, storyFloor, type StoryFloor } from "./story-floor";
 import { goalText } from "./story-goal-words";
 import { stageRuleLines } from "./story-rules";
@@ -68,7 +69,7 @@ export function storyFloorCard(
   return {
     kicker,
     title: heading,
-    body: `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${esc(t("story.brief.label"))}">${said}<span class="ui-kicker">${esc(t("storymap.goals"))}</span><ul class="spire-rules">${goals}</ul></div>`,
+    body: `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${esc(t("story.brief.label"))}">${stageWhy(floor.stage.id)}${said}<span class="ui-kicker">${esc(t("storymap.goals"))}</span><ul class="spire-rules">${goals}</ul></div>`,
     actions: actions(
       readyButton(t("spire.brief.ready"), t("spire.brief.ready")),
     ),

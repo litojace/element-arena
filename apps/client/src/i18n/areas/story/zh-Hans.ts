@@ -1,14 +1,18 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-zh-Hans";
 import c3 from "./c3-zh-Hans";
+import { storyC3Why } from "./c3-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
   ...c2,
   ...c3,
+  ...storyC3Why,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
@@ -113,7 +117,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
   "story.goal.roundElements": "用 {n} 种不同元素赢下一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
-  "story.goal.escortAbove.fawnfare": "让 Fawnfare 的血量始终高于 {pct}%",
+  "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
   "story.goal.championOf": "用{names}获胜",
 };

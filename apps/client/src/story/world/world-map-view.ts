@@ -31,6 +31,7 @@ import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
 import { stageLabel } from "../stage-label";
 import { stageRuleLines } from "../story-rules";
+import { stageWhy } from "../stage-why";
 import {
   allStars,
   nextStop,
@@ -252,7 +253,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
     const act = stop.open
       ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-read="${esc(stop.id)}"><span>${esc(t("storymap.comic.read"))}</span></button></div>`
       : locked;
-    return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t(comic && startsChapter(comic) ? "storymap.comic.line" : "storymap.comic.next"))}</p>${act}</aside>`;
+    return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t(comic && startsChapter(comic) ? "storymap.comic.line" : "storymap.comic.next"))}</p>${act}</aside>`;
   }
   const { stage, state } = stop;
   const bits = state?.stars ?? 0;
@@ -276,7 +277,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
           !!state?.claimed,
         );
   const act = state?.open ? stageButtons(stage.id, encore) : locked;
-  return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3>${rules}<div class="wm-goals">${goalsHeading(encore)}<ul>${goals}</ul></div>${encoreBlock(stage.id, encore)}${reward}${act}</aside>`;
+  return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3>${stageWhy(stage.id)}${rules}<div class="wm-goals">${goalsHeading(encore)}<ul>${goals}</ul></div>${encoreBlock(stage.id, encore)}${reward}${act}</aside>`;
 }
 
 /* ------------------------------------------------------------ the Notebook */

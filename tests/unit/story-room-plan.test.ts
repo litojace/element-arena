@@ -41,7 +41,10 @@ describe("story room plans", () => {
           ).toBe(true);
         expect(plan.foes.every((f) => f.champion)).toBe(true);
         if (encore)
-          expect(plan.foes.every((f) => f.level === "hard")).toBe(true);
+          // Hard, but for a foe whose row says otherwise.
+          expect(plan.foes.map((f) => f.level)).toEqual(
+            s.foes.map((f) => f.encore ?? "hard"),
+          );
         expect(plan.allies.map((a) => a.champion)).toEqual(s.allies ?? []);
         expect(plan.allies.every((a) => a.level === STORY_ALLY.level)).toBe(
           true,

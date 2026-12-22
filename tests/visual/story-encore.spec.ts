@@ -3,9 +3,10 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { expectNoFontFallback } from "./font-fallback";
-import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
+import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { ISLAND, setInsets, type Insets } from "./ui-measure";
+import { openTrail, pickStop } from "./story-trail-open";
+import { ISLAND, type Insets } from "./ui-measure";
 
 // The Encore's way in on a chapter's trail (apps/client/src/story/world/
 // encore.ts): before the third star the card says what opens it; after it,
@@ -60,32 +61,6 @@ const CASES = [
   },
 ];
 
-async function openTrail(
-  page: Page,
-  lang: string,
-  inset?: Insets,
-  state = STATE,
-) {
-  await skipTour(page);
-  await page.addInitScript(
-    ({ state, lang }) => {
-      (window as any).__story = state;
-      localStorage.setItem("ea-locale", lang);
-      localStorage.setItem("ea-reduce-motion", "on");
-    },
-    { state, lang },
-  );
-  await openHub(page);
-  if (inset) await setInsets(page, inset);
-  await openPlayModes(page);
-  await page.locator('.play-modes [data-play="story"]').click();
-  await page.click("[data-wm-trail]");
-  await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
-    timeout: 15_000,
-  });
-  await page.evaluate(() => document.fonts.ready);
-}
-
 for (const size of SIZES)
   test.describe(`the Encore on the map at ${size.name}`, () => {
     test.use({
@@ -95,20 +70,10 @@ for (const size of SIZES)
     });
     for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
       test(`waits, opens, is won (${lang})`, async ({ page }, info) => {
-        await openTrail(page, lang, size.inset);
+        await openTrail(page, lang, STATE, size);
         const card = page.locator(".wm-card");
         for (const c of CASES) {
-          const stop = page.locator(`.wt-view [data-wm-stop="${c.id}"]`);
-          await stop.evaluate((e: HTMLElement) => e.click());
-          // Bring it into view as Tab does (trail-mount.ts, onFocus): at
-          // once with Reduce motion on, and with no wheel event to lose on
-          // a busy machine.
-          await stop.evaluate((e: HTMLElement) => {
-            e.blur();
-            e.focus({ preventScroll: true });
-            e.blur();
-          });
-          await expect(stop).toBeInViewport({ ratio: 1 });
+          const stop = await pickStop(page, c.id);
           await settle(page);
           await expect(stop.locator(".wm-encore-note")).toHaveCount(c.mark);
           await expect(card.locator(".wm-encore-note.is-won")).toHaveCount(
@@ -176,7 +141,7 @@ for (const size of SIZES)
       test(`every stage's card holds its Encore whole (${lang})`, async ({
         page,
       }) => {
-        await openTrail(page, lang, size.inset, ALL_WON);
+        await openTrail(page, lang, ALL_WON, size);
         const card = page.locator(".wm-card");
         for (const id of STAGES) {
           await page
