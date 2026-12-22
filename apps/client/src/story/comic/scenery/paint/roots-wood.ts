@@ -79,11 +79,13 @@ export interface RootLook {
   grows?: number;
   /** How long it keeps its first thickness: 1 thins evenly, 3 only late. */
   holds?: number;
+  /** How long a step of it is (px): 5, or shorter where it is seen up close. */
+  step?: number;
 }
 
 /** Its spine: the curve, with swellings and knuckles on its thickness. */
 export function spineOf(points: readonly Point[], look: RootLook): Spine[] {
-  const line = smooth(points, 5);
+  const line = smooth(points, look.step ?? 5);
   const [swells, spreads] = look.flare ?? [0, 0];
   const along = [0];
   for (let i = 1; i < line.length; i++)

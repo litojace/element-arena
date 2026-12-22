@@ -62,6 +62,7 @@ export { bodiesReady, drawBody, prepareBodies } from "./story/bodies/bodies";
 export { bumpBack } from "./story/floor/bump-back";
 export { drawFloor, prepareFloor } from "./story/floor/floor-drawings";
 export { showStoryWord, wordPlace } from "./story/floor/story-word";
+export { dropStoryCourt, storyCourtLoaded } from "./story/court/court-pictures";
 export { lastNote } from "./story/finale/last-note";
 export {
   SpireCourtRig,
@@ -107,4 +108,9 @@ export {
   GroundTextures,
   release as releasePicture,
 } from "./court-paint/ground-textures";
-export { isPaintedFloor } from "./court-paint/jobs";
+export {
+  isPaintedFloor,
+  paintJobDensity,
+  paintJobKey,
+  worldEdge,
+} from "./court-paint/jobs";

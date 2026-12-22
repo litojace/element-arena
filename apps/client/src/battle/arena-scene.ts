@@ -79,7 +79,7 @@ import {
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
 import type { GroundTextures } from "../court-paint/ground-textures";
-import type { PaintJob } from "../court-paint/jobs";
+import type { PaintJob, WorldJob } from "../court-paint/jobs";
 import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
 import { BUILD, deviceKind, perfMode } from "../battle-perf";
@@ -149,7 +149,6 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
-import type { IllustratedRaidFloor } from "../raid-arena-art";
 import {
   RaidCamera,
   raidDreaming,
@@ -384,7 +383,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Shared floor textures continue into dim, non-playable scenery around the court. */
   /** The world round a raid court (world-art/), painted once per arena. */
   raidWorld: Phaser.GameObjects.Image[] = [];
-  private raidWorldId = "";
+  private raidWorldKey = "";
   /** The Spire's court: sky, cover, stairs and number (spire-court-rig.ts). */
   spireRig?: SpireCourtRig;
   /** The Spire floor on show, and the next one already painted. */
@@ -449,13 +448,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * background takes the painting's edge colour, so a view even wider than
    * the painting (a tall portrait screen) carries on in the same tone.
    */
-  private showRaidWorld(id: IllustratedRaidFloor | undefined) {
-    if (id === this.raidWorldId) {
-      for (const band of this.raidWorld) band.setVisible(!!id);
+  private showRaidWorld(world: WorldJob | undefined) {
+    const key = world ? kit.paintJobKey(world) : "";
+    if (key === this.raidWorldKey) {
+      for (const band of this.raidWorld) band.setVisible(!!key);
       return;
     }
-    const old = this.raidWorldId ? `raid-world-${this.raidWorldId}` : "";
-    this.raidWorldId = id ?? "";
+    const old = this.raidWorldKey;
+    this.raidWorldKey = key;
     for (const band of this.raidWorld)
       band.setTexture("__DEFAULT").setVisible(false);
     if (old && this.textures.exists(old)) {
@@ -463,13 +463,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.textures.remove(old);
       kit.releasePicture(source);
     }
-    if (!id) {
+    if (!world) {
       this.cameras.main.setBackgroundColor(ARENA_BACKGROUND);
       return;
     }
     // Painted across frames before showArena shows this court (court-paint/).
-    const key = `raid-world-${id}`;
-    const s = kit.WORLD_DENSITY;
+    const s = kit.paintJobDensity(world);
     const texture = this.textures.get(key);
     // The four bands, in world px: everything in WORLD but the court.
     const { width: W, height: H } = RULES;
@@ -501,7 +500,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         .setName(`raid-world-${name}`)
         .setVisible(true);
     });
-    this.cameras.main.setBackgroundColor(kit.RAID_WORLDS[id].edge);
+    this.cameras.main.setBackgroundColor(kit.worldEdge(world));
   }
   /** This court's stands, apron, beyond or surround is already placed. */
   private courtStandsMade(
@@ -573,7 +572,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const laid =
       court && !raid ? kit.courtLayoutKey(court, layout ?? ARENAS[court]) : "";
     const id = spire
-      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}`
+      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}${spireCourt?.look ? `-${spireCourt.look}${spire.open ? "-open" : ""}` : ""}`
       : court
         ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;
@@ -584,7 +583,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return this.groundOf(
       s.arena ?? "classic",
       !!s.raid,
-      kit.spireCourtView(s.raid),
+      kit.spireCourtView(s.raid, s.story?.stageId),
       layoutOf(s),
     );
   }
@@ -612,14 +611,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           : court
             ? `court-${laid}`
             : arena;
-    const world =
-      raid && !spire
-        ? courtRaid
-          ? "raid-coliseum"
-          : kit.isIllustratedRaidFloor(arena)
-            ? arena
-            : undefined
+    const raidWorld = courtRaid
+      ? "raid-coliseum"
+      : kit.isIllustratedRaidFloor(arena)
+        ? arena
         : undefined;
+    const look = spireCourt?.look;
+    const world: WorldJob | undefined = look
+      ? { kind: "story-world", court: look }
+      : raid && !spire && raidWorld
+        ? { kind: "raid-world", world: raidWorld }
+        : undefined;
+    // A story court is a painting: its pictures load first (story/court/).
+    if (look && !kit.storyCourtLoaded(look)) return;
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.
@@ -628,8 +632,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       court ? (layout ?? ARENAS[court]) : undefined,
     );
     const jobs: PaintJob[] = floorJob ? [floorJob] : [];
-    if (world && world !== this.raidWorldId)
-      jobs.push({ kind: "raid-world", world });
+    if (world && kit.paintJobKey(world) !== this.raidWorldKey) jobs.push(world);
     if (standsOn && court)
       for (const kind of ["stands", "apron"] as const)
         if (!this.courtStandsMade(court, kind))
@@ -670,6 +673,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Round a raid court: its own painted world, out past anything the
     // camera shows. The Spire keeps its sky instead.
     this.showRaidWorld(world);
+    if (look) kit.dropStoryCourt(look);
     // Grumblecrag's raid shows its own pillars, not the court's blocks.
     if (court && !raid) this.ensureBlocks(court, layout ?? ARENAS[court]);
     this.activeBlocks = court && !raid ? laid : undefined;
@@ -1554,7 +1558,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (state?.raid?.boss === "emberwing") kit.prewarmTerrace(this);
     // The Spire's court: the floor it starts on (the next one is painted
     // while its stairs are open; the boss floor's pillars just above).
-    kit.prewarmSpireCourt(this, kit.spireCourtView(state?.raid));
+    kit.prewarmSpireCourt(
+      this,
+      kit.spireCourtView(state?.raid, state?.story?.stageId),
+    );
     // So are the arena's painted pieces (islands, rune pads and the rest).
     if (state?.raid) {
       kit.prewarmLagoon(this, state);
@@ -2279,7 +2286,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.showArena(
       state.arena ?? "classic",
       !!state.raid,
-      kit.spireCourtView(state.raid),
+      kit.spireCourtView(state.raid, state.story?.stageId),
       layoutOf(state),
     );
     this.updateBlocks(arenaClock(), state.raid?.pillars);
