@@ -170,7 +170,7 @@ function swing(
       fade = 1 - smoothstep(0.55, 1, k);
     if (swept < 2 * half) drag(2 * half * turned);
     furrow(fx, path, { x: from.x, y: from.y + BOULDER - RISE }, tones, fade);
-    const now = fx.reduced ? onSwing(from, half) : path[path.length - 1];
+    const now = path[path.length - 1];
     if (!fx.reduced && ms >= SWING) {
       const heading = angle + half + Math.PI / 2;
       if (!broke) {
