@@ -12,7 +12,7 @@
  */
 import { BACKDROPS, type ComicBackdrop } from "./backdrops";
 import { LAYER_ORDER, type LayerName } from "./backdrops/backdrop";
-import type { Comic } from "./comic-types";
+import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
 
@@ -29,14 +29,15 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
   return [...names];
 }
 
-/** The painted props a comic's panels place (their rocks with a picture). */
+/** A prop's painted picture: its own, or its rock's, if that has one. */
+const propPicture = (p: ComicProp): string | undefined =>
+  "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
+
+/** The painted props a comic's panels place. */
 export function propPicturesFor(comic: Comic): string[] {
   return comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      (panel.props ?? []).flatMap((p) => {
-        const name = PAINTED_ROCKS[p.rock];
-        return name ? [name] : [];
-      }),
+      (panel.props ?? []).flatMap((p) => propPicture(p) ?? []),
     ),
   );
 }
@@ -53,14 +54,14 @@ export const loadScenery = (comic: Comic) =>
     ...propPicturesFor(comic),
   ]);
 
-/** A rock's painted picture, decoded, or undefined (it keeps the kit's sprite). */
-export const paintedRock = (
-  rock: number,
+/** A prop's picture, decoded, or undefined (a rock keeps the kit's sprite). */
+export function paintedProp(
+  prop: ComicProp,
   pictures: ReadonlyMap<string, HTMLImageElement>,
-) => {
-  const name = PAINTED_ROCKS[rock];
-  return name ? pictures.get(name) : undefined;
-};
+) {
+  const name = propPicture(prop);
+  return name === undefined ? undefined : pictures.get(name);
+}
 
 /**
  * The elements a layer of `backdrop` holds: a copy of each of its decoded

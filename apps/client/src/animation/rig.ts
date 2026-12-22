@@ -24,6 +24,7 @@ import {
   type MoveAccent,
   type MoveStage,
 } from "./champion-moves";
+import { SITS } from "./champion-sits";
 import {
   AnimationController,
   facing,
@@ -630,7 +631,10 @@ export class FighterRig {
     }
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
-    this.restLift = floats && !reduced && state !== "defeat" ? HOVER_LIFT : 0;
+    this.restLift =
+      floats && !reduced && state !== "defeat" && state !== "sit"
+        ? HOVER_LIFT
+        : 0;
     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
     if (moving && !reduced) {
       const stride =
@@ -912,7 +916,9 @@ export class FighterRig {
         ? ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
           ? VICTORIES[this.character]
-          : undefined;
+          : state === "sit"
+            ? SITS[this.character]
+            : undefined;
     const accents: [MoveAccent, number][] = [];
     if (ownMove) {
       const at = reduced ? SETTLED : t;

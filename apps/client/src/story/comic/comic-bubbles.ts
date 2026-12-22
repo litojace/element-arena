@@ -16,6 +16,8 @@
  * fine). Styles: themes/poster/story.css.
  */
 
+import { fitLettering } from "./comic-lettering";
+
 /** A bubble never grows past this share of its panel's width. */
 export const BUBBLE_MAX_SHARE = 0.68;
 /** Nor shrinks its widest allowed line under this, in px. */
@@ -276,17 +278,19 @@ export function fitBubbles(root: ParentNode) {
 }
 
 /**
- * Keep the comic's bubbles fitted while it is open: now, once the fonts
- * are in, and on every resize. Returns the stop.
+ * Keep the comic's bubbles (and words lettered on things) fitted while it
+ * is open: now, once the fonts are in, and on every resize. Returns the stop.
  */
 export function keepBubblesFitted(layer: HTMLElement): () => void {
-  fitBubbles(layer);
+  const fit = () => {
+    fitBubbles(layer);
+    fitLettering(layer);
+  };
+  fit();
   let open = true;
-  void document.fonts?.ready.then(() => open && fitBubbles(layer));
+  void document.fonts?.ready.then(() => open && fit());
   const watch =
-    typeof ResizeObserver === "undefined"
-      ? undefined
-      : new ResizeObserver(() => fitBubbles(layer));
+    typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(fit);
   watch?.observe(layer);
   return () => {
     open = false;

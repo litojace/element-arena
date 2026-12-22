@@ -59,7 +59,8 @@ export function motionEnds(panel: ComicPanel) {
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
     if (a.rise) ends.push(a.rise.at + a.rise.ms);
-    for (const b of a.beats ?? []) ends.push(b.at + 700);
+    for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
+      ends.push(b.at + 700);
   }
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
   for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
@@ -90,6 +91,16 @@ export function moodAt(a: ComicActor, ms: number): Mood | undefined {
   return mood;
 }
 
+/** The pose an actor holds at `ms`: its last change by then, or its first. */
+export function heldAt(a: ComicActor, ms: number): AnimationState {
+  let pose = a.pose;
+  for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
+  return pose;
+}
+
+/** An actor's pose once its panel has played (what its still shows). */
+export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
+
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
@@ -111,7 +122,8 @@ export function actorFrame(
   still = false,
 ): ActorFrame {
   const beats = a.beats ?? [];
-  const base: AnimationState = held(a.pose) ? a.pose : "idle";
+  const pose = heldAt(a, ms);
+  const base: AnimationState = held(pose) ? pose : "idle";
   const frame: ActorFrame = {
     held: base,
     dx: 0,
