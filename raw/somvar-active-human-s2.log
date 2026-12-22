@@ -1,0 +1,5 @@
+variant active
+raid-sim: human bots, 10 runs per cell, seed 2, bosses somnara, sizes 2, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+somnara      2    2  0.35   80%   0%   25   30   27         81/121   90%/80%    0.6      124     51%   24%   nightmare 0.2, lullaby 0.2, whale-song 0.1, falling-stars 0.1
+done in 4 s

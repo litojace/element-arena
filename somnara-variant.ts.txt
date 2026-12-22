@@ -1,0 +1,45 @@
+// Balance harness only: Snoozaku with one thing changed, then raid-sim.
+import { SOMNARA } from "../../packages/shared/src/raid.js";
+import { SomnaraArena } from "../../apps/server/src/raid-somnara.js";
+const v = process.env.VARIANT ?? "none";
+const S = SOMNARA as any, P = SomnaraArena.prototype as any;
+const off = v.match(/^no-(.+)$/)?.[1];
+if (off) {
+  const pattern = P.pattern, reactions = P.reactions;
+  P.pattern = function () { return pattern.call(this).filter((k: string) => k !== off); };
+  P.reactions = function (s: unknown) { return reactions.call(this, s).filter((r: any) => r.kind !== off); };
+  if (off === "lullaby") { const w = P.worldStep; P.worldStep = function (...a: any[]) { this.thrashAt = Infinity; return w.apply(this, a); }; }
+} else if (v === "dream-13s") S.sequence.seconds = 13;
+else if (v === "dream-short") { const l = P.dreamLength; P.dreamLength = function () { return Math.max(2, l.call(this) - 1); }; }
+else if (v === "dream-solo") { S.sequence.seconds = 13; const l = P.dreamLength; P.dreamLength = function () { return Math.max(2, l.call(this) - 1); }; }
+else if (/^(split-)?dream-[\d.]+$/.test(v)) {
+  S.sequence.seconds = +v.split("-").pop()!;
+  if (v.startsWith("split-")) {
+    // Friends who share the pads out: whoever is nearest the next rune's pad steps on it.
+    const hint = P.botHint;
+    P.botHint = function (bot: any, input: any, go: any) {
+      const d = this.raid.dream;
+      const pad = d && this.pads().find((q: any) => q.rune === this.sequence[d.step]);
+      const near = pad && this.heroes().filter((p: any) => p.hp > 0 && !this.has(p, "sleep"))
+        .sort((a: any, b: any) => Math.hypot(a.x - pad.x, a.y - pad.y) - Math.hypot(b.x - pad.x, b.y - pad.y))[0];
+      if (!near) return hint.call(this, bot, input, go);
+      const dreamer = d.dreamerId;
+      d.dreamerId = near.id;
+      try { return hint.call(this, bot, input, go); } finally { d.dreamerId = dreamer; }
+    };
+  }
+} else if (v === "nightmare-half") S.sequence.nightmare = 13;
+else if (v === "active") {
+  // Whoever isn't stepping the runes fights and dodges on, as a person would.
+  const hint = P.botHint;
+  P.botHint = function (bot: any, input: any, go: any) {
+    const d = this.raid.dream;
+    if (!d || this.raid.quietZone) return hint.call(this, bot, input, go);
+    const runner = this.bots.has(d.dreamerId) ? d.dreamerId : this.heroes().find((p: any) => p.hp > 0 && this.bots.has(p.id))?.id;
+    if (runner === bot.id) return hint.call(this, bot, input, go);
+    this.raid.dream = undefined;
+    try { return hint.call(this, bot, input, go); } finally { this.raid.dream = d; }
+  };
+} else if (v !== "none") throw new Error(`VARIANT: ${v}?`);
+console.log("variant", v);
+await import("./raid-sim.js");

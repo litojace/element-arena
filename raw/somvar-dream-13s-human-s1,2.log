@@ -1,0 +1,6 @@
+variant dream-13s
+raid-sim: human bots, 180 runs per cell, seed 2, bosses somnara, sizes 1,2, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+somnara      2    1  0.35   87%   0%   30   37   35        100/148  100%/98%    0.3       77     65%   23%   nightmare 0.1, tail-splash 0.1, lullaby 0.1, falling-stars 0.0
+somnara      2    2  0.35   99%   0%   30   32   33         98/119 100%/100%    0.1       53     52%   23%   nightmare 0.0, tail-splash 0.0, falling-stars 0.0, whale-song 0.0
+done in 116 s

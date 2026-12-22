@@ -1,0 +1,6 @@
+variant no-whale-song
+raid-sim: human bots, 180 runs per cell, seed 2, bosses somnara, sizes 1,2, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+somnara      2    1  0.35   81%   0%   30   37   33         99/152  100%/96%    0.4       95     65%   25%   lullaby 0.2, nightmare 0.1, tail-splash 0.1, falling-stars 0.0
+somnara      2    2  0.35   66%   0%   30   31   32         97/123  100%/77%    0.8       70     49%   21%   lullaby 0.3, nightmare 0.3, tail-splash 0.2, falling-stars 0.0
+done in 104 s
