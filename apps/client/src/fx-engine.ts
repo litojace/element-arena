@@ -1,3 +1,4 @@
+import { drawnPoints } from "./fx-drawn-points";
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
@@ -170,8 +171,11 @@ export interface FxFrameStats {
   softCover: number;
   /** Radius factor the glow budget applied to decorative glows (1: none). */
   shrink: number;
+  /** Points of the shapes drawn (fx-drawn-points.ts), counted when read. */
+  readonly points: number;
 }
-const emptyStats = (): FxFrameStats => ({
+type FrameWork = Omit<FxFrameStats, "points">;
+const emptyWork = (): FrameWork => ({
   glows: 0,
   softs: 0,
   particles: 0,
@@ -271,8 +275,8 @@ export class Fx {
    */
   glowBudget = Infinity;
   /** The last finished frame's work: what the GPU had to fill (fxStats). */
-  readonly stats: FxFrameStats = emptyStats();
-  private work = emptyStats();
+  readonly stats: FxFrameStats;
+  private work = emptyWork();
   /** Decorative glow area this frame at full size (world px²). */
   private decorArea = 0;
   /** This frame's decorative glow sprites, sized at the frame's end. */
@@ -315,6 +319,14 @@ export class Fx {
       softDepth: 3.55,
     };
     this.current = this.top;
+    const points = () =>
+      this.layers.reduce((sum, layer) => sum + drawnPoints(layer), 0);
+    this.stats = {
+      ...emptyWork(),
+      get points() {
+        return points();
+      },
+    };
     const ev = scene.events;
     ev.on(PRE_UPDATE, this.begin, this);
     ev.on(POST_UPDATE, this.end, this);
@@ -348,7 +360,7 @@ export class Fx {
     this.used = 0;
     this.usedFloor = 0;
     this.usedSoft = 0;
-    this.work = emptyStats();
+    this.work = emptyWork();
     this.decorArea = 0;
     this.decor.length = 0;
     this.floor.clear();
@@ -508,6 +520,19 @@ export class Fx {
     this.publishStats(this.elapsed);
   }
 
+  /** Every layer effects are drawn on. */
+  private get layers(): Phaser.GameObjects.Graphics[] {
+    return [
+      ...[this.decalLayer, this.ground, this.floor, this.floorSolid],
+      ...[this.top, ...this.bands.values()].flatMap((band) => [
+        band.g,
+        band.solid,
+        band.sparks,
+      ]),
+      ...this.stands,
+    ];
+  }
+
   /** Areas so far are world px²: turn them into screens, and set the
    * decorative glows' shrink for the next frame from the budget. */
   private publishStats(dt: number) {
@@ -567,23 +592,14 @@ export class Fx {
     const ev = this.scene.events;
     ev.off(PRE_UPDATE, this.begin, this);
     ev.off(POST_UPDATE, this.end, this);
-    for (const band of [this.top, ...this.bands.values()]) {
-      band.g.destroy();
-      band.solid.destroy();
-      band.sparks.destroy();
-    }
     for (const o of [
-      this.decalLayer,
-      this.ground,
-      this.floor,
-      this.floorSolid,
+      ...this.layers,
       ...(this.vignette ? [this.vignette] : []),
       ...(this.wash ? [this.wash] : []),
       ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
-      ...this.stands,
     ])
       o.destroy();
     instances.delete(this.scene);
