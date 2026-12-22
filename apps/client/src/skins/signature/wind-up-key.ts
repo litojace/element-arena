@@ -87,7 +87,7 @@ function turnAt(t: number) {
     loose = easeIn(span(t, 1.5, 1.95));
   return (wound * Math.PI) / 3 - loose * 2.5 * Math.PI;
 }
-/** How the key lies when wound: one ring up over the shoulder, one low. */
+/** How the key lies when wound: one loop up over the shoulder, one low. */
 const REST = -0.7;
 const upAt = (t: number) => {
   const k = span(t, 0, 0.25);
@@ -183,60 +183,82 @@ function wheel(
     }
 }
 
-/** The key's two rings: how far out their middles are, their size, the hole. */
-const RING = { out: 47, r: 18.5, hole: 10 };
+/** One loop of the key: where it starts and ends along the key, half its width. */
+const LOOP = { from: 5, to: 55, half: 22 };
+/** The hole in it, as a share of the loop, about this far out. */
+const HOLE = { share: 0.5, mid: 33 };
+/** The round hub the two loops grow from, over the key's stem. */
+const HUB = 11;
+/** Where light comes from on the screen: the upper left. */
+const LIGHT = { x: -0.6, y: -0.8 };
 
-/** The key as a toy wears it on its back: a stem and two broad rings. */
+/** The key as a toy wears it on its back: two broad loops on a round hub. */
 function key(g: G, s: Stage, at: (p: Pt) => Pt, turn: number, plain: boolean) {
   const c = Math.cos(turn),
     n = Math.sin(turn),
     // It turns a little flatter than a circle, as seen from above.
     p = (u: number, v: number) =>
       at({ x: BIG.x + u * c - v * n, y: BIG.y + (u * n + v * c) * 0.8 }),
-    m = plain ? 16 : 26,
-    round = (way: number, r: number) =>
+    m = plain ? 18 : 30,
+    // A loop, narrow at the hub and broad at its end, `share` of its size.
+    loop = (way: number, share = 1) =>
       Array.from({ length: m }, (_, i) => {
-        const a = (i / m) * TAU;
-        return p(way * RING.out + Math.cos(a) * r, Math.sin(a) * r);
+        const a = (i / m) * TAU,
+          u = mix(LOOP.from, LOOP.to, (1 - Math.cos(a)) / 2),
+          v = LOOP.half * Math.sin(a) * Math.sin(a / 2) ** 0.6;
+        return p(way * mix(HOLE.mid, u, share), v * share);
       }),
+    hub = (r: number) =>
+      Array.from({ length: m }, (_, i) =>
+        p(Math.cos((i / m) * TAU) * r, Math.sin((i / m) * TAU) * r),
+      ),
     // Its thickness shows underneath, whichever way it has turned.
     lower = (pts: Pt[]) =>
       pts.map((q) => ({ x: q.x + 2 * s.u, y: q.y + 4 * s.u })),
-    bar = [p(-34, -6), p(34, -6), p(34, 6), p(-34, 6)];
-  for (const pts of [bar, round(-1, RING.r), round(1, RING.r)])
-    solidShape(g, lower(pts), STEEL.deep, STEEL.ink, 1.8 * s.u);
-  solidShape(g, bar, STEEL.base, STEEL.ink, 1.8 * s.u);
-  for (const way of [-1, 1]) {
-    const mid = way * RING.out;
-    solidShape(g, round(way, RING.r), STEEL.base, STEEL.ink, 1.8 * s.u);
-    // Light on its upper left, shade at its lower right.
-    const arc = (r0: number, r1: number, a0: number, a1: number) => {
-      const steps = plain ? 6 : 11,
-        side = (r: number) =>
-          Array.from({ length: steps + 1 }, (_, i) => {
-            const a = mix(a0, a1, i / steps);
-            return at({
-              x: BIG.x + mid * c + Math.cos(a) * r,
-              y: BIG.y + mid * n * 0.8 + Math.sin(a) * r * 0.8,
-            });
-          });
-      return [...side(r0), ...side(r1).reverse()];
+    // The part of a loop's band that faces the light, or turns from it.
+    facing = (way: number, toLight: boolean) => {
+      const outer = loop(way, 0.92),
+        inner = loop(way, toLight ? 0.76 : 0.66),
+        mid = p(way * HOLE.mid, 0),
+        bright = outer.map(
+          (q) => (q.x - mid.x) * LIGHT.x + (q.y - mid.y) * LIGHT.y,
+        ),
+        best = bright.indexOf(
+          toLight ? Math.max(...bright) : Math.min(...bright),
+        ),
+        reach = Math.round(m * 0.2),
+        part = (ring: Pt[]) =>
+          Array.from(
+            { length: reach * 2 + 1 },
+            (_, i) => ring[(best - reach + i + m) % m],
+          );
+      return [...part(outer), ...part(inner).reverse()];
     };
-    g.fillStyle(STEEL.shade).fillPoints(
-      arc(RING.r * 0.64, RING.r * 0.9, -0.3, 2),
-      true,
-    );
-    g.fillStyle(STEEL.lit).fillPoints(
-      arc(RING.r * 0.76, RING.r * 0.9, 3, 5.2),
-      true,
-    );
-    solidShape(g, round(way, RING.hole), BRASS.shade, STEEL.ink, 1.3 * s.u);
-    if (!plain)
-      g.fillStyle(BRASS.deep).fillPoints(
-        arc(RING.hole * 0.57, RING.hole * 0.91, 3, 5.6),
-        true,
-      );
+  for (const pts of [loop(-1), loop(1), hub(HUB)])
+    solidShape(g, lower(pts), STEEL.deep, STEEL.ink, 1.8 * s.u);
+  for (const way of [-1, 1]) {
+    solidShape(g, loop(way), STEEL.base, STEEL.ink, 1.8 * s.u);
+    g.fillStyle(STEEL.shade).fillPoints(facing(way, false), true);
+    g.fillStyle(STEEL.lit).fillPoints(facing(way, true), true);
+    solidShape(g, loop(way, HOLE.share), BRASS.deep, STEEL.ink, 1.4 * s.u);
   }
+  solidShape(g, hub(HUB), STEEL.shade, STEEL.ink, 1.8 * s.u);
+  const mid = p(0, 0);
+  g.fillStyle(STEEL.base).fillEllipse(
+    mid.x - 0.8 * s.u,
+    mid.y - 1.2 * s.u,
+    HUB * 1.5 * s.u,
+    HUB * 1.2 * s.u,
+    16,
+  );
+  if (!plain)
+    g.fillStyle(STEEL.lit).fillEllipse(
+      mid.x - 2.4 * s.u,
+      mid.y - 2.8 * s.u,
+      HUB * 0.7 * s.u,
+      HUB * 0.5 * s.u,
+      12,
+    );
 }
 
 /** The iron-shod plank the cogs turn in, over their lowest teeth. */
