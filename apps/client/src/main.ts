@@ -299,6 +299,8 @@ import {
   caster,
   castPredictor,
   chooseRite,
+  notePointerDown,
+  pressBegan,
   cooldownLeft,
   flashSkillButton,
   held,
@@ -723,6 +725,7 @@ document.addEventListener(
   true,
 );
 
+document.addEventListener("pointerdown", () => notePointerDown());
 wireTapSound(document, audio);
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
@@ -845,7 +848,7 @@ document.addEventListener("click", (e) => {
   const card = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(
     "[data-rite]",
   );
-  if (card?.dataset.rite) chooseRite(card.dataset.rite);
+  if (card?.dataset.rite) chooseRite(card.dataset.rite, pressBegan(e));
 });
 document.addEventListener(
   "keyup",

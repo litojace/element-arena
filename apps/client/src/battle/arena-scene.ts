@@ -119,6 +119,7 @@ import {
 import { assistAim, controlPrefs } from "../controls";
 import { addPrepaintedLayers, forgetPrepainted } from "../fighter-prepaint";
 import {
+  type CameraFocus,
   type CameraView,
   FollowCamera,
   outsideView,
@@ -157,6 +158,7 @@ import {
   CameraSubject,
   FEET_BELOW,
 } from "./camera-subject";
+import { knockoutPaused } from "./knockout-pause";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -1224,6 +1226,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
   private roundEndShot = new RoundEndShot();
+  /** What the PvP camera last framed; kept as it is through a knockout's pause. */
+  private playFocus: CameraFocus | undefined;
+  /** The view's zoom in play, before any punch or push-in. */
+  private playZoom = 1;
   /** The break's words while a break shows (break-banner.ts). */
   private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
@@ -1784,11 +1790,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * Once play stops: where the framed fighter's feet may stand, clear of
    * the break's words (camera-subject.ts, breakSpots). The plate is where
    * the last frame drew it (this.plates), never measured here.
+   * `push`: the zoom the round's push-in ends at. Judged at that size from
+   * the start: judged as it grew, a spot that fitted at first stopped
+   * fitting on the way, and the camera went down, then all the way up.
    */
-  private breakSpotsFor(id: string) {
+  private breakSpotsFor(id: string, push: number) {
     if (!this.breakWords) return undefined;
     const css = this.scale.zoom,
-      zoom = (this.aimView?.zoomY ?? 1) * css,
+      zoom = this.playZoom * push * css,
       plate = this.plates.get(id);
     return breakSpots({
       words: this.breakWords,
@@ -1878,7 +1887,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
-    this.breakWords = breakWords(feelNow, state?.phase === "intermission");
+    // A knockout ended play: the camera keeps play's framing until the
+    // break's or the results' screen comes in (knockout-pause.ts).
+    const paused = knockoutPaused(feelNow);
+    this.breakWords = breakWords(
+      feelNow,
+      state?.phase === "intermission" && !paused,
+    );
     // PvP: who the camera frames, in play and once play stops (the round's
     // end, the match's end), one rule for every mode (camera-subject.ts).
     const pvpKey = `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`;
@@ -1896,35 +1911,39 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ? state?.players.find((p) => p.id === framedId)
       : undefined;
     const framedAt = framed && (this.positions.get(framed.id) ?? framed);
-    const pvpFocus =
-      framed && follow && framed.id === follow.id
-        ? { ...follow, x: presented!.x, y: presented!.y }
-        : framed && framedAt
-          ? // Once play stops, no look-ahead, and the fighter clear of
-            // the break's words.
-            {
-              x: framedAt.x,
-              y: framedAt.y,
-              vx: 0,
-              vy: 0,
-              spots:
-                state?.phase === "playing"
-                  ? undefined
-                  : this.breakSpotsFor(framed.id),
-            }
-          : undefined;
-    // Once play stops, a slow push-in on the framed fighter when their side
-    // won (round-end-shot.ts); it holds still otherwise.
-    const shot = this.roundEndShot.zoom(
-      pvpKey,
-      state?.phase,
+    const pushTo =
       state && framed
         ? shotTarget(
             { ...state, teams: isTeams() },
             framed.id,
             isTeams() ? teamOf(framed) : undefined,
           )
-        : 1,
+        : 1;
+    if (!paused)
+      this.playFocus =
+        framed && follow && framed.id === follow.id
+          ? { ...follow, x: presented!.x, y: presented!.y }
+          : framed && framedAt
+            ? // Once play stops, no look-ahead, and the fighter clear of
+              // the break's words.
+              {
+                x: framedAt.x,
+                y: framedAt.y,
+                vx: 0,
+                vy: 0,
+                spots:
+                  state?.phase === "playing"
+                    ? undefined
+                    : this.breakSpotsFor(framed.id, reducedMotion ? 1 : pushTo),
+              }
+            : undefined;
+    const pvpFocus = this.playFocus;
+    // Once play stops, a slow push-in on the framed fighter when their side
+    // won (round-end-shot.ts); it holds still otherwise.
+    const shot = this.roundEndShot.zoom(
+      pvpKey,
+      paused ? "playing" : state?.phase,
+      pushTo,
       feelNow,
       reducedMotion,
     );
@@ -1996,6 +2015,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? controlSidesNow()
             : undefined,
         );
+    if (state?.phase === "playing" || paused) this.playZoom = view.zoomY;
     // Your ultimate's punch: in the view itself, so the aim, the name
     // plates and the off-screen arrow follow what the camera shows.
     const sincePunch = this.ultPunch ? feelNow - this.ultPunch.at : Infinity;
