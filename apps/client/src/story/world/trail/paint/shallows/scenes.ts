@@ -61,12 +61,12 @@ export const SHALLOWS_SCENES = {
     deck("mooring", -178, 0.9),
     sand("reef", 178, 34, 0.7),
   ],
-  // The Wreck, Glacelle's frozen wave beside it.
+  // The Wreck, a rock of the reef in the pool past it.
   wreck: [
     far("wreck", -248, 14, 1),
-    far("iceSlide", 212, 12, 1),
+    far("reef", 190, 22, 1),
     sand("anchor", -160, 44, 1.1),
-    sand("iceBoulder", 175, 26, 0.75),
+    sand("reef", 178, 30, 0.7),
   ],
   // The Reed Marsh: reeds in rows back from the boardwalk, seedlings in
   // their pots before it.

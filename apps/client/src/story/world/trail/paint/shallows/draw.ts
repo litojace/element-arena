@@ -33,7 +33,6 @@ import {
   rowboat,
   stiltHouse,
 } from "../../../../comic/scenery/paint/shallows-village";
-import { slide } from "../../../../comic/scenery/paint/shallows-waves";
 import { drawComic } from "../comic-prop";
 import type { Stand } from "../stand";
 import {
@@ -76,7 +75,6 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
     rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed }),
   wreck: (c) => wreck(c, 390, 438, 470),
   anchor: (c) => shipAnchor(c, 236, 150, 108),
-  iceSlide: slide,
   iceBoulder: (c) => iceBoulder(c, 170, 170, 256),
 };
 

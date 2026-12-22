@@ -264,6 +264,30 @@ for (const size of SIZES)
       );
     });
 
+    // Rule 11: the picked stop's ring once lay over the top of its stars.
+    test("the picked stop's ring is clear of its stars", async ({ page }) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const gap = await page
+        .locator(".wt-view .wm-stop.is-picked")
+        .evaluate((stop) => {
+          const dot = stop.querySelector(".wm-dot")!;
+          // The cream ring's reach: the shadows laid with no offset.
+          const rings = getComputedStyle(dot).boxShadow.matchAll(
+            /0px 0px 0px (\d+)px/g,
+          );
+          const reach = Math.max(...[...rings].map((m) => Number(m[1])));
+          return {
+            reach,
+            clear:
+              stop.querySelector(".wm-pips")!.getBoundingClientRect().top -
+              dot.getBoundingClientRect().bottom,
+          };
+        });
+      expect(gap.reach).toBeGreaterThan(0);
+      expect(gap.clear).toBeGreaterThanOrEqual(gap.reach + 1);
+    });
+
     // The chapter's star chests (chest-bar.ts; docs/story-rewards.md): a
     // bar fixed in the sky, each chest a 44 px button clear of the card,
     // the masthead and every stop; a tap shows what the chest holds.

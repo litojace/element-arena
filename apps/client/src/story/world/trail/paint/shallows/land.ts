@@ -86,7 +86,6 @@ const WET: Partial<Record<TrailSceneId, number>> = {
 /** What stands in water keeps a pool round its foot; a pot stands dry. */
 const FOOTING: Partial<Record<PropKind, number>> = {
   reef: 0.42,
-  iceSlide: 0.26,
   reeds: 0.08,
   reedBed: 0.08,
   seedling: -0.16,

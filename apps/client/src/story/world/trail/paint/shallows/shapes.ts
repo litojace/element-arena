@@ -21,7 +21,6 @@ export const ART_BOXES = {
   rowboat: { x: 14, y: 18, w: 232, h: 74 },
   wreck: { x: 70, y: 54, w: 650, h: 402 },
   anchor: { x: 46, y: 22, w: 284, h: 146 },
-  iceSlide: { x: 130, y: 10, w: 1740, h: 690 },
   iceBoulder: { x: 30, y: 34, w: 280, h: 148 },
 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
@@ -65,7 +64,6 @@ export const SHALLOWS_SHAPES: Readonly<Record<ShallowsKind, PropShape>> = {
   rowboat: art("rowboat", 92),
   wreck: art("wreck", 214, { landmark: true, between: true }),
   anchor: art("anchor", 74),
-  iceSlide: art("iceSlide", 168, { landmark: true, between: true }),
   iceBoulder: art("iceBoulder", 74),
   crate: { w: 34, h: 32 },
   ruinColumn: { w: 40, h: 148, landmark: true },
