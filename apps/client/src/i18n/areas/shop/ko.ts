@@ -1170,7 +1170,7 @@ const lines: Lines<typeof shop> = {
     "팔찌 하나, 단짝 둘. 서로 다른 7일에 친구와 이기면 받아요",
   "shop.reward.high-five-finale": "하이파이브",
   "shop.reward.high-five-finale.text":
-    "머리 위에서 큼직한 두 발이 짝! 서로 다른 15일에 친구와 이기면 받아요",
+    "바로 옆에서 큼직한 두 발이 짝! 서로 다른 15일에 친구와 이기면 받아요",
   "shop.title.better-together": "함께라서 좋아",
   "shop.title.squad-goals": "최강 친구들",
   "shop.title.partners-in-climb": "등반 파트너",

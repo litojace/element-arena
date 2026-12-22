@@ -1251,7 +1251,7 @@ export const shop = {
     "One bracelet, two best friends. Win side by side on 7 different days and it's yours",
   "shop.reward.high-five-finale": "High Five",
   "shop.reward.high-five-finale.text":
-    "Two big paws meet right over your head. Win side by side on 15 different days and it's yours",
+    "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
   "shop.title.better-together": "Better Together",
   "shop.title.squad-goals": "Squad Goals",
   "shop.title.partners-in-climb": "Partners in Climb",

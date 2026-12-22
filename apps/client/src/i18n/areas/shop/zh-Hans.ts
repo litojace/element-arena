@@ -1117,7 +1117,7 @@ const lines: Lines<typeof shop> = {
     "一条手绳，两个死党。在 7 个不同的日子和好友获胜就归你",
   "shop.reward.high-five-finale": "击掌庆祝",
   "shop.reward.high-five-finale.text":
-    "两只大爪子在你头顶击掌。在 15 个不同的日子和好友获胜就归你",
+    "两只大爪子在你身边击掌。在 15 个不同的日子和好友获胜就归你",
   "shop.title.better-together": "有你更好玩",
   "shop.title.squad-goals": "神仙队友",
   "shop.title.partners-in-climb": "登塔搭档",

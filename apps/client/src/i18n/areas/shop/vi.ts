@@ -1218,7 +1218,7 @@ const lines: Lines<typeof shop> = {
     "Một chiếc vòng tay, hai người bạn thân. Thắng cùng bạn bè trong 7 ngày khác nhau là của bạn",
   "shop.reward.high-five-finale": "Đập Tay Ăn Mừng",
   "shop.reward.high-five-finale.text":
-    "Hai bàn chân bự đập nhau ngay trên đầu bạn. Thắng cùng bạn bè trong 15 ngày khác nhau là của bạn",
+    "Hai bàn chân bự đập nhau ngay bên cạnh bạn. Thắng cùng bạn bè trong 15 ngày khác nhau là của bạn",
   "shop.title.better-together": "Có Nhau Mới Vui",
   "shop.title.squad-goals": "Hội Bạn Thân",
   "shop.title.partners-in-climb": "Cùng Nhau Leo Tháp",

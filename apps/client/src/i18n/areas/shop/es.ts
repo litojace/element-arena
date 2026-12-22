@@ -1255,7 +1255,7 @@ const lines: Lines<typeof shop> = {
     "Una pulsera, dos mejores amigos. Gana con un amigo en 7 días distintos y es tuyo",
   "shop.reward.high-five-finale": "Choca Esos Cinco",
   "shop.reward.high-five-finale.text":
-    "Dos patotas chocan justo sobre tu cabeza. Gana con un amigo en 15 días distintos y es tuyo",
+    "Dos patotas chocan justo a tu lado. Gana con un amigo en 15 días distintos y es tuyo",
   "shop.title.better-together": "Mejor Juntos",
   "shop.title.squad-goals": "Equipazo",
   "shop.title.partners-in-climb": "Compas de Escalada",

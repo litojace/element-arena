@@ -429,7 +429,7 @@ export const PARTY_FINALE = rewardItem(
   "high-five-finale",
   "High Five",
   "victory",
-  "Two big paws meet right over your head. Win side by side on 15 different days and it's yours",
+  "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
   "#ffd65b",
   "#8fd3ff",
 );

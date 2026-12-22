@@ -1191,7 +1191,7 @@ const lines: Lines<typeof shop> = {
     "ひとつのブレスレット、ふたりの親友。別々の7日にフレンドと勝つともらえるよ",
   "shop.reward.high-five-finale": "ハイタッチ",
   "shop.reward.high-five-finale.text":
-    "頭の上で大きな手と手がパチン。別々の15日にフレンドと勝つともらえるよ",
+    "となりで大きな手と手がパチン。別々の15日にフレンドと勝つともらえるよ",
   "shop.title.better-together": "いっしょが一番",
   "shop.title.squad-goals": "最高の仲間",
   "shop.title.partners-in-climb": "登頂パートナー",
