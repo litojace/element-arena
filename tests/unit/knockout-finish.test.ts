@@ -254,6 +254,43 @@ describe("playing one", () => {
     expect(b.alpha).toBe(1);
     expect(d.alpha).toBeLessThan(0.2);
   });
+  /** A show of `id` on "b", from 1000 ms. */
+  function worn(id: string, phase = "intermission", reduced = false) {
+    const s = stage(phase, reduced);
+    s.shows.clear();
+    s.shows.note(ko(), state({ phase, players: [fighter("a", id)] }), 1000);
+    return s;
+  }
+  it("holds the fallen body solid until the finish fades, and lets it go", () => {
+    const { shows } = worn("lights-out-finish");
+    expect(shows.hold("b", 1500, false)).toEqual({ solid: 1 });
+    expect(shows.hold("b", 2100, false)?.solid).toBeCloseTo(0);
+    expect(shows.hold("a", 1500, false)).toBeUndefined();
+    // Others still fight: they lie as they always do.
+    const small = worn("lights-out-finish", "playing");
+    expect(small.shows.hold("b", 1500, false)).toBeUndefined();
+    // Cragmuff's and Tidelotl's leave the fighter as it falls.
+    for (const id of ["woolly-boulder-finish", "royal-bubble-finish"])
+      expect(worn(id).shows.hold("b", 1500, false), id).toBeUndefined();
+  });
+  it.each([false, true])(
+    "Nap Time: they leave with it, and are back for the next round (Reduce motion: %s)",
+    (reduced) => {
+      const { shows, fx, layers } = worn("nap-time-finish", undefined, reduced);
+      shows.draw(fx, "b", at, 1700);
+      expect(shows.hold("b", 1700, reduced)).toMatchObject({
+        asleep: 1,
+        shown: 1,
+      });
+      const drawn = layers.length;
+      // Still down under the break screen: gone, and nothing drawn.
+      shows.draw(fx, "b", at, 5000);
+      expect(shows.hold("b", 5000, reduced)?.shown).toBe(0);
+      expect(layers).toHaveLength(drawn);
+      shows.draw(fx, "b", { ...at, hp: 100 }, 9000);
+      expect(shows.hold("b", 9000, reduced)).toBeUndefined();
+    },
+  );
   it("ends when the fallen fighter is up again (the next round)", () => {
     const { shows, fx, layers } = stage("intermission");
     shows.draw(fx, "b", { ...at, hp: 100 }, 1500);
@@ -298,6 +335,16 @@ describe.each(FINISHES)("%s", (id, finish) => {
         expect(d.alpha * Math.min(d.rx, d.ry)).toBeLessThan(1.5);
     }
     if (finish.lift) expect(finish.lift(finish.length)).toBeCloseTo(0);
+  });
+  it("holds the fallen fighter smoothly, never by a jump", () => {
+    if (!finish.hold) return;
+    for (const key of ["shown", "asleep", "nod"] as const)
+      for (const t of times(finish.length)) {
+        const step =
+          (finish.hold(t + 1 / 60)[key] ?? 0) - (finish.hold(t)[key] ?? 0);
+        expect(Math.abs(step), `${key} at ${t}`).toBeLessThan(0.3);
+      }
+    if (finish.leaves) expect(finish.hold(finish.length).shown).toBe(0);
   });
   it("keeps the small one inside the fallen fighter's footprint, of small pieces only", () => {
     for (const t of times(finish.groundLength)) {

@@ -433,6 +433,46 @@ export const KEEPER_KNOCKOUT = {
     "#4fc3e8",
     "#ffd65b",
   ),
+  inkpurr: rewardItem(
+    "copycat-splat-finish",
+    "Copycat Splat",
+    "knockout",
+    "Knock someone out and three ink copycats pop up to strike a pose. Inkpurr swears none of them is the real one",
+    "#6b3fc4",
+    "#ffd65b",
+  ),
+  snoozaku: rewardItem(
+    "nap-time-finish",
+    "Nap Time",
+    "knockout",
+    "Knock someone out and they get a cushion, a quilt and one tiny snore. Snoozaku says it's self-care",
+    "#6b57ba",
+    "#ffd35a",
+  ),
+  prismell: rewardItem(
+    "curtain-call-finish",
+    "Curtain Call",
+    "knockout",
+    "Knock someone out and they get a rainbow, a spotlight and roses. Prismell says every exit deserves applause",
+    "#ff9fc6",
+    "#9fdcff",
+  ),
+  lumiwick: rewardItem(
+    "lights-out-finish",
+    "Lights Out",
+    "knockout",
+    "Knock someone out and a little lantern blows them out like a candle. Lumiwick says make a wish",
+    "#ff8a5b",
+    "#ffd35a",
+  ),
+  stormTwins: rewardItem(
+    "bad-hair-day-finish",
+    "Bad Hair Day",
+    "knockout",
+    "Knock someone out and the twins give them a brand-new hairdo. Free of charge. Well, one big charge",
+    "#ffc83d",
+    "#4fa8ff",
+  ),
 };
 export const STORY_KNOCKOUTS = Object.values(KEEPER_KNOCKOUT);
 export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE, ...STORY_KNOCKOUTS];

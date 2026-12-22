@@ -86,6 +86,21 @@ const lines: Lines<typeof story> = {
   "shop.reward.royal-bubble-finish": "로열 버블",
   "shop.reward.royal-bubble-finish.text":
     "KO시키면 왕명에 따라 거품이 상대를 들어 올리고 퐁 터져요. Tidelotl은 퍼레이드래요",
+  "shop.reward.copycat-splat-finish": "짝퉁냥 철퍼덕",
+  "shop.reward.copycat-splat-finish.text":
+    "KO시키면 잉크 고양이 셋이 튀어나와 포즈를 잡아요. Inkpurr는 진짜는 없다고 맹세해요",
+  "shop.reward.nap-time-finish": "낮잠 시간",
+  "shop.reward.nap-time-finish.text":
+    "KO시키면 방석과 이불, 작은 코골이까지 챙겨 줘요. Snoozaku는 이게 힐링이래요",
+  "shop.reward.curtain-call-finish": "커튼콜",
+  "shop.reward.curtain-call-finish.text":
+    "KO시키면 무지개와 조명, 장미가 쏟아져요. Prismell은 퇴장에도 박수가 필요하대요",
+  "shop.reward.lights-out-finish": "소등 시간",
+  "shop.reward.lights-out-finish.text":
+    "KO시키면 작은 등불이 촛불처럼 후 불어 꺼요. Lumiwick은 소원을 빌래요",
+  "shop.reward.bad-hair-day-finish": "폭탄 머리",
+  "shop.reward.bad-hair-day-finish.text":
+    "KO시키면 쌍둥이가 새 머리를 해 줘요. 공짜예요, 전기만 조금 들어요",
   "fighters.slot.knockout": "KO",
   "fighters.slot.none.knockout": "KO 연출 없음",
   "fighters.wardrobe.emptyStory":

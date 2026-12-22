@@ -83,6 +83,21 @@ const lines: Lines<typeof story> = {
   "shop.reward.royal-bubble-finish": "皇家泡泡",
   "shop.reward.royal-bubble-finish.text":
     "击倒对手，泡泡就奉旨把 TA 托起来，然后啵地破掉。Tidelotl 管这叫游行",
+  "shop.reward.copycat-splat-finish": "山寨喵啪叽",
+  "shop.reward.copycat-splat-finish.text":
+    "击倒对手，就有三只墨水小猫蹦出来摆造型。Inkpurr 发誓它们都不是本尊",
+  "shop.reward.nap-time-finish": "午睡时间",
+  "shop.reward.nap-time-finish.text":
+    "击倒对手，就送上坐垫、被子和一声小呼噜。Snoozaku 说这叫爱自己",
+  "shop.reward.curtain-call-finish": "谢幕时刻",
+  "shop.reward.curtain-call-finish.text":
+    "击倒对手，就送上彩虹、聚光灯和玫瑰。Prismell 说每次退场都值得掌声",
+  "shop.reward.lights-out-finish": "熄灯啦",
+  "shop.reward.lights-out-finish.text":
+    "击倒对手，就有一盏小灯笼像吹蜡烛一样把 TA 吹灭。Lumiwick 说快许愿",
+  "shop.reward.bad-hair-day-finish": "炸毛日",
+  "shop.reward.bad-hair-day-finish.text":
+    "击倒对手，双胞胎就送 TA 一个新发型。不收钱，只是有点费电",
   "fighters.slot.knockout": "击倒",
   "fighters.slot.none.knockout": "无击倒特效",
   "fighters.wardrobe.emptyStory":

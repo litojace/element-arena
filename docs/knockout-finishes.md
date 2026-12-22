@@ -5,10 +5,15 @@ when you knock an opponent out, about a second plays over them in the style
 of a chapter's Keeper. Everyone in the match sees it. Looks only: no power,
 never sold in the Shop.
 
-| Finish         | Keeper   | Where it comes from      | What plays                                                                                                       |
-| -------------- | -------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Woolly Boulder | Cragmuff | Chapter 1, 24-star chest | A gray boulder in a wool cap drops with a thud, breaks along its cracks, and leaves them lying in a nest of wool |
-| Royal Bubble   | Tidelotl | Chapter 2 (not out yet)  | A bubble closes round them, lifts them a hand high under a tiny crown, and pops                                  |
+| Finish         | Keeper      | Where it comes from      | What plays                                                                                                       |
+| -------------- | ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Woolly Boulder | Cragmuff    | Chapter 1, 24-star chest | A gray boulder in a wool cap drops with a thud, breaks along its cracks, and leaves them lying in a nest of wool |
+| Royal Bubble   | Tidelotl    | Chapter 2 (not out yet)  | A bubble closes round them, lifts them a hand high under a tiny crown, and pops                                  |
+| Copycat Splat  | Inkpurr     | Chapter 3 (not out yet)  | Three ink copies rise from their puddles round them, strike a pose and sink back                                 |
+| Nap Time       | Snoozaku    | Chapter 4 (not out yet)  | They yawn, sink onto a moon cushion, a quilt settles round their shoulders, and one bubble grows and pops        |
+| Curtain Call   | Prismell    | Chapter 5 (not out yet)  | A spotlight and a rainbow come up over them, and roses land at their feet                                        |
+| Lights Out     | Lumiwick    | Chapter 6 (not out yet)  | A paper lantern blows them out like a candle: they go dark, and the smoke makes a pleased little cloud           |
+| Bad Hair Day   | Storm Twins | Chapter 7 (not out yet)  | The twins send a spark through them, and every hair stands on end                                                |
 
 ## When it plays
 
@@ -36,6 +41,11 @@ the screen coming in. The hit's own freeze (about 0.1 s) counts in that time.
   and stands 6 units off it, and the boulder grows with it.
 - **The last hit's number** floats up over the fighter for 0.65 s, so nothing
   that matters is drawn there before it has faded (Tidelotl's crown).
+- **It can hold the fallen fighter** (`hold`; `HeldFallen` in
+  `animation/controller.ts`): solid until the finish fades instead of faint,
+  or upright, facing the camera and asleep (Nap Time). With `leaves`, the
+  fighter fades with the finish and is back for the next round. The first two
+  finishes don't use it. Only the rig's drawing changes, never the fight.
 - **Low graphics:** fewer pieces (`rich` false).
 - **Reduce motion:** one held picture that fades in and out. Where it would
   hide the fighter (the boulder), it fades softly to one that shows them
