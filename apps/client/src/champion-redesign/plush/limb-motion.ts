@@ -16,9 +16,12 @@ const FORWARD = 0.85;
  * the chest, in the drawing of the resting arm.
  */
 export const LOW_FORWARD = 0.42;
+/** In profile a strike goes toward the target, never back past the body. */
+const inProfile = (turn: number, casting: boolean, most: number) =>
+  softly(casting ? -Math.abs(turn) : turn, most);
 export const PAWS: Motion = {
-  limbSwing(turn, { up, lateral }) {
-    if (lateral) return softly(turn, FORWARD);
+  limbSwing(turn, { up, casting, lateral }) {
+    if (lateral) return inProfile(turn, casting, FORWARD);
     const out = turn * up;
     if (out < 0) return turn * 0.5;
     return out > RAISE ? up * (RAISE + (out - RAISE) * 0.55) : turn;
@@ -30,7 +33,9 @@ export const PAWS: Motion = {
 export const LOW_PAWS: Motion = {
   ...PAWS,
   limbSwing: (turn, pose) =>
-    pose.lateral ? softly(turn, LOW_FORWARD) : PAWS.limbSwing!(turn, pose),
+    pose.lateral
+      ? inProfile(turn, pose.casting, LOW_FORWARD)
+      : PAWS.limbSwing!(turn, pose),
 };
 /** Limbs that already reach out at rest (fins, tentacles): they beat, no more. */
 export const FLIPPERS: Motion = {

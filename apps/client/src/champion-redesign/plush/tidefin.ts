@@ -299,7 +299,13 @@ export const tidefinPolished: Redesign = {
   raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  propArm: { front: 0.15, side: 0, swing: 0.5, sideRange: [0.08, 0.5] },
+  propArm: {
+    front: 0.15,
+    side: 0,
+    swing: 0.5,
+    sideRange: [0.08, 0.3],
+    sideStrike: 0.14,
+  },
   crestStretch: 1.06,
   // Held out in front, its tip under the chin.
   sideBlade: { hilt: [84.5, 150.5], tip: [44, 124] },

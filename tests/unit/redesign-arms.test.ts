@@ -4,6 +4,7 @@ import { astrabunPolished } from "../../apps/client/src/champion-redesign/plush/
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { tidefinPolished } from "../../apps/client/src/champion-redesign/plush/tidefin";
 import {
+  type Redesign,
   redesignPivot,
   useRedesign,
 } from "../../apps/client/src/champion-redesign/registry";
@@ -67,24 +68,69 @@ describe("a redesigned champion's arm in profile", () => {
     },
   );
 
-  it.each([
+  /** The near arm's turn in profile (a positive one lowers what is in front). */
+  const turned = (
+    design: Redesign,
+    rotation: number,
+    pose: { casting?: boolean; fallen?: number; lean?: number },
+  ) => {
+    const arm = () => ({ x: 0, rotation, scaleY: 1 });
+    const arms = { armL: arm(), armR: arm() };
+    swingLimbs(design, arms, "left", {
+      casting: false,
+      fallen: 0,
+      lean: 0,
+      ...pose,
+    });
+    return arms.armR.rotation;
+  };
+  const TURNS = [-2, -0.7, 0, 0.7, 2];
+  const PROPS = [
     ["astrabun", astrabunPolished],
     ["tidefin", tidefinPolished],
-  ] as const)("%s: strikes and falls with the prop going down", (_, design) => {
-    const [up, down] = design.propArm!.sideRange!;
-    const turned = (rotation: number, casting: boolean, fallen: number) => {
-      const arm = () => ({ x: 0, rotation, scaleY: 1 });
-      const arms = { armL: arm(), armR: arm() };
-      swingLimbs(design, arms, "left", { casting, fallen });
-      return arms.armR.rotation;
-    };
-    for (const pose of [-2, -0.7, 0.7, 2]) {
-      expect(turned(pose, true, 0), `strike ${pose}`).toBeGreaterThan(0);
-      expect(turned(pose, false, 0.75), `limp ${pose}`).toBeGreaterThan(0.75);
-      expect(turned(pose, false, 0)).toBeGreaterThanOrEqual(-up);
-      expect(turned(pose, false, 0)).toBeLessThanOrEqual(down);
+  ] as const;
+
+  it.each(PROPS)(
+    "%s: strikes with the prop raised, however far it leans",
+    (_, d) => {
+      for (const turn of TURNS)
+        for (const lean of [-0.1, 0, 0.2, 0.5])
+          expect(
+            turned(d, turn, { casting: true, lean }) + lean,
+            `turn ${turn}, lean ${lean}`,
+          ).toBeLessThan(-0.05);
+    },
+  );
+
+  it.each(PROPS)("%s: falls with the prop going down", (_, d) => {
+    for (const turn of TURNS)
+      expect(turned(d, turn, { fallen: 0.75 })).toBeGreaterThanOrEqual(0.75);
+  });
+
+  it.each(PROPS)("%s: walks with the prop within its range", (_, d) => {
+    const [up, down] = d.propArm!.sideRange!;
+    for (const turn of TURNS) {
+      expect(turned(d, turn, {})).toBeGreaterThanOrEqual(-up);
+      expect(turned(d, turn, {})).toBeLessThanOrEqual(down);
+      // A dash leans the whole body, the prop with it.
+      expect(turned(d, turn, { lean: 0.4 }) + 0.4).toBeLessThanOrEqual(down);
     }
   });
+
+  it.each(IDS.filter((id) => !NO_ELBOW.includes(id)))(
+    "%s: never strikes with the hand behind the shoulder",
+    (id) => {
+      useRedesign(id, POLISHED[id]!);
+      const { hand, shoulder } = nearArm(id);
+      const [dx, dy] = [hand[0] - shoulder[0], hand[1] - shoulder[1]];
+      for (const turn of TURNS) {
+        // Facing left, a positive turn (back) is counterclockwise.
+        const back = turned(POLISHED[id]!, turn, { casting: true });
+        const x = dx * Math.cos(back) + dy * Math.sin(back);
+        expect(x, `turn ${turn}`).toBeLessThan(2);
+      }
+    },
+  );
 });
 
 describe("a paw under a low chin, a ruff or a scarf", () => {

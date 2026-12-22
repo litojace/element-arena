@@ -1089,6 +1089,7 @@ export class FighterRig {
     if (redesign) {
       swingLimbs(redesign, { armL, armR }, dir, {
         casting: attack,
+        lean: dir === "left" ? -this.root.rotation : this.root.rotation,
         fallen: state === "defeat" ? body.rotation : 0,
       });
       rootCrest(redesign, ears, 0.5);

@@ -99,9 +99,11 @@ export interface Redesign {
     sideSwing?: number;
     /**
      * In profile what it holds stands out in front: how far the arm turns
-     * (radians) up before that meets the face, and down to a strike's end.
+     * (radians) up before that meets the face, and down.
      */
     sideRange?: readonly [up: number, down: number];
+    /** In profile, how far a strike raises it toward the target (radians). */
+    sideStrike?: number;
   };
   /**
    * The middle of the head of what it holds, in the finished picture's units,

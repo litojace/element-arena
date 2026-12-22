@@ -17,9 +17,12 @@ export function swingLimbs(
   dir: Facing,
   {
     casting,
+    lean,
     fallen,
   }: {
     casting: boolean;
+    /** How far the whole body leans forward in profile (radians). */
+    lean: number;
     /** How far a fainting body has tipped over (radians; 0: it stands). */
     fallen: number;
   },
@@ -34,12 +37,18 @@ export function swingLimbs(
   });
   if (lateral && propArm?.sideRange) {
     // The near arm swings back with a positive turn, and the prop in front of
-    // the body comes down. A strike and a limp arm go down, never up at the
-    // face; the limp one as far again as the body tips it up.
+    // the body comes down. A strike points it at the target and a dash keeps
+    // it off the ground, whatever the body leans; a limp arm goes down, as far
+    // again as the body tips it up.
+    if (casting) {
+      armR.rotation = -(propArm.sideStrike ?? 0) - lean;
+      return;
+    }
     const [up, down] = propArm.sideRange;
-    const turn = casting || fallen ? Math.abs(armR.rotation) : armR.rotation;
+    const turn = fallen ? Math.abs(armR.rotation) : armR.rotation;
     const most = turn > 0 ? down : up;
-    armR.rotation = most * Math.tanh(turn / most) + fallen;
+    const level = fallen || -Math.max(0, lean);
+    armR.rotation = most * Math.tanh(turn / most) + level;
   }
 }
 

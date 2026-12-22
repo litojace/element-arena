@@ -222,7 +222,13 @@ export const astrabunPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   raisedArms: true,
-  propArm: { front: 0.05, side: 0, swing: 0.5, sideRange: [0.08, 0.42] },
+  propArm: {
+    front: 0.05,
+    side: 0,
+    swing: 0.5,
+    sideRange: [0.08, 0.24],
+    sideStrike: 0.09,
+  },
   propHead: { down: [151, 111], left: [32, 132], up: [151, 111] },
   propFoot: { down: [133.5, 168], left: [92.5, 155.7], up: [133.5, 168] },
   pivots: jointsOf({
