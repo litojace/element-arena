@@ -21,7 +21,7 @@ const LIFT = 10,
   /** Seconds till the last eye is open, and the ray at its brightest. */
   OPENS = 0.1,
   /** Its width at the jewel, against its width at the hit. */
-  NARROW = 0.16;
+  NARROW = 0.22;
 
 /** A spot of the ray: `u` 0 at the jewel to 1 at the hit, `side` px across. */
 type Along = (u: number, side: number) => Pt;
@@ -222,7 +222,7 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot, caster) => {
         );
     spiral(
       fx,
-      { x: tx + Math.cos(aim) * 12, y: ty + Math.sin(aim) * 12 + FEET },
+      { x: hit.x, y: hit.y + LIFT + FEET },
       34 * smoothstep(-0.05, 0.16, t),
       fx.reduced ? 0 : -t * 5,
       1 - smoothstep(0.2, LASTS, t),

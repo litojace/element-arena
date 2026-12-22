@@ -37,6 +37,8 @@ const LANDMARKS = {
   mystowl: {
     /** The jewel on its forehead, its third eye. */
     jewel: ["flame", 100, 58, { side: [74, 62] }],
+    /** The middle of its body, which hovers. */
+    belly: ["body", 100, 138],
   },
   coilemur: { tail: ["tail", 165, 69] },
 } as const satisfies Record<string, Record<string, Landmark>>;

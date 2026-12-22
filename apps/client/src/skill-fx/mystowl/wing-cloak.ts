@@ -2,6 +2,7 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { flutter } from "../../fx-bits/feather";
+import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { clamp01, mix, pop } from "../../skins/fx-timing";
@@ -22,6 +23,9 @@ const /** Below its middle: what stands here is just in front of it. */
   SPREAD = 0.09,
   WRAPPED = 0.24,
   GOES = 0.32;
+
+/** How far under its middle its belly is: the feathers below count from there. */
+const BELLY = 9;
 
 /** A feather's root, the bend it curves round and its tip, from the body. */
 type Curve = readonly [root: Pt, bend: Pt, tip: Pt];
@@ -123,7 +127,11 @@ function eyespot(g: G, at: Pt, r: number, color: number, alpha: number) {
 }
 
 function cloak(fx: Fx, { held, age, gone }: Moment<Lasting>) {
-  const { x, y, color } = held,
+  const { y: ground, color } = held,
+    // Round its body as it hovers, not where it would stand.
+    belly = landmark(held.at, "mystowl", "belly"),
+    x = belly?.x ?? held.x,
+    y = belly ? belly.y - BELLY : ground,
     // Spread wide, wrapped, and flung wide again as it lets go.
     grown = fx.reduced ? 1 : pop(clamp01((age + 0.03) / SPREAD)),
     wraps = fx.reduced
@@ -133,7 +141,7 @@ function cloak(fx: Fx, { held, age, gone }: Moment<Lasting>) {
     alpha = smoothstep(-0.02, 0.05, age) * (1 - smoothstep(0.45, 1, gone)),
     breath = fx.reduced ? 0 : 0.7 * Math.sin(age * 5) * shut,
     // Open they are behind it; closing, they come round in front.
-    g = fx.stand(shut > 0.7 ? y + FRONT : y + FRONT - 12);
+    g = fx.stand(ground + (shut > 0.7 ? FRONT : FRONT - 12));
   // The left one first: the right one's tips lie over it.
   for (const side of [-1, 1]) {
     const on = (open: Pt, folded: Pt): Pt => ({
