@@ -208,7 +208,7 @@ describe("your own cast", () => {
     const { audio, played } = await skillAudio(["pyranda"]);
     const cast = snapshots("pyranda", 1);
     audio.observe(cast[0].s, "me");
-    expect(audio.press("hot-coals", "me")).toBe(true);
+    expect(audio.press("hot-coals", "me", "cast")).toBe(true);
     // The server's word comes 150 ms later.
     ctx.currentTime = 0.15;
     for (const { s } of cast.slice(1)) audio.observe(s, "me");
@@ -223,7 +223,7 @@ describe("your own cast", () => {
     const { audio, played } = await skillAudio(["voltkit"]);
     const cast = snapshots("voltkit", 3);
     audio.observe(cast[0].s, "me");
-    audio.press("thunderstorm", "me");
+    audio.press("thunderstorm", "me", "windUp");
     for (const { s, at } of cast.slice(1)) {
       ctx.currentTime = 0.1 + at;
       audio.observe(s, "me");
@@ -237,6 +237,29 @@ describe("your own cast", () => {
       "tick",
       "end",
     ]);
+  });
+  it("is the cast itself where an upgrade takes the wind-up away", async () => {
+    // Harvest Moon lands at once, and so does Solar Pillar.
+    for (const [champion, press, ability] of [
+      ["astrabun", 3, "full-moon"],
+      ["cindrake", 2, "sunfire-pillar"],
+    ] as const) {
+      const { audio, played } = await skillAudio([champion]);
+      const instant = snapshots(champion, press).map(({ s }) => ({
+        ...s,
+        players: s.players.map((p) => ({ ...p, charge: undefined })),
+      }));
+      audio.observe(instant[0], "me");
+      audio.press(ability, "me", "cast");
+      expect(parts(played, ability), ability).toEqual(["cast"]);
+      for (const s of instant.slice(1)) audio.observe(s, "me");
+      const heard = parts(played, ability);
+      expect(heard.filter((p) => p === "cast")).toHaveLength(1);
+      expect(heard).not.toContain("windUp");
+      audio.press(ability, "me", "cast");
+      audio.refused(ability);
+      expect(played.at(-1)!.faded, `${ability} refused`).toBeGreaterThan(0);
+    }
   });
   it("sounds without a press (not predicted), and to others, quieter", async () => {
     const loudest: Record<string, number> = {};
@@ -260,8 +283,8 @@ describe("your own cast", () => {
     const { audio, played } = await skillAudio(["voltkit"]);
     const before = snapshots("voltkit", 1)[0].s;
     audio.observe(before, "me");
-    audio.press("lightning-rod", "me");
-    audio.press("spark-dart", "me");
+    audio.press("lightning-rod", "me", "cast");
+    audio.press("spark-dart", "me", "cast");
     audio.refused("lightning-rod");
     audio.observe({ ...before, time: before.time + 1 }, "me");
     expect(audio.beds.playing).toEqual([]);
@@ -278,7 +301,7 @@ describe("your own cast", () => {
       ctx.currentTime = at;
       // Each press is heard 50 ms before the server's word for it.
       if (strikes < 3 && at >= strikes * 0.4 - 0.05) {
-        audio.press("mochi-pound", "me");
+        audio.press("mochi-pound", "me", "cast");
         strikes++;
       }
       audio.observe(s, "me");
@@ -291,8 +314,8 @@ describe("your own cast", () => {
   });
   it("without its recording leaves the cast to the synthesized one", async () => {
     const { audio } = await skillAudio(["voltkit"]);
-    expect(audio.press("hot-coals", "me")).toBe(false);
-    expect(audio.press("tide-needle", "me")).toBe(false);
+    expect(audio.press("hot-coals", "me", "cast")).toBe(false);
+    expect(audio.press("tide-needle", "me", "cast")).toBe(false);
   });
 });
 
@@ -362,7 +385,7 @@ describe("a hidden fighter", () => {
 describe("a skill's level", () => {
   it("is its kit's once a centred stereo panner has taken its 3 dB", async () => {
     const { audio, played } = await skillAudio(["voltkit"]);
-    audio.press("static-lance", "me");
+    audio.press("static-lance", "me", "cast");
     const { sheet, skills } = CHAMPION_SOUNDS.voltkit;
     const out = played[0].gain * Math.SQRT1_2;
     expect(20 * Math.log10(out) + sheet.clips.lance.db).toBeCloseTo(
@@ -467,15 +490,15 @@ describe("room in a crowded fight", () => {
   });
   it("your ring drops as you use another skill, not with its own pulses", async () => {
     const { audio, played } = await skillAudio(["pyranda"]);
-    audio.press("hot-coals", "me");
+    audio.press("hot-coals", "me", "cast");
     ctx.currentTime = 0.1;
-    audio.press("ember-lob", "me");
+    audio.press("ember-lob", "me", "cast");
     // Too soon: the strike itself is never touched.
     expect(played[0].left).toBeUndefined();
     ctx.currentTime = 0.5;
-    audio.press("hot-coals", "me");
+    audio.press("hot-coals", "me", "cast");
     expect(played[0].left).toBeUndefined();
-    audio.press("ember-lob", "me");
+    audio.press("ember-lob", "me", "cast");
     expect(played[0].left).toBe(OWN_RING.level);
   });
 });

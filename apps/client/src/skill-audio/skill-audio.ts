@@ -142,10 +142,11 @@ export class SkillAudio {
     );
   }
   /** Your own press: its cast, or its wind-up. False: no recording here. */
-  press(ability: string, me: string) {
+  press(ability: string, me: string, does: "cast" | "windUp") {
     if (!this.plays(ability)) return false;
     const kit = kitOf(ability)!;
-    const name = kit.windUp ? "windUp" : "cast";
+    // (An upgrade can take a skill's wind-up away: Harvest Moon.)
+    const name = does === "windUp" && kit.windUp ? "windUp" : "cast";
     const voice = this.play(kit[name]!, name, ability, me, {
       volume: 1,
       pan: 0,
