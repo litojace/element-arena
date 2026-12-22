@@ -1,8 +1,10 @@
 /** Vietnamese: every line of c6-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC6 } from "./c6-en";
+import { storyC6New } from "./c6-new-en";
 
 const lines: Lines<typeof storyC6> = {
+  ...storyC6New,
   "story.ch6.kicker": "Chương 6",
   "story.ch6.title": "Xuống Đây Đi",
   "story.ch6.canyon.title": "Mười Một Lần Xin Lỗi",
@@ -56,7 +58,7 @@ const lines: Lines<typeof storyC6> = {
     "…Chín. Được ch-chín giây. Hổng thích giây nào hết.",
   "story.ch6.steps.butNine": "Nhưng được chín giây lận.",
   "story.ch6.steps.properTussle": "Cuối cùng cũng được vờn một trận ra trò.",
-  "story.ch6.steps.itWasMe": "…Mà là với chính mình.",
+  "story.ch6.steps.lookGood": "…Mà là với chính mình.",
   "story.ch6.steps.notSmug": "Nó hổng có kiêu đâu. Mình biết kiểu cười đó.",
   "story.ch6.steps.nobodyAsks": "Cười vậy là để khỏi ai hỏi han.",
   "story.ch6.terrace.allTheWayUp": "HA! Coi tụi bây kìa, leo tận lên đây!",

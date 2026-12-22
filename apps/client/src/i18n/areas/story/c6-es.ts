@@ -1,8 +1,10 @@
 /** Spanish: every line of c6-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC6 } from "./c6-en";
+import { storyC6New } from "./c6-new-en";
 
 const lines: Lines<typeof storyC6> = {
+  ...storyC6New,
   "story.ch6.kicker": "Capítulo 6",
   "story.ch6.title": "Baja, ven",
   "story.ch6.canyon.title": "Once perdones",
@@ -54,7 +56,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.didNine": "…Nueve. Hice n-nueve. No me gustó ninguno.",
   "story.ch6.steps.butNine": "Pero hiciste nueve.",
   "story.ch6.steps.properTussle": "Por fin. Un duelo de verdad.",
-  "story.ch6.steps.itWasMe": "…Aunque era contra mí.",
+  "story.ch6.steps.lookGood": "…Aunque era contra mí.",
   "story.ch6.steps.notSmug": "No es que presuma, ¿sabes? Yo conozco esa risa.",
   "story.ch6.steps.nobodyAsks": "Es la que usas para que nadie pregunte.",
   "story.ch6.terrace.allTheWayUp": "¡JA! ¡Mírenlos, hasta acá arriba!",

@@ -1,7 +1,7 @@
 /**
  * Chapter 6 after the Echo Captain (T7): panel 10 of docs/story/chapter-6.md
- * on claude/story-design. Cindrake had its proper tussle; Pyranda knows
- * that laugh.
+ * on claude/story-design. Cindrake watched a proper tussle; Pyranda knows
+ * that laugh, and what nobody asks.
  */
 import type { Comic, ComicActor } from "../comic-types";
 
@@ -73,7 +73,7 @@ export const CHAPTER_6_STEPS: Comic = {
             },
             {
               who: "cindrake",
-              line: "story.ch6.steps.itWasMe",
+              line: "story.ch6.steps.lookGood",
               left: 5,
               right: 50,
               top: 26,
@@ -90,7 +90,7 @@ export const CHAPTER_6_STEPS: Comic = {
         {
           backdrop: "high-steps-stair",
           width: 1,
-          ms: 4200,
+          ms: 5600,
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
             to: { x: -9, y: -7, zoom: 1.22 },
@@ -108,23 +108,139 @@ export const CHAPTER_6_STEPS: Comic = {
             YOU,
             PYRANDA,
           ],
+          sounds: [
+            {
+              text: "hah-hah-hah",
+              x: 74,
+              bottom: 84,
+              tilt: 6,
+              size: "soft",
+              at: 100,
+              until: 2000,
+            },
+          ],
           cues: [{ at: 100, cue: "cackleFar", volume: 0.5 }],
           bubbles: [
             {
+              who: "cindrake",
+              line: "story.ch6.steps.soSmug",
+              left: 3,
+              right: 66,
+              top: 5,
+              at: 900,
+            },
+            {
               who: "pyranda",
               line: "story.ch6.steps.notSmug",
-              left: 24,
+              left: 36,
               right: 20,
               top: 5,
-              at: 700,
+              at: 2300,
             },
             {
               who: "pyranda",
               line: "story.ch6.steps.nobodyAsks",
-              left: 24,
+              left: 36,
               right: 20,
-              top: 26,
-              at: 2300,
+              top: 24,
+              at: 4000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The question, after a beat. The plan turns: ask first.
+      id: "so-we-ask",
+      panels: [
+        {
+          backdrop: "high-steps-stair",
+          width: 1,
+          ms: 4000,
+          camera: {
+            from: { x: 0, y: -3, zoom: 1.2 },
+            to: { x: 0, y: -4, zoom: 1.26 },
+            ms: 5600,
+          },
+          actors: [
+            {
+              who: "cindrake",
+              pose: "sit",
+              facing: "right",
+              mood: "focus",
+              moods: [
+                { at: 3300, mood: "normal" },
+                { at: 4800, mood: "happy" },
+              ],
+              spot: { x: 34, bottom: 14, height: 37 },
+            },
+            {
+              who: "pyranda",
+              pose: "sit",
+              facing: "left",
+              mood: "focus",
+              spot: { x: 64, bottom: 14, height: 37 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.steps.asksWhat",
+              left: 6,
+              right: 58,
+              top: 8,
+              at: 1000,
+            },
+            {
+              who: "pyranda",
+              line: "story.ch6.steps.ifYoureOkay",
+              left: 56,
+              right: 8,
+              top: 8,
+              at: 2200,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The plan turns: ask first.
+      id: "ask-first",
+      panels: [
+        {
+          backdrop: "high-steps-stair",
+          width: 1,
+          ms: 3800,
+          camera: {
+            from: { x: 0, y: -2, zoom: 1.12 },
+            to: { x: 0, y: -3, zoom: 1.18 },
+            ms: 3800,
+          },
+          actors: [
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "normal",
+              moods: [{ at: 2000, mood: "happy" }],
+              spot: { x: 36, bottom: 14, height: 39 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 62, bottom: 14, height: 37 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.steps.weAskFirst",
+              left: 16,
+              right: 30,
+              top: 6,
+              at: 500,
             },
           ],
         },

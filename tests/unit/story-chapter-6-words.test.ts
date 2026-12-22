@@ -3,7 +3,11 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import type { Locale, MessageKey } from "../../apps/client/src/i18n/all";
-import { COMIC_LINE_MAX } from "../../apps/client/src/story/comic/comics";
+import {
+  COMICS,
+  COMIC_LINE_MAX,
+} from "../../apps/client/src/story/comic/comics";
+import { storyC6New } from "../../apps/client/src/i18n/areas/story/c6-new-en";
 import { quipWidth } from "../../apps/client/src/lobby-quips";
 
 const wide = (lang: Locale) => ["zh-Hans", "ja", "ko"].includes(lang);
@@ -39,5 +43,36 @@ describe("chapter 6's words", () => {
         "story.ch6.festival.dontLetThem",
       ] as const)
         expect(MESSAGES[lang][key], `${lang} ${key}`).toMatch(SNUFF[lang]);
+  });
+
+  // The finale's "I was wrong." needs a player who never said what they
+  // think of snuffing it: Lumiwick tells them the place because of that.
+  it("no reply of yours says stop, snuff or catch", () => {
+    const replies = COMICS.filter((c) => c.id.startsWith("ch6."))
+      .flatMap((c) => c.pages)
+      .flatMap((p) => p.replies ?? [])
+      .map((r) => MESSAGES.en[r.line]);
+    expect(replies.length).toBeGreaterThan(0);
+    for (const line of replies)
+      expect(line).not.toMatch(/\b(stop|snuff|catch)/i);
+  });
+
+  it("the two lines chapter 7 quotes stay word for word", () => {
+    expect(MESSAGES.en["story.ch6.landing.whereYouStarted"]).toBe(
+      "…Under where you started.",
+    );
+    expect(MESSAGES.en["story.ch6.festival.dontLetThem"]).toBe(
+      "Don't let them snuff it.",
+    );
+  });
+
+  it("every line written for a comic is said in one", () => {
+    const said = JSON.stringify(COMICS);
+    // The two pages of "Previously" wait for chapter 5's comics.
+    const waiting = /^story\.ch6\.previously\./;
+    const unsaid = (Object.keys(storyC6New) as MessageKey[]).filter(
+      (key) => !waiting.test(key) && !said.includes(`"${key}"`),
+    );
+    expect(unsaid).toEqual([]);
   });
 });

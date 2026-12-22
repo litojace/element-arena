@@ -1,6 +1,11 @@
 /**
  * Chapter 6's opening comic, before its first stage (T1): panels 1 to 4 of
- * docs/story/chapter-6.md on claude/story-design (section 10, "Opening").
+ * docs/story/chapter-6.md on claude/story-design (section 10, "Opening"),
+ * and the pages its read-through added: why you came, who is up there, and
+ * what shuts the road.
+ *
+ * (Its two pages of "Previously", with chapter 5's Prismell, come with that
+ * chapter's comics: previously.ts, story.ch6.previously.)
  */
 import type { Comic, ComicActor, ComicProp } from "../comic-types";
 
@@ -72,6 +77,41 @@ export const CHAPTER_6_OPENING: Comic = {
           ],
           caption: "story.ch6.opening.place",
           captionAt: 1000,
+        },
+      ],
+    },
+    {
+      // Why you are here, in one line: small, under the small light.
+      id: "one-question",
+      panels: [
+        {
+          backdrop: "peaks-wide",
+          width: 1,
+          ms: 4200,
+          camera: {
+            from: { x: 0, y: 2, zoom: 1.1 },
+            to: { x: -7, y: 0, zoom: 1.2 },
+            ms: 4200,
+          },
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 88, bottom: 68, height: 11 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              tag: true,
+              spot: { x: 57, bottom: 22, height: 30 },
+            },
+          ],
+          cues: [{ at: 200, cue: "rockWind", volume: 0.7 }],
+          caption: "story.ch6.opening.oneQuestion",
+          captionAt: 700,
         },
       ],
     },
@@ -169,6 +209,49 @@ export const CHAPTER_6_OPENING: Comic = {
       ],
     },
     {
+      // Auntie Ladle has heard of you; a hungry guest counts for more.
+      id: "keeper-person",
+      panels: [
+        {
+          backdrop: "hearthhollow-kitchen",
+          width: 1,
+          ms: 3800,
+          camera: {
+            from: { x: -3, y: 0, zoom: 1.07 },
+            to: { x: -3.4, y: 0, zoom: 1.08 },
+            ms: 3800,
+          },
+          actors: [
+            {
+              who: "ladle",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              spot: { x: 54, bottom: 15, height: 29 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              beats: [{ at: 2300, pose: "blink" }],
+              spot: { x: 80, bottom: 13.5, height: 39 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "ladle",
+              line: "story.ch6.opening.keeperPerson",
+              left: 24,
+              right: 34,
+              top: 5,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // Panel 3 · very low angle · 6.5 s: up between the chimneys…
       id: "you-cant",
       panels: [
@@ -208,7 +291,7 @@ export const CHAPTER_6_OPENING: Comic = {
     },
     {
       // …then down, to the doorstep under it.
-      id: "fight-the-sky",
+      id: "our-keeper",
       panels: [
         {
           backdrop: "hearthhollow",
@@ -231,7 +314,7 @@ export const CHAPTER_6_OPENING: Comic = {
               pose: "idle",
               facing: "down",
               mood: "focus",
-              beats: [{ at: 3700, pose: "skill1" }],
+              turns: [{ at: 1800, facing: "left" }],
               spot: { x: 61, bottom: 13, height: 43 },
             },
             {
@@ -247,7 +330,7 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "ladle",
               line: "story.ch6.opening.seesAll",
               left: 5,
-              right: 58,
+              right: 50,
               top: 3,
               at: 700,
             },
@@ -255,17 +338,137 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "ladle",
               line: "story.ch6.opening.stillUp",
               left: 5,
-              right: 58,
+              right: 50,
               top: 30,
               at: 2200,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Closer, by a cold hearth: what it did to the village.
+      id: "no-fire",
+      panels: [
+        {
+          backdrop: "hearthhollow",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 5, y: 0, zoom: 1.1 },
+            to: { x: 7, y: 0, zoom: 1.15 },
+            ms: 4600,
+          },
+          actors: [
+            {
+              who: "ladle",
+              pose: "idle",
+              facing: "left",
+              turns: [{ at: 1500, facing: "right" }],
+              mood: "hurt",
+              spot: { x: 33, bottom: 21, height: 26 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              beats: [{ at: 2700, pose: "skill1" }],
+              spot: { x: 53, bottom: 17, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 74, bottom: 18, height: 37 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "ladle",
+              line: "story.ch6.opening.notOneFire",
+              left: 4,
+              right: 62,
+              top: 5,
+              at: 500,
+            },
+            {
+              who: "cindrake",
+              line: "story.ch6.opening.getInLine",
+              left: 42,
+              right: 18,
+              top: 5,
+              at: 2600,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The foot of the climb, under its old wax. "I'm going to fight the
+      // sky." lands first; the last bubble waits a beat.
+      id: "waxed-shut",
+      panels: [
+        {
+          backdrop: "climb-shut",
+          width: 1,
+          ms: 6400,
+          camera: {
+            from: { x: -7, y: 1, zoom: 1.18 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 2600,
+          },
+          actors: [
+            {
+              who: "ladle",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 13, bottom: 15, height: 27 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              turns: [{ at: 4500, facing: "down" }],
+              moods: [{ at: 4600, mood: "happy" }],
+              beats: [{ at: 2300, pose: "skill1" }],
+              spot: { x: 36, bottom: 11, height: 35 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 89, bottom: 13, height: 38 },
+            },
+          ],
+          cues: [{ at: 200, cue: "rockWind", volume: 0.6 }],
+          bubbles: [
+            {
+              who: "ladle",
+              line: "story.ch6.opening.waxedShut",
+              left: 3,
+              right: 68,
+              top: 4,
+              at: 600,
             },
             {
               who: "cindrake",
               line: "story.ch6.opening.fightTheSky",
-              left: 46,
-              right: 18,
-              top: 14,
-              at: 3900,
+              left: 35,
+              right: 40,
+              top: 3,
+              at: 2500,
+            },
+            {
+              who: "cindrake",
+              line: "story.ch6.opening.bravestTail",
+              left: 35,
+              right: 24,
+              top: 21,
+              at: 4700,
             },
           ],
         },
@@ -278,7 +481,7 @@ export const CHAPTER_6_OPENING: Comic = {
         {
           backdrop: "hearthhollow-woodpile",
           width: 1,
-          ms: 3200,
+          ms: 4600,
           camera: {
             from: { x: -3, y: 0, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.04 },
@@ -312,6 +515,14 @@ export const CHAPTER_6_OPENING: Comic = {
               top: 5,
               at: 1800,
             },
+            {
+              who: "cindrake",
+              line: "story.ch6.opening.comingWithUs",
+              left: 3,
+              right: 60,
+              top: 5,
+              at: 2200,
+            },
           ],
         },
       ],
@@ -322,7 +533,7 @@ export const CHAPTER_6_OPENING: Comic = {
         {
           backdrop: "hearthhollow-woodpile",
           width: 1,
-          ms: 3600,
+          ms: 5400,
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -336,7 +547,7 @@ export const CHAPTER_6_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              beats: [{ at: 1900, pose: "blink" }],
+              beats: [{ at: 4200, pose: "blink" }],
               spot: { x: 66, bottom: 14, height: 48 },
             },
             YOU_BY_THE_LOGS,
@@ -346,17 +557,17 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "cindrake",
               line: "story.ch6.opening.itLovesThat",
               left: 3,
-              right: 56,
-              top: 8,
-              at: 500,
+              right: 54,
+              top: 5,
+              at: 400,
             },
             {
               who: "pyranda",
               line: "story.ch6.opening.inAdvance",
-              left: 47,
+              left: 56,
               right: 3,
               top: 5,
-              at: 1900,
+              at: 2600,
             },
           ],
         },

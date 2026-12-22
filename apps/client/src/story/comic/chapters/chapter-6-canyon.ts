@@ -1,9 +1,38 @@
 /**
  * Chapter 6 after its first duel (T1): panels 5 and 5a of
  * docs/story/chapter-6.md on claude/story-design. Pyranda was brave, and
- * asks you if it was.
+ * asks you if it was; then Lumiwick drops embers, and two Echoes are in it.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor, PictureProp } from "../comic-types";
+
+/** An ember on its way down out of the sky, gone out where it lands. */
+const falling = (
+  x: number,
+  bottom: number,
+  height: number,
+  at: number,
+): PictureProp => ({
+  picture: "festival-ember",
+  spot: { x, bottom, height },
+  slide: { from: { x: 5, y: -70 }, at, ms: 1500 },
+  at,
+  until: at + 1900,
+  over: 700,
+});
+const PYRANDA_LISTENING: ComicActor = {
+  who: "pyranda",
+  pose: "idle",
+  facing: "right",
+  mood: "hurt",
+  spot: { x: 13, bottom: 13, height: 37 },
+};
+const YOU_LISTENING: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "right",
+  tag: true,
+  spot: { x: 31, bottom: 13, height: 37 },
+};
 
 export const CHAPTER_6_CANYON: Comic = {
   id: "ch6.canyon",
@@ -71,7 +100,7 @@ export const CHAPTER_6_CANYON: Comic = {
       ],
     },
     {
-      // Told it was brave: no words, all tail.
+      // Told it was brave: all tail, and once more, please.
       id: "very-brave",
       after: "veryBrave",
       panels: [
@@ -95,6 +124,16 @@ export const CHAPTER_6_CANYON: Comic = {
             },
           ],
           cues: [{ at: 500, cue: "pyrandaSqueak", semitones: 5 }],
+          bubbles: [
+            {
+              who: "pyranda",
+              line: "story.ch6.canyon.sayItAgain",
+              left: 4,
+              right: 50,
+              top: 7,
+              at: 1100,
+            },
+          ],
         },
       ],
     },
@@ -129,6 +168,142 @@ export const CHAPTER_6_CANYON: Comic = {
               right: 50,
               top: 7,
               at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Cindrake, out of the ember rain: what falls there, and from whom.
+      id: "ember-rain",
+      panels: [
+        {
+          backdrop: "canyon",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.06 },
+            ms: 4600,
+          },
+          props: [
+            falling(72, 24, 8, 0),
+            falling(93, 18, 11, 700),
+            falling(80, 26, 7, 1500),
+            falling(68, 22, 9, 2300),
+            falling(95, 24, 8, 3000),
+          ],
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "happy",
+              noShadow: true,
+              beats: [{ at: 2700, pose: "basic" }],
+              spot: { x: 86, bottom: 53, height: 12 },
+            },
+            PYRANDA_LISTENING,
+            YOU_LISTENING,
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              begins: { x: 45 },
+              legs: [{ at: 0, ms: 900, to: { x: 0 }, gait: "run" }],
+              spot: { x: 55, bottom: 13, height: 39 },
+            },
+          ],
+          cues: [
+            { at: 1500, cue: "sizzle", volume: 0.7 },
+            { at: 2600, cue: "cackleFar" },
+            { at: 3700, cue: "sizzle", volume: 0.5 },
+          ],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.canyon.droppingEmbers",
+              left: 18,
+              right: 44,
+              top: 4,
+              at: 900,
+            },
+            {
+              who: "lumiwick",
+              line: "story.ch6.canyon.butterfingers",
+              left: 60,
+              right: 3,
+              top: 2,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // …and who is at play in it: two Echoes, see-through, behind.
+      id: "two-echoes",
+      panels: [
+        {
+          backdrop: "canyon",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: -2, y: 0, zoom: 1.08 },
+            ms: 4600,
+          },
+          props: [falling(78, 26, 8, 200), falling(90, 24, 8, 1600)],
+          actors: [
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              echo: true,
+              mood: "happy",
+              beats: [
+                { at: 900, pose: "basic" },
+                { at: 2900, pose: "basic" },
+              ],
+              spot: { x: 76, bottom: 27, height: 22 },
+            },
+            {
+              who: "lumoth",
+              pose: "idle",
+              facing: "left",
+              echo: true,
+              mood: "happy",
+              beats: [{ at: 1900, pose: "basic" }],
+              spot: { x: 90, bottom: 27, height: 21 },
+            },
+            PYRANDA_LISTENING,
+            YOU_LISTENING,
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              turns: [{ at: 2500, facing: "left" }],
+              mood: "focus",
+              spot: { x: 55, bottom: 13, height: 39 },
+            },
+          ],
+          cues: [{ at: 1700, cue: "sizzle", volume: 0.5 }],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.canyon.twoEchoes",
+              left: 22,
+              right: 22,
+              top: 3,
+              at: 400,
+            },
+            {
+              who: "cindrake",
+              line: "story.ch6.canyon.clearThemOut",
+              left: 22,
+              right: 22,
+              top: 24,
+              at: 2500,
             },
           ],
         },

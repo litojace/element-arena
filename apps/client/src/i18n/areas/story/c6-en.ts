@@ -1,3 +1,5 @@
+import { storyC6New } from "./c6-new-en";
+
 /**
  * Chapter 6's words (docs/story/chapter-6.md on claude/story-design): its
  * comics, panel by panel. A bubble or caption is at most 80 characters
@@ -10,6 +12,7 @@
  * invitation, not an order.
  */
 export const storyC6 = {
+  ...storyC6New,
   // Its name, over every page.
   "story.ch6.kicker": "Chapter 6",
   "story.ch6.title": "Come Down",
@@ -23,10 +26,10 @@ export const storyC6 = {
   "story.ch6.steps.title": "That Laugh",
   "story.ch6.terrace.title": "What For? Soup?",
   "story.ch6.landing.title": "Hold the String",
-  "story.ch6.festival.title": "Their Own Ride Home",
+  "story.ch6.festival.title": "Back On",
   // Panel 0: previously.
   "story.ch6.previously":
-    "Last time: Prismell showed its gray. Then you met yourself, and popped.",
+    "Last time: the wrong note hid from Prismell's light. Who saw where it went?",
   // Panels 1 to 4: the road in, the soup kitchen, the sky, the woodpile.
   "story.ch6.opening.place":
     "Candlewax Peaks. Every hearth is cold. Something up there is laughing.",
@@ -34,10 +37,12 @@ export const storyC6 = {
     "The soup's cold too, dear. I'm calling it gazpacho.",
   "story.ch6.opening.youCant": "HAH! Come up and get me! Oh wait. You can't!",
   "story.ch6.opening.seesAll":
-    "That's Lumiwick. It sees the whole world from up there.",
-  "story.ch6.opening.stillUp": "Went up the night the Hum slipped. Still up.",
+    "That's Lumiwick, dear. Our Keeper. It sees the whole world from up there.",
+  "story.ch6.opening.stillUp":
+    "It went up the night the Hum slipped out of tune. It's still up.",
   "story.ch6.opening.fightTheSky": "I'm going to fight the sky.",
-  "story.ch6.opening.itLovesThat": "That's Pyranda. Tussle it. It loves that.",
+  "story.ch6.opening.itLovesThat":
+    "Say hi with a tussle. That's how you hear someone's note. It loves that.",
   "story.ch6.opening.inAdvance": "I d-do. Sorry. Sorry in advance.",
   // After T1 (panels 5 and 5a): your reply.
   "story.ch6.canyon.veryBrave": "Very brave.",
@@ -50,16 +55,16 @@ export const storyC6 = {
   "story.ch6.canyon.pastUs": "It's not looking at us. It's looking past us.",
   // Then the Wish Wall (panel 7): what Lumoth saw.
   "story.ch6.wall.company":
-    "Every night, one small light flew up to keep it company.",
+    "That night, one small light flew up to keep it company.",
   "story.ch6.wall.oneSpot":
-    "It doesn't laugh at night. It just watches one spot.",
+    "It didn't laugh all night. It just watches one spot.",
   "story.ch6.wall.hummedAtMe":
     "I asked what's there. It hummed at me till I left.",
   // S1's own stop (panel 7a): Granny Maple.
   "story.ch6.wall.nobodyToCarry":
-    "A year of wishes, and nobody to carry them up.",
+    "Now there's a year of wishes here, and nobody to carry them up.",
   "story.ch6.wall.moveGently":
-    "Move them gently. The Echoes like anything that glows.",
+    "Gently, now. They glow when they move, and the Echoes will come for that.",
   // After T4 (panel 8): the first hearth.
   "story.ch6.square.tailCarry": "Tail-carry. That's iconic.",
   // S2's own stop (panel 8a): the chestnuts.
@@ -72,8 +77,9 @@ export const storyC6 = {
   "story.ch6.steps.didNine": "…Nine. I d-did nine. I didn't like any of them.",
   "story.ch6.steps.butNine": "But you did nine.",
   // After T7 (panel 10): the Terrace stair.
-  "story.ch6.steps.properTussle": "Finally. A proper tussle.",
-  "story.ch6.steps.itWasMe": "…It was me, though.",
+  "story.ch6.steps.properTussle":
+    "Finally. A proper tussle. And I only got to watch.",
+  "story.ch6.steps.lookGood": "…I look really good, huh?",
   "story.ch6.steps.notSmug": "It's not smug, you know. I know that laugh.",
   "story.ch6.steps.nobodyAsks": "It's the one you do so nobody asks.",
   // Before T8 (panels 11 and 12): Lumiwick, close at last.
@@ -90,17 +96,17 @@ export const storyC6 = {
   "story.ch6.landing.didntGoOut": "…It didn't go out.",
   "story.ch6.landing.no": "No.",
   "story.ch6.landing.holdTheString":
-    "And look, you can go back up. We'll hold the string.",
+    "You can go back up, too. We'll hold the string.",
   "story.ch6.landing.cheering": "Cheering's a job too, huh. Who knew.",
   "story.ch6.landing.veryLoud": "You were very loud.",
   "story.ch6.landing.whereIsIt": "Thanks. So where is it? The wrong note.",
   "story.ch6.landing.neitherWillTheOwl":
-    "Not telling you. Neither will the owl.",
+    "Not telling you. Mystowl won't, either.",
   "story.ch6.landing.whereYouStarted": "…Under where you started.",
   // Closing (panel 17): the note it sings, and the wishes.
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
-    "That year, the wishes went up with their own ride home.",
+    "That year, Lumiwick carried the wishes up itself. All the way up.",
   // The cliffhanger (panel 18).
   "story.ch6.festival.dontLetThem": "Don't let them snuff it.",
   "story.ch6.festival.argument": "To the north, the sky started an argument.",

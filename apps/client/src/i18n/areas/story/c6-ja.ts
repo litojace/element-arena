@@ -1,8 +1,10 @@
 /** Japanese: every line of c6-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC6 } from "./c6-en";
+import { storyC6New } from "./c6-new-en";
 
 const lines: Lines<typeof storyC6> = {
+  ...storyC6New,
   "story.ch6.kicker": "第6章",
   "story.ch6.title": "おりておいで",
   "story.ch6.canyon.title": "11回のごめんね",
@@ -55,7 +57,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.didNine": "…きゅう。きゅ、9秒できた。どの1秒もいやだった。",
   "story.ch6.steps.butNine": "でも、9秒できたじゃん。",
   "story.ch6.steps.properTussle": "やっとだ。本気のじゃれ合い。",
-  "story.ch6.steps.itWasMe": "…相手、自分だったけど。",
+  "story.ch6.steps.lookGood": "…相手、自分だったけど。",
   "story.ch6.steps.notSmug":
     "あれ、いばってるんじゃないよ。あの笑い方、知ってる。",
   "story.ch6.steps.nobodyAsks": "だれにも聞かれたくないときの、笑い方。",

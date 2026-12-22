@@ -1,7 +1,9 @@
 /**
  * Chapter 6 after its Keeper (T8): panels 13 to 16 of
- * docs/story/chapter-6.md on claude/story-design. Lumiwick lands, in a tail;
- * a string is tied; and it tells you, alone, where to look.
+ * docs/story/chapter-6.md on claude/story-design. Nobody strikes an open
+ * heart; Lumiwick lands, in a tail; a string is tied; and it tells you,
+ * alone, where to look. (The fight's last trick counts to twelve,
+ * packages/shared's PLACE_TO_LAND: "T-twelve." follows that number.)
  */
 import type { Comic, ComicActor, ComicProp } from "../comic-types";
 
@@ -18,7 +20,7 @@ const CINDRAKE_TYING: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "focus",
-  spot: { x: 38, bottom: 13, height: 42 },
+  spot: { x: 38, bottom: 13, height: 40 },
 };
 /**
  * From Cindrake's near paw to the lantern's hem. It goes behind them both,
@@ -38,6 +40,172 @@ export const CHAPTER_6_LANDING: Comic = {
   kicker: "story.ch6.kicker",
   title: "story.ch6.landing.title",
   pages: [
+    {
+      // Three tall fires; and Pyranda, still counting.
+      id: "t-twelve",
+      panels: [
+        {
+          backdrop: "sky-terrace-alight",
+          width: 1,
+          ms: 4800,
+          camera: {
+            from: { x: 0, y: -5, zoom: 1.28 },
+            to: { x: 0, y: -4, zoom: 1.2 },
+            ms: 4800,
+          },
+          actors: [
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "hurt",
+              moods: [{ at: 3400, mood: "normal" }],
+              spot: { x: 56, bottom: 14, height: 40 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              spot: { x: 24, bottom: 12, height: 38 },
+            },
+          ],
+          cues: [
+            { at: 0, cue: "fires" },
+            { at: 2400, cue: "fires" },
+          ],
+          bubbles: [
+            {
+              who: "pyranda",
+              line: "story.ch6.landing.twelve",
+              left: 42,
+              right: 24,
+              top: 4,
+              at: 500,
+            },
+            {
+              who: "cindrake",
+              line: "story.ch6.landing.openYourEyes",
+              left: 4,
+              right: 64,
+              top: 8,
+              at: 2500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The fight it came for, there for the taking.
+      id: "nobody-move",
+      panels: [
+        {
+          backdrop: "sky-terrace-alight",
+          width: 1,
+          ms: 3400,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 6400,
+          },
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "hurt",
+              light: 0.18,
+              noShadow: true,
+              spot: { x: 62, bottom: 52, height: 24 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              moods: [{ at: 2500, mood: "normal" }],
+              spot: { x: 24, bottom: 12, height: 38 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 45, bottom: 13, height: 36 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 86, bottom: 13, height: 37 },
+            },
+          ],
+          cues: [{ at: 0, cue: "flameFlutters", volume: 0.6 }],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.landing.oneHit",
+              left: 3,
+              right: 58,
+              top: 4,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // It looks again, and lets the fight go.
+      id: "its-shaking",
+      panels: [
+        {
+          backdrop: "sky-terrace-alight",
+          width: 1,
+          ms: 5200,
+          camera: {
+            from: { x: 0, y: -2, zoom: 1.08 },
+            to: { x: 0, y: -3, zoom: 1.16 },
+            ms: 5200,
+          },
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "hurt",
+              light: 0.14,
+              noShadow: true,
+              spot: { x: 68, bottom: 38, height: 28 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "normal",
+              spot: { x: 30, bottom: 13, height: 37 },
+            },
+          ],
+          cues: [{ at: 0, cue: "flameFlutters", volume: 0.6 }],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.landing.itsShaking",
+              left: 10,
+              right: 48,
+              top: 5,
+              at: 600,
+            },
+            {
+              who: "cindrake",
+              line: "story.ch6.landing.nobodySneeze",
+              left: 10,
+              right: 48,
+              top: 22,
+              at: 2600,
+            },
+          ],
+        },
+      ],
+    },
     {
       // Panel 13 · wide · eye level · 6 s, no words: it comes down.
       id: "comes-down",
@@ -154,13 +322,108 @@ export const CHAPTER_6_LANDING: Comic = {
               top: 5,
               at: 3000,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // The end of the festival's string, held out.
+      id: "up-again",
+      panels: [
+        {
+          backdrop: "sky-terrace-alight",
+          width: 1,
+          ms: 4400,
+          camera: {
+            from: { x: 0, y: -5, zoom: 1.22 },
+            to: { x: 0, y: -6, zoom: 1.3 },
+            ms: 6600,
+          },
+          actors: [
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              has: { picture: "festival-coil", x: 25, up: -6, width: 30 },
+              spot: { x: 40, bottom: 14, height: 40 },
+            },
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "normal",
+              light: 0.35,
+              noShadow: true,
+              moods: [
+                { at: 2600, mood: "hurt" },
+                { at: 5400, mood: "happy" },
+              ],
+              spot: { x: 64, bottom: 22, height: 30 },
+            },
+          ],
+          cues: [{ at: 0, cue: "fires" }],
+          bubbles: [
             {
               who: "pyranda",
               line: "story.ch6.landing.holdTheString",
-              left: 3,
+              left: 4,
               right: 62,
-              top: 24,
-              at: 4600,
+              top: 4,
+              at: 500,
+            },
+            {
+              who: "lumiwick",
+              line: "story.ch6.landing.ifItFlickers",
+              left: 60,
+              right: 5,
+              top: 5,
+              at: 2500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What changed.
+      id: "warm-here-now",
+      panels: [
+        {
+          backdrop: "sky-terrace-alight",
+          width: 1,
+          ms: 3800,
+          camera: {
+            from: { x: 0, y: -4, zoom: 1.2 },
+            to: { x: 0, y: -5, zoom: 1.28 },
+            ms: 3800,
+          },
+          actors: [
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              has: { picture: "festival-coil", x: 25, up: -6, width: 30 },
+              spot: { x: 40, bottom: 14, height: 40 },
+            },
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "hurt",
+              light: 0.35,
+              noShadow: true,
+              moods: [{ at: 2100, mood: "happy" }],
+              spot: { x: 64, bottom: 20, height: 30 },
+            },
+          ],
+          cues: [{ at: 0, cue: "fires" }],
+          bubbles: [
+            {
+              who: "pyranda",
+              line: "story.ch6.landing.warmHereNow",
+              left: 12,
+              right: 38,
+              top: 5,
+              at: 500,
             },
           ],
         },
@@ -173,7 +436,7 @@ export const CHAPTER_6_LANDING: Comic = {
         {
           backdrop: "sky-terrace-edge",
           width: 1,
-          ms: 4000,
+          ms: 5600,
           camera: {
             from: { x: 6, y: -2, zoom: 1.14 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -212,19 +475,27 @@ export const CHAPTER_6_LANDING: Comic = {
           bubbles: [
             {
               who: "cindrake",
+              line: "story.ch6.landing.yelledForYou",
+              left: 2,
+              right: 50,
+              top: 1,
+              at: 500,
+            },
+            {
+              who: "cindrake",
               line: "story.ch6.landing.cheering",
-              left: 5,
-              right: 56,
-              top: 9,
-              at: 600,
+              left: 2,
+              right: 54,
+              top: 16,
+              at: 2600,
             },
             {
               who: "lumiwick",
               line: "story.ch6.landing.veryLoud",
-              left: 52,
+              left: 58,
               right: 8,
               top: 4,
-              at: 2200,
+              at: 4200,
             },
           ],
         },
@@ -273,17 +544,78 @@ export const CHAPTER_6_LANDING: Comic = {
       ],
     },
     {
-      // Panel 16 · close · over your shoulder · 4.5 s: to you alone.
+      // Cindrake stomps off along the wall. You stay.
+      id: "more-string",
+      panels: [
+        {
+          backdrop: "sky-terrace-edge",
+          width: 1,
+          ms: 5200,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 5200,
+          },
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 62, bottom: 33, height: 34 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 500, pose: "skill1" }],
+              turns: [{ at: 2300, facing: "left" }],
+              moods: [{ at: 2900, mood: "normal" }],
+              spot: { x: 20, bottom: 13, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 84, bottom: 13, height: 40 },
+            },
+          ],
+          cues: [{ at: 100, cue: "rockWind", volume: 0.5 }],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.landing.findItOurselves",
+              left: 4,
+              right: 58,
+              top: 2,
+              at: 500,
+            },
+            {
+              who: "cindrake",
+              line: "story.ch6.landing.moreString",
+              left: 4,
+              right: 58,
+              top: 20,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 16 · close · over your shoulder · 6.6 s: to you alone.
       id: "where-you-started",
       panels: [
         {
           backdrop: "sky-terrace-edge",
           width: 1,
-          ms: 4500,
+          ms: 6600,
           camera: {
             from: { x: 0, y: 3, zoom: 1.34 },
             to: { x: 0, y: 4, zoom: 1.46 },
-            ms: 4500,
+            ms: 6600,
           },
           actors: [
             {
@@ -292,24 +624,40 @@ export const CHAPTER_6_LANDING: Comic = {
               mood: "focus",
               light: 0.42,
               noShadow: true,
-              spot: { x: 57, bottom: 26, height: 41 },
+              spot: { x: 50, bottom: 24, height: 38 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               noShadow: true,
-              spot: { x: 34, bottom: 2, height: 52 },
+              spot: { x: 29, bottom: 2, height: 50 },
             },
           ],
           bubbles: [
             {
               who: "lumiwick",
+              line: "story.ch6.landing.neverSaid",
+              left: 66,
+              right: 1,
+              top: 4,
+              at: 600,
+            },
+            {
+              who: "lumiwick",
+              line: "story.ch6.landing.onlyForYou",
+              left: 66,
+              right: 1,
+              top: 27,
+              at: 2600,
+            },
+            {
+              who: "lumiwick",
               line: "story.ch6.landing.whereYouStarted",
-              left: 30,
-              right: 8,
-              top: 5,
-              at: 1000,
+              left: 66,
+              right: 1,
+              top: 43,
+              at: 4600,
             },
           ],
         },

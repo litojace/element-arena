@@ -1,39 +1,10 @@
 /**
- * Chapter 6's closing (after T8): panels 17, 17a and 18 of
- * docs/story/chapter-6.md on claude/story-design, then what comes next. The
- * wishes go up; the note goes out into the dark; and the sky to the north
- * starts an argument.
+ * Chapter 6's happy ending (after T8): every hearth lit, a late guest home,
+ * and Pyranda, who no longer needs to ask. What goes up after it, and what
+ * comes next, is chapter-6-promise.ts.
  */
-import { KEEPER_NOTES } from "../cues/notes";
-import type { Comic, ComicActor, PictureProp } from "../comic-types";
-
-/** One wish on its way up, lit at `at`: how small and high it ends. */
-const wish = (
-  x: number,
-  bottom: number,
-  height: number,
-  at: number,
-): PictureProp => ({
-  picture: "festival-lantern-lit",
-  spot: { x, bottom, height },
-  at,
-  over: 500,
-  slide: { from: { x: 0, y: 34 + height }, at, ms: 5600 - at },
-});
-/** Someone of the village, looking up from the square. */
-const looksUp = (
-  who: ComicActor["who"],
-  x: number,
-  bottom: number,
-  height: number,
-  facing: ComicActor["facing"],
-): ComicActor => ({
-  who,
-  pose: "idle",
-  facing,
-  mood: "happy",
-  spot: { x, bottom, height },
-});
+import type { Comic } from "../comic-types";
+import { wish } from "./chapter-6-night";
 
 export const CHAPTER_6_FESTIVAL: Comic = {
   id: "ch6.festival",
@@ -43,272 +14,395 @@ export const CHAPTER_6_FESTIVAL: Comic = {
   title: "story.ch6.festival.title",
   pages: [
     {
-      // Panel 17 · establishing · 9 s: up it goes, and the wishes with it.
-      id: "ride-home",
+      // Every window lit. The soup joke lands last.
+      id: "all-nine",
       panels: [
         {
           backdrop: "hearthhollow-festival",
           width: 1,
-          ms: 8000,
+          ms: 5600,
           camera: {
-            from: { x: 0, y: -7, zoom: 1.24 },
-            to: { x: 0, y: 1, zoom: 1.05 },
-            ms: 6000,
+            from: { x: 0, y: -6, zoom: 1.2 },
+            to: { x: 0, y: 1, zoom: 1.06 },
+            ms: 5600,
+          },
+          actors: [
+            {
+              who: "ladle",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              has: { picture: "festival-bowl", x: -8, up: 64, width: 40 },
+              moods: [{ at: 3800, mood: "hurt" }],
+              spot: { x: 32, bottom: 18, height: 27 },
+            },
+            {
+              who: "zip",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 55, bottom: 13, height: 22 },
+            },
+            {
+              who: "petal",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 66, bottom: 14, height: 22 },
+            },
+            {
+              who: "bellows",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 80, bottom: 15, height: 27 },
+            },
+          ],
+          caption: "story.ch6.festival.everyHearth",
+          captionAt: 700,
+          cues: [{ at: 200, cue: "softCheer" }],
+          bubbles: [
+            {
+              who: "ladle",
+              line: "story.ch6.festival.missGazpacho",
+              left: 36,
+              right: 28,
+              top: 24,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // It was missed, and nobody scolds.
+      id: "youre-late",
+      panels: [
+        {
+          backdrop: "hearthhollow-festival",
+          width: 1,
+          ms: 4000,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.12 },
+            to: { x: 0, y: -1, zoom: 1.2 },
+            ms: 5800,
           },
           props: [
-            wish(8, 66, 11, 900),
-            wish(22, 50, 14, 1300),
-            wish(33, 72, 9, 1700),
-            wish(42, 54, 8, 2100),
-            wish(68, 60, 12, 2500),
-            wish(77, 74, 8, 2900),
-            wish(87, 54, 15, 3300),
-            wish(94, 72, 10, 3700),
             {
-              // From Pyranda's paws up to the lantern, going up with it.
-              picture: "festival-string",
-              spot: { x: 53, bottom: 24, height: 44 },
-              slide: {
-                from: { x: 0, y: 18 },
-                at: 600,
-                ms: 4600,
-                aboard: true,
-              },
+              picture: "wish-wall-chair",
+              spot: { x: 34, bottom: 6.5, height: 45 },
+            },
+            {
+              picture: "wish-wall-chair-near",
+              spot: { x: 34, bottom: 6.5, height: 45 },
+              front: true,
             },
           ],
           actors: [
             {
+              who: "maple",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 34, bottom: 25.6, height: 29 },
+            },
+            {
               who: "lumiwick",
               pose: "idle",
-              mood: "happy",
-              light: 0.7,
+              mood: "hurt",
+              light: 0.35,
               noShadow: true,
-              beats: [{ at: 5400, pose: "skill3" }],
-              begins: { up: -18 },
-              legs: [{ at: 600, ms: 4600, to: { up: 0 } }],
-              spot: { x: 53, bottom: 65, height: 19 },
+              moods: [{ at: 4400, mood: "happy" }],
+              spot: { x: 66, bottom: 30, height: 34 },
             },
-            looksUp("ladle", 11, 19, 21, "right"),
-            looksUp("maple", 25, 18, 19, "right"),
-            looksUp("bellows", 77, 18, 19, "left"),
-            looksUp("petal", 84, 20, 17, "left"),
-            looksUp("zip", 91, 17, 17, "left"),
             {
               who: "cindrake",
-              pose: "victory",
-              facing: "down",
+              pose: "idle",
+              facing: "left",
               mood: "happy",
-              spot: { x: 37, bottom: 11, height: 31 },
+              spot: { x: 85, bottom: 13, height: 36 },
             },
-            looksUp("puff", 45, 8, 14, "right"),
+          ],
+          cues: [{ at: 300, cue: "chair" }],
+          bubbles: [
+            {
+              who: "maple",
+              line: "story.ch6.festival.youreLate",
+              left: 6,
+              right: 58,
+              top: 5,
+              at: 500,
+            },
+            {
+              who: "lumiwick",
+              line: "story.ch6.festival.stillOn",
+              left: 50,
+              right: 6,
+              top: 3,
+              at: 2300,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Home.
+      id: "it-is-now",
+      panels: [
+        {
+          backdrop: "hearthhollow-festival",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 2, y: -1, zoom: 1.16 },
+            to: { x: 4, y: -2, zoom: 1.24 },
+            ms: 3600,
+          },
+          props: [
+            {
+              picture: "wish-wall-chair",
+              spot: { x: 34, bottom: 6.5, height: 45 },
+            },
+            {
+              picture: "wish-wall-chair-near",
+              spot: { x: 34, bottom: 6.5, height: 45 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "maple",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 34, bottom: 25.6, height: 29 },
+            },
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "hurt",
+              light: 0.45,
+              noShadow: true,
+              moods: [{ at: 1500, mood: "happy" }],
+              spot: { x: 62, bottom: 26, height: 32 },
+            },
+          ],
+          cues: [{ at: 1500, cue: "softCheer", volume: 0.6 }],
+          bubbles: [
+            {
+              who: "maple",
+              line: "story.ch6.festival.itIsNow",
+              left: 16,
+              right: 54,
+              top: 6,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The end of its counting: nobody has to tell it.
+      id: "forty-eight",
+      panels: [
+        {
+          backdrop: "hearthhollow-festival",
+          width: 1,
+          ms: 6400,
+          camera: {
+            from: { x: 0, y: -2, zoom: 1.16 },
+            to: { x: 0, y: -4, zoom: 1.24 },
+            ms: 6400,
+          },
+          actors: [
+            {
+              who: "maple",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              spot: { x: 30, bottom: 14, height: 31 },
+            },
             {
               who: "pyranda",
               pose: "idle",
-              facing: "up",
-              spot: { x: 53, bottom: 11, height: 31 },
+              facing: "left",
+              mood: "happy",
+              has: {
+                picture: "festival-chestnut-roasted",
+                x: -24,
+                up: -5,
+                width: 24,
+              },
+              moods: [
+                { at: 2600, mood: "focus" },
+                { at: 4500, mood: "happy" },
+              ],
+              beats: [{ at: 4600, pose: "jump" }],
+              spot: { x: 60, bottom: 13, height: 40 },
+            },
+          ],
+          cues: [
+            { at: 300, cue: "nut", volume: 0.6 },
+            { at: 4600, cue: "pyrandaSqueak", semitones: 5 },
+          ],
+          bubbles: [
+            {
+              who: "maple",
+              line: "story.ch6.festival.fortyEight",
+              left: 3,
+              right: 62,
+              top: 5,
+              at: 500,
+            },
+            {
+              who: "pyranda",
+              line: "story.ch6.festival.iWasBrave",
+              left: 46,
+              right: 20,
+              top: 3,
+              at: 2600,
+            },
+            {
+              who: "pyranda",
+              line: "story.ch6.festival.didntAsk",
+              left: 46,
+              right: 20,
+              top: 20,
+              at: 4500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The lanterns leave the ground; one is older, and small.
+      id: "oldest-wish",
+      panels: [
+        {
+          backdrop: "hearthhollow-festival",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 0, y: -2, zoom: 1.16 },
+            to: { x: 0, y: 1, zoom: 1.06 },
+            ms: 6800,
+          },
+          props: [
+            wish(10, 70, 11, 200),
+            wish(76, 72, 10, 600),
+            wish(92, 62, 13, 1000),
+            wish(86, 82, 8, 1400),
+            {
+              picture: "festival-lantern-old-lit",
+              spot: { x: 66, bottom: 34, height: 27 },
+              slide: { from: { x: -5, y: 22 }, at: 200, ms: 4600 },
+            },
+          ],
+          actors: [
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 24, bottom: 12, height: 38 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              beats: [{ at: 600, pose: "jump" }],
+              spot: { x: 50, bottom: 12, height: 37 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 66, bottom: 13.5, height: 32 },
-            },
-          ],
-          sounds: [
-            {
-              text: { line: "story.ch6.festival.note" },
-              x: 60,
-              bottom: 66,
-              tilt: -5,
-              size: "loud",
-              at: 5500,
+              spot: { x: 84, bottom: 13, height: 38 },
             },
           ],
           cues: [
-            { at: 600, cue: "paper" },
-            { at: 2600, cue: "softCheer" },
-            { at: 5400, cue: "keeperNote", semitones: KEEPER_NOTES.la },
+            { at: 200, cue: "paper" },
+            { at: 1800, cue: "softCheer", volume: 0.6 },
           ],
-          caption: "story.ch6.festival.rideHome",
-          captionAt: 7000,
-        },
-      ],
-    },
-    {
-      // Panel 17a · in the dark · 4.5 s: it heard. It doesn't try the note.
-      id: "in-the-dark",
-      panels: [
-        {
-          backdrop: "black",
-          width: 1,
-          ms: 4500,
-          actors: [],
-          sounds: [
+          bubbles: [
             {
-              text: { line: "story.ch6.festival.note" },
-              x: 44,
-              bottom: 84,
-              tilt: -5,
-              size: "soft",
-              at: 0,
-              until: 700,
+              who: "pyranda",
+              line: "story.ch6.festival.thatOnesMine",
+              left: 26,
+              right: 42,
+              top: 3,
+              at: 1000,
             },
           ],
-          cues: [{ at: 3600, cue: "gasp", volume: 0.5 }],
         },
       ],
     },
     {
-      // Panel 18 · medium · 9 s: level with Pyranda, half as loud.
-      id: "dont-let-them",
+      // It lets its wish go.
+      id: "done-with-it",
       panels: [
         {
           backdrop: "hearthhollow-festival",
           width: 1,
-          ms: 4400,
+          ms: 5200,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.2 },
-            to: { x: 0, y: 1, zoom: 1.26 },
-            ms: 4400,
+            from: { x: 0, y: -1, zoom: 1.12 },
+            to: { x: 0, y: 1, zoom: 1.06 },
+            ms: 5200,
           },
           props: [
+            wish(8, 76, 10, 100),
+            wish(90, 74, 11, 500),
             {
-              // Behind them both, as on the landing: no end hangs in the air.
-              picture: "festival-string-slack",
-              spot: { x: 49.5, bottom: 11.5, height: 16.8 },
-              tilt: -16,
+              picture: "festival-lantern-old-lit",
+              spot: { x: 65, bottom: 50, height: 22 },
+              slide: { from: { x: -1, y: 18 }, at: 200, ms: 4600 },
             },
           ],
           actors: [
             {
-              // Boxing its own shadow, far behind them; Puff copies it.
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              mood: "focus",
-              beats: [
-                { at: 700, pose: "basic" },
-                { at: 2800, pose: "basic" },
-              ],
-              spot: { x: 80, bottom: 22, height: 20 },
-            },
-            {
-              who: "puff",
-              pose: "idle",
-              facing: "right",
-              mood: "focus",
-              beats: [
-                { at: 1000, pose: "basic" },
-                { at: 3100, pose: "basic" },
-              ],
-              spot: { x: 73, bottom: 22, height: 10 },
+              spot: { x: 22, bottom: 12, height: 38 },
             },
             {
               who: "pyranda",
               pose: "idle",
-              facing: "right",
+              facing: "left",
               mood: "happy",
-              moods: [{ at: 2000, mood: "hurt" }],
-              spot: { x: 38, bottom: 12, height: 44 },
+              turns: [{ at: 2300, facing: "right" }],
+              spot: { x: 48, bottom: 12, height: 37 },
             },
             {
-              who: "lumiwick",
+              who: "you",
               pose: "idle",
-              mood: "focus",
-              light: 0.42,
-              noShadow: true,
-              spot: { x: 59, bottom: 29, height: 30 },
+              facing: "left",
+              tag: true,
+              spot: { x: 84, bottom: 13, height: 38 },
             },
           ],
-          cues: [{ at: 200, cue: "kiteString" }],
           bubbles: [
             {
-              who: "lumiwick",
-              line: "story.ch6.festival.dontLetThem",
-              left: 46,
-              right: 10,
-              top: 12,
-              at: 800,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      // …then up and out, to the north.
-      id: "argument",
-      panels: [
-        {
-          backdrop: "hearthhollow-storm",
-          width: 1,
-          ms: 6000,
-          camera: {
-            from: { x: 0, y: -3, zoom: 1.24 },
-            to: { x: 0, y: 2, zoom: 1.06 },
-            ms: 2600,
-          },
-          shake: { at: 3800, strength: "light" },
-          actors: [
-            {
-              who: "lumiwick",
-              pose: "idle",
-              mood: "hurt",
-              light: 0.42,
-              noShadow: true,
-              spot: { x: 60, bottom: 9, height: 26 },
+              who: "cindrake",
+              line: "story.ch6.festival.wantItBack",
+              left: 8,
+              right: 66,
+              top: 6,
+              at: 500,
             },
             {
               who: "pyranda",
-              pose: "idle",
-              facing: "up",
-              noShadow: true,
-              spot: { x: 46, bottom: -16, height: 44 },
+              line: "story.ch6.festival.doneWithIt",
+              left: 36,
+              right: 26,
+              top: 5,
+              at: 2400,
             },
           ],
-          sounds: [
-            {
-              text: "KRRAKA-BOOM",
-              x: 50,
-              bottom: 60,
-              tilt: -6,
-              size: "loud",
-              at: 3800,
-            },
-          ],
-          cues: [
-            { at: 3700, cue: "thunder" },
-            { at: 4300, cue: "grumble" },
-          ],
-          caption: "story.ch6.festival.argument",
-          captionAt: 4800,
-        },
-      ],
-    },
-    {
-      // What comes next: chapter 7's Keepers, only their shape.
-      id: "next",
-      panels: [
-        {
-          backdrop: "close",
-          element: "electric",
-          width: 1,
-          ms: 2500,
-          cues: [{ at: 200, cue: "grumble", volume: 0.6 }],
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 2500,
-          },
-          props: [
-            {
-              picture: "storm-twins-shape",
-              spot: { x: 50, bottom: 5, height: 76 },
-            },
-          ],
-          actors: [],
-          caption: "story.ch6.festival.next",
-          captionAt: 500,
         },
       ],
     },

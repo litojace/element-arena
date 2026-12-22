@@ -1,8 +1,10 @@
 /** Simplified Chinese: every line of c6-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC6 } from "./c6-en";
+import { storyC6New } from "./c6-new-en";
 
 const lines: Lines<typeof storyC6> = {
+  ...storyC6New,
   "story.ch6.kicker": "第6章",
   "story.ch6.title": "下来吧",
   "story.ch6.canyon.title": "十一次对不起",
@@ -45,7 +47,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.didNine": "……九。我、我数到九了。哪一秒都不喜欢。",
   "story.ch6.steps.butNine": "可你数到九了呀。",
   "story.ch6.steps.properTussle": "终于。痛痛快快打了一场。",
-  "story.ch6.steps.itWasMe": "……不过，对手是我自己。",
+  "story.ch6.steps.lookGood": "……不过，对手是我自己。",
   "story.ch6.steps.notSmug": "它其实不是得意。那种笑，我懂。",
   "story.ch6.steps.nobodyAsks": "那是不想让别人问起时的笑。",
   "story.ch6.terrace.allTheWayUp": "哈！瞧瞧你们，都爬到这儿来了！",

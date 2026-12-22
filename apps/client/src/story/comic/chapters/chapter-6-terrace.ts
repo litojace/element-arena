@@ -1,7 +1,8 @@
 /**
  * Chapter 6 before its Keeper (T8): panels 11 and 12 of
- * docs/story/chapter-6.md on claude/story-design. Lumiwick close at last,
- * and Pyranda says the clue to its phase: it hides in the sky.
+ * docs/story/chapter-6.md on claude/story-design. Lumiwick close at last;
+ * Pyranda says the clue to its phase, it hides in the sky; and it says, once
+ * and quietly, what it is afraid of.
  */
 import type { Comic } from "../comic-types";
 
@@ -105,6 +106,10 @@ export const CHAPTER_6_TERRACE: Comic = {
             },
           ],
         },
+      ],
+      replies: [
+        { id: "cameToAsk", line: "story.ch6.terrace.cameToAsk" },
+        { id: "isThereSoup", line: "story.ch6.terrace.isThereSoup" },
       ],
     },
     {
@@ -239,6 +244,247 @@ export const CHAPTER_6_TERRACE: Comic = {
               right: 4,
               top: 7,
               at: 3300,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The quiet one: no joke, no HAH, nothing else moving. Keep it so.
+      id: "your-flame",
+      panels: [
+        {
+          backdrop: "sky-terrace",
+          width: 1,
+          ms: 8000,
+          camera: {
+            from: { x: 0, y: -6, zoom: 1.3 },
+            to: { x: 0, y: -8, zoom: 1.4 },
+            ms: 8000,
+          },
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "hurt",
+              light: 0.1,
+              noShadow: true,
+              spot: { x: 60, bottom: 19, height: 33 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 36, bottom: 15, height: 36 },
+            },
+          ],
+          cues: [
+            { at: 100, cue: "flameFlutters", volume: 0.6 },
+            { at: 4600, cue: "flameFlutters", volume: 0.4 },
+          ],
+          bubbles: [
+            {
+              who: "pyranda",
+              line: "story.ch6.terrace.areYouOkay",
+              left: 3,
+              right: 56,
+              top: 5,
+              at: 600,
+            },
+            {
+              who: "lumiwick",
+              line: "story.ch6.terrace.flickeredOnce",
+              left: 47,
+              right: 2,
+              top: 2,
+              at: 2800,
+            },
+            {
+              who: "lumiwick",
+              line: "story.ch6.terrace.goneOut",
+              left: 47,
+              right: 2,
+              top: 17,
+              at: 5200,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Up it goes again, and the plan: three cold braziers, three of you.
+      id: "somewhere-warm",
+      panels: [
+        {
+          backdrop: "sky-terrace",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 0, y: 2, zoom: 1.12 },
+            to: { x: 0, y: 0, zoom: 1.02 },
+            ms: 7600,
+          },
+          actors: [
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "happy",
+              light: 0.3,
+              noShadow: true,
+              begins: { x: 0, up: -34 },
+              legs: [{ at: 1700, ms: 1000, to: { x: 0, up: 0 } }],
+              beats: [{ at: 2700, pose: "basic" }],
+              spot: { x: 62, bottom: 56, height: 20 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 6000, pose: "skill1" }],
+              spot: { x: 14, bottom: 12, height: 36 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 40, bottom: 11, height: 34 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 88, bottom: 13, height: 35 },
+            },
+          ],
+          cues: [
+            { at: 1700, cue: "hotAir", volume: 0.6 },
+            { at: 2700, cue: "cackle", volume: 0.7 },
+          ],
+          bubbles: [
+            {
+              who: "pyranda",
+              line: "story.ch6.terrace.somewhereWarm",
+              left: 20,
+              right: 48,
+              top: 5,
+              at: 500,
+            },
+            {
+              who: "lumiwick",
+              line: "story.ch6.terrace.allColdDownThere",
+              left: 67,
+              right: 3,
+              top: 3,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The plan: three cold braziers, three of you.
+      id: "three-braziers",
+      panels: [
+        {
+          backdrop: "sky-terrace",
+          width: 1,
+          ms: 5200,
+          camera: {
+            from: { x: 0, y: 1, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 5200,
+          },
+          actors: [
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              turns: [{ at: 2500, facing: "down" }],
+              beats: [{ at: 2700, pose: "skill1" }],
+              spot: { x: 38, bottom: 12, height: 37 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              moods: [{ at: 3400, mood: "hurt" }],
+              spot: { x: 61, bottom: 13, height: 34 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 87, bottom: 13.5, height: 35 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "cindrake",
+              line: "story.ch6.terrace.wontHoldStill",
+              left: 18,
+              right: 24,
+              top: 4,
+              at: 400,
+            },
+            {
+              who: "cindrake",
+              line: "story.ch6.terrace.oneEach",
+              left: 18,
+              right: 24,
+              top: 20,
+              at: 2500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // One small dragon, one big brazier.
+      id: "i-can-do-nine",
+      panels: [
+        {
+          backdrop: "sky-terrace",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: -12, y: -6, zoom: 1.26 },
+            to: { x: -16, y: -8, zoom: 1.36 },
+            ms: 4600,
+          },
+          actors: [
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+              moods: [{ at: 2500, mood: "focus" }],
+              spot: { x: 62, bottom: 14, height: 27 },
+            },
+          ],
+          cues: [{ at: 100, cue: "rockWind", volume: 0.6 }],
+          bubbles: [
+            {
+              who: "pyranda",
+              line: "story.ch6.terrace.byMyself",
+              left: 36,
+              right: 30,
+              top: 8,
+              at: 700,
+            },
+            {
+              who: "pyranda",
+              line: "story.ch6.terrace.canDoNine",
+              left: 36,
+              right: 30,
+              top: 26,
+              at: 2700,
             },
           ],
         },

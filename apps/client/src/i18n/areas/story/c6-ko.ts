@@ -1,8 +1,10 @@
 /** Korean: every line of c6-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC6 } from "./c6-en";
+import { storyC6New } from "./c6-new-en";
 
 const lines: Lines<typeof storyC6> = {
+  ...storyC6New,
   "story.ch6.kicker": "6장",
   "story.ch6.title": "내려와요",
   "story.ch6.canyon.title": "미안해요 열한 번",
@@ -54,7 +56,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.didNine": "…아홉. 아, 아홉까지 했어요. 1초도 안 좋았어요.",
   "story.ch6.steps.butNine": "그래도 아홉까지 했잖아요.",
   "story.ch6.steps.properTussle": "드디어. 제대로 한판 했네요.",
-  "story.ch6.steps.itWasMe": "…상대가 저였지만요.",
+  "story.ch6.steps.lookGood": "…상대가 저였지만요.",
   "story.ch6.steps.notSmug": "잘난 척하는 거 아니에요. 저 그 웃음 알아요.",
   "story.ch6.steps.nobodyAsks": "아무도 묻지 말라고 웃는 웃음이에요.",
   "story.ch6.terrace.allTheWayUp": "하! 이것 봐요, 여기까지 다 올라왔네요!",
