@@ -94,7 +94,7 @@ const lines: Lines<typeof quips> = {
   "quips.tidefin.smile": "Axolotl lúc nào cũng cười, đánh cũng cười.",
   "quips.tidefin.sash": "Đai này đẹp không? Hàng sông tặng đó.",
   "quips.tidefin.dry": "Trên này khô quá. Ai xịt nước giùm với.",
-  "quips.tidefin.duel": "Solo đi. Sòng phẳng. Mà nhanh nha.",
+  "quips.tidefin.duel": "Đấu tay đôi đi. Sòng phẳng. Mà nhanh nha.",
   "quips.tidefin.slippery": "Không bắt được đâu. Mình trơn mà.",
   "quips.tidefin.pink": "Màu hồng là màu quyền lực. Hỏi bảng điểm đi.",
 
