@@ -1,12 +1,10 @@
 /** Japanese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { c3ToTranslate } from "./c3-to-translate";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
   "story.ch3.gardener.title": "庭師",
   "story.ch3.teahouse.hintTitle": "ヒントをひとつ",
   "story.ch3.workshop.backOnTitle": "元どおり",
@@ -34,8 +32,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.witnesses": "Shadopusだよ。腕は8本、目撃者はゼロ。",
   "story.ch3.row.game":
     "分身たちが遊びたいって。みんなの顔を入れかえるから、自分を当ててみて。",
-  "story.ch3.gardener.stay":
-    "ふう、元の自分だ。灯りから離れないで。ここ、みんな迷うから。",
+  "story.ch3.gardener.stay": "灯りから離れないで。ここ、みんな迷うから。",
   "story.ch3.gardener.evenTheMaze": "迷路まで迷うんだよ。",
   "story.ch3.gardener.ask":
     "すみません。あなたが、あの庭師？ずっと昔、ひびきを直した？",
@@ -44,9 +41,12 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.wheelbarrow":
     "ひびきを直す？手押し車も直せないのに。それ、年寄りの庭師のほうだね。",
   "story.ch3.gardener.forgets":
-    "何か植えては、どこに植えたか忘れちゃうんだよ。",
+    "年寄りの庭師は、何か植えては、どこに植えたか忘れちゃうんだよ。",
   "story.ch3.gardener.favorite":
     "この猫たちは、Inkpurrのため。もう、どれがお気に入りかもわからないみたい。",
+  "story.ch3.gardener.meAgain": "ふう、元の自分だ。",
+  "story.ch3.gardener.oneInTheMaze":
+    "庭師を探してるの？迷路にひとりいるよ。行こう！",
   "story.ch3.maze.smudging": "あの分身を見て。ふちがにじんでる。",
   "story.ch3.maze.notFun":
     "わたしが隠れるのは、楽しいから。でも、Inkpurrは楽しそうじゃない。",
@@ -54,7 +54,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "だから追わない。屋根の上に隠れれば、向こうから来るよ。",
   "story.ch3.maze.grinning": "本物は、にやにやしてないはず。それが目印だよ。",
   "story.ch3.wick.kettle":
-    "火は、やかんのところでもらえるの。でも窓が明るいと、エコーが寄ってきちゃう。",
+    "火は、かまどでもらえるの。でも窓が明るいと、エコーが寄ってきちゃう。",
   "story.ch3.wick.lostOnes":
     "自分が見るためじゃないの。迷子が、ここを見つけられるように灯すの。",
   "story.ch3.wick.huh": "…そっか。",
@@ -87,6 +87,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.lantern": "明るいマスに立ってて。ランタンはわたしが持つ。",
   "story.ch3.gate.didntRun": "ずっと持ってたよ。「ばあっ」も言わなかった。",
   "story.ch3.gate.proud": "見てたよ。ぜんぶの目で。",
+  "story.ch3.gate.darkFirst":
+    "最初に暗くなったのはランタン広場。本物のInkpurrは、きっとそこだよ。",
+  "story.ch3.gate.bringMyLight":
+    "じゃあ、わたしの灯りを持っていこう。先に行くね。",
   "story.ch3.shadow.runny": "ひびきがずれて、ぼくのふちがにじんできた。",
   "story.ch3.shadow.spareMe":
     "だから予備のぼくを作った。もっと作った。そのうち、わからなくなった。",
@@ -100,6 +104,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.didYouFind": "…庭師は見つかった？",
   "story.ch3.boat.aGardener":
     "庭師はいた。「あの」庭師じゃなかったけど。猫はとってもよかったよ。",
+  "story.ch3.boat.keepLooking": "じゃあ、探しつづけよう。ボートは任せて。",
   "story.ch3.yawn.thereYouAre": "…ああ。そこにいたんだね。",
   "story.ch3.kicker": "第3章",
   "story.ch3.title": "影のあるひとり",
@@ -119,13 +124,22 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.moved":
     "分身が全部動かしちゃった。誰も自分の家のドアが見つからないの。",
   "story.ch3.row.thisOne": "これだよ。ほぼ、間違いない。",
+  "story.ch3.row.winThemBack": "勝てば、顔を返してくれるって。準備はいい？",
   "story.ch3.maze.title": "にじんでる",
+  "story.ch3.maze.echoesOnRoof":
+    "屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。",
   "story.ch3.wick.title": "あかり係",
   "story.ch3.wick.scared": "灯りをともす係だよ。暗いのがこわいの。",
   "story.ch3.wick.why": "だから、この係になったの。",
+  "story.ch3.wick.imWick": "Wickだよ。灯りをともす係なの。",
+  "story.ch3.wick.guard": "窓を守っててくれない？ちょっとのあいだだけ。",
+  "story.ch3.wick.thanks":
+    "灯りがついた！ありがとう。もう、前ほどこわくないよ。",
   "story.ch3.teahouse.title": "しーっ",
   "story.ch3.teahouse.which": "結末って、なんの？",
   "story.ch3.teahouse.hush": "うん。あと、しーっ。茶屋のルール。",
+  "story.ch3.teahouse.oldFights":
+    "あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。",
   "story.ch3.workshop.title": "わすれもの",
   "story.ch3.workshop.goodSide":
     "失礼しちゃうよね。きみより、かっこよく決まってる。",
@@ -136,6 +150,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "ちょっとこわかったよ。",
   "story.ch3.roof.oh": "…あ。",
   "story.ch3.roof.aBit": "ちょっとだけ？！",
+  "story.ch3.roof.lamplighter": "見て。あかり係が、またいくつか灯してくれた。",
+  "story.ch3.roof.lostOnce":
+    "前に迷路で迷子になってね。これを灯して、誰か来るのを待ってたんだ。",
   "story.ch3.yard.title": "どれ？",
   "story.ch3.yard.welcome": "ようこそ—",
   "story.ch3.yard.toThe": "—ぼくらの—",
@@ -143,6 +160,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.whichOne": "ぼくらのどれに用かな？",
   "story.ch3.yard.boo": "ばあ。",
   "story.ch3.yard.aww": "…かわいい〜。",
+  "story.ch3.yard.shineTheLight":
+    "答えないで。灯りを向けて。影があるのが本物だよ。",
   "story.ch3.shadow.title": "影はひとつ",
   "story.ch3.shadow.whichWasI": "…ぼくは、どれだっけ？",
   "story.ch3.shadow.copiesDont": "分身には、これがないの。",
@@ -152,6 +171,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.shadow.whatever": "それが何であれ—",
   "story.ch3.shadow.hidesBetter": "—ぼくらより隠れるのがうまい。",
   "story.ch3.shadow.veryGood": "ぼくら、すごくうまいのに。",
+  "story.ch3.shadow.noNeedToHide": "もう、隠れなくていいんだ。",
+  "story.ch3.shadow.meNow":
+    "ありがとう、予備のぼくたち。これからは、ぼくがぼくをやる。",
   "story.ch3.note.mi": "ミ〜",
   "story.ch3.note.witnesses": "腕8本。ランタン8個。やあ、目撃者のみんな。",
   "story.ch3.note.oneShadow":
@@ -175,7 +197,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.rule.random.c3": "分身たちがキャラを選ぶよ。毎ラウンド交代！",
   "story.rule.noUltimate.c3": "茶屋のルール：必殺技は禁止。しーっ！",
   "story.line.c3LanternUp": "Duskveil：ランタン、吊るしたよ。影を探して。",
-  "story.line.c3Gone": "Shadopus：ドロン。",
+  "story.line.c3Gone": "Shadopus：見えた？はい、消えた。",
   "story.line.c3WhichOne": "Inkpurr：どれが—",
   "story.line.c3WhichOneIs": "Inkpurr：—どれが本物の—",
   "story.line.c3Me": "Inkpurr：—ぼく？",
@@ -186,15 +208,21 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Duskveil：ランタンなら、もう一つあるよ。いつだって、もう一つある。",
   "story.line.c3StepsIn": "Inkpurrが光の中に入ってきた。",
   "story.why.c3-t1": "Duskveilがこわがらせたいみたい。つきあってあげよう。",
-  "story.why.c3-t2": "分身がみんなの顔を入れかえる。誰になっても、勝とう。",
+  "story.why.c3-t2": "分身に顔を入れかえられた！勝って、自分の顔を取り戻そう。",
   "story.why.c3-s1": "Wickが灯りをともす間、窓を守ろう。",
-  "story.why.c3-t4": "Shadopusと屋根に隠れよう。笑っていない子を探して。",
+  "story.why.c3-t4": "屋根にエコーが！倒したら、笑っていない猫を探そう。",
   "story.why.c3-t5":
     "うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。",
   "story.why.c3-s2": "影が勝手に行っちゃった。取り戻しに行こう。",
-  "story.why.c3-t7": "Duskveilの顔をしたエコー。こっちは、ほんとにこわい。",
+  "story.why.c3-t7":
+    "エコーがランタン広場の門をふさいでる。明るいマスに立とう。",
   "story.why.c3-t8": "猫が何十匹。影はひとつ。灯りを持って行こう。",
   "story.encore.c3-t8": "Inkpurrの攻撃が60%増しで痛い。",
+  "story.name.c3-t1": "ばあっ！",
+  "story.name.c3-t2": "わたしはどれ？",
+  "story.name.c3-t4": "かくれんぼ",
+  "story.name.c3-t5": "しーっ。茶屋のルール。",
+  "story.name.c3-t7": "門の前の手",
   "story.sofar.c3.one":
     "Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、見つけた。",
   "story.sofar.c3.two":

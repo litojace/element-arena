@@ -179,7 +179,7 @@ export const storyC3 = {
   "story.ch3.roof.oh": "…Oh.",
   "story.ch3.roof.aBit": "A bit?!",
   "story.ch3.roof.lamplighter":
-    "Look. The lamplighter's got a few of them going again.",
+    "Look. The lamplighter's got some lanterns lit again.",
   "story.ch3.roof.lostOnce":
     "I got lost in the maze once. I lit this and waited for somebody.",
   // Panels 8 and 9: the Lantern Yard.

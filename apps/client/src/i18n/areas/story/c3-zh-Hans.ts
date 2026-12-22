@@ -1,12 +1,10 @@
 /** Simplified Chinese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { c3ToTranslate } from "./c3-to-translate";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
   "story.ch3.gardener.title": "园丁",
   "story.ch3.teahouse.hintTitle": "一个提示",
   "story.ch3.workshop.backOnTitle": "装回去了",
@@ -27,22 +25,23 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.heardOfYou": "原来让大山坐下的就是你啊。",
   "story.ch3.row.witnesses": "我是Shadopus。八只手，零个目击者。",
   "story.ch3.row.game": "分身们想玩游戏：把大家的脸换来换去，猜猜哪个是你。",
-  "story.ch3.gardener.stay":
-    "呼，我又是我了。跟紧我的灯光，这迷宫里谁都会迷路。",
+  "story.ch3.gardener.stay": "跟紧我的灯光，这迷宫里谁都会迷路。",
   "story.ch3.gardener.evenTheMaze": "连迷宫自己都会。",
   "story.ch3.gardener.ask":
     "打扰一下，你就是那位园丁吗？很久以前，是你修好了共鸣？",
   "story.ch3.gardener.hedges": "我是园丁没错！我修树篱，多半修成猫。",
   "story.ch3.gardener.wheelbarrow":
     "修好共鸣？我连手推车都修不好。你们要找的是那位老园丁。",
-  "story.ch3.gardener.forgets": "它种完东西，就忘了种在哪儿。",
+  "story.ch3.gardener.forgets": "那位老园丁种完东西，就忘了种在哪儿。",
   "story.ch3.gardener.favorite":
     "这些猫是给Inkpurr修的。它已经认不出自己最喜欢哪只了。",
+  "story.ch3.gardener.meAgain": "呼，我又是我了。",
+  "story.ch3.gardener.oneInTheMaze": "你在找园丁？迷宫里就有一位。走吧！",
   "story.ch3.maze.smudging": "看那个分身，边缘在晕开。",
   "story.ch3.maze.notFun": "我躲起来是为了好玩。Inkpurr可不是在玩。",
   "story.ch3.maze.hide": "所以别追它们。我们躲到屋顶上，它们自己会来。",
   "story.ch3.maze.grinning": "真正的那只不会咧着嘴笑。找那只不笑的就对了。",
-  "story.ch3.wick.kettle": "我可以借烧水的火点灯。可回响最喜欢亮着的窗户了。",
+  "story.ch3.wick.kettle": "我可以从炉子上借火点灯。可回响最喜欢亮着的窗户了。",
   "story.ch3.wick.lostOnes":
     "我点灯不是为了自己看得见，是为了让迷路的能找到我。",
   "story.ch3.wick.huh": "……这样啊。",
@@ -69,6 +68,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.lantern": "站在亮着的格子上。灯笼我来提。",
   "story.ch3.gate.didntRun": "我从头到尾一直提着灯。连一声“哇”都没喊。",
   "story.ch3.gate.proud": "我看见了。用我所有的眼睛。",
+  "story.ch3.gate.darkFirst":
+    "最先暗下来的是灯笼庭院。真正的Inkpurr一定在那儿。",
+  "story.ch3.gate.bringMyLight": "那就带上我的灯。我走前面。",
   "story.ch3.shadow.runny": "共鸣一跑调，我的边缘就晕开了。",
   "story.ch3.shadow.spareMe":
     "我就做了一个备用的我。又做了几个。然后就数不清了。",
@@ -80,6 +82,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.otherOar": "我看见了。另一支桨就是我。",
   "story.ch3.boat.didYouFind": "……找到园丁了吗？",
   "story.ch3.boat.aGardener": "找到一位园丁，但不是那一位。不过猫修得很好看。",
+  "story.ch3.boat.keepLooking": "那就接着找。船交给我。",
   "story.ch3.yawn.thereYouAre": "……啊。原来你在这儿。",
   "story.ch3.kicker": "第3章",
   "story.ch3.title": "有影子的那个",
@@ -97,13 +100,20 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.title": "走错门",
   "story.ch3.row.moved": "分身把东西全挪了。谁都找不到自家的门。",
   "story.ch3.row.thisOne": "就是这扇。我几乎能肯定。",
+  "story.ch3.row.winThemBack": "赢了，它们就把脸还给我们。准备好了吗？",
   "story.ch3.maze.title": "晕开了",
+  "story.ch3.maze.echoesOnRoof": "屋顶上有回响！先切磋一场，再找那只不笑的。",
   "story.ch3.wick.title": "点灯的",
   "story.ch3.wick.scared": "我是点灯的。我怕黑。",
   "story.ch3.wick.why": "所以我才当了点灯的。",
+  "story.ch3.wick.imWick": "我是Wick，点灯的。",
+  "story.ch3.wick.guard": "能帮我守一下窗户吗？一小会儿就好。",
+  "story.ch3.wick.thanks": "灯亮了！谢谢你。我没那么怕了。",
   "story.ch3.teahouse.title": "嘘",
   "story.ch3.teahouse.which": "哪一局？",
   "story.ch3.teahouse.hush": "对。还有，嘘。茶馆规矩。",
+  "story.ch3.teahouse.oldFights":
+    "那是回响，是以前的打斗留下来的。不是Inkpurr的分身。",
   "story.ch3.workshop.title": "落下的影子",
   "story.ch3.workshop.goodSide": "真过分。它把你最好看的角度占了。",
   "story.ch3.roof.title": "迷路的那个",
@@ -113,6 +123,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "你是有一点点吓人啦。",
   "story.ch3.roof.oh": "……哦。",
   "story.ch3.roof.aBit": "才一点点？！",
+  "story.ch3.roof.lamplighter": "看，点灯的又点亮了几盏。",
+  "story.ch3.roof.lostOnce":
+    "我有一次在迷宫里迷了路，就点上这盏灯，等着有谁来。",
   "story.ch3.yard.title": "哪一个？",
   "story.ch3.yard.welcome": "欢迎——",
   "story.ch3.yard.toThe": "——来到——",
@@ -120,6 +133,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.whichOne": "你要找我们当中的哪一个？",
   "story.ch3.yard.boo": "哇。",
   "story.ch3.yard.aww": "……好可爱哦。",
+  "story.ch3.yard.shineTheLight": "别回答。用灯照。有影子的那只才是真的。",
   "story.ch3.shadow.title": "正好一个影子",
   "story.ch3.shadow.whichWasI": "……我是哪一个来着？",
   "story.ch3.shadow.copiesDont": "分身可没有这个。",
@@ -128,6 +142,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.shadow.whatever": "不管那是什么——",
   "story.ch3.shadow.hidesBetter": "——它比我们还会躲。",
   "story.ch3.shadow.veryGood": "我们可是很会躲的哦。",
+  "story.ch3.shadow.noNeedToHide": "我们不用再躲了。",
+  "story.ch3.shadow.meNow": "谢谢你们，备用的我。现在，我来当我自己。",
   "story.ch3.note.mi": "咪~",
   "story.ch3.note.witnesses": "八只手。八盏灯。目击者们好。",
   "story.ch3.note.oneShadow": "灯笼全亮了。每个人都正好有一个影子。",
@@ -148,7 +164,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.rule.random.c3": "分身们替你选英雄，每回合换一个！",
   "story.rule.noUltimate.c3": "茶馆规矩：不许放大招。嘘！",
   "story.line.c3LanternUp": "Duskveil：灯笼挂好了。找影子。",
-  "story.line.c3Gone": "Shadopus：不见咯。",
+  "story.line.c3Gone": "Shadopus：刚才还在。现在不见咯。",
   "story.line.c3WhichOne": "Inkpurr：哪个——",
   "story.line.c3WhichOneIs": "Inkpurr：——哪个才是——",
   "story.line.c3Me": "Inkpurr：——我？",
@@ -157,14 +173,19 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3Another": "Duskveil：我还有一盏。我总会多带一盏。",
   "story.line.c3StepsIn": "Inkpurr走进光里。",
   "story.why.c3-t1": "Duskveil想吓你。让它试试吧。",
-  "story.why.c3-t2": "分身把大家的脸换来换去。不管你是谁，赢就对了。",
+  "story.why.c3-t2": "分身换了大家的脸。赢了，就能拿回你的脸。",
   "story.why.c3-s1": "守住Wick的窗户，让它把灯点上。",
-  "story.why.c3-t4": "和Shadopus一起躲上屋顶。找那只不笑的。",
+  "story.why.c3-t4": "屋顶上有回响！打赢它们，再找那只不笑的猫。",
   "story.why.c3-t5": "两个吵闹的回响，一间安静的茶馆。不许放大招。",
   "story.why.c3-s2": "你的影子自己跑了。去把它找回来。",
-  "story.why.c3-t7": "这个回响长着Duskveil的脸，而且是真的吓人。",
+  "story.why.c3-t7": "有个回响挡住了灯笼庭院的门。站在亮着的格子上。",
   "story.why.c3-t8": "几十只猫，一个影子。带上灯。",
   "story.encore.c3-t8": "Inkpurr 的每一击伤害都多 60%。",
+  "story.name.c3-t1": "哇！",
+  "story.name.c3-t2": "我是哪一个？",
+  "story.name.c3-t4": "捉迷藏",
+  "story.name.c3-t5": "嘘。茶馆的规矩。",
+  "story.name.c3-t7": "门口的手",
   "story.sofar.c3.one":
     "Inkpurr躲在自己的分身里，把自己也弄丢了。我们找到了它。",
   "story.sofar.c3.two": "有个东西比它还会躲。而且，Mystowl知道的比说的多。",

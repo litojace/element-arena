@@ -1,12 +1,10 @@
 /** Spanish: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { c3ToTranslate } from "./c3-to-translate";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
   "story.ch3.gardener.title": "El jardinero",
   "story.ch3.teahouse.hintTitle": "Una pista",
   "story.ch3.workshop.backOnTitle": "En su lugar",
@@ -34,8 +32,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.witnesses": "Soy Shadopus. Ocho brazos, cero testigos.",
   "story.ch3.row.game":
     "Las copias quieren jugar. Cambian las caras de todos. Adivina cuál eres.",
-  "story.ch3.gardener.stay":
-    "Uf. Ya soy yo otra vez. Quédate en mi luz. Aquí todos se pierden.",
+  "story.ch3.gardener.stay": "Quédate en mi luz. Aquí todos se pierden.",
   "story.ch3.gardener.evenTheMaze": "Hasta el laberinto.",
   "story.ch3.gardener.ask":
     "Disculpa. ¿Eres el jardinero? ¿Arreglaste el Son hace mucho tiempo?",
@@ -43,9 +40,13 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "¡Soy UN jardinero! Hago setos. Sobre todo, gatos.",
   "story.ch3.gardener.wheelbarrow":
     "¿Arreglar el Son? Ni una carretilla arreglo. Buscan al jardinero viejo.",
-  "story.ch3.gardener.forgets": "Planta cosas y luego olvida dónde.",
+  "story.ch3.gardener.forgets":
+    "El jardinero viejo planta cosas y luego olvida dónde.",
   "story.ch3.gardener.favorite":
     "Estos gatos son para Inkpurr. Ya no sabe cuál es su favorito.",
+  "story.ch3.gardener.meAgain": "Uf. Ya soy yo otra vez.",
+  "story.ch3.gardener.oneInTheMaze":
+    "¿Buscas a un jardinero? Hay uno en el laberinto. ¡Vamos!",
   "story.ch3.maze.smudging":
     "Mira esa copia. Se le están corriendo los bordes.",
   "story.ch3.maze.notFun":
@@ -90,6 +91,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.didntRun":
     "Lo sostuve todo el tiempo. Ni siquiera dije “bu”.",
   "story.ch3.gate.proud": "Lo vi. Con todos mis ojos.",
+  "story.ch3.gate.darkFirst":
+    "El Patio de Faroles se apagó primero. Ahí debe estar el Inkpurr de verdad.",
+  "story.ch3.gate.bringMyLight": "Entonces llevamos mi luz. Yo voy delante.",
   "story.ch3.shadow.runny": "el son se desafinó, y se me corrieron los bordes.",
   "story.ch3.shadow.spareMe":
     "así que hice un yo de repuesto. luego más. luego perdí la cuenta.",
@@ -103,6 +107,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.didYouFind": "…¿Encontraron al jardinero?",
   "story.ch3.boat.aGardener":
     "A un jardinero. No al que buscamos. Eso sí, qué lindos gatos.",
+  "story.ch3.boat.keepLooking": "Entonces seguimos buscando. Yo cuido el bote.",
   "story.ch3.yawn.thereYouAre": "…Oh. Ahí estás.",
   "story.ch3.kicker": "Capítulo 3",
   "story.ch3.title": "El que tiene sombra",
@@ -122,13 +127,21 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.moved":
     "Las copias movieron todo. Nadie encuentra su propia puerta.",
   "story.ch3.row.thisOne": "Es esta. Casi seguro.",
+  "story.ch3.row.winThemBack": "Si ganamos, nos devuelven la cara. ¿Vamos?",
   "story.ch3.maze.title": "Tinta corrida",
+  "story.ch3.maze.echoesOnRoof":
+    "¡Ecos en el techo! Primero el amistoso. Luego buscamos al que no sonríe.",
   "story.ch3.wick.title": "Quien enciende los faroles",
   "story.ch3.wick.scared": "Yo enciendo los faroles. Me da miedo la oscuridad.",
   "story.ch3.wick.why": "Por eso enciendo los faroles.",
+  "story.ch3.wick.imWick": "Soy Wick. Enciendo los faroles.",
+  "story.ch3.wick.guard": "¿Me cuidas la ventana? Solo un ratito.",
+  "story.ch3.wick.thanks": "¡Encendió! Gracias. Ya me da menos miedo.",
   "story.ch3.teahouse.title": "Silencio",
   "story.ch3.teahouse.which": "¿Cuál partida?",
   "story.ch3.teahouse.hush": "Sí. Y silencio. Reglas de la casa de té.",
+  "story.ch3.teahouse.oldFights":
+    "Esos son Ecos, restos de peleas viejas. No son copias de Inkpurr.",
   "story.ch3.workshop.title": "Se te quedó",
   "story.ch3.workshop.goodSide": "Qué descaro. Se quedó con tu mejor ángulo.",
   "story.ch3.roof.title": "Lo que se pierde",
@@ -139,6 +152,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "Sí dabas un poquito de miedo.",
   "story.ch3.roof.oh": "…Ah.",
   "story.ch3.roof.aBit": "¡¿Un poquito?!",
+  "story.ch3.roof.lamplighter":
+    "Mira. Ya volvieron a encenderse unos cuantos faroles.",
+  "story.ch3.roof.lostOnce":
+    "Una vez me perdí en el laberinto. Encendí este farol y esperé a alguien.",
   "story.ch3.yard.title": "¿Cuál?",
   "story.ch3.yard.welcome": "Te damos—",
   "story.ch3.yard.toThe": "—la bienvenida al—",
@@ -146,6 +163,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.whichOne": "¿A cuál de nosotros buscabas?",
   "story.ch3.yard.boo": "Bu.",
   "story.ch3.yard.aww": "…Ay, qué lindo.",
+  "story.ch3.yard.shineTheLight":
+    "No respondas. Alumbra. El que tenga sombra es el de verdad.",
   "story.ch3.shadow.title": "Una sola sombra",
   "story.ch3.shadow.whichWasI": "…¿cuál era yo?",
   "story.ch3.shadow.copiesDont": "Las copias no tienen una de estas.",
@@ -155,6 +174,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.shadow.whatever": "Sea lo que sea—",
   "story.ch3.shadow.hidesBetter": "—se esconde mejor que nosotros.",
   "story.ch3.shadow.veryGood": "Y nosotros somos buenísimos.",
+  "story.ch3.shadow.noNeedToHide": "Ya no hace falta escondernos.",
+  "story.ch3.shadow.meNow": "gracias, yos de repuesto. ahora voy a ser yo.",
   "story.ch3.note.mi": "MI~",
   "story.ch3.note.witnesses": "Ocho brazos. Ocho faroles. Hola, testigos.",
   "story.ch3.note.oneShadow":
@@ -181,7 +202,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Las copias eligen por ti. ¡Alguien distinto en cada ronda!",
   "story.rule.noUltimate.c3": "Reglas de la casa de té: sin definitivas. ¡Shh!",
   "story.line.c3LanternUp": "Duskveil: Farol colgado. Busca la sombra.",
-  "story.line.c3Gone": "Shadopus: Me esfumé.",
+  "story.line.c3Gone": "Shadopus: Ahora me ves. Ahora no.",
   "story.line.c3WhichOne": "Inkpurr: ¿Cuál—",
   "story.line.c3WhichOneIs": "Inkpurr: —cuál de todos—",
   "story.line.c3Me": "Inkpurr: —soy yo?",
@@ -191,16 +212,22 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3StepsIn": "Inkpurr entra en la luz.",
   "story.why.c3-t1": "Duskveil quiere asustarte. Dale una oportunidad.",
   "story.why.c3-t2":
-    "Las copias cambian las caras de todos. Gana, seas quien seas.",
+    "Las copias nos cambiaron la cara. Gana y recupera la tuya.",
   "story.why.c3-s1": "Cuida la ventana de Wick mientras enciende su lámpara.",
   "story.why.c3-t4":
-    "Escóndete en los techos con Shadopus. Busca al que no sonríe.",
+    "¡Ecos en el techo! Véncelos y busca al gato que no sonríe.",
   "story.why.c3-t5":
     "Dos Ecos ruidosos. Una casa de té tranquila. Sin definitivas.",
   "story.why.c3-s2": "Tu sombra se fue por su cuenta. Ve por ella.",
-  "story.why.c3-t7": "Un Eco con la cara de Duskveil. Y este sí da miedo.",
+  "story.why.c3-t7":
+    "Un Eco tapa el portón del Patio. Quédate en los cuadros con luz.",
   "story.why.c3-t8": "Decenas de gatos. Una sola sombra. Lleva la luz.",
   "story.encore.c3-t8": "Inkpurr pega un 60% más fuerte.",
+  "story.name.c3-t1": "¡Bu!",
+  "story.name.c3-t2": "¿Cuál soy yo?",
+  "story.name.c3-t4": "Escondidas",
+  "story.name.c3-t5": "Silencio en la casa de té",
+  "story.name.c3-t7": "Manos en el portón",
   "story.sofar.c3.one":
     "Inkpurr se escondió entre sus copias hasta perderse. Lo encontramos.",
   "story.sofar.c3.two":
