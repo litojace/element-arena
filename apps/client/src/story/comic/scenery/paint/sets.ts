@@ -9,7 +9,9 @@ import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
 import { COILWORKS_STOP_SET } from "./coilworks-stop";
 import { COILWORKS_STREET_SET } from "./coilworks-street";
 import { CONDUCTOR_RING_SET } from "./conductor-ring";
+import { MAGNET_YARD_EVENING_SET } from "./magnet-yard-evening";
 import { NEON_ROOF_SET } from "./neon-roof";
+import { RING_CLIMB_SET } from "./ring-climb";
 import { SWITCHYARD_SET } from "./switchyard";
 import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
@@ -24,6 +26,7 @@ import { SQUARE_SET } from "./square";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
+import { YARD_GATE_SET } from "./yard-gate";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
@@ -33,7 +36,10 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   COILWORKS_FLOOR_SET,
   NEON_ROOF_SET,
   SWITCHYARD_SET,
+  MAGNET_YARD_EVENING_SET,
+  YARD_GATE_SET,
   CONDUCTOR_RING_SET,
+  RING_CLIMB_SET,
   SPLIT_GUTTER_SET,
   MAP_NIGHT_SET,
   COLUMNS_SET,
