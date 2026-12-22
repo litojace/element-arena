@@ -6,7 +6,16 @@ import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { castUltimate, clearLane, FPS, openMatch, seat, step } from "./stage";
+import {
+  castUltimate,
+  clearLane,
+  FPS,
+  openMatch,
+  seat,
+  step,
+  targetDistance,
+  ultimateSeats,
+} from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "effect-sheets");
 const COURT = process.env.COURT ?? "tide-pools";
@@ -15,39 +24,15 @@ const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 const SKIN = process.env.SKIN ?? "";
 const EVERY = 0.2;
 const FILMED = Number(process.env.FILM_SECONDS) || 3.8;
-/** How far the target stands, by how the ultimate reaches (world units). */
-const NEAR: Partial<Record<CharacterId, number>> = {
-  auralynx: 120,
-  coilemur: 180,
-  shadopus: 130,
-  pangrove: 130,
-  terradon: 170,
-};
 
 for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
   if (ONLY.length && !ONLY.includes(id)) continue;
   test(`ultimate: ${id}`, async ({ browser }) => {
     const page = await openMatch(browser);
-    const dx = NEAR[id] ?? 215;
+    const dx = targetDistance(id);
     await seat(
       page,
-      [
-        {
-          id: "me",
-          champion: id,
-          dx: 0,
-          dy: 0,
-          skin: SKIN ? `${id}-${SKIN}` : undefined,
-        },
-        {
-          id: "Target",
-          champion: id === "voltkit" ? "cindrake" : "voltkit",
-          dx,
-          dy: 0,
-          // Sunlink heals an ally.
-          team: id === "sunbara" ? 0 : 1,
-        },
-      ],
+      ultimateSeats(id, dx, { skin: SKIN ? `${id}-${SKIN}` : undefined }),
       { court: COURT, at: clearLane(COURT, dx) },
     );
     await castUltimate(page);

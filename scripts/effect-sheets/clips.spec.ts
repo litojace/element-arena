@@ -19,8 +19,11 @@ import {
   seat,
   startPhase,
   step,
+  targetDistance,
+  ultimateSeats,
   type Seat,
 } from "./stage";
+import type { CharacterId } from "@arena/shared";
 
 const OUT = resolve(process.env.OUT ?? "effect-clip");
 const [KIND, ID] = (process.env.PIECE ?? "entrance:rainbow-entrance").split(
@@ -39,21 +42,26 @@ const BESIDE = (process.env.BESIDE ?? "").split(";").filter(Boolean);
 const AT = process.env.AT?.split(",").map(Number) as
   [number, number] | undefined;
 
+/** Which way the first fighter walks after its cast: "1,0" is right. */
+const WALK = process.env.WALK?.split(",").map(Number) as
+  [number, number] | undefined;
+/** Its round upgrades, for an ultimate's wider version: "id,id". */
+const RITES = process.env.RITES?.split(",");
+
 const ultimate = KIND === "ultimate";
-const TARGET_DX = 215;
+/** How far the target stands; TWO=1 has it cast its own ultimate back. */
+const TARGET_DX =
+  Number(process.env.TARGET_DX) || targetDistance(ID as CharacterId);
 
 function seats(): Seat[] {
-  if (ultimate)
-    return [
-      { id: "me", champion: ID, dx: 0, dy: 0 },
-      {
-        id: "Target",
-        champion: ID === "voltkit" ? "cindrake" : "voltkit",
-        dx: TARGET_DX,
-        dy: 0,
-        team: 1,
-      },
-    ];
+  if (ultimate) {
+    const pair = ultimateSeats(ID as CharacterId, TARGET_DX, {
+      walk: WALK,
+      rites: RITES,
+    });
+    if (process.env.TWO) Object.assign(pair[1], { champion: ID, casts: true });
+    return pair;
+  }
   const look = { [KIND]: ID };
   return ["0,0", ...BESIDE].map((spot, i) => {
     const [dx, dy] = spot.split(",").map(Number);
