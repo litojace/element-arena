@@ -30,6 +30,8 @@ const TURNS_AT = 110;
 const HALF = 0.5;
 /** At most this much behind a fighter as it turns: a packed party's gaps. */
 export const SEEN_TURNING = 0.6;
+/** So much of it behind whoever rests there as it turns, but in a crowd. */
+export const TURNS_CLEAR = 0.2;
 /** Between two on their way. */
 const ROOM = 4;
 
@@ -97,11 +99,37 @@ export function strollOf(
         (!walks || away(s) > TURNS_AT) &&
         behindFighters(sight, s.box) <= SEEN_TURNING,
     ),
-    turns = within(STROLL, inSight(sight, open), away),
+    seen = inSight(sight, open),
+    turns = within(
+      STROLL,
+      walks ? inFrontOfNone(asked, life, seen) : seen,
+      away,
+    ),
     turn = turns[Math.floor(random() * turns.length)];
   if (!turn || !canGet(asked, life, turn, life.at)) return undefined;
   const out = wayTo(asked, room, life, turn);
   return [...out, ...backAgain(out)];
+}
+/** How much of a body those at rest on the floor stand before, side to side. */
+export const stoodBefore = (box: Box, resting: readonly Box[]) =>
+  Math.max(
+    0,
+    ...resting.map(
+      (b) =>
+        (Math.min(b[2], box[2]) - Math.max(b[0], box[0])) / (box[2] - box[0]),
+    ),
+  );
+/** Where nobody at rest is before it as it turns, if there is such a place. */
+function inFrontOfNone(
+  { lives }: Choices,
+  life: Life,
+  places: readonly Slot[],
+) {
+  const resting = lives
+      .filter((l) => l !== life && l.at.surface.kind === "floor")
+      .map((l) => (l.home ?? l.at).box),
+    clear = places.filter((s) => stoodBefore(s.box, resting) <= TURNS_CLEAR);
+  return clear.length ? clear : places;
 }
 /** Those no further than `reach`, or else the nearest beyond it. */
 function within(

@@ -6,7 +6,11 @@ import {
   AIR_Y,
   depthOf,
 } from "../../apps/client/src/story/den-keepers/moves/depth";
-import { SEEN_TURNING } from "../../apps/client/src/story/den-keepers/minds/ways";
+import {
+  SEEN_TURNING,
+  stoodBefore,
+  TURNS_CLEAR,
+} from "../../apps/client/src/story/den-keepers/minds/ways";
 import type { Point } from "../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { bodyBox } from "../../apps/client/src/story/den-keepers/rooms/fits";
@@ -43,6 +47,7 @@ function covered([l, t, r, b]: Box, by: readonly Box[]) {
 const WHOLE = 0.88;
 
 let strolls = 0;
+const alone: number[] = [];
 describe.each(STAGES)("on the stage %s", (stage) => {
   it("draws whoever stands lower in front, and never two at one depth", () => {
     const world = worldOn(stage, 11);
@@ -103,6 +108,8 @@ describe.each(STAGES)("on the stage %s", (stage) => {
             behindFighters(SIGHTS[stage], box),
             `${trip.id} turns at ${turn[0]}`,
           ).toBeLessThanOrEqual(SEEN_TURNING);
+          if (SIGHTS[stage].fighters.length === 1)
+            alone.push(stoodBefore(box, resting));
         }
         let gone: number | undefined;
         for (const s of flies ? [] : steps) {
@@ -139,6 +146,11 @@ describe.each(STAGES)("on the stage %s", (stage) => {
 
 it("some took a turn round the room", () => {
   expect(strolls).toBeGreaterThan(0);
+  // Nor does it turn behind a sleeper, where the stage has room not to: the
+  // snail once took ten seconds over it (22 Dec).
+  const hidden = alone.filter((k) => k > TURNS_CLEAR).length;
+  expect(alone.length).toBeGreaterThan(20);
+  expect(hidden / alone.length).toBeLessThan(0.1);
 });
 
 it("a flier is between those who walk and those who rest", () => {
