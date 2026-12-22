@@ -3,6 +3,7 @@ import { CHARACTERS, type Ability, type Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { flightInto, noteFlight } from "../../fx-bits/flight";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { ease, type G, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
@@ -217,7 +218,7 @@ const holds: HitFx = (scene, x0, y0, color, shot, follow) => {
         base = foot + Math.sin(way) * out * 0.58,
         r = 7,
         ty = base - (3 + 6 * shut) * up,
-        g = fx.stand(base + 6);
+        g = fx.stand(inFrontOf(y) + base - foot);
       for (const [grow, tone] of [
         [2, tones.rim],
         [0, tones.shade],

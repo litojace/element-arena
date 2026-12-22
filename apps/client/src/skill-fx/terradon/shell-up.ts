@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { inBackOf, inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { dust, rocks } from "../../fx-bits/earth";
@@ -199,7 +200,7 @@ function shutIn(
           x: x + Math.cos(s.a) * RING.x * out + shiver * (i % 2 ? 1 : -1),
           y: y + FEET - 2 + Math.sin(s.a) * RING.y * out,
         },
-        g = fx.stand(y + FEET + (s.front ? 14 : -18));
+        g = fx.stand(s.front ? inFrontOf(y) : inBackOf(y));
       standing(g, foot, s, 1 - sunk, tones, alpha);
       // One sprout for each heal so far, behind and then at the sides.
       const healed = [1, 2, 0][i],

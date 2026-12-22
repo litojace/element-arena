@@ -4,6 +4,7 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { dust } from "../../fx-bits/earth";
 import type { StoneTones } from "../../fx-bits/stone";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor, type Fx } from "../../fx-engine";
 import { ease, hash, type G, type Shot } from "../../fx-kits";
 import { leaf, type Pt } from "../../ultimate-fx/solids";
@@ -196,7 +197,7 @@ function knock(
     }));
   leaves(fx, x, y, 2);
   shot(fx.reduced ? 180 : KNOCK, (k) => {
-    const g = fx.stand(y + 24),
+    const g = fx.stand(inFrontOf(y)),
       t = Math.min(1, k * 1.4),
       fade = 1 - smoothstep(0.55, 1, k);
     for (const [i, p] of pieces.entries()) {

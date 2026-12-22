@@ -1,9 +1,9 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
-import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { landmark } from "../../fx-bits/landmarks";
+import { inBackOf, inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, hash, type G, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
@@ -162,7 +162,7 @@ const squirt: NonNullable<MoveFx["cast"]> = (
   const fx = fxFor(scene),
     siphon = () => landmark(at, "shadopus", "siphon") ?? at?.() ?? { x, y },
     from = siphon(),
-    foot = y + WORLD_ART.fighterFeet + (Math.sin(angle) < -0.3 ? -6 : 6);
+    foot = Math.sin(angle) < -0.3 ? inBackOf(y) : inFrontOf(y);
   inkDrops(fx, from.x, from.y + 8, 3, [60, 150], { angle, spread: 0.45 });
   shot(SQUIRTS, (k) => {
     const p = siphon();

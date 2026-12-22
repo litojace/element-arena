@@ -6,6 +6,7 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { dust, rocks } from "../../fx-bits/earth";
 import { heap, soilOf } from "../../fx-bits/soil";
 import type { StoneTones } from "../../fx-bits/stone";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
@@ -86,7 +87,7 @@ function digs(
         near = Math.sin(a) > 0.5,
         p = onRing(at.x, at.y, (MOUTH + 7) * open * (1 - 0.72 * shuts), a);
       heap(
-        near ? fx.stand(y + FEET + 8) : fx.floorSolid,
+        near ? fx.stand(inFrontOf(y)) : fx.floorSolid,
         near ? { x: p.x, y: at.y + (p.y - at.y) * BANKED } : p,
         25 + 6 * hash(i * 3),
         (8 + 4 * hash(i * 7)) * open * (1 - 0.55 * shuts),

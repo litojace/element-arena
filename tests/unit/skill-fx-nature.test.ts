@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fxFor } from "../../apps/client/src/fx-engine";
+import type { Follow } from "../../apps/client/src/fx-kits";
 import { mosslothFx } from "../../apps/client/src/skill-fx/mossloth";
 import { pangroveFx } from "../../apps/client/src/skill-fx/pangrove";
 import { swipeHalf } from "../../apps/client/src/skill-fx/pangrove/scale-swipe";
@@ -112,6 +113,43 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(tip(200, 0.6)).toBeLessThan(200 + a.radius * 1.5);
     expect(tip(a.range, 0.34)).toBeGreaterThan(a.range * 0.9);
     expect(tip(a.range, 0.8)).toBeLessThan(a.range * 0.3);
+  });
+
+  it("licks from the end of the snout, and stays swallowed", () => {
+    const { scene, outlines } = stage(),
+      a = move("pangrove", "tongue-grapple"),
+      asked: number[] = [];
+    let x = AT.x;
+    // A head seen from the side, 200 across at half size, facing right.
+    const at: Follow = Object.assign(() => ({ x, y: AT.y }), {
+      part: (_part: string, ax: number, ay: number) => {
+        asked.push(ax);
+        return { x: x + (100 - ax) / 2, y: AT.y + (ay - 130) / 2 };
+      },
+    });
+    const args = [scene, a, AT.x, AT.y] as const,
+      color = colorOf("pangrove");
+    pangroveFx["tongue-grapple"].cast!(...args, 0, color, shotAt(), at);
+    let licks!: (k: number) => void;
+    pangroveFx["tongue-grapple"].beam!(
+      ...args,
+      AT.x + 200,
+      AT.y,
+      color,
+      (_ms, draw) => void (licks = draw),
+    );
+    const drawnAt = (k: number, stands: number) => {
+      x = AT.x + stands;
+      const before = outlines.length;
+      licks(k);
+      return outlines.slice(before).flat();
+    };
+    const root = Math.min(...drawnAt(0.5, 0).map((p) => p.x)) - AT.x;
+    expect(Math.max(...asked)).toBeLessThan(70);
+    expect(root).toBeGreaterThan(15);
+    // Hauled past where it caught, then bounced back off its target.
+    expect(drawnAt(0.7, 195)).toEqual([]);
+    expect(drawnAt(0.8, 150)).toEqual([]);
   });
 
   it.each([

@@ -17,7 +17,8 @@ const LANDMARKS = {
     pawR: ["armR", 128, 136],
   },
   coilemur: { tail: ["tail", 165, 69] },
-  pangrove: { mouth: ["head", 100, 112] },
+  // Its snout is long: seen from the side, the mouth is at the tip of it.
+  pangrove: { mouth: ["head", 100, 112], snout: ["head", 55, 107] },
   duskveil: { lantern: ["tail", 180, 118] },
   shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
 } as const satisfies Record<string, Record<string, Landmark>>;

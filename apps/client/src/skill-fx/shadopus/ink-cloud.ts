@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, hash, type G, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
@@ -136,7 +137,7 @@ function burst(
   function hides(ms: number) {
     const k = ms / HIDES;
     if (k >= 1) return;
-    const g = fx.stand(foot + 1),
+    const g = fx.stand(inFrontOf(y)),
       fade = 0.92 * (1 - smoothstep(0.4, 1, k)),
       grow = fx.reduced ? 1 : 0.7 + 0.3 * ease(clamp01(ms / 90));
     billows(

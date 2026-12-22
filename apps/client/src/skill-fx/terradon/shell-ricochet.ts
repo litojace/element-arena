@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { dust, rocks } from "../../fx-bits/earth";
@@ -128,7 +129,7 @@ function chipped(fx: Fx, at: Pt, off: number, tones: StoneTones, shot: Shot) {
             a = (i * TAU) / 16 + hash(i * 3) * 0.2;
           return { x: at.x + Math.cos(a) * d, y: at.y - 4 + Math.sin(a) * d };
         });
-    const g = fx.stand(at.y + FEET + 6);
+    const g = fx.stand(inFrontOf(at.y));
     g.fillStyle(tones.ink, 0.9 * fade).fillPoints(star(1), true);
     g.fillStyle(tones.pale, fade).fillPoints(star(0.66), true);
     if (fx.reduced) return;

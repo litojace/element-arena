@@ -1,6 +1,7 @@
 import type { Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { ease, type G } from "../../fx-kits";
 import type { Pt } from "../../ultimate-fx/solids";
@@ -114,7 +115,7 @@ const comesApart: NonNullable<MoveFx["impact"]> = (
     paper = paperOf(color);
   soot(fx, x, y, 2);
   shot(fx.reduced ? 180 : FALLS, (k) => {
-    const g = fx.stand(y + 26),
+    const g = fx.stand(inFrontOf(y)),
       fade = 1 - smoothstep(0.55, 1, k);
     for (const [i, way] of [-1, 1, -0.55, 0.6].entries()) {
       const px = x + way * (12 + 24 * ease(k)) + Math.sin(k * 9 + i) * 3,

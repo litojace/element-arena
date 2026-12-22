@@ -1,6 +1,7 @@
 import type { Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { ease, type G } from "../../fx-kits";
 import { rounded } from "../../ultimate-fx/rounded";
@@ -153,7 +154,7 @@ const poof: NonNullable<MoveFx["impact"]> = (scene, a, x, y, color, shot) => {
     shade = mixColour(tones.bone, 0xa79cda, 0.55);
   soot(fx, x, y, 1);
   shot(fx.reduced ? 180 : POOFS, (k) => {
-    const g = fx.stand(y + 25),
+    const g = fx.stand(inFrontOf(y)),
       fade = 1 - smoothstep(0.35, 1, k),
       size = a.radius * (0.72 + 0.4 * ease(k)),
       lobes = LOBES.map((l) => ({
@@ -186,7 +187,7 @@ const burns: HitFx = (scene, x, y, color, shot) => {
       [4, 25, 4.5],
     ])
       coldFlame(
-        fx.stand(y + dy),
+        fx.stand(inFrontOf(y)),
         x + dx,
         y + dy,
         r * (1 - 0.4 * k),

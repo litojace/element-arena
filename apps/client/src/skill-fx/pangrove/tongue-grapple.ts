@@ -1,7 +1,9 @@
 import type { Ability } from "@arena/shared";
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { facing } from "../../animation/controller";
 import { smoothstep } from "../../animation/fade-curves";
+import { inBackOf, inFrontOf } from "../../fx-bits/around";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
 import { ease, type Follow, type G, type Shot } from "../../fx-kits";
@@ -21,6 +23,8 @@ const PINK = { ink: 0x5c1c33, shade: 0xc65578, flesh: 0xf78fb0, wet: 0xffe3ec };
 const OUT = 0.1;
 /** Slurped back in this long when it caught nothing (seconds). */
 const BACK = 0.2;
+/** How far ahead of its middle its mouth is. */
+const SNOUT = 24;
 
 /** Who is casting it, told by the cast: the beam only says from where. */
 interface Caster {
@@ -126,6 +130,7 @@ function lick(
     told = casters.get(scene),
     at = told && Math.hypot(told.x - x, told.y - y) < 40 ? told.at : undefined,
     way = Math.atan2(ty - y, tx - x),
+    looks = facing(way),
     reach = Math.hypot(tx - x, ty - y),
     // As far as it goes: it caught nobody and no wall.
     missed = reach >= a.range - 9,
@@ -133,11 +138,17 @@ function lick(
     pulls = missed ? BACK : reach / Math.max(1, a.speed) + 0.08,
     lasts = OUT + pulls,
     end = { x: tx, y: ty - 12 };
-  let landed = false;
+  // The least of it left out since it landed: what is swallowed stays so.
+  let landed = false,
+    unswallowed = Infinity;
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
       body = at?.() ?? { x, y },
-      mouth = landmark(at, "pangrove", "mouth") ?? {
+      mouth = landmark(
+        at,
+        "pangrove",
+        looks === "left" || looks === "right" ? "snout" : "mouth",
+      ) ?? {
         x: body.x + Math.cos(way) * 18,
         y: body.y - 8,
       },
@@ -148,10 +159,17 @@ function lick(
         x: mouth.x + (end.x - mouth.x) * far,
         y: mouth.y + (end.y - mouth.y) * far,
       },
-      left = Math.hypot(tip.x - mouth.x, tip.y - mouth.y),
-      // Swallowed as Pangrove gets there, never seen through its face.
-      alpha = smoothstep(4, 22, left) * (1 - smoothstep(0.9, 1, k)),
+      // How far it is out ahead of the mouth: none once the mouth is past it.
+      // Hauled in, the body is ahead of the mouth its rig last told of.
+      ahead = (of: Pt) =>
+        (tip.x - of.x) * Math.cos(way) + (tip.y - of.y) * Math.sin(way),
+      left = Math.min(ahead(mouth), ahead(body) - SNOUT),
       stuck = missed ? 0 : pop(clamp01((t - OUT * 0.9) / 0.08));
+    if (t >= OUT) unswallowed = Math.min(unswallowed, left);
+    // Swallowed as Pangrove gets there, never seen through its face.
+    const alpha =
+      smoothstep(4, 22, Math.min(left, unswallowed)) *
+      (1 - smoothstep(0.9, 1, k));
     if (alpha <= 0) return;
     if (!landed && t >= OUT && !missed) {
       landed = true;
@@ -166,10 +184,23 @@ function lick(
         tip.x,
         body.y + (ty - body.y) * far + FEET - 4,
       );
-    // Behind Pangrove when it shoots away from the camera, else in front.
-    const g = fx.stand(body.y + FEET + (Math.sin(way) < -0.3 ? -5 : 5));
-    tongue(g, mouth, tip, 9 * (1 - clamp01(t / (OUT * 1.5))), alpha);
-    pad(g, tip, way, stuck, a.radius * 0.82, alpha);
+    // It comes out from behind the snout, but for one turned to the camera:
+    // hauled in, Pangrove is ahead of the mouth its rig last told of.
+    tongue(
+      fx.stand(looks === "down" ? inFrontOf(body.y) : inBackOf(body.y)),
+      mouth,
+      tip,
+      9 * (1 - clamp01(t / (OUT * 1.5))),
+      alpha,
+    );
+    pad(
+      fx.stand(inFrontOf(looks === "up" ? ty : Math.max(body.y, ty))),
+      tip,
+      way,
+      stuck,
+      a.radius * 0.82,
+      alpha,
+    );
   });
 }
 

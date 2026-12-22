@@ -4,6 +4,7 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
 import { heap, soilOf } from "../../fx-bits/soil";
 import { rocks } from "../../fx-bits/earth";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { TAU, hash, type G, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
@@ -131,7 +132,7 @@ function snaps(
     // The mouth under them, shut on the legs: low enough to leave the face
     // clear.
     snapper(
-      fx.stand(y + FEET + 8),
+      fx.stand(inFrontOf(y)),
       { x, y: y + FEET + 9 },
       r * 0.56 * (1 - 0.4 * sinks),
       0,
