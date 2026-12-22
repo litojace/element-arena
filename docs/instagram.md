@@ -148,6 +148,12 @@ they merge.
 
 ## The profile
 
+- A Reel's sound needs the real songs. The visual harness answers every song
+  with two seconds of silence (`tests/visual/song-stand-in.ts`, since 20 Dec),
+  so a spec that renders sound calls `realSongs`
+  (`scripts/pvp-video/game-sound.ts`) before it opens the page:
+  `music.spec.ts`, the match Reels' `audio.spec.ts` and the launch Reel's
+  `sound.spec.ts` do. Without it the music is missing and nothing fails.
 - **Handle**: `@tussletails` (the owner, 3 Dec 2026; before, `@elementarena.usa`).
 - **Name**: TussleTails
 - **Category** (professional account): Video Game
@@ -352,6 +358,15 @@ safe zone before a file is written. It goes out Sat 19 Dec 5:30 PM PT
 (`28-ipad-reel`, no story), so at the 5:52 PM run, with 12 The Plaza;
 the review copies, frames and zoomed crops are on the branch
 `claude/insta-ipad-reel`.
+
+**The App Store launch Reel** (owner, 22 Dec): TussleTails 1.0 is on the
+App Store. Four fresh fights between Expert bots (a hook, a duel, a raid, a
+Spire floor), the 18 champions and an end card, 1080 × 1920, about 31 s,
+with its cover. Everything that makes it is in
+`scripts/instagram/launch-reel/` (its README has the steps and the files).
+It is filmed on the version that is on the App Store, in a worktree of that
+version's commit, not on main. It is not in `plan.json` until the owner has
+approved the video.
 
 **Bot names in Reels** (owner, 13 Dec PT: "cho những reel từ giờ về sau:
 đặt tên nhân vật cho bot giống người chơi thật xíu"). Every Reel filmed
