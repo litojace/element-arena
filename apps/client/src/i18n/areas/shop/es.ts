@@ -1290,7 +1290,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
   "shop.founder.failed":
     "No pudimos conectar con la tienda. Inténtalo en un momento.",
-  "shop.founder.noPrice": "Precio no disponible",
+  "shop.founder.already": "¿Ya compraste el Pack Fundador? Recupéralo aquí.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "¡Ya eres Miembro Fundador!",
   "shop.founder.thanks":
