@@ -56,9 +56,10 @@ export const CHAPTER_3: StoryChapter = {
       kind: "ffa",
       place: { court: "crystal-hollow" },
       foes: [
+        // One of the three is sharp: a round is a fair guess, not a wall.
         { champion: "duskveil", level: "normal", echo: true },
-        { champion: "shadopus", level: "normal", echo: true },
-        { champion: "mystowl", level: "normal", echo: true },
+        { champion: "shadopus", level: "easy", echo: true },
+        { champion: "mystowl", level: "easy", echo: true },
       ],
       rounds: 3,
       rules: [{ kind: "mutator", id: "random" }],
@@ -124,8 +125,9 @@ export const CHAPTER_3: StoryChapter = {
       kind: "elite",
       place: { spireZone: 3 },
       foes: [
-        { champion: "duskveil", level: "normal", echo: true, borrows: "hands" },
-        { champion: "shadopus", level: "normal", echo: true },
+        // Two against one: easy, so its lesson is the hands.
+        { champion: "duskveil", level: "easy", echo: true, borrows: "hands" },
+        { champion: "shadopus", level: "easy", echo: true },
       ],
       goals: [
         { kind: "clear" },

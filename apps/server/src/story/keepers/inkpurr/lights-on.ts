@@ -237,7 +237,9 @@ class Go implements PhaseGo, LightsOnGo {
     }
     const lantern = this.lantern;
     const prey = lantern?.hung ? this.player(ctx) : lantern?.bearer;
-    for (const from of copies.step(dt, prey, this.stood / n.hold))
+    const fallen =
+      lantern && !lantern.hung && !lantern.bearer ? lantern.state : undefined;
+    for (const from of copies.step(dt, prey, this.stood / n.hold, fallen))
       if (!lantern?.hung) lantern?.knock(from);
   }
 

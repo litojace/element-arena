@@ -2,7 +2,7 @@
 // inkpurr/), and what its allies do before it (inkpurr.ts), in Inkpurr's own
 // room: the one light is carried, lost and hung; the real one is found by
 // its shadow and must not be hit.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CHARACTERS,
   RULES,
@@ -211,6 +211,16 @@ describe("the lantern", () => {
     expect(lantern()?.held).toBe("me");
   });
 
+  it("lies in sight on the ground: no copy stands on it", () => {
+    const y = yard();
+    y.carry();
+    const away = leave(y);
+    y.wait(2.5, away);
+    const { x, y: down } = y.lantern()!;
+    for (const c of y.arena.raid.decoys!)
+      expect(Math.hypot(c.x - x, c.y - down)).toBeGreaterThan(100);
+  });
+
   it("burns longer on the ground after three lost goes", () => {
     const eased = lightsOnSetting(false, true);
     expect(eased.fallen).toBe(8);
@@ -345,6 +355,23 @@ describe("the allies, before the phase", () => {
       expect(y.arena.decoyHits, `seed ${seed}`).toBe(0);
     }
     expect(split).toBeGreaterThan(10 * RULES.tick);
+  });
+
+  // The second star: "Relight three lanterns yourself".
+  it("leave a dark lantern to the player while another burns", () => {
+    const relitWith = (burning: number) => {
+      const y = yard({ seed: 3 });
+      const relit = vi.spyOn(
+        y.arena as unknown as { relight: () => void },
+        "relight",
+      );
+      y.allies();
+      y.arena.raid.lanterns!.forEach((l, i) => (l.lit = i < burning));
+      y.wait(8, { x: 800, y: 760 });
+      return relit.mock.calls.length;
+    };
+    expect(relitWith(2)).toBe(0);
+    expect(relitWith(0)).toBeGreaterThan(0);
   });
 
   it("play their tricks on cue, each with its line", () => {

@@ -1,7 +1,8 @@
 /**
  * The pieces of "Lights On" the Lantern Yard hasn't got (docs/story/
- * chapter-3.md, section 8): the lantern Duskveil hands over, and the empty
- * posts along the north wall it can hang on. Painted once into a small atlas
+ * chapter-3.md, section 8): the lantern Duskveil hands over, the empty posts
+ * along the north wall it can hang on, and the shadow that tells the real
+ * one apart, with the light it falls in. Painted once into a small atlas
  * of their own (inkpurr-lantern-art.ts), in the yard's materials, so the raid
  * outside the story carries neither. Pure, as raid-yard-pieces.ts: (ctx, k),
  * one unit a world pixel, the origin at the piece's anchor.
@@ -14,6 +15,8 @@ const INK = "#16131f";
 export const HOOK = { x: 21, y: -72 } as const;
 /** The lantern's height from its ring to its foot. */
 export const LAMP_HEIGHT = 40;
+/** How far the light past the real one reaches from its middle. */
+const SPILL_REACH = 190;
 
 /** An empty post: the yard's stone foot and iron pole, ending in a crook. */
 function drawHookPost(c: Ctx, k: number) {
@@ -98,7 +101,70 @@ function drawHandLamp(c: Ctx) {
   }
 }
 
+/** Lantern light that has gone past someone: warm, and without an edge. */
+function drawSpill(c: Ctx) {
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, SPILL_REACH);
+  g.addColorStop(0, "rgba(255,196,120,.5)");
+  g.addColorStop(0.45, "rgba(255,186,112,.34)");
+  g.addColorStop(0.8, "rgba(255,176,104,.09)");
+  g.addColorStop(1, "rgba(255,170,100,0)");
+  c.fillStyle = g;
+  c.fillRect(-SPILL_REACH, -SPILL_REACH, 2 * SPILL_REACH, 2 * SPILL_REACH);
+}
+
+/** The real one's shadow, thrown along +x from its feet: far bigger than it is. */
+function drawLongShadow(c: Ctx) {
+  const p = new Path2D();
+  // Its body from the feet, a neck, then a round head with its ears up.
+  p.moveTo(-6, -24);
+  p.bezierCurveTo(28, -44, 70, -44, 96, -30);
+  p.bezierCurveTo(106, -46, 124, -54, 142, -52);
+  p.quadraticCurveTo(170, -58, 204, -50);
+  p.quadraticCurveTo(196, -32, 180, -20);
+  p.quadraticCurveTo(187, 0, 180, 20);
+  p.quadraticCurveTo(196, 32, 204, 50);
+  p.quadraticCurveTo(170, 58, 142, 52);
+  p.bezierCurveTo(124, 54, 106, 46, 96, 30);
+  p.bezierCurveTo(70, 44, 28, 44, -6, 24);
+  p.closePath();
+  // Its tail, up past one side, with the moon at the end.
+  const tail = new Path2D();
+  tail.moveTo(30, -34);
+  tail.bezierCurveTo(44, -84, 70, -70, 88, -80);
+  const moon = new Path2D();
+  moon.arc(102, -83, 16, 0.35 * Math.PI, 1.75 * Math.PI);
+  moon.quadraticCurveTo(95, -85, 109.3, -68.7);
+  const ink = c.createLinearGradient(0, 0, 212, 0);
+  ink.addColorStop(0, "rgba(6,6,18,.95)");
+  ink.addColorStop(0.7, "rgba(6,6,18,.82)");
+  ink.addColorStop(1, "rgba(6,6,18,.6)");
+  c.fillStyle = c.strokeStyle = ink;
+  c.lineCap = c.lineJoin = "round";
+  // A soft edge, laid under it.
+  c.globalAlpha = 0.16;
+  for (const width of [9, 5]) {
+    c.lineWidth = width;
+    c.stroke(p);
+    c.stroke(moon);
+  }
+  c.globalAlpha = 1;
+  c.fill(p);
+  c.fill(moon);
+  c.lineWidth = 9;
+  c.stroke(tail);
+}
+
 export const lanternPieces = (): PieceDef[] => [
   piece("hookPost", 64, 136, 24, 102, 2, drawHookPost),
   piece("handLamp", 32, LAMP_HEIGHT + 8, 16, 6, 3, drawHandLamp),
+  piece(
+    "spill",
+    2 * SPILL_REACH,
+    2 * SPILL_REACH,
+    SPILL_REACH,
+    SPILL_REACH,
+    0.4,
+    drawSpill,
+  ),
+  piece("longShadow", 234, 170, 14, 108, 1.2, drawLongShadow),
 ];

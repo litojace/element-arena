@@ -19,12 +19,18 @@ import type { KeeperView } from "./keeper-view";
 
 /** The lost goes after which the answer arrow shows. */
 export const LANTERN_ARROW_AFTER = 1;
+/** The real one's shadow comes up from the light's edge to this far inside (px). */
+export const TELL_IN = 28;
 
+/** Whether the lantern lights them, at least `inside` px from its light's edge. */
 const lights = (
   lantern: { x: number; y: number },
   p?: { x: number; y: number },
+  inside = 0,
 ) =>
-  !!p && Math.hypot(p.x - lantern.x, p.y - lantern.y) < GLOOMSHADE.lightRadius;
+  !!p &&
+  Math.hypot(p.x - lantern.x, p.y - lantern.y) <
+    GLOOMSHADE.lightRadius - inside;
 
 function cue({ raid, players }: Snapshot, myId: string) {
   const lantern = raid?.story?.lantern;
@@ -40,6 +46,8 @@ function cue({ raid, players }: Snapshot, myId: string) {
   return lights(
     lantern,
     players.find((p) => p.id === raid.bossId),
+    // Not before its shadow can be seen.
+    TELL_IN / 2,
   )
     ? t("story.keeper.light.hang")
     : t("story.keeper.light.carry");

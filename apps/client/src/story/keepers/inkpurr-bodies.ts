@@ -136,8 +136,8 @@ function realLook(state: Snapshot, b: HidingBody): Look {
   const alone = r.story!.lantern?.hung && !r.decoys?.length;
   return {
     ...(alone ? AWAKE : CURLED),
-    // The one tell, so a plain one: the darkest shadow the yard casts.
-    shadowAlpha: 0.62,
+    // Its shadow here is the lantern's to draw (inkpurr-lantern-art.ts).
+    shadow: undefined,
     alpha: IN_THE_DARK + (1 - IN_THE_DARK) * dark,
     angle: Math.PI / 2,
     flicker: false,

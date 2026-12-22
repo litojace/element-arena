@@ -5,7 +5,8 @@
  * fight's first second. Drawn with the Lantern Yard (raid-gloomshade-art.ts,
  * drawLanternYard) on its layers, from the snapshot (`raid.story.lantern`).
  *
- * The light's edge is the server's own radius. The lantern never jumps: when
+ * The light's edge is the server's own radius; past the real one it spills
+ * on, so the shadow that tells it apart (drawTell) falls on lit floor. The lantern never jumps: when
  * it changes hands, is knocked loose or is hung, it crosses over in a moment;
  * its light fades in as it is lit and out as it dies.
  */
@@ -21,6 +22,7 @@ import type { LayerAt } from "../../raid-layers";
 import { pieceAtlas, stageOn } from "../../raid-piece-stage";
 import { poolFlicker } from "../../raid-yard-pieces";
 import { keeperHolding } from "../keeper-phase";
+import { TELL_IN } from "./inkpurr";
 import { HOOK, LAMP_HEIGHT, lanternPieces } from "./inkpurr-lantern-pieces";
 
 type G = Phaser.GameObjects.Graphics;
@@ -32,6 +34,12 @@ const HOP = 34;
 /** Its light coming up, and dying (s). */
 const LIT_IN = 0.4;
 const OUT = 0.5;
+/** The light it falls in: how far behind the real one, and how bright. */
+const SPILL = { behind: 110, alpha: 0.95 };
+/** From the real one's position to the floor under it. */
+const FEET = 16;
+/** The floor is seen from above and in front: up and down are this much shorter. */
+const FLOOR = 0.62;
 /** How it is held: this far to the side, its ring this far over the feet. */
 const HAND = { x: 32, y: 40 };
 
@@ -165,6 +173,8 @@ export function drawStoryLantern(
     alpha: lit,
     sx: size,
   });
+  const real = state.players.find((p) => p.id === raid.bossId);
+  if (floor && real) drawTell(floor, light, real, glow);
 
   const lamp = stageOn(
     at ? at("story-lantern", ground) : g,
@@ -193,6 +203,38 @@ export function drawStoryLantern(
       .arc(c.x, c.y, 34, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2, false)
       .strokePath();
   }
+}
+
+/**
+ * The one tell: the real one's long shadow, away from the lantern, on the
+ * light that spills past it. (The copies throw none.)
+ */
+function drawTell(
+  floor: NonNullable<ReturnType<typeof stageOn>>,
+  light: Point,
+  real: Point,
+  glow: number,
+) {
+  const dx = real.x - light.x,
+    dy = real.y - light.y,
+    far = Math.hypot(dx, dy) || 1;
+  const shown = glow * smoothstep(0, TELL_IN, GLOOMSHADE.lightRadius - far);
+  if (shown <= 0) return;
+  floor.put(
+    ATLAS,
+    "spill",
+    real.x + (dx / far) * SPILL.behind,
+    real.y + (dy / far) * SPILL.behind * FLOOR,
+    { alpha: SPILL.alpha * shown, sy: FLOOR + 0.18, sx: 1, add: true },
+  );
+  const a = Math.atan2(dy / FLOOR, dx),
+    long = Math.hypot(Math.cos(a), FLOOR * Math.sin(a));
+  floor.put(ATLAS, "longShadow", real.x, real.y + FEET, {
+    alpha: shown,
+    rot: Math.atan2(FLOOR * Math.sin(a), Math.cos(a)),
+    sx: long,
+    sy: FLOOR / long,
+  });
 }
 
 /** The yard goes dark as its lanterns die: the one light is the one carried. */
