@@ -8,8 +8,8 @@ c5-s2, c5-t8. There is no T7; S2 follows T6.
 | -------------- | ------------ | --------- | ---------------------------------------------------- | ------------------------- |
 | Opening        | before c5-t1 | 0 to 4a   | Wombolder, Tidefin, Flash, Madame Sunny, Lumoth, you | drawn, 8 pages            |
 | After T1       | after c5-t1  | 5         | Lumoth, you                                          | drawn, 2 pages            |
-| After T2       | after c5-t2  | 6         | Sunbara, Lumoth, you                                 | to draw                   |
-| After T3       | after c5-t3  | 7         | Waltz, Madame Sunny                                  | to draw                   |
+| After T2       | after c5-t2  | 6         | Sunbara, Lumoth, you                                 | drawn, 2 pages            |
+| After T3       | after c5-t3  | 7         | Waltz, Madame Sunny                                  | drawn, 2 pages            |
 | The photo spot | before c5-t4 | 8         | Halcyra, Lumoth, Gilt, you                           | to draw                   |
 | After T5       | after c5-t5  | 9         | Sunbara, Halcyra, Lumoth, you                        | to draw                   |
 | The Shade      | after c5-t6  | 10        | Halcyra, Waltz, you                                  | to draw                   |
