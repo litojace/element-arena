@@ -1,3 +1,4 @@
+import { napeDrop } from "./head-stretch";
 import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
@@ -60,20 +61,21 @@ type Rows = [string, string, string];
  */
 function collar(k: Kit, rows: Rows, drops = TURQ) {
   if (k.back) {
+    const nape = k.T + napeDrop(k.id);
     const band =
       k.path(
-        `M${k.C - k.W + 1} ${k.T - 1}Q${k.C} ${k.T + 9} ${k.C + k.W - 1} ${k.T - 1}L${k.C + k.W - 4} ${k.T - 5}Q${k.C} ${k.T + 3} ${k.C - k.W + 4} ${k.T - 5}Z`,
+        `M${k.C - k.W + 1} ${nape - 1}Q${k.C} ${nape + 9} ${k.C + k.W - 1} ${nape - 1}L${k.C + k.W - 4} ${nape - 5}Q${k.C} ${nape + 3} ${k.C - k.W + 4} ${nape - 5}Z`,
         rows[0],
         k.ink,
         0.8,
       ) +
       k.line(
-        `M${k.C - k.W + 3} ${k.T - 2.6}Q${k.C} ${k.T + 6} ${k.C + k.W - 3} ${k.T - 2.6}`,
+        `M${k.C - k.W + 3} ${nape - 2.6}Q${k.C} ${nape + 6} ${k.C + k.W - 3} ${nape - 2.6}`,
         rows[1],
         1.4,
       );
     // The counterweight: a keyhole of gold with a lapis inlay and a tassel.
-    const y = k.T + 4;
+    const y = nape + 4;
     const weight =
       k.line(`M${k.C} ${y}V${y + 6}`, GOLD_D, 1.4) +
       k.path(

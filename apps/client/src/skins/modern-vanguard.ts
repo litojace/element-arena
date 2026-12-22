@@ -1,3 +1,4 @@
+import { headband } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, torso, type Design, type Kit } from "./modern-designs";
 import type { Tint } from "./fashion-art";
@@ -1044,32 +1045,43 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     if (k.back)
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 36} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 36} ${by + 6}`,
+        headband(
+          k,
+          by + 1,
           "#f4f8f8",
           4,
-        ),
-      );
-    else if (k.side)
-      k.put(
-        "flame",
-        prof(
-          k,
-          k.hx,
           k.line(
-            `M${k.hx - 26} ${by + 8}Q${k.hx} ${by - 2} ${k.hx + 30} ${by + 4}`,
+            `M${k.hx - 36} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 36} ${by + 6}`,
             "#f4f8f8",
-            4.4,
-          ) + k.lume("pulse", plus(k.hx + 22, by + 1, 4), 4, L.glow),
+            4,
+          ),
         ),
       );
-    else
+    else if (k.side) {
+      const band = k.line(
+        `M${k.hx - 26} ${by + 8}Q${k.hx} ${by - 2} ${k.hx + 30} ${by + 4}`,
+        "#f4f8f8",
+        4.4,
+      );
+      const cross = k.lume("pulse", plus(k.hx + 22, by + 1, 4), 4, L.glow);
+      const fitted = headband(k, by + 2, "#f4f8f8", 4.4, "");
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 38} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 38} ${by + 6}`,
+        fitted ? fitted + prof(k, k.hx, cross) : prof(k, k.hx, band + cross),
+      );
+    } else
+      k.put(
+        "flame",
+        headband(
+          k,
+          by + 1,
           "#f4f8f8",
           4.4,
+          k.line(
+            `M${k.hx - 38} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 38} ${by + 6}`,
+            "#f4f8f8",
+            4.4,
+          ),
         ) + k.lume("pulse", plus(k.hx, by - 1, 4.4), 4, L.glow),
       );
     const dx = k.back ? k.C - 52 : k.side ? k.hx - k.side * 40 : k.hx + 62,

@@ -19,7 +19,11 @@ import {
 } from "../../apps/client/src/creature-design";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
 import { headOutline } from "../../apps/client/src/skins/head-fit";
-import { stretchedToHead } from "../../apps/client/src/skins/head-stretch";
+import { epicBackCut } from "../../apps/client/src/skins/epic-coat";
+import {
+  napeDrop,
+  stretchedToHead,
+} from "../../apps/client/src/skins/head-stretch";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import { malletHead } from "../../apps/client/src/skins/legend-details";
 
@@ -67,6 +71,23 @@ describe("skins on a redesigned champion", () => {
       expect(sx * 100 + tx, id).toBeCloseTo(100, 1);
       for (const s of [sx, sy]) expect(Math.abs(s - 1), id).toBeLessThan(0.25);
     }
+  });
+
+  it("show the arms beside an Epic coat, and keep today's panel without a redesign", () => {
+    const back = { id: "pyranda" as const, C: 100, T: 125, B: 160, W: 18 };
+    const edge = () => Number(/^M([\d.]+)/.exec(epicBackCut(back, 2))![1]);
+    expect(edge()).toBe(back.C - back.W - 2);
+    polish("pyranda");
+    expect(edge()).toBeGreaterThan(back.C - back.W);
+  });
+
+  it("move a nape collar down with a head that hangs lower, never up", () => {
+    expect(napeDrop("pyranda")).toBe(0);
+    for (const id of Object.keys(POLISHED) as CharacterId[]) {
+      polish(id);
+      expect(napeDrop(id), id).toBeGreaterThanOrEqual(0);
+    }
+    expect(napeDrop("pyranda")).toBeGreaterThan(2);
   });
 
   it("put their emblem on the new mallet's head, mirrored in the right view", () => {
