@@ -38,10 +38,10 @@ When the bosses' new look is approved, three small drawings that live in the fin
 - **Looked at:** each finish frame by frame over Cindrake, Shadopus and Duskveil's Eclipse skin, at the court's edge, against a wall, in four-player, on Low and with Reduce motion; Nap Time on all 18 champions; every frame of the copycats' paws at 4x.
 - **README:** no change, since players can't see them yet.
 
-## Checks (again)
+## Checks
 
-- On 61de4b8 (main at f200e27 merged in): unit and integration, 8,264 passed, 1 skipped, 1 failed: the story trail's pictures, painted again last. The finishes' screens, `match-nothing-loads` and `finish-sounds`, 20 passed; `effect-budget`, 4 passed.
-- Run again on the final merge.
+- Main at 017f681 (#1558 in) merged in. Unit and integration: 8,293 passed, 1 skipped, 1 failed: the story trail's fingerprint, since painted again (same picture; its 12 tests pass).
+- On 769c83f: `match-nothing-loads`, `finish-sounds`, `knockout-finish`, `knockout-pause`, `round-end-camera`, the Wardrobe and every story screen: 221 passed, 1 failed: `knockout-pause` at 852x393, the test clock's flaw that #1594 mends. `effect-budget` with `knockout-finish` again: 15 passed.
 
 **Lane: FULL** (a migration, the battle, shared rules, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
 

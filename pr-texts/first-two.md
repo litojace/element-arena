@@ -32,10 +32,11 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 - **Looked at:** each finish frame by frame, over several champions and wide skins, at the court's edge, against a wall, in four-player, on Low and with Reduce motion.
 - **README:** no change, since players can't see it yet.
 
-## Checks (again)
+## Checks
 
-- On 77b4e94 (main at f200e27 merged in): unit and integration, 8,208 passed, 1 skipped, 1 failed: the story trail's pictures, painted again last.
-- Still to run on the final merge: `match-nothing-loads`; `effect-budget`; the Wardrobe, prize card and story screens.
+- Main at 017f681 (#1558 in) merged in. Unit and integration: 8,237 passed, 1 skipped, 1 failed: the story trail's fingerprint, since painted again (same picture; its 12 tests pass).
+- On 3d4806b: `match-nothing-loads`, `finish-sounds`, `knockout-finish`, `knockout-pause`, `round-end-camera`, the Wardrobe and every story screen: 222 passed.
+- `effect-budget` ran on the five's branch, which holds these two as well: within every limit.
 
 **Lane: FULL** (a migration, the battle, shared rules, the harness, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
 
