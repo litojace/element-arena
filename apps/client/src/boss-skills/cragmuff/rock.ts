@@ -132,6 +132,7 @@ export function drawStones(
   age: number,
   life: number,
   size: number,
+  o: Put = {},
 ) {
   if (age < 0 || age > life) return;
   const fade = smooth((life - age) / 0.35);
@@ -150,6 +151,7 @@ export function drawStones(
       scale,
       turn: at.turn,
       alpha: fade,
+      ...o,
     });
   }
 }

@@ -1,0 +1,119 @@
+// Cragmuff's second round: each attack ends its own way, and none of them
+// hides who it hit.
+import { describe, expect, it } from "vitest";
+import {
+  drawCairn,
+  drawPlatesLift,
+} from "../../apps/client/src/boss-skills/cragmuff/armor";
+import { drawDebris } from "../../apps/client/src/boss-skills/cragmuff/debris";
+import {
+  columnsIn,
+  drawEruption,
+} from "../../apps/client/src/boss-skills/cragmuff/eruption";
+import { drawMeteor } from "../../apps/client/src/boss-skills/cragmuff/meteor";
+import { drawVolley } from "../../apps/client/src/boss-skills/cragmuff/volley";
+import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
+import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { cast, pictured } from "./boss-skills-stage";
+
+const kindsAt = (
+  draw: (stage: Stage, hit: never) => void,
+  kind: "debris" | "eruption" | "share" | "volley",
+  age: number,
+) =>
+  new Set(
+    pictured(false, {}, (stage) =>
+      draw(stage, {
+        key: "7",
+        cast: cast(kind, { radius: 110, tx: 300, spread: 0.45 }),
+        age,
+        kept: {},
+      } as never),
+    ).map((p) => p.frame!.replace(/-\d+$/, "")),
+  );
+
+describe("each of Cragmuff's attacks ends its own way", () => {
+  it.each([
+    ["volley", drawVolley, "half"],
+    ["debris", drawDebris, "block"],
+    ["eruption", drawEruption, "basalt"],
+    ["share", drawMeteor, "geode"],
+  ] as const)("%s", (kind, draw, object) => {
+    const seen = kindsAt(draw, kind, 0.55);
+    expect(seen).toContain(object);
+    // The wreath of dust is the new chapter's alone.
+    for (const other of ["half", "block", "basalt", "geode", "slab"])
+      if (other !== object) expect(seen).not.toContain(other);
+  });
+});
+
+it("the volley's halves lie inside its cone", () => {
+  for (const low of [false, true])
+    for (let id = 1; id < 40; id++)
+      for (const p of pictured(low, {}, (stage) =>
+        drawVolley(stage, {
+          key: "7",
+          cast: cast("volley", {
+            id,
+            x: 800,
+            y: 450,
+            tx: 300,
+            ty: 450,
+            radius: 560,
+            spread: 0.45,
+          }),
+          age: 0.6,
+          kept: {},
+        } as never),
+      ))
+        if (p.frame!.startsWith("half")) {
+          expect(Math.hypot(p.x - 800, p.y - 450)).toBeLessThanOrEqual(560);
+          // Over its edge by less than half of a half.
+          const off = Math.abs(Math.atan2(p.y - 450, 800 - p.x)) - 0.45;
+          expect(Math.hypot(p.x - 800, p.y - 450) * Math.sin(off)).toBeLessThan(
+            24,
+          );
+        }
+});
+
+it("the basalt is never above the feet of who stands in its middle", () => {
+  for (const low of [false, true])
+    for (let id = 1; id < 30; id++) {
+      const at = { ...cast("eruption", { x: 0, y: 0, radius: 100 }), id };
+      for (const c of columnsIn(low, { cast: at } as Landing, id * 17)) {
+        // What is behind the raider hides nothing of them.
+        if (c.y <= WORLD_ART.fighterFeet) continue;
+        if (Math.abs(c.x) > 24 + 38 * c.scale) continue;
+        const [, , , , , ay, density] = pictureOf(
+          "grumblecrag",
+          c.picture,
+        ).cell;
+        expect(c.y - (ay / density) * c.scale).toBeGreaterThan(0);
+        // And it breaks nothing past what it hits.
+        expect(Math.hypot(c.x, c.y) + 38 * c.scale).toBeLessThan(100);
+      }
+    }
+});
+
+describe("its armor", () => {
+  const plates = (age: number) =>
+    pictured(false, {}, (stage) =>
+      drawPlatesLift(stage, { x: 800, y: 480 }, age, 0.62, 3),
+    );
+  it("lifts all round it and is back by the beat", () => {
+    expect(plates(0.4)).toHaveLength(8);
+    expect(new Set(plates(0.4).map((p) => p.frame)).size).toBe(6);
+    expect(plates(0.62)).toHaveLength(0);
+  });
+  it("falls plate by plate into a cairn, and stays down", () => {
+    const pile = (age: number) =>
+      pictured(false, {}, (stage) =>
+        drawCairn(stage, { x: 800, y: 450 }, age, 1, 3),
+      ).map((p) => ({ x: p.x, y: p.y }));
+    expect(pile(0.3).length).toBeLessThan(6);
+    expect(pile(1.8)).toHaveLength(6);
+    expect(pile(1.8)).toEqual(pile(3));
+  });
+});

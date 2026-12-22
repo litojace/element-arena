@@ -1,17 +1,18 @@
 // Cragmuff's own moments: tufts of stone wool knocked off it, its footing
 // lost, the roar into a new chapter, and its fall.
 import { CRAGMUFF_FEET } from "../../boss-cragmuff";
-import { fracture } from "../kit/court";
+import { drawCracks, fracture } from "../kit/court";
 import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { drawBroken, drawPuffs, drawShock } from "./rock";
+import { CAIRN_STANDS, drawCairn, drawPlatesLift } from "./armor";
+import { breakLook, drawPuffs, drawShock } from "./rock";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
   chapter: 1.7,
   hurt: 0.9,
   stagger: 1.3,
-  beaten: 2.2,
+  beaten: 3.4,
 };
 /** Its fleece's stone, paler than the court's. */
 const WOOL = 0xd9d2c2;
@@ -51,47 +52,30 @@ function shed(
   }
 }
 
+/** Its plates lock again now: the roar's one beat (s). */
+const LOCKED = 0.62;
 /**
- * The roar: the floor cracks from under it and heat runs out along the
- * cracks, stones lift and hang as it holds its breath, then all let go.
+ * The roar: the floor cracks from under it as its armor lifts off and hangs
+ * round it, then every plate locks again and the blow of it rolls out.
  */
 function chapter(stage: Stage, m: Moment, y: number) {
-  const { age, seed } = m,
-    held = 0.62,
-    fade = 1 - smooth((age - 1.15) / 0.5);
-  drawBroken(
-    stage,
-    fracture(m.x, y, 250, stage.low ? 8 : 12, 12, seed),
+  const { age, seed } = m;
+  const { cracks } = fracture(m.x, y, 250, stage.low ? 8 : 12, 12, seed);
+  drawCracks(
+    stage.fx.floorSolid,
+    cracks,
     smooth(age / 0.55),
-    fade,
-    Math.max(0, age - held),
+    breakLook(
+      stage.chapter,
+      1 - smooth((age - 1.15) / 0.5),
+      Math.max(0, age - LOCKED),
+    ),
   );
-  const stones = stage.low ? 5 : 14;
-  for (let i = 0; i < stones; i++) {
-    const s = seed + i * 11,
-      a = ((i + hash(s)) / stones) * TAU,
-      far = 90 + 140 * hash(s + 1),
-      top = 26 + 60 * hash(s + 2),
-      since = age - held - 0.06 * hash(s + 3),
-      up =
-        since < 0
-          ? top * smooth((age - 0.1 * hash(s + 4)) / 0.4)
-          : Math.max(0, top - 450 * since * since);
-    stage.put(
-      `chunk-${i % 6}`,
-      m.x + Math.cos(a) * far,
-      y + Math.sin(a) * far * 0.8,
-      up,
-      {
-        scale: 0.4 + 0.45 * hash(s + 5),
-        turn: i + age * 1.5,
-        alpha: smooth(age / 0.12) * fade,
-      },
-    );
-  }
-  if (age < held) return;
-  drawShock(stage, m.x, y, 250, age - held);
-  drawPuffs(stage, m.x, y, 215, stage.low ? 5 : 14, age - held, 1.1, seed);
+  // Held still, it is seen with its armor off.
+  drawPlatesLift(stage, { x: m.x, y }, age, stage.calm ? 9 : LOCKED, seed);
+  if (age < LOCKED) return;
+  drawShock(stage, m.x, y, 250, age - LOCKED);
+  drawPuffs(stage, m.x, y, 215, stage.low ? 5 : 14, age - LOCKED, 1.1, seed);
 }
 
 export function drawMoment(stage: Stage, m: Moment) {
@@ -103,9 +87,14 @@ export function drawMoment(stage: Stage, m: Moment) {
     shed(stage, m, low ? 4 : 10, 90, 1.1, 0.42, 0xffffff);
     drawPuffs(stage, m.x, y, 105, low ? 4 : 10, m.age, 1, m.seed);
   } else {
-    // It comes down: dust in two rolls, and the stone it wore.
-    shed(stage, m, low ? 7 : 18, 110, 1.3, 0.55, WOOL);
-    drawPuffs(stage, m.x, y, 100, low ? 5 : 9, m.age, 1.2, m.seed);
-    drawPuffs(stage, m.x, y, 170, low ? 0 : 8, m.age - 0.3, 1, m.seed + 40);
+    // It comes down in its own dust, and its armor piles up before it.
+    drawPuffs(stage, m.x, y, 100, low ? 4 : 8, m.age, 1.1, m.seed);
+    drawCairn(
+      stage,
+      m,
+      stage.calm ? CAIRN_STANDS : m.age - 0.25,
+      smooth((MOMENT_LIFE.beaten - m.age) / 0.4),
+      m.seed,
+    );
   }
 }

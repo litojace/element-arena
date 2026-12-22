@@ -10,8 +10,8 @@ import type { Stage } from "../kit/stage";
 import { thrownRound, type Throw } from "../kit/thrown";
 import {
   COLD,
+  drawBillow,
   drawBroken,
-  drawPuffs,
   drawRim,
   drawShock,
   drawStones,
@@ -21,6 +21,8 @@ export const DEBRIS_LIFE = AFTERMATH;
 /** How long the block is seen falling (s), and from how high (px). */
 const FALLS = 0.42,
   HIGH = 560;
+/** The boss's bar and the words under it, down from the top of the view (px). */
+const BAR = 70;
 const sizeOf = (radius: number) => (radius / 95) ** 0.7;
 
 export function debrisWarning(stage: Stage, w: RaidWarning) {
@@ -52,12 +54,18 @@ export function debrisWarning(stage: Stage, w: RaidWarning) {
         },
       );
     }
-  const fall = 1 - left / FALLS;
+  const fall = 1 - left / FALLS,
+    up = (1 - fall * fall) * HIGH;
   if (fall > 0)
-    stage.put(`block-${w.id % 3}`, w.x, w.y, (1 - fall * fall) * HIGH, {
+    stage.put(`block-${w.id % 3}`, w.x, w.y, up, {
       scale: size,
       turn: (1 - fall) * (w.id % 2 ? 0.9 : -0.9),
-      alpha: smooth(fall / 0.2),
+      // Clear of the boss's bar before it is seen: half a block behind the
+      // bar would read as a picture cut in two.
+      alpha: Math.max(
+        smooth((w.y - up - 80 * size - stage.top - BAR) / 60),
+        smooth((fall - 0.75) / 0.2),
+      ),
     });
 }
 interface Fallen {
@@ -95,5 +103,17 @@ export function drawDebris(stage: Stage, hit: Landing<Fallen>) {
     tint: blend(0xffffff, COLD, smooth((age - 0.2) / 0.3)),
   });
   drawStones(stage, kept.stones, age, clears + 0.35, 0.75);
-  drawPuffs(stage, x, y, radius * 0.72, low ? 3 : 7, age, 0.9, seed);
+  // Its weight squeezes the dust out from under it, to both sides.
+  for (const side of [0, 1])
+    drawBillow(
+      stage,
+      x + (side ? -46 : 46) * size,
+      y + 4,
+      side * Math.PI,
+      age,
+      0.7,
+      low ? 0.6 : 0.8,
+      seed + side,
+      { under: true },
+    );
 }

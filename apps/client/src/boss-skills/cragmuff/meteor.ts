@@ -12,7 +12,6 @@ import {
   breakLight,
   COLD,
   drawBroken,
-  drawPuffs,
   drawRim,
   drawShock,
   drawStones,
@@ -23,6 +22,8 @@ export const METEOR_LIFE = AFTERMATH;
 const FORMS = 1.05,
   FALLS = 0.45,
   HIGH = 290;
+/** Bits of its inside. */
+const AMBER = 0xffb63d;
 
 export function meteorWarning(stage: Stage, w: RaidWarning) {
   const left = w.at - stage.time;
@@ -88,7 +89,7 @@ export function drawMeteor(stage: Stage, hit: Landing<Landed>) {
     stage.glow(x, y, radius * (low ? 0.6 : 0.95), 0xffb050, 0.8 * light, true);
   // The two halves fall open, rock on their backs, and lie there.
   for (const side of [-1, 1]) {
-    const far = mix(18, 58, easeOut(age / 0.3)),
+    const far = mix(20, 64, easeOut(age / 0.3)),
       hop = Math.max(0, Math.sin((age / 0.3) * Math.PI)) * 20,
       rocking = Math.sin(age * 17) * 0.12 * smooth((0.6 - age) / 0.5);
     stage.put(
@@ -97,7 +98,7 @@ export function drawMeteor(stage: Stage, hit: Landing<Landed>) {
       y + 16 + 8 * hash(seed + side),
       age < 0.3 ? hop : 0,
       {
-        scale: 0.86,
+        scale: 1,
         turn: side * 0.12 + rocking,
         tall: 1 - 0.5 * (1 - fade),
         alpha: fade,
@@ -105,6 +106,6 @@ export function drawMeteor(stage: Stage, hit: Landing<Landed>) {
       },
     );
   }
-  drawStones(stage, kept.stones, age, clears + 0.35, 0.8);
-  drawPuffs(stage, x, y, radius * 0.82, low ? 3 : 9, age, 0.95, seed);
+  // What flies out of it is what it is full of.
+  drawStones(stage, kept.stones, age, clears + 0.35, 0.62, { tint: AMBER });
 }

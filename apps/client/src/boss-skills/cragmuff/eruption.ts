@@ -1,5 +1,6 @@
 // Chasing Eruption: a crack runs from the ram's hooves to the mark, the
-// floor there domes and strains, and amber drives up through it.
+// floor there domes and strains, and a clump of basalt columns is pushed up
+// through it, no higher than a raider's feet, then sinks back the way it came.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { CRAGMUFF_FEET } from "../../boss-cragmuff";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
@@ -13,13 +14,14 @@ import {
   breakLook,
   drawBroken,
   drawHeaved,
-  drawPuffs,
   drawRim,
   drawStones,
   type Heaved,
 } from "./rock";
 
 export const ERUPTION_LIFE = AFTERMATH;
+/** Chips of the columns. */
+const BASALT = 0x8d7f80;
 
 /** A crack that has run `reach` (0 to 1) of the way from one place to another. */
 export function drawRunning(
@@ -86,25 +88,26 @@ export function eruptionWarning(stage: Stage, w: RaidWarning) {
 }
 interface Erupted {
   floor: Fracture;
-  amber: (Heaved & { picture: string })[];
+  columns: (Heaved & { picture: string })[];
   stones: Throw[];
 }
-/** The tall one in the middle, and those that come up round it. */
-function amberIn(stage: Stage, { cast }: Landing, seed: number) {
-  const round = stage.low ? 3 : 6;
+/** A low clump in the middle and those that stand shoulder to shoulder round it. */
+export function columnsIn(low: boolean, { cast }: Landing, seed: number) {
+  const round = low ? 6 : 7;
   return Array.from({ length: round + 1 }, (_, i) => {
     const s = seed + i * 7,
-      angle = ((i + 0.4 * hash(s)) / round) * TAU,
-      far = i ? cast.radius * (0.6 + 0.12 * hash(s + 1)) : 0;
+      angle = ((i + 0.15 * hash(s)) / round) * TAU,
+      far = i ? cast.radius * 0.65 : 0;
     return {
       x: cast.x + Math.cos(angle) * far,
-      y: cast.y + Math.sin(angle) * far + (i ? 0 : 8),
+      // The middle one is behind whoever it came up under.
+      y: cast.y + (i ? Math.sin(angle) * far : 4),
       angle,
-      scale: i ? 0.42 + 0.14 * hash(s + 2) : 1.02,
-      rises: i ? 0.03 + 0.05 * hash(s + 3) : 0,
+      scale: (cast.radius / 100) * (i ? 0.68 : 0.8),
+      rises: i ? 0.02 + 0.05 * hash(s + 3) : 0,
       sinks: 0.62 + 0.2 * hash(s + 4),
       seed: s,
-      picture: `cluster-${s % 3}`,
+      picture: `basalt-${s % 3}`,
     };
   });
 }
@@ -114,7 +117,7 @@ export function drawEruption(stage: Stage, hit: Landing<Erupted>) {
     { low, fx } = stage,
     seed = cast.id * 17;
   kept.floor ??= fracture(x, y, radius, low ? 6 : 9, 11, seed);
-  kept.amber ??= amberIn(stage, hit, seed);
+  kept.columns ??= columnsIn(low, hit, seed);
   kept.stones ??= thrownRound(
     x,
     y,
@@ -132,10 +135,9 @@ export function drawEruption(stage: Stage, hit: Landing<Erupted>) {
   const light = breakLight(age, 0.32);
   if (light > 0.02 && !low)
     stage.glow(x, y, radius * 0.85, 0xffa040, 0.7 * light, true);
-  for (const piece of kept.amber) {
+  for (const piece of kept.columns) {
     piece.sinks = Math.min(piece.sinks, clears);
     drawHeaved(stage, piece.picture, piece, age);
   }
-  drawStones(stage, kept.stones, age, clears + 0.35, 0.65);
-  drawPuffs(stage, x, y, radius * 0.8, low ? 2 : 6, age, 0.75, seed);
+  drawStones(stage, kept.stones, age, clears + 0.35, 0.65, { tint: BASALT });
 }

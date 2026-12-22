@@ -1,16 +1,16 @@
-// Rock Volley: boulders shaken out of the fleece fly the length of the cone
-// and all land as it strikes, each bursting where it falls. What it hits is
-// the cone, so the cone is what breaks: its floor scoured, its edges chipped.
+// Rock Volley: a handful of great boulders fills the cone. All land as it
+// strikes, bounce once and break in halves, which lie with their pale insides
+// up. What it hits is the cone: its floor scoured, its edges chipped.
 import type { BossCast } from "../../boss-performance";
 import { pillarStop } from "../../grumble-attack-fx";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import { fracture, type Fracture, type Point } from "../kit/court";
 import type { Landing } from "../kit/landings";
-import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
+import { blend, clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
-import { drawBillow, drawBroken, drawStones } from "./rock";
+import { COLD, drawBillow, drawBroken, drawStones } from "./rock";
 
 export const VOLLEY_LIFE = AFTERMATH;
 type Cone = Pick<
@@ -24,21 +24,28 @@ interface Boulder {
   flight: number;
   lob: number;
   scale: number;
+  /** A pillar stopped it. */
+  stopped: boolean;
   seed: number;
 }
 /** Rows down the cone: [share of its length, how many boulders]. */
 const ROWS: [number, number][] = [
-  [0.32, 2],
-  [0.6, 3],
-  [0.88, 4],
+  [0.34, 1],
+  [0.6, 2],
+  [0.85, 3],
 ];
 const FEW_ROWS: typeof ROWS = [
-  [0.4, 1],
-  [0.66, 2],
-  [0.9, 2],
+  [0.48, 1],
+  [0.82, 3],
 ];
 /** A boulder's break in the floor (px). */
-const CRATER = 64;
+const CRATER = 62;
+/** Its one bounce: how far on, how high (px), and how long (s). */
+const ON = 26,
+  HOP = 30,
+  BOUNCE = 0.2;
+/** How far its halves roll apart (px). */
+const APART = 27;
 const aimOf = (w: Cone) => Math.atan2(w.ty - w.y, w.tx - w.x);
 
 /** Where a boulder comes down: to one side of a pillar in its way, if it can. */
@@ -47,35 +54,38 @@ function landing(stage: Stage, w: Cone, across: number, far: number) {
   for (const aside of [0, 0.3, -0.3, 0.6, -0.6]) {
     const k = across + aside;
     if (Math.abs(k) > 0.95) continue;
-    const angle = aimOf(w) + k * (w.spread ?? 0.45) * 0.92,
+    const angle = aimOf(w) + k * (w.spread ?? 0.45) * 0.82,
       to = {
         x: clamp(w.x + Math.cos(angle) * w.radius * far, 90, 1510),
         y: clamp(w.y + Math.sin(angle) * w.radius * far, 90, 810),
       },
       stop = pillarStop(stage.state.raid!, w.x, w.y, to.x, to.y);
-    if (!stop) return to;
+    if (!stop) return { to, stopped: false };
     stopped ??= stop;
   }
   // Nothing gets past the pillar: that is where to hide.
-  return stopped!;
+  return { to: stopped!, stopped: true };
 }
 function bouldersOf(stage: Stage, w: Cone): Boulder[] {
   return (stage.low ? FEW_ROWS : ROWS).flatMap(([far, count], row) =>
     Array.from({ length: count }, (_, i) => {
       const seed = w.id * 13 + row * 7 + i,
-        across = ((i + 0.5) / count) * 2 - 1 + (hash(seed) - 0.5) * 0.25,
+        across = ((i + 0.5) / count) * 2 - 1 + (hash(seed) - 0.5) * 0.16,
         off = aimOf(w) + (hash(seed + 2) - 0.5) * 1.6;
       return {
         from: { x: w.x + Math.cos(off) * 40, y: w.y + Math.sin(off) * 24 },
-        to: landing(stage, w, across, far - 0.05 * hash(seed + 1)),
+        ...landing(stage, w, across, far - 0.05 * hash(seed + 1)),
         flight: 0.42 + 0.2 * far,
         lob: 90 + 70 * hash(seed + 3),
-        scale: 1.05 + 0.5 * hash(seed + 4),
+        scale: 0.86 + 0.24 * hash(seed + 4),
         seed,
       };
     }),
   );
 }
+/** Which of its six pictures it has rolled to. */
+const rolled = (turn: number) => Math.floor(turn) % 6;
+
 /** The boulders in the air, down on the beat it strikes. */
 export function volleyWarning(stage: Stage, w: RaidWarning) {
   if (stage.time < w.at - 0.7) return;
@@ -87,12 +97,52 @@ export function volleyWarning(stage: Stage, w: RaidWarning) {
       up = 110 * (1 - u) + Math.sin(u * Math.PI) * b.lob;
     stage.fx.floorSolid
       .fillStyle(0x1c0f08, 0.34 * u)
-      .fillEllipse(x + up * 0.2, y + 4, 44 * b.scale, 24 * b.scale);
-    stage.put(`chunk-${b.seed % 6}`, x, y, up, {
+      .fillEllipse(x + up * 0.2, y + 8, 84 * b.scale, 44 * b.scale);
+    stage.put(`boulder-${rolled(b.seed + stage.sway * 9)}`, x, y, up, {
       scale: b.scale,
-      turn: u * 6 * (hash(b.seed + 5) > 0.5 ? 1 : -1),
     });
   }
+}
+/** It bounces once down the cone, or back off a pillar, and breaks in two. */
+function drawBoulder(
+  stage: Stage,
+  b: Boulder,
+  aim: number,
+  age: number,
+  fade: number,
+) {
+  const u = clamp(age / BOUNCE),
+    x = b.to.x + Math.cos(aim) * ON * u,
+    y = b.to.y + Math.sin(aim) * ON * u;
+  stage.fx.floorSolid
+    .fillStyle(0x1c0f08, 0.34 * fade)
+    .fillEllipse(x + 6, y + 9, (84 + 30 * u) * b.scale, 46 * b.scale);
+  if (u < 1) {
+    stage.put(
+      `boulder-${rolled(b.seed + age * 12)}`,
+      x,
+      y,
+      Math.sin(u * Math.PI) * HOP,
+      { scale: b.scale },
+    );
+    return;
+  }
+  const open = easeOut((age - BOUNCE) / 0.22),
+    // They rock on their backs as they settle.
+    rocks = Math.sin(age * 19) * 0.13 * smooth((0.75 - age) / 0.45);
+  for (const side of [-1, 1])
+    stage.put(
+      `half-${side < 0 ? 0 : 1}`,
+      x + side * APART * open * b.scale,
+      y + side * 7 * open,
+      0,
+      {
+        scale: b.scale,
+        turn: side * (0.1 * open + rocks),
+        alpha: fade,
+        tint: blend(0xffffff, COLD, 0.6 * smooth((age - 0.4) / 0.4)),
+      },
+    );
 }
 interface Burst {
   boulders: Boulder[];
@@ -106,13 +156,13 @@ export function drawVolley(stage: Stage, hit: Landing<Burst>) {
   kept.craters ??= kept.boulders.map((b) =>
     fracture(b.to.x, b.to.y, CRATER * (0.8 + 0.3 * b.scale), 6, 8, b.seed),
   );
+  // Chips, as each one breaks.
   kept.stones ??= kept.boulders.flatMap((b) =>
     Array.from({ length: low ? 1 : 3 }, (_, i) => ({
       from: b.to,
-      // On down the cone, the way it was going.
       angle: aimOf(cast) + (hash(b.seed + i * 5) - 0.5) * 2.6,
-      speed: 40 + 90 * hash(b.seed + i * 3),
-      up: 170 + 200 * hash(b.seed + i * 7),
+      speed: 40 + 60 * hash(b.seed + i * 3),
+      up: 150 + 160 * hash(b.seed + i * 7),
       seed: b.seed + i * 19,
     })),
   );
@@ -121,19 +171,23 @@ export function drawVolley(stage: Stage, hit: Landing<Burst>) {
   scour(stage, cast, age);
   for (const floor of kept.craters)
     drawBroken(stage, floor, smooth(age / 0.07), fade, age);
-  drawStones(stage, kept.stones, age, clears + 0.35, 0.95);
   for (const b of kept.boulders)
-    for (let i = 0; i < (low ? 1 : 2); i++)
-      drawBillow(
-        stage,
-        b.to.x,
-        b.to.y,
-        aimOf(cast) + (i ? 1.4 : -1),
-        age - 0.02 * i,
-        0.8,
-        0.95 + 0.3 * hash(b.seed + i),
-        b.seed + i,
-      );
+    drawBoulder(stage, b, aimOf(cast) + (b.stopped ? Math.PI : 0), age, fade);
+  drawStones(stage, kept.stones, age - BOUNCE, clears + 0.35 - BOUNCE, 0.6);
+  // A little dust where each came down, behind it.
+  if (low) return;
+  for (const b of kept.boulders)
+    drawBillow(
+      stage,
+      b.to.x - Math.cos(aimOf(cast)) * 30,
+      b.to.y - Math.sin(aimOf(cast)) * 30,
+      aimOf(cast) + Math.PI,
+      age,
+      0.6,
+      0.62,
+      b.seed,
+      { under: true },
+    );
 }
 /** Grit driven down the cone to its very edge, and that edge chipped. */
 function scour(stage: Stage, w: Cone, age: number) {

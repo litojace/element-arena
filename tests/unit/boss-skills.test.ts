@@ -95,6 +95,11 @@ describe("the sheets", () => {
         meteor: 6,
         fire: 3,
         geode: 2,
+        boulder: 6,
+        half: 2,
+        basalt: 3,
+        plate: 6,
+        laid: 3,
       },
       tidewyrm: {
         column: 16,
@@ -206,7 +211,7 @@ describe("Rock Volley", () => {
         pictured(low, { pillars: OBSTACLES.map(() => ({})) }, (stage) =>
           drawVolley(stage, hit as never),
         );
-        expect(hit.kept.boulders!.length).toBeGreaterThan(4);
+        expect(hit.kept.boulders!.length).toBeGreaterThan(3);
         for (const { to } of hit.kept.boulders!) {
           const off = Math.atan2(to.y - 450, 800 - to.x);
           expect(Math.abs(off)).toBeLessThanOrEqual(0.45);

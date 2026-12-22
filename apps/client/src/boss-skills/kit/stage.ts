@@ -140,6 +140,10 @@ export class Stage {
         y < view.y + view.height + down)
     );
   }
+  /** The top of what is on screen (the court's px). */
+  get top() {
+    return this.fx.scene.cameras.main.worldView?.y ?? 0;
+  }
   /** How far along a warning is, from the moment it shows (0) to its hit (1). */
   progress(w: RaidWarning) {
     const start = w.startedAt ?? w.at - 1.2;

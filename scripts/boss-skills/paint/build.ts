@@ -34,6 +34,8 @@ import {
   shard,
   teeth,
 } from "./glass";
+import { laid, plate } from "./armor";
+import { basalt, boulder, half } from "./boulders";
 import { block, cluster, fire, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
@@ -55,6 +57,11 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [meteor, 1.5],
     [fire, 1],
     [geode, 1.5],
+    [boulder, 1.5],
+    [half, 1.5],
+    [basalt, 1.5],
+    [plate, 1.6],
+    [laid, 1.6],
   ],
   tidelotl: [
     [column, 1.2],

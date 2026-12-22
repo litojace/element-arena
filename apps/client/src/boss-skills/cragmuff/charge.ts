@@ -8,6 +8,7 @@ import type { Landing } from "../kit/landings";
 import { hash, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
+import { drawBreastplate } from "./armor";
 import {
   breakLight,
   drawBillow,
@@ -197,17 +198,27 @@ function crash(
     drawHeaved(stage, slabOf(rock), rock, since);
   }
   drawStones(stage, kept.stones, since, clears + 0.35, 0.85);
-  for (let i = 0; i < (low ? 4 : 8); i++) {
-    const a = cast.angle + ((i + 0.5) / (low ? 4 : 8)) * 6.28;
+  // Its dust rolls on past the pillar: none of it over the ram, whose broken
+  // armor is what there is to see now.
+  const rolls = low ? 2 : 4;
+  for (let i = 0; i < rolls; i++) {
+    const a = cast.angle + ((i + 0.5) / rolls - 0.5) * 2.2;
     drawBillow(
       stage,
-      x + Math.cos(a) * 70,
-      y + Math.sin(a) * 70,
+      x + Math.cos(a) * 84,
+      y + Math.sin(a) * 84,
       a,
       since,
-      0.95,
-      0.95 + 0.4 * hash(seed + i),
+      0.7,
+      0.85 + 0.25 * hash(seed + i),
       seed + i,
     );
   }
+  if (cast.kind === "avalanche")
+    drawBreastplate(
+      stage,
+      { x: stop.x, y: stop.y - CRAGMUFF_FEET * 0.6 },
+      since,
+      fade,
+    );
 }
