@@ -8,7 +8,7 @@ export const storyC7Why = {
   "story.why.c7-t2":
     "The surge woke every Echo in the street. Get through them.",
   "story.why.c7-t4":
-    "Two Echoes sit by the tram's pole. Clear the roof, get it running.",
+    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
   "story.why.c7-t5":
     "An Echo guards the way with the Twins' trick. Mind the marks.",
   "story.why.c7-s2":

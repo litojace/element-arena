@@ -278,6 +278,31 @@ function crownGrip(c: Ctx) {
       );
 }
 
+const REST = { w: 520, h: 64 };
+
+/**
+ * The dark under Old Ampere's upturned shell: closest where the shell meets
+ * the roof, off to one side of the figure's own middle, so the player's
+ * shadow (always under the middle) can't be it.
+ */
+function shellRest(c: Ctx) {
+  for (const [wide, dark] of [
+    [1, 0.5],
+    [0.62, 0.55],
+  ]) {
+    c.save();
+    c.translate(REST.w / 2, REST.h / 2);
+    c.scale((REST.w / 2) * wide, (REST.h / 2) * wide);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, `rgba(9,10,20,${dark})`);
+    g.addColorStop(0.55, `rgba(9,10,20,${dark * 0.7})`);
+    g.addColorStop(1, "rgba(9,10,20,0)");
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
+}
+
 export const COILWORKS_THINGS_SET = {
   id: "coilworks-things",
   pictures: {
@@ -286,5 +311,6 @@ export const COILWORKS_THINGS_SET = {
     "dawn-tea": piece(CUP.w, CUP.h, dawnTea),
     "sock-stuck": piece(230, 230, sockStuck),
     "crown-grip": piece(GRIP.w, GRIP.h, crownGrip),
+    "shell-rest": piece(REST.w, REST.h, shellRest),
   },
 } satisfies ScenerySet;

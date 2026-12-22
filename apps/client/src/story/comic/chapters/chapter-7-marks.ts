@@ -44,16 +44,16 @@ export const CHAPTER_7_MARKS: Comic = {
               spot: { x: 45, bottom: 14, height: 34 },
             },
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "left",
-              spot: { x: 59, bottom: 14, height: 30 },
-            },
-            {
               who: "coilemur",
               pose: "idle",
               facing: "right",
               spot: { x: 67, bottom: 14, height: 35 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 59, bottom: 14, height: 30 },
             },
           ],
           bubbles: [
@@ -111,17 +111,17 @@ export const CHAPTER_7_MARKS: Comic = {
               spot: { x: 25, bottom: 14, height: 34 },
             },
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 38, bottom: 14, height: 30 },
-            },
-            {
               who: "coilemur",
               pose: "idle",
               facing: "right",
               mood: "focus",
               spot: { x: 46.5, bottom: 14, height: 34 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 38, bottom: 14, height: 30 },
             },
             {
               who: "coilemur",
@@ -218,18 +218,18 @@ export const CHAPTER_7_MARKS: Comic = {
           ],
           actors: [
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "right",
-              mood: "hurt",
-              spot: { x: 26, bottom: 14, height: 30 },
-            },
-            {
               who: "coilemur",
               pose: "idle",
               facing: "right",
               mood: "focus",
               spot: { x: 34.5, bottom: 14, height: 34 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+              spot: { x: 26, bottom: 14, height: 30 },
             },
           ],
           bubbles: [

@@ -37,18 +37,18 @@ export const CHAPTER_7_BEAT: Comic = {
               spot: { x: 36, bottom: 14, height: 34 },
             },
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "left",
-              mood: "happy",
-              spot: { x: 61, bottom: 14, height: 30 },
-            },
-            {
               who: "coilemur",
               pose: "idle",
               facing: "left",
               mood: "focus",
               spot: { x: 53, bottom: 14, height: 34 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 61, bottom: 14, height: 30 },
             },
           ],
           bubbles: [
@@ -99,20 +99,20 @@ export const CHAPTER_7_BEAT: Comic = {
           },
           actors: [
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "right",
-              mood: "focus",
-              noShadow: true,
-              spot: { x: 36, bottom: -9, height: 53 },
-            },
-            {
               who: "coilemur",
               pose: "idle",
               facing: "right",
               moods: [{ at: 2900, mood: "happy" }],
               noShadow: true,
               spot: { x: 50, bottom: -9, height: 58 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 36, bottom: -9, height: 53 },
             },
             {
               who: "you",
@@ -181,7 +181,7 @@ export const CHAPTER_7_BEAT: Comic = {
               echo: true,
               noShadow: true,
               fall: { at: 2600, ms: 500 },
-              spot: { x: 55, bottom: 35, height: 19 },
+              spot: { x: 65, bottom: 35, height: 19 },
             },
             {
               who: "coilemur",

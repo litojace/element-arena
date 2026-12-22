@@ -30,6 +30,14 @@ export const CHAPTER_7_RING: Comic = {
           },
           actors: [
             {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 47, bottom: -9, height: 58 },
+            },
+            {
               who: "voltkit",
               pose: "idle",
               facing: "right",
@@ -37,14 +45,6 @@ export const CHAPTER_7_RING: Comic = {
               tilt: -24,
               noShadow: true,
               spot: { x: 31, bottom: -3, height: 46 },
-            },
-            {
-              who: "coilemur",
-              pose: "idle",
-              facing: "right",
-              mood: "focus",
-              noShadow: true,
-              spot: { x: 47, bottom: -9, height: 58 },
             },
             {
               who: "you",
@@ -331,12 +331,12 @@ export const CHAPTER_7_RING: Comic = {
       ],
     },
     {
-      // Who takes whom. And the two of them turn to look.
+      // Who takes whom.
       id: "tussle-first",
       panels: [
         {
           backdrop: "ring-storm-close",
-          width: 0.66,
+          width: 1,
           ms: 6600,
           cues: [{ at: 300, cue: "grumble", volume: 0.4 }],
           camera: {
@@ -350,7 +350,7 @@ export const CHAPTER_7_RING: Comic = {
               pose: "idle",
               facing: "right",
               noShadow: true,
-              spot: { x: 16, bottom: -9, height: 56 },
+              spot: { x: 20, bottom: -9, height: 56 },
             },
             {
               who: "coilemur",
@@ -367,7 +367,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               moods: [{ at: 5200, mood: "happy" }],
               noShadow: true,
-              spot: { x: 64, bottom: -9, height: 52 },
+              spot: { x: 62, bottom: -9, height: 52 },
             },
           ],
           bubbles: [
@@ -375,7 +375,7 @@ export const CHAPTER_7_RING: Comic = {
               who: "coilemur",
               line: "story.ch7.ring.weTussle",
               left: 3,
-              right: 36,
+              right: 47,
               top: 8,
               at: 500,
             },
@@ -383,23 +383,29 @@ export const CHAPTER_7_RING: Comic = {
               who: "coilemur",
               line: "story.ch7.ring.takeFizz",
               left: 3,
-              right: 36,
+              right: 47,
               top: 28,
               at: 3000,
             },
             {
               who: "voltkit",
               line: "story.ch7.ring.illCount",
-              left: 66,
-              right: 2,
+              left: 56,
+              right: 3,
               top: 8,
               at: 4900,
             },
           ],
         },
+      ],
+    },
+    {
+      // The two of them turn to look. No words.
+      id: "they-turn",
+      panels: [
         {
           backdrop: "ring-storm-close",
-          width: 0.34,
+          width: 1,
           ms: 2200,
           cues: [
             { at: 200, cue: "thunder", volume: 0.7 },
@@ -418,7 +424,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.6,
               noShadow: true,
-              spot: { x: 50, bottom: 38, height: 14, width: 44 },
+              spot: { x: 50, bottom: 33.6, height: 18, width: 36 },
             },
             {
               who: "fizz",
@@ -427,7 +433,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               noShadow: true,
               tilt: -8,
-              spot: { x: 25, bottom: 29, height: 42 },
+              spot: { x: 30, bottom: 22, height: 54 },
             },
             {
               who: "crackle",
@@ -436,7 +442,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               noShadow: true,
               tilt: 8,
-              spot: { x: 75, bottom: 29, height: 42 },
+              spot: { x: 70, bottom: 22, height: 54 },
             },
           ],
         },

@@ -187,14 +187,19 @@ export const CHAPTER_7_BAND: Comic = {
       ],
     },
     {
-      // Who came to listen, and who is on the big screen.
+      // Who came to listen.
       id: "front-row",
       panels: [
         {
           backdrop: "coilworks-floor",
-          width: 0.44,
+          width: 1,
           ms: 3000,
           cues: [{ at: 200, cue: "static", volume: 0.6 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.06 },
+            ms: 3000,
+          },
           actors: [
             {
               who: "coilemur",
@@ -202,7 +207,7 @@ export const CHAPTER_7_BAND: Comic = {
               facing: "up",
               echo: true,
               noShadow: true,
-              spot: { x: 22, bottom: 2, height: 38 },
+              spot: { x: 30, bottom: 2, height: 38 },
             },
             {
               who: "voltkit",
@@ -218,7 +223,7 @@ export const CHAPTER_7_BAND: Comic = {
               facing: "up",
               echo: true,
               noShadow: true,
-              spot: { x: 61, bottom: 2, height: 38 },
+              spot: { x: 54, bottom: 2, height: 38 },
             },
             {
               who: "amp",
@@ -226,24 +231,30 @@ export const CHAPTER_7_BAND: Comic = {
               facing: "left",
               mood: "hurt",
               noShadow: true,
-              spot: { x: 82, bottom: 8, height: 42 },
+              spot: { x: 74, bottom: 8, height: 42 },
             },
           ],
           bubbles: [
             {
               who: "amp",
               line: "story.ch7.band.allEchoes",
-              left: 8,
+              left: 30,
               right: 6,
               top: 8,
               at: 600,
             },
           ],
         },
+      ],
+    },
+    {
+      // And who is on the big screen.
+      id: "big-screen",
+      panels: [
         {
           backdrop: "coilworks-screen",
-          width: 0.56,
-          ms: 3000,
+          width: 1,
+          ms: 3400,
           cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
           actors: [
             {
@@ -251,7 +262,7 @@ export const CHAPTER_7_BAND: Comic = {
               pose: "idle",
               facing: "down",
               mood: "happy",
-              spot: { x: 64, bottom: 20, height: 52 },
+              spot: { x: 60, bottom: 20, height: 52 },
             },
             {
               who: "spike",
@@ -260,7 +271,7 @@ export const CHAPTER_7_BAND: Comic = {
               mood: "happy",
               layer: "near",
               noShadow: true,
-              spot: { x: 38.5, bottom: 1, height: 42 },
+              spot: { x: 27, bottom: 1, height: 42 },
             },
           ],
           bubbles: [

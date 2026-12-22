@@ -65,14 +65,6 @@ export const CHAPTER_7_ANSWER: Comic = {
               spot: { x: 58, bottom: 42, height: 44 },
             },
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "right",
-              mood: "happy",
-              noShadow: true,
-              spot: { x: 40.5, bottom: -6, height: 46 },
-            },
-            {
               who: "coilemur",
               pose: "basic",
               facing: "right",
@@ -81,6 +73,14 @@ export const CHAPTER_7_ANSWER: Comic = {
               noShadow: true,
               beats: [{ at: 60, pose: "basic" }],
               spot: { x: 50, bottom: -6, height: 54 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 40.5, bottom: -6, height: 46 },
             },
             {
               who: "ribbon",
@@ -323,19 +323,19 @@ export const CHAPTER_7_ANSWER: Comic = {
           cues: [{ at: 300, cue: "powerDown", volume: 0.4 }],
           actors: [
             {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 36, bottom: -9, height: 58 },
+            },
+            {
               who: "voltkit",
               pose: "idle",
               facing: "left",
               noShadow: true,
               moods: [{ at: 4200, mood: "happy" }],
               spot: { x: 64, bottom: -9, height: 52 },
-            },
-            {
-              who: "coilemur",
-              pose: "idle",
-              facing: "left",
-              noShadow: true,
-              spot: { x: 36, bottom: -9, height: 58 },
             },
           ],
           bubbles: [

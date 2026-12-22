@@ -123,19 +123,19 @@ export const CHAPTER_7_LISTEN: Comic = {
           },
           actors: [
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "left",
-              noShadow: true,
-              spot: { x: 55, bottom: -9, height: 52 },
-            },
-            {
               who: "coilemur",
               pose: "idle",
               facing: "left",
               mood: "focus",
               noShadow: true,
               spot: { x: 41, bottom: -9, height: 58 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 55, bottom: -9, height: 52 },
             },
           ],
           bubbles: [
@@ -174,19 +174,19 @@ export const CHAPTER_7_LISTEN: Comic = {
           },
           actors: [
             {
-              who: "voltkit",
-              pose: "idle",
-              facing: "left",
-              noShadow: true,
-              spot: { x: 55, bottom: -9, height: 52 },
-            },
-            {
               who: "coilemur",
               pose: "idle",
               facing: "left",
               mood: "normal",
               noShadow: true,
               spot: { x: 41, bottom: -9, height: 58 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 55, bottom: -9, height: 52 },
             },
           ],
           bubbles: [

@@ -30,8 +30,12 @@ export const CHAPTER_7_TRAM: Comic = {
           shake: { at: 1200, strength: "light" },
           props: [
             {
+              picture: "shell-rest",
+              spot: { x: 59.2, bottom: 13, height: 5.6 },
+            },
+            {
               picture: "crown-grip",
-              spot: { x: 64.6, bottom: 19.2, height: 12 },
+              spot: { x: 67.4, bottom: 16.6, height: 12 },
               front: true,
             },
           ],
@@ -44,6 +48,12 @@ export const CHAPTER_7_TRAM: Comic = {
               spot: { x: 9, bottom: 14, height: 34 },
             },
             {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 28.5, bottom: 14, height: 34 },
+            },
+            {
               who: "voltkit",
               pose: "idle",
               facing: "right",
@@ -52,17 +62,12 @@ export const CHAPTER_7_TRAM: Comic = {
               spot: { x: 20, bottom: 14, height: 30 },
             },
             {
-              who: "coilemur",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 28.5, bottom: 14, height: 34 },
-            },
-            {
               who: "ampere",
               pose: "idle",
               facing: "left",
-              tilt: 180,
-              spot: { x: 60, bottom: 22, height: 26 },
+              tilt: 160,
+              noShadow: true,
+              spot: { x: 61.2, bottom: 16, height: 26 },
             },
           ],
           bubbles: [
@@ -97,8 +102,12 @@ export const CHAPTER_7_TRAM: Comic = {
           },
           props: [
             {
+              picture: "shell-rest",
+              spot: { x: 59.2, bottom: 13, height: 5.6 },
+            },
+            {
               picture: "crown-grip",
-              spot: { x: 64.6, bottom: 19.2, height: 12 },
+              spot: { x: 67.4, bottom: 16.6, height: 12 },
               front: true,
             },
           ],
@@ -110,6 +119,12 @@ export const CHAPTER_7_TRAM: Comic = {
               spot: { x: 9, bottom: 14, height: 34 },
             },
             {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 28.5, bottom: 14, height: 34 },
+            },
+            {
               who: "voltkit",
               pose: "idle",
               facing: "right",
@@ -117,17 +132,12 @@ export const CHAPTER_7_TRAM: Comic = {
               spot: { x: 20, bottom: 14, height: 30 },
             },
             {
-              who: "coilemur",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 28.5, bottom: 14, height: 34 },
-            },
-            {
               who: "ampere",
               pose: "idle",
               facing: "left",
-              tilt: 180,
-              spot: { x: 60, bottom: 22, height: 26 },
+              tilt: 160,
+              noShadow: true,
+              spot: { x: 61.2, bottom: 16, height: 26 },
             },
           ],
           bubbles: [
