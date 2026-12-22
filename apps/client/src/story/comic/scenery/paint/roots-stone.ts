@@ -37,7 +37,7 @@ const solid = (col: RGB): [number, number, number, number] => [...col, 255];
 const near1 = (k: number) => Math.max(-1, Math.min(1, k));
 
 /** One dressed block: sand stone, its face `k` to the light. */
-function block(
+export function block(
   c: Ctx,
   pts: readonly Point[],
   seed: number,
@@ -216,7 +216,6 @@ export function fallenBlock(
   s: number,
   seed: number,
 ) {
-  bloom(c, x + s * 0.12, y + 3, s * 0.95, s * 0.22, ROOTS.earthDeep, 0.65);
   const high = s * 0.42;
   // Its near corner stands towards us, its four top corners over the foot.
   const near: Point = [x - s * 0.1, y + s * 0.1],

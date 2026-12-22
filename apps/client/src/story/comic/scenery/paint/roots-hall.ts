@@ -6,9 +6,8 @@
 import { FRAME } from "../vale-frame";
 import { HALL, wallFoot, wallTop } from "../roots-frame";
 import { ROOTS } from "./roots-palette";
-import { lit, reaches } from "./roots-light";
+import { lit } from "./roots-light";
 import {
-  bloom,
   clamp01,
   css,
   fbm,
@@ -288,15 +287,3 @@ function crumb(c: Ctx, x: number, y: number, s: number, seed: number) {
   );
   c.fill();
 }
-
-/** The light's own floor stays clear; what stands takes a shade at its foot. */
-export const footShade = (c: Ctx, x: number, y: number, rx: number, a = 0.5) =>
-  bloom(
-    c,
-    x,
-    y,
-    rx,
-    rx * 0.16,
-    ROOTS.earthDeep,
-    a * (0.6 + reaches(x, y) * 0.4),
-  );

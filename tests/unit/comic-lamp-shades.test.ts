@@ -1,0 +1,50 @@
+/** A dark place's one light in a comic: where it stands, and which way shadows fall from it. */
+import { describe, expect, it } from "vitest";
+import { ROOTS_BACKDROPS } from "../../apps/client/src/story/comic/backdrops/roots";
+import { lampAt, thrown } from "../../apps/client/src/story/comic/panel-shades";
+import { HALL } from "../../apps/client/src/story/comic/scenery/roots-frame";
+import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
+
+const hall = ROOTS_BACKDROPS["root-cavern"];
+
+describe("the hall's light", () => {
+  it("is drawn where the hall is painted lit from", () => {
+    expect(hall.lamp!.x / 100).toBeCloseTo(HALL.light.x / FRAME.w);
+    // (Drawn a little off the floor, painted on it.)
+    expect(1 - hall.lamp!.bottom / 100).toBeCloseTo(HALL.light.y / FRAME.h, 1);
+  });
+
+  it("stands on its place in the picture whatever part of it a shot shows", () => {
+    const panel = { width: 800, height: 260 };
+    expect(lampAt(hall, panel).x).toBe(400);
+    // The east shot shows the picture 78% along: the light is left of its middle.
+    const east = lampAt(ROOTS_BACKDROPS["root-east"], panel);
+    const left = 0.78 * 800 - 0.78 * 260 * 4;
+    expect(east.x).toBeCloseTo(left + 0.5 * 260 * 4);
+    expect(east.x).toBeLessThan(400);
+  });
+});
+
+describe("a shadow", () => {
+  const light = { x: 400, y: 184 };
+  const from = (x: number, y = 220) => thrown(light, { x, y }, 100, 40);
+  it("falls away from the light, on either side of it", () => {
+    const right = from(560),
+      left = from(240);
+    expect(Math.cos(right.turn)).toBeGreaterThan(0.8);
+    expect(Math.cos(left.turn)).toBeLessThan(-0.8);
+    // Nearer to us than the light: towards us, a little.
+    expect(Math.sin(right.turn)).toBeGreaterThan(0);
+    expect(left.long).toBeCloseTo(right.long);
+  });
+  it("is longer the further they stand, and never without end", () => {
+    expect(from(460).long).toBeLessThan(from(620).long);
+    expect(from(5000).long).toBeLessThanOrEqual(120);
+  });
+  it("comes straight at us, short and as wide as they are, in front of it", () => {
+    const { turn, thick, long } = from(400);
+    expect(turn).toBeCloseTo(Math.PI / 2);
+    expect(thick).toBeCloseTo(40);
+    expect(long).toBeLessThan(from(620).long);
+  });
+});

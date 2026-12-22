@@ -41,6 +41,7 @@ import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
+import { aimShade } from "./panel-shades";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
@@ -52,6 +53,8 @@ export interface LiveActor {
   painted: PaintedPose;
   /** Its shadow on the ground, which goes where it goes. */
   shade?: HTMLElement;
+  /** The one a dark place's light throws, in it. */
+  thrown?: HTMLElement;
 }
 
 /** A figure being played. */
@@ -60,6 +63,8 @@ interface Performer extends LiveActor {
   /** What makes it fade as one, if it ever isn't whole. */
   whole?: WholeFigure;
   last: number;
+  /** How far from its spot its shadow was last aimed for (px). */
+  moved: number;
 }
 
 interface Playing {
@@ -251,6 +256,7 @@ export class ComicRigGame {
         rig: this.rig(c.order, i),
         whole: this.whole(c.actor, i),
         last: from - 1,
+        moved: 0,
       })),
       start: performance.now() - from,
       width: rect.width,
@@ -369,6 +375,8 @@ export class ComicRigGame {
       );
       if (c.whole) c.whole.alpha = f.alpha;
       if (c.shade) followShade(c.shade, f, moved);
+      if (c.thrown && moved !== c.moved) aimShade(c.thrown, p, moved);
+      c.moved = moved;
     }
   }
 

@@ -106,6 +106,7 @@ export function layerPieces(
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
       piece.box ? "is-boxed" : "",
+      piece.lamplit ? "is-lamplit" : "",
       piece.rung ? "is-ringing" : "",
     ]
       .filter(Boolean)

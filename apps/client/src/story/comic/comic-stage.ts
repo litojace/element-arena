@@ -197,9 +197,11 @@ export class ComicStage {
       if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
-      return painted
-        ? [{ actor, order, painted, shade: shades[i] ?? undefined }]
-        : [];
+      if (!painted) return [];
+      const shade = shades[i] ?? undefined;
+      const thrown =
+        shade?.querySelector<HTMLElement>(".sc-thrown") ?? undefined;
+      return [{ actor, order, painted, shade, thrown }];
     });
     node.classList.remove("is-live");
     const { from, to } = cameraOf(panel);

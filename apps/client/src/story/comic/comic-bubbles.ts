@@ -22,6 +22,7 @@
  */
 
 import { fitLettering } from "./comic-lettering";
+import { aimShades } from "./panel-shades";
 import { SOLID_ALPHA } from "./figure-box";
 
 /** A bubble never grows past this share of its panel's width. */
@@ -406,13 +407,14 @@ export function fitBubbles(root: ParentNode) {
 }
 
 /**
- * Keep the comic's bubbles (and words lettered on things) fitted while it
- * is open: now, once the fonts are in, and on every resize. Returns the stop.
+ * Keep the comic's bubbles, the words lettered on things and the shadows a
+ * dark place's light throws fitted to the panels' size while it is open: now, once the fonts are in, and on every resize. Returns the stop.
  */
-export function keepBubblesFitted(layer: HTMLElement): () => void {
+export function keepFitted(layer: HTMLElement): () => void {
   const fit = () => {
     fitBubbles(layer);
     fitLettering(layer);
+    aimShades(layer);
   };
   fit();
   let open = true;

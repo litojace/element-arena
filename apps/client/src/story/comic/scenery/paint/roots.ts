@@ -5,7 +5,9 @@
  * - `roots-hall`: the cavern under the Raid Coliseum, opaque: the Spire's
  *   foot in the roots' grip, the Long Root winding down to the floor in the
  *   west, the Nest and the Old Garden in the east, the middle left clear
- *   for the cast (vale-frame.ts CAST).
+ *   for the cast (vale-frame.ts CAST);
+ * - `roots-shade`: the shadows its light throws, laid over it, as strong as
+ *   the light burns.
  *
  * Its one light is never painted in: the comic draws it, and turns it down
  * and up (docs/story/finale.md, panels 4 to 18).
@@ -14,14 +16,10 @@ import { FRAME } from "../vale-frame";
 import { wallFoot, wallTop } from "../roots-frame";
 import { bloom, type Ctx } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { ceiling, floor, footShade, wall } from "./roots-hall";
-import {
-  fern,
-  hoofprints,
-  nest,
-  sittingStone,
-  wateringCan,
-} from "./roots-props";
+import { ceiling, floor, wall } from "./roots-hall";
+import { hoofprints, nest } from "./roots-nest";
+import { fern, sittingStone, wateringCan } from "./roots-props";
+import { footShade, thrownShades, type Caster } from "./roots-shadows";
 import {
   beside,
   buriedArch,
@@ -133,7 +131,6 @@ const LONG_LIMBS: readonly [readonly Point[], number, number, number?][] = [
   ],
 ];
 function longRoot(c: Ctx) {
-  footShade(c, W * 0.24, 782, 430, 0.7);
   // Two thinner ones hold it up where it leaves the wall.
   for (const [at, from, foot, seed] of [
     [0.174, 400, 676, 541],
@@ -178,33 +175,24 @@ function longRoot(c: Ctx) {
   bloom(c, W * 0.1, 300, 76, 58, [22, 16, 20], 0.95);
 }
 
-/** The pillars at either side, thick as doors, nearest of all. */
-function pillars(c: Ctx) {
-  for (const [at, lean, seed] of [
-    [0.018, 34, 601],
-    [0.915, -30, 602],
-    [0.985, 26, 603],
-  ] as const) {
-    const x = at * W,
-      foot = 806 + (seed % 3) * 22;
-    footShade(c, x, foot + 8, 260, 0.8);
-    const points: Point[] = [
-      [x - lean * 2, -30],
-      [x + lean * 0.8, 180],
-      [x - lean * 0.6, 420],
-      [x + lean * 0.4, 640],
-      [x, foot],
-    ];
-    const look: RootLook = {
-      from: 150,
-      to: 158,
-      flare: [0.5, 0.35],
-      seed,
-      moss: 0.45,
-    };
-    rootlets(c, spineOf(points, look), 6, 110, seed);
-    plantedRoot(c, points, look, { floor: true });
-  }
+/** A pillar of root, thick as a door, from past the roof down to `foot`. */
+function pillar(c: Ctx, x: number, foot: number, lean: number, seed: number) {
+  const points: Point[] = [
+    [x - lean * 2, -30],
+    [x + lean * 0.8, 180],
+    [x - lean * 0.6, 420],
+    [x + lean * 0.4, 640],
+    [x, foot],
+  ];
+  const look: RootLook = {
+    from: 150,
+    to: 158,
+    flare: [0.5, 0.35],
+    seed,
+    moss: 0.45,
+  };
+  rootlets(c, spineOf(points, look), 6, 110, seed);
+  plantedRoot(c, points, look, { floor: true });
 }
 
 /** Rootlets out of the roof, over everybody, in twos and threes. */
@@ -239,6 +227,84 @@ const ARCHES: readonly OldArch[] = [
   { x: W * 0.812, w: 380, sunk: 150, filled: 0.3, slope: 0.5, seed: 3 },
 ];
 
+/** Something on the floor: the dark at its foot, itself, the shadow it throws. */
+interface Standing {
+  /** footShade's: where, how wide, how strong. */
+  shade: readonly [x: number, y: number, rx: number, a?: number];
+  paint(c: Ctx): void;
+  throws: readonly Caster[];
+}
+const at = (x: number, y: number, wide: number, tall: number): Caster => ({
+  foot: [[x, y]],
+  wide,
+  tall,
+});
+const lying = (foot: readonly Point[], tall: number): Caster => ({
+  foot,
+  wide: 0,
+  tall,
+});
+
+/** All that stands in the hall, back to front. */
+const STANDING: readonly Standing[] = [
+  ...(
+    [
+      [0.668, 650, 66, 11],
+      [0.695, 668, 44, 15],
+    ] as const
+  ).map(([along, y, s, seed]): Standing => ({
+    shade: [along * W + s * 0.12, y + 3, s * 0.95, 0.65],
+    paint: (c) => fallenBlock(c, along * W, y, s, seed),
+    throws: [at(along * W, y, s, s * 0.6)],
+  })),
+  {
+    shade: [W * 0.24, 782, 430, 0.7],
+    paint: longRoot,
+    // Its part along the floor, and what leaves it.
+    throws: [
+      lying(LONG_ROOT.slice(7), 62),
+      lying(LONG_LIMBS[1][0], 40),
+      lying(LONG_LIMBS[2][0], 30),
+    ],
+  },
+  {
+    shade: [W * 0.717, 792, 215, 0.75],
+    paint: (c) => nest(c, W * 0.717, 776, 340),
+    throws: [at(W * 0.717, 782, 316, 40)],
+  },
+  {
+    shade: [W * 0.838, 748, 165, 0.75],
+    paint: (c) => sittingStone(c, W * 0.838, 750, 260),
+    throws: [at(W * 0.838, 742, 250, 84)],
+  },
+  {
+    shade: [W * 0.793, 762, 95, 0.65],
+    paint: (c) => wateringCan(c, W * 0.793, 760, 112),
+    throws: [at(W * 0.793, 760, 84, 112)],
+  },
+  {
+    shade: [W * 0.884, 748, 50],
+    paint: (c) => fern(c, W * 0.884, 748, 100, 21),
+    throws: [at(W * 0.884, 748, 56, 80)],
+  },
+  {
+    shade: [W * 0.405, 636, 23],
+    paint: (c) => fern(c, W * 0.405, 636, 46, 22),
+    throws: [at(W * 0.405, 636, 26, 36)],
+  },
+  ...(
+    [
+      [0.018, 828, 34, 601],
+      [0.915, 850, -30, 602],
+      [0.985, 806, 26, 603],
+    ] as const
+  ).map(([along, foot, lean, seed]): Standing => ({
+    shade: [along * W, foot + 8, 260, 0.8],
+    paint: (c) => pillar(c, along * W, foot, lean, seed),
+    throws: [at(along * W, foot, 200, 800)],
+  })),
+];
+
 function hall(c: Ctx) {
   ceiling(c);
   wall(c);
@@ -247,23 +313,31 @@ function hall(c: Ctx) {
   farRoots(c);
   beside(c);
   held(c, () => spireFoot(c));
-  fallenBlock(c, W * 0.668, 650, 66, 11);
-  fallenBlock(c, W * 0.695, 668, 44, 15);
   tunnelMouth(c, W * 0.11, 292);
-  longRoot(c);
   hoofprints(c, W * 0.717, 782, 312);
-  nest(c, W * 0.717, 776, 340);
-  sittingStone(c, W * 0.838, 744, 260);
-  wateringCan(c, W * 0.793, 760, 112);
-  fern(c, W * 0.884, 748, 100, 21);
-  fern(c, W * 0.405, 636, 46, 22);
-  pillars(c);
+  for (const { shade, paint } of STANDING) {
+    footShade(c, ...shade);
+    paint(c);
+  }
   roofRootlets(c);
+}
+
+/** The shadows on the floor, and nowhere on what throws them. */
+function shade(c: Ctx) {
+  thrownShades(
+    c,
+    STANDING.flatMap((s) => s.throws),
+  );
+  c.globalCompositeOperation = "destination-out";
+  for (const { paint } of STANDING) paint(c);
+  c.globalCompositeOperation = "source-over";
 }
 
 export const ROOTS_SET = {
   id: "roots",
   pictures: {
     "roots-hall": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: hall },
+    // Soft: half the hall's pixels a unit look the same.
+    "roots-shade": { w: W, h: H, scale: DEN_SCALE / 2, paint: shade },
   },
 } satisfies ScenerySet;

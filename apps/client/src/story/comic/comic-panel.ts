@@ -25,7 +25,8 @@ import { layersOf } from "./comic-backdrops";
 import type { PaintedPose } from "./comic-actors";
 import { el, placedFigure } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
-import { lampNode } from "./panel-lamp";
+import { lampNode, lampVars } from "./panel-lamp";
+import { thrownNode } from "./panel-shades";
 import { ringsNode } from "./panel-rings";
 import type {
   ComicActor,
@@ -48,13 +49,15 @@ export interface PanelCast {
 /** The shadow under a figure, in shares of its height (story.css .sc-shade). */
 const SHADE_WIDTH = 0.45,
   SHADE_HEIGHT = 0.09;
+/** How wide the body is that throws one. */
+const THROWN_WIDTH = 0.4;
 
-function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
+function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
   // foot is at spot.bottom), on every panel that shows the ground.
-  if (ground && !a.noShadow) {
+  if (place.ground !== "none" && !a.noShadow) {
     const { aside, width } = a.shade ?? { aside: 0, width: SHADE_WIDTH };
     const { x, bottom, height, aside: under = 0 } = a.spot;
     const wide = width * girthOf(a.who);
@@ -67,6 +70,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
         "--aside": `${(100 * (under + aside)) / wide}%`,
       }),
     );
+    // A dark place's one light throws a longer one too.
+    if (place.lamp)
+      out[0].append(thrownNode(a.spot, girthOf(a.who) * THROWN_WIDTH, place));
   }
   for (const shade of out) {
     shade.dataset.who = a.who;
@@ -173,12 +179,17 @@ function speakerX(panel: ComicPanel, b: ComicBubble) {
  * A backdrop layer's slot, filled once the panel has its size
  * (comic-stage.ts), with whoever stands in its picture over it.
  */
-function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
+function layer(
+  name: LayerName,
+  panel: ComicPanel,
+  cast: PanelCast,
+  place: Backdrop,
+) {
   const slot = el("div", `sc-layer is-${name}`, {
     "--depth": String(LAYER_DEPTH[name]),
   });
   const people = panel.actors.flatMap((a, i) =>
-    a.layer === name ? actor(a, i, cast, true) : [],
+    a.layer === name ? actor(a, i, cast, place) : [],
   );
   if (people.length) {
     // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
@@ -205,6 +216,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     "--cam-x1": `${camera.to.x}%`,
     "--cam-y1": `${camera.to.y}%`,
     "--cam-z1": String(camera.to.zoom),
+    ...(place.lamp && lampVars(panel.lamp)),
   });
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
@@ -221,7 +233,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const shot = el("div", "sc-shot");
   const layers = layersOf(panel.backdrop);
   for (const name of layers)
-    if (name !== "near") shot.append(layer(name, panel, cast));
+    if (name !== "near") shot.append(layer(name, panel, cast, place));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
   const props = panel.props ?? [];
   for (const p of props)
@@ -232,16 +244,16 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     shot.append(ringsNode(panel.rings));
   }
   panel.actors.forEach((a, i) => {
-    if (!a.layer) shot.append(...actor(a, i, cast, ground !== "none"));
+    if (!a.layer) shot.append(...actor(a, i, cast, place));
   });
-  if (layers.includes("near")) shot.append(layer("near", panel, cast));
+  if (layers.includes("near")) shot.append(layer("near", panel, cast, place));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
   if (light && light !== "moon") shot.append(el("div", "sc-light"));
   if (place.lamp) {
     figure.classList.add("is-dark");
-    shot.append(lampNode(place, place.lamp, panel.lamp ?? { from: 1 }));
+    shot.append(lampNode(place, place.lamp));
   }
   shake.append(shot);
   figure.append(shake);

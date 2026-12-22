@@ -31,6 +31,8 @@ export interface ScenePiece extends PictureTiming {
    * rises and falls (story-scenery.css).
    */
   motion?: "drift" | "glide" | "sway" | "breathe";
+  /** What a dark place's light throws: as strong as it burns (story-lamp.css). */
+  lamplit?: true;
   /**
    * It is a bell, rung at `at` ms: it swings from its hook, `hook` in
    * percent of the picture.

@@ -1,14 +1,15 @@
 /**
- * What stands in the Roots' hall: the Nest, a hollow of leaves the size of
- * a champion; the Old Garden, a rusted watering can by a flat stone; ferns
- * and mushrooms where it is damp.
+ * What stands in the Roots' hall: the Old Garden, a rusted watering can by
+ * a stone someone sat on; ferns where it is damp. (The Nest: roots-nest.ts;
+ * the shade each lies in: roots-shadows.ts.)
  */
 import { HALL } from "../roots-frame";
 import { ROOTS } from "./roots-palette";
 import { lit } from "./roots-light";
-import { band } from "./roots-wood";
-import { footShade } from "./roots-hall";
+import { block } from "./roots-stone";
+import { band, type Point } from "./roots-wood";
 import {
+  bloom,
   clamp01,
   css,
   fbm,
@@ -25,160 +26,89 @@ const solid = (col: RGB): [number, number, number, number] => [...col, 255];
 /** Which side the light is on: 1 to the right of `x`, -1 to the left. */
 const side = (x: number) => Math.sign(HALL.light.x - x) || 1;
 
-/** One dry leaf, `s` long, turned `a`: two halves off a rib. */
-function leaf(c: Ctx, x: number, y: number, s: number, a: number, k: number) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(a);
-  const half = (way: number, light: number) => {
+/**
+ * A dressed stone fallen flat, `w` wide, its foot at y: worn a little on
+ * top where someone sat, a corner knocked off, a crack with moss in it.
+ */
+export function sittingStone(c: Ctx, x: number, y: number, w: number) {
+  const h = w * 0.34;
+  const at = (u: number, v: number): Point => [x + u * w, y - v * h];
+  const top = 0.68;
+  // Its near face, one corner knocked off, and its top going back.
+  const chip: Point[] = [at(0.38, top), at(0.42, 0.5), at(0.495, 0.43)];
+  const crack: Point[] = [
+    at(-0.2, 1.02),
+    at(-0.165, 0.86),
+    at(-0.19, top),
+    at(-0.15, 0.46),
+    at(-0.175, 0.24),
+  ];
+  block(
+    c,
+    [
+      at(-0.5, top - 0.015),
+      at(-0.32, top + 0.005),
+      ...chip,
+      at(0.5, 0.05),
+      at(0.44, 0),
+      at(0.1, -0.02),
+      at(-0.45, 0.01),
+      at(-0.49, 0.06),
+    ],
+    189,
+    -0.3,
+    0,
+  );
+  block(
+    c,
+    [
+      at(-0.42, 1.03),
+      at(-0.02, 1),
+      at(0.37, 1.04),
+      at(0.485, 0.76),
+      at(0.38, top),
+      at(-0.32, top + 0.005),
+      at(-0.5, top - 0.015),
+    ],
+    191,
+    0.5,
+    0,
+  );
+  // Where the corner broke off, the stone is paler inside.
+  block(
+    c,
+    [at(0.38, top), at(0.485, 0.76), at(0.495, 0.43), at(0.42, 0.5)],
+    193,
+    0.15,
+    0,
+  );
+  bloom(c, ...at(0.1, 0.86), w * 0.2, h * 0.1, ROOTS.sandDeep, 0.4);
+  // The crack: a dark cut, moss grown out of it.
+  band(c, crack, w * 0.012);
+  c.fillStyle = css(ROOTS.earthDeep);
+  c.fill();
+  ink(c, 1.4, 0.8);
+  const r = rng(197);
+  for (let i = 0; i < 46; i++) {
+    const t = r() * (crack.length - 1.001),
+      n = Math.floor(t);
+    const [ax, ay] = crack[n],
+      [bx, by] = crack[n + 1];
+    const s = w * (0.006 + r() * 0.012);
+    const mx = ax + (bx - ax) * (t - n) + (r() - 0.5) * w * 0.035,
+      my = ay + (by - ay) * (t - n) + (r() - 0.4) * h * 0.05;
     c.beginPath();
-    c.moveTo(-s / 2, 0);
-    c.quadraticCurveTo(0, way * s * 0.42, s / 2, 0);
-    c.closePath();
+    c.ellipse(mx, my, s, s * 0.75, 0, 0, Math.PI * 2);
     c.fillStyle = css(
-      lit(ROOTS.leaf, ROOTS.leafLit, ROOTS.leafDeep, light, x, y),
+      lit(ROOTS.moss, ROOTS.mossLit, ROOTS.leafDeep, r() * 1.2 - 0.4, mx, my),
     );
     c.fill();
-  };
-  half(-1, k + 0.25);
-  half(1, k - 0.2);
-  c.beginPath();
-  c.moveTo(-s / 2, 0);
-  c.quadraticCurveTo(0, -s * 0.42, s / 2, 0);
-  c.quadraticCurveTo(0, s * 0.42, -s / 2, 0);
-  ink(c, 1.3, 0.6);
-  c.beginPath();
-  c.moveTo(-s / 2, 0);
-  c.lineTo(s * 0.42, 0);
-  ink(c, 0.9, 0.4);
-  c.restore();
-}
-
-/** The Nest: `w` across, its middle hollow and worn, its rim of leaves. */
-export function nest(c: Ctx, x: number, y: number, w: number) {
-  footShade(c, x, y + w * 0.05, w * 0.72, 0.6);
-  const r = rng(909);
-  const ring = (a: number, out: number) =>
-    [
-      x + Math.cos(a) * w * 0.5 * out,
-      y + Math.sin(a) * w * 0.15 * out,
-    ] as const;
-  const layer = (from: number, to: number, many: number, back: boolean) => {
-    for (let i = 0; i < many; i++) {
-      const a = (back ? Math.PI : 0) + ((i + r()) / many) * Math.PI;
-      const out = from + r() * (to - from);
-      const [lx, ly] = ring(a, out);
-      const rise = Math.sin(clamp01((out - 0.6) / 0.4) * Math.PI) * w * 0.07;
-      leaf(
-        c,
-        lx,
-        ly - rise,
-        w * (0.1 + r() * 0.06),
-        a + Math.PI / 2 + (r() - 0.5) * 1.3,
-        (r() - 0.5) * 0.9 + (back ? 0.25 : -0.05),
-      );
-    }
-  };
-  // The far rim, the hollow, then the near rim over it.
-  layer(0.7, 1.05, 46, true);
-  c.beginPath();
-  c.ellipse(x, y + w * 0.005, w * 0.36, w * 0.09, 0, 0, Math.PI * 2);
-  c.fillStyle = css(
-    lit(ROOTS.leafDeep, ROOTS.leaf, ROOTS.earthDeep, -0.5, x, y),
-  );
-  c.fill();
-  layer(0.15, 0.7, 26, true);
-  layer(0.15, 0.7, 26, false);
-  layer(0.72, 1.08, 56, false);
-}
-
-/** Small hoofprints going round it, one after another. */
-export function hoofprints(c: Ctx, x: number, y: number, w: number) {
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2;
-    const out = 0.82 + (i % 2) * 0.09;
-    const px = x + Math.cos(a) * w * out,
-      py = y + Math.sin(a) * w * 0.27 * out;
-    const s = 5.2 * (1 + Math.sin(a) * 0.22);
-    c.save();
-    c.translate(px, py);
-    c.rotate(Math.atan2(Math.cos(a) * 0.27, -Math.sin(a)));
-    // Two toes, side by side.
-    for (const toe of [-1, 1]) {
-      c.beginPath();
-      c.ellipse(0, toe * s * 0.42, s, s * 0.32, toe * 0.12, 0, Math.PI * 2);
-      c.fillStyle = css(ROOTS.earthDeep, 0.62);
-      c.fill();
-    }
-    c.restore();
+    ink(c, 0.7, 0.3);
   }
-}
-
-/** A flat stone, worn hollow where someone sat, `w` wide, its foot at y. */
-export function sittingStone(c: Ctx, x: number, y: number, w: number) {
-  const h = w * 0.24;
-  footShade(c, x, y, w * 0.62, 0.7);
-  const way = side(x);
-  // Its back edge, its near edge and its foot, a point every step across:
-  // both edges dip where the seat is worn, and nothing about it is straight.
-  const steps = 26;
-  const edge = (high: number, dips: number, wide: number, seed: number) =>
-    Array.from({ length: steps + 1 }, (_, i) => {
-      const u = (i / steps) * 2 - 1;
-      const seat = Math.exp(-((u / 0.42) ** 2)) * dips;
-      const rough = (fbm(i / 3.1, seed, seed, 3) - 0.5) * h * 0.13;
-      const ends = Math.max(0, Math.abs(u) - 0.8) * 5;
-      return [
-        x + u * w * wide,
-        y - h * (high - seat - ends ** 2 * 0.1) + rough,
-      ] as const;
-    });
-  const back = edge(1.12, 0.1, 0.45, 173),
-    front = edge(0.74, 0.17, 0.5, 179),
-    foot = edge(0.02, 0, 0.48, 181);
-  const face = (
-    from: readonly (readonly [number, number])[],
-    to: readonly (readonly [number, number])[],
-    k: number,
-  ) => {
-    const shape = [...from, ...[...to].reverse()];
-    trace(c, shape);
-    grain(
-      c,
-      { x: x - w * 0.55, y: y - h * 1.4, w: w * 1.1, h: h * 1.6 },
-      1.6,
-      (px, py) => {
-        const pits = fbm(px / 11, py / 8, 71, 4) - 0.5;
-        const stain = fbm(px / 46, py / 26, 73, 3) - 0.5;
-        const worn = Math.exp(-(((px - x) / (w * 0.21)) ** 2)) * 0.25;
-        const at =
-          k +
-          ((px - x) / w) * way * 0.5 +
-          pits * 0.8 +
-          stain +
-          (k > 0 ? worn : 0);
-        const col = lit(
-          ROOTS.sand,
-          ROOTS.barkLit,
-          ROOTS.sandDeep,
-          Math.max(-1, Math.min(1, at)),
-          px,
-          py,
-        );
-        const damp = clamp01((fbm(px / 34, py / 16, 77, 4) - 0.55) * 5);
-        return solid(mix(col, ROOTS.moss, damp * (k > 0 ? 0.15 : 0.45)));
-      },
-    );
-    trace(c, shape);
-    ink(c, 2.3, 0.8);
-  };
-  face(front, foot, -0.35);
-  face(back, front, 0.4);
 }
 
 /** The watering can, rusted through, `s` tall, standing at (x, y). */
 export function wateringCan(c: Ctx, x: number, y: number, s: number) {
-  footShade(c, x, y, s * 0.85, 0.65);
   const way = side(x);
   const w = s * 0.74;
   const metal = (
@@ -299,7 +229,6 @@ export function wateringCan(c: Ctx, x: number, y: number, s: number) {
 /** A tuft of pale fern growing out of (x, y), `s` tall. */
 export function fern(c: Ctx, x: number, y: number, s: number, seed: number) {
   const r = rng(seed);
-  footShade(c, x, y, s * 0.5, 0.5);
   const fronds = 7;
   for (let i = 0; i < fronds; i++) {
     const lean = ((i + 0.5) / fronds - 0.5) * 2 + (r() - 0.5) * 0.2;
