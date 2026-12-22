@@ -65,16 +65,20 @@ F12) with the new lines in English and Vietnamese, each within 80 characters.
 
 ## New pages, in play order
 
-### F1. Previously: the whole road in one look
+### F1. Previously: two pages, on the lead's model
 
-Seven small stills in a row, one Keeper each, in their colors, lighting up left
-to right; the last frame is a "?" in no color.
+Page one: seven small stills in a row, one Keeper each, in their colors,
+lighting up left to right. Page two: chapter 7's map, the Vale's medallion lit.
 
-| Who     | English                                                                 | Tiếng Việt                                            |
-| ------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
-| caption | Seven Keepers. Seven times, somebody said: it's not me.                 | Bảy Thú Giữ Nốt. Bảy lần nghe câu: không phải tại ta. |
-| caption | So something else is making the Hum wrong. We called it the wrong note. | Vậy là tại thứ khác. Tụi mình gọi nó là nốt sai.      |
-| caption | And it's hiding right where you started.                                | Và nó trốn ngay chỗ bạn bắt đầu.                      |
+| Who     | English                                                                       | Tiếng Việt                                                                  |
+| ------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| caption | Seven Keepers hold the Hum, the song under everything. All seven are in tune. | Bảy Thú Giữ Nốt giữ Tiếng Ngân, khúc hát dưới vạn vật. Cả bảy đã đúng tông. |
+| caption | And it still sounds wrong.                                                    | Vậy mà nghe vẫn sai.                                                        |
+| caption | Last time: something answered. The wrong note is right where you started.     | Lần trước: có gì đó đáp lại. Nốt sai ở ngay chỗ bạn bắt đầu.                |
+| caption | On the way back, we picked up everybody.                                      | Trên đường về, tụi mình rủ theo đủ mặt luôn.                                |
+
+The last caption covers a jump: eleven of you are on the Ring's stair at the
+end of chapter 7, and eighteen are on the road here.
 
 ### F2. Panel 2, then the reason for T1
 
@@ -148,14 +152,15 @@ the bottle needs to change.
 
 After "AND?!" and before "It isn't broken.":
 
-| Who      | English                                                               | Tiếng Việt                                                  |
-| -------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Pyranda  | So it WAS the baby?                                                   | Vậy là tại em bé thiệt hả?                                  |
-| Auralynx | It woke up and heard a song. So it sang along.                        | Nó thức dậy, nghe thấy bài hát. Nên nó hát theo.            |
-| Auralynx | New voice. Wobbly. And seven big ones wobbled with it.                | Giọng mới. Còn run. Bảy đứa lớn run theo luôn.              |
-| Auralynx | Then we came, shouting. It stopped. And everybody leaned in, waiting. | Rồi mình la hét kéo tới. Nó nín. Còn ai cũng chồm tới, chờ. |
-| Coilemur | You can't stand up straight when you're waiting for a note.           | Đang chờ một nốt thì ai mà đứng thẳng cho nổi.              |
-| Auralynx | It isn't broken. It's one note short.                                 | Có hư gì đâu. Chỉ thiếu một nốt thôi.                       |
+| Who      | English                                                               | Tiếng Việt                                                        |
+| -------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Pyranda  | So it WAS the baby?                                                   | Vậy là tại em bé thiệt hả?                                        |
+| Auralynx | It woke up and heard a song. So it sang along.                        | Nó thức dậy, nghe thấy bài hát. Nên nó hát theo.                  |
+| Auralynx | New voice. Wobbly. And seven big ones wobbled with it.                | Giọng mới. Còn run. Bảy đứa lớn run theo luôn.                    |
+| Auralynx | Then we came, shouting. It tried to hush. You can't, when you're new. | Rồi mình la hét kéo tới. Nó ráng nín. Mà còn nhỏ thì sao nín nổi. |
+| Auralynx | And when it did, everybody leaned in, waiting.                        | Còn lúc nó nín được thì ai cũng chồm tới, chờ.                    |
+| Coilemur | You can't stand up straight when you're waiting for a note.           | Đang chờ một nốt thì ai mà đứng thẳng cho nổi.                    |
+| Auralynx | It isn't broken. It's one note short.                                 | Có hư gì đâu. Chỉ thiếu một nốt thôi.                             |
 
 Coilemur's line picks up chapter 7: "We were both pulling toward the next note."
 
