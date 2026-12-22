@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { APP_QR_LINK } from "../../apps/site/tools/app-qr";
 import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
 import { HOME, openSite, siteErrors } from "./site-open";
+import { pauseClock } from "./paused-clock";
 
 const JSQR = createRequire(import.meta.url).resolve("jsqr/dist/jsQR.js");
 
@@ -1195,6 +1196,7 @@ test.describe("website", () => {
     // The reader picks: it stays there.
     await picks.nth(4).click();
     await expect(show).not.toHaveClass(/turning/);
+    await pauseClock(page);
     await page.clock.runFor(15_000);
     await expect(picks.nth(4)).toHaveAttribute("aria-selected", "true");
   });
