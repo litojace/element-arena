@@ -8,7 +8,7 @@ Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
 scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
 speed, closer and without sound (once for each time it is given). A part may
-name one film only.
+name one film only: it plays as the newer one, under AFTER.
 """
 import argparse, json, subprocess, tempfile
 from pathlib import Path
@@ -58,7 +58,9 @@ def write(out_dir, n, films, i, title, zoom, shift):
 
 
 def films_of(text):
-    return [Path(p) if p else None for p in text.split(",")]
+    """(before, after); a film named alone is the newer one."""
+    films = [Path(p) if p else None for p in text.split(",")]
+    return films if len(films) > 1 else [None, *films]
 
 
 def main():
