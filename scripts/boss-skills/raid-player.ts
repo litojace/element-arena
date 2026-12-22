@@ -1,0 +1,198 @@
+// A recorded raid played in the running client, a server tick at a time, on a
+// clock that stands still between frames: the same fight, frame for frame, for
+// today's effects and a design's.
+import type { Page } from "playwright";
+import {
+  createRoom,
+  exposeBattleGame,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+} from "../../tests/visual/helpers";
+import { launchBrowser } from "./browser";
+import type { RaidBossId } from "../../packages/shared/src/raid-roster";
+
+/** The visual harness (tests/visual/vite.config.ts) this draws in. */
+const HARNESS = `http://localhost:${process.env.VISUAL_PORT ?? 4292}`;
+/** The server's ticks a second, and so the film's frames. */
+export const FPS = 30;
+
+export type Level = "high" | "medium" | "low" | "reduced";
+export interface Size {
+  width: number;
+  height: number;
+  scale: number;
+}
+/** One moment of the fight as recorded (scripts/game-sfx/boss-stage.ts). */
+export interface Recording {
+  snaps: unknown[];
+  skills: { id: string; name: string; from: number; to: number }[];
+  warnings: { attack: string; from: number; at: number }[];
+  meta: { boss: RaidBossId };
+}
+/** What one drawn frame cost. */
+export interface FrameCost {
+  glow: number;
+  essential: number;
+  smoke: number;
+  particles: number;
+  /** Painted effect pictures' area, in screens (the engine counts no picture). */
+  pictures: number;
+  draws: number;
+  /** The game's own step, its drawing waited for (ms, this machine's). */
+  ms: number;
+}
+
+/**
+ * Counts draw calls and keeps the real clock, before the game's code runs.
+ * `counting` only counts them, many times faster: covers and particles are the
+ * same, frame times mean nothing.
+ */
+function instrument(counting: boolean) {
+  const w = window as any;
+  w.__realNow = performance.now.bind(performance);
+  w.__draws = 0;
+  for (const type of [WebGLRenderingContext, WebGL2RenderingContext])
+    for (const name of ["drawArrays", "drawElements"] as const) {
+      const draw = type.prototype[name] as (...args: number[]) => void;
+      (type.prototype as any)[name] = function (...args: number[]) {
+        w.__draws++;
+        if (!counting) draw.apply(this, args);
+      };
+    }
+}
+/** Holds the battle at one graphics level (Auto would measure this machine). */
+function holdLevel(level: Level) {
+  const put = (key: string, value: string) => localStorage.setItem(key, value);
+  put("ea-perf", "1");
+  put(
+    "ea-graphics",
+    level === "medium" ? "auto" : level.replace("reduced", "high"),
+  );
+  if (level === "reduced") put("ea-reduce-motion", "on");
+  if (level !== "medium") return;
+  put("ea-battle-learned", "2");
+  put("ea-battle-quality", "medium");
+  put("ea-battle-ceiling", JSON.stringify({ level: "medium", at: Date.now() }));
+}
+
+export class RaidPlayer {
+  private constructor(
+    private page: Page,
+    private recording: Recording,
+  ) {}
+
+  static async open(
+    recording: Recording,
+    level: Level,
+    size: Size,
+    counting: boolean,
+    work: (player: RaidPlayer) => Promise<void>,
+  ) {
+    const browser = await launchBrowser();
+    try {
+      const page = await browser.newPage({
+        viewport: { width: size.width, height: size.height },
+        deviceScaleFactor: size.scale,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: HARNESS,
+      });
+      page.on("pageerror", (e) => console.error("page error:", e.message));
+      await exposeBattleGame(page, "__game");
+      // tsx names inner functions through this helper; the page has none.
+      await page.addInitScript("window.__name = (f) => f");
+      await page.addInitScript(instrument, counting);
+      await page.addInitScript(holdLevel, level);
+      await page.clock.install();
+      await openHub(page);
+      await page.evaluate(
+        (boss) => (window as any).__room("raid", { boss }),
+        recording.meta.boss,
+      );
+      await openPlayPanel(page);
+      await createRoom(page);
+      await pushUntilBattle(page);
+      const player = new RaidPlayer(page, recording);
+      await player.timeSteps();
+      // The read-outs that measure it stay out of the pictures.
+      await page.addStyleTag({
+        content:
+          ".perf-overlay, .perf-panel, [class*=perf-] { display: none !important }",
+      });
+      await work(player);
+    } finally {
+      await browser.close();
+    }
+  }
+  private timeSteps() {
+    return this.page.evaluate(() => {
+      const w = window as any,
+        { events, renderer } = w.__game,
+        pixel = new Uint8Array(4);
+      let from = 0,
+        drawn = 0;
+      w.__steps = [];
+      events.on("prestep", () => {
+        from = w.__realNow();
+        drawn = w.__draws;
+      });
+      events.on("postrender", () => {
+        // Wait for the drawing itself, not only for its commands.
+        const { gl } = renderer;
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        w.__steps.push({ ms: w.__realNow() - from, draws: w.__draws - drawn });
+      });
+    });
+  }
+  private push(frame: number) {
+    return this.page.evaluate((snap) => {
+      const w = window as any;
+      w.__snap = snap;
+      w.__push();
+    }, this.recording.snaps[frame]);
+  }
+  /** Rests on `frame` until the camera has arrived and its art has loaded. */
+  async settle(frame: number) {
+    for (let i = 0; i < 45; i++) {
+      await this.push(frame);
+      await this.page.clock.runFor(1000 / FPS);
+      if (i === 5) await this.page.waitForTimeout(1200);
+    }
+  }
+  /** Plays one tick; returns what drawing it cost. */
+  async step(frame: number): Promise<FrameCost> {
+    await this.push(frame);
+    await this.page.clock.runFor(1000 / FPS);
+    return this.page.evaluate(() => {
+      const w = window as any,
+        s = w.__arenaPerf.fx(),
+        steps = w.__steps.splice(0),
+        scene = w.__game.scene.getScene("arena"),
+        { zoom } = scene.cameras.main,
+        screen = scene.scale.width * scene.scale.height;
+      let pictures = 0;
+      for (const o of scene.children.list)
+        if (
+          o.visible &&
+          /^(raid-spell-flipbook|boss-skills)/.test(o.texture?.key)
+        )
+          pictures += (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
+      return {
+        glow: s.glowCover,
+        essential: s.essentialCover,
+        smoke: s.softCover,
+        particles: s.particles,
+        pictures,
+        draws: Math.max(0, ...steps.map((x: any) => x.draws)),
+        ms: Math.max(0, ...steps.map((x: any) => x.ms)),
+      };
+    });
+  }
+  level(): Promise<string> {
+    return this.page.evaluate(() => (window as any).__arenaPerf.quality());
+  }
+  shot(path: string) {
+    return this.page.screenshot({ path, animations: "allow" });
+  }
+}
