@@ -136,6 +136,15 @@ describe("where an effect leaves its caster", () => {
       hidden,
     );
     expect([...fx.fighters()]).toEqual([near]);
+    // Nor does an effect already on it go where it goes.
+    const stuck = fx.follow("hider");
+    expect(stuck()).toBeUndefined();
+    hidden.clear();
+    expect(stuck()).toBe(hider);
+    hidden.add("hider");
+    hider.x = 200;
+    expect(stuck()).toEqual({ x: 90, y: 20 });
+    hider.x = 90;
     hidden.delete("hider");
     expect([...fx.fighters()]).toEqual([near, hider]);
   });

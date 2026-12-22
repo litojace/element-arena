@@ -389,14 +389,28 @@ export class Fx {
     this.hidden = hidden;
     this.partPoint = partPoint;
   }
-  /** A fighter for an effect to stay with, by id (a shot's or zone's owner). */
+  /**
+   * A fighter for an effect to stay with, by id (a shot's or zone's owner).
+   * One this screen hides is where the effect last saw it: dough stuck to an
+   * enemy who slips into stealth stays behind and tells nobody the way.
+   */
   follow(id: string): Follow {
     let follow = this.follows.get(id);
     if (!follow) {
-      follow = Object.assign(() => this.drawnAt.get(id), {
+      let seen: { x: number; y: number } | undefined;
+      const where = () => {
+        if (this.hidden.has(id)) return seen;
+        const at = this.drawnAt.get(id);
+        // Copied: the scene moves the fighter's own place while it hides too.
+        seen = at && { x: at.x, y: at.y };
+        return at;
+      };
+      follow = Object.assign(where, {
         id,
         part: ((part, ax, ay, views) =>
-          this.partPoint(id, part, ax, ay, views)) as Follow["part"],
+          this.hidden.has(id)
+            ? undefined
+            : this.partPoint(id, part, ax, ay, views)) as Follow["part"],
       });
       this.follows.set(id, follow);
     }
