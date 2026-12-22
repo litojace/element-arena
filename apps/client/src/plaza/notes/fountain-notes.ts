@@ -23,14 +23,15 @@ import { FOUNT } from "../plaza-scene-layout";
 import {
   drawNoteOver,
   drawNoteRing,
-  drawRinging,
   LASTS,
   ringAgain,
   type Ringing,
 } from "./notes-art";
-import { drawJets, drawSplash, JET_S, jetsTop, SPLASH_S } from "./note-jets";
-import { NOTE_FOOT } from "./note-glyphs";
+import { drawFountainNotes } from "./fountain-picture";
+import { JET_S, SPLASH_S } from "./note-jets";
+import { jetsTop } from "./note-riders";
 import {
+  NOTE_FOOT,
   notesLift,
   notesZoom,
   rimFront,
@@ -83,7 +84,7 @@ interface Show {
 }
 
 /** How high its jets leap (px): the whole scale's, and a part's. */
-const JET_TALL = 105,
+const JET_TALL = 94,
   JET_SHORT = 72;
 /** How much of the way to the fountain the camera leans while notes ring. */
 const LEAN = 0.6;
@@ -372,21 +373,24 @@ export function createFountainNotes(o: FountainNotesOptions) {
     /** With the fountain, in its place among the bodies. */
     drawFountain(g: CanvasRenderingContext2D) {
       const now = clock();
-      drawRinging(g, FOUNT, ringing, marks, now, look());
-      drawJets(
+      drawFountainNotes(
         g,
         FOUNT,
-        jets.map(({ note, at, height }) => ({ note, age: now - at, height })),
+        {
+          ringing,
+          marks,
+          jets: jets.map(({ note, at, height }) => ({
+            note,
+            age: now - at,
+            height,
+          })),
+          splash: show?.whole
+            ? now - show.startedAt - show.score.at(-1)!.at
+            : undefined,
+        },
         now,
         look(),
       );
-      if (show?.whole)
-        drawSplash(
-          g,
-          FOUNT,
-          now - show.startedAt - show.score.at(-1)!.at,
-          look(),
-        );
     },
     /** Over everyone. */
     drawOver(g: CanvasRenderingContext2D) {

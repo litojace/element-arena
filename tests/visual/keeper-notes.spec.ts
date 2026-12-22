@@ -1,7 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { NOTE_FOOT } from "../../apps/client/src/plaza/notes/note-glyphs";
-import { notePlace, RIM } from "../../apps/client/src/plaza/notes/note-places";
+
+import {
+  NOTE_FOOT,
+  notePlace,
+  RIM,
+} from "../../apps/client/src/plaza/notes/note-places";
 import {
   NOTE_IDS,
   type KeeperNoteId,

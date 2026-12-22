@@ -114,6 +114,8 @@ export function notePlace(F: Basin, id: KeeperNoteId, out: number) {
 
 /** How far out the notes stand on the rim: the middle of its stone. */
 export const RIM = 1.13;
+/** A ringing note floats this far over its place there, and bobs (px). */
+export const RIM_FLOAT = { up: 4, bob: 1.5 };
 /** The ground line of the rim's nearest notes. */
 export const rimFront = (F: Basin) =>
   Math.max(...NOTE_IDS.map((id) => notePlace(F, id, RIM).y));
@@ -121,6 +123,37 @@ export const rimFront = (F: Basin) =>
 /** How far across the water the jets spread, and how near its front they
  * stand (1: the water's edge). */
 const JETS = { across: 0.88, near: 0.74 };
+
+/** How far a note and its name reach under its head's middle, and its stem
+ * over it (px). */
+export const NOTE_FOOT = 27;
+export const NOTE_HEAD = 41;
+/** Its shape in boxes, round the head's middle: left, right and top. */
+const NOTE_BOXES = [
+  { from: -13.2, to: 13.2, top: -13.2 },
+  { from: 9, to: 22, top: -NOTE_HEAD },
+  { from: -17, to: 17, top: 13 },
+] as const;
+/** How far a jet's crest swings to each side, at most. */
+const SWING = 5;
+
+/** How far over its jet's place in the water the foot of a note must be to
+ * lie on none of the rim's notes. */
+export function rimClear(F: Basin, id: KeeperNoteId) {
+  const jet = jetPlace(F, id),
+    from = Math.min(...NOTE_BOXES.map((b) => b.from)) - SWING,
+    to = Math.max(...NOTE_BOXES.map((b) => b.to)) + SWING;
+  return Math.max(
+    0,
+    ...NOTE_IDS.flatMap((other) => {
+      const at = notePlace(F, other, RIM),
+        middle = at.y - RIM_FLOAT.up - RIM_FLOAT.bob;
+      return NOTE_BOXES.filter(
+        (b) => at.x + b.from < jet.x + to && at.x + b.to > jet.x + from,
+      ).map((b) => jet.y - middle - b.top);
+    }),
+  );
+}
 
 /**
  * Where a note's jet stands in the basin: even steps across the screen, so

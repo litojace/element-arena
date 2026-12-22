@@ -20,8 +20,6 @@ type G = CanvasRenderingContext2D;
 const PAPER = "#fff6e0";
 /** Its name: how far under the head's middle, and its room (px). */
 const NAME = { y: 19.5, size: 12, least: 9, room: 34 };
-/** How far under the head's middle a note and its name reach (px). */
-export const NOTE_FOOT = 27;
 
 function writeName(
   g: G,

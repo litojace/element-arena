@@ -3,11 +3,12 @@
  * jet for each note that sounds, and the last chord's splash. Drawn as the
  * fountain's own streams are (plaza-fountain-water.ts), with the note's color
  * as a light under the water. The water obeys one gravity: a jet leaps,
- * holds and falls back, its drops arc down and ring the water where they
- * land, and the note rides its crest up out of the water and down into it.
+ * holds and falls back, and its drops arc down and ring the water where they
+ * land. The notes it carries are note-riders.ts's, drawn over all of this
+ * (fountain-picture.ts).
  *
- * Graphics Low: fewer drops, no mist and no glow. Reduce motion: no jet; the
- * note stands over its light and fades.
+ * Graphics Low: fewer drops, no mist and no glow. Reduce motion: no jet, only
+ * the light on the water.
  */
 import {
   KEEPER_NOTES,
@@ -21,14 +22,14 @@ import {
 import { GFX } from "../../hub-art/gfx";
 import { waterOf } from "../plaza-fountain-art";
 import { BOWLS, hash, mist } from "../plaza-fountain-water";
-import { drawMark, noteGlow, type NoteLook } from "./notes-art";
+import { noteGlow, type NoteLook } from "./notes-art";
 import { jetPlace, type Basin } from "./note-places";
 
 type G = CanvasRenderingContext2D;
 
 /** A jet's leap (seconds): up, held by the pump, and falling back. */
 export const LEAP = { up: 0.5, hold: 0.26, down: 0.5 };
-const LEAP_S = LEAP.up + LEAP.hold + LEAP.down;
+export const LEAP_S = LEAP.up + LEAP.hold + LEAP.down;
 /** A landed drop's ring lasts this long. */
 const RIPPLE_S = 0.55;
 /** Until the last ripple of a jet, and of the last chord's splash. */
@@ -135,7 +136,7 @@ const lit = (g: G, color: string) =>
 
 /** How far the water has swung to the side, `s` (0..1) of the way up: all the
  * jets nearly together, as in one breeze, so neighbours never close up. */
-const waver = (s: number, time: number, seed: number) =>
+export const waver = (s: number, time: number, seed: number) =>
   s * s * 3.6 * Math.sin(time * 5.1 + seed * 0.25 - s * 3.2) +
   s * 1.1 * Math.sin(time * 11.3 + seed * 0.3 - s * 9);
 /** Half its width there: foam at the foot, a rope of water, then thin. */
@@ -249,7 +250,7 @@ export interface Jet {
 }
 
 /** One note's water now: where it stands and how high it is. */
-interface Spout {
+export interface Spout {
   id: KeeperNoteId;
   color: string;
   seed: number;
@@ -259,10 +260,17 @@ interface Spout {
   h: number;
 }
 
-/** The top of the highest note a jet of `height` carries: the scale's ends
- * stand farthest up the screen. (Its head over the crest, then its stem.) */
-export const jetsTop = (F: Basin, height: number) =>
-  jetPlace(F, KEEPER_NOTES[0]!.id).y - height - 14 - 40;
+/** Each note's water now, from DO to the high DO. */
+export const spoutsOf = (F: Basin, jets: readonly Jet[]) =>
+  KEEPER_NOTES.flatMap(({ id, color, semitone }): Spout[] => {
+    const leaps = jets.filter(
+      (j) => j.note === id && j.age > 0 && j.age < JET_S,
+    );
+    if (!leaps.length) return [];
+    // One nozzle: a note sounded again throws the same water up again.
+    const h = Math.max(...leaps.map((j) => j.height * jetRise(j.age)));
+    return [{ id, color, seed: semitone, ...jetPlace(F, id), leaps, h }];
+  });
 
 function drawWater(g: G, p: Spout, time: number, low: boolean) {
   const { color, seed, h } = p,
@@ -275,6 +283,7 @@ function drawWater(g: G, p: Spout, time: number, low: boolean) {
     if (!low)
       GFX.blit(g, mist(), waver(1, time, seed), -h, 0.5, false, strong * 0.7);
     drawCrest(g, h, time, seed, low);
+    drawFoam(g, h, time, seed);
   }
   for (const { age, height } of p.leaps) {
     const drops = jetDrops(height, seed, low ? 5 : 13);
@@ -283,65 +292,24 @@ function drawWater(g: G, p: Spout, time: number, low: boolean) {
   g.restore();
 }
 
-/** The note rides the crest; under the water's line it is out of sight,
- * behind the foam. */
-function drawRider(g: G, { id, seed, x, y, h }: Spout, time: number) {
-  if (h <= 0.5) return;
-  g.save();
-  g.beginPath();
-  g.rect(x - 60, y - h - 120, 120, h + 123);
-  g.clip();
-  drawMark(
-    g,
-    id,
-    x + waver(1, time, seed),
-    y + 20 - h - 34 * smoothstep(0, 40, h) + Math.sin(time * 8) * 1.4,
-    1,
-  );
-  g.restore();
-  g.save();
-  g.translate(x, y);
-  drawFoam(g, h, time, seed);
-  g.restore();
-}
-
-/** Reduce motion: the note over its light on the water, fading. */
-function drawCalm(g: G, { id, color, x, y, leaps }: Spout, low: boolean) {
+/** Reduce motion: the note's light on the water, fading. */
+function drawLight(g: G, { color, x, y, leaps }: Spout) {
   const seen = Math.max(
     ...leaps.map(({ age: a }) => fadeInOut(a / LEAP_S, 0.2, 0.4)),
   );
-  if (!low) GFX.blit(g, noteGlow(color), x, y, 0.9, false, seen * 0.8);
-  drawMark(g, id, x, y - 26, seen);
+  GFX.blit(g, noteGlow(color), x, y, 0.9, false, seen * 0.8);
 }
 
-/**
- * Every jet of the fountain's answer: the water, the far ends first, then
- * the notes over it from left to right, so no drop crosses a name and no
- * note's flag covers the next one's.
- */
+/** Every jet of the fountain's answer, the far ends first. */
 export function drawJets(
   g: G,
-  F: Basin,
-  jets: readonly Jet[],
+  spouts: readonly Spout[],
   time: number,
   o: NoteLook,
 ) {
-  const spouts = KEEPER_NOTES.flatMap(({ id, color, semitone }): Spout[] => {
-    const leaps = jets.filter(
-      (j) => j.note === id && j.age > 0 && j.age < JET_S,
-    );
-    if (!leaps.length) return [];
-    // One nozzle: a note sounded again throws the same water up again.
-    const h = Math.max(...leaps.map((j) => j.height * jetRise(j.age)));
-    return [{ id, color, seed: semitone, ...jetPlace(F, id), leaps, h }];
-  });
-  if (o.reduced) {
-    for (const p of spouts) drawCalm(g, p, o.low);
-    return;
-  }
   for (const p of [...spouts].sort((a, b) => a.y - b.y))
-    drawWater(g, p, time, o.low);
-  for (const p of spouts) drawRider(g, p, time);
+    if (!o.reduced) drawWater(g, p, time, o.low);
+    else if (!o.low) drawLight(g, p);
 }
 
 const SPLASH_GRAVITY = 620;

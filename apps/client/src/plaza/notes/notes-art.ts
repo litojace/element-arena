@@ -1,8 +1,7 @@
 /**
  * How the Keepers' notes look on the Plaza (docs/keeper-notes.md, "What you
  * see"): the ring at your feet and the note over your head, the eight marks
- * along the fountain's rim that show what rings and what is missing, and the
- * marks its jets carry (note-jets.ts). Everything fades in and out. Pure
+ * along the fountain's rim that show what rings and what is missing. Everything fades in and out. Pure
  * drawing: when each thing happened is fountain-notes.ts's.
  *
  * Graphics Low: no glow on the water. Reduce motion: nothing
@@ -13,9 +12,10 @@ import {
   keeperNote,
   type KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
+import { mixHex } from "../../champion-markings";
 import { fadeInOut, riseThenThin } from "../../animation/fade-curves";
 import { GFX } from "../../hub-art/gfx";
-import { notePlace, RIM, type Basin } from "./note-places";
+import { notePlace, RIM, RIM_FLOAT, type Basin } from "./note-places";
 import { carvedNote, litNote, noteShade } from "./note-glyphs";
 import { NOTE_PEN } from "./note-mark";
 
@@ -77,8 +77,38 @@ export function drawMark(
   x: number,
   y: number,
   alpha: number,
+  size = 1,
 ) {
-  GFX.blit(g, litNote(id), x, y, 1, false, alpha);
+  GFX.blit(g, litNote(id), x, y, size, false, alpha);
+}
+
+/** A ring on the ground, across its band: the note's own color, a little
+ * lighter in the middle and soft to nothing at both edges, no line round it.
+ * Its shoulders are a deeper shade of the same color, so a pale note still
+ * reads on pale paving. */
+const ringBand = (color: string) => {
+  const deep = mixHex(color, NOTE_PEN, 0.22);
+  return [
+    [0, `${deep}00`],
+    [0.2, `${deep}38`],
+    [0.38, `${deep}d8`],
+    [0.5, mixHex(color, "#ffffff", 0.12)],
+    [0.62, `${deep}d8`],
+    [0.8, `${deep}38`],
+    [1, `${deep}00`],
+  ] as const;
+};
+
+/** One ring on the ground, `r` across its middle line and `wide` in all. */
+function drawBand(g: G, color: string, r: number, wide: number) {
+  const inner = r - wide / 2,
+    band = g.createRadialGradient(0, 0, inner, 0, 0, inner + wide);
+  for (const [at, tone] of ringBand(color)) band.addColorStop(at, tone);
+  g.lineWidth = wide;
+  g.strokeStyle = band;
+  g.beginPath();
+  g.arc(0, 0, r, 0, 7);
+  g.stroke();
 }
 
 /** Someone sounded a note at (x, y), `age` seconds ago: the ring on the
@@ -101,16 +131,11 @@ export function drawNoteRing(
     if (life <= 0 || life >= 1) continue;
     const r = 24 + size * 74;
     g.globalAlpha = o.reduced ? fadeInOut(life, 0.2, 0.5) : riseThenThin(life);
-    for (const [width, stroke] of [
-      [5, NOTE_PEN],
-      [3, color],
-    ] as const) {
-      g.lineWidth = width * (1 - life * 0.5);
-      g.strokeStyle = stroke;
-      g.beginPath();
-      g.ellipse(x, y, r, r * 0.55, 0, 0, 7);
-      g.stroke();
-    }
+    g.save();
+    g.translate(x, y);
+    g.scale(1, 0.55);
+    drawBand(g, color, r, 15 - life * 5);
+    g.restore();
   }
   g.globalAlpha = 1;
 }
@@ -154,16 +179,25 @@ export function drawRinging(
   o: NoteLook,
 ) {
   if (shown <= 0) return;
-  for (const [i, { id, color }] of KEEPER_NOTES.entries()) {
-    const p = notePlace(F, id, RIM),
-      note = ringing.get(id),
-      on = note ? litNow(note, now) : 0;
-    if (on < 1)
-      GFX.blit(g, carvedNote(id), p.x, p.y, 1, false, shown * (1 - on));
+  const marks = KEEPER_NOTES.map(({ id, color }) => {
+    const note = ringing.get(id);
+    return {
+      id,
+      color,
+      ...notePlace(F, id, RIM),
+      on: note ? litNow(note, now) : 0,
+    };
+  });
+  // Every light and shade first: none lies over the note beside it.
+  for (const { color, x, y, on } of marks) {
     if (on <= 0) continue;
-    const bob = o.reduced ? 0 : Math.sin(now * 2.4 + i) * 1.5;
-    GFX.blit(g, noteShade(color), p.x, p.y + 9, 1, false, on);
-    if (!o.low) GFX.blit(g, noteGlow(color), p.x, p.y, 0.7, false, on * 0.8);
-    drawMark(g, id, p.x, p.y - 4 + bob, on);
+    GFX.blit(g, noteShade(color), x, y + 9, 1, false, on);
+    if (!o.low) GFX.blit(g, noteGlow(color), x, y, 0.7, false, on * 0.8);
+  }
+  for (const [i, { id, x, y, on }] of marks.entries()) {
+    if (on < 1) GFX.blit(g, carvedNote(id), x, y, 1, false, shown * (1 - on));
+    if (on <= 0) continue;
+    const bob = o.reduced ? 0 : Math.sin(now * 2.4 + i) * RIM_FLOAT.bob;
+    drawMark(g, id, x, y - RIM_FLOAT.up + bob, on);
   }
 }

@@ -3,7 +3,9 @@ import {
   jetRise,
   JET_S,
   LEAP,
+  spoutsOf,
 } from "../../apps/client/src/plaza/notes/note-jets";
+import { riderAt } from "../../apps/client/src/plaza/notes/note-riders";
 import { litNow, ringAgain } from "../../apps/client/src/plaza/notes/notes-art";
 import {
   jetPlace,
@@ -11,6 +13,7 @@ import {
   notesLift,
   notesZoom,
   RIM,
+  rimClear,
   type NotesView,
 } from "../../apps/client/src/plaza/notes/note-places";
 import {
@@ -100,6 +103,41 @@ describe("the jets in the basin", () => {
       expect(Math.hypot((at.x - x) / (rx - 15), (at.y - y) / (ry - 11)), id)
         // Room for the foam at their feet.
         .toBeLessThan(0.92);
+    }
+  });
+});
+
+describe("the notes the jets carry", () => {
+  const FRAME = 1 / 60,
+    height = 72;
+  /** One leap of `id`'s jet, frame by frame. */
+  const ride = (id: (typeof NOTE_IDS)[number]) =>
+    Array.from({ length: Math.floor(JET_S / FRAME) }, (_, i) => {
+      const age = (i + 1) * FRAME,
+        [spout] = spoutsOf(PLAZA_FOUNTAIN, [{ note: id, age, height }]);
+      return spout ? riderAt(PLAZA_FOUNTAIN, spout, age) : { seen: 0 };
+    }) as (ReturnType<typeof riderAt> | { seen: 0 })[];
+
+  it("are seen only clear over the notes on the rim", () => {
+    for (const id of NOTE_IDS) {
+      const seen = ride(id).filter((r) => r.seen > 0),
+        water = jetPlace(PLAZA_FOUNTAIN, id).y;
+      expect(seen.length, id).toBeGreaterThan(30);
+      for (const r of seen)
+        expect("foot" in r && water - r.foot, id).toBeGreaterThanOrEqual(
+          rimClear(PLAZA_FOUNTAIN, id) - 1e-6,
+        );
+    }
+  });
+
+  it("fade in and out, never in one frame, and are plain at the top", () => {
+    for (const id of NOTE_IDS) {
+      const all = ride(id).map((r) => r.seen);
+      expect(Math.max(...all), id).toBe(1);
+      expect(all[0], id).toBe(0);
+      expect(all.at(-1), id).toBe(0);
+      for (let i = 1; i < all.length; i++)
+        expect(Math.abs(all[i]! - all[i - 1]!), id).toBeLessThan(0.25);
     }
   });
 });

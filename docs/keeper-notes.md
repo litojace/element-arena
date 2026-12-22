@@ -59,18 +59,26 @@ results and any other page. Draw it from there, never again by hand.
 On the Plaza each note has its name under it in the player's language (Do, Rê,
 ミ), since two notes can share a color.
 
-- **Sounding one:** a ring in the Keeper's color at the player's feet and the
-  note over their head, clear of their name. The next one takes its place.
+- **Sounding one:** a ring in the Keeper's color at the player's feet, one soft
+  band with no line round it (the owner, 22 Dec 2026), and the note over their
+  head, clear of their name. The next one takes its place.
 - **Round the rim** (`note-places.ts`): eight places an equal walk apart. What
   rings stands there in color; what is missing is the same note cut into the
   stone, with its name, so friends see which to add.
 - **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
   are, with the note's color as a light in it. One gravity holds for all of it:
-  a jet leaps, holds and falls back, its drops arc down and ring the water, and
-  the note rides its crest up out of the water and down into it. The jets stand
-  even steps apart across the screen (`jetPlace`) and the notes are drawn over
-  the water, so neither a neighbour nor a drop covers a name. After the whole scale the top
-  jet bursts, and its drops land in the basin.
+  a jet leaps, holds and falls back, and its drops arc down and ring the water.
+  The jets stand even steps apart across the screen (`jetPlace`), so no
+  neighbour covers a name. After the whole scale the top jet bursts, and its
+  drops land in the basin.
+- **The notes the jets carry** (`note-riders.ts`) float just over the crest,
+  always whole: each grows and fades in once its jet has lifted it clear of the
+  notes on the rim (`rimClear`), and shrinks and fades out before it would come
+  down on them.
+
+**The notes stand over all the water** (the owner, 22 Dec 2026).
+`fountain-picture.ts` holds the one order: every jet with its light, foam and
+drops, and the splash; then the notes on the rim; then the ones riding.
 
 While notes ring the camera leans toward the fountain (`lean`), so a phone's
 buttons on the right don't cover the missing marks. While your keys are open it
@@ -86,7 +94,7 @@ rings, marks and jets keep their colors. Graphics Low has no light map: there
 the flat night over the Plaza lifts a little instead.
 
 Graphics Low drops the glow and the mist, and has fewer drops. With Reduce
-motion nothing leaps: each note's mark lights in its place and fades, and the
+motion nothing leaps: each note stands over its light and fades, and the
 camera neither leans nor follows the answer.
 
 ## The keys
@@ -127,4 +135,6 @@ camera),
 `tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real
 server), `tests/visual/keeper-notes.spec.ts` (the keys at each size, the show,
 the light at night, walking beside the keys, you and every mark clear of them
-from all round the fountain).
+from all round the fountain, what is said clear of every control),
+`tests/visual/keeper-notes-over-water.spec.ts` (no water over a note, to the
+pixel).
