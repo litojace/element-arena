@@ -372,8 +372,8 @@ Spire floor), the 18 champions and an end card, 1080 × 1920, about 31 s,
 with its cover. Everything that makes it is in
 `scripts/instagram/launch-reel/` (its README has the steps and the files).
 It is filmed on the version that is on the App Store, in a worktree of that
-version's commit, not on main. It is not in `plan.json` until the owner has
-approved the video.
+version's commit, not on main. The cut the owner chose goes out as post 30,
+above.
 
 **Bot names in Reels** (owner, 13 Dec PT: "cho những reel từ giờ về sau:
 đặt tên nhân vật cho bot giống người chơi thật xíu"). Every Reel filmed
