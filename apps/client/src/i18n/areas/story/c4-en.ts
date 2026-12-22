@@ -14,8 +14,14 @@ export const storyC4 = {
   "story.ch4.kicker": "Chapter 4",
   "story.ch4.title": "What the Dream-Eater Dreams",
   // Panel 0: previously.
+  "story.ch4.before.hum":
+    "Seven Keepers hold the Hum, the song under everything.",
+  "story.ch4.before.count":
+    "It's gone wrong. Three are back in tune. It isn't helping much.",
   "story.ch4.previously":
     "Last time: the lanterns came back on. Then everyone dozed off.",
+  "story.ch4.before.mystowlSaw":
+    "And Mystowl saw something in its tea. It won't say what.",
   // Panels 1 to 4: the airship, the only one awake, the hop.
   "story.ch4.opening.higher":
     "You fell asleep in the gardens. You woke up somewhere much higher.",
@@ -31,7 +37,7 @@ export const storyC4 = {
   "story.ch4.opening.tooFull":
     "Since the Hum slipped, there are lots. It's too full to wake.",
   "story.ch4.opening.goUp":
-    "It's our Keeper. If it can't wake, nobody can. So go up, and wake it.",
+    "It's our Keeper. Until it wakes, nobody stays awake long. Go up and wake it.",
   "story.ch4.opening.lastWord":
     "The Hum sounds like a sentence missing its last word.",
   "story.ch4.opening.explain":
@@ -118,7 +124,7 @@ export const storyC4 = {
   "story.ch4.nest.illLead": "I'll lead.",
   "story.ch4.nest.whyMe": "Why me?",
   "story.ch4.nest.spoilTheEnding":
-    "I'd spoil the ending. And Astrabun can't walk in a straight line.",
+    "I'm lost without spoilers. And Astrabun can't walk in a straight line.",
   "story.ch4.nest.keepGoing":
     "You just keep going. It's annoying. It's perfect.",
   // After T8 (panels 11 to 14): the morning, the quiet panel, the clue, the note.
@@ -152,12 +158,12 @@ export const storyC4 = {
     "Inkpurr said it hides better than a hundred cats.",
   "story.ch4.evening.inMyMouth":
     "And I had it in my mouth. Loud. Wrong. Then it hid.",
+  "story.ch4.evening.notAKeeper":
+    "So it isn't any of the Keepers. It's something else.",
   "story.ch4.evening.gettingWorse": "And if it keeps getting worse?",
   "story.ch4.evening.hearNothing":
     "Then one day you tussle somebody, and hear nothing.",
   "story.ch4.evening.nothingAtAll": "…Nothing? At all?",
-  "story.ch4.evening.notAKeeper":
-    "So it isn't any of the Keepers. It's something else.",
   "story.ch4.evening.weFindIt":
     "Something's going around making the Hum wrong. So we find it.",
   "story.ch4.evening.weStopIt": "And we stop it.",
@@ -171,7 +177,7 @@ export const storyC4 = {
   "story.ch4.evening.midnightSun":
     "…It's midnight. Why is it sunny over there?",
   "story.ch4.evening.missedABeat":
-    "At home, where nothing had ever gone wrong, the fountain missed a beat.",
+    "Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat.",
   "story.ch4.evening.next": "Chapter 5 · Main Character · Coming soon",
 
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).

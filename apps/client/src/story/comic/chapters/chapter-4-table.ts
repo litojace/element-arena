@@ -61,6 +61,9 @@ const asleep: ComicActor = {
   spot: awake.spot,
 };
 
+/** Wombolder, once the clues have it on its feet. */
+const STANDING: Partial<ComicActor> = { pose: "idle", mood: "focus" };
+
 const onTheTable: PictureProp[] = [
   {
     picture: "heights-mortar",
@@ -175,6 +178,32 @@ export const inMyMouth: ComicPanel = {
   ],
 };
 
+/** All four together, and what they make of them. */
+export const notAKeeper: ComicPanel = {
+  ...NEST,
+  ms: 4200,
+  cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
+  camera: { from: WHOLE_TABLE, to: WHOLE_TABLE, ms: 1 },
+  actors: [
+    asleep,
+    // The first to stand up.
+    ...round({
+      wombolder: { holds: [{ at: 300, pose: "idle" }], mood: "focus" },
+    }),
+  ],
+  props: [...onTheTable, ...clues(4)],
+  bubbles: [
+    {
+      who: "wombolder",
+      line: "story.ch4.evening.notAKeeper",
+      left: 3,
+      right: 56,
+      top: 31,
+      at: 600,
+    },
+  ],
+};
+
 /**
  * What is at stake, the only time the story says it. Quiet: no wind, no
  * chime, no clues over the table, no joke.
@@ -188,8 +217,9 @@ export const hearNothing: ComicPanel = {
     ms: 5200,
   },
   actors: [
-    awake,
+    asleep,
     ...round({
+      wombolder: STANDING,
       tidefin: { mood: "focus" },
       auralynx: { mood: "happy", moods: [{ at: 2600, mood: "normal" }] },
       mystowl: { facing: "right" },
@@ -225,9 +255,9 @@ export const nothingAtAll: ComicPanel = {
     ms: 4400,
   },
   actors: [
-    awake,
+    asleep,
     ...round({
-      wombolder: { mood: "normal", facing: "right" },
+      wombolder: { ...STANDING, mood: "normal" },
       auralynx: { mood: "normal" },
     }),
   ],
@@ -244,32 +274,6 @@ export const nothingAtAll: ComicPanel = {
   ],
 };
 
-/** All four together, and what they make of them. */
-export const notAKeeper: ComicPanel = {
-  ...NEST,
-  ms: 4200,
-  cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
-  camera: { from: WHOLE_TABLE, to: WHOLE_TABLE, ms: 1 },
-  actors: [
-    asleep,
-    // The first to stand up.
-    ...round({
-      wombolder: { holds: [{ at: 300, pose: "idle" }], mood: "focus" },
-    }),
-  ],
-  props: [...onTheTable, ...clues(4)],
-  bubbles: [
-    {
-      who: "wombolder",
-      line: "story.ch4.evening.notAKeeper",
-      left: 3,
-      right: 56,
-      top: 31,
-      at: 600,
-    },
-  ],
-};
-
 export const weFindIt: ComicPanel = {
   ...NEST,
   ms: 4400,
@@ -281,7 +285,7 @@ export const weFindIt: ComicPanel = {
   actors: [
     asleep,
     ...round({
-      wombolder: { pose: "idle", mood: "focus" },
+      wombolder: STANDING,
       tidefin: { holds: [{ at: 2300, pose: "idle" }], mood: "focus" },
     }),
   ],
@@ -319,7 +323,7 @@ export const theWrongNote: ComicPanel = {
   actors: [
     asleep,
     ...round({
-      wombolder: { pose: "idle", mood: "focus" },
+      wombolder: STANDING,
       tidefin: { pose: "idle", mood: "focus" },
       // It looks into its tea. There is nothing in the tea.
       mystowl: { mood: "happy", moods: [{ at: 4000, mood: "normal" }] },

@@ -1,14 +1,18 @@
 /**
- * Chapter 4's lines that are still only in English: the pages agreed on
+ * Chapter 4's lines that have no Vietnamese yet: the pages agreed on
  * 22 Dec 2026 (docs/story/read-through/chapter-4-english.md on
- * claude/story-read-through). Each language's file starts from these until
- * the languages session retells them; then this file goes. It must be gone
+ * claude/story-read-through). c4-vi.ts starts from these until the
+ * owner has said yes to the Vietnamese (docs/story/read-through/
+ * chapter-4-words.txt on claude/story-languages); then this file goes. It must be gone
  * before the chapter's pull request.
  */
 import { storyC4 } from "./c4-en";
 
-/** New lines: English in every language for now. */
+/** New lines: English in Vietnamese for now. */
 const NEW = [
+  "story.ch4.before.hum",
+  "story.ch4.before.count",
+  "story.ch4.before.mystowlSaw",
   "story.ch4.opening.skye",
   "story.ch4.opening.logbook",
   "story.ch4.opening.meditating",
@@ -56,8 +60,7 @@ const NEW = [
 ] as const satisfies readonly (keyof typeof storyC4)[];
 
 /**
- * Lines whose English changed: the other languages still say the old ones.
- * Listed for whoever retells them.
+ * Lines whose English changed: the Vietnamese still says the old ones.
  */
 export const STORY_C4_REWORDED = [
   "story.ch4.dome.thatWasMe",
@@ -68,6 +71,7 @@ export const STORY_C4_REWORDED = [
   "story.ch4.morning.firstInWeeks",
   "story.ch4.morning.nobodys",
   "story.ch4.morning.smelledMochi",
+  "story.ch4.evening.missedABeat",
   "story.ch4.evening.weFindIt",
   "story.ch4.evening.outThere",
 ] as const satisfies readonly (keyof typeof storyC4)[];

@@ -1,9 +1,12 @@
 /**
- * Chapter 4's opening comic, before its first stage (T1): panels 1 to 4 of
+ * Chapter 4's opening comic, before its first stage (T1): panels 0 to 4 of
  * docs/story/chapter-4.md on claude/story-design (section 10, "Opening",
  * with its drawing and motion notes).
  */
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
+import { humSoFar } from "../hum-so-far";
+import { previously } from "../previously";
+import { CHAPTER_3_YAWN } from "./chapter-3-yawn";
 import { DOCK_PAGES } from "./chapter-4-dock";
 
 /** Asleep at the wheel, steering perfectly. */
@@ -38,6 +41,16 @@ export const CHAPTER_4_OPENING: Comic = {
   kicker: "story.ch4.kicker",
   title: "story.ch4.title",
   pages: [
+    // Panel 0 · "Previously": three Keepers back in tune; then the row, all
+    // of it asleep standing up.
+    humSoFar({
+      tuned: 3,
+      lines: ["story.ch4.before.hum", "story.ch4.before.count"],
+    }),
+    previously(CHAPTER_3_YAWN, "nobody-finished", {
+      caption: "story.ch4.previously",
+      then: ["story.ch4.before.mystowlSaw"],
+    }),
     {
       // Panel 1 · establishing · eye level, from the airship's rail · 4.5 s:
       // everyone in town asleep on their feet, and a small one asleep on a
