@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CharacterId, Snapshot } from "@arena/shared";
+import { OTHERS_VOLUME } from "../../apps/client/src/battle-sounds";
 import { BedVoices } from "../../apps/client/src/skill-audio/bed-voices";
 import { SheetLibrary } from "../../apps/client/src/skill-audio/sheet-library";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
@@ -208,7 +209,8 @@ describe("your own cast", () => {
       "end",
     ]);
   });
-  it("sounds without a press (not predicted), and to others", async () => {
+  it("sounds without a press (not predicted), and to others, quieter", async () => {
+    const loudest: Record<string, number> = {};
     for (const listener of ["me", "foe"]) {
       const { audio, played } = await skillAudio(["voltkit"]);
       for (const { s } of snapshots("voltkit", 3)) audio.observe(s, listener);
@@ -221,9 +223,9 @@ describe("your own cast", () => {
         "tick",
         "end",
       ]);
-      const loud = Math.max(...played.map((c) => c.gain));
-      if (listener === "foe") expect(loud).toBeLessThan(0.7);
+      loudest[listener] = Math.max(...played.map((c) => c.gain));
     }
+    expect(loudest.foe).toBeLessThanOrEqual(loudest.me * OTHERS_VOLUME);
   });
   it("refused: its sound ends early and no bed ever starts", async () => {
     const { audio, played } = await skillAudio(["voltkit"]);
@@ -242,6 +244,18 @@ describe("your own cast", () => {
     const { audio } = await skillAudio(["voltkit"]);
     expect(audio.press("hot-coals", "me")).toBe(false);
     expect(audio.press("tide-needle", "me")).toBe(false);
+  });
+});
+
+describe("a skill's level", () => {
+  it("is its kit's once a centred stereo panner has taken its 3 dB", async () => {
+    const { audio, played } = await skillAudio(["voltkit"]);
+    audio.press("static-lance", "me");
+    const { sheet, skills } = CHAMPION_SOUNDS.voltkit!;
+    const out = played[0].gain * Math.SQRT1_2;
+    expect(20 * Math.log10(out) + sheet.clips.lance.db).toBeCloseTo(
+      skills["static-lance"].cast.db,
+    );
   });
 });
 

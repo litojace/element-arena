@@ -56,7 +56,13 @@ const HOME = new Map<string, CharacterId>(
 export const kitOf = (ability: string): SkillKit | undefined =>
   CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
 
-const amplitude = (db: number) => 10 ** (db / 20);
+/**
+ * The gain that plays a clip at a part's level. A mono sound in the middle
+ * of a stereo panner loses 3 dB a side; the levels (kits/levels.ts) are what
+ * comes out of it, as for the synthesized casts, so that is given back.
+ */
+const gainFor = (db: number, clip: Clip) =>
+  Math.SQRT2 * 10 ** ((db - clip.db) / 20);
 
 interface Press {
   at: number;
@@ -185,7 +191,7 @@ export class SkillAudio {
     return this.out.playClip({
       buffer,
       span: { at: clip.at, length: clip.length },
-      gain: amplitude(part.db - clip.db) * how.volume,
+      gain: gainFor(part.db, clip) * how.volume,
       rate: 1 + (Math.random() * 2 - 1) * VARY,
       pan: how.pan,
       key: `skill:${owner}:${ability}:${name}`,
@@ -237,7 +243,7 @@ export class SkillAudio {
         buffer,
         from: clip.at,
         to: clip.at + clip.length,
-        gain: amplitude(part.db - clip.db) * (mine ? 1 : OTHERS_VOLUME * near),
+        gain: gainFor(part.db, clip) * (mine ? 1 : OTHERS_VOLUME * near),
         pan: mine ? pan * 0.5 : pan,
         left: bed.until - time,
         rise: part.rise,

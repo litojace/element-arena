@@ -54,7 +54,7 @@ export class SheetLibrary {
       () => (this.loading = undefined),
     );
   }
-  /** Seconds of sound held, for the memory measurements. */
+  /** Bytes of decoded sound held, for the memory measurements. */
   get bytes() {
     let bytes = 0;
     for (const buffer of this.sheets.values())
