@@ -111,6 +111,12 @@ random).
 **When you only watch** (knocked out, or a spectator) others' beds are 5 dB
 lower (`WATCHING_BEDS`), so their hits stand out.
 
+**Whose sounds are decoded** (`battle/scene-draw.ts`, `soundedChampions`):
+the champions whose art the battle draws, so a Spire climb has its Echoes'
+before the fight (11 champions a zone, plus the raiders'). A sheet is about
+2 MB decoded: a duel or 2v2 holds up to four, a climb about 11 to 15, some
+20 to 30 MB.
+
 The server and the snapshots are unchanged: everything needed was already
 sent. A bed starts only from the server's state, so a refused cast leaves
 none running. A champion without a sheet, or whose sheet isn't decoded,

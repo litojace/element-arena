@@ -60,6 +60,13 @@ export function sceneLooks(s: Snapshot): FighterLook[] {
     })),
   ];
 }
+/**
+ * The champions whose skill sounds a battle needs, each once: those whose art
+ * it draws, so a climb's Echoes have theirs decoded before the fight too.
+ */
+export const soundedChampions = (s: Snapshot) => [
+  ...new Set(sceneLooks(s).map((look) => look.character)),
+];
 /** A fighter's skill colour: a worn skin's, or the Echoes' violet. */
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
