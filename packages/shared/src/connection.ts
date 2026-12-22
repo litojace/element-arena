@@ -367,11 +367,6 @@ export const battlePerfSchema = z
       })
       .strict()
       .optional(),
-    /**
-     * The longest frame of the countdowns, the one that opens live play
-     * included (ms): a freeze there is in none of the numbers above.
-     */
-    countdownMax: z.number().min(0).max(10_000).optional(),
     /** Our step's median over the slowest 5% of frames (ms). */
     workSlow: z.number().min(0).max(10_000).optional(),
     /** Settings → Reduce motion was on at the match's end. */

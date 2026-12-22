@@ -126,7 +126,6 @@ export const KEEP = {
     "phases",
     "attacksSlow",
     "longFrames",
-    "countdownMax",
     "near",
     "workSlow",
     "reducedMotion",

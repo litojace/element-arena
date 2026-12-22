@@ -506,8 +506,6 @@ what was on screen. Each report now also carries:
   its longest script (`user-callback` is our drawing loop or a timer,
   `module-script` is code loading). A long frame with `blocked` near 0 was
   waiting on the graphics side. Rows before `blocked` came can't say.
-- `countdownMax`: the longest frame of the countdowns, the one that opens
-  live play included. A freeze there is in none of the other numbers.
 - `near` (22 Dec 2026): the seconds of live play, and the frames that missed
   30 fps (`slow`), within 250 ms of a skill of yours going off or landing
   (`skill`; basics are not counted), of a hit on you (`hit`, which wins
@@ -2226,8 +2224,7 @@ long-animation-frame entry stays open until the frame is drawn. Tested in
 Chromium with the page idle and only the compositor busy: one entry of
 579 ms, `blockingDuration` 0, no script. So `main` near the whole frame with
 `script` 0 fits a page that waited. `blocked` was added to tell that from
-browser work that is not script (this section's matches have none), and
-`countdownMax` for a freeze before live play. `by` can name a script that took under half a
+browser work that is not script (this section's matches have none). `by` can name a script that took under half a
 millisecond of the frame.
 
 **The freeze in the first second.**
@@ -2258,25 +2255,30 @@ millisecond of the frame.
   opened. Not proven: the cloud container has no GPU compositing, so the
   freeze itself never showed there.
 
-**The change: on Android the arrow is a layer of its own**
-(`match-badge.css`, `.own-layer`; set in `arena-scene.ts`). Paint tasks a
-second in the same replay (two runs each, software raster):
+**The change: on Android each arrow is a layer of its own**, the raid's
+toward an ally and toward an attack's answer too (`match-badge.css`,
+`.arrow-layers`; `arena-scene.ts` marks the frame). Paint tasks a second in
+the same replay (two runs each, software raster):
 
-| Layer of its own             | Fight's start | Two seconds in |
-| ---------------------------- | ------------- | -------------- |
-| none                         | 50, 51        | 19, 23         |
-| **the arrow**                | **16, 16**    | **3, 3**       |
-| none, opponent standing      | 52            | 5              |
-| the arrow, opponent standing | 15, 16        | 2, 3           |
+| Layer of its own                 | Fight's start | Two seconds in |
+| -------------------------------- | ------------- | -------------- |
+| none                             | 50, 51        | 19, 23         |
+| **the enemy arrow**              | **16, 16**    | **3, 3**       |
+| none, opponent standing          | 52            | 5              |
+| the enemy arrow, opponent stands | 15, 16        | 2, 3           |
+
+In a raid with all three arrows on the move: 179 paint tasks in three
+seconds without the layers, **7** with them (one run each).
 
 `#hud` on a layer of its own did as well with an opponent who moved, but
 not with one who stood still (52), and it moved the badge's words by part
 of a pixel. The menu button's or the countdown's own layer did nothing.
-Boxes and pixels stay as they were (`tests/visual/arrow-layer.spec.ts`);
-the page has as many layers as before. iPhone is left alone: it is smooth,
-and no iPhone browser runs here to check it on. Whether the freeze goes,
-only the phone can say. The raid's arrows toward allies and answers move
-the same way and were not measured.
+With the arrows' layers boxes stay the same and no pixel changes that an
+eye could see (`tests/visual/arrow-layer.spec.ts`: 2 levels of 255 in an
+arrow's glow; at 3× a dozen edge pixels of two icons, up to 23). A duel's
+page has as many layers as before. iPhone is left alone: it is smooth, and
+no iPhone browser runs here to check it on. Whether the freeze goes, only
+the phone can say.
 
 **Slow frames near hits and skills: cause not known.** Frames over 34 ms, in
 the three duels together: 1.03 a second near a hit on you, 0.86 near your
@@ -2290,6 +2292,10 @@ it isn't game logic or building the draw calls.
   is what is left; it was not measured.
 - Hit corrections don't explain it (the coordinator's count): over 7 days about 20 a minute in this
   phone's duels and 31 in iPhone duels, whose jank averages 0.000.
+
+- Two hits of the last match (`farHits`: Pyranda against Lumoth, Sandstorm
+  Canyon) left the fighter 65 and 66 px from the push the phone had worked
+  out. Not looked into.
 
 The scripts: branch `data/start-freeze` (data only, never merged).
 

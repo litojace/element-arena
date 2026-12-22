@@ -10,12 +10,14 @@ import {
 import { pictureDiff } from "./picture-diff";
 
 /**
- * The enemy arrow's own layer on Android (docs/network-performance.md,
- * section 31). It shows as the fight starts and moves every frame; without a
- * layer the browser drew it into a neighbour's and painted that one again
- * each time, about 50 paint tasks in the fight's first second, just where
- * the owner's Moto froze; with it, 16. Counted from Chromium's trace, not
- * timed. iPhone keeps the page as it was, and no pixel at rest may change.
+ * On Android every arrow over the court, toward the enemy, an ally or an
+ * attack's answer, is a layer of its own (docs/network-performance.md,
+ * section 31). They move every frame, the enemy's from the fight's first;
+ * without a layer the browser drew each into a neighbour's and painted that
+ * one again each time, about 50 paint tasks in a duel's first second, just
+ * where the owner's Moto froze; with it, 16. Counted from Chromium's trace,
+ * not timed. iPhone keeps the page as it was, and nothing at rest may look
+ * or sit differently.
  */
 const ANDROID =
   "Mozilla/5.0 (Linux; Android 16; moto g stylus - 2025) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36";
@@ -148,6 +150,99 @@ test("Android: the fight's start paints little of the page again", async ({
  */
 const EDGE_SMOOTHING = 32;
 
+/** Paint tasks over `ms`, in Chromium's trace. */
+async function paintsDuring(browser: Browser, page: Page, ms: number) {
+  await browser.startTracing(page, { categories: ["cc"] });
+  await page.waitForTimeout(ms);
+  const { traceEvents } = JSON.parse(
+    (await browser.stopTracing()).toString(),
+  ) as { traceEvents: { name: string; ph: string }[] };
+  return traceEvents.filter((e) => e.name === "RasterTask" && e.ph === "X")
+    .length;
+}
+
+test("Android: a raid's moving arrows paint little of the page again", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    userAgent: ANDROID,
+  });
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "emberwing" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  // The boss, a brazier to light and an ally, all off the screen, and your
+  // raider walking: three arrows on the move.
+  await page.evaluate(() => {
+    const w = window as any,
+      s = w.__snap;
+    s.phase = "playing";
+    s.raid.braziers = [
+      { x: 1420, y: 330, radius: 70, progress: 0, litUntil: 0 },
+    ];
+    s.raid.warnings = [
+      {
+        id: 4242,
+        kind: "brazier-lighting",
+        x: 800,
+        y: 450,
+        tx: 800,
+        ty: 450,
+        radius: 950,
+        at: s.time + 600,
+        startedAt: s.time,
+      },
+    ];
+    const me = s.players.find((p: any) => p.id === "me"),
+      boss = s.players.find((p: any) => p.raidBoss);
+    Object.assign(boss, { x: 1480, y: 420, vx: 0, vy: 0 });
+    let ally = s.players.find((p: any) => p !== me && p !== boss);
+    if (!ally) {
+      ally = { ...structuredClone(me), id: "ally", name: "Ally" };
+      s.players.push(ally);
+    }
+    Object.assign(ally, { x: 1400, y: 760, vx: 0, vy: 0 });
+    let turn = 0;
+    setInterval(() => {
+      turn += 0.06;
+      s.time += 1 / 30;
+      me.x = 420 + Math.cos(turn) * 60;
+      me.y = 470 + Math.sin(turn) * 60;
+      w.__push();
+    }, 1000 / 30);
+  });
+  for (const arrow of [
+    ".enemy-bearing.is-orbit",
+    ".ally-bearing",
+    ".answer-bearing",
+  ])
+    await expect(page.locator(arrow).first(), arrow).not.toHaveAttribute(
+      "hidden",
+      { timeout: 20_000 },
+    );
+  await page.waitForTimeout(2000);
+  const layers = await paintsDuring(browser, page, 3000);
+  await page.evaluate(() =>
+    document.querySelector(".arrow-layers")!.classList.remove("arrow-layers"),
+  );
+  await page.waitForTimeout(1000);
+  const none = await paintsDuring(browser, page, 3000);
+  console.log(
+    `paint tasks in 3 s of a raid: ${layers}, without layers ${none}`,
+  );
+  expect(layers).toBeLessThan(none / 2);
+  await context.close();
+});
+
 const LOOKS: Record<string, Look> = {
   "667x375": { width: 667, height: 375, touch: true },
   "844x390": { width: 844, height: 390, touch: true },
@@ -158,6 +253,8 @@ const LOOKS: Record<string, Look> = {
     dpr: 3,
     inset: 59,
   },
+  "an open Pixel Fold": { width: 841, height: 701, touch: true },
+  "an iPad 11's size": { width: 1210, height: 834, touch: true },
   desktop: { width: 1440, height: 900, touch: false, dpr: 1 },
 };
 for (const [name, look] of Object.entries(LOOKS))
@@ -174,47 +271,63 @@ for (const [name, look] of Object.entries(LOOKS))
       w.__push();
     });
     // The court moves and is not the page's, and the ping's dot changes
-    // colour by itself: hidden. The arrow stands still
-    // in the middle, on whole pixels, so only its layer can change it.
+    // colour by itself: hidden. One arrow of each kind stands still on whole
+    // pixels, so only its layer can change it.
     await page.addStyleTag({
       content:
         "#game,.player-nameplate,.ping-badge{visibility:hidden!important}" +
         ".enemy-bearing{display:flex!important;transform:translate(300px,150px)!important}" +
-        ".enemy-bearing span{transform:rotate(0.4rad)!important}" +
+        ".ally-bearing{transform:translate(360px,150px)!important}" +
+        ".answer-bearing{transform:translate(420px,150px)!important}" +
+        ":is(.enemy-bearing,.ally-bearing,.answer-bearing) span{transform:rotate(0.4rad)!important}" +
         "*{animation:none!important;transition:none!important}",
     });
+    await page.evaluate(() => {
+      const frame = document.querySelector(".arrow-layers")!;
+      frame.querySelector(".enemy-bearing")!.classList.add("is-orbit");
+      for (const kind of ["ally-bearing", "answer-bearing"]) {
+        const arrow = document.createElement("div");
+        arrow.className = kind;
+        arrow.innerHTML = '<span aria-hidden="true"></span>';
+        frame.append(arrow);
+      }
+    });
     await settle(page);
-    const arrow = page.locator(".enemy-bearing");
-    await arrow.evaluate((e) => e.classList.add("is-orbit"));
-    await expect(arrow).toHaveClass(/own-layer/);
+    const ARROWS = [".enemy-bearing", ".ally-bearing", ".answer-bearing"];
     const read = () =>
-      page.evaluate(() => ({
-        layer: getComputedStyle(document.querySelector(".enemy-bearing")!)
-          .willChange,
-        boxes: [
-          ".enemy-bearing",
-          ".enemy-bearing span",
-          "#hud",
-          "#battle-menu",
-          ".touch-pad",
-        ].map((s) => {
-          const r = document.querySelector(s)?.getBoundingClientRect();
-          return r && [s, r.x, r.y, r.width, r.height];
+      page.evaluate(
+        (arrows) => ({
+          layers: arrows.map(
+            (s) => getComputedStyle(document.querySelector(s)!).willChange,
+          ),
+          boxes: [
+            ...arrows.flatMap((s) => [s, `${s} span`]),
+            "#hud",
+            "#battle-menu",
+            ".touch-pad",
+          ].map((s) => {
+            const r = document.querySelector(s)?.getBoundingClientRect();
+            return r && [s, r.x, r.y, r.width, r.height];
+          }),
         }),
-      }));
+        ARROWS,
+      );
     const on = await read(),
       shotOn = await page.screenshot();
-    await arrow.evaluate((e) => e.classList.remove("own-layer"));
+    await page.evaluate(() =>
+      document.querySelector(".arrow-layers")!.classList.remove("arrow-layers"),
+    );
     const off = await read(),
       shotOff = await page.screenshot();
-    await info.attach("own layer", { body: shotOn, contentType: "image/png" });
+    await info.attach("own layers", { body: shotOn, contentType: "image/png" });
     await info.attach("without", { body: shotOff, contentType: "image/png" });
     if (process.env.VISUAL_SHOTS) {
       const file = `${process.env.VISUAL_SHOTS}/layer-${look.width}`;
       writeFileSync(`${file}-on.png`, shotOn);
       writeFileSync(`${file}-off.png`, shotOff);
     }
-    expect([on.layer, off.layer]).toEqual(["transform", "auto"]);
+    expect(on.layers).toEqual(ARROWS.map(() => "transform"));
+    expect(off.layers).toEqual(ARROWS.map(() => "auto"));
     expect(on.boxes).toEqual(off.boxes);
     const diff = await pictureDiff(page, shotOn, shotOff);
     console.log(`${name}: ${JSON.stringify(diff)}`);
@@ -225,6 +338,7 @@ for (const [name, look] of Object.entries(LOOKS))
 
 test("iPhone keeps its page as it was", async ({ browser }) => {
   const { context, page } = await duel(browser, IPHONE, LOOKS["844x390"]);
-  await expect(page.locator(".enemy-bearing")).not.toHaveClass(/own-layer/);
+  await expect(page.locator(".enemy-bearing")).toHaveCount(1);
+  await expect(page.locator(".arrow-layers")).toHaveCount(0);
   await context.close();
 });

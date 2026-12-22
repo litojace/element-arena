@@ -1362,8 +1362,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     } else battleQuality.pause();
     const fx = kit.fxFor(this);
     const raid = state?.raid;
-    if (state?.phase === "countdown" && !document.hidden)
-      battlePerf.countdown(now);
     battlePerf.frame(
       now,
       live,
@@ -1535,17 +1533,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         density: () => renderScale(),
       };
     }
-    // On Android the arrow is a layer of its own (match-badge.css).
-    this.enemyBearing.className =
-      deviceKind().os === "android"
-        ? "enemy-bearing own-layer"
-        : "enemy-bearing";
+    this.enemyBearing.className = "enemy-bearing";
     this.enemyBearing.hidden = true;
     this.enemyBearing.innerHTML =
       '<span aria-hidden="true">➜</span><strong></strong>';
     this.enemyBearingArrow = this.enemyBearing.querySelector("span")!;
     this.enemyBearingName = this.enemyBearing.querySelector("strong")!;
     $("game").parentElement!.append(this.enemyBearing);
+    // On Android every arrow in it is a layer of its own (match-badge.css).
+    $("game").parentElement!.classList.toggle(
+      "arrow-layers",
+      deviceKind().os === "android",
+    );
     this.cameras.main.setBackgroundColor("#142746");
     // Effect sprites are painted now, not when they first appear mid-fight
     // (the first hit, the first skill, the first pillar to crumble).
