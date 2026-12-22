@@ -80,9 +80,16 @@ export interface Backdrop {
    * picture (4:1, placed as that picture is). How bright it is, each panel
    * says (ComicPanel.lamp); full when it doesn't. `carried`: somebody's own
    * flame, so only what it lights is drawn. `behind`: it is behind them all
-   * and in the pictures, so only the dark without it is drawn.
+   * and in the pictures, so only the dark without it is drawn. `comes`: its
+   * glow is there from the start, the light itself fades in then.
    */
-  lamp?: { x: number; bottom: number; carried?: true; behind?: true };
+  lamp?: {
+    x: number;
+    bottom: number;
+    carried?: true;
+    behind?: true;
+    comes?: { at: number; over: number };
+  };
   /** Its sky is too dark for an ink caption: cream, as at night. */
   darkSky?: boolean;
 }

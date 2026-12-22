@@ -54,7 +54,8 @@ export const ROOTS_BACKDROPS = {
       ],
     },
     ground: "painted",
-    lamp: { x: 50, bottom: 29, carried: true },
+    // Nobody had left it there yet: only the old picture's own light.
+    lamp: { x: 50, bottom: 29, comes: BACK_TO_NOW },
   },
   "root-tunnel": {
     layers: {

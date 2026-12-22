@@ -106,6 +106,16 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-thrown {
   animation: sc-lamp var(--lamp-ms) ease-in-out var(--lamp-at) both;
 }
+/* One that comes in later than its glow. */
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  .sc-dark
+  > .is-lamp.is-coming {
+  --from: 0;
+  --to: 1;
+  animation: sc-lamp var(--comes-over) ease-in-out var(--comes-at) both;
+}
 @keyframes sc-lamp {
   from {
     opacity: var(--from);

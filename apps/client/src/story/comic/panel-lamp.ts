@@ -31,8 +31,16 @@ export function lampNode(place: Backdrop, at: NonNullable<Backdrop["lamp"]>) {
     "--y": `${100 - at.bottom}%`,
   });
   const parts = at.behind ? ["out"] : ["glow", "edge", "out"];
-  for (const part of at.carried || at.behind ? parts : [...parts, "lamp"])
-    node.append(el("i", `is-${part}`));
+  for (const part of parts) node.append(el("i", `is-${part}`));
+  if (!at.carried && !at.behind)
+    node.append(
+      el("i", at.comes ? "is-lamp is-coming" : "is-lamp", {
+        ...(at.comes && {
+          "--comes-at": `${at.comes.at}ms`,
+          "--comes-over": `${at.comes.over}ms`,
+        }),
+      }),
+    );
   node.setAttribute("aria-hidden", "true");
   return node;
 }
