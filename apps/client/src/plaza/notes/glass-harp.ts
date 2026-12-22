@@ -17,7 +17,7 @@ export function glassSvg(step: number, full: boolean) {
     foot = inside(47),
     base = `L${22 - foot} 46Q${22.6 - foot} 50.4 22 50.4T${22 + foot} 46`;
   const water = `<path class="gl-water" d="M${22 - w} ${top}${base}L${22 + w} ${top}Z"/><path class="gl-deep" d="M${21.9 - foot} 45${base}L${22.1 + foot} 45Q22 49 ${21.9 - foot} 45Z"/><ellipse class="gl-top" cx="22" cy="${top}" rx="${w}" ry="3"/><ellipse class="gl-ripple" cx="22" cy="${top}" rx="${w * 0.56}" ry="1.5"/>`;
-  return `<svg class="gl" viewBox="0 0 44 56" aria-hidden="true"><path class="gl-body" d="M3 6L5.9 47Q6.6 53.4 22 53.4T38.1 47L41 6"/>${full ? water : ""}<path class="gl-shine" d="M8.2 13L10 36"/><ellipse class="gl-rim" cx="22" cy="6" rx="19" ry="3.6"/></svg>`;
+  return `<svg class="gl" viewBox="0 0 44 56" aria-hidden="true"><path class="gl-body" d="M3 6L5.9 47Q6.6 53.4 22 53.4T38.1 47L41 6A19 3.6 0 0 0 3 6Z"/>${full ? water : ""}<path class="gl-shine" d="M8.2 13L10 36"/><ellipse class="gl-rim" cx="22" cy="6" rx="19" ry="3.6"/></svg>`;
 }
 
 /** The tray, and under each glass its shadow and the light its water lets
