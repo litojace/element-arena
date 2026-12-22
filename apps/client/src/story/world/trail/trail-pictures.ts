@@ -30,6 +30,8 @@ const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
     c1: { clouds: "vale-clouds", birds: "vale-birds" },
     // Dusk: its clouds are painted with the sky and the sea, no bird is up.
     c4: {},
+    // The Glare: its clouds are washed into the sky, every bird indoors.
+    c5: {},
   };
 
 /** The addresses of a chapter's pictures, or null when it has none yet. */

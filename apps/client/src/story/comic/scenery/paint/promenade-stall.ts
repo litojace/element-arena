@@ -90,7 +90,7 @@ export function archAndStall(c: Ctx) {
 }
 
 /** The stall at the context's origin: counter, rack, striped awning. */
-function stall(c: Ctx, s: number) {
+export function stall(c: Ctx, s: number) {
   const w = 380,
     top = 168,
     tall = 430;

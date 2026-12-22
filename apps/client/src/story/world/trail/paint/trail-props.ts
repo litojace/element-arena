@@ -7,9 +7,10 @@
  * (vale/shapes.ts) and draws them at the same size (vale/draw.ts).
  */
 import { HEIGHTS_SHAPES, type HeightsKind } from "./heights/shapes";
+import { PROMENADE_SHAPES, type PromenadeKind } from "./promenade/shapes";
 import { VALE_SHAPES, type ValeKind } from "./vale/shapes";
 
-export type PropKind = ValeKind | HeightsKind;
+export type PropKind = ValeKind | HeightsKind | PromenadeKind;
 
 export interface PropShape {
   /** Width and height at size 1, in painting units. */
@@ -42,4 +43,5 @@ export interface PropShape {
 export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
   ...VALE_SHAPES,
   ...HEIGHTS_SHAPES,
+  ...PROMENADE_SHAPES,
 };

@@ -7,6 +7,7 @@
  */
 import { castShade, type Ctx } from "../../../comic/scenery/paint/brush";
 import { HEIGHTS_DRAW } from "./heights/draw";
+import { PROMENADE_DRAW } from "./promenade/draw";
 import type { Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
@@ -16,6 +17,7 @@ import { VALE_DRAW } from "./vale/draw";
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...VALE_DRAW,
   ...HEIGHTS_DRAW,
+  ...PROMENADE_DRAW,
 };
 
 const stand = (p: Placement): Stand => ({

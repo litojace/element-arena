@@ -37,7 +37,7 @@ type Summit = readonly [x: number, high: number, wide: number];
  * A range of dark peaks: sharp summits, one flank each to the starlight,
  * a little snow caught in the high gullies, mist at their feet.
  */
-function peaks(
+export function peaks(
   c: Ctx,
   o: { base: number; range: readonly Summit[]; seed: number; col: RGB },
 ) {
