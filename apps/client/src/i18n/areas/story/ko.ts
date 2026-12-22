@@ -2,13 +2,21 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ko";
 import c2 from "./c2-ko";
+import { storyC1SoFar } from "./c1-sofar";
+import { storyC1Why } from "./c1-why";
+import { storyFinaleSoFar } from "./finale-sofar";
+import { storyFinaleWhy } from "./finale-why";
 import type { story } from "./en";
 import finale from "./finale-ko";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
   ...finale,
+  ...storyFinaleWhy,
+  ...storyFinaleSoFar,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
@@ -32,12 +40,23 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "에코 {n}웨이브: 캐릭터의 복제라 스킬도 전부 써요. 모두 돌려보내요.",
   "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
+  "story.rule.turbo": "스킬이 두 배 빨리 돌아와요.",
+  "story.rule.glass": "모든 공격이 50% 더 아파요.",
+  "story.rule.orbs": "오브가 두 배 자주 나와요.",
+  "story.rule.crown": "가운데 원을 혼자 지키면 라운드 승리.",
+  "story.rule.random": "깜짝! 라운드마다 랜덤 캐릭터.",
+  "story.rule.speed": "모두가 훨씬 빨리 달려요.",
+  "story.rule.giants": "모두 거대해 보여요. 공격 범위는 그대로예요.",
+  "story.rule.rush": "보석을 주워 집으로 가져와요.",
+  "story.rule.crown-chase": "움직이는 원을 혼자 지키면 라운드 승리.",
+  "story.rule.meteor-mayhem": "별이 떨어져요. 표시된 원을 피해요!",
+  "story.rule.ultimate-overload": "궁극기가 네 배 빨리 차요.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
   "story.result.kickerFinale": "스토리 · 마지막 장 · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
-  "story.stage.encore": "{stage} · Encore",
+  "story.stage.encore": "{stage} · 앙코르",
   "story.result.cleared": "스테이지 클리어!",
   "story.result.lost": "이번엔 아쉽네.",
   "story.result.saving": "별 저장 중…",
@@ -105,8 +124,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "적 {n}명을 {s}초 안에 연달아 쓰러뜨리기",
   "story.goal.roundElements": "서로 다른 속성 {n}개로 라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 계속 {pct}% 초과로 지키기",
-  "story.goal.escortAbove.fawnfare":
-    "Fawnfare 체력을 계속 {pct}% 초과로 지키기",
+  "story.goal.escortAbove.fawnfare": "그 아이 체력을 계속 {pct}% 초과로 지키기",
   "story.goal.dodgeBorrowed": "엘리트의 빌린 기술에 안 맞기",
   "story.goal.noNoteMissed": "음을 하나도 놓치지 않기",
   "story.goal.bumpBack": "0.5초 안에 콩 받아 주기",

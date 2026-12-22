@@ -1219,6 +1219,15 @@ export function maxHealth(id: CharacterId, mode?: MatchMode, players?: number) {
     ? CHARACTERS[id].health
     : Math.round(CHARACTERS[id].health * f);
 }
+/** The full health of a fighter on the court: what every bar, heal and share of health reads. */
+export function fullHealthOf(
+  p: Pick<Fighter, "character" | "healthScale">,
+  mode?: MatchMode,
+  players?: number,
+) {
+  const full = maxHealth(p.character, mode, players);
+  return p.healthScale === undefined ? full : Math.round(full * p.healthScale);
+}
 /** Seconds between basic attacks, including Kindle, in this mode. */
 export function basicInterval(
   character: Character,
@@ -1475,6 +1484,8 @@ export interface Fighter extends Vec {
    * `character` only names a kit it never uses.
    */
   body?: "fawnfare" | "mortar" | "octave-bubble" | "octave-fizz";
+  /** Its full health, times its champion's own, when not the usual (a story foe's `health`). */
+  healthScale?: number;
   /** This fighter's dash cooldown when not the usual (Spire blessings); prediction reads it too. */
   dashCd?: number;
   /** Equipped raid appearance (skin, aura, entrance, frame). */

@@ -1,5 +1,5 @@
 import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
-import { maxHealth } from "../../../../packages/shared/src/index";
+import { fullHealthOf } from "../../../../packages/shared/src/index";
 
 // A fighter's full health (docs/code-health-plan.md, step D1), moved out of main.ts as it was.
 
@@ -28,5 +28,5 @@ export function fullHealth(s: Snapshot, p: Fighter) {
     if (fullSeen.size > 64) fullSeen.clear();
     fullSeen.set(key, p.hp);
   }
-  return fullSeen.get(key) ?? maxHealth(p.character, s.mode, s.players.length);
+  return fullSeen.get(key) ?? fullHealthOf(p, s.mode, s.players.length);
 }

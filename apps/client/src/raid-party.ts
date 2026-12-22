@@ -10,7 +10,7 @@
  * bar's fill and state, and only when it changed (no markup rebuilt, no
  * layout read, per CLAUDE.md "Keeping battles smooth").
  */
-import { maxHealth, type Fighter, type Snapshot } from "@arena/shared";
+import { fullHealthOf, type Fighter, type Snapshot } from "@arena/shared";
 import { isRaider } from "../../../packages/shared/src/raid";
 import "./screens/raid-party.css";
 import { t } from "./i18n";
@@ -78,10 +78,7 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
     const down = r.downed[p.id];
     const share = Math.max(
       0,
-      Math.min(
-        1,
-        p.hp / maxHealth(p.character, state.mode, state.players.length),
-      ),
+      Math.min(1, p.hp / fullHealthOf(p, state.mode, state.players.length)),
     );
     const fill = down ? down.progress : share;
     const look = down ? "down" : share <= LOW_HEALTH ? "low" : "ok";

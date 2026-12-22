@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
 import { expectNoFontFallback } from "./font-fallback";
-import { openHub, pushUntilBattle, settle, snap } from "./helpers";
+import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { openStageRoom } from "./story-stage-open";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
@@ -18,32 +18,6 @@ const SIZES = [
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 const STAGES = ["c1-t3", "c1-s2"];
-
-/** The stage's briefing, from its real room. */
-async function openStageRoom(page: Page, stageId: string, lang: Locale) {
-  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
-  const errors = await openHub(page);
-  await page.evaluate(
-    async ([path, id]) => {
-      const w = window as any;
-      w.__stage = (await import(/* @vite-ignore */ path!)).stageSnapshots(id);
-      w.__room("pvp", { mode: "duel", phase: "briefing" });
-      w.__snap = { ...w.__stage.briefing, code: w.__snap.code };
-      const reply = w.__reply;
-      w.__reply = (ev: string, data: unknown) =>
-        ev === "story-stage"
-          ? { ok: true, id: "me", token: "t", code: w.__snap.code }
-          : reply(ev, data);
-    },
-    ["/story-stage-room.ts", stageId],
-  );
-  await expect
-    .poll(() => page.evaluate(() => !!(window as any).__storyStage))
-    .toBe(true);
-  await page.evaluate((id) => (window as any).__storyStage.start(id), stageId);
-  await pushUntilBattle(page);
-  return errors;
-}
 
 for (const lang of ["en", "es", "vi"] as const)
   for (const size of SIZES)
@@ -76,8 +50,12 @@ for (const lang of ["en", "es", "vi"] as const)
         await expect(page.locator("#raid-instructions")).toBeEnabled({
           timeout: 40_000,
         });
-        if (lang === "en")
-          await expect(card).not.toContainText(/floor|blessing|climb/i);
+        // The Spire's words, but for the stage's reason: its chapter wrote it.
+        if (lang === "en") {
+          const why = await card.locator(".story-why").innerText();
+          const said = (await card.innerText()).replace(why, "");
+          expect(said).not.toMatch(/floor|blessing|climb/i);
+        }
         // The one button stands in the middle of its foot, at every width.
         const [foot, button] = await Promise.all(
           [".rc-foot", "#raid-instructions"].map((at) =>

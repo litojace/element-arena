@@ -78,7 +78,7 @@ export const storyFinale = {
   "story.finale.allOfUs": "All of us.",
   "story.finale.iWasWrong": "I was wrong.",
   "story.finale.halfRight":
-    "Tidelotl said our tussles shake things loose. …It was half right.",
+    "Tidelotl said our tussles shook its sea. …It was half right.",
   "story.finale.everyEcho": "Every Echo we ever shook loose. They hear it too.",
   "story.finale.thisSide": "Nobody snuffs anybody. I've got this side.",
   "story.finale.satDown": "…Mine sat down. Mine NEVER sits down.",
@@ -104,7 +104,7 @@ export const storyFinale = {
   "story.finale.wokeUp":
     "It slept for a hundred years. This season it woke up, and heard a song.",
   "story.finale.sangAlong": "So it sang along.",
-  "story.finale.oneNoteShort": "It isn't broken. It's one note short.",
+  "story.finale.oneNoteShort": "The Hum isn't broken. It's one note short.",
   "story.finale.justNew": "So it isn't wrong. It's just new.",
   "story.finale.scaredToSing":
     "So how do you find your note if you're scared to sing?",

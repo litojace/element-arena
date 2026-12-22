@@ -48,7 +48,7 @@ import {
   RULES,
   SPARK_TRAIL,
   blocked,
-  maxHealth,
+  fullHealthOf,
   type Ability,
   type Fighter,
   type Input,
@@ -81,6 +81,7 @@ import {
   spireCatchUpPicks,
   spireCourtCap,
   spireResumeFloor,
+  floorsRoster,
   spireRoster,
   spireScale,
   spireStartCheckpoint,
@@ -239,9 +240,9 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * all behind the loading screen (scene-draw.ts, `sceneLooks`).
      */
     private echoRoster(): SpireState["roster"] {
-      if (!this.ownFloor) return spireRoster(this.zone);
-      const echoes = this.ownFloor.def.waves.flat();
-      return [...new Set(echoes.map((echo) => echo.character))];
+      return this.ownFloor
+        ? floorsRoster([this.ownFloor.def])
+        : spireRoster(this.zone);
     }
     /**
      * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
@@ -436,7 +437,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       // Everyone stands again, at full health, at the stairs.
       this.heroes().forEach((p, i) => {
         Object.assign(p, {
-          hp: maxHealth(p.character, this.mode),
+          hp: fullHealthOf(p, this.mode),
           ...spireRaiderSpawn(i),
           vx: 0,
           vy: 0,
@@ -609,6 +610,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         angle: Math.atan2(near.y - y, near.x - x),
         ...(echo.elite ? { elite: true } : {}),
       });
+      if (echo.health !== undefined) this.ownHealth(p, echo.health);
       this.bots.set(
         id,
         new BotBrain(
@@ -875,14 +877,14 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
         if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)
-          this.heal(source, maxHealth(source.character, this.mode) * harvest);
+          this.heal(source, fullHealthOf(source, this.mode) * harvest);
       }
       if (isRaider(target) && target.hp > 0 && dealt > 0) {
         const guard = blessing(this, target, "bastion");
         if (
           guard &&
           !this.bastionUsed.has(target.id) &&
-          target.hp < maxHealth(target.character, this.mode) * SPIRE_BASTION_AT
+          target.hp < fullHealthOf(target, this.mode) * SPIRE_BASTION_AT
         ) {
           this.bastionUsed.add(target.id);
           this.status(target, "shield", guard, target.id);

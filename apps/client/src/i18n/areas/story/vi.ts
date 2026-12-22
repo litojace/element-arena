@@ -2,13 +2,21 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
 import c2 from "./c2-vi";
+import { storyC1SoFar } from "./c1-sofar";
+import { storyC1Why } from "./c1-why";
+import { storyFinaleSoFar } from "./finale-sofar";
+import { storyFinaleWhy } from "./finale-why";
 import type { story } from "./en";
 import finale from "./finale-vi";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
   ...finale,
+  ...storyFinaleWhy,
+  ...storyFinaleSoFar,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
@@ -32,6 +40,17 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
+  "story.rule.turbo": "Chiêu hồi nhanh gấp đôi.",
+  "story.rule.glass": "Đòn nào cũng đau hơn 50%.",
+  "story.rule.orbs": "Ngọc rơi nhiều gấp đôi.",
+  "story.rule.crown": "Đứng một mình trong vòng giữa sân để thắng hiệp.",
+  "story.rule.random": "Bất ngờ chưa! Mỗi hiệp một tướng ngẫu nhiên.",
+  "story.rule.speed": "Ai cũng chạy nhanh hơn hẳn.",
+  "story.rule.giants": "Ai cũng to đùng. Tầm đánh vẫn như cũ.",
+  "story.rule.rush": "Nhặt đá quý rồi mang về nhà.",
+  "story.rule.crown-chase": "Giữ một mình vòng tròn di động để thắng hiệp.",
+  "story.rule.meteor-mayhem": "Sao đang rơi. Né mấy vòng tròn báo trước nha!",
+  "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
   "story.result.kickerFinale": "Cốt truyện · Phần kết · {stage}",
@@ -107,7 +126,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ Fawnfare luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ nó luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.noNoteMissed": "Không trật nốt nào",
   "story.goal.bumpBack": "Húc chào lại trong nửa giây",

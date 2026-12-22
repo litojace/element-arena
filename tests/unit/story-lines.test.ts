@@ -125,4 +125,13 @@ describe("a story room's names", () => {
     expect(e.players[1].title).toBe("Aliado");
     expect(e.players[2].name).toBe("Eco de Pangrove");
   });
+
+  it("knows an Echo that fights as another champion", async () => {
+    await setLocale("vi");
+    const s = snapshot();
+    // Random fighters: the seat keeps its name, and plays someone else.
+    s.players[2].character = "mystowl";
+    localizeStoryNames(s);
+    expect(s.players[2].name).toBe("Echo Pangrove");
+  });
 });

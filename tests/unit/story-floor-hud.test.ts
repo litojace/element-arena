@@ -7,6 +7,7 @@ import { resetHealthTrails } from "../../apps/client/src/raid-health-trail";
 import { spireHudView } from "../../apps/client/src/raid-hud";
 import { resetStoryLines } from "../../apps/client/src/story/story-lines";
 import { storyFloorLine } from "../../apps/client/src/story/story-floor";
+import { stageWhy } from "../../apps/client/src/story/stage-why";
 import { storyFloorCard } from "../../apps/client/src/story/story-floor-card";
 import { openStage } from "../helpers/story-room";
 
@@ -101,12 +102,29 @@ describe("a story stage's briefing in a Spire room", () => {
     const { briefing } = room(stage("c1-t3"));
     const { kicker, title, body } = card(briefing);
     expect([kicker, title]).toEqual([
-      "Story · Chapter 1 · Stage 3",
+      "Story · Chapter 1 · Stage 3 · Echoes in the Columns",
       "Beat every Echo!",
     ]);
     expect(body).toContain("3 waves of Echoes");
     expect(body.match(/<li>/g)).toHaveLength(3);
-    expect(body).not.toMatch(/floor|bless|climb/i);
+    // Its reason is its chapter's own words ("climb over").
+    const why = stageWhy("c1-t3");
+    expect(body).toContain(why);
+    expect(body.replace(why, "")).not.toMatch(/floor|bless|climb/i);
+  });
+  it("says the stage's rule too", () => {
+    const { body } = card(room(stage("c1-t3")).briefing);
+    expect(body.match(/spire-lead/g)).toHaveLength(1);
+    const row = stage("c1-t3");
+    const rules = row.rules;
+    row.rules = [{ kind: "mutator", id: "turbo" }];
+    try {
+      expect(card(room(row).briefing).body).toContain(
+        "Skills come back twice as fast.",
+      );
+    } finally {
+      row.rules = rules;
+    }
   });
   it("names an elite stage's captain", () => {
     const { briefing } = room(stage("c1-s2"));

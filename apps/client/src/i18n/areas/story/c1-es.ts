@@ -7,6 +7,14 @@ const lines: Lines<typeof storyC1> = {
 
   // The opening, before stage 1.
   "story.ch1.title": "Una montaña no pregunta",
+  "story.name.c1-t1": "Hola.",
+  "story.name.c1-t2": "No despiertes a la montaña",
+  "story.name.c1-t3": "Ecos entre las columnas",
+  "story.name.c1-t4": "Viejos conocidos",
+  "story.name.c1-t5": "Carrera de rocas",
+  "story.name.c1-t7": "Toc, toc",
+  "story.name.c1-t8": "Una montaña no pregunta",
+  "story.name.c1-s2": "El trasero invicto",
   "story.ch1.opening.place": "Valle Lanapiedra.",
   "story.ch1.opening.came":
     "Vienes por el Coliseo. El camino, cerrado. Por una roca.",

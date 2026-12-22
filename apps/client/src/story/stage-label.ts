@@ -1,6 +1,6 @@
 /** What a story stage is called, wherever it is named. */
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
-import { t } from "../i18n";
+import { t, translated } from "../i18n";
 import { esc } from "../ui/components";
 
 /** "Stage 2", "Side stage 1", with " · Encore" for an Encore. */
@@ -32,3 +32,12 @@ export function stageKicker(stageId: string, encore: boolean) {
     ? t("story.result.kickerFinale", { stage })
     : t("story.result.kicker", { chapter: chapter?.order ?? 1, stage });
 }
+/**
+ * A briefing's first line, the same in every kind of room: "Story · Chapter
+ * 1 · Stage 2 · Don't Wake the Mountain". A chapter names its stages as
+ * `story.name.<stage id>`; one without a name ends at its number.
+ */
+export const briefingKicker = (stageId: string, encore: boolean) =>
+  [stageKicker(stageId, encore), translated(`story.name.${stageId}`, "")]
+    .filter(Boolean)
+    .join(" · ");

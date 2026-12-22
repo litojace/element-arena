@@ -2,13 +2,21 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
 import c2 from "./c2-zh-Hans";
+import { storyC1SoFar } from "./c1-sofar";
+import { storyC1Why } from "./c1-why";
+import { storyFinaleSoFar } from "./finale-sofar";
+import { storyFinaleWhy } from "./finale-why";
 import type { story } from "./en";
 import finale from "./finale-zh-Hans";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
   ...finale,
+  ...storyFinaleWhy,
+  ...storyFinaleSoFar,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
@@ -32,6 +40,17 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "{n} 波回响：英雄的复制体，技能一个不少。把它们全送走。",
   "story.rule.noUltimate": "本关不能用大招。",
+  "story.rule.turbo": "技能恢复速度翻倍。",
+  "story.rule.glass": "每一击伤害都多 50%。",
+  "story.rule.orbs": "能量球出现得多一倍。",
+  "story.rule.crown": "独占场中央的圆圈就能赢下这一回合。",
+  "story.rule.random": "惊喜！每回合随机换英雄。",
+  "story.rule.speed": "所有人都跑得飞快。",
+  "story.rule.giants": "所有人都变得超大，攻击范围不变。",
+  "story.rule.rush": "捡起宝石，带回家。",
+  "story.rule.crown-chase": "独占移动的圆圈就能赢下这一回合。",
+  "story.rule.meteor-mayhem": "星星在往下掉，躲开标出来的圆圈！",
+  "story.rule.ultimate-overload": "大招充能快四倍。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
   "story.result.kickerFinale": "剧情 · 终章 · {stage}",
@@ -103,7 +122,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
   "story.goal.roundElements": "用 {n} 种不同元素赢下一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
-  "story.goal.escortAbove.fawnfare": "让 Fawnfare 的血量始终高于 {pct}%",
+  "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
   "story.goal.noNoteMissed": "一个音都不漏",
   "story.goal.bumpBack": "半秒内撞回去",

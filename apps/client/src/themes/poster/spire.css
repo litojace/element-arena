@@ -47,7 +47,7 @@
   .rc-card.is-briefing.is-story
   .rc-head
   > .ui-title {
-  margin-top: 5px;
+  margin-top: 6px;
 }
 /* Its button alone, with no note beside it: in the middle, as on a phone
    (match-sheet.css). A Keeper's briefing has its note, which fills the row. */

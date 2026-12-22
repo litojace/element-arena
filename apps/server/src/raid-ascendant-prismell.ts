@@ -48,7 +48,7 @@ import {
   ASCENDANT_PRISMELL as A,
   PRISMATAIL as P,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   angleDifference,
   ascendantPrismellPattern,
   isAscendant,
@@ -1263,7 +1263,7 @@ export class AscendantPrismellArena extends AscendantPrismellRules(
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetPrismReads();
     r.lightSources = undefined;
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

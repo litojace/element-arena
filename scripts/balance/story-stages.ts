@@ -9,7 +9,10 @@
  * stood (the ally rule's target weight, measured) and how much of their
  * damage landed on an ally meanwhile. On a stage with someone to guard
  * (escort.ts): the most it lost within one second, in a middling game and
- * in the worst, so that nobody ever downs it in one burst.
+ * in the worst, so that nobody ever downs it in one burst. Last, the hardest
+ * single hit the player took, as a share of their full health and counted
+ * whole: the game stops a hit at the health that is left, which would hide
+ * one that takes a full bar.
  *
  *   npx tsx scripts/balance/story-stages.ts <easy|normal|hard|human|expert> <games> [stage,stage…|-] [encore]
  *
@@ -21,7 +24,7 @@
  * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
  * {"c1-t3":{"foes":[…]}}) tries other rows for a stage.
  */
-import { FIGHTER_IDS } from "../../packages/shared/src/index.ts";
+import { FIGHTER_IDS, fullHealthOf } from "../../packages/shared/src/index.ts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog.ts";
 import type { StoryChapter } from "../../packages/shared/src/story/types.ts";
 import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale.ts";
@@ -36,6 +39,7 @@ import {
   createStoryRoom,
   seatStory,
   storyRoomBuilt,
+  type StoryRoom,
 } from "../../apps/server/src/story/story-room.ts";
 
 (STORY_CHAPTERS as StoryChapter[]).push(FINALE_CHAPTER);
@@ -66,6 +70,21 @@ for (const chapter of STORY_CHAPTERS)
   for (const stage of chapter.stages)
     if (rows[stage.id]) Object.assign(stage, rows[stage.id]);
 
+/** The hardest hit so far on the player, a share of their full health. */
+interface HardestHit {
+  share: number;
+  by: string;
+}
+
+/** The player's hits are told whole; what they lose stays the same (health stops at 0). */
+function countHitsWhole(room: StoryRoom) {
+  const limit = room.damageLimit.bind(room);
+  room.damageLimit = (target) => {
+    const most = limit(target);
+    return target.id === "P" && most >= target.hp ? Infinity : most;
+  };
+}
+
 for (const chapter of STORY_CHAPTERS)
   for (const stage of chapter.stages) {
     if (only ? !only.includes(stage.id) : chapter === FINALE_CHAPTER) continue;
@@ -80,6 +99,7 @@ for (const chapter of STORY_CHAPTERS)
       hitPlayer = 0;
     const stars = [0, 0, 0];
     const bursts: number[] = [];
+    const hardest: HardestHit = { share: 0, by: "" };
     for (let g = 0; g < games; g++) {
       const seed = base + g * 131;
       const champion = FIGHTER_IDS[g % FIGHTER_IDS.length];
@@ -92,8 +112,11 @@ for (const chapter of STORY_CHAPTERS)
         seed,
       );
       arena.bots.set("P", new BotBrain("P", level, seed * 7 + 3));
+      countHitsWhole(arena);
       arena.start();
       arena.acknowledgeInstructions("P");
+      const me = arena.players.find((p) => p.id === "P")!;
+      const full = fullHealthOf(me, arena.mode, arena.players.length);
       let seen = 0;
       const guarded = arena.players.find((p) =>
         p.id.startsWith("story-escort"),
@@ -109,6 +132,15 @@ for (const chapter of STORY_CHAPTERS)
           if (lately.length > 30) lately.shift();
           burst = Math.max(burst, Math.max(...lately) - guarded.hp);
         }
+        const fresh = arena.events.filter((e) => e.id > seen);
+        seen = fresh.at(-1)?.id ?? seen;
+        for (const e of fresh)
+          if (e.kind === "hit" && e.target === "P" && e.source !== "P")
+            if ((e.value ?? 0) / full > hardest.share) {
+              hardest.share = (e.value ?? 0) / full;
+              const by = arena.players.find((p) => p.id === e.source);
+              hardest.by = `${e.abilityId ?? "a hit"} from ${by?.name ?? "the court"} on ${champion}`;
+            }
         if (!run.allyIds.length) continue;
         // Only while the player and every ally stand: a choice to make.
         const choosing =
@@ -116,9 +148,7 @@ for (const chapter of STORY_CHAPTERS)
           !arena.players.some(
             (p) => (p.id === "P" || run.allyIds.includes(p.id)) && p.hp <= 0,
           );
-        for (const e of arena.events) {
-          if (e.id <= seen) continue;
-          seen = e.id;
+        for (const e of fresh) {
           if (
             !choosing ||
             e.kind !== "hit" ||
@@ -143,7 +173,6 @@ for (const chapter of STORY_CHAPTERS)
         // What it was stuck on, for whoever looks into it.
         const raid = (arena as { raid?: { message: string; elapsed: number } })
           .raid;
-        const me = arena.players.find((p) => p.id === "P")!;
         console.error(
           `  unfinished: ${stage.id} game ${g} (${champion}), ${arena.phase}` +
             (raid ? `, ${Math.round(raid.elapsed)} s: ${raid.message}` : "") +
@@ -171,6 +200,7 @@ for (const chapter of STORY_CHAPTERS)
         onAlly + onPlayer
           ? `foes after an ally ${Math.round((100 * onAlly) / (onAlly + onPlayer))}% of the time (ally:player ${(onAlly / Math.max(1, onPlayer)).toFixed(2)}), damage ally:player ${(hitAlly / Math.max(1, hitPlayer)).toFixed(2)}`
           : "",
+        `hardest hit ${Math.round(100 * hardest.share)}% (${hardest.by})`,
       ]
         .filter(Boolean)
         .join(" · "),
