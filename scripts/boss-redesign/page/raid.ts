@@ -6,6 +6,7 @@ import {
 } from "../../../tests/visual/harness/rooms";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import type { BossForm } from "../boss-form";
+import { sameRaid } from "./even";
 
 /** Where the boss stands (arena px); each of the twins stands a step to its side. */
 const BOSS_SPOT = [800, 400];
@@ -45,6 +46,7 @@ export async function stageRaid({ boss, phase, form, copies }: BossForm) {
   arena.add("p2", "Frost", "glacelle");
   arena.configure(1);
   arena.start();
+  sameRaid(arena);
   arena.phase = "playing";
   arena.raid.gilded = form === "gilded";
   arena.nextAttack = 1e6;

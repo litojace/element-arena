@@ -750,6 +750,8 @@ const place = (
 // ── the waterline ──
 /** The water's surface in the rig's frame (y, just below the origin). */
 const WATER_LINE = -7;
+/** How far below the water a gill held out over it may reach. */
+const OVER_WATER = 60;
 const RING_N = 18;
 interface RingPoint {
   /** The rig's frame. */
@@ -989,6 +991,11 @@ function oneBoss(
   }
   const bodyCut = cutOf(body),
     headCut = cutOf(head);
+  // A gill held out over the water shows whole until a dive takes it under.
+  const overCut =
+    headCut === undefined
+      ? undefined
+      : headCut + OVER_WATER * Math.min(1, Math.max(0, P.h / 12));
   if (pre === "") {
     for (const s of [body, head]) if (isSection(s)) sea.sections.push(s);
   }
@@ -1145,14 +1152,20 @@ function oneBoss(
           mul(T(g.x, g.y), mul(R(rot), mul(g.base, S(1 + P.flare * 0.14)))),
         );
         // calm, lit, or (as a chapter turns) lit fading in over calm
-        if (lit < 1) put(`gill${side}${i}`, g.piece, m, headCut);
+        const cut = g.over ? overCut : headCut,
+          // …and it melts away as its root goes down.
+          seen =
+            g.over && cut !== undefined
+              ? Math.min(1, Math.max(0, (cut - m[5]) / 24))
+              : 1;
+        if (lit < 1) put(`gill${side}${i}`, g.piece, m, cut, seen);
         if (lit > 0)
           put(
             lit < 1 ? `gillhot${side}${i}` : `gill${side}${i}`,
             build.hot(g.piece),
             m,
-            headCut,
-            lit,
+            cut,
+            lit * seen,
           );
       };
       const order: {
@@ -1160,11 +1173,12 @@ function oneBoss(
         i: LotlGill;
         z: number;
         front: boolean;
+        over?: boolean;
       }[] = [];
       for (const side of ["L", "R"] as const)
         for (const i of [0, 1, 2] as const) {
           const g = build.gill(hv, side, i);
-          if (g) order.push({ side, i, z: g.z, front: g.front });
+          if (g) order.push({ side, i, z: g.z, front: g.front, over: g.over });
         }
       order.sort((a, b) => a.z - b.z);
       for (const o of order) if (!o.front) gill(o.side, o.i);
@@ -1177,8 +1191,9 @@ function oneBoss(
       for (const { key, piece, m } of build.face(hv, P))
         put(key, piece, mul(hm, mul(m, puff)), headCut);
       if (crown) put("crownF", `crownF_${hv}`, mul(hm, puff), headCut);
-      for (const o of order) if (o.front) gill(o.side, o.i);
+      for (const o of order) if (o.front && !o.over) gill(o.side, o.i);
       veil(head, "h");
+      for (const o of order) if (o.front && o.over) gill(o.side, o.i);
       const at = (x: number, y: number, o: { x: number; y: number }) => {
         o.x = hm[0] * x + hm[2] * y + hm[4];
         o.y = hm[1] * x + hm[3] * y + hm[5];

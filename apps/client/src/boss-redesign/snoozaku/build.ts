@@ -80,12 +80,15 @@ export const BUILD: SnoozakuBuild = {
   face(view, P) {
     const back = P.ears ?? 0,
       out = [...ears(view, back, false), part("head", `head_${view}`)];
-    if (view < 3)
+    if (view < 3) {
+      const eyes = part("eyes", `eyes_${view}_${P.expr}`),
+        trunk = part("trunk", `trunk_${view}_${P.trunk}`);
       out.push(
         part("mouth", `mouth_${view}_${P.mouth}`),
-        part("eyes", `eyes_${view}_${P.expr}`),
-        part("trunk", `trunk_${view}_${P.trunk}`),
+        // From the side its near eye is nearer to us than the trunk.
+        ...(view === 2 ? [trunk, eyes] : [eyes, trunk]),
       );
+    }
     return [...out, ...ears(view, back, true)];
   },
   cap: VIEWS.map((_, view) => {

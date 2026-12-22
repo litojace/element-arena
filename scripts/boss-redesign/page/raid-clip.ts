@@ -6,6 +6,7 @@ import {
 } from "../../../tests/visual/harness/rooms";
 import type { RaidAttack } from "../../../packages/shared/src/raid";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+import { sameRaid } from "./even";
 
 /** Something that happens at a moment of the clip. */
 export interface Beat {
@@ -60,6 +61,7 @@ export function playRaid(scene: Scene) {
   arena.add("p2", "Frost", "glacelle");
   arena.configure(3);
   arena.start();
+  sameRaid(arena);
   arena.phase = "playing";
   arena.raid.gilded = !!scene.gilded;
   const boss = arena.boss();

@@ -18,21 +18,21 @@ const ball = (y: number, z: number, r: number): Ball => ({
 /** From inside the brow to the tip. */
 const POSES: Record<SnoozakuTrunk, Ball[]> = {
   rest: [
-    ball(1, 40, 11),
+    ball(0, 46, 10.5),
     ball(-3, 54, 13.5),
     ball(-13, 63, 12.5),
     ball(-25, 68, 11),
     ball(-32, 77, 11.5),
   ],
   up: [
-    ball(1, 40, 11),
+    ball(0, 46, 10.5),
     ball(-3, 56, 13.5),
     ball(-8, 70, 12.5),
     ball(0, 81, 11),
     ball(14, 83, 12),
   ],
   slam: [
-    ball(1, 40, 11),
+    ball(0, 46, 10.5),
     ball(-7, 56, 13.5),
     ball(-26, 68, 13),
     ball(-47, 79, 12),

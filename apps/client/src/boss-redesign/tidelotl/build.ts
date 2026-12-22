@@ -31,16 +31,16 @@ const GILLS: [Place[], Place[]][] = [
     ],
     [
       [-60, -34, -138, 1.04, true],
-      [-72, -4, -172, 1.06, true],
-      [-64, 24, 156, 1, true],
+      [-72, -6, -168, 1.06, true],
+      [-66, 20, 166, 0.98, true],
     ],
   ],
   [
     [[4, -62, -82, 0.72, false]],
     [
       [-20, -34, -122, 1.06, true],
-      [-32, -2, -166, 1.1, true],
-      [-24, 26, 160, 1, true],
+      [-32, -6, -160, 1.1, true],
+      [-26, 20, 172, 0.98, true],
     ],
   ],
   [
@@ -82,6 +82,7 @@ function frond(view: number, side: LotlSide, i: LotlGill): LotlFrond | null {
     x,
     y,
     front,
+    over: true,
     // The lowest nearest: each lies over the one above.
     z: (front ? 0.5 : -0.5) + i * 0.1,
     base: along(way * DEG, long),

@@ -17,7 +17,7 @@ import { add, unit, vec } from "../kit/view";
 
 const BEAD = 7.6;
 export const FEELER_BOX: Box = [-16, -56, 16, 14];
-export const FEELER_ROOT = { x: 0, y: 1, r: 6 };
+export const FEELER_ROOT = { x: 0, y: 4, r: 12 };
 
 /** Where the two stand on the head in a view: root, lean and length seen. */
 export const feelersAt = (view: number) =>

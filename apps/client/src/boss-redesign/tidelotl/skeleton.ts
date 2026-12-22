@@ -35,6 +35,8 @@ export interface LotlFrond extends Pt {
   piece: string;
   /** In front of the head, or behind it. */
   front: boolean;
+  /** It hangs out over the water, which then neither hides nor washes over it; a dive takes it under as the rest. */
+  over?: boolean;
   /** Nearer ones are drawn over farther ones. */
   z: number;
   /** Its own turn, stretch and side, before it waves. */

@@ -42,8 +42,8 @@ export const LIMB: Mass[] = [
 
 export const EYE = { x: 29, y: 10 };
 export const BROW = { x: 29, y: 31 };
-/** In profile the eye sits back from the trunk, or it would hide it. */
-export const PROFILE = 7;
+/** How far the near eye sits back in each view, clear of the trunk. */
+export const EYE_BACK = [0, 5, 20];
 export const CHEEKS = [1, -1].map((side) => ({
   at: vec(42 * side, -12, 38),
   r: 17,

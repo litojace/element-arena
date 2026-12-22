@@ -12,7 +12,7 @@ import {
 } from "../kit/eye";
 import type { Materials } from "./palette";
 import { onHead } from "./place";
-import { BROW, EYE, PROFILE } from "./shape";
+import { BROW, EYE, EYE_BACK } from "./shape";
 
 /** A brow: how far up it is, and its inner end pressed down. */
 interface Brow {
@@ -77,10 +77,10 @@ const LASHES: Lash[] = [
   [3, 0.34, -0.34, 1.1],
 ];
 
-const back = (view: number) => (view === 2 ? PROFILE : 0);
+const back = (view: number, side: number) => (side === 1 ? EYE_BACK[view] : 0);
 /** The eye on a side (1 its left), or none where the view hides it. */
 function eyeOn(view: number, side: 1 | -1, big = 1): Eye | undefined {
-  const p = onHead(view, (EYE.x + back(view)) * side, EYE.y);
+  const p = onHead(view, (EYE.x + back(view, side)) * side, EYE.y);
   if (p.facing < 0.1) return undefined;
   return {
     at: p,
@@ -130,7 +130,7 @@ function paintBrow(
     // u: 0 the inner end, 1 the outer one.
     onHead(
       view,
-      side * (BROW.x + back(view) - 11 + 23 * u),
+      side * (BROW.x + back(view, side) - 11 + 23 * u),
       BROW.y +
         up +
         4.2 * Math.sin(u * 2.5) -
