@@ -1,3 +1,4 @@
+import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import { duskveilSleeves } from "../duskveil-dress";
 import { lantern, litEye } from "../duskveil-light";
@@ -75,7 +76,7 @@ const opening = (
     1.8,
     0.5,
   );
-const hood = (k: Kit, t: Tones, dir: RedesignView) => {
+const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const side = dir === "left",
     back = dir === "up";
   const folds = back
@@ -94,7 +95,7 @@ const hood = (k: Kit, t: Tones, dir: RedesignView) => {
         sheen(k, "sheen", [82, 66, 15, 8], 0.65),
     ) +
     (back
-      ? moonPatch(t)
+      ? backMark("moon", moonPatch(t), skin)
       : opening(k, t, side ? [78, 94, 21, 23] : [100, 94, 29, 23]) +
         line(
           side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
@@ -298,7 +299,7 @@ export const duskveilPolished: Redesign = {
         ),
         ears: "",
         earFar: "",
-        head: hood(k, t, dir),
+        head: hood(k, t, dir, ctx.skin),
         eyes: back
           ? ""
           : side

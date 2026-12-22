@@ -1,3 +1,4 @@
+import { backMark, markShift } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
@@ -112,7 +113,22 @@ const blooms = (t: Tones, flowers: Garden["flowers"]) =>
       flower(x, y, color === "petal" ? t.petal : "#ffffff", r),
     )
     .join("");
-const garden = (k: Kit, t: Tones, dir: RedesignView) => {
+/** The snail's box on the moss, for flowers to give way to it. */
+const SNAIL = { x: 107, y: 132, left: 19, right: 17, up: 17, down: 9 };
+/** The flowers clear of the snail, where it sits under the skin worn. */
+const besideSnail = (flowers: Garden["flowers"], skin: string | null) => {
+  const shift = markShift("snail", skin);
+  if (!shift) return flowers;
+  const at = [SNAIL.x + shift[0], SNAIL.y + shift[1]];
+  return flowers.filter(([x, y]) => {
+    const dx = x - at[0],
+      dy = y - at[1];
+    return (
+      dx < -SNAIL.left || dx > SNAIL.right || dy < -SNAIL.up || dy > SNAIL.down
+    );
+  });
+};
+const garden = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const g = GARDEN[dir];
   return (
     moss(
@@ -124,9 +140,9 @@ const garden = (k: Kit, t: Tones, dir: RedesignView) => {
       g.span,
       line(g.curls, t.moss[1], 2, 0.7),
     ) +
-    blooms(t, g.flowers) +
+    blooms(t, dir === "up" ? besideSnail(g.flowers, skin) : g.flowers) +
     (dir === "up"
-      ? snail(k, t, 107, 132)
+      ? backMark("snail", snail(k, t, SNAIL.x, SNAIL.y), skin)
       : dir === "left"
         ? snail(k, t, 143, 123)
         : "")
@@ -260,7 +276,7 @@ export const mosslothPolished: Redesign = {
   // A sloth's arms are long already.
   armReach: { slide: 4, length: 1.1 },
   pivots: jointsOf({ arm: [118, 128] }),
-  draw({ dir, eye, prefix, palette, replaced, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -295,7 +311,7 @@ export const mosslothPolished: Redesign = {
               arm(k, t, "armR", ARM.side, "M97 133q-3 4-3 8M91 149q-2 4-2 7")
             : hooks(HOOKS.front) + arm(k, t, "armR", ARM.front, strokes)) +
           (dressed?.armR ?? ""),
-        wings: garden(k, t, dir),
+        wings: garden(k, t, dir, skin),
         ears: side ? ear(t, 124) : ear(t, 57) + ear(t, 143),
         earFar: "",
         head: head(k, t, dir),

@@ -1,3 +1,4 @@
+import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, line, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
@@ -109,10 +110,13 @@ const SHELL: Record<RedesignView, ShellDrawing> = {
   },
 };
 /** What stands in the moss, rooted in it, and the flowers on top of it. */
-const garden = (k: Kit, t: Tones, dir: RedesignView) => {
+const garden = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   if (dir === "up")
     return {
-      rooted: grass(t, 93, 83) + crystal(121, 89) + mushroom(k, t, 78, 87),
+      rooted:
+        grass(t, 93, 83) +
+        backMark("crystal", crystal(121, 89), skin) +
+        backMark("mushroom", mushroom(k, t, 78, 87), skin),
       flowers:
         flower(99, 94, PINK, 3.6) +
         flower(133, 103, "#ffffff", 3) +
@@ -128,9 +132,9 @@ const garden = (k: Kit, t: Tones, dir: RedesignView) => {
     flowers: flower(58, 114, PINK, 3.4) + flower(140, 116, "#ffffff", 3),
   };
 };
-const shell = (k: Kit, t: Tones, dir: RedesignView) => {
+const shell = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const s = SHELL[dir],
-    { rooted, flowers } = garden(k, t, dir);
+    { rooted, flowers } = garden(k, t, dir, skin);
   return (
     k.form(
       s.edge,
@@ -259,7 +263,7 @@ export const terradonPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [122, 159] }),
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -300,7 +304,7 @@ export const terradonPolished: Redesign = {
                 : "M122 154Q138 157 147 167Q134 171 120 164Z",
               t.fur.mid,
             ),
-        wings: shell(k, t, dir),
+        wings: shell(k, t, dir, skin),
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(78) : look(79) + look(121),
         flame: replaced.includes("flame") ? "" : sprout(t, side ? 97 : 100),

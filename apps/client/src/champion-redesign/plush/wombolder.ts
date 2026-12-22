@@ -1,3 +1,4 @@
+import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
@@ -158,7 +159,7 @@ const sprig = (t: Tones, x: number, y: number) =>
     vein: t.moss[1],
   }) +
   leaf([x, y], [x + 11, y - 9], 3.6, { blade: t.moss[0], vein: t.moss[1] });
-const boulder = (k: Kit, t: Tones, dir: RedesignView) => {
+const boulder = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const b = BOULDER[dir];
   return (
     k.form(
@@ -169,7 +170,7 @@ const boulder = (k: Kit, t: Tones, dir: RedesignView) => {
         flat(b.deep, t.rockDeep, 0.62) +
         line(b.cracks, t.p.dark, 2.2, 0.5) +
         (dir === "up"
-          ? fossil(k, t, 101, 141, 16)
+          ? backMark("fossil", fossil(k, t, 101, 141, 16), skin)
           : dir === "left"
             ? fossil(k, t, 150, 135, 13.4)
             : ""),
@@ -311,7 +312,7 @@ export const wombolderPolished: Redesign = {
   raisedArms: true,
   armSeat: IN_PAWS,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -337,7 +338,7 @@ export const wombolderPolished: Redesign = {
             sleeve,
             under: dig(RAISED_CLAWS),
           })),
-        wings: boulder(k, t, dir),
+        wings: boulder(k, t, dir, skin),
         earFar: side
           ? ear(k, t, [90, 59], "earN")
           : back

@@ -1,3 +1,4 @@
+import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import { definitions, flat, group, line, mirrored, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
@@ -213,17 +214,21 @@ const partedBack = (k: Kit, t: Tones) => {
     );
   return half("r") + mirrored(half("l"));
 };
-const cloakBack = (k: Kit, t: Tones) =>
+const cloakBack = (k: Kit, t: Tones, skin: string | null) =>
   closedWing(k, t, "r") +
   mirrored(closedWing(k, t, "l")) +
   star(118, 158, 3.6, t.p.glow) +
   star(131, 153, 2.6, "#ffffff") +
   star(80, 159, 2.8, "#ffffff") +
   star(69, 154, 3.4, t.p.glow) +
-  path(
-    "M96 119Q87 126 94 134.6Q104 139 110 130.6Q102 132.4 98.6 127.6Q96.4 123.6 96 119Z",
-    mixHex(t.p.glow, "#ffffff", 0.35),
-    ' stroke-width="1.6"',
+  backMark(
+    "crescent",
+    path(
+      "M96 119Q87 126 94 134.6Q104 139 110 130.6Q102 132.4 98.6 127.6Q96.4 123.6 96 119Z",
+      mixHex(t.p.glow, "#ffffff", 0.35),
+      ' stroke-width="1.6"',
+    ),
+    skin,
   );
 
 // ---------------------------------------------------------------------- Tail
@@ -291,7 +296,7 @@ export const mystowlPolished: Redesign = {
           : back
             ? dressed
               ? partedBack(k, t)
-              : cloakBack(k, t)
+              : cloakBack(k, t, skin)
             : openWing(k, t, "r") + mirrored(openWing(k, t, "l")),
         earFar: side
           ? group(plumes(k, t, "n"), "translate(-6 0)")

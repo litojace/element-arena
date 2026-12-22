@@ -1,3 +1,4 @@
+import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, group, line, mirrored } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
@@ -60,14 +61,14 @@ const horn = (k: Kit, t: Tones, name: string) =>
   );
 
 // ----------------------------------------------------------------------- Head
-const head = (k: Kit, t: Tones, dir: RedesignView) => {
+const head = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   if (dir === "up")
     return headOf(
       k,
       t.fur,
       "front",
       lampLight(k, "warmth", t.warm, [100, 126, 30], 0.5) +
-        flake(100, 88, 15, t.frost),
+        backMark("snowflake", flake(100, 88, 15, t.frost), skin),
     );
   const side = dir === "left";
   const frost = (x: number, y: number) => flake(x, y, 4);
@@ -119,7 +120,6 @@ const BODY = {
 };
 /** The heart, a small ember shining through the ice. */
 const heart = (k: Kit, t: Tones, x: number, strength: number) =>
-  lampLight(k, "heartlight", t.warm, [x, 141, 26], strength) +
   flat(
     `M${x} 152.6Q${x - 13} 144 ${x - 10.6} 136Q${x - 7} 129.6 ${x} 135.4Q${x + 7} 129.6 ${x + 10.6} 136Q${x + 13} 144 ${x} 152.6Z`,
     k.radial(
@@ -133,7 +133,10 @@ const heart = (k: Kit, t: Tones, x: number, strength: number) =>
     ),
     strength,
   );
-const body = (k: Kit, t: Tones, dir: RedesignView) => {
+/** Its light in the ice around it. */
+const heartLight = (k: Kit, t: Tones, x: number, strength: number) =>
+  lampLight(k, "heartlight", t.warm, [x, 141, 26], strength);
+const body = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const side = dir === "left",
     back = dir === "up";
   return k.form(
@@ -156,7 +159,11 @@ const body = (k: Kit, t: Tones, dir: RedesignView) => {
       3.2,
       0.6,
     ) +
-      heart(k, t, side ? 92 : 100, back ? 0.6 : 1) +
+      (back
+        ? heartLight(k, t, 100, 0.6) +
+          backMark("heart", heart(k, t, 100, 0.6), skin)
+        : heartLight(k, t, side ? 92 : 100, 1) +
+          heart(k, t, side ? 92 : 100, 1)) +
       line("M97 168Q99 176 100 182", "#ffffff", 2.4, 0.7) +
       underHead(k, t.fur.deep),
     { extra: t.ice(0.88) },
@@ -215,7 +222,7 @@ export const glacellePolished: Redesign = {
         legL: "",
         legR: "",
         tail: "",
-        body: body(k, t, dir),
+        body: body(k, t, dir, ctx.skin),
         armL: side
           ? group(fin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
           : mirrored(fin(k, t, "finL")),
@@ -232,7 +239,7 @@ export const glacellePolished: Redesign = {
             group(horn(k, t, "hornF"), "translate(190 1) scale(-1 1)")
           : horn(k, t, "hornL") + mirrored(horn(k, t, "hornR")),
         ears: "",
-        head: head(k, t, dir),
+        head: head(k, t, dir, ctx.skin),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame: replaced.includes("flame")
           ? ""

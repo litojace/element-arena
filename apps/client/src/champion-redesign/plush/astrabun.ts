@@ -1,3 +1,4 @@
+import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, group, line, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
@@ -227,7 +228,7 @@ export const astrabunPolished: Redesign = {
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left";
@@ -244,7 +245,7 @@ export const astrabunPolished: Redesign = {
           fur: t.fur,
           belly: t.white,
           held,
-          marks: { up: stars(t) },
+          marks: { up: backMark("constellation", stars(t), skin) },
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve })),
