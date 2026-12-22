@@ -111,6 +111,32 @@ export const DUSK: HeightsLight = {
   lamps: 1,
 };
 
+/** Deep night: the moon is the light, high on the right, and the lamps. */
+export const NIGHT: HeightsLight = {
+  side: 1,
+  sky: [
+    [0, hex("#15163f")],
+    [0.35, hex("#262560")],
+    [0.68, hex("#453f86")],
+    [0.88, hex("#6a5da6")],
+    [1, hex("#8a78bc")],
+  ],
+  glow: hex("#7a78c8"),
+  glowCore: hex("#a9a4e6"),
+  glowAt: [0.71, 0.14],
+  disc: false,
+  stars: 1,
+  moon: 1,
+  haze: hex("#5a5296"),
+  cloudLit: hex("#d3cdf4"),
+  cloud: hex("#8b82c0"),
+  cloudShade: hex("#5b5298"),
+  cloudDeep: hex("#393270"),
+  key: hex("#cfcbff"),
+  fill: hex("#2c2660"),
+  lamps: 1,
+};
+
 export const DAWN: HeightsLight = {
   side: 1,
   sky: [

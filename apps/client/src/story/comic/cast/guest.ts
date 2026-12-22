@@ -23,6 +23,8 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far it holds out what is in its paw, radians (champions). */
+  reach?: number;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */

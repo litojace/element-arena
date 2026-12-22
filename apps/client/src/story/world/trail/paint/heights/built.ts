@@ -15,7 +15,7 @@ import {
   HEIGHTS,
   type Cloth,
 } from "../../../../comic/scenery/paint/heights-light";
-import { farPillow } from "../../../../comic/scenery/paint/heights-nest-far";
+import { pillow } from "../../../../comic/scenery/paint/heights-cushions";
 import { post } from "../../../../comic/scenery/paint/heights-town";
 import type { Stand } from "../stand";
 import { HEIGHTS_SHAPES } from "./shapes";
@@ -223,7 +223,7 @@ export function pillows(c: Ctx, s: Stand) {
     c.translate(s.x + dx * s.k, s.y + dy * s.k);
     c.rotate(turn);
     const col = HEIGHTS.cloth[cloth[(s.seed + i * 2) % cloth.length]];
-    farPillow(c, w * s.k, h * s.k, col, DUSK, 0);
+    pillow(c, w * s.k, h * s.k, col, DUSK, 0);
     c.restore();
   });
 }

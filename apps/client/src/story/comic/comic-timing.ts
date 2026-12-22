@@ -29,6 +29,12 @@ export const cameraOf = (panel: ComicPanel) => panel.camera ?? DEFAULT_CAMERA;
 export const shotCovers = (s: CameraShot) =>
   s.zoom >= 1 + (2 * Math.max(Math.abs(s.x), Math.abs(s.y))) / 100 - 1e-9;
 
+/** Ease in and out: gentle at both ends. */
+const easeInOut = (k: number) => {
+  const t = Math.min(1, Math.max(0, k));
+  return t * t * (3 - 2 * t);
+};
+
 /** Ease out: quick start, gentle landing. */
 export const easeOut = (k: number) =>
   1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
@@ -68,6 +74,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
   }
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
   for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
@@ -91,6 +98,8 @@ export interface ActorFrame {
   mood?: Mood;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
+  /** How far it holds out what is in its paw now, if the data says so. */
+  reach?: number;
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -105,6 +114,53 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
     if (ms > at && ms < at + TUG_MS)
       k += TUG * Math.sin(((ms - at) / TUG_MS) * Math.PI);
   return a.crest.lean * k;
+}
+
+/** How long an arm takes to swing out, and back, ms. */
+const REACH_MS = 600;
+
+/** How far an actor's near arm is held out at `ms`. */
+export function reachAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.reach) return undefined;
+  const { by, at, until } = a.reach;
+  const out = easeInOut((ms - at) / REACH_MS);
+  const back = easeInOut((ms - until + REACH_MS) / REACH_MS);
+  return by * (out - back);
+}
+
+/** A blow of a mallet: raised, brought down, held in the dough, lifted, ms. */
+const POUND = { raise: 340, strike: 110, press: 130, lift: 320 } as const;
+/** The arm's turns, radians: up beside its head, and level at its side. */
+const MALLET = { up: -0.32, down: 1.27 } as const;
+/** How high it hops with a blow, of its own height. */
+const POUND_HOP = 0.13;
+
+/** How far an actor's mallet arm turns, and how high it is off its feet. */
+export function poundAt(
+  a: ComicActor,
+  ms: number,
+): { arm: number; up: number } {
+  for (const hit of a.pounds ?? []) {
+    const raised = hit - POUND.strike,
+      pressed = hit + POUND.press;
+    if (ms <= raised - POUND.raise || ms >= pressed + POUND.lift) continue;
+    if (ms < raised) {
+      const k = easeInOut((ms - raised + POUND.raise) / POUND.raise);
+      return { arm: MALLET.up * k, up: POUND_HOP * k };
+    }
+    if (ms < hit) {
+      const k = ((ms - raised) / POUND.strike) ** 2;
+      return {
+        arm: MALLET.up + (MALLET.down - MALLET.up) * k,
+        up: POUND_HOP * (1 - k),
+      };
+    }
+    return {
+      arm: MALLET.down * (1 - easeInOut((ms - pressed) / POUND.lift)),
+      up: 0,
+    };
+  }
+  return { arm: 0, up: 0 };
 }
 
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
@@ -158,6 +214,7 @@ export function actorFrame(
     speed: 0,
     mood: moodAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
+    reach: still ? undefined : reachAt(a, ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
@@ -187,6 +244,11 @@ export function actorFrame(
     const high = (100 - a.spot.bottom) / a.spot.height;
     frame.dy = -high * (1 - k * k);
     frame.alpha = ms < a.fall.at ? 0 : 1;
+  }
+  if (a.pounds) {
+    const { arm, up } = poundAt(a, ms);
+    frame.reach = (frame.reach ?? 0) + arm;
+    frame.dy -= up;
   }
   if (a.blinkOff)
     frame.alpha = Math.max(

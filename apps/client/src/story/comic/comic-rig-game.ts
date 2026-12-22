@@ -301,6 +301,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
+          reach: f.reach,
         },
         x,
         y,
@@ -336,6 +337,9 @@ export class ComicRigGame {
   destroy() {
     this.stop();
     this.game.destroy(true);
+    // Phaser lets a game go on its next frame, and stop() has just put this
+    // one's loop to sleep: awake, that frame comes.
+    this.game.loop.wake();
     this.parking.remove();
   }
 }

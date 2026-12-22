@@ -43,14 +43,21 @@ export const championRig =
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },
-      render({ order, held, speed, mood, crest }, x, y, now, scale, alpha) {
+      render(
+        { order, held, speed, mood, crest, reach },
+        x,
+        y,
+        now,
+        scale,
+        alpha,
+      ) {
         // Seated as the panel opens: it sits already, it doesn't sit down.
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(
-          poseFor(order, held, speed, mood, crest),
+          poseFor(order, held, speed, mood, crest, reach),
           x,
           y,
           now,

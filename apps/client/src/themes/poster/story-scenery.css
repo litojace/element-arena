@@ -374,9 +374,10 @@
 }
 
 /* A whirl painted from straight above, laid down flat, turning slowly to
-   rest: turned first, then flattened, so it turns as a flat thing does. */
+   rest: turned first, then flattened, so it turns as a flat thing does.
+   (Its spot's bottom is its near rim, lying flat.) */
 :root[data-ui="poster"] .story-comic .sc-prop.is-whirl {
-  transform: scaleY(0.42);
+  transform: translateY(29%) scaleY(0.42);
 }
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -386,10 +387,10 @@
 }
 @keyframes sc-prop-whirl {
   from {
-    transform: scaleY(0.42) rotate(-110deg);
+    transform: translateY(29%) scaleY(0.42) rotate(-110deg);
   }
   to {
-    transform: scaleY(0.42) rotate(0deg);
+    transform: translateY(29%) scaleY(0.42) rotate(0deg);
   }
 }
 
@@ -421,6 +422,197 @@
   to {
     opacity: 0;
     scale: 1.45;
+  }
+}
+
+/* A nightmare seeping out of a sleeper and drawn back in, over and over. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-seep {
+  transform-origin: 50% 100%;
+  animation: sc-prop-seep 4.6s ease-in-out var(--at) infinite both;
+}
+@keyframes sc-prop-seep {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(26%) scale(0.5);
+  }
+  30%,
+  62% {
+    opacity: 1;
+  }
+  46% {
+    transform: translateY(-10%) scale(1.04) rotate(5deg);
+  }
+}
+
+/* Sparks going out: a slow fade, drifting up a little. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-prop.is-fade {
+  opacity: 0;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-fade {
+  animation: sc-prop-fade 2.2s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5%) scale(1.06);
+  }
+}
+
+/* A bite taken gently to a mouth (`to`), and gone into it. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-prop.is-eaten {
+  opacity: 0;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-eaten {
+  animation: sc-prop-eaten 1.1s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-eaten {
+  from {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translate(var(--to-x), var(--to-y)) scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) scale(0.25);
+  }
+}
+
+/* A far light that brightens slowly, and stays: never a flash. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-brighten {
+  animation: sc-prop-brighten 2.4s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-brighten {
+  from {
+    opacity: 0.35;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.88;
+  }
+}
+
+/* Water, running (PictureProp.runs): the light in it fades in and out, and a
+   jet stands a little higher and lower. For as long as a panel is read. */
+:root[data-ui="poster"] .story-comic .sc-prop.is-stack .sc-prop-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .story-comic .sc-prop.is-running .is-over {
+  opacity: 0.5;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-running
+  .is-over {
+  animation: sc-prop-run 0.45s ease-in-out var(--beat) 60 alternate both;
+}
+:root[data-ui="poster"] .story-comic .sc-prop.is-breathing {
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-breathing
+  .sc-prop-art {
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-breathing
+  .sc-prop-art:not(.is-over) {
+  animation: sc-prop-breathe 0.7s ease-in-out var(--beat) 40 alternate both;
+}
+@keyframes sc-prop-run {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sc-prop-breathe {
+  from {
+    transform: scaleY(0.96);
+  }
+  to {
+    transform: scaleY(1.03);
+  }
+}
+/* The fountain misses a beat: 0.6 s down, 0.5 s low, 0.8 s up. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-dip {
+  animation: sc-prop-dip 1.9s ease-in-out var(--at) both;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-falter {
+  animation: sc-prop-falter 1.9s ease-in-out var(--at) both;
+}
+/* Reduce motion: it is the story, so it still falters, as a slow fade. */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.is-shown
+  .sc-prop:is(.is-dip, .is-falter) {
+  animation: sc-prop-falter 3s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-dip {
+  31.6%,
+  57.9% {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes sc-prop-falter {
+  31.6%,
+  57.9% {
+    opacity: 0.12;
+  }
+}
+
+/* A blow presses what is round flat at once; it swells back (`struck`). */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop
+  .is-round {
+  transform-origin: 50% var(--foot);
+  animation: var(--blows);
+}
+@keyframes sc-prop-struck {
+  0%,
+  28% {
+    opacity: 0;
+    transform: scaleY(0.66);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleY(0.72);
   }
 }
 

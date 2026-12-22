@@ -27,6 +27,8 @@ export interface Moon {
   x: number;
   y: number;
   r: number;
+  /** Which limb is lit, if not the light's side (the same moon all night). */
+  lit?: -1 | 1;
 }
 export const MOON: Moon = { x: W * 0.415, y: H * 0.235, r: 46 };
 
@@ -83,7 +85,7 @@ export function starField(c: Ctx, light: HeightsLight, moon: Moon = MOON) {
 export function crescentMoon(
   c: Ctx,
   light: HeightsLight,
-  { x, y, r }: Moon = MOON,
+  { x, y, r, lit = light.side }: Moon = MOON,
 ) {
   const a = light.moon;
   if (a <= 0) return;
@@ -95,7 +97,7 @@ export function crescentMoon(
   c.fillStyle = css([188, 172, 226], 0.2 * a);
   c.fill();
   // The lit part: the disc less a disc pushed away from the sun.
-  const dx = -light.side * r * 0.42,
+  const dx = -lit * r * 0.42,
     dy = -r * 0.32,
     ri = r * 0.93;
   c.save();

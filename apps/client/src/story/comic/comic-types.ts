@@ -103,6 +103,16 @@ export interface ComicActor {
    * sprout, pointing). Champions only.
    */
   crest?: { lean: number; tugs?: number[] };
+  /**
+   * It holds out what is in its near paw: that arm swings `by` radians from
+   * `at` ms on, and back by `until`. Champions, seen from the front.
+   */
+  reach?: { by: number; at: number; until: number };
+  /**
+   * It brings its mallet down at each of these ms: up beside its head, down
+   * hard to its side, and a hop with it. Astrabun, seen from the front.
+   */
+  pounds?: readonly number[];
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   walkIn?: { from: number; ms: number };
@@ -150,6 +160,8 @@ export interface ComicSound {
   size: "loud" | "soft";
   /** When it lands, ms from the panel's start. */
   at?: number;
+  /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
+  tinted?: boolean;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
@@ -187,8 +199,10 @@ export interface PictureProp extends PropPlace {
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, a sleeper
    * stirs, a sleep bubble at a nose swells and shrinks with its breath,
-   * a whirl lying flat turns, a lost dream sinks (and one pops)
-   * (story-scenery.css).
+   * a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
+   * out, a far light brightens and stays, a jet of water dips low and rises again,
+   * falling water thins out and runs again (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * its own widths and heights from where it lies.
    */
   motion?: {
     kind:
@@ -200,9 +214,28 @@ export interface PictureProp extends PropPlace {
       | "snooze"
       | "whirl"
       | "sink"
-      | "pop";
+      | "pop"
+      | "seep"
+      | "fade"
+      | "eaten"
+      | "brighten"
+      | "dip"
+      | "falter";
     at: number;
+    to?: { x: number; y: number };
   };
+  /**
+   * Water, running: a second picture in the same box that fades in and out
+   * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
+   */
+  runs?: { picture: string; beat: number; breathes?: boolean };
+  /**
+   * What is struck in it gives way at each of `at` ms, and comes back: this
+   * picture, in the same box, lies over the prop and goes for a moment
+   * (the round heap of mochi over the dented one), then swells back from
+   * its `foot`, percent down the picture.
+   */
+  struck?: { picture: string; at: readonly number[]; foot: number };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.

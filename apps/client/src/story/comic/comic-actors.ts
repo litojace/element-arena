@@ -228,6 +228,7 @@ export function poseFor(
   speed: number,
   mood: Mood | undefined,
   crest: number | undefined,
+  reach?: number,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -240,6 +241,7 @@ export function poseFor(
     victory: move === "victory",
     sit: move === "sit",
     crest,
+    reach,
     shell: order.shell,
     mood,
     // No skin ring on the painted road: at the fight's perspective it sat

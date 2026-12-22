@@ -57,27 +57,27 @@ export const HEIGHTS_SCENES = {
   observatory: [
     far("streetLamp", -146, 8, 0.95),
     far("observatory", 182, 8, 1),
-    near("crystals", 172, 30, 0.95),
+    near("crystals", 146, 12, 0.85),
   ],
   starGarden: [
     far("puffTree", -200, 14, 1, "trees"),
     far("starGlobe", -154, 10, 1),
     far("streetLamp", 142, 8, 0.95),
-    near("crystals", -176, 30, 0.8),
+    near("crystals", -146, 12, 0.8),
   ],
   // The mortar on the grass where the way up starts.
   nestFoot: [
     turned(far("streetLamp", -142, 8, 0.95)),
     far("mortar", 160, 10, 1.1, "yard"),
     far("puffTree", 206, 40, 0.8, "yard"),
-    near("pillows", 178, 34, 0.75),
+    near("pillows", 139, 34, 0.6),
   ],
   // The nest itself, cushions fallen from it on the turf.
   cloudNest: [
     far("nest", 0, 30, 0.95),
-    near("pillows", -172, 34, 0.75),
+    near("pillows", -136, 34, 0.6),
     near("pillows", 182, 30, 0.8),
-    far("puffTree", 336, 12, 1, "trees"),
-    far("puffTree", 388, 34, 0.85, "trees"),
+    far("puffTree", 318, 2, 1, "trees"),
+    far("puffTree", 372, 18, 0.85, "trees"),
   ],
 } satisfies Record<string, readonly SceneItem[]>;

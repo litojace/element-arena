@@ -39,6 +39,8 @@ export interface Stone {
   bare?: { at: number; wide: number };
   /** How square its top is: 1 (none said) an ellipse, less a fuller one, broad at its ends. */
   full?: number;
+  /** The same for its east half alone, where nothing needs the room. */
+  fullEast?: number;
 }
 /** A cluster of amethysts in a stone's rock. */
 export interface Crystal {
@@ -56,6 +58,10 @@ export const on = (s: Stone, u: number, v: number): [number, number] => [
   s.y + v * s.ry,
 ];
 
+/** How square the stone's top is at `x` (Stone, `full` and `fullEast`). */
+export const fullAt = (s: Stone, x: number) =>
+  (x > s.x ? s.fullEast : undefined) ?? s.full ?? 1;
+
 const EDGE = 44;
 /** An ellipse's `v`, pushed out toward its box (`full`, see Stone). */
 const bent = (v: number, full = 1) => Math.sign(v) * Math.abs(v) ** full;
@@ -66,9 +72,10 @@ export function topRim(s: Stone): [number, number][] {
     const k =
       0.95 +
       (fbm(Math.cos(a) * 2 + 5, Math.sin(a) * 2, s.seed, 3) - 0.5) * 0.22;
+    const full = fullAt(s, s.x + Math.cos(a));
     return [
-      s.x + bent(Math.cos(a), s.full) * s.rx * k,
-      s.y + bent(Math.sin(a), s.full) * s.ry * k,
+      s.x + bent(Math.cos(a), full) * s.rx * k,
+      s.y + bent(Math.sin(a), full) * s.ry * k,
     ];
   });
 }
@@ -78,10 +85,13 @@ function frontRim(s: Stone) {
     .slice(0, EDGE / 2 + 1)
     .reverse();
 }
+/** Whether `t` across the stone is on an end that rounds off (`fullEast`):
+ *  its rock hangs right out to the tip, or the turf there floats alone. */
+const tapers = (s: Stone, t: number) => t > 0.5 && s.fullEast !== undefined;
 /** How far the rock hangs at `t` across the stone (0..1): roots of rock,
  *  none past its `depth` (the clouds there hide every point). */
 function hang(s: Stone, t: number) {
-  const body = Math.sin(Math.PI * clamp01(t)) ** 0.75;
+  const body = Math.sin(Math.PI * clamp01(t)) ** (tapers(s, t) ? 0.4 : 0.75);
   const spike = Math.abs(((t * 6.3 + hash01(s.seed) * 2) % 1) - 0.5) * 2;
   const n = fbm(t * 7, 2, s.seed + 3, 3);
   return (
@@ -100,7 +110,11 @@ export function floatingStone(c: Ctx, s: Stone, light: HeightsLight) {
     const t = i / N;
     // It draws in under the lip, then hangs.
     const x =
-      s.x + (x0 + (x1 - x0) * t - s.x) * (0.985 - 0.1 * Math.sin(Math.PI * t));
+      s.x +
+      (x0 + (x1 - x0) * t - s.x) *
+        (tapers(s, t)
+          ? 0.99 - 0.095 * Math.sin(Math.PI * t) ** 2
+          : 0.985 - 0.1 * Math.sin(Math.PI * t));
     const j = Math.min(front.length - 1, Math.round(t * (front.length - 1)));
     under.push([x, front[j][1] + 4 + hang(s, t)]);
   }

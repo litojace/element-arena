@@ -1073,6 +1073,7 @@ export class FighterRig {
           2 * inner - armR.rotation,
         );
     }
+    if (pose.reach) armR.rotation += pose.reach;
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {
