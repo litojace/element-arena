@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import type { Part } from "./animation/assets";
+import type { PartViews } from "./animation/rig";
 /**
  * Per-fighter effect kits. Each element module fills in the moves it draws;
  * skill-effects.ts looks a move up here first and falls back to its classic
@@ -48,17 +49,26 @@ export type PartPoint = (
   part: Part,
   ax: number,
   ay: number,
+  views?: PartViews,
 ) => Point | undefined;
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
 export interface Follow {
   (): Point | undefined;
+  /** Whom it follows: what a drawing held over frames is kept under. */
+  id?: string;
   /**
    * Where a landmark of its art is drawn now: (ax, ay) on the front art's
    * 200×190 canvas, turned and posed with it. An effect that leaves a paw or
    * a tail starts here, never at a guessed offset. Undefined while the art
-   * loads: fall back to the body.
+   * loads: fall back to the body. Read it through fx-bits/landmarks.ts, which
+   * also knows where it is from the side and the back.
    */
-  part?: (part: Part, ax: number, ay: number) => Point | undefined;
+  part?: (
+    part: Part,
+    ax: number,
+    ay: number,
+    views?: PartViews,
+  ) => Point | undefined;
 }
 export interface FxKit {
   projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;

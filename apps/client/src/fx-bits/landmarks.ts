@@ -1,3 +1,4 @@
+import type { PartViews } from "../animation/rig";
 import type { Follow } from "../fx-kits";
 import type { Pt } from "../ultimate-fx/lightning";
 
@@ -5,20 +6,24 @@ import type { Pt } from "../ultimate-fx/lightning";
  * Where a champion's moves leave its body, as it is posed now: one table for
  * all of them, so new bodies change these numbers and no move. Each point is
  * a rig part and a place in the champion's art as seen from the front
- * (200 across); the rig turns it with the fighter.
+ * (200 across); the rig turns it with the fighter. Where the art from the
+ * side or the back isn't the front mirrored, the point has its own place
+ * there too (`PartViews`; the side is drawn facing left).
  */
 type Part = Parameters<NonNullable<Follow["part"]>>[0];
-type Landmark = readonly [part: Part, x: number, y: number];
+type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
 
 const LANDMARKS = {
   voltkit: {
-    tail: ["tail", 168, 84],
-    pawL: ["armL", 72, 136],
-    pawR: ["armR", 128, 136],
+    tail: ["tail", 159, 97, { side: [157, 111], back: [48, 122] }],
+    pawL: ["armL", 72, 150, { side: [80, 151], back: [76, 151] }],
+    pawR: ["armR", 128, 150, { side: [110, 151], back: [124, 151] }],
   },
-  coilemur: { tail: ["tail", 165, 69] },
+  coilemur: { tail: ["tail", 165, 69, { back: [42, 69] }] },
   cindrake: { crest: ["flame", 104, 30] },
-  pyranda: { tail: ["tail", 157, 95] },
+  /** The flame at the tip. */
+  pyranda: { tail: ["tail", 150, 92, { side: [149, 92], back: [51, 92] }] },
+  sunbara: { yuzu: ["flame", 101, 28, { side: [97, 28] }] },
 } as const satisfies Record<string, Record<string, Landmark>>;
 type Landmarks = typeof LANDMARKS;
 
@@ -28,8 +33,8 @@ export function landmark<C extends keyof Landmarks>(
   champion: C,
   name: keyof Landmarks[C],
 ): Pt | undefined {
-  const [part, x, y] = LANDMARKS[champion][name] as Landmark;
-  return at?.part?.(part, x, y);
+  const [part, x, y, views] = LANDMARKS[champion][name] as Landmark;
+  return at?.part?.(part, x, y, views);
 }
 
 /** The champions whose moves leave a paw. */
