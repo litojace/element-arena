@@ -4,15 +4,16 @@ import { smoothstep } from "../../animation/fade-curves";
 import { PLUME, flutter, plume } from "../../fx-bits/feather";
 import { fxFor } from "../../fx-engine";
 import type { G } from "../../fx-kits";
+import { leaf } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
 import { loose } from "./nib";
 
 /**
  * Aura Quill: one of her own flight feathers, thrown quill first and rolling.
- * "Up to 50% more damage the farther it flies": it pales and draws two
- * threads of air behind it as it goes.
+ * "Up to 50% more damage the farther it flies": it pales, and the threads of
+ * air it draws grow longer as it goes.
  */
-const LONG = 54;
+const LONG = 68;
 
 function quill(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
@@ -33,23 +34,31 @@ function quill(g: G, pr: Projectile, now: number) {
     .fillStyle(PLUME.ink, 0.2)
     .fillEllipse(pr.x - dx * 8, pr.y + 20, 30, 7);
   // The air it draws, longer the farther it has come.
-  const drawn = smoothstep(0.12, 0.8, far);
-  if (drawn > 0)
-    for (const side of [-1, 1]) {
-      const from = back(long * 0.9, side * 6),
-        mid = back(long + 14 + 20 * drawn, side * 6.5),
-        to = back(long + 22 + 46 * drawn, side * 5);
-      fx.solid
-        .lineStyle(2.4, PLUME.pale, 0.75 * drawn)
-        .lineBetween(from.x, from.y, mid.x, mid.y)
-        .lineStyle(1.5, PLUME.pale, 0.4 * drawn)
-        .lineBetween(mid.x, mid.y, to.x, to.y);
+  const drawn = smoothstep(0, 0.8, far),
+    shown = smoothstep(LONG * 0.4, LONG * 1.3, flown);
+  if (shown > 0)
+    for (const side of [-1, 0, 1]) {
+      const d = long * (side ? 0.86 : 1.06),
+        run = (side ? 26 : 16) + 44 * drawn;
+      for (const [half, tone, strength] of [
+        [2.2, PLUME.ink, 0.5],
+        [1.1, PLUME.pale, 1],
+      ])
+        leaf(
+          fx.solid,
+          back(d, side * 9),
+          back(d + run, side * 8),
+          half,
+          tone,
+          strength * shown,
+          0,
+        );
     }
   plume(
     fx.solid,
     nib,
     back(long),
-    radius * 1.12 * roll,
+    radius * 1.4 * roll,
     mixColour(pr.color, PLUME.pale, 0.55 * far),
   );
 }

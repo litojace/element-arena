@@ -9,8 +9,9 @@ import { loose } from "./nib";
 
 /**
  * Halcyon Rewind: "Dive back to where you were 2 seconds ago." A clock laid
- * out in her feathers opens on the floor where she lands; its hands run
- * backwards and fold the hours away behind them, twelve to one.
+ * out in her feathers opens on the floor round her feet as she lands, and
+ * goes with her; its hands run backwards and fold the hours away behind them,
+ * twelve to one.
  */
 const FEET = 17,
   HOURS = 12,
@@ -117,8 +118,9 @@ export const halcyonRewind: MoveFx = {
       ),
     );
   },
-  impact: (scene, _a, x, y, color, shot) =>
-    shot(CLOCK * 1000, (k) =>
-      dial(scene, { x, y: y + FEET }, color, k * CLOCK),
-    ),
+  impact: (scene, _a, x, y, color, shot, at) =>
+    shot(CLOCK * 1000, (k) => {
+      const now = at?.() ?? { x, y };
+      dial(scene, { x: now.x, y: now.y + FEET }, color, k * CLOCK);
+    }),
 };

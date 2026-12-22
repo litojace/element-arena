@@ -14,7 +14,7 @@ import { beakTones, loose } from "./nib";
 /**
  * Pinning Quill: "A heavy quill that leashes its target: it can't stray far
  * from where it was hit." A great feather with a crystal nib and a cord bound
- * to it. It stands in the floor behind whoever it hit for as long as the
+ * to it. It stands in the floor where it hit them for as long as the
  * leash holds, the cord round their waist: slack beside it, straight and
  * trembling at the end of the leash.
  */
@@ -106,7 +106,8 @@ function drawPin(fx: Fx, { held, age, gone }: Moment<Pinned>) {
   const { at, from, reach, color } = held,
     alpha = 1 - smoothstep(0.2, 1, gone),
     comes = smoothstep(-0.02, 0.07, age),
-    foot = { x: from.x + 15, y: from.y + FEET - 6 },
+    // In the very middle of the leash: it is what holds them.
+    foot = from,
     shiver = fx.reduced ? 0 : 0.16 * Math.sin(age * 62) * Math.exp(-age * 9),
     // It leans away from them, and falls over as it lets go.
     rot = Math.PI / 2 + 0.3 + shiver + 0.9 * gone * gone,
@@ -133,7 +134,7 @@ function drawPin(fx: Fx, { held, age, gone }: Moment<Pinned>) {
     9,
   );
   // The cord: slack beside the quill, straight at the leash's end.
-  const bound = { x: foot.x + 4, y: foot.y - 13 },
+  const bound = { x: foot.x + 3, y: foot.y - 13 },
     waist = { x: at.x, y: at.y + 9 },
     far = Math.hypot(at.x - from.x, at.y - from.y),
     pull = Math.min(1, far / reach),
