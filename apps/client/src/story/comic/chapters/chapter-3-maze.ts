@@ -80,13 +80,57 @@ export const CHAPTER_3_MAZE: Comic = {
               top: 15,
               at: 2000,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Medium · low angle: what to do about it.
+      id: "up-on-the-roofs",
+      panels: [
+        {
+          backdrop: "gardens-path-close",
+          width: 1,
+          ms: 4600,
+          actors: [
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              moods: [{ at: 3000, mood: "happy" }],
+              spot: { x: 26, bottom: 6, height: 52 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 62, bottom: 12, height: 50 },
+            },
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 83, bottom: 8, height: 52 },
+            },
+          ],
+          bubbles: [
             {
               who: "shadopus",
               line: "story.ch3.maze.hide",
-              left: 46,
-              right: 2,
-              top: 27,
-              at: 3600,
+              left: 3,
+              right: 46,
+              top: 3,
+              at: 500,
+            },
+            {
+              who: "shadopus",
+              line: "story.ch3.maze.grinning",
+              left: 3,
+              right: 46,
+              top: 22,
+              at: 2600,
             },
           ],
         },

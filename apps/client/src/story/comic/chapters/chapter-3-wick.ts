@@ -1,7 +1,8 @@
 /**
- * Chapter 3, panel 5a of docs/story/chapter-3.md on claude/story-design,
- * the side road's own stop: the lamplighter in a doorway, its lantern out,
- * not moving at all.
+ * The side road's own stop (docs/story/chapter-3.md, panel 5a, on
+ * claude/story-design): the lamplighter in a doorway, its lantern out, not
+ * moving at all; what a lit window draws at night; and, its window guarded,
+ * the lantern catching.
  */
 import type { Comic } from "../comic-types";
 
@@ -58,6 +59,138 @@ export const CHAPTER_3_WICK: Comic = {
               top: 20,
               at: 2200,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Wide · eye level: one window, and what it draws.
+      id: "lit-window",
+      panels: [
+        {
+          backdrop: "gardens-row-window",
+          width: 1,
+          ms: 4800,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: -5, y: -1, zoom: 1.14 },
+            ms: 4200,
+          },
+          actors: [
+            {
+              who: "duskveil",
+              pose: "walk",
+              facing: "right",
+              echo: true,
+              noShadow: true,
+              begins: { x: -14 },
+              legs: [{ at: 1200, ms: 3000, to: { x: 0 } }],
+              spot: { x: 53, bottom: 24, height: 22 },
+            },
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "left",
+              echo: true,
+              noShadow: true,
+              begins: { x: 12 },
+              legs: [{ at: 1500, ms: 3000, to: { x: 0 } }],
+              spot: { x: 79, bottom: 25, height: 20 },
+            },
+            {
+              who: "mystowl",
+              pose: "idle",
+              facing: "left",
+              echo: true,
+              noShadow: true,
+              begins: { x: 9, up: 8 },
+              legs: [{ at: 1900, ms: 2900, to: { x: 0, up: 0 } }],
+              spot: { x: 90, bottom: 30, height: 22 },
+            },
+            {
+              who: "wick",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 24, bottom: 7, height: 40 },
+            },
+            {
+              who: "glim",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 10, bottom: 5, height: 25 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wick",
+              line: "story.ch3.wick.kettle",
+              left: 3,
+              right: 52,
+              top: 5,
+              at: 700,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** The window held: its lantern catches. Nobody needs to say it. */
+export const CHAPTER_3_WICK_LIT: Comic = {
+  id: "ch3.wick-lit",
+  place: { after: "c3-s1" },
+  element: "shadow",
+  kicker: "story.ch3.kicker",
+  title: "story.ch3.wick.title",
+  pages: [
+    {
+      id: "catches",
+      panels: [
+        {
+          backdrop: "gardens-doorway-lit",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: 0, y: 6, zoom: 1.14 },
+            ms: 3000,
+          },
+          actors: [
+            {
+              who: "wick",
+              pose: "idle",
+              facing: "down",
+              leaves: { at: 900, ms: 700 },
+              spot: { x: 50, bottom: 16.5, height: 42 },
+            },
+            {
+              who: "wickLit",
+              pose: "idle",
+              facing: "down",
+              mood: "happy",
+              comes: { at: 900, ms: 700 },
+              spot: { x: 50, bottom: 16.5, height: 42 },
+            },
+            {
+              who: "glim",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              holds: [{ at: 1900, pose: "victory" }],
+              spot: { x: 57, bottom: 14.5, height: 25 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 33, bottom: 7, height: 42 },
+            },
+          ],
+          cues: [
+            { at: 800, cue: "lanternCatch" },
+            { at: 1500, cue: "flame", volume: 0.6 },
           ],
         },
       ],

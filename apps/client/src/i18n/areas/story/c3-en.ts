@@ -4,19 +4,16 @@
  * fight sends (packages/shared/src/story/lines/c3.ts). A bubble or caption is at most 80
  * characters (en.ts). Its champions' Lobby lines are quips keys, not here.
  */
+import { storyC3ToTranslate } from "./c3-to-translate";
+
 export const storyC3 = {
+  ...storyC3ToTranslate,
   // The comic's masthead.
   "story.ch3.kicker": "Chapter 3",
   "story.ch3.title": "The One With the Shadow",
   // The name over a copy's words.
   "story.ch3.copy": "Copy",
-  // Panel 0: previously.
-  "story.ch3.previously":
-    "Last time: the tide came home. Then a whole garden went dark.",
   // Panels 1 to 3b: the jetty, the last flame, Duskveil.
-  "story.ch3.opening.place":
-    "Inkwell Gardens. Every lantern out. Not one copy of Inkpurr asleep.",
-  "story.ch3.opening.wait": "I'll wait with the boat.",
   "story.ch3.opening.waiting": "…Waiting. Look at me. Waiting.",
   "story.ch3.opening.lightsOut": "Lights out—",
   "story.ch3.opening.nobody": "—so nobody—",
@@ -32,13 +29,8 @@ export const storyC3 = {
   "story.ch3.row.moved":
     "The copies moved everything. Nobody can find their own door.",
   "story.ch3.row.thisOne": "It's this one. I'm almost sure.",
-  "story.ch3.row.game": "The copies want a game. Guess which one you are.",
   // Panel 5: the maze.
   "story.ch3.maze.title": "Smudged",
-  "story.ch3.maze.smudging": "Look. That one's smudging.",
-  "story.ch3.maze.notFun": "I hide for fun. It isn't having fun.",
-  "story.ch3.maze.hide":
-    "So don't chase them. Hide. They come to you. Up on the roofs.",
   // Panel 5a: Wick's door.
   "story.ch3.wick.title": "The Lamplighter",
   "story.ch3.wick.scared": "I'm the lamplighter. I'm scared of the dark.",
@@ -49,7 +41,6 @@ export const storyC3 = {
   "story.ch3.teahouse.hush": "Yes. Also, hush. Teahouse rules.",
   // Panel 6a: the Workshop's wall.
   "story.ch3.workshop.title": "Left Behind",
-  "story.ch3.workshop.yours": "Is that yours? You left it here.",
   "story.ch3.workshop.goodSide": "Rude. It has your good side.",
   // Panel 7: the roof.
   "story.ch3.roof.title": "The Lost One",
@@ -66,7 +57,6 @@ export const storyC3 = {
   "story.ch3.yard.toThe": "—to the—",
   "story.ch3.yard.name": "—Lantern Yard.",
   "story.ch3.yard.whichOne": "Which one of us did you want?",
-  "story.ch3.yard.booLetters": "BOO.",
   "story.ch3.yard.boo": "Boo.",
   "story.ch3.yard.aww": "…Aww.",
   // Panels 10 to 12: the one with the shadow.

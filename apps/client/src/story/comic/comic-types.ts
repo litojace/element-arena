@@ -331,6 +331,8 @@ export interface ComicPanel {
   caption?: MessageKey;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
+  /** A second line under it, and when that fades in: two short thoughts. */
+  captionThen?: { line: MessageKey; at: number };
 }
 
 export interface ComicReply {

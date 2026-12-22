@@ -1,16 +1,13 @@
 /** Vietnamese: every line of c3-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import { storyC3ToTranslate } from "./c3-to-translate";
 
 const lines: Lines<typeof storyC3> = {
+  ...storyC3ToTranslate,
   "story.ch3.kicker": "Chương 3",
   "story.ch3.title": "Đứa Có Bóng",
   "story.ch3.copy": "Bản sao",
-  "story.ch3.previously":
-    "Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn.",
-  "story.ch3.opening.place":
-    "Vườn Nghiên Mực. Đèn tắt hết. Không một bản sao Inkpurr nào ngủ.",
-  "story.ch3.opening.wait": "Mình ở lại giữ thuyền.",
   "story.ch3.opening.waiting": "…Đang đợi nè. Nhìn coi. Đợi.",
   "story.ch3.opening.lightsOut": "Tắt đèn—",
   "story.ch3.opening.nobody": "—để không ai—",
@@ -26,11 +23,7 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.row.moved":
     "Bọn bản sao dời hết rồi. Không ai tìm ra cửa nhà mình.",
   "story.ch3.row.thisOne": "Cái này nè. Chắc gần chắc luôn.",
-  "story.ch3.row.game": "Bọn bản sao muốn chơi. Đoán coi bạn là đứa nào.",
   "story.ch3.maze.title": "Nhòe Rồi",
-  "story.ch3.maze.smudging": "Nhìn kìa. Đứa đó đang nhòe.",
-  "story.ch3.maze.notFun": "Mình trốn cho vui. Nó thì hổng vui chút nào.",
-  "story.ch3.maze.hide": "Đừng rượt. Trốn đi, tụi nó tự tới. Lên mái nhà.",
   "story.ch3.wick.title": "Người Thắp Đèn",
   "story.ch3.wick.scared": "Mình là người thắp đèn. Mình sợ bóng tối.",
   "story.ch3.wick.why": "Vì vậy mình mới đi thắp đèn đó.",
@@ -38,7 +31,6 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.teahouse.which": "Trận nào?",
   "story.ch3.teahouse.hush": "Đúng rồi. Với lại, suỵt. Luật quán trà.",
   "story.ch3.workshop.title": "Bị Bỏ Quên",
-  "story.ch3.workshop.yours": "Của bạn hả? Bạn bỏ quên ở đây nè.",
   "story.ch3.workshop.goodSide": "Ngộ ghê. Nó giữ luôn góc đẹp của bạn.",
   "story.ch3.roof.title": "Đứa Bị Lạc",
   "story.ch3.roof.never": "Chưa ai sợ mình hết. Chưa lần nào.",
@@ -53,7 +45,6 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yard.toThe": "—tới—",
   "story.ch3.yard.name": "—Sân Đèn Lồng.",
   "story.ch3.yard.whichOne": "Muốn gặp đứa nào trong bọn ta?",
-  "story.ch3.yard.booLetters": "HÙ.",
   "story.ch3.yard.boo": "Hù.",
   "story.ch3.yard.aww": "…Dễ thương ghê.",
   "story.ch3.shadow.title": "Đúng Một Cái Bóng",

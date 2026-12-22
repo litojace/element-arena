@@ -1,15 +1,13 @@
 /** Japanese: every line of c3-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import { storyC3ToTranslate } from "./c3-to-translate";
 
 const lines: Lines<typeof storyC3> = {
+  ...storyC3ToTranslate,
   "story.ch3.kicker": "第3章",
   "story.ch3.title": "影のあるひとり",
   "story.ch3.copy": "分身",
-  "story.ch3.previously": "前回：潮が帰ってきた。そして庭がまるごと真っ暗に。",
-  "story.ch3.opening.place":
-    "インク壺ガーデン。灯りは全部消えた。Inkpurrの分身はだれも寝てない。",
-  "story.ch3.opening.wait": "ボートで待ってるね。",
   "story.ch3.opening.waiting": "…待ってるよ。ほら見て。待ってる。",
   "story.ch3.opening.lightsOut": "灯りを消せば—",
   "story.ch3.opening.nobody": "—だれにも—",
@@ -24,12 +22,7 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.row.moved":
     "分身が全部動かしちゃった。だれも自分の家のドアが見つからないの。",
   "story.ch3.row.thisOne": "これだよ。ほぼ、間違いない。",
-  "story.ch3.row.game": "分身たちが遊びたいって。どれが自分か、当ててみて。",
   "story.ch3.maze.title": "にじんでる",
-  "story.ch3.maze.smudging": "見て。あの子、にじんでる。",
-  "story.ch3.maze.notFun": "わたしは楽しくて隠れる。あの子は楽しくなさそう。",
-  "story.ch3.maze.hide":
-    "だから追わないで。隠れれば向こうから来る。屋根の上でね。",
   "story.ch3.wick.title": "あかり係",
   "story.ch3.wick.scared": "灯りをともす係だよ。暗いのがこわいの。",
   "story.ch3.wick.why": "だから、この係になったの。",
@@ -37,7 +30,6 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.teahouse.which": "どの試合？",
   "story.ch3.teahouse.hush": "そう。あと、しーっ。茶屋のルール。",
   "story.ch3.workshop.title": "わすれもの",
-  "story.ch3.workshop.yours": "あれ、きみの？ここに忘れてったよ。",
   "story.ch3.workshop.goodSide": "失礼しちゃう。きみのいい角度、取られてるよ。",
   "story.ch3.roof.title": "まいごのほう",
   "story.ch3.roof.never": "だれもこわがってくれたことないの。一度も。",
@@ -51,7 +43,6 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yard.toThe": "—ぼくらの—",
   "story.ch3.yard.name": "—ランタン広場へ。",
   "story.ch3.yard.whichOne": "ぼくらのどれに用かな？",
-  "story.ch3.yard.booLetters": "ばあ。",
   "story.ch3.yard.boo": "ばあ。",
   "story.ch3.yard.aww": "…かわいい〜。",
   "story.ch3.shadow.title": "影はひとつ",

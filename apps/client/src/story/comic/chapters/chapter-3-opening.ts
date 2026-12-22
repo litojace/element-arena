@@ -4,6 +4,7 @@
  * with their drawing and motion notes).
  */
 import type { Comic, ComicPage } from "../comic-types";
+import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import type { PictureTiming } from "../timed-picture";
 import { CHAPTER_2_ENDING } from "./chapter-2-ending";
@@ -71,9 +72,16 @@ export const CHAPTER_3_OPENING: Comic = {
   kicker: "story.ch3.kicker",
   title: "story.ch3.title",
   pages: [
-    // Panel 0 · "Previously": the garden across the water, gone dark · 3 s.
+    // Panel 0 · "Previously", two pages: the Hum so far; then last time, the
+    // garden across the water, gone dark.
+    humSoFar({
+      tuned: 2,
+      hum: "story.ch3.before.hum",
+      count: "story.ch3.before.count",
+    }),
     previously(CHAPTER_2_ENDING, "went-dark", {
       caption: "story.ch3.previously",
+      then: "story.ch3.before.rowed",
     }),
     {
       // Panel 1 · establishing · high angle, down to the boat · 6 s.

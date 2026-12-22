@@ -1,9 +1,10 @@
 /**
- * Chapter 3, panel 4 of docs/story/chapter-3.md on claude/story-design:
- * Teahouse Row in the dark after the first tussle. Nobody can find their
- * own door, and one of the rocks was never a rock.
+ * After the first tussle (docs/story/read-through/chapter-3-english.md on
+ * claude/story-read-through): Duskveil says who it is and who all these cats
+ * are; then Teahouse Row in the dark (chapter-3.md, panel 4), where nobody
+ * can find their own door and one of the rocks was never a rock.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor } from "../comic-types";
 
 /** The rock by the path, and where Shadopus gets up out of it. */
 const ROCK = { x: 82, bottom: 6, height: 25 };
@@ -17,13 +18,126 @@ export const CHAPTER_3_ROW: Comic = {
   title: "story.ch3.row.title",
   pages: [
     {
+      // Close · eye level: it has seen who is scarier.
+      id: "okay",
+      panels: [
+        {
+          backdrop: "gardens-path-close",
+          width: 1,
+          ms: 3000,
+          actors: [
+            {
+              who: "duskveil",
+              pose: "sit",
+              facing: "down",
+              mood: "dizzy",
+              moods: [{ at: 1100, mood: "happy" }],
+              spot: { x: 34, bottom: 6, height: 58 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 74, bottom: 12, height: 58 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "duskveil",
+              line: "story.ch3.row.okay",
+              left: 5,
+              right: 45,
+              top: 5,
+              at: 900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Medium · eye level: a row of grins, and it points at them.
+      id: "just-one-cat",
+      panels: [
+        {
+          backdrop: "gardens-path-close",
+          width: 1,
+          ms: 5200,
+          props: [
+            {
+              picture: "gardens-hedge",
+              spot: { x: 70, bottom: 6, height: 48 },
+            },
+            {
+              picture: "gardens-hedge-lit",
+              spot: { x: 70, bottom: 6, height: 48 },
+            },
+          ],
+          actors: [
+            ...(
+              [
+                [59, 26, "right"],
+                [70, 23, "down"],
+                [80.5, 27, "down"],
+                [91.5, 24, "left"],
+              ] as const
+            ).map(([x, height, facing]): ComicActor => ({
+              who: "inkpurrCopy",
+              pose: "idle",
+              facing,
+              mood: "happy",
+              noShadow: true,
+              spot: { x, bottom: 49.5, height },
+            })),
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 1000, pose: "basic" }],
+              spot: { x: 31, bottom: 6, height: 48 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 12, bottom: 10, height: 45 },
+            },
+          ],
+          cues: [
+            { at: 700, cue: "copyGiggle", volume: 0.6 },
+            { at: 3900, cue: "copyGiggle", volume: 0.5, semitones: 3 },
+          ],
+          bubbles: [
+            {
+              who: "duskveil",
+              line: "story.ch3.row.oneCat",
+              left: 3,
+              right: 50,
+              top: 3,
+              at: 1000,
+            },
+            {
+              who: "duskveil",
+              line: "story.ch3.row.findIt",
+              left: 3,
+              right: 50,
+              top: 22,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: "wrong-door",
       panels: [
         {
           // Panel 4 · medium, drifting right · eye level · 6 s.
           backdrop: "gardens-row-lamp",
           width: 1,
-          ms: 6400,
+          ms: 7000,
           camera: {
             from: { x: 2, y: 0, zoom: 1.05 },
             to: { x: -2, y: 0, zoom: 1.05 },
@@ -123,19 +237,76 @@ export const CHAPTER_3_ROW: Comic = {
             },
             {
               who: "shadopus",
+              line: "story.ch3.row.heardOfYou",
+              left: 64,
+              right: 2,
+              top: 10,
+              at: 4400,
+            },
+            {
+              who: "shadopus",
               line: "quips.shadopus.rock",
               left: 64,
               right: 2,
-              top: 14,
-              at: 4200,
+              top: 28,
+              at: 5900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Close · eye level: who that was, and what the copies are up to.
+      id: "swapped-faces",
+      panels: [
+        {
+          backdrop: "gardens-path-close",
+          width: 1,
+          ms: 4200,
+          actors: [
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "down",
+              mood: "happy",
+              beats: [{ at: 600, pose: "wave" }],
+              spot: { x: 30, bottom: 4, height: 60 },
+            },
+            {
+              // Behind it, trying your face on for size.
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              echo: true,
+              comes: { at: 2500, ms: 700 },
+              spot: { x: 90, bottom: 24, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              turns: [{ at: 3300, facing: "right" }],
+              spot: { x: 70, bottom: 10, height: 50 },
+            },
+          ],
+          cues: [{ at: 2500, cue: "copyGiggle", volume: 0.7 }],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.row.witnesses",
+              left: 3,
+              right: 48,
+              top: 3,
+              at: 500,
             },
             {
               who: "shadopus",
               line: "story.ch3.row.game",
-              left: 64,
-              right: 2,
-              top: 24,
-              at: 5200,
+              left: 3,
+              right: 48,
+              top: 16,
+              at: 2100,
             },
           ],
         },

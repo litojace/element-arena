@@ -170,17 +170,6 @@ export const CHAPTER_3_YARD: Comic = {
               spot: { x: 81, bottom: 18, height: 30 },
             },
           ],
-          sounds: [
-            {
-              text: { line: "story.ch3.yard.booLetters" },
-              x: 47,
-              bottom: 60,
-              tilt: -6,
-              size: "soft",
-              at: 400,
-              until: 1900,
-            },
-          ],
           cues: [
             { at: 300, cue: "lanternCreak" },
             { at: 400, cue: "boo", volume: 0.7 },

@@ -1,14 +1,13 @@
 /** Simplified Chinese: every line of c3-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import { storyC3ToTranslate } from "./c3-to-translate";
 
 const lines: Lines<typeof storyC3> = {
+  ...storyC3ToTranslate,
   "story.ch3.kicker": "第3章",
   "story.ch3.title": "有影子的那个",
   "story.ch3.copy": "分身",
-  "story.ch3.previously": "上回：潮水回家了。然后，整座花园都黑了。",
-  "story.ch3.opening.place": "墨池花园。灯笼全灭了。Inkpurr的分身一个都没睡。",
-  "story.ch3.opening.wait": "我留下看船。",
   "story.ch3.opening.waiting": "……等着呢。你看，我在等。",
   "story.ch3.opening.lightsOut": "熄了灯——",
   "story.ch3.opening.nobody": "——就谁也——",
@@ -22,11 +21,7 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.row.title": "走错门",
   "story.ch3.row.moved": "分身把东西全挪了。谁都找不到自家的门。",
   "story.ch3.row.thisOne": "就是这扇。我几乎能肯定。",
-  "story.ch3.row.game": "分身们想玩个游戏：猜猜哪个是你。",
   "story.ch3.maze.title": "晕开了",
-  "story.ch3.maze.smudging": "看，那个在晕开。",
-  "story.ch3.maze.notFun": "我躲着是图好玩。它可一点都不好玩。",
-  "story.ch3.maze.hide": "所以别追。躲起来，它们自己会来。上屋顶去。",
   "story.ch3.wick.title": "点灯的",
   "story.ch3.wick.scared": "我是点灯的。我怕黑。",
   "story.ch3.wick.why": "所以我才当了点灯的。",
@@ -34,7 +29,6 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.teahouse.which": "哪一局？",
   "story.ch3.teahouse.hush": "对。还有，嘘。茶馆规矩。",
   "story.ch3.workshop.title": "落下的影子",
-  "story.ch3.workshop.yours": "那是你的？你把它落在这儿了。",
   "story.ch3.workshop.goodSide": "真过分。它把你最好看的角度占了。",
   "story.ch3.roof.title": "迷路的那个",
   "story.ch3.roof.never": "从来没有谁怕过我。一次都没有。",
@@ -48,7 +42,6 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yard.toThe": "——来到——",
   "story.ch3.yard.name": "——灯笼庭院。",
   "story.ch3.yard.whichOne": "你要找我们当中的哪一个？",
-  "story.ch3.yard.booLetters": "哇。",
   "story.ch3.yard.boo": "哇。",
   "story.ch3.yard.aww": "……好可爱哦。",
   "story.ch3.shadow.title": "正好一个影子",

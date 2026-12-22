@@ -18,6 +18,7 @@ import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
+import { HUM_SET } from "./hum-lights";
 import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { SQUARE_SET } from "./square";
 import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
@@ -41,6 +42,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   CAMP_SET,
   HOLLOW_SET,
   WELL_SET,
+  HUM_SET,
   ARENA_SET,
   SQUARE_SET,
   INKPURR_SHAPE_SET,

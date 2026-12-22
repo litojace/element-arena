@@ -259,6 +259,13 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     });
     caption.textContent = t(panel.caption);
     caption.dataset.line = panel.caption;
+    if (panel.captionThen) {
+      const { line, at } = panel.captionThen;
+      const then = el("span", "sc-caption-then", { "--at": `${at}ms` });
+      then.textContent = t(line);
+      then.dataset.line = line;
+      caption.append(" ", then);
+    }
     figure.append(caption);
   }
   return figure;
