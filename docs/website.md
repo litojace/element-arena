@@ -16,6 +16,7 @@ the game's build, its precache or its CI build, and the game never loads it.
 apps/site/
   index.html          the page (all copy lives here)
   site.css            styles: Poster, the game's look (ink, element colours, Anton, Archivo)
+  device.js           names the device in the head: which way into the game leads
   site.js             the pause switch, skin loops, pickers, champion panel, transitions
   fonts/              the game's own woff2 files (OFL licences beside them):
                       Anton and Archivo, for every page here
@@ -61,7 +62,8 @@ game is free in the browser and that progress carries over through every
 update. That last part is true of the code: progress lives on the server,
 and nothing plans a wipe (the only reset is the monthly ranked soft reset,
 `arena_season_reset()`). The iPhone app's TestFlight beta is a separate
-thing and stays ("The iPhone beta", below).
+thing: it ended when the app reached the App Store ("The iPhone and iPad
+app", below).
 
 ## Easy to read (owner, 28 Nov: "đảm bảo nội dung text dễ đọc cho khách hàng")
 
@@ -87,7 +89,7 @@ thing and stays ("The iPhone beta", below).
   chat; slang that lasts, one at most in a line ("a lot of clutch plays",
   "you're the main character", "bring your bestie", "a glow-up, never extra
   power", "lowkey iconic"); no chat abbreviations, fresh memes or emoji;
-  buttons plain (Play now, Join the iPhone beta). Still readable first:
+  buttons plain (Play now, Get the app). Still readable first:
   short sentences, no slang a newcomer can't guess, US spelling. Words the
   game writes itself (boss blurbs, skin lines, the pets' fair-play note)
   stay as the game has them,
@@ -487,7 +489,7 @@ chose A, the cinematic page, with C's select screen as its roster.
   states cream, no red on the home page (hard shadows are the ink's lift;
   the reading stripe in the bar is cream on a plain edge), Ways to play's
   frames and counts in their mode's colour, the Mobile slab the ink's lift.
-  The store tiles' "Beta on TestFlight" is `--tx-new` and "Coming soon"
+  The store tiles' "Out now" is `--tx-new` and "Coming soon"
   `--tx-time`, with ink words (cream on the old red read 4.06:1). The
   iPhone card's sticker runs across its top, on one line at every size,
   the icon and name under it (`website.spec.ts`).
@@ -976,7 +978,7 @@ analytics services", and "Website visits" under Technical information).
   - counts a page only at the first sign of a person: `pointerdown`,
     `pointermove`, `touchstart`, `keydown` or `wheel` (not `scroll`: a link
     to `/#champions` scrolls with nobody there). `/iphone/` still counts at
-    once: it moves on to TestFlight in a second, and whoever opened it
+    once: it moves on to the App Store in a second, and whoever opened it
     tapped a link;
   - skips the admins' own devices: the stats page, once it shows the counts,
     sets `ea-visit-skip` on the device.
@@ -1026,6 +1028,12 @@ from the build machine, so this is from what they are known to do):
   the panel, and `#champion-<id>` links that open it directly.
 - League skins strip: thumbnails that swap the big art. Here: four featured
   skins (rarest first) plus the Wardrobe count.
+- The App Store in the first screen and the bar (22 Dec 2026). The games'
+  sites were blocked from the build machine again (Supercell, HoYoverse,
+  Riot, Pokémon UNITE, Among Us, Stumble Guys, Call of Duty: Mobile), so
+  no layout was checked first-hand. A player guide says Genshin Impact's
+  site has a QR code to its app, and landing-page guides keep the store
+  badges in the hero and a download button in the header.
 - Sticky header with the Play button; Play repeated in the hero, the panel
   and the apps section.
 - Game sites lean on motion more than any other kind (Muffin Group's
@@ -1174,33 +1182,86 @@ script, so `script-src 'self'` still allows it).
 The canonical URL, Open Graph URLs and sitemap use
 `https://tussletails.com/`; Play, Support and Privacy point at `https://play.tussletails.com/`.
 
-## The iPhone beta (owner, 2-3 Dec 2026)
+## The iPhone and iPad app (on the App Store since 21 Dec 2026)
 
-The iPhone app is in beta on TestFlight (public link, 100 testers):
+[The listing](https://apps.apple.com/app/id6834571864) took the place of
+the TestFlight beta (2 to 21 Dec 2026):
 
-- **/iphone/** (`iphone/index.html`) is its short link, for captions and
-  word of mouth: it counts the visit (`visit.js`, path `/iphone/`, so the
-  stats page shows how many came; `keepalive` lets the count leave with the
-  page) and a second later moves on to the TestFlight invitation, with the
-  button as a fallback. Out of search (`noindex`) and out of the sitemap.
-- **The hero**, on an iPhone or iPad only (`site.js`, `data-ios` /
-  `data-not-ios`): "iPhone beta" (to /iphone/) in place of Champions.
-  Other devices see the page as before (Android: below).
-- **Mobile:** "Now in beta on iPhone", Join the iPhone beta (to /iphone/),
-  and the App Store tile as "Beta on TestFlight", with the game's own app
-  icon. The phone beside it shows the duel, then a raid, the Plaza and a
-  2v2 in turn (four seconds each, opacity only, still when motion is
-  paused; `make-images.py` copies them from `docs/readme`, so retaking the
-  README pictures and running it again keeps them current).
+- **/iphone/** (`iphone/index.html`) is its short link, for captions, word
+  of mouth and the game's own offer in Safari
+  (`apps/client/src/iphone-app-offer.ts`): it counts the visit (`visit.js`,
+  path `/iphone/`, so the stats page shows how many came; `keepalive` lets
+  the count leave with the page) and a second later moves on to the App
+  Store, with the button as a fallback. Out of search (`noindex`) and out
+  of the sitemap.
+- **The App Store leads the first screen** (owner, 22 Dec 2026: "t muốn link
+  tải game từ app store được đưa lên hàng đầu như những website của game nổi
+  tiếng"). Apple's badge is in the hero on every device, in each language.
+  What goes round it depends on the device, which `device.js` names in the
+  head (`html[data-device]`: `ios`, `android` or `computer`) before anything
+  is drawn, so no button swaps in front of the reader; `site.css` ("Each
+  device's own way in") shows `data-ios`, `data-android` and their
+  `data-not-…` parts:
+
+  | Device         | Top bar          | Hero, in order                                       | Mobile section                                |
+  | -------------- | ---------------- | ---------------------------------------------------- | --------------------------------------------- |
+  | iPhone, iPad   | gold Get the app | badge, Play in your browser                          | gold Get the app, Play in your browser        |
+  | Android        | gold Play now    | gold Play now, badge, Android app (the Chrome steps) | gold Play in your browser, Install on Android |
+  | Computer, rest | gold Play now    | gold Play now, badge, the QR code where it fits      | gold Play in your browser                     |
+
+  The hero's Champions button went: the bar has the link and the roster is
+  the next thing down. All the ways in share one height (`--way-h`: 56 px on
+  an iPhone, 52 px elsewhere, 46 px on a phone held sideways, 44 px under
+  360 px wide). On a short window the title and the wordmark shrink with its
+  height, so the ways in stay in the first screen.
+
+- **The QR code** (`img/app-qr.svg`, written by `tools/app-qr.ts` with the
+  game's own encoder, no outside service) stands beside Play now and the
+  badge on a computer at least 1000 px wide and 760 px tall, exactly as tall
+  as the two, for the phone in the reader's hand. It opens
+  `/iphone/?utm_source=qr`. `website.spec.ts` reads it off the drawn page
+  with jsQR at 1x and 2x.
+- **Counting:** the badge and Get the app go straight to the App Store (one
+  tap, no page between). `visit.js` counts that tap as a visit to `/iphone/`
+  from this site, what the stats page counted when those buttons went
+  through that page, so its line ("To the App Store") carries on: source
+  "This site's other pages" for the buttons, `qr` for the code, and the
+  sharing link's own sources as before. Nothing new is sent or kept. It
+  counts taps, not installs: App Store Connect has those.
+- **Mobile:** "The app is out!" and the iPhone card, with the game's own app
+  icon and the listing as a link in words: Apple allows one badge to a
+  layout, and the hero has it. The phone beside it shows the duel, then a raid, the Plaza and a 2v2 in turn
+  (four seconds each, opacity only, still when motion is paused;
+  `make-images.py` copies them from `docs/readme`, so retaking the README
+  pictures and running it again keeps them current).
+- **Safari's own banner** (Apple's Smart App Banner, the
+  `apple-itunes-app` meta tag) is on the home page in every language. The
+  game doesn't have it: it has its own offer, and two at once would be one
+  too many. Here it stays above our badge (22 Dec 2026): it is the only one
+  that says Open to someone who has the app, a reader who closes it keeps it
+  closed, and it shows in Safari only, so the badge is still needed everywhere else (Chrome on an iPhone, an app's own browser). Not checked on a real iPhone: how much of a sideways phone's first screen it takes.
 - **Apple's rules** (developer.apple.com/app-store/marketing/guidelines,
-  read 3 Dec 2026): no Apple logo anywhere (site, Instagram, game), no
-  App Store badge until the app is live on the App Store (the badge is
-  licensed only for apps available there; there is no TestFlight badge),
-  and "Element Arena for iPhone", not "the Element Arena iPhone app". Our
-  phone is a plain one of our own, with no iPhone details; Apple's own
-  device frames may only be used unchanged (not tilted or cropped).
-- When the beta fills or ends, change the three places above and the
-  Support answer.
+  read 21 Dec 2026):
+  - no Apple logo of our own anywhere (site, Instagram, game);
+  - the "Download on the App Store" badge only as Apple's own artwork,
+    unchanged, one to a layout, at least 40 px tall, with a quarter of its
+    height clear on every side, and never the dominant artwork. So the page
+    shows one, in the hero (read again 22 Dec 2026). Ours are `apps/site/badges/`, one a
+    language, from the owner's download of 21 Dec 2026 (Spanish is Apple's
+    Latin American one). `site.test.ts` holds each file to its checksum;
+    `site-i18n.ts` puts in each page's own. They are sized by
+    height because their widths differ (`website.spec.ts`);
+  - a credit line, once on the site, for the Apple marks it uses: at the foot
+    of the home page, in English in every language (`APPLE_CREDIT`,
+    `tools/site-locales.ts`; the owner said yes on 21 Dec 2026). A new Apple
+    mark on the site joins it;
+  - "TussleTails for iPhone", not "the TussleTails iPhone app";
+  - "iPhone", "iPad" and "App Store" are never translated and never set in
+    all capitals. Our headings, stickers and buttons are in capitals, so
+    those names stay out of them; the card's name is drawn as written
+    (`.store-n.is-apple`);
+  - our phone is a plain one of our own, with no iPhone details; Apple's
+    own device frames may only be used unchanged (not tilted or cropped).
 
 ## Android: install from Chrome (owner, 21 Dec 2026)
 
@@ -1211,23 +1272,24 @@ isn't live):
 - **Mobile:** the second card, "Get it in Chrome" (`#android-install`),
   with the game's own app icon, gives the two steps: open the game in
   Chrome, tap the three-dot menu, then Install app. On every device.
-- **On an Android phone only** (`site.js`, `data-android` /
-  `data-not-android`): the hero's "Android app" in place of Champions, and
-  Mobile's "Install on Android" in place of Join the iPhone beta, both to
-  that card. iPhone, iPad and desktop see the page as before.
+- **On an Android phone only** (`device.js`, `data-android`): the hero's
+  "Android app" after Play now and the badge, and Mobile's "Install on
+  Android" beside Play in your browser, both to that card.
 - Two cards share a row down to a phone held sideways (844 px), so each
-  sticker is short enough for one line there in every language
-  (`website.spec.ts` checks all six): "Get it in Chrome", and the iPhone
-  beta's in Vietnamese and Japanese were shortened to fit.
+  sticker and each card's name fits one line there in every language
+  (`website.spec.ts` checks all six): the names are smaller on that screen,
+  since "ANDROID" ran past its card.
 - No Google or Android logo: the robot and the Play badge are trademarks.
   Swap the card for the Google Play badge only once the listing is live.
 
 ## When the apps reach the stores
 
-Replace the two tiles in `#mobile` (the TestFlight beta and Install from
-Chrome) with the official App Store and Google Play badges linking to the
-listings (Apple and Google allow their
-badges only for a live listing), and add the app links to the hero.
+The iPhone app is there, with Apple's official badge in the hero ("The
+iPhone and iPad app", above).
+Replace the Android card (Install from Chrome) with the Google Play badge
+when that listing is live (Google allows its badge only then), and put it
+in the hero after Apple's (Apple's comes first in a line of badges) in place
+of the Android button.
 
 ## Progress (keep current)
 

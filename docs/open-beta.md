@@ -12,8 +12,8 @@ and line under the hero, Support's "Open beta" section (its questions on
 progress, bug reports and the apps moved to "Playing" and "Your account"),
 and the README's line.
 
-What stays: the iPhone app's beta on TestFlight (`iphone-beta.ts`, the
-`misc.beta.*` lines, the website's "Join the iPhone beta" and the copy that
-says the iPhone app is in beta). That is still true until the app is on the
-App Store. Posts made on Instagram before 8 Dec said "open beta" and stay as
+The iPhone app's beta on TestFlight was a separate thing. It ended on 21 Dec
+2026, when the app reached the App Store: the game's offer in Safari
+(`iphone-app-offer.ts`, `misc.iphoneApp.*`) and the website send iPhone and
+iPad players there now (docs/website.md, "The iPhone and iPad app"). Posts made on Instagram before 8 Dec said "open beta" and stay as
 they went out.

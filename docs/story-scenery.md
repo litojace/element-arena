@@ -13,17 +13,19 @@ tiết hơn như cách m design DEN và khung cảnh phía sau cửa sổ".
   `scenery.ts`: noise texture, soft light and cast shade, the cotton
   cumulus) and their pen, `palette.ts` the Vale's colours, `vale-sky.ts`,
   `vale-land.ts`, `vale-props.ts` and `vale-ground.ts` what each part of the
-  view is, `vale.ts` the pictures and how each is composed, `build.ts` the
-  entry the script runs.
+  view is, `vale.ts` the pictures and how each is composed, `sets.ts` every
+  place's pictures, `build.ts` what the script runs on each place.
 - `apps/client/src/story/comic/scenery/painted/`: the WebP pictures and
-  `inputs.json`, the hash of what painted them.
+  `<place>.inputs.json`, the hash of what painted them (the painter and
+  what it imports).
 - `apps/client/src/story/comic/scenery/vale-frame.ts`: the frame both sides
   share (the picture's size, the horizon and the road's heights, where the
   cast stands).
 - `apps/client/src/story/comic/scenery/pictures.ts`: loads and decodes the
   pictures in the game.
-- `apps/client/src/story/comic/comic-backdrops.ts`: which pictures each
-  backdrop shows in each layer (`BACKDROP_PIECES`), and their elements.
+- `apps/client/src/story/comic/backdrops/`: which pictures each backdrop
+  shows in each layer, a file per place; `comic-backdrops.ts` makes their
+  elements.
 - `apps/client/src/themes/poster/story-scenery.css`: how they sit and move.
 
 ## Painted when the game is built
@@ -37,8 +39,9 @@ and writes each picture into `painted/`, with the hash. Run it after
 changing a painter, `vale-frame.ts` or a den brush the painters borrow
 (`lobby-dens/paint-kit.ts`, `scenery.ts`, `kit.ts`), and commit
 `painted/` in the same change: `tests/unit/story-scenery.test.ts` fails
-when the hash is stale. `SCENERY=vale-far,vale-mid` paints some while you
-work (and leaves the hash alone).
+when the hash is stale. `PLACES=vale` paints one place;
+`SCENERY=vale-far,vale-mid` paints some pictures while you work (and leaves
+the hash alone).
 
 The game never paints scenery: `ComicStage.open` downloads and decodes the
 pictures its comic's backdrops show, together with the cast, before the
@@ -49,7 +52,7 @@ itself in the console.
 ## The pictures
 
 The painters draw in the frame's units (3600 × 900, `vale-frame.ts`); the
-big layers are saved at 0.8 of that (`DEN_SCALE` in `paint/vale.ts`: 720 px
+big layers are saved at 0.8 of that (`DEN_SCALE` in `paint/scene-picture.ts`: 720 px
 tall, a den's own 1 px a unit), the rest at 1.
 
 | Picture        | Saved at   | What                                                                                   |
@@ -115,6 +118,7 @@ Nothing moves with Reduce motion (the comic's `.is-moving`).
 ## Adding a place
 
 A new backdrop (the Amber Dig, Pillarfoot's square, inside the Coliseum)
-is a new painter function and its pictures in `vale.ts` (or a file of its
-own), a key in `ComicBackdrop` and its row in `BACKDROP_PIECES`. Reuse the
-props and brushes; keep what matters inside the middle of the frame.
+is a painter file and a backdrop file of its own, one line each in
+`paint/sets.ts` and `backdrops/index.ts`:
+[story-comics.md](story-comics.md), "A new place". Reuse the props and
+brushes; keep what matters inside the middle of the frame.

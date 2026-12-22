@@ -13,7 +13,8 @@ import type { CharacterId } from "@arena/shared";
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
-import type { ComicCue } from "./comic-sounds";
+import type { ComicBackdrop } from "./backdrops";
+import type { ComicCue } from "./cues";
 import type { BackgroundTheme } from "../../music-files";
 
 /** Who stands in a panel: a champion, or "you" (your champion, your skin). */
@@ -79,9 +80,12 @@ export interface ComicBubble {
   at?: number;
 }
 
-/** Lettered sound: the same letters in every language (03-chapter-1.md). */
+/**
+ * Lettered sound: the same letters in every language (03-chapter-1.md),
+ * or `{ line }` for the few written in each (a sung note's name, a sign).
+ */
 export interface ComicSound {
-  text: string;
+  text: string | { line: MessageKey };
   /** Left and bottom, percent of the panel. */
   x: number;
   bottom: number;
@@ -104,16 +108,6 @@ export interface ComicProp {
   soft?: boolean;
 }
 
-/**
- * How a panel is drawn behind its cast, in layers at three depths
- * (comic-backdrops.ts): the Vale wide (sky, horizon, road, a framing tuft
- * in front), medium (no tuft), close (the same out of focus), a ray burst
- * for a big moment (clods of dirt flying past in front), or a plain
- * halftone close-up. Coloured by the comic's element (`--el-*`).
- */
-export type ComicBackdrop =
-  "vale-wide" | "vale-medium" | "vale-close" | "burst" | "close";
-
 /** Where the camera looks: a pan in percent of the panel, and a zoom. */
 export interface CameraShot {
   x: number;
@@ -122,6 +116,7 @@ export interface CameraShot {
 }
 
 export interface ComicPanel {
+  /** What is drawn behind its cast (backdrops/), tinted by the comic's element. */
   backdrop: ComicBackdrop;
   /**
    * The camera's slow move while the panel plays: from one shot to another
@@ -132,7 +127,7 @@ export interface ComicPanel {
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**
-   * Its sound cues (comic-sounds.ts), each at `at` ms, `volume` of its own
+   * Its sound cues (cues/), each at `at` ms, `volume` of its own
    * (a faint snore). The screen adds a swish as it comes in and a pop per
    * bubble.
    */
@@ -188,8 +183,16 @@ export interface ComicSong {
   volume: number;
 }
 
+/**
+ * Where a comic plays on its chapter's trail (world/world-model.ts,
+ * trailStops): right before a stage, or right after one is won (before the
+ * side stages it opens). Two at one place play in the registry's order.
+ */
+export type ComicPlace = { before: string } | { after: string };
+
 export interface Comic {
   id: string;
+  place: ComicPlace;
   /** The element that colours its panels and name tags (lowercase). */
   element: string;
   /** "Chapter 1" and the chapter's name, over the page. */

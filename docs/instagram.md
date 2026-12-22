@@ -8,27 +8,25 @@ Rules for everything posted (owner, 27 Nov): only the game's name, TussleTails (
 and the game's own art and characters. Never compare the game with another
 game or company, and never use their names or hashtags.
 
-**Free in the browser, apps later** (owner, 27 Nov; the game left open
+**Free in the browser and on the App Store** (owner, 27 Nov; the game left open
 beta on 8 Dec 2026, `docs/open-beta.md`): the web game is a first taste
-before the App Store and Google Play apps, which will bring more champions,
-skins and features. So the posts:
+before the apps, which will bring more champions, skins and features. So
+the posts:
 
 - say it's free in the browser now (no longer "open beta": posts made
   before 8 Dec said so, and stay as they went out);
-- say the iPhone and Android apps come later, with more, but never give a
-  date or promise a particular champion, skin or feature. Since 2 Dec the
-  iPhone app is in beta on TestFlight (owner: the public link works, 100
-  places): say so, and point to the link in bio, where the website's
-  Mobile section has "Join the iPhone beta"; still no App Store date;
+- say TussleTails for iPhone and iPad is out now, free on the App Store
+  (since 21 Dec 2026), and point to the link in bio, where the website's
+  "Get the app" leads to it. The Android app comes later: never give a date
+  or promise a particular champion, skin or feature;
 - ask players to report bugs: in the game, the gear at the top of the
   Lobby, then **Help**, then **Report a problem** (it needs a free
   account), or in the
   comments, which the scheduled runs thank and pass on to the owner;
-- on iPhone, point to the TestFlight beta (owner, 4 Dec: "iPhone has
-  TestFlight now, so there's no need for the add-to-home-screen post").
-  The home-screen how-to (post 11) is dropped for good; for Android, or
-  anyone the beta's 100 places can't take, the game's own steps are under
-  the gear (`apps/client/src/fullscreen-help.ts`).
+- on iPhone and iPad, point to the App Store, never to the TestFlight
+  beta, which it replaced. The home-screen how-to (post 11) is dropped for
+  good (owner, 4 Dec); for Android the game's own steps are under the gear
+  (`apps/client/src/fullscreen-help.ts`).
 
 The game marked the web version BETA beside its name until 8 Dec 2026; the
 mark is gone (`docs/open-beta.md`).
@@ -80,9 +78,9 @@ The first command records, in Poster:
   frame by frame on the page's own clock
   (about 6 minutes): standing, then each one's Entrance, Victory and
   Ultimate with their effects as the game draws them;
-- `music.spec.ts` renders the game's Lobby music (the recording the Shop
-  plays, from its loudest stretch, at its level in the game) into
-  `instagram-clips/music.wav`; `report.spec.ts`
+- `music.spec.ts` renders one of the game's songs (`MUSIC_SONG`, "Music
+  takes turns" below), from its loudest stretch, at its level in the game,
+  into `instagram-clips/music.wav`; `report.spec.ts`
   captures the Menu for post 10.
 
 `make-reel.py`
@@ -198,6 +196,15 @@ target), no flash cuts. Look at the Reel at full speed before sending it.
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
 ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
 
+**Music takes turns** (owner, 22 Dec, of the second PvP song: "nhạc pvp này
+m có thể lấy làm nhạc nền cho reel luân phiên luôn nha"). A new Reel carries
+a song the Reel before it didn't: `MUSIC_SONG=pvp-alt` (the default), `pvp`
+or `lobby` for music.spec.ts. Reel 30 plays `pvp`, so the next new Reel
+starts with `pvp-alt`. A Reel already approved keeps the sound it was
+approved with. Reel 29 was cut to the Lobby's song before 22 Dec (Arena
+Stance): post the approved file, or take that song from the commit before
+the change; a new render would play another song.
+
 ## The posts
 
 Their captions are in `scripts/instagram/plan.json`, which is what goes out
@@ -272,6 +279,7 @@ every day for two weeks:
 | Sat 19 Dec, 5:30 PM | 28. The iPad preview (Reel)           |
 | Sat 19 Dec, 5:40 PM | 12. The Plaza                         |
 | Sun 20 Dec, 5:40 PM | 9. The Spire                          |
+| Tue 22 Dec, 5:40 PM | 30. Out now on the App Store (Reel)   |
 | Wed 23 Dec, 5:40 PM | 26. Free-for-all: Lily Marsh (Reel)   |
 | Sat 26 Dec, 5:40 PM | 27. 2v2: Sandstorm Canyon (Reel)      |
 
@@ -331,6 +339,14 @@ unseen spectator off the score badge (it read one name against three
 before). Each cover (`26-ffa-reel-cover.jpg`, `27-teams-reel-cover.jpg`,
 also the stories) shows the four fighters' selection art, no result,
 checked for font fallback.
+
+**Post 30, out now on the App Store** (owner, 22 Dec: the caption approved,
+then "Chọn bản A"): the launch Reel with version A of its sound, where the
+song leads and each scene keeps one or two hits. It goes out only once the
+website and the link in bio send iPhones to the App Store. Its cover is the
+story the next morning (owner: "Đăng thêm story"). Until the Reel is out,
+its caption's counts are checked against the game by
+`tests/unit/instagram-plan.test.ts`.
 
 **Post 28, the iPad preview as a Reel** (owner, 19 Dec: "Dựng bản Reel";
 the content approved by the lead session for the owner, and the post by
@@ -481,8 +497,7 @@ The owner is busy and handed the posting to Claude sessions: "có chứ"
 - **"Dừng" (stop)** from the owner stops all posting and replies at once.
 
 Comments, checked three times a day: thank people, answer the usual
-questions (where to play: the link in bio; free: yes, in the browser; the phone apps: later, with more champions, skins and features;
-on iPhone: the TestFlight beta, from the link in bio; on Android: Chrome's
+questions (where to play: the link in bio; free: yes, in the browser; on iPhone and iPad: free on the App Store, "Get the app" from the link in bio; the Android app: later, no date; until then, on Android: Chrome's
 ⋮ menu, then Install app; fullscreen otherwise: the gear's own steps), and
 hide spam, scams and abuse. Never promise a date, a prize or a feature.
 **A bug report** gets a short thank-you ("thanks, passed on to the team")
