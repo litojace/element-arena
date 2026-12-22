@@ -97,6 +97,7 @@ import {
   usingPad,
 } from "./battle-state";
 import { eighthButton, floorInput } from "../story/floor/floor-rules";
+import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
 import {
   ARENA_BACKGROUND,
@@ -2302,10 +2303,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const cue of raidCues) {
       audio.playRaid(cue);
       if (!reducedMotion && ["slam", "crash", "awaken", "fall"].includes(cue))
-        this.cameras.main.shake(
+        pushCamera(
+          this.cameras.main,
           cue === "awaken" ? 230 : 150,
           cue === "crash" ? 0.004 : 0.0025,
-          false,
+          { strong: true },
         );
     }
     this.rigs.forEach((rig) => rig.setVisible(false));
