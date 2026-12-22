@@ -2,8 +2,8 @@
  * The comic's one small Phaser game (canvas renderer, loaded on demand:
  * phaser-runtime.ts). When the comic opens it loads every actor's rig
  * parts once, kept as pixels (animation/rig-raster.ts: a canvas never gets
- * an SVG image in a frame), and paints each pose's still picture in one
- * frame (comic-actors.ts). Then, with motion on, it plays the panel being
+ * an SVG image in a frame), and paints each pose's still picture, a
+ * sheet of them a frame (comic-actors.ts). Then, with motion on, it plays the panel being
  * read: its canvas goes into that panel and the panel's actors move as the
  * game's own rigs do, breathing, blinking, walking in, flinching, cheering
  * (comic-timing.ts says when). One panel plays at a time; the others show
@@ -25,6 +25,7 @@ import {
   ANCHOR_Y,
   CELL,
   ROW,
+  SHEET,
   TRIGGER_MS,
   cutOut,
   heldMove,
@@ -33,6 +34,7 @@ import {
   liveDensity,
   partShare,
   poseKey,
+  sheetSize,
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
@@ -139,12 +141,10 @@ export class ComicRigGame {
     parking.style.cssText =
       "position:fixed;left:-99999px;top:0;pointer-events:none";
     document.body.append(parking);
-    const cell = CELL * zoom;
     const phaserGame = new Phaser.Game({
       type: Phaser.CANVAS,
       parent: parking,
-      width: Math.min(ROW, unique.length) * cell,
-      height: Math.ceil(unique.length / ROW) * cell,
+      ...sheetSize(unique.length, zoom),
       transparent: true,
       banner: false,
       audio: { noAudio: true },
@@ -189,27 +189,36 @@ export class ComicRigGame {
     return stills;
   }
 
-  /** Poses painted in one frame, `zoom` px a rig unit, by their keys. */
+  /** Poses painted `zoom` px a rig unit, a sheet of them a frame, by their keys. */
   private paint(
     unique: readonly PoseOrder[],
     zoom: number,
   ): Map<string, PaintedPose> {
-    if (!unique.length) return new Map();
-    const { game, scene } = this;
-    scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
-    const rigs = unique.map((o, i) => this.rig(o, i));
+    this.scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
+    const out = new Map<string, PaintedPose>();
+    for (let i = 0; i < unique.length; i += SHEET)
+      this.paintSheet(unique.slice(i, i + SHEET), zoom, out);
+    return out;
+  }
+
+  /** Paint one canvas of poses and cut each out of it, into `out`. */
+  private paintSheet(
+    poses: readonly PoseOrder[],
+    zoom: number,
+    out: Map<string, PaintedPose>,
+  ) {
+    const { game } = this;
+    const rigs = poses.map((o, i) => this.rig(o, i));
     let last = 0;
-    unique.forEach((o, i) => {
+    poses.forEach((o, i) => {
       const x = (i % ROW) * CELL + CELL * ANCHOR_X,
         y = Math.floor(i / ROW) * CELL + CELL * ANCHOR_Y;
       last = Math.max(last, holdStill(rigs[i], o, x, y));
     });
     game.step(last, 0);
-    const out = new Map<string, PaintedPose>();
-    const cell = CELL * zoom;
-    unique.forEach((o, i) => {
+    poses.forEach((o, i) => {
       try {
-        out.set(poseKey(o), cutOut(game.canvas, cell, i, zoom));
+        out.set(poseKey(o), cutOut(game.canvas, CELL * zoom, i, zoom));
       } catch (error) {
         throw new Error(
           `comic-rig-game: ${poseKey(o)}: ${error instanceof Error ? error.message : String(error)}`,
@@ -217,7 +226,6 @@ export class ComicRigGame {
       }
     });
     for (const rig of rigs) rig.destroy();
-    return out;
   }
 
   /**
