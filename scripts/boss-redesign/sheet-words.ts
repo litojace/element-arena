@@ -27,8 +27,7 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       1: "Neat wool, amber horns.",
       2: "Brow down, one corner of the mouth up. The seams in its rock wake and it snorts steam.",
       3: "Teeth bared, wool on end, horns cracked through with embers, molten seams.",
-      "3gilded":
-        "The same temper in gold: gilded is the color of the whole boss.",
+      "3gilded": "The same temper in golden fleece.",
       "3ascendant": "The same temper in the Ascendant's fight, with its ring.",
     },
   },
@@ -40,7 +39,7 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       1: "Sleepy eyes, a smug grin.",
       2: "Ears going back, narrow pupils, one fang out. The first tongues of ink climb off his back.",
       3: "Ears flat, slit pupils, a hiss. A crest of boiling ink, and hot light rising inside him.",
-      "3gilded": "The same temper in gold and plum.",
+      "3gilded": "The same temper, dripping gold ink.",
       "3ascendant": "The same temper in the Ascendant's fight, with its ring.",
     },
   },
@@ -85,7 +84,7 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       "A lantern of crumpled paper lit from inside, a gold cap with its flame on it, a red band of gold studs, a glowing heart under it with a tassel, long red ribbons edged in gold.",
     ladder: {
       1: "A warm, fanged smile.",
-      2: "Brows down, a pout. Its paper scorches along the rims and the flame climbs.",
+      2: "Brows down, a pout. Its paper scorches along the rims and the flame spreads.",
       3: "It burns through: glowing cracks, a crown of fire, embers rising off it.",
       "3gilded":
         "The same temper in gold: ribs, chain, band and tassel, over deeper paper lit from inside.",
