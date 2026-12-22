@@ -18,6 +18,7 @@ import { noteSpot } from "../../../../../packages/shared/src/story/octave";
 import type { Fx } from "../../fx-engine";
 import { sharedMeteor } from "../../grumble-attack-fx";
 import { ramp } from "../fawnfare/step-line";
+import { inkedRing } from "../floor/inked-ring";
 import { HELD_NOTE } from "./held-note";
 import type { Spot } from "./keeper-table";
 import { NOTE_COLOURS } from "./note-colours";
@@ -62,9 +63,14 @@ function zone(
     .fillStyle(INK, 0.26 * light)
     .fillCircle(at.x, at.y, radius + 3)
     .fillStyle(colour, 0.18 * light)
-    .fillCircle(at.x, at.y, radius)
-    .lineStyle(4, colour, 0.95 * light * breath)
-    .strokeCircle(at.x, at.y, radius);
+    .fillCircle(at.x, at.y, radius);
+  inkedRing(fx.floorSolid, {
+    ...at,
+    radius,
+    colour,
+    width: 4,
+    alpha: 0.95 * light * breath,
+  });
 }
 /** How far you have come, round a zone's edge from the top (0 to 1). */
 function progress(
@@ -90,9 +96,13 @@ const meteor: Cue = (f) => {
   const { lands } = OCTAVE.meteor;
   const near = clamp((moment.t + OCTAVE.see) / (lands + OCTAVE.see));
   if (moment.t < lands)
-    fx.floorSolid
-      .lineStyle(3, CREAM, 0.75 * moment.shows)
-      .strokeCircle(at.x, at.y, radius * (1 - near) + 26);
+    inkedRing(fx.floorSolid, {
+      ...at,
+      radius: radius * (1 - near) + 26,
+      colour: CREAM,
+      width: 3,
+      alpha: 0.85 * moment.shows,
+    });
   sharedMeteor(
     fx,
     { id: 1, ...at, at: moment.actAt + lands, reach: radius },
@@ -126,9 +136,15 @@ const bubble: Cue = (f) => {
       color: [colour, CREAM],
       grav: 420,
     });
-  fx.floorSolid
-    .lineStyle(3, colour, 0.8 * light)
-    .strokeEllipse(x, feet.y, 110, 110 * 0.65);
+  inkedRing(fx.floorSolid, {
+    x,
+    y: feet.y,
+    radius: 55,
+    flat: 0.65,
+    colour,
+    width: 3,
+    alpha: 0.8 * light,
+  });
   if (light <= 0) return;
   const wobble = reduced ? 0 : Math.sin(clock * 3) * 3;
   const r = BUBBLE.radius * (1 + 0.16 * swells);
@@ -165,9 +181,13 @@ const lanterns: Cue = (f) => {
   lanternSpots().forEach((spot, i) => {
     const real = i === told.pick;
     const light = moment.shows;
-    fx.floorSolid
-      .lineStyle(3, colour, 0.75 * light)
-      .strokeCircle(spot.x, spot.y, OCTAVE.lanterns.radius * ease.radius);
+    inkedRing(fx.floorSolid, {
+      ...spot,
+      radius: OCTAVE.lanterns.radius * ease.radius,
+      colour,
+      width: 3,
+      alpha: 0.9 * light,
+    });
     if (real) {
       // Its shadow: the one thing the other two don't have.
       const k = 0.45 + 0.55 * u;
@@ -378,9 +398,13 @@ const ribbon: Cue = (f) => {
   zone(f, at, HELD_NOTE, now ? CREAM : colour);
   // A ring closes on Fizz and meets it as the ribbon is fullest.
   if (moment.t > 0 && moment.t < full)
-    fx.floorSolid
-      .lineStyle(4, CREAM, 0.9 * moment.shows * ramp(moment.t / 0.3))
-      .strokeCircle(at.x, at.y, HELD_NOTE + 95 * (1 - moment.t / full));
+    inkedRing(fx.floorSolid, {
+      ...at,
+      radius: HELD_NOTE + 95 * (1 - moment.t / full),
+      colour: CREAM,
+      width: 4,
+      alpha: 0.9 * moment.shows * ramp(moment.t / 0.3),
+    });
   const joined = ramp((moment.t + 0.9) / 0.4) * moment.shows;
   if (joined <= 0) return;
   const points = Array.from({ length: RIBBON.bends + 1 }, (_, i) => {

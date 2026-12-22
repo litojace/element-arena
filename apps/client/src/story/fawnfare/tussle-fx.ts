@@ -20,8 +20,10 @@ import {
   noteSpot,
 } from "../../../../../packages/shared/src/story/octave";
 import type { Fx } from "../../fx-engine";
+import { inkedRing } from "../floor/inked-ring";
 import type { BodyFrame } from "../bodies/body-drawing";
 import { EIGHTH_COLOUR, NOTE_COLOURS } from "../octave/note-colours";
+import { lightHall } from "../octave/hall-light";
 import { HELD_NOTE, heldNote } from "../octave/held-note";
 import { noteName } from "../octave/note-words";
 import type { StepLine } from "./step-line";
@@ -59,7 +61,12 @@ export function drawTussle(
   const { now } = line.at(time);
   const age = Math.max(0, time - now.since);
   const beat = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(clock * 1.6);
-  OCTAVE_NOTES.forEach((_, i) => heldNote(fx, i, 0.75 + 0.25 * beat));
+  const { scene } = frame.ground;
+  OCTAVE_NOTES.forEach((_, i) => {
+    heldNote(fx, i, 0.75 + 0.25 * beat);
+    lightHall(scene, i, Infinity);
+  });
+  lightHall(scene, OCTAVE_NOTES.length, now.step === "note" ? age : undefined);
   if (now.step === "dizzy" && anchors)
     dizzyStars(fx, anchors.forkTip, age, reduced ? 0 : clock);
   if (now.step !== "bonk" && now.step !== "note") return;
@@ -148,9 +155,15 @@ function gapLight(fx: Fx, age: number, clock: number, reduced: boolean) {
   const light = clamp(age / n.fadeIn) * breath;
   const r = HELD_NOTE + 12;
   fx.essential(() => fx.glow(x, y, r * 1.5, EIGHTH_COLOUR, 0.4 * light, true));
-  fx.floorSolid
-    .lineStyle(5, EIGHTH_COLOUR, 0.95 * light)
-    .strokeEllipse(x, y, r * 2, r * 2 * FLAT);
+  inkedRing(fx.floorSolid, {
+    x,
+    y,
+    radius: r,
+    flat: FLAT,
+    colour: EIGHTH_COLOUR,
+    width: 5,
+    alpha: 0.95 * light,
+  });
 }
 
 /** DO! Out through the seven colours, and back as one. */
@@ -184,7 +197,13 @@ function ring(
   width: number,
   alpha: number,
 ) {
-  fx.floorSolid
-    .lineStyle(width, colour, alpha)
-    .strokeEllipse(at.x, at.y + 14, radius * 2, radius * 2 * FLAT);
+  inkedRing(fx.floorSolid, {
+    x: at.x,
+    y: at.y + 14,
+    radius,
+    flat: FLAT,
+    colour,
+    width,
+    alpha,
+  });
 }

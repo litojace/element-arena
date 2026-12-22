@@ -11,15 +11,30 @@ import {
   COURT_STONES,
   ROOTS_COURT_EDGE,
   ROOTS_WORLD_DENSITY,
+  STONE_SHEET,
   type CourtStone,
 } from "../comic/scenery/roots-court-frame";
+import {
+  COURT_LIGHTS,
+  LIGHT_SHEET,
+  type CourtLight,
+} from "../comic/scenery/roots-court-lights-frame";
+
+/** A picture of several things: its size, and where each is and goes. */
+interface CourtSheet<Place> {
+  sheet: string;
+  size: { w: number; h: number };
+  places: readonly Place[];
+}
 
 export interface StoryCourt {
   /** Its painted pictures' names (story/comic/scenery/painted/). */
   floor: string;
   world: string;
-  /** A sheet of its standing stones, and where each goes. */
-  stones: { sheet: string; places: readonly CourtStone[] };
+  /** Its standing stones. */
+  stones: CourtSheet<CourtStone>;
+  /** The light each sung note leaves on it (court-lights.ts). */
+  lights: CourtSheet<CourtLight>;
   /** The world picture's canvas pixels per world px. */
   worldDensity: number;
   /** The camera's background past the world's picture. */
@@ -33,7 +48,16 @@ export const STORY_COURTS = {
   roots: {
     floor: "roots-court-floor",
     world: "roots-court-world",
-    stones: { sheet: "roots-court-stones", places: COURT_STONES },
+    stones: {
+      sheet: "roots-court-stones",
+      size: STONE_SHEET,
+      places: COURT_STONES,
+    },
+    lights: {
+      sheet: "roots-court-lights",
+      size: LIGHT_SHEET,
+      places: COURT_LIGHTS,
+    },
     worldDensity: ROOTS_WORLD_DENSITY,
     edge: `rgb(${ROOTS_COURT_EDGE.join(",")})`,
     ground: "#6b4f3c",

@@ -7,8 +7,10 @@
  *
  * Two pictures of one painting: `roots-court-floor`, the court itself,
  * sharp; and `roots-court-world`, everything out to the edges a camera ever
- * sees, softer. And `roots-court-stones`, what stands on it in First Tussle.
+ * sees, softer. `roots-court-stones` is what stands on it in First Tussle's
+ * hunt, `roots-court-lights` what wakes as the notes are sung.
  */
+import { LIGHT_SHEET } from "../roots-court-lights-frame";
 import {
   ROOTS_COURT_EDGE,
   ROOTS_WORLD_DENSITY,
@@ -33,6 +35,8 @@ import {
   solid,
   outside,
 } from "./roots-court-place";
+import { courtLights } from "./roots-court-lights";
+import { cracks } from "./roots-court-cracks";
 import { earth, paving, mossPatches, crumbs } from "./roots-court-ground";
 import {
   TRUNKS,
@@ -174,6 +178,7 @@ function dark(c: Ctx) {
 
 function world(c: Ctx) {
   earth(c);
+  cracks(c);
   paving(c);
   mossPatches(c);
   crumbs(c);
@@ -218,6 +223,15 @@ export const ROOTS_COURT_SET = {
       ...STONE_SHEET,
       scale: 1.5,
       paint: (c) => standingStones(c, OFF),
+    },
+    "roots-court-lights": {
+      ...LIGHT_SHEET,
+      opaque: true,
+      paint: (c) =>
+        courtLights(c, (on) => {
+          on.translate(-OFF.x, -OFF.y);
+          world(on);
+        }),
     },
   },
 } satisfies ScenerySet;

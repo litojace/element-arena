@@ -12,8 +12,8 @@ const loaded = new Map<string, Picture>();
 const loading = new Set<string>();
 
 const picturesOf = (court: StoryCourtId) => {
-  const { floor, world, stones } = STORY_COURTS[court];
-  return [floor, world, stones.sheet];
+  const { floor, world, stones, lights } = STORY_COURTS[court];
+  return [floor, world, stones.sheet, lights.sheet];
 };
 
 async function load(name: string, court: StoryCourtId) {

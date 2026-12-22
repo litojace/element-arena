@@ -20,6 +20,7 @@ import { prewarmBossAtlas } from "../../boss-vector-prewarm";
 import { t } from "../../i18n";
 import { ramp } from "../fawnfare/step-line";
 import type { FloorDrawing, FloorFrame } from "../floor/floor-drawing";
+import { lightHall } from "./hall-light";
 import { heldNote } from "./held-note";
 import { barkAt } from "./keeper-barks";
 import { KEEPER_ROWS, type Spot } from "./keeper-table";
@@ -114,9 +115,10 @@ class Stage {
     return [fizz, { x: fizz.x + CRACKLE_PAST.x, y: fizz.y + CRACKLE_PAST.y }];
   }
 
-  private drawHeld({ fx, time, word }: FloorFrame, note: number) {
+  private drawHeld({ scene, fx, time, word }: FloorFrame, note: number) {
     const since = this.timeline.heldSince(note);
     heldNote(fx, note, since === undefined ? 0 : ramp((time - since) / 0.4));
+    lightHall(scene, note, since === undefined ? undefined : time - since);
     if (since === undefined || time - since > LATE) return;
     if (this.once(`sung-${note}`))
       word({ look: "sung", note, text: `${noteName(note)}!`, ...LETTERED });
@@ -133,6 +135,7 @@ class Stage {
           look: "bark",
           note,
           text: t(bark.line),
+          lifeMs: bark.lifeMs,
           x: at.x,
           y: at.y - KEEPER_ROWS[note].tall,
         });

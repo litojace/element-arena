@@ -32,6 +32,7 @@ import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/final
 import { FINALE_REVEAL } from "../../../apps/client/src/story/comic/chapters/finale-reveal";
 import type { Comic } from "../../../apps/client/src/story/comic/comic-types";
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
+import { savesWin } from "./story-saved";
 import { octaveDancer } from "../../helpers/octave-dancer";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
 
@@ -142,11 +143,15 @@ export function createFloorDemo(
   };
   /** The client's own inputs move you. */
   let sends = false;
+  const saves = savesWin(arena, FINALE_CHAPTER, (event, payload) =>
+    w.__sock?.fire(event, payload),
+  );
   const tick = (hands?: Hands) => {
     if (sends) arena.drainInputs();
     else if (hands)
       arena.submit(me, { ...blankInput(), ...played(hands), seq: ++seq });
     arena.tick(1 / RULES.tick);
+    saves();
   };
   return {
     arena,

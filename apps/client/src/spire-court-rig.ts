@@ -47,6 +47,7 @@ import {
   spireZoneTheme,
 } from "./spire-court-art";
 import type { Fx } from "./fx-engine";
+import { dropLights, placeLights } from "./story/court/court-lights";
 import { dropStones, placeStones } from "./story/court/court-stones";
 import {
   storyCourtOf,
@@ -137,6 +138,8 @@ function pieceFrame(v: SpireCourtView, name: string) {
 export class SpireCourtRig {
   private sky: Img[] = [];
   private blocks: { stone: Img; shadow: Img; front: number }[] = [];
+  /** A story court's lights, one for each note sung on it. */
+  private lights: Img[] = [];
   private stairs?: Img;
   private stairsShadow?: Img;
   private number?: Img;
@@ -171,6 +174,7 @@ export class SpireCourtRig {
       const feet = spireCourtLayout(v.floor, v.kind, v.open)?.blocks ?? [];
       this.blocks = placeStones(this.scene, v.look, feet, this.depth);
       this.fronts = this.blocks.map((b) => b.front);
+      this.lights = placeLights(this.scene, v.look);
       return;
     }
     const add = this.scene.add;
@@ -271,6 +275,7 @@ export class SpireCourtRig {
       ...this.sky,
       ...this.blocks.flatMap((b) => [b.stone, b.shadow]),
       ...this.stars.map((s) => s.img),
+      ...this.lights,
       this.stairs,
       this.stairsShadow,
       this.number,
@@ -279,12 +284,16 @@ export class SpireCourtRig {
     this.sky = [];
     this.blocks = [];
     this.stars = [];
+    this.lights = [];
     this.stairs = this.stairsShadow = this.number = undefined;
     this.fronts = [];
   }
   /** Drop a floor's textures nothing shows any more (canvas memory back now). */
   private release(v: SpireCourtView) {
-    if (v.look) return dropStones(this.scene, v.look);
+    if (v.look) {
+      dropStones(this.scene, v.look);
+      return dropLights(this.scene, v.look);
+    }
     for (const key of [atlasKey(v), skyKey(v)]) {
       if (!this.scene.textures.exists(key)) continue;
       const source = this.scene.textures.get(key).getSourceImage();

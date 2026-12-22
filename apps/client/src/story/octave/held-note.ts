@@ -2,6 +2,7 @@
  * A note held on the Octave's floor: its spot lit in its Keeper's colour
  * with the note standing in it, in the Octave and in First Tussle after it.
  */
+import { inkedRing } from "../floor/inked-ring";
 import type Phaser from "phaser";
 import { noteSpot } from "../../../../../packages/shared/src/story/octave";
 import type { Fx } from "../../fx-engine";
@@ -58,7 +59,15 @@ export function heldNote(fx: Fx, index: number, light: number) {
     r * 2 * FLAT + 6,
   );
   g.fillStyle(colour, 0.2 * light).fillEllipse(x, y, r * 2, r * 2 * FLAT);
-  g.lineStyle(3, colour, 0.8 * light).strokeEllipse(x, y, r * 2, r * 2 * FLAT);
+  inkedRing(g, {
+    x,
+    y,
+    radius: r,
+    flat: FLAT,
+    colour,
+    width: 3,
+    alpha: 0.8 * light,
+  });
   // Just over the floor's marks: whoever walks across it hides it.
   markOf(g.scene, index, g.depth + 0.001)
     .setVisible(true)

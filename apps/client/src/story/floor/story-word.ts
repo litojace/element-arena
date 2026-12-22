@@ -5,7 +5,6 @@
  * under the touch controls. Its look, size and fade are
  * themes/poster/story-notes.css; the callout board ends it.
  */
-import { raidCameraHudBottom } from "../../battle/battle-state";
 import type { CalloutBoard } from "../../battle/ult-callout-board";
 import { calloutPlace, type CalloutStage } from "../../battle/ult-callout";
 import type { CameraView } from "../../follow-camera";
@@ -29,14 +28,14 @@ export type StoryWordLook = keyof typeof STORY_WORDS;
 const HALF_WIDTH = 60;
 /** The same for a line (screen px): half its widest (story-notes.css). */
 const LINE_HALF_WIDTH = 72;
-/** And its height, on its two rows (screen px): it stays under the HUD. */
-const LINE_HEIGHT = 42;
 
 export interface StoryWord {
   look: StoryWordLook;
   text: string;
   /** Whose note it is, 0 to 6: it takes that colour (--note, story-notes.css). */
   note?: number;
+  /** Shown this long instead of its look's own time (ms). */
+  lifeMs?: number;
   /** Its middle, in the world. */
   x: number;
   y: number;
@@ -64,17 +63,14 @@ export function wordPlace(
 /**
  * Where a word goes, as CSS. A line is read, not only seen: it keeps one
  * size on the screen however far the camera is, and grows upwards from its
- * point, so a second row never covers the face under it. When the view
- * moves on while it is up, it stops under the HUD's own line.
+ * point, so a second row never covers the face under it.
  */
 function wordTransform(scene: WordScene, { look, x, y }: StoryWord) {
   const line = "line" in STORY_WORDS[look];
   const zoom = scene.aimView ? scene.aimView.zoomX * scene.scale.zoom : 1;
   const at = wordPlace(scene, x, y, line ? LINE_HALF_WIDTH / zoom : HALF_WIDTH);
   if (!at) return;
-  const under = raidCameraHudBottom * scene.scale.zoom + LINE_HEIGHT;
-  const top = line ? Math.max(at.top, under) : at.top;
-  const to = `translate3d(${at.left.toFixed(1)}px, ${top.toFixed(1)}px, 0px)`;
+  const to = `translate3d(${at.left.toFixed(1)}px, ${at.top.toFixed(1)}px, 0px)`;
   return line
     ? `${to} translate(-50%, -100%)`
     : `${to} translate(-50%, -50%) scale(${at.scale.toFixed(3)})`;
@@ -92,12 +88,14 @@ export function showStoryWord(
   element.setAttribute("aria-hidden", "true");
   if (word.note !== undefined)
     element.style.setProperty("--note", noteTone(word.note));
+  const lifeMs = word.lifeMs ?? STORY_WORDS[word.look].lifeMs;
+  element.style.setProperty("--life", `${lifeMs}ms`);
   const text = document.createElement("b");
   text.textContent = word.text;
   element.append(text);
   host.append(element);
   scene.callouts.show(`story-word-${word.look}-${word.note ?? ""}`, {
-    lifeMs: STORY_WORDS[word.look].lifeMs,
+    lifeMs,
     place() {
       const to = wordTransform(scene, word);
       if (to) setHudStyle(element, "transform", to);

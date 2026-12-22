@@ -28,10 +28,6 @@ import {
   type Ctx,
 } from "./brush";
 
-/** Near 1 along thin wandering lines: where dry earth has cracked. */
-const furrow = (x: number, y: number, seed: number) =>
-  1 - Math.abs(2 * fbm(x, y, seed, 3) - 1);
-
 /** Trodden earth, worn in rings about the light, dark away from it. */
 export function earth(c: Ctx) {
   c.beginPath();
@@ -47,19 +43,11 @@ export function earth(c: Ctx) {
     const ring = worn * clamp01(out / 260);
     const clods = fbm(x / 26, y / 19, 229, 4) - 0.5;
     const grit = fbm(x / 5.5, y / 4, 233, 3) - 0.5;
-    const cracks = clamp01((furrow(x / 74, y / 50, 235) - 0.93) * 12);
     const patch = fbm(x / 250, y / 170, 231, 3) - 0.5;
     const trodden = clamp01(1 - out / 620) * 0.2;
-    const k = ring * 0.7 + clods * 0.75 + patch * 0.9 + grit * 0.6 + trodden;
+    const k = ring * 0.6 + clods * 0.5 + patch * 0.6 + grit * 0.5 + trodden;
     return solid(
-      lit(
-        ROOTS.earth,
-        ROOTS.earthLit,
-        ROOTS.earthDeep,
-        near1(k - cracks * 0.5),
-        x,
-        y,
-      ),
+      lit(ROOTS.earth, ROOTS.earthLit, ROOTS.earthDeep, near1(k), x, y),
     );
   });
 }
@@ -68,6 +56,8 @@ export function earth(c: Ctx) {
  * What is left of a paved floor: rings of big sand slabs about the middle,
  * sunk in the earth, which lies over most of them. The middle stays bare.
  */
+/** How far its slabs have taken the earth's colour: darker than any warning on them. */
+const SUNK = 0.72;
 const PAVING = { from: 300, to: 760, courses: 4 };
 /** How much earth lies over the paving at a point, 0 to 1. */
 const buried = (x: number, y: number) => {
@@ -143,8 +133,8 @@ function slab(
     const pits = fbm(x / 13, y / 10, 251 + (seed % 7), 4) - 0.5;
     const stain = fbm(x / 80, y / 60, 257, 3) - 0.5;
     const col = lit(
-      mix(ROOTS.sand, ROOTS.earth, 0.42),
-      mix(ROOTS.sand, ROOTS.earthLit, 0.35),
+      mix(ROOTS.sand, ROOTS.earth, SUNK),
+      mix(ROOTS.sand, ROOTS.earth, SUNK - 0.2),
       mix(ROOTS.sandDeep, ROOTS.earthDeep, 0.35),
       near1(own + pits * 0.8 + stain * 0.9),
       x,
@@ -157,7 +147,7 @@ function slab(
 /** Moss where nobody treads: along the court's edge, thick in its corners. */
 export function mossPatches(c: Ctx) {
   const r = rng(271);
-  const tufts: { x: number; y: number; s: number; k: number }[] = [];
+  const tufts: Tuft[] = [];
   for (let i = 0; i < 110000; i++) {
     const x = 200 + r() * (WORLD.w - 400),
       y = TOP - 60 + r() * (COURT.h + 480);
@@ -167,6 +157,17 @@ export function mossPatches(c: Ctx) {
     if (away(x, y) < 640) continue;
     tufts.push({ x, y, s: 4 + r() * 6, k: r() });
   }
+  mossOf(c, tufts);
+}
+/** One cushion of moss: how big, and how lit (`k`, 0 to 1). */
+export interface Tuft {
+  x: number;
+  y: number;
+  s: number;
+  k: number;
+}
+/** Cushions grown together: one dark edge round them all, each with its light. */
+export function mossOf(c: Ctx, tufts: Tuft[]) {
   tufts.sort((p, q) => p.y - q.y);
   c.fillStyle = css([52, 44, 30], 0.6);
   for (const t of tufts) cushion(c, t.x, t.y, t.s + 1.4);

@@ -163,13 +163,13 @@
   color: var(--bare-ink);
   -webkit-text-stroke: 5px var(--ink);
   paint-order: stroke fill;
-  animation: story-word-fade 1500ms linear both;
+  animation: story-word-fade var(--life) linear both;
 }
 :root[data-ui="poster"] .story-word.is-note > b {
   font-size: 40px;
   color: var(--el-nature);
   -webkit-text-stroke-width: 7px;
-  animation: story-word-note 1400ms linear both;
+  animation: story-word-note var(--life) linear both;
 }
 :root[data-ui="poster"] .story-word.is-note.is-still > b {
   animation-name: story-word-fade;
@@ -179,7 +179,7 @@
   font-size: 34px;
   color: var(--note);
   -webkit-text-stroke-width: 6px;
-  animation: story-word-fade 1200ms linear both;
+  animation: story-word-fade var(--life) linear both;
 }
 /* What a Keeper says, over its head: a line to read, so it keeps this size
    on the screen (story-word.ts), on two rows at most. */
@@ -192,7 +192,7 @@
   text-wrap: balance;
   white-space: normal;
   -webkit-text-stroke-width: 4px;
-  animation: story-word-line 3400ms linear both;
+  animation: story-word-line var(--life) linear both;
 }
 @keyframes story-word-line {
   0%,

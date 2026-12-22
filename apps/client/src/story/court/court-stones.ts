@@ -7,8 +7,7 @@
 import type Phaser from "phaser";
 import type { Rect } from "@arena/shared";
 import type { CourtStone } from "../comic/scenery/roots-court-frame";
-import { addCanvasTexture } from "../../canvas-texture";
-import { drawCourtPicture } from "./court-pictures";
+import { dropSheet, prepareSheet } from "./court-sheet";
 import { STORY_COURTS, type StoryCourtId } from "./story-courts";
 
 /** Texture pixels per world px: sharp in the closest camera. */
@@ -28,37 +27,6 @@ function placesOn(court: StoryCourtId, feet: readonly Rect[]): CourtStone[] {
   });
 }
 
-/** Its sheet as a texture, a frame a picture: behind the loading screen. */
-function prepareSheet(scene: Phaser.Scene, court: StoryCourtId) {
-  const key = sheetKey(court);
-  if (scene.textures.exists(key)) return;
-  const { sheet, places } = STORY_COURTS[court].stones;
-  const size = {
-    w: Math.max(...places.map(({ on }) => on.shadow.x + on.shadow.w)),
-    h: Math.max(...places.map(({ on }) => on.shadow.y + on.shadow.h)),
-  };
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(size.w * SHARP);
-  canvas.height = Math.ceil(size.h * SHARP);
-  const c = canvas.getContext("2d");
-  if (c) {
-    c.scale(SHARP, SHARP);
-    drawCourtPicture(c, sheet, { x: 0, y: 0, ...size });
-  }
-  const texture = addCanvasTexture(scene.textures, key, canvas);
-  places.forEach(({ on }, i) => {
-    for (const [name, { x, y, w, h }] of Object.entries(on))
-      texture?.add(
-        `${name}${i}`,
-        0,
-        x * SHARP,
-        y * SHARP,
-        w * SHARP,
-        h * SHARP,
-      );
-  });
-}
-
 /** Stand them on the court. */
 export function placeStones(
   scene: Phaser.Scene,
@@ -67,8 +35,18 @@ export function placeStones(
   depth: (groundY: number) => number,
 ) {
   if (!feet.length) return [];
-  prepareSheet(scene, court);
-  const { places } = STORY_COURTS[court].stones;
+  const { sheet, size, places } = STORY_COURTS[court].stones;
+  prepareSheet(scene, sheetKey(court), {
+    picture: sheet,
+    size,
+    density: SHARP,
+    frames: Object.fromEntries(
+      places.flatMap(({ on }, i) => [
+        [`stone${i}`, on.stone],
+        [`shadow${i}`, on.shadow],
+      ]),
+    ),
+  });
   return placesOn(court, feet).map((place) => {
     const i = places.indexOf(place),
       front = place.foot.y + place.foot.h;
@@ -88,10 +66,5 @@ export function placeStones(
 }
 
 /** The court is gone: so is its sheet. */
-export function dropStones(scene: Phaser.Scene, court: StoryCourtId) {
-  const key = sheetKey(court);
-  if (!scene.textures.exists(key)) return;
-  const source = scene.textures.get(key).getSourceImage();
-  scene.textures.remove(key);
-  if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
-}
+export const dropStones = (scene: Phaser.Scene, court: StoryCourtId) =>
+  dropSheet(scene, sheetKey(court));
