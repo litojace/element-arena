@@ -20,7 +20,9 @@ your fighter is drawn (world px) and how many hits had landed on you, to
 read each push frame by frame.
 
 Options: `LATENCY` (ms each way), `GRAPHICS` (default `low`), `FRAMES`
-(default 90, three seconds), `SHOTS=1` to keep every frame's PNG.
+(default 90, three seconds), `FPS` (default 30), `ENEMY` and `SKILL` (default
+a Tidefin's basic; `ENEMY=auralynx SKILL=0` hits hard enough to push the
+camera, and each frame's `picture` in the JSON says how far), `SHOTS=1` to keep every frame's PNG.
 
 For a before/after pair, run it once in a worktree of `origin/main` (with
 `VISUAL_PORT=4180`, so its harness server doesn't clash) and once on the
