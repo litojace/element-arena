@@ -659,6 +659,15 @@ export interface PrismellAtlas {
 }
 /** Paint every piece into one canvas (fixed density, never the screen's pixel ratio). */
 export const paintPrismellAtlas = () => buildPrismellAtlas() as PrismellAtlas;
+/**
+ * The same seen close, in a comic: painted sharper, but only from the front
+ * and the side, in its first phase's colors.
+ */
+export const paintPrismellClose = () =>
+  buildPrismellAtlas(
+    2.5,
+    (piece) => !/^[a-z]+D?_[34]|^shell_\d_[23]|^ray$/i.test(piece),
+  ) as PrismellAtlas;
 
 /** The cue at rest (the guide picture, tests). */
 export const prismellRestCue = (exposed = false): PrismellCue => ({

@@ -10,9 +10,11 @@ import { HEIGHTS_BACKDROPS } from "./heights";
 import { GARDENS_BACKDROPS } from "./gardens";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { MIRROR_GARDEN_BACKDROPS } from "./mirror-garden";
+import { ATRIUM_FRONT_BACKDROPS } from "./atrium-front";
 import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
 import { PLAZA_BACKDROPS } from "./plaza-fountain";
+import { PLAZA_NIGHT_BACKDROPS } from "./plaza-night";
 import { SHALLOWS_BACKDROPS } from "./shallows";
 import { SQUARE_BACKDROPS } from "./square";
 import { PROMENADE_BACKDROPS } from "./promenade";
@@ -43,6 +45,8 @@ export const BACKDROP_FILES = [
   LANCERS_COURT_BACKDROPS,
   SHADE_BACKDROPS,
   SUN_ATRIUM_BACKDROPS,
+  ATRIUM_FRONT_BACKDROPS,
+  PLAZA_NIGHT_BACKDROPS,
   WELL_BACKDROPS,
 ] as const;
 
@@ -63,6 +67,8 @@ const ALL = {
   ...SHADE_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...SUN_ATRIUM_BACKDROPS,
+  ...ATRIUM_FRONT_BACKDROPS,
+  ...PLAZA_NIGHT_BACKDROPS,
   ...VALE_BACKDROPS,
   ...SHALLOWS_BACKDROPS,
   ...WELL_BACKDROPS,

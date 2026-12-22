@@ -16,6 +16,7 @@ import { SHALLOWS_PRACTICE_SET } from "./shallows-practice";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
+import { ATRIUM_FRONT_SET } from "./atrium-front";
 import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
 import { HEIGHTS_SET } from "./heights";
@@ -29,6 +30,7 @@ import { DOJO_SET } from "./dojo";
 import { LANCERS_COURT_SET } from "./lancers-court";
 import { LENS_CUSHION_SET } from "./lens-cushion";
 import { MIRROR_GARDEN_SET } from "./mirror-garden";
+import { PLAZA_NIGHT_SET } from "./plaza-night";
 import { PROMENADE_SET } from "./promenade";
 import { SHADE_SET } from "./shade";
 import { SUN_ATRIUM_SET } from "./sun-atrium";
@@ -64,6 +66,8 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   DOJO_SET,
   SHADE_SET,
   SUN_ATRIUM_SET,
+  ATRIUM_FRONT_SET,
+  PLAZA_NIGHT_SET,
   LANCERS_COURT_SET,
   LENS_CUSHION_SET,
   WORN_GLASSES_SET,

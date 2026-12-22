@@ -28,7 +28,8 @@ import {
 } from "./mirror-garden-parts";
 import { atriumFront, eveningSky, stars } from "./promenade-ends";
 import { marbleBlock } from "./promenade-marble";
-import { GRAYS, PROM } from "./promenade-palette";
+import { RAINBOW } from "./prism-rainbow";
+import { PROM } from "./promenade-palette";
 import { cypress, flowerHeap, hedgeFill } from "./promenade-planting";
 import { longRoof } from "./promenade-terrace";
 
@@ -244,16 +245,6 @@ const at = (c: Ctx, x: number, y: number, k: number, draw: () => void) => {
   c.restore();
 };
 
-/** Red to violet as the hedge takes them, and one that has gone gray. */
-const BANDS: readonly RGB[] = [
-  [255, 122, 122],
-  [255, 176, 96],
-  [255, 226, 110],
-  GRAYS[3],
-  [112, 214, 220],
-  [120, 158, 250],
-  [196, 132, 240],
-];
 /**
  * The rainbow lying across the wall: seven bands of light, the fourth gray,
  * soft at their edges and broken by the leaves they fall on.
@@ -269,12 +260,12 @@ export function hedgeRainbow(c: Ctx) {
       py = ly + y;
     const r = Math.hypot(px - cx, py - cy);
     const b = (outer - r) / band;
-    if (b < 0 || b >= BANDS.length) return [0, 0, 0, 0];
+    if (b < 0 || b >= RAINBOW.length) return [0, 0, 0, 0];
     const i = Math.floor(b),
       f = b - i;
-    const next = BANDS[Math.min(BANDS.length - 1, i + 1)];
-    const col = mix(BANDS[i], next, clamp01((f - 0.78) / 0.22) * 0.5);
-    const rim = clamp01(Math.min(b, BANDS.length - b) * 2.2);
+    const next = RAINBOW[Math.min(RAINBOW.length - 1, i + 1)];
+    const col = mix(RAINBOW[i], next, clamp01((f - 0.78) / 0.22) * 0.5);
+    const rim = clamp01(Math.min(b, RAINBOW.length - b) * 2.2);
     // It stays on the wall, and fades out before its ends.
     const on =
       clamp01((WALL.x1 - 26 - px) / 90) *

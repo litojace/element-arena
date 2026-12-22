@@ -8,6 +8,7 @@ import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
 import type { Guest } from "./guest";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
+import { PRISMELL_GUEST } from "./prismell";
 import { PROMENADE_PEOPLE } from "./promenade-people";
 import { SNOOZAKU_GUEST } from "./snoozaku";
 import { TIDELOTL_GUEST } from "./tidelotl";
@@ -18,6 +19,7 @@ export const GUESTS = {
   ...VILLAGERS,
   ...HEIGHTS_RESIDENTS,
   ...SNOOZAKU_GUEST,
+  ...PRISMELL_GUEST,
   ...PROMENADE_PEOPLE,
   ...TIDELOTL_GUEST,
   ...DRIFTDOCK,

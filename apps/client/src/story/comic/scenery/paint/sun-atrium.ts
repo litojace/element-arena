@@ -5,22 +5,17 @@
  *
  * - `sun-atrium`: the hall from its doors in full color, opaque;
  * - `sun-atrium-glare`: Prismell's shine over it, which fades away;
- * - `sun-atrium-gray`: the gray rainbow across the floor; `-air`: the same
- *   light in the air, thin, for in front of the cast;
+ * - `sun-atrium-white-window`: that light gone into the glass;
+ * - `sun-atrium-arch`: the rainbow it throws, white with one gray stripe;
+ *   `sun-atrium-colors`: the other six colors, over it;
  * - `sun-atrium-door`: the bronze door's edge, near;
  * - `-soft`: out of focus, behind a close shot.
  */
 import { ATRIUM_BOXES } from "../sun-atrium-places";
 import { FRAME } from "../vale-frame";
-import { cropped } from "./crop";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import {
-  atriumGlare,
-  atriumHall,
-  grayRainbow,
-  grayRainbowAir,
-  nearDoor,
-} from "./sun-atrium-hall";
+import { atriumGlare, atriumHall, nearDoor } from "./sun-atrium-hall";
+import { archColors, whiteArch, whiteWindow } from "./sun-atrium-rainbow";
 
 const whole = { w: FRAME.w, h: FRAME.h, scale: DEN_SCALE };
 /** Nothing but soft light: a quarter of the pixels hold it. */
@@ -30,8 +25,14 @@ export const SUN_ATRIUM_SET = {
   pictures: {
     "sun-atrium": { ...whole, opaque: true, paint: atriumHall },
     "sun-atrium-glare": { ...light, paint: atriumGlare },
-    "sun-atrium-gray": cropped(ATRIUM_BOXES.gray, grayRainbow),
-    "sun-atrium-gray-air": { ...light, paint: grayRainbowAir },
+    "sun-atrium-white-window": {
+      w: ATRIUM_BOXES.window.w,
+      h: ATRIUM_BOXES.window.h,
+      scale: DEN_SCALE / 2,
+      paint: whiteWindow,
+    },
+    "sun-atrium-arch": { ...whole, paint: whiteArch },
+    "sun-atrium-colors": { ...whole, paint: archColors },
     "sun-atrium-door": {
       w: ATRIUM_BOXES.door.w,
       h: ATRIUM_BOXES.door.h,

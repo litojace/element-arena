@@ -13,7 +13,6 @@ import {
   fbm,
   mix,
   rng,
-  texture,
   tone,
   trace,
   type Ctx,
@@ -22,23 +21,19 @@ import {
 import { eveningSky, stars } from "./promenade-ends";
 import { beam, glassVault } from "./promenade-glass";
 import { ionicColumn, marbleBlock, marbleFloor } from "./promenade-marble";
-import { GRAYS, PROM } from "./promenade-palette";
+import { PROM } from "./promenade-palette";
 import { flowerHeap, pottedPalm } from "./promenade-planting";
 import { TAU, crystalStatue, fountain } from "./promenade-props";
-import {
-  face,
-  groundAt,
-  inkAt,
-  scaleAt,
-  see,
-  stand,
-  viewFrom,
-} from "./promenade-view";
+import { face, inkAt, scaleAt, see, stand, viewFrom } from "./promenade-view";
 import { PANES, atriumWindow } from "./sun-atrium-window";
 
 /** Air in the hall: its far corners go to warm dusk, not to haze. */
-const HALL = viewFrom(1800, { haze: [70, 50, 66], half: 2300, glare: false });
-const PLAN = {
+export const HALL = viewFrom(1800, {
+  haze: [70, 50, 66],
+  half: 2300,
+  glare: false,
+});
+export const PLAN = {
   back: 2700,
   columns: 1240,
   tall: 860,
@@ -47,7 +42,7 @@ const PLAN = {
   rows: [1060, 1560, 2060, 2560],
 } as const;
 /** The window, in ground units on the back wall. */
-const SUN = { up: 235, r: 960 } as const;
+export const ATRIUM_SUN = { up: 235, r: 960 } as const;
 export function atriumHall(c: Ctx) {
   const v = HALL;
   eveningSky(
@@ -172,8 +167,8 @@ function backWall(c: Ctx) {
   c.fillStyle = g;
   c.fill();
   inkAt(c, 1, 2.2);
-  const [cx, cy] = see(v, 0, SUN.up, d);
-  const sill = atriumWindow(c, { x: cx, y: cy, r: SUN.r * s });
+  const [cx, cy] = see(v, 0, ATRIUM_SUN.up, d);
+  const sill = atriumWindow(c, { x: cx, y: cy, r: ATRIUM_SUN.r * s });
   // The dado under it, in long blocks.
   for (let i = -6; i < 6; i++) {
     c.save();
@@ -324,7 +319,7 @@ function basketOnChain(
 
 /** The window's glow on the air, and the near corners left in shade. */
 function lightAndDark(c: Ctx) {
-  const [cx, cy] = see(HALL, 0, SUN.up + 260, PLAN.back);
+  const [cx, cy] = see(HALL, 0, ATRIUM_SUN.up + 260, PLAN.back);
   const dark = c.createRadialGradient(cx, cy + 90, 420, cx, cy + 90, 1900);
   dark.addColorStop(0, "rgba(34,20,44,0)");
   dark.addColorStop(0.5, "rgba(34,20,44,0.26)");
@@ -357,74 +352,6 @@ function lightAndDark(c: Ctx) {
     c.fill();
   }
   c.restore();
-}
-
-/**
- * Prismell's own rainbow, thrown by the window across the whole floor:
- * seven grays, pearl to stone, in arcs round the window's foot.
- */
-export function grayRainbow(c: Ctx) {
-  const v = HALL;
-  const from = v.horizon + 234 * scaleAt(PLAN.back);
-  const inner = 830,
-    band = 172;
-  texture(c, 0, from, FRAME.w, FRAME.h - from, 1.6, (px, py) => {
-    const { x, d } = groundAt(v, px, py);
-    const r = Math.hypot(x * 0.8, PLAN.back - d);
-    const b = (r - inner) / band;
-    if (b < 0 || b >= GRAYS.length) return [0, 0, 0, 0];
-    const i = Math.floor(b),
-      f = b - i;
-    const col = mix(
-      GRAYS[i],
-      GRAYS[Math.min(GRAYS.length - 1, i + 1)],
-      clamp01((f - 0.84) / 0.16) * 0.6,
-    );
-    const rim = clamp01(Math.min(b, GRAYS.length - b) * 2.6);
-    const shimmer = 0.9 + (fbm(x / 90, d / 70, 99, 3) - 0.5) * 0.34;
-    const side = clamp01((PLAN.wall - Math.abs(x)) / 260);
-    return [...tone(col, (shimmer - 0.9) * 0.5), 255 * 0.76 * rim * side] as [
-      number,
-      number,
-      number,
-      number,
-    ];
-  });
-  cutOut(c, furnish);
-}
-/** Take what `draw` paints out of the picture: it stands before it. */
-function cutOut(c: Ctx, draw: (cut: Ctx) => void) {
-  const { width, height, ownerDocument } = c.canvas;
-  const canvas = ownerDocument.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const cut = canvas.getContext("2d");
-  if (!cut) throw new Error(`cutOut: no 2D context at ${width}×${height}`);
-  cut.setTransform(c.getTransform());
-  draw(cut);
-  c.save();
-  c.resetTransform();
-  c.globalCompositeOperation = "destination-out";
-  c.drawImage(canvas, 0, 0);
-  c.restore();
-}
-/** The same light in the air, for in front of the cast: barely there. */
-export function grayRainbowAir(c: Ctx) {
-  const cx = 1800,
-    cy = 1010,
-    outer = 1290,
-    band = 62;
-  texture(c, 0, 0, FRAME.w, FRAME.h, 6, (px, py) => {
-    const b = (outer - Math.hypot((px - cx) * 0.72, (py - cy) * 1.3)) / band;
-    if (b < 0 || b >= GRAYS.length) return [0, 0, 0, 0];
-    const i = Math.floor(b);
-    const rim = clamp01(Math.min(b, GRAYS.length - b) * 0.9);
-    const ends = clamp01((FRAME.h - py) / 260) * clamp01(py / 60);
-    return [
-      ...mix(GRAYS[i], GRAYS[Math.min(GRAYS.length - 1, i + 1)], b - i),
-      255 * 0.3 * rim * ends,
-    ] as [number, number, number, number];
-  });
 }
 
 /** Prismell's shine, all the way up: the hall lost in white. */
