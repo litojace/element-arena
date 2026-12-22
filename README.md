@@ -14,3 +14,9 @@ the panel's own cue times, raised together by 9 dB so they are easy to hear.
 fixes/panels-3-8-crops-3x.png, fixes/panels-9-10-crops-3x.png: small marks.
 fixes/panels-1-2-round-3.png: before and after LEAD's list for panels 1 and 2.
 port/crops-3x.png: Pillow Port's dock and Auralynx's stone at 3x.
+
+Round of 22 Dec, 13:00 UTC (claude/story-chapter-4): panels 5, 7a, 7b, 8b, 10
+and 10a again (fixes/panels-5-10a-before-after.png, before on the left), and
+new: 11, 12, 12b, 13, 13b, 13c, 14, 15, 15b, 15c, 16 and next (the last card).
+panel-14/beside-panel-1-*.png: the dawn beside the first dusk. The clips' sounds
+come from each panel's own data (cue, time, level, pitch, cut), 9 dB up.
