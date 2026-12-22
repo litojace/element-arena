@@ -52,7 +52,6 @@ function float(
 
 /** It breathes in: small bubbles are drawn to its mouth, one swells there. */
 export function gatherWarning(stage: Stage, w: RaidWarning) {
-  if (w.casterId && w.casterId !== stage.boss.id) return;
   const start = w.startedAt ?? w.at - 1,
     u = clamp((stage.time - start) / Math.max(0.1, w.at - start)),
     mouth = mouthOf(stage),

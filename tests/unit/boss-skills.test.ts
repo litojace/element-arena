@@ -15,6 +15,7 @@ import {
   SLABS,
 } from "../../apps/client/src/boss-skills/cragmuff/slam";
 import { drawBossSkills } from "../../apps/client/src/boss-skills/draw";
+import { drawAttacks } from "../../apps/client/src/boss-skills/kit/attacks";
 import { drawFissure } from "../../apps/client/src/boss-skills/cragmuff/fissure";
 import { drawVolley } from "../../apps/client/src/boss-skills/cragmuff/volley";
 import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
@@ -75,7 +76,7 @@ describe("the switch", () => {
         untouched,
         state(1, { raid }),
         { id: "raid-boss" } as never,
-        [cast("slam")],
+        [cast("static-field")],
         1,
         false,
       ),
@@ -317,7 +318,7 @@ describe("raiders stay in sight", () => {
 
   const slamAround = (low: boolean, age: number, x: number, y: number) =>
     pictured(low, { me: { x, y } }, (stage) =>
-      drawSlam(stage, { cast: cast("slam"), age, kept: {} } as Landing),
+      drawSlam(stage, { cast: cast("static-field"), age, kept: {} } as Landing),
     );
   it("a slam hides no raider, wherever they stand in the circle", () => {
     let over = 0;
@@ -374,7 +375,7 @@ describe("landings", () => {
   const life = () => 2;
   it("keeps a hit after the boss's own memory of it has gone", () => {
     const landings = new Landings();
-    let seen = [...landings.follow(state(1), [cast("slam")], 1, life)];
+    let seen = [...landings.follow(state(1), [cast("static-field")], 1, life)];
     expect(seen).toHaveLength(1);
     for (let t = 1; t < 2.5; t += 0.05)
       seen = [...landings.follow(state(t), [], t, life)];
@@ -386,7 +387,7 @@ describe("landings", () => {
   });
   it("stands still in a pause", () => {
     const landings = new Landings();
-    landings.follow(state(1), [cast("slam")], 1, life);
+    landings.follow(state(1), [cast("static-field")], 1, life);
     landings.follow(state(1.1), [], 1.1, life);
     const paused = state(1.1, { phase: "paused" });
     const [hit] = landings.follow(paused, [], 1.2, life);
@@ -396,7 +397,7 @@ describe("landings", () => {
   });
   it("forgets them when another raid begins", () => {
     const landings = new Landings();
-    landings.follow(state(50), [cast("slam")], 1, life);
+    landings.follow(state(50), [cast("static-field")], 1, life);
     const next = { raid: { seed: 2 } };
     expect([...landings.follow(state(0.5, next), [], 1.1, life)]).toEqual([]);
   });
@@ -554,5 +555,38 @@ describe("two pictures at one place", () => {
     expect(held.depth).toBeGreaterThan(lit.depth);
     // Never enough to pass anything else.
     expect(held.depth - 0.27).toBeLessThan(1e-7);
+  });
+});
+
+describe("a warning and its strike", () => {
+  const drawn = (warning: object, casts: ReturnType<typeof cast>[] = []) => {
+    const seen: string[] = [];
+    pictured(
+      false,
+      { warnings: [{ kind: "static-field", id: 7, ...warning }] },
+      (stage) =>
+        drawAttacks(
+          stage,
+          {
+            "static-field": {
+              life: 1,
+              warning: () => seen.push("warning"),
+              hit: () => seen.push("hit"),
+            },
+          },
+          new Landings(),
+          casts,
+          10,
+        ),
+    );
+    return seen;
+  };
+  it("are never both drawn in the frame it lands", () => {
+    expect(drawn({ at: 10.01 })).toEqual(["warning"]);
+    expect(drawn({ at: 10 }, [cast("static-field")])).toEqual(["hit"]);
+  });
+  it("belong to the body that casts it", () => {
+    expect(drawn({ at: 11, casterId: "raid-boss" })).toEqual(["warning"]);
+    expect(drawn({ at: 11, casterId: "raid-crackle" })).toEqual([]);
   });
 });

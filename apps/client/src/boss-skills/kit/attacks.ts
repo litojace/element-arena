@@ -25,6 +25,10 @@ export function drawAttacks(
   clock: number,
 ) {
   for (const w of stage.state.raid!.warnings) {
+    // Another body's (the twins); or landing now, still listed: its strike
+    // has the floor, never both.
+    if (w.casterId && w.casterId !== stage.boss.id) continue;
+    if (w.at <= stage.state.time) continue;
     const attack = attacks[w.kind];
     if (attack?.warning)
       playWarning(
