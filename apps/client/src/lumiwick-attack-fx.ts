@@ -178,13 +178,8 @@ export function drawLumiwickAttacks(
 // these are the moments of each attack on top of it. All of it is cosmetic:
 // the warning shapes and timings are the server's and are drawn elsewhere.
 const TAU = Math.PI * 2;
-const hash = (n: number) => {
-  const a = Math.sin(n * 127.1) * 43758.5453;
-  return a - Math.floor(a);
-};
 /** Run `fn` once per key (a cast or a warning), through the engine's emit throttle. */
 const once = (fx: Fx, key: string, fn: () => void) => fx.trail(key, 1e6, fn);
-const RAIN_FALL = 0.35;
 /** Seven-segment digits for the Heat Mark countdown (no text objects). */
 const SEGS: Record<number, string> = { 1: "bc", 2: "abged", 3: "abgcd" };
 function digit(
@@ -235,24 +230,7 @@ export function drawLumiwickFloor(
     const start = w.startedAt ?? w.at - 1.5,
       dur = Math.max(0.01, w.at - start),
       k = clamp((now - start) / dur);
-    if (w.kind === "ember-rain") {
-      // a spark falls on its circle in the last moment, its tail streaming up
-      const u = 1 - (w.at - now) / RAIN_FALL;
-      if (u <= 0 || u > 1) continue;
-      const dx = 110 + hash(w.id) * 70,
-        x = w.x + dx * (1 - u),
-        y = w.y - 460 * (1 - u * u);
-      const tx = x + dx * 0.32,
-        ty = y - 150;
-      fx.g.fillStyle(0xff8a2a, 0.45).fillTriangle(x - 7, y, x + 7, y, tx, ty);
-      fx.g
-        .fillStyle(0xffe08a, 0.8)
-        .fillTriangle(x - 3, y, x + 3, y, (x + tx) / 2, (y + ty) / 2);
-      saw("rain-fall");
-      fx.g.fillStyle(0xffffff, 1).fillCircle(x, y, 4.5);
-      fx.g.lineStyle(2, 0xffb84a, 0.9).strokeCircle(x, y, 6.5);
-      if (!low && w.id % 3 === 0) glow(x, y, 22, WARM, 0.7);
-    } else if (w.kind === "heat-mark") {
+    if (w.kind === "heat-mark") {
       // the brand: turning ticks, a counter-turning inner ring, the countdown
       saw("brand");
       const R = w.radius,
@@ -284,7 +262,8 @@ export function drawLumiwickFloor(
   for (const c of casts) {
     const key = `lumi-${c.kind}-${c.id}`;
     if (c.kind === "ember-rain" && c.age < 0.55) {
-      // impact: a bright ring out to the circle's edge, a scorch, sparks
+      // impact: a bright ring out to the circle's edge, sparks (the coal and
+      // the burn it leaves are the terrace's, sky-terrace/ember-rain.ts)
       saw("rain-impact");
       const u = c.age / 0.55,
         R = 8 + (c.radius * 1.3 - 8) * Math.sqrt(u);
@@ -294,14 +273,6 @@ export function drawLumiwickFloor(
       if (!low && c.age < 0.22)
         glow(c.x, c.y, 50 * (1 + u), HOT, 0.8 * (1 - c.age / 0.22), true);
       once(fx, key, () => {
-        fx.decal({
-          kind: "scorch",
-          x: c.x,
-          y: c.y,
-          r: c.radius * 1.05,
-          color: 0x1e0802,
-          life: 2.6,
-        });
         fx.burst({
           x: c.x,
           y: c.y,
