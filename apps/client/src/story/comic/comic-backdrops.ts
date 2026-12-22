@@ -138,6 +138,11 @@ export function fillLayer(slot: HTMLElement | null, pieces: HTMLElement[]) {
   const ground = first instanceof HTMLImageElement ? first : undefined;
   if (figures && ground) {
     figures.style.aspectRatio = `${ground.naturalWidth} / ${ground.naturalHeight}`;
+    // Shown as far across as its picture is.
+    figures.style.setProperty(
+      "--across",
+      ground.style.getPropertyValue("--across"),
+    );
     figures.classList.add(
       "sc-scene",
       ...ground.className

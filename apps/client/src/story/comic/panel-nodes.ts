@@ -55,10 +55,11 @@ export function placedFigure(
   if (ground !== undefined && ground > bottom)
     node.style.clipPath = `inset(0 0 ${(100 * (ground - bottom)) / height}% 0)`;
   // How far aside of its spot it stands is in shares of its own height.
-  const middle =
-    (figure.left + figure.right) / 2 -
-    picture.left -
-    (spot.aside ?? 0) * (figure.bottom - figure.top);
-  node.style.translate = `${(-100 * middle) / (picture.right - picture.left)}% 0`;
+  const wide = picture.right - picture.left,
+    aside = (spot.aside ?? 0) * (figure.bottom - figure.top);
+  const middle = (figure.left + figure.right) / 2 - picture.left - aside;
+  node.style.translate = `${(-100 * middle) / wide}% 0`;
+  // (In shares of its width, for whatever points at it: comic-bubbles.ts.)
+  if (aside) node.dataset.aside = String(aside / wide);
   return node;
 }

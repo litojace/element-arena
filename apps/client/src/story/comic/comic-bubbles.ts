@@ -139,6 +139,8 @@ const speakerIn = (panel: HTMLElement, who: string) => {
   );
 };
 
+const asideOf = (figure: HTMLElement) => Number(figure.dataset.aside ?? 0);
+
 /**
  * Where a bubble's speaker's head is, in the panel's pixels: the top of its
  * figure once the camera has come to rest (where the reader's eye does,
@@ -156,8 +158,9 @@ function headOf(
     const top = figure instanceof HTMLCanvasElement ? solidTop(figure) : 0;
     return throughCamera(
       {
-        // Its left edge is its middle (panel-nodes.ts, placedFigure).
-        x: figure.offsetLeft,
+        // Its left edge is its middle (panel-nodes.ts, placedFigure), but for
+        // what it stands aside of its spot, in shares of its width.
+        x: figure.offsetLeft + asideOf(figure) * figure.offsetWidth,
         y: figure.offsetTop + figure.offsetHeight * (top + HEAD_AIM),
       },
       size,
