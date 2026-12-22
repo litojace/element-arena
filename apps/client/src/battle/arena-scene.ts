@@ -177,8 +177,10 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
+import { skillInSlot } from "./owned-moves";
 import { teamColor } from "./team-colors";
 import { CalloutBoard } from "./ult-callout-board";
+import { windupArea } from "./windup-area";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
 import { viewportHeight, viewportLandscape } from "../viewport-size";
 import type Phaser from "phaser";
@@ -1660,7 +1662,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (input.skill >= 0 && local.burrow && input.skill === local.burrow.slot) {
       // Nothing to flash: the server will surface.
     } else if (input.skill >= 0) {
-      const windUp = c.skills[input.skill].cast;
+      const skill = kitOf(local.character, local.rites).skills[input.skill];
+      const windUp = skill.cast;
       // A wind-up skill shows its charging pose now (as the server's charge
       // will); its cast arrives from the server when the charge ends, so it
       // is not marked as already shown.
@@ -1675,19 +1678,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           windUp > 0 ? windUp * 1000 : castDuration(c, input.skill),
         );
         if (windUp <= 0) {
-          audio.cast(c.skills[input.skill].id, local.id);
+          audio.cast(skill.id, local.id);
           if (input.skill !== ULT_SLOT)
             legendCast(kit.fxFor(this), local, skillColorOf(local));
-          this.predictCastEffect(local, c.skills[input.skill], input);
+          this.predictCastEffect(local, skill, input);
         }
         castPredictor.predict(action, now);
         battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
           optimisticCooldowns.set(input.skill, {
-            until:
-              time +
-              kitOf(local.character, local.rites).skills[input.skill].cooldown *
-                cooldownScale(),
+            until: time + skill.cooldown * cooldownScale(),
             at: now,
           });
         flashSkillButton(input.skill, true);
@@ -2613,7 +2613,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Aim preview: where the held skill lands if released now (dim while recharging).
     const previewer = state.players.find((p) => p.id === myId);
     if (caster.aiming >= 0 && local && previewer && this.canControl()) {
-      const ability = CHARACTERS[local.character].skills[caster.aiming];
+      const ability = skillInSlot(local, caster.aiming);
       if (ability)
         kit.drawPreview(
           g,
@@ -3135,7 +3135,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           groundHeight(84),
         );
       if (serverPlayer.channel) {
-        const cone = c.skills[serverPlayer.channel.skill];
+        const cone = skillInSlot(p, serverPlayer.channel.skill);
         // Crest Flare: the flame reaches further as the breath goes on.
         const grow = cone?.cone?.grow;
         const shown =
@@ -3170,11 +3170,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       }
       if (serverPlayer.charge) {
         // Wind-up telegraph showing the real area of the incoming move.
-        const windup = c.skills[serverPlayer.charge.skill];
+        const windup = skillInSlot(p, serverPlayer.charge.skill);
         if (windup)
           kit.drawWindup(
             g,
-            windup,
+            windupArea(serverPlayer, windup),
             x,
             y,
             p.angle,
