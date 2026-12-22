@@ -66,6 +66,8 @@ const lines: Lines<typeof storyC4> = {
     "在家里，在从没出过岔子的地方，喷泉漏了一拍。",
 
   "story.keeper.dreaming": "{title} · 梦中",
+  // The last step of its dream, for a screen reader: a shape no pad has.
+  "story.keeper.mochi": "一团麻糬",
   "story.line.c4TooMany": "Snoozaku：唔……太多了……噩梦……",
   "story.line.c4CantSeeIn": "Mystowl：那是它自己的梦。我看不进去。",
   "story.line.c4Again": "Astrabun：再来！我捣得更响。",

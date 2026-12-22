@@ -81,6 +81,8 @@ const lines: Lines<typeof storyC4> = {
     "En casa, donde nunca había fallado nada, la fuente perdió un compás.",
 
   "story.keeper.dreaming": "{title} · SOÑANDO",
+  // The last step of its dream, for a screen reader: a shape no pad has.
+  "story.keeper.mochi": "una bolita de mochi",
   "story.line.c4TooMany": "Snoozaku: mm… demasiadas… pesadillas…",
   "story.line.c4CantSeeIn": "Mystowl: Ese sueño es solo suyo. No veo nada ahí.",
   "story.line.c4Again": "Astrabun: ¡Otra vez! Machaco más fuerte.",

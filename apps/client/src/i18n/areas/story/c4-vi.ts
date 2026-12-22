@@ -78,6 +78,8 @@ const lines: Lines<typeof storyC4> = {
     "Ở nhà, nơi chưa từng có gì trục trặc, đài phun nước lỡ một nhịp.",
 
   "story.keeper.dreaming": "{title} · ĐANG MƠ",
+  // The last step of its dream, for a screen reader: a shape no pad has.
+  "story.keeper.mochi": "một cục mochi",
   "story.line.c4TooMany": "Snoozaku: ưm… nhiều quá… toàn mơ dữ…",
   "story.line.c4CantSeeIn":
     "Mystowl: Giấc mơ riêng của nó đó. Mình nhìn vô hổng được.",

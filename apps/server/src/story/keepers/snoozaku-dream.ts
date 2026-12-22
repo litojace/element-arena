@@ -250,7 +250,10 @@ function dreamGo(
         now.cast("lullaby", player);
       }
       now.land();
+      // The raid's own words for a sleeper are no story line: the bar keeps ours.
+      const line = raid.message;
       room.sleepStep(dt, boss);
+      raid.message = line;
       summon(now);
       // The first new go says why Mind Maze doesn't help in here.
       if (now.lost === 1 && dream.step === 1)

@@ -233,6 +233,28 @@ describe("Its Dream", () => {
     expect(most).toBe(1);
   });
 
+  it("keeps the story's line on the bar when a Lullaby Ring puts someone to sleep", () => {
+    const { room, me, put, hold, stand } = stage();
+    hold();
+    // A ring on its way out from beside them, and one more note to sleep.
+    const from = { x: NOWHERE.x - 200, y: NOWHERE.y };
+    room.raid.dreamRings = [
+      { id: 9001, ...from, radius: 0, startedAt: room.time },
+    ];
+    room["addDrowsy"](me);
+    room["addDrowsy"](me);
+    // (An ally may tap them awake again at once.)
+    let slept = false;
+    for (let i = 0; i < 30; i++) {
+      put(me, NOWHERE);
+      stand();
+      room.tick(TICK);
+      slept ||= (room.raid.drowsy?.[me.id]?.sleepUntil ?? 0) > room.time;
+      expect(room.raid.message).toBe(STORY_LINES.c4TooMany);
+    }
+    expect(slept).toBe(true);
+  });
+
   it("sends three nightmares, one more every ten seconds, five at most, and takes the beaten ones away", () => {
     const { room, wait, hold } = stage();
     hold();

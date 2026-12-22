@@ -97,6 +97,8 @@ export const storyC4 = {
 
   // Its Keeper: the boss bar in the phase, and the lines the server sends.
   "story.keeper.dreaming": "{title} · DREAMING",
+  // The last step of its dream, for a screen reader: a shape no pad has.
+  "story.keeper.mochi": "a round of mochi",
   "story.line.c4TooMany": "Snoozaku: mm… too many… bad ones…",
   "story.line.c4CantSeeIn":
     "Mystowl: That dream's all its own. I can't see in.",

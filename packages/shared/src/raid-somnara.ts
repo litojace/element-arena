@@ -28,6 +28,11 @@ export interface RaidDreamView {
    */
   mochi?: true;
 }
+/** What a dream's view shows, left to right: its runes and, for a story phase, the mochi, which is stepped last. */
+export function dreamSigns(view: RaidDreamView): (DreamRune | "mochi")[] {
+  if (!view.mochi) return view.runes;
+  return view.backwards ? ["mochi", ...view.runes] : [...view.runes, "mochi"];
+}
 export const SOMNARA = {
   health: { base: 1050, perExtraPlayer: 1000, gilded: 1.12 },
   perilDamage: [1, 1, 1.25, 1.5],

@@ -78,6 +78,8 @@ const lines: Lines<typeof storyC4> = {
     "아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요.",
 
   "story.keeper.dreaming": "{title} · 꿈꾸는 중",
+  // The last step of its dream, for a screen reader: a shape no pad has.
+  "story.keeper.mochi": "떡",
   "story.line.c4TooMany": "Snoozaku: 음… 너무 많아… 악몽이…",
   "story.line.c4CantSeeIn": "Mystowl: 저건 혼자만의 꿈이에요. 안이 안 보여요.",
   "story.line.c4Again": "Astrabun: 다시! 더 크게 찧을게요.",

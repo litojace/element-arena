@@ -79,6 +79,8 @@ const lines: Lines<typeof storyC4> = {
     "何ひとつ狂ったことのない、わが家の広場で、噴水が一拍とばした。",
 
   "story.keeper.dreaming": "{title} · 夢の中",
+  // The last step of its dream, for a screen reader: a shape no pad has.
+  "story.keeper.mochi": "おもち",
   "story.line.c4TooMany": "Snoozaku：んむ… 多すぎる… 悪い夢が…",
   "story.line.c4CantSeeIn": "Mystowl：あれは、あの子だけの夢。中は見えない。",
   "story.line.c4Again": "Astrabun：もう一回！もっと大きな音でつくよ。",
