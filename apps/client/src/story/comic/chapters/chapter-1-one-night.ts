@@ -125,6 +125,13 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           },
           props: [
             {
+              // Near the eye, on its rope: its beam is out of the frame.
+              picture: "well-bucket",
+              spot: { x: 47, bottom: 60, height: 50 },
+              front: true,
+              motion: { kind: "swing", at: 0 },
+            },
+            {
               picture: "well-bubble",
               spot: { x: 50, bottom: 13, height: 47 },
               front: true,
@@ -150,7 +157,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "wombolder",
               pose: "idle",
               noShadow: true,
-              moods: [{ at: 1600, mood: "focus" }],
               spot: { x: 73, bottom: 34, height: 38 },
             },
           ],

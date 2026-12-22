@@ -137,5 +137,4 @@ export const COLUMNS_SET = {
   pictures: {
     "columns-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
   },
-  soft: { "columns-mid-soft": { from: "columns-mid", blur: 5 } },
 } satisfies ScenerySet;

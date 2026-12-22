@@ -63,9 +63,16 @@ const STATE = stateOf({
   claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
 });
 
-async function start(page: Page, size: Size, lang = "en", state = STATE) {
+/** The game at `size`, every comic read but those in `unread`. */
+async function start(
+  page: Page,
+  size: Size,
+  lang = "en",
+  state = STATE,
+  unread: readonly string[] = [],
+) {
   await skipTour(page);
-  await comicsRead(page);
+  await comicsRead(page, unread);
   await page.addInitScript(
     ({ state, lang }) => {
       (window as any).__story = state;
@@ -282,7 +289,9 @@ test.describe("a new player's first stop", () => {
   test("Continue reads the opening comic, then goes to the first stage", async ({
     page,
   }, info) => {
-    const errors = await start(page, size, "en", stateOf(NO_STORY_PROGRESS));
+    const errors = await start(page, size, "en", stateOf(NO_STORY_PROGRESS), [
+      "ch1.opening",
+    ]);
     await openMap(page);
     await page.click("[data-wm-go]");
     await expect(page.locator(".story-comic")).toBeVisible();

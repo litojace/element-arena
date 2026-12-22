@@ -1,11 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
-import {
-  ANCHOR_X,
-  ANCHOR_Y,
-  CELL,
-} from "../../apps/client/src/story/comic/comic-actors";
+import { ROOM } from "../../apps/client/src/story/comic/still-sheet";
 import type { FigureAsk } from "./harness/comic-figures";
 
 /**
@@ -17,12 +13,22 @@ import type { FigureAsk } from "./harness/comic-figures";
  * No ring lies under it: tests/unit/skin-ground-off.test.ts.
  */
 const POSES = ["idle", "sit"] as const;
-/** Rig units a costume may reach under the champion's own feet (the most is
- *  Sunbara's áo dài and flame boots, 5.5; a champion is about 80 tall). */
-const HEM = 6;
+/**
+ * Rig units a costume may reach under the champion's own feet (a champion
+ * is about 80 tall). Standing: Sunbara's áo dài, 5.5. Sitting: long cloth is
+ * tucked away (animation/seat-cloth.ts), which leaves a cape's fringe.
+ */
+const HEM = { idle: 6, sit: 2.5 } as const;
+/** Sitting, what isn't cloth: held in a paw that rests by the ground, or the
+ *  champion's own toes (too thin to count in its plain look). */
+const NOT_CLOTH: Record<string, string> = {
+  "sunbara-hero-squad": "flames round its paws",
+  "pangrove-sky-pirates": "a cutlass",
+  "halcyra-sky-pirates": "its toes",
+};
 /** The edges of the cell a pose is painted in, rig units from its anchor. */
-const TOP = -ANCHOR_Y * CELL,
-  SIDE = ANCHOR_X * CELL;
+const TOP = -ROOM.top,
+  SIDE = ROOM.left;
 /** Looks painted at once: a comic's worth. */
 const BATCH = 6;
 
@@ -68,8 +74,9 @@ for (const who of FIGHTER_IDS)
       if (Math.abs(figure.bottom - own.figure.bottom) > 0.5)
         say(`feet ${(figure.bottom - own.figure.bottom).toFixed(1)} off`);
       const hem = solid.bottom - figure.bottom;
-      if (hem > HEM) say(`hangs ${hem.toFixed(1)} under its feet`);
-      if (hem < -HEM) say(`feet ${(-hem).toFixed(1)} off the ground`);
+      const most = NOT_CLOTH[skin?.skin ?? ""] ? HEM.idle : HEM[pose];
+      if (hem > most) say(`hangs ${hem.toFixed(1)} under its feet`);
+      if (hem < -most) say(`feet ${(-hem).toFixed(1)} off the ground`);
       if (solid.top < TOP + 1 || Math.max(-solid.left, solid.right) > SIDE - 1)
         say(`cut by its picture (${JSON.stringify(solid)})`);
     });

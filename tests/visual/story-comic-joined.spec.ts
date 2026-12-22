@@ -16,6 +16,7 @@ const SECOND_AT = 1500;
 const panel = (
   backdrop: "arena-day",
   second: { left: number; right: number; top: number },
+  firstTop = 12,
 ) => ({
   backdrop,
   width: 1,
@@ -34,7 +35,7 @@ const panel = (
       line: "story.ch1.goodWhile.withYourFace" as const,
       left: 2,
       right: 62,
-      top: 12,
+      top: firstTop,
       at: 300,
     },
     {
@@ -91,6 +92,40 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+// Heights in percent land between pixels. Rounded to whole ones on the way,
+// they left a gap (or a double edge) between the two.
+const STACKED: Comic = {
+  ...JOINED,
+  id: "test.stacked",
+  pages: [10, 10.7, 11.4, 12.1, 12.8, 13.5].map((top) => ({
+    id: `top-${top}`,
+    panels: [panel("arena-day", { left: 2, right: 66, top: 55 }, top)],
+  })),
+};
+test("two stacked bubbles share one edge wherever the first stands", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(browser, STACKED, "vi", SIZES[0]);
+  try {
+    for (const { id } of STACKED.pages) {
+      const shared = await page
+        .locator(".story-comic .sc-page.is-current .sc-panel")
+        .evaluate((panel) => {
+          for (const a of panel.getAnimations({ subtree: true })) a.finish();
+          const [first, second] = [...panel.querySelectorAll(".sc-bubble")].map(
+            (b) => b.getBoundingClientRect(),
+          );
+          return first.bottom - second.top;
+        });
+      expect(shared, `${id}: px of edge the two share`).toBeGreaterThan(2.8);
+      expect(shared, id).toBeLessThan(3.2);
+      await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    }
+  } finally {
+    await context.close();
+  }
+});
 
 test("the first of two has the tail until the second comes in", async ({
   browser,
