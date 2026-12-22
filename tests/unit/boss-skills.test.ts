@@ -1,0 +1,256 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Snapshot } from "@arena/shared";
+import type { BossCast } from "../../apps/client/src/boss-performance";
+import cragmuff from "../../apps/client/src/boss-skills/sheets/cragmuff.json";
+import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
+import { heavedRings } from "../../apps/client/src/boss-skills/cragmuff/rock";
+import {
+  BROKEN_COURT,
+  STONE_CROWN,
+} from "../../apps/client/src/boss-skills/cragmuff/slam";
+import {
+  drawBossSkills,
+  drawnAsToday,
+} from "../../apps/client/src/boss-skills/draw";
+import { fracture } from "../../apps/client/src/boss-skills/kit/court";
+import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
+import { cellOf } from "../../apps/client/src/boss-skills/kit/sheets";
+import { flight } from "../../apps/client/src/boss-skills/kit/thrown";
+import {
+  bossSkillsOf,
+  useBossSkills,
+} from "../../apps/client/src/boss-skills/switch";
+import { FxPictures } from "../../apps/client/src/fx-pictures";
+
+/*
+ * Boss skills 2.0 (apps/client/src/boss-skills): off until its version
+ * ships, and when on it draws exactly the area that hits.
+ */
+const cast = (kind: BossCast["kind"], more: Partial<BossCast> = {}) =>
+  ({
+    id: 7,
+    kind,
+    age: 0,
+    angle: 0,
+    x: 800,
+    y: 450,
+    tx: 800,
+    ty: 450,
+    radius: 240,
+    ...more,
+  }) as BossCast;
+const state = (time: number, more: object = {}) =>
+  ({ time, phase: "playing", raid: { seed: 1 }, ...more }) as Snapshot;
+
+afterEach(() => {
+  useBossSkills("grumblecrag", null);
+  useBossSkills("tidewyrm", null);
+});
+
+describe("the switch", () => {
+  it("is off for every boss: today's effects draw every hit", () => {
+    const casts = [cast("slam"), cast("volley")];
+    expect(bossSkillsOf("grumblecrag")).toBeUndefined();
+    expect(bossSkillsOf("tidewyrm")).toBeUndefined();
+    expect(drawnAsToday("grumblecrag", casts)).toBe(casts);
+  });
+  it("draws nothing while off", () => {
+    const raid = { boss: "grumblecrag", seed: 1, phase: 1, warnings: [] };
+    const untouched = new Proxy({} as never, {
+      get: (_, name) => {
+        throw Error(`used ${String(name)}`);
+      },
+    });
+    expect(() =>
+      drawBossSkills(
+        untouched,
+        untouched,
+        untouched,
+        state(1, { raid }),
+        { id: "raid-boss" } as never,
+        [cast("slam")],
+        1,
+        false,
+      ),
+    ).not.toThrow();
+  });
+  it("hands over only the hits it has redrawn", () => {
+    useBossSkills("grumblecrag", "broken-court");
+    const casts = [cast("slam"), cast("volley"), cast("charge")];
+    expect(drawnAsToday("grumblecrag", casts).map((c) => c.kind)).toEqual([
+      "volley",
+    ]);
+    expect(drawnAsToday("somnara", casts)).toBe(casts);
+  });
+});
+
+describe("the sheets", () => {
+  it("has every picture the attacks ask for", () => {
+    const names = {
+      grumblecrag: { slab: 8, spire: 8, chunk: 6, billow: 10 },
+      tidewyrm: {
+        crown: 16,
+        column: 16,
+        "wave-near-low": 3,
+        "wave-near-high": 3,
+        "wave-far-low": 3,
+        "wave-far-high": 3,
+        "wave-side-low": 3,
+        "wave-side-high": 3,
+      },
+    } as const;
+    for (const boss of ["grumblecrag", "tidewyrm"] as const)
+      for (const [name, count] of Object.entries(names[boss]))
+        for (let i = 0; i < count; i++)
+          expect(cellOf(boss, `${name}-${i}`)).toHaveLength(7);
+    expect(() => cellOf("tidewyrm", "slab-0")).toThrow(/slab-0.*tidewyrm/);
+  });
+  it("fits a phone's texture and overlaps nothing", () => {
+    for (const sheet of [cragmuff, tidelotl]) {
+      const cells = Object.values(sheet) as number[][];
+      for (const [i, [x, y, w, h]] of cells.entries()) {
+        expect(x + w).toBeLessThanOrEqual(2048);
+        expect(y + h).toBeLessThanOrEqual(2048);
+        for (const [x2, y2, w2, h2] of cells.slice(i + 1))
+          expect(
+            x + w <= x2 || x2 + w2 <= x || y + h <= y2 || y2 + h2 <= y,
+          ).toBe(true);
+      }
+    }
+  });
+});
+
+describe("Ground Slam", () => {
+  it.each([
+    ["Broken Court", BROKEN_COURT],
+    ["Stone Crown", STONE_CROWN],
+  ])("%s stands out to the circle that hits, never past it", (_, design) => {
+    for (const rings of [design.rings, design.few]) {
+      for (const seed of [3, 77, 1202]) {
+        const far = heavedRings(
+          800,
+          450,
+          240,
+          rings,
+          design.delay,
+          design.holds,
+          seed,
+        ).map((h) => Math.hypot(h.x - 800, h.y - 450));
+        expect(Math.max(...far)).toBeLessThanOrEqual(240);
+        expect(Math.max(...far)).toBeGreaterThan(240 * 0.82);
+      }
+    }
+  });
+  it("is all up within a tenth of a second of the hit", () => {
+    for (const { rings, delay, holds } of [BROKEN_COURT, STONE_CROWN])
+      for (const h of heavedRings(0, 0, 240, rings, delay, holds, 5))
+        expect(h.rises).toBeLessThan(0.1);
+  });
+  it("cracks the floor inside the circle", () => {
+    const { cracks, plates } = fracture(0, 0, 240, 11, 12, 9);
+    const corners = [
+      ...cracks.flatMap((c) => c.points),
+      ...plates.flatMap((p) => p.corners),
+    ];
+    for (const p of corners) expect(Math.hypot(p.x, p.y)).toBeLessThan(240);
+  });
+});
+
+describe("landings", () => {
+  const life = () => 2;
+  it("keeps a hit after the boss's own memory of it has gone", () => {
+    const landings = new Landings();
+    let seen = [...landings.follow(state(1), [cast("slam")], 1, life)];
+    expect(seen).toHaveLength(1);
+    for (let t = 1; t < 2.5; t += 0.05)
+      seen = [...landings.follow(state(t), [], t, life)];
+    expect(seen).toHaveLength(1);
+    expect(seen[0].age).toBeCloseTo(1.45, 1);
+    for (let t = 2.5; t < 3.3; t += 0.05)
+      seen = [...landings.follow(state(t), [], t, life)];
+    expect(seen).toHaveLength(0);
+  });
+  it("stands still in a pause", () => {
+    const landings = new Landings();
+    landings.follow(state(1), [cast("slam")], 1, life);
+    landings.follow(state(1.1), [], 1.1, life);
+    const paused = state(1.1, { phase: "paused" });
+    const [hit] = landings.follow(paused, [], 1.2, life);
+    const age = hit.age;
+    landings.follow(paused, [], 9, life);
+    expect(hit.age).toBe(age);
+  });
+  it("forgets them when another raid begins", () => {
+    const landings = new Landings();
+    landings.follow(state(50), [cast("slam")], 1, life);
+    const next = { raid: { seed: 2 } };
+    expect([...landings.follow(state(0.5, next), [], 1.1, life)]).toEqual([]);
+  });
+});
+
+it("a thrown stone rises, lands and lies still", () => {
+  const stone = {
+    from: { x: 0, y: 0 },
+    angle: 0,
+    speed: 100,
+    up: 450,
+    seed: 1,
+  };
+  expect(flight(stone, 0.5).up).toBeCloseTo(112.5);
+  expect(flight(stone, 0.5).landed).toBe(false);
+  const lying = flight(stone, 3);
+  expect(lying).toMatchObject({ up: 0, landed: true, still: true });
+  expect(flight(stone, 4)).toEqual(lying);
+});
+
+it("pictures are pooled, counted, and never drawn without their texture", () => {
+  const image = {
+    displayWidth: 20,
+    displayHeight: 10,
+    setVisible: vi.fn(() => image),
+    destroy: vi.fn(),
+  } as Record<string, unknown>;
+  for (const set of [
+    "Texture",
+    "Origin",
+    "Position",
+    "Scale",
+    "Rotation",
+    "Depth",
+    "Alpha",
+    "Tint",
+  ])
+    image[`set${set}`] = () => image;
+  let loaded = false;
+  const add = vi.fn(() => image);
+  const pictures = new FxPictures({
+    add: { image: add },
+    textures: { exists: () => loaded },
+  } as never);
+  const place = {
+    texture: "t",
+    frame: "f",
+    x: 0,
+    y: 0,
+    originX: 0,
+    originY: 0,
+    scaleX: 1,
+    scaleY: 1,
+    depth: 1,
+  };
+  pictures.begin();
+  pictures.draw(place);
+  expect(add).not.toHaveBeenCalled();
+  loaded = true;
+  for (let frame = 0; frame < 3; frame++) {
+    pictures.begin();
+    pictures.draw(place);
+    pictures.draw({ ...place, alpha: 0 });
+    pictures.end();
+  }
+  expect(add).toHaveBeenCalledTimes(1);
+  expect(pictures.area).toBe(200);
+  pictures.begin();
+  pictures.end();
+  expect(image.setVisible).toHaveBeenLastCalledWith(false);
+});

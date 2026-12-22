@@ -1,0 +1,70 @@
+// Sculpts every boss's effect pictures and writes the sheets the game loads:
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl]
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { billow } from "./dust";
+import { Sculptor, type Sculpture } from "./sculptor";
+import { laySheet, type Loose } from "./sheet";
+import { chunk, slab, spire } from "./stone";
+import { column, crown, waves } from "./water";
+
+const OUT = join(
+  fileURLToPath(new URL(".", import.meta.url)),
+  "../../../apps/client/src/boss-skills/sheets",
+);
+/** Each sheet's sculptures, and how fine each is drawn (texels a world px). */
+const SHEETS: Record<string, [Sculpture, number][]> = {
+  cragmuff: [
+    [slab, 1.4],
+    [chunk, 1.5],
+    [spire, 1.3],
+    [billow, 1.1],
+  ],
+  tidelotl: [
+    [crown, 1.1],
+    [column, 1.1],
+    ...waves.map((w): [Sculpture, number] => [w, 1.25]),
+  ],
+};
+const asked = process.argv.slice(2);
+mkdirSync(OUT, { recursive: true });
+/** One sculpture's frames, ready to lay out. */
+async function sculpted([s, density]: [Sculpture, number]): Promise<Loose[]> {
+  let frames: Buffer[] = [];
+  await Sculptor.work(async (sculptor) => {
+    frames = await sculptor.frames(s, { density, samples: 3 });
+  });
+  const across = s.width > s.height ? "width" : "height";
+  return frames.map((png, i) => ({
+    name: `${s.name}-${i}`,
+    png,
+    ax: s.ax * density,
+    ay: s.ay * density,
+    density,
+    keep: s.endless ? across : undefined,
+  }));
+}
+/** Runs `work` on every item, a few at a time. */
+async function each<T, R>(items: T[], work: (item: T) => Promise<R>) {
+  const done: R[] = [];
+  let next = 0;
+  const lane = async () => {
+    for (let i = next++; i < items.length; i = next++)
+      done[i] = await work(items[i]);
+  };
+  await Promise.all(Array.from({ length: 3 }, lane));
+  return done;
+}
+for (const [boss, list] of Object.entries(SHEETS)) {
+  if (asked.length && !asked.includes(boss)) continue;
+  const pieces = (await each(list, sculpted)).flat();
+  await Sculptor.work(async ({ page }) => {
+    const sheet = await laySheet(page, pieces, 2048);
+    writeFileSync(join(OUT, `${boss}.webp`), sheet.webp);
+    writeFileSync(join(OUT, `${boss}.json`), JSON.stringify(sheet.cells));
+    console.log(
+      `${boss}: ${pieces.length} pictures, ${sheet.width}x${sheet.height}, ${Math.round(sheet.webp.length / 1024)} KB`,
+    );
+  });
+}

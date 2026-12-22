@@ -23,6 +23,8 @@ export interface Sculpture {
   /** The outline's color and width (world px; 0: none). */
   ink: [number, number, number, number];
   inkWidth: number;
+  /** One stretch of something endless: no line where the picture is cut. */
+  endless?: boolean;
 }
 /** Texels a world px, and samples a texel each way. */
 export interface Fineness {
@@ -42,6 +44,7 @@ function sculpt(job: {
   frame: { t: number; seed: number };
   inkColor: number[];
   inkPx: number;
+  endless: boolean;
 }) {
   const w = window as any,
     W = job.w * job.samples,
@@ -120,6 +123,7 @@ function sculpt(job: {
   gl.uniform1i(at(second, "uForm"), 1);
   gl.uniform4fv(at(second, "uInk"), job.inkColor);
   gl.uniform1f(at(second, "uInkPx"), job.inkPx * job.samples);
+  gl.uniform1i(at(second, "uEndless"), job.endless ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   const error = gl.getError();
   if (error) throw Error(`WebGL error ${error}`);
@@ -136,7 +140,7 @@ function sculpt(job: {
 }
 
 export class Sculptor {
-  private constructor(private page: Page) {}
+  private constructor(readonly page: Page) {}
   static async work(run: (sculptor: Sculptor) => Promise<void>) {
     const browser = await launchBrowser();
     try {
@@ -164,6 +168,7 @@ export class Sculptor {
         frame,
         inkColor: s.ink,
         inkPx: s.inkWidth * density,
+        endless: !!s.endless,
       });
       pictures.push(Buffer.from(url.split(",")[1], "base64"));
     }

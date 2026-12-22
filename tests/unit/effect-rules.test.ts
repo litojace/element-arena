@@ -14,19 +14,25 @@ import { expect, it } from "vitest";
  * fine.
  */
 const SRC = join(__dirname, "../../apps/client/src");
-const FILES = readdirSync(SRC).filter(
-  (f) =>
-    /^skill-fx-.*\.ts$/.test(f) ||
-    f === "fx-physics.ts" ||
-    // the bosses' attack effects keep to the same rule
-    /-attack-fx\.ts$/.test(f),
-);
+const FILES = [
+  ...readdirSync(SRC).filter(
+    (f) =>
+      /^skill-fx-.*\.ts$/.test(f) ||
+      f === "fx-physics.ts" ||
+      // the bosses' attack effects keep to the same rule
+      /-attack-fx\.ts$/.test(f),
+  ),
+  ...readdirSync(join(SRC, "boss-skills"), { recursive: true })
+    .map((f) => `boss-skills/${String(f)}`)
+    .filter((f) => f.endsWith(".ts")),
+];
 const OWN_OBJECTS =
   /\.add\.(graphics|image|sprite|text|circle|rectangle|ellipse|particles|container|line|polygon|arc|star|triangle|zone)\s*\(|new\s+Phaser\./;
 
 it("finds the skill effect files", () => {
   expect(FILES.length).toBeGreaterThanOrEqual(11);
   expect(FILES).toContain("prismell-attack-fx.ts");
+  expect(FILES).toContain("boss-skills/cragmuff/slam.ts");
 });
 
 it("draws skill effects through the effects engine, not with their own scene objects", () => {

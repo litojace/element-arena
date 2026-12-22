@@ -29,13 +29,13 @@ const halves = (times: number[]) =>
  */
 export const crown: Sculpture = {
   name: "crown",
-  width: 330,
-  height: 330,
-  ax: 165,
-  ay: 226,
+  width: 440,
+  height: 440,
+  ax: 220,
+  ay: 310,
   ink: INK,
   inkWidth: 1.1,
-  frames: halves([0.07, 0.17, 0.3, 0.45, 0.62, 0.8]),
+  frames: halves([0.06, 0.13, 0.22, 0.32, 0.43, 0.55, 0.68, 0.82]),
   form: `${WATER}
 const float N=11.;
 float big(float i){return h31(vec3(i,3.,1.));}
@@ -88,13 +88,13 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  */
 export const column: Sculpture = {
   name: "column",
-  width: 300,
-  height: 400,
-  ax: 150,
-  ay: 320,
+  width: 450,
+  height: 490,
+  ax: 225,
+  ay: 385,
   ink: INK,
   inkWidth: 1.1,
-  frames: halves([0.08, 0.2, 0.34, 0.5, 0.66, 0.84]),
+  frames: halves([0.06, 0.13, 0.22, 0.32, 0.44, 0.56, 0.7, 0.85]),
   form: `${WATER}
 float H(){float u=min(1.,uT/.36);return 262.*(1.-pow(1.-u,2.2))*(1.-.5*smoothstep(.5,1.,uT))+14.;}
 /** How far the top has opened. */
@@ -105,14 +105,18 @@ float map(vec3 p){
  vec2 f=finger(a,9.);float b=h31(vec3(f.x,4.,2.));
  float lobe=(.3+.7*b)*exp(-f.y*f.y*9.);
  vec3 c=vec3(cos(a),sin(a),0.);
- // The rim curls over and hangs, longer where it is heavier.
  float k=clamp(p.z/h,0.,1.12);
  float twist=sin(a*7.+p.z*.03-uT*9.)*2.6+(noise(vec3(c.xy*3.,p.z*.018-uT*5.))-.5)*13.;
  float d=abs(r-R(k)-twist*(.3+k))-mix(11.,4.5,k)-4.*lobe*k;
  d=smax(d*.72,p.z-h*(.74+.26*lobe),10.);
- vec2 edge=vec2(r-R(1.)-10.*o,p.z-h*(.8-.1*o));
- float hang=length(vec2(edge.x,max(abs(edge.y+20.*o*(.5+b))-24.*o*(.4+b),0.)))-(8.+6.*lobe)*(.5+.5*o);
- d=smin(d,hang*.8,12.);
+ // Fingers that fold over the rim and come down, the heavy ones farther.
+ float side=r*sin(f.y*TURN/9.);
+ vec2 P0=vec2(R(.8),h*.76),P1=vec2(R(1.)+26.*o,h*(1.02+.16*o*b)),P2=vec2(R(1.)+(30.+34.*b)*o+2.,h*(1.-o*(.25+.4*b)));
+ float away=1e3;for(int s=0;s<5;s++){float u0=float(s)/5.,u1=u0+.2;
+  vec2 A=mix(mix(P0,P1,u0),mix(P1,P2,u0),u0),B=mix(mix(P0,P1,u1),mix(P1,P2,u1),u1),g=vec2(r,p.z)-A,e=B-A;
+  float w=clamp(dot(g,e)/dot(e,e),0.,1.);
+  away=min(away,length(vec3(g-e*w,side))-(5.+6.5*b)*mix(1.,.72,u0+w*.2)-2.*b*step(3.5,float(s)));}
+ d=smin(d,away*.85,15.);
  float tear=noise(vec3(c.xy*4.5,p.z*.03-uT*3.))-.88+.52*smoothstep(.45,1.,uT);
  if(uT>.4)d=smax(d,tear*26.,6.);
  gId=1.;
@@ -132,3 +136,77 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  c=mix(c,FOAM,smoothstep(.15,.23,streak)*.6+smoothstep(.8,1.,k)*.35);
  return vec4(c,mix(1.,.84,k));}`,
 };
+
+/** The wave's length before it repeats. */
+export const WAVE_SPAN = 216;
+/**
+ * A stretch of a curling wave: a dark back, light through the lip, foam on
+ * its toe, which stands exactly on the front edge of what it hits. uSeed: the
+ * way it runs and its size (the tens), and its moment (the ones).
+ */
+const wave = (way: "near" | "far" | "side", height: number): Sculpture => ({
+  name: `wave-${way}-${height > 40 ? "high" : "low"}`,
+  width: way === "side" ? 112 : WAVE_SPAN,
+  height: way === "side" ? WAVE_SPAN : 92 + Math.round(height * 1.1),
+  ax: way === "side" ? 60 : WAVE_SPAN / 2,
+  ay: way === "side" ? WAVE_SPAN / 2 : 44 + Math.round(height * 1.1),
+  ink: INK,
+  inkWidth: 1,
+  endless: true,
+  frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 3 })),
+  form: `${WATER}
+const float H0=${height.toFixed(1)},SPAN=${WAVE_SPAN.toFixed(1)};
+/** Along the front (x), the way it runs (y), up (z). */
+vec3 local(vec3 p){return ${
+    way === "near"
+      ? "p"
+      : way === "far"
+        ? "vec3(p.x,-p.y,p.z)"
+        : "vec3(p.y,p.x,p.z)"
+  };}
+vec2 turn(float s){float a=s/SPAN*TURN;return vec2(cos(a),sin(a))*SPAN/TURN;}
+float H(vec2 c){return H0*(.86+.3*noise(vec3(c*.045,uT*1.)));}
+float map(vec3 w){
+ vec3 p=local(w);vec2 c=turn(p.x);float h=H(c),u=p.y+${way === "side" ? "9." : "0."},z=p.z;
+ float rb=h*.36,uc=9.+rb*.4,zc=h*.5;vec2 q=vec2(u-uc,z-zc);
+ float back=z-h*(.95*smoothstep(-40.,uc,u)+.03);
+ float ribs=noise(vec3(c*.16,u*.03))*2.4;
+ float d=smax(back*.72-ribs*.6,u-uc-rb*.2,5.);
+ d=smax(d,-(p.y+35.+3.*noise(vec3(c*.12,4.))),3.);
+ d=smax(d,-(length(q)-rb),4.);
+ // The lip, thrown forward and down, ragged where it breaks.
+ float rag=noise(vec3(c*.11,uT*3.)),reach=mix(.75,-.35,rag);
+ float a=atan(q.y,q.x),th=mix(3.,7.,clamp((a-reach)/1.6,0.,1.))*(h/50.+.35);
+ float arc=abs(length(q)-rb-th*.6)-th;
+ arc=smax(arc,(reach-a)*rb,4.);arc=smax(arc,-q.x-rb*.5,4.);
+ if(q.y<-rb*.8||abs(a)>2.6)arc=max(arc,4.);
+ d=smin(d,arc,6.);gId=1.;
+ // Foam: beads off the lip, and the toe on the front edge.
+ float bead=length(vec2(q.x-cos(reach)*(rb+th*.6),q.y-sin(reach)*(rb+th*.6)))-(2.+6.*noise(vec3(c*.22,uT*4.+3.)))*(h/60.+.4);
+ float toe=length(vec2(p.y-29.,(z-1.)*1.1))-(3.+6.*noise(vec3(c*.17,uT*4.)));
+ float tail=length(vec2(p.y+36.+4.*noise(vec3(c*.1,1.)),z*1.6))-(1.+4.*noise(vec3(c*.14,uT*2.+9.)));
+ float s=min(min(bead,toe),tail);
+ if(s<d){d=s;gId=2.;}
+ return max(d,-z);}
+vec4 paint(vec3 w,vec3 n,vec3 v,float id){
+ if(id>1.5)return vec4(foam(n),1.);
+ vec3 p=local(w);vec2 c=turn(p.x);float k=clamp(p.z/H(c),0.,1.);
+ float streak=noise(vec3(c*.2,p.y*.05-uT))-.5;
+ vec3 col=water(n,v,k*k*1.1,streak*1.4);
+ // Lace drawn over its back.
+ float lace=abs(noise(vec3(c*.12,p.y*.07+uT*.6))-.5);
+ col=mix(col,FOAM,(1.-smoothstep(.02,.05,lace))*.5*smoothstep(-34.,0.,p.y));
+ return vec4(col,.97);}`,
+});
+export const waves = (["near", "far", "side"] as const).flatMap((way) => [
+  wave(way, 34),
+  wave(way, 58),
+]);
+export const [
+  waveNearLow,
+  waveNearHigh,
+  waveFarLow,
+  waveFarHigh,
+  waveSideLow,
+  waveSideHigh,
+] = waves;

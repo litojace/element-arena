@@ -1,6 +1,7 @@
 // A recorded raid played in the running client, a server tick at a time, on a
 // clock that stands still between frames: the same fight, frame for frame, for
 // today's effects and a design's.
+import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import {
   createRoom,
@@ -14,6 +15,10 @@ import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 
 /** The visual harness (tests/visual/vite.config.ts) this draws in. */
 const HARNESS = `http://localhost:${process.env.VISUAL_PORT ?? 4292}`;
+/** The game's own copy of the switch, as the harness serves it. */
+const SWITCH = `/@fs${fileURLToPath(
+  new URL("../../apps/client/src/boss-skills/switch.ts", import.meta.url),
+)}`;
 /** The server's ticks a second, and so the film's frames. */
 export const FPS = 30;
 
@@ -36,7 +41,7 @@ export interface FrameCost {
   essential: number;
   smoke: number;
   particles: number;
-  /** Painted effect pictures' area, in screens (the engine counts no picture). */
+  /** Painted effect pictures' area, in screens (the engine's and the flipbook's). */
   pictures: number;
   draws: number;
   /** The game's own step, its drawing waited for (ms, this machine's). */
@@ -52,12 +57,13 @@ function instrument(counting: boolean) {
   const w = window as any;
   w.__realNow = performance.now.bind(performance);
   w.__draws = 0;
+  w.__counting = counting;
   for (const type of [WebGLRenderingContext, WebGL2RenderingContext])
     for (const name of ["drawArrays", "drawElements"] as const) {
       const draw = type.prototype[name] as (...args: number[]) => void;
       (type.prototype as any)[name] = function (...args: number[]) {
         w.__draws++;
-        if (!counting) draw.apply(this, args);
+        if (!w.__counting) draw.apply(this, args);
       };
     }
 }
@@ -87,6 +93,8 @@ export class RaidPlayer {
     level: Level,
     size: Size,
     counting: boolean,
+    /** The design to draw the boss's attacks in; none: today's. */
+    design: string | undefined,
     work: (player: RaidPlayer) => Promise<void>,
   ) {
     const browser = await launchBrowser();
@@ -110,6 +118,14 @@ export class RaidPlayer {
         (boss) => (window as any).__room("raid", { boss }),
         recording.meta.boss,
       );
+      if (design)
+        await page.evaluate(
+          async ([file, boss, design]) => {
+            const { useBossSkills } = await import(file);
+            useBossSkills(boss, design);
+          },
+          [SWITCH, recording.meta.boss, design],
+        );
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
@@ -160,6 +176,12 @@ export class RaidPlayer {
       if (i === 5) await this.page.waitForTimeout(1200);
     }
   }
+  /** Whether the frames from here on are only counted, not drawn. */
+  onlyCount(counting: boolean) {
+    return this.page.evaluate((on) => {
+      (window as any).__counting = on;
+    }, counting);
+  }
   /** Plays one tick; returns what drawing it cost. */
   async step(frame: number): Promise<FrameCost> {
     await this.push(frame);
@@ -171,12 +193,9 @@ export class RaidPlayer {
         scene = w.__game.scene.getScene("arena"),
         { zoom } = scene.cameras.main,
         screen = scene.scale.width * scene.scale.height;
-      let pictures = 0;
+      let pictures = s.pictureCover ?? 0;
       for (const o of scene.children.list)
-        if (
-          o.visible &&
-          /^(raid-spell-flipbook|boss-skills)/.test(o.texture?.key)
-        )
+        if (o.visible && o.texture?.key === "raid-spell-flipbook")
           pictures += (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
       return {
         glow: s.glowCover,

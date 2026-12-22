@@ -51,13 +51,14 @@ void main(){
 /** Draws the dark line where one shape ends and another begins. */
 export const INK = /* glsl */ `#version 300 es
 precision highp float;out vec4 o;
-uniform sampler2D uColor,uForm;uniform vec4 uInk;uniform float uInkPx;
+uniform sampler2D uColor,uForm;uniform vec4 uInk;uniform float uInkPx;uniform int uEndless;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy),m=textureSize(uColor,0)-1;
  vec4 c=texelFetch(uColor,q,0),f=texelFetch(uForm,q,0);float e=0.;
  if(uInkPx>0.)for(int i=0;i<16;i++){float a=float(i)*.3927;
   for(int k=1;k<=2;k++){
    ivec2 r=q+ivec2(round(vec2(cos(a),sin(a))*uInkPx*float(k)*.5));
-   vec4 g=(any(lessThan(r,ivec2(0)))||any(greaterThan(r,m)))?vec4(0,0,0,-1):texelFetch(uForm,r,0);
+   bool cut=any(lessThan(r,ivec2(0)))||any(greaterThan(r,m));
+   vec4 g=cut&&uEndless==0?vec4(0,0,0,-1):texelFetch(uForm,clamp(r,ivec2(0),m),0);
    // Its outer edge at full width; a fold or an overlap thinner, on the far side.
    if((f.w<0.)!=(g.w<0.))e=1.;
    else if(f.w>=0.&&k==1&&(f.z-g.z>5.||abs(f.w-g.w)>.5&&f.z>g.z-.5))e=max(e,.8);

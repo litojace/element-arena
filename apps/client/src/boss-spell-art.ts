@@ -1,3 +1,4 @@
+import { drawBossSkills, drawnAsToday } from "./boss-skills/draw";
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
 import { drawKeeperDust } from "./story/keeper-dust-fx";
@@ -481,20 +482,26 @@ export function drawBossBattleEffects(
   for (const [index, boss] of state.players
     .filter((p) => p.raidBoss)
     .entries()) {
-    const life = bossLife(g, state, boss, clock, reduced);
+    const life = bossLife(g, state, boss, clock, reduced),
+      // Boss skills 2.0 (boss-skills/switch.ts) draws the hits it has redone.
+      casts = drawnAsToday(r.boss, life.action.casts);
+    space(g, (fx, glow) =>
+      drawBossSkills(
+        g,
+        fx,
+        glow,
+        state,
+        boss,
+        life.action.casts,
+        clock,
+        lowGraphics(),
+      ),
+    );
     // Grumblecrag has its own attack effects (the vector boss demo's), drawn
     // every frame: its stones and meteor are in the air before they land.
     if (r.boss === "grumblecrag") {
       space(g, (fx, glow) =>
-        drawGrumbleAttacks(
-          fx,
-          glow,
-          state,
-          boss,
-          life.action.casts,
-          clock,
-          lowGraphics(),
-        ),
+        drawGrumbleAttacks(fx, glow, state, boss, casts, clock, lowGraphics()),
       );
       continue;
     }
@@ -606,7 +613,7 @@ export function drawBossBattleEffects(
           glow,
           state,
           boss,
-          life.action.casts,
+          casts,
           lowGraphics(),
         ),
       );
@@ -651,9 +658,9 @@ export function drawBossBattleEffects(
       space(g, (fx, glow) =>
         drawAscendantInkFx(fx, glow, state, life.action.casts, lowGraphics()),
       );
-    if (!life.action.casts.length) continue;
+    if (!casts.length) continue;
     space(g, (fx, glow) => {
-      for (const event of life.action.casts) {
+      for (const event of casts) {
         if (ink && (event.kind === "nightfall" || event.kind === "pounce"))
           continue;
         castEffect(fx, glow, r.boss, event, index === 1);

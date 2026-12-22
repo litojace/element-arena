@@ -1,7 +1,8 @@
 // Films a recorded raid's attacks in the running client and writes what each
 // cost: stills of the telling moments, or every frame.
 //   npx tsx scripts/boss-skills/film.ts <recording.json> <outDir> [skills|all]
-//     [--level=high|medium|low|reduced] [--size=844x390x1] [--shots=moments|all|none]
+//     [--level=high|medium|low|reduced] [--size=844x390x1] [--shots=moments|all|none|<frames: 40,52>]
+//     [--design=<one of boss-skills/switch.ts>]
 // With no shots nothing is drawn, only counted: fast, but no frame times.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -24,6 +25,7 @@ const [width, height, scale] = option("size", "844x390x1")
   .split("x")
   .map(Number);
 const shots = option("shots", "moments");
+const design = option("design", "") || undefined;
 const recording = JSON.parse(readFileSync(file, "utf8")) as Recording;
 const name = basename(file, ".json");
 const skills = recording.skills.filter(
@@ -41,22 +43,32 @@ await RaidPlayer.open(
   level,
   { width, height, scale },
   shots === "none",
+  design,
   async (raid) => {
     for (const skill of skills) {
       const first = Math.round(skill.from * FPS),
         last = Math.round(skill.to * FPS),
-        telling = tellingFrames(recording, skill);
+        telling = /^\d/.test(shots)
+          ? shots.split(",").map(Number)
+          : tellingFrames(recording, skill),
+        // Frames nobody asked to see are counted, not drawn: many times faster.
+        shown = (f: number) =>
+          shots === "all" ||
+          telling.includes(/^\d/.test(shots) ? f - first : f);
       await raid.settle(first);
       const cost: FrameCost[] = (costs[skill.id] = []);
       for (let f = first; f < last; f++) {
+        if (shots !== "none") await raid.onlyCount(!shown(f));
         cost.push(await raid.step(f));
-        const which = telling.indexOf(f);
-        if (shots === "all")
+        if (!shown(f) || shots === "none") continue;
+        if (shots !== "moments")
           await raid.shot(
             `${out}/${name}-${skill.id}-${String(f - first).padStart(4, "0")}.png`,
           );
-        else if (shots === "moments" && which >= 0)
-          await raid.shot(`${out}/${name}-${skill.id}-${which}.png`);
+        else
+          await raid.shot(
+            `${out}/${name}-${skill.id}-${telling.indexOf(f)}.png`,
+          );
       }
     }
     const held = await raid.level();

@@ -1,3 +1,4 @@
+import { bossSkillsOf } from "./boss-skills/switch";
 import { paintTidelotl } from "./boss-tidelotl-rig";
 import { fxFor } from "./fx-engine";
 import { noteTidelotl } from "./tidelotl-attack-fx";
@@ -721,6 +722,8 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
       drawBreakerWall(g, wave, t, reduced);
       continue;
     }
+    // Drawn by boss-skills/tidelotl/wave.ts (which Reduce motion leaves out).
+    if (bossSkillsOf("tidewyrm") && !reduced) continue;
     const horizontal = wave.axis === "x";
     const h = wave.width;
     const crest = wave.high ? 0xffffff : 0xe6fbff;
@@ -991,7 +994,7 @@ export function drawTidewyrm(
     }
     // The crown of water thrown up as it surfaces (half a second).
     const ca = t - m!.surfacedAt;
-    if (ca >= 0 && ca < 0.55 && !reduced) {
+    if (ca >= 0 && ca < 0.55 && !reduced && !bossSkillsOf("tidewyrm")) {
       const u = ca / 0.55,
         grow = Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.5),
         fade = 1 - u * u;
