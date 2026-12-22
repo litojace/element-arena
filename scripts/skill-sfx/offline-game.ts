@@ -1,6 +1,7 @@
 import type { CharacterId, Snapshot, WireSnapshot } from "@arena/shared";
 import { RULES, unpackSnapshot } from "@arena/shared";
 import { AudioManager } from "../../apps/client/src/audio";
+import { matchSounds } from "../../apps/client/src/battle-music";
 import type {
   ClipCall,
   ClipVoice,
@@ -84,7 +85,8 @@ export async function playMatch(
     audio.setTheme("pvp");
     await audio.tracks.load(live, "pvp");
   }
-  await audio.sounds.load(live);
+  // A story stage's own; any other round has none.
+  await audio.sounds.load(live, matchSounds(unpackSnapshot(snaps[0])));
   if (bedLevels) relevelBeds(audio, bedLevels);
   const dropped = watchDropped(audio, () => snapshotAt);
   const started: Started[] = [];

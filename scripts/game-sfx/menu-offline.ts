@@ -18,7 +18,6 @@ export async function playMenus(moments: MenuMoment[], seconds: number) {
   localStorage.setItem("arena-effects", "0.6");
   const audio = new AudioManager();
   const live = ctx as unknown as AudioContext;
-  await audio.sounds.load(live);
   await audio.game?.want(live);
   const Real = window.AudioContext;
   window.AudioContext = function () {
