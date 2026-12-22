@@ -54,3 +54,8 @@ export function hidden(sight: Sight, box: Box): number {
 }
 /** Whether one may rest there on this stage. */
 export const inSight = (sight: Sight, box: Box) => hidden(sight, box) < 1;
+/**
+ * The most that may be hidden where a stage has no clear place left: about a
+ * third behind a fighter, on a 4:3 screen with a party of two.
+ */
+export const AT_A_PINCH = 1.6;

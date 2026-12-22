@@ -185,6 +185,8 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
 
   /** To a view, looking one way: round by the front when it turns. */
   async function turn(to: View, way: 1 | -1) {
+    // The Twins look every way at once: nothing to turn.
+    if (id === "storm-twins") way = 1;
     if (to === shown && way === dir) return;
     const sided = shown && !flat(shown) && shown !== "flow" && !flat(to);
     if (way !== dir && sided && to !== "flow" && views.has("front")) {

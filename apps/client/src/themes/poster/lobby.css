@@ -41,7 +41,8 @@
   --slab-top: 214px;
   --slab-bottom: 168px;
 }
-/* The ink slab that carries the rail, and the white stripe along its edge. */
+/* The ink slab that carries the rail, and the white stripe along its edge:
+   over the room and over the small Keepers who walk out from behind it. */
 :root[data-ui="poster"] .lobby-layer::after {
   background: var(--ink);
   clip-path: polygon(
@@ -51,7 +52,7 @@
     0 100%
   );
 }
-:root[data-ui="poster"] .lobby-layer .lobby-backdrop::after {
+:root[data-ui="poster"] .lobby-layer :is(.lobby-backdrop, .den-keepers)::after {
   content: "";
   position: absolute;
   inset: 0;

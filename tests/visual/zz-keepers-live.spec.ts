@@ -21,8 +21,10 @@ test("live", async ({ browser }) => {
   const errors = await openLobby(page); if (w === 852) await setInsets(page, ISLAND);
   page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
   if (seats > 1) await page.evaluate((p) => (window as any).__sock.fire("party", p), { code: "PARTY9", leader: LEAD, members: SEATS.slice(0, seats), room: null, invites: [] });
+  if (process.env.CSS) await page.addStyleTag({ content: process.env.CSS });
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `${process.env.KEEPER_OUT}/${tag}.png` });
+  console.log(await page.evaluate(() => [...document.querySelectorAll(".dk-ground.is-far")].map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return JSON.stringify([s.opacity, s.display, s.backgroundImage.slice(0, 60), s.transform, r.x, r.y, r.width, r.height, e.parentElement!.className]); }).join("\n")));
   const where = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((e) => `${e.dataset.keeper}:${e.dataset.view}:${getComputedStyle(e).transform.replace("matrix(", "").split(",").slice(4).map((v) => Math.round(parseFloat(v))).join(",")}`).join("  "));
   console.log(await where());
   if (secs) {

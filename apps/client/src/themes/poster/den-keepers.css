@@ -39,10 +39,6 @@
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  /* A layer of its own from the start: Chromium paints a moving box only
-     round where it last stood still, and a view that opened far from there
-     came up empty (a puddle's shade with no puddle). */
-  will-change: transform;
   animation: dk-in 0.4s ease-out;
 }
 /* Boxes round a point: its feet, or its middle on a wall (puppet.ts). */
@@ -71,6 +67,11 @@
 :root[data-ui="poster"] :is(.dk-view, .dk-seat).is-on {
   visibility: visible;
 }
+/* A layer before it moves: without it Chromium left a view that opened and
+   moved at once unpainted (a puddle's shade with no puddle). */
+:root[data-ui="poster"] .dk-view.is-on .dk-in {
+  will-change: transform;
+}
 /* Its shade on the floor, where it touches it; a flier's lies under it on
    the lane and shrinks as it rises. */
 :root[data-ui="poster"] .dk-ground {
@@ -82,16 +83,15 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgb(28 14 20 / 0.46),
-    rgb(28 14 20 / 0.3) 45%,
+    rgb(28 14 20 / 0.6),
+    rgb(28 14 20 / 0.42) 50%,
     rgb(28 14 20 / 0)
   );
   transition: opacity 0.3s;
   pointer-events: none;
 }
 :root[data-ui="poster"] .dk-ground.is-far {
-  will-change: transform;
-  opacity: 0.6;
+  opacity: 0.85;
 }
 :root[data-ui="poster"]
   .dk:is([data-keeper="emberwing"], [data-keeper="storm-twins"], .is-on-wall)

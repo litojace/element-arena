@@ -28,6 +28,8 @@ import {
 import { slotsOf } from "../../apps/client/src/story/den-keepers/rooms/slots";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
 import {
+  AT_A_PINCH,
+  hidden,
   inSight,
   type Sight,
 } from "../../apps/client/src/story/den-keepers/sight";
@@ -78,13 +80,19 @@ const worldOn = (stage: string, seed = 7) =>
   });
 
 describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
+  // A 4:3 screen with two has clear floor for two bodies, and three need it.
+  const most = stage === "1024x768/2" ? AT_A_PINCH : 1;
   it("all find a place in sight, none on another", () => {
     const places = worldOn(stage).places();
     expect(places).toHaveLength(7);
+    expect(
+      places.filter((p) => !inSight(SIGHTS[stage], p.at.box)).length,
+    ).toBeLessThan(2);
     for (const p of places) {
-      expect(inSight(SIGHTS[stage], p.at.box), `${p.id} at ${p.at.id}`).toBe(
-        true,
-      );
+      expect(
+        hidden(SIGHTS[stage], p.at.box),
+        `${p.id} at ${p.at.id}`,
+      ).toBeLessThan(most);
       for (const q of places)
         if (p !== q)
           expect(overlap(p.at.box, q.at.box), `${p.id} on ${q.id}`).toBe(false);
@@ -100,9 +108,9 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
         if (h.kind === "go") {
           trips.set(h.id, (trips.get(h.id) ?? 0) + 1);
           expect(
-            inSight(SIGHTS[stage], h.to.box),
+            hidden(SIGHTS[stage], h.to.box),
             `${h.id} to ${h.to.id} at ${now}`,
-          ).toBe(true);
+          ).toBeLessThan(most);
         }
       const at = world.places().map((p) => p.at.box);
       for (const [i, a] of at.entries())
@@ -234,6 +242,12 @@ describe("there is a way there in sight, or it is no place", () => {
               false,
             );
     }
+  });
+  it("lives on the one stretch of floor it can walk, not past the arcade", () => {
+    for (const id of DEN_KEEPER_IDS)
+      for (const slot of slotsOf(id, room))
+        if (slot.surface.kind === "floor")
+          expect(slot.x, `${id} ${slot.id}`).toBeLessThan(1544);
   });
   it("passes behind or in front of one at rest, a body's depth away", () => {
     expect(sizeAt(TRACKS.back)).toBeGreaterThanOrEqual(1);

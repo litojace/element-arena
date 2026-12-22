@@ -7,7 +7,7 @@
 import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
 import { bodyBox, restRefusal } from "./fits";
 import { reachRefusal } from "./reach";
-import type { Box, Offer, RoomMap, Surface } from "./types";
+import type { Box, Offer, RoomMap, Span, Surface } from "./types";
 
 /** What a slot has within reach, and whose it is. */
 export interface AtHand {
@@ -46,10 +46,19 @@ const range = (a: number, b: number, step: number) =>
 const gap = (a: Box, b: Box) =>
   Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3], 0);
 
+/** The lane's one stretch they live on: past what stands on it is no way. */
+const longest = (spans: readonly Span[]) =>
+  spans.reduce((best, s) => (s[1] - s[0] > best[1] - best[0] ? s : best));
+
 /** The points of a surface worth trying, for a body this wide and tall. */
 function points(id: RaidBossId, s: Surface): [number, number][] {
   const [x0, y0, x1, y1] = s.box;
-  if (s.kind === "floor") return range(x0, x1, STEP.x).map((x) => [x, REST_Y]);
+  if (s.kind === "floor") {
+    const [a, b] = longest(s.free ?? [[x0, x1]]);
+    return range(x0, x1, STEP.x)
+      .filter((x) => x > a && x < b)
+      .map((x) => [x, REST_Y]);
+  }
   if (s.kind === "top") return range(x0, x1, 10).map((x) => [x, y1]);
   // As far in from each side as its own picture reaches.
   const b = bodyBox(id, s, 0, 0);
