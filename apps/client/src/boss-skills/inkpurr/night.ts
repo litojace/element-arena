@@ -91,6 +91,7 @@ export function drawNight(stage: Stage, { age, warning }: Landing) {
     dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
     { ground, floorSolid } = stage.fx;
   edge(stage, 170 + 120 * easeOut(age / 0.2), 1 - smooth(age / 0.07), lit);
+  if (dark < 0.02) return;
   // It lies on the paving, wall to wall, under the lanterns' own light: that
   // shines on in it, to the edge the yard draws for it.
   ground.fillStyle(INK.body[0], DARK * dark).fillRect(0, 0, 1600, 900);
