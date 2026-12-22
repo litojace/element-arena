@@ -101,6 +101,8 @@ export interface Redesign {
    * for the skins that put their own emblem there (skins/legend-details.ts).
    */
   propHead?: Record<RedesignView, readonly [number, number]>;
+  /** The other end of it: the foot of its handle. */
+  propFoot?: Record<RedesignView, readonly [number, number]>;
   /** The blade in its near paw in profile, facing left: a skin's own replaces it. */
   sideBlade?: {
     hilt: readonly [number, number];

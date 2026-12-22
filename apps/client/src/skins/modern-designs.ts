@@ -1,5 +1,5 @@
 import { strapEnd, tiedRound } from "./head-stretch";
-import { flareCape } from "./flare-cape";
+import { capeInProfile } from "./hero-cape";
 import { epicBackCut, sewnOnEpicBack } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
@@ -536,7 +536,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) k.put("scarf", k.path(`M${k.C - k.W + 2} ${k.T}Q${k.C} ${k.T - 4} ${k.C + k.W - 2} ${k.T}L${k.C + k.W + 6} ${k.B + 8}Q${k.C} ${k.B + 14} ${k.C - k.W - 6} ${k.B + 8}Z`, "#ff8a3a") + k.lume("pulse", sunEm(k.C, k.T + 18, 6), 0, sun));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(flareCape(k) ?? `M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 8} ${k.B + 8}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 8} ${k.B + 8}L${k.C + k.W - 2} ${k.B}Z`, "#ff8a3a", k.ink, 0.9), true);
+        k.put("body", k.path(capeInProfile(k) ?? `M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 8} ${k.B + 8}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 8} ${k.B + 8}L${k.C + k.W - 2} ${k.B}Z`, "#ff8a3a", k.ink, 0.9), true);
         k.put("body", torso(k, suit, k.line(`M${k.L} ${k.B - 9}H${k.R}`, sun, 2) + k.lume("pulse", sunEm(c, k.T + 15, 6), 0, sun)));
       }
       // A ring of light round the orange on the head, its rays running. It

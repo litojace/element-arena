@@ -1,6 +1,10 @@
 import type { CharacterId } from "@arena/shared";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, onPole, torso, type Design, type Kit } from "./modern-designs";
 import type { HatOptions } from "./head-fit";
+import { redesignOf } from "../champion-redesign/registry";
+
+/** How far left of the fossil in its boulder Wombolder's number is painted. */
+const BESIDE_FOSSIL = 27;
 
 /**
  * Stars & Stripes for the rest of the roster: every champion is a figure of
@@ -203,7 +207,7 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
       // The jersey goes under the boulder, and its number is painted on it.
       const [, y0, , y1] = BACK_TRAIT.wombolder!.box;
       backUnder(k, NAVY);
-      k.put("scarf", `<text x="${k.C}" y="${(y0 + y1) / 2 + 7}" font-family="Arial Black,Arial,sans-serif" font-size="18" text-anchor="middle" fill="${CREAM}" stroke="${NAVY}" stroke-width="0.8">55</text>`);
+      k.put("scarf", `<text x="${k.C - (redesignOf(k.id) ? BESIDE_FOSSIL : 0)}" y="${(y0 + y1) / 2 + 7}" font-family="Arial Black,Arial,sans-serif" font-size="${redesignOf(k.id) ? 16 : 18}" text-anchor="middle" fill="${CREAM}" stroke="${NAVY}" stroke-width="0.8">55</text>`);
     } else {
       const c = cx(k);
       k.put("body", torso(k, NAVY, k.line(`M${k.L} ${k.T + 6}H${k.R}`, CREAM, 2) +

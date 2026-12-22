@@ -1,3 +1,4 @@
+import { fullHeadwear } from "./full-headwear";
 import { tiedRound } from "./head-stretch";
 import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
@@ -1762,6 +1763,17 @@ export const WA: Record<CharacterId, Design> = {
     // The opening stands straight up beside the face and arches over it
     // high on the head-top, so the hood never reaches the eyes.
     const o = w - 6;
+    const full = k.side ? fullHeadwear(k, { open: 5, nape: 0.62, thick: 3 }) : null;
+    if (full) {
+      k.put(
+        "flame",
+        full.wrap(
+          k.path(full.outline, red, k.ink, 0.9) +
+            k.path(full.round(0.03), "none", GOLD, 2),
+        ),
+      );
+      return;
+    }
     const hood = k.back
       ? k.path(
           `M${x - w} ${y + 30}Q${x - w - 4} ${k.ht - 14} ${x} ${k.ht - 16}Q${x + w + 4} ${k.ht - 14} ${x + w} ${y + 30}Z`,

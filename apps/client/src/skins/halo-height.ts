@@ -9,6 +9,7 @@ const CREST_TOP: Partial<Record<CharacterId, number>> = {
   coilemur: 30,
   lumoth: 22,
   mystowl: 34,
+  wombolder: 27,
 };
 /** From a halo's middle down past its lowest star, and a little air. */
 const CLEARANCE = 8.5;

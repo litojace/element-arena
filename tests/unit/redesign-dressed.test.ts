@@ -2,9 +2,20 @@ import { afterEach, describe, expect, it } from "vitest";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
-import { bladeLine } from "../../apps/client/src/skins/legend-details";
+import { capeInProfile } from "../../apps/client/src/skins/hero-cape";
+import {
+  bladeLine,
+  inMalletFrame,
+} from "../../apps/client/src/skins/legend-details";
 
-const DRESSED = ["halcyra", "mystowl", "tidefin"] as const;
+const DRESSED = [
+  "halcyra",
+  "mystowl",
+  "tidefin",
+  "sunbara",
+  "shadopus",
+  "astrabun",
+] as const;
 const drawn = (
   id: (typeof DRESSED)[number],
   dir: "down" | "left",
@@ -60,5 +71,41 @@ describe("a redesigned champion in a costume", () => {
     })("armR");
     // The arm is drawn mirrored from behind: its own x is 200 - x.
     expect(arm).toMatch(new RegExp(`L${200 - x} \\d`));
+  });
+
+  it("sews sleeves on Sunbara's own paws and on Shadopus's tentacles", () => {
+    const paths = (svg: string) => svg.match(/<path/g)?.length ?? 0;
+    for (const id of ["sunbara", "shadopus"] as const) {
+      useRedesign(id, POLISHED[id]!);
+      for (const dir of ["down", "left"] as const)
+        expect(
+          paths(drawn(id, dir, "hon-viet")("armR")),
+          `${id} ${dir}`,
+        ).toBeGreaterThan(paths(drawn(id, dir)("armR")));
+    }
+  });
+
+  it("holds Astrabun's staff from the foot of its handle to its head", () => {
+    const upright = (x: number) => `<i x="${x}"/>`;
+    expect(inMalletFrame({ back: false, side: 0 }, upright)).toBe(upright(151));
+    useRedesign("astrabun", POLISHED.astrabun!);
+    const [x, y] = POLISHED.astrabun!.propFoot!.down;
+    expect(inMalletFrame({ back: false, side: 0 }, upright)).toContain(
+      `translate(${x} ${y})`,
+    );
+  });
+
+  it("hangs a hero's cape down the back in profile, never in front", () => {
+    const body = { id: "sunbara", C: 100, T: 124, B: 166, W: 39 } as const;
+    expect(capeInProfile({ ...body, side: -1 })).toBeNull();
+    useRedesign("sunbara", POLISHED.sunbara!);
+    expect(capeInProfile({ ...body, side: 0 })).toBeNull();
+    const xs = (side: number) =>
+      [
+        ...capeInProfile({ ...body, side })!.matchAll(/(-?[\d.]+) -?[\d.]+/g),
+      ].map((m) => Number(m[1]));
+    // Facing left the back is on the right, and the other way round.
+    expect(Math.min(...xs(-1))).toBeGreaterThan(body.C);
+    expect(Math.max(...xs(1))).toBeLessThan(body.C);
   });
 });

@@ -1,3 +1,4 @@
+import { capeInProfile } from "./hero-cape";
 import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, headStrap, putUnder, torso, type Design, type Kit } from "./modern-designs";
@@ -35,7 +36,7 @@ function cape(k: Kit, color: string, edge?: string) {
       }).join("") : ""));
     return;
   }
-  k.put("body", k.path(`M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 9} ${k.B + 10}L${k.C - k.W + 2} ${k.B + 2}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 9} ${k.B + 10}L${k.C + k.W - 2} ${k.B + 2}Z`, color, k.ink, 0.9), true);
+  k.put("body", k.path(capeInProfile(k) ?? `M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 9} ${k.B + 10}L${k.C - k.W + 2} ${k.B + 2}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 9} ${k.B + 10}L${k.C + k.W - 2} ${k.B + 2}Z`, color, k.ink, 0.9), true);
 }
 /** A band across the brow, front or profile. */
 const band = (k: Kit, y: number, w: number, fill: string, h = 7) =>

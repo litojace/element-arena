@@ -221,6 +221,7 @@ export const astrabunPolished: Redesign = {
   raisedArms: true,
   propArm: { front: 0.05, side: -0.1, swing: 0.5, sideRange: [0.8, 0.16] },
   propHead: { down: [151, 111], left: [146, 113], up: [151, 111] },
+  propFoot: { down: [133.5, 168], left: [106, 160.5], up: [133.5, 168] },
   pivots: jointsOf({
     tail: [118, 156],
     side: { tail: [122, 155] },

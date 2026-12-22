@@ -53,6 +53,14 @@ export function inMalletFrame(
   k: { back: boolean; side: number },
   draw: (x: number) => string,
 ) {
+  const own = redesignOf("astrabun");
+  if (own?.propHead && own.propFoot) {
+    const view = k.back ? "up" : k.side ? "left" : "down";
+    const held = malletLine(own.propFoot[view], own.propHead[view], draw);
+    return k.side > 0
+      ? `<g transform="matrix(-1 0 0 1 200 0)">${held}</g>`
+      : held;
+  }
   if (k.back) return draw(140);
   if (!k.side) return draw(151);
   const lean = `<g transform="rotate(35 112 154)">${draw(112)}</g>`;
@@ -60,6 +68,30 @@ export function inMalletFrame(
     ? `<g transform="matrix(-1 0 0 1 200 0)">${lean}</g>`
     : lean;
 }
+
+/** Its foot and the middle of its head, as `draw(151)` stands upright. */
+const UPRIGHT = { foot: [151, 155], head: [158, 90] } as const;
+/** What `draw` holds, turned and sized to run from a new foot to a new head. */
+function malletLine(
+  foot: readonly [number, number],
+  head: readonly [number, number],
+  draw: (x: number) => string,
+) {
+  const line = (a: readonly number[], b: readonly number[]) => ({
+    turn: (Math.atan2(b[0] - a[0], a[1] - b[1]) * 180) / Math.PI,
+    length: Math.hypot(b[0] - a[0], b[1] - a[1]),
+  });
+  const was = line(UPRIGHT.foot, UPRIGHT.head),
+    now = line(foot, head);
+  const turn = (now.turn - was.turn).toFixed(1),
+    size = (now.length / was.length).toFixed(3);
+  return `<g transform="translate(${foot.join(" ")}) rotate(${turn}) scale(${size}) translate(-151 -155)">${draw(151)}</g>`;
+}
+/** That piece on Astrabun's arm; in a redesigned paw, the fingers over it. */
+export const putInMalletPaw = (
+  k: Pick<Kit, "back" | "side" | "put">,
+  draw: (x: number) => string,
+) => k.put("armR", inMalletFrame(k, draw), !!redesignOf("astrabun"));
 
 /**
  * Where Duskveil's lantern hangs from its crook on the tail part (final
