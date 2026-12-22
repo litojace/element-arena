@@ -139,6 +139,9 @@ briefing (`stageRuleLines`, `apps/client/src/story/story-rules.ts`): the
 plain line `story.rule.<rule>`, or the chapter's own where it has
 `story.rule.<rule>.c<n>` in its six files. A match's length (`quick`), a
 calm court and an escort say nothing there.
+Keep a rule to one line where you can: on the smallest phone (667×375) a card
+with a two-line rule has no room for two goals of two lines each, and the
+reward goes under PLAY. Look in Spanish and Vietnamese, the longest.
 
 `tests/integration/story-start-places.test.ts` opens every stage of the
 catalog and fails when a fighter first stands inside a stone: the player,
