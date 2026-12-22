@@ -88,7 +88,7 @@ export async function paintPortraits(only: readonly string[] = []) {
   const out: Record<string, string> = {};
   for (const id of FIGHTER_IDS) {
     const face = FRIEND_FACES[id];
-    if (!face || (only.length && !only.includes(id))) continue;
+    if (only.length && !only.includes(id)) continue;
     out[id] = webpOf(portrait(id, await picture(id, portraitFigure(id, face))));
   }
   return out;

@@ -103,15 +103,19 @@ describe("the story comic's painted scenery", () => {
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
-          // The painters (the comic's, and the trails' that borrow them).
+          // The painters (the comic's, and the trails' and the friends'
+          // portraits' that borrow them).
           return path.endsWith("story/comic/scenery/paint") ||
-            path.endsWith("story/world/trail/paint")
+            path.endsWith("story/world/trail/paint") ||
+            path.endsWith("story/friend-portraits")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's
         // painters are another folder of that name, plaza-painted.test.ts.)
         const text = /\.ts$/.test(e.name) ? readFileSync(path, "utf8") : "";
-        return /(from|import\()\s*["'][^"']*scenery\/paint\//.test(text) ||
+        return /(from|import\()\s*["'][^"']*(scenery\/paint|friend-portraits)\//.test(
+          text,
+        ) ||
           (path.includes("story/comic/scenery/") &&
             /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]

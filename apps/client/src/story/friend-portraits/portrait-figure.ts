@@ -6,7 +6,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { creatureSvgRenderer, HEAD_MARK } from "../../creature-design";
-import type { FriendFace } from "./friend-faces";
+import { WAIST_UP, type FriendFace } from "./friend-faces";
 
 /** The blush, and its little lines, creature-design.ts puts on the cheeks. */
 const BLUSH = '[fill="#ff8fb0"], [stroke="#ff6f6f"]';
@@ -19,10 +19,10 @@ const RIM = 2.6;
 const GAP = 3;
 
 export function portraitFigure(id: CharacterId, face: FriendFace): string {
-  const { x, y, side } = face.view;
+  const { x, y, side } = face.view ?? WAIST_UP;
   const box = `${x - side / 2} ${y - side / 2} ${side} ${side}`;
   const svg = new DOMParser().parseFromString(
-    creatureSvgRenderer(id, "down")(undefined, box),
+    creatureSvgRenderer(id, "down")(undefined, box, face.omit),
     "image/svg+xml",
   ).documentElement;
   const need = <T>(found: T | null | undefined, what: string): T => {
@@ -56,7 +56,10 @@ export function portraitFigure(id: CharacterId, face: FriendFace): string {
   eyes.replaceChildren();
   draw(eyes, face.eyes);
   draw(one(".fighter-head > g"), face.drawn);
+  if (face.over) draw(one(".fighter-flame > g"), face.over);
+  if (face.emptyHands) one("[data-held]").remove();
   if (face.tilt) turn(one(".fighter-face"), `rotate(${face.tilt} ${NECK})`);
+  if (face.prop) draw(one(".fighter-character"), face.prop);
   for (const { part, by, front } of face.parts ?? []) {
     const node = one(`.fighter-${part}`);
     turn(node, by);
@@ -64,7 +67,7 @@ export function portraitFigure(id: CharacterId, face: FriendFace): string {
   }
   draw(
     svg,
-    `<filter id="friend-rim" x="-20%" y="-20%" width="140%" height="140%"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="8" intercept="-7"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="${RIM + GAP}"/><feMorphology operator="erode" radius="${GAP}" result="wide"/><feFlood flood-color="#fff6dc"/><feComposite in2="wide" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+    `<filter id="friend-rim" x="-20%" y="-20%" width="140%" height="140%"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="8" intercept="-5"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="${RIM + GAP}"/><feMorphology operator="erode" radius="${GAP}" result="wide"/><feFlood flood-color="#fff6dc"/><feComposite in2="wide" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
   );
   one(".fighter-character").setAttribute("filter", "url(#friend-rim)");
   return new XMLSerializer().serializeToString(svg);

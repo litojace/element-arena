@@ -46,3 +46,16 @@ export function shiningEye({ x, y = 93, w = 11.7, h = 13.4, ring }: Eye) {
 /** An open, laughing mouth `w` wide with its tongue. */
 export const openMouth = (x: number, y: number, w: number, h: number) =>
   `<path d="M${n(x - w)} ${y}Q${x} ${n(y + h * 0.22)} ${n(x + w)} ${y}Q${n(x + w * 0.8)} ${n(y + h)} ${x} ${n(y + h)}Q${n(x - w * 0.8)} ${n(y + h)} ${n(x - w)} ${y}Z" fill="${INK}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>${ellipse(x, y + h * 0.76, w * 0.5, h * 0.2, "#ff7d9c")}`;
+/** A shut eye: `bend` up for a laughing arc, down for a calm one. */
+export const shutEye = (x: number, y: number, w: number, bend: number) =>
+  line(`M${n(x - w)} ${y}Q${x} ${n(y + bend)} ${n(x + w)} ${y}`, INK, 4);
+/** A lid over the top of an eye, `drop` of its height (0..1) down. */
+export function lid(
+  { x, y = 93, w = 11.7, h = 13.4 }: Omit<Eye, "ring">,
+  drop: number,
+  skin: string,
+) {
+  const level = y - h + 2 * h * drop;
+  const half = (w + 1.4) * Math.sqrt(1 - ((level - y) / h) ** 2);
+  return `<path d="M${n(x - half)} ${n(level)}A${n(w + 1.4)} ${n(h + 1.4)} 0 0 1 ${n(x + half)} ${n(level)}Z" fill="${skin}" stroke="none"/>${line(`M${n(x - half)} ${n(level)}H${n(x + half)}`, INK, 3)}`;
+}
