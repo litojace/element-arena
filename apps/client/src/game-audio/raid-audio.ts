@@ -30,7 +30,11 @@ export class RaidAudio {
   private warnings = new Map<string, ClipVoice>();
   private run?: ClipVoice;
 
-  constructor(private game: GameAudio) {}
+  constructor(
+    private game: GameAudio,
+    /** Hold the mix down under a warning (audio.ts `duck`). */
+    private onWarning: () => void,
+  ) {}
 
   /** This raid's boss sounds from its recordings: its old cues are silent. */
   get recorded() {
@@ -119,7 +123,9 @@ export class RaidAudio {
     const name = `${cue.attack}:${cue.what}`;
     if (cue.what === "warning") {
       const voice = play(name, attack?.warning, { fit: cue.left, priority: 3 });
-      if (voice) this.warnings.set(cue.key, voice);
+      if (!voice) return;
+      this.warnings.set(cue.key, voice);
+      this.onWarning();
     } else if (cue.what === "run") {
       this.run = play(name, attack?.run, {});
     } else play(name, attack?.hit, { nth: cue.nth });

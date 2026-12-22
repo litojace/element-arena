@@ -1,6 +1,7 @@
 import type { GameEvent } from "@arena/shared";
 import type { FightSoundId } from "./game-audio/fight-sounds";
 import type { RecordedSound } from "./game-audio/game-audio";
+import type { Lane } from "./game-audio/mix-bus";
 import type { SfxRecipe } from "./sfx";
 import {
   castRecipe,
@@ -34,6 +35,8 @@ export interface SoundCall {
    * decoded, `volume` times their own level.
    */
   recorded?: { sounds: readonly RecordedSound[]; volume: number };
+  /** Its lane of the mix, when not its priority's (game-audio/mix-bus.ts). */
+  lane?: Lane;
   /** A little random pitch, so repeated casts and hits don't sound stamped. */
   vary: boolean;
 }
@@ -93,6 +96,7 @@ export function ownCastCall(abilityId: string, me: string): SoundCall | null {
     volume: 1,
     pan: 0,
     priority: 2,
+    lane: "skills",
     vary: true,
   };
 }
@@ -136,9 +140,10 @@ export function eventSound(
       if (!recipe) return null;
       // A beam follows its cast: it sounds only if the cast didn't just now.
       const gap = event.kind === "beam" ? 0.3 : 0.06;
-      return mine
+      const cast = mine
         ? call(recipe, `cast:${event.owner}`, gap, 1, 2)
         : call(recipe, `cast:${event.owner}`, gap, OTHERS_VOLUME * near, 1);
+      return { ...cast, lane: "skills" };
     }
     case "hit":
       return hitCall(event, view, { pan, near });
