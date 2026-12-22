@@ -148,9 +148,9 @@ describe("entrance thumbnails", () => {
       );
       expect(r.w, id).toBeGreaterThanOrEqual(ENTRANCE_FRAME.w);
     }
-    // Skyfall shows its whole column, from the sky to the ice.
+    // Skyfall shows its drapes whole, from the sky to the floor.
     const sky = entranceReach("borealis-entrance");
-    expect(sky.h * sky.feet).toBeGreaterThanOrEqual(144);
+    expect(sky.h * sky.feet).toBeGreaterThanOrEqual(163);
     expect(entranceReach("garden-entrance")).toBe(ENTRANCE_FRAME);
   });
 });

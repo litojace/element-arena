@@ -2,6 +2,7 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { smoothstep } from "../../animation/fade-curves";
 import { easeOut, hash, life, mix, span } from "../fx-timing";
 import {
+  disc,
   cutStar,
   solidShape,
   stageAt,
@@ -270,7 +271,7 @@ function whale(
   if (tail.s === 1) flukes(g, s, tail, t, alpha);
   if (body[0].s === 0) {
     const nose = s.at(body[0].mid);
-    g.fillStyle(INK, alpha).fillCircle(nose.x, nose.y, 3.4 * s.u);
+    disc(g.fillStyle(INK, alpha), nose.x, nose.y, 3.4 * s.u);
   }
   solidShape(g, strip(1, -1), BODY, INK, 2.7 * s.u, alpha);
   g.fillStyle(BACK, alpha).fillPoints(strip(1, 0.42), true);
@@ -300,9 +301,10 @@ function whale(
   const eye = near(0.2);
   if (eye) {
     const e = s.at(off(eye, -0.06));
-    g.fillStyle(SHINE, alpha).fillCircle(e.x, e.y, 5.4 * s.u);
-    g.fillStyle(INK, alpha).fillCircle(e.x, e.y, 3.9 * s.u);
-    g.fillStyle(0xffffff, alpha).fillCircle(
+    disc(g.fillStyle(SHINE, alpha), e.x, e.y, 5.4 * s.u);
+    disc(g.fillStyle(INK, alpha), e.x, e.y, 3.9 * s.u);
+    disc(
+      g.fillStyle(0xffffff, alpha),
       e.x + 1.2 * s.u,
       e.y - 1.4 * s.u,
       1.5 * s.u,
@@ -318,7 +320,7 @@ function whale(
   for (const [i, q] of body.entries())
     if (!plain && i % 3 === 1 && q.s > 0.25) {
       const p = s.at(off(q, mix(-0.2, 0.75, hash(i))));
-      g.fillStyle(FOAM, 0.85 * alpha).fillCircle(p.x, p.y, 1.1 * s.u);
+      disc(g.fillStyle(FOAM, 0.85 * alpha), p.x, p.y, 1.1 * s.u);
     }
   joints.forEach((p, i) =>
     cutStar(g, p.x, p.y, (6.6 + Math.sin(t * 6 + i)) * s.u, STAR, alpha),
@@ -413,9 +415,9 @@ function splash(
         }),
         r = (4.6 - 2 * Math.abs(v)) * (1 - fly * 0.4) * s.u,
         a = Math.min(1, (1 - fly) * 3);
-      g.fillStyle(INK, a).fillCircle(p.x, p.y, r + 1.5 * s.u);
-      g.fillStyle(SEA.shallow, a).fillCircle(p.x, p.y, r);
-      g.fillStyle(FOAM, a).fillCircle(p.x - r * 0.25, p.y - r * 0.3, r * 0.5);
+      disc(g.fillStyle(INK, a), p.x, p.y, r + 1.5 * s.u);
+      disc(g.fillStyle(SEA.shallow, a), p.x, p.y, r);
+      disc(g.fillStyle(FOAM, a), p.x - r * 0.25, p.y - r * 0.3, r * 0.5);
     }
 }
 
@@ -442,8 +444,8 @@ function spout(g: G, s: Stage, t: number, alpha: number, plain: boolean) {
   );
   g.lineStyle(2.4 * s.u, SHINE, a).strokePoints(dome(0.84, 0.3, 0.62));
   const e = s.at({ x: cx + 20, y: -5 - h * 0.34 });
-  g.fillStyle(INK, a).fillCircle(e.x, e.y, 3.4 * s.u);
-  g.fillStyle(0xffffff, a).fillCircle(e.x + s.u, e.y - 1.2 * s.u, 1.3 * s.u);
+  disc(g.fillStyle(INK, a), e.x, e.y, 3.4 * s.u);
+  disc(g.fillStyle(0xffffff, a), e.x + s.u, e.y - 1.2 * s.u, 1.3 * s.u);
   // The water it stands in laps its sides.
   const lap = Array.from({ length: 33 }, (_, i) => {
     const k = i / 32;
@@ -472,7 +474,7 @@ function spout(g: G, s: Stage, t: number, alpha: number, plain: boolean) {
 export const TIDAL_WHALE: DrawnVictory = {
   length: LENGTH,
   still: 0.62,
-  reach: { w: 244, h: 180, feet: 0.68 },
+  reach: { w: 250, h: 180, feet: 0.68 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc, SIZE),
       stay = 1 - span(t, 2.4, LENGTH),

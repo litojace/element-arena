@@ -2,7 +2,15 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { mixColour } from "../../animation/colour-cycle";
 import { clamp01, easeIn, easeOut, hash, life, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
-import { cutStar, stageAt, TAU, type G, type Pt, type Stage } from "./shapes";
+import {
+  disc,
+  cutStar,
+  stageAt,
+  TAU,
+  type G,
+  type Pt,
+  type Stage,
+} from "./shapes";
 
 /**
  * Star tunnel (Galaxy, Mythical): "Warp in through a tunnel of stars". A
@@ -164,8 +172,8 @@ function inside(g: G, s: Stage, near: number, t: number, plain: boolean) {
     ).fillPoints(down(k * 0.94), true);
   }
   const heart = s.at({ x: mouth.x - 0.28 * r, y: mouth.y - 0.19 * r });
-  g.fillStyle(0xd9ccff, 0.85).fillCircle(heart.x, heart.y, r * 0.14 * s.u);
-  g.fillStyle(0xffffff, 1).fillCircle(heart.x, heart.y, r * 0.08 * s.u);
+  disc(g.fillStyle(0xd9ccff, 0.85), heart.x, heart.y, r * 0.14 * s.u);
+  disc(g.fillStyle(0xffffff, 1), heart.x, heart.y, r * 0.08 * s.u);
   // Stars pulled into streaks, rushing up it to us.
   for (let i = 0; i < 22; i += plain ? 2 : 1) {
     const rim = s.at(onOval(mouth, r * 0.86, ((i + hash(i) * 0.7) / 22) * TAU)),
@@ -241,7 +249,7 @@ function farStar(g: G, s: Stage, t: number) {
   );
   if (shine <= 0) return;
   const p = s.at(FAR);
-  g.fillStyle(RINGS[0], 0.35 * shine).fillCircle(p.x, p.y, 13 * shine * s.u);
+  disc(g.fillStyle(RINGS[0], 0.35 * shine), p.x, p.y, 13 * shine * s.u);
   cutStar(g, p.x, p.y, 21 * shine * s.u, STAR, shine);
 }
 

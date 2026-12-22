@@ -9,7 +9,7 @@ import {
 } from "../../apps/client/src/skins/signature";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
-import { recorder } from "./fx-recorder";
+import { cornerCounter, recorder } from "./fx-recorder";
 
 /**
  * Signature effects (docs/signature-effects.md): each entrance and victory
@@ -29,6 +29,8 @@ interface Scene {
     under: ReturnType<typeof recorder>;
     front: ReturnType<typeof recorder>;
   };
+  /** How many corners the game cuts into triangles for it at `t`. */
+  corners: (t: number, plain?: boolean) => number;
 }
 const asG = (r: ReturnType<typeof recorder>) => r.g as unknown as Graphics;
 const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
@@ -42,6 +44,11 @@ const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
       d.draw(asG(under), 0, 0, 1, t, asG(front), 0.375, plain);
       return { under, front };
     },
+    corners: (t, plain) => {
+      const { g, corners } = cornerCounter();
+      d.draw(g as Graphics, 0, 0, 1, t, g as Graphics, 0.375, plain);
+      return corners();
+    },
   }),
 );
 const victories: Scene[] = Object.entries(SIGNATURE_VICTORIES).map(
@@ -53,6 +60,11 @@ const victories: Scene[] = Object.entries(SIGNATURE_VICTORIES).map(
       const under = recorder();
       d.draw(asG(under), 0, 0, 1, t, 0.375, plain);
       return { under, front: recorder() };
+    },
+    corners: (t, plain) => {
+      const { g, corners } = cornerCounter();
+      d.draw(g as Graphics, 0, 0, 1, t, 0.375, plain);
+      return corners();
     },
   }),
 );
@@ -66,6 +78,12 @@ const ROOM = {
   legendary: { w: 260, h: 160 },
   mythic: { w: 340, h: 190 },
 };
+/**
+ * The most corners a frame of one may have. Drawing is redone every frame, on
+ * the phone's processor: before discs asked for the corners their size needs
+ * (shapes.ts, `disc`), a scene had 14,000.
+ */
+const CORNERS = { high: 6000, low: 4000 };
 /** Drops, sparks and soft edges may pass the room by this much. */
 const SPARE = 1.12;
 
@@ -134,14 +152,32 @@ describe("signature effects", () => {
   );
 
   it.each(ALL.map((s) => [s.id, s] as const))(
-    "%s draws at whatever moment a frame falls",
+    "%s draws at whatever moment a frame falls, never too much of it",
     (id, scene) => {
-      for (const plain of [false, true])
-        for (let t = 0; t <= scene.length + 0.05; t += 1 / 480)
-          expect(
-            () => scene.at(t, plain),
-            `${id} at ${t.toFixed(3)} s`,
-          ).not.toThrow();
+      for (const plain of [false, true]) {
+        const most = { corners: 0, at: 0 };
+        for (let t = 0; t <= scene.length + 0.05; t += 1 / 480) {
+          const corners = scene.corners(t, plain);
+          if (corners > most.corners) Object.assign(most, { corners, at: t });
+        }
+        expect(
+          most.corners,
+          `${id}${plain ? " (Low)" : ""} at ${most.at.toFixed(3)} s`,
+        ).toBeLessThan(plain ? CORNERS.low : CORNERS.high);
+      }
+    },
+  );
+
+  it.each(Object.entries(SIGNATURE_VICTORIES))(
+    "%s fits its thumbnail's frame at every moment",
+    (_id, { length, reach, draw }) => {
+      const r = recorder();
+      for (let t = 0; t <= length; t += 0.02) draw(asG(r), 0, 0, 1, t);
+      const b = r.bounds();
+      expect(b.minX).toBeGreaterThanOrEqual(-reach.w / 2);
+      expect(b.maxX).toBeLessThanOrEqual(reach.w / 2);
+      expect(b.minY).toBeGreaterThanOrEqual(-reach.h * reach.feet);
+      expect(b.maxY).toBeLessThanOrEqual(reach.h * (1 - reach.feet));
     },
   );
 
