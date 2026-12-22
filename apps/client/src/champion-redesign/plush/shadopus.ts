@@ -11,6 +11,8 @@ import {
   ribbon,
 } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { spineSleeve } from "./sleeve";
 import { bodyOf, furOf, headFrom } from "./base";
 import { rounded, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
@@ -309,6 +311,8 @@ export const shadopusPolished: Redesign = {
     accent: "#1a1136",
   },
   ...FLIPPERS,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   pivots: jointsOf({
     arm: [115, 125],
     leg: [110, 152],
@@ -316,7 +320,7 @@ export const shadopusPolished: Redesign = {
     side: { arm: [108, 126], farArm: [94, 126] },
   }),
   draw(ctx) {
-    const { dir, prefix, palette } = ctx,
+    const { dir, prefix, palette, sleeve } = ctx,
       k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -328,19 +332,16 @@ export const shadopusPolished: Redesign = {
       tentacle(k, t, `${name}o`, at(turn(OUTER)), out, 4) +
       tentacle(k, t, `${name}i`, at(turn(INNER)), out, 3);
     const same = (s: Spine) => s;
+    const arm = (name: string, spine: Spine, out: 1 | -1) =>
+      tentacle(k, t, name, spine, out) +
+      (sleeve ? spineSleeve(k, sleeve, spine, `${name}Sleeve`) : "");
     return {
       layers: {
         body,
         legL: leg("legL", flip, 1),
         legR: leg("legR", same, -1),
-        armL: tentacle(
-          k,
-          t,
-          "armL",
-          side ? moved(flip(NEAR_REACH), 2) : flip(REACH),
-          1,
-        ),
-        armR: tentacle(k, t, "armR", side ? NEAR_REACH : REACH, -1),
+        armL: arm("armL", side ? moved(flip(NEAR_REACH), 2) : flip(REACH), 1),
+        armR: arm("armR", side ? NEAR_REACH : REACH, -1),
         tail: tentacle(k, t, "curl", CURL, -1, 6),
         head: head(k, t, dir),
         ears: "",

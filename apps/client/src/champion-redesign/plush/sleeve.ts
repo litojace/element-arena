@@ -1,6 +1,14 @@
 import { mixHex } from "../../champion-markings";
-import { line, path, mirroredPath, mirroredStrokes } from "../kit";
+import {
+  line,
+  mirroredPath,
+  mirroredStrokes,
+  path,
+  ribbon,
+  ribbonEdge,
+} from "../kit";
 import type { RedesignView, Sleeve } from "../registry";
+import type { Spine } from "./materials";
 import type { Kit } from "./soft";
 
 /**
@@ -10,7 +18,7 @@ import type { Kit } from "./soft";
  * garment's front, so without them the paws would hide most of an outfit.
  * One set of cuts fits the build the soft champions share (TODAY_FIGURE).
  */
-interface Cut {
+export interface SleeveCut {
   /** The cloth, closed; and its line, open at the shoulder. */
   cloth: string;
   edge: string;
@@ -21,7 +29,7 @@ interface Cut {
   /** Where the light and the shade of the cloth start and end. */
   light: readonly [number, number, number, number];
 }
-type Cuts = Record<Sleeve["cut"], Cut>;
+type Cuts = Record<Sleeve["cut"], SleeveCut>;
 
 const FRONT: Cuts = {
   fitted: {
@@ -116,10 +124,10 @@ const RAISED: Cuts = {
 };
 
 /** One sleeve, or the same for the other arm. */
-function sewn(
+export function sewn(
   k: Kit,
   { cloth, trim, piping }: Sleeve,
-  cut: Cut,
+  cut: SleeveCut,
   name: string,
   other = false,
 ) {
@@ -165,3 +173,40 @@ export const restingSleeves = (
 /** A raised arm's, in its own space. */
 export const raisedSleeve = (k: Kit, sleeve: Sleeve) =>
   sewn(k, sleeve, RAISED[sleeve.cut], "sleeveUp");
+
+/** How much wider than its tentacle a sleeve is, at the shoulder and the hem. */
+const SPINE_EASE: Record<Sleeve["cut"], readonly [number, number]> = {
+  fitted: [2, 2.4],
+  wide: [2, 6.4],
+};
+/** Half as long as a cuff on a tentacle is. */
+const SPINE_CUFF = 2.6;
+/** A sleeve on a tentacle: it covers the first bend and leaves the curl bare. */
+export function spineSleeve(k: Kit, sleeve: Sleeve, arm: Spine, name: string) {
+  const [root, elbow, wrist] = arm;
+  const [snug, hem] = SPINE_EASE[sleeve.cut];
+  const cloth: Spine = [
+    [root[0], root[1], root[2] + snug],
+    [elbow[0], elbow[1], elbow[2] + (snug + hem) / 2],
+    [wrist[0], wrist[1], wrist[2] + hem],
+  ];
+  const length = Math.hypot(wrist[0] - elbow[0], wrist[1] - elbow[1]);
+  const along = (by: number) =>
+    [
+      wrist[0] + ((wrist[0] - elbow[0]) / length) * by,
+      wrist[1] + ((wrist[1] - elbow[1]) / length) * by,
+      wrist[2] + hem + 1,
+    ] as const;
+  return sewn(
+    k,
+    sleeve,
+    {
+      cloth: ribbon(cloth),
+      edge: ribbonEdge(cloth),
+      cuff: ribbon([along(-SPINE_CUFF), along(SPINE_CUFF)]),
+      folds: "",
+      light: [0, root[1] - 8, 0, wrist[1] + 12],
+    },
+    name,
+  );
+}

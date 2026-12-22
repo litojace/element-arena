@@ -117,6 +117,11 @@ export interface Redesign {
   garmentCut?: Record<RedesignView, string>;
   /** The same for a robe or a gown, down to the feet (skins/long-garments.ts). */
   longCut?: Record<RedesignView, string>;
+  /**
+   * Half the width of its body, where that is more than the garment pattern
+   * says: an Epic coat's back and a kimono's drapes are hung by it.
+   */
+  girth?: number;
   /** How far the art reaches below the standard feet line (ground.ts). */
   groundDrop?: number;
 }

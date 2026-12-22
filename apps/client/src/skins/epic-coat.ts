@@ -9,14 +9,18 @@ const panel = ({ C, T, B, W }: Body, hem: number) =>
 
 /** How far in from the body's side the coat's shoulder is. */
 const SHOULDER_IN = 3;
+/** The same on a wide, round body: the coat falls over its arms and hips. */
+const SLOPE = 12;
 
 /**
  * On a redesigned champion, whose body is slimmer, that panel hid the arms and
  * read as a box. This coat is drawn in at the waist, so an arm shows on each
  * side of it, and its hem has round corners.
  */
-function coat({ C, T, B, W }: Body, hem: number) {
-  const shoulder = W - SHOULDER_IN,
+function coat({ id, C, T, B, W: today }: Body, hem: number) {
+  const girth = redesignOf(id)?.girth,
+    W = girth ?? today;
+  const shoulder = W - (girth ? SLOPE : SHOULDER_IN),
     waist = W - 4,
     skirt = W - 0.5,
     mid = T + (B - T) * 0.5,

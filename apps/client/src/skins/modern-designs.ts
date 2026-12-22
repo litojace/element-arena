@@ -1,4 +1,5 @@
 import { strapEnd, tiedRound } from "./head-stretch";
+import { flareCape } from "./flare-cape";
 import { epicBackCut, sewnOnEpicBack } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
@@ -535,7 +536,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) k.put("scarf", k.path(`M${k.C - k.W + 2} ${k.T}Q${k.C} ${k.T - 4} ${k.C + k.W - 2} ${k.T}L${k.C + k.W + 6} ${k.B + 8}Q${k.C} ${k.B + 14} ${k.C - k.W - 6} ${k.B + 8}Z`, "#ff8a3a") + k.lume("pulse", sunEm(k.C, k.T + 18, 6), 0, sun));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 8} ${k.B + 8}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 8} ${k.B + 8}L${k.C + k.W - 2} ${k.B}Z`, "#ff8a3a", k.ink, 0.9), true);
+        k.put("body", k.path(flareCape(k) ?? `M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 8} ${k.B + 8}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 8} ${k.B + 8}L${k.C + k.W - 2} ${k.B}Z`, "#ff8a3a", k.ink, 0.9), true);
         k.put("body", torso(k, suit, k.line(`M${k.L} ${k.B - 9}H${k.R}`, sun, 2) + k.lume("pulse", sunEm(c, k.T + 15, 6), 0, sun)));
       }
       // A ring of light round the orange on the head, its rays running. It
@@ -664,7 +665,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
           return `<ellipse cx="${fx + Math.cos(a) * 6}" cy="${fy + Math.sin(a) * 6}" rx="3.6" ry="1.8" fill="#ffd84a" stroke="${k.ink}" stroke-width="0.4" transform="rotate(${(a * 180) / Math.PI} ${fx + Math.cos(a) * 6} ${fy + Math.sin(a) * 6})"/>`;
         }).join("") + k.circle(fx, fy, 3.6, "#7a4a24");
       // The orange gives way to a big sunflower on the headband, its heart glowing.
-      k.put("flame", k.line(`M${x - 46} ${y + 10}Q${x} ${y - 6} ${x + 46} ${y + 10}`, "#2b2f3d", 2) +
+      k.put("flame", tiedRound(k, y + 10, [x - 46, x + 46]).fit(k.line(`M${x - 46} ${y + 10}Q${x} ${y - 6} ${x + 46} ${y + 10}`, "#2b2f3d", 2)) +
         (k.side ? ant(-k.side, 1) : ant(-1, 1) + ant(1, 2)) +
         `<g transform="translate(${x + (k.side ? k.side * 6 : 0)} ${y - 6}) scale(1.6) translate(${-(x + (k.side ? k.side * 6 : 0))} ${-(y - 6)})">${flower(x + (k.side ? k.side * 6 : 0), y - 6)}</g>` +
         k.lume("pulse", k.circle(x + (k.side ? k.side * 6 : 0), y - 6, 4, "#ffb347", "none", 0), 3, "#ffb347"));
@@ -774,8 +775,9 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       const x = k.hx + k.side * 2,
         y = k.ht + 8;
       const w = k.side ? 42 : 48;
-      k.put("flame", k.path(`M${x - w} ${y + 6}Q${x} ${y - 10} ${x + w} ${y + 6}L${x + w - 2} ${y + 13}Q${x} ${y - 2} ${x - w + 2} ${y + 13}Z`, "#8a1f2c") +
-        k.line(`M${x - w + 4} ${y + 6}Q${x} ${y - 6} ${x + w - 4} ${y + 6}`, "#b8323a", 1.2) + (k.back ? "" : mai(x + (k.side ? k.side * 24 : 30), y + 4, 2.4, 4)));
+      const wound = tiedRound(k, y + 10, [x - w, x + w]).fit;
+      k.put("flame", wound(k.path(`M${x - w} ${y + 6}Q${x} ${y - 10} ${x + w} ${y + 6}L${x + w - 2} ${y + 13}Q${x} ${y - 2} ${x - w + 2} ${y + 13}Z`, "#8a1f2c") +
+        k.line(`M${x - w + 4} ${y + 6}Q${x} ${y - 6} ${x + w - 4} ${y + 6}`, "#b8323a", 1.2)) + (k.back ? "" : mai(x + (k.side ? k.side * 24 : 30), y + 4, 2.4, 4)));
     },
   },
 

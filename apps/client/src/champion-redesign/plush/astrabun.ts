@@ -1,6 +1,7 @@
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, group, line, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { bodyOf, furOf, headOf, napeTicks } from "./base";
 import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
@@ -215,6 +216,8 @@ export const astrabunPolished: Redesign = {
     accent: "#8a5cff",
   },
   ...PAWS,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   raisedArms: true,
   propArm: { front: 0.05, side: -0.1, swing: 0.5, sideRange: [0.8, 0.16] },
   propHead: { down: [151, 111], left: [146, 113], up: [151, 111] },
@@ -223,7 +226,7 @@ export const astrabunPolished: Redesign = {
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left";
@@ -236,13 +239,14 @@ export const astrabunPolished: Redesign = {
     return {
       layers: {
         ...bodyOf(k, dir, {
+          sleeve,
           fur: t.fur,
           belly: t.white,
           held,
           marks: { up: stars(t) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.white })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve })),
         tail: cotton(
           k,
           t,

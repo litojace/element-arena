@@ -1,3 +1,4 @@
+import { flareHem } from "./flare-cape";
 import { addDetails, inMalletFrame, type Details } from "./legend-details";
 import type { Kit } from "./modern-designs";
 
@@ -220,7 +221,9 @@ const HERO: Details = {
         return k.path(`M${x - 5} ${y}Q${x - 6} ${y + h * 0.6} ${x} ${y + h}Q${x + 6} ${y + h * 0.6} ${x + 5} ${y}Z`, "#ff6a2a", k.ink, 0.8) +
           k.lume("pulse", k.path(`M${x - 2.4} ${y}Q${x - 3} ${y + h * 0.45} ${x} ${y + h * 0.75}Q${x + 3} ${y + h * 0.45} ${x + 2.4} ${y}Z`, "#ffd84a", "none", 0), 3, "#ffd84a");
       }).join("");
-    if (k.back) k.put("scarf", flames(k.C - k.W - 6, k.C + k.W + 6, k.B + 2));
+    const hem = flareHem(k);
+    if (hem) k.put("body", flames(hem.from, hem.to, hem.y), true);
+    else if (k.back) k.put("scarf", flames(k.C - k.W - 6, k.C + k.W + 6, k.B + 2));
     else k.put("body", k.side ? flames(k.C - k.side * 2 - 14, k.C - k.side * 2 + 14, k.B) : flames(k.C - k.W - 14, k.C - k.W + 6, k.B) + flames(k.C + k.W - 6, k.C + k.W + 14, k.B), true);
   },
   // Moon Blink: the mallet comes off (SkinArt.heldOff in hero-art.ts) and

@@ -3,6 +3,12 @@ import { definitions, dot, flat, line, oval, path } from "./kit";
 import { jointsOf } from "./plush/joints";
 import { raisedArms } from "./plush/raised-arm";
 import type { Layers, Redesign, RedesignContext } from "./registry";
+import {
+  SUNBARA_CUT,
+  SUNBARA_GIRTH,
+  SUNBARA_ROBE,
+  sunbaraSleeves,
+} from "./sunbara-dress";
 
 /**
  * Sunbara, lit by its own sun. One idea: the yuzu on its head is a small
@@ -322,11 +328,9 @@ export const sunbaraRedesign: Redesign = {
     glow: "#ffe066",
     accent: "#ffb52e",
   },
-  garmentCut: {
-    down: "M-29 125Q0 118 29 125Q41 133 43 149L44 158Q22 168 0 164Q-22 168 -44 158L-43 149Q-41 133 -29 125Z",
-    left: "M-19 124Q4 114 23 121Q36 127 41 140L46 156Q36 167 12 166Q-10 167 -27 158Q-31 146 -27 137Q-24 128 -19 124Z",
-    up: "M-30 124Q0 114 30 124Q42 133 44 149L45 159Q22 169 0 165Q-22 169 -45 159L-44 149Q-42 133 -30 124Z",
-  },
+  garmentCut: SUNBARA_CUT,
+  longCut: SUNBARA_ROBE,
+  girth: SUNBARA_GIRTH,
   armReach: { slide: 5, length: 1.35 },
   raisedArms: true,
   // The rig's joints, on the shoulders and hips of this body.
@@ -343,7 +347,7 @@ export const sunbaraRedesign: Redesign = {
     },
   }),
   draw(ctx) {
-    const { dir, eye, prefix, leftNear } = ctx;
+    const { dir, eye, prefix, leftNear, sleeve } = ctx;
     const k = definitions(prefix),
       t = tonesOf(ctx);
     let layers: Layers;
@@ -447,12 +451,21 @@ export const sunbaraRedesign: Redesign = {
               .join(""),
       };
     }
+    if (sleeve) {
+      const { armL, armR } = sunbaraSleeves(k, dir, sleeve);
+      layers = {
+        ...layers,
+        armL: layers.armL + armL,
+        armR: layers.armR + armR,
+      };
+    }
     if (ctx.arms === "raised")
       Object.assign(
         layers,
         raisedArms(k, dir, {
           fur: { lit: t.p.mid, coat: t.p.mid, mid: t.coat, ink: t.p.dark },
           pad: t.snout,
+          sleeve,
           shoulder: { front: [134, 124], side: [109, 127] },
           size: 1.12,
         }),

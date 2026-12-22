@@ -64,6 +64,8 @@ export function cutBox(d: string) {
 }
 
 const isBulky = (id: CharacterId) => ["terradon", "wombolder", "pangrove", "mossloth"].includes(id);
+/** How far inside a wide body's edge its furisode drapes hang from. */
+const DRAPE_IN = 14;
 /** The cloth of a Rare robe and the edge of its sleeves; the field jacket has none. */
 export function rareCloth(collection: RareCollection, id: CharacterId) {
   if (collection === "moonlit-tea") return { cloth: isBulky(id) ? "#5b7d58" : "#45528a", trim: "#f2a6bf" };
@@ -228,7 +230,12 @@ export function rareFashion(
         path(`M${x + s * 3} ${T + 27}q${s * 8} 1 ${s * 13} -1q${s * 1} 6 ${-s * 6} 8l${-s * 6} 0q${-s * 2} 0 ${-s * 1} -7Z`, lining, ink, 0.6) +
         line(`M${x + s * 6} ${T + 12}l${s * 3} 12`, "#33406e", 0.8);
       if (side) put("body", sleeve(C + side * (W - 9), side), true);
-      else put("body", sleeve(L + 1, -1) + sleeve(R - 1, 1), true);
+      else {
+        // A wide body's arms hang further in than its garment's edge.
+        const girth = redesignOf(id)?.girth;
+        const [left, right] = girth ? [C - girth + DRAPE_IN, C + girth - DRAPE_IN] : [L + 1, R - 1];
+        put("body", sleeve(left, -1) + sleeve(right, 1), true);
+      }
       // The butterfly bow: its wings past the waist from the front, the whole
       // bow across the back, beside the back in profile.
       const bow = (x: number, y: number, k: number) =>

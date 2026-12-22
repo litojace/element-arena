@@ -11,6 +11,7 @@ import {
 } from "../kit";
 import { leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { bodyOf, claws, furOf, glossyNose, headOf, napeTicks } from "./base";
 import { moss } from "./garden";
 import { matte, metal, spiral } from "./materials";
@@ -305,10 +306,12 @@ export const wombolderPolished: Redesign = {
     accent: "#939099",
   },
   ...PAWS,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   raisedArms: true,
   armSeat: IN_PAWS,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -318,6 +321,7 @@ export const wombolderPolished: Redesign = {
     return {
       layers: {
         ...bodyOf(k, dir, {
+          sleeve,
           fur: t.fur,
           belly: t.belly,
           onArm: {
@@ -330,6 +334,7 @@ export const wombolderPolished: Redesign = {
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
+            sleeve,
             under: dig(RAISED_CLAWS),
           })),
         wings: boulder(k, t, dir),

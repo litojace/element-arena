@@ -27,6 +27,8 @@ const OWN: Partial<
   // A wrestler's bare arms, a basketball jersey.
   "mex:coilemur": null,
   "campus:terradon": null,
+  // A charcoal suit on a brown dragon: ember seams part its arm from both.
+  "hero:cindrake": { trim: null, piping: "#ff8a3a" },
 };
 
 /** Below this a cloth is dark: lines and folds no longer part its pieces. */

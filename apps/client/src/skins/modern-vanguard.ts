@@ -67,6 +67,12 @@ export function stoneCirclet(k: Kit) {
   const half = k.side ? 28 : k.back ? 36 : 38;
   return tiedRound(k, k.ht + 18, [k.hx - half, k.hx + half]);
 }
+/** Sunbara's sun crown: a band round the brow, its rays standing on it. */
+export function sunCrown(k: Kit) {
+  const x = k.hx + (k.side ? -k.side * 2 : 0),
+    half = k.side ? 42 : 46;
+  return tiedRound(k, k.ht + 22, [x - half, x + half]);
+}
 /** Tidefin's visor band, tied round its head (its pods sit at the ends). */
 export function riptideVisor(k: Kit) {
   const [back, front] = k.side ? [27, 31] : [36, 36];
@@ -1304,17 +1310,18 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       .join("");
     // The sun gem sits on the front of the band.
     const gemDeg = k.side ? (k.side > 0 ? 330 : 210) : 270;
-    const [gx, gy] = at(gemDeg);
+    const [gx, gy] = at(gemDeg),
+      crown = sunCrown(k);
     const gem = k.back
       ? ""
       : k.lume(
           "pulse",
-          k.circle(gx, gy + 2, 4.6, "#ff9a3a", "#b8862a", 1) +
-            k.circle(gx, gy + 2, 2, "#fff3b0", "none", 0),
+          k.circle(crown.at(gx), gy + 2, 4.6, "#ff9a3a", "#b8862a", 1) +
+            k.circle(crown.at(gx), gy + 2, 2, "#fff3b0", "none", 0),
           8,
           L.glow,
         );
-    k.put("flame", rays + band + gem);
+    k.put("flame", crown.fit(rays + band) + gem);
   },
   // Comet Strider: a shield plate with comet streaks lit in a run, a comet
   // clip on its left on the brow band (clear of its star eyes), and jet heels.

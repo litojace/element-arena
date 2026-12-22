@@ -13,6 +13,7 @@ import {
   staffLampSpot,
   stoneCirclet,
   vaneSpot,
+  sunCrown,
   VANGUARD_LOOK,
 } from "./modern-vanguard";
 import { bandFront, skullTop, wrapBandLine } from "./head-fit";
@@ -971,7 +972,9 @@ const DETAILS: Details = {
       })
       .join("");
     const gemDeg = k.side ? (k.side > 0 ? 330 : 210) : 270;
-    const [gx, gy] = at(gemDeg);
+    const [brow, gy] = at(gemDeg),
+      crown = sunCrown(k),
+      gx = crown.at(brow);
     const burst = k.back
       ? ""
       : k.path(
@@ -985,7 +988,7 @@ const DETAILS: Details = {
           "#b8862a",
           0.5,
         );
-    k.put("flame", ridges + engrave + rubies, false);
+    k.put("flame", crown.fit(ridges + engrave + rubies), false);
     if (burst)
       k.put(
         "flame",

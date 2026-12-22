@@ -1,5 +1,6 @@
 import { hatOn, onWrapBand, wrapBandLine, wrapBandPath, type HatOptions } from "./head-fit";
 import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./modern-designs";
+import { tiedRound } from "./head-stretch";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns } from "./antenna-hang";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
@@ -557,8 +558,12 @@ const DETAILS: Details = {
     const ky = k.ht + 8,
       w = k.side ? 42 : 48;
     const us = k.side ? [-0.6, -0.3, 0, 0.3, 0.6] : [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
+    // On the band as wound (modern-designs.ts), which spans a new head.
+    const mid = k.hx + k.side * 2,
+      wound = tiedRound(k, ky + 10, [mid - w, mid + w]);
     k.put("flame", us.map((u) => {
-      const [px, py] = onBand(k, ky - 1, w, 9, u);
+      const [bx, py] = onBand(k, ky - 1, w, 9, u),
+        px = wound.at(bx);
       return k.path(`M${px} ${py - 2}L${px + 1.8} ${py}L${px} ${py + 2}L${px - 1.8} ${py}Z`, GOLD, GOLD_DARK, 0.4);
     }).join(""));
     if (k.back) return;
