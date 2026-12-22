@@ -5,6 +5,13 @@
  */
 import type { ScenerySet } from "./scene-picture";
 import { SHALLOWS_SET } from "./shallows";
+import { SHALLOWS_DOCK_SET } from "./shallows-dock";
+import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { VALE_SET } from "./vale";
 
-export const SCENERY_SETS: readonly ScenerySet[] = [VALE_SET, SHALLOWS_SET];
+export const SCENERY_SETS: readonly ScenerySet[] = [
+  VALE_SET,
+  SHALLOWS_SET,
+  SHALLOWS_DOCK_SET,
+  SHALLOWS_WRECK_SET,
+];

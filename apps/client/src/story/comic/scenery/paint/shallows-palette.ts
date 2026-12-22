@@ -26,6 +26,10 @@ export const SHALLOWS = {
   lagoon: hex("#5ccdbd"),
   shoal: hex("#a9e2cd"),
   foam: hex("#f8fbf1"),
+  // Glacelle's ice: a wave stopped, a pool frozen over.
+  ice: hex("#a5dcee"),
+  iceLit: hex("#e2f6fb"),
+  iceDeep: hex("#5aa9c9"),
   // The reef's rock and its corals.
   reef: hex("#7f7a80"),
   reefDeep: hex("#4d5560"),

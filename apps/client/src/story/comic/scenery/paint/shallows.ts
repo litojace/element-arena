@@ -37,7 +37,7 @@ import {
   stiltHouse,
   type House,
 } from "./shallows-village";
-import { shipAnchor, wreck } from "./shallows-wreck";
+import { shipAnchor, wreck } from "./shallows-hull";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;

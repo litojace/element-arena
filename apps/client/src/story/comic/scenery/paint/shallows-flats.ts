@@ -40,7 +40,7 @@ export const shoreAt = (x: number) =>
 /** How far the eye stands from the picture, px: how fast the ground recedes. */
 const EYE_FAR = 1500;
 /** The ground under (x, y): X across and Z away, in one world unit. */
-const ground = (x: number, y: number): Pt => {
+export const ground = (x: number, y: number): Pt => {
   const depth = 60 / Math.max(6, y - HY);
   return [(x - W / 2) * depth, depth * EYE_FAR];
 };
@@ -56,7 +56,7 @@ const poolAt = (x: number, y: number) => {
 };
 
 /** What the sky shows in still water at y: the horizon's light, then blue. */
-const mirrored = (y: number): RGB => {
+export const mirrored = (y: number): RGB => {
   const up = clamp01((y - HY) / (DECK_TOP - HY));
   return mix(
     mix(SHALLOWS.skyLow, SHALLOWS.skyMid, clamp01(up * 2.2)),
@@ -65,8 +65,18 @@ const mirrored = (y: number): RGB => {
   );
 };
 
+/**
+ * How much wetter (over 0) or drier the sand lies at (x, y) than the tide
+ * alone leaves it: a scene's own ground, on `poolAt`'s scale.
+ */
+export type Lay = (x: number, y: number) => number;
+
 /** Wet rippled sand and its pools, per texel. */
-function flatsAt(x: number, y: number): [number, number, number, number] {
+function flatsAt(
+  x: number,
+  y: number,
+  lay: Lay,
+): [number, number, number, number] {
   const shore = shoreAt(x);
   if (y < shore) return [0, 0, 0, 0];
   const [X, Z] = ground(x, y);
@@ -87,7 +97,7 @@ function flatsAt(x: number, y: number): [number, number, number, number] {
   if (wave < -0.6) col = mix(col, mirrored(y), (-wave - 0.6) * 0.5 * strength);
   col = tone(col, (fbm(X / 9, Z / 9, 80, 2) - 0.5) * 0.16);
   col = tone(col, (valueNoise(x / 1.7, y / 1.7, 86) - 0.5) * 0.12 * near);
-  const pool = poolAt(x, y);
+  const pool = poolAt(x, y) + lay(x, y);
   if (pool > -0.05 && pool <= 0)
     // The damp rim, darkest at the water.
     col = mix(col, SHALLOWS.sandDeep, (1 + pool / 0.05) ** 2 * 0.6);
@@ -105,7 +115,10 @@ function flatsAt(x: number, y: number): [number, number, number, number] {
     );
     // Its edge melts into the damp over a texel or two, never a jag: as
     // wide as the pool's own slope here, steep where the ground recedes.
-    const melt = Math.max(0.006, Math.abs(poolAt(x, y + 1) - pool) * 2);
+    const melt = Math.max(
+      0.006,
+      Math.abs(poolAt(x, y + 1) + lay(x, y + 1) - pool) * 2,
+    );
     col = mix(mix(col, SHALLOWS.sandDeep, 0.6), water, clamp01(pool / melt));
     // Light catching the lip of the water.
     const lip = 1 - Math.abs(pool - 0.012) / 0.007;
@@ -126,8 +139,8 @@ function flatsAt(x: number, y: number): [number, number, number, number] {
 }
 
 /** The whole of the Flats, from the shoreline to the frame's foot. */
-export function flats(c: Ctx) {
-  texture(c, 0, HY + 20, W, H - HY - 20, 1, flatsAt);
+export function flats(c: Ctx, lay: Lay = () => 0) {
+  texture(c, 0, HY + 20, W, H - HY - 20, 1, (x, y) => flatsAt(x, y, lay));
 }
 
 /** Whether (x, y) is dry enough to leave a thing lying on. */
@@ -222,12 +235,15 @@ export function scallop(c: Ctx, x: number, y: number, s: number, seed: number) {
   ink(c, 1.6, 0.65);
 }
 
-/** What the tide left on the Flats: stars, shells, weed, pebbles. */
-export function strandline(c: Ctx, seed: number) {
+/**
+ * What the tide left on the Flats: stars, shells, weed, pebbles, from the
+ * shore down to `foot`.
+ */
+export function strandline(c: Ctx, seed: number, foot = DECK_TOP) {
   const r = rng(seed);
   for (let i = 0; i < 70; i++) {
     const x = r() * W,
-      y = HY + 92 + r() ** 0.8 * (DECK_TOP - HY - 104);
+      y = HY + 92 + r() ** 0.8 * (foot - HY - 104);
     if (!drySand(x, y)) continue;
     const near = (y - HY) / (DECK_TOP - HY);
     const kind = r();
