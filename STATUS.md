@@ -1,4 +1,4 @@
-# Where the entrances and victories stand (22 Dec, 12:40 PT)
+# Where the entrances and victories stand (22 Dec, 11:36 AM PT)
 
 | Group | What | Drawn | Filmed | Checked by the owner |
 | --- | --- | --- | --- | --- |
