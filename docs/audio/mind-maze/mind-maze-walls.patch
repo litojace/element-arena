@@ -1,0 +1,314 @@
+From f2b52e7269a8dc313adc0b3194cafcc24315a8d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:04:36 +0000
+Subject: [PATCH] Mind Maze: its walls slide back into the floor
+
+The sound of the redrawn picture's sinking walls: stone on stone from the
+maze's end, shut flush 0.32 s later. Not under Reduce motion, which has no
+slide to hear.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJp7soHLLACFSsPyYSe
+---
+ apps/client/src/skill-audio/kit.ts          |   2 ++
+ apps/client/src/skill-audio/kits/mystowl.ts |   3 ++-
+ apps/client/src/skill-audio/skill-audio.ts  |   2 ++
+ apps/client/src/sounds/skills/CREDITS.md    |   6 +++---
+ apps/client/src/sounds/skills/mystowl.m4a   | Bin 64845 -> 69515 bytes
+ apps/client/src/sounds/skills/mystowl.ts    |   1 +
+ docs/audio/skill-sounds.md                  |   6 +++++-
+ scripts/sounds/skill_sheets/mystowl.py      |  17 +++++++++++++++--
+ tests/unit/skill-audio.test.ts              |  18 ++++++++++++++++++
+ 9 files changed, 48 insertions(+), 7 deletions(-)
+
+diff --git a/apps/client/src/skill-audio/kit.ts b/apps/client/src/skill-audio/kit.ts
+index 3d6ff4b..d3fbc8b 100644
+--- a/apps/client/src/skill-audio/kit.ts
++++ b/apps/client/src/skill-audio/kit.ts
+@@ -25,6 +25,8 @@ export interface SoundPart {
+   pick?: "any" | "nth";
+   /** Its own player hears it and nobody else: the screen hides it from them. */
+   yoursOnly?: true;
++  /** What it is the sound of isn't shown under Settings → Reduce motion. */
++  fullMotionOnly?: true;
+ }
+ 
+ /** When a skill sounds again after its cast. */
+diff --git a/apps/client/src/skill-audio/kits/mystowl.ts b/apps/client/src/skill-audio/kits/mystowl.ts
+index 4f88a28..1e8de80 100644
+--- a/apps/client/src/skill-audio/kits/mystowl.ts
++++ b/apps/client/src/skill-audio/kits/mystowl.ts
+@@ -36,11 +36,12 @@ export const MYSTOWL_SOUNDS: ChampionSounds = {
+       end: { clips: ["cloak-open"], db: LEVEL.end },
+     },
+     // A breath in; two hoots, two chords swirling apart; they snap together as
+-    // the maze shuts.
++    // the maze shuts. Its walls slide back into the floor.
+     "mind-maze": {
+       windUp: { clips: ["maze-breath"], db: LEVEL.windUp },
+       cast: { clips: ["maze-hoots"], db: LEVEL.ultimate },
+       shots: { tick: { clips: ["maze-snap"], db: LEVEL.ultimate - 1 } },
++      end: { clips: ["maze-walls"], db: LEVEL.end, fullMotionOnly: true },
+     },
+   },
+ };
+diff --git a/apps/client/src/skill-audio/skill-audio.ts b/apps/client/src/skill-audio/skill-audio.ts
+index c13785f..fd29945 100644
+--- a/apps/client/src/skill-audio/skill-audio.ts
++++ b/apps/client/src/skill-audio/skill-audio.ts
+@@ -7,6 +7,7 @@ import {
+ } from "@arena/shared";
+ import type { Lane } from "../game-audio/mix-bus";
+ import { heardAt, OTHERS_VOLUME, type SoundPriority } from "../battle-sounds";
++import { reducedMotion } from "../reduced-motion";
+ import { BedVoices, type BedWanted } from "./bed-voices";
+ import { ClipPicker, gainFor } from "./clip-picker";
+ import { isHidden } from "./held";
+@@ -227,6 +228,7 @@ export class SkillAudio {
+         ? kit[cue.part]
+         : kit.shots?.[cue.part];
+     if (!part || (part.yoursOnly && !mine)) return;
++    if (part.fullMotionOnly && reducedMotion()) return;
+     const { pan, near } = heardAt(cue, ear);
+     const voice = this.play(part, cue.part, cue.ability, cue.owner, {
+       volume: mine ? 1 : OTHERS_VOLUME * near,
+diff --git a/apps/client/src/sounds/skills/CREDITS.md b/apps/client/src/sounds/skills/CREDITS.md
+index eb6a4ce..e22ffad 100644
+--- a/apps/client/src/sounds/skills/CREDITS.md
++++ b/apps/client/src/sounds/skills/CREDITS.md
+@@ -12,7 +12,7 @@ One file per champion holds all its clips. `scripts/sounds/bake-skills.py` makes
+ | `wind woosh loop.ogg`                                                                                                   | SketchMan3                                     | <https://opengameart.org/content/wind-whoosh-loop>                | CC0     | Voltkit, Glacelle, Pangrove                                                                                                                     |
+ | `explosion1_0.ogg`                                                                                                      | EZduzziteh                                     | <https://opengameart.org/content/explosions-4>                    | CC0     | Voltkit                                                                                                                                         |
+ | `bang_*.ogg`, `cannon_02.ogg`, `cannon_03.ogg`, `shot_01.ogg`, `shot_02.ogg`                                            | rubberduck                                     | <https://opengameart.org/content/25-cc0-bang-firework-sfx>        | CC0     | Voltkit, Pyranda, Cindrake, Lumoth, Halcyra                                                                                                     |
+-| `spell_fire_*.ogg`, `stones_*.ogg`, `creature_slime_*.ogg`, `blade_02.ogg`, `chain_02.ogg`                              | rubberduck                                     | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | CC0     | Pyranda, Cindrake, Astrabun, Wombolder, Shadopus, Auralynx, Terradon, Duskveil, Pangrove                                                        |
++| `spell_fire_*.ogg`, `stones_*.ogg`, `creature_slime_*.ogg`, `blade_02.ogg`, `chain_02.ogg`                              | rubberduck                                     | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | CC0     | Pyranda, Cindrake, Astrabun, Wombolder, Shadopus, Auralynx, Mystowl, Terradon, Duskveil, Pangrove                                               |
+ | `fire-1_0.ogg`                                                                                                          | AntumDeluge                                    | <https://opengameart.org/content/fire-crackling>                  | CC0     | Pyranda, Cindrake, Duskveil                                                                                                                     |
+ | `ignition.flac`                                                                                                         | qubodup                                        | <https://opengameart.org/content/flare-ignition>                  | CC0     | Pyranda                                                                                                                                         |
+ | `bfh1_*.ogg` (hits, metal, glass, falling and breaking rock)                                                            | rubberduck                                     | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx> | CC0     | Voltkit, Pyranda, Mossloth, Cindrake, Coilemur, Astrabun, Wombolder, Shadopus, Auralynx, Terradon, Halcyra, Pangrove                            |
+@@ -24,11 +24,11 @@ One file per champion holds all its clips. `scripts/sounds/bake-skills.py` makes
+ | `Timetick.ogg`                                                                                                          | IgnasD                                         | <https://opengameart.org/content/clock-tick-0>                    | CC0     | Mossloth                                                                                                                                        |
+ | `spit_03.ogg`, `nose.ogg`, `troll_*.ogg`, `breath.ogg`, `snore.ogg`                                                     | rubberduck                                     | <https://opengameart.org/content/80-cc0-creature-sfx>             | CC0     | Mossloth, Wombolder, Mystowl, Terradon, Duskveil                                                                                                |
+ | `bubble_02.ogg`, `loop_bubbles_*.ogg`, `loop_water_*.ogg`, `splash_*.ogg`, `slime_*.ogg`                                | rubberduck                                     | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>   | CC0     | Mossloth, Cindrake, Tidefin, Sunbara, Astrabun, Shadopus, Pangrove                                                                              |
+-| `plop_01.ogg`, `spring_01.ogg`, `glass_0*.ogg`, `gong_0*.ogg`, `switch_01.ogg`                                          | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx>                     | CC0     | Mossloth, Sunbara, Astrabun, Shadopus, Auralynx, Mystowl, Duskveil                                                                              |
++| `plop_01.ogg`, `spring_01.ogg`, `glass_0*.ogg`, `gong_0*.ogg`, `switch_01.ogg`, `door_01.ogg`                           | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx>                     | CC0     | Mossloth, Sunbara, Astrabun, Shadopus, Auralynx, Mystowl, Duskveil                                                                              |
+ | `LedasLuzta*.ogg`                                                                                                       | IgnasD                                         | <https://opengameart.org/content/ice-breakingshattering>          | CC0     | Glacelle, Auralynx                                                                                                                              |
+ | `freeze.wav`                                                                                                            | artisticdude                                   | <https://opengameart.org/content/freeze-spell-0>                  | CC0     | Glacelle                                                                                                                                        |
+ | `sfx100v2_glass_06.ogg`, `sfx100v2_stones_03.ogg`                                                                       | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx-2>                   | CC0     | Glacelle, Wombolder, Terradon                                                                                                                   |
+ | `buzz_0.ogg`                                                                                                            | themightyglider                                | <https://opengameart.org/content/electric-buzz>                   | CC0     | Coilemur                                                                                                                                        |
+-| `Earth Element Magic Spell_0.flac`                                                                                      | qubodup                                        | <https://opengameart.org/content/earth-element-magic-spell>       | CC0     | Wombolder, Terradon                                                                                                                             |
++| `Earth Element Magic Spell_0.flac`                                                                                      | qubodup                                        | <https://opengameart.org/content/earth-element-magic-spell>       | CC0     | Wombolder, Mystowl, Terradon                                                                                                                    |
+ | `ghostbreath.flac`                                                                                                      | qubodup                                        | <https://opengameart.org/content/ghost-breath>                    | CC0     | Mystowl, Duskveil                                                                                                                               |
+ | `flame_0.ogg`                                                                                                           | themightyglider                                | <https://opengameart.org/content/catching-fire>                   | CC0     | Duskveil                                                                                                                                        |
+diff --git a/apps/client/src/sounds/skills/mystowl.m4a b/apps/client/src/sounds/skills/mystowl.m4a
+index e24f162719937ff86a251e744e943d56067cb1dd..12cdf7e88765278440ab2b304b9ed72c1f42d6f6 100644
+GIT binary patch
+delta 4879
+zcmXw(1ymGFw8wX;Woe{gL3Uy3kXpJ!x*Jv+5s;Kdmz0!RmhMgoNl_Z47U@QiQYi&R
+z5m4UxzW44qzqvDW@11l1bIuI*3O}isAdL-=*e;!&4eu^AUC9KPke&(qH|;W~xXTUz
+z5C8x`0M0-_Gz7?oXWxvL1BwG1(7r%fpbxqcXho<20D?5oq<9?imj9dnUqLgj2IBw3
+z-|1g5&i);O18DW1Ck)2LLjMK+GoaNg54^tw=D=WF4h*-qj^iDUaU8=q261%b=*RJI
+zJ%Qs5j=uj}kKp`1j!_(wIR53g;^@JVkG2DG0F%(sAQ7Myx*g<=4+Igv;wFY%pp-y>
+z?c8Mf`<|LMKmS<d-xi^k|89A|z1{lp=h>F;?Jvsi?5pA$N#U_MZgwtbiK}YZx09h}
+zeJf37p&I`2@nkb85kGTARiJ;X!bfa^^Nv*#*M##I(rJN|v{jm?Gb%)clNLsOsOq|P
+z;s}r>UICWjuE$YGuVg+<y78@eK5EOET=vF~Hj#N;dPZwV-cjSE;_z5M!&q?BK8}W$
+z{RcMQ&xfX_USpyP$}Ek?H3J!g5eqqFIRx5977JNUo3m0yk%0aNxz!tP+xG)g&X+vj
+zqETN9z51`=_N<GKQpHJGos#B@|IEovM`FMcpwuxbLtxjeqE>pTEVt4CipH2^LkP`o
+zkq*>~blxPD9q4g778u<OI{(Wt{@{HCAb~Oj#der<eXYsZBE}wLzj2mNzI{~<jwx18
+z!y6c75Qa?-o>`MYl0?NLwb0D!_j?k~AfHsya`D^8qgq7u+6(J$NMi_2jTtQonvKOO
+z9O>fKBGE4PPYx|1K*OIXL2Lzw%=Km1a_jZg*Ec<lrV9;|y+S9F@~y~i#ur9Tli{A2
+z=hSiL{5IM6gk2UpgjMnuv_sta-kZ+PR2k_Tc3gPyj^JdZ`2mC8e=JznPYQZYDm@F@
+z>Q?xjVwa%3Z9cLOr3^EcEbFe>Mq6REJMdbnA?M|Uhai0V$|h-4MJy2psWJcnzZlmn
+zP_s~qJ>6TaiC+!Qw;<HcG04#$AQ`NafC`XpFYDs1JKJnTsIt@XHnh#w+dJ7?1Te5r
+zyyn8MV@-WcD3hk`uH!TaXw)PPUJ({r_o^zhkB*9opl1q7K0Tn8lCSEv^h+ky@rXTb
+zQC~JU5pw1P6RMy-Q;HCs()WcB-~pA|6t_~sjuRJu8f{|+oo$U8S<=R&fQ|@(h0Iy<
+zcS{F-k|*C6HW!_y*D8071B6!n+)V)@FoHb|>wX0W$Qk%CGke9rz25@9nH~8rWc1AE
+zT^H90IWG^(a^^GC9!{-G-UnE9ud3~CBuY5c++Q?$63>E~&2@c74BX;1Xb|~c!bC3d
+z!D!)vL;o)a^kaP7S_Oa0Tw^zni=Kry(m*rNFC7(F%xVw>GMSl}+k+-n#y&mvEwKwZ
+z6wGFXLtyqzSQ16jRX=A>;YHcqWVh_ida}^4Z*-&Grj!;WXR<77vsy%}c_v$-AqIvr
+z#$<L1Kt~jU)^u1IPM~Anx!fr?uZ78m)?=N_Mh<s_>I#sCCN)pQKZagqe^PX&0BCp<
+z(?+wvT6Oj97!(cfea;-C{?@HoPn$XZKsqa^IgZf$M@h&=`u9q+4h1<MWQlvg+o1c=
+zlphX#<#o5|T;t-h1B!z>So=C;*8{G_I8+}@pnFk)E5O&eMM=5I4!xUXrmVu=c*tdq
+zL@!kVMFl1A!q8U`IAHqRqMz(LNfCi=DPE4h=A)dKF<(S!D_4#mycR)_iIN?L1q0m>
+zytR1JF)26xd6TR4FI{hzY+`5YdbuzbLMK@;B^17>(ocLVYiR$94sr8FI$$n?o@sJP
+zng?~jwD@@dGMZm3+Z6~2=rF@%p1fn*n$*41PEzKo`*Id<^m1Y>@gX&-hhayfM6VwG
+zI`4sGa~DJWk-I9A%kAL6d0DWgp}T%|o8mO#DM6#ghtUzz`wGNg|F)d`ibyF6GS->#
+zxwsqET`-xYbk4E7w%Q%o_?P(jNgiqb6bOy_-1$L?s*jNrY(s;k0c&_i0L>9F;wTy7
+ztjByv<Ef=n-|^5*eW3?63mMyx$VV>AC&!ZVOMM=^k=?bk`EL~}X~XMORt;V-V|O1=
+zZL#-CXpn#Jrah5R9`eo$<?!t4fO(M0sgD~72khIqL=IT}ykeV)_->0$j+`(Tn36(;
+zd9=-NHx=dzV1!SNkgmCsp@0j;SJsTxwu3{@$98Jx{#NmKwEz9a;Il&lyM-%1Ee0%$
+zW+R%`nNPZ%)N@2~^OR$MbYd^VV4Rl5s_a$T1Qi+mK0s3hbZj0>t)de){HUX|TFfe-
+z{-F(~@+elycF9ue6DxuzW0I;8-Gyo`NPIpQ*iu>zRoyL`HEsq&xU;(EeReI)0^!!N
+z3r?lR&84BPF6u7F^cXz8iz=b4{X@E;?*eb&2KoXz8|ZSICXS!cf}f(Vxd$ck+^P$;
+z9nM5HuvBjoE%UK1PBq;(?~h9zujT8T$Dgr*OOss|r|a*O^dX2H-u*TRL!!EUwXf=L
+zTCz2V7nx06wkPX7sjq+(?JY^$xQEY~)_NqhblS<yfR@ho6_&wHL)^54&By3OLbq-U
+z=4$H;im14%<0zBTJ5gB;EFx~4S!&5DHoQxMeEN!=MQ4%d*u9f$u(<&re_A*rbZDtL
+zIt)2u&?*Moczi@+8735oQhE3p!R)2v2uQc8HIwhcc$8qIt0?@9B*v!21#diwM0<$H
+z@ZSAc@UGm5C+x$2_F+Ploy|HjTDq~H|D|fqvJd}E>7~|U?#}`(Kq}nJ1iX^$1++!*
+zj<x2wcleKnNsAsL7p7YePkkk<#C!P&l%Kzc*YCH{S=a6R)=>$e4Aa5VKhydQHUl7h
+zTrY>Mr)VIyk4u}sd*<8!$N@I;SVes1=+5=<4BY|sD&K5B<p7ct-AY?F8L(%YxEu)=
+zzOXoTvq<nCb&^AV70|eBRO;>xe;#CGL#tu=;u^?1_$cmWq%lbL5chRr>W)Pf+}t?B
+zN7|~g87tzzMGjEZo!CD#8x-0^IWzMe5Dcf<57ue~v;b(05Xh_$QKxuA*Tm*~am3ru
+zgEd>s+j&ij)@>%r+f3YhW)dK4SaN<RRx?C6qMY-*gCvjW)$iEAl$8M*uQMv4AImad
+zqF&LYq_nT4l&$wXCbbB6oaMUXk=OyrToc<b7t;r4KF^Rv-OGvkax?F6rR}QL6=`yi
+zNHMO^3G{?ua|jA6SUC|<qSSXc6LNlT`Rr8ubj|=IR7`%z&}Bv590sYo@QBEK#hjz#
+zB}F!tE%Ut{K5<<j_gaY>$VX3YH_x~KiAbw}3bMU#_yI>EwYRK-@;qG5hVwS<SeB9i
+zkKFBS<5BiJiJW|hfaURs*O@dFgo^i-Sv!p0=>wXxQPZnqOE!P)H;%M-JsS7Jo+a0R
+z*OOZ+p~Mg;3yWZ_3w}Zc9`(4{_&i%-94@Pd<nv`Kdun|V49@#?R7TWtUZ1?m=K3yx
+zCHzZZYwAR0+l1qOx=f?1$!^j<B6vcT<u1Pi@(@L`x;?>SBM|b~!7~UR&PpL1pV0XE
+zW9_C7-y-&L&O<F|=*wM(ye^y;_J%n>f~>W6vjS6o?N$j__x7P!^Y*;@OjeR+E6vNx
+zc3ThV0waNyT;6_lpX<|(rcEpjK_D49YdYZyC*2$LY1I7s@tZ{JXJ!f<p2k!a14apK
+z<fy~|kk5GPr_~V=F4Z)>l|SI1!=3z<;u!Li5b=!~xS)J~xpQLCapZ$=nF$d+hMF-O
+zfN)`k&XaY_-kU{>k3nSp#vf~Q6|@9<RY%F{#eu0jhr*75X7(#9k*GFoYd`@3#RpvT
+zyftNf1Vs%o=%BE6i#xBZ8(ls0r0O#EQSmT!VC8!`Um>$@oqH|D5b7_BH9jn4ju|Ow
+znVojQ8{P+R@96N|fbLU!{W%6%n{SwQ_Ouu}i7_-c*D8PPc0jM?Rt=|g`gqgZ%sCl4
+zY&bpIGTK)ziAmS~!S9@63p}#(tUe{>Q3~#h(k-913-*x#M`bbheH{PV_;^^e2sJ$#
+zt<(QQzf8sfL$fMl>X6!!9CG;vm^{V^&6HgtrWrZ6yN&=FBLu$1FsY5j@^v=7TRY@0
+zqFY-3-hd%@w-vH5;=x~C%qUDc{8a6q&?gjaR*6CS?UlQGJc7=H>pqVZaD%5)B2vp;
+z%b(g2xUa7H6UE7vOdw6kW(X@3P=TEw=J-@6F@JL3?dm}o<@W}e*H>;TO1~0hfD7Rj
+zm9+1~?7nvC_J3$#75CR>jGQ^V5;oB2MGw@@cQ<1Sh4Ej~@2-wyiOPsnWFzm`YD~H}
+zhPHbss3a7IDjTE{_qg{M#JuxbH+vKe)WwO&h)PTI-rfB5JAonNA#>d>Dk#j3CU$=*
+zyRJm7EQ*2MU<8__-lPcWPKA%BjWy7=BeG9_GFxTOJ6eIvC)S9^CU`g-z$z|7<E7u2
+zu}$-g1y8aH@)Mc?zqsOtzR_~zOR;1`-;jNa(-iDWo{*CL_%1ySaq9b(c=j|<y0npe
+zm$8POjBlx8Z#s;w;9%7m#lSa_ON5-k5`%?(d-w(mXHNA|e(VI$x!)iajTC#DuNY5)
+zPV6+r?>8a8^QQ>dDS!e9!3LGcn8Zk!!mW4D$uImRyUxBsuggi!Cb5^n2Ny^$UA%n1
+zy#Z}?c;2@&Hm2fnOl6n!#_;r9aA*2AZc&bsgbL2_J*G5n)RX%t7Ys*4ZbXJL<we^P
+zOC`epK}em0NnSL>D1s@kIFbV3{8-=f@Q<vRPh>v3-<XmvJ0`b3N9kZ{cK%C=EMi+!
+zT)yA8MD*c=y*Tu5h@HRc3(A;5{0Op@VsYUwZ%x$z*KY?E$izydj($t}GvX5!?o|xl
+zN-OTjsYIA_=r4XiJq&+35swxpOF6Pd6$DJkE<GdG=b?N~0c1o7x|{*-XotJD%kEsj
+z1>TsNPF9ek!=VHg(5my6yJ}ZHsoGPkQHwFebMo|03$|{9hja9mtYDT*F$MDCB9$<`
+zv$G<GDN$F0o{tK*0yBG;sBOh>ABTnaATdo<^d>~qB48-WBx@6v7D+=!ua5m=N!z%*
+zrS&KMGX)C;@l(Z+K5f&!eaHNsFEj1BR4w;%_q9@l)x|);y?lP97mz*p{D4ZSF^kIE
+z{ypet&CQYPcmi8mF#cLxEis<{t;E@o*Ran&8JxpfQj~q`Ur+ow;HyE{uextbEzm+G
+z2(@MB15`hJTOm8bUJG|e#EPUmyYaJnFnxGN$gveun!wydmG$%3S>-H=oc>9Py>i(H
+z&d12&N|9Bp`wQtu^d8)=RcO%<bFLo?j11~2MX4pZnXc^fmzGHl{kCLNW+D-M;R)<0
+zl6^<pqm}b8YyhR<o)I+kyd9Zg<;)so3S6IsqSEQ4GYlx%jW5)Ya+klz(gnjJ5?M#7
+z`jRL@)RoCjkcF!f{GDY^kuGm{BmRjYYy-1vD>8kWaQPtePR7_}skL>d>cpG{Zoyf6
+zK@c+HD4J9w!;=Nhy2m9T##ZIfqWnyP*0AFjbF`SZI!de1AeK5dl}T!*(Y5foue$~6
+z(>T)t>`0MA`1Ri=0sAO5)~c0&$3d0x+{5)#b3sB-@5jeeE3N8;KirIRZvDf;!XsD-
+z`36OJ3w+IZ$PLEqBoAfErOv2c6-Hh-X5KaRKx;^;s<FpS*e(=`y_YSLrV#`#^vQA0
+z(SlOtGP(ar5ZM0?+CWKXnKp`r)}x&3%PQ|wDj^>HJ~*0BZ#eC497xO2o+6Jm)POxV
+zgeiF<wQgO87u2TR=j~n0kumG!&=mUP&yC8FB09^PLbP!XGPPVG6hrf{pFk?ek$idX
+z;LEFuw$C}IT8}<t;9J<TQ+3#{(Z@RGQo+-@1rD8Js?EX4ly#S}%H&4yE7To~C58j~
+zMRL$IcB~n1c4yPY-LgQ{8*^QGzLpzUeksHz2PDSzEKbdYrxo@`=e@U{uVj5%EuU**
+z{YXwGP)~<F#aNlY>_SwmZnL=^gxsBZ(4fm>Q`F?|q13HwIC=k2{rZpLImxRk69w62
+zRRa+1xpp)3SHhE!XrW&+s4_9Ak5LvT{!Hrq%yS`oBEKJ9;}oxAI5d5|@XINt7iQuZ
+z%MK4%gg#8ln>>iEju9?^ms)QgxF>Q?X#*l?8RJAvBq{hCNwwe|u|x^pHN?gvLETu@
+z+XB0Td+_22z-N(0H$zg2(LrFEQU%>J@X3{LUBj+d_T{bY?SmUU)O#kEUS2qn^gSZ1
+zfMj3aU9jH;<y9*5NozDB&)iDTZ<Fi^!+~u(wYmE)Be}S_Kvc|8f&;;n!4Xkyax;&e
+zY$qQBb&8*Iigu;3bDc(8-61tEHJ5+7v#|&UQ+cQ4>L&Mg^(HIWf&=c6Y~MEY0{0P(
+U>i%Y(1R=bDjO-w?f5ZRtKPgAe0{{R3
+
+delta 182
+zcmeC4&vNz`^8`62_Wu(V<d|eWPIL%n)SNg)3B=qH#wYWEfq{jAfsp|S*cMKfVU%NH
+zFq>?{Xu{|-xscJCQDE{~#z@wO42<j#Cv!6?+d6=iLo}EH^~e;L6eoi;0|CeoAZB!g
+z(5w<bxhjwZ1TZ>o&Sv_@GWjICB%}7^$LxlTj*~?>@|hXFYHe=kkon4`z|JTE!2sMn
+BC2{}&
+
+diff --git a/apps/client/src/sounds/skills/mystowl.ts b/apps/client/src/sounds/skills/mystowl.ts
+index 5a17d68..a01b122 100644
+--- a/apps/client/src/sounds/skills/mystowl.ts
++++ b/apps/client/src/sounds/skills/mystowl.ts
+@@ -18,5 +18,6 @@ export const MYSTOWL_SHEET = {
+     "maze-breath": { at: 6.0596, length: 0.1994, db: -1.2 },
+     "maze-hoots": { at: 6.3490, length: 0.3662, db: -5.7 },
+     "maze-snap": { at: 6.8051, length: 0.5132, db: -6.9 },
++    "maze-walls": { at: 7.4084, length: 0.4700, db: -9.0 },
+   },
+ } satisfies SoundSheet;
+diff --git a/docs/audio/skill-sounds.md b/docs/audio/skill-sounds.md
+index 32aab61..0b70381 100644
+--- a/docs/audio/skill-sounds.md
++++ b/docs/audio/skill-sounds.md
+@@ -97,6 +97,10 @@ How it plays:
+ player only (`yoursOnly`): the water of Ink Cloud, its end, a wind-up begun
+ inside it. A clamp on somebody hidden is heard at its caster.
+ 
++**Not shown, not heard.** A sound of something Settings → Reduce motion
++leaves out isn't played there (`fullMotionOnly`): Mind Maze's walls sliding
++back into the floor.
++
+ **Room in a crowded fight** (`skill-audio/make-room.ts`). Every skill having
+ its real sounds filled the gaps that make a hit stand out. So:
+ 
+@@ -381,7 +385,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
+ | Third-Eye Ray | ray-stare 0.00                                                                     | –                                   |
+ | Hush          | hush-shh 0.00                                                                      | –                                   |
+ | Wing Cloak    | cloak-fold 0.00; cloak-hum (bed) 0.00; cloak-tap 0.73, 1.40, 1.97; cloak-open 3.03 | +13 ms, -25 ms                      |
+-| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57                                  | –                                   |
++| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57; maze-walls 0.90                 | –                                   |
+ 
+ #### Terradon
+ 
+diff --git a/scripts/sounds/skill_sheets/mystowl.py b/scripts/sounds/skill_sheets/mystowl.py
+index fe6ae27..bcceb63 100644
+--- a/scripts/sounds/skill_sheets/mystowl.py
++++ b/scripts/sounds/skill_sheets/mystowl.py
+@@ -3,9 +3,9 @@
+ import numpy as np
+ 
+ from skill_sheet import Sheet, loop, noise, tone
+-from sound_cut import SR, fade, lowpass, mix, speed
++from sound_cut import SR, fade, highpass, lowpass, mix, speed
+ 
+-from .recordings import CREATURES, GHOST, SFX, SWISHES, WOOD_METAL
++from .recordings import CREATURES, EARTH, GHOST, SFX, SPELLS, SWISHES, WOOD_METAL
+ 
+ LOW, HIGH = 466.2, 523.3
+ 
+@@ -110,4 +110,17 @@ def make(cut):
+         (tone(988, 622, 0.55, 0.004, 0.48, "soft", (7, 0.09)), 0.02, 0.5),
+         (tone(622, 740, 0.5, 0.004, 0.42, "soft", (6, 0.08)), 0.02, 0.4),
+     ))
++    # The walls slide back into the floor, stone on stone, and shut flush with
++    # it 0.32 s after the maze ends.
++    slide = 0.32
++    n = slide + 0.02
++    rub = speed(cut.load(SFX + "door_01.ogg", 1.08, 1.4), 0.8)
++    earth = speed(cut.load(EARTH, 0.57, 1.0), 0.9)
++    sheet.once("maze-walls", mix(
++        (fade(lowpass(rub, 2600)[: int(n * SR)], 0.025, 0.06), 0, 1),
++        (fade(highpass(earth, 200)[: int(n * SR)], 0.025, 0.06), 0, 0.6),
++        (fade(cut.load(SPELLS + "stones_03.ogg", 0.09, 0.4), 0.06, 0.12), 0.02, 0.16),
++        (tone(290, 130, 0.16, 0.004, 0.13, "soft"), slide, 0.5),
++        (noise(250, 800, 0.05, 0.003, 0.04), slide, 0.12),
++    ))
+     return sheet
+diff --git a/tests/unit/skill-audio.test.ts b/tests/unit/skill-audio.test.ts
+index 77302fa..3f8cfcb 100644
+--- a/tests/unit/skill-audio.test.ts
++++ b/tests/unit/skill-audio.test.ts
+@@ -5,6 +5,7 @@ import { BedVoices } from "../../apps/client/src/skill-audio/bed-voices";
+ import { CROWD, OWN_RING } from "../../apps/client/src/skill-audio/make-room";
+ import { SheetLibrary } from "../../apps/client/src/skill-audio/sheet-library";
+ import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
++import { setReducedMotion } from "../../apps/client/src/reduced-motion";
+ import {
+   MAX_BEDS,
+   SkillAudio,
+@@ -195,6 +196,23 @@ function snapshots(champion: CharacterId, press: Press) {
+   return all;
+ }
+ 
++describe("what Reduce motion doesn't show", () => {
++  afterEach(() => setReducedMotion(false, false));
++  // The maze's walls stand still there, then are gone: nothing slides.
++  it.each([
++    [false, ["windUp", "cast", "tick", "end"]],
++    [true, ["windUp", "cast", "tick"]],
++  ])("reduced %s: Mind Maze sounds %j", async (reduced, heard) => {
++    setReducedMotion(reduced, false);
++    const { audio, played } = await skillAudio(["mystowl"]);
++    for (const { s, at } of snapshots("mystowl", 3)) {
++      ctx.currentTime = at;
++      audio.observe(s, "me");
++    }
++    expect(parts(played, "mind-maze")).toEqual(heard);
++  });
++});
++
+ describe("your own cast", () => {
+   it("sounds once: on the press, not again when the server confirms", async () => {
+     const { audio, played } = await skillAudio(["pyranda"]);
+-- 
+2.43.0
+
