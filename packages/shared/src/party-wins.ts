@@ -6,6 +6,8 @@
 import type { RaidBossId } from "./raid.js";
 
 export const PARTY_WIN = {
+  /** Coins for the first win each Pacific day with a friend. */
+  coins: 60,
   /**
    * The part of a fair share of the party's damage a raider deals by their
    * own hand: a fifth, so 10% of it in a pair and 5% in a party of four.
@@ -55,3 +57,82 @@ export const tookPart = (
   (own.damage > 0 &&
     own.damage * party.size >= party.damage * PARTY_WIN.fairShare) ||
   helpsOf(own, party.boss) >= PARTY_WIN.helps;
+
+/**
+ * What happened to one player's win with their party, so the results can say
+ * it plainly (arena_record_party_win decides it):
+ *   paid            their first win with a friend today
+ *   already         a win with a friend; today's coins are already theirs
+ *   guest           they play as a guest
+ *   no-friend       nobody in the party is on their friends list
+ *   sat-out         they didn't take part themselves (tookPart)
+ *   friend-guest    their friend plays as a guest
+ *   friend-sat-out  their friend didn't take part
+ */
+export const PARTY_WIN_OUTCOMES = [
+  "paid",
+  "already",
+  "guest",
+  "no-friend",
+  "sat-out",
+  "friend-guest",
+  "friend-sat-out",
+] as const;
+export type PartyWinOutcome = (typeof PARTY_WIN_OUTCOMES)[number];
+
+/** The game server's receipt for one win of a party of two or more. */
+export type PartyWinReceipt = {
+  runId: string;
+  /** Everyone in the party with an account. */
+  players: { accountId: string; tookPart: boolean }[];
+} & ({ kind: "raid"; boss: RaidBossId } | { kind: "spire"; floor: number });
+
+/** One player's part of the answer: what they got and why. */
+export interface PartyWinAward {
+  outcome: PartyWinOutcome;
+  coins: number;
+  /** Titles and Looks new with this win. */
+  titles: string[];
+  items: string[];
+}
+
+/** A player's progress towards the party rewards (arena_party_progress_of). */
+export interface PartyProgress {
+  wonToday: boolean;
+  /** Different Pacific days with a win beside a friend. */
+  days: number;
+  /** Raid bosses beaten with a friend. */
+  bosses: string[];
+  /** The highest Spire floor cleared with a friend. */
+  floor: number;
+  /** The most friends in one win. */
+  friends: number;
+}
+
+/** What only winning with friends gives. No power, and never sold. */
+export type PartyReward = (
+  { kind: "title"; name: string } | { kind: "item"; id: string }
+) & {
+  /** The number of PartyProgress it needs. */
+  need: { of: "days" | "bosses" | "floor" | "friends"; count: number };
+};
+export const PARTY_WIN_REWARDS: readonly PartyReward[] = [
+  { kind: "title", name: "Better Together", need: { of: "days", count: 1 } },
+  { kind: "title", name: "Squad Goals", need: { of: "friends", count: 2 } },
+  {
+    kind: "title",
+    name: "Partners in Climb",
+    need: { of: "floor", count: 10 },
+  },
+  { kind: "title", name: "Dream Team", need: { of: "bosses", count: 7 } },
+  { kind: "item", id: "besties-frame", need: { of: "days", count: 7 } },
+  { kind: "item", id: "high-five-finale", need: { of: "days", count: 15 } },
+  { kind: "title", name: "Inseparable", need: { of: "days", count: 30 } },
+];
+
+/** How far a player is towards one of them, never past what it needs. */
+export const partyRewardDone = (r: PartyReward, p: PartyProgress) =>
+  Math.min(
+    r.need.count,
+    r.need.of === "bosses" ? p.bosses.length : p[r.need.of],
+  );
