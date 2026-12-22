@@ -267,5 +267,24 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6IntoTheWind": "Cindrake: 바람 쪽으로 걸어요! 저만 믿어요.",
   "story.line.c6Again": "Cindrake: 다시요. 아직 몸도 안 풀렸어요.",
   "story.line.c6Lands": "Lumiwick이 내려앉았어요.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1": "Pyranda와 대련으로 인사해요. 벌써 미안하대요.",
+  "story.why.c6-t2": "에코 둘이 불씨 비 속에서 놀고 있어요. 비켜 달라고 해요.",
+  "story.why.c6-t4": "식은 화덕에 불씨 다섯 개를 날라요. 에코도 탐내고 있어요.",
+  "story.why.c6-t5": "촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요.",
+  "story.why.c6-t7":
+    "Cindrake의 에코가 계단을 막고 있어요. 급강하까지 배웠어요.",
+  "story.why.c6-t8":
+    "화로에 불을 붙여 Lumiwick이 내려앉을 따뜻한 자리를 만들어요.",
+  "story.why.c6-s1": "Maple 할머니를 도와 소원을 내려요. 에코는 빛을 좋아해요.",
+  "story.why.c6-s2": "Pyranda의 에코 셋에게서 마흔일곱 번째 알밤을 되찾아요.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Lumiwick을 지치게 해요. 높이 날아오르면, 내려앉을 때까지 화로의 원 하나를 지켜요.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick은 불이 꺼질까 봐 하늘에 숨었어요. 이젠 내려앉을 곳이 있어요.",
+  "story.sofar.c6.two":
+    "틀린 음은 내가 출발한 곳 바로 아래에 숨어 있어요. Lumiwick은 나에게만 말했어요.",
 };
 export default lines;

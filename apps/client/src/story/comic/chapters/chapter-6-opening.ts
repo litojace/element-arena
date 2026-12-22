@@ -136,7 +136,7 @@ export const CHAPTER_6_OPENING: Comic = {
           ms: 4200,
           // Along the cold teapots, to you at the door.
           camera: {
-            from: { x: 6, y: 0, zoom: 1.14 },
+            from: { x: 6, y: -3.5, zoom: 1.14 },
             to: { x: -2, y: 0, zoom: 1.05 },
             ms: 4000,
           },
@@ -310,7 +310,7 @@ export const CHAPTER_6_OPENING: Comic = {
           width: 1,
           ms: 5000,
           camera: {
-            from: { x: 0, y: 12, zoom: 1.3 },
+            from: { x: 0, y: -11, zoom: 1.3 },
             to: { x: 0, y: 0, zoom: 1.04 },
             ms: 1600,
           },
@@ -427,7 +427,7 @@ export const CHAPTER_6_OPENING: Comic = {
           width: 1,
           ms: 6400,
           camera: {
-            from: { x: -7, y: 1, zoom: 1.18 },
+            from: { x: -7, y: -5.5, zoom: 1.18 },
             to: { x: 0, y: 0, zoom: 1.05 },
             ms: 2600,
           },
@@ -495,7 +495,7 @@ export const CHAPTER_6_OPENING: Comic = {
           width: 1,
           ms: 5000,
           camera: {
-            from: { x: -3, y: 0, zoom: 1.12 },
+            from: { x: -3, y: -3, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.04 },
             ms: 3000,
           },

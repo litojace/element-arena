@@ -34,6 +34,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。",
   "story.ch1.planA.ourNote": "七片土地，七个音。我们这儿守的是第一个：“哆”。",
+  "story.ch1.planA.itNaps":
+    "The rock from before? That's Terradon. It naps a lot.",
   "story.ch1.planA.theKeeper":
     "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。",
   "story.ch1.planA.thisWeek":
@@ -41,6 +43,10 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.wonky": "共鸣跑调了，Cragmuff还把自己关在斗技场里。",
   "story.ch1.planA.bulldoze": "谁靠近，它就撞谁。所以A计划是：我直接撞进去。",
   "story.ch1.planA.everyPlan": "……你的计划，哪一次不是这样……",
+  "story.ch1.planA.goal":
+    "We need Cragmuff to bonk that pillar again. You coming with me?",
+  "story.ch1.planA.imIn": "I'm in. Let's go!",
+  "story.ch1.planA.isThereB": "Sure. …Is there a Plan B?",
   "story.ch1.shh.softly": "嘘，小声点！我是村长。这阵子一吵就掉石头。",
   "story.ch1.shh.underground":
     "那A计划改走地下。我来挖，你跟上，谁都别放大招。",
@@ -53,7 +59,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planB.title": "B计划",
   "story.ch1.planB.fell": "A计划本来挺顺利的。就是最后地道塌了，砸我头上了。",
   "story.ch1.planB.quietWay": "……这就是你们说的小声？",
-  "story.ch1.planB.over": "B计划：从上面翻过去。",
+  "story.ch1.planB.over": "B计划：爬上石柱，从上面翻过去。",
 
   // Before stage 3.
   "story.ch1.sprout.title": "小芽",
@@ -64,10 +70,11 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.sprout.probably": "应该没什么事。",
 
   // After stage 3.
-  "story.ch1.planC.title": "Four Seconds",
+  "story.ch1.planC.title": "四秒",
   "story.ch1.planC.see": "看到没？斗技场就在那儿！B计划成功！",
   "story.ch1.planC.fourSeconds": "爬上去花了一上午。下来花了四秒。",
   "story.ch1.planC.planC": "……好吧，C计划。",
+  "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "一个音",
@@ -80,6 +87,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.takeIt": "我去送。",
   "story.ch1.acorn.bite": "……它咬人吗？",
   "story.ch1.acorn.headbutts": "不咬，不咬。它只撞人。",
+  "story.ch1.acorn.forThem":
+    "Take it for them, please. Right into Cragmuff's hooves.",
   "story.ch1.rule.stop": "慢着！这峡谷专吃爱逞能的。谁都不许单独进去。",
   "story.ch1.rule.show": "让我瞧瞧你们俩会不会打配合。会，就放你们过去。",
   "story.ch1.rule.imHere": "我到了。昨天就出发了。……没错过什么吧？",
@@ -92,11 +101,11 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.coach.stillGoing": "那就是回响：有的切磋太精彩，到今天还在响。",
 
   // The side stage's page before, and after.
-  "story.ch1.rump.title": "The Other Me",
+  "story.ch1.rump.title": "另一个我",
   "story.ch1.rump.champion": "瞧，营地冠军，从没输过。它就是你这位朋友的回响。",
   "story.ch1.rump.charm": "屁股跟我一模一样，魅力可差远了。",
   "story.ch1.rump.beatMe": "上吧，打败我！……那边那个我。",
-  "story.ch1.rumpWon.title": "New Champion",
+  "story.ch1.rumpWon.title": "新冠军",
   "story.ch1.rump.newChampion": "营地换冠军啦！对上一任，有什么想说的吗？",
   "story.ch1.rump.nearlyWon": "它打起来跟我一样。所以差点就赢了。",
 
@@ -108,6 +117,8 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 5.
   "story.ch1.askWhy.title": "问问为什么",
+  "story.ch1.askWhy.hereIGo": "Here I go!",
+  "story.ch1.askWhy.gateWins": "…Ow. The gate wins.",
   "story.ch1.askWhy.threePlans":
     "三个计划都试了！到底怎么才能过Cragmuff那一关？",
   "story.ch1.askWhy.ask":
@@ -120,15 +131,17 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.askWhy.plantedWhat": "种了什么？！",
 
   // Before stage 7.
-  "story.ch1.knock.title": "The Old Knock",
+  "story.ch1.knock.title": "老规矩敲门",
   "story.ch1.knock.halt": "站住！谁都不许进。不过也没人出来过。我有点担心了。",
   "story.ch1.knock.oldKnock": "大门只认老规矩：守住圆圈，直到柱子响起来。",
   "story.ch1.knock.turns": "那两个回响也想进去。它们还插队！",
-  "story.ch1.knockWon.title": "Still Warm",
+  "story.ch1.knockWon.title": "还热着呢",
   "story.ch1.knock.breakfast": "就是这声！……告诉Cragmuff，早饭还给它热着呢。",
 
   // Before the Keeper.
   "story.ch1.goAway.title": "走开",
+  "story.ch1.goAway.holding":
+    "Cragmuff, horns down, holding the mountain still. Alone.",
   "story.ch1.goAway.goAway": "哼。走开。",
   "story.ch1.goAway.no": "不走。",
   "story.ch1.hmph": "……哼。",
@@ -147,6 +160,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodWhile.while":
     "好一会儿，谁都没说话。可不知怎么，心里都轻松了。",
   "story.ch1.goodWhile.horns": "……把我的角画小了。",
+  "story.ch1.goodWhile.bonkedWrong":
+    "I thought I'd bonked it wrong. So I hid in here and told nobody.",
   "story.ch1.goodWhile.stillWrong":
     "我松开了大山，跟你们一起坐下了。可共鸣还是跑调。",
   "story.ch1.goodWhile.neverMe": "我还以为是我的错。原来不是。从来都不是。",
@@ -157,23 +172,29 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.title": "才好了一天",
   "story.ch1.oneNight.do": "哆~",
   "story.ch1.oneNight.onTime": "全村都准时起床了！我终于能在早上吃早饭了！",
-  "story.ch1.oneNight.rangTrue":
-    "整个山谷总算不跑调了。可惜，只撑到了睡觉时间。",
+  "story.ch1.oneNight.rangTrue": "整个山谷总算不跑调了。",
   "story.ch1.oneNight.gateOpen": "你是来切磋的吧。门开着。……就一场。",
   "story.ch1.oneNight.everybody": "说好就一场。结果全村轮着来，切磋了一整天。",
+  "story.ch1.oneNight.slipped":
+    "By bedtime, the Hum slipped again. The mountain shook.",
   "story.ch1.oneNight.order": "王室有令：切磋者不得入内。",
   "story.ch1.oneNight.hundredYears": "这口井干了一百年，怎么会冒出海水？",
   "story.ch1.oneNight.whosRoyal": "……哪来的王室？",
-  "story.ch1.oneNight.hummedBack": "那天夜里，大地第一次哼着歌回应了。",
+  "story.ch1.oneNight.downAgain":
+    "That night, Acorn hummed down the well again.",
+  "story.ch1.oneNight.hummedBack": "这一次，井里哼着歌回应了。",
   "story.ch1.oneNight.next": "第2章 · 退潮 · 敬请期待",
   "story.ch1.goodbye.notOnlyOurs":
     "这边掉石头，那边井里冒海水。看来跑调的，不止我们这一个音。",
   "story.ch1.goodbye.staying":
     "我留下。总得有人陪Cragmuff坐在晃得最厉害的地方。",
   "story.ch1.goodbye.popUp": "不过说不定哪天，我就从地里冒出来了。我老这样。",
+  "story.ch1.goodbye.sprout":
+    "I'll stay too. My sprout still points the same way. Probably nothing.",
   "story.ch1.goodbye.followWater": "顺着水走吧。我随后就到。……别等我。",
   "story.ch1.goodbye.askWhy": "总得有人去问问为什么。",
   "story.ch1.goodbye.beachTrip": "所以……免费海边游？",
+  "story.ch1.noteBack": "“哆”的守音兽找回了音。这是第一只，还有六只。",
 
   "story.keeper.holding": "{title} · 硬撑中",
   "story.line.notLooking": "Cragmuff不再盯着你了。",

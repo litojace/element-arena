@@ -13,7 +13,7 @@ const FAR: ScenePiece[] = [
 /** (Its place: GATE_BOX in scenery/paint/shutters.ts.) */
 const GATE_SHUT: ScenePiece = {
   picture: "square-gate-shut",
-  box: { x: 1954, y: 362, w: 232, h: 146 },
+  box: { x: 2019, y: 442, w: 102, h: 64 },
 };
 const FAR_SHUT: ScenePiece[] = [FAR[0], GATE_SHUT, ...FAR.slice(1)];
 const DOOR: ScenePiece = { picture: "square-door", anchor: "left" };

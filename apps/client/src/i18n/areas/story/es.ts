@@ -2,8 +2,6 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-es";
 import c6 from "./c6-es";
-import { storyC6SoFar } from "./c6-sofar";
-import { storyC6Why } from "./c6-why";
 import c2 from "./c2-es";
 import c3 from "./c3-es";
 import type { story } from "./en";
@@ -11,8 +9,6 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   ...c1,
   ...c6,
-  ...storyC6Why,
-  ...storyC6SoFar,
   ...c2,
   ...c3,
 

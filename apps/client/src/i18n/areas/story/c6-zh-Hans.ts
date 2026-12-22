@@ -221,5 +221,21 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6IntoTheWind": "Cindrake：顶着风走！信我。",
   "story.line.c6Again": "Cindrake：再来。我还没热身呢。",
   "story.line.c6Lands": "Lumiwick稳稳落地了。",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1": "和Pyranda切磋一场，打个招呼。它已经在道歉了。",
+  "story.why.c6-t2": "两个回响在余烬雨里玩。请它们离开。",
+  "story.why.c6-t4": "把五颗火星送到冷炉子里。回响也想要。",
+  "story.why.c6-t5": "守住唯一暖和的地方，直到蜡化掉。只站得下一个。",
+  "story.why.c6-t7": "Cindrake自己的回响堵住了台阶。它学会了俯冲。",
+  "story.why.c6-t8": "点亮火盆，让Lumiwick有个暖和的地方落脚。",
+  "story.why.c6-s1": "帮Maple奶奶把愿望取下来。回响最爱亮光。",
+  "story.why.c6-s2": "从三个Pyranda的回响那里，拿回第四十七颗栗子。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "先耗光Lumiwick的力气。等它飞高了，就守住一个火盆的圈，直到它落下来。",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick躲在天上，是怕自己的火会灭。现在，它有地方落脚了。",
+  "story.sofar.c6.two": "错音就藏在你出发的地方，正下方。Lumiwick只告诉了你。",
 };
 export default lines;

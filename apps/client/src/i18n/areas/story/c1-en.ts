@@ -44,6 +44,8 @@ export const storyC1 = {
     "That's the Hum, the song under everything. The whole world keeps time to it.",
   "story.ch1.planA.ourNote":
     "Seven lands, seven notes. Ours is the first one: DO.",
+  "story.ch1.planA.itNaps":
+    "The rock from before? That's Terradon. It naps a lot.",
   "story.ch1.planA.theKeeper":
     "Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.",
   "story.ch1.planA.thisWeek":
@@ -53,6 +55,10 @@ export const storyC1 = {
   "story.ch1.planA.bulldoze":
     "It rams anyone who gets close. So here's Plan A: I bulldoze right through.",
   "story.ch1.planA.everyPlan": "…That's every plan you've ever had…",
+  "story.ch1.planA.goal":
+    "We need Cragmuff to bonk that pillar again. You coming with me?",
+  "story.ch1.planA.imIn": "I'm in. Let's go!",
+  "story.ch1.planA.isThereB": "Sure. …Is there a Plan B?",
   "story.ch1.shh.softly":
     "Softly, please. I'm the mayor. Loud noises bring the rocks down.",
   "story.ch1.shh.underground":
@@ -67,7 +73,7 @@ export const storyC1 = {
   "story.ch1.planB.fell":
     "Plan A was going great. Then the tunnel fell on my head.",
   "story.ch1.planB.quietWay": "…And that was the quiet way?",
-  "story.ch1.planB.over": "Plan B: we climb over.",
+  "story.ch1.planB.over": "Plan B: we climb the old columns and hop the wall.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "The Sprout",
@@ -84,6 +90,7 @@ export const storyC1 = {
   "story.ch1.planC.fourSeconds":
     "Climbing up took all morning. Coming down took four seconds.",
   "story.ch1.planC.planC": "…Okay. Plan C.",
+  "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "One Note",
@@ -97,10 +104,12 @@ export const storyC1 = {
   "story.ch1.acorn.takeIt": "I'll take it.",
   "story.ch1.acorn.bite": "…Does it bite?",
   "story.ch1.acorn.headbutts": "Oh no, no. It only headbutts.",
+  "story.ch1.acorn.forThem":
+    "Take it for them, please. Right into Cragmuff's hooves.",
   "story.ch1.rule.stop":
     "Stop! That canyon eats show-offs. Nobody goes in alone.",
   "story.ch1.rule.show":
-    "Show me the two of you can fight as a pair, and I'll let you through.",
+    "Find a partner and show me you can fight as a pair. Then you can pass.",
   "story.ch1.rule.imHere":
     "I'm here. I set off yesterday. …Did I miss anything?",
 
@@ -132,10 +141,12 @@ export const storyC1 = {
 
   // After stage 5.
   "story.ch1.askWhy.title": "Ask Why",
+  "story.ch1.askWhy.hereIGo": "Here I go!",
+  "story.ch1.askWhy.gateWins": "…Ow. The gate wins.",
   "story.ch1.askWhy.threePlans":
-    "That's three plans! How do we get past that thing?",
+    "That's three plans! How do we get in to see Cragmuff?",
   "story.ch1.askWhy.ask":
-    "Little one, you keep asking how to get past it. Ask why it won't move.",
+    "Little one, you keep asking how to get in. Ask why it won't come out.",
   "story.ch1.askWhy.stubborn": "…Because it's stubborn?",
   "story.ch1.askWhy.holding": "Because it's holding something up.",
   "story.ch1.askWhy.onceBefore":
@@ -157,6 +168,8 @@ export const storyC1 = {
 
   // Before the Keeper.
   "story.ch1.goAway.title": "Go Away",
+  "story.ch1.goAway.holding":
+    "Cragmuff, horns down, holding the mountain still. Alone.",
   "story.ch1.goAway.goAway": "Hmph. Go away.",
   "story.ch1.goAway.no": "No.",
   "story.ch1.hmph": "…Hmph.",
@@ -179,6 +192,8 @@ export const storyC1 = {
   "story.ch1.goodWhile.while":
     "Nobody said anything for a while. It was a good while.",
   "story.ch1.goodWhile.horns": "…They drew my horns too small.",
+  "story.ch1.goodWhile.bonkedWrong":
+    "I thought I'd bonked it wrong. So I hid in here and told nobody.",
   "story.ch1.goodWhile.stillWrong":
     "I let go of the mountain. We all sat down. The Hum is still out of tune.",
   "story.ch1.goodWhile.neverMe":
@@ -191,34 +206,40 @@ export const storyC1 = {
   "story.ch1.oneNight.do": "DO~",
   "story.ch1.oneNight.onTime":
     "The whole village is up on time! I just had breakfast in the actual morning!",
-  "story.ch1.oneNight.rangTrue":
-    "The whole Vale was in tune again. But only until bedtime.",
+  "story.ch1.oneNight.rangTrue": "The whole Vale was in tune again.",
   "story.ch1.oneNight.gateOpen":
     "You came here to tussle. The gate's open. …One match.",
   "story.ch1.oneNight.everybody":
     "It said one match. It was the whole village, all day long.",
+  "story.ch1.oneNight.slipped":
+    "By bedtime, the Hum slipped again. The mountain shook.",
   "story.ch1.oneNight.order": "By royal order: tusslers keep out.",
   "story.ch1.oneNight.hundredYears":
     "This well has been dry for a hundred years. Why is there sea in it?",
   "story.ch1.oneNight.whosRoyal": "…Who's “royal”?",
-  "story.ch1.oneNight.hummedBack":
-    "That night, for the first time, the ground hummed back.",
+  "story.ch1.oneNight.downAgain":
+    "That night, Acorn hummed down the well again.",
+  "story.ch1.oneNight.hummedBack": "This time, it hummed back.",
   "story.ch1.oneNight.next": "Chapter 2 · Tide's Out · Coming soon",
   "story.ch1.goodbye.notOnlyOurs":
     "Rocks fall here, and there's sea in our well. So it isn't only our note.",
   "story.ch1.goodbye.staying":
     "I'm staying here. Somebody has to sit on the wobbly bit with Cragmuff.",
   "story.ch1.goodbye.popUp": "I'll pop up. I always do.",
+  "story.ch1.goodbye.sprout":
+    "I'll stay too. My sprout still points the same way. Probably nothing.",
   "story.ch1.goodbye.followWater":
     "Follow the water. I'll catch up. …Don't wait for me.",
   "story.ch1.goodbye.askWhy": "Somebody has to ask why.",
   "story.ch1.goodbye.beachTrip": "So… free beach trip?",
+  "story.ch1.noteBack": "DO's Keeper is back in tune. One so far. Six to go.",
 
   // The Keeper's phase in a story raid (raid-hud.ts; story/story-lines.ts).
   "story.keeper.holding": "{title} · HOLDING",
-  "story.line.notLooking": "It isn't looking at you anymore.",
+  "story.line.notLooking":
+    "It turned its back on you. It's holding the mountain up.",
   "story.line.roomForOne": "Terradon: …Room for one more.",
-  "story.line.comingOrWhat": "Wombolder: You coming or what?",
+  "story.line.comingOrWhat": "Wombolder: Into the circle! Help us hold it up!",
   "story.line.meteorShare": "Terradon: Mm. Heavy. Share it with me?",
   "story.line.meteorSquish": "Wombolder: In the circle! Everybody squish!",
   "story.line.scootOver": "Wombolder: Scoot over.",

@@ -277,5 +277,28 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6IntoTheWind": "Cindrake: Đi NGƯỢC gió! Tin mình đi.",
   "story.line.c6Again": "Cindrake: Nữa đi. Mình còn chưa nóng người mà.",
   "story.line.c6Lands": "Lumiwick đáp xuống.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1":
+    "Chào Pyranda bằng một trận giao lưu. Bạn ấy xin lỗi sẵn rồi.",
+  "story.why.c6-t2":
+    "Hai Echo đang giỡn trong mưa than. Mời tụi nó đi chỗ khác.",
+  "story.why.c6-t4":
+    "Mang năm tàn lửa về cái bếp lạnh. Tụi Echo cũng muốn lấy.",
+  "story.why.c6-t5":
+    "Giữ chỗ ấm duy nhất cho tới khi sáp tan. Chỉ vừa một người.",
+  "story.why.c6-t7":
+    "Echo của Cindrake chặn cầu thang. Nó học được cú bổ nhào rồi.",
+  "story.why.c6-t8": "Thắp các lư lửa lên, để Lumiwick có chỗ ấm mà đáp xuống.",
+  "story.why.c6-s1":
+    "Gỡ điều ước xuống giúp bà Maple. Tụi Echo mê ánh sáng lắm.",
+  "story.why.c6-s2": "Lấy lại hạt dẻ thứ bốn mươi bảy từ ba Echo của Pyranda.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick trốn trên trời vì sợ tắt lửa. Giờ thì đã có chỗ để đáp xuống rồi.",
+  "story.sofar.c6.two":
+    "Nốt sai trốn ngay bên dưới nơi bạn bắt đầu chuyến đi. Chỉ mình bạn biết.",
 };
 export default lines;

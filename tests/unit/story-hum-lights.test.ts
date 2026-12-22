@@ -69,7 +69,7 @@ describe("the Keepers' lights", () => {
   });
 
   it("say so on one page, with that Keeper's note, as the light catches", () => {
-    const [panel] = noteBack(6, LINE).panels;
+    const [panel] = noteBack({ tuned: 6, line: LINE }).panels;
     const [before] = humSoFar({
       tuned: 6,
       lines: [LINE, LINE],

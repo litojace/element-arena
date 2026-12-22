@@ -110,7 +110,7 @@ export const CHAPTER_6_PROMISE: Comic = {
         },
       ],
     },
-    noteBack(6, "story.ch6.noteBack"),
+    noteBack({ tuned: 6, line: "story.ch6.noteBack" }),
     {
       // Panel 17a · in the dark · 4.5 s: it heard. It doesn't try the note.
       id: "in-the-dark",
@@ -354,7 +354,7 @@ export const CHAPTER_6_PROMISE: Comic = {
           width: 1,
           ms: 6800,
           camera: {
-            from: { x: 0, y: 1, zoom: 1.12 },
+            from: { x: 0, y: -3, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.04 },
             ms: 6800,
           },

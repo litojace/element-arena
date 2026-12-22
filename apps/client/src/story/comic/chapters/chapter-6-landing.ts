@@ -525,7 +525,7 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 3600,
           camera: {
-            from: { x: 6, y: -2, zoom: 1.14 },
+            from: { x: 6, y: -3.5, zoom: 1.14 },
             to: { x: 0, y: 0, zoom: 1.05 },
             ms: 2500,
           },
@@ -684,7 +684,7 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 5200,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.1 },
+            from: { x: 0, y: -2, zoom: 1.1 },
             to: { x: 0, y: 1, zoom: 1.05 },
             ms: 5200,
           },

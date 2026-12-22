@@ -36,7 +36,7 @@ export const CHAPTER_6_RING: Comic = {
           width: 1,
           ms: 4200,
           camera: {
-            from: { x: 0, y: 1, zoom: 1.08 },
+            from: { x: 0, y: -1, zoom: 1.08 },
             to: { x: 0, y: -3, zoom: 1.12 },
             ms: 4200,
           },
@@ -176,7 +176,7 @@ export const CHAPTER_6_RING: Comic = {
           width: 1,
           ms: 4200,
           camera: {
-            from: { x: 0, y: 2, zoom: 1.14 },
+            from: { x: 0, y: -3.5, zoom: 1.14 },
             to: { x: 0, y: 0, zoom: 1.04 },
             ms: 4200,
           },

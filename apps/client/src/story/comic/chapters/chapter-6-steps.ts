@@ -44,7 +44,7 @@ export const CHAPTER_6_STEPS: Comic = {
           width: 1,
           ms: 3400,
           camera: {
-            from: { x: 5, y: 0, zoom: 1.12 },
+            from: { x: 5, y: -3, zoom: 1.12 },
             to: { x: 6, y: -4, zoom: 1.16 },
             ms: 3400,
           },
@@ -92,7 +92,7 @@ export const CHAPTER_6_STEPS: Comic = {
           width: 1,
           ms: 5600,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.12 },
+            from: { x: 0, y: -3, zoom: 1.12 },
             to: { x: -8, y: -4, zoom: 1.16 },
             ms: 1600,
           },

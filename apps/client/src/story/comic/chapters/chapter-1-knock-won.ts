@@ -26,7 +26,7 @@ export const CHAPTER_1_KNOCK_WON: Comic = {
             { at: 3800, cue: "settle" },
           ],
           camera: {
-            from: { x: -6, y: 0, zoom: 1.14 },
+            from: { x: -6, y: -3, zoom: 1.14 },
             to: { x: 3, y: 0, zoom: 1.06 },
             ms: 2600,
           },

@@ -21,7 +21,7 @@ export const CHAPTER_6_SQUARE: Comic = {
           width: 1,
           ms: 4500,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.22 },
+            from: { x: -3, y: -4, zoom: 1.14 },
             to: { x: 0, y: 0, zoom: 1.02 },
             ms: 4200,
           },

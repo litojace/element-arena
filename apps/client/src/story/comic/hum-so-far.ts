@@ -3,7 +3,7 @@
  * read-through/arc.md on claude/story-read-through, A4): what the Hum is, in
  * the same words each time, and how many Keepers are back in tune, on one
  * picture with one more light each chapter. previously.ts makes the second:
- * last time. The same picture says a note is back, near a chapter's end.
+ * last time.
  */
 import type { MessageKey } from "../../i18n";
 import { CATCH } from "./backdrops/hum";
@@ -14,12 +14,9 @@ import { KEEPER_NOTES } from "./cues/notes";
 const NOTES = Object.values(KEEPER_NOTES);
 const MS = 4600;
 
-/** How many Keepers are back in tune (7: all of them). */
-type Tuned = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
 export interface HumSoFar {
-  /** How many are back in tune as the chapter opens (7: the finale). */
-  tuned: Tuned;
+  /** How many Keepers are back in tune as the chapter opens (7: the finale). */
+  tuned: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   /**
    * "Seven Keepers hold the Hum…"; the count, as the newest light catches;
    * and, once the hunt is on, a line about the wrong note.
@@ -27,13 +24,10 @@ export interface HumSoFar {
   lines: readonly [MessageKey, MessageKey, MessageKey?];
 }
 
-/** When the line about the newest light comes up: just after it catches. */
-const CAUGHT = CATCH.at + 300;
-
-/** The thread with `tuned` lights on it, the newest catching as you look. */
-const lights = (
+/** The seven lights, the newest of `tuned` catching, and the page's words. */
+const sevenLights = (
   id: string,
-  tuned: Tuned,
+  tuned: HumSoFar["tuned"],
   words: Pick<ComicPanel, "caption" | "captionAt" | "captionThen">,
 ): ComicPage => ({
   id,
@@ -63,19 +57,28 @@ const lights = (
 
 export const humSoFar = ({ tuned, lines }: HumSoFar): ComicPage => {
   const [hum, count, hunt] = lines;
-  return lights("hum-so-far", tuned, {
+  return sevenLights("hum-so-far", tuned, {
     caption: hum,
     captionAt: 300,
     captionThen: [
-      { line: count, at: CAUGHT },
+      { line: count, at: CATCH.at + 300 },
       ...(hunt ? [{ line: hunt, at: CATCH.at + 2300 }] : []),
     ],
   });
 };
 
 /**
- * Right after a healed Keeper's note is heard: the chapter's own light
- * catches, and one line says whose note is back and how many are to go.
+ * After a chapter's Keeper is back in tune: its light catches, and one line
+ * says whose note is back and how many are to go. `tuned` counts it.
  */
-export const noteBack = (chapter: Tuned, line: MessageKey): ComicPage =>
-  lights("note-back", chapter, { caption: line, captionAt: CAUGHT });
+export const noteBack = ({
+  tuned,
+  line,
+}: {
+  tuned: HumSoFar["tuned"];
+  line: MessageKey;
+}): ComicPage =>
+  sevenLights("note-back", tuned, {
+    caption: line,
+    captionAt: CATCH.at + 300,
+  });

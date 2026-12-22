@@ -294,4 +294,28 @@ export const storyC6 = {
   "story.line.c6IntoTheWind": "Cindrake: Walk INTO the wind! Trust me.",
   "story.line.c6Again": "Cindrake: Again. I'm not even warm yet.",
   "story.line.c6Lands": "Lumiwick lands.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1": "Say hi to Pyranda with a tussle. It's already sorry.",
+  "story.why.c6-t2":
+    "Two Echoes are playing in the ember rain. Clear them out.",
+  "story.why.c6-t4":
+    "Carry five embers to a cold hearth. Echoes want them too.",
+  "story.why.c6-t5":
+    "Hold the one warm spot till the wax melts. It only fits one.",
+  "story.why.c6-t7":
+    "Cindrake's own Echo blocks the stairs. It learned to dive.",
+  "story.why.c6-t8":
+    "Light the braziers, so Lumiwick has somewhere warm to land.",
+  "story.why.c6-s1":
+    "Take the wishes down for Granny Maple. Echoes love the glow.",
+  "story.why.c6-s2":
+    "Get the forty-seventh chestnut back from three Pyranda Echoes.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Wear Lumiwick down. When it flies up out of reach, hold one brazier's ring till it lands.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick hid in the sky so it wouldn't go out. Now it has somewhere to land.",
+  "story.sofar.c6.two":
+    "The wrong note hides right below where you started. Lumiwick told only you.",
 };
