@@ -57,7 +57,6 @@ it("has every picture its attacks ask for", () => {
     puff: 3,
     poof: 5,
     head: 3,
-    bank: 8,
     note: 2,
     zee: 2,
     star: 6,
@@ -171,11 +170,11 @@ describe("Dream Tide", () => {
       );
     expect(rolling(true)).toEqual(rolling(false));
   });
-  it("covers everything but the pad that stayed awake", () => {
+  it.each([0.03, 0.3])("spares the pad that stayed awake, %f s in", (age) => {
     const placed = pictured(false, { boss }, (stage) =>
       drawTide(
         withEvents(stage),
-        landing("dream-tide", 0.3, { radius: 0 }) as never,
+        landing("dream-tide", age, { radius: 0 }) as never,
       ),
     );
     expect(placed.length).toBeGreaterThan(20);

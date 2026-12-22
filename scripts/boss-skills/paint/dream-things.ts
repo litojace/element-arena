@@ -122,17 +122,20 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
 /** Down from a burst pillow, turning over as it floats. */
 export const down: Sculpture = {
   name: "down",
-  width: 34,
-  height: 26,
-  ax: 17,
-  ay: 13,
+  width: 44,
+  height: 30,
+  ax: 22,
+  ay: 15,
   ink: LINE,
   inkWidth: 0.9,
   frames: [0, 1].map((seed) => ({ t: 0, seed })),
+  // Curled along its quill and round at the tip.
   form: `${DREAM}${FACING}
-float map(vec3 p){vec3 q=facing(p,0.);q.y+=q.x*q.x*(uSeed<.5?.022:-.016);gId=1.;
- float w=6.6*sqrt(max(0.,1.-pow((q.x-1.5)/12.,2.)))*(.82+.02*q.x);
- float d=max(abs(q.y)-w,abs(q.z)-1.4);return min(d,rod(q,vec3(-13.5,0.,0.),vec3(-8.,0.,0.),.6,.9))*.4;}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){vec3 q=facing(p,0.);q.y+=q.x*q.x*(uSeed<.5?.022:-.016);
- vec3 c=mix(WHITE,HIGH,smoothstep(-1.,5.,q.y));return vec4(mix(c,MID,smoothstep(.9,.4,abs(q.y))*.8),1.);}`,
+vec3 curled(vec3 p){vec3 q=facing(p,0.);q.y+=(q.x*q.x-40.)*(uSeed<.5?.022:-.018);return q;}
+float map(vec3 p){vec3 q=curled(p);gId=1.;
+ float x=(q.x-3.)/12.5,w=5.4*sqrt(max(0.,1.-x*x))*(.8+.28*x);
+ float d=max(max(abs(q.y)-w,abs(q.x-3.)-12.4),abs(q.z)-1.4);
+ return min(d,rod(q,vec3(-17.,0.,0.),vec3(-8.,0.,0.),.9,1.1))*.4;}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){vec3 q=curled(p);
+ vec3 c=mix(WHITE,HIGH,smoothstep(-1.,4.,q.y));return vec4(mix(c,MID,smoothstep(.9,.4,abs(q.y))*.8),1.);}`,
 };

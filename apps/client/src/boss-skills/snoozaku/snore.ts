@@ -51,7 +51,7 @@ const inside = (eye: Round, x: number, y: number, room: number) =>
 
 /** The wall of cloud that turns about the eye, just outside its edge. */
 function wall(stage: Stage, eye: Round, show: number, surge: number) {
-  const count = Math.round((eye.radius * TAU) / (stage.low ? 96 : 60));
+  const count = Math.round((eye.radius * TAU) / (stage.low ? 128 : 72));
   for (let i = 0; i < count; i++) {
     const a = (i / count) * TAU + stage.time * 0.3,
       s = i * 5,
@@ -62,7 +62,7 @@ function wall(stage: Stage, eye: Round, show: number, surge: number) {
     if (stage.sees(x, y, 60, 80))
       drawPuff(stage, x, y + 14, 0, s, {
         scale:
-          ((i % 2 ? 1.12 : 0.76) + 0.2 * hash(s + 2)) *
+          ((i % 2 ? 0.98 : 0.66) + 0.18 * hash(s + 2)) *
           (1 + 0.1 * surge) *
           show,
         alpha: show,
@@ -114,7 +114,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
     const grown = easeOut((t - 0.05 * i) / 0.45);
     if (grown > 0.02)
       stage.put(`head-${i % 3}`, x, y, 0, {
-        scale: 1.15 * (1 + 0.05 * surge),
+        scale: (stage.low ? 0.84 : 0.94) * (1 + 0.05 * surge),
         tall: grown,
         flip: i % 2 > 0,
         alpha: smooth(grown * 2),
@@ -134,8 +134,8 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
       [70, 700],
       (t - n * BREATH) / ROLLS,
       {
-        count: stage.low ? 7 : 13,
-        size: [0.8, 1.7],
+        count: stage.low ? 4 : 10,
+        size: [0.7, 1.25],
         tint: DREAM.storm,
         seed: n * 40 + 1,
         skip: (x, y) => inside(eye, x, y, 70),

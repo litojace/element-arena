@@ -67,7 +67,7 @@ export function drawStar(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
       .strokeCircle(c.x, c.y, c.radius - 2);
   if (!stage.low)
     stage.glow(c.x, c.y, c.radius, DREAM.gold[1], 0.4 * flash, true);
-  drawPoof(stage, c.x, c.y, c.radius * 0.98, age / 0.6, {
+  drawPoof(stage, c.x, c.y, c.radius * (stage.low ? 0.72 : 0.92), age / 0.6, {
     flip: hash(c.id) > 0.5,
     under: true,
   });

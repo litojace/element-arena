@@ -32,7 +32,7 @@ function trunk(
   look: { alpha: number; flat: number },
   seed: number,
 ) {
-  const count = stage.low ? 8 : 12,
+  const count = stage.low ? 7 : 11,
     long = Math.hypot(lane.tx - lane.x, lane.ty - lane.y),
     lean =
       REARED * (1 - fallen) + 0.05 * Math.sin(stage.time * 9) * (1 - fallen),
@@ -102,15 +102,22 @@ export function drawSlam(stage: Stage, hit: Landing) {
   if (lies > 0.01)
     trunk(stage, c, 1, 1, { alpha: lies, flat: Math.min(1, age / 0.06) }, c.id);
   // It bursts from the root to the tip.
-  const bursts = stage.low ? 2 : 3;
+  const bursts = stage.low ? 1 : 2;
   for (let i = 0; i < bursts; i++) {
     const s = (i + 0.5) / bursts,
       x = mix(c.x, c.tx, s),
       y = mix(c.y, c.ty, s);
-    drawPoof(stage, x, y, c.radius * 1.02, (age - 0.08 - i * 0.05) / 0.6, {
-      flip: hash(c.id + i) > 0.5,
-      alpha: left,
-    });
+    drawPoof(
+      stage,
+      x,
+      y,
+      c.radius * (stage.low ? 0.95 : 1.02),
+      (age - 0.08 - i * 0.05) / 0.6,
+      {
+        flip: hash(c.id + i) > 0.5,
+        alpha: left,
+      },
+    );
     drawDown(
       stage,
       x,

@@ -1,6 +1,6 @@
 // Snoozaku's clouds: the puffs its dream-trunk and its rings are made of,
-// the burst where something lands, the thunderheads of its snore, and the
-// bank that rolls in from the edges. All pale; the fight tints a storm's.
+// the burst where something lands, and the thunderheads of its snore. All pale;
+// the fight tints a storm's.
 import { DREAM, LINE } from "./dream";
 import type { Sculpture } from "./sculptor";
 
@@ -71,38 +71,4 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){float r,mark=0.;
  // Heavy below.
  c=mix(mix(c,LOW,.55),c,smoothstep(2.,46.,p.z));
  return vec4(mix(c,MID,mark*.8),1.);}`,
-};
-
-/** How long one stretch of the bank is (px). */
-export const BANK_LONG = 320;
-/**
- * A bank of cloud along an edge, its front billowing toward the court: two
- * stretches for each side it will be turned to (top, bottom, left, right), so
- * the light still comes from the upper left.
- */
-export const bank: Sculpture = {
-  name: "bank",
-  width: BANK_LONG,
-  height: 128,
-  ax: BANK_LONG / 2,
-  ay: 74,
-  ink: LINE,
-  inkWidth: 1.5,
-  endless: true,
-  frames: [0, 0.5, 0.75, 0.25].flatMap((t) =>
-    [1, 2].map((seed) => ({ t, seed })),
-  ),
-  form: `${DREAM}
-float map(vec3 p){
- float d=ball(vec3(0.,p.y+34.,p.z),vec3(0.),vec3(30.,46.,20.)),L=${BANK_LONG}.;gId=1.;
- // Big ones and small ones along its front, a higher row behind.
- for(int i=0;i<17;i++){float f=float(i),front=f<10.?1.:0.,n=front>.5?10.:7.,k=front>.5?f:f-10.,w=h31(vec3(f,k<.5?0.:uSeed,4.));
-  float x=p.x-((k+.6*(k<.5?0.:w-.5))/n-.5)*L;x-=L*floor(x/L+.5);
-  float r=front>.5?12.+17.*w:24.+12.*w;
-  d=smin(d,length(even(vec3(x,p.y-(front>.5?14.-6.*w:-22.),p.z-(front>.5?r*.45:20.))))-r,3.5);}
- return max(d*.8,-p.z);}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- // Its back runs out into what follows it.
- n.xy=rot(-uT*TURN)*n.xy;
- return vec4(cotton(n,p),smoothstep(-58.,-34.,p.y));}`,
 };
