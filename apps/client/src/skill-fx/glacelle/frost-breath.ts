@@ -135,16 +135,23 @@ function wisps(fx: Fx, cone: Breath, time: number, alpha: number) {
 }
 
 function drawBreath(fx: Fx, { held, age, gone }: Moment<Breath>) {
-  const alpha = smoothstep(-0.06, 0.08, age) * (1 - gone),
-    time = age / (fx.reduced ? 2.5 : 1);
-  ground(fx, held, alpha);
-  teeth(fx, held, smoothstep(0, 0.35, age), alpha);
+  const comes = smoothstep(-0.06, 0.08, age),
+    alpha = comes * (1 - gone),
+    // Where it bites goes the moment it stops biting; the fog drifts off.
+    bites = comes * (1 - smoothstep(0, 0.4, gone)),
+    slow = fx.reduced ? 2.5 : 1,
+    time = age / slow,
+    /** How far a front has gone since she shut her mouth: none leaves after. */
+    shut = (gone * CLEARS) / slow / CROSSES;
+  ground(fx, held, bites);
+  teeth(fx, held, smoothstep(0, 0.35, age), bites);
   if (!fx.reduced) wisps(fx, held, time, alpha);
   // The first leaves as she opens her mouth. The far ones first, so each
   // rolls up behind the one ahead.
   Array.from({ length: FRONTS }, (_, i) => time / CROSSES - i / FRONTS)
     .filter((run) => run >= 0)
     .map((run, i) => ({ k: run % 1, seed: i * 9 + Math.floor(run) * 31 }))
+    .filter(({ k }) => k >= shut)
     .sort((p, q) => q.k - p.k)
     .forEach(({ k, seed }) => front(fx.ground, held, k, seed, alpha));
 }
