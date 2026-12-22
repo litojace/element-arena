@@ -53,6 +53,17 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
   lampPost: (c) => lampPost(c, 40, 438, 416),
   crabPot: (c, seed) => crabPot(c, 100, 108, 160, seed),
   reeds: (c, seed) => reeds(c, 120, 258, 170, 226, seed),
+  // A bank of them, shoulder to shoulder: the back ones first.
+  reedBed: (c, seed) => {
+    for (const [x, foot, w, h] of [
+      [120, 258, 150, 240],
+      [246, 258, 160, 226],
+      [74, 278, 130, 196],
+      [180, 280, 170, 250],
+      [288, 279, 130, 204],
+    ] as const)
+      reeds(c, x, foot, w, h, seed + x);
+  },
   seedling: (c, seed) =>
     seedling(c, 72, 170, 90, seed, { under: 0, water: SHALLOWS.shoal }),
   mooring: (c) => {

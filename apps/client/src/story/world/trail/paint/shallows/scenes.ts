@@ -52,32 +52,32 @@ export const SHALLOWS_SCENES = {
     deck("crabPot", 192, 1, "cargo"),
     near("mooring", -180, -3, 0.9),
   ],
-  // The current: a pool the turning tide runs through, reef in it.
+  // The current: a pool the turning tide runs through, reef in it. The
+  // Wreck stands across the ground to its right.
   current: [
     far("tidePool", -180, 6, 1),
-    far("reef", -180, 64, 0.95),
-    far("tidePool", 180, 30, 1),
-    far("reef", 185, 6, 0.8),
-    near("mooring", -178, -3, 0.9),
+    far("reef", -182, 64, 0.95),
+    far("weed", -150, 104, 1.2),
+    deck("mooring", -178, 0.9),
     sand("reef", 178, 34, 0.7),
   ],
   // The Wreck, Glacelle's frozen wave beside it.
   wreck: [
-    far("wreck", -181, 10, 1),
-    far("iceSlide", 181, 12, 1),
+    far("wreck", -248, 14, 1),
+    far("iceSlide", 212, 12, 1),
     sand("anchor", -160, 44, 1.1),
     sand("iceBoulder", 175, 26, 0.75),
   ],
-  // The Reed Marsh: reeds deep on both sides, seedlings in their pots.
+  // The Reed Marsh: reeds in rows back from the boardwalk, seedlings in
+  // their pots before it.
   marsh: [
-    far("reeds", -200, 84, 0.9, "reeds"),
-    far("reeds", -165, 6, 1, "reeds"),
-    far("reeds", 170, 10, 1.05, "reeds"),
-    far("reeds", 195, 96, 0.85, "reeds"),
+    far("reeds", -168, 8, 0.9, "reeds"),
+    far("reedBed", -170, 92, 0.72, "reeds"),
+    far("reedBed", 184, 8, 1, "reeds"),
+    far("reedBed", 184, 104, 0.8, "reeds"),
     sand("seedling", -160, 36),
-    sand("seedling", -206, 48, 0.95),
     sand("seedling", 165, 38, 1.05),
-    sand("weed", 205, 20, 1.1),
+    sand("seedling", 205, 50, 0.95),
   ],
   // The frozen pool, the causeway's first ruins past it.
   frostPool: [

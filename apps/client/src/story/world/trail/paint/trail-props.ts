@@ -19,6 +19,11 @@ export interface PropShape {
   landmark?: boolean;
   /** May stand behind a stop, farther off (the Keeper's lair). */
   backdrop?: boolean;
+  /**
+   * Stands between two stops, on both scenes' ground: it may cross out of
+   * its own scene's span, never into anything of the neighbour's.
+   */
+  between?: boolean;
   /** Lies in the ground (a pool): it casts no shadow. */
   flat?: boolean;
   /**

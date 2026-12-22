@@ -10,7 +10,8 @@ import {
   castShade,
   clamp01,
   css,
-  rng,
+  mix,
+  tone,
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
 import {
@@ -31,17 +32,18 @@ import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
 import { sceneOf, type TrailSceneId } from "../../trail-scenes";
 import { FAR_W, type TrailLand } from "../land";
 import { contactShadows, paintProps } from "../prop-paint";
-import { depthScale } from "../trail-camera";
 import {
   TRAIL_H,
   TRAIL_HORIZON,
   toUnits,
   type TrailFrame,
 } from "../trail-frame";
-import { overlaps, placeScenes, roadHalf } from "../trail-placement";
+import { placeScenes, roadHalf } from "../trail-placement";
+import { scatter } from "../scatter";
+import { terrace, type Paving } from "../terrace";
 import { road, roadLine } from "../trail-road";
-import { landing } from "./landing";
 import { shallowsRoad } from "./road-look";
+import { SHALLOWS_SHAPES } from "./shapes";
 
 /** The comic's horizon and the trail's, in painting units. */
 const COMIC_HY = FRAME.h * HORIZON;
@@ -101,28 +103,18 @@ function layOf(frame: TrailFrame) {
   };
 }
 
-/** What the tide left lying about, clear of the road and of every prop. */
-function leavings(
-  c: Ctx,
-  frame: TrailFrame,
-  taken: ReturnType<typeof placeScenes>["placements"],
-) {
-  const r = rng(733);
-  const line = roadLine(frame.layout.bends);
-  const drawn = [weedClump, scallop, seaStar] as const;
-  for (let i = 0; i < 90; i++) {
-    const x = r() * frame.w,
-      y = HY + 110 + r() * (TRAIL_H - HY - 140);
-    const k = depthScale(y);
-    const [, ry] = line.reduce((a, b) =>
-      Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a,
-    );
-    const box = { x0: x - 16, x1: x + 16, y0: y - 12, y1: y + 6 };
-    if (Math.abs(y - ry) < roadHalf(ry) + 22) continue;
-    if (taken.some((p) => overlaps(p.box, box))) continue;
-    drawn[i % 5 < 3 ? 0 : (i % 5) - 2](c, x, y, 7 * k, 740 + i);
-  }
-}
+/** What the tide left lying about. */
+const LEAVINGS = [weedClump, scallop, seaStar] as const;
+
+/** The landing at the foot of the idol's steps: two down to the Lagoon. */
+const LANDING: Paving = {
+  stone: SHALLOWS.ruin,
+  lit: SHALLOWS.ruinLit,
+  joint: mix(tone(SHALLOWS.ruinShade, -0.3), SHALLOWS.moss, 0.25),
+  growth: SHALLOWS.weed,
+  seed: 772,
+  steps: { colour: SHALLOWS.ruinShade, lights: [-0.2, -0.34], rise: 9 },
+};
 
 /** The boardwalk's posts, showing under its near edge. */
 function posts(c: Ctx, frame: TrailFrame, until: number) {
@@ -150,7 +142,13 @@ function ground(c: Ctx, frame: TrailFrame) {
   flats(c, { lay: layOf(frame) });
   c.restore();
   const { placements } = placeScenes(frame);
-  leavings(c, frame, placements);
+  scatter(
+    frame,
+    placements,
+    { n: 90, seed: 733, top: HY + 110 },
+    (x, y, k, i) =>
+      LEAVINGS[i % 5 < 3 ? 0 : (i % 5) - 2](c, x, y, 7 * k, 740 + i),
+  );
   // The boardwalk gives way to the causeway past the frozen pool.
   const spots = layout.spots.map((at) => toUnits(at));
   const pool = ids.findIndex((id) => sceneOf(id) === "frostPool");
@@ -158,7 +156,17 @@ function ground(c: Ctx, frame: TrailFrame) {
   posts(c, frame, causeway);
   road(c, layout.bends.slice(0, -1), w, shallowsRoad(causeway));
   const steps = placements.find((p) => p.kind === "idolSteps");
-  if (steps) landing(c, spots[spots.length - 1], steps);
+  if (steps)
+    terrace(
+      c,
+      spots[spots.length - 1],
+      {
+        x: steps.x,
+        y: steps.y,
+        wide: SHALLOWS_SHAPES.idolSteps.w * steps.k,
+      },
+      LANDING,
+    );
   contactShadows(c, placements);
   paintProps(c, placements);
 }

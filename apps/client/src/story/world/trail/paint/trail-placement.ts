@@ -61,9 +61,13 @@ export function clearZone(frame: TrailFrame, i: number): Box {
   };
 }
 
-/** Each stop's scene's span along x: halfway to its neighbours, less a gap. */
-export function sceneSpan(frame: TrailFrame, i: number) {
+/**
+ * Each stop's scene's span along x: halfway to its neighbours, less a gap.
+ * What stands `between` two stops may reach as far as they do.
+ */
+export function sceneSpan(frame: TrailFrame, i: number, between = false) {
   const xs = frame.layout.spots.map(([x]) => x * TRAIL_H);
+  if (between) return { x0: xs[i - 1] ?? 0, x1: xs[i + 1] ?? frame.w };
   return {
     x0: i === 0 ? 0 : (xs[i - 1] + xs[i]) / 2 + SCENE_GAP,
     x1: i === xs.length - 1 ? frame.w : (xs[i] + xs[i + 1]) / 2 - SCENE_GAP,
@@ -158,9 +162,9 @@ export function placeScenes(frame: TrailFrame): Placed {
   frame.ids.forEach((id, i) => {
     const scene = sceneOf(id);
     const [sx] = toUnits(frame.layout.spots[i]);
-    const span = sceneSpan(frame, i);
     SCENE_SPECS[scene].forEach((item, n) => {
-      const backdrop = !!PROP_SHAPES[item.kind].backdrop;
+      const { backdrop = false, between } = PROP_SHAPES[item.kind];
+      const span = sceneSpan(frame, i, between);
       const group = item.group ?? null;
       const fits = (at: { y: number; box: Box }) =>
         at.box.x0 >= span.x0 &&
