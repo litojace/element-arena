@@ -67,9 +67,12 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.chest.label": "スター{n}個の宝箱",
   "storymap.chest.opened": "スター{n}個の宝箱、開封済み",
+  "storymap.chest.ready": "スター{n}個の宝箱、開封準備OK",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "スター{n}個の宝箱",
   "storymap.chest.toGo": "あとスター{n}個",
+  "storymap.chest.next":
+    "もうキミのもの！ここのステージをどれかクリアすると開くよ。Encoreは対象外。",
   "storymap.chest.got": "開けた。ぜんぶキミのもの。",
   "storymap.chest.holds": "中身",
   "storymap.chest.opening": "宝箱オープン · スター{n}個",

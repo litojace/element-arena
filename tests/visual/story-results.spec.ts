@@ -443,7 +443,7 @@ test("Play again asks for the same stage, after leaving its room", async ({
 });
 
 // A star chest this win opened gets its own card and beat after the stars
-// (chest-reveal.ts; docs/story-rewards.md): its card fades up, the closed
+// (chest-reveal.ts; docs/story-rewards.md): its card fades up, the ready
 // chest fades into the open one, its prizes come in; nothing blinks, and
 // at the end only the open chest shows. Checked at each size, in the two
 // longest languages' widths.
@@ -495,11 +495,11 @@ for (const size of SIZES)
     expect(
       await card.evaluate((c) => ({
         card: getComputedStyle(c).opacity,
-        closed: getComputedStyle(c.querySelector(".story-chest-closed")!)
+        ready: getComputedStyle(c.querySelector(".chest-art.is-ready")!)
           .opacity,
-        open: getComputedStyle(c.querySelector(".story-chest-open")!).opacity,
+        open: getComputedStyle(c.querySelector(".chest-art.is-open")!).opacity,
       })),
-    ).toEqual({ card: "1", closed: "0", open: "1" });
+    ).toEqual({ card: "1", ready: "0", open: "1" });
     expect(
       await layoutProblems(page, {
         phone: size.phone,

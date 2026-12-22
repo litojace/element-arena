@@ -66,9 +66,12 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.chest.label": "별 {n}개 상자",
   "storymap.chest.opened": "별 {n}개 상자, 열림",
+  "storymap.chest.ready": "별 {n}개 상자, 열 준비 완료",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "별 {n}개 상자",
   "storymap.chest.toGo": "남은 별: {n}개",
+  "storymap.chest.next":
+    "이제 당신 거예요! 여기 스테이지를 아무거나 클리어하면 열려요. Encore는 제외예요.",
   "storymap.chest.got": "열었어요. 전부 당신 거예요.",
   "storymap.chest.holds": "안에 든 것",
   "storymap.chest.opening": "상자 오픈 · 별 {n}개",

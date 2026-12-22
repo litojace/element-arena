@@ -66,9 +66,12 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.chest.label": "Rương sao ở mốc {n} sao",
   "storymap.chest.opened": "Rương sao ở mốc {n} sao, đã mở",
+  "storymap.chest.ready": "Rương sao ở mốc {n} sao, sẵn sàng mở",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "Rương {n} sao",
   "storymap.chest.toGo": "Còn thiếu: {n} sao",
+  "storymap.chest.next":
+    "Của bạn rồi đó! Qua một màn bất kỳ ở đây là rương bật mở. Encore không tính nha.",
   "storymap.chest.got": "Mở rồi. Của bạn hết đó.",
   "storymap.chest.holds": "Bên trong",
   "storymap.chest.opening": "Mở rương · {n} sao",

@@ -40,6 +40,7 @@ import {
   type WorldView,
 } from "./world-model";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
+import { elementToken } from "../../element-token";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
 import { rewardBits, rewardBlock } from "./reward-view";
 import { stopSpot, trailMarkup } from "./trail/trail-view";
@@ -63,7 +64,6 @@ const noteOf = (order: number) =>
   order <= 7 ? t(`storymap.note.${order}` as MessageKey) : "?";
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
-const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
 const keeperColor = (c: RegionCard) =>
   c.region.keeper ? RAID_BOSSES[c.region.keeper].color : "var(--ink-3)";
 

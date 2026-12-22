@@ -1,24 +1,27 @@
 /**
  * The result screen's chest moment (docs/story-rewards.md; LEAD, 21 Dec:
  * "a chest opening gets its own beat"): once the stars are in, each star
- * chest this win opened comes in on its own. Its card fades up, the
- * closed chest fades into the open one, then its prizes come in one after
- * another. Every step fades (CLAUDE.md, "Effects fade in and out, never
+ * chest this win opened comes in on its own. Its card fades up with the
+ * chest ready (chest-art.ts), its glow and rays grow as it lifts, it opens,
+ * then its prizes come in one after another; no tap is asked for. Every step fades (CLAUDE.md, "Effects fade in and out, never
  * blink"); with Reduce motion or Low graphics the sheet shows it all at
  * once and nothing moves.
  */
-import type { StarRevealPlan } from "./star-reveal";
+import type { StarRevealPlan } from "../star-reveal";
 
 /** The moment's timing (ms). */
 export const CHEST_REVEAL = {
   /** After the last star lands (or all three's glow starts). */
   after: 700,
   /** A second chest after the first. */
-  every: 900,
+  every: 1500,
   /** The card's fade up. */
   card: 360,
-  /** From the card shown to the lid's fade open. */
-  openAt: 380,
+  /** From the card's start: the ready chest's glow growing, as it lifts. */
+  glowAt: 200,
+  glow: 600,
+  /** From the card's start to the lid's fade open. */
+  openAt: 1000,
   open: 320,
   /** From the lid open to the first prize, and between prizes. */
   prizeAt: 260,
@@ -37,7 +40,16 @@ const FADE_UP: Keyframe[] = [
   { opacity: 1, transform: "translateY(0)" },
 ];
 const FADE_IN: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
-const FADE_OUT: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
+/** The ready chest goes once the open one covers it, so none shows through. */
+const FADE_OUT: Keyframe[] = [
+  { opacity: 1 },
+  { opacity: 1, offset: 0.5 },
+  { opacity: 0 },
+];
+const LIFT: Keyframe[] = [
+  { transform: "translateY(0)" },
+  { transform: "translateY(-1.5px)" },
+];
 
 /** Play each `.story-pay.is-chest` in `root`, from `start` ms on. */
 export function animateChestReveal(root: ParentNode, start: number) {
@@ -53,11 +65,19 @@ export function animateChestReveal(root: ParentNode, start: number) {
         fill: "backwards",
       });
       const opens = at + CHEST_REVEAL.openAt;
-      const closed = card.querySelector<SVGElement>(".story-chest-closed");
-      const open = card.querySelector<SVGElement>(".story-chest-open");
-      // The closed chest shows until its lid fades open (at rest, in CSS,
+      const ready = card.querySelector<HTMLElement>(".chest-art.is-ready");
+      const open = card.querySelector<HTMLElement>(".chest-art.is-open");
+      const glow = {
+        duration: CHEST_REVEAL.glow,
+        delay: at + CHEST_REVEAL.glowAt,
+        easing: "ease-in-out",
+        fill: "backwards",
+      } as const;
+      ready?.querySelector(".chest-shine")?.animate(FADE_IN, glow);
+      ready?.querySelector(".chest-body")?.animate(LIFT, glow);
+      // The ready chest shows until its lid fades open (at rest, in CSS,
       // only the open one shows: the still sheet's).
-      closed?.animate(FADE_OUT, {
+      ready?.animate(FADE_OUT, {
         duration: CHEST_REVEAL.open,
         delay: opens,
         fill: "backwards",

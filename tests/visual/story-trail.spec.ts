@@ -320,6 +320,45 @@ for (const size of SIZES)
       await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
     });
 
+    // A chest whose stars are in and that isn't paid (chest-bar.ts): ajar
+    // and glowing, slowly; with Reduce motion or Low graphics it stands
+    // still in its glow. Its rays stay clear of the masthead.
+    for (const still of [false, true])
+      test(`a chest ready to open ${still ? "stands still" : "glows"}`, async ({
+        page,
+      }, info) => {
+        // NOW has seven stars and no chest paid: the first is ready.
+        await openTrail(page, { inset: size.inset, still });
+        await settle(page);
+        const ready = page.locator(".wt-chest .chest-art.is-ready");
+        await expect(ready).toHaveCount(1);
+        const seen = await ready.evaluate((e) => {
+          const title = document.querySelector(".wm-head .pm-heading");
+          return {
+            loops: Array.from(e.querySelectorAll("svg")).map(
+              (s) => getComputedStyle(s).animationIterationCount,
+            ),
+            moving: e.getAnimations({ subtree: true }).length,
+            top: Math.min(
+              ...Array.from(e.querySelectorAll(".chest-shine path")).map(
+                (p) => p.getBoundingClientRect().top,
+              ),
+            ),
+            title: title?.getBoundingClientRect().bottom ?? NaN,
+          };
+        });
+        expect(seen.moving).toBe(still ? 0 : 2);
+        if (!still) expect(seen.loops).toEqual(["infinite", "infinite"]);
+        expect(seen.top, "rays over the title").toBeGreaterThanOrEqual(
+          seen.title,
+        );
+        await snap(
+          page,
+          info,
+          `story-trail-chest-ready-${size.name}${still ? "-still" : ""}`,
+        );
+      });
+
     test("after a win: stars fill, the road draws on, the token hops", async ({
       page,
     }, info) => {
