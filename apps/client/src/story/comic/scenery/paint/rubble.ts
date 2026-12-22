@@ -16,6 +16,7 @@ import {
   tone,
   trace,
   type Ctx,
+  pen,
 } from "./brush";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
@@ -150,7 +151,7 @@ function crack(c: Ctx) {
     mid.forEach(([x, y], i) =>
       i ? c.lineTo(x, y + half(i) + 3) : c.moveTo(x, y + half(i) + 3),
     );
-    c.lineWidth = 2;
+    c.lineWidth = pen(2.7);
     c.strokeStyle = css(VALE.rockLit, 0.6);
     c.stroke();
     return mid;

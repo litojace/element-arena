@@ -54,12 +54,13 @@ const lying = (down: number): Partial<CragmuffPose> => ({
 
 /**
  * Its forehead to the ground, holding the mountain still, `down` 0 to 1: its
- * front legs give, its whole body leans on its horns and shakes.
+ * front legs fold in under it, its whole body leans on its horns and shakes.
  */
 const bearing = (down: number, time: number): Partial<CragmuffPose> => ({
-  head: 0.72 * down,
-  pitch: 0.15 * down,
-  foldF: 0.45 * down,
+  head: 0.86 * down,
+  pitch: 0.47 * down,
+  foldF: down,
+  leg: { FL: -1.9 * down, FR: -1.8 * down, BL: 0, BR: 0 },
   brot: 0.007 * down * Math.sin(time * 34),
   bdy: 0.7 * down * Math.sin(time * 27 + 1),
 });

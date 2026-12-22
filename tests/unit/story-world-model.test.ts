@@ -48,6 +48,7 @@ describe("a chapter's trail", () => {
       id: "ch1.opening",
       open: true,
       read: false,
+      by: { trail: "main", when: "before", won: false },
     });
     expect(stops.filter((s) => s.kind === "stage")).toHaveLength(
       chapter.stages.length,
@@ -147,6 +148,32 @@ describe("Continue", () => {
     expect(next(upTo(keeper), new Set(["end"]), comics)).toBe("cliff");
     expect(next(upTo(keeper), new Set(["end", "cliff"]), comics)).toBe(side.id);
   });
+  it("tells a side stage's comics on the way to it and right after it, never on the main trail", () => {
+    // 22 Dec: "The Other Me" came between the coach and the canyon, before
+    // the player had chosen its side stage.
+    const side = chapter.stages.find((s) => s.trail === "side")!;
+    const comics = [
+      { id: "to-side", place: { before: side.id } },
+      { id: "side-won", place: { after: side.id } },
+    ];
+    const upTo = (n: number, ...more: string[]) => ({
+      stages: [...main.slice(0, n).map((s) => s.id), ...more].map((id) => won(id)),
+      claims: [],
+    });
+    const past = main.findIndex((s) => s.id === side.follows) + 1;
+    // Its side stage is open, but the next main stage comes first.
+    expect(next(upTo(past), NONE_READ, comics)).toBe(main[past].id);
+    // Won in the middle of the main trail, or late: told at once, once.
+    for (const n of [past, main.length]) {
+      expect(next(upTo(n, side.id), NONE_READ, comics)).toBe("side-won");
+      expect(next(upTo(n, side.id), new Set(["side-won"]), comics)).toBe(
+        n === past ? main[past].id : null,
+      );
+    }
+    // The main trail done: its comic, then the stage.
+    expect(next(upTo(main.length), NONE_READ, comics)).toBe("to-side");
+    expect(next(upTo(main.length), new Set(["to-side"]), comics)).toBe(side.id);
+  });
   /** A chapter whose one comic is its opening. */
   const OPENING = [{ id: "ch1.opening", place: { before: main[0].id } }];
   const nextStage = (progress: StoryProgress) =>
@@ -176,20 +203,28 @@ describe("Continue", () => {
       "c1-t1",
       "ch1.planA",
       "c1-t2",
+      "ch1.planB",
       "ch1.sprout",
       "c1-t3",
+      "ch1.planC",
       "ch1.acorn",
       "c1-t4",
       "ch1.coach",
+      "ch1.canyon",
       "c1-t5",
       "ch1.askWhy",
+      "ch1.knock",
       "c1-t7",
+      "ch1.knockWon",
       "ch1.goAway",
       "c1-t8",
       "ch1.goodWhile",
       "ch1.oneNight",
-      // The side stage last: Continue leads down the main trail first.
+      // The side stage last, with its comics: Continue leads down the main
+      // trail first.
+      "ch1.rump",
       "c1-s2",
+      "ch1.rumpWon",
     ]);
   });
   it("turns to the side stages once the main trail is won, then is done", () => {

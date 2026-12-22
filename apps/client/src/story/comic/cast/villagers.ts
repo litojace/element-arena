@@ -34,7 +34,7 @@ export const VILLAGERS = {
       picture: "prickle-spear",
       on: "armR",
       at: {
-        front: { x: 74, y: 8, w: 13 },
+        front: { x: 63, y: 8, w: 13 },
         side: { x: 60, y: 8, w: 13 },
         back: { x: 13, y: 8, w: 13 },
       },
