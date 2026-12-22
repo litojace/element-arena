@@ -76,6 +76,8 @@ export class SoundLibrary {
     if (!this.fetcher) return Promise.resolve();
     this.loading ??= (async () => {
       for (const id of Object.keys(SOUND_FILES) as SoundId[]) {
+        // Left out of this build (build-tools/story-cut.ts).
+        if (!SOUND_FILES[id].url) continue;
         try {
           const bytes = await this.fetcher!(SOUND_FILES[id].url);
           this.buffers.set(id, await decode(context, bytes));

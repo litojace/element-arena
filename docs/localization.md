@@ -115,7 +115,10 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
   sees. Ink on the edge of a neighbour's letters doesn't count: CI's
   Chromium can draw a heading's letter one pixel aside while the box under
-  it is lifted (`tests/visual/marks-cut.spec.ts` checks the check).
+  it is lifted. A box behind something solid (the Lobby's open seat under
+  an open comic or panel) is not judged: its words don't show, and what
+  moves over it is not its ink (`tests/visual/marks-cut.spec.ts` checks the
+  check).
 - **Room**: Spanish and Vietnamese run about a third longer than English,
   Japanese katakana words long too. Settings' buttons are one width (9.25em):
   a label must fit it. Look at every language at 667×375 before merging
@@ -273,6 +276,8 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Mission                  | Nhiệm vụ                    | Misión                               | 任务               | ミッション                     | 미션                 |
 | Journey                  | Lộ trình                    | Travesía                             | 旅程               | 旅路                           | 여정                 |
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
+| The Hum (story)          | Tiếng Ngân                  | el Son                               | 共鸣               | ひびき                         | 울림                 |
+| The wrong note (story)   | Nốt sai                     | la nota equivocada                   | 错音               | まちがった音                   | 틀린 음              |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
 | Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |

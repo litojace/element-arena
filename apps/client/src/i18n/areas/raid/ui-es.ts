@@ -274,7 +274,7 @@ const lines: Lines<typeof raidUi> = {
     "Usa tus habilidades más fuertes en cuanto aparezca CORAZÓN ABIERTO.",
   "raid.how.prismatail.3.cue": "Reconecta la luz cuando vuelva el escudo.",
   "raid.how.prismatail.avoid":
-    "Abanico: sal de la cuña con el color y los puntos del emblema. Destello: mantén Apartar la vista hasta que pase.",
+    "Abanico: sal de la cuña con el color y los puntos del emblema. Destello: mantén Apartar vista hasta que pase.",
   "raid.how.emberwing.goal":
     "Enciende los tres braseros a la vez para derribar a Lumiwick.",
   "raid.how.emberwing.1": "Ponte en un brasero",

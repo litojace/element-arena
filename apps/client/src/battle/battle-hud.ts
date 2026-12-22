@@ -57,6 +57,7 @@ import {
   type PracticeStat,
   savePracticePrefs,
 } from "../practice-panel";
+import { prismCourt } from "../prismatail-controls";
 import { showRewardReveal, takeNewRewards } from "../reward-reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
@@ -487,6 +488,7 @@ export function renderBattle() {
         : HUD.ready,
     );
   }
+  touch.setPair(!!myId && prismCourt(state));
   touch.downed = !!state.raid && !!myId && me.hp <= 0;
   touch.update(
     state.phase === "playing" && connected && !!myId && !knockedOut,

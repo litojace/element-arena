@@ -3,7 +3,7 @@
  * (apps/server/src/story/floor/octave/), and First Tussle's, said only when
  * they are needed (floor/first-tussle.ts).
  */
-export const FINALE_LINES = {
+export const C8_LINES = {
   finaleNoteDo: "Stand under it.",
   finaleNoteRe: "Pop it. Three hits.",
   finaleNoteMi: "Catch the one with a shadow.",

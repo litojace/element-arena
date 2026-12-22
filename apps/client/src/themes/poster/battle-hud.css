@@ -73,6 +73,15 @@
   border-radius: 0;
   background: var(--ink);
 }
+/* Turn mirror and Look away: bare names on Prismell's pale marble. */
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  button::after {
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-halo);
+}
 /* The joystick's knob keeps its gold (the thing under your thumb) with an
    ink rim and a hard drop in place of the glow. */
 :root[data-ui="poster"] body.battle-active .joystick-knob {
