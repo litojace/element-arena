@@ -12,9 +12,11 @@ import {
   WORLD_START,
   type WorldRegion,
 } from "../../../world/world-regions";
+import { MAP_LIGHTS } from "../map-lights";
 import { FRAME } from "../vale-frame";
 import { bloom, css, fbm, hex, mix, texture, trace, type Ctx } from "./brush";
 import { layer } from "./coilworks-frame";
+import { cut } from "./cut-picture";
 import {
   CREAM,
   DISC,
@@ -187,8 +189,8 @@ export const MAP_NIGHT_SET: ScenerySet = {
       },
       { opaque: true },
     ),
-    "map-spire-light": layer((c) => spireLight(c, SPIRE)),
-    "map-way-back": layer(wayBack),
-    "map-vale-light": layer(valeLight),
+    "map-spire-light": cut(MAP_LIGHTS.spire, (c) => spireLight(c, SPIRE)),
+    "map-way-back": cut(MAP_LIGHTS.wayBack, wayBack),
+    "map-vale-light": cut(MAP_LIGHTS.vale, valeLight),
   },
 };

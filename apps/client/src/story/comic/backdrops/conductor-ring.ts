@@ -3,6 +3,7 @@
  * conductor-ring.ts): its lower deck, its top in the storm and after it, and
  * its south stair at dawn.
  */
+import { RING_CAP } from "../scenery/ring-cap";
 import type { Backdrop } from "./backdrop";
 
 export const CONDUCTOR_RING_BACKDROPS = {
@@ -31,7 +32,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
     layers: {
       far: [{ picture: "coilworks-far-clear" }],
       mid: [{ picture: "ring-top" }],
-      near: [{ picture: "ring-cap" }],
+      near: [{ picture: "ring-cap", box: RING_CAP }],
     },
     ground: "painted",
     light: "moon",
@@ -68,7 +69,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
     layers: {
       far: [{ picture: "ring-south" }],
       mid: [{ picture: "ring-stair" }],
-      near: [{ picture: "ring-cap" }],
+      near: [{ picture: "ring-cap", box: RING_CAP }],
     },
     ground: "painted",
   },

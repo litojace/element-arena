@@ -4,6 +4,7 @@
  * barrier, with a coil at each side; and its south stair at dawn
  * (conductor-ring-south.ts). Its machines are the raid arena's own (world-art/conductor-ring-parts.ts).
  */
+import { RING_CAP } from "../ring-cap";
 import {
   capBank,
   desk,
@@ -14,6 +15,7 @@ import { FRAME, HORIZON } from "../vale-frame";
 import { bloom, css, fbm, ink, mix, pen, type Ctx, type RGB } from "./brush";
 import { plate, slab, stormShade, underfoot } from "./coilworks-form";
 import { layer, leftPiece } from "./coilworks-frame";
+import { cut } from "./cut-picture";
 import { slabFloor } from "./coilworks-ground";
 import { house } from "./coilworks-houses";
 import {
@@ -289,7 +291,7 @@ export const CONDUCTOR_RING_SET = {
     "ring-top": layer(top),
     "ring-top-live": layer(topLive),
     "ring-lower": layer(lower),
-    "ring-cap": layer(nearCap),
+    "ring-cap": cut(RING_CAP, nearCap),
     "ring-south": layer(south, { opaque: true }),
     "ring-stair": layer(stair),
     "ring-coil": leftPiece(NEAR_COIL.w, NEAR_COIL.h, nearCoil(true)),
