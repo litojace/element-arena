@@ -417,6 +417,8 @@
   text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
+  /* A line may say where it breaks ("\n"), as lettered sound may. */
+  white-space: pre-line;
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-lettered {
   animation: sc-fade 500ms ease-out var(--at) both;

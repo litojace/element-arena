@@ -4,18 +4,31 @@
  * "Opening", with their drawing and motion notes).
  */
 import { previously } from "../previously";
-import { chapter2, ORDER_ON_CHEST, ORDER_UNDER_ARM } from "./chapter-2";
+import {
+  chapter2,
+  ORDER_HELD_UP,
+  ORDER_ON_CHEST,
+  ORDER_UNDER_ARM,
+} from "./chapter-2";
+import { CHAPTER_1_GOOD_WHILE } from "./chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapter-1-one-night";
 
+/** When Tidefin has the order off you (3). */
+const TAKEN_AT = 1350;
 /** Where Tidefin stands on the boardwalk as it talks to you (3, 3a). */
 const TIDEFIN_ON_DECK = { x: 60, bottom: 14, height: 37.5 } as const;
 
 export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
-  // Panel 0: the letter in Pillarfoot's well, as chapter 1 left it.
-  previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+  // Before: the mountain that sat down, then the order in Pillarfoot's well.
+  previously(CHAPTER_1_GOOD_WHILE, "quiet", {
     caption: "story.ch2.before.last",
-    cue: "water",
   }),
+  previously(
+    CHAPTER_1_ONE_NIGHT,
+    "royal-order",
+    { caption: "story.ch2.before.followed", cue: "water", written: true },
+    "previously-order",
+  ),
   {
     // Panel 1 · establishing · eye level, from the ladder's top · 7.5 s.
     id: "flats",
@@ -71,17 +84,62 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             top: 24,
             at: 4300,
           },
-          {
-            who: "barnacleAdrift",
-            line: "story.ch2.opening.teaTime",
-            left: 4,
-            right: 40,
-            top: 37,
-            at: 5700,
-          },
         ],
         caption: "story.ch2.opening.place",
         captionAt: 1400,
+      },
+    ],
+  },
+  {
+    // Nearer: why the sea is all over the place, over a cup of tea.
+    id: "tea-bell",
+    panels: [
+      {
+        backdrop: "shallows-low-tide",
+        width: 1,
+        ms: 5600,
+        cues: [{ at: 200, cue: "trickle", volume: 0.7 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.03 },
+          to: { x: 0, y: 0, zoom: 1.08 },
+          ms: 5000,
+        },
+        actors: [
+          {
+            who: "you",
+            pose: "idle",
+            facing: "left",
+            tag: true,
+            beats: [{ at: 3200, pose: "blink" }],
+            has: ORDER_UNDER_ARM,
+            spot: { x: 60, bottom: 14, height: 38 },
+          },
+          {
+            who: "barnacleAdrift",
+            pose: "sit",
+            facing: "down",
+            spot: { x: 33, bottom: 19, height: 42 },
+            floats: 5,
+          },
+        ],
+        bubbles: [
+          {
+            who: "barnacleAdrift",
+            line: "story.ch2.opening.teaBell",
+            left: 4,
+            right: 22,
+            top: 4,
+            at: 400,
+          },
+          {
+            who: "barnacleAdrift",
+            line: "story.ch2.opening.cross",
+            left: 4,
+            right: 22,
+            top: 18,
+            at: 3000,
+          },
+        ],
       },
     ],
   },
@@ -148,13 +206,14 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
     ],
   },
   {
-    // Panel 3 · medium close · 4 s: Tidefin, out of the water.
+    // Panel 3 · medium close: Tidefin, out of the water, has the order from
+    // under your arm before you know it, and holds the seal to the light.
     id: "tidefin",
     panels: [
       {
         backdrop: "shallows-flooded",
         width: 1,
-        ms: 5000,
+        ms: 6200,
         cues: [
           { at: 50, cue: "splash" },
           { at: 900, cue: "wetSteps" },
@@ -187,7 +246,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             facing: "right",
             tag: true,
             moods: [{ at: 300, mood: "focus" }],
-            beats: [{ at: 1300, pose: "blink" }],
+            beats: [{ at: TAKEN_AT + 500, pose: "blink" }],
+            has: { ...ORDER_UNDER_ARM, until: TAKEN_AT },
             spot: { x: 26, bottom: 14, height: 38 },
           },
           {
@@ -195,11 +255,19 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "idle",
             facing: "left",
             mood: "happy",
-            moods: [{ at: 3500, mood: "focus" }],
+            moods: [{ at: 4400, mood: "focus" }],
             begins: { x: 13, up: -14 },
-            legs: [{ at: 120, ms: 500, to: { x: 0, up: 0 }, leap: 22 }],
+            legs: [
+              { at: 120, ms: 500, to: { x: 0, up: 0 }, leap: 22 },
+              { at: 850, ms: 450, to: { x: -21 }, gait: "run" },
+              { at: 1700, ms: 600, to: { x: 0 }, gait: "run" },
+            ],
+            turns: [
+              { at: 1700, facing: "right" },
+              { at: 2300, facing: "left" },
+            ],
             comes: { at: 80, ms: 140 },
-            has: ORDER_ON_CHEST,
+            has: { ...ORDER_HELD_UP, from: TAKEN_AT },
             spot: TIDEFIN_ON_DECK,
           },
         ],
@@ -211,6 +279,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             tilt: 7,
             size: "loud",
             at: 200,
+            until: 2300,
           },
         ],
         bubbles: [
@@ -218,17 +287,79 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             who: "tidefin",
             line: "story.ch2.opening.sameSeal",
             left: 5,
-            right: 34,
+            right: 14,
             top: 5,
-            at: 1100,
+            at: 2400,
+          },
+          {
+            who: "tidefin",
+            line: "story.ch2.opening.nobodyVoted",
+            left: 5,
+            right: 14,
+            top: 20,
+            at: 4400,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // …and somebody up on the bakery's roof says what is really wrong.
+    id: "our-note",
+    panels: [
+      {
+        backdrop: "shallows-flooded",
+        width: 1,
+        ms: 5200,
+        cues: [{ at: 100, cue: "chime" }],
+        camera: {
+          from: { x: -6, y: 6, zoom: 1.16 },
+          to: { x: -3, y: 3, zoom: 1.08 },
+          ms: 2600,
+        },
+        actors: [
+          {
+            who: "glacelle",
+            pose: "sit",
+            facing: "left",
+            noShadow: true,
+            layer: "mid",
+            spot: { x: 73.2, bottom: 62, height: 25 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 28, bottom: 17, height: 37 },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "normal",
+            turns: [{ at: 3300, facing: "left" }],
+            moods: [{ at: 3300, mood: "focus" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 53, bottom: 17, height: 36.5 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.opening.ourNote",
+            left: 2,
+            right: 20,
+            top: 6,
+            at: 700,
           },
           {
             who: "tidefin",
             line: "story.ch2.opening.alone",
             left: 5,
             right: 34,
-            top: 20,
-            at: 2900,
+            top: 31,
+            at: 3400,
           },
         ],
       },
@@ -241,7 +372,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
       {
         backdrop: "shallows-flooded",
         width: 1,
-        ms: 1400,
+        ms: 3400,
         camera: {
           from: { x: 0, y: 0, zoom: 1.03 },
           to: { x: 0, y: 0, zoom: 1.05 },
@@ -252,7 +383,9 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             who: "tidefin",
             pose: "idle",
             facing: "left",
-            mood: "happy",
+            mood: "normal",
+            moods: [{ at: 2400, mood: "happy" }],
+            has: ORDER_ON_CHEST,
             spot: { ...TIDEFIN_ON_DECK, x: 62 },
           },
           {
@@ -266,11 +399,19 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         bubbles: [
           {
             who: "tidefin",
+            line: "story.ch2.opening.keepUpWithMe",
+            left: 40,
+            right: 4,
+            top: 7,
+            at: 300,
+          },
+          {
+            who: "tidefin",
             line: "quips.tidefin.duel",
             left: 40,
             right: 4,
-            top: 9,
-            at: 300,
+            top: 22,
+            at: 2400,
           },
         ],
       },

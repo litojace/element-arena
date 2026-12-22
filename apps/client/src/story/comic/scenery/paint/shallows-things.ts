@@ -7,12 +7,15 @@
  * - `shallows-teacup`: the captain's, tea in it;
  * - `shallows-order`: the royal order rolled up, its seal on it (panels 1
  *   and 3);
- * - `shallows-pearls`: a basket of Coral's pearls (panel 5);
+ * - `shallows-pearls`: a basket of Coral's pearls (panel 5), and
+ *   `shallows-pearl`, one of them loose;
+ * - `shallows-note`: what is pinned to Mossloth (panel 7a);
  * - `shallows-ring`: the ring of light an Echo leaves as it pops, lying on
  *   the ground (panel 9).
  */
 import {
   blob,
+  castShade,
   clamp01,
   css,
   fbm,
@@ -160,6 +163,18 @@ function order(c: Ctx) {
   royalSeal(c, x + 2, y + 20);
 }
 
+/** A pearl's round, lit from the upper left; its path stays for the pen. */
+function pearlBall(c: Ctx, x: number, y: number, r: number) {
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  const g = c.createRadialGradient(x - r * 0.3, y - r * 0.34, 1, x, y, r);
+  g.addColorStop(0, css(SHALLOWS.pearl));
+  g.addColorStop(0.6, css(tone(SHALLOWS.pearl, -0.08)));
+  g.addColorStop(1, "rgb(214,186,196)");
+  c.fillStyle = g;
+  c.fill();
+}
+
 const PEARLS = { w: 330, h: 230 } as const;
 const REED: RGB = [198, 150, 88];
 /** A low wicker basket, pearls heaped in it. */
@@ -183,14 +198,7 @@ function pearls(c: Ctx) {
         19 + dice() * 3,
       ]);
   for (const [px, py, r] of heap.sort((a, b) => a[1] - b[1])) {
-    c.beginPath();
-    c.arc(px, py, r, 0, Math.PI * 2);
-    const g = c.createRadialGradient(px - 6, py - 7, 1, px, py, r);
-    g.addColorStop(0, css(SHALLOWS.pearl));
-    g.addColorStop(0.6, css(tone(SHALLOWS.pearl, -0.08)));
-    g.addColorStop(1, "rgb(214,186,196)");
-    c.fillStyle = g;
-    c.fill();
+    pearlBall(c, px, py, r);
     ink(c, 1.8, 0.7);
   }
   const wall: [number, number][] = [];
@@ -236,6 +244,103 @@ function pearls(c: Ctx) {
   c.stroke();
 }
 
+const PEARL = { w: 96, h: 96 } as const;
+/** One of Coral's pearls, loose on the sand, its shade under it. */
+function pearl(c: Ctx) {
+  const [x, y, r] = [46, 42, 34];
+  castShade(
+    c,
+    (s) => {
+      s.beginPath();
+      s.ellipse(x + 8, y + r - 1, r * 0.95, 9, 0, 0, Math.PI * 2);
+      s.fill();
+    },
+    5,
+  );
+  pearlBall(c, x, y, r);
+  // The sky in it, and the sand's warm light from under.
+  blob(c, x - 11, y - 13, 10, 8, [255, 255, 255], 0.95);
+  blob(c, x + 9, y + 18, 17, 8, SHALLOWS.sunGlow, 0.4);
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  ink(c, 2.4, 0.8);
+}
+
+const NOTE = { w: 210, h: 230 } as const;
+/**
+ * A note somebody pinned on with a thorn, in a hand so slow its lines sag
+ * (Terradon's; the bottle's letter is too): scrawl, no word to read.
+ */
+function note(c: Ctx) {
+  const sheet: [number, number][] = [
+    [22, 30],
+    [104, 22],
+    [186, 34],
+    [190, 120],
+    [184, 190],
+    [160, 208],
+    [92, 204],
+    [20, 210],
+    [16, 118],
+  ];
+  castShade(
+    c,
+    (s) => {
+      trace(
+        s,
+        sheet.map(([x, y]) => [x + 5, y + 7]),
+      );
+      s.fill();
+    },
+    6,
+  );
+  trace(c, sheet);
+  c.fillStyle = css(SHALLOWS.paper);
+  c.fill();
+  trace(c, sheet);
+  grain(c, { x: 0, y: 0, w: NOTE.w, h: NOTE.h }, 1, (x, y) => [
+    ...tone(
+      SHALLOWS.paper,
+      0.16 - (y / NOTE.h) * 0.26 + (fbm(x / 6, y / 22, 621, 3) - 0.5) * 0.14,
+    ),
+    255,
+  ]);
+  // Four lines, each sleepier than the last.
+  const dice = rng(623);
+  [70, 100, 130, 160].forEach((y, row) => {
+    const to = [168, 152, 162, 98][row];
+    c.beginPath();
+    c.moveTo(38, y);
+    for (let x = 38; x < to; x += 8) {
+      const sag = ((x - 38) / 130) ** 2 * (3 + row * 3);
+      const loop = (dice() > 0.22 ? 1 : 0.1) * (6 + dice() * 5);
+      c.quadraticCurveTo(x + 3, y + sag - loop, x + 8, y + sag);
+    }
+    ink(c, 4.4, 0.78);
+  });
+  // The corner that curls, and the page's own edge.
+  c.beginPath();
+  c.moveTo(184, 190);
+  c.quadraticCurveTo(160, 184, 160, 208);
+  c.closePath();
+  c.fillStyle = css(tone(SHALLOWS.paper, -0.22));
+  c.fill();
+  ink(c, 2.4, 0.7);
+  trace(c, sheet);
+  ink(c, 3.4, 0.85);
+  // The thorn through the top.
+  blob(c, 108, 45, 11, 6, [60, 34, 18], 0.4);
+  c.beginPath();
+  c.moveTo(96, 12);
+  c.quadraticCurveTo(112, 14, 118, 26);
+  c.quadraticCurveTo(114, 38, 102, 46);
+  c.quadraticCurveTo(104, 30, 96, 12);
+  c.closePath();
+  c.fillStyle = css(tone(SHALLOWS.woodShade, -0.1));
+  c.fill();
+  ink(c, 3, 0.9);
+}
+
 const RING = { w: 900, h: 240 } as const;
 /** Light lying on the ground in a ring, soft inside and out. */
 function ring(c: Ctx) {
@@ -262,6 +367,8 @@ export const SHALLOWS_THINGS_SET = {
     "shallows-teacup": { ...CUP, scale: 1, paint: teacup },
     "shallows-order": { ...ORDER, scale: 1, paint: order },
     "shallows-pearls": { ...PEARLS, scale: DEN_SCALE, paint: pearls },
+    "shallows-pearl": { ...PEARL, scale: DEN_SCALE, paint: pearl },
+    "shallows-note": { ...NOTE, scale: DEN_SCALE, paint: note },
     "shallows-ring": { ...RING, scale: DEN_SCALE, paint: ring },
   },
 } satisfies ScenerySet;

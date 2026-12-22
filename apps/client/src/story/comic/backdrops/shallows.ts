@@ -124,6 +124,12 @@ export const SHALLOWS_BACKDROPS = {
     [{ picture: "shallows-far-soft" }, { picture: "shallows-flood-soft" }],
     "shallows-dock-soft",
   ),
+  // Driftdock's end, the Flats open past it (4), and far out on them (5).
+  "shallows-dock-end": place(
+    [...DAY, { picture: "shallows-ebb" }],
+    "shallows-dock-end",
+  ),
+  "shallows-flats": place(DAY, "shallows-ebb"),
   // The Wreck (5, 6), the frozen pool (7), the marsh (7a, 9).
   "shallows-wreck": place(DAY_AT_WRECK, "shallows-wreck"),
   "shallows-pool": place(EVENING, "shallows-pool", {

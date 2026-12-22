@@ -14,49 +14,85 @@ export const storyC2 = {
   "story.ch2.title": "Tide's Out",
   // Previously (panel 0).
   "story.ch2.before.last":
-    "Last time: a mountain sat down. Then the well filled with the sea.",
+    "Last time: a mountain sat down. Then a royal order came up the well.",
+  "story.ch2.before.followed":
+    "You followed the salt water to find out who sent it.",
   // Before T1 (panels 1 to 3b).
   "story.ch2.captainBarnacle": "Captain Barnacle",
   "story.ch2.opening.place":
     "Pearlwater Shallows. The tide keeps its own hours. Lately, nobody else's.",
   "story.ch2.opening.holdOn": "Afternoon. You'll want to hold on to something.",
-  "story.ch2.opening.teaTime": "It's nearly tea time. The tide loves tea time.",
+  "story.ch2.opening.teaBell":
+    "I ring the tea bell, the tide comes in. A hundred years, never late.",
+  "story.ch2.opening.cross":
+    "This week it comes when it's cross. It is quite often cross.",
   "story.ch2.opening.decree": "BY ROYAL ORDER:\nHIGH TIDE. NOW.",
   "story.ch2.opening.sameSeal":
     "Same seal. Tidelotl's. It posts them down every well there is.",
+  "story.ch2.opening.nobodyVoted":
+    "It made itself king of the sea. Nobody voted.",
+  "story.ch2.opening.ourNote":
+    "Tidelotl keeps our note, RE. When it sulks, the whole sea sulks.",
   "story.ch2.opening.alone": "I'm handling it. Alone.",
+  "story.ch2.opening.keepUpWithMe":
+    "You want to come? You'd have to keep up with me.",
   "story.ch2.opening.related": "Are you two related?",
   "story.ch2.opening.fast": "Fast is my favorite speed.",
   "story.ch2.opening.notRelated": "We're not related.",
   "story.ch2.opening.mightBe": "…We might be related.",
   // After T1 (panel 4).
   "story.ch2.pearls.landCreature": "Okay. You're fast. For a land creature.",
-  "story.ch2.pearls.stillOut":
-    "Coral's pearls are still out on the flats. Tide's back at tea time.",
+  "story.ch2.pearls.hello":
+    "Hi. I'm Glacelle. That's Tidefin. It's always like this.",
+  "story.ch2.pearls.marbles":
+    "My pearls! I put them out to dry, and the Echoes are playing marbles!",
+  "story.ch2.pearls.helpMe":
+    "The tide's due back any minute. Help me grab them?",
   "story.ch2.pearls.keepUp": "Keep up! Or don't! I'm fine!",
   // After T2 (panel 5, then S2's own stop, 4a).
   "story.ch2.wreck.theScroll":
     "Current's strong. I came back for, um. The scroll.",
   "story.ch2.wreck.youHaveIt": "You have the scroll.",
   "story.ch2.wreck.forNothing": "…Then I came back for nothing. Obviously.",
+  "story.ch2.wreck.letItWin": "I didn't fall. I let the wave win.",
+  "story.ch2.wreck.ridingIt":
+    "It's turning again. And there are Echoes riding it.",
   "story.ch2.roof.myFleet": "My fleet. All one of it.",
   "story.ch2.roof.whichWay": "Ship ahoy! …Which way's the sea?",
+  "story.ch2.roof.notOnTheList":
+    "Those two are not on the crew list. Clear them off, would you?",
+  "story.ch2.roof.ringTheBell":
+    "Then I'll ring the bell, and the tide can bring her down.",
   // After T3 (panel 6).
   "story.ch2.slide.madeASlide": "Oops. Made a slide.",
   "story.ch2.slide.again": "AGAIN!",
+  "story.ch2.slide.iGoFirst": "I made it. I go first.",
+  "story.ch2.slide.theRules": "No! Whoever wins goes first! That's the rules!",
+  "story.ch2.slide.acceptable": "…Acceptable.",
   // After T4 (panel 7, then S1's own stop, 7a).
   "story.ch2.ice.notMean": "It isn't mean, you know. Tidelotl.",
   "story.ch2.ice.floods": "It floods its beach so nobody can stand on it.",
   "story.ch2.ice.alone": "Then nobody does. And it's alone. Not so cool.",
+  "story.ch2.reeds.note": "There's a note on it. “Owes Terradon a tussle.”",
+  "story.ch2.reeds.today": "Oh… is that… today?",
+  "story.ch2.reeds.turnedUp":
+    "The tussle got tired of waiting. It turned up by itself.",
   "story.ch2.reeds.seedlings": "The tide's eating your seedlings.",
   "story.ch2.reeds.thingsGrow": "It'll sort itself out. Things grow.",
+  "story.ch2.reeds.eventually": "Tell Terradon I came. Eventually.",
+  // Before T5: the two on the marsh path.
+  "story.ch2.stuck.myFace": "That's my face. On somebody very rude.",
+  "story.ch2.stuck.imFaster": "And that's me. I'm faster. Watch.",
+  "story.ch2.stuck.littleHelp": "…Okay. Little help?",
   // After T5 (panels 8 and 9).
   "story.ch2.marsh.poppedThose": "You popped those. The ones coming at me.",
   "story.ch2.marsh.thanks": "…Thanks. I don't usually wait for anyone.",
   "story.ch2.marsh.anytime": "Anytime.",
   "story.ch2.marsh.sayThatSlower": "Say that slower.",
   "story.ch2.marsh.no": "No.",
-  "story.ch2.marsh.see": "See?",
+  "story.ch2.marsh.oneDown": "One down.",
+  "story.ch2.marsh.twoUp": "…Two up.",
+  "story.ch2.marsh.see": "SEE?\nYOU'RE MAKING IT WORSE.",
   // Before T8 (panel 10).
   "story.ch2.idol.halt": "HALT! By royal order!",
   "story.ch2.idol.out": "You lot and your tussling shook my sea. So: OUT.",

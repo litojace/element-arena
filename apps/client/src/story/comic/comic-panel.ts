@@ -62,7 +62,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     shade.style.opacity = String(alphaAt(a, Infinity) * near);
   }
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
     figure.style.opacity = String(alphaAt(a, Infinity));

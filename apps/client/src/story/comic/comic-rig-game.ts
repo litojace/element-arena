@@ -215,9 +215,9 @@ export class ComicRigGame {
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 
-  /** Lets the figure at `index` fade as one, if it ever isn't whole. */
-  private whole({ echo, comes, leaves }: ComicActor, index: number) {
-    if (!echo && !comes && !leaves) return undefined;
+  /** Lets the figure at `index` fade or turn over as one, if it ever does. */
+  private whole({ echo, comes, leaves, turned }: ComicActor, index: number) {
+    if (!echo && !comes && !leaves && !turned) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
     return new WholeFigure(this.scene, middle - half, middle + half);
@@ -400,6 +400,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
+          ms,
         },
         x,
         y,
@@ -407,7 +408,17 @@ export class ComicRigGame {
         scale,
         c.whole ? 1 : f.alpha,
       );
-      if (c.whole) c.whole.alpha = f.alpha;
+      if (c.whole) {
+        c.whole.alpha = f.alpha;
+        const { turned } = c.actor;
+        if (turned)
+          c.whole.turned = {
+            by: (turned * Math.PI) / 180,
+            // Its middle: where its still turns too (panel-nodes.ts).
+            x: (x + (scale * (figure.left + figure.right)) / 2) * this.density,
+            y: (y + (scale * (figure.top + figure.bottom)) / 2) * this.density,
+          };
+      }
       if (c.shade) followShade(c.shade, f, p.width);
     }
   }

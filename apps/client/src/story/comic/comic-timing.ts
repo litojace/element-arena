@@ -13,6 +13,7 @@ import type {
   ComicActor,
   ComicPanel,
   Facing,
+  ThingInHand,
 } from "./comic-types";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
@@ -140,6 +141,10 @@ export function heldAt(a: ComicActor, ms: number): AnimationState {
   for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
   return pose;
 }
+
+/** Whether a thing is in its hands `ms` into the panel (it may be handed on). */
+export const inHand = ({ from = 0, until }: ThingInHand, ms = Infinity) =>
+  ms >= from && (until === undefined || ms < until);
 
 /** Which way an actor looks at `ms`: its last turn by then, or its first way. */
 export function facingAt(a: ComicActor, ms: number): Facing {
