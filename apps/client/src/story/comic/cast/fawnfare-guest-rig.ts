@@ -50,7 +50,6 @@ export async function prepareFawnfare(): Promise<RigMaker> {
         const own = landed ? "bump" : (MOVES[doing.move] ?? "stand");
         const time = now / 1000;
         layer.setPosition(x, y).setScale(scale).setAlpha(alpha);
-        const sounds = landed ? note.at(now) : undefined;
         const at = paintFawnfare(layer, {
           x: 0,
           y: 0,
@@ -62,11 +61,10 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           time,
           facing: order.facing,
           noShadow: true,
-          ...(sounds && { sounds }),
           ...(mood && { expression: FACES[mood] }),
         });
         layer.clear();
-        if (sounds && at) note.drawRings(layer, at.forkTip, sounds.hum);
+        if (landed && at) note.draw(layer, now, at);
       },
       destroy: () => layer.destroy(),
     };

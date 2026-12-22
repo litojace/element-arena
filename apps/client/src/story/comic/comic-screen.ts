@@ -60,7 +60,6 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   const layer = document.createElement("section");
   layer.className = "story-comic";
   layer.classList.toggle("is-moving", stage.moving);
-  layer.classList.toggle("has-rigs", stage.live);
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", t("story.comic.label"));
@@ -81,7 +80,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
       ...page.panels.map((panel, i) =>
         buildPanel(
           panel,
-          { pose: (a) => stage.still(a), prop: (rock) => stage.prop(rock) },
+          { pose: (a) => stage.still(a), prop: (p) => stage.prop(p) },
           i,
         ),
       ),
@@ -167,12 +166,12 @@ function showComic(
         state.shown - 1
       ];
     if (node === playing) return false;
-    playing?.classList.remove("is-live", "is-playing");
+    playing?.classList.remove("is-live", "is-playing", "is-rigged");
     playing = node;
     playedAt = performance.now();
     finished = false;
     node.classList.add("is-playing");
-    stage.play(panel, node, !stage.moving);
+    node.classList.toggle("is-rigged", stage.play(panel, node, !stage.moving));
     cues.play(panel, carried);
     carried = false;
     return true;

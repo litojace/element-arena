@@ -1,4 +1,5 @@
 import { STAR_SOUNDS } from "./files/stars";
+import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import { STORY_FINALE_SOUNDS } from "./files/story-finale";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
@@ -20,6 +21,7 @@ import type { CueId } from "../sfx-recipes";
 const ALL = {
   ...STORY_COMIC_SOUNDS,
   ...STAR_SOUNDS,
+  ...STORY_CHAPTER_1_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
   ...STORY_NOTE_SOUNDS,
   ...STORY_FINALE_SOUNDS,
@@ -29,6 +31,7 @@ const ALL = {
 export const SOUND_SETS = [
   STORY_COMIC_SOUNDS,
   STAR_SOUNDS,
+  STORY_CHAPTER_1_SOUNDS,
   STORY_SHALLOWS_SOUNDS,
   STORY_NOTE_SOUNDS,
   STORY_FINALE_SOUNDS,

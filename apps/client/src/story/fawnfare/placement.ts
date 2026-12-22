@@ -41,17 +41,16 @@ const turn = (p: Pt, about: Pt, a: number): Pt => {
 const add = (p: Pt, d: Pt): Pt => [p[0] + d[0], p[1] + d[1]];
 const angle = (v: Pt) => Math.atan2(v[1], v[0]);
 const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
+const between = (a: Pt, b: Pt, k: number): Pt => [
+  a[0] + (b[0] - a[0]) * k,
+  a[1] + (b[1] - a[1]) * k,
+];
 const length = (v: Pt) => Math.hypot(v[0], v[1]) || 1;
 
+/** Its brow, this far from the root of the buds to the mouth. */
+const BROW = 0.4;
 /** How far a raised leg may stretch or shrink to reach. */
 const REACH: [number, number] = [0.8, 1.2];
-
-/** The expression a part shows: a pose may give the eyes or ears their own. */
-function wornBy(part: string, pose: Pose) {
-  if (part === "eyes") return pose.eyes;
-  return EARS.has(part) ? pose.ears : pose.expression;
-}
-const EARS: ReadonlySet<string> = new Set(["ears", "ear", "earFar"]);
 
 /** Each piece of a view placed for a pose, back to front, and its anchors. */
 export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
@@ -74,7 +73,11 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     rot: number,
     sx = 1,
     sy = 1,
-    frame = art.frameOf(view, part, wornBy(part, pose)),
+    frame = art.frameOf(
+      view,
+      part,
+      part === "eyes" ? pose.eyes : pose.expression,
+    ),
     list = placements,
   ) => {
     if (frame)
@@ -92,7 +95,7 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
         put(part, j.head, H(j.head), body.rot + headRot);
         break;
       case "fork":
-        putFork(part);
+        put(part, j.fork, H(j.fork), body.rot + headRot + pose.fork);
         break;
       case "ruff":
         // Between the body and the head: it follows the head half way.
@@ -127,19 +130,6 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
         break;
       }
     }
-  }
-  function putFork(part: string) {
-    const { length, whole } = pose.forkReach;
-    const seen = whole ? "down" : view;
-    put(
-      part,
-      joints(stage, seen).fork,
-      H(j.fork),
-      body.rot + headRot + pose.fork,
-      1,
-      length,
-      art.frameOf(seen, part, pose.expression),
-    );
   }
   function placeLeg(part: string, l: LegPose) {
     const spec = j.legs[part];
@@ -185,7 +175,6 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
         raisedLast,
       );
   }
-  if (pose.forkReach.whole) bringForward(placements, "antlers", "head");
   // Raised legs are in front of everything, the far one first.
   const mirror = facing === "right";
   const all = [...placements, ...raisedLast];
@@ -193,27 +182,18 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     const a = rooted({ ...ANCHOR, x: p[0], y: p[1] }, j, root, mirror);
     return { x: a.x, y: a.y };
   };
-  const long = j.fork[1] + (j.forkTip[1] - j.fork[1]) * pose.forkReach.length;
-  const tip = turn([j.forkTip[0], long], j.fork, pose.fork);
+  const tip = turn(j.forkTip, j.fork, pose.fork);
   return {
     pieces: all.map((p) => rooted(p, j, root, mirror)),
-    /** Where its rings and notes start, and its head and mouth. */
+    /** Where its rings and notes start, its head, its mouth and the brow it bumps with. */
     anchors: {
       forkTip: anchor(H(tip)),
       head: anchor(H(j.head)),
       mouth: anchor(H(j.mouth)),
+      brow: anchor(H(between(j.fork, j.mouth, BROW))),
     },
   };
 }
-/** Draw `part` right over `over` instead of where the drawing has it. */
-function bringForward(all: Placement[], part: string, over: string) {
-  const [from, to] = [part, over].map((p) =>
-    all.findIndex((x) => x.part === p),
-  );
-  if (from < 0 || to < from) return;
-  all.splice(to, 0, ...all.splice(from, 1));
-}
-
 const ANCHOR: Placement = {
   part: "anchor",
   frame: "",

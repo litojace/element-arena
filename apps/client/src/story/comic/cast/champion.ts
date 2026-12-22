@@ -2,30 +2,73 @@
 import type { CharacterId } from "@arena/shared";
 import { rigAssets } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
-import type { SkinLook } from "../../../creature-design";
-import { poseFor } from "../comic-actors";
+import type { RigPixels } from "../../../animation/rig-raster";
+import { poseFor, type PoseOrder } from "../comic-actors";
+import { emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
 const SEATED_MS = 1000;
 
+/** The rig draws its art at half size (rig.ts): art units a rig unit. */
+const ART_PER_RIG_UNIT = 2;
+
+/** Its parts' pixels, and how many of them an art unit is. */
+export interface ChampionArt {
+  pixels: RigPixels;
+  zoom: number;
+}
+
+/** The textures a pose's champion is drawn with. */
+export const championAssets = (
+  champion: CharacterId,
+  { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
+) => (emptyHands ? emptyHandedAssets(champion) : rigAssets(champion, skin));
+
+/** The rig keeps the look it was given: a pose has no skin for these hands. */
+class EmptyHandedRig extends FighterRig {
+  override wear() {}
+}
+
 export const championRig =
-  (champion: CharacterId, skin: SkinLook | null): RigMaker =>
-  (scene, depth): ComicRig => {
-    const rig = new FighterRig(scene, champion, rigAssets(champion, skin));
+  (
+    champion: CharacterId,
+    look: Pick<PoseOrder, "skin" | "emptyHands">,
+    { pixels, zoom }: ChampionArt,
+  ): RigMaker =>
+  (scene, depth, order): ComicRig => {
+    const assets = championAssets(champion, look);
+    const Rig = look.emptyHands ? EmptyHandedRig : FighterRig;
+    const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
+    // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)
+    const seen = `rig-${champion}-${order.facing}-`;
     return {
+      parts: assets
+        .filter((a) => a.key.startsWith(seen))
+        .map(({ key }) => ({
+          key,
+          painted: zoom * ART_PER_RIG_UNIT,
+          setShare: (share) => pixels.setShare(key, share),
+        })),
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },
-      render({ order, held, speed, mood }, x, y, now, scale, alpha) {
+      render({ order, held, speed, mood, crest }, x, y, now, scale, alpha) {
         // Seated as the panel opens: it sits already, it doesn't sit down.
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
         rig.root.setScale(scale);
-        rig.render(poseFor(order, held, speed, mood), x, y, now, alpha, false);
+        rig.render(
+          poseFor(order, held, speed, mood, crest),
+          x,
+          y,
+          now,
+          alpha,
+          false,
+        );
         if (order.lean) rig.root.rotation += (order.lean * Math.PI) / 180;
       },
       destroy: () => rig.destroy(),

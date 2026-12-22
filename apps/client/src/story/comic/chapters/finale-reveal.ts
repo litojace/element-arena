@@ -8,7 +8,7 @@ import type { Comic } from "../comic-types";
 
 export const FINALE_REVEAL: Comic = {
   id: "c8.reveal",
-  place: { after: "c8-t2" },
+  place: { after: "finale-t2" },
   element: "nature",
   kicker: "story.finale.kicker",
   title: "story.finale.title",
@@ -21,7 +21,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-cavern",
           width: 1,
           ms: 10000,
-          light: { from: 0.62, to: 0.8, at: 400, ms: 3000 },
+          lamp: { from: 0.62, to: 0.8, at: 400, ms: 3000 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 2, zoom: 1.1 },

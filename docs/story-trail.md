@@ -29,7 +29,10 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
-  hash and the stops each trail was painted for (stages and comics).
+  hash and the stops each trail was painted for (its opening comic and its
+  stages).
+- `trail/trail-way.ts`: every other comic, a small book on the painted road
+  between two scenes; where it sits is worked out when the trail shows.
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
 - `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
   `trail-arrival.ts`: the markup, the pan, the win's animation.
@@ -81,12 +84,11 @@ npx playwright test --config scripts/trail-paint/playwright.config.ts
 ```
 
 Run it after changing a trail painter, the layout (`trail-layout.ts`), the
-scenes, a chapter's stages, its comics' places (`Comic.place`,
-[story-comics.md](story-comics.md)), or a comic painter or den brush they
-borrow, and
+scenes, a chapter's stages, or a comic painter or den brush they borrow, and
 commit `trail/painted/` in the same change:
 `tests/unit/story-trail-paint.test.ts` fails when the hash is stale.
-`TRAILS=trail-c1-ground` paints one while you work.
+`TRAILS=trail-c1-ground` paints one while you work. Adding or moving a
+comic after the opening one never needs it (`trail-way.ts`).
 
 The game never paints a trail: the world map starts decoding each open
 chapter's pictures as it opens, and a trail shows only once its pictures
@@ -106,7 +108,7 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 
 ## Adding a chapter
 
-Give each of its stops a place in `TRAIL_SCENES`. For a new place, add
+Give its opening comic and each of its stages a place in `TRAIL_SCENES`. For a new place, add
 its items in `scene-specs.ts`, and any new kind of thing in
 `trail-props.ts` and `prop-paint.ts`. Then paint, and run the test: an item
 that finds no room clear of the stops is listed there.

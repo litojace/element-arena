@@ -2,6 +2,7 @@
  * Every sound a comic's panel can cue. A chapter's new sounds are a file of
  * their own beside this one and one line here (docs/story-comics.md).
  */
+import { CHAPTER_1_CUES } from "./chapter-1";
 import type { CueSpec } from "./cue";
 import { FINALE_CUES } from "./finale";
 import { NOTE_CUES } from "./notes";
@@ -14,6 +15,7 @@ export const CUE_FILES = [
   SCREEN_CUES,
   NOTE_CUES,
   VALE_CUES,
+  CHAPTER_1_CUES,
   SHALLOWS_CUES,
   FINALE_CUES,
 ] as const;
@@ -22,6 +24,7 @@ const ALL = {
   ...SCREEN_CUES,
   ...NOTE_CUES,
   ...VALE_CUES,
+  ...CHAPTER_1_CUES,
   ...SHALLOWS_CUES,
   ...FINALE_CUES,
 } satisfies Record<string, CueSpec>;

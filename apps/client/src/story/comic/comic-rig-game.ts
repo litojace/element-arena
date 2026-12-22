@@ -11,14 +11,15 @@
  */
 import type PhaserLib from "phaser";
 import { loadPhaser } from "../../phaser-runtime";
-import { rigAssets } from "../../animation/assets";
 import {
   loadRigTextures,
   setRigTextureScale,
 } from "../../animation/rig-textures";
-import { keepRigPartsAsPixels } from "../../animation/rig-raster";
+import {
+  keepRigPartsAsPixels,
+  type RigPixels,
+} from "../../animation/rig-raster";
 import { capGameFrames } from "../../frame-cap";
-import { previewDensity } from "../../render-budget";
 import {
   ANCHOR_X,
   ANCHOR_Y,
@@ -28,17 +29,19 @@ import {
   cutOut,
   heldMove,
   holdStill,
+  liveDensity,
+  partShare,
   poseKey,
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
-import { championRig } from "./cast/champion";
-import type { ComicRig, RigMaker } from "./cast/guest";
+import { championAssets, championRig } from "./cast/champion";
+import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { actorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 
-/** An actor of the playing panel, with its pose's still picture box. */
+/** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;
@@ -51,17 +54,12 @@ interface Playing {
   start: number;
   width: number;
   height: number;
+  /** As close as the panel's camera comes. */
+  closest: number;
   watch: ResizeObserver;
   /** Reduce motion: poses change, nothing walks, slides or rises. */
   still: boolean;
 }
-
-/**
- * Canvas pixels per CSS pixel for the playing panel's rigs: 1.5 looks as
- * sharp as 2 at a panel's size on a phone, and a canvas renderer redraws
- * every pixel each frame (measured: panel 3, two rigs, at 4× slower CPU).
- */
-const LIVE_DENSITY = 1.5;
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
 const CAST_DEPTH = 10;
@@ -86,7 +84,8 @@ export class ComicRigGame {
     private readonly scene: PhaserLib.Scene,
     private readonly unique: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
-    private readonly zoom: number,
+    readonly pixels: RigPixels,
+    readonly zoom: number,
     private readonly parking: HTMLElement,
   ) {}
 
@@ -94,15 +93,16 @@ export class ComicRigGame {
   static async boot(orders: readonly PoseOrder[], zoom: number) {
     const Phaser: typeof PhaserLib = await loadPhaser();
     const unique = [...new Map(orders.map((o) => [poseKey(o), o])).values()];
+    let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
     const loaded = new Promise<PhaserLib.Scene>((resolve) => (ready = resolve));
     class ComicRigs extends Phaser.Scene {
       preload() {
         setRigTextureScale(this, zoom);
-        keepRigPartsAsPixels(this);
+        pixels = keepRigPartsAsPixels(this);
         for (const o of unique)
-          if (!isGuest(o.who)) loadRigTextures(this, rigAssets(o.who, o.skin));
+          if (!isGuest(o.who)) loadRigTextures(this, championAssets(o.who, o));
       }
       create() {
         ready(this);
@@ -138,6 +138,7 @@ export class ComicRigGame {
       scene,
       unique,
       makers,
+      pixels,
       zoom,
       parking,
     );
@@ -148,9 +149,9 @@ export class ComicRigGame {
   private rig(order: PoseOrder, index: number): ComicRig {
     const maker = isGuest(order.who)
       ? this.makers.get(order.who)
-      : championRig(order.who, order.skin);
+      : championRig(order.who, order, this);
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
-    return maker(this.scene, index * CAST_DEPTH);
+    return maker(this.scene, index * CAST_DEPTH, order);
   }
 
   /** Every pose's still picture, by its key, drawn in one frame. */
@@ -182,10 +183,17 @@ export class ComicRigGame {
 
   /**
    * Play a panel: the canvas goes into `host` (the panel's camera layer,
-   * story.css) at its size, and the cast moves from now. `shown` runs once
-   * the first frame is drawn, so the panel can hide its stills.
+   * story.css) at its size, and the cast moves from now. `closest`: as near
+   * as the panel's camera comes. `shown` runs once the first frame is
+   * drawn, so the panel can hide its stills.
    */
-  play(host: HTMLElement, cast: LiveActor[], shown: () => void, still = false) {
+  play(
+    host: HTMLElement,
+    cast: LiveActor[],
+    closest: number,
+    shown: () => void,
+    still = false,
+  ) {
     this.stop();
     const { game } = this;
     const rect = host.getBoundingClientRect();
@@ -196,6 +204,7 @@ export class ComicRigGame {
       start: performance.now(),
       width: rect.width,
       height: rect.height,
+      closest,
       watch: new ResizeObserver(() => this.fit()),
       still,
     };
@@ -203,10 +212,11 @@ export class ComicRigGame {
     game.canvas.classList.add("sc-live");
     game.canvas.setAttribute("aria-hidden", "true");
     // Over the backdrop and the stills, under the near layer (a tuft, dirt
-    // flying past), which stays in front of the cast.
+    // flying past), the front props and the scene's light, which stay in
+    // front of the cast.
     host.insertBefore(
       game.canvas,
-      host.querySelector(".sc-layer.is-near, .sc-dark"),
+      host.querySelector(".sc-layer.is-near, .is-front, .sc-light, .sc-dark"),
     );
     this.fit();
     playing.watch.observe(host);
@@ -216,7 +226,8 @@ export class ComicRigGame {
     game.loop.wake();
   }
 
-  /** The canvas at the panel's size, sharp on this screen. */
+  /** The canvas at the panel's size, sharp on this screen, its cast's art
+   *  shrunk to the size it stands at. */
   private fit() {
     const p = this.playing;
     if (!p) return;
@@ -224,10 +235,13 @@ export class ComicRigGame {
     // The camera layer is scaled by its own move; its box is the panel's.
     p.width = p.host.offsetWidth || rect.width;
     p.height = p.host.offsetHeight || rect.height;
-    this.density = Math.min(
-      LIVE_DENSITY,
-      previewDensity(window.devicePixelRatio || 1),
+    this.density = liveDensity(
+      p.width,
+      p.height,
+      p.closest,
+      window.devicePixelRatio || 1,
     );
+    this.fitParts(p);
     this.game.scale.resize(
       Math.max(1, Math.round(p.width * this.density)),
       Math.max(1, Math.round(p.height * this.density)),
@@ -236,6 +250,25 @@ export class ComicRigGame {
       .setZoom(this.density)
       .setOrigin(0, 0)
       .setScroll(0, 0);
+  }
+
+  /** How tall a figure stands in the playing panel, CSS px a rig unit. */
+  private scaleOf({ painted: { figure }, actor }: LiveActor, height: number) {
+    return ((actor.spot.height / 100) * height) / (figure.bottom - figure.top);
+  }
+
+  /** Each part of the cast's art from as many pixels as it fills, once. */
+  private fitParts(p: Playing) {
+    const shares = new Map<string, { share: number; part: RigPart }>();
+    for (const c of p.cast)
+      for (const part of c.rig.parts ?? []) {
+        const scale = this.scaleOf(c, p.height) * this.density;
+        const share = partShare(scale, part.painted);
+        // Two figures of one look in a panel share its art: the bigger's.
+        if (share > (shares.get(part.key)?.share ?? 0))
+          shares.set(part.key, { share, part });
+      }
+    for (const { share, part } of shares.values()) part.setShare(share);
   }
 
   /** One frame of the playing panel (the scene's update). */
@@ -247,17 +280,19 @@ export class ComicRigGame {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
       c.last = ms;
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
-      const { box } = c.painted;
+      const { figure } = c.painted;
       const { spot } = c.actor;
-      const figure = (spot.height / 100) * p.height;
-      const scale = figure / (box.bottom - box.top);
+      const tall = (spot.height / 100) * p.height;
+      const scale = this.scaleOf(c, p.height);
       const x =
         (spot.x / 100) * p.width +
-        (spot.aside ?? 0) * figure -
-        (scale * (box.left + box.right)) / 2 +
+        (spot.aside ?? 0) * tall -
+        (scale * (figure.left + figure.right)) / 2 +
         f.dx * p.width;
       const y =
-        p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
+        p.height * (1 - spot.bottom / 100) -
+        scale * figure.bottom +
+        f.dy * tall;
       c.rig.render(
         {
           order: c.order,
@@ -265,6 +300,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           turned: f.turned,
+          crest: f.crest,
         },
         x,
         y,

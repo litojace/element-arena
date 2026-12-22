@@ -2,7 +2,7 @@
  * The Roots, under the Raid Coliseum (the finale; painted by
  * scenery/paint/roots.ts): the hall round the Spire's foot, dark but for
  * one light on its floor, which a panel turns down and up
- * (ComicPanel.light). One picture, three shots:
+ * (ComicPanel.lamp). One picture, three shots:
  *
  * - `root-cavern`: its middle, the light, the cast round it;
  * - `root-west`: the tunnel's mouth and the Long Root coming down;
@@ -13,7 +13,7 @@ import type { Backdrop } from "./backdrop";
 const hall = (across: number): Backdrop => ({
   layers: { mid: [{ picture: "roots-hall", across }] },
   ground: "painted",
-  light: { x: 50, bottom: 29 },
+  lamp: { x: 50, bottom: 29 },
 });
 
 export const ROOTS_BACKDROPS = {

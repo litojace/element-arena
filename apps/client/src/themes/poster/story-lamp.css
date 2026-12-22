@@ -74,9 +74,9 @@
   background: var(--dark);
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-dark > i {
-  animation: sc-light var(--ms) ease-in-out var(--at) both;
+  animation: sc-lamp var(--ms) ease-in-out var(--at) both;
 }
-@keyframes sc-light {
+@keyframes sc-lamp {
   from {
     opacity: var(--from);
   }

@@ -48,6 +48,7 @@ export const storymap = {
   // A chapter's trail: its comic and its stages, in order.
   "storymap.comic": "Comic",
   "storymap.comic.line": "How it all starts. Grab a snack.",
+  "storymap.comic.next": "What happened next. No fighting, just reading.",
   "storymap.comic.read": "Read",
   "storymap.kind.duel": "Duel",
   "storymap.kind.teams": "Team fight",

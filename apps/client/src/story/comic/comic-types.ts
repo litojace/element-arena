@@ -50,6 +50,12 @@ export interface ComicActor {
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
   /**
+   * Without the piece it holds or the light round it: Duskveil while its
+   * lantern hangs on a post. A champion in its own look, never "you" (whose
+   * skin may hold anything).
+   */
+  emptyHands?: true;
+  /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
@@ -77,6 +83,12 @@ export interface ComicActor {
    */
   mood?: Mood;
   moods?: { at: number; mood: Mood }[];
+  /**
+   * What grows on its head leans `lean` radians (over 0: to the viewer's
+   * right), and tugs further that way at each of `tugs` ms (Pangrove's
+   * sprout, pointing). Champions only.
+   */
+  crest?: { lean: number; tugs?: number[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   /**
@@ -84,11 +96,6 @@ export interface ComicActor {
    * middle, and how wide, in shares of its height (0, SHADE_WIDTH).
    */
   shade?: { aside: number; width: number };
-  /**
-   * Where its ground is, and its height for its shadow, when its picture
-   * reaches below its feet (comic-touch.ts works it out; never data).
-   */
-  ground?: { bottom: number; height: number };
   /**
    * It holds its move all through the panel (a headbutt that landed)
    * instead of playing it once. Only guests with one to hold.
@@ -113,7 +120,8 @@ export interface ComicBubble {
   /**
    * The area it may take: left and right edges and top, in percent of the
    * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts).
+   * its tail pointing at the speaker (comic-bubbles.ts). Two in a row by
+   * one speaker are joined: the second's `top` then follows the first's.
    */
   left: number;
   right: number;
@@ -145,9 +153,7 @@ export interface ComicSound {
   drift?: boolean;
 }
 
-export interface ComicProp {
-  /** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
-  rock: number;
+interface PropPlace {
   spot: PanelSpot;
   tilt?: number;
   /** Out of focus, behind a close-up. */
@@ -162,6 +168,55 @@ export type PanelCueData = {
   carried?: boolean;
 } & CueTuning;
 
+/** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
+export interface RockProp extends PropPlace {
+  rock: number;
+}
+
+/** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
+export interface PictureProp extends PropPlace {
+  picture: string;
+  /** In front of the cast (a bucket hanging near the eye). */
+  front?: boolean;
+  /**
+   * It moves from `at` ms on, once or a few times, then rests: a dummy
+   * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
+   * on the water, a bucket swings on its rope (story-scenery.css).
+   */
+  motion?: { kind: "wobble" | "shiver" | "bob" | "swing"; at: number };
+  /**
+   * Words lettered on it in the player's language (a scroll): the box they
+   * fill, in percent of the picture, and when they fade in.
+   */
+  words?: {
+    line: MessageKey;
+    at: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+}
+
+export type ComicProp = RockProp | PictureProp;
+
+/** A soft puff of steam or dust, there and gone. */
+export interface ComicPuff {
+  of: "steam" | "dust";
+  /** Its middle, percent of the panel's width; its foot, of its height. */
+  x: number;
+  bottom: number;
+  /** Its height at its fullest, percent of the panel's. */
+  size: number;
+  /** When it starts and how long it lives, ms. */
+  at: number;
+  ms: number;
+  /** How far it blows sideways, in percent of its own width (left: under 0). */
+  blow?: number;
+  /** In front of the cast. */
+  front?: boolean;
+}
+
 /** Where the camera looks: a pan in percent of the panel, and a zoom. */
 export interface CameraShot {
   x: number;
@@ -172,12 +227,19 @@ export interface CameraShot {
 export interface ComicPanel {
   /** What is drawn behind its cast (backdrops/), tinted by the comic's element. */
   backdrop: ComicBackdrop;
+  /** The element that tints it instead (the card for the next chapter). */
+  element?: string;
   /**
    * The camera's slow move while the panel plays: from one shot to another
    * over `ms` (a push in, a drift). The farther layers of the backdrop move
    * less (parallax). Still with Reduce motion.
    */
   camera?: { from: CameraShot; to: CameraShot; ms: number };
+  /**
+   * A still of a panel read before (previously.ts): cooler and a little
+   * darker than it was, fading in, its figures standing as they ended.
+   */
+  memory?: boolean;
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**
@@ -200,22 +262,27 @@ export interface ComicPanel {
   rings?: { x: number; bottom: number };
   /**
    * Two of its cast touch: `from`, facing left, reaches `on`, facing right,
-   * `deep` into its outline (percent of the panel's height). Both name the
-   * same `spot.x`: they meet there, measured from how each is painted
-   * (comic-touch.ts), so no champion's shape needs a number here.
+   * `deep` into its outline (percent of the panel's height), with the part
+   * of itself between two heights (`reach`, shares of its own: its brow).
+   * Both name the same `spot.x`: they meet there, measured from how each is
+   * painted (comic-touch.ts), so no champion's shape needs a number here.
    */
-  touch?: { from: ComicCast; on: ComicCast; deep: number };
+  touch?: {
+    from: ComicCast;
+    on: ComicCast;
+    deep: number;
+    reach: readonly [number, number];
+  };
   /**
-   * How brightly the one light of a dark place burns (Backdrop.light), from
+   * How brightly the one light of a dark place burns (Backdrop.lamp), from
    * 0, gone out, to 1; it fades to `to`, from `at` on over `ms`. The still
    * shows the last.
    */
-  light?: { from: number; to?: number; at?: number; ms?: number };
+  lamp?: { from: number; to?: number; at?: number; ms?: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
-  /** A hole in the ground (where Wombolder burst out), centred at x. */
-  hole?: { x: number; width: number };
   props?: ComicProp[];
+  puffs?: ComicPuff[];
   actors: ComicActor[];
   sounds?: ComicSound[];
   bubbles?: ComicBubble[];

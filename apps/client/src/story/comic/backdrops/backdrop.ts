@@ -25,9 +25,39 @@ export interface ScenePiece {
    * several shots of a place.
    */
   across?: number;
-  /** Clouds drift, birds glide across, a near tuft sways (story-scenery.css). */
-  motion?: "drift" | "glide" | "sway";
+  /**
+   * Clouds drift, birds glide across, a near tuft sways, crystals' light
+   * rises and falls (story-scenery.css).
+   */
+  motion?: "drift" | "glide" | "sway" | "breathe";
+  /**
+   * Where the picture lies in the frame, in its units (scenery/vale-frame.ts
+   * FRAME), if it is smaller than the whole frame: something small in the
+   * scene, or a light cut to what it lights. It stays on its place in the
+   * scene at every panel size, which a prop (placed by the panel) can't.
+   */
+  box?: SceneBox;
+  /** It fades in at this ms of the panel (a lantern catches). Still: it's there. */
+  at?: number;
+  /** How long that takes, in ms, if not the usual (story-scenery.css). */
+  over?: number;
 }
+
+/** A place in the frame: its left and top, its size, in the frame's units. */
+export interface SceneBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * The light a place stands in, if not plain day: laid thinly over its cast
+ * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
+ * scene is painted at night already, so only its cast is dimmed. In "dim",
+ * "night" and "moon" a caption is cream, not ink.
+ */
+export type SceneLight = "late" | "dim" | "night" | "moon";
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
@@ -38,11 +68,12 @@ export interface Backdrop {
    * no figure casts a shade).
    */
   ground: "painted" | "strip" | "none";
+  light?: SceneLight;
   /**
    * A dark place with one light in it, drawn live over everybody (never
-   * painted in): where it stands, in percent of its middle picture (4:1,
-   * placed as that picture is). How bright it
-   * is, each panel says (ComicPanel.light); full when it doesn't.
+   * painted in; panel-lamp.ts): where it stands, in percent of its middle
+   * picture (4:1, placed as that picture is). How bright it is, each panel
+   * says (ComicPanel.lamp); full when it doesn't.
    */
-  light?: { x: number; bottom: number };
+  lamp?: { x: number; bottom: number };
 }

@@ -12,7 +12,7 @@ import type { Comic } from "../comic-types";
 
 export const FINALE_BUMP: Comic = {
   id: "c8.bump",
-  place: { after: "c8-t5" },
+  place: { after: "finale-t5" },
   element: "nature",
   kicker: "story.finale.kicker",
   title: "story.finale.title",
@@ -33,19 +33,24 @@ export const FINALE_BUMP: Comic = {
           },
           shake: { at: 0, strength: "light" },
           rings: { x: 40, bottom: 28 },
-          touch: { from: "fawnfare", on: "you", deep: 2 },
+          touch: {
+            from: "fawnfare",
+            on: "you",
+            deep: 1.5,
+            reach: [0.45, 0.72],
+          },
           actors: [
             {
-              // You, leaning into it, eyes shut.
+              // You, leaning down to it, eyes shut.
               who: "you",
               pose: "idle",
               mood: "happy",
               facing: "right",
-              lean: 1,
-              spot: { x: 40, bottom: 13, height: 84 },
+              lean: 8,
+              spot: { x: 40, bottom: 15, height: 82 },
             },
             {
-              // Its fork against your middle, its coat turning as we watch.
+              // Its brow against your middle, its coat turning as we watch.
               who: "fawnfare",
               pose: "basic",
               at: 0,
@@ -54,7 +59,7 @@ export const FINALE_BUMP: Comic = {
               facing: "left",
               turns: { at: 300, ms: 1600 },
               shade: { aside: 0.16, width: 0.9 },
-              spot: { x: 40, bottom: 5, height: 46 },
+              spot: { x: 40, bottom: 5, height: 43 },
             },
           ],
           sounds: [

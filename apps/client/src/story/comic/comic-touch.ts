@@ -2,37 +2,21 @@
  * Two figures who touch in a panel (ComicPanel.touch): how far apart they
  * stand comes from their own painted outlines, so any champion in any skin
  * is met where it really is, whatever its shape. The figure to the left
- * looks right; the one to the right reaches it with what it holds foremost
- * (Fawnfare's fork). The point where they meet stands on the actors'
- * shared `spot.x`.
+ * looks right; the one to the right reaches it with the part of itself the
+ * panel names (Fawnfare's brow). The point where they meet stands on the
+ * actors' shared `spot.x`.
  */
+import type { PaintedPose } from "./comic-actors";
 import type { ComicActor, ComicPanel } from "./comic-types";
 
-/** A figure's body on one side, in shares of its picture's height. */
-export interface Outline {
-  /**
-   * Its edge on each row of its picture, from the top down: how far right
-   * of the picture's middle it is (under 0: left of it), or undefined on a
-   * row with no body.
-   */
-  edge: readonly (number | undefined)[];
-  /**
-   * How far above the picture's foot its body ends: over 0 for a skin with
-   * sparks or a ring of light on the ground under it.
-   */
-  foot: number;
-}
+/**
+ * A figure's body on one side, in shares of its height: its edge on each
+ * row of it (figure-box.ts), from the top down, as how far right of the
+ * figure's middle it is (under 0: left of it), or undefined on a row with
+ * no body.
+ */
+export type Outline = readonly (number | undefined)[];
 
-/**
- * What reaches the other counts from the foremost point back this far (a
- * share of the figure's height): the prongs, not the head behind them.
- */
-const FOREMOST = 0.12;
-/**
- * Less than this share of a picture under its body is its own thin legs (a
- * bird's), which already stand on the ground.
- */
-const LEGS = 0.1;
 /** How opaque a pixel is to be part of the figure (0–255). */
 const SOLID = 128;
 /** The rows a figure is measured on: finer than an outline's own line. */
@@ -44,28 +28,35 @@ const ROWS = 200;
  */
 const THICK = 5;
 
-/** Where rows of `a` and `b` meet in the panel: `b`'s row for `a`'s. */
+/** An outline's row this far up the figure (0 its feet, 1 its top). */
 const rowOf = (outline: Outline, up: number) =>
-  Math.floor((1 - up) * outline.edge.length);
+  Math.floor((1 - up) * outline.length);
+
+interface Standing {
+  outline: Outline;
+  /** Its height and where its feet are, in shares of the panel's height. */
+  height: number;
+  bottom: number;
+}
 
 /**
  * How far right of its place `right` stands to touch `left` `deep` into it
- * (all in shares of the panel's height), and where the two meet, right of
- * `left`'s middle. Undefined if what it reaches with passes `left` by.
+ * with the rows of it between `reach` (0 its feet, 1 its top), and where
+ * the two meet, right of `left`'s middle; both in shares of the panel's
+ * height. Undefined if those rows pass `left` by.
  */
 export function touching(
-  left: { outline: Outline; height: number; bottom: number },
-  right: { outline: Outline; height: number; bottom: number },
-  deep: number,
+  left: Standing,
+  right: Standing,
+  { deep, reach: [low, high] }: { deep: number; reach: readonly number[] },
 ) {
-  const reach = right.outline.edge;
-  const foremost = Math.min(...reach.map((e) => e ?? Infinity));
   let closest: { gap: number; at: number } | undefined;
-  reach.forEach((e, row) => {
-    if (e === undefined || e > foremost + FOREMOST) return;
-    const up = right.bottom + (1 - (row + 0.5) / reach.length) * right.height;
+  right.outline.forEach((e, row) => {
+    const own = 1 - (row + 0.5) / right.outline.length;
+    if (e === undefined || own < low || own > high) return;
+    const up = right.bottom + own * right.height;
     const met =
-      left.outline.edge[rowOf(left.outline, (up - left.bottom) / left.height)];
+      left.outline[rowOf(left.outline, (up - left.bottom) / left.height)];
     if (met === undefined) return;
     const at = met * left.height;
     const gap = e * right.height - at;
@@ -120,80 +111,75 @@ function largestPiece(core: Uint8Array, width: number) {
 }
 
 type Picture = Pick<ImageData, "width" | "height" | "data">;
-/** The outline of a painted picture on its right or left side. */
+/** The outline of a figure's picture on its right or left side. */
 export function outlineOf(picture: Picture, side: "left" | "right"): Outline {
   const { width, height } = picture;
   const foremost = new Map<number, number>();
-  let last = -1;
   for (const pixel of largestPiece(coreOf(picture), width)) {
     const y = Math.floor(pixel / width),
       x = pixel % width,
       out = side === "left" ? x - THICK : x + THICK + 1,
       so = foremost.get(y) ?? out;
     foremost.set(y, side === "left" ? Math.min(so, out) : Math.max(so, out));
-    last = Math.max(last, y);
   }
-  const edge = Array.from({ length: height }, (_, y) => {
+  return Array.from({ length: height }, (_, y) => {
     const x = foremost.get(y);
     return x === undefined ? undefined : (x - width / 2) / height;
   });
-  return { edge, foot: Math.max(0, 1 - (last + 1 + THICK) / height) };
 }
 
-/** A painted picture's pixels, at the size it is measured. */
-function pixelsOf(canvas: HTMLCanvasElement): Picture {
+/** The pixels of a painted pose's figure alone, at the size it is measured. */
+function pixelsOf({ canvas, picture, figure }: PaintedPose): Picture {
   const small = document.createElement("canvas");
+  const wide = figure.right - figure.left,
+    tall = figure.bottom - figure.top;
   small.height = ROWS;
-  small.width = Math.round((canvas.width / canvas.height) * ROWS);
+  small.width = Math.round((wide / tall) * ROWS);
   const g = small.getContext("2d", { willReadFrequently: true });
   if (!g) throw new Error("comic-touch: no 2D context to measure a figure");
-  g.drawImage(canvas, 0, 0, small.width, small.height);
+  const zoom = canvas.width / (picture.right - picture.left);
+  g.drawImage(
+    canvas,
+    (figure.left - picture.left) * zoom,
+    (figure.top - picture.top) * zoom,
+    wide * zoom,
+    tall * zoom,
+    0,
+    0,
+    small.width,
+    small.height,
+  );
   return g.getImageData(0, 0, small.width, small.height);
 }
 
 /**
- * A figure whose picture reaches below its body, stood on its feet, as
- * tall from them as its data says; its shadow stays on the ground.
- */
-function onItsFeet(actor: ComicActor, foot: number): ComicActor {
-  if (foot < LEGS) return actor;
-  const { spot } = actor;
-  const height = spot.height / (1 - foot);
-  return {
-    ...actor,
-    spot: { ...spot, height, bottom: spot.bottom - foot * height },
-    ground: { bottom: spot.bottom, height: spot.height },
-  };
-}
-
-/**
  * The panel's actors, the two who touch moved together so that they meet
- * on their `spot.x`; `picture` gives an actor's painted picture.
+ * on their `spot.x`; `still` gives an actor's painted pose.
  */
 export function settleTouch(
   panel: ComicPanel,
-  picture: (a: ComicActor) => HTMLCanvasElement | undefined,
+  still: (a: ComicActor) => PaintedPose | undefined,
 ): ComicActor[] {
   const { touch, actors } = panel;
   if (!touch) return actors;
   const seen = (who: ComicActor["who"], side: "left" | "right") => {
     const actor = actors.find((a) => a.who === who);
-    const canvas = actor && picture(actor);
-    if (!actor || !canvas) return undefined;
-    const outline = outlineOf(pixelsOf(canvas), side);
-    const stood = onItsFeet(actor, outline.foot);
-    return {
-      actor: stood,
-      outline,
-      height: stood.spot.height / 100,
-      bottom: stood.spot.bottom / 100,
-    };
+    const painted = actor && still(actor);
+    return (
+      actor &&
+      painted && {
+        actor,
+        outline: outlineOf(pixelsOf(painted), side),
+        height: actor.spot.height / 100,
+        bottom: actor.spot.bottom / 100,
+      }
+    );
   };
   const on = seen(touch.on, "right"),
     from = seen(touch.from, "left");
   // Its cast didn't paint: the stage has said so, and nothing is shown.
   if (!on || !from) return actors;
-  const met = touching(on, from, touch.deep / 100);
+  const met = touching(on, from, { ...touch, deep: touch.deep / 100 });
   if (!met)
     throw new Error(
       `comic-touch: ${touch.from} passes ${touch.on} by (heights ${from.height}, ${on.height})`,

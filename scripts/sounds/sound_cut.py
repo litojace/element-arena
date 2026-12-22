@@ -108,3 +108,10 @@ def highpass(y, hz):
     spectrum = np.fft.rfft(y)
     f = np.fft.rfftfreq(len(y), 1 / SR)
     return np.fft.irfft(spectrum * np.clip((f - hz / 2) / (hz / 2), 0, 1), len(y))
+
+
+def lowpass(y, hz):
+    """Without what is above `hz` (a sound through a wall, or a pillow)."""
+    spectrum = np.fft.rfft(y)
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    return np.fft.irfft(spectrum * np.clip((hz * 1.5 - f) / (hz / 2), 0, 1), len(y))

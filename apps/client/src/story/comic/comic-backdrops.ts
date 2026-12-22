@@ -11,10 +11,15 @@
  * every panel size (scenery/vale-frame.ts).
  */
 import { BACKDROPS, type ComicBackdrop } from "./backdrops";
-import { LAYER_ORDER, type LayerName } from "./backdrops/backdrop";
-import type { Comic } from "./comic-types";
+import {
+  LAYER_ORDER,
+  type LayerName,
+  type SceneBox,
+} from "./backdrops/backdrop";
+import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
+import { FRAME } from "./scenery/vale-frame";
 
 /** The layers a backdrop has pictures in, far to near. */
 export const layersOf = (backdrop: ComicBackdrop): LayerName[] =>
@@ -29,14 +34,15 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
   return [...names];
 }
 
-/** The painted props a comic's panels place (their rocks with a picture). */
+/** A prop's painted picture: its own, or its rock's, if that has one. */
+const propPicture = (p: ComicProp): string | undefined =>
+  "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
+
+/** The painted props a comic's panels place. */
 export function propPicturesFor(comic: Comic): string[] {
   return comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      (panel.props ?? []).flatMap((p) => {
-        const name = PAINTED_ROCKS[p.rock];
-        return name ? [name] : [];
-      }),
+      (panel.props ?? []).flatMap((p) => propPicture(p) ?? []),
     ),
   );
 }
@@ -53,14 +59,29 @@ export const loadScenery = (comic: Comic) =>
     ...propPicturesFor(comic),
   ]);
 
-/** A rock's painted picture, decoded, or undefined (it keeps the kit's sprite). */
-export const paintedRock = (
-  rock: number,
+/** A prop's picture, decoded, or undefined (a rock keeps the kit's sprite). */
+export function paintedProp(
+  prop: ComicProp,
   pictures: ReadonlyMap<string, HTMLImageElement>,
-) => {
-  const name = PAINTED_ROCKS[rock];
-  return name ? pictures.get(name) : undefined;
-};
+) {
+  const name = propPicture(prop);
+  return name === undefined ? undefined : pictures.get(name);
+}
+
+/**
+ * CSS for a picture lying at `box` in the frame. The frame is fitted to the
+ * panel's height and centred, so heights are shares of the panel's and the
+ * way across is a share of the picture's own width, from the middle.
+ */
+export function boxStyle({ x, y, w, h }: SceneBox): Record<string, string> {
+  const share = (v: number) => `${((100 * v) / FRAME.h).toFixed(4)}%`;
+  const across = (100 * (x - FRAME.w / 2)) / w;
+  return {
+    height: share(h),
+    bottom: share(FRAME.h - y - h),
+    translate: `${across.toFixed(4)}% 0`,
+  };
+}
 
 /**
  * The elements a layer of `backdrop` holds: a copy of each of its decoded
@@ -83,12 +104,18 @@ export function layerPieces(
       "sc-scene",
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
+      piece.box ? "is-boxed" : "",
+      piece.at === undefined ? "" : "is-catching",
     ]
       .filter(Boolean)
       .join(" ");
     if (piece.across !== undefined)
       img.style.setProperty("--across", `${piece.across}%`);
     img.dataset.picture = piece.picture;
+    if (piece.box) Object.assign(img.style, boxStyle(piece.box));
+    if (piece.at !== undefined) img.style.setProperty("--at", `${piece.at}ms`);
+    if (piece.over !== undefined)
+      img.style.setProperty("--over", `${piece.over}ms`);
     return [img];
   });
 }

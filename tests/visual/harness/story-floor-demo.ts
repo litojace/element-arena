@@ -56,7 +56,7 @@ const HALL: Comic = {
     ] as const
   ).map(([backdrop, from], i) => ({
     id: `hall-${i}`,
-    panels: [{ backdrop, width: 1, ms: 300, light: { from }, actors: [] }],
+    panels: [{ backdrop, width: 1, ms: 300, lamp: { from }, actors: [] }],
   })),
 };
 const DRAFTS = {

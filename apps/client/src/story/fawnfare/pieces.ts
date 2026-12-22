@@ -18,13 +18,12 @@ import {
   drawLeg,
   fawnLayers,
   foldedLeg,
-  forkRoot,
   legSpecs,
   type Stage,
   type View,
 } from "./anatomy";
 import { drawingPrefix, groundShadow } from "./drawing";
-import { chime, soundingFork } from "./dress";
+import { chime } from "./dress";
 import { EXPRESSIONS, type Expression } from "./face";
 
 export const VIEWS: readonly View[] = ["down", "left", "up"];
@@ -57,9 +56,6 @@ export const FOLDED_LEGS: Record<View, Readonly<Record<string, number>>> = {
 };
 /** A folded leg's piece name. */
 export const folded = (part: string) => `${part}Folded`;
-
-/** The fork's piece while it sounds (dress.ts), laid over the fork's own. */
-export const sounding = (fork: string) => `${fork}Sounding`;
 
 /**
  * One piece: its frame name and its drawing in art units (the 200-unit box),
@@ -138,8 +134,6 @@ export function stageArt(stage: Stage): StageArt {
         if (face.has(part)) add(`${view}/${part}/${expression}`, svg);
     }
     const rest = fawnLayers(chime, stage, view, prefix).ctx;
-    if (view === "down")
-      add(sounding("down/antlers"), soundingFork(rest, forkRoot(rest)));
     const legs = legSpecs(rest);
     for (const [part, forward] of Object.entries(FOLDED_LEGS[view]))
       add(

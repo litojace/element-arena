@@ -12,6 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
+import { figureBox, type PixelBox } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -21,8 +22,12 @@ export interface PoseOrder {
   at: number;
   facing: "down" | "left" | "right" | "up";
   shell: boolean;
+  /** Without what it holds (ComicActor.emptyHands). */
+  emptyHands?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
+  /** How far its crest leans at rest (ComicActor.crest). */
+  crest?: number;
   /** Leaning, in degrees (ComicActor.lean). */
   lean?: number;
   /** Turned into its next look (ComicActor.turns), as the still shows it. */
@@ -41,7 +46,9 @@ export const poseKey = (p: PoseOrder) =>
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.emptyHands ? "empty-handed" : "",
     p.light ?? "",
+    p.crest ?? "",
     p.lean ?? "",
     p.turned ? "turned" : "",
     p.mood ?? "",
@@ -89,10 +96,45 @@ export function comicZoom(
 }
 
 /**
- * Where a painted pose's picture lies round the rig's anchor (the point
- * render() was given), in rig units: a live rig (comic-live.ts) stands
- * exactly where its still picture stood.
+ * Canvas px a CSS px, at most, for a panel that plays: as sharp as the
+ * stills. With each part drawn from a copy near its size, a frame costs
+ * what 1.5 did from the full parts (four figures, CPU slowed 4×: 29 ms
+ * against 28).
  */
+const LIVE_DENSITY = 2;
+/** Most pixels the playing panel's canvas has: all are cleared and drawn
+ *  to the screen each frame. A 2× phone's panel is about 0.8 million. */
+const LIVE_PIXELS = 2_000_000;
+
+/**
+ * Canvas px a CSS px for a playing panel `width` by `height` CSS px whose
+ * camera comes as close as `zoom`: the camera scales the canvas (story.css),
+ * so a close-up is drawn that much bigger, within LIVE_PIXELS.
+ */
+export const liveDensity = (
+  width: number,
+  height: number,
+  zoom: number,
+  dpr: number,
+) =>
+  Math.min(
+    Math.max(1, Math.min(LIVE_DENSITY, dpr)) * Math.max(1, zoom),
+    Math.sqrt(LIVE_PIXELS / Math.max(1, width * height)),
+  );
+
+/** A part is drawn from this many times the pixels it fills: crisp as it
+ *  turns and stretches, and under the 2 past which a canvas skips pixels
+ *  (shrunk-texture.ts). */
+const PART_ROOM = 1.7;
+
+/**
+ * How much of its size a texture painted at `painted` px a rig unit is
+ * drawn from, for a figure `scale` canvas px a rig unit.
+ */
+export const partShare = (scale: number, painted: number) =>
+  Math.min(1, (scale * PART_ROOM) / painted);
+
+/** A box round the rig's anchor (the point render() was given), rig units. */
 export interface PoseBox {
   left: number;
   top: number;
@@ -100,15 +142,22 @@ export interface PoseBox {
   bottom: number;
 }
 export interface PaintedPose {
+  /** All it drew, its sparks and glow included. */
   canvas: HTMLCanvasElement;
-  box: PoseBox;
+  /** Where the canvas lies. */
+  picture: PoseBox;
+  /**
+   * Where the figure itself does (figure-box.ts): what a panel's spot sizes
+   * and stands on the ground, a still and its live rig alike.
+   */
+  figure: PoseBox;
 }
 
 /** Where a rig stands in its cell: across the middle, 70% down. */
 export const ANCHOR_X = 0.5;
 export const ANCHOR_Y = 0.7;
 
-/** The figure cut out of its cell, trimmed to its drawing (feet at its foot). */
+/** The figure cut out of its cell, trimmed to its drawing. */
 export function cutOut(
   source: HTMLCanvasElement,
   cell: number,
@@ -135,7 +184,9 @@ export function cutOut(
         if (y < y0) y0 = y;
         if (y > y1) y1 = y;
       }
-  if (x1 < 0) throw new Error(`comic-actors: pose ${index} drew nothing`);
+  const body = figureBox(d, cell);
+  if (x1 < 0 || !body)
+    throw new Error(`comic-actors: pose ${index} drew no figure`);
   x0 = Math.max(0, x0 - TRIM_ROOM);
   y0 = Math.max(0, y0 - TRIM_ROOM);
   x1 = Math.min(cell - 1, x1 + TRIM_ROOM);
@@ -157,14 +208,16 @@ export function cutOut(
       out.height,
     );
   whole.width = whole.height = 0;
+  const roundAnchor = (b: PixelBox): PoseBox => ({
+    left: (b.left - ANCHOR_X * cell) / zoom,
+    right: (b.right - ANCHOR_X * cell) / zoom,
+    top: (b.top - ANCHOR_Y * cell) / zoom,
+    bottom: (b.bottom - ANCHOR_Y * cell) / zoom,
+  });
   return {
     canvas: out,
-    box: {
-      left: (x0 - ANCHOR_X * cell) / zoom,
-      right: (x1 + 1 - ANCHOR_X * cell) / zoom,
-      top: (y0 - ANCHOR_Y * cell) / zoom,
-      bottom: (y1 + 1 - ANCHOR_Y * cell) / zoom,
-    },
+    picture: roundAnchor({ left: x0, top: y0, right: x1 + 1, bottom: y1 + 1 }),
+    figure: roundAnchor(body),
   };
 }
 
@@ -182,6 +235,7 @@ export function poseFor(
   move: AnimationState,
   speed: number,
   mood: Mood | undefined,
+  crest: number | undefined,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -193,6 +247,7 @@ export function poseFor(
     greet: move === "wave",
     victory: move === "victory",
     sit: move === "sit",
+    crest,
     shell: order.shell,
     mood,
     // No skin ring on the painted road: at the fight's perspective it sat
@@ -219,6 +274,7 @@ export function holdStill(
         speed: 0,
         mood: order.mood,
         turned: order.turned ? 1 : 0,
+        crest: order.crest,
       },
       x,
       y,

@@ -11,7 +11,6 @@ import type Phaser from "phaser";
 import { HOOF_Y, type Stage } from "./anatomy";
 import { readyAtlas, type FawnAtlas } from "./atlas";
 import type { Expression } from "./face";
-import { soundFork, type ForkSound } from "./fork-sound";
 import { jointOf } from "./joints";
 import { drawnView, placeFawn, type Facing, type Placement } from "./placement";
 import { mixPose } from "./pose-mix";
@@ -39,8 +38,6 @@ export interface FawnLook {
    * Kept as it was if the other stage's atlas isn't painted.
    */
   turning?: { to: Stage; mix: number };
-  /** Its fork sounds (fork-sound.ts): only in a pose that shows it whole. */
-  sounds?: ForkSound;
   /** No shadow of its own: whoever shows it draws one (a fight's). */
   noShadow?: boolean;
   /** Reduce motion (reduced-motion.ts `reducedMotion()`). */
@@ -116,8 +113,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     .setAlpha(g.alpha)
     .setData("view", o.facing)
     .setData("expression", pose.expression);
-  const shows = o.sounds ? soundFork(drawn, o.sounds) : drawn;
-  shows.forEach(({ piece: p, atlas, alpha }, i) => {
+  drawn.forEach(({ piece: p, atlas, alpha }, i) => {
     const cell = atlas.cells.get(p.frame);
     if (!cell)
       throw Error(`fawnfare rig: the frame "${p.frame}" isn't in ${atlas.key}`);
@@ -140,7 +136,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
       .setRotation(p.rot)
       .setScale((p.sx * unit) / q, (p.sy * unit) / q);
   });
-  for (let i = shows.length; i < rig.images.length; i++)
+  for (let i = drawn.length; i < rig.images.length; i++)
     rig.images[i].setVisible(false);
   const at = (a: { x: number; y: number }) => ({
     x: o.x + a.x * unit,
@@ -150,6 +146,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     forkTip: at(anchors.forkTip),
     head: at(anchors.head),
     mouth: at(anchors.mouth),
+    brow: at(anchors.brow),
   };
 }
 

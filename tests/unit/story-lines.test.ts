@@ -54,9 +54,9 @@ describe("the story's lines", () => {
   it("are the words the server sends (no line written out by hand)", () => {
     const files = ["keepers", "floor"].flatMap((name) => {
       const folder = join(__dirname, "../../apps/server/src/story", name);
-      return readdirSync(folder).map((file) =>
-        readFileSync(join(folder, file), "utf8"),
-      );
+      return readdirSync(folder, { recursive: true, encoding: "utf8" })
+        .filter((file) => file.endsWith(".ts"))
+        .map((file) => readFileSync(join(folder, file), "utf8"));
     });
     // Every message a Keeper, its allies or a floor game sends comes from
     // STORY_LINES.

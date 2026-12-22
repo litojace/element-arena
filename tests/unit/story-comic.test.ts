@@ -35,8 +35,13 @@ import {
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { GUESTS } from "../../apps/client/src/story/comic/cast";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import { FINALE_COMICS } from "../helpers/finale-comics";
+
+/** Every comic, those that wait for their stages included. */
+const READ = [...COMICS, ...FINALE_COMICS];
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
@@ -119,8 +124,10 @@ describe("reading a comic", () => {
 });
 
 describe("the comics' data", () => {
+  /** A champion, or a guest (story/comic/cast/). */
+  const known = (who: string) => who in CHARACTERS || who in GUESTS;
   it("every line is in all six languages and fits three lines of a panel", () => {
-    for (const c of COMICS) {
+    for (const c of READ) {
       const keys = [c.kicker, c.title, ...comicLines(c)];
       for (const { id: lang } of LOCALES)
         for (const key of keys) {
@@ -134,7 +141,7 @@ describe("the comics' data", () => {
     }
   });
   it("is whole: speakers, pages, replies and sizes", () => {
-    for (const c of COMICS) {
+    for (const c of READ) {
       expect(new Set(c.pages.map((p) => p.id)).size, c.id).toBe(c.pages.length);
       const replies = c.pages.flatMap((p) =>
         (p.replies ?? []).map((r) => r.id),
@@ -152,12 +159,9 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(
-                CHARACTERS[a.who],
-                `${c.id} ${page.id} ${a.who}`,
-              ).toBeTruthy();
+              expect(known(a.who), `${c.id} ${page.id} ${a.who}`).toBe(true);
           for (const b of panel.bubbles ?? []) {
-            expect(CHARACTERS[b.who], `${c.id} ${b.line}`).toBeTruthy();
+            expect(known(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }
@@ -205,7 +209,7 @@ describe("the comics' data", () => {
 });
 
 describe("a panel playing (motion comic)", () => {
-  const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
+  const panels = READ.flatMap((c) => c.pages.flatMap((p) => p.panels));
   it("every camera keeps its panel covered, start and end", () => {
     for (const panel of panels) {
       const cam = cameraOf(panel);
@@ -320,7 +324,7 @@ describe("a panel playing (motion comic)", () => {
     // open. Shut eyes, in the rig's faces: the happy one (closed arcs).
     const SHUT: (string | undefined)[] = ["happy"];
     let checked = 0;
-    for (const c of COMICS)
+    for (const c of READ)
       for (const page of c.pages)
         for (const panel of page.panels) {
           if (!panel.cues?.some((q) => q.cue === "snore")) continue;
@@ -665,5 +669,44 @@ describe("a bubble's tail", () => {
     }
     expect(tailToward(box, { x: 150, y: 140 }).skew).toBeLessThan(0);
     expect(tailToward(box, { x: 420, y: 140 }).skew).toBeGreaterThan(0);
+  });
+
+  // Coach Cocoa's bubble, 22 Dec: the tail ate the bubble's corner, and one
+  // of its ink edges was half as thick as the other.
+  it("keeps the bubble's corner, and its two ink edges the border's width", async () => {
+    const { tailToward, tailPaper, BUBBLE_INK, TAIL_OVERLAP } =
+      await import("../../apps/client/src/story/comic/comic-bubbles");
+    const box = { left: 200, top: 20, width: 160, height: 50 };
+    const widest = 18;
+    for (const x of [0, 150, 280, 420, 900]) {
+      const { root } = tailToward(box, { x, y: 140 });
+      expect(root - widest, `${x}`).toBeGreaterThan(box.left + BUBBLE_INK);
+      expect(root + widest, `${x}`).toBeLessThan(
+        box.left + box.width - BUBBLE_INK,
+      );
+    }
+    for (const [length, half, skew] of [
+      [10, 12, 0],
+      [72, 18, 30],
+      [60, 18, -30],
+      [40, 12, 62],
+    ] as const) {
+      const at = `${length} px at ${skew}°`;
+      const slope = Math.tan((skew * Math.PI) / 180);
+      const paper = tailPaper(length, half, skew);
+      const tip = {
+        x: paper.shift + paper.length * slope,
+        y: paper.length - TAIL_OVERLAP,
+      };
+      // Its tip is as far from the line of each ink side.
+      for (const side of [-1, 1]) {
+        const [dx, dy] = [length * slope - side * half, length];
+        const off =
+          Math.abs((tip.x - side * half) * dy - tip.y * dx) /
+          Math.hypot(dx, dy);
+        expect(off, `${at}, side ${side}`).toBeCloseTo(BUBBLE_INK, 5);
+      }
+      expect(paper.half / paper.length, at).toBeCloseTo(half / length, 5);
+    }
   });
 });

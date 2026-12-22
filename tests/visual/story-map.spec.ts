@@ -15,6 +15,7 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 
 // The story mode's world map (apps/client/src/story/world/; docs/story/
@@ -64,6 +65,7 @@ const STATE = stateOf({
 
 async function start(page: Page, size: Size, lang = "en", state = STATE) {
   await skipTour(page);
+  await comicsRead(page);
   await page.addInitScript(
     ({ state, lang }) => {
       (window as any).__story = state;
@@ -195,14 +197,22 @@ for (const size of SIZES)
       expect(fill).toBeLessThan(0.7);
       await page.click("[data-wm-region='1']");
 
-      // Stages: the trail, the next stage picked (T4: T1–T3 are won).
+      // Stages: the trail, what is next picked (T1–T3 are won).
       await page.click("[data-wm-trail]");
-      // Eight stages (the trim) and the opening comic.
-      await expect(page.locator(".wm-stop")).toHaveCount(9);
+      // Eight stages (the trim), the opening comic, and the small books of
+      // chapter 1's other eight comics between them.
+      await expect(page.locator(".wm-stop")).toHaveCount(17);
+      await expect(page.locator(".wm-stop.is-way")).toHaveCount(8);
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
         "c1-t4",
       );
+      // The comic before T4, read, is there to read again; then T4 itself.
+      await page.focus("[data-wm-stop='ch1.acorn']");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-wm-read='ch1.acorn']")).toBeVisible();
+      await page.focus("[data-wm-stop='c1-t4']");
+      await page.keyboard.press("Enter");
       await expect(page.locator("[data-wm-play='c1-t4']")).toBeVisible();
       await settle(page);
       await snap(page, info, `story-trail-${size.name}`);

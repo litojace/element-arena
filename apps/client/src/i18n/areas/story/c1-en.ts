@@ -18,6 +18,58 @@ export const storyC1 = {
   "story.ch1.opening.rockOkay": "…Is the rock okay?",
   "story.ch1.opening.itsFine":
     "That's Terradon. It's fine. It's been fine for two hundred years.",
+
+  // Panels 4 to 17, a comic each (comic/chapters/chapter-1-*.ts). "do" is
+  // the pillar's note, in the language's own scale; "order" is lettered on
+  // a scroll, in capitals.
+  "story.ch1.planA.title": "Plan A",
+  "story.ch1.planA.feelThat": "Good tussle. Okay. Now hold still. Feel that?",
+  "story.ch1.planA.wonky":
+    "The Hum's gone wonky. Old Cragmuff shut itself in the Coliseum.",
+  "story.ch1.planA.bulldoze":
+    "It charges anyone on the road. So. Plan A. I bulldoze.",
+  "story.ch1.planA.everyPlan": "…That's every plan you've ever had…",
+  "story.ch1.sprout.title": "The Sprout",
+  "story.ch1.sprout.dontMind":
+    "Don't mind the sprout. It's been doing that all week. Pointing.",
+  "story.ch1.sprout.probably": "Probably nothing.",
+  "story.ch1.acorn.title": "One Note",
+  "story.ch1.acorn.oneNote":
+    "Acorn hums one note, all day. Nobody in the village can say which.",
+  "story.ch1.coach.title": "About Echoes",
+  "story.ch1.coach.notMonsters": "Echoes? Not monsters.",
+  "story.ch1.coach.stillGoing": "A good match somebody had once, still going.",
+  "story.ch1.askWhy.title": "Ask Why",
+  "story.ch1.askWhy.ask":
+    "Little one. You keep asking how to get past it. Ask why it hasn't moved.",
+  "story.ch1.askWhy.stubborn": "…Because it's stubborn?",
+  "story.ch1.askWhy.holding": "Because it's holding something up.",
+  "story.ch1.goAway.title": "Go Away",
+  "story.ch1.goAway.goAway": "Hmph. Go away.",
+  "story.ch1.goAway.no": "No.",
+  "story.ch1.hmph": "…Hmph.",
+  "story.ch1.goodWhile.title": "A Good While",
+  "story.ch1.goodWhile.humsWrong": "The ground hums wrong. It shakes.",
+  "story.ch1.goodWhile.outOfTune":
+    "A mountain can't be out of tune. So I held it still.",
+  "story.ch1.goodWhile.withYourFace":
+    "So you've been holding up a whole mountain. Alone. With your face.",
+  "story.ch1.goodWhile.while":
+    "Nobody said anything for a while. It was a good while.",
+  "story.ch1.goodWhile.neverMe": "It's not me. It was never me.",
+  "story.ch1.goodWhile.tellNoOne": "…Hmph. Tell no one I sat down.",
+  "story.ch1.goodWhile.everyone": "Telling everyone.",
+  "story.ch1.oneNight.title": "For One Night",
+  "story.ch1.oneNight.do": "DO~",
+  "story.ch1.oneNight.rangTrue": "The Vale rang true. For one night.",
+  "story.ch1.oneNight.order": "By royal order: tusslers keep out.",
+  "story.ch1.oneNight.hundredYears":
+    "This well hasn't been wet in a hundred years.",
+  "story.ch1.oneNight.whosRoyal": "…Who's “royal”?",
+  "story.ch1.oneNight.hummedBack": "That night, the ground hummed back.",
+  "story.ch1.oneNight.next": "Chapter 2 · Tide's Out · Coming soon",
+
+  // The Keeper's phase in a story raid (raid-hud.ts; story/story-lines.ts).
   "story.keeper.holding": "{title} · HOLDING",
   "story.line.notLooking": "It isn't looking at you anymore.",
   "story.line.roomForOne": "Terradon: …Room for one more.",
@@ -28,7 +80,7 @@ export const storyC1 = {
   "story.line.sitsDown": "Cragmuff sits down.",
   "story.line.terradonBlocks": "Terradon: Mm. Got it.",
   "story.line.wombolderRams": "Wombolder: Pillar! Mine!",
-  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
+
   "story.rule.noUltimate.c1":
     "No ultimates here. Shh, don't wake the mountain.",
 };

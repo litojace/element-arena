@@ -25,15 +25,10 @@ export function mixPose(from: Pose, to: Pose, k: number): Pose {
   return {
     expression: to.expression,
     eyes: to.eyes,
-    ears: to.ears,
     root: mixAll(from.root, to.root, k),
     body: mixAll(from.body, to.body, k),
     head: mixAll(from.head, to.head, k),
     fork: mix(from.fork, to.fork, k),
-    forkReach: {
-      length: mix(from.forkReach.length, to.forkReach.length, k),
-      whole: to.forkReach.whole,
-    },
     tail: mix(from.tail, to.tail, k),
     legs: Object.fromEntries(
       Object.entries(to.legs).map(([leg, b]) => [

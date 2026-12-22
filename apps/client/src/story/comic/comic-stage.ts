@@ -25,11 +25,11 @@ import {
   layerPieces,
   layersOf,
   loadScenery,
-  paintedRock,
+  paintedProp,
 } from "./comic-backdrops";
-import { finalMood, finalPose } from "./comic-timing";
+import { cameraOf, finalMood, finalPose } from "./comic-timing";
 import { settleTouch } from "./comic-touch";
-import type { Comic, ComicActor, ComicPanel } from "./comic-types";
+import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
 export interface ComicYou {
@@ -47,9 +47,11 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     at: a.at ?? 0.3,
     facing: a.facing ?? "down",
     shell: a.shell ?? false,
+    emptyHands: a.emptyHands,
     light: a.light,
     lean: a.lean,
     turned: !!a.turns,
+    crest: a.crest?.lean,
     mood: finalMood(a),
   };
 }
@@ -75,13 +77,8 @@ export class ComicStage {
     };
   }
 
-  /** Painted rocks drawn as canvases for the panels, by rock (prop()). */
-  private readonly props = new Map<number, HTMLCanvasElement>();
-
-  /** Whether panels play their live rigs. */
-  get live() {
-    return !!this.rigs;
-  }
+  /** Painted props drawn as canvases for the panels, by picture (prop()). */
+  private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
 
   /** Whether the camera moves, layers slide and words ramp in. */
   get moving() {
@@ -123,25 +120,24 @@ export class ComicStage {
 
   /** An actor's still picture, if it painted. */
   still(a: ComicActor) {
-    return this.stills.get(poseKey(orderFor(a, this.you)))?.canvas;
+    return this.stills.get(poseKey(orderFor(a, this.you)));
   }
 
   /**
-   * A panel rock's painted picture (scenery/props.ts) as a canvas, if it
-   * has one: a panel copies it where the rock stands (comic-panel.ts
-   * placed), as it does the kit's sprite. Drawn from the decoded picture
-   * once, when first asked.
+   * A panel prop's painted picture as a canvas, if it has one: a panel
+   * copies it where the prop stands (comic-panel.ts placed), as it does the
+   * kit's sprite. Drawn from the decoded picture once, when first asked.
    */
-  prop(rock: number): HTMLCanvasElement | undefined {
-    const known = this.props.get(rock);
-    if (known) return known;
-    const picture = paintedRock(rock, this.scenery);
+  prop(prop: ComicProp): HTMLCanvasElement | undefined {
+    const picture = paintedProp(prop, this.scenery);
     if (!picture) return undefined;
+    const known = this.props.get(picture);
+    if (known) return known;
     const canvas = document.createElement("canvas");
     canvas.width = picture.naturalWidth;
     canvas.height = picture.naturalHeight;
     canvas.getContext("2d")?.drawImage(picture, 0, 0);
-    this.props.set(rock, canvas);
+    this.props.set(picture, canvas);
     return canvas;
   }
 
@@ -162,19 +158,29 @@ export class ComicStage {
 
   /**
    * Play `panel` (its element `node`): its live rigs over its stills.
-   * `still` (Reduce motion): poses change, nothing walks or rises.
+   * `still` (Reduce motion): poses change, nothing walks or rises. False
+   * if it plays none (Low graphics, a memory): its stills stay.
    */
-  play(panel: ComicPanel, node: HTMLElement, still: boolean) {
-    if (!this.rigs) return;
+  play(panel: ComicPanel, node: HTMLElement, still: boolean): boolean {
+    // (A memory is its stills: nobody in it breathes.)
+    if (!this.rigs || panel.memory) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
-    if (!shot) return;
+    if (!shot) return false;
     const cast = panel.actors.flatMap((actor) => {
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
       return painted ? [{ actor, order, painted }] : [];
     });
     node.classList.remove("is-live");
-    this.rigs.play(shot, cast, () => node.classList.add("is-live"), still);
+    const { from, to } = cameraOf(panel);
+    this.rigs.play(
+      shot,
+      cast,
+      still ? to.zoom : Math.max(from.zoom, to.zoom),
+      () => node.classList.add("is-live"),
+      still,
+    );
+    return true;
   }
 
   /** Finish the playing panel's motion at once. */

@@ -11,9 +11,8 @@
 //   body rising and falling with the hum.
 // - headbutt: a crouch, then a lunge leading with the fork, a small squash
 //   on contact, and back.
-// - bump: a headbutt landed, and stayed in: a bow, chest low and rump up,
-//   the head down on its curved neck and the whole fork in front of it,
-//   against whoever took it ("DO!").
+// - bump: a headbutt landed, and stayed in: its head bowed, its brow
+//   resting on whoever took it, the buds up ("DO!").
 // - hush: sitting, both hooves over its mouth, small; scoot: the same,
 //   backing off in short hops; peek: one hoof comes down ("Shh").
 // - sit: hind legs folded under the haunches, forelegs straight, the tail
@@ -103,8 +102,6 @@ export interface Pose {
   /** The face's parts, and the eyes on their own (a blink swaps only them). */
   expression: Expression;
   eyes: Expression;
-  /** The expression its ears wear (a headbutt lays them back). */
-  ears: Expression;
   /** The whole creature, turning about the ground under its middle. */
   root: { dx: number; dy: number; rot: number };
   /** The body, turning about its seat, and its breath (sx, sy). */
@@ -113,12 +110,6 @@ export interface Pose {
   head: { dx: number; dy: number; rot: number };
   /** The fork's own bob on the head, and the tail's swing. */
   fork: number;
-  /**
-   * How long the fork is drawn (1: as designed), and whether it is seen
-   * whole: in front of the skull from its root on the brow, both prongs
-   * open to us (the front view's fork, whatever the view).
-   */
-  forkReach: { length: number; whole: boolean };
   tail: number;
   legs: Record<string, LegPose>;
 }
@@ -170,12 +161,10 @@ function rest(expression: Expression, view: View): Pose {
   return {
     expression,
     eyes: expression,
-    ears: expression,
     root: { dx: 0, dy: 0, rot: 0 },
     body: { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1 },
     head: { dx: 0, dy: 0, rot: 0 },
     fork: 0,
-    forkReach: { length: 1, whole: false },
     tail: 0,
     legs: planted(view),
   };
@@ -190,7 +179,7 @@ export function fawnPose(input: FawnPoseInput): Pose {
   else if (move === "sit" || move === "hum") sit(pose, stage, view);
   if (move === "hum") hum(pose, view, t, reduced);
   if (move === "headbutt") headbutt(pose, view, t);
-  if (move === "bump") bow(pose, stage, view);
+  if (move === "bump") bump(pose, view);
   if (move === "hush" || move === "scoot" || move === "peek") {
     sit(pose, stage, view);
     hush(pose, view, move === "peek");
@@ -351,34 +340,30 @@ function scoot(pose: Pose, view: View, t: number) {
   if (view === "left") pose.root.rot += deg(4 * up);
 }
 
-/** The expression whose ears lie back along the neck (face.ts). */
-const EARS_BACK: Expression = "scared";
 /**
- * The bow of the bump, seen from the side: how far the chest goes down
- * about the hips, how far the head turns over and reaches out on its neck,
- * how far ahead the forelegs stand, and how long the fork is drawn. The
- * newborn's fork is shorter: it reaches as far, so the coat can turn with
- * the touch held.
+ * The bump, seen from the side: its head laid on a friend. The head bows
+ * and tucks its chin, so the brow leads and the muzzle points down at the
+ * other's feet; the buds turn back up, past the brow. All four hooves stay
+ * on the ground, the forelegs a little ahead: it leans, it doesn't push.
  */
-const BOW = {
-  chest: 14,
-  head: { turn: 71, out: 17, down: 2 },
-  forelegs: 13,
-  fork: { newborn: 1.75, tuned: 1.35 },
+const BUMP = {
+  head: { turn: 39, out: 4, down: 4 },
+  chest: 0,
+  buds: 42,
+  forelegs: 4,
 } as const;
-function bow(pose: Pose, stage: Stage, view: View) {
+function bump(pose: Pose, view: View) {
   if (view !== "left") {
     pose.head.dy += 9;
     return;
   }
-  pose.body.rot -= deg(BOW.chest);
-  pose.head.rot -= deg(BOW.head.turn);
-  pose.head.dx -= BOW.head.out;
-  pose.head.dy += BOW.head.down;
-  pose.ears = EARS_BACK;
-  pose.forkReach = { length: BOW.fork[stage], whole: true };
+  pose.body.rot -= deg(BUMP.chest);
+  pose.head.rot -= deg(BUMP.head.turn);
+  pose.head.dx -= BUMP.head.out;
+  pose.head.dy += BUMP.head.down;
+  pose.fork += deg(BUMP.buds);
   for (const leg of ["legNearFore", "legFarFore"])
-    pose.legs[leg] = { kind: "plant", dx: -BOW.forelegs, lift: 0 };
+    pose.legs[leg] = { kind: "plant", dx: -BUMP.forelegs, lift: 0 };
 }
 
 function headbutt(pose: Pose, view: View, t: number) {
