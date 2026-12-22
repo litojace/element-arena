@@ -155,8 +155,26 @@ for. A stage without a line shows nothing, and nothing moves;
 
 A match's briefing (the Reveal) also says the stage's own rules, in the words
 its card uses (`stageRuleLines`), in place of a weekly arcade event's tip and
-its "No rating change". A Keeper's is titled with its plain name; the run's
-trait is still rolled, and told under it.
+its "No rating change".
+
+### A briefing's first line and its stars
+
+Every kind of room's briefing opens the same: "Story · Chapter 1 · Stage 2 ·
+Don't Wake the Mountain" (`briefingKicker`,
+`apps/client/src/story/stage-label.ts`). A chapter names its stages as
+`story.name.<stage id>` in its `c<n>-<language>.ts` files, short: at 667×375
+the whole line is one line (`tests/visual/story-why.spec.ts`).
+`tests/unit/story-briefing-line.test.ts` fails when a stage in the catalog has
+no name. The Reveal has the stage's three stars in a row (`stageStars`); on a
+phone they take the place of its heading, "The Reveal".
+
+### A Keeper's luck
+
+A raid rolls a random trait, and one run in twenty its boss is Gilded. A
+Keeper's stage on the trail rolls neither, on the first try or a replay: the
+same fight under the same name each time. Its Encore rolls both, as an ordinary
+raid does (`StoryRoomPlan.rolls`; a row says nothing;
+`tests/integration/story-keeper-luck.test.ts`).
 
 ### What happened so far
 

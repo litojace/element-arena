@@ -40,6 +40,7 @@ import { storyLine } from "./story/story-lines";
 import { storyLineKey } from "../../../packages/shared/src/story/lines";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderStoryResults } from "./story/story-results";
+import { briefingKicker } from "./story/stage-label";
 import { stageWhy } from "./story/stage-why";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
@@ -207,7 +208,11 @@ export function renderRaidUI(
   const spire = r.spire
     ? (storyFloorCard(state, me) ?? spireOverlay(state, me))
     : undefined;
-  const kicker = spire?.kicker ?? t("raid.brief.kicker");
+  const kicker =
+    spire?.kicker ??
+    (state.story
+      ? briefingKicker(state.story.stageId, state.story.encore)
+      : t("raid.brief.kicker"));
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
     // arena loading, then straight into the fight.

@@ -57,6 +57,8 @@ import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
 import { stageRuleLines } from "../story/story-rules";
+import { briefingKicker } from "../story/stage-label";
+import { stageStars } from "../story/stage-stars";
 import { stageWhy } from "../story/stage-why";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
@@ -305,16 +307,18 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
           : rounds === 1
             ? t("match.goal.one")
             : t("match.goal.duel", { n: rounds });
-      eyebrow = t("match.eyebrow", {
-        mode: isTeams()
-          ? t("hub.mode.teams")
-          : isFfa()
-            ? t("match.mode.ffaPlayers", { n: state.players.length })
-            : state.vsBot
-              ? t("match.mode.bot")
-              : t("hub.mode.duel"),
-        place: escape(event ? arcadeName(event) : arenaName(arena.id)),
-      });
+      eyebrow = state.story
+        ? escape(briefingKicker(state.story.stageId, state.story.encore))
+        : t("match.eyebrow", {
+            mode: isTeams()
+              ? t("hub.mode.teams")
+              : isFfa()
+                ? t("match.mode.ffaPlayers", { n: state.players.length })
+                : state.vsBot
+                  ? t("match.mode.bot")
+                  : t("hub.mode.duel"),
+            place: escape(event ? arcadeName(event) : arenaName(arena.id)),
+          });
       const line = (words: string) => `<p class="brief-arena">${words}</p>`;
       // A story stage says its own rules, as on its card, and has no rating.
       const stage = storyStage(state.story?.stageId ?? "")?.stage;
@@ -329,6 +333,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       details =
         versus +
         stageWhy(state.story?.stageId) +
+        (stage ? stageStars(stage, "story-stars") : "") +
         `<p class="brief-goal">${menuIcon("leaderboard")}<span>${goal}</span></p>` +
         teamUpNote(me) +
         place +
@@ -526,7 +531,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       : state.phase === "intermission"
         ? ` round-break${actions ? " has-rites" : ""}`
         : "";
-    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
+    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? ` match-reveal${state.story ? " is-story" : ""}` : ""}${sheet}">${flourish}${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
     // Preserve the pressed button and native scrolling between snapshots.
     // The arena finishing loading starts the Reveal's scroll afresh, but it
     // is the same panel: it must not pop in again (it blinked out, the whole

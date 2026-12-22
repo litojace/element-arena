@@ -65,7 +65,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "Lần đầu qua màn",
   "storymap.reward.paid": "Lần đầu qua màn · đã nhận",
 
-  "storymap.book.sofar": "Tới giờ nè",
+  "storymap.book.sofar": "Tóm tắt",
   "storymap.book.stamp": "Con dấu chương",
   "storymap.book.stamp.got": "Của bạn rồi. Lấp lánh ghê.",
   "storymap.book.stamp.todo": "Hạ Thú Giữ Nốt để đóng dấu trang này",

@@ -7,6 +7,14 @@ const lines: Lines<typeof storyC1> = {
 
   // The opening, before stage 1.
   "story.ch1.title": "山は、人に頼まない",
+  "story.name.c1-t1": "やあ。",
+  "story.name.c1-t2": "山を起こすな",
+  "story.name.c1-t3": "柱のあいだのエコー",
+  "story.name.c1-t4": "ベテランたち",
+  "story.name.c1-t5": "落石ダッシュ",
+  "story.name.c1-t7": "ノック",
+  "story.name.c1-t8": "山はたのまない",
+  "story.name.c1-s2": "無敗のおしり",
   "story.ch1.opening.place": "ストーンウール谷。",
   "story.ch1.opening.came":
     "めざすは闘技場。谷でいちばん大きな会場だ。おやつも持った。",
