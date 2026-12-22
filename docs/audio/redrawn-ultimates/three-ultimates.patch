@@ -1,4 +1,4 @@
-From f141f5d61644a32ff6a783ab640fa1a0a3a4c04c Mon Sep 17 00:00:00 2001
+From 3765f56d6d0a62f7e423a833fbfca36d71b359c6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:17:38 +0000
 Subject: [PATCH] Electromagnet, Whiteout and Skyline Lance: what their new
@@ -26,7 +26,7 @@ Claude-Session: https://claude.ai/code/session_01DkYiJp7soHLLACFSsPyYSe
  13 files changed, 76 insertions(+), 18 deletions(-)
 
 diff --git a/apps/client/src/skill-audio/kits/glacelle.ts b/apps/client/src/skill-audio/kits/glacelle.ts
-index 20971f8c..37f17c88 100644
+index 20971f8c4256b5fe7fa11409b4d6f7e5c2dcde50..37f17c882d144b3e2bf9c760c1d642f3e6a75402 100644
 --- a/apps/client/src/skill-audio/kits/glacelle.ts
 +++ b/apps/client/src/skill-audio/kits/glacelle.ts
 @@ -75,8 +75,19 @@ export const GLACELLE_SOUNDS: ChampionSounds = {
@@ -51,11 +51,11 @@ index 20971f8c..37f17c88 100644
        },
        end: { clips: ["white-settle"], db: LEVEL.end },
 diff --git a/apps/client/src/sounds/skills/CREDITS.md b/apps/client/src/sounds/skills/CREDITS.md
-index eb6a4ce5..2971acd4 100644
+index e22ffadaf146768d0ffebc49ed51a33ea22f8b14..7928da274836f171f7f902e80afea80ee2473fd1 100644
 --- a/apps/client/src/sounds/skills/CREDITS.md
 +++ b/apps/client/src/sounds/skills/CREDITS.md
 @@ -15,7 +15,7 @@ One file per champion holds all its clips. `scripts/sounds/bake-skills.py` makes
- | `spell_fire_*.ogg`, `stones_*.ogg`, `creature_slime_*.ogg`, `blade_02.ogg`, `chain_02.ogg`                              | rubberduck                                     | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | CC0     | Pyranda, Cindrake, Astrabun, Wombolder, Shadopus, Auralynx, Terradon, Duskveil, Pangrove                                                        |
+ | `spell_fire_*.ogg`, `stones_*.ogg`, `creature_slime_*.ogg`, `blade_02.ogg`, `chain_02.ogg`                              | rubberduck                                     | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | CC0     | Pyranda, Cindrake, Astrabun, Wombolder, Shadopus, Auralynx, Mystowl, Terradon, Duskveil, Pangrove                                               |
  | `fire-1_0.ogg`                                                                                                          | AntumDeluge                                    | <https://opengameart.org/content/fire-crackling>                  | CC0     | Pyranda, Cindrake, Duskveil                                                                                                                     |
  | `ignition.flac`                                                                                                         | qubodup                                        | <https://opengameart.org/content/flare-ignition>                  | CC0     | Pyranda                                                                                                                                         |
 -| `bfh1_*.ogg` (hits, metal, glass, falling and breaking rock)                                                            | rubberduck                                     | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx> | CC0     | Voltkit, Pyranda, Mossloth, Cindrake, Coilemur, Astrabun, Wombolder, Shadopus, Auralynx, Terradon, Halcyra, Pangrove                            |
@@ -67,8 +67,8 @@ index eb6a4ce5..2971acd4 100644
  | `Timetick.ogg`                                                                                                          | IgnasD                                         | <https://opengameart.org/content/clock-tick-0>                    | CC0     | Mossloth                                                                                                                                        |
  | `spit_03.ogg`, `nose.ogg`, `troll_*.ogg`, `breath.ogg`, `snore.ogg`                                                     | rubberduck                                     | <https://opengameart.org/content/80-cc0-creature-sfx>             | CC0     | Mossloth, Wombolder, Mystowl, Terradon, Duskveil                                                                                                |
  | `bubble_02.ogg`, `loop_bubbles_*.ogg`, `loop_water_*.ogg`, `splash_*.ogg`, `slime_*.ogg`                                | rubberduck                                     | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>   | CC0     | Mossloth, Cindrake, Tidefin, Sunbara, Astrabun, Shadopus, Pangrove                                                                              |
--| `plop_01.ogg`, `spring_01.ogg`, `glass_0*.ogg`, `gong_0*.ogg`, `switch_01.ogg`                                          | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx>                     | CC0     | Mossloth, Sunbara, Astrabun, Shadopus, Auralynx, Mystowl, Duskveil                                                                              |
-+| `plop_01.ogg`, `spring_01.ogg`, `glass_0*.ogg`, `gong_0*.ogg`, `switch_01.ogg`, `door_02.ogg`                           | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx>                     | CC0     | Mossloth, Coilemur, Sunbara, Astrabun, Shadopus, Auralynx, Mystowl, Duskveil                                                                    |
+-| `plop_01.ogg`, `spring_01.ogg`, `glass_0*.ogg`, `gong_0*.ogg`, `switch_01.ogg`, `door_01.ogg`                           | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx>                     | CC0     | Mossloth, Sunbara, Astrabun, Shadopus, Auralynx, Mystowl, Duskveil                                                                              |
++| `plop_01.ogg`, `spring_01.ogg`, `glass_0*.ogg`, `gong_0*.ogg`, `switch_01.ogg`, `door_0*.ogg`                           | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx>                     | CC0     | Mossloth, Coilemur, Sunbara, Astrabun, Shadopus, Auralynx, Mystowl, Duskveil                                                                    |
  | `LedasLuzta*.ogg`                                                                                                       | IgnasD                                         | <https://opengameart.org/content/ice-breakingshattering>          | CC0     | Glacelle, Auralynx                                                                                                                              |
  | `freeze.wav`                                                                                                            | artisticdude                                   | <https://opengameart.org/content/freeze-spell-0>                  | CC0     | Glacelle                                                                                                                                        |
  | `sfx100v2_glass_06.ogg`, `sfx100v2_stones_03.ogg`                                                                       | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx-2>                   | CC0     | Glacelle, Wombolder, Terradon                                                                                                                   |
@@ -391,7 +391,7 @@ zFi72bY$r=AuPNK`kQtt`#2C<^;}ep{C`nsvdcI!eVZ|Zkf1kq_F%znx{g7@T#V%f;
 YHvX^Ewsw}N#xye@-zk`u75D%1e|OrjP5=M^
 
 diff --git a/apps/client/src/sounds/skills/coilemur.ts b/apps/client/src/sounds/skills/coilemur.ts
-index 2da4e39b..1014fea2 100644
+index 2da4e39b38d9f0712fba4991093becc07706820d..1014fea2ba5566fcba63f65c1db2ea5129e6c2ad 100644
 --- a/apps/client/src/sounds/skills/coilemur.ts
 +++ b/apps/client/src/sounds/skills/coilemur.ts
 @@ -27,6 +27,6 @@ export const COILEMUR_SHEET = {
@@ -551,7 +551,7 @@ z2}1LL<f=dt5Wvi|Ih%=%M+|I$NO4JWK2!pzhhKm4eLh1*rpbc*1x$-4HaGLPH}f-Y
 RZ{}xeU(Dvf$0(t|4gf48B{Tp4
 
 diff --git a/apps/client/src/sounds/skills/glacelle.ts b/apps/client/src/sounds/skills/glacelle.ts
-index 49ba704e..3b83db10 100644
+index 49ba704e9356461dda8c8101eaf187c5708dd43a..3b83db1085b07cdbc14c517c95ba157750791ccf 100644
 --- a/apps/client/src/sounds/skills/glacelle.ts
 +++ b/apps/client/src/sounds/skills/glacelle.ts
 @@ -32,5 +32,6 @@ export const GLACELLE_SHEET = {
@@ -826,7 +826,7 @@ zZX=&+iolkFqQ!eWt0jbMs&W{453JsJjnD^g$GVEZp&q&KaKJoH?4weg2>|OG{M2w*
 v-kGE52DET6rMR5Ug+^P?UWS8Yl;;`=cw}cI*b#mM?|Vp9QD6uw{{Qzs4$B?z
 
 diff --git a/docs/audio/skill-sounds.md b/docs/audio/skill-sounds.md
-index 32aab612..0baf9267 100644
+index 459e72b8332f9e40072f9a215896d4020bc2e946..2615e7e06e30124090eb23878e6f498fa5da5908 100644
 --- a/docs/audio/skill-sounds.md
 +++ b/docs/audio/skill-sounds.md
 @@ -270,13 +270,13 @@ see-through for everybody.
@@ -851,7 +851,7 @@ index 32aab612..0baf9267 100644
  In crowded rounds of Expert bots (phone range, the match's song off), before
  the skills made room for one another:
 diff --git a/scripts/sounds/skill_sheets/coilemur.py b/scripts/sounds/skill_sheets/coilemur.py
-index c8478ad6..1cfc4363 100644
+index c8478ad6abdc8713758d30f1f20ec80a2483bd86..1cfc4363b158aac8e1bb5a95af577dd6c4e38fef 100644
 --- a/scripts/sounds/skill_sheets/coilemur.py
 +++ b/scripts/sounds/skill_sheets/coilemur.py
 @@ -6,7 +6,7 @@ import numpy as np
@@ -885,7 +885,7 @@ index c8478ad6..1cfc4363 100644
      ))
      return sheet
 diff --git a/scripts/sounds/skill_sheets/glacelle.py b/scripts/sounds/skill_sheets/glacelle.py
-index 87e2b33f..f4892696 100644
+index 87e2b33f3becea9731a7e85e3c78554f5eca2586..f48926963dba07de1b9a299a25e8dcf1fc5295a6 100644
 --- a/scripts/sounds/skill_sheets/glacelle.py
 +++ b/scripts/sounds/skill_sheets/glacelle.py
 @@ -5,7 +5,7 @@ import numpy as np
@@ -911,7 +911,7 @@ index 87e2b33f..f4892696 100644
 +    ))
      return sheet
 diff --git a/scripts/sounds/skill_sheets/halcyra.py b/scripts/sounds/skill_sheets/halcyra.py
-index 8fc908d7..a1e87e0a 100644
+index 8fc908d765f6d8df8efdf375e834ff3cef2ff994..a1e87e0abe6efb0138b9b5f0a85da646a340d333 100644
 --- a/scripts/sounds/skill_sheets/halcyra.py
 +++ b/scripts/sounds/skill_sheets/halcyra.py
 @@ -25,6 +25,12 @@ def narrowing(start, end, n):
@@ -947,10 +947,10 @@ index 8fc908d7..a1e87e0a 100644
      ))
      return sheet
 diff --git a/tests/unit/skill-audio.test.ts b/tests/unit/skill-audio.test.ts
-index 87c47ab6..6b9dc05c 100644
+index 7d2a67baa8a4b10441fb533227b446a789e6d126..d24805bc9596ad9e0adf64718cad582333abb6ac 100644
 --- a/tests/unit/skill-audio.test.ts
 +++ b/tests/unit/skill-audio.test.ts
-@@ -333,6 +333,24 @@ describe("your own cast", () => {
+@@ -359,6 +359,24 @@ describe("your own cast", () => {
    });
  });
  
@@ -976,7 +976,7 @@ index 87c47ab6..6b9dc05c 100644
    const cloud = () => snapshots("shadopus", 2);
    it("hears its own ink; nobody else hears more than the cast", async () => {
 diff --git a/tests/unit/skill-parts.test.ts b/tests/unit/skill-parts.test.ts
-index 83e8eb44..c8fcb248 100644
+index 83e8eb44a61f9b200e8b6c16d38cbf965ecedf47..c8fcb248aefe0f41b74537ef0d893ce4bafe4232 100644
 --- a/tests/unit/skill-parts.test.ts
 +++ b/tests/unit/skill-parts.test.ts
 @@ -145,9 +145,12 @@ for (const id of CHAMPIONS)
