@@ -14,7 +14,7 @@ export const ART_BOXES = {
   lilacHouse: { x: -100, y: -180, w: 200, h: 192 },
   streetLamp: { x: -16, y: -152, w: 74, h: 156 },
   puffTree: { x: -70, y: -176, w: 140, h: 180 },
-  sheep: { x: -82, y: -98, w: 176, h: 104 },
+  cloudSheep: { x: -82, y: -98, w: 176, h: 104 },
   observatory: { x: -120, y: -262, w: 240, h: 278 },
   perch: { x: 50, y: 4, w: 380, h: 250 },
   barrel: { x: -46, y: -106, w: 92, h: 114 },
@@ -50,7 +50,7 @@ export const HEIGHTS_SHAPES: Readonly<Record<HeightsKind, PropShape>> = {
   lilacHouse: art("lilacHouse", 112, { landmark: true, foot: 0.7 }),
   streetLamp: art("streetLamp", 44, { foot: 0.3 }),
   puffTree: art("puffTree", 78, { foot: 0.2 }),
-  sheep: art("sheep", 78),
+  cloudSheep: art("cloudSheep", 78),
   observatory: art("observatory", 118, { landmark: true, foot: 0.7 }),
   // Floating, or moored in the air: they cast no shade on the turf.
   perch: art("perch", 124, { flat: true, between: true }),

@@ -38,6 +38,7 @@ import { DOCK_WAY, FLAG_WAY } from "./road-look";
 import { moorings } from "./moorings";
 import { HEIGHTS_SHAPES } from "./shapes";
 import { paintStone, spanOf, stonesOf } from "./stones";
+import { kerb, kerbLine } from "./kerb";
 import { bridge, dockPosts, marbleSteps } from "./ways";
 
 const HY = TRAIL_H * TRAIL_HORIZON;
@@ -140,6 +141,15 @@ function ground(c: Ctx, frame: TrailFrame) {
       () => between(c, quay - 6, w, () => road(c, bends, w, FLAG_WAY)),
     ),
   );
+  // The last gap is crossed on marble steps, from kerb to kerb.
+  const lineY = (x: number) => roadYAt(bends, x / TRAIL_H) * TRAIL_H;
+  const [here, there] = stones.slice(-2);
+  const [off, on] = [
+    kerbLine(here, "east", lineY),
+    kerbLine(there, "west", lineY),
+  ];
+  kerb(c, off, "east", here.seed);
+  kerb(c, on, "west", there.seed);
   between(c, 0, quay, () => road(c, bends, w, DOCK_WAY));
   // The road runs onto the Nest's own marble.
   const lair = placements.find((p) => p.kind === "nest");
@@ -166,11 +176,14 @@ function ground(c: Ctx, frame: TrailFrame) {
     footShades(c, placements, duskFoot);
   });
   // From stone to stone: over both edges' turf.
-  for (let i = 1; i < stones.length; i++) {
-    const [x0, x1] = [spans[i - 1][1] - 26, spans[i][0] + 26];
-    if (i < stones.length - 1) bridge(c, frame, x0, x1);
-    else marbleSteps(c, frame, x0 + 14, x1 - 14);
-  }
+  for (let i = 1; i < stones.length - 1; i++)
+    bridge(c, frame, spans[i - 1][1] - 26, spans[i][0] + 26);
+  marbleSteps(
+    c,
+    frame,
+    Math.max(...off.map(([x]) => x)),
+    Math.min(...on.map(([x]) => x)),
+  );
   paintProps(c, placements);
   moorings(c, placements);
   // The stones' hanging rock and the dock's posts stand in the sea.

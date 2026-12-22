@@ -40,8 +40,14 @@ export interface PropShape {
   footDepth?: number;
 }
 
-export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
-  ...VALE_SHAPES,
-  ...HEIGHTS_SHAPES,
-  ...PROMENADE_SHAPES,
-};
+/** Every place's kinds. A name belongs to one place only: they are merged. */
+export const PLACE_SHAPES = [
+  VALE_SHAPES,
+  HEIGHTS_SHAPES,
+  PROMENADE_SHAPES,
+] as const;
+
+export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = Object.assign(
+  {},
+  ...PLACE_SHAPES,
+);

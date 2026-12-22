@@ -42,10 +42,10 @@ export const HEIGHTS_SCENES = {
   // Sheep clouds asleep, every face showing. Those on the near turf keep
   // close by their stop: the comic halfway on is as big as a stop.
   sheepField: [
-    far("sheep", -138, 38, 0.75),
-    turned(far("sheep", 168, 8, 1, "flock")),
+    far("cloudSheep", -138, 38, 0.75),
+    turned(far("cloudSheep", 168, 8, 1, "flock")),
     far("pasture", 181, 56, 1, "flock"),
-    near("sheep", 148, 36, 0.66),
+    near("cloudSheep", 148, 36, 0.66),
   ],
   shepherds: [
     far("lilacHouse", -182, 8, 1),
