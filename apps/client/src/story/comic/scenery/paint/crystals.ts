@@ -131,8 +131,18 @@ export function crystalRubble(
     );
 }
 
-/** A lump of the cave's own dark rock, its top lit by the crystals. */
-export function rubble(c: Ctx, x: number, y: number, s: number, seed: number) {
+/** A lump of rock or earth, its top lit; of the cave's own, if not told. */
+export function rubble(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  seed: number,
+  col = {
+    lit: tone(mix(CAVE_DIM, VALE.rockLit, 0.45), 0.1),
+    shade: CAVE_DARK,
+  },
+) {
   const r = rng(seed);
   const pts: [number, number][] = [];
   for (let k = 0; k < 8; k++) {
@@ -142,8 +152,8 @@ export function rubble(c: Ctx, x: number, y: number, s: number, seed: number) {
   }
   trace(c, pts);
   const g = c.createLinearGradient(0, y - s * 0.7, 0, y + s * 0.6);
-  g.addColorStop(0, css(tone(mix(CAVE_DIM, VALE.rockLit, 0.45), 0.1)));
-  g.addColorStop(1, css(CAVE_DARK));
+  g.addColorStop(0, css(col.lit));
+  g.addColorStop(1, css(col.shade));
   c.fillStyle = g;
   c.fill();
   ink(c, 1.8, 0.7);

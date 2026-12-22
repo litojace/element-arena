@@ -175,13 +175,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const layers = layersOf(panel.backdrop);
   for (const name of layers) if (name !== "near") shot.append(layer(name));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
-  if (panel.hole)
-    shot.append(
-      el("span", "sc-hole", {
-        left: `${panel.hole.x}%`,
-        width: `${panel.hole.width}%`,
-      }),
-    );
   const props = panel.props ?? [];
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));

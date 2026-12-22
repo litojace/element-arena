@@ -60,6 +60,7 @@ import {
 import { CAST, FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { HOLE_SIZE, hole } from "./hole";
 import { BOULDER_SIZE, boulder } from "./vale-boulder";
 
 const { w: W, h: H } = FRAME;
@@ -224,6 +225,7 @@ export const VALE_SET = {
     "vale-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
     "vale-near": { ...NEAR_SIZE, scale: DEN_SCALE, paint: nearTuft },
     "burst-near": { ...CLODS_SIZE, scale: DEN_SCALE, paint: clods },
+    "vale-hole": { ...HOLE_SIZE, scale: DEN_SCALE, paint: hole },
     "vale-boulder": { ...BOULDER_SIZE, paint: boulder },
   },
   soft: {

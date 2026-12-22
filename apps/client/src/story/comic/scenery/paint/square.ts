@@ -39,7 +39,8 @@ function far(c: Ctx) {
   wisps(c);
   horizonBank(c);
   farRange(c);
-  mesa(c, -80, W * 0.3, HY - 200, 5, 0.2);
+  // Its crystals clear of the near chimney.
+  mesa(c, -80, W * 0.24, HY - 200, 5, 0.2);
   mesa(c, W * 0.74, W + 60, HY - 220, 9, 0.2);
   farPlain(c);
   coliseum(c, W * 0.575, { k: 2.4, far: 0.14, gate: "open", dust: 0.25 });

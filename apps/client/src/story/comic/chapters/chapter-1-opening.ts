@@ -198,7 +198,9 @@ export const CHAPTER_1_OPENING: Comic = {
             ms: 3500,
           },
           shake: { at: 300, strength: "strong", fly: true },
-          hole: { x: 32, width: 36 },
+          props: [
+            { picture: "vale-hole", spot: { x: 32, bottom: -1, height: 24 } },
+          ],
           actors: [
             {
               who: "wombolder",

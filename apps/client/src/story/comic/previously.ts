@@ -53,12 +53,11 @@ function atRest(prop: ComicProp): ComicProp {
 
 /** `panel` as it ended: no words, no lettering, no sound, nothing moving. */
 function memoryOf(panel: ComicPanel): ComicPanel {
-  const { backdrop, element, hole } = panel;
+  const { backdrop, element } = panel;
   const { to } = cameraOf(panel);
   return {
     backdrop,
     element,
-    hole,
     memory: true,
     width: 1,
     ms: MS,
