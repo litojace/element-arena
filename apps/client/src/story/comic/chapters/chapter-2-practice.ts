@@ -119,6 +119,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             tilt: -6,
             size: "soft",
             at: 1500,
+            // (Gone before anybody slides by.)
+            until: SLIDE.at,
           },
         ],
         caption: "story.ch2.practice.iceRoad",
