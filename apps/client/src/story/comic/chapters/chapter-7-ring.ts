@@ -46,7 +46,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "hurt",
               noShadow: true,
               tilt: -14,
-              spot: { x: 29, bottom: 30, height: 38 },
+              spot: { x: 29, bottom: 30, height: 35.5 },
             },
             {
               who: "crackle",
@@ -54,7 +54,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "hurt",
               noShadow: true,
               tilt: 14,
-              spot: { x: 75, bottom: 30, height: 38 },
+              spot: { x: 75, bottom: 30, height: 35.5 },
             },
             {
               who: "you",

@@ -57,8 +57,9 @@ const region = (order: number) => {
   return found;
 };
 
+/** Stroke the path with the dens' pen, `w` den units wide. */
 function line(c: Ctx, w: number, col: RGB, a = 1) {
-  c.lineWidth = w;
+  c.lineWidth = pen(w);
   c.lineCap = c.lineJoin = "round";
   c.strokeStyle = css(col, a);
   c.stroke();
@@ -102,7 +103,7 @@ function contours(c: Ctx) {
         return [x + Math.cos(a) * far * 1.25, y + Math.sin(a) * far * 0.8];
       });
       trace(c, pts);
-      line(c, pen(2), CREAM, 0.1);
+      line(c, 2, CREAM, 0.1);
     }
   }
 }
@@ -112,9 +113,9 @@ function road(c: Ctx) {
   const stops = [WORLD_START, ...WORLD_REGIONS.slice(0, 7).map((r) => r.at)];
   c.beginPath();
   stops.map(at).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  line(c, 13, INK, 0.9);
+  line(c, 17.5, INK, 0.9);
   c.setLineDash([3, 17]);
-  line(c, 5, CREAM, 0.45);
+  line(c, 6.5, CREAM, 0.45);
   c.setLineDash([]);
   // Where it started: the Plaza.
   const [px, py] = at(WORLD_START);
@@ -122,7 +123,7 @@ function road(c: Ctx) {
   c.arc(px, py, 15, 0, Math.PI * 2);
   c.fillStyle = css(mix(CREAM, NIGHT, 0.4));
   c.fill();
-  line(c, 6, INK);
+  line(c, 8, INK);
 }
 
 /** The Spire, from the landmark's own stair and windows. */
@@ -148,7 +149,7 @@ function spire(c: Ctx) {
     [5, 106],
   ]);
   c.fill();
-  line(c, 1.5, INK);
+  line(c, 2, INK);
   const body: XY[] = [
     [12, 97],
     [23, 22],
@@ -162,12 +163,12 @@ function spire(c: Ctx) {
   c.fillStyle = light;
   trace(c, body);
   c.fill();
-  line(c, 1.6, INK);
+  line(c, 2.1, INK);
   c.beginPath();
   spireStair().forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  line(c, 3.6, INK);
+  line(c, 5, INK);
   c.setLineDash([1, 2.6]);
-  line(c, 1.5, CREAM, 0.7);
+  line(c, 2, CREAM, 0.7);
   c.setLineDash([]);
   windows(c, mix(INK, SPIRE_DEEP, 0.5));
   trace(c, [
@@ -179,12 +180,12 @@ function spire(c: Ctx) {
   ]);
   c.fillStyle = css(SPIRE_DEEP);
   c.fill();
-  line(c, 1.5, INK);
+  line(c, 2, INK);
   trace(c, [
     [30, 18],
     [30, 2],
   ]);
-  line(c, 1.6, INK);
+  line(c, 2.1, INK);
   trace(c, [
     [30.7, 2.5],
     [41.7, 6.1],
@@ -193,7 +194,7 @@ function spire(c: Ctx) {
   ]);
   c.fillStyle = css(SPIRE);
   c.fill();
-  line(c, 1, INK);
+  line(c, 1.3, INK);
   c.restore();
 }
 
@@ -207,7 +208,7 @@ function windows(c: Ctx, col: RGB) {
     c.closePath();
     c.fillStyle = css(col);
     c.fill();
-    line(c, 1, INK);
+    line(c, 1.3, INK);
   }
 }
 
@@ -321,8 +322,8 @@ function medallion(c: Ctx, r: WorldRegion) {
   c.arc(0, 0, DISC, 0, Math.PI * 2);
   c.fillStyle = css(mix(NIGHT, INK, 0.35));
   c.fill();
-  line(c, 20, INK);
-  line(c, 9, col);
+  line(c, 26.5, INK);
+  line(c, 12, col);
   const sign = SIGNS[r.order];
   if (sign) {
     c.scale(DISC, DISC);
@@ -348,8 +349,8 @@ function wayBack(c: Ctx) {
     by + 28,
   );
   c.setLineDash([2, 25]);
-  line(c, 14, INK, 0.9);
-  line(c, 8, CREAM);
+  line(c, 18.5, INK, 0.9);
+  line(c, 10.5, CREAM);
   c.setLineDash([]);
 }
 
@@ -362,7 +363,7 @@ function valeLight(c: Ctx) {
   c.translate(x, y);
   c.beginPath();
   c.arc(0, 0, DISC, 0, Math.PI * 2);
-  line(c, 9, CREAM);
+  line(c, 12, CREAM);
   c.scale(DISC, DISC);
   SIGNS[1](c);
   line(c, 0.1, CREAM);

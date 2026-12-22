@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
-import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { openLobby, skipTour } from "./helpers";
 import { captionProblems } from "./caption-contrast";
+import { comicsByChapter } from "./comic-reading";
 
 // Every chapter's captions can be read on their backdrops (owner, 22 Dec:
 // ink words on Coilworks' night sky couldn't). A comic in the list
@@ -59,38 +59,40 @@ async function readCaptions(
   return problems;
 }
 
-for (const size of SIZES)
-  for (const lang of LANGS)
-    test(`every comic's captions read on their backdrops (${lang}, ${size.width}x${size.height})`, async ({
-      browser,
-    }) => {
-      const context = await browser.newContext({
-        viewport: { width: size.width, height: size.height },
-        isMobile: size.phone,
-        hasTouch: size.phone,
+for (const [chapter, comics] of comicsByChapter())
+  for (const size of SIZES)
+    for (const lang of LANGS)
+      test(`${chapter}'s captions read on their backdrops (${lang}, ${size.width}x${size.height})`, async ({
+        browser,
+      }) => {
+        test.setTimeout(300_000);
+        const context = await browser.newContext({
+          viewport: { width: size.width, height: size.height },
+          isMobile: size.phone,
+          hasTouch: size.phone,
+        });
+        const page = await context.newPage();
+        await skipTour(page);
+        await page.addInitScript(
+          (id) => localStorage.setItem("ea-locale", id),
+          lang,
+        );
+        await openLobby(page);
+        const problems: string[] = [];
+        for (const comic of comics) {
+          const captions = captionsOf(comic);
+          const seen = new Set<string>();
+          const replies = Math.max(
+            1,
+            ...comic.pages.map((p) => p.replies?.length ?? 1),
+          );
+          // Again with another reply only for a caption not reached yet.
+          for (let r = 0; r < replies && seen.size < captions.length; r++)
+            problems.push(...(await readCaptions(page, comic, r, seen)));
+          expect([...seen].sort(), `${comic.id}: captions reached`).toEqual(
+            [...captions].sort(),
+          );
+        }
+        expect(problems).toEqual([]);
+        await context.close();
       });
-      const page = await context.newPage();
-      await skipTour(page);
-      await page.addInitScript(
-        (id) => localStorage.setItem("ea-locale", id),
-        lang,
-      );
-      await openLobby(page);
-      const problems: string[] = [];
-      for (const comic of COMICS) {
-        const captions = captionsOf(comic);
-        const seen = new Set<string>();
-        const replies = Math.max(
-          1,
-          ...comic.pages.map((p) => p.replies?.length ?? 1),
-        );
-        // Again with another reply only for a caption not reached yet.
-        for (let r = 0; r < replies && seen.size < captions.length; r++)
-          problems.push(...(await readCaptions(page, comic, r, seen)));
-        expect([...seen].sort(), `${comic.id}: captions reached`).toEqual(
-          [...captions].sort(),
-        );
-      }
-      expect(problems).toEqual([]);
-      await context.close();
-    });

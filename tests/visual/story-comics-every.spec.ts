@@ -3,6 +3,7 @@ import type { Locale } from "../../apps/client/src/i18n/all";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   checkEveryPage,
+  comicsByChapter,
   label,
   openComic,
   openOver,
@@ -14,12 +15,13 @@ import { ISLAND } from "./ui-measure";
 // its end and checked box by box: a comic added to COMICS is read here with
 // nothing to add. In all six languages at the smallest phone, then in the
 // two longest headings' languages on a phone with an island and a desktop.
-const CHAPTERS = new Map<string, string[]>();
-for (const { id } of COMICS) {
-  if (id === "ch1.opening") continue;
-  const chapter = id.split(".")[0];
-  CHAPTERS.set(chapter, [...(CHAPTERS.get(chapter) ?? []), id]);
-}
+const CHAPTERS = [...comicsByChapter()].map(
+  ([chapter, comics]) =>
+    [
+      chapter,
+      comics.filter((c) => c.id !== "ch1.opening").map((c) => c.id),
+    ] as const,
+);
 const SMALLEST: Size = { width: 667, height: 375, phone: true };
 const RUNS: { lang: Locale; size: Size }[] = [
   ...(["en", "vi", "es", "zh-Hans", "ja", "ko"] as const).map((lang) => ({
@@ -45,13 +47,21 @@ for (const [chapter, ids] of CHAPTERS)
       try {
         for (const [i, id] of ids.entries()) {
           if (i) await openOver(page, id);
+          const comic = COMICS.find((c) => c.id === id)!;
+          // A cast that fails to paint leaves the words alone to read.
+          const cast = comic.pages.flatMap((p) =>
+            p.panels.flatMap((panel) => panel.actors),
+          );
+          expect(
+            await page.locator(".story-comic .sc-actor").count(),
+            `${id}: figures painted`,
+          ).toBe(cast.length);
           const pages = await checkEveryPage(
             page,
             `${id}-${lang}-${label(size)}`,
             size,
             { info },
           );
-          const comic = COMICS.find((c) => c.id === id)!;
           expect(pages, id).toEqual(comic.pages.map((p) => p.id));
         }
         expect(errors).toEqual([]);
