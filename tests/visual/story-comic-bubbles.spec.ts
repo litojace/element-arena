@@ -106,6 +106,29 @@ const BUBBLES: Comic = {
       offstage: "left",
       line: EVERYONE,
     }),
+    // An Echo of the speaker is listed first.
+    page(
+      "beside-an-echo",
+      [
+        { ...cast("wombolder")[0], echo: true, spot: SPOTS.cragmuff },
+        ...cast("wombolder"),
+      ],
+      wombolder({ line: FACE }),
+    ),
+    // A turtle, whose head is at the other end once it has turned.
+    page(
+      "turned-round",
+      [
+        {
+          who: "plod",
+          pose: "idle",
+          facing: "right",
+          turns: [{ at: 200, facing: "left" }],
+          spot: { x: 50, bottom: 6, height: 40 },
+        },
+      ],
+      { who: "plod", line: NO },
+    ),
     page(
       "brief",
       cast("wombolder"),
@@ -156,6 +179,39 @@ const turnTo = async (page: Page, id: string) => {
   while ((await comic.getAttribute("data-page")) !== id)
     await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
 };
+
+test("a tail goes to the real one, not their Echo, and to a head that has turned", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(browser, BUBBLES, "en", PHONE);
+  /** Where the tail's far end is across an actor's picture: 0 its left. */
+  const across = (actor: number) =>
+    page
+      .locator(".story-comic .sc-page.is-current .sc-panel")
+      .evaluate((panel, actor) => {
+        const figure = panel
+          .querySelector(`canvas.sc-actor[data-actor="${actor}"]`)!
+          .getBoundingClientRect();
+        const tail = panel.querySelector<SVGPathElement>(".sc-tail")!;
+        const points = Array.from({ length: 200 }, (_, i) =>
+          tail.getPointAtLength((tail.getTotalLength() * i) / 199),
+        );
+        const tip = points.reduce((low, p) => (p.y > low.y ? p : low));
+        const frame = panel.getBoundingClientRect();
+        const x = tip.x + frame.x + panel.clientLeft;
+        return (x - figure.x) / figure.width;
+      }, actor);
+  try {
+    await turnTo(page, "beside-an-echo");
+    const real = await across(1);
+    expect(real).toBeGreaterThan(-0.1);
+    expect(real).toBeLessThan(1.1);
+    await turnTo(page, "turned-round");
+    expect(await across(0)).toBeLessThan(0.45);
+  } finally {
+    await context.close();
+  }
+});
 
 test("bubbles grow in softly, hand their tail on, and go", async ({
   browser,
@@ -257,6 +313,8 @@ test("a name shows at a speaker's first line, and is read on every one", async (
       "Mayor Plod",
       "Wombolder & Cragmuff",
       "Acorn",
+      "Wombolder",
+      "Mayor Plod",
       "Wombolder",
     ]);
   } finally {

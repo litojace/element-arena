@@ -12,6 +12,7 @@ import {
   alongTail,
   crossings,
   othersThan,
+  tailsCross,
   tailTo,
   toBox,
   toHead,
@@ -171,6 +172,9 @@ function nameBetween(body: Oval, speech: Speech, other: Oval, said: Speech) {
 
 /** How much lower still, in its own half heights, a later one starts a row. */
 const ROW = 0.6;
+/** How much lower, in the first one's half heights, one to the left of it
+ *  must be to be read after it. */
+const ORDER = 0.84;
 
 /** What standing among the ones before it costs a body. */
 export function amongCost(
@@ -198,7 +202,12 @@ export function amongCost(
     const from = onward
       ? other.y - other.b * 0.6
       : other.y + Math.max(other.b, body.b - other.b * 0.5);
-    if (body.y < from) cost += 80 + ((from - body.y) * 5) / unit;
+    if (body.y < from) cost += ((from - body.y) * 5) / unit;
+    // Higher than this it is read first.
+    const least = onward
+      ? other.y - other.b
+      : other.y + Math.max(other.b * ORDER, body.b - other.b);
+    if (body.y < least) cost += 80 + ((least - body.y) * 4) / unit;
     // (Back to the left it is best a whole row down.)
     else if (!onward && !joined)
       cost += (Math.max(0, from + body.b * ROW - body.y) * 3) / unit;
@@ -206,21 +215,28 @@ export function amongCost(
   return cost;
 }
 
+/** What two tails across each other cost: neither says who speaks. */
+const TANGLED = 150;
+
 /**
  * How well a tail alone says who speaks: it ends nearer its own speaker's
- * head than anyone else's, and crosses nobody's face and no other bubble.
+ * head than anyone else's, and crosses nobody's face, no other bubble and
+ * no other tail that is drawn.
  */
 function tailTrouble(
   tail: Tail,
   bubble: Bubble,
   goal: Speech["goals"][number],
   others: readonly Bubble[],
+  drawn: readonly Tail[],
   map: PanelMap,
 ) {
   const own = "figure" in goal ? goal.figure : undefined;
   const { unit } = bubble.speech;
   const rivals = othersThan(own, map);
-  let crossed = 0;
+  let crossed =
+    drawn.filter((o) => o !== tail && tailsCross(tail, o)).length *
+    (TANGLED / 2);
   let unsure = 0;
   const way = alongTail(tail);
   for (const p of way) {
@@ -266,9 +282,11 @@ export function judge(
     };
   });
   let cost = start.cost;
-  const unsure = bubbles.map((bubble, i) => {
-    // The first of two joined gives its tail to the next.
-    if (speeches[i + 1]?.follows) return false;
+  // (The first of two joined gives its tail to the next.)
+  const pointing = bubbles.filter((_, i) => !speeches[i + 1]?.follows);
+  const drawn = pointing.flatMap(({ tails }) => tails);
+  const unsure = bubbles.map((bubble) => {
+    if (!pointing.includes(bubble)) return false;
     const others = bubbles.filter((o) => o !== bubble);
     let doubt = 0;
     bubble.tails.forEach((tail, t) => {
@@ -277,6 +295,7 @@ export function judge(
         bubble,
         bubble.speech.goals[t],
         others,
+        drawn,
         map,
       );
       // (Two in one breath can't both have it near: their names say it.)

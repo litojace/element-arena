@@ -91,6 +91,7 @@ export function bubbleProblems(page: Page) {
       return {
         who: figure.dataset.who!,
         actor: figure.dataset.actor,
+        echo: figure.dataset.echo !== undefined,
         points,
         // What stands over its face: a turtle's shell.
         above: from - crown,
@@ -305,11 +306,15 @@ export function bubbleProblems(page: Page) {
         // Its tail: on the last of a speaker's joined bubbles alone.
         const last = !drawn[i + 1]?.follows;
         const { who, from, with: other, offstage } = b.node.dataset;
+        // (The real one, not an Echo that looks the same.)
+        const called = (name?: string) =>
+          heads.find((h) => h.who === name && !h.echo) ??
+          heads.find((h) => h.who === name);
         const speakers = [
-          heads.find((h) =>
-            from === undefined ? h.who === who : h.actor === from,
-          ),
-          ...(other ? [heads.find((h) => h.who === other)] : []),
+          from === undefined
+            ? called(who)
+            : heads.find((h) => h.actor === from),
+          ...(other ? [called(other)] : []),
         ];
         const { tails } = b;
         if (tails.length !== (last ? speakers.length : 0))
@@ -338,6 +343,19 @@ export function bubbleProblems(page: Page) {
             if (!b.name) problem("speaks from outside with no name");
             continue;
           }
+          const crossed = drawn.find(
+            (o) =>
+              o !== b &&
+              o.tails.some((other) => {
+                const whole = other.getTotalLength();
+                for (let d = 0; d <= whole; d += 1)
+                  if (tail.isPointInFill(other.getPointAtLength(d)))
+                    return true;
+                return false;
+              }),
+          );
+          if (crossed)
+            problem(`has its tail across the tail of "${crossed.text}"`);
           const near = awayFrom(tip, own.points);
           // How far off it speaks from, its tail's way over itself left out.
           const reach = (length / 2 - own.above) / b.unit;
