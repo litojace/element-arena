@@ -24,14 +24,25 @@ import {
   rng,
   texture,
   tone,
-  trace,
   type Ctx,
 } from "./brush";
 import { LANTERN_SIZE, gardenShore, lanternGlow } from "./shallows-garden";
-import { onLayer, relight } from "./shallows-light";
+import { idolHead } from "./shallows-idol";
+import { onLayer, relight, rimLight } from "./shallows-light";
 import { mossed } from "./shallows-moss";
 import { SHALLOWS } from "./shallows-palette";
-import { flight, masonry, treadsOf } from "./shallows-steps";
+import {
+  depthOf,
+  floor,
+  lightOn,
+  project,
+  riser,
+  stair,
+  stairTop,
+  type Stair,
+} from "./shallows-paving";
+import { masonry } from "./shallows-steps";
+import { hangingWeed } from "./shallows-village";
 import { barnacle } from "./shallows-wood";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
@@ -109,36 +120,66 @@ function night(c: Ctx) {
   gardenShore(c);
 }
 
-const STEPS = { n: 3, rise: 36, run: 48, seed: 560, wet: 1 } as const;
+/** The landing at the foot of the idol, off its left the open water. */
+const LANDING = {
+  x0: -182,
+  x1: 1200,
+  near: depthOf(H - 88),
+  far: 1150,
+  h: 0,
+  seed: 560,
+  light: 0.24,
+  wet: 1,
+  sky: mix(SHALLOWS.nightShade, SHALLOWS.moon, 0.7),
+};
+/** The idol's base, seen from its left corner. */
+const PLINTH: Stair = {
+  x: 176,
+  z: depthOf(HY + 196),
+  half: 144,
+  n: 5,
+  rise: 12.2,
+  run: 17,
+  seed: 566,
+  wet: 1,
+  sky: LANDING.sky,
+  light: { tread: 0.36, riser: -0.16, side: 0.42 },
+  edge: [SHALLOWS.moon, 0.8],
+};
 
 function idolSteps(c: Ctx) {
   onLayer(c, (s) => {
-    flight(s, W * 0.5, H - 34, W * 0.42, STEPS);
-    // Below the lowest step: rock the sea hardly ever leaves.
-    masonry(
-      s,
-      [
-        [-10, H - 34],
-        [W + 10, H - 34],
-        [W + 10, H + 10],
-        [-10, H + 10],
-      ],
-      { seed: 590, block: 260, light: -0.36, wet: 1 },
-    );
-    moonlit(s);
-  });
-  // The moon lying along the wet treads, never up a riser.
-  for (const tread of treadsOf(W * 0.5, H - 34, W * 0.42, STEPS)) {
-    trace(c, tread);
-    const top = tread[0][1],
-      foot = tread[2][1];
-    grain(c, { x: 0, y: top, w: W, h: foot - top }, 1.2, (x, y) => {
-      const glint = fbm(x / 70, y / 5, 561, 3);
-      const near = Math.exp(-(((x - W * 0.36) / (W * 0.1)) ** 2));
-      const a = clamp01((glint - 0.5) * 5) * near * (foot - y < 7 ? 1 : 0.35);
-      return [...SHALLOWS.moon, a * 190] as [number, number, number, number];
+    floor(s, LANDING);
+    stair(s, PLINTH);
+    const [h, z] = stairTop(PLINTH);
+    idolHead(s, ...project(PLINTH.x, h, z), 188, 0);
+    riser(s, {
+      ...LANDING,
+      z: LANDING.near,
+      h0: -19,
+      h1: 0,
+      seed: 590,
+      light: -0.3,
+      wet: 1,
     });
-  }
+    // What the sea leaves on a stone it hardly ever leaves.
+    const [left, edge] = project(LANDING.x0, 0, LANDING.near);
+    const r = rng(562);
+    for (let i = 0; i < 12; i++)
+      hangingWeed(
+        s,
+        left + 30 + (i + r()) * 178,
+        edge + 2,
+        26 + r() * 34,
+        i + 520,
+      );
+    for (let i = 0; i < 70; i++)
+      barnacle(s, left + r() * (W - left), edge + 14 + r() * 66, 2.4 + r() * 3);
+    moonlit(s);
+    rimLight(s, { dx: 3.5, dy: 2, col: SHALLOWS.moon, a: 0.7 });
+  });
+  // The moon lying on the wet stone, under it and toward us.
+  lightOn(c, LANDING, { x: MOON[0], slant: 60, col: SHALLOWS.moon, a: 0.8 });
 }
 
 /** One of the idol's stone frills rising past the frame's side. */

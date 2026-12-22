@@ -1,6 +1,6 @@
 /**
  * The Lagoon Court (chapter 2, panels 10 to 13), painted by
- * scripts/story-paint over shallows-marsh.ts's `shallows-dusk`:
+ * scripts/story-paint over shallows-dusk.ts's evening:
  *
  * - `shallows-throne`: the idol from the foot of its steps, the colonnade
  *   sunk either side, the first stone wet underfoot;
@@ -22,14 +22,26 @@ import {
   tone,
   type Ctx,
 } from "./brush";
-import { duskFlood, sunRoad } from "./shallows-dusk-sky";
+import { DUSK, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { dryCourt, island, islands, returned } from "./shallows-lagoon";
-import { onLayer, relight } from "./shallows-light";
+import { idolHead } from "./shallows-idol";
+import { onLayer, relight, rimLight } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
-import { idol } from "./shallows-sea";
+import {
+  depthOf,
+  floor,
+  lightOn,
+  nosing,
+  project,
+  riser,
+  stair,
+  stairTop,
+  type Stair,
+} from "./shallows-paving";
+import { standIn } from "./shallows-mirror";
 import { lapping } from "./shallows-tide";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { brokenColumn, masonry } from "./shallows-steps";
+import { brokenColumn } from "./shallows-steps";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -38,53 +50,114 @@ const evening = (c: Ctx) =>
   relight(c, HY - 200, H, SHALLOWS.duskLight, SHALLOWS.duskShade);
 
 /** The colonnade: [across, foot, width, drums, seed], the farthest first. */
-const COLUMNS = [
-  [0.352, HY + 60, 44, 3, 650],
-  [0.7, HY + 58, 42, 2, 651],
-  [0.31, HY + 86, 60, 4, 652],
-  [0.742, HY + 90, 64, 5, 653],
-  [0.247, HY + 118, 82, 2, 654],
-  [0.8, HY + 128, 90, 3, 655],
-  [0.165, HY + 158, 112, 5, 656],
-  [0.888, HY + 170, 118, 4, 657],
-] as const;
+type Column = readonly [number, number, number, number, number];
+/** Left of the sun, and right of it: each is lit on the side that faces it. */
+const COLUMNS: { left: readonly Column[]; right: readonly Column[] } = {
+  left: [
+    [0.352, HY + 60, 44, 3, 650],
+    [0.31, HY + 86, 60, 4, 652],
+    [0.247, HY + 118, 82, 2, 654],
+    [0.165, HY + 158, 112, 5, 656],
+  ],
+  right: [
+    [0.7, HY + 58, 42, 2, 651],
+    [0.742, HY + 90, 64, 5, 653],
+    [0.8, HY + 128, 90, 3, 655],
+    [0.888, HY + 170, 118, 4, 657],
+  ],
+};
+
+/** The idol's base, five steps up out of the water. */
+const PLINTH: Stair = {
+  x: 44,
+  z: depthOf(HY + 172),
+  half: 144,
+  n: 5,
+  rise: 12.2,
+  run: 17,
+  seed: 660,
+  wet: 0.7,
+  sky: SHALLOWS.duskSun,
+  light: { tread: 0.3, riser: -0.06 },
+  edge: [SHALLOWS.duskSun, 0.8],
+};
+/** The landing the cast stands on: the first stone, wet. */
+const LANDING = {
+  x0: -700,
+  x1: 700,
+  near: depthOf(H - 66),
+  far: depthOf(HY + 208),
+  h: 0,
+  seed: 668,
+  light: 0.12,
+  wet: 0.9,
+  sky: SHALLOWS.duskSun,
+};
+
+/** What stands in the water with the sun behind it, lit along one side. */
+function againstSun(
+  c: Ctx,
+  foot: (x: number) => number,
+  rim: number,
+  paint: (c: Ctx) => void,
+) {
+  standIn(c, foot, 0.42, (s) => {
+    paint(s);
+    relight(s, HY - 260, HY + 180, SHALLOWS.backLight, SHALLOWS.backShade);
+    rimLight(s, { dx: rim, dy: 1.5, col: SHALLOWS.duskSun, a: 0.7 });
+  });
+}
 
 function throne(c: Ctx) {
   duskFlood(c);
-  sunRoad(c, HY + 210, 0.55);
+  sunRoad(c, HY + 210, 0.75);
+  for (const [side, rim] of [
+    ["left", -4],
+    ["right", 4],
+  ] as const)
+    for (const [k, y, size, drums, seed] of COLUMNS[side]) {
+      againstSun(
+        c,
+        () => y + size * 0.07,
+        rim,
+        (s) => brokenColumn(s, W * k, y, size, drums, seed),
+      );
+      lapping(c, W * k, y, size, SHALLOWS.duskSun);
+    }
+  const [, foot] = project(0, 0, PLINTH.z);
+  againstSun(
+    c,
+    () => foot,
+    5,
+    (s) => {
+      stair(s, PLINTH);
+      const [h, z] = stairTop(PLINTH);
+      idolHead(s, ...project(PLINTH.x, h, z), 176, 0);
+    },
+  );
+  const [middle] = project(PLINTH.x, 0, PLINTH.z);
+  lapping(c, middle, foot, 780, SHALLOWS.duskSun);
   onLayer(c, (s) => {
-    for (const [k, y, size, drums, seed] of COLUMNS)
-      brokenColumn(s, W * k, y, size, drums, seed);
-    idol(s, W * 0.535, HY + 172, 176, 0);
-    evening(s);
+    floor(s, LANDING);
+    riser(s, {
+      ...LANDING,
+      z: LANDING.near,
+      h0: -16,
+      h1: 0,
+      seed: 662,
+      light: -0.3,
+      wet: 1,
+    });
+    relight(s, HY + 200, H - 50, [238, 196, 184], SHALLOWS.backShade);
   });
-  // Where stone goes into the water: a broken bright line at each foot.
-  for (const [k, y, size] of [...COLUMNS, [0.535, HY + 172, 830] as const])
-    lapping(c, W * k, y, size, SHALLOWS.duskSun);
-  onLayer(c, (s) => {
-    // The landing: the first stone, wet, and its edge.
-    masonry(
-      s,
-      [
-        [W * 0.02, HY + 212],
-        [W * 0.98, HY + 212],
-        [W + 40, H - 62],
-        [-40, H - 62],
-      ],
-      { seed: 660, block: 260, light: 0.16, wet: 1 },
-    );
-    masonry(
-      s,
-      [
-        [-40, H - 62],
-        [W + 40, H - 62],
-        [W + 40, H + 10],
-        [-40, H + 10],
-      ],
-      { seed: 662, block: 320, light: -0.24, wet: 1 },
-    );
-    evening(s);
+  lightOn(c, LANDING, {
+    x: DUSK.sun[0],
+    slant: -60,
+    col: SHALLOWS.duskSun,
+    a: 0.5,
   });
+  nosing(c, { ...LANDING, z: LANDING.near }, SHALLOWS.duskSun, 0.7);
+  nosing(c, { ...LANDING, z: LANDING.far }, SHALLOWS.duskSun, 0.35);
 }
 
 function court(c: Ctx) {

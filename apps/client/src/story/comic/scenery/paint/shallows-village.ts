@@ -22,6 +22,7 @@ import {
   type RGB,
 } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
+import { lapping } from "./shallows-tide";
 import { contact, flat } from "./shallows-flats";
 import {
   boards,
@@ -121,6 +122,8 @@ export interface House {
   ridge: number;
   /** Where its stilts stand on the sand. */
   sand: number;
+  /** The tide is in round its stilts. */
+  flooded?: boolean;
   /** How deep it runs, as a part of the way to the vanishing point. */
   deep: number;
   paint: RGB;
@@ -513,21 +516,24 @@ export function stiltHouse(c: Ctx, o: House) {
     away = right ? x1 : x0;
   const w = x1 - x0;
   // Shade on the sand under and beside it.
-  castShade(c, (s) => {
-    s.beginPath();
-    s.ellipse((x0 + x1) / 2 + 34, sand + 1, w * 0.62, 15, 0, 0, Math.PI * 2);
-    s.fill();
-  });
+  if (!o.flooded)
+    castShade(c, (s) => {
+      s.beginPath();
+      s.ellipse((x0 + x1) / 2 + 34, sand + 1, w * 0.62, 15, 0, 0, Math.PI * 2);
+      s.fill();
+    });
   // Stilts: the far row first, then cross-braces, then the near row.
   const legs = [0.03, 0.36, 0.67, 0.97];
   for (const u of legs) {
     const [bx, by] = back([x0 + w * u, sand], deep);
+    if (!o.flooded) contact(c, bx + 3, by, 15, 4);
     post(c, bx, floor + 2, by, 13, {
       seed: o.seed + 20,
       wet: 26,
       far: 0.12,
       cap: false,
     });
+    if (o.flooded) lapping(c, bx, by - 2, 24, SHALLOWS.foam);
   }
   const under = back([near, floor], deep);
   trace(c, [

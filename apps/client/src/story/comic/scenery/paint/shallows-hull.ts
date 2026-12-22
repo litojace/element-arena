@@ -16,6 +16,7 @@ import {
   mix,
   pen,
   rng,
+  texture,
   tone,
   trace,
   type Ctx,
@@ -130,6 +131,26 @@ export function wreck(c: Ctx, x: number, y: number, s: number, lean = -0.13) {
   // The shrouds, slack.
   slackRope(c, [mx, -s * 0.72], [X(0.86), deck(0.86)], s * 0.035, 3.4);
   slackRope(c, [mx, -s * 0.72], [X(0.06), deck(0.06)], s * 0.05, 3.4);
+  // The stump of a bowsprit: its heel inside the bow, behind the planking,
+  // a stay from it down to the stem.
+  slackRope(
+    c,
+    [bow[0] + s * 0.1, bow[1] - s * 0.045],
+    [X(0.962), -s * 0.2],
+    s * 0.012,
+    3.2,
+  );
+  boards(
+    c,
+    [
+      [bow[0] - s * 0.16, bow[1] + s * 0.05],
+      [bow[0] + s * 0.125, bow[1] - s * 0.071],
+      [bow[0] + s * 0.112, bow[1] - s * 0.058],
+      [bow[0] + s * 0.13, bow[1] - s * 0.049],
+      [bow[0] - s * 0.15, bow[1] + s * 0.086],
+    ],
+    { seed: 159, width: 10, line: 2.2 },
+  );
   // Inside the hull, dark, seen where its planks are gone.
   hull();
   c.fillStyle = css(tone(SHALLOWS.woodDeep, -0.15));
@@ -261,16 +282,17 @@ export function wreck(c: Ctx, x: number, y: number, s: number, lean = -0.13) {
   }
   c.lineTo(bow[0], bow[1] - 3);
   ink(c, 8, 0.85);
-  boards(
-    c,
-    [
-      [bow[0] - s * 0.08, bow[1] + s * 0.012],
-      [bow[0] + s * 0.13, bow[1] - s * 0.075],
-      [bow[0] + s * 0.135, bow[1] - s * 0.053],
-      [bow[0] - s * 0.07, bow[1] + s * 0.045],
-    ],
-    { seed: 159, width: 10, line: 2.2 },
-  );
+  // The bowsprit lashed down where it crosses the stem.
+  for (const k of [0, 1, 2]) {
+    const lx = bow[0] - s * (0.012 + k * 0.012);
+    slackRope(
+      c,
+      [lx - s * 0.004, bow[1] - s * (0.014 - k * 0.005)],
+      [lx + s * 0.002, bow[1] + s * (0.034 + k * 0.004)],
+      0,
+      4.4,
+    );
+  }
   hangingWeed(c, X(0.5), deck(0.5) - 2, s * 0.09, 160);
   c.restore();
   // Sand banked over its foot, and weed caught against it.
@@ -324,27 +346,7 @@ export function wreck(c: Ctx, x: number, y: number, s: number, lean = -0.13) {
 /** The anchor, fluke in the sand at (x, y), leaning, `s` tall, its chain away. */
 export function shipAnchor(c: Ctx, x: number, y: number, s: number) {
   contact(c, x + s * 0.1, y, s * 0.6, s * 0.09);
-  // The chain first, trailing off left over the sand, link by link.
-  for (let i = 15; i >= 0; i--) {
-    const cx = x - s * 0.36 - i * s * 0.085,
-      cy = y - s * 0.02 + Math.sin(i * 0.55) * s * 0.035;
-    c.beginPath();
-    c.ellipse(cx, cy, s * 0.06, s * (i % 2 ? 0.018 : 0.036), 0, 0, Math.PI * 2);
-    ink(c, 5, 0.85);
-    c.beginPath();
-    c.ellipse(
-      cx,
-      cy - 1,
-      s * 0.055,
-      s * (i % 2 ? 0.014 : 0.032),
-      0,
-      0,
-      Math.PI * 2,
-    );
-    c.lineWidth = pen(2.4);
-    c.strokeStyle = css(i % 3 ? SHALLOWS.iron : SHALLOWS.rust);
-    c.stroke();
-  }
+  anchorChain(c, x, y, s);
   c.save();
   c.translate(x, y);
   c.rotate(0.3);
@@ -418,14 +420,82 @@ export function shipAnchor(c: Ctx, x: number, y: number, s: number) {
   c.stroke();
   c.restore();
   // Sand scoured up over the fluke that dug in.
-  c.beginPath();
-  c.moveTo(x - s * 0.62, y + s * 0.13);
-  c.quadraticCurveTo(x - s * 0.2, y - s * 0.1, x + s * 0.12, y + s * 0.02);
-  c.quadraticCurveTo(x + s * 0.5, y - s * 0.02, x + s * 0.78, y + s * 0.13);
-  c.closePath();
-  c.fillStyle = css(mix(SHALLOWS.sand, SHALLOWS.sandDry, 0.3));
-  c.fill();
-  weedClump(c, x - s * 0.2, y + s * 0.09, s * 0.24, 174);
+  sandHeap(c, x + s * 0.08, y + s * 0.13, s * 1.4, s * 0.17, 176);
+  weedClump(c, x - s * 0.2, y + s * 0.07, s * 0.24, 174);
+}
+
+/** A low heap of sand, its foot at (x, y) lost in the sand round it. */
+function sandHeap(
+  c: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  seed: number,
+) {
+  const top = (tx: number) => {
+    const t = clamp01((tx - x) / w + 0.5);
+    return (
+      y -
+      h * Math.sin(t * Math.PI) ** 1.3 * (0.72 + 0.5 * fbm(t * 4, 0, seed, 2))
+    );
+  };
+  texture(c, x - w / 2, y - h * 1.3, w, h * 1.3, 1, (tx, ty) => {
+    const under = ty - top(tx);
+    if (under < 0) return [0, 0, 0, 0];
+    const col = tone(
+      mix(SHALLOWS.sandDry, SHALLOWS.sand, clamp01(under / h)),
+      (fbm(tx / 5, ty / 3, seed + 1, 2) - 0.5) * 0.16,
+    );
+    return [
+      ...col,
+      255 * clamp01(under / 1.5) * clamp01((y - ty) / (h * 0.45)),
+    ] as [number, number, number, number];
+  });
+}
+
+/**
+ * The anchor's chain, link by link: plumb from the ring in its shank's head
+ * to the sand, then off along it to the left, where it goes under.
+ */
+function anchorChain(c: Ctx, x: number, y: number, s: number) {
+  const LINK = s * 0.085;
+  const ring: Pt = [x + s * 0.3, y - s * 0.88];
+  const links: { at: Pt; turn: number }[] = [];
+  for (let h = ring[1]; h < y - s * 0.1; h += LINK)
+    links.push({ at: [ring[0], h], turn: Math.PI / 2 });
+  // It lands in a loose bend and runs away over the sand.
+  const lie = (d: number): Pt => [
+    ring[0] - d,
+    y - s * 0.08 + Math.sin(d / (s * 0.155)) * s * 0.035,
+  ];
+  for (let d = 0; d < s * 1.95; d += LINK) {
+    const a = lie(d),
+      b = lie(d + LINK);
+    links.push({ at: a, turn: Math.atan2(b[1] - a[1], b[0] - a[0]) });
+  }
+  links.forEach(({ at: [cx, cy], turn }, i) => {
+    const path = (grow: number) => {
+      c.beginPath();
+      c.ellipse(
+        cx,
+        cy,
+        s * 0.055 + grow,
+        s * (i % 2 ? 0.014 : 0.032) + grow,
+        turn,
+        0,
+        Math.PI * 2,
+      );
+    };
+    path(0.8);
+    ink(c, 5, 0.85);
+    path(0);
+    c.lineWidth = pen(2.4);
+    c.strokeStyle = css(i % 3 ? SHALLOWS.iron : SHALLOWS.rust);
+    c.stroke();
+  });
+  const [ex, ey] = lie(s * 1.95);
+  sandHeap(c, ex, ey + s * 0.1, s * 0.5, s * 0.17, 178);
 }
 
 /**
