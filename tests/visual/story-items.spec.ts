@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
-import { STORY_ENTRANCE, STORY_FRAME } from "../../packages/shared/src/journey";
+import {
+  STORY_ENTRANCE,
+  STORY_FRAMES,
+} from "../../packages/shared/src/journey";
 import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
@@ -43,8 +46,13 @@ const raids = (loadout: Record<string, string>) => ({
   loadout,
 });
 
-/** The Lobby with the chapter's frame worn and the Keeper's title on. */
-async function asStoryHero(page: Page, size: Size, lang: Locale = "en") {
+/** The Lobby with a chapter's frame worn and chapter 1's Keeper's title on. */
+async function asStoryHero(
+  page: Page,
+  size: Size,
+  lang: Locale = "en",
+  frame: string = STORY_FRAMES.c1.id,
+) {
   await page.addInitScript(
     ({ raids, title, lang }) => {
       const w = window as any;
@@ -52,7 +60,11 @@ async function asStoryHero(page: Page, size: Size, lang: Locale = "en") {
       w.__accountPatch = { title, titleColor: "#d9a35b" };
       localStorage.setItem("ea-locale", lang);
     },
-    { raids: raids({ frame: STORY_FRAME.id }), title: C1_KEEPER_TITLE, lang },
+    {
+      raids: raids({ frame }),
+      title: C1_KEEPER_TITLE,
+      lang,
+    },
   );
   const errors = await openLobby(page);
   if (size.island) await setInsets(page, ISLAND);
@@ -65,6 +77,48 @@ async function openCard(page: Page) {
   await settle(page);
   return card;
 }
+
+// Every chapter's frame as a player wears it: its own ring and crest on the
+// card and in the Lobby's corner, Epic, inside the card. A new chapter's
+// frame is checked here by being in STORY_FRAMES.
+for (const size of SIZES.filter((s) => s.width === 667 || !s.phone))
+  test(`each chapter's frame on the player card at ${label(size)}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const drawn = new Set<string>();
+    for (const [chapter, { id }] of Object.entries(STORY_FRAMES)) {
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await asStoryHero(page, size, "en", id);
+        await expect(
+          page.locator(`#account-profile [data-portrait-frame="${id}"]`),
+        ).toBeVisible();
+        const card = await openCard(page);
+        const frame = card.locator(`[data-portrait-frame="${id}"]`);
+        await expect(frame, chapter).toHaveAttribute("data-tier", "epic");
+        const art = await frame.evaluate((el) => {
+          const picture = (ps: string) =>
+            getComputedStyle(el, ps).backgroundImage;
+          return { ring: picture("::before"), crest: picture("::after") };
+        });
+        for (const picture of [art.ring, art.crest]) {
+          expect(picture, `${chapter}: no picture`).toContain("url(");
+          expect(drawn.has(picture), `${chapter}: another's art`).toBe(false);
+          drawn.add(picture);
+        }
+        await snap(page, info, `story-frame-${chapter}-card-${label(size)}`);
+        expect(errors, chapter).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    }
+  });
 
 for (const size of SIZES)
   test(`the Stonewool frame on the player card at ${label(size)}`, async ({
@@ -81,12 +135,14 @@ for (const size of SIZES)
       // In the Lobby's corner too.
       await expect(
         page.locator(
-          `#account-profile [data-portrait-frame="${STORY_FRAME.id}"]`,
+          `#account-profile [data-portrait-frame="${STORY_FRAMES.c1.id}"]`,
         ),
       ).toBeVisible();
       await snap(page, info, `stonewool-frame-lobby-${label(size)}`);
       const card = await openCard(page);
-      const frame = card.locator(`[data-portrait-frame="${STORY_FRAME.id}"]`);
+      const frame = card.locator(
+        `[data-portrait-frame="${STORY_FRAMES.c1.id}"]`,
+      );
       await expect(frame).toBeVisible();
       await expect(frame).toHaveAttribute("data-tier", "epic");
       // Its own ring and crest, still like every frame, whole on the card.
@@ -309,7 +365,7 @@ for (const size of SIZES)
         .locator('.wt-chest[data-wm-chest="12"]')
         .evaluate((e) => (e as HTMLElement).click());
       const prize = page.locator(
-        `.wm-card.is-chest .wm-prize.is-item[data-wm-item="${STORY_FRAME.id}"]`,
+        `.wm-card.is-chest .wm-prize.is-item[data-wm-item="${STORY_FRAMES.c1.id}"]`,
       );
       await expect(prize).toBeVisible();
       await settle(page);

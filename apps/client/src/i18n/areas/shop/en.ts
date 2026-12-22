@@ -1242,6 +1242,24 @@ export const shop = {
   "shop.reward.stonewool-frame": "Stonewool frame",
   "shop.reward.stonewool-frame.text":
     "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
+  "shop.reward.pearlwater-frame": "Pearlwater frame",
+  "shop.reward.pearlwater-frame.text":
+    "Wet reef stone, three pearls and a tea bell that bosses the tide around, from Pearlwater Shallows. Only Story mode hands these out",
+  "shop.reward.inkwell-frame": "Inkwell frame",
+  "shop.reward.inkwell-frame.text":
+    "Black lacquer, one lit lantern and a tail that isn't yours, from Inkwell Gardens. Only Story mode hands these out",
+  "shop.reward.dozy-heights-frame": "Dozy Heights frame",
+  "shop.reward.dozy-heights-frame.text":
+    "Dusk cloud, eight nightcap stars and a moon that hit snooze, from Dozy Heights. Only Story mode hands these out",
+  "shop.reward.promenade-frame": "Promenade frame",
+  "shop.reward.promenade-frame.text":
+    "Cut glass, gold seams and a tiny rainbow with one gray band, from Prism Promenade. Only Story mode hands these out",
+  "shop.reward.candlewax-frame": "Candlewax frame",
+  "shop.reward.candlewax-frame.text":
+    "Black basalt, warm wax and one small flame that won't quit, from Candlewax Peaks. Only Story mode hands these out",
+  "shop.reward.coilworks-frame": "Coilworks frame",
+  "shop.reward.coilworks-frame.text":
+    "Copper coils on riveted steel, one half yellow, one half blue, plaited on top, from Coilworks. Only Story mode hands these out",
   "shop.reward.trails-end-entrance": "Trail's End entrance",
   "shop.reward.trails-end-entrance.text":
     "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",

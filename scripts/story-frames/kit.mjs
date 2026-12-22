@@ -33,3 +33,34 @@ export function puffs(spots, { shade, lit }) {
   });
   return b;
 }
+
+/** A stretch of the band between two angles and two radii, edges rounded. */
+export function arcBlock(a0, a1, r0, r1) {
+  const p = [pt(r0, a0), pt(r1, a0), pt(r1, a1), pt(r0, a1)];
+  const large = a1 - a0 > 180 ? 1 : 0;
+  return `M${P(p[0])}L${P(p[1])}A${r1} ${r1} 0 ${large} 1 ${P(p[2])}L${P(p[3])}A${r0} ${r0} 0 ${large} 0 ${P(p[0])}Z`;
+}
+
+/** An open arc of radius `r`, to stroke. */
+export const arc = (a0, a1, r) =>
+  `M${P(pt(r, a0))}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${P(pt(r, a1))}`;
+
+/** A filled shape with the frames' ink outline. */
+export const inked = (d, fill, width = 1.1) =>
+  `<path d='${d}' fill='${fill}' stroke='${INK}' stroke-width='${width}' stroke-linejoin='round'/>`;
+
+/** A stroke with rounded ends. */
+export const line = (d, colour, width, more = "") =>
+  `<path d='${d}' fill='none' stroke='${colour}' stroke-width='${width}' stroke-linecap='round' stroke-linejoin='round' ${more}/>`;
+
+/** A five-pointed star round (x, y), its first point turned by `turn`. */
+export function star(x, y, r, turn, fill, lit) {
+  const points = Array.from({ length: 10 }, (_, i) => {
+    const [dx, dy] = pt(i % 2 ? r * 0.5 : r, turn - 90 + i * 36);
+    return [f(x + dx), f(y + dy)];
+  });
+  return (
+    `<polygon points='${P(...points)}' fill='${fill}' stroke='${INK}' stroke-width='1' stroke-linejoin='round'/>` +
+    `<circle cx='${f(x - r * 0.18)}' cy='${f(y - r * 0.2)}' r='${f(r * 0.24)}' fill='${lit}'/>`
+  );
+}
