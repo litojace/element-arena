@@ -19,8 +19,11 @@ const FLIES = 0.55,
   HELD = { solved: 0.95, nightmare: 0.3 };
 /** How far out the Nightmare breaks (px): the server's own ring. */
 const NIGHTMARE = 500;
-/** How dark its floor is, from its edge in to its middle. */
-const DARKS = [0.56, 0.42, 0.28, 0.16, 0.08, 0.03];
+/** The dark torn off under its cloud: how far in it hangs (px), and how dark. */
+const TATTERS = [
+  { deep: 78, dark: 0.5 },
+  { deep: 150, dark: 0.26 },
+];
 
 interface Star {
   /** The pad it rises from, and its place among the dream's. */
@@ -226,6 +229,23 @@ function solved(
     0.95,
   );
 }
+/** A ring of dark whose inner side hangs in rags, never the same length. */
+function tattered(x: number, y: number, r: number, deep: number, seed: number) {
+  const n = 96,
+    at = (i: number, far: number) => {
+      const a = (i / n) * TAU;
+      return { x: x + Math.cos(a) * far, y: y + Math.sin(a) * far };
+    },
+    // Every other point is a rag's end.
+    rag = (i: number) =>
+      deep * (i % 2 ? 0.55 : 0.75 + 0.75 * hash(seed + (i % n)));
+  return [
+    ...Array.from({ length: n + 1 }, (_, i) => at(i, r)),
+    ...Array.from({ length: n + 1 }, (_, i) =>
+      at(n - i, Math.max(0, r - rag(n - i))),
+    ),
+  ];
+}
 /** The stars go out and fall; a black cloud breaks out of it over everyone. */
 function nightmare(
   stage: Stage,
@@ -255,15 +275,12 @@ function nightmare(
       ? NIGHTMARE
       : mix(50, NIGHTMARE, easeOut(u) * 0.6 + u * 0.4),
     left = 1 - smooth((u - 0.35) / 0.65);
-  // Its dark is deepest under the cloud, and thins out toward its middle.
-  const band = r / DARKS.length;
-  for (const [i, dark] of DARKS.entries())
-    g.lineStyle(band + 0.5, DREAM.night[0], dark * left).strokeCircle(
-      x,
-      y,
-      r - band * (i + 0.5),
-    );
-  g.lineStyle(5, DREAM.cloud[1], 0.8 * left).strokeCircle(x, y, r);
+  for (const [i, { deep, dark }] of TATTERS.entries())
+    if (!i || !stage.low)
+      g.fillStyle(DREAM.night[0], dark * left).fillPoints(
+        tattered(x, y, r, deep, 40 + i),
+        true,
+      );
   // Two rows roll on it, the one behind in the gaps of the one in front.
   for (const [row, back] of [24, 74].entries()) {
     if (stage.low && row) break;

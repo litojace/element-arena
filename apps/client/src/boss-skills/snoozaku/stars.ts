@@ -80,7 +80,8 @@ export function drawStar(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
     };
   stage.put("star-5", c.x, c.y + 6, -10 * (1 - left), {
     ...stands,
-    alpha: left,
+    // Hidden while it is wholly lit, or its dark edge would show round it.
+    alpha: lit > 0.99 ? 0 : left,
   });
   if (lit > 0.01)
     stage.put("star-4", c.x, c.y + 6.2, 0, { ...stands, alpha: lit * left });

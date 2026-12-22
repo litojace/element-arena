@@ -542,3 +542,17 @@ describe("the Breaker Wall", () => {
     expect(roundIslands([250, 450], 450, false, islands)).toEqual([[250, 300]]);
   });
 });
+
+describe("two pictures at one place", () => {
+  it("lie in the order they were drawn: the lit star over the dark one", () => {
+    const [dark, lit, held] = pictured(false, {}, (stage) => {
+      stage.put("slab-1", 700, 300, 0, { depth: 0.27 });
+      stage.put("slab-1", 700, 300, 0, { depth: 0.27 });
+      stage.still(1).put("slab-1", 700, 300, 0, { depth: 0.27 });
+    });
+    expect(lit.depth).toBeGreaterThan(dark.depth);
+    expect(held.depth).toBeGreaterThan(lit.depth);
+    // Never enough to pass anything else.
+    expect(held.depth - 0.27).toBeLessThan(1e-7);
+  });
+});

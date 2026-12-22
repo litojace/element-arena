@@ -105,7 +105,8 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
       s = i * 7,
       x = ((i % ACROSS) + 0.2 + 0.7 * hash(s)) * (1600 / ACROSS),
       y = (row + 0.35 + 0.6 * hash(s + 1)) * (900 / ROWS),
-      size = (stage.low ? 0.62 : 0.7) + 1.35 * hash(s + 2) ** 2,
+      size =
+        (stage.low ? 0.58 : 0.7) + (stage.low ? 1.25 : 1.35) * hash(s + 2) ** 2,
       grown = easeOut(age / 0.25);
     if (!stage.sees(x, y, 90, 110)) continue;
     if (awake && nearPad(awake, x, y, 45 * size)) continue;

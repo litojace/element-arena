@@ -34,6 +34,8 @@ export const LYING = 0.27;
 export const UNDER_PIECES = -0.002;
 /** A step in front of or behind something, too small to pass anyone. */
 const TICK = 2e-6;
+/** Of two pictures at one depth, the later lies on top: this much, each. */
+const LATER = 1e-9;
 /** How much of a picture stays where a raider stands behind it. */
 const SEE_THROUGH = 0.34;
 /** A raider's body: half its width, and how far it stands up (px). */
@@ -81,6 +83,8 @@ export class Stage {
   private readonly heldAt?: number;
   /** How much of everything it draws shows. */
   private readonly show: number = 1;
+  /** How many pictures it has put up this frame (shared with its still ones). */
+  private readonly placed = { count: 0 };
   constructor(
     readonly fx: Fx,
     readonly glow: (
@@ -205,7 +209,8 @@ export class Stage {
       rotation: o.turn,
       alpha: (o.alpha ?? 1) * seen * this.show,
       tint: o.tint,
-      depth,
+      // The scene sorts equal depths by how they last lay, not by this order.
+      depth: depth + LATER * ++this.placed.count,
     });
   }
 }
