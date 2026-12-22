@@ -7,6 +7,7 @@ import type { RigPixels } from "../../../animation/rig-raster";
 import { poseFor, type PoseOrder } from "../comic-actors";
 import { glassesOnChampion } from "./champion-glasses";
 import { emptyHandedAssets } from "./empty-hands";
+import { singedAssets } from "./singed-yuzu";
 import {
   ART_PER_RIG_UNIT,
   FIGURE_MIDDLE,
@@ -24,14 +25,18 @@ export interface ChampionArt {
   zoom: number;
 }
 
+/** What of a pose its textures depend on. */
+type Look = Pick<PoseOrder, "skin" | "emptyHands" | "singed">;
+
+/** Its own look, or its skin, with what a comic changes in the drawing. */
+function drawnAssets(champion: CharacterId, look: Look) {
+  if (look.emptyHands) return emptyHandedAssets(champion);
+  if (look.singed) return singedAssets(champion);
+  return rigAssets(champion, look.skin);
+}
 /** The textures a pose's champion is drawn with. */
-export const championAssets = (
-  champion: CharacterId,
-  { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
-) => {
-  const own = emptyHands
-    ? emptyHandedAssets(champion)
-    : rigAssets(champion, skin);
+export const championAssets = (champion: CharacterId, look: Look) => {
+  const own = drawnAssets(champion, look);
   return [...own, ...seatedAssets(own)];
 };
 
@@ -51,20 +56,20 @@ export const facingAssets = (
 const facingKey = (champion: CharacterId, facing: string) =>
   `rig-${champion}-${facing}-`;
 
-/** The rig keeps the look it was given: a pose has no skin for these hands. */
-class EmptyHandedRig extends FighterRig {
+/** The rig keeps the drawing it was given: a pose has no skin for that. */
+class RedrawnRig extends FighterRig {
   override wear() {}
 }
 
 export const championRig =
   (
     champion: CharacterId,
-    look: Pick<PoseOrder, "skin" | "emptyHands">,
+    look: Look,
     { pixels, zoom }: ChampionArt,
   ): RigMaker =>
   (scene, depth, order): ComicRig => {
     const assets = championAssets(champion, look);
-    const Rig = look.emptyHands ? EmptyHandedRig : FighterRig;
+    const Rig = look.emptyHands || look.singed ? RedrawnRig : FighterRig;
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;

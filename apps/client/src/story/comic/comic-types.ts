@@ -67,6 +67,11 @@ export interface ComicActor {
    */
   emptyHands?: true;
   /**
+   * A stripe burned across the yuzu on its head (cast/singed-yuzu.ts):
+   * Sunbara in its own look, after a prism lance went by.
+   */
+  singed?: true;
+  /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */

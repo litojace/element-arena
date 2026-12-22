@@ -26,6 +26,8 @@ export interface PoseOrder {
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Its yuzu has a stripe burned across it (ComicActor.singed). */
+  singed?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
@@ -59,6 +61,7 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.singed ? "singed" : "",
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",

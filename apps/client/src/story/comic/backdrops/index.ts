@@ -16,6 +16,7 @@ import { SQUARE_BACKDROPS } from "./square";
 import { SHALLOWS_BACKDROPS } from "./shallows";
 import { PROMENADE_BACKDROPS } from "./promenade";
 import { DOJO_BACKDROPS } from "./dojo";
+import { LANCERS_COURT_BACKDROPS } from "./lancers-court";
 import { SHADE_BACKDROPS } from "./shade";
 import { SUN_ATRIUM_BACKDROPS } from "./sun-atrium";
 import { VALE_BACKDROPS } from "./vale";
@@ -36,6 +37,7 @@ export const BACKDROP_FILES = [
   MIRROR_GARDEN_BACKDROPS,
   PROMENADE_BACKDROPS,
   DOJO_BACKDROPS,
+  LANCERS_COURT_BACKDROPS,
   SHADE_BACKDROPS,
   SUN_ATRIUM_BACKDROPS,
   WELL_BACKDROPS,
@@ -54,6 +56,7 @@ const ALL = {
   ...PLAZA_BACKDROPS,
   ...PROMENADE_BACKDROPS,
   ...DOJO_BACKDROPS,
+  ...LANCERS_COURT_BACKDROPS,
   ...SHADE_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...SUN_ATRIUM_BACKDROPS,

@@ -20,6 +20,7 @@ import {
 } from "../../apps/client/src/story/comic/comic-actors";
 import { championRig } from "../../apps/client/src/story/comic/cast/champion";
 import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
+import { singedAssets } from "../../apps/client/src/story/comic/cast/singed-yuzu";
 import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
@@ -246,5 +247,44 @@ describe("a champion with nothing in its hands", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors)
         if (a.emptyHands) expect(a.who, at).not.toBe("you");
+  });
+});
+
+describe("Sunbara's singed yuzu", () => {
+  const drawing = (url: string) => atob(url.split(",")[1]);
+
+  it("has a stripe over the fruit in every view, and nothing else changes", () => {
+    const own = rigAssets("sunbara"),
+      singed = singedAssets("sunbara");
+    const changed = own.flatMap((a, i) => {
+      expect(singed[i].key).not.toBe(a.key);
+      const [was, is] = [drawing(a.url), drawing(singed[i].url)];
+      if (was === is) return [];
+      // Only added to: what was there is all there, in its order.
+      expect(is.replace(/(<path [^>]*stroke="none"[^>]*\/>){3}/, "")).toBe(was);
+      expect(is, a.key).not.toContain("NaN");
+      return [a.key];
+    });
+    expect(changed.sort()).toEqual(
+      ["down", "left", "right", "up"].map((d) => `rig-sunbara-${d}-flame`),
+    );
+  });
+
+  it("says so when a champion carries none", () => {
+    expect(() => singedAssets("mystowl")).toThrow(/mystowl/);
+  });
+
+  it("is another picture than the whole one, and never asked of a skin", () => {
+    const actor: ComicActor = {
+      who: "sunbara",
+      pose: "idle",
+      spot: { x: 50, bottom: 14, height: 40 },
+    };
+    const you = { champion: "voltkit", skin: null } as const;
+    const key = (a: ComicActor) => poseKey(orderFor(a, you));
+    expect(key({ ...actor, singed: true })).not.toBe(key(actor));
+    for (const { at, panel } of panels)
+      for (const a of panel.actors)
+        if (a.singed) expect(a.who, at).toBe("sunbara");
   });
 });

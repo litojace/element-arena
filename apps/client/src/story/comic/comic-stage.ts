@@ -54,6 +54,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     facing: a.facing ?? "down",
     shell: a.shell ?? false,
     emptyHands: a.emptyHands,
+    singed: a.singed,
     light: a.light,
     tilt: a.tilt,
     mirrored: a.mirrored,
