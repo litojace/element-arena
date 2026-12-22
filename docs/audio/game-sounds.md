@@ -2,10 +2,11 @@
 
 Owner, 22 Dec: "còn âm thanh nào trong game cần làm lại thì làm nha". This is
 step 1: every moment outside the champions' skills that has, or should have, a
-sound; what played before; and what to do with it. The first three groups are
-made ("The pilot", "The silent attacks" and the four bosses, next), and the
-owner approved their clips the same day ("Duyệt âm thanh boss", "Duyệt âm 4
-boss", and "Bản mới ổn" of a warning under your own ultimate). "Today" below is the game
+sound; what played before; and what to do with it. The first four groups are
+made ("The pilot", "The silent attacks", the four bosses and the Ascendants,
+next), and the owner approved their clips the same day ("Duyệt âm thanh boss",
+"Duyệt âm 4 boss", "Duyệt cả ba" for the Ascendants, and "Bản mới ổn" of a
+warning under your own ultimate). "Today" below is the game
 before them.
 Skills are in [skill-sounds.md](skill-sounds.md).
 
@@ -60,7 +61,7 @@ To hear and measure it (each needs `PW_CHROMIUM`):
 Made: all of Snoozaku and the Storm Twins, and the one attack each Spire
 captain borrows from its zone's boss (`SPIRE_ELITE_MECHANICS`). Cragmuff's and
 Snoozaku's captains use their boss's own clips; the others' came first and
-their bosses now play them too. Ascendant bosses are not made yet.
+their bosses now play them too.
 
 - **What a boss leaves behind** is read by `props/<boss>.ts`: a lullaby's rings,
   bubbles, a dream's steps, the twins' beam, marks and falls. A step of a dream
@@ -92,6 +93,27 @@ wind-up at Peril 1 to 3 is within a clip's reach (speed 0.8 to 1.25).
 - **Lumiwick's braziers** make a chord, one, two, three. Burning out is heard
   while it flies, when it matters.
 - Scenes: `scenes.ts tidelotl`, `inkpurr`, `prismell`, `lumiwick`.
+
+## The Ascendant bosses (step 3, third group)
+
+The same boss, from the same sheet, with sounds for the attacks only its Spire
+floor has (section 4's list): `tests/unit/raid-audio.test.ts` reads those off
+`raidPattern(…, "ascendant")` too, so an attack without a sound fails it.
+
+- **What lies on a raider for 5 s and more** (Umbral Prism, Bound Wicks,
+  Mirror Charge) says so once as it starts (`begins`, or your sign) and warns
+  only in its last seconds: nothing plays all the way through.
+- **A Mirror Charge is heard as your own sign**, + or −, and again when it
+  flips; discharged in time, two notes settle. Umbral Prism chimes when its
+  raider is handed the light.
+- **Dream Tide comes from the middle**: which pad stays awake is for the
+  raider who sees it to call.
+- **A Twin Slam is one warning** for its two rings, and two blows.
+- **New clips go at a sheet's end**, and each sheet has its own place in the
+  kit's noise (`NOISE_FROM` in `bake-game.py`), so baking one again leaves the
+  approved clips to the sample.
+- Scenes: `scripts/game-sfx/scenes-ascendant.ts`, `scenes.ts ascendant-1` to
+  `ascendant-7`.
 
 ## What must be heard, in a crowded fight (22 Dec)
 
@@ -352,9 +374,9 @@ lands; today it is silent unless it says otherwise.
 **Ascendant bosses** (Spire floors 10 to 70) add 15 attacks and feints:
 avalanche, fissure, twin slam; breaker wall, geysers; nightfall, pounce; twin
 dream, dream tide; eclipse, umbral prism; snuff gale, bound wicks; mirror
-charge with its overload, short circuit. Today they play the roar too, except
-Snoozaku's and the Twins', which are silent. **REDO / ADD** with the shapes
-above and mostly the same boss's clips, so few new files.
+charge with its overload, short circuit. Before, they played the roar too,
+except Snoozaku's and the Twins', which were silent. Made, with the shapes
+above and some of the same boss's clips.
 
 The story's Cragmuff phase ("Hold the Mountain") is the story's: elsewhere.
 
