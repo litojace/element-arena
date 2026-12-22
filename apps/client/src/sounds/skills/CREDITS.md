@@ -1,0 +1,27 @@
+# Recorded skill sounds: sources and licences
+
+Every recording used here is released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Each licence was read on the file's own OpenGameArt page on 22 Dec 2026; a page that offers CC0 next to other licences was left out. The rest of each sound (its notes, slides and soft noise) is synthesized by our own script.
+
+One file per champion holds all its clips. `scripts/sounds/bake-skills.py` makes it, and `scripts/sounds/skill_sheets/<champion>.py` says exactly which recording goes into which clip, cut where, at what speed and level.
+
+| Recordings used                                                                   | Author                                         | Source                                                            | Licence | In                |
+| --------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- | ------- | ----------------- |
+| `spark.wav`, `continuousspark.wav`                                                | BMacZero ("optionally credit Brian MacIntosh") | <https://opengameart.org/content/electricity-sound-effects-0>     | CC0     | Voltkit           |
+| `recharge.wav`, `teleport_1.wav`, `powerdown.wav`, `powerup.wav`, `groundhit.wav` | faxcorp                                        | <https://opengameart.org/content/electricity-game-sound-pack>     | CC0     | Voltkit           |
+| `rain-thunder.ogg`                                                                | WuxiaScrub                                     | <https://opengameart.org/content/rain-long-thunder>               | CC0     | Voltkit           |
+| `wind woosh loop.ogg`                                                             | SketchMan3                                     | <https://opengameart.org/content/wind-whoosh-loop>                | CC0     | Voltkit           |
+| `explosion1_0.ogg`                                                                | EZduzziteh                                     | <https://opengameart.org/content/explosions-4>                    | CC0     | Voltkit           |
+| `bang_*.ogg`, `cannon_02.ogg`, `shot_01.ogg`                                      | rubberduck                                     | <https://opengameart.org/content/25-cc0-bang-firework-sfx>        | CC0     | Voltkit, Pyranda  |
+| `spell_fire_*.ogg`                                                                | rubberduck                                     | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | CC0     | Pyranda           |
+| `fire-1_0.ogg`                                                                    | AntumDeluge                                    | <https://opengameart.org/content/fire-crackling>                  | CC0     | Pyranda           |
+| `ignition.flac`                                                                   | qubodup                                        | <https://opengameart.org/content/flare-ignition>                  | CC0     | Pyranda           |
+| `bfh1_*.ogg` (hits, metal, falling rock)                                          | rubberduck                                     | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx> | CC0     | all three         |
+| `wood_cracking_*.ogg`, `wood_hit_*.ogg`                                           | rubberduck                                     | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>      | CC0     | Pyranda, Mossloth |
+| `pop*.ogg`                                                                        | cogitollc                                      | <https://opengameart.org/content/pop-sounds>                      | CC0     | all three         |
+| `swish-*.wav`                                                                     | artisticdude                                   | <https://opengameart.org/content/swishes-sound-pack>              | CC0     | Voltkit, Mossloth |
+| `rustle*.flac`                                                                    | qubodup                                        | <https://opengameart.org/content/20-rustles-dry-leaves>           | CC0     | Mossloth          |
+| `tree_creak.flac`                                                                 | AntumDeluge                                    | <https://opengameart.org/content/tree-creaking>                   | CC0     | Mossloth          |
+| `Timetick.ogg`                                                                    | IgnasD                                         | <https://opengameart.org/content/clock-tick-0>                    | CC0     | Mossloth          |
+| `spit_03.ogg`                                                                     | rubberduck                                     | <https://opengameart.org/content/80-cc0-creature-sfx>             | CC0     | Mossloth          |
+| `bubble_02.ogg`                                                                   | rubberduck                                     | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>   | CC0     | Mossloth          |
+| `plop_01.ogg`                                                                     | rubberduck                                     | <https://opengameart.org/content/100-cc0-sfx>                     | CC0     | Mossloth          |

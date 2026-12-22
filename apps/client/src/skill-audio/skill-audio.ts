@@ -1,0 +1,250 @@
+import type { CharacterId, GameEvent, Snapshot } from "@arena/shared";
+import { heardAt, OTHERS_VOLUME } from "../battle-sounds";
+import { BedVoices, type BedWanted } from "./bed-voices";
+import type { Clip, SkillKit, SoundPart } from "./kit";
+import { CHAMPION_SOUNDS } from "./kits";
+import { SheetLibrary, type SheetFetcher } from "./sheet-library";
+import { SkillTracker, type SkillBed, type SkillCue } from "./skill-tracker";
+
+/**
+ * The champions' recorded skill sounds in a match: what the tracker reads
+ * from the snapshots, played from the champions' sheets. A champion without
+ * recorded sounds, or whose sheet isn't decoded, keeps its synthesized cast
+ * (battle-sounds.ts): `plays` says which.
+ */
+
+/** One stretch of a recording to play once (audio.ts `playClip`). */
+export interface ClipCall {
+  buffer: AudioBuffer;
+  /** Its place in the recording (s); the whole of it without one. */
+  span?: { at: number; length: number };
+  gain: number;
+  rate: number;
+  pan: number;
+  /** As a SoundCall's (battle-sounds.ts). */
+  key: string;
+  gap: number;
+  priority: 1 | 2;
+}
+/** A sound under way, to end before its time. */
+export interface ClipVoice {
+  fade(seconds: number): void;
+}
+/** What this needs of the audio manager: its effects bus and voices. */
+export interface SkillOutput {
+  /** The running context and the effects bus, or nothing while silent. */
+  effects(): { ctx: AudioContext; bus: AudioNode } | undefined;
+  playClip(call: ClipCall): ClipVoice | undefined;
+}
+
+/** Beds at once: yours always, then the nearest others' up to this many. */
+export const MAX_BEDS = 4;
+/** A press waits this long for the server's cast before it is forgotten. */
+const PRESS_WAITS = 2.5;
+/** A refused cast's sound, or a wind-up broken off, is gone in this long. */
+const BREAK_FADE = 0.08;
+/** Repeats differ by up to this much in pitch and speed, either way. */
+const VARY = 0.025;
+const SAME_MOMENT = 0.05;
+
+const HOME = new Map<string, CharacterId>(
+  Object.values(CHAMPION_SOUNDS).flatMap((sounds) =>
+    Object.keys(sounds.skills).map((id) => [id, sounds.champion] as const),
+  ),
+);
+/** An ability's sound parts, if its champion has recorded ones. */
+export const kitOf = (ability: string): SkillKit | undefined =>
+  CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
+
+const amplitude = (db: number) => 10 ** (db / 20);
+
+interface Press {
+  at: number;
+  voice?: ClipVoice;
+}
+
+export class SkillAudio {
+  readonly sheets: SheetLibrary;
+  readonly beds = new BedVoices();
+  private tracker = new SkillTracker(kitOf);
+  /** Your casts and wind-ups already heard on the press, by what they are. */
+  private presses = new Map<string, Press>();
+  /** Wind-ups under way, by who is winding up. */
+  private windUps = new Map<string, ClipVoice>();
+  /** The clip each part played last, so it is not played twice running. */
+  private lastClip = new Map<string, string>();
+
+  constructor(
+    private out: SkillOutput,
+    fetcher?: SheetFetcher,
+  ) {
+    this.sheets = new SheetLibrary((c) => CHAMPION_SOUNDS[c], fetcher);
+  }
+
+  /** Is this ability heard from its recordings (else it is synthesized)? */
+  plays(ability: string | undefined) {
+    const champion = HOME.get(ability ?? "");
+    return !!champion && !!this.sheets.ready(champion);
+  }
+  /** This event's sound is a skill's part, which `observe` plays. */
+  takes(event: GameEvent) {
+    return (
+      (event.kind === "cast" ||
+        event.kind === "beam" ||
+        event.kind === "burst") &&
+      this.plays(event.abilityId)
+    );
+  }
+  /** Your own press: its cast, or its wind-up. False: no recording here. */
+  press(ability: string, me: string) {
+    if (!this.plays(ability)) return false;
+    const kit = kitOf(ability)!;
+    const name = kit.windUp ? "windUp" : "cast";
+    const voice = this.play(kit[name]!, name, ability, me, {
+      volume: 1,
+      pan: 0,
+      priority: 2,
+      nth: 0,
+    });
+    this.presses.set(pressKey(name, ability), { at: this.now(), voice });
+    return true;
+  }
+  /**
+   * The server never took your press of this ability: its sound ends early.
+   * No ability: a wind-up (cast-prediction.ts doesn't say which).
+   */
+  refused(ability?: string) {
+    for (const [key, press] of this.presses)
+      if (
+        ability ? key === pressKey("cast", ability) : key.startsWith("windUp")
+      )
+        press.voice?.fade(BREAK_FADE);
+  }
+  /** A room's snapshot: play what its skills do, hold the beds they need. */
+  observe(next: Snapshot, me: string | null | undefined) {
+    const { cues, beds, brokenOff } = this.tracker.observe(next);
+    for (const owner of brokenOff) this.windUps.get(owner)?.fade(BREAK_FADE);
+    const listener = next.players.find((p) => p.id === me);
+    const ear = { x: listener?.x, y: listener?.y };
+    for (const cue of cues) this.cue(cue, me, ear);
+    this.hold(beds, next.time, me, ear);
+  }
+  /** Out of the match, or a new audio context: nothing goes on. */
+  quiet() {
+    this.beds.quiet(this.out.effects()?.ctx);
+    this.tracker.reset();
+    this.presses.clear();
+    this.windUps.clear();
+  }
+
+  private now() {
+    return this.out.effects()?.ctx.currentTime ?? 0;
+  }
+  private cue(
+    cue: SkillCue,
+    me: string | null | undefined,
+    ear: { x?: number; y?: number },
+  ) {
+    if (!this.plays(cue.ability)) return;
+    const mine = cue.owner === me;
+    if (mine && (cue.part === "cast" || cue.part === "windUp")) {
+      // Heard on the press already: the server's word for it is its echo.
+      const key = pressKey(cue.part, cue.ability),
+        press = this.presses.get(key);
+      this.presses.delete(key);
+      if (press && this.now() - press.at < PRESS_WAITS) {
+        if (cue.part === "windUp" && press.voice)
+          this.windUps.set(cue.owner, press.voice);
+        return;
+      }
+    }
+    const kit = kitOf(cue.ability)!;
+    const part =
+      cue.part === "windUp" || cue.part === "cast" || cue.part === "end"
+        ? kit[cue.part]
+        : kit.shots?.[cue.part];
+    if (!part) return;
+    const { pan, near } = heardAt(cue, ear);
+    const voice = this.play(part, cue.part, cue.ability, cue.owner, {
+      volume: mine ? 1 : OTHERS_VOLUME * near,
+      pan: mine ? pan * 0.5 : pan,
+      priority: mine ? 2 : 1,
+      nth: cue.nth,
+    });
+    if (cue.part === "windUp" && voice) this.windUps.set(cue.owner, voice);
+  }
+  private play(
+    part: SoundPart,
+    name: string,
+    ability: string,
+    owner: string,
+    how: { volume: number; pan: number; priority: 1 | 2; nth: number },
+  ) {
+    const { buffer, clips } = this.sheetOf(ability)!;
+    const clip = clips[this.pick(part, `${ability}:${name}`, how.nth)];
+    return this.out.playClip({
+      buffer,
+      span: { at: clip.at, length: clip.length },
+      gain: amplitude(part.db - clip.db) * how.volume,
+      rate: 1 + (Math.random() * 2 - 1) * VARY,
+      pan: how.pan,
+      key: `skill:${owner}:${ability}:${name}`,
+      gap: SAME_MOMENT,
+      priority: how.priority,
+    });
+  }
+  private pick(part: SoundPart, name: string, nth: number) {
+    const { clips } = part;
+    if (part.pick === "nth") return clips[Math.min(nth, clips.length - 1)];
+    const others = clips.filter((c) => c !== this.lastClip.get(name));
+    const from = others.length ? others : clips;
+    const clip = from[Math.floor(Math.random() * from.length)];
+    this.lastClip.set(name, clip);
+    return clip;
+  }
+  private sheetOf(ability: string) {
+    const champion = HOME.get(ability);
+    const buffer = champion && this.sheets.ready(champion);
+    if (!champion || !buffer) return undefined;
+    const clips: Readonly<Record<string, Clip>> =
+      CHAMPION_SOUNDS[champion]!.sheet.clips;
+    return { buffer, clips };
+  }
+  private hold(
+    beds: SkillBed[],
+    time: number,
+    me: string | null | undefined,
+    ear: { x?: number; y?: number },
+  ) {
+    const effects = this.out.effects();
+    if (!effects) return;
+    const heard = beds
+      .filter((bed) => this.plays(bed.ability))
+      .map((bed) => ({
+        bed,
+        mine: bed.owner === me,
+        ...heardAt(bed, ear),
+      }))
+      // Yours first, then the nearest.
+      .sort((a, b) => Number(b.mine) - Number(a.mine) || b.near - a.near)
+      .filter((h, i) => h.mine || i < MAX_BEDS);
+    const wanted = heard.map(({ bed, mine, pan, near }): BedWanted => {
+      const { buffer, clips } = this.sheetOf(bed.ability)!;
+      const part = kitOf(bed.ability)!.bed!;
+      const clip = clips[part.clip];
+      return {
+        key: bed.key,
+        buffer,
+        from: clip.at,
+        to: clip.at + clip.length,
+        gain: amplitude(part.db - clip.db) * (mine ? 1 : OTHERS_VOLUME * near),
+        pan: mine ? pan * 0.5 : pan,
+        left: bed.until - time,
+        rise: part.rise,
+        fall: part.fall,
+      };
+    });
+    this.beds.sync(effects.ctx, effects.bus, wanted);
+  }
+}
+const pressKey = (part: string, ability: string) => `${part}:${ability}`;

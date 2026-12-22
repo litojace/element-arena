@@ -1,0 +1,317 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CharacterId, Snapshot } from "@arena/shared";
+import { BedVoices } from "../../apps/client/src/skill-audio/bed-voices";
+import { SheetLibrary } from "../../apps/client/src/skill-audio/sheet-library";
+import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
+import {
+  MAX_BEDS,
+  SkillAudio,
+  type ClipCall,
+} from "../../apps/client/src/skill-audio/skill-audio";
+import { runSkill, type Press } from "../../scripts/skill-sfx/skill-timing";
+
+/** A gain that remembers its schedule and can be read at any time. */
+class FakeParam {
+  value = 1;
+  private points: { at: number; to: number; ramp: boolean }[] = [];
+  cancelScheduledValues(t: number) {
+    this.points = this.points.filter((p) => p.at < t);
+  }
+  setValueAtTime(to: number, at: number) {
+    this.points.push({ at, to, ramp: false });
+  }
+  linearRampToValueAtTime(to: number, at: number) {
+    this.points.push({ at, to, ramp: true });
+  }
+  setTargetAtTime(to: number) {
+    this.value = to;
+  }
+  read(t: number) {
+    let last = { at: 0, to: this.value };
+    for (const p of this.points) {
+      if (p.at > t)
+        return p.ramp
+          ? last.to + ((p.to - last.to) * (t - last.at)) / (p.at - last.at)
+          : last.to;
+      last = p;
+    }
+    return last.to;
+  }
+}
+const made = { sources: [] as FakeNode[], gains: [] as FakeNode[] };
+class FakeNode {
+  gain = new FakeParam();
+  pan = new FakeParam();
+  loop = false;
+  loopStart = 0;
+  loopEnd = 0;
+  buffer: unknown;
+  onended: (() => void) | null = null;
+  start = vi.fn();
+  stop = vi.fn();
+  disconnect = vi.fn();
+  connect(to: FakeNode) {
+    return to;
+  }
+}
+class FakeContext {
+  currentTime = 0;
+  createGain() {
+    const node = new FakeNode();
+    made.gains.push(node);
+    return node;
+  }
+  createBufferSource() {
+    const node = new FakeNode();
+    made.sources.push(node);
+    return node;
+  }
+  createStereoPanner() {
+    return new FakeNode();
+  }
+}
+let ctx: FakeContext;
+beforeEach(() => {
+  ctx = new FakeContext();
+  made.sources = [];
+  made.gains = [];
+});
+afterEach(() => vi.restoreAllMocks());
+const real = () => ctx as unknown as AudioContext;
+const bus = new FakeNode() as unknown as AudioNode;
+const buffer = (seconds = 1) =>
+  ({ length: seconds * 32000, numberOfChannels: 1 }) as AudioBuffer;
+
+describe("a bed", () => {
+  const wanted = (left: number, key = "a") => ({
+    key,
+    buffer: buffer(),
+    from: 1,
+    to: 2,
+    gain: 0.5,
+    pan: 0,
+    left,
+    rise: 0.2,
+    fall: 0.3,
+  });
+  /** The gate is the first gain made after the bed's level. */
+  const gate = () => made.gains[1].gain;
+
+  it("fades in, holds, and is gone exactly as its skill ends", () => {
+    new BedVoices().sync(real(), bus, [wanted(3)]);
+    expect(gate().read(0)).toBe(0);
+    expect(gate().read(0.2)).toBeCloseTo(1);
+    expect(gate().read(2.6)).toBeCloseTo(1);
+    expect(gate().read(2.85)).toBeCloseTo(0.5);
+    expect(gate().read(3)).toBe(0);
+  });
+  it("follows an end that moves, and shrugs off a late snapshot", () => {
+    const beds = new BedVoices();
+    beds.sync(real(), bus, [wanted(3)]);
+    // 60 ms late on the way: the same end.
+    ctx.currentTime = 1.06;
+    beds.sync(real(), bus, [wanted(2)]);
+    expect(gate().read(3)).toBe(0);
+    // Really a second longer.
+    ctx.currentTime = 1.1;
+    beds.sync(real(), bus, [wanted(2.9)]);
+    expect(gate().read(3.5)).toBeCloseTo(1);
+    expect(gate().read(4)).toBe(0);
+    // Really shorter.
+    ctx.currentTime = 1.2;
+    beds.sync(real(), bus, [wanted(0.5)]);
+    expect(gate().read(1.7)).toBe(0);
+  });
+  it("cut short, it is silent within 100 ms and its source stops", () => {
+    const beds = new BedVoices();
+    beds.sync(real(), bus, [wanted(3)]);
+    ctx.currentTime = 1;
+    beds.sync(real(), bus, []);
+    expect(gate().read(1)).toBeCloseTo(1);
+    expect(gate().read(1.1)).toBe(0);
+    expect(made.sources[0].stop.mock.calls[0][0]).toBeLessThanOrEqual(1.1);
+    expect(beds.playing).toEqual([]);
+  });
+  it("ends on time with no more snapshots (a lost connection)", () => {
+    new BedVoices().sync(real(), bus, [wanted(1)]);
+    expect(gate().read(5)).toBe(0);
+  });
+});
+
+/** Skill audio with its sheets decoded, noting every clip it plays. */
+async function skillAudio(champions: CharacterId[]) {
+  const played: (ClipCall & { faded?: number })[] = [];
+  let on = true;
+  const audio = new SkillAudio(
+    {
+      effects: () => (on ? { ctx: real(), bus } : undefined),
+      playClip: (call) => {
+        const clip: (typeof played)[number] = { ...call };
+        if (!on) return undefined;
+        played.push(clip);
+        return { fade: (seconds) => (clip.faded = seconds) };
+      },
+    },
+    async () => new ArrayBuffer(8),
+  );
+  const decoding = {
+    decodeAudioData: (_: ArrayBuffer, done: (b: AudioBuffer) => void) =>
+      done(buffer(20)),
+  } as unknown as BaseAudioContext;
+  audio.sheets.want(decoding, champions);
+  await vi.waitFor(() => expect(audio.sheets.settled(champions)).toBe(true));
+  return { audio, played, silence: () => (on = false) };
+}
+const parts = (played: ClipCall[], ability: string) =>
+  played
+    .filter((c) => c.key.includes(`:${ability}:`))
+    .map((c) => c.key.split(":").at(-1));
+/** A real cast's snapshots. */
+function snapshots(champion: CharacterId, press: Press) {
+  const all: { s: Snapshot; at: number }[] = [];
+  runSkill(champion, press, "alone", undefined, (s, at) => all.push({ s, at }));
+  return all;
+}
+
+describe("your own cast", () => {
+  it("sounds once: on the press, not again when the server confirms", async () => {
+    const { audio, played } = await skillAudio(["pyranda"]);
+    const cast = snapshots("pyranda", 1);
+    audio.observe(cast[0].s, "me");
+    expect(audio.press("hot-coals", "me")).toBe(true);
+    // The server's word comes 150 ms later.
+    ctx.currentTime = 0.15;
+    for (const { s } of cast.slice(1)) audio.observe(s, "me");
+    expect(parts(played, "hot-coals").filter((p) => p === "cast")).toHaveLength(
+      1,
+    );
+    expect(parts(played, "hot-coals").filter((p) => p === "tick")).toHaveLength(
+      8,
+    );
+  });
+  it("sounds once with a wind-up too, and its cast after it", async () => {
+    const { audio, played } = await skillAudio(["voltkit"]);
+    const cast = snapshots("voltkit", 3);
+    audio.observe(cast[0].s, "me");
+    audio.press("thunderstorm", "me");
+    for (const { s, at } of cast.slice(1)) {
+      ctx.currentTime = 0.1 + at;
+      audio.observe(s, "me");
+    }
+    expect(parts(played, "thunderstorm")).toEqual([
+      "windUp",
+      "cast",
+      "tick",
+      "tick",
+      "tick",
+      "tick",
+      "end",
+    ]);
+  });
+  it("sounds without a press (not predicted), and to others", async () => {
+    for (const listener of ["me", "foe"]) {
+      const { audio, played } = await skillAudio(["voltkit"]);
+      for (const { s } of snapshots("voltkit", 3)) audio.observe(s, listener);
+      expect(parts(played, "thunderstorm")).toEqual([
+        "windUp",
+        "cast",
+        "tick",
+        "tick",
+        "tick",
+        "tick",
+        "end",
+      ]);
+      const loud = Math.max(...played.map((c) => c.gain));
+      if (listener === "foe") expect(loud).toBeLessThan(0.7);
+    }
+  });
+  it("refused: its sound ends early and no bed ever starts", async () => {
+    const { audio, played } = await skillAudio(["voltkit"]);
+    const before = snapshots("voltkit", 1)[0].s;
+    audio.observe(before, "me");
+    audio.press("lightning-rod", "me");
+    audio.press("spark-dart", "me");
+    audio.refused("lightning-rod");
+    audio.observe({ ...before, time: before.time + 1 }, "me");
+    expect(audio.beds.playing).toEqual([]);
+    expect(played[0].faded).toBeLessThanOrEqual(0.1);
+    // Only that one's.
+    expect(played[1].faded).toBeUndefined();
+  });
+  it("without its recording leaves the cast to the synthesized one", async () => {
+    const { audio } = await skillAudio(["voltkit"]);
+    expect(audio.press("hot-coals", "me")).toBe(false);
+    expect(audio.press("tide-needle", "me")).toBe(false);
+  });
+});
+
+describe("beds in a crowded fight", () => {
+  it("keeps yours and the nearest others', and starts none when silent", async () => {
+    const { audio, silence } = await skillAudio(["pyranda"]);
+    const base = snapshots("pyranda", 1)[5].s;
+    const zone = base.zones[0];
+    const fighter = base.players[0];
+    const names = ["me", "a", "b", "c", "d", "e"];
+    const crowd: Snapshot = {
+      ...base,
+      players: names.map((id, i) => ({ ...fighter, id, x: 100 + i * 200 })),
+      zones: names.map((owner, i) => ({
+        ...zone,
+        id: 100 + i,
+        owner,
+        // Yours is the farthest from you.
+        x: owner === "me" ? 1500 : 100 + i * 200,
+        y: fighter.y,
+      })),
+    };
+    audio.observe(crowd, "me");
+    expect(audio.beds.playing).toEqual(
+      ["me", "a", "b", "c"].map((id) => `${id}:hot-coals`),
+    );
+    expect(audio.beds.playing).toHaveLength(MAX_BEDS);
+    audio.quiet();
+    expect(audio.beds.playing).toEqual([]);
+    silence();
+    audio.observe({ ...crowd, time: crowd.time + 0.1 }, "me");
+    expect(audio.beds.playing).toEqual([]);
+  });
+});
+
+describe("the sheets in memory", () => {
+  const context = {
+    decodeAudioData: (_: ArrayBuffer, done: (b: AudioBuffer) => void) =>
+      done(buffer(10)),
+  } as unknown as BaseAudioContext;
+  const soundsOf = (c: CharacterId) => CHAMPION_SOUNDS[c];
+
+  it("are the match's champions' only", async () => {
+    const asked: string[] = [];
+    const sheets = new SheetLibrary(soundsOf, async (url) => {
+      asked.push(url);
+      return new ArrayBuffer(8);
+    });
+    expect(sheets.settled(["voltkit", "terradon"])).toBe(false);
+    sheets.want(context, ["voltkit", "pyranda", "terradon"]);
+    await vi.waitFor(() =>
+      expect(sheets.settled(["voltkit", "pyranda", "terradon"])).toBe(true),
+    );
+    // Terradon has no recorded sounds yet: nothing to ask for.
+    expect(asked).toHaveLength(2);
+    expect(sheets.bytes).toBe(2 * 10 * 32000 * 4);
+    sheets.want(context, ["pyranda", "mossloth"]);
+    await vi.waitFor(() =>
+      expect(sheets.settled(["pyranda", "mossloth"])).toBe(true),
+    );
+    expect(sheets.ready("voltkit")).toBeUndefined();
+    expect(asked).toHaveLength(3);
+  });
+  it("don't hold the match back when one can't be had", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const sheets = new SheetLibrary(soundsOf, async () => {
+      throw new Error("offline");
+    });
+    sheets.want(context, ["voltkit"]);
+    await vi.waitFor(() => expect(sheets.settled(["voltkit"])).toBe(true));
+    expect(sheets.ready("voltkit")).toBeUndefined();
+  });
+});

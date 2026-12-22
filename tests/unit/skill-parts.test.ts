@@ -1,0 +1,235 @@
+import { describe, expect, it } from "vitest";
+import { CHARACTERS, type CharacterId, type Snapshot } from "@arena/shared";
+import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
+import { kitOf } from "../../apps/client/src/skill-audio/skill-audio";
+import {
+  SkillTracker,
+  type SkillBed,
+  type SkillCue,
+} from "../../apps/client/src/skill-audio/skill-tracker";
+import {
+  CUT_AT,
+  runSkill,
+  type Cut,
+  type Press,
+  type Scene,
+} from "../../scripts/skill-sfx/skill-timing";
+
+/**
+ * Every recorded skill sound against what the skill does in the real
+ * simulation: a skill whose length or count changes fails here until its
+ * sound follows (docs/audio/skill-timing.md has the same times as a table).
+ */
+const TICK = 1 / 30;
+/** The owner's limits: a start within 50 ms, a bed's end within 100 ms. */
+const START = 0.05,
+  STOP = 0.1;
+const PRESSES: Press[] = ["basic", 0, 1, 2, 3];
+const CHAMPIONS = Object.keys(CHAMPION_SOUNDS) as CharacterId[];
+
+/** Run a skill and note each cue, and the bed as it comes and goes. */
+function heard(
+  id: CharacterId,
+  press: Press,
+  scene: Scene,
+  cut?: Cut,
+  change: (s: Snapshot, at: number) => Snapshot = (s) => s,
+) {
+  const tracker = new SkillTracker(kitOf);
+  const cues: (SkillCue & { at: number })[] = [];
+  const beds: { from: number; to: number; promised: number }[] = [];
+  let bed: (typeof beds)[number] | undefined;
+  let start: number | undefined;
+  const run = runSkill(id, press, scene, cut, (snapshot, at) => {
+    start ??= snapshot.time - at;
+    const moment = tracker.observe(change(snapshot, at));
+    cues.push(...moment.cues.map((c) => ({ ...c, at })));
+    const own = moment.beds.find((b: SkillBed) => b.owner === "me");
+    if (own && !bed) {
+      bed = { from: at, to: at, promised: own.until - start };
+      beds.push(bed);
+    }
+    if (own) bed!.promised = own.until - start;
+    // Gone in the first snapshot without it.
+    if (bed) bed.to = at;
+    if (!own) bed = undefined;
+  });
+  return { run, cues: cues.filter((c) => c.owner === "me"), beds };
+}
+const times = (cues: { part: string; at: number }[], part: string) =>
+  cues.filter((c) => c.part === part).map((c) => c.at);
+const near = (found: number[], wanted: number[], within: number) => {
+  expect(found).toHaveLength(wanted.length);
+  found.forEach((t, i) =>
+    expect(Math.abs(t - wanted[i])).toBeLessThanOrEqual(within + 1e-6),
+  );
+};
+
+for (const id of CHAMPIONS)
+  describe(`${CHARACTERS[id].name}'s recorded skills`, () => {
+    const sounds = CHAMPION_SOUNDS[id]!;
+    it("cover the whole kit, from clips the sheet has", () => {
+      const c = CHARACTERS[id];
+      expect(Object.keys(sounds.skills).sort()).toEqual(
+        [c.basic, ...c.skills].map((a) => a.id).sort(),
+      );
+      for (const kit of Object.values(sounds.skills)) {
+        const parts = [
+          kit.cast,
+          kit.windUp,
+          kit.end,
+          ...Object.values(kit.shots ?? {}),
+        ];
+        for (const part of parts)
+          for (const clip of part?.clips ?? [])
+            expect(sounds.sheet.clips[clip], clip).toBeDefined();
+        if (kit.bed) expect(sounds.sheet.clips[kit.bed.clip].loop).toBe(true);
+      }
+    });
+
+    for (const press of PRESSES) {
+      const c = CHARACTERS[id];
+      const ability = press === "basic" ? c.basic : c.skills[press];
+      const kit = sounds.skills[ability.id];
+      it(`${ability.name}: every part when it happens, as often as it does`, () => {
+        const { run, cues, beds } = heard(id, press, "alone");
+        const cast = run.events.find((e) => e.kind === "cast")!.at;
+        near(times(cues, "cast"), [cast], START);
+        // A wind-up has its own sound, from the press.
+        expect(!!kit.windUp).toBe(cast > 0);
+        near(times(cues, "windUp"), cast > 0 ? [0] : [], START);
+
+        const pulses = run.ticks
+          .filter((t) => t.what === "pulse")
+          .map((t) => t.at);
+        if (kit.shots?.tick) {
+          near(times(cues, "tick"), pulses, START);
+          // Counted sounds: one for each strike, no more, no fewer.
+          if (kit.shots.tick.pick === "nth")
+            expect(kit.shots.tick.clips).toHaveLength(pulses.length);
+        }
+
+        // What lasts is held to its end; a trap waits in silence.
+        const lasting = run.spans.filter((s) =>
+          ["zone", "storm", "airborne"].includes(s.what),
+        );
+        const end = Math.max(0, ...lasting.map((s) => s.to));
+        const holds =
+          !ability.seed && pulses.length !== 1 && lasting.length > 0;
+        const blasts = kit.shots?.tick?.pick === "nth" && !kit.bed;
+        expect(!!kit.bed).toBe(holds && !blasts);
+        if (kit.bed) {
+          expect(beds).toHaveLength(1);
+          near(
+            [beds[0].from],
+            [Math.min(...lasting.map((s) => s.from))],
+            START,
+          );
+          near([beds[0].to], [end], STOP);
+          // What it is told as it starts and what it does agree: the fade
+          // out is scheduled for the real end.
+          near([beds[0].promised], [end], STOP);
+        }
+        near(times(cues, "end"), kit.end ? [end] : [], STOP);
+      });
+
+      if (kit.shots?.hit)
+        it(`${ability.name}: a sound for each hit`, () => {
+          const { run, cues } = heard(id, press, "hits");
+          const hits = run.events
+            .filter((e) => e.kind === "hit" && e.abilityId === ability.id)
+            .map((e) => e.at);
+          expect(hits.length).toBeGreaterThan(0);
+          near(times(cues, "hit"), hits, START);
+        });
+
+      if (kit.bed)
+        it(`${ability.name}: cut short, its bed goes at once and quietly`, () => {
+          const roundEnd = heard(id, press, "alone", undefined, (s, at) =>
+            at >= CUT_AT ? { ...s, phase: "round-end" } : s,
+          );
+          near([roundEnd.beds[0].to], [CUT_AT], STOP);
+          expect(times(roundEnd.cues, "end")).toEqual([]);
+          // Knocked out: it lasts as long as the simulation keeps it.
+          const { run, beds, cues } = heard(id, press, "alone", "death");
+          const pieces = run.spans.filter((s) =>
+            ["zone", "airborne"].includes(s.what),
+          );
+          const over = Math.max(CUT_AT, ...pieces.map((s) => s.to));
+          near([beds.at(-1)!.to], [over], STOP);
+          if (over <= CUT_AT + TICK) expect(times(cues, "end")).toEqual([]);
+        });
+    }
+  });
+
+describe("a skill's parts", () => {
+  it("Seedling grows twice and springs at the stage it has reached", () => {
+    const { run, cues } = heard("mossloth", 0, "trap");
+    near(
+      times(cues, "grow"),
+      run.ticks.filter((t) => t.what === "grows").map((t) => t.at),
+      START,
+    );
+    const sprung = cues.filter((c) => c.part === "burst");
+    expect(sprung.map((c) => c.nth)).toEqual([2]);
+  });
+  it("Chestnut Mortar's whistle ends as the chestnut lands", () => {
+    const { cues } = heard("pyranda", 0, "alone");
+    const { clips } = CHAMPION_SOUNDS.pyranda!.sheet;
+    const flight = times(cues, "tick")[0] - times(cues, "cast")[0];
+    expect(Math.abs(clips["mortar-launch"].length - flight)).toBeLessThan(0.1);
+  });
+  it("Lazy Swap with nobody in reach only reaches", () => {
+    const alone = heard("mossloth", 2, "alone"),
+      hits = heard("mossloth", 2, "hits");
+    expect(times(alone.cues, "burst")).toEqual([]);
+    expect(times(hits.cues, "burst").length).toBeGreaterThan(0);
+  });
+  it("tells a wind-up broken off before its cast", () => {
+    const tracker = new SkillTracker(kitOf);
+    const broken: string[] = [];
+    let snapshots = 0;
+    runSkill("voltkit", 3, "alone", undefined, (s) => {
+      // Stunned on the fifth snapshot: no charge, and no cast ever came.
+      const stunned = ++snapshots >= 5;
+      const players = s.players.map((p) =>
+        stunned ? { ...p, charge: undefined } : p,
+      );
+      const events = stunned
+        ? s.events.filter((e) => e.kind !== "cast")
+        : s.events;
+      broken.push(...tracker.observe({ ...s, players, events }).brokenOff);
+    });
+    expect(broken).toEqual(["me"]);
+  });
+  it("a curtain eats a rival's shot, not a friend's", () => {
+    const eaten = (team: number) => {
+      const tracker = new SkillTracker(kitOf);
+      let cues: SkillCue[] = [];
+      let done = false;
+      runSkill("pyranda", 2, "alone", undefined, (s) => {
+        const curtain = s.zones[0];
+        const events = [...s.events];
+        if (curtain && !done) {
+          done = true;
+          events.push({
+            id: 1e6,
+            kind: "impact",
+            x: curtain.x,
+            y: curtain.y,
+            color: 0,
+            owner: "foe",
+            abilityId: "sunseed",
+          });
+        }
+        const players = s.players.map((p) =>
+          p.id === "foe" ? { ...p, team: team as 0 | 1 } : p,
+        );
+        cues = cues.concat(tracker.observe({ ...s, players, events }).cues);
+      });
+      return cues.filter((c) => c.part === "eat").length;
+    };
+    expect(eaten(1)).toBe(1);
+    expect(eaten(0)).toBe(0);
+  });
+});

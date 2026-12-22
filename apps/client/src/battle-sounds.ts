@@ -65,17 +65,29 @@ export function ownCastCall(abilityId: string, me: string): SoundCall | null {
   };
 }
 
+/**
+ * Where a sound at `at` is heard from: its side (-0.6 to 0.6), and how near
+ * (1 beside you, 0.5 across the court). A spectator listens in the middle.
+ */
+export function heardAt(
+  at: { x: number; y: number },
+  ear: { x?: number; y?: number },
+) {
+  const dx = at.x - (ear.x ?? MIDDLE.x),
+    dy = at.y - (ear.y ?? MIDDLE.y);
+  return {
+    pan: Math.max(-1, Math.min(1, dx / 700)) * 0.6,
+    near: 1 - Math.min(1, Math.hypot(dx, dy) / 1400) * 0.5,
+  };
+}
+
 /** The sound of a battle event for this player, or null for silence. */
 export function eventSound(
   event: GameEvent,
   view: SoundView,
 ): SoundCall | null {
   const mine = !!view.me && event.owner === view.me;
-  const from = { x: view.x ?? MIDDLE.x, y: view.y ?? MIDDLE.y };
-  const dx = event.x - from.x,
-    dy = event.y - from.y;
-  const pan = Math.max(-1, Math.min(1, dx / 700)) * 0.6;
-  const near = 1 - Math.min(1, Math.hypot(dx, dy) / 1400) * 0.5;
+  const { pan, near } = heardAt(event, view);
   const call = (
     recipe: SfxRecipe,
     key: string,

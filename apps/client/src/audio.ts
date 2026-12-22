@@ -5,7 +5,13 @@ import {
   isResultTheme,
   type MusicTheme,
 } from "./music-files";
-import type { GameEvent } from "@arena/shared";
+import {
+  CHARACTERS,
+  type CharacterId,
+  type GameEvent,
+  type Snapshot,
+} from "@arena/shared";
+import type { CastAction } from "./cast-prediction";
 import {
   onPageHide,
   onPageShow,
@@ -21,6 +27,11 @@ import {
   type SoundId,
 } from "./sounds/sound-files";
 import type { CueId } from "./sfx-recipes";
+import {
+  SkillAudio,
+  type ClipCall,
+  type ClipVoice,
+} from "./skill-audio/skill-audio";
 import {
   cueCall,
   eventSound,
@@ -105,6 +116,11 @@ export class AudioManager {
   tracks = new MusicLibrary();
   /** The recorded sound effects (the story's), decoded at launch. */
   sounds = new SoundLibrary();
+  /** The champions' recorded skill sounds, a match's at a time. */
+  skills = new SkillAudio({
+    effects: () => this.audible(),
+    playClip: (call) => this.playClip(call),
+  });
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -195,6 +211,19 @@ export class AudioManager {
   get idle() {
     return this.music <= 0 || !this.context || !this.tracks.busy;
   }
+  /**
+   * Fetch and decode the skill sounds of a match's champions (and let the
+   * last match's go). Only once no song is decoding: one decode at a time.
+   */
+  prepareSkills(champions: readonly CharacterId[]) {
+    if (this.context && this.effects > 0 && this.idle)
+      this.skills.sheets.want(this.context, champions);
+  }
+  /** Those are decoded, or not coming (effects off, no audio yet). */
+  skillsPrepared(champions: readonly CharacterId[]) {
+    if (this.effects <= 0 || !this.context) return true;
+    return this.skills.sheets.settled(champions);
+  }
   // Courts have no background sound (owner, 10 Dec: "bỏ hết mấy cái tiếng
   // đó đi. Xoá luôn đừng bao giờ thêm lại nếu có design sân mới"): a match
   // plays its recorded song and the effects, nothing under them
@@ -256,7 +285,10 @@ export class AudioManager {
     if (this.theme === theme) return;
     // Back in the hub: songs that failed to load may be tried again (never
     // in a fight: nothing is fetched there).
-    if (theme === "lobby") this.tracks.retryFailed();
+    if (theme === "lobby") {
+      this.tracks.retryFailed();
+      this.skills.quiet();
+    }
     this.theme = theme;
     this.begin();
   }
@@ -425,6 +457,7 @@ export class AudioManager {
   private rebuild() {
     const old = this.context;
     clearTimeout(this.aliveCheck);
+    this.skills.quiet();
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
     this.cued = undefined;
@@ -528,22 +561,18 @@ export class AudioManager {
    * the call's synthesized recipe.
    */
   sfx(call: SoundCall | null, sound?: SoundId) {
-    const ctx = this.context;
-    if (!call || !ctx || ctx.state !== "running") return;
-    if (this.effects <= 0 || document.hidden) return;
-    const t = ctx.currentTime;
-    if (t - (this.sfxLast.get(call.key) ?? -10) < call.gap) return;
-    // Past a few at once, other players' sounds give way to yours.
-    if (
-      this.sfxVoices >= (call.priority === 2 ? SFX_VOICES : SFX_VOICES_OTHERS)
-    )
-      return;
-    const bus = this.effectsBus();
-    if (!bus) return;
-    this.sfxLast.set(call.key, t);
+    const on = call && this.admit(call);
+    if (!on) return;
+    const { ctx, bus } = on,
+      t = ctx.currentTime;
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
-      this.playSound(ctx, bus, recording, SOUND_FILES[sound!].gain, call, t);
+      this.startClip(ctx, bus, {
+        buffer: recording,
+        gain: SOUND_FILES[sound!].gain * call.volume,
+        rate: call.vary ? 0.97 + Math.random() * 0.06 : 1,
+        pan: call.pan,
+      });
       return;
     }
     const end = playRecipe(
@@ -561,23 +590,46 @@ export class AudioManager {
     );
     if (end) this.sfxVoices++;
   }
-  /** A recording on the effects bus, `call`'s volume and pan of its level. */
-  private playSound(
+  /** The running context and the effects bus, unless effects are silent. */
+  private audible() {
+    const ctx = this.context;
+    if (!ctx || ctx.state !== "running") return undefined;
+    if (this.effects <= 0 || document.hidden) return undefined;
+    const bus = this.effectsBus();
+    return bus && { ctx, bus };
+  }
+  /**
+   * May this sound start now? Not within its key's gap, and past a few at
+   * once other players' sounds give way to yours.
+   */
+  private admit(call: Pick<SoundCall, "key" | "gap" | "priority">) {
+    const on = this.audible();
+    if (!on) return undefined;
+    const t = on.ctx.currentTime;
+    if (t - (this.sfxLast.get(call.key) ?? -10) < call.gap) return undefined;
+    const most = call.priority === 2 ? SFX_VOICES : SFX_VOICES_OTHERS;
+    if (this.sfxVoices >= most) return undefined;
+    this.sfxLast.set(call.key, t);
+    return on;
+  }
+  /** A stretch of a recording as an effect (skill-audio/skill-audio.ts). */
+  private playClip(call: ClipCall) {
+    const on = this.admit(call);
+    return on && this.startClip(on.ctx, on.bus, call);
+  }
+  private startClip(
     ctx: AudioContext,
     bus: AudioNode,
-    buffer: AudioBuffer,
-    gain: number,
-    call: SoundCall,
-    t: number,
-  ) {
+    clip: Pick<ClipCall, "buffer" | "span" | "gain" | "rate" | "pan">,
+  ): ClipVoice {
     const source = ctx.createBufferSource(),
       level = ctx.createGain(),
       pan = ctx.createStereoPanner?.();
-    source.buffer = buffer;
-    if (call.vary) source.playbackRate.value = 0.97 + Math.random() * 0.06;
-    level.gain.value = gain * call.volume;
+    source.buffer = clip.buffer;
+    if (clip.rate !== 1) source.playbackRate.value = clip.rate;
+    level.gain.value = clip.gain;
     if (pan) {
-      pan.pan.value = call.pan;
+      pan.pan.value = clip.pan;
       source.connect(level).connect(pan).connect(bus);
     } else source.connect(level).connect(bus);
     this.sfxVoices++;
@@ -587,7 +639,16 @@ export class AudioManager {
       level.disconnect();
       pan?.disconnect();
     };
-    source.start(t + 0.005);
+    const soon = ctx.currentTime + 0.005;
+    if (clip.span) source.start(soon, clip.span.at, clip.span.length);
+    else source.start(soon);
+    return {
+      fade: (seconds) => {
+        const t = ctx.currentTime;
+        level.gain.setValueAtTime(clip.gain, t);
+        level.gain.linearRampToValueAtTime(0, t + seconds);
+      },
+    };
   }
   /** A sound that is not a skill or a hit (dash, ult ready, a button). */
   cue(id: CueId) {
@@ -595,11 +656,34 @@ export class AudioManager {
   }
   /** Your own cast, on the key press. */
   cast(abilityId: string, me: string) {
-    this.sfx(ownCastCall(abilityId, me));
+    if (!this.skills.press(abilityId, me)) this.sfx(ownCastCall(abilityId, me));
+  }
+  /**
+   * Your own skill that winds up, on the key press. (Synthesized, it is
+   * heard when the wind-up ends: battle-sounds.ts.)
+   */
+  windUp(abilityId: string, me: string) {
+    this.skills.press(abilityId, me);
+  }
+  /** The server refused this predicted press (cast-prediction.ts). */
+  refused(action: CastAction, character: CharacterId) {
+    if (action === "dash") return;
+    const c = CHARACTERS[character];
+    this.skills.refused(
+      action === "charge"
+        ? undefined
+        : action === "basic"
+          ? c.basic.id
+          : c.skills[Number(action.slice(-1))].id,
+    );
   }
   /** A battle event's sound (cast, hit, knockout, orb, hazard...). */
   event(event: GameEvent, view: SoundView) {
-    this.sfx(eventSound(event, view));
+    if (!this.skills.takes(event)) this.sfx(eventSound(event, view));
+  }
+  /** A room's snapshot: the skills under way in it. */
+  observe(snapshot: Snapshot, me: string | null | undefined) {
+    this.skills.observe(snapshot, me);
   }
   private countdownSecond = 0;
   /** A tick on each second of the countdown, and "Fight" when it ends. */

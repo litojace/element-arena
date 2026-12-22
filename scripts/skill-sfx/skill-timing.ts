@@ -11,11 +11,14 @@ import {
   RULES,
   ULT_SLOT,
   blankInput,
+  packSnapshot,
   seedStage,
+  unpackSnapshot,
   type Ability,
   type CharacterId,
   type Fighter,
   type GameEvent,
+  type Snapshot,
 } from "../../packages/shared/src/index";
 import { Arena } from "../../apps/server/src/simulation";
 
@@ -66,6 +69,7 @@ function gapFor(a: Ability) {
   if (a.kind === "cone" || a.kind === "taunt") return 150;
   // Live Wire yanks an enemy past `yank.at` back at once: stand inside it.
   if (a.tether?.yank) return a.tether.yank.at - 50;
+  if (a.screen) return a.screen.distance;
   if (a.kind === "nova" || a.kind === "gaze" || a.follow) return 100;
   if (["cage", "cyclone", "buff", "rest"].includes(a.kind)) return 110;
   return 300;
@@ -76,18 +80,24 @@ class OpenCourt extends Arena {
     return [];
   }
 }
+const overTheWire = (arena: Arena): Snapshot =>
+  unpackSnapshot(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
 const step = (arena: Arena, everyone: Fighter[]) => {
   // Nobody is knocked out by the skill itself: its whole course is wanted.
   for (const p of everyone) if (p.hp > 0) p.hp = Math.max(p.hp, 400);
   arena.tick(DT);
 };
 
-/** Press a skill once and log what it does until it is over. */
+/**
+ * Press a skill once and log what it does until it is over. `watch` also
+ * sees every snapshot, as a player's game gets it over the wire.
+ */
 export function runSkill(
   character: CharacterId,
   press: Press,
   scene: Scene,
   cut?: Cut,
+  watch?: (snapshot: Snapshot, at: number) => void,
 ): SkillRun {
   const arena = new OpenCourt("TIMING", "teams");
   // A 2v2, so one knockout doesn't end the round.
@@ -144,6 +154,7 @@ export function runSkill(
   const mine = (id: string | undefined) =>
     id === ability.id || id === `${ability.id}-shot`;
 
+  watch?.(overTheWire(arena), now());
   let quiet = 0;
   while (arena.time - start < LONGEST && quiet < 8) {
     const due =
@@ -169,6 +180,7 @@ export function runSkill(
         });
     }
     step(arena, arena.players);
+    watch?.(overTheWire(arena), now());
 
     let busy = pressed < presses;
     const note = (key: string, what: string) => {
