@@ -154,7 +154,7 @@ function windup(
   at?: Follow,
 ) {
   const fx = fxFor(g.scene);
-  fx.essential(() => lashLane(fx, g, a, x, y, angle, color, k));
+  fx.essential(() => lashLane(fx, a, x, y, angle, color, k));
   // The loose end rears up off the tail like a snake.
   const tip = tailTip(at) ?? { x, y: y - 20 },
     show = smoothstep(0, 0.3, k),

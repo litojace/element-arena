@@ -58,7 +58,7 @@ function windup(
   at?: Follow,
 ) {
   const fx = fxFor(g.scene);
-  fx.essential(() => lashLane(fx, g, a, x, y, angle, color, k));
+  fx.essential(() => lashLane(fx, a, x, y, angle, color, k));
   // Swung back over the tail, then round to the aim.
   const tip = tailTip(at) ?? { x, y: y - 20 },
     turn = angle + Math.PI + (fx.reduced ? 0 : k * k * 2.6),
