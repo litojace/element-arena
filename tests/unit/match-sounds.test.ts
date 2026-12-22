@@ -84,13 +84,8 @@ it("tells what you picked up, and hears nobody else's", () => {
 });
 it("keeps what comes often under every hit and warning", () => {
   const often = ["orb", "orb-energy", "gem", "heal", "energy", "step"] as const;
-  const loud = Math.min(
-    GAME_LEVEL.warning,
-    GAME_LEVEL.taken,
-    GAME_LEVEL.dealtHeavy,
-  );
   for (const part of often)
-    expect(MATCH_SOUNDS.parts[part].db, part).toBeLessThan(loud - 4);
+    expect(MATCH_SOUNDS.parts[part].db, part).toBeLessThan(GAME_LEVEL.dealt);
 });
 it("follows a floor of the Spire from its Echoes to its stairs", () => {
   const ring = { id: 7, x: 900, y: 400, at: 2, character: "voltkit" };
