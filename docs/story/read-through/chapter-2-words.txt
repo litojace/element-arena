@@ -703,19 +703,19 @@ zh: 国王的泡泡：每人打三下！
 ja: 王さまの泡：ひとり3回ずつ叩いて！
 ko: 왕의 거품 터뜨리기: 한 명당 세 번씩!
 = story.line.c2TidefinHoldStill | Tidefin
-en: Tidefin: Hold still!
-vi: Tidefin: Đứng yên!
-es: Tidefin: ¡No te muevas!
-zh: Tidefin：别动！
-ja: Tidefin：じっとして！
-ko: Tidefin: 가만히 있어요!
+en: Tidefin: Keep mashing! I'm coming!
+vi: Tidefin: Bấm đánh liên tục đi! Mình tới đây!
+es: Tidefin: ¡Sigue machacando ataque! ¡Ya voy!
+zh: Tidefin：继续狂按攻击！我来啦！
+ja: Tidefin：攻撃連打を続けて！今行くよ！
+ko: Tidefin: 계속 공격 연타해요! 지금 가요!
 = story.line.c2GlacelleHoldStill | Glacelle
-en: Glacelle: Hold still!
-vi: Glacelle: Đứng yên!
-es: Glacelle: ¡No te muevas!
-zh: Glacelle：别动！
-ja: Glacelle：じっとして！
-ko: Glacelle: 가만히 있어요!
+en: Glacelle: Keep mashing. I'm on it.
+vi: Glacelle: Cứ bấm đánh tiếp đi. Để mình lo.
+es: Glacelle: Sigue machacando ataque. Yo me encargo.
+zh: Glacelle：继续狂按攻击。交给我。
+ja: Glacelle：攻撃連打を続けて。まかせて。
+ko: Glacelle: 계속 공격 연타해요. 저한테 맡겨요.
 = story.line.c2WhichOne | Tidefin
 en: Tidefin: Guess which one is me.
 vi: Tidefin: Đoán xem đứa nào là mình.

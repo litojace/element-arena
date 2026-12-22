@@ -248,8 +248,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | label | _same_ | {title} · SAFE AND SOUND |
 | label | _same_ | Tidelotl hits 50% harder. |
 | goal | _same_ | The king's bubble: three hits from each of you! |
-| Tidefin | _same_ | Tidefin: Hold still! |
-| Glacelle | _same_ | Glacelle: Hold still! |
+| Tidefin | Tidefin: Hold still! | Tidefin: Keep mashing! I'm coming! |
+| Glacelle | Glacelle: Hold still! | Glacelle: Keep mashing. I'm on it. |
 | Tidefin | _same_ | Tidefin: Guess which one is me. |
 | Glacelle | Glacelle: Pretty. Then very still. | Glacelle: Pretty. And now, very still. |
 | caption | _same_ | The tide went out. All of it. |

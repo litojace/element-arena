@@ -248,8 +248,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | label | _same_ | {title} · YÊN LÒNG RỒI |
 | label | _same_ | Tidelotl đánh đau hơn 50%. |
 | goal | Bong bóng của vua: mỗi đứa ba đòn! | Bong bóng của vua: mỗi bạn đánh ba cái! |
-| Tidefin | _same_ | Tidefin: Đứng yên! |
-| Glacelle | _same_ | Glacelle: Đứng yên! |
+| Tidefin | Tidefin: Đứng yên! | Tidefin: Bấm đánh liên tục đi! Mình tới đây! |
+| Glacelle | Glacelle: Đứng yên! | Glacelle: Cứ bấm đánh tiếp đi. Để mình lo. |
 | Tidefin | Tidefin: Đoán coi đứa nào là mình. | Tidefin: Đoán xem đứa nào là mình. |
 | Glacelle | Glacelle: Đẹp ghê. Rồi đứng im re. | Glacelle: Đẹp lắm. Giờ thì đứng yên nào. |
 | caption | Nước rút rồi. Rút sạch luôn. | Nước rút rồi. Rút sạch không còn giọt nào. |

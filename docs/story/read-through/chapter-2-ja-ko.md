@@ -248,8 +248,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | label | _same_ | {title} · もう安心 | _same_ | {title} · 이제 안심 |
 | label | Tidelotlの攻撃が50%痛い。 | Tidelotlの攻撃が50%強くなる。 | _same_ | Tidelotl의 공격이 50% 더 아파요. |
 | goal | _same_ | 王さまの泡：ひとり3回ずつ叩いて！ | 왕의 거품: 한 명당 세 번씩! | 왕의 거품 터뜨리기: 한 명당 세 번씩! |
-| Tidefin | _same_ | Tidefin：じっとして！ | _same_ | Tidefin: 가만히 있어요! |
-| Glacelle | _same_ | Glacelle：じっとして！ | _same_ | Glacelle: 가만히 있어요! |
+| Tidefin | Tidefin：じっとして！ | Tidefin：攻撃連打を続けて！今行くよ！ | Tidefin: 가만히 있어요! | Tidefin: 계속 공격 연타해요! 지금 가요! |
+| Glacelle | Glacelle：じっとして！ | Glacelle：攻撃連打を続けて。まかせて。 | Glacelle: 가만히 있어요! | Glacelle: 계속 공격 연타해요. 저한테 맡겨요. |
 | Tidefin | _same_ | Tidefin：どっちが本物でしょう。 | _same_ | Tidefin: 누가 진짜 저게요? |
 | Glacelle | Glacelle：きれい。はい、動かないで。 | Glacelle：きれい。さあ、動かないで。 | Glacelle: 예쁘죠. 이제 꼼짝 마요. | Glacelle: 예쁘네요. 이제 꼼짝 마요. |
 | caption | _same_ | 潮が引いた。ぜんぶ。 | _same_ | 물이 빠졌어요. 전부 다요. |

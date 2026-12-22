@@ -248,8 +248,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | label | {title} · SANO Y SALVO | {title} · A SALVO | _same_ | {title} · 安心了 |
 | label | _same_ | Tidelotl pega un 50% más fuerte. | _same_ | Tidelotl 的每一击伤害都多 50%。 |
 | goal | La burbuja del rey: ¡tres golpes cada uno! | ¡Burbuja del rey! Denle tres golpes cada quien. | _same_ | 国王的泡泡：每人打三下！ |
-| Tidefin | _same_ | Tidefin: ¡No te muevas! | _same_ | Tidefin：别动！ |
-| Glacelle | _same_ | Glacelle: ¡No te muevas! | _same_ | Glacelle：别动！ |
+| Tidefin | Tidefin: ¡No te muevas! | Tidefin: ¡Sigue machacando ataque! ¡Ya voy! | Tidefin：别动！ | Tidefin：继续狂按攻击！我来啦！ |
+| Glacelle | Glacelle: ¡No te muevas! | Glacelle: Sigue machacando ataque. Yo me encargo. | Glacelle：别动！ | Glacelle：继续狂按攻击。交给我。 |
 | Tidefin | _same_ | Tidefin: Adivina cuál soy yo. | _same_ | Tidefin：猜猜哪个是我。 |
 | Glacelle | Glacelle: Qué bonito. Y ahora, quietecito. | Glacelle: Qué bonito. Y ahora, sin moverse. | Glacelle：真好看。然后别动哦。 | Glacelle：真好看。现在，别动哦。 |
 | caption | _same_ | La marea se fue. Entera. | _same_ | 潮水退了。退得一干二净。 |
