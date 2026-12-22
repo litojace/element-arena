@@ -12,8 +12,9 @@
  * FRAME_ONLY=1 lays the raw captures out again without playing the game
  * (to iterate on the design).
  */
-import { test } from "@playwright/test";
+import { test, type BrowserContext, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import { SHOTS, page } from "./compose";
 import { decodePng } from "../../tests/visual/png";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
@@ -107,10 +108,16 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     // The iPhone's own, round its panned camera: the Stroller out of the
     // fountain and the tabs, the Dancer clear of a lamp post.
     __folkSpotsOn: {
-      "iphone-medium": { Stroller: [111, -101], Dancer: [-165, -110] },
+      "iphone-medium": {
+        Stroller: [111, -101],
+        Dancer: [-165, -110],
+        // The runners off the top: one stopped behind the chat button.
+        Sprinter: [0, -700],
+        Jogger: [0, -700],
+      },
     },
     // And the corgi on open paving, off the Sightseer.
-    __petSpot: { "iphone-medium": [181, -49] },
+    __petSpot: { "iphone-medium": [181, -49], "ipad-13": [95, 50] },
   },
 };
 /**
@@ -160,6 +167,34 @@ const BY_NAME: Record<string, Scene> = Object.fromEntries(
   [...SCENES, spire, shop, pets, roulette].map((s) => [s.name, s]),
 );
 
+/**
+ * The harness is a development build, where story screens are allowed; the
+ * store build has none while STORY_MODE_ON is off (story-flag.ts), so
+ * neither may its screenshots. Serves the flag as that build has it, and
+ * returns the check that it was, and that no word of Story shows.
+ */
+async function asStoreBuild(context: BrowserContext) {
+  let served = 0;
+  if (!STORY_MODE_ON)
+    await context.route(/\/story\/story-flag\.ts(\?|$)/, (route) => {
+      served++;
+      return route.fulfill({
+        contentType: "text/javascript",
+        body: "export const STORY_MODE_ON = false;\nexport const storyScreensAllowed = () => false;\n",
+      });
+    });
+  return async (page: Page, where: string) => {
+    if (STORY_MODE_ON) return;
+    if (!served)
+      throw new Error(
+        `${where}: story-flag.ts was never asked for; did it move?`,
+      );
+    const words = await page.evaluate(() => document.body.innerText);
+    if (/\bstory\b/i.test(words))
+      throw new Error(`${where}: Story shows, and players do not have it yet`);
+  };
+}
+
 async function captureScene(browser: any, device: Device, scene: Scene) {
   Object.assign(INSET, device.inset);
   const context = await browser.newContext({
@@ -172,6 +207,7 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     timezoneId: middayZone(),
   });
   try {
+    const checkStoreBuild = await asStoreBuild(context);
     const page = await context.newPage();
     if (device.ipad)
       await page.addInitScript(() =>
@@ -220,6 +256,7 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
           Shifted as unknown as DateConstructor;
       }, MOMENTS[scene.name].__showerIn as number);
     await scene.capture(page);
+    await checkStoreBuild(page, `${device.name} ${scene.name}`);
     // The store build has no beta mark: neither may its screenshots.
     await page.addStyleTag({
       content: ".beta-tag { display: none !important; }",

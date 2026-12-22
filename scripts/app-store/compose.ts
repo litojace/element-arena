@@ -41,6 +41,7 @@ import {
   type Actor,
   clearOfSeams,
 } from "./figures";
+import { road } from "./road";
 
 export { token };
 
@@ -389,10 +390,20 @@ export function floor(
 }
 
 /**
+ * A shot's own backdrop (a painting, a split, a full-bleed capture) with
+ * everything that shades it (its floor), blended into the strip over
+ * `left` and `right` (shares of the width) at the shot's edges: the last
+ * pixels before a seam are the strip's own, so they meet the next shot's.
+ */
+function backdrop(o: { left: number; right: number }, layers: string[]) {
+  const mask = `linear-gradient(90deg, transparent 0, #000 ${o.left * 100}%, #000 ${100 - o.right * 100}%, transparent 100%)`;
+  return `<div style="position:absolute;inset:0;-webkit-mask-image:${mask};mask-image:${mask};z-index:1">${layers.join("")}</div>`;
+}
+
+/**
  * The strip under all the shots: each shot's colour blending into the next,
- * diagonal stripes and halftone running straight across, a gold ribbon
- * that waves from one shot into the next, and bursts sitting on the seams
- * (half in one shot, half in the next).
+ * diagonal stripes, halftone and the floor running straight across. The
+ * gold road is a layer of its own over every backdrop (road.ts).
  */
 function panorama(c: Ctx, colors: string[]) {
   const n = c.count;
@@ -408,26 +419,13 @@ function panorama(c: Ctx, colors: string[]) {
     .join(", ");
   const u = c.u;
   const H = c.height;
-  // The ribbon: a wave across the whole strip.
-  const pts: string[] = [];
-  for (let x = 0; x <= W; x += W / (n * 24)) {
-    const y =
-      H * (0.62 + 0.24 * Math.sin((2 * Math.PI * x) / (c.width * 1.35) + 0.7));
-    pts.push(`${x.toFixed(0)},${y.toFixed(0)}`);
-  }
-  const line = `M${pts.join(" L")}`;
   return `<div style="position:absolute;top:0;left:${px(-c.index * c.width)};width:${px(W)};height:${px(H)};z-index:0;
       background:
         radial-gradient(circle, ${INK}26 ${px(0.28 * u)}, transparent ${px(0.36 * u)}) 0 0 / ${px(1.4 * u)} ${px(1.4 * u)},
         repeating-linear-gradient(118deg, #ffffff22 0 ${px(3 * u)}, transparent ${px(3 * u)} ${px(9 * u)}),
         linear-gradient(180deg, transparent 40%, #00000030),
         linear-gradient(90deg, ${stops}),
-        linear-gradient(90deg, ${darker});">
-      <svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">
-        <path d="${line}" fill="none" stroke="${INK}" stroke-width="${4.2 * u}" stroke-linecap="round" opacity=".55"/>
-        <path d="${line}" fill="none" stroke="${GOLD}" stroke-width="${2.4 * u}" stroke-linecap="round" opacity=".8"/>
-        <path d="${line}" fill="none" stroke="${PAPER}" stroke-width="${0.7 * u}" stroke-linecap="round" stroke-dasharray="${3 * u} ${4 * u}" opacity=".9"/>
-      </svg>${floor(c, { width: c.width * n })}</div>`;
+        linear-gradient(90deg, ${darker});">${floor(c, { width: c.width * n })}</div>`;
 }
 
 /**
@@ -676,7 +674,10 @@ const ROLL_CALL: Beat[] = [
 ];
 
 /** Sunbara hops up, waving hello. */
-function plazaHello(c: Ctx, o: { x: number; y: number; h: number }) {
+function plazaHello(
+  c: Ctx,
+  o: { x: number; y: number; h: number; air?: number },
+) {
   return actor(c, "sunbara", {
     x: o.x,
     y: o.y,
@@ -684,7 +685,7 @@ function plazaHello(c: Ctx, o: { x: number; y: number; h: number }) {
     mood: "happy",
     pose: ACTS.wave,
     rot: -8,
-    air: 5,
+    air: o.air ?? 5,
   });
 }
 
@@ -697,12 +698,15 @@ const PLAZA_HEADLINE = {
 function plazaIphone(c: Ctx) {
   const pink = token("mode-ffa");
   return [
-    `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);z-index:1">`,
-    `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent);z-index:2"></div>`,
+    backdrop({ left: 0.06, right: 0.06 }, [
+      `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%">`,
+      `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent)"></div>`,
+    ]),
     // Chat down the left over the track, clear of the game's own buttons
     // and labels (TODAY, the PLAZA MAP board) and of every name tag: each
     // spot looked at.
-    bubble(c, "ur pet is so cute", { x: 0.04, y: 0.305, rot: 3 }),
+    // The road from the Spire ends behind the first one.
+    bubble(c, "ur pet is so cute", { x: 0.075, y: 0.305, rot: 3 }),
     bubble(c, "gg!! rematch?", { x: 0.05, y: 0.415, rot: -4 }),
     bubble(c, "meet @ the fountain", {
       x: 0.1,
@@ -713,11 +717,11 @@ function plazaIphone(c: Ctx) {
     // Hearts over the grass and trees, clear of the paving the pigeons
     // walk.
     token2(c, "heart", { x: 0.355, y: 0.6, s: 7, rot: -12, fill: pink }),
-    token2(c, "heart", { x: 0.965, y: 0.49, s: 10, rot: 14, fill: pink }),
-    // Right of the PLAZA MAP board, between two lamp posts (the one
-    // behind ends above its head, the one in front clears its paw), so no
-    // pole seems to run through it.
-    plazaHello(c, { x: 0.635, y: 0.99, h: 26 }),
+    // The road to the Shop starts behind this one.
+    token2(c, "heart", { x: 0.905, y: 0.47, s: 10, rot: 14, fill: pink }),
+    // Right of the PLAZA MAP board, on the grass in front of the bush and
+    // under the lamp post, so neither a pole nor a bush holds it up.
+    plazaHello(c, { x: 0.59, y: 0.985, h: 24, air: 2 }),
     // Right of the medallion on the seam at the bottom-left corner.
     headline(c, {
       ...PLAZA_HEADLINE,
@@ -735,22 +739,23 @@ function plazaIphone(c: Ctx) {
 function plazaIpad(c: Ctx) {
   const pink = token("mode-ffa");
   return [
-    headline(c, { ...PLAZA_HEADLINE, x: 0.03, y: 0.04, size: 8, rot: -3 }),
-    screen(c, { x: 0.34, y: 0.25, w: 0.62, tilt: 1.5, bare: true }),
+    headline(c, { ...PLAZA_HEADLINE, x: 0.03, y: 0.03, size: 8, rot: -3 }),
+    // Clear of the road where it crosses the seam (road.ts).
+    screen(c, { x: 0.255, y: 0.25, w: 0.62, tilt: 1.5, bare: true }),
     bubble(c, "meet @ the fountain", {
       x: 0.47,
       y: 0.08,
       rot: 3,
       tail: "right",
     }),
-    bubble(c, "gg!! rematch?", { x: 0.02, y: 0.33, rot: -4 }),
+    bubble(c, "gg!! rematch?", { x: 0.012, y: 0.37, rot: -4 }),
     bubble(c, "ur pet is so cute", {
       x: 0.55,
       y: 0.86,
       rot: 3,
       tail: "right",
     }),
-    token2(c, "heart", { x: 0.31, y: 0.29, s: 6, rot: -12, fill: pink }),
+    token2(c, "heart", { x: 0.225, y: 0.3, s: 6, rot: -12, fill: pink }),
     token2(c, "heart", { x: 0.92, y: 0.93, s: 6, rot: 14, fill: pink }),
     token2(c, "star", { x: 0.44, y: 0.93, s: 6, rot: 12, fill: GOLD }),
     // On the back of the floor, its shadow clear of the seam's medallion.
@@ -768,10 +773,12 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.48 : 0.44;
       const sy = c.ipad ? 0.47 : 0.52;
       return [
-        `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%, #000 96%, transparent 100%);z-index:1">`,
-        floor(c, { z: 1, soft: true }),
+        backdrop({ left: 0, right: 0.05 }, [
+          `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%)">`,
+          floor(c, { soft: true }),
+        ]),
         // The danger zone on the arena floor, under the boss.
-        `<div style="position:absolute;left:${px((c.ipad ? 0.63 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
+        `<div style="position:absolute;left:${px((c.ipad ? 0.61 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
         sticker(c, "Danger zone", {
           x: c.ipad ? 0.71 : 0.77,
           y: c.ipad ? 0.69 : 0.63,
@@ -819,9 +826,11 @@ export const SHOTS: Shot[] = [
       const y = c.ipad ? 0.2 : 0.17;
       const seam = `polygon(58% 0, 52% 38%, 57% 40%, 46% 100%, 100% 100%, 100% 0)`;
       return [
-        `<div style="position:absolute;inset:0;background:linear-gradient(135deg, ${token("el-fire")}, color-mix(in srgb, ${token("el-fire")} 60%, ${INK}));-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 12%);z-index:1"></div>`,
-        `<div style="position:absolute;inset:0;clip-path:${seam};background:linear-gradient(135deg, ${token("el-water")}, color-mix(in srgb, ${token("el-water")} 55%, ${INK}));-webkit-mask-image:linear-gradient(270deg, transparent 0, #000 12%);z-index:1"></div>`,
-        floor(c, { z: 1 }),
+        backdrop({ left: 0.12, right: 0.12 }, [
+          `<div style="position:absolute;inset:0;background:linear-gradient(135deg, ${token("el-fire")}, color-mix(in srgb, ${token("el-fire")} 60%, ${INK}))"></div>`,
+          `<div style="position:absolute;inset:0;clip-path:${seam};background:linear-gradient(135deg, ${token("el-water")}, color-mix(in srgb, ${token("el-water")} 55%, ${INK}))"></div>`,
+          floor(c),
+        ]),
         // The lightning seam.
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
         screen(c, { x, y, w }),
@@ -833,7 +842,8 @@ export const SHOTS: Shot[] = [
           x: c.ipad ? 0.06 : 0.07,
           y: c.ipad ? 0.8 : 0.72,
           angle: -28,
-          len: c.ipad ? 11 : 14,
+          // Short of the seam: a line cut there has no other half.
+          len: c.ipad ? 6 : 12,
           n: 4,
           z: 5,
         }),
@@ -914,7 +924,7 @@ export const SHOTS: Shot[] = [
               );
             // On the iPad the back row stands just under the screen: a
             // small hop keeps the screen whole.
-            const act = { ...beat, air: beat.air && (c.ipad ? 3 : beat.air) };
+            const act = { ...beat, air: beat.air && (c.ipad ? 1 : beat.air) };
             // Each row stands in the gaps of the one in front.
             const x =
               left + (span * (k + nudge + 0.5 * (depth % 2) + 0.25)) / perRow;
@@ -934,8 +944,9 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.49 : 0.44;
       return [
         screen(c, {
-          x: c.ipad ? 0.45 : 0.505,
-          y: c.ipad ? 0.08 : 0.075,
+          // Clear of the road where it crosses the seam (road.ts).
+          x: c.ipad ? 0.38 : 0.485,
+          y: c.ipad ? 0.065 : 0.075,
           w,
           tilt: 2,
           bare: true,
@@ -1038,12 +1049,12 @@ export const SHOTS: Shot[] = [
         }),
         // Over the screen's top corners on the iPad, off its play.
         sticker(c, "Blue team", {
-          x: c.ipad ? 0.2 : 0.15,
+          x: c.ipad ? 0.23 : 0.15,
           y: c.ipad ? 0.26 : 0.24,
           rot: c.ipad ? -4 : -8,
         }),
         sticker(c, "Red team", {
-          x: c.ipad ? 0.8 : 0.85,
+          x: c.ipad ? 0.77 : 0.85,
           y: c.ipad ? 0.26 : 0.24,
           rot: c.ipad ? 4 : 8,
         }),
@@ -1150,7 +1161,7 @@ export const SHOTS: Shot[] = [
     scene: "spire",
     color: "mode-spire",
     compose: (c) => {
-      const tx = c.ipad ? 0.17 : 0.16;
+      const tx = c.ipad ? 0.178 : 0.16;
       const bottomW = (c.ipad ? 0.28 : 0.22) * c.width;
       const topW = bottomW * 0.42;
       // On the iPad the tower starts lower, so its medal clears the
@@ -1175,7 +1186,9 @@ export const SHOTS: Shot[] = [
         return `<polygon points="${cx - wAt(y0) / 2},${y0} ${cx + wAt(y0) / 2},${y0} ${cx + wAt(y1) / 2},${y1} ${cx - wAt(y1) / 2},${y1}" fill="${i % 2 ? token("mode-spire") : token("mode-spire-deep")}" stroke="${INK}" stroke-width="${0.5 * c.u}"/><text x="${cx}" y="${(y0 + y1) / 2 + (y0 - y1) * 0.22}" text-anchor="middle" font-family="Anton" font-size="${Math.max(2.6 * c.u, (y0 - y1) * 0.62)}" fill="${PAPER}" stroke="${INK}" stroke-width="${0.35 * c.u}" paint-order="stroke">${floors[i]}</text>`;
       };
       const w = c.ipad ? 0.55 : 0.55;
-      const sx = 1 - w - 0.055;
+      // (On the iPhone clear of the road at the seam; on the iPad the road
+      // runs over the screen's top corner there.)
+      const sx = 1 - w - (c.ipad ? 0.055 : 0.077);
       const sy = c.ipad ? 0.34 : 0.3;
       return [
         `<svg width="${c.width}" height="${c.height}" style="position:absolute;inset:0;z-index:2">${floors.map((_, i) => band(i)).join("")}</svg>`,
@@ -1341,7 +1354,7 @@ export const SHOTS: Shot[] = [
       return [
         screen(c, { x, y, w, tilt: -1 }),
         // A Quillpup and a Shellkin on the floor, a Sproutling (it flies)
-        // up to the left, its shadow on the floor below it.
+        // up to the left, too high for a shadow.
         petActor(c, "pet-quillpup-cometking", {
           x: c.ipad ? 0.62 : 0.46,
           y: 0.975,
@@ -1354,15 +1367,14 @@ export const SHOTS: Shot[] = [
           h: c.ipad ? 14 : 18,
         }),
         petActor(c, "pet-sproutling-grove", {
-          // Up in the clear air left of the screen (on the iPad over the
-          // back of the floor, its shadow clear of the seam's medallion).
+          // Up in the clear air left of the screen.
           x: 0.12,
-          // (On the iPhone it flies above the floor's horizon, too high
-          // over the floor for a shadow on it to read as its own.)
-          y: c.ipad ? 0.72 : 0.57,
+          // Above the floor's horizon, too high over the floor for a shadow
+          // on it to read as its own, and well over the road.
+          y: 0.5,
           h: c.ipad ? 12 : 15,
           rot: 8,
-          air: c.ipad ? 11 : 0,
+          air: 0,
         }),
         // On the floor: Tidefin strolls in with its Shellkin trotting
         // after it (neither flies), and a Sproutling, which does, bobbing
@@ -1420,11 +1432,17 @@ export const SHOTS: Shot[] = [
     compose: (c) => {
       // On the iPad a narrower screen leaves the spin room beside it.
       const w = c.ipad ? 0.5 : 0.5;
-      const qx = c.ipad ? 0.78 : 0.79;
+      const qx = c.ipad ? 0.8 : 0.79;
       const qy = c.ipad ? 0.5 : 0.5;
       const qr = c.ipad ? 7 : 9;
       return [
-        screen(c, { x: 0.045, y: c.ipad ? 0.3 : 0.27, w, tilt: -2 }),
+        // Clear of the road at the seam; the road ends behind it.
+        screen(c, {
+          x: c.ipad ? 0.113 : 0.077,
+          y: c.ipad ? 0.3 : 0.27,
+          w,
+          tilt: -2,
+        }),
         // The Roulette card's own dice (themes/poster/play-modes.css
         // .pm-dice): an ink tile tipped back, the mode's yellow "?", a cream
         // edge; round and soft behind it, a glow (owner, 16 Dec: no spikes).
@@ -1442,7 +1460,7 @@ export const SHOTS: Shot[] = [
           actor(c, id, {
             ...o,
             ...(c.ipad ? ipad : {}),
-            x: qx + o.x,
+            x: qx + ((c.ipad && ipad?.x) || o.x),
             h: c.ipad ? o.h * 0.7 : o.h,
           }),
         ),
@@ -1456,7 +1474,7 @@ export const SHOTS: Shot[] = [
           rot: 2,
         }),
         sticker(c, "New", {
-          x: c.ipad ? 0.13 : 0.09,
+          x: c.ipad ? 0.2 : 0.122,
           y: c.ipad ? 0.26 : 0.25,
           rot: -10,
           kind: "new",
@@ -1477,7 +1495,7 @@ const ROULETTE_SPIN: (Pick<
   id: CharacterId;
   /** Its spot on the floor and its height over it on the iPad, where the
    * figures are smaller (h × 0.7) and the floor starts higher. */
-  ipad?: Pick<Actor, "y" | "air">;
+  ipad?: Pick<Actor, "y" | "air" | "rot"> & { x?: number };
 })[] = [
   // The two flung out of the dice stay within MAX_JUMP of their height
   // over their shadows: each one's spot on the floor is just under it.
@@ -1490,7 +1508,8 @@ const ROULETTE_SPIN: (Pick<
     pose: ACTS.tuck,
     rot: -28,
     air: 25,
-    ipad: { y: 0.78, air: 16 },
+    // Leaning in to the dice, its ears clear of the screen's frame.
+    ipad: { x: -0.133, y: 0.78, air: 16, rot: 10 },
   },
   {
     id: "terradon",
@@ -1502,7 +1521,7 @@ const ROULETTE_SPIN: (Pick<
     rot: 30,
     air: 26,
     flip: true,
-    ipad: { y: 0.725, air: 18 },
+    ipad: { x: 0.136, y: 0.725, air: 18 },
   },
   {
     id: "duskveil",
@@ -1527,7 +1546,7 @@ const ROULETTE_SPIN: (Pick<
   },
 ];
 
-/** One upload: the panorama slice, then the shot's own composition. */
+/** One upload: the panorama slice, the shot's own composition, and over its backdrop the road and the seams' medallions. */
 export function page(c: Ctx) {
   startShot(c);
   const colors = SHOTS.map((s) => s.color);
@@ -1538,5 +1557,5 @@ export function page(c: Ctx) {
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
     body { position: relative; }
     img { display: block; }
-  </style>${panorama(c, colors)}${shot}${seamMedallions(c)}`;
+  </style>${panorama(c, colors)}${shot}${road(c)}${seamMedallions(c)}`;
 }
