@@ -33,8 +33,8 @@ Wombolder into the Dig) is a panel here.
 | T3       | panel 8                                                              | T4   |           |
 | T4       | Coach Cocoa on Echoes (panel 8a, S2's set-up)                        | T5   | S2        |
 | T5       | panel 9                                                              | T7   |           |
-| T7       | none: straight to the Keeper                                         | T8   |           |
-| T8       | panels 11–15, then the cliffhanger, 16–17, and the next-chapter card |      | chapter 2 |
+| T7       | panel 11: Cragmuff and Wombolder, face to face                       | T8   |           |
+| T8       | panels 12–15, then the cliffhanger, 16–17, and the next-chapter card |      | chapter 2 |
 
 **The trim** (the story review "The Eighth Note": "ship chapter 1 at
 about 8 stages and about 14 panels"; LEAD's OK, 21 Dec): eight stages, not
@@ -622,7 +622,7 @@ sao nó đứng yên. <br> **Wombolder:** …Tại nó lì? <br> **Terradon:** T
 
 ### The Keeper
 
-#### Panel 11 · full width · low angle · 4 s
+#### Panel 11 · full width · low angle · 4 s (before the fight)
 
 Draw: inside the Coliseum, dust in the air. Cragmuff fills the frame, head
 down, amber horns glowing, steam from its nostrils, in its roster color.
@@ -660,8 +660,8 @@ Draw: the north wall, long and plain. Cragmuff sitting against it.
 Wombolder sits and leans its rump on the wall beside it. Then Terradon.
 Then you. Four backs to the wall, late light.
 Motion: camera holds, wide and still. 0.5 s: Wombolder sits; 2.0 s:
-Terradon sits; 3.5 s: you sit (the rig's idle, lowered). The bubble at
-1.0 s, the caption at 4.5 s. No shake. Sound: nothing but a breeze.
+Terradon sits; 3.5 s: you sit (the rig's idle, lowered). The caption at
+4.5 s. No shake. Sound: nothing but a breeze.
 No bubble: "Scoot over." is said once, in the fight, when Wombolder
 walks into the last circle ("Hold the Mountain", step 3), where it is
 the player's cue; here the sitting says it.
