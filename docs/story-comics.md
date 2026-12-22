@@ -1,0 +1,96 @@
+# Adding a chapter's comic
+
+A story comic is data, played by `apps/client/src/story/comic/`. Chapters
+are written at the same time by different sessions, so each thing a chapter
+adds is a **file of its own and one line in an index**. You never edit
+another chapter's files, and one chapter's new place never asks another's
+pictures to be painted again.
+
+Read first: [scenery-style.md](scenery-style.md) and
+[story-scenery.md](story-scenery.md) before you draw,
+[localization.md](localization.md) for the words. The panels' script is the
+chapter's document on `claude/story-design` (`docs/story/`).
+
+## The steps
+
+1. **The comic:** `comic/chapters/chapter-<n>-<name>.ts` exports one
+   `Comic` (`comic-types.ts`; copy `chapter-1-opening.ts`). One comic per
+   place on the trail. Then its line in `comic/comics.ts`.
+2. **Its place:** `place: { before: "c2-t1" }` or `{ after: "c2-t8" }`, a
+   stage's id. `after` plays once that stage is won, before the side stage
+   it opens. Two comics at one place play in `comics.ts`'s order. The map
+   takes it from there: it locks the comic until its place is reached,
+   Continue plays it once, and the Notebook keeps it to read again.
+3. **Its stop on the map:** a row in `TRAIL_SCENES`
+   (`story/world/trail/trail-scenes.ts`) for the comic's id, then paint the
+   trail ([story-trail.md](story-trail.md)). Changing a comic's words or
+   panels never needs the trail painted; adding or moving one does.
+4. **Its words:** keys in `i18n/areas/story/`, all six languages. A line is
+   at most `COMIC_LINE_MAX` characters (a Chinese, Japanese or Korean one
+   counts two).
+5. **Its places:** see "A new place".
+6. **Its sounds:** see "A new sound".
+7. **Look at it:** `?story-comic=<id>` on a development build, or
+   `window.__storyComic.open(id)` in a visual test. Film it and check the
+   frames 0.2 s apart, in English and Vietnamese: nothing appears, vanishes
+   or jumps that the script doesn't ask for, and each face agrees with its
+   words and its sound.
+
+`tests/unit/story-comic.test.ts`, `story-scenery.test.ts` and
+`story-sounds.test.ts` check every comic, place and sound in the indexes:
+whole data, six languages, line lengths, cameras that keep the panel
+covered, painted pictures up to date, credits and levels. Add a test only
+for what your chapter alone must hold.
+
+## A new place
+
+| What                                  | Where                                                            | Index                   |
+| ------------------------------------- | ---------------------------------------------------------------- | ----------------------- |
+| Its painter: a `ScenerySet`           | `comic/scenery/paint/<place>.ts` (parts it uses: `<place>-*.ts`) | `scenery/paint/sets.ts` |
+| Its backdrops: which picture, where   | `comic/backdrops/<place>.ts`                                     | `backdrops/index.ts`    |
+| Its pictures and their hash (written) | `comic/scenery/painted/<picture>.webp`, `<place>.inputs.json`    | none                    |
+
+The set's `id` is its file's name. Paint one place with
+
+```bash
+PLACES=<place> npx playwright test --config scripts/story-paint/playwright.config.ts
+```
+
+Take brushes, pen and props from `brush.ts`, `palette.ts` and the Vale's
+parts (`vale-props.ts`, `vale-land.ts`, `vale-sky.ts`) by importing them.
+Changing one of those shared files changes every place that imports it, and
+the trails: they must all be painted again, so add a new function to a file
+of your own rather than an option to a shared one. `burst` and `close`
+(`backdrops/plain.ts`) are no place: any comic can use them.
+
+## A new sound
+
+| What                  | Where                                                          | Index                   |
+| --------------------- | -------------------------------------------------------------- | ----------------------- |
+| The recording         | `sounds/<id>.m4a`, its row in `sounds/CREDITS.md`              | none                    |
+| Its file and level    | `sounds/files/<set>.ts`                                        | `sounds/sound-files.ts` |
+| What was measured     | `sounds/files/<set>.levels.json` (only the test reads it)      | none                    |
+| The cue a panel names | `comic/cues/<place>.ts`: its recording and its stand-in recipe | `comic/cues/index.ts`   |
+
+Recordings are CC0, as close to life as can be found, each with its page,
+author and licence in the credits. Use a cue another chapter already has
+(`VALE_CUES`: hum, sour note, breeze, snore, burst, dirt) before adding one.
+
+A comic's recordings load when it opens, all its panels' cues name and no
+others (`comicRecordings`): nothing to list by hand.
+
+## Lettered sound
+
+A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
+drift up and fade. The letters are the same in every language:
+`text: "KRUMP!"`. For the few that are written in each (a note's name, a
+sign), `text: { line: "story.ch1…" }`.
+
+## Rules the owner set for every comic
+
+- Effects fade in and out. Nothing is drawn over a figure that belongs
+  behind it. No picture holds words.
+- No text falls back to a phone's font, and every small mark is whole at 3
+  to 4× zoom.
+- Pictures sent for approval come from the game itself.
+- Everything stays behind `STORY_MODE_ON`.

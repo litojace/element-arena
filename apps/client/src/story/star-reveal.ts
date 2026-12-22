@@ -16,8 +16,9 @@
  * test.ts). The rings come 400 ms apart: under three a second. Reduce
  * motion shows the stars at once, with no ring or glow, and one ting.
  * The sounds are CC0 recordings (sounds/sound-files.ts, CUE_SOUNDS), decoded
- * at start with the game's other sounds and played on the effects volume;
- * until one is decoded, its synthesized recipe plays (sfx-recipes.ts).
+ * behind the stage's loading screen (battle-music.ts, matchSounds) and
+ * played on the effects volume; one that can't be had plays its synthesized
+ * recipe (sfx-recipes.ts).
  */
 import type { CueId } from "../sfx-recipes";
 import { cssBezier, timeAtProgress, type Bezier } from "./ease-time";

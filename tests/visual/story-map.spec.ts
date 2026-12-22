@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { buildStoryState } from "../../packages/shared/src/story/progress";
+import {
+  NO_STORY_PROGRESS,
+  buildStoryState,
+  type StoryProgress,
+} from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import {
@@ -40,29 +44,32 @@ const SIZES: Size[] = [
   { name: "1440x900", width: 1440, height: 900, phone: false },
 ];
 
+/** The story as the server tells it to a player with this progress. */
+const stateOf = (progress: StoryProgress) =>
+  buildStoryState(
+    progress,
+    [{ chapter: "c1", released: true }],
+    STORY_CONTENT,
+    STORY_CHAPTERS,
+  );
 /** A player part way through chapter 1: three stages won, one with every star. */
-const STATE = buildStoryState(
-  {
-    stages: [
-      { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
-      { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
-      { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
-    ],
-    claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
-  },
-  [{ chapter: "c1", released: true }],
-  STORY_CONTENT,
-  STORY_CHAPTERS,
-);
+const STATE = stateOf({
+  stages: [
+    { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
+    { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
+    { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
+  ],
+  claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
+});
 
-async function start(page: Page, size: Size, lang = "en") {
+async function start(page: Page, size: Size, lang = "en", state = STATE) {
   await skipTour(page);
   await page.addInitScript(
     ({ state, lang }) => {
       (window as any).__story = state;
       localStorage.setItem("ea-locale", lang);
     },
-    { state: STATE, lang },
+    { state, lang },
   );
   const errors = await openHub(page);
   if (size.inset) await setInsets(page, size.inset);
@@ -251,6 +258,47 @@ for (const size of SIZES)
       expect(errors).toEqual([]);
     });
   });
+
+// The opening comic is a new player's first stop: Continue reads it, and
+// once it is closed Continue plays the first stage, now and when the map is
+// opened again (comics-read.ts keeps it on the device).
+test.describe("a new player's first stop", () => {
+  const size = SIZES[0];
+  test.use({
+    viewport: { width: size.width, height: size.height },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("Continue reads the opening comic, then goes to the first stage", async ({
+    page,
+  }, info) => {
+    const errors = await start(page, size, "en", stateOf(NO_STORY_PROGRESS));
+    await openMap(page);
+    await page.click("[data-wm-go]");
+    await expect(page.locator(".story-comic")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".story-comic")).toHaveCount(0);
+    // Closed, it leaves the player on the trail with the stage picked.
+    await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+      "data-wm-stop",
+      "c1-t1",
+    );
+    await settle(page);
+    await snap(page, info, "story-trail-comic-read");
+    expect(await shapeProblems(page)).toEqual([]);
+    // The map opened afresh: the comic is still read.
+    await page.click("[data-wm-back]");
+    await page.click("[data-wm-leave]");
+    await page.locator(".play-modes").evaluate((e) => e.remove());
+    await openMap(page);
+    await page.click("[data-wm-trail]");
+    await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+      "data-wm-stop",
+      "c1-t1",
+    );
+    expect(errors).toEqual([]);
+  });
+});
 
 for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
   test.describe(`the story's world map in ${lang}`, () => {
