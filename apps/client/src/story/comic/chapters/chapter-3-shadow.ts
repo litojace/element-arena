@@ -143,7 +143,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.thatsYou",
               left: 4,
               right: 50,
-              top: 37.5,
+              top: 36.5,
               at: 2200,
             },
           ],

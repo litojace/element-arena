@@ -700,7 +700,7 @@
   animation:
     sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both,
     sc-dim 700ms ease-out var(--until) forwards,
-    sc-tremble 420ms ease-in-out var(--until) infinite alternate;
+    sc-tremble 420ms ease-in-out var(--until) 48 alternate;
 }
 @keyframes sc-dim {
   to {
