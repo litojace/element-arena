@@ -2,8 +2,9 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
+import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 
-export const COMICS: readonly Comic[] = [CHAPTER_1_OPENING];
+export const COMICS: readonly Comic[] = [CHAPTER_1_OPENING, CHAPTER_2_OPENING];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);
 

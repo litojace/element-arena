@@ -314,7 +314,8 @@ export function boardwalk(c: Ctx) {
   const planks: { x0: number; x1: number; i: number; over: number }[] = [];
   for (let x = -420, i = 0; x < W + 420; i++) {
     const w = wide * (0.86 + r() * 0.3);
-    planks.push({ x0: x, x1: x + w, i, over: r() * 7 });
+    // Each reaches the front beam (4 px down), some a little past it.
+    planks.push({ x0: x, x1: x + w, i, over: 5 + r() * 3 });
     x += w;
   }
   const from = DECK_TOP,

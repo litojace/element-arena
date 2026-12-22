@@ -1,10 +1,12 @@
 /** Vietnamese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
+import c2 from "./c2-vi";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...c2,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
