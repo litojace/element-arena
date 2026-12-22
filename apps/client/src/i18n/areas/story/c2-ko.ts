@@ -10,7 +10,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.before.count":
     "지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요.",
   "story.ch2.before.last":
-    "지난 이야기: 산이 앉았어요. 그리고 우물에서 왕실의 명이 올라왔어요.",
+    "지난 이야기: Cragmuff가 드디어 앉았어요. 그리고 우물에서 왕실의 명이 올라왔어요.",
   "story.ch2.before.follow": "누가 보냈는지 알아보려고 짠물을 따라왔어요.",
   "story.ch2.captainBarnacle": "Barnacle 선장",
   "story.ch2.opening.place":
@@ -21,10 +21,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.cross":
     "그런데 이번 주에는 심통이 나면 들어와요. 심통이 꽤 자주 나고요.",
   "story.ch2.opening.wobbling":
-    "And the sea keeps wobbling. It's spilling my tea.",
+    "게다가 바다가 자꾸 흔들려요. 차가 다 쏟아지네요.",
   "story.ch2.opening.decree": "왕실의 명이다:\n밀물. 지금 당장.",
   "story.ch2.opening.sameSeal":
-    "그쪽 두루마리랑 같은 도장이에요. Tidelotl 거죠. 우물마다 다 보내요.",
+    "그거 Tidelotl 도장이에요. 이런 걸 우물마다 다 보내요.",
   "story.ch2.opening.keeper":
     "Tidelotl이 여기 키퍼예요. 우리 음, “레”를 지키죠.",
   "story.ch2.opening.sulks":
@@ -40,15 +40,16 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.hello":
     "안녕하세요. 저는 Glacelle이에요. 쟤는 Tidefin. 늘 저래요.",
   "story.ch2.pearls.echoes":
-    "Those are Echoes. They copy us. Our faces, even our words.",
-  "story.ch2.pearls.myLine": "Hey! That's MY line!",
+    "저게 에코예요. 우리를 따라 해요. 얼굴도, 말까지도요.",
+  "story.ch2.pearls.myLine": "잠깐! 그거 제 대사거든요!",
   "story.ch2.pearls.marbles":
     "내 진주! 말리려고 널어 뒀더니 에코들이 구슬치기를 하고 있어요!",
   "story.ch2.pearls.stillOut": "물이 언제 들어올지 몰라요. 같이 주워 줄래요?",
   "story.ch2.pearls.keepUp": "따라와요! 아니면 말고요! 전 괜찮아요!",
   "story.ch2.pearls.allOfThem":
     "하나도 빠짐없이 다 있네요! 진짜 보물은 여기 있었네요. 차 마시고 가요, 꼭.",
-  "story.ch2.pearls.offAlone": "Pearls: done. I'm off to see Tidelotl. Alone!",
+  "story.ch2.pearls.offAlone":
+    "진주는 끝! 이제 Tidelotl 만나러 갈게요. 혼자서요!",
   "story.ch2.wreck.theScroll":
     "저 바깥은 물살이 세더라고요. 돌아온 건, 음… 두루마리 때문이에요.",
   "story.ch2.wreck.youHaveIt": "두루마리는 들고 있잖아요.",
@@ -70,23 +71,23 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.slide.rules":
     "안 돼요! 대련에서 이긴 쪽이 먼저 타요! 그게 규칙이에요!",
   "story.ch2.slide.acceptable": "…인정할게요.",
-  "story.ch2.slide.pangroveToo": "And that Echo of Pangrove wants a go too!",
+  "story.ch2.slide.pangroveToo": "게다가 저 Pangrove 에코도 타고 싶대요!",
   "story.ch2.ice.together":
     "좋은 대련이었어요. 같이 타요. Puddle한테는 비밀이에요.",
   "story.ch2.ice.theWayDown":
-    "The slide went all the way to the reeds, near Tidelotl's temple.",
+    "미끄럼틀은 갈대밭까지 이어졌어요. Tidelotl의 신전 근처였죠.",
   "story.ch2.ice.notMean": "Tidelotl은 나쁜 애가 아니에요.",
   "story.ch2.ice.floods":
-    "그런데 해변을 물바다로 만들어서 아무도 못 서 있게 해요.",
+    "그런데 자꾸 해변을 물바다로 만들어서 아무도 못 있어요.",
   "story.ch2.ice.alone":
-    "그럼 정말 아무도 안 와요. 혼자 남고요. 하나도 안 멋져요.",
-  "story.ch2.reeds.snoring": "Wait. Is this moss… snoring?",
+    "그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 하나도 안 멋져요.",
+  "story.ch2.reeds.snoring": "잠깐만요. 이 이끼… 코 골고 있어요?",
   "story.ch2.reeds.theNote":
-    "쪽지가 붙어 있네요. “나한테 대련 한판 빚졌네. Terradon.”",
+    "이끼에 쪽지가 꽂혀 있네요. “나한테 대련 한판 빚졌네. Terradon.”",
   "story.ch2.reeds.seedlings": "그리고 밀물이 모종을 삼키고 있어요.",
   "story.ch2.reeds.thingsGrow": "저절로 나아질 거예요… 자랄 건 자라니까요…",
   "story.ch2.reeds.collect":
-    "갈대밭에 에코가 둘 있네요. 대련이 제 발로 찾아온 모양이에요.",
+    "Terradon이랑 Wombolder의 에코예요! 대련이 제 발로 찾아왔네요.",
   "story.ch2.reeds.tellTerradon":
     "Terradon한테 전해 줘요… 저 왔다고… 늦게라도요.",
   "story.ch2.bubbles.myFace":
@@ -101,13 +102,13 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.anytime": "언제든지요.",
   "story.ch2.marsh.sayThatSlower": "천천히 다시 말해 줘요.",
   "story.ch2.marsh.no": "싫어요.",
-  "story.ch2.marsh.gotOne": "하나 잡았어요.",
-  "story.ch2.marsh.nowTwo": "…둘이 됐네요.",
+  "story.ch2.marsh.gotOne": "에코 하나 잡았어요!",
+  "story.ch2.marsh.nowTwo": "…잠깐. 왜 둘이 됐죠?",
   "story.ch2.marsh.see": "봤지?\n너희 때문에 더 나빠졌다.",
   "story.ch2.marsh.leftTwo":
-    "Tussles leave Echoes behind. That one left two. Tidelotl's half right.",
+    "대련을 하면 에코가 남아요. 이번엔 둘이요. Tidelotl 말이 반은 맞네요.",
   "story.ch2.practice.iceRoad":
-    "Glacelle froze a road across the water, to Tidelotl's temple.",
+    "Glacelle이 물 위에 얼음길을 만들었어요. Tidelotl의 신전까지요.",
   "story.ch2.practice.halt": "멈춰라! …아니야. 멈춰라! …더 굵게. 멈춰라.",
   "story.ch2.practice.itsPracticing": "…연습하고 있네요.",
   "story.ch2.practice.nobodyLaugh": "아무도 웃지 마요.",
@@ -115,19 +116,20 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.out":
     "너희 대련 때문에 짐의 바다가 온통 흔들렸다! 그러니 모두 나가라!",
   "story.ch2.idol.familiar": "…어디서 본 얼굴인데.",
-  "story.ch2.idol.tellUs": "We're not leaving. Tell us what's wrong.",
-  "story.ch2.idol.myWaves": "You won't leave? Then my waves will see you out!",
+  "story.ch2.idol.tellUs": "우린 안 가요. 무슨 일인지 말해 줘요.",
+  "story.ch2.idol.myWaves": "안 가겠다고? 그럼 짐의 파도가 배웅해 주마!",
   "story.ch2.tide.whenOut": "물이 빠지면…",
   "story.ch2.tide.everybodyLeaves": "…다들 가 버린단 말이야.",
   "story.ch2.tide.sendAway":
-    "so i send them away first. then nobody gets to leave me.",
+    "그래서 먼저 내보내는 거야. 그럼 아무도 날 두고 못 가잖아.",
   "story.ch2.tide.soDoWe": "물은 다시 들어와요. 우리도 다시 올 거고요.",
   "story.ch2.tide.nobodyLeft":
     "아무도 떠나지 않았어요. 물은 허락을 구하듯 천천히 돌아왔어요.",
   "story.ch2.tide.stillWobbling":
     "지금은 아무도 대련을 안 한다. 그런데 짐의 바다는 아직도 흔들린다.",
   "story.ch2.tide.sorry": "그러니 너희가 아니었구나. …왕실의 명이다: 미안하다.",
-  "story.ch2.tide.whatIsIt": "그럼 뭐가 울림을 흔드는 걸까요?",
+  "story.ch2.tide.whatIsIt":
+    "그럼 울림이 바다를 흔드는 거네요. 그 울림은 뭐가 흔들까요?",
   "story.ch2.tide.notTheSea":
     "바다에서 온 건 아니다. 바다라면 짐에게 말했을 거다.",
   "story.ch2.tide.everyWave": "파도 하나하나에 물어봤다. 전부 아니라더군.",
@@ -137,7 +139,7 @@ const lines: Lines<typeof storyC2> = {
     "“레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요.",
   "story.ch2.tide.rightOnTime":
     "그날 밀물은 딱 제시간에 왔어요. 다른 친구들도 모두요.",
-  "story.ch2.night.washedIn": "A bottle washed in. There's a note inside.",
+  "story.ch2.night.washedIn": "병 하나가 떠밀려 왔어요. 안에 쪽지가 있어요.",
   "story.ch2.night.noteToSelf":
     "나에게 쓰는 메모. 지난번 울림이 어긋났을 때 정원사가 고쳤다. 물어볼 것—",
   "story.ch2.night.likeItNaps": "Terradon 글씨예요. 낮잠 자듯이 쓰거든요.",
@@ -168,14 +170,14 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2GlacelleOut": "Glacelle: 안이 춥네요. 고마워요.",
   "story.line.c2Again": "Tidefin: 다시요. 더 빠르게.",
   "story.line.c2TideBack": "Tidelotl이 바닷물을 돌아오게 해 줬어요.",
-  "story.name.c2-t1": "Hello, Fast",
-  "story.name.c2-t2": "Pearls Before the Tide",
-  "story.name.c2-t3": "The Current",
-  "story.name.c2-t4": "The Slide",
-  "story.name.c2-t5": "Pop!",
-  "story.name.c2-t8": "Tide's Out",
-  "story.name.c2-s1": "Running Late",
-  "story.name.c2-s2": "The Boat on the Bakery Roof",
+  "story.name.c2-t1": "안녕, 빠르네",
+  "story.name.c2-t2": "밀물보다 먼저, 진주",
+  "story.name.c2-t3": "거센 물살",
+  "story.name.c2-t4": "미끄럼틀",
+  "story.name.c2-t5": "뽁!",
+  "story.name.c2-t8": "물이 빠지면",
+  "story.name.c2-s1": "지각 중",
+  "story.name.c2-s2": "빵집 지붕 위의 배",
   "story.why.c2-t1": "Tidefin을 따라잡아요. 안 그러면 혼자 가 버려요.",
   "story.why.c2-t2": "밀물보다 먼저 Coral의 진주를 모아요. 에코보다도 먼저요.",
   "story.why.c2-s2":
@@ -185,7 +187,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-s1":
     "Mossloth가 대련에 늦었어요. 아주 많이요. 나갈 수 있게 도와줘요.",
   "story.why.c2-t5": "Tidefin이 갇혔어요. 그쪽으로 날아가는 거품을 터뜨려요.",
-  "story.why.c2-t8": "왕은 모두 나가래요. 왜 그런지 물어보러 가요.",
+  "story.why.c2-t8": "왕은 모두 나가래요. 남아서 무슨 일인지 알아봐요.",
   "story.sofar.c2.one":
     "Tidelotl은 다들 떠날까 봐 물로 먼저 내쫓았어요. 우리는 남았어요.",
   "story.sofar.c2.two":
