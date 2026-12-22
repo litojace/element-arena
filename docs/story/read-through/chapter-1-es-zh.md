@@ -296,6 +296,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | Wombolder: ¡Pilar! ¡Mío! | Wombolder: ¡Ese pilar es mío! | Wombolder：柱子！我的！ | Wombolder：那根柱子归我！ |
 | rule | Aquí no hay definitivas. Shh, no despiertes a la montaña. | Aquí no se usan definitivas. Shh, no despiertes a la montaña. | _same_ | 本关不能用大招。嘘，别吵醒大山。 |
 
+### The stages' names, at the end of a briefing's first line
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| name | _(new)_ | Hola. | _(new)_ | 嗨。 |
+| name | _(new)_ | No despiertes a la montaña | _(new)_ | 别吵醒大山 |
+| name | _(new)_ | Ecos entre las columnas | _(new)_ | 石柱间的回响 |
+| name | _(new)_ | Manos expertas | _(new)_ | 老手 |
+| name | _(new)_ | Carrera entre rocas | _(new)_ | 落石快跑 |
+| name | _(new)_ | Toc, toc | _(new)_ | 敲门 |
+| name | _(new)_ | Una montaña no pide ayuda | _(new)_ | 大山从不开口求人 |
+| name | _(new)_ | El trasero invicto | _(new)_ | 不败的屁股 |
+
 ### Why this fight, one line on each stage card
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

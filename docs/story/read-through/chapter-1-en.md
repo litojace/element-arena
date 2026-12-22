@@ -296,6 +296,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | Wombolder: Pillar! Mine! | Wombolder: That pillar's mine! |
 | rule | _same_ | No ultimates here. Shh, don't wake the mountain. |
 
+### The stages' names, at the end of a briefing's first line
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| name | _(new)_ | Hi. |
+| name | _(new)_ | Don't Wake the Mountain |
+| name | _(new)_ | Echoes in the Columns |
+| name | _(new)_ | Old Hands |
+| name | _(new)_ | Rockfall Run |
+| name | _(new)_ | Knock |
+| name | _(new)_ | A Mountain Doesn't Ask |
+| name | _(new)_ | The Undefeated Rump |
+
 ### Why this fight, one line on each stage card
 
 | Who | English, today | English, new |

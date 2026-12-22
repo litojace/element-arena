@@ -296,6 +296,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | Wombolder：柱！もらった！ | Wombolder：あの柱はオレの！ | Wombolder: 기둥! 내 거! | Wombolder: 저 기둥은 내가 맡을게! |
 | rule | _same_ | ここでは必殺技なし。しーっ、山を起こさないで。 | 이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마. | 이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마요. |
 
+### The stages' names, at the end of a briefing's first line
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| name | _(new)_ | やあ。 | _(new)_ | 안녕. |
+| name | _(new)_ | 山を起こさないで | _(new)_ | 산을 깨우지 마 |
+| name | _(new)_ | 柱のあいだのエコー | _(new)_ | 기둥 사이의 에코 |
+| name | _(new)_ | ベテランたち | _(new)_ | 노련한 솜씨 |
+| name | _(new)_ | 落石ダッシュ | _(new)_ | 낙석 피해 달리기 |
+| name | _(new)_ | ノック | _(new)_ | 똑똑 |
+| name | _(new)_ | 山は、人に頼まない | _(new)_ | 산은 부탁하지 않아요 |
+| name | _(new)_ | 無敗のおしり | _(new)_ | 무패의 엉덩이 |
+
 ### Why this fight, one line on each stage card
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

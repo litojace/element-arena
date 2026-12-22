@@ -929,6 +929,63 @@ es: Aquí no se usan definitivas. Shh, no despiertes a la montaña.
 zh: 本关不能用大招。嘘，别吵醒大山。
 ja: ここでは必殺技なし。しーっ、山を起こさないで。
 ko: 이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마요.
+== The stages' names, at the end of a briefing's first line
+= +story.name.c1-t1 | name
+en: Hi.
+vi: Xin chào.
+es: Hola.
+zh: 嗨。
+ja: やあ。
+ko: 안녕.
+= +story.name.c1-t2 | name
+en: Don't Wake the Mountain
+vi: Đừng Đánh Thức Ngọn Núi
+es: No despiertes a la montaña
+zh: 别吵醒大山
+ja: 山を起こさないで
+ko: 산을 깨우지 마
+= +story.name.c1-t3 | name
+en: Echoes in the Columns
+vi: Echo Giữa Hàng Cột
+es: Ecos entre las columnas
+zh: 石柱间的回响
+ja: 柱のあいだのエコー
+ko: 기둥 사이의 에코
+= +story.name.c1-t4 | name
+en: Old Hands
+vi: Lão Làng
+es: Manos expertas
+zh: 老手
+ja: ベテランたち
+ko: 노련한 솜씨
+= +story.name.c1-t5 | name
+en: Rockfall Run
+vi: Băng Qua Đá Lở
+es: Carrera entre rocas
+zh: 落石快跑
+ja: 落石ダッシュ
+ko: 낙석 피해 달리기
+= +story.name.c1-t7 | name
+en: Knock
+vi: Gõ Cửa
+es: Toc, toc
+zh: 敲门
+ja: ノック
+ko: 똑똑
+= +story.name.c1-t8 | name
+en: A Mountain Doesn't Ask
+vi: Núi Thì Không Nhờ Ai
+es: Una montaña no pide ayuda
+zh: 大山从不开口求人
+ja: 山は、人に頼まない
+ko: 산은 부탁하지 않아요
+= +story.name.c1-s2 | name
+en: The Undefeated Rump
+vi: Cái Mông Bất Bại
+es: El trasero invicto
+zh: 不败的屁股
+ja: 無敗のおしり
+ko: 무패의 엉덩이
 == Why this fight, one line on each stage card
 = +story.why.c1.t1 | card
 en: Wombolder is saying hi. This is how it says hi.

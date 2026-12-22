@@ -296,6 +296,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | Wombolder: Cột! Của tui! | Wombolder: Cây cột đó để tui! |
 | rule | Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi. | Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi. |
 
+### The stages' names, at the end of a briefing's first line
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| name | _(new)_ | Xin chào. |
+| name | _(new)_ | Đừng Đánh Thức Ngọn Núi |
+| name | _(new)_ | Echo Giữa Hàng Cột |
+| name | _(new)_ | Lão Làng |
+| name | _(new)_ | Băng Qua Đá Lở |
+| name | _(new)_ | Gõ Cửa |
+| name | _(new)_ | Núi Thì Không Nhờ Ai |
+| name | _(new)_ | Cái Mông Bất Bại |
+
 ### Why this fight, one line on each stage card
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
