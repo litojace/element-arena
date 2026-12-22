@@ -129,8 +129,8 @@ export function smooth(points: readonly Pt[], closed = true, tension = 1) {
   return closed ? `${d}Z` : d;
 }
 
-/** A shape that follows a spine, `half` wide on each side at each point. */
-export function ribbon(spine: readonly (readonly [number, number, number])[]) {
+type Spine = readonly (readonly [number, number, number])[];
+function ribbonSides(spine: Spine) {
   const left: Pt[] = [],
     right: Pt[] = [];
   spine.forEach(([x, y, half], i) => {
@@ -142,5 +142,9 @@ export function ribbon(spine: readonly (readonly [number, number, number])[]) {
     left.push([x + nx * half, y + ny * half]);
     right.unshift([x - nx * half, y - ny * half]);
   });
-  return smooth([...left, ...right]);
+  return [...left, ...right];
 }
+/** A shape that follows a spine, `half` wide on each side at each point. */
+export const ribbon = (spine: Spine) => smooth(ribbonSides(spine));
+/** That shape's edge, left open at the root, where it runs into a body. */
+export const ribbonEdge = (spine: Spine) => smooth(ribbonSides(spine), false);

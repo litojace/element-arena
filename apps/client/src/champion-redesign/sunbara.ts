@@ -1,0 +1,410 @@
+import { mixHex } from "../champion-markings";
+import { definitions, dot, flat, line, oval, path } from "./kit";
+import type { Layers, Redesign, RedesignContext } from "./registry";
+
+/**
+ * Sunbara, lit by its own sun. One idea: the yuzu on its head is a small
+ * sun, and everything below is lit by it: cream at the crown, apricot down
+ * the coat, ember at the feet. A capybara is a loaf, so it is one: a long
+ * blunt snout, small ears set far back, a barrel of a body and no neck.
+ */
+type Kit = ReturnType<typeof definitions>;
+type Tones = ReturnType<typeof tonesOf>;
+const BLUSH = "#ff8a72";
+const TOWEL = "#fffdf6";
+
+/** Every tone comes from the palette worn, so a skin recolors all of it. */
+function tonesOf({ palette: p }: RedesignContext) {
+  return {
+    p,
+    lit: mixHex(p.light, "#ffffff", 0.35),
+    coat: mixHex(p.light, p.mid, 0.5),
+    ember: mixHex(p.mid, p.dark, 0.3),
+    deep: mixHex(p.mid, p.dark, 0.52),
+    snout: mixHex(p.light, "#ffffff", 0.15),
+    nose: mixHex(p.mid, p.dark, 0.42),
+  };
+}
+/** Short strokes of coarse fur. */
+const ticks = (t: Tones, d: string) => line(d, t.deep, 1.7, 0.42);
+
+// ----------------------------------------------------------------------- Sun
+/** The yuzu: a fruit that is a sun, short soft rays all round it. */
+function sun(k: Kit, t: Tones, x = 100) {
+  const y = 37,
+    r = 14;
+  const glow = k.radial(
+    "sun",
+    [x, y, 36],
+    [
+      [0, mixHex(t.p.glow, "#ffffff", 0.6), 0.95],
+      [0.5, t.p.glow, 0.5],
+      [1, t.p.glow, 0],
+    ],
+  );
+  const skin = k.radial(
+    "yuzu",
+    [x - 5, y - 6, 25],
+    [
+      [0, "#fff6b8"],
+      [0.42, mixHex(t.p.accent, "#ffffff", 0.12)],
+      [1, mixHex(t.p.accent, "#d9560c", 0.6)],
+    ],
+  );
+  const ray = mixHex(t.p.glow, t.p.accent, 0.3);
+  const at = (rad: number, a: number) =>
+    `${(x + Math.cos(a) * rad).toFixed(1)} ${(y + Math.sin(a) * rad).toFixed(1)}`;
+  const count = 11,
+    step = (Math.PI * 2) / count;
+  const corona = [...Array(count).keys()]
+    .map((i) => {
+      const a = i * step - Math.PI / 2;
+      return `${i ? "L" : "M"}${at(r + 2, a - step / 2)}Q${at(r + 5.5, a - 0.13)} ${at(r + 10, a - 0.05)}Q${at(r + 12.5, a)} ${at(r + 10, a + 0.05)}Q${at(r + 5.5, a + 0.13)} ${at(r + 2, a + step / 2)}`;
+    })
+    .join("");
+  return (
+    dot(x, y, 36, 36, glow) +
+    path(`${corona}Z`, ray, ' stroke-width="1.8"') +
+    oval(x, y + 0.5, r, r * 0.95, skin) +
+    // Peel: a few pores, a dimple where the stalk was, a crescent of light.
+    [
+      [5, 5],
+      [-1, 8],
+      [8, -1],
+    ]
+      .map(([dx, dy]) => dot(x + dx, y + dy, 0.9, 0.9, "#c9600f", 0.55))
+      .join("") +
+    line(
+      `M${x - 9} ${y - 2}Q${x - 8} ${y - 9} ${x - 1} ${y - 10}`,
+      "#ffffff",
+      3,
+      0.85,
+    ) +
+    path(
+      `M${x + 1} ${y - 12.5}Q${x + 6} ${y - 25} ${x + 20} ${y - 22}Q${x + 15} ${y - 10} ${x + 1} ${y - 12.5}Z`,
+      "#7cc46a",
+    ) +
+    line(
+      `M${x + 4} ${y - 14}Q${x + 10} ${y - 19} ${x + 15} ${y - 20}`,
+      "#3f8a45",
+      1.4,
+      0.8,
+    )
+  );
+}
+/** The sun's light where it falls on the crown. */
+const crownLight = (k: Kit, t: Tones, x: number) =>
+  dot(
+    x,
+    50,
+    40,
+    22,
+    k.radial(
+      "crown",
+      [x, 48, 38],
+      [
+        [0, "#ffffff", 0.95],
+        [0.35, mixHex(t.p.glow, "#ffffff", 0.45), 0.8],
+        [1, t.p.glow, 0],
+      ],
+    ),
+  );
+/** The coat, from the light at the crown down. */
+const headFur = (k: Kit, t: Tones) =>
+  k.linear(
+    "fur",
+    [96, 52, 108, 128],
+    [
+      [0, t.lit],
+      [0.4, t.coat],
+      [0.8, t.p.mid],
+      [1, t.ember],
+    ],
+  );
+const coatFur = (k: Kit, t: Tones) =>
+  k.linear(
+    "coat",
+    [92, 110, 108, 174],
+    [
+      [0, t.coat],
+      [0.45, t.p.mid],
+      [1, t.ember],
+    ],
+  );
+
+// ---------------------------------------------------------------------- Head
+/** A small round-cornered ear, set far back on the corner of the head. */
+function ear(k: Kit, t: Tones, x: number, y: number, out: number) {
+  const X = (v: number) => x + out * v;
+  const edge = `M${X(-9)} ${y + 12}Q${X(-10)} ${y - 5} ${X(-1)} ${y - 7}Q${X(9)} ${y - 7} ${X(9)} ${y + 3}Q${X(9)} ${y + 9} ${X(5)} ${y + 13}`;
+  return (
+    k.form(
+      `${edge}Z`,
+      k.linear(
+        `ear${x}`,
+        [x, y - 8, x, y + 14],
+        [
+          [0, t.lit],
+          [1, t.coat],
+        ],
+      ),
+      "",
+      { outline: edge },
+    ) +
+    flat(
+      `M${X(-4)} ${y + 10}Q${X(-5)} ${y - 1} ${X(0)} ${y - 2}Q${X(5)} ${y - 2} ${X(5)} ${y + 4}Q${X(5)} ${y + 8} ${X(2)} ${y + 11}Z`,
+      t.nose,
+      0.6,
+    )
+  );
+}
+function headFront(k: Kit, t: Tones) {
+  // Taller than it is round, widest at the jaw, in full cheeks.
+  const d =
+    "M75 58.5Q87 54.5 100 54.5Q113 54.5 125 58.5Q139 63 141.5 80Q143 92 147 101Q150 110 143 115Q126 126 100 126Q74 126 57 115Q50 110 53 101Q57 92 58.5 80Q61 63 75 58.5Z";
+  const snout =
+    "M82 85Q100 79 118 85Q121 93 129 100Q137 107 133 117Q124 131 100 131Q76 131 67 117Q63 107 71 100Q79 93 82 85Z";
+  return (
+    k.form(
+      d,
+      headFur(k, t),
+      crownLight(k, t, 100) +
+        flat("M50 108Q60 128 100 128Q140 128 150 108V132H50Z", t.ember, 0.45) +
+        flat(snout, t.snout, 0.96) +
+        flat(
+          "M70 116Q100 130 130 116Q128 130 100 130Q72 130 70 116Z",
+          t.p.mid,
+          0.4,
+        ) +
+        // A capybara's broad nose, high on the snout.
+        flat(
+          "M83 95Q85 86.5 100 86.5Q115 86.5 117 95Q117.5 104.5 108 105.5Q100 104 92 105.5Q82.5 104.5 83 95Z",
+          t.nose,
+          0.85,
+        ) +
+        flat(
+          "M90 90.5Q100 87.5 110 90.5Q104 93 100 93Q96 93 90 90.5Z",
+          "#ffffff",
+          0.4,
+        ) +
+        dot(64, 107, 7.5, 5, BLUSH, 0.6) +
+        dot(136, 107, 7.5, 5, BLUSH, 0.6),
+    ) +
+    ticks(t, "M80 70l1 5M91 67l.5 5M109 67l-.5 5M120 70l-1 5") +
+    line("M88.5 96q3.4 .5 4 4M111.5 96q-3.4 .5 -4 4", t.p.dark, 2.7) +
+    line(
+      "M100 105.5V113M88 112.5Q94 118.6 100 113.4Q106 118.6 112 112.5",
+      t.p.dark,
+      2.1,
+    )
+  );
+}
+function headSide(k: Kit, t: Tones) {
+  // The profile that says capybara: a flat brow running into a deep,
+  // square-ended snout.
+  const d =
+    "M129 88Q130 62 110 56.5Q96 53.5 82 59L58 73Q46 78 44.5 88L43 104Q43 115 52 119Q74 127 100 124.5Q114 123 121 116Q129 108 129.5 98Q129.5 94 129 88Z";
+  return (
+    k.form(
+      d,
+      headFur(k, t),
+      crownLight(k, t, 100) +
+        flat("M40 110Q70 126 132 106V130H40Z", t.ember, 0.42) +
+        flat(
+          "M62 70Q74 78 74 92Q82 102 78 116Q66 126 40 118V76Z",
+          t.snout,
+          0.94,
+        ) +
+        flat("M44 112Q60 122 78 114Q72 128 44 122Z", t.p.mid, 0.4) +
+        flat("M40 82Q46 74 57 76Q62 84 57 93Q50 97 40 95Z", t.nose, 0.85) +
+        dot(96, 111, 8, 5, BLUSH, 0.6),
+    ) +
+    ticks(t, "M88 66l1 5M99 63l1 5M116 70l-1 5M121 84l-2 5") +
+    line("M50 84.5q3 1.5 2 5", t.p.dark, 2.7) +
+    line("M47.5 108Q54 113.5 60 110Q64 109.5 67 106", t.p.dark, 2.1)
+  );
+}
+const headBack = (k: Kit, t: Tones) =>
+  k.form(
+    "M75 58.5Q87 54.5 100 54.5Q113 54.5 125 58.5Q139 63 141.5 80Q143 92 147 101Q150 110 143 115Q126 124.5 100 124.5Q74 124.5 57 115Q50 110 53 101Q57 92 58.5 80Q61 63 75 58.5Z",
+    headFur(k, t),
+    crownLight(k, t, 100) +
+      flat("M50 104Q100 130 150 104V130H50Z", t.ember, 0.45) +
+      ticks(
+        t,
+        "M78 74l1.5 6M92 71l.5 6M108 71l-.5 6M122 74l-1.5 6M84 90l1.5 6M100 88v6M116 90l-1.5 6M92 105l.5 5M108 105l-.5 5",
+      ),
+  );
+
+// ---------------------------------------------------------------------- Body
+/** A broad webbed foot. */
+const foot = (k: Kit, t: Tones, x: number) =>
+  k.form(
+    `M${x - 12} 150Q${x - 17} 162 ${x - 17} 170Q${x - 16} 176.5 ${x} 176.5Q${x + 16} 176.5 ${x + 17} 170Q${x + 17} 162 ${x + 12} 150Z`,
+    k.linear(
+      "foot",
+      [0, 156, 0, 178],
+      [
+        [0, t.deep],
+        [1, t.ember],
+      ],
+    ),
+    flat(
+      `M${x - 13} 172Q${x} 166 ${x + 13} 172L${x + 11} 175H${x - 11}Z`,
+      t.p.mid,
+      0.6,
+    ) + line(`M${x - 5.5} 171v5M${x + 5.5} 171v5`, t.p.dark, 1.9, 0.65),
+  );
+/** Paws rest together on the belly: nothing here is in a hurry. */
+function pawFront(k: Kit, t: Tones, out: number) {
+  const X = (v: number) => 100 + out * v;
+  return (
+    k.form(
+      `M${X(30)} 118Q${X(48)} 124 ${X(47)} 142Q${X(43)} 156 ${X(26)} 156.5Q${X(12)} 156 ${X(11)} 149.5Q${X(11)} 143.5 ${X(20)} 142.5Q${X(27)} 141 ${X(27)} 132Z`,
+      coatFur(k, t),
+      flat(
+        `M${X(22)} 112H${X(54)}V124Q${X(40)} 130 ${X(22)} 126Z`,
+        t.ember,
+        0.35,
+      ) + ticks(t, `M${X(39)} 134l${-out} 5M${X(35)} 143l${-out} 4`),
+    ) +
+    line(
+      `M${X(12.5)} 148h${out * 4.5}M${X(13.5)} 152.5h${out * 4.5}`,
+      t.p.dark,
+      1.7,
+      0.65,
+    )
+  );
+}
+const pawSide = (k: Kit, t: Tones, x: number, tip: number) =>
+  k.form(
+    `M${x - 10} 120Q${x + 8} 114 ${x + 12} 128Q${x + 10} 146 ${tip + 8} 154Q${tip - 2} 159 ${tip - 8} 153Q${tip - 9} 146 ${x - 10} 138Z`,
+    coatFur(k, t),
+    flat(
+      `M${x - 16} 110H${x + 18}V122Q${x} 130 ${x - 16} 124Z`,
+      t.ember,
+      0.35,
+    ) + ticks(t, `M${x + 1} 132l-2 5M${x - 2} 142l-3 4`),
+  ) + line(`M${tip - 7} 150h4.5M${tip - 5.5} 154.5h4.5`, t.p.dark, 1.7, 0.65);
+
+/** The bath towel round its neck, one coral line woven along it. */
+const weave = (d: string) => line(d, "#ff8f6b", 2.3, 0.95);
+const towelLoop = (d: string, k: Kit, t: Tones, shade: string) =>
+  k.form(d, TOWEL, flat(shade, t.p.mid, 0.32));
+
+export const sunbaraRedesign: Redesign = {
+  palette: {
+    light: "#fff2d2",
+    mid: "#f5b374",
+    dark: "#66361b",
+    glow: "#ffe066",
+    accent: "#ffb52e",
+  },
+  draw(ctx) {
+    const { dir, eye, prefix, leftNear } = ctx;
+    const k = definitions(prefix),
+      t = tonesOf(ctx);
+    let layers: Layers;
+    if (dir === "left") {
+      layers = {
+        armL: pawSide(k, t, 82, 66),
+        legL: foot(k, t, 86),
+        legR: foot(k, t, 116),
+        body:
+          // The barrel: deep in the belly, round in the rump.
+          k.form(
+            "M80 114Q104 104 126 112Q146 122 149 144Q149 164 134 170Q106 177 80 170Q64 162 66 144Q68 124 80 114Z",
+            coatFur(k, t),
+            dot(80, 150, 22, 25, t.snout, 0.92) +
+              flat("M60 104H152V122Q104 140 60 124Z", t.ember, 0.4) +
+              flat("M150 128Q140 164 96 176H156Z", t.ember, 0.5) +
+              ticks(
+                t,
+                "M124 130l-2 5M136 140l-2 5M122 148l-2 5M134 156l-3 4M114 160l-2 4",
+              ),
+          ),
+        armR: pawSide(k, t, 110, 92),
+        scarf:
+          towelLoop(
+            "M74 116Q100 130 130 114L132 125Q100 143 73 128Z",
+            k,
+            t,
+            "M70 124Q100 140 134 121V134H70Z",
+          ) +
+          weave("M74 122Q100 136.5 131 119.5") +
+          (leftNear
+            ? path("M116 124L123 153L110 156L105 129Z", TOWEL) +
+              weave("M109.5 149.5L121.5 147")
+            : ""),
+        earFar: ear(k, t, 98, 57, 1),
+        ears: ear(k, t, 118, 61, 1),
+        head: headSide(k, t),
+        eyes: eye(85, ctx.palette.glow, 8.8, 11),
+        flame: sun(k, t, 99),
+      };
+    } else {
+      const back = dir === "up";
+      layers = {
+        legL: foot(k, t, 79),
+        legR: foot(k, t, 121),
+        body: k.form(
+          "M68 116Q100 104 132 116Q148 128 149 148Q149 163 137 169Q100 177 63 169Q51 163 51 148Q52 128 68 116Z",
+          coatFur(k, t),
+          (back
+            ? ticks(
+                t,
+                "M76 138l1 5M100 136v5M124 138l-1 5M66 150l1.5 5M88 150l.5 5M112 150l-.5 5M134 150l-1.5 5M78 162l1 4M100 161v4M122 162l-1 4",
+              )
+            : dot(100, 152, 29, 25, t.snout, 0.94)) +
+            flat("M46 104H154V121Q100 142 46 121Z", t.ember, 0.4) +
+            flat("M150 124Q146 164 100 174H160Z", t.ember, 0.35),
+        ),
+        armL: back ? pawBack(k, t, -1) : pawFront(k, t, -1),
+        armR: back ? pawBack(k, t, 1) : pawFront(k, t, 1),
+        // Small and far back: the skull stands in front of them.
+        earFar: ear(k, t, 69, 57, -1) + ear(k, t, 131, 57, 1),
+        head: back ? headBack(k, t) : headFront(k, t),
+        eyes: back
+          ? ""
+          : eye(72.5, ctx.palette.glow, 7.6, 10) +
+            eye(127.5, ctx.palette.glow, 7.6, 10),
+        flame: sun(k, t),
+        scarf: back
+          ? towelLoop(
+              "M64 115Q100 128 136 115L139 127Q100 144 61 127Z",
+              k,
+              t,
+              "M60 122Q100 140 140 122V136H60Z",
+            ) + weave("M63 121Q100 136 137 121")
+          : towelLoop(
+              "M66 114Q100 130 134 114L139 125Q100 146 61 125Z",
+              k,
+              t,
+              "M60 121Q100 140 140 121V138H60Z",
+            ) +
+            weave("M64.5 119.5Q100 137.5 135.5 119.5") +
+            [-1, 1]
+              .map((s) => {
+                const X = (v: number) => 100 + s * v;
+                return (
+                  path(
+                    `M${X(33)} 127L${X(38)} 150L${X(25)} 153L${X(20)} 133Z`,
+                    TOWEL,
+                  ) + weave(`M${X(25)} 147.5L${X(36.5)} 145`)
+                );
+              })
+              .join(""),
+      };
+    }
+    return { layers, defs: k.take() };
+  },
+};
+/** The upper arm from behind, folded round to the front. */
+function pawBack(k: Kit, t: Tones, out: number) {
+  const X = (v: number) => 100 + out * v;
+  return k.form(
+    `M${X(28)} 118Q${X(48)} 120 ${X(52)} 140Q${X(52)} 152 ${X(43)} 154Q${X(32)} 154 ${X(28)} 142Z`,
+    coatFur(k, t),
+    ticks(t, `M${X(42)} 134l${out} 5M${X(38)} 144l${out} 4`),
+  );
+}
