@@ -133,6 +133,13 @@ describe("a redesigned champion's arm in profile", () => {
   );
 });
 
+it("Halcyra spreads its wing back in a side-on strike, like today", () => {
+  const swing = POLISHED.halcyra!.limbSwing!;
+  expect(swing(1.6, { up: 1, casting: true, lateral: true })).toBeGreaterThan(
+    0.6,
+  );
+});
+
 describe("a paw under a low chin, a ruff or a scarf", () => {
   it.each(["sunbara", "auralynx", "lumoth", "voltkit"] as const)(
     "%s: is never raised out of sight in profile",

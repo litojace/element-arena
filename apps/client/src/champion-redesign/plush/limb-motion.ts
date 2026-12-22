@@ -37,6 +37,12 @@ export const LOW_PAWS: Motion = {
       ? inProfile(turn, pose.casting, LOW_FORWARD)
       : PAWS.limbSwing!(turn, pose),
 };
+/** Folded wings: in profile a strike spreads them back, where paws reach. */
+export const WINGS: Motion = {
+  ...PAWS,
+  limbSwing: (turn, pose) =>
+    pose.lateral ? softly(turn, FORWARD) : PAWS.limbSwing!(turn, pose),
+};
 /** Limbs that already reach out at rest (fins, tentacles): they beat, no more. */
 export const FLIPPERS: Motion = {
   limbSwing: (turn, { lateral }) => softly(turn, lateral ? 0.7 : 0.5),

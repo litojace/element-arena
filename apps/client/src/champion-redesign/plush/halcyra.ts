@@ -15,7 +15,7 @@ import { feather, talons } from "./feathers";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { WINGS } from "./limb-motion";
 
 /**
  * Halcyra, polished: the kingfisher marksman. A shaggy crest, a crystal beak,
@@ -303,7 +303,7 @@ export const halcyraPolished: Redesign = {
     glow: "#a9f1ff",
     accent: "#ff9a4a",
   },
-  ...PAWS,
+  ...WINGS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({

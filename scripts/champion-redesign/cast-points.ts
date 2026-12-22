@@ -3,7 +3,7 @@
 // cast-points.ts measures them on the real rig). Writes a table and the
 // numbers behind it.
 //   npx tsx scripts/champion-redesign/cast-points.ts <outDir> [champion,…]
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Page } from "playwright";
 import type {
@@ -117,6 +117,7 @@ const VIEW_NAMES = {
 const rows: string[] = [];
 const pictures: string[] = [];
 const numbers: Record<string, { today: Measured; new: Measured }> = {};
+mkdirSync(out, { recursive: true });
 await withHarness(async () => {
   for (const id of ids) {
     const before = await measure(null, id),
