@@ -573,6 +573,9 @@ export function shadowProblems(page: Page) {
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
+      // (Not where it has walked off by itself, up a wall.)
+      if (!shade && panel.querySelector('.is-silhouette[data-who="you"]'))
+        return;
       if (!shade) return out.push(`panel ${i}: no shadow under you`);
       const s = shade.getBoundingClientRect();
       const dx = s.x + s.width / 2 - body.middle;

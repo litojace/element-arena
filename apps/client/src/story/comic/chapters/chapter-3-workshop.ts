@@ -1,7 +1,7 @@
 /**
  * The other side road's stop (docs/story/chapter-3.md, panel 6a, on
  * claude/story-design): on the Lantern Workshop's white wall, a shadow in
- * your own shape waves. You haven't moved. It wants a tussle; and, S2 won,
+ * your own shape waves. You haven't moved, and there is none under you. It wants a tussle; and, S2 won,
  * it goes back where it belongs, near enough.
  */
 import type { Comic, ComicActor } from "../comic-types";
@@ -51,6 +51,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
+              noShadow: true,
               spot: { x: 74, bottom: 14, height: 45 },
             },
           ],
@@ -111,6 +112,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
+              noShadow: true,
               spot: { x: 77, bottom: 17, height: 44 },
             },
           ],

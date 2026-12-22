@@ -28,18 +28,18 @@ const tidefin = {
   pose: "sit",
   facing: "down",
   noShadow: true,
-  spot: { x: 23, bottom: 10, height: 22 },
+  spot: { x: 25.5, bottom: 10, height: 21 },
 } satisfies ComicActor;
 
 /** Its real oar, stood up beside it; the web hangs between the two. */
 const oar = {
   picture: "gardens-oar",
-  spot: { x: 29.5, bottom: 6, height: 33 },
+  spot: { x: 30.5, bottom: 6, height: 33 },
   tilt: 4,
 };
 const web = {
   picture: "gardens-web",
-  spot: { x: 27, bottom: 22, height: 14 },
+  spot: { x: 28.6, bottom: 21.5, height: 14 },
 };
 /** Shadopus in the boat, where its other oar was. */
 const shadopus = {
@@ -47,10 +47,10 @@ const shadopus = {
   pose: "sit",
   facing: "right",
   noShadow: true,
-  spot: { x: 16, bottom: 10, height: 21 },
+  spot: { x: 19.6, bottom: 10, height: 20 },
 } satisfies ComicActor;
 /** The other one, for as long as anybody took it for an oar. */
-const OTHER = { x: 16.5, bottom: 6, height: 33 };
+const OTHER = { x: 18.5, bottom: 6, height: 33 };
 const TURNS = { at: 700, over: 500 };
 
 export const CHAPTER_3_BOAT: Comic = {

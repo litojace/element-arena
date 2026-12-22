@@ -76,10 +76,10 @@ export const CHAPTER_3_ROW: Comic = {
           actors: [
             ...(
               [
-                [59, 26, "right"],
-                [70, 23, "down"],
-                [80.5, 27, "down"],
-                [91.5, 24, "left"],
+                [62, 26, "right"],
+                [72, 23, "down"],
+                [82, 27, "down"],
+                [92.5, 24, "left"],
               ] as const
             ).map(([x, height, facing]): ComicActor => ({
               who: "inkpurrCopy",
@@ -270,7 +270,7 @@ export const CHAPTER_3_ROW: Comic = {
               facing: "down",
               mood: "happy",
               beats: [{ at: 600, pose: "wave" }],
-              spot: { x: 30, bottom: 4, height: 54 },
+              spot: { x: 30, bottom: 3, height: 49 },
             },
             {
               // Behind it, trying your face on for size.

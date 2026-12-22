@@ -12,7 +12,7 @@ const mystowl: ComicActor = {
   pose: "idle",
   facing: "down",
   noShadow: true,
-  spot: { x: 50, bottom: -18, height: 92 },
+  spot: { x: 50, bottom: -22, height: 92 },
 };
 
 /** Somebody outside, small in the doorway: they can't hear a thing. */
