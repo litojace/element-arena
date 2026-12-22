@@ -1,6 +1,7 @@
 // Snoozaku's dream: what its clouds and lamps are made of.
 import { DREAM as COLORS } from "../../../apps/client/src/boss-skills/snoozaku/palette";
 import { color, outline } from "./color";
+import { ROD } from "./forms";
 
 export const LINE = outline(COLORS.line, 0.92);
 
@@ -20,7 +21,7 @@ float curl(vec3 p,vec3 C,float r){vec2 q=vec2(p.x-C.x,(p.y-C.y)-(p.z-C.z)*.86)/r
  float far=length(q),a=atan(q.y,q.x)/TURN,k=far*2.1-a;
  return smoothstep(.12,.06,abs(fract(k)-.5))*smoothstep(.78,.7,far)*smoothstep(.1,.16,far);}
 float ball(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;return (length(q)-1.)*min(r.x,min(r.y,r.z));}
-float rod(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 g=p-a,e=b-a;float k=clamp(dot(g,e)/dot(e,e),0.,1.);return length(g-e*k)-mix(ra,rb,k);}
+${ROD}
 /** A puffed five-pointed star in the plane of q.xy, R from its middle to a tip. */
 float puffStar(vec3 q,float R,float thick){
  float a=atan(q.x,-q.y),k=TURN/5.;a=mod(a+k*.5,k)-k*.5;float r=length(q.xy);

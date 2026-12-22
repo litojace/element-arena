@@ -1,6 +1,7 @@
 // Inkpurr's ink: what every one of its sculptures is made of.
 import { INK as COLORS } from "../../../apps/client/src/boss-skills/inkpurr/palette";
 import { color, outline } from "./color";
+import { ROD } from "./forms";
 
 export const LINE = outline(COLORS.line, 0.95);
 
@@ -19,7 +20,7 @@ vec3 ink(vec3 n,vec3 v,vec3 p){
  float spec=pow(max(dot(reflect(v,n),LIGHT),0.),26.);
  return mix(c,GLOSS,smoothstep(.35,.5,spec)*.95);}
 float ball(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;return (length(q)-1.)*min(r.x,min(r.y,r.z));}
-float rod(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 g=p-a,e=b-a;float k=clamp(dot(g,e)/dot(e,e),0.,1.);return length(g-e*k)-mix(ra,rb,k);}
+${ROD}
 /** A tongue that bends from A by way of B to C: thick at its root, thin in its neck, heavy at its tip. */
 float tongue(vec3 p,vec3 A,vec3 B,vec3 C,float root,float tip){float d=1e3;vec3 a=A;
  for(int i=1;i<=7;i++){float u=float(i)/7.,o=float(i-1)/7.;vec3 b=mix(mix(A,B,u),mix(B,C,u),u);

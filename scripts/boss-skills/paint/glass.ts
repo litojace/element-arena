@@ -3,6 +3,7 @@
 import { GLASS as COLORS } from "../../../apps/client/src/boss-skills/prismell/palette";
 import { color, outline } from "./color";
 import { CRYSTAL } from "./crystal";
+import { FACING } from "./forms";
 import type { Sculpture } from "./sculptor";
 
 const LINE = outline(COLORS.line, 0.85);
@@ -23,8 +24,7 @@ vec3 clear(vec3 p,vec3 n,vec3 v){
  c=mix(c,WHITE,(1.-smoothstep(.02,.05,in1.x))*.45);
  return mix(c,WHITE,smoothstep(.93,.97,l/3.));}
 vec3 metal(vec3 n){float l=level(n)*3.;return l<1.?mix(GOLD0,GOLD1,l):l<2.?mix(GOLD1,GOLD2,l-1.):mix(GOLD2,GOLD3,l-2.);}
-/** Upright things face the viewer: q is across, down the screen, and toward it. */
-vec3 facing(vec3 p,float up){float s=p.y-(p.z-up)*.86;return vec3(p.x,s*.9,((p.z-up)+p.y*.86)*.78);}
+${FACING}
 `;
 
 /** A cut gem that hangs in the air, turning: a quarter of a side a frame. */

@@ -1,5 +1,5 @@
 // Sculpts every boss's effect pictures and writes the sheets the game loads:
-//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr|snoozaku|prismell|lumiwick]
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr|snoozaku|prismell|lumiwick|storm-twins]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +50,9 @@ import {
   pour,
   seal,
 } from "./candle";
+import { battery, dock, spring } from "./battery";
+import { cable, cymbal, filings, hoop, tear, tuft } from "./fittings";
+import { hand, knot, link, rope } from "./strands";
 import { dart, lantern, scrap, snuffer, tiers } from "./paperwork";
 
 const OUT = join(
@@ -137,6 +140,21 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     ...tiers.map((t): [Sculpture, number] => [t, 1.2]),
     [scrap, 1.8],
     [snuffer, 1.5],
+  ],
+  "storm-twins": [
+    [rope, 1.6],
+    [knot, 1.6],
+    [link, 1.6],
+    [hand, 1.5],
+    [cymbal, 1.5],
+    [filings, 1.4],
+    [tuft, 1.7],
+    [hoop, 1.5],
+    [cable, 1.4],
+    [tear, 1.4],
+    [battery, 1.8],
+    [dock, 1.4],
+    [spring, 1.6],
   ],
 };
 const asked = process.argv.slice(2);

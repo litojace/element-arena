@@ -1,10 +1,8 @@
 // What Snoozaku's dreams are full of: notes, Zs, lamps that are stars, and
 // bubbles of night with a sheep to count in each.
 import { DREAM, LINE } from "./dream";
+import { FACING } from "./forms";
 import type { Sculpture } from "./sculptor";
-
-/** Upright things face the viewer: q is across, down the screen, and toward it. */
-const FACING = `vec3 facing(vec3 p,float up){float s=p.y-(p.z-up)*.86;return vec3(p.x,s*.9,((p.z-up)+p.y*.86)*.78);}`;
 
 /** A music note, stuffed like a toy: one, and two joined. */
 export const note: Sculpture = {
