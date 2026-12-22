@@ -139,13 +139,13 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
     dot(
       x,
       y,
-      21,
-      21,
+      15,
+      15,
       k.radial(
         "charge",
-        [x, y, 21],
+        [x, y, 15],
         [
-          [0, t.p.glow, 0.85],
+          [0, t.p.glow, 0.95],
           [1, t.p.glow, 0],
         ],
       ),

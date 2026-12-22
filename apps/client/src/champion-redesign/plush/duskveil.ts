@@ -6,6 +6,7 @@ import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { metal, star } from "./materials";
 import { lampLight, sheen, type Kit } from "./soft";
 import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
 
 /**
  * Duskveil, polished: the little lantern wraith. Its cloth has weight and
@@ -258,6 +259,7 @@ export const duskveilPolished: Redesign = {
     glow: "#7dffe1",
     accent: "#120b26",
   },
+  ...PAWS,
   pivots: jointsOf({
     arm: [118, 126],
     tail: [140, 157],

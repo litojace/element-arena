@@ -17,7 +17,12 @@ const GOLD = "#f5c24a";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"]) => ({
   p,
-  fur: { ...furOf(p, 0.45), lit: "#fffdff" },
+  /** White where the moon lands, today's violet in the shade. */
+  fur: {
+    ...furOf(p, 0.36),
+    lit: "#fffdff",
+    deep: mixHex(p.mid, p.accent, 0.34),
+  },
   white: "#fffaff",
 });
 
@@ -200,13 +205,13 @@ const cotton = (k: Kit, t: Tones, x: number, y: number) =>
 export const astrabunPolished: Redesign = {
   palette: {
     light: "#ffffff",
-    mid: "#d9bbff",
+    mid: "#d2aeff",
     dark: "#472868",
     glow: "#ffe9a3",
     accent: "#8a5cff",
   },
   ...PAWS,
-  propArm: { front: 0.05, side: -0.1, swing: 0.5 },
+  propArm: { front: 0.05, side: -0.1, swing: 0.5, sideRange: [0.8, 0.16] },
   pivots: jointsOf({
     tail: [118, 156],
     side: { tail: [122, 155] },

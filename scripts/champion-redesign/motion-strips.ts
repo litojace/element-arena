@@ -4,6 +4,7 @@
 // Sets: "moves" (entrance and victory, from the front, for review) and
 // "all" (every state, from three sides: for checking joints).
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
 import type { Strip } from "../../tests/visual/harness/champion-moves";
 import { withHarness, withRigPage } from "./harness";
 import { saveSheet } from "./sheet";
@@ -72,20 +73,21 @@ const film = (cast: "polished" | null, id: CharacterId, reel: Reel) => {
   const strips: Strip[] = reel.strips.map((s) => ({ id, ...s }));
   return withRigPage(cast, async (page) => {
     shot = await page.evaluate(
-      async ([strips, times]) => {
+      async ([strips, times, groundAt]) => {
         const m = await import("/champion-moves.ts" as string);
         const film = m.championMoves(strips, times, {
           cell: 190,
           scale: 1.55,
           background: "#a9bacb",
           ground: 0x7f90a1,
+          groundAt,
           stamps: false,
         });
         await film.loaded;
         film.draw();
         return film.game.canvas.toDataURL();
       },
-      [strips, reel.times] as const,
+      [strips, reel.times, WORLD_ART.fighterFeet] as const,
     );
   }).then(() => shot);
 };

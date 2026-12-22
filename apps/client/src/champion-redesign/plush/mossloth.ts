@@ -253,6 +253,8 @@ export const mosslothPolished: Redesign = {
     accent: "#ff9cc2",
   },
   ...PAWS,
+  // A sloth's arms are long already.
+  armReach: { slide: 4, length: 1.1 },
   pivots: jointsOf({ arm: [118, 128] }),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),

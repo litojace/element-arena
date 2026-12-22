@@ -12,7 +12,7 @@ const isLateral = (dir: Facing) => dir === "left" || dir === "right";
 
 /** The game's arm pose, turned into what this design's limbs do with it. */
 export function swingLimbs(
-  { limbSwing }: Redesign,
+  { limbSwing, propArm }: Redesign,
   { armL, armR }: Arms,
   dir: Facing,
   casting: boolean,
@@ -25,6 +25,12 @@ export function swingLimbs(
     casting,
     lateral,
   });
+  if (lateral && propArm?.sideRange) {
+    // The near arm swings back with a positive turn, and its prop comes up.
+    const [down, up] = propArm.sideRange;
+    const most = armR.rotation > 0 ? up : down;
+    armR.rotation = most * Math.tanh(armR.rotation / most);
+  }
 }
 
 /** Where a raised arm begins to reach, and where it reaches fully (radians). */

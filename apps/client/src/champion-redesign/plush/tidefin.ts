@@ -24,7 +24,7 @@ const tonesOf = (p: Redesign["palette"]) => ({
 });
 
 // ---------------------------------------------------------------------- Gills
-/** One plump gill: a stem with soft fringes along its upper edge. */
+/** One long plume: a stem that droops at its tip, fringed along the top. */
 const gill = (
   k: Kit,
   t: Tones,
@@ -33,40 +33,45 @@ const gill = (
   angle: number,
   length: number,
 ) => {
-  const n = length / 34;
+  const n = length / 46;
   const d =
-    "M0 6Q-3 -5 5 -9Q9 -16 14 -10Q19 -17 23.5 -10Q29 -14 32 -6Q36 -1 31 3Q18 11 0 6Z";
+    "M0 6Q-2 -5 6 -9Q10 -16.5 15.5 -11Q20 -18.5 25.5 -11.5Q31 -17.5 35.5 -9.5Q41 -13 43.5 -5.5Q48.6 -2 46 3.5Q43 9 36 7Q18 12 0 6Z";
   return group(
     k.form(
       d,
       k.linear(
         name,
-        [0, 4, 34, -6],
+        [0, 4, 46, -4],
         [
           [0, t.coralDeep],
           [0.42, t.coral],
           [1, t.coralLit],
         ],
       ),
-      line("M2 3Q16 3 29 -2", t.coralDeep, 2.4, 0.5) +
-        line("M10 2Q11 -4 14 -7M19 1.6Q20 -4 23.5 -7", t.coralDeep, 1.7, 0.42) +
-        line("M5 -5Q8 -11 12 -8M27 -8Q30 -7 31 -3", "#ffffff", 2, 0.7),
+      line("M2 3Q24 1 42 3", t.coralDeep, 2.4, 0.5) +
+        line(
+          "M11 1.6Q12 -5 15.5 -8M22 1Q22.6 -5 25.5 -8.4M32 1.4Q32.6 -4 35.5 -6.4",
+          t.coralDeep,
+          1.7,
+          0.42,
+        ) +
+        line("M5 -5Q9 -12 13 -9.4M38 -8Q41 -8 41.6 -4", "#ffffff", 2, 0.7),
     ),
     `translate(${x} ${y}) rotate(${angle}) scale(${n.toFixed(2)})`,
   );
 };
 /** The top gill stands behind the head, so a hat sits over its root. */
 const topGill = (k: Kit, t: Tones, x: number, name: string) =>
-  gill(k, t, `${name}0`, [x - 10, 66], -58, 31);
-/** The two lower gills. */
+  gill(k, t, `${name}0`, [x - 19, 69], -29, 44);
+/** The two lower gills, rooted on the cheek's edge. */
 const lowGills = (k: Kit, t: Tones, x: number, name: string) =>
-  gill(k, t, `${name}2`, [x - 6, 101], 6, 24) +
-  gill(k, t, `${name}1`, [x - 4, 84], -27, 27);
+  gill(k, t, `${name}2`, [x - 7, 105], 21, 29.5) +
+  gill(k, t, `${name}1`, [x - 3.4, 88], -7, 24.5);
 
 // --------------------------------------------------------------- Corsair gear
 const BAND = {
-  down: "M58 80Q100 58 142 80L143.4 90Q100 70 56.6 90Z",
-  left: "M58 80Q97 61 139 81L139.4 91Q98 73 56 89Z",
+  down: "M61.4 73Q100 51 138.6 73L141.4 82.6Q100 62 58.6 82.6Z",
+  left: "M61.6 73Q97 54 135 74L138 83.6Q98 65 58.6 82Z",
 };
 /** A scallop shell, ribbed. */
 const shell = (k: Kit, t: Tones, x: number, y: number) =>
@@ -107,16 +112,20 @@ const bandana = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "left")
     return (
       path(BAND.left, cloth) +
-      hem("M61 84Q98 68 136 86") +
-      tails(137, 86) +
-      shell(k, t, 70, 77)
+      hem("M61.6 78Q98 60.6 134.6 79.4") +
+      group(tails(134, 79), "translate(26.8 15.8) scale(.8)") +
+      shell(k, t, 73, 69.4)
     );
   if (dir === "up")
     return (
-      path(BAND.down, cloth) + hem("M61 85Q100 65 139 85") + tails(100, 76)
+      path(BAND.down, cloth) +
+      hem("M61.6 78.4Q100 57.4 138.4 78.4") +
+      tails(100, 69)
     );
   return (
-    path(BAND.down, cloth) + hem("M61 85Q100 65 139 85") + shell(k, t, 100, 70)
+    path(BAND.down, cloth) +
+    hem("M61.6 78.4Q100 57.4 138.4 78.4") +
+    shell(k, t, 100, 63)
   );
 };
 const sash = (k: Kit, t: Tones, dir: RedesignView) => {
@@ -256,8 +265,8 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
         blush(
           k,
           [
-            [67, 107],
-            [133, 107],
+            [73, 109],
+            [127, 109],
           ],
           BLUSH,
           [10, 6.4],
@@ -275,7 +284,7 @@ export const tidefinPolished: Redesign = {
     accent: "#27386f",
   },
   ...PAWS,
-  propArm: { front: 0.15, side: 0, swing: 0.5, sideSwing: 0.7 },
+  propArm: { front: 0.15, side: 0, swing: 0.5, sideRange: [0.4, 0.12] },
   pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced }) {
     const k = definitions(prefix),
@@ -286,8 +295,8 @@ export const tidefinPolished: Redesign = {
       art: blade(k, t),
       transform: side ? "rotate(34 113 147) translate(-29 -2)" : undefined,
     };
-    const gills = (name: string) =>
-      topGill(k, t, 138, name) + lowGills(k, t, 138, name);
+    const pair = (gills: typeof topGill) =>
+      gills(k, t, 138, "r") + mirrored(gills(k, t, 138, "l"));
     const look = (x: number) => eye(x, "#7cf6ff", 9, 10.6);
     return {
       layers: {
@@ -306,12 +315,12 @@ export const tidefinPolished: Redesign = {
               .join(""),
           },
         }),
-        tail: tail(k, t),
+        tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
         scarf: sash(k, t, dir),
-        earFar: side
-          ? topGill(k, t, 128, "n")
-          : gills("r") + mirrored(gills("l")),
-        ears: side ? group(lowGills(k, t, 128, "n"), "translate(-6 4)") : "",
+        earFar: side ? topGill(k, t, 128, "n") : pair(topGill),
+        ears: side
+          ? group(lowGills(k, t, 128, "n"), "translate(2 1)")
+          : pair(lowGills),
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(78) : look(79) + look(121),
         flame: replaced.includes("flame") ? "" : bandana(k, t, dir),

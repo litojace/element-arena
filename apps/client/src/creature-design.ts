@@ -1261,6 +1261,7 @@ export function creatureLayers(
     mood,
     eye,
     solid: !!art?.solid,
+    skin: look?.skin ?? null,
     replaced: art?.replaces ?? [],
   });
   if (redesigned) {

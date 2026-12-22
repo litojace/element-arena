@@ -74,6 +74,35 @@ use this light, and the gloss goes.
 - At battle size only the silhouette, the eyes and the idea need to read. If a
   mark turns to noise there, take it out.
 
+## Joints: draw for the moves
+
+The rig turns each part about a joint; nothing bends inside a part. Decide the
+joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too).
+
+- **Same parts, same layers as today**, so every move plays. A part that moves
+  today has its own layer in the new drawing.
+- **The joint sits where the limb melts into the body**, well inside the overlap
+  (`pivots`, through `plush/joints.ts`). The limb starts inside the body with a
+  round top and its line left open there: a flat or square top reads as a sleeve
+  stuck on, above all in side view.
+- **A big head hides a short arm.** Raised beside the head, a paw disappears behind
+  it. It slides toward the body's edge and grows as it rises (`armReach`: 4 units
+  and 1.55 for paws, 1.1 for a sloth's long arms), and at rest is as drawn.
+- **Paws cross the belly half as far** as long arms did, and rise to about 63° at
+  full strength, softly after that (`PAWS` in `plush/limb-motion.ts`). In profile
+  a raised paw reaches forward, never up behind the head.
+- **Fins and tentacles only beat** (`FLIPPERS`): they already reach out at rest.
+- **A fat, low tail sinks into the floor** when it swings down. Give it a limit
+  (`tailDrop`), and keep it clear of the body when it swings up.
+- **A held thing stays upright and in sight** (`propArm`): it never crosses the
+  body from the front, and in profile it turns only as far as it still shows
+  (`sideRange`): not up behind the head, not flat across the hip.
+- **Shading follows its part.** A gradient in drawing units goes wrong when a piece
+  is drawn at the origin and moved into place: draw it where it belongs.
+- **Check film strips, not poses:** `motion-strips.ts <out> all <id>` shows every
+  state from three sides, today above and new below. Look for a gap at a joint, a
+  part cut off, a thing out of the paw, a tail through the body, a prop out of sight.
+
 ## Outline
 
 The game's own: drawn at 2.1, thinned to 0.8 by the renderer, in the palette's

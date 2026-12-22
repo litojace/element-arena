@@ -3,14 +3,17 @@
 Where the work stands, for whoever picks it up. Rules:
 [champion-style-2-0.md](champion-style-2-0.md).
 
-- **Now:** direction **A**, today's champions polished: the owner's choice on 22 Dec
-  for Pyranda and Coilemur (B, "cuter", was dropped). Sunbara and Pyranda are
-  **locked**. Coilemur A is redrawn in silver, waiting for a word. All
-  fifteen others are drawn from today's bodies, in three groups (`a-group-1.png` to
-  `a-group-3.png`, everyone in `a-cast.png`). Next: the owner's word on each, and on
-  Cindrake's tail. The first 18 sketches are shelved.
+- **Now:** direction **A**, today's champions polished. **The owner approved the whole
+  cast** (22 Dec, "Duyệt cả 18 tướng"), as drawn in `a-cast.png` and the group sheets.
+  Cindrake keeps its tail flame, Coilemur is silver, Sunbara and Pyranda are locked.
+  The first 18 sketches are shelved.
+- **Done:** joints and moves for all 18 (`motion-strips-1.png` to `-4.png`, two clips);
+  the lead's notes on the drawings (`notes-before-after.png`).
+- **Next, in order:** a real court at phone size (a duel and a 2v2, pale and dark
+  court) with the frame cost against today's; then the skins: Astrabun's mallet
+  emblem first, then champion by champion, Goldmend last.
 - Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
-  none is registered. No animation, no PR, nothing on main; `[skip ci]` on every push.
+  none is registered. No PR, nothing on main; `[skip ci]` on every push.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
 
 ## What Sunbara does that the others didn't
@@ -30,15 +33,15 @@ first look at all 28 on a small sheet (`all-skins.ts`), not a measured count.
 
 | Champion  | Width | Area, today → A   | SVG KB, today → A | Skins to refit | What goes wrong                                                                                          |
 | --------- | ----- | ----------------- | ----------------- | -------------- | -------------------------------------------------------------------------------------------------------- |
-| Pyranda   | 47    | 111,321 → 121,330 | 80 → 60           | about 12       | One fix: skins swap the worry drop (leaf, heart), A always draws it                                      |
+| Pyranda   | 47    | 111,321 → 121,330 | 80 → 60           | none found yet | Skins put their own mark in place of the worry drop, as today                                            |
 | Coilemur  | 47    | 118,612 → 119,771 | 83 → 71           | about 1        | Goldmend's ear ornament lands on the eye                                                                 |
-| Voltkit   | 47    | 126,082 → 139,907 | 83 → 80           | about 1        | Goldmend's gilded wings are lost                                                                         |
-| Cindrake  | 45    | 131,845 → 141,826 | 85 → 80           | about 2        | The two Mythicals' horns, wings and tail                                                                 |
-| Tidefin   | 47    | 132,794 → 140,130 | 82 → 80           | about 1        | Goldmend's gilded gills are lost                                                                         |
+| Voltkit   | 47    | 126,082 → 137,106 | 83 → 80           | about 1        | Goldmend's gilded wings are lost                                                                         |
+| Cindrake  | 45    | 131,845 → 141,060 | 85 → 80           | about 2        | The two Mythicals' horns, wings and tail                                                                 |
+| Tidefin   | 48    | 132,794 → 138,894 | 82 → 84           | about 1        | Goldmend's gilded gills are lost                                                                         |
 | Terradon  | 35    | 93,755 → 95,920   | 89 → 63           | about 2        | Goldmend's shell wheel; Bonsai's tree over the sprout's flower                                           |
 | Astrabun  | 41    | 104,071 → 108,577 | 86 → 58           | about 6        | One fix: the emblem on the mallet sits higher than the new mallet                                        |
 | Auralynx  | 44    | 142,590 → 143,972 | 90 → 86           | about 1        | Goldmend's gilded stars are lost from the ring                                                           |
-| Lumoth    | 46    | 144,851 → 143,190 | 89 → 85           | about 2        | Goldmend's gilded wings are lost; the fuller fluff covers the front of the Abyssal helmet                |
+| Lumoth    | 48    | 144,851 → 142,976 | 89 → 85           | about 2        | Goldmend's gilded wings are lost; the fuller fluff covers the front of the Abyssal helmet                |
 | Mystowl   | 47    | 109,441 → 105,996 | 110 → 59          | about 3        | Goldmend's cloak is lost; the crescent shows under the Scholar's and the Witch's hats                    |
 | Duskveil  | 45    | 107,513 → 115,176 | 72 → 49           | about 3        | The moon on the back of the hood meets a hat, a cord and an umbrella                                     |
 | Glacelle  | 42    | 106,796 → 125,658 | 128 → 60          | about 2        | The snow cap sits over Nova Vanguard's tiara; Goldmend's feather fins                                    |
@@ -48,21 +51,19 @@ first look at all 28 on a small sheet (`all-skins.ts`), not a measured count.
 | Pangrove  | 43    | 105,650 → 112,404 | 108 → 117         | about 2        | Goldmend's gilded scales and flowers; the Stars & Stripes vest is hidden by the arms                     |
 | Mossloth  | 41    | 92,470 → 97,638   | 101 → 72          | about 3        | The acorn cap and the bonsai meet the new crown; Goldmend's flowers                                      |
 
-Sunbara keeps its sketch (41 wide, area 121,415, about 10 skins). In all about 57 of
-the 504 skins, against about 130 for the first sketches; 18 of them are two shared
-fixes (Pyranda's worry drop, Astrabun's mallet emblem), and Goldmend needs work on
+Sunbara keeps its sketch (41 wide, area 121,415, about 10 skins). In all about 45 of
+the 504 skins, against about 130 for the first sketches; 6 of them are one shared
+fix (Astrabun's mallet emblem), and Goldmend needs work on
 most champions, since its gold follows today's shapes.
 
-- Cindrake is drawn twice, with a flame at the tail's end and with a rock spade
-  there (131 units wide, area 137,682): the owner picks.
 - Halcyra's beak keeps its gradient in its own layer: skins recolor it there by name
   (`skins/halcyra-beaks.ts`). Wombolder's stone is a fixed gray that a skin only tints.
 - Lumoth is 160 art units wide today and Mystowl 156, over the limit of 140: A brings
-  them to 134 and 136, so Lumoth's wings and Mystowl's plumes are shorter.
+  them to 140 and 136, so Lumoth's wings and Mystowl's plumes are shorter.
 - Auralynx's cheek ruff is drawn with the head and marked `HEAD_MARK`: no part of the
   outline a hat is fitted to, and the ears' texture stays small.
 - Tidefin's gills are shorter than today's: today it is 200 art units wide, and the
-  limit is 140. They fan up instead.
+  limit is 140. The top pair sweeps up and out, the lower two out and a little down.
 - Colors come from the palette, never fixed: a fixed shell brown and flame red
   stayed on every skin until the skins were looked at. The mallet keeps the game's
   own two wood colors with shading laid over, so skins still recolor it.
@@ -71,7 +72,7 @@ most champions, since its gold follows today's shapes.
   and a nested one broke the outlines of the parts after it.
 - What a hat replaces goes with it (`ctx.replaced`): Coilemur's ear magnet and tuft.
 
-Not looked at yet for these: moving poses, the comic, a real court.
+Not looked at yet for these: the comic, a real court.
 
 ## The cast: the shelved first sketches
 
@@ -147,6 +148,9 @@ What the story needs of each body, and the panels to look at again:
 
 ## Tools
 
+- `motion-strips.ts` films every move from the rig, today above and new below;
+  `motion-clip.ts` makes a labeled clip. `before-after.ts` sets a round of notes beside
+  an older checkout of the branch.
 - `compare-sheet.ts` sets a group's new drawings under today's; `candidates.ts` lists every drawing
   that `width.ts` and `cost.ts` measure.
 

@@ -1,4 +1,6 @@
 import { mixHex } from "../../champion-markings";
+import { HEAD_MARK } from "../../creature-design";
+import { pyrandaSweat } from "../../skins/pyranda-sweat";
 import {
   alongSpine,
   bars,
@@ -280,12 +282,15 @@ const headBack = (k: Kit, t: Tones, b: Build) =>
   );
 
 /** The bead of worry on its temple. */
-const worry = (x: number, y: number) =>
+const bead = (x: number, y: number) =>
   path(
     `M${x} ${y - 9}Q${x + 7} ${y} ${x + 5.6} ${y + 4}Q${x} ${y + 10} ${x - 5.6} ${y + 4}Q${x - 7} ${y} ${x} ${y - 9}Z`,
     "#c4ecff",
     ' stroke-width="1.6"',
   ) + line(`M${x - 2.4} ${y + 1}q-.4 2.6 1.4 4`, "#ffffff", 1.7, 0.9);
+/** That bead, or what the skin worn turns it into. */
+const worry = ({ skin, palette }: RedesignContext, x: number, y: number) =>
+  `<g ${HEAD_MARK}>${skin ? pyrandaSweat(x, y, palette, skin) : bead(x, y)}</g>`;
 
 // ----------------------------------------------------------------------- Body
 const strap = (t: Tones, d: string) =>
@@ -351,7 +356,7 @@ const pyrandaIn = (b: Build): Redesign => ({
         armR: chestnut(t, 74, 141) + limb("arm", figure.arm.side),
         earFar:
           ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
-        head: headSide(k, t, b) + worry(119, 78),
+        head: headSide(k, t, b) + worry(ctx, 119, 78),
         eyes: look(e.side),
       };
     } else {
@@ -386,7 +391,7 @@ const pyrandaIn = (b: Build): Redesign => ({
         earFar: ear(k, t, b, sided(-1), back) + ear(k, t, b, sided(1), back),
         head: back
           ? headBack(k, t, b)
-          : headFront(k, t, b) + worry(100 + e.out + 14, 76),
+          : headFront(k, t, b) + worry(ctx, 100 + e.out + 14, 76),
         eyes: back ? "" : look(100 - e.out) + look(100 + e.out),
       };
     }

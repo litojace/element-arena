@@ -1,8 +1,8 @@
 import { mixHex } from "../../champion-markings";
-import { definitions, dot, group, line, mirrored } from "../kit";
+import { alongSpine, definitions, dot, group, line, mirrored } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, collar, furOf, headOf } from "./base";
-import { star } from "./materials";
+import { star, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
@@ -23,30 +23,47 @@ const tonesOf = (p: Redesign["palette"]) => ({
 });
 
 // ------------------------------------------------------------------- Antennae
-/** One feathered antenna, on the viewer's right: a soft comb with a light. */
-const antenna = (k: Kit, t: Tones, name: string) =>
-  lampLight(k, `${name}glow`, t.p.glow, [145, 14, 6.4], 0.9) +
-  k.form(
-    "M112 62Q108 54 113 51Q109 45 116 42Q113 35 121 33Q120 26 128 26Q130 19 138 20Q144 17 146 22Q149 28 144 31Q147 37 139 39Q141 45 133 46Q134 52 127 53Q127 59 121 62Z",
-    k.linear(
-      name,
-      [112, 66, 146, 16],
-      [
-        [0, t.rim],
-        [0.4, t.p.mid],
-        [1, t.belly],
-      ],
-    ),
-    line(
-      "M115 51L120 47M121 42L125 38M128 34L131 30M126 52L121 48M132 44L126 40M138 37L132 32",
-      t.rim,
-      1.7,
-      0.6,
-    ) + line("M116 61Q123 42 144 18", t.p.dark, 2.4),
-  ) +
-  dot(145, 14, 5, 5, t.p.dark) +
-  dot(145, 14, 3.9, 3.9, t.p.glow) +
-  dot(143.8, 12.6, 1.5, 1.5, "#ffffff");
+/**
+ * The stem: up from the crown, then over and outward. Its third number is
+ * how long the comb's teeth are there.
+ */
+const STEM: Spine = [
+  [113, 61, 9],
+  [116, 42, 11],
+  [130, 27, 8],
+  [153, 21, 2.5],
+];
+/** Pairs of teeth that lean toward the tip. */
+const COMB = alongSpine(STEM, 6, [0.18, 0.8])
+  .flatMap(({ x, y, dx, dy, half }) =>
+    [1, -1].map((out) => {
+      const to = (across: number, ahead: number) =>
+        [
+          (-dy * out * across + dx * ahead) * half,
+          (dx * out * across + dy * ahead) * half,
+        ]
+          .map((n) => n.toFixed(1))
+          .join(" ");
+      return `M${x.toFixed(1)} ${y.toFixed(1)}q${to(0.7, 0)} ${to(1, 0.7)}`;
+    }),
+  )
+  .join("");
+const STALK = `M${alongSpine(STEM, 12, [0, 1])
+  .map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`)
+  .join("L")}`;
+/** One antenna, on the viewer's right: a fine comb that tapers to a light. */
+const antenna = (k: Kit, t: Tones, name: string) => {
+  const [x, y] = STEM[STEM.length - 1];
+  return (
+    lampLight(k, `${name}glow`, t.p.glow, [x, y, 5.6], 0.9) +
+    line(COMB, t.p.dark, 4.4) +
+    line(COMB, t.p.mid, 2.3) +
+    line(STALK, t.p.dark, 3) +
+    dot(x, y, 5, 5, t.p.dark) +
+    dot(x, y, 3.9, 3.9, t.p.glow) +
+    dot(x - 1.2, y - 1.4, 1.5, 1.5, "#ffffff")
+  );
+};
 
 // ---------------------------------------------------------------------- Wings
 /** A little moon: its ring, the dark round it and the light in it. */
@@ -57,9 +74,9 @@ const moon = (t: Tones, x: number, y: number, r: number) =>
   dot(x + r * 0.12, y + r * 0.1, r * 0.56, r * 0.64, t.p.dark) +
   dot(x - r * 0.24, y - r * 0.3, r * 0.24, r * 0.24, "#ffffff");
 const UPPER =
-    "M112 130Q118 85 152 62Q168 51 175.6 63Q181 84 171 103Q157 122 112 133Z",
+    "M112 130Q126 84 156 64Q174 54 180 68Q184 89 175 107Q160 125 112 133Z",
   LOWER =
-    "M112 131Q143 117 162 128Q174 139 167 151Q162 158 155.6 160Q153.6 164 156 169.6Q146 171 140 163Q122 159 112 140Z";
+    "M112 131Q144 116 169 126Q183 137 175 150Q169 158 162 160Q160 164 163 170Q152 171.6 145 164Q124 160 112 140Z";
 /** One wing: clear skin, a dark margin with a gold edge, veins, its moon. */
 const wing = (
   k: Kit,
@@ -90,11 +107,11 @@ const upper = (k: Kit, t: Tones, side: string) =>
     t,
     `${side}up`,
     UPPER,
-    [112, 130, 176, 60],
-    "M116 126Q134 88 164 62M118 128Q146 112 172 84M118 130Q140 124 160 110",
-    moon(t, 158.4, 93, 9) +
-      star(166, 72, 4, "#ffffff") +
-      star(134, 110, 3.2, "#ffffff"),
+    [112, 130, 180, 60],
+    "M116 126Q138 88 168 62M118 128Q150 112 177 84M118 130Q144 124 166 110",
+    moon(t, 167, 88, 8.6) +
+      star(170, 68, 3.6, "#ffffff") +
+      star(150, 113, 3.2, "#ffffff"),
   );
 const lower = (k: Kit, t: Tones, side: string) =>
   wing(
@@ -102,9 +119,9 @@ const lower = (k: Kit, t: Tones, side: string) =>
     t,
     `${side}low`,
     LOWER,
-    [112, 130, 168, 158],
-    "M116 134Q140 132 164 138M116 138Q136 146 150 160",
-    moon(t, 150, 144, 5) + star(136, 138, 3, "#ffffff"),
+    [112, 130, 176, 158],
+    "M116 134Q144 131 172 137M116 138Q140 146 156 161",
+    moon(t, 158, 143, 5.4) + star(142, 137, 3, "#ffffff"),
   );
 const wings = (k: Kit, t: Tones, side: string) =>
   lower(k, t, side) + upper(k, t, side);
@@ -203,8 +220,14 @@ export const lumothPolished: Redesign = {
           : wings(k, t, "r") + mirrored(wings(k, t, "l")),
         scarf: collar(k, dir, t.fluff),
         earFar: side
-          ? group(antenna(k, t, "f"), "translate(-22 1) rotate(-20 112 62)") +
-            group(antenna(k, t, "n"), "translate(-2 0)")
+          ? group(
+              antenna(k, t, "f"),
+              "translate(-13 10) scale(.86) rotate(-13 112 62)",
+            ) +
+            group(
+              antenna(k, t, "n"),
+              "translate(14 9) scale(.86) rotate(6 112 62)",
+            )
           : antenna(k, t, "r") + mirrored(antenna(k, t, "l")),
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),

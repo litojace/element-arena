@@ -23,6 +23,8 @@ export interface RedesignContext {
   eye: (x: number, ring: string, w: number, h: number) => string;
   /** The skin draws a see-through champion solid (SkinArt.solid). */
   solid: boolean;
+  /** The skin worn, for a mark the skin has a version of its own of. */
+  skin: string | null;
   /** The champion's own pieces a skin takes off (SkinArt.replaces). */
   replaced: readonly CreaturePart[];
   /** False only in a right view, which shows the champion's right side. */
@@ -52,7 +54,17 @@ export interface Redesign {
    */
   tailDrop?: number;
   /** How the arm with an upright prop is held (rig.ts, UPRIGHT_PROP_ARM). */
-  propArm?: { front: number; side: number; swing: number; sideSwing?: number };
+  propArm?: {
+    front: number;
+    side: number;
+    swing: number;
+    sideSwing?: number;
+    /**
+     * In profile, how far the arm turns before what it holds is lost
+     * (radians): down across the hip, and up behind the head.
+     */
+    sideRange?: readonly [down: number, up: number];
+  };
   /** The body's own garment pattern, where the old cut no longer fits it. */
   garmentCut?: Record<RedesignView, string>;
   /** How far the art reaches below the standard feet line (ground.ts). */

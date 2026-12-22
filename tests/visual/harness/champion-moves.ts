@@ -36,6 +36,8 @@ export function championMoves(
     background?: string;
     /** The ground line's color. */
     ground?: number;
+    /** How far under the fighter's middle it lies, in game units. */
+    groundAt?: number;
     /** false: no time over each cell. */
     stamps?: boolean;
   } = {},
@@ -69,7 +71,7 @@ export function championMoves(
         this.add
           .rectangle(
             0,
-            y + 34 * scale,
+            y + (opts.groundAt ?? 34) * scale,
             times.length * cell,
             2,
             opts.ground ?? 0x35507d,

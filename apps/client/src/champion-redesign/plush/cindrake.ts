@@ -4,6 +4,7 @@ import {
   definitions,
   dot,
   flat,
+  group,
   line,
   mirrored,
   path,
@@ -70,7 +71,7 @@ const crest = (k: Kit, t: Tones, dir: RedesignView) => {
 };
 /** The small flame at the end of the tail. */
 const wick = (k: Kit, t: Tones, x: number, y: number) =>
-  lampLight(k, "wick", t.p.glow, [x, y - 12, 18], 0.55) +
+  lampLight(k, "wick", t.p.glow, [x, y - 12, 14], 0.6) +
   path(
     `M${x - 6} ${y + 2}Q${x - 13} ${y - 8} ${x - 6} ${y - 19}Q${x - 3} ${y - 14} ${x - 1} ${y - 13}Q${x} ${y - 22} ${x + 7} ${y - 28}Q${x + 14} ${y - 13} ${x + 8} ${y - 2}Q${x + 3} ${y + 5} ${x - 6} ${y + 2}Z`,
     fire(k, "wickfire", [y + 4, y - 27], t.p.glow, t.ember),
@@ -273,10 +274,12 @@ export const cindrakePolished: Redesign = {
         tail: tail(k, t, back),
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
-          ? horn(k, t, shift(-24), "hornFar")
+          ? group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)")
           : horn(k, t, shift(0), "hornR") +
             mirrored(horn(k, t, shift(0), "hornL")),
-        ears: side ? horn(k, t, shift(-7), "hornNear") : "",
+        ears: side
+          ? group(horn(k, t, shift(0), "hornNear"), "translate(-17 -8)")
+          : "",
         head: head(k, t, dir),
         eyes: back
           ? ""
