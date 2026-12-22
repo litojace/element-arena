@@ -123,7 +123,7 @@ const lines: Lines<typeof story> = {
     "Noquea a {n} rivales con {s} s de diferencia como mucho",
   "story.goal.roundElements": "Gana rondas con {n} elementos distintos",
   "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
-  "story.goal.escortAbove.fawnfare": "Que Fawnfare no baje del {pct}% de vida",
+  "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.championOf": "Gana con {names}",
 };
