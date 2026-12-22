@@ -57,5 +57,5 @@ export function lid(
 ) {
   const level = y - h + 2 * h * drop;
   const half = (w + 1.4) * Math.sqrt(1 - ((level - y) / h) ** 2);
-  return `<path d="M${n(x - half)} ${n(level)}A${n(w + 1.4)} ${n(h + 1.4)} 0 0 1 ${n(x + half)} ${n(level)}Z" fill="${skin}" stroke="none"/>${line(`M${n(x - half)} ${n(level)}H${n(x + half)}`, INK, 3)}`;
+  return `<path d="M${n(x - half)} ${n(level)}A${n(w + 1.4)} ${n(h + 1.4)} 0 0 1 ${n(x + half)} ${n(level)}Q${x} ${n(level - h * 0.42)} ${n(x - half)} ${n(level)}Z" fill="${skin}" stroke="none"/>${line(`M${n(x - half)} ${n(level)}Q${x} ${n(level - h * 0.42)} ${n(x + half)} ${n(level)}`, INK, 3)}`;
 }

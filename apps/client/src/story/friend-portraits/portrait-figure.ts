@@ -9,14 +9,14 @@ import { creatureSvgRenderer, HEAD_MARK } from "../../creature-design";
 import { WAIST_UP, type FriendFace } from "./friend-faces";
 
 /** The blush, and its little lines, creature-design.ts puts on the cheeks. */
-const BLUSH = '[fill="#ff8fb0"], [stroke="#ff6f6f"]';
+const BLUSH = '[fill="#ff8fb0"], [fill="#c2268a"], [stroke="#ff6f6f"]';
 const NS = "http://www.w3.org/2000/svg";
 /** Where the head turns: the neck, in art units. */
 const NECK = "100 118";
 /** The cream line's width, in art units. It goes round what is solid, never a glow. */
 const RIM = 2.6;
 /** Gaps up to twice this wide are cream too, so no sliver shows through. */
-const GAP = 3;
+const GAP = 4.5;
 
 export function portraitFigure(id: CharacterId, face: FriendFace): string {
   const { x, y, side } = face.view ?? WAIST_UP;
@@ -67,7 +67,7 @@ export function portraitFigure(id: CharacterId, face: FriendFace): string {
   }
   draw(
     svg,
-    `<filter id="friend-rim" x="-20%" y="-20%" width="140%" height="140%"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="8" intercept="-5"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="${RIM + GAP}"/><feMorphology operator="erode" radius="${GAP}" result="wide"/><feFlood flood-color="#fff6dc"/><feComposite in2="wide" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+    `<filter id="friend-rim" x="-20%" y="-20%" width="140%" height="140%"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="8" intercept="-5"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="${RIM + GAP}"/><feMorphology operator="erode" radius="${GAP}"/><feGaussianBlur stdDeviation="1.3"/><feComponentTransfer result="wide"><feFuncA type="linear" slope="6" intercept="-2"/></feComponentTransfer><feFlood flood-color="#fff6dc"/><feComposite in2="wide" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
   );
   one(".fighter-character").setAttribute("filter", "url(#friend-rim)");
   return new XMLSerializer().serializeToString(svg);

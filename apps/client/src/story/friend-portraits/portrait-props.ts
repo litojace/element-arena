@@ -53,7 +53,7 @@ export const feather = (x: number, y: number, turn = 0) =>
     x,
     y,
     turn,
-    `${solid("M0 26Q-13 8 -8 -10Q-5 -22 3 -27Q12 -12 9 4Q7 16 0 26Z", "#5f7dff")}${fill("M0 -2Q-7 -8 -5 -14Q-2 -21 3 -25Q9 -14 8 -4Z", "#a9c4ff")}${line("M1 -18Q2 6 -1 36", "#ffffff", 2)}`,
+    `${solid("M0 26Q-13 8 -8 -10Q-5 -22 3 -27Q12 -12 9 4Q7 16 0 26Z", "#ff9a4d")}${fill("M0 -2Q-7 -8 -5 -14Q-2 -21 3 -25Q9 -14 8 -4Z", "#ffd9a8")}${line("M1 -18Q2 6 -1 36", "#ffffff", 2)}`,
   );
 /** A little rubber duck. */
 export const duck = (x: number, y: number) =>
@@ -63,13 +63,13 @@ export const duck = (x: number, y: number) =>
     0,
     `${solid("M-20 0Q-24 -9 -17 -9Q-8 -5 2 -6L14 -6Q22 6 12 13Q0 18 -11 13Q-19 9 -20 0Z", "#ffd84a")}<circle cx="8" cy="-13" r="10.5" fill="#ffe27a"/>${solid("M17 -14Q26 -14 25 -10Q21 -7 16 -9Z", "#ff9a3d")}<circle cx="11" cy="-15.5" r="2" fill="#1b1636" stroke="none"/>${line("M-9 2Q-3 8 5 3", "#d99a1e", 2.2)}`,
   );
-/** Half a mochi, bitten side up to you. */
+/** A mochi with a bite out of it, its filling showing. */
 export const mochi = (x: number, y: number, turn = 0) =>
   at(
     x,
     y,
     turn,
-    `${solid("M-14 -2Q-14 12 0 12Q14 12 14 -2Q8 -6 0 -4Q-8 -6 -14 -2Z", "#fff1f6")}${fill("M-9.5 -1.4Q0 -4.6 9.5 -1.4Q8 6 0 6Q-8 6 -9.5 -1.4Z", "#a8455f")}`,
+    `${solid("M-16 7Q-18 -13 -3 -14Q-2 -8 4 -7.5Q5 -2 11 -1.5Q12 2 16 4Q17 8 15 10Q0 14 -15 10Z", "#ffffff")}${line("M-2 -11Q-1 -5.5 5 -5Q6 0.5 11.5 1", "#b8405f", 4)}${line("M-11.5 1Q-11.5 -6 -7.5 -8.5", "#ffd3e2", 2.6)}`,
   );
 /** One big shiny leaf, held across. */
 export const bigLeaf = (x: number, y: number) =>
@@ -89,8 +89,8 @@ export const sprout = (x: number, y: number) =>
   );
 /** The end of a ringed tail, held in both arms. */
 export const huggedTail = (rings: string, coat: string, edge: string) => {
-  const d = "M150 172Q162 134 122 132Q92 131 70 146Q54 156 46 138";
-  return `${line(d, edge, 25)}${line(d, coat, 20)}<path d="${d}" fill="none" stroke="${rings}" stroke-width="20" stroke-dasharray="9 9"/>`;
+  const d = "M172 164Q142 126 100 133Q60 139 30 166";
+  return `${line(d, edge, 25)}${line(d, coat, 20)}<path d="${d}" fill="none" stroke="${rings}" stroke-width="20" stroke-linecap="butt" stroke-dasharray="9 9"/>`;
 };
 /** The tip of a wing raised to the beak: a secret. */
 export const hush = (colour: string) =>
@@ -104,6 +104,6 @@ export const sparks = (x: number, y: number, turn = 0) =>
     x,
     y,
     turn,
-    line("M-7 -4L-13 -9M0 -8V-16M7 -4L13 -9", "#8a5a00", 5.4) +
-      line("M-7 -4L-13 -9M0 -8V-16M7 -4L13 -9", "#fff27a", 2.8),
+    line("M-7 -4L-13 -9M0 -8V-16M7 -4L13 -9", "#0f5c86", 6) +
+      line("M-7 -4L-13 -9M0 -8V-16M7 -4L13 -9", "#ffffff", 3),
   );

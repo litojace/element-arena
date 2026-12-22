@@ -73,6 +73,19 @@ const shrunk = (part: CreaturePart, y: number, wide: number, tall = wide) => ({
 const INK_BAND =
   '<path d="M62 63L49 57L54 70Z" fill="#150c2c"/><path d="M65 58Q100 47 135 58L141 71.5Q100 60 59 71.5Z" fill="#150c2c"/>';
 
+/** Lumoth's antennae, short and whole: its own are too fine for this size. */
+const ANTENNAE = [-1, 1]
+  .map((side) => {
+    const x = (v: number) => 100 + side * v;
+    const stem = `M${x(9)} 57Q${x(11)} 45 ${x(23)} 43`;
+    return (
+      line(stem, COATS.lumoth.dark, 6.4) +
+      line(stem, COATS.lumoth.light, 3) +
+      `<circle cx="${x(25)}" cy="42.5" r="4.4" fill="#ffe27a" stroke="${COATS.lumoth.dark}" stroke-width="2"/>`
+    );
+  })
+  .join("");
+
 export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
   // Caught smiling: it looks away and scratches its cheek.
   wombolder: {
@@ -133,7 +146,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
   },
   // The ink mask pushed up: its real eyes, and a shy smile.
   shadopus: {
-    view: { x: 99, y: 81, side: 152 },
+    view: { x: 101, y: 82, side: 160 },
     tilt: -4,
     hide: [
       "M91 108Q99 115 108 106.5",
@@ -184,8 +197,10 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       shiningEye({ x: 79, ring: COATS.voltkit.accent }) +
       shutEye(121, 96, 11, -19),
     drawn: openMouth(100, 106, 10, 9) + cheeks(),
-    prop: sparks(38, 112, -40) + sparks(162, 112, 40),
+    prop: sparks(47, 105, -28) + sparks(153, 105, 28),
+    omit: ["tail"],
     parts: [
+      shrunk("ears", 66, 0.84),
       {
         part: "armL",
         by: "translate(0 0) rotate(112 72 133) translate(72 133) scale(1.1) translate(-72 -133)",
@@ -213,11 +228,12 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       line("M91 107.5Q100 115.5 109 107.5", "#7a1f10", 2.6) +
       fill("M95 110.4L97 114.6L99.4 111.6Z", "#ffffff") +
       cheeks(),
-    prop: marshmallow(47, 101, -12),
+    prop: marshmallow(45, 97, -8),
+    omit: ["tail"],
     parts: [
-      shrunk("flame", 50, 0.86, 0.6),
-      shrunk("ears", 70, 0.94),
-      { part: "armL", by: "translate(-3 4) rotate(152 72 131)", front: true },
+      shrunk("flame", 50, 0.84, 0.54),
+      shrunk("ears", 70, 0.85, 0.8),
+      { part: "armL", by: "translate(-14 6) rotate(160 72 131)", front: true },
     ],
   },
   // It heard your steps, and kept you a cushion.
@@ -232,7 +248,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
           h: 12.5,
           ring: COATS.auralynx.glow,
           look: [0.5, 0.1],
-        }) + lid({ x, w: 11, h: 12.5 }, 0.3, COATS.auralynx.mid),
+        }) + lid({ x, w: 11, h: 12.5 }, 0.2, COATS.auralynx.mid),
     ),
     drawn:
       line(
@@ -240,10 +256,10 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
         COATS.auralynx.dark,
         2.4,
       ) + cheeks(26, 107),
-    prop: cushion(100, 145),
+    prop: cushion(100, 138),
     omit: ["wings"],
     parts: [
-      shrunk("ears", 62, 0.92, 0.72),
+      shrunk("ears", 62, 0.8, 0.62),
       { part: "armL", by: "translate(-2 -4) rotate(-24 72 131)", front: true },
       { part: "armR", by: "translate(2 -4) rotate(24 128 131)", front: true },
     ],
@@ -251,20 +267,17 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
   // You're its favourite light: both paws on its cheeks.
   lumoth: {
     hide: [],
-    eyes: pair(
-      (x) =>
-        shiningEye({ x, w: 12.6, h: 14.4, ring: COATS.lumoth.glow }) +
-        fill(
-          `M${x} 95l1.7 4l4 1.7l-4 1.7l-1.7 4l-1.7 -4l-4 -1.7l4 -1.7Z`,
-          "#ffffff",
-        ),
+    eyes: pair((x) =>
+      shiningEye({ x, w: 12.6, h: 14.4, ring: COATS.lumoth.glow }),
     ),
     drawn:
       openMouth(100, 107, 6.4, 8) +
       blush(74, 109, 5, 3) +
       blush(126, 109, 5, 3),
+    over: ANTENNAE,
+    omit: ["earFar"],
     parts: [
-      shrunk("earFar", 56, 0.8, 0.56),
+      shrunk("wings", 120, 0.8, 0.88),
       { part: "armL", by: "translate(-9 1) rotate(188 72 131)", front: true },
       { part: "armR", by: "translate(9 1) rotate(-188 128 131)", front: true },
     ],
@@ -276,28 +289,27 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     drawn: cheeks(25, 105),
     over: shiningEye({ x: 100, y: 59, w: 9.4, h: 10.6, ring: "#7cf6ff" }),
     prop: hush(COATS.mystowl.mid),
-    parts: [shrunk("earFar", 56, 0.8, 0.72)],
+    parts: [shrunk("earFar", 56, 0.72, 0.7)],
   },
   // It set off yesterday to bring you this.
   terradon: {
-    tilt: 11,
+    tilt: 8,
     hide: ["M92.5 108Q100 114.5 107.5 108"],
-    eyes: pair(
-      (x) =>
-        shiningEye({ x, ring: COATS.terradon.glow }) +
-        lid({ x }, 0.36, COATS.terradon.mid),
-    ),
+    eyes:
+      pair((x) => shiningEye({ x, ring: COATS.terradon.glow })) +
+      line("M69 77Q77 71 87 74", COATS.terradon.dark, 3.6) +
+      line("M113 74Q123 71 131 77", COATS.terradon.dark, 3.6),
     drawn:
       line("M88 106Q100 118 112 106", COATS.terradon.dark, 2.8) +
       cheeks(27, 108),
-    prop: flower(44, 100, -14),
+    prop: flower(48, 98, -10),
     parts: [
       { part: "armL", by: "translate(-5 3) rotate(150 78 131)", front: true },
     ],
   },
   // The lantern is lit for you. Not haunted. Much.
   duskveil: {
-    view: { x: 104, y: 78, side: 164 },
+    view: { x: 107, y: 78, side: 178 },
     tilt: -3,
     hide: [],
     eyes: pair(
@@ -310,13 +322,17 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       blush(78, 105, 4.6, 2.8) +
       blush(122, 105, 4.6, 2.8),
     parts: [
-      { part: "tail", by: "translate(-19 -20)", front: true },
-      { part: "armR", by: "translate(3 -14) rotate(-46 126 130)", front: true },
+      {
+        part: "tail",
+        by: "translate(154 116) scale(1.3) translate(-168.8 -125.6)",
+        front: true,
+      },
+      { part: "armR", by: "translate(4 -6) rotate(-40 126 130)", front: true },
     ],
   },
   // Stuck together now: its own tail in both arms, half for you.
   coilemur: {
-    tilt: 7,
+    tilt: 5,
     hide: [
       "M93.5 108Q100 112.5 106.5 107.5",
       "M101.5 109.6Q103 116.5 107.4 113Q108.4 110 106 108.6Z",
@@ -335,9 +351,10 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
     ),
     omit: ["tail"],
     parts: [
-      shrunk("ears", 62, 0.9, 0.8),
-      { part: "armL", by: "translate(4 -6) rotate(-52 72 131)", front: true },
-      { part: "armR", by: "translate(-4 -6) rotate(52 128 131)", front: true },
+      shrunk("ears", 62, 0.78, 0.7),
+      shrunk("flame", 62, 0.78, 0.7),
+      { part: "armL", by: "translate(2 -5) rotate(-34 72 131)", front: true },
+      { part: "armR", by: "translate(-2 -5) rotate(34 128 131)", front: true },
     ],
   },
   // A snowflake for you, and only slightly melting.
@@ -348,17 +365,13 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       lookingEye({ x, w: 11.5, h: 13, ring: "#43c6ff", look: [-0.6, 0.6] }),
     ),
     drawn:
-      line(
-        "M93 109.5Q96.5 107 100 109.5Q103.5 112 107 109",
-        COATS.glacelle.dark,
-        2.4,
-      ) +
+      line("M91.5 108Q100 117 108.5 108", COATS.glacelle.dark, 2.4) +
       cheeks(25, 110) +
       '<path d="M126 62Q134 74 129 79Q123 81 121 75Q121 70 126 62Z" fill="#d8f6ff"/>',
-    prop: snowflake(44, 113),
+    prop: snowflake(50, 116),
     omit: ["wings"],
     parts: [
-      shrunk("earFar", 62, 0.95),
+      shrunk("earFar", 62, 0.84),
       { part: "armL", by: "translate(2 2) rotate(30 78 135)" },
     ],
   },
@@ -379,17 +392,18 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       line("M69 77Q78 71 87 75", COATS.halcyra.dark, 3.8) +
       line("M113 75Q122 71 131 77", COATS.halcyra.dark, 3.8),
     drawn: blush(75, 108, 6, 3.6) + blush(125, 108, 6, 3.6),
-    prop: feather(47, 101, -16),
+    prop: feather(49, 99, -14),
     parts: [
       shrunk("ears", 56, 0.95, 0.85),
-      { part: "armL", by: "translate(-3 2) rotate(128 76 130)", front: true },
+      { part: "armL", by: "translate(-3 2) rotate(128 76 130)" },
     ],
   },
   // Its eyes are open: only a friend sees them. The ducks approve.
   sunbara: {
     hide: ["M95.5 111Q97.8 114 100 111.6Q102.2 114 104.5 111"],
-    eyes: pair((x) =>
-      shiningEye({ x, y: 88, w: 10.4, h: 12, ring: "#c9782b" }),
+    eyes: pair(
+      (x) => shiningEye({ x, y: 83, w: 10.4, h: 12, ring: "#c9782b" }),
+      24,
     ),
     drawn:
       line(
@@ -397,7 +411,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
         COATS.sunbara.dark,
         2.4,
       ) + cheeks(27, 103),
-    prop: duck(98, 143),
+    prop: duck(98, 139),
     parts: [
       shrunk("flame", 50, 0.86),
       { part: "armL", by: "translate(1 0) rotate(-34 70 131)", front: true },
@@ -430,11 +444,11 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
         COATS.astrabun.dark,
         2.4,
       ) + cheeks(26, 109),
-    prop: mochi(45, 101, -10),
+    prop: mochi(45, 103, -8),
     emptyHands: true,
     parts: [
-      shrunk("ears", 60, 0.86, 0.62),
-      { part: "armL", by: "translate(-4 4) rotate(148 72 131)", front: true },
+      shrunk("ears", 60, 0.78, 0.54),
+      { part: "armL", by: "translate(-5 8) rotate(148 72 131)", front: true },
     ],
   },
   // It unrolls for you: peeking over its shiniest leaf.
@@ -455,6 +469,7 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
   },
   // One eye awake, for you. It planted you something.
   mossloth: {
+    view: { x: 106, y: 83, side: 158 },
     tilt: -8,
     hide: ["M92 110.5Q100 116 108 110.5"],
     eyes:
@@ -470,13 +485,12 @@ export const FRIEND_FACES: Record<CharacterId, FriendFace> = {
       line("M89 109.5Q100 119 111 109.5", COATS.mossloth.dark, 2.6) +
       blush(72, 109, 5, 3) +
       blush(128, 109, 5, 3),
-    prop: sprout(150, 101),
+    prop: sprout(157, 113),
     parts: [
       shrunk("flame", 60, 0.9, 0.7),
       {
         part: "armR",
-        by: "translate(8 0) rotate(-158 129 131) translate(129 131) scale(.86) translate(-129 -131)",
-        front: true,
+        by: "translate(0 0) rotate(-82 129 131) translate(129 131) scale(.8) translate(-129 -131)",
       },
     ],
   },
