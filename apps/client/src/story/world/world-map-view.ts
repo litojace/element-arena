@@ -40,7 +40,7 @@ import {
   type WorldView,
 } from "./world-model";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
-import { elementToken } from "../../element-token";
+import { elementToken } from "../../ui/element-token";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
 import { rewardBits, rewardBlock } from "./reward-view";
 import { stopSpot, trailMarkup } from "./trail/trail-view";

@@ -9,7 +9,7 @@
  * the same chest is the same words every time. Its size, its shadow and the
  * ready one's glow are CSS (themes/poster/story-chests.css).
  */
-import { elementToken } from "../../element-token";
+import { elementToken } from "../../ui/element-token";
 import {
   BOX,
   bodyShape,
