@@ -41,7 +41,10 @@ export class SheetLibrary<Name extends string> {
   settled(names: readonly Name[]) {
     return !this.loading && names.every((name) => !this.missing(name));
   }
-  /** Keep these sheets: load what is missing, drop the others. */
+  /**
+   * Keep these sheets: load what is missing, drop the others. Resolves once
+   * they are decoded, or not coming.
+   */
   want(context: BaseAudioContext, names: readonly Name[]) {
     if (names.some((c) => !this.wanted.includes(c))) this.failed.clear();
     this.wanted = [...names];
@@ -50,6 +53,11 @@ export class SheetLibrary<Name extends string> {
     this.loading ??= this.load(context).finally(
       () => (this.loading = undefined),
     );
+    return this.loading;
+  }
+  /** One is downloading or decoding. */
+  get busy() {
+    return !!this.loading;
   }
   /** Bytes of decoded sound held, for the memory measurements. */
   get bytes() {
