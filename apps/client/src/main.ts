@@ -403,7 +403,6 @@ import { accountHooks, bindAccountWiring } from "./app/account-wiring";
 import {
   PREDICTED_CAST_KINDS,
   abilityColor,
-  allAbilities,
   gliding,
   moundChurn,
   raidAttackKey,
@@ -1472,7 +1471,6 @@ bindBattleRenderer(battleRendererDeps);
  */
 const arenaSceneDeps = {
   audio,
-  allAbilities,
   abilityColor,
   remoteFrames,
   timeline,

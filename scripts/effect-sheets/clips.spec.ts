@@ -34,6 +34,8 @@ const CHAMPION = process.env.CHAMPION ?? "voltkit";
 /** Seconds filmed, from half a second before the effect starts. */
 const SECONDS = Number(process.env.FILM_SECONDS) || 3.6;
 const LEAD_IN = 0.5;
+/** For a quick look: only every so many frames are kept (clip.py needs all). */
+const EVERY = Number(process.env.EVERY) || 1;
 /** A skill cast just before the ultimate (Lumoth's Kindle is 2). */
 const PRIME = process.env.PRIME ? Number(process.env.PRIME) : undefined;
 /** Others beside the first, each wearing the piece: "dx,dy;dx,dy". */
@@ -98,6 +100,7 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
         ? castUltimate(page)
         : startPhase(page, KIND === "entrance" ? "countdown" : "intermission"));
     await step(page);
+    if (f % EVERY) continue;
     snaps.push(await page.evaluate(() => (window as any).__arena.snapshot()));
     places.push(await onPage(page, "me"));
     await page.screenshot({

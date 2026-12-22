@@ -1,28 +1,18 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
+import { garden, gardenSnap, gardenWindup } from "./ultimate-fx/overgrowth";
 import { fxFor } from "./fx-engine";
-import {
-  TAU,
-  ease,
-  hash,
-  lifeOf,
-  type FxKit,
-  type G,
-  type Shot,
-} from "./fx-kits";
+import { TAU, hash, lifeOf, type FxKit, type G, type Shot } from "./fx-kits";
 import { CHESTNUT_STORM } from "./ultimate-fx/chestnut-storm";
 import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
 import { RIPTIDE_WAVE } from "./ultimate-fx/riptide-wave";
 import { THUNDERSTORM } from "./ultimate-fx/thunderstorm";
 import { WRAITH_HUNT } from "./ultimate-fx/wraith-hunt";
 /**
- * The skill revolution's moves (docs/skill-revolution.md), wave A: River
- * Dash (Tidefin), and Ball Lightning's zaps (Voltkit);
- * Riptide Wave (Tidefin), Thunderstorm (Voltkit) and the hanging Radiant
- * Flare (Lumoth) are in ultimate-fx/. Every size comes from
- * the ability or the zone the server sent, so what players see is what can
- * hit them. Warnings (the wraith itself)
- * are drawn inside `fx.essential`, so Low's glow budget never shrinks them.
+ * The skill revolution's moves (docs/skill-revolution.md): River Dash
+ * (Tidefin), Ball Lightning's zaps (Voltkit) and wave B's below. The
+ * ultimates among them are in ultimate-fx/. Every size comes from the ability
+ * or the zone the server sent, so what players see is what can hit them.
  */
 const WHITE = 0xffffff;
 const FOAM = 0xe9fbff;
@@ -93,209 +83,6 @@ const riverDash: NonNullable<FxKit["cast"]>[string] = (
 
 // ───────────── Wave B ─────────────
 const MOCHI = 0xfff7ef;
-const LEAF = 0x7fd36a;
-const VINE = 0x3f8f3a;
-/** Mossloth · Overgrowth: where the garden will burst up. */
-function gardenWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-) {
-  const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
-  fx.floorSolid
-    .fillStyle(color, 0.06 + k * 0.12)
-    .fillEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
-  fx.floor
-    .lineStyle(2, LEAF, 0.3 + k * 0.5)
-    .strokeEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
-  if (fx.lavish)
-    // Shoots poke up round the ring as it charges.
-    for (let i = 0; i < 8; i++) {
-      const ang = (i * TAU) / 8 + 0.2,
-        bx = tx + Math.cos(ang) * a.radius,
-        by = ty + Math.sin(ang) * a.radius * SQ,
-        h = 4 + k * 12;
-      fx.g.lineStyle(2, VINE, 0.5 + k * 0.4).lineBetween(bx, by, bx, by - h);
-      fx.g.fillStyle(LEAF, 0.5 + k * 0.4).fillEllipse(bx + 3, by - h, 6, 3);
-    }
-}
-/**
- * The garden: grass over its real area, vines curling up and, as its end
- * nears, the ring that roots whoever is still on it tightening (the warning).
- */
-function garden(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    k = lifeOf(z, progress),
-    grow = Math.min(1, k * 5);
-  fx.essential(() => {
-    fx.floorSolid
-      .fillStyle(VINE, 0.22 * grow)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    fx.floor
-      .lineStyle(3, LEAF, 0.5 + k * 0.5)
-      .strokeEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    // The last second: the edge glows brighter and brighter.
-    if (k > 0.6) {
-      const kk = (k - 0.6) / 0.4;
-      fx.floor
-        .lineStyle(4 + kk * 4, 0xd8ff9a, 0.3 + kk * 0.6)
-        .strokeEllipse(
-          z.x,
-          z.y,
-          r * 2 * (1 - kk * 0.08),
-          r * 2 * SQ * (1 - kk * 0.08),
-        );
-    }
-  });
-  for (let i = 0; i < 9; i++) {
-    const ang = hash(z.id + i) * TAU,
-      d = r * (0.2 + hash(z.id * 3 + i) * 0.7),
-      vx = z.x + Math.cos(ang) * d,
-      vy = z.y + Math.sin(ang) * d * SQ,
-      h = (14 + hash(i + 9) * 16) * grow,
-      sway = Math.sin(now / 300 + i) * 4;
-    fx.solid.lineStyle(3, VINE, 0.9).lineBetween(vx, vy, vx + sway, vy - h);
-    fx.solid.fillStyle(LEAF, 0.9).fillEllipse(vx + sway, vy - h, 8, 4);
-  }
-  if (fx.lavish) {
-    // Flowers open over the grass, a vine creeps round the edge, and
-    // petals drift up out of it.
-    const bloom = Math.min(1, Math.max(0, k * 4 - 0.4));
-    for (let i = 0; i < 7; i++) {
-      const ang = hash(z.id * 5 + i) * TAU,
-        d = r * (0.25 + hash(z.id + i * 11) * 0.65),
-        fx0 = z.x + Math.cos(ang) * d,
-        fy0 = z.y + Math.sin(ang) * d * SQ,
-        pr = 5 * bloom,
-        petal = i % 3 === 0 ? 0xffb6d9 : i % 3 === 1 ? 0xfff2a8 : 0xffffff;
-      if (pr <= 0.5) continue;
-      for (let j = 0; j < 5; j++) {
-        const pa = (j * TAU) / 5 + i;
-        fx.floor
-          .fillStyle(petal, 0.85)
-          .fillCircle(
-            fx0 + Math.cos(pa) * pr,
-            fy0 + Math.sin(pa) * pr * SQ,
-            pr * 0.7,
-          );
-      }
-      fx.floor.fillStyle(0xffd23f, 0.95).fillCircle(fx0, fy0, pr * 0.5);
-    }
-    const creep = Math.min(1, k * 1.4),
-      pts = Array.from({ length: 25 }, (_, i) => {
-        const a = z.id + (i / 24) * TAU * creep,
-          wob = Math.sin(i * 1.7 + now / 400) * 5;
-        return {
-          x: z.x + Math.cos(a) * (r + wob),
-          y: z.y + Math.sin(a) * (r + wob) * SQ,
-        };
-      });
-    fx.floor.lineStyle(3, VINE, 0.8).strokePoints(pts, false);
-    for (let i = 2; i < pts.length; i += 4)
-      fx.floor.fillStyle(LEAF, 0.85).fillEllipse(pts[i].x, pts[i].y - 3, 7, 4);
-    for (let i = 0; i < 6; i++) {
-      const t = (now / 1800 + hash(z.id + i * 3)) % 1,
-        ang = hash(z.id * 9 + i) * TAU,
-        d = r * 0.7 * hash(i + z.id * 2);
-      fx.g
-        .fillStyle(i % 2 ? 0xffb6d9 : LEAF, 0.8 * (1 - t))
-        .fillEllipse(
-          z.x + Math.cos(ang) * d + Math.sin(t * 6 + i) * 8,
-          z.y + Math.sin(ang) * d * SQ - 10 - t * 60,
-          5,
-          3,
-        );
-    }
-  }
-}
-/** The garden snaps shut: vines burst up round whoever was rooted. */
-function gardenSnap(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  _color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    r = a.radius;
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 30,
-    kind: "mote",
-    color: [LEAF, VINE, 0xd8ff9a],
-    speed: [60, r * 1.6],
-    up: [60, 200],
-    life: [0.4, 0.8],
-    size: [1.4, 2.6],
-    drag: 1.4,
-  });
-  fx.shake(160, 0.004);
-  fx.burst({
-    x,
-    y: y - 10,
-    z: 16,
-    count: 14,
-    kind: "mote",
-    color: [0xffb6d9, 0xfff2a8, WHITE],
-    speed: [40, r],
-    up: [140, 300],
-    life: [0.6, 1.1],
-    size: [1.6, 2.6],
-    drag: 1.2,
-  });
-  shot(fx.reduced ? 200 : 460, (kk) => {
-    fx.shockwave(x, y, r * ease(Math.min(1, kk * 1.5)), kk, LEAF, 10);
-    if (!fx.lavish) return;
-    // Thorned vines whip up round the ring and snap inward.
-    const up = Math.sin(Math.min(1, kk * 1.8) * Math.PI);
-    for (let i = 0; i < 10; i++) {
-      const a = (i * TAU) / 10 + hash(i) * 0.3,
-        bx = x + Math.cos(a) * r * 0.95,
-        by = y + Math.sin(a) * r * 0.95 * SQ,
-        h = (40 + hash(i * 3) * 30) * up,
-        lean = -Math.cos(a) * 16 * up;
-      if (h <= 1) continue;
-      const tip = { x: bx + lean, y: by - h };
-      fx.g
-        .lineStyle(4, VINE, 0.9 * (1 - kk * 0.6))
-        .strokePoints(
-          [
-            { x: bx, y: by },
-            { x: bx + lean * 0.3 + Math.sin(i) * 6, y: by - h * 0.5 },
-            tip,
-          ],
-          false,
-        );
-      fx.g
-        .fillStyle(LEAF, 0.9 * (1 - kk * 0.6))
-        .fillTriangle(
-          tip.x - 4,
-          tip.y + 4,
-          tip.x + 4,
-          tip.y + 4,
-          tip.x,
-          tip.y - 6,
-        );
-    }
-    if (kk > 0.2) {
-      const t = (kk - 0.2) / 0.8;
-      fx.shockwave(x, y, r * 1.25 * ease(t), t, 0xd8ff9a, 6);
-    }
-  });
-}
 /** Astrabun · Sticky Mochi: a soft white ball with a dusting of flour. */
 function stickyMochi(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),

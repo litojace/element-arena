@@ -230,11 +230,17 @@ export class Fx {
   readonly floor: Phaser.GameObjects.Graphics;
   /** Normal-blend layer on the floor, under the light (contrast for bolts). */
   readonly floorSolid: Phaser.GameObjects.Graphics;
+  /**
+   * Normal-blend layer for solid ground laid over the court (a moon to stand
+   * on, a torn-up field): the fighters' own shadows and rings, and every
+   * warning on the floor, are drawn on top of it.
+   */
+  readonly ground: Phaser.GameObjects.Graphics;
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
   /** Layers for things standing among the fighters (see stand). */
-  private readonly stands: Phaser.GameObjects.Graphics[] = [];
+  private readonly stands: Phaser.GameObjects.Graphics[];
   /** This frame's, by the step of ground they stand on. */
   private readonly standing = new Map<number, Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
@@ -293,6 +299,11 @@ export class Fx {
       .setDepth(0.3)
       .setBlendMode(ADD);
     this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
+    this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
+    // All of them now, behind the loading screen: none is made in the fight.
+    this.stands = Array.from({ length: MAX_STANDS }, () =>
+      battleCurves(scene.add.graphics()),
+    );
     this.top = {
       solid: battleCurves(scene.add.graphics()).setDepth(3.6),
       sparks: battleCurves(scene.add.graphics())
@@ -342,6 +353,7 @@ export class Fx {
     this.floor.clear();
     if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
+    this.ground.clear();
     for (const layer of this.stands) layer.clear();
     this.standing.clear();
     this.current = this.top;
@@ -408,7 +420,7 @@ export class Fx {
     if (drawn) return drawn;
     const full = this.standing.size >= MAX_STANDS,
       n = full ? MAX_STANDS - 1 : this.standing.size,
-      layer = (this.stands[n] ??= battleCurves(this.scene.add.graphics()));
+      layer = this.stands[n];
     this.standing.set(step, layer);
     if (full) return layer;
     // A fighter sorts by its middle, `fighterFeet` above its own ground. In
@@ -508,6 +520,7 @@ export class Fx {
     }
     for (const o of [
       this.decalLayer,
+      this.ground,
       this.floor,
       this.floorSolid,
       ...(this.vignette ? [this.vignette] : []),

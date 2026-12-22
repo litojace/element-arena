@@ -175,6 +175,7 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
+import { skillInSlot } from "./owned-moves";
 import { teamColor } from "./team-colors";
 import { CalloutBoard } from "./ult-callout-board";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
@@ -1654,7 +1655,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (input.skill >= 0 && local.burrow && input.skill === local.burrow.slot) {
       // Nothing to flash: the server will surface.
     } else if (input.skill >= 0) {
-      const windUp = c.skills[input.skill].cast;
+      const skill = kitOf(local.character, local.rites).skills[input.skill];
+      const windUp = skill.cast;
       // A wind-up skill shows its charging pose now (as the server's charge
       // will); its cast arrives from the server when the charge ends, so it
       // is not marked as already shown.
@@ -1669,19 +1671,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           windUp > 0 ? windUp * 1000 : castDuration(c, input.skill),
         );
         if (windUp <= 0) {
-          audio.cast(c.skills[input.skill].id, local.id);
+          audio.cast(skill.id, local.id);
           if (input.skill !== ULT_SLOT)
             legendCast(kit.fxFor(this), local, skillColorOf(local));
-          this.predictCastEffect(local, c.skills[input.skill], input);
+          this.predictCastEffect(local, skill, input);
         }
         castPredictor.predict(action, now);
         battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
           optimisticCooldowns.set(input.skill, {
-            until:
-              time +
-              kitOf(local.character, local.rites).skills[input.skill].cooldown *
-                cooldownScale(),
+            until: time + skill.cooldown * cooldownScale(),
             at: now,
           });
         flashSkillButton(input.skill, true);
@@ -2593,7 +2592,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Aim preview: where the held skill lands if released now (dim while recharging).
     const previewer = state.players.find((p) => p.id === myId);
     if (caster.aiming >= 0 && local && previewer && this.canControl()) {
-      const ability = CHARACTERS[local.character].skills[caster.aiming];
+      const ability = skillInSlot(local, caster.aiming);
       if (ability)
         kit.drawPreview(
           g,
@@ -2793,6 +2792,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             (STATUS_RULES.giantSize - 1) *
               Math.min(1, (wake.until - serverTime) / 0.25)
           : 1);
+      // Its mountain goes down as it shrinks back, or at once when cut short.
+      const standing = !!wake && wake.until - serverTime > 0.25,
+        stood = this.statusFades.step(`${p.id}:wake`, standing, _time);
       // The champion's ground point and footprint (ground.ts), as in the
       // menus: a rig unit is two art units.
       const wide = footprintScale(p.character);
@@ -2816,12 +2818,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           serverPlayer.hp,
           fullHealth(state, serverPlayer),
         );
+      // A walking mountain's ring goes round its slabs, not under them.
+      const ring = 72 + kit.MOUNTAIN_RING * stood;
       if (p.id === myId && this.lowHealth)
         g.lineStyle(4, 0xff2e4d, 0.95 * shown).strokeEllipse(
           x,
           feetY,
-          76,
-          groundHeight(76),
+          ring + 4,
+          groundHeight(ring + 4),
         );
       else
         g.lineStyle(
@@ -2836,7 +2840,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                   teamColor(teamOf(p))
                 : c.color,
           (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
-        ).strokeEllipse(x, feetY, 72, groundHeight(72));
+        ).strokeEllipse(x, feetY, ring, groundHeight(ring));
       if (serverPlayer.echo && serverPlayer.hp > 0 && shown >= 1) {
         // An Echo: a violet ring (the captain's doubled) and a dark wisp
         // under it, through the effects engine (Low's budget sees it).
@@ -3012,6 +3016,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           r * 2.2,
         );
       }
+      // Mountain Wake: the ridge and the slabs that walk with it.
+      if (stood > 0 && shown > 0)
+        kit.drawMountain(this, {
+          id: p.id,
+          x,
+          feetY: feetY - jump,
+          size: (giant / STATUS_RULES.giantSize) * view.fighterX,
+          age: wake ? kit.giantLasts(p) - (wake.until - serverTime) : Infinity,
+          standing,
+          stood,
+          walking: pose.speed > 12,
+          alpha: veil * shown,
+        });
       // Its pet trots after it (hidden with it in stealth: never a tell).
       const pet = this.pets.get(p.id);
       if (pet && shown > 0) {
@@ -3116,7 +3133,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           groundHeight(84),
         );
       if (serverPlayer.channel) {
-        const cone = c.skills[serverPlayer.channel.skill];
+        const cone = skillInSlot(p, serverPlayer.channel.skill);
         // Crest Flare: the flame reaches further as the breath goes on.
         const grow = cone?.cone?.grow;
         const shown =
@@ -3151,7 +3168,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       }
       if (serverPlayer.charge) {
         // Wind-up telegraph showing the real area of the incoming move.
-        const windup = c.skills[serverPlayer.charge.skill];
+        const windup = skillInSlot(p, serverPlayer.charge.skill);
         if (windup)
           kit.drawWindup(
             g,
@@ -3286,7 +3303,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         );
       }
       // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
-      // Sunlink: the ray of sun to the ally it heals.
+      // Sunlink: the ribbon to the ally it heals (held.ts).
       const linked =
         serverPlayer.tether &&
         CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
@@ -3297,15 +3314,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? { x, y: y - jump }
             : this.positions.get(serverPlayer.tether.target);
         if (to)
-          kit.drawSunlink(
-            this,
+          kit.holdSunlink(this, p.id, {
             x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
+            y: y - jump,
+            tx: to.x,
+            ty: to.y,
+          });
       } else if (serverPlayer.tether && wire) {
         const to = this.positions.get(serverPlayer.tether.target);
         if (to)
@@ -3594,6 +3608,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         above,
       });
     }
+    kit.drawLetGo(this);
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);
