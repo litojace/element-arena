@@ -8,6 +8,10 @@ estimate, not measured).
 Checked against origin/main `3637f73` (21 Dec 2026, 9:34 PM PT).
 
 Design only, in the shape of [07-chapter-template.md](07-chapter-template.md).
+**Revised 22 Dec** (the first version is dcd1542): the last note is the
+player's to sound, every stage stands without its comic, every Keeper and
+champion has a moment, and the new prizes are in.
+
 Rewards are [05-rewards.md](05-rewards.md)'s; numbers for fights (health,
 speeds, timers) are starting points, to be measured with the balance bots
 (`scripts/balance/story-stages.ts`) and on a phone before the finale ships.
@@ -16,7 +20,7 @@ speeds, timers) are starting points, to be measured with the balance bots
 finale lets them reach the bottom of it, be wrong, say so, and then do the
 kind thing the whole game has been teaching: stand still and let someone
 small land a hit. The story's first line to the player becomes the player's
-only line.
+line, and the scale's last note is the player's to sound.
 
 ## Build list
 
@@ -25,8 +29,8 @@ of [08-missing-rules.md](08-missing-rules.md).
 
 **The rows**, in the shape of `packages/shared/src/story/chapters/c1.ts`.
 `STAGE` pays 60 coins, 100 XP and 2 shards; `OCTAVE` 150, 200 and 8;
-`TUSSLE` 100, 100 and 2, the title **Eighth Note** and three items (section
-13). Two kinds and `encore: null` are new, and are suggestions:
+`TUSSLE` 100, 100 and 2, the title **Eighth Note**, three items and the note
+high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
 
 <!-- prettier-ignore -->
 ```ts
@@ -67,7 +71,7 @@ of [08-missing-rules.md](08-missing-rules.md).
       { champion: "voltkit", level: "normal", echo: true, wave: 2 },
       { champion: "you", level: "hard", echo: true, wave: 2 },
     ],
-    allies: ["cindrake"], rules: [{ kind: "escort" }],
+    allies: ["cindrake", "auralynx"], rules: [{ kind: "escort" }],
     goals: [{ kind: "clear" }, { kind: "escort-above", health: 0.5 },
       { kind: "no-ultimate" }],
     after: ["finale-t2"], encore: null, firstClear: STAGE, since: SINCE }, // R1, R4, R6, G9
@@ -84,22 +88,37 @@ of [08-missing-rules.md](08-missing-rules.md).
       { kind: "bump-back", seconds: 0.5 }],
     after: ["finale-t4"], encore: null, firstClear: TUSSLE, since: SINCE }, // R9, G13
 ], chests: [
-  { stars: 5, reward: { coins: 80 } },
+  { stars: 5, reward: { coins: 80, items: [{ id: "finale-stickers", since: SINCE }] } },
   { stars: 10, reward: { coins: 120 } },
   { stars: 15, reward: { coins: 200 } },
+], friends: [
+  { champion: "pangrove", deed: 2, stage: "finale-t1" },
+  { champion: "mossloth", deed: 2, stage: "finale-t2" },
+  { champion: "auralynx", deed: 2, stage: "finale-t3" },
 ] }
 ```
 
+`finale-stickers` is a placeholder id until the sticker session names it.
+
+**Friendship** (`StoryChapter.friends`, in #1552, not on main yet). These
+three close the list: with them all eighteen champions have both deeds.
+
+| Champion | Deed | Stage | Why this one                                                           |
+| -------- | ---- | ----- | ---------------------------------------------------------------------- |
+| Pangrove | 2    | T1    | beside you, in front, digging (deed 1: chapter 1's T5)                 |
+| Mossloth | 2    | T2    | you fight the Echo of the day it met Terradon (deed 1: chapter 2's S1) |
+| Auralynx | 2    | T3    | beside you, where it is quietest (deed 1: chapter 4's T2)              |
+
 **What each stage needs**
 
-| Stage | On main                                                                        | Missing                                                                                           |
-| ----- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| T1    | waves with named Echoes, `no-down`, `ultimate`                                 | Pangrove beside you in a Spire room (R1)                                                          |
-| T2    | everything                                                                     | nothing                                                                                           |
-| T3    | waves, `no-ultimate`                                                           | Cindrake beside you (R1); Fawnfare as the `escort` (R4); an Echo of you (R6); `escort-above` (G9) |
-| T4    | `under`; the raids' own Shared Meteor, prison, lantern, runes, relay, braziers | the medley room (R8); `notes-missed` (G12)                                                        |
-| T5    | `under`; Fawnfare's rig and its headbutt pose                                  | First Tussle's room (R9); `bump-back` (G13)                                                       |
-| All   | `keeper: null` (a chapter may have none)                                       | a stage with no Encore: `StoryStage.encore` is required today (R10)                               |
+| Stage | On main                                                                                           | Missing                                                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| T1    | waves with named Echoes, `no-down`, `ultimate`                                                    | Pangrove beside you in a Spire room (R1)                                                                                 |
+| T2    | everything                                                                                        | nothing                                                                                                                  |
+| T3    | waves, `no-ultimate`                                                                              | Cindrake and Auralynx beside you (R1); Fawnfare as the `escort` (R4); an Echo of you (R6); `escort-above` (G9)           |
+| T4    | `under`; the raids' own Shared Meteor, prison, lantern, runes, relay, braziers                    | the medley room (R8); `notes-missed` (G12)                                                                               |
+| T5    | `under`; Fawnfare's rig and its headbutt pose                                                     | First Tussle's room (R9); `bump-back` (G13)                                                                              |
+| All   | `keeper: null` (a chapter may have none); a comic says whether it was skipped (`comic-screen.ts`) | a stage with no Encore: `StoryStage.encore` is required today (R10); an opening for a player who skipped the comic (R11) |
 
 **The Octave** (section 8 has the why): seven spots on a ring of 230 px
 round the middle of the floor (800, 450), clockwise from the top. One note
@@ -126,7 +145,8 @@ contact at 0.45 s, reach 60 px, 1 damage). A miss: it sits for 0.8 s,
 shakes its head, comes again, 15 px/s faster each time. From the fourth try
 it can't miss. Your damage to it stops at 1 health of 100: it sits down
 dizzy, laughs, and is up in 1.5 s with 50. No status sticks to it. The stage
-clock stops at the hit; the room stays open 0.6 s more for your bump back.
+clock stops at the hit. Then the room **waits for you**: the eighth button is
+the only one lit, and your bump back sounds the note and wins the stage.
 
 **The comic**: 22 main panels, two replies (inside 8 and 16), "Previously"
 (0). No cliffhanger, no "In the dark".
@@ -273,18 +293,18 @@ Five, fifteen stars. Every champion but two is met once as an Echo or stands
 beside you; none is a foe twice. The rules are the finale's share of the
 budget in [02-chapters.md](02-chapters.md): **Glass cannon** and **Protect**.
 
-| Stage | Name         | Kind         | Court                                 | The fight                                                                                                           | Rule                                                  | ★ 2 (skill)                    | ★ 3 (story)                                      |
-| ----- | ------------ | ------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------ | ------------------------------------------------ |
-| T1    | The Hunt     | waves        | the Spire's zone 1 court, night light | You and Pangrove against the Echoes of the seven chapters' leads: two, two, three (Normal)                          | none                                                  | Never go down                  | Land two ultimates (you did want to be heard)    |
-| T2    | Down         | teams        | Crystal Hollow                        | You and Cindrake against two very old Echoes, Mossloth and Terradon (Normal), first to two rounds                   | **Glass cannon** ("Every hit deals 50% more damage.") | Win a round above half health  | Cindrake never goes down (it is always in front) |
-| T3    | Shh          | waves        | the Spire's zone 1 court, root light  | You and Cindrake keep Fawnfare safe from six Echoes: two, two, then Voltkit's and **your own** (Normal, yours Hard) | **Protect** (Fawnfare, which follows you)             | Fawnfare stays above half      | Win without an ultimate (it scares it)           |
-| T4    | The Octave   | medley       | the same floor, open                  | Seven notes in under a minute, one from each Keeper                                                                 | none                                                  | Finish in under 1:10           | Not one note dropped                             |
-| T5    | First Tussle | first tussle | the same floor, open                  | You and Fawnfare                                                                                                    | none                                                  | Let it land within ten seconds | Bump back: a basic within half a second of its   |
+| Stage | Name         | Kind         | Court                                 | The fight                                                                                                                     | Rule                                                  | ★ 2 (skill)                    | ★ 3 (story)                                      |
+| ----- | ------------ | ------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------ | ------------------------------------------------ |
+| T1    | The Hunt     | waves        | the Spire's zone 1 court, night light | You and Pangrove against the Echoes of the seven chapters' leads: two, two, three (Normal)                                    | none                                                  | Never go down                  | Land two ultimates (you did want to be heard)    |
+| T2    | Down         | teams        | Crystal Hollow                        | You and Cindrake against two very old Echoes, Mossloth and Terradon (Normal), first to two rounds                             | **Glass cannon** ("Every hit deals 50% more damage.") | Win a round above half health  | Cindrake never goes down (it is always in front) |
+| T3    | Shh          | waves        | the Spire's zone 1 court, root light  | You, Cindrake and Auralynx keep Fawnfare safe from six Echoes: two, two, then Voltkit's and **your own** (Normal, yours Hard) | **Protect** (Fawnfare, which follows you)             | Fawnfare stays above half      | Win without an ultimate (it scares it)           |
+| T4    | The Octave   | medley       | the same floor, open                  | Seven notes in under a minute, one from each Keeper                                                                           | none                                                  | Finish in under 1:10           | Not one note dropped                             |
+| T5    | First Tussle | first tussle | the same floor, open                  | You and Fawnfare. It lands one, you bump back, and the note is yours to sound                                                 | none                                                  | Let it land within ten seconds | Bump back: a basic within half a second of its   |
 
 Notes:
 
 - **T1 and T3 are one stage seen twice.** The same court, the same number of
-  waves, a friend beside you. In the first you come loudly for something; in
+  waves, friends beside you. In the first you come loudly for something; in
   the second you stand in front of it. Their third stars say so: land two
   ultimates, then win without one.
 - **T2's two Echoes are the oldest in the world**: they were left by the
@@ -303,13 +323,57 @@ Notes:
   Pangrove stands beside you.
 - Normal bots, small waves: chapter 1's T3 taught that two, three and three
   is too many alone (35% of clears for a Normal bot; one, two, three, 67%).
-  T1 has seven Echoes and one ally; T3 six, one ally and someone to guard.
+  T1 has seven Echoes and one ally; T3 six, two allies and someone to guard.
   Both must be measured.
+
+### Every stage stands without its comic
+
+Some players skip comics, and stars are played for again without them. The
+game knows when a comic was skipped. Then, and on a replay, the stage opens
+with a few seconds of its own, in the room, before its clock starts. The
+words are the skipped panels' own keys, so six languages get one new line,
+not a second script. A tap moves each line on, so somebody back for a star
+loses a second or two, not the mood. Whoever read the comic goes straight in.
+
+| Stage | Its own opening                                                                                                                                          | Lines (from panel)                                                                                                       |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| T1    | The road at night, lamps behind you                                                                                                                      | Cindrake: "EVERYBODY QUIET! WE'RE SNEAKING!" (1)                                                                         |
+| T2    | The two Echoes sit with their backs to you; they turn their heads                                                                                        | Cindrake: "Who are THEY? They've got moss on!" · Auralynx: "Old ones. Somebody tussled here, long before us." (3)        |
+| T3    | Black. One small light comes up on Fawnfare, hooves over its mouth: **mm…**, **hic**. For 2.5 s nobody says anything                                     | Pyranda: "…It's a baby." · Cindrake: "…I brought everybody." (6) · then your one choice: ▸ I was wrong. (8)              |
+| T4    | The seven names light on the floor, one by one, and stop short                                                                                           | Voltkit: "AND?!" · Auralynx: "That itch. It isn't broken. It's one note short." · "It's never bumped into anybody." (12) |
+| T5    | Fawnfare trots up and stops. Wombolder looks at you: "First thing I ever said to you. Your turn." (vi: "Câu đầu tiên tui nói với bạn đó. Tới lượt bạn.") | your one choice, which rings the bell: ▸ You're new. New ones get a tussle. It's manners. (16)                           |
+
+- The new line, Wombolder's in T5, is only for players who skipped panel 16.
+  There the silence says it better.
+- Who planted it, and the rest of the mystery's answers, are in the
+  Notebook's "Clues" page either way
+  ([02-chapters.md](02-chapters.md), "The mystery thread").
+- **One thing this needs from chapter 1:** a player who skipped the season's
+  first comic never heard the line this pays off. Chapter 1's T1 should open
+  the same way: Wombolder, before the bell, "You're new. New ones get a
+  tussle. It's manners.", the same key. It is not in chapter 1 today; it is
+  for LEAD to pass on.
+
+### The first seconds of "Shh": it backs away from you
+
+For everybody, comic or not. The room opens with no Echoes in it, only
+Fawnfare in the middle, and you.
+
+- **Walk towards it, and it backs away**, hooves over its mouth, at your
+  own speed, and its light dims with each of your steps. Nobody comments.
+- **Stand still for one second**, and the light comes up again. It takes one
+  hoof down. It walks to **you**, and stops at your heel. From then on it
+  follows.
+- The first wave comes when it has come to you, or after 8 s.
+
+So the player learns with their own thumb what the party looked like from
+down there, and what to do about it, before a word of help. It is also the
+whole of T5's lesson: be still.
 
 ### Fawnfare in "Shh" (the escort)
 
 - **Health 300**, the same bar chapter 4's mortar has, drawn small under it.
-  Two foes in three go for it and one for you or Cindrake, so a player who
+  Two foes in three go for it and one for you or your allies, so a player who
   only looks after themselves loses it.
 - **It follows you**, 90 px behind, on the side away from the nearest foe.
   It runs at 250 px/s and catches up faster past 200 px (320). It never
@@ -324,6 +388,9 @@ Notes:
 - **It is never knocked out.** At 0 it dives under the roots, and Cindrake
   says "It hid. It's okay. Again. Softer." (vi: "Nó trốn rồi. Hổng sao. Lại
   nha. Nhẹ thôi."). The stage is lost, and starts again from its first wave.
+- **The two allies share the work:** Cindrake goes out to meet what comes;
+  Auralynx stays within 120 px of Fawnfare, and turns to face the side the
+  next wave will come from a second before it does (its ear tufts hear it).
 - **Expressions:** scared, then curious when it calms, humming when it hums.
   Newborn stage throughout. Poses walk, stand, hum.
 
@@ -391,22 +458,36 @@ come as one painted backdrop each.
 
 ### T5: First Tussle
 
-**What it is.** A fight you win by letting a baby land a hit. The whole
-theme in one button you don't press.
+**What it is.** A fight you win by letting a baby land a hit, and then
+answering it. First the button you don't press; then the one only you can.
 
 **Fawnfare's behavior**, step by step:
 
-| Step     | It does                                                                                                               | Numbers                                    | Pose, expression     |
-| -------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------- |
-| Hello    | Stands at the gap in the ring, looks at Halcyra (who nods), looks at you                                              | 1 s                                        | stand, curious       |
-| Trot     | Comes straight at you, legs not agreeing; turns to follow you                                                         | 170 px/s, +15 each miss, never over 215    | walk, determined     |
-| Wobble   | Stops short. Aims. Shuts its eyes (Halcyra, from the side: "Open.")                                                   | at 70 px, 0.6 s                            | stand, determined    |
-| Headbutt | The one move                                                                                                          | 0.7 s, contact at 0.45 s, 60 px, 1 damage  | headbutt, determined |
-| Miss     | Goes past you and sits down, surprised                                                                                | 0.8 s                                      | sit, curious         |
-| Hit back | Giggles; a big hit makes it slide a little                                                                            | pushed at most 40 px                       | walk, happy          |
-| Dizzy    | At 1 health sits down, stars round its fork, laughing, then up again                                                  | 1.5 s; back to 50 health                   | sit, happy           |
-| **DO!**  | The hit lands. Everything stops for a quarter of a second. Its coat turns from newborn to `tuned`, the note rings out | 0.25 s hold, then 0.6 s for your bump back | headbutt, then happy |
+| Step       | It does                                                                                                                                    | Numbers                                   | Pose, expression        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ----------------------- |
+| Hello      | Stands at the gap in the ring, looks at Halcyra (who nods), looks at you                                                                   | 1 s                                       | stand, curious          |
+| Trot       | Comes straight at you, legs not agreeing; turns to follow you                                                                              | 170 px/s, +15 each miss, never over 215   | walk, determined        |
+| Wobble     | Stops short. Aims. Shuts its eyes (Halcyra, from the side: "Open.")                                                                        | at 70 px, 0.6 s                           | stand, determined       |
+| Headbutt   | The one move                                                                                                                               | 0.7 s, contact at 0.45 s, 60 px, 1 damage | headbutt, determined    |
+| Miss       | Goes past you and sits down, surprised                                                                                                     | 0.8 s                                     | sit, curious            |
+| You hit it | Giggles; a big hit makes it slide a little                                                                                                 | pushed at most 40 px                      | walk, happy             |
+| Dizzy      | At 1 health sits down, stars round its fork, laughing, then up again                                                                       | 1.5 s; back to 50 health                  | sit, happy              |
+| **bonk.**  | The hit lands, and everything stops: Fawnfare's fork against your middle, looking up. The seven notes hang, and the gap in the ring lights | no limit: it waits for you                | headbutt, held; curious |
+| **DO!**    | You bump back. The note rings out, and its coat turns from newborn to `tuned`                                                              | at your press; the coat takes 1 s         | headbutt, then happy    |
 
+- **The last note is yours.** Since "The Octave" the skill buttons have been
+  the seven notes, with a cream "?" on the ultimate's. When the hit lands,
+  that eighth button is the only one lit, and it reads **DO** (vi **ĐÔ**).
+  Press it, or your basic: your champion leans down and bumps back, once,
+  gently, and _that_ is the sound. A basic already on its way when the hit
+  lands counts as the press.
+- **Nobody plays it for you.** No timer. After 4 s the button breathes. After
+  8 s Auralynx: "It takes two." (vi: "Phải có hai người mới kêu.").
+  After that the room only waits. Why it takes two is panel 20's answer:
+  Aura is what you hear when two notes meet, and the player has just made it.
+- **The cut.** The light that opens where the two touch is panel 17's page,
+  and the note carries across without a break. If the comic is skipped, the
+  room plays the coat, the green and the last chord itself.
 - **It can't be beaten and you can't lose.** There is no timer on the
   screen. Your health bar is there so the player sees the one point go.
 - **If you run,** it follows. From the fourth try it always reaches you:
@@ -422,12 +503,14 @@ theme in one button you don't press.
   it within half a second of its headbutt landing on you, before or after.
   The server judges by the time you swung, so a bolt still in the air
   counts; the slowest basic comes every 0.6 s, so the full second always has
-  room for one. The third star is how you touch it, not whether.
+  room for one. You always bump back in the end; the star is for doing it as
+  a hello, at once.
 - **The words for the goals:** "Let it land within {n} seconds" (vi: "Để nó
   húc trúng trong {n} giây"), "Bump back within half a second" (vi: "Húc
   chào lại trong nửa giây").
 - **How it ends.** No "Victory", no "defeated". The stage's end reads
-  **"Tussle: a draw."** (vi: "Vờn xong: hòa."), then the comic.
+  **"Tussle: a draw."** (vi: "Vờn xong: hòa."). It comes after the last
+  page, with the results; if the comic was skipped, straight after the note.
 
 ## 9. The mystery, closed
 
@@ -589,8 +672,9 @@ Draw: what it sees. Its two antler buds and the backs of its ears at the
 bottom of the frame; above, very tall, the hunt, all teeth and fire and
 shadow, with **you** in the middle, tallest. Then, as the light warms, they
 are only eighteen friends holding lamps, with their mouths open. Pyranda
-beside you, tail let go of for once. Cindrake's fists still up.
-Motion: camera holds. 0 to 2 s: hard shadow. 2.0 s: Cindrake's flame drops to
+beside you, tail let go of for once. Cindrake's fists still up. Duskveil, who has tried all season to scare
+somebody, once, has pulled its hood right off.
+Motion: camera holds. 0 to 2 s: hard shadow, and nobody speaks. 2.0 s: Cindrake's flame drops to
 a candle, and with it the shadows shrink to their owners. 2.4 s: Pyranda's
 bubble; 4.0 s: Cindrake lowers its fists; 4.4 s: its bubble, small. Shake:
 none. Sound: a flame turned low; a lamp set down.
@@ -635,7 +719,8 @@ Draw: the Hall from above. Round the small lit circle with you and Fawnfare in
 it, the dark is filling with pale faces: Echoes, dozens, everyone the season
 ever tussled, coming down the roots towards the humming. The party turns
 round, one after another, until they are a ring with their **backs** to
-Fawnfare. Cindrake first.
+Fawnfare. Cindrake first. Glacelle last, because it has stopped to draw a
+low rail of ice round the little circle, at hoof height.
 Motion: camera pulls up (3 s). 1.0 s: the first Echoes' eyes. 5.2 s to 6.4 s:
 the ring turns, a champion at a time. Bubbles at 0.8 s, 2.8 s and 6.0 s.
 Shake: light, at 4.6 s. Sound: a hundred soft pops; seven flat hums.
@@ -651,6 +736,8 @@ VI: **Wombolder:** Mấy trận tụi mình vờn rớt ra Echo nào là nó t�
 #### Panel 10 · medium · eye level · 9 s
 
 Draw: the Hall, quiet, warmer. Fawnfare asleep on its feet against your leg.
+Sunbara has been lying next to it for some time; its yuzu is on Fawnfare's
+head.
 Down the Long Root, only now, at its own pace, comes Terradon, and on its
 shell, flat out, Mossloth, a snail on its head. Terradon stops. Mossloth
 opens one eye.
@@ -685,7 +772,7 @@ VI: **Terradon:** Bạn già trồng nó đúng bữa tụi mình gặp nhau đ�
 Draw: everyone sitting on the ground in a ring (`sit`), lamps in the middle.
 Auralynx standing, eyes shut, a paw up like a conductor. On its seventh word
 the whole ring leans forward together, faces scrunched, waiting. Voltkit is
-off the ground.
+off the ground; Coilemur, not looking, has it by one ankle with its tail.
 Motion: camera goes round the ring as the seven names are lettered one after
 another in their Keepers' colors (0.6 s to 4.0 s): **DO RE MI FA SOL LA TI…**
 (vi **ĐÔ RÊ MI FA SON LA SI…**). 4.0 s: hold, one full second too long.
@@ -703,8 +790,8 @@ nốt của mình. <br> **Auralynx:** Nó đã đụng ai bao giờ đâu.
 Draw: the Hall's roof opens in a ring of light, and the seven Keepers come
 down through it as their raids begin: Cragmuff through the wall, Tidelotl on
 a puddle, Inkpurr out of its own shadow, Snoozaku on a cloud, asleep, Prismell
-in a spotlight it brought, Lumiwick on a string, the Twins last and
-together. Fawnfare behind your leg, one eye out. Then close: Cragmuff's
+in a spotlight it brought, Lumiwick on a string, with Lumoth
+holding the other end, the Twins last and together. Fawnfare behind your leg, one eye out. Then close: Cragmuff's
 nose, down on the ground, an inch from it. Then Lumiwick, landing as softly
 as it can, its light no bigger than Fawnfare's.
 Motion: seven landings, half a second apart (0.4 s to 3.6 s), each a light
@@ -720,20 +807,29 @@ VI: **Cragmuff:** Ngay dưới chân ta. Hóa ra ta đỡ nóc nhà cho nó. <br
 
 ### After T4
 
-#### Panel 14 · wide, then close · eye level · 10 s
+#### Panel 14 · wide, then close · eye level · 13 s
 
-Draw: the Hall blazing with seven colors, seven spots lit on the floor and a
-gap at the top of the ring. Everyone, Keepers too, leaning in towards
-Fawnfare in the middle. It takes a huge breath. It opens its mouth. It looks
-at all the faces. It shuts its mouth and goes behind you. Then Prismell's
-eyestalk comes down into the frame, spotlight off, plain gray and kind.
+Draw: the Hall blazing with seven colors. On each lit spot stand the two who
+walked its chapter with you, holding the note down like a tent peg; at the
+top of the ring, a gap with nobody on it. Everyone, Keepers too, leaning in
+towards Fawnfare in the middle. It takes a huge breath. It opens its mouth.
+It looks at all the faces. It shuts its mouth and goes behind you. At once
+Tidelotl flings up a paw and seven enormous Keepers turn their backs, very
+badly pretending to look at the walls; Shadopus has a hand over every pair of
+eyes it can reach, eight in all, its own included; and Inkpurr, without a word, lays the
+edge of its own shadow over Fawnfare like a blanket. Then Prismell's eyestalk
+comes down into the frame, spotlight off, plain gray and kind.
 Motion: **TI~** (vi **SI~**) still hanging over the page, holding. 1.6 s: the
-breath; 3.0 s: nothing; 3.8 s: it hides. Bubbles at 4.6 s, 6.2 s and 8.2 s.
-Sound: the chord, held; it thins to one thread.
-EN: **Crackle:** …It's shy. <br> **Prismell:** Stage fright, darling. We've
-all had it. <br> **Prismell:** …I've had it.
-VI: **Crackle:** …Nó mắc cỡ. <br> **Prismell:** Run sân khấu thôi mà cưng. Ai
-cũng từng bị. <br> **Prismell:** …Ta cũng từng.
+breath; 3.0 s: nothing; 3.8 s: it hides. 6.6 s to 7.8 s: the Keepers turn,
+one after another. Bubbles at 4.6 s, 6.2 s, 8.8 s and 11.0 s. Sound: the
+chord, held; seven very large creatures shuffling round; it thins to one
+thread.
+EN: **Crackle:** …It's shy. <br> **Tidelotl:** NOBODY LOOK! By royal order!
+<br> **Prismell:** Stage fright, darling. We've all had it. <br>
+**Prismell:** …I've had it.
+VI: **Crackle:** …Nó mắc cỡ. <br> **Tidelotl:** KHÔNG AI ĐƯỢC NHÌN! Lệnh hoàng
+gia! <br> **Prismell:** Run sân khấu thôi mà cưng. Ai cũng từng bị. <br>
+**Prismell:** …Ta cũng từng.
 
 #### Panel 15 · close, two-shot · eye level · 10 s
 
@@ -782,11 +878,13 @@ middle, both of you leaning into it, eyes shut, the most careful collision in
 the season. From the touch, rings going out through seven colors and coming
 back as one. Its coat is turning as we watch: `newborn` to `tuned`, leaves
 opening from the fork to the tail.
-Motion: 0 s: lettered **bonk.**, small, lower case, with a full stop. 0.5 s:
-quiet. 1.0 s: **DO!** (vi **ĐÔ!**), the largest lettering of the story, green
+Motion: the page opens on the instant the player pressed, in the light of it,
+with the note already sounding. **bonk.** is on it from the start, small,
+lower case, with a full stop. 0 s: **DO!** (vi **ĐÔ!**), the largest lettering of the story, green
 for the first time, on a scale ramp of 0.4 s with a long fade; the page's
-frame fills with the same green. Light shake with it. Sound: **bonk**; the
-seven held notes; and the eighth, on top. The itch, gone.
+frame fills with the same green. Light shake with it. Sound: the seven held
+notes; and the eighth, on top, the player's own, carried over from the room
+without a break. The itch, gone.
 EN: (lettered only: **bonk.** **DO!**)
 VI: (chỉ có chữ vẽ: **bonk.** **ĐÔ!**)
 
@@ -825,9 +923,13 @@ Spike:** Àaa. Ra là ghế của NÓ.
 #### Panel 20 · medium · eye level · 11 s
 
 Draw: the Hall, everybody lying about on the floor, happy, too tired to go
-up. Fawnfare asleep in the middle across three champions. Voltkit counting on
+up. Fawnfare asleep in the middle across three champions, one of them
+Astrabun, who has never stayed anywhere this long and is not moving a whisker;
+a mochi waits by Fawnfare's nose. Snoozaku, for a cushion, behind them all. Voltkit counting on
 its claws. Auralynx, sitting, for once looking straight at **us**.
-Motion: camera pushes in very slowly on Auralynx (8 s). Bubbles at 0.6 s,
+Motion: camera pushes in very slowly on Auralynx (8 s). 1.4 s: Fawnfare
+twitches; one small gray dream comes up off it; Snoozaku, eyes shut, eats it,
+and the twitching stops. Bubbles at 0.6 s,
 3.2 s, 5.0 s and 7.6 s. As the third lands, every pair who are touching in the
 picture gets one thin ring of light between them, fading in over 1 s. Sound:
 the chord, low; under it, for the first time, a soft shimmer.
@@ -839,6 +941,42 @@ VI: **Voltkit:** Tám nốt. Chín hệ. Vậy ai giữ nốt Hào Quang? <br>
 **Auralynx:** Không ai hết. Hào Quang đâu phải một nốt. <br> **Auralynx:** Nó
 là tiếng ngân khi hai nốt chạm nhau. <br> **Auralynx:** Mấy bạn làm ra nó từ
 hồi còn ở cổng Plaza tới giờ.
+
+### One moment each
+
+Nobody is only in the crowd, and there is no roll call: each of these is
+something they do, mostly without a word, in a panel that is about something
+else.
+
+| Who                | Panel      | What they do                                                   |
+| ------------------ | ---------- | -------------------------------------------------------------- |
+| Cragmuff           | 13         | Puts its nose on the floor: "I was holding its roof."          |
+| Tidelotl           | 14         | "NOBODY LOOK! By royal order!": the one decree everybody obeys |
+| Inkpurr            | 14         | Lends its shadow to hide in                                    |
+| Snoozaku           | 20         | Eats the last bad dream in its sleep                           |
+| Prismell           | 14         | Turns its spotlight off, and says it has been scared too       |
+| Lumiwick           | 13         | Lands, and is no brighter than Fawnfare                        |
+| Fizz and Crackle   | 14, 21     | Crackle notices it is shy; Fizz wants to know how big it gets  |
+| Wombolder          | 8, 16, 18  | Says they were wrong; gives you its line; has dirt in its eye  |
+| Terradon, Mossloth | 10, 11, 21 | Remember; forgot; and are still arguing about it               |
+| Pangrove           | 2, 3       | Its sprout was right                                           |
+| Tidefin            | 8, 9       | Stands last; answers "See?"                                    |
+| Glacelle           | 9          | A rail of ice at hoof height                                   |
+| Duskveil           | 6          | Scares somebody at last, and takes its hood off                |
+| Shadopus           | 14         | Eight arms, sixteen eyes nobody is looking with                |
+| Mystowl            | 7          | "I didn't say."                                                |
+| Astrabun           | 20         | Stays put                                                      |
+| Lumoth             | 13         | Holds Lumiwick's string                                        |
+| Sunbara            | 10         | Lies down next to it; lends it the yuzu                        |
+| Halcyra            | 15         | Comes close                                                    |
+| Pyranda            | 6, 13      | First to see it is a baby; tells Lumiwick                      |
+| Cindrake           | 4, 6, 9    | Shouts; is sorry; stands in front                              |
+| Coilemur, Voltkit  | 12         | One holds the other down                                       |
+| Auralynx           | 12, 20     | One note short; what Aura is                                   |
+
+At most eight live rigs in a panel, as everywhere: in 6, 9, 14 and 20 the
+rest are painted into the middle layer, with these moments given to the live
+ones.
 
 ### The last pages
 
@@ -919,6 +1057,8 @@ whole comic today).
 | itch; wincing                                                        | ngứa; nhăn mặt                                                        | words          | what an unfinished scale does to a face                                                |
 | seed; "Things Grow" (page)                                           | hạt giống; (working) "Cây Thì Lớn Mà"                                 | item, page     | Mossloth's words in chapter 2                                                          |
 | bump back                                                            | húc chào lại                                                          | goal           | a hello, not a hit                                                                     |
+| "It takes two."                                                      | "Phải có hai người mới kêu."                                          | a bark         | the note needs two; panel 20 says why. Vietnamese "kêu" is to make a sound             |
+| "By royal order!"                                                    | "Lệnh hoàng gia!"                                                     | Tidelotl       | its chapter 2 words                                                                    |
 | "Tussle: a draw."                                                    | "Vờn xong: hòa."                                                      | stage end      | replaces "Victory"                                                                     |
 | Eighth Note (title, aura); Octave (entrance); First Note (look)      | (working) Nốt Thứ Tám; Quãng Tám; Nốt Đầu Tiên                        | rewards        | all three are shown to others                                                          |
 | DO RE MI FA SOL LA TI                                                | ĐÔ RÊ MI FA SON LA SI                                                 | lettered notes | as each chapter letters its own; es DO RE MI FA SOL LA SI; zh-Hans, ja, ko not checked |
@@ -939,9 +1079,9 @@ whole comic today).
   bạn" to the party, champions "mình", Wombolder "tui", Keepers "ta", Tidelotl
   "trẫm", Prismell "cưng"; Terradon and Mossloth are old friends: "bạn già".
   "La làng" (to raise the whole village) for "loudly" is Wombolder's.
-- **Lengths** (characters, counted by script over all 67 bubbles, captions
+- **Lengths** (characters, counted by script over all 68 bubbles, captions
   and replies in each language): the longest are, in English, panel 7 (65), panel 13 (62), panel 21 (60);
-  in Vietnamese, panel 3 (68), panel 0 (61), panel 7 (60). None is over 80.
+  in Vietnamese, panel 3 (68), panels 7 and 16 (60). None is over 80.
 - **Puns to carry by meaning:** "bonk" with its full stop; "Rule two: not
   today."; "I see." answering "See?" (vi "Thấy rồi." answering "Thấy chưa?");
   "dirt in my eye" (vi "bụi bay vô mắt").
@@ -955,17 +1095,20 @@ whole comic today).
 
 From [05-rewards.md](05-rewards.md):
 
-| For                                  | Coins        | Also                                                                                                                                                                                    |
-| ------------------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First clear of T1, T2 and T3         | 60 each      | 100 XP each; 2 Void Shards for the champion you won with                                                                                                                                |
-| First clear of T4, The Octave        | 150          | 200 XP; 8 shards                                                                                                                                                                        |
-| First clear of T5, First Tussle      | 100          | 100 XP; 2 shards; the title **Eighth Note** (Legendary); the **Eighth Note** aura and **Octave** entrance (Mythical tier, for every fighter); the Sproutling look **First Note** (Epic) |
-| Star chests at 5, 10 and 15 stars    | 80, 120, 200 | the stamp turns gold at 15                                                                                                                                                              |
-| **The stage list, everything done**  | **830**      | 600 XP, 16 shards, a title and three items                                                                                                                                              |
-| All eight seeds (with the region)    | 60           | the page "Things Grow"                                                                                                                                                                  |
-| **With the region, everything done** | **890**      |                                                                                                                                                                                         |
+| For                                  | Coins   | Also                                                                                                                                                                                                                                   |
+| ------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First clear of T1, T2 and T3         | 60 each | 100 XP each; 2 Void Shards for the champion you won with                                                                                                                                                                               |
+| First clear of T4, The Octave        | 150     | 200 XP; 8 shards                                                                                                                                                                                                                       |
+| First clear of T5, First Tussle      | 100     | 100 XP; 2 shards; the title **Eighth Note** (Legendary); the **Eighth Note** aura and **Octave** entrance (Mythical tier, for every fighter); the Sproutling look **First Note** (Epic); the **high DO** (vi ĐÔ) to sound in the Plaza |
+| Star chest, 5 stars                  | 80      | the finale's **comic stickers**                                                                                                                                                                                                        |
+| Star chest, 10 stars                 | 120     |                                                                                                                                                                                                                                        |
+| Star chest, 15 stars                 | 200     | the stamp turns gold                                                                                                                                                                                                                   |
+| **The stage list, everything done**  | **830** | 600 XP, 16 shards, a title, three items, a note, stickers                                                                                                                                                                              |
+| All eight seeds (with the region)    | 60      | the page "Things Grow"                                                                                                                                                                                                                 |
+| **With the region, everything done** | **890** |                                                                                                                                                                                                                                        |
 
-The three prizes come at the **first clear**, not at a star count: everyone
+The title, the three items and the note come at the **first clear**, not at
+a star count: everyone
 who finishes the story wears its ending. The stars pay coins, and count
 towards **In Tune** (all 183).
 
@@ -975,7 +1118,41 @@ clears (430) and the 5-star chest that five clears always open (80), for about
 chapter's 33. Nothing can be farmed: each is paid once per account, and a
 replay pays the 25 XP of a bot match. What people will want is what only this
 gives: an aura and an entrance no Shop sells, and Fawnfare at your heels,
-which others see.
+which others who finished see too.
+
+**No knockout finish.** Nobody is knocked out here, and the finale's last
+blow is the one the story asks you not to throw.
+
+**The high DO, and what it does with the other seven.** Each Keeper's note
+comes with its chapter; this one closes the scale. Proposed to LEAD and the
+note session, not decided:
+
+- **The whole octave.** Sound all eight in order, DO to DO, by the Plaza's
+  fountain, and the jets leap one after another in their colors. Only a
+  player who finished has all eight, everybody nearby sees it, and eight
+  friends with one note each can do it together. At most once a minute.
+- **Two notes meeting.** When two players sound notes within half a second
+  and near each other, one thin ring of light opens between them and fades:
+  panel 20's Aura, and the reason to carry a note at all.
+- **A hollow of leaves in your den**, beside the small Keepers, with
+  Fawnfare asleep in it some evenings. Visitors who haven't finished see only
+  the leaves. The dens' session reads a chapter's `keeper`, and the finale
+  has none, so this needs a row of its own.
+
+None pays anything or makes a fighter stronger.
+
+**Stickers.** The four panels that would make the best ones:
+
+| Panel | The picture                                 | Words (EN)       | Words (VI)              | For                              |
+| ----- | ------------------------------------------- | ---------------- | ----------------------- | -------------------------------- |
+| 1     | Cindrake, a paw to its mouth, shouting      | EVERYBODY QUIET! | IM LẶNG HẾT COI!        | a noisy party                    |
+| 12    | Voltkit off the ground, held by one ankle   | AND?!            | RỒI SAO NỮA?!           | waiting for someone to finish    |
+| 10    | Mossloth, one eye open, a snail on its head | What year is it? | Năm nay năm mấy rồi ta? | back after a while; a long queue |
+| 18    | Wombolder from behind, shoulders up         | Dirt in my eye.  | Bụi bay vô mắt tui.     | losing; winning; both            |
+
+**No Fawnfare on a sticker**, however good panel 5 would look: a sticker is
+seen by players in chapter 2, and it is the story's one real secret. The same
+goes for the shelf the stickers are shown on before they are won.
 
 The items, for whoever draws them: the **Eighth Note** aura is the ring from
 panel 20, seven thin colors that meet in one, brighter for a moment whenever
@@ -1005,6 +1182,9 @@ twigs and a coat of new leaves.
 - By a script: every bubble's length, and that each panel has as many lines in
   Vietnamese as in English; the ring's coordinates and the timings in the
   build list, by arithmetic.
+- That a comic reports it was skipped (`comic-screen.ts`), and that every
+  champion has two friendship deeds in stages where it fights (by a script,
+  over the eight documents' rows and #1552's chapter 1).
 - Against the seven chapters' documents: each question's opening and clue, the
   fountain's jets, the eighth chair, the bottle, Tidelotl's "See?".
 
@@ -1013,6 +1193,9 @@ twigs and a coat of new leaves.
 - Nothing was run: every wave, health, speed, time and length here is a
   guess, "about 15 minutes" too.
 - Whether seven bosses' art fits in an older phone's memory at once (T4).
+- Whether players understand the first seconds of "Shh" and the lit eighth
+  button without help: watch somebody play both before it ships.
+- Whether two allies make T3 too easy.
 - Whether the six languages' chapter 1 line works in the player's mouth: read
   in English and Vietnamese only.
 - Whether "bump back" within half a second feels fair on a real connection;

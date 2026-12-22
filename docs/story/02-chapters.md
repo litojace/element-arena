@@ -109,8 +109,10 @@ from one run):
    hit a copy", "with a champion of this element").
 
 Twenty-four stars a chapter; chests at 6, 12, 18 and 24, as chapter 1's
-on main (`chapters/c1.ts`)
-([05-rewards.md](05-rewards.md)).
+on main (`chapters/c1.ts`): comic stickers, the frame, shards, and the
+Keeper's knockout finish ([05-rewards.md](05-rewards.md)). The Keeper itself
+gives the title, the stamp, its note to sound in the Plaza, and a small
+Keeper that moves into your den.
 
 **Encore** (new, from the review's point 6). Once a stage has its third
 star, its **Encore** opens: the same stage with every bot at Hard and the
@@ -887,7 +889,9 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
      us." Then your reply, one choice only: "▸ I was wrong." Then the
      Echoes the whole season of tussling shook loose come for the humming
      (Tidelotl was half right), the last of them **your own**. Keep it safe,
-     with Cindrake beside you, who came to snuff it. It follows you.
+     with Cindrake beside you, who came to snuff it, and Auralynx. Before
+     the first wave it backs away from you when you walk at it, and comes
+     to you when you stand still. Then it follows you.
   4. **The Octave** (a medley, under a minute). The seven Keepers arrive
      together and each plays its note once, fast, in order: a Shared Meteor
      you stand under, a bubble you pop, a lantern you catch, a rune you
@@ -902,7 +906,9 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
      `story.ch1.opening.newOnes`, the first line the player ever heard).
      Fawnfare against you, one on one. It has one move, a headbutt that
      does 1 damage. You cannot lose, and it cannot fall: at 1 health it
-     sits down dizzy and laughs. The stage ends when it lands one. Terradon: "Same note as mine. Higher. That's what a seed
+     sits down dizzy and laughs. When it lands one,
+     everything holds, and the last note is **the player's to sound**: you
+     bump back, and it rings. Terradon: "Same note as mine. Higher. That's what a seed
      does to a mountain." **DO!** (vi: **ĐÔ!**)
 - **First Tussle's stars** (review point 14), none can be failed: ★ clear
   it; ★★ let it land within ten seconds; ★★★ bump back: land a basic
@@ -912,8 +918,10 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
   by bumping into it). The server counts it: a basic hit on Fawnfare and
   its headbutt landing, by time. The finale has fifteen stars, and the
   story 183 (seven chapters of 24, and these).
-- **Moment:** a baby's 1-damage headbutt lands, you bump back, and you hear
-  its note.
+- **Moment:** a baby's 1-damage headbutt lands, everything waits for you,
+  you bump back, and that is its note.
+- **For a player who skips comics**, every stage opens with a few seconds of
+  its own that carry the reveal, "I was wrong." and the line.
 - **Every question answered** (the table above, "The mystery thread");
   no cliffhanger, one door left open: one day the newborn grows up.
 - **Last pages.** Auralynx on Aura. Mossloth: "Told you it would sort

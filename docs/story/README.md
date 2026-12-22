@@ -39,7 +39,9 @@ thạch chung rơi xuống đầu Cragmuff, và bạn chọn bước vào đứn
 **Phần thưởng** (chỉ xu, mảnh và đồ trang trí, không có sức mạnh): 9.300
 xu cho toàn bộ, trả một lần (8.260 cho bảy chương), 240 mảnh Hư Không
 cho tướng bạn dùng, mỗi chương một danh hiệu "Bestie của <boss>", một
-khung avatar, một màn ra sân Huyền thoại và một con dấu; den mới ở giữa truyện; hào quang và màn ra
+khung avatar, một con dấu, bộ sticker truyện tranh, một nốt nhạc để ngân ở
+Plaza, một boss tí hon dọn về den và một đòn kết liễu kiểu boss (chương 1
+có thêm màn ra sân Trail's End); den mới ở giữa truyện; hào quang và màn ra
 sân Thần thoại khi xong. Chơi lại không được thêm xu.
 
 **Đã chốt** (chủ game trả lời trong session của LEAD ngày 17/12, LEAD
@@ -139,9 +141,14 @@ tướng do server quyết, theo màn đã qua. Không có gì cần bạn quy�
 **Rút gọn (22/12).** Mỗi chương còn 8 màn, 24 sao (rương ở 6, 12, 18, 24
 sao), khoảng 14–16 khung truyện chính, theo đúng cách chương 1 đã rút trên
 main. Bỏ hai màn yếu nhất mỗi chương; lý do ghi trong từng chương. Tổng xu
-từ 9.440 còn 9.300, mảnh từ 198 lên 240, thêm một màn ra sân mỗi chương.
+từ 9.440 còn 9.300, mảnh từ 198 lên 240.
 Cả truyện có 183 sao. Mỗi chương có thêm khung "Tập trước", và một khung
 đen "Trong bóng tối" mà chỉ người chơi thấy.
+
+**Phần thưởng mới (21/12, chủ game chọn, LEAD chuyển lời ở #320).** Sticker
+ở rương 6 sao; nốt nhạc và boss tí hon khi thắng boss; đòn kết liễu ở rương
+24 sao, thay màn ra sân ở chương 2–7. Xu, XP và mảnh giữ nguyên. Phần kết
+cho nốt ĐÔ cao, nốt thứ tám, và chính người chơi là người ngân nó lên.
 
 ## The documents
 
