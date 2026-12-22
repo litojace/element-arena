@@ -100,9 +100,26 @@ of **that layer's picture**:
   layer: "mid", spot: { x: 35, bottom: 23.4, height: 11.5 } }
 ```
 
-They keep their still, breathe slowly, and move with the layer; `tilt`
-leans them from their feet. A painted thing that moves takes `layer` too
+They keep their still, breathe slowly, and move with the layer. A painted thing that moves takes `layer` too
 (`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
+
+## Lying down, upside down, dropping in
+
+`tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
+asleep on its feet, 90 lies on its side, 180 hangs upside down. A skin's
+effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
+turned figure's: its lowest point, and its height as it lies. Give one in
+the air or on a thing `noShadow`. A bubble points at an upside-down
+speaker's cheek, on the bubble's own side.
+
+`fall: { at, ms }` drops an actor in from over the panel, faster and
+faster, landing at `at + ms`: put the landing's sound, lettering and shake
+there. With Reduce motion it is simply there from the landing on.
+
+A camera with an `at` holds its first shot until then ("holds, then pushes
+in"). A bubble's tail aims where its speaker is **at the end**, so on a big
+push in let the bubble pop in once the camera is most of the way there.
+Rigs are drawn sharp for a zoom up to 2.
 
 ## Lettered sound
 

@@ -30,6 +30,7 @@ import {
   actorFrame,
   finalMood,
   moodAt,
+  motionEnds,
   cameraOf,
   panelMs,
   readingMs,
@@ -38,7 +39,10 @@ import {
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
-import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import type {
+  ComicActor,
+  ComicPanel,
+} from "../../apps/client/src/story/comic/comic-types";
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
@@ -303,6 +307,58 @@ describe("a panel playing (motion comic)", () => {
       alpha: 1,
       dy: 0,
     });
+  });
+
+  it("drops a figure in from over the panel, faster and faster", () => {
+    const faller: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 30, height: 40 },
+      fall: { at: 1000, ms: 400 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(faller, ms, ms - 16, heldMove, still);
+    expect(at(900).alpha).toBe(0);
+    // Its lowest point starts on the panel's top edge.
+    expect(at(1000)).toMatchObject({ alpha: 1, dy: -(100 - 30) / 40 });
+    const first = at(1200).dy - at(1000).dy,
+      second = at(1400).dy - at(1200).dy;
+    expect(second).toBeGreaterThan(first * 2);
+    expect(at(1400).dy).toBeCloseTo(0);
+    expect(at(5000).dy).toBeCloseTo(0);
+    // Reduce motion: it is there from its landing on, never on its way.
+    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
+  });
+
+  it("counts a camera that starts late, and a fall, as motion to wait for", () => {
+    const panel: ComicPanel = {
+      backdrop: "heights-deck",
+      width: 1,
+      ms: 1000,
+      camera: {
+        from: { x: 0, y: 0, zoom: 1 },
+        to: { x: 0, y: 0, zoom: 2 },
+        ms: 1500,
+        at: 2400,
+      },
+      actors: [],
+    };
+    expect(motionEnds(panel)).toBe(3900);
+    expect(
+      motionEnds({
+        ...panel,
+        camera: undefined,
+        actors: [
+          {
+            who: "astrabun",
+            pose: "idle",
+            spot: { x: 50, bottom: 30, height: 40 },
+            fall: { at: 1000, ms: 400 },
+          },
+        ],
+      }),
+    ).toBe(1400);
   });
   it("Auto waits for the words to be read, longer for a longer line", () => {
     expect(readingMs("Bring it.")).toBeLessThan(

@@ -5,6 +5,7 @@
  */
 import { FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
+import { shipDeck } from "./heights-deck";
 import { observatory, observatoryShade } from "./heights-dome";
 import { fence, sheepCloud } from "./heights-field";
 import { duskShade, groundShade } from "./heights-form";
@@ -327,6 +328,7 @@ export const HEIGHTS_SET = {
       scale: DEN_SCALE,
       paint: (c) => shipRail(c, DUSK),
     },
+    "heights-deck": big((c) => shipDeck(c, DUSK)),
     "heights-sheep": {
       ...STIR_BOX,
       // Sharper: a small picture, seen at the camera's closest.

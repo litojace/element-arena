@@ -34,6 +34,8 @@ const MAX_LEAN = 62;
 /** Where a figure's head is aimed at: this share down from its top (0:
  * the crown, so the tip stops TAIL_GAP above it). */
 export const HEAD_AIM = 0;
+/** An upside-down figure's cheek: how far down it, how far to the side. */
+const OVER_CHEEK = { down: 0.6, side: 0.38 };
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -85,7 +87,7 @@ export type Box = { left: number; top: number; width: number; height: number };
 /**
  * Where a bubble's speaker's head is, in the panel's pixels: the top of its
  * figure as the reader sees it (the camera's last frame, which is where a
- * panel rests), or the data's x at the panel's middle when the speaker
+ * panel rests; upside down, the cheek on the bubble's side), or the data's x at the panel's middle when the speaker
  * isn't in the panel.
  */
 function headOf(
@@ -101,6 +103,15 @@ function headOf(
   const originY = frame.top + panel.clientTop;
   if (figure) {
     const r = figure.getBoundingClientRect();
+    if (r.width && r.height && figure.dataset.over !== undefined) {
+      const slot = bubble.parentElement!.getBoundingClientRect();
+      const middle = r.left + r.width / 2;
+      const side = slot.left + slot.width / 2 < middle ? -1 : 1;
+      return {
+        x: middle + side * r.width * OVER_CHEEK.side - originX,
+        y: r.top + r.height * OVER_CHEEK.down - originY,
+      };
+    }
     if (r.width && r.height)
       return {
         x: r.left + r.width / 2 - originX,

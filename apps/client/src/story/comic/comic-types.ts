@@ -62,7 +62,12 @@ export interface ComicActor {
    * or asleep on their feet.
    */
   layer?: SceneryLayer;
-  /** Leaning, in degrees, from its feet (asleep standing up). */
+  /**
+   * Turned about its own middle, in degrees clockwise: leaning asleep on
+   * its feet, lying down (90), upside down (180). Its spot is then the
+   * turned figure's: its lowest point, and its height as it lies. Champions
+   * and pets.
+   */
   tilt?: number;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
@@ -90,6 +95,8 @@ export interface ComicActor {
   noShadow?: boolean;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
+  /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
+  fall?: { at: number; ms: number };
 }
 
 export interface ComicBubble {
@@ -186,9 +193,10 @@ export interface ComicPanel {
   /**
    * The camera's slow move while the panel plays: from one shot to another
    * over `ms` (a push in, a drift). The farther layers of the backdrop move
-   * less (parallax). Still with Reduce motion.
+   * less (parallax). It holds its first shot until `at`. Still with Reduce
+   * motion.
    */
-  camera?: { from: CameraShot; to: CameraShot; ms: number };
+  camera?: { from: CameraShot; to: CameraShot; ms: number; at?: number };
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**

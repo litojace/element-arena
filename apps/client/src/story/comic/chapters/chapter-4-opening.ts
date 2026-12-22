@@ -1,7 +1,7 @@
 /**
- * Chapter 4's opening comic, before its first stage (T1): panel 1 of
+ * Chapter 4's opening comic, before its first stage (T1): panels 1 and 2 of
  * docs/story/chapter-4.md on claude/story-design (section 10, "Opening",
- * with its drawing and motion notes). Panels 2 to 4 follow.
+ * with its drawing and motion notes). Panels 3 and 4 follow.
  */
 import type { Comic } from "../comic-types";
 
@@ -95,6 +95,112 @@ export const CHAPTER_4_OPENING: Comic = {
           ],
           caption: "story.ch4.opening.higher",
           captionAt: 700,
+        },
+      ],
+    },
+    {
+      // Panel 2 · wide, then close · 5.5 s: everyone on the airship asleep,
+      // and Astrabun drops in on you, upside down.
+      id: "deck",
+      panels: [
+        {
+          backdrop: "heights-deck",
+          width: 1,
+          ms: 5500,
+          // "A snore, a whistle of air, a soft thump."
+          cues: [
+            { at: 700, cue: "snore", volume: 0.5 },
+            { at: 1100, cue: "hop" },
+            { at: 1600, cue: "boing" },
+          ],
+          shake: { at: 1600, strength: "light" },
+          // Wide until it has landed, then into its grin; it speaks once the
+          // camera is most of the way there, so its bubble points at it.
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 6, y: -9, zoom: 2.2 },
+            at: 2000,
+            ms: 1500,
+          },
+          actors: [
+            {
+              // Asleep at the wheel, steering perfectly.
+              who: "skye",
+              pose: "idle",
+              mood: "happy",
+              facing: "right",
+              layer: "mid",
+              tilt: 7,
+              spot: { x: 31.4, bottom: 18.6, height: 21 },
+            },
+            {
+              // Asleep over the mast, upside down.
+              who: "mystowl",
+              pose: "idle",
+              mood: "happy",
+              layer: "mid",
+              tilt: 180,
+              noShadow: true,
+              spot: { x: 65.6, bottom: 67, height: 21 },
+            },
+            {
+              // On the coil of rope; awake, once someone lands on it.
+              who: "you",
+              pose: "idle",
+              mood: "happy",
+              moods: [{ at: 3200, mood: "normal" }],
+              tilt: 90,
+              noShadow: true,
+              spot: { x: 47.2, bottom: 21.5, height: 21 },
+            },
+            {
+              who: "astrabun",
+              pose: "idle",
+              mood: "happy",
+              moods: [{ at: 1700, mood: "normal" }],
+              tilt: 180,
+              noShadow: true,
+              fall: { at: 1150, ms: 450 },
+              spot: { x: 46.5, bottom: 32, height: 44 },
+            },
+          ],
+          sounds: [
+            {
+              text: "Zzz",
+              x: 80,
+              bottom: 74,
+              tilt: -8,
+              size: "soft",
+              at: 800,
+              drift: true,
+            },
+            {
+              text: "BOING",
+              x: 19,
+              bottom: 47,
+              tilt: -7,
+              size: "loud",
+              at: 1600,
+            },
+          ],
+          bubbles: [
+            {
+              who: "astrabun",
+              line: "quips.astrabun.land",
+              left: 61,
+              right: 3,
+              top: 9,
+              at: 2600,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.opening.awake",
+              left: 61,
+              right: 3,
+              top: 44,
+              at: 4000,
+            },
+          ],
         },
       ],
     },

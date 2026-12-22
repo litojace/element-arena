@@ -90,8 +90,9 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
     );
   out.at(-1)?.setAttribute("data-who", a.who);
   if (painted) {
-    const figure = placed(painted, "sc-actor", a.spot, a.tilt);
+    const figure = placed(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
+    if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     figure.dataset.pose = a.pose;
     out.push(figure);
   }
@@ -230,6 +231,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--cam-ms": `${camera.ms}ms`,
+    "--cam-at": `${camera.at ?? 0}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,
     "--cam-z0": String(camera.from.zoom),

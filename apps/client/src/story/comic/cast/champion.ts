@@ -4,7 +4,7 @@ import { rigAssets } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import type { SkinLook } from "../../../creature-design";
 import { poseFor } from "../comic-actors";
-import type { ComicRig, RigMaker } from "./guest";
+import { FIGURE_MIDDLE, tiltOf, type ComicRig, type RigMaker } from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
 const SEATED_MS = 1000;
@@ -26,6 +26,8 @@ export const championRig =
         drawn = true;
         rig.root.setScale(scale);
         rig.render(poseFor(order, held, speed, mood), x, y, now, alpha, false);
+        const tilt = tiltOf(order);
+        if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },
       destroy: () => rig.destroy(),
     };

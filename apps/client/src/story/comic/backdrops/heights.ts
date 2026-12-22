@@ -7,6 +7,9 @@
  * - middle: the floating stones: Pillow Port and its dock, the Sheep Field,
  *   the Observatory, the rope bridges and the marble steps between them;
  * - near: the rail of the airship you wake on.
+ *
+ * heights-deck is that airship's own deck, over the same sky: the wheel,
+ * the mast, the coil of rope you sleep on, the balloon's belly on top.
  */
 import type { Backdrop } from "./backdrop";
 
@@ -16,6 +19,14 @@ export const HEIGHTS_BACKDROPS = {
       far: [{ picture: "heights-far" }],
       mid: [{ picture: "heights-mid" }],
       near: [{ picture: "heights-rail", anchor: "left" }],
+    },
+    ground: "painted",
+    light: "dusk",
+  },
+  "heights-deck": {
+    layers: {
+      far: [{ picture: "heights-far" }],
+      mid: [{ picture: "heights-deck" }],
     },
     ground: "painted",
     light: "dusk",

@@ -45,15 +45,21 @@ export interface LiveActor {
   painted: PaintedPose;
 }
 
-interface Playing {
+/** How a panel plays its cast. */
+export interface PlayOptions {
+  /** Reduce motion: poses change, nothing walks, slides or rises. */
+  still: boolean;
+  /** How close its camera comes: the cast is drawn sharp for it. */
+  zoom: number;
+}
+
+interface Playing extends PlayOptions {
   host: HTMLElement;
   cast: (LiveActor & { rig: ComicRig; last: number })[];
   start: number;
   width: number;
   height: number;
   watch: ResizeObserver;
-  /** Reduce motion: poses change, nothing walks, slides or rises. */
-  still: boolean;
 }
 
 /**
@@ -62,6 +68,9 @@ interface Playing {
  * every pixel each frame (measured: panel 3, two rigs, at 4× slower CPU).
  */
 const LIVE_DENSITY = 1.5;
+
+/** Up to this close, a camera's push in stays sharp; closer, it softens. */
+const CLOSE_UP = 2;
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
 const CAST_DEPTH = 10;
@@ -185,7 +194,12 @@ export class ComicRigGame {
    * story.css) at its size, and the cast moves from now. `shown` runs once
    * the first frame is drawn, so the panel can hide its stills.
    */
-  play(host: HTMLElement, cast: LiveActor[], shown: () => void, still = false) {
+  play(
+    host: HTMLElement,
+    cast: LiveActor[],
+    shown: () => void,
+    options: PlayOptions,
+  ) {
     this.stop();
     const { game } = this;
     const rect = host.getBoundingClientRect();
@@ -197,7 +211,7 @@ export class ComicRigGame {
       width: rect.width,
       height: rect.height,
       watch: new ResizeObserver(() => this.fit()),
-      still,
+      ...options,
     };
     this.playing = playing;
     game.canvas.classList.add("sc-live");
@@ -225,10 +239,10 @@ export class ComicRigGame {
     // The camera layer is scaled by its own move; its box is the panel's.
     p.width = p.host.offsetWidth || rect.width;
     p.height = p.host.offsetHeight || rect.height;
-    this.density = Math.min(
-      LIVE_DENSITY,
-      previewDensity(window.devicePixelRatio || 1),
-    );
+    // A camera that comes close enlarges the canvas: more pixels for it.
+    this.density =
+      Math.min(LIVE_DENSITY, previewDensity(window.devicePixelRatio || 1)) *
+      Math.min(CLOSE_UP, Math.max(1, p.zoom));
     this.game.scale.resize(
       Math.max(1, Math.round(p.width * this.density)),
       Math.max(1, Math.round(p.height * this.density)),

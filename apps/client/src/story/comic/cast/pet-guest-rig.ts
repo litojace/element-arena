@@ -8,6 +8,7 @@ import {
   type PetSkin,
 } from "../../../../../../packages/shared/src/pets";
 import type { AnimationState } from "../../../animation/controller";
+import { turnAbout } from "../../../animation/turn-about";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { PET_VIEWS, type PetView } from "../../../pets/pet-art";
 import {
@@ -28,7 +29,7 @@ import {
   type PetTrick,
 } from "../../../pets/pet-rig";
 import type { PoseOrder } from "../comic-actors";
-import type { ComicRig, RigMaker } from "./guest";
+import { FIGURE_MIDDLE, tiltOf, type ComicRig, type RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -127,6 +128,9 @@ class PetGuest implements ComicRig {
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
     this.place(pose);
     this.root.setPosition(x, y).setScale(scale).setAlpha(alpha);
+    const tilt = tiltOf(order);
+    if (tilt)
+      turnAbout(this.root, { x, y }, { x, y: y - FIGURE_MIDDLE * scale }, tilt);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
   private place(pose: { lift: number; tilt: number; sx: number; sy: number }) {

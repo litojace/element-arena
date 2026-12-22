@@ -6,7 +6,7 @@
  * there; the picture is empty). All of it by one perspective
  * (heights-view.ts).
  */
-import { css, ink, mix, pen, trace, type Ctx } from "./brush";
+import { css, ink, mix, pen, type Ctx } from "./brush";
 import { crate, crateLid, type Crate } from "./heights-cargo";
 import { form } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
@@ -18,7 +18,8 @@ import {
   railPoint,
   type Rail,
 } from "./heights-rail";
-import { seen, type Point3, type View } from "./heights-view";
+import { planks } from "./heights-planks";
+import type { Point3, View } from "./heights-view";
 
 /** The picture's size, in the frame's units. */
 export const RAIL_SIZE = { w: 1000, h: 900 } as const;
@@ -27,8 +28,6 @@ const VIEW: View = { x: 1150, eye: 1.6, focal: 1200 };
 const CRATE: Crate = { across: -4.14, away: 5.3, w: 0.78, h: 0.5, deep: 0.42 };
 /** The middle of its lid, where a sleeper's feet go (picture units). */
 export const CRATE_LID = crateLid(VIEW, CRATE);
-
-type Pts = [number, number][];
 
 /** The bow's round: where the straight side ends, and its two radii. */
 const BOW = { across: -3.9, away: 3.2, rx: 2.7, rz: 2.8 };
@@ -59,41 +58,24 @@ export function shipRail(c: Ctx, light: HeightsLight) {
   const stayAt = railPoint(RAIL, -0.32, RAIL_UP);
   stay(c, stayAt, light);
   sandbag(c, ...railPoint(RAIL, 0.36, RAIL_UP - RAIL_CAP), light);
-  deck(c, light);
+  planks(
+    c,
+    {
+      view: VIEW,
+      floor: [...along(RAIL, 0, 0), [-300, 1700]],
+      box: { x: -20, y: 780, w: 860, h: 140 },
+      far: BOW.away + BOW.rz,
+      wide: 0.26,
+      rows: 9,
+      from: -9,
+      to: 0,
+      joints: -7,
+    },
+    light,
+  );
   railing(c, RAIL, light);
   lashing(c, stayAt, light);
   crate(c, VIEW, CRATE, light);
-}
-
-/** Planks running the ship's length, level, wider as they come nearer. */
-function deck(c: Ctx, light: HeightsLight) {
-  const floor: Pts = [...along(RAIL, 0, 0), [-300, 1700]];
-  const box = { x: -20, y: 780, w: 860, h: 140 };
-  form(c, (p) => trace(p, floor), box, HEIGHTS.wood, light, {
-    seed: 8,
-    line: 2,
-    round: 0.35,
-    grain: 0.8,
-    wood: 0,
-    pattern: (p) => {
-      const far = BOW.away + BOW.rz,
-        wide = 0.26;
-      for (let k = 1; k < 9; k++) {
-        const away = far - k * wide;
-        p.beginPath();
-        p.moveTo(...seen(VIEW, [-9, 0, away]));
-        p.lineTo(...seen(VIEW, [0, 0, away]));
-        ink(p, 2, 0.5);
-        // Where one plank ends and the next begins.
-        for (let across = -7 + ((k * 1.7) % 2.3); across < 0; across += 2.3) {
-          p.beginPath();
-          p.moveTo(...seen(VIEW, [across, 0, away]));
-          p.lineTo(...seen(VIEW, [across, 0, away + wide]));
-          ink(p, 1.8, 0.45);
-        }
-      }
-    },
-  });
 }
 
 /** A rope from the rail up to the balloon, out of the picture. */
