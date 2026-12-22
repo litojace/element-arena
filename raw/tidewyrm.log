@@ -1,0 +1,5 @@
+min, 5%, median, 95%, max; share 1.00 = a fair share
+tidewyrm x2 plays wins 17/24 | share 0.67 0.78 1.01 1.22 max 1.33 | revives 0.00 0.00 0.00 1.00 max 2.00 | chores 0.00 1.00 4.00 7.00 max 8.00
+tidewyrm x2 idle  wins 3/24 | share 0.00 0.00 0.00 0.00 max 0.00 | revives 0.00 0.00 0.00 0.00 max 0.00 | chores 0.00 0.00 0.00 0.00 max 0.00
+tidewyrm x4 plays wins 23/24 | share 0.70 0.75 1.01 1.27 max 1.40 | revives 0.00 0.00 0.00 4.00 max 5.00 | chores 0.00 0.00 2.00 4.00 max 5.00
+tidewyrm x4 idle  wins 20/24 | share 0.00 0.00 0.00 0.00 max 0.00 | revives 0.00 0.00 0.00 0.00 max 1.00 | chores 0.00 0.00 0.00 0.00 max 0.00

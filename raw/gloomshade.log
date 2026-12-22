@@ -1,0 +1,5 @@
+min, 5%, median, 95%, max; share 1.00 = a fair share
+gloomshade x2 plays wins 22/24 | share 0.69 0.78 1.00 1.22 max 1.31 | revives 0.00 0.00 0.00 0.00 max 1.00 | chores 0.00 0.00 2.00 5.00 max 6.00
+gloomshade x2 idle  wins 11/24 | share 0.00 0.00 0.00 0.00 max 0.00 | revives 0.00 0.00 0.00 0.00 max 0.00 | chores 0.00 0.00 0.00 0.00 max 0.00
+gloomshade x4 plays wins 24/24 | share 0.46 0.70 1.02 1.28 max 1.43 | revives 0.00 0.00 0.00 3.00 max 7.00 | chores 0.00 0.00 0.00 3.00 max 7.00
+gloomshade x4 idle  wins 18/24 | share 0.00 0.00 0.00 0.00 max 0.00 | revives 0.00 0.00 0.00 0.00 max 1.00 | chores 0.00 0.00 0.00 0.00 max 0.00

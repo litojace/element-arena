@@ -1,0 +1,5 @@
+min, 5%, median, 95%, max; share 1.00 = a fair share
+somnara x2 plays wins 17/24 | share 0.73 0.78 1.01 1.22 max 1.27 | revives 0.00 0.00 0.00 0.00 max 1.00 | chores 4.00 5.00 10.00 14.00 max 14.00
+somnara x2 idle  wins 0/24 | share 0.00 0.00 0.00 0.00 max 0.00 | revives 0.00 0.00 0.00 0.00 max 0.00 | chores 0.00 0.00 0.00 0.00 max 0.00
+somnara x4 plays wins 18/24 | share 0.63 0.66 1.02 1.33 max 1.40 | revives 0.00 0.00 0.00 2.00 max 3.00 | chores 0.00 0.00 4.00 8.00 max 13.00
+somnara x4 idle  wins 3/24 | share 0.00 0.00 0.00 0.00 max 0.00 | revives 0.00 0.00 0.00 0.00 max 0.00 | chores 0.00 0.00 0.00 0.00 max 0.00
