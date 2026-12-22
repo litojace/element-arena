@@ -1,5 +1,5 @@
 import { BATTLE_GROUND_FLAT } from "../../ground";
-import { easeIn, easeOut, hash, life, mix, pop, span } from "../fx-timing";
+import { easeIn, easeOut, hash, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import { softPool, stageAt, TAU, type G, type Pt, type Stage } from "./shapes";
 
@@ -25,12 +25,22 @@ const INK = 0x6b2f06,
 const SHADOW = 0x1b1230;
 
 /** The star's middle: behind the shoulders, so the face stays clear. */
-const HEART: Pt = { x: 0, y: -70 };
+const HEART: Pt = { x: 0, y: -67 };
 /**
- * The eight blades, from straight up, clockwise: how long each is. The lower
- * ones end at the floor behind the fighter.
+ * The eight blades, from straight up, clockwise: which way (degrees from up)
+ * and how long. The upper slanting ones lean out, so they show on both sides
+ * of the name over the fighter; the lower ones end at the floor behind it.
  */
-const BLADES = [106, 94, 154, 80, 62, 80, 154, 94];
+const BLADES = [
+  { way: 0, long: 106 },
+  { way: 57, long: 132 },
+  { way: 92, long: 160 },
+  { way: 132, long: 84 },
+  { way: 180, long: 62 },
+  { way: 228, long: 84 },
+  { way: 268, long: 160 },
+  { way: 303, long: 132 },
+];
 
 /** How long the blades are at `t`, as a share: out with a snap, then in. */
 const openAt = (t: number) =>
@@ -81,8 +91,8 @@ function star(
     blade(
       g,
       s,
-      (i / 8) * TAU - Math.PI / 2 + turn,
-      BLADES[i] * size,
+      (BLADES[i].way / 360) * TAU - Math.PI / 2 + turn,
+      BLADES[i].long * size,
       wide * (i % 2 ? 0.8 : 1),
       tones,
       alpha,
@@ -266,14 +276,6 @@ export const NOVA: DrawnEntrance = {
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       open = openAt(t);
-    // The floor it draws its light from goes dim, until the burst.
-    softPool(
-      under,
-      s,
-      { x: 0, y: 0, w: 330, flat },
-      SHADOW,
-      0.62 * life(t, 0.05, 0.45, BURST, BURST + 0.12),
-    );
     floorLight(under, s, open, flat);
     gather(under, s, t, flat, plain);
     bead(under, s, t);
