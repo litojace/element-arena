@@ -186,20 +186,16 @@ function arm(g: G, s: Stage, f: Friend, pose: Pose, a: number, plain: boolean) {
       x: pose.wrist.x - along.x * 8,
       y: pose.wrist.y - along.y * 8,
     };
+  const u = s.u * Math.min(1, pose.out * 1.6);
   for (const i of [-1, 1, 0]) {
     const p = s.at({
       x: cuff.x - along.y * 6.4 * i,
       y: cuff.y + along.x * 6.4 * i,
     });
-    disc(g.fillStyle(INK, a), p.x, p.y, 5.3 * s.u);
-    disc(g.fillStyle(GOLD.shade, a), p.x, p.y, 3.9 * s.u);
-    disc(
-      g.fillStyle(GOLD.base, a),
-      p.x - 0.5 * s.u,
-      p.y - 0.7 * s.u,
-      2.9 * s.u,
-    );
-    disc(g.fillStyle(0xffffff, a), p.x - 1.2 * s.u, p.y - 1.5 * s.u, 0.9 * s.u);
+    disc(g.fillStyle(INK, a), p.x, p.y, 5.3 * u);
+    disc(g.fillStyle(GOLD.shade, a), p.x, p.y, 3.9 * u);
+    disc(g.fillStyle(GOLD.base, a), p.x - 0.5 * u, p.y - 0.7 * u, 2.9 * u);
+    disc(g.fillStyle(0xffffff, a), p.x - 1.2 * u, p.y - 1.5 * u, 0.9 * u);
   }
 }
 
@@ -408,8 +404,8 @@ export const HIGH_FIVE: DrawnVictory = {
       under,
       s,
       { x: MEET.x + 16, y: 2, w: 150, flat },
-      GOLD.base,
-      0.45 * glow,
+      GOLD.lit,
+      0.24 * glow,
     );
     burst(under, s, t, a, plain);
     confetti(under, s, t, a, plain);
