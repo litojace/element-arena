@@ -16,12 +16,9 @@ import { CHARACTERS } from "@arena/shared";
 import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import { cameraOf } from "./comic-timing";
-import {
-  BACKDROP_LAYERS,
-  LAYER_DEPTH,
-  isVale,
-  type LayerName,
-} from "./comic-backdrops";
+import { BACKDROPS } from "./backdrops";
+import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
+import { layersOf } from "./comic-backdrops";
 import type {
   ComicActor,
   ComicBubble,
@@ -120,7 +117,7 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
-  node.textContent = s.text;
+  node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
 }
@@ -170,7 +167,7 @@ const layer = (name: LayerName) =>
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const vale = isVale(panel.backdrop);
+  const { ground } = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--cam-ms": `${camera.ms}ms`,
@@ -183,6 +180,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   });
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
+  figure.classList.toggle("is-scenery", ground === "painted");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -190,9 +188,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     shake.style.setProperty("--shake-at", `${panel.shake.at}ms`);
   }
   const shot = el("div", "sc-shot");
-  const layers = BACKDROP_LAYERS[panel.backdrop];
+  const layers = layersOf(panel.backdrop);
   for (const name of layers) if (name !== "near") shot.append(layer(name));
-  if (!vale && panel.backdrop !== "close") shot.append(el("div", "sc-ground"));
+  if (ground === "strip") shot.append(el("div", "sc-ground"));
   if (panel.hole)
     shot.append(
       el("span", "sc-hole", {
@@ -209,8 +207,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
         p.tilt,
       ),
     );
-  const ground = panel.backdrop !== "close";
-  for (const a of panel.actors) shot.append(...actor(a, cast, ground));
+  for (const a of panel.actors)
+    shot.append(...actor(a, cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near"));
   shake.append(shot);
   figure.append(shake);
