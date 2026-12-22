@@ -98,6 +98,7 @@ docs/story/08-missing-rules.md on `claude/story-design`):
 | `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                             |
 | a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                |
 | a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal    |
+| a foe's `encore: "normal"`                | Its own level in the stage's Encore, where every other foe is at Hard                                                                              |
 
 The star goals are in `star-goals.ts`, one doc line each. A goal the stage
 could never count (`answer-borrowed` with a captain whose move has no
