@@ -387,12 +387,38 @@ export const FOUNDER_ITEMS = [
     "#eef2fb",
   ),
 ];
-/** Every reward-only item: the Journey's, the collection frames, the Cup's and the Founder pack's. */
+/**
+ * Story mode's own prizes (docs/story-rewards.md): never sold, paid once by
+ * a chapter's star chests (packages/shared/src/story/chapters/). Chapter 1,
+ * Stonewool Vale: Cragmuff's stone, wool and amber. The frame comes with the
+ * 12-star chest (Epic), the entrance with every star, the 24-star chest
+ * (Legendary; cosmetic-tier.ts). Reward-only rows of arena_shop_items
+ * (price 0, inactive), as the Cup's frame is.
+ */
+export const STORY_FRAME = rewardItem(
+  "stonewool-frame",
+  "Stonewool frame",
+  "frame",
+  "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
+  "#d9a35b",
+  "#ffb43a",
+);
+export const STORY_ENTRANCE = rewardItem(
+  "trails-end-entrance",
+  "Trail's End entrance",
+  "entrance",
+  "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+  "#f6eedb",
+  "#ffb43a",
+);
+export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE];
+/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's and Story mode's. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
   CUP_FRAME,
   ...FOUNDER_ITEMS,
+  ...STORY_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

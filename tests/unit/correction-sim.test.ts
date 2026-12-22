@@ -22,6 +22,22 @@ describe("your fighter's corrections", () => {
     expect(unexplained).toEqual([]);
   });
 
+  it("from a hit are the hit's designed push and nothing else", () => {
+    // Tidefin's needle (20 px) on the court with rocks: a pushed walk that
+    // slides along a rock from another spot still matches, because the
+    // residual replays your inputs from the un-pushed spot (expected-push.ts).
+    const { corrections } = simulateCorrections({
+      seconds: 60,
+      latency: 43,
+      me: "pyranda",
+      bot: "tidefin",
+    });
+    const hits = corrections.filter((c) => c.cause === "hit");
+    expect(hits.length).toBeGreaterThan(5);
+    expect(hits.every((c) => c.residual !== undefined)).toBe(true);
+    expect(hits.filter((c) => c.residual! > 4)).toEqual([]);
+  });
+
   it("do not twitch you every snapshot while a drift pulls you (Radiant Flare)", () => {
     const run = (noCarry: boolean) =>
       simulateCorrections({

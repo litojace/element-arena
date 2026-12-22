@@ -1,7 +1,7 @@
 /* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
    Steamworks, Borealis; the reward frames for owning every Void Knight,
-   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; and the
-   Founder pack's).
+   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; the
+   Founder pack's; and Story mode's Stonewool frame).
    Artwork is drawn as scalable SVG so the same frame reads clearly from a
    small identity portrait up to the large fitting-room review. ::before is
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
@@ -20,7 +20,8 @@
   [data-cosmetic="laurel-frame"],
   [data-cosmetic="crown-frame"],
   [data-cosmetic="weekend-cup-frame"],
-  [data-cosmetic="founder-frame"]
+  [data-cosmetic="founder-frame"],
+  [data-cosmetic="stonewool-frame"]
 ) {
   box-shadow: none;
 }
@@ -38,7 +39,8 @@
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"]
+    [data-cosmetic="founder-frame"],
+    [data-cosmetic="stonewool-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -61,7 +63,8 @@
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"]
+    [data-cosmetic="founder-frame"],
+    [data-cosmetic="stonewool-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -315,6 +318,26 @@
   );
 }
 
+/* Stonewool (Story mode, chapter 1's 12-star chest, never sold;
+   docs/story-rewards.md): fitted stones in Cragmuff's colour, rolls of
+   wool over them and amber crystals set in the band; a woolly boulder
+   holding amber on top. Still, like every frame. Epic: its rarity edge is
+   the tier's own. */
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::before {
+  background-image: url("./frames/collection-stonewool-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-stonewool-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"] {
+  --frame-glow: #ffb43aaa;
+}
+
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----
    Their frames, and the small pictures of their other pieces, live here
    rather than in style.css. */
@@ -437,6 +460,36 @@
     0 0 0 3px #14305a,
     0 0 0 4px #4dffb8,
     0 0 10px 3px #b48cff66;
+}
+
+/* Colours restyle the portrait (in play, the rig recolours the textures). */
+.raid-cosmetic-preview[data-cosmetic="seaside-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="seaside-colours"]
+  > svg {
+  filter: sepia(0.75) hue-rotate(-22deg) saturate(1.9) brightness(1.06);
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="steamworks-colours"]
+  > svg {
+  filter: sepia(0.95) saturate(1.7) brightness(0.92);
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="borealis-colours"]
+  > svg {
+  filter: grayscale(0.3) sepia(0.6) hue-rotate(105deg) saturate(2)
+    brightness(0.9);
 }
 
 /* Auras: a ring under the portrait in the set's style. */

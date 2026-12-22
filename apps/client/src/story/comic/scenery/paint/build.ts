@@ -23,7 +23,8 @@ function canvasFor(w: number, h: number, opaque = false) {
   return { canvas, c };
 }
 
-function painted(name: string, p: ScenePicture) {
+/** Paint one picture at its saved scale (also the trail's: trail/paint/build.ts). */
+export function paintPicture(name: string, p: ScenePicture) {
   const k = p.scale ?? 1;
   const { canvas, c } = canvasFor(
     Math.round(p.w * k),
@@ -73,7 +74,8 @@ function soft(source: HTMLCanvasElement, blur: number, opaque: boolean) {
   return canvas;
 }
 
-function webp(canvas: HTMLCanvasElement) {
+/** A canvas as base64 WebP at the scenery's quality. */
+export function webpOf(canvas: HTMLCanvasElement) {
   const data = canvas.toDataURL("image/webp", QUALITY);
   if (!data.startsWith("data:image/webp;base64,"))
     throw new Error("story-paint: this browser can't write WebP");
@@ -95,15 +97,15 @@ export function paintScenery(only?: readonly string[]): Record<string, string> {
         ([s, v]) => want(s) && v.from === name,
       );
     if (!needed) continue;
-    canvases[name] = painted(name, p);
-    if (want(name)) out[name] = webp(canvases[name]);
+    canvases[name] = paintPicture(name, p);
+    if (want(name)) out[name] = webpOf(canvases[name]);
   }
   for (const [name, { from, blur }] of Object.entries(SOFT_PICTURES)) {
     if (!want(name)) continue;
     const source = VALE_PICTURES[from] as ScenePicture;
     // The blur is in frame units, as the painters draw: at the source's scale.
     const k = source.scale ?? 1;
-    out[name] = webp(soft(canvases[from], blur * k, !!source.opaque));
+    out[name] = webpOf(soft(canvases[from], blur * k, !!source.opaque));
   }
   for (const canvas of Object.values(canvases))
     canvas.width = canvas.height = 0;

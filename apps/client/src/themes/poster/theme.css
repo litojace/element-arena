@@ -12,6 +12,7 @@
 @import "./lobby-party-bar.css";
 @import "./shop-stage.css";
 @import "./fit-places.css";
+@import "./roster-stage.css";
 @import "./shop-cart.css";
 @import "./settings.css";
 @import "./missions.css";
@@ -65,4 +66,5 @@
 @import "./story-battle.css";
 @import "./story-results.css";
 @import "./story-map.css";
+@import "./story-trail.css";
 @import "./vietnamese.css";

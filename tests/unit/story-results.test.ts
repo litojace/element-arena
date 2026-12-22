@@ -11,6 +11,9 @@ import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { setLocale, t } from "../../apps/client/src/i18n";
 import { LOCALES } from "../../apps/client/src/i18n/all";
 import { esc } from "../../apps/client/src/ui/components";
+import { titleName } from "../../apps/client/src/cosmetic-names";
+import { titleTier } from "../../packages/shared/src/title-tier";
+import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
 
 vi.mock("../../apps/client/src/room/leave", () => ({ leave: vi.fn() }));
 vi.mock("../../apps/client/src/story/story-start", () => ({
@@ -196,6 +199,46 @@ describe("the sheet", () => {
     expect(html).toContain(
       t("story.result.kicker", { chapter: 1, stage: "Stage 2" }),
     );
+  });
+
+  it("gives a chest this win opened its own card, after the first clear", async () => {
+    const chest = {
+      ...payoutOf("chest:c1:6", { coins: 60, shards: 10 }),
+    };
+    const { html, count } = await markup({
+      ...SAVED,
+      recorded: { ...SAVED.recorded, paid: [T2_PAY, chest] },
+    });
+    expect(count(/class="story-pay"/g)).toBe(1);
+    expect(count(/class="story-pay is-chest"/g)).toBe(1);
+    expect(html.indexOf(t("story.result.firstClear"))).toBeLessThan(
+      html.indexOf(t("storymap.chest.opening", { n: 6 })),
+    );
+    // The chest's coins on its own card, not summed into the first clear.
+    const first = html.slice(0, html.indexOf("is-chest"));
+    expect(first).toContain(">50<");
+    expect(first).not.toContain(">110<");
+    // Drawn closed and open, one over the other.
+    expect(count(/story-chest-closed/g)).toBe(1);
+    expect(count(/story-chest-open/g)).toBe(1);
+  });
+
+  // The title comes by its English name; titleTag reads its tier from that
+  // name and puts it in the player's language itself. Translated first,
+  // the tier was lost outside English (and the name translated twice).
+  it("shows a title won in the player's language, at its own tier", async () => {
+    await setLocale("vi");
+    const keeper = payoutOf("stage:c1-t8", {
+      titles: [{ id: C1_KEEPER_TITLE, since: 1 }],
+    });
+    const { html } = await markup({
+      ...SAVED,
+      recorded: { ...SAVED.recorded, paid: [keeper] },
+    });
+    expect(html).toContain(`data-tier="${titleTier(C1_KEEPER_TITLE)}"`);
+    expect(titleTier(C1_KEEPER_TITLE)).toBe("rare");
+    expect(html).toContain(esc(titleName(C1_KEEPER_TITLE)));
+    expect(titleName(C1_KEEPER_TITLE)).not.toBe(C1_KEEPER_TITLE);
   });
 
   it("says the stars are saving until the server answers, the first one lit", async () => {

@@ -62,6 +62,15 @@
   content: "◆";
   margin-right: 5px;
 }
+/* On a short phone the value already has the line to itself
+   (profile.css); when even that is too narrow (Vietnamese "Chưa xếp hạng
+   · 1,000" in a 667 px card) it wraps, never "1,…": the rank's name
+   whole on the first line where it fits, the rating under it. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pf-mini-row > b {
+    white-space: normal;
+  }
+}
 
 /* Text colour (tokens.css, --tx-*): the season road's next tier says what
    it pays in the coins' gold; the tiers after it stay quiet. */

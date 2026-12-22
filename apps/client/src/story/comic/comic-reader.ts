@@ -105,3 +105,19 @@ export function stepBack(comic: Comic, s: ReaderState): ReaderState {
       return { ...s, page: i, shown: comic.pages[i].panels.length };
   return s;
 }
+
+/**
+ * The page whose song plays now (comic-music.ts), if any: the last page
+ * with a song at or before this one on the path, while no reply has been
+ * picked on it or since. Going back before its page, or a pick, ends it.
+ */
+export function songPage(comic: Comic, s: ReaderState): ComicPage | undefined {
+  if (s.done) return undefined;
+  for (let i = s.page; i >= 0; i--) {
+    const page = comic.pages[i];
+    if (!onPath(comic, page, s.picked)) continue;
+    if (page.replies?.length && s.picked[page.id]) return undefined;
+    if (page.song) return page;
+  }
+  return undefined;
+}

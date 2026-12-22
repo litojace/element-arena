@@ -1216,6 +1216,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private followCamera = new FollowCamera();
   /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
+  /** Your next step comes in pushed by a hit: draw the push as a shove. */
+  shoveSelf(dx: number, dy: number) {
+    this.selfDraw.shove(dx, dy);
+  }
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
   private roundEndShot = new RoundEndShot();
@@ -1670,6 +1674,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.predictCastEffect(local, c.skills[input.skill], input);
         }
         castPredictor.predict(action, now);
+        battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
           optimisticCooldowns.set(input.skill, {
             until:

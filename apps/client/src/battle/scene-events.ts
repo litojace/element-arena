@@ -10,6 +10,7 @@ import {
   abilityColor,
   allAbilities,
   audio,
+  battlePerf,
   battleQuality,
   castDuration,
   castPredictor,
@@ -39,6 +40,7 @@ import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
 import { fighterDepth, skillColorOf } from "./scene-draw";
 import { fighterPack } from "../animation/pack-config";
+import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
 import { myId, reducedMotion, state } from "../app/app-state";
@@ -110,6 +112,8 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
   // Your own cast or dash that was already shown on the key press (a
   // predicted cast) is not played a second time when the server confirms.
   const echo = event.owner === myId && this.predictedEcho(event);
+  // Which frames were near a skill of yours or a hit on you (battle-perf).
+  if (!echo) battlePerf.moment(fightMoment(event, myId));
   // Which sound, how loud and where: battle-sounds.ts.
   const listener = state?.players.find((p) => p.id === myId);
   audio.event(event, { me: myId, x: listener?.x, y: listener?.y, echo });
@@ -672,7 +676,12 @@ export function surfaceEffect(
     const target = state?.players.find((p) => p.id === event.target);
     // Bosses are big; their hits don't need a puff at their feet.
     if (!target || target.raidBoss) return;
-    ({ x, y } = target);
+    // Your own fighter's puff is at its feet as drawn: its knockback is
+    // drawn as a shove (predicted-draw.ts), so the server's spot, already
+    // pushed, would kick dust up ahead of it.
+    ({ x, y } =
+      (target.id === myId ? this.positions.get(target.id) : undefined) ??
+      target);
     kind = event.ko ? "ko" : "hit";
   } else if (event.kind === "land") kind = "land";
   else if (event.kind === "dash") kind = "dash";

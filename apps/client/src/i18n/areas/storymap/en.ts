@@ -71,4 +71,22 @@ export const storymap = {
   "storymap.book.comics": "Comics",
   "storymap.book.empty":
     "Nothing here yet. Open this chapter to fill its pages.",
+
+  "storymap.chest.label": "Star chest at {n} stars",
+  "storymap.chest.opened": "Star chest at {n} stars, opened",
+  "storymap.chest.count": "{n}/{of}",
+  "storymap.chest.title": "{n}-star chest",
+  "storymap.chest.toGo": "Stars to go: {n}",
+  "storymap.chest.got": "Opened. It's all yours.",
+  "storymap.chest.holds": "Inside",
+  "storymap.chest.opening": "Chest opened · {n} stars",
+  "storymap.prize.see": "See {name}",
+  "storymap.prize.how": "How to get it",
+  "storymap.prize.howStage": "Clear {stage} for the first time",
+  "storymap.prize.howChest": "Win {n} stars in this chapter",
+  "storymap.prize.yours": "Yours",
+  "storymap.prize.notYet": "Not yours yet",
+  "storymap.prize.only": "Where else",
+  "storymap.prize.onlyLine": "Nowhere. Story mode only, so wear it loud.",
+  "storymap.prize.what": "What it is",
 };

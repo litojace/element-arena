@@ -40,7 +40,7 @@ import {
 } from "../skill-words";
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { elementIcon } from "../element-icons";
-import { fighterArt, fighterAvatar, svgBackdrop } from "../fighter-art";
+import { fighterArt, fighterPortrait, svgBackdrop } from "../fighter-art";
 import {
   attackRange,
   fighterStageArt,
@@ -442,7 +442,7 @@ function gridMarkup(view: RosterView, d: RosterData) {
       ? t("fighters.status.youPlay")
       : t("fighters.status.picked");
   const foot = actionBar(
-    `${avatar(fighterAvatar(view.focus, "roster-foot", d.looks[view.focus]), { element: focus.element })}<span class="roster-foot-text"><small class="ui-note">${esc(status)}</small><span class="roster-foot-name"><b class="ui-h">${esc(focus.name)}</b>${rangeBadge(view.focus)}<small class="roster-foot-range">${rangeName(view.focus)}</small></span></span>`,
+    `${avatar(fighterPortrait(view.focus, d.looks[view.focus]), { element: focus.element })}<span class="roster-foot-text"><small class="ui-note">${esc(status)}</small><span class="roster-foot-name"><b class="ui-h">${esc(focus.name)}</b>${rangeBadge(view.focus)}<small class="roster-foot-range">${rangeName(view.focus)}</small></span></span>`,
     actions(
       button(t("fighters.details"), {
         icon: "info",

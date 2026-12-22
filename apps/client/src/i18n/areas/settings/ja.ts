@@ -30,7 +30,7 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "全部のせプラザ：動物たち、夜の光、すべてのライトがキラキラ。高解像度の画面でもくっきり。",
   "settings.graphics.note.low":
-    "軽量プラザ、30fpsで古いスマホにもやさしい：動物と夜の光はお休み。バトルの攻撃・予兆・スキルはそのまま、飾りの火花だけ控えめに。",
+    "軽量プラザで古いスマホにもやさしい：動物と夜の光はお休み、スマホが出せるだけなめらかに。バトルの攻撃・予兆・スキルはそのまま、飾りの火花だけ控えめに。",
   "settings.graphics.note.auto":
     "最初は高でスタート。プラザが重いときは低に切り替え、バトルはカクつく間だけ飾りの火花をカット。",
   "settings.graphics.note.autoLow":

@@ -1,4 +1,4 @@
-import { BATTLE_GROUND_FLAT } from "../ground";
+import { BATTLE_GROUND_FLAT, PLAZA_SHADOW_ALPHA } from "../ground";
 import { plazaGround, plazaGroundY } from "./plaza-cosmetics";
 
 /**
@@ -44,7 +44,7 @@ export function drawGroundMarks(
 ) {
   const lift = 1 - Math.min(0.6, b.z / 220);
   const shadow = onPlazaGround(b, SHADOW_R * lift);
-  g.fillStyle = "rgba(0,0,0,.28)";
+  g.fillStyle = `rgba(0,0,0,${PLAZA_SHADOW_ALPHA})`;
   g.beginPath();
   g.ellipse(shadow.x, shadow.y, shadow.rx, shadow.ry, 0, 0, 7);
   g.fill();

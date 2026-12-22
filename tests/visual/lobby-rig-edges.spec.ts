@@ -33,6 +33,8 @@ const ENTRANCES = [
   "dreamdrift",
   "comet-arrival",
   "nova-entrance",
+  // Story mode's (journey.ts, STORY_ITEMS).
+  "trails-end-entrance",
 ];
 // Three champions of different shapes: wide frills, wings, a tall crest.
 const CHARACTERS = ["tidefin", "lumoth", "cindrake"];

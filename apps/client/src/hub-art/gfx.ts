@@ -3,6 +3,7 @@ import { makeAnimals } from "./gfx-animals";
 import { rim } from "./tree-line";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
+import { BATTLE_GROUND_FLAT, PLAZA_SHADOW_ALPHA } from "../ground";
 /*
  * Procedural art for the hub (the Plaza and its countryside): buildings, trees
  * and props drawn on 2x canvases; the animals are in gfx-animals.ts.
@@ -84,11 +85,26 @@ const GFX = (() => {
     seed = Math.max(1, Math.floor(s) % 2147483646);
   };
   const cache = new Map<string, unknown>();
+  /**
+   * Sprites painted when the game is built (plaza/plaza-painted.ts,
+   * docs/plaza-paint.md): key → how to make the painted one from its
+   * picture. A key here is made from its picture, not drawn.
+   */
+  const painted = new Map<string, () => Sprite>();
   /** Build once per key. Each key is made by one builder, so what comes back is what it built. */
   const memo = <T>(k: string, fn: () => T): T => {
-    if (!cache.has(k)) cache.set(k, fn());
+    if (!cache.has(k)) cache.set(k, (painted.get(k) ?? fn)());
     return cache.get(k) as T;
   };
+  /**
+   * Make these keys from their painted pictures from now on. A key already
+   * built keeps what it has until the cache is released.
+   */
+  function usePainted(makers: ReadonlyMap<string, () => Sprite>) {
+    for (const [k, make] of makers) painted.set(k, make);
+  }
+  /** What the cache holds now (the painter lists the Plaza's sprites). */
+  const cached = () => [...cache.entries()];
   function sprite(
     w: number,
     h: number,
@@ -117,6 +133,12 @@ const GFX = (() => {
     alpha = 1,
     rot = 0,
   ) {
+    // A plain blit (most of a frame's, hundreds of them) needs no save and
+    // restore: drawn straight at its place.
+    if (!rot && !flip && alpha === 1) {
+      g.drawImage(s.c, x - s.ax * k, y - s.ay * k, s.w * k, s.h * k);
+      return;
+    }
     g.save();
     g.translate(x, y);
     if (rot) g.rotate(rot);
@@ -125,16 +147,23 @@ const GFX = (() => {
     g.drawImage(s.c, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
     g.restore();
   }
-  // Soft ground shadows are drawn many times a frame (every tree, prop and
-  // animal): each size is painted once and then stamped (phase 6, phones).
+  // Ground shadows are drawn many times a frame (every prop and animal):
+  // each size is painted once and then stamped (phase 6, phones).
   const shadows = new Map<string, Sprite>();
+  /**
+   * The shadow of a thing standing at (x, y): the sun is straight overhead,
+   * as for the champions (owner, 21 Dec), so it is an ellipse centred under
+   * the thing, as wide as what is above it, and as dark as a champion's
+   * (`PLAZA_SHADOW_ALPHA`, plaza-ground-marks.ts): flat, with only its rim
+   * softened so it lies on painted ground.
+   */
   function shadow(
     g: CanvasRenderingContext2D,
     x: number,
     y: number,
     rx: number,
     ry: number,
-    a = 0.28,
+    a = PLAZA_SHADOW_ALPHA,
   ) {
     const RX = Math.max(1, Math.round(rx)),
       RY = Math.max(1, Math.round(ry)),
@@ -146,14 +175,12 @@ const GFX = (() => {
       s = sprite(RX * 2, RY * 2, RX, RY, (c: CanvasRenderingContext2D) => {
         c.scale(1, RY / RX);
         const gr = c.createRadialGradient(0, 0, 0, 0, 0, RX);
-        // A contact shadow: darkest where the thing meets the ground,
-        // fading out softly.
-        // (A deep green, not near-black: on the Plaza's grass a grey or
-        // navy shadow looked dirty, owner's call 22 Nov.)
-        gr.addColorStop(0, `rgba(24,62,34,${Math.min(0.5, A * 1.25)})`);
-        gr.addColorStop(0.35, `rgba(24,62,34,${A * 0.95})`);
-        gr.addColorStop(0.7, `rgba(30,70,40,${A * 0.4})`);
-        gr.addColorStop(1, "rgba(30,70,40,0)");
+        // Flat to near its rim, then a short fall to nothing: the
+        // champion's crisp ellipse, eased by a couple of pixels.
+        const flat = Math.max(0, 1 - 2.5 / RX);
+        gr.addColorStop(0, `rgba(0,0,0,${A})`);
+        gr.addColorStop(flat, `rgba(0,0,0,${A})`);
+        gr.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = gr;
         c.beginPath();
         c.arc(0, 0, RX, 0, 7);
@@ -469,6 +496,11 @@ const GFX = (() => {
       h = Math.round(58 * size);
     return { canopy: canopy(m[0], w, sd, m[2]), trunk: trunk(h, m[1]), h };
   }
+  /** A tree's shadow under its crown (overhead sun): as wide as the crown. */
+  function treeShadow(pine: boolean) {
+    const rx = pine ? 45 : 64;
+    return { rx, ry: rx * BATTLE_GROUND_FLAT };
+  }
   function drawTree(
     g: CanvasRenderingContext2D,
     t: Tree,
@@ -478,7 +510,11 @@ const GFX = (() => {
     ph = 0,
     shadowK = 1,
   ) {
-    shadow(g, x + 14, y + 2, 64 * shadowK * (t.pine ? 0.7 : 1), 18 * shadowK);
+    // (0: its shade is baked into the ground, as on the painted Plaza.)
+    if (shadowK) {
+      const { rx, ry } = treeShadow(!!t.pine);
+      shadow(g, x, y + 2, rx * shadowK, ry * shadowK);
+    }
     if (t.pine) {
       blit(g, t.pine, x, y + 4);
       return;
@@ -2156,7 +2192,10 @@ const GFX = (() => {
     sprite,
     blit,
     shadow,
+    treeShadow,
     release,
+    usePainted,
+    cached,
     ball,
     tree,
     drawTree,
