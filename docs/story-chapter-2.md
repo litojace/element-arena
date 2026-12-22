@@ -51,8 +51,8 @@ were set. Every run is on the data-only branch claude/story-chapter-2-data.
   291 s (the easy bot's: 369 s): at ×3 health in place of ×2 it won half
   too, but in 419 s, and attacks a fifth sooner changed nothing (22 of 24).
   In the others the foes have so many times their own health (`inEncore` in
-  `chapters/c2.ts`), and their hits stay as they are: the hardest takes 26%
-  of a full-health fighter's health. No single hit of Tidelotl's takes
+  `chapters/c2.ts`), and their hits stay as they are: the hardest (S2's
+  seedling) takes 29% of a full-health fighter's health. No single hit of Tidelotl's takes
   a full-health fighter down there. Counted whole, before the game caps a
   hit at the health left, the hardest is the dive at its last step of rage:
   100.4, 76% of the lightest champion's health (132), after 1.9 s of
