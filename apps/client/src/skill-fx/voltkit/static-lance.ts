@@ -139,7 +139,7 @@ function thrown(
   shot(190, (k) => {
     const me = at?.() ?? { x, y },
       // Just past the paw, clear of the face.
-      hand = paw(at, Math.cos(angle) < 0 ? "armL" : "armR") ?? me,
+      hand = paw(at, angle) ?? me,
       from = {
         x: hand.x + Math.cos(angle) * 12,
         y: hand.y + Math.sin(angle) * 12,

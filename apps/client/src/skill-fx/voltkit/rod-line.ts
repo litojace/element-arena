@@ -60,7 +60,7 @@ export function holdRodLine(scene: Phaser.Scene, line: RodLine) {
       // From the paw on the rod's side, so it never crosses the face.
       from = paw(
         fx.follow(held.owner),
-        held.rod.x < held.x ? "armL" : "armR",
+        Math.atan2(held.rod.y - held.y, held.rod.x - held.x),
       ) ?? { x: held.x, y: held.y },
       to = { x: held.rod.x, y: held.rod.y - ROD_TOP };
     limp(fx, from, to, held.color, shows * (1 - k));

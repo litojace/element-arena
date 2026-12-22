@@ -204,6 +204,16 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/** Parts drawn mirrored when a fighter faces right or away (partPoint). */
+const TURNS_ROUND: ReadonlySet<Part> = new Set<Part>([
+  "tail",
+  "armL",
+  "armR",
+  "legL",
+  "legR",
+  "body",
+]);
+
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
@@ -1371,6 +1381,9 @@ export class FighterRig {
    * this champion doesn't have.
    */
   partPoint(part: Part, ax: number, ay: number) {
+    // The body is turned round to face right or away: its left is our right.
+    if (TURNS_ROUND.has(part) && (this.dir === "right" || this.dir === "up"))
+      ax = 200 - ax;
     return this.images.has(part) && this.layer(this.dir, part)
       ? this.artPoint(part, ax, ay)
       : undefined;
