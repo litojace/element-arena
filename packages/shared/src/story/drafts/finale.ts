@@ -7,7 +7,7 @@
  * (scripts/trail-paint/inputs.mjs).
  */
 import { STORY_YOU } from "../types.js";
-import type { StoryReward, StoryStage } from "../types.js";
+import type { StoryChapter, StoryReward, StoryStage } from "../types.js";
 
 /** The story content that will carry the finale: raised with its chapter. */
 const SINCE = 1;
@@ -142,5 +142,27 @@ export const FINALE_T5: StoryStage = {
     shards: 2,
     titles: [{ id: "Eighth Note", since: SINCE }],
   },
+  since: SINCE,
+};
+
+/**
+ * The chapter these make. Its 5-star chest also gets the finale's stickers
+ * with the migration that makes them, and its friends their second deeds
+ * (docs/story/finale.md, "Build list").
+ */
+export const FINALE_CHAPTER: StoryChapter = {
+  id: "finale",
+  order: 8,
+  element: "Nature",
+  keeper: null,
+  leads: ["mossloth", "auralynx"],
+  after: "c7",
+  finale: "finale-t5",
+  stages: [FINALE_T1, FINALE_T2, FINALE_T3, FINALE_T4, FINALE_T5],
+  chests: [
+    { stars: 5, reward: { coins: 80 } },
+    { stars: 10, reward: { coins: 120 } },
+    { stars: 15, reward: { coins: 200 } },
+  ],
   since: SINCE,
 };

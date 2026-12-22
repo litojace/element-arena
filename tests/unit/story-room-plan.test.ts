@@ -159,6 +159,23 @@ describe("rules chapters 2–7 need", () => {
     ).not.toContainEqual(expect.stringMatching(/champion/));
   });
 
+  it("plays an Encore at its level, and a foe that names its own at that", () => {
+    const [first] = stage("c1-t1").foes;
+    const levels = (encore: boolean, own?: "normal") =>
+      storyRoomPlan(
+        {
+          ...stage("c1-t1"),
+          kind: "ffa",
+          foes: [first!, { ...first!, champion: "voltkit", encore: own }],
+        },
+        encore,
+      ).foes.map((f) => f.level);
+    expect(levels(true)).toEqual(["hard", "hard"]);
+    expect(levels(true, "normal")).toEqual(["hard", "normal"]);
+    // Only the Encore: the stage itself keeps the row's levels.
+    expect(levels(false, "normal")).toEqual(levels(false));
+  });
+
   it("has no Encore room for a stage without one", () => {
     const once = { ...stage("c1-t1"), encore: null };
     expect(storyRoomPlan(once, false).encore).toBe(false);

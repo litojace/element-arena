@@ -38,7 +38,9 @@ import { paintRaidHud, raidHudView } from "./raid-hud";
 import { paintFloorHud, showsFloorHud } from "./story/floor/floor-hud";
 import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
 import { storyLine } from "./story/story-lines";
+import { closeScene } from "./story/story-shot";
 import { storyLineKey } from "../../../packages/shared/src/story/lines";
+import { storyFloorCard } from "./story/story-floor-card";
 import { renderStoryResults } from "./story/story-results";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
@@ -145,6 +147,11 @@ export function renderRaidUI(
   // sealed or down is told in the callout and on the court, so the HUD shows
   // the boss only.
   raidControls(state, me, request);
+  // A scene that opens the room ("Shh") has nothing to count yet.
+  document.body.classList.toggle(
+    "story-opens",
+    closeScene(state.story) === "opening",
+  );
   paintBattleHud(hud, state, me);
   paintRaidParty(state, me);
   const overlay = document.getElementById("arena-overlay")!;
@@ -177,8 +184,11 @@ export function renderRaidUI(
   let title = "",
     body = "",
     actions = "";
-  // A Spire climb: its own briefing, blessing cards and results.
-  const spire = r.spire ? spireOverlay(state, me) : undefined;
+  // A Spire climb: its own briefing, blessing cards and results (a story
+  // stage in a Spire room: its own briefing).
+  const spire = r.spire
+    ? (storyFloorCard(state, me) ?? spireOverlay(state, me))
+    : undefined;
   const kicker = spire?.kicker ?? t("raid.brief.kicker");
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
@@ -325,7 +335,7 @@ export function renderRaidUI(
     rites
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : shared
-        ? `<div class="ui rc-card ${state.phase === "finished" ? `is-results ${r.result === "victory" ? "is-victory" : "is-defeat"}` : "is-briefing"}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${state.phase === "finished" ? `<div class="rc-body panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div>` : body}<footer class="rc-foot">${actions}</footer></div>`
+        ? `<div class="ui rc-card ${state.phase === "finished" ? `is-results ${r.result === "victory" ? "is-victory" : "is-defeat"}` : `is-briefing${state.story ? " is-story" : ""}`}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${state.phase === "finished" ? `<div class="rc-body panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div>` : body}<footer class="rc-foot">${actions}</footer></div>`
         : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${escape(kicker)}</span><h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.

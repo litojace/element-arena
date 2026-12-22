@@ -21,6 +21,16 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "Mortero",
   "story.echo.name": "Eco de {name}",
   "story.keeper.count": "Progreso de la fase",
+  "story.hud.wave.one": "Oleada {wave}/{waves} · {n} Eco",
+  "story.hud.wave.other": "Oleada {wave}/{waves} · {n} Ecos",
+  "story.hud.echoes.one": "Queda {n} Eco",
+  "story.hud.echoes.other": "Quedan {n} Ecos",
+  "story.hud.beat": "¡Vence a todos los Ecos!",
+  "story.brief.label": "Briefing de la fase",
+  "story.brief.waves.one":
+    "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
+  "story.brief.waves.other":
+    "{n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
   "story.rule.noUltimate": "Aquí no hay definitivas.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",

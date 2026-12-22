@@ -75,6 +75,8 @@ export interface StoryFoe {
    */
   role?: SpireRole;
   level: StoryBotLevel;
+  /** Its level in the stage's Encore, when that isn't the Encore's own. */
+  encore?: StoryBotLevel;
   echo?: boolean;
   wave?: number;
   borrows?: SpireEliteMechanic;

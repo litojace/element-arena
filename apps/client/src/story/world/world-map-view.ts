@@ -29,7 +29,7 @@ import { spireLandmarkArt } from "./spire-landmark";
 import { esc } from "../../ui/components";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
-import { stageLabel } from "../story-results";
+import { stageLabel } from "../stage-label";
 import {
   allStars,
   nextStop,

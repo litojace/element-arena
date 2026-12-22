@@ -37,6 +37,17 @@ export const story = {
   "story.echo.name": "{name} Echo",
   // A Keeper's phase that counts, read aloud with its "4/9" (raid-hud.ts).
   "story.keeper.count": "Phase progress",
+  // A wave or elite stage: its battle HUD and briefing (story/story-floor.ts, story-floor-card.ts).
+  "story.hud.wave.one": "Wave {wave}/{waves} · {n} Echo",
+  "story.hud.wave.other": "Wave {wave}/{waves} · {n} Echoes",
+  "story.hud.echoes.one": "{n} Echo left",
+  "story.hud.echoes.other": "{n} Echoes left",
+  "story.hud.beat": "Beat every Echo!",
+  "story.brief.label": "Stage briefing",
+  "story.brief.waves.one":
+    "One pack of Echoes: copies of the champions, whole kits included. Send them all packing.",
+  "story.brief.waves.other":
+    "{n} waves of Echoes: copies of the champions, whole kits included. Send them all packing.",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here.",
 

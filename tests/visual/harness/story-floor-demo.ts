@@ -15,10 +15,12 @@ import {
 } from "../../../packages/shared/src/index";
 import { STORY_CHAPTERS } from "../../../packages/shared/src/story/catalog";
 import {
+  FINALE_CHAPTER,
   FINALE_T3,
   FINALE_T4,
   FINALE_T5,
 } from "../../../packages/shared/src/story/drafts/finale";
+import type { StoryChapter } from "../../../packages/shared/src/story/types";
 import { storyRoomPlan } from "../../../packages/shared/src/story/room-plan";
 import {
   createStoryRoom,
@@ -32,6 +34,9 @@ import type { Comic } from "../../../apps/client/src/story/comic/comic-types";
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
 import { octaveDancer } from "../../helpers/octave-dancer";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
+
+/** The game reads a stage by its id: here the draft chapter is one it knows. */
+(STORY_CHAPTERS as StoryChapter[]).push(FINALE_CHAPTER);
 
 /** What the player does in a tick; "dance": what the Octave asks. */
 type Hands = Partial<Input> | "dance";
@@ -98,7 +103,7 @@ export function createFloorDemo(
     {
       accountId: "demo",
       playerId: me.id,
-      chapter: STORY_CHAPTERS[0],
+      chapter: FINALE_CHAPTER,
       stage,
       plan,
     },
