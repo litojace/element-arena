@@ -48,7 +48,7 @@ On 58af34d15, in the cloud container:
 | Wraith Hunt | 0.04 | 0.07 | 37 |
 | Chestnut Storm | 0.06 | 0.04 | 114 |
 
-Four fighters' ultimates at once (Pyranda, Cindrake, Mystowl, Sunbara): 0.15 glow, 0.13 smoke, 192 particles (limits 2.6, 2.9 and 700). It varies by run with what else is on screen; the highest of six runs was 0.33, 0.19 and 229.
+Four fighters' ultimates at once (Pyranda, Cindrake, Mystowl, Sunbara): 0.15 glow, 0.13 smoke, 192 particles (limits 2.6, 2.9 and 700). That is one run. Runs on earlier code the same day came to between 0.15 and 0.44 glow, 0.12 and 0.55 smoke, 169 and 386 particles.
 
 Tests: `raised-ultimates.test.ts` and `cut-at-floor.test.ts` hold the edges, the timing, the fades, Low and Reduce motion.
 
