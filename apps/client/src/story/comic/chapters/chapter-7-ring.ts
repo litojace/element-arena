@@ -38,7 +38,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.4,
               noShadow: true,
-              spot: { x: 52, bottom: 44, height: 12, width: 44 },
+              spot: { x: 52, bottom: 38, height: 12, width: 46 },
             },
             {
               who: "fizz",
@@ -143,8 +143,9 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.5,
               noShadow: true,
-              // From under one bell to under the other: they hold still, arms sway.
-              spot: { x: 57, bottom: 23, height: 27, width: 52 },
+              // From under one bell to under the other, clear of their mouths: they
+              // hold still, arms sway.
+              spot: { x: 57, bottom: 16.5, height: 27, width: 53 },
             },
             {
               who: "fizz",

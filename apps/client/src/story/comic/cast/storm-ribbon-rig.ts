@@ -14,10 +14,14 @@ import { paintFraying, type RibbonPoint } from "./storm-ribbon-fray";
 /** Half its length, rig units: its cell holds it with its light. A panel
  *  draws it as wide as its twins stand apart (PanelSpot.width). */
 const HALF = 92;
-const POINTS = 32;
+const POINTS = 40;
 /** How low a slack ribbon hangs, and how far a taut one trembles. */
 const SLACK = 46;
 const TREMBLE = 1.6;
+/** About to snap, each end rises this far under its twin's bell, over this
+ *  part of its length: it hangs below their mouths, its ends out of sight. */
+const LIFT = 12;
+const LIFTED = 0.1;
 
 /**
  * Its line, end to end, at `time` (s): hung by `slack` (0 taut, 1 loose),
@@ -42,6 +46,14 @@ export function ribbonLine(
   });
 }
 
+/** `line` with both its ends drawn up under the bells that hold it. */
+export const heldUp = (line: readonly RibbonPoint[]): RibbonPoint[] =>
+  line.map(({ x, y }, i) => {
+    const u = i / (line.length - 1);
+    const near = Math.max(0, 1 - Math.min(u, 1 - u) / LIFTED);
+    return { x, y: y - LIFT * near ** 2 };
+  });
+
 function paintRibbon(
   g: Phaser.GameObjects.Graphics,
   mood: Mood | undefined,
@@ -49,7 +61,9 @@ function paintRibbon(
   time: number,
   wide: number,
 ) {
-  const line = ribbonLine(mood === "happy" ? 1 : 0, time, wide);
+  const strained = mood === "focus";
+  const hung = ribbonLine(mood === "happy" ? 1 : 0, time, wide);
+  const line = strained ? heldUp(hung) : hung;
   const middle = POINTS / 2;
   const halves = [
     { part: line.slice(0, middle + 1), color: RIBBON_COLORS.fizz },
@@ -64,7 +78,7 @@ function paintRibbon(
     ])
       for (const { part, color } of halves)
         g.lineStyle(width, color, alpha * light).strokePoints(part, false);
-  if (mood === "focus") {
+  if (strained) {
     paintFraying(g, line, light, time);
     return;
   }

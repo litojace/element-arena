@@ -8,7 +8,10 @@ import {
   threadAt,
   threadPath,
 } from "../../apps/client/src/story/comic/cast/storm-ribbon-fray";
-import { ribbonLine } from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
+import {
+  heldUp,
+  ribbonLine,
+} from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
 import { TWIN_MOODS } from "../../apps/client/src/story/comic/cast/storm-twins-rig";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
@@ -25,7 +28,7 @@ describe("the Storm Twins' ribbon in a comic", () => {
         expect(line.at(-1)!.y).toBeCloseTo(0);
         expect(line[0].x).toBe(-line.at(-1)!.x);
       }
-      const middle = (slack: number) => ribbonLine(slack, time)[16].y;
+      const middle = (slack: number) => ribbonLine(slack, time)[20].y;
       expect(Math.abs(middle(0))).toBeLessThan(2);
       expect(middle(1)).toBeGreaterThan(40);
     }
@@ -69,6 +72,16 @@ describe("the Storm Twins' ribbon in a comic", () => {
         );
       expect(Math.abs(turned), `thread ${i}'s curl`).toBeGreaterThan(Math.PI);
     }
+  });
+
+  // Its end left Fizz's bell at the mouth, as if bitten (the lead, 22 Dec).
+  it("draws only its ends up under the bells when it is about to snap", () => {
+    const line = ribbonLine(0, 1.3);
+    const held = heldUp(line);
+    const raised = line.map((p, i) => p.y - held[i].y);
+    expect(raised[0]).toBeGreaterThan(8);
+    expect(raised.at(-1)).toBeCloseTo(raised[0]);
+    for (let i = 4; i <= line.length - 5; i++) expect(raised[i]).toBeCloseTo(0);
   });
 
   it("is as long as its panel asks, its threads never stretched", () => {
