@@ -1,0 +1,31 @@
+/**
+ * Chapter 1's words (docs/story/03-chapter-1.md on claude/story-design):
+ * its comic, its Keeper's phase and the lines its fights send
+ * (packages/shared/src/story/lines/c1.ts). A chapter's words are one file
+ * a language, c<n>-<language>.ts, joined in that language's own file
+ * (en.ts, vi.ts…). A bubble or caption is at most 80 characters (en.ts).
+ */
+export const storyC1 = {
+  "story.ch1.kicker": "Chapter 1",
+  "story.ch1.title": "A Mountain Doesn't Ask",
+  "story.ch1.opening.place": "Stonewool Vale.",
+  "story.ch1.opening.came":
+    "You came for the Coliseum. The road's shut. By a rock.",
+  "story.ch1.opening.newOnes":
+    "You're new. New ones get a tussle. It's manners.",
+  "story.ch1.opening.premise": "Can't hear your note till we bump. So.",
+  "story.ch1.opening.bringIt": "Bring it.",
+  "story.ch1.opening.rockOkay": "…Is the rock okay?",
+  "story.ch1.opening.itsFine":
+    "That's Terradon. It's fine. It's been fine for two hundred years.",
+  "story.keeper.holding": "{title} · HOLDING",
+  "story.line.notLooking": "It isn't looking at you anymore.",
+  "story.line.roomForOne": "Terradon: …Room for one more.",
+  "story.line.comingOrWhat": "Wombolder: You coming or what?",
+  "story.line.meteorShare": "Terradon: Mm. Heavy. Share?",
+  "story.line.meteorSquish": "Wombolder: Circle! Everybody squish!",
+  "story.line.scootOver": "Wombolder: Scoot over.",
+  "story.line.sitsDown": "Cragmuff sits down.",
+  "story.line.terradonBlocks": "Terradon: Mm. Got it.",
+  "story.line.wombolderRams": "Wombolder: Pillar! Mine!",
+};
