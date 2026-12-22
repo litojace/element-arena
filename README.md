@@ -46,3 +46,18 @@ Each file is `<place>-<size>`: se 667x375, p844 844x390, island 852x393, desk.
 Changed since the first set: the festival poles carry a hoop, not a crossbar
 (bare, they read as grave crosses); lanterns are shaded smoothly; braziers
 hold broken charcoal, not balls.
+
+## Later sheets
+
+- `phase-camera/phones-es-es-vi-gale-tall.png`: "A Place to Land" after the
+  camera fix: 667×375 and 844×390 in Spanish, 852×393 in Vietnamese; left the
+  gust at 0:08 (you blown out of your ring), right the columns at 0:17.
+- `phase-camera/ipads-vi-with-1563-controls.png`: the same two moments with
+  #1563's bigger controls merged in a throwaway checkout: 1133×744, 1180×820
+  and 1366×1024, Vietnamese.
+- `once-over/braziers-rings-embers-2x-zoomed.png`: the stage's objects at the
+  game's own 2x, enlarged with nearest-neighbor. Row 1: top brazier unlit, the
+  same bowl closer, two ember marks. Row 2: a gust on your ring, a column with
+  ember marks, the column's upper part. Row 3: a ring won, you in your ring.
+- `fixes/`, `phase/`, `balance/`: the earlier rounds of fixes, the phase's
+  first frames, and the raw balance runs.
