@@ -79,6 +79,10 @@ hold broken charcoal, not balls.
   Spanish, 667×375), a check that they have the room; not the real build. The
   second sheet: the two pages moved for it, A left, today's boxes right. The
   first sheet was taken before those two moved.
+- `comics/fixes-1/`: the five pages changed after the first review, each at rest
+  (6 s after it opens), at 667×375 (vi, es), 844×390 (es), 852×393 (vi) and
+  1440×900 (es), from `2ae15cd95`; and the woodpile's first moment, Pyranda
+  with her back to us.
 - `comics/real/`: chapter 6's comics in the game (`claude/story-chapter-6`),
   every page in story order: 667×375 and 852×393 (island) in Vietnamese,
   844×390 (island) and 1440×900 in Spanish, with today's bubbles (account 2's
