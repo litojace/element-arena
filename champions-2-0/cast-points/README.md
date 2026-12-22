@@ -36,11 +36,11 @@ strike reaches toward the target, so most of these moved for the better.
 | Sunbara | side | near paw in the ultimate, far paw in skills 2 and 3 | 10 to 16 | -1, 7; 7, 12 |
 | Mossloth | back | claws, all skills | 10 to 14 | 2 and -5, 16 |
 | Duskveil | back | hands, ultimate | 10 to 12 | 6 and -8, 2 |
+| Cindrake | front | tail's flame, every move | 10 to 11 | 24, 1 in the basic: further out and lower, clear of the wing (8 to 9 px from the side, 5 from behind) |
 | Halcyra | front, side | wing tips, some moves | 9 to 11 | see the full table |
 | Glacelle | back | fins, all skills | 10 | see the full table |
 
-Everything else moved less than 10 px, apart from Cindrake's tail tip from the
-front in the ultimate (10). Every number is in [full-table.md](full-table.md),
+Everything else moved less than 10 px. Every number is in [full-table.md](full-table.md),
 every position in `cast-points.json` (`[x, y]` from the fighter's middle in the
 picture, y down).
 

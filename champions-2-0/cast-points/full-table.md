@@ -14,16 +14,16 @@
 | Voltkit | back | tail | -18, -6 | -17, -13 | 7 / 7 / 7 / 7 / 7 |
 | Cindrake | front | right arm | 19, 9 | 15, 10 | 4 / 3 / 8 / 3 / 3 |
 | Cindrake | front | left arm | -15, 12 | -11, 11 | 5 / 4 / 9 / 3 / 5 |
-| Cindrake | front | tail | 26, -10 | 23, -1 | 9 / 9 / 9 / 9 / 10 |
+| Cindrake | front | tail | 26, -10 | 24, 1 | 11 / 11 / 11 / 10 / 11 |
 | Cindrake | facing left | right arm | -10, 6 | -13, 4 | 3 / 19 / 21 / 5 / 20 |
 | Cindrake | facing left | left arm | -7, 11 | hidden | – / – / – / – / – |
-| Cindrake | facing left | tail | 16, -17 | 14, -10 | 7 / 7 / 8 / 7 / 8 |
+| Cindrake | facing left | tail | 16, -17 | 16, -8 | 9 / 9 / 9 / 8 / 9 |
 | Cindrake | facing right | right arm | 10, 6 | 13, 4 | 3 / 19 / 21 / 4 / 20 |
 | Cindrake | facing right | left arm | 7, 11 | hidden | – / – / – / – / – |
-| Cindrake | facing right | tail | -16, -17 | -15, -10 | 8 / 8 / 8 / 7 / 8 |
+| Cindrake | facing right | tail | -16, -17 | -17, -8 | 9 / 9 / 9 / 8 / 9 |
 | Cindrake | back | right arm | 17, 1 | 15, 3 | 3 / 1 / 6 / 3 / 2 |
 | Cindrake | back | left arm | -14, 5 | -10, 3 | 4 / 3 / 8 / 4 / 4 |
-| Cindrake | back | tail | -21, -14 | -21, -11 | 3 / 3 / 3 / 3 / 3 |
+| Cindrake | back | tail | -21, -14 | -23, -9 | 5 / 5 / 5 / 5 / 5 |
 | Tidefin | front | right arm | 19, -7 | 20, -8 | 1 / 7 / 1 / 1 / 2 |
 | Tidefin | front | left arm | -15, 8 | -10, 5 | 5 / 4 / 4 / 4 / 4 |
 | Tidefin | front | tail | 25, -8 | 20, -3 | 7 / 7 / 7 / 7 / 7 |
