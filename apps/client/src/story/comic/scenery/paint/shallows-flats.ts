@@ -180,7 +180,7 @@ export function seaStar(c: Ctx, x: number, y: number, s: number, seed: number) {
     c,
     (g) => {
       g.beginPath();
-      g.ellipse(x + s * 0.25, y + s * 0.2, s, s * 0.34, 0, 0, Math.PI * 2);
+      g.ellipse(x + s * 0.08, y + s * 0.16, s, s * 0.38, 0, 0, Math.PI * 2);
       g.fill();
     },
     3,
@@ -220,7 +220,15 @@ export function scallop(c: Ctx, x: number, y: number, s: number, seed: number) {
     c,
     (g) => {
       g.beginPath();
-      g.ellipse(x + s * 0.3, y, s * 0.9, s * 0.2, 0, 0, Math.PI * 2);
+      g.ellipse(
+        x + s * 0.08,
+        y + s * 0.08,
+        s * 0.95,
+        s * 0.22,
+        0,
+        0,
+        Math.PI * 2,
+      );
       g.fill();
     },
     3,
@@ -275,14 +283,39 @@ export function strandline(
     else if (kind < 0.42) scallop(c, x, y, 5 + near * 8, i);
     else if (kind < 0.7) weedClump(c, x, y, 12 + near * 22, i);
     else {
-      const s = 2 + near * 4;
-      c.beginPath();
-      c.ellipse(x, y, s * 1.4, s * 0.8, 0, 0, Math.PI * 2);
-      c.fillStyle = css(tone(SHALLOWS.reef, 0.2 + r() * 0.2));
-      c.fill();
-      ink(c, 1, 0.5);
+      pebble(c, x, y, 2 + near * 4, tone(SHALLOWS.reef, 0.2 + r() * 0.2), i);
     }
   }
+}
+
+/** A pebble half in the sand, no two the same round, its top catching light. */
+function pebble(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  col: RGB,
+  seed: number,
+) {
+  contact(c, x, y + s * 0.5, s * 1.5, s * 0.5);
+  const round = (k: number, up: number) => {
+    const pts: Pt[] = [];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const bump = 0.86 + 0.28 * fbm(i / 3, seed, 482, 2);
+      // Flat underneath, where the sand holds it.
+      const v = Math.sin(a) * (Math.sin(a) > 0 ? 0.45 : 0.95);
+      pts.push([
+        x + Math.cos(a) * s * 1.4 * bump * k,
+        y + s * (v * bump * k - up),
+      ]);
+    }
+    return pts;
+  };
+  flat(c, round(1, 0), tone(col, -0.16), 1.2, 0.6);
+  trace(c, round(0.62, 0.24));
+  c.fillStyle = css(tone(col, 0.22), 0.8);
+  c.fill();
 }
 
 /** A drift of weed lying flat, ribbons combed one way by the ebb. */
@@ -451,10 +484,15 @@ export function boardwalk(c: Ctx) {
 /**
  * Low mooring posts along the deck's far edge with a rope slung between
  * them: knee-high to the cast, so nothing tall stands behind a head.
+ * Without `shade` the sun has gone.
  */
-export function moorings(c: Ctx, xs: readonly number[]) {
+export function moorings(
+  c: Ctx,
+  xs: readonly number[],
+  { shade = true }: { shade?: boolean } = {},
+) {
   const y = DECK_TOP + 2;
-  for (const x of xs)
+  for (const x of shade ? xs : [])
     castShade(c, (s) => {
       s.beginPath();
       s.moveTo(x - 6, y);

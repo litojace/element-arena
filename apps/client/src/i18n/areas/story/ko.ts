@@ -16,7 +16,9 @@ const lines: Lines<typeof story> = {
   "story.comic.you": "나",
 
   "story.title.ally": "아군",
+  "story.escort.mortar": "절구",
   "story.echo.name": "{name} 에코",
+  "story.keeper.count": "페이즈 진행도",
   "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
@@ -89,6 +91,9 @@ const lines: Lines<typeof story> = {
   "story.goal.noDashRound": "대시 없이 한 라운드 승리",
   "story.goal.kosWithin": "적 {n}명을 {s}초 안에 연달아 쓰러뜨리기",
   "story.goal.roundElements": "서로 다른 속성 {n}개로 라운드 승리",
+  "story.goal.escortAbove.mortar": "절구 체력을 계속 {pct}% 초과로 지키기",
+  "story.goal.escortAbove.fawnfare":
+    "Fawnfare 체력을 계속 {pct}% 초과로 지키기",
   "story.goal.dodgeBorrowed": "엘리트의 빌린 기술에 안 맞기",
   "story.goal.championOf": "{names}(으)로 승리",
 };

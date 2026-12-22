@@ -22,7 +22,8 @@ import {
   type RGB,
 } from "./brush";
 import { ground, seaStar, weedClump } from "./shallows-flats";
-import { onLayer } from "./shallows-light";
+import { COURT_DUSK } from "./shallows-dusk-sky";
+import { longShade, onLayer } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
 import { reeds } from "./shallows-reeds";
 import { reefRock } from "./shallows-sea";
@@ -152,11 +153,7 @@ export function dune(
   h: number,
   seed: number,
 ) {
-  castShade(c, (g) => {
-    g.beginPath();
-    g.ellipse(x + w * 0.08, y, w * 0.54, h * 0.16, 0, 0, Math.PI * 2);
-    g.fill();
-  });
+  longShade(c, COURT_DUSK.sun, { x, y: y - h * 0.1, w, long: 0.26 });
   const crest = (t: number) =>
     y -
     h *
@@ -180,6 +177,8 @@ export function dune(
     const rip = Math.sin(
       ty / 3.6 + tx / 40 + (fbm(tx / 50, ty / 16, seed, 3) - 0.5) * 10,
     );
+    // The sun is behind it: its crest burns, its near side is in shade.
+    const low = 0.2 * Math.exp(-down * 12) - 0.3 * clamp01(down * 1.6);
     // The tide's marks: damp bands left as it went down.
     const band = Math.abs(
       ((down * 5 + fbm(tx / 90, 0, seed + 2, 2)) % 1) - 0.5,
@@ -192,7 +191,8 @@ export function dune(
     col = tone(
       col,
       0.1 -
-        (t - 0.4) * 0.34 +
+        (t - 0.4) * 0.08 +
+        low +
         rip * 0.05 +
         (fbm(tx / 5, ty / 4, seed + 3, 2) - 0.5) * 0.14,
     );
@@ -310,7 +310,7 @@ function isle(c: Ctx) {
 
 /** The reeds at either end: they stand out of the water when it returns. */
 function isleReeds(c: Ctx) {
-  reeds(c, W * 0.268, ISLE.y - 92, 150, 170, 644);
+  reeds(c, W * 0.277, ISLE.y - 97, 150, 170, 644);
   reeds(c, W * 0.722, ISLE.y - 108, 110, 120, 645);
 }
 
@@ -346,7 +346,10 @@ export function island(c: Ctx) {
       );
       col = tone(
         col,
-        0.1 + rip * 0.07 + (fbm(x / 5, ty / 3, 642, 2) - 0.5) * 0.14,
+        0.1 +
+          rip * 0.07 +
+          (fbm(x / 5, ty / 3, 642, 2) - 0.5) * 0.14 -
+          0.22 * clamp01(down * 1.8 - 0.8),
       );
       return [...col, 255] as [number, number, number, number];
     },
@@ -384,7 +387,28 @@ export function returned(c: Ctx, sea: (c: Ctx) => void) {
   c.filter = "blur(3px)";
   c.fill();
   c.restore();
-  // The foam: broken by noise, wider where it has run up the sand.
+  // The sand it has just run over, dark and wet, dry again a step higher.
+  onLayer(c, (s) => {
+    s.save();
+    s.translate(W * 0.5, ISLE.y);
+    s.scale(0.965, 0.9);
+    s.translate(-W * 0.5, -ISLE.y - 6);
+    isle(s);
+    s.restore();
+    s.clip();
+    s.save();
+    s.translate(W * 0.5, ISLE.y);
+    s.scale(0.955, 0.875);
+    s.translate(-W * 0.5, -ISLE.y - 6);
+    isle(s);
+    s.restore();
+    s.filter = `blur(${9 * s.getTransform().a}px)`;
+    s.lineWidth = pen(58);
+    s.strokeStyle = css(SHALLOWS.duskGround, 0.34);
+    s.stroke();
+    s.filter = "none";
+  });
+  // The foam: a thin lace, broken by noise where a ripple has let go.
   onLayer(c, (s) => {
     s.save();
     s.translate(W * 0.5, ISLE.y);
@@ -392,16 +416,16 @@ export function returned(c: Ctx, sea: (c: Ctx) => void) {
     s.translate(-W * 0.5, -ISLE.y - 6);
     isle(s);
     s.restore();
-    s.filter = "blur(2px)";
-    s.lineWidth = pen(34);
-    s.strokeStyle = css(mix(SHALLOWS.foam, SHALLOWS.duskMid, 0.28));
+    s.filter = "blur(1.6px)";
+    s.lineWidth = pen(13);
+    s.strokeStyle = css(mix(SHALLOWS.foam, SHALLOWS.duskMid, 0.36), 0.85);
     s.stroke();
     s.filter = "none";
     s.globalCompositeOperation = "destination-in";
     texture(s, 0, 0, W, H, 1.2, (x, y) => {
       const lace = fbm(x / 26, y / 7, 650, 4) - 0.44;
       const swash = fbm(x / 210, y / 60, 651, 2);
-      return [255, 255, 255, 210 * clamp01(lace * 6 + (swash - 0.5) * 3)];
+      return [255, 255, 255, 215 * clamp01(lace * 7 + (swash - 0.56) * 5)];
     });
   });
   c.save();

@@ -22,6 +22,7 @@ import {
   type RaidReward,
   isRaider,
 } from "../../../packages/shared/src/raid";
+import { inCompany } from "../../../packages/shared/src/raid-company";
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -226,17 +227,16 @@ function tidewyrmCue(state: Snapshot, myId: string) {
     id === myId
       ? t("raid.cue.you")
       : (state.players.find((p) => p.id === id)?.name ?? t("raid.cue.ally"));
+  const together = inCompany(r, state.players.filter(isRaider).length);
   const prison = r.prisons?.[0];
   if (prison)
     return prison.playerId === myId
-      ? r.partySize > 1
+      ? together
         ? t("raid.cue.bubbleTeam")
         : t("raid.cue.bubbleSolo")
       : t("raid.cue.trapped", { name: name(prison.playerId) });
   if ((r.floodUntil ?? 0) > state.time)
-    return r.partySize > 1
-      ? t("raid.cue.highTideTeam")
-      : t("raid.cue.highTide");
+    return together ? t("raid.cue.highTideTeam") : t("raid.cue.highTide");
   if (r.undertow) return t("raid.cue.undertowNow");
   const wave = (r.waves ?? [])[0];
   if (wave)

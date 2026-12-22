@@ -190,6 +190,11 @@ const CASES: [StarGoal, Partial<StoryFightFacts>, Partial<StoryFightFacts>][] =
     ],
     [{ kind: "keeper-feat" }, { keeperFeat: true }, { keeperFeat: false }],
     [{ kind: "first-try" }, { phaseMisses: 0 }, { phaseMisses: 1 }],
+    [
+      { kind: "escort-above", health: 0.5 },
+      { escortLowest: 0.51 },
+      { escortLowest: 0.5 },
+    ],
   ];
 
 describe("story star goals", () => {

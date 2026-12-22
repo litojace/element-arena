@@ -1,10 +1,9 @@
 /**
- * Tidelotl's stonework close up (chapter 2, panels 10, 15 and 16): treads
- * worn round at the edge, wet and weedy where the tide has been, and the
- * sunken colonnade's columns.
+ * Tidelotl's stonework close up (chapter 2, panels 10, 15 and 16): a face
+ * of cut blocks, wet and mossy where the tide has been, and the sunken
+ * colonnade's columns. Floors and stairs are shallows-paving.ts.
  */
 import {
-  castShade,
   clamp01,
   css,
   fbm,
@@ -18,8 +17,6 @@ import {
 } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
 import { mossed } from "./shallows-moss";
-import { weedClump } from "./shallows-flats";
-import { barnacle } from "./shallows-wood";
 
 type Pts = readonly (readonly [number, number])[];
 
@@ -70,97 +67,6 @@ export function masonry(
   });
   trace(c, pts);
   ink(c, 2.4, 0.75);
-}
-
-export interface Flight {
-  n: number;
-  rise: number;
-  run: number;
-  seed: number;
-  /** How wet it is, 0 to 1. */
-  wet: number;
-}
-
-/** The treads of a `flight`, lowest first: far edge, then near, clockwise. */
-export const treadsOf = (
-  x: number,
-  y: number,
-  half: number,
-  { n, rise, run }: Flight,
-): Pts[] =>
-  Array.from({ length: n }, (_, i) => {
-    const hw = half * (1 - i * 0.075),
-      top = y - (rise + run) * i;
-    return [
-      [x - hw + 14, top - rise - run],
-      [x + hw - 14, top - rise - run],
-      [x + hw, top - rise],
-      [x - hw, top - rise],
-    ];
-  });
-
-/**
- * A flight of broad steps facing the eye: `n` treads from the foot at
- * (x, y) going up and back, the lowest `half` wide each way.
- */
-export function flight(c: Ctx, x: number, y: number, half: number, o: Flight) {
-  const treads = treadsOf(x, y, half, o);
-  // From the top down, so each tread lies in front of the riser behind it.
-  for (let i = o.n - 1; i >= 0; i--) {
-    const hw = half * (1 - i * 0.075),
-      top = y - (o.rise + o.run) * i;
-    const nextHw = half * (1 - (i + 1) * 0.075);
-    masonry(c, treads[i], {
-      seed: o.seed + i * 5,
-      block: 150,
-      light: 0.2,
-      wet: o.wet,
-    });
-    // The shade the next riser drops on this tread.
-    if (i < o.n - 1)
-      castShade(
-        c,
-        (g) => {
-          g.beginPath();
-          g.rect(
-            x - nextHw + 10,
-            top - o.rise - o.run,
-            nextHw * 2 - 10,
-            o.run * 0.36,
-          );
-          g.fill();
-        },
-        5,
-      );
-    masonry(
-      c,
-      [
-        [x - hw, top - o.rise],
-        [x + hw, top - o.rise],
-        [x + hw, top],
-        [x - hw, top],
-      ],
-      { seed: o.seed + 2 + i * 5, block: 190, light: -0.18, wet: o.wet },
-    );
-    for (let k = 0; k < 16; k++) {
-      const u = hash01(k, o.seed + i * 7);
-      if (u > 0.62)
-        barnacle(
-          c,
-          x + (hash01(k, i + 3) - 0.5) * hw * 1.9,
-          top - hash01(k, i + 9) * o.rise * 0.6,
-          2.4 + u * 3,
-        );
-    }
-    for (let k = 0; k < 3; k++)
-      weedClump(
-        c,
-        x + (hash01(k, i + 40) - 0.5) * hw * 1.8,
-        top - o.rise + 3,
-        34,
-        520 + i * 4 + k,
-      );
-  }
 }
 
 /** One column of the sunken colonnade: drums, some gone; its foot at (x, y). */

@@ -17,7 +17,6 @@
 import {
   RULES,
   blankInput,
-  blocked,
   skillReady,
   normalize,
   type Fighter,
@@ -32,7 +31,14 @@ import type {
   RaidStoryHint,
   RaidStoryPhase,
 } from "../../raid-story.js";
-import { near, say, unstick, walkRound, walkTo } from "./ally-moves.js";
+import {
+  freeFromWalls,
+  near,
+  say,
+  standEveryone,
+  walkRound,
+  walkTo,
+} from "./ally-moves.js";
 import type { StoryKeeper } from "./keeper.js";
 
 /** The phase's numbers, from the design (03-chapter-1.md, "T8"). */
@@ -123,19 +129,12 @@ export function holdTheMountain(
       // The fight's closing ring (chapter 3 at peril 3) stops with it: no
       // warning but the circle (03-chapter-1.md, "It stops").
       ctx.arena.raid.closingRadius = undefined;
-      // The fighting stops: whoever is down gets up (nobody kneels to
-      // revive in this phase, and it waits for the player on their feet).
-      for (const p of ctx.arena.heroes())
-        if (p.hp <= 0) ctx.arena.standUp(p, n.standsAt);
+      standEveryone(ctx.arena, n.standsAt);
     },
     step(ctx, dt) {
       const { arena, boss } = ctx;
       if (!boss) return;
-      // A raider caught inside a pillar (one that stood again at a chapter
-      // change) can't walk out on its own: step it to the nearest open spot,
-      // or the beat would wait forever.
-      arena.walls();
-      for (const p of arena.heroes()) if (blocked(p.x, p.y)) unstick(p);
+      freeFromWalls(arena);
       const far = Math.hypot(n.brace.x - boss.x, n.brace.y - boss.y);
       if (far > 4) {
         // It turns its back and walks to its spot.

@@ -80,6 +80,10 @@ function misfit(goal: StarGoal, stage: StoryStage): string | undefined {
       )
         ? undefined
         : `needs a captain who borrows ${ANSWERED_MECHANICS.join(", ")}`;
+    case "escort-above":
+      return stage.rules?.some((r) => r.kind === "escort")
+        ? undefined
+        : "needs the escort rule";
     case "pillars":
     case "keeper-feat":
     case "first-try":

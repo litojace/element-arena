@@ -18,6 +18,7 @@ import type { ArcadeId } from "../arcade.js";
 import type { ArenaId, CharacterId, MutatorId } from "../index.js";
 import type { RaidBossId } from "../raid-roster.js";
 import type { SpireEliteMechanic, SpireRole } from "../spire.js";
+import type { StoryEscortId } from "./escort.js";
 import type { StarGoal } from "./star-goals.js";
 
 /** A chapter's id: "c1" … "c7", "finale". */
@@ -56,6 +57,11 @@ export const STORY_YOU = "you";
  */
 export interface StoryFoe {
   champion?: CharacterId | typeof STORY_YOU;
+  /**
+   * Its role instead of its champion: one of the zone's kin has it, by the
+   * room's seed. A court has no zone and takes zone 1's kin, so outside
+   * chapter 1 a foe on a court names its champion.
+   */
   role?: SpireRole;
   level: StoryBotLevel;
   echo?: boolean;
@@ -67,13 +73,13 @@ export interface StoryFoe {
 /**
  * A rule a stage adds: one of the game's room rules (`MUTATORS`), an
  * arcade event's rule on the stage's court, no ultimates, or a body to
- * keep alive (`escort`).
+ * keep alive (`escort`: escort.ts, in a wave or elite stage).
  */
 export type StoryRule =
   | { kind: "mutator"; id: MutatorId }
   | { kind: "arcade"; event: ArcadeId }
   | { kind: "no-ultimate" }
-  | { kind: "escort" };
+  | { kind: "escort"; body: StoryEscortId };
 
 /**
  * A reward: coins, XP, Void Shards (to the champion the stage was won
@@ -113,9 +119,10 @@ export interface StoryStage {
   after: readonly StoryStageId[];
   /**
    * The Encore's bot level: the stage again, harder, once its three stars
-   * are won. It pays no coins or XP of its own (05-rewards.md).
+   * are won. It pays no coins or XP of its own (05-rewards.md). Null: the
+   * stage has none (the finale's, which happen once).
    */
-  encore: StoryBotLevel;
+  encore: StoryBotLevel | null;
   /** Paid once, at the first clear. */
   firstClear: StoryReward;
   since: number;

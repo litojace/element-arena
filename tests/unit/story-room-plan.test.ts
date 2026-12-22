@@ -159,6 +159,12 @@ describe("rules chapters 2–7 need", () => {
     ).not.toContainEqual(expect.stringMatching(/champion/));
   });
 
+  it("has no Encore room for a stage without one", () => {
+    const once = { ...stage("c1-t1"), encore: null };
+    expect(storyRoomPlan(once, false).encore).toBe(false);
+    expect(() => storyRoomPlan(once, true)).toThrow(/has no Encore/);
+  });
+
   it("carries a captain into a match room, and refuses one in a Spire room", () => {
     const foes = [
       { champion: "voltkit", level: "normal", echo: true, captain: true },

@@ -54,11 +54,24 @@ export const SHALLOWS = {
   duskMid: hex("#ee9a8d"),
   duskLow: hex("#ffc27a"),
   duskSun: hex("#fff0c2"),
+  // Later, the sun gone and the lamps lit.
+  lateZenith: hex("#2f3a74"),
+  lateHigh: hex("#6a5c9c"),
+  lateMid: hex("#c27a94"),
+  lateLow: hex("#f2a878"),
+  /** What nightfall leaves of a daylit colour. */
+  lateLight: hex("#c9a2b4"),
+  lateShade: hex("#85789f"),
   duskCloud: hex("#f7b39c"),
   duskCloudShade: hex("#8f79a8"),
   /** What dusk leaves of a daylit colour (multiplied over the painting). */
   duskLight: hex("#ffd2ae"),
   duskShade: hex("#b899bd"),
+  /** And of the side a thing turns to us with the sun behind it. */
+  backLight: hex("#d9a39c"),
+  backShade: hex("#8f789f"),
+  /** A long shade on the evening's sand. */
+  duskGround: hex("#4a3148"),
   lampLight: hex("#ffd27a"),
   // Night: a high small moon on the left, everything else a deep blue.
   nightZenith: hex("#0f1836"),

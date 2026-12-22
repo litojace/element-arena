@@ -1,6 +1,6 @@
 /**
  * Driftdock in the evening (chapter 2, panel 14), painted by
- * scripts/story-paint over shallows-marsh.ts's `shallows-dusk`:
+ * scripts/story-paint over shallows-dusk.ts's `shallows-nightfall`:
  *
  * - `shallows-evening`: the village with the tide in, its boats back on the
  *   water, its lamps coming on;
@@ -12,80 +12,83 @@
 import { FRAME, HORIZON } from "../vale-frame";
 import {
   bloom,
-  blob,
   clamp01,
   css,
   fbm,
   ink,
-  pen,
-  rng,
   texture,
   tone,
   type Ctx,
 } from "./brush";
 import { DRIFTDOCK } from "./shallows-driftdock";
-import { duskFlood, sunRoad } from "./shallows-dusk-sky";
+import { boatOnWater, type Boat } from "./shallows-boats";
+import { NIGHTFALL, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { DECK_TOP, boardwalk, moorings } from "./shallows-flats";
-import { lit, onLayer, relight } from "./shallows-light";
+import { lit, onLayer, relight, rimLight } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
 
-import {
-  lightsOf,
-  rowboat,
-  stiltHouse,
-  type Rowboat,
-} from "./shallows-village";
-import { boards, post, slackRope } from "./shallows-wood";
+import { lightsOf, stiltHouse } from "./shallows-village";
+import { boards, post, slackRope, type Pt } from "./shallows-wood";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
 
 const evening = (c: Ctx) =>
-  relight(c, HY - 200, H, SHALLOWS.duskLight, SHALLOWS.duskShade);
+  relight(c, HY - 200, H, SHALLOWS.lateLight, SHALLOWS.lateShade);
 
-/** A boat on the water: its keel under, its shade and a ripple round it. */
-function afloat(c: Ctx, x: number, y: number, s: number, o: Rowboat) {
-  blob(c, x + s * 0.04, y + 5, s * 0.5, s * 0.055, SHALLOWS.seaDeep, 0.75);
-  c.save();
-  c.beginPath();
-  c.rect(x - s, y - s, s * 2, s + 1);
-  c.clip();
-  rowboat(c, x, y + s * 0.07, s, o);
-  c.restore();
-  const r = rng(o.seed + 90);
-  for (let i = 0; i < 7; i++) {
-    const w = s * (0.12 + r() * 0.22),
-      rx = x + (r() - 0.5) * s * 0.7;
-    c.beginPath();
-    c.ellipse(rx, y + 2 + r() * s * 0.06, w, 2.4, 0, 0.2, Math.PI - 0.2);
-    c.lineWidth = pen(2.6);
-    c.strokeStyle = css(SHALLOWS.foam, 0.7);
-    c.stroke();
-  }
-}
+/** Driftdock's houses with the tide in: their steps go down to the deck. */
+const HOUSES = DRIFTDOCK.map(({ boat: _home, ...house }) => ({
+  ...house,
+  sand: DECK_TOP + 6,
+  flooded: true,
+}));
 
-/** The fleet, home: [across, waterline, length, its paint]. */
-const FLEET: readonly (readonly [number, number, number, Rowboat])[] = [
-  [0.345, HY + 96, 150, { band: SHALLOWS.paintSun, tilt: 0.02, seed: 231 }],
-  [0.2, HY + 128, 210, { band: SHALLOWS.paintCoral, tilt: -0.02, seed: 221 }],
-  [0.61, HY + 84, 128, { band: SHALLOWS.paintSea, tilt: 0.01, seed: 241 }],
+/** Where the deck's mooring posts stand, and the turns of rope round each. */
+const POSTS = [0.03, 0.105, 0.18, 0.31, 0.4, 0.49, 0.58, 0.67].map(
+  (k) => k * W,
+);
+const cleat = (i: number): Pt => [POSTS[i], DECK_TOP - 44];
+
+/** The fleet, home for the night: [across, waterline, length, the boat]. */
+const FLEET: readonly (readonly [number, number, number, Boat])[] = [
+  [
+    0.61,
+    HY + 74,
+    138,
+    { band: SHALLOWS.paintSea, seed: 241, bow: -1, tied: cleat(6) },
+  ],
+  [
+    0.352,
+    HY + 92,
+    172,
+    { band: SHALLOWS.paintSun, seed: 231, bow: 1, tied: cleat(4) },
+  ],
+  [
+    0.216,
+    HY + 118,
+    226,
+    { band: SHALLOWS.paintCoral, seed: 221, bow: -1, tied: cleat(2) },
+  ],
 ];
 
 function driftdockAtDusk(c: Ctx) {
-  duskFlood(c);
-  sunRoad(c, DECK_TOP + 10, 0.8);
+  duskFlood(c, NIGHTFALL);
+  sunRoad(c, DECK_TOP + 10, 0.6, NIGHTFALL);
   onLayer(c, (s) => {
-    for (const { boat: _home, ...house } of DRIFTDOCK) stiltHouse(s, house);
-    for (const [k, y, size, o] of FLEET) afloat(s, W * k, y, size, o);
+    for (const house of HOUSES) stiltHouse(s, house);
+    evening(s);
+    // The last of the glow comes from behind and to the left.
+    rimLight(s, { dx: 2.6, dy: 1.6, col: SHALLOWS.lateLow, a: 0.6 });
+  });
+  for (const [k, y, size, o] of FLEET)
+    boatOnWater(c, W * k, y, size, o, evening);
+  onLayer(c, (s) => {
     boardwalk(s);
-    moorings(
-      s,
-      [0.03, 0.105, 0.18, 0.31, 0.4, 0.49, 0.58, 0.67].map((k) => k * W),
-    );
+    moorings(s, POSTS, { shade: false });
     evening(s);
   });
-  for (const house of DRIFTDOCK) {
+  for (const house of HOUSES) {
     const { windows, lamp, hem } = lightsOf(house);
     for (const { x, y, s } of windows) {
       // The panes themselves warm up, their bars still dark against them.
@@ -117,15 +120,17 @@ function driftdockAtDusk(c: Ctx) {
   }
 }
 
-const BOAT_SIZE = { w: 460, h: 170 } as const;
+const BOAT_SIZE = { w: 460, h: 230 } as const;
 /** The captain's boat, near enough to step into: it goes over the captain. */
 function captainsBoat(c: Ctx) {
-  afloat(c, BOAT_SIZE.w / 2, 140, 400, {
-    band: SHALLOWS.paintBlue,
-    tilt: 0,
-    seed: 211,
-  });
-  relight(c, 0, BOAT_SIZE.h, SHALLOWS.duskLight, SHALLOWS.duskShade);
+  boatOnWater(
+    c,
+    BOAT_SIZE.w / 2,
+    132,
+    400,
+    { band: SHALLOWS.paintBlue, seed: 211, bow: 1, nearSide: true },
+    (b) => relight(b, 0, BOAT_SIZE.h, SHALLOWS.lateLight, SHALLOWS.lateShade),
+  );
 }
 
 const ARM_SIZE = { w: 620, h: 900 } as const;
@@ -200,7 +205,7 @@ function teaBell(c: Ctx) {
   c.moveTo(x - 58, 126);
   c.quadraticCurveTo(x, 146, x + 58, 126);
   ink(c, 2, 0.5);
-  relight(c, 0, 250, SHALLOWS.duskLight, SHALLOWS.duskLight);
+  relight(c, 0, 250, SHALLOWS.lateLight, SHALLOWS.lateLight);
 }
 
 const GLOW_SIZE = { w: 420, h: 420 } as const;

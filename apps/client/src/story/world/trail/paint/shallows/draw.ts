@@ -21,13 +21,14 @@ import {
   shipAnchor,
   wreck,
 } from "../../../../comic/scenery/paint/shallows-hull";
+import { idol } from "../../../../comic/scenery/paint/shallows-idol";
 import { SHALLOWS } from "../../../../comic/scenery/paint/shallows-palette";
 import {
   iceBoulder,
   reeds,
   seedling,
 } from "../../../../comic/scenery/paint/shallows-reeds";
-import { idol, reefRock } from "../../../../comic/scenery/paint/shallows-sea";
+import { reefRock } from "../../../../comic/scenery/paint/shallows-sea";
 import {
   rowboat,
   stiltHouse,

@@ -515,12 +515,21 @@ export class RaidArena extends Arena {
         : target.hp;
     // A story phase: the boss's health stops at its line, and it can't be
     // hit while it holds.
-    if (!target.raidBoss || !this.storyPhase) return chapter;
+    if (!this.storyPhase) return chapter;
+    if (!target.raidBoss) return this.storyKeepsUp(target);
+    return Math.min(chapter, this.storyLimit(target, this.raid.maxHp));
+  }
+  /** What a story phase lets a boss with `max` health lose before it holds. */
+  protected storyLimit(boss: Fighter, max: number) {
+    if (!this.storyPhase) return boss.hp;
     if (this.raid.story?.holding) return 0;
-    return Math.min(
-      chapter,
-      Math.max(0, target.hp - this.raid.maxHp * this.storyPhase.at),
-    );
+    return Math.max(0, boss.hp - max * this.storyPhase.at);
+  }
+  /** What a raider may lose: a phase keeps some of them up. */
+  private storyKeepsUp(raider: Fighter) {
+    const kept =
+      this.raid.story?.holding && this.storyPhase?.keepsUp?.includes(raider.id);
+    return kept ? Math.max(0, raider.hp - 1) : raider.hp;
   }
   override reflectDamage(source: Fighter, target: Fighter, amount: number) {
     this.damage(source, amount * 0.3, target.id);
@@ -1197,6 +1206,13 @@ export class RaidArena extends Arena {
     this.lockWarnings(boss);
     this.playEchoes();
     if (this.time >= this.nextAttack && this.canStartAttack()) this.tryAttack();
+    this.landDue(boss);
+    this.bossStep(dt, boss);
+    this.settleWarnings();
+  }
+  /** Every warning whose moment has come lands. */
+  private landDue(boss: Fighter) {
+    const r = this.raid;
     const due = r.warnings.filter((w) => w.at <= this.time);
     r.warnings = r.warnings.filter((w) => w.at > this.time);
     for (const w of due) {
@@ -1206,8 +1222,6 @@ export class RaidArena extends Arena {
       this.resolving = false;
     }
     this.currentCast = 0;
-    this.settleWarnings();
-    this.bossStep(dt, boss);
     this.settleWarnings();
   }
   /** True while a warning's landing is being resolved (follow-ups it spawns). */
@@ -1752,6 +1766,11 @@ export class RaidArena extends Arena {
     const r = this.raid;
     return r.peril >= 3 ? 1 : r.peril === 2 ? 0.8 : 0.5;
   }
+  /** A story stage's cue picks an attack's target first (raid-story.ts, RaidStoryCues). */
+  protected cuedTarget(kind: RaidAttack, everyone: Fighter[]) {
+    if (!this.storyCues?.target || this.raid.story?.holding) return undefined;
+    return this.storyCues.target(this.storyContext(), kind, everyone);
+  }
   /**
    * Who the next attack goes after. Practice keeps a plain rotation. In a
    * raid the boss reads the fight: it turns on whoever is hurting it most
@@ -1762,11 +1781,7 @@ export class RaidArena extends Arena {
    * same raider twice in a row. A seeded jitter keeps it from being exact.
    */
   protected chooseTarget(kind: RaidAttack, everyone: Fighter[]) {
-    // A story stage's cue picks first (raid-story.ts, RaidStoryCues).
-    const cued =
-      this.storyCues?.target &&
-      !this.raid.story?.holding &&
-      this.storyCues.target(this.storyContext(), kind, everyone);
+    const cued = this.cuedTarget(kind, everyone);
     if (cued) return cued;
     // A raider the room asks to be picked less (a story ally:
     // botTargetWeight) is considered only some of the time; the dice are
@@ -2181,6 +2196,19 @@ export class RaidArena extends Arena {
         return w;
       },
       hit: (p, amount) => this.damage(p, amount, this.raid.bossId),
+      cast: (kind, target) => {
+        this.currentCast = ++this.castSerial;
+        this.startAttack(kind, target);
+        this.currentCast = 0;
+      },
+      land: () => {
+        const boss = this.boss();
+        if (!boss) return;
+        this.followWarnings(boss);
+        this.lockWarnings(boss);
+        this.landDue(boss);
+      },
+      clear: () => this.stopAttacks(),
       finish: (won) => this.finish(won),
     };
   }
@@ -2386,9 +2414,7 @@ export class RaidArena extends Arena {
       this.bossHealth() <= this.raid.maxHp * this.storyPhase.at + 1e-6
     ) {
       this.raid.story.holding = true;
-      this.raid.warnings = [];
-      this.clearAttacks();
-      this.echoes = [];
+      this.stopAttacks();
       this.storyPhase.begin(this.storyContext());
       return;
     }
@@ -2486,6 +2512,12 @@ export class RaidArena extends Arena {
   /** Stop any attack that is playing out (chapter changes, results). */
   protected clearAttacks() {
     this.charging = undefined;
+  }
+  /** The boss's attacks under way are gone, warnings and all. */
+  private stopAttacks() {
+    this.raid.warnings = [];
+    this.clearAttacks();
+    this.echoes = [];
   }
   override snapshot(remaining = 0) {
     return { ...super.snapshot(remaining), raid: this.raid };

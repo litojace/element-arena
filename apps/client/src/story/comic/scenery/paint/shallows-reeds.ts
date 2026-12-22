@@ -9,6 +9,7 @@ import {
   css,
   fbm,
   grain,
+  hash01,
   ink,
   mix,
   pen,
@@ -19,7 +20,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { contact } from "./shallows-flats";
+import { contact, ground } from "./shallows-flats";
 import { SHALLOWS } from "./shallows-palette";
 
 /** One blade from (x, y), `h` tall, bent over by `lean` of its height. */
@@ -40,6 +41,8 @@ function blade(
   c.moveTo(x - half, y);
   c.quadraticCurveTo(mx - half, my, tx, ty);
   c.quadraticCurveTo(mx + half, my, x + half, y);
+  // Rooted: it narrows where it goes into the ground.
+  c.quadraticCurveTo(x, y + half * 2.4, x - half, y);
   c.closePath();
   const g = c.createLinearGradient(0, y - h, 0, y);
   g.addColorStop(0, css(tone(SHALLOWS.reed, 0.28 + shade)));
@@ -113,6 +116,20 @@ export function reeds(
         2.4 + h * 0.007 + r() * 2,
         (r() - 0.6) * 0.3,
       );
+  }
+  // This year's shoots, short, in front of where the tall ones are rooted.
+  for (let i = 0; i < n / 2.6; i++) {
+    // In tufts, thickest in the middle, never an even row.
+    const u = (r() + r() + r()) / 3 - 0.5;
+    blade(
+      c,
+      x + u * w * 0.8,
+      y + h * (0.012 + r() * 0.03),
+      h * (0.05 + r() ** 2 * 0.2) + 4,
+      u * 0.9 + (r() - 0.5) * 0.3,
+      1.6 + h * 0.004,
+      r() * 0.16 - 0.1,
+    );
   }
 }
 
@@ -224,26 +241,57 @@ export function seedling(
   c.stroke();
 }
 
-/** Still ice in the pool `inside` (over 0), its light the sky's, y0 to y1. */
+/**
+ * The pool `inside` (over 0) frozen through: a smooth pale sheet with a
+ * thick edge, clouds and strings of bubbles stopped in it, old cracks healed
+ * white. Nothing on it runs, so it never reads as water.
+ */
 export function poolIce(
   c: Ctx,
   box: { x: number; y: number; w: number; h: number },
   inside: (x: number, y: number) => number,
 ) {
-  texture(c, box.x, box.y, box.w, box.h, 1, (x, y) => {
+  /** How thick its edge shows, px: nearer, more of it. */
+  const lip = (y: number) => 5 + 7 * clamp01((y - box.y) / box.h);
+  texture(c, box.x, box.y, box.w, box.h + 16, 1, (x, y) => {
     const v = inside(x, y);
-    if (v < 0) return [0, 0, 0, 0];
+    const thick = lip(y);
+    if (v < 0) {
+      // Under its near edge: the sheet's side, blue, dark where it lies.
+      const over = inside(x, y - thick);
+      if (over <= 0) return [0, 0, 0, 0];
+      const deep = fbm(x / 7, y / 3, 424, 2) - 0.5;
+      return [
+        ...tone(SHALLOWS.iceDeep, 0.1 + deep * 0.5),
+        255 * clamp01(over * 60),
+      ] as [number, number, number, number];
+    }
+    const [X, Z] = ground(x, y);
     const down = clamp01((y - box.y) / box.h);
-    let col = mix(SHALLOWS.iceLit, SHALLOWS.ice, down);
-    // Clouded under the surface; swept clear in long passes.
-    const cloudy = fbm(x / 130, y / 17, 421, 4);
-    col = mix(col, SHALLOWS.iceDeep, clamp01((cloudy - 0.44) * 3) * 0.55);
-    const swept = fbm(x / 300, y / 5, 422, 2);
-    if (swept > 0.58)
-      col = mix(col, SHALLOWS.foam, clamp01((swept - 0.58) * 6) * 0.6);
-    // Rime at its rim, where it took hold first.
-    const rime = fbm(x / 9, y / 5, 423, 3) - 0.5;
-    col = mix(col, SHALLOWS.foam, clamp01(1.1 - v * 11 + rime * 1.6) * 0.9);
+    let col = mix(SHALLOWS.iceLit, SHALLOWS.ice, 0.25 + down * 0.45);
+    // Clouds stopped under the surface, round and slow, never in streaks.
+    const cloudy = fbm(X / 30, Z / 30, 421, 4);
+    col = mix(col, SHALLOWS.iceDeep, clamp01((cloudy - 0.5) * 3) * 0.3);
+    col = mix(col, SHALLOWS.foam, clamp01((0.42 - cloudy) * 3) * 0.3);
+    // Cracks that opened and froze again: thin white veins that branch.
+    const vein = Math.abs(fbm(X / 44 + 9, Z / 44, 422, 3) - 0.5),
+      twig = Math.abs(fbm(X / 17, Z / 17 + 5, 425, 3) - 0.5);
+    const fine = clamp01(1 - vein / 0.009) * 0.85;
+    const finer =
+      clamp01(1 - twig / 0.008) * 0.5 * clamp01((0.1 - vein) / 0.05);
+    col = mix(col, SHALLOWS.foam, Math.max(fine, finer));
+    // Bubbles caught on their way up.
+    const cx = Math.floor(X / 3.4),
+      cz = Math.floor(Z / 5);
+    if (hash01(cx, cz + 60) > 0.93 && fbm(cx / 7, cz / 7, 426, 2) > 0.52) {
+      const r = 0.24 + hash01(cx, cz + 61) * 0.5;
+      const d = Math.hypot(X / 3.4 - cx - 0.5, Z / 5 - cz - 0.5) / r;
+      if (d < 1) col = mix(col, SHALLOWS.foam, 0.75 * (d > 0.6 ? 1 : 0.4));
+    }
+    // Frost creeping in from the edge, in feathers.
+    const rime = fbm(x / 11, y / 6, 423, 4) - 0.5;
+    col = mix(col, SHALLOWS.foam, clamp01(0.75 - v * 16 + rime * 2.2) * 0.8);
+    if (inside(x, y + 3) < 0) col = SHALLOWS.foam;
     return [...col, 255 * clamp01(v * 60)] as [number, number, number, number];
   });
 }
@@ -278,7 +326,7 @@ export function iceBoulder(c: Ctx, x: number, y: number, s: number) {
   const at = (u: number, v: number) => [x + u * s, y - v * s] as const;
   castShade(c, (g) => {
     g.beginPath();
-    g.ellipse(x + s * 0.12, y + 2, s * 0.62, s * 0.1, 0, 0, Math.PI * 2);
+    g.ellipse(x, y + 3, s * 0.52, s * 0.07, 0, 0, Math.PI * 2);
     g.fill();
   });
   const outline = [

@@ -1,10 +1,7 @@
 /**
  * The Reed Marsh at dusk (chapter 2, panels 7, 7a and 9), painted by
- * scripts/story-paint:
+ * scripts/story-paint over shallows-dusk.ts's sky:
  *
- * - `shallows-dusk`: the evening sky, the sea and Tidelotl's idol against
- *   the low sun, opaque (Driftdock's evening uses it too); the same without
- *   the idol, `shallows-dusk-open`, for the panel at the idol's own foot;
  * - `shallows-pool`: the frozen pool, a boulder of ice to sit on, reeds
  *   round it, the middle open to the idol;
  * - `shallows-marsh`: a path of wet sand through the reeds; on the right a
@@ -13,10 +10,10 @@
  *   the water at its rim.
  */
 import { FRAME, HORIZON } from "../vale-frame";
-import { clamp01, css, fbm, mix, type Ctx } from "./brush";
-import { duskSky, sunRoad } from "./shallows-dusk-sky";
+import { clamp01, fbm, mix, type Ctx } from "./brush";
+import { DUSK } from "./shallows-dusk-sky";
 import { flats, strandline, type Lay } from "./shallows-flats";
-import { onLayer, outOfFocus, relight } from "./shallows-light";
+import { longShade, outOfFocus, relight } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
 import {
   iceBoulder,
@@ -25,7 +22,6 @@ import {
   reeds,
   seedling,
 } from "./shallows-reeds";
-import { idol, reefRock, shallowsSea } from "./shallows-sea";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -35,9 +31,6 @@ const HY = H * HORIZON;
 const evening = (c: Ctx) =>
   relight(c, HY, H, SHALLOWS.duskLight, SHALLOWS.duskShade);
 
-/** What is left of a thing's own colour with the sun behind it. */
-const AGAINST_LIGHT = mix(SHALLOWS.duskShade, SHALLOWS.duskCloudShade, 0.6);
-
 /** The evening sky, as the pools hold it. */
 const EVENING_SKY = {
   low: SHALLOWS.duskSun,
@@ -45,46 +38,17 @@ const EVENING_SKY = {
   high: mix(SHALLOWS.duskHigh, SHALLOWS.duskSun, 0.5),
 };
 
-/** `idolFar`: Tidelotl's idol out on the water, but not where a panel stands
- *  at its foot. */
-function dusk(c: Ctx, idolFar: boolean) {
-  const foot = HY + 130;
-  duskSky(c);
-  onLayer(c, (s) => {
-    shallowsSea(s, foot);
-    // The water takes the sky's fire, most of it far off.
-    const g = s.createLinearGradient(0, HY, 0, foot);
-    g.addColorStop(0, css(mix(SHALLOWS.duskLow, SHALLOWS.duskMid, 0.35), 0.86));
-    g.addColorStop(1, css(SHALLOWS.duskHigh, 0.6));
-    s.fillStyle = g;
-    s.fillRect(0, HY, W, foot - HY);
-    s.fillStyle = css(mix(SHALLOWS.lagoon, SHALLOWS.duskMid, 0.4));
-    s.fillRect(0, foot - 2, W, H - foot + 2);
-    relight(s, HY, H, [255, 236, 220], SHALLOWS.duskShade);
-  });
-  sunRoad(c, foot);
-  // Against the light: the rocks and the idol go dark and warm.
-  onLayer(c, (s) => {
-    for (const [k, dy, w, h, seed] of [
-      [0.07, 20, 160, 36, 11],
-      [0.21, 24, 100, 20, 12],
-      [0.66, 28, 120, 26, 15],
-      [0.89, 24, 170, 40, 17],
-    ] as const)
-      reefRock(s, W * k, HY + dy, w, h, seed, 0);
-    if (idolFar) {
-      reefRock(s, W * 0.535, HY + 34, 330, 30, 18, 0);
-      idol(s, W * 0.535, HY + 22, 62, 0);
-    }
-    relight(s, HY - 180, HY + 40, AGAINST_LIGHT, AGAINST_LIGHT);
-  });
+/** A clump of reeds, its shade lying toward us, away from the low sun. */
+function reedsAtDusk(...[c, x, y, w, h, seed]: Parameters<typeof reeds>) {
+  longShade(c, DUSK.sun, { x, y, w: w * 0.6, long: 0.3 + h / 1100 });
+  reeds(c, x, y, w, h, seed);
 }
 
 /** The frozen pool's reach: over 0 inside, an uneven round lying flat. */
 const pool = (x: number, y: number) => {
   const u = (x - W * 0.5) / (W * 0.27),
     v = (y - (HY + 226)) / 142;
-  return 1 - Math.hypot(u, v) + (fbm(x / 150, y / 40, 411, 3) - 0.5) * 0.34;
+  return 1 - Math.hypot(u, v) + (fbm(x / 260, y / 70, 411, 2) - 0.5) * 0.3;
 };
 
 function frozen(c: Ctx) {
@@ -99,13 +63,14 @@ function frozen(c: Ctx) {
     [0.6, 82, 150, 50, 452],
     [0.69, 90, 210, 84, 453],
   ] as const)
-    reeds(c, W * k, HY + dy, w, h, seed);
+    reedsAtDusk(c, W * k, HY + dy, w, h, seed);
   poolIce(c, { x: W * 0.2, y: HY + 70, w: W * 0.6, h: 310 }, pool);
   iceLines(c, [
     [W * 0.385, HY + 200, 0.3],
     [W * 0.6, HY + 276, 2.7],
     [W * 0.545, HY + 160, 0.1],
   ]);
+  longShade(c, DUSK.sun, { x: W * 0.455, y: HY + 266, w: 250, long: 0.34 });
   iceBoulder(c, W * 0.455, HY + 262, 250);
   for (const [k, dy, w, h, seed] of [
     [0.255, 150, 260, 290, 454],
@@ -115,7 +80,7 @@ function frozen(c: Ctx) {
     [0.83, 230, 360, 400, 458],
     [0.93, 200, 260, 300, 459],
   ] as const)
-    reeds(c, W * k, HY + dy, w, h, seed);
+    reedsAtDusk(c, W * k, HY + dy, w, h, seed);
   evening(c);
 }
 
@@ -142,9 +107,9 @@ function marsh(c: Ctx) {
     [0.88, 226, 320, 420, 469],
     [0.97, 190, 240, 300, 470],
   ] as const)
-    reeds(c, W * k, HY + dy, w, h, seed);
+    reedsAtDusk(c, W * k, HY + dy, w, h, seed);
   for (const [k, dy, s, under, seed] of [
-    [0.6, 196, 58, 0.45, 471],
+    [0.641, 206, 58, 0.45, 471],
     [0.728, 214, 64, 0.6, 472],
     [0.612, 282, 74, 0.35, 473],
     [0.7, 306, 82, 0.55, 474],
@@ -168,26 +133,9 @@ function nearPot(c: Ctx) {
 export const SHALLOWS_MARSH_SET = {
   id: "shallows-marsh",
   pictures: {
-    "shallows-dusk": {
-      w: W,
-      h: H,
-      opaque: true,
-      scale: DEN_SCALE,
-      paint: (c) => dusk(c, true),
-    },
-    "shallows-dusk-open": {
-      w: W,
-      h: H,
-      opaque: true,
-      scale: DEN_SCALE,
-      paint: (c) => dusk(c, false),
-    },
     "shallows-pool": { w: W, h: H, scale: DEN_SCALE, paint: frozen },
     "shallows-marsh": { w: W, h: H, scale: DEN_SCALE, paint: marsh },
     "shallows-reed": { ...NEAR_REED, scale: DEN_SCALE, paint: nearReed },
     "shallows-pot": { ...NEAR_POT, scale: DEN_SCALE, paint: nearPot },
-  },
-  soft: {
-    "shallows-dusk-soft": { from: "shallows-dusk", blur: 14 },
   },
 } satisfies ScenerySet;

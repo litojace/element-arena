@@ -75,6 +75,7 @@ const EVERY_GOAL: StarGoal[] = [
   { kind: "answer-borrowed", times: 3 },
   { kind: "keeper-feat" },
   { kind: "first-try" },
+  { kind: "escort-above", health: 0.5 },
 ] as StarGoal[];
 
 /** A stage to say a goal of: a Keeper whose captain borrows, so any goal fits. */
@@ -82,6 +83,7 @@ const STAGE = {
   id: "c9-t1",
   place: { raid: "grumblecrag" },
   foes: [{ level: "normal", borrows: "bubbles" }],
+  rules: [{ kind: "escort", body: "mortar" }],
 } as unknown as StoryStage;
 
 describe("star goals in words", () => {

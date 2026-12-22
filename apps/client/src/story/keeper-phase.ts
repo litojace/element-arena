@@ -6,7 +6,8 @@
  * own file's (story/keepers/, KEEPER_VIEWS); here is what the raid's HUD
  * asks, whichever Keeper it is:
  *
- * - the boss bar's title (raid-hud.ts);
+ * - the boss bar's title, and the phase's count in place of the boss's
+ *   health (raid-hud.ts);
  * - a circle's lit pips (raid-ui.ts);
  * - where the green answer arrow points (battle/answer-bearing.ts).
  *
@@ -17,8 +18,11 @@ import type {
   RaidState,
   RaidWarning,
 } from "../../../../packages/shared/src/raid";
+import type { Snapshot } from "@arena/shared";
 import { t } from "../i18n";
+import type { AnswerFrom } from "./keepers/keeper-view";
 import { KEEPER_VIEWS } from "./keepers/keeper-views";
+import { recentStoryLine, storyLine } from "./story-lines";
 
 /** The boss holds: its phase is on. */
 export const keeperHolding = (raid: RaidState | undefined) =>
@@ -35,14 +39,38 @@ export function keeperTitle(raid: RaidState, title: string) {
 }
 
 /**
+ * How far this go of the phase has come ("4/9"), for a phase that counts:
+ * the boss bar shows it, since the boss's health stands still.
+ */
+export function keeperCount(raid: RaidState) {
+  const { done = 0, of } = raid.story ?? {};
+  if (!keeperHolding(raid) || !of) return undefined;
+  return { label: `${Math.floor(done)}/${of}`, percent: (done / of) * 100 };
+}
+
+/**
  * The lit pips on a Shared Meteor: the raiders standing in it, and what the
  * Keeper's phase lights besides.
  */
 export const sharePipsLit = (raid: RaidState, w: RaidWarning) =>
   (w.sharers ?? 0) + (viewOf(raid)?.extraPips?.(raid, w) ?? 0);
 
+/**
+ * The callout while the boss holds: the phase's line; for a Keeper with
+ * cues of its own, those once the line has been read. None while it doesn't
+ * hold.
+ */
+export function keeperCue(state: Snapshot, myId: string): string | undefined {
+  const { raid } = state;
+  if (!raid?.message || !keeperHolding(raid)) return undefined;
+  const cue = viewOf(raid)?.cue;
+  if (!cue) return storyLine(raid.message);
+  // Between its lines and its cues it says nothing: never the raid's own.
+  return recentStoryLine(raid.message, state.time) ?? cue(state, myId) ?? "";
+}
+
 /** Where the answer arrow points during the phase, or none. */
 export const keeperAnswer = (
   raid: RaidState,
-  from: { x: number; y: number },
+  from: AnswerFrom,
 ): { x: number; y: number } | undefined => viewOf(raid)?.answer?.(raid, from);
