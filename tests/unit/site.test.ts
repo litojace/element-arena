@@ -7,6 +7,7 @@ import {
   RAID_BOSS_ORDER,
   RAID_REWARDS,
 } from "../../packages/shared/src/raid";
+import { APP_STORE_ID, APP_STORE_URL } from "../../apps/server/src/app-store";
 import { siteChampions } from "../../apps/site/tools/champion-data";
 import { skillIconFile } from "../../apps/site/tools/skill-icons";
 import {
@@ -156,8 +157,8 @@ describe("website", () => {
             !u.includes("sitemaps.org") &&
             // The game's Instagram: someone else's site, checked below.
             u !== INSTAGRAM &&
-            // The iPhone beta's TestFlight invitation (owner, 2 Dec 2026).
-            !u.startsWith("https://testflight.apple.com/join/"),
+            // The app's App Store listing, checked below.
+            u !== APP_STORE_URL,
         );
     const addresses = [
       ...own(html),
@@ -166,6 +167,35 @@ describe("website", () => {
     ];
     expect(addresses.length).toBeGreaterThan(5);
     for (const u of addresses) expect(u.startsWith(canonical), u).toBe(true);
+  });
+
+  // The app is on the App Store since 21 Dec 2026: every page leads to the
+  // listing the game server asks Apple about, none to the TestFlight beta.
+  it("sends iPhone and iPad players to the App Store, in every language", () => {
+    const page = (f: string) => readFileSync(path.join(SITE, f), "utf8");
+    const homes = ["", "vi/", "es/", "zh-Hans/", "ja/", "ko/"].map(
+      (l) => `${l}index.html`,
+    );
+    for (const f of [...homes, "iphone/index.html", "support/index.html"]) {
+      expect(page(f), f).toContain(`href="${APP_STORE_URL}"`);
+      expect(page(f), f).not.toMatch(/testflight\.apple\.com/i);
+    }
+    // Safari's own banner (Smart App Banner), on the website's home pages.
+    for (const f of homes)
+      expect(page(f), f).toContain(
+        `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />`,
+      );
+    // The short link moves on by itself.
+    expect(page("iphone/index.html")).toContain(
+      `content="1; url=${APP_STORE_URL}"`,
+    );
+    // The game has its own offer (iphone-app-offer.ts), so no banner there.
+    expect(
+      readFileSync(
+        path.resolve(__dirname, "../../apps/client/index.html"),
+        "utf8",
+      ),
+    ).not.toContain("apple-itunes-app");
   });
 
   it("links the game's one Instagram, in the footer, on Support and in the README", () => {
@@ -655,7 +685,7 @@ describe("website", () => {
       "account/index.html",
       "privacy/index.html",
       "support/index.html",
-      // The iPhone beta's short link (owner, 3 Dec 2026).
+      // The App Store's short link.
       "iphone/index.html",
     ]) {
       const text = readFileSync(path.join(SITE, page), "utf8");

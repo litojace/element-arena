@@ -308,9 +308,9 @@ test.describe("website visits", () => {
     page,
   }) => {
     await serveSite(page);
-    // TestFlight isn't reached from the harness.
-    await page.route("https://testflight.apple.com/**", (r) =>
-      r.fulfill({ contentType: "text/html", body: "TestFlight" }),
+    // The App Store isn't reached from the harness.
+    await page.route("https://apps.apple.com/**", (r) =>
+      r.fulfill({ contentType: "text/html", body: "App Store" }),
     );
     const { calls } = await countCalls(page);
     await page.goto(`${LIVE}iphone/?utm_source=ig`);
