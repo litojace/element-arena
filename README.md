@@ -104,3 +104,10 @@ at 2x): Madame Sunny's door, Trinket's door, the counter, the stall, the
 hall, the gray rainbow. Enlarged from the shipped pictures, before left or
 above: `door-3x`, `counter-2x`, `trinket-box-3x`, `stall`; `hall-window-2x`
 is the new window alone. `backdrops/1440-en` and `667-en` are new.
+
+## The comics
+
+`comics/LIST.md`: every comic the script asks for. `comics/opening/`: the
+opening comic in the game's own reader, each page as it ends (`vi-667x375-*`
+at 2x, `es-1440x900-*`), `zoom-3x` (nearest neighbor), and `motion-*`, frames
+0.2 s apart.
