@@ -22,7 +22,7 @@ const ICON = {
  * Prismell's atrium is on the court: its raid, or the Spire's boss floor in
  * its zone (the wave and elite floors have no mirrors or Glare).
  */
-const prismCourt = (state: Snapshot) =>
+export const prismCourt = (state: Snapshot) =>
   state.raid?.boss === "prismatail" &&
   (!state.raid.spire || state.raid.spire.kind === "boss");
 let lookingAway = false,

@@ -1,3 +1,4 @@
+import { PHONE_CONTROLS, type ControlGrowth } from "./input/control-growth";
 export interface ControlPreferences {
   joystickSize: number;
   buttonSize: number;
@@ -188,17 +189,25 @@ function cornerOf(sizes: number[], gap: number): Placed {
     nestle(skills[0], ultimate, jump, gap),
   ]);
 }
+/**
+ * The joystick's size and every button's place in the cluster's box, for the
+ * room left inside the safe areas. `growth` (control-growth.ts) enlarges
+ * them on a screen bigger than a phone's; `pair`: a boss's two buttons are on
+ * the pad (there, they stand round Dash: pairArc).
+ */
 export function mobileLayout(
   width: number,
   height: number,
   prefs: ControlPreferences = DEFAULT_CONTROLS,
   style: CombatLayoutStyle = COMBAT_LAYOUT,
+  growth: Pick<ControlGrowth, "size" | "gap"> = PHONE_CONTROLS,
+  pair = false,
 ) {
   const available = Math.max(280, width);
   const joystick = Math.max(
     88,
     Math.min(
-      164,
+      164 * growth.size,
       Math.min(height * 0.46, available * 0.25) * prefs.joystickSize,
     ),
   );
@@ -246,6 +255,7 @@ export function mobileLayout(
     };
     return {
       compact: true,
+      scale: 1,
       joystick: compactJoystick,
       width: 270 * scale,
       height: (short ? 96 : 102) * scale,
@@ -307,17 +317,20 @@ export function mobileLayout(
     return boxOf(placed);
   };
   const place = style === "corner" ? cornerOf : ringOf;
-  const GAP = 14,
+  // The gaps grow more than the buttons, so a bigger screen's cluster spreads.
+  const GAP = (14 * growth.gap) / growth.size,
     MARGIN = 6;
   const design = place(
     DESIGN.map(([, size]) => size),
     GAP,
   );
+  /** The buttons' scale on a phone tall enough for all of it. */
+  const PHONE_SCALE = 0.94;
   // Height includes the HUD allowance removed by TouchControls.
   const scale = Math.max(
     44 / 68,
     Math.min(
-      0.94 * prefs.buttonSize,
+      PHONE_SCALE * prefs.buttonSize * growth.size,
       ((height + 88) / 390) * 0.88 * prefs.buttonSize,
       (available - joystick - 32) / (design.width + 2 * MARGIN),
     ),
@@ -329,13 +342,17 @@ export function mobileLayout(
   );
   const ring = place(sizes, GAP * scale);
   const margin = MARGIN * scale;
+  // How much bigger than a phone's the buttons came out (1 on a phone): what
+  // is drawn on them (icons, words, rings) grows with them.
+  const grown = Math.max(1, scale / (PHONE_SCALE * prefs.buttonSize));
   const iconSize = (action: TouchAction) =>
     // Grow the touch circle without enlarging the established icon artwork.
-    action === "attack"
+    grown *
+    (action === "attack"
       ? Math.max(1, (unit / 60) * 88 - 15) * 0.5
       : action === "dash" || action === "jump"
         ? (Math.max(44, (unit / 60) * 48) - 15) * 0.56
-        : Math.max(1, unit - 15) * 0.56;
+        : Math.max(1, unit - 15) * 0.56);
   const targets: TouchTarget[] = DESIGN.map(([action], i) => ({
     action,
     x: ring.placed[i].x - ring.left + margin,
@@ -381,23 +398,83 @@ export function mobileLayout(
   const aim = { x: aimX, y: aimY, size: aimSize };
   return {
     compact: false,
+    /** What is drawn on the buttons grows by this (1 on a phone). */
+    scale: grown,
     joystick,
     width: ring.width + 2 * margin,
     height: ring.height + 2 * margin,
     targets: order.map((action) => targets.find((t) => t.action === action)!),
     aim,
-    context: contextPair(
-      aim,
-      targets,
-      Math.max(44, 52 * scale),
-      gap,
-      clusterHeight - height,
-    ),
+    context:
+      pair && grown > 1 && style === "corner"
+        ? pairArc(
+            targets,
+            aim,
+            // A phone's size: what grows here is the room round them.
+            Math.max(44, 52 * PHONE_SCALE * prefs.buttonSize),
+            gap,
+          )
+        : contextPair(
+            aim,
+            targets,
+            Math.max(44, 52 * scale),
+            gap,
+            clusterHeight - height,
+          ),
   };
 }
 
 /** Room under a contextual button for its name (CSS px). */
 const CONTEXT_LABEL = 12;
+/** Where a boss's two contextual buttons go: their box, and one's size. */
+interface ContextSlot {
+  /** The box's centre. */
+  x: number;
+  y: number;
+  size: number;
+  width: number;
+  height: number;
+  /**
+   * How they fill it: "row", Turn mirror then Look away; or "arc", Look away
+   * in the bottom-left corner and Turn mirror in the top-right one.
+   */
+  shape: "row" | "arc";
+}
+/**
+ * The two on a screen bigger than a phone's, where a row left of the target
+ * button is past a thumb's reach (docs/mobile-combat-layout.md, "Bigger
+ * screens"): each in a gap outside Dash. Look away, the urgent one, is the
+ * nearer, between Dash and the ultimate; Turn mirror is between Dash and the
+ * target button. They keep the pad's gap to the buttons beside them, and wear
+ * their names on top, where the court is free (style.css, `.is-arc`).
+ */
+function pairArc(
+  targets: readonly TouchTarget[],
+  aim: { x: number; y: number; size: number },
+  size: number,
+  gap: number,
+): ContextSlot {
+  const basic = targets.find((t) => t.action === "attack")!;
+  // `nestle` works round the basic attack at (0, 0).
+  const round = (t: { x: number; y: number; size: number }) => ({
+    x: t.x - basic.x,
+    y: t.y - basic.y,
+    size: t.size,
+  });
+  const dash = round(targets.find((t) => t.action === "dash")!),
+    ultimate = round(targets.find((t) => t.action === "3")!);
+  const away = nestle(dash, ultimate, size, gap),
+    turn = nestle(dash, round(aim), size, gap);
+  const box = boxOf([away, turn]);
+  return {
+    x: basic.x + box.left + box.width / 2,
+    y: basic.y + box.top + box.height / 2,
+    size,
+    width: box.width,
+    height: box.height,
+    shape: "arc",
+  };
+}
 /**
  * A boss's two contextual actions (Turn mirror, Look away), side by side in
  * the court's free top-right corner: left of the target button, level with
@@ -414,7 +491,7 @@ function contextPair(
   size: number,
   gap: number,
   minTop: number,
-) {
+): ContextSlot {
   // Between the two: room for their names (about 50 px at 9 px type).
   const between = Math.max(gap, 18);
   const width = 2 * size + between;
@@ -433,7 +510,7 @@ function contextPair(
     y = Math.max(aim.y, minTop + size / 2);
     while (!clearAt(x, y) && x > -2 * width) x -= 4;
   }
-  return { x, y, size, width, height: size };
+  return { x, y, size, width, height: size, shape: "row" };
 }
 
 /**
