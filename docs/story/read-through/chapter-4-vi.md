@@ -93,13 +93,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Dew | _(new)_ | Đủ năm cái rồi! Cái này là giấc mơ của mình nè. Mơ thấy cái lưới to hơn. |
+| Dew | _(new)_ | Đủ năm cái! Cái này là mình mơ có lưới to hơn. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| the Echo | _(new)_ | Mình thấy trước một ngôi sao. Rơi trúng bạn. Ba giây nữa. |
+| the Echo | _(new)_ | Mình thấy sao sắp rơi trúng bạn. Ba giây nữa. |
 | Astrabun | _(new)_ | Mystowl lúc tỉnh là như vậy đó hả? |
 | Astrabun | _(new)_ | Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! |
 
@@ -139,7 +139,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _(new)_ | Mình hứa sẽ kể mà. Vậy nè. Nhà mình đó. Ở trên kia. |
 | Astrabun | _(new)_ | Ngồi yên là mình nhớ nhà. Nên mình không ngồi yên. |
 | Astrabun | _(new)_ | Nhưng muốn làm mochi thì phải có người chịu ngồi yên. |
-| Astrabun | Chưa ai đem cho Snoozaku món gì ngon hết. | Mà chưa từng có ai mang cho Snoozaku món gì ngon hết. |
+| Astrabun | Chưa ai đem cho Snoozaku món gì ngon hết. | Mà chưa ai mang cho Snoozaku món gì ngon hết. |
 | Astrabun | Nên mình giã mochi. Nguyên đêm. Canh cái cối giùm nha? | Nên mình sẽ giã mochi. Suốt đêm. Bạn canh cối giùm mình nha? |
 
 ### After stage T7 · done (new panel)
@@ -161,7 +161,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Mystowl | Có ai đi qua giấc mơ của nó thì nó sẽ dậy. | Phải có ai đó đi xuyên qua giấc mơ thì Snoozaku mới tỉnh. |
+| Mystowl | Có ai đi qua giấc mơ của nó thì nó sẽ dậy. | Phải có ai đi qua giấc mơ, Snoozaku mới tỉnh. |
 | Mystowl | Mình nhìn vô không được. Bạn là Người Mơ. | Giấc mơ đó mình không nhìn vào được. Nên bạn dẫn đường. Bạn là Người Mơ. |
 | Astrabun | _same_ | Mình mang mochi theo! |
 | your reply | _same_ | Để mình dẫn. |
@@ -189,7 +189,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Snoozaku | Có một giấc ta nuốt hổng trôi. Giấc mơ hổng của ai hết. | Có một giấc mơ cứ bám lấy ta hoài. Nó không phải của ai hết. |
+| Snoozaku | Có một giấc ta nuốt hổng trôi. Giấc mơ hổng của ai hết. | Có một giấc mơ cứ bám lấy ta. Không phải của ai hết. |
 | Snoozaku | Ồn. Sai. | Rất ồn. Rất sai. |
 | Snoozaku | Ta nhai là nó trốn. | Ta vừa nhai là nó trốn mất. |
 

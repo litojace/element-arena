@@ -265,7 +265,7 @@ ko: 아래 보지 마요. 저는 맨날 보지만요.
 == After side stage S1
 = +story.ch4.edge.allFive | Dew
 en: All five! This one's mine. It's about a bigger net.
-vi: Đủ năm cái rồi! Cái này là giấc mơ của mình nè. Mơ thấy cái lưới to hơn.
+vi: Đủ năm cái! Cái này là mình mơ có lưới to hơn.
 es: ¡Los cinco! Este es mío. Trata de una red más grande.
 zh: 五个都在！这个是我的。梦见了一张更大的网。
 ja: 五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。
@@ -273,7 +273,7 @@ ko: 다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠.
 == Before stage T5 · that isn't Mystowl (new page)
 = +story.ch4.dome.foresee | the Echo
 en: I foresee a star. On you. In three.
-vi: Mình thấy trước một ngôi sao. Rơi trúng bạn. Ba giây nữa.
+vi: Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.
 es: Preveo una estrella. Sobre ti. En tres.
 zh: 我预见到一颗星星。砸中你。三秒后。
 ja: 星が見える。きみの上に。三秒後。
@@ -417,7 +417,7 @@ ja: でも、おもちを作るには、誰かがじっとしてなきゃ。
 ko: 근데 떡을 만들려면 누군가는 가만히 있어야 해요.
 = story.ch4.bridge.anythingNice | Astrabun
 en: And nobody's ever brought Snoozaku anything nice.
-vi: Mà chưa từng có ai mang cho Snoozaku món gì ngon hết.
+vi: Mà chưa ai mang cho Snoozaku món gì ngon hết.
 es: Y nadie le ha llevado nunca nada rico a Snoozaku.
 zh: 而且，从来没有谁给Snoozaku带过好吃的。
 ja: それに、Snoozakuにいいものをあげた子、今まで誰もいないの。
@@ -469,7 +469,7 @@ ko: …깨면 안 돼… 깨면… 악몽이 다… 빠져나가…
 == Before stage T8 · the Dreamer
 = story.ch4.nest.walksThrough | Mystowl
 en: It wakes when someone walks through its dream.
-vi: Phải có ai đó đi xuyên qua giấc mơ thì Snoozaku mới tỉnh.
+vi: Phải có ai đi qua giấc mơ, Snoozaku mới tỉnh.
 es: Despierta cuando alguien camina por su sueño.
 zh: 只要有人穿过它的梦，它就会醒。
 ja: 誰かが夢の中を歩けば、目を覚ます。
@@ -563,7 +563,7 @@ ko: 몇 주 만에 처음으로, 악몽이 아닌 걸 먹었어요.
 == After stage T8 · the one it can't shake
 = story.ch4.morning.nobodys | Snoozaku
 en: There's one dream I can't shake. It isn't anybody's.
-vi: Có một giấc mơ cứ bám lấy ta hoài. Nó không phải của ai hết.
+vi: Có một giấc mơ cứ bám lấy ta. Không phải của ai hết.
 es: Hay un sueño que no me quito de encima. No es de nadie.
 zh: 有一个梦，我怎么也甩不掉。它不是任何人的。
 ja: ひとつ、頭から離れない夢がある。誰のものでもない夢。
