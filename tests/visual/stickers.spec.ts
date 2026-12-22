@@ -362,12 +362,15 @@ for (const size of SIZES) {
 }
 
 // Every language here: the calls' widths decide how near Dash the menu ends.
+// And bigger touch screens, whose controls grow (input/control-growth.ts).
 const RAID_SIZES = [
   ...SIZES.filter((s) => s.phone),
   ...(["zh-Hans", "ja", "ko"] as const).map((lang) => ({
     ...SIZES[0],
     lang,
   })),
+  { ...SIZES[2], width: 841, height: 701 },
+  { ...SIZES[2], width: 1210, height: 834 },
 ];
 for (const size of RAID_SIZES)
   test(`stickers in a raid's quick chat at ${label(size)}`, async ({
