@@ -162,7 +162,7 @@ two share are left out. **Keep** marks a line the read-through lists under
 
 | Who | Read-through | Languages |
 | --- | --- | --- |
-| Cragmuff | I sat down. You're all sitting on it. And it's still wrong. | I let go. We all sat down. And the Hum is still out of tune. |
+| Cragmuff | I sat down. You're all sitting on it. And it's still wrong. | I let go of the mountain. We all sat down. The Hum is still out of tune. |
 | Cragmuff | **Keep** It's not me. It was never me. | I thought it was my fault. But it isn't me. It was never me. |
 | Cragmuff | **Keep** …Hmph. Tell no one I sat down. _(today's)_ | …Hmph. Don't tell anyone I sat down. |
 | Wombolder | **Keep** Telling everyone. _(today's)_ | I'm telling everyone. |
@@ -221,7 +221,7 @@ two share are left out. **Keep** marks a line the read-through lists under
 | card | Echoes in the tunnel. Fight quietly, or the roof joins in. | There are Echoes in the tunnel. Fight quietly, or the roof comes down. |
 | card | Clear Pangrove's twelve holes, and climb over. | Clear the Echoes out of Pangrove's twelve holes, then climb over. |
 | card | Show Coach Cocoa you can fight next to a friend. | Show Coach Cocoa you can fight beside a friend. |
-| card | Take the camp record back from Wombolder's own Echo. | Win back the camp title from Wombolder's own Echo. |
+| card | Take the camp record back from Wombolder's own Echo. | Take the camp title from Wombolder's own Echo. |
 | card | Run the canyon with Pangrove. Mind the sky. | Run the canyon with Pangrove. Watch for falling rocks. |
 | card | Hold the ring till the pillar sings. That's the knock. | Stay in the ring till the pillar sings. That's how you knock. |
 | card | It's holding something up. Go and help. | Cragmuff is holding something up. Go and help. |

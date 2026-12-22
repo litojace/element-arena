@@ -27,7 +27,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá. | Bạn tới Đấu Trường, nơi cả vùng hay giao lưu vài trận. Có đem theo đồ ăn vặt. |
+| caption | Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá. | Bạn đang tới Đấu Trường, nơi cả vùng hay giao lưu. Có đem theo đồ ăn vặt. |
 | caption | _(new)_ | Nhưng có một tảng đá chắn ngang đường. Mà tảng đá đó đang ngáy. |
 | Terradon | _same_ | Ừm… năm phút nữa… hay năm chục phút… |
 
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Pangrove | _(new)_ | Chào bạn! Mình là Pangrove. Mình đào mười hai cái hố, giờ hố nào cũng có Echo. |
 | Pangrove | _(new)_ | Bạn giúp mình đuổi tụi nó ra, rồi mình đi cùng bạn luôn! |
-| Pangrove | Kệ cái mầm đi. Cả tuần nay nó vậy á. Cứ chỉ chỉ. | À, đừng để ý cái mầm trên đầu mình. Cả tuần nay nó cứ chỉ hoài một hướng. |
+| Pangrove | Kệ cái mầm đi. Cả tuần nay nó vậy á. Cứ chỉ chỉ. | À, đừng để ý cái mầm trên đầu mình. Cả tuần nay nó cứ chỉ về một hướng. |
 | Pangrove | Chắc hổng có gì đâu. | Chắc không có gì đâu. |
 
 ### New page after stage T3, Plan B comes down (P6)
@@ -111,7 +111,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | caption | Acorn ngân nga đúng một nốt, suốt ngày. Cả làng không ai biết đó là nốt gì. | Bé Acorn ngân nga đúng một nốt suốt ngày. Cả làng không ai biết đó là nốt gì. |
-| caption | _(new)_ | Bé cứ ngân xuống cái giếng cạn. Cái giếng chưa bao giờ đáp lại. |
+| caption | _(new)_ | Bé hay ngân nga xuống cái giếng cạn. Giếng chưa bao giờ đáp lại. |
 | Mayor Plod | _(new)_ | Tụi nhỏ làm thiệp chúc bác Cragmuff mau khỏe. Ai cũng nhớ tiếng bác húc cột. |
 | Mayor Plod | _(new)_ | Nhưng chưa ai dám mang đi đưa. |
 | your reply | _(new)_ | Để mình đưa cho. |
@@ -122,7 +122,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coach Cocoa | _(new)_ | Dừng lại! Ai ra vẻ trong hẻm núi này là bị đá đè. Cấm vào một mình. |
+| Coach Cocoa | _(new)_ | Dừng lại! Vào hẻm núi mà ra vẻ ta đây là bị đá đè. Cấm vào một mình. |
 | Coach Cocoa | _(new)_ | Hai đứa đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua. |
 | Terradon | _(new)_ | Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không? |
 
@@ -138,8 +138,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coach Cocoa | _(new)_ | Trại này có một nhà vô địch chưa từng thua. Chính là Echo của bạn em kìa. |
-| Wombolder | _(new)_ | Nó có y cái mông của tui, mà duyên thì không có chút nào. |
+| Coach Cocoa | _(new)_ | Trại này có một nhà vô địch chưa từng thua. Chính là Echo của Wombolder kìa. |
+| Wombolder | _(new)_ | Cái mông thì y chang tui, mà duyên thì không có chút nào. |
 | Wombolder | _(new)_ | Vào đi, đánh tui đi. À không, đánh nó đó. Bạn hiểu ý tui mà. |
 
 ### New page before stage T5, Plan C (P9)
@@ -202,13 +202,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cragmuff | _(new)_ | …Mấy đứa nhỏ trong làng vẽ sừng ta bé quá. |
+| Cragmuff | _(new)_ | …Trong thiệp, tụi nhỏ vẽ sừng ta bé quá. |
 
 ### A Good While · page 4, the clue (P14)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cragmuff | _(new)_ | Ta buông ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông. |
+| Cragmuff | _(new)_ | Ta buông núi ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông. |
 | Cragmuff | Không phải ta. Chưa bao giờ là ta. | Ta cứ tưởng là lỗi của ta. Hóa ra từ đầu tới giờ không phải tại ta. |
 | Cragmuff | …Hừ. Cấm kể với ai là ta đã ngồi xuống. | …Hừ. Cấm kể ai nghe chuyện ta ngồi xuống. |
 | Wombolder | Kể hết luôn. | Tui kể cho cả làng nghe. |
@@ -277,7 +277,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | Trong hầm có Echo. Đánh khẽ thôi, không thì sập trần hầm. |
 | card | _(new)_ | Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo qua núi. |
 | card | _(new)_ | Cho Coach Cocoa thấy bạn biết đánh cặp. |
-| card | _(new)_ | Giành lại ngôi vô địch của trại từ chính Echo của Wombolder. |
+| card | _(new)_ | Hạ Echo của Wombolder để giành ngôi vô địch của trại. |
 | card | _(new)_ | Cùng Pangrove băng qua hẻm núi. Coi chừng đá rơi. |
 | card | _(new)_ | Đứng trong vòng tròn tới khi cây cột ngân lên. Ở đây gõ cửa kiểu đó. |
 | card | _(new)_ | Cragmuff đang đỡ một thứ gì đó. Vào phụ một tay đi. |

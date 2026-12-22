@@ -208,7 +208,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cragmuff | _(new)_ | I let go. We all sat down. And the Hum is still out of tune. |
+| Cragmuff | _(new)_ | I let go of the mountain. We all sat down. The Hum is still out of tune. |
 | Cragmuff | It's not me. It was never me. | I thought it was my fault. But it isn't me. It was never me. |
 | Cragmuff | …Hmph. Tell no one I sat down. | …Hmph. Don't tell anyone I sat down. |
 | Wombolder | Telling everyone. | I'm telling everyone. |
@@ -277,7 +277,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | There are Echoes in the tunnel. Fight quietly, or the roof comes down. |
 | card | _(new)_ | Clear the Echoes out of Pangrove's twelve holes, then climb over. |
 | card | _(new)_ | Show Coach Cocoa you can fight beside a friend. |
-| card | _(new)_ | Win back the camp title from Wombolder's own Echo. |
+| card | _(new)_ | Take the camp title from Wombolder's own Echo. |
 | card | _(new)_ | Run the canyon with Pangrove. Watch for falling rocks. |
 | card | _(new)_ | Stay in the ring till the pillar sings. That's how you knock. |
 | card | _(new)_ | Cragmuff is holding something up. Go and help. |

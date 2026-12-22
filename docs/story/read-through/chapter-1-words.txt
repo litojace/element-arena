@@ -75,8 +75,8 @@ ko: 돌양털 골짜기.
 == Opening · page 2, the rock (P1)
 = story.ch1.opening.came | caption
 en: You came for the Coliseum, where the whole Vale tussles. You even packed snacks.
-vi: Bạn tới Đấu Trường, nơi cả vùng hay giao lưu vài trận. Có đem theo đồ ăn vặt.
-es: Vienes al Coliseo, donde todos juegan amistosos. Hasta trajiste comida.
+vi: Bạn đang tới Đấu Trường, nơi cả vùng hay giao lưu. Có đem theo đồ ăn vặt.
+es: Vas camino al Coliseo, donde todos juegan amistosos. Hasta llevas comida.
 zh: 你是为斗技场来的，全谷的人都爱去那儿切磋。你连零食都带好了。
 ja: めざすは闘技場。谷じゅうが手合わせに集まる場所だ。おやつも持った。
 ko: 온 골짜기가 대련하러 모이는 콜로세움에 가는 길이에요. 간식도 챙겼어요.
@@ -167,7 +167,7 @@ vi: Mỗi vùng giữ một nốt của bài hát đó. Vùng này giữ nốt �
 es: Cada región cuida una nota de esa canción. La nuestra es DO.
 zh: 每片土地都守着歌里的一个音。我们这儿守的是“哆”。
 ja: どの土地も、歌の音をひとつずつ受け持っておる。ここは「ド」じゃ。
-ko: 고장마다 그 노래의 음을 하나씩 맡고 있단다. 여기는 “도”를 맡았지.
+ko: 지역마다 그 노래의 음을 하나씩 맡고 있단다. 여기는 “도”를 맡았지.
 = +story.ch1.planA.theKeeper | Wombolder
 en: Cragmuff is our Keeper. One headbutt a morning tunes the mountain and wakes us.
 vi: Thú Giữ Nốt ở đây là bác Cragmuff. Sáng nào bác cũng húc cột để chỉnh tông.
@@ -178,7 +178,7 @@ ko: Cragmuff가 우리 키퍼야. 아침마다 기둥을 들이받아 음을 맞
 = +story.ch1.planA.thisWeek | Wombolder
 en: But this week, no headbutt. Nobody woke up. Then rocks started falling.
 vi: Tuần này bác không húc. Không ai đánh thức, cả làng ngủ quên. Rồi đá lăn xuống.
-es: Pero esta semana, nada. Sin cabezazo, nadie despertó. Y luego cayeron rocas.
+es: Pero esta semana, nada. Nadie despierta a tiempo. Y ahora caen rocas.
 zh: 可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。
 ja: でも今週は頭突きなし。おかげで村じゅう寝坊、そのうえ岩まで落ちてくる。
 ko: 그런데 이번 주엔 박치기가 없었어. 다들 늦잠을 자고, 바위까지 떨어져.
@@ -193,7 +193,7 @@ ko: 울림은 어긋났는데, Cragmuff는 콜로세움에 틀어박혀서 안 �
 = story.ch1.planA.bulldoze | Wombolder
 en: It rams anyone who gets close. So here's Plan A: I bulldoze right through.
 vi: Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào.
-es: Embiste a cualquiera que se acerque. Así que, plan A: entro con todo.
+es: Embiste a cualquiera que se acerque. Así que plan A: entro con todo.
 zh: 谁靠近，它就撞谁。所以A计划是：我直接撞进去。
 ja: 近づくと誰でも突き飛ばされる。だからプランA。オレがまっすぐ突っこむ！
 ko: 가까이 가면 누구든 들이받아. 그래서 플랜 A. 내가 그대로 밀고 들어가.
@@ -229,10 +229,10 @@ ko: …잠깐, 저거 나야? 멋진데.
 = +story.ch1.shh.echoes | Wombolder
 en: Oh. Echoes. Copies of us that shake loose when the Hum is off.
 vi: À, Echo đó: bản sao của tụi mình. Tiếng Ngân lệch là tụi nó chạy ra.
-es: Ah, son Ecos: copias nuestras que aparecen cuando el Son desafina.
+es: Ah, son Ecos: copias nuestras. Se alborotan cuando el Son desafina.
 zh: 哦，是回响，我们的分身。共鸣一跑调，它们就全跑出来了。
 ja: ああ、エコーか。オレたちのそっくりさん。ひびきがずれると出てくるんだ。
-ko: 아, 에코구나. 우리랑 똑같이 생긴 판박이야. 울림이 어긋나면 튀어나와.
+ko: 아, 에코구나. 우리랑 똑같이 생겼지. 울림이 어긋나면 튀어나와.
 = +story.ch1.shh.settle | Wombolder
 en: One good tussle and they settle down.
 vi: Giao lưu với tụi nó một trận là yên ngay.
@@ -279,7 +279,7 @@ ja: 追い出すの手伝って。そしたら一緒に行くよ！
 ko: 내보내는 것 좀 도와줘요. 그럼 저도 따라갈게요!
 = story.ch1.sprout.dontMind | Pangrove
 en: Oh, don't mind my sprout. It's been pointing the same way all week.
-vi: À, đừng để ý cái mầm trên đầu mình. Cả tuần nay nó cứ chỉ hoài một hướng.
+vi: À, đừng để ý cái mầm trên đầu mình. Cả tuần nay nó cứ chỉ về một hướng.
 es: Ah, no le hagas caso a mi brote. Lleva toda la semana apuntando al mismo lado.
 zh: 哦，别管我头上的小芽。它这周老往一个方向指。
 ja: あ、頭の芽は気にしないで。今週ずっと、同じほうを指してるんだ。
@@ -323,7 +323,7 @@ ja: 村の子Acornは一日じゅう、同じ音を口ずさんでいる。何�
 ko: 꼬마 Acorn은 온종일 같은 음만 흥얼거려요. 무슨 음인지 아무도 몰라요.
 = +story.ch1.acorn.dryWell | caption
 en: It hums down the dry well. The well has never hummed back.
-vi: Bé cứ ngân xuống cái giếng cạn. Cái giếng chưa bao giờ đáp lại.
+vi: Bé hay ngân nga xuống cái giếng cạn. Giếng chưa bao giờ đáp lại.
 es: Se la tararea al pozo seco. El pozo nunca le ha respondido.
 zh: 它总对着枯井哼。枯井从来没有回应过。
 ja: 枯れ井戸に向かって歌う。井戸が返事をしたことは、一度もない。
@@ -366,10 +366,10 @@ ko: 아뇨, 아뇨. 박치기만 해요.
 == New page before stage T4, Coach Cocoa's rule (P8)
 = +story.ch1.rule.stop | Coach Cocoa
 en: Stop! Rocks flatten show-offs in that canyon. Nobody goes in alone.
-vi: Dừng lại! Ai ra vẻ trong hẻm núi này là bị đá đè. Cấm vào một mình.
+vi: Dừng lại! Vào hẻm núi mà ra vẻ ta đây là bị đá đè. Cấm vào một mình.
 es: ¡Alto! En ese cañón llueven rocas. Nadie entra sin compañía.
 zh: 站住！这峡谷里，逞能的都被石头砸扁了。谁都不许一个人进去。
-ja: 止まって！あの峡谷じゃ、目立ちたがりから岩につぶされる。一人じゃ行かせないよ。
+ja: 止まって！あの峡谷じゃ、目立つやつから順に岩の下敷きだ。一人じゃ行かせないよ。
 ko: 멈춰요! 저 협곡에서 잘난 척하면 바위에 깔려요. 혼자는 못 들어가요.
 = +story.ch1.rule.show | Coach Cocoa
 en: Show me the two of you can fight as a pair, and I'll let you through.
@@ -410,14 +410,14 @@ ko: 그게 에코예요. 누군가의 멋진 대련이 아직도 울리고 있�
 == New page before side stage S2, The Undefeated Rump (P8b)
 = +story.ch1.rump.champion | Coach Cocoa
 en: This camp's champion has never lost. It's an Echo of your friend there.
-vi: Trại này có một nhà vô địch chưa từng thua. Chính là Echo của bạn em kìa.
+vi: Trại này có một nhà vô địch chưa từng thua. Chính là Echo của Wombolder kìa.
 es: El Eco de Wombolder tiene el título del campamento. Nunca ha perdido.
 zh: 瞧，营地冠军，从没输过。它就是你这位朋友的回响。
 ja: うちのキャンプのチャンピオン、負けなしだよ。ほら、そこの友だちのエコーさ。
 ko: 저쪽이 우리 캠프 챔피언이에요. 진 적이 없죠. Wombolder의 에코랍니다.
 = +story.ch1.rump.charm | Wombolder
 en: That thing has my rump and none of my charm.
-vi: Nó có y cái mông của tui, mà duyên thì không có chút nào.
+vi: Cái mông thì y chang tui, mà duyên thì không có chút nào.
 es: Esa cosa tiene mi trasero, pero nada de mi encanto.
 zh: 屁股跟我一模一样，魅力可差远了。
 ja: あいつ、おしりはオレと同じだけど、魅力がゼロ。
@@ -457,7 +457,7 @@ en: That's three plans! How do we get past that thing?
 vi: Ba kế hoạch rồi đó! Làm sao mới qua được bác Cragmuff đây?
 es: ¡Ya van tres planes! ¿Cómo pasamos a Cragmuff?
 zh: 三个计划都试了！到底怎么才能过Cragmuff那一关？
-ja: プランももう三つめだよ！どうやったら、あそこを抜けられるの？
+ja: もうプランCだよ！どうやったら、あそこを抜けられるの？
 ko: 벌써 세 번째 작전이야! 대체 어떻게 해야 들어가지?
 = story.ch1.askWhy.ask | Terradon
 en: Little one, you keep asking how to get past it. Ask why it won't move.
@@ -505,7 +505,7 @@ ko: 뭘 심었는데?!
 = +story.ch1.knock.halt | Sir Prickle
 en: Halt! Nobody goes in. Nobody has come out, either. I'm getting worried.
 vi: Đứng lại! Không ai được vào. Mà cũng chưa ai ra. Tôi bắt đầu lo rồi đó.
-es: ¡Quién vive! Nadie entra. Aunque tampoco ha salido nadie. Ya me preocupa.
+es: ¿Quién vive? Nadie entra. Aunque tampoco ha salido nadie. Ya me preocupa.
 zh: 站住！谁都不许进。不过也没人出来过。我有点担心了。
 ja: 止まれ！誰も通さん。だが、誰も出てこない。…ちょっと心配になってきた。
 ko: 멈추시오! 아무도 못 들어가오. 그런데 나온 이도 없소. 슬슬 걱정이오.
@@ -529,7 +529,7 @@ vi: Đúng tiếng gõ đó rồi! …Nhắn bác Cragmuff là phần ăn sáng 
 es: ¡Así se toca la puerta! …Dile a Cragmuff que su desayuno sigue calientito.
 zh: 就是这声！……告诉Cragmuff，早饭还给它热着呢。
 ja: 見事なノックだ！…Cragmuffに伝えてくれ。朝ごはんは温めてある、と。
-ko: 훌륭한 노크였소! …Cragmuff에게 전해 주시오. 아침밥은 따뜻하게 뒀다고.
+ko: 훌륭한 노크였소! …Cragmuff에게 전해 주시오. 아침밥은 따뜻하게 데워 뒀다고.
 == Go Away, before the Keeper (P12)
 = story.ch1.goAway.goAway | Cragmuff
 en: Hmph. Go away.
@@ -563,10 +563,10 @@ ko: 울림이 어긋났다. 산이 통째로 흔들린다.
 = story.ch1.goodWhile.outOfTune | Cragmuff
 en: A mountain can't be out of tune. So I held it still.
 vi: Núi thì không được lệch tông. Nên ta đỡ cho nó đứng yên.
-es: Una montaña no puede desafinar. Así que la sostuve para que no temblara.
+es: Una montaña no debe desafinar. Así que la sostuve para que no temblara.
 zh: 山不能跑调。所以我把它撑住，不让它晃。
 ja: 山が音を外すわけにはいかん。だから、揺れぬよう支えていた。
-ko: 산의 음은 어긋나면 안 된다. 그래서 못 움직이게 떠받치고 있었다.
+ko: 산의 음은 어긋나면 안 된다. 그래서 산이 못 움직이게 떠받치고 있었다.
 = +story.ch1.goodWhile.keptAway | Cragmuff
 en: Rocks fall near me. So I chased you all away.
 vi: Đứng gần ta là bị đá rơi trúng. Nên ta mới đuổi hết đi.
@@ -620,19 +620,19 @@ ko: 한참 동안 아무도 말이 없었어요. 그런데 마음은 참 편했�
 == New page, the card (P13b)
 = +story.ch1.goodWhile.horns | Cragmuff
 en: …They drew my horns too small.
-vi: …Mấy đứa nhỏ trong làng vẽ sừng ta bé quá.
+vi: …Trong thiệp, tụi nhỏ vẽ sừng ta bé quá.
 es: …Me dibujaron los cuernos muy chiquitos.
 zh: ……把我的角画小了。
 ja: …この絵、角が小さすぎる。
 ko: …뿔을 너무 작게 그렸군.
 == A Good While · page 4, the clue (P14)
 = +story.ch1.goodWhile.stillWrong | Cragmuff
-en: I let go. We all sat down. And the Hum is still out of tune.
-vi: Ta buông ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông.
-es: La solté. Me senté con ustedes. Y el Son sigue desafinado.
-zh: 我松开了，跟你们一起坐下了。可共鸣还是跑调。
-ja: 手を離して、みんなで座った。なのに、ひびきはまだずれている。
-ko: 손을 놓고 너희와 같이 앉았다. 그런데도 울림은 아직 어긋나 있다.
+en: I let go of the mountain. We all sat down. The Hum is still out of tune.
+vi: Ta buông núi ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông.
+es: Solté la montaña. Me senté con ustedes. Y el Son sigue desafinado.
+zh: 我松开了大山，跟你们一起坐下了。可共鸣还是跑调。
+ja: 支えるのをやめて、みんなで座った。なのに、ひびきはまだずれている。
+ko: 떠받치던 산을 놓고 너희와 같이 앉았다. 그런데도 울림은 아직 어긋나 있다.
 = story.ch1.goodWhile.neverMe | Cragmuff
 en: I thought it was my fault. But it isn't me. It was never me.
 vi: Ta cứ tưởng là lỗi của ta. Hóa ra từ đầu tới giờ không phải tại ta.
@@ -674,7 +674,7 @@ en: The whole Vale was in tune again. But only until bedtime.
 vi: Cả Thung Lũng lại ngân đúng tông. Nhưng chỉ được tới giờ đi ngủ.
 es: Todo el valle volvió a sonar afinado. Pero solo hasta la hora de dormir.
 zh: 整个山谷总算不跑调了。可惜，只撑到了睡觉时间。
-ja: 谷じゅうの音が、またぴったり合った。でも、寝る時間までだった。
+ja: 谷じゅうの音が、またぴったり合った。ただし、寝る時間まで。
 ko: 온 골짜기의 음이 다시 딱 맞았어요. 하지만 잠잘 시간까지만요.
 == New page, the Coliseum at last (P15)
 = +story.ch1.oneNight.gateOpen | Cragmuff
@@ -731,7 +731,7 @@ ko: 나는 남을게. 누군가는 Cragmuff랑 흔들리는 자리에 앉아야�
 = +story.ch1.goodbye.followWater | Terradon
 en: Follow the water. I'll catch up. …Don't wait for me.
 vi: Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ.
-es: Sigue el agua. Luego te alcanzo. …No me esperes.
+es: Tú sigue el agua. Luego te alcanzo. …No me esperes.
 zh: 顺着水走吧。我随后就到。……别等我。
 ja: 水をたどるのじゃ。わしも追いつく。…待たんでよいぞ。
 ko: 물을 따라가거라. 나도 곧 뒤따르마. …기다리진 말고.
@@ -775,10 +775,10 @@ ko: {title} · 버티는 중
 = story.line.notLooking | caption
 en: Cragmuff isn't looking at you anymore.
 vi: Cragmuff hết để ý tới bạn rồi.
-es: Cragmuff ya no se fija en ti.
+es: Cragmuff ya no te está mirando.
 zh: Cragmuff不再盯着你了。
-ja: Cragmuffは、もうきみのことを気にしていない。
-ko: Cragmuff가 이제 이쪽은 신경 쓰지 않아요.
+ja: Cragmuffは、もうきみをにらんでいない。
+ko: Cragmuff가 이제 이쪽을 노려보지 않아요.
 = story.line.roomForOne | Terradon
 en: Terradon: …There's room for one more.
 vi: Terradon: …Còn chỗ cho một đứa nữa đó.
@@ -796,7 +796,7 @@ ko: Wombolder: 올 거야, 말 거야?
 = story.line.meteorShare | Terradon
 en: Terradon: Mm. That's heavy. Shall we share it?
 vi: Terradon: Ừm. Nặng quá. Vào đỡ chung với cụ không?
-es: Terradon: Mm. Cómo pesa. ¿Cargamos entre todos?
+es: Terradon: Mm. Cómo pesa. ¿La sostenemos entre todos?
 zh: Terradon：嗯。好重。一起撑吧？
 ja: Terradon：うむ。重いのう。みんなで分けるかの？
 ko: Terradon: 흠. 무겁구나. 나눠 들겠느냐?
@@ -848,7 +848,7 @@ en: Wombolder is saying hi. This is how it says hi.
 vi: Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó.
 es: Wombolder te está saludando. Así saluda.
 zh: Wombolder在跟你打招呼。它打招呼就这样。
-ja: Wombolderのあいさつ。いつもこうなのだ。
+ja: Wombolder流のあいさつは、まず手合わせ。
 ko: Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.
 = +story.why.c1.t2 | card
 en: There are Echoes in the tunnel. Fight quietly, or the roof comes down.
@@ -861,8 +861,8 @@ ko: 땅굴에 에코가 있어요. 조용히 싸워요. 안 그러면 천장이 
 en: Clear the Echoes out of Pangrove's twelve holes, then climb over.
 vi: Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo qua núi.
 es: Saca a los Ecos de los doce hoyos de Pangrove y luego trepa.
-zh: 把回响从Pangrove的十二个洞里请出去，再翻过山去。
-ja: Pangroveの十二個の穴からエコーを追い出して、上を越えよう。
+zh: 请走Pangrove十二个洞里的回响，然后翻过山。
+ja: Pangroveの十二個の穴からエコーを追い出して、山を越えよう。
 ko: Pangrove의 구멍 열두 개에서 에코를 내보내고 위로 넘어가요.
 = +story.why.c1.t4 | card
 en: Show Coach Cocoa you can fight beside a friend.
@@ -872,12 +872,12 @@ zh: 让Coach Cocoa瞧瞧，你会跟伙伴打配合。
 ja: 仲間と戦えるところを、Coach Cocoaに見せよう。
 ko: 친구와 손발을 맞춰 싸울 수 있다는 걸 Coach Cocoa에게 보여 줘요.
 = +story.why.c1.s2 | card
-en: Win back the camp title from Wombolder's own Echo.
-vi: Giành lại ngôi vô địch của trại từ chính Echo của Wombolder.
-es: Recupera el título del campamento. Lo tiene el Eco de Wombolder.
-zh: 打败Wombolder的回响，夺回营地冠军。
-ja: 負けなしのWombolderのエコーから、キャンプ王者の座を取り返そう。
-ko: Wombolder의 에코를 이기고 캠프 챔피언 자리를 되찾아요.
+en: Take the camp title from Wombolder's own Echo.
+vi: Hạ Echo của Wombolder để giành ngôi vô địch của trại.
+es: Quítale el título del campamento al Eco de Wombolder.
+zh: 打败Wombolder的回响，拿下营地冠军。
+ja: キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。
+ko: Wombolder의 에코를 이기고 새 캠프 챔피언이 돼요.
 = +story.why.c1.t5 | card
 en: Run the canyon with Pangrove. Watch for falling rocks.
 vi: Cùng Pangrove băng qua hẻm núi. Coi chừng đá rơi.
@@ -904,13 +904,13 @@ ko: Cragmuff가 뭔가를 떠받치고 있어요. 가서 도와줘요.
 en: Cragmuff was holding the mountain up alone. Now it has company.
 vi: Cragmuff từng đỡ ngọn núi một mình. Giờ đã có bạn đỡ chung.
 es: Cragmuff sostenía la montaña sin ayuda. Ahora tiene compañía.
-zh: Cragmuff以前一直独自撑着大山。现在有伙伴陪着它了。
+zh: Cragmuff一直独自撑着大山。现在有伙伴陪着它了。
 ja: Cragmuffはひとりで山を支えていた。今は仲間がいる。
 ko: Cragmuff는 혼자 산을 떠받치고 있었어요. 이제는 친구들이 함께 받쳐 줘요.
 = +story.sofar.c1.two | Notebook
 en: The Hum slipped again, and it isn't Cragmuff's fault. So whose is it?
 vi: Tiếng Ngân lại lệch, mà không phải tại Cragmuff. Vậy thì tại ai?
 es: El Son volvió a desafinar, y no es culpa de Cragmuff. ¿Entonces de quién?
-zh: 共鸣又跑调了，可不是Cragmuff的错。那到底是怎么回事？
+zh: 共鸣又跑调了，但这不是Cragmuff的错。那到底是怎么回事？
 ja: ひびきがまたずれた。Cragmuffのせいじゃない。じゃあ、誰のせい？
 ko: 울림이 또 어긋났어요. Cragmuff 탓은 아니에요. 그럼 누구 때문일까요?
