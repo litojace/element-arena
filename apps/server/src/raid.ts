@@ -67,6 +67,7 @@ import type {
   RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
+import { FightWork } from "./fight-work.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
 import {
   RAID_CLUSTER_ATTACKS,
@@ -217,8 +218,8 @@ export class RaidArena extends Arena {
   storyCues?: RaidStoryCues;
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
-  /** Damage this fight (a Spire floor on its own), by who dealt it. */
-  private fightDamage = { party: 0, own: new Map<string, number>() };
+  /** Each raider's own work this fight, apart from a stand-in's. */
+  readonly work = new FightWork();
   protected lastTargetId: string | undefined;
   chargeMisses = 0;
   /** This chapter's attack deck (the next cards, top first). */
@@ -374,7 +375,7 @@ export class RaidArena extends Arena {
     r.exposedUntil = 0;
     this.chargeBaits = 0;
     this.threat.clear();
-    this.fightDamage = { party: 0, own: new Map() };
+    this.work.begin(r.contributions);
     this.lastTargetId = undefined;
     this.chargeMisses = 0;
     r.enrage = 0;
@@ -602,8 +603,11 @@ export class RaidArena extends Arena {
         (this.threat.get(source.id) ?? 0) +
           Math.max(0, before - Math.max(0, target.hp)),
       );
-    if (target.raidBoss && source)
-      this.creditDamage(source.id, before - Math.max(0, target.hp));
+    if (target.raidBoss && source && r.contributions?.[source.id])
+      r.contributions[source.id].damage += Math.max(
+        0,
+        before - Math.max(0, target.hp),
+      );
     // Raiders go down (Spire Echoes and the boss don't).
     if (isRaider(target) && target.hp < before) {
       this.damageAt.set(target.id, this.time);
@@ -2187,26 +2191,6 @@ export class RaidArena extends Arena {
       finish: (won) => this.finish(won),
     };
   }
-  /**
-   * Damage a raider dealt to a foe: into their score, and into this fight's
-   * count, where a stand-in's damage is the party's but not the player's own.
-   */
-  protected creditDamage(id: string, dealt: number) {
-    const mine = this.raid.contributions?.[id];
-    if (!mine || dealt <= 0) return;
-    mine.damage += dealt;
-    this.fightDamage.party += dealt;
-    if (this.raid.standIns?.includes(id)) return;
-    this.fightDamage.own.set(id, this.ownDamage(id) + dealt);
-  }
-  /** What a raider dealt this fight by their own hand, no stand-in's. */
-  ownDamage(id: string) {
-    return this.fightDamage.own.get(id) ?? 0;
-  }
-  /** What the whole party dealt this fight, stand-ins included. */
-  partyDamage() {
-    return this.fightDamage.party;
-  }
   /** An AI plays a disconnected raider's champion until they return. */
   standIn(id: string, level: BotDifficulty = this.standInLevel) {
     const p = this.heroes().find((q) => q.id === id);
@@ -2214,12 +2198,14 @@ export class RaidArena extends Arena {
     this.clearBufferedSkills(id);
     this.bots.set(id, new BotBrain(id, level, (this.raid.seed % 9973) + 1));
     this.raid.standIns = [...(this.raid.standIns ?? []), id];
+    this.work.botTakesOver(id, this.raid.contributions);
     return true;
   }
   release(id: string) {
     if (!this.raid.standIns?.includes(id)) return false;
     this.bots.delete(id);
     this.raid.standIns = this.raid.standIns.filter((q) => q !== id);
+    this.work.raiderReturns(id, this.raid.contributions);
     const p = this.players.find((q) => q.id === id);
     if (p) p.lastInput = blankInput();
     return true;

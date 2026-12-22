@@ -14,18 +14,37 @@ const fight = (a: RaidArena = createRaidArena("RPARTY", "grumblecrag")) => {
   return a;
 };
 const boss = (a: RaidArena) => a.players.find((p) => p.raidBoss)!;
+const own = (a: RaidArena, id: string) => a.work.own(id, a.raid.contributions);
 const hit = (a: RaidArena, id: string, amount: number) =>
   a.damage(boss(a), amount, id);
 
+const work = (damage: number, revives = 0, pillars = 0) => ({
+  damage,
+  revives,
+  pillars,
+});
+
 describe("took part in a win (tookPart)", () => {
+  const pair = { damage: 1000, size: 2, boss: "grumblecrag" } as const;
+  const four = { ...pair, size: 4 };
   it("asks a fifth of a fair share: 10% of the damage in a pair, 5% in a four", () => {
-    expect(tookPart({ own: 100, party: 1000, partySize: 2 })).toBe(true);
-    expect(tookPart({ own: 99, party: 1000, partySize: 2 })).toBe(false);
-    expect(tookPart({ own: 50, party: 1000, partySize: 4 })).toBe(true);
-    expect(tookPart({ own: 49, party: 1000, partySize: 4 })).toBe(false);
+    expect(tookPart(work(100), pair)).toBe(true);
+    expect(tookPart(work(99), pair)).toBe(false);
+    expect(tookPart(work(50), four)).toBe(true);
+    expect(tookPart(work(49), four)).toBe(false);
   });
   it("counts nobody when the party dealt nothing", () => {
-    expect(tookPart({ own: 0, party: 0, partySize: 2 })).toBe(false);
+    expect(tookPart(work(0), { ...pair, damage: 0 })).toBe(false);
+  });
+  it("takes a helper: three revives, or revives and lanterns lit together", () => {
+    expect(tookPart(work(0, 3), pair)).toBe(true);
+    expect(tookPart(work(0, 2), pair)).toBe(false);
+    for (const boss of ["gloomshade", "emberwing", "somnara"] as const)
+      expect(tookPart(work(0, 1, 2), { ...pair, boss }), boss).toBe(true);
+  });
+  it("leaves out chores that come to someone who stands still", () => {
+    for (const boss of ["grumblecrag", "prismatail", "storm-twins"] as const)
+      expect(tookPart(work(0, 0, 20), { ...pair, boss }), boss).toBe(false);
   });
 });
 
@@ -48,8 +67,21 @@ describe("who took part in a raid", () => {
     expect(a.raid.contributions!.p2.damage).toBeCloseTo(
       a.raid.contributions!.p1.damage,
     );
-    expect(a.ownDamage("p2")).toBe(0);
+    expect(own(a, "p2").damage).toBe(0);
     expect(raidersWhoTookPart(a)).toEqual(["p1"]);
+  });
+  it("a stand-in's revives aren't the player's help; their own are", () => {
+    const a = fight();
+    hit(a, "p1", 100);
+    a.raid.contributions!.p2.revives = 2;
+    a.standIn("p2");
+    a.raid.contributions!.p2.revives = 6;
+    expect(own(a, "p2").revives).toBe(2);
+    a.release("p2");
+    expect(own(a, "p2").revives).toBe(2);
+    expect(raidersWhoTookPart(a)).toEqual(["p1"]);
+    a.raid.contributions!.p2.revives = 7;
+    expect(raidersWhoTookPart(a)).toEqual(["p1", "p2"]);
   });
   it("a raider away at the end, played by a stand-in or gone, doesn't count", () => {
     const a = fight();
@@ -65,7 +97,7 @@ describe("who took part in a raid", () => {
     const a = fight();
     hit(a, "p1", 60);
     a.start();
-    expect(a.ownDamage("p1")).toBe(0);
+    expect(own(a, "p1").damage).toBe(0);
     expect(raidersWhoTookPart(a)).toEqual([]);
   });
 });
@@ -78,9 +110,9 @@ describe("who took part in a Spire floor", () => {
     const echo = a.players.find((p) => p.echo)!;
     expect(echo).toBeDefined();
     a.damage(echo, 5, "p1");
-    expect(a.ownDamage("p1")).toBeGreaterThan(0);
+    expect(own(a, "p1").damage).toBeGreaterThan(0);
     expect(raidersWhoTookPart(a)).toEqual(["p1"]);
     (a as unknown as { setupFloor(n: number): void }).setupFloor(2);
-    expect(a.ownDamage("p1")).toBe(0);
+    expect(own(a, "p1").damage).toBe(0);
   });
 });

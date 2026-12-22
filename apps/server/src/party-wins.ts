@@ -5,11 +5,15 @@ import type { RaidArena } from "./raid.js";
 /**
  * The raiders who earned this fight's win themselves: still here at the end
  * (connected, not left, no bot playing for them) and with their own share of
- * the damage. Fighter ids, in the party's order.
+ * the damage or of the help. Fighter ids, in the party's order.
  */
 export function raidersWhoTookPart(arena: RaidArena): string[] {
-  const { partySize, standIns } = arena.raid;
-  const party = arena.partyDamage();
+  const { boss, partySize, standIns, contributions } = arena.raid;
+  const party = {
+    damage: arena.work.partyDamage(contributions),
+    size: partySize,
+    boss,
+  };
   return arena
     .heroes()
     .filter(
@@ -17,7 +21,7 @@ export function raidersWhoTookPart(arena: RaidArena): string[] {
         p.connected &&
         !p.out &&
         !standIns?.includes(p.id) &&
-        tookPart({ own: arena.ownDamage(p.id), party, partySize }),
+        tookPart(arena.work.own(p.id, contributions), party),
     )
     .map((p) => p.id);
 }
