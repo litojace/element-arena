@@ -13,8 +13,6 @@ import type { Side } from "./skeleton";
 export const RIBBON_BOX: Box = [-150, -150, 150, 150];
 /** From its knot to its joint, and from there to its end. */
 export type Half = "root" | "tail";
-/** Its halves overlap by this share of its run, so no gap opens as it bends. */
-const LAP = 0.13;
 /** How long its pointed end is, and how wide its gold edge. */
 const POINT = 0.17,
   GILT = 1.7;
@@ -51,14 +49,32 @@ function rungsOf(pose: string, side: Side): Rung[] {
     };
   });
 }
+/**
+ * How far past its joint a half goes, in units, across the ribbon at `u`: both
+ * end round it in the same half circle, so no corner sticks out as it bends.
+ */
+const past = (u: number, w: number) => w * Math.sqrt(1 - u * u);
+const longOf = (run: Vec[]) =>
+  run.slice(1).reduce((sum, p, i) => {
+    const d = add(p, run[i], -1);
+    return sum + Math.hypot(d.x, d.y, d.z);
+  }, 0);
+
 /** The strip's color; `from`, `to`: the share of the run this piece is. */
-function silk(m: Materials, from: number, to: number) {
+function silk(
+  m: Materials,
+  half: Half,
+  long: number,
+  [from, to]: [number, number],
+) {
   const red = tones(m.ribbon),
     gold = tones(m.gold);
   return ({ s: here, u, w, light, face }: StrapSkin): Rgb | null => {
     const s = from + here * (to - from),
       end = 1 - Math.abs(u) ** 1.6 * POINT - s;
     if (end < 0) return null;
+    const beyond = (half === "root" ? s - JOINT : JOINT - s) * long;
+    if (beyond > past(u, w)) return null;
     const edge = Math.min((1 - Math.abs(u)) * w, end * 60);
     if (edge < GILT) return gold(0.34 + 0.62 * light);
     // The lantern's own light on it near the knot, a sheen down its middle.
@@ -82,15 +98,30 @@ export function jointAt(view: number, pose: string, side: Side): Pt {
     { x, y } = LANTERN_VIEWS[view].at(p);
   return { x, y };
 }
-/** Where a half melts into the other: its cut end, so neither's edge shows. */
+/**
+ * Where a half melts into the other: the line round the half circle it ends
+ * in, only where that would cross the ribbon.
+ */
 export function seamOf(view: number, pose: string, side: Side, half: Half) {
-  const run = runOf(pose, side),
-    [from, past] =
-      half === "root"
-        ? [{ x: 0, y: 0 }, JOINT + LAP]
-        : [jointAt(view, pose, side), JOINT - LAP],
-    { x, y } = LANTERN_VIEWS[view].at(run[Math.round(past * (run.length - 1))]);
-  return { x: x - from.x, y: y - from.y, r: half === "root" ? 8 : 9 };
+  const V = LANTERN_VIEWS[view],
+    rungs = rungsOf(pose, side),
+    mid = Math.round(JOINT * (rungs.length - 1)),
+    edge = V.at(rungs[mid].half),
+    // Never thinner than it is seen, however it leans at us.
+    r = Math.max(4, Math.hypot(edge.x, edge.y)),
+    [a, b] = [V.at(rungs[mid - 1].at), V.at(rungs[mid + 1].at)],
+    long = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+    // Seen end on there is little of it, and so little to melt.
+    seen = clamp((1.5 * long) / Math.hypot(long, b.z - a.z), 0.2, 1),
+    joint = jointAt(view, pose, side),
+    from = half === "root" ? { x: 0, y: 0 } : joint,
+    along = (d: number) => ({
+      x: joint.x - from.x + ((b.x - a.x) / long) * d,
+      y: joint.y - from.y + ((b.y - a.y) / long) * d,
+    });
+  return half === "root"
+    ? { ...along((r + 1.5) * seen), r: r * 0.8 * seen, core: 0.35 }
+    : { ...along(-r * seen), r: (r + 5) * seen, core: 0.55 };
 }
 /** Its end, from its joint. */
 export function endAt(view: number, pose: string, side: Side): Pt {
@@ -115,9 +146,13 @@ export function paintRibbon(
 ) {
   const rungs = rungsOf(pose, side),
     last = rungs.length - 1,
-    joint = Math.round(JOINT * last),
-    lap = Math.round(LAP * last),
-    [from, to] = half === "root" ? [0, joint + lap] : [joint - lap, last];
+    long = longOf(rungs.map(({ at }) => at)),
+    // Laid a little past its half circle, which the silk is cut to.
+    lap = wideAt(JOINT) * 1.3,
+    [from, to] =
+      half === "root"
+        ? [0, Math.ceil((JOINT + lap / long) * last)]
+        : [Math.floor((JOINT - lap / long) * last), last];
   const V = LANTERN_VIEWS[view],
     at = half === "root" ? { x: 0, y: 0 } : jointAt(view, pose, side);
   ctx.save();
@@ -126,7 +161,7 @@ export function paintRibbon(
     ctx,
     rungs.slice(from, to + 1),
     V,
-    silk(m, from / last, to / last),
+    silk(m, half, long, [from / last, to / last]),
   );
   ctx.restore();
   if (half === "root") bead(ctx, 0, 0, 5.6, m.gold);

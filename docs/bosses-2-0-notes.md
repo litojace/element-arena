@@ -176,12 +176,15 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 - Tidelotl's freckles are few and soft; dark ones looked frightening.
 - Its pearl is a true ball in every view, and only the shell under it turns
   with the brow (`tests/unit/boss-redesign-pearl.test.ts`).
+- Prismell's feelers move as a mirrored pair: swaying the same way they looked
+  turned to the side on a face seen straight on.
 - Prismell's shell shows one gold spiral that leads to the heart, turned to
   face us in every view that shows its side (`faced` in `prismell/coil.ts`).
 - Inkpurr's true body is told by its shadow in lantern light, at every
   graphics level.
 - A tentacle's two halves end in the same ball at the joint, so the root never
-  shows past the tail (`twins/tentacle.ts`).
+  shows past the tail (`twins/tentacle.ts`); Lumiwick's ribbons end in the same half circle
+  (`lumiwick/ribbon.ts`).
 
 ### Cost
 
