@@ -22,7 +22,10 @@ import {
   FINISH_RECIPES,
   finishCall,
 } from "../../apps/client/src/sounds/knockout-sounds";
-import { GROUND_REACH } from "../../apps/client/src/skins/knockout/finish";
+import {
+  GROUND_REACH,
+  USUAL,
+} from "../../apps/client/src/skins/knockout/finish";
 import {
   KNOCKOUT_FINISHES,
   finishLoop,
@@ -172,7 +175,21 @@ describe("playing one", () => {
     scale: 0.7,
     depth: 2.03,
     hp: 0,
-    rig: { inkCircle: () => ({ x: 9, y: -8, r: 50 }) },
+    rig: {
+      character: "cindrake" as const,
+      inkCircle: () => ({ x: 9, y: -8, r: 50 }),
+      inkReach: (_: unknown, steps: number) =>
+        Array.from({ length: steps }, () => 36),
+      inkHead: () => ({
+        x: 12,
+        y: -6,
+        r: 26,
+        turn: 0.7,
+        mouth: { x: 4, y: 8 },
+      }),
+      root: { list: [] } as never,
+    },
+    skin: null,
   };
   function stage(phase: string, reduced = false) {
     const layers: any[] = [];
@@ -362,7 +379,7 @@ describe("a finish's show", () => {
     ])
       for (let t = 0.25; t < 0.75; t += 0.02) {
         const { g, drawn } = recorder();
-        bubble.full(recorder().g, g, t, true, body);
+        bubble.full(recorder().g, g, t, true, { ...USUAL, ...body });
         // The water itself: the widest filled shape.
         const skin = drawn
           .filter((d) => d.filled)
@@ -379,7 +396,7 @@ describe("a finish's show", () => {
     const bubble = KNOCKOUT_FINISHES["royal-bubble-finish"];
     const above = (t: number) => {
       const { g, drawn } = recorder();
-      bubble.full(recorder().g, g, t, true, { x: 0, y: -30, r: 45 });
+      bubble.full(recorder().g, g, t, true, { ...USUAL, x: 0, y: -30, r: 45 });
       const top = -30 - bubble.lift!(t) - 45 - 8;
       return drawn.some((d) => d.y + d.ry < top && d.alpha > 0.05);
     };

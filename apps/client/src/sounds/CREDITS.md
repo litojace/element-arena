@@ -20,6 +20,12 @@ Each licence was read on the file's own OpenGameArt page on 21 Dec 2026 (the `st
 | `story-finish-boulder.m4a` | Cragmuff's knockout finish: the woolly boulder landing | `bfh1_hit_02.ogg` (from `sfx_breaking_and_falling.zip`), 0.02–0.55 s (the thump), with `OGG/dropLeather.ogg` (the flop) and `OGG/cloth4.ogg` (the settling), both from `RPGsounds_Kenney.zip`, over it | rubberduck (thump); Kenney (flop, cloth) | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>, <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
 | `story-finish-bubble.m4a` | Tidelotl's knockout finish: the bubble closing | `bubble_01.ogg` (from `water-splash-slime-sfx.zip`), 0.03–0.6 s | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
 | `story-finish-pop.m4a` | It pops | `pop1.ogg`, with `splash_10.ogg` (from `water-splash-slime-sfx.zip`) after it, quieter | cogitollc (pop); rubberduck (drop) | <https://opengameart.org/content/pop-sounds>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-finish-curtain.m4a` | Prismell's knockout finish: the lamp comes on, her rainbow grows | `bell_ding3.wav`, 0.03–1.2 s, four times at 8, 12, 15 and 20 semitones up, 0.085 s apart, each fading | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
+| `story-finish-roses.m4a` | Roses land | `OGG/cloth3.ogg` (from `RPGsounds_Kenney.zip`), 0.04–0.2 s, three times at slightly different pitches, 0.07 s apart | Kenney | <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-finish-splat.m4a` | Inkpurr's knockout finish: the copies come out of the ink | `slime_05.ogg` (from `water-splash-slime-sfx.zip`), 0–0.44 s | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-finish-mew.m4a` | They blame each other | `kitten_mew-1.wav`, 0.05–0.42 s, twice: a little lower, then a little higher and quieter 0.2 s later | AntumDeluge | <https://opengameart.org/content/kitten-mew> | CC0 |
+| `story-finish-blow.m4a` | Lumiwick's knockout finish: her breath | `whoosh2_0.wav`, 0.2–0.66 s | pyranostudios | <https://opengameart.org/content/air-whoosh> | CC0 |
+| `story-finish-zap.m4a` | The Storm Twins' knockout finish: the spark crosses | `spark.wav`, 0.08–0.33 s | BMacZero | <https://opengameart.org/content/electricity-sound-effects-0> | CC0 |
 
 ## How they were made
 

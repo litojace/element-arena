@@ -2,6 +2,7 @@
 import { test } from "@playwright/test";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { RULES } from "../../packages/shared/src/index";
 import {
   createRoom,
   openHub,
@@ -66,7 +67,7 @@ for (const scene of SCENES)
     await createRoom(page);
     await pushUntilBattle(page);
     await page.evaluate(
-      async ({ scene, mode, finish, foe, skin }) => {
+      async ({ scene, mode, finish, foe, skin, width }) => {
         const w = window as any;
         const m = await import("/rooms.ts" as string);
         const a = new m.Arena("PVP123", mode);
@@ -108,11 +109,13 @@ for (const scene of SCENES)
           const wall = solid.find((o: any) =>
             open(o.x + o.w / 2 - 130, o.y + o.h + 60),
           );
+          const rows = Array.from({ length: 16 }, (_, i) => 300 + i * 20),
+            y = rows.find((y) => open(width - 40, y) && open(width - 170, y));
           const down =
             scene === "edge"
-              ? [m.WORLD.width - 40, 400]
+              ? y && [width - 40, y]
               : wall && [wall.x + wall.w / 2, wall.y + wall.h + 30];
-          if (!down) throw new Error(`no wall to stand at on ${a.arenaId}`);
+          if (!down) throw new Error(`nowhere for "${scene}" on ${a.arenaId}`);
           spots = [[down[0] - 130, down[1] + 20], down];
         }
         a.players.forEach((p: any, i: number) => {
@@ -149,7 +152,14 @@ for (const scene of SCENES)
           a.damage(down, 30, by.id);
         };
       },
-      { scene, mode, finish: FINISH, foe: FOE, skin: SKIN },
+      {
+        scene,
+        mode,
+        finish: FINISH,
+        foe: FOE,
+        skin: SKIN,
+        width: RULES.width,
+      },
     );
     if (BARE)
       await page.addStyleTag({
