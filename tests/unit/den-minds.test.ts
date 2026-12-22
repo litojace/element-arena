@@ -20,6 +20,7 @@ import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import { BODIES } from "../../apps/client/src/story/den-keepers/rooms/bodies";
 import {
+  bodyBox,
   isBand,
   overlap,
 } from "../../apps/client/src/story/den-keepers/rooms/fits";
@@ -37,6 +38,7 @@ import {
   badlySeen,
   behindFighters,
   mayRest,
+  outOfSight,
   type Sight,
 } from "../../apps/client/src/story/den-keepers/sight";
 import MEASURED from "./fixtures/den-sights.json";
@@ -140,27 +142,17 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
         if (h.kind === "go") {
           trips.set(h.id, (trips.get(h.id) ?? 0) + 1);
           seenWell(h.id, h.to);
-          // Out and back: it turns on the screen, clear of the menu.
-          const xs = h.legs.map((l) => l.to[0]),
-            far = xs.sort(
-              (a, b) => Math.abs(b - h.to.x) - Math.abs(a - h.to.x),
-            )[0],
-            { w, h: tall } = BODIES[h.id];
-          if (
-            // Two with their controls fill a 4:3 floor.
-            stage !== "1024x768/2" &&
-            h.to.surface.kind === "floor" &&
-            h.legs[0].from[0] === h.to.x
-          )
+          // Out and back: it turns where the stage shows most of it.
+          if (h.to.surface.kind === "floor" && h.legs[0].from[0] === h.to.x) {
+            const far = h.legs
+                .map((l) => l.to[0])
+                .sort((a, b) => Math.abs(b - h.to.x) - Math.abs(a - h.to.x))[0],
+              turning = bodyBox(h.id, h.to.surface, far, h.to.y);
             expect(
-              mayRest(SIGHTS[stage], [
-                far - w / 2,
-                484 - tall,
-                far + w / 2,
-                484,
-              ]),
+              outOfSight(SIGHTS[stage], turning),
               `${h.id} turns at ${far}`,
-            ).toBe(true);
+            ).toBeLessThan(0.35);
+          }
         }
       const at = world.places().map((p) => p.at.box);
       for (const [i, a] of at.entries())

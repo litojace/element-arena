@@ -14,6 +14,7 @@ import {
   behindFighters,
   grown,
   mayRest,
+  outOfSight,
   WELL_SEEN,
   type Sight,
 } from "../sight";
@@ -290,14 +291,17 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
   /**
    * Out and back, when every place in sight is taken: it turns round where
    * nobody stops, behind a fighter say (docs/den-keepers.md, "Between the
-   * fighters"); behind the menu only where the stage leaves nothing else.
+   * fighters"); where a full stage leaves none of those, where it shows most.
    */
   function stroll(life: Life): Happening | undefined {
     const near = freeFor(life, taken(life), life.at, 15).filter(
         (s) => Math.abs(s.x - life.at.x) < STROLL,
       ),
       clear = near.filter((s) => mayRest(seen, s.box)),
-      turns = clear.length ? clear : near;
+      most = Math.min(...near.map((s) => outOfSight(seen, s.box))),
+      turns = clear.length
+        ? clear
+        : near.filter((s) => outOfSight(seen, s.box) === most);
     const turn = turns[Math.floor(random() * turns.length)];
     if (!turn) return undefined;
     const out = wayTo(life, turn),

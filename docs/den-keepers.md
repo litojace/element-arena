@@ -84,10 +84,14 @@ judges places with it:
 
 - On the floor they rest clear of every fighter, its ears and tail too;
   where a party leaves no such place, at most a fifth behind one. They pass
-  behind a fighter and never stop there.
+  behind a fighter and never stop there. A turn round the room turns back
+  where the stage shows it, not off the screen or behind the menu.
 - Nobody rests under a control. Walking past behind one is fine: the
   control takes the tap.
-- Fliers stay 12 px from every control, on their way as well.
+- Fliers stay on the screen and 12 px from every control, on their way as
+  well.
+- What hides them is each fighter's drawn parts, measured
+  (`figure-boxes.ts`), not a box round it: some have wide ears or gills.
 - When friends come in, whoever is hidden moves first.
 - A 4:3 screen with a party of two has clear floor for two bodies: there a
   third may stand about a third behind a fighter.
@@ -116,7 +120,9 @@ phone shows its own.
   it takes a turn round the room.
 - Two who come near each other **meet**, one meeting at a time: the Twins
   buzz Cragmuff and scatter, Inkpurr settles by Snoozaku, Lumiwick lights
-  Prismell's shell; any other two nod.
+  Prismell's shell; any other two nod. Whoever flies goes right up to the
+  other first and home again after (`minds/flights.ts`); on foot they answer
+  each other from where they are.
 - They look round when your fighter changes or a friend comes in.
 - One tap too many (`patience`) and it goes elsewhere.
 

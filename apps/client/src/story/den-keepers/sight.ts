@@ -94,6 +94,13 @@ export const mayRest = onceAStage((sight, box) => {
     !sight.controls.some((c) => covered(middleHalf(box), c) > 0)
   );
 });
+/** How much of `box` the stage doesn't show: off the screen, or under a control. */
+export const outOfSight = onceAStage(
+  (sight, box) =>
+    1 -
+    covered(box, sight.view) +
+    sight.controls.reduce((sum, c) => sum + covered(box, c), 0),
+);
 /** Room to fly at `box`: on the screen, well away from every control. */
 export const openAir = ({ view, controls, berth }: Sight, box: Box) => {
   const room = grown(box, berth);
