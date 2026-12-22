@@ -12,6 +12,7 @@
  */
 import {
   FOUNDER_PACK,
+  FOUNDER_STATUS_PATH,
   founderGrantSchema,
   founderStatusSchema,
   type FounderStatus,
@@ -91,22 +92,77 @@ export function resetFounder() {
   changed();
 }
 
-/** The card is shown: on sale here, in an app that can buy. */
-export const founderOnSale = (s: Readonly<FounderState> = state) =>
-  !!s.status?.enabled && s.store;
+/**
+ * What the Shop shows, where the pack is sold (the server's switch is on)
+ * and the app can buy:
+ * - "card": the pack, with the store's price or "Yours!";
+ * - "restore": Restore Purchases alone. The store gives no price (the
+ *   product isn't approved yet, no network), so nothing can be sold, but a
+ *   pack already bought must still come back;
+ * - null: nothing.
+ */
+export function founderOffer(
+  s: Readonly<FounderState> = state,
+): "card" | "restore" | null {
+  if (!s.status?.enabled || !s.store) return null;
+  return s.status.owned || s.price ? "card" : "restore";
+}
+
+/** A store that doesn't answer counts as "no price" after this long. */
+const PRICE_WAIT_MS = 8_000;
+/** How often an open Shop asks again for a price the store didn't give. */
+const PRICE_RETRY_MS = 20_000;
+
+/** The store's price now, or null when it has none or doesn't answer. */
+async function askPrice(plugin: StorePlugin): Promise<string | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`no answer in ${PRICE_WAIT_MS} ms`)),
+      PRICE_WAIT_MS,
+    );
+  });
+  try {
+    return await Promise.race([plugin.price(), tooLong]);
+  } catch (error) {
+    console.warn(`[iap] no price for ${FOUNDER_PACK.productId}:`, error);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * While the Shop is open: ask the store again for a price it didn't give,
+ * so the card comes by itself once there is one. Returns the stop.
+ */
+export function watchFounderPrice(): () => void {
+  let asking = false;
+  const timer = setInterval(async () => {
+    if (asking || founderOffer() !== "restore") return;
+    asking = true;
+    const plugin = await storePlugin();
+    const price = plugin && (await askPrice(plugin));
+    asking = false;
+    if (price) setOffer(true, price);
+  }, PRICE_RETRY_MS);
+  return () => clearInterval(timer);
+}
 
 /** Ask the server (and the store, for its price) what to show. */
 export async function loadFounder(deps: FounderDeps) {
   const plugin = await storePlugin();
   try {
-    setStatus(founderStatusSchema.parse(await deps.api("/api/founder")));
+    setStatus(founderStatusSchema.parse(await deps.api(FOUNDER_STATUS_PATH)));
   } catch {
     // Before the server has the pack, or offline: no card.
     setStatus(null);
     return;
   }
   if (!plugin || !state.status?.enabled) return setOffer(!!plugin, null);
-  setOffer(true, await plugin.price().catch(() => null));
+  // A price the store gave before stays when it doesn't answer this time.
+  const price = await askPrice(plugin);
+  setOffer(true, price ?? state.price);
 }
 
 /**

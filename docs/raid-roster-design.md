@@ -422,7 +422,7 @@ first rune of every sequence, even when you're not the Dreamer.
 **Solo version:**
 
 - You're always the Dreamer.
-- You get 14 s to step the sequence.
+- You get 13 s to step the sequence.
 - Sequences are one rune shorter than a team's.
 
 **Engine note:**

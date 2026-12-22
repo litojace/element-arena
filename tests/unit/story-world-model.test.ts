@@ -25,6 +25,7 @@ const chapter = STORY_CHAPTERS[0];
 const RELEASED = [{ chapter: chapter.id, released: true }];
 const stateOf = (progress: StoryProgress) =>
   buildStoryState(progress, RELEASED, STORY_CONTENT, STORY_CHAPTERS);
+const NONE_READ: ReadonlySet<string> = new Set();
 const won = (id: string, stars = 1) => ({
   id,
   stars,
@@ -35,10 +36,19 @@ const won = (id: string, stars = 1) => ({
 
 describe("a chapter's trail", () => {
   it("is its comic, then each main stage with its side stages after it", () => {
-    const stops = trailStops(chapter, stateOf(NO_STORY_PROGRESS).chapters[0]);
+    const stops = trailStops(
+      chapter,
+      stateOf(NO_STORY_PROGRESS).chapters[0],
+      NONE_READ,
+    );
     const main = chapter.stages.filter((s) => s.trail === "main");
     // The comic first, then every stage once.
-    expect(stops[0]).toMatchObject({ kind: "comic", before: main[0].id });
+    expect(stops[0]).toEqual({
+      kind: "comic",
+      id: "ch1.opening",
+      open: true,
+      read: false,
+    });
     expect(stops.filter((s) => s.kind === "stage")).toHaveLength(
       chapter.stages.length,
     );
@@ -66,7 +76,7 @@ describe("a chapter's trail", () => {
     const first = state.stages[0];
     const cut = { ...state, stages: [first] };
     expect(
-      trailStops(chapter, cut)
+      trailStops(chapter, cut, NONE_READ)
         .filter((s) => s.kind === "stage")
         .map(stopId),
     ).toEqual([first.id]);
@@ -75,14 +85,67 @@ describe("a chapter's trail", () => {
 
 describe("Continue", () => {
   const main = chapter.stages.filter((s) => s.trail === "main");
-  const next = (progress: StoryProgress) => {
-    const stops = trailStops(chapter, stateOf(progress).chapters[0]);
+  const next = (
+    progress: StoryProgress,
+    read: ReadonlySet<string> = NONE_READ,
+    comics?: Parameters<typeof trailStops>[3],
+  ) => {
+    const stops = trailStops(
+      chapter,
+      stateOf(progress).chapters[0],
+      read,
+      comics,
+    );
     const stop = nextStop(stops);
     return stop && stopId(stop);
   };
 
   it("starts a new player on the comic before the first stage", () => {
     expect(next(NO_STORY_PROGRESS)).toBe("ch1.opening");
+  });
+  it("goes on to the stage once its comic is read, won or not yet", () => {
+    expect(next(NO_STORY_PROGRESS, new Set(["ch1.opening"]))).toBe(main[0].id);
+  });
+  it("plays a comic placed after a stage once it is won, till it is read", () => {
+    const keeper = main.at(-1)!.id;
+    const side = chapter.stages.find((s) => s.trail === "side")!;
+    const comics = [
+      { id: "mid", place: { after: side.follows! } },
+      { id: "end", place: { after: keeper } },
+      { id: "cliff", place: { after: keeper } },
+    ];
+    // Listed right after its stage, before the side stage it opens; two at
+    // one place in the order given.
+    const ids = trailStops(
+      chapter,
+      stateOf(NO_STORY_PROGRESS).chapters[0],
+      NONE_READ,
+      comics,
+    ).map(stopId);
+    const at = ids.indexOf("mid");
+    expect(ids.slice(at - 1, at + 2)).toEqual([side.follows, "mid", side.id]);
+    expect(ids.slice(-3)).toEqual([keeper, "end", "cliff"]);
+
+    const upTo = (id: string) => ({
+      stages: main
+        .slice(0, main.findIndex((s) => s.id === id) + 1)
+        .map((s) => won(s.id)),
+      claims: [],
+    });
+    const followed = main.findIndex((s) => s.id === side.follows);
+    // Its stage not won yet: that stage, not the comic.
+    expect(next(upTo(main[followed - 1].id), NONE_READ, comics)).toBe(
+      side.follows,
+    );
+    expect(next(upTo(side.follows!), NONE_READ, comics)).toBe("mid");
+    expect(next(upTo(side.follows!), new Set(["mid"]), comics)).toBe(
+      main[followed + 1].id,
+    );
+    // After the Keeper: both, then on to the side stages. "mid" was never
+    // read here, but the player is past it.
+    expect(next(upTo(keeper), NONE_READ, comics)).toBe("end");
+    expect(next(upTo(keeper), new Set(["end"]), comics)).toBe("cliff");
+    expect(next(upTo(keeper), new Set(["end", "cliff"]), comics)).toBe(side.id);
   });
   it("goes on to the first main stage not won, past the comic", () => {
     expect(next({ stages: [won(main[0].id)], claims: [] })).toBe(main[1].id);

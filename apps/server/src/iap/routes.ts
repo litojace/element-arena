@@ -6,6 +6,7 @@ import express, {
 } from "express";
 import type { Account } from "../../../../packages/shared/src/accounts.js";
 import {
+  FOUNDER_HIDES_UNPRICED,
   FOUNDER_PACK,
   appleReceiptSchema,
   googleReceiptSchema,
@@ -177,10 +178,15 @@ export function installFounderRoutes(
     }
   };
 
+  /** The app shows no card without a price (version 1.0 doesn't say so). */
+  const hidesUnpriced = (req: Request) =>
+    req.query.unpriced === FOUNDER_HIDES_UNPRICED.unpriced;
+
   app.get(
     FOUNDER_API,
-    signedIn(async (_req, res, account) => {
-      const on = enabled() && !!store && (!!apple || !!google);
+    signedIn(async (req, res, account) => {
+      const on =
+        enabled() && hidesUnpriced(req) && !!store && (!!apple || !!google);
       const owned = store ? await store.owned(account.id) : false;
       const canBuy = on && !owned && !account.guest;
       const status: FounderStatus = {

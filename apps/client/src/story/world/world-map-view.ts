@@ -172,12 +172,12 @@ function worldMap(cards: readonly RegionCard[], view: WorldView) {
 }
 
 /** The picked region's card: its chapter, its leads, its stars, Continue. */
-function regionCardMarkup(c: RegionCard) {
+function regionCardMarkup(c: RegionCard, read: ReadonlySet<string>) {
   const s = c.status;
   if (s.kind !== "open")
     return `<aside class="wm-card is-locked" style="--wm-edge:${keeperColor(c)}">${c.region.keeper ? `<small class="wm-kick">${esc(t("storymap.chapter", { n: c.region.order, element: elementName(RAID_BOSSES[c.region.keeper].element) }))}</small>` : ""}<h3 class="wm-card-title">${esc(regionName(c.region.order))}</h3><div class="wm-card-keeper"><span class="wm-disc" style="--k:${keeperColor(c)}">${discArt(c, false)}</span><p class="wm-locked-line"><span>${esc(lockedLine(c))}</span></p></div></aside>`;
   const { chapter, state } = s;
-  const stops = trailStops(chapter, state);
+  const stops = trailStops(chapter, state, read);
   const next = nextStop(stops);
   const fresh = !state.stages.some((x) => x.clears > 0);
   const nextName = next
@@ -198,8 +198,9 @@ function stopMarkup(
 ) {
   const style = stopSpot(at);
   const cls = `${picked ? " is-picked" : ""}${next ? " is-next" : ""}`;
+  const lock = `<span class="wm-lock">${menuIcon("lock")}</span>`;
   if (stop.kind === "comic")
-    return `<button type="button" class="wm-stop is-comic${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}</span></button>`;
+    return `<button type="button" class="wm-stop is-comic${stop.open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}${stop.open ? "" : lock}</span></button>`;
   const open = !!stop.state?.open;
   const keeper =
     stop.stage.kind === "keeper" && "raid" in stop.stage.place
@@ -212,7 +213,7 @@ function stopMarkup(
   // The Keeper's stop wears its boss's own colour (one thing, one colour:
   // its region's medallion wears it too).
   const boss = keeper ? `;--k:${RAID_BOSSES[keeper].color}` : "";
-  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : `<span class="wm-lock">${menuIcon("lock")}</span>`}</span>${pips(stop.state?.stars ?? 0)}</button>`;
+  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : lock}</span>${pips(stop.state?.stars ?? 0)}</button>`;
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */
@@ -226,9 +227,13 @@ const cardEdge = (element: string) =>
 function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
   const kick = cardKick(element, chapterOrder);
   const edge = cardEdge(element);
+  const locked = `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.locked.stage"))}</span></p>`;
   if (stop.kind === "comic") {
     const comic = comicById(stop.id);
-    return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t("storymap.comic.line"))}</p><div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-read="${esc(stop.id)}"><span>${esc(t("storymap.comic.read"))}</span></button></div></aside>`;
+    const act = stop.open
+      ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-read="${esc(stop.id)}"><span>${esc(t("storymap.comic.read"))}</span></button></div>`
+      : locked;
+    return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t("storymap.comic.line"))}</p>${act}</aside>`;
   }
   const { stage, state } = stop;
   const bits = state?.stars ?? 0;
@@ -240,13 +245,17 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
     .join("");
   const act = state?.open
     ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-play="${esc(stage.id)}"><span>${esc(t("storymap.play"))}</span></button></div>`
-    : `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.locked.stage"))}</span></p>`;
+    : locked;
   return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3><div class="wm-goals"><span class="wm-sub">${esc(t("storymap.goals"))}</span><ul>${goals}</ul></div>${rewardBlock(t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"), stage.firstClear, !!state?.claimed)}${act}</aside>`;
 }
 
 /* ------------------------------------------------------------ the Notebook */
 
-function notebook(cards: readonly RegionCard[], view: WorldView) {
+function notebook(
+  cards: readonly RegionCard[],
+  view: WorldView,
+  read: ReadonlySet<string>,
+) {
   const picked = cards.find((c) => c.region.order === view.region) ?? cards[0];
   const chips = cards
     .map(
@@ -270,8 +279,9 @@ function notebook(cards: readonly RegionCard[], view: WorldView) {
           )}</ul></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.comics"))}</span><ul class="wm-comics">${trailStops(
           s.chapter,
           s.state,
+          read,
         )
-          .filter((x) => x.kind === "comic")
+          .filter((x) => x.kind === "comic" && x.open)
           .map((x) => {
             const comic = comicById(stopId(x));
             return `<li><span>${esc(comic ? t(comic.title) : "")}</span><button type="button" class="ui-btn wm-read" data-wm-read="${esc(stopId(x))}"><span>${esc(t("storymap.comic.read"))}</span></button></li>`;
@@ -285,13 +295,23 @@ function notebook(cards: readonly RegionCard[], view: WorldView) {
 export function worldMarkup(
   view: WorldView,
   cards: readonly RegionCard[],
-  o: { leave: WorldLeave; offline: boolean; champion?: CharacterId },
+  o: {
+    leave: WorldLeave;
+    offline: boolean;
+    champion?: CharacterId;
+    /** The comics read (comics-read.ts). */
+    read: ReadonlySet<string>;
+  },
 ) {
   const picked = cards.find((c) => c.region.order === view.region) ?? cards[0];
   let body: string;
-  if (view.tab === "notebook") body = notebook(cards, view);
+  if (view.tab === "notebook") body = notebook(cards, view, o.read);
   else if (view.place === "trail" && picked.status.kind === "open") {
-    const stops = trailStops(picked.status.chapter, picked.status.state);
+    const stops = trailStops(
+      picked.status.chapter,
+      picked.status.state,
+      o.read,
+    );
     const stop =
       stops.find((s) => stopId(s) === view.stop) ?? nextStop(stops) ?? stops[0];
     const chapter = picked.status.chapter;
@@ -311,7 +331,7 @@ export function worldMarkup(
         : "";
     body = `<div class="wm-body">${trailMarkup({ stops, picked: chest ? null : stop ? stopId(stop) : null, token: nextStop(stops), chapter, champion: o.champion ?? chapter.leads[0], stop: stopMarkup })}${card}${chestBarMarkup(chapter, picked.status.state, view.stop)}</div>`;
   } else
-    body = `<div class="wm-body">${worldMap(cards, view)}${regionCardMarkup(picked)}</div>`;
+    body = `<div class="wm-body">${worldMap(cards, view)}${regionCardMarkup(picked, o.read)}</div>`;
   const offline = o.offline
     ? `<p class="wm-offline" role="status">${esc(t("storymap.offline"))}</p>`
     : "";
