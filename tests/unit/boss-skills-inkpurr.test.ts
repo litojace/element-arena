@@ -7,7 +7,10 @@ import {
 import { Bodies } from "../../apps/client/src/boss-skills/inkpurr/bodies";
 import { drawHands } from "../../apps/client/src/boss-skills/inkpurr/hands";
 import { drawLunge } from "../../apps/client/src/boss-skills/inkpurr/lunge";
-import { drawNight } from "../../apps/client/src/boss-skills/inkpurr/night";
+import {
+  drawNight,
+  nightWarning,
+} from "../../apps/client/src/boss-skills/inkpurr/night";
 import { drawPounce } from "../../apps/client/src/boss-skills/inkpurr/pounce";
 import { drawPulse } from "../../apps/client/src/boss-skills/inkpurr/pulse";
 import { drawSnuff } from "../../apps/client/src/boss-skills/inkpurr/snuff";
@@ -317,4 +320,24 @@ it("a landing keeps its warning, for what its cast doesn't carry", () => {
   );
   const [hit] = landings.follow(state(1.1), [cast("hands")], 1.1, () => 2);
   expect(hit.warning).toEqual(warning);
+});
+
+describe("the night closing in", () => {
+  const warned = (calm: boolean) =>
+    pictured(false, { boss, calm, time: 9.5 }, (stage) =>
+      nightWarning(stage, {
+        ...cast("nightfall"),
+        startedAt: 8.3,
+        at: 10,
+        pools: [{ x: 400, y: 600, radius: 90 }],
+      } as RaidWarning),
+    ).map((p) => p.frame!.replace(/-\d+$/, ""));
+  it("has a ragged edge, and the moon in its pools", () => {
+    expect(warned(false)).toContain("night");
+    expect(warned(false)).toContain("moon");
+  });
+  it("held still, shows no edge ahead of the warning's own dark", () => {
+    expect(warned(true)).not.toContain("night");
+    expect(warned(true)).toContain("moon");
+  });
 });

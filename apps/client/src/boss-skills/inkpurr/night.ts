@@ -50,8 +50,9 @@ export function nightWarning(stage: Stage, w: RaidWarning) {
   const start = w.startedAt ?? w.at - 1.7,
     u = clamp((stage.time - start) / Math.max(0.1, w.at - start)),
     pools = w.pools ?? [];
-  // As far in as the warning's own dark has come.
-  edge(stage, 20 + u * 150, 0.95 * smooth(u * 6), pools);
+  // As far in as the warning's own dark has come: held still, it would be
+  // ahead of it.
+  if (!stage.calm) edge(stage, 20 + u * 150, 0.95 * smooth(u * 6), pools);
   for (const p of pools)
     drawMoon(
       stage,
