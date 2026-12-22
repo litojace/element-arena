@@ -115,8 +115,8 @@ function mid(c: Ctx) {
     pineTree(c, W * k, HY + 46, h, seed, 0.3);
   plain(c, HY + 66, true);
   // The camp's back row, small and paler.
-  tent(c, W * 0.335, HY + 96, 170, 5, VALE.rockMid, 0.2);
-  tent(c, W * 0.66, HY + 92, 160, 6, [94, 112, 156], 0.22);
+  tent(c, W * 0.42, HY + 96, 170, 5, VALE.rockMid, 0.2);
+  tent(c, W * 0.585, HY + 92, 160, 6, [94, 112, 156], 0.22);
   tufts(c, HY + 70, H * 0.72, 700, 43, 13, 0.06);
   for (const [k, y, s, seed] of [
     [0.4, HY + 104, 16, 81],

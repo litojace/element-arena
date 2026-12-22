@@ -6,7 +6,11 @@ import {
   lumeLayers,
   rigAssets,
 } from "../../apps/client/src/animation/assets";
-import { clothTucked } from "../../apps/client/src/animation/champion-sits";
+import {
+  clothTucked,
+  rising,
+  sinking,
+} from "../../apps/client/src/animation/champion-sits";
 import {
   seatedAssets,
   seatedKey,
@@ -62,8 +66,10 @@ describe("long cloth on a seated champion", () => {
       expect(seatedAssets(rigAssets(who))).toEqual([]);
   });
 
-  it("folds as the seat comes down, not before", () => {
-    expect(clothTucked(0)).toBe(false);
-    expect(clothTucked(1)).toBe(true);
+  it("folds as the seat comes down, not before, and hangs again after", () => {
+    expect(clothTucked(sinking(0))).toBe(false);
+    expect(clothTucked(sinking(1))).toBe(true);
+    expect(clothTucked(rising(1, 0))).toBe(true);
+    expect(clothTucked(rising(1, 1))).toBe(false);
   });
 });
