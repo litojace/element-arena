@@ -1459,19 +1459,20 @@ export function spireResumeFloor(zone: number, highest: number) {
  */
 export const spireCatchUpPicks = (zone: number, startFloor: number) =>
   Math.max(0, startFloor - spireZoneStart(zone));
+/** Every champion these floors can field: waves, captains and their escorts. */
+export const floorsRoster = (floors: SpireFloor[]): CharacterId[] => [
+  ...new Set(
+    floors
+      .flatMap((f) => [
+        ...f.waves.flat(),
+        ...(f.elite ? [f.elite.captain, ...f.elite.escorts] : []),
+      ])
+      .map((echo) => echo.character),
+  ),
+];
 /** Every champion a zone's floors can field (loaded before the climb starts). */
-export function spireRoster(zone: number): CharacterId[] {
-  const out = new Set<CharacterId>();
-  for (const f of Object.values(SPIRE_FLOORS)) {
-    if (f.zone !== zone) continue;
-    for (const w of f.waves) for (const x of w) out.add(x.character);
-    if (f.elite) {
-      out.add(f.elite.captain.character);
-      for (const x of f.elite.escorts) out.add(x.character);
-    }
-  }
-  return [...out];
-}
+export const spireRoster = (zone: number): CharacterId[] =>
+  floorsRoster(Object.values(SPIRE_FLOORS).filter((f) => f.zone === zone));
 
 /**
  * The one tuning table (floor by floor). Echoes are normal champions driven

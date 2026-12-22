@@ -81,6 +81,7 @@ import {
   spireCatchUpPicks,
   spireCourtCap,
   spireResumeFloor,
+  floorsRoster,
   spireRoster,
   spireScale,
   spireStartCheckpoint,
@@ -239,9 +240,9 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * all behind the loading screen (scene-draw.ts, `sceneLooks`).
      */
     private echoRoster(): SpireState["roster"] {
-      if (!this.ownFloor) return spireRoster(this.zone);
-      const echoes = this.ownFloor.def.waves.flat();
-      return [...new Set(echoes.map((echo) => echo.character))];
+      return this.ownFloor
+        ? floorsRoster([this.ownFloor.def])
+        : spireRoster(this.zone);
     }
     /**
      * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
