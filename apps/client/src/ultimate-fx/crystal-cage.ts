@@ -78,7 +78,7 @@ function standing(
     ...at,
     p,
     high: (near > 0.3 ? Math.min(tall, room) : tall) * up,
-    wide: (9 + 3 * hash(p.i * 7)) * (0.72 + 0.28 * Math.min(1, r / 180)),
+    wide: (11.5 + 4 * hash(p.i * 7)) * (0.72 + 0.28 * Math.min(1, r / 180)),
     lean: Math.cos(p.a) * 13 * up,
     tones: crystalTones(z.color, PRISM[p.i % 3]),
   };
@@ -178,7 +178,7 @@ function pane(fx: Fx, a: Standing, b: Standing, slide: number, alpha: number) {
       y: l.y + (r.y - l.y) * u - (l.high + (r.high - l.high) * u) * v,
     }),
     TOP = 0.74;
-  g.fillStyle(mixColour(l.tones.mid, GLASS, 0.5), 0.3 * alpha).fillPoints(
+  g.fillStyle(mixColour(l.tones.mid, GLASS, 0.5), 0.42 * alpha).fillPoints(
     [at(0, 0), at(1, 0), at(1, TOP), at(0.5, TOP * 0.9), at(0, TOP)],
     true,
   );
@@ -201,20 +201,22 @@ function pane(fx: Fx, a: Standing, b: Standing, slide: number, alpha: number) {
 function furrows(
   fx: Fx,
   z: { x: number; y: number },
-  from: number,
+  start: number,
   r: number,
   alpha: number,
 ) {
-  if (from - r < 3 || alpha <= 0) return;
+  if (start - r < 3 || alpha <= 0) return;
   const g = fx.floorSolid;
   for (const p of RING) {
-    const side = (d: number, w: number) => {
+    // The far end of each fills in again, one sooner than the next.
+    const from = r + (start - r) * (0.55 + 0.45 * hash(p.i * 9.7)),
+      side = (d: number, w: number) => {
         const c = onRing(z.x, z.y, d, p.a),
           t = { x: -Math.sin(p.a), y: Math.cos(p.a) * SQ };
         return { x: c.x + t.x * w, y: c.y + t.y * w };
       },
       w = 7 + 3 * hash(p.i * 2.7);
-    g.fillStyle(INK, 0.4 * alpha).fillPoints(
+    g.fillStyle(INK, 0.3 * alpha).fillPoints(
       [side(from, 1.5), side(r, w), side(r, -w), side(from, -1.5)],
       true,
     );
@@ -399,7 +401,11 @@ function burst(scene: Phaser.Scene, z: Zone, from: number) {
           high: s.high * v,
           dx: Math.cos(p.a) * out + 26 * (hash(n + 3) - 0.5),
           lift: 16 + 34 * hash(n + 5),
-          size: (0.4 + 0.45 * hash(n + 7)) * s.wide * (1.25 - 0.5 * v),
+          size:
+            (j % 2 ? 0.45 : 0.8) *
+            (0.8 + 0.4 * hash(n + 7)) *
+            s.wide *
+            (1.2 - 0.4 * v),
           turn: TAU * hash(n + 9),
           spin: (hash(n + 4) - 0.5) * 7,
           late: 0.12 * hash(n + 6),

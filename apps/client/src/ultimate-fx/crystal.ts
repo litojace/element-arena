@@ -18,11 +18,11 @@ export interface CrystalTones {
 const WHITE = 0xffffff;
 /** One crystal's tones, tinged by `hue` as a prism's side is. */
 export const crystalTones = (color: number, hue: number): CrystalTones => {
-  const body = mixColour(color, hue, 0.3);
+  const body = mixColour(color, hue, 0.42);
   return {
     ink: 0x2c2358,
-    lit: mixColour(body, WHITE, 0.72),
-    mid: mixColour(body, WHITE, 0.2),
+    lit: mixColour(body, WHITE, 0.62),
+    mid: mixColour(body, WHITE, 0.06),
     shade: mixColour(body, 0x3a2a86, 0.5),
     core: mixColour(hue, WHITE, 0.6),
   };

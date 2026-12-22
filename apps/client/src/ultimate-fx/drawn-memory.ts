@@ -59,6 +59,8 @@ export function drawnMemory<S, T>(
         all.delete(name);
         gone(scene, entry.drawn, entry.kept);
       });
+      // The watch looks once as it starts, in this very frame.
+      entry.seen = true;
       return entry.kept;
     },
   };
