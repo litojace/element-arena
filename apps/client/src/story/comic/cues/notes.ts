@@ -22,13 +22,6 @@ export const KEEPER_NOTES = {
   ti: 11,
 } as const;
 
-/**
- * The hum's `volume` on a chapter's "In the dark" page, where it is all that
- * happens (the lead, 22 Dec): just under the Keeper's note at 0.3 before it.
- * Everywhere else it stays at its own faint level.
- */
-export const HUM_IN_THE_DARK = 5;
-
 export const NOTE_CUES = {
   mm: {
     recording: "story-mm",

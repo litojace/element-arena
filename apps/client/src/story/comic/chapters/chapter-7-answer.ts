@@ -4,7 +4,6 @@
  * pulling at, their note, and the one that answers it. Then back.
  */
 import type { Comic, ComicActor } from "../comic-types";
-import { HUM_IN_THE_DARK } from "../cues/notes";
 
 /** The Twins over the Ring, side by side at last, the ribbon slack. */
 const TOGETHER: ComicActor[] = [
@@ -452,13 +451,8 @@ export const CHAPTER_7_ANSWER: Comic = {
           // The held note, a breath, and one small voice, off, and brave.
           cues: [
             { at: 300, cue: "keeperNote", semitones: 11, volume: 0.35 },
-            {
-              at: 2800,
-              cue: "mm",
-              cutAfter: 250,
-              volume: HUM_IN_THE_DARK,
-            },
-            { at: 4200, cue: "mm", volume: HUM_IN_THE_DARK },
+            { at: 2800, cue: "mm", cutAfter: 250 },
+            { at: 4200, cue: "mm" },
             { at: 5400, cue: "answer" },
           ],
           actors: [],
