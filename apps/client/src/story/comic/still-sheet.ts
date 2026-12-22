@@ -1,7 +1,8 @@
 /**
- * The sheet a comic's still figures are painted on in one frame
- * (comic-rig-game.ts): each in a cell of its own, wide enough for all it
- * draws, or it would show in its neighbour's picture and be cut in its own.
+ * The sheets a comic's still figures are painted on, a frame each
+ * (comic-rig-game.ts): each figure in a cell of its own, wide enough for all
+ * it draws, or it would show in its neighbour's picture and be cut in its
+ * own; and no sheet bigger than an iPhone's canvas may be.
  */
 
 /** The room a figure needs round the point it is drawn at, in rig units. */
@@ -44,4 +45,30 @@ export function layOutStills(rooms: readonly Room[]) {
     width = Math.max(width, x);
   }
   return { cells, width, height: y + row };
+}
+
+/**
+ * Most pixels a sheet may have. A 2D canvas past 4096 × 4096 draws nothing
+ * on iOS before WebKit raised the cap (2024), and the app runs on iOS 15.
+ */
+export const MAX_SHEET_PIXELS = 4096 * 4096;
+
+/**
+ * `items` in their order, on as many sheets as they need for none to pass
+ * the cap at `zoom` px a rig unit. `roomOf`: the room each one takes.
+ */
+export function splitSheets<T>(
+  items: readonly T[],
+  roomOf: (item: T) => Room,
+  zoom: number,
+): T[][] {
+  const sheets: T[][] = [];
+  for (const item of items) {
+    const last = sheets.at(-1);
+    const { width, height } = layOutStills([...(last ?? []), item].map(roomOf));
+    if (last && width * zoom * height * zoom <= MAX_SHEET_PIXELS)
+      last.push(item);
+    else sheets.push([item]);
+  }
+  return sheets;
 }

@@ -25,7 +25,8 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
-import { SITS } from "./champion-sits";
+import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
+import { seatedKey } from "./seat-cloth";
 import {
   AnimationController,
   facing,
@@ -245,6 +246,10 @@ export class FighterRig {
    * on a 2D canvas: rig-rings.ts). A fight draws its rings live.
    */
   private rings?: RigRings;
+  /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
+  private tucked = false;
+  /** How far down it was when it last sat, and when that was (`now`). */
+  private seat = { depth: 0, at: 0 };
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
@@ -425,6 +430,24 @@ export class FighterRig {
   private chance(rate: number, dt: number) {
     return Math.random() < rate * dt;
   }
+  /** How far down it sits now: sinking, seated, or getting up again. */
+  private seatDepth(sits: boolean, t: number, now: number, reduced: boolean) {
+    if (sits) this.seat = { depth: reduced ? 1 : sinking(t), at: now };
+    const { depth, at } = this.seat;
+    if (sits || !depth) return depth;
+    const left = reduced ? 0 : rising(depth, (now - at) / 1000);
+    if (!left) this.seat.depth = 0;
+    return left;
+  }
+  /** Draw the body with its long cloth under it, or hanging again. */
+  private tuckCloth(seated: boolean) {
+    const body = this.images.get("body")!;
+    const own = rigKey(this.character, this.dir, "body", this.suffix);
+    const copy = seatedKey(own);
+    const key = seated && this.scene.textures.exists(copy) ? copy : own;
+    if (body.texture.key !== key) body.setTexture(key);
+    this.tucked = seated;
+  }
   /**
    * Show a Shop skin (or the champion's own look). Skinned textures load the
    * first time they are needed; until then the fighter keeps its own look.
@@ -527,6 +550,8 @@ export class FighterRig {
     }
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
+    const seated = this.seatDepth(state === "sit", t, now, reduced);
+    if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
       this.character === "terradon" || this.character === "wombolder";
@@ -931,11 +956,9 @@ export class FighterRig {
           : ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
           ? VICTORIES[this.character]
-          : state === "sit"
-            ? SITS[this.character]
-            : undefined;
+          : undefined;
     const accents: [MoveAccent, number][] = [];
-    if (ownMove) {
+    if (ownMove || seated) {
       const at = reduced ? SETTLED : t;
       const before =
         this.moveState === state && this.moveT <= at ? this.moveT : -1;
@@ -988,7 +1011,8 @@ export class FighterRig {
         },
       };
       const neck = head.y;
-      ownMove(stage);
+      ownMove?.(stage);
+      if (seated) seatPose(this.character, stage, seated);
       // Nothing leaves the body: the head stays on its neck (it may sink,
       // never lift) and barely tilts; a headpiece drawn across the head
       // (gills, ears) never widens off it.

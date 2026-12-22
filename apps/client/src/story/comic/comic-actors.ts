@@ -14,6 +14,7 @@ import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Facing, ThingInHand } from "./comic-types";
 import type { SheetCell } from "./still-sheet";
+import { figureBox, type PixelBox } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -40,6 +41,12 @@ export interface PoseOrder {
   /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
   asleep?: boolean;
 }
+
+/** `order` in the champion's own look: what its skin is sized by. */
+export const inOwnLook = (order: PoseOrder): PoseOrder => ({
+  ...order,
+  skin: null,
+});
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -80,8 +87,8 @@ export const TRIGGER_MS = 700;
 /** Pixels of empty room kept round a trimmed figure. */
 const TRIM_ROOM = 6;
 
-/** Most pixels per rig unit: six poses at 6 are a 4800 × 2400 canvas. */
-const MAX_ZOOM = 6;
+/** Most pixels per rig unit. */
+export const MAX_ZOOM = 6;
 
 /**
  * Pixels per rig unit: sharp at the size a panel shows a figure on this
@@ -136,11 +143,7 @@ const PART_ROOM = 1.7;
 export const partShare = (scale: number, painted: number) =>
   Math.min(1, (scale * PART_ROOM) / painted);
 
-/**
- * Where a painted pose's picture lies round the rig's anchor (the point
- * render() was given), in rig units: a live rig (comic-live.ts) stands
- * exactly where its still picture stood.
- */
+/** A box round the rig's anchor (the point render() was given), rig units. */
 export interface PoseBox {
   left: number;
   top: number;
@@ -148,11 +151,20 @@ export interface PoseBox {
   bottom: number;
 }
 export interface PaintedPose {
+  /** All it drew, its sparks and glow included. */
   canvas: HTMLCanvasElement;
-  box: PoseBox;
+  /** Where the canvas lies. */
+  picture: PoseBox;
+  /**
+   * Where the figure itself does (figure-box.ts): what a panel's spot sizes
+   * and stands on the ground, a still and its live rig alike. In a skin it
+   * is the champion's own look's in this pose (comic-rig-game.ts): a tall
+   * hat or a halo makes nobody smaller, nor a flame left at home bigger.
+   */
+  figure: PoseBox;
 }
 
-/** The figure cut out of its cell, trimmed to its drawing (feet at its foot). */
+/** The figure cut out of its cell, trimmed to its drawing. */
 export function cutOut(
   source: HTMLCanvasElement,
   cell: SheetCell,
@@ -168,17 +180,8 @@ export function cutOut(
     throw new Error(
       `comic-actors: no 2D context for a ${wide}×${tall} px cell`,
     );
-  g.drawImage(
-    source,
-    cell.x * zoom,
-    cell.y * zoom,
-    wide,
-    tall,
-    0,
-    0,
-    wide,
-    tall,
-  );
+  const [sx, sy] = [cell.x * zoom, cell.y * zoom];
+  g.drawImage(source, sx, sy, wide, tall, 0, 0, wide, tall);
   const d = g.getImageData(0, 0, wide, tall).data;
   let x0 = wide,
     y0 = tall,
@@ -192,7 +195,8 @@ export function cutOut(
         if (y < y0) y0 = y;
         if (y > y1) y1 = y;
       }
-  if (x1 < 0) throw new Error("comic-actors: the pose drew nothing");
+  const body = figureBox(d, wide);
+  if (x1 < 0 || !body) throw new Error("comic-actors: the pose drew no figure");
   x0 = Math.max(0, x0 - TRIM_ROOM);
   y0 = Math.max(0, y0 - TRIM_ROOM);
   x1 = Math.min(wide - 1, x1 + TRIM_ROOM);
@@ -214,14 +218,16 @@ export function cutOut(
       out.height,
     );
   whole.width = whole.height = 0;
+  const roundAnchor = (b: PixelBox): PoseBox => ({
+    left: b.left / zoom - cell.left,
+    right: b.right / zoom - cell.left,
+    top: b.top / zoom - cell.top,
+    bottom: b.bottom / zoom - cell.top,
+  });
   return {
     canvas: out,
-    box: {
-      left: x0 / zoom - cell.left,
-      right: (x1 + 1) / zoom - cell.left,
-      top: y0 / zoom - cell.top,
-      bottom: (y1 + 1) / zoom - cell.top,
-    },
+    picture: roundAnchor({ left: x0, top: y0, right: x1 + 1, bottom: y1 + 1 }),
+    figure: roundAnchor(body),
   };
 }
 

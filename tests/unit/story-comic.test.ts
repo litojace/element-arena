@@ -495,6 +495,7 @@ describe("the comic's sounds", () => {
           recordings.push(sound);
         },
         holdMusic: (on) => held.push(on),
+        prepareSounds: async () => {},
         prepare: () => {},
         cueSong: () => true,
         endSong: () => {},

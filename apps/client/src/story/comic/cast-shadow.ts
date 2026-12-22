@@ -4,6 +4,8 @@
  * lamp: sharp where it stands, softer and fainter toward its head, as a
  * lamp's is. (No canvas blur: older iPhones have none.)
  */
+import type { PaintedPose } from "./comic-actors";
+import type { PanelSpot } from "./comic-types";
 import { el } from "./panel-nodes";
 
 /** How tall its picture is, px: few, as it lies squashed and soft. */
@@ -25,8 +27,12 @@ const COPIES = 9,
 export const shadowLean = (x: number, lamp: number) =>
   Math.max(-FARTHEST, Math.min(FARTHEST, (x - lamp) / ASIDE));
 
-/** The figure's shape, dark, in a small canvas: its feet at the foot. */
-function paintShape(c: CanvasRenderingContext2D, figure: HTMLCanvasElement) {
+/** The shape of a figure's picture down to `feet` px, dark: feet at the foot. */
+function paintShape(
+  c: CanvasRenderingContext2D,
+  figure: HTMLCanvasElement,
+  feet: number,
+) {
   const { width: w, height: h } = c.canvas;
   const room = ROOM * h;
   c.imageSmoothingQuality = "high";
@@ -35,7 +41,7 @@ function paintShape(c: CanvasRenderingContext2D, figure: HTMLCanvasElement) {
   for (let i = 0; i < COPIES; i++) {
     const out = ((i / (COPIES - 1)) * 2 - 1) * SPREAD;
     c.setTransform(1, 0, -out, 1, out * h, 0);
-    c.drawImage(figure, room, 0, w - 2 * room, h);
+    c.drawImage(figure, 0, 0, figure.width, feet, room, 0, w - 2 * room, h);
   }
   c.resetTransform();
   c.globalAlpha = 1;
@@ -47,24 +53,39 @@ function paintShape(c: CanvasRenderingContext2D, figure: HTMLCanvasElement) {
   c.fillRect(0, 0, w, h);
 }
 
-/** The shadow of `figure` (its still, placed in its panel) by a lamp at
- *  `lamp`, percent of the panel; the figure stands at `x`. */
-export function castShadow(figure: HTMLCanvasElement, x: number, lamp: number) {
-  const { left, bottom, height } = figure.style;
+/**
+ * The shadow of a figure standing at `spot`, by a lamp at `lamp` (percent of
+ * the panel's width). All it wears casts it, a tall hat too, and nothing
+ * under its feet does: there the shadow begins.
+ */
+export function castShadow(
+  { canvas, picture, figure }: PaintedPose,
+  spot: PanelSpot,
+  lamp: number,
+) {
+  const wide = picture.right - picture.left,
+    tall = figure.bottom - picture.top;
+  const perUnit = TALL / tall;
+  const width = Math.round((wide / tall + 2 * ROOM) * TALL);
+  const middle =
+    ROOM * TALL + ((figure.left + figure.right) / 2 - picture.left) * perUnit;
   const node = el("canvas", "sc-cast", {
-    left,
-    bottom,
-    height,
-    "--lean": shadowLean(x, lamp).toFixed(3),
+    left: `${spot.x}%`,
+    bottom: `${spot.bottom}%`,
+    height: `${(spot.height * tall) / (figure.bottom - figure.top)}%`,
+    translate: `${(-100 * middle) / width}% 0`,
+    "--lean": shadowLean(spot.x, lamp).toFixed(3),
     "--length": String(LENGTH),
   });
   node.height = TALL;
-  node.width = Math.max(
-    1,
-    Math.round((figure.width / figure.height + 2 * ROOM) * TALL),
-  );
+  node.width = width;
   const c = node.getContext("2d");
-  if (c) paintShape(c, figure);
+  if (c)
+    paintShape(
+      c,
+      canvas,
+      (canvas.height * tall) / (picture.bottom - picture.top),
+    );
   node.setAttribute("aria-hidden", "true");
   return node;
 }

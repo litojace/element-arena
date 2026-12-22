@@ -20,6 +20,8 @@ import {
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
@@ -36,6 +38,13 @@ const made = SCENERY_SETS.flatMap((s) => [
   ...Object.keys(s.pictures),
   ...Object.keys(s.soft ?? {}),
 ]);
+/** What a comic's figures have with them (ComicActor.has), by name. */
+const heldPictures = (comic: Comic) =>
+  comic.pages.flatMap((page) =>
+    page.panels.flatMap((panel) =>
+      panel.actors.flatMap((actor) => actor.has?.picture ?? []),
+    ),
+  );
 
 describe("the story comic's painted scenery", () => {
   it.each(SCENERY_SETS.map((s) => s.id))(
@@ -96,6 +105,36 @@ describe("the story comic's painted scenery", () => {
           expect(made, `${backdrop}: ${piece.picture}`).toContain(
             piece.picture,
           );
+  });
+
+  it("shows every picture that is painted", () => {
+    // The well's bucket was painted, shipped and never hung (22 Dec): each
+    // picture is in a backdrop, or in a panel of some comic, or in a hand.
+    const shown = new Set([
+      ...Object.values(BACKDROPS).flatMap(({ layers }) =>
+        Object.values(layers).flatMap((pieces) =>
+          (pieces ?? []).map((piece) => piece.picture),
+        ),
+      ),
+      ...COMICS.flatMap(propPicturesFor),
+      ...COMICS.flatMap(heldPictures),
+    ]);
+    expect(made.filter((name) => !shown.has(name))).toEqual([]);
+  });
+
+  it("a thing that hangs, or is struck, comes to rest upright", () => {
+    // Its motion ends with the still's pose: a rope hangs straight.
+    const css = readFileSync(
+      CLIENT + "themes/poster/story-scenery.css",
+      "utf8",
+    );
+    for (const kind of ["wobble", "shiver", "swing"]) {
+      const [, frames = ""] =
+        css.match(
+          new RegExp(`@keyframes sc-prop-${kind} \\{([\\s\\S]*?)\\n\\}`),
+        ) ?? [];
+      expect(frames, kind).toMatch(/100% \{\s*transform: none;/);
+    }
   });
 
   it("paints the boulder the opening's panels place, at the rock's height", () => {

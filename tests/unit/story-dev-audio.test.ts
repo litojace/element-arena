@@ -21,6 +21,7 @@ describe("story-dev", () => {
       unlock() {},
       sfx() {},
       holdMusic() {},
+      prepareSounds: async () => {},
       prepare() {},
       cueSong: () => true,
       endSong() {},

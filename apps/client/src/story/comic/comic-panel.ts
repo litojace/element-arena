@@ -19,7 +19,8 @@ import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
-import { el, placed } from "./panel-nodes";
+import type { PaintedPose } from "./comic-actors";
+import { el, placedFigure } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
@@ -31,7 +32,7 @@ import type {
 /** What a panel needs from the opened comic: each actor's painted pose. */
 export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
-  pose(actor: ComicActor): HTMLCanvasElement | undefined;
+  pose(actor: ComicActor): PaintedPose | undefined;
   /**
    * A prop's picture painted in the scenery's look, or undefined: a rock
    * is the art kit's sprite instead, any other thing is left out.
@@ -60,13 +61,13 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     shade.style.opacity = String(alphaAt(a, Infinity));
   }
   if (painted) {
-    const figure = placed(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
     figure.dataset.pose = a.pose;
     figure.style.opacity = String(alphaAt(a, Infinity));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
-    if (a.lamp !== undefined) out.push(castShadow(figure, a.spot.x, a.lamp));
+    if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
     out.push(figure);
   }
   if (a.tag) {

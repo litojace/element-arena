@@ -2,7 +2,7 @@
  * The two sounds every chapter plays at a pitch of its own (a panel's cue
  * gives its `semitones`, and `cutAfter` where somebody stops):
  *
- * - `mm`: the small hum hidden in a panel's corner, from chapter 2 to the
+ * - `mm`: the small hum hidden in a panel's corner, from chapter 1 to the
  *   finale (docs/story/02-chapters.md on claude/story-design). Faint: it is
  *   for a player who listens.
  * - `keeperNote`: the clean note a Keeper gives back at a chapter's end. It

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_SHEET_PIXELS,
   ROOM,
   layOutStills,
+  splitSheets,
 } from "../../apps/client/src/story/comic/still-sheet";
+import { MAX_ZOOM } from "../../apps/client/src/story/comic/comic-actors";
 import { roomOf } from "../../apps/client/src/story/comic/cast";
 
 const box = (c: {
@@ -46,5 +49,22 @@ describe("the sheet a comic's stills are painted on", () => {
     expect(roomOf({ who: "inkpurr" }).right).toBeGreaterThan(ROOM.right);
     expect(roomOf({ who: "inkpurrCopy" })).toEqual(ROOM);
     expect(roomOf({ who: "duskveil" })).toEqual(ROOM);
+  });
+
+  it("splits a comic's stills so no sheet passes an iPhone's canvas", () => {
+    const pixels = (n: number) => {
+      const { width, height } = layOutStills(Array(n).fill(ROOM));
+      return width * height * MAX_ZOOM ** 2;
+    };
+    // (A good while has nine poses: one sheet of them drew nothing on iOS.)
+    expect(pixels(8)).toBeLessThanOrEqual(MAX_SHEET_PIXELS);
+    expect(pixels(9)).toBeGreaterThan(MAX_SHEET_PIXELS);
+    for (const n of [0, 1, 8, 9, 30]) {
+      const poses = Array.from({ length: n }, (_, i) => i);
+      const sheets = splitSheets(poses, () => ROOM, MAX_ZOOM);
+      expect(sheets.flat()).toEqual(poses);
+      for (const sheet of sheets)
+        expect(pixels(sheet.length)).toBeLessThanOrEqual(MAX_SHEET_PIXELS);
+    }
   });
 });
