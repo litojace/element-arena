@@ -24,11 +24,11 @@ export const WELL_BACKDROPS = {
   },
   "well-night": {
     layers: {
-      mid: [{ picture: "well-full" }],
-      near: [{ picture: "well-full-lip" }],
+      mid: [{ picture: "well-night" }],
+      near: [{ picture: "well-night-lip" }],
     },
     ground: "painted",
-    light: "night",
+    light: "moon",
   },
   "dusk-well": {
     layers: { mid: [{ picture: "dusk-well" }] },

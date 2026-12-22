@@ -380,12 +380,12 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
       ],
     },
     {
-      // The last light of the party, and it all slips again: the horns go
-      // dim, the wall lets a few stones go, nobody cheers.
+      // Everybody has gone home to bed, and it all slips again: the horns go
+      // dim, the wall lets a few stones go.
       id: "slipped",
       panels: [
         {
-          backdrop: "arena-full-late",
+          backdrop: "arena-late",
           width: 1,
           ms: 4600,
           cues: [
@@ -754,8 +754,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             { at: 2900, cue: "hum", volume: 1.6 },
           ],
           camera: {
-            from: { x: 0, y: 6, zoom: 1.14 },
-            to: { x: 0, y: 4, zoom: 1.2 },
+            from: { x: 0, y: 6.5, zoom: 1.14 },
+            to: { x: 0, y: 9.5, zoom: 1.2 },
             ms: 6000,
           },
           actors: [

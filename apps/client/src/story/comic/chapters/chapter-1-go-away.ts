@@ -76,7 +76,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              light: 0.5,
+              light: 0.85,
               bears: { lifts: [{ at: 1900, ms: 500 }] },
               spot: { x: 50, bottom: 17, height: 34 },
             },

@@ -28,7 +28,7 @@ export type Phase = 1 | 2 | 3;
 export const CRAGMUFF_SCALE: number = BOSS_SCALE;
 /** The floor under the boss, below its position (the old rig's feet). */
 export const CRAGMUFF_FEET = 51;
-/** How far up a leg goes, drawn up into the wool (CragmuffPose `tuck`). */
+/** How far up a leg goes, drawn up into the wool (CragmuffPose `tuckF`, `tuckB`). */
 const TUCK = 8;
 
 /** What the battle tells the rig each frame (all cosmetic, from the snapshot). */
@@ -79,8 +79,12 @@ export interface CragmuffPose {
   head: number;
   foldF: number;
   foldB: number;
-  /** The legs drawn up into the wool, 0 to 1: lying down, only the hooves show. */
-  tuck: number;
+  /**
+   * The front and back legs drawn up into the wool: 1 lying down, only the
+   * hooves showing; below 0 pushed out of it, straight.
+   */
+  tuckF: number;
+  tuckB: number;
   leg: Legs;
   lift: Legs;
   glow: number;
@@ -116,7 +120,8 @@ export function cragmuffPose(c: CragmuffCue): CragmuffPose {
     head: 0.025 * Math.sin(t * 2.1 + 0.4) * live,
     foldF: 0,
     foldB: 0,
-    tuck: 0,
+    tuckF: 0,
+    tuckB: 0,
     leg: legs(),
     lift: legs(),
     glow: 0,
@@ -447,7 +452,7 @@ export function cragmuffPlacements(
       const m = mul(
         root,
         mul(
-          T(hip.x, hip.y - TUCK * P.tuck),
+          T(hip.x, hip.y - TUCK * (isF ? P.tuckF : P.tuckB)),
           mul(R(rot), S(1, 1 - 0.62 * fold)),
         ),
       );

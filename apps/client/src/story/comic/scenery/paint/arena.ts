@@ -29,6 +29,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { NIGHT_WASH, washOver } from "./night-wash";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { column, fallenDrum, masonryAt } from "./stonework";
@@ -75,10 +76,7 @@ const LIGHT = {
       [18, 26, 58],
       [52, 72, 120],
     ],
-    wash: [
-      [96, 122, 188],
-      [60, 78, 138],
-    ],
+    wash: NIGHT_WASH,
     dust: 0,
     stars: true,
   },
@@ -338,24 +336,12 @@ function ruins(c: Ctx) {
   rock(c, W * 0.77, H * 0.9, 30, 37);
 }
 
-/** The time of day, over all of it. */
-function wash(c: Ctx, light: ArenaLight) {
-  c.save();
-  c.globalCompositeOperation = "multiply";
-  const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, css(light.wash[0]));
-  g.addColorStop(1, css(light.wash[1]));
-  c.fillStyle = g;
-  c.fillRect(0, 0, W, H);
-  c.restore();
-}
-
 const place = (light: ArenaLight) => (c: Ctx) => {
   seats(c);
   wall(c);
   floor(c);
   ruins(c);
-  wash(c, light);
+  washOver(c, light.wash);
   sky(c, light);
   if (light.sun)
     bloom(c, W * 0.06, H * 0.2, W * 0.5, H * 0.75, light.sun.col, light.sun.a);

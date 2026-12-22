@@ -48,7 +48,8 @@ export const hornLight = (light: number) => ({
  */
 const lying = (down: number): Partial<CragmuffPose> => ({
   flop: 1.5 * down,
-  tuck: down,
+  tuckF: down,
+  tuckB: down,
   sx: 1 + 0.06 * down,
   sy: 1 - 0.05 * down,
   foldF: down,
@@ -57,14 +58,17 @@ const lying = (down: number): Partial<CragmuffPose> => ({
 });
 
 /**
- * Its forehead to the ground, holding the mountain still, `down` 0 to 1: its
- * front legs fold in under it, its whole body leans on its horns and shakes.
+ * Its forehead driven into the ground, holding the mountain still, `down` 0
+ * to 1: its muzzle tucked in (a muzzle on the ground is a sheep grazing), its
+ * front legs folded under its chest, its hind legs braced, all of it shaking.
  */
 const bearing = (down: number, time: number): Partial<CragmuffPose> => ({
-  head: 0.86 * down,
-  pitch: 0.47 * down,
+  head: 1.6 * down,
+  pitch: 0.65 * down,
   foldF: down,
-  leg: { FL: -1.9 * down, FR: -1.8 * down, BL: 0, BR: 0 },
+  tuckF: 1.8 * down,
+  tuckB: -1.8 * down,
+  leg: { FL: -1.9 * down, FR: -1.8 * down, BL: -0.25 * down, BR: -0.05 * down },
   brot: 0.007 * down * Math.sin(time * 34),
   bdy: 0.7 * down * Math.sin(time * 27 + 1),
 });

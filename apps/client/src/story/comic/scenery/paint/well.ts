@@ -12,6 +12,7 @@
 import { FRAME } from "../vale-frame";
 import {
   blob,
+  bloom,
   castShade,
   clamp01,
   css,
@@ -29,6 +30,7 @@ import {
   type RGB,
 } from "./brush";
 import { timber } from "./camp-props";
+import { NIGHT_WASH, washOver } from "./night-wash";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { masonryAt } from "./stonework";
@@ -379,6 +381,26 @@ const wellInPlace = (view: WellView) => (c: Ctx) => {
   inside(c, view);
 };
 
+/** The brimming well by night, the moon lying on its water. */
+const wellByNight = (c: Ctx) => {
+  wellInPlace(FULL)(c);
+  washOver(c, NIGHT_WASH);
+};
+const lipByNight = (c: Ctx) => {
+  wellInFront(FULL)(c);
+  c.save();
+  c.beginPath();
+  oval(c, FULL.mouth, FULL.lip);
+  c.clip();
+  washOver(c, NIGHT_WASH);
+  c.beginPath();
+  oval(c, FULL.bed);
+  c.clip();
+  bloom(c, CX + 210, H * 0.75, 330, 120, [206, 226, 255], 0.5);
+  blob(c, CX + 210, H * 0.75, 74, 26, [244, 248, 255], 0.9);
+  c.restore();
+};
+
 const BUBBLE = { w: 640, h: 560 } as const;
 
 /** The royal bubble: a scroll afloat in it, sealed with a crown of coral. */
@@ -636,6 +658,8 @@ export const WELL_SET = {
     "well-dry-lip": { ...big, paint: wellInFront(DRY) },
     "well-full": { ...big, opaque: true, paint: wellInPlace(FULL) },
     "well-full-lip": { ...big, paint: wellInFront(FULL) },
+    "well-night": { ...big, opaque: true, paint: wellByNight },
+    "well-night-lip": { ...big, paint: lipByNight },
     "well-bubble": { ...BUBBLE, scale: DEN_SCALE, paint: bubble },
     "well-bucket": { ...BUCKET, scale: DEN_SCALE, paint: bucket },
   },
