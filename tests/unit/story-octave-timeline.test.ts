@@ -95,6 +95,18 @@ describe("the Octave's timeline", () => {
     expect(was.get(0)!.light).toBeCloseTo(1, 2);
   });
 
+  it("the last Keeper to play stays lit until the chord lights them all", () => {
+    const steps = [
+      told(6, "see", 0),
+      told(6, "do", 2),
+      told(6, "ring", 5),
+      told(6, "hang", 8),
+    ];
+    play(steps, 10, (line, time) => {
+      if (time > 1) expect(line.keeper(6, time).light, `${time}`).toBe(1);
+    });
+  });
+
   it("holds the notes before the one it first hears, and those whose ringing it missed", () => {
     const line = new OctaveTimeline();
     // You come back in as MI plays.

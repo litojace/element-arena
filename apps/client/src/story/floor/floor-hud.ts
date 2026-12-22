@@ -13,6 +13,7 @@ import { noteTone } from "../octave/note-colours";
 import { noteName } from "../octave/note-words";
 import { storyLine } from "../story-lines";
 import { eighthButton, floorNotes } from "./floor-rules";
+import { watchFloorWords } from "./floor-words";
 
 export const showsFloorHud = (state: Snapshot) => !!eighthButton(state);
 
@@ -32,6 +33,7 @@ function build(hud: HTMLElement) {
   }
   row.setAttribute("aria-label", t("story.notes.label"));
   built.add(row);
+  watchFloorWords(hud, document.getElementById("game")!.parentElement!);
 }
 
 export function paintFloorHud(hud: HTMLElement, state: Snapshot) {

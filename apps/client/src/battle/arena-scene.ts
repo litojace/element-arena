@@ -157,6 +157,7 @@ import {
   underControls,
 } from "../raid-camera";
 import { keeperHeadroom, keeperPlate } from "../story/keeper-phase";
+import { floorPlate } from "../story/floor/floor-words";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -3712,7 +3713,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        `${(p.hp > 0 ? 1 : 0.4) * keeperPlate(state, p.id)}`,
+        `${(p.hp > 0 ? 1 : 0.4) * keeperPlate(state, p.id) * floorPlate(state, labelX, plateBottom, plateSize)}`,
       );
       this.plates.set(p.id, {
         x: labelX,

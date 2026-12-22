@@ -35,7 +35,8 @@ const EASE = {
 const SETTLES = 1.6;
 /** Where a note we never heard is put: all it does is over (s). */
 const LONG_AGO = 60;
-/** How lit: before its note, once its note is held, and while it plays. */
+/** How lit: before its note, once its note is held, and while it plays. The
+ *  last to play stays lit: the chord lights them all right after. */
 const LIGHT = { waits: 0, held: 0.55, plays: 1 };
 
 /** One note as it has gone so far (the room's times). */
@@ -154,9 +155,10 @@ export class OctaveTimeline {
     );
     const past = time - strike;
     const over = rang ? time - endAt! : -Infinity;
+    const after = note < KEEPER_COUNT - 1 ? LIGHT.held : LIGHT.plays;
     const played =
       LIGHT.plays +
-      (LIGHT.held - LIGHT.plays) * ramp((over - EASE.rests) / EASE.down);
+      (after - LIGHT.plays) * ramp((over - EASE.rests) / EASE.down);
     const lit = ramp((time - firstAt) / EASE.up) * played;
     return {
       awake: over < SETTLES,
