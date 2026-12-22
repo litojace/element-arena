@@ -1,0 +1,74 @@
+import { serverText } from "../i18n/server-text";
+import { curtainCovers } from "../server-connection";
+import { $ } from "./dom";
+
+/*
+ * The toast (docs/code-health-plan.md, step D6), moved out of main.ts as it
+ * was.
+ */
+
+/**
+ * A toast said while the startup curtain still covers the game waits for it
+ * to go: the curtain sits over the toast, and the toast's 4.5 s ran out under
+ * it on a slow start, so a waiting friend request was never seen (main's
+ * full run, 21 Nov 2026). Only the latest one waits.
+ */
+let toastTimer = 0;
+let toastWaiting = "";
+let toastWaitingKind: "ok" | "warn" | "error" | undefined;
+let toastWait = 0;
+/**
+ * How serious a toast is (owner, 27 Nov 2026: colour by how dangerous or
+ * important it is). Poster gives each its own edge and mark, a tick or a
+ * warning sign, so the colour never carries the meaning alone
+ * (themes/poster/severity.css). None: a plain note.
+ */
+type ToastKind = "ok" | "warn" | "error";
+export function toast(message: string, kind?: ToastKind) {
+  // Often the server's own words (a reply's error): in the player's language.
+  message = serverText(message);
+  if (curtainCovers()) {
+    toastWaiting = message;
+    toastWaitingKind = kind;
+    if (!toastWait)
+      toastWait = window.setInterval(() => {
+        if (curtainCovers()) return;
+        clearInterval(toastWait);
+        toastWait = 0;
+        toast(toastWaiting, toastWaitingKind);
+      }, 100);
+    return;
+  }
+  if (kind) $("toast").dataset.kind = kind;
+  else delete $("toast").dataset.kind;
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
+  // In a desktop fight the toast sits in the footer row: its notes step
+  // aside (ui/components.css).
+  const footer = document.querySelector(".battle-footer");
+  footer?.classList.add("has-toast");
+  // A newer toast keeps its whole time (an older one's timer hid it early).
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(hideToast, 4500);
+}
+function hideToast() {
+  $("toast").classList.remove("show");
+  document.querySelector(".battle-footer")?.classList.remove("has-toast");
+}
+/**
+ * Take `message`'s toast down now, before its time (it fades as it does at
+ * its time's end: ui/components.css), because what it says has stopped
+ * being true. Only that toast: a newer one, with other words, stays.
+ */
+export function dismissToast(message: string) {
+  message = serverText(message);
+  if (toastWait && toastWaiting === message) {
+    clearInterval(toastWait);
+    toastWait = 0;
+    return;
+  }
+  const el = $("toast");
+  if (!el.classList.contains("show") || el.textContent !== message) return;
+  clearTimeout(toastTimer);
+  hideToast();
+}

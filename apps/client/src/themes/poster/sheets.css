@@ -1,0 +1,793 @@
+/* Poster on the match's whole-screen moments beyond the approved set:
+   the defeat sheets (PvP, raid, Spire), the Reveal before a match, and the
+   rite and blessing cards between rounds. Loaded after screens.css, whose
+   sheet rules these build on. */
+
+/* The battle's sheets and cards keep the Lobby fighter's colour as their
+   accent (a win is a sheet of it): --fighter is written on the overlay
+   (ui-theme.ts), the game's gold before a Lobby has said. Their main
+   button is gold all the same (screens.css, --sheet-cta). */
+:root[data-ui="poster"] #arena-overlay {
+  --el: var(--fighter, var(--gold));
+}
+
+/* ── defeat: an ink sheet, so its words are white ──
+   screens.css draws every sheet's title, kicker, score and foot in ink for
+   the element-colour sheet of a win; on a defeat's ink sheet that left the
+   title, the score and "Play again" invisible. One class stronger here.
+   A story stage's results are an ink sheet won or lost (is-dark: the
+   owner, 20 Dec 2026), so they share all of it but the red kicker. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card:is(.is-defeat, .is-dark)
+  > h2,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .is-defeat
+  .rc-head
+  .ui-title {
+  color: var(--paper);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card.is-defeat
+  > .eyebrow,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .is-defeat
+  .rc-head
+  .ui-kicker {
+  color: var(--hot);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.is-defeat, .is-dark)
+  :is(.result-score, .result-score *) {
+  color: var(--paper);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.is-defeat, .is-dark)
+  :is(.panel-actions, .rc-foot) {
+  border-top-color: var(--ink-3);
+}
+/* The daily gift's line under the tiles ("Tomorrow's gift: …"): ink on a
+   win's element-colour sheet (screens.css), cream here, where its ink words
+   vanished and left its star alone under the tiles (owner, 16 Dec). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.is-defeat, .is-dark)
+  .rw-gift {
+  color: var(--paper);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.is-defeat, .is-dark)
+  :is(.panel-actions, .rc-foot)
+  > :is(p, span, small) {
+  color: var(--ui-dim);
+}
+/* The main action keeps its weight on ink: the element colour, ink type,
+   through the sheet's CTA colours (screens.css), so it stays the slanted
+   block with its red shadow. (Painting the button's own background had
+   drawn a square in front of the slant.) The kit's .ui-btn.is-primary is
+   already that block. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.is-defeat, .is-dark) {
+  --sheet-cta: var(--gold);
+  --sheet-cta-ink: var(--ink);
+}
+
+/* ── the Reveal: ink and halftone, the fighters as poster cards ── */
+:root[data-ui="poster"]
+  body.battle-active:not(.battle-raid)
+  #arena-overlay.is-reveal:not(:empty) {
+  background: var(--ink);
+}
+:root[data-ui="poster"]
+  body.battle-active
+  #battle
+  #arena-overlay#arena-overlay
+  .overlay-card.match-reveal.match-reveal.match-reveal {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.4px, transparent 1.8px)
+      0 0 / 9px 9px,
+    linear-gradient(100deg, transparent 0 58%, var(--ink-1) 58%),
+    var(--ink);
+}
+/* The heading and its kicker go one step past the look underneath's
+   (#arena-overlay .overlay-card.match-reveal > ...), which had kept the
+   kicker gold and the heading at 800, a weight Anton doesn't have. */
+:root[data-ui="poster"] #arena-overlay .overlay-card.match-reveal > h2 {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+:root[data-ui="poster"] #arena-overlay .overlay-card.match-reveal > .eyebrow {
+  color: var(--el);
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+/* Each fighter: an ink card with a hard shadow in its own element colour;
+   yours is ringed in white. */
+:root[data-ui="poster"] .rv-card {
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-1);
+  box-shadow: 6px 6px 0 var(--element);
+}
+:root[data-ui="poster"] .rv-card.me {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    6px 6px 0 var(--element);
+}
+:root[data-ui="poster"] .rv-face {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--element) 38%, var(--ink-1)),
+    var(--ink-1) 78%
+  );
+}
+:root[data-ui="poster"] .rv-name {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+:root[data-ui="poster"] .rv-role {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .rv-player {
+  border-top: 2px solid var(--ink-3);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .rv-you {
+  border-radius: 0;
+  background: var(--hot-fill);
+  color: #fff;
+}
+:root[data-ui="poster"] .vs-back {
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ink-2) 0 8px,
+    var(--ink-1) 8px 16px
+  );
+}
+:root[data-ui="poster"] .rv-card.me .vs-back {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+:root[data-ui="poster"] .vs-back .vs-q {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+:root[data-ui="poster"] .vs-mark {
+  color: var(--hot);
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+/* The loading bar: square, filled in the element colour (the look
+   underneath's is a gold pill). From the UI-overhaul session's block. */
+:root[data-ui="poster"] #arena-overlay .rv-load > i,
+:root[data-ui="poster"] #arena-overlay .rv-load > i > b {
+  border-radius: 0;
+}
+:root[data-ui="poster"] #arena-overlay .rv-load > i > b {
+  background: var(--el);
+}
+
+/* ── rite cards between rounds (PvP) ──
+   The raid rites' tiles (below): ink, the colour of the rite's kind of
+   change (--effect, RITE_EFFECTS: damage, lasts longer, reach and speed…)
+   along the foot and rising faintly from it, the name in that colour, a
+   square icon block. A major rite carries the fighter's colour (--el) round
+   its edge and on its tier word, as before (owner, 8 Dec: the cards were
+   still the old look). */
+:root[data-ui="poster"] #arena-overlay .rite-card {
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--effect, var(--ink-3)) 85%, transparent),
+        color-mix(in srgb, var(--effect, var(--ink-3)) 85%, transparent)
+      )
+      bottom / 100% 4px no-repeat,
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--effect, var(--ink-3)) 16%, transparent),
+      transparent 60%
+    ),
+    var(--ink);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+  color: var(--paper);
+  text-shadow: none;
+}
+:root[data-ui="poster"] #arena-overlay .rite-card.major {
+  box-shadow:
+    inset 0 0 0 2px var(--el),
+    5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"] #arena-overlay .rite-card:is(:hover, :focus-visible) {
+  background-color: var(--ink-1);
+  box-shadow:
+    inset 0 0 0 2px var(--effect, var(--paper)),
+    5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"] #arena-overlay .rite-card .rite-tier {
+  color: var(--ui-dim);
+  font-weight: 800;
+}
+:root[data-ui="poster"] #arena-overlay .rite-card.major .rite-tier {
+  color: var(--el);
+}
+:root[data-ui="poster"] .rite-card b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* The rite's name a size up, in its kind's colour, as the raid tiles. */
+:root[data-ui="poster"] #arena-overlay .rite-card > b {
+  color: var(--effect, var(--paper));
+  font-size: calc(19px * var(--text-scale, 1));
+  line-height: 1;
+}
+/* A phone held sideways: four cards across, so the name a size down (a
+   Vietnamese or Spanish name of three words stays on two lines). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] #arena-overlay .rite-card > b {
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+}
+:root[data-ui="poster"] #arena-overlay .rite-card small {
+  color: var(--paper);
+  opacity: 0.82;
+}
+:root[data-ui="poster"] #arena-overlay .rite-card kbd {
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-3);
+  color: var(--paper);
+  box-shadow: none;
+}
+/* The icon: a square ink block edged in the kind's colour, no glow; its
+   badge a square too. */
+:root[data-ui="poster"] #arena-overlay .rite-icon {
+  border: 2px solid var(--effect);
+  border-radius: 0;
+  background: var(--ink-1);
+  box-shadow: none;
+}
+:root[data-ui="poster"] #arena-overlay .rite-icon.major {
+  border-color: var(--el);
+}
+:root[data-ui="poster"] #arena-overlay .rite-badge {
+  border-radius: 0;
+  background: var(--ink);
+}
+/* The rites already held: square ink chips, the kind's colour on the
+   left edge (not the old navy pills). */
+:root[data-ui="poster"] #arena-overlay .rite-chip {
+  border: 0;
+  border-left: 3px solid var(--effect, var(--ink-3));
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-ui="poster"] #arena-overlay .rite-chip.major {
+  box-shadow:
+    inset 0 0 0 1px var(--el),
+    3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ── raid rites and Spire blessings: ink tiles, the rite's colour along
+   the foot ──
+   The foot is painted, not a border: a 4 px border lifted the tile's
+   content 2 px above its middle (raid-layout.spec). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-options
+  > button {
+  border-radius: 0;
+  border-bottom: 0;
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--rite-color) 85%, transparent),
+        color-mix(in srgb, var(--rite-color) 85%, transparent)
+      )
+      bottom / 100% 4px no-repeat,
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--rite-color) 16%, transparent),
+      transparent 60%
+    ),
+    var(--ink);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-options
+  > button.is-picked {
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--rite-color) 85%, transparent),
+        color-mix(in srgb, var(--rite-color) 85%, transparent)
+      )
+      bottom / 100% 4px no-repeat,
+    var(--ink);
+  box-shadow:
+    inset 0 0 0 3px #3ee07a,
+    5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-heading
+  > b,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .spire-blessings
+  .raid-rite-copy
+  > b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+/* The rest of the rites sheet, from the UI-overhaul session's block: the
+   heading at Anton's one weight, the kicker in the element colour, the
+   timer and the boxes as square ink blocks. The shade over the arena stays
+   the countdown's even 65% (owner, 19-20 Nov; raid-rite-choices.spec). */
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-title {
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-kicker {
+  color: var(--el);
+  font-weight: 800;
+}
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-objective {
+  border-radius: 0;
+  background: var(--ink);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-choice-timer {
+  padding: 2px 8px;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--el);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-buff-stat {
+  border-radius: 0;
+  background: var(--ink);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  :is(.raid-rite-more, .raid-team-summary)
+  > summary {
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ── a win's element-colour sheet: its small words are ink ──
+   The notes under the score and the table ("Updating your XP…",
+   "Couldn't save this match to your records") and the records line kept
+   the look underneath's pale grey and white, near invisible on the
+   element colour. --on-el-dim passes AA on every element colour
+   (tokens.css). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .is-victory
+  :is(
+    .rw-pending,
+    .journey-xp-pending,
+    .records,
+    .records .muted,
+    .arcade-rating-note
+  ) {
+  color: var(--on-el-dim);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .is-victory
+  .records
+  b {
+  color: var(--ink);
+}
+/* A win's kicker is green, a loss's red (owner, 22 Nov 2026): on the
+   element-colour sheet the green is a slanted block with ink words, so it
+   reads on every element colour (green text would not on Shadow's
+   purple). A loss's kicker stays --hot on its ink sheet (above). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card.is-victory
+  > .eyebrow,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .is-victory
+  .rc-head
+  .ui-kicker {
+  display: inline-block;
+  justify-self: center;
+  align-self: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 12px;
+  background: #3ee07a;
+  color: var(--ink);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+/* Raid rites: "Rite details" and the team list open over the tiles as a
+   solid ink sheet. The old look's 95% navy let the tiles, title and timer
+   behind show through its words (audit A04). Entries are flat ink-2
+   blocks; the text is the light grey of Poster's ink cards. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-reference,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-team-summary[open]
+  > :is(.raid-team-builds, .spire-team) {
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-reference
+  li {
+  border-radius: 0;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-reference
+  :is(h3, h4) {
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .raid-rite-reference
+  p {
+  color: #d6d5dc;
+}
+
+/* The reward reveal (audit C13): the old look's rounded navy card with a
+   thin gold rim and a glow. On Poster it is an ink card in the reward's
+   colour, square, with Anton words; the slot tag is an ink block. */
+:root[data-ui="poster"] .reveal-face {
+  border: 3px solid var(--reveal);
+  border-radius: 0;
+}
+:root[data-ui="poster"] .reveal-back {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ink),
+    var(--ink) 10px,
+    var(--ink-2) 10px,
+    var(--ink-2) 20px
+  );
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+:root[data-ui="poster"] .reveal-front {
+  background: var(--ink);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"] .reveal-slot {
+  border-radius: 0;
+  background: var(--reveal);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 800;
+}
+:root[data-ui="poster"] :is(.reveal-name, .reveal-title-art) {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+/* A title won: its tier's look, as it will show on you (title-tag.ts), a
+   size up. */
+/* The card is narrow: a long title wraps (title-tag.ts, `wrap`). */
+:root[data-ui="poster"] .reveal-card[data-slot="title"] .reveal-art {
+  width: 100%;
+}
+:root[data-ui="poster"] .reveal-title-art .title-tag {
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 24px;
+}
+:root[data-ui="poster"] .reveal-source {
+  color: #d6d5dc;
+}
+:root[data-ui="poster"] .reveal-actions button {
+  text-transform: uppercase;
+}
+/* Equip now and Later (or Next reward) side by side: one size, the wider
+   label's, so the pair reads as one set. */
+:root[data-ui="poster"] .reveal-actions {
+  display: grid;
+  grid-auto-columns: minmax(150px, 1fr);
+  grid-auto-flow: column;
+}
+:root[data-ui="poster"] .reveal-actions button {
+  min-height: 44px;
+  margin: 0;
+}
+
+/* ── Briefing and results details (audit D10, D12, D13; 27 Nov 2026) ── */
+/* A briefing step's title and a Spire wave's label in Anton capitals, as
+   every other Poster heading ("Bait a pillar crash", "Wave 1" were Anton
+   in lower case: D12). */
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-step-head h3,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .spire-waves
+  > li
+  > b {
+  text-transform: uppercase;
+}
+/* The countdown's kicker clear of the number: Anton's figures rise to the
+   top of their 0.95 line, and "BOSS RAID · CO-OP" sat on the numeral's
+   top (D13). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-countdown
+  .countdown-card
+  > .eyebrow {
+  margin-bottom: 0.9em;
+}
+/* One way out of a match's results, one look (D10): PvP's Return to
+   lobby, a bot match's Back to menu and a raid's Return to menu are the
+   red block with white words every way out is (leave.css, 6 Dec). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .result-actions
+  button#return {
+  background: var(--leave-fill, var(--hot-fill));
+  color: var(--leave-ink, #fff);
+  box-shadow: none;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .result-actions
+  button#return:is(:hover:not(:disabled), :focus-visible, :active) {
+  background: var(--leave-fill-press, var(--hot-fill));
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .result-actions
+  button#return
+  :is(svg, span) {
+  color: var(--leave-ink, #fff);
+}
+
+/* ── The results' last old-look pieces (audit C08, C09, C10, C41) ── */
+/* A reward tile's news (LEVEL UP, TIER UP, BRONZE): a flat block in the
+   element colour, square, no glow; and the tiles with news keep the same
+   edge as the others (three wore a thin gold rim, Coins none: C08). */
+:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-burst {
+  border-radius: 0;
+  background: var(--el);
+  color: var(--ink);
+  box-shadow: none;
+  font-weight: 400;
+}
+:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-tile.has-burst {
+  border-color: var(--ui-line);
+}
+/* Each reward in its resource's colour (docs/ui-themes.md, "Colour that
+   means something"; the colour standard's leftover from slice C):
+   - Coins are gold, the look's colour for coins: their mark and amount.
+   - Mastery is its tier's colour (Bronze, Silver, Gold, Crystal) and the
+     Season the season's own (SEASON_THEMES), each on a mark: the tile's
+     icon and its news block (BRONZE, TIER UP), with ink words on it. The
+     words stay cream: Mastery's tier name was in its colour.
+   result-rewards.ts gives the tile its colour as --rw-mark (has-mark); a
+   mastery before Bronze has none and keeps the cream icon. The icon's
+   svg is named too: a rule of its own colours it cream. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .rw-tile[data-rw="coins"]
+  :is(.rw-icon, .rw-icon svg, .rw-value) {
+  color: var(--gold);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .rw-tile.has-mark
+  :is(.rw-icon, .rw-icon svg) {
+  color: var(--rw-mark);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .rw-tile.has-mark
+  .rw-burst {
+  background: var(--rw-mark);
+  color: var(--ink);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .rw-tile.has-mark
+  .rw-tier {
+  /* The mastery tier's name wears its tier's colour, as a rank's name does
+     (#745; MASTERY_TIERS' colours are light, 4.5:1 or more on the ink). */
+  color: var(--rw-mark);
+}
+/* A bot match's XP (journey-result-xp, adventure-ui.ts): an ink block,
+   the level a square in the element colour, the bar flat, and the level-up
+   line readable Anton capitals, not 8 px words (C09). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.journey-result-xp, .journey-level) {
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .journey-result-xp
+  > strong {
+  color: var(--el);
+  font-weight: 400;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .journey-level-badge {
+  border: 0;
+  border-radius: 0;
+  background: var(--el);
+  color: var(--ink);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .journey-level-badge
+  b {
+  font-weight: 400;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .journey-level
+  progress {
+  accent-color: var(--el);
+  border-radius: 0;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .journey-level-up {
+  margin: 0 0 8px;
+  color: var(--paper);
+  font: 400 calc(16px * var(--text-scale, 1)) / 1.2 var(--font-display);
+  letter-spacing: 0.05em;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .journey-level-up
+  > small {
+  display: block;
+  color: #d6d5dc;
+  font: 600 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
+  letter-spacing: 0;
+}
+/* A free-for-all's places: the recap's ink card and plates, square; the
+   place a square medal (C10: pills on grey-blue rows with a thin edge). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card
+  .standings-card {
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.28);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card
+  .standings
+  li {
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card
+  .standings
+  li.me {
+  background: var(--ink-3);
+  /* Your plate's edge is the game's gold, whoever your fighter. */
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card
+  .standings
+  li
+  > span {
+  border-radius: 0;
+  font-weight: 400;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .overlay-card
+  .standings
+  li
+  > em {
+  font-weight: 400;
+}
+:root[data-ui="poster"] #arena-overlay#arena-overlay .recap .mvp {
+  border-radius: 0;
+}
+/* Solo against a ★★★ boss: the warning an ink block with a red edge, its
+   words white (C41: a see-through brown pill, dark words on the sheet). */
+/* (In a sheet's foot, over the foot's ink words for its notes.) */
+:root[data-ui="poster"] .raid-solo-warning,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(.panel-actions, .rc-foot)
+  > p.raid-solo-warning {
+  border: 0;
+  border-left: 6px solid #ff2e4d;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* A briefing's Champion tricks (raid-ui.ts perkLines, inside "Your
+   fighter, team & modifiers"): an ink plate with the element colour's
+   edge and an Anton heading, its lines clear of the plate's left edge
+   (audit C41: a see-through rounded brown box with a thin gold rim). */
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .raid-perks {
+  border: 0;
+  border-left: 4px solid var(--el);
+  border-radius: 0;
+  background: var(--ink-2);
+  color: var(--paper);
+  padding: 8px 12px 8px 14px;
+}
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .raid-perks h3 {
+  color: var(--el);
+  font: 400 calc(14px * var(--text-scale, 1)) / 1.2 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .raid-perks ul {
+  padding-left: 16px;
+  color: #d6d5dc;
+}
+/* Its block's lines (the summary, the variant, the team signals) clear of
+   the ink plate's left edge, as every other plate's (C41). */
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-extra {
+  padding: 8px 14px;
+}
+
+/* A title on a narrow reward tile (the Journey's level titles, a raid's
+   rewards): every title's look (title-tag.ts, `fit`), a step smaller than
+   the tile's own names, since its capitals are wider, and on two lines at
+   most, as a phone's tiles already are. */
+:root[data-ui="poster"] :is(.journey-prize, .rh-reward-text) b .title-tag {
+  font-size: 0.86em;
+}
+/* A level milestone that pays coins (Lv 25, Lv 70): its coin the size of the
+   season road's coin tiles (journey.css .journey-tier-art .ui-coin). */
+:root[data-ui="poster"]
+  .journey-room
+  :is(.journey-prize-art, .journey-lvl-art)
+  > .ui-coin {
+  width: 30px;
+  height: 30px;
+}
+:root[data-ui="poster"] .journey-prize.is-title b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+}

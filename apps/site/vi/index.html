@@ -1,0 +1,4569 @@
+<!doctype html>
+<html lang="vi" data-base="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <!-- Safari on an iPhone or iPad offers the app itself (Apple's Smart App
+         Banner). The website only: the game has its own offer
+         (apps/client/src/iphone-app-offer.ts). -->
+    <meta name="apple-itunes-app" content="app-id=6834571864" />
+    <title>
+      TussleTails: đại chiến sinh vật thời gian thực ngay trên trình duyệt
+    </title>
+    <meta
+      name="description"
+      content="Đại chiến sinh vật thời gian thực cùng hội bạn: 18 sinh vật độc quyền, 9 hệ, đấu tay đôi, 2v2, Hỗn chiến và boss raid. Chơi miễn phí ngay trên trình duyệt."
+    />
+    <link rel="canonical" href="https://tussletails.com/vi/" />
+    <!-- alternates:start -->
+    <link rel="alternate" hreflang="en" href="https://tussletails.com/" />
+    <link rel="alternate" hreflang="vi" href="https://tussletails.com/vi/" />
+    <link rel="alternate" hreflang="es" href="https://tussletails.com/es/" />
+    <link
+      rel="alternate"
+      hreflang="zh-Hans"
+      href="https://tussletails.com/zh-Hans/"
+    />
+    <link rel="alternate" hreflang="ja" href="https://tussletails.com/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://tussletails.com/ko/" />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://tussletails.com/"
+    />
+    <!-- alternates:end -->
+    <meta name="theme-color" content="#0d0d0f" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TussleTails" />
+    <meta
+      property="og:title"
+      content="TussleTails: đại chiến sinh vật thời gian thực"
+    />
+    <meta
+      property="og:description"
+      content="18 sinh vật độc quyền, 9 hệ, đấu tay đôi trực tiếp, đánh đồng đội và boss raid. Chơi miễn phí ngay trên trình duyệt."
+    />
+    <meta property="og:url" content="https://tussletails.com/vi/" />
+    <meta property="og:image" content="https://tussletails.com/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="TussleTails: Coilemur và Halcyra đối đầu trong đấu trường lúc hoàng hôn"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="TussleTails: đại chiến sinh vật thời gian thực"
+    />
+    <meta
+      name="twitter:description"
+      content="18 sinh vật độc quyền, 9 hệ, đấu tay đôi trực tiếp, đánh đồng đội và boss raid. Chơi miễn phí ngay trên trình duyệt."
+    />
+    <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
+
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="../img/hero-dusk-960.avif 960w, ../img/hero-dusk-1536.avif 1536w, ../img/hero-dusk-2048.avif 2048w, ../img/hero-dusk-2560.avif 2560w, ../img/hero-dusk-3072.avif 3072w, ../img/hero-dusk-3840.avif 3840w"
+      imagesizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      href="../fonts/oswald-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="../fonts/oswald-vietnamese-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../backdrop.css" />
+    <link rel="stylesheet" href="../polish.css" />
+    <link rel="stylesheet" href="../lang.css" />
+    <script src="../lang.js"></script>
+    <script src="../site.js" defer></script>
+    <script src="../backdrop.js" defer></script>
+    <script src="../count-up.js" defer></script>
+    <script src="/config.js" defer></script>
+    <script src="/visit.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "TussleTails",
+        "url": "https://tussletails.com/",
+        "image": "https://tussletails.com/og.jpg",
+        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "genre": ["Action", "Fighting", "Multiplayer"],
+        "gamePlatform": ["Web browser"],
+        "playMode": ["MultiPlayer", "SinglePlayer"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "sameAs": ["https://www.instagram.com/tussletails/"]
+      }
+    </script>
+    <!-- The site's name in Google's results (Search Central, "Site names"):
+         without it Google shows the bare address. The lowercase address is
+         an alternate name, as Google asks. play.tussletails.com, which has
+         no home page of its own here, falls back to this name. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "TussleTails",
+        "alternateName": ["Tussle Tails", "tussletails.com"],
+        "url": "https://tussletails.com/"
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Đi tới nội dung</a>
+    <header class="bar">
+      <div class="bar-in">
+        <a class="brand" href="#top" aria-label="TussleTails, lên đầu trang">
+          <img src="../favicon-32.png" width="32" height="32" alt="" />
+          <span>TussleTails</span>
+        </a>
+        <nav class="nav" aria-label="Các mục">
+          <a href="#champions">Tướng</a>
+          <a href="#play">Chế độ</a>
+          <a href="#shop">Shop</a>
+          <a href="#mobile">Điện thoại</a>
+          <a class="nav-wide" href="/account/">Tài khoản</a>
+        </nav>
+        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+          >Chơi ngay</a
+        >
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-frame">
+          <!-- The hero's gallery: the game's loading paintings, one after
+               another (site.js, "Hero gallery"). Only the first is in the
+               page's first load; the next is fetched just before its turn. -->
+          <div
+            class="hero-art"
+            role="group"
+            aria-roledescription="carousel"
+            aria-label="Tranh vẽ từ trong game"
+          >
+            <span class="hero-fx" aria-hidden="true"
+              ><i style="--x: 8%; --s: 6px; --t: 7s; --d: 0s; --dx: 18px"></i
+              ><i
+                style="--x: 19%; --s: 4px; --t: 8.5s; --d: 1.6s; --dx: -12px"
+              ></i
+              ><i
+                style="--x: 33%; --s: 7px; --t: 6.5s; --d: 3.1s; --dx: 26px"
+              ></i
+              ><i
+                style="--x: 47%; --s: 5px; --t: 9s; --d: 0.8s; --dx: -20px"
+              ></i
+              ><i
+                style="--x: 58%; --s: 4px; --t: 7.5s; --d: 4.2s; --dx: 14px"
+              ></i
+              ><i
+                style="--x: 71%; --s: 6px; --t: 8s; --d: 2.4s; --dx: -16px"
+              ></i
+              ><i style="--x: 84%; --s: 5px; --t: 6.8s; --d: 5s; --dx: 22px"></i
+              ><i
+                style="--x: 93%; --s: 4px; --t: 9s; --d: 3.6s; --dx: -10px"
+              ></i
+              ><b></b
+            ></span>
+            <picture
+              class="hero-slide hero-slide-first is-on"
+              style="--fy: 0.189; --z: 1; --left: 0.265; --right: 0.92"
+            >
+              <source
+                type="image/avif"
+                srcset="
+                  ../img/hero-dusk-960.avif   960w,
+                  ../img/hero-dusk-1536.avif 1536w,
+                  ../img/hero-dusk-2048.avif 2048w,
+                  ../img/hero-dusk-2560.avif 2560w,
+                  ../img/hero-dusk-3072.avif 3072w,
+                  ../img/hero-dusk-3840.avif 3840w
+                "
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                src="../img/hero-dusk-960.webp"
+                srcset="
+                  ../img/hero-dusk-960.webp   960w,
+                  ../img/hero-dusk-1536.webp 1536w,
+                  ../img/hero-dusk-2048.webp 2048w,
+                  ../img/hero-dusk-2560.webp 2560w
+                "
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Coilemur né tia sáng của Halcyra trong đấu trường lúc hoàng hôn"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="--fy: 0.109; --z: 1; --left: 0.155; --right: 0.81"
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/duel-corsairs-960.avif 960w, ../img/gallery/duel-corsairs-1536.avif 1536w, ../img/gallery/duel-corsairs-2048.avif 2048w, ../img/gallery/duel-corsairs-2560.avif 2560w, ../img/gallery/duel-corsairs-3072.avif 3072w, ../img/gallery/duel-corsairs-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/duel-corsairs-960.webp"
+                data-srcset="../img/gallery/duel-corsairs-960.webp 960w, ../img/gallery/duel-corsairs-1536.webp 1536w, ../img/gallery/duel-corsairs-2048.webp 2048w, ../img/gallery/duel-corsairs-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Voltkit và Tidefin trong đồ hải tặc trời, sét đấu với nước trong đấu trường lúc hoàng hôn"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="
+                --fy: 0.108;
+                --z: 1.043;
+                --flip: 1;
+                --left: 0.58;
+                --right: 0.933;
+              "
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-sky-harbour-960.avif 960w, ../img/gallery/rest-sky-harbour-1536.avif 1536w, ../img/gallery/rest-sky-harbour-2048.avif 2048w, ../img/gallery/rest-sky-harbour-2560.avif 2560w, ../img/gallery/rest-sky-harbour-3072.avif 3072w, ../img/gallery/rest-sky-harbour-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-sky-harbour-960.webp"
+                data-srcset="../img/gallery/rest-sky-harbour-960.webp 960w, ../img/gallery/rest-sky-harbour-1536.webp 1536w, ../img/gallery/rest-sky-harbour-2048.webp 2048w, ../img/gallery/rest-sky-harbour-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Sunbara và Astrabun trong đồ hải tặc trời, ngồi nghỉ trên bến tàu giữa những hòn đảo bay"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="--fy: 0; --z: 1; --left: 0.068; --right: 0.97"
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/ffa-ember-forge-960.avif 960w, ../img/gallery/ffa-ember-forge-1536.avif 1536w, ../img/gallery/ffa-ember-forge-2048.avif 2048w, ../img/gallery/ffa-ember-forge-2560.avif 2560w, ../img/gallery/ffa-ember-forge-3072.avif 3072w, ../img/gallery/ffa-ember-forge-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/ffa-ember-forge-960.webp"
+                data-srcset="../img/gallery/ffa-ember-forge-960.webp 960w, ../img/gallery/ffa-ember-forge-1536.webp 1536w, ../img/gallery/ffa-ember-forge-2048.webp 2048w, ../img/gallery/ffa-ember-forge-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Cindrake, Wombolder, Tidefin và Duskveil quần nhau giữa các hố lửa trong Lò Rèn Than Hồng"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="
+                --fy: 0.207;
+                --z: 1.15;
+                --flip: 1;
+                --left: 0.4;
+                --right: 0.83;
+              "
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-hoi-an-960.avif 960w, ../img/gallery/rest-hoi-an-1536.avif 1536w, ../img/gallery/rest-hoi-an-2048.avif 2048w, ../img/gallery/rest-hoi-an-2560.avif 2560w, ../img/gallery/rest-hoi-an-3072.avif 3072w, ../img/gallery/rest-hoi-an-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-hoi-an-960.webp"
+                data-srcset="../img/gallery/rest-hoi-an-960.webp 960w, ../img/gallery/rest-hoi-an-1536.webp 1536w, ../img/gallery/rest-hoi-an-2048.webp 2048w, ../img/gallery/rest-hoi-an-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Mossloth và Lumoth ngồi nghỉ bên con kênh lung linh đèn lồng ở một phố cổ ven sông"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="--fy: 0; --z: 1; --left: 0.097; --right: 0.96"
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/ffa-tide-pools-960.avif 960w, ../img/gallery/ffa-tide-pools-1536.avif 1536w, ../img/gallery/ffa-tide-pools-2048.avif 2048w, ../img/gallery/ffa-tide-pools-2560.avif 2560w, ../img/gallery/ffa-tide-pools-3072.avif 3072w, ../img/gallery/ffa-tide-pools-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/ffa-tide-pools-960.webp"
+                data-srcset="../img/gallery/ffa-tide-pools-960.webp 960w, ../img/gallery/ffa-tide-pools-1536.webp 1536w, ../img/gallery/ffa-tide-pools-2048.webp 2048w, ../img/gallery/ffa-tide-pools-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Glacelle, Shadopus, Pangrove và Halcyra giao chiến quanh xoáy nước trên bãi biển"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="
+                --fy: 0;
+                --z: 1.043;
+                --flip: 1;
+                --left: 0.5;
+                --right: 0.873;
+              "
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-aurora-960.avif 960w, ../img/gallery/rest-aurora-1536.avif 1536w, ../img/gallery/rest-aurora-2048.avif 2048w, ../img/gallery/rest-aurora-2560.avif 2560w, ../img/gallery/rest-aurora-3072.avif 3072w, ../img/gallery/rest-aurora-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-aurora-960.webp"
+                data-srcset="../img/gallery/rest-aurora-960.webp 960w, ../img/gallery/rest-aurora-1536.webp 1536w, ../img/gallery/rest-aurora-2048.webp 2048w, ../img/gallery/rest-aurora-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Halcyra và Auralynx ngắm cực quang trên mặt hồ phủ tuyết"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="--fy: 0; --z: 1; --left: 0.13; --right: 0.93"
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/ffa-shifting-ruins-960.avif 960w, ../img/gallery/ffa-shifting-ruins-1536.avif 1536w, ../img/gallery/ffa-shifting-ruins-2048.avif 2048w, ../img/gallery/ffa-shifting-ruins-2560.avif 2560w, ../img/gallery/ffa-shifting-ruins-3072.avif 3072w, ../img/gallery/ffa-shifting-ruins-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/ffa-shifting-ruins-960.webp"
+                data-srcset="../img/gallery/ffa-shifting-ruins-960.webp 960w, ../img/gallery/ffa-shifting-ruins-1536.webp 1536w, ../img/gallery/ffa-shifting-ruins-2048.webp 2048w, ../img/gallery/ffa-shifting-ruins-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Coilemur, Pyranda, Auralynx và Astrabun cùng tung Tuyệt chiêu giữa khu phế tích ngập nắng"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="--fy: 0.112; --z: 1; --left: 0.115; --right: 0.97"
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-market-960.avif 960w, ../img/gallery/rest-market-1536.avif 1536w, ../img/gallery/rest-market-2048.avif 2048w, ../img/gallery/rest-market-2560.avif 2560w, ../img/gallery/rest-market-3072.avif 3072w, ../img/gallery/rest-market-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-market-960.webp"
+                data-srcset="../img/gallery/rest-market-960.webp 960w, ../img/gallery/rest-market-1536.webp 1536w, ../img/gallery/rest-market-2048.webp 2048w, ../img/gallery/rest-market-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Mossloth, Sunbara và Lumoth đi mua trái cây ở một sạp chợ đầy nắng"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="
+                --fy: 0.062;
+                --z: 1.15;
+                --flip: 1;
+                --left: 0.54;
+                --right: 0.902;
+              "
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-moonlit-ruins-960.avif 960w, ../img/gallery/rest-moonlit-ruins-1536.avif 1536w, ../img/gallery/rest-moonlit-ruins-2048.avif 2048w, ../img/gallery/rest-moonlit-ruins-2560.avif 2560w, ../img/gallery/rest-moonlit-ruins-3072.avif 3072w, ../img/gallery/rest-moonlit-ruins-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-moonlit-ruins-960.webp"
+                data-srcset="../img/gallery/rest-moonlit-ruins-960.webp 960w, ../img/gallery/rest-moonlit-ruins-1536.webp 1536w, ../img/gallery/rest-moonlit-ruins-2048.webp 2048w, ../img/gallery/rest-moonlit-ruins-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Lumoth và Duskveil ngồi nghỉ bên hồ nước dưới trăng giữa phế tích cây cỏ mọc um tùm"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="--fy: 0.333; --z: 1.15; --left: 0.41; --right: 0.84"
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-ring-toss-960.avif 960w, ../img/gallery/rest-ring-toss-1536.avif 1536w, ../img/gallery/rest-ring-toss-2048.avif 2048w, ../img/gallery/rest-ring-toss-2560.avif 2560w, ../img/gallery/rest-ring-toss-3072.avif 3072w, ../img/gallery/rest-ring-toss-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-ring-toss-960.webp"
+                data-srcset="../img/gallery/rest-ring-toss-960.webp 960w, ../img/gallery/rest-ring-toss-1536.webp 1536w, ../img/gallery/rest-ring-toss-2048.webp 2048w, ../img/gallery/rest-ring-toss-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Voltkit và Astrabun chơi ném vòng ở hội chợ bên biển lúc chạng vạng"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="
+                --fy: 0.636;
+                --z: 1.15;
+                --flip: 1;
+                --left: 0.52;
+                --right: 0.903;
+              "
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-vanguard-hill-960.avif 960w, ../img/gallery/rest-vanguard-hill-1536.avif 1536w, ../img/gallery/rest-vanguard-hill-2048.avif 2048w, ../img/gallery/rest-vanguard-hill-2560.avif 2560w, ../img/gallery/rest-vanguard-hill-3072.avif 3072w, ../img/gallery/rest-vanguard-hill-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-vanguard-hill-960.webp"
+                data-srcset="../img/gallery/rest-vanguard-hill-960.webp 960w, ../img/gallery/rest-vanguard-hill-1536.webp 1536w, ../img/gallery/rest-vanguard-hill-2048.webp 2048w, ../img/gallery/rest-vanguard-hill-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Terradon và Glacelle ngồi nghỉ dưới gốc cây nhìn xuống thung lũng lúc hoàng hôn"
+                decoding="async"
+              />
+            </picture>
+            <picture
+              class="hero-slide"
+              aria-hidden="true"
+              style="
+                --fy: 0.572;
+                --z: 1.15;
+                --flip: 1;
+                --left: 0.46;
+                --right: 0.79;
+              "
+            >
+              <source
+                type="image/avif"
+                data-srcset="../img/gallery/rest-picnic-960.avif 960w, ../img/gallery/rest-picnic-1536.avif 1536w, ../img/gallery/rest-picnic-2048.avif 2048w, ../img/gallery/rest-picnic-2560.avif 2560w, ../img/gallery/rest-picnic-3072.avif 3072w, ../img/gallery/rest-picnic-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+              />
+              <img
+                data-src="../img/gallery/rest-picnic-960.webp"
+                data-srcset="../img/gallery/rest-picnic-960.webp 960w, ../img/gallery/rest-picnic-1536.webp 1536w, ../img/gallery/rest-picnic-2048.webp 2048w, ../img/gallery/rest-picnic-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
+                width="1536"
+                height="1024"
+                alt="Terradon và Glacelle đi picnic trên đồng cỏ và thả diều"
+                decoding="async"
+              />
+            </picture>
+            <button
+              type="button"
+              class="motion"
+              data-motion-toggle
+              aria-label="Dừng chuyển động"
+            >
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg
+              ><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5l11 7-11 7z" fill="currentColor" />
+              </svg>
+            </button>
+            <div class="hero-nav">
+              <button
+                type="button"
+                class="hero-step"
+                data-turn="-1"
+                aria-label="Tranh trước"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M15 5l-7 7 7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  />
+                </svg>
+              </button>
+              <p class="hero-count">
+                <span class="hero-at">1</span> / <span class="hero-of">13</span
+                ><span class="hero-bar" aria-hidden="true"></span>
+              </p>
+              <button
+                type="button"
+                class="hero-step"
+                data-turn="1"
+                aria-label="Tranh tiếp theo"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M9 5l7 7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="stickers">
+            <span class="sticker">Chơi miễn phí</span>
+          </p>
+        </div>
+        <div class="hero-in">
+          <p class="hero-logo">
+            <img
+              src="../img/wordmark-ribbon.svg"
+              width="640"
+              height="400"
+              alt="TussleTails: Creature Battles"
+            />
+          </p>
+          <h1 class="lines-marks" id="hero-title">
+            Chọn một hệ. <br />Gánh team, out trình hội bạn.
+          </h1>
+          <p class="lede" data-i18n="block">
+            <span data-count="18">18</span> sinh vật,
+            <span data-count="9">9</span> hệ và cả rổ pha xử lý cực cháy. Né,
+            lướt và tung combo trong đấu tay đôi trực tiếp, 2v2, raid và Spire.
+          </p>
+          <div class="cta">
+            <a class="btn btn-play" href="https://play.tussletails.com/"
+              >Chơi ngay
+              <span class="arrow" aria-hidden="true">&rsaquo;</span></a
+            >
+            <a
+              class="btn btn-ghost"
+              href="#champions"
+              data-not-ios
+              data-not-android
+              >Tướng</a
+            >
+            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
+                 of Meet the champions. -->
+            <a class="btn btn-ghost" href="/iphone/" data-ios hidden>Tải app</a>
+            <a class="btn btn-ghost" href="#android-install" data-android hidden
+              >App Android</a
+            >
+          </div>
+        </div>
+        <!-- What's new, each pointing at where the page shows it (site.js
+               opens the tab a link names). Keep to what is merged on main. -->
+        <div class="new">
+          <p class="new-tag" id="new-title">Mới</p>
+          <ul class="new-list" aria-labelledby="new-title">
+            <!-- new:start -->
+            <li><a href="#skins">Thần thoại Hàn Vàng</a></li>
+            <li><a href="#pets">Thú cưng Thần thoại</a></li>
+            <li><a href="#plaza">Plaza 50 người</a></li>
+            <li><a href="#ffa">Quay tướng</a></li>
+            <!-- new:end -->
+          </ul>
+        </div>
+        <p class="fine">
+          Chơi miễn phí trên trình duyệt của điện thoại, máy tính bảng hay máy
+          tính, khỏi tải gì luôn. Đồ mới ra liên tục, còn tiến độ của bạn thì
+          giữ nguyên qua mọi bản cập nhật nha.
+        </p>
+      </section>
+
+      <section class="band" id="champions" aria-labelledby="champions-title">
+        <div class="wrap">
+          <header class="head" data-n="01">
+            <p class="eyebrow">Dàn tướng</p>
+            <h2 class="lines-marks" id="champions-title">Mỗi hệ 2 tướng</h2>
+            <p class="sub">
+              Tướng nào cũng có đánh thường, 3 chiêu và một Tuyệt chiêu, kèm
+              lướt và nhảy. Chọc tụi nó ở sảnh là tụi nó nói lại liền. Chọn một
+              tướng để xem bộ chiêu, chỉ số và skin.
+            </p>
+          </header>
+          <div class="chips" role="group" aria-label="Lọc theo hệ" hidden>
+            <!-- chips:start -->
+            <button
+              type="button"
+              class="chip"
+              data-filter="all"
+              aria-pressed="true"
+            >
+              Tất cả
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Electric"
+              aria-pressed="false"
+              style="--el: var(--el-electric)"
+            >
+              <span class="dot" aria-hidden="true"></span>Điện
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Fire"
+              aria-pressed="false"
+              style="--el: var(--el-fire)"
+            >
+              <span class="dot" aria-hidden="true"></span>Lửa
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Water"
+              aria-pressed="false"
+              style="--el: var(--el-water)"
+            >
+              <span class="dot" aria-hidden="true"></span>Nước
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Aura"
+              aria-pressed="false"
+              style="--el: var(--el-aura)"
+            >
+              <span class="dot" aria-hidden="true"></span>Hào quang
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Light"
+              aria-pressed="false"
+              style="--el: var(--el-light)"
+            >
+              <span class="dot" aria-hidden="true"></span>Ánh sáng
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Psychic"
+              aria-pressed="false"
+              style="--el: var(--el-psychic)"
+            >
+              <span class="dot" aria-hidden="true"></span>Tâm linh
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Earth"
+              aria-pressed="false"
+              style="--el: var(--el-earth)"
+            >
+              <span class="dot" aria-hidden="true"></span>Đất
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Shadow"
+              aria-pressed="false"
+              style="--el: var(--el-shadow)"
+            >
+              <span class="dot" aria-hidden="true"></span>Bóng tối
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-filter="Nature"
+              aria-pressed="false"
+              style="--el: var(--el-nature)"
+            >
+              <span class="dot" aria-hidden="true"></span>Tự nhiên
+            </button>
+            <!-- chips:end -->
+          </div>
+          <div class="select">
+            <ul class="roster" aria-label="Chọn tướng">
+              <!-- roster:start -->
+              <li
+                class="mon"
+                data-el="Electric"
+                style="--el: var(--el-electric)"
+              >
+                <a
+                  class="mon-btn"
+                  href="#champion-voltkit"
+                  data-champion="voltkit"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/voltkit.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Voltkit</h3>
+                    <p class="el">Điện</p>
+                  </div>
+                </a>
+              </li>
+              <li
+                class="mon"
+                data-el="Electric"
+                style="--el: var(--el-electric)"
+              >
+                <a
+                  class="mon-btn"
+                  href="#champion-coilemur"
+                  data-champion="coilemur"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/coilemur.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Coilemur</h3>
+                    <p class="el">Điện</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Fire" style="--el: var(--el-fire)">
+                <a
+                  class="mon-btn"
+                  href="#champion-cindrake"
+                  data-champion="cindrake"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/cindrake.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Cindrake</h3>
+                    <p class="el">Lửa</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Fire" style="--el: var(--el-fire)">
+                <a
+                  class="mon-btn"
+                  href="#champion-pyranda"
+                  data-champion="pyranda"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/pyranda.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Pyranda</h3>
+                    <p class="el">Lửa</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Water" style="--el: var(--el-water)">
+                <a
+                  class="mon-btn"
+                  href="#champion-tidefin"
+                  data-champion="tidefin"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/tidefin.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Tidefin</h3>
+                    <p class="el">Nước</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Water" style="--el: var(--el-water)">
+                <a
+                  class="mon-btn"
+                  href="#champion-glacelle"
+                  data-champion="glacelle"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/glacelle.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Glacelle</h3>
+                    <p class="el">Nước</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Aura" style="--el: var(--el-aura)">
+                <a
+                  class="mon-btn"
+                  href="#champion-auralynx"
+                  data-champion="auralynx"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/auralynx.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Auralynx</h3>
+                    <p class="el">Hào quang</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Aura" style="--el: var(--el-aura)">
+                <a
+                  class="mon-btn"
+                  href="#champion-halcyra"
+                  data-champion="halcyra"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/halcyra.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Halcyra</h3>
+                    <p class="el">Hào quang</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Light" style="--el: var(--el-light)">
+                <a
+                  class="mon-btn"
+                  href="#champion-lumoth"
+                  data-champion="lumoth"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/lumoth.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Lumoth</h3>
+                    <p class="el">Ánh sáng</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Light" style="--el: var(--el-light)">
+                <a
+                  class="mon-btn"
+                  href="#champion-sunbara"
+                  data-champion="sunbara"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/sunbara.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Sunbara</h3>
+                    <p class="el">Ánh sáng</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Psychic" style="--el: var(--el-psychic)">
+                <a
+                  class="mon-btn"
+                  href="#champion-mystowl"
+                  data-champion="mystowl"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/mystowl.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Mystowl</h3>
+                    <p class="el">Tâm linh</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Psychic" style="--el: var(--el-psychic)">
+                <a
+                  class="mon-btn"
+                  href="#champion-astrabun"
+                  data-champion="astrabun"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/astrabun.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Astrabun</h3>
+                    <p class="el">Tâm linh</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Earth" style="--el: var(--el-earth)">
+                <a
+                  class="mon-btn"
+                  href="#champion-terradon"
+                  data-champion="terradon"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/terradon.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Terradon</h3>
+                    <p class="el">Đất</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Earth" style="--el: var(--el-earth)">
+                <a
+                  class="mon-btn"
+                  href="#champion-wombolder"
+                  data-champion="wombolder"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/wombolder.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Wombolder</h3>
+                    <p class="el">Đất</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Shadow" style="--el: var(--el-shadow)">
+                <a
+                  class="mon-btn"
+                  href="#champion-duskveil"
+                  data-champion="duskveil"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/duskveil.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Duskveil</h3>
+                    <p class="el">Bóng tối</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Shadow" style="--el: var(--el-shadow)">
+                <a
+                  class="mon-btn"
+                  href="#champion-shadopus"
+                  data-champion="shadopus"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/shadopus.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Shadopus</h3>
+                    <p class="el">Bóng tối</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Nature" style="--el: var(--el-nature)">
+                <a
+                  class="mon-btn"
+                  href="#champion-pangrove"
+                  data-champion="pangrove"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/pangrove.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Pangrove</h3>
+                    <p class="el">Tự nhiên</p>
+                  </div>
+                </a>
+              </li>
+              <li class="mon" data-el="Nature" style="--el: var(--el-nature)">
+                <a
+                  class="mon-btn"
+                  href="#champion-mossloth"
+                  data-champion="mossloth"
+                >
+                  <div class="mon-art">
+                    <img
+                      src="../img/creatures/mossloth.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="mon-tx">
+                    <h3>Mossloth</h3>
+                    <p class="el">Tự nhiên</p>
+                  </div>
+                </a>
+              </li>
+              <!-- roster:end -->
+            </ul>
+            <div
+              class="champ"
+              id="champ"
+              role="region"
+              aria-labelledby="champ-name"
+            >
+              <div class="champ-in">
+                <div class="champ-stage">
+                  <p class="champ-big" id="champ-big" aria-hidden="true"></p>
+                  <div class="champ-frame">
+                    <div class="stage" id="champ-show">
+                      <span class="stage-rays" aria-hidden="true"></span>
+                      <video
+                        id="champ-video"
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        width="720"
+                        height="720"
+                      ></video>
+                      <span class="stage-sparks" aria-hidden="true"></span>
+                      <span class="stage-slash" aria-hidden="true"></span>
+                      <button
+                        type="button"
+                        class="motion"
+                        data-motion-toggle
+                        aria-label="Dừng chuyển động"
+                      >
+                        <svg
+                          class="i-pause"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M7 5h4v14H7zM13 5h4v14h-4z"
+                            fill="currentColor"
+                          /></svg
+                        ><svg
+                          class="i-play"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                        </svg>
+                      </button>
+                      <p
+                        class="champ-look"
+                        id="champ-look"
+                        aria-live="polite"
+                      ></p>
+                    </div>
+                  </div>
+                  <ul class="skins" id="champ-skins" aria-label="Skin"></ul>
+                  <div class="champ-nav">
+                    <button
+                      type="button"
+                      class="champ-step"
+                      data-step="-1"
+                      aria-label="Tướng trước"
+                    >
+                      &lsaquo;
+                    </button>
+                    <p class="champ-count" id="champ-count"></p>
+                    <button
+                      type="button"
+                      class="champ-step"
+                      data-step="1"
+                      aria-label="Tướng kế tiếp"
+                    >
+                      &rsaquo;
+                    </button>
+                  </div>
+                </div>
+                <div class="champ-info">
+                  <p class="champ-el" id="champ-el"></p>
+                  <h3 class="champ-name" id="champ-name"></h3>
+                  <p class="champ-role" id="champ-role"></p>
+                  <p class="champ-desc" id="champ-desc"></p>
+                  <dl class="stats" id="champ-stats"></dl>
+                  <p class="champ-passive" id="champ-passive" hidden></p>
+                  <h3 class="champ-h lines-marks">Chiêu</h3>
+                  <div
+                    class="moves"
+                    role="tablist"
+                    aria-label="Chiêu"
+                    id="champ-tabs"
+                  ></div>
+                  <div
+                    class="move"
+                    role="tabpanel"
+                    id="champ-move"
+                    tabindex="0"
+                  ></div>
+                  <a
+                    class="btn btn-play champ-play"
+                    href="https://play.tussletails.com/"
+                    >Chơi ngay</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band alt" id="play" aria-labelledby="play-title">
+        <div class="wrap">
+          <!-- A painting from the game beside the chapter's title on a wide
+               screen, a strip behind it on a phone (site.css .chap-art). -->
+          <picture class="chap-art" aria-hidden="true" style="--focus: 55% 25%">
+            <source
+              type="image/avif"
+              srcset="
+                ../img/gallery/ffa-ember-forge-960.avif   960w,
+                ../img/gallery/ffa-ember-forge-1536.avif 1536w
+              "
+              sizes="(min-width: 900px) and (min-height: 501px) min(52vw, 760px), (orientation: landscape) and (max-height: 500px) min(60vw, 512px), 100vw"
+            />
+            <img
+              src="../img/gallery/ffa-ember-forge-960.webp"
+              srcset="
+                ../img/gallery/ffa-ember-forge-960.webp   960w,
+                ../img/gallery/ffa-ember-forge-1536.webp 1536w
+              "
+              sizes="(min-width: 900px) and (min-height: 501px) min(52vw, 760px), (orientation: landscape) and (max-height: 500px) min(60vw, 512px), 100vw"
+              width="1536"
+              height="1024"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+          <header class="head" data-n="02">
+            <p class="eyebrow">Cách chơi</p>
+            <h2 class="lines-marks" id="play-title">
+              Đấu tay đôi, lập team hay khiêu chiến boss khổng lồ
+            </h2>
+            <p class="sub">
+              Mọi thứ bắt đầu từ nút CHƠI: vào Solo thì lúc vắng người sẽ có bot
+              nhảy vào, hoặc chuyển sang Tổ đội để rủ cả hội đi cùng.
+            </p>
+          </header>
+          <div class="ways">
+            <div class="tabs way-tabs" role="tablist" aria-label="Cách chơi">
+              <!-- way-tabs:start -->
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                id="tab-duels"
+                aria-controls="duels"
+                aria-selected="true"
+                tabindex="0"
+                data-tabs="ways"
+              >
+                <span>Đấu tay đôi</span>
+              </button>
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                id="tab-teams"
+                aria-controls="teams"
+                aria-selected="false"
+                tabindex="-1"
+                data-tabs="ways"
+              >
+                <span>2v2</span>
+              </button>
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                id="tab-ffa"
+                aria-controls="ffa"
+                aria-selected="false"
+                tabindex="-1"
+                data-tabs="ways"
+              >
+                <span>Hỗn chiến</span>
+              </button>
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                id="tab-cup"
+                aria-controls="cup"
+                aria-selected="false"
+                tabindex="-1"
+                data-tabs="ways"
+              >
+                <span>Cúp Cuối Tuần</span><span class="tab-new">Mới</span>
+              </button>
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                id="tab-raids"
+                aria-controls="raids"
+                aria-selected="false"
+                tabindex="-1"
+                data-tabs="ways"
+              >
+                <span>Raid</span>
+              </button>
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                id="tab-spire"
+                aria-controls="spire"
+                aria-selected="false"
+                tabindex="-1"
+                data-tabs="ways"
+              >
+                <span>Spire</span>
+              </button>
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                id="tab-plaza"
+                aria-controls="plaza"
+                aria-selected="false"
+                tabindex="-1"
+                data-tabs="ways"
+              >
+                <span>Plaza</span></button
+              ><!-- way-tabs:end -->
+            </div>
+            <div
+              class="way"
+              id="duels"
+              role="tabpanel"
+              aria-labelledby="tab-duels"
+            >
+              <picture class="way-art">
+                <source
+                  type="image/avif"
+                  srcset="
+                    ../img/modes/duels-640.avif   640w,
+                    ../img/modes/duels-960.avif   960w,
+                    ../img/modes/duels-1440.avif 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                />
+                <img
+                  src="../img/modes/duels-960.webp"
+                  srcset="
+                    ../img/modes/duels-640.webp   640w,
+                    ../img/modes/duels-960.webp   960w,
+                    ../img/modes/duels-1440.webp 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                  alt="Một trận đấu tay đôi trong game ở sân Võ Đường Trúc: Halcyra bắn tia Thương Chân Trời lướt qua cây đèn đá về phía Coilemur giữa cơn bão sét"
+                  width="1440"
+                  height="810"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <div class="way-tx">
+                <p class="count">1 v 1</p>
+                <h3 class="lines-marks">Đấu tay đôi</h3>
+                <p>
+                  BO5. Phút cuối vòng sân thu hẹp lại, nên đừng mong chạy trốn
+                  hoài nha. Thắng 3 trận liên tiếp là bạn thành nhân vật chính
+                  luôn: bị treo thưởng trên đầu đó.
+                </p>
+              </div>
+            </div>
+            <div
+              class="way"
+              id="teams"
+              role="tabpanel"
+              aria-labelledby="tab-teams"
+              hidden
+            >
+              <picture class="way-art">
+                <source
+                  type="image/avif"
+                  srcset="
+                    ../img/modes/teams-640.avif   640w,
+                    ../img/modes/teams-960.avif   960w,
+                    ../img/modes/teams-1440.avif 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                />
+                <img
+                  src="../img/modes/teams-960.webp"
+                  srcset="
+                    ../img/modes/teams-640.webp   640w,
+                    ../img/modes/teams-960.webp   960w,
+                    ../img/modes/teams-1440.webp 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                  alt="Một trận 2v2 trong game ở sân Hộp Đồ Chơi: Voltkit và Tidefin đối đầu Cindrake và Glacelle quanh hộp đồ chơi, chiêu thức sáng rực cả thị trấn trên tấm thảm chơi"
+                  width="1440"
+                  height="810"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <div class="way-tx">
+                <p class="count">2 v 2</p>
+                <h3 class="lines-marks">Đội 2v2</h3>
+                <p>
+                  Dính chặt với đồng đội nha: hệ nào ghép cặp cũng có thưởng, từ
+                  chiêu hồi nhanh hơn tới hồi máu. Đi tổ đội 2 hoặc 3 người thì
+                  bot lấp chỗ trống, hoặc mở tổ đội trong Phòng để ai cũng vào
+                  được.
+                </p>
+              </div>
+            </div>
+            <div
+              class="way"
+              id="ffa"
+              role="tabpanel"
+              aria-labelledby="tab-ffa"
+              hidden
+            >
+              <picture class="way-art">
+                <source
+                  type="image/avif"
+                  srcset="
+                    ../img/modes/ffa-640.avif   640w,
+                    ../img/modes/ffa-960.avif   960w,
+                    ../img/modes/ffa-1440.avif 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                />
+                <img
+                  src="../img/modes/ffa-960.webp"
+                  srcset="
+                    ../img/modes/ffa-640.webp   640w,
+                    ../img/modes/ffa-960.webp   960w,
+                    ../img/modes/ffa-1440.webp 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                  alt="Một trận Hỗn chiến trong game ở Bếp Ngọt: Pyranda, Shadopus, Halcyra và Lumoth đọ chiêu giữa các bếp lửa và một cái tô trộn khổng lồ"
+                  width="1440"
+                  height="810"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <div class="way-tx">
+                <p class="count">3–4 người chơi</p>
+                <h3 class="lines-marks">Hỗn chiến</h3>
+                <p>
+                  Ai cũng là đối thủ, ai trụ lại cuối cùng thì thắng hiệp. Thấy
+                  mình hên? Quay tướng phát cho mỗi người một tướng ngẫu nhiên
+                  mỗi hiệp.
+                </p>
+              </div>
+            </div>
+            <!-- cup:start -->
+            <div
+              class="way way-cup"
+              id="cup"
+              role="tabpanel"
+              aria-labelledby="tab-cup"
+              hidden
+            >
+              <div class="cup-board">
+                <p class="cup-k" aria-hidden="true">Cúp Cuối Tuần</p>
+                <figure class="cup-frame">
+                  <span class="cup-face"
+                    ><img
+                      src="../img/creatures/halcyra.svg"
+                      alt=""
+                      width="200"
+                      height="202"
+                      loading="lazy"
+                      decoding="async"
+                  /></span>
+                  <img
+                    class="cup-ring"
+                    src="../img/cup/ring.svg"
+                    alt=""
+                    width="140"
+                    height="140"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <img
+                    class="cup-trophy"
+                    src="../img/cup/trophy.svg"
+                    alt=""
+                    width="40"
+                    height="36"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption class="vh">
+                    Khung Cúp Cuối Tuần: vòng nguyệt quế vàng, dải ruy băng đỏ
+                    và chiếc Cúp trên đỉnh: thắng Cúp Cuối Tuần để nhận
+                  </figcaption>
+                </figure>
+                <ol class="cup-rows" aria-hidden="true">
+                  <li><b>1</b><span>Vua Cuối Tuần</span><i></i></li>
+                  <li><b>2</b><span></span><i></i></li>
+                  <li><b>3</b><span></span><i></i></li>
+                </ol>
+              </div>
+              <div class="way-tx">
+                <p class="count">Giờ Vàng</p>
+                <h3 class="lines-marks">Cúp Cuối Tuần</h3>
+                <p>
+                  Mỗi trận với người thật trong Giờ Vàng (T6, T7 và CN, 6 đến 9
+                  giờ tối giờ Pacific) đều tính vào bảng cuối tuần: thắng 3
+                  điểm, thua 1 điểm. Chơi 3 trận là lên bảng, top 10 hiện trong
+                  Xếp hạng, còn hạng #1 nhận danh hiệu Vua Cuối Tuần cùng Khung
+                  Cúp Cuối Tuần: vòng nguyệt quế vàng, dải ruy băng đỏ và chiếc
+                  Cúp trên đỉnh. Chỉ Cúp mới tặng khung này, nên hơi bị xịn đó
+                  nha.
+                </p>
+              </div>
+            </div>
+            <!-- cup:end -->
+            <div
+              class="way way-raids"
+              id="raids"
+              role="tabpanel"
+              aria-labelledby="tab-raids"
+              hidden
+            >
+              <p class="way-intro">
+                <span class="count">1–4 người chơi</span> Boss nào cũng có 1 bài
+                cần giải. Bắt đầu với Cragmuff: hạ nó một lần là mở khóa 6 boss
+                còn lại, cùng trang phục, hào quang và dáng chiến thắng chờ bạn
+                rinh về.
+              </p>
+              <div class="raid-week">
+                <div class="raid-stage">
+                  <!-- raids:start -->
+                  <article
+                    class="raid"
+                    id="raid-grumblecrag"
+                    role="tabpanel"
+                    aria-labelledby="pick-grumblecrag"
+                    data-side="right"
+                    style="--el: var(--el-earth); --fx: 50%"
+                  >
+                    <picture class="raid-art">
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/raids/grumblecrag-fight-960.avif   960w,
+                          ../img/raids/grumblecrag-fight-1440.avif 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                      />
+                      <img
+                        src="../img/raids/grumblecrag-fight-960.webp"
+                        srcset="
+                          ../img/raids/grumblecrag-fight-960.webp   960w,
+                          ../img/raids/grumblecrag-fight-1440.webp 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                        alt="Raid Cragmuff trong game: Cragmuff dậm đất trong vòng đỏ khi cả đội né tránh"
+                        width="1440"
+                        height="960"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <div class="raid-tx">
+                      <p class="raid-when">
+                        <span class="start-tag">Bắt đầu ở đây</span>Đất · 13
+                        phần thưởng
+                      </p>
+                      <p class="stars" role="img" aria-label="Độ khó 1/3">
+                        ★<span>☆☆</span>
+                      </p>
+                      <h3>Cragmuff</h3>
+                      <p class="epithet">Chú cừu sừng pha lê</p>
+                      <p class="blurb">
+                        Chú cừu núi cục cằn, lì lợm, khoác bộ lông đá phủ rêu,
+                        cặp sừng xoăn bằng pha lê hổ phách phát sáng. Dụ nó húc
+                        vào cột cho choáng váng rồi đánh vào lõi pha lê trên
+                        ngực.
+                      </p>
+                      <div class="beat">
+                        <span>Cách xử nó</span>
+                        <p class="trick">Dụ cú húc vào cột</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article
+                    class="raid"
+                    id="raid-tidewyrm"
+                    role="tabpanel"
+                    aria-labelledby="pick-tidewyrm"
+                    data-side="left"
+                    style="--el: var(--el-water); --fx: 50%"
+                    hidden
+                  >
+                    <picture class="raid-art">
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/raids/tidewyrm-fight-960.avif   960w,
+                          ../img/raids/tidewyrm-fight-1440.avif 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                      />
+                      <img
+                        src="../img/raids/tidewyrm-fight-960.webp"
+                        srcset="
+                          ../img/raids/tidewyrm-fight-960.webp   960w,
+                          ../img/raids/tidewyrm-fight-1440.webp 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                        alt="Raid Tidelotl trong game: Tidelotl phóng lên từ hồ nước giữa sân, luồng nước hình nón quét về phía cả đội"
+                        width="1440"
+                        height="960"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <div class="raid-tx">
+                      <p class="raid-when">Nước · 11 phần thưởng</p>
+                      <p class="stars" role="img" aria-label="Độ khó 2/3">
+                        ★★<span>☆</span>
+                      </p>
+                      <h3>Tidelotl</h3>
+                      <p class="epithet">Thủy triều dâng</p>
+                      <p class="blurb">
+                        Bé kỳ giông nghịch ngợm tự xưng chúa tể thủy triều, trên
+                        trán có viên ngọc trai. Dụ cú lặn của nó lên cạn, chia
+                        đảo khi nước dâng, và chọc bạn bè ra khỏi bong bóng.
+                      </p>
+                      <div class="beat">
+                        <span>Cách xử nó</span>
+                        <p class="trick">Cho nó mắc cạn trên đảo</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article
+                    class="raid"
+                    id="raid-gloomshade"
+                    role="tabpanel"
+                    aria-labelledby="pick-gloomshade"
+                    data-side="right"
+                    style="--el: var(--el-shadow); --fx: 50%"
+                    hidden
+                  >
+                    <picture class="raid-art">
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/raids/gloomshade-fight-960.avif   960w,
+                          ../img/raids/gloomshade-fight-1440.avif 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                      />
+                      <img
+                        src="../img/raids/gloomshade-fight-960.webp"
+                        srcset="
+                          ../img/raids/gloomshade-fight-960.webp   960w,
+                          ../img/raids/gloomshade-fight-1440.webp 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                        alt="Raid Inkpurr trong game: Inkpurr sừng sững trước cả đội khi những bàn tay mực trồi lên từ các ô đánh dấu đỏ"
+                        width="1440"
+                        height="960"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <div class="raid-tx">
+                      <p class="raid-when">Bóng tối · 11 phần thưởng</p>
+                      <p class="stars" role="img" aria-label="Độ khó 2/3">
+                        ★★<span>☆</span>
+                      </p>
+                      <h3>Inkpurr</h3>
+                      <p class="epithet">Tắt đèn</p>
+                      <p class="blurb">
+                        Một tinh linh mực tròn vo, tai mèo, đuôi hình trăng
+                        khuyết. Giữ đèn lồng sáng, tìm con thật giữa đám bản
+                        sao, và tản ra khi lời nguyền lan.
+                      </p>
+                      <div class="beat">
+                        <span>Cách xử nó</span>
+                        <p class="trick">Tìm con có bóng</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article
+                    class="raid"
+                    id="raid-somnara"
+                    role="tabpanel"
+                    aria-labelledby="pick-somnara"
+                    data-side="left"
+                    style="--el: var(--el-psychic); --fx: 55%"
+                    hidden
+                  >
+                    <picture class="raid-art">
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/raids/somnara-fight-960.avif   960w,
+                          ../img/raids/somnara-fight-1440.avif 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                      />
+                      <img
+                        src="../img/raids/somnara-fight-960.webp"
+                        srcset="
+                          ../img/raids/somnara-fight-960.webp   960w,
+                          ../img/raids/somnara-fight-1440.webp 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                        alt="Raid Snoozaku trong game: bốn người chơi vây quanh chú baku ngái ngủ trên sàn mây"
+                        width="1440"
+                        height="960"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <div class="raid-tx">
+                      <p class="raid-when">Tâm linh · 11 phần thưởng</p>
+                      <p class="stars" role="img" aria-label="Độ khó 2/3">
+                        ★★<span>☆</span>
+                      </p>
+                      <h3>Snoozaku</h3>
+                      <p class="epithet">Mộng thú ăn giấc mơ</p>
+                      <p class="blurb">
+                        Một bé baku mũm mĩm, ngái ngủ, đội mũ ngủ đầy sao và ăn
+                        vặt bằng giấc mơ. Một người raid thấy giấc mơ của nó; cả
+                        đội phải bước đúng thứ tự rune để đánh thức nó.
+                      </p>
+                      <div class="beat">
+                        <span>Cách xử nó</span>
+                        <p class="trick">Bước theo rune chỉ Người Mơ thấy</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article
+                    class="raid"
+                    id="raid-prismatail"
+                    role="tabpanel"
+                    aria-labelledby="pick-prismatail"
+                    data-side="right"
+                    style="--el: var(--el-light); --fx: 60%"
+                    hidden
+                  >
+                    <picture class="raid-art">
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/raids/prismatail-fight-960.avif   960w,
+                          ../img/raids/prismatail-fight-1440.avif 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                      />
+                      <img
+                        src="../img/raids/prismatail-fight-960.webp"
+                        srcset="
+                          ../img/raids/prismatail-fight-960.webp   960w,
+                          ../img/raids/prismatail-fight-1440.webp 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                        alt="Raid Prismell trong game: các tia sáng đan chéo khắp sảnh khi bốn người chơi đánh chú ốc sên"
+                        width="1440"
+                        height="960"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <div class="raid-tx">
+                      <p class="raid-when">Ánh sáng · 11 phần thưởng</p>
+                      <p class="stars" role="img" aria-label="Độ khó 3/3">
+                        ★★★
+                      </p>
+                      <h3>Prismell</h3>
+                      <p class="epithet">Ốc sên vỏ lăng kính</p>
+                      <p class="blurb">
+                        Một bé ốc sên kiêu kỳ, lấp lánh, mang vỏ xoắn bằng pha
+                        lê lăng kính tách ánh sáng thành cầu vồng. Trái tim nó
+                        sáng trong vòng xoắn sau lớp khiên: chuyền tia nắng từ
+                        người này sang người khác tới khi chạm tim và phá vỡ
+                        khiên.
+                      </p>
+                      <div class="beat">
+                        <span>Cách xử nó</span>
+                        <p class="trick">Chuyền tia nắng tới tim nó</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article
+                    class="raid"
+                    id="raid-emberwing"
+                    role="tabpanel"
+                    aria-labelledby="pick-emberwing"
+                    data-side="left"
+                    style="--el: var(--el-fire); --fx: 55%"
+                    hidden
+                  >
+                    <picture class="raid-art">
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/raids/emberwing-fight-960.avif   960w,
+                          ../img/raids/emberwing-fight-1440.avif 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                      />
+                      <img
+                        src="../img/raids/emberwing-fight-960.webp"
+                        srcset="
+                          ../img/raids/emberwing-fight-960.webp   960w,
+                          ../img/raids/emberwing-fight-1440.webp 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                        alt="Raid Lumiwick trong game: Lumiwick, chiếc đèn lồng bay, bùng cháy phía trên các lư lửa"
+                        width="1440"
+                        height="960"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <div class="raid-tx">
+                      <p class="raid-when">Lửa · 11 phần thưởng</p>
+                      <p class="stars" role="img" aria-label="Độ khó 3/3">
+                        ★★★
+                      </p>
+                      <h3>Lumiwick</h3>
+                      <p class="epithet">Kéo trời xuống</p>
+                      <p class="blurb">
+                        Một tinh linh đèn trời tự mãn, nhất quyết không chịu
+                        xuống. Thắp cả ba lư lửa cùng lúc để kéo nó khỏi bầu
+                        trời.
+                      </p>
+                      <div class="beat">
+                        <span>Cách xử nó</span>
+                        <p class="trick">Thắp ba lư lửa cùng lúc</p>
+                      </div>
+                    </div>
+                  </article>
+                  <article
+                    class="raid"
+                    id="raid-storm-twins"
+                    role="tabpanel"
+                    aria-labelledby="pick-storm-twins"
+                    data-side="right"
+                    style="--el: var(--el-electric); --fx: 55%"
+                    hidden
+                  >
+                    <picture class="raid-art">
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/raids/storm-twins-fight-960.avif   960w,
+                          ../img/raids/storm-twins-fight-1440.avif 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                      />
+                      <img
+                        src="../img/raids/storm-twins-fight-960.webp"
+                        srcset="
+                          ../img/raids/storm-twins-fight-960.webp   960w,
+                          ../img/raids/storm-twins-fight-1440.webp 1440w
+                        "
+                        sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
+                        alt="Raid Storm Twins trong game: Storm Twins dựng một vùng tĩnh điện quanh một người chơi"
+                        width="1440"
+                        height="960"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <div class="raid-tx">
+                      <p class="raid-when">Điện · 11 phần thưởng</p>
+                      <p class="stars" role="img" aria-label="Độ khó 3/3">
+                        ★★★
+                      </p>
+                      <h3>Storm Twins</h3>
+                      <p class="epithet">Fizz và Crackle</p>
+                      <p class="blurb">
+                        Hai bé sứa sấm bay lơ lửng, nối nhau bằng một dải sét
+                        lách tách. Ghép cặp với điện tích ngược và hạ cả hai
+                        trước khi đứa này kịp hồi sinh đứa kia.
+                      </p>
+                      <div class="beat">
+                        <span>Cách xử nó</span>
+                        <p class="trick">Hạ cả hai đứa cùng lúc</p>
+                      </div>
+                    </div>
+                  </article>
+                  <!-- raids:end -->
+                </div>
+                <div class="raid-picks" role="tablist" aria-label="Boss raid">
+                  <!-- bosses:start -->
+                  <button
+                    type="button"
+                    class="pick"
+                    role="tab"
+                    id="pick-grumblecrag"
+                    aria-controls="raid-grumblecrag"
+                    aria-selected="true"
+                    tabindex="0"
+                    style="--el: var(--el-earth)"
+                  >
+                    <img
+                      src="../img/bosses/grumblecrag.webp"
+                      alt=""
+                      width="400"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="s" aria-hidden="true">★</span
+                    ><span class="n">Cragmuff</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pick"
+                    role="tab"
+                    id="pick-tidewyrm"
+                    aria-controls="raid-tidewyrm"
+                    aria-selected="false"
+                    tabindex="-1"
+                    style="--el: var(--el-water)"
+                  >
+                    <img
+                      src="../img/bosses/tidewyrm.webp"
+                      alt=""
+                      width="400"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="s" aria-hidden="true">★★</span
+                    ><span class="n">Tidelotl</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pick"
+                    role="tab"
+                    id="pick-gloomshade"
+                    aria-controls="raid-gloomshade"
+                    aria-selected="false"
+                    tabindex="-1"
+                    style="--el: var(--el-shadow)"
+                  >
+                    <img
+                      src="../img/bosses/gloomshade.webp"
+                      alt=""
+                      width="400"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="s" aria-hidden="true">★★</span
+                    ><span class="n">Inkpurr</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pick"
+                    role="tab"
+                    id="pick-somnara"
+                    aria-controls="raid-somnara"
+                    aria-selected="false"
+                    tabindex="-1"
+                    style="--el: var(--el-psychic)"
+                  >
+                    <img
+                      src="../img/bosses/somnara.webp"
+                      alt=""
+                      width="400"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="s" aria-hidden="true">★★</span
+                    ><span class="n">Snoozaku</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pick"
+                    role="tab"
+                    id="pick-prismatail"
+                    aria-controls="raid-prismatail"
+                    aria-selected="false"
+                    tabindex="-1"
+                    style="--el: var(--el-light)"
+                  >
+                    <img
+                      src="../img/bosses/prismatail.webp"
+                      alt=""
+                      width="400"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="s" aria-hidden="true">★★★</span
+                    ><span class="n">Prismell</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pick"
+                    role="tab"
+                    id="pick-emberwing"
+                    aria-controls="raid-emberwing"
+                    aria-selected="false"
+                    tabindex="-1"
+                    style="--el: var(--el-fire)"
+                  >
+                    <img
+                      src="../img/bosses/emberwing.webp"
+                      alt=""
+                      width="400"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="s" aria-hidden="true">★★★</span
+                    ><span class="n">Lumiwick</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pick"
+                    role="tab"
+                    id="pick-storm-twins"
+                    aria-controls="raid-storm-twins"
+                    aria-selected="false"
+                    tabindex="-1"
+                    style="--el: var(--el-electric)"
+                  >
+                    <img
+                      src="../img/bosses/storm-twins.webp"
+                      alt=""
+                      width="400"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="s" aria-hidden="true">★★★</span
+                    ><span class="n">Storm Twins</span>
+                  </button>
+                  <!-- bosses:end -->
+                </div>
+              </div>
+            </div>
+            <div
+              class="way"
+              id="spire"
+              role="tabpanel"
+              aria-labelledby="tab-spire"
+              hidden
+            >
+              <picture class="way-art">
+                <source
+                  type="image/avif"
+                  srcset="
+                    ../img/modes/spire-640.avif   640w,
+                    ../img/modes/spire-960.avif   960w,
+                    ../img/modes/spire-1440.avif 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                />
+                <img
+                  src="../img/modes/spire-960.webp"
+                  srcset="
+                    ../img/modes/spire-640.webp   640w,
+                    ../img/modes/spire-960.webp   960w,
+                    ../img/modes/spire-1440.webp 1440w
+                  "
+                  sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
+                  alt="Một tầng Spire trong game: hai người chơi tung Tuyệt chiêu vào các Echo của tầng"
+                  width="1440"
+                  height="810"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <div class="way-tx">
+                <p class="count" data-i18n="block">
+                  <span data-count="70">70</span> tầng
+                </p>
+                <h3>Spire</h3>
+                <p data-i18n="block">
+                  <span data-count="7">7</span> khu, mỗi khu 10 tầng, có tinh
+                  anh ở lưng chừng và boss trên đỉnh. Leo solo hoặc rủ cả hội,
+                  tối đa 4 người.
+                </p>
+              </div>
+            </div>
+            <div
+              class="way way-plaza"
+              id="plaza"
+              role="tabpanel"
+              aria-labelledby="tab-plaza"
+              hidden
+            >
+              <p class="way-intro">
+                Giữa các trận, Plaza là chỗ cả đám tụ tập chill: lướt khắp nơi,
+                vẫy tay, nhảy nhót, đập tay với bạn bè, chạm vào ai là kết bạn
+                hoặc rủ vào tổ đội liền. Ngày đêm chạy theo đúng giờ của bạn.
+              </p>
+              <div class="plaza-show">
+                <div class="plaza-stage">
+                  <!-- places:start -->
+                  <figure
+                    class="plaza-scene"
+                    id="place-fountain"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-fountain"
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/fountain-640.avif   640w,
+                          ../img/plaza/fountain-1280.avif 1280w,
+                          ../img/plaza/fountain-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/fountain-640.webp"
+                        srcset="
+                          ../img/plaza/fountain-640.webp   640w,
+                          ../img/plaza/fountain-1280.webp 1280w,
+                          ../img/plaza/fountain-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Người chơi quanh đài phun nước ở Plaza vẫy tay và nhảy múa khi ngọc rơi trong Mưa Ngọc"
+                        width="1280"
+                        height="853"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Đài phun nước</b><span>Tung hộp quà, hứng ngọc</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene"
+                    id="place-runway"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-runway"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/runway-640.avif   640w,
+                          ../img/plaza/runway-1280.avif 1280w,
+                          ../img/plaza/runway-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/runway-640.webp"
+                        srcset="
+                          ../img/plaza/runway-640.webp   640w,
+                          ../img/plaza/runway-1280.webp 1280w,
+                          ../img/plaza/runway-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Một người chơi tạo dáng trên Sàn diễn khi đám đông bên dưới cổ vũ, tên hiện trên màn hình lớn"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Sàn diễn</b><span>Khoe skin, gom lượt cổ vũ</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene"
+                    id="place-photo"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-photo"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/photo-640.avif   640w,
+                          ../img/plaza/photo-1280.avif 1280w,
+                          ../img/plaza/photo-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/photo-640.webp"
+                        srcset="
+                          ../img/plaza/photo-640.webp   640w,
+                          ../img/plaza/photo-1280.webp 1280w,
+                          ../img/plaza/photo-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Một tấm polaroid từ Góc chụp ảnh: Blaze cùng Rin và Kai, sẵn sàng lưu vào album"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Góc chụp ảnh</b><span>Chụp một tấm cho album</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene"
+                    id="place-cafe"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-cafe"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/cafe-640.avif   640w,
+                          ../img/plaza/cafe-1280.avif 1280w,
+                          ../img/plaza/cafe-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/cafe-640.webp"
+                        srcset="
+                          ../img/plaza/cafe-640.webp   640w,
+                          ../img/plaza/cafe-1280.webp 1280w,
+                          ../img/plaza/cafe-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Người chơi ở xe Volt Boba, có tấm biển đồ uống miễn phí"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Volt Boba</b><span>Nước free: tăng tốc 30 giây</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene"
+                    id="place-pitch"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-pitch"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/pitch-640.avif   640w,
+                          ../img/plaza/pitch-1280.avif 1280w,
+                          ../img/plaza/pitch-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/pitch-640.webp"
+                        srcset="
+                          ../img/plaza/pitch-640.webp   640w,
+                          ../img/plaza/pitch-1280.webp 1280w,
+                          ../img/plaza/pitch-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Người chơi và trái bóng trên Sân Bóng Ngọc"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Sân Bóng Ngọc</b><span>Sút bóng vào khung thành</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene"
+                    id="place-track"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-track"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/track-640.avif   640w,
+                          ../img/plaza/track-1280.avif 1280w,
+                          ../img/plaza/track-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/track-640.webp"
+                        srcset="
+                          ../img/plaza/track-640.webp   640w,
+                          ../img/plaza/track-1280.webp 1280w,
+                          ../img/plaza/track-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Người chơi xếp hàng ở vạch xuất phát của Đường Lướt"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Đường Lướt</b><span>Chạy vòng, nhảy qua rào</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene"
+                    id="place-leader"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-leader"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/leader-640.avif   640w,
+                          ../img/plaza/leader-1280.avif 1280w,
+                          ../img/plaza/leader-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/leader-640.webp"
+                        srcset="
+                          ../img/plaza/leader-640.webp   640w,
+                          ../img/plaza/leader-1280.webp 1280w,
+                          ../img/plaza/leader-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Bảng Vua Tốc Độ với những vòng chạy nhanh nhất tuần này cạnh đường đua"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Bảng Vua Tốc Độ</b
+                      ><span>Những vòng nhanh nhất tuần này</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene"
+                    id="place-pond"
+                    role="tabpanel"
+                    aria-labelledby="pick-place-pond"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/plaza/pond-640.avif   640w,
+                          ../img/plaza/pond-1280.avif 1280w,
+                          ../img/plaza/pond-1600.avif 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                      />
+                      <img
+                        src="../img/plaza/pond-640.webp"
+                        srcset="
+                          ../img/plaza/pond-640.webp   640w,
+                          ../img/plaza/pond-1280.webp 1280w,
+                          ../img/plaza/pond-1600.webp 1600w
+                        "
+                        sizes="(min-width: 900px) 760px, 100vw"
+                        alt="Một người chơi câu cá trên bến khi phao chìm xuống, hai người bạn đứng phía sau"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Hồ câu cá</b><span>Thả câu, điền đầy Sổ Cá</span>
+                    </figcaption>
+                  </figure>
+                  <!-- places:end -->
+                </div>
+                <div
+                  class="plaza-picks"
+                  role="tablist"
+                  aria-label="Các địa điểm ở Plaza"
+                >
+                  <!-- place-picks:start -->
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-fountain"
+                    aria-controls="place-fountain"
+                    aria-selected="true"
+                    tabindex="0"
+                  >
+                    <img
+                      src="../img/plaza/fountain-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Đài phun nước</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-runway"
+                    aria-controls="place-runway"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/plaza/runway-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Sàn diễn</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-photo"
+                    aria-controls="place-photo"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/plaza/photo-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Góc chụp ảnh</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-cafe"
+                    aria-controls="place-cafe"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/plaza/cafe-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Volt Boba</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-pitch"
+                    aria-controls="place-pitch"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/plaza/pitch-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Sân Bóng Ngọc</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-track"
+                    aria-controls="place-track"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/plaza/track-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Đường Lướt</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-leader"
+                    aria-controls="place-leader"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/plaza/leader-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>VUA TỐC ĐỘ</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-place-pond"
+                    aria-controls="place-pond"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/plaza/pond-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Hồ câu cá</span>
+                  </button>
+                  <!-- place-picks:end -->
+                </div>
+              </div>
+              <ul class="plaza-facts" aria-label="Plaza trong nháy mắt">
+                <!-- plaza:start -->
+                <li><b>50</b><span>người chơi mỗi Plaza</span></li>
+                <li><b>15</b><span>phút giữa mỗi đợt Mưa Ngọc</span></li>
+                <li><b>6</b><span>nhiệm vụ mỗi ngày</span></li>
+                <!-- plaza:end -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="shop" aria-labelledby="shop-title">
+        <div class="wrap">
+          <!-- A painting from the game beside the chapter's title on a wide
+               screen, a strip behind it on a phone (site.css .chap-art). -->
+          <picture class="chap-art" aria-hidden="true" style="--focus: 60% 45%">
+            <source
+              type="image/avif"
+              srcset="
+                ../img/gallery/rest-hoi-an-960.avif   960w,
+                ../img/gallery/rest-hoi-an-1536.avif 1536w
+              "
+              sizes="(min-width: 900px) and (min-height: 501px) min(52vw, 760px), (orientation: landscape) and (max-height: 500px) min(60vw, 512px), 100vw"
+            />
+            <img
+              src="../img/gallery/rest-hoi-an-960.webp"
+              srcset="
+                ../img/gallery/rest-hoi-an-960.webp   960w,
+                ../img/gallery/rest-hoi-an-1536.webp 1536w
+              "
+              sizes="(min-width: 900px) and (min-height: 501px) min(52vw, 760px), (orientation: landscape) and (max-height: 500px) min(60vw, 512px), 100vw"
+              width="1536"
+              height="1024"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+          <header class="head" data-n="03">
+            <p class="eyebrow">Chất riêng của bạn</p>
+            <h2 class="lines-marks" id="shop-title">
+              Xuất hiện như huyền thoại
+            </h2>
+            <p class="sub">
+              Skin có màn ra sân và màn chiến thắng riêng, một bé thú cưng bầu
+              bạn và một cái ổ để về nhà. Thử đồ trong phòng thử đồ trước nha:
+              món nào cũng chỉ để lên đồ cho xịn, không bao giờ thêm sức mạnh.
+            </p>
+          </header>
+          <div class="tabs shop-tabs" role="tablist" aria-label="Shop">
+            <!-- shop-tabs:start -->
+            <button
+              type="button"
+              class="tab"
+              role="tab"
+              id="tab-skins"
+              aria-controls="skins"
+              aria-selected="true"
+              tabindex="0"
+              data-tabs="shop"
+            >
+              <span>Skin</span><span class="tab-new">Mới</span>
+            </button>
+            <button
+              type="button"
+              class="tab"
+              role="tab"
+              id="tab-heritage"
+              aria-controls="heritage"
+              aria-selected="false"
+              tabindex="-1"
+              data-tabs="shop"
+            >
+              <span>Bộ di sản</span>
+            </button>
+            <button
+              type="button"
+              class="tab"
+              role="tab"
+              id="tab-pets"
+              aria-controls="pets"
+              aria-selected="false"
+              tabindex="-1"
+              data-tabs="shop"
+            >
+              <span>Thú cưng</span><span class="tab-new">Mới</span>
+            </button>
+            <button
+              type="button"
+              class="tab"
+              role="tab"
+              id="tab-dens"
+              aria-controls="dens"
+              aria-selected="false"
+              tabindex="-1"
+              data-tabs="shop"
+            >
+              <span>Ổ</span></button
+            ><!-- shop-tabs:end -->
+          </div>
+          <div
+            class="shop-panel"
+            id="skins"
+            role="tabpanel"
+            aria-labelledby="tab-skins"
+          >
+            <div class="shop-show">
+              <div class="spot-wrap">
+                <!-- spotlight:start -->
+                <article
+                  class="spot r-mythical"
+                  id="spot-thunderglaze"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-thunderglaze"
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/voltkit-goldmend.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Men Sấm Sét trong phòng thử đồ của game, đang tung Tuyệt chiêu ở Giai đoạn III"
+                    >
+                      <source
+                        src="../media/skins/voltkit-goldmend.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Thần thoại · Hàn Vàng</p>
+                    <h3 class="lines-marks">Men Sấm Sét</h3>
+                    <p class="spot-k">Skin Voltkit</p>
+                    <p class="spot-d">
+                      Sứ trắng tráng men viền vàng, xinh hết nấc luôn: đồ riêng
+                      làm lại bằng sứ và vàng, chính bộ phận của mình hoá thiên
+                      thần ở Thức tỉnh II và vàng phát sáng ở III
+                    </p>
+                    <p class="spot-note">
+                      Mở khóa bằng 750 Mảnh Hư Không của Voltkit, kiếm từ raid,
+                      Spire và các trận đấu, rồi thức tỉnh dần khi bạn tiếp tục
+                      thắng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
+                  id="spot-cinder-medic"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-cinder-medic"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/pyranda-nova-vanguard.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Y Sĩ Tro Lửa trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/pyranda-nova-vanguard.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Tiên Phong Nova</p>
+                    <h3 class="lines-marks">Y Sĩ Tro Lửa</h3>
+                    <p class="spot-k">Skin Pyranda</p>
+                    <p class="spot-d">
+                      Bộ giáp anh hùng nguyên bản, hiệu ứng đặc trưng, màn đáp
+                      đất và ăn mừng riêng
+                    </p>
+                    <p class="spot-note">
+                      Kèm màn ra sân và màn chiến thắng riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
+                  id="spot-storm-corsair"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-storm-corsair"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/voltkit-sky-pirates.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Hải Tặc Bão Tố trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/voltkit-sky-pirates.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Hải Tặc Trời</p>
+                    <h3 class="lines-marks">Hải Tặc Bão Tố</h3>
+                    <p class="spot-k">Skin Voltkit</p>
+                    <p class="spot-d">
+                      Mũ ba góc và áo choàng thuyền trưởng hải tặc trời, hiệu
+                      ứng đặc trưng, màn thả neo ra sân và rương báu ăn mừng
+                    </p>
+                    <p class="spot-note">
+                      Kèm màn ra sân và màn chiến thắng riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
+                  id="spot-sun-sovereign"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-sun-sovereign"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/sunbara-sun-dynasty.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Quân Vương Mặt Trời trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/sunbara-sun-dynasty.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Vương Triều Mặt Trời</p>
+                    <h3 class="lines-marks">Quân Vương Mặt Trời</h3>
+                    <p class="spot-k">Skin Sunbara</p>
+                    <p class="spot-d">
+                      Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly
+                      phát sáng, màn khảm mặt trời ra sân và bình minh dang cánh
+                      ăn mừng
+                    </p>
+                    <p class="spot-note">
+                      Kèm màn ra sân và màn chiến thắng riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-mythical"
+                  id="spot-hellforge"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-hellforge"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/cindrake-sunforged.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Lò Rèn Địa Ngục trong phòng thử đồ của game, đang tung Tuyệt chiêu ở Giai đoạn III"
+                    >
+                      <source
+                        src="../media/skins/cindrake-sunforged.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Thần thoại · Hiệp Sĩ Hư Không</p>
+                    <h3 class="lines-marks">Lò Rèn Địa Ngục</h3>
+                    <p class="spot-k">Skin Cindrake</p>
+                    <p class="spot-d">Sừng sắt đen và mào lửa địa ngục đen</p>
+                    <p class="spot-note">
+                      Mở khóa bằng 750 Mảnh Hư Không của Cindrake, kiếm từ raid,
+                      Spire và các trận đấu, rồi thức tỉnh dần khi bạn tiếp tục
+                      thắng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-mythical"
+                  id="spot-sky-curtain"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-sky-curtain"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/borealis-victory.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Kết màn Rèm Trời trong phòng thử đồ của game, đang diễn trên Voltkit"
+                    >
+                      <source
+                        src="../media/skins/borealis-victory.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Thần thoại · Cực Quang</p>
+                    <h3 class="lines-marks">Kết màn Rèm Trời</h3>
+                    <p class="spot-k">Màn chiến thắng cho mọi tướng</p>
+                    <p class="spot-d">
+                      Cả bầu trời gợn sóng ánh sáng sau lưng bạn
+                    </p>
+                    <p class="spot-note">Tướng nào cũng dùng được.</p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <!-- spotlight:end -->
+              </div>
+              <div
+                class="shop-picks"
+                role="tablist"
+                aria-label="Món đồ trong Shop"
+              >
+                <!-- picks:start -->
+                <button
+                  type="button"
+                  class="shop-pick r-mythical"
+                  role="tab"
+                  id="pick-shop-thunderglaze"
+                  aria-controls="spot-thunderglaze"
+                  aria-selected="true"
+                  tabindex="0"
+                >
+                  <img
+                    src="../img/skins/voltkit-goldmend-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Men Sấm Sét</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-cinder-medic"
+                  aria-controls="spot-cinder-medic"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/pyranda-nova-vanguard-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Y Sĩ Tro Lửa</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-storm-corsair"
+                  aria-controls="spot-storm-corsair"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/voltkit-sky-pirates-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Hải Tặc Bão Tố</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-sun-sovereign"
+                  aria-controls="spot-sun-sovereign"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/sunbara-sun-dynasty-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Quân Vương Mặt Trời</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-mythical"
+                  role="tab"
+                  id="pick-shop-hellforge"
+                  aria-controls="spot-hellforge"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/cindrake-sunforged-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Lò Rèn Địa Ngục</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-mythical"
+                  role="tab"
+                  id="pick-shop-sky-curtain"
+                  aria-controls="spot-sky-curtain"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/borealis-victory-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Kết màn Rèm Trời</span>
+                </button>
+                <!-- picks:end -->
+              </div>
+            </div>
+          </div>
+          <!-- extras:start -->
+          <div
+            class="shop-panel"
+            id="heritage"
+            role="tabpanel"
+            aria-labelledby="tab-heritage"
+            hidden
+          >
+            <div class="shop-show">
+              <div class="spot-wrap">
+                <article
+                  class="spot r-legendary"
+                  id="spot-hon-viet"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-hon-viet"
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/halcyra-hon-viet.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Chim Lạc Đông Sơn trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/halcyra-hon-viet.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Hồn Việt</p>
+                    <h3 class="lines-marks">Chim Lạc Đông Sơn</h3>
+                    <p class="spot-k">Skin Halcyra</p>
+                    <p class="spot-d">
+                      Một hình tượng văn hóa Việt trong trang phục đầy đủ, đạo
+                      cụ kể chuyện, hoa văn phát sáng, màn trống đồng ra sân và
+                      đèn lồng ăn mừng
+                    </p>
+                    <p class="spot-note">
+                      Di sản Việt Nam, làm bằng cả tấm lòng: 18 hình tượng, mỗi
+                      tướng 1 bộ, bộ nào cũng có câu chuyện riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
+                  id="spot-wa-no-kokoro"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-wa-no-kokoro"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/auralynx-wa-no-kokoro.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Maneki Neko trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/auralynx-wa-no-kokoro.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Wa no Kokoro</p>
+                    <h3>Maneki Neko</h3>
+                    <p class="spot-k">Skin Auralynx</p>
+                    <p class="spot-d">
+                      Một nhân vật di sản Nhật Bản lên full trang phục kèm đạo
+                      cụ kể chuyện, lồng đèn và đồ thêu phát sáng, màn đáp giữa
+                      vòng lồng đèn và pháo hoa hanabi ăn mừng
+                    </p>
+                    <p class="spot-note">
+                      Di sản Nhật Bản, làm bằng cả tấm lòng: 18 hình tượng, mỗi
+                      tướng 1 bộ, bộ nào cũng có câu chuyện riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
+                  id="spot-arirang"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-arirang"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/mystowl-arirang.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Seonbi trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/mystowl-arirang.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Arirang</p>
+                    <h3>Seonbi</h3>
+                    <p class="spot-k">Skin Mystowl</p>
+                    <p class="spot-d">
+                      Một nhân vật di sản Hàn Quốc diện hanbok kèm đạo cụ kể
+                      chuyện, norigae hoặc lồng đèn phát sáng, màn đáp trên tấm
+                      bojagi và dải ruy băng sangmo ăn mừng
+                    </p>
+                    <p class="spot-note">
+                      Di sản Hàn Quốc, làm bằng cả tấm lòng: 18 hình tượng, mỗi
+                      tướng 1 bộ, bộ nào cũng có câu chuyện riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
+                  id="spot-hua-yun"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-hua-yun"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/cindrake-hua-yun.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Wu Long trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/cindrake-hua-yun.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Hua Yun</p>
+                    <h3>Wu Long</h3>
+                    <p class="spot-k">Skin Cindrake</p>
+                    <p class="spot-d">
+                      Một nhân vật di sản Trung Hoa lên full trang phục kèm đạo
+                      cụ kể chuyện, nút thắt Trung Hoa hoặc lồng đèn phát sáng,
+                      màn đáp trên hoa văn cắt giấy và rồng lụa ăn mừng
+                    </p>
+                    <p class="spot-note">
+                      Di sản Trung Hoa, làm bằng cả tấm lòng: 18 hình tượng, mỗi
+                      tướng 1 bộ, bộ nào cũng có câu chuyện riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
+                  id="spot-alma-mexicana"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-alma-mexicana"
+                  hidden
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="../img/skins/coilemur-alma-mexicana.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Luchador trong phòng thử đồ của game, đang diễn màn chiến thắng"
+                    >
+                      <source
+                        src="../media/skins/coilemur-alma-mexicana.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Dừng chuyển động"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Truyền kỳ · Alma Mexicana</p>
+                    <h3>Luchador</h3>
+                    <p class="spot-k">Skin Coilemur</p>
+                    <p class="spot-d">
+                      Một nhân vật di sản Mexico lên full trang phục kèm đạo cụ
+                      kể chuyện, đồ thêu và papel picado phát sáng, màn đáp giữa
+                      hoa vạn thọ và papel picado ăn mừng
+                    </p>
+                    <p class="spot-note">
+                      Di sản Mexico, làm bằng cả tấm lòng: 18 hình tượng, mỗi
+                      tướng 1 bộ, bộ nào cũng có câu chuyện riêng.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Thử trong Shop</a
+                    >
+                  </div>
+                </article>
+              </div>
+              <div
+                class="shop-picks shop-picks-5"
+                role="tablist"
+                aria-label="Bộ di sản"
+              >
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-hon-viet"
+                  aria-controls="spot-hon-viet"
+                  aria-selected="true"
+                  tabindex="0"
+                >
+                  <img
+                    src="../img/skins/halcyra-hon-viet-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Hồn Việt</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-wa-no-kokoro"
+                  aria-controls="spot-wa-no-kokoro"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/auralynx-wa-no-kokoro-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Wa no Kokoro</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-arirang"
+                  aria-controls="spot-arirang"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/mystowl-arirang-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Arirang</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-hua-yun"
+                  aria-controls="spot-hua-yun"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/cindrake-hua-yun-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Hua Yun</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-alma-mexicana"
+                  aria-controls="spot-alma-mexicana"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="../img/skins/coilemur-alma-mexicana-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Alma Mexicana</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="shop-panel"
+            id="pets"
+            role="tabpanel"
+            aria-labelledby="tab-pets"
+            hidden
+          >
+            <div class="extra">
+              <div class="extra-tx">
+                <h3 class="lines-marks">Thú cưng kề bên</h3>
+                <p>
+                  Một bé đồng hành tí hon theo tướng của bạn vào trận và dạo
+                  khắp Plaza, biểu cảm cùng bạn và nhảy múa khi phe bạn thắng
+                  hiệp. 3 loài, 63 bộ đồ để diện, và mỗi bộ được thử miễn phí
+                  một ngày. Bộ Thần thoại còn có màn ra sân, hào quang và chiêu
+                  đặc trưng riêng.
+                </p>
+                <p class="extra-note">
+                  Sức mạnh thú cưng có tác dụng khi đấu bot, boss và Spire, và
+                  bot cũng mang thú cưng cùng loài. Khi đấu với người thật, thú
+                  cưng chỉ đi cho vui thôi nha.
+                </p>
+              </div>
+              <div class="plaza-show pet-show">
+                <div class="plaza-stage">
+                  <figure
+                    class="plaza-scene pet-scene"
+                    id="pet-sproutling"
+                    role="tabpanel"
+                    aria-labelledby="pick-pet-sproutling"
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/pets/sproutling-640.avif   640w,
+                          ../img/pets/sproutling-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/pets/sproutling-640.webp"
+                        srcset="
+                          ../img/pets/sproutling-640.webp   640w,
+                          ../img/pets/sproutling-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sproutling mặc Hạt Giống Thế Giới, trên sân khấu Thú cưng của Shop"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Sproutling</b
+                      ><span
+                        >Một tinh linh mầm non ngân nga hồi máu cho bạn. Sức
+                        mạnh: Hồi phục.</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene pet-scene"
+                    id="pet-quillpup"
+                    role="tabpanel"
+                    aria-labelledby="pick-pet-quillpup"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/pets/quillpup-640.avif   640w,
+                          ../img/pets/quillpup-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/pets/quillpup-640.webp"
+                        srcset="
+                          ../img/pets/quillpup-640.webp   640w,
+                          ../img/pets/quillpup-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Quillpup mặc Vua Sao Chổi, trên sân khấu Thú cưng của Shop"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Quillpup</b
+                      ><span
+                        >Một bé cún xù gai cắn trả giùm bạn. Sức mạnh: Gai
+                        nhọn.</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene pet-scene"
+                    id="pet-shellkin"
+                    role="tabpanel"
+                    aria-labelledby="pick-pet-shellkin"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/pets/shellkin-640.avif   640w,
+                          ../img/pets/shellkin-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/pets/shellkin-640.webp"
+                        srcset="
+                          ../img/pets/shellkin-640.webp   640w,
+                          ../img/pets/shellkin-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Shellkin mặc Thủy Quái Cổ Đại, trên sân khấu Thú cưng của Shop"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Shellkin</b
+                      ><span
+                        >Một bé rùa tí hon lấy mai đỡ những đòn nặng. Sức mạnh:
+                        Hộ thân.</span
+                      >
+                    </figcaption>
+                  </figure>
+                </div>
+                <div
+                  class="plaza-picks plaza-picks-3"
+                  role="tablist"
+                  aria-label="Thú cưng"
+                >
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-pet-sproutling"
+                    aria-controls="pet-sproutling"
+                    aria-selected="true"
+                    tabindex="0"
+                  >
+                    <img
+                      src="../img/pets/sproutling-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Sproutling</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-pet-quillpup"
+                    aria-controls="pet-quillpup"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/pets/quillpup-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Quillpup</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-pet-shellkin"
+                    aria-controls="pet-shellkin"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/pets/shellkin-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Shellkin</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="shop-panel"
+            id="dens"
+            role="tabpanel"
+            aria-labelledby="tab-dens"
+            hidden
+          >
+            <div class="extra">
+              <div class="extra-tx">
+                <h3 class="lines-marks">Ổ của riêng bạn</h3>
+                <p>
+                  Chọn căn phòng cho sảnh của bạn chill. 8 ổ: 3 ổ miễn phí, 2 ổ
+                  mở khóa khi lên cấp và 3 ổ nữa trong Shop. Tổ đội của bạn sẽ
+                  tụ tập ở ổ của trưởng nhóm.
+                </p>
+              </div>
+              <div class="plaza-show den-show">
+                <div class="plaza-stage">
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-club"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-club"
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/club-640.avif   640w,
+                          ../img/dens/club-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/club-640.webp"
+                        srcset="
+                          ../img/dens/club-640.webp   640w,
+                          ../img/dens/club-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Hội quán"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Hội quán</b><span>Miễn phí</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-locker"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-locker"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/locker-640.avif   640w,
+                          ../img/dens/locker-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/locker-640.webp"
+                        srcset="
+                          ../img/dens/locker-640.webp   640w,
+                          ../img/dens/locker-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Phòng thay đồ"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Phòng thay đồ</b><span>Miễn phí</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-tree"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-tree"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/tree-640.avif   640w,
+                          ../img/dens/tree-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/tree-640.webp"
+                        srcset="
+                          ../img/dens/tree-640.webp   640w,
+                          ../img/dens/tree-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Nhà trên cây"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Nhà trên cây</b><span>Miễn phí</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-dojo"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-dojo"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/dojo-640.avif   640w,
+                          ../img/dens/dojo-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/dojo-640.webp"
+                        srcset="
+                          ../img/dens/dojo-640.webp   640w,
+                          ../img/dens/dojo-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Võ đường"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Võ đường</b><span>Mở ở cấp 8</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-beach"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-beach"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/beach-640.avif   640w,
+                          ../img/dens/beach-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/beach-640.webp"
+                        srcset="
+                          ../img/dens/beach-640.webp   640w,
+                          ../img/dens/beach-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Chòi biển"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Chòi biển</b><span>Mở ở cấp 15</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-cabin"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-cabin"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/cabin-640.avif   640w,
+                          ../img/dens/cabin-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/cabin-640.webp"
+                        srcset="
+                          ../img/dens/cabin-640.webp   640w,
+                          ../img/dens/cabin-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Cabin tuyết"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Cabin tuyết</b><span>Ở Shop</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-roof"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-roof"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/roof-640.avif   640w,
+                          ../img/dens/roof-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/roof-640.webp"
+                        srcset="
+                          ../img/dens/roof-640.webp   640w,
+                          ../img/dens/roof-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Sân thượng"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Sân thượng</b><span>Ở Shop</span>
+                    </figcaption>
+                  </figure>
+                  <figure
+                    class="plaza-scene den-scene"
+                    id="den-space"
+                    role="tabpanel"
+                    aria-labelledby="pick-den-space"
+                    hidden
+                  >
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset="
+                          ../img/dens/space-640.avif   640w,
+                          ../img/dens/space-1280.avif 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                      />
+                      <img
+                        src="../img/dens/space-640.webp"
+                        srcset="
+                          ../img/dens/space-640.webp   640w,
+                          ../img/dens/space-1280.webp 1280w
+                        "
+                        sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
+                        alt="Sảnh trong ổ Boong vũ trụ"
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                    <figcaption>
+                      <b>Boong vũ trụ</b><span>Ở Shop</span>
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="plaza-picks" role="tablist" aria-label="Ổ">
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-club"
+                    aria-controls="den-club"
+                    aria-selected="true"
+                    tabindex="0"
+                  >
+                    <img
+                      src="../img/dens/club-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Hội quán</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-locker"
+                    aria-controls="den-locker"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/dens/locker-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Phòng thay đồ</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-tree"
+                    aria-controls="den-tree"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/dens/tree-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Nhà trên cây</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-dojo"
+                    aria-controls="den-dojo"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/dens/dojo-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Võ đường</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-beach"
+                    aria-controls="den-beach"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/dens/beach-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Chòi biển</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-cabin"
+                    aria-controls="den-cabin"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/dens/cabin-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Cabin tuyết</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-roof"
+                    aria-controls="den-roof"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/dens/roof-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Sân thượng</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="plaza-pick"
+                    role="tab"
+                    id="pick-den-space"
+                    aria-controls="den-space"
+                    aria-selected="false"
+                    tabindex="-1"
+                  >
+                    <img
+                      src="../img/dens/space-thumb.webp"
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      decoding="async"
+                    /><span>Boong vũ trụ</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- extras:end -->
+        </div>
+      </section>
+
+      <section class="band app" id="mobile" aria-labelledby="mobile-title">
+        <div class="wrap app-in">
+          <div class="app-tx">
+            <header class="head" data-n="04">
+              <p class="eyebrow">Điện thoại</p>
+              <h2 class="lines-marks" id="mobile-title">App ra mắt rồi nè!</h2>
+              <p class="sub">
+                Làm riêng cho điện thoại cầm ngang, nút bấm vừa khít ngón cái.
+                TussleTails cho iPhone và iPad có trên App Store rồi, miễn phí
+                luôn: vẫn tài khoản đó, vẫn tiến độ đó. Trên Android thì cài
+                thẳng từ Chrome luôn: không cần store, khỏi phải chờ.
+              </p>
+            </header>
+            <div class="cta">
+              <a class="btn btn-play" href="https://play.tussletails.com/"
+                >Chơi trên trình duyệt</a
+              >
+              <!-- On an Android phone only (site.js). An iPhone has the App
+                   Store badge below. -->
+              <a
+                class="btn btn-ghost"
+                href="#android-install"
+                data-android
+                hidden
+                >Cài trên Android</a
+              >
+            </div>
+          </div>
+          <div class="app-side">
+            <figure class="phone">
+              <picture>
+                <img
+                  src="../img/shots/2-duel-720.webp"
+                  srcset="
+                    ../img/shots/2-duel-720.webp   720w,
+                    ../img/shots/2-duel-1280.webp 1280w
+                  "
+                  sizes="(min-width: 900px) 560px, 92vw"
+                  alt="Game trên điện thoại cầm ngang: một trận đấu tay đôi, một raid, Plaza và một trận 2v2, nút cảm ứng nằm ngay dưới ngón cái"
+                  width="1280"
+                  height="589"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <!-- Then, in turn on their own (site.css .phone-next): a raid, the
+                   Plaza and a 2v2, from the README's pictures (make-images.py).
+                   The duel's words say it for all of them. -->
+              <img
+                class="phone-next"
+                src="../img/shots/phone-raid-720.webp"
+                srcset="
+                  ../img/shots/phone-raid-720.webp   720w,
+                  ../img/shots/phone-raid-1280.webp 1280w
+                "
+                sizes="(min-width: 900px) 560px, 92vw"
+                alt=""
+                width="1280"
+                height="591"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                class="phone-next"
+                src="../img/shots/phone-plaza-720.webp"
+                srcset="
+                  ../img/shots/phone-plaza-720.webp   720w,
+                  ../img/shots/phone-plaza-1280.webp 1280w
+                "
+                sizes="(min-width: 900px) 560px, 92vw"
+                alt=""
+                width="1280"
+                height="591"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                class="phone-next"
+                src="../img/shots/phone-teams-720.webp"
+                srcset="
+                  ../img/shots/phone-teams-720.webp   720w,
+                  ../img/shots/phone-teams-1280.webp 1280w
+                "
+                sizes="(min-width: 900px) 560px, 92vw"
+                alt=""
+                width="1280"
+                height="591"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <ul class="stores" aria-label="Tải app">
+              <!-- On the App Store since 21 Dec 2026: Apple's official badge,
+                   its file unchanged (docs/website.md, "The iPhone and iPad
+                   app"). site-i18n.ts puts in each language's own. -->
+              <li class="store has-icon">
+                <img
+                  class="store-icon"
+                  src="../icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">Ra mắt rồi</span
+                ><span class="store-n is-apple">iPhone</span
+                ><a
+                  class="store-badge"
+                  href="https://apps.apple.com/app/id6834571864"
+                  ><img
+                    src="../badges/app-store-vi.svg"
+                    alt="Tải về trên App Store"
+                    width="120"
+                    height="40"
+                    loading="lazy"
+                /></a>
+              </li>
+              <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
+                   as a web app (docs/mobile-pwa.md), so two steps, no store. -->
+              <li class="store has-icon" id="android-install">
+                <img
+                  class="store-icon"
+                  src="../icon-192.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                />
+                <span class="store-k">Cài từ Chrome</span
+                ><span class="store-n">Android</span
+                ><span class="store-d" data-i18n="block"
+                  >Mở
+                  <a href="https://play.tussletails.com/">game trong Chrome</a>,
+                  chạm menu ba chấm, rồi chọn Cài đặt ứng dụng</span
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p class="wrap foot-word" aria-hidden="true">TussleTails</p>
+      <div class="wrap foot-in">
+        <p class="brand foot-brand">
+          <img
+            src="../favicon-32.png"
+            width="32"
+            height="32"
+            alt=""
+            loading="lazy"
+          /><span>TussleTails</span>
+        </p>
+        <nav class="foot-nav" aria-label="Chân trang">
+          <a href="https://play.tussletails.com/">Chơi</a>
+          <a href="/account/">Tài khoản</a>
+          <a href="/support/">Hỗ trợ</a>
+          <a href="/privacy/">Quyền riêng tư</a>
+          <a
+            class="foot-ig"
+            href="https://www.instagram.com/tussletails/"
+            target="_blank"
+            rel="noopener"
+            ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <defs>
+                <radialGradient id="ig-app" cx="0.3" cy="1.07" r="1.3">
+                  <stop offset="0" stop-color="#fdf497" />
+                  <stop offset="0.05" stop-color="#fdf497" />
+                  <stop offset="0.45" stop-color="#fd5949" />
+                  <stop offset="0.6" stop-color="#d6249f" />
+                  <stop offset="0.9" stop-color="#285aeb" />
+                </radialGradient>
+              </defs>
+              <rect width="24" height="24" rx="6" fill="url(#ig-app)" />
+              <g fill="none" stroke="#fff" stroke-width="1.8">
+                <rect x="5" y="5" width="14" height="14" rx="4" />
+                <circle cx="12" cy="12" r="3.3" />
+              </g>
+              <circle cx="16.4" cy="7.6" r="1.1" fill="#fff" /></svg
+            >Instagram</a
+          >
+          <a href="mailto:privacy@tussletails.com">privacy@tussletails.com</a>
+        </nav>
+        <nav class="foot-langs" aria-label="Ngôn ngữ">
+          <a href="/" hreflang="en" lang="en" data-lang="en">English</a>
+          <a
+            href="/vi/"
+            hreflang="vi"
+            lang="vi"
+            data-lang="vi"
+            aria-current="true"
+            >Tiếng Việt</a
+          >
+          <a href="/es/" hreflang="es" lang="es" data-lang="es">Español</a>
+          <a
+            href="/zh-Hans/"
+            hreflang="zh-Hans"
+            lang="zh-Hans"
+            data-lang="zh-Hans"
+            >简体中文</a
+          >
+          <a href="/ja/" hreflang="ja" lang="ja" data-lang="ja">日本語</a>
+          <a href="/ko/" hreflang="ko" lang="ko" data-lang="ko">한국어</a>
+        </nav>
+        <p class="copy">
+          © 2026 TussleTails. All creatures, art and names are original to the
+          game.
+        </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
+        </p>
+      </div>
+    </footer>
+    <script src="../to-top.js" defer></script>
+    <script type="application/json" id="site-lines">
+      {
+        "Play motion": "Bật chuyển động",
+        "Pause motion": "Dừng chuyển động",
+        "Burns": "Gây bỏng",
+        "Paralyzes": "Gây tê liệt",
+        "Slows": "Làm chậm",
+        "Stuns": "Gây choáng",
+        "Freezes": "Đóng băng",
+        "Silences": "Câm lặng",
+        "Roots": "Trói chân",
+        "Blinds": "Làm mù",
+        "Confuses": "Gây rối trí",
+        "Taunts": "Khiêu khích",
+        "Leashes": "Xích lại",
+        "Grounds": "Kéo xuống đất",
+        "Mythical": "Thần thoại",
+        "Legendary": "Truyền kỳ",
+        "Epic": "Sử thi",
+        "Rare": "Hiếm",
+        "Common": "Thường",
+        "casting its ultimate at Stage III": "đang tung Tuyệt chiêu ở Giai đoạn III",
+        "playing its victory": "đang diễn màn chiến thắng",
+        "Close": "Đóng",
+        "Mid": "Vừa",
+        "Long": "Xa",
+        "Basic": "Đánh thường",
+        "Skill {n}": "Chiêu {n}",
+        "Ultimate": "Tuyệt chiêu",
+        "{n} damage": "{n} dame",
+        "every {n}s": "mỗi {n}s",
+        "{n}s cooldown": "Hồi chiêu {n}s",
+        "Charges from the ultimate meter": "Tích từ thanh Tuyệt chiêu",
+        "{name} in {skin}, {plays}": "{name} mặc {skin}, {plays}",
+        "in the game's fitting room": "trong phòng thử đồ của game",
+        "{name}, the Classic look, playing its entrance and then its victory": "{name}, ngoại hình gốc, đang diễn màn ra sân rồi tới màn chiến thắng",
+        "Classic": "Gốc",
+        "Health": "Máu",
+        "Speed": "Tốc độ",
+        "Reach": "Tầm",
+        "Passive: {text}": "Nội tại: {text}",
+        "Ult": "Tuyệt",
+        "Showing {shown} of {total} skins · see them all in the Shop": "Đang hiện {shown}/{total} skin · xem hết trong Shop nha"
+      }
+    </script>
+  </body>
+</html>

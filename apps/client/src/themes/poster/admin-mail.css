@@ -1,0 +1,158 @@
+/* The admin panel's Mail section (admin/admin-mail.ts): the form, its gift
+   pickers and the preview, which is the System tab's own row (mail.css). */
+
+:root[data-ui="poster"] .adm-mail {
+  display: grid;
+  gap: 12px;
+}
+:root[data-ui="poster"]
+  .adm-mail
+  :is(input:not([type="checkbox"]), textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--fill-well, var(--ink-2));
+  color: var(--ui-text);
+  font: 400 calc(14px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .adm-mail textarea {
+  resize: vertical;
+}
+:root[data-ui="poster"] .adm-mail :is(input, textarea, select):focus-visible {
+  border-color: var(--el);
+  outline: none;
+}
+:root[data-ui="poster"] .adm-mail-gift {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"] .adm-mail-gift legend {
+  padding: 0 4px;
+  color: var(--ui-text);
+  font-weight: 800;
+}
+:root[data-ui="poster"] .adm-mail-gift legend small,
+:root[data-ui="poster"] .adm-mail-caps {
+  color: var(--ui-dim);
+  font-weight: 400;
+}
+:root[data-ui="poster"] .adm-mail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+:root[data-ui="poster"] .adm-mail-grid label {
+  display: grid;
+  gap: 4px;
+}
+:root[data-ui="poster"] .adm-mail-grid label > span,
+:root[data-ui="poster"] .adm-mail-preview-label {
+  color: var(--ui-dim);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .adm-mail-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+:root[data-ui="poster"] .adm-mail-picks select {
+  flex: 1 1 200px;
+  width: auto;
+}
+:root[data-ui="poster"] .adm-mail-picked {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 10px;
+  background: var(--el);
+  color: var(--ink);
+  font-weight: 800;
+}
+:root[data-ui="poster"] .adm-mail-picked button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .adm-mail-find {
+  display: flex;
+  gap: 8px;
+}
+:root[data-ui="poster"] .adm-mail-find .adm-search-box {
+  flex: 1;
+}
+:root[data-ui="poster"] .adm-mail-find .adm-btn {
+  min-height: 44px;
+}
+:root[data-ui="poster"] .adm-mail-to {
+  margin: 0;
+}
+:root[data-ui="poster"] .adm-mail-preview {
+  display: grid;
+  gap: 6px;
+}
+:root[data-ui="poster"] .adm-mail-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .adm-mail-gift-line {
+  margin: 0;
+  color: var(--ui-text);
+}
+:root[data-ui="poster"] .adm-mail-confirm-note {
+  margin: 8px 0 0;
+  color: var(--ui-dim);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+/* Translations: folded until opened (or one is written); each language a
+   title and a message, in its own block. */
+:root[data-ui="poster"] .adm-mail-langs-fold {
+  padding: 10px;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"] .adm-mail-langs-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ui-text);
+  font-weight: 800;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .adm-mail-langs-fold > summary small {
+  color: var(--ui-dim);
+  font-weight: 400;
+}
+:root[data-ui="poster"] .adm-mail-lang {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+:root[data-ui="poster"] .adm-mail-lang legend {
+  margin-bottom: 4px;
+  color: var(--ui-dim);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+:root[data-ui="poster"] .adm-mail-langs > button {
+  min-height: 44px;
+}

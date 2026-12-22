@@ -1,0 +1,198 @@
+name: Android app
+# The Android app (docs/android-app.md): the built game inside Capacitor's
+# Android shell. Every run builds a test APK and checks it on an emulator.
+# - A pull request that changes the Android app's own files: the APK as the
+#   run's artifact.
+# - Each push to main that changes the game: the same, and the APK as the
+#   "android-test" pre-release, one fixed link the owner opens on the phone.
+# - With the upload key in the repository's secrets, also the signed release
+#   bundle (AAB) for Google Play and a release APK signed the same way.
+#   Without them, signing is skipped and said so.
+on:
+  pull_request:
+    paths:
+      - "apps/client/android/**"
+      - "apps/client/capacitor.config.ts"
+      - "apps/client/package.json"
+      - "apps/client/src/native.ts"
+      - "apps/client/src/native-app/**"
+      - "package-lock.json"
+      - "scripts/android/**"
+      - "scripts/check-native-env.mjs"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/client/**"
+      - "packages/shared/**"
+      - "package-lock.json"
+      - "scripts/android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+# Only the newest build of a branch matters: a newer push replaces a run
+# still waiting. On main a running build finishes, as in ci.yml: with merges
+# minutes apart, cancelling it cancelled every android-test release step
+# (21 Dec 2026, #1523's merge and the next).
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # Every upload to Play needs a higher versionCode (app/build.gradle).
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      HAS_UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      # The public addresses and Supabase's publishable key
+      # (scripts/android/public-build-env.mjs): repository variables first.
+      - name: Public build settings
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: node scripts/android/public-build-env.mjs >> "$GITHUB_ENV"
+      - run: npm run android:build
+      # The debug key stays the same between runs, so a newer test APK
+      # installs over an older one (Android refuses a different signature).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+      - name: Test APK
+        working-directory: apps/client/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Name the APK
+        run: |
+          mkdir -p android-out
+          cp apps/client/android/app/build/outputs/apk/debug/app-debug.apk \
+            "android-out/TussleTails-test-${GITHUB_SHA::7}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tussletails-test-apk
+          path: android-out/*.apk
+          retention-days: 30
+      # The release build for Google Play, signed with the upload key
+      # (docs/android-app.md, "Signing"). Pull requests from forks and a
+      # repository without the secrets skip it.
+      - name: Upload key
+        if: env.HAS_UPLOAD_KEY == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: Signed release (AAB and APK)
+        if: env.HAS_UPLOAD_KEY == 'true'
+        working-directory: apps/client/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon bundleRelease assembleRelease
+          cp app/build/outputs/bundle/release/app-release.aab \
+            "../../../android-out/TussleTails-${ANDROID_VERSION_CODE}.aab"
+          cp app/build/outputs/apk/release/app-release.apk \
+            "../../../android-out/TussleTails-release-${ANDROID_VERSION_CODE}.apk"
+      - name: No upload key
+        if: env.HAS_UPLOAD_KEY != 'true'
+        run: echo "::notice::No upload key in the repository's secrets, so no signed release bundle (docs/android-app.md, Signing)."
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_UPLOAD_KEY == 'true'
+        with:
+          name: tussletails-release-aab
+          path: |
+            android-out/*.aab
+            android-out/TussleTails-release-*.apk
+          retention-days: 90
+      - name: Forget the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  emulator:
+    # The APK installs, starts and runs the game on an Android 15 emulator
+    # (scripts/android/smoke.mjs).
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: tussletails-test-apk
+          path: android-out
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL || 'https://element-arena-np34.onrender.com' }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: node scripts/android/smoke.mjs android-out/TussleTails-test-*.apk smoke-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-smoke
+          path: smoke-out
+          retention-days: 14
+
+  test-release:
+    # One fixed link to the newest test APK from main, for the owner's phone:
+    # https://github.com/litojace/element-arena/releases/download/android-test/TussleTails-test.apk
+    needs: emulator
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tussletails-test-apk
+          path: android-out
+      # Updated in place: the link never goes missing, even if a run stops
+      # half way. The tag moves to the build's commit.
+      - name: Update the android-test pre-release
+        run: |
+          cp android-out/TussleTails-test-*.apk android-out/TussleTails-test.apk
+          title="Android pre-release test build (${GITHUB_SHA::7})"
+          notes="Pre-release test build of the Android app, from main (commit ${GITHUB_SHA::7}), for testing on our own phones. Signed with a test key. How to install it: docs/android-app.md, \"Install the test APK\"."
+          if gh release view android-test > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/android-test" \
+              -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            gh release upload android-test android-out/TussleTails-test.apk --clobber
+            gh release edit android-test --prerelease --title "$title" --notes "$notes"
+          else
+            gh release create android-test android-out/TussleTails-test.apk \
+              --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          fi

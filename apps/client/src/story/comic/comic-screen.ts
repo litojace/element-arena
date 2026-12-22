@@ -1,0 +1,291 @@
+/**
+ * The comic screen: a story comic read page by page over whatever screen
+ * opened it, as a motion comic. Tap the page (or Next, Space, Enter, →) for
+ * the next panel, and a tap while a panel still plays finishes its motion
+ * at once; Back (or ←) takes a step back; replies wait for a pick; Auto
+ * turns panels by itself once each has played and been read; hold Skip to
+ * leave (Esc, or Skip pressed from the keyboard, leaves at once).
+ *
+ * The newest panel plays: its rigs move, its camera drifts, its words pop
+ * in (comic-stage.ts, story.css). Panels fade in; with Reduce motion they
+ * only fade, holding their stills.
+ *
+ * Everything is painted when it opens; reading it only shows, hides and
+ * plays what was made. Behind the story flag (story-flag.ts): no player can
+ * open it yet.
+ */
+import { keepBubblesFitted } from "./comic-bubbles";
+import { t } from "../../i18n";
+import type { Comic } from "./comic-types";
+import { buildPanel } from "./comic-panel";
+import { ComicStage, type ComicYou } from "./comic-stage";
+import { motionEnds, panelMs } from "./comic-timing";
+import { ComicCues } from "./comic-cues";
+import { ComicMusic } from "./comic-music";
+import type { ComicAudio } from "./comic-sounds";
+import {
+  canStepBack,
+  pick,
+  showsReplies,
+  startReading,
+  stepBack,
+  stepOn,
+  waitsForReply,
+  type ReaderState,
+} from "./comic-reader";
+
+export type { ComicYou } from "./comic-stage";
+
+export interface ComicResult {
+  /** The reply picked on each page that asked one, by page id. */
+  picked: Readonly<Record<string, string>>;
+  /** Ended with Skip rather than read to its end. */
+  skipped: boolean;
+}
+
+/** How long Skip is held to leave (story.css fills it over the same time). */
+export const SKIP_HOLD_MS = 600;
+/**
+ * How long the comic takes to fade off what is under it when it closes
+ * (story.css reads it as --close-ms): never a cut (CLAUDE.md, "Effects fade
+ * in and out, never blink"). With Reduce motion it goes at once.
+ */
+export const CLOSE_MS = 280;
+
+const button = (className: string, label: string, action: string) =>
+  `<button type="button" class="ui-btn ${className}" data-comic="${action}"><span>${label}</span></button>`;
+
+/** The comic's markup: head, every page built, foot. */
+function buildLayer(comic: Comic, stage: ComicStage) {
+  const layer = document.createElement("section");
+  layer.className = "story-comic";
+  layer.classList.toggle("is-moving", stage.moving);
+  layer.classList.toggle("has-rigs", stage.live);
+  layer.setAttribute("role", "dialog");
+  layer.setAttribute("aria-modal", "true");
+  layer.setAttribute("aria-label", t("story.comic.label"));
+  layer.dataset.comic = comic.id;
+  layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
+  layer.style.setProperty("--el", `var(--el-${comic.element})`);
+  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${t(comic.kicker)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
+  const box = layer.querySelector<HTMLElement>(".sc-pages")!;
+  const pages = comic.pages.map((page) => {
+    const node = document.createElement("div");
+    node.className = "sc-page";
+    node.dataset.page = page.id;
+    node.style.setProperty(
+      "grid-template-columns",
+      page.panels.map((p) => `minmax(0, ${p.width}fr)`).join(" "),
+    );
+    node.append(
+      ...page.panels.map((panel, i) =>
+        buildPanel(
+          panel,
+          { pose: (a) => stage.still(a), prop: (rock) => stage.prop(rock) },
+          i,
+        ),
+      ),
+    );
+    box.append(node);
+    return node;
+  });
+  return { layer, pages };
+}
+
+/**
+ * Open a comic and resolve once it is read or skipped. The cast is painted
+ * first (comic-stage.ts); the screen shows once it is.
+ */
+export async function openComic(
+  comic: Comic,
+  you: ComicYou,
+  audio?: ComicAudio,
+): Promise<ComicResult> {
+  const stage = await ComicStage.open(comic, you);
+  const cues = new ComicCues(audio);
+  const music = new ComicMusic(comic, audio);
+  const { layer, pages } = buildLayer(comic, stage);
+  const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
+  const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
+  const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
+  const next = layer.querySelector<HTMLButtonElement>(".sc-next")!;
+  const replies = layer.querySelector<HTMLElement>(".sc-replies")!;
+
+  let state: ReaderState = startReading();
+  let autoOn = false;
+  let autoTimer: ReturnType<typeof setTimeout> | undefined;
+  let playing: HTMLElement | undefined;
+  /** When the newest panel began playing, and whether its motion was cut short. */
+  let playedAt = 0;
+  let finished = false;
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
+  let finish!: (result: ComicResult) => void;
+  const ended = new Promise<ComicResult>((resolve) => (finish = resolve));
+
+  /**
+   * The newest panel plays; the one before goes back to its stills. True
+   * when it began just now (not a redraw of the one playing).
+   */
+  const playNewest = () => {
+    const panel = comic.pages[state.page].panels[state.shown - 1];
+    const node =
+      pages[state.page].querySelectorAll<HTMLElement>(".sc-panel")[
+        state.shown - 1
+      ];
+    if (node === playing) return false;
+    playing?.classList.remove("is-live", "is-playing");
+    playing = node;
+    playedAt = performance.now();
+    finished = false;
+    node.classList.add("is-playing");
+    stage.play(panel, node, !stage.moving);
+    cues.play(panel);
+    return true;
+  };
+  /** With Auto on, the next step once this panel has played and been read. */
+  const scheduleAuto = () => {
+    clearTimeout(autoTimer);
+    if (!autoOn || waitsForReply(comic, state)) return;
+    const panel = comic.pages[state.page].panels[state.shown - 1];
+    autoTimer = setTimeout(
+      () => go(stepOn(comic, state)),
+      panelMs(panel, (key) => t(key as never)),
+    );
+  };
+  /** A tap while the newest panel still plays finishes its motion at once. */
+  const finishPlaying = () => {
+    const panel = comic.pages[state.page].panels[state.shown - 1];
+    if (
+      !playing ||
+      finished ||
+      performance.now() - playedAt >= motionEnds(panel)
+    )
+      return false;
+    finished = true;
+    for (const a of playing.getAnimations({ subtree: true }))
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    stage.finish();
+    cues.stop();
+    music.hurry();
+    return true;
+  };
+  /** Next: finish the playing panel's motion first, then step on. */
+  const onward = () => {
+    if (!finishPlaying()) go(stepOn(comic, state));
+  };
+  const draw = () => {
+    const page = comic.pages[state.page];
+    pages.forEach((node, i) => {
+      node.classList.toggle("is-current", i === state.page);
+      if (i === state.page)
+        node.querySelectorAll<HTMLElement>(".sc-panel").forEach((panel, p) => {
+          panel.classList.toggle("is-shown", p < state.shown);
+        });
+    });
+    back.disabled = !canStepBack(state);
+    const asking = showsReplies(comic, state);
+    next.hidden = asking;
+    replies.hidden = !asking;
+    replies.innerHTML = asking
+      ? page
+          .replies!.map(
+            (r) =>
+              `<button type="button" class="ui-btn sc-reply" data-comic="reply" data-reply="${r.id}" aria-pressed="${state.picked[page.id] === r.id}"><span>${t(r.line)}</span></button>`,
+          )
+          .join("")
+      : "";
+    layer.dataset.page = page.id;
+    layer.dataset.shown = String(state.shown);
+    music.follow(state, playNewest());
+    scheduleAuto();
+  };
+  let closing = false;
+  const close = (skipped: boolean) => {
+    if (closing) return;
+    closing = true;
+    clearTimeout(autoTimer);
+    clearTimeout(holdTimer);
+    document.removeEventListener("keydown", onKey, true);
+    cues.close();
+    music.close();
+    stopFitting();
+    // The game goes on at once; the comic fades off what is under it.
+    finish({ picked: state.picked, skipped });
+    const gone = () => {
+      stage.close();
+      layer.remove();
+    };
+    if (!stage.moving) return gone();
+    layer.classList.add("is-closing");
+    setTimeout(gone, CLOSE_MS);
+  };
+  const go = (to: ReaderState) => {
+    state = to;
+    if (state.done) return close(false);
+    draw();
+  };
+  const onKey = (event: KeyboardEvent) => {
+    const keys: Record<string, () => void> = {
+      ArrowRight: onward,
+      ArrowLeft: () => go(stepBack(comic, state)),
+      Escape: () => close(true),
+    };
+    // Space and Enter press the focused button; on the page they step on.
+    if (
+      (event.key === " " || event.key === "Enter") &&
+      !(event.target instanceof HTMLButtonElement)
+    )
+      keys[event.key] = keys.ArrowRight;
+    const act = keys[event.key];
+    if (!act) return;
+    event.preventDefault();
+    event.stopPropagation();
+    act();
+  };
+  // A tap anywhere on the comic may start the game's audio.
+  layer.addEventListener("pointerdown", () => cues.unlock());
+  layer.addEventListener("click", (event) => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-comic]",
+    );
+    const action = target?.dataset.comic;
+    // Skip leaves on a hold (below); pressed from the keyboard, at once.
+    if (action === "skip") return event.detail === 0 ? close(true) : undefined;
+    if (action === "auto") {
+      autoOn = !autoOn;
+      auto.setAttribute("aria-pressed", String(autoOn));
+      return scheduleAuto();
+    }
+    if (action === "back") return go(stepBack(comic, state));
+    if (action === "reply")
+      return go(pick(comic, state, target!.dataset.reply!));
+    if (action === "next") return onward();
+    // A tap on the page goes on, unless a reply is waiting to be picked.
+    if (
+      (event.target as HTMLElement).closest(".sc-pages") &&
+      !waitsForReply(comic, state)
+    )
+      onward();
+  });
+  // Hold Skip to leave: its block fills with cream while held (story.css);
+  // let go before it fills and nothing happens.
+  const letGo = () => {
+    clearTimeout(holdTimer);
+    skip.classList.remove("is-holding");
+  };
+  skip.addEventListener("pointerdown", (event) => {
+    if (event.button > 0) return;
+    skip.classList.add("is-holding");
+    holdTimer = setTimeout(() => close(true), SKIP_HOLD_MS);
+  });
+  for (const type of ["pointerup", "pointerleave", "pointercancel"])
+    skip.addEventListener(type, letGo);
+  auto.setAttribute("aria-pressed", "false");
+  document.addEventListener("keydown", onKey, true);
+  document.body.append(layer);
+  const stopFitting = keepBubblesFitted(layer);
+  stage.paintBackdrops(layer);
+  draw();
+  next.focus({ preventScroll: true });
+  return ended;
+}

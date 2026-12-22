@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tussletails.com/sitemap.xml

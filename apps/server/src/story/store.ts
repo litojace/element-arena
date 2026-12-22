@@ -1,0 +1,50 @@
+/**
+ * Story progress in the database (migration
+ * 20261218120000_story_progress.sql), through the service role: a
+ * player's progress, read to check a stage is open, and a won stage,
+ * saved and paid once. Players read their own through their login
+ * (arena_story_state, in service.ts), never through this.
+ */
+import { createClient } from "@supabase/supabase-js";
+import {
+  storyProgressSchema,
+  type StoryProgress,
+} from "../../../../packages/shared/src/story/progress.js";
+import {
+  storyStageRecordedSchema,
+  type StoryStageReceipt,
+  type StoryStageRecorded,
+} from "../../../../packages/shared/src/story/rewards.js";
+import { rpcError } from "../accounts.js";
+
+export interface StoryStore {
+  progressOf(accountId: string): Promise<StoryProgress>;
+  recordStage(receipt: StoryStageReceipt): Promise<StoryStageRecorded>;
+}
+
+/** The store on Supabase, or undefined without the service role's settings. */
+export function supabaseStoryStore(): StoryStore | undefined {
+  const url = process.env.SUPABASE_URL,
+    key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return undefined;
+  const db = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const r = await db.rpc(name, args);
+    if (r.error) throw rpcError(name, r.error, r.status);
+    return r.data as unknown;
+  };
+  return {
+    async progressOf(accountId) {
+      return storyProgressSchema.parse(
+        await call("arena_story_progress_of", { p_player: accountId }),
+      );
+    },
+    async recordStage(receipt) {
+      return storyStageRecordedSchema.parse(
+        await call("arena_story_record_stage", { p: receipt }),
+      );
+    },
+  };
+}

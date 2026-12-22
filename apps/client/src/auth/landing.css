@@ -1,0 +1,201 @@
+/* The email-link page (auth/landing.ts): one Poster card over a painting.
+   The game's own stylesheets don't load here, only the kit (ui/tokens.css,
+   ui/components.css and Poster's theme), so the card is the same .ui-modal
+   as the "Check your email" popup. It reads held upright too: email is
+   mostly opened on a phone in portrait, and this page has no rotate cover. */
+
+:root[data-ui="poster"].link-page-root,
+:root[data-ui="poster"].link-page-root body {
+  min-height: 100%;
+  background: var(--ink);
+}
+:root[data-ui="poster"] .link-page {
+  /* The title screens' gold (onboarding.css, .welcome-gate). */
+  --el: var(--gold);
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* The kit's safe areas (ui/tokens.css): the notch and the home bar. */
+  padding: max(16px, var(--safe-top)) max(16px, var(--safe-right))
+    max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
+  /* A painting from the loading screens under an ink veil, so the page
+     has colour and the card still stands apart. */
+  background:
+    linear-gradient(rgba(13, 13, 15, 0.55), rgba(13, 13, 15, 0.72)),
+    var(--link-art) center / cover no-repeat,
+    var(--ink);
+  font-family: var(--font-body);
+  color: var(--ui-text);
+}
+:root[data-ui="poster"] .link-card {
+  /* Its 1 px frame inside the width: a 390 px phone keeps 16 px each side. */
+  box-sizing: border-box;
+  width: min(460px, 100%);
+}
+:root[data-ui="poster"] .link-card .ui-modal-body {
+  gap: 8px;
+  padding: 20px 24px 18px;
+  text-align: center;
+  justify-items: center;
+}
+:root[data-ui="poster"] .link-wordmark {
+  width: auto;
+  height: 72px;
+  margin-bottom: 4px;
+}
+/* The kicker says how it went, in the state's colour (ui-themes.md,
+   "Colour that means something"): done in --tx-ok, a dead link in
+   --tx-hot, a step still to take in cream. */
+:root[data-ui="poster"] .link-card .ui-kicker {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"]
+  .link-card:is(
+    [data-state="confirmed"],
+    [data-state="changed"],
+    [data-state="reset-done"]
+  )
+  .ui-kicker {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"]
+  .link-card:is([data-state="expired"], [data-state="failed"])
+  .ui-kicker {
+  color: var(--tx-hot);
+}
+:root[data-ui="poster"] .link-card .ui-title {
+  margin: 0;
+  font-size: calc(30px * var(--text-scale, 1));
+  line-height: 1.2;
+  /* Room above the capitals' marks (Ỗ, Ắ) and below the descenders. */
+  padding-block: 0.12em 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+:root[data-ui="poster"] .link-text,
+:root[data-ui="poster"] .link-app {
+  margin: 0;
+  max-width: 36ch;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+:root[data-ui="poster"] .link-text {
+  color: var(--ui-text);
+}
+:root[data-ui="poster"] .link-app {
+  margin-top: 4px;
+  color: var(--ui-dim);
+  font-weight: 700;
+}
+/* The bar's buttons in the middle: the page has no "back" side. Poster
+   sets a modal's group at the bar's right end with the bar's rule and fill
+   reaching back to the left edge (dialogs.css); here they reach both ways.
+   .link-page for weight: Poster's sheet loads after this one. */
+:root[data-ui="poster"] .link-page .link-card > .ui-actions {
+  justify-self: center;
+  border-image: linear-gradient(var(--ui-line) 0 1px, var(--fill-bar) 1px) fill
+    0 / 0 / 0 100vmax;
+}
+/* A finger tall on a phone held sideways too (CLAUDE.md, 44 px targets):
+   the kit's buttons step down to 36 px there (ui/tokens.css, --ctl-m). */
+:root[data-ui="poster"] .link-card > .ui-actions > .ui-btn {
+  --h: 44px;
+}
+
+/* ── the new-password form ── */
+:root[data-ui="poster"] .link-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+:root[data-ui="poster"] .link-field {
+  display: grid;
+  gap: 4px;
+}
+:root[data-ui="poster"] .link-field > span {
+  color: var(--paper);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 700;
+}
+/* The sign-in panel's field (onboarding.css, .auth-panel input). */
+:root[data-ui="poster"] .link-field > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--fill-well, var(--ink-2));
+  color: var(--paper);
+  font-family: var(--font-body);
+  /* 16 px: iOS zooms into smaller fields. */
+  font-size: calc(16px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .link-field > input::placeholder {
+  color: var(--ui-faint);
+}
+:root[data-ui="poster"] .link-field > input:focus {
+  border-color: var(--el);
+  outline: none;
+}
+:root[data-ui="poster"] .link-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ui-text);
+  font-size: calc(14px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .link-check > input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+:root[data-ui="poster"] .link-message {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--ui-dim);
+  font-size: calc(14px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .link-message[data-kind="error"] {
+  color: var(--tx-hot);
+  font-weight: 700;
+}
+
+/* A phone held sideways: the card's parts closer, the wordmark smaller,
+   so a short screen shows the whole card (it scrolls if it must). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .link-page {
+    padding-block: 12px;
+  }
+  :root[data-ui="poster"] .link-card {
+    width: min(520px, 100%);
+  }
+  :root[data-ui="poster"] .link-card .ui-modal-body {
+    gap: 5px;
+    padding: 12px 20px 10px;
+  }
+  :root[data-ui="poster"] .link-wordmark {
+    height: 44px;
+    margin-bottom: 0;
+  }
+  :root[data-ui="poster"] .link-card .ui-title {
+    font-size: calc(24px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .link-form {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+  :root[data-ui="poster"] .link-form > :is(.link-check, .link-message) {
+    grid-column: 1 / -1;
+  }
+  :root[data-ui="poster"] .link-check {
+    min-height: 32px;
+  }
+}

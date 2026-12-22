@@ -1,0 +1,461 @@
+{
+  "_": "The Instagram plan (docs/instagram.md, 'Running the account'). scripts/instagram/publish.mjs posts each item once its time has come, from the files in apps/site/social/ (served at mediaBase). Times are US Pacific.",
+  "account": {
+    "username": "tussletails",
+    "igUserId": "17841460513990684"
+  },
+  "mediaBase": "https://tussletails.com/social/",
+  "approval": {
+    "sentAt": "2026-12-03T10:30:00Z",
+    "approvedAt": "2026-12-03T10:30:00Z",
+    "note": "Owner, 3 Dec 2026: the game is now TussleTails; they renamed the account to @tussletails, archived every earlier post and asked for the plan to start again from scratch, timed sensibly. The full say given on 27 Nov (no paid ads) approves it. Updated 4 Dec (owner via the coordinator: show the game's changes and promote the new features; full say of 27 Nov): post 17 What's new now covers the 4 Dec update (Weekend Cup, pets, dens, five heritage sets, ultimates), new posts 20 Heritage sets (Tue 8 Dec) and 19 Pets (Thu 10 Dec) on free or freed evenings, and 12 The Plaza moved to Fri 18 Dec so its picture can be retaken with pets. No coin amounts, no dates beyond the plan's own. Updated 6 Dec, 7:30 PM PT (owner via the lead session: the six live posts showed the old PLAY button and older art; archive them all and repost them with new pictures): the six originals are marked replacedBy, and their reposts (repostOf) go out Mon 7 Dec 5:30 PM (welcome, duels, how to play) and Tue 8 Dec 5:30 PM (iPhone beta, roster, what's new), each only once the owner has archived its original in the app. What's new drops 'Tonight is the first Cup's last night'; its story moves to Tue 8 Dec 5:35 PM, after the repost. Updated 6 Dec, 9:35 PM PT (owner via the lead session): the owner archived welcome, duels, How to play and What's new, and keeps the roster and iPhone beta posts as they are, so their reposts are cancelled. Updated 8 Dec, 12 PM PT (owner via the lead session: 'ok làm theo đề xuất đi, đăng đi'): three full-match PvP Reels filmed in the phone view go out at 5:40 PM PT, the 2v2 on Wed 9 Dec in place of the 05-teams still, the free-for-all on Sun 13 Dec in place of the 07-free-for-all still, and the duel on Mon 21 Dec. The two stills are cancelled (not moved: they show the same modes as the Reels that replace them); their next-day stories stay, and the duel Reel gets the duels story on Tue 22 Dec. Updated 8 Dec, about 2:30 PM PT (the owner, in the Reels session: 'ok làm theo (a), hoãn cả 3 Reel'): the three PvP Reels are postponed until they are refilmed as a spectator (no YOU, the camera on the fights) and approved again; the 05-teams and 07-free-for-all stills go back on their evenings, as first approved. Updated 8 Dec, ~6:30 PM PT (owner via the lead session: the Vietnamese letters in the heritage post fell back to another font; delete it, fix it and post it again): 20-heritage is deleted and reposted as 20-heritage-repost with Archivo's Vietnamese glyphs. Updated 10 Dec (the owner, in the skins-showcase session, on the Reel's third cut and its caption: 'ok duyệt, lên lịch đi'): 24-showcase, a Reel of one skin from each set on the champion it suits best, goes out Mon 21 Dec 5:40 PM PT, its story Tue 22 Dec 11:40 AM PT. Updated 10 Dec, about 9:10 PM PT (owner via the lead session: 'ok caption với giờ đăng'): Reel 25, a whole 1v1 on Neon Rooftop filmed as a spectator on the whole court (Sunbara beats Cindrake 3–2 from 1–2), goes out Sun 20 Dec 5:40 PM PT with the caption the owner read, and its cover as the story Mon 21 Dec 11:40 AM PT. Updated 10 Dec, about 2:52 PM PT (owner via the lead session: 'Ok duyệt reel'): Reel 26, a whole free-for-all on Lily Marsh (Terradon wins 3–2–2–1 from no wins after four rounds), goes out Wed 23 Dec 5:40 PM PT, its cover as the story Thu 24 Dec 11:40 AM PT; Reel 27, a whole 2v2 on Sandstorm Canyon (Shadopus and Mossloth beat Wombolder and Astrabun 3–2 from 1–2), goes out Sat 26 Dec 5:40 PM PT, its story Sun 27 Dec 11:40 AM PT. Both filmed with the new bots (#1148) as a spectator on the whole court, with a gentle zoom on the last two, and posted with the captions the owner read. Updated 10 Dec, about 3:25 PM PT (owner via the lead session: 'Ok đổi lịch và thay nhạc Arena Stance luôn'): 24-showcase goes out Thu 10 Dec 7:40 PM PT, its story Fri 11 Dec 2:40 PM PT; 25-duel-reel moves to Sat 12 Dec, 08-skins to Tue 15 Dec, and 13-friends, 07-free-for-all, 15-sunbara, 10-report-bugs, 06-pyranda, 12-plaza and 09-spire each move a day (stories at 11:40 AM PT the next day); Mon 21 Dec is left empty. The Showcase and the Shop Reel carry the Lobby's new song, Arena Stance, re-rendered from main; their pictures are unchanged. Updated 13 Dec, about 11:38 PM PT (owner via the lead session: 'Quay lại Reel 25 rồi đăng thay luôn đi', 'Ok duyệt zoom 1.45, đăng ngày mai luôn'): Reel 25 is reposted the next morning, Mon 14 Dec 9:40 AM PT (25-duel-reel-repost), the same duel re-recorded with the game's score panel hidden (the old cut showed a stray 0 in it) and the duel camera following the fighters' distance (at most 1.45x); the owner archives the old post by hand ('Để t archive'), and publish.mjs holds the repost until it is gone. Updated 19 Dec, about 1:50 AM PT (owner via the lead session: 'Đăng 5:30 PM hôm nay'): Reel 28, the approved iPad App Preview set in a 9:16 Reel, goes out Sat 19 Dec 5:30 PM PT with the caption the lead read. Updated 21 Dec (owner, in the Instagram session: 'Ok' to Reels first from 28 Dec, then 'Duyệt Reel 29'): Reel 29, three Goldmend Mythicals (Emberkiln, Frostglaze, Halo Herald) at Stage III in the fitting room, held slow, goes out Mon 28 Dec 5:40 PM PT, its cover as the story Tue 29 Dec 11:40 AM PT. Updated 21 Dec, about 11:20 PM PT (owner: 'đồng ý thêm App Store vào ba caption đó'): Reels 26, 27 and 29 say 'Free on the App Store and in your browser, link in bio.'; TussleTails 1.0 is on the App Store. Nothing else in them changes. Updated 22 Dec, about 12:47 AM PT (owner via the lead session: the caption approved, then 'Chọn bản A'): Reel 30, TussleTails 1.0 on the App Store, version A of its sound, goes out Tue 22 Dec 5:40 PM PT, once the website and the link in bio send iPhones to the App Store (#1546); its cover as the story Wed 23 Dec 11:40 AM PT (owner: 'Đăng thêm story')."
+  },
+  "paused": false,
+  "posts": [
+    {
+      "id": "01-welcome",
+      "at": "2026-12-04T17:40:00-08:00",
+      "kind": "feed",
+      "image": "01-welcome-feed.jpg",
+      "caption": "Pick an element. Outplay your friends. ⚔️\n\nTussleTails (formerly Element Arena) is in open beta: real-time creature battles you can play free right now, in your browser on phone, tablet or computer. 18 original creatures, 9 elements, live duels, team fights and raid bosses.\n\nThis is the first taste. The iPhone and Android apps come later, with more champions, skins and features. Play now and help shape them: found a bug? Report it from the gear (⚙) in the game.\n\nLink in bio.\n\n#TussleTails #indiegame #mobilegame #pvp #browsergame",
+      "replacedBy": "01-welcome-repost"
+    },
+    {
+      "id": "02-duels",
+      "at": "2026-12-04T17:40:00-08:00",
+      "kind": "feed",
+      "image": "02-duels-feed.jpg",
+      "caption": "Dodge. Dash. Land the big one. ⚡\n\nEvery duel is live: aim your skills, read your rival and time your ultimate. No turns, no waiting.\n\nOpen beta, free in your browser. On iPhone? TussleTails for iPhone is in beta on TestFlight: link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev",
+      "replacedBy": "02-duels-repost"
+    },
+    {
+      "id": "16-how-to-play",
+      "at": "2026-12-04T17:40:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "16-how-to-play-1-feed.jpg",
+        "16-how-to-play-2-feed.jpg",
+        "16-how-to-play-3-feed.jpg",
+        "16-how-to-play-4-feed.jpg",
+        "16-how-to-play-5-feed.jpg",
+        "16-how-to-play-6-feed.jpg",
+        "16-how-to-play-7-feed.jpg",
+        "16-how-to-play-8-feed.jpg"
+      ],
+      "caption": "How to play TussleTails 🎮 Save this one!\n\nSwipe for the basics:\n1️⃣ Controls: joystick to move, the big button attacks (hold to keep firing). Tap a skill to hit the nearest enemy, or hold and drag to aim. Dash dodges, jump hops over attacks on the ground.\n2️⃣ Skills: every basic hit brings your skills back sooner. Your ultimate charges as you deal and take damage. Tap it at a third full for an EX skill: 35% harder, 20% wider.\n3️⃣ Orbs: green heals 25%, gold fills 35% of your ultimate. The first comes 12 s into a round, then one every 18 s, at the top or bottom of the court's middle.\n4️⃣ Rounds: 3 minutes each, first to 3 wins. In the last minute the ring closes in: outside it you lose health fast.\n5️⃣ Modes: duels, 2v2 (stay close to your partner for bonus damage and an element gift), free-for-all, raids and the Spire.\n6️⃣ Tips: keep moving, save your dash, be at the orb spot on time.\n\nOpen beta, free in your browser on phone, tablet or computer. Link in bio. Questions? Ask below 👇\n\n#TussleTails #howtoplay #indiegame #mobilegame #pvp",
+      "replacedBy": "16-how-to-play-repost"
+    },
+    {
+      "id": "18-iphone-beta",
+      "at": "2026-12-05T09:40:00-08:00",
+      "kind": "feed",
+      "image": "18-iphone-beta-feed.jpg",
+      "caption": "Test the iPhone app 📱 100 places\n\nTussleTails for iPhone is in beta on TestFlight, Apple's free app for testing new apps. Play it as an app, held sideways, and help us find what to fix before it reaches the App Store.\n\nHow to join:\n1. Install TestFlight from the App Store\n2. Open the link in bio and tap Join the iPhone beta\n3. Accept, then Install\n\nFound a bug? Take a screenshot and send it to us from TestFlight, or tell us in the comments. Your account and progress are the same as on the web.\n\nAndroid is on its way. Until then, the open beta is free in your browser on any phone, tablet or computer.\n\n#TussleTails #iphone #betatest #indiegame #mobilegame"
+    },
+    {
+      "id": "01-welcome-story",
+      "at": "2026-12-05T11:40:00-08:00",
+      "kind": "story",
+      "image": "01-welcome-story.jpg"
+    },
+    {
+      "id": "02-duels-story",
+      "at": "2026-12-05T11:40:00-08:00",
+      "kind": "story",
+      "image": "02-duels-story.jpg"
+    },
+    {
+      "id": "16-how-to-play-story",
+      "at": "2026-12-05T11:40:00-08:00",
+      "kind": "story",
+      "image": "16-how-to-play-story.jpg"
+    },
+    {
+      "id": "03-roster",
+      "at": "2026-12-05T17:40:00-08:00",
+      "kind": "feed",
+      "image": "03-roster-feed.jpg",
+      "caption": "18 creatures. 9 elements. 🔥💧⚡🌿\n\nFire, Water, Electric, Nature, Earth, Light, Shadow, Psychic and Aura, two champions each, every one with its own kit. More are on the way for the iPhone and Android apps.\n\nWho are you picking first? Tell us in the comments 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp"
+    },
+    {
+      "id": "18-iphone-beta-story",
+      "at": "2026-12-05T17:45:00-08:00",
+      "kind": "story",
+      "image": "18-iphone-beta-story.jpg"
+    },
+    {
+      "id": "03-roster-story",
+      "at": "2026-12-06T11:40:00-08:00",
+      "kind": "story",
+      "image": "03-roster-story.jpg"
+    },
+    {
+      "id": "17-whats-new",
+      "at": "2026-12-06T17:40:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "17-whats-new-1-feed.jpg",
+        "17-whats-new-2-feed.jpg",
+        "17-whats-new-3-feed.jpg",
+        "17-whats-new-4-feed.jpg",
+        "17-whats-new-5-feed.jpg",
+        "17-whats-new-6-feed.jpg"
+      ],
+      "caption": "What's new in TussleTails ✨\n\n🏆 Weekend Cup: every Golden Hour, Fri to Sun 6 to 9 PM Pacific, matches against people score points (a win 3, a loss 1). First place takes the Weekend Cup frame, which only winners have, and the title Weekend Champion; the top three win coins and Void Shards. Tonight is the first Cup's last night, from 6. Ranks → Cup shows the table.\n🐾 Pets: Sproutling, Quillpup and Shellkin follow your champion in battle and in the Plaza, with twenty skins each. Their powers work against bots, bosses and the Spire; against people a pet is company only.\n🛋️ Dens: your Lobby stands in a room you choose. Eight of them, three free, the rest to earn.\n🏮 Five Legendary heritage sets: Hồn Việt, Wa no Kokoro, Arirang, Hua Yun and Alma Mexicana, a figure for every champion.\n💥 Ultimates get their moment: a punch, a flash and the name over the caster.\n\nOpen beta, free in your browser on phone, tablet or computer. Link in bio. See you at Golden Hour!\n\n#TussleTails #gameupdate #indiegame #mobilegame #pvp",
+      "replacedBy": "17-whats-new-repost"
+    },
+    {
+      "id": "01-welcome-repost",
+      "at": "2026-12-07T17:30:00-08:00",
+      "kind": "feed",
+      "image": "01-welcome-feed.jpg",
+      "caption": "Pick an element. Outplay your friends. ⚔️\n\nTussleTails (formerly Element Arena) is in open beta: real-time creature battles you can play free right now, in your browser on phone, tablet or computer. 18 original creatures, 9 elements, live duels, team fights and raid bosses.\n\nThis is the first taste. The iPhone and Android apps come later, with more champions, skins and features. Play now and help shape them: found a bug? Report it from the gear (⚙) in the game.\n\nLink in bio.\n\n#TussleTails #indiegame #mobilegame #pvp #browsergame",
+      "repostOf": "01-welcome"
+    },
+    {
+      "id": "02-duels-repost",
+      "at": "2026-12-07T17:30:00-08:00",
+      "kind": "feed",
+      "image": "02-duels-feed.jpg",
+      "caption": "Dodge. Dash. Land the big one. ⚡\n\nEvery duel is live: aim your skills, read your rival and time your ultimate. No turns, no waiting.\n\nOpen beta, free in your browser. On iPhone? TussleTails for iPhone is in beta on TestFlight: link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev",
+      "repostOf": "02-duels"
+    },
+    {
+      "id": "16-how-to-play-repost",
+      "at": "2026-12-07T17:30:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "16-how-to-play-1-feed.jpg",
+        "16-how-to-play-2-feed.jpg",
+        "16-how-to-play-3-feed.jpg",
+        "16-how-to-play-4-feed.jpg",
+        "16-how-to-play-5-feed.jpg",
+        "16-how-to-play-6-feed.jpg",
+        "16-how-to-play-7-feed.jpg",
+        "16-how-to-play-8-feed.jpg"
+      ],
+      "caption": "How to play TussleTails 🎮 Save this one!\n\nSwipe for the basics:\n1️⃣ Controls: joystick to move, the big button attacks (hold to keep firing). Tap a skill to hit the nearest enemy, or hold and drag to aim. Dash dodges, jump hops over attacks on the ground.\n2️⃣ Skills: every basic hit brings your skills back sooner. Your ultimate charges as you deal and take damage. Tap it at a third full for an EX skill: 35% harder, 20% wider.\n3️⃣ Orbs: green heals 25%, gold fills 35% of your ultimate. The first comes 8 s into a round (12 s in raids), then one every 18 s, at the top or bottom of the court's middle.\n4️⃣ Rounds: 3 minutes each, first to 3 wins. In the last minute the ring closes in: outside it you lose health fast.\n5️⃣ Modes: duels, 2v2 (stay close to your partner for bonus damage and an element gift), free-for-all, raids and the Spire.\n6️⃣ Tips: keep moving, save your dash, be at the orb spot on time.\n\nOpen beta, free in your browser on phone, tablet or computer. Link in bio. Questions? Ask below 👇\n\n#TussleTails #howtoplay #indiegame #mobilegame #pvp",
+      "repostOf": "16-how-to-play"
+    },
+    {
+      "id": "04-raid-lumiwick",
+      "at": "2026-12-07T17:40:00-08:00",
+      "kind": "feed",
+      "image": "04-raid-lumiwick-feed.jpg",
+      "caption": "Seven bosses, seven puzzles. 🏮\n\nMeet Lumiwick, a lantern with a temper. Every raid boss has one trick to learn: solve it solo or bring up to three friends.\n\nStart with Cragmuff: one clear opens the other six. Open beta, free in your browser, link in bio.\n\n#TussleTails #raidboss #indiegame #mobilegame #coop"
+    },
+    {
+      "id": "04-raid-lumiwick-story",
+      "at": "2026-12-08T11:40:00-08:00",
+      "kind": "story",
+      "image": "04-raid-lumiwick-story.jpg"
+    },
+    {
+      "id": "17-whats-new-repost",
+      "at": "2026-12-08T17:30:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "17-whats-new-1-feed.jpg",
+        "17-whats-new-2-feed.jpg",
+        "17-whats-new-3-feed.jpg",
+        "17-whats-new-4-feed.jpg",
+        "17-whats-new-5-feed.jpg",
+        "17-whats-new-6-feed.jpg"
+      ],
+      "caption": "What's new in TussleTails ✨\n\n🏆 Weekend Cup: every Golden Hour, Fri to Sun 6 to 9 PM Pacific, matches against people score points (a win 3, a loss 1). First place takes the Weekend Cup frame, which only winners have, and the title Weekend Champion; the top three win coins and Void Shards. Ranks → Cup shows the table.\n🐾 Pets: Sproutling, Quillpup and Shellkin follow your champion in battle and in the Plaza, with twenty skins each. Their powers work against bots, bosses and the Spire; against people a pet is company only.\n🛋️ Dens: your Lobby stands in a room you choose. Eight of them, three free, the rest to earn.\n🏮 Five Legendary heritage sets: Hồn Việt, Wa no Kokoro, Arirang, Hua Yun and Alma Mexicana, a figure for every champion.\n💥 Ultimates get their moment: a punch, a flash and the name over the caster.\n\nFree in your browser on phone, tablet or computer. Link in bio. See you at Golden Hour!\n\n#TussleTails #gameupdate #indiegame #mobilegame #pvp",
+      "repostOf": "17-whats-new"
+    },
+    {
+      "id": "17-whats-new-story",
+      "at": "2026-12-08T17:35:00-08:00",
+      "kind": "story",
+      "image": "17-whats-new-story.jpg"
+    },
+    {
+      "id": "20-heritage",
+      "at": "2026-12-08T17:40:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "20-heritage-1-feed.jpg",
+        "20-heritage-2-feed.jpg",
+        "20-heritage-3-feed.jpg",
+        "20-heritage-4-feed.jpg",
+        "20-heritage-5-feed.jpg",
+        "20-heritage-6-feed.jpg"
+      ],
+      "caption": "Five heritages. Every champion. 🏮\n\nOur new Legendary sets celebrate where our players come from, with a figure for each of the 18 champions, its own landing and its own victory:\n\n🇻🇳 Hồn Việt: Lumoth as Đèn Lồng Hội An, the silk lanterns of Hội An's old town\n🇯🇵 Wa no Kokoro: Sunbara as Yuzu Onsen, a yuzu hot-spring soak, with hanabi fireworks\n🇰🇷 Arirang: Tidefin as Haenyeo, Jeju's sea divers, with sangmo ribbons\n🇨🇳 Hua Yun: Coilemur as Xingshi, the lion dance, with a silk dragon\n🇲🇽 Alma Mexicana: Cindrake as an Alebrije, Oaxaca's painted spirit creatures, under papel picado\n\nSwipe for each one, then try them all on in the Shop's fitting room. Which heritage is yours? Tell us below 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #gameart",
+      "replacedBy": "20-heritage-repost"
+    },
+    {
+      "id": "20-heritage-repost",
+      "at": "2026-12-08T18:30:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "20-heritage-1-feed.jpg",
+        "20-heritage-2-feed.jpg",
+        "20-heritage-3-feed.jpg",
+        "20-heritage-4-feed.jpg",
+        "20-heritage-5-feed.jpg",
+        "20-heritage-6-feed.jpg"
+      ],
+      "caption": "Five heritages. Every champion. 🏮\n\nOur new Legendary sets celebrate where our players come from, with a figure for each of the 18 champions, its own landing and its own victory:\n\n🇻🇳 Hồn Việt: Lumoth as Đèn Lồng Hội An, the silk lanterns of Hội An's old town\n🇯🇵 Wa no Kokoro: Sunbara as Yuzu Onsen, a yuzu hot-spring soak, with hanabi fireworks\n🇰🇷 Arirang: Tidefin as Haenyeo, Jeju's sea divers, with sangmo ribbons\n🇨🇳 Hua Yun: Coilemur as Xingshi, the lion dance, with a silk dragon\n🇲🇽 Alma Mexicana: Cindrake as an Alebrije, Oaxaca's painted spirit creatures, under papel picado\n\nSwipe for each one, then try them all on in the Shop's fitting room. Which heritage is yours? Tell us below 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #gameart",
+      "repostOf": "20-heritage"
+    },
+    {
+      "id": "20-heritage-story",
+      "at": "2026-12-09T11:40:00-08:00",
+      "kind": "story",
+      "image": "20-heritage-story.jpg"
+    },
+    {
+      "id": "05-teams",
+      "at": "2026-12-09T17:40:00-08:00",
+      "kind": "feed",
+      "image": "05-teams-feed.jpg",
+      "caption": "Better with a friend. 🤝\n\nTeam up in 2v2, stack your skills and wipe the other side. Just you and a friend? Party up and play 2v2 anyway: bots take the empty seats. Tag the friend you'd queue with.\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #multiplayer"
+    },
+    {
+      "id": "05-teams-story",
+      "at": "2026-12-10T11:40:00-08:00",
+      "kind": "story",
+      "image": "05-teams-story.jpg"
+    },
+    {
+      "id": "19-pets",
+      "at": "2026-12-10T17:40:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "19-pets-1-feed.jpg",
+        "19-pets-2-feed.jpg",
+        "19-pets-3-feed.jpg"
+      ],
+      "caption": "Meet the pets. 🐾\n\nSproutling, Quillpup and Shellkin: small friends that trot after your champion in every match and around the Plaza, and show on your player card.\n\n🌱 Sproutling, Mend: sometimes heals you when you're hit\n🦔 Quillpup, Thorns: sometimes blocks a hit and sends part of it back\n🐢 Shellkin, Guard: sometimes halves a heavy blow\n\nPowers work against bots, raid bosses and the Spire. Against people your pet is company only, so every match stays fair. Twenty skins each, from DJ Spike to the Comet King. Find them in the Shop's Pets tab.\n\nFree in your browser. Link in bio. Which one are you taking?\n\n#TussleTails #indiegame #mobilegame #gamepets #pvp"
+    },
+    {
+      "id": "19-pets-story",
+      "at": "2026-12-11T11:40:00-08:00",
+      "kind": "story",
+      "image": "19-pets-story.jpg"
+    },
+    {
+      "id": "14-terradon",
+      "at": "2026-12-11T17:40:00-08:00",
+      "kind": "feed",
+      "image": "14-terradon-feed.jpg",
+      "caption": "Champion spotlight: Terradon, reworked 🪨\n\nA sleepy boulder tortoise who moves the ground itself. New this week: it ricochets off the walls in its shell, shakes the court and wakes as a walking mountain.\n\n🐚 Shell Ricochet: shoot off in your shell and bounce off up to 2 walls, knocking enemies aside\n🐢 Shell Up: tuck in, take less damage, then burst out and shove\n🌋 Aftershock: the ground shakes. Move and you slow, dash and you stun\n⛰️ Mountain Wake (ultimate): a walking mountain that throws enemies aside\n\nFree in your browser. Link in bio.\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp"
+    },
+    {
+      "id": "14-terradon-story",
+      "at": "2026-12-12T11:40:00-08:00",
+      "kind": "story",
+      "image": "14-terradon-story.jpg"
+    },
+    {
+      "id": "13-friends",
+      "at": "2026-12-13T17:40:00-08:00",
+      "kind": "feed",
+      "image": "13-friends-feed.jpg",
+      "caption": "Bring your friends. 👯\n\nShare your friend code, invite them to your room, jump into theirs, or watch their match live, all from the Lobby. Party up with up to three friends: the party follows its leader, who picks what to play, who can join and runs a ready check. Want more players? List your party in Rooms and anyone can hop in. Just two of you? Play 2v2 and bots fill the other seats, or settle it in a duel.\n\nFree in your browser on phone, tablet or computer. Tag the friend you're bringing. 👇\n\n#TussleTails #indiegame #mobilegame #pvp #browsergame"
+    },
+    {
+      "id": "13-friends-story",
+      "at": "2026-12-14T11:40:00-08:00",
+      "kind": "story",
+      "image": "13-friends-story.jpg"
+    },
+    {
+      "id": "07-free-for-all",
+      "at": "2026-12-14T17:40:00-08:00",
+      "kind": "feed",
+      "image": "07-free-for-all-feed.jpg",
+      "caption": "Four fighters. One winner. 🏆\n\nEveryone against everyone in the Sweet Kitchen. Watch your back.\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #battlegame"
+    },
+    {
+      "id": "07-free-for-all-story",
+      "at": "2026-12-15T11:40:00-08:00",
+      "kind": "story",
+      "image": "07-free-for-all-story.jpg"
+    },
+    {
+      "id": "15-sunbara",
+      "at": "2026-12-16T17:40:00-08:00",
+      "kind": "feed",
+      "image": "15-sunbara-feed.jpg",
+      "caption": "Champion spotlight: Sunbara, now a healer ☀️\n\nA capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend, and now it heals teammates from afar.\n\n🍊 Yuzu Toss: a bursting yuzu that heals Sunbara as it hits\n♨️ Warm Spring: a warm spring at the aim heals allies standing in it\n🌅 Daybreak: a flash of morning light that stuns enemies nearby\n🔆 Sunlink (ultimate): a ray of sunlight that keeps healing an ally on the move\n\nWho's your 2v2 partner? Tag them. 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp"
+    },
+    {
+      "id": "15-sunbara-story",
+      "at": "2026-12-17T11:40:00-08:00",
+      "kind": "story",
+      "image": "15-sunbara-story.jpg"
+    },
+    {
+      "id": "10-report-bugs",
+      "kind": "feed",
+      "image": "10-report-bugs-feed.jpg",
+      "caption": "Found a bug? Tell us. 🐞\n\nThings still break sometimes, and every report helps us squash them.\n\nIn the game: tap the gear (⚙) at the top, then Help, then Report a problem (it needs a free account). Or tell us in the comments here. Say what you were doing and what went wrong. Every report gets read.\n\n#TussleTails #indiegame #gamedev #indiedev #betatest",
+      "at": "2026-12-17T17:40:00-08:00"
+    },
+    {
+      "id": "10-report-bugs-story",
+      "kind": "story",
+      "image": "10-report-bugs-story.jpg",
+      "at": "2026-12-18T11:40:00-08:00"
+    },
+    {
+      "id": "06-pyranda",
+      "at": "2026-12-18T17:40:00-08:00",
+      "kind": "feed",
+      "image": "06-pyranda-feed.jpg",
+      "caption": "Champion spotlight: Pyranda 🔥\n\nA shy red panda with a flame at the tip of its tail. Lobs burning chestnuts from the back line.\n\n🌰 Chestnut Mortar: a burning chestnut over walls\n🔥 Hot Coals: a patch that burns anyone in it\n🧱 Ember Curtain: a wall of embers that burns up enemy shots\n💥 Chestnut Storm (ultimate): five blasts march across the arena\n\nWho should we spotlight next?\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp"
+    },
+    {
+      "id": "06-pyranda-story",
+      "at": "2026-12-19T11:40:00-08:00",
+      "kind": "story",
+      "image": "06-pyranda-story.jpg"
+    },
+    {
+      "id": "08-skins",
+      "at": "2026-12-15T17:40:00-08:00",
+      "kind": "reel",
+      "video": "08-skins-reel.mp4",
+      "cover": "08-skins-reel-cover.jpg",
+      "caption": "Walk in a legend. ✨\n\nAshen Warlord, Abyssal Reaver, Hellforge: Mythical skins with their own entrance, victory and ultimate. Win in them to awaken them, stage by stage. Try anything on before you spend a coin.\n\nAll cosmetic, never stronger.\n\n#TussleTails #indiegame #mobilegame #characterdesign #gameart"
+    },
+    {
+      "id": "08-skins-story",
+      "at": "2026-12-16T11:40:00-08:00",
+      "kind": "story",
+      "image": "08-skins-story.jpg"
+    },
+    {
+      "id": "28-ipad-reel",
+      "at": "2026-12-19T17:30:00-08:00",
+      "kind": "reel",
+      "video": "28-ipad-reel.mp4",
+      "cover": "28-ipad-reel-cover.jpg",
+      "caption": "Cute creatures. Zero chill. 🐾\n\nGo 1v1, duo up in 2v2 Teams, or jump into a free-for-all. Raid bosses with your crew, climb the Spire, chill in the Plaza, then hit the Wardrobe for a lowkey glow-up. ✨\n\nThat's Pyranda in Emberkiln, a Mythical porcelain-angel skin. Iconic. 🔥\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev"
+    },
+    {
+      "id": "12-plaza",
+      "at": "2026-12-19T17:40:00-08:00",
+      "kind": "feed",
+      "image": "12-plaza-feed.jpg",
+      "caption": "Hang out between fights. 🎪\n\nThe Plaza is TussleTails' shared playground, up to 50 players at once: bounce pads, a ball pitch, a dash track, a stage, a photo spot, gifts and daily quests. Every 15 minutes there's an Orb Shower: grab as many orbs as you can around the fountain. And the titles you earn ride over your name for everyone to see, with your pet trotting along behind you.\n\nFree in your browser. Link in bio.\n\n#TussleTails #indiegame #mobilegame #browsergame #gamedev"
+    },
+    {
+      "id": "12-plaza-story",
+      "at": "2026-12-20T11:40:00-08:00",
+      "kind": "story",
+      "image": "12-plaza-story.jpg"
+    },
+    {
+      "id": "09-spire",
+      "at": "2026-12-20T17:40:00-08:00",
+      "kind": "feed",
+      "image": "09-spire-feed.jpg",
+      "caption": "70 floors. How high can you climb? 🗼\n\nSeven zones of ten floors, with an elite halfway up and a boss at the top of each.\n\nFree in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #indiedev #gamedev"
+    },
+    {
+      "id": "09-spire-story",
+      "at": "2026-12-21T11:40:00-08:00",
+      "kind": "story",
+      "image": "09-spire-story.jpg"
+    },
+    {
+      "id": "25-duel-reel",
+      "at": "2026-12-12T17:40:00-08:00",
+      "kind": "reel",
+      "video": "25-duel-reel.mp4",
+      "cover": "25-duel-reel-cover.jpg",
+      "caption": "Support main vs burst damage. Bet on the healer? ☀️🔥\n\nCindrake layers burns and hits hardest up close: small but spicy. Sunbara is a capybara who heals, and Yuzu Toss, Warm Spring and Sunlink keep it in the fight. Sunbara takes round one, Cindrake answers with two, and it's 1–2 on Neon Rooftop.\n\nWatch to the end. Never sleep on your healer. 🍊\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev",
+      "replacedBy": "25-duel-reel-repost"
+    },
+    {
+      "id": "25-duel-reel-story",
+      "at": "2026-12-13T11:40:00-08:00",
+      "kind": "story",
+      "image": "25-duel-reel-cover.jpg"
+    },
+    {
+      "id": "25-duel-reel-repost",
+      "at": "2026-12-14T09:40:00-08:00",
+      "kind": "reel",
+      "video": "25-duel-reel.mp4",
+      "cover": "25-duel-reel-cover.jpg",
+      "caption": "Support main vs burst damage. Bet on the healer? ☀️🔥\n\nCindrake layers burns and hits hardest up close: small but spicy. Sunbara is a capybara who heals, and Yuzu Toss, Warm Spring and Sunlink keep it in the fight. Sunbara takes round one, Cindrake answers with two, and it's 1–2 on Neon Rooftop.\n\nWatch to the end. Never sleep on your healer. 🍊\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev",
+      "repostOf": "25-duel-reel"
+    },
+    {
+      "id": "24-showcase",
+      "at": "2026-12-10T19:40:00-08:00",
+      "kind": "reel",
+      "video": "24-showcase-reel.mp4",
+      "cover": "24-showcase-reel-cover.jpg",
+      "caption": "Find your fit. ✨\n\nOne skin from each set, on the champion it suits best: Nova Vanguard, Sun Dynasty, Sky Pirates, Alma Mexicana, Wa no Kokoro, Stars & Stripes, Hồn Việt and the Mythical Void Knight. Try any skin on in the Shop's fitting room before you spend a coin.\n\nAll cosmetic, never stronger.\n\n#TussleTails #indiegame #mobilegame #characterdesign #gameart"
+    },
+    {
+      "id": "24-showcase-story",
+      "at": "2026-12-11T14:40:00-08:00",
+      "kind": "story",
+      "image": "24-showcase-story.jpg"
+    },
+    {
+      "id": "30-app-store-reel",
+      "at": "2026-12-22T17:40:00-08:00",
+      "kind": "reel",
+      "video": "30-app-store-reel.mp4",
+      "cover": "30-app-store-reel-cover.jpg",
+      "caption": "TussleTails is on the App Store! 🎉🐾\n\nCute creatures. Zero chill. Now on your iPhone and iPad.\n\n⚔️ 18 fighters, 9 elements. Pick your main\n👯 1v1, 2v2, free-for-all, or Roulette if you like chaos\n👹 7 giant raid bosses, solo or with up to 3 friends\n🗼 The Spire: 70 floors. How high can you go?\n🎪 The Plaza, for when you just wanna hang out\n\nFree to download. Already playing in your browser? Log in with the same account and everything comes with you.\n\nGet it: link in bio, or search \"TussleTails\" on the App Store. No iPhone? It's still free in your browser.\n\nSo, who's your main? 👇\n\n#TussleTails #indiegame #mobilegame #iosgames #pvp"
+    },
+    {
+      "id": "30-app-store-reel-story",
+      "at": "2026-12-23T11:40:00-08:00",
+      "kind": "story",
+      "image": "30-app-store-reel-cover.jpg"
+    },
+    {
+      "id": "26-ffa-reel",
+      "at": "2026-12-23T17:40:00-08:00",
+      "kind": "reel",
+      "video": "26-ffa-reel.mp4",
+      "cover": "26-ffa-reel-cover.jpg",
+      "caption": "Free-for-all on Lily Marsh. Who'd you bet on? 🐢\n\nCindrake and Shadopus split the first four rounds, and Terradon hasn't won one yet. Terradon is a sleepy boulder tortoise, a defensive tank that ricochets off walls in its shell, shakes the court and wakes up as a walking mountain. Four fighters, last one standing takes the round, first to 3.\n\nWatch to the end. Slow and steady? 👀\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev"
+    },
+    {
+      "id": "26-ffa-reel-story",
+      "at": "2026-12-24T11:40:00-08:00",
+      "kind": "story",
+      "image": "26-ffa-reel-cover.jpg"
+    },
+    {
+      "id": "27-teams-reel",
+      "at": "2026-12-26T17:40:00-08:00",
+      "kind": "reel",
+      "video": "27-teams-reel.mp4",
+      "cover": "27-teams-reel-cover.jpg",
+      "caption": "Two duos, one canyon. Which side are you on? 🌵\n\nBlue: Wombolder, a wombat charger with a boulder of a rump, and Astrabun, a moon rabbit who hops through space. Red: Shadopus, a midnight octopus that vanishes in its own ink, and Mossloth, a sloth who slows time itself. Blue leads 2–1 on Sandstorm Canyon, one round from the win.\n\nWatch to the end. It's not over till it's over. 🦥\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev"
+    },
+    {
+      "id": "27-teams-reel-story",
+      "at": "2026-12-27T11:40:00-08:00",
+      "kind": "story",
+      "image": "27-teams-reel-cover.jpg"
+    },
+    {
+      "id": "29-goldmend-reel",
+      "at": "2026-12-28T17:40:00-08:00",
+      "kind": "reel",
+      "video": "29-goldmend-reel.mp4",
+      "cover": "29-goldmend-reel-cover.jpg",
+      "caption": "Porcelain. Gold. A halo. ✨\n\nGoldmend is every champion's second Mythical skin: glazed porcelain trimmed in gold. Awaken it and its own parts turn angelic, then the gold starts to glow. Here: Emberkiln (Pyranda), Frostglaze (Glacelle) and Halo Herald (Halcyra).\n\nAll cosmetic, never stronger. Free on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #characterdesign #gameart"
+    },
+    {
+      "id": "29-goldmend-reel-story",
+      "at": "2026-12-29T11:40:00-08:00",
+      "kind": "story",
+      "image": "29-goldmend-reel-cover.jpg"
+    }
+  ]
+}

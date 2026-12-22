@@ -1,13 +1,13 @@
 # Bàn giao 1.1 cho owner
 
-**Build 578 chỉ để thử. ĐỪNG gắn 578 vào trang 1.1, đừng gửi nó cho Apple.** Sẽ có build mới, thêm nút Turn mirror / Look away mới của raid Prismell và chữ hướng dẫn xoay gương.
+**Build 578 chỉ để thử. ĐỪNG gắn 578 vào trang 1.1, đừng gửi nó cho Apple.** Sẽ có build mới, lấy từ main, gồm nút mới của raid Prismell và những phần khác đã sẵn sàng. LEAD chốt danh sách.
 
 - Nhánh build mới: `release/ios-1.1`
 - Commit mới: ____________ (LEAD điền)
 - Số build mới: ____________ (LEAD điền)
 
-**Làm được ngay hôm nay:** thử build 578 (bước 5, 6), điền trang 1.1 (phần B1: bước 7, 8, 9, 11, 12, 13), và mục "Kiểm một lần trước bước 17".
-**Phải chờ build mới:** bước 2, 3, 4 (chạy build mới), ảnh số 06, bước 10, và bước 14 đến 20. Chưa bật `FOUNDER_PACK_ENABLED`.
+**Làm được ngay hôm nay:** phần B1 (bước 7, 8, 11, 12, 13) và mục "Kiểm một lần trước bước 17". Thử build 578 (bước 5, 6) thì tùy bạn: build mới khác nhiều, nên dù sao cũng phải thử lại.
+**Phải chờ:** What's New (bước 9), ô Notes, ảnh 01 và 06, bước 2, 3, 4 (chạy build mới), bước 10, và bước 14 đến 20. Chưa bật `FOUNDER_PACK_ENABLED`.
 
 ## A. Build
 
@@ -29,18 +29,20 @@ Bước 1 đã xong. Bước 2 đến 4 làm lại khi LEAD báo commit mới đ
 Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **Add for Review**.
 
 7. Thanh bên trái, dưới **iOS**: mở trang **1.1** đã có sẵn.
-8. Tải ảnh trong `app-store-screenshots-1.1.zip`, **trừ hai ảnh `06-spire.jpg`** (ảnh này còn hai nút Turn mirror / Look away cũ):
-   - Phần iPhone: thư mục `iphone`, các ảnh 01, 02, 03, 04, 05, 07, 08, 09, 10 theo thứ tự.
-   - Phần iPad: thư mục `ipad`, cũng 9 ảnh đó.
-   - Còn ảnh cũ thì xóa. Có ảnh 06 mới thì thêm sau, kéo vào giữa 05 và 07.
-9. **What's New in This Version**: dán nguyên `whats-new-1.1.txt`.
-11. **App Review Information**: bật Sign-in required, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder). Ô **Notes**: xóa chữ cũ, dán nguyên `reviewer-notes-1.1.txt`.
+8. Tải ảnh trong `app-store-screenshots-1.1.zip`, **trừ ảnh 01 và 06** (`01-raid.jpg` có lò than của Lumiwick, sắp được vẽ lại; `06-spire.jpg` còn hai nút Turn mirror / Look away cũ):
+   - Phần iPhone: thư mục `iphone`, các ảnh 02, 03, 04, 05, 07, 08, 09, 10 theo thứ tự.
+   - Phần iPad: thư mục `ipad`, cũng 8 ảnh đó.
+   - Còn ảnh cũ thì xóa. Ảnh 01 và 06 thêm sau.
+11. **App Review Information**: bật Sign-in required, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder). Ô **Notes** để sau.
 12. **App Store Version Release**: nên chọn **Manually release this version**, để bạn tự bấm lúc phát hành.
 13. **Save** (góc trên bên phải).
 
 ## B2. Chờ build mới
 
-- Thêm hai ảnh `06-spire.jpg` mới (iPhone và iPad), kéo vào giữa 05 và 07.
+- Thêm ảnh 01 và 06 (iPhone và iPad) theo lời LEAD: 01 kéo lên đầu, 06 vào giữa 05 và 07.
+
+9. **What's New in This Version**: dán bản cuối mà bạn đã duyệt. Bản nháp các dòng thêm: `whats-new-1.1-additions.md`. Chưa dán `whats-new-1.1.txt`.
+   - Ô **Notes** của App Review Information: xóa chữ cũ, dán `reviewer-notes-1.1.txt` khi LEAD báo đó là bản cuối.
 
 10. Mục **Build** → **(+)** → chọn build mới, số ở đầu trang (KHÔNG phải 578) → **Done** → **Save**.
 
@@ -71,12 +73,26 @@ Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **A
 
 ## Thử trên TestFlight
 
-**Thử lại build mới** (trên iPad, sau khi cài đè)
+**Thử lại build mới** (mục có dấu * chỉ thử nếu LEAD báo phần đó có trong build)
+
+iPad, sau khi cài đè
 - TestFlight ghi đúng số build mới, không phải 578.
-- Raid **Prismell**: có đủ hai nút Turn mirror và Look away, đúng hình và đúng chỗ như bản bạn đã duyệt, không đè nút nào.
-- Đứng cạnh gương, bấm Turn mirror: gương xoay. Giữ Look away: nút sáng lên lúc giữ, thả ra thì tắt.
-- Đánh 1 trận bình thường, rồi về Lobby: không báo lỗi.
-- Các mục khác của "Thử trước" chỉ được tính là xong nếu bạn đã báo đạt trên 578. Mục nào chưa thử thì thử trên build mới.
+- Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt.
+- 2 trận Vs AI: hai trận phát hai bài khác nhau. * Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
+- Raid **Prismell**: đủ hai nút Turn mirror và Look away, đúng hình bạn đã duyệt, quanh Dash, không đè nút nào.
+  - Đứng cạnh gương, bấm Turn mirror một cái: gương xoay một nấc. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
+  - Giữ Look away: nút đổi sang màu kem và tướng quay lưng lại boss; thả ra thì hết.
+- * Raid **Lumiwick**: lò than mới, thấy rõ lúc tắt và lúc cháy.
+- * Raid **Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
+- * Chữ báo chiêu trong raid: đọc rõ, không bị cắt (thử thêm tiếng Tây Ban Nha).
+- * Chọn den: Snow Cabin ghi "Lv 15"; tài khoản cấp 15 trở lên đứng vào được, không mất coins.
+
+iPhone (sau khi xong kiểm tra bản 1.0 ở bước 18, hoặc ngay nếu có máy thứ ba)
+- 1 trận Vs AI và Lobby: vào bình thường, có nhạc, không báo lỗi.
+- Raid **Prismell**: hai nút không đè nút khác, tên đọc rõ.
+- * Match history: mỗi dòng đọc đủ chữ. * Missions: dòng trên cùng không bị cắt.
+
+Build mới lấy từ main, nên làm lại cả "Thử trước" ở dưới, trừ mục bạn đã báo đạt trên 578.
 
 **Thử trước (bước 6, trên build 578)**
 
