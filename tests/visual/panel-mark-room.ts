@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
  * The first line of a panel's masthead against the panel's own top edge.
  * A panel cuts its overflow, and marksCut (marks-cut.ts) judges only boxes a
  * line or two tall, so a mark the whole panel shaved went unseen: the tilde
-XX
+ * of MỖI NGÀY over NHIỆM VỤ lost its top on every phone (22 Dec 2026).
  *
  * Geometry, not pixels: where the words' ink starts (the font's own measure
  * of them, from their baseline), less where the panel starts to cut. Returns
