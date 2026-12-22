@@ -6,59 +6,69 @@ Where the work stands, for whoever picks it up. Rules:
 - **Now:** sketches only, front, side and back, for one approval sheet. No skins,
   no animation, no PR, nothing on main. Every push carries `[skip ci]`.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
-- Order: style sheet; Voltkit, Cindrake, Wombolder beside the first three, sent to
-  the lead for a correction; then the other twelve; then the sheet of all 18.
+- All 18 are drawn. Next is the owner's word on the sheet; nothing goes further before it.
 
-## The cast, by outline
+## The cast
 
-The outline is planned for all 18 together, so no two can be swapped. Ideas after
-the first six are a starting point, to be tried against others.
+Width is the widest view, in game units (the hit circle is 48 across: 140 art units
+at 0.343 each). Area is what the rig's textures cover, in art units² (`cost.ts`);
+today's heaviest champion is Lumoth, 144,851. "Skins" is a **first look** at each
+champion's 28 skins on a small sheet: about how many need refitting, not a measured
+count. Terradon, Sunbara and Glacelle were looked at larger, one by one, and more was
+found, so expect the others to rise.
 
-| Champion  | Animal       | One idea                                           | Outline in one phrase            |
-| --------- | ------------ | -------------------------------------------------- | -------------------------------- |
-| Terradon  | tortoise     | Carries a mountain                                 | A peak over a wide rim           |
-| Sunbara   | capybara     | Lit by its own sun                                 | A shaggy loaf with a sun on it   |
-| Glacelle  | sea angel    | One line of ice with a warm heart                  | An S with two fins               |
-| Voltkit   | sugar glider | A kite with a storm in it                          | A square kite with round ears    |
-| Cindrake  | magma newt   | A banked ember: dark crust, fire in the cracks     | A wide flat head under one flame |
-| Wombolder | wombat       | The door of its own burrow                         | A low square block               |
-| Tidefin   | axolotl      | A river runs over it, crown to tail                | Gills swept up, tail like a wave |
-| Auralynx  | lynx         | A monk at rest, its fists the only stones          | Tufts, wide ruff, two big paws   |
-| Lumoth    | moth         | A lampshade of wings with the light inside         | A bell with feathered antennae   |
-| Mystowl   | owl          | An eclipse that looks back                         | A disk with a crown of plumes    |
-| Duskveil  | wisp         | The lantern is the only thing that is really there | A crooked hood, two eyes in it   |
-| Coilemur  | ring-tail    | Its tail is the magnet                             | A horseshoe standing over it     |
-| Pyranda   | red panda    | Hides in its own tail                              | A small face in a big brush      |
-| Halcyra   | kingfisher   | An arrow that grew wings                           | One long point                   |
-| Astrabun  | rabbit       | Its ears are the crescent moon                     | A crescent on a round body       |
-| Shadopus  | octopus      | A drop of ink that has not landed                  | A drop with a curl of legs       |
-| Pangrove  | pangolin     | A bud that can close                               | Overlapping leaves, a long nose  |
-| Mossloth  | sloth        | A garden that forgot to move                       | Long arms under a mossy hood     |
+| Champion  | One idea                                               | Width | Area, today → new | Skins to refit | What goes wrong                                                          |
+| --------- | ------------------------------------------------------ | ----- | ----------------- | -------------- | ------------------------------------------------------------------------ |
+| Voltkit   | A kite with a storm in it                              | 47    | 126,082 → 144,944 | about 2        | The two Mythicals' own pieces                                            |
+| Cindrake  | A banked ember: a dark crust over live fire            | 47    | 131,845 → 127,785 | about 10       | Headbands cross the crust                                                |
+| Tidefin   | A river runs over it and stands up as a wave           | 48    | 132,794 → 117,402 | about 3        | The Mythicals; garments' lower corner under the tail                     |
+| Auralynx  | A monk at rest, fists of crystal on its knees          | 48    | 142,590 → 138,302 | about 3        | Fists cover a garment's sides from behind                                |
+| Lumoth    | A lampshade of wings, with the light inside            | 47    | 144,851 → 138,612 | about 4        | Goldmend's gilded wings are lost; hands cover a small front              |
+| Mystowl   | An eclipse that looks back                             | 48    | 109,441 → 109,978 | about 6        | Bands and goggles cross the third eye; Goldmend's wings are lost         |
+| Terradon  | Carries a mountain                                     | 47    | 93,755 → 139,368  | 19             | The mountain hides every garment's back and most hats from behind        |
+| Duskveil  | The lantern is the only thing really there             | 44    | 107,513 → 114,664 | about 12       | 11 hang their own lamp where the old pole was: it floats. Small fronts   |
+| Coilemur  | Its tail is the magnet, ringed in copper wire          | 47    | 118,612 → 109,032 | about 3        | The Mythicals; tail over a garment's corner                              |
+| Pyranda   | Hides in its own tail, with the night-light on         | 47    | 111,321 → 114,771 | about 2        | The Mythicals; tail over a garment's corner                              |
+| Glacelle  | One line of ice around a warm heart                    | 47    | 106,796 → 95,733  | 7              | Goldmend's wings are wide; garments cut for a straight body              |
+| Halcyra   | An arrow that grew wings                               | 39    | 93,908 → 105,363  | about 9        | In profile, bands stick out past the narrower brow                       |
+| Sunbara   | Lit by its own sun                                     | 41    | 89,600 → 121,415  | 10             | Hats and the coat's fringe                                               |
+| Astrabun  | Its ears are the crescent moon, the night inside       | 45    | 104,071 → 115,030 | about 9        | Its own prop shows beside the new mallet, or partly behind the head      |
+| Wombolder | The door of its own burrow, a tally of who bounced off | 47    | 103,954 → 119,790 | about 16       | Hats are too small for the square head; the slab hides garments' backs   |
+| Shadopus  | A drop of ink, at the moment it lands                  | 47    | 91,515 → 100,529  | about 4        | Headphones sink into the wider head; raised arms cross a garment's front |
+| Pangrove  | A bud that can close, one long nose looking out        | 48    | 105,650 → 111,378 | about 8        | Clasped paws and leaves cover garments                                   |
+| Mossloth  | A garden that forgot to move                           | 46    | 92,470 → 141,347  | about 3        | The Mythicals; moss color shows beside some palettes                     |
 
-## State
+In all about 130 of the shop's 504 skins (28 each), by this first look.
 
-- Drawn: Voltkit, Cindrake, Wombolder (new); Terradon, Sunbara, Glacelle (from the
-  demo; Glacelle is deeper in color and its fins now stay inside the hit circle).
-- Next: the lead's correction on these six, then the other twelve.
-- 48 game units are 140 art units (0.343 each, checked against five widths taken
-  from film frames). Today's heaviest champion is Lumoth, 144,851 art units².
+## Close to someone else's character?
 
-| Champion  | Width, units | Area, art units² (today) |
-| --------- | ------------ | ------------------------ |
-| Voltkit   | 47           | 147,188 (126,082)        |
-| Cindrake  | 48           | 123,071 (131,845)        |
-| Terradon  | 47           | 139,368 (93,755)         |
-| Glacelle  | 47           | 95,733 (106,796)         |
-| Sunbara   | 41           | 121,415 (89,600)         |
-| Wombolder | 47           | 124,564 (103,954)        |
+Compared from memory, not with a picture search, so a second look is worth having.
+None reads as a copy. The nearest, all from what the champion already is today:
 
-## Learned on the first six
+- **Terradon** and Turtwig or Torterra: a turtle with a sprout on its head, land on
+  its back. Ours is one snow-capped peak behind a sleepy face, with no tree or spikes.
+- **Tidefin** and Wooper: a blue axolotl with branched gills. Ours has arms, six pink
+  gills, a headband and sash, and a wave for a tail.
+- **Voltkit** and Emolga: an electric gliding squirrel. Ours is a striped sugar glider
+  in goggles, its sails full of lightning.
+- **Duskveil** and the Black Mage: a dark face with lit eyes under a pointed hood. Ours
+  is a hood bent over by its own lantern, over empty sleeves.
+- **Shadopus** and the Octolings: a dark mask round the eyes. Ours is a whole octopus,
+  its mask a tied ninja band.
+
+## Learned on the way
 
 - A mark belongs to one champion: three gills are Tidefin's, tall ears Astrabun's.
 - Color a dark material from the palette's `dark`, never `accent`: some skins have
   a bright accent (Cindrake's crust turned orange on four).
-- A tail seen from behind grows out of the back: `tailOf` with a root color.
-- Wombolder's eye style already draws its brows.
+- A tail seen from behind grows out of the back: start its fill clear, from behind only.
+- Nothing on the back rises past the middle of the head: Terradon breaks this, and
+  pays with 19 skins.
+- A held piece (`data-held`) holds no group of its own. Skins cut it out up to the first
+  `</g>`, so a nested one leaves scraps, and its glow belongs inside it too.
+- A mark a skin may take off asks `ctx.replaced` (Tidefin's headband, Sunbara's sun).
+- Look at the moving poses (`comic-poses.ts`) before calling a drawing done: Halcyra's
+  legs came off its body there, never in the three still views.
 
 ## The story comic
 
@@ -69,4 +79,5 @@ What the story needs of each body, and the panels to look at again:
 
 In `scripts/champion-redesign/`: `rough-sheet.ts` (directions), `look.ts` (one, large),
 `cast-sheet.ts` (all, and in black), `all-skins.ts`, `width.ts`, `cost.ts`,
-`comic-poses.ts` (the comic's poses, and the room left in its cell).
+`comic-poses.ts` (the comic's poses, and the room left in its cell),
+`cast-courts.ts` (the cast at battle size on real courts), `count-skins.ts`.

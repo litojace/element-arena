@@ -23,10 +23,12 @@ type Spine = readonly (readonly [number, number, number])[];
 type Place = (d: string) => string;
 const BLUSH = "#ff9ab8";
 
-function tonesOf({ palette: p }: RedesignContext) {
+function tonesOf({ palette: p, replaced }: RedesignContext) {
   const shade = mixHex(p.mid, p.dark, 0.4);
   return {
     p,
+    /** A skin with its own headwear takes the headband off. */
+    bare: replaced.includes("flame"),
     foam: mixHex(p.light, "#ffffff", 0.65),
     coat: mixHex(p.light, p.mid, 0.68),
     shade,
@@ -61,15 +63,20 @@ const current = (t: Tones, d: string, width: number) =>
 /** A wave about to break: it rises, leans over, and ends in foam. */
 const WAVE =
   "M104 150Q128 154 142 146Q158 136 158 122Q156 114 147 117Q139 119 141 127Q132 122 136 112Q144 100 160 102Q180 106 181 132Q180 160 158 171Q134 180 106 168Z";
+/** From behind it lies over the back: it starts at the hip, clear of the sash. */
+const WAVE_BEHIND = WAVE.replace(
+  "M104 150Q128 154",
+  "M121 153Q133 151",
+).replace("Q134 180 106 168Z", "Q138 178 121 170Z");
 const FOAM =
   "M141 128Q131 124 134 113Q138 103 147 104Q150 97 159 99Q166 96 171 103Q179 104 179 113Q184 120 180 126Q174 128 172 120Q167 121 166 114Q160 117 157 112Q152 116 148 114Q139 118 141 128Z";
 const wave = (k: Kit, t: Tones, behind = false) =>
   k.form(
-    WAVE,
+    behind ? WAVE_BEHIND : WAVE,
     k.linear(
       "wave",
-      // From behind it lies over the back, so its root clears into it.
-      [113, 160, 166, 108],
+      // Seen from behind, its root clears into the hip.
+      behind ? [119, 162, 168, 112] : [113, 160, 166, 108],
       [
         [0, t.p.mid, behind ? 0 : 1],
         [0.14, t.p.mid, 1],
@@ -149,21 +156,33 @@ const gills = (k: Kit, t: Tones, out: number) =>
   );
 const HEAD =
   "M100 57Q126 57 140 72Q150 86 146 101Q138 124 100 125Q62 124 54 101Q50 86 60 72Q74 57 100 57Z";
-/** The headband, and the drop of silver on it. */
-const band = (k: Kit, t: Tones, d: string, x: number, wide = 1) =>
-  flat(d, t.cloth) +
-  path(
-    `M${x} 66Q${x + 6.4 * wide} 73 ${x + 6 * wide} 77Q${x + 5 * wide} 82 ${x} 82Q${x - 5 * wide} 82 ${x - 6 * wide} 77Q${x - 6.4 * wide} 73 ${x} 66Z`,
-    k.linear(
-      "drop",
-      [x - 5, 66, x + 5, 82],
-      [
-        [0, "#ffffff"],
-        [1, mixHex(t.p.light, t.p.mid, 0.6)],
-      ],
-    ),
-    ' stroke-width="1.6"',
-  );
+/** The headband round the brow. */
+const band = (t: Tones) =>
+  t.bare
+    ? ""
+    : flat("M48 74Q100 60 152 74V84Q100 70 48 84Z", t.cloth) +
+      line("M52 77Q100 63.6 148 77", t.clothLit, 1.6, 0.8);
+const bandSide = (t: Tones) =>
+  t.bare
+    ? ""
+    : flat("M58 80Q92 64 138 80V90Q92 74 54 90Z", t.cloth) +
+      line("M60 81.6Q92 67.6 138 83.4", t.clothLit, 1.6, 0.8);
+/** The drop of silver on it. */
+const drop = (k: Kit, t: Tones, x: number, wide = 1) =>
+  t.bare
+    ? ""
+    : path(
+        `M${x} 66Q${x + 6.4 * wide} 73 ${x + 6 * wide} 77Q${x + 5 * wide} 82 ${x} 82Q${x - 5 * wide} 82 ${x - 6 * wide} 77Q${x - 6.4 * wide} 73 ${x} 66Z`,
+        k.linear(
+          "drop",
+          [x - 5, 66, x + 5, 82],
+          [
+            [0, "#ffffff"],
+            [1, mixHex(t.p.light, t.p.mid, 0.6)],
+          ],
+        ),
+        ' stroke-width="1.6"',
+      );
 const headFront = (k: Kit, t: Tones) =>
   k.form(
     HEAD,
@@ -177,8 +196,8 @@ const headFront = (k: Kit, t: Tones) =>
       ) +
       dot(66, 106, 8, 4.6, BLUSH, 0.65) +
       dot(134, 106, 8, 4.6, BLUSH, 0.65) +
-      band(k, t, "M48 74Q100 60 152 74V84Q100 70 48 84Z", 100) +
-      line("M52 77Q100 63.6 148 77", t.clothLit, 1.6, 0.8),
+      band(t) +
+      drop(k, t, 100),
   ) +
   // An axolotl's smile goes nearly all the way round.
   line("M80 107Q90 115.4 100 115.4Q110 115.4 120 107", t.p.dark, 2.3) +
@@ -191,8 +210,8 @@ const headSide = (k: Kit, t: Tones) =>
       flat("M44 108Q92 132 138 102V130H44Z", t.shade, 0.35) +
       flat("M46 106Q66 122 96 118Q84 128 60 124Z", t.foam, 0.55) +
       dot(99, 107, 8, 4.6, BLUSH, 0.65) +
-      band(k, t, "M58 80Q92 64 138 80V90Q92 74 54 90Z", 70, 0.7) +
-      line("M60 81.6Q92 67.6 138 83.4", t.clothLit, 1.6, 0.8),
+      bandSide(t) +
+      drop(k, t, 70, 0.7),
   ) +
   line("M52 108Q66 115.6 82 107", t.p.dark, 2.3) +
   line("M53 99h.1", t.p.dark, 1.9, 0.7);
@@ -203,9 +222,8 @@ const headBack = (k: Kit, t: Tones) =>
     current(t, "M98 50Q108 72 98 92Q92 108 102 130", 11) +
       line("M112 54Q120 74 110 94Q106 108 112 126", t.foam, 2.4, 0.5) +
       flat("M46 102Q100 134 154 102V132H46Z", t.shade, 0.35) +
-      flat("M48 74Q100 60 152 74V84Q100 70 48 84Z", t.cloth) +
-      line("M52 77Q100 63.6 148 77", t.clothLit, 1.6, 0.8),
-  ) + knot(t, 100, 75);
+      band(t),
+  ) + (t.bare ? "" : knot(t, 100, 75));
 /** The band's knot, its two ends streaming like water. */
 const knot = (t: Tones, x: number, y: number) =>
   path(
@@ -288,7 +306,7 @@ export const tidefinRedesign: Redesign = {
           "M105 118Q92 126 84 142Q81 153 90 155Q99 154 105 144Q114 134 114 125Q111 117 105 118",
         ),
         earFar:
-          streamers(t) +
+          (t.bare ? "" : streamers(t)) +
           (
             [
               [

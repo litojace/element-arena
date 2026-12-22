@@ -211,14 +211,15 @@ const wing = (k: Kit, t: Tones, name: string, at: Place) =>
       line(at("M116 136Q128 130 142 138"), t.white, 1.5, 0.9) +
       line(at("M132 144L139 164M124 144L128 162"), t.shade, 1.9, 0.8),
   );
+/** Its legs start well up inside the body, so a lean never bares their ends. */
 const feet = (t: Tones, x: number) =>
   line(
-    `M${x} 162V172M${x - 7} 175L${x} 171L${x + 7} 175M${x} 171V176`,
+    `M${x} 148V172M${x - 7} 175L${x} 171L${x + 7} 175M${x} 171V176`,
     t.p.dark,
     5.6,
   ) +
   line(
-    `M${x} 162V172M${x - 7} 175L${x} 171L${x + 7} 175M${x} 171V176`,
+    `M${x} 148V172M${x - 7} 175L${x} 171L${x + 7} 175M${x} 171V176`,
     t.belly,
     3,
   );
