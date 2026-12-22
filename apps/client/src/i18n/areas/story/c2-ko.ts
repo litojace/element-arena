@@ -7,12 +7,13 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "물이 빠지면",
   "story.ch2.before.last":
     "지난 이야기: 산이 앉았어요. 그리고 우물에 바닷물이 가득 찼어요.",
+  "story.ch2.captainBarnacle": "Barnacle 선장",
   "story.ch2.opening.place":
     "진주물 여울. 밀물은 제시간이 있어요. 요즘은 자기 마음대로지만요.",
   "story.ch2.opening.holdOn": "좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요.",
   "story.ch2.opening.teaTime":
     "곧 티타임이에요. 밀물은 티타임을 정말 좋아하거든요.",
-  "story.ch2.opening.decree": "어명이다: 밀물. 지금 당장.",
+  "story.ch2.opening.decree": "어명이다:\n밀물. 지금 당장.",
   "story.ch2.opening.sameSeal":
     "똑같은 도장이에요. Tidelotl 거예요. 우물마다 다 보내요.",
   "story.ch2.opening.alone": "제가 처리할게요. 혼자서요.",
@@ -66,5 +67,20 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "물 건너 잉크병 정원이 어두워졌어요. 등불이 하나씩 꺼지면서요.",
   "story.ch2.night.coming": "…같이 갈래요?",
+  "story.ch2.night.next": "3장 · 그림자 있는 하나 · 곧 공개",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · 패닉 중",
+  "story.keeper.atPeace": "{title} · 이제 안심",
+  "story.encore.c2-t8": "Tidelotl의 공격이 50% 더 아파요.",
+  "story.keeper.kingsBubble": "왕의 거품: 한 명당 세 번씩!",
+  "story.line.c2TidefinHoldStill": "Tidefin: 가만히 있어요!",
+  "story.line.c2GlacelleHoldStill": "Glacelle: 가만히 있어요!",
+  "story.line.c2WhichOne": "Tidefin: 누가 진짜 저게요?",
+  "story.line.c2Pretty": "Glacelle: 예쁘죠. 이제 꼼짝 마요.",
+  "story.line.c2TideOut": "물이 빠졌어요. 전부 다요.",
+  "story.line.c2TidefinOut": "Tidefin: 나왔다! 고마워요.",
+  "story.line.c2GlacelleOut": "Glacelle: 안이 춥네요. 고마워요.",
+  "story.line.c2Again": "Tidefin: 다시요. 더 빠르게.",
+  "story.line.c2TideBack": "Tidelotl이 바닷물을 돌아오게 해 줬어요.",
 };
 export default lines;

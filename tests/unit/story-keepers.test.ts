@@ -31,11 +31,40 @@ describe("a Keeper's story", () => {
   it("has its view on screen, worded in every language with the boss's title", () => {
     expect(Object.keys(KEEPER_VIEWS).sort()).toEqual([...built].sort());
     for (const boss of built)
-      for (const { id } of LOCALES)
-        expect(
-          MESSAGES[id][KEEPER_VIEWS[boss]!.holding],
-          `${boss} ${id}`,
-        ).toContain("{title}");
+      for (const { id } of LOCALES) {
+        const { holding, settled } = KEEPER_VIEWS[boss]!;
+        for (const key of [holding, ...(settled ? [settled.title] : [])])
+          expect(MESSAGES[id][key], `${boss} ${id} ${key}`).toContain(
+            "{title}",
+          );
+      }
+  });
+
+  it("says how much harder it hits on its Encore's card, in every language", () => {
+    const harder = STORY_CHAPTERS.flatMap(({ stages }) => stages)
+      .filter((stage) => stage.kind === "keeper")
+      .flatMap((stage) => {
+        const { boss } = storyRoomPlan(stage, true);
+        const damage = STORY_KEEPERS[boss!]?.encoreDamage ?? 1;
+        return damage === 1 ? [] : [{ id: stage.id, damage }];
+      });
+    expect(harder.map(({ id }) => id)).toContain("c2-t8");
+    for (const { id: stage, damage } of harder)
+      for (const { id } of LOCALES) {
+        const words: Record<string, string> = MESSAGES[id];
+        const line = words[`story.encore.${stage}`];
+        expect(line, `${stage} ${id}`).toBeTruthy();
+        // A line may say it in words; a number in it is the true one.
+        const [percent] = line.match(/\d+\s*%/) ?? [];
+        if (percent)
+          expect(parseInt(percent), `${stage} ${id}`).toBe(
+            Math.round((damage - 1) * 100),
+          );
+      }
+    // "Nearly twice as hard", in words.
+    const snoozaku = harder.find(({ id }) => id === "c4-t8")!.damage;
+    expect(snoozaku).toBeGreaterThanOrEqual(1.8);
+    expect(snoozaku).toBeLessThan(2);
   });
 
   it("begins its phase in the raid's last chapter, with health left", () => {

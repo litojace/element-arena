@@ -16,11 +16,12 @@ export const storyC2 = {
   "story.ch2.before.last":
     "Last time: a mountain sat down. Then the well filled with the sea.",
   // Before T1 (panels 1 to 3b).
+  "story.ch2.captainBarnacle": "Captain Barnacle",
   "story.ch2.opening.place":
     "Pearlwater Shallows. The tide keeps its own hours. Lately, nobody else's.",
   "story.ch2.opening.holdOn": "Afternoon. You'll want to hold on to something.",
   "story.ch2.opening.teaTime": "It's nearly tea time. The tide loves tea time.",
-  "story.ch2.opening.decree": "BY ROYAL ORDER: HIGH TIDE. NOW.",
+  "story.ch2.opening.decree": "BY ROYAL ORDER:\nHIGH TIDE. NOW.",
   "story.ch2.opening.sameSeal":
     "Same seal. Tidelotl's. It posts them down every well there is.",
   "story.ch2.opening.alone": "I'm handling it. Alone.",
@@ -82,4 +83,19 @@ export const storyC2 = {
   "story.ch2.night.wentDark":
     "Across the water, Inkwell Gardens went dark. One lantern at a time.",
   "story.ch2.night.coming": "…Coming?",
+  "story.ch2.night.next": "Chapter 3 · The One With the Shadow · Coming soon",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · PANICKING",
+  "story.keeper.atPeace": "{title} · SAFE AND SOUND",
+  "story.encore.c2-t8": "Tidelotl hits 50% harder.",
+  "story.keeper.kingsBubble": "The king's bubble: three hits from each of you!",
+  "story.line.c2TidefinHoldStill": "Tidefin: Hold still!",
+  "story.line.c2GlacelleHoldStill": "Glacelle: Hold still!",
+  "story.line.c2WhichOne": "Tidefin: Guess which one is me.",
+  "story.line.c2Pretty": "Glacelle: Pretty. Then very still.",
+  "story.line.c2TideOut": "The tide went out. All of it.",
+  "story.line.c2TidefinOut": "Tidefin: Out! Thanks.",
+  "story.line.c2GlacelleOut": "Glacelle: Cold in there. Thanks.",
+  "story.line.c2Again": "Tidefin: Again. Faster.",
+  "story.line.c2TideBack": "Tidelotl lets the tide come back.",
 };

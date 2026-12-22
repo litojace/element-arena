@@ -3,6 +3,7 @@
  * pictures in layers at three depths, and what ground the cast stands on.
  * Each place has its own file here; index.ts lists them.
  */
+import type { PictureTiming } from "../timed-picture";
 
 /** How deep each layer is: how much of the camera's pan it follows. */
 export const LAYER_DEPTH = { far: 0.2, mid: 1, near: 1.6 } as const;
@@ -10,7 +11,7 @@ export type LayerName = keyof typeof LAYER_DEPTH;
 export const LAYER_ORDER: readonly LayerName[] = ["far", "mid", "near"];
 
 /** One painted picture in a layer: which, where it sits, how it moves. */
-export interface ScenePiece {
+export interface ScenePiece extends PictureTiming {
   /** Its name: scenery/painted/<picture>.webp. */
   picture: string;
   /**
@@ -25,16 +26,17 @@ export interface ScenePiece {
    */
   motion?: "drift" | "glide" | "sway" | "breathe";
   /**
+   * It is a bell, rung at `at` ms: it swings from its hook, `hook` in
+   * percent of the picture.
+   */
+  rung?: { at: number; hook: { x: number; y: number } };
+  /**
    * Where the picture lies in the frame, in its units (scenery/vale-frame.ts
    * FRAME), if it is smaller than the whole frame: something small in the
    * scene, or a light cut to what it lights. It stays on its place in the
    * scene at every panel size, which a prop (placed by the panel) can't.
    */
   box?: SceneBox;
-  /** It fades in at this ms of the panel (a lantern catches). Still: it's there. */
-  at?: number;
-  /** How long that takes, in ms, if not the usual (story-scenery.css). */
-  over?: number;
 }
 
 /** A place in the frame: its left and top, its size, in the frame's units. */
@@ -68,4 +70,6 @@ export interface Backdrop {
    * the picture's own do. None: they lie under the feet.
    */
   sun?: "left" | "right";
+  /** Its sky is too dark for an ink caption: cream, as at night. */
+  darkSky?: boolean;
 }

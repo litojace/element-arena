@@ -11,8 +11,9 @@ import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
-import type { ComicRig } from "./cast/guest";
+import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
+import type { Facing, ThingInHand } from "./comic-types";
 import type { SheetCell } from "./still-sheet";
 import { figureBox, type PixelBox } from "./figure-box";
 
@@ -22,24 +23,30 @@ export interface PoseOrder {
   skin: SkinLook | null;
   pose: AnimationState;
   at: number;
-  facing: "down" | "left" | "right" | "up";
+  facing: Facing;
+  /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
+  turnsFrom?: readonly Facing[];
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Only its shape (ComicActor.silhouette). */
+  silhouette?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
   tilt?: number;
   /** Left for right (ComicActor.mirrored). */
   mirrored?: boolean;
-  /** Its eyes closed in sleep (ComicActor.asleep). */
-  asleep?: boolean;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
+  /** What it has with it (ComicActor.has). */
+  has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
+  /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
+  asleep?: boolean;
 }
 
 /** `order` in the champion's own look: what its skin is sized by. */
@@ -47,6 +54,12 @@ export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
 });
+
+/** Every way it looks in its panel: at the end, and before each turn. */
+export const facingsOf = (order: PoseOrder): readonly Facing[] => [
+  order.facing,
+  ...(order.turnsFrom ?? []),
+];
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -59,6 +72,7 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.silhouette ? "silhouette" : "",
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
@@ -66,7 +80,27 @@ export const poseKey = (p: PoseOrder) =>
     p.crest ?? "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.mood ?? "",
+    p.asleep ? "asleep" : "",
+    p.has ? JSON.stringify(p.has) : "",
   ].join("|");
+
+/**
+ * Each pose of `orders` once. Panels that end in the same pose may come to it
+ * from other ways of looking (turnsFrom): it keeps them all, or the art of a
+ * way only one of them looks would never load.
+ */
+export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
+  const poses = new Map<string, PoseOrder>();
+  for (const order of orders) {
+    const key = poseKey(order);
+    const turnsFrom = [
+      ...(poses.get(key)?.turnsFrom ?? []),
+      ...(order.turnsFrom ?? []),
+    ];
+    poses.set(key, { ...order, turnsFrom: [...new Set(turnsFrom)] });
+  }
+  return [...poses.values()];
+}
 
 export const ANGLE = {
   down: Math.PI / 2,
@@ -237,17 +271,20 @@ export const heldMove = (move: AnimationState) => HELD.includes(move);
 
 /**
  * The rig's pose for an order showing `move` (the still's or a live
- * panel's), walking at `speed` (rig units a second, 0 standing), with the
- * face `mood` (undefined: the pose's own). A still passes `order.mood`, a
+ * panel's), walking at `speed` (rig units a second, 0 standing), with its
+ * face (`mood` undefined: the pose's own). A still passes `order.mood`, a
  * live panel the actor's mood at that moment.
  */
 export function poseFor(
   order: PoseOrder,
   move: AnimationState,
   speed: number,
-  mood: Mood | undefined,
-  crest: number | undefined,
-  arms?: Arms,
+  {
+    mood,
+    crest,
+    asleep,
+    arms,
+  }: Pick<RigFrame, "mood" | "crest" | "asleep" | "arms">,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -264,9 +301,11 @@ export function poseFor(
     offer: arms?.free,
     shell: order.shell,
     mood,
+    asleep,
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
+    plain: order.silhouette,
   };
 }
 
@@ -289,6 +328,7 @@ export function holdStill(
         mood: order.mood,
         crest: order.crest,
         arms: order.arms,
+        asleep: order.asleep,
       },
       x,
       y,

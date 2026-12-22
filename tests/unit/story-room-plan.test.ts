@@ -28,7 +28,8 @@ describe("story room plans", () => {
     "%s has a room, with only its own rules",
     (_id, s) => {
       for (const encore of [false, true]) {
-        const plan = storyRoomPlan(s, encore, 7);
+        // (A pick, for a foe who is the player's own champion.)
+        const plan = storyRoomPlan(s, encore, 7, "voltkit");
         expect(plan.stageId).toBe(s.id);
         const own = (s.rules ?? []).flatMap((r) =>
           r.kind === "mutator" ? [r.id] : [],

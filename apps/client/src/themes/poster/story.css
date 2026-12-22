@@ -234,6 +234,22 @@
   );
   pointer-events: none;
 }
+/* The shadow a lamp behind a figure throws in front of it (cast-shadow.ts):
+   its picture turned over at its feet and pushed away from the lamp. */
+:root[data-ui="poster"] .story-comic .sc-cast {
+  position: absolute;
+  width: auto;
+  transform-origin: 50% 100%;
+  transform: matrix(
+    1,
+    0,
+    calc(var(--lean) * -1),
+    calc(var(--length) * -1),
+    0,
+    0
+  );
+  pointer-events: none;
+}
 :root[data-ui="poster"] .story-comic .sc-prop.is-soft {
   filter: blur(3px);
 }
@@ -261,16 +277,22 @@
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }
+/* Only its shape, as its live figure is drawn (whole-figure.ts). */
+:root[data-ui="poster"] .story-comic .sc-actor.is-silhouette {
+  filter: brightness(0);
+}
 
 /* ── lettered sound: cream, ink edge, the element as its hard shadow ── */
 :root[data-ui="poster"] .story-comic .sc-sound {
   position: absolute;
   padding: 6px 10px;
   rotate: var(--tilt, 0deg);
-  font: italic 900 clamp(22px, 3.7vw, 34px) / 1 var(--font-body);
+  font: italic 900 clamp(22px, 3.7vw, 34px) / var(--sound-line, 1)
+    var(--font-body);
   font-synthesis: style;
   letter-spacing: 0.01em;
-  white-space: nowrap;
+  text-align: center;
+  white-space: pre;
   color: var(--paper);
   -webkit-text-stroke: 7px var(--ink);
   paint-order: stroke fill;
@@ -347,11 +369,11 @@
 :root[data-ui="poster"]
   .story-comic
   .sc-panel.is-shown
-  .sc-bubble.is-followed::before,
+  .sc-bubble:is(.is-followed, .is-resumed)::before,
 :root[data-ui="poster"]
   .story-comic
   .sc-panel.is-shown
-  .sc-bubble.is-followed::after {
+  .sc-bubble:is(.is-followed, .is-resumed)::after {
   animation: sc-tail-out 160ms ease-out var(--next-at) both;
 }
 @keyframes sc-tail-out {

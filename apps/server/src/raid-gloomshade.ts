@@ -42,6 +42,13 @@ function segmentDistance(
   return Math.hypot(px - (ax + lx * t), py - (ay + ly * t));
 }
 
+/** Whether a spot, `r` wide, is in a lunge's lane. */
+export const inLunge = (
+  w: RaidWarning,
+  p: { x: number; y: number },
+  r: number,
+) => segmentDistance(p.x, p.y, w.x, w.y, w.tx, w.ty) < w.radius + r;
+
 /**
  * Gloomshade, "Lights Out" (docs/raid-roster-design.md §5.2), in the Lantern
  * Yard. Signature: from chapter 2 it splits into copies. Only the real one
@@ -70,6 +77,8 @@ export class GloomshadeArena extends RaidArena {
   /** Witching Hour: split again as soon as an exposure ends. */
   private splitWhenCovered = false;
   private exposedByStreak = false;
+  /** The last to strike it while a story phase holds it: the phase takes this back. */
+  heldStruckBy?: string;
 
   protected override def(): RaidBossNumbers {
     return G;
@@ -279,7 +288,8 @@ export class GloomshadeArena extends RaidArena {
     this.event("raid-impact", boss, 0x9c7bff, undefined, boss.id);
     this.events[this.events.length - 1].raidRadius = 120;
   }
-  private popDecoy(index: number, by: Fighter) {
+  /** A copy bursts, and curses whoever hit it. */
+  popDecoy(index: number, by: Fighter) {
     const r = this.raid;
     const d = r.decoys![index];
     r.decoys!.splice(index, 1);
@@ -289,7 +299,9 @@ export class GloomshadeArena extends RaidArena {
     this.events[this.events.length - 1].raidRadius = 60;
     this.decoyHits++;
     this.addCurse(by);
-    r.message = `${by.name} hit a copy! A Curse Puff clings to them.`;
+    // A story phase keeps the callout for its own lines.
+    if (!r.story?.holding)
+      r.message = `${by.name} hit a copy! A Curse Puff clings to them.`;
   }
 
   // ------------------------------------------------------------- Attacks
@@ -499,11 +511,7 @@ export class GloomshadeArena extends RaidArena {
     if (w.kind === "lunge") {
       this.hitBy = "lunge";
       for (const p of this.heroes())
-        if (
-          p.hp > 0 &&
-          segmentDistance(p.x, p.y, w.x, w.y, w.tx, w.ty) <
-            w.radius + RULES.radius
-        )
+        if (p.hp > 0 && inLunge(w, p, RULES.radius))
           this.damage(p, G.lunge.damage, boss.id, ability);
       this.hitBy = undefined;
       return;
@@ -699,9 +707,11 @@ export class GloomshadeArena extends RaidArena {
     step(boss, this.targets[0]);
     r.decoys?.forEach((d, i) => step(d, this.targets[i + 1]));
   }
-  /** Shots and swings that reach copies or unlit lanterns. */
-  private stepHits(boss: Fighter) {
-    const r = this.raid;
+  /**
+   * The raiders' shots, zones and fresh swings this tick, and who of them
+   * reaches a copy. Asked once a tick: a swing is fresh only then.
+   */
+  strikes(boss: Fighter) {
     const heroes = this.heroes().filter((p) => p.hp > 0);
     const shots = this.projectiles.filter(
       (pr) => pr.owner !== boss.id && !this.countedShots.has(pr.id),
@@ -715,8 +725,8 @@ export class GloomshadeArena extends RaidArena {
     const swingAt = (p: Fighter, x: number, y: number, reach: number) =>
       Math.hypot(p.x - x, p.y - y) < reach &&
       Math.hypot(p.lastInput.aimX - x, p.lastInput.aimY - y) < 110;
-    for (let i = (r.decoys?.length ?? 0) - 1; i >= 0; i--) {
-      const d = r.decoys![i];
+    /** Who hits a copy standing at `d`; the shot that did is spent. */
+    const onCopy = (d: { x: number; y: number }) => {
       const shot = shots.find(
         (pr) =>
           Math.hypot(pr.x - d.x, pr.y - d.y) < 50 + (pr.ability.radius ?? 10),
@@ -730,9 +740,21 @@ export class GloomshadeArena extends RaidArena {
       const by = heroes.find(
         (p) => p.id === (shot?.owner ?? zone?.owner ?? swing?.id),
       );
-      if (!by) continue;
-      if (shot) this.countedShots.add(shot.id);
-      this.popDecoy(i, by);
+      if (by && shot) this.countedShots.add(shot.id);
+      return by;
+    };
+    return { heroes, shots, swings, swingAt, onCopy };
+  }
+  /** Shots and swings that reach copies or unlit lanterns. */
+  private stepHits(boss: Fighter) {
+    const r = this.raid;
+    const { heroes, shots, swings, swingAt, onCopy } = this.strikes(boss);
+    for (let i = (r.decoys?.length ?? 0) - 1; i >= 0; i--) {
+      const by = onCopy(r.decoys![i]);
+      // A story ally never guesses at a copy (story/keepers/inkpurr.ts), so
+      // its turret or a shot already in the air doesn't count as one.
+      if (by && !this.partyRule?.companions.includes(by.id))
+        this.popDecoy(i, by);
     }
     for (const l of r.lanterns ?? []) {
       if (l.lit) continue;
@@ -756,13 +778,15 @@ export class GloomshadeArena extends RaidArena {
     by?: Fighter,
   ) {
     const r = this.raid;
-    if (l.lit) return;
+    // In a story phase the lantern in the player's hands is the only light.
+    if (l.lit || r.story?.holding) return;
     l.lit = true;
     l.hits = 0;
     this.event("heal", l, 0xffd65b, 0, by?.id);
     if (by && r.contributions?.[by.id]) r.contributions[by.id].pillars++;
   }
-  private stepCurses(dt: number, boss: Fighter) {
+  /** The curses' tick: lantern light cleanses, standing close spreads them. */
+  stepCurses(dt: number, boss: Fighter) {
     const r = this.raid;
     const heroes = this.heroes().filter((p) => p.hp > 0);
     const curses = (r.curses ??= {});
@@ -860,6 +884,12 @@ export class GloomshadeArena extends RaidArena {
     const r = this.raid;
     const before = target.hp;
     super.damage(target, amount, owner, ability);
+    if (target.raidBoss && r.story?.holding) {
+      // Nothing hurts it, or shakes its copies off: its phase only asks who
+      // struck it (an attack: a burn or a pet left over is nobody's choice).
+      if (ability) this.heldStruckBy = owner;
+      return;
+    }
     // Wombolder's Landslide shakes off every copy.
     if (target.raidBoss && ability?.id === "landslide" && r.decoys?.length) {
       r.decoys = [];
@@ -950,6 +980,17 @@ export class GloomshadeArena extends RaidArena {
     input: Input,
     go: (x: number, y: number, away: boolean) => Input,
   ) {
+    return this.mustMove(bot, input, go) ?? this.guessCopy(bot, input, go);
+  }
+  /**
+   * What a stand-in does whatever it means to hit: step out of an attack,
+   * take its curse to the light, keep off a cursed friend, relight a lantern.
+   */
+  mustMove(
+    bot: Fighter,
+    input: Input,
+    go: (x: number, y: number, away: boolean) => Input,
+  ): Input | undefined {
     const r = this.raid,
       boss = this.boss();
     // Grasping Hands: step onto a lit tile.
@@ -999,11 +1040,7 @@ export class GloomshadeArena extends RaidArena {
       }
     }
     const lunge = r.warnings.find((w) => w.kind === "lunge");
-    if (
-      lunge &&
-      segmentDistance(bot.x, bot.y, lunge.x, lunge.y, lunge.tx, lunge.ty) <
-        lunge.radius + RULES.radius + 25
-    ) {
+    if (lunge && inLunge(lunge, bot, RULES.radius + 25)) {
       const d = normalize(lunge.tx - lunge.x, lunge.ty - lunge.y);
       return go(bot.x - d.y * 120, bot.y + d.x * 120, false);
     }
@@ -1047,9 +1084,13 @@ export class GloomshadeArena extends RaidArena {
         Math.hypot(p.x - bot.x, p.y - bot.y) < G.curse.radius + 40,
     );
     if (cursedFriend) return go(cursedFriend.x, cursedFriend.y, true);
-    // Relight a dark lantern.
+    // Relight a dark lantern. A story's ally leaves them to the player (a
+    // star asks for it) while any still burns.
     const dark = lanternTo((x) => !x.lit);
-    if (dark && !r.warnings.length) {
+    const theirs =
+      !!this.partyRule?.companions.includes(bot.id) &&
+      !!lanternTo((x) => x.lit);
+    if (dark && !theirs && !r.warnings.length) {
       input.aimX = dark.x;
       input.aimY = dark.y;
       if (Math.hypot(dark.x - bot.x, dark.y - bot.y) > 100)
@@ -1058,7 +1099,7 @@ export class GloomshadeArena extends RaidArena {
       input.dx = input.dy = 0;
       return input;
     }
-    return this.guessCopy(bot, input, go);
+    return undefined;
   }
   /** Each stand-in's guess at the real Gloomshade: a body index, until when. */
   private guesses = new Map<string, { index: number; until: number }>();
