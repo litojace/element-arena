@@ -43,6 +43,8 @@ export interface WornGlasses {
   at?: number;
   /** How far they have slid down the nose, of their own height. */
   slipped?: number;
+  /** How far askew they sit, in degrees clockwise. */
+  crooked?: number;
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */

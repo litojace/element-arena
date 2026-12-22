@@ -10,7 +10,7 @@ import { CHAPTER_4_EVENING } from "./chapter-4-evening";
 
 /** Panel 1 · establishing · eye level · 4.5 s: midnight, bright as noon. */
 const arrival: ComicPanel = {
-  backdrop: "promenade-arch",
+  backdrop: "promenade-arrival",
   width: 1,
   ms: 4500,
   // Out from under the arch, and on toward the doors the light comes from.
@@ -62,14 +62,14 @@ const sunglasses: ComicPanel = {
       facing: "right",
       glasses: { pair: "mint" },
       beats: [{ at: 300, pose: "wave" }],
-      spot: { x: 29, bottom: 11, height: 27 },
+      spot: { x: 27.5, bottom: 11, height: 27 },
     },
     {
       who: "wombolder",
       pose: "idle",
       mood: "focus",
       glasses: { pair: "gold", at: 2400 },
-      spot: { x: 43, bottom: 14, height: 42 },
+      spot: { x: 41.5, bottom: 14, height: 42 },
     },
     {
       who: "you",
@@ -77,20 +77,20 @@ const sunglasses: ComicPanel = {
       mood: "focus",
       tag: true,
       glasses: { pair: "coral", at: 2600 },
-      spot: { x: 61, bottom: 14, height: 42 },
+      spot: { x: 59.5, bottom: 14, height: 42 },
     },
     {
       who: "tidefin",
       pose: "idle",
       mood: "focus",
       glasses: { pair: "lilac", at: 2800 },
-      spot: { x: 81.5, bottom: 14, height: 40 },
+      spot: { x: 82.5, bottom: 14, height: 40 },
     },
   ],
   sounds: [
-    clik(29, 48, 2400, -8),
-    clik(58, 59, 2600, 4),
-    clik(87, 60, 2800, 9),
+    clik(27.5, 48, 2400, -8),
+    clik(56.5, 59, 2600, 4),
+    clik(88, 60, 2800, 9),
   ],
   cues: [2400, 2600, 2800].map((at) => ({ at, cue: "glassTink" as const })),
   bubbles: [
@@ -187,7 +187,7 @@ const madameSunny: ComicPanel = {
       facing: "right",
       tag: true,
       glasses: { pair: "coral" },
-      spot: { x: 24, bottom: 14, height: 44 },
+      spot: { x: 12, bottom: 14, height: 44 },
     },
     {
       // It speaks to you over its shoulder: its stem won't turn.
@@ -243,7 +243,7 @@ const aLamp: ComicPanel = {
     {
       ...LUMOTH_IN_THE_AIR,
       // A wing's width from the glass.
-      spot: { x: 50, bottom: 42, height: 38 },
+      spot: { x: 48.5, bottom: 42, height: 38 },
       facing: "right",
       mood: "focus",
       moods: [{ at: 2200, mood: "happy" }],
@@ -265,7 +265,7 @@ const aLamp: ComicPanel = {
     },
   ],
   sounds: [
-    { text: "bonk", x: 54, bottom: 85, tilt: 8, size: "soft", at: 1400 },
+    { text: "bonk", x: 48.5, bottom: 86, tilt: -6, size: "soft", at: 1400 },
   ],
   cues: [
     { at: 0, cue: "flutter" },
@@ -305,6 +305,7 @@ const overYourShoulder: ComicPanel = {
       pose: "idle",
       facing: "up",
       tag: true,
+      glasses: { pair: "coral" },
       spot: { x: 74, bottom: 14, height: 52 },
     },
   ],

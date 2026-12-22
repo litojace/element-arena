@@ -39,7 +39,8 @@ const WALL = { x0: -20, x1: 1330, top: 262, foot: 652 } as const;
 /** The mirror you turn in panel 7: its place, its size. */
 const TURNED = { x: 2640, y: 742, k: 1.04 } as const;
 
-export function gardenFar(c: Ctx) {
+/** The pale midnight over the Promenade's glass roof, the Atrium's dome at `x`. */
+export function overTheRoofs(c: Ctx, x: number) {
   eveningSky(
     c,
     FRAME.h,
@@ -54,9 +55,9 @@ export function gardenFar(c: Ctx) {
   stars(c, { n: 170, to: 330, seed: 45, a: 0.6 });
   const haze = (col: RGB) => mix(col, PROM.glareHaze, 0.34);
   // The Atrium over the roofs, east: its dome, and the light it pours up.
-  blob(c, 2860, 330, 980, 430, PROM.white, 0.9);
-  atriumFront(c, 2860, 640, 0.66, haze);
-  blob(c, 2860, 420, 420, 220, PROM.white, 0.5);
+  blob(c, x, 330, 980, 430, PROM.white, 0.9);
+  atriumFront(c, x, 640, 0.66, haze);
+  blob(c, x, 420, 420, 220, PROM.white, 0.5);
   c.save();
   c.translate(0, -78);
   longRoof(c, () => {});
@@ -68,6 +69,8 @@ export function gardenFar(c: Ctx) {
   c.fillStyle = g;
   c.fillRect(0, 330, FRAME.w, FRAME.h - 330);
 }
+
+export const gardenFar = (c: Ctx) => overTheRoofs(c, 2860);
 
 /** Lawn, a gravel walk along the picture, its marble edging. */
 function ground(c: Ctx) {

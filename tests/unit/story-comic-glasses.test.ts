@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { RIG_BOUNDS } from "../../apps/client/src/animation/rig-bounds.data";
-import { eyesOf } from "../../apps/client/src/story/comic/cast/champion";
+import { glassesOnChampion } from "../../apps/client/src/story/comic/cast/champion-glasses";
 import { placeGlasses } from "../../apps/client/src/story/comic/cast/sunglasses";
 import {
   motionEnds,
@@ -27,22 +27,29 @@ const looks = Object.keys(RIG_BOUNDS.looks).map((key) => {
 });
 
 describe("sunglasses in a comic", () => {
-  it("finds the eyes of every champion in every look, but from behind", () => {
+  it("finds the eyes of every champion in every look, and its head's edges from behind", () => {
     expect(new Set(looks.map((l) => l.id)).size).toBe(
       Object.keys(CHARACTERS).length,
     );
     const lost: string[] = [];
     for (const { key, id, skin } of looks) {
-      const front = eyesOf(id, "down", skin as never);
-      const left = eyesOf(id, "left", skin as never);
-      const right = eyesOf(id, "right", skin as never);
+      const on = (facing: "down" | "left" | "right" | "up") =>
+        glassesOnChampion(id, facing, skin as never);
+      const front = on("down"),
+        left = on("left"),
+        right = on("right"),
+        back = on("up");
       // In rig units: the pair's middle on the face's, one eye to its side.
-      if (!front || Math.abs(front.x) > 3) lost.push(`${key} front`);
-      if (!left || left.x > -5) lost.push(`${key} left`);
-      if (!right || right.x < 5) lost.push(`${key} right`);
+      if (!front || Math.abs(front.at[0].x) > 3) lost.push(`${key} front`);
+      if (!left || left.at[0].x > -5) lost.push(`${key} left`);
+      if (!right || right.at[0].x < 5) lost.push(`${key} right`);
       if (front && (front.width < 30 || front.width > 56))
         lost.push(`${key} width ${front.width}`);
-      if (eyesOf(id, "up", skin as never)) lost.push(`${key} back`);
+      // Behind: an arm's end either side, as wide apart as the eyes or more.
+      const [a, b] = back?.at ?? [];
+      if (!a || !b || a.x > -15 || b.x < 15) lost.push(`${key} back`);
+      if (a && b && front && b.x - a.x < front.width * 0.9)
+        lost.push(`${key} back ${b.x - a.x} for eyes ${front.width}`);
     }
     expect(lost).toEqual([]);
   });
@@ -50,12 +57,19 @@ describe("sunglasses in a comic", () => {
   it("slides down the nose, along a tilted face too", () => {
     const eyes = { x: 4, y: -20, rotation: 0, width: 43 };
     expect(placeGlasses(eyes)).toMatchObject({ x: 4, y: -20 });
-    const slipped = placeGlasses(eyes, 0.5);
+    const slipped = placeGlasses(eyes, { slipped: 0.5 });
     expect(slipped.x).toBeCloseTo(4);
     expect(slipped.y).toBeGreaterThan(-20 + 5);
-    const lying = placeGlasses({ ...eyes, rotation: Math.PI / 2 }, 0.5);
+    const lying = placeGlasses(
+      { ...eyes, rotation: Math.PI / 2 },
+      { slipped: 0.5 },
+    );
     expect(lying.x).toBeCloseTo(4 - (slipped.y + 20));
     expect(lying.y).toBeCloseTo(-20);
+    // Askew, it turns about its own middle.
+    const askew = placeGlasses(eyes, { crooked: 90 });
+    expect(askew.rotation).toBeCloseTo(eyes.rotation + Math.PI / 2);
+    expect(askew.y).toBeCloseTo(-20);
   });
 
   it("fades in when it is put on, never blinks on", () => {
@@ -75,7 +89,7 @@ describe("sunglasses in a comic", () => {
     expect(motionEnds({ ...panel, actors: [actor] })).toBeGreaterThan(1200);
   });
 
-  it("has every pair painted, from the front and the side", () => {
+  it("has every pair painted, from the front, the side and behind", () => {
     const missing = wornPairs
       .flatMap((pair) => glassesViews.map((view) => glassesPicture(pair, view)))
       .filter((name) => !PICTURE_NAMES.includes(name));

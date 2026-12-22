@@ -20,6 +20,7 @@ import { CHAPTER_4_DOME } from "./chapters/chapter-4-dome";
 import { CHAPTER_4_EDGE } from "./chapters/chapter-4-edge";
 import { CHAPTER_4_FIELD } from "./chapters/chapter-4-field";
 import { CHAPTER_4_ROOF } from "./chapters/chapter-4-roof";
+import { CHAPTER_5_DOJO } from "./chapters/chapter-5-dojo";
 import { CHAPTER_5_OPENING } from "./chapters/chapter-5-opening";
 
 export const COMICS: readonly Comic[] = [
@@ -43,6 +44,7 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_4_MORNING,
   CHAPTER_4_EVENING,
   CHAPTER_5_OPENING,
+  CHAPTER_5_DOJO,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

@@ -12,7 +12,7 @@ import {
   wornPairs,
   type GlassesView,
 } from "../worn-glasses-places";
-import { css, mix, tone, trace, type Ctx } from "./brush";
+import { css, inkCss, mix, pen, tone, trace, type Ctx } from "./brush";
 import { PROM } from "./promenade-palette";
 import { inkAt } from "./promenade-view";
 import type { ScenePicture, ScenerySet } from "./scene-picture";
@@ -23,6 +23,8 @@ const SCALE = 4;
 /** The pen, as fine as on the stall's pairs at their size. */
 const PEN = 1.5;
 const DARK = 0.72;
+/** How thick an arm's end is, seen from behind. */
+const ROD = 5.9;
 /** A pair's width from its middle to a lens's, and its rims' reach past it. */
 const W = PAIR_WIDTH / 1.05;
 
@@ -73,16 +75,39 @@ const DRAW: Record<GlassesView, (c: Ctx, kind: number) => void> = {
     ]);
     lens(c, PEN, { cx: 0, k: 1, rx: near, ry, kind, dark: DARK });
   },
+  /** Round the head's edge, and down behind the ear: a slim, bent rod. */
+  back(c, kind) {
+    const rim = frameOf(kind);
+    const rod = () => {
+      c.beginPath();
+      c.moveTo(1.5, -1);
+      c.lineTo(-5, -1);
+      c.quadraticCurveTo(-12, -0.5, -13.5, 7);
+      c.lineTo(-14, 15);
+    };
+    c.lineCap = c.lineJoin = "round";
+    rod();
+    c.lineWidth = pen(ROD + 2 * 1.8);
+    c.strokeStyle = inkCss();
+    c.stroke();
+    c.lineWidth = pen(ROD);
+    const g = c.createLinearGradient(-6, -4, -12, 16);
+    g.addColorStop(0, css(mix(rim, PROM.white, 0.4)));
+    g.addColorStop(0.35, css(rim));
+    g.addColorStop(1, css(tone(rim, -0.3)));
+    c.strokeStyle = g;
+    c.stroke();
+  },
 };
 
 const picture = (view: GlassesView, kind: number): ScenePicture => {
-  const { w, h, eyes } = GLASSES_BOX[view];
+  const { w, h, on } = GLASSES_BOX[view];
   return {
     w,
     h,
     scale: SCALE,
     paint(c) {
-      c.translate(eyes.x, eyes.y);
+      c.translate(on.x, on.y);
       DRAW[view](c, kind);
     },
   };

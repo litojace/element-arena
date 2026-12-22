@@ -11,7 +11,7 @@ import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { PoseOrder } from "../comic-actors";
-import type { EyesPlace } from "./sunglasses";
+import type { GlassesPlace } from "./sunglasses";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -51,10 +51,16 @@ export interface ComicRig {
    * is drawn from its art as it is.
    */
   parts?: readonly RigPart[];
-  /** Where its eyes are, just rendered: none seen from behind. */
-  eyes?(): EyesPlace | undefined;
+  /**
+   * Where sunglasses lie on it, just rendered: over its eyes, or at each
+   * edge of its head seen from behind.
+   */
+  glassesOn?(): readonly GlassesPlace[];
   destroy(): void;
 }
+
+/** A champion's rig draws its art at half size (rig.ts): art units a rig unit. */
+export const ART_PER_RIG_UNIT = 2;
 
 /** A figure's middle over its feet, in rig units: what it turns about. */
 export const FIGURE_MIDDLE = 45;

@@ -9,6 +9,8 @@
  *   weeks, looking west: the sunset behind the arch, opaque; the boulevard,
  *   its lamps out; `-near`, `-middle`, `-last`: what each group of its lamps
  *   adds as it catches, laid in that order (night.ts);
+ * - `promenade-haze`: the light hanging in the air under the roof, calm
+ *   enough to read a caption on;
  * - `promenade-arch`: the arch's near column, the sunglasses stall leaning
  *   on it; `promenade-counter`: the stall's counter, along a close shot;
  * - `promenade-door`, `promenade-door-trinket`: two doorsteps, opaque;
@@ -32,6 +34,7 @@ import {
   duskScene,
   promenadeFar,
   promenadeWide,
+  roofHaze,
 } from "./promenade-wide";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
@@ -64,6 +67,7 @@ export const PROMENADE_SET = {
     "promenade-dusk-last": cropped(PROMENADE_BOXES.duskLast, (c) => {
       paintLamplight(c, duskScene("last"), "last");
     }),
+    "promenade-haze": inBox(PROMENADE_BOXES.haze, roofHaze),
     "promenade-arch": inBox(PROMENADE_BOXES.arch, archAndStall),
     "promenade-counter": inBox(PROMENADE_BOXES.counter, counterTop),
     "promenade-door": { ...whole(doorstep("sunny")), opaque: true },

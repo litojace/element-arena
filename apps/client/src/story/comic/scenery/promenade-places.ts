@@ -9,6 +9,8 @@ export const PROMENADE_BOXES = {
   arch: { x: 330, y: 0, w: 800, h: 900 },
   /** The stall's counter, along a close shot's foot. */
   counter: { x: 900, y: 640, w: 1800, h: 260 },
+  /** The night's haze up under the roof, where a caption lies. */
+  haze: { x: 0, y: 0, w: 3600, h: 400 },
   /** The lamp Lumoth can't pass, and what it gives off. */
   lamp: { x: 1890, y: 40, w: 340, h: 800 },
   lampGlow: { x: 1760, y: 0, w: 600, h: 480 },

@@ -31,7 +31,7 @@ import {
 import type { PoseOrder } from "../comic-actors";
 import { drawAtShare } from "../../../animation/shrunk-texture";
 import { closedEyes } from "./closed-eyes";
-import type { EyesPlace } from "./sunglasses";
+import type { GlassesPlace } from "./sunglasses";
 import {
   FIGURE_MIDDLE,
   tiltOf,
@@ -210,26 +210,28 @@ class PetGuest implements ComicRig {
     }
   }
   /** (Its art faces left, and is turned over with its joints.) */
-  eyes(): EyesPlace | undefined {
+  /** (None from behind: a villager seen so wears none yet.) */
+  glassesOn(): readonly GlassesPlace[] {
     const { view, face } = this.anim;
     const part = this.painted[view].find((p) => p.layer === "eyes");
     const front = this.painted.front.find((p) => p.layer === "eyes");
     const image = part && this.images.get(part);
-    if (!image || !front) return undefined;
+    if (!image || !front) return [];
     // From the picture's corner to its middle, as it is turned and squashed.
     const c = Math.cos(image.rotation),
       s = Math.sin(image.rotation),
       dx = (image.scaleX * part.image.width) / 2,
       dy = (image.scaleY * part.image.height) / 2;
-    return {
-      image,
-      x: image.x + c * dx - s * dy,
-      y: image.y + s * dx + c * dy,
-      rotation: face < 0 ? image.rotation - Math.PI : image.rotation,
-      width: front.w,
-      view: view === "front" ? "front" : "side",
-      flip: face < 0,
-    };
+    return [
+      {
+        over: image,
+        x: image.x + c * dx - s * dy,
+        y: image.y + s * dx + c * dy,
+        rotation: face < 0 ? image.rotation - Math.PI : image.rotation,
+        width: front.w,
+        flip: face < 0,
+      },
+    ];
   }
   destroy() {
     this.root.destroy(true);

@@ -64,7 +64,9 @@ export const poseKey = (p: PoseOrder) =>
     p.mirrored ? "mirrored" : "",
     p.asleep ? "asleep" : "",
     p.crest ?? "",
-    p.glasses ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0}` : "",
+    p.glasses
+      ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
+      : "",
     p.mood ?? "",
   ].join("|");
 

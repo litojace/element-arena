@@ -31,6 +31,18 @@ export const PROMENADE_BACKDROPS = {
     },
     ground: "painted",
   },
+  /** …and with room for a caption in the haze under the roof. */
+  "promenade-arrival": {
+    layers: {
+      far: FAR,
+      mid: [
+        { picture: "promenade-wide" },
+        { picture: "promenade-haze", box: PROMENADE_BOXES.haze },
+      ],
+      near: [{ picture: "promenade-arch", box: PROMENADE_BOXES.arch }],
+    },
+    ground: "painted",
+  },
   /** Close, behind the stall's counter. */
   "promenade-counter": {
     layers: {
