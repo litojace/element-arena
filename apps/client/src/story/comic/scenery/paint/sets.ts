@@ -10,6 +10,13 @@ import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
 import { SHALLOWS_SET } from "./shallows";
+import { SHALLOWS_COURT_SET } from "./shallows-court";
+import { SHALLOWS_DOCK_SET } from "./shallows-dock";
+import { SHALLOWS_DUSK_SET } from "./shallows-dusk";
+import { SHALLOWS_EVENING_SET } from "./shallows-evening";
+import { SHALLOWS_MARSH_SET } from "./shallows-marsh";
+import { SHALLOWS_NIGHT_SET } from "./shallows-night";
+import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { SQUARE_SET } from "./square";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
@@ -22,6 +29,13 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   WELL_SET,
   ARENA_SET,
   SHALLOWS_SET,
+  SHALLOWS_DOCK_SET,
+  SHALLOWS_WRECK_SET,
+  SHALLOWS_DUSK_SET,
+  SHALLOWS_MARSH_SET,
+  SHALLOWS_EVENING_SET,
+  SHALLOWS_COURT_SET,
+  SHALLOWS_NIGHT_SET,
   SQUARE_SET,
   GARDENS_SET,
 ];
