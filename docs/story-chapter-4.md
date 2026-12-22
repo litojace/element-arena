@@ -65,10 +65,24 @@ says nothing about it. T7's bots never guard the mortar.
 T2's Encore, 72 games each, is steep only while both Echoes are Hard. With
 Auralynx's Echo at Hard and Astrabun's at Normal a Hard bot wins 36% (third
 star 32%) and the human-like bot 36%; the other way round 42% and 29%. Both at
-Normal, 94%. The row takes the first of these (`encore` on a foe) once the kit
-that reads it is on main. That is above the 20 to 25% an Encore aims at, on
-purpose: a foe's bot level is the only thing an Encore may change, and there is
-nothing between this and both at Hard (8%, the human-like bot none of 36).
+Normal, 94%. The row takes the first of these (`encore: "normal"` on Astrabun).
+That is above the 20 to 25% an Encore aims at, on purpose: of bot levels, there
+is nothing between this and both at Hard (8%, the human-like bot none of 36).
+
+T8, the Keeper: on the trail (x2.6 health) Easy and Normal won 12 of 12 each,
+in about 178 and 164 s. Its Encore has numbers of its own (`SNOOZAKU`,
+`keepers/snoozaku.ts`): x2.3 health, and hits 2.2 times as hard, as health alone
+beat nobody (at x1.7 Easy won 54 of 54).
+
+| T8's Encore | Easy  | Normal | Human-like | Hard  |
+| ----------- | ----- | ------ | ---------- | ----- |
+| Games       | 36    | 36     | 108        | 36    |
+| Wins        | 47%   | 50%    | 60%        | 67%   |
+| Median win  | 339 s | 345 s  | 262 s      | 284 s |
+
+No single hit takes a full-health fighter down there: the hardest of 54 games
+(every champion, three each) took 85% of an Astrabun. On the trail the most lost
+in one moment was 57% (two hits at once on a Tidefin, 18 games).
 
 ## The clouds
 
