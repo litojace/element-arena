@@ -53,6 +53,11 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "开打",
   "storymap.locked.stage": "先通关前一关",
   "storymap.goals": "三颗星",
+  "storymap.encore": "Encore",
+  "storymap.encore.play": "Encore",
+  "storymap.encore.opens": "三颗星解锁 Encore",
+  "storymap.encore.won": "Encore · 已通关",
+  "storymap.encore.line": "同一关，难度拉满。没有金币，只有荣耀。",
   "storymap.reward": "首次通关",
   "storymap.reward.paid": "首次通关 · 已领取",
 

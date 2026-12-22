@@ -73,6 +73,7 @@ const lines: Lines<typeof storyC2> = {
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 大パニック",
   "story.keeper.atPeace": "{title} · もう安心",
+  "story.encore.c2-t8": "Tidelotlの攻撃が50%痛い。",
   "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
   "story.line.c2TidefinHoldStill": "Tidefin：じっとして！",
   "story.line.c2GlacelleHoldStill": "Glacelle：じっとして！",

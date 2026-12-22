@@ -53,6 +53,12 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "Chơi",
   "storymap.locked.stage": "Qua màn trước nó đã",
   "storymap.goals": "Ba ngôi sao",
+  "storymap.encore": "Encore",
+  "storymap.encore.play": "Encore",
+  "storymap.encore.opens": "Đủ 3 sao mở Encore",
+  "storymap.encore.won": "Encore · đã qua",
+  "storymap.encore.line":
+    "Vẫn màn này mà khó hơn hẳn. Không có xu, chỉ có danh.",
   "storymap.reward": "Lần đầu qua màn",
   "storymap.reward.paid": "Lần đầu qua màn · đã nhận",
 
