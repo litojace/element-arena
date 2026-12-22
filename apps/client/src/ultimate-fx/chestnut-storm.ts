@@ -396,6 +396,38 @@ function nut(
   roastedNut(g, px, py - high - size * 0.7, size, way * at * 8.2, alpha);
 }
 
+/**
+ * Seconds from one burr to the next, and that each is seen going up. The
+ * cast's sound thumps at 0.26, 0.40 and 0.54 s: the last three leaving.
+ */
+const LAUNCH = 0.135,
+  UP = 0.31;
+
+/** One burr on its way up, `up` 0 → 1, on a streak of fire. */
+function launched(fx: Fx, from: Pt, angle: number, nth: number, up: number) {
+  const g = fx.stand(from.y + 56),
+    rise = up * 1.35,
+    way = angle + nth * 0.3,
+    x = from.x + Math.cos(way) * rise * 90,
+    y = from.y - 380 * rise ** 1.2 + Math.sin(way) * rise * 40,
+    // The streak is thin toward the tail it left.
+    back = { x: x - (x - from.x) * 0.25, y: y + 46 },
+    show = 1 - smoothstep(0.6, 1, up);
+  for (const [wide, short, tone, alpha] of [
+    [8, 0, FIRE.deep, 0.9],
+    [4, 14, FIRE.gold, 0.95],
+  ])
+    g.fillStyle(tone, alpha * show).fillTriangle(
+      x - wide,
+      y,
+      x + wide,
+      y,
+      back.x,
+      back.y - short,
+    );
+  burr(g, x, y, 9, rise * 12 + nth, 0.4);
+}
+
 /** Called: five burrs shoot up off her tail in a fan along the aim. */
 const cast: NonNullable<FxKit["cast"]>[string] = (
   scene,
@@ -405,42 +437,31 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   angle,
   color,
   shot,
+  at,
 ) => {
   const fx = fxFor(scene),
-    tail = { x: x - Math.cos(angle) * 18, y: y - 22 },
-    n = a.count ?? 5;
+    n = a.count ?? 5,
+    /** Its tail, wherever Pyranda has walked to. */
+    tail = () => {
+      const p = at?.() ?? { x, y };
+      return { x: p.x - Math.cos(angle) * 18, y: p.y - 22 };
+    },
+    /** Where each burr left it from. */
+    left: Pt[] = [];
   remember(scene, { x, y, angle, at: fx.time });
   fx.ultimate(color, 900);
   fx.shake(200, 0.005);
-  shot(fx.reduced ? 160 : 420, (k) => {
-    fx.glow(tail.x, tail.y, 36 * (1 - k * 0.5), color, 0.6 * (1 - k));
+  const seconds = fx.reduced ? 0.16 : LAUNCH * (n - 1) + UP;
+  shot(seconds * 1000, (k) => {
+    const t = k * seconds,
+      from = tail();
+    fx.glow(from.x, from.y, 36 * (1 - k * 0.5), color, 0.6 * (1 - k));
     if (fx.reduced) return;
-    const g = fx.stand(y + 34);
     for (let i = 0; i < n; i++) {
-      const kk = Math.max(0, k * 1.35 - 0.07 * i);
-      if (kk <= 0) continue;
-      const off = (i - (n - 1) / 2) * 0.3,
-        px = tail.x + Math.cos(angle + off) * kk * 90,
-        py = tail.y - 380 * kk ** 1.2 + Math.sin(angle + off) * kk * 40;
-      // Its streak of fire, thin toward the tail it left.
-      const back = { x: px - (px - tail.x) * 0.25, y: py + 46 };
-      g.fillStyle(FIRE.deep, 0.9 * (1 - k)).fillTriangle(
-        px - 8,
-        py,
-        px + 8,
-        py,
-        back.x,
-        back.y,
-      );
-      g.fillStyle(FIRE.gold, 0.95 * (1 - k)).fillTriangle(
-        px - 4,
-        py,
-        px + 4,
-        py,
-        back.x,
-        back.y - 14,
-      );
-      burr(g, px, py, 9, kk * 12 + i, 0.4);
+      const up = (t - LAUNCH * i) / UP;
+      if (up <= 0) continue;
+      left[i] ??= from;
+      if (up < 1) launched(fx, left[i], angle, i - (n - 1) / 2, up);
     }
   });
 };
