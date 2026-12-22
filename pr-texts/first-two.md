@@ -34,7 +34,8 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Checks (again)
 
-- Unit and integration; `match-nothing-loads`; `effect-budget`; the Wardrobe, prize card and story screens.
+- On 77b4e94 (main at f200e27 merged in): unit and integration, 8,208 passed, 1 skipped, 1 failed: the story trail's pictures, painted again last.
+- Still to run on the final merge: `match-nothing-loads`; `effect-budget`; the Wardrobe, prize card and story screens.
 
 **Lane: FULL** (a migration, the battle, shared rules, the harness, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
 

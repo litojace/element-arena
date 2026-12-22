@@ -32,7 +32,7 @@ When the bosses' new look is approved, three small drawings that live in the fin
 ## Design check
 
 - **Colours and buttons (rules 2 and 3):** no new button and no new colour in the interface; five more tiles in the Wardrobe's row.
-- **Tiles:** each picture whole, over a small cloth doll standing in for a fighter; the Wardrobe gives finishes the whole picture box, the first two included.
+- **Tiles** (approved by the owner on 22 Dec, passed on by the coordinating session): each picture whole, over a small cloth doll standing in for a fighter; the Wardrobe gives finishes the whole picture box, the first two included.
 - **Ink boxes:** none added.
 - **Six languages:** names and lines in all six; tiles looked at in Vietnamese and Spanish at 667×375 and in English at 1440×900.
 - **Looked at:** each finish frame by frame over Cindrake, Shadopus and Duskveil's Eclipse skin, at the court's edge, against a wall, in four-player, on Low and with Reduce motion; Nap Time on all 18 champions; every frame of the copycats' paws at 4x.
@@ -40,7 +40,8 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Checks (again)
 
-- Unit and integration; `match-nothing-loads`; `finish-sounds`; `effect-budget`; the story trail's pictures painted again.
+- On 61de4b8 (main at f200e27 merged in): unit and integration, 8,264 passed, 1 skipped, 1 failed: the story trail's pictures, painted again last. The finishes' screens, `match-nothing-loads` and `finish-sounds`, 20 passed; `effect-budget`, 4 passed.
+- Run again on the final merge.
 
 **Lane: FULL** (a migration, the battle, shared rules, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
 
