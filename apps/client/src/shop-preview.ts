@@ -10,7 +10,7 @@ import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels } from "./animation/rig-raster";
-import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
+import { sceneHalfWidth, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
 import {
@@ -97,13 +97,10 @@ type Framing = {
   scale: number;
   cameraY: number;
 };
-/** The Lobby's framing fits the entrance the fighter wears (lobbyFraming). */
-const framingFor = (
-  placement: PreviewPlacement,
-  entrance?: string | null,
-): Framing =>
+/** Before a look is known: the Lobby's then fits what the fighter wears. */
+const framingFor = (placement: PreviewPlacement): Framing =>
   placement === "lobby"
-    ? lobbyFraming(entrance)
+    ? lobbyFraming()
     : placement === "selection"
       ? SELECTION_PREVIEW
       : SHOP_PREVIEW;
@@ -223,15 +220,9 @@ export function mountShopPreview(
    *  units (stageSideRoom: a phone's stage hides the canvas's sides).
    *  Measured on resize. */
   let sideRoom = Infinity;
-  /** The zoom that keeps a drawn entrance's width on the stage (Rainbow's
+  /** The zoom that keeps a drawn scene's width on the stage (Rainbow's
    *  arch on a phone; stageSideZoom). */
-  const sideZoom = () =>
-    stageSideZoom(
-      sideRoom,
-      action === "entrance" && look.entrance
-        ? (DRAWN_ENTRANCES[look.entrance]?.reach.w ?? 0) / 2
-        : 0,
-    );
+  const sideZoom = () => stageSideZoom(sideRoom, sceneHalfWidth(action, look));
   const camera = () =>
     selection
       ? { zoom: previewZoom(action), centerY: framing.cameraY }
@@ -541,15 +532,12 @@ export function mountShopPreview(
           ? { [piece.slot]: id }
           : {};
     action = host.dataset.previewAction!;
-    // The Lobby's canvas makes room for this look's entrance; its box grows
+    // The Lobby's canvas makes room for what this look plays; its box grows
     // to match (lobby.css reads the pad). The size observer, observing the
     // new host, resizes the canvas.
     lobbyBounds = undefined;
     if (placement === "lobby") {
-      const lobby = lobbyFraming(
-        look.entrance,
-        host.dataset.previewMoves !== undefined,
-      );
+      const lobby = lobbyFraming(look, host.dataset.previewMoves !== undefined);
       framing = lobby;
       lobbyBounds = {
         x0: lobby.x - lobby.width / 2,

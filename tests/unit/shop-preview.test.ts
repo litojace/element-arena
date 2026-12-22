@@ -138,7 +138,7 @@ vi.mock("../../apps/client/src/animation/rig-raster", () => ({
 }));
 vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
-  DRAWN_ENTRANCES: {},
+  sceneHalfWidth: () => 0,
 }));
 
 function panel(
