@@ -20,15 +20,17 @@ clips are the game itself running.
 
 ## The three ideas
 
-- **Terradon carries a mountain.** The shell is one snow-capped summit with
-  grass at its foot and a rim of shell plates below. The sketch had two peaks;
-  in solid black they read as cat ears, so the finished one has one summit and
-  a low shoulder.
-- **Sunbara is lit by its own sun.** The yuzu became a small sun; the coat is
-  cream where its light falls and warm orange at the feet. The head is a real
-  capybara's: square muzzle, small ears set back.
-- **Glacelle is one line of ice.** Head, body and tail are one curve, with
-  clear wings big enough to explain the float and one warm heart inside.
+- **Terradon carries a mountain.** One snow-capped summit and a low ridge
+  stand in the rim of its shell, grass at their foot. The sketch had two
+  peaks; in solid black they read as cat ears. The shell is as wide as the
+  circle Terradon can be hit in, and the head and hat show from the back.
+- **Sunbara is lit by its own sun.** The yuzu is a small sun resting on the
+  head. Its light falls on the crown and shoulders in locks of fur and fades
+  to warm orange at the feet. The head is a real capybara's: square muzzle,
+  small ears set back.
+- **Glacelle is one line of ice.** Head, body and tail are one curve, with a
+  sea angel's smooth swimming fins, big enough to explain the float, and one
+  warm heart inside.
 
 ## What is better
 
@@ -40,16 +42,28 @@ clips are the game itself running.
 
 ## What is worse or lost
 
-- **Terradon's front silhouette is a mountain, not a tortoise.** The head only
-  shows in black from the side. In color it is clear from every side.
-- **Terradon from the back is nearly all mountain**: the head is hidden, and
-  so is any hat. It also looks bigger than today while its hit area is the
-  same, so players may think it is easier to hit.
+- **Terradon in black from the front is a mountain with a round shoulder.**
+  The tortoise's head is easy to read in black only from the side. In color
+  it is clear from every side.
+- **All three are wider on court.** Measured from the front in the film, in
+  court units, where the circle a fighter can be hit in is 48 wide:
+
+  | Champion | Today | New |
+  | -------- | ----- | --- |
+  | Terradon | 34    | 47  |
+  | Sunbara  | 35    | 42  |
+  | Glacelle | 39    | 62  |
+
+  Terradon and Sunbara stay inside the circle. **Glacelle's fin tips reach
+  about 7 past it on each side**, so a shot can cross a tip and miss. Tidefin's
+  frills are wider still today. Shorter fins would fix it, at some cost to
+  the grace.
+
 - Terradon loses its crystal and the mossy stones on its arms. Glacelle loses
-  the orange in its ears and wings and its floating frost.
-- Glacelle's wings are its arms in the rig, so in the ultimate they swing
+  the orange in its ears and fins and its floating frost.
+- Glacelle's fins are its arms in the rig, so in the ultimate they swing
   forward and down like arms, and the near one covers the heart for a moment.
-  A real version would want its own wing motion.
+  A real version would want its own fin motion.
 - The three are drawn with flatter light and more detail than the other
   fifteen, which are glossy balls. They stand together, but side by side the
   newer hand shows.
@@ -61,17 +75,18 @@ clips are the game itself running.
 - **84 skins to check and refit**: 28 each (4 Common, 6 Rare, 7 Epic,
   9 Legendary, 2 Mythical). By eye, on the unchanged skins:
   - Commons and simple recolors mostly work as they are.
-  - **Terradon** costs the most. About 15 skins wear something on the head
-    that disappears behind the mountain from the back. Back pieces are too
+  - **Terradon** costs the most. About 15 skins wear something on the head;
+    from the back the summit covers about half of it. Back pieces are too
     small or end up under the shell, Mended Mountain's plate stretches over
     the rock, and the snow and grass need a theme for each skin.
-  - **Sunbara**: hats fit; most garments and capes need a wider cut.
+  - **Sunbara**: hats fit; most garments and capes need a wider cut, and
+    the sunlit fur should go where a hat replaces the sun.
   - **Glacelle**: hats fit. Frostglaze's angel wings both land on one side,
     the tail crosses capes from the back, garments need a longer cut.
 - **Battle drawing.** Area of the pictures each fighter is built from, four
-  views, measured the same way: Terradon +63%, Sunbara +32%, Glacelle −5%.
-  Today these three are among the lighter champions; by that growth Terradon
-  would end up a little above today's heaviest (Lumoth). The drawings behind
+  views, measured the same way: Terradon +49%, Sunbara +36%, Glacelle −3%.
+  Today Terradon and Sunbara are among the lighter champions; by that growth
+  Terradon would end up about level with today's heaviest (Lumoth). The drawings behind
   them are 3 to 4 times longer, which costs loading, not the fight. The demo
   draws each part on a full-size canvas, so its own frame rate says nothing;
   a real version needs its crops measured (`rig-bounds`). **Not tested on a
@@ -85,9 +100,8 @@ clips are the game itself running.
 ## My view
 
 Sunbara is the safest to adopt: the biggest gain for the least refitting.
-Glacelle is the most beautiful of the three, and needs its own wing motion.
-Terradon is the boldest and the most expensive; if it goes ahead, I would
-first lower the mountain so the head and hats show from the back.
+Glacelle is the most beautiful of the three, and needs its own fin motion.
+Terradon is the boldest and the most expensive to dress.
 
 ## What was checked
 
