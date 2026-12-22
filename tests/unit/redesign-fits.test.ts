@@ -23,7 +23,13 @@ import {
 } from "../../apps/client/src/skins/antenna-hang";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
 import { haloHeight } from "../../apps/client/src/skins/halo-height";
-import { headOutline, headSpan } from "../../apps/client/src/skins/head-fit";
+import {
+  headOutline,
+  headSpan,
+  skullTop,
+} from "../../apps/client/src/skins/head-fit";
+import { headSeat } from "../../apps/client/src/skins/head-seat";
+import { HEAD } from "../../apps/client/src/skins/skin-art";
 import { epicBackCut } from "../../apps/client/src/skins/epic-coat";
 import {
   napeDrop,
@@ -65,6 +71,14 @@ describe("skins on a redesigned champion", () => {
     expect(headOutline(kit)).toBe(HEAD_SHAPE.pyranda.down);
     polish("pyranda");
     expect(headOutline(kit)).toBe(REDESIGN_HEAD_SHAPE.pyranda.down);
+  });
+
+  it("sit on the middle of Terradon's round new skull in profile", () => {
+    expect(headSeat("terradon", "left").cx).toBe(HEAD.terradon.left.cx);
+    polish("terradon");
+    const kit = { id: "terradon" as const, side: -1, back: false };
+    const [left, right] = headSpan(kit, skullTop(kit) + 12);
+    expect(headSeat("terradon", "left").cx).toBeCloseTo((left + right) / 2, 0);
   });
 
   it("wear a glass helmet stretched from today's skull to the new one", () => {

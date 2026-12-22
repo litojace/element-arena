@@ -56,6 +56,11 @@ export function staffLampSpot(k: Kit): [number, number] {
   const y = k.T - 28;
   return [pastNewHead(k, k.C - k.side * 58, y, -k.side, 8), y];
 }
+/** Terradon's stone circlet, its ends at the skull's edges. */
+export function stoneCirclet(k: Kit) {
+  const half = k.side ? 28 : k.back ? 36 : 38;
+  return tiedRound(k, k.ht + 18, [k.hx - half, k.hx + half]);
+}
 /** Tidefin's visor band, tied round its head (its pods sit at the ends). */
 export function riptideVisor(k: Kit) {
   const [back, front] = k.side ? [27, 31] : [36, 36];
@@ -874,31 +879,58 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       !!k.back,
     );
     // The circlet: a stone band with a leaf rune on the forehead (not from behind).
-    const y = k.ht + 12;
+    const y = k.ht + 12,
+      circlet = stoneCirclet(k);
     if (k.back)
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
-          "#7a7a6a",
-          4,
+        circlet.fit(
+          k.line(
+            `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
+            "#7a7a6a",
+            4,
+          ),
         ),
       );
     else if (k.side)
       k.put(
         "flame",
-        prof(
-          k,
-          k.hx,
+        circlet.fit(
+          prof(
+            k,
+            k.hx,
+            k.line(
+              `M${k.hx - 28} ${y + 8}Q${k.hx} ${y - 2} ${k.hx + 28} ${y + 4}`,
+              "#7a7a6a",
+              4.4,
+            ) +
+              k.lume(
+                "pulse",
+                k.path(
+                  `M${k.hx + 22} ${y - 4}Q${k.hx + 27} ${y + 2} ${k.hx + 22} ${y + 8}Q${k.hx + 17} ${y + 2} ${k.hx + 22} ${y - 4}Z`,
+                  L.glow,
+                  k.ink,
+                  0.5,
+                ),
+                0,
+                L.glow,
+              ),
+          ),
+        ),
+      );
+    else
+      k.put(
+        "flame",
+        circlet.fit(
           k.line(
-            `M${k.hx - 28} ${y + 8}Q${k.hx} ${y - 2} ${k.hx + 28} ${y + 4}`,
+            `M${k.hx - 38} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 38} ${y + 6}`,
             "#7a7a6a",
             4.4,
           ) +
             k.lume(
               "pulse",
               k.path(
-                `M${k.hx + 22} ${y - 4}Q${k.hx + 27} ${y + 2} ${k.hx + 22} ${y + 8}Q${k.hx + 17} ${y + 2} ${k.hx + 22} ${y - 4}Z`,
+                `M${k.hx} ${y - 8}Q${k.hx + 6} ${y - 1} ${k.hx} ${y + 6}Q${k.hx - 6} ${y - 1} ${k.hx} ${y - 8}Z`,
                 L.glow,
                 k.ink,
                 0.5,
@@ -907,26 +939,6 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
               L.glow,
             ),
         ),
-      );
-    else
-      k.put(
-        "flame",
-        k.line(
-          `M${k.hx - 38} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 38} ${y + 6}`,
-          "#7a7a6a",
-          4.4,
-        ) +
-          k.lume(
-            "pulse",
-            k.path(
-              `M${k.hx} ${y - 8}Q${k.hx + 6} ${y - 1} ${k.hx} ${y + 6}Q${k.hx - 6} ${y - 1} ${k.hx} ${y - 8}Z`,
-              L.glow,
-              k.ink,
-              0.5,
-            ),
-            0,
-            L.glow,
-          ),
       );
   },
   // Echo Beacon: a cloak plate with a beacon light, and signal rings that

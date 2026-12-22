@@ -8,7 +8,12 @@ import {
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
-import { riptideVisor, staffLampSpot, VANGUARD_LOOK } from "./modern-vanguard";
+import {
+  riptideVisor,
+  staffLampSpot,
+  stoneCirclet,
+  VANGUARD_LOOK,
+} from "./modern-vanguard";
 import { bandFront, skullTop, wrapBandLine } from "./head-fit";
 
 /**
@@ -596,45 +601,52 @@ const DETAILS: Details = {
         "#55554a",
         0.8,
       );
+    const circlet = stoneCirclet(k);
     if (k.back)
       k.put(
         "flame",
-        notches([
-          [k.hx - 22, y + 2],
-          [k.hx - 8, y],
-          [k.hx + 8, y],
-          [k.hx + 22, y + 2],
-        ]) +
-          sprout(k.hx - 16, y - 1, -1) +
-          sprout(k.hx + 16, y - 1, 1),
+        circlet.fit(
+          notches([
+            [k.hx - 22, y + 2],
+            [k.hx - 8, y],
+            [k.hx + 8, y],
+            [k.hx + 22, y + 2],
+          ]) +
+            sprout(k.hx - 16, y - 1, -1) +
+            sprout(k.hx + 16, y - 1, 1),
+        ),
       );
     else if (k.side)
       k.put(
         "flame",
-        prof(
-          k,
-          k.hx,
-          notches([
-            [k.hx - 18, y + 4],
-            [k.hx - 4, y + 2],
-            [k.hx + 10, y + 2],
-          ]) +
-            sprout(k.hx - 8, y + 1, -1) +
-            bezel(k.hx + 22, y + 2, 7),
+        circlet.fit(
+          prof(
+            k,
+            k.hx,
+            notches([
+              [k.hx - 18, y + 4],
+              [k.hx - 4, y + 2],
+              [k.hx + 10, y + 2],
+            ]) +
+              sprout(k.hx - 8, y + 1, -1) +
+              bezel(k.hx + 22, y + 2, 7),
+          ),
         ),
       );
     else
       k.put(
         "flame",
-        notches([
-          [k.hx - 26, y + 2],
-          [k.hx - 14, y],
-          [k.hx + 14, y],
-          [k.hx + 26, y + 2],
-        ]) +
-          sprout(k.hx - 20, y - 1, -1) +
-          sprout(k.hx + 20, y - 1, 1) +
-          bezel(k.hx, y - 1, 8.5),
+        circlet.fit(
+          notches([
+            [k.hx - 26, y + 2],
+            [k.hx - 14, y],
+            [k.hx + 14, y],
+            [k.hx + 26, y + 2],
+          ]) +
+            sprout(k.hx - 20, y - 1, -1) +
+            sprout(k.hx + 20, y - 1, 1) +
+            bezel(k.hx, y - 1, 8.5),
+        ),
       );
   },
   // Echo Beacon: a steel emitter fitted to the tip of its hood, three

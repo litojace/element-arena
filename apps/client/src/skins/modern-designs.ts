@@ -344,8 +344,8 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       const y = k.ht + 14;
       const w = k.side ? 44 : 48;
       const x = k.hx + k.side * 3;
-      k.put("flame", k.path(`M${x - w} ${y + 2}Q${x} ${y - 6} ${x + w} ${y + 2}L${x + w} ${y + 9}Q${x} ${y + 1} ${x - w} ${y + 9}Z`, white) +
-        k.lume("chase", k.line(`M${x - w + 2} ${y + 5.5}Q${x} ${y - 2.5} ${x + w - 2} ${y + 5.5}`, "#3ad86a", 1.8), 0, "#3ad86a"));
+      k.put("flame", tiedRound(k, y + 5, [x - w, x + w]).fit(k.path(`M${x - w} ${y + 2}Q${x} ${y - 6} ${x + w} ${y + 2}L${x + w} ${y + 9}Q${x} ${y + 1} ${x - w} ${y + 9}Z`, white) +
+        k.lume("chase", k.line(`M${x - w + 2} ${y + 5.5}Q${x} ${y - 2.5} ${x + w - 2} ${y + 5.5}`, "#3ad86a", 1.8), 0, "#3ad86a")));
     },
     // Swim Team: a swim cap with goggles pushed up on it, a track jacket and a towel.
     tidefin(k) {
@@ -470,9 +470,9 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
         y = k.ht + 12;
       const w = k.side ? 42 : 48;
       const horn = (s: number) => k.path(`M${x + s * (w - 12)} ${y - 4}Q${x + s * (w + 4)} ${y - 14} ${x + s * (w + 2)} ${y - 26}Q${x + s * (w - 8)} ${y - 14} ${x + s * (w - 20)} ${y - 6}Z`, "#e8dcc4");
-      k.put("flame", (k.side ? horn(-k.side) : horn(-1) + horn(1)) +
+      k.put("flame", tiedRound(k, y + 7, [x - w, x + w]).fit((k.side ? horn(-k.side) : horn(-1) + horn(1)) +
         k.path(`M${x - w} ${y + 4}Q${x} ${y - 8} ${x + w} ${y + 4}L${x + w} ${y + 10}Q${x} ${y - 1} ${x - w} ${y + 10}Z`, stone) +
-        (k.back ? "" : k.lume("pulse", k.circle(x + k.side * 8, y - 1, 2.6, lava, k.ink, 0.6), 2, lava)));
+        (k.back ? "" : k.lume("pulse", k.circle(x + k.side * 8, y - 1, 2.6, lava, k.ink, 0.6), 2, lava))));
     },
     // Tide Guardian: a fin-crested helm, a trident emblem and a belt of wave lights.
     tidefin(k) {

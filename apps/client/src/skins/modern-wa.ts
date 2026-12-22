@@ -1,3 +1,4 @@
+import { tiedRound } from "./head-stretch";
 import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
@@ -1039,6 +1040,9 @@ export const WA: Record<CharacterId, Design> = {
     const x = hx(k),
       y = k.ht + 18,
       w = k.side ? 30 : 36;
+    // In profile the bowl covers as much of a redesigned skull as of today's.
+    const worn = (svg: string) =>
+      k.side ? tiedRound(k, y, [x - 36, x + 36]).fit(svg) : svg;
     const bowl = k.path(
       `M${x - w} ${y + 2}Q${x - w - 2} ${k.ht - 10} ${x} ${k.ht - 12}Q${x + w + 2} ${k.ht - 10} ${x + w} ${y + 2}Q${x} ${y - 6} ${x - w} ${y + 2}Z`,
       plate,
@@ -1079,20 +1083,22 @@ export const WA: Record<CharacterId, Design> = {
         })();
     k.put(
       "flame",
-      (k.side
-        ? flap(-k.side)
-        : k.back
-          ? flap(-1) + flap(1)
-          : flap(-1) + flap(1)) +
-        bowl +
-        ridges +
-        k.path(
-          `M${x - w - 1} ${y + 1}Q${x} ${y - 7} ${x + w + 1} ${y + 1}`,
-          "none",
-          GOLD,
-          1.6,
-        ) +
-        crest,
+      worn(
+        (k.side
+          ? flap(-k.side)
+          : k.back
+            ? flap(-1) + flap(1)
+            : flap(-1) + flap(1)) +
+          bowl +
+          ridges +
+          k.path(
+            `M${x - w - 1} ${y + 1}Q${x} ${y - 7} ${x + w + 1} ${y + 1}`,
+            "none",
+            GOLD,
+            1.6,
+          ) +
+          crest,
+      ),
     );
   },
   // Chochin Obake, the friendly lantern ghost: the hood folds in paper

@@ -3,7 +3,7 @@ import type { Facing } from "../animation/controller";
 import { REDESIGN_HEAD_SHAPE } from "../champion-redesign/head-shape";
 import { redesignOf } from "../champion-redesign/registry";
 import { PROFILE_HEAD_WIDTH } from "../creature-profile";
-import { outlineSpan } from "./head-fit";
+import { layerX, outlineSpan } from "./head-fit";
 import { HEAD_SHAPE, type HeadOutline } from "./head-shape";
 import { HEAD } from "./skin-art";
 
@@ -13,6 +13,12 @@ const middle = (o: HeadOutline) => {
   const [left, right] = outlineSpan(o, o.top + BAND_DEPTH);
   return (left + right) / 2;
 };
+
+/**
+ * Whose hats sat forward on today's snouted head: a redesigned skull is round,
+ * so in profile they sit on its middle.
+ */
+const CENTERED: ReadonlySet<CharacterId> = new Set(["terradon"]);
 
 /**
  * Where a champion's head sits as it is drawn now, for what is worn on it: the
@@ -26,9 +32,13 @@ export function headSeat(id: CharacterId, dir: Facing) {
     now = REDESIGN_HEAD_SHAPE[id][dir];
   // Outlines are measured in the finished picture, seats drawn before it
   // widens a head in profile.
-  const widened = dir === "left" || dir === "right" ? PROFILE_HEAD_WIDTH : 1;
+  const profile = dir === "left" || dir === "right";
+  const widened = profile ? PROFILE_HEAD_WIDTH : 1;
   return {
-    cx: seat.cx + (middle(now) - middle(was)) / widened,
+    cx:
+      profile && CENTERED.has(id)
+        ? layerX({ side: 1 }, middle(now))
+        : seat.cx + (middle(now) - middle(was)) / widened,
     top: seat.top + now.top - was.top,
   };
 }
