@@ -108,6 +108,7 @@ import {
   lookOf,
   sceneFighters,
   sceneLooks,
+  moveColorOf,
   skillColorOf,
 } from "./scene-draw";
 import {
@@ -3077,7 +3078,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x,
           y: y - jump,
           other,
-          color: skillColorOf(serverPlayer) ?? CHARACTERS[p.character].color,
+          color: moveColorOf(serverPlayer),
           at: kit.fxFor(this).follow(p.id),
         });
       // Each status mark eases in and out (statusFades), never pops.
@@ -3184,7 +3185,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             x,
             y,
             p.angle,
-            c.color,
+            moveColorOf(serverPlayer),
             _time,
             reducedMotion,
             kit.fxFor(this).follow(p.id),
@@ -3202,7 +3203,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             p.angle,
             serverPlayer.lastInput.aimX,
             serverPlayer.lastInput.aimY,
-            c.color,
+            moveColorOf(serverPlayer),
             1 -
               (serverPlayer.charge.at - yourTime) / Math.max(0.01, windup.cast),
             _time,

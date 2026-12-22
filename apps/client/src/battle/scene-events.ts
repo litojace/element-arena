@@ -37,7 +37,7 @@ import { Ph } from "./arena-scene";
 import { UltCallout } from "./ult-callout";
 import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
-import { fighterDepth, skillColorOf } from "./scene-draw";
+import { fighterDepth, moveColorOf, skillColorOf } from "./scene-draw";
 import { fighterPack } from "../animation/pack-config";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
@@ -626,7 +626,7 @@ export function ultimateMoment(this: ArenaScene, owner: Fighter) {
     reducedMotion,
     battleQuality.knobs().ultimateFlash,
   );
-  const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
+  const color = moveColorOf(owner);
   this.ultimateCallout(owner, skillName(ult), color);
   // Its own art's shake comes after and doesn't cut this one short.
   if (feel.shakeMs)

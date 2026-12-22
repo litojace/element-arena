@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type Ability } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
@@ -68,5 +69,21 @@ describe("a redrawn move takes the colour its fighter's skin gives it", () => {
       ...blue.map((c) => channels(c)[2] - channels(c)[0]),
     );
     expect(bluest).toBeGreaterThan(40);
+  });
+});
+
+describe("a match hands every moment of a move its fighter's own colour", () => {
+  const scene = readFileSync(
+    new URL("../../apps/client/src/battle/arena-scene.ts", import.meta.url),
+    "utf8",
+  );
+  /** What the scene passes to one of the kits, up to the call's end. */
+  const call = (name: string) =>
+    scene.slice(scene.indexOf(`kit.${name}(`)).split(");")[0];
+
+  // Frost Breath and the ring of Frost Bloom stayed blue on Glacelle's pink
+  // skins: a wind-up and a held breath took the champion's colour (22 Dec).
+  it.each(["drawChannel", "drawWindup", "drawLasting"])("%s", (name) => {
+    expect(call(name)).toContain("moveColorOf(serverPlayer)");
   });
 });

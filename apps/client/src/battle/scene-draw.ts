@@ -1,4 +1,5 @@
 import {
+  CHARACTERS,
   hazardIn,
   shiftingRisesIn,
   shiftingUp,
@@ -63,6 +64,10 @@ export function sceneLooks(s: Snapshot): FighterLook[] {
 /** A fighter's skill colour: a worn skin's, or the Echoes' violet. */
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
+}
+/** What all its moves are drawn in: that colour, or its champion's own. */
+export function moveColorOf(p: Fighter) {
+  return skillColorOf(p) ?? CHARACTERS[p.character].color;
 }
 /** Floors are baked at 2x on dense screens so they stay sharp when zoomed. */
 /**
