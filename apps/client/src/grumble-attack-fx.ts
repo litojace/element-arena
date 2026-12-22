@@ -456,7 +456,7 @@ function crackRace(
     fx.essential(() => glow(tip.x, tip.y, 20, AMBER.mid, 0.75 * fade, true));
 }
 /** Does the line from (x0, y0) to (x1, y1) meet a standing pillar's footprint? Where it first does. */
-function pillarStop(
+export function pillarStop(
   r: NonNullable<Snapshot["raid"]>,
   x0: number,
   y0: number,

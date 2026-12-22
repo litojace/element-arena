@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { billow } from "./dust";
 import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
+import { block, cluster, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
 import { waves } from "./waves";
@@ -20,6 +21,10 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [slab, 1.4],
     [chunk, 1.5],
     [billow, 1.1],
+    [block, 1.5],
+    [cluster, 1.4],
+    [meteor, 1.5],
+    [geode, 1.5],
   ],
   tidelotl: [
     [column, 1.2],

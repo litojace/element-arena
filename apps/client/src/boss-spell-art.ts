@@ -1,4 +1,5 @@
 import { drawBossSkills, drawnAsToday } from "./boss-skills/draw";
+import { bossSkillsOf } from "./boss-skills/switch";
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
 import { drawKeeperDust } from "./story/keeper-dust-fx";
@@ -500,6 +501,8 @@ export function drawBossBattleEffects(
     // Grumblecrag has its own attack effects (the vector boss demo's), drawn
     // every frame: its stones and meteor are in the air before they land.
     if (r.boss === "grumblecrag") {
+      // All of them are redone: with those on, none of these are drawn.
+      if (bossSkillsOf(r.boss)) continue;
       space(g, (fx, glow) =>
         drawGrumbleAttacks(fx, glow, state, boss, casts, clock, lowGraphics()),
       );

@@ -1,9 +1,9 @@
 import type { Sculpture } from "./sculptor";
 
 /** Cragmuff's outline, and the court's sandstone (its floor's own colors). */
-const INK: Sculpture["ink"] = [0.2, 0.13, 0.09, 0.92];
+export const INK: Sculpture["ink"] = [0.2, 0.13, 0.09, 0.92];
 
-const STONE = /* glsl */ `
+export const STONE = /* glsl */ `
 const vec3 LIT=vec3(.93,.80,.58),MID=vec3(.74,.58,.38),DARK=vec3(.45,.33,.24),DEEP=vec3(.27,.19,.16);
 /** Sandstone: three flat tones by the light, a brushed grain, chips paler. */
 vec3 stone(vec3 p,vec3 n){
@@ -17,7 +17,7 @@ vec3 molten(vec3 c,float h){return mix(c,h<.5?mix(vec3(.78,.22,.05),vec3(1.,.55,
 `;
 
 /** Rock cut by planes: `q` in its own frame, a block of half size `b`. */
-const BROKEN = /* glsl */ `
+export const BROKEN = /* glsl */ `
 float broken(vec3 q,vec3 b,float n,float rough,float keep){
  float d=box(q,b),R=length(b);
  for(int i=0;i<9;i++){float f=float(i);if(f>=n)break;

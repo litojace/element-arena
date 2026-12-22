@@ -1,7 +1,7 @@
 // Ground Slam, Cragmuff's signature: the court itself breaks, out to exactly
 // the circle that hits, and heaves up in slabs into the lip of a crater.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
-import { drawCracks, drawPlates, fracture, type Fracture } from "../kit/court";
+import { drawCracks, fracture, type Fracture } from "../kit/court";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth, TAU } from "../kit/motion";
@@ -12,9 +12,14 @@ import {
   breakLook,
   clearOfPillars,
   drawBillow,
+  drawBroken,
   drawHeaved,
+  drawPuffs,
+  drawRim,
+  drawShock,
   drawStones,
   heavedRings,
+  slabOf,
   type Heaved,
 } from "./rock";
 
@@ -26,7 +31,8 @@ interface Broken {
 }
 type Slam = Landing<Broken>;
 
-/** Rings of slabs, the lip of a crater: [share of the radius, how many, size]. */
+/** Rings of slabs, the lip of a crater: [share of the radius, how many, size],
+ * for a circle of 270; a smaller one has room for fewer. */
 export const SLABS: [number, number, number][] = [
   [0.47, 6, 0.66],
   [0.85, 15, 1],
@@ -37,6 +43,13 @@ export const FEW_SLABS: typeof SLABS = [[0.85, 7, 1.05]];
 export const RING_DELAY = 0.045;
 /** They stand this long before they sink back (s). */
 const HOLDS = 0.56;
+
+const ringsFor = (radius: number, rings: typeof SLABS): typeof SLABS =>
+  rings.map(([far, count, size]) => [
+    far,
+    Math.round(count * Math.min(1, radius / 240)),
+    size,
+  ]);
 
 /** Before it lands: the floor strains under it, then holds its breath. */
 export function slamWarning(stage: Stage, w: RaidWarning) {
@@ -77,7 +90,15 @@ export function drawSlam(stage: Stage, hit: Slam) {
     { fx, low, chapter } = stage;
   kept.floor ??= fracture(x, y, radius, low ? 8 : 11, 11 + chapter * 2, seed);
   kept.rock ??= clearOfPillars(
-    heavedRings(x, y, radius, low ? FEW_SLABS : SLABS, RING_DELAY, HOLDS, seed),
+    heavedRings(
+      x,
+      y,
+      radius,
+      ringsFor(radius, low ? FEW_SLABS : SLABS),
+      RING_DELAY,
+      HOLDS,
+      seed,
+    ),
     stage.state.raid!.pillars,
   );
   kept.stones ??= thrownRound(
@@ -92,21 +113,15 @@ export function drawSlam(stage: Stage, hit: Slam) {
   const clears = clearsAt(hit, stage.state),
     fade = leftOf(age, clears),
     reach = smooth(age / 0.09) * 1.02;
-  drawPlates(fx.floorSolid, kept.floor.plates, reach, fade);
-  drawCracks(
-    fx.floorSolid,
-    kept.floor.cracks,
-    reach,
-    breakLook(chapter, fade, age),
-  );
-  shock(stage, x, y, radius, age);
-  rim(stage, x, y, radius, age);
+  drawBroken(stage, kept.floor, reach, fade, age);
+  drawShock(stage, x, y, radius, age);
+  drawRim(stage, x, y, radius, age);
   const light = breakLight(age, 0.45);
   if (light > 0.02 && !low)
     stage.glow(x, y, radius * 0.62, 0xffa040, 0.75 * light, true);
   for (const rock of kept.rock) {
     rock.sinks = Math.min(rock.sinks, clears);
-    drawHeaved(stage, "slab", rock, age);
+    drawHeaved(stage, slabOf(rock), rock, age);
     // Where it breaks up again it goes in a puff of its own dust.
     if (fx.lavish && rock.seed % 2)
       drawBillow(
@@ -122,61 +137,5 @@ export function drawSlam(stage: Stage, hit: Slam) {
   }
   drawStones(stage, kept.stones, age - 0.02, clears + 0.35, 0.8);
   // Dust thrown up along the edge of the break.
-  const puffs = low ? 3 : 12;
-  for (let i = 0; i < puffs; i++) {
-    const a = ((i + 0.5 * hash(seed + i)) / puffs) * TAU;
-    drawBillow(
-      stage,
-      x + Math.cos(a) * radius * 0.88,
-      y + Math.sin(a) * radius * 0.88,
-      a,
-      age - 0.03,
-      0.95,
-      0.8 + 0.35 * hash(seed + i * 3),
-      seed + i,
-    );
-  }
-}
-/** The blow running out through the floor as a ring of grit, to its edge. */
-function shock(
-  stage: Stage,
-  x: number,
-  y: number,
-  radius: number,
-  age: number,
-) {
-  const u = age / 0.22;
-  if (u >= 1) return;
-  const r = radius * (0.25 + 0.72 * smooth(u * 1.6)),
-    fade = 1 - smooth((u - 0.4) / 0.6);
-  for (const [wide, alpha] of [
-    [34, 0.22],
-    [16, 0.4],
-    [5, 0.75],
-  ])
-    stage.fx.floorSolid
-      .lineStyle(wide * (1 - 0.5 * u), 0xfff0cf, alpha * fade)
-      .strokeCircle(x, y, r - wide / 2);
-}
-/** The edge of what it hit, cut into the floor: a ring that breaks up. */
-function rim(stage: Stage, x: number, y: number, radius: number, age: number) {
-  const seen = smooth(age / 0.04) * smooth((0.9 - age) / 0.6);
-  if (seen <= 0.01) return;
-  const g = stage.fx.floorSolid;
-  for (let i = 0; i < 26; i++) {
-    const a = ((i + 0.6 * hash(i)) / 26) * TAU,
-      span = (TAU / 26) * (0.5 + 0.45 * hash(i + 9)) * (1 - 0.4 * age),
-      wide = 5 + 5 * hash(i + 4);
-    const at = (r: number, k: number) => ({
-      x: x + Math.cos(a + k * span) * r,
-      y: y + Math.sin(a + k * span) * r,
-    });
-    const shard = [
-      at(radius, 0),
-      at(radius, 1),
-      at(radius - wide, 0.8),
-      at(radius - wide * 0.7, 0.15),
-    ];
-    g.fillStyle(0x4a2f1c, 0.8 * seen).fillPoints(shard, true);
-  }
+  drawPuffs(stage, x, y, radius * 0.88, low ? 3 : 12, age - 0.03, 1, seed);
 }

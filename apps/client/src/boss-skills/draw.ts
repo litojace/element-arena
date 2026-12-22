@@ -5,22 +5,14 @@ import type { Fighter, Snapshot } from "@arena/shared";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 import type { BossCast } from "../boss-performance";
 import type { Fx } from "../fx-engine";
-import { CRAGMUFF_REDRAWN, drawCragmuffSkills } from "./cragmuff";
-import { Landings } from "./kit/landings";
+import { drawCragmuffSkills } from "./cragmuff";
+import { followOf } from "./kit/follow";
 import { Stage } from "./kit/stage";
-import { bossSkillsOf, type RedrawnBoss } from "./switch";
+import { bossSkillsOf } from "./switch";
 import { drawTidelotlSkills, TIDELOTL_REDRAWN } from "./tidelotl";
 
-const landings = new WeakMap<Fx, Map<string, Landings>>();
-const landingsOf = (fx: Fx, boss: string) => {
-  let all = landings.get(fx);
-  if (!all) landings.set(fx, (all = new Map()));
-  let mine = all.get(boss);
-  if (!mine) all.set(boss, (mine = new Landings()));
-  return mine;
-};
-const REDRAWN: Record<RedrawnBoss, readonly BossCast["kind"][]> = {
-  grumblecrag: CRAGMUFF_REDRAWN,
+/** A boss with only some of its attacks redrawn: today's draws the others. */
+const SOME: Partial<Record<RaidBossId, readonly BossCast["kind"][]>> = {
   tidewyrm: TIDELOTL_REDRAWN,
 };
 const DRAWN = {
@@ -37,7 +29,9 @@ export function prepareBossSkills(fx: Fx, id: RaidBossId) {
 
 /** The hits today's effects still draw: those with no new effect that is on. */
 export const drawnAsToday = (id: RaidBossId, casts: BossCast[]) =>
-  bossSkillsOf(id) ? casts.filter((c) => !REDRAWN[id].includes(c.kind)) : casts;
+  bossSkillsOf(id)
+    ? casts.filter((c) => SOME[id] && !SOME[id].includes(c.kind))
+    : casts;
 
 export function drawBossSkills(
   g: Phaser.GameObjects.Graphics,
@@ -53,7 +47,7 @@ export function drawBossSkills(
   if (!bossSkillsOf(id)) return;
   DRAWN[id](
     new Stage(fx, glow, state, boss, id, low, g.getWorldTransformMatrix()),
-    landingsOf(fx, boss.id),
+    followOf(fx, boss.id),
     casts,
     clock,
   );

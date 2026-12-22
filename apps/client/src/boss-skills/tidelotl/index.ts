@@ -1,6 +1,7 @@
 // Tidelotl's redrawn attacks: which effect each kind of hit has.
 import type { BossCast } from "../../boss-performance";
-import type { Landing, Landings } from "../kit/landings";
+import type { Follow } from "../kit/follow";
+import type { Landing } from "../kit/landings";
 import type { Stage } from "../kit/stage";
 import { drawSurfacing, SURFACE_LIFE, surfaceWarning } from "./surface";
 import { drawWave } from "./wave";
@@ -10,7 +11,7 @@ export const TIDELOTL_REDRAWN: BossCast["kind"][] = ["dive", "wave"];
 
 export function drawTidelotlSkills(
   stage: Stage,
-  landings: Landings,
+  { landings }: Follow,
   casts: readonly BossCast[],
   clock: number,
 ) {

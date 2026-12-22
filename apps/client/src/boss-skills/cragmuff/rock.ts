@@ -1,6 +1,11 @@
 // Cragmuff's world, shared by its attacks: heaved rock, thrown stone, dust,
 // and the magma under the court that shows more with each chapter.
-import type { CrackLook } from "../kit/court";
+import {
+  drawCracks,
+  drawPlates,
+  type CrackLook,
+  type Fracture,
+} from "../kit/court";
 import {
   blend,
   clamp,
@@ -90,11 +95,13 @@ export const clearOfPillars = (
       ),
   );
 /** The tint of rock whose heat has gone: dull, so it reads as harmless. */
-const COLD = 0xa39a98;
+export const COLD = 0xa39a98;
+/** The slab that leans as this piece does. */
+export const slabOf = (h: Heaved) => `slab-${leaning(h.angle)}`;
 /** One piece of heaved rock, up out of the floor and back into it. */
 export function drawHeaved(
   stage: Stage,
-  piece: "slab",
+  picture: string,
   h: Heaved,
   age: number,
   o: Put = {},
@@ -109,7 +116,7 @@ export function drawHeaved(
   // It shivers before it gives way.
   const shake =
     down > -0.35 && down < 0.5 ? Math.sin(age * 70 + h.seed) * 1.6 : 0;
-  stage.put(`${piece}-${leaning(h.angle)}`, h.x + shake, h.y, 0, {
+  stage.put(picture, h.x + shake, h.y, 0, {
     scale: h.scale,
     tall: Math.max(0.05, overshoot(up)) * (1 - 0.8 * smooth(down)),
     alpha: 1 - smooth((down - 0.45) / 0.55),
@@ -178,3 +185,91 @@ export function drawBillow(
 /** Light from under the floor as it breaks: up at once, then dying. */
 export const breakLight = (age: number, life: number) =>
   smooth(age / 0.05) * (1 - clamp(age / life)) ** 2;
+
+/** The court's floor, broken: its plates tipped, its cracks hot, then cold. */
+export function drawBroken(
+  stage: Stage,
+  floor: Fracture,
+  reach: number,
+  alpha: number,
+  age: number,
+) {
+  const g = stage.fx.floorSolid;
+  drawPlates(g, floor.plates, reach, alpha);
+  drawCracks(g, floor.cracks, reach, breakLook(stage.chapter, alpha, age));
+}
+/** Dust rolling out from all round a circle's edge. */
+export function drawPuffs(
+  stage: Stage,
+  x: number,
+  y: number,
+  radius: number,
+  count: number,
+  age: number,
+  scale: number,
+  seed: number,
+) {
+  for (let i = 0; i < count; i++) {
+    const a = ((i + 0.5 * hash(seed + i)) / count) * TAU;
+    drawBillow(
+      stage,
+      x + Math.cos(a) * radius,
+      y + Math.sin(a) * radius,
+      a,
+      age,
+      0.95,
+      scale * (0.8 + 0.35 * hash(seed + i * 3)),
+      seed + i,
+    );
+  }
+}
+/** The blow running out through the floor as a ring of grit, to its edge. */
+export function drawShock(
+  stage: Stage,
+  x: number,
+  y: number,
+  radius: number,
+  age: number,
+) {
+  const u = age / 0.22;
+  if (u >= 1) return;
+  const r = radius * (0.25 + 0.72 * smooth(u * 1.6)),
+    fade = 1 - smooth((u - 0.4) / 0.6);
+  for (const [wide, alpha] of [
+    [34, 0.22],
+    [16, 0.4],
+    [5, 0.75],
+  ])
+    stage.fx.floorSolid
+      .lineStyle(wide * (1 - 0.5 * u), 0xfff0cf, alpha * fade)
+      .strokeCircle(x, y, r - wide / 2);
+}
+/** The edge of what it hit, cut into the floor: a ring that breaks up. */
+export function drawRim(
+  stage: Stage,
+  x: number,
+  y: number,
+  radius: number,
+  age: number,
+  pieces = 26,
+) {
+  const seen = smooth(age / 0.04) * smooth((0.9 - age) / 0.6);
+  if (seen <= 0.01) return;
+  const g = stage.fx.floorSolid;
+  for (let i = 0; i < pieces; i++) {
+    const a = ((i + 0.6 * hash(i)) / pieces) * TAU,
+      span = (TAU / pieces) * (0.5 + 0.45 * hash(i + 9)) * (1 - 0.4 * age),
+      wide = 5 + 5 * hash(i + 4);
+    const at = (r: number, k: number) => ({
+      x: x + Math.cos(a + k * span) * r,
+      y: y + Math.sin(a + k * span) * r,
+    });
+    const shard = [
+      at(radius, 0),
+      at(radius, 1),
+      at(radius - wide, 0.8),
+      at(radius - wide * 0.7, 0.15),
+    ];
+    g.fillStyle(0x4a2f1c, 0.8 * seen).fillPoints(shard, true);
+  }
+}

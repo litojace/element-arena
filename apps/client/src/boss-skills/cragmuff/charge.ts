@@ -2,13 +2,7 @@
 // dust aside; a pillar stops it, all is still for a beat, then the court
 // bursts up round the crash.
 import { CRAGMUFF_FEET } from "../../boss-cragmuff";
-import {
-  drawCracks,
-  drawPlates,
-  fracture,
-  type Fracture,
-  type Point,
-} from "../kit/court";
+import { fracture, type Fracture, type Point } from "../kit/court";
 import { AFTERMATH, leftOf, clearsAt } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { hash, smooth } from "../kit/motion";
@@ -16,10 +10,11 @@ import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
 import {
   breakLight,
-  breakLook,
   drawBillow,
+  drawBroken,
   drawHeaved,
   drawStones,
+  slabOf,
   type Heaved,
 } from "./rock";
 
@@ -167,7 +162,7 @@ function crash(
   const stop = kept.stop!,
     x = stop.x + Math.cos(cast.angle) * 46,
     y = stop.y + Math.sin(cast.angle) * 46,
-    { fx, low, chapter } = stage;
+    { low } = stage;
   kept.floor ??= fracture(x, y, 140, low ? 6 : 9, 12, seed);
   kept.rock ??= Array.from(
     { length: low ? 4 : 7 },
@@ -194,18 +189,12 @@ function crash(
   }));
   const reach = smooth(since / 0.08),
     fade = leftOf(since, clears);
-  drawPlates(fx.floorSolid, kept.floor.plates, reach, fade);
-  drawCracks(
-    fx.floorSolid,
-    kept.floor.cracks,
-    reach,
-    breakLook(chapter, fade, since),
-  );
+  drawBroken(stage, kept.floor, reach, fade, since);
   const light = breakLight(since, 0.35);
   if (light > 0.02 && !low) stage.glow(x, y, 110, 0xffa040, 0.7 * light, true);
   for (const rock of kept.rock) {
     rock.sinks = Math.min(rock.sinks, clears);
-    drawHeaved(stage, "slab", rock, since);
+    drawHeaved(stage, slabOf(rock), rock, since);
   }
   drawStones(stage, kept.stones, since, clears + 0.35, 0.85);
   for (let i = 0; i < (low ? 4 : 8); i++) {

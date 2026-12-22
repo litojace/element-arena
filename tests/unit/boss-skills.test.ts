@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Snapshot } from "@arena/shared";
+import { OBSTACLES, type Snapshot } from "@arena/shared";
 import type { BossCast } from "../../apps/client/src/boss-performance";
 import cragmuff from "../../apps/client/src/boss-skills/sheets/cragmuff.json";
 import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
@@ -17,6 +17,9 @@ import {
   drawBossSkills,
   drawnAsToday,
 } from "../../apps/client/src/boss-skills/draw";
+import { drawFissure } from "../../apps/client/src/boss-skills/cragmuff/fissure";
+import { drawVolley } from "../../apps/client/src/boss-skills/cragmuff/volley";
+import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
 import { fracture } from "../../apps/client/src/boss-skills/kit/court";
 import {
   AFTERMATH,
@@ -61,6 +64,46 @@ const cast = (kind: BossCast["kind"], more: Partial<BossCast> = {}) =>
 const state = (time: number, more: object = {}) =>
   ({ time, phase: "playing", raid: { seed: 1 }, ...more }) as Snapshot;
 
+const depthAt = (y: number) => 2 + y / 10000;
+/** The pictures `draw` puts up, with a raider (`me`) and warnings about. */
+function pictured(
+  low: boolean,
+  { me = { x: 0, y: 0 }, warnings = [] as object[], pillars = [] as object[] },
+  draw: (stage: Stage) => void,
+) {
+  const placed: PicturePlace[] = [],
+    boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450 },
+    ink: object = new Proxy({}, { get: () => () => ink }),
+    fx = {
+      lavish: !low,
+      floorSolid: ink,
+      solid: ink,
+      essential: (warn: () => void) => warn(),
+      depthAt,
+      standDepth: (ground: number) => depthAt(ground - 21),
+      picture: (p: PicturePlace) => placed.push(p),
+    };
+  draw(
+    new Stage(
+      fx as never,
+      () => {},
+      state(10, {
+        raid: { seed: 1, phase: 3, pillars, warnings },
+        players: [boss, { id: "me", hp: 100, ...me }],
+      }),
+      boss as never,
+      "grumblecrag",
+      low,
+      {
+        transformPoint: (px: number, py: number) => ({ x: px, y: py }),
+        scaleX: 1,
+        scaleY: 1,
+      } as never,
+    ),
+  );
+  return placed;
+}
+
 afterEach(() => {
   useBossSkills("grumblecrag", false);
   useBossSkills("tidewyrm", false);
@@ -95,10 +138,13 @@ describe("the switch", () => {
   });
   it("hands over only the hits it has redrawn", () => {
     useBossSkills("grumblecrag", true);
-    const casts = [cast("slam"), cast("volley"), cast("charge")];
-    expect(drawnAsToday("grumblecrag", casts).map((c) => c.kind)).toEqual([
-      "volley",
+    useBossSkills("tidewyrm", true);
+    const casts = [cast("dive"), cast("geyser")];
+    expect(drawnAsToday("tidewyrm", casts).map((c) => c.kind)).toEqual([
+      "geyser",
     ]);
+    // Every one of Cragmuff's is.
+    expect(drawnAsToday("grumblecrag", [cast("volley")])).toEqual([]);
     expect(drawnAsToday("somnara", casts)).toBe(casts);
   });
 });
@@ -106,7 +152,15 @@ describe("the switch", () => {
 describe("the sheets", () => {
   it("has every picture the attacks ask for", () => {
     const names = {
-      grumblecrag: { slab: 8, chunk: 6, billow: 10 },
+      grumblecrag: {
+        slab: 8,
+        chunk: 6,
+        billow: 10,
+        block: 3,
+        cluster: 3,
+        meteor: 6,
+        geode: 2,
+      },
       tidewyrm: {
         column: 16,
         "wave-near-low": 3,
@@ -197,16 +251,97 @@ describe("Ground Slam", () => {
   });
 });
 
+describe("Rock Volley", () => {
+  const cone = { x: 800, y: 450, tx: 300, ty: 450, radius: 560, spread: 0.45 };
+  it("lands every boulder inside the cone, and none past a pillar", () => {
+    for (const low of [false, true])
+      for (let id = 1; id < 40; id++) {
+        const hit = {
+          cast: cast("volley", { id, ...cone }),
+          age: 0.1,
+          kept: {},
+        } as Landing<{ boulders: { to: { x: number; y: number } }[] }>;
+        pictured(low, { pillars: OBSTACLES.map(() => ({})) }, (stage) =>
+          drawVolley(stage, hit as never),
+        );
+        expect(hit.kept.boulders!.length).toBeGreaterThan(4);
+        for (const { to } of hit.kept.boulders!) {
+          const off = Math.atan2(to.y - 450, 800 - to.x);
+          expect(Math.abs(off)).toBeLessThanOrEqual(0.45);
+          expect(Math.hypot(to.x - 800, to.y - 450)).toBeLessThanOrEqual(560);
+        }
+      }
+  });
+});
+
+describe("a fissure", () => {
+  it("breaks its lane from end to end, never past its edges", () => {
+    const lane = { x: 1180, y: 740, tx: 524, ty: 740, radius: 75 };
+    for (const low of [false, true]) {
+      const hit = {
+        cast: cast("fissure", lane),
+        age: 0.4,
+        kept: {},
+      } as Landing<{ rock: { x: number; y: number }[] }>;
+      pictured(low, {}, (stage) => drawFissure(stage, hit as never));
+      const rock = hit.kept.rock!,
+        along = rock.map((r) => r.x);
+      expect(Math.min(...along)).toBeGreaterThanOrEqual(524);
+      expect(Math.min(...along)).toBeLessThan(524 + 110);
+      expect(Math.max(...along)).toBeLessThanOrEqual(1180);
+      expect(Math.max(...along)).toBeGreaterThan(1180 - 110);
+      for (const r of rock) expect(Math.abs(r.y - 740)).toBeLessThan(75);
+    }
+  });
+});
+
+describe("a boss's own moments", () => {
+  const life = { chapter: 1.7, hurt: 0.9, stagger: 1.3, beaten: 2.2 };
+  const at = (time: number, phase: number, more: object = {}, raid = {}) =>
+    state(time, {
+      raid: { seed: 1, phase, staggerUntil: 0, ...raid },
+      ...more,
+    });
+  const boss = (hp: number) => ({ x: 800, y: 450, hp }) as never;
+  it("notices a new chapter, a hit and lost footing, once each", () => {
+    const moments = new Moments();
+    expect(moments.follow(at(1, 1), boss(100), 1, life)).toEqual([]);
+    const seen = moments.follow(
+      at(1.1, 2, {}, { staggerUntil: 5 }),
+      boss(60),
+      1.1,
+      life,
+    );
+    expect(seen.map((m) => m.kind)).toEqual(["chapter", "stagger", "hurt"]);
+    expect(
+      moments.follow(at(1.2, 2, {}, { staggerUntil: 5 }), boss(55), 1.2, life),
+    ).toHaveLength(3);
+  });
+  it("plays its fall out though the fight's clock has stopped", () => {
+    const moments = new Moments();
+    moments.follow(at(30, 3), boss(5), 1, life);
+    let seen: readonly { kind: string; age: number }[] = [];
+    for (let clock = 1.05; clock < 2; clock += 0.05)
+      seen = moments.follow(
+        at(30.03, 3, { phase: "finished" }, { result: "victory" }),
+        boss(0),
+        clock,
+        life,
+      );
+    expect(seen.map((m) => m.kind)).toEqual(["beaten"]);
+    expect(seen[0].age).toBeGreaterThan(0.8);
+  });
+});
+
 describe("raiders stay in sight", () => {
-  const depthAt = (y: number) => 2 + y / 10000,
-    rock = {
-      left: 100,
-      right: 180,
-      top: 0,
-      bottom: 134,
-      // Its foot meets the floor at 130: a raider's middle is 21 px higher.
-      depth: depthAt(109),
-    };
+  const rock = {
+    left: 100,
+    right: 180,
+    top: 0,
+    bottom: 134,
+    // Its foot meets the floor at 130: a raider's middle is 21 px higher.
+    depth: depthAt(109),
+  };
   const solid = (x: number, y: number) => solidity(rock, [{ x, y }], depthAt);
   it("goes see-through in front of a raider, and only then", () => {
     expect(solidity(rock, [], depthAt)).toBe(1);
@@ -230,37 +365,10 @@ describe("raiders stay in sight", () => {
     }
   });
 
-  const boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450 };
-  /** The pictures a slam puts up `age` seconds in, with a raider at (x, y). */
-  function slamAround(low: boolean, age: number, x: number, y: number) {
-    const placed: PicturePlace[] = [],
-      ink: object = new Proxy({}, { get: () => () => ink }),
-      fx = {
-        lavish: !low,
-        floorSolid: ink,
-        depthAt,
-        standDepth: (ground: number) => depthAt(ground - 21),
-        picture: (p: PicturePlace) => placed.push(p),
-      };
-    const stage = new Stage(
-      fx as never,
-      () => {},
-      state(10, {
-        raid: { seed: 1, phase: 3, pillars: [], warnings: [] },
-        players: [boss, { id: "me", hp: 100, x, y }],
-      }),
-      boss as never,
-      "grumblecrag",
-      low,
-      {
-        transformPoint: (px: number, py: number) => ({ x: px, y: py }),
-        scaleX: 1,
-        scaleY: 1,
-      } as never,
+  const slamAround = (low: boolean, age: number, x: number, y: number) =>
+    pictured(low, { me: { x, y } }, (stage) =>
+      drawSlam(stage, { cast: cast("slam"), age, kept: {} } as Landing),
     );
-    drawSlam(stage, { cast: cast("slam"), age, kept: {} } as Landing);
-    return placed;
-  }
   it("a slam hides no raider, wherever they stand in the circle", () => {
     let over = 0;
     for (const low of [false, true])
