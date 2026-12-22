@@ -80,6 +80,8 @@ interface Storm {
 const storms = new WeakMap<Phaser.Scene, Map<string, Storm>>();
 /** A storm none of whose zones was drawn for this long is over. */
 const GONE = 180;
+/** How long its cloud then takes to thin out (ms). */
+const THINS = 420;
 
 function stormOf(scene: Phaser.Scene, z: Zone): Storm {
   const fx = fxFor(scene);
@@ -114,7 +116,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
     last = fx.time;
     const over = fx.time - storm.seen > GONE;
     if (over) {
-      left -= dt / 620;
+      left -= dt / THINS;
       storms.get(scene)?.delete(storm.owner);
     }
     if (left <= 0) return;
@@ -129,7 +131,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
       heap: GATHERED + (1 - GATHERED) * ease(Math.min(1, age / 420)),
       charge: storm.charge,
       apart: 1 - left,
-      alpha: 0.94 * smoothstep(0, 0.4, left),
+      alpha: 0.94,
       time: fx.reduced ? 0 : fx.time,
     });
     if (fx.lavish)

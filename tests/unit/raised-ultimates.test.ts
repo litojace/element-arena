@@ -12,6 +12,7 @@ import {
   playCast,
   playImpact,
 } from "../../apps/client/src/skill-effects";
+import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { drawnMemory } from "../../apps/client/src/ultimate-fx/drawn-memory";
 import { deep, fakeScene } from "./ultimate-scene";
@@ -68,6 +69,41 @@ describe("the raised ultimates draw the true edge", () => {
     widths.length = 0;
     playImpact(scene, ability, 500, 400, 0x7b5be0, false);
     expect(Math.max(...widths)).toBeCloseTo(2 * ability.explosion!, 5);
+  });
+
+  it("shadopus: its ink has no flat side, whichever way it aims", () => {
+    const steps = 44;
+    for (let turn = 0; turn < 8; turn++)
+      for (const reach of [0.3, 0.6, 1]) {
+        const angle = (turn * Math.PI) / 4,
+          spill = {
+            ...{ x: 500, y: 400, r: 200, half: Math.PI / 2, seed: 3 },
+            ...{ angle, reach },
+          },
+          line = inkOutline(spill, 0.98, 0.1, steps),
+          shore = line.slice(0, steps + 1),
+          back = line.slice(steps + 1).reverse(),
+          far = (p: { x: number; y: number }) =>
+            Math.hypot(p.x - 500, p.y - 400),
+          thick = shore.map((p, i) => far(p) - far(back[i])),
+          // How far ahead of the caster its back edge is.
+          ahead = back.map(
+            (p) =>
+              (p.x - 500) * Math.cos(angle) + (p.y - 400) * Math.sin(angle),
+          );
+        // Inside the edge it hits, both tips thin, and off the caster's feet.
+        expect(Math.max(...shore.map(far))).toBeLessThanOrEqual(200 * reach);
+        expect(Math.max(thick[0], thick[steps])).toBeLessThan(1);
+        // (At first it has only just come out past them.)
+        if (reach > 0.5)
+          expect(Math.max(...thick)).toBeGreaterThan(200 * reach * 0.35);
+        for (const p of back)
+          expect(
+            Math.hypot((p.x - 500) / 39, (p.y - 420) / 29),
+          ).toBeGreaterThan(1);
+        // A flat side would keep its back edge on one line.
+        expect(Math.max(...ahead) - Math.min(...ahead)).toBeGreaterThan(9);
+      }
   });
 
   it("shadopus: its arms walk with the ink and the caster", () => {

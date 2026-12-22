@@ -13,7 +13,7 @@ import {
 } from "../fx-kits";
 import { drawnMemory } from "./drawn-memory";
 import { floorEdge } from "./floor-edge";
-import { inkPool } from "./ink-pool";
+import { inkPool, type InkSpill } from "./ink-pool";
 import { ARM, krakenArm, type ArmPose } from "./kraken-arm";
 import { SQ } from "./solids";
 
@@ -76,6 +76,15 @@ function reachEdge(
   });
 }
 
+/** The ink it floods that floor with, `reach` of the way out. */
+const spillOf = (
+  a: Ability,
+  x: number,
+  y: number,
+  angle: number,
+  reach: number,
+): InkSpill => ({ x, y, r: a.range, angle, half: spreadOf(a), reach, seed: 3 });
+
 /** Ink parts round an arm where it breaks the surface. */
 function surface(fx: Fx, x: number, y: number, w: number, alpha: number) {
   if (alpha <= 0 || w <= 0) return;
@@ -102,7 +111,7 @@ function windup(
   const fx = fxFor(g.scene),
     time = fx.reduced ? 0 : now;
   reachEdge(fx, a, x, y, angle, color, 0.2 + 0.2 * k, 0.55 + 0.45 * k);
-  inkPool(fx, x, y, a.range, angle, spreadOf(a), ease(k), 0.9, 3);
+  inkPool(fx, spillOf(a, x, y, angle, ease(k)), 0.9);
   // The ink heaves where each arm is coming, and its tip feels about.
   for (const r of roots(a, x, y, angle)) {
     const up = smoothstep(0.35 + 0.3 * hash(r.i), 1, k);
@@ -177,8 +186,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     // A copy: `at` may hand out the one point its caster is moved by.
     begun = { x: x0, y: y0, ...at?.() },
     arms = roots(a, begun.x, begun.y, angle).sort((p, q) => p.y - q.y),
-    seconds = fx.reduced ? 0.6 : UNDER + 0.1,
-    half = spreadOf(a);
+    seconds = fx.reduced ? 0.6 : UNDER + 0.1;
   fx.ultimate(color, 800, true);
   fx.shake(260, 0.008);
   for (const arm of arms) splash(fx, arm.x, arm.y, 4);
@@ -192,8 +200,18 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       // The pool drains into its middle as the arms go under.
       drain = fx.reduced ? 0 : smoothstep(FLUNG + 0.18, UNDER + 0.1, t),
       stay = 1 - smoothstep(seconds - 0.14, seconds, t);
-    reachEdge(fx, a, x, y, angle, color, 0.3, 1 - smoothstep(0.2, 0.55, t));
-    inkPool(fx, x, y, a.range, angle, half, 1 - drain, stay, 3);
+    // The dusk is the warning's and goes with the catch; its line stays longer.
+    reachEdge(
+      fx,
+      a,
+      x,
+      y,
+      angle,
+      color,
+      0.3 * (1 - smoothstep(0, 0.2, t)),
+      1 - smoothstep(0.3, 0.55, t),
+    );
+    inkPool(fx, spillOf(a, x, y, angle, 1 - drain), stay);
     catching(fx, a, x, y, angle, color, t);
     for (const arm of arms) {
       const r = { ...arm, x: arm.x + x - begun.x, y: arm.y + y - begun.y };
@@ -409,7 +427,11 @@ function impact(
     const t = k * seconds,
       out = ease(Math.min(1, t / 0.16)),
       stay = 1 - smoothstep(seconds * 0.62, seconds, t);
-    inkPool(fx, x, y, r, 0, Math.PI, out, stay, 7, SQ);
+    inkPool(
+      fx,
+      { x, y, r, angle: 0, half: Math.PI, reach: out, seed: 7, flat: SQ },
+      stay,
+    );
     fx.essential(() =>
       floorEdge(
         fx,

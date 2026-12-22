@@ -205,11 +205,17 @@ function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
         a = path[Math.max(0, i - 1)],
         b = path[Math.min(path.length - 1, i + 1)],
         l = Math.hypot(b.x - a.x, b.y - a.y) || 1,
-        // It starts and dies away in a point; its ragged edges stay as burnt.
+        // Ragged as it burnt, and dying away spot by spot: it breaks up.
+        rag = hash(seed + p.at * 0.37 + Math.sign(out)),
         thin =
           Math.min(1, (i + 0.4) / 2.6) *
-          (1 - smoothstep(BURNT * 0.45, BURNT, fx.time - p.at)),
-        w = out * r * thin * (0.44 + 0.2 * hash(seed + p.at + Math.sign(out)));
+          (1 -
+            smoothstep(
+              BURNT * (0.3 + 0.3 * rag),
+              BURNT * (0.65 + 0.35 * rag),
+              fx.time - p.at,
+            )),
+        w = out * r * thin * (0.3 + 0.38 * rag);
       return {
         x: p.x - ((b.y - a.y) / l) * w,
         y: p.y + ((b.x - a.x) / l) * w * SQ,

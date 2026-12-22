@@ -1,4 +1,5 @@
 import { mixColour } from "../animation/colour-cycle";
+import { smoothstep } from "../animation/fade-curves";
 import { hash, type G } from "../fx-kits";
 
 /**
@@ -39,7 +40,7 @@ export interface CloudLook {
   heap: number;
   /** 0..1: how much lightning shows inside it. */
   charge: number;
-  /** How far its billows have drifted apart as it goes (0..1). */
+  /** How far it has thinned out: its base first, then billow by billow. */
   apart: number;
   alpha: number;
   time: number;
@@ -50,33 +51,55 @@ export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
   const { wide, heap, charge, apart, alpha, time } = look;
   if (alpha <= 0.01 || heap <= 0) return;
   const spread = 0.55 + 0.45 * heap;
+  // Its flat base goes before the billows it carries.
+  const base = 1 - smoothstep(0, 0.4, apart);
   const puffs = PUFFS.map((p, i) => {
     const roll = Math.sin(time / 700 + i * 2.1) * 0.018,
-      out = 1 + apart * (0.35 + 0.3 * hash(i));
+      // Each in its own time, and drifting its own way: up, and outward.
+      gone = smoothstep(0.4 * hash(i * 3 + 1), 0.6 + 0.4 * hash(i * 5), apart),
+      out = 1 + gone * (0.1 + 0.4 * hash(i));
     return {
       x: x + p.x * wide * out * spread,
-      y: y + (p.y * heap + roll - apart * 0.12 * hash(i + 4)) * wide,
-      r: p.r * wide * spread * (1 - 0.85 * apart),
+      y: y + (p.y * heap + roll - gone * (0.05 + 0.3 * hash(i + 4))) * wide,
+      r: p.r * wide * spread * (1 - 0.3 * gone),
+      // It draws out into a flat wisp: small round ones would be beads.
+      tall: 0.93 * (1 - 0.72 * gone),
+      show: alpha * (1 - smoothstep(0.2, 0.95, gone)),
       // Low billows are in the shade of the ones above, high ones in light.
       high: Math.min(1, -p.y / 0.42),
       // How near the lightning it stands: it shines out from the middle.
       near: Math.max(0, 1 - Math.hypot(p.x, (p.y + 0.06) * 1.6) / 0.62),
     };
   });
-  const disc = (color: number, px: number, py: number, r: number) =>
-    g.fillStyle(color, alpha).fillEllipse(px, py, r * 2, r * 1.86, 26);
+  type Puff = (typeof puffs)[number];
+  /** One round of a billow: `off` from its middle, `size` of it, `grow` px. */
+  const disc = (
+    color: number,
+    p: Puff,
+    { dx = 0, dy = 0, size = 1, grow = 0 } = {},
+  ) => {
+    if (p.show <= 0.01) return;
+    g.fillStyle(color, p.show).fillEllipse(
+      p.x + dx * p.r,
+      p.y + dy * p.r * p.tall,
+      (p.r * size + grow) * 2,
+      (p.r * size * p.tall + grow) * 2,
+      26,
+    );
+  };
   const slab = (color: number, grow: number) =>
+    base > 0.01 &&
     g
-      .fillStyle(color, alpha)
+      .fillStyle(color, alpha * base)
       .fillEllipse(
         x,
         y + 0.03 * wide,
-        (wide * 0.86 * spread * (1 + 0.3 * apart) + grow) * 2,
-        (wide * 0.13 * heap * (1 - 0.6 * apart) + grow) * 2,
+        (wide * 0.86 * spread * (0.6 + 0.4 * base) + grow) * 2,
+        (wide * 0.13 * heap * base + grow) * 2,
         30,
       );
   slab(TONE.ink, 3);
-  for (const p of puffs) disc(TONE.ink, p.x, p.y, p.r + 3);
+  for (const p of puffs) disc(TONE.ink, p, { grow: 3 });
   slab(TONE.base, 0);
   // Each billow is lit along its top and falls into one common shade below,
   // so they read as one heap and not as balls.
@@ -89,19 +112,17 @@ export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
           lamp * lamp * k,
         ),
       top = mixColour(TONE.body, TONE.lit, p.high);
-    disc(lit(top, 0.6), p.x, p.y, p.r);
-    disc(
-      lit(mixColour(TONE.shade, TONE.body, 0.35 + 0.65 * p.high), 0.75),
-      p.x + 0.05 * p.r,
-      p.y + 0.13 * p.r,
-      p.r * 0.9,
-    );
-    disc(
-      lit(mixColour(TONE.base, TONE.shade, 0.4 + 0.6 * p.high), 0.95),
-      p.x + 0.06 * p.r,
-      p.y + 0.34 * p.r,
-      p.r * 0.76,
-    );
+    disc(lit(top, 0.6), p);
+    disc(lit(mixColour(TONE.shade, TONE.body, 0.35 + 0.65 * p.high), 0.75), p, {
+      dx: 0.05,
+      dy: 0.13,
+      size: 0.9,
+    });
+    disc(lit(mixColour(TONE.base, TONE.shade, 0.4 + 0.6 * p.high), 0.95), p, {
+      dx: 0.06,
+      dy: 0.34,
+      size: 0.76,
+    });
   }
   // Its flat underside, in full shade.
   slab(mixColour(TONE.base, HAZE, charge * 0.35), -0.02 * wide);
