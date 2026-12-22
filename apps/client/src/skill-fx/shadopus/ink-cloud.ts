@@ -1,0 +1,170 @@
+import type Phaser from "phaser";
+import type { Ability } from "@arena/shared";
+import { mixColour } from "../../animation/colour-cycle";
+import { smoothstep } from "../../animation/fade-curves";
+import { fxFor } from "../../fx-engine";
+import { TAU, ease, hash, type G, type Shot } from "../../fx-kits";
+import { clamp01 } from "../../skins/fx-timing";
+import { inkPool } from "../../ultimate-fx/ink-pool";
+import { SQ, type Pt } from "../../ultimate-fx/solids";
+import type { MoveFx } from "../move";
+import { INK, INK_ON_FLOOR, inkDrops } from "./ink";
+
+/**
+ * Ink Cloud: a sac of ink bursts where Shadopus stood. One soft puff takes it
+ * from sight, two eyes shut in it, and low billows roll out over the floor
+ * and come apart. They lie under everyone's feet, so nobody else is hidden.
+ * It stays where it burst and is the same all round: nothing in it tells
+ * where Shadopus went.
+ */
+const R = 78;
+/** The billows are all the way out by now (ms). */
+const ROLLS = 230;
+/** The puff over Shadopus is gone by now (ms). */
+const HIDES = 340;
+
+interface Billow extends Pt {
+  r: number;
+  /** The way its curl points, and which way it rolls. */
+  turn: number;
+  spin: number;
+  alpha: number;
+}
+
+/** One silhouette, then each billow's own round shape and curl on it. */
+function billows(g: G, all: Billow[], lit: number) {
+  for (const p of all)
+    g.fillStyle(INK.edge, p.alpha).fillEllipse(
+      p.x,
+      p.y,
+      (p.r + 2.4) * 2,
+      (p.r * SQ + 2.4) * 2,
+    );
+  for (const p of all) {
+    g.fillStyle(INK.body, p.alpha).fillEllipse(p.x, p.y, p.r * 2, p.r * 2 * SQ);
+    // Light from above on its shoulder.
+    g.fillStyle(lit, 0.5 * p.alpha).fillEllipse(
+      p.x - p.r * 0.18,
+      p.y - p.r * 0.24,
+      p.r * 1.4,
+      p.r * 1.1,
+    );
+    g.fillStyle(INK.body, p.alpha).fillEllipse(
+      p.x,
+      p.y + p.r * 0.04,
+      p.r * 1.24,
+      p.r * 0.98,
+    );
+    g.lineStyle(1.8, lit, 0.85 * p.alpha).strokePoints(
+      Array.from({ length: 9 }, (_, i) => {
+        const t = i / 8,
+          s = p.turn + p.spin * t * 4.2;
+        return {
+          x: p.x + Math.cos(s) * p.r * 0.52 * (1 - 0.75 * t),
+          y: p.y + Math.sin(s) * p.r * 0.43 * (1 - 0.75 * t),
+        };
+      }),
+    );
+  }
+}
+
+function burst(
+  scene: Phaser.Scene,
+  a: Ability,
+  x: number,
+  y: number,
+  _angle: number,
+  color: number,
+  shot: Shot,
+) {
+  const fx = fxFor(scene),
+    lasts = fx.reduced
+      ? 700
+      : Math.min(1300, Math.max(700, (a.statusDuration || 1.2) * 800)),
+    foot = y + 17,
+    lit = mixColour(INK.sheen, color, 0.35),
+    count = fx.lavish ? 11 : 8,
+    // Farthest back first.
+    rolls = Array.from({ length: count }, (_, i) => ({
+      a: ((i + 0.5 * hash(i * 7)) / count) * TAU,
+      far: R * (0.62 + 0.3 * hash(i * 3)),
+      r: 13 + 8 * hash(i * 5),
+      spin: i % 2 ? 1 : -1,
+      // Each comes apart at its own time.
+      goes: 0.36 + 0.22 * hash(i * 13),
+    })).sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
+  inkDrops(fx, x, y, fx.lavish ? 12 : 6, [90, 240]);
+  shot(lasts, (k) => {
+    const ms = k * lasts,
+      out = fx.reduced ? 1 : ease(clamp01((ms + 24) / ROLLS));
+    inkPool(
+      fx,
+      {
+        x,
+        y: foot,
+        r: R * 0.9,
+        angle: 0,
+        half: Math.PI,
+        // It dries from the edge in.
+        reach: out * (1 - 0.3 * smoothstep(0.5, 1, k)),
+        seed: 3,
+        flat: SQ,
+      },
+      INK_ON_FLOOR * (1 - smoothstep(0.5, 1, k)),
+    );
+    billows(
+      fx.floorSolid,
+      rolls.map((b) => {
+        const gone = smoothstep(b.goes, Math.min(1, b.goes + 0.4), k),
+          way = b.a + b.spin * k * 0.5,
+          far = b.far * (out + 0.22 * k);
+        return {
+          x: x + Math.cos(way) * far,
+          y: foot + Math.sin(way) * far * SQ - 5,
+          r: b.r * (0.35 + 0.65 * out) * (1 + 0.2 * k - 0.4 * gone),
+          turn: b.a + b.spin * (k * 4 + 0.6),
+          spin: b.spin,
+          alpha: 0.9 * (1 - gone),
+        };
+      }),
+      lit,
+    );
+    hides(ms);
+  });
+
+  /** The puff Shadopus goes in, no wider than itself, and its eyes in it. */
+  function hides(ms: number) {
+    const k = ms / HIDES;
+    if (k >= 1) return;
+    const g = fx.stand(foot + 1),
+      fade = 0.92 * (1 - smoothstep(0.4, 1, k)),
+      grow = fx.reduced ? 1 : 0.7 + 0.3 * ease(clamp01(ms / 90));
+    billows(
+      g,
+      [
+        [-13, -8, 15],
+        [13, -7, 15],
+        [0, -26, 19],
+      ].map(([dx, dy, r], i) => ({
+        x: x + dx * grow,
+        y: foot + dy * grow - 8 * k,
+        r: r * grow,
+        turn: i * 2 + k * 2,
+        spin: i % 2 ? 1 : -1,
+        alpha: fade,
+      })),
+      lit,
+    );
+    const open = 1 - smoothstep(0.3, 0.62, k);
+    if (open > 0)
+      for (const side of [-1, 1])
+        g.fillStyle(INK.wet, fade).fillEllipse(
+          x + side * 8,
+          foot - 27 * grow - 8 * k,
+          8,
+          6.5 * open,
+        );
+  }
+}
+
+export const inkCloud: MoveFx = { cast: burst };

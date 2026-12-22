@@ -283,32 +283,6 @@ export function drawProjectile(
       g.fillStyle(WHITE, 0.9).fillCircle(pr.x, pr.y, r * 0.35);
       return;
     }
-    case "lantern-wisp":
-    case "ghostfire": {
-      const flick = reduced ? 0.5 : hash(seed);
-      const tint = a.id === "ghostfire" ? 0x7dffe1 : c;
-      g.fillStyle(tint, 0.2).fillCircle(pr.x, pr.y, r * 1.9);
-      g.fillStyle(tint, 0.85);
-      flame(g, pr.x, pr.y, r, angle, flick);
-      g.fillStyle(WHITE, 0.8);
-      flame(g, pr.x, pr.y, r * 0.45, angle, flick);
-      return;
-    }
-    case "shade-crawl": {
-      // Ground-hugging shadow streak (ground move: jump to dodge).
-      const len = 60;
-      g.fillStyle(0x0b0618, 0.55).fillEllipse(
-        pr.x - Math.cos(angle) * len * 0.5,
-        pr.y - Math.sin(angle) * len * 0.5 + 6,
-        Math.abs(Math.cos(angle)) * len + r * 2,
-        Math.abs(Math.sin(angle)) * len + r * 1.2,
-      );
-      g.fillStyle(c, 0.8).fillEllipse(pr.x, pr.y + 6, r * 2.2, r * 1.2);
-      g.fillStyle(0x7dffe1)
-        .fillCircle(pr.x - 4, pr.y + 4, 2.5)
-        .fillCircle(pr.x + 4, pr.y + 4, 2.5);
-      return;
-    }
     default:
       fallback();
   }

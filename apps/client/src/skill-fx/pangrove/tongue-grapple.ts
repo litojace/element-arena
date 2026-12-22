@@ -2,6 +2,7 @@ import type { Ability } from "@arena/shared";
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
+import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
 import { ease, type Follow, type G, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
@@ -20,8 +21,6 @@ const PINK = { ink: 0x5c1c33, shade: 0xc65578, flesh: 0xf78fb0, wet: 0xffe3ec };
 const OUT = 0.1;
 /** Slurped back in this long when it caught nothing (seconds). */
 const BACK = 0.2;
-/** The mouth on Pangrove's head, in its front art. */
-const MOUTH = ["head", 100, 112] as const;
 
 /** Who is casting it, told by the cast: the beam only says from where. */
 interface Caster {
@@ -138,7 +137,7 @@ function lick(
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
       body = at?.() ?? { x, y },
-      mouth = at?.part?.(...MOUTH) ?? {
+      mouth = landmark(at, "pangrove", "mouth") ?? {
         x: body.x + Math.cos(way) * 18,
         y: body.y - 8,
       },

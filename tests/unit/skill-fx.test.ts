@@ -26,7 +26,10 @@ describe("moves redrawn one by one", () => {
       Object.keys(CHARACTERS).sort(),
     );
     const strays = Object.entries(CHAMPION_FX).flatMap(([id, fx]) => {
-      const own = movesOf(id as CharacterId).map((a) => a.id);
+      // And what a turret of its own shoots (`zoneShot`, packages/shared).
+      const own = movesOf(id as CharacterId).flatMap((a) =>
+        a.turret ? [a.id, `${a.id}-shot`] : [a.id],
+      );
       return Object.keys(fx).filter((move) => !own.includes(move));
     });
     expect(strays).toEqual([]);

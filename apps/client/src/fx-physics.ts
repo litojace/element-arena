@@ -23,7 +23,6 @@ export const BESPOKE: ReadonlySet<string> = new Set([
   "ember-curtain",
   "halcyon-rewind",
   "pinning-quill",
-  "ink-jet",
   "eyespot-flash",
   "radiant-flare",
   "river-dash",

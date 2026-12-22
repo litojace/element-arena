@@ -1,0 +1,223 @@
+import type { Zone } from "@arena/shared";
+import { smoothstep } from "../../animation/fade-curves";
+import { fxFor } from "../../fx-engine";
+import type { G } from "../../fx-kits";
+import { clamp01, pop } from "../../skins/fx-timing";
+import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { SQ, footShade, type Pt } from "../../ultimate-fx/solids";
+import { WRAITH } from "../../ultimate-fx/wraith-figure";
+import type { MoveFx } from "../move";
+import { coldFlame, coldOf, soot, type ColdTones } from "./cold-flame";
+
+/**
+ * Haunted Lantern: an iron lantern on a crooked hook, swinging a little, a
+ * cold flame behind its bars and its light on the floor as far as it shoots.
+ * What it shoots are the paper bats that live in it (paper-bat.ts).
+ */
+const IRON = { ink: WRAITH.ink, dark: 0x2c2440, mid: 0x4d4169, lit: 0x9a8cc4 };
+/** The post grows out of the floor, and folds back into it (seconds). */
+const GROWS = 0.22,
+  FOLDS = 0.4;
+const HIGH = 62;
+
+/** The post's line from its foot, up and over into the hook, `up` 0 to 1. */
+const post = (x: number, y: number, up: number): Pt[] =>
+  (
+    [
+      [0, 0],
+      [2, 0.2],
+      [-3, 0.45],
+      [-1, 0.7],
+      [2, 0.88],
+      [10, 1],
+      [19, 0.97],
+      [22, 0.88],
+    ] as const
+  ).map(([dx, h]) => ({ x: x + dx * up, y: y - HIGH * h * up }));
+
+/** The lantern hanging from (x, y), swung by `swing` (radians). */
+function lantern(
+  g: G,
+  x: number,
+  y: number,
+  size: number,
+  swing: number,
+  flame: () => void,
+  tones: ColdTones,
+  alpha: number,
+) {
+  const put = (u: number, v: number): Pt => ({
+      x: x + (u * Math.cos(swing) - v * Math.sin(swing)) * size,
+      y: y + (u * Math.sin(swing) + v * Math.cos(swing)) * size,
+    }),
+    poly = (pts: [number, number][], color: number, a = alpha) =>
+      g.fillStyle(color, a).fillPoints(
+        pts.map(([u, v]) => put(u, v)),
+        true,
+      ),
+    line = (
+      pts: [number, number][],
+      w: number,
+      color: number,
+      closed = false,
+    ) =>
+      g.lineStyle(w, color, alpha).strokePoints(
+        pts.map(([u, v]) => put(u, v)),
+        closed,
+        closed,
+      ),
+    glass: [number, number][] = [
+      [-8, 11],
+      [8, 11],
+      [10, 27],
+      [-10, 27],
+    ],
+    roof: [number, number][] = [
+      [-2.5, 4],
+      [2.5, 4],
+      [11.5, 11.5],
+      [-11.5, 11.5],
+    ],
+    base: [number, number][] = [
+      [-11, 27],
+      [11, 27],
+      [8, 32],
+      [-8, 32],
+    ];
+  line(
+    [
+      [0, 0],
+      [0, 5],
+    ],
+    2.4,
+    IRON.ink,
+  );
+  poly(glass, 0x17332f);
+  flame();
+  // The bars in front of the flame, the near corners thicker.
+  line(glass, 2.6, IRON.ink, true);
+  line(
+    [
+      [0, 11],
+      [0, 27],
+    ],
+    2,
+    IRON.ink,
+  );
+  for (const [shape, tone] of [
+    [roof, IRON.mid],
+    [base, IRON.mid],
+  ] as const) {
+    poly(shape, tone);
+    line(shape, 2, IRON.ink, true);
+  }
+  // Light from the upper left on the roof, the flame's own on the base.
+  poly(
+    [
+      [-2, 5],
+      [0, 5],
+      [-3, 10.5],
+      [-9, 10.5],
+    ],
+    IRON.lit,
+  );
+  line(
+    [
+      [-8, 28.3],
+      [8, 28.3],
+    ],
+    1.4,
+    tones.light,
+  );
+}
+
+function hangs(g: G, z: Zone, progress: number, now: number) {
+  const fx = fxFor(g.scene),
+    lasts = z.ability.duration ?? 4,
+    age = progress * lasts,
+    left = lasts - age,
+    { x, y } = z,
+    reach = z.ability.turret?.range ?? 330,
+    tones = coldOf(z.color),
+    up =
+      (fx.reduced ? 1 : pop(clamp01(age / GROWS))) * smoothstep(0, FOLDS, left),
+    alpha = clamp01(age / 0.08) * smoothstep(0, FOLDS * 0.6, left),
+    seconds = fx.reduced ? 0 : now / 1000,
+    // It rocks as it is hung, then only a little.
+    swing =
+      Math.sin(age * 5.2) *
+      (0.05 + 0.3 * Math.exp(-age * 2.4)) *
+      (fx.reduced ? 0 : 1),
+    breath = 1 + 0.03 * Math.sin(seconds * 2.6);
+  // How far it sees: pale light on the floor, stronger towards its foot.
+  for (const [share, a] of [
+    [1, 0.045],
+    [0.66, 0.045],
+    [0.34, 0.06],
+  ])
+    fx.floorSolid
+      .fillStyle(tones.flame, a * alpha)
+      .fillEllipse(
+        x,
+        y,
+        reach * 2 * share * (share < 1 ? breath : 1),
+        reach * 2 * SQ * share * (share < 1 ? breath : 1),
+        64,
+      );
+  fx.essential(() =>
+    floorEdge(
+      fx,
+      x,
+      y,
+      reach,
+      { width: 2, color: tones.flame, ink: tones.ink },
+      0.5 * alpha,
+    ),
+  );
+  footShade(fx, x, y, 15, alpha);
+  // Earth pushed up round its foot.
+  fx.floorSolid
+    .fillStyle(IRON.dark, 0.9 * alpha)
+    .fillEllipse(x, y + 1, 17 * up, 8 * up);
+  if (up <= 0.02) return;
+  const at = fx.stand(y),
+    line = post(x, y, up),
+    hook = line[line.length - 1];
+  at.lineStyle(7.4, IRON.ink, alpha).strokePoints(line);
+  for (const p of line) at.fillStyle(IRON.ink, alpha).fillCircle(p.x, p.y, 3.7);
+  at.lineStyle(4, IRON.dark, alpha).strokePoints(line);
+  at.lineStyle(1.5, IRON.lit, alpha).strokePoints(
+    line.slice(0, 6).map((p) => ({ x: p.x - 1, y: p.y - 0.4 })),
+  );
+  const flameAt = {
+    x: hook.x - Math.sin(swing) * 24 * up,
+    y: hook.y + Math.cos(swing) * 24 * up,
+  };
+  if (!fx.reduced)
+    fx.glow(flameAt.x, flameAt.y - 4, 34, tones.flame, 0.3 * alpha);
+  lantern(
+    at,
+    hook.x,
+    hook.y,
+    up,
+    swing,
+    () =>
+      coldFlame(
+        at,
+        flameAt.x,
+        flameAt.y,
+        4.4 * up,
+        -Math.PI / 2 - swing,
+        seconds + z.id,
+        tones,
+        alpha,
+      ),
+    tones,
+    alpha,
+  );
+}
+
+export const hauntedLantern: MoveFx = {
+  zone: hangs,
+  cast: (scene, _a, x, y) => soot(fxFor(scene), x, y, 2),
+};
