@@ -3,6 +3,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   BUNDLE_BY_ID,
   CHAMPION_SKIN_BY_ID,
+  SHOP_BUNDLES,
   isSkinBundle,
 } from "../../../../packages/shared/src/shop";
 import {
@@ -31,6 +32,7 @@ import {
   fitItem,
   setNote,
   setPreview,
+  fitPlace,
   fitTitle,
   fitView,
   fittingRoomMarkup,
@@ -48,6 +50,7 @@ import {
   type FitView,
   type ShopSection,
 } from "./fitting-room-view";
+import type { FitPlace } from "./fit-places";
 import {
   PETS,
   PET_PLAN_BY_ID,
@@ -61,6 +64,7 @@ import {
 import {
   petPicture,
   petPlanCheck,
+  petFollowsLine,
   petSkinCheck,
   petSkinOf,
   petSpeciesOf,
@@ -78,6 +82,7 @@ import {
   loadFounder,
   onFounderChange,
   restoreFounder,
+  watchFounderPrice,
   type FounderDeps,
 } from "../iap/founder-purchase";
 import { openItemPreview } from "../item-preview";
@@ -113,6 +118,15 @@ export const PARKED_MS = 60_000;
  * (two Shops in the page, one hidden, until the next close).
  */
 let openShops = 0;
+/**
+ * Fitting rooms open over the Plaza: while any is, body has
+ * `plaza-shop-open`, and the toast moves up onto the header row, off the
+ * panel's words, as it does over a Lobby screen (plaza.css). Counted, so a
+ * Shop still leaving doesn't take the class from the one that replaced it.
+ */
+let plazaShops = 0;
+const syncPlazaShop = () =>
+  document.body.classList.toggle("plaza-shop-open", plazaShops > 0);
 /** Drop what a parked Shop holds (its renderer, its screen). */
 const drop = (p: Omit<Parked, "timer" | "watch"> | undefined) => {
   p?.preview?.();
@@ -184,8 +198,16 @@ export interface FittingRoomHooks {
   founder?: FounderDeps;
   onClose?(): void;
 }
+/** Where the Wardrobe opens: on an item you own (`"original"`: the
+ * fighter's own look), for that fighter. */
+export interface FitFocus {
+  item?: string;
+  champion?: CharacterId;
+}
 export interface FittingRoomOptions {
   section?: ShopSection;
+  /** The Wardrobe on this item (mode "wardrobe"). */
+  focus?: FitFocus;
   champion: CharacterId;
   /**
    * Where it opens: the Plaza's layer while you are on it (the header's
@@ -194,8 +216,9 @@ export interface FittingRoomOptions {
   host?: HTMLElement;
 }
 export interface FittingRoom {
-  /** Switch to the Shop or the Wardrobe (the stage and try-ons stay). */
-  show(mode: FitMode, section?: ShopSection): void;
+  /** Switch to the Shop or the Wardrobe (the stage and try-ons stay);
+   * `focus`: the Wardrobe on that item. */
+  show(mode: FitMode, section?: ShopSection, focus?: FitFocus): void;
   /** Re-render from fresh data (keeps the canvas, pictures, focus, scroll). */
   refresh(): void;
   close(): void;
@@ -216,6 +239,7 @@ const FOCUS_KEYS = [
   "data-ui-item",
   "data-ui-section",
   "data-ui-mode",
+  "data-fit-place",
   "data-ui-own",
   "data-ui-rarity",
   "data-fit-slot",
@@ -226,8 +250,6 @@ const FOCUS_KEYS = [
   "data-fit-play",
   "data-fit-more",
   "data-fit-buy",
-  "data-fit-equip",
-  "data-fit-unequip",
   "data-fit-save",
   "data-fit-sort",
   "data-fit-revert",
@@ -244,6 +266,7 @@ const FOCUS_KEYS = [
   "data-fit-cart-back",
   "data-fit-uncart",
   "data-fit-buy-all",
+  "data-fit-to-wardrobe",
 ];
 
 export function openFittingRoom(
@@ -254,6 +277,8 @@ export function openFittingRoom(
   const view = fitView(mode, options.champion, {
     section: options.section ?? "today",
   });
+  // Over the Plaza no rail stands beside it: its own Shop | Wardrobe tabs.
+  view.places = !!options.host;
   const low = lowGraphics();
   let seen = seenDay();
   // A phone held sideways gets the one-fighter Mythic Hall; turning a
@@ -267,10 +292,16 @@ export function openFittingRoom(
   });
   const onCompact = () => render();
   // The Founder pack's card redraws as its purchase moves on; its state is
-  // asked for again each time the Shop opens.
-  const stopFounder = onFounderChange(() => {
+  // asked for again each time the Shop opens, and its price while it is
+  // open and the store hasn't given one.
+  const stopFounderRedraw = onFounderChange(() => {
     if (!closed) render();
   });
+  const stopFounderPrice = hooks.founder ? watchFounderPrice() : undefined;
+  const stopFounder = () => {
+    stopFounderRedraw();
+    stopFounderPrice?.();
+  };
   if (hooks.founder) void loadFounder(hooks.founder);
   let template: HTMLElement;
   let panel: HubPanel;
@@ -305,13 +336,17 @@ export function openFittingRoom(
     const key = FOCUS_KEYS.find((k) => target.hasAttribute(k))!;
     return `[${key}="${CSS.escape(target.getAttribute(key)!)}"]`;
   };
-  /** The rail's Shop button is lit on both tabs (Shop and Wardrobe). */
+  /** The rail's button for where you are is lit: the Shop, or the
+   * Wardrobe on either of its tabs (one screen, switched in place). */
   const syncRail = () => {
-    const b = document.querySelector<HTMLElement>(
-      '.lobby-rail [data-lobby-action="shop"]',
-    );
-    if (!closed) b?.setAttribute("aria-current", "page");
-    else b?.removeAttribute("aria-current");
+    const here = closed ? null : fitPlace(view.mode);
+    for (const place of ["shop", "wardrobe"] as const) {
+      const b = document.querySelector<HTMLElement>(
+        `.lobby-rail [data-lobby-action="${place}"]`,
+      );
+      if (place === here) b?.setAttribute("aria-current", "page");
+      else b?.removeAttribute("aria-current");
+    }
   };
   function render(resetScroll = false) {
     if (closed) return;
@@ -605,6 +640,26 @@ export function openFittingRoom(
     }
     if (view.slot === "frame") pickFrame();
   };
+  /**
+   * The Wardrobe on an item you own (owner, 16 Dec: the Shop only sells,
+   * and its owned items lead here): that fighter, the item's tab, and the
+   * item picked and on, as a tap on its tile there does.
+   */
+  const focusWardrobe = (focus: FitFocus) => {
+    setMode("wardrobe");
+    const skin = focus.item ? CHAMPION_SKIN_BY_ID[focus.item] : undefined;
+    const fighter = skin?.champion ?? focus.champion;
+    if (fighter) {
+      setChampion(fighter);
+      view.fighter = fighter;
+    }
+    if (!focus.item) return;
+    const slot =
+      focus.item === "original" ? "champion" : fitItem(focus.item)?.slot;
+    if (!slot) return;
+    setSlot(slot);
+    tryOn(focus.item);
+  };
 
   /* -------------------------------------------------------- spending */
   const buy = async (button: HTMLElement, id: string) => {
@@ -616,9 +671,9 @@ export function openFittingRoom(
     const skin = CHAMPION_SKIN_BY_ID[id];
     const art = set
       ? `<span class="fit-confirm-set">${setPreview(id, view.champion)
-          .map((i) => itemPicture(i, view.champion, `fit-confirm-${i}`))
+          .map((i) => itemPicture(i, `fit-confirm-${i}`))
           .join("")}</span>`
-      : itemPicture(id, skin?.champion ?? view.champion, `fit-confirm-${id}`);
+      : itemPicture(id, `fit-confirm-${id}`);
     const answer = askConfirm({
       kicker: p.shards
         ? tr("fighters.confirm.unlock")
@@ -850,21 +905,6 @@ export function openFittingRoom(
       delete view.tryOn[item.slot];
     }
   };
-  const unequip = async (id: string) => {
-    const item = fitItem(id);
-    if (!item) return;
-    const skin = CHAMPION_SKIN_BY_ID[id];
-    if (skin) {
-      await hooks.equipSkin(skin.champion, null);
-      if (skin.champion === view.champion) {
-        delete view.tryOn.champion;
-        view.stage = undefined;
-      }
-    } else {
-      await hooks.equipLook(item.slot as RaidSlot, null);
-      delete view.tryOn[item.slot];
-    }
-  };
   /** The Wardrobe's Equip: save every pending change, one call each. */
   const save = async () => {
     const changes = pendingChanges(view, data());
@@ -913,10 +953,7 @@ export function openFittingRoom(
       const skin = PET_SKIN_BY_ID[d.petWear];
       void work(t, async () => {
         await hooks.pets("choose", { species: skin.species, skin: skin.id });
-        return tr("fighters.pet.follows", {
-          pet: PETS[skin.species].name,
-          skin: petSkinName(skin),
-        });
+        return petFollowsLine(skin);
       });
       return true;
     } else if (d.petHide !== undefined) {
@@ -1050,6 +1087,20 @@ export function openFittingRoom(
     });
   };
 
+  /** Wear an item you own, with a toast that says on whom. */
+  const equipNow = (button: HTMLElement | null, id: string) =>
+    work(button, async () => {
+      await equip(id);
+      const name = fitItem(id)?.name ?? tr("fighters.toast.it");
+      const skin = CHAMPION_SKIN_BY_ID[id];
+      return skin
+        ? tr("fighters.toast.equippedOn", {
+            name,
+            fighter: CHARACTERS[skin.champion].name,
+          })
+        : tr("fighters.toast.equippedAll", { name });
+    });
+
   /* ----------------------------------------------------------- input */
   const onClick = (event: MouseEvent) => {
     const t = (event.target as Element).closest<HTMLElement>(
@@ -1057,10 +1108,15 @@ export function openFittingRoom(
     );
     if (!t || !root().contains(t) || (t as HTMLButtonElement).disabled) return;
     const d = t.dataset;
-    if (busy && !d.uiSection && !d.uiMode) return;
+    if (busy && !d.uiSection && !d.uiMode && !d.fitPlace) return;
     let scroll = false;
     if (petClick(t)) return;
-    if (d.uiMode) {
+    if (d.fitPlace) {
+      // The place you are in (the Wardrobe on My Pets too) stays as it is.
+      if (d.fitPlace === fitPlace(view.mode)) return;
+      setMode(d.fitPlace as FitPlace);
+      scroll = true;
+    } else if (d.uiMode) {
       setMode(d.uiMode as FitMode);
       scroll = true;
     } else if (d.uiSection) {
@@ -1143,7 +1199,10 @@ export function openFittingRoom(
     } else if (d.fitStars !== undefined) view.frameStars = Number(d.fitStars);
     else if (d.fitCollection) {
       view.collection = d.fitCollection as FitView["collection"];
-      tryOn(`${view.collection}-colours`);
+      // The chip shows its set on your fighter: the set's first piece.
+      const first = SHOP_BUNDLES.find((b) => b.collection === view.collection)
+        ?.items[0];
+      if (first) tryOn(first);
     } else if (d.fitSort) view.sort = d.fitSort as FitView["sort"];
     else if (d.uiOwn) view.ownership = d.uiOwn as FitView["ownership"];
     else if (d.uiRarity) view.rarity = d.uiRarity as FitView["rarity"];
@@ -1165,27 +1224,14 @@ export function openFittingRoom(
       if (view.selected && fitItem(view.selected)?.slot !== "frame")
         view.selected = null;
     } else if (d.fitBuy) return void buy(t, d.fitBuy);
-    else if (d.fitEquip) {
-      const id = d.fitEquip;
-      return void work(t, async () => {
-        await equip(id);
-        const name = fitItem(id)?.name ?? tr("fighters.toast.it");
-        const skin = CHAMPION_SKIN_BY_ID[id];
-        return skin
-          ? tr("fighters.toast.equippedOn", {
-              name,
-              fighter: CHARACTERS[skin.champion].name,
-            })
-          : tr("fighters.toast.equippedAll", { name });
-      });
-    } else if (d.fitUnequip) {
-      const id = d.fitUnequip;
-      return void work(t, async () => {
-        await unequip(id);
-        return tr("fighters.toast.takenOff", {
-          name: fitItem(id)?.name ?? tr("fighters.toast.it"),
-        });
-      });
+    else if (d.fitToWardrobe) {
+      // The Shop's owned item: into the Wardrobe on it, put on as it goes.
+      const id = d.fitToWardrobe;
+      const andEquip = d.fitToWardrobeEquip !== undefined;
+      focusWardrobe({ item: id });
+      render(true);
+      if (andEquip) void equipNow(null, id);
+      return;
     } else if (d.fitSave !== undefined) return void work(t, save);
     else if (d.fitMissions !== undefined) return hooks.missions();
     else if (d.fitShardsHelp !== undefined) {
@@ -1302,6 +1348,7 @@ export function openFittingRoom(
 
   /* ------------------------------------------------------------ open */
   if (view.mode === "wardrobe") setSlot(view.slot);
+  if (options.focus) focusWardrobe(options.focus);
   const html = fittingRoomMarkup(view, data());
   template = parse(html);
   // What the last Shop left: its fighter, and its screen if the browser
@@ -1333,13 +1380,16 @@ export function openFittingRoom(
     ["keyup", onKeyUp],
   ] as const;
   openShops++;
+  if (options.host) plazaShops++;
+  syncPlazaShop();
   panel = openHubPanel(html, {
     host: options.host,
-    rail: "shop",
     reuse: keptRoot ? kept?.wrap : undefined,
     onClose: () => {
       closed = true;
       openShops--;
+      if (options.host) plazaShops--;
+      syncPlazaShop();
       stopFounder();
       compactQuery.removeEventListener("change", onCompact);
       stageSize.disconnect();
@@ -1391,11 +1441,14 @@ export function openFittingRoom(
   stageSize.observe(root());
 
   return {
-    show(mode, section) {
+    show(mode, section, focus) {
       if (closed) return;
       const changed =
-        mode !== view.mode || (!!section && section !== view.section);
+        mode !== view.mode ||
+        (!!section && section !== view.section) ||
+        !!focus;
       setMode(mode);
+      if (focus) focusWardrobe(focus);
       if (section) view.section = section;
       if (section) view.cart = false;
       render(changed);

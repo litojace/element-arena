@@ -156,7 +156,9 @@ export const fighters = {
 
   "fighters.shop": "Shop",
   "fighters.wardrobe": "Wardrobe",
-  "fighters.mode.label": "Shop, Wardrobe or My Pets",
+  "fighters.mode.label": "Outfit or My Pets",
+  "fighters.places.label": "Shop or Wardrobe",
+  "fighters.outfit": "Outfit",
   "fighters.sections": "Shop sections",
   "fighters.section.today": "Today",
   "fighters.section.mythic": "Mythic Hall",
@@ -164,18 +166,15 @@ export const fighters = {
   "fighters.section.collections": "Collections",
   "fighters.section.pets": "Pets",
   "fighters.slot.champion": "Skin",
-  "fighters.slot.skin": "Colors",
   "fighters.slot.aura": "Aura",
   "fighters.slot.entrance": "Entrance",
   "fighters.slot.victory": "Victory",
   "fighters.slot.frame": "Frame",
-  "fighters.slot.none.skin": "No colors",
   "fighters.slot.none.aura": "No aura",
   "fighters.slot.none.entrance": "No entrance",
   "fighters.slot.none.victory": "No victory",
   "fighters.slot.none.frame": "No frame",
   "fighters.slot.more.champion": "{n} more {fighter} skins",
-  "fighters.slot.more.skin": "{n} more Colors",
   "fighters.slot.more.aura": "{n} more auras",
   "fighters.slot.more.entrance": "{n} more entrances",
   "fighters.slot.more.victory": "{n} more victories",
@@ -188,6 +187,7 @@ export const fighters = {
   "fighters.item.journeyReward": "Journey reward",
   "fighters.item.cupReward": "Weekend Cup prize · 1st place",
   "fighters.item.founderReward": "Founder pack · thank you!",
+  "fighters.item.storyReward": "Story mode prize",
 
   "fighters.stage.label": "Try-on stage",
   "fighters.stage.yourPortrait": "Your portrait",
@@ -263,7 +263,7 @@ export const fighters = {
   "fighters.fighter": "Fighter",
   "fighters.noSkins.title": "No skins yet",
   "fighters.noSkins.text":
-    "{name} has no skins in the Shop yet, but Colors and effects in Collections fit every fighter.",
+    "{name} has no skins in the Shop yet, but the effects in Collections fit every fighter.",
   "fighters.skinSets": "Skin sets",
   "fighters.skinSets.note":
     "Every fighter in one design · 20% off the skins you don't own",
@@ -318,7 +318,7 @@ export const fighters = {
   "fighters.collections.singles":
     "Pieces sold on their own, each a theme of its own · trying on {fighter}.",
   "fighters.collections.note":
-    "Colors and effects for every fighter · trying on {fighter}.",
+    "Effects for every fighter · trying on {fighter}.",
   "fighters.collections.bonus":
     "Own all {all} {collection} fighter skins and the frame is yours free ({have}/{all}).",
 
@@ -383,7 +383,6 @@ export const fighters = {
   "fighters.needCoins": "You need {n} more coins",
   "fighters.haveAfter": "You have {balance} · {after} after",
   "fighters.playAs": "Play as {name}",
-  "fighters.takeOff": "Take off",
   "fighters.equip": "Equip",
   "fighters.revert": "Revert",
   "fighters.unlock": "Unlock",
@@ -438,13 +437,13 @@ export const fighters = {
   "fighters.toast.saved.other": "{fighter}: {n} changes saved.",
   "fighters.toast.equippedOn": "{name} equipped on {fighter}.",
   "fighters.toast.equippedAll": "{name} equipped for every fighter.",
-  "fighters.toast.takenOff": "{name} taken off.",
   "fighters.toast.playing":
     "{name} it is! Raids, the Spire and matches with them collect their Void Shards.",
 
   "fighters.pet.trial":
     "{pet} is awake for a free day and tags along into battle.",
   "fighters.pet.follows": "{pet} tags along, in {skin}.",
+  "fighters.pet.followsClassic": "{pet} tags along.",
   "fighters.pet.home":
     "Your pet's chilling at home. Choose Take along to bring it back.",
   "fighters.pet.needCoins": "You need {n} more coins.",

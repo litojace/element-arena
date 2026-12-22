@@ -13,6 +13,19 @@ export function moodFor(
   return "normal";
 }
 
+/**
+ * The face the rig shows: none seen from behind, else the caller's own
+ * (`pose.mood`, a story comic) or the state's (moodFor).
+ */
+export function expressionFor(
+  dir: string,
+  state: AnimationState,
+  pose: Pick<AnimationPose, "ultReady" | "charging" | "mood">,
+): Mood {
+  if (dir === "up") return "normal";
+  return pose.mood ?? moodFor(state, pose);
+}
+
 /** Squash (x wider, y shorter) or stretch for a state at `progress` 0..1. */
 export function squashFor(
   state: AnimationState,

@@ -95,7 +95,7 @@
      row asks for no more room: the Shop's row fits to the pixel at
      852 x 393 with the Dynamic Island, the Profile's at 812 x 375. A screen
      that places the row with a margin of its own says so through
-     --tabs-start (the Shop), or sets its margin again after this rule (the
+     --tabs-start, or sets its margin again after this rule (the
      Journey's auto). */
   --tab-lean: 5px;
   padding-inline: var(--tab-lean);
@@ -110,14 +110,6 @@
 /* The Journey's tabs stand at the head's far end (journey.css). */
 :root[data-ui="poster"] .journey-room .ui-panel-head .ui-tabs {
   margin-left: auto;
-}
-/* The Shop's stand 6 px after Shop | Wardrobe above a phone's height
-   (fitting-room.css); not on a tablet, where they have their own row
-   (screens.css). */
-@media (min-height: 501px) {
-  :root[data-ui="poster"] .fit-head .ui-tabs {
-    --tabs-start: 6px;
-  }
 }
 /* A masthead tab is the block under its row's top 8 px: the chosen one's
    ink block, which runs into the page below, with its label in the middle.
@@ -444,6 +436,12 @@
   font-family: var(--font-body);
   font-weight: 700;
 }
+/* Inside the open chat drawer (chat.css): the drawer is ink too, so the
+   toast takes the lighter ink of the drawer's chips, a block apart from the
+   lines under it, with its edge and mark as everywhere. */
+:root[data-ui="poster"] body.chat-open:not([data-hub-scene="lobby"]) #toast {
+  background: var(--ink-3);
+}
 /* Watching a fight on a touch screen: no joystick and no skills, so the
    toast keeps no gutters for them (ui/components.css). Squeezed between
    them, "Watching room …" took three lines and rose into the countdown's
@@ -498,7 +496,7 @@
   z-index: 3;
 }
 
-/* A switch on the masthead (Shop | Wardrobe, Everyone | Friends): an ink
+/* A switch on the masthead (Outfit | My Pets, Everyone | Friends): an ink
    block with slanted ends; the chosen half is a slanted block in the element
    colour, its label upright in the middle of its box. Both slants are cut
    with clip-path, inside their boxes, with no transform: a skewed switch
@@ -646,4 +644,10 @@
   background: var(--el);
   color: var(--ink);
   font-weight: 400;
+}
+/* A briefing's ready button sits in its own slot (briefing-ready.ts, so
+   the card isn't built again as the arena loads): the slot takes no box of
+   its own, the button stands in the action row as before. */
+:root[data-ui="poster"] .briefing-ready {
+  display: contents;
 }

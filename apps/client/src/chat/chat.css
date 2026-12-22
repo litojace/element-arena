@@ -88,10 +88,14 @@
   opacity: 0;
   animation: chat-unread-ping 1.4s ease-out 0.3s 3;
 }
+/* Each ping rises out of nothing, never starts at full (blinks fade). */
 @keyframes chat-unread-ping {
   0% {
-    opacity: 1;
+    opacity: 0;
     transform: scale(0.8);
+  }
+  15% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
@@ -105,6 +109,37 @@
   display: none;
 }
 
+/* The drawer's width, read here and by the results sheet that sits beside
+   it (themes/poster/plaza.css). On a phone, a drawer with four tabs or more
+   (a party, a room, Friends and System) takes one tab more (44 px), so
+   every tab stays whole and clear of the gear; chat-ui.ts sets
+   data-chat-tabs on <body> only when the count changes. */
+body {
+  --chat-w: min(360px, 46vw);
+}
+@media (max-width: 640px), (max-height: 500px) {
+  body:is([data-chat-tabs="4"], [data-chat-tabs="5"], [data-chat-tabs="6"]) {
+    --chat-w: calc(min(360px, 46vw) + 44px);
+  }
+}
+/* A toast while the chat is open sits inside the drawer, under its tabs
+   and as wide as its column: where it sat at the bottom (a room, the
+   Plaza) it covered the typing box, Send and the chips (667 x 375, on main
+   too), and beside the drawer a phone has no room left: in a room it lay
+   on the team column's cards (LEAD, 17 Dec 2026). Under the tabs it covers
+   the oldest lines for its few seconds (the newest are at the foot); its
+   own ink block, edge and mark keep it apart from the lines. The Lobby
+   keeps its toast at the top between its side columns (components.css),
+   clear of the typing box already. A fight on a touch screen keeps its
+   place between the controls (a more specific rule there). */
+body.chat-open:not([data-hub-scene="lobby"]) #toast {
+  left: calc(var(--safe-left, 0px) + var(--chat-w) / 2);
+  top: calc(max(8px, calc(var(--safe-top, 0px) + 6px)) + 62px);
+  bottom: auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(var(--chat-w) - 20px);
+}
 .chat-drawer {
   position: fixed;
   top: 0;
@@ -114,7 +149,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: calc(min(360px, 46vw) + var(--safe-left, 0px));
+  width: calc(var(--chat-w) + var(--safe-left, 0px));
   padding: max(8px, calc(var(--safe-top, 0px) + 6px)) 10px
     max(8px, calc(var(--safe-bottom, 0px) + 4px))
     calc(var(--safe-left, 0px) + 10px);
@@ -183,17 +218,17 @@
     font-size: calc(13px * var(--text-scale, 1));
     letter-spacing: 0.04em;
   }
-  .chat-tab[data-chat-tab="friend"] {
+  .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 44px;
     padding: 0 8px;
   }
-  .chat-tab[data-chat-tab="friend"] svg {
+  .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) svg {
     display: block;
   }
-  .chat-tab[data-chat-tab="friend"] span {
+  .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) span {
     display: none;
   }
 }
@@ -223,18 +258,18 @@
     letter-spacing: 0.04em;
   }
   .chat-tab:first-child:nth-last-child(n + 4)
-    ~ .chat-tab[data-chat-tab="friend"] {
+    ~ .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   .chat-tab:first-child:nth-last-child(n + 4)
-    ~ .chat-tab[data-chat-tab="friend"]
+    ~ .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"])
     svg {
     display: block;
   }
   .chat-tab:first-child:nth-last-child(n + 4)
-    ~ .chat-tab[data-chat-tab="friend"]
+    ~ .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"])
     span {
     display: none;
   }

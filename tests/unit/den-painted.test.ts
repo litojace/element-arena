@@ -52,7 +52,13 @@ describe("the dens' painted pictures", () => {
     const users = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
         e.isDirectory()
-          ? e.name === "lobby-dens"
+          ? // The dens, and the story comic's and the Plaza's painters, which borrow
+            // the dens' brushes and are build-time only too (the game never
+            // imports them: tests/unit/story-scenery.test.ts).
+            e.name === "lobby-dens" ||
+            `${dir}/${e.name}`.endsWith("story/comic/scenery/paint") ||
+            // The Plaza's painters, build-time only too (plaza-painted.test.ts).
+            `${dir}/${e.name}`.endsWith("plaza/paint")
             ? []
             : users(`${dir}/${e.name}`)
           : /\.ts$/.test(e.name) &&

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hubMenu, openHub, skipTour, leaveRaids } from "./helpers";
+import { expectNewInShop, pinShopClock } from "./shop-clock";
 
 // Poster's chrome is fixed (cream, ink, gold and red), and the Lobby's field,
 // name plate and seats take the Lobby fighter's element colour (--fighter).
@@ -10,7 +11,10 @@ import { hubMenu, openHub, skipTour, leaveRaids } from "./helpers";
 // So slabs drawn with pseudo-elements, gradients and art all count.
 // Not covered yet: the battle, the result and the raid screens. Words
 // whose own element or a parent is aria-hidden, and SVG text, are skipped:
-// they are decoration or have a label.
+// they are decoration or have a label. So are the words of a disabled
+// control (the Wardrobe's Equip with nothing to save): WCAG sets no
+// contrast for an inactive control (SC 1.4.3, "Incidental"), and its
+// dimness is what says it can't be pressed yet.
 // Words drawn in a 2 px ink outline (eight opaque ink drop-shadows, 1 px
 // each way twice: the top bar's balance, themes/poster/lobby.css) are
 // measured against the ink: an outline that wide is the letters' backdrop,
@@ -66,6 +70,7 @@ const words = (page: Page) =>
       if (!el || seen.has(el) || !text) continue;
       seen.add(el);
       if (el.closest("svg, [aria-hidden='true']")) continue;
+      if (el.closest("button:disabled, [aria-disabled='true']")) continue;
       // The text's own box, not its element's (padding, icons).
       const range = document.createRange();
       range.selectNodeContents(t);
@@ -213,6 +218,9 @@ test("Poster: words keep AA contrast in every element colour", async ({
   test.setTimeout(600_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
+  // The Shop's Today tab follows the Shop's clock ("New in the Shop"):
+  // measure the same words whatever the date (issue #1200).
+  await pinShopClock(page);
   await openHub(page);
   await page.evaluate(() => document.fonts.ready);
   const failures: string[] = [];
@@ -234,6 +242,7 @@ test("Poster: words keep AA contrast in every element colour", async ({
     for (const action of [
       "fighters",
       "shop",
+      "wardrobe",
       "missions",
       "ranks",
       "friends",
@@ -246,6 +255,7 @@ test("Poster: words keep AA contrast in every element colour", async ({
         )
         .last();
       await expect(panel).toBeVisible();
+      if (action === "shop") await expectNewInShop(page);
       await page.waitForTimeout(500);
       failures.push(...(await measure(page, `${name} ${action}`)));
       if (shots)

@@ -88,25 +88,14 @@ it("shows friends as their avatars, in their saved frames", () => {
   expect(html).not.toContain('data-fighter="auralynx"');
 });
 
-it("applies equipped Colors consistently and isolates SVG filters per placement", () => {
-  const player = {
-    character: "terradon" as const,
-    raidLook: { skin: "candy-colours" as const },
-  };
-  const left = framedAvatar(player, "left"),
-    right = framedAvatar(player, "right");
-  expect(left).toContain('id="preview-palette-candy-colours-left-colors"');
-  expect(right).toContain("url(#preview-palette-candy-colours-right-colors)");
-  expect(left).toContain('class="portrait-disc"');
+it("draws a portrait the same with a saved Colors (retired, owner 16 Dec 2026) as without", () => {
+  const player = { character: "terradon" as const };
+  const plain = framedAvatar(player, "left");
   expect(
-    framedAvatar(
-      {
-        ...player,
-        championLooks: { terradon: { skin: "terradon-mossy", stage: 1 } },
-      },
-      "skinned",
-    ),
-  ).not.toContain("preview-palette");
+    framedAvatar({ ...player, raidLook: { skin: "candy-colours" } }, "left"),
+  ).toBe(plain);
+  expect(plain).toContain('class="portrait-disc"');
+  expect(plain).not.toContain("preview-palette");
 });
 it("uses earned frame stars from the same saved clear counts everywhere and bounds malformed values", () => {
   const player = {

@@ -151,7 +151,9 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "ショップ",
   "fighters.wardrobe": "着替え",
-  "fighters.mode.label": "ショップ、着替え、マイペット",
+  "fighters.mode.label": "コーデかマイペット",
+  "fighters.places.label": "ショップか着替え",
+  "fighters.outfit": "コーデ",
   "fighters.sections": "ショップのコーナー",
   "fighters.section.today": "今日",
   "fighters.section.mythic": "神話の間",
@@ -159,18 +161,15 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.collections": "コーデ",
   "fighters.section.pets": "ペット",
   "fighters.slot.champion": "スキン",
-  "fighters.slot.skin": "カラー",
   "fighters.slot.aura": "オーラ",
   "fighters.slot.entrance": "登場",
   "fighters.slot.victory": "勝利",
   "fighters.slot.frame": "フレーム",
-  "fighters.slot.none.skin": "カラーなし",
   "fighters.slot.none.aura": "オーラなし",
   "fighters.slot.none.entrance": "登場なし",
   "fighters.slot.none.victory": "勝利ポーズなし",
   "fighters.slot.none.frame": "フレームなし",
   "fighters.slot.more.champion": "{fighter}のスキンあと{n}個",
-  "fighters.slot.more.skin": "カラーあと{n}個",
   "fighters.slot.more.aura": "オーラあと{n}個",
   "fighters.slot.more.entrance": "登場あと{n}個",
   "fighters.slot.more.victory": "勝利ポーズあと{n}個",
@@ -183,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "ジャーニー報酬",
   "fighters.item.cupReward": "週末カップの報酬 · 1位",
   "fighters.item.founderReward": "創設パック · ありがとう！",
+  "fighters.item.storyReward": "ストーリーモードの報酬",
 
   "fighters.stage.label": "試着ステージ",
   "fighters.stage.yourPortrait": "あなたのアイコン",
@@ -257,7 +257,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "キャラ",
   "fighters.noSkins.title": "スキンはまだないよ",
   "fighters.noSkins.text":
-    "{name}のスキンはまだショップにないよ。コーデのカラーやエフェクトは全キャラに似合うよ。",
+    "{name}のスキンはまだショップにないよ。コーデのエフェクトは全キャラに似合うよ。",
   "fighters.skinSets": "スキンセット",
   "fighters.skinSets.note":
     "全キャラおそろいデザイン · 持ってないスキンが20%オフ",
@@ -309,8 +309,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.collections.label": "コレクション",
   "fighters.collections.singles":
     "単品パーツ、それぞれ別テーマ · {fighter}で試着中。",
-  "fighters.collections.note":
-    "全キャラ用のカラーとエフェクト · {fighter}で試着中。",
+  "fighters.collections.note": "全キャラ用のエフェクト · {fighter}で試着中。",
   "fighters.collections.bonus":
     "{collection}のキャラスキン{all}個を全部集めるとフレームが無料でもらえるよ（{have}/{all}）。",
 
@@ -374,7 +373,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "あと{n}コイン必要",
   "fighters.haveAfter": "所持{balance} · 購入後{after}",
   "fighters.playAs": "{name}で遊ぶ",
-  "fighters.takeOff": "外す",
   "fighters.equip": "装備",
   "fighters.revert": "元に戻す",
   "fighters.unlock": "解放",
@@ -427,12 +425,12 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}：{n}件の変更を保存。",
   "fighters.toast.equippedOn": "{name}を{fighter}に装備したよ。",
   "fighters.toast.equippedAll": "{name}を全キャラに装備したよ。",
-  "fighters.toast.takenOff": "{name}を外したよ。",
   "fighters.toast.playing":
     "{name}で遊ぶよ。このキャラでレイド、塔、試合に出ると虚空のカケラが集まるよ。",
 
   "fighters.pet.trial": "{pet}が1日無料で起きたよ。バトルについてくるよ。",
   "fighters.pet.follows": "{pet}が{skin}でついてくるよ。",
+  "fighters.pet.followsClassic": "{pet}がついてくるよ。",
   "fighters.pet.home":
     "ペットはおうちでお留守番。連れていくを選ぶとまた一緒だよ。",
   "fighters.pet.needCoins": "あと{n}コイン必要だよ。",

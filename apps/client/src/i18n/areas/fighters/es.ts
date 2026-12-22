@@ -152,7 +152,9 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "Tienda",
   "fighters.wardrobe": "Vestidor",
-  "fighters.mode.label": "Tienda, Vestidor o Mis mascotas",
+  "fighters.mode.label": "Atuendo o Mis mascotas",
+  "fighters.places.label": "Tienda o Vestidor",
+  "fighters.outfit": "Atuendo",
   "fighters.sections": "Secciones de la Tienda",
   "fighters.section.today": "Hoy",
   "fighters.section.mythic": "Salón Mítico",
@@ -160,18 +162,15 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.collections": "Packs",
   "fighters.section.pets": "Mascotas",
   "fighters.slot.champion": "Skin",
-  "fighters.slot.skin": "Colores",
   "fighters.slot.aura": "Aura",
   "fighters.slot.entrance": "Entrada",
   "fighters.slot.victory": "Victoria",
   "fighters.slot.frame": "Marco",
-  "fighters.slot.none.skin": "Sin colores",
   "fighters.slot.none.aura": "Sin aura",
   "fighters.slot.none.entrance": "Sin entrada",
   "fighters.slot.none.victory": "Sin victoria",
   "fighters.slot.none.frame": "Sin marco",
   "fighters.slot.more.champion": "{n} skins más de {fighter}",
-  "fighters.slot.more.skin": "{n} Colores más",
   "fighters.slot.more.aura": "{n} auras más",
   "fighters.slot.more.entrance": "{n} entradas más",
   "fighters.slot.more.victory": "{n} victorias más",
@@ -184,6 +183,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "Premio del Viaje",
   "fighters.item.cupReward": "Premio de la Copa de Finde · 1.er puesto",
   "fighters.item.founderReward": "Pack Fundador · ¡gracias!",
+  "fighters.item.storyReward": "Premio del modo Historia",
 
   "fighters.stage.label": "Escenario de prueba",
   "fighters.stage.yourPortrait": "Tu retrato",
@@ -259,7 +259,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "Luchador",
   "fighters.noSkins.title": "Aún sin skins",
   "fighters.noSkins.text":
-    "{name} aún no tiene skins en la Tienda. Los colores y efectos de los Packs le quedan a todos.",
+    "{name} aún no tiene skins en la Tienda. Los efectos de los Packs le quedan a todos.",
   "fighters.skinSets": "Sets de skins",
   "fighters.skinSets.note":
     "Todos con un mismo diseño · 20% menos en las skins que no tienes",
@@ -313,8 +313,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.collections.label": "Colección",
   "fighters.collections.singles":
     "Piezas sueltas, cada una con su propio tema · probando en {fighter}.",
-  "fighters.collections.note":
-    "Colores y efectos para todos · probando en {fighter}.",
+  "fighters.collections.note": "Efectos para todos · probando en {fighter}.",
   "fighters.collections.bonus":
     "Junta las {all} skins de {collection} y el marco es tuyo gratis ({have}/{all}).",
 
@@ -380,7 +379,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "Te faltan {n} monedas",
   "fighters.haveAfter": "Tienes {balance} · {after} después",
   "fighters.playAs": "Jugar con {name}",
-  "fighters.takeOff": "Quitar",
   "fighters.equip": "Equipar",
   "fighters.revert": "Deshacer",
   "fighters.unlock": "Desbloquear",
@@ -433,13 +431,13 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}: {n} cambios guardados.",
   "fighters.toast.equippedOn": "{name} equipado en {fighter}.",
   "fighters.toast.equippedAll": "{name} equipado para todos.",
-  "fighters.toast.takenOff": "{name} quitado.",
   "fighters.toast.playing":
     "Juegas con {name}. Los raids, la Torre y las partidas con este luchador juntan sus Fragmentos del Vacío.",
 
   "fighters.pet.trial":
     "{pet} está despierto un día, gratis. Te acompaña a la batalla.",
   "fighters.pet.follows": "{pet} te acompaña, con {skin}.",
+  "fighters.pet.followsClassic": "{pet} te acompaña.",
   "fighters.pet.home":
     "Tu mascota se queda en casa. Elige Llevar para traerla de vuelta.",
   "fighters.pet.needCoins": "Te faltan {n} monedas.",

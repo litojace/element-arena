@@ -13,8 +13,9 @@ import {
   withSoftGround,
 } from "./fighter-art";
 import { STAGE_FLOOR_Y } from "./ground";
+import { stagePicture } from "./art/stage-picture";
+import { lowGraphics } from "./graphics-quality";
 import { CREATURE_VIEWBOX } from "./creature-design";
-import { colourPreview } from "./colour-preview";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
 /** Your equipped Shop skins, shown on the roster cards and detail art. */
 let worn: Partial<Record<CharacterId, { skin: string; stage: number }>> = {};
@@ -47,10 +48,9 @@ function art(
   const svg = fighterArt(id, large ? undefined : rosterPortraitFrame(id), skin);
   const framed = large ? withSoftGround(svg, id) : svg;
   const scope = scopeName ?? (large ? "detail" : "card");
-  // As the Wardrobe shows it: the fighter skin, else the shared Colors. No
-  // element aura: the Shop, Wardrobe and battle rigs don't wear one either.
-  const palette = !skin && look.skin ? look.skin : "";
-  return scopeIds(palette ? colourPreview(framed, palette) : framed, scope);
+  // As the Wardrobe shows it, in the fighter skin. No element aura: the
+  // Shop, Wardrobe and battle rigs don't wear one either.
+  return scopeIds(framed, scope);
 }
 /**
  * The padded frame the large fighter art is shown in wherever the live rig
@@ -70,9 +70,19 @@ export function fighterStageArt(
   look: RaidLoadout = wornLook,
   floor: number = STAGE_FLOOR_Y,
 ) {
-  return art(id, true, scope, skin, look)
+  const svg = art(id, true, scope, skin, look)
     .split(`viewBox="${CREATURE_VIEWBOX}"`)
     .join(`viewBox="${liftedViewBox(RIG_FRAME, stageLift(id, floor))}"`);
+  // At Low, where the still is all a stage shows (no live rig over it),
+  // one picture in the same box once drawn (art/stage-picture.ts): inline,
+  // its ~440 elements were styled again on every screen's open and close.
+  // Above Low the live rig draws the fighter and the still's own parts
+  // step aside by class (style.css, lobby.css), its shadow staying: inline.
+  if (!lowGraphics()) return svg;
+  return stagePicture(
+    `${id} ${JSON.stringify(skin ?? null)} ${JSON.stringify(look ?? {})} ${floor}`,
+    svg,
+  );
 }
 /** The live rig's `data-preview-look`: the equipped shared looks. */
 export const previewLook = (look: RaidLoadout = wornLook) =>

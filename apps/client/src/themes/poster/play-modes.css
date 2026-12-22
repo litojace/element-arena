@@ -624,7 +624,9 @@
   cursor: not-allowed;
   filter: grayscale(0.9) brightness(0.75);
 }
-/* The icon: an ink block with the tile's colour in it. */
+/* The icon: a block of the tile's colour, its ink glyph filling it with an
+   even ring of colour round it (2 px; 1.5 px on a phone), one size for
+   every tile in the row. */
 :root[data-ui="poster"] .pm-tile-icon {
   flex: none;
   display: grid;
@@ -635,8 +637,8 @@
   color: var(--ink);
 }
 :root[data-ui="poster"] .pm-tile-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   color: var(--ink);
   stroke-width: 2.2;
 }
@@ -750,8 +752,8 @@
     height: 24px;
   }
   :root[data-ui="poster"] .pm-tile-icon svg {
-    width: 17px;
-    height: 17px;
+    width: 21px;
+    height: 21px;
   }
   :root[data-ui="poster"] .pm-line {
     font-size: calc(11px * var(--text-scale, 1));

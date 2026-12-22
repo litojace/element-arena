@@ -31,6 +31,7 @@ import {
 } from "./plaza-surround";
 import { spot, type Drawable } from "./plaza-depth";
 import { pathCobble } from "./plaza-ground-art";
+import { smoothstep } from "../animation/fade-curves";
 
 // The hub art is ported, untyped drawing code.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -58,7 +59,7 @@ export function drawProp(g: Ctx, p: SurroundProp, time = 0) {
       GFX.drawTree(g, treeSprite(p), p.x, p.y, time, p.v);
       return;
     case "bush":
-      GFX.shadow(g, p.x + 5, p.y + 2, 32 * p.s, 8 * p.s);
+      GFX.shadow(g, p.x, p.y + 2, 32 * p.s, 10 * p.s);
       GFX.blit(
         g,
         GFX.bush(
@@ -71,11 +72,11 @@ export function drawProp(g: Ctx, p: SurroundProp, time = 0) {
       );
       return;
     case "rock":
-      GFX.shadow(g, p.x + 4, p.y + 2, 24 * p.s, 6 * p.s);
+      GFX.shadow(g, p.x, p.y + 2, 24 * p.s, 8 * p.s);
       GFX.blit(g, GFX.rock(70 + (p.v % 4), Math.round(46 * p.s)), p.x, p.y + 4);
       return;
     case "gazebo":
-      GFX.shadow(g, p.x + 16, p.y + 4, 120, 20);
+      GFX.shadow(g, p.x, p.y + 4, 120, 26);
       blitSprite(g, gazebo(), p.x, p.y, p.s);
       return;
     case "balloon":
@@ -87,11 +88,11 @@ export function drawProp(g: Ctx, p: SurroundProp, time = 0) {
       blitSprite(g, picnic(p.v), p.x, p.y, p.s);
       return;
     case "bench":
-      GFX.shadow(g, p.x + 4, p.y + 2, 46, 8);
+      GFX.shadow(g, p.x, p.y + 2, 44, 9);
       GFX.blit(g, GFX.bench(), p.x, p.y + 4, p.s);
       return;
     case "lamp":
-      GFX.shadow(g, p.x + 6, p.y + 2, 18, 6);
+      GFX.shadow(g, p.x, p.y + 2, 12, 5);
       GFX.blit(g, GFX.lamp(), p.x, p.y + 4, PLAZA_SCALE.lamp * p.s);
       return;
   }
@@ -105,7 +106,10 @@ interface Spr {
   ax: number;
   ay: number;
 }
-const sprites = new Map<string, Spr>();
+/**
+ * Painted once each, through GFX's cache (key "park:<name>"), so the
+ * painted Plaza repaints them with the rest (plaza/paint/build.ts).
+ */
 function sprite(
   key: string,
   w: number,
@@ -114,21 +118,7 @@ function sprite(
   ay: number,
   fn: (g: Ctx) => void,
 ): Spr {
-  let s = sprites.get(key);
-  if (s) return s;
-  const R = 2,
-    c = document.createElement("canvas");
-  c.width = w * R;
-  c.height = h * R;
-  const g = c.getContext("2d")!;
-  g.scale(R, R);
-  g.translate(ax, ay);
-  g.lineJoin = "round";
-  g.lineCap = "round";
-  fn(g);
-  s = { c, w, h, ax, ay };
-  sprites.set(key, s);
-  return s;
+  return GFX.memo(`park:${key}`, () => GFX.sprite(w, h, ax, ay, fn)) as Spr;
 }
 function blitSprite(g: Ctx, s: Spr, x: number, y: number, k = 1) {
   g.drawImage(s.c, x - s.ax * k, y - s.ay * k, s.w * k, s.h * k);
@@ -824,7 +814,8 @@ export function drawRiver(
       const k = Math.floor(x / step) + r * 31;
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + k);
       if (pulse < 0.25) continue;
-      const len = 16 + ((k * 7919) % 17);
+      // A ripple grows out of the water and shrinks back, never pops.
+      const len = (16 + ((k * 7919) % 17)) * smoothstep(0.25, 0.45, pulse);
       g.moveTo(x, y);
       g.quadraticCurveTo(x + len / 2, y - 2.5, x + len, y);
     }

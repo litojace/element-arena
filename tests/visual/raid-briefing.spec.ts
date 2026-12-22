@@ -29,6 +29,14 @@ for (const size of [
     try {
       const page = await context.newPage(),
         errors = await openHub(page);
+      // A court the loading screen gave up on (court-paint/ground-textures.ts,
+      // stalled) passes here but goes in the log, for CI's renderer.
+      page.on("console", (m) => {
+        if (m.type() === "warning" && m.text().startsWith("court-paint:"))
+          console.log(
+            `[raid-briefing ${size.width}x${size.height}] ${m.text()}`,
+          );
+      });
       await page.evaluate(() =>
         (window as any).__room("raid", { boss: "prismatail" }),
       );
@@ -51,8 +59,26 @@ for (const size of [
           w.__push();
         }, boss);
         await expect(page.locator(".rc-steps > li")).toHaveCount(3);
+        // The card as first drawn, before its pictures are painted.
+        await page
+          .locator(".rc-card.is-briefing")
+          .evaluate((el) => ((el as any).__firstDrawn = true));
         await expect(page.locator(".rc-goal")).toBeVisible();
-        await expect(page.locator("#raid-instructions")).toBeEnabled();
+        await expect(page.locator("#raid-instructions"))
+          .toBeEnabled()
+          .catch(async (error: Error) => {
+            // What still held Start (the ground on show, the load bar's
+            // percent), for a failure seen only on CI's renderer.
+            const held = await page.evaluate(() => ({
+              ground: document.getElementById("game")?.dataset.ground,
+              label: document
+                .getElementById("raid-instructions")
+                ?.textContent?.trim(),
+            }));
+            throw new Error(
+              `${boss} at ${size.width}x${size.height}: Start still held, ${JSON.stringify(held)}, page errors: ${errors.join(" | ") || "none"}\n${error.message}`,
+            );
+          });
         const diagrams = page.locator(".rc-steps > li > .raid-guide-scene");
         await expect(diagrams).toHaveCount(3);
         for (const diagram of await diagrams.all()) {
@@ -96,6 +122,20 @@ for (const size of [
             ),
           )
           .toBe(true);
+        // With its pictures in, the next snapshots draw the same card: its
+        // markup doesn't change when a picture arrives, so it isn't built
+        // again (it faded in again, and a test measuring it then read a
+        // detached card as 0×0: #1407).
+        for (let i = 0; i < 2; i++) {
+          await page.evaluate(() => (window as any).__push());
+          await page.waitForTimeout(300);
+        }
+        expect(
+          await page
+            .locator(".rc-card.is-briefing")
+            .evaluate((el) => !!(el as any).__firstDrawn),
+          `${boss}: the briefing card was built again after its pictures came`,
+        ).toBe(true);
         // Decode the same atlases used by SVG <image>, including cold-cache phones.
         await sprites.evaluateAll(async (images) => {
           await Promise.all(

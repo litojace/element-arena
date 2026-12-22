@@ -78,9 +78,8 @@ for (const size of [
       }
       expect(logo.y + logo.height).toBeLessThanOrEqual(loading.y);
       // It stands on the bar, at the end of the fill, clear of the name and
-      // of the line above it, and it runs while the bar moves (a waking
-      // server's estimate creeps along).
-      await expect(runner).toHaveClass(/is-running/);
+      // of the line above it (how it runs: "the startup runner's legs keep
+      // pace", below).
       const place = await panel.evaluate((el) => {
         const r = (s: string) => {
           const b = el.querySelector(s)!.getBoundingClientRect();
@@ -248,11 +247,9 @@ test("the startup runner's arms and legs swing from their joints", async ({
       const found: string[] = [];
       for (const id of Object.keys(CHARACTERS)) {
         box.innerHTML = runnerMarkup(id);
-        for (const at of [0, 200]) {
-          for (const a of box.getAnimations({ subtree: true })) {
-            a.pause();
-            a.currentTime = at;
-          }
+        // Each end of the swing (curtain/runner-motion.ts writes the pose).
+        for (const at of [-1, 1]) {
+          box.style.setProperty("--gait-step", String(at));
           for (const part of ["armL", "armR", "legL", "legR"]) {
             const el = box.querySelector<SVGGraphicsElement>(
               `.fighter-${part}`,
@@ -270,7 +267,7 @@ test("the startup runner's arms and legs swing from their joints", async ({
               (el.parentNode as SVGGraphicsElement).getScreenCTM()!,
             );
             // In the drawing's units: a leg also steps 2 up and down
-            // (server-runner-leg); an arm only turns.
+            // (server-connection.css); an arm only turns.
             const scale = Math.hypot(
               el.getScreenCTM()!.a,
               el.getScreenCTM()!.b,
@@ -278,7 +275,7 @@ test("the startup runner's arms and legs swing from their joints", async ({
             const off =
               Math.hypot(swung.x - still.x, swung.y - still.y) / scale;
             if (off > (part.startsWith("leg") ? 2.1 : 0.1))
-              found.push(`${id} ${part} at ${at} ms: ${off.toFixed(1)}`);
+              found.push(`${id} ${part} at ${at}: ${off.toFixed(1)}`);
           }
         }
       }
@@ -319,13 +316,14 @@ test("one startup runner rides the bar on its own layer, never by layout", async
     const runner = track.querySelector(".server-startup-runner")!;
     return {
       willChange: getComputedStyle(track).willChange,
-      transition: getComputedStyle(track).transitionProperty,
+      glide: getComputedStyle(track).transitionDuration,
       runnerGlide: getComputedStyle(runner).transitionDuration,
     };
   });
   expect(layer, "the runner rides a .server-startup-track").not.toBeNull();
   expect(layer!.willChange).toContain("transform");
-  expect(layer!.transition).toBe("transform");
+  // Moved frame by frame (curtain/runner-motion.ts), by no transition.
+  expect(layer!.glide).toBe("0s");
   expect(layer!.runnerGlide).toBe("0s");
   await page.evaluate(() => {
     const w = window as any;
@@ -370,6 +368,209 @@ test("one startup runner rides the bar on its own layer, never by layout", async
   // And it still stands at the end of the fill once the bar is full.
   const last = frames[frames.length - 1];
   expect(Math.abs(last.fillEnd! - last.x!)).toBeLessThan(140);
+});
+
+// The runner's legs keep pace with how fast it goes (owner, 17 Dec). On
+// main they stepped five times a second whatever the bar did: on the spot
+// while a waking server crept the bar 2 px a second, racing past at up to
+// 900 px a second when a startup step jumped it, and the runner (slid on the
+// compositor) ran up to 150 px ahead of the fill (sized on the busy main
+// thread). Watched on every frame of a start at 667×375: the runner at the
+// fill's end, no legs swinging while it stands, no gliding past its stride.
+test("the startup runner's legs keep pace with its glide, at the fill's end", async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const size = { width: 667, height: 375 };
+  const context = await browser.newContext({
+    viewport: size,
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await coldServer(page);
+    await page.goto("/");
+    const runner = page.locator("#server-startup .server-startup-runner");
+    await expect(runner.locator("svg .fighter-character")).toHaveCount(1);
+    // Its shadow stays (owner, 17 Dec: "it looks good and fits"): the hard
+    // drop shadow and the drawing's floor shadow on the bar.
+    expect(await runner.evaluate((el) => getComputedStyle(el).filter)).toBe(
+      "drop-shadow(rgba(13, 13, 15, 0.28) 4px 4px 0px)",
+    );
+    await expect(runner.locator(".fighter-shadow")).toHaveCount(1);
+    const leg = await page.evaluate(
+      async (path) =>
+        (await import(/* @vite-ignore */ path)).runnerLeg("voltkit"),
+      "/@fs" +
+        fileURLToPath(
+          new URL("../../apps/client/src/startup-runner.ts", import.meta.url),
+        ),
+    );
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__gaitFrames = [];
+      const sample = (t: number) => {
+        const panel = document.querySelector("#server-startup");
+        if (!panel) return;
+        const track = panel.querySelector(".server-startup-track");
+        const fill = panel.querySelector(".server-startup-progress > i");
+        const box = panel.querySelector(".server-startup-runner");
+        const legL = box?.querySelector(".fighter-legL");
+        if (track && fill && box && legL) {
+          const m = new DOMMatrix(getComputedStyle(legL).transform);
+          w.__gaitFrames.push({
+            t,
+            x: new DOMMatrix(getComputedStyle(track).transform).e,
+            fill: fill.getBoundingClientRect().width,
+            leg: (Math.atan2(m.b, m.a) * 180) / Math.PI,
+            step: Number(
+              (box as HTMLElement).style.getPropertyValue("--gait-step"),
+            ),
+            lean: Number(
+              (box as HTMLElement).style.getPropertyValue("--gait-lean"),
+            ),
+            height: box.getBoundingClientRect().height,
+            bar: track.getBoundingClientRect().width,
+            leaving: panel.classList.contains("is-leaving"),
+          });
+        }
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    // The server wakes for three seconds (the bar creeps), then the startup
+    // steps jump it along.
+    await page.waitForTimeout(3000);
+    await page.evaluate(() => (window as any).__releaseStartup());
+    await enterHub(page);
+    const frames: {
+      t: number;
+      x: number;
+      fill: number;
+      leg: number;
+      step: number;
+      lean: number;
+      height: number;
+      bar: number;
+      leaving: boolean;
+    }[] = await page.evaluate(() => (window as any).__gaitFrames);
+    expect(frames.length).toBeGreaterThan(30);
+    // At the fill's end on every frame.
+    for (const f of frames) expect(Math.abs(f.x - f.fill)).toBeLessThan(1.5);
+    // The curtain never waits for it (it fades when it always did), and the
+    // runner is at the bar's end as it fades, on every frame of the fade
+    // (the fade itself puts it there where the page drew no frame for it
+    // to run on: the test after this one).
+    const fading = frames.filter((f) => f.leaving);
+    expect(fading.length, "the curtain fades").toBeGreaterThan(0);
+    expect(Math.max(...fading.map((f) => f.bar - f.x))).toBeLessThan(1.5);
+    // It crossed the bar, and ran to do it.
+    expect(frames.at(-1)!.x - frames[0].x).toBeGreaterThan(300);
+    // Its swing reached a run's, and the drawn leg is the pose's on every
+    // frame (16 degrees a step, server-connection.css). Not the widest leg
+    // seen: a page drawing a frame every 100 ms or slower shows one frame a
+    // step, the legs at the same point of their swing each time, wherever
+    // that is (CI drew them at 6.9 degrees throughout, the issue #1539).
+    expect(Math.max(...frames.map((f) => f.lean))).toBeGreaterThan(0.5);
+    for (const f of frames)
+      expect(
+        Math.abs(f.leg + 16 * f.step),
+        `leg at ${f.t | 0} ms`,
+      ).toBeLessThan(0.5);
+    // Half-second windows: legs that swing move the body, and a body that
+    // goes far swings its legs (a step covers at most two leg lengths per
+    // leg sweep of 16 degrees; half that, for the swing's fade in and out).
+    const legPx = leg * frames[0].height;
+    const problems: string[] = [];
+    for (
+      let start = frames[0].t;
+      start + 500 <= frames.at(-1)!.t;
+      start += 100
+    ) {
+      const w = frames.filter((f) => f.t >= start && f.t <= start + 500);
+      // Legs are seen only on the frames drawn: a busy page's long frames
+      // hide the steps between them.
+      if (w.length < 3 || w.some((f, i) => i > 0 && f.t - w[i - 1].t > 50))
+        continue;
+      const px = w.at(-1)!.x - w[0].x;
+      let swung = 0;
+      for (let i = 1; i < w.length; i++)
+        swung += Math.abs(w[i].leg - w[i - 1].leg);
+      if (swung > 30 && px < 3)
+        problems.push(
+          `on the spot at ${start | 0} ms: ${swung | 0} deg, ${px.toFixed(1)} px`,
+        );
+      if (px > 40 && swung < (px / (2 * legPx)) * 16 * 0.5)
+        problems.push(
+          `sliding at ${start | 0} ms: ${px | 0} px, ${swung | 0} deg`,
+        );
+    }
+    expect(problems).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+// The curtain fades on a timer; the runner moves on the frames the page
+// draws. A page too busy to draw in the beat between the bar filling and the
+// fade (the Lobby being built on a slow phone, or on CI's renderer) faded
+// the curtain with the runner still short of the bar's end (the issue #1539,
+// 22 Dec). Here no frame is given to the page from the release to the fade.
+test("the startup runner is at the bar's end when the curtain fades, on a page too busy to draw", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as any;
+    const draw = window.requestAnimationFrame.bind(window);
+    const waiting: FrameRequestCallback[] = [];
+    w.__holdFrames = false;
+    window.requestAnimationFrame = (run) => {
+      if (!w.__holdFrames) return draw(run);
+      waiting.push(run);
+      return 0;
+    };
+    w.__drawHeldFrames = () => {
+      w.__holdFrames = false;
+      for (const run of waiting.splice(0)) draw(run);
+    };
+  });
+  await coldServer(page);
+  await page.goto("/");
+  const runner = page.locator("#server-startup .server-startup-runner");
+  await expect(runner.locator("svg .fighter-character")).toHaveCount(1);
+  await page.evaluate(() => {
+    const w = window as any;
+    const panel = document.querySelector<HTMLElement>("#server-startup")!;
+    const meter = panel.querySelector<HTMLElement>(".server-startup-progress")!;
+    const track = panel.querySelector(".server-startup-track")!;
+    const shown = () => Number(meter.style.getPropertyValue("--startup-shown"));
+    new MutationObserver(() => {
+      // The release: the bar is full, the fade is a beat away.
+      if (!w.__atRelease && !panel.hasAttribute("aria-busy")) {
+        w.__atRelease = { shown: shown() };
+        w.__holdFrames = true;
+      }
+      if (!w.__atFade && panel.classList.contains("is-leaving")) {
+        w.__atFade = {
+          shown: shown(),
+          x: new DOMMatrix(getComputedStyle(track).transform).e,
+          bar: track.getBoundingClientRect().width,
+        };
+        w.__drawHeldFrames();
+      }
+    }).observe(panel, { attributes: true });
+  });
+  await page.evaluate(() => (window as any).__releaseStartup());
+  await enterHub(page);
+  const { atRelease, atFade } = await page.evaluate(() => ({
+    atRelease: (window as any).__atRelease,
+    atFade: (window as any).__atFade,
+  }));
+  // It still had some way to go when the bar filled (or this shows nothing).
+  expect(atRelease.shown).toBeLessThan(0.99);
+  expect(atFade.shown).toBe(1);
+  expect(Math.abs(atFade.bar - atFade.x)).toBeLessThan(1.5);
 });
 
 test("the startup runner respects reduced motion", async ({ page }) => {

@@ -1,6 +1,6 @@
 // The Admin panel (accounts.ts opens it for admin accounts): a console with
-// five sections in the dialog's tab bar — Overview, Players, Online, Reports
-// and Titles. Phones held sideways come first: one scrolling column under
+// its sections in the dialog's tab bar — Overview, Players, Online,
+// Reports, Titles, Announce and Mail (admin/admin-mail.ts). Phones held sideways come first: one scrolling column under
 // the tab bar, a sticky tool row, rows that open in place to show a
 // player's tools, and the result of every action in a toast at the bottom
 // of the screen (never at the end of a long list).
@@ -38,10 +38,17 @@ import {
   onlineFor,
   renderOnline,
 } from "./admin-online";
+import { AdminMailSection } from "./admin/admin-mail";
 import "./admin-panel.css";
 
 export type AdminTab =
-  "overview" | "players" | "online" | "reports" | "titles" | "announce";
+  | "overview"
+  | "players"
+  | "online"
+  | "reports"
+  | "titles"
+  | "announce"
+  | "mail";
 export type OnlineFilter = "all" | OnlineActivity;
 export interface AdminView {
   tab: AdminTab;
@@ -134,6 +141,8 @@ const COIN_REASONS: Record<string, string> = {
   raid: "Raid",
   spire: "Spire",
   level: "Level up",
+  "level-bonus": "Level milestone",
+  refund: "Refund",
   "daily-first": "First win of the day",
   streak: "Mission streak",
   mission: "Mission",
@@ -221,6 +230,7 @@ const SECTIONS: Record<AdminTab, { label: string; icon: IconName }> = {
   reports: { label: "Reports", icon: "report" },
   titles: { label: "Titles", icon: "star" },
   announce: { label: "Announce", icon: "send" },
+  mail: { label: "Mail", icon: "mail" },
 };
 
 export class AdminPanel {
@@ -265,7 +275,17 @@ export class AdminPanel {
   /** Bumped by every load, so a slow answer never draws over a newer one. */
   private generation = 0;
 
-  constructor(private hooks: AdminHooks) {}
+  /** Mail from the team, with gifts (admin/admin-mail.ts). */
+  private mail: AdminMailSection;
+
+  constructor(private hooks: AdminHooks) {
+    this.mail = new AdminMailSection({
+      api: (path, body) => this.hooks.api(path, body),
+      say: (text, error) => this.say(text, error),
+      redraw: () => this.redraw(),
+      reload: () => this.show({ pending: null }, true),
+    });
+  }
 
   /**
    * Open (or redraw) the panel. `changes` move the view; `quiet` redraws in
@@ -384,6 +404,7 @@ export class AdminPanel {
           },
         ),
       );
+    if (v.tab === "mail") work.push(this.mail.load());
     if (v.tab === "players" || v.tab === "titles")
       work.push(
         (api("/api/admin/titles") as Promise<Title[]>).then(
@@ -460,6 +481,7 @@ export class AdminPanel {
         ? `${running} running · every player sees them`
         : "A banner for every player";
     }
+    if (v.tab === "mail") sub = this.mail.sub();
     if (v.tab === "titles") {
       sub = plural(this.titles.length, "title");
       tools = `<button type="button" class="adm-btn adm-btn-primary" data-act="title-new">${icon("create")}<span>New title</span></button>`;
@@ -506,6 +528,7 @@ export class AdminPanel {
   }
   private afterDraw() {
     const v = this.view;
+    if (v.tab === "mail") this.mail.afterDraw();
     // An open player row loads their coins and chat stop once.
     if (v.tab === "players" && v.open && !this.status.has(v.open))
       void this.loadStatus(v.open);
@@ -614,6 +637,8 @@ export class AdminPanel {
         return this.titlesBody();
       case "announce":
         return this.announceBody();
+      case "mail":
+        return this.mail.body();
     }
   }
   private notice(text: string) {
@@ -1001,6 +1026,7 @@ export class AdminPanel {
     const { api } = this.hooks;
     const v = this.view;
     const act = button.dataset.act!;
+    if (act.startsWith("mail-")) return this.mail.click(act, button);
     const row = this.row(button);
     const titleName = (id: string) =>
       this.titles.find((t) => t.id === id)?.name ?? "Title";
@@ -1311,6 +1337,7 @@ export class AdminPanel {
   }
   private async change(event: Event) {
     const select = event.target as HTMLSelectElement;
+    if (this.mail.change(select)) return;
     if (select.dataset.act !== "grant" || !select.value) return;
     const row = this.row(select);
     if (!row) return;
@@ -1334,6 +1361,7 @@ export class AdminPanel {
 
   private input(event: Event) {
     const field = event.target as HTMLInputElement;
+    if (this.mail.input(field)) return;
     const announce = field.closest<HTMLFormElement>(
       'form[data-form="announce"]',
     );
@@ -1370,6 +1398,7 @@ export class AdminPanel {
       });
     }
     if (kind === "coins") return this.coins(form, event.submitter);
+    if (kind === "mail") return this.mail.submit(form);
     if (kind === "announce") {
       this.readDraft(form);
       if (this.draft.message.length < 3)

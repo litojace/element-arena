@@ -60,8 +60,8 @@ test("the coins switch the Wardrobe to the Shop, and close only the Shop", async
     await expect(room).toHaveAttribute("data-fit-mode", "shop", {
       timeout: 15_000,
     });
-    // The Wardrobe, from the screen's own Shop | Wardrobe switch.
-    await room.locator('[data-ui-mode="wardrobe"]').click();
+    // The Wardrobe, from its own place on the rail (16 Dec).
+    await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
     await expect(room).toHaveAttribute("data-fit-mode", "wardrobe");
     // The coins: back to the Shop, still open.
     await page.click("#account-coins");

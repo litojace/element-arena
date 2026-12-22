@@ -14,7 +14,6 @@ import {
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { reducedMotionQuery } from "./reduced-motion";
-import { drawColorsFx, isColors } from "./skins/colors-fx";
 import "./cosmetic-fx.css";
 import {
   drawAnyParticle,
@@ -22,6 +21,7 @@ import {
   type FxParticle,
 } from "./skins/skin-fx";
 import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
+import { entranceLoopSeconds } from "./skins/entrance-loop";
 
 /**
  * Every item thumbnail (Shop, Wardrobe, Raid Hub, Journey, rewards) shows
@@ -38,7 +38,7 @@ import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
  * (item-preview.ts; owner, 2 Dec 2026: a big window, not the chosen tile
  * playing in its small cell). The reward reveal keeps its card still too.
  */
-type Kind = "aura" | "entrance" | "victory" | "skin";
+type Kind = "aura" | "entrance" | "victory";
 interface Live {
   el: HTMLElement;
   id: string;
@@ -67,14 +67,12 @@ const isFrozen = (el: HTMLElement) => !!el.closest(STILL_TILES);
 /**
  * The moment (seconds into the effect) a catalogue tile shows: auras mid
  * turn, an entrance's burst just open (later, its rings leave the tile),
- * a victory pose with its particles in the air, Colors with their motifs
- * and glints out.
+ * a victory pose with its particles in the air.
  */
 const FROZEN_AT: Record<Kind, number> = {
   aura: 1.2,
   entrance: 0.2,
   victory: 1.2,
-  skin: 1.6,
 };
 /** Steps the frozen moment is simulated in (the live loop's longest step). */
 const FROZEN_STEP = 0.05;
@@ -147,18 +145,14 @@ function draw(live: Live, now: number, paint = true) {
         ? Math.min((w * 0.86) / 128, h / 110)
         : live.kind === "entrance"
           ? Math.min(w / reach.w, h / reach.h)
-          : live.kind === "skin"
-            ? h / 100
-            : Math.min(w / 165, h / 118);
+          : Math.min(w / 165, h / 118);
     const feetY =
       h *
       (live.kind === "aura"
         ? 0.65
-        : live.kind === "skin"
-          ? 0.98
-          : live.kind === "entrance"
-            ? reach.feet
-            : 0.82);
+        : live.kind === "entrance"
+          ? reach.feet
+          : 0.82);
     for (const c of [back, front])
       c.setTransform(scale, 0, 0, scale, w / 2, feetY);
     gb = canvasGraphics(back);
@@ -168,26 +162,7 @@ function draw(live: Live, now: number, paint = true) {
   live.last = now;
   const still = reduced.matches;
   const emit = (p: FxParticle) => live.particles.push({ ...p, age: 0 });
-  if (live.kind === "skin") {
-    // Colors: the set's motif, glints and tier extras around the fighter.
-    drawColorsFx(
-      {
-        g: gf,
-        under: gb,
-        emit,
-        // Thumbnails are small: twice the rate, larger motifs.
-        chance: (rate, d) => Math.random() < rate * 2 * d,
-        x: 0,
-        y: 0,
-        sc: 1.5,
-        now: still ? 0 : now,
-        dt,
-        moving: false,
-        portrait: true,
-      },
-      live.id,
-    );
-  } else if (live.kind === "aura") {
+  if (live.kind === "aura") {
     drawCollectionAura(
       gb,
       live.id,
@@ -200,7 +175,7 @@ function draw(live: Live, now: number, paint = true) {
       3,
     );
   } else if (live.kind === "entrance") {
-    const period = 2.4;
+    const period = entranceLoopSeconds(live.id);
     const cycle = Math.floor((now - live.start) / 1000 / period);
     if (cycle !== live.cycle || (still && !live.particles.length)) {
       live.cycle = cycle;
@@ -379,9 +354,7 @@ function attach(el: HTMLElement) {
   const kind: Kind | undefined =
     slot === "aura" || slot === "entrance" || slot === "victory"
       ? slot
-      : slot === "skin" && isColors(id)
-        ? "skin"
-        : undefined;
+      : undefined;
   if (!kind) return;
   // Small identity portraits (headers, nameplates) keep still.
   if (

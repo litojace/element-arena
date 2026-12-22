@@ -274,14 +274,15 @@ export async function hubMenu(page: Page, action: string) {
   await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
 }
 
-/** The Wardrobe: the Shop's other tab. */
+/** The Wardrobe: its own place on the rail, under the Shop (16 Dec). */
 export async function openWardrobe(page: Page) {
-  await page.click('.lobby-rail [data-lobby-action="shop"]');
-  await page.click('.fit-room [data-ui-mode="wardrobe"]');
-  await expect(page.locator(".fit-room")).toHaveAttribute(
-    "data-fit-mode",
-    "wardrobe",
-  );
+  await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
+  // The live screen: a Shop opened before may still be leaving or parked.
+  await expect(
+    page.locator(
+      ".ui-panel-host:not([data-ui-parked]) > .fit-room:not([data-ui-leaving])",
+    ),
+  ).toHaveAttribute("data-fit-mode", "wardrobe");
 }
 
 /**
@@ -294,8 +295,19 @@ export async function openWardrobe(page: Page) {
  * budget on a single round trip, though the battle was already up. So push and
  * check in one round trip, and give the boot room. A flow that never reaches
  * the battle still fails here.
+ *
+ * Then until the court shows. The battle's screen is up before its renderer
+ * (Phaser loads after the first screen, and is still on its way when a test
+ * reaches a battle quickly), and the renderer before its court (painted
+ * across frames, court-paint/). Until the court shows the battle is still
+ * loading: no fighters or nameplates, and on a computer the frame and the
+ * HUD still to move to the court's layout (hud-layout.ts, setCourtLayout).
+ * This used to wait only "once the renderer is up", so a battle whose
+ * renderer came a moment later was handed back while it loaded, and the
+ * test measured it mid-load (#1420). `court: false` is for a test that
+ * holds the renderer back on purpose: it gets the battle's screen alone.
  */
-export async function pushUntilBattle(page: Page) {
+export async function pushUntilBattle(page: Page, { court = true } = {}) {
   await expect
     .poll(
       () =>
@@ -306,6 +318,24 @@ export async function pushUntilBattle(page: Page) {
       { timeout: 60_000, intervals: [400] },
     )
     .toBe(true);
+  // The scene marks the ground it shows on #game (data-ground). The poll
+  // says how far the battle is, so a timeout names what never came.
+  if (court)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            (window as any).__push();
+            const game = document.getElementById("game");
+            return game?.dataset.ground
+              ? "the court shows"
+              : game?.querySelector("canvas")
+                ? "the renderer is up, its court not yet shown"
+                : "no renderer yet";
+          }),
+        { timeout: 60_000, intervals: [200] },
+      )
+      .toBe("the court shows");
   // A few more frames so the floor and fighters settle.
   for (let i = 0; i < 4; i++) {
     await page.evaluate(() => (window as any).__push());

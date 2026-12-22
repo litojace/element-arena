@@ -10,6 +10,7 @@ import type { SkinLook } from "../creature-design";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { PlazaTitleArt } from "./plaza-title-art";
 import type { BakedSprite } from "./plaza-sprite";
+import type { FigureLook } from "./plaza-figure";
 import type { petFor } from "./plaza-pets";
 import type { PLAZA_PAIR_EMOTES } from "../../../../packages/shared/src/plaza";
 
@@ -84,7 +85,7 @@ export interface PavedSegment {
 export interface FighterImage extends HTMLImageElement {
   sprite: BakedSprite | null;
   views: Map<PlazaView, { sprite: BakedSprite | null }>;
-  look: [string, SkinLook | null, string | null];
+  look: [string, SkinLook | null];
 }
 /** A dash trail's ghost. */
 export interface TrailMark {
@@ -116,7 +117,6 @@ export interface Figure extends PlazaViewState, Wearer {
   bot?: boolean;
   character: string;
   skin: SkinLook | null;
-  colour: string | null;
   aura?: string | null;
   entrance?: string | null;
   victory?: string | null;
@@ -152,6 +152,8 @@ export interface Figure extends PlazaViewState, Wearer {
   pose?: EmotePose;
   gaitPose?: EmotePose;
   rigStep?: number;
+  /** How the body itself was last drawn, and in which frame (plaza-figure.ts). */
+  look?: FigureLook;
   bobT?: number;
   breathPh?: number;
   wWalk?: number;
@@ -160,6 +162,13 @@ export interface Figure extends PlazaViewState, Wearer {
   titleMoving?: boolean;
   titleY?: number | null;
   titleW?: number;
+  /** The name tag: the name its width was measured for, that width, and
+   *  its fade under the HUD (alpha, whether covered, the frame's time). */
+  tagFor?: string;
+  tagW?: number;
+  tagAlpha?: number;
+  tagCovered?: boolean;
+  tagAt?: number;
   /** The speech bubble: the emote it was laid out for, its lines, width. */
   bubbleFor?: string | null;
   bubbleLines?: string[];

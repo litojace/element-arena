@@ -36,3 +36,58 @@ export function plazaTicker(
     steppedTo = now;
   };
 }
+
+/** The server's tick (ms). */
+const TICK_MS = 1000 / PLAZA.tick;
+/** A tick this late (ms, two ticks) has been starved: a frame runs it. */
+export const PLAZA_STARVED_MS = 2 * TICK_MS;
+
+/** What plazaClock runs on (the page's timers, frames and clock). */
+export interface PlazaClockHost {
+  every(ms: number, run: () => void): void;
+  eachFrame(run: () => void): void;
+  now(): number;
+}
+const pageHost: PlazaClockHost = {
+  every: (ms, run) => void setInterval(run, ms),
+  eachFrame(run) {
+    const frame = () => {
+      run();
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  },
+  now: () => Date.now(),
+};
+
+/**
+ * Runs the harness's server: `tick(now, snapshot)` every server tick, with
+ * `snapshot` true on every second one (the server sends its view ten times
+ * a second).
+ *
+ * The ticks come from a timer, and a page whose frames fill its thread
+ * starves its timers: Chromium runs the next frame first. At 3440x1440 with
+ * the CPU slowed 12x the Plaza still drew a frame every 1.4 s, but 27 s
+ * passed before the timer ran once, so a test's teleport reached the
+ * browser 27 s late (15 s was allowed: the issue #1458, 19 Dec, a slow CI
+ * runner). The game server is its own process and is never held up so. So
+ * each frame looks at the clock too: with a tick PLAZA_STARVED_MS late, the
+ * frame runs it (plazaTicker plays the missed time) and sends a snapshot.
+ * While the timer keeps time, the frames leave it alone.
+ */
+export function plazaClock(
+  tick: (now: number, snapshot: boolean) => void,
+  host: PlazaClockHost = pageHost,
+) {
+  let ticks = 0,
+    tickedAt = host.now();
+  const run = (now: number, snapshot: boolean) => {
+    tickedAt = now;
+    tick(now, snapshot);
+  };
+  host.every(TICK_MS, () => run(host.now(), ++ticks % 2 === 0));
+  host.eachFrame(() => {
+    const now = host.now();
+    if (now - tickedAt >= PLAZA_STARVED_MS) run(now, true);
+  });
+}

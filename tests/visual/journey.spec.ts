@@ -186,7 +186,7 @@ for (const size of SIZES)
       );
       // The next cosmetic to earn is picked and named in the action bar.
       await expect(room.locator(".journey-foot-text b")).toHaveText(
-        "Tidal Voyage colors",
+        "Tidal Voyage entrance",
       );
       expect(await closeSpot(page)).toEqual([
         size.phone
@@ -358,12 +358,9 @@ for (const size of SIZES)
     }
   });
 
-test("Journey rewards equip through the shared appearance route", async ({
-  page,
-}) => {
-  await withJourney(page, ["prism-frame"]);
-  const errors = await openLobby(page);
-  await page.evaluate(() => {
+/** The server's equip route, faked: each request is kept in `__equips`. */
+const fakeEquip = (page: Page) =>
+  page.evaluate(() => {
     const w = window as any;
     w.__equips = [];
     const fetch = window.fetch.bind(window);
@@ -387,6 +384,12 @@ test("Journey rewards equip through the shared appearance route", async ({
       return fetch(input, init);
     };
   });
+test("Journey rewards equip through the shared appearance route", async ({
+  page,
+}) => {
+  await withJourney(page, ["prism-frame"]);
+  const errors = await openLobby(page);
+  await fakeEquip(page);
   await page.click("#lobby-journey");
   await page.click('[data-ui-jtab="levels"]');
   // A tap opens the reward's large preview (item-preview.ts). Not yours
@@ -435,6 +438,57 @@ test("Journey rewards equip through the shared appearance route", async ({
   expect(errors).toEqual([]);
 });
 
+// Equip in the large preview refreshes it twice (Equipping…, then Equipped):
+// the picture stays the same element, and its effect keeps playing. It was
+// replaced each time, so the aura vanished for a frame and started over
+// (#1433).
+test("the reward preview keeps its picture and effect through Equip", async ({
+  page,
+}) => {
+  await withJourney(page, ["solar-aura", "prism-frame"]);
+  const errors = await openLobby(page);
+  await fakeEquip(page);
+  await page.click("#lobby-journey");
+  await page.click('[data-ui-jtab="levels"]');
+  const preview = page.locator("[data-item-preview] .item-preview");
+  for (const item of ["solar-aura", "prism-frame"]) {
+    await page.click(`[data-journey-item="${item}"]`);
+    const equip = preview.locator("[data-ip-action]");
+    await expect(equip).toBeEnabled();
+    await expect(
+      preview.locator(`.ip-art [data-fx-ready="${item}"]`),
+    ).toHaveCount(1);
+    // (A closed preview fades out for a moment, without data-item-preview.)
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__ipArt = document.querySelector("[data-item-preview] .ip-art");
+      w.__ipCanvases = Array.from(
+        document.querySelectorAll("[data-item-preview] .ip-art canvas"),
+      );
+    });
+    await equip.click();
+    await expect(equip).toHaveText("Equipped");
+    expect(
+      await page.evaluate(() => {
+        const w = window as any;
+        const now = Array.from(
+          document.querySelectorAll("[data-item-preview] .ip-art canvas"),
+        );
+        return {
+          art:
+            w.__ipArt === document.querySelector("[data-item-preview] .ip-art"),
+          canvases:
+            now.length === w.__ipCanvases.length &&
+            now.every((c, i) => c === w.__ipCanvases[i]),
+        };
+      }),
+      item,
+    ).toEqual({ art: true, canvases: true });
+    await page.locator("[data-ip-close]").click();
+    await expect(preview).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
 test("the Journey works from the keyboard", async ({ page }) => {
   await withJourney(page);
   const errors = await openLobby(page);

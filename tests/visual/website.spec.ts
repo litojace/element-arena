@@ -1,88 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
-
-// The website (apps/site, docs/website.md): static files apart from the
-// game. The harness serves the game, so these tests serve the site from the
-// repo by routing an address of its own to the files on disk.
-const SITE = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../apps/site",
-);
-const HOME = "https://site.test/";
-/** The live site's Content-Security-Policy (docs/website.md, "Hosting"). */
-const CSP =
-  "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
-const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css",
-  ".js": "text/javascript",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-  ".avif": "image/avif",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".mp4": "video/mp4",
-};
-
-/** Script errors and CSP refusals on the page under test. */
-let errors: string[] = [];
-
-async function openSite(
-  page: Page,
-  hash = "",
-  /** Rewrites site.css on its way to the page (a browser without a feature). */
-  css?: (text: string) => string,
-) {
-  errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  // Anything the live headers would block (a style, script or video), and
-  // any file the page asks for that is not there.
-  page.on("console", (m) => {
-    if (
-      /Content Security Policy|Refused to|Failed to load resource/i.test(
-        m.text(),
-      )
-    )
-      errors.push(m.text());
-  });
-  await page.route(`${HOME}**`, async (route) => {
-    const url = new URL(route.request().url());
-    let file = path.join(SITE, decodeURIComponent(url.pathname));
-    if (file.endsWith("/")) file = path.join(file, "index.html");
-    // config.js is written at deploy (tools/write-config.mjs): without its
-    // values, as here, the site's pages run without accounts or counting.
-    if (url.pathname === "/config.js" && !existsSync(file))
-      return route.fulfill({
-        body: "window.EA_CONFIG = {};",
-        headers: { "content-type": "text/javascript" },
-      });
-    if (!file.startsWith(SITE) || !existsSync(file))
-      return route.fulfill({ status: 404, body: "" });
-    const headers = {
-      "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
-      "content-security-policy": CSP,
-    };
-    if (css && file.endsWith("site.css"))
-      return route.fulfill({
-        body: css(readFileSync(file, "utf8")),
-        headers,
-      });
-    await route.fulfill({
-      path: file,
-      headers: {
-        "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
-        "content-security-policy": CSP,
-      },
-    });
-  });
-  await page.goto(HOME + hash);
-}
+import { HOME, openSite, siteErrors } from "./site-open";
 
 type Word = {
   name: string;
@@ -194,20 +112,55 @@ const settle = (page: Page) =>
     { timeout: 20_000, polling: 100 },
   );
 
+/**
+ * A word and where it is, as one line. Not its colour: taking the picture
+ * turns the words transparent for a moment, and a link's own colour
+ * transition is still bringing it back just after.
+ */
+const wordPlace = (w: Word) =>
+  `${w.name}@${[w.x, w.y, w.w, w.h].map(Math.round)}`;
+
+/**
+ * The words in view and a picture of what is drawn under them, taken while
+ * the page stood still: the words are listed before the picture and again
+ * after it, and both lists must agree. The page answers a scroll or a tab
+ * a little later (site.js's observers, to-top.js): the back-to-top button
+ * hides while the select screen is in view and comes back after, and at
+ * 390x844 it sits over the Shop's "Dens" tab. Listed while the button was
+ * hidden and pictured once it was back, "Dens" measured cream on cream
+ * (CI, 20 Dec 2026). A page whose words moved, appeared or were covered in
+ * between is measured again.
+ */
+async function stillWordsAndPicture(page: Page, where: string) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await settle(page);
+    const list = await wordsInView(page);
+    const hide = await page.addStyleTag({
+      content:
+        "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; caret-color: transparent !important; transition: none !important; }",
+    });
+    const png = (await page.screenshot({ animations: "disabled" })).toString(
+      "base64",
+    );
+    await hide.evaluate((s) => (s as Element).remove());
+    const after = new Set((await wordsInView(page)).map(wordPlace));
+    if (
+      list.length === after.size &&
+      list.every((w) => after.has(wordPlace(w)))
+    )
+      return { list, png };
+  }
+  throw new Error(
+    `${where}: the words in view kept changing while they were measured (5 tries)`,
+  );
+}
+
 /** Words in view under the contrast they need, measured on the pixels drawn under them. */
 async function lowContrast(page: Page, where: string) {
   // No pointer resting on a control: a hover colour is not what a reader
   // sees by default.
   await page.mouse.move(1, 1);
-  const list = await wordsInView(page);
-  const hide = await page.addStyleTag({
-    content:
-      "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; caret-color: transparent !important; transition: none !important; }",
-  });
-  const png = (await page.screenshot({ animations: "disabled" })).toString(
-    "base64",
-  );
-  await hide.evaluate((s) => (s as Element).remove());
+  const { list, png } = await stillWordsAndPicture(page, where);
   return page.evaluate(
     async ({ png, list, where }) => {
       const img = new Image();
@@ -257,16 +210,37 @@ async function lowContrast(page: Page, where: string) {
 }
 
 test.describe("website", () => {
-  test.afterEach(() => expect(errors).toEqual([]));
+  test.afterEach(() => expect(siteErrors()).toEqual([]));
 
-  test("a champion opens with the loop of each look in the strip", async ({
+  // The roster is a select screen (owner, 18 Dec: "A kết hợp C"): the first
+  // champion is on show from the start, a card picks another, and the page's
+  // address stays clean until the reader picks.
+  test("the select screen shows the first champion, without a hash", async ({
+    page,
+  }) => {
+    await openSite(page);
+    await expect(page.locator("#champ-name")).toHaveText("Voltkit");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("a card shows its champion, with the loop of each look in the strip", async ({
     page,
   }) => {
     await openSite(page);
     await page.locator("#champions").scrollIntoViewIfNeeded();
-    await page.click('.roster [data-champion="voltkit"]');
-    const dialog = page.locator("#champ");
-    await expect(dialog).toHaveJSProperty("open", true);
+    await page.click('.roster [data-champion="coilemur"]');
+    await expect(page.locator("#champ-name")).toHaveText("Coilemur");
+    await expect(
+      page.locator('.roster [data-champion="coilemur"]'),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).not.toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("#champion-coilemur");
+    await page.click('[data-step="-1"]');
     await expect(page.locator("#champ-name")).toHaveText("Voltkit");
     const video = page.locator("#champ-video");
     // The Classic look first, its poster shown until the loop plays.
@@ -304,21 +278,351 @@ test.describe("website", () => {
     await page.click('[data-step="1"]');
     await expect(page.locator("#champ-name")).toHaveText("Coilemur");
     await expect(video).toHaveAttribute("src", "media/skins/coilemur.mp4");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveJSProperty("open", false);
   });
 
-  test("a link to a champion opens their panel", async ({ page }) => {
+  test("a link to a champion shows them on the stage", async ({ page }) => {
     await openSite(page, "#champion-pangrove");
     await expect(page.locator("#champ-name")).toHaveText("Pangrove");
+    await expect(page.locator(".champ-stage")).toBeInViewport();
   });
+
+  // The corner's back-to-top button sat on the stage's Ult tab on a phone
+  // (lead, 18 Dec); it steps aside while the select screen shows.
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+  ])
+    test(`back to top keeps off the skill tabs, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const toTop = page.locator(".to-top");
+      await page
+        .locator(".champ-info .mv")
+        .filter({ hasText: /ult/i })
+        .first()
+        .evaluate((tab) => {
+          const r = tab.getBoundingClientRect();
+          scrollTo(0, scrollY + r.bottom - innerHeight + 30);
+        });
+      await expect(page.locator(".to-top.is-shown")).toHaveCount(1);
+      await expect(toTop).toBeHidden();
+      await page.locator("#shop").evaluate((s) => s.scrollIntoView());
+      await expect(toTop).toBeVisible();
+    });
+
+  // The corner's back-to-top button lay over the Shop's "Dens" tab on a
+  // phone while Ways to play was being read (20 Dec): it steps aside while
+  // a row of tabs is where it sits. Every tab on the page is brought under
+  // the button's place in turn (its top, middle and bottom edge), in each
+  // tab of Ways to play and the Shop: the button is never shown over it.
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+    [1920, 1080],
+  ])
+    test(`back to top never sits on a tab, ${w}x${h}`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const sat: string[] = [];
+      let brought = 0;
+      const panels = page.locator(".tabs [role=tab]");
+      for (let p = 0; p < (await panels.count()); p++) {
+        await panels.nth(p).evaluate((tab) => (tab as HTMLElement).click());
+        const found = await page.evaluate(async () => {
+          const frames = (n: number) =>
+            new Promise<void>((done) => {
+              const step = () =>
+                n-- > 0 ? requestAnimationFrame(step) : done();
+              step();
+            });
+          const button = document.querySelector<HTMLElement>(".to-top")!;
+          const tabs = [
+            ...document.querySelectorAll<HTMLElement>('[role="tab"]'),
+          ].filter((t) => t.getClientRects().length);
+          const sat: string[] = [];
+          let brought = 0;
+          // Only a tab in the button's column can come under it. (Every
+          // tab at every height took CI's renderer past three minutes at
+          // 1920x1080.)
+          const column = button.getBoundingClientRect();
+          const under = tabs.filter((tab) => {
+            const t = tab.getBoundingClientRect();
+            return t.left < column.right && t.right > column.left;
+          });
+          for (const tab of under)
+            for (const edge of ["top", "middle", "bottom"] as const) {
+              const b = button.getBoundingClientRect();
+              const t = tab.getBoundingClientRect();
+              const at = {
+                top: t.top,
+                middle: (t.top + t.bottom) / 2,
+                bottom: t.bottom,
+              }[edge];
+              scrollTo({
+                top: scrollY + at - (b.top + b.bottom) / 2,
+                behavior: "instant",
+              });
+              // The page answers a scroll a frame or two later (to-top.js,
+              // site.js's observers).
+              await frames(4);
+              // Its fade played out, so it is fully shown or fully hidden.
+              await Promise.all(
+                button.getAnimations().map((a) => a.finished.catch(() => {})),
+              );
+              const now = tab.getBoundingClientRect();
+              const on = button.getBoundingClientRect();
+              const over =
+                now.left < on.right &&
+                now.right > on.left &&
+                now.top < on.bottom &&
+                now.bottom > on.top;
+              if (!over) continue;
+              brought++;
+              if (getComputedStyle(button).visibility === "visible")
+                sat.push(
+                  `"${tab.textContent!.trim().slice(0, 24)}" (${edge}) at scroll ${Math.round(scrollY)}`,
+                );
+            }
+          return { sat, brought };
+        });
+        sat.push(...found.sat);
+        brought += found.brought;
+      }
+      expect(sat, "tabs the button was shown over").toEqual([]);
+      // Where the page's column reaches the corner, tabs do come under it.
+      if (w < 1760) expect(brought).toBeGreaterThan(0);
+    });
+
+  // The champion panel on a phone, every champion in every language: Play
+  // clear of the element and the name (it sat on the name at 667 px, lead,
+  // 18 Dec), the element's colour set (the language pages' data carried the
+  // translated word, so --el was empty there), every tab's key inside its
+  // tab ("Đánh thường" ran out of a 55 px tab).
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [390, 844],
+  ])
+    test(`the champion panel keeps Play, colour and tabs whole, ${w}x${h}`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const problems: string[] = [];
+      for (const lang of ["", "vi/", "es/", "ja/", "ko/", "zh-Hans/"]) {
+        if (lang) await page.goto(HOME + lang);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator("#champ-name")).not.toBeEmpty();
+        const found = await page.evaluate(async () => {
+          const out: string[] = [];
+          const probe = document.createElement("b");
+          for (const card of document.querySelectorAll<HTMLElement>(
+            ".mon-btn",
+          )) {
+            card.click();
+            await new Promise((r) => requestAnimationFrame(r));
+            const name = document.querySelector("#champ-name")!;
+            const who = name.textContent;
+            const play = document
+              .querySelector(".champ-info > .champ-play")!
+              .getBoundingClientRect();
+            const hit = (r: DOMRect) =>
+              r.left < play.right + 2 &&
+              r.right > play.left - 2 &&
+              r.top < play.bottom + 2 &&
+              r.bottom > play.top - 2;
+            for (const s of ["#champ-el", "#champ-name"])
+              if (hit(document.querySelector(s)!.getBoundingClientRect()))
+                out.push(`${who}: Play on ${s}`);
+            // --el resolves to a colour, not to nothing.
+            probe.style.color = "var(--el)";
+            document.querySelector(".champ")!.append(probe);
+            if (
+              getComputedStyle(probe).color ===
+              getComputedStyle(document.querySelector(".champ")!).color
+            )
+              out.push(`${who}: no element colour`);
+            probe.remove();
+            for (const key of document.querySelectorAll(".champ-info .mv-k")) {
+              const range = document.createRange();
+              range.selectNodeContents(key);
+              const t = range.getBoundingClientRect();
+              const tab = key.closest(".mv")!.getBoundingClientRect();
+              if (t.left < tab.left - 0.5 || t.right > tab.right + 0.5)
+                out.push(
+                  `${who}: tab "${key.textContent}" ${Math.round(t.width)} px in ${Math.round(tab.width)}`,
+                );
+            }
+          }
+          return out;
+        });
+        problems.push(...found.map((f) => `${lang || "en/"} ${f}`));
+      }
+      expect(problems).toEqual([]);
+    });
+
+  // At the foot of the page the corner's button sits below the footer's
+  // links, never on them: the footer's column runs to the gutter, and the
+  // button touched its last language chip at 1694 px (18 Dec).
+  for (const [w, h] of [
+    [1280, 800],
+    [1440, 900],
+    [1694, 1270],
+    [1760, 1000],
+    [1920, 1080],
+  ])
+    test(`back to top keeps off the footer, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      // To the very bottom, again as pictures load and the page grows.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            scrollTo(0, document.documentElement.scrollHeight);
+            return (
+              scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+            );
+          }),
+        )
+        .toBe(true);
+      await expect(page.locator(".to-top.is-shown")).toHaveCount(1);
+      await page.waitForTimeout(300);
+      const clash = await page.evaluate(() => {
+        const b = document.querySelector(".to-top")!.getBoundingClientRect();
+        const near = (r: DOMRect) =>
+          r.width > 0 &&
+          r.left < b.right + 4 &&
+          r.right > b.left - 4 &&
+          r.top < b.bottom + 4 &&
+          r.bottom > b.top - 4;
+        return [...document.querySelectorAll(".foot a, .foot button")]
+          .filter((e) => near(e.getBoundingClientRect()))
+          .map((e) => e.textContent!.trim());
+      });
+      expect(clash).toEqual([]);
+    });
+
+  // The glyphs behind the page drift in its margins only where a margin
+  // has room for them (backdrop.js MARGIN_MIN), masked at the column's edge:
+  // on the home page that edge is the gutter; narrower, they drift in the
+  // bands' gaps instead. The Privacy page keeps its centred column.
+  for (const [w, h, where, mode] of [
+    [1280, 800, "", "in-band"],
+    [1694, 1270, "", "in-band"],
+    [1920, 1080, "", "is-edges"],
+    [2560, 1440, "", "is-edges"],
+    [1694, 1270, "privacy/", "is-edges"],
+  ] as const)
+    test(`the glyphs keep to the margins, ${where || "home"} ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      if (where) await page.goto(HOME + where);
+      await expect(page.locator(`.drift.${mode}`).first()).toBeAttached();
+      if (mode !== "is-edges") {
+        await expect(page.locator(".drift.is-edges")).toHaveCount(0);
+        return;
+      }
+      const seen = await page.evaluate(() => {
+        const layer = document.querySelector<HTMLElement>(".drift.is-edges")!;
+        const probe = document.createElement("b");
+        probe.style.cssText = "position:absolute;width:var(--gap);height:1px";
+        layer.append(probe);
+        const mask = probe.getBoundingClientRect().width;
+        probe.remove();
+        const wrap = document.querySelector(".wrap");
+        const column = wrap
+          ? parseFloat(getComputedStyle(wrap).paddingLeft)
+          : (innerWidth - 1140) / 2;
+        const starts = [...layer.querySelectorAll("i")].map((i) => {
+          const x = i.getBoundingClientRect().left;
+          return Math.min(x, innerWidth - x);
+        });
+        return { mask, column, starts };
+      });
+      expect(seen.mask).toBeCloseTo(seen.column - 16, 0);
+      expect(seen.mask).toBeGreaterThanOrEqual(80);
+      for (const x of seen.starts) expect(x).toBeLessThan(seen.mask);
+    });
+
+  // "Beta on TestFlight" broke in two at 844 px (lead, 18 Dec).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+  ])
+    test(`each store sticker and name is one line, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      // In every language: at 844 px two cards share a row, and the
+      // iPhone card's sticker ran past its card in Vietnamese and Japanese
+      // (21 Dec).
+      for (const lang of ["", "es/", "vi/", "ja/", "ko/", "zh-Hans/"]) {
+        await openSite(page, lang);
+        await page.evaluate(() => document.fonts.ready);
+        // The card's name too: ANDROID ran past its card at 844 px, and
+        // Korean broke both names inside a word (22 Dec).
+        const names = await page.locator(".store-n").evaluateAll((all) =>
+          all.map((n) => {
+            const words = document.createRange();
+            words.selectNodeContents(n);
+            const card = n.closest(".store")!;
+            const pad = parseFloat(getComputedStyle(card).paddingRight);
+            return {
+              text: n.textContent!.trim(),
+              lines: words.getClientRects().length,
+              inside:
+                words.getBoundingClientRect().right <=
+                card.getBoundingClientRect().right - pad + 0.5,
+            };
+          }),
+        );
+        expect(names.length).toBe(2);
+        for (const name of names)
+          expect(name, `${lang || "en"}: ${name.text}`).toMatchObject({
+            lines: 1,
+            inside: true,
+          });
+        for (const sticker of await page.locator(".store-k").all()) {
+          const fit = await sticker.evaluate((k) => {
+            const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
+            const card = k.closest(".store")!.getBoundingClientRect();
+            const r = k.getBoundingClientRect();
+            return {
+              text: k.textContent!.trim(),
+              lines: Math.round(
+                (k.clientHeight -
+                  parseFloat(getComputedStyle(k).paddingTop) -
+                  parseFloat(getComputedStyle(k).paddingBottom)) /
+                  lineHeight,
+              ),
+              inside: r.right <= card.right + 0.5,
+            };
+          });
+          expect(fit, `${lang || "en"}: ${fit.text}`).toMatchObject({
+            lines: 1,
+            inside: true,
+          });
+        }
+      }
+    });
 
   // The first screen says what the game is, offers Play now and shows
   // what's new, at every size (owner, 4 Dec: "players don't have to scroll
   // down so much"); and the whole page stays within a screenful budget, about
   // half of what it was before Round 7 (docs/website.md).
   for (const [w, h, most] of [
-    [390, 844, 7.5],
+    // 7.6 since the Android card's install steps (owner, 21 Dec): +55 px.
+    [390, 844, 7.6],
     [667, 375, 10],
     [844, 390, 9.5],
     [1440, 900, 5.5],
@@ -406,10 +710,19 @@ test.describe("website", () => {
   // resolution"): every picture on show, in every tab, has at least the
   // pixels it is drawn at (its drawn size times the screen's density, a
   // little slack for rounding), on a 3x phone both ways and a 2x desktop.
+  //
+  // The full-bleed hero's paintings (.hero-slide) have a little slack: the
+  // owner found them blurry on a 1694 x 1270 window (18 Dec), so each now
+  // comes in widths up to 3840 px from a 4x master (make-images.py,
+  // PAINTING_MASTERS), and none is drawn more than 1.2x past its file's
+  // pixels: srcset steps and the slow drift's 3% need the rest.
+  const HERO_UPSCALE_CAP = 1.2;
   for (const [w, h, dpr] of [
     [390, 844, 3],
     [852, 393, 3],
     [1440, 900, 2],
+    [1694, 1270, 1],
+    [1694, 1270, 2],
   ])
     test(`every picture is sharp at ${w}x${h} (${dpr}x)`, async ({
       browser,
@@ -425,34 +738,40 @@ test.describe("website", () => {
         await openSite(page);
         const soft = new Map<string, string>();
         const look = async () => {
-          const found = await page.evaluate(async (dpr) => {
-            const out: string[] = [];
-            for (const img of document.querySelectorAll("img")) {
-              if (!img.offsetParent || !img.currentSrc) continue;
-              if (img.currentSrc.endsWith(".svg")) continue;
-              const r = img.getBoundingClientRect();
-              if (r.width < 60) continue;
-              img.loading = "eager";
-              await img.decode().catch(() => {});
-              // The file's own pixels (naturalWidth is divided by the
-              // density srcset chose).
-              const file = new Image();
-              file.src = img.currentSrc;
-              await file.decode().catch(() => {});
-              const cover = getComputedStyle(img).objectFit === "cover";
-              const fileRatio = file.naturalWidth / file.naturalHeight;
-              // A picture cut to cover a wider box is drawn by its height.
-              const drawn =
-                cover && fileRatio > r.width / r.height
-                  ? r.height * fileRatio
-                  : r.width;
-              if (file.naturalWidth < drawn * dpr * 0.9)
-                out.push(
-                  `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
-                );
-            }
-            return out;
-          }, dpr);
+          const found = await page.evaluate(
+            async ([dpr, cap]) => {
+              const out: string[] = [];
+              for (const img of document.querySelectorAll("img")) {
+                if (!img.offsetParent || !img.currentSrc) continue;
+                if (img.currentSrc.endsWith(".svg")) continue;
+                const r = img.getBoundingClientRect();
+                if (r.width < 60) continue;
+                img.loading = "eager";
+                await img.decode().catch(() => {});
+                // The file's own pixels (naturalWidth is divided by the
+                // density srcset chose).
+                const file = new Image();
+                file.src = img.currentSrc;
+                await file.decode().catch(() => {});
+                const cover = getComputedStyle(img).objectFit === "cover";
+                const fileRatio = file.naturalWidth / file.naturalHeight;
+                // A picture cut to cover a wider box is drawn by its height.
+                const drawn =
+                  cover && fileRatio > r.width / r.height
+                    ? r.height * fileRatio
+                    : r.width;
+                const enough = img.closest(".hero-slide")
+                  ? file.naturalWidth * cap >= r.width * dpr
+                  : file.naturalWidth >= drawn * dpr * 0.9;
+                if (!enough)
+                  out.push(
+                    `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
+                  );
+              }
+              return out;
+            },
+            [dpr, HERO_UPSCALE_CAP] as const,
+          );
           for (const f of found) soft.set(f.split(" ")[0], f);
         };
         await look();
@@ -526,44 +845,168 @@ test.describe("website", () => {
   });
 
   // The hero's paintings (owner, 4 Dec: "some have too much left over at
-  // the bottom; fix the crop"): each is framed round its fighters with its
-  // own --fx, --fy and --z, never zoomed past 1.15 (sharp from a 1536 px
-  // painting on a 2x desktop) and never leaving a gap at an edge.
-  test("each hero painting is framed round its fighters, with no gap", async ({
+  // the bottom; fix the crop"; 18 Dec: "the painting spread full"): each
+  // covers its whole frame, edge to edge, at every size, zoomed by its own
+  // --z (at most 1.15).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [1280, 800],
+    [1440, 900],
+    [1694, 1270],
+    [2560, 1440],
+  ])
+    test(`each hero painting covers its frame, ${w}x${h}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const slides = await page.locator(".hero-slide").evaluateAll((els) =>
+        els.map((el) => {
+          const cs = getComputedStyle(el);
+          const art = el.getBoundingClientRect();
+          const img = el.querySelector("img")!.getBoundingClientRect();
+          return {
+            set: ["--fy", "--z", "--left", "--right"].every((k) =>
+              cs.getPropertyValue(k),
+            ),
+            z: Number(cs.getPropertyValue("--z")),
+            covers:
+              img.left <= art.left + 0.5 &&
+              img.top <= art.top + 0.5 &&
+              img.right >= art.right - 0.5 &&
+              img.bottom >= art.bottom - 0.5,
+          };
+        }),
+      );
+      expect(slides.length).toBe(13);
+      for (const [i, s] of slides.entries()) {
+        expect(s, `slide ${i + 1}`).toMatchObject({ set: true, covers: true });
+        expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
+      }
+    });
+
+  // The fighters stay clear of the words (lead, 18 Dec: a New chip sat on
+  // a fighter's face). Held upright, the painting starts under the chips;
+  // wide or held sideways, see the next test.
+  test("held upright, the hero's painting starts under its words", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openSite(page);
-    const slides = await page.locator(".hero-slide").evaluateAll((els) =>
-      els.map((el) => {
-        const cs = getComputedStyle(el);
-        // The frame's inside, within its border.
-        const frame = el.parentElement!;
-        const box = frame.getBoundingClientRect();
-        const art = {
-          left: box.left + frame.clientLeft,
-          top: box.top + frame.clientTop,
-          right: box.left + frame.clientLeft + frame.clientWidth,
-          bottom: box.top + frame.clientTop + frame.clientHeight,
-        };
-        const img = el.querySelector("img")!.getBoundingClientRect();
-        return {
-          set: ["--fx", "--fy", "--z"].every((k) => cs.getPropertyValue(k)),
-          z: Number(cs.getPropertyValue("--z")),
-          covers:
-            img.left <= art.left + 0.5 &&
-            img.top <= art.top + 0.5 &&
-            img.right >= art.right - 0.5 &&
-            img.bottom >= art.bottom - 0.5,
-        };
-      }),
-    );
-    expect(slides.length).toBe(13);
-    for (const [i, s] of slides.entries()) {
-      expect(s.set, `slide ${i + 1}`).toBe(true);
-      expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
-      expect(s.covers, `slide ${i + 1}`).toBe(true);
+    for (const [w, h] of [
+      [360, 740],
+      [390, 844],
+      [430, 932],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const gap = await page.evaluate(
+        () =>
+          document.querySelector(".hero-art")!.getBoundingClientRect().top -
+          document.querySelector(".hero > .new")!.getBoundingClientRect()
+            .bottom,
+      );
+      // Its inked top (18%) may slide 14 px under the chips, no more.
+      expect(gap, `${w}x${h}`).toBeGreaterThanOrEqual(-14.5);
     }
+  });
+
+  // Wide, every slide's fighters stand whole inside the window (lead,
+  // 18 Dec: a fighter must never be cut by the window's edge), from where
+  // its leftmost fighter starts (--left) to where its rightmost ends
+  // (--right), both shares of the painting's width; and clear of the words
+  // too wherever a placement that covers the frame allows it (the owner's
+  // 1694 x 1270 window put a fighter under them; 18 Dec, the painting
+  // spreads full, so a painting whose fighters stand at its left keeps them
+  // there, under the words' ombre). In the longest languages too.
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [1280, 800],
+    [1440, 900],
+    [1694, 1270],
+    [1920, 1080],
+    [2560, 1440],
+  ])
+    test(`each painting's fighters stand whole, clear of the words where there is room, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: w, height: h });
+      for (const lang of ["", "es/", "vi/"]) {
+        await openSite(page, lang);
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page.locator(".hero-slide").evaluateAll((els) => {
+          const words = Math.max(
+            ...[".hero h1", ".hero .cta", ".hero .lede"].map(
+              (s) => document.querySelector(s)!.getBoundingClientRect().right,
+            ),
+          );
+          return els.map((el) => {
+            const cs = getComputedStyle(el);
+            const share = (k: string) => Number(cs.getPropertyValue(k));
+            const img = el.querySelector("img")!.getBoundingClientRect();
+            const start = img.left + share("--left") * img.width;
+            const end = img.left + share("--right") * img.width;
+            // As far right as the painting can sit while it covers the frame
+            // and its rightmost fighter stays in (2% margin): from there, can
+            // the group clear the words (1% margin)?
+            const rightmost = Math.min(
+              0,
+              innerWidth * 0.98 - share("--right") * img.width,
+            );
+            return {
+              start: Math.round(start),
+              end: Math.round(end),
+              words,
+              fits:
+                rightmost + share("--left") * img.width >=
+                words + innerWidth * 0.01 + 1,
+            };
+          });
+        });
+        for (const [i, r] of rows.entries()) {
+          const at = `${lang || "en/"} slide ${i + 1}`;
+          expect(r.start, at).toBeGreaterThanOrEqual(0);
+          expect(r.end, at).toBeLessThanOrEqual(w);
+          if (r.fits) expect(r.start, at).toBeGreaterThan(r.words);
+        }
+      }
+    });
+
+  // The hero's words read on every painting, not only the first (owner,
+  // 18 Dec: the ink behind them is now a soft gradient, not a band).
+  test.describe("the hero's words on every painting", () => {
+    // The measure hides the words with a style of its own, which the live
+    // CSP would refuse (as in "easy to read", below).
+    test.use({ bypassCSP: true });
+    for (const [w, h] of [
+      [1440, 900],
+      [1694, 1270],
+    ])
+      test(`the hero's words keep their contrast on every painting, ${w}x${h}`, async ({
+        page,
+      }) => {
+        test.setTimeout(180_000);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page);
+        await page.evaluate(() => document.fonts.ready);
+        const n = await page.locator(".hero-slide").count();
+        const low: string[] = [];
+        for (let i = 1; i <= n; i++) {
+          if (i > 1) {
+            await page.locator('.hero-step[data-turn="1"]').click();
+            await expect(page.locator(".hero-at")).toHaveText(String(i));
+          }
+          await page.evaluate(() =>
+            document
+              .querySelector<HTMLImageElement>(".hero-slide.is-on img")!
+              .decode(),
+          );
+          await settle(page);
+          low.push(...(await lowContrast(page, `slide ${i}`)));
+        }
+        expect(low).toEqual([]);
+      });
   });
 
   // The game left open beta (owner, 8 Dec 2026): the hero keeps its one
@@ -651,7 +1094,7 @@ test.describe("website", () => {
             b.bottom <= a.top;
           expect(apart, `${a.c} / ${b.c}`).toBe(true);
         }
-      expect(errors).toEqual([]);
+      expect(siteErrors()).toEqual([]);
     });
 
   // The Plaza is a tab of Ways to play (Round 7; it was a band of its own):
@@ -868,13 +1311,20 @@ test.describe("website", () => {
             new RegExp(id, "i"),
           );
           await settle(page);
+          await page.evaluate(() =>
+            document
+              .querySelector(".champ-stage")!
+              .scrollIntoView({ block: "start" }),
+          );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:top`)));
           await page.evaluate(() =>
-            document.querySelector("#champ")!.scrollTo(0, 1e5),
+            document
+              .querySelector(".champ-info")!
+              .scrollIntoView({ block: "end" }),
           );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:end`)));
-          await page.click(".champ-x");
-          await expect(page.locator("#champ")).toHaveJSProperty("open", false);
         }
         expect(low).toEqual([]);
       });
@@ -1023,6 +1473,99 @@ test.describe("website", () => {
   // leaving, titles and cards in and out, the boss faces and the phone.
   // CSS timelines only; none of it where they are missing or motion is
   // paused.
+  // Each phone gets its own way in (site.js): the App Store app on an iPhone
+  // or iPad, the steps to install from Chrome on Android (owner, 21 Dec
+  // 2026), each in place of the hero's Champions; other devices keep the
+  // page as it was. Android's card is on every device, and no store is
+  // named for it (its Play listing isn't live).
+  const ANDROID_UA =
+    "Mozilla/5.0 (Linux; Android 15; Pixel 8a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
+  const IPHONE_UA =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+  /** Which of the device-only buttons show. */
+  const wayIn = (page: Page) =>
+    page.evaluate(() => {
+      const shown = (sel: string) =>
+        [...document.querySelectorAll<HTMLElement>(sel)].map(
+          (el) => el.getClientRects().length > 0,
+        );
+      return {
+        champions: shown('.hero .cta a[href="#champions"]'),
+        iphone: shown('a[href="/iphone/"].btn'),
+        android: shown('a[href="#android-install"]'),
+      };
+    });
+  const noStoreNamed = async (page: Page) => {
+    expect(await page.locator("body").innerText()).not.toMatch(
+      /Google Play|Play Store/i,
+    );
+    await expect(page.locator("#android-install")).toBeVisible();
+  };
+
+  test.describe("on an Android phone", () => {
+    test.use({ userAgent: ANDROID_UA });
+    for (const [w, h] of [
+      [390, 844],
+      [667, 375],
+    ])
+      test(`Install on Android, in the hero and Mobile, ${w}x${h}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page);
+        expect(await wayIn(page)).toEqual({
+          champions: [false],
+          iphone: [false, false],
+          android: [true, true],
+        });
+        await noStoreNamed(page);
+        // Each sits in its row as its neighbours do: one height, a
+        // thumb's size.
+        for (const row of await page
+          .locator(".cta:has(a[href='#android-install'])")
+          .all()) {
+          const heights = await row
+            .locator("a:visible")
+            .evaluateAll((as) =>
+              as.map((a) => Math.round(a.getBoundingClientRect().height)),
+            );
+          expect(heights.length).toBe(2);
+          expect(heights[0]).toBe(heights[1]);
+          expect(heights[0]).toBeGreaterThanOrEqual(44);
+        }
+        // The hero's button leads to the steps.
+        await page.locator('.hero a[href="#android-install"]').click();
+        await expect(page.locator("#android-install")).toBeInViewport();
+      });
+  });
+
+  test.describe("on an iPhone", () => {
+    test.use({ userAgent: IPHONE_UA });
+    test("Get the app, no Android button", async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openSite(page);
+      expect(await wayIn(page)).toEqual({
+        champions: [false],
+        iphone: [true, true],
+        android: [false, false],
+      });
+      await noStoreNamed(page);
+    });
+  });
+
+  test("on a desktop, the page as it was, with the Android steps", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSite(page);
+    expect(await wayIn(page)).toEqual({
+      champions: [true],
+      iphone: [false, true],
+      android: [false, false],
+    });
+    await noStoreNamed(page);
+  });
+
   test.describe("scroll-driven motion", () => {
     /** The animations that follow the scroll, by name, and their progress. */
     const scrollDriven = (page: Page) =>
@@ -1226,6 +1769,42 @@ test.describe("website", () => {
         expect(Math.abs(before.turn - after.turn), sel).toBeLessThan(0.02);
       }
     });
+
+    for (const [w, h] of [
+      [1440, 900],
+      [1920, 1080],
+    ])
+      test(`a chapter's painting drifts inside its box, slack even, ${w}x${h}`, async ({
+        page,
+      }) => {
+        // The owner, 21 Dec: the Play and Shop paintings were cut at the
+        // top. The drift's extra height was pulled up by a margin, whose
+        // percentage is of the box's width, so far more hid above the box
+        // than below it.
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page);
+        const fits = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".chap-art")].map(
+            (box) => {
+              const img = box.querySelector("img")!;
+              const boxH = box.clientHeight;
+              const imgH = img.offsetHeight;
+              // The layout's place, without the drift's transform.
+              const above = -img.offsetTop;
+              const below = img.offsetTop + imgH - boxH;
+              // The drift moves it 8% of its own height each way.
+              const drift = 0.08 * imgH;
+              return { above, below, drift };
+            },
+          ),
+        );
+        expect(fits.length).toBeGreaterThanOrEqual(2);
+        for (const { above, below, drift } of fits) {
+          expect(Math.abs(above - below)).toBeLessThan(1.5);
+          expect(above).toBeGreaterThanOrEqual(drift);
+          expect(below).toBeGreaterThanOrEqual(drift);
+        }
+      });
 
     test("with motion paused, nothing follows the scroll", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });

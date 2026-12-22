@@ -40,6 +40,7 @@ import {
 import { t } from "./i18n";
 import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
+import { fadeInByFrames } from "./lobby/frame-fade";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -198,9 +199,13 @@ export function chosenLobbyMode(): LobbyMode | null {
  * against an Easy bot first, then Quick Match (a real player when one is
  * searching, else a labelled bot). A 1v1 Duel is a private room that waits
  * for a second player: PLAY never leaves anyone waiting alone by default.
+ * The picked mode is this device's, not the account's: a new account on a
+ * phone that played before still gets its Easy bot first (owner, 20 Dec
+ * 2026: a new account's PLAY went to Quick Match's countdown).
  */
 export function savedLobbyMode(firstMatchDone = false): LobbyMode {
-  return chosenLobbyMode() ?? (firstMatchDone ? "quick" : "bot-easy");
+  if (!firstMatchDone) return "bot-easy";
+  return chosenLobbyMode() ?? "quick";
 }
 /**
  * A party can't play a bot match: when nobody picked a mode, PLAY gives it
@@ -257,11 +262,6 @@ export type LobbyAction =
   | "guide"
   | "spire"
   | "more-play";
-/**
- * Six, so each is a finger (44 pt) tall on every phone. The Wardrobe is the
- * Shop's other tab (the same screen), and the Journey has its star in the
- * Lobby's top-right corner at every size.
- */
 /** The corner's entrance (the star, the guide card), by keyframes name
  * (themes/poster/lobby.css). */
 const CARD_ENTRANCE = new Set([
@@ -269,9 +269,16 @@ const CARD_ENTRANCE = new Set([
   "poster-card-pop",
   "poster-card-fill",
 ]);
-const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
+/**
+ * Six at most, so each is a finger (44 pt) tall on every phone. The
+ * Wardrobe sits under the Shop (owner, 16 Dec): the Shop sells, the
+ * Wardrobe holds what you own (your outfit and My Pets). The Journey has
+ * its star in the Lobby's top-right corner at every size.
+ */
+export const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["fighters", t("hub.rail.fighters"), "user"],
   ["shop", t("hub.rail.shop"), "shop"],
+  ["wardrobe", t("hub.rail.wardrobe"), "wardrobe"],
   ["missions", t("hub.rail.missions"), "missions"],
   ["ranks", t("hub.rail.ranks"), "leaderboard"],
   ["friends", t("hub.rail.friends"), "friends"],
@@ -1079,7 +1086,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const covered = !!document.querySelector(
       // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
       // (play-modes.ts).
-      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen",
+      // A story comic too (story/comic/), over the whole screen.
+      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen, .story-comic",
     );
     layer.classList.toggle("is-covered", covered);
     // The den (lobby-dens.css): it moves whenever any of it can be seen,
@@ -1159,11 +1167,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * way (back from a battle, the Lobby is built again) the still artwork
    * stays hidden instead of showing and then being swapped for the rig in
    * a slightly different pose (docs/loading-screens.md). Never for long:
-   * past ARRIVE_MS the still artwork shows, as on Low graphics.
+   * past ARRIVE_MS the still artwork shows, as on Low graphics, and the
+   * rig fades in over it when it is ready (swapToRig), never popping in.
    */
   let arriveTimer: ReturnType<typeof setTimeout> | undefined;
   let arriveWatch: MutationObserver | undefined;
-  let revealFrame = 0;
+  let stopReveal = () => {};
+  let stopSwap = () => {};
   const arrived = () => {
     clearTimeout(arriveTimer);
     arriveWatch?.disconnect();
@@ -1171,42 +1181,58 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const art = layer.querySelector<HTMLElement>("#lobby-fighter-art");
     if (!art?.classList.contains("is-arriving")) return;
     art.classList.remove("is-arriving");
+    // The still artwork shows: the rig, still on its way, swaps in softly.
+    if (!closed && !art.classList.contains("is-ready")) watchForRig(art);
     if (closed || !uiMotion()) return;
     reveal(art);
   };
+  /** Once the live rig is ready over the still artwork, fade it in. */
+  const watchForRig = (art: HTMLElement) => {
+    arriveWatch = new MutationObserver(() => {
+      if (!art.classList.contains("is-ready")) return;
+      arriveWatch?.disconnect();
+      arriveWatch = undefined;
+      if (!closed && uiMotion()) swapToRig(art);
+    });
+    arriveWatch.observe(art, { attributes: true, attributeFilter: ["class"] });
+  };
   /**
-   * The fade-in, paced by frames drawn rather than by the clock: the live
-   * rig is ready in the Lobby's busiest moment (the renderer booting, its
-   * first poses painted), and a phone then draws a frame every 100–250 ms,
-   * so a 0.22 s CSS transition was over in one or two frames and the
-   * fighter seemed to blink in (owner, back from the Plaza, 24 Nov 2026).
-   * Each frame moves at most 1/REVEAL_FRAMES of the way, so the fade always
-   * shows; on a quick device it takes REVEAL_MS. Opacity only (the
-   * compositor's work), no layout read.
+   * The rig fades in over the still artwork (owner, 16 Dec 2026: effects
+   * fade, never blink): the still stays drawn under it (.is-swapping) while
+   * the rig's canvas comes up, paced by frames as reveal() is, then steps
+   * aside as it does once the rig is ready.
+   */
+  const swapToRig = (art: HTMLElement) => {
+    const canvas = art.querySelector<HTMLCanvasElement>(":scope > canvas");
+    if (!canvas) return;
+    stopSwap();
+    art.classList.add("is-swapping");
+    stopSwap = fadeInByFrames({
+      ms: REVEAL_MS,
+      frames: REVEAL_FRAMES,
+      apply: (opacity) => (canvas.style.opacity = opacity),
+      live: () =>
+        !closed && art.isConnected && art.classList.contains("is-ready"),
+      done: () => {
+        art.classList.remove("is-swapping");
+        canvas.style.removeProperty("opacity");
+      },
+    });
+  };
+  /**
+   * The fade-in, paced by frames drawn (fadeInByFrames): the live rig is
+   * ready in the Lobby's busiest moment (the renderer booting, its first
+   * poses painted), when a phone draws a frame every 100–250 ms.
    */
   const reveal = (art: HTMLElement) => {
-    cancelAnimationFrame(revealFrame);
-    let shown = 0;
-    let last: number | undefined;
-    art.style.opacity = "0";
-    const step = (now: number) => {
-      if (closed || !art.isConnected) return;
-      // The first frame only starts the clock: it is often the long one.
-      if (last !== undefined)
-        shown = Math.min(
-          1,
-          shown + Math.min((now - last) / REVEAL_MS, 1 / REVEAL_FRAMES),
-        );
-      last = now;
-      if (shown >= 1) {
-        art.style.removeProperty("opacity");
-        return;
-      }
-      // Ease out: quick to show, soft to land.
-      art.style.opacity = (1 - (1 - shown) ** 3).toFixed(3);
-      revealFrame = requestAnimationFrame(step);
-    };
-    revealFrame = requestAnimationFrame(step);
+    stopReveal();
+    stopReveal = fadeInByFrames({
+      ms: REVEAL_MS,
+      frames: REVEAL_FRAMES,
+      apply: (opacity) => (art.style.opacity = opacity),
+      live: () => !closed && art.isConnected,
+      done: () => art.style.removeProperty("opacity"),
+    });
   };
   const arrive = () => {
     const art = $("lobby-fighter-art");
@@ -1722,7 +1748,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       for (const timer of greetTimers) clearTimeout(timer);
       greetTimers.clear();
       arrived();
-      cancelAnimationFrame(revealFrame);
+      stopReveal();
+      stopSwap();
       releaseParkedLobbyRig();
       // Only a rig already drawn: one still loading would go on painting
       // the fighter's parts while the Plaza starts, for nothing.
@@ -1759,12 +1786,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 
 /**
  * The full-screen layers that hide the Lobby whole (PLAY's mode screen,
- * Rooms, Raids and the Spire): the den pauses under them and nowhere else while the Lobby is
+ * Rooms, Raids and the Spire, a story comic): the den pauses under them and nowhere else while the Lobby is
  * up. A new full-screen layer adds its selector here, and sets
  * `data-ui-leaving` on itself in the task it starts to leave in:
  * syncCovered hears of that attribute, and the den moves from that frame.
  */
-export const LOBBY_HIDERS = [".play-modes", ".rooms-screen", ".raid-screen"];
+export const LOBBY_HIDERS = [
+  ".play-modes",
+  ".rooms-screen",
+  ".raid-screen",
+  ".story-comic",
+];
 const AWAY = LOBBY_HIDERS.map(
   (layer) => `${layer}:not([data-ui-leaving])`,
 ).join(", ");

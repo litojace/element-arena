@@ -257,6 +257,20 @@ window.fetch = async (input, init) => {
   );
   if (url.pathname.startsWith("/api/")) {
     if (url.pathname === "/api/health") return Response.json({ ok: true });
+    // The story's state (GET /api/story?content=n): window.__story is what
+    // the server answers, and each ask's query is pushed to
+    // window.__storyAsks. Without it the route is missing (404), as while
+    // the server's switch is off (apps/server/src/story/routes.ts).
+    if (url.pathname === "/api/story") {
+      const s = window as unknown as {
+        __story?: unknown;
+        __storyAsks?: string[];
+      };
+      (s.__storyAsks ??= []).push(url.search);
+      return s.__story
+        ? Response.json(s.__story)
+        : Response.json({ error: "Not found" }, { status: 404 });
+    }
     // The fighter kept with the account (migration 108): window.__savedFighter
     // is what the account has; each save is pushed to window.__fighterSaves.
     if (url.pathname === "/api/account/fighter") {
@@ -448,13 +462,26 @@ window.fetch = async (input, init) => {
     };
     if (w.__serverTime) headers["X-Server-Time"] = String(w.__serverTime);
     // The Founder pack (window.__founder: what GET /api/founder answers; a
-    // receipt sent to /api/founder/apple|google grants it). Without it the
-    // route is missing, as on a server before the pack.
+    // receipt sent to /api/founder/apple|google grants it, or gets
+    // window.__founderReply when a spec sets one: { status, body }, such as
+    // the 409 for a purchase of another game account). Without it the route
+    // is missing, as on a server before the pack.
     const founder = (window as any).__founder as
       | { owned: boolean; canBuy: boolean; accountToken: string | null }
       | undefined;
     if (founder && url.pathname === "/api/founder")
       return new Response(JSON.stringify(founder), { status: 200, headers });
+    const founderReply = (window as any).__founderReply as
+      { status: number; body: unknown } | undefined;
+    if (
+      founder &&
+      founderReply &&
+      /^\/api\/founder\/(apple|google)$/.test(url.pathname)
+    )
+      return new Response(JSON.stringify(founderReply.body), {
+        status: founderReply.status,
+        headers,
+      });
     if (founder && /^\/api\/founder\/(apple|google)$/.test(url.pathname)) {
       Object.assign(founder, {
         owned: true,

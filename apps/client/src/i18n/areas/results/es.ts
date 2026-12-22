@@ -68,11 +68,12 @@ const lines: Lines<typeof results> = {
   "results.source.season": "Premio del tier {tier} de temporada",
 
   "results.slot.title": "Título",
-  "results.slot.skin": "Colores",
   "results.slot.frame": "Marco de retrato",
   "results.slot.aura": "Aura",
   "results.slot.entrance": "Entrada",
   "results.slot.victory": "Pose de victoria",
+  "results.slot.coins": "Monedas",
+  "results.slot.shards": "Fragmentos del Vacío",
   "results.reveal.bossRaids": "Raids de jefes",
   "results.reveal.aria": "Nueva recompensa desbloqueada",
   "results.reveal.count": "Nueva recompensa · {i} de {n}",
@@ -88,6 +89,12 @@ const lines: Lines<typeof results> = {
   "results.reveal.equippedHint": "¡Listo! Se ve en todos tus luchadores.",
   "results.reveal.failed":
     "No se pudo equipar ahora. Inténtalo otra vez o usa el Vestidor.",
+  // A pack handed over at once (results/reward-pack.ts).
+  "results.pack.equipAll": "Equipar todo",
+  "results.pack.hint": "O póntelos después en el Vestidor.",
+  "results.pack.equippedHint": "¡Todo puesto! Ve a presumir al Lobby.",
+  "results.pack.failed":
+    "No se pudo equipar todo ahora. Inténtalo otra vez o usa el Vestidor.",
 
   "results.recap.you": "tú",
   "results.recap.player": "Jugador",

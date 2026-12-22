@@ -1019,10 +1019,14 @@
 .lobby-card[hidden] {
   display: none;
 }
+/* Each ping rises out of nothing, never starts at full (blinks fade). */
 @keyframes lobby-badge-ping {
   0% {
-    opacity: 1;
+    opacity: 0;
     transform: scale(0.8);
+  }
+  15% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
@@ -1715,4 +1719,13 @@ body.hub-active #account-coins > * {
 }
 .ai-pips > i.on {
   background: var(--ai);
+}
+/* The live rig fading in over the still artwork it replaces, when the rig
+   was ready only after the still had shown (lobby-screen.ts swapToRig): the
+   still stays drawn under the canvas until the fade is over, so the fighter
+   never pops from one pose to the other. */
+.lobby-fighter-art.is-ready.is-swapping
+  :is(.fighter-character, .fighter-scarf) {
+  display: inline;
+  visibility: visible;
 }

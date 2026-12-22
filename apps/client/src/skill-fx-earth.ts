@@ -443,7 +443,7 @@ function mountainWake(
     // A second, slower ring of dust and stone behind the first.
     if (k > 0.2) {
       const kk = (k - 0.2) / 0.8;
-      fx.shockwave(x, y, 60 + 230 * ease(kk), kk, SAND, 9);
+      fx.shockwave(x, y, 60 + 230 * ease(kk), kk, SAND, 9, 0.82, true, 0.12);
     }
     for (const sp of [...spires].sort((p, q) => p.dy - q.dy)) {
       const kk = Math.max(0, Math.min(1, (k - sp.delay) / 0.75));
@@ -853,8 +853,7 @@ function landslideWindup(
           .fillTriangle(sx - 7, sy, sx + 7, sy, sx, sy - lift);
       }
     }
-  if (!fx.reduced && Math.floor(now / 60) % 2 === 0)
-    g.scene.cameras.main.shake(60, 0.001 * k, false);
+  if (Math.floor(now / 60) % 2 === 0) fx.shake(60, 0.001 * k);
 }
 /**
  * Landslide's dig-in (High and Medium): the ground at the start heaves, a
@@ -971,7 +970,17 @@ function landslideEruption(
     fissures(fx, x, y, 9, r * 1.5, k * 2, 1 - k, 73);
     if (k > 0.12) {
       const kk = (k - 0.12) / 0.88;
-      fx.shockwave(x, y, r * (0.9 + 0.7 * ease(kk)), kk, SAND, 8);
+      fx.shockwave(
+        x,
+        y,
+        r * (0.9 + 0.7 * ease(kk)),
+        kk,
+        SAND,
+        8,
+        0.82,
+        true,
+        0.12,
+      );
     }
     for (const s of outer) {
       const kk = Math.max(0, Math.min(1, (k - s.delay) / 0.6));

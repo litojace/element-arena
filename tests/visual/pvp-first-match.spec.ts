@@ -90,6 +90,41 @@ test("signed out at 956x440: what stands between install and the Lobby", async (
   }
 });
 
+test("a new account on a phone that played Quick Match before still gets the Easy bot", async ({
+  browser,
+}) => {
+  // The Lobby's remembered mode is the device's, not the account's (owner,
+  // 20 Dec 2026: a new account's PLAY went to Quick Match's countdown).
+  const context = await browser.newContext(PHONE);
+  try {
+    const page = await context.newPage();
+    await newPlayer(page);
+    await page.addInitScript(() =>
+      localStorage.setItem("arena-lobby-mode", "quick"),
+    );
+    await openHub(page);
+    await page.evaluate(() => ((window as any).__emitted = []));
+    await page.locator("#lobby-play").tap();
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as any).__emitted.map((e: any) => e.ev)),
+      )
+      .toContain("bot-match");
+    const events = await page.evaluate(() =>
+      (window as any).__emitted.map((e: any) => e.ev),
+    );
+    expect(events).not.toContain("quick-join");
+    const sent = await page.evaluate(
+      () =>
+        (window as any).__emitted.find((e: any) => e.ev === "bot-match").data,
+    );
+    expect(sent.difficulty).toBe("easy");
+    await expect(page.locator(".play-modes")).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
 test("a new player's first PLAY at 956x440 is one tap to an Easy bot, coached for touch", async ({
   browser,
 }, info) => {

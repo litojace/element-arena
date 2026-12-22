@@ -12,6 +12,7 @@ import {
   spireCourtLayout,
 } from "../../packages/shared/src/spire-court";
 import { SPIRE_BUILT_TOP } from "../../packages/shared/src/spire";
+import { RAID_OVERSCROLL } from "../../apps/client/src/raid-camera";
 import { somnaraPads } from "../../packages/shared/src/raid-somnara";
 import { ASCENDANT_SNOOZAKU } from "../../packages/shared/src/raid-ascendant";
 import { PRISMATAIL } from "../../packages/shared/src/raid-prismatail";
@@ -88,12 +89,12 @@ async function climb(page: Page, floor: number, ceiling?: number) {
 }
 /** What the scene shows of the Spire's court, once its floor is drawn. */
 async function court(page: Page) {
-  // Floor 10's court is the Cragmuff picture: it may still be decoding a
-  // moment after the battle opens, so wait for the floor itself.
-  await page.waitForFunction(
-    () =>
-      !!(window as any).__spireGame?.scene.getScene("arena")?.floor?.texture,
-  );
+  // The court is painted off the frame (court-paint/) and shows once every
+  // picture of it is in: wait for that, not only for the battle.
+  await page.waitForFunction(() => {
+    const scene = (window as any).__spireGame?.scene.getScene("arena");
+    return !!scene?.floorArena && scene.floorPending.size === 0;
+  });
   return page.evaluate(() => {
     const scene = (window as any).__spireGame.scene.getScene("arena");
     const named = (prefix: string) =>
@@ -154,11 +155,13 @@ for (const size of SIZES)
         await page.waitForTimeout(600);
         const c = await court(page);
         // Desktop and tablets: the whole court is in view (the raid camera).
-        // Phones follow the raider: the court covers the screen, never past
-        // its edges (at most its full width: RAID_FOLLOW_ZOOM is 1).
+        // Phones follow the raider, halfway between the whole court and
+        // PvP's zoom (raid-camera.ts, raidFollowZoom): never further out
+        // than the whole court, which a phone's wide screen shows with its
+        // sky past the side walls.
         if (size.phone && size.height <= 600) {
-          expect(c.view.w).toBeLessThanOrEqual(1600.5);
-          expect(c.view.h).toBeLessThanOrEqual(900.5);
+          expect(c.view.w).toBeLessThanOrEqual(1600 + 2 * RAID_OVERSCROLL);
+          expect(c.view.h).toBeLessThan(899);
         } else {
           expect(c.view.w).toBeGreaterThanOrEqual(1599);
           expect(c.view.h).toBeGreaterThanOrEqual(899);
@@ -2665,11 +2668,11 @@ test("floor 50: Prismell's Sun Atrium with its summit grade, painted on floor 49
     await shot5(page, "z5-floor-50-atrium-summit-844x390");
     // The raid's own floor, painted beside it (test-side only: it never
     // shows), to measure against.
-    await page.evaluate(() =>
-      (window as any).__spireGame.scene
-        .getScene("arena")
-        .floorTexture("sun-atrium"),
-    );
+    // (Painted off the frame, court-paint/: asked for, then waited for.)
+    await page.evaluate(() => {
+      const scene = (window as any).__spireGame.scene.getScene("arena");
+      scene.ground.ask(scene.floorJob("sun-atrium"));
+    });
     await page.waitForFunction(() =>
       (window as any).__spireGame.scene
         .getScene("arena")
@@ -3371,11 +3374,11 @@ test("floor 60: Lumiwick's Sky Terrace with its summit grade, painted on floor 5
     await shot6(page, "z6-floor-60-terrace-summit-844x390");
     // The raid's own floor, painted beside it (test-side only: it never
     // shows), to measure against.
-    await page.evaluate(() =>
-      (window as any).__spireGame.scene
-        .getScene("arena")
-        .floorTexture("sky-terrace"),
-    );
+    // (Painted off the frame, court-paint/: asked for, then waited for.)
+    await page.evaluate(() => {
+      const scene = (window as any).__spireGame.scene.getScene("arena");
+      scene.ground.ask(scene.floorJob("sky-terrace"));
+    });
     await page.waitForFunction(() =>
       (window as any).__spireGame.scene
         .getScene("arena")
@@ -4074,11 +4077,11 @@ test("floor 70: the Storm Twins' Conductor Ring with its summit grade, painted o
     await shot7(page, "z7-floor-70-ring-summit-844x390");
     // The raid's own floor, painted beside it (test-side only: it never
     // shows), to measure against.
-    await page.evaluate(() =>
-      (window as any).__spireGame.scene
-        .getScene("arena")
-        .floorTexture("conductor-ring"),
-    );
+    // (Painted off the frame, court-paint/: asked for, then waited for.)
+    await page.evaluate(() => {
+      const scene = (window as any).__spireGame.scene.getScene("arena");
+      scene.ground.ask(scene.floorJob("conductor-ring"));
+    });
     await page.waitForFunction(() =>
       (window as any).__spireGame.scene
         .getScene("arena")

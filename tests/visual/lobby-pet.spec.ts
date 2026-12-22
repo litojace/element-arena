@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { askReducedMotion, openLobby, settle, snap } from "./helpers";
-import { shopServer, type ShopServer } from "./shop-server";
+import { shopServer, taking } from "./shop-server";
 import { ISLAND, setInsets } from "./ui-measure";
 
 // The pet you take along stands with your fighter in the Lobby
@@ -42,18 +42,6 @@ const SIZES = [
   },
 ];
 type Box = { l: number; t: number; r: number; b: number };
-
-const taking = (skin: string): ShopServer => {
-  const species = skin.split("-")[1];
-  return {
-    pets: {
-      pets: { [species]: { adopted: true, trialUsed: true, powerUntil: null } },
-      skins: skin.endsWith("-classic") ? [] : [skin],
-      active: species,
-      wearing: skin.endsWith("-classic") ? {} : { [species]: skin },
-    },
-  };
-};
 
 /** What the pet's canvas draws (its inked pixels), in page px; and a hash of them. */
 const petInk = (page: Page, selector = "#lobby-fighter > .lobby-pet") =>

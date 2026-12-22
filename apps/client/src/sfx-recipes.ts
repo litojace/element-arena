@@ -581,7 +581,33 @@ export type CueId =
   | "hazard-vent"
   | "hazard-pool"
   | "hazard-wall"
-  | "hazard-wind";
+  | "hazard-wind"
+  | "star-1"
+  | "star-2"
+  | "star-3"
+  | "star-fly"
+  | "stars-all";
+/**
+ * A story stage's star coming in on its results (story/star-reveal.ts):
+ * a bell and its octave, with a little sparkle, a step higher for each
+ * star (C, E, G of C6), so three won climb a chord.
+ */
+function starTing(hz: number, level = 0.22) {
+  return {
+    gain: fromDb(4),
+    layers: [
+      bell(hz, 0, 0.42, level),
+      bell(hz * 2, 0.012, 0.26, level * 0.4),
+      {
+        noise: true as const,
+        length: 0.22,
+        attack: 0.01,
+        level: 0.04,
+        filter: { type: "highpass" as const, from: 6000, to: 8000, q: 0.5 },
+      },
+    ],
+  };
+}
 export const CUES: Record<CueId, SfxRecipe> = {
   // A rising whoosh.
   dash: {
@@ -852,6 +878,42 @@ export const CUES: Record<CueId, SfxRecipe> = {
         level: 0.6,
         filter: { type: "bandpass", from: 900, to: 300, q: 0.8 },
         flutter: { rate: 30, depth: 0.5 },
+      },
+    ],
+  },
+  "star-1": starTing(1047),
+  "star-2": starTing(1319),
+  "star-3": starTing(1568),
+  // A star flying into its slot: a soft, short whoosh up, under its ting.
+  "star-fly": {
+    gain: fromDb(2),
+    layers: [
+      {
+        noise: true,
+        length: 0.2,
+        attack: 0.07,
+        level: 0.22,
+        filter: { type: "bandpass", from: 900, to: 3200, q: 1.4 },
+      },
+    ],
+  },
+  // All three stars: the chord's notes run up to the octave, with sparkle
+  // (C, E, G, C), the stars' own tings resolved.
+  "stars-all": {
+    gain: fromDb(4),
+    layers: [
+      bell(1047, 0, 0.36, 0.17),
+      bell(1319, 0.07, 0.36, 0.17),
+      bell(1568, 0.14, 0.4, 0.17),
+      bell(2093, 0.21, 0.7, 0.2),
+      bell(4186, 0.22, 0.4, 0.05),
+      {
+        noise: true,
+        length: 0.6,
+        at: 0.2,
+        attack: 0.08,
+        level: 0.05,
+        filter: { type: "highpass", from: 6000, to: 9000, q: 0.5 },
       },
     ],
   },

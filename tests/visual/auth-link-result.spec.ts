@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Supabase sends an expired or reused email link back to the same address with
- * `#error=…`. The page must say the link failed, not "Email confirmed", and
- * tidy the address so a refresh doesn't repeat either message.
+ * What the game itself still answers after a link. Email links that carry
+ * their step (`?auth=email-confirmed`, `reset-password`, `email-changed`)
+ * open their own page instead (auth/landing.ts, email-links.spec.ts). An
+ * expired link that lands on the bare root, because Supabase didn't accept
+ * its redirect, still reaches the game with `#error=…`: the game must say
+ * the link failed, and tidy the address so a refresh doesn't repeat it.
  */
 test.beforeEach(async ({ page }) => {
   await page.route("**/stubs.ts*", async (route) => {
@@ -18,22 +21,9 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("a working confirmation link says the email is confirmed", async ({
-  page,
-}) => {
-  await page.goto("/?auth=email-confirmed");
-  await expect(page.locator(".auth-panel")).toBeVisible();
-  await expect(
-    page.getByText("Email confirmed! You can log in now."),
-  ).toBeVisible();
-  expect(new URL(page.url()).search).toBe("");
-});
-
-test("an expired confirmation link says so instead of claiming success", async ({
-  page,
-}) => {
+test("an expired link on the bare root says so", async ({ page }) => {
   await page.goto(
-    "/?auth=email-confirmed#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired&sb=",
+    "/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired&sb=",
   );
   await expect(page.locator(".auth-panel")).toBeVisible();
   await expect(
@@ -41,17 +31,15 @@ test("an expired confirmation link says so instead of claiming success", async (
       exact: false,
     }),
   ).toBeVisible();
-  await expect(page.getByText("Email confirmed!")).toHaveCount(0);
   const url = new URL(page.url());
   expect(url.search + url.hash).toBe("");
 });
 
-test("an expired reset link points to Forgot password", async ({ page }) => {
-  await page.goto(
-    "/?auth=reset-password#error=access_denied&error_code=otp_expired",
-  );
+test("a failed Apple sign-in says so", async ({ page }) => {
+  await page.goto("/?auth=auth-callback&error=server_error");
   await expect(page.locator(".auth-panel")).toBeVisible();
   await expect(
-    page.getByText("This password reset link has expired", { exact: false }),
+    page.getByText("Sign-in didn't finish", { exact: false }),
   ).toBeVisible();
+  expect(new URL(page.url()).search).toBe("");
 });

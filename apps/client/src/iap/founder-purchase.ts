@@ -28,6 +28,12 @@ export interface FounderDeps {
   api(path: string, body?: unknown): Promise<unknown>;
   /** Coins and items changed: reload the wallet and the Shop. */
   granted(): void;
+  /**
+   * The pack is new to this account (not a restore or a resend the server
+   * had already counted): thank the player and offer Equip all
+   * (founder-celebration.ts).
+   */
+  celebrate(): void;
 }
 
 export type FounderBusy = "buy" | "restore" | null;
@@ -85,9 +91,62 @@ export function resetFounder() {
   changed();
 }
 
-/** The card is shown: on sale here, in an app that can buy. */
-export const founderOnSale = (s: Readonly<FounderState> = state) =>
-  !!s.status?.enabled && s.store;
+/**
+ * What the Shop shows, where the pack is sold (the server's switch is on)
+ * and the app can buy:
+ * - "card": the pack, with the store's price or "Yours!";
+ * - "restore": Restore Purchases alone. The store gives no price (the
+ *   product isn't approved yet, no network), so nothing can be sold, but a
+ *   pack already bought must still come back;
+ * - null: nothing.
+ */
+export function founderOffer(
+  s: Readonly<FounderState> = state,
+): "card" | "restore" | null {
+  if (!s.status?.enabled || !s.store) return null;
+  return s.status.owned || s.price ? "card" : "restore";
+}
+
+/** A store that doesn't answer counts as "no price" after this long. */
+const PRICE_WAIT_MS = 8_000;
+/** How often an open Shop asks again for a price the store didn't give. */
+const PRICE_RETRY_MS = 20_000;
+
+/** The store's price now, or null when it has none or doesn't answer. */
+async function askPrice(plugin: StorePlugin): Promise<string | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`no answer in ${PRICE_WAIT_MS} ms`)),
+      PRICE_WAIT_MS,
+    );
+  });
+  try {
+    return await Promise.race([plugin.price(), tooLong]);
+  } catch (error) {
+    console.warn(`[iap] no price for ${FOUNDER_PACK.productId}:`, error);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * While the Shop is open: ask the store again for a price it didn't give,
+ * so the card comes by itself once there is one. Returns the stop.
+ */
+export function watchFounderPrice(): () => void {
+  let asking = false;
+  const timer = setInterval(async () => {
+    if (asking || founderOffer() !== "restore") return;
+    asking = true;
+    const plugin = await storePlugin();
+    const price = plugin && (await askPrice(plugin));
+    asking = false;
+    if (price) setOffer(true, price);
+  }, PRICE_RETRY_MS);
+  return () => clearInterval(timer);
+}
 
 /** Ask the server (and the store, for its price) what to show. */
 export async function loadFounder(deps: FounderDeps) {
@@ -100,18 +159,27 @@ export async function loadFounder(deps: FounderDeps) {
     return;
   }
   if (!plugin || !state.status?.enabled) return setOffer(!!plugin, null);
-  setOffer(true, await plugin.price().catch(() => null));
+  // A price the store gave before stays when it doesn't answer this time.
+  const price = await askPrice(plugin);
+  setOffer(true, price ?? state.price);
 }
 
 /**
- * Hand one receipt to the server. True once the server has it for good
- * (granted, or refused for good): the store transaction is then finished.
+ * What the server did with one receipt. "granted": counted now, for the
+ * first time; "duplicate": counted before (a restore, a resend). Either
+ * way the store transaction is finished, as it is once "refused" for good.
  */
+export type Delivery =
+  "granted" | "duplicate" | "pending" | "refused" | "retry";
+/** The account has the pack after this receipt. */
+const owns = (d: Delivery) => d === "granted" || d === "duplicate";
+
+/** Hand one receipt to the server; finish it once the server has it. */
 async function deliver(
   deps: FounderDeps,
   plugin: StorePlugin,
   receipt: StoreReceipt,
-): Promise<"granted" | "pending" | "refused" | "retry"> {
+): Promise<Delivery> {
   let answer: unknown;
   try {
     answer =
@@ -137,11 +205,30 @@ async function deliver(
     return "refused";
   }
   if ((answer as { pending?: unknown }).pending === true) return "pending";
-  founderGrantSchema.parse(answer);
+  const grant = founderGrantSchema.parse(answer);
   await plugin.finish(receipt).catch(() => {
     // Finished next time: the server already counted it once.
   });
-  return "granted";
+  return grant.duplicate ? "duplicate" : "granted";
+}
+
+/**
+ * After receipts the server took: reload what changed, then celebrate a
+ * pack that is new to this account (never one it already had). Says what
+ * happened: "none" (nothing owned), "owned" (already counted) or
+ * "celebrated" (the thank-you is open, so the card adds no note under it:
+ * the LEAD's review, 16 Dec, saw it read through the backdrop).
+ */
+async function afterGrant(
+  deps: FounderDeps,
+  outcomes: Delivery[],
+): Promise<"none" | "owned" | "celebrated"> {
+  if (!outcomes.some(owns)) return "none";
+  deps.granted();
+  await loadFounder(deps);
+  if (!outcomes.includes("granted")) return "owned";
+  deps.celebrate();
+  return "celebrated";
 }
 
 /** Tap Buy: the store's sheet, then the server, then finish. */
@@ -157,9 +244,9 @@ export async function buyFounder(deps: FounderDeps) {
       return setBusy(null, t("shop.founder.pending"));
     const outcome = await deliver(deps, plugin, result.receipt);
     if (outcome === "pending") return setBusy(null, t("shop.founder.pending"));
-    if (outcome !== "granted") return setBusy(null, state.note);
-    deps.granted();
-    await loadFounder(deps);
+    const after = await afterGrant(deps, [outcome]);
+    if (after === "none") return setBusy(null, state.note);
+    if (after === "celebrated") return setBusy(null);
     setBusy(
       null,
       t("shop.founder.done", { coins: FOUNDER_PACK.coins.toLocaleString() }),
@@ -177,13 +264,12 @@ export async function restoreFounder(deps: FounderDeps) {
   try {
     const receipts = await plugin.restore();
     if (!receipts.length) return setBusy(null, t("shop.founder.nothing"));
-    let granted = false;
-    for (const r of receipts)
-      if ((await deliver(deps, plugin, r)) === "granted") granted = true;
-    if (!granted) return setBusy(null, state.note || t("shop.founder.nothing"));
-    deps.granted();
-    await loadFounder(deps);
-    setBusy(null, t("shop.founder.restored"));
+    const outcomes: Delivery[] = [];
+    for (const r of receipts) outcomes.push(await deliver(deps, plugin, r));
+    const after = await afterGrant(deps, outcomes);
+    if (after === "none")
+      return setBusy(null, state.note || t("shop.founder.nothing"));
+    setBusy(null, after === "celebrated" ? "" : t("shop.founder.restored"));
   } catch {
     setBusy(null, t("shop.founder.failed"));
   }
@@ -199,19 +285,12 @@ export async function recoverFounder(deps: FounderDeps) {
   if (!plugin || recovering) return;
   recovering = true;
   plugin.onUpdate((receipt) => {
-    void deliver(deps, plugin, receipt).then((outcome) => {
-      if (outcome === "granted") {
-        deps.granted();
-        void loadFounder(deps);
-      }
-    });
+    void deliver(deps, plugin, receipt).then((outcome) =>
+      afterGrant(deps, [outcome]),
+    );
   });
   const left = await plugin.unfinished().catch(() => []);
-  let granted = false;
-  for (const r of left)
-    if ((await deliver(deps, plugin, r)) === "granted") granted = true;
-  if (granted) {
-    deps.granted();
-    await loadFounder(deps);
-  }
+  const outcomes: Delivery[] = [];
+  for (const r of left) outcomes.push(await deliver(deps, plugin, r));
+  await afterGrant(deps, outcomes);
 }

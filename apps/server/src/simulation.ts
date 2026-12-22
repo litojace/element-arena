@@ -374,6 +374,8 @@ export class Arena {
   /** Arena for this match. Real rooms rotate (`rotateArenas`); tests stay on Classic. */
   arenaId: ArenaId = "classic";
   rotateArenas = false;
+  /** A court every match of this room plays instead (a story stage's). */
+  fixedCourt?: ArenaId;
   /** The court this room played last (the next draw skips it). */
   private lastCourt?: ArenaId;
   /** The court data this seat's client knows (`courts` at connect, 0 for
@@ -675,7 +677,8 @@ export class Arena {
         .filter((p) => !this.bots.has(p.id))
         .map((p) => this.courtsVersion(p.id)),
     );
-    if (this.rule("calm")) this.arenaId = "classic";
+    if (this.fixedCourt) this.arenaId = this.fixedCourt;
+    else if (this.rule("calm")) this.arenaId = "classic";
     else if (this.rotateArenas && !this.practice) {
       // A random court each match from those every seat can draw, never
       // the one this room just played.
@@ -1497,6 +1500,13 @@ export class Arena {
   }
   damageLimit(target: Fighter) {
     return target.hp;
+  }
+  /**
+   * The chance a bot looking for a target considers this fighter (1: always).
+   * Story allies are less (story/story-arena.ts), so foes go for the player.
+   */
+  botTargetWeight(_p: Fighter) {
+    return 1;
   }
   /** Someone at the controls: not a bot, a boss or a Spire Echo. */
   isPerson(p: Fighter) {

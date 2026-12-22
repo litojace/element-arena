@@ -17,6 +17,7 @@ import { guideMarkup, guideView } from "../../apps/client/src/getting-started";
 import { sceneSwitchMarkup } from "../../apps/client/src/hub-scene";
 import {
   ACTION_FEATURE,
+  RAIL,
   LOBBY_MODES,
   modeHint,
 } from "../../apps/client/src/lobby-screen";
@@ -63,6 +64,19 @@ describe("what opens when", () => {
     expect(lockedFeatures(3)).toEqual(["plaza", "shop", "ranks"]);
     expect(lockedFeatures(40)).toEqual([]);
     expect(lockedFeatures(undefined)).toEqual([]);
+  });
+  // The Wardrobe has its own rail button under the Shop (owner, 16 Dec),
+  // open from the start: a new player who earns a look can put it on.
+  it("puts the Wardrobe under the Shop on the rail, never locked", () => {
+    expect(RAIL.map(([action]) => action)).toEqual([
+      "fighters",
+      "shop",
+      "wardrobe",
+      "missions",
+      "ranks",
+      "friends",
+    ]);
+    expect(ACTION_FEATURE.wardrobe).toBeUndefined();
   });
   it("never locks playing, fighters, friends or the party", () => {
     expect(Object.keys(ACTION_FEATURE).sort()).toEqual([

@@ -21,7 +21,6 @@ import {
   LOSS_STREAK_HINT,
   recordBotOutcome,
 } from "../bot-ladder";
-import { colourPreview } from "../colour-preview";
 import { arcadeName } from "../cosmetic-names";
 import { arenaName, arenaTip } from "../court-names";
 import {
@@ -56,7 +55,9 @@ import {
 import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
+import { renderStoryResults } from "../story/story-results";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
+import { fillLoadBar, loadBarMarkup } from "./load-bar";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
 
@@ -94,7 +95,6 @@ let $!: Deps["$"],
   syncRevealFlip!: Deps["syncRevealFlip"],
   scheduleRevealEnd!: Deps["scheduleRevealEnd"],
   skinOf!: Deps["skinOf"],
-  identityOf!: Deps["identityOf"],
   renderWatchOverlay!: Deps["renderWatchOverlay"],
   teamUpNote!: Deps["teamUpNote"],
   partyRulesNote!: Deps["partyRulesNote"],
@@ -129,7 +129,6 @@ export function bindMatchOverlays(deps: Deps, redraw: () => void) {
     syncRevealFlip,
     scheduleRevealEnd,
     skinOf,
-    identityOf,
     renderWatchOverlay,
     teamUpNote,
     partyRulesNote,
@@ -184,27 +183,32 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     return;
   }
   if (practiceLoading) {
-    const progress = arenaProgress(state);
-    const percent = Math.round(progress * 100);
     setOverlayMarkup(
       overlay,
-      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span><div class="rv-load is-loading"><span>${t("match.loading", { percent })}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div></div>`,
+      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span>${loadBarMarkup(true)}</div>`,
       "practice-loading",
       "practice-loading",
     );
+    fillLoadBar(overlay, arenaProgress(state));
     overlay.style.pointerEvents = "auto";
   } else if (state.phase === "playing") {
     // Its own element: a non-empty overlay dims the whole screen on phones.
     setOverlayMarkup(overlay, "");
     renderPvpSpectator();
     overlay.style.pointerEvents = "none";
+  } else if (state.phase === "finished" && state.story && player) {
+    // A story stage's own results (story/story-results.ts).
+    setHudHidden($("spectate"), true);
+    renderStoryResults(overlay, state, me);
   } else {
     setHudHidden($("spectate"), true);
     overlay.style.pointerEvents = "auto";
     let heading = "",
       details = "",
       actions = "",
-      eyebrow = "TussleTails",
+      // A kicker only where it says something (the mode, the round): the
+      // game's own name over the countdown said nothing (owner, 20 Dec 2026).
+      eyebrow = "",
       // A result's confetti: first in the card, outside what scrolls.
       flourish = "",
       reveal = false;
@@ -218,8 +222,8 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       reveal = true;
       const confirmed = state.instructionsReady.includes(myId);
       const loading = arenaLoading(state);
-      // Each fighter dressed as their Wardrobe shows: the skin, else their
-      // Colors; no element aura, as in the roster and the Lobby.
+      // Each fighter dressed as their Wardrobe shows, in their skin; no
+      // element aura, as in the roster and the Lobby.
       // As one picture each, drawn and decoded before the cards turn: the
       // inline art (thousands of elements) was first painted at the very
       // moment its card turned over, and the face showed empty for a frame.
@@ -227,12 +231,8 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       let decoding = false;
       for (const p of state.players) {
         const skin = skinOf(p, p.character);
-        const palette = skin ? "" : (identityOf(p).raidLook?.skin ?? "");
-        const art = () => {
-          const drawn = fighterArt(p.character, undefined, skin);
-          return palette ? colourPreview(drawn, palette) : drawn;
-        };
-        const key = `reveal ${p.character} ${JSON.stringify(skin ?? null)} ${palette}`;
+        const art = () => fighterArt(p.character, undefined, skin);
+        const key = `reveal ${p.character} ${JSON.stringify(skin ?? null)}`;
         arts.set(
           p.id,
           svgBackdrop(key, art, p.character, () =>
@@ -332,10 +332,10 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       // card lands (scheduleRevealEnd draws the Reveal again then).
       const flipping = !!flips && !loading;
       if (flipping && !decoding) scheduleRevealEnd(state.players.length);
-      const progress = arenaProgress(state);
       const readyCount = state.instructionsReady.length;
+      // While loading, the bar's number and width are filled in place.
       const status = loading
-        ? t("match.loading", { percent: Math.round(progress * 100) })
+        ? ""
         : confirmed
           ? t("match.brief.waiting", {
               ready: readyCount,
@@ -344,7 +344,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
           : flipping
             ? t("match.brief.revealing")
             : t("match.brief.loaded");
-      actions = `<div class="rv-foot"><div class="rv-load${loading ? " is-loading" : ""}"><span>${status}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div><button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
+      actions = `<div class="rv-foot">${loadBarMarkup(loading, status)}<button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
     }
     if (state.phase === "countdown") {
       heading = LIVE_COUNTDOWN;
@@ -516,7 +516,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       : state.phase === "intermission"
         ? ` round-break${actions ? " has-rites" : ""}`
         : "";
-    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}<span class="eyebrow">${eyebrow}</span><h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
+    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
     // Preserve the pressed button and native scrolling between snapshots.
     // The arena finishing loading starts the Reveal's scroll afresh, but it
     // is the same panel: it must not pop in again (it blinked out, the whole
@@ -536,6 +536,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     if (redrawn && finished)
       syncRewardMotion(overlay, `${state.code}:${resultSerial}`);
     if (redrawn && state.phase === "briefing") syncRevealFlip(overlay);
+    if (state.phase === "briefing") fillLoadBar(overlay, arenaProgress(state));
     if (finished) revealWon(me.character);
     fillLiveSeconds(
       overlay,

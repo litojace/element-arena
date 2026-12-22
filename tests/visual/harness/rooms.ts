@@ -242,6 +242,17 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
       const h = a.heroes();
       [h[0].x, h[0].y, h[1].x, h[1].y] = o.pos;
     }
+    // Run the real raid on (the boss casts for real), raiders kept up, and
+    // push the new snapshot: window.__raidStep(seconds).
+    w.__raidArena = a;
+    w.__raidStep = (s: number) => {
+      for (let t = 0; t < s; t += 1 / 30) {
+        for (const p of a.heroes()) if (p.hp > 0) p.hp = Math.max(p.hp, 60);
+        a.tick(1 / 30);
+      }
+      w.__snap = packSnapshot(a.snapshot());
+      w.__push();
+    };
     return a;
   }
   if (kind === "pvp") {

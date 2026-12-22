@@ -59,15 +59,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "Ese nombre no se permite. Elige otro, porfa.",
   "welcome.auth.wait": "Un momentito…",
   "welcome.auth.created": "Cuenta creada. Ya iniciaste sesión.",
-  "welcome.auth.confirmEmail":
-    "Revisa tu email para confirmar tu cuenta y luego inicia sesión.",
-  "welcome.auth.forgot.sent":
-    "Si este email tiene cuenta, el enlace de recuperación llegará en un ratito.",
   "welcome.auth.reset.needLink":
     "Primero abre el enlace de recuperación de tu email.",
   "welcome.auth.reset.done": "Contraseña actualizada.",
   "welcome.auth.failed": "No se pudo iniciar sesión.",
-  "welcome.auth.emailConfirmed": "Email confirmado. Ya puedes iniciar sesión.",
   "welcome.auth.profileFailed": "No se pudo cargar tu perfil.",
   "welcome.nav.shopCoins": "Tienda: {coins} monedas",
   "welcome.nav.shopUnlimited": "Tienda: monedas ilimitadas",
@@ -81,8 +76,6 @@ const lines: Lines<typeof welcome> = {
     "Las cuentas de invitado no se recuperan al cerrar sesión: perderías tus récords y títulos. Guarda tu cuenta con un email primero para conservarlos.",
   "welcome.guestLogout.save": "Guardar mi cuenta",
   "welcome.guestLogout.leave": "Cerrar sesión igual",
-  "welcome.save.sent":
-    "Revisa tu bandeja y confirma el email. Luego elige una contraseña con “¿Olvidaste tu contraseña?” en la pantalla de inicio, o sigue jugando aquí.",
   "welcome.block.kicker": "Bloquear jugador",
   "welcome.block.title": "¿Bloquear a {name}?",
   "welcome.block.friends": "Amigos",
@@ -423,5 +416,71 @@ const lines: Lines<typeof welcome> = {
   "welcome.controls.pad.move": "Moverte",
   "welcome.controls.pad.aim":
     "Apuntar (al centro: apunta al rival más cercano)",
+
+  "welcome.sent.kicker.signup": "Ya casi",
+  "welcome.sent.kicker.reset": "Restablecer contraseña",
+  "welcome.sent.kicker.change": "Email nuevo",
+  "welcome.sent.kicker.save": "Guarda tu cuenta",
+  "welcome.sent.kicker.unconfirmed": "Aún sin confirmar",
+  "welcome.sent.title.signup": "Revisa tu email",
+  "welcome.sent.title.reset": "Revisa tu email",
+  "welcome.sent.title.change": "Confirma tu email nuevo",
+  "welcome.sent.title.unconfirmed": "Primero confirma tu email",
+  "welcome.sent.to.signup": "Enviamos un enlace de confirmación a",
+  "welcome.sent.to.reset":
+    "Si hay una cuenta con esta dirección, va un enlace para restablecer a",
+  "welcome.sent.to.change": "Enviamos un enlace a",
+  "welcome.sent.to.unconfirmed": "Tu cuenta espera el enlace que enviamos a",
+  "welcome.sent.note.signup":
+    "Tócalo para confirmar tu cuenta y luego inicia sesión. En un móvil con la app, el enlace abre TussleTails.",
+  "welcome.sent.note.reset": "Tócalo para elegir una contraseña nueva.",
+  "welcome.sent.note.change":
+    "Tócalo para terminar el cambio. Si tu dirección anterior también recibe uno, confirma los dos. Mientras, inicia sesión con tu email actual.",
+  "welcome.sent.note.save":
+    "Confírmalo y luego elige una contraseña con “¿Olvidaste tu contraseña?” en la pantalla de inicio. ¡Mientras, sigue jugando!",
+  "welcome.sent.note.unconfirmed":
+    "Toca el enlace de ese email y luego inicia sesión. ¿No lo encuentras? Te lo enviamos otra vez.",
+  "welcome.sent.spam": "¿No está? Échale un ojo a spam o promociones.",
+  "welcome.sent.resend": "Reenviar",
+  "welcome.sent.resendIn": "Reenviar en {seconds} s",
+  "welcome.sent.sending": "Enviando…",
+  "welcome.sent.again": "¡Enviado otra vez! Revisa tu bandeja.",
+  "welcome.sent.failed": "No se pudo enviar. Prueba en un ratito.",
+  "welcome.sent.ok": "Entendido",
+  "welcome.link.checking": "Revisando tu enlace…",
+  "welcome.link.confirmed.kicker": "Email confirmado",
+  "welcome.link.confirmed.title": "¡Ya estás dentro!",
+  "welcome.link.confirmed.text":
+    "Tu cuenta de TussleTails está lista. Nos vemos en la arena.",
+  "welcome.link.changed.kicker": "Email cambiado",
+  "welcome.link.changed.title": "¡Listo!",
+  "welcome.link.changed.text":
+    "Tu cuenta ya usa esta dirección. Inicia sesión con ella la próxima vez.",
+  "welcome.link.halfway.kicker": "Cambio de email",
+  "welcome.link.halfway.title": "Falta un enlace",
+  "welcome.link.halfway.text":
+    "Esta dirección ya está confirmada. Abre el enlace que enviamos a tu otra dirección para terminar el cambio.",
+  "welcome.link.reset.kicker": "Restablecer contraseña",
+  "welcome.link.reset.title": "Elige una contraseña nueva",
+  "welcome.link.reset.save": "Guardar contraseña",
+  "welcome.link.reset.short": "Que tenga al menos 8 caracteres.",
+  "welcome.link.resetDone.kicker": "Contraseña cambiada",
+  "welcome.link.resetDone.title": "¡Contraseña nueva guardada!",
+  "welcome.link.resetDone.text": "Úsala la próxima vez que inicies sesión.",
+  "welcome.link.expired.kicker": "Enlace caducado",
+  "welcome.link.expired.title": "Este enlace caducó",
+  "welcome.link.expired.text":
+    "Los enlaces de email sirven una vez y por un rato. ¿Ya confirmaste? Solo inicia sesión. Si no, pide un enlace nuevo en el juego.",
+  "welcome.link.failed.kicker": "Problema con el enlace",
+  "welcome.link.failed.title": "No salió bien",
+  "welcome.link.failed.text": "Revisa tu conexión y vuelve a intentarlo.",
+  "welcome.link.app.login":
+    "¿Juegas en la app? Vuelve a TussleTails e inicia sesión.",
+  "welcome.link.app.newEmail":
+    "¿Juegas en la app? Vuelve a TussleTails e inicia sesión con tu email nuevo.",
+  "welcome.link.app.newPassword":
+    "¿Juegas en la app? Vuelve a TussleTails e inicia sesión con tu contraseña nueva.",
+  "welcome.link.play": "Jugar en la web",
+  "welcome.link.retry": "Reintentar",
 };
 export default lines;

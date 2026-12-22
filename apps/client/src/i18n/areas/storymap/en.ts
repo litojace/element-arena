@@ -1,0 +1,92 @@
+/**
+ * The story mode's world map and World Notebook (story/world/): the
+ * screen's masthead, the eight regions and their notes, the chapter's
+ * card, its trail of stages and the Notebook's pages. The stage words the
+ * results already have (story.stage.*, story.goal.*, story.result.*) are
+ * not here: the map reads those. docs/localization.md: the voice.
+ */
+export const storymap = {
+  "storymap.kicker": "Story",
+  "storymap.title": "The Eighth Note",
+  "storymap.tab.map": "Map",
+  "storymap.tab.notebook": "Notebook",
+  "storymap.tabs": "Map or Notebook",
+  "storymap.toMap": "Back to the map",
+
+  // The eight regions (docs/story/02-chapters.md, "Region names").
+  "storymap.region.1": "Stonewool Vale",
+  "storymap.region.2": "Pearlwater Shallows",
+  "storymap.region.3": "Inkwell Gardens",
+  "storymap.region.4": "Dozy Heights",
+  "storymap.region.5": "Prism Promenade",
+  "storymap.region.6": "Candlewax Peaks",
+  "storymap.region.7": "Coilworks",
+  // Each Keeper's note: the second sign beside its colour.
+  "storymap.note.1": "DO",
+  "storymap.note.2": "RE",
+  "storymap.note.3": "MI",
+  "storymap.note.4": "FA",
+  "storymap.note.5": "SOL",
+  "storymap.note.6": "LA",
+  "storymap.note.7": "TI",
+
+  "storymap.chapter": "Chapter {n} · {element}",
+  "storymap.leads": "With {names}",
+  "storymap.stars": "Stars",
+  "storymap.allStars": "All stars",
+  "storymap.next": "Next up",
+  "storymap.start": "Start",
+  "storymap.continue": "Continue",
+  "storymap.stages": "Stages",
+  "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
+  "storymap.locked.after": "Clear chapter {n} to open it",
+  "storymap.locked.soon": "Coming soon",
+  "storymap.locked.date": "Out {date}",
+  "storymap.locked.update": "This chapter needs the new version",
+  "storymap.offline": "Couldn't load your stars. Showing a fresh map.",
+
+  // A chapter's trail: its comic and its stages, in order.
+  "storymap.comic": "Comic",
+  "storymap.comic.line": "How it all starts. Grab a snack.",
+  "storymap.comic.read": "Read",
+  "storymap.kind.duel": "Duel",
+  "storymap.kind.teams": "Team fight",
+  "storymap.kind.ffa": "Free-for-all",
+  "storymap.kind.waves": "Waves",
+  "storymap.kind.elite": "Elite",
+  "storymap.kind.keeper": "Keeper",
+  "storymap.play": "Play",
+  "storymap.locked.stage": "Clear the stage before it first",
+  "storymap.goals": "Three stars",
+  "storymap.reward": "First clear",
+  "storymap.reward.paid": "First clear · paid",
+
+  // The World Notebook: one spread a region.
+  "storymap.book.stamp": "Chapter stamp",
+  "storymap.book.stamp.got": "Yours. Shiny.",
+  "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",
+  "storymap.book.chests": "Star chests",
+  "storymap.book.chest": "{n} stars",
+  "storymap.book.chest.got": "Opened",
+  "storymap.book.comics": "Comics",
+  "storymap.book.empty":
+    "Nothing here yet. Open this chapter to fill its pages.",
+
+  "storymap.chest.label": "Star chest at {n} stars",
+  "storymap.chest.opened": "Star chest at {n} stars, opened",
+  "storymap.chest.count": "{n}/{of}",
+  "storymap.chest.title": "{n}-star chest",
+  "storymap.chest.toGo": "Stars to go: {n}",
+  "storymap.chest.got": "Opened. It's all yours.",
+  "storymap.chest.holds": "Inside",
+  "storymap.chest.opening": "Chest opened · {n} stars",
+  "storymap.prize.see": "See {name}",
+  "storymap.prize.how": "How to get it",
+  "storymap.prize.howStage": "Clear {stage} for the first time",
+  "storymap.prize.howChest": "Win {n} stars in this chapter",
+  "storymap.prize.yours": "Yours",
+  "storymap.prize.notYet": "Not yours yet",
+  "storymap.prize.only": "Where else",
+  "storymap.prize.onlyLine": "Nowhere. Story mode only, so wear it loud.",
+  "storymap.prize.what": "What it is",
+};

@@ -57,6 +57,7 @@ export const server = {
   "server.account.photoSave":
     "Your picture couldn't be saved. Please try again in a moment.",
   "server.account.slot": "That item belongs in another slot.",
+  "server.account.unknownItem": "Unknown item.",
   "server.account.page": "Invalid page.",
   "server.account.player": "Invalid player.",
   "server.account.matchGone": "That match is no longer available.",
@@ -164,6 +165,19 @@ export const server = {
   "server.raid.practice":
     "Boss practice is no longer available. Refresh the game.",
   "server.raid.spireSaved": "Climbing past zone 1 needs your saved progress.",
+
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "Story mode isn't open yet.",
+  "server.story.notOut": "That story stage isn't out yet.",
+  "server.story.locked": "Clear the stages before this one first.",
+  "server.story.update": "Update the app to play this story stage.",
+  "server.story.encore": "Win all three stars first to play the Encore.",
+  "server.story.again": "Play the stage again from the story.",
+  "server.story.choose": "Choose a story stage, a fighter and a display name.",
+  "server.story.signIn": "Sign in to play the story: it saves your stars.",
+  "server.story.unchecked":
+    "The story couldn't be checked right now. Try again.",
+  "server.story.notReady": "This story stage isn't ready to play yet.",
 
   // Friends, invitations and the party.
   "server.friends.choose": "Choose a friend.",
@@ -326,6 +340,10 @@ export const server = {
   "server.db.avatar": "Choose an avatar from the library.",
   "server.db.reports": "Too many reports. Please wait a few minutes.",
   "server.db.gift": "Today's gift is already yours. Come back tomorrow.",
+  "server.db.mailMissing": "That mail is not in your mailbox.",
+  "server.db.mailExpired": "This mail has expired.",
+  "server.db.mailNoGift": "This mail has no gift.",
+  "server.db.mailClaimed": "You already claimed this gift.",
   "server.db.changes5": "You have used all 5 free mission changes today",
   "server.db.changes3": "You have used all 3 free mission changes today",
   "server.db.rerolled": "You already re-rolled a mission today",
@@ -342,4 +360,6 @@ export const server = {
   "server.founder.notLinked": "This purchase isn't linked to an account.",
   "server.founder.notSetUp": "Purchases aren't set up on this server yet.",
   "server.founder.refused": "This purchase couldn't be checked with the store.",
+  "server.founder.otherAccount":
+    "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
 };

@@ -77,7 +77,8 @@ import {
   setUsingPad,
   practiceEx,
 } from "./battle/battle-state";
-import { bindArenaScene, scene } from "./battle/arena-scene";
+import { scene } from "./battle/arena-scene";
+import { bindArenaScene } from "./battle/scene-deps";
 import {
   acceptParty,
   bindParty,
@@ -88,7 +89,6 @@ import {
   stopWatching,
 } from "./party/party";
 import {
-  arenaWait,
   battleLoadMarks,
   bindBattleRenderer,
   floorBake,
@@ -120,11 +120,10 @@ import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import "./fighter-prepaint";
 import "./skins/skin-art";
-import "./colour-preview";
 import { stadiumCrowd } from "./stadium";
 import { setupPWA } from "./pwa";
 import { AppOutdated } from "./app-outdated";
-import { IPHONE_BETA, IphoneBeta } from "./iphone-beta";
+import { IPHONE_APP_OFFER, IphoneAppOffer } from "./iphone-app-offer";
 import {
   isNativeApp,
   loadDeviceInfo,
@@ -383,6 +382,7 @@ import {
   nameplateFloor,
   nameplateSize,
   scheduleBattleLayout,
+  setCourtLayout,
 } from "./battle/hud-layout";
 import { $, escape } from "./app/dom";
 import { toast } from "./app/toast";
@@ -410,6 +410,10 @@ import {
 } from "./battle/scene-tables";
 import { bindIdentity, identity } from "./net/identity";
 import { bindLeave, leave } from "./room/leave";
+// (Last: everything these import is loaded above, so no stylesheet moves.)
+import { bindStoryResults } from "./story/story-results";
+import { listenStoryResults } from "./story/story-result-events";
+import { askStoryStage } from "./story/story-start";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -529,6 +533,14 @@ const sessionDeps = {
 export type SessionDeps = typeof sessionDeps;
 bindIdentity(sessionDeps);
 bindLeave(sessionDeps);
+// A story stage's results (story/story-results.ts): its buttons and the
+// server's result for it.
+bindStoryResults({
+  leave,
+  askStage: askStoryStage,
+  chime: (id) => audio.cue(id),
+});
+listenStoryResults(socket, renderBattle);
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
 // update is on its way"): once, in the Lobby or the Plaza (app-outdated.ts).
@@ -556,9 +568,9 @@ const appOutdated = new AppOutdated({
     $("app-update-later").onclick = close;
   },
 });
-// The iPhone beta on TestFlight, offered once in Safari on an iPhone or
-// iPad, in the Lobby or the Plaza (iphone-beta.ts).
-const iphoneBeta = new IphoneBeta({
+// The iPhone and iPad app, offered once in Safari on an iPhone or
+// iPad, in the Lobby or the Plaza (iphone-app-offer.ts).
+const iphoneAppOffer = new IphoneAppOffer({
   ios: () => isIOSDevice(),
   native: isNativeApp,
   level: () => levelNow(),
@@ -574,12 +586,12 @@ const iphoneBeta = new IphoneBeta({
       $<HTMLDialogElement>("dialog").close();
       setMenuOpen(false);
     };
-    // The website's short link counts the visit and opens TestFlight.
-    $("iphone-beta-join").onclick = () => {
-      window.open(IPHONE_BETA.url, "_blank", "noopener");
+    // The website's short link counts the visit and opens the App Store.
+    $("iphone-app-get").onclick = () => {
+      window.open(IPHONE_APP_OFFER.url, "_blank", "noopener");
       close();
     };
-    $("iphone-beta-later").onclick = close;
+    $("iphone-app-later").onclick = close;
   },
 });
 /** A friend to open from a tapped notification (sw.ts), once signed in. */
@@ -891,7 +903,7 @@ socket.on("game-content", (data: unknown) => appOutdated.heard(data));
 socket.on("app-store", (data: unknown) => appOutdated.heardStore(data));
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {
   appOutdated.sync();
-  iphoneBeta.sync();
+  iphoneAppOffer.sync();
 });
 wireRotateGate();
 watchRotation();
@@ -1082,7 +1094,7 @@ const hubDeps = {
   audio,
   socket,
   appOutdated,
-  iphoneBeta,
+  iphoneAppOffer,
   chat,
   chatMode,
   battleChat,
@@ -1490,13 +1502,13 @@ const arenaSceneDeps = {
   pvpSpectator,
   coach,
   battleLoadMarks,
-  arenaWait,
   moundChurn,
   raidAttackKey,
   measureRaidControls,
   desktopFill,
   controlSidesNow,
   scheduleBattleLayout,
+  setCourtLayout,
   nameplateSize,
   bearingSpot,
   nameplateFloor,
@@ -1554,7 +1566,6 @@ const battleHudDeps = {
   syncRevealFlip,
   scheduleRevealEnd,
   skinOf,
-  identityOf,
   rushLabel,
   crownLabel,
   renderWatchOverlay,
@@ -1617,7 +1628,7 @@ const accountWiringDeps = {
   backgroundExit,
   chat,
   guide,
-  iphoneBeta,
+  iphoneAppOffer,
   leave,
   roomInvites,
   socket,
@@ -1637,3 +1648,9 @@ onServerStartupRetry(() => {
 });
 void waitForServer().catch(() => {});
 window.dispatchEvent(new Event("arena:ready"));
+// Story comics, to look at in development builds only (story/story-dev.ts).
+if (import.meta.env.DEV)
+  void import("./story/story-dev").then((dev) => dev.openComicFromUrl(audio));
+// Story stages, to play in development builds only (story/story-stage-dev.ts).
+if (import.meta.env.DEV)
+  void import("./story/story-stage-dev").then((dev) => dev.openStageFromUrl());

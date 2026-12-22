@@ -151,7 +151,9 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "商店",
   "fighters.wardrobe": "衣橱",
-  "fighters.mode.label": "商店、衣橱或我的宠物",
+  "fighters.mode.label": "装扮或我的宠物",
+  "fighters.places.label": "商店或衣橱",
+  "fighters.outfit": "装扮",
   "fighters.sections": "商店分区",
   "fighters.section.today": "今日",
   "fighters.section.mythic": "神话殿堂",
@@ -159,18 +161,15 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.collections": "合集",
   "fighters.section.pets": "宠物",
   "fighters.slot.champion": "皮肤",
-  "fighters.slot.skin": "配色",
   "fighters.slot.aura": "光环",
   "fighters.slot.entrance": "入场",
   "fighters.slot.victory": "胜利",
   "fighters.slot.frame": "头像框",
-  "fighters.slot.none.skin": "无配色",
   "fighters.slot.none.aura": "无光环",
   "fighters.slot.none.entrance": "无入场",
   "fighters.slot.none.victory": "无胜利动作",
   "fighters.slot.none.frame": "无头像框",
   "fighters.slot.more.champion": "还有 {n} 款{fighter}皮肤",
-  "fighters.slot.more.skin": "还有 {n} 款配色",
   "fighters.slot.more.aura": "还有 {n} 款光环",
   "fighters.slot.more.entrance": "还有 {n} 款入场",
   "fighters.slot.more.victory": "还有 {n} 款胜利动作",
@@ -183,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "旅程奖励",
   "fighters.item.cupReward": "周末杯奖励 · 第 1 名",
   "fighters.item.founderReward": "创始礼包 · 谢谢你！",
+  "fighters.item.storyReward": "剧情模式奖励",
 
   "fighters.stage.label": "试穿舞台",
   "fighters.stage.yourPortrait": "你的头像",
@@ -257,7 +257,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "英雄",
   "fighters.noSkins.title": "暂无皮肤",
   "fighters.noSkins.text":
-    "{name}在商店里还没有皮肤。合集里的配色和特效全英雄都能用哦。",
+    "{name}在商店里还没有皮肤。合集里的特效全英雄都能用哦。",
   "fighters.skinSets": "皮肤套装",
   "fighters.skinSets.note": "全英雄同款设计 · 未拥有的皮肤打8折",
   "fighters.reward.yours": "{frame}已归你（{collection}皮肤 {have}/{all}）。",
@@ -306,8 +306,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.collections.label": "合集",
   "fighters.collections.singles":
     "单独出售的部件，各有主题 · 正在{fighter}身上试穿。",
-  "fighters.collections.note":
-    "全英雄通用的配色和特效 · 正在{fighter}身上试穿。",
+  "fighters.collections.note": "全英雄通用的特效 · 正在{fighter}身上试穿。",
   "fighters.collections.bonus":
     "集齐 {all} 款{collection}英雄皮肤，头像框免费送你（{have}/{all}）。",
 
@@ -367,7 +366,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "还差 {n} 金币",
   "fighters.haveAfter": "你有 {balance} · 买后剩 {after}",
   "fighters.playAs": "使用{name}",
-  "fighters.takeOff": "脱下",
   "fighters.equip": "装备",
   "fighters.revert": "还原",
   "fighters.unlock": "解锁",
@@ -416,12 +414,12 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}：已保存 {n} 处改动。",
   "fighters.toast.equippedOn": "已给{fighter}装备{name}。",
   "fighters.toast.equippedAll": "已为全英雄装备{name}。",
-  "fighters.toast.takenOff": "已脱下{name}。",
   "fighters.toast.playing":
     "现在使用{name}。用它打团本、尖塔和对战就能收集它的虚空碎片。",
 
   "fighters.pet.trial": "{pet}免费醒来一天，陪你一起上战场。",
   "fighters.pet.follows": "{pet}穿着{skin}跟着你啦。",
+  "fighters.pet.followsClassic": "{pet}跟着你啦。",
   "fighters.pet.home": "宠物在家休息。选择带上就能再带它出门。",
   "fighters.pet.needCoins": "还差 {n} 金币。",
   "fighters.pet.wake": "唤醒能力",

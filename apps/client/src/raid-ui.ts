@@ -28,12 +28,16 @@ import {
 } from "./raid-somnara-art";
 import { menuIcon } from "./menu-icons";
 import { actions as uiActions, button as uiButton } from "./ui/components";
-import { readyButton, type ArenaLoad } from "./briefing-ready";
+import { fillReadyButton, readyButton, type ArenaLoad } from "./briefing-ready";
 import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
+import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
+import { storyLine } from "./story/story-lines";
+import { storyLineKey } from "../../../packages/shared/src/story/lines";
+import { renderStoryResults } from "./story/story-results";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
@@ -89,6 +93,9 @@ import {
   fillLiveCountdown,
   fillLiveNumber,
 } from "./overlay";
+
+/** The highest a Shared Meteor's pips are drawn (world y): above it, off the court. */
+const SHARE_PIPS_TOP = 40;
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -101,7 +108,7 @@ const time = (s: number) =>
   `${Math.floor(s / 60)}:${Math.floor(s % 60)
     .toString()
     .padStart(2, "0")}`;
-export { portraitAvatar, portraitCosmetics } from "./portraits";
+export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
 export function renderRaidUI(
@@ -156,12 +163,15 @@ export function renderRaidUI(
     if (me.hp <= 0) setHudMarkup(banner, downedCard(state, me.id));
     return;
   }
+  // A story Keeper's own results (story/story-results.ts).
+  if (state.phase === "finished" && state.story)
+    return renderStoryResults(overlay, state, me);
   overlay.style.pointerEvents = "auto";
   let title = "",
     body = "",
     actions = "";
   // A Spire climb: its own briefing, blessing cards and results.
-  const spire = r.spire ? spireOverlay(state, me, arena) : undefined;
+  const spire = r.spire ? spireOverlay(state, me) : undefined;
   const kicker = spire?.kicker ?? t("raid.brief.kicker");
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
@@ -189,12 +199,11 @@ export function renderRaidUI(
       trait: traitName(r.trait),
       boss: raidBossTitle(r),
     });
-    const waiting = state.instructionsReady.includes(me.id);
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
       .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
       .join(" · ");
     body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}<details class="rc-extra" id="raid-briefing-extra"><summary>${escape(t("raid.brief.extra"))}</summary><p><b>${escape(traitName(r.trait))}</b> · ${escape(traitText(r.trait))}</p>${perkLines(state, me.id)}${r.partySize > 1 ? `<p class="raid-signals">${t("raid.brief.signals", { signals })}</p>` : ""}</details></div>`;
-    actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(waiting, arena, t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
+    actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
   } else if (state.phase === "countdown") {
     title = LIVE_COUNTDOWN;
     body = `<p>${escape(raidChapterLine(r).objective)}</p>`;
@@ -202,9 +211,14 @@ export function renderRaidUI(
     title = t("raid.paused.title");
     body = `<p>${escape(t("raid.paused.text"))}</p>`;
   } else if (state.phase === "finished") {
+    // A story Keeper's phase ends on its own line ("Cragmuff sits down."),
+    // not on a raid's "defeated" (story/keeper-phase.ts).
     title =
       r.result === "victory"
-        ? t("raid.result.won", { boss: raidBossTitle(r) })
+        ? // Only a known story line (our own words): the title is markup.
+          keeperHolding(r) && storyLineKey(r.message ?? "")
+          ? storyLine(r.message)
+          : t("raid.result.won", { boss: raidBossTitle(r) })
         : t(`raid.result.lost.${r.boss}`);
     const heroes = state.players.filter((p) => isRaider(p) && !p.out);
     const readyCount = heroes.filter((p) => p.ready).length;
@@ -345,6 +359,8 @@ export function renderRaidUI(
         .join(""),
     );
   fillLiveSeconds(overlay, state.remaining);
+  // The ready button, in its slot (the briefing isn't built again for it).
+  fillReadyButton(overlay, state.instructionsReady.includes(me.id), arena);
   if (state.phase === "countdown") fillLiveCountdown(overlay, state.remaining);
   if (rites) fillLiveNumber(overlay, state.remaining);
   overlay
@@ -612,11 +628,17 @@ export function drawRaidArena(
             iy + Math.sin(a - 0.5) * 10,
           );
         }
-        // One pip per raider standing in it (up to four).
+        // One pip per raider standing in it (up to four); a story
+        // Keeper's phase circle lights the boss's own too.
+        // Over the circle; inside its bottom edge when over it is off the
+        // court (a story Keeper's circle against the north wall).
+        const lit = sharePipsLit(r, w),
+          over = w.y - w.radius - 16,
+          pipY = over >= SHARE_PIPS_TOP ? over : w.y + w.radius - 22;
         for (let i = 0; i < 4; i++)
-          g.fillStyle(i < (w.sharers ?? 0) ? 0xffd65b : 0x3a3020, 1).fillCircle(
+          g.fillStyle(i < lit ? 0xffd65b : 0x3a3020, 1).fillCircle(
             w.x - 27 + i * 18,
-            w.y - w.radius - 16,
+            pipY,
             6,
           );
       } else if (locked)

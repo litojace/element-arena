@@ -5,6 +5,7 @@ import { fakeAccounts } from "../helpers/accounts";
 import { AccountError } from "../../apps/server/src/accounts";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
+import { isWornSlot } from "../../packages/shared/src/raid";
 import type { Reply } from "../../packages/shared/src/index";
 let server: ReturnType<typeof createArenaServer>,
   accounts: ReturnType<typeof fakeAccounts>,
@@ -1342,7 +1343,7 @@ it("equips every Journey reward through the shared appearance route, in its own 
       "element-master-frame",
     ]),
   );
-  for (const item of JOURNEY_ITEMS) {
+  for (const item of JOURNEY_ITEMS.filter((i) => isWornSlot(i.slot))) {
     const response = await post(item.slot, item.id);
     expect(response.status, item.id).toBe(200);
     expect((await response.json()).progress.loadout[item.slot]).toBe(item.id);
@@ -1350,6 +1351,35 @@ it("equips every Journey reward through the shared appearance route, in its own 
   const wrong = await post("aura", "prism-frame");
   expect(wrong.status).toBe(400);
   expect((await wrong.json()).error).toBe("That item belongs in another slot.");
+});
+
+it("accepts an older app's Colors (the retired skin slot) and keeps nothing", async () => {
+  // Colors were removed (owner, 16 Dec 2026); apps from before still send
+  // them. The route answers ok with the saved appearance and never asks the
+  // database to equip anything.
+  const player = accounts.add(false);
+  const calls: string[] = [];
+  accounts.provider.rpc = async (_token, name) => {
+    calls.push(name);
+    if (name === "arena_raid_progress")
+      return { loadout: { aura: "candy-aura" } };
+    throw Error(`Unexpected RPC ${name}`);
+  };
+  for (const item of ["candy-colours", "season-tide-colors", "seafoam", null]) {
+    const response = await fetch(`${url}/api/raids/equip`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${player.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ slot: "skin", item }),
+    });
+    expect(response.status, String(item)).toBe(200);
+    expect((await response.json()).progress.loadout).toEqual({
+      aura: "candy-aura",
+    });
+  }
+  expect(calls).not.toContain("arena_equip_raid_slot");
 });
 
 it("explains stale collection functions and never reports an unsaved appearance as success", async () => {

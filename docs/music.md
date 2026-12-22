@@ -50,6 +50,12 @@ A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −
 
 A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s.
 
+### A story comic's song
+
+A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays no ambience. A page may cue one of the recordings above from a moment in it (`ComicSong` in `story/comic/comic-types.ts`, played by `comic-music.ts` and `music/song-cue.ts`), through the music bus, so the Music slider and mute apply. Chapter 1's opening has none under panels 1 and 2, then pvp.m4a from 9.0 s (its strongest early hit, 9.01 s) with the KRUMP, at 0.9 of its level in the mix, until a reply is picked (owner, 21 Dec: "Nhạc từ lúc KRUMP"). It comes in towards its level with a 0.13 s time constant (95% by 0.4 s) and fades out over 1 s as the scene's song comes back; going back before its page fades it too. It plays only if already decoded (the comic asks for it as it opens), so nothing is fetched or decoded when it is due.
+
+Measured (PR #1505, recorded in Chromium at the default sliders): the song's loudest 50 ms under panels 3 and 3a −29.3 dB, its mean −36.0 dB; the KRUMP's loudest 50 ms −15 dB, 14 dB over it. Through a phone's range (300 Hz to 9 kHz) over the stretch it plays (9 to 21 s of the file), it sits about 4.5 dB under the Lobby's song's whole-file average, and about 12 dB under the Lobby's full-band stretch that comes back after the comic.
+
 ### Before the first tap
 
 The audio starts as soon as the browser lets it: `audio.start()` makes and resumes the audio context at launch, and again on the first tap, key or return to the page.
@@ -70,7 +76,7 @@ Going Home and coming back through the app switcher could leave every sound gone
 
 The music is decoded ahead so it is there at once (owner, 9 Dec: "ráng làm cho nhạc mới có sẵn liền nha"): at launch the Lobby's song first, then a duel's (PLAY most often goes to one) and the three endings, one after another in the background (`audio.ts` `warm`, `WARM_ORDER`). The startup curtain over the Lobby waits for the Lobby's song (`curtainWaitsForMusic`, up to 6 s once the scene is complete; it plays under the title screen too), so the Lobby opens to its music (`startup-curtain.spec.ts`, "the Lobby opens to its song"). A raid's or the Spire's song decodes from its room (`audio.prepare`, `matchMusic`), and a match's loading screen waits until its songs are decoded and no other is downloading or decoding (`audio.idle`), with no cap of its own (only the loading screen's 20 s, docs/match-preload.md), so a fight never opens quiet for a decode still under way and none decodes in a fight (`match-nothing-loads.spec.ts`). Where a song can't be had (its download or decode failed, or a browser that can't decode AAC, as CI's Chromium), that fight is quiet: there is no other music, and it isn't asked for again until the hub. A theme whose recording isn't ready is quiet (the theme being left fades out), and the recording comes in when it is decoded; a result that comes more than 3 s after its moment stays quiet. With the music slider at 0 nothing downloads; turned up, they load and the scene's comes in. The service worker keeps the files once played (`arena-music-v1`), not in the install; their names carry a content hash. (The iOS app has no service worker: its files are in the app.)
 
-Songs decode **one at a time** (`MusicLibrary`; the downloads run side by side): a room asks for four, and iOS's WebKit has failed, even crashed, decoding several at once (WebKit bug 227636). A failed download or decode is tried again, but never in a fight (nothing may be fetched there): the Lobby's song a few times, 3 s apart, and every song once the player is back in the hub and a scene or room asks for it. Nothing turns the recordings off for good. (CI's Chromium can't decode AAC at all: there every decode fails, and nothing is fetched again until the hub.)
+Songs decode **one at a time** (`MusicLibrary`; the downloads run side by side): a room asks for four, and iOS's WebKit has failed, even crashed, decoding several at once (WebKit bug 227636). A failed download or decode is tried again, but never in a fight (nothing may be fetched there): the Lobby's song a few times, 3 s apart, and every song once the player is back in the hub and a scene or room asks for it. Nothing turns the recordings off for good. (CI's Chromium can't decode AAC at all. So the visual harness answers every song's URL with a two-second silent WAV, which every Chromium decodes, and the music loads there as it does on a phone: `tests/visual/song-stand-in.ts`. Before that, 20 Dec, every decode failed on CI and the Lobby's song was asked for again three times on every page, which a test that counts requests saw.)
 
 The recordings decode at 32 kHz (`DECODE_RATE`, through an `OfflineAudioContext`; a buffer plays in any context): the AAC files carry nothing above about 17 kHz, and what is between 16 and 17 kHz sits about 48 dB under the loudest band. A three-minute song then takes about 46 MB instead of 69 MB at a phone's 48 kHz. Where a browser can't make a 32 kHz context, or the decode at 32 kHz fails, the song decodes at the audio context's own rate.
 
@@ -119,6 +125,23 @@ No court has an ambience: no crowd, sea, forge or wind under a match, and no dru
 ## Sound effects
 
 Effects are synthesized, not recorded (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
+
+### Recorded sounds: the story's
+
+The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trước", the story first). These are the comic's hum, sour note, breeze, snore, burst, dirt patter, page turn and bubble pop, and the star reveal's tings, whoosh and chime.
+
+- **The files:** CC0 recordings from OpenGameArt, cut, levelled and encoded as AAC .m4a, a few kilobytes each, in `apps/client/src/sounds/`. `CREDITS.md` there has each one's source, author and licence; `scripts/sounds/cut-story-sounds.py` remakes them.
+- **The data:** `sounds/sound-files.ts` lists each file and its level (`SOUND_FILES`), and which cue plays which (`CUE_SOUNDS`). The comic's map is `COMIC_RECORDINGS` in `story/comic/comic-sounds.ts`.
+- **Playback:** they go through the effects bus like the synthesized effects (`audio.ts` `sfx`), so the Effects slider and mute apply.
+- **Loading:** all are fetched and decoded at launch, after the Lobby's song and before the others, one at a time. None loads when it is due.
+- **A missing file:** if a file can't be had, its synthesized recipe plays instead (CI's Chromium, which has no AAC decoder, hears the recipes).
+- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above. Two exceptions:
+  - The hum's recipe sits below what a phone speaker plays, so the hum is fitted on the full range.
+  - The hum and the sour note sit 6 dB under the KRUMP on a phone.
+
+  `tests/unit/story-sounds.test.ts` holds the measurements.
+
+Battle and skill sounds stay synthesized.
 
 ### Skill sounds: every champion its own
 

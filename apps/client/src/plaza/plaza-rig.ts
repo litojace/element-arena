@@ -8,8 +8,7 @@
  * `partLayout`: the same boxes and joints the battle and the Shop's moves
  * turn), in each of the Plaza's three views (front, side, back: the same
  * drawings the Plaza's sprites are painted from, flat where this browser
- * can't draw masks), in the battle's drawing order for that view, the Skin
- * slot's palette applied the same way.
+ * can't draw masks), in the battle's drawing order for that view.
  * At rest the parts put together are the sprite
  * (tests/visual/plaza-emote-moves.spec.ts and plaza-gait.spec.ts compare
  * them in every view).
@@ -29,9 +28,7 @@ import {
   type Mood,
   type SkinLook,
 } from "../creature-design";
-import { colourPreview } from "../colour-preview";
 import { profilePartOrder, REAR_ARMS_MIRRORED } from "../creature-profile";
-import { wornArt } from "../skins/skin-art";
 import { UPRIGHT_PROP_ARM } from "../animation/rig";
 import {
   EMOTE_MOODS,
@@ -251,15 +248,6 @@ function paintPart(im: HTMLImageElement, w: number, h: number, k: number) {
 const svgUrl = (svg: string) =>
   "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 type Painted = ReturnType<typeof paintPart>;
-/** The Skin slot's palette on one part, as colourPreview does the whole. */
-function recolour(svg: string, part: CreaturePart, colour: string) {
-  const name = part === "body" ? "torso" : part;
-  return colourPreview(
-    svg.replace("<g stroke=", `<g class="fighter-${name}" stroke=`),
-    colour,
-  );
-}
-
 /**
  * The rig for a look in a view, painting it (in idle moments) if it isn't
  * yet. Until `ready`, draw the sprite.
@@ -267,7 +255,6 @@ function recolour(svg: string, part: CreaturePart, colour: string) {
 export function plazaRig(
   character: string,
   look: SkinLook | null,
-  colour: string | null,
   view: PlazaView = "down",
   /** An emote waits on it (or you'll emote soon): paint it first. */
   soon = false,
@@ -275,7 +262,7 @@ export function plazaRig(
   const id = (
     Object.hasOwn(CHARACTERS, character) ? character : "voltkit"
   ) as CharacterId;
-  const key = `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${colour ?? ""}:${view}`;
+  const key = `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${view}`;
   const known = rigs.get(key);
   if (known) {
     // Most recently asked last.
@@ -316,7 +303,6 @@ export function plazaRig(
   // Only the front shows a face's moods (emotes play facing you).
   const moods: readonly Mood[] = view === "down" ? EMOTE_MOODS : ["normal"];
   const flat = spritesFlatOnly();
-  const tinted = !!colour && !wornArt(id, look);
   const k = spriteScale(
     typeof devicePixelRatio === "number" ? devicePixelRatio : 1,
   );
@@ -342,8 +328,7 @@ export function plazaRig(
       let r = render.get(mood);
       if (!r)
         render.set(mood, (r = creatureSvgRenderer(id, view, mood, look, flat)));
-      const svg = r(part, box.join(" "));
-      return tinted && part !== "eyes" ? recolour(svg, part, colour!) : svg;
+      return r(part, box.join(" "));
     };
     for (const part of view === "down" ? ORDER : profilePartOrder(view, id)) {
       if (!have.has(part)) continue;

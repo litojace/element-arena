@@ -465,6 +465,10 @@
 .plaza-layer .pz-act.cd {
   background: conic-gradient(#ffffff40 calc(var(--cd) * 1%), #0b1020d9 0);
 }
+/* The button for the spot you stand next to. Its look is Poster's: Plaza
+   interact buttons are blue, like Fish (owner, 21 Dec 2026), one rule for
+   every spot in themes/poster/plaza-album.css (the --pz-act tokens); this
+   file sizes and lays it out. */
 .plaza-layer .pz-interact {
   width: auto;
   height: 3.4em;
@@ -595,6 +599,12 @@
   to {
     opacity: 0;
   }
+}
+/* A camera's flash is a real light: it fires at once and fades (owner,
+   16 Dec: real lights keep their hard switch). With Reduce motion there is
+   no white screen at all. */
+:where(:root[data-motion="reduced"]) .plaza-layer :where(.pz) .flash {
+  display: none;
 }
 .plaza-layer.phone .pz-act {
   width: 4.6em;
@@ -844,9 +854,31 @@
    --pz-jump on .plaza-layer.phone, which the toast sits outside of):
    at the bottom it ran into the action button that grows left of them by
    the Volt Boba, the Photo Spot or the gate. */
+/* Up there it is level with the round buttons (Emote, Gifts, Album: 164px
+   of them from the HUD's right edge, .pz-left), and a long toast ran into
+   Emote (11px at 667x375): centred, it is no wider than what leaves them
+   8px, the same on its left. tests/visual/plaza-toast-clear.spec.ts holds
+   it, so a fourth button there fails it. */
 @media (max-height: 500px) {
   body.hub-plaza #toast {
     bottom: calc(max(14px, var(--safe-bottom, 0px)) + 88px + 10px);
+    max-width: calc(
+      100vw - 2 * (max(14px, var(--safe-right, 0px)) + 164px + 8px)
+    );
+  }
+}
+/* The Shop open over the Plaza (screens/fitting-room.ts sets the class):
+   the toast sits on the header row above it, over the Lobby / Plaza
+   switch for a moment, as over a Lobby screen (ui/components.css). Low, it
+   covered the panel's words ("Quillpup tags along" over a pet's power,
+   17 Dec). It never takes taps, so the switch still works. */
+body.hub-plaza.plaza-shop-open #toast {
+  top: calc(var(--safe-top) + 18px);
+  bottom: auto;
+}
+@media (max-height: 500px) {
+  body.hub-plaza.plaza-shop-open #toast {
+    top: calc(var(--safe-top) + 10px);
   }
 }
 /* The update ask (pwa.ts: Update now, Later) heads the row under the
@@ -1619,11 +1651,14 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   }
 }
 @keyframes pz-fish-ring {
-  from {
+  0% {
     scale: 1;
+    opacity: 0;
+  }
+  15% {
     opacity: 0.9;
   }
-  to {
+  100% {
     scale: 1.55;
     opacity: 0;
   }
@@ -2218,12 +2253,19 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   border: 2px solid #ffd65b;
   animation: pz-map-ping 1.6s ease-out infinite;
 }
+:where(:root[data-motion="reduced"]) .plaza-layer .pz-map-dots i.me::after {
+  animation: none;
+}
+/* Each ping rises out of nothing, never starts at full (blinks fade). */
 @keyframes pz-map-ping {
-  from {
+  0% {
     transform: scale(0.5);
+    opacity: 0;
+  }
+  15% {
     opacity: 1;
   }
-  to {
+  100% {
     transform: scale(1.8);
     opacity: 0;
   }

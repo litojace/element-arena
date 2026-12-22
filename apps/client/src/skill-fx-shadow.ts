@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
+import { riseThenThin } from "./animation/fade-curves";
 import {
   TAU,
   ease,
@@ -711,11 +712,14 @@ function graspWindup(
     }
     // Bubbles rise and pop on the pool's surface.
     for (let i = 0; i < 7; i++) {
-      const life = (now / 600 + hash(i * 17)) % 1,
-        ang = angle - spread + 2 * spread * hash(i * 5 + Math.floor(now / 600)),
+      // Each bubble moves to a new place only as its own life starts over,
+      // and rises there from nothing.
+      const cycle = now / 600 + hash(i * 17),
+        life = cycle % 1,
+        ang = angle - spread + 2 * spread * hash(i * 5 + Math.floor(cycle)),
         d = range * (0.25 + hash(i * 3) * 0.65) * Math.min(1, 0.3 + k);
       fx.floor
-        .lineStyle(1.4, SUCKER, 0.6 * (1 - life) * (0.4 + k * 0.6))
+        .lineStyle(1.4, SUCKER, 0.6 * riseThenThin(life) * (0.4 + k * 0.6))
         .strokeCircle(
           x + Math.cos(ang) * d,
           y + Math.sin(ang) * d,
@@ -725,8 +729,7 @@ function graspWindup(
   }
   // Eyes glinting over the pool.
   fx.glow(x, y - 30, 30 + k * 30, color, 0.3 + k * 0.4);
-  if (!fx.reduced && k > 0.6 && Math.floor(now / 60) % 2 === 0)
-    g.scene.cameras.main.shake(50, 0.001, false);
+  if (k > 0.6 && Math.floor(now / 60) % 2 === 0) fx.shake(50, 0.001);
 }
 /**
  * Every tentacle bursts up at once across the arc and snaps shut on the

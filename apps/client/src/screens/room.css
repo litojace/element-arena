@@ -171,10 +171,10 @@
   min-height: 28px;
 }
 .room-team.is-team-0 .ui-h {
-  color: #7cc4ff;
+  color: var(--team-blue);
 }
 .room-team.is-team-1 .ui-h {
-  color: #ff8a96;
+  color: var(--team-red);
 }
 .room-team {
   display: grid;

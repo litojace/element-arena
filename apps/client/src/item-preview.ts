@@ -12,7 +12,6 @@ import { fighterAvatar } from "./fighter-art";
 import { avatarImage, framePortrait } from "./portraits";
 import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
-import { isColors } from "./skins/colors-fx";
 import {
   bar,
   button,
@@ -124,7 +123,6 @@ const SLOT_KIND: Record<string, string> = {
   aura: "aura",
   entrance: "entrance",
   victory: "victory",
-  skin: "colors",
   title: "title",
 };
 
@@ -139,11 +137,7 @@ export function itemFacts(id: string, stars = 0) {
     RAID_COSMETICS[id as keyof typeof RAID_COSMETICS] ??
     JOURNEY_ITEM_BY_ID[id];
   const slot = skin ? "skin" : item?.slot;
-  const kind = skin
-    ? "skin"
-    : slot === "skin" && !isColors(id)
-      ? "look"
-      : (SLOT_KIND[slot ?? ""] ?? "item");
+  const kind = skin ? "skin" : (SLOT_KIND[slot ?? ""] ?? "item");
   return {
     name: cosmeticName(id) ?? item?.name ?? id,
     kind: t(`shop.preview.kind.${kind}` as "shop.preview.kind.item"),
@@ -182,7 +176,6 @@ function artMarkup(art: PreviewArt) {
   if ("cosmetic" in art)
     return itemPicture(
       art.cosmetic,
-      art.champion,
       `item-preview-${art.cosmetic}`,
       1,
       art.stars ?? 0,
@@ -240,6 +233,14 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
   const wrap = document.createElement("div");
   wrap.innerHTML = itemPreviewMarkup(p);
   const scrim = wrap.firstElementChild as HTMLElement;
+  /**
+   * The picture's markup as last drawn, read before it reaches the page.
+   * An update compares the new markup with this, never with the live
+   * picture: an effect adds its canvases there (cosmetic-fx-preview.ts),
+   * so the live picture never matched, and every update (Equip, fresh data)
+   * replaced it. Its effect then vanished for a frame and started over (#1433).
+   */
+  let shownArt = scrim.querySelector(".ip-art")!.outerHTML;
   let data = p;
   let open = true;
   let busy = false;
@@ -325,11 +326,13 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
       const fresh = document.createElement("div");
       fresh.innerHTML = itemPreviewMarkup(next);
       const modal = scrim.querySelector(".item-preview")!;
-      const art = modal.querySelector(".ip-art")!;
       const nextModal = fresh.querySelector(".item-preview")!;
+      const nextArt = nextModal.querySelector(".ip-art")!;
       // The picture stays (its effect keeps playing); the words change.
-      if (art.innerHTML !== nextModal.querySelector(".ip-art")!.innerHTML)
-        art.replaceWith(nextModal.querySelector(".ip-art")!);
+      if (nextArt.outerHTML !== shownArt) {
+        shownArt = nextArt.outerHTML;
+        modal.querySelector(".ip-art")!.replaceWith(nextArt);
+      }
       modal
         .querySelector(".ip-body")!
         .replaceWith(nextModal.querySelector(".ip-body")!);

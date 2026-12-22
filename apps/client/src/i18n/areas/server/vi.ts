@@ -43,6 +43,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoRead": "Không đọc được ảnh đó.",
   "server.account.photoSave": "Chưa lưu được ảnh của bạn. Lát nữa thử lại nha.",
   "server.account.slot": "Món đó thuộc ô khác cơ.",
+  "server.account.unknownItem": "Món này lạ hoắc à.",
   "server.account.page": "Trang không hợp lệ.",
   "server.account.player": "Người chơi không hợp lệ.",
   "server.account.matchGone": "Trận đó không còn xem được nữa.",
@@ -139,6 +140,19 @@ const lines: Lines<typeof server> = {
     "Chỉ Người Mơ đang tỉnh mới gọi rune được. Gọi chậm lại xíu nha.",
   "server.raid.practice": "Tập đánh boss không còn nữa. Tải lại game nha.",
   "server.raid.spireSaved": "Muốn leo quá khu 1 thì cần tiến độ đã lưu nha.",
+
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "Chế độ cốt truyện chưa mở đâu nha.",
+  "server.story.notOut": "Màn cốt truyện này chưa ra mắt đâu.",
+  "server.story.locked": "Qua các màn trước đã rồi mới tới màn này nha.",
+  "server.story.update": "Cập nhật app để chơi màn cốt truyện này nha.",
+  "server.story.encore": "Lấy đủ ba sao trước rồi mới chơi Encore nha.",
+  "server.story.again": "Muốn chơi lại thì vào màn đó từ cốt truyện nha.",
+  "server.story.choose": "Chọn màn cốt truyện, tướng và tên hiển thị nha.",
+  "server.story.signIn":
+    "Đăng nhập để chơi cốt truyện nha: sao của bạn được lưu lại đó.",
+  "server.story.unchecked": "Giờ chưa kiểm tra được cốt truyện. Thử lại nha.",
+  "server.story.notReady": "Màn cốt truyện này chưa chơi được đâu nha.",
 
   "server.friends.choose": "Chọn một người bạn nha.",
   "server.friends.chooseInvite": "Chọn một người bạn để mời nha.",
@@ -294,6 +308,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "Chọn avatar trong thư viện nha.",
   "server.db.reports": "Bạn báo cáo nhiều quá. Đợi vài phút nha.",
   "server.db.gift": "Quà hôm nay bạn nhận rồi. Mai quay lại nha.",
+  "server.db.mailMissing": "Thư này không có trong hộp thư của bạn.",
+  "server.db.mailExpired": "Thư này hết hạn rồi.",
+  "server.db.mailNoGift": "Thư này không kèm quà.",
+  "server.db.mailClaimed": "Bạn nhận quà này rồi nha.",
   "server.db.changes5": "Hôm nay bạn đã dùng hết 5 lượt đổi nhiệm vụ miễn phí",
   "server.db.changes3": "Hôm nay bạn đã dùng hết 3 lượt đổi nhiệm vụ miễn phí",
   "server.db.rerolled": "Hôm nay bạn đã đổi nhiệm vụ rồi",
@@ -311,5 +329,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",
   "server.founder.notSetUp": "Máy chủ này chưa bật mua hàng.",
   "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
+  "server.founder.otherAccount":
+    "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
 };
 export default lines;

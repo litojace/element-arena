@@ -298,10 +298,11 @@ for (const view of [
       );
       // The last choice is reachable (scrolled to, if the screen scrolls).
       // Rooms is on the Party tab (6 Dec 2026): Solo's last tile is the
-      // Spire.
+      // Story's, in this development build (story-flag.ts; production
+      // builds with the story off end on the Spire).
       await expect(page.locator(".play-modes .pm-tile").last()).toHaveAttribute(
         "data-play",
-        "spire",
+        "story",
       );
       await page.click('.play-modes [data-play-tab="party"]');
       const last = page.locator(".play-modes .pm-tile").last();
@@ -318,16 +319,16 @@ for (const view of [
 }
 
 // The rail keeps 12px under the player card (its frame's star row hangs
-// below the card) and runs down to PLAY's bottom line: five buttons (Raids
-// moved to PLAY on 6 Dec 2026), each a finger (44 pt) tall, on the
-// shortest phone too.
+// below the card) and runs down to PLAY's bottom line: six buttons (Raids
+// moved to PLAY on 6 Dec 2026, the Wardrobe came under the Shop on 16 Dec),
+// each a finger (44 pt) tall, on the shortest phone too.
 for (const view of [
   { width: 932, height: 430, inset: { left: 59, right: 59, bottom: 21 } },
   { width: 852, height: 393, inset: { left: 59, right: 59, bottom: 21 } },
   { width: 667, height: 375, inset: null },
   { width: 1024, height: 768, inset: null },
 ]) {
-  test(`the rail's five buttons are a finger tall at ${view.width}x${view.height}`, async ({
+  test(`the rail's six buttons are a finger tall at ${view.width}x${view.height}`, async ({
     browser,
   }) => {
     const touch = view.width < 1100;
@@ -365,7 +366,7 @@ for (const view of [
       const heights = await page
         .locator(".lobby-rail button")
         .evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
-      expect(heights).toHaveLength(5);
+      expect(heights).toHaveLength(6);
       for (const h of heights)
         expect(h, "a rail button's height").toBeGreaterThanOrEqual(44);
       expect(errors).toEqual([]);
@@ -1825,9 +1826,10 @@ test("on a 667x375 phone the star, PLAY and the mode screen's words read in full
           };
         }),
       );
-    // Solo: four cards and four tiles (no Plaza tile: it is its own tab;
-    // Rooms is on the Party tab).
-    expect(fit.length).toBe(8);
+    // Solo: four cards and five tiles (no Plaza tile: it is its own tab;
+    // Rooms is on the Party tab; Story shows in this development build,
+    // story-flag.ts).
+    expect(fit.length).toBe(9);
     for (const f of fit) {
       expect(f.height, f.what).toBeGreaterThanOrEqual(44);
       expect(f.inside, `${f.what}'s words inside it`).toBe(true);
@@ -1944,7 +1946,7 @@ test("the Lobby has no Spire card nor Raids on the rail; PLAY's Spire tile carri
     await expect(
       page.locator('.lobby-rail [data-lobby-action="raids"]'),
     ).toHaveCount(0);
-    await expect(page.locator(".lobby-rail > button")).toHaveCount(5);
+    await expect(page.locator(".lobby-rail > button")).toHaveCount(6);
     await openPlayModes(page);
     const tile = page.locator('.play-modes [data-play="spire"]');
     await expect(tile.locator(".pm-new")).toBeVisible();

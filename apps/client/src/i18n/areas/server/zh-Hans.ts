@@ -38,6 +38,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoRead": "无法读取这张图片。",
   "server.account.photoSave": "图片没能保存，请稍后再试。",
   "server.account.slot": "这件物品属于别的栏位。",
+  "server.account.unknownItem": "未知的物品。",
   "server.account.page": "无效的页面。",
   "server.account.player": "无效的玩家。",
   "server.account.matchGone": "这场对战已无法查看。",
@@ -128,6 +129,18 @@ const lines: Lines<typeof server> = {
   "server.raid.rune": "只有清醒的梦行者才能呼叫符文。呼叫之间请稍等。",
   "server.raid.practice": "首领练习已下线，请刷新游戏。",
   "server.raid.spireSaved": "要爬过第 1 区，需要你已保存的进度。",
+
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "剧情模式还没开放哦。",
+  "server.story.notOut": "这个剧情关卡还没上线。",
+  "server.story.locked": "先通关前面的关卡吧。",
+  "server.story.update": "更新应用才能玩这个剧情关卡。",
+  "server.story.encore": "先拿满三颗星，才能挑战 Encore。",
+  "server.story.again": "从剧情里重新进入这一关吧。",
+  "server.story.choose": "请选择剧情关卡、英雄和昵称。",
+  "server.story.signIn": "登录后才能玩剧情：星星会帮你存好。",
+  "server.story.unchecked": "暂时无法检查剧情进度，请再试一次。",
+  "server.story.notReady": "这个剧情关卡还不能玩哦。",
 
   "server.friends.choose": "请选择一位好友。",
   "server.friends.chooseInvite": "请选择要邀请的好友。",
@@ -279,6 +292,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "请从头像库里选一个。",
   "server.db.reports": "举报太频繁了，请等几分钟。",
   "server.db.gift": "今天的礼物已经领过啦，明天再来吧。",
+  "server.db.mailMissing": "你的邮箱里没有这封邮件。",
+  "server.db.mailExpired": "这封邮件已过期。",
+  "server.db.mailNoGift": "这封邮件没有附带礼物。",
+  "server.db.mailClaimed": "这份礼物你已经领过了。",
   "server.db.changes5": "今天 5 次免费换任务已经用完了",
   "server.db.changes3": "今天 3 次免费换任务已经用完了",
   "server.db.rerolled": "今天已经换过一次任务了",
@@ -295,5 +312,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "这笔购买没有关联账号。",
   "server.founder.notSetUp": "此服务器尚未开通购买。",
   "server.founder.refused": "无法向商店核实这笔购买。",
+  "server.founder.otherAccount":
+    "此商店账号已为另一个游戏账号买过礼包，礼包在那个账号里。请登录那个账号，再点“恢复购买”。",
 };
 export default lines;

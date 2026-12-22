@@ -9,6 +9,10 @@
  * fitItem() leave them in English until it hooks them in.
  */
 import { raidRewardName } from "./raid-words";
+import {
+  botTitleLevel,
+  type BotTitleLevel,
+} from "../../../packages/shared/src/bot-title";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
 import {
   CHAMPION_SKIN_BY_ID,
@@ -24,6 +28,7 @@ import {
 import {
   JOURNEY_ITEM_BY_ID,
   SEASON_THEMES,
+  milestoneCoins,
   type JourneyItem,
   type LevelMilestone,
   type SeasonTheme,
@@ -38,7 +43,7 @@ import {
   ARCADE_EVENTS,
   type ArcadeId,
 } from "../../../packages/shared/src/arcade";
-import { ENGLISH, t, translated } from "./i18n";
+import { ENGLISH, t, translated, type MessageKey } from "./i18n";
 
 const has = (key: string) => key in ENGLISH;
 
@@ -91,10 +96,19 @@ export function rewardItem(id: string): JourneyItem | undefined {
 }
 
 /** What a level milestone gives, by name (journey.ts milestoneNames). */
-export const milestoneWords = (m: LevelMilestone) => [
+export const milestoneWords = (m: LevelMilestone, withCoins = true) => [
   ...(m.title ? [titleName(m.title)] : []),
   ...(m.item && JOURNEY_ITEM_BY_ID[m.item]
     ? [rewardName(JOURNEY_ITEM_BY_ID[m.item])]
+    : []),
+  // A milestone's one-time coins (Lv 25, Lv 70). A level-up's line leaves
+  // them out: its coin total (levelUpCoins) already has them.
+  ...(withCoins && milestoneCoins(m)
+    ? [
+        t("progress.journey.tier.coins", {
+          coins: milestoneCoins(m).toLocaleString("en-US"),
+        }),
+      ]
     : []),
 ];
 
@@ -126,6 +140,12 @@ export const petSkinName = (s: PetSkin) =>
 export const petSkinText = (s: PetSkin) =>
   translated(`shop.pet.${s.id}.text`, s.description);
 
+/** Each bot level's word (the Lobby's AI picker's: lobby-screen.ts AI_LEVELS). */
+const BOT_LEVEL_WORDS: Record<BotTitleLevel, MessageKey> = {
+  easy: "hub.ai.easy",
+  normal: "hub.ai.normal",
+  hard: "hub.ai.hard",
+};
 /** The key a title's name is kept under ("Rising Spark" → shop.title.rising-spark). */
 export const titleKey = (name: string) =>
   `shop.title.${name
@@ -141,6 +161,9 @@ const MASTERY = new Map(
  * administrator made stay as they are.
  */
 export function titleName(name: string): string {
+  // A bot's ("AI · Easy"): its level's word as the Lobby's AI picker says it.
+  const bot = botTitleLevel(name);
+  if (bot) return t("hub.ai.botTitle", { level: t(BOT_LEVEL_WORDS[bot]) });
   const fighter = MASTERY.get(name);
   if (fighter)
     return t("shop.title.mastery", { fighter: CHARACTERS[fighter].name });

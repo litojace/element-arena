@@ -1,10 +1,6 @@
 import { controlSidesRetry, type ControlSides } from "../raid-camera";
 import { renderScale } from "./battle-renderer";
-import {
-  raidControlSides,
-  setRaidControlBoxes,
-  setRaidControlSides,
-} from "./battle-state";
+import { raidControlSides, setRaidControlSides } from "./battle-state";
 import { myId, watching } from "../app/app-state";
 import type { BattleLayoutDeps as Deps } from "../main";
 
@@ -32,16 +28,6 @@ export function measureRaidControls(): ControlSides {
       ".touch-buttons > button, .touch-buttons > .touch-context",
     ),
   ).filter((b) => b.offsetWidth);
-  setRaidControlBoxes(
-    [...buttons, ...(joystick?.offsetWidth ? [joystick] : [])]
-      .map((e) => e.getBoundingClientRect())
-      .map((r) => ({
-        x0: (r.left - frame.left) * dpr,
-        y0: (r.top - frame.top) * dpr,
-        x1: (r.right - frame.left) * dpr,
-        y1: (r.bottom - frame.top) * dpr,
-      })),
-  );
   return {
     left: joystick?.offsetWidth
       ? Math.max(0, joystick.getBoundingClientRect().right - frame.left) * dpr

@@ -6,12 +6,10 @@ const lines: Lines<typeof shop> = {
   "shop.bundle.lookSet": "Set {collection}",
   "shop.bundle.skinSet": "Skins {collection}",
   "shop.preview.kind.skin": "Skin",
-  "shop.preview.kind.look": "Look",
   "shop.preview.kind.frame": "Marco",
   "shop.preview.kind.aura": "Aura",
   "shop.preview.kind.entrance": "Entrada",
   "shop.preview.kind.victory": "Final",
-  "shop.preview.kind.colors": "Colores",
   "shop.preview.kind.title": "Título",
   "shop.preview.kind.item": "Objeto",
   "shop.preview.newLook": "Un look nuevo para {champion}",
@@ -851,8 +849,6 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mossloth-moonbloom.text":
     "Armadura de madera podrida, cuernos de carnero, cresta de cristal y runas menta",
 
-  "shop.look.candy-colours": "Colores Dulces",
-  "shop.look.candy-colours.text": "Remolinos pastel",
   "shop.look.candy-aura": "Aura de Chispitas",
   "shop.look.candy-aura.text": "Un aro de chispitas arcoíris",
   "shop.look.candy-entrance": "Entrada Caja de Regalo",
@@ -861,8 +857,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-frame.text": "Un borde de galleta glaseada",
   "shop.look.candy-victory": "Final Pastel",
   "shop.look.candy-victory.text": "Un pastel de confeti estalla detrás de ti",
-  "shop.look.galaxy-colours": "Colores Galaxia",
-  "shop.look.galaxy-colours.text": "Un tono de espacio profundo",
   "shop.look.galaxy-aura": "Aura Nebulosa",
   "shop.look.galaxy-aura.text": "Un aro de nebulosa que brilla lento",
   "shop.look.galaxy-entrance": "Entrada Túnel Estelar",
@@ -871,8 +865,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.galaxy-frame.text": "Un borde con un planeta con anillos",
   "shop.look.galaxy-victory": "Final Supernova",
   "shop.look.galaxy-victory.text": "Una supernova florece detrás de ti",
-  "shop.look.retro-colours": "Colores Retro",
-  "shop.look.retro-colours.text": "Una paleta de 8 bits",
   "shop.look.retro-aura": "Aura Corazón Pixel",
   "shop.look.retro-aura.text": "Un aro de corazones pixelados",
   "shop.look.retro-entrance": "Entrada Player One",
@@ -881,8 +873,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.retro-frame.text": "Un borde de cartucho de videojuego",
   "shop.look.retro-victory": "Final Level Up",
   "shop.look.retro-victory.text": "LEVEL UP! en píxeles gigantes",
-  "shop.look.festival-colours": "Colores Festival",
-  "shop.look.festival-colours.text": "Rojo farolillo y oro",
   "shop.look.festival-aura": "Aura de Farolillos",
   "shop.look.festival-aura.text": "Farolillos de papel flotando",
   "shop.look.festival-entrance": "Entrada Petardo",
@@ -891,8 +881,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.festival-frame.text": "Un borde de nudos y borlas",
   "shop.look.festival-victory": "Final Fuegos Artificiales",
   "shop.look.festival-victory.text": "Un gran final de fuegos artificiales",
-  "shop.look.garden-colours": "Colores Primavera",
-  "shop.look.garden-colours.text": "Verdes frescos de primavera",
   "shop.look.garden-aura": "Aura de Pétalos",
   "shop.look.garden-aura.text": "Un aro de pétalos a la deriva",
   "shop.look.garden-entrance": "Entrada Floración",
@@ -901,8 +889,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.garden-frame.text": "Un borde de enredadera frondosa",
   "shop.look.garden-victory": "Final Lluvia de Flores",
   "shop.look.garden-victory.text": "Llueven flores a tu alrededor",
-  "shop.look.winter-colours": "Colores Escarcha",
-  "shop.look.winter-colours.text": "Un tono escarchado",
   "shop.look.winter-aura": "Aura Copo de Nieve",
   "shop.look.winter-aura.text": "Un aro de copos de nieve",
   "shop.look.winter-entrance": "Entrada Ventisca",
@@ -911,8 +897,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.winter-frame.text": "Un borde de carámbanos",
   "shop.look.winter-victory": "Final Bola de Nieve",
   "shop.look.winter-victory.text": "Una bola de nieve se agita a tu alrededor",
-  "shop.look.seaside-colours": "Colores Playa",
-  "shop.look.seaside-colours.text": "Arena tibia de sol y coral",
   "shop.look.seaside-aura": "Aura de Caracolas",
   "shop.look.seaside-aura.text":
     "Caracolas y estrellas de mar giran en un aro de espuma",
@@ -924,8 +908,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.seaside-victory": "Final Atardecer",
   "shop.look.seaside-victory.text":
     "El sol se pone sobre las olas detrás de ti",
-  "shop.look.steamworks-colours": "Colores Latón",
-  "shop.look.steamworks-colours.text": "Latón y cobre pulidos",
   "shop.look.steamworks-aura": "Aura de Engranes",
   "shop.look.steamworks-aura.text":
     "Engranes de latón giran alrededor de una carátula de reloj",
@@ -936,9 +918,6 @@ const lines: Lines<typeof shop> = {
     "Un borde dentado de latón con llave de cuerda",
   "shop.look.steamworks-victory": "Final Torre del Reloj",
   "shop.look.steamworks-victory.text": "Un gran reloj da las doce detrás de ti",
-  "shop.look.borealis-colours": "Colores Boreales",
-  "shop.look.borealis-colours.text":
-    "Hielo nocturno iluminado de verde y violeta",
   "shop.look.borealis-aura": "Aura Aurora Boreal",
   "shop.look.borealis-aura.text": "Cortinas de luz se alzan a tu alrededor",
   "shop.look.borealis-entrance": "Entrada Cielo que Cae",
@@ -997,8 +976,6 @@ const lines: Lines<typeof shop> = {
     "Un cometa cae y se deshace en una estela de estrellas doradas",
   "shop.reward.trailblazer-aura": "Aura Pionera",
   "shop.reward.trailblazer-aura.text": "Chispas de brújula orbitan tus pies",
-  "shop.reward.aurora-colors": "Colores Aurora",
-  "shop.reward.aurora-colors.text": "Menta, lavanda y luz de estrellas cálida",
   "shop.reward.meteor-finale": "Final Meteoro",
   "shop.reward.meteor-finale.text":
     "Tres estrellas fugaces estallan en tu celebración",
@@ -1014,9 +991,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.nova-entrance": "Entrada Nova",
   "shop.reward.nova-entrance.text":
     "Una estrella se junta en un punto de luz y estalla en nova",
-  "shop.reward.starlit-colors": "Colores Estrellados",
-  "shop.reward.starlit-colors.text":
-    "Azul medianoche salpicado de estrellas doradas",
   "shop.reward.solar-aura": "Aura Solar",
   "shop.reward.solar-aura.text":
     "Un aro de sol ardiente con rayos de corona que giran y llamaradas en órbita",
@@ -1034,21 +1008,22 @@ const lines: Lines<typeof shop> = {
     "Un escudo iluminado con los colores de esta temporada",
   "shop.reward.season-aurora-aura": "Aura Senderos Aurora",
   "shop.reward.season-aura.text": "Diamantes en órbita y un halo de dos tonos",
-  "shop.reward.season-aurora-colors": "Colores Senderos Aurora",
-  "shop.reward.season-colors.text": "Una paleta completa para cada luchador",
+  "shop.reward.season-aurora-entrance": "Entrada Senderos Aurora",
+  "shop.reward.season-entrance.text":
+    "Llega entre una lluvia de estrellas de esta temporada",
   "shop.reward.season-aurora-victory": "Final Senderos Aurora",
   "shop.reward.season-victory.text": "Una constelación de estrellas fugaces",
   "shop.reward.season-ember-frame": "Marco Feria de Brasas",
   "shop.reward.season-ember-aura": "Aura Feria de Brasas",
-  "shop.reward.season-ember-colors": "Colores Feria de Brasas",
+  "shop.reward.season-ember-entrance": "Entrada Feria de Brasas",
   "shop.reward.season-ember-victory": "Final Feria de Brasas",
   "shop.reward.season-tide-frame": "Marco Viaje de Mareas",
   "shop.reward.season-tide-aura": "Aura Viaje de Mareas",
-  "shop.reward.season-tide-colors": "Colores Viaje de Mareas",
+  "shop.reward.season-tide-entrance": "Entrada Viaje de Mareas",
   "shop.reward.season-tide-victory": "Final Viaje de Mareas",
   "shop.reward.season-astral-frame": "Marco Carnaval Astral",
   "shop.reward.season-astral-aura": "Aura Carnaval Astral",
-  "shop.reward.season-astral-colors": "Colores Carnaval Astral",
+  "shop.reward.season-astral-entrance": "Entrada Carnaval Astral",
   "shop.reward.season-astral-victory": "Final Carnaval Astral",
   "shop.reward.void-frame": "Marco Caballero del Vacío",
   "shop.reward.void-frame.text":
@@ -1267,6 +1242,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.rival-slayer": "Vencerrivales",
   "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.founder": "Miembro Fundador",
+  "shop.title.cragmuff-s-bestie": "BFF de Cragmuff",
+  "shop.reward.stonewool-frame": "Marco Lanapiedra",
+  "shop.reward.stonewool-frame.text":
+    "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",
+  "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
+  "shop.reward.trails-end-entrance.text":
+    "Una roca cae de golpe, estalla en lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",
@@ -1308,6 +1290,10 @@ const lines: Lines<typeof shop> = {
   "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
   "shop.founder.failed":
     "No pudimos conectar con la tienda. Inténtalo en un momento.",
-  "shop.founder.noPrice": "Precio no disponible",
+  "shop.founder.already": "¿Ya compraste el Pack Fundador? Recupéralo aquí.",
+  // The thank-you once the pack lands (iap/founder-celebration.ts).
+  "shop.founder.welcome": "¡Ya eres Miembro Fundador!",
+  "shop.founder.thanks":
+    "Gracias por apoyar el juego desde tan pronto. ¡Aquí tienes tu botín!",
 };
 export default lines;

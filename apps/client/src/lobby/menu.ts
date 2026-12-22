@@ -92,6 +92,12 @@ import { raidLookList } from "../raid-look-list";
 import type { RaidTab } from "../screens/raid-hall-view";
 import type { SpireTab } from "../screens/spire-view";
 import { askConfirm, openHubPanelNow } from "../ui/hub-panel";
+import {
+  openStoryMap,
+  STORY_OPENS_AT_LEVEL,
+  storyLockedAt,
+  storyShown,
+} from "../story/world/story-entry";
 import type { AccountUI } from "../accounts";
 import type { MenuDeps as Deps } from "../main";
 
@@ -345,8 +351,11 @@ async function fillMatch(mode: FillMode) {
  */
 export function playModes(fallback: LobbyMode, tab?: PlayTab) {
   const g = guide.view();
-  if (g.active && !g.done.bot) return void lobbyPlay(fallback);
   const size = party?.members.length ?? 0;
+  // The first match is the Easy bot whatever this device played before:
+  // the Lobby's remembered mode belongs to the device, not the account.
+  if (g.active && !g.done.bot)
+    return void lobbyPlay(size > 1 ? fallback : "bot-easy");
   if (size > 1 && !partyLeader()) return void lobbyPlay(fallback);
   const level = levelNow();
   const lockedAt = (f: Feature) =>
@@ -359,8 +368,13 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     tab,
     last: chosenLobbyMode() ?? undefined,
     spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
+    story: storyShown(),
     blocked: (choice, tab) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
+      if (choice === "story")
+        return storyLockedAt(level)
+          ? t("hub.modes.blocked.level", { n: STORY_OPENS_AT_LEVEL })
+          : undefined;
       // Solo lists only what you play alone; the party's cards say the
       // size they need, in their line.
       if (tab === "solo" || size < 2 || choice === "room") return undefined;
@@ -370,6 +384,13 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     },
     onPick: (choice, tab, seats) => {
       if (choice === "room") return showRooms();
+      if (choice === "story")
+        return void openStoryMap({
+          api: (path) => accountsUI().api(path),
+          audio,
+          leave: "play",
+          onLeave: () => playModes(fallback, "solo"),
+        });
       if (choice === "spire")
         return void accountsUI().showRaids(undefined, undefined, "climb", tab);
       saveLobbyMode(choice);
@@ -699,15 +720,15 @@ export function renderMenu(revealSelection = false) {
   document.body.classList.toggle("home-active", home);
   document.body.classList.toggle("lobby-active", !home);
   // Home and lobby share a mounted shell; only returning from battle fades in.
+  // The menu was hidden (display: none) then, so its entrance starts when it
+  // shows: no layout forced here to restart it, which built the whole Lobby's
+  // style and layout once more inside the leave (back from a battle,
+  // 16 Dec 2026).
   const arriving = $("menu").hidden;
   $("battle").hidden = true;
   syncBattleLoop();
   $("menu").hidden = false;
-  $("menu").classList.remove("screen-enter");
-  if (arriving) {
-    void $("menu").offsetWidth;
-    $("menu").classList.add("screen-enter");
-  }
+  $("menu").classList.toggle("screen-enter", arriving);
   const wornKey = wornLooksKey();
   const wornChanged = wornKey !== lastWornKey;
   setLastWornKey(wornKey);

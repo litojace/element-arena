@@ -50,6 +50,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "画像を保存できなかったよ。少し待ってからもう一度試してね。",
   "server.account.slot": "そのアイテムは別の枠のものだよ。",
+  "server.account.unknownItem": "知らないアイテムだよ。",
   "server.account.page": "無効なページだよ。",
   "server.account.player": "無効なプレイヤーだよ。",
   "server.account.matchGone": "その試合はもう見られないよ。",
@@ -151,6 +152,20 @@ const lines: Lines<typeof server> = {
   "server.raid.practice":
     "ボス練習はもう使えないよ。ゲームを再読み込みしてね。",
   "server.raid.spireSaved": "ゾーン1より上に登るには保存された進行が必要だよ。",
+
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "ストーリーモードはまだ開いてないよ。",
+  "server.story.notOut": "そのストーリーステージはまだ公開されてないよ。",
+  "server.story.locked": "先に前のステージをクリアしてね。",
+  "server.story.update": "このストーリーステージを遊ぶにはアプリを更新してね。",
+  "server.story.encore": "三つ星を全部取ったらアンコールに挑めるよ。",
+  "server.story.again": "もう一度遊ぶならストーリーからステージを選んでね。",
+  "server.story.choose": "ストーリーステージ、キャラ、表示名を選んでね。",
+  "server.story.signIn":
+    "ストーリーを遊ぶにはログインしてね：星がちゃんと保存されるよ。",
+  "server.story.unchecked":
+    "今はストーリーを確認できなかったよ。もう一度試してね。",
+  "server.story.notReady": "このストーリーステージはまだ遊べないよ。",
 
   "server.friends.choose": "フレンドを選んでね。",
   "server.friends.chooseInvite": "招待するフレンドを選んでね。",
@@ -310,6 +325,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "ライブラリからアバターを選んでね。",
   "server.db.reports": "通報が多すぎるよ。数分待ってね。",
   "server.db.gift": "今日のギフトはもう受け取ったよ。また明日ね。",
+  "server.db.mailMissing": "そのメールは受信箱にないよ。",
+  "server.db.mailExpired": "このメールは期限切れだよ。",
+  "server.db.mailNoGift": "このメールにプレゼントはないよ。",
+  "server.db.mailClaimed": "このプレゼントはもう受け取ってるよ。",
   "server.db.changes5": "今日の無料ミッション変更5回を使い切ったよ",
   "server.db.changes3": "今日の無料ミッション変更3回を使い切ったよ",
   "server.db.rerolled": "今日はもうミッションを変更したよ",
@@ -326,5 +345,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "この購入はアカウントに紐づいていません。",
   "server.founder.notSetUp": "このサーバーではまだ購入を設定していません。",
   "server.founder.refused": "ストアでこの購入を確認できませんでした。",
+  "server.founder.otherAccount":
+    "このストアアカウントは別のゲームアカウントでパックを購入済みだよ。パックはそっちにあるから、そのアカウントでログインして「購入を復元」をタップしてね。",
 };
 export default lines;

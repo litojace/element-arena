@@ -40,13 +40,7 @@ import {
 } from "../skill-words";
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { elementIcon } from "../element-icons";
-import { colourPreview } from "../colour-preview";
-import {
-  fighterArt,
-  fighterAvatar,
-  scopeIds,
-  svgBackdrop,
-} from "../fighter-art";
+import { fighterArt, fighterPortrait, svgBackdrop } from "../fighter-art";
 import {
   attackRange,
   fighterStageArt,
@@ -297,30 +291,21 @@ export const rangeBadge = (c: CharacterId) => {
   return `<span class="roster-range-badge is-${r}" role="img" aria-label="${rangeName(c)}" title="${rangeName(c)}"><svg viewBox="0 0 24 24" aria-hidden="true">${RANGE_ICONS[r]}</svg></span>`;
 };
 
-/** A card's fighter as the Wardrobe dresses it: its skin, else your Colors. */
+/** A card's fighter as the Wardrobe dresses it, in its skin. */
 function cardArt(c: CharacterId, d: RosterData) {
   const skin = d.looks[c];
-  const palette = !skin && d.look?.skin ? d.look.skin : "";
-  const art = () => {
-    const svg = fighterArt(c, undefined, skin);
-    return palette ? colourPreview(svg, palette) : svg;
-  };
+  const art = () => fighterArt(c, undefined, skin);
   // One picture per fighter and look, drawn once (svgBackdrop): inline, the
   // grid's 18 fighters were 3,500 SVG elements (masks, gradients) built,
   // styled and laid out on every open, three quarters of a second on a 4×
-  // slowed CPU (Nov 2026). The page's rule hiding the Cragstone reward's
-  // cracks goes with the picture.
+  // slowed CPU (Nov 2026).
   return svgBackdrop(
-    `roster-card ${c} ${skin ? JSON.stringify(skin) : ""} ${palette}`,
-    () => art().replace(/<svg [^>]*>/, (open) => open + CARD_PAGE_RULES),
+    `roster-card ${c} ${skin ? JSON.stringify(skin) : ""}`,
+    art,
     c,
-    () => {
-      const svg = art();
-      return palette ? scopeIds(svg, `card-${c}`) : svg;
-    },
+    art,
   );
 }
-const CARD_PAGE_RULES = "<style>.crag-cracks{display:none}</style>";
 /** The teammate who locked in this fighter (it is theirs), if any. */
 export const takenBy = (c: CharacterId, d: RosterData) => {
   const mate = d.room?.mates?.[c];
@@ -457,7 +442,7 @@ function gridMarkup(view: RosterView, d: RosterData) {
       ? t("fighters.status.youPlay")
       : t("fighters.status.picked");
   const foot = actionBar(
-    `${avatar(fighterAvatar(view.focus, "roster-foot", d.looks[view.focus]), { element: focus.element })}<span class="roster-foot-text"><small class="ui-note">${esc(status)}</small><span class="roster-foot-name"><b class="ui-h">${esc(focus.name)}</b>${rangeBadge(view.focus)}<small class="roster-foot-range">${rangeName(view.focus)}</small></span></span>`,
+    `${avatar(fighterPortrait(view.focus, d.looks[view.focus]), { element: focus.element })}<span class="roster-foot-text"><small class="ui-note">${esc(status)}</small><span class="roster-foot-name"><b class="ui-h">${esc(focus.name)}</b>${rangeBadge(view.focus)}<small class="roster-foot-range">${rangeName(view.focus)}</small></span></span>`,
     actions(
       button(t("fighters.details"), {
         icon: "info",
@@ -574,7 +559,7 @@ function skinsTab(view: RosterView, d: RosterData) {
     // a phone (roster.css): no line break makes it fit there.
     // A tap opens the look's large preview (item-preview.ts).
     `<button type="button" class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}" data-roster-look="${esc(id)}" aria-haspopup="dialog"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? t("fighters.look.wearing") : have ? t("fighters.look.owned") : t("fighters.look.inShop")}</small></button>`;
-  return `<p class="ui-note">${t("fighters.look.note", { have: looksOwned(c, d.owned).have, all: skins.length + 1 })}</p><div class="roster-looks">${tile("original", t("fighters.look.original"), originalThumbnail(c), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
+  return `<p class="ui-note">${t("fighters.look.note", { have: looksOwned(c, d.owned).have, all: skins.length + 1 })}</p><div class="roster-looks">${tile("original", t("fighters.look.original"), originalThumbnail(c), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
 }
 /**
  * One of a fighter's looks in the large preview (item-preview.ts): the

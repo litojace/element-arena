@@ -10,6 +10,7 @@ import {
   PET_SKIN_BY_ID,
   PET_SKIN_PRICES,
   PET_SPECIES_IDS,
+  classicPetSkin,
   petLoadoutOf,
   petPowerLeft,
   petSkinPrice,
@@ -19,6 +20,7 @@ import {
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import {
   ownsPetSkin,
+  petFollowsLine,
   petPlanCheck,
   petSkinOf,
   petsBody,
@@ -26,7 +28,11 @@ import {
   petStageMarkup,
   petsManageView,
 } from "../../apps/client/src/screens/pets-view";
-import { petShadowSpan, petSvg } from "../../apps/client/src/pets/pet-art";
+import {
+  petShadowShape,
+  petShadowSpan,
+  petSvg,
+} from "../../apps/client/src/pets/pet-art";
 
 // The pet catalogue (packages/shared/src/pets.ts, docs/pets.md): 20 skins a
 // pet across every rarity, each rarity adding what it promises, and the
@@ -310,5 +316,39 @@ describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
       expect(petShadowSpan(shellkin, view)!.rx, view).toBeGreaterThanOrEqual(
         43,
       );
+  });
+});
+
+describe("the Take along toast", () => {
+  it("names the look only when it isn't the pet's own Classic", () => {
+    const classic = PET_SKIN_BY_ID[classicPetSkin("quillpup")];
+    // Its Classic look is named after the pet: "in Quillpup" read oddly.
+    expect(classic.name).toBe(PETS.quillpup.name);
+    expect(petFollowsLine(classic)).toBe("Quillpup tags along.");
+    expect(petFollowsLine(PET_SKIN_BY_ID["pet-quillpup-dj"])).toMatch(
+      /^Quillpup tags along, in .+\.$/,
+    );
+  });
+});
+
+// Owner, 22 Dec: the turtle and its shadow sat too high on the lit floor of
+// the Shop's and My Pets' stage, which was centred on its front feet.
+describe("the stage's lit floor", () => {
+  it("shares its middle and flatness with the pet's shadow", () => {
+    for (const petSpecies of PET_SPECIES_IDS) {
+      const skin = PET_SKIN_BY_ID[classicPetSkin(petSpecies)]!;
+      const { cy, rx, ry } = petShadowShape(skin);
+      const html = petStageMarkup(
+        { petSpecies },
+        { pets: null, economy: null },
+      );
+      const y = Number(/--pet-floor-y:([\d.]+)%/.exec(html)![1]);
+      const h = Number(/--pet-floor-h:([\d.]+)%/.exec(html)![1]);
+      expect(y, petSpecies).toBe(cy);
+      // The floor is 124% of the pet's box wide (pets.css).
+      expect(h / 124, petSpecies).toBeCloseTo(ry / rx, 1);
+      // The shadow lies wholly on it.
+      expect(h / 2, petSpecies).toBeGreaterThan(ry);
+    }
   });
 });

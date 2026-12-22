@@ -3,7 +3,19 @@
  * Their own file, free of the game's words, because vite.config.ts reads
  * the old paths at build time.
  */
-export type AuthReturn = "email-confirmed" | "reset-password" | "auth-callback";
+export type AuthReturn =
+  | "email-confirmed"
+  | "email-changed"
+  | "reset-password"
+  | "auth-callback";
+
+/** Every `?auth=` the game answers. */
+export const AUTH_RETURNS: readonly AuthReturn[] = [
+  "email-confirmed",
+  "email-changed",
+  "reset-password",
+  "auth-callback",
+];
 
 export const PATHS: Record<string, AuthReturn> = {
   "/email-confirmed": "email-confirmed",

@@ -13,6 +13,16 @@
  * (perf-overlay.ts) for a player to screenshot.
  */
 import { buildId } from "./build-id";
+import {
+  FightMoments,
+  type FightMoment,
+  type MomentShares,
+} from "./perf/fight-moments";
+import {
+  LONG_FRAME,
+  LongestFrames,
+  type LongestFrame,
+} from "./perf/longest-frames";
 
 /** A frame slower than this is a stall (counted, and in the numbers). */
 export const PERF_STALL = 250;
@@ -77,6 +87,8 @@ export interface PerfDetail {
   /** Our work per frame (ms), median and 95th percentile. */
   workP50?: number;
   workP95?: number;
+  /** And over the slowest 5% of frames: short work, the wait was elsewhere. */
+  workSlow?: number;
   /** Frames per second and stutter share per 15 s of live play, in order. */
   sliceFps: number[];
   sliceJank: number[];
@@ -96,6 +108,18 @@ export interface PerfDetail {
   phases?: { phase: number; seconds: number; fps: number; jank: number }[];
   /** The boss attacks most often warned of in the slowest 5% of frames. */
   attacksSlow?: string[];
+  /**
+   * The frames near your own skills, near hits on you and near neither:
+   * seconds of each and the frames that missed 30 fps (fight-moments.ts).
+   */
+  near?: MomentShares;
+  /** The longest frames, and what the page did in them (longest-frames.ts). */
+  longFrames?: LongestFrame[];
+  /**
+   * Which match this is since the game was opened (1 is the first): the
+   * first one meets everything cold.
+   */
+  sessionMatch?: number;
 }
 
 export class BattlePerfMeter {
@@ -103,6 +127,17 @@ export class BattlePerfMeter {
   private steps: number[] = [];
   private samples: (FrameSample | undefined)[] = [];
   private total = 0;
+  /** Live play dropped from the kept frames (ms; MAX_FRAMES). */
+  private dropped = 0;
+  private longest = new LongestFrames();
+  private moments = new FightMoments();
+  /** Matches measured since the page opened; `measuring` one now. */
+  private matches = 0;
+  private measuring = false;
+  /** Your skill went off or landed, or a hit on you did (fight-moments.ts). */
+  moment(moment: FightMoment | undefined, now = performance.now()) {
+    if (moment) this.moments.mark(moment, now);
+  }
   /** Feed every rendered frame; `live` is false outside live play. */
   frame(now: number, live: boolean, sample?: FrameSample) {
     if (!live) {
@@ -111,7 +146,14 @@ export class BattlePerfMeter {
     }
     const last = this.last;
     this.last = now;
-    if (last === undefined) return;
+    if (last === undefined) {
+      if (!this.measuring) {
+        this.measuring = true;
+        this.matches++;
+        this.longest.start();
+      }
+      return;
+    }
     const step = now - last;
     if (step <= 0 || step > PERF_PAUSE) return;
     if (this.steps.length >= MAX_FRAMES) {
@@ -119,11 +161,22 @@ export class BattlePerfMeter {
       // shape closely enough, in bounded memory.
       const dropped = this.steps.splice(0, MAX_FRAMES / 2);
       this.samples.splice(0, MAX_FRAMES / 2);
-      this.total -= dropped.reduce((a, b) => a + b, 0);
+      const time = dropped.reduce((a, b) => a + b, 0);
+      this.total -= time;
+      this.dropped += time;
     }
     this.steps.push(step);
     this.samples.push(sample);
     this.total += step;
+    const near = this.moments.frame(last, step, step > PERF_JANK);
+    if (step > LONG_FRAME)
+      this.longest.add(
+        now,
+        step,
+        (this.dropped + this.total) / 1000,
+        near,
+        sample?.work,
+      );
   }
   /** The whole measurement, or only its last `ms` (the overlay's view). */
   summary(ms = Infinity): PerfSummary {
@@ -201,6 +254,11 @@ export class BattlePerfMeter {
     }
     if (start < steps.length) close(steps.length);
     const out: PerfDetail = { sliceFps, sliceJank };
+    const near = this.moments.report();
+    if (near) out.near = near;
+    const longFrames = this.longest.report();
+    if (longFrames) out.longFrames = longFrames;
+    if (this.matches) out.sessionMatch = this.matches;
     // Our own work per frame.
     const work = samples.flatMap((s) =>
       s?.work !== undefined && s.work >= 0 ? [s.work] : [],
@@ -212,6 +270,11 @@ export class BattlePerfMeter {
     // The scene: at the median frame, and over the slowest 5%.
     const order = steps.map((_, i) => i).sort((a, b) => steps[b] - steps[a]);
     const slow = order.slice(0, Math.max(1, Math.ceil(steps.length * 0.05)));
+    const slowWork = pick(
+      slow.flatMap((i) => samples[i]?.work ?? []),
+      0.5,
+    );
+    if (slowWork !== undefined) out.workSlow = round(slowWork);
     const scene = (
       key: "glow" | "soft" | "particles" | "objects",
       digits: number,
@@ -290,6 +353,10 @@ export class BattlePerfMeter {
     this.steps = [];
     this.samples = [];
     this.total = 0;
+    this.dropped = 0;
+    this.longest.reset();
+    this.moments.reset();
+    this.measuring = false;
   }
 }
 
@@ -392,6 +459,18 @@ export interface NetSummary {
   correctionsMove: number;
   correctionsOther: number;
   /**
+   * Hit corrections a minute that moved you more than CORRECTION_PX away
+   * from the push the hits were designed to give (networking/expected-push.ts):
+   * what the phone predicted wrong, apart from the knockback itself.
+   */
+  correctionsResidual: number;
+  /**
+   * The median and largest such residual (px), over the hit corrections
+   * whose push the phone can work out. Only when there were some.
+   */
+  correctionResidualP50?: number;
+  correctionResidualMax?: number;
+  /**
    * Hits on you that landed while you were drawn more than HIT_GAP_PX from
    * where the server hit you: a hit that looked like a miss on screen.
    */
@@ -490,6 +569,7 @@ export class NetMeter {
   private gaps: number[] = [];
   private fixes: number[] = [];
   private causes = { hit: 0, status: 0, move: 0, other: 0 };
+  private residuals: number[] = [];
   private gaps2: number[] = [];
   private waits: number[] = [];
   private late = { all: 0, skill: 0, max: 0 };
@@ -608,10 +688,21 @@ export class NetMeter {
       this.clearPresses();
     }
   }
-  correction(px: number, cause?: "hit" | "status" | "move" | "other") {
+  /**
+   * Your fighter jumped `px` when a snapshot came in. For a hit, `residual`
+   * is how far the jump landed from the hits' designed push (px; undefined
+   * when the phone can't work the push out).
+   */
+  correction(
+    px: number,
+    cause?: "hit" | "status" | "move" | "other",
+    residual?: number,
+  ) {
     if (px <= CORRECTION_PX) return;
     this.push(this.fixes, px);
     if (cause) this.causes[cause]++;
+    if (cause === "hit" && residual !== undefined && Number.isFinite(residual))
+      this.push(this.residuals, Math.max(0, residual));
   }
   /** A hit on you landed `px` from where you were drawn at that moment. */
   hitGap(px: number, timing?: Omit<HitTrace, "gap">) {
@@ -698,6 +789,15 @@ export class NetMeter {
       correctionsStatus: perMinute(this.causes.status),
       correctionsMove: perMinute(this.causes.move),
       correctionsOther: perMinute(this.causes.other),
+      correctionsResidual: perMinute(
+        this.residuals.filter((r) => r > CORRECTION_PX).length,
+      ),
+      ...(this.residuals.length
+        ? {
+            correctionResidualP50: q(this.residuals, 0.5),
+            correctionResidualMax: Math.round(Math.max(...this.residuals)),
+          }
+        : {}),
       hitsFar: this.gaps2.filter((g) => g > HIT_GAP_PX).length,
       hitGapMax: Math.round(this.gaps2.length ? Math.max(...this.gaps2) : 0),
       snapGapMax: Math.round(this.gaps.length ? Math.max(...this.gaps) : 0),
@@ -726,6 +826,7 @@ export class NetMeter {
     this.waits = [];
     this.late = { all: 0, skill: 0, max: 0 };
     this.causes = { hit: 0, status: 0, move: 0, other: 0 };
+    this.residuals = [];
     this.gaps2 = [];
     this.frames = [];
     this.slowInputs = [];

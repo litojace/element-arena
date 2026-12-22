@@ -45,6 +45,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "사진을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "server.account.slot": "그 아이템은 다른 칸에 들어가요.",
+  "server.account.unknownItem": "알 수 없는 아이템이에요.",
   "server.account.page": "잘못된 페이지예요.",
   "server.account.player": "잘못된 플레이어예요.",
   "server.account.matchGone": "그 매치는 더 이상 볼 수 없어요.",
@@ -144,6 +145,20 @@ const lines: Lines<typeof server> = {
     "보스 연습은 더 이상 할 수 없어요. 게임을 새로고침해 주세요.",
   "server.raid.spireSaved":
     "1구역 너머로 오르려면 저장된 진행 상황이 필요해요.",
+
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "스토리 모드는 아직 열리지 않았어요.",
+  "server.story.notOut": "그 스토리 스테이지는 아직 나오지 않았어요.",
+  "server.story.locked": "먼저 앞의 스테이지를 클리어해 주세요.",
+  "server.story.update":
+    "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
+  "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
+  "server.story.again": "다시 하려면 스토리에서 스테이지를 골라 주세요.",
+  "server.story.choose": "스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.",
+  "server.story.signIn": "스토리를 하려면 로그인해 주세요: 별이 저장돼요.",
+  "server.story.unchecked":
+    "지금은 스토리를 확인할 수 없어요. 다시 시도해 주세요.",
+  "server.story.notReady": "이 스토리 스테이지는 아직 플레이할 수 없어요.",
 
   "server.friends.choose": "친구를 골라 주세요.",
   "server.friends.chooseInvite": "초대할 친구를 골라 주세요.",
@@ -302,6 +317,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "라이브러리에서 아바타를 골라 주세요.",
   "server.db.reports": "신고가 너무 많아요. 몇 분만 기다려 주세요.",
   "server.db.gift": "오늘 선물은 이미 받았어요. 내일 또 와요!",
+  "server.db.mailMissing": "그 우편은 우편함에 없어요.",
+  "server.db.mailExpired": "이 우편은 만료됐어요.",
+  "server.db.mailNoGift": "이 우편에는 선물이 없어요.",
+  "server.db.mailClaimed": "이 선물은 이미 받았어요.",
   "server.db.changes5": "오늘 무료 미션 변경 5회를 다 썼어요",
   "server.db.changes3": "오늘 무료 미션 변경 3회를 다 썼어요",
   "server.db.rerolled": "오늘은 이미 미션을 바꿨어요",
@@ -318,5 +337,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "이 구매는 계정에 연결되어 있지 않아요.",
   "server.founder.notSetUp": "이 서버에는 아직 구매가 설정되지 않았어요.",
   "server.founder.refused": "스토어에서 이 구매를 확인하지 못했어요.",
+  "server.founder.otherAccount":
+    "이 스토어 계정은 다른 게임 계정으로 팩을 이미 구매해서, 팩은 그 계정에 있어요. 그 계정으로 로그인한 뒤 '구매 복원'을 눌러 주세요.",
 };
 export default lines;

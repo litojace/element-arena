@@ -16,13 +16,12 @@ import {
   DEBUFFS,
   EX,
   type Fighter,
-  inHazard,
   type Input,
   kitOf,
   layoutOf,
   MOSS,
   MUTATOR_RULES,
-  PET_POWERS,
+  type Orb,
   PET_SKIN_BY_ID,
   PLATES,
   platesOf,
@@ -47,7 +46,13 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
-import { RIG_TIER } from "../animation/rig-depth";
+import {
+  ANSWER_REACH,
+  AnswerBearing,
+  answerOrbit,
+  raidAnswer,
+} from "./answer-bearing";
+import { RIG_TIER, petDepth } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
 import {
   FighterLoading,
@@ -73,9 +78,10 @@ import {
   watching,
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
-import { restyleBudget } from "../arena-wait";
+import type { GroundTextures } from "../court-paint/ground-textures";
+import type { PaintJob } from "../court-paint/jobs";
+import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
-import { battleNumber } from "../battle-numbers";
 import { BUILD, deviceKind, perfMode } from "../battle-perf";
 import {
   badgeClear,
@@ -83,7 +89,6 @@ import {
   battleStill,
   frameWork,
   raidCameraHudBottom,
-  raidControlBoxes,
   raidControlSides,
   setBattleDensity,
   setBattleStill,
@@ -91,6 +96,7 @@ import {
   setRaidControlSides,
   usingPad,
 } from "./battle-state";
+import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
 import {
   ARENA_BACKGROUND,
@@ -104,8 +110,6 @@ import {
   sceneLooks,
   skillColorOf,
 } from "./scene-draw";
-import { canvasBody } from "../canvas-fonts";
-import { addCanvasTexture } from "../canvas-texture";
 import {
   canBasic,
   canCastSkill,
@@ -120,12 +124,11 @@ import {
   outsideView,
   screenToWorld,
 } from "../follow-camera";
-import { FRAME_MS_MAX, frameTime } from "../frame-time";
-import { hitFeel, hitStrength, KO_FEEL, rumble } from "../game-feel";
+import { frameTime } from "../frame-time";
+import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
-import { t, translated } from "../i18n";
 import { lowHealthNow } from "../low-health";
 import {
   leadProjectile,
@@ -135,18 +138,31 @@ import {
 import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
-import { legendCast, legendHit } from "./legend-fx";
+import { legendCast } from "./legend-fx";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
+import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
-import { RaidCamera, raidFrame, underControls } from "../raid-camera";
+import {
+  RaidCamera,
+  raidDreaming,
+  raidThreatsNear,
+  underControls,
+} from "../raid-camera";
+import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
+import {
+  BODY_ABOVE,
+  breakSpots,
+  CameraSubject,
+  FEET_BELOW,
+} from "./camera-subject";
+import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
 import type { ArtNode } from "../rig-health";
 import { battleAuraScale } from "../shop-preview-layout";
-import { skillName } from "../skill-words";
 import { drawCollectionAura } from "../skins/collection-fx";
 import { fighterSkillColor, isMythicArt, wornArt } from "../skins/skin-art";
 import {
@@ -159,147 +175,79 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
-import {
-  calloutX,
-  ultimateFeel,
-  type UltimateFeel,
-  ultimateRole,
-  ultimateZoomAt,
-} from "../ultimate-moment";
+import { teamColor } from "./team-colors";
+import { CalloutBoard } from "./ult-callout-board";
+import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
 import { viewportHeight, viewportLandscape } from "../viewport-size";
 import type Phaser from "phaser";
-import type { ArenaSceneDeps as Deps } from "../main";
+import * as events from "./scene-events";
+import {
+  audio,
+  remoteFrames,
+  timeline,
+  shotTimeline,
+  impacts,
+  drawnSelf,
+  leadSeen,
+  gliding,
+  battleQuality,
+  battlePerf,
+  PREDICTED_CAST_KINDS,
+  netMeter,
+  socket,
+  backgroundExit,
+  practiceExOn,
+  $,
+  touch,
+  caster,
+  castPredictor,
+  targetLock,
+  optimisticCooldowns,
+  heldAction,
+  teamOf,
+  isTeams,
+  BEARING_RADIUS,
+  BEARING_LIFT,
+  pvpSpectator,
+  coach,
+  battleLoadMarks,
+  moundChurn,
+  raidAttackKey,
+  measureRaidControls,
+  desktopFill,
+  controlSidesNow,
+  scheduleBattleLayout,
+  setCourtLayout,
+  nameplateSize,
+  bearingSpot,
+  nameplateFloor,
+  prepareBattlePrediction,
+  flashSkillButton,
+  castDuration,
+  heldAxis,
+  pollPad,
+  fullHealth,
+  nearestEnemy,
+  visibleEnemies,
+  allyToHeal,
+  cooldownScale,
+  predict,
+  floorBake,
+  renderScale,
+  reportBattlePerf,
+  reportBattleLoad,
+} from "./scene-deps";
 
 /*
  * The battle scene (docs/code-health-plan.md, step C3): ArenaScene, the
  * Phaser scene that draws a room's battle, moved out of main.ts as it was.
  * Phaser builds it itself, so what it uses of main.ts (its controls,
  * timelines, predictor, layout and report helpers) is handed over once by
- * main.ts (bindArenaScene), before any battle can start, under the names
+ * main.ts (bindArenaScene, scene-deps.ts), before any battle can start, under the names
  * the class always used; nothing writes them again. `scene` (the live
  * scene, set when it is created) and `Ph` (Phaser, once loaded) are owned
  * here.
  */
-
-// main.ts's part, bound once by bindArenaScene.
-let audio!: Deps["audio"],
-  allAbilities!: Deps["allAbilities"],
-  abilityColor!: Deps["abilityColor"],
-  remoteFrames!: Deps["remoteFrames"],
-  timeline!: Deps["timeline"],
-  shotTimeline!: Deps["shotTimeline"],
-  impacts!: Deps["impacts"],
-  drawnSelf!: Deps["drawnSelf"],
-  leadSeen!: Deps["leadSeen"],
-  gliding!: Deps["gliding"],
-  battleQuality!: Deps["battleQuality"],
-  battlePerf!: Deps["battlePerf"],
-  PREDICTED_CAST_KINDS!: Deps["PREDICTED_CAST_KINDS"],
-  netMeter!: Deps["netMeter"],
-  socket!: Deps["socket"],
-  backgroundExit!: Deps["backgroundExit"],
-  practiceExOn!: Deps["practiceExOn"],
-  $!: Deps["$"],
-  touch!: Deps["touch"],
-  caster!: Deps["caster"],
-  castPredictor!: Deps["castPredictor"],
-  targetLock!: Deps["targetLock"],
-  optimisticCooldowns!: Deps["optimisticCooldowns"],
-  heldAction!: Deps["heldAction"],
-  teamOf!: Deps["teamOf"],
-  isTeams!: Deps["isTeams"],
-  BEARING_RADIUS!: Deps["BEARING_RADIUS"],
-  BEARING_LIFT!: Deps["BEARING_LIFT"],
-  pvpSpectator!: Deps["pvpSpectator"],
-  coach!: Deps["coach"],
-  battleLoadMarks!: Deps["battleLoadMarks"],
-  arenaWait!: Deps["arenaWait"],
-  moundChurn!: Deps["moundChurn"],
-  raidAttackKey!: Deps["raidAttackKey"],
-  measureRaidControls!: Deps["measureRaidControls"],
-  desktopFill!: Deps["desktopFill"],
-  controlSidesNow!: Deps["controlSidesNow"],
-  scheduleBattleLayout!: Deps["scheduleBattleLayout"],
-  nameplateSize!: Deps["nameplateSize"],
-  bearingSpot!: Deps["bearingSpot"],
-  nameplateFloor!: Deps["nameplateFloor"],
-  prepareBattlePrediction!: Deps["prepareBattlePrediction"],
-  flashSkillButton!: Deps["flashSkillButton"],
-  castDuration!: Deps["castDuration"],
-  heldAxis!: Deps["heldAxis"],
-  pollPad!: Deps["pollPad"],
-  fullHealth!: Deps["fullHealth"],
-  nearestEnemy!: Deps["nearestEnemy"],
-  visibleEnemies!: Deps["visibleEnemies"],
-  allyToHeal!: Deps["allyToHeal"],
-  cooldownScale!: Deps["cooldownScale"],
-  comboWords!: Deps["comboWords"],
-  predict!: Deps["predict"],
-  floorBake!: Deps["floorBake"],
-  renderScale!: Deps["renderScale"],
-  reportBattlePerf!: Deps["reportBattlePerf"],
-  reportBattleLoad!: Deps["reportBattleLoad"];
-export function bindArenaScene(deps: Deps) {
-  ({
-    audio,
-    allAbilities,
-    abilityColor,
-    remoteFrames,
-    timeline,
-    shotTimeline,
-    impacts,
-    drawnSelf,
-    leadSeen,
-    gliding,
-    battleQuality,
-    battlePerf,
-    PREDICTED_CAST_KINDS,
-    netMeter,
-    socket,
-    backgroundExit,
-    practiceExOn,
-    $,
-    touch,
-    caster,
-    castPredictor,
-    targetLock,
-    optimisticCooldowns,
-    heldAction,
-    teamOf,
-    isTeams,
-    BEARING_RADIUS,
-    BEARING_LIFT,
-    pvpSpectator,
-    coach,
-    battleLoadMarks,
-    arenaWait,
-    moundChurn,
-    raidAttackKey,
-    measureRaidControls,
-    desktopFill,
-    controlSidesNow,
-    scheduleBattleLayout,
-    nameplateSize,
-    bearingSpot,
-    nameplateFloor,
-    prepareBattlePrediction,
-    flashSkillButton,
-    castDuration,
-    heldAxis,
-    pollPad,
-    fullHealth,
-    nearestEnemy,
-    visibleEnemies,
-    allyToHeal,
-    cooldownScale,
-    comboWords,
-    predict,
-    floorBake,
-    renderScale,
-    reportBattlePerf,
-    reportBattleLoad,
-  } = deps);
-}
 
 /** The battle scene while one exists. */
 export let scene: ArenaScene | undefined;
@@ -312,6 +260,8 @@ interface PlateBox {
   bottom: number;
   w: number;
   h: number;
+  /** How far above the fighter's feet the plate's bottom sits (CSS px), before any floor pushes it down. */
+  above: number;
 }
 
 /**
@@ -370,10 +320,30 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   floorArena: string = "classic";
   floorScale = new Map<string, number>();
   /**
-   * Illustrated raid floors still downloading (their stand-in floor shows
-   * meanwhile): the briefing's I'm ready waits for them (arenaLoading).
+   * The court on show's pictures still being painted across frames
+   * (court-paint/): it switches once all are in, and the loading screen's
+   * I'm ready waits for them (arenaLoading).
    */
   floorPending = new Set<string>();
+  /** Paints the ground across frames (court-paint/). */
+  ground?: GroundTextures;
+  /** The ultimates' names on show, each ended by real time (ult-callout-board.ts). */
+  callouts = new CalloutBoard();
+  /**
+   * The ground this snapshot's battle shows is painted and on show: not
+   * before the scene's next frame has shown it (a new boss's briefing
+   * comes with the last boss's court still up). Or that ground stopped
+   * moving for a few seconds (GroundTextures.stalled): the loading screen
+   * never waits on it for good.
+   */
+  groundReady(s: Snapshot) {
+    const wanted = this.groundOfSnapshot(s).id;
+    if (wanted === this.floorArena && this.floorPending.size === 0) return true;
+    return !!this.ground?.stalled(
+      wanted,
+      s.raid ? ` (raid boss ${s.raid.boss})` : "",
+    );
+  }
   /**
    * Each duel court's stone blocks, as pictures that sort with the fighters
    * by where they stand (so you can be in front of or behind one). The
@@ -410,64 +380,29 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** The Spire floor on show, and the next one already painted. */
   spireView?: SpireCourtView;
   spirePrepared = "";
-  /** Bake an arena's floor once (2x on dense screens); returns its texture key. */
-  floorTexture(id: string, layout?: CourtLayout) {
+  /**
+   * An arena's floor (2x on dense screens): a painted floor's job, painted
+   * across frames by `ground` (court-paint/). An old Graphics floor has no
+   * job: it is baked here at once.
+   */
+  floorJob(id: string, layout?: CourtLayout): PaintJob | undefined {
+    if (kit.isPaintedFloor(id))
+      return { kind: "floor", id, layout, bake: floorBake() };
     const key = `arena-floor-${id}`;
-    const bake = floorBake();
     if (!this.textures.exists(key)) {
+      const bake = floorBake();
       this.floorScale.set(key, bake);
-      // A court's floor: `court-<courtLayoutKey>`, painted as laid out.
-      const court = id.startsWith("court-") ? id.slice(6).split("~")[0] : "";
-      if (kit.isCourt(court)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = RULES.height * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtFloor(ctx, court, layout ?? ARENAS[court]);
-        addCanvasTexture(this.textures, key, canvas);
-      } else if (kit.isSpireFloorId(id)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = RULES.height * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintSpireFloorId(ctx, id);
-        addCanvasTexture(this.textures, key, canvas);
-      } else if (
-        kit.isIllustratedRaidFloor(id) ||
-        kit.isSpireSummitFloorId(id)
-      ) {
-        // The Spire's boss floor: its raid's court with the summit grade.
-        const summit = kit.isSpireSummitFloorId(id)
-          ? kit.spireSummitArt(id)
-          : null;
-        const picture: IllustratedRaidFloor = summit
-          ? summit.picture
-          : (id as IllustratedRaidFloor);
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = RULES.height * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        // Painted in code (world-art/): ready at once, nothing to fetch.
-        kit.paintIllustratedRaidFloor(ctx, picture);
-        summit?.grade(ctx);
-        canvas.dataset.raidArtwork = id;
-        addCanvasTexture(this.textures, key, canvas);
-      } else {
-        const g = this.make.graphics({}, false);
-        kit.paintArenaFloor(kit.scaledPainter(g, bake), ARENAS[id as ArenaId]);
-        kit.generateGraphicsTexture(
-          g,
-          key,
-          RULES.width * bake,
-          RULES.height * bake,
-        );
-        g.destroy();
-      }
+      const g = this.make.graphics({}, false);
+      kit.paintArenaFloor(kit.scaledPainter(g, bake), ARENAS[id as ArenaId]);
+      kit.generateGraphicsTexture(
+        g,
+        key,
+        RULES.width * bake,
+        RULES.height * bake,
+      );
+      g.destroy();
     }
-    return key;
+    return undefined;
   }
   /**
    * Drop a floor no picture shows any more (the stand-in "classic" floor
@@ -490,8 +425,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const source = this.textures.get(k).getSourceImage();
       this.textures.remove(k);
       this.floorScale.delete(k);
-      // Give WebKit the canvas memory back now, not at some later collection.
-      if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
+      // Give WebKit the memory back now, not at some later collection.
+      kit.releasePicture(source);
     }
   }
   /**
@@ -516,21 +451,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (old && this.textures.exists(old)) {
       const source = this.textures.get(old).getSourceImage();
       this.textures.remove(old);
-      if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
+      kit.releasePicture(source);
     }
     if (!id) {
       this.cameras.main.setBackgroundColor(ARENA_BACKGROUND);
       return;
     }
+    // Painted across frames before showArena shows this court (court-paint/).
     const key = `raid-world-${id}`;
     const s = kit.WORLD_DENSITY;
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(kit.WORLD.width * s);
-    canvas.height = Math.round(kit.WORLD.height * s);
-    const ctx = canvas.getContext("2d")!;
-    ctx.setTransform(s, 0, 0, s, -kit.WORLD.x * s, -kit.WORLD.y * s);
-    kit.paintRaidWorld(ctx, id, "all");
-    const texture = addCanvasTexture(this.textures, key, canvas);
+    const texture = this.textures.get(key);
     // The four bands, in world px: everything in WORLD but the court.
     const { width: W, height: H } = RULES;
     const right = kit.WORLD.x + kit.WORLD.width,
@@ -563,27 +493,43 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     });
     this.cameras.main.setBackgroundColor(kit.RAID_WORLDS[id].edge);
   }
-  /** Bake and place a court's blocks (once per court and layout). */
+  /** This court's stands, apron, beyond or surround is already placed. */
+  private courtStandsMade(
+    court: CourtId,
+    kind: "stands" | "apron" | "beyond" | "surround",
+  ) {
+    const placed = {
+      stands: this.stands,
+      apron: this.courtAprons,
+      beyond: this.courtBeyond,
+      surround: this.courtSurrounds,
+    }[kind];
+    return placed.has(court);
+  }
+  /** A court's blocks as pictures to paint (once per court and layout). */
+  private blockJobs(court: CourtId, layout: CourtLayout): PaintJob[] {
+    const layoutKey = kit.courtLayoutKey(court, layout);
+    return kit.courtBlocks(layout).map(({ o, shifting }, index) => ({
+      kind: "block",
+      court,
+      layoutKey,
+      index,
+      foot: o,
+      shifting,
+      bake: floorBake(),
+    }));
+  }
+  /** Place a court's blocks, painted across frames (once per court and layout). */
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     const name = kit.courtLayoutKey(id, layout);
     if (this.courtBlocks.has(name)) return this.courtBlocks.get(name)!;
-    const bake = floorBake();
     const made = kit.courtBlocks(layout).map(({ o, shifting }, i) => {
       const frame = kit.courtBlockFrame(o),
         key = `court-block-${name}-${i}`;
-      if (!this.textures.exists(key)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(frame.w * bake);
-        canvas.height = Math.ceil(frame.h * bake);
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtBlock(ctx, o, i, id, shifting);
-        addCanvasTexture(this.textures, key, canvas);
-      }
       const img = this.add
         .image(frame.x, frame.y, key)
         .setOrigin(0)
-        .setScale(1 / bake)
+        .setScale(1 / (this.floorScale.get(key) ?? 1))
         // Sorts by its front edge, in the same band as the fighters (see fighterDepth).
         .setDepth(fighterDepth(o.y + o.h))
         .setVisible(false);
@@ -593,7 +539,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return made;
   }
   /** Duels play on the painted courts; raids keep their own floors. */
-  showArena(
+  /**
+   * The ground a battle in this arena shows: its id (floorArena once on
+   * show), the court it is (a duel court, or the Coliseum under
+   * Grumblecrag's raid) and that court as laid out.
+   */
+  groundOf(
     arena: ArenaId,
     raid: boolean,
     spire?: SpireCourtView,
@@ -616,12 +567,73 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       : court
         ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;
-    if (id === this.floorArena || !this.floor) return;
+    return { id, court, laid, spireCourt };
+  }
+  /** The ground this snapshot's battle shows (groundOf, as update shows it). */
+  groundOfSnapshot(s: Snapshot) {
+    return this.groundOf(
+      s.arena ?? "classic",
+      !!s.raid,
+      kit.spireCourtView(s.raid),
+      layoutOf(s),
+    );
+  }
+  showArena(
+    arena: ArenaId,
+    raid: boolean,
+    spire?: SpireCourtView,
+    layout?: CourtLayout,
+  ) {
+    const { id, court, laid, spireCourt } = this.groundOf(
+      arena,
+      raid,
+      spire,
+      layout,
+    );
+    if (id === this.floorArena || !this.floor || !this.ground) return;
+    const courtRaid = !!court && raid;
+    const standsOn = !!court && !raid;
+    const floorId = spireCourt
+      ? kit.spireFloorId(spireCourt)
+      : spire && (courtRaid || kit.hasSpireSummitArena(arena))
+        ? kit.spireSummitFloorOf(arena)
+        : courtRaid
+          ? "raid-coliseum"
+          : court
+            ? `court-${laid}`
+            : arena;
+    const world =
+      raid && !spire
+        ? courtRaid
+          ? "raid-coliseum"
+          : kit.isIllustratedRaidFloor(arena)
+            ? arena
+            : undefined
+        : undefined;
+    // Every picture of this ground is painted across frames (court-paint/):
+    // until all are in, the last ground stays (under the loading screen,
+    // which waits for floorPending), and no frame paints more than one.
+    const floorJob = this.floorJob(
+      floorId,
+      court ? (layout ?? ARENAS[court]) : undefined,
+    );
+    const jobs: PaintJob[] = floorJob ? [floorJob] : [];
+    if (world && world !== this.raidWorldId)
+      jobs.push({ kind: "raid-world", world });
+    if (standsOn && court)
+      for (const kind of ["stands", "apron"] as const)
+        if (!this.courtStandsMade(court, kind))
+          jobs.push({ kind, court, bake: floorBake() });
+    if (standsOn && court)
+      for (const kind of ["beyond", "surround"] as const)
+        if (!this.courtStandsMade(court, kind)) jobs.push({ kind, court });
+    if (standsOn && court && !this.courtBlocks.has(laid))
+      jobs.push(...this.blockJobs(court, layout ?? ARENAS[court]));
+    if (!this.ground.ready(jobs)) return;
     this.floorArena = id;
     this.spireView = spire;
     this.activeCourt = court;
-    this.courtRaid = !!court && raid;
-    const standsOn = !!court && !raid;
+    this.courtRaid = courtRaid;
     const label = document.querySelector<HTMLElement>(".map-label");
     if (label) {
       label.hidden = !!court || !!spire;
@@ -630,18 +642,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           ? "CLOUD DECK <span>SNOOZAKU’S DREAM</span>"
           : `${arenaInfo(arena).name.toUpperCase()} <span>TUSSLETAILS</span>`;
     }
-    const key = this.floorTexture(
-      spireCourt
-        ? kit.spireFloorId(spireCourt)
-        : spire && (this.courtRaid || kit.hasSpireSummitArena(arena))
-          ? kit.spireSummitFloorOf(arena)
-          : this.courtRaid
-            ? "raid-coliseum"
-            : court
-              ? `court-${laid}`
-              : arena,
-      court ? (layout ?? ARENAS[court]) : undefined,
-    );
+    const key = `arena-floor-${floorId}`;
     const previous = this.floor.texture.key;
     this.floor
       .setTexture(key)
@@ -658,15 +659,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.spireRig?.show(spire);
     // Round a raid court: its own painted world, out past anything the
     // camera shows. The Spire keeps its sky instead.
-    this.showRaidWorld(
-      raid && !spire
-        ? this.courtRaid
-          ? "raid-coliseum"
-          : kit.isIllustratedRaidFloor(arena)
-            ? arena
-            : undefined
-        : undefined,
-    );
+    this.showRaidWorld(world);
     // Grumblecrag's raid shows its own pillars, not the court's blocks.
     if (court && !raid) this.ensureBlocks(court, layout ?? ARENAS[court]);
     this.activeBlocks = court && !raid ? laid : undefined;
@@ -674,46 +667,26 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       for (const b of list)
         b.img.setVisible(name === this.activeBlocks && !b.shifting);
     if (standsOn && court && !this.stands.has(court)) {
-      const bake = floorBake(),
-        skey = `court-stands-${court}`;
-      if (!this.textures.exists(skey)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = kit.STANDS * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtStands(ctx, court);
-        addCanvasTexture(this.textures, skey, canvas);
-      }
+      const skey = `court-stands-${court}`;
       this.stands.set(
         court,
         this.add
           .image(0, -kit.STANDS, skey)
           .setOrigin(0)
-          .setScale(1 / bake)
+          .setScale(1 / (this.floorScale.get(skey) ?? 1))
           .setDepth(-10),
       );
     }
     for (const [cid, img] of this.stands)
       img.setVisible(standsOn && cid === court);
     if (standsOn && court && !this.courtAprons.has(court)) {
-      const bake = floorBake(),
-        akey = `court-apron-${court}`;
-      if (!this.textures.exists(akey)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = kit.COURT_APRON * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtApron(ctx, court);
-        addCanvasTexture(this.textures, akey, canvas);
-      }
+      const akey = `court-apron-${court}`;
       this.courtAprons.set(
         court,
         this.add
           .image(0, RULES.height, akey)
           .setOrigin(0)
-          .setScale(1 / bake)
+          .setScale(1 / (this.floorScale.get(akey) ?? 1))
           .setDepth(-10),
       );
     }
@@ -722,13 +695,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (standsOn && court && !this.courtBeyond.has(court)) {
       // Far off and mostly under the badge: baked at 1×, whatever the floor's density.
       const bkey = `court-beyond-${court}`;
-      if (!this.textures.exists(bkey)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width;
-        canvas.height = kit.COURT_BEYOND;
-        kit.paintCourtBeyond(canvas.getContext("2d")!, court);
-        addCanvasTexture(this.textures, bkey, canvas);
-      }
       this.courtBeyond.set(
         court,
         this.add
@@ -744,15 +710,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const r = kit.SURROUND_RECT,
         d = kit.SURROUND_DENSITY,
         key = `court-surround-${court}`;
-      if (!this.textures.exists(key)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(r.w * d);
-        canvas.height = Math.ceil(r.h * d);
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(d, d);
-        kit.paintCourtSurround(ctx, court);
-        addCanvasTexture(this.textures, key, canvas);
-      }
       // Only round the court, never under its own pictures (a phone's
       // whole screen filled once more each frame): one baked picture shown
       // as cropped strips.
@@ -774,11 +731,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (this.courtRaid)
       this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
     this.pillarRig?.setVisible(this.courtRaid);
-    // The frame grows to show the stands on desktop (see .court-view in CSS).
-    document.body.classList.toggle("court-view", standsOn);
-    // A court on a computer fills the window, the camera following you as
-    // on a phone (themes/poster/battle-frame.css, desktopFill below).
-    document.body.classList.toggle("court-fill", desktopFill(standsOn));
+    // Which ground shows, on the game's frame: the visual tests wait for it
+    // (helpers.ts pushUntilBattle), and the inspector shows it.
+    $("game").dataset.ground = id;
+    // The frame grows to show the stands on desktop (.court-view in CSS); a
+    // court on a computer fills the window, the camera following you as on
+    // a phone (themes/poster/battle-frame.css, desktopFill below). The
+    // HUD's place follows in the same step (hud-layout.ts).
+    setCourtLayout(standsOn, desktopFill(standsOn));
   }
   /**
    * Blocks on show each frame: the Shifting Ruins block only while it's up,
@@ -809,8 +769,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (next && ahead !== this.spirePrepared) {
         this.spirePrepared = ahead;
         this.spireRig.prepare(next);
-        if (next.kind === "boss")
-          this.floorTexture(kit.spireSummitFloorId(next.zone));
+        if (next.kind === "boss") {
+          const job = this.floorJob(kit.spireSummitFloorId(next.zone));
+          if (job) this.ground?.ask(job);
+        }
       }
       if (spire.kind !== "boss") {
         kit.fxFor(this).setOccluders(this.spireRig.fronts, fighterDepth);
@@ -848,7 +810,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Knockout moment: camera push-in multiplier and its end time. */
   koZoom = 1;
   /** Your own ultimate's camera punch: when it went off, and its feel. */
-  private ultPunch?: { at: number; feel: UltimateFeel };
+  ultPunch?: { at: number; feel: UltimateFeel };
   koUntil = 0;
   private inputClock = new BattleInputClock(
     () => this.sendInput(),
@@ -1133,13 +1095,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   private rigs = new Map<string, FighterVisual>();
   /** Each player's pet (pets/pet-follow.ts), by fighter id. */
-  private pets = new Map<string, PetFollower>();
+  pets = new Map<string, PetFollower>();
   /**
    * Only the fighters on the court are built and loaded, each in the look
    * it wears (fighter-loading.ts), by look name: `looks` has each one's
    * champion and skin.
    */
   private looks = new Map<string, FighterLook>();
+  /** Status marks (shield, counter, roots, empower, combo marks, the pips
+   *  over a head) ease in and out by fighter and kind: blinks fade. */
+  private statusFades = new PresenceFades(100, 150);
+  /** Orbs grow in when they appear and fade where they were when taken. */
+  private orbFades = new PresenceFades(150, 150);
+  private orbsShown = new Map<number, Orb>();
+  /** The last combo mark's colour per fighter, so it can fade out. */
+  private markColor = new Map<string, { color: number; mine: boolean }>();
   private fighters = new FighterLoading<string>({
     build: (name) => {
       const f = this.looks.get(name)!;
@@ -1170,55 +1140,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   fightersReady(s: Snapshot) {
     return this.fighters.allReady(this.sceneLooks(s));
   }
-  /** Looks whose all-fighter Skin is restyled on every layer (restyleAhead). */
-  private restyled = new Set<string>();
-  /** Layers restyleAhead has made: how far it is (loadMark). */
-  restyledLayers = 0;
-  /**
-   * An all-fighter Skin (a raid clear's colours: Cragbound, Galaxy...) is a
-   * restyled copy of each layer of the wearer's rig, made the first time
-   * the layer is drawn (cosmeticLayer: a canvas read, a pass over its
-   * pixels, a write). Only the facing on screen was ever drawn, so each
-   * fighter's first turn to another side made a dozen copies in that frame
-   * of the fight. Here every facing's layers are restyled ahead, a share of
-   * each frame (`budgetMs`, restyleBudget; 0 only asks), while the battle
-   * loads. Returns true once nothing is left for this snapshot's fighters.
-   */
-  restyleAhead(s: Snapshot, budgetMs: number) {
-    const start = performance.now();
-    let done = true;
-    for (const p of s.players) {
-      const skin = p.raidLook?.skin;
-      // A champion skin wins over an all-fighter Skin (FighterRig.update).
-      if (!skin || p.raidBoss || skinSuffix(p.character, lookOf(p))) continue;
-      const name = this.lookName(p),
-        id = `${name}|${skin}`;
-      if (this.restyled.has(id)) continue;
-      // Its art first (fightersReady); art that gave up has none to restyle.
-      if (!this.fighters.hasArt(name)) {
-        if (!this.fighters.isReady(name)) done = false;
-        continue;
-      }
-      let left = false;
-      for (const key of kit.fighterTextureKeys(
-        p.character,
-        this.fighters.assetsFor(name),
-      )) {
-        if (!this.textures.exists(key)) continue;
-        const styled = kit.cosmeticLayerKey(key, skin);
-        if (styled === key || this.textures.exists(styled)) continue;
-        if (performance.now() - start >= budgetMs) {
-          left = true;
-          break;
-        }
-        kit.restyleLayer(this, key, skin);
-        this.restyledLayers++;
-      }
-      if (left) return false;
-      this.restyled.add(id);
-    }
-    return done;
-  }
   /** Every pet in the battle has its picture and parts (PetFollower.ready). */
   petsReady() {
     for (const pet of this.pets.values()) if (!pet.ready) return false;
@@ -1227,8 +1148,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /**
    * How far this scene's load is, as text that changes whenever something
    * more is in (the loading screen's wait counts from the last change:
-   * arena-wait.ts): fighters ready, files loaded, the floor, Skin layers
-   * restyled, pets ready.
+   * arena-wait.ts): fighters ready, files loaded, the floor, pets ready.
    */
   loadMark(s: Snapshot) {
     const { ready, total } = this.fighterProgress(s);
@@ -1239,7 +1159,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       total,
       this.load.totalComplete + this.load.totalFailed,
       this.floorPending.size,
-      this.restyledLayers,
+      this.floorArena,
       pets,
     ].join(" ");
   }
@@ -1272,7 +1192,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * of the battle (other fighters, your controls and input, attack warnings)
    * carries on. A rig of the fighter it was before is removed.
    */
-  private readyRig(p: LookedFighter) {
+  readyRig(p: LookedFighter) {
     // A raid boss's seat is drawn as the boss (its own art), never as a rig.
     if (p.raidBoss) return undefined;
     const old = this.rigs.get(p.id);
@@ -1292,13 +1212,25 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const f = this.looks.get(name)!;
     kit.queueFighterAssets(this, f.character, this.fighters.assetsFor(name));
   }
-  private animationLive = false;
+  animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
   /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
+  /** Your next step comes in pushed by a hit: draw the push as a shove. */
+  shoveSelf(dx: number, dy: number) {
+    this.selfDraw.shove(dx, dy);
+  }
   private raidCamera = new RaidCamera();
+  private cameraSubject = new CameraSubject();
+  private roundEndShot = new RoundEndShot();
+  /** The break's words while a break shows (break-banner.ts). */
+  private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
+    () => document.getElementById("game")?.parentElement ?? null,
+  );
+  /** A court-wide attack's answer off a phone's screen (answer-bearing.ts). */
+  private answerBearing = new AnswerBearing(
     () => document.getElementById("game")?.parentElement ?? null,
   );
   private enemyBearing = document.createElement("div");
@@ -1306,7 +1238,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private enemyBearingArrow!: HTMLElement;
   private enemyBearingName!: HTMLElement;
   /** The camera view of the last frame (the target button's on-screen test). */
-  private aimView: CameraView | undefined;
+  aimView: CameraView | undefined;
   /** Where each fighter's nameplate was drawn last frame (the arrow keeps
    * off the followed fighter's). */
   private plates = new Map<string, PlateBox>();
@@ -1613,17 +1545,34 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // (the first hit, the first skill, the first pillar to crumble).
     kit.fxFor(this);
     kit.prepareSurfaceTextures(this);
-    // The floor picture: showArena bakes the room's court (once per arena,
-    // at floorBake's density) on the first frame. No stand-in court is
-    // painted first: that was a whole extra full-court canvas per battle.
+    // The floor picture: showArena has the room's court painted across
+    // frames (once per arena, at floorBake's density, court-paint/) and
+    // shows it once it is in. No stand-in court is painted first: that was a
+    // whole extra full-court canvas per battle.
     this.floor = this.add.image(0, 0, "__DEFAULT").setOrigin(0).setDepth(-10);
     this.floorArena = "";
+    $("game").dataset.ground = "";
+    this.ground = new kit.GroundTextures(
+      this.textures,
+      this.floorScale,
+      this.floorPending,
+    );
+    // The ultimates' names: placed after each frame's camera, or ended.
+    const calloutFrame = () => this.callouts.frame();
+    this.events.on(Ph.Scenes.Events.POST_UPDATE, calloutFrame);
     const clearDom = () => {
       this.stopInputClock();
+      this.events.off(Ph.Scenes.Events.POST_UPDATE, calloutFrame);
+      this.callouts.clear();
+      this.ground?.destroy();
+      this.ground = undefined;
+      this.floorPending.clear();
+      delete $("game").dataset.ground;
       this.perfOverlay?.remove();
       this.perfOverlay = undefined;
       this.enemyBearing.remove();
       this.allyBearings.clear();
+      this.answerBearing.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
       for (const pet of this.pets.values()) pet.destroy();
@@ -1726,6 +1675,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.predictCastEffect(local, c.skills[input.skill], input);
         }
         castPredictor.predict(action, now);
+        battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
           optimisticCooldowns.set(input.skill, {
             until:
@@ -1788,7 +1738,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.shownEffects.set(ability.id, performance.now());
   }
   /** The server's cast of a move whose effect already played on the press. */
-  private effectShown(abilityId: string) {
+  effectShown(abilityId: string) {
     const at = this.shownEffects.get(abilityId);
     this.shownEffects.delete(abilityId);
     return (
@@ -1797,768 +1747,68 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         Math.max(300, Math.min(1200, castPredictor.rtt + 250))
     );
   }
-  /** Is this server event the echo of a cast or dash already shown? */
   predictedEcho(event: Snapshot["events"][number]) {
-    const now = performance.now();
-    if (event.kind === "dash") {
-      const shown = castPredictor.confirm("dash", now);
-      this.noteLateEcho(false);
-      return shown;
-    }
-    if (event.kind !== "cast" || !event.abilityId) return false;
-    const me = state?.players.find((p) => p.id === myId);
-    if (!me) return false;
-    const c = CHARACTERS[me.character];
-    const slot = c.skills.findIndex((a) => a.id === event.abilityId);
-    if (slot < 0 && event.abilityId !== c.basic.id) return false;
-    const shown = castPredictor.confirm(
-      slot >= 0 ? (`skill${slot}` as CastAction) : "basic",
-      now,
-    );
-    // How long a skill press waited for the server (basics aside).
-    if (shown && slot >= 0 && castPredictor.lastWait !== undefined)
-      netMeter.confirmed(castPredictor.lastWait);
-    this.noteLateEcho(slot >= 0);
-    return shown;
+    return events.predictedEcho.call(this, event);
   }
   /** An echo after the window played the cast again: count it (battle-perf). */
-  private noteLateEcho(skill: boolean) {
+  noteLateEcho(skill: boolean) {
     if (castPredictor.lastLate !== undefined)
       netMeter.lateEcho(castPredictor.lastLate, skill);
   }
   effect(event: Snapshot["events"][number]) {
-    // Effects pose only fighters whose art has loaded (readyRig); sounds,
-    // impacts and the other fighters' poses play as usual meanwhile.
-    // Somnara's correct steps and Nightmare are drawn with its arena's pieces.
-    const deck = kit.noteCloudDeckEvent(event, state);
-    if (
-      event.kind === "raid-impact" &&
-      this.courtRaid &&
-      this.pillarRig &&
-      event.raidRadius === kit.IMPACT_RADIUS &&
-      event.color === 0xffd65b
-    )
-      // A pillar breaking: its ring is drawn with the pillars.
-      this.pillarRig.impact(event.x, event.y, this.time.now, reducedMotion);
-    else if (
-      event.kind === "raid-impact" &&
-      !deck &&
-      // A mirror turning rings its own chime (raid-prismatail-atrium.ts).
-      !kit.isMirrorTurnImpact(state?.raid, event)
-    ) {
-      const ring = this.add
-        .circle(event.x, event.y, event.raidRadius ?? 90, event.color, 0.12)
-        .setStrokeStyle(4, event.color, 0.9);
-      this.tweens.add({
-        targets: ring,
-        alpha: 0,
-        scale: reducedMotion ? 1 : 1.25,
-        duration: 400,
-        onComplete: () => ring.destroy(),
-      });
-    }
-
-    // Your own cast or dash that was already shown on the key press (a
-    // predicted cast) is not played a second time when the server confirms.
-    const echo = event.owner === myId && this.predictedEcho(event);
-    // Which sound, how loud and where: battle-sounds.ts.
-    const listener = state?.players.find((p) => p.id === myId);
-    audio.event(event, { me: myId, x: listener?.x, y: listener?.y, echo });
-    if (
-      this.animationLive &&
-      event.kind === "cast" &&
-      event.owner &&
-      event.abilityId &&
-      !echo
-    ) {
-      const p = state?.players.find((p) => p.id === event.owner);
-      if (p) {
-        const c = CHARACTERS[p.character];
-        const slot = c.skills.findIndex((a) => a.id === event.abilityId);
-        // A Legendary's cast (skins/legend-touch.ts).
-        if (slot >= 0 && slot < ULT_SLOT)
-          legendCast(kit.fxFor(this), p, skillColorOf(p));
-        if (slot >= 0 || event.abilityId === c.basic.id)
-          this.readyRig(p)?.trigger(
-            slot >= 0
-              ? (`skill${slot}` as "skill0" | "skill1" | "skill2" | "skill3")
-              : "basic",
-            this.feelClock,
-            castDuration(c, slot),
-            event.id,
-          );
-      }
-    }
-    if (
-      this.animationLive &&
-      event.owner &&
-      (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
-    ) {
-      const p = state?.players.find((p) => p.id === event.owner);
-      if (p)
-        this.readyRig(p)?.trigger(
-          event.kind,
-          this.feelClock,
-          event.kind === "dash"
-            ? RULES.dashDuration * 1000
-            : event.kind === "jump"
-              ? RULES.jumpDuration * 1000
-              : 130,
-          event.id,
-        );
-    }
-    const ability = event.abilityId
-      ? allAbilities.get(event.abilityId)
-      : undefined;
-    const owner = state?.players.find((p) => p.id === event.owner);
-    const skinColor = owner ? skillColorOf(owner) : undefined;
-    if (skinColor !== undefined) event = { ...event, color: skinColor };
-    if (
-      event.kind === "beam" &&
-      ability &&
-      event.tx !== undefined &&
-      event.ty !== undefined
-    )
-      kit.playBeam(
-        this,
-        ability,
-        event.x,
-        event.y,
-        event.tx,
-        event.ty,
-        event.color,
-        reducedMotion,
-      );
-    // A blink's landing, a rush's contact, a tunnel surfacing, a storm bursting, a
-    // seedling going off and a swap's landing play the move's impact effect.
-    if (
-      ability &&
-      event.kind === "burst" &&
-      [
-        "blink",
-        "rush",
-        "tunnel",
-        "cyclone",
-        "seedling",
-        "swap",
-        "rewind",
-        "pound",
-        "clamp",
-        "throw",
-        "wave",
-        "hunt",
-        "lure",
-        "leap",
-        "garden",
-        // Shell Up bursting open.
-        "rest",
-      ].includes(ability.kind)
-    ) {
-      kit.playImpact(
-        this,
-        ability,
-        event.x,
-        event.y,
-        event.color,
-        reducedMotion,
-      );
-      // Halcyon Rewind: the dive back from where it left.
-      if (
-        ability.kind === "rewind" &&
-        event.tx !== undefined &&
-        event.ty !== undefined &&
-        !reducedMotion
-      )
-        kit.playRewindDive(
-          this,
-          event.tx,
-          event.ty,
-          event.x,
-          event.y,
-          event.color,
-        );
-    }
-    // Novas play on their burst event; every other move plays on cast.
-    else if (ability && event.kind === "burst") {
-      const combo = owner && COMBOS[owner.character];
-      const shown =
-        event.combo && combo?.radius
-          ? { ...ability, radius: ability.radius * combo.radius }
-          : ability;
-      kit.playCast(
-        this,
-        shown,
-        event.x,
-        event.y,
-        0,
-        event.color,
-        reducedMotion,
-      );
-    }
-    if (event.kind === "hazard") this.hazardBurst(event);
-    // Pangrove's plates break and grow back.
-    if (event.kind === "burst" && !reducedMotion) {
-      if (event.abilityId === "plate-break" || event.abilityId === "plate-grow")
-        kit.plateFx(this, event.x, event.y, event.abilityId === "plate-grow");
-    }
-    if (event.combo && (event.kind === "burst" || event.kind === "hit"))
-      this.comboText(event);
-    // A pet's power went off: its pet hops, and its name pops up.
-    if (event.kind === "pet" && event.power && event.owner)
-      this.petPowerText(event);
-    // An ultimate: the moment every ultimate shares (ultimate-moment.ts),
-    // before its own art plays.
-    if (
-      event.kind === "cast" &&
-      owner &&
-      event.abilityId &&
-      event.abilityId === CHARACTERS[owner.character].skills[ULT_SLOT]?.id
-    )
-      this.ultimateMoment(owner);
-    // The first hit out of stealth, and a charge that drives into a wall.
-    if (event.kind === "hit" && event.ambush)
-      this.comboText(event, t("battle.float.ambush"));
-    // A blinded fighter's basic attack (Ink Jet) misses.
-    if (event.kind === "hit" && event.miss)
-      this.comboText(event, t("battle.float.miss"));
-    // Mochi Pound: which pound of the chain.
-    if (event.kind === "burst" && event.step && event.step > 1)
-      this.comboText(
-        event,
-        event.step >= 3 ? t("battle.float.pound") : `×${event.step}`,
-      );
-    if (event.kind === "burst" && event.slam) {
-      this.comboText(event, t("battle.float.wallSlam"));
-      if (!reducedMotion) this.cameras.main.shake(140, 0.004);
-    }
-    if (
-      ability &&
-      event.kind === "cast" &&
-      ability.kind !== "nova" &&
-      !(echo && event.abilityId && this.effectShown(event.abilityId))
-    ) {
-      const caster = event.owner;
-      kit.playCast(
-        this,
-        ability,
-        event.x,
-        event.y,
-        owner?.angle ?? 0,
-        event.color,
-        reducedMotion,
-        // Where the caster is drawn now (smoothed, and predicted for you).
-        caster ? () => this.positions.get(caster) : undefined,
-      );
-    }
-    // Your shot's blast may already have played when the drawn shot reached
-    // its target (ImpactPrediction): the server's impact is the same one.
-    if (
-      ability &&
-      event.kind === "impact" &&
-      !(
-        event.owner === myId &&
-        impacts.confirm(event.abilityId, event.x, event.y, performance.now())
-      )
-    )
-      kit.playImpact(
-        this,
-        ability,
-        event.x,
-        event.y,
-        event.color,
-        reducedMotion,
-      );
-    if (event.kind === "hit" && event.target) this.feelHit(event);
-    this.surfaceEffect(event);
-    if (event.kind === "hit")
-      kit.playHit(
-        this,
-        ability?.element ?? "",
-        event.x,
-        event.y,
-        skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
-        reducedMotion,
-      );
-    // A Legendary's own pieces (skins/legend-touch.ts).
-    if (event.kind === "hit" && !reducedMotion)
-      legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
-    if (
-      !reducedMotion &&
-      (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
-    ) {
-      const ring = this.add
-        .circle(event.x, event.y, 22, event.color, 0.15)
-        .setStrokeStyle(2, event.color, 0.7);
-      this.tweens.add({
-        targets: ring,
-        scale: 2.2,
-        alpha: 0,
-        duration: 300,
-        onComplete: () => ring.destroy(),
-      });
-    }
-    // Damage, healing, ultimate charge and banked gems only: other events'
-    // values are not numbers to show (battle-numbers.ts).
-    const number = battleNumber(event);
-    if (number) {
-      const bank = number.kind === "bank",
-        heal = number.kind !== "damage",
-        energy = number.kind === "ult";
-      const strength = hitStrength(event.value ?? 0, event.ko);
-      const label = kit
-        .addBattleText(
-          this,
-          event.x,
-          event.y - 45,
-          number.text,
-          {
-            fontFamily: canvasBody(),
-            fontStyle: "bold",
-            fontSize: heal
-              ? "26px"
-              : strength === "critical"
-                ? "38px"
-                : strength === "strong"
-                  ? "32px"
-                  : "26px",
-            color: bank
-              ? "#d8b4ff"
-              : energy
-                ? "#ffd166"
-                : heal
-                  ? "#7dffb0"
-                  : strength === "critical"
-                    ? "#ffd65b"
-                    : "#eef2ff",
-            stroke: "#0b1020",
-            strokeThickness: 5,
-          },
-          renderScale(),
-        )
-        .setOrigin(0.5)
-        .setDepth(45);
-      this.tweens.add({
-        targets: label,
-        y: reducedMotion ? event.y - 45 : event.y - 95,
-        alpha: 0,
-        duration: 650,
-        onComplete: () => label.destroy(),
-      });
-    }
+    return events.effect.call(this, event);
   }
-  /** A hazard going off: a ring the size of its reach (dust for the wall). */
   hazardBurst(event: Snapshot["events"][number]) {
-    const hazard = layoutOf(state ?? {}).hazards.find(
-      (h) => Math.hypot(h.x - event.x, h.y - event.y) < 2,
-    );
-    const radius = hazard?.radius ?? 90;
-    // A sand band's gust draws itself (drawWind) and needs no burst.
-    if (reducedMotion || hazard?.kind === "wind") return;
-    const strip = hazard?.rect;
-    if (strip) {
-      // A rail zaps: its strip flashes white-hot and spreads a little.
-      const flash = this.add
-        .rectangle(
-          strip.x + strip.w / 2,
-          strip.y + strip.h / 2,
-          strip.w + 12,
-          strip.h + 12,
-          0xffffff,
-          0.55,
-        )
-        .setStrokeStyle(4, event.color, 0.95)
-        .setDepth(5);
-      // Two jagged arcs crackle along it.
-      const bolt = this.add.graphics().setDepth(6);
-      for (const [width, color, alpha] of [
-        [7, event.color, 0.55],
-        [2.5, 0xffffff, 0.95],
-      ] as const)
-        for (let arc = 0; arc < 2; arc++) {
-          bolt.lineStyle(width, color, alpha).beginPath();
-          const mid = strip.y + strip.h / 2;
-          for (let x = strip.x, k = 0; x <= strip.x + strip.w; x += 24, k++) {
-            // Fixed per zap (its id), so both strokes share one path.
-            const n =
-              Math.sin((event.id + arc * 7) * 12.9898 + k * 78.233) * 43758.5;
-            const jag = (n - Math.floor(n)) * 2 - 1;
-            const y = mid + (jag * strip.h) / 1.6;
-            if (k === 0) bolt.moveTo(x, y);
-            else bolt.lineTo(x, y);
-          }
-          bolt.strokePath();
-        }
-      this.tweens.add({
-        targets: flash,
-        scaleY: 2.4,
-        alpha: 0,
-        duration: 360,
-        onComplete: () => flash.destroy(),
-      });
-      this.tweens.add({
-        targets: bolt,
-        alpha: 0,
-        duration: 320,
-        onComplete: () => bolt.destroy(),
-      });
-      const me = state?.players.find((p) => p.id === myId);
-      if (me && hazard && inHazard(hazard, me.x, me.y, 60))
-        this.cameras.main.shake(140, 0.004, false);
-      return;
-    }
-    const ring = this.add
-      .circle(event.x, event.y, radius * 0.4, event.color, 0.35)
-      .setStrokeStyle(4, event.color, 0.9)
-      .setDepth(5);
-    this.tweens.add({
-      targets: ring,
-      scale: 2.6,
-      alpha: 0,
-      duration: 420,
-      onComplete: () => ring.destroy(),
-    });
-    const me = state?.players.find((p) => p.id === myId);
-    if (me && Math.hypot(me.x - event.x, me.y - event.y) < radius + 60)
-      this.cameras.main.shake(140, 0.004, false);
+    return events.hazardBurst.call(this, event);
   }
-  /** "SOAKED!" over a combo payoff, at most once per fighter per moment. */
   comboText(event: Snapshot["events"][number], text?: string) {
-    const key = `${event.source ?? event.owner}:${text ?? event.combo}`;
-    const now = performance.now();
-    if ((this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 600);
-    const label = kit
-      .addBattleText(
-        this,
-        event.x,
-        event.y - 75,
-        text ?? comboWords(event.abilityId, event.combo!),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "900",
-          fontSize: "24px",
-          color: "#ffe27a",
-          stroke: "#3a1f00",
-          strokeThickness: 5,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5)
-      .setDepth(40);
-    if (reducedMotion) {
-      this.time.delayedCall(800, () => label.destroy());
-      return;
-    }
-    label.setScale(0.6);
-    this.tweens.add({
-      targets: label,
-      scale: 1,
-      duration: 140,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      y: event.y - 120,
-      alpha: 0,
-      delay: 450,
-      duration: 500,
-      onComplete: () => label.destroy(),
-    });
+    return events.comboText.call(this, event, text);
   }
-  /**
-   * A pet's power went off (packages/shared/src/pets.ts): its pet hops and
-   * glows, and the power's name pops over it in its colour, so the player
-   * sees what saved them. Once per pet per 400 ms.
-   */
   petPowerText(event: Snapshot["events"][number]) {
-    const power = event.power!,
-      owner = event.owner!;
-    const rule = PET_POWERS[power];
-    if (!rule) return;
-    const now = performance.now();
-    const key = `pet:${owner}`;
-    if ((this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 400);
-    const pet = this.pets.get(owner);
-    pet?.proc(power, this.feelClock);
-    const at = pet?.where() ?? { x: event.x, y: event.y };
-    // Over the pet, leaning away from its champion, so the word never
-    // covers the champion it saved.
-    const champ = this.positions.get(owner);
-    const lean = champ ? Math.sign(at.x - champ.x || -1) * 18 : 0;
-    const color = kit.PET_POWER_COLORS[power];
-    const css = `#${color.toString(16).padStart(6, "0")}`;
-    const label = kit
-      .addBattleText(
-        this,
-        at.x + lean,
-        at.y - 58,
-        t("battle.float.pet", {
-          power: translated(
-            `progress.pets.power.${power}`,
-            rule.word,
-          ).toUpperCase(),
-        }),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "900",
-          fontSize: "22px",
-          color: css,
-          stroke: "#10142a",
-          strokeThickness: 6,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5)
-      .setDepth(46);
-    if (reducedMotion) {
-      this.time.delayedCall(900, () => label.destroy());
-      return;
-    }
-    // A ring of its colour where the pet stands.
-    const ring = this.add
-      .circle(at.x, at.y - 12, 12, color, 0.18)
-      .setStrokeStyle(3, color, 0.9)
-      .setDepth(45);
-    this.tweens.add({
-      targets: ring,
-      scale: 2.4,
-      alpha: 0,
-      duration: 420,
-      ease: "Cubic.Out",
-      onComplete: () => ring.destroy(),
-    });
-    label.setScale(0.3).setAngle(-8);
-    this.tweens.add({
-      targets: label,
-      scale: 1,
-      angle: 0,
-      duration: 260,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      y: at.y - 92,
-      alpha: 0,
-      delay: 620,
-      duration: 420,
-      ease: "Cubic.In",
-      onComplete: () => label.destroy(),
-    });
+    return events.petPowerText.call(this, event);
   }
-  /**
-   * The moment every ultimate shares (ultimate-moment.ts): its name over
-   * the caster, a colour flash, a harder shake, and for your own a punch of
-   * the camera and a buzz. Nothing waits for it: the fight runs on.
-   */
   ultimateMoment(owner: Fighter) {
-    const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
-    const key = `ult:${owner.id}`;
-    const now = performance.now();
-    // The same cast seen twice (your prediction, then the server's).
-    if (!ult || (this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 1500);
-    const me = state?.players.find((p) => p.id === myId);
-    const role = ultimateRole(
-      owner.id,
-      myId,
-      !!me && (isTeams() || !!state?.raid) && teamOf(me) === teamOf(owner),
-    );
-    const feel = ultimateFeel(
-      role,
-      reducedMotion,
-      battleQuality.knobs().ultimateFlash,
-    );
-    const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
-    this.ultimateCallout(owner, skillName(ult), color);
-    // Its own art's shake comes after and doesn't cut this one short.
-    if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
-    kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
-    rumble(feel.rumbleMs, feel.rumble);
-    if (feel.zoom > 1) this.ultPunch = { at: now, feel };
+    return events.ultimateMoment.call(this, owner);
+  }
+  ultimateCallout(owner: Fighter, name: string, color: number) {
+    return events.ultimateCallout.call(this, owner, name, color);
+  }
+  surfaceEffect(event: Snapshot["events"][number]) {
+    return events.surfaceEffect.call(this, event);
+  }
+  feelHit(event: Snapshot["events"][number]) {
+    return events.feelHit.call(this, event);
   }
   /**
-   * An ultimate's name over its caster, in the champion's colour: it
-   * sweeps in, holds a beat and rises away in about a second. Drawn in the
-   * world above the fighter, never over the controls or the middle of the
-   * screen, and nothing waits for it.
+   * Once play stops: where the framed fighter's feet may stand, clear of
+   * the break's words (camera-subject.ts, breakSpots). The plate is where
+   * the last frame drew it (this.plates), never measured here.
    */
-  ultimateCallout(owner: Fighter, name: string, color: number) {
-    const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
-    // Above the name plate and its health row, which it must not cover:
-    // the plate's foot (as the plates are placed) plus the plate itself,
-    // about 46 CSS px at any zoom, and half the word.
-    const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
-    const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-    const y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-    const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
-    const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
-    const label = kit
-      .addBattleText(
-        this,
-        0,
-        0,
-        name.toUpperCase(),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "italic 900",
-          fontSize: "26px",
-          color: "#ffffff",
-          stroke: css(dark),
-          strokeThickness: 7,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5);
-    // The name, its band and its tag move as one, kept inside the view
-    // every frame (they reach 28 past the word): over a caster at the
-    // court's edge it would be cut in half, the more as a knockout's
-    // push-in or your ultimate's punch narrows the view while it shows.
-    const half = label.width / 2 + 28;
-    const box = this.add
-      .container(calloutX(pos.x, half, this.cameras.main.worldView), y)
-      .setDepth(47);
-    const keep = () =>
-      box.setX(calloutX(pos.x, half, this.cameras.main.worldView));
-    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
-    box.once(Ph.GameObjects.Events.DESTROY, () =>
-      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep),
-    );
-    box.add(label);
-    if (reducedMotion) {
-      this.time.delayedCall(1000, () => box.destroy());
-      return;
-    }
-    // A band of its colour behind the name, drawn across and then away.
-    const band = this.add
-      .rectangle(0, 2, label.width + 36, label.height * 0.7, color, 0.42)
-      .setScale(0, 1);
-    const tag = this.add
-      .rectangle(-label.width / 2 - 22, 2, 6, label.height * 0.7, 0xffffff, 0.9)
-      .setAlpha(0);
-    box.addAt([band, tag], 0);
-    label.setAlpha(0).setPosition(-36, 0).setScale(1.35, 0.8);
-    this.tweens.add({
-      targets: band,
-      scaleX: 1,
-      duration: 180,
-      ease: "Cubic.Out",
+  private breakSpotsFor(id: string) {
+    if (!this.breakWords) return undefined;
+    const css = this.scale.zoom,
+      zoom = (this.aimView?.zoomY ?? 1) * css,
+      plate = this.plates.get(id);
+    return breakSpots({
+      words: this.breakWords,
+      hudBottom: badgeClear?.bottom ?? 0,
+      plateAbove: plate?.h ? plate.above + plate.h : undefined,
+      bodyAbove: BODY_ABOVE * zoom,
+      feetBelow: FEET_BELOW * zoom,
+      height: this.scale.height * css,
     });
-    this.tweens.add({
-      targets: tag,
-      alpha: 0.9,
-      x: -label.width / 2 - 14,
-      duration: 220,
-      ease: "Cubic.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      x: 0,
-      alpha: 1,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 240,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: box,
-      y: `-=26`,
-      alpha: 0,
-      delay: 820,
-      duration: 360,
-      ease: "Cubic.In",
-      onComplete: () => box.destroy(),
-    });
-  }
-  /** On a painted court, hits, landings and dashes kick up its ground. */
-  surfaceEffect(event: Snapshot["events"][number]) {
-    if (!this.activeCourt) return;
-    let x = event.x,
-      y = event.y;
-    let kind: "hit" | "ko" | "land" | "dash";
-    if (event.kind === "hit" && event.target) {
-      const target = state?.players.find((p) => p.id === event.target);
-      // Bosses are big; their hits don't need a puff at their feet.
-      if (!target || target.raidBoss) return;
-      ({ x, y } = target);
-      kind = event.ko ? "ko" : "hit";
-    } else if (event.kind === "land") kind = "land";
-    else if (event.kind === "dash") kind = "dash";
-    else return;
-    kit.surfaceBurst(
-      this,
-      this.activeCourt,
-      x,
-      y + 6,
-      kind,
-      fighterDepth(y) - 0.0001,
-      reducedMotion,
-      layoutOf(state ?? {}).hazards,
-    );
-  }
-  /** Freeze, shake, flash and rumble for one hit, scaled by its size. */
-  feelHit(event: Snapshot["events"][number]) {
-    const role =
-      event.target === myId
-        ? "victim"
-        : event.source === myId
-          ? "attacker"
-          : "spectator";
-    const strength = hitStrength(event.value ?? 0, event.ko);
-    const feel = hitFeel(
-      event.combo && strength === "weak" ? "strong" : strength,
-      role,
-      reducedMotion,
-      state?.phase === "playing",
-    );
-    const now = performance.now();
-    // Burn ticks and other chip damage don't flash, or burning fighters strobe.
-    if ((event.value ?? 0) >= 4)
-      this.flashUntil.set(event.target!, now + feel.flashMs);
-    if (feel.stopMs)
-      this.stopUntil = Math.max(this.stopUntil, now + feel.stopMs);
-    if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, false);
-    rumble(feel.rumbleMs, feel.rumble);
-    if (event.ko && !reducedMotion && state?.phase !== "playing") {
-      // Knockout: hold the moment and push the camera in, then ease back.
-      this.koUntil = now + KO_FEEL.holdMs;
-      if (!this.cameras.main.flashEffect.isRunning) {
-        // Phaser captures the initial alpha when the effect starts.
-        this.cameras.main.flashEffect.alpha = 0.12;
-        this.cameras.main.flash(KO_FEEL.holdMs, 255, 214, 91);
-      }
-      this.tweens.addCounter({
-        from: 0,
-        to: 1,
-        duration: KO_FEEL.zoomMs,
-        onUpdate: (tween) => {
-          this.koZoom =
-            1 + (KO_FEEL.zoom - 1) * Math.sin(tween.getValue()! * Math.PI);
-        },
-        onComplete: () => (this.koZoom = 1),
-      });
-    }
   }
   update(_time: number, smoothed: number) {
+    // The ground is painted across frames (court-paint/ground-textures.ts),
+    // a share of the time the frame before really took.
+    this.ground?.step(
+      this.lastFrameAt ? performance.now() - this.lastFrameAt : 0,
+    );
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
     // A fighter still loading is drawn as a stand-in (readyRig) while its
     // art loads; nothing else waits for it.
     if (state) this.requestFighters(state);
-    // All-fighter Skins restyled for every facing, a share of each frame,
-    // while the battle loads and between rounds: never while a round is
-    // played (unless this device is still loading it: practice, behind its
-    // cover).
-    if (state && (state.phase !== "playing" || arenaWait.waiting)) {
-      // A share of the time the frame before really took (arena-wait.ts).
-      const at = performance.now();
-      this.restyleAhead(
-        state,
-        restyleBudget(
-          this.lastFrameAt ? Math.min(FRAME_MS_MAX, at - this.lastFrameAt) : 0,
-        ),
-      );
-    }
     if (!this.loadReported && state && this.fightersReady(state)) {
       this.loadReported = true;
       reportBattleLoad(sceneFighters(state).length);
@@ -2627,6 +1877,56 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
+    this.breakWords = breakWords(feelNow, state?.phase === "intermission");
+    // PvP: who the camera frames, in play and once play stops (the round's
+    // end, the match's end), one rule for every mode (camera-subject.ts).
+    const pvpKey = `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`;
+    const framedId = this.cameraSubject.pick(
+      pvpKey,
+      state?.phase,
+      ((touch.enabled && landscape) || fill || !!spectated) &&
+        follow &&
+        presented &&
+        !state?.raid
+        ? follow.id
+        : undefined,
+    );
+    const framed = framedId
+      ? state?.players.find((p) => p.id === framedId)
+      : undefined;
+    const framedAt = framed && (this.positions.get(framed.id) ?? framed);
+    const pvpFocus =
+      framed && follow && framed.id === follow.id
+        ? { ...follow, x: presented!.x, y: presented!.y }
+        : framed && framedAt
+          ? // Once play stops, no look-ahead, and the fighter clear of
+            // the break's words.
+            {
+              x: framedAt.x,
+              y: framedAt.y,
+              vx: 0,
+              vy: 0,
+              spots:
+                state?.phase === "playing"
+                  ? undefined
+                  : this.breakSpotsFor(framed.id),
+            }
+          : undefined;
+    // Once play stops, a slow push-in on the framed fighter when their side
+    // won (round-end-shot.ts); it holds still otherwise.
+    const shot = this.roundEndShot.zoom(
+      pvpKey,
+      state?.phase,
+      state && framed
+        ? shotTarget(
+            { ...state, teams: isTeams() },
+            framed.id,
+            isTeams() ? teamOf(framed) : undefined,
+          )
+        : 1,
+      feelNow,
+      reducedMotion,
+    );
     let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
@@ -2642,23 +1942,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               }
             : undefined,
           raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
-          raidFrame(
-            state.raid,
-            state.time,
-            state.players
-              .filter(
-                (p) => !p.out && (p.hp > 0 || !!state!.raid!.downed[p.id]),
-              )
-              .map((p) => this.positions.get(p.id) ?? p),
-          ),
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
-          feelNow / 1000,
           reducedMotion,
           raidFollow
             ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
             : undefined,
-          raidFollow ? raidControlBoxes : undefined,
+          raidDreaming(state.raid, state.time),
+          raidFocus ? raidThreatsNear(state.raid.warnings, raidFocus) : [],
         )
       : this.followCamera.update(
           this.scale.width,
@@ -2671,24 +1962,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             document.body.classList.contains("battle-active") &&
             landscape) ||
             fill,
-          ((touch.enabled && landscape) || fill || !!spectated) &&
-            follow &&
-            presented &&
-            !state?.arcade &&
-            !state?.raid
-            ? {
-                ...follow,
-                x: presented.x,
-                y: presented.y,
-              }
-            : undefined,
-          `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`,
+          pvpFocus,
+          pvpKey,
           delta,
           reducedMotion,
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
           // A computer's window shows a match's field of view in practice
           // too: 1.65 there put the fighter a quarter of the screen tall.
-          state?.practice && !fill ? 1.65 : 1.2,
+          (state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM) * shot,
           (!ringside &&
             touch.enabled &&
             landscape &&
@@ -2726,7 +2007,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (punch !== 1)
       view = { ...view, zoomX: view.zoomX * punch, zoomY: view.zoomY * punch };
     // No knockout push-in while watching either: the view stays whole.
-    const hitZoom = state?.raid || ringside ? 1 : this.koZoom;
+    // The punch flows into the round's push rather than adding to it.
+    const hitZoom =
+      state?.raid || ringside ? 1 : punchOverShot(this.koZoom, shot);
     this.cameras.main
       .setZoom(view.zoomX * hitZoom, view.zoomY * hitZoom)
       .centerOn(view.x, view.y);
@@ -2773,6 +2056,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Desktop raids show the whole court, so their named chip rarely shows.
     const orbit = !state?.raid || raidFollow;
     this.enemyBearing.classList.toggle("is-orbit", orbit);
+    let enemyAngle: number | undefined;
     if (opponent && presented && !this.enemyBearing.hidden) {
       // Every frame: the same name must not become a new text node
       // (hud-dom.ts).
@@ -2802,6 +2086,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             (opponent.y - view.y) * view.zoomY,
             (opponent.x - view.x) * view.zoomX,
           );
+      if (orbit) enemyAngle = angle;
       // A hundredth of a degree: the arrow does not turn for less.
       setHudStyle(
         this.enemyBearingArrow,
@@ -2824,6 +2109,44 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         `#${CHARACTERS[opponent.character].color.toString(16).padStart(6, "0")}`,
       );
     }
+    // A phone raid: an arrow circling your raider toward a court-wide
+    // attack's answer when none of it is in sight; any raid: toward a story
+    // Keeper's circle the player keeps missing (answer-bearing.ts).
+    const answer =
+      presented && state?.phase === "playing" && state.raid
+        ? raidAnswer(
+            state.raid,
+            state.time,
+            presented,
+            {
+              view,
+              width: this.scale.width,
+              height: this.scale.height,
+              hudBottom: raidCameraHudBottom,
+              sides: raidControlSides,
+            },
+            raidFollow,
+          )
+        : undefined;
+    if (answer && presented) {
+      const css = this.scale.zoom,
+        toCss = (x: number, y: number) => ({
+          x: ((x - view.x) * view.zoomX + this.scale.width / 2) * css,
+          y: ((y - view.y) * view.zoomY + this.scale.height / 2) * css,
+        });
+      const centre = toCss(presented.x, presented.y - BEARING_LIFT),
+        target = toCss(answer.x, answer.y),
+        plate = follow ? this.plates.get(follow.id) : undefined;
+      // On the inner ring; on the outer one (same line) if that touches your
+      // name plate; lifted clear of it as the enemy arrow is, last.
+      let at = answerOrbit(centre, target, enemyAngle);
+      let spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
+      if (spot.x !== at.x || spot.y !== at.y) {
+        at = answerOrbit(centre, target, enemyAngle, true);
+        spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
+      }
+      this.answerBearing.update({ ...spot, angle: at.angle }, feelNow);
+    } else this.answerBearing.update(undefined, feelNow);
     this.allyBearings.update(
       raidFollow && me && state?.phase === "playing"
         ? state.players
@@ -2957,10 +2280,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const cue of raidCues) {
       audio.playRaid(cue);
       if (!reducedMotion && ["slam", "crash", "awaken", "fall"].includes(cue))
-        this.cameras.main.shake(
+        pushCamera(
+          this.cameras.main,
           cue === "awaken" ? 230 : 150,
           cue === "crash" ? 0.004 : 0.0025,
-          false,
+          { strong: true },
         );
     }
     this.rigs.forEach((rig) => rig.setVisible(false));
@@ -3099,31 +2423,49 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     shotTimeline.keep(state.projectiles.map((pr) => pr.id));
     // Healing orbs: a soft green glow with a white cross, gently pulsing.
     // Energy orbs: gold with a lightning bolt (they charge the ultimate).
-    for (const orb of state.orbs ?? []) {
+    // Each grows in when it appears and fades where it was when taken.
+    const orbsNow = state.orbs ?? [];
+    for (const orb of orbsNow) this.orbsShown.set(orb.id, orb);
+    for (const [id, orb] of this.orbsShown) {
+      const here = orbsNow.some((o) => o.id === id);
+      const lit = this.orbFades.step(`orb:${id}`, here, _time);
+      if (lit <= 0) {
+        if (!here) this.orbsShown.delete(id);
+        continue;
+      }
+      const s = 0.6 + 0.4 * lit;
       const pulse = reducedMotion ? 1 : 1 + Math.sin(_time / 220) * 0.12;
       if (orb.kind === "energy") {
-        g.fillStyle(0xffd166, 0.2).fillCircle(orb.x, orb.y, 34 * pulse);
-        g.fillStyle(0xe0a020, 0.92).fillCircle(orb.x, orb.y, 17);
-        g.lineStyle(3, 0xfff1c2, 0.95).strokeCircle(orb.x, orb.y, 17);
-        g.fillStyle(0xffffff, 1).fillPoints(
+        g.fillStyle(0xffd166, 0.2 * lit).fillCircle(
+          orb.x,
+          orb.y,
+          34 * pulse * s,
+        );
+        g.fillStyle(0xe0a020, 0.92 * lit).fillCircle(orb.x, orb.y, 17 * s);
+        g.lineStyle(3, 0xfff1c2, 0.95 * lit).strokeCircle(orb.x, orb.y, 17 * s);
+        g.fillStyle(0xffffff, lit).fillPoints(
           [
-            { x: orb.x + 3, y: orb.y - 12 },
-            { x: orb.x - 7, y: orb.y + 2 },
-            { x: orb.x - 1, y: orb.y + 2 },
-            { x: orb.x - 4, y: orb.y + 12 },
-            { x: orb.x + 7, y: orb.y - 3 },
-            { x: orb.x + 1, y: orb.y - 3 },
-          ],
+            [3, -12],
+            [-7, 2],
+            [-1, 2],
+            [-4, 12],
+            [7, -3],
+            [1, -3],
+          ].map(([dx, dy]) => ({ x: orb.x + dx * s, y: orb.y + dy * s })),
           true,
         );
         continue;
       }
-      g.fillStyle(0x7dffb0, 0.18).fillCircle(orb.x, orb.y, 34 * pulse);
-      g.fillStyle(0x3ccf7a, 0.9).fillCircle(orb.x, orb.y, 17);
-      g.lineStyle(3, 0xd9ffe9, 0.9).strokeCircle(orb.x, orb.y, 17);
-      g.fillStyle(0xffffff, 1)
-        .fillRect(orb.x - 3, orb.y - 10, 6, 20)
-        .fillRect(orb.x - 10, orb.y - 3, 20, 6);
+      g.fillStyle(0x7dffb0, 0.18 * lit).fillCircle(
+        orb.x,
+        orb.y,
+        34 * pulse * s,
+      );
+      g.fillStyle(0x3ccf7a, 0.9 * lit).fillCircle(orb.x, orb.y, 17 * s);
+      g.lineStyle(3, 0xd9ffe9, 0.9 * lit).strokeCircle(orb.x, orb.y, 17 * s);
+      g.fillStyle(0xffffff, lit)
+        .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
+        .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
     // 2v2 team-up: a soft link between partners standing close together.
     if (isTeams() && state.phase === "playing")
@@ -3136,7 +2478,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) <=
             TEAMUP.range
         )
-          g.lineStyle(4, team === 0 ? 0x5ab0ff : 0xff5d6c, 0.35).lineBetween(
+          g.lineStyle(4, teamColor(team), 0.35).lineBetween(
             pair[0].x,
             pair[0].y + 12,
             pair[1].x,
@@ -3152,9 +2494,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const color =
           state!.mode === "ffa" && owner
             ? CHARACTERS[owner.character].color
-            : side === 0
-              ? 0x5ab0ff
-              : 0xff5d6c;
+            : teamColor(side);
         g.fillStyle(color, 0.12).fillCircle(goal.x, goal.y, RUSH.goalRadius);
         g.lineStyle(3, color, 0.7).strokeCircle(
           goal.x,
@@ -3196,9 +2536,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         if (held <= 0) return;
         const holder = state!.players.find((p) => teamOf(p) === side);
         const color = isTeams()
-          ? side === 0
-            ? 0x5ab0ff
-            : 0xff5d6c
+          ? teamColor(side)
           : holder
             ? CHARACTERS[holder.character].color
             : 0xffffff;
@@ -3286,6 +2624,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Out of play (a new round, the results), your fighter is drawn where
     // it is, and its first step in play starts from there.
     if (state.phase !== "playing" || !local) this.selfDraw.reset();
+    // Marks of fighters no longer drawn (gone, or a new match) are dropped.
+    this.statusFades.prune(_time - 3000);
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
@@ -3337,7 +2677,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ) {
         const plate = this.labels.get(p.id);
         if (plate) setHudHidden(plate, true);
-        this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0 });
+        this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0, above: 0 });
         continue;
       }
       const serverTime = state.time;
@@ -3490,9 +2830,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             : serverPlayer.echo
               ? 0xff5d6c
               : isTeams()
-                ? teamOf(p) === myTeam
-                  ? 0x5ab0ff
-                  : 0xff5d6c
+                ? // Each fighter in its team's colour, yours or not
+                  // (owner, 16 Dec 2026: one colour per team).
+                  teamColor(teamOf(p))
                 : c.color,
           (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
         ).strokeEllipse(x, feetY, 72, groundHeight(72));
@@ -3560,6 +2900,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           38,
         );
       }
+      // Ink Cloud as an ally or yourself sees it (an enemy's vanish stays a
+      // cut, above: no extra frames of sight), and a knocked-out fighter's
+      // pet dimming: both ease rather than snap.
+      const veil =
+        1 -
+        0.5 *
+          this.statusFades.step(
+            `${p.id}:stealth`,
+            serverPlayer.statuses.some((s) => s.kind === "stealth"),
+            _time,
+          );
+      const downDim =
+        1 -
+        0.4 *
+          this.statusFades.step(`${p.id}:down`, serverPlayer.hp <= 0, _time);
       const rig = shown > 0 ? this.readyRig(p) : undefined;
       if (rig) {
         // The rig keeps this as its base scale (squash and stretch multiply it).
@@ -3583,8 +2938,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x,
           y - jump,
           this.feelClock,
-          (serverPlayer.statuses.some((s) => s.kind === "stealth") ? 0.5 : 1) *
-            shown,
+          veil * shown,
           reducedMotion,
           // Its floor effects (skin rings, seals, the ultimate-ready ring)
           // stay on the shadow's ground while a jump or glide lifts it.
@@ -3642,9 +2996,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       } else if (shown > 0) {
         // Its art is still loading (or failed): a plain stand-in in the
         // fighter's colour where the rig would stand, never missing textures.
-        const alpha = serverPlayer.statuses.some((s) => s.kind === "stealth")
-          ? 0.5
-          : 1;
+        const alpha = veil;
         const r = 24 * giant * view.fighterX;
         g.fillStyle(c.color, 0.85 * alpha).fillEllipse(
           x,
@@ -3670,18 +3022,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           speed: pose.speed,
           now: this.feelClock,
           delta,
-          // Sorted with the fighters by where it stands (in front when lower),
-          // always over its own fighter's halo (rig-depth.ts).
+          // Sorted with the fighters and blocks by where it stands itself
+          // (in front when lower), always over its own fighter's halo
+          // (rig-depth.ts petDepth).
           depth:
-            (this.activeCourt || state?.raid
-              ? fighterDepth(feetY)
-              : 2 + (feetY - y) * 1e-5) + RIG_TIER.pet,
-          alpha:
-            (serverPlayer.statuses.some((s) => s.kind === "stealth")
-              ? 0.5
-              : serverPlayer.hp > 0
-                ? 1
-                : 0.6) * shown,
+            this.activeCourt || state?.raid
+              ? (groundY) => petDepth(groundY, y, fighterDepth)
+              : () => 2 + (feetY - y) * 1e-5 + RIG_TIER.pet,
+          alpha: Math.min(veil, downDim) * shown,
           reduced: reducedMotion,
           fx,
           ambient: fx.density >= 0.6,
@@ -3696,23 +3044,40 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           victory: victory && state.phase === "intermission",
         });
       }
-      if (serverPlayer.statuses.some((s) => s.kind === "shield")) {
-        g.fillStyle(c.color, 0.1).fillCircle(x, y - jump - 10, 46);
-        g.lineStyle(3, c.color, 0.8).strokeCircle(x, y - jump - 10, 46);
+      // Each status mark eases in and out (statusFades), never pops.
+      const statusLit = (kind: string, on: boolean) =>
+        this.statusFades.step(`${p.id}:${kind}`, on, _time);
+      const shieldLit = statusLit(
+        "shield",
+        serverPlayer.statuses.some((s) => s.kind === "shield"),
+      );
+      if (shieldLit > 0) {
+        g.fillStyle(c.color, 0.1 * shieldLit).fillCircle(x, y - jump - 10, 46);
+        g.lineStyle(3, c.color, 0.8 * shieldLit).strokeCircle(
+          x,
+          y - jump - 10,
+          46,
+        );
       }
-      if (serverPlayer.statuses.some((s) => s.kind === "counter"))
+      const counterLit = statusLit(
+        "counter",
+        serverPlayer.statuses.some((s) => s.kind === "counter"),
+      );
+      if (counterLit > 0)
         g.lineStyle(
           3,
           0xffffff,
-          0.55 + Math.sin(_time / 60) * 0.25,
+          (0.55 + Math.sin(_time / 60) * 0.25) * counterLit,
         ).strokeCircle(x, y - jump - 10, 40);
       // Rooted: bark roots coil up round the feet until it wears off.
-      if (
+      const rootLit = statusLit(
+        "root",
         serverPlayer.statuses.some(
           (s) => s.kind === "root" && s.until > state!.time,
-        )
-      ) {
-        g.lineStyle(3, 0x7fcf6a, 0.7).strokeEllipse(
+        ),
+      );
+      if (rootLit > 0) {
+        g.lineStyle(3, 0x7fcf6a, 0.7 * rootLit).strokeEllipse(
           x,
           feetY,
           70,
@@ -3723,18 +3088,27 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             bx = x + Math.cos(a) * 30,
             by = feetY + Math.sin(a) * groundHeight(30),
             lean = -Math.cos(a) * 8;
-          g.lineStyle(5, 0x2a1a0e, 0.85).lineBetween(
+          g.lineStyle(5, 0x2a1a0e, 0.85 * rootLit).lineBetween(
             bx,
             by,
             bx + lean,
             by - 20,
           );
-          g.lineStyle(3, 0x8a5a30, 1).lineBetween(bx, by, bx + lean, by - 20);
-          g.fillStyle(0x7fcf6a, 1).fillCircle(bx + lean, by - 21, 2.6);
+          g.lineStyle(3, 0x8a5a30, rootLit).lineBetween(
+            bx,
+            by,
+            bx + lean,
+            by - 20,
+          );
+          g.fillStyle(0x7fcf6a, rootLit).fillCircle(bx + lean, by - 21, 2.6);
         }
       }
-      if (serverPlayer.statuses.some((s) => s.kind === "empower"))
-        g.lineStyle(2, 0xffb347, 0.7).strokeEllipse(
+      const empowerLit = statusLit(
+        "empower",
+        serverPlayer.statuses.some((s) => s.kind === "empower"),
+      );
+      if (empowerLit > 0)
+        g.lineStyle(2, 0xffb347, 0.7 * empowerLit).strokeEllipse(
           x,
           feetY,
           84,
@@ -3793,21 +3167,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           );
       }
       // Combo marks: a spinning target over whoever is primed for a payoff.
+      // It eases in and out (in its last colour as it goes).
+      let mark: { color: number; mine: boolean } | undefined;
       for (const s of serverPlayer.statuses)
         if (s.kind === "mark" && s.until > state.time) {
           const marker = state.players.find((q) => q.id === s.by);
           if (marker)
-            drawComboMark(
-              g,
-              x,
-              y - jump - 84,
-              CHARACTERS[marker.character].color,
-              _time,
-              s.by === myId || p.id === myId,
-            );
+            mark = {
+              color: CHARACTERS[marker.character].color,
+              mine: s.by === myId || p.id === myId,
+            };
         }
       // A combo that pays off on any harmful status (anyDebuff): show it to them.
       if (
+        !mark &&
         me &&
         p.id !== myId &&
         COMBOS[me.character].anyDebuff &&
@@ -3816,13 +3189,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (s) => s.until > state!.time && DEBUFFS.includes(s.kind),
         )
       )
+        mark = { color: CHARACTERS[me.character].color, mine: true };
+      if (mark) this.markColor.set(p.id, mark);
+      const markLit = statusLit("mark", !!mark);
+      const markShown = mark ?? this.markColor.get(p.id);
+      if (markLit > 0 && markShown)
         drawComboMark(
           g,
           x,
           y - jump - 84,
-          CHARACTERS[me.character].color,
+          markShown.color,
           _time,
-          true,
+          markShown.mine,
+          markLit,
         );
       for (const [i, s] of serverPlayer.statuses.entries()) {
         const colors = {
@@ -3856,11 +3235,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           mark: 0xffffff,
           giant: 0xc79a5b,
         };
-        g.fillStyle(colors[s.kind]).fillCircle(
-          x - 18 + i * 10,
-          y - 60 - jump,
-          4,
-        );
+        g.fillStyle(
+          colors[s.kind],
+          statusLit(`pip:${s.kind}`, s.until > state.time),
+        ).fillCircle(x - 18 + i * 10, y - 60 - jump, 4);
       }
       // Leaf Storm: the blades circling it (down with it while it tunnels).
       if (
@@ -4154,6 +3532,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? "ally"
             : "enemy",
         p.id === myId && this.lowHealth,
+        isTeams() ? teamOf(p) : undefined,
       );
       // Canvas pixels → CSS pixels for the HTML nameplates.
       const css = this.scale.zoom;
@@ -4185,19 +3564,49 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (s) => s.kind === "stealth" && p.id !== myId,
         ) ||
         shown <= 0;
-      setHudHidden(label, hidden);
-      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
+      // In a round's break a plate shows whole where it stands, clear of
+      // the break's words and the score, or not at all (break-banner.ts).
+      const breakSize =
+        !hidden && this.breakWords
+          ? nameplateSize(label, p.title ?? "")
+          : undefined;
+      // A plate whose size isn't known yet stays hidden for the break
+      // rather than show to be measured over the words.
+      const hiddenForBreak =
+        !!breakSize &&
+        (breakSize.h <= 0 ||
+          !plateFitsBreak(this.breakWords, badgeClear?.bottom ?? 0, {
+            left: labelX - breakSize.w / 2,
+            top: labelY - breakSize.h,
+            right: labelX + breakSize.w / 2,
+            bottom: labelY,
+          }));
+      setHudHidden(label, hidden || hiddenForBreak);
+      // A team match: each plate glows in its fighter's team colour;
+      // a Spire Echo in the rivals' red.
       label.classList.toggle(
-        "team-ally",
-        isTeams() && p.id !== myId && teamOf(p) === myTeam,
+        "team-blue",
+        isTeams() && p.id !== myId && teamOf(p) === 0,
       );
       label.classList.toggle(
-        "team-enemy",
-        (isTeams() && teamOf(p) !== myTeam) || !!serverPlayer.echo,
+        "team-red",
+        isTeams() && p.id !== myId && teamOf(p) === 1,
       );
-      if (hidden) {
+      label.classList.toggle("team-enemy", !!serverPlayer.echo);
+      // Where the plate's bottom sits above the fighter's position.
+      const above =
+        ((y - view.y) * view.zoomY + this.scale.height / 2) * css - labelY;
+      if (hidden || hiddenForBreak) {
         // Takes no room: the off-screen arrow ignores a plate with no width.
-        this.plates.set(p.id, { x: labelX, bottom: labelY, w: 0, h: 0 });
+        // Hidden for a break it keeps its height for the camera's spots
+        // (breakSpots), which would otherwise change as it shows and hides.
+        this.plates.set(p.id, {
+          x: labelX,
+          bottom: labelY,
+          w: 0,
+          h: breakSize?.h ?? 0,
+          above,
+        });
         continue;
       }
       const plateBottom = Math.max(
@@ -4206,11 +3615,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
+      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
       this.plates.set(p.id, {
         x: labelX,
         bottom: plateBottom,
         w: plateSize.w,
         h: plateSize.h,
+        above,
       });
     }
     if (touch.enabled) return;

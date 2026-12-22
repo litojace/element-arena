@@ -33,13 +33,8 @@ import {
   type PetParts,
 } from "./pet-paint";
 import { petParticleSpots, petStandX, type PetView } from "./pet-art";
-import {
-  PET_UNITS_PER_PX,
-  PetGait,
-  petFlies,
-  petShade,
-  trickLift,
-} from "./pet-gait";
+import { createLobbyPetShadow } from "./lobby-pet-shadow";
+import { PET_UNITS_PER_PX, PetGait, petShade, trickLift } from "./pet-gait";
 import {
   drawPetGlow,
   drawPetParticles,
@@ -92,15 +87,8 @@ let taps = 0;
 export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
   let skin: PetSkin | null = null;
   let canvas: HTMLCanvasElement | null = null;
-  let shadow: HTMLSpanElement | null = null;
-  /** Its shadow's size and light for how high it is, written when it changes. */
-  let shaded = 1;
-  const setShade = (v: number) => {
-    const k = Math.round(v * 100) / 100;
-    if (k === shaded || !shadow) return;
-    shaded = k;
-    shadow.style.setProperty("--pet-shade", String(k));
-  };
+  /** Its shadow on the page, under the fighter (pets/lobby-pet-shadow.ts). */
+  let shadow: ReturnType<typeof createLobbyPetShadow> | null = null;
   let g: CanvasRenderingContext2D | null = null;
   let anim: PetAnimator | null = null;
   let parts: PetParts | undefined;
@@ -194,8 +182,10 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     const rig = live && anim ? parts?.[anim.view] : undefined;
     // Its skin's glow behind it (pets/pet-fx.ts), steady when still.
     drawPetGlow(c, skin, fx, clock, !live, lift);
-    // Its shadow on the floor, smaller and fainter as it rises (a hop).
-    setShade(petShade(lift));
+    // Its shadow on the floor, smaller and fainter as it rises (a hop),
+    // its shape the way it faces.
+    shadow?.setShade(petShade(lift));
+    shadow?.setView(rig && anim ? anim.view : "front");
     // Where it stands: its spot and facing, never its pose (its aura).
     const stand =
       rig && anim
@@ -321,7 +311,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     resize?.disconnect();
     resize = undefined;
     canvas?.remove();
-    shadow?.remove();
+    shadow?.el.remove();
     shadow = null;
     canvas = null;
     g = null;
@@ -358,14 +348,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     canvas = document.createElement("canvas");
     canvas.className = "lobby-pet";
     petFrameVars(canvas);
-    // Its shadow, the same as its champion's (themes/poster/lobby-pet.css
-    // paints it with the Lobby's --lobby-shadow).
-    shadow = document.createElement("span");
-    shadow.className = "lobby-pet-shadow";
-    shadow.dataset.species = next.species;
-    if (petFlies(next)) shadow.dataset.flies = "";
-    shadow.setAttribute("aria-hidden", "true");
-    host.append(shadow);
+    // Its shadow: the Lobby's ink, the shape every place draws
+    // (pets/lobby-pet-shadow.ts).
+    shadow = createLobbyPetShadow(next);
+    shadow.setView("front");
+    host.append(shadow.el);
     canvas.dataset.pet = next.id;
     canvas.setAttribute("aria-hidden", "true");
     g = canvas.getContext("2d");

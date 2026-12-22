@@ -29,7 +29,6 @@ import type Phaser from "phaser";
 import { onShown } from "../app/lifecycle";
 import { handOver, type BakedSprite } from "../plaza/plaza-sprite";
 import { artWidths } from "./assets";
-import { originalOf } from "./cosmetics";
 
 /** What Phaser's canvas renderer draws a texture from (TextureSource). */
 interface PartSource {
@@ -82,13 +81,14 @@ function paint(part: PaintedPart) {
 /**
  * Keep this scene's rig part textures as pixels from now on (a scene drawn
  * by the canvas renderer: see above). Only rig parts (the keys
- * animation/assets.ts made), and only those still an SVG image: a restyled
- * copy (cosmetics.ts) is a canvas already. Ends with the scene.
+ * animation/assets.ts made), and only those still an SVG image: a part
+ * painted ahead (fighter-prepaint.ts) is a canvas already. Ends with the
+ * scene.
  */
 export function keepRigPartsAsPixels(scene: Phaser.Scene) {
   const parts = new Map<string, PaintedPart>();
   const added = (key: string, texture: Phaser.Textures.Texture) => {
-    if (!artWidths.has(originalOf(key))) return;
+    if (!artWidths.has(key)) return;
     const source = texture.source[0] as unknown as PartSource | undefined;
     const svg = source?.image;
     if (!source || !(svg instanceof HTMLImageElement)) return;

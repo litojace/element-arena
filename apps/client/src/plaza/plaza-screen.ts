@@ -17,8 +17,6 @@ export interface PlazaScreenOptions {
   socket: Socket;
   character: CharacterId;
   skin: { skin: string; stage?: number } | null;
-  /** The all-fighter Skin slot you wear (a palette id), if any. */
-  colour?: string | null;
   /** Your Aura slot (an aura id), shown round your fighter. */
   aura?: string | null;
   /** Your Entrance and Victory slots, played as you arrive and score. */
@@ -31,8 +29,6 @@ export interface PlazaScreenOptions {
     character: string,
     skin: { skin: string; stage?: number } | null,
     flat?: Flat,
-    /** The Skin slot's palette (ignored under a champion skin). */
-    colour?: string | null,
     /** Which way it faces (plaza-view.ts); the front when left out. */
     view?: PlazaView,
   ): string;
@@ -41,8 +37,19 @@ export interface PlazaScreenOptions {
   playerName(): string;
   loadProgress(): Promise<PlazaProgress>;
   toast(message: string): void;
+  /** Take that toast down now, if it is still the one showing. */
+  dismissToast(message: string): void;
+  /** Whether the Plaza is what the player sees now: not under the
+   *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
+  onScreen(): boolean;
   /** A Plaza quest paid coins (on the server): refresh the balance. */
   onCoins?(): void;
+  /**
+   * Open the story's world map from the south gate, the Trailhead
+   * (story/world/story-entry.ts). Given only while story screens are
+   * allowed: without it the gate is the plain flower arch it always was.
+   */
+  openStory?(): void;
   /**
    * A player you tapped: add as a friend, invite to your party, block (it
    * asks first) or report. Resolves true when the card should close.
@@ -75,7 +82,6 @@ export interface PlazaScreen {
   look(
     character: CharacterId,
     skin: { skin: string; stage?: number } | null,
-    colour?: string | null,
     aura?: string | null,
     entrance?: string | null,
     victory?: string | null,
@@ -95,7 +101,6 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     look(
       character: string,
       skin: unknown,
-      colour?: string | null,
       aura?: string | null,
       entrance?: string | null,
       victory?: string | null,
@@ -111,7 +116,6 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   scene.look(
     options.character,
     options.skin,
-    options.colour ?? null,
     options.aura ?? null,
     options.entrance ?? null,
     options.victory ?? null,
@@ -153,15 +157,8 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   join();
   return {
     say: (accountId, text) => scene.say(accountId, text),
-    look(next, skin, colour, aura, entrance, victory) {
-      scene.look(
-        next,
-        skin,
-        colour ?? null,
-        aura ?? null,
-        entrance ?? null,
-        victory ?? null,
-      );
+    look(next, skin, aura, entrance, victory) {
+      scene.look(next, skin, aura ?? null, entrance ?? null, victory ?? null);
       character = next;
       // The server reloads the saved skin and wardrobe itself.
       options.socket.emit("plaza-look", { character: next }, () => {});
@@ -191,5 +188,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     keptPainted: () => scene.keptPainted(),
   };
 }
+/** The Plaza's painted pictures, loaded before it opens (hub-worlds.ts). */
+export { plazaPaintReady } from "./plaza-painted";
 /** The Plaza's sprite cache (released before a battle). */
 export { GFX as hubGfx } from "../hub-art/gfx";

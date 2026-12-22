@@ -1,9 +1,10 @@
 /**
  * The fitting room (UI remodel step 2, docs/ui-remodel/PLAN.md): the Shop
  * and the Wardrobe in one screen. The fighter stands on a stage on the left,
- * the catalogue is on the right and the action sits bottom right. The
- * Shop | Wardrobe switch only changes the catalogue; the stage, what you are
- * trying on and the action bar stay.
+ * the catalogue is on the right and the action sits bottom right. The Shop
+ * and the Wardrobe each have their own button on the Lobby rail (owner,
+ * 16 Dec); going from one to the other only changes the catalogue: the
+ * stage, what you are trying on and the action bar stay.
  *
  * This module is markup and rules only (no DOM, no network), so it can be
  * tested as plain functions. screens/fitting-room.ts wires it up. Every price
@@ -49,12 +50,14 @@ import {
   rewardBoss,
   type RaidLoadout,
   type RaidProgress,
-  type RaidSlot,
+  isWornSlot,
+  type WornSlot,
 } from "../../../../packages/shared/src/raid";
 import {
   COLLECTION_FRAMES,
   CUP_FRAME,
   FOUNDER_ITEMS,
+  STORY_ITEMS,
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
 } from "../../../../packages/shared/src/journey";
@@ -73,15 +76,15 @@ import {
   cosmeticTier,
 } from "../../../../packages/shared/src/cosmetic-tier";
 import {
-  fighterAvatar,
   fighterPortrait,
   liftedViewBox,
   scopeIds,
   stageLift,
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
+import { stagePicture } from "../art/stage-picture";
+import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
-import { colourPreview, hasColourPalette } from "../colour-preview";
 import { previewViewBox } from "../shop-preview-layout";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
 import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
@@ -90,7 +93,7 @@ import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
-import { coinIcon, menuIcon, type IconName } from "../menu-icons";
+import { coinIcon, menuIcon } from "../menu-icons";
 import {
   petStageMarkup,
   petsBody,
@@ -122,7 +125,8 @@ import {
   type RarityName,
 } from "../ui/components";
 import { t, translated } from "../i18n";
-import { founderCard } from "../iap/founder-card";
+import { founderCard, founderRestoreRow } from "../iap/founder-card";
+import { fitPlacesMarkup } from "./fit-places";
 
 /** A mastery tier's name (Bronze…) in the player's language. */
 const tierName = (name: string) =>
@@ -132,6 +136,8 @@ const tierName = (name: string) =>
 
 /** The fitting room's three places: buy, dress your fighter, your pets. */
 export type FitMode = "shop" | "wardrobe" | "pets";
+/** The Wardrobe's two tabs: the outfit, and My Pets. */
+export type WardrobeTab = Exclude<FitMode, "shop">;
 export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["today", t("fighters.section.today")],
@@ -140,11 +146,10 @@ export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["collections", t("fighters.section.collections")],
   ["pets", t("fighters.section.pets")],
 ];
-/** The six things a fighter wears. "champion" is the fighter's own skin. */
-export type FitSlot = "champion" | RaidSlot;
+/** The five things a fighter wears. "champion" is the fighter's own skin. */
+export type FitSlot = "champion" | WornSlot;
 export const FIT_SLOTS: [FitSlot, string][] = [
   ["champion", t("fighters.slot.champion")],
-  ["skin", t("fighters.slot.skin")],
   ["aura", t("fighters.slot.aura")],
   ["entrance", t("fighters.slot.entrance")],
   ["victory", t("fighters.slot.victory")],
@@ -188,6 +193,11 @@ export interface FitView extends PetsView {
   collection: Collection;
   /** The Shop shows the cart in place of its catalogue. */
   cart?: boolean;
+  /**
+   * Its own Shop | Wardrobe tabs down the left side: where no Lobby rail
+   * stands beside it, over the Plaza (fit-places.ts).
+   */
+  places?: boolean;
 }
 export interface FitData {
   /** null: not loaded (yet), or the Shop isn't available. */
@@ -258,8 +268,9 @@ export function fitItem(id: string): FitItem | undefined {
         name: CHARACTERS[skin.champion].name,
       }),
     };
+  // Retired Colors (the "skin" slot) are no item of the Wardrobe's.
   const piece = LOOK_ITEM_BY_ID[id];
-  if (piece)
+  if (piece && isWornSlot(piece.slot))
     return {
       id,
       name: lookName(piece),
@@ -270,7 +281,7 @@ export function fitItem(id: string): FitItem | undefined {
       }),
     };
   const raid = RAID_COSMETICS[id as keyof typeof RAID_COSMETICS];
-  if (raid)
+  if (raid && isWornSlot(raid.slot))
     return {
       id,
       name: raidRewardName(raid.name) ?? raid.name,
@@ -281,7 +292,7 @@ export function fitItem(id: string): FitItem | undefined {
         : t("fighters.item.bossReward"),
     };
   const journey = JOURNEY_ITEM_BY_ID[id];
-  if (journey) {
+  if (journey && isWornSlot(journey.slot)) {
     const set = COLLECTION_FRAMES.find((f) => f.id === id);
     return {
       id,
@@ -296,7 +307,9 @@ export function fitItem(id: string): FitItem | undefined {
           ? t("fighters.item.cupReward")
           : FOUNDER_ITEMS.some((i) => i.id === id)
             ? t("fighters.item.founderReward")
-            : t("fighters.item.journeyReward"),
+            : STORY_ITEMS.some((i) => i.id === id)
+              ? t("fighters.item.storyReward")
+              : t("fighters.item.journeyReward"),
     };
   }
 }
@@ -689,38 +702,42 @@ function pictureOf(id: string, view: FitView, d: FitData, scope: string) {
     );
   return itemPicture(
     id,
-    skin?.champion ?? view.champion,
     scope,
     skin ? stageOf(id, { ...view, stage: undefined }, d) : 1,
     starsOf(id, d),
   );
 }
-/** A still of a fighter in a look, framed like the live rig. */
+/**
+ * A still of a fighter in a look, framed like the live rig. At Low, where
+ * it is all the stage shows, one picture in its box once drawn
+ * (art/stage-picture.ts): inline, its ~270 elements, two copies (the look
+ * and the original to compare), were styled with the Shop's and the
+ * Wardrobe's every open and close. Above Low the live rig soon covers it
+ * and it stays inline, as the stages' still does (fighter-selection.ts).
+ */
 function stillFighter(
   champion: CharacterId,
   skin: SkinLook | null,
-  palette: string,
   action: string,
   scope: string,
 ) {
-  return scopeIds(
-    colourPreview(
-      creatureSvg(
-        champion,
-        "down",
-        undefined,
-        // Raised onto the stage light's floor, as the live rig is
-        // (fighter-art.ts stageLift): the feet on the rings' centre.
-        liftedViewBox(
-          previewViewBox(action),
-          stageLift(champion, STAGE_FLOOR_Y),
-        ),
-        "normal",
-        skin,
-      ).replace("<svg ", '<svg aria-hidden="true" '),
-      palette,
-    ),
+  const svg = scopeIds(
+    creatureSvg(
+      champion,
+      "down",
+      undefined,
+      // Raised onto the stage light's floor, as the live rig is
+      // (fighter-art.ts stageLift): the feet on the rings' centre.
+      liftedViewBox(previewViewBox(action), stageLift(champion, STAGE_FLOOR_Y)),
+      "normal",
+      skin,
+    ).replace("<svg ", '<svg aria-hidden="true" '),
     scope,
+  );
+  if (!lowGraphics()) return svg;
+  return stagePicture(
+    `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
+    svg,
   );
 }
 const elVar = (c: CharacterId) =>
@@ -737,7 +754,6 @@ function stageMarkup(view: FitView, d: FitData) {
     view = { ...view, selected: null };
   const frameView = selected?.slot === "frame";
   const name = CHARACTERS[view.champion].name;
-  const palette = outfit.skin ? "" : (outfit.look.skin ?? "");
   const clears = bossClears(d.progress);
   let live: string;
   let extra = "";
@@ -779,20 +795,8 @@ function stageMarkup(view: FitView, d: FitData) {
     }
   } else {
     const look = outfit.skin;
-    const still = stillFighter(
-      view.champion,
-      look,
-      palette,
-      view.action,
-      "fit-stage",
-    );
-    const colours =
-      palette && hasColourPalette(palette)
-        ? " raid-cosmetic-preview is-colour-matched"
-        : palette
-          ? " raid-cosmetic-preview"
-          : "";
-    live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback${colours}"${palette ? ` data-cosmetic="${esc(palette)}"` : ""}>${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, "", view.action, "fit-original")}</div>` : ""}</div>`;
+    const still = stillFighter(view.champion, look, view.action, "fit-stage");
+    live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback">${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, view.action, "fit-original")}</div>` : ""}</div>`;
   }
   // Top: the animations that only play on the stage. (No portrait frame
   // badge: portraits are preset avatars, and the Frame slot picks frames.)
@@ -835,7 +839,7 @@ function stageMarkup(view: FitView, d: FitData) {
         : t("fighters.state.yoursTrying")
       : t("fighters.state.trying");
   const compare =
-    !frameView && (outfit.skin || (palette && hasColourPalette(palette)))
+    !frameView && outfit.skin
       ? button(t("fighters.compare"), {
           icon: "swap",
           size: "s",
@@ -931,19 +935,27 @@ const MYTHIC_TAB = (() => {
 const tierWord = (tier: keyof typeof TIER_NAMES) =>
   rarityName(tier as RarityName);
 
-/** The fitting room's switch: each place with its icon (the phones' Shop
- * shows the two you're not on as icons alone: shop-stage.css). */
-const MODES: [FitMode, IconName, string][] = [
-  ["shop", "shop", t("fighters.shop")],
-  ["wardrobe", "wardrobe", t("fighters.wardrobe")],
-  // My Pets (owner, 6 Dec): beside the Wardrobe, the pets you have.
-  ["pets", "paw", t("fighters.myPets")],
+/**
+ * The Wardrobe's switch: what you own, in two tabs (owner, 16 Dec). The
+ * Shop only sells and has its own place on the Lobby rail, so it shows no
+ * switch; an owned item there jumps here (itemFoot's data-fit-to-wardrobe).
+ */
+const WARDROBE_TABS: [WardrobeTab, string][] = [
+  ["wardrobe", t("fighters.outfit")],
+  // My Pets (owner, 6 Dec): beside the outfit, the pets you have.
+  ["pets", t("fighters.myPets")],
 ];
+/** The Lobby rail's place a mode belongs to: the Shop, or the Wardrobe. */
+export const fitPlace = (mode: FitMode): "shop" | "wardrobe" =>
+  mode === "shop" ? "shop" : "wardrobe";
 function headMarkup(view: FitView, d: FitData) {
-  const mode = `<div class="ui-seg is-display fit-modes" role="group" aria-label="${esc(t("fighters.mode.label"))}">${MODES.map(
-    ([id, icon, label]) =>
-      `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}" aria-label="${esc(label)}" title="${esc(label)}">${menuIcon(icon)}<span>${esc(label)}</span></button>`,
-  ).join("")}</div>`;
+  const mode =
+    view.mode === "shop"
+      ? ""
+      : `<div class="ui-seg is-display fit-modes" role="group" aria-label="${esc(t("fighters.mode.label"))}">${WARDROBE_TABS.map(
+          ([id, label]) =>
+            `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}">${esc(label)}</button>`,
+        ).join("")}</div>`;
   const fresh = d.economy && d.seenDay !== d.economy.picks.day;
   const sections =
     view.mode === "shop"
@@ -1192,8 +1204,9 @@ function todayBody(view: FitView, d: FitData) {
         "fit-picks",
       )}`
     : "";
-  // The Founder pack (iap/founder-card.ts): only where it is on sale.
-  return `${founderCard(view.champion)}${featured}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}`;
+  // The Founder pack (iap/founder-card.ts): only where it is on sale, its
+  // Restore row alone while the store gives no price.
+  return `${founderCard(view.champion)}${featured}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}${founderRestoreRow()}`;
 }
 /** What a set holds, in a few words. */
 export function setNote(id: string) {
@@ -1686,7 +1699,7 @@ function wardrobeBody(view: FitView, d: FitData) {
       : itemTile({
           id: "none",
           art: `<i class="fit-none" aria-hidden="true">—</i>`,
-          name: t(`fighters.slot.none.${view.slot as RaidSlot}`),
+          name: t(`fighters.slot.none.${view.slot as WornSlot}`),
           sub: t("fighters.wardrobe.takeItOff"),
           foot: worn
             ? ""
@@ -1837,7 +1850,7 @@ function cartFoot(view: FitView, d: FitData) {
   const bill = cartBill(view, d);
   const count = bill.lines.length;
   const outfit = stageOutfit(view, d);
-  const art = `<span class="fit-foot-art">${fighterAvatar(view.champion, "fit-foot-fighter", outfit.skin)}</span>`;
+  const art = `<span class="fit-foot-art">${fighterPortrait(view.champion, outfit.skin)}</span>`;
   const top = `<small class="fit-foot-count">${t("fighters.cart.title")}</small>`;
   const note = bill.unlimited
     ? t("fighters.testingCoins")
@@ -1921,16 +1934,18 @@ function itemFoot(view: FitView, d: FitData) {
     return actionBar(
       `${art}${footText(name, worn ? t("fighters.state.equipped") : t("fighters.foot.inCollection"), top)}${status}`,
       actions(
-        worn
-          ? button(t("fighters.takeOff"), {
-              icon: "cancel",
-              attrs: { "data-fit-unequip": id },
-            })
-          : button(t("fighters.equip"), {
-              kind: "ok",
-              icon: "check",
-              attrs: { "data-fit-equip": id },
-            }),
+        // The Shop only sells (owner, 16 Dec): what you own is worn in the
+        // Wardrobe. One button there, on this item: Equip puts it on as it
+        // goes; one already worn just opens it. (The Wardrobe's own bar
+        // saves its changes: wardrobeFoot.)
+        button(t(worn ? "fighters.wardrobe" : "fighters.equip"), {
+          kind: worn ? undefined : "ok",
+          icon: "wardrobe",
+          attrs: {
+            "data-fit-to-wardrobe": id,
+            "data-fit-to-wardrobe-equip": worn ? undefined : true,
+          },
+        }),
       ),
     );
   }
@@ -2027,7 +2042,7 @@ function wardrobeFoot(view: FitView, d: FitData) {
         )
       : t("fighters.foot.tryEquip");
   const outfit = stageOutfit(view, d);
-  const art = `<span class="fit-foot-art">${fighterAvatar(view.champion, "fit-foot-fighter", outfit.skin)}</span>`;
+  const art = `<span class="fit-foot-art">${fighterPortrait(view.champion, outfit.skin)}</span>`;
   // How many changes above the fighter's name, as the Shop's bar puts the
   // rarity above the item's: "Voltkit · no changes" on one line was cut to
   // "VOLTKI…" on a 667 px phone, where the note under it is hidden.
@@ -2143,17 +2158,12 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
     ),
   };
 }
-/** The screen's name, as its switch says it. */
+/** The screen's name, as the Lobby rail says it: the Shop or the Wardrobe. */
 export const fitTitle = (mode: FitMode) =>
-  t(
-    mode === "shop"
-      ? "fighters.shop"
-      : mode === "wardrobe"
-        ? "fighters.wardrobe"
-        : "fighters.myPets",
-  );
+  t(fitPlace(mode) === "shop" ? "fighters.shop" : "fighters.wardrobe");
 /** The whole screen: the stage beside the catalogue, in one panel. */
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
-  return `<section class="ui-panel is-split fit-room" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
+  const places = view.places ? fitPlacesMarkup(fitPlace(view.mode)) : "";
+  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

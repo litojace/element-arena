@@ -34,8 +34,11 @@ export interface RosterHooks {
   data(): Omit<RosterData, "low">;
   /** Make this fighter your Lobby fighter. */
   choose(c: CharacterId): void;
-  /** The fitting room on this fighter's skins. */
+  /** The Shop on this fighter's skins. */
   skins(c: CharacterId): void;
+  /** The Wardrobe on a look of this fighter's you own ("original": its
+   * own look). */
+  wardrobe?(c: CharacterId, look: string): void;
   /** Solo test mode with this fighter (the roster closes first). */
   practice?(c: CharacterId): void;
   /** In a room: Ready (or Cancel ready) with the fighter shown. */
@@ -302,21 +305,22 @@ export function openRoster(
       return;
     } else if (d.rosterLook) {
       // A look's large preview (item-preview.ts), with the way to it: the
-      // Wardrobe for one you own, the Shop for one you don't (both the
-      // fitting room on this fighter's skins).
+      // Wardrobe on it for one you own, the Shop on this fighter's skins
+      // for one you don't.
       const c = view.focus;
+      const look = d.rosterLook;
       const data = hooks.data();
-      const p = rosterLookPreview(c, d.rosterLook, data);
+      const p = rosterLookPreview(c, look, data);
       if (!p) return;
-      const have =
-        d.rosterLook === "original" || data.owned.includes(d.rosterLook);
+      const have = look === "original" || data.owned.includes(look);
       p.action = {
         label: have ? tr("fighters.wardrobe") : tr("fighters.shop"),
         icon: have ? "wardrobe" : "shop",
         run: () => {
           lookPreview?.close();
           panel.close();
-          hooks.skins(c);
+          if (have && hooks.wardrobe) hooks.wardrobe(c, look);
+          else hooks.skins(c);
         },
       };
       lookPreview = openItemPreview(p);

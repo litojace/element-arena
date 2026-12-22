@@ -24,11 +24,6 @@ export {
   fighterTextureKeys,
 } from "./animation/pipeline";
 export { loadRigTextures } from "./animation/rig-textures";
-export { cosmeticLayerKey } from "./animation/cosmetics";
-import { cosmeticLayer, type Skin } from "./animation/cosmetics";
-/** Make a rig layer's restyled copy for an all-fighter Skin now (cosmetics.ts). */
-export const restyleLayer = (scene: Phaser.Scene, key: string, skin: string) =>
-  cosmeticLayer(scene, key, skin as Skin);
 export {
   bossLookOf,
   prewarmBossAtlas,
@@ -103,3 +98,8 @@ export {
   STANDS,
 } from "./arena-courts";
 export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";
+export {
+  GroundTextures,
+  release as releasePicture,
+} from "./court-paint/ground-textures";
+export { isPaintedFloor } from "./court-paint/jobs";

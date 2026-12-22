@@ -13,6 +13,8 @@ balance-out/
 
 # App Store screenshots (scripts/app-store): rendered on demand.
 app-store-screenshots/
+# The App Store app previews (scripts/app-store/preview): rendered on demand.
+app-preview/
 /site-clips/
 __pycache__/
 
@@ -25,3 +27,7 @@ __pycache__/
 
 # README pictures before WebP (scripts/readme): rendered on demand.
 /readme-shots/
+
+# Android signing keys (docs/android-app.md, "Signing"): never in the repo.
+*.jks
+*.keystore

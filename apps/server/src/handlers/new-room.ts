@@ -39,7 +39,7 @@ import { ArcadeArena } from "../arcade.js";
 import {
   BotBrain,
   BOT_DIFFICULTIES,
-  BOT_LABELS,
+  botTitle,
   FILL_BOT_LEVEL,
   type BotDifficulty,
 } from "../bot.js";
@@ -415,7 +415,7 @@ export function registerNewRoomHandlers(
       character,
     );
     Object.assign(bot, {
-      title: `AI · ${BOT_LABELS[difficulty]}`,
+      title: botTitle(difficulty),
       titleColor: BOT_COLORS[difficulty],
       ready: true,
       locked: true,

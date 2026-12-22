@@ -1,8 +1,5 @@
-import {
-  RAID_ATTACKS,
-  type RaidState,
-} from "../../../packages/shared/src/raid";
-import { PRISMATAIL } from "../../../packages/shared/src/raid-prismatail";
+import type { RaidState, RaidWarning } from "../../../packages/shared/src/raid";
+import { arenaViewport, PHONE_PVP_ZOOM } from "./arena-viewport";
 import type { CameraView } from "./follow-camera";
 
 /** Fit the entire raid below its HUD, uniformly and without following a raider. */
@@ -25,186 +22,13 @@ export function raidCameraView(
   };
 }
 
-/**
- * Phones in landscape follow their raider (owner, 20 Nov 2026: the whole
- * court made fighters tiny and easy to lose). The court covers the space
- * below the HUD, and no closer (owner, 22 Nov 2026: pulling out for every
- * court-wide skill and back in again was tiring to watch; at 1.2 a phone's
- * view swung about 1.67× each time, at 1 about 1.4×).
- */
-export const RAID_FOLLOW_ZOOM = 1;
 /** How far the view leans from the raider toward the boss (0: none, 1: centred on it). */
 export const RAID_BOSS_PULL = 0.35;
 /** The raider stays inside this share of the visible half-width/height. */
 const RAIDER_MARGIN = 0.62;
-/** Any warning this wide (world px) is a court-wide answer, whatever its kind. */
-export const RAID_WIDE_RADIUS = 400;
-/**
- * Seconds the whole court stays in view after the last court-wide warning:
- * long enough that a boss's next court-wide skill finds the camera still out,
- * instead of it zooming in and straight back out between two casts. Also how
- * long a framed moment's box stays as large as it got before it may shrink
- * (owner, 24 Nov 2026: at 1.5 s the ★★ and ★★★ bosses' casts kept the
- * camera zooming in and out with no time to breathe).
- */
-export const RAID_WIDE_HOLD = 3;
-
 type Point = { x: number; y: number };
 const clamp = (n: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, n));
-
-/**
- * Does the raid need the whole court in view right now? A court-wide warning
- * (RAID_ATTACKS[kind].view, or any warning RAID_WIDE_RADIUS across), or a
- * running mechanic whose answer may be anywhere: a dream's rune pads, the
- * moving Quiet Zone, polarity partners, Mirror Charge's twins, the braziers
- * that bring an airborne Lumiwick down.
- */
-export function raidWantsCourt(raid: RaidState, now: number) {
-  if (
-    raid.warnings.some(
-      (w) =>
-        RAID_ATTACKS[w.kind]?.view === "court" || w.radius >= RAID_WIDE_RADIUS,
-    )
-  )
-    return true;
-  if (raid.dream && raid.dream.until > now) return true;
-  if (raid.quietZone && raid.quietZone.until > now) return true;
-  if (raid.polarities?.some((p) => !p.cancelled && p.until > now)) return true;
-  if (raid.polarityPad && raid.polarityPad.until > now) return true;
-  if (raid.stormMirror && raid.stormMirror.until > now) return true;
-  // Prismatail's light relay: windows, mirrors and heart make one puzzle.
-  if (raid.mirrors?.length) return true;
-  // Lumiwick aloft: the brazier triangle is the whole fight until it lands.
-  if (raid.airborne && raid.braziers?.length) return true;
-  return false;
-}
-
-/** A spot on the court that must stay readable (world px, a centre and radius). */
-export interface FrameMark {
-  x: number;
-  y: number;
-  r: number;
-}
-/** A world rectangle the camera should show (the court is 1600 × 900). */
-export interface FrameBox {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  /**
-   * The middles of the marked warnings and their safe spots: kept clear of
-   * the touch controls when the camera frames the moment.
-   */
-  marks?: FrameMark[];
-}
-/** A screen rectangle a touch control covers (game px, like the view). */
-export interface ScreenRect {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
-/** Room kept round everything framed (world px): a fighter's art and name. */
-const FRAME_PAD = 70;
-/**
- * Share of the screen's width kept clear on each side when framing: the
- * joystick and the skill buttons sit at the edges.
- */
-const FRAME_SIDE = 0.07;
-/** Warnings that sweep the whole court whatever their marked geometry. */
-const SWEEPS = new Set(["breaker", "wave"]);
-/**
- * The share of a warning's radius that must stay clear of the controls: its
- * middle, where the icon, the order dots and a pool's crescent are drawn.
- */
-export const FRAME_CORE = 0.65;
-
-/**
- * What a court-wide moment needs in view: every raider and boss, every
- * marked warning, and the pieces its answer lies on (rune pads, islands,
- * mirrors and skylights, braziers, the Quiet Zone, the polarity pad,
- * lanterns and moonlight). The camera frames just that, so fighters stay as
- * large as the moment allows; when the pieces span the court, it is the
- * whole court. Undefined when nothing court-wide is going on.
- */
-export function raidFrame(
-  raid: RaidState,
-  now: number,
-  people: readonly Point[],
-): FrameBox | undefined {
-  if (!raidWantsCourt(raid, now)) return undefined;
-  let x0 = Infinity,
-    y0 = Infinity,
-    x1 = -Infinity,
-    y1 = -Infinity;
-  const add = (x: number, y: number, r = 0) => {
-    x0 = Math.min(x0, x - r);
-    y0 = Math.min(y0, y - r);
-    x1 = Math.max(x1, x + r);
-    y1 = Math.max(y1, y + r);
-  };
-  const whole = { x0: 0, y0: 0, x1: 1600, y1: 900 };
-  for (const p of people) add(p.x, p.y, FRAME_PAD);
-  const kinds = new Set(raid.warnings.map((w) => w.kind));
-  const marks: FrameMark[] = [];
-  for (const w of raid.warnings) {
-    if (SWEEPS.has(w.kind)) return whole;
-    const r = Math.min(w.radius, 900) + FRAME_PAD / 2;
-    add(w.x, w.y, r);
-    add(w.tx, w.ty, r);
-    // A court-wide warning covers the controls whatever the camera does.
-    if (w.radius > 0 && w.radius < RAID_WIDE_RADIUS) {
-      marks.push({ x: w.x, y: w.y, r: w.radius * FRAME_CORE });
-      if (Math.hypot(w.tx - w.x, w.ty - w.y) > 1)
-        marks.push({ x: w.tx, y: w.ty, r: w.radius * FRAME_CORE });
-    }
-    for (const pool of w.pools ?? []) {
-      add(pool.x, pool.y, pool.radius);
-      marks.push({ x: pool.x, y: pool.y, r: pool.radius * FRAME_CORE });
-    }
-  }
-  const dreaming =
-    (raid.dream && raid.dream.until > now) ||
-    kinds.has("dream-sequence") ||
-    kinds.has("twin-dream") ||
-    kinds.has("dream-tide");
-  // A dream's rune pads sit where the dream panel leaves them clear of the
-  // whole-court view: keep that view while a dream runs.
-  if (dreaming) return whole;
-  if (raid.quietZone && raid.quietZone.until > now)
-    add(raid.quietZone.x, raid.quietZone.y, raid.quietZone.radius + FRAME_PAD);
-  if (raid.polarityPad && raid.polarityPad.until > now)
-    add(raid.polarityPad.x, raid.polarityPad.y, FRAME_PAD * 1.5);
-  if (raid.mirrors?.length) {
-    for (const m of raid.mirrors) add(m.x, m.y, FRAME_PAD);
-    for (const l of raid.lightSources ?? [PRISMATAIL.source])
-      add(l.x, l.y, FRAME_PAD);
-  }
-  if (
-    raid.braziers?.length &&
-    (raid.airborne || kinds.has("snuff-gale") || kinds.has("bound-wicks"))
-  )
-    for (const b of raid.braziers) add(b.x, b.y, FRAME_PAD * 1.5);
-  if (
-    raid.islands?.length &&
-    (kinds.has("hightide") || kinds.has("dive") || (raid.floodUntil ?? 0) > now)
-  )
-    for (const i of raid.islands)
-      if (!i.sunk) add(i.x, i.y, i.radius + FRAME_PAD / 2);
-  if (kinds.has("nightfall")) {
-    for (const l of raid.lanterns ?? []) add(l.x, l.y, FRAME_PAD);
-    for (const l of raid.lights ?? []) add(l.x, l.y, l.radius);
-  }
-  if (!Number.isFinite(x0)) return whole;
-  return {
-    x0: Math.max(0, x0),
-    y0: Math.max(0, y0),
-    x1: Math.min(1600, x1),
-    y1: Math.min(900, y1),
-    ...(marks.length ? { marks } : {}),
-  };
-}
 
 /**
  * How much of the screen the touch controls cover at each side (game px):
@@ -241,20 +65,44 @@ const CONTROL_PAD = 55;
 
 /**
  * The camera centres (world x) that put `p` on screen between the controls
- * at this zoom, with CONTROL_PAD to spare.
+ * at this zoom, with `room` (world px, CONTROL_PAD by default) to spare.
  */
 export function clearBand(
   p: number,
   zoom: number,
   width: number,
   sides: ControlSides,
+  room = CONTROL_PAD,
 ): [number, number] {
-  const pad = CONTROL_PAD * zoom;
+  const pad = room * zoom;
   return [
     p - (width / 2 - sides.right - pad) / zoom,
     p + (width / 2 - sides.left - pad) / zoom,
   ];
 }
+/**
+ * Warnings that land as a circle on their spot (x, y), often several at once
+ * and chasing you a step further each (Shade Pounce): where they land near
+ * you must show, clear of the touch controls, to be dodged.
+ */
+const LANDING_CIRCLES: ReadonlySet<string> = new Set(["pounce"]);
+/** A landing circle this near your raider (world px) is yours to dodge. */
+export const THREAT_REACH = 300;
+/** Room kept between such a circle's centre and the controls (world px): its paw mark (22) and the camera's last few px of easing. */
+const THREAT_PAD = 40;
+
+/** The landing circles within THREAT_REACH of `raider`, nearest first. */
+export function raidThreatsNear(
+  warnings: readonly Pick<RaidWarning, "kind" | "x" | "y">[],
+  raider: Point,
+): Point[] {
+  const away = (w: Point) => Math.hypot(w.x - raider.x, w.y - raider.y);
+  return warnings
+    .filter((w) => LANDING_CIRCLES.has(w.kind) && away(w) <= THREAT_REACH)
+    .sort((a, b) => away(a) - away(b))
+    .map((w) => ({ x: w.x, y: w.y }));
+}
+
 /** Is this screen x (game px) under the joystick's or the skill buttons' column? */
 export function underControls(x: number, width: number, sides: ControlSides) {
   return (
@@ -280,9 +128,21 @@ export function apronFor(sides: ControlSides, zoom: number): ControlSides {
  */
 export const RAID_OVERSCROLL = 120;
 
-/** The follow zoom: the court covers the space below the HUD, then RAID_FOLLOW_ZOOM. */
-function followZoom(width: number, height: number, top: number) {
-  return Math.max(width / 1600, (height - top) / 900) * RAID_FOLLOW_ZOOM;
+/**
+ * A landscape phone's steady raid zoom: halfway (in scale) between the
+ * whole-court overview and a PvP match's zoom (PHONE_PVP_ZOOM), so a boss's
+ * casts round your raider stay in sight, never as far out as the whole
+ * court nor as close as PvP (owner, 16 Dec 2026: "ko xa quá cũng ko nên quá
+ * gần như pvp để còn thấy được chiêu của boss"). Measured with bots on every
+ * boss (docs/raid-viewport.md): the way out of each warning that reaches you
+ * is in view at 844×390, 852×393, 932×430 and 667×375. Earlier the court
+ * covered the space below the HUD (owner, 20 Nov 2026: the whole court made
+ * fighters tiny) and pulled out to the whole court for court-wide casts.
+ */
+export function raidFollowZoom(width: number, height: number, top: number) {
+  const overview = raidCameraView(width, height, top).zoomX;
+  const pvp = arenaViewport(width, height, true).zoomX * PHONE_PVP_ZOOM;
+  return Math.max(overview, Math.sqrt(overview * pvp));
 }
 
 /**
@@ -315,12 +175,38 @@ function clampCentre(
   return { x, y: visY - lift };
 }
 
+/** How gently the view glides into and out of a dream's whole court (ms, the ease's time constant). */
+export const DREAM_GLIDE_MS = 600;
+/** The warnings that are a dream: their answer is on the rune pads. */
+const DREAMS: ReadonlySet<string> = new Set([
+  "dream-sequence",
+  "twin-dream",
+  "dream-tide",
+]);
+
+/**
+ * Is a dream on? Snoozaku's rune pads are then the whole fight, laid out to
+ * be read clear of the dream panel and the touch controls in the whole-court
+ * view, so a phone shows the whole court for the dream (9 to 14 s), easing
+ * out once and back in once. Every other cast keeps the steady zoom.
+ */
+export function raidDreaming(
+  raid: Pick<RaidState, "dream" | "warnings">,
+  now: number,
+) {
+  return (
+    (!!raid.dream && raid.dream.until > now) ||
+    raid.warnings.some((w) => DREAMS.has(w.kind))
+  );
+}
+
 /**
  * Where the follow camera aims: the raider (and where they're heading),
  * leaning toward the boss, but never so far that the raider nears the edge.
  * On a phone the raider always stands clear of the joystick and the skill
- * buttons (the court may scroll past the screen's edge for it), and the boss
- * does too when both fit.
+ * buttons (the court may scroll past the screen's edge for it); then each
+ * landing circle near them (`threats`, nearest first: raidThreatsNear) and
+ * the boss, each where it fits with what came before.
  */
 export function raidFollowCentre(
   width: number,
@@ -331,6 +217,7 @@ export function raidFollowCentre(
   ahead: Point,
   boss?: Point,
   sides: ControlSides = NO_SIDES,
+  threats: readonly Point[] = [],
 ): Point {
   const lift = top / zoom / 2;
   const halfW = width / zoom / 2,
@@ -343,6 +230,15 @@ export function raidFollowCentre(
   let [lo, hi] = clearBand(raider.x, zoom, width, sides);
   lo = Math.max(lo, raider.x - halfW * RAIDER_MARGIN);
   hi = Math.min(hi, raider.x + halfW * RAIDER_MARGIN);
+  // A chase of circles lands away from the boss, the side the lean pushes
+  // toward the screen's edge: keep where each lands clear of the controls.
+  for (const t of threats) {
+    const [tlo, thi] = clearBand(t.x, zoom, width, sides, THREAT_PAD);
+    if (Math.max(lo, tlo) <= Math.min(hi, thi)) {
+      lo = Math.max(lo, tlo);
+      hi = Math.min(hi, thi);
+    }
+  }
   if (boss) {
     // The boss clear of the controls too, where that keeps the raider clear.
     const [blo, bhi] = clearBand(boss.x, zoom, width, sides);
@@ -364,229 +260,34 @@ export function raidFollowCentre(
   );
 }
 
-/**
- * A court-wide moment's view: the frame between FRAME_SIDE margins and, on a
- * phone, your raider clear of the controls; as close as both allow (never
- * past `most`, never further out than `least`). Returns the zoom and the
- * camera's world x.
- */
-export function raidFrameView(
-  box: FrameBox,
-  width: number,
-  least: number,
-  most: number,
-  raider: Point | undefined,
-  sides: ControlSides = NO_SIDES,
-): { zoom: number; x: number } {
-  const mid = (box.x0 + box.x1) / 2;
-  const side = width * FRAME_SIDE;
-  const band = (zoom: number): [number, number] => {
-    let lo = box.x1 - (width / 2 - side) / zoom,
-      hi = box.x0 + (width / 2 - side) / zoom;
-    if (raider && (sides.left || sides.right)) {
-      const [rlo, rhi] = clearBand(raider.x, zoom, width, sides);
-      lo = Math.max(lo, rlo);
-      hi = Math.min(hi, rhi);
-    }
-    return [lo, hi];
-  };
-  const fits = (zoom: number) => {
-    const [lo, hi] = band(zoom);
-    return lo <= hi;
-  };
-  let zoom = most;
-  if (!fits(most)) {
-    if (!fits(least)) return { zoom: most, x: mid };
-    let a = least,
-      b = most;
-    for (let i = 0; i < 24; i++) {
-      const m = (a + b) / 2;
-      if (fits(m)) a = m;
-      else b = m;
-    }
-    zoom = a;
-  }
-  const [lo, hi] = band(zoom);
-  return { zoom, x: clamp(mid, lo, hi) };
-}
-
-/** Zooms tried, from the framed zoom out to the overview's, to clear the controls. */
-const PLACE_ZOOMS = 6;
-/** Pans tried across the room the frame leaves (across × down). */
-const PLACE_ACROSS = 9,
-  PLACE_DOWN = 5;
-
-/** How many marks a view at this centre and zoom hides (off screen or under a control). */
-function hiddenMarks(
-  marks: readonly FrameMark[],
-  controls: readonly ScreenRect[],
-  c: Point,
-  zoom: number,
-  width: number,
-  height: number,
-  top: number,
-) {
-  let hidden = 0;
-  for (const m of marks) {
-    const x = (m.x - c.x) * zoom + width / 2,
-      y = (m.y - c.y) * zoom + height / 2,
-      r = m.r * zoom;
-    if (x - r < 0 || x + r > width || y - r < top || y + r > height) {
-      hidden++;
-      continue;
-    }
-    for (const b of controls) {
-      const dx = Math.max(b.x0 - x, 0, x - b.x1),
-        dy = Math.max(b.y0 - y, 0, y - b.y1);
-      if (dx * dx + dy * dy < r * r) {
-        hidden++;
-        break;
-      }
-    }
-  }
-  return hidden;
-}
-
-/**
- * Where to frame a court-wide moment. First raidFrameView's view (the box in
- * view, your raider clear of the controls' columns). If that leaves a mark (a
- * warning's middle, a safe spot) under a touch control, the camera pans
- * across the room the box leaves and, if need be, pulls out (never past the
- * overview), still keeping your raider clear, to the closest view that hides
- * the fewest marks. Shared data, no per-boss placement.
- */
-export function raidFramePlacement(
-  box: FrameBox,
-  width: number,
-  height: number,
-  top: number,
-  /** raidFrameView's zoom and camera x. */
-  fitted: { zoom: number; x: number },
-  /** The overview's zoom: never further out. */
-  floor: number,
-  controls: readonly ScreenRect[],
-  raider?: Point,
-  sides: ControlSides = NO_SIDES,
-): { x: number; y: number; zoom: number } {
-  const midY = (zoom: number) => (box.y0 + box.y1) / 2 - top / zoom / 2;
-  const centre = (x: number, y: number, zoom: number) =>
-    clampCentre({ x, y }, zoom, width, height, top, apronFor(sides, zoom));
-  const fit = fitted.zoom;
-  const first = { ...centre(fitted.x, midY(fit), fit), zoom: fit };
-  const marks = box.marks ?? [];
-  if (!marks.length || !controls.length) return first;
-  let best = first,
-    bestHidden = hiddenMarks(marks, controls, first, fit, width, height, top),
-    bestMove = 0;
-  if (!bestHidden) return first;
-  const side = width * FRAME_SIDE;
-  const keepRaider = !!raider && !!(sides.left || sides.right);
-  for (let i = 0; i <= PLACE_ZOOMS; i++) {
-    const zoom =
-      fit > floor ? fit * Math.pow(floor / fit, i / PLACE_ZOOMS) : fit;
-    // Centres that keep the whole box in view (beside the side margins,
-    // below the HUD) and your raider clear of the controls' columns.
-    let xLo = box.x1 - (width / 2 - side) / zoom,
-      xHi = box.x0 + (width / 2 - side) / zoom;
-    if (xLo > xHi) xLo = xHi = (xLo + xHi) / 2;
-    if (keepRaider) {
-      const [rlo, rhi] = clearBand(raider!.x, zoom, width, sides);
-      xLo = Math.max(xLo, rlo);
-      xHi = Math.min(xHi, rhi);
-      if (xLo > xHi) continue;
-    }
-    let yLo = box.y1 - height / 2 / zoom,
-      yHi = box.y0 + (height / 2 - top) / zoom;
-    if (yLo > yHi) yLo = yHi = (yLo + yHi) / 2;
-    const base = centre(
-      clamp((box.x0 + box.x1) / 2, xLo, xHi),
-      midY(zoom),
-      zoom,
-    );
-    for (let a = 0; a < PLACE_ACROSS; a++)
-      for (let d = 0; d < PLACE_DOWN; d++) {
-        const c = centre(
-          xLo + ((xHi - xLo) * a) / (PLACE_ACROSS - 1),
-          yLo + ((yHi - yLo) * d) / (PLACE_DOWN - 1),
-          zoom,
-        );
-        const hidden = hiddenMarks(
-          marks,
-          controls,
-          c,
-          zoom,
-          width,
-          height,
-          top,
-        );
-        const move = Math.hypot(c.x - base.x, c.y - base.y);
-        // Fewest hidden; then the closest zoom (tried first); then the
-        // least pan from the box's middle.
-        if (
-          hidden < bestHidden ||
-          (hidden === bestHidden && zoom === best.zoom && move < bestMove)
-        ) {
-          best = { ...c, zoom };
-          bestHidden = hidden;
-          bestMove = move;
-        }
-      }
-    if (!bestHidden || fit <= floor) break;
-  }
-  return best;
-}
-
 export interface RaidCameraFocus extends Point {
   vx: number;
   vy: number;
 }
 
 /**
- * The raid camera. Desktop, portrait and reduced motion: the fixed overview
- * (raidCameraView). Landscape phones: follow the raider, leaning toward the
- * boss, and pull out to the whole court while a court-wide mechanic is
- * marked. Presentation only: combat stays in world coordinates.
+ * The raid camera. Desktop, portrait, reduced motion and the whole-court
+ * setting: the fixed overview (raidCameraView). Landscape phones: one steady
+ * zoom on your raider (raidFollowZoom), leaning toward the boss, that a
+ * boss's cast never changes (owner, 16 Dec 2026: "nên giữ một mức zoom vào
+ * tướng của mình nhẹ nhàng ... tránh zoom out toàn cảnh khi boss xài chiêu
+ * vì có thể gây confusing"). It used to pull out to the whole court for
+ * every court-wide warning and mechanic, and back in after; now only a
+ * dream does (raidDreaming). Between chapters and at the end, with nobody
+ * to follow, it holds where it was. Presentation only: combat stays in
+ * world coordinates.
  */
 export class RaidCamera {
-  /**
-   * Take a court-wide moment's frame. A frame may grow at once, but shrinks
-   * only after RAID_WIDE_HOLD with nothing needing its size: one cast ending
-   * as the next begins would otherwise zoom the camera in and out again.
-   */
-  private holdFrame(frame: FrameBox, now: number) {
-    const held = this.frame;
-    if (!held || now >= this.frameUntil) {
-      this.frame = frame;
-      this.frameUntil = now + RAID_WIDE_HOLD;
-      return;
-    }
-    const box = {
-      x0: Math.min(held.x0, frame.x0),
-      y0: Math.min(held.y0, frame.y0),
-      x1: Math.max(held.x1, frame.x1),
-      y1: Math.max(held.y1, frame.y1),
-    };
-    // It grew, or the moment still needs about this much room: the hold
-    // starts again.
-    const grew =
-      box.x0 < held.x0 - 1 ||
-      box.y0 < held.y0 - 1 ||
-      box.x1 > held.x1 + 1 ||
-      box.y1 > held.y1 + 1;
-    const needed =
-      frame.x1 - frame.x0 >= (held.x1 - held.x0) * 0.95 &&
-      frame.y1 - frame.y0 >= (held.y1 - held.y0) * 0.95;
-    if (grew || needed) this.frameUntil = now + RAID_WIDE_HOLD;
-    this.frame = { ...box, ...(frame.marks ? { marks: frame.marks } : {}) };
-  }
   private x = 800;
   private y = 450;
   private zoom = 0;
   private identity = "";
-  private wideUntil = -Infinity;
-  private frame: FrameBox | undefined;
-  /** Until when `frame` keeps its size (it may grow, not shrink, before). */
-  private frameUntil = -Infinity;
+  /**
+   * The fight's steady zoom, worked out once per fight and screen size, from
+   * the first measured HUD: the HUD grows a line when a cast's callout shows,
+   * and following that nudged the zoom on every cast.
+   */
+  private steady = { size: "", zoom: 0, measured: false };
   update(
     width: number,
     height: number,
@@ -594,119 +295,100 @@ export class RaidCamera {
     follow: boolean,
     focus: RaidCameraFocus | undefined,
     boss: Point | undefined,
-    /** A court-wide moment's frame (raidFrame); undefined: none. */
-    frame: FrameBox | undefined,
     key: string,
     /** Milliseconds since the last frame. */
     delta: number,
-    /** Seconds, any clock (for the hold after a court-wide warning). */
-    now: number,
     reduced: boolean,
     /** Phones: where the touch controls sit (ControlSides). */
     sides: ControlSides = NO_SIDES,
-    /** Phones: each touch control's box (game px): framed marks stay clear. */
-    controls: readonly ScreenRect[] = [],
+    /** A dream is on (raidDreaming): the whole court, eased. */
+    dreaming = false,
+    /** Landing circles near the raider, nearest first (raidThreatsNear). */
+    threats: readonly Point[] = [],
   ): CameraView {
     width = Math.max(1, width);
     height = Math.max(1, height);
     const top = Math.max(0, Math.min(height - 1, hudBottom));
     const overview = raidCameraView(width, height, top);
-    const snap = key !== this.identity || this.zoom <= 0;
-    // A new fight starts with no held frame.
-    if (key !== this.identity) this.frameUntil = -Infinity;
+    const fresh = key !== this.identity || this.zoom <= 0;
+    const size = `${width}x${height}`;
+    if (
+      fresh ||
+      this.steady.size !== size ||
+      (!this.steady.measured && top > 0)
+    )
+      this.steady = {
+        size,
+        zoom: raidFollowZoom(width, height, top),
+        measured: top > 0,
+      };
+    const steadyZoom = this.steady.zoom;
     this.identity = key;
-    if (frame) {
-      this.wideUntil = now + RAID_WIDE_HOLD;
-      this.holdFrame(frame, now);
-    }
-    const close = follow && !reduced && !!focus && now >= this.wideUntil;
-    if (!close && (!follow || reduced)) {
+    const hold = !focus && !fresh;
+    if (!follow || reduced || (!focus && !hold)) {
       this.x = overview.x;
       this.y = overview.y;
       this.zoom = overview.zoomX;
       return overview;
     }
-    // A court-wide moment: frame what it needs, as close as that allows.
-    const box = this.frame ?? { x0: 0, y0: 0, x1: 1600, y1: 900 };
-    const fitted = raidFrameView(
-      box,
-      width,
-      overview.zoomX,
-      clamp(
-        Math.min(
-          (width * (1 - 2 * FRAME_SIDE)) / Math.max(1, box.x1 - box.x0),
-          (height - top) / Math.max(1, box.y1 - box.y0),
-        ),
-        overview.zoomX,
-        followZoom(width, height, top),
-      ),
-      focus,
-      sides,
-    );
-    const placed = close
-      ? undefined
-      : raidFramePlacement(
-          box,
-          width,
-          height,
-          top,
-          fitted,
-          overview.zoomX,
-          controls,
-          focus,
-          sides,
-        );
-    const targetZoom = placed ? placed.zoom : followZoom(width, height, top);
-    const target = !placed
-      ? raidFollowCentre(
-          width,
-          height,
-          top,
-          targetZoom,
-          focus!,
-          {
-            x: clamp(focus!.vx * 0.16, -65, 65),
-            y: clamp(focus!.vy * 0.16, -65, 65),
-          },
-          boss,
-          sides,
-        )
-      : placed;
     const ms = clamp(delta, 0, 100);
-    // Out to the court promptly (a warning is showing), back in slowly, so
-    // the zoom eases rather than snaps either way.
-    const zoomBlend = 1 - Math.exp(-ms / (close ? 700 : 240));
-    const moveBlend = 1 - Math.exp(-ms / (close ? 180 : 140));
-    if (snap) {
-      this.zoom = targetZoom;
+    const target = dreaming
+      ? overview
+      : focus
+        ? {
+            ...raidFollowCentre(
+              width,
+              height,
+              top,
+              steadyZoom,
+              focus,
+              {
+                x: clamp(focus.vx * 0.16, -65, 65),
+                y: clamp(focus.vy * 0.16, -65, 65),
+              },
+              boss,
+              sides,
+              threats,
+            ),
+            zoomX: steadyZoom,
+          }
+        : { x: this.x, y: this.y, zoomX: steadyZoom };
+    if (fresh) {
       this.x = target.x;
       this.y = target.y;
+      this.zoom = target.zoomX;
     } else {
-      this.zoom += (targetZoom - this.zoom) * zoomBlend;
-      this.x += (target.x - this.x) * moveBlend;
-      this.y += (target.y - this.y) * moveBlend;
+      // Eased: a camera locked to the raider jerks with every step of a
+      // network snapshot, and a dream's view comes and goes gently.
+      // While the zoom changes (into or out of a dream) the view glides,
+      // about 2 s to settle, and pans with it; otherwise it follows briskly.
+      const gliding = Math.abs(target.zoomX - this.zoom) > 1e-3;
+      const blend = 1 - Math.exp(-ms / (gliding ? DREAM_GLIDE_MS : 180));
+      this.x += (target.x - this.x) * blend;
+      this.y += (target.y - this.y) * blend;
+      this.zoom += (target.zoomX - this.zoom) * blend;
       // Settle exactly once there (a blend alone only ever gets closer).
-      if (Math.abs(targetZoom - this.zoom) < 1e-4) this.zoom = targetZoom;
       if (Math.abs(target.x - this.x) < 0.05) this.x = target.x;
       if (Math.abs(target.y - this.y) < 0.05) this.y = target.y;
+      if (Math.abs(target.zoomX - this.zoom) < 1e-4) this.zoom = target.zoomX;
     }
-    // Never past the overview's zoom, and never off the court at this zoom.
-    this.zoom = Math.max(this.zoom, overview.zoomX);
+    // Never further out than the whole court.
+    const zoom = Math.max(this.zoom, overview.zoomX);
     const c = clampCentre(
       { x: this.x, y: this.y },
-      this.zoom,
+      zoom,
       width,
       height,
       top,
-      apronFor(sides, this.zoom),
+      apronFor(sides, zoom),
     );
     this.x = c.x;
     this.y = c.y;
     return {
       x: this.x,
       y: this.y,
-      zoomX: this.zoom,
-      zoomY: this.zoom,
+      zoomX: zoom,
+      zoomY: zoom,
       fighterX: 1,
       fighterY: 1,
     };

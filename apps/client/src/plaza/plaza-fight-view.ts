@@ -26,6 +26,7 @@
 import { PLAZA_FISH_RARITY } from "../../../../packages/shared/src/plaza";
 import type { FightView } from "./plaza-fishing";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
+import { riseThenThin, smoothstep } from "../animation/fade-curves";
 
 /** Where the gauge stands (CSS px in the scene): over the Leave button. */
 export interface FightRoom {
@@ -520,14 +521,21 @@ export function createFightView() {
         g.strokeStyle = `rgba(255,255,255,${0.22 - night * 0.1})`;
         g.lineWidth = 1.3;
         g.beginPath();
+        // Each arc keeps its place as it comes nearer: it is keyed on its
+        // own row (`id`), not on the slot it sits in, so the rows never all
+        // jump sideways when the slots turn over.
+        const turned = Math.floor(time * 0.3);
         for (let row = 0; row < 11; row++) {
           const d = (row + ((time * 0.3) % 1)) / 11,
+            id = row - turned,
             y = hz + 6 + (h - hz) * d * d,
             len = 8 + d * 56;
           for (let i = 0; i < 6; i++) {
             const x =
-              ((i * 0.19 + row * 0.37 + Math.sin(row * 1.7) * 0.1) % 1) * w +
-              Math.sin(time * 0.8 + row + i) * 10;
+              ((((i * 0.19 + id * 0.37 + Math.sin(id * 1.7) * 0.1) % 1) + 1) %
+                1) *
+                w +
+              Math.sin(time * 0.8 + id + i) * 10;
             g.moveTo(x - len / 2, y);
             g.quadraticCurveTo(x, y - 2 - d * 3, x + len / 2, y);
           }
@@ -553,7 +561,7 @@ export function createFightView() {
           [0.94, 0.66, 0.9, 1.7],
         ]) {
           const a = (((time * 0.5 + ph) % 1) + 1) % 1;
-          g.strokeStyle = `rgba(255,255,255,${0.35 * (1 - a)})`;
+          g.strokeStyle = `rgba(255,255,255,${0.35 * riseThenThin(a)})`;
           g.beginPath();
           g.ellipse(
             px * w,
@@ -1038,8 +1046,10 @@ export function createFightView() {
       g.fillRect(-4, -4, w + 8, h + 8);
       g.restore();
 
-      // ---- the gauge (always at full strength over the fade) ----
+      // ---- the gauge: it fades in as the fight opens, never pops ----
       if (k < 0.6) return;
+      g.save();
+      g.globalAlpha = smoothstep(0.6, 0.85, k);
       const { gx, gy0, gy1 } = room,
         gw = 18,
         yAt = (u: number) => gy1 - (gy1 - gy0) * u;
@@ -1100,6 +1110,7 @@ export function createFightView() {
       g.fillStyle = "#fff";
       fishPath(g, Math.sin(time * 10) * 0.3);
       g.fill();
+      g.restore();
       g.restore();
     },
     /** Spray, rings and timing start fresh with the next fight. */

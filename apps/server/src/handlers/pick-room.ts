@@ -15,6 +15,7 @@ import {
 } from "../../../../packages/shared/src/accounts.js";
 import type { AccountProvider } from "../accounts.js";
 import { ArcadeArena } from "../arcade.js";
+import { storyRunOf } from "../story/story-arena.js";
 import { FILL_BOT_LEVEL, type BotDifficulty } from "../bot.js";
 import type { PortraitChoice } from "../fighter-appearance.js";
 import { RaidArena } from "../raid.js";
@@ -294,6 +295,9 @@ export function registerPickRoomHandlers(
   socket.on("rematch", (data: unknown, cb: unknown) =>
     withRoom(cb, (a, id) => {
       if (updating(cb)) return;
+      // A story stage starts again from the story, which checks it is open.
+      if (storyRunOf(a))
+        return fail(cb, "Play the stage again from the story.");
       // A rematch against a bot may bring another fighter (the result
       // screen's Change fighter). Only there: in PvP a pick is secret
       // until the match starts (docs/hidden-picks.md), and the weekly

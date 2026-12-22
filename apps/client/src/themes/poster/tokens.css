@@ -22,6 +22,9 @@
   --hot: #ff2e4d;
   --paper: #f4ead5;
   --gold: #ffd65b;
+  /* A story star won (story-results.css): the game's gold, the colour of
+     a reward, given to stars on 20 Dec 2026, when they first had one. */
+  --star: var(--gold);
   /* The chrome's accent. Not the fighter's colour: see above. */
   --el: var(--paper);
   /* A masthead: ink, cream words, a cream rule under it; what sits on it
@@ -82,6 +85,29 @@
   --mode-spire: #a98bf0;
   --mode-spire-deep: #5b3fa0;
   --mode-room: #5eead4;
+  /* The Plaza's interact button (Fish, Take photo, Volt Boba, the map, the
+     leaderboard, the Story's Trailhead): pond blue, the Fish button's own
+     since 5 Dec, now on every spot's button (owner, 21 Dec 2026: "nên được
+     thiết kế màu xanh dương giống câu cá ... dễ nổi bật hơn"). An owner-set
+     exception to "gold is what to press" for the Plaza's spots
+     (docs/ui-themes.md, "Plaza interact buttons are blue"). White words on
+     it; --pz-act-step is its hard step, --pz-act-deep the words' shadow. */
+  --pz-act: #2f8fd8;
+  --pz-act-step: #1d5f9a;
+  --pz-act-deep: #10406b;
+  /* The story mode (owner, 17 Dec 2026, as the lead relayed: docs/story/
+     04-systems.md, "A color for the mode"): a leaf green near the Nature
+     champions' own, where the story ends. Light, so ink goes on it; it
+     is a field under ink words, where --tx-ok is a word colour on ink. */
+  --mode-story: #a6e06e;
+  /* The two sides of a team match, Blue team (team 0) and Red team (team
+     1): one colour each wherever a side shows, the court's rings and zones,
+     its health bars, the room and the results (owner, 16 Dec 2026: "blue
+     team mà thanh máu lại màu xanh lá"; rule 3). The court's own pair, the
+     colours players meet most; canvas code reads the same values
+     (battle/team-colors.ts). */
+  --team-blue: #5ab0ff;
+  --team-red: #ff5d6c;
   /* The Founder pack's colour (owner's pick, 15 Dec 2026: docs/founder/):
      indigo with platinum, on its frame, its aura and the Founder title. A
      colour no rarity, mode or state had: between Rare's blue and the

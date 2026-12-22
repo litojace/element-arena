@@ -1,5 +1,5 @@
 import type { Snapshot } from "../../../../packages/shared/src/index";
-import { connected, myId, state } from "../app/app-state";
+import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
 import { matchMusic } from "../battle-music";
 import {
@@ -102,10 +102,14 @@ export function renderScale() {
 const SOFTWARE_BATTLE_PIXELS = 1_100_000;
 /** The arena box's CSS area, measured when the renderer is sized (never per frame). */
 let arenaCssArea = 0;
-/** Size the drawing buffer to the arena box at device resolution. */
-export function fitRenderer() {
-  if (!gameInstance) return;
-  arenaCssArea = $("game").clientWidth * $("game").clientHeight;
+/**
+ * Where the arena's frame sits in the battle, written for the desktop HUD's
+ * CSS (--desktop-arena-top, -width and -bottom, .desktop-hud-outside) and
+ * kept for the camera (the raid HUD's bottom, the controls' sides). The
+ * page's layout only, so it can run where the frame moves (hud-layout.ts,
+ * setCourtLayout); the renderer's buffer is fitRenderer's.
+ */
+export function placeArenaFrame() {
   const parent = $("game"),
     dpr = renderScale();
   fitDesktopBattleHud($("battle"));
@@ -131,6 +135,14 @@ export function fitRenderer() {
     "--desktop-arena-bottom",
     `${battle.bottom - frame.bottom}px`,
   );
+}
+/** Size the drawing buffer to the arena box at device resolution. */
+export function fitRenderer() {
+  if (!gameInstance) return;
+  arenaCssArea = $("game").clientWidth * $("game").clientHeight;
+  const parent = $("game"),
+    dpr = renderScale();
+  placeArenaFrame();
   const width = Math.max(1, Math.round(parent.clientWidth * dpr)),
     height = Math.max(1, Math.round(parent.clientHeight * dpr));
   const scale = gameInstance.scale;
@@ -165,8 +177,8 @@ export function arenaProgress(s: Snapshot) {
   if (!arenaLoading(s)) return 1;
   if (!scene) return 0.05;
   const { ready, total } = scene.fighterProgress(s);
-  // An illustrated raid floor still on its way counts as one more piece.
-  const floor = scene.floorPending.size ? 1 : 0;
+  // The ground still being painted counts as one more piece.
+  const floor = scene.groundReady(s) ? 0 : 1;
   return 0.2 + (0.75 * ready) / Math.max(1, total + floor);
 }
 /**
@@ -179,7 +191,7 @@ export function arenaProgress(s: Snapshot) {
 export function arenaLoading(s: Snapshot) {
   if (
     (!gameInstance && !phaserWaitStarted) ||
-    (scene?.fightersReady(s) && !scene.floorPending.size && matchWarm(s))
+    (scene?.fightersReady(s) && scene.groundReady(s) && matchWarm(s))
   ) {
     arenaWait.done();
     return false;
@@ -212,7 +224,7 @@ function matchWarm(s: Snapshot) {
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
-  if (!scene.restyleAhead(s, 0) || !scene.petsReady()) return false;
+  if (!scene.petsReady()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
@@ -275,6 +287,8 @@ export function reportBattlePerf() {
     setting: graphicsSetting(),
     ...autoStartFields(),
     density: renderScale(),
+    // Settings → Reduce motion: no shake, fewer particles.
+    reducedMotion,
     ...(typeof nav.deviceMemory === "number"
       ? { memory: nav.deviceMemory }
       : {}),

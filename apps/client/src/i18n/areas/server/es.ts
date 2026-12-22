@@ -48,6 +48,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "No se pudo guardar tu imagen. Intenta de nuevo en un momento.",
   "server.account.slot": "Ese objeto va en otra ranura.",
+  "server.account.unknownItem": "Objeto desconocido.",
   "server.account.page": "Página no válida.",
   "server.account.player": "Jugador no válido.",
   "server.account.matchGone": "Esa partida ya no está disponible.",
@@ -156,6 +157,22 @@ const lines: Lines<typeof server> = {
     "La práctica de jefes ya no está disponible. Recarga el juego.",
   "server.raid.spireSaved":
     "Para subir más allá de la zona 1 necesitas tu avance guardado.",
+
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "El modo historia aún no está abierto.",
+  "server.story.notOut": "Esa fase de la historia todavía no ha salido.",
+  "server.story.locked": "Primero supera las fases anteriores.",
+  "server.story.update":
+    "Actualiza la app para jugar esta fase de la historia.",
+  "server.story.encore": "Consigue las tres estrellas para jugar el Encore.",
+  "server.story.again": "Vuelve a jugar la fase desde la historia.",
+  "server.story.choose":
+    "Elige una fase de la historia, un luchador y un nombre.",
+  "server.story.signIn":
+    "Inicia sesión para jugar la historia: así se guardan tus estrellas.",
+  "server.story.unchecked":
+    "Ahora no se pudo comprobar la historia. Inténtalo de nuevo.",
+  "server.story.notReady": "Esta fase de la historia aún no se puede jugar.",
 
   "server.friends.choose": "Elige a un amigo.",
   "server.friends.chooseInvite": "Elige a un amigo para invitar.",
@@ -323,6 +340,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "Elige un avatar de la galería.",
   "server.db.reports": "Demasiados reportes. Espera unos minutos.",
   "server.db.gift": "Ya tienes el regalo de hoy. Vuelve mañana.",
+  "server.db.mailMissing": "Ese correo no está en tu buzón.",
+  "server.db.mailExpired": "Este correo ya caducó.",
+  "server.db.mailNoGift": "Este correo no trae regalo.",
+  "server.db.mailClaimed": "Ya reclamaste este regalo.",
   "server.db.changes5": "Ya usaste los 5 cambios de misión gratis de hoy",
   "server.db.changes3": "Ya usaste los 3 cambios de misión gratis de hoy",
   "server.db.rerolled": "Hoy ya cambiaste una misión",
@@ -341,5 +362,7 @@ const lines: Lines<typeof server> = {
   "server.founder.notSetUp":
     "Las compras aún no están configuradas en este servidor.",
   "server.founder.refused": "No pudimos verificar esta compra con la tienda.",
+  "server.founder.otherAccount":
+    "Esta cuenta de la tienda ya compró el pack para otra cuenta del juego, así que está allí. Inicia sesión en esa cuenta y toca Restaurar compras.",
 };
 export default lines;

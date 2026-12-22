@@ -41,6 +41,8 @@ import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishElement, fishName, fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
+import { fadeInOut } from "../animation/fade-curves";
+import { GFX } from "../hub-art/gfx";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
  * phase's clock). */
@@ -716,7 +718,8 @@ export function createFishing(deps: FishingDeps) {
         for (let i = 0; i < 5; i++) {
           const a = clock * 6 + (i * Math.PI * 2) / 5,
             r = 30 + Math.sin(clock * 9 + i) * 4;
-          g.globalAlpha = 0.8;
+          // They gather as it leaps and fade as it lands (never pop).
+          g.globalAlpha = 0.8 * fadeInOut(k, 0.1, 0.15);
           g.beginPath();
           g.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.7, 2.5, 0, 7);
           g.fill();
@@ -788,48 +791,59 @@ function fishImage(f: PlazaFish) {
   return img;
 }
 
+/** The dock's near edge, in px below its deck. */
+const DOCK_EDGE = 6;
 /**
  * The fishing dock (PLAZA_DOCK): planks across its length from the bank's
  * stones out over the water, a darker edge facing the viewer and posts
  * into the water under it. Fish walks you out a little past its middle.
+ * Baked once into a sprite (the painted Plaza repaints it by its key,
+ * plaza/paint/props.ts dock), anchored at the deck's top-left corner.
  */
-function drawDock(g: CanvasRenderingContext2D) {
+export function dockSprite() {
   const { x0, x1, y0, y1 } = PLAZA_DOCK,
     w = x1 - x0,
     h = y1 - y0,
-    edge = 6;
-  // Its shadow on the water and the posts under the near edge.
-  g.fillStyle = "rgba(10,40,70,.28)";
-  g.fillRect(x0 + 4, y1 + edge - 1, w - 2, 6);
-  g.fillStyle = "#4a2e18";
-  for (const px of [x0 + 26, x0 + w * 0.62, x1 - 8])
-    g.fillRect(px - 3, y1, 6, edge + 9);
-  // The near edge, then the deck.
-  g.fillStyle = "#7a5030";
-  g.fillRect(x0, y1, w, edge);
-  g.fillStyle = "#b07a48";
-  g.fillRect(x0, y0, w, h);
-  // Planks across it, lighter and darker by turns.
-  const n = 7,
-    pw = w / n;
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = i % 2 ? "#a46f40" : "#bb8552";
-    g.fillRect(x0 + i * pw + 1, y0 + 1, pw - 2, h - 2);
-  }
-  g.strokeStyle = "#6e4628";
-  g.lineWidth = 1.5;
-  g.beginPath();
-  for (let i = 1; i < n; i++) {
-    g.moveTo(x0 + i * pw, y0);
-    g.lineTo(x0 + i * pw, y1);
-  }
-  g.rect(x0, y0, w, h + edge);
-  g.stroke();
-  // Nail heads where the planks cross the joists.
-  g.fillStyle = "#5a3a20";
-  for (let i = 0; i < n; i++)
-    for (const ny of [y0 + 6, y1 - 6])
-      g.fillRect(x0 + i * pw + pw / 2 - 1, ny - 1, 2, 2);
+    edge = DOCK_EDGE;
+  return GFX.memo(`dock:${w}:${h}`, () =>
+    GFX.sprite(w + 6, h + edge + 11, 0, 0, (g: CanvasRenderingContext2D) => {
+      // Its shadow on the water and the posts under the near edge.
+      g.fillStyle = "rgba(10,40,70,.28)";
+      g.fillRect(4, h + edge - 1, w - 2, 6);
+      g.fillStyle = "#4a2e18";
+      for (const px of [26, w * 0.62, w - 8])
+        g.fillRect(px - 3, h, 6, edge + 9);
+      // The near edge, then the deck.
+      g.fillStyle = "#7a5030";
+      g.fillRect(0, h, w, edge);
+      g.fillStyle = "#b07a48";
+      g.fillRect(0, 0, w, h);
+      // Planks across it, lighter and darker by turns.
+      const n = 7,
+        pw = w / n;
+      for (let i = 0; i < n; i++) {
+        g.fillStyle = i % 2 ? "#a46f40" : "#bb8552";
+        g.fillRect(i * pw + 1, 1, pw - 2, h - 2);
+      }
+      g.strokeStyle = "#6e4628";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      for (let i = 1; i < n; i++) {
+        g.moveTo(i * pw, 0);
+        g.lineTo(i * pw, h);
+      }
+      g.rect(0, 0, w, h + edge);
+      g.stroke();
+      // Nail heads where the planks cross the joists.
+      g.fillStyle = "#5a3a20";
+      for (let i = 0; i < n; i++)
+        for (const ny of [6, h - 6])
+          g.fillRect(i * pw + pw / 2 - 1, ny - 1, 2, 2);
+    }),
+  );
+}
+function drawDock(g: CanvasRenderingContext2D) {
+  GFX.blit(g, dockSprite(), PLAZA_DOCK.x0, PLAZA_DOCK.y0);
 }
 
 const esc = (s: string) =>

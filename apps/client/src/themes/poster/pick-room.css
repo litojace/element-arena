@@ -23,8 +23,10 @@
     linear-gradient(90deg, #123a6e 0%, #241d4f 34%, #2b1a4a 66%, #6a1832 100%);
 }
 :root[data-ui="poster"] .pick-room {
-  --blue: #5fb8ff;
-  --red: #ff5268;
+  /* Your side and the other: Blue team and Red team in a 2v2, you and
+     your rivals in a duel or free-for-all (Poster's team tokens). Your
+     2v2 teammate's pick is framed in your team's colour. */
+  --mate: var(--team-blue);
   /* Narrow enough that the middle holds nine 44 px tiles a row on an
      852 px phone with the Dynamic Island's insets. */
   --side-w: clamp(118px, 15vw, 300px);
@@ -225,10 +227,10 @@
   box-shadow: 3px 3px 0 #000;
 }
 :root[data-ui="poster"] .pr-side.is-team-0 {
-  --side: var(--blue);
+  --side: var(--team-blue);
 }
 :root[data-ui="poster"] .pr-side.is-team-1 {
-  --side: var(--red);
+  --side: var(--team-red);
 }
 :root[data-ui="poster"] .pr-side.is-theirs .pr-side-title {
   align-self: flex-end;
@@ -1154,10 +1156,14 @@
   height: 15px;
 }
 /* Your teammate's fighter stands out from every fighter's own colour: a
-   blue frame outside the tile, on the dark board (dashed while they look,
-   solid once locked), and their name on an ink band with a blue edge. */
+   frame in your team's colour outside the tile, on the dark board (dashed
+   while they look, solid once locked), and their name on an ink band with
+   an edge in it. */
+:root[data-ui="poster"] .pr-grid.is-red-team {
+  --mate: var(--team-red);
+}
 :root[data-ui="poster"] .pr-tile.has-mate {
-  outline: 3px dashed var(--blue);
+  outline: 3px dashed var(--mate);
   outline-offset: 2px;
   z-index: 1;
 }
@@ -1171,8 +1177,8 @@
   bottom: 0;
   padding: 2px 2px 1px;
   background: var(--ink);
-  border-top: 2px solid var(--blue);
-  color: var(--blue);
+  border-top: 2px solid var(--mate);
+  color: var(--mate);
   font: 800 calc(10px * var(--text-scale, 1)) / 1.15 var(--font-body);
   text-align: center;
   white-space: nowrap;
@@ -1180,7 +1186,7 @@
   text-overflow: ellipsis;
 }
 :root[data-ui="poster"] .pr-mate.is-locked {
-  background: var(--blue);
+  background: var(--mate);
   color: var(--ink);
 }
 @media (hover: hover) {

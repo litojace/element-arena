@@ -287,6 +287,19 @@ them box by box:
 Fix what the screenshots show before merging, and say in the PR what you
 looked at.
 
+**Pictures for the owner to approve look like the game** (owner, 17 Dec:
+"lúc làm hình minh hoạ cho t duyệt thì phải xài hình gần giống trong game
+thật để dễ cho t xét duyệt và ko bị confused"). Every picture sent to the
+owner for approval (a skin, a pet, art, a screen) is taken from the game
+itself or drawn the way the game draws it: the live rig, the Lobby, a
+fight or the screen in the visual harness, with the game's own layer
+order in each view, its sizes, background and effects. Never a
+hand-stacked contact sheet or a drawing path the game doesn't use: a
+first-round Cindrake sheet stacked every view in the front's order and
+showed a horn under a flame and arms over the back that the game never
+draws (#1401). Zoomed crops are fine when cut from such a picture. Label
+each picture with what it shows (main or the PR, the view, the stage).
+
 **Keep the README current** (owner, 27 Nov): README.md is the game's public
 face. When a change alters what a player sees (a screen, the HUD, the
 Lobby, the Plaza, a raid, a new mode, fighter or feature), update the
@@ -421,6 +434,26 @@ hard blink, to look real (owner, 16 Dec). Nothing flashes more than about
 front-gem glint (`frontGlint`, `risingGlint` in
 `apps/client/src/skins/founder-aura-fx.ts`; `tests/unit/founder-aura.test.ts`
 checks its alpha never jumps between frames).
+
+## Painting scenery: the dens' and the comic's look
+
+Every new or redrawn scene (a den, a comic backdrop, the Plaza, a world
+map, a court's surroundings) is painted the way the Lobby dens and the
+story comic's backdrops are (owner, 21 Dec: "ghi lại cho t phong cách
+thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
+[docs/scenery-style.md](docs/scenery-style.md) before you draw. It covers:
+
+- painted once by a script and shipped as pictures;
+- the thin warm pen;
+- one sun, with shade and hanging things that obey physics, and light kept
+  live;
+- textured materials and haze;
+- no words in a picture;
+- nothing in front of the fighters;
+- nothing odd or against nature: at 3x, what holds each thing up, where
+  each string and path ends, which way each shadow falls (owner, 21 Dec);
+- composited motion;
+- checking before the owner sees it.
 
 ## Courts have no background ambience
 
@@ -651,6 +684,14 @@ Other notes:
   `tests/unit/visual-budget-floor.test.ts` fails on a budget under the
   suite's (the issue #1234, 13 Dec: a 60 s budget written before the
   language checks came to its screens turned main red on a slow runner).
+- A test that holds a canvas's pixels to the bit calls
+  `canvasesInMemory(page)` (`tests/visual/memory-canvases.ts`) before the
+  page opens. CI's Chromium draws 2D canvases on its emulated GPU (the
+  cloud container's draws them in memory), and on a GPU the same canvas
+  calls can anti-alias small shapes a level differently from one painting
+  to the next: no test can hold that to the bit (the issue #1447, 18 Dec;
+  [docs/match-preload.md](docs/match-preload.md), "Two GPU paintings are
+  not the same to the bit").
 - Run Prettier only on the files you changed (`npx prettier --write <files>`),
   never on the whole repo.
 

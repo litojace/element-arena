@@ -195,34 +195,47 @@ window.fetch = async (input, init) => {
           () => matchMedia("(prefers-reduced-motion: reduce)").matches,
         ),
       ).toBe(true);
-      const moving = () =>
+      // Breathing and its tail swaying, from CSS.
+      const animated = () =>
         runner.evaluate((box) =>
-          [
-            ".fighter-character",
-            ".fighter-tail",
-            ".fighter-armL",
-            ".fighter-legL",
-          ].map(
+          [".fighter-character", ".fighter-tail"].map(
             (part) =>
               getComputedStyle(box.querySelector(part) ?? box).animationName,
           ),
         );
-      if (!switchOn) {
-        // Running with the bar (or breathing between its steps), its tail
-        // swaying, arms and legs swinging: hold it running to read them.
-        await page.evaluate(() =>
-          document
-            .querySelector("#server-startup .server-startup-runner")!
-            .classList.add("is-running"),
+      // Its legs, swung frame by frame as it steps along the bar
+      // (curtain/runner-motion.ts): the widest swing over `ms`.
+      const widestSwing = (ms: number) =>
+        runner.evaluate(
+          (box, ms) =>
+            new Promise<number>((done) => {
+              const leg = box.querySelector(".fighter-legL")!;
+              const end = performance.now() + ms;
+              let widest = 0;
+              const look = () => {
+                const m = new DOMMatrix(getComputedStyle(leg).transform);
+                widest = Math.max(
+                  widest,
+                  Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI),
+                );
+                if (performance.now() < end) requestAnimationFrame(look);
+                else done(widest);
+              };
+              requestAnimationFrame(look);
+            }),
+          ms,
         );
-        expect(await moving()).toEqual([
-          "server-runner-bounce",
+      if (!switchOn) {
+        expect(await animated()).toEqual([
+          "server-runner-breathe",
           "server-runner-tail",
-          "server-runner-arm",
-          "server-runner-leg",
         ]);
+        // The waking server creeps the bar along: it stands, then steps
+        // once the bar is half a stride ahead (about every six seconds).
+        expect(await widestSwing(12_000)).toBeGreaterThan(2);
       } else {
-        expect(await moving()).toEqual(["none", "none", "none", "none"]);
+        expect(await animated()).toEqual(["none", "none"]);
+        expect(await widestSwing(12_000)).toBe(0);
       }
     } finally {
       await context.close();

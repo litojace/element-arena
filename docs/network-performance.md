@@ -462,6 +462,8 @@ elsewhere, script errors, slow skill confirms, a phone on an old build),
 each with where to start; it ends with a table from symptom to tool. To
 make that possible each report also carries, from the device: corrections
 a minute by cause (`correction-cause.ts`: hit, status, own move, other),
+`correctionsResidual`, `correctionResidualP50` and `correctionResidualMax`
+(hit corrections that land off the hits' designed push: section 11),
 `hitsFar` and `hitGapMax` (hits on you that landed over 24 px from where
 you were drawn), `errors`, `build` (the commit, stamped at build time from
 `RENDER_GIT_COMMIT`) and `os`/`app` (system family, installed or not);
@@ -493,6 +495,30 @@ what was on screen. Each report now also carries:
 - In raids, `phases` (seconds, frame rate and stutter per boss phase) and
   `attacksSlow`, the boss attacks most often being warned of in the slowest
   frames.
+
+- `longFrames` (22 Dec 2026): the three longest frames over 50 ms, longest
+  first. `at` is the second of live play each ended at, `ms` its length,
+  `work` our own step in it. Where the browser tells (Chrome and the
+  Android app, `perf/longest-frames.ts`), `main` is how long the page's main
+  thread was busy meanwhile, `script` and `render` (style, layout, paint)
+  how much of that was which, and `by` what started its longest script
+  (`user-callback` is our drawing loop or a timer, `module-script` is code
+  loading). A long frame with a small `main` was waiting on the graphics
+  side.
+- `near` (22 Dec 2026): the seconds of live play, and the frames that missed
+  30 fps (`slow`), within 250 ms of a skill of yours going off or landing
+  (`skill`; basics are not counted), of a hit on you (`hit`, which wins
+  where the two overlap) and of neither. Compare `slow` per second across
+  the three (`perf/fight-moments.ts`); each of `longFrames` carries the
+  same tag. `workSlow` is our step's median over the slowest 5% of frames:
+  as short as `workP50`, those frames waited on something else.
+- `reducedMotion`: Settings → Reduce motion was on. It turns off the camera
+  shake, which moves the picture to a new random place every frame and can
+  be felt as a stutter at a full frame rate, but also cuts particles and
+  our work per frame, so on against off is not a test of the shake alone.
+- `sessionMatch`: which match this is since the game was opened. On the
+  owner's Moto the first match of each of three sessions froze once for over
+  250 ms, and none of the eleven after it did.
 
 All of them are technical numbers in `KEEP`; still no account, name or
 room code (`tests/unit/perf-reports.test.ts`, `tests/unit/battle-perf.test.ts`).
@@ -528,6 +554,72 @@ fails without `carryCurrent`). The match reports on the `perf-reports`
 branch (section 10) now also show the round trip p50/p95, late snapshots,
 corrections a minute (and the largest) and the wait from a skill press to
 its confirmation.
+
+**A hit correction is the knockback, not a fault (21 Dec 2026).** A
+Moto G Stylus 2025 on Wi-Fi (rtt 83–89 ms) reported 10.6–20.8 hit
+corrections a minute, about 20 px each, and its player called the match a
+bit laggy. The server moves a hit fighter its ability's `knockback` in one
+tick (`Arena.damage`), and the phone cannot know an opponent's shot lands
+until the snapshot says so, so your fighter jumps by the push a round trip
+late. To tell that apart from a real prediction fault, each report now
+also carries `correctionsResidual`: the hit corrections a minute that land
+more than 4 px from the designed push, and the median and largest such gap
+(`correctionResidualP50`, `correctionResidualMax`).
+`networking/expected-push.ts` works the push out as the server does (the
+ability's knockback, away from the attacker, from where it hit you, through
+the shared `move`, so a wall or rock stops it alike), then replays your
+pending inputs from the spot you would have been at without it: a walk
+that slides along a rock from the pushed spot is still the push.
+Subtracting the push instead read 23 of 51 hit corrections as off by up to
+33 px against a Tidefin, all of them rocks. Pulls, point-blank pushes, combo
+payoffs, Brace, an Earth partner close by, raids and abilities with no kit
+on the phone are left out (unknown), not counted as faults.
+`correction-sim.ts` prints it per cause. Over 120 s at 43 ms each way:
+Pyranda against Tidefin, 51 hit corrections (all Tide Needle, median 20 px),
+0 off the push on the default court and 0 of 65 on Lagoon; Cindrake against
+Voltkit 0 of 61 Spark Dart and 3 of 7 Static Lance (at most 7 px); Tidefin
+against Cindrake 1 of 71 Cinder Snap; Voltkit against Shadopus 1 of 117.
+`tests/unit/correction-sim.test.ts` holds the Tidefin case (it fails when
+the push is subtracted rather than replayed), `tests/unit/expected-push.test.ts`
+the push against the server's own.
+
+**A hit's knockback is drawn as a shove (21 Dec 2026).** Knowing the jump
+is the push, the phone no longer draws it as a jump. Your fighter is drawn
+between prediction steps (`battle/predicted-draw.ts`), and a push used to
+cross one step (33 ms) or, past 160 px, be drawn at once. Now, when a
+snapshot's correction is a hit (`correction-cause.ts`) whose push the phone
+can work out, the push is taken out of your steps and drawn apart, eased
+out over 100 ms (`SHOVE_MS`) from the frame the jump would have started:
+fast at first, settling at the end, never back, and a second push mid-ease
+adds to the first. The shove is what the push did to the spot you are
+drawn at (the replay against the un-pushed replay, `knockback-shove.ts`),
+and only when it goes the push's way and no further than it: a blink, a
+respawn, a dash or a teleport is never shoved and still jumps. Hitboxes,
+the server and every other fighter are unchanged; the camera follows where
+your fighter is drawn, as before, so it slides with the shove. Your own
+hit's puff of court dust is kicked up at your fighter's drawn feet, not at
+the server's pushed spot ahead of it (`surfaceEffect`); the hit's spark was
+already where the hit landed, and the hurt flash is on the fighter. Filmed
+with `scripts/knockback-clip` at 30 fps (a Tide Needle's 20 px, 43 ms each
+way): before, the push crossed one frame (19.2 px) or two (about 10 each);
+now three (about 6, 9 and 5 px). `tests/unit/predicted-draw.test.ts` holds
+it (eased over about 100 ms, never back, ending where the steps do; a 400
+px push shoved too; a second push mid-shove; a late step).
+
+**A taunt by a taunter on the move (22 Dec 2026).** The owner's duel against
+a Wombolder in Tide Pools reported 16.8 "other" corrections a minute, with
+no folded input. `correction-sim.ts` replays it without any network gap,
+on the classic court as well: every one came while Grudge Thump held you.
+Taunted, you walk at the taunter, and the server points you at where it is
+on every tick; the replay walked you at where the snapshot had seen it, a
+round trip earlier, so nearly every snapshot nudged you about 8 px.
+`carryTaunt` (predict-fighter.ts) carries the taunter on at the pace the
+snapshot shows, in the server's step order. Voltkit against an easy
+Wombolder in Tide Pools, 44 ms each way, three replays of 180 s: 125 such
+corrections before, 34 after (`NO_TAUNT=1` replays it as before). What is
+left is the taunter turning, or your reaching it, which the phone cannot
+know: `correction-cause.ts` files it under status, as "taunted".
+`tests/unit/carry-taunt.test.ts` holds the replay to the server's own steps.
 
 **`hitsFar` read most hits as far until 20 Nov 2026.** Every PvP match
 that day reported about 20 hits a minute that "landed while you were drawn

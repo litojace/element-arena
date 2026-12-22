@@ -62,7 +62,7 @@ const {
   greetWearer,
   cheerWearer,
   plazaGround,
-  PLAZA_COLORS_SCALE,
+  PLAZA_RIG_SCALE,
 } = await import("../../apps/client/src/plaza/plaza-cosmetics");
 type Wearer = import("../../apps/client/src/plaza/plaza-cosmetics").Wearer;
 
@@ -172,8 +172,12 @@ describe("Plaza: what lies on the ground stays at the shadow's level", () => {
           shadowY(b),
           6,
         );
-        // What it wears on the body still moves with the body.
-        expect(ctx.headRestY! - ctx.headY).toBeCloseTo(pose.bob, 6);
+        // What it wears on the body moves with the body: the head rises
+        // with the breath and the jump, its height at rest does not.
+        expect(fxGroundY(ctx) - ctx.headY - ctx.standing!).toBeCloseTo(
+          pose.bob + pose.z,
+          6,
+        );
       }
     });
 
@@ -196,8 +200,7 @@ describe("Plaza: what lies on the ground stays at the shadow's level", () => {
     expect(new Set(seen.entrance.map((y) => y.toFixed(6))).size).toBe(1);
     // Both take the feet line as their origin and add the feet's depth
     // themselves (collection-fx.ts): that lands on the shadow's centre.
-    const landsAt = (y: number) =>
-      y + WORLD_ART.fighterFeet * PLAZA_COLORS_SCALE;
+    const landsAt = (y: number) => y + WORLD_ART.fighterFeet * PLAZA_RIG_SCALE;
     const shadow = shadowY(at({ character: "pyranda" }, POSES[0]));
     expect(landsAt(seen.entrance[0])).toBeCloseTo(shadow, 6);
     expect(seen.finale.length).toBeGreaterThan(0);

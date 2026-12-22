@@ -34,9 +34,16 @@ describe("PLAY's mode", () => {
   });
   it("keeps the mode a player picked, and ignores an unknown one", () => {
     store.set("arena-lobby-mode", "teams");
-    expect(savedLobbyMode()).toBe("teams");
+    expect(savedLobbyMode(true)).toBe("teams");
     store.set("arena-lobby-mode", "boss-rush");
+    expect(savedLobbyMode(true)).toBe("quick");
+  });
+  it("a new account on a device that played before still starts on the Easy bot", () => {
+    // The remembered mode is the device's, not the account's.
+    store.set("arena-lobby-mode", "quick");
     expect(savedLobbyMode()).toBe("bot-easy");
+    store.set("arena-lobby-mode", "bot-hard");
+    expect(savedLobbyMode(false)).toBe("bot-easy");
   });
   it("gives a party that never picked a mode the room that fits it", () => {
     expect(partyLobbyMode("bot-easy", 0)).toBe("bot-easy");

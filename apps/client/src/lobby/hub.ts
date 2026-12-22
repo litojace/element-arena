@@ -1,3 +1,5 @@
+import { dismissToast } from "../app/toast";
+import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
@@ -44,7 +46,6 @@ import {
 import { renderBattle } from "../battle/battle-hud";
 import { syncBattleLoop } from "../battle/battle-renderer";
 import type { ChatPlace } from "../chat/chat-ui";
-import { colourPreview } from "../colour-preview";
 import { actionLabel, controlPrefs, skillLabels } from "../controls";
 import { skinName } from "../cosmetic-names";
 import {
@@ -121,7 +122,6 @@ import { matchesFinished, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
 import { openRoster, type RosterScreen } from "../screens/roster";
-import { wornArt } from "../skins/skin-art";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -155,7 +155,7 @@ import type { HubDeps as Deps } from "../main";
 let audio!: Deps["audio"],
   socket!: Deps["socket"],
   appOutdated!: Deps["appOutdated"],
-  iphoneBeta!: Deps["iphoneBeta"],
+  iphoneAppOffer!: Deps["iphoneAppOffer"],
   chat!: Deps["chat"],
   chatMode!: Deps["chatMode"],
   battleChat!: Deps["battleChat"],
@@ -189,7 +189,7 @@ export function bindHub(deps: Deps) {
     audio,
     socket,
     appOutdated,
-    iphoneBeta,
+    iphoneAppOffer,
     chat,
     chatMode,
     battleChat,
@@ -586,7 +586,6 @@ function syncPlaza(want: boolean, hub = want) {
       plaza.look(
         selected,
         skin,
-        accountsUI().raidLook?.skin ?? null,
         accountsUI().raidLook?.aura ?? null,
         accountsUI().raidLook?.entrance ?? null,
         accountsUI().raidLook?.victory ?? null,
@@ -604,26 +603,22 @@ function syncPlaza(want: boolean, hub = want) {
   plazaLow = lowGraphics();
   plaza = code.openPlazaScreen({
     socket,
+    // What the player sees: the Plaza, its cover gone (or going).
+    onScreen: () => hubScene === "plaza" && !hubCoverUp(),
     character: selected,
     skin,
-    colour: accountsUI().raidLook?.skin ?? null,
     aura: accountsUI().raidLook?.aura ?? null,
     entrance: accountsUI().raidLook?.entrance ?? null,
     victory: accountsUI().raidLook?.victory ?? null,
     reduced: reducedMotion,
     low: plazaLow,
-    art: (character, worn, flat, colour, view) => {
+    art: (character, worn, flat, view) => {
       const id = (
         Object.hasOwn(CHARACTERS, character) ? character : "voltkit"
       ) as CharacterId;
-      const svg = fighterArt(id, undefined, worn, flat, view);
-      // The Skin slot's palette shows unless a champion skin is worn, the
-      // same rule as battle and portraits (portraits.ts).
       return (
         "data:image/svg+xml;charset=utf-8," +
-        encodeURIComponent(
-          colour && !wornArt(id, worn) ? colourPreview(svg, colour) : svg,
-        )
+        encodeURIComponent(fighterArt(id, undefined, worn, flat, view))
       );
     },
     skinName: (id) =>
@@ -632,6 +627,16 @@ function syncPlaza(want: boolean, hub = want) {
     playerName: () => accountsUI().account?.displayName ?? t("hub.seat.you"),
     loadProgress: async () =>
       (await accountsUI().api("/api/plaza")) as PlazaProgress,
+    // The south gate opens the story's world map, only while story
+    // screens are allowed (story/world/story-entry.ts).
+    openStory: storyShown()
+      ? () =>
+          void openStoryMap({
+            api: (path) => accountsUI().api(path),
+            audio,
+            leave: "lobby",
+          })
+      : undefined,
     isBlocked: (accountId) => accountsUI().isBlocked(accountId),
     // Emotes go through chat's Nearby channel (docs/chat-plan.md).
     quickChat: (quick: ChatQuick) =>
@@ -683,6 +688,7 @@ function syncPlaza(want: boolean, hub = want) {
       );
     },
     toast,
+    dismissToast,
     onCoins: () => void accountsUI().loadEconomy(),
     onClose: (failed) => {
       plaza = undefined;
@@ -728,7 +734,7 @@ function syncHubScenes(hub: boolean) {
   document.body.classList.toggle("hub-active", hub);
   if (!hub) return;
   appOutdated.sync();
-  iphoneBeta.sync();
+  iphoneAppOffer.sync();
   // Against the markup last written, not innerHTML: the browser writes the
   // den icon's SVG back differently (<path/> as <path></path>), so the
   // switch was redrawn on every sync and a tap between its pointerdown and
@@ -1165,6 +1171,8 @@ export function openRosterScreen() {
       syncHub();
     },
     skins: (id) => void accountsUI().showShop("skins", id),
+    wardrobe: (id, look) =>
+      void accountsUI().showWardrobe("wardrobe", { champion: id, item: look }),
     // Test skills: this fighter becomes yours, then Solo test starts with it.
     practice: (id) => {
       if (id !== selected) {

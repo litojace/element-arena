@@ -17,6 +17,9 @@
 import type { PetColors } from "../../../../packages/shared/src/pets";
 import { dark, light, mix } from "./pet-colour";
 
+/** A Shellkin's belly plate: its belly colour, shaded toward its body. */
+const plate = (c: PetColors) => mix(c.belly, c.body, 0.55);
+
 /* ---------------------------------------------------------------- colour */
 
 const f = (n: number) => +n.toFixed(2);
@@ -157,11 +160,16 @@ export function bodyDefs(c: PetColors, id: (n: string) => string) {
       0.85,
       s(0, light(c.body, 0.3)) + s(0.6, c.body) + s(1, b2),
     ) +
+    // The Shellkin's belly plate, seen only from the side: its belly colour
+    // shaded toward its body, so on a dark shell it reads as the shell's
+    // underside, not a white stripe (owner, 16 Dec).
     lin(
       "plastron",
       0,
       1,
-      s(0, dark(c.belly, 0.25)) + s(0.45, c.belly) + s(1, dark(c.belly, 0.08)),
+      s(0, dark(plate(c), 0.25)) +
+        s(0.45, plate(c)) +
+        s(1, dark(plate(c), 0.08)),
     )
   );
 }
@@ -1676,11 +1684,11 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
     ];
   }
   // Its face, over the front of its shell; the front legs either side, the
-  // back ones peeking out beyond them.
-  const body =
-    plastron(
-      "M39.6 72 C 39.6 79 41.6 84.6 50 85.2 C 58.4 84.6 60.4 79 60.4 72 Z",
-    ) + front(ao(50, 74));
+  // back ones peeking out beyond them. Head-on, a tortoise shows chin, neck
+  // and feet: no belly plate. Its plate peeked out under the neck as a pale
+  // crescent, a white collar on the dark skins (owner, 16 Dec: "Phần cổ con
+  // rùa có cái gì màu trắng vậy bỏ dc ko"). The side view keeps it.
+  const body = front(ao(50, 74));
   const head =
     `<path d="M42.6 77 C 43 80.6 45.6 83 50 83.2 C 54.4 83 57 80.6 57.4 77 Z" fill="${dark(c.body, 0.18)}" stroke="${line}" stroke-width="1.4"/>` +
     `<path d="M44.4 80.2 Q 50 82.2 55.6 80.2" fill="none" stroke="${dark(c.body, 0.45)}" stroke-width=".7" opacity=".6"/>` +

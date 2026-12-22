@@ -30,7 +30,7 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "La Plaza a todo lo que da: animalitos, brillo nocturno y todas las luces, nítida en pantallas de alta resolución.",
   "settings.graphics.note.low":
-    "Una Plaza ligerita a 30 fps para celulares viejitos: sin animalitos ni brillo nocturno. En combate siguen todos los ataques, avisos y habilidades, solo con menos chispitas decorativas.",
+    "Una Plaza ligerita para celulares viejitos: sin animalitos ni brillo nocturno, tan fluida como aguante tu cel. En combate siguen todos los ataques, avisos y habilidades, solo con menos chispitas decorativas.",
   "settings.graphics.note.auto":
     "Empieza en Alto. La Plaza baja a Bajo si va lenta; en combate solo se quitan chispitas mientras los fotogramas vayan lentos.",
   "settings.graphics.note.autoLow":

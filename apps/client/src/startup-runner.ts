@@ -1,12 +1,14 @@
 import { type CharacterId } from "@arena/shared";
 import {
   creatureSvg,
+  groundEllipse,
   proportioned,
   type CreaturePart,
   type SkinLook,
 } from "./creature-design";
-import { profilePivot } from "./creature-profile";
+import { profilePivot, profileViewBox } from "./creature-profile";
 import { scopeIds } from "./fighter-art";
+import { groundDrop } from "./ground";
 
 /** The parts the run swings (server-connection.css), each about its joint. */
 const SWUNG: readonly CreaturePart[] = ["armL", "armR", "legL", "legR", "tail"];
@@ -33,11 +35,24 @@ export function runnerJoints(id: CharacterId) {
 }
 
 /**
+ * The runner's leg, hip to paw, as a share of the drawing's height (so of
+ * the runner's on screen): its stride is measured in these
+ * (curtain/runner-gait.ts). From the drawing's own hip (the rig's pivot)
+ * and the ground its paws stand on (creature-design.ts groundEllipse).
+ */
+export function runnerLeg(id: CharacterId) {
+  const hip = proportioned("legL", ...profilePivot(id, "right", "legL")!)[1];
+  const paws = groundEllipse(id).cy - groundDrop(id);
+  const height = Number(profileViewBox(id, "right").split(" ")[3]);
+  return (paws - hip) / height;
+}
+
+/**
  * The runner on the startup bar (the owner's idea, 27 Nov 2026): the
  * player's fighter in the game's own side view, facing right, in the skin
  * it wears. It stands at the end of the bar's fill and runs while the bar
- * moves (server-connection.ts places it and says when; the run itself is
- * CSS on the drawing's parts, server-connection.css). The drawing is the
+ * moves (curtain/runner-motion.ts moves it and swings its parts; the pose
+ * is CSS on the drawing's parts, server-connection.css). The drawing is the
  * battle rig's profile art (creature-design.ts), so every champion and
  * skin has one and nothing is downloaded for it.
  */

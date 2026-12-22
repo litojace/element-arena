@@ -10,7 +10,7 @@
  * line; the typed entry point is plaza-screen.ts.
  */
 import { onHidden, onWindowBlur } from "../app/lifecycle";
-import { BATTLE_GROUND_FLAT } from "../ground";
+import { riseThenThin } from "../animation/fade-curves";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
@@ -29,28 +29,15 @@ import {
   PLAZA,
   PLAZA_BENCHES,
   PLAZA_DECOR,
-  PLAZA_BOARD,
   PLAZA_BUSHES,
-  PLAZA_CAFE,
   PLAZA_FLAG,
   PLAZA_FLOODLIGHTS,
-  PLAZA_FOUNTAIN,
-  PLAZA_GATE,
   PLAZA_HOUSES,
-  PLAZA_HURDLE_SEGMENTS,
   PLAZA_LAP_RUN,
   PLAZA_LAMPS,
-  PLAZA_LEADER,
-  PLAZA_LED,
-  PLAZA_PADS,
   PLAZA_PAIR,
   PLAZA_PAIR_EMOTES,
-  PLAZA_PATHS,
-  PLAZA_PHOTO,
   PLAZA_PHOTO_CAMERA,
-  PLAZA_LANDINGS,
-  PLAZA_PITCH,
-  PLAZA_POND,
   PLAZA_DOCK,
   PLAZA_QUESTS,
   PLAZA_PLACES,
@@ -60,18 +47,12 @@ import {
   PLAZA_FISH_RARITY,
   PLAZA_FISHING,
   PLAZA_SPAWN,
-  PLAZA_SQUARE,
-  PLAZA_STAGE,
-  PLAZA_TRACK,
   PLAZA_TREES,
-  PLAZA_WALK,
   inLapLane,
   inSquare,
-  onRunway,
   orbHeight,
   orbShower,
   plazaBody,
-  plazaClear,
   plazaCollide,
   plazaDash,
   plazaDashWay,
@@ -80,9 +61,6 @@ import {
   plazaStep,
   plazaStick,
   PLAZA_STEP_MS,
-  trackPoint,
-  segmentDistance,
-  plazaPathGap,
   PLAZA_GIFT,
   plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
@@ -91,24 +69,17 @@ import { drawFountainLive } from "./plaza-fountain-water";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { flowerArch, signWords } from "./plaza-props-art";
-import { floodMast, paintPitch, scoreboardArt } from "./plaza-pitch-art";
-import {
-  cobble as stoneAt,
-  fallenLeaves,
-  grassEdge,
-  grassLight,
-  grit,
-  meadowLife,
-  pathCobble,
-  tuft,
-} from "./plaza-ground-art";
+import { floodMast, scoreboardArt } from "./plaza-pitch-art";
 import { GFX } from "../hub-art/gfx";
 import type { Sprite } from "../hub-art/gfx";
 import {
   drawPlazaTitle,
   plazaTitleArt,
   PLAZA_TITLE_LIFT,
+  type PlazaTitleArt,
 } from "./plaza-title-art";
+import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
+import { createHudFade, screenBox } from "./plaza-hud-fade";
 import {
   hubIcon as I,
   hubIconImage as ICON_IMG,
@@ -126,7 +97,10 @@ import {
   photoDay,
   pictureName,
 } from "./plaza-album";
-import { bakeSprite, bakeView, placeSprite, cardSprite } from "./plaza-sprite";
+import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
+import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
+import { giftHint } from "./plaza-gift-hint";
+import { mapWalkToast } from "./plaza-map-walk";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -186,6 +160,7 @@ import { fadeIn } from "../ui/motion";
 import { setInner } from "../ui/patch";
 import { memoryConstrained, sceneDensity } from "../render-budget";
 import { FrameCap } from "../frame-cap";
+import { LowPace } from "./plaza-low-pace";
 import { PreviewPerf } from "../preview-perf";
 import { sceneLines, setPerfSource } from "../perf-hud";
 import { depthSort, slices, spot } from "./plaza-depth";
@@ -223,10 +198,9 @@ import {
   createFishing,
   fishBook,
 } from "./plaza-fishing";
+import { drawGroundMarks } from "./plaza-ground-marks";
 import {
   PLAZA_SPRITE_PX,
-  plazaGround,
-  plazaGroundY,
   PLAZA_SPRITE_TOP,
   cheerWearer,
   drawWornBehind,
@@ -245,16 +219,40 @@ import {
 } from "./plaza-surround";
 import {
   RIVER_LAMPS,
-  paintSurroundings,
   drawFieldLife,
   drawRiver,
   drawRiverLights,
   liveDrawables,
-  paintVerge,
 } from "./plaza-surround-art";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
+import { paintGround, paintedMap } from "./plaza-painted";
+import {
+  BOARD,
+  CAFE,
+  FOUNT,
+  GATE,
+  GH,
+  GM,
+  GW,
+  H,
+  HSEG,
+  LED,
+  LEADER,
+  PADS,
+  PHOTO,
+  PITCH,
+  POND,
+  SQ,
+  STAGE,
+  STAGE_BULBS,
+  TRACK,
+  W,
+  WALK,
+  WALK_BULBS,
+  inRunway,
+} from "./plaza-scene-layout";
 
 import type {
   Pt,
@@ -267,7 +265,6 @@ import type {
   LightString,
   PairEmote,
   Joystick,
-  PavedSegment,
   FighterImage,
   Figure,
 } from "./plaza-scene-types";
@@ -328,7 +325,8 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   const socket = options.socket;
   const reduced = options.reduced;
-  /** Low graphics (slow phones): no ambient animals or night glow, 30 fps. */
+  /** Low graphics (slow phones): no ambient animals or night glow, a 1x
+   * canvas; as many frames as it holds (plaza-low-pace.ts). */
   let low = !!options.low;
   // The night's light map (not at Low). Shadows are the round ones under
   // each thing: shadows cast from the sun (drawn at half resolution) blurred
@@ -354,6 +352,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   })();
   const pzToast = (m: string) => options.toast(m);
+  /** The map's walk and its "Walking to…" toast (plaza-map-walk.ts). */
+  const mapWalk = mapWalkToast({
+    toast: pzToast,
+    dismiss: (m) => options.dismissToast(m),
+    walking: () => !!target,
+  });
   // Signs' words (painted once; the board and the gantry repaint often).
   const TOP_DASH = t("plaza.sign.topDash"),
     THIS_WEEK = t("plaza.sign.thisWeek"),
@@ -372,30 +376,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   syncPhone();
 
-  /* ---------- the shared layout, under the prototype's names ---------- */
-  const W = PLAZA.width,
-    H = PLAZA.height;
-  const SQ = PLAZA_SQUARE,
-    FOUNT = PLAZA_FOUNTAIN,
-    STAGE = PLAZA_STAGE,
-    WALK = PLAZA_WALK,
-    LED = PLAZA_LED,
-    PITCH = PLAZA_PITCH,
-    TRACK = PLAZA_TRACK,
-    POND = PLAZA_POND,
-    GATE = PLAZA_GATE,
-    PADS = PLAZA_PADS,
-    PHOTO = PLAZA_PHOTO,
-    CAFE = PLAZA_CAFE,
-    BOARD = PLAZA_BOARD,
-    LEADER = PLAZA_LEADER;
-  const HSEG = PLAZA_HURDLE_SEGMENTS;
-  const trackPt = trackPoint,
-    clear = plazaClear;
-  const inRunway = (p: Pt) => onRunway(p.x, p.y);
-
   const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
+  // What of the HUD covers the canvas, for the name tags under it.
+  const hudCovers = watchHudCovers(cv, layer);
+  const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
   let NW = 1280,
     NH = 800,
     PS = 1,
@@ -406,8 +391,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     raf = 0,
     last = 0,
     T = 0;
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = <T>(a: readonly T[]): T =>
     a[Math.floor(Math.random() * a.length)];
 
@@ -455,902 +438,16 @@ export function openPlaza(options: PlazaScreenOptions) {
     const id = setTimeout(run, 1000);
     return () => clearTimeout(id);
   };
-  /**
-   * One meadow: the Plaza's ground and the world around it (the river's
-   * banks, the woods, the fields: plaza-surround*.ts) are painted as one
-   * picture, PLAZA_MARGIN past each edge, so there is no seam where a
-   * separate picture would meet it. World (0, 0) is at (GM, GM) in it.
-   */
-  /** The stage front's bulbs (none across the catwalk's mouth) and the
-   * catwalk's (starting below the stage's front band and its steps). */
-  const STAGE_BULBS: [number, number][] = [],
-    WALK_BULBS: [number, number][] = [];
-  for (let x = STAGE.x0 + 14; x < STAGE.x1; x += 26)
-    if (x < WALK.x0 - 8 || x > WALK.x1 + 8) STAGE_BULBS.push([x, STAGE.y1 + 9]);
-  // (The first pair sits level with the stage front's bulbs, filling the
-  // catwalk's mouth, one each side: owner's call.)
-  for (let y = STAGE.y1 + 10; y < WALK.y1 - 4; y += 24)
-    for (const x of [WALK.x0 + 8, WALK.x1 - 8]) WALK_BULBS.push([x, y]);
-  const GM = PLAZA_MARGIN,
-    GW = W + 2 * GM,
-    GH = H + 2 * GM;
   bg.width = GW;
   bg.height = GH;
-  function paintBg() {
-    const g = canvas2d(bg, "the Plaza's ground");
-    g.setTransform(1, 0, 0, 1, GM, GM);
-    seed = 11;
-    // grass: soft gradient, painterly dabs, tufts, clover, little flowers,
-    // over the whole meadow at the same density everywhere
-    const more = (GW * GH) / (W * H),
-      gx = () => -GM + rnd() * GW,
-      gy = () => -GM + rnd() * GH;
-    g.fillStyle = "#77c25b";
-    g.fillRect(-GM, -GM, GW, GH);
-    for (let i = 0; i < 70 * more; i++) {
-      const x = gx(),
-        y = gy(),
-        r = 120 + rnd() * 320,
-        gr = g.createRadialGradient(x, y, 0, x, y, r),
-        c = rnd() < 0.5 ? "150,220,110" : "70,150,70";
-      gr.addColorStop(0, `rgba(${c},.28)`);
-      gr.addColorStop(1, `rgba(${c},0)`);
-      g.fillStyle = gr;
-      g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    const greens = ["#6cb851", "#82cc63", "#5fae4a", "#8fd46e", "#71bd55"];
-    for (let i = 0; i < 26000 * more; i++) {
-      const x = gx(),
-        y = gy();
-      g.fillStyle = greens[i % 5];
-      g.beginPath();
-      g.ellipse(x, y, 2.4 + rnd() * 2.6, 1.3 + rnd(), rnd() * 3, 0, 7);
-      g.fill();
-    }
-    // Big soft patches of sunlit and shaded grass, as the land rolls.
-    grassLight(g, rnd, -GM, -GM, GW, GH, Math.round(40 * more));
-    // Tufts: dark at the root, lit at the tips (light from the top left).
-    for (let i = 0; i < 2000 * more; i++)
-      tuft(g, rnd, gx(), gy(), 0.8 + rnd() * 0.5);
-    // Flowers in drifts, clover patches and dandelion clocks, rather than
-    // an even sprinkle of one flower.
-    meadowLife(g, rnd, 0, 0, W, H, (x, y) => clear(x, y), 230);
-    // Leaves (and the odd fruit) fallen round each tree's foot.
-    for (const t of PLAZA_TREES)
-      fallenLeaves(g, rnd, t.x, t.y, t.kind, (x, y) => clear(x, y));
-    // stone paths: soft bed + rounded cobbles. Drawn in layers (every
-    // path's bed, then every path's sand, then the stones) so where paths
-    // meet they run into each other instead of one's edge lying on another.
-    // One stroke over every path at a width: the canvas paints their union,
-    // so overlapping paths don't darken or edge each other where they meet.
-    const strokeAll = (extra: number, style: string) => {
-      g.lineCap = "round";
-      g.lineJoin = "round";
-      for (const w of new Set(PLAZA_PATHS.map((p) => p.w))) {
-        g.strokeStyle = style;
-        g.lineWidth = w + extra;
-        g.beginPath();
-        for (const p of PLAZA_PATHS)
-          if (p.w === w)
-            p.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-        g.stroke();
-      }
-    };
-    // Landings (where paths arrive) are part of the same bed and sand.
-    const landings = (grow: number, style: string) => {
-      g.fillStyle = style;
-      g.beginPath();
-      for (const l of PLAZA_LANDINGS) {
-        g.moveTo(l.x + l.rx + grow, l.y);
-        g.ellipse(l.x, l.y, l.rx + grow, l.ry + grow, 0, 0, Math.PI * 2);
-      }
-      g.fill();
-    };
-    strokeAll(18, "rgba(70,120,50,.22)");
-    landings(9, "rgba(70,120,50,.22)");
-    strokeAll(6, "#d9c9a3");
-    landings(3, "#d9c9a3");
-    // Grit in the sand: the joints between the stones show it.
-    {
-      const onSand = (x: number, y: number) => plazaPathGap(x, y).gap < -2;
-      for (const { pts, w } of PLAZA_PATHS) {
-        const xs = pts.map((p) => p[0]),
-          ys = pts.map((p) => p[1]),
-          x0 = Math.min(...xs) - w / 2,
-          y0 = Math.min(...ys) - w / 2,
-          bw = Math.max(...xs) - x0 + w / 2,
-          bh = Math.max(...ys) - y0 + w / 2;
-        grit(g, rnd, x0, y0, bw, bh, onSand, Math.min(9000, (bw * bh) / 60));
-      }
-    }
-    // A worn stone (plaza-ground-art.ts). Stones lie wider than tall
-    // whichever way the path runs: the ground is seen at a slant.
-    const cobble = (x: number, y: number) => pathCobble(g, rnd, x, y);
-    // A landing's stones first, in rows; the paths' stones stop at its edge.
-    const inLanding = (x: number, y: number, inset: number) =>
-      PLAZA_LANDINGS.some(
-        (l) =>
-          ((x - l.x) / (l.rx - inset)) ** 2 +
-            ((y - l.y) / (l.ry - inset)) ** 2 <
-          1,
-      );
-    for (const l of PLAZA_LANDINGS)
-      for (let y = l.y - l.ry, row = 0; y <= l.y + l.ry; y += 17, row++)
-        for (let x = l.x - l.rx + (row % 2) * 12; x <= l.x + l.rx; x += 24) {
-          const sx = x + (rnd() - 0.5) * 4,
-            sy = y + (rnd() - 0.5) * 4;
-          if (
-            ((sx - l.x) / (l.rx - 12)) ** 2 + ((sy - l.y) / (l.ry - 9)) ** 2 <
-            1
-          )
-            cobble(sx, sy);
-        }
-    /** Segments already paved: a stone that would land on one is left out. */
-    const paved: PavedSegment[] = [];
-    const onPaved = (x: number, y: number) =>
-      inLanding(x, y, 2) ||
-      paved.some((s) => segmentDistance(x, y, s.a, s.b) < s.w / 2 - 10);
-    for (const { pts, w } of PLAZA_PATHS) {
-      const mine: PavedSegment[] = [];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [x0, y0] = pts[i],
-          [x1, y1] = pts[i + 1],
-          L = Math.hypot(x1 - x0, y1 - y0),
-          ux = (x1 - x0) / L,
-          uy = (y1 - y0) / L;
-        // Rows across the path, centred on its line: 0, ±24... on even rows
-        // and ±12, ±36... on odd ones, as far as a stone stays on the sand.
-        for (let d = 0, row = 0; d < L; d += 22, row++)
-          for (
-            let k =
-              -Math.floor((w / 2 - 8 + (row % 2) * 12) / 24) * 24 +
-              (row % 2) * 12;
-            k <= w / 2 - 8;
-            k += 24
-          ) {
-            const jx = (rnd() - 0.5) * 6,
-              jy = (rnd() - 0.5) * 6,
-              x = x0 + ux * d - uy * k + jx,
-              y = y0 + uy * d + ux * k + jy;
-            if (!onPaved(x, y)) cobble(x, y);
-          }
-        // The segment before this one counts once this one is laid, so a
-        // bend's stones don't pile up either.
-        mine.push({
-          a: { x: x0, y: y0 },
-          b: { x: x1, y: y1 },
-          w,
-        });
-        if (mine.length > 1) paved.push(mine[mine.length - 2]);
-      }
-      paved.push(mine[mine.length - 1]);
-    }
-    // Grass grown up to the paths' edges, leaning over the sand (not where
-    // a path meets another, the square or a landing).
-    {
-      const edgeAt = (x: number, y: number) => {
-        const gap = plazaPathGap(x, y).gap;
-        return (
-          gap > -7 &&
-          gap < 2 &&
-          !inSquare(x, y, 1.06) &&
-          !PLAZA_LANDINGS.some(
-            (l) =>
-              ((x - l.x) / (l.rx + 8)) ** 2 + ((y - l.y) / (l.ry + 8)) ** 2 < 1,
-          )
-        );
-      };
-      for (const { pts, w } of PLAZA_PATHS) grassEdge(g, rnd, pts, w, edgeAt);
-    }
-    // plaza square: concentric pavers + elemental mosaic
-    g.save();
-    g.translate(SQ.x, SQ.y);
-    g.scale(1, SQ.ry / SQ.rx);
-    g.fillStyle = "rgba(60,50,30,.35)";
-    g.beginPath();
-    g.arc(0, 14, SQ.rx + 16, 0, 7);
-    g.fill();
-    // The kerb round the square: a raised ring of dressed stone, its
-    // front (south) face in shade below a lit top.
-    g.fillStyle = "#9a8a6c";
-    g.beginPath();
-    g.arc(0, 7, SQ.rx + 10, 0, 7);
-    g.fill();
-    g.fillStyle = "#b9a98a";
-    g.beginPath();
-    g.arc(0, 0, SQ.rx + 10, 0, 7);
-    g.fill();
-    // The grout under the pavers: what shows between them.
-    g.fillStyle = "#bba985";
-    g.beginPath();
-    g.arc(0, 0, SQ.rx, 0, 7);
-    g.fill();
-    const tones = ["#f2e8d4", "#e9dcc2", "#efe2c9", "#e2d3b5", "#f6eedd"];
-    for (let r0 = 130; r0 < SQ.rx; r0 += 30) {
-      const r1 = Math.min(SQ.rx, r0 + 30),
-        n = Math.round((2 * Math.PI * r1) / 44),
-        off = rnd(),
-        edge = r0 > SQ.rx - 40;
-      for (let k = 0; k < n; k++) {
-        const a0 = ((k + off) / n) * Math.PI * 2,
-          a1 = ((k + 1 + off) / n) * Math.PI * 2,
-          c = edge
-            ? GFX.mix("#d2c2a2", "#c4b391", rnd() * 0.6)
-            : tones[Math.floor(rnd() * tones.length)];
-        const paver = (i0: number, i1: number) => {
-          g.beginPath();
-          g.arc(0, 0, r1 - i1, a0 + 0.008, a1 - 0.008);
-          g.arc(0, 0, r0 + i0, a1 - 0.008, a0 + 0.008, true);
-          g.closePath();
-        };
-        // Each paver: its shaded edge, then its face set up and in from it
-        // so a sliver of shade shows on the side away from the light, and a
-        // lit edge on the side toward it (the top left).
-        paver(2.6, 2.6);
-        g.fillStyle = GFX.dk(c, 0.1);
-        g.fill();
-        const mid = (a0 + a1) / 2,
-          lx = Math.cos(mid),
-          ly = Math.sin(mid),
-          // How much this paver's outer edge faces the light (top left).
-          face = -(lx + ly) * 0.7071;
-        g.save();
-        g.translate(-1.2, -1.8);
-        paver(3.2, 3.8);
-        g.fillStyle = c;
-        g.fill();
-        g.restore();
-        g.strokeStyle = `rgba(255,255,255,${0.22 + 0.3 * Math.max(0, -face)})`;
-        g.lineWidth = 2;
-        g.beginPath();
-        g.arc(0, 0, r0 + 3.4, a0 + 0.03, a1 - 0.03);
-        g.stroke();
-        // Now and then a stain or a chip, so the stones read as worn.
-        if (rnd() < 0.18) {
-          const ra = a0 + (a1 - a0) * (0.25 + rnd() * 0.5),
-            rr = r0 + 6 + rnd() * 18;
-          g.fillStyle = "rgba(140,115,75,.16)";
-          g.beginPath();
-          g.ellipse(
-            Math.cos(ra) * rr,
-            Math.sin(ra) * rr,
-            5 + rnd() * 6,
-            3 + rnd() * 3,
-            ra,
-            0,
-            7,
-          );
-          g.fill();
-        }
-      }
-    }
-    g.fillStyle = "#c2b08c";
-    g.beginPath();
-    g.arc(0, 0, 130, 0, 7);
-    g.fill();
-    g.fillStyle = "#e9dcc2";
-    g.beginPath();
-    g.arc(0, 0, 127, 0, 7);
-    g.fill();
-    const EL = [
-      "#ffd84a",
-      "#ff7a45",
-      "#4fb3ff",
-      "#7fe7ff",
-      "#fff1a8",
-      "#c47dff",
-      "#c8955a",
-      "#8a6bff",
-    ];
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-      g.save();
-      g.rotate(a);
-      const ray = () => {
-        g.beginPath();
-        g.moveTo(0, -60);
-        g.lineTo(150, -10);
-        g.lineTo(220, 0);
-        g.lineTo(150, 10);
-        g.lineTo(0, 60);
-        g.closePath();
-      };
-      ray();
-      g.fillStyle = GFX.rgba(EL[i], 0.5);
-      g.fill();
-      // Set in small tiles, with a fine dark edge and a bright spine.
-      g.save();
-      g.clip();
-      g.strokeStyle = "rgba(255,255,255,.28)";
-      g.lineWidth = 1;
-      g.beginPath();
-      for (let t = 14; t < 222; t += 12) {
-        g.moveTo(t, -62);
-        g.lineTo(t, 62);
-      }
-      g.moveTo(0, -24);
-      g.lineTo(222, -24);
-      g.moveTo(0, 24);
-      g.lineTo(222, 24);
-      g.stroke();
-      g.restore();
-      ray();
-      g.strokeStyle = GFX.rgba(GFX.dk(EL[i], 0.4), 0.55);
-      g.lineWidth = 1.5;
-      g.stroke();
-      g.strokeStyle = "rgba(255,255,255,.55)";
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.moveTo(8, 0);
-      g.lineTo(212, 0);
-      g.stroke();
-      g.restore();
-    }
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 - Math.PI / 2,
-        x = Math.cos(a) * (SQ.rx - 70),
-        y = Math.sin(a) * (SQ.rx - 70);
-      g.fillStyle = "#a99877";
-      g.beginPath();
-      g.arc(x + 1, y + 2.5, 25, 0, 7);
-      g.fill();
-      g.fillStyle = "#f8f2e4";
-      g.beginPath();
-      g.arc(x, y, 24, 0, 7);
-      g.fill();
-      g.strokeStyle = "rgba(180,160,120,.7)";
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.arc(x, y, 19.5, 0, 7);
-      g.stroke();
-      g.fillStyle = GFX.dk(EL[i], 0.25);
-      g.beginPath();
-      g.arc(x, y, 15, 0, 7);
-      g.fill();
-      g.fillStyle = EL[i];
-      g.beginPath();
-      g.arc(x - 0.6, y - 1, 13.6, 0, 7);
-      g.fill();
-      g.fillStyle = "rgba(255,255,255,.6)";
-      g.beginPath();
-      g.arc(x - 5, y - 5, 5, 0, 7);
-      g.fill();
-    }
-    g.restore();
-    // bounce pads
-    PADS.forEach(([x, y]) => {
-      g.fillStyle = "rgba(20,25,60,.45)";
-      g.beginPath();
-      g.ellipse(x, y + 6, 52, 32, 0, 0, 7);
-      g.fill();
-      g.fillStyle = "#2a3170";
-      g.beginPath();
-      g.ellipse(x, y + 3, 50, 31, 0, 0, 7);
-      g.fill();
-      const gr = g.createRadialGradient(x - 12, y - 8, 4, x, y, 48);
-      gr.addColorStop(0, "#c8f0ff");
-      gr.addColorStop(0.5, "#5f8cff");
-      gr.addColorStop(1, "#3a4fd0");
-      g.fillStyle = gr;
-      g.beginPath();
-      g.ellipse(x, y, 47, 29, 0, 0, 7);
-      g.fill();
-      g.strokeStyle = "rgba(255,255,255,.75)";
-      g.lineWidth = 3;
-      g.beginPath();
-      g.ellipse(x, y, 30, 18, 0, 0, 7);
-      g.stroke();
-      g.fillStyle = "#fff";
-      g.beginPath();
-      g.moveTo(x, y - 12);
-      g.lineTo(x + 9, y - 2);
-      g.lineTo(x + 4, y - 2);
-      g.lineTo(x + 4, y + 8);
-      g.lineTo(x - 4, y + 8);
-      g.lineTo(x - 4, y - 2);
-      g.lineTo(x - 9, y - 2);
-      g.closePath();
-      g.fill();
-    });
-    // track: rubber surface with lanes
-    g.save();
-    g.fillStyle = "rgba(60,30,20,.35)";
-    g.beginPath();
-    g.ellipse(
-      TRACK.cx,
-      TRACK.cy + 10,
-      TRACK.ro[0] + 14,
-      TRACK.ro[1] + 14,
-      0,
-      0,
-      7,
-    );
-    g.fill();
-    // The ring: two closed ellipses of exactly one turn each. (Drawn to
-    // 7 radians, more than a turn, the overlap and the join between the two
-    // cut a wedge out of the lane with "evenodd".)
-    g.beginPath();
-    g.moveTo(TRACK.cx + TRACK.ro[0], TRACK.cy);
-    g.ellipse(TRACK.cx, TRACK.cy, TRACK.ro[0], TRACK.ro[1], 0, 0, Math.PI * 2);
-    g.closePath();
-    g.moveTo(TRACK.cx + TRACK.ri[0], TRACK.cy);
-    g.ellipse(
-      TRACK.cx,
-      TRACK.cy,
-      TRACK.ri[0],
-      TRACK.ri[1],
-      0,
-      0,
-      Math.PI * 2,
-      true,
-    );
-    g.closePath();
-    const tg = g.createLinearGradient(
-      0,
-      TRACK.cy - TRACK.ro[1],
-      0,
-      TRACK.cy + TRACK.ro[1],
-    );
-    tg.addColorStop(0, "#e8735a");
-    tg.addColorStop(1, "#c9503c");
-    g.fillStyle = tg;
-    g.fill("evenodd");
-    g.restore();
-    for (let i = 0; i < 3000; i++) {
-      const a = rnd() * Math.PI * 2,
-        k = rnd(),
-        p = trackPt(a, k);
-      g.fillStyle =
-        rnd() < 0.5 ? "rgba(255,255,255,.08)" : "rgba(80,20,10,.08)";
-      g.fillRect(p.x, p.y, 2, 2);
-    }
-    g.strokeStyle = "#fff5ea";
-    g.lineWidth = 4;
-    [TRACK.ro, TRACK.ri].forEach(([a, b]) => {
-      g.beginPath();
-      g.ellipse(TRACK.cx, TRACK.cy, a, b, 0, 0, 7);
-      g.stroke();
-    });
-    g.lineWidth = 2.5;
-    g.strokeStyle = "rgba(255,245,234,.7)";
-    [1 / 3, 2 / 3].forEach((k) => {
-      g.beginPath();
-      g.ellipse(
-        TRACK.cx,
-        TRACK.cy,
-        TRACK.ri[0] + (TRACK.ro[0] - TRACK.ri[0]) * k,
-        TRACK.ri[1] + (TRACK.ro[1] - TRACK.ri[1]) * k,
-        0,
-        0,
-        7,
-      );
-      g.stroke();
-    });
-    const y0 = TRACK.cy - TRACK.ro[1],
-      y1 = TRACK.cy - TRACK.ri[1];
-    for (let y = y0, i = 0; y < y1; y += 12, i++)
-      for (let k = 0; k < 3; k++) {
-        g.fillStyle = (i + k) % 2 ? "#1c1c24" : "#fafafa";
-        g.fillRect(TRACK.cx - 18 + k * 12, y, 12, 12);
-      }
-    {
-      // Lane numbers just past the start line, and arrows the way you run.
-      g.font = `400 22px ${canvasDisplay()}`;
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillStyle = "rgba(255,245,234,.85)";
-      const lw = (TRACK.ro[1] - TRACK.ri[1]) / 3;
-      for (let k = 0; k < 3; k++) {
-        const y = TRACK.cy - TRACK.ri[1] - lw * (k + 0.5);
-        g.fillText(String(k + 1), TRACK.cx + 42, y + 1);
-        g.beginPath();
-        g.moveTo(TRACK.cx + 66, y - 5);
-        g.lineTo(TRACK.cx + 78, y);
-        g.lineTo(TRACK.cx + 66, y + 5);
-        g.closePath();
-        g.fill();
-      }
-      g.textBaseline = "alphabetic";
-    }
-    g.save();
-    g.beginPath();
-    g.ellipse(TRACK.cx, TRACK.cy, TRACK.ri[0] - 3, TRACK.ri[1] - 3, 0, 0, 7);
-    g.clip();
-    for (let i = 0; i < 10; i++) {
-      g.fillStyle = i % 2 ? "rgba(140,210,100,.35)" : "rgba(80,150,60,.25)";
-      g.fillRect(TRACK.cx - 270 + i * 54, TRACK.cy - 180, 54, 360);
-    }
-    g.restore();
-    // The infield's kerb: a low concrete ring just inside the lane, lit
-    // on its top, with the infield in its shadow along the north side.
-    g.save();
-    g.lineWidth = 7;
-    g.strokeStyle = "rgba(30,60,30,.25)";
-    g.beginPath();
-    g.ellipse(
-      TRACK.cx + 1,
-      TRACK.cy + 4,
-      TRACK.ri[0] - 7,
-      TRACK.ri[1] - 7,
-      0,
-      0,
-      7,
-    );
-    g.stroke();
-    g.lineWidth = 6;
-    g.strokeStyle = "#d9d6cc";
-    g.beginPath();
-    g.ellipse(TRACK.cx, TRACK.cy, TRACK.ri[0] - 5, TRACK.ri[1] - 5, 0, 0, 7);
-    g.stroke();
-    g.lineWidth = 2;
-    g.strokeStyle = "#f6f4ee";
-    g.beginPath();
-    g.ellipse(
-      TRACK.cx - 0.6,
-      TRACK.cy - 1.2,
-      TRACK.ri[0] - 5,
-      TRACK.ri[1] - 5,
-      0,
-      0,
-      7,
-    );
-    g.stroke();
-    g.restore();
-    // The lane's rubber worn paler where runners run (lane 1's line).
-    g.save();
-    g.lineWidth = 16;
-    g.strokeStyle = "rgba(255,200,170,.07)";
-    g.beginPath();
-    g.ellipse(TRACK.cx, TRACK.cy, TRACK.ri[0] + 22, TRACK.ri[1] + 22, 0, 0, 7);
-    g.stroke();
-    g.restore();
-    const trackWords = t("plaza.sign.dashTrack");
-    const trackRoom = fitText(
-      g,
-      trackWords,
-      (s) => `400 ${s}px ${canvasDisplay()}`,
-      50,
-      34,
-      TRACK.ri[0] * 1.5,
-    );
-    g.textAlign = "center";
-    g.fillStyle = "rgba(255,255,255,.88)";
-    g.fillText(trackWords, TRACK.cx, TRACK.cy + 18, trackRoom);
-    // pitch: a stadium pitch, painted once (plaza-pitch-art.ts).
-    paintPitch(g, rnd, PITCH);
-    // pond rim stones
-    g.fillStyle = "rgba(40,60,40,.35)";
-    g.beginPath();
-    g.ellipse(POND.x, POND.y + 10, POND.rx + 26, POND.ry + 18, 0, 0, 7);
-    g.fill();
-    // Bank stones: rounded grey stones of mixed sizes, lit top left, with
-    // moss in the joints and grass growing up between them.
-    for (let i = 0; i < 70; i++) {
-      const a = ((i + (rnd() - 0.5) * 0.4) / 70) * Math.PI * 2,
-        x = POND.x + Math.cos(a) * (POND.rx + 10),
-        y = POND.y + Math.sin(a) * (POND.ry + 8);
-      const c = ["#c3c8d2", "#aab0bd", "#d2d6de", "#b6bbb0"][i % 4];
-      stoneAt(g, rnd, x, y, 36 + rnd() * 6, 22 + rnd() * 4, c, a);
-    }
-    for (let i = 0; i < 90; i++) {
-      const a = rnd() * Math.PI * 2,
-        x = POND.x + Math.cos(a) * (POND.rx + 10 + (rnd() - 0.5) * 16),
-        y = POND.y + Math.sin(a) * (POND.ry + 8 + (rnd() - 0.5) * 10);
-      g.fillStyle = rnd() < 0.5 ? "rgba(90,140,70,.55)" : "rgba(130,175,90,.5)";
-      g.beginPath();
-      g.ellipse(x, y, 3 + rnd() * 3, 1.6 + rnd() * 1.2, a, 0, 7);
-      g.fill();
-    }
-    for (let i = 0; i < 40; i++) {
-      const a = rnd() * Math.PI * 2;
-      tuft(
-        g,
-        rnd,
-        POND.x + Math.cos(a) * (POND.rx + 24),
-        POND.y + Math.sin(a) * (POND.ry + 18),
-        0.8 + rnd() * 0.4,
-      );
-    }
-    // runway floor & catwalk
-    g.fillStyle = "rgba(10,5,25,.5)";
-    g.fillRect(
-      STAGE.x0 - 10,
-      STAGE.y0 + 6,
-      STAGE.x1 - STAGE.x0 + 20,
-      STAGE.y1 - STAGE.y0 + 24,
-    );
-    g.fillRect(
-      WALK.x0 - 8,
-      WALK.y0,
-      WALK.x1 - WALK.x0 + 16,
-      WALK.y1 - WALK.y0 + 22,
-    );
-    g.fillStyle = "#231a3d";
-    g.fillRect(STAGE.x0, STAGE.y1, STAGE.x1 - STAGE.x0, 18);
-    g.fillRect(WALK.x0, WALK.y1, WALK.x1 - WALK.x0, 16);
-    const fl = g.createLinearGradient(0, STAGE.y0, 0, STAGE.y1);
-    fl.addColorStop(0, "#3a2b66");
-    fl.addColorStop(1, "#2a1f4c");
-    g.fillStyle = fl;
-    g.fillRect(STAGE.x0, STAGE.y0, STAGE.x1 - STAGE.x0, STAGE.y1 - STAGE.y0);
-    const fw = g.createLinearGradient(WALK.x0, 0, WALK.x1, 0);
-    fw.addColorStop(0, "#2a1f4c");
-    fw.addColorStop(0.5, "#3d2d6e");
-    fw.addColorStop(1, "#2a1f4c");
-    g.fillStyle = fw;
-    g.fillRect(WALK.x0, WALK.y0 - 1, WALK.x1 - WALK.x0, WALK.y1 - WALK.y0 + 1);
-    {
-      // The stage dressed for a show: lacquered boards with a sheen, a gold
-      // star in a ring at its centre, and a pink carpet down the catwalk
-      // with gold piping. (It was a bare purple floor.)
-      const sw = STAGE.x1 - STAGE.x0,
-        sh = STAGE.y1 - STAGE.y0,
-        scx = (STAGE.x0 + STAGE.x1) / 2,
-        scy = (STAGE.y0 + STAGE.y1) / 2;
-      g.save();
-      g.beginPath();
-      g.rect(STAGE.x0, STAGE.y0, sw, sh);
-      g.clip();
-      g.strokeStyle = "rgba(10,6,24,.35)";
-      g.lineWidth = 1;
-      for (let y = STAGE.y0 + 11, r = 0; y < STAGE.y1; y += 11, r++) {
-        g.beginPath();
-        g.moveTo(STAGE.x0, y);
-        g.lineTo(STAGE.x1, y);
-        g.stroke();
-        for (let x = STAGE.x0 + ((r * 53) % 90); x < STAGE.x1; x += 90) {
-          g.beginPath();
-          g.moveTo(x, y - 11);
-          g.lineTo(x, y);
-          g.stroke();
-        }
-      }
-      // The sheen: a soft diagonal band of light across the boards.
-      const sg = g.createLinearGradient(STAGE.x0, STAGE.y0, STAGE.x1, STAGE.y1);
-      sg.addColorStop(0.25, "rgba(255,255,255,0)");
-      sg.addColorStop(0.42, "rgba(255,220,255,.12)");
-      sg.addColorStop(0.5, "rgba(255,255,255,.04)");
-      sg.addColorStop(0.62, "rgba(255,220,255,.1)");
-      sg.addColorStop(0.8, "rgba(255,255,255,0)");
-      g.fillStyle = sg;
-      g.fillRect(STAGE.x0, STAGE.y0, sw, sh);
-      g.restore();
-      // The star in its ring (flattened: the floor is seen at a slant).
-      g.save();
-      g.translate(scx, scy + 4);
-      g.scale(1, 0.5);
-      g.strokeStyle = "rgba(255,214,91,.75)";
-      g.lineWidth = 4;
-      g.beginPath();
-      g.arc(0, 0, 70, 0, 7);
-      g.stroke();
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.arc(0, 0, 80, 0, 7);
-      g.stroke();
-      const star = (r0: number, r1: number) => {
-        g.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const a = -Math.PI / 2 + (i * Math.PI) / 5,
-            r = i % 2 ? r1 : r0;
-          g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-        }
-        g.closePath();
-      };
-      star(56, 23);
-      const st = g.createLinearGradient(0, -56, 0, 56);
-      st.addColorStop(0, "#fff1a8");
-      st.addColorStop(1, "#e0a020");
-      g.fillStyle = st;
-      g.fill();
-      g.strokeStyle = "#8a5a10";
-      g.lineWidth = 2;
-      g.stroke();
-      g.restore();
-      // The catwalk's carpet.
-      const cw = 40,
-        cx0 = (WALK.x0 + WALK.x1) / 2 - cw / 2;
-      const cg = g.createLinearGradient(cx0, 0, cx0 + cw, 0);
-      cg.addColorStop(0, "#d04a8a");
-      cg.addColorStop(0.5, "#ff7fb8");
-      cg.addColorStop(1, "#d04a8a");
-      g.fillStyle = cg;
-      g.fillRect(cx0, STAGE.y1, cw, WALK.y1 - STAGE.y1);
-      g.fillStyle = "#ffd65b";
-      g.fillRect(cx0 - 2, STAGE.y1, 2, WALK.y1 - STAGE.y1);
-      g.fillRect(cx0 + cw, STAGE.y1, 2, WALK.y1 - STAGE.y1);
-      g.fillStyle = "rgba(255,255,255,.18)";
-      for (let y = STAGE.y1 + 8; y < WALK.y1 - 6; y += 16)
-        g.fillRect(cx0 + 6, y, cw - 12, 2);
-      // Steps up at both ends of the stage's front.
-      for (const sx of [STAGE.x0 + 30, STAGE.x1 - 90])
-        for (let k = 0; k < 2; k++) {
-          g.fillStyle = k ? "#3d2d6e" : "#2a1f4c";
-          g.fillRect(sx, STAGE.y1 + 18 + k * 9, 60, 9);
-          g.fillStyle = "rgba(255,214,91,.6)";
-          g.fillRect(sx, STAGE.y1 + 18 + k * 9, 60, 1.5);
-        }
-    }
-    g.strokeStyle = "#ffd65b";
-    g.lineWidth = 3;
-    g.strokeRect(STAGE.x0, STAGE.y0, STAGE.x1 - STAGE.x0, STAGE.y1 - STAGE.y0);
-    g.beginPath();
-    g.moveTo(WALK.x0, WALK.y0);
-    g.lineTo(WALK.x0, WALK.y1);
-    g.lineTo(WALK.x1, WALK.y1);
-    g.lineTo(WALK.x1, WALK.y0);
-    g.stroke();
-    // Bulbs: warm white along the stage's front, pink down the catwalk.
-    // The two rows used to meet where the catwalk joins the stage, white
-    // and pink mixed (STAGE_BULBS, WALK_BULBS keep them apart).
-    const bulb = (x: number, y: number, r: number, c: string) => {
-      g.fillStyle = "#15102a";
-      g.beginPath();
-      g.arc(x, y + 0.6, r + 1.6, 0, 7);
-      g.fill();
-      g.fillStyle = c;
-      g.beginPath();
-      g.arc(x, y, r, 0, 7);
-      g.fill();
-      g.fillStyle = "rgba(255,255,255,.85)";
-      g.beginPath();
-      g.arc(x - r * 0.35, y - r * 0.35, r * 0.35, 0, 7);
-      g.fill();
-    };
-    for (const [x, y] of STAGE_BULBS) bulb(x, y, 3, "#fff4c2");
-    for (const [x, y] of WALK_BULBS) bulb(x, y, 2.6, "#ff9bd2");
-    // photo spot pad
-    // (On the landing's stones, so a warm outline that shows on them.)
-    g.fillStyle = "rgba(255,255,255,.14)";
-    g.beginPath();
-    g.ellipse(PHOTO.x, PHOTO.y + 30, 74, 40, 0, 0, 7);
-    g.fill();
-    g.strokeStyle = "rgba(150,110,50,.75)";
-    g.setLineDash([8, 8]);
-    g.lineWidth = 2.5;
-    g.stroke();
-    g.setLineDash([]);
-    // The flower border along the south fence. (It was rows of vegetable
-    // beds, left from the Farm that has gone: now a park's flower walk, a
-    // trimmed box hedge with beds of tulips in drifts of one colour.)
-    g.fillStyle = "#5fa444";
-    g.fillRect(0, GATE.y + 20, W, H - GATE.y - 20);
-    {
-      const y0 = GATE.y + 34,
-        y1 = H - 8;
-      const BLOOM = [
-        ["#ff6f9a", "#ffd0de"],
-        ["#ffd65b", "#fff4b8"],
-        ["#ffffff", "#ffe9f2"],
-        ["#c47dff", "#ecd6ff"],
-        ["#ff8a3d", "#ffd2a8"],
-        ["#4fb3ff", "#d3ecff"],
-      ];
-      for (let x = 30, k = 0; x < W - 30; k++) {
-        const w = 150 + ((k * 37) % 60);
-        if (Math.abs(x + w / 2 - GATE.x) < 110 + w / 2) {
-          x += 40;
-          continue;
-        }
-        // The bed: dark soil inside a clipped box edge.
-        g.fillStyle = "#3f8a37";
-        g.beginPath();
-        g.roundRect(x - 6, y0 - 6, w + 12, y1 - y0 + 12, 14);
-        g.fill();
-        g.fillStyle = "#6a4a2c";
-        g.beginPath();
-        g.roundRect(x, y0, w, y1 - y0, 10);
-        g.fill();
-        g.fillStyle = "rgba(255,255,255,.08)";
-        for (let i = 0; i < 40; i++)
-          g.fillRect(x + rnd() * w, y0 + rnd() * (y1 - y0), 2, 2);
-        // Box hedge highlights along its top edge.
-        g.fillStyle = "#5fb34c";
-        for (let hx = x; hx < x + w; hx += 12) {
-          g.beginPath();
-          g.arc(hx + 6, y0 - 4, 5, 0, 7);
-          g.fill();
-        }
-        // Tulips: leaves, then a cup of petals, in rows staggered.
-        const [c, hi] = BLOOM[k % BLOOM.length];
-        for (let ty = y0 + 12, row = 0; ty < y1 - 4; ty += 14, row++)
-          for (let tx = x + 10 + (row % 2) * 8; tx < x + w - 8; tx += 16) {
-            const jx = (rnd() - 0.5) * 4,
-              jy = (rnd() - 0.5) * 3;
-            g.fillStyle = "#3f9a3a";
-            g.beginPath();
-            g.ellipse(tx + jx - 3, ty + jy + 2, 2, 5, -0.5, 0, 7);
-            g.ellipse(tx + jx + 3, ty + jy + 2, 2, 5, 0.5, 0, 7);
-            g.fill();
-            g.fillStyle = c;
-            g.beginPath();
-            g.moveTo(tx + jx - 4.5, ty + jy - 6);
-            g.lineTo(tx + jx - 2, ty + jy - 3);
-            g.lineTo(tx + jx, ty + jy - 7);
-            g.lineTo(tx + jx + 2, ty + jy - 3);
-            g.lineTo(tx + jx + 4.5, ty + jy - 6);
-            g.quadraticCurveTo(tx + jx + 5, ty + jy + 1, tx + jx, ty + jy + 1);
-            g.quadraticCurveTo(
-              tx + jx - 5,
-              ty + jy + 1,
-              tx + jx - 4.5,
-              ty + jy - 6,
-            );
-            g.fill();
-            g.fillStyle = hi;
-            g.fillRect(tx + jx - 2.5, ty + jy - 4, 1.5, 3);
-          }
-        x += w + 26;
-      }
-    }
-    // The south fence: pickets with pointed tops, lit on their left, each
-    // throwing a short shadow down-right, and two rails with a lit top
-    // edge and grain.
-    for (let x = 10; x < W; x += 30) {
-      if (Math.abs(x - GATE.x) < 72) continue;
-      g.fillStyle = "rgba(30,50,20,.28)";
-      g.beginPath();
-      g.ellipse(x + 9, GATE.y + 31, 8, 3, 0, 0, 7);
-      g.fill();
-      const picket = () => {
-        g.beginPath();
-        g.moveTo(x, GATE.y + 30);
-        g.lineTo(x, GATE.y + 4);
-        g.lineTo(x + 5, GATE.y - 2);
-        g.lineTo(x + 10, GATE.y + 4);
-        g.lineTo(x + 10, GATE.y + 30);
-        g.closePath();
-      };
-      picket();
-      g.fillStyle = "#8f6034";
-      g.fill();
-      g.fillStyle = "#b57d45";
-      g.fillRect(x + 1, GATE.y + 4, 5, 26);
-      g.fillStyle = "rgba(255,228,180,.55)";
-      g.fillRect(x + 1, GATE.y + 4, 1.4, 26);
-      g.strokeStyle = "#5e3c1e";
-      g.lineWidth = 1;
-      picket();
-      g.stroke();
-      g.strokeStyle = "rgba(94,60,30,.4)";
-      g.beginPath();
-      g.moveTo(x + 6.5, GATE.y + 8);
-      g.lineTo(x + 6, GATE.y + 26);
-      g.stroke();
-    }
-    for (const [x0, x1] of [
-      [0, GATE.x - 72],
-      [GATE.x + 72, W],
-    ])
-      for (const ry of [GATE.y + 10, GATE.y + 21]) {
-        g.fillStyle = "#8f6034";
-        g.fillRect(x0, ry, x1 - x0, 5);
-        g.fillStyle = "#c48a4a";
-        g.fillRect(x0, ry, x1 - x0, 2);
-        g.fillStyle = "rgba(60,40,20,.25)";
-        g.fillRect(x0, ry + 5, x1 - x0, 1.5);
-        g.strokeStyle = "rgba(94,60,30,.35)";
-        g.lineWidth = 0.7;
-        g.beginPath();
-        for (let gx = x0 + 12; gx < x1; gx += 47) {
-          g.moveTo(gx, ry + 3.2);
-          g.lineTo(gx + 16, ry + 3.4);
-        }
-        g.stroke();
-      }
-    // The river bank's verge and railing along the north edge, and the
-    // world past the edges.
-    paintVerge(g);
-    paintSurroundings(g);
-    g.setTransform(1, 0, 0, 1, 0, 0);
-  }
   /** The map board's small picture of the Plaza: made once, with the
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
-  let boardPic: ReturnType<typeof paintPlazaMap> | null = null;
+  let boardPic: HTMLCanvasElement | HTMLImageElement | null = null;
   function prep() {
-    paintBg();
-    boardPic = paintPlazaMap(bg, GM, 264);
+    paintGround(bg);
+    // Painted when the game was built; drawn here if it didn't load.
+    boardPic = paintedMap(264) ?? paintPlazaMap(bg, GM, 264);
     // The animals' now-and-then poses (a duck's dabble, a flock's
     // wingbeat), so none is baked mid-visit the first time it comes.
     GFX.warmAnimalPoses();
@@ -1361,28 +458,22 @@ export function openPlaza(options: PlazaScreenOptions) {
   const art = new Map<string, FighterImage>();
   // The <img> (its src shows in cards and the feed) carries `sprite`, the
   // bitmap the canvas draws once it is painted (see plaza-sprite.ts).
-  // `colour`: the all-fighter Skin slot (a palette such as candy-colours),
-  // shown when no champion skin is worn, as in battle and on portraits.
-  const imageFor = (
-    character: string,
-    skin: SkinLook | null,
-    colour: string | null = null,
-  ) => {
-    const key = `${character}:${skin?.skin ?? ""}:${skin?.stage ?? 1}:${colour ?? ""}`;
+  const imageFor = (character: string, skin: SkinLook | null) => {
+    const key = `${character}:${skin?.skin ?? ""}:${skin?.stage ?? 1}`;
     let im = art.get(key);
     if (!im) {
       im = new Image() as FighterImage;
       im.decoding = "async";
-      im.src = options.art(character, skin, false, colour);
+      im.src = options.art(character, skin, false);
       im.sprite = null;
-      bakeSprite(im, options.art(character, skin, true, colour)).then(
+      bakeSprite(im, options.art(character, skin, true)).then(
         (sprite) => ((im as FighterImage).sprite = sprite),
         () => {},
       );
       // The back and side views, painted the first time someone shows them
       // (plaza-view.ts): most fighters on screen stand facing the camera.
       im.views = new Map();
-      im.look = [character, skin, colour];
+      im.look = [character, skin];
       art.set(key, im);
     }
     return im;
@@ -1428,11 +519,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!v) {
       v = { sprite: null };
       im.views.set(b.view, v);
-      const [character, skin, colour] = im.look,
+      const [character, skin] = im.look,
         view = b.view;
       viewQueue.push({
         v,
-        art: (flat: Flat) => options.art(character, skin, flat, colour, view),
+        art: (flat: Flat) => options.art(character, skin, flat, view),
       });
       paintNextView();
     }
@@ -1461,7 +552,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       name: options.playerName(),
       character: options.character,
       skin: null,
-      colour: null,
       img: imageFor(options.character, null),
       emote: null,
       emoteT: 0,
@@ -2502,6 +1592,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   ];
   /** Stop a walk Go or a click started: you're steering yourself now. */
   function cancelWalk() {
+    mapWalk.stopped();
     target = null;
     route = [];
     routeEnd = null;
@@ -2525,6 +1616,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     walkEnd: Pt | null = null,
     walkAgain = 0;
   function walkTo(w: Pt, click = false, again = false) {
+    // Another walk takes the map's walk over; the same one found again
+    // (held up on the way, or ended short) carries on.
+    if (!again && w !== routeEnd) mapWalk.stopped();
     routeEnd = w;
     route = plazaPath(P, w);
     const end = route[route.length - 1];
@@ -2832,8 +1926,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
     // painted the first time this look emotes.
-    if (EMOTE_MOVES[e])
-      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
+    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, "down", true);
     // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
     // heart, a giggle, a dance as long as theirs, a cheer for the rest.
     b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
@@ -2852,7 +1945,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.pairT = PLAZA_PAIR.playSeconds;
     b.partner = null;
     if (EMOTE_MOVES[pair.id])
-      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
+      b.rig = plazaRig(b.character, b.skin, "down", true);
     b.emote = pair.icon;
     b.emoteT = PLAZA_PAIR.playSeconds;
     b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
@@ -2995,6 +2088,22 @@ export function openPlaza(options: PlazaScreenOptions) {
       icon: "map",
       act: () => showMap(),
     },
+    // The story's Trailhead, at the south gate (docs/story/04-systems.md
+    // on claude/story-design, section 8): only while story screens are
+    // allowed, when the hub hands over openStory.
+    ...(options.openStory
+      ? [
+          {
+            id: "story",
+            x: GATE.x,
+            y: GATE.y - 40,
+            r: 100,
+            label: t("storymap.kicker"),
+            icon: "signpost",
+            act: options.openStory,
+          },
+        ]
+      : []),
     {
       id: "leader",
       x: LEADER.x,
@@ -3203,7 +2312,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   within(need("pz-fishbook"), '[data-fb="close"]').onclick = hideFishBook;
 
   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
-  let mapPic: ReturnType<typeof paintPlazaMap> | null = null,
+  let mapPic: HTMLCanvasElement | HTMLImageElement | null = null,
     mapDotsAt = 0;
   const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
@@ -3212,7 +2321,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
     );
   function renderMap() {
-    if (!mapPic) mapPic = paintPlazaMap(bg, GM, 900);
+    if (!mapPic) mapPic = paintedMap(900) ?? paintPlazaMap(bg, GM, 900);
     const cvm = need<HTMLCanvasElement>("pz-map-cv");
     if (cvm.width !== mapPic.width) {
       cvm.width = mapPic.width;
@@ -3266,7 +2375,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (mapOpen()) hideMap();
     if (fishing.active) exitFishing();
     walkTo({ x: p.x, y: p.y }, true);
-    pzToast(t("plaza.map.walking", { place: placeName(p) }));
+    mapWalk.started(t("plaza.map.walking", { place: placeName(p) }));
   }
   within(need("pz-map"), '[data-map="close"]').onclick = hideMap;
   need("pz-map").addEventListener("click", (e) => {
@@ -3290,30 +2399,21 @@ export function openPlaza(options: PlazaScreenOptions) {
     giftsLeft = Math.max(0, n | 0);
     need("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
     need("pz-treat").classList.toggle("empty", giftsLeft < 1);
-    if (giftsLeft > 0) giftHint();
+    if (giftsLeft > 0) hint.ask();
   }
-  /** Once per device, with boxes to toss: what they are for (How to play,
-   * Plaza & friends, has the rest). */
-  let giftHinted = false;
-  function giftHint() {
-    if (giftHinted) return;
-    giftHinted = true;
-    try {
-      if (localStorage.getItem("ea-plaza-gift-hint") === "1") return;
-      localStorage.setItem("ea-plaza-gift-hint", "1");
-    } catch {
-      return;
-    }
-    setTimeout(() => {
-      if (!layer.isConnected) return;
+  /** Once per device, with boxes to toss: what they are for. */
+  const hint = giftHint(
+    (cb) => readyWaiters.push(cb),
+    () => {
       feed(
         null,
         `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
       );
       // Phones show no feed.
       pzToast(t("plaza.gift.hintToast"));
-    }, 3500);
-  }
+    },
+    () => options.onScreen(),
+  );
   function tossGift() {
     if (giftBusy) return;
     if (giftsLeft < 1) return pzToast(t("plaza.gift.none"));
@@ -3370,7 +2470,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     },
     posOf: (id) => {
       const b = id === meId ? P : others.get(id);
-      return b ? { x: b.x, y: b.y } : null;
+      return b ? { x: b.x, y: b.y, character: b.character } : null;
     },
     bodies: () => [
       { id: meId, x: P.x, y: P.y },
@@ -3434,6 +2534,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Stop walking on the server too (the scene pauses behind the polaroid). */
   function standStill() {
     keys.clear();
+    mapWalk.stopped();
     target = null;
     walkGoal = null;
     joyReset();
@@ -3928,11 +3029,10 @@ export function openPlaza(options: PlazaScreenOptions) {
           bot: !!p.bot,
           character: p.character,
           skin: p.skin,
-          colour: p.look?.skin ?? null,
           aura: p.look?.aura ?? null,
           entrance: p.look?.entrance ?? null,
           victory: p.look?.victory ?? null,
-          img: imageFor(p.character, p.skin, p.look?.skin ?? null),
+          img: imageFor(p.character, p.skin),
           pet: petFor(b.pet, p.pet),
         });
         // Their wardrobe comes a moment after they do.
@@ -4046,17 +3146,12 @@ export function openPlaza(options: PlazaScreenOptions) {
           bot: !!p?.bot,
           character: p?.character ?? "voltkit",
           skin: p?.skin ?? null,
-          colour: p?.look?.skin ?? null,
           aura: p?.look?.aura ?? null,
           entrance: p?.look?.entrance ?? null,
           victory: p?.look?.victory ?? null,
           // Arrived while you're here (not in the crowd you joined).
           arrived: performance.now() - enteredAt > 1500 ? performance.now() : 0,
-          img: imageFor(
-            p?.character ?? "voltkit",
-            p?.skin ?? null,
-            p?.look?.skin ?? null,
-          ),
+          img: imageFor(p?.character ?? "voltkit", p?.skin ?? null),
           pet: petFor(null, p?.pet),
           emoteIdx: 0,
         });
@@ -4216,6 +3311,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * The night's light map: each lamp, floodlight and lit window lifts the
    * darkness around it, so what it lights keeps its colours.
    */
+  /** Pools 15% stronger, to read on the painted ground (LEAD, 21 Dec). */
+  const NIGHT_LIFT = 1.15;
   /** A soft disc of one colour for the night's glows, made once. */
   const GLOW_DISCS = new Map();
   function glowDisc(c: string) {
@@ -4245,7 +3342,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     nightLight.follow(g);
     const L = (x: number, y: number, r: number, k: number, flat: number) => {
       if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
-      nightLight.light(x, y, r, k * n, flat);
+      nightLight.light(x, y, r, Math.min(1, k * NIGHT_LIFT) * n, flat);
     };
     for (const l of LAMPS) L(l.x, l.y - 6, 150, 0.48, 0.6);
     for (const f of FLOOD) L(f.x, f.y - 40, 320, 0.45, 0.66);
@@ -4263,7 +3360,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     nightLight.end(g);
   }
   function drawLamp(g: CanvasRenderingContext2D, l: (typeof LAMPS)[number]) {
-    GFX.shadow(g, l.x + 6, l.y + 2, 18, 6);
     GFX.blit(g, GFX.lamp(), l.x, l.y + 4, PLAZA_SCALE.lamp);
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
@@ -4545,7 +3641,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     i: number,
     time: number,
   ) {
-    GFX.shadow(g, x + 2, y + 1, 6, 2);
+    GFX.shadow(g, x, y + 1, 6, 2.2);
     g.fillStyle = "#f6f6f6";
     g.fillRect(x - 1.5, y - 44, 3, 44);
     g.fillStyle = "#c9c9c9";
@@ -4694,7 +3790,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     f: (typeof FLOOD)[number],
     n: number,
   ) {
-    GFX.shadow(g, f.x + 10, f.y + 2, 18, 6);
     // Baked mast, lit at night (plaza-pitch-art.ts).
     GFX.blit(g, floodMast(n > 0.3), f.x, f.y);
   }
@@ -5070,7 +4165,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   function drawLeader(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = LEADER;
-    GFX.shadow(g, x + 10, y + 3, 92, 14, 0.25);
     GFX.blit(g, leaderSprite(), x, y);
     // Bulbs along the top, chasing.
     for (let i = 0; i < 9; i++) {
@@ -5189,7 +4283,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       mh = Math.round((mw * H) / W),
       mx = -mw / 2,
       my = -134;
-    g.drawImage(boardPic as HTMLCanvasElement, mx, my, mw, mh);
+    g.drawImage(boardPic as CanvasImageSource, mx, my, mw, mh);
     g.strokeStyle = "rgba(60,30,10,.6)";
     g.lineWidth = 1.5;
     g.strokeRect(mx, my, mw, mh);
@@ -5257,20 +4351,22 @@ export function openPlaza(options: PlazaScreenOptions) {
     return (boardTry = spr);
   }
   function drawBoard(g: CanvasRenderingContext2D) {
-    GFX.shadow(g, BOARD.x + 8, BOARD.y + 2, 76, 14);
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
   function drawGate(g: CanvasRenderingContext2D) {
-    // The flower arch, baked (plaza-props-art.ts).
+    // The flower arch, baked (plaza-props-art.ts); while the story is
+    // open, its name over the arch, as the Photo Spot's sign.
     GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
+    if (options.openStory)
+      trailSign.draw(g, signWords(t("storymap.kicker"), 22));
   }
+  const trailSign = createHudFade(GATE.x, GATE.y - 206, viewOf); // HUD fade
   const HK = PLAZA_SCALE.house;
   function drawHouse(
     g: CanvasRenderingContext2D,
     h: (typeof HOUSES)[number],
     n: number,
   ) {
-    GFX.shadow(g, h.x + 30 * HK, h.y + 4, 110 * HK, 22 * HK);
     GFX.blit(g, h.spr, h.x, h.y, HK);
     if (n > 0.05 && h.spr.win)
       h.spr.win.forEach(([wx, wy, ww, wh]) => {
@@ -5288,6 +4384,35 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
     }
   }
+  /**
+   * A tag's alpha this frame: it eases out while its box on the screen
+   * (the name, and the title over it) sits under the HUD, and back in once
+   * clear (plaza-hud-cover.ts). The name's width is measured once per name.
+   */
+  function tagAlpha(
+    g: CanvasRenderingContext2D,
+    b: Figure,
+    ny: number,
+    art: PlazaTitleArt | null,
+    time: number,
+  ) {
+    if (b.tagFor !== b.name) {
+      b.tagFor = b.name;
+      b.tagW = g.measureText(b.name).width;
+    }
+    const half =
+        Math.max(b.tagW ?? 0, art && b.titleShown !== false ? art.w : 0) / 2,
+      top = art && b.titleShown !== false ? ny - 16 - art.h / 2 : ny - 13,
+      covered = underCover(
+        screenBox(viewOf(), b.x - half, top, b.x + half, ny + 4),
+        hudCovers.rects(),
+      ),
+      dt = b.tagAt === undefined ? 1 : time - b.tagAt;
+    b.tagAt = time;
+    b.tagCovered = covered;
+    b.tagAlpha = stepTagAlpha(b.tagAlpha ?? (covered ? 0 : 1), covered, dt);
+    return b.tagAlpha;
+  }
   function drawBody(
     g: CanvasRenderingContext2D,
     b: Figure,
@@ -5295,34 +4420,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     photo: boolean,
   ) {
     const s = PLAZA_SPRITE_PX;
-    const sh = 1 - Math.min(0.6, b.z / 220);
-    g.fillStyle = "rgba(0,0,0,.28)";
-    g.beginPath();
-    // The champion's ground point and footprint, as everywhere (ground.ts).
-    const ground = plazaGround(b.character);
-    g.ellipse(
-      b.x,
-      plazaGroundY(b),
-      24 * sh * ground.wide,
-      24 * BATTLE_GROUND_FLAT * sh * ground.wide,
-      0,
-      0,
-      7,
-    );
-    g.fill();
-    if (b.me && !photo) {
-      g.strokeStyle = b.buff > 0 ? "#ffd84a" : "#ffd65b";
-      g.lineWidth = 2.5;
-      g.beginPath();
-      g.ellipse(b.x, b.y, 29, 11, 0, 0, 7);
-      g.stroke();
-      if (b.buff > 0) {
-        g.strokeStyle = `rgba(255,216,74,${0.4 + 0.3 * Math.sin(time * 10)})`;
-        g.beginPath();
-        g.ellipse(b.x, b.y, 36, 14, 0, 0, 7);
-        g.stroke();
-      }
-    }
+    // Its shadow and your ring, on the champion's ground point and
+    // footprint, where its Aura lies (plaza-ground-marks.ts).
+    drawGroundMarks(g, b, { me: !!b.me && !photo, buff: b.buff, time });
     const sp = spriteOf(b);
     if (!sp) return;
     const move = rigMove(b);
@@ -5343,32 +4443,23 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawSprite(g, sp, tr.x, tr.y - tr.z, s, b.face, 0, 0);
     }
     g.globalAlpha = 1;
-    if (move) {
-      // A pair steps toward each other (drawn only: where they stand
-      // doesn't change), so a hug reaches and a high five meets.
-      const step = move.step * b.face;
-      drawPlazaRig(
-        g,
-        b.rig as PlazaRig,
-        move.pose,
-        b.x + step,
-        b.y - b.z - bob,
-        s,
-        PLAZA_SPRITE_TOP,
-        b.face,
-      );
-    } else if (gait)
-      drawPlazaRig(
-        g,
-        gait.rig,
-        gait.pose,
-        b.x,
-        b.y - b.z - bob,
-        s,
-        PLAZA_SPRITE_TOP,
-        b.face,
-      );
-    else drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
+    // The body itself, kept for whatever draws it again this frame (the
+    // runway's night relight). A pair steps toward each other (drawn only:
+    // where they stand doesn't change), so a hug reaches and a high five
+    // meets.
+    b.look = {
+      time,
+      sprite: sp,
+      rig: move
+        ? { rig: b.rig as PlazaRig, pose: move.pose }
+        : gait && { rig: gait.rig, pose: gait.pose },
+      x: b.x + (move ? move.step * b.face : 0),
+      feet: b.y - b.z - bob,
+      face: b.face,
+      rot,
+      sq,
+    };
+    drawFigure(g, b.look);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -5384,17 +4475,25 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.fillStyle = b.me ? "#ffd65b" : b.bot ? "#aebbe0" : "#fff";
     const ny = b.y - b.z - s * 0.92 - 6;
     g.lineJoin = "round";
-    g.strokeText(b.name, b.x, ny);
-    g.fillText(b.name, b.x, ny);
     // Their title, over the name (plaza-title-art.ts): painted once, then
     // stamped. What moves in a high tier's plays for you and the nearest
     // few only, never on Low graphics or with Reduce motion.
+    const art = b.title
+      ? plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z)
+      : null;
+    // Under a piece of HUD the tag (name and title) fades out, and back in
+    // once clear (plaza-hud-cover.ts); a photo shows every tag.
+    const tagA = photo ? 1 : tagAlpha(g, b, ny, art, time);
+    g.globalAlpha = tagA;
+    if (tagA > 0) {
+      g.strokeText(b.name, b.x, ny);
+      g.fillText(b.name, b.x, ny);
+    }
     let lift = 0;
-    if (b.title) {
+    if (b.title && art) {
       lift = PLAZA_TITLE_LIFT;
-      const art = plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z),
-        moving = !photo && !low && !reduced && fullFx.has(b);
-      if (b.titleShown !== false)
+      const moving = !photo && !low && !reduced && fullFx.has(b);
+      if (b.titleShown !== false && tagA > 0)
         drawPlazaTitle(g, art, b.x, ny - 16, time, moving);
       // What was drawn (tests); a title waiting for room (pickTitles)
       // keeps its tier.
@@ -5406,6 +4505,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (b.titleTier) b.titleTier = null;
       b.titleY = null;
     }
+    g.globalAlpha = 1;
     if (b.emoteT > 0) {
       const a = Math.max(
         0,
@@ -5550,7 +4650,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (rot || sq || !gaitSet.has(b)) return null;
     const view = b.view ?? "down",
       // (Yours first: others' parts wait their turn.)
-      rig = plazaRig(b.character, b.skin, b.colour, view, b === P);
+      rig = plazaRig(b.character, b.skin, view, b === P);
     if (!rig.ready) return null;
     b.gaitPose = gaitPose(
       {
@@ -5566,26 +4666,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.gaitPose ?? restPose(),
     );
     return { rig, pose: b.gaitPose };
-  }
-  // The front art carries its tail, lantern or staff on its right side, so
-  // as drawn it reads as walking left: mirror it to walk right (it was
-  // mirrored to walk left, and everyone seemed to walk backwards).
-  function drawSprite(
-    g: CanvasRenderingContext2D,
-    im: CanvasImageSource,
-    x: number,
-    y: number,
-    s: number,
-    face: number,
-    rot: number,
-    sq: number,
-  ) {
-    g.save();
-    g.translate(x, y);
-    if (rot) g.rotate(rot);
-    g.scale((face > 0 ? -1 : 1) * (1 + sq), 1 - sq);
-    placeSprite(g, im, s);
-    g.restore();
   }
   function drawBall(g: CanvasRenderingContext2D) {
     if (ball.lock > 0 && ball.lock < 1.3) return;
@@ -5664,7 +4744,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         const k = (time * 0.35 + i * 0.27) % 1,
           [ox, oy] = POND_RINGS[i];
         if (k > 0.75) continue;
-        g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k / 0.75)})`;
+        g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(k / 0.75)})`;
         g.lineWidth = 1.4;
         g.beginPath();
         g.ellipse(x + ox, y + oy, 4 + k * 40, 2 + k * 16, 0, 0, 7);
@@ -5977,6 +5057,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (let i = SMOKE.length - 1; i >= 0; i--)
       if (SMOKE[i].t > SMOKE[i].life) SMOKE.splice(i, 1);
   }
+  /** The night relight's stamp: each star put together whole, then lit. */
+  const relight = figureStamp();
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
   function spotRig(time: number) {
@@ -6020,8 +5102,9 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** After the night grading: the spotlights shine (they were drawn with
    *  everything else and darkened with it), and whoever stands in one is
-   *  lit — their sprite again over the darkened one, part way to daylight,
-   *  so they read clearly without glaring. */
+   *  lit — the body as drawn this frame (its `look`: sprite or rig, posed)
+   *  again over the darkened one, part way to daylight, so they read
+   *  clearly without glaring. */
   function drawSpotlightsNight(
     g: CanvasRenderingContext2D,
     time: number,
@@ -6048,11 +5131,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     });
     g.globalCompositeOperation = "source-over";
     for (const b of [...stars].sort((a, c) => a.y - c.y)) {
-      const sp = spriteOf(b);
-      if (!sp) continue;
-      const { bob, rot, sq } = bodyPose(b, time);
-      g.globalAlpha = 0.6 * n;
-      drawSprite(g, sp, b.x, b.y - b.z - bob, 84, b.face, rot, sq);
+      // (Not drawn this frame: nothing to light.) One picture, put
+      // together whole, so the parts of a body on its rig stay solid.
+      if (b.look?.time === time) relight.stamp(g, b.look, 0.6 * n);
     }
     g.restore();
   }
@@ -6447,7 +5528,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           o.y,
           18,
           o.t.pine ? o.t.pine.ay : o.t.h + o.t.canopy.ay,
-          () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph),
+          // (Still things' shades are baked: plaza-still-shadows.ts.)
+          () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph, 0),
           { sw: crown, name: "tree" },
         );
       }),
@@ -6458,7 +5540,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           26,
           60,
           () => {
-            GFX.shadow(g, o.x + 6, o.y + 2, 36, 9);
             GFX.blit(g, o.spr, o.x, o.y + 4);
           },
           { sw: o.spr.w / 2, name: "bush" },
@@ -6471,7 +5552,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           16,
           34,
           () => {
-            GFX.shadow(g, o.x + 4, o.y + 2, 24, 6);
             GFX.blit(g, o.spr, o.x, o.y + 4);
           },
           { sw: o.spr.w / 2, name: "rock" },
@@ -6485,8 +5565,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           d.foot,
           d.h,
           () => {
-            if (d.shadow)
-              GFX.shadow(g, o.x + 3, o.y + 2, d.shadow[0], d.shadow[1]);
+            if (d.shadow) GFX.shadow(g, o.x, o.y + 2, d.shadow[0], d.shadow[1]);
             GFX.blit(g, d.spr(o.seed as number), o.x, o.y + 4);
           },
           { sw: d.sw ?? 0, name: o.kind },
@@ -6506,7 +5585,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 60,
         name: "bench",
         draw: () => {
-          GFX.shadow(g, o.x + 4, o.y + 2, 46, 8);
           GFX.blit(g, GFX.bench(), o.x, o.y + 4);
           if (o === CAT.b)
             GFX.cat(
@@ -6867,7 +5945,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       } else if (f.flash) {
         drawFlash(g, f as PlazaFlash);
       } else if (f.g) {
-        g.globalAlpha = 1 - k;
+        // A glyph rises in over its first frames, then fades (never pops).
+        g.globalAlpha = riseThenThin(k, 0.12);
         g.fillStyle = f.c || "#fff";
         g.font = "800 20px sans-serif";
         g.textAlign = "center";
@@ -6982,16 +6061,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   }
   function starSkin(b: Figure) {
-    if (b.skin?.skin) return options.skinName(b.skin.skin) ?? "";
-    // A palette from the Skin slot: "candy-colours" → "Candy Colours".
-    return b.colour
-      ? (options.skinName(b.colour) ??
-          b.colour.replace(
-            /(^|-)(\w)/g,
-            (_: string, d: string, c: string) =>
-              (d ? " " : "") + c.toUpperCase(),
-          ))
-      : "";
+    return b.skin?.skin ? (options.skinName(b.skin.skin) ?? "") : "";
   }
 
   /* ---------- loop ---------- */
@@ -7000,7 +6070,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   // repeated them every time you crossed a border. The banner is kept for
   // events (the Orb Shower).
   const DASH_EVERY = PLAZA.dashEvery;
-  let lastDraw = 0;
   /** How far the frames got (tests' failure reports, __plaza.health()):
    * called, drawn (past the frame cap), stepped (you moved), spotted (the
    * nearest spot looked up), each a count and the last time (ms). */
@@ -7018,10 +6087,14 @@ export function openPlaza(options: PlazaScreenOptions) {
   let debugOrder: string[] | false = false;
   // A 120 Hz phone: about 60 frames a second, as everywhere (frame-cap.ts).
   const cap = new FrameCap();
+  const lowPace = new LowPace((t) => cap.draw(t)); // Low: as fast as it holds
   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
   const drawn = new PreviewPerf();
   setPerfSource("plaza", () =>
-    running ? sceneLines("plaza", drawn, cv, probe) : undefined,
+    running
+      ? sceneLines("plaza", drawn, cv, probe) +
+        (low ? `\n${lowPace.describe()}` : "")
+      : undefined,
   );
   /**
    * Waiting for the Plaza to be whole on screen (the hub's cover between
@@ -7044,8 +6117,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       readyWaiters = [];
       for (const w of waiting) w();
     }
-    if (low ? now - lastDraw < 30 : !cap.draw(now)) return;
-    lastDraw = now;
+    if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
+      return;
     reach("drawn");
     drawn.draw(now, 0);
     if (probe) {
@@ -7170,6 +6243,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       let dir = inputDir();
       if (covered()) {
         keys.clear();
+        mapWalk.stopped();
         target = null;
         dir = { x: 0, y: 0 };
       }
@@ -7606,10 +6680,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     () => running && (viewBusy || viewQueue.length > 0),
   );
   plazaRigsRunning(true);
-  P.rig = plazaRig(P.character, P.skin, P.colour, "down", true);
+  P.rig = plazaRig(P.character, P.skin, "down", true);
   // ... and the side and back it walks in (plaza-gait.ts).
-  plazaRig(P.character, P.skin, P.colour, "left", true);
-  plazaRig(P.character, P.skin, P.colour, "up", true);
+  plazaRig(P.character, P.skin, "left", true);
+  plazaRig(P.character, P.skin, "up", true);
   options
     .loadProgress()
     .then(setProgress)
@@ -7626,6 +6700,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       away = true;
       running = false;
       cancelAnimationFrame(raf);
+      hint.pause();
+      mapWalk.stopped();
       joyReset();
       keys.clear();
       probe?.pause();
@@ -7650,11 +6726,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (!bg.width) {
         bg.width = GW;
         bg.height = GH;
-        // (paintBg reseeds the scene's random numbers; the rest of the
-        // scene's sequence carries on as if it had not run again.)
-        const kept = seed;
-        paintBg();
-        seed = kept;
+        paintGround(bg);
       }
       // Already baked unless a battle let the Plaza's art go
       // (releaseHubArt): then baked again now, not mid-visit.
@@ -7678,23 +6750,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     look(
       character: string,
       skin: SkinLook | null,
-      colour: string | null = null,
       aura: string | null = null,
       entrance: string | null = null,
       victory = null,
     ) {
       P.character = character;
       P.skin = skin ?? null;
-      P.colour = colour ?? null;
       // Your Aura shows at once; others' come with their profiles.
       P.aura = aura ?? null;
       P.entrance = entrance ?? null;
       P.victory = victory ?? null;
-      P.fx = [];
-      P.img = imageFor(character, skin ?? null, colour ?? null);
-      P.rig = plazaRig(character, skin ?? null, colour ?? null, "down", true);
+      P.img = imageFor(character, skin ?? null);
+      P.rig = plazaRig(character, skin ?? null, "down", true);
       for (const view of ["left", "up"] as const)
-        plazaRig(character, skin ?? null, colour ?? null, view, true);
+        plazaRig(character, skin ?? null, view, true);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
     },
@@ -7703,10 +6772,13 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       plazaRigsRunning(false);
       cancelAnimationFrame(raf);
+      hint.stop();
+      mapWalk.stopped();
       clearInterval(thawCheck);
       coverWatch.disconnect();
       thaw.disconnect();
       ro.disconnect();
+      hudCovers.dispose();
       socket.off("plaza-orbs", onOrbs);
       socket.off("plaza-progress", setProgress);
       socket.off("plaza-news", onNews);
@@ -7780,6 +6852,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         debugOrder = debugOrder || [];
         return o;
       },
+      trailSign: trailSign.state, // the Trailhead's name (tests)
+      /** The HUD's boxes over the canvas, and how often they were
+       *  measured (tests; plaza-hud-cover.ts). */
+      hudCovers: () => ({
+        rects: hudCovers.rects(),
+        measures: hudCovers.measures(),
+      }),
       /** The view in world px, and the zoom (tests). */
       view: () => ({
         x0: cam.x - NW / 2 / Z,
@@ -7854,8 +6933,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         if (typeof b === "string")
           b = {
             face: 1,
-            img: imageFor(b, skin, null),
-            rig: plazaRig(b, skin, null, view),
+            img: imageFor(b, skin),
+            rig: plazaRig(b, skin, view),
             view,
           };
         const sp = spriteOf(b),
@@ -7930,7 +7009,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         calm = false,
         skin: SkinLook | null = null,
       ) {
-        const rig = plazaRig(character, skin, null),
+        const rig = plazaRig(character, skin),
           m = EMOTE_MOVES[key],
           s = PLAZA_SPRITE_PX;
         if (!rig.ready || !m) return null;
@@ -7970,7 +7049,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         times: number[],
         { walk = 1, k = 3, calm = false, skin = null, face = 1 } = {},
       ) {
-        const rig = plazaRig(character, skin, null, view),
+        const rig = plazaRig(character, skin, view),
           s = PLAZA_SPRITE_PX;
         if (!rig.ready) return null;
         const cw = s * 1.3,

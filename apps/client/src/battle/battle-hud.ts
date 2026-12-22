@@ -58,6 +58,7 @@ import {
 import { showRewardReveal, takeNewRewards } from "../reward-reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
+import { storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 
@@ -167,6 +168,11 @@ export function renderBattle() {
     `#${CHARACTERS[me.character].color.toString(16).padStart(6, "0")}`,
   );
   document.body.classList.toggle("battle-raid", !!state.raid);
+  // A story stage without ultimates: its hush mark (story/story-rules.ts).
+  // Written only when it changes, as the classes below.
+  const noUlt = storyNoUltimate(state);
+  if (document.body.classList.contains("story-no-ult") !== noUlt)
+    document.body.classList.toggle("story-no-ult", noUlt);
   if (!state.raid) document.body.classList.remove("raid-downed");
   document.body.classList.toggle("spectating", !myId && !!watching);
   const knockedOut = !state.raid && !state.practice && (me.hp <= 0 || !!me.out);
@@ -418,8 +424,18 @@ export function renderBattle() {
         setHudAttribute(
           $(`ability-${i}`),
           "title",
-          ready ? hudTitle(a) : `${hudTitle(a)} ${HUD.exTitle}`,
+          noUlt
+            ? `${hudTitle(a)} · ${t("story.rule.noUltimate")}`
+            : ready
+              ? hudTitle(a)
+              : `${hudTitle(a)} ${HUD.exTitle}`,
         );
+        if (noUlt)
+          setHudAttribute(
+            $(`ability-${i}`),
+            "aria-label",
+            `${hudTitle(a)} · ${t("story.rule.noUltimate")}`,
+          );
         return;
       }
       $(`ability-${i}`).classList.toggle(

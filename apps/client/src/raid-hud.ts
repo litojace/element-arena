@@ -23,6 +23,8 @@ import {
   spireWaveLabel,
 } from "./spire-battle";
 import { setHudText } from "./hud-dom";
+import { keeperHolding } from "./story/keeper-phase";
+import { recentStoryLine, storyLine } from "./story/story-lines";
 
 const escape = (s: string) =>
   s.replace(
@@ -122,6 +124,9 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
   )
     title = t("raid.hud.exposed", { title });
   if ((r.enrage ?? 0) > 0) title = t("raid.hud.furious", { title });
+  // A story Keeper's phase: the boss holds, and the phase's line is the callout.
+  const holding = keeperHolding(r);
+  if (holding) title = t("story.keeper.holding", { title });
   return {
     key: `${r.boss}|${twins.map((x) => `${x.id}:${x.name}`).join(",")}`,
     stormTwins,
@@ -163,7 +168,11 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
           : r.staggerUntil > state.time
             ? t("raid.hud.staggerOpen")
             : t("raid.hud.stagger"),
-    cue: raidCue(state, me.id),
+    cue:
+      holding && r.message
+        ? storyLine(r.message)
+        : (recentStoryLine(r.message ?? "", state.time) ??
+          raidCue(state, me.id)),
     elapsed: time(r.elapsed),
     twins,
     // The Spire's boss floor: the raid's boss bar, the floor and its clock.

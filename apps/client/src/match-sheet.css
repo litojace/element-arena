@@ -497,13 +497,13 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
   border-top-color: #ffffff59;
 }
 /* Teams: each plate carries its team's colour on its left edge, as the
-   room's team headings do (screens/room.css: Blue #7cc4ff, Red #ff8a96),
+   room's team headings do (Poster's --team-blue and --team-red),
    so who played on which side reads at a glance. Yours keeps the gold
    edge. The teammate is the row after yours on the same side; the rivals
    are the split row and the rows after it (only teams have a split). */
 #arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody {
-  --team-0: #7cc4ff;
-  --team-1: #ff8a96;
+  --team-0: var(--team-blue);
+  --team-1: var(--team-red);
 }
 #arena-overlay#arena-overlay.is-sheet
   .overlay-card

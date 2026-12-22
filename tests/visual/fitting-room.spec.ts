@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { box, inside, openLobby, openWardrobe, settle, snap } from "./helpers";
 import { ISLAND, closeSpot, layoutProblems, setInsets } from "./ui-measure";
 import { exposeAccount, shopServer } from "./shop-server";
-import { SHOP_NEW_TIME } from "./shop-clock";
+import { SHOP_NEW_TIME, expectNewInShop, pinShopClock } from "./shop-clock";
 
 // UI remodel step 2 (docs/ui-remodel/PLAN.md): the fitting room, the Shop and
 // the Wardrobe in one screen inside the Lobby. Measured at the four review
@@ -46,12 +46,15 @@ for (const size of SIZES)
     });
     try {
       const page = await context.newPage();
+      // Today's "New in the Shop" and the Skins order follow the Shop's
+      // clock: measure the same page whatever the date (issue #1200).
+      await pinShopClock(page);
       await shopServer(page, {
         owned: [
           "voltkit-midnight",
           "voltkit-stormcrown",
           "galaxy-aura",
-          "candy-colours",
+          "candy-entrance",
         ],
         raids: {
           cosmetics: ["conqueror"],
@@ -63,6 +66,7 @@ for (const size of SIZES)
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       const room = page.locator(".fit-room");
       await expect(room).toBeVisible();
+      await expectNewInShop(page);
       // The stage light (owner's option C) is there from the first frame,
       // the same layer under the still fighter and the live rig, and in the
       // still fighter's frame, so its disc sits under the feet.
@@ -185,13 +189,14 @@ for (const size of SIZES)
       }
 
       // The Wardrobe: same stage and action bar, owned items only.
-      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(room).toHaveAttribute("data-fit-mode", "wardrobe");
-      // The rail's Shop button stays lit on both tabs.
+      // The rail lights the Wardrobe now, not the Shop.
       await expect(
-        page.locator('.lobby-rail [data-lobby-action="shop"]'),
+        page.locator('.lobby-rail [data-lobby-action="wardrobe"]'),
       ).toHaveAttribute("aria-current", "page");
-      await expect(page.locator(".fit-slot")).toHaveCount(6);
+      // Five slots: Colors were removed (owner, 16 Dec 2026).
+      await expect(page.locator(".fit-slot")).toHaveCount(5);
       await page.click('[data-fit-fighter="voltkit"]');
       await page.click('[data-fit-slot="champion"]');
       await expect(page.locator(".fit-grid [data-ui-item]")).toHaveCount(3); // original, Midnight, Storm Revenant
@@ -209,7 +214,7 @@ for (const size of SIZES)
       await snap(page, info, `fitting-room-wardrobe-frame-${size.name}`);
 
       // The purchase confirmation fits too.
-      await page.click('[data-ui-mode="shop"]');
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
       await page.click('[data-ui-section="today"]');
       await page.click(".fit-deal");
       await page.click("[data-fit-buy]");
@@ -282,7 +287,12 @@ for (const size of [SIZES[0], SIZES[3]])
       await page.click("[data-ui-confirm-ok]");
       await expect(page.locator("#toast")).toContainText("Blue Flame is yours");
       await expect(page.locator("#account-coins")).toContainText("1,140");
-      await expect(page.locator("[data-fit-unequip]")).toBeVisible();
+      // Worn: the Shop's one button just opens the Wardrobe on it.
+      await expect(
+        page.locator(
+          '[data-fit-to-wardrobe="cindrake-blue-flame"]:not([data-fit-to-wardrobe-equip])',
+        ),
+      ).toBeVisible();
       expect(await calls(page)).toEqual([
         ["buy", "cindrake-blue-flame"],
         ["buy", "cindrake-blue-flame"],
@@ -306,7 +316,7 @@ test("the Wardrobe: try several things, then Equip once or Revert", async ({
       "voltkit-midnight",
       "voltkit-stormcrown",
       "galaxy-aura",
-      "candy-colours",
+      "candy-entrance",
     ],
   });
   const errors = await openLobby(page);
@@ -330,8 +340,8 @@ test("the Wardrobe: try several things, then Equip once or Revert", async ({
   expect(await calls(page)).toEqual([]);
   // Try again and Equip: one call per changed slot.
   await page.click('[data-ui-item="galaxy-aura"]');
-  await page.click('[data-fit-slot="skin"]');
-  await page.click('[data-ui-item="candy-colours"]');
+  await page.click('[data-fit-slot="entrance"]');
+  await page.click('[data-ui-item="candy-entrance"]');
   await page.click('[data-fit-slot="champion"]');
   await page.click('[data-ui-item="voltkit-midnight"]');
   await page.locator("[data-fit-save]").focus();
@@ -343,8 +353,8 @@ test("the Wardrobe: try several things, then Equip once or Revert", async ({
   ).toBe(true);
   expect(await calls(page)).toEqual([
     ["equip", { champion: "voltkit", skin: "voltkit-midnight", stage: 1 }],
-    ["look", { slot: "skin", item: "candy-colours" }],
     ["look", { slot: "aura", item: "galaxy-aura" }],
+    ["look", { slot: "entrance", item: "candy-entrance" }],
   ]);
   await expect(page.locator(".ui-panel-foot")).toContainText("No changes");
   await expect(page.locator('[data-fit-slot="aura"]')).toContainText(
@@ -529,8 +539,8 @@ test("opening another screen from the rail replaces the fitting room", async ({
   const errors = await openLobby(page);
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   await expect(page.locator(".fit-room")).toBeVisible();
-  // Shop ⇄ Wardrobe switches in place.
-  await page.click('.fit-room [data-ui-mode="wardrobe"]');
+  // Shop ⇄ Wardrobe (each on the rail) switches in place.
+  await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
   await expect(page.locator(".fit-room")).toHaveAttribute(
     "data-fit-mode",
     "wardrobe",
@@ -589,15 +599,16 @@ test("a slow first load can't undo a purchase that finished before it", async ({
   await page.locator("[data-ui-confirm] [data-fit-wear]").uncheck();
   await page.click("[data-ui-confirm-ok]");
   await expect(page.locator("#account-coins")).toContainText("1,140");
+  // Owned: the Shop's way to wear it is the Wardrobe (16 Dec).
   await expect(
-    page.locator('[data-fit-equip="cindrake-blue-flame"]'),
+    page.locator('[data-fit-to-wardrobe="cindrake-blue-flame"]'),
   ).toBeVisible();
   // Now the old answer arrives: it must not put the coins or Buy back.
   await page.evaluate(() => (window as any).__shop.release());
   await page.waitForTimeout(800);
   await expect(page.locator("#account-coins")).toContainText("1,140");
   await expect(
-    page.locator('[data-fit-equip="cindrake-blue-flame"]'),
+    page.locator('[data-fit-to-wardrobe="cindrake-blue-flame"]'),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -632,11 +643,21 @@ test("the open screen's rail icon lights up, and a second tap on it closes the s
   // Once its 0.15 s colour transition has run.
   await expect.poll(() => rim("shop")).toBe("rgb(244, 234, 213)");
   expect(await rim("fighters")).not.toBe("rgb(244, 234, 213)");
-  // Still lit on the Wardrobe tab, and a second tap there closes it too.
-  await page.click('.fit-room [data-ui-mode="wardrobe"]');
-  await expect(shop).toHaveAttribute("aria-current", "page");
-  await shop.click();
+  // The Wardrobe has its own place on the rail (16 Dec): the light moves
+  // there, on both its tabs, and a second tap on it closes the screen.
+  const wardrobe = page.locator('.lobby-rail [data-lobby-action="wardrobe"]');
+  await wardrobe.click();
+  await expect(page.locator(".fit-room")).toHaveAttribute(
+    "data-fit-mode",
+    "wardrobe",
+  );
+  await expect(wardrobe).toHaveAttribute("aria-current", "page");
+  await expect(shop).not.toHaveAttribute("aria-current", "page");
+  await page.click('.fit-room [data-ui-mode="pets"]');
+  await expect(wardrobe).toHaveAttribute("aria-current", "page");
+  await wardrobe.click();
   await expect(page.locator(".fit-room:not([data-ui-leaving])")).toHaveCount(0);
+  await expect(wardrobe).not.toHaveAttribute("aria-current", "page");
   await expect(shop).not.toHaveAttribute("aria-current", "page");
   // A sheet too.
   const missions = page.locator('.lobby-rail [data-lobby-action="missions"]');
@@ -1067,14 +1088,23 @@ for (const phone of [
         expect(t.inRow, `${t.name} on the tab row`).toBe(true);
         expect(t.clearOfClose, `${t.name} clear of Close`).toBe(true);
       }
-      // One edge: the Shop | Wardrobe switch, the portraits, the filters
-      // and the cards start on the same pixel; the stage is wider than the
-      // 210 px it was wherever the screen has the width.
+      // One edge: the Shop's tabs, the portraits, the filters and the
+      // cards start on the same pixel (the tab row's content edge: its
+      // padding is the chosen tab's slanted lean, kit.css); the stage is
+      // wider than the 210 px it was wherever the screen has the width.
       const edges = await page.evaluate(() =>
-        [".fit-head .ui-seg", ".fit-fighters", ".fit-filters", ".fit-grid"].map(
-          (s) =>
-            Math.round(document.querySelector(s)!.getBoundingClientRect().left),
-        ),
+        [
+          ".fit-head .ui-tabs",
+          ".fit-fighters",
+          ".fit-filters",
+          ".fit-grid",
+        ].map((s) => {
+          const e = document.querySelector(s)!;
+          return Math.round(
+            e.getBoundingClientRect().left +
+              parseFloat(getComputedStyle(e).paddingLeft),
+          );
+        }),
       );
       expect(new Set(edges).size, `left edges ${edges}`).toBe(1);
       const stage = await box(page, ".fit-stage");
@@ -1148,8 +1178,7 @@ for (const size of [
       });
       await openLobby(page);
       if ("island" in size && size.island) await setInsets(page, ISLAND);
-      await page.click('.lobby-rail [data-lobby-action="shop"]');
-      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await page.click('[data-fit-slot="frame"]');
       for (const id of [
         "borealis-frame",
@@ -1262,16 +1291,16 @@ for (const size of [
       // One item: Buy sells it, no cart button beside it.
       await page.click(".fit-deal");
       await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
-      // The Borealis chip tries its Colors on; then the aura and the frame.
+      // The Borealis chip tries its first piece on (the aura); then the frame.
       await page.click('[data-ui-section="collections"]');
       await page.click('[data-fit-collection="borealis"]');
-      for (const id of ["borealis-aura", "borealis-frame"]) {
-        const tile = page.locator(`.fit-body [data-ui-item="${id}"]`).first();
-        await tile.scrollIntoViewIfNeeded();
-        await tile.click();
-      }
+      const frame = page
+        .locator('.fit-body [data-ui-item="borealis-frame"]')
+        .first();
+      await frame.scrollIntoViewIfNeeded();
+      await frame.click();
       const cart = page.locator("[data-fit-cart]");
-      await expect(cart.locator(".fit-cart-count")).toHaveText("4");
+      await expect(cart.locator(".fit-cart-count")).toHaveText("3");
       // The item's name reads in full beside the cart and Buy.
       const name = page.locator(".ui-panel-foot .fit-foot-text .ui-h");
       await expect(name).toHaveText("Polar-star frame", { ignoreCase: true });
@@ -1284,12 +1313,13 @@ for (const size of [
 
       await cart.click();
       const rows = page.locator(".fit-cart-row");
-      await expect(rows).toHaveCount(4);
+      await expect(rows).toHaveCount(3);
       // The stage wears the whole outfit (not the frame alone).
       await expect(page.locator(".fit-stage .shop-live-stage")).not.toHaveClass(
         /is-frame/,
       );
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("6,200");
+      // The deal (1,200), the aura (2,250) and the frame (2,000).
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("5,450");
       await measured(page, size, "the cart");
       // Rows line up: the pictures in one column, the prices' right edges
       // on one line, Take off 44 px.
@@ -1311,7 +1341,7 @@ for (const size of [
 
       // Take the aura off: it leaves the cart and the fighter.
       await page.click('[data-fit-uncart="borealis-aura"]');
-      await expect(rows).toHaveCount(3);
+      await expect(rows).toHaveCount(2);
       expect(
         decodeURIComponent(
           (await page
@@ -1319,7 +1349,7 @@ for (const size of [
             .getAttribute("data-preview-look"))!,
         ),
       ).not.toContain("borealis-aura");
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,950");
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,200");
 
       await page.click("[data-fit-buy-all]");
       await expect(page.locator(".ui-modal")).toBeVisible();
@@ -1330,11 +1360,10 @@ for (const size of [
       const sent = await calls(page);
       expect(sent.filter((c: any) => c[0] === "buy")).toEqual([
         ["buy", "cindrake-blue-flame"],
-        ["buy", "borealis-colours"],
         ["buy", "borealis-frame"],
       ]);
-      // Then worn: the skin and the two looks.
-      expect(sent.filter((c: any) => c[0] !== "buy")).toHaveLength(3);
+      // Then worn: the skin and the frame.
+      expect(sent.filter((c: any) => c[0] !== "buy")).toHaveLength(2);
       await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
       expect(errors).toEqual([]);
     } finally {

@@ -1,5 +1,5 @@
 /**
- * After a match and gifts: rewards, reveals, the recap, battle callouts and the coach, the daily gift (result-rewards.ts, reward-reveal.ts, match-recap.ts, battle-text.ts, battle-coach.ts, daily-gift.ts).
+ * After a match and gifts: rewards, reveals, the recap, battle callouts and the coach, the daily gift (result-rewards.ts, reward-reveal.ts, results/reward-pack.ts, match-recap.ts, battle-text.ts, battle-coach.ts, daily-gift.ts).
  * Keys start with "results.". docs/localization.md: the voice of each language.
  */
 export const results = {
@@ -70,11 +70,12 @@ export const results = {
 
   // The reward reveal (reward-reveal.ts).
   "results.slot.title": "Title",
-  "results.slot.skin": "Colors",
   "results.slot.frame": "Portrait frame",
   "results.slot.aura": "Aura",
   "results.slot.entrance": "Entrance",
   "results.slot.victory": "Victory pose",
+  "results.slot.coins": "Coins",
+  "results.slot.shards": "Void Shards",
   "results.reveal.bossRaids": "Boss raids",
   "results.reveal.aria": "New reward unlocked",
   "results.reveal.count": "New reward unlocked · {i} of {n}",
@@ -90,6 +91,12 @@ export const results = {
   "results.reveal.equippedHint": "Nice! It's on all your fighters now.",
   "results.reveal.failed":
     "Couldn't equip it right now. Try again, or use the Wardrobe.",
+  // A pack handed over at once (results/reward-pack.ts).
+  "results.pack.equipAll": "Equip all",
+  "results.pack.hint": "Or put them on later in the Wardrobe.",
+  "results.pack.equippedHint": "All on! Go flex in the Lobby.",
+  "results.pack.failed":
+    "Couldn't equip everything right now. Try again, or use the Wardrobe.",
 
   // The recap table, records and standings (match-recap.ts).
   "results.recap.you": "you",

@@ -94,12 +94,13 @@ for (const size of [
         (window as any).__shop.balance = 2340;
         await (window as any).__account.loadEconomy();
       });
-      // Buy without wearing it: Equip is offered, the renderer stays.
+      // Buy without wearing it: Equip (into the Wardrobe) is offered, the
+      // renderer stays.
       await page.click('[data-fit-buy="tidefin-bubblegum"]');
       await page.locator("[data-ui-confirm] [data-fit-wear]").uncheck();
       await page.click("[data-ui-confirm-ok]");
       await expect(
-        page.locator('[data-fit-equip="tidefin-bubblegum"]'),
+        page.locator('[data-fit-to-wardrobe="tidefin-bubblegum"]'),
       ).toBeEnabled();
       expect((await same())[0]).toBe(true);
       await page.click('.fit-room [data-ui-item="tidefin-abyss"]');
@@ -162,6 +163,85 @@ for (const size of [
     }
   });
 }
+// On a computer (a mouse), a skin's thumbnail starts as its SVG and is
+// painted into a bitmap a moment later (skin-thumbnails.ts), so the Shop's
+// markup changes once the bitmaps are ready. The Shop must still update in
+// place: the bitmap goes into the same <img>, and a refresh after it keeps
+// every picture, the scroll and the focus (checked, 18 Dec 2026: the same
+// worry as the briefing's guide pictures, #1407). Phones keep the SVG.
+test("Shop thumbnails painted into bitmaps stay the same elements (mouse, 667x375)", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 667, height: 375 },
+    deviceScaleFactor: 2,
+  });
+  try {
+    const page = await context.newPage();
+    await exposeAccount(page);
+    await shopServer(page, { balance: 2340, cost: 500 });
+    const errors = await openHub(page);
+    await page.evaluate(() => {
+      (window as any).__choose("tidefin");
+      void (window as any).__account.showShop("skins");
+    });
+    const thumbs = page.locator(".fit-room img[data-thumb]");
+    await expect(thumbs.first()).toBeVisible();
+    const tile = page.locator(".fit-room [data-ui-item]").nth(2);
+    const tileId = await tile.getAttribute("data-ui-item");
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__thumbBody = document.querySelector("[data-fit-region=body]");
+      w.__thumbBody.scrollTop = 60;
+      w.__thumbScroll = w.__thumbBody.scrollTop;
+      w.__thumbImgs = Array.from(
+        document.querySelectorAll(".fit-room img[data-thumb]"),
+      );
+    });
+    await tile.focus();
+    const kept = () =>
+      page.evaluate(() => {
+        const w = window as any;
+        const now = Array.from(
+          document.querySelectorAll<HTMLImageElement>(
+            ".fit-room img[data-thumb]",
+          ),
+        );
+        const body = document.querySelector("[data-fit-region=body]");
+        return {
+          count: now.length === w.__thumbImgs.length,
+          sameImgs: now.every((img, i) => img === w.__thumbImgs[i]),
+          sameBody: body === w.__thumbBody,
+          scroll: body?.scrollTop === w.__thumbScroll,
+        };
+      });
+    const same = { count: true, sameImgs: true, sameBody: true, scroll: true };
+    // Every skin's bitmap arrives, put into the picture already there.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            Array.from(
+              document.querySelectorAll<HTMLImageElement>(
+                ".fit-room img[data-thumb]",
+              ),
+            ).every((img) => img.src.startsWith("blob:")),
+          ),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
+    expect(await kept()).toEqual(same);
+    // A fresh copy of the account, now with bitmaps in the markup.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 3; i++) await (window as any).__account.loadEconomy();
+    });
+    expect(await kept()).toEqual(same);
+    await expect(page.locator(`[data-ui-item="${tileId}"]`)).toBeFocused();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
 /** The update worker, faked: onNeedRefresh on demand, counted applies and reloads. */
 async function fakeUpdates(page: Page) {
   await page.route(/\/stubs\.ts(?:\?|$)/, async (route) => {

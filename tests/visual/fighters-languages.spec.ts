@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { shopServer } from "./shop-server";
+import { expectNewInShop, pinShopClock } from "./shop-clock";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
@@ -180,8 +181,11 @@ for (const lang of LANGS)
       });
       try {
         const page = await context.newPage();
+        // Today's "New in the Shop" follows the Shop's clock: measure the same
+        // page whatever the date (issue #1200).
+        await pinShopClock(page);
         await shopServer(page, {
-          owned: ["voltkit-midnight", "galaxy-aura", "candy-colours"],
+          owned: ["voltkit-midnight", "galaxy-aura", "candy-frame"],
           raids: {
             cosmetics: ["conqueror"],
             bosses: { grumblecrag: { clears: 16 } },
@@ -230,9 +234,9 @@ for (const lang of LANGS)
         await page.click('.lobby-rail [data-lobby-action="shop"]');
         const fit = page.locator(".fit-room");
         await expect(fit).toBeVisible();
-        await expect(fit.locator('[data-ui-mode="shop"]')).toHaveText(
-          m["fighters.shop"],
-        );
+        // The Shop only sells: no Outfit | My Pets switch on it.
+        await expect(fit.locator(".fit-modes")).toHaveCount(0);
+        await expectNewInShop(page);
         await page.click(".fit-deal");
         await expect(page.locator("[data-fit-buy]")).toBeVisible();
         await check(page, size, info, at("shop-today"));
@@ -266,7 +270,7 @@ for (const lang of LANGS)
         }
 
         // The Wardrobe: your skins, then the frame slot.
-        await page.click('.fit-room [data-ui-mode="wardrobe"]');
+        await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
         await expect(fit).toHaveAttribute("data-fit-mode", "wardrobe");
         await page.click('[data-fit-fighter="voltkit"]');
         await page.click('[data-fit-slot="champion"]');

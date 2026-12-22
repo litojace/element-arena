@@ -1,7 +1,9 @@
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
+import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";
+import { smoothstep } from "./animation/fade-curves";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -547,8 +549,7 @@ export class Fx {
   burst(o: BurstOptions) {
     // Reduced motion keeps its own stricter limit at every quality level.
     const count = Math.round(
-      o.count *
-        Math.min(this.reduced ? 0.35 : 1, o.fixed ? 1 : this.density),
+      o.count * Math.min(this.reduced ? 0.35 : 1, o.fixed ? 1 : this.density),
     );
     // Each shared glow as wide as the light of the flames it stands for.
     const share = Math.max(1, Math.round(o.shareGlow ?? 1)),
@@ -953,7 +954,11 @@ export class Fx {
     }
   }
 
-  /** Expanding shockwave: bright leading edge with a soft wake. */
+  /**
+   * Expanding shockwave: bright leading edge with a soft wake. One that
+   * starts wide (not from its centre) passes `rise`, the share of its life
+   * it fades in over, so it never appears at full in one frame.
+   */
   shockwave(
     x: number,
     y: number,
@@ -963,8 +968,9 @@ export class Fx {
     width = 10,
     squash = 0.82,
     onFloor = true,
+    rise = 0,
   ) {
-    const a = 1 - k,
+    const a = (1 - k) * smoothstep(0, rise, k),
       g = onFloor ? this.floor : this.g;
     g.lineStyle(width * (1.6 - k), color, 0.25 * a).strokeEllipse(
       x,
@@ -1060,8 +1066,10 @@ export class Fx {
       .setAlpha(alpha * env);
   }
 
-  shake(ms: number, intensity: number) {
-    if (!this.reduced) this.scene.cameras.main.shake(ms, intensity, false);
+  /** A skill's or a boss's jolt: one smooth push (battle/camera-push.ts). */
+  shake(ms: number, intensity: number, options?: PushOptions) {
+    if (!this.reduced)
+      pushCamera(this.scene.cameras.main, ms, intensity, options);
   }
 }
 

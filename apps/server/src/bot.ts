@@ -597,11 +597,11 @@ export const BALANCE_PROFILES: Record<BotLevel, Profile> = {
   expert: EXPERT_PROFILE,
   human: HUMAN_PROFILE,
 };
-export const BOT_LABELS: Record<BotDifficulty, string> = {
-  easy: "Easy",
-  normal: "Normal",
-  hard: "Hard",
-};
+/** Each level's word in a bot's title (packages/shared/src/bot-title.ts). */
+export {
+  BOT_LABELS,
+  botTitle,
+} from "../../../packages/shared/src/bot-title.js";
 /** Small deterministic RNG so bot matches replay exactly in tests. */
 function rng(seed: number) {
   let a = seed >>> 0 || 1;
@@ -1150,7 +1150,13 @@ export class BotBrain {
                 arena.teamOf(p) === arena.teamOf(me),
             )
           : [];
-        for (const p of foes) {
+        // A fighter the room asks bots to pick less (a story ally) is
+        // considered only some of the time; the dice are thrown only then.
+        const considered = foes.filter((p) => {
+          const w = arena.botTargetWeight(p);
+          return w >= 1 || this.random() < w;
+        });
+        for (const p of considered.length ? considered : foes) {
           const share =
             p.hp / maxHealth(p.character, arena.mode, arena.players.length);
           let cost =

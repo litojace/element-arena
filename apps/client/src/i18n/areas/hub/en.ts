@@ -6,6 +6,8 @@ export const hub = {
   "hub.ai.easy": "Easy",
   "hub.ai.normal": "Normal",
   "hub.ai.hard": "Hard",
+  // A bot's title over its name (cosmetic-names.ts titleName).
+  "hub.ai.botTitle": "AI · {level}",
   "hub.ai.easy.hint": "Learning",
   "hub.ai.normal.hint": "A fair fight",
   "hub.ai.hard.hint": "No mercy",
@@ -166,6 +168,7 @@ export const hub = {
   "hub.rail.aria": "Main menu",
   "hub.rail.fighters": "Fighters",
   "hub.rail.shop": "Shop",
+  "hub.rail.wardrobe": "Wardrobe",
   "hub.rail.raids": "Raids",
   "hub.rail.missions": "Missions",
   "hub.rail.ranks": "Ranks",

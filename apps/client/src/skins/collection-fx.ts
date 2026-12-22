@@ -1,10 +1,12 @@
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { entranceFloor, floorShock } from "./entrance-floor";
 import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type Phaser from "phaser";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
+import { SEASON_DRAWN_ENTRANCES } from "./season-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
@@ -374,6 +376,8 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
     });
     return true;
   }
+  // A season's entrance draws its stars and ring (season-entrance-fx.ts).
+  if (id in SEASON_DRAWN_ENTRANCES) return true;
   if (id==='comet-arrival') {
     burst(18,i=>({x:x+(i-9)*3*sc,y:y-60*sc,vx:(i-9)*9,vy:-40+Math.abs(i-9)*10,life:.7+(i%3)*.15,size:(i%4===0?5:2)*sc,color:i%2?0xffd991:0x9ff3d8,shape:'star',spin:i%2?2:-2}));
     return true;
@@ -475,8 +479,8 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
     // The raid bosses' entrances draw too (raid-entrance-fx.ts); these are
     // their bursts, on the floor where the feet stand.
     case "lightning-strike": {
-      const gy = y + WORLD_ART.fighterFeet * sc;
-      emit({ x, y: gy, vx: 0, vy: 0, life: 0.5, size: 8 * sc, color: 0xffe18b, shape: "shock" });
+      const gy = entranceFloor(y, sc);
+      floorShock(emit, x, y, sc, { life: 0.5, size: 8 * sc, color: 0xffe18b });
       burst(12, (i) => {
         const a = -Math.PI * (0.1 + (i / 11) * 0.8);
         return { x: x + (i % 2 ? 8 : -8) * sc, y: gy - 4 * sc, vx: Math.cos(a) * rnd(120, 200), vy: Math.sin(a) * rnd(140, 220), life: rnd(0.35, 0.6), size: 3.2 * sc, color: i % 2 ? 0x8edfff : 0xffe18b, shape: "spark", drag: 2 };
@@ -484,32 +488,53 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       return true;
     }
     case "firefall": {
-      const gy = y + WORLD_ART.fighterFeet * sc;
-      emit({ x, y: gy, vx: 0, vy: 0, life: 0.6, size: 9 * sc, color: 0xffb347, shape: "shock" });
+      const gy = entranceFloor(y, sc);
+      floorShock(emit, x, y, sc, { life: 0.6, size: 9 * sc, color: 0xffb347 });
       burst(14, (i) => ({ x: x + rnd(-40, 40) * sc, y: gy - rnd(0, 30) * sc, vx: rnd(-20, 20), vy: rnd(-90, -40), life: rnd(1, 1.5), size: rnd(1.8, 2.8) * sc, color: i % 3 ? 0xffb347 : 0xfff1c2, shape: "dot", sway: 4, fadeIn: 0.2 }));
       return true;
     }
     case "sunburst": {
-      const gy = y + WORLD_ART.fighterFeet * sc;
-      emit({ x, y: gy, vx: 0, vy: 0, life: 0.6, size: 8 * sc, color: 0xffe27a, shape: "shock" });
+      const gy = entranceFloor(y, sc);
+      floorShock(emit, x, y, sc, { life: 0.6, size: 8 * sc, color: 0xffe27a });
       burst(10, (i) => ({ x: x + rnd(-30, 30) * sc, y: gy - rnd(0, 20) * sc, vx: rnd(-30, 30), vy: rnd(-120, -60), life: rnd(0.9, 1.3), size: 2.8 * sc, color: [0xff7d9c, 0xffe27a, 0x8ff0b5, 0x7fd8ff, 0xb59bff][i % 5], shape: "star", drag: 1.2, fadeIn: 0.25 }));
       return true;
     }
+    case "trails-end-entrance": {
+      // Story mode's, for every star of Stonewool Vale (journey.ts,
+      // STORY_ENTRANCE): three of Cragmuff's stones fall and land round the
+      // fighter's feet (pebbles fall at 420/s², so from 110 up at 150/s they
+      // land in about 0.45 s); as they land the floor rings amber, tufts of
+      // fleece (solid, inked, no wider than the fighter's head) bounce out
+      // along the ground, stone chips hop and amber sparks rise.
+      // A burst is emitted at once, so the landing waits on fade-ins, and
+      // everything fades in and out (CLAUDE.md, "Effects fade in and out").
+      const gy = entranceFloor(y, sc);
+      for (const side of [-1, 0, 1])
+        emit({ x: x + side * 30 * sc, y: gy - (side ? 100 : 118) * sc, vx: 0, vy: side ? 160 : 140, life: side ? 0.42 : 0.47, size: (side ? 9 : 11) * sc, color: side ? 0xd9a35b : 0xf0c98a, shape: "pebble", spin: side * 3 || 2, fadeIn: 0.15, glow: false });
+      floorShock(emit, x, y, sc, { life: 1, size: 13 * sc, color: 0xffb43a, fadeIn: 0.4 });
+      burst(10, (i) => {
+        const side = i % 2 ? 1 : -1;
+        return { x: x + side * rnd(8, 26) * sc, y: gy - rnd(2, 12) * sc, vx: side * rnd(80, 170), vy: rnd(-50, -15), life: rnd(1, 1.3), size: rnd(5, 7.5) * sc, color: 0xf6eedb, shape: "fleece", drag: 3, fadeIn: 0.4, glow: false, behind: true };
+      });
+      burst(8, (i) => ({ x: x + (i - 3.5) * 8 * sc, y: gy - 4 * sc, vx: (i - 3.5) * 30, vy: rnd(-230, -160), life: rnd(0.95, 1.15), size: rnd(3.5, 4.5) * sc, color: i % 2 ? 0x8a5a2b : 0xd9a35b, shape: "pebble", spin: rnd(-6, 6), fadeIn: 0.42, glow: false }));
+      burst(12, (i) => ({ x: x + rnd(-36, 36) * sc, y: gy - rnd(6, 44) * sc, vx: rnd(-24, 24), vy: rnd(-100, -50), life: rnd(1.3, 1.7), size: (i % 3 ? 3.2 : 4.6) * sc, color: i % 3 ? 0xffb43a : 0xfff1c2, shape: i % 3 ? "spark" : "star", drag: 1, fadeIn: 0.32, sway: 2 }));
+      return true;
+    }
     case "dreamdrift": {
-      const gy = y + WORLD_ART.fighterFeet * sc;
-      emit({ x, y: gy, vx: 0, vy: 0, life: 0.8, size: 8 * sc, color: 0xc9a3ff, shape: "shock" });
+      const gy = entranceFloor(y, sc);
+      floorShock(emit, x, y, sc, { life: 0.8, size: 8 * sc, color: 0xc9a3ff });
       burst(10, (i) => ({ x: x + rnd(-36, 36) * sc, y: gy - rnd(10, 50) * sc, vx: rnd(-15, 15), vy: rnd(-40, -15), life: rnd(1.1, 1.6), size: 2.6 * sc, color: i % 2 ? 0xd1b2ff : 0xffd86b, shape: "star", fadeIn: 0.3, sway: 3 }));
       return true;
     }
     case "riptide": {
-      const gy = y + WORLD_ART.fighterFeet * sc;
-      emit({ x, y: gy, vx: 0, vy: 0, life: 0.6, size: 9 * sc, color: 0x7fe9ff, shape: "shock" });
+      const gy = entranceFloor(y, sc);
+      floorShock(emit, x, y, sc, { life: 0.6, size: 9 * sc, color: 0x7fe9ff });
       burst(12, (i) => ({ x: x + (i - 5.5) * 12 * sc, y: gy - 4 * sc, vx: rnd(-20, 20), vy: rnd(-110, -50), life: rnd(0.8, 1.2), size: rnd(2, 3.4) * sc, color: 0xe6fbff, shape: "bubble", sway: 3 }));
       return true;
     }
     case "shadowstep": {
-      const gy = y + WORLD_ART.fighterFeet * sc;
-      emit({ x, y: gy, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: 0x8f7bd8, shape: "shock" });
+      const gy = entranceFloor(y, sc);
+      floorShock(emit, x, y, sc, { life: 0.6, size: 10 * sc, color: 0x8f7bd8 });
       burst(8, (i) => ({ x: x + (i % 2 ? 58 : -58) * sc, y: gy - 92 * sc, vx: rnd(-25, 25), vy: rnd(-60, -20), life: rnd(0.8, 1.2), size: 2.4 * sc, color: 0xffd65b, shape: "spark", fadeIn: 0.45 }));
       return true;
     }
@@ -519,7 +544,7 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       burst(18, (i) => ({ y: y - 4 * sc, vx: rnd(-130, 130), vy: rnd(-230, -90), life: rnd(0.6, 1), size: rnd(2.2, 3.6) * sc, color: [0xf2c98a, 0xe2b06a, 0xfff1c9][i % 3], shape: "pebble", spin: rnd(-8, 8) }));
       burst(6, (i) => ({ y: y - 30 * sc, vx: (i - 2.5) * 34, vy: -150, life: 1.1, size: 3 * sc, color: i % 2 ? 0xff6a5a : 0x7fe0d8, shape: "confetti", spin: rnd(-10, 10) }));
       burst(8, (i) => ({ x: x + (i - 3.5) * 9 * sc, y: y + 2 * sc, vx: (i - 3.5) * 16, vy: rnd(-70, -30), life: rnd(0.7, 1.1), size: 3 * sc, color: 0xffffff, shape: "bubble" }));
-      emit({ x, y, vx: 0, vy: 0, life: 0.6, size: 13 * sc, color: 0xffffff, shape: "shock" });
+      floorShock(emit, x, y, sc, { life: 0.6, size: 13 * sc, color: 0xffffff });
       return true;
     case "steamworks-entrance":
       // A valve opens: steam billows up and out, cogs spin off, sparks
@@ -531,7 +556,7 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
         return { y: y - 18 * sc, vx: Math.cos(a) * 150, vy: Math.sin(a) * 110 - 40, life: 0.8, size: 3.4 * sc, color: i % 2 ? 0xe0a23a : 0xffe6a6, shape: "coin", spin: i % 2 ? 9 : -9 };
       });
       burst(8, () => ({ y: y - 10 * sc, vx: rnd(-170, 170), vy: rnd(-200, -60), life: rnd(0.4, 0.7), size: 2.4 * sc, color: 0xffe6a6, shape: "spark" }));
-      emit({ x, y, vx: 0, vy: 0, life: 0.55, size: 12 * sc, color: 0xe0a23a, shape: "shock" });
+      floorShock(emit, x, y, sc, { life: 0.55, size: 12 * sc, color: 0xe0a23a });
       return true;
     case "bubble-entrance":
       // A big soap bubble bursts round the fighter: its skin flashes as two
@@ -548,7 +573,7 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       // A portal swirls open on the ground and the fighter steps out: rings
       // close in, sparks spiral out of its mouth, and a column of its light
       // stands for a moment.
-      for (let k = 0; k < 3; k++) emit({ x, y, vx: 0, vy: 0, life: 0.45 + k * 0.15, size: (16 - k * 4) * sc, color: k % 2 ? 0x4de8d8 : 0x9a5cff, shape: "shock" });
+      for (let k = 0; k < 3; k++) floorShock(emit, x, y, sc, { life: 0.45 + k * 0.15, size: (16 - k * 4) * sc, color: k % 2 ? 0x4de8d8 : 0x9a5cff });
       emit({ x, y, vx: 0, vy: 0, life: 0.7, size: 12 * sc, color: 0x9a5cff, shape: "beam" });
       burst(18, (i) => {
         const a = (i / 18) * TAU;
@@ -559,7 +584,7 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       // A smoke bomb: a flash at the feet, a ring of smoke rolls out low
       // and fast so the fighter shows through at once, and green leaves
       // whirl up and away as it clears.
-      emit({ x, y, vx: 0, vy: 0, life: 0.3, size: 10 * sc, color: 0xffffff, shape: "shock" });
+      floorShock(emit, x, y, sc, { life: 0.3, size: 10 * sc, color: 0xffffff });
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * TAU;
         emit({ x: x + Math.cos(a) * 26 * sc, y: y - 6 * sc + Math.sin(a) * 10 * sc, vx: Math.cos(a) * rnd(130, 190), vy: Math.sin(a) * rnd(40, 70) - 20, life: rnd(0.55, 0.8), size: rnd(3.6, 5) * sc, color: i % 3 ? 0x8a93a6 : 0xb7bfcc, shape: "puff", grow: 1.6, drag: 2.4, glow: false });
@@ -573,8 +598,8 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       // The arch itself draws over the greeting (DRAWN_ENTRANCES): this is
       // the fighter's arrival under it, a rainbow ripple over the floor and
       // stars in every band's colour fountaining up round the body.
-      emit({ x, y, vx: 0, vy: 0, life: 0.5, size: 5 * sc, color: RAINBOW[0], shape: "shock" });
-      emit({ x, y, vx: 0, vy: 0, life: 0.62, size: 9 * sc, color: RAINBOW[5], shape: "shock" });
+      floorShock(emit, x, y, sc, { life: 0.5, size: 5 * sc, color: RAINBOW[0] });
+      floorShock(emit, x, y, sc, { life: 0.62, size: 9 * sc, color: RAINBOW[5] });
       for (let i = 0; i < 12; i++) {
         const side = i % 2 ? 1 : -1,
           a = -Math.PI / 2 + side * (0.35 + (i >> 1) * 0.13);
@@ -588,7 +613,7 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       burst(9, (i) => ({ x: x + (i - 4) * 9 * sc, y: y - 150 * sc, vx: (4 - i) * 4, vy: 330 + (i % 3) * 40, life: 0.42 + (i % 3) * 0.05, size: (6 + (i % 2) * 2) * sc, color: [0x4dffb8, 0x8ff0ff, 0xb48cff][i % 3], shape: "ray" }));
       emit({ x, y, vx: 0, vy: 0, life: 0.9, size: 16 * sc, color: 0x4dffb8, shape: "beam" });
       emit({ x, y, vx: 0, vy: 0, life: 0.7, size: 10 * sc, color: 0xb48cff, shape: "beam" });
-      emit({ x, y, vx: 0, vy: 0, life: 0.7, size: 14 * sc, color: 0x8ff0ff, shape: "shock" });
+      floorShock(emit, x, y, sc, { life: 0.7, size: 14 * sc, color: 0x8ff0ff });
       burst(14, (i) => {
         const a = (i / 14) * TAU;
         return { y: y - 30 * sc, vx: Math.cos(a) * rnd(50, 110), vy: Math.sin(a) * rnd(40, 90) - 30, life: rnd(0.9, 1.4), size: (i % 3 ? 2.6 : 4) * sc, color: [0x4dffb8, 0xb48cff, 0xeafff6][i % 3], shape: "star", spin: i % 2 ? 3 : -3, drag: 1.2 };
@@ -1217,6 +1242,7 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
 export const DRAWN_ENTRANCES: Record<string, DrawnEntrance> = {
   "rainbow-entrance": { length: ARCH.clouds[1], reach: { w: 256, h: 136, feet: 0.74 }, still: 0.55, draw: drawRainbowArch },
   ...RAID_DRAWN_ENTRANCES,
+  ...SEASON_DRAWN_ENTRANCES,
 };
 /** The room an entrance's burst takes in a thumbnail (DrawnEntrance.reach). */
 export type EntranceReach = DrawnEntrance["reach"];
@@ -1230,26 +1256,35 @@ export const ENTRANCE_FRAME: EntranceReach = { w: 104, h: 92, feet: 0.82 };
  * the tile's top edge, a Legendary flourish's column (Star tunnel, Nova)
  * by a few units, Bubble's rings and Firecracker's pops at the sides, and
  * the Gift box's lid and bow as they pop off its top.
+ * A floor ring lies on the ground, `fighterFeet` under the origin
+ * (entrance-floor.ts), so a burst with one keeps the room above it had
+ * and takes enough below for the ring at the still (17 Dec 2026: the
+ * rings used to lie at the origin, over the fighter's body).
  * tests/unit/entrance-frame.test.ts checks every entrance against its
  * frame; the match and the Shop's stage are not framed by this.
  */
 const BURST_REACH: Record<string, EntranceReach> = {
-  "borealis-entrance": { w: 150, h: 168, feet: 0.875 },
-  "portal-entrance": { w: 120, h: 134, feet: 0.825 },
-  "galaxy-entrance": { w: 120, h: 108, feet: 0.77 },
+  "borealis-entrance": { w: 150, h: 185, feet: 0.795 },
+  "portal-entrance": { w: 120, h: 151, feet: 0.732 },
+  "galaxy-entrance": { w: 120, h: 118, feet: 0.705 },
   "bubble-entrance": { w: 126, h: 124, feet: 0.73 },
-  "festival-entrance": { w: 126, h: 112, feet: 0.82 },
-  "nova-entrance": { w: 136, h: 112, feet: 0.83 },
+  "festival-entrance": { w: 126, h: 123, feet: 0.747 },
+  "nova-entrance": { w: 136, h: 127, feet: 0.732 },
   "candy-entrance": { w: 120, h: 120, feet: 0.835 },
+  "winter-entrance": { w: 104, h: 107, feet: 0.706 },
+  "seaside-entrance": { w: 104, h: 113, feet: 0.668 },
+  "steamworks-entrance": { w: 104, h: 112, feet: 0.674 },
+  "smoke-entrance": { w: 104, h: 110, feet: 0.686 },
+  "trails-end-entrance": { w: 120, h: 124, feet: 0.71 },
 };
 /** The room an entrance takes in a thumbnail: drawn, wide burst or usual. */
 export const entranceReach = (id: string): EntranceReach =>
   DRAWN_ENTRANCES[id]?.reach ?? BURST_REACH[id] ?? ENTRANCE_FRAME;
 /** Draw an entrance's drawn part. False when it has none or has played. */
-export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number) {
+export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G) {
   const drawn = DRAWN_ENTRANCES[id];
   if (!drawn || t < 0 || t > drawn.length) return false;
-  drawn.draw(under, x, y, sc, t);
+  drawn.draw(under, x, y, sc, t, front);
   return true;
 }
 /**

@@ -91,6 +91,7 @@ import {
   spireZoneTop,
   type SpireBlessingId,
   type SpireEcho,
+  type SpireFloor,
   type SpireFloorReceipt,
   type SpireState,
 } from "../../../packages/shared/src/spire.js";
@@ -216,6 +217,32 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.raid.name = "The Spire";
       this.raid.message = "Climb the Spire: beat the Echoes on every floor.";
     }
+    /**
+     * A floor its caller gave this room instead of the climb's (a story
+     * stage: playOwnFloor), with the floor number whose tuning it fights at.
+     */
+    private ownFloor?: { floor: number; def: SpireFloor };
+    /** A floor of this room's climb (every room reads its floors here). */
+    protected floorDef(floor: number): SpireFloor | undefined {
+      return this.ownFloor?.floor === floor
+        ? this.ownFloor.def
+        : SPIRE_FLOORS[floor];
+    }
+    /** The waves a party of this size fights on a floor of this room. */
+    protected floorWaves(floor: number, partySize: number): SpireEcho[][] {
+      return this.ownFloor?.floor === floor
+        ? this.ownFloor.def.waves.map((w) => [...w])
+        : spireWaves(floor, partySize);
+    }
+    /**
+     * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
+     * stage's waves or elite: docs/story/04-systems.md, section 3). The climb
+     * starts and ends on it, so no blessing is dealt and no checkpoint moves.
+     */
+    playOwnFloor(floor: number, def: SpireFloor) {
+      this.ownFloor = { floor, def };
+      this.configureSpire({ startFloor: floor, ceiling: floor });
+    }
     /** The zone's boss floor (or the top that is built). */
     zoneTop() {
       return Math.min(SPIRE_BUILT_TOP, spireZoneTop(this.zone));
@@ -279,7 +306,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
-      r.message = `The Spire · Floor ${s.floor}: ${SPIRE_FLOORS[s.floor]?.name ?? ""}`;
+      r.message = `The Spire · Floor ${s.floor}: ${this.floorDef(s.floor)?.name ?? ""}`;
     }
     /**
      * Where this party's next climb of the zone starts: the lowest of the
@@ -349,7 +376,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     private setupFloor(floor: number) {
       const s = this.spire.state,
         r = this.raid,
-        def = SPIRE_FLOORS[floor];
+        def = this.floorDef(floor);
       for (const p of this.players) if (p.echo) this.bots.delete(p.id);
       // Echoes and a boss from an earlier floor leave the court.
       this.players = this.players.filter((p) => !p.echo && !p.raidBoss);
@@ -357,7 +384,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.fallenAt.clear();
       this.bastionUsed.clear();
       this.queue = [];
-      this.waveList = spireWaves(floor, Math.max(1, r.partySize));
+      this.waveList = this.floorWaves(floor, Math.max(1, r.partySize));
       this.waveIndex = -1;
       this.nextWaveAt = Infinity;
       this.floorStarted = false;
@@ -456,7 +483,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     private beginFloor() {
       const s = this.spire.state;
       this.floorStarted = true;
-      const def = SPIRE_FLOORS[s.floor];
+      const def = this.floorDef(s.floor);
       if (def?.kind === "elite" && def.elite) {
         s.wave = 1;
         this.materialiseAt(def.elite.captain, true);
@@ -551,7 +578,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const s = this.spire.state,
         scale = spireScale(s.floor, Math.max(1, this.raid.partySize));
       const id = `echo-${++this.echoSerial}`;
-      const def = SPIRE_FLOORS[s.floor];
+      const def = this.floorDef(s.floor);
       const name =
         echo.elite && def?.elite
           ? def.elite.name
@@ -572,7 +599,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         id,
         new BotBrain(
           id,
-          scale.difficulty,
+          echo.level ?? scale.difficulty,
           ((this.spire.seed + this.echoSerial * 7919) % 999983) + 1,
         ),
       );
@@ -604,7 +631,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         }
       // The captain calls its escorts at half health.
       const elite = this.boss(),
-        def = SPIRE_FLOORS[s.floor];
+        def = this.floorDef(s.floor);
       if (
         elite &&
         def?.elite &&
@@ -674,7 +701,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     private nextFloor() {
       const s = this.spire.state;
       const next = s.floor + 1;
-      const def = SPIRE_FLOORS[next];
+      const def = this.floorDef(next);
       // The server decided how high this party may climb (each member must
       // have cleared a boss's raid for its floor): nothing above it.
       if (next > s.ceiling || !def) return this.finish(true);
@@ -856,7 +883,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     // (On the boss floor: the Ascendant's own deck, rhythm and enrage.)
     /** The raid attack this floor's captain borrowed (zone 1: eruptions). */
     eliteAttack(): RaidAttack {
-      const m = SPIRE_FLOORS[this.spire.state.floor]?.elite?.mechanic;
+      const m = this.floorDef(this.spire.state.floor)?.elite?.mechanic;
       return SPIRE_ELITE_MECHANICS[m ?? "eruption"].attack;
     }
     protected override pattern(): RaidAttack[] {
@@ -2087,19 +2114,17 @@ export const isSpireArena = (a: unknown): a is SpireRoom =>
   a instanceof SpireLightArena ||
   a instanceof SpireEmberArena ||
   a instanceof SpireStormArena;
+/** Each zone's climb room, by zone (its boss arena and Ascendant). */
+export const SPIRE_ROOMS: Record<number, new (code: string) => SpireRoom> = {
+  1: SpireArena,
+  2: SpireTideArena,
+  3: SpireGloomArena,
+  4: SpireDreamArena,
+  5: SpireLightArena,
+  6: SpireEmberArena,
+  7: SpireStormArena,
+};
 /** The room for a climb of `zone` (the server checked it is built). */
 export function createSpireArena(code: string, zone = 1): SpireRoom {
-  return zone === 7
-    ? new SpireStormArena(code)
-    : zone === 6
-      ? new SpireEmberArena(code)
-      : zone === 5
-        ? new SpireLightArena(code)
-        : zone === 4
-          ? new SpireDreamArena(code)
-          : zone === 3
-            ? new SpireGloomArena(code)
-            : zone === 2
-              ? new SpireTideArena(code)
-              : new SpireArena(code);
+  return new (SPIRE_ROOMS[zone] ?? SpireArena)(code);
 }

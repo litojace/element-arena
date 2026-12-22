@@ -10,21 +10,45 @@
   const root = document.documentElement;
   root.classList.add("js");
 
-  /* ---------- The iPhone beta, on an iPhone or iPad ---------- */
-  // The hero offers the TestFlight beta (owner, 3 Dec 2026) in place of Meet
-  // the champions; every other device keeps the page as it was. iPadOS
-  // reports a Mac, so a Mac with a touch screen counts as an iPad.
+  /* ---------- The page's language ---------- */
+  // English is the page as written; a language's page (/<lang>/, written by
+  // tools/site-i18n.ts) carries the script's own words in #site-lines and
+  // sits a folder down (html[data-base] = "../"). T(english, { n })
+  // gives the line in the page's language, English where it has none.
+  const LINES = (() => {
+    try {
+      return JSON.parse($("#site-lines")?.textContent || "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const T = (en, params = {}) =>
+    (LINES[en] ?? en).replace(/\{(\w+)\}/g, (all, k) =>
+      k in params ? String(params[k]) : all,
+    );
+  const BASE = root.dataset.base || "";
+
+  /* ---------- The phone's own way in: iPhone app, Android install ---------- */
+  // The hero offers the App Store app on an iPhone or iPad, and on an Android phone the steps to install the game from Chrome
+  // (owner, 21 Dec 2026), each in place of Meet the champions; every other
+  // device keeps the page as it was. iPadOS reports a Mac, so a Mac with a
+  // touch screen counts as an iPad.
+  const ua = navigator.userAgent;
   const ios =
-    /iP(hone|ad|od)/.test(navigator.userAgent) ||
-    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  if (ios) {
+    /iP(hone|ad|od)/.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = !ios && /Android/.test(ua);
+  const showFor = (on, name) => {
+    if (!on) return;
     document
-      .querySelectorAll("[data-ios]")
+      .querySelectorAll(`[data-${name}]`)
       .forEach((el) => (el.hidden = false));
     document
-      .querySelectorAll("[data-not-ios]")
+      .querySelectorAll(`[data-not-${name}]`)
       .forEach((el) => (el.hidden = true));
-  }
+  };
+  showFor(ios, "ios");
+  showFor(android, "android");
 
   /* ---------- Motion: one switch for every loop (WCAG 2.2.2) ---------- */
   // Paused when the reader pressed pause, or when the device asks for less
@@ -62,7 +86,10 @@
   function showMotion() {
     root.dataset.motion = paused ? "paused" : "on";
     for (const b of $$("[data-motion-toggle]"))
-      b.setAttribute("aria-label", paused ? "Play motion" : "Pause motion");
+      b.setAttribute(
+        "aria-label",
+        paused ? T("Play motion") : T("Pause motion"),
+      );
     syncVideos();
   }
   const watch =
@@ -108,8 +135,17 @@
   // in this transition (a name on them always would put them in every one).
   let vtToken = 0;
   const bar = $(".bar");
+  // A phone with few cores or little memory swaps at once: a view
+  // transition captures the page twice, which cost such phones frames.
+  const lowEnd =
+    (navigator.hardwareConcurrency || 8) <= 4 ||
+    (navigator.deviceMemory || 8) <= 4;
   function transition(kind, update, named = []) {
-    if (paused || typeof document.startViewTransition !== "function") {
+    if (
+      paused ||
+      lowEnd ||
+      typeof document.startViewTransition !== "function"
+    ) {
       update();
       return Promise.resolve(false);
     }
@@ -605,6 +641,8 @@
     if ("IntersectionObserver" in window)
       new IntersectionObserver((entries) => {
         visible = entries.some((e) => e.isIntersecting);
+        // The embers and light (polish.css) sleep off screen.
+        heroArt.classList.toggle("in-view", visible);
         wait();
       }).observe(heroArt);
     document.addEventListener("visibilitychange", wait);
@@ -637,17 +675,55 @@
     wait();
   }
 
-  /* ---------- Champion panel ---------- */
+  /* ---------- Champion select ---------- */
+  // The roster is a fighting game's select screen (owner, 18 Dec: "A kết
+  // hợp C"): a card picks its champion and the stage and details under the
+  // cards show them. The first champion (or the one a link names) is on
+  // show from the start; its loop plays only while on screen.
   const dialog = $("#champ");
-  if (!dialog || !dialog.showModal) return;
+  if (!dialog) return;
   const video = $("#champ-video");
   addVideo(video);
+  // The corner's "back to top" (to-top.js) would sit on the stage's skill
+  // tabs on a narrow screen; it steps aside while the select screen shows.
+  // A phone lays #champ out as display: contents (it has no box), so its
+  // stage and its details are watched themselves.
+  cornerStepsAside(
+    "is-picking",
+    dialog.querySelectorAll(".champ-stage, .champ-info"),
+  );
+  // It steps aside the same way while any row of tabs is in the bottom
+  // fifth of the window, where it sits: on a phone it lay over the Shop's
+  // "Dens" tab while Ways to play was being read (20 Dec).
+  cornerStepsAside(
+    "is-on-tabs",
+    document.querySelectorAll('[role="tablist"]'),
+    "-80% 0px 0px 0px",
+  );
+  /**
+   * Set `className` on the page while any of `parts` is in the window
+   * (shrunk by `rootMargin`); site.css hides the corner's button under it.
+   */
+  function cornerStepsAside(className, parts, rootMargin = "0px") {
+    if (!("IntersectionObserver" in window)) return;
+    const onScreen = new Set();
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+        root.classList.toggle(className, onScreen.size > 0);
+      },
+      { rootMargin },
+    );
+    for (const part of parts) watch.observe(part);
+  }
   let data = null;
   let loading = null;
   let current = -1;
   let tab = 0;
-  let opener = null;
   const load = () =>
+    // Relative on purpose: a language's page (/<lang>/) reads its own
+    // translated copy (site-i18n.ts writes /<lang>/data/champions.json).
     (loading ??= fetch("data/champions.json")
       .then((r) => r.json())
       .then((d) => (data = d)));
@@ -657,30 +733,30 @@
   });
 
   const STATUS = {
-    burn: "Burns",
-    paralysis: "Paralyzes",
-    slow: "Slows",
-    stun: "Stuns",
-    freeze: "Freezes",
-    silence: "Silences",
-    root: "Roots",
-    blind: "Blinds",
-    confuse: "Confuses",
-    taunt: "Taunts",
-    leash: "Leashes",
-    grounded: "Grounds",
+    burn: T("Burns"),
+    paralysis: T("Paralyzes"),
+    slow: T("Slows"),
+    stun: T("Stuns"),
+    freeze: T("Freezes"),
+    silence: T("Silences"),
+    root: T("Roots"),
+    blind: T("Blinds"),
+    confuse: T("Confuses"),
+    taunt: T("Taunts"),
+    leash: T("Leashes"),
+    grounded: T("Grounds"),
   };
   const RARITY = {
-    mythical: "Mythical",
-    legendary: "Legendary",
-    epic: "Epic",
-    rare: "Rare",
-    common: "Common",
+    mythical: T("Mythical"),
+    legendary: T("Legendary"),
+    epic: T("Epic"),
+    rare: T("Rare"),
+    common: T("Common"),
   };
   // What each loop plays (the fitting room's showcase, skins.spec.ts).
   const PLAYS = {
-    mythical: "casting its ultimate at Stage III",
-    legendary: "playing its victory",
+    mythical: T("casting its ultimate at Stage III"),
+    legendary: T("playing its victory"),
   };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -692,11 +768,12 @@
     const v = data.map((c) => c[key]);
     return [Math.min(...v), Math.max(...v)];
   };
-  const reachWord = (r) => (r <= 200 ? "Close" : r <= 500 ? "Mid" : "Long");
+  const reachWord = (r) =>
+    r <= 200 ? T("Close") : r <= 500 ? T("Mid") : T("Long");
 
   const skillIcon = (m, cls) => {
     const img = el("img", cls);
-    img.src = `img/skills/${m.icon}.svg`;
+    img.src = `${BASE}img/skills/${m.icon}.svg`;
     img.alt = "";
     img.width = img.height = 128;
     img.decoding = "async";
@@ -705,9 +782,9 @@
 
   function moves(c) {
     return [
-      { slot: "Basic", ...c.basic },
-      ...c.skills.map((s, i) => ({ slot: `Skill ${i + 1}`, ...s })),
-      { slot: "Ultimate", ult: true, ...c.ultimate },
+      { slot: T("Basic"), basic: true, ...c.basic },
+      ...c.skills.map((s, i) => ({ slot: T("Skill {n}", { n: i + 1 }), ...s })),
+      { slot: T("Ultimate"), ult: true, ...c.ultimate },
     ];
   }
 
@@ -729,11 +806,12 @@
     head.append(skillIcon(m, "move-icon"), titles);
     box.append(head, el("p", "move-desc", m.description));
     const facts = el("ul", "move-facts");
-    if (m.damage) facts.append(el("li", "", `${m.damage} damage`));
-    if (m.interval) facts.append(el("li", "", `every ${m.interval}s`));
+    if (m.damage) facts.append(el("li", "", T("{n} damage", { n: m.damage })));
+    if (m.interval)
+      facts.append(el("li", "", T("every {n}s", { n: m.interval })));
     if (m.cooldown && !m.ult)
-      facts.append(el("li", "", `${m.cooldown}s cooldown`));
-    if (m.ult) facts.append(el("li", "", "Charges from the ultimate meter"));
+      facts.append(el("li", "", T("{n}s cooldown", { n: m.cooldown })));
+    if (m.ult) facts.append(el("li", "", T("Charges from the ultimate meter")));
     if (m.status && STATUS[m.status])
       facts.append(el("li", "", STATUS[m.status]));
     if (facts.children.length) box.append(facts);
@@ -747,30 +825,45 @@
     const name = skin ? skin.id : c.id;
     const show = $("#champ-show");
     show.className = `stage${skin ? ` r-${skin.rarity}` : ""}`;
-    video.poster = `img/skins/${name}.webp`;
-    video.src = `media/skins/${name}.mp4`;
+    video.poster = `${BASE}img/skins/${name}.webp`;
+    // The loop starts after the swap's frame, not in it (its first fetch
+    // and decode cost that frame on a slow phone); the poster shows first.
+    const loop = `${BASE}media/skins/${name}.mp4`;
+    clearTimeout(wear.later);
+    wear.later = setTimeout(() => {
+      video.src = loop;
+      syncVideos();
+    }, 120);
     video.setAttribute(
       "aria-label",
       skin
-        ? `${c.name} in ${skin.name}, ${PLAYS[skin.rarity] ?? "in the game's fitting room"}`
-        : `${c.name}, the Classic look, playing its entrance and then its victory`,
+        ? T("{name} in {skin}, {plays}", {
+            name: c.name,
+            skin: skin.name,
+            plays: PLAYS[skin.rarity] ?? T("in the game's fitting room"),
+          })
+        : T(
+            "{name}, the Classic look, playing its entrance and then its victory",
+            {
+              name: c.name,
+            },
+          ),
     );
     const look = $("#champ-look");
     look.replaceChildren(
-      el("b", "", skin ? RARITY[skin.rarity] : "Classic"),
+      el("b", "", skin ? RARITY[skin.rarity] : T("Classic")),
       document.createTextNode(skin ? skin.name : c.name),
     );
     $$("#champ-skins button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.look === name)),
     );
-    seen.set(video, true);
     syncVideos();
   }
 
-  function render(i) {
+  function render(i, { quiet = false } = {}) {
     current = (i + data.length) % data.length;
     const c = data[current];
-    dialog.style.setProperty("--el", `var(--el-${c.element.toLowerCase()})`);
+    dialog.style.setProperty("--el", `var(--el-${c.elementId})`);
     $("#champ-big").textContent = c.name;
     $("#champ-el").textContent = c.element;
     $("#champ-name").textContent = c.name;
@@ -780,9 +873,9 @@
     const stats = $("#champ-stats");
     stats.replaceChildren();
     for (const [label, key, text] of [
-      ["Health", "health", c.health],
-      ["Speed", "speed", c.speed],
-      ["Reach", "reach", `${reachWord(c.reach)} · ${c.reach}`],
+      [T("Health"), "health", c.health],
+      [T("Speed"), "speed", c.speed],
+      [T("Reach"), "reach", `${reachWord(c.reach)} · ${c.reach}`],
     ]) {
       const [lo, hi] = range(key);
       const share = 0.18 + (0.82 * (c[key] - lo)) / (hi - lo || 1);
@@ -795,7 +888,9 @@
     }
     const passive = $("#champ-passive");
     passive.hidden = !c.passive;
-    passive.textContent = c.passive ? `Passive: ${c.passive}` : "";
+    passive.textContent = c.passive
+      ? T("Passive: {text}", { text: c.passive })
+      : "";
 
     const tabs = $("#champ-tabs");
     tabs.replaceChildren();
@@ -807,11 +902,7 @@
       t.setAttribute("aria-controls", "champ-move");
       t.append(
         skillIcon(m, "mv-i"),
-        el(
-          "span",
-          "mv-k",
-          m.ult ? "Ult" : m.slot === "Basic" ? "Basic" : String(j),
-        ),
+        el("span", "mv-k", m.ult ? T("Ult") : m.basic ? T("Basic") : String(j)),
         el("span", "mv-n", m.name),
       );
       t.addEventListener("click", () => showMove(c, j));
@@ -829,17 +920,21 @@
       const b = el("button", s ? `skin r-${s.rarity}` : "skin");
       b.type = "button";
       b.dataset.look = s ? s.id : c.id;
-      b.title = s ? `${s.name} (${RARITY[s.rarity]})` : "Classic";
+      b.title = s ? `${s.name} (${RARITY[s.rarity]})` : T("Classic");
       b.setAttribute("aria-pressed", "false");
       b.append(
         Object.assign(new Image(), {
-          src: `img/skins/${s ? s.id : c.id}-thumb.webp`,
+          src: `${BASE}img/skins/${s ? s.id : c.id}-thumb.webp`,
           alt: "",
           width: 384,
           height: 384,
           decoding: "async",
         }),
-        el("span", "skin-n", s ? `${s.name}, ${RARITY[s.rarity]}` : "Classic"),
+        el(
+          "span",
+          "skin-n",
+          s ? `${s.name}, ${RARITY[s.rarity]}` : T("Classic"),
+        ),
       );
       b.addEventListener("click", () => {
         if (b.getAttribute("aria-pressed") === "true") return;
@@ -850,82 +945,83 @@
       li.append(b);
       skins.append(li);
     }
-    $("#champ-count").textContent =
-      `Showing ${c.skins.length} of ${c.skinCount} skins · see them all in the Shop`;
+    $("#champ-count").textContent = T(
+      "Showing {shown} of {total} skins · see them all in the Shop",
+      {
+        shown: c.skins.length,
+        total: c.skinCount,
+      },
+    );
     wear(c, null);
-    if (location.hash !== `#champion-${c.id}`)
+    // Their element's colour washes over the stage (polish.css).
+    const stage = $(".champ-stage");
+    if (!paused && stage.animate)
+      stage.animate(
+        [{ opacity: 0 }, { opacity: 0.55, offset: 0.3 }, { opacity: 0 }],
+        {
+          duration: 700,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          pseudoElement: "::after",
+        },
+      );
+    $$(".roster [data-champion]").forEach((a) => {
+      if (a.dataset.champion === c.id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    // The next and previous champions' posters and thumbnails, fetched while
+    // the page is idle, so their swap draws from the cache.
+    (window.requestIdleCallback || setTimeout)(() => {
+      for (const n of [
+        data[(current + 1) % data.length],
+        data[(current + data.length - 1) % data.length],
+      ])
+        for (const s of [null, ...n.skins]) {
+          new Image().src = `${BASE}img/skins/${s ? s.id : n.id}-thumb.webp`;
+          if (!s) new Image().src = `${BASE}img/skins/${n.id}.webp`;
+        }
+    });
+    if (!quiet && location.hash !== `#champion-${c.id}`)
       history.replaceState(null, "", `#champion-${c.id}`);
   }
 
-  // The card's portrait grows into the stage, and back on closing.
-  const cardArt = (id) => $(`.roster [data-champion="${id}"] img`);
+  // Bring the stage into view when it is off screen (a link from the New
+  // strip or elsewhere, or a card picked below it on a phone).
+  function reveal() {
+    const stage = $(".champ-stage");
+    const r = stage.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * 0.6)
+      stage.scrollIntoView({
+        block: "start",
+        behavior: paused ? "auto" : "smooth",
+      });
+  }
 
-  async function open(id, from) {
+  async function select(id, { show = false } = {}) {
     try {
       await load();
     } catch {
-      return false; // no data: the link just stays on the roster
+      return false; // no data: the cards stay as they are
     }
     const i = data.findIndex((c) => c.id === id);
     if (i < 0) return false;
-    if (dialog.open) {
-      render(i);
-      return true;
-    }
-    opener = from || null;
-    const art = from?.querySelector("img") || cardArt(id);
-    const visible =
-      art &&
-      (() => {
-        const r = art.getBoundingClientRect();
-        return r.bottom > 0 && r.top < innerHeight && r.width > 0;
-      })();
-    await transition(
-      "open",
-      () => {
-        if (visible) art.style.viewTransitionName = "";
-        render(i);
-        dialog.showModal();
-        root.classList.add("panel-open");
-      },
-      visible ? [[art, "champ-art"]] : [],
-    );
-    $("#champ-tabs [aria-selected=true]")?.focus({ preventScroll: true });
+    if (i !== current)
+      await transition(i > current ? "next" : "prev", () => render(i));
+    if (show) reveal();
     return true;
-  }
-
-  function close() {
-    if (!dialog.open) return;
-    const id = data?.[current]?.id;
-    const art = id && cardArt(id);
-    const r = art?.getBoundingClientRect();
-    const visible = r && r.bottom > 0 && r.top < innerHeight && r.width > 0;
-    transition("close", () => {
-      dialog.close();
-      if (visible) art.style.viewTransitionName = "champ-art";
-    }).then(() => {
-      if (visible) setTimeout(() => (art.style.viewTransitionName = ""), 600);
-    });
   }
 
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-champion]");
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    void open(a.dataset.champion, a);
+    void select(a.dataset.champion, { show: true });
   });
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog || e.target.closest("[data-close]")) close();
     const step = e.target.closest("[data-step]");
     if (step) {
       const by = Number(step.dataset.step);
       transition(by > 0 ? "next" : "prev", () => render(current + by));
     }
-  });
-  dialog.addEventListener("cancel", (e) => {
-    // Escape: close with the same transition as the close button.
-    e.preventDefault();
-    close();
   });
   dialog.addEventListener("keydown", (e) => {
     const inTabs = e.target.closest?.("#champ-tabs");
@@ -939,18 +1035,14 @@
       $("#champ-tabs [aria-selected=true]").focus();
     }
   });
-  dialog.addEventListener("close", () => {
-    root.classList.remove("panel-open");
-    video.pause();
-    if (location.hash.startsWith("#champion-"))
-      history.replaceState(null, "", location.pathname + location.search);
-    const card =
-      (opener?.isConnected && opener) ||
-      (data && $(`.roster [data-champion="${data[current]?.id}"]`));
-    card?.focus({ preventScroll: true });
-    opener = null;
-  });
-  // A shared link straight to a champion (#champion-voltkit).
+  // A shared link straight to a champion (#champion-voltkit) shows them;
+  // otherwise the first champion is on show once the data is in.
   const deep = location.hash.match(/^#champion-([a-z]+)$/);
-  if (deep) void open(deep[1]);
+  load()
+    .then(() => {
+      const i = deep ? data.findIndex((c) => c.id === deep[1]) : -1;
+      render(Math.max(i, 0), { quiet: !deep });
+      if (deep && i >= 0) reveal();
+    })
+    .catch(() => {});
 })();

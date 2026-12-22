@@ -22,6 +22,7 @@ import {
   SEASON_TIER_COINS,
   WEEKLY_GOALS,
   levelCoins,
+  milestoneCoins,
   playerLevel,
   seasonReward,
   seasonRules,
@@ -208,7 +209,7 @@ const seasonSlot = (slot: string) =>
   translated(`progress.journey.slot.${slot}`, `Season ${slot}`);
 const crown = `<svg class="journey-crown" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29h24l-2-15-6 6-4-10-4 10-6-6z" fill="var(--ui-accent)"/><path d="M9 33h22" stroke="var(--ui-accent)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const picture = (id: string, d: JourneyData, scope: string) =>
-  itemPicture(id, d.champion, scope);
+  itemPicture(id, scope);
 
 function spark(j: Journey | undefined) {
   if (!j?.spark) return "";
@@ -279,6 +280,10 @@ function milestoneRow(
   view: JourneyView,
   d: JourneyData,
 ) {
+  // A milestone that pays coins once (Lv 25, Lv 70): its gold coins, no dialog.
+  const coins = milestoneCoins(m);
+  if (coins)
+    return `<div class="journey-lvl is-coins${first ? " is-next" : ""}"><span class="journey-lvl-art">${coinIcon()}</span><span class="journey-lvl-text"><small class="ui-note">${t("progress.journey.level", { level: m.level })}</small><b>${t("progress.journey.tier.coins", { coins: num(coins) })}</b></span></div>`;
   const art = m.item ? picture(m.item, d, `jl-${m.item}`) : crown;
   const name = m.item
     ? rewardItem(m.item)!.name
@@ -319,12 +324,14 @@ function levelsBody(view: JourneyView, d: JourneyData) {
   const level = j ? playerLevel(j.xp).level : 0;
   const tile = (
     m: (typeof LEVEL_MILESTONES)[number],
-    kind: "title" | "item",
+    kind: "title" | "item" | "coins",
   ) => {
     const earned = level >= m.level;
     const cls = `journey-prize${earned ? " is-earned" : ""}${kind === "title" ? " is-title" : ""}`;
     const state = `<em>${t(earned ? "progress.journey.prize.earned" : kind === "title" ? "progress.journey.prize.title" : "progress.journey.prize.reward")}</em>`;
     const at = t("progress.journey.level", { level: m.level });
+    if (kind === "coins")
+      return `<div class="${cls} is-coins"><span class="journey-prize-art">${coinIcon()}</span><small>${at}</small><b>${t("progress.journey.tier.coins", { coins: num(milestoneCoins(m)) })}</b>${state}</div>`;
     if (kind === "title")
       return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${titleTag(m.title!, titleColorOf(m.title!), { fit: true, still: true })}</b>${state}</button>`;
     const item = rewardItem(m.item!)!;
@@ -333,6 +340,7 @@ function levelsBody(view: JourneyView, d: JourneyData) {
   const rewards = LEVEL_MILESTONES.flatMap((m) => [
     ...(m.title ? [tile(m, "title")] : []),
     ...(m.item ? [tile(m, "item")] : []),
+    ...(milestoneCoins(m) ? [tile(m, "coins")] : []),
   ]).join("");
   // The rules come after the road: above it they took the room of a row of
   // milestones on a phone, whose first row was cut by the bar under it.

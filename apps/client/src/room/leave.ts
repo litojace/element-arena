@@ -44,10 +44,11 @@ export function bindLeave(deps: Deps) {
   ({ lobbySelection, socket } = deps);
 }
 
-export async function leave(returnToHub = true) {
+/** Leave the room (or stop watching); true once out, false when the server refused. */
+export async function leave(returnToHub = true): Promise<boolean> {
   if (watching && !myId) {
     await stopWatching();
-    return;
+    return true;
   }
   // Stop at the request, including a slow reply or raid-hall load. A failed
   // leave can resume this same identity; a reconnect must earn its own gate.
@@ -83,7 +84,7 @@ export async function leave(returnToHub = true) {
       setInputSessionReady(inputBeforeLeave);
     scene?.syncInputClock();
     toast(t("hub.toast.leaveFailed"), "error");
-    return;
+    return false;
   }
   // You stepped out of your party's room: you stay in the party, and the
   // Lobby offers Rejoin instead of pulling you straight back in.
@@ -100,9 +101,12 @@ export async function leave(returnToHub = true) {
   setPending([]);
   setOwedSteps(0);
   setScreen("");
-  renderMenu();
+  // The battle menu closes first: closing a dialog moves focus back, which
+  // lays the page out at once, and after renderMenu that was the whole new
+  // Lobby laid out inside the leave, on top of its own frame.
   $<HTMLDialogElement>("dialog").close();
   setMenuOpen(false);
+  renderMenu();
   if (returnToRaidHub)
     await accountsUI.showRaids(
       returnToRaidHub.boss,
@@ -111,4 +115,5 @@ export async function leave(returnToHub = true) {
       undefined,
       true,
     );
+  return true;
 }

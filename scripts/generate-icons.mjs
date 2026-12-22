@@ -1,6 +1,7 @@
 // Renders scripts/app-icon.svg to every icon the game ships:
 //
-//   node scripts/generate-icons.mjs
+//   node scripts/generate-icons.mjs            (all of them)
+//   node scripts/generate-icons.mjs --android  (the Android app's only)
 //
 // - the iPhone app icon (1024 x 1024) in the Xcode asset catalog, in its
 //   three appearances (Contents.json is written too):
@@ -19,7 +20,13 @@
 //   other, on the app's background colour #0b1020 (capacitor.config.ts),
 // - the PWA icons in apps/client/public/icons. Android may crop the maskable
 //   one to a circle of 80% of its width, so there the [data-face] groups
-//   shrink toward the centre and the circle shows the faces, not just eyes.
+//   shrink toward the centre and the circle shows the faces, not just eyes,
+// - the Android app's launcher icons (docs/android-app.md) in each density:
+//   the adaptive icon's foreground, full bleed, with the faces shrunk
+//   further so Android's 66 dp circle of its 108 dp layer shows them whole
+//   (the background, values/ic_launcher_background.xml, is the app's
+//   colour), and the legacy square and round icons for Android 7; and its
+//   launch pictures, the fighters as on iPhone.
 //
 // Each empty <svg data-fighter="..."> in the icon is filled with that
 // fighter's portrait.svg, so the icon follows any redraw of the fighters.
@@ -51,6 +58,32 @@ const ALTERNATES = [
 ];
 /** The Settings picker's thumbnails: 72 pt at 2x, in public/icons/app-icons. */
 const THUMBNAIL = 144;
+/** Only the Android app's icons and launch pictures (--android). */
+const ANDROID_ONLY = process.argv.includes("--android");
+/** Android's densities: mdpi is 1 px per dp. */
+const ANDROID_DENSITIES = [
+  ["mdpi", 1],
+  ["hdpi", 1.5],
+  ["xhdpi", 2],
+  ["xxhdpi", 3],
+  ["xxxhdpi", 4],
+];
+/**
+ * How much the faces and clash shrink in the Android adaptive icon: its
+ * 108 dp layer shows only a 72 dp square (66 dp for sure, as a circle), so
+ * the faces shrink further than the maskable icon's to stay whole.
+ */
+const ADAPTIVE_FACE_SCALE = 0.46;
+/** The launch pictures' long and short sides in px, by density. */
+const ANDROID_SPLASH_SIZES = [
+  ["mdpi", 480, 320],
+  ["hdpi", 800, 480],
+  ["xhdpi", 1280, 720],
+  ["xxhdpi", 1600, 960],
+  ["xxxhdpi", 1920, 1280],
+];
+/** The launch pictures' fighters: this share of the picture's short side. */
+const ANDROID_SPLASH_ART = 0.5;
 
 /** A fighter's drawing, without its own <svg> element, and its viewBox. */
 function portrait(name) {
@@ -113,15 +146,23 @@ const main = withFighters(
 const svg = main.svg;
 const fighters = main.names;
 const [cx, cy] = CLASH;
-// The clash shrinks with the faces, so it doesn't cover their inner eyes.
-const shrink = `transform="translate(${cx} ${cy}) scale(${MASKABLE_FACE_SCALE}) translate(${-cx} ${-cy})"`;
-let maskable = swap(
-  svg,
-  '<g data-face="" ',
-  `<g data-face="" ${shrink} `,
-  fighters.length,
-);
-maskable = swap(maskable, '<g id="clash">', `<g id="clash" ${shrink}>`);
+/**
+ * The icon with its faces and clash shrunk toward the clash point by
+ * `scale` (the clash shrinks with the faces, so it doesn't cover their
+ * inner eyes); the backdrop stays full size.
+ */
+function facesShrunk(scale) {
+  const shrink = `transform="translate(${cx} ${cy}) scale(${scale}) translate(${-cx} ${-cy})"`;
+  const faces = swap(
+    svg,
+    '<g data-face="" ',
+    `<g data-face="" ${shrink} `,
+    fighters.length,
+  );
+  return swap(faces, '<g id="clash">', `<g id="clash" ${shrink}>`);
+}
+const maskable = facesShrunk(MASKABLE_FACE_SCALE);
+const adaptive = facesShrunk(ADAPTIVE_FACE_SCALE);
 const dark = darken(svg, "app-icon.svg");
 
 // The launch screen: the fighters whole, side by side, the later ones
@@ -192,31 +233,58 @@ const browser = await chromium.launch(
 const page = await browser.newPage();
 
 /**
- * Draws `art` at `size` px, centred on a `canvas` px square. `format` is
- * "rgb" (on `background`), "rgba" (on transparency) or "gray-alpha" (on
- * transparency, as luminance).
+ * Draws `art` at `size` px, centred on a `canvas` px square (or a `canvas`
+ * by `height` px picture). `format` is "rgb" (on `background`), "rgba" (on
+ * transparency) or "gray-alpha" (on transparency, as luminance). `circle`
+ * keeps only the circle the canvas's width fits (a round launcher icon).
  */
 async function render(
   art,
   size,
-  { canvas = size, background = "#0b1020", format = "rgb" } = {},
+  {
+    canvas = size,
+    height = canvas,
+    background = "#0b1020",
+    format = "rgb",
+    circle = false,
+  } = {},
 ) {
   const channels = { "gray-alpha": 2, rgb: 3, rgba: 4 }[format];
   const base64 = await page.evaluate(
-    async ({ art, size, canvas, background, format, channels }) => {
+    async ({
+      art,
+      size,
+      canvas,
+      height,
+      background,
+      format,
+      circle,
+      channels,
+    }) => {
       const image = new Image();
       image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(art);
       await image.decode();
       const element = document.createElement("canvas");
-      element.width = element.height = canvas;
+      element.width = canvas;
+      element.height = height;
       const context = element.getContext("2d");
+      if (circle) {
+        context.beginPath();
+        context.arc(canvas / 2, height / 2, canvas / 2, 0, Math.PI * 2);
+        context.clip();
+      }
       if (format === "rgb") {
         context.fillStyle = background;
-        context.fillRect(0, 0, canvas, canvas);
+        context.fillRect(0, 0, canvas, height);
       }
-      const offset = (canvas - size) / 2;
-      context.drawImage(image, offset, offset, size, size);
-      const rgba = context.getImageData(0, 0, canvas, canvas).data;
+      context.drawImage(
+        image,
+        (canvas - size) / 2,
+        (height - size) / 2,
+        size,
+        size,
+      );
+      const rgba = context.getImageData(0, 0, canvas, height).data;
       const out = new Uint8Array((rgba.length / 4) * channels);
       for (let i = 0, j = 0; i < rgba.length; i += 4, j += channels) {
         if (format === "gray-alpha") {
@@ -237,9 +305,9 @@ async function render(
         text += String.fromCharCode(...out.subarray(i, i + 0x8000));
       return btoa(text);
     },
-    { art, size, canvas, background, format, channels },
+    { art, size, canvas, height, background, format, circle, channels },
   );
-  return png(canvas, canvas, Buffer.from(base64, "base64"), channels);
+  return png(canvas, height, Buffer.from(base64, "base64"), channels);
 }
 
 /**
@@ -275,6 +343,52 @@ async function writeIconSet(set, light, dark, files) {
       2,
     ) + "\n",
   );
+}
+
+/** The Android app's launcher icons and launch pictures. */
+async function writeAndroid() {
+  const res = "apps/client/android/app/src/main/res/";
+  for (const [density, scale] of ANDROID_DENSITIES) {
+    const folder = `${res}mipmap-${density}/`;
+    mkdirSync(folder, { recursive: true });
+    const legacy = Math.round(48 * scale);
+    const layer = Math.round(108 * scale);
+    writeFileSync(folder + "ic_launcher.png", await render(svg, legacy));
+    writeFileSync(
+      folder + "ic_launcher_round.png",
+      await render(maskable, legacy, { format: "rgba", circle: true }),
+    );
+    writeFileSync(
+      folder + "ic_launcher_foreground.png",
+      await render(adaptive, layer),
+    );
+  }
+  // The launch pictures, in the sizes Capacitor's template ships.
+  const splashes = [["drawable", 480, 320]];
+  for (const [density, long, short] of ANDROID_SPLASH_SIZES) {
+    splashes.push([`drawable-land-${density}`, long, short]);
+    splashes.push([`drawable-port-${density}`, short, long]);
+  }
+  for (const [folder, w, h] of splashes) {
+    mkdirSync(res + folder, { recursive: true });
+    writeFileSync(
+      `${res}${folder}/splash.png`,
+      await render(
+        fightersOnly,
+        Math.round(Math.min(w, h) * ANDROID_SPLASH_ART),
+        { canvas: w, height: h },
+      ),
+    );
+  }
+}
+
+if (ANDROID_ONLY) {
+  await writeAndroid();
+  await browser.close();
+  console.log(
+    `Rendered the Android app's launcher icons (${fighters.join(" vs ")}) and launch pictures.`,
+  );
+  process.exit(0);
 }
 
 await writeIconSet("AppIcon", svg, dark, [
@@ -314,8 +428,9 @@ for (const [name, size] of [
 ])
   writeFileSync(pwa + name, await render(svg, size));
 writeFileSync(pwa + "arena-maskable-512.png", await render(maskable, 512));
+await writeAndroid();
 
 await browser.close();
 console.log(
-  `Rendered the app icon (${fighters.join(" vs ")}) and ${ALTERNATES.length} alternates, each default, dark and tinted, with their Settings thumbnails; the launch screen; and the PWA icons.`,
+  `Rendered the app icon (${fighters.join(" vs ")}) and ${ALTERNATES.length} alternates, each default, dark and tinted, with their Settings thumbnails; the launch screen; the PWA icons; and the Android app's icons and launch pictures.`,
 );

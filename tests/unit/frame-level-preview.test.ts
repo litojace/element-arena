@@ -61,7 +61,7 @@ it("every boss frame's stars, tier label and thumbnail agree at each tier bounda
       const expected =
         stars >= 5 ? "mythic" : stars >= 3 ? "legendary" : "epic";
       expect(cosmeticTier(item.id, stars)).toBe(expected);
-      const picture = cosmeticPicture(item.id, "voltkit", "test", stars);
+      const picture = cosmeticPicture(item.id, stars);
       expect(picture).toContain(`data-tier="${expected}"`);
       expect(picture).toContain(`data-frame-stars="${stars}"`);
       expect(picture).not.toContain("<svg");
