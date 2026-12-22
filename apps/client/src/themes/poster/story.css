@@ -239,8 +239,12 @@
 }
 /* A playing panel's live rigs stand where its stills stood: its stills
    go from the start (the panel is still fading in), so no figure shows
-   twice or jumps for a frame. */
-:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-rigged .sc-actor {
+   twice or jumps for a frame. With Reduce motion nothing fades in: they
+   hold until the rigs have drawn. */
+:root[data-ui="poster"]
+  .story-comic
+  :is(.is-moving .sc-panel.is-rigged, .sc-panel.is-live)
+  .sc-actor {
   visibility: hidden;
 }
 :root[data-ui="poster"] .story-comic .sc-ground {
@@ -681,7 +685,7 @@
   animation:
     sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both,
     sc-dim 700ms ease-out var(--until) forwards,
-    sc-tremble 420ms ease-in-out var(--until) infinite alternate;
+    sc-tremble 420ms ease-in-out var(--until) 48 alternate;
 }
 @keyframes sc-dim {
   to {

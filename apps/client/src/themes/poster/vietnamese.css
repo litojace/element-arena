@@ -143,7 +143,13 @@
    ĐANG GỒNG" read "ĐANG GONG" at 844x390; "· NỔI ĐIÊN", "HOÀNG KIM" the
    same): tests/visual/story-keeper-phase.spec.ts. Spanish too: its Ñ
    ("SNOOZAKU · SOÑANDO" read "SONANDO"). */
-:root[data-ui="poster"]:is(:lang(vi), :lang(es))
+:root[data-ui="poster"]:lang(vi)
+  body.battle-raid
+  #battle
+  #raid-hud#raid-hud#raid-hud
+  .raid-boss-heading
+  > b,
+:root[data-ui="poster"]:lang(es)
   body.battle-raid
   #battle
   #raid-hud#raid-hud#raid-hud
