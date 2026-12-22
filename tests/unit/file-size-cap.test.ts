@@ -55,7 +55,6 @@ const ALREADY_LONG = new Set([
   "apps/client/src/accounts.ts",
   "apps/client/src/creature-profile.ts",
   "apps/client/src/lobby-screen.ts",
-  "apps/client/src/raid-emberwing-terrace.ts",
   "apps/client/src/raid-grumble-pillars.ts",
   "apps/client/src/raid-prismatail-atrium.ts",
   "apps/client/src/screens/fitting-room-view.ts",
