@@ -30,6 +30,7 @@ import { esc } from "../../ui/components";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
 import { stageLabel } from "../story-results";
+import { stampMark } from "../chapter-stamp";
 import {
   allStars,
   nextStop,
@@ -39,6 +40,7 @@ import {
   type TrailStop,
   type WorldView,
 } from "./world-model";
+import { regionColor, regionName, regionNote } from "./region-look";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
 import { rewardBits, rewardBlock } from "./reward-view";
@@ -57,15 +59,10 @@ const pips = (bits: number) =>
 const count = (n: number, of: number) =>
   `<span class="wm-count">${star(true)}<span>${n} / ${of}</span></span>`;
 
-const regionName = (order: number) =>
-  order <= 7 ? t(`storymap.region.${order}` as MessageKey) : "???";
-const noteOf = (order: number) =>
-  order <= 7 ? t(`storymap.note.${order}` as MessageKey) : "?";
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
 const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
-const keeperColor = (c: RegionCard) =>
-  c.region.keeper ? RAID_BOSSES[c.region.keeper].color : "var(--ink-3)";
+const keeperColor = (c: RegionCard) => regionColor(c.region.order);
 
 /** A server date ("2026-12-26", US Pacific) as the player's language says a day. */
 function day(date: string) {
@@ -136,7 +133,7 @@ function discArt(c: RegionCard, open: boolean) {
       ? ""
       : `<span class="wm-lock">${menuIcon("lock")}</span>`;
   const note = c.region.keeper
-    ? `<i class="wm-note">${esc(noteOf(c.region.order))}</i>`
+    ? `<i class="wm-note">${esc(regionNote(c.region.order))}</i>`
     : "";
   return art + lock + note;
 }
@@ -251,14 +248,14 @@ function notebook(cards: readonly RegionCard[], view: WorldView) {
   const chips = cards
     .map(
       (c) =>
-        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}" data-wm-region="${c.region.order}" aria-pressed="${c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(noteOf(c.region.order))}</i></button>`,
+        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}" data-wm-region="${c.region.order}" aria-pressed="${c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(regionNote(c.region.order))}</i></button>`,
     )
     .join("");
   const s = picked.status;
   const page =
     s.kind !== "open"
       ? `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.book.empty"))}</span></p>`
-      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span><span class="wm-stamp${s.state.done ? " is-got" : ""}" style="--k:${keeperColor(picked)}"><b>${esc(noteOf(picked.region.order))}</b></span><p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
+      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span>${stampMark(picked.region.order, s.state.done ? "gold" : "empty", "wm-stamp")}<p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
           .map((chest) => {
             const got = s.state.chests.find(
               (x) => x.stars === chest.stars,
