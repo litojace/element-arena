@@ -1,10 +1,12 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
+import { storyC1Why } from "./c1-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",

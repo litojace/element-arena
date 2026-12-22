@@ -15,9 +15,11 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
+import { storyC1Why } from "./c1-why";
 
 export const story = {
   ...storyC1,
+  ...storyC1Why,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",

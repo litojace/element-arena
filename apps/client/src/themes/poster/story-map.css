@@ -638,14 +638,20 @@
   min-height: 44px;
 }
 
-/* ── small phones held sideways: a narrower card ── */
+/* ── small phones held sideways: a narrower card, wide enough that a
+   stage's reason (story-why.css) takes two lines at most ── */
 @media (max-height: 420px) {
   :root[data-ui="poster"] .wm-screen {
-    --wm-card-w: 212px;
+    --wm-card-w: clamp(236px, 31vw, 264px);
   }
   :root[data-ui="poster"] .wm-card {
     gap: 6px;
     --wm-card-pad: 10px;
+  }
+  /* A stop's card keeps the room for its own words: its chapter was picked
+     a tap ago. */
+  :root[data-ui="poster"] .wm-card.is-stop .wm-kick {
+    display: none;
   }
   /* The fight's kind stands beside the stage's name where both fit. */
   :root[data-ui="poster"] .wm-card-title {
@@ -661,6 +667,13 @@
   }
   :root[data-ui="poster"] .wm-region {
     transform: translate(-50%, -28px);
+  }
+}
+/* The smallest phones (667×375): a little less air between a card's parts. */
+@media (max-height: 380px) {
+  :root[data-ui="poster"] .wm-card.is-stop {
+    gap: 5px;
+    --wm-card-pad: 8px;
   }
 }
 /* Narrow screens (portrait, a split window): the card under the map. */
