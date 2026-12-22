@@ -1,12 +1,22 @@
 import { smooth, span } from "./fx-timing";
 import type { KnockoutFinish } from "./knockout/finish";
 import { royalBubble } from "./knockout/royal-bubble";
+import { badHairDay } from "./knockout/bad-hair-day";
+import { copycatSplat } from "./knockout/copycat-splat";
+import { curtainCall } from "./knockout/curtain-call";
+import { lightsOut } from "./knockout/lights-out";
+import { napTime } from "./knockout/nap-time";
 import { woollyBoulder } from "./knockout/woolly-boulder";
 
 /** Each finish by its item's id (packages/shared journey.ts STORY_KNOCKOUTS). */
 export const KNOCKOUT_FINISHES: Readonly<Record<string, KnockoutFinish>> = {
   "woolly-boulder-finish": woollyBoulder,
   "royal-bubble-finish": royalBubble,
+  "copycat-splat-finish": copycatSplat,
+  "nap-time-finish": napTime,
+  "curtain-call-finish": curtainCall,
+  "lights-out-finish": lightsOut,
+  "bad-hair-day-finish": badHairDay,
 };
 
 /** The pictures Reduce motion holds `share` (0..1) of the way through a
