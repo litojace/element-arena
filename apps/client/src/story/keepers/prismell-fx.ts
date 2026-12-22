@@ -18,6 +18,7 @@ import { GRAY_IS_A_COLOR as G } from "../../../../../packages/shared/src/story/g
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
 import { storyShine } from "./prismell";
+import { drawWindow } from "./prismell-window";
 
 const TAU = Math.PI * 2;
 /** How long a pane takes to light or go dark, and the window to come in (s). */
@@ -37,11 +38,8 @@ export const SEVEN_GRAYS = [
   0x8f8a82, // stone
 ] as const;
 const LEAD = 0x231d33;
-const DARK_GLASS = 0x3a3450;
 const GOLD = 0xd9ae5c;
 const LIGHT = 0xfffdf4;
-/** The window: a half-sunburst of panes round a small dark sun. */
-const FAN = { inner: 58, outer: 140, rise: 1.1 } as const;
 
 interface Memo {
   clock: number;
@@ -110,77 +108,6 @@ function paleCourt(fx: Fx, alpha: number) {
   fx.floorSolid
     .fillStyle(0xfff8ea, PALE.alpha * alpha)
     .fillRect(0, top + soft, 1600, 900 - top - soft);
-}
-
-/** The angles of pane `i`'s sides, left to right round the half circle. */
-const paneSides = (i: number) => {
-  const step = Math.PI / G.panes;
-  return [Math.PI + i * step, Math.PI + (i + 1) * step] as const;
-};
-const onFan = (angle: number, r: number) => ({
-  x: G.glass.x + Math.cos(angle) * r,
-  y: G.glass.y + Math.sin(angle) * r * FAN.rise,
-});
-
-/** A pane's outline: a wedge with its two arcs. */
-function panePoints(i: number, inner: number, outer: number) {
-  const [from, to] = paneSides(i),
-    n = 6;
-  const arc = (r: number) =>
-    Array.from({ length: n + 1 }, (_, k) =>
-      onFan(from + ((to - from) * k) / n, r),
-    );
-  return [...arc(outer), ...arc(inner).reverse()];
-}
-
-/** The sunburst window, each pane as light as it is lit. */
-function drawWindow(fx: Fx, panes: readonly number[], alpha: number) {
-  const { inner, outer } = FAN;
-  // It stands on the floor behind Prismell: under every fighter.
-  const g = fx.floorSolid;
-  const half = (r: number) =>
-    Array.from({ length: 33 }, (_, k) =>
-      onFan(Math.PI + (k / 32) * Math.PI, r),
-    );
-  g.fillStyle(0x120d1f, 0.3 * alpha).fillEllipse(
-    G.glass.x,
-    G.glass.y + 9,
-    outer * 2.25,
-    30,
-  );
-  g.fillStyle(LEAD, alpha).fillPoints(half(outer + 13), true);
-  g.lineStyle(4, GOLD, alpha).strokePoints(half(outer + 8), false);
-  panes.forEach((lit, i) => {
-    const points = panePoints(i, inner, outer);
-    g.fillStyle(DARK_GLASS, alpha).fillPoints(points, true);
-    if (lit > 0) {
-      // Filled from the hub out, plain white.
-      g.fillStyle(LIGHT, alpha * Math.min(1, lit * 4)).fillPoints(
-        panePoints(i, inner, inner + (outer - inner) * lit),
-        true,
-      );
-      const [from, to] = paneSides(i);
-      const mid = onFan((from + to) / 2, outer * 0.68);
-      fx.glow(mid.x, mid.y, 44, LIGHT, 0.3 * lit * alpha, true);
-    }
-    g.lineStyle(4, LEAD, alpha).strokePoints(points, true);
-  });
-  // The hub, a small sun, and the sill it all stands on.
-  g.fillStyle(LEAD, alpha).fillPoints(half(inner), true);
-  g.lineStyle(3, GOLD, alpha).strokePoints(half(inner - 8), false);
-  g.fillStyle(LEAD, alpha).fillRoundedRect(
-    G.glass.x - outer - 20,
-    G.glass.y - 4,
-    (outer + 20) * 2,
-    14,
-    5,
-  );
-  g.fillStyle(GOLD, alpha).fillRect(
-    G.glass.x - outer - 14,
-    G.glass.y - 1,
-    (outer + 14) * 2,
-    3,
-  );
 }
 
 /** Your ring, and the two the allies hold the light at. */

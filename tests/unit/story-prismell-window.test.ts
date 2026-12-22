@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import type { Fx } from "../../apps/client/src/fx-engine";
+import { drawWindow } from "../../apps/client/src/story/keepers/prismell-window";
+import { GRAY_IS_A_COLOR as G } from "../../packages/shared/src/story/gray-is-a-color";
+
+/** One drawn triangle: its color and its corners. */
+interface Triangle {
+  color: number;
+  points: number[];
+}
+
+/** What a frame of the window draws, with these panes lit. */
+function drawn(panes: number[], alpha = 1) {
+  const triangles: Triangle[] = [],
+    alphas = new Set<number>();
+  let color = 0,
+    glows = 0;
+  const g = {
+    fillStyle(c: number, a: number) {
+      color = c;
+      alphas.add(a);
+      return g;
+    },
+    fillTriangle(...points: number[]) {
+      triangles.push({ color, points });
+      return g;
+    },
+    fillEllipse: () => g,
+    fillCircle: () => g,
+  };
+  const fx = { floorSolid: g, glow: () => glows++ } as unknown as Fx;
+  drawWindow(fx, panes, alpha);
+  return { triangles, alphas, glows };
+}
+const all = (lit: number) => Array<number>(G.panes).fill(lit);
+const bright = (c: number) => ((c >> 16) + ((c >> 8) & 255) + (c & 255)) / 3;
+/** How many of a frame's triangles changed from another's, by pane count. */
+const changed = (a: Triangle[], b: Triangle[]) =>
+  a.filter((t, i) => t.color !== b[i]!.color);
+
+describe("the sunburst window of Gray Is a Color", () => {
+  const dark = drawn(all(0)).triangles;
+
+  it("draws the same shapes whatever is lit: only colors change", () => {
+    const lit = drawn(all(1)).triangles;
+    expect(lit.map((t) => t.points)).toEqual(dark.map((t) => t.points));
+  });
+
+  it("lights one pane without touching its neighbors", () => {
+    const one = drawn([1, ...all(0).slice(1)]).triangles,
+      every = drawn(all(1)).triangles;
+    const mine = changed(one, dark).length;
+    expect(mine).toBeGreaterThan(0);
+    expect(mine * G.panes).toBe(changed(every, dark).length);
+  });
+
+  it("reads lit and dark apart on every facet, not only on the brightest", () => {
+    const lit = drawn(all(1)).triangles;
+    for (const [i, t] of lit.entries())
+      if (t.color !== dark[i]!.color)
+        expect(bright(t.color) - bright(dark[i]!.color)).toBeGreaterThan(70);
+  });
+
+  it("fills a pane from the hub out", () => {
+    const half = drawn([0.4, ...all(0).slice(1)]).triangles;
+    const from = (t: Triangle) =>
+      Math.hypot(t.points[0]! - G.glass.x, t.points[1]! - G.glass.y);
+    const full = changed(drawn([1, ...all(0).slice(1)]).triangles, dark);
+    const reached = changed(half, dark);
+    expect(reached.length).toBeGreaterThan(0);
+    expect(reached.length).toBeLessThan(full.length);
+    expect(Math.max(...reached.map(from))).toBeLessThan(
+      Math.max(...full.map(from)),
+    );
+  });
+
+  it("fades as one, and glows only where it is lit", () => {
+    expect(Math.max(...drawn(all(0), 0.25).alphas)).toBeLessThanOrEqual(0.25);
+    expect(drawn(all(0)).glows).toBe(0);
+    expect(drawn(all(1)).glows).toBe(G.panes);
+  });
+
+  it("stays light enough to draw every frame, and under the boss bar", () => {
+    expect(dark.length).toBeLessThan(900);
+    const top = Math.min(
+      ...dark.flatMap((t) => [t.points[1]!, t.points[3]!, t.points[5]!]),
+    );
+    expect(G.glass.y - top).toBeLessThan(172);
+  });
+});
