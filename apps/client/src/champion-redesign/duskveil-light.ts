@@ -25,9 +25,11 @@ export function lantern(k: Kit, p: Palette, x: number, y: number) {
     ],
   );
   return (
-    // The glow goes with the lamp when a skin hangs its own.
+    // The glow and the cord stay when a skin hangs a light of its own; this
+    // lamp's roof covers the cord.
+    dot(x, y + 21, 26, 26, glow) +
+    line(`M${at(0, 5)}L${at(0, 14)}`, p.dark, 2.2) +
     `<g data-held="1">${
-      dot(x, y + 21, 26, 26, glow) +
       path(
         `M${at(-3, 5)}Q${at(-5, -1)} ${at(0, -1)}Q${at(5, -1)} ${at(3, 5)}`,
         "none",

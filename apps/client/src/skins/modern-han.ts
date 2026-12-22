@@ -8,7 +8,13 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { lanternSpot, malletHead, poleInHand } from "./legend-details";
+import { redesignOf } from "../champion-redesign/registry";
+import {
+  lanternSpot,
+  malletHead,
+  poleInHand,
+  putInMalletPaw,
+} from "./legend-details";
 import { hatOn, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -214,6 +220,49 @@ const norigae = (
     k.ink,
     0.4,
   );
+
+/** The Buchaechum dancer's great fan of peonies, open round (x, y). */
+function peonyFan(k: Kit, x: number, y: number) {
+  const ribs = [0, 1, 2, 3, 4, 5, 6]
+    .map((i) => {
+      const a = -Math.PI + 0.25 + (i / 6) * (Math.PI - 0.5);
+      return k.line(
+        `M${x} ${y + 14}L${f(x + Math.cos(a) * 24)} ${f(y + 14 + Math.sin(a) * 24)}`,
+        "#c8a060",
+        0.6,
+      );
+    })
+    .join("");
+  return (
+    k.path(
+      `M${x} ${y + 14}L${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}Z`,
+      "#ffd0e0",
+      k.ink,
+      0.8,
+    ) +
+    ribs +
+    k.path(
+      `M${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}`,
+      "none",
+      "#ff6a9a",
+      3.4,
+    ) +
+    k.lume(
+      "pulse",
+      k.circle(x - 6, y - 2, 4, "#ff4a7a", k.ink, 0.5) +
+        k.circle(x + 7, y + 1, 3, "#ff8ab0", k.ink, 0.4),
+      4,
+      "#ff8ab0",
+    )
+  );
+}
+/** That fan on a slim handle, its foot in a paw at (x, 155), upright. */
+const fanOnHandle = (k: Kit, x: number) =>
+  `<g transform="rotate(6 ${x} 155)">` +
+  k.rect(x - 2.2, 96, 4.4, 59, 2, "#c8a060", k.ink, 1) +
+  peonyFan(k, x, 85) +
+  k.circle(x, 99, 2.6, GOLD, k.ink, 0.8) +
+  "</g>";
 
 export const HAN: Record<CharacterId, Design> = {
   // Sangmo, the farmers' band dancer: white hanbok with the three-coloured
@@ -540,7 +589,8 @@ export const HAN: Record<CharacterId, Design> = {
       backUnder(
         k,
         "#2a3a8a",
-        chima(k, "#2a3a8a", k.T + 10) + cloudScroll(k, k.C, k.B + k.hem - 8, 4, GOLD),
+        chima(k, "#2a3a8a", k.T + 10) +
+          cloudScroll(k, k.C, k.B + k.hem - 8, 4, GOLD),
       );
     else
       k.put(
@@ -1189,41 +1239,12 @@ export const HAN: Record<CharacterId, Design> = {
             git(k, "#8a2a5a", PINK, 10),
         ),
       );
-    // The fan over the mallet's head.
-    const { x, y } = malletHead(k);
-    const fan = [0, 1, 2, 3, 4, 5, 6]
-      .map((i) => {
-        const a = -Math.PI + 0.25 + (i / 6) * (Math.PI - 0.5);
-        return k.line(
-          `M${x} ${y + 14}L${f(x + Math.cos(a) * 24)} ${f(y + 14 + Math.sin(a) * 24)}`,
-          "#c8a060",
-          0.6,
-        );
-      })
-      .join("");
-    k.put(
-      "armR",
-      k.path(
-        `M${x} ${y + 14}L${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}Z`,
-        "#ffd0e0",
-        k.ink,
-        0.8,
-      ) +
-        fan +
-        k.path(
-          `M${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}`,
-          "none",
-          "#ff6a9a",
-          3.4,
-        ) +
-        k.lume(
-          "pulse",
-          k.circle(x - 6, y - 2, 4, "#ff4a7a", k.ink, 0.5) +
-            k.circle(x + 7, y + 1, 3, "#ff8ab0", k.ink, 0.4),
-          4,
-          "#ff8ab0",
-        ),
-    );
+    // The fan over the mallet's head; a redesigned paw holds it by its handle.
+    if (redesignOf("astrabun")) putInMalletPaw(k, (x) => fanOnHandle(k, x));
+    else {
+      const { x, y } = malletHead(k);
+      k.put("armR", peonyFan(k, x, y));
+    }
     // The hwagwan: a little crown of gold with jewels on stems.
     const hx0 = hx(k),
       hy = k.ht + 6;

@@ -76,7 +76,8 @@ const film = (cast: "polished" | null, id: CharacterId, reel: Reel) => {
       async ([strips, times, groundAt]) => {
         const m = await import("/champion-moves.ts" as string);
         const film = m.championMoves(strips, times, {
-          cell: 190,
+          // Room for the tallest flame, horn and ear at the top of a jump.
+          cell: 220,
           scale: 1.55,
           background: "#a9bacb",
           ground: 0x7f90a1,

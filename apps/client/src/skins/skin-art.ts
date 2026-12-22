@@ -172,9 +172,11 @@ export interface SkinArt {
   /**
    * The colours of a champion's held weapon (Astrabun's mochi mallet: its
    * wooden handle and head), so a skin re-forges it. Its band takes the
-   * palette's glow either way.
+   * palette's glow either way. `covered` is what the skin's own piece is drawn
+   * over: a redesigned champion (champion-redesign/) leaves that out, since its
+   * mallet has another shape and would show past the piece.
    */
-  weapon?: { handle: string; head: string };
+  weapon?: { handle: string; head: string; covered?: "head" | "all" };
   /**
    * Takes off the piece the champion holds or carries (Tidefin's fin-blade,
    * Pyranda's chestnut, Duskveil's lantern body: marked data-held in its

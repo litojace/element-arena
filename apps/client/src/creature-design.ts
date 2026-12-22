@@ -240,6 +240,11 @@ export interface SkinLook {
   skin: string;
   stage?: number;
 }
+/** A held piece in the art: all of it, or the head of one drawn in two. */
+const HELD = {
+  all: /<g data-held="(?:1|head)">[\s\S]*?<\/g>/g,
+  head: /<g data-held="head">[\s\S]*?<\/g>/g,
+};
 /**
  * How far a brow goes out and toward the nose (of the eye's half), how high
  * its outer end is over the middle, and how far down it sits.
@@ -1332,12 +1337,11 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  if (art.heldOff)
+  const covered = redesignOf(id) && art.weapon?.covered,
+    off = art.heldOff ? "all" : covered;
+  if (off)
     for (const part of Object.keys(layers) as CreaturePart[])
-      layers[part] = layers[part].replace(
-        /<g data-held="1">[\s\S]*?<\/g>/g,
-        "",
-      );
+      layers[part] = layers[part].replace(HELD[off], "");
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon)
     for (const part of ["armR", "armL"] as const)

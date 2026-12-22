@@ -164,18 +164,19 @@ const mallet = (k: Kit, t: Tones) => {
       metal(k, `band${x}`, [0, 73, 0, 106], GOLD, t.p.dark),
       ' stroke-width="1.6"',
     );
-  return (
-    path(handle, HANDLE) +
-    flat(handle, turned("grip", [141, 130, 155, 132])) +
-    path(block, HEAD) +
-    flat(block, turned("block", [0, 72, 0, 108])) +
-    line("M146 81Q155 79 164 81M145 96Q155 98.6 165 96.6", dark, 1.5, 0.35) +
-    oval(169.4, 89.4, 5.6, 15.4, HEAD) +
-    dot(169.4, 89.4, 4.8, 14.4, "#fff3d6", 0.5) +
-    `<ellipse cx="169.4" cy="89.4" rx="3" ry="9" fill="none" stroke="${dark}" stroke-width="1.3" opacity=".45"/>` +
-    band(142) +
-    band(157)
-  );
+  return {
+    art:
+      path(handle, HANDLE) + flat(handle, turned("grip", [141, 130, 155, 132])),
+    head:
+      path(block, HEAD) +
+      flat(block, turned("block", [0, 72, 0, 108])) +
+      line("M146 81Q155 79 164 81M145 96Q155 98.6 165 96.6", dark, 1.5, 0.35) +
+      oval(169.4, 89.4, 5.6, 15.4, HEAD) +
+      dot(169.4, 89.4, 4.8, 14.4, "#fff3d6", 0.5) +
+      `<ellipse cx="169.4" cy="89.4" rx="3" ry="9" fill="none" stroke="${dark}" stroke-width="1.3" opacity=".45"/>` +
+      band(142) +
+      band(157),
+  };
 };
 /** A small constellation, the rabbit's own, between its shoulders. */
 const stars = (t: Tones) => {
@@ -241,7 +242,7 @@ export const astrabunPolished: Redesign = {
       t = tonesOf(palette),
       side = dir === "left";
     const held = {
-      art: mallet(k, t),
+      ...mallet(k, t),
       transform: side
         ? "rotate(-75 82 147) translate(-66 -4)"
         : "rotate(9 141 153) translate(2 13) scale(.96)",

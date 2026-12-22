@@ -1774,9 +1774,13 @@ DETAILS.astrabun = (k) => {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     return `M${x + Math.cos(a) * 15} ${y + Math.sin(a) * 15}L${x + Math.cos(a) * 24} ${y + Math.sin(a) * 24}`;
   }).join("");
+  // Upright under the disc; a redesigned paw holds the wand at a slant.
+  const collar = redesignOf("astrabun")
+    ? ""
+    : k.rect(x - 3.4, y + 10, 6.8, 9, 1.2, "#ffffff", k.ink, 0.7);
   k.put(
     "armR",
-    k.rect(x - 3.4, y + 10, 6.8, 9, 1.2, "#ffffff", k.ink, 0.7) +
+    collar +
       k.circle(x, y, 18, "#2a2a36", k.ink, 1) +
       k.lume("twinkle", k.line(rays, "#fff3a8", 1.6), 5, "#ffffff") +
       k.lume(

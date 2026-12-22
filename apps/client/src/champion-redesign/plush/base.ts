@@ -101,6 +101,8 @@ const GRIP = "M117 121Q134 122 142 136Q149 148 141 154Q131 156 125 147L115 134";
  */
 export interface Held {
   art: string;
+  /** Its head, when a skin's own piece can cover it (SkinArt.weapon.covered). */
+  head?: string;
   transform?: string;
 }
 export interface BodyDesign {
@@ -136,7 +138,11 @@ export function bodyOf(
   const limb = (edge: string) =>
     k.form(`${edge}Z`, coat, "", { outline: edge });
   const inHand = held
-    ? group(`<g data-held="1">${held.art}</g>`, held.transform ?? "")
+    ? group(
+        `<g data-held="1">${held.art}</g>` +
+          (held.head ? `<g data-held="head">${held.head}</g>` : ""),
+        held.transform ?? "",
+      )
     : "";
   const shade = underHead(k, fur.deep);
   const { armL = "", armR = "" }: Layers = sleeve
