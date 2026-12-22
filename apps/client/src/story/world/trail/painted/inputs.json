@@ -1,5 +1,5 @@
 {
-  "inputs": "9760ca262508c50cee6d393006e5a0ae219ad8d73b60e50c2a8eec1e5c65c9bf",
+  "inputs": "4c28f6cc3eca5a271ba68a8b3149795c8fe30fc96ef9dc0e7dc331be1aaefc2d",
   "stops": {
     "c1": [
       "ch1.opening",
@@ -11,6 +11,16 @@
       "c1-t5",
       "c1-t7",
       "c1-t8"
+    ],
+    "c5": [
+      "c5-t1",
+      "c5-t2",
+      "c5-t3",
+      "c5-t4",
+      "c5-t5",
+      "c5-t6",
+      "c5-s2",
+      "c5-t8"
     ]
   }
 }
