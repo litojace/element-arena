@@ -191,6 +191,8 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 1700, mood: "normal" }],
               tilt: 180,
+              // Its mallet away from its bubble's tail.
+              mirrored: true,
               noShadow: true,
               fall: { at: 1150, ms: 450 },
               spot: { x: 46.5, bottom: 32, height: 44 },
@@ -301,7 +303,7 @@ export const CHAPTER_4_OPENING: Comic = {
               line: "story.ch4.opening.yawned",
               left: 4,
               right: 44,
-              top: 9,
+              top: 7.5,
               at: 2300,
             },
             {
@@ -315,7 +317,7 @@ export const CHAPTER_4_OPENING: Comic = {
             {
               who: "auralynx",
               line: "story.ch4.opening.lastWord",
-              left: 65,
+              left: 60.5,
               right: 3,
               top: 52,
               at: 4900,
@@ -354,14 +356,14 @@ export const CHAPTER_4_OPENING: Comic = {
               facing: "left",
               mood: "focus",
               moods: [{ at: 1400, mood: "happy" }],
-              dashOff: { at: 4500, ms: 480, to: -80 },
+              blinkOff: { at: 4500 },
               spot: { x: 38, bottom: 16.8, height: 27 },
             },
           ],
           sounds: [
             {
               text: "fwip",
-              // Behind where it stood (with Reduce motion, stands).
+              // Beside where it stood (with Reduce motion, stands).
               x: 48.5,
               bottom: 17,
               tilt: -9,

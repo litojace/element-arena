@@ -48,7 +48,7 @@ export const championRig =
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
-        rig.root.setScale(scale);
+        rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(
           poseFor(order, held, speed, mood, crest),
           x,

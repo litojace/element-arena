@@ -342,20 +342,19 @@ describe("a panel playing (motion comic)", () => {
     expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
   });
 
-  it("dashes a figure off, faster and faster, and keeps it with Reduce motion", () => {
-    const runner: ComicActor = {
+  it("blinks a figure off where it stands, fading, and keeps it with Reduce motion", () => {
+    const hopper: ComicActor = {
       who: "astrabun",
       pose: "idle",
       spot: { x: 50, bottom: 20, height: 30 },
-      dashOff: { at: 1000, ms: 400, to: 60 },
+      blinkOff: { at: 1000 },
     };
     const at = (ms: number, still = false) =>
-      actorFrame(runner, ms, ms - 16, heldMove, still);
+      actorFrame(hopper, ms, ms - 16, heldMove, still);
     expect(at(999)).toMatchObject({ dx: 0, alpha: 1, speed: 0 });
-    expect(at(1200).alpha).toBe(1);
-    expect(at(1400).dx - at(1200).dx).toBeGreaterThan(at(1200).dx * 2);
-    expect(at(1400)).toMatchObject({ dx: 0.6, alpha: 0 });
-    expect(at(9000)).toMatchObject({ dx: 0.6, alpha: 0 });
+    expect(at(1100)).toMatchObject({ dx: 0, alpha: 0.5 });
+    expect(at(1200)).toMatchObject({ dx: 0, alpha: 0 });
+    expect(at(9000)).toMatchObject({ dx: 0, alpha: 0 });
     // Its words still point at it: it never leaves.
     expect(at(9000, true)).toMatchObject({ dx: 0, alpha: 1 });
   });
@@ -767,6 +766,19 @@ describe("a bubble's tail", () => {
     }
     expect(tailToward(box, { x: 150, y: 140 }).skew).toBeLessThan(0);
     expect(tailToward(box, { x: 420, y: 140 }).skew).toBeGreaterThan(0);
+  });
+
+  // Chapter 4's dock at 1440 px, 22 Dec: 72 px ended on the sky between a
+  // short line and Auralynx's ears.
+  it("reaches a speaker far under its bubble on a desktop's big panel", async () => {
+    const { longestTail, tailToward, TAIL_GAP } =
+      await import("../../apps/client/src/story/comic/comic-bubbles");
+    const box = { left: 200, top: 20, width: 160, height: 50 };
+    const tip = (panelHeight: number) =>
+      70 + tailToward(box, { x: 280, y: 180 }, longestTail(panelHeight)).length;
+    expect(tip(590)).toBeCloseTo(180 - TAIL_GAP);
+    // On a phone's it stays short.
+    expect(longestTail(240)).toBe(72);
   });
 
   // Coach Cocoa's bubble, 22 Dec: the tail ate the bubble's corner, and one

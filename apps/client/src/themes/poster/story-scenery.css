@@ -373,6 +373,57 @@
   }
 }
 
+/* A whirl painted from straight above, laid down flat, turning slowly to
+   rest: turned first, then flattened, so it turns as a flat thing does. */
+:root[data-ui="poster"] .story-comic .sc-prop.is-whirl {
+  transform: scaleY(0.42);
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-whirl {
+  animation: sc-prop-whirl 9s cubic-bezier(0.3, 0.45, 0.6, 1) var(--at) both;
+}
+@keyframes sc-prop-whirl {
+  from {
+    transform: scaleY(0.42) rotate(-110deg);
+  }
+  to {
+    transform: scaleY(0.42) rotate(0deg);
+  }
+}
+
+/* A lost dream sinks from the port's height, smaller as it goes down. The
+   first one doesn't make it: it swells and is gone, softly. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-sink {
+  animation: sc-prop-sink 3.6s cubic-bezier(0.35, 0.1, 0.5, 1) var(--at) both;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-pop {
+  animation:
+    sc-prop-sink 3.3s cubic-bezier(0.35, 0.1, 0.5, 1) var(--at) both,
+    sc-prop-pop 420ms ease-out calc(var(--at) + 3s) forwards;
+}
+@keyframes sc-prop-sink {
+  from {
+    transform: translate(-46%, -150%) scale(1.35);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sc-prop-pop {
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+
 /* A dream closing over the eye (ComicPanel.engulf): its glass seen from
    inside, round the frame and under the words. Its edge comes in from
    outside, and stays. */

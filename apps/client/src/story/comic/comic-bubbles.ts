@@ -43,9 +43,16 @@ const TAIL_ROOM = TAIL_HALF + 2 * BUBBLE_INK;
 const BUBBLE_MIN = 2 * TAIL_ROOM + 12;
 /** The tail's tip stops this far short of its speaker's head, in px. */
 export const TAIL_GAP = 8;
-/** The tail's height, in px, never shorter or longer than this. */
+/** The tail's height, in px, never shorter than this. */
 const TAIL_MIN = 10;
+/**
+ * Nor longer than this, or than this share of its panel's height where that
+ * is more: on a desktop's big panel 72 px stopped halfway to the speaker.
+ */
 const TAIL_MAX = 72;
+const TAIL_MAX_SHARE = 0.2;
+export const longestTail = (panelHeight: number) =>
+  Math.max(TAIL_MAX, panelHeight * TAIL_MAX_SHARE);
 /** The tail never leans further than this from straight down, degrees. */
 const MAX_LEAN = 62;
 /** Where a figure's head is aimed at: this share down from its top (0:
@@ -253,7 +260,7 @@ export function fitBubble(bubble: HTMLElement) {
       : first.top;
     bubble.style.marginTop = `${top - slot.offsetTop}px`;
   }
-  aimTail(bubble, head);
+  aimTail(bubble, head, longestTail(panel.clientHeight));
 }
 
 /**
@@ -261,9 +268,13 @@ export function fitBubble(bubble: HTMLElement) {
  * speaker, straight at the speaker's head, stopping TAIL_GAP short of it.
  * The tail is a skewed triangle (story.css): its base stays on the edge.
  */
-function aimTail(bubble: HTMLElement, head: { x: number; y: number }) {
+function aimTail(
+  bubble: HTMLElement,
+  head: { x: number; y: number },
+  longest: number,
+) {
   const box = boxOf(bubble);
-  const { root, length, skew } = tailToward(box, head);
+  const { root, length, skew } = tailToward(box, head, longest);
   // A longer tail gets a wider root, so it never turns into a needle.
   const half = clamp(length * 0.3, 12, TAIL_HALF);
   const paper = tailPaper(length, half, skew);
@@ -321,6 +332,7 @@ export interface TailShape {
 export function tailToward(
   box: Box,
   head: { x: number; y: number },
+  longest = TAIL_MAX,
 ): TailShape {
   const root = clamp(
     head.x,
@@ -339,7 +351,7 @@ export function tailToward(
   const length = clamp(
     Math.min(reach * Math.cos((lean * Math.PI) / 180), dy - TAIL_GAP / 2),
     TAIL_MIN,
-    TAIL_MAX,
+    longest,
   );
   return { root, length, skew: lean };
 }

@@ -16,6 +16,8 @@
  * the Deck (so its sky is its own, heights-sky), with room above for a
  * dream to drift by (the props heights-dream-in and heights-dream).
  * heights-field is the Sheep Field up close under the same sky.
+ * heights-edge is the end of the port's turf from above, nothing past it but
+ * the sea of cloud (the whirl in it is a prop, heights-whirl: it turns).
  */
 import type { Backdrop } from "./backdrop";
 
@@ -52,6 +54,15 @@ export const HEIGHTS_BACKDROPS = {
     layers: {
       far: [{ picture: "heights-sky" }],
       mid: [{ picture: "heights-field" }],
+    },
+    ground: "painted",
+    light: "dusk",
+    sun: "left",
+  },
+  "heights-edge": {
+    layers: {
+      far: [{ picture: "heights-below" }],
+      mid: [{ picture: "heights-edge" }],
     },
     ground: "painted",
     light: "dusk",

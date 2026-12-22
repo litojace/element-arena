@@ -25,6 +25,8 @@ export interface PoseOrder {
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
   tilt?: number;
+  /** Left for right (ComicActor.mirrored). */
+  mirrored?: boolean;
   /** Its eyes closed in sleep (ComicActor.asleep). */
   asleep?: boolean;
   /** How far its crest leans at rest (ComicActor.crest). */
@@ -45,6 +47,7 @@ export const poseKey = (p: PoseOrder) =>
     p.shell ? "shell" : "",
     p.light ?? "",
     p.tilt ?? 0,
+    p.mirrored ? "mirrored" : "",
     p.asleep ? "asleep" : "",
     p.crest ?? "",
     p.mood ?? "",

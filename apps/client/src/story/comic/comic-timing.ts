@@ -64,7 +64,7 @@ export function motionEnds(panel: ComicPanel) {
     if (a.walkIn) ends.push(a.walkIn.ms);
     if (a.rise) ends.push(a.rise.at + a.rise.ms);
     if (a.fall) ends.push(a.fall.at + a.fall.ms);
-    if (a.dashOff) ends.push(a.dashOff.at + a.dashOff.ms);
+    if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
@@ -129,8 +129,9 @@ export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
 /** Rig units a second a walk-in plays its walk cycle at. */
 const WALK_SPEED = 180;
-/** And a dash off, its run cycle. */
-const DASH_SPEED = 420;
+/** A blink off: the figure's own fade, and until its stars have landed. */
+const BLINK_FADE_MS = 200;
+const BLINK_MS = 1500;
 
 /**
  * An actor's frame at `ms`, given the frame before at `last` (so each beat
@@ -187,13 +188,10 @@ export function actorFrame(
     frame.dy = -high * (1 - k * k);
     frame.alpha = ms < a.fall.at ? 0 : 1;
   }
-  if (a.dashOff && ms >= a.dashOff.at) {
-    const k = Math.min(1, (ms - a.dashOff.at) / a.dashOff.ms);
-    frame.dx += (a.dashOff.to / 100) * k * k;
-    frame.held = "run";
-    frame.speed = DASH_SPEED;
-    // Whole until it is well away, then thinner and thinner.
-    frame.alpha = Math.min(1, 3 * (1 - k));
-  }
+  if (a.blinkOff)
+    frame.alpha = Math.max(
+      0,
+      1 - Math.max(0, ms - a.blinkOff.at) / BLINK_FADE_MS,
+    );
   return frame;
 }

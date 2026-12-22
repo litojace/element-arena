@@ -69,6 +69,8 @@ export interface ComicActor {
    * and pets.
    */
   tilt?: number;
+  /** Its picture left for right: what it holds is in its other hand. Champions. */
+  mirrored?: boolean;
   /** Asleep: its eyes closed in soft curves. Pets only (cast/closed-eyes.ts). */
   asleep?: boolean;
   /** The small tag under "you" ("You"), so a player finds themselves. */
@@ -108,11 +110,11 @@ export interface ComicActor {
   /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
   fall?: { at: number; ms: number };
   /**
-   * Dashing off, `to` percent of the panel to the side, faster and faster,
-   * faded out by the end. Its still, and Reduce motion, keep it: its words
-   * are still on the page, pointing at it.
+   * Gone in a blink where it stands, as Astrabun's Moon Hop takes off in a
+   * fight (panel-blink.ts): its words then point at the stars it left.
+   * With Reduce motion it stays, and there are none.
    */
-  dashOff?: { at: number; ms: number; to: number };
+  blinkOff?: { at: number };
 }
 
 export interface ComicBubble {
@@ -184,11 +186,21 @@ export interface PictureProp extends PropPlace {
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, a sleeper
-   * stirs, a sleep bubble at a nose swells and shrinks with its breath
+   * stirs, a sleep bubble at a nose swells and shrinks with its breath,
+   * a whirl lying flat turns, a lost dream sinks (and one pops)
    * (story-scenery.css).
    */
   motion?: {
-    kind: "wobble" | "shiver" | "bob" | "swing" | "stir" | "snooze";
+    kind:
+      | "wobble"
+      | "shiver"
+      | "bob"
+      | "swing"
+      | "stir"
+      | "snooze"
+      | "whirl"
+      | "sink"
+      | "pop";
     at: number;
   };
   /**

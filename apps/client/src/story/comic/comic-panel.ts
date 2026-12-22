@@ -19,6 +19,7 @@ import { BACKDROPS } from "./backdrops";
 import type { Backdrop } from "./backdrops/backdrop";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
+import { blink, leaveAt } from "./panel-blink";
 import { el, placed, setAfloat } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
@@ -56,10 +57,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
     );
   const shade = out.at(-1);
   shade?.setAttribute("data-who", a.who);
-  if (shade && a.dashOff) {
-    shade.classList.add("is-leaving");
-    shade.style.setProperty("--until", `${a.dashOff.at}ms`);
-  }
+  if (shade && a.blinkOff) leaveAt(shade, a.blinkOff.at);
   if (painted) {
     const figure = placed(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
@@ -67,8 +65,10 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = "";
     if (a.afloat) setAfloat(figure, a.spot);
+    if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     out.push(figure);
   }
+  if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
   if (a.tag) {
     const tag = el("span", "sc-you", {
       left: `${a.spot.x}%`,

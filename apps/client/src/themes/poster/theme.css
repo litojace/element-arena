@@ -63,6 +63,7 @@
 @import "./ult-callout.css";
 @import "./story.css";
 @import "./story-scenery.css";
+@import "./story-blink.css";
 @import "./story-battle.css";
 @import "./story-opening.css";
 @import "./story-results.css";

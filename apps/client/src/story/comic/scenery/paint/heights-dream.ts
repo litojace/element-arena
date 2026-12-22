@@ -4,10 +4,12 @@
  * whoever is dreamt of stands between them: what lies behind, and the glass
  * in front. Lit from the sun's side as everything here is.
  */
-import { css, hex, mix, pen, type Ctx } from "./brush";
+import { css, hex, mix, pen, trace, type Ctx } from "./brush";
 import { observatory } from "./heights-dome";
+import { sheepCloud } from "./heights-field";
 import { HEIGHTS, type HeightsLight } from "./heights-light";
-import { cotton } from "./heights-sky";
+import { cotton, crescentMoon } from "./heights-sky";
+import { house, puffTree } from "./heights-town";
 
 export const DREAM_BOX = { w: 480, h: 480 } as const;
 const R = 226;
@@ -44,6 +46,67 @@ export function dreamInside(c: Ctx, light: HeightsLight) {
     cotton(c, x, y, s, x, light, 0.25);
   cotton(c, C.x + 4, 104, 40, 9, light, 0.15);
   c.restore();
+}
+
+/** What the small lost dreams are of (panel 6a): good, small things. */
+const SMALL_DREAMS = {
+  sheep: (c, light) => sheepCloud(c, C.x - 10, 372, 236, 31, light),
+  home: (c, light) =>
+    house(
+      c,
+      { x: C.x, y: 392, s: 196, roof: "rose", pattern: "dots", seed: 41 },
+      light,
+    ),
+  tree: (c, light) => puffTree(c, C.x, 404, 268, 12, light),
+  moon: (c, light) => crescentMoon(c, light, { x: C.x, y: 262, r: 92 }),
+  stars: (c) => {
+    for (const [x, y, r, turn] of [
+      [212, 262, 74, -0.15],
+      [322, 192, 36, 0.3],
+      [318, 332, 44, 0.1],
+    ])
+      star(c, x, y, r, turn);
+  },
+} satisfies Record<string, (c: Ctx, light: HeightsLight) => void>;
+export type SmallDream = keyof typeof SMALL_DREAMS;
+
+/** A small dream whole, its glass on it: nobody stands inside. */
+export function smallDream(c: Ctx, of: SmallDream, light: HeightsLight) {
+  dreamInside(c, light);
+  c.save();
+  round(c);
+  c.clip();
+  SMALL_DREAMS[of](c, light);
+  if (of !== "moon" && of !== "stars")
+    for (const [x, y, s] of [
+      [150, 430, 56],
+      [250, 440, 60],
+      [350, 432, 54],
+    ])
+      cotton(c, x, y, s, x, light, 0.25);
+  c.restore();
+  dreamGlass(c, light);
+}
+
+/** A soft star cushion. */
+function star(c: Ctx, x: number, y: number, r: number, turn: number) {
+  trace(
+    c,
+    Array.from({ length: 10 }, (_, i): [number, number] => {
+      const a = turn - Math.PI / 2 + (i * Math.PI) / 5;
+      const d = i % 2 ? r * 0.5 : r;
+      return [x + Math.cos(a) * d, y + Math.sin(a) * d];
+    }),
+  );
+  c.lineJoin = "round";
+  c.lineWidth = pen(r * 0.34);
+  c.strokeStyle = css(HEIGHTS.plum);
+  c.stroke();
+  c.lineWidth = pen(r * 0.24);
+  c.strokeStyle = css(HEIGHTS.cloth.butter);
+  c.stroke();
+  c.fillStyle = css(HEIGHTS.cloth.butter);
+  c.fill();
 }
 
 /** Lotus' dream: the same bright cloud, and its own Observatory, no taller
