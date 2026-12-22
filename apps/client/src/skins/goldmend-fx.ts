@@ -11,6 +11,7 @@ import {
 import { ringSize, type RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
+import { span } from "./fx-timing";
 
 /**
  * The Goldmend Mythicals' effects (proposal, draft 4), drawn like the Void
@@ -59,9 +60,6 @@ const GILT = hex(GLAZE.gilt),
   INK = hex(GLAZE.ink),
   SHADE = hex(GLAZE.shade);
 const ease = (k: number) => 1 - (1 - k) * (1 - k);
-const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
-/** 0 → 1 over [a, b] of a moment's progress. */
-const span = (k: number, a: number, b: number) => clamp01((k - a) / (b - a));
 /** 0 → 1 → 0 over [a, b]. */
 const bump = (k: number, a: number, b: number) =>
   Math.sin(span(k, a, b) * Math.PI);

@@ -6,6 +6,7 @@ import {
 } from "../../../../packages/shared/src/journey";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { BATTLE_GROUND_FLAT } from "../ground";
+import { easeOut, life, span } from "./fx-timing";
 import { groundHalfRing } from "./ground-arc";
 import type { DrawnEntrance } from "./raid-entrance-fx";
 import { sparkle } from "./skin-fx";
@@ -62,12 +63,6 @@ const TWINKLE = 0.32;
 const RING = { open: FALL, wide: 1.0, fade: 1.05, gone: 1.45 };
 const LENGTH = RING.gone;
 
-const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
-const span = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
-const easeOut = (k: number) => 1 - (1 - k) ** 3;
-/** In, held, then out: 0 → 1 → 0 over [a, b] … [c, d]. */
-const life = (t: number, a: number, b: number, c: number, d: number) =>
-  Math.min(span(t, a, b), 1 - span(t, c, d));
 const hex = (c: string) => parseInt(c.slice(1), 16);
 
 /** A season's colours for its entrance (shared data: SEASON_THEMES). */

@@ -2,6 +2,7 @@ import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { entranceFloor, floorShock } from "./entrance-floor";
 import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type Phaser from "phaser";
+import { clamp01, easeOut, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
@@ -1148,10 +1149,6 @@ const ARCH = {
   roll: [1.45, 1.9],
   clouds: [1.85, 2.15],
 };
-const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
-const easeOut = (k: number) => 1 - (1 - k) ** 3;
-/** A pop with a little overshoot (0 → 1). */
-const pop = (k: number) => (k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2);
 /** A cartoon cloud standing on the floor at (cx, cy), `s` its scale. */
 function cloud(g: G, cx: number, cy: number, s: number, alpha: number) {
   g.fillStyle(0xbcc9ec, 0.85 * alpha).fillEllipse(cx, cy + 2 * s, 42 * s, 11 * s);
