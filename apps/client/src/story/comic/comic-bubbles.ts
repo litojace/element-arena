@@ -23,7 +23,7 @@ import { drawBubbles } from "./bubbles/draw-bubbles";
 import { piecesOf } from "./bubbles/line-breaks";
 import { firstLines } from "./bubbles/names";
 import { voiceOf } from "./bubbles/panel-bubbles";
-import { mapPanel, type PanelMap } from "./bubbles/panel-map";
+import { mapPanel, speakerIn, type PanelMap } from "./bubbles/panel-map";
 import { place } from "./bubbles/placement";
 import type { Speech } from "./bubbles/speech";
 import type { TailGoal } from "./bubbles/tail";
@@ -49,11 +49,7 @@ function goalsOf(b: ComicBubble, map: PanelMap): TailGoal[] {
     ...(b.with ? [{ who: b.with, actor: undefined }] : []),
   ];
   return people.map(({ who, actor }) => {
-    const figure = b.offstage
-      ? undefined
-      : map.figures.find((f) =>
-          actor === undefined ? f.who === who : f.actor === actor,
-        );
+    const figure = b.offstage ? undefined : speakerIn(map.figures, who, actor);
     if (figure) return { figure };
     const left = (b.left + 100 - b.right) / 2 < 50;
     return { edge: b.offstage ?? (left ? "left" : "right") };

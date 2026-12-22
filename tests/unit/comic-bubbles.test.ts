@@ -30,11 +30,14 @@ import {
   judge,
   trialsOf,
 } from "../../apps/client/src/story/comic/bubbles/place-costs";
+import { speakerIn } from "../../apps/client/src/story/comic/bubbles/panel-map";
+import type { Point } from "../../apps/client/src/story/comic/bubbles/oval";
 import { place } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
   alongTail,
   crossings,
+  tailsCross,
   tailTo,
   toHead,
 } from "../../apps/client/src/story/comic/bubbles/tail";
@@ -286,6 +289,7 @@ function panelWith(
     return {
       who,
       actor,
+      echo: false,
       faceless: false,
       mouth: { x, y: y + r * 0.4 },
       brow: { x, y: y - r * 0.5 },
@@ -331,6 +335,45 @@ const speech = (
   name: 60,
   named: false,
   ...more,
+});
+
+describe("two tails", () => {
+  const tail = (root: Point, tip: Point) => ({
+    root,
+    tip,
+    bend: { x: (root.x + tip.x) / 2, y: (root.y + tip.y) / 2 },
+  });
+
+  it("are told apart from two that run across each other", () => {
+    const down = tail({ x: 0, y: 0 }, { x: 40, y: 60 });
+    expect(tailsCross(down, tail({ x: 40, y: 5 }, { x: 0, y: 55 }))).toBe(true);
+    expect(tailsCross(down, tail({ x: 30, y: 0 }, { x: 70, y: 60 }))).toBe(
+      false,
+    );
+    // Its line would meet the other's, but it stops short.
+    expect(tailsCross(down, tail({ x: 80, y: 0 }, { x: 50, y: 20 }))).toBe(
+      false,
+    );
+  });
+});
+
+describe("who says a bubble", () => {
+  const echo = { who: "tidefin", actor: 0, echo: true };
+  const real = { who: "tidefin", actor: 1, echo: false };
+  const coral = { who: "coral", actor: 2, echo: false };
+
+  it("is the real one, though an Echo of them is listed first", () => {
+    expect(speakerIn([echo, real, coral], "tidefin")).toBe(real);
+  });
+
+  it("is the Echo where the data says so, or where only it is there", () => {
+    expect(speakerIn([echo, real, coral], "tidefin", 0)).toBe(echo);
+    expect(speakerIn([echo, coral], "tidefin")).toBe(echo);
+  });
+
+  it("is nobody where they aren't in the panel", () => {
+    expect(speakerIn([coral], "tidefin")).toBeUndefined();
+  });
 });
 
 describe("what of a figure's picture is the figure", () => {

@@ -42,8 +42,22 @@ const CRAMPED = { melted: 12, lapped: 250 };
  *  exact spot.) */
 const ACROSS = 10,
   DOWN = 6;
-/** Starts kept after each line; more where the next is joined to it. */
-const KEPT = { free: 128, carried: 200 };
+/**
+ * How wide the search is: the starts kept after each line, more where the
+ * next is joined to it, and the most of them that go on from one start (a
+ * few places that suit the first line best would crowd out the ones that
+ * leave room for the last).
+ */
+interface Width {
+  free: number;
+  carried: number;
+  fromOne: number;
+}
+const QUICK: Width = { free: 128, carried: 200, fromOne: 8 };
+/** Several times slower: for a panel the quick one finds no good way for. */
+const WIDE: Width = { free: 600, carried: 900, fromOne: 40 };
+/** What the whole of a good panel costs at most, by the line. */
+const GOOD = 60;
 
 /** Of the starts at the end, how many get the last touch (nudge.ts). */
 const FINISHED = 6;
@@ -204,10 +218,12 @@ function carriedWays(
   };
 }
 
-/** Which starts to go on from: the best, no two nearly the same. */
-function keepBest(starts: Start[], carriedOn: boolean) {
+/** Which starts to go on from: the best, no two nearly the same, and not
+ *  all from the same start. */
+function keepBest(starts: Start[], carriedOn: boolean, width: Width) {
   starts.sort((p, q) => p.cost - q.cost);
-  return differing(starts, carriedOn ? KEPT.carried : KEPT.free, ({ ways }) => {
+  const most = carriedOn ? width.carried : width.free;
+  const kept = differing(starts, most * 4, ({ ways }) => {
     const [across, down] = ways.length > 1 ? [24, 16] : [18, 12];
     const places = ways.map(
       ({ body }) =>
@@ -215,10 +231,26 @@ function keepBest(starts: Start[], carriedOn: boolean) {
     );
     return `${places.join("|")}|${ways.at(-1)!.fit.words.lines.length}`;
   });
+  const goneOn = new Map<Way | undefined, number>();
+  const [fair, more]: Start[][] = [[], []];
+  for (const start of kept) {
+    const from = start.ways.at(-2);
+    const count = goneOn.get(from) ?? 0;
+    goneOn.set(from, count + 1);
+    (count < width.fromOne ? fair : more).push(start);
+  }
+  return [...fair, ...more].slice(0, most);
 }
 
 /** Give every line its bubble. */
 export function place(speeches: Speech[], map: PanelMap): Placement {
+  const quick = searched(speeches, map, QUICK);
+  if (quick.cost <= GOOD * speeches.length) return quick;
+  const wide = searched(speeches, map, WIDE);
+  return wide.cost < quick.cost ? wide : quick;
+}
+
+function searched(speeches: Speech[], map: PanelMap, width: Width): Placement {
   let starts: Start[] = [{ ways: [], cost: 0 }];
   speeches.forEach((speech, i) => {
     const carriedOn = !!speeches[i + 1]?.follows;
@@ -240,11 +272,11 @@ export function place(speeches: Speech[], map: PanelMap): Placement {
             amongCost(way.body, speech, start, speeches),
         });
     }
-    starts = keepBest(next, carriedOn);
+    starts = keepBest(next, carriedOn, width);
   });
   // (The best before the last touch is often not the best after it.)
   return starts
-    .slice(0, KEPT.free)
+    .slice(0, width.free)
     .map((start) => ({ start, cost: judge(start, speeches, map).cost }))
     .sort((p, q) => p.cost - q.cost)
     .slice(0, FINISHED)
