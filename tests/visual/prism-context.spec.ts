@@ -7,6 +7,7 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { PRISM_NAMES, prismNameContrast, prismNameRoom } from "./prism-names";
 
 /**
  * Prismatail's Turn mirror / Look away on phones (owner, 24 Nov 2026): two
@@ -181,6 +182,16 @@ for (const size of SIZES)
         )
         .toEqual(["turn:false", "away:false"]);
       await expect.poll(() => offSlot(page)).toBeLessThanOrEqual(1);
+      // Their names read in full there too: only the discs dim.
+      for (const contrast of await prismNameContrast(page))
+        expect(contrast).toBeGreaterThanOrEqual(4.5);
+      // In every language they read as two names, not one line.
+      if (size.width >= 667 && size.height >= 375)
+        for (const { language, names } of PRISM_NAMES)
+          expect(
+            (await prismNameRoom(page, names)).names,
+            `${language} names apart`,
+          ).toBeGreaterThanOrEqual(8);
 
       // By a mirror: Turn mirror lights up; round, its icon centred.
       const mirror = await page.evaluate(

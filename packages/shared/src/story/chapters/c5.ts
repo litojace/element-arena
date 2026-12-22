@@ -143,9 +143,10 @@ export const CHAPTER_5: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "tide-pools" },
-      // Normal, not the design's Hard: the human-like bot beat a Hard one 26%
-      // of the time, and this stage opens the Keeper's (docs/balance-runs/story-c5.md).
-      foes: [{ champion: "halcyra", level: "normal" }],
+      // The design's Hard at two thirds of its health: at full health the
+      // human-like bot beat it 26% of the time, and this stage opens the
+      // Keeper's (docs/balance-runs/story-c5.md).
+      foes: [{ champion: "halcyra", level: "hard", health: 0.65 }],
       rounds: 2,
       goals: [
         { kind: "clear" },

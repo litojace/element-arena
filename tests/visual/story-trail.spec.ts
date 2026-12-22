@@ -7,6 +7,7 @@ import {
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
 import { trailNow } from "../../apps/client/src/story/world/trail/trail-seen";
+import { expectNoFontFallback } from "./font-fallback";
 import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
@@ -263,6 +264,51 @@ for (const size of SIZES)
         Math.max(40, view.height * 0.05),
       );
     });
+
+    // A stage's rule stands in words over its goals (story-rules.ts), the
+    // longest languages included, and the card still shows all it holds.
+    for (const lang of ["en", "es", "vi"])
+      test(`a stage's card says its rule (${lang})`, async ({ page }, info) => {
+        await openTrail(page, { inset: size.inset, lang });
+        const card = page.locator(".wm-card");
+        const ruled = STORY_CHAPTERS[0].stages.filter((x) => x.rules?.length);
+        expect(ruled.length).toBeGreaterThan(0);
+        for (const { id } of ruled) {
+          await page
+            .locator(`.wt-view [data-wm-stop="${id}"]`)
+            .evaluate((stop: HTMLElement) => stop.click());
+          await expect(card.locator(".wm-line")).toHaveCount(1);
+          await settle(page);
+          expect(
+            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+            `${id}: hidden under the card's foot`,
+          ).toBeLessThanOrEqual(1);
+          // Its foot stands on the screen, not under its edge.
+          const { y, height } = (await card.boundingBox())!;
+          expect(
+            y + height,
+            `${id}: past the screen's foot`,
+          ).toBeLessThanOrEqual(size.height - (size.inset?.bottom ?? 0));
+          await expectNoFontFallback(page, `${id} card`);
+          await expectMarksWhole(page, `${id} card`);
+          await snap(page, info, `story-rule-${id}-${lang}-${size.name}`);
+        }
+        // More words than fit: they scroll, PLAY stays whole and in sight.
+        await page
+          .locator(`.wt-view [data-wm-stop="${ruled[0]!.id}"]`)
+          .evaluate((stop: HTMLElement) => stop.click());
+        await card.locator(".wm-goals ul").evaluate((list) => {
+          for (let i = 0; i < 30; i++)
+            list.append(list.lastElementChild!.cloneNode(true));
+        });
+        const play = (await card.locator("[data-wm-play]").boundingBox())!;
+        const box = (await card.boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(
+          size.height - (size.inset?.bottom ?? 0),
+        );
+        expect(play.y + play.height).toBeLessThanOrEqual(box.y + box.height);
+        await snap(page, info, `story-rule-long-${lang}-${size.name}`);
+      });
 
     // The chapter's star chests (chest-bar.ts; docs/story-rewards.md): a
     // bar fixed in the sky, each chest a 44 px button clear of the card,

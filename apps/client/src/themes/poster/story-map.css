@@ -44,6 +44,8 @@
 :root[data-ui="poster"] .wm-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--wm-card-w);
+  /* Never past the screen's foot: a card with more to say scrolls. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
   min-height: 0;
 }
@@ -323,7 +325,8 @@
   flex-direction: column;
   gap: 8px;
   min-height: 0;
-  padding: 12px;
+  --wm-card-pad: 12px;
+  padding: var(--wm-card-pad);
   overflow-y: auto;
   background: var(--board-dots), var(--board);
   border-top: 4px solid var(--wm-edge, var(--paper));
@@ -471,6 +474,14 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: auto;
+  /* In sight while the card's words scroll under it, down to the card's
+     very foot. */
+  position: sticky;
+  bottom: calc(-1 * var(--wm-card-pad));
+  margin-bottom: calc(-1 * var(--wm-card-pad));
+  padding-bottom: var(--wm-card-pad);
+  z-index: 1;
+  background: var(--board);
 }
 :root[data-ui="poster"] .wm-acts.is-one {
   grid-template-columns: 1fr;
@@ -631,9 +642,14 @@
   }
   :root[data-ui="poster"] .wm-card {
     gap: 6px;
-    padding: 10px;
+    --wm-card-pad: 10px;
   }
+  /* The fight's kind stands beside the stage's name where both fit. */
   :root[data-ui="poster"] .wm-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
     font-size: calc(16px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-disc {
@@ -716,7 +732,7 @@
   :root[data-ui="poster"] .wm-card,
   :root[data-ui="poster"] .wm-book-page {
     gap: 12px;
-    padding: 18px;
+    --wm-card-pad: 18px;
   }
   :root[data-ui="poster"] .wm-card-title {
     font-size: calc(26px * var(--text-scale, 1));

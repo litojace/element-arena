@@ -48,6 +48,7 @@
     /* As tall as what it holds, PLAY under the rewards: over the trail an
        empty band reads as a hole in the card. */
     align-self: start;
+    max-height: 100%;
   }
 }
 :root[data-ui="poster"] .wm-map.wt-view.is-dragging {

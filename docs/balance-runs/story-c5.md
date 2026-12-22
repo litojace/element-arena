@@ -71,9 +71,18 @@ Wins (54 games), with chapter 1's beside them.
 | `c5-s2` free-for-all             | 31%        | 91%        |
 | Chapter 1, `t1` to `t7`, `s2`    | 57 to 100% | 85 to 100% |
 
-`c5-t6` opens the Keeper's stage, so it plays at Normal; its Encore is Hard.
-Between the two, for 65 to 80% human-like wins (measured by scaling the
-damage it takes; the kit's `health` for a foe is asked for on issue #320):
+`c5-t6` opens the Keeper's stage, so it plays between the two, for 65 to 80%
+human-like wins: **Hard with x0.65 of its health** (`StoryFoe.health`). Its
+Encore is Hard at full health. On the field itself, two sets of seeds
+(9000, 21000):
+
+| `c5-t6`          | Games | Normal | Human-like | Win time (human-like) |
+| ---------------- | ----- | ------ | ---------- | --------------------- |
+| **Hard, x0.65**  | 216   | **7%** | **68%**    | 35 s                  |
+| Encore, Hard, x1 | 108   | -      | 21%        | 53 s                  |
+
+How it was picked, before the field was there (by scaling the damage
+Halcyra takes, so a few points off the real ones):
 
 | Halcyra  | Health    | Games | Normal  | Human-like |
 | -------- | --------- | ----- | ------- | ---------- |
@@ -85,5 +94,5 @@ damage it takes; the kit's `health` for a foe is asked for on issue #320):
 | Hard     | x0.7      | 108   | 8%      | 60%        |
 | Hard     | x0.85     | 108   | -       | 36%        |
 
-Hard with x0.65 is the one to take once the field exists: the longest reach
+Hard with x0.65 was the one to take: the longest reach
 and the frailest body, and a duel of half a minute instead of over one.

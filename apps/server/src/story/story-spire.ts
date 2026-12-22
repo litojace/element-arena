@@ -20,7 +20,8 @@ const zoneRoom = (zone: number) =>
 const storySpireClass = (zone: number) =>
   class StorySpireArena extends storyRoom(zoneRoom(zone)) {
     private escort?: StoryEscort;
-    private steppedAt = 0;
+    /** When the escort last moved; not before the bell. */
+    private steppedAt?: number;
 
     override start() {
       super.start();
@@ -30,8 +31,8 @@ const storySpireClass = (zone: number) =>
       const name = STORY_ESCORT_NAMES[plan.escort];
       const escort = new StoryEscort(this, plan.escort, name, playerId);
       this.escort = escort;
-      this.steppedAt = this.time;
-      this.story.view = () => ({ escort: escort.snapshot() });
+      this.steppedAt = undefined;
+      this.story.view = () => escort.snapshot();
       // Nobody waits for it to read the briefing.
       this.instructionsReady.push(escort.fighter.id);
     }
@@ -67,10 +68,15 @@ const storySpireClass = (zone: number) =>
       return this.escort?.guardInput(bot, played) ?? played;
     }
 
+    /** No wave before the escort's own opening is done. */
+    protected override floorWaits() {
+      return !!this.escort?.opens;
+    }
+
     /** The stage is lost with its escort, whatever the floor says. */
     protected override stepOutcome() {
       if (this.escort) {
-        this.escort.step(this.time - this.steppedAt);
+        this.escort.step(this.time - (this.steppedAt ?? this.time));
         this.steppedAt = this.time;
         this.story.facts.escortLowest = this.escort.lowest;
         if (this.escort.fighter.hp <= 0) return this.finish(false);
