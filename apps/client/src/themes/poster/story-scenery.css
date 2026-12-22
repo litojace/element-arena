@@ -257,14 +257,27 @@
   .sc-panel.is-shown
   .sc-prop.is-swing {
   transform-origin: 50% 0;
-  animation: sc-prop-swing 1.6s ease-in-out var(--at) 4 alternate both;
+  animation: sc-prop-swing 4.4s ease-in-out var(--at) both;
 }
+/* A pendulum: every swing is smaller, and at rest its rope hangs straight. */
 @keyframes sc-prop-swing {
-  from {
-    transform: rotate(2.4deg);
+  0% {
+    transform: rotate(3deg);
   }
-  to {
-    transform: rotate(-2.4deg);
+  20% {
+    transform: rotate(-2.3deg);
+  }
+  40% {
+    transform: rotate(1.6deg);
+  }
+  60% {
+    transform: rotate(-0.9deg);
+  }
+  80% {
+    transform: rotate(0.4deg);
+  }
+  100% {
+    transform: none;
   }
 }
 

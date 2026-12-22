@@ -69,19 +69,19 @@ tall, a den's own 1 px a unit), the rest at 1.
 Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
 `columns`, `hollow`, `square`, `well`):
 
-| Picture                           | Saved at           | What                                                                            |
-| --------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
-| `arena-day`, `-late`, `-night`    | 2880 × 720         | inside the Coliseum against its north wall, one drawing in three lights         |
-| `arena-above`                     | 2880 × 720         | its floor from above, with hoof prints                                          |
-| `camp-far`, `camp-mid`            | 2880 × 720         | the canyon's mouth; the Gladiators' Camp and its ring                           |
-| `camp-dummy`, `camp-whistle`      | 336 × 496, 160²    | the practice dummy; Coach Cocoa's whistle                                       |
-| `columns-mid`, `columns-mid-soft` | 2880 × 720, half   | the Old Columns (over `vale-far`)                                               |
-| `hollow-far`, `-mid`, `-glow`     | 2880 × 720, half   | the Crystal Hollow: rock, crystals, their light                                 |
-| `square-far`, `square-mid`        | 2880 × 720         | Pillarfoot's square with the Coliseum's gate open behind                        |
-| `square-door`, `square-pillar`    | 416 × 720, 240×608 | the door it is seen from; the Humming Pillar                                    |
-| `well-dry`, `well-full` (`-lip`)  | 2880 × 720         | the well from above, dry and brimming; its near rim apart, over who leans on it |
-| `well-bubble`, `well-bucket`      | 512 × 448, 240×496 | the bubble with its blank scroll; the dripping bucket                           |
-| `tidelotl-shape`                  | 552 × 456          | Tidelotl seen through deep water, from the raid's own drawing                   |
+| Picture                          | Saved at           | What                                                                            |
+| -------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
+| `arena-day`, `-late`, `-night`   | 2880 × 720         | inside the Coliseum against its north wall, one drawing in three lights         |
+| `arena-above`                    | 2880 × 720         | its floor from above, with hoof prints                                          |
+| `camp-far`, `camp-mid`           | 2880 × 720         | the canyon's mouth; the Gladiators' Camp and its ring                           |
+| `camp-dummy`, `camp-whistle`     | 336 × 496, 160²    | the practice dummy; Coach Cocoa's whistle                                       |
+| `columns-mid`                    | 2880 × 720, half   | the Old Columns (over `vale-far`)                                               |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half   | the Crystal Hollow: rock, crystals, their light                                 |
+| `square-far`, `square-mid`       | 2880 × 720         | Pillarfoot's square with the Coliseum's gate open behind                        |
+| `square-door`, `square-pillar`   | 416 × 720, 240×608 | the door it is seen from; the Humming Pillar                                    |
+| `well-dry`, `well-full` (`-lip`) | 2880 × 720         | the well from above, dry and brimming; its near rim apart, over who leans on it |
+| `well-bubble`, `well-bucket`     | 512 × 448, 240×496 | the bubble with its blank scroll; the dripping bucket                           |
+| `tidelotl-shape`                 | 552 × 456          | Tidelotl seen through deep water, from the raid's own drawing                   |
 
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
