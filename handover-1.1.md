@@ -6,8 +6,8 @@
 - Commit mới: ____________ (LEAD điền)
 - Số build mới: ____________ (LEAD điền)
 
-**Làm được ngay hôm nay:** phần B1 (bước 7, 8, 11, 12, 13) và mục "Kiểm một lần trước bước 17". Thử build 578 (bước 5, 6) thì tùy bạn: build mới khác nhiều, nên dù sao cũng phải thử lại.
-**Phải chờ:** What's New (bước 9), ô Notes, ảnh 01 và 06, bước 2, 3, 4 (chạy build mới), bước 10, và bước 14 đến 20. Chưa bật `FOUNDER_PACK_ENABLED`.
+**Làm được ngay hôm nay:** phần B1 (bước 7, 11, 12, 13) và mục "Kiểm một lần trước bước 17". Thử build 578 (bước 5, 6) thì tùy bạn: build mới khác nhiều, nên dù sao cũng phải thử lại. Không có gì gấp: khi build mới xong, LEAD sẽ đi cùng bạn từng bước một lượt.
+**Phải chờ:** ảnh (bước 8), What's New (bước 9), ô Notes, bước 2, 3, 4 (chạy build mới), bước 10, và bước 14 đến 20. Chưa bật `FOUNDER_PACK_ENABLED`.
 
 ## A. Build
 
@@ -17,7 +17,7 @@ Bước 1 đã xong. Bước 2 đến 4 làm lại khi LEAD báo commit mới đ
 2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
 3. Mở build vừa chạy, mã commit phải khớp commit mới ở đầu trang. Khác thì dừng, báo LEAD.
-4. Chờ **Archive** xanh (build 578 mất 78 phút, nên lâu chưa chắc là kẹt; Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
+4. Chờ **Archive** xanh (build 578 mất 78 phút, nên lâu chưa chắc là kẹt). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
 5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPad. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
    - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên cả iPhone luôn.
    - Chỉ có một iPhone và một iPad: khoan cài 1.1 lên iPhone, làm phần iPhone của "Thử trước" trên iPad. Xong kiểm tra bản 1.0 ở bước 18 thì cài 1.1 lên iPhone và thử, trước khi gửi.
@@ -29,18 +29,13 @@ Bước 1 đã xong. Bước 2 đến 4 làm lại khi LEAD báo commit mới đ
 Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **Add for Review**.
 
 7. Thanh bên trái, dưới **iOS**: mở trang **1.1** đã có sẵn.
-8. Tải ảnh trong `app-store-screenshots-1.1.zip`, **trừ ảnh 01 và 06** (`01-raid.jpg` có lò than của Lumiwick, sắp được vẽ lại; `06-spire.jpg` còn hai nút Turn mirror / Look away cũ):
-   - Phần iPhone: thư mục `iphone`, các ảnh 02, 03, 04, 05, 07, 08, 09, 10 theo thứ tự.
-   - Phần iPad: thư mục `ipad`, cũng 8 ảnh đó.
-   - Còn ảnh cũ thì xóa. Ảnh 01 và 06 thêm sau.
 11. **App Review Information**: bật Sign-in required, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder). Ô **Notes** để sau.
 12. **App Store Version Release**: nên chọn **Manually release this version**, để bạn tự bấm lúc phát hành.
 13. **Save** (góc trên bên phải).
 
 ## B2. Chờ build mới
 
-- Thêm ảnh 01 và 06 (iPhone và iPad) theo lời LEAD: 01 kéo lên đầu, 06 vào giữa 05 và 07.
-
+8. Tải 20 ảnh trong zip **MỚI** (LEAD gửi link), đúng thứ tự 01 đến 10: 10 ảnh `iphone` vào phần iPhone, 10 ảnh `ipad` vào phần iPad. Còn ảnh cũ thì xóa. Đừng dùng zip bạn đang có: ảnh 06 còn hai nút cũ.
 9. **What's New in This Version**: dán bản cuối mà bạn đã duyệt. Bản nháp các dòng thêm: `whats-new-1.1-additions.md`. Chưa dán `whats-new-1.1.txt`.
    - Ô **Notes** của App Review Information: xóa chữ cũ, dán `reviewer-notes-1.1.txt` khi LEAD báo đó là bản cuối.
 
@@ -67,7 +62,7 @@ Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **A
 18. Thử, theo thứ tự:
     - **Đầu tiên, trên máy còn bản 1.0 của App Store:** đăng nhập một tài khoản đã lưu, CHƯA có gói Founder → Shop → Today. Phải KHÔNG có thẻ Founder, không có nút chết "Price unavailable". Nếu có: đặt lại `FOUNDER_PACK_ENABLED` = `off` ngay, báo LEAD.
     - Rồi thử phần "Thử Founder" ở dưới, trên máy có bản 1.1.
-    - Nếu iPhone còn chờ: cài 1.1 lên iPhone và làm phần iPhone của "Thử trước" (Lobby, 1 trận, Plaza). Sai gì thì tắt gói, báo LEAD, đừng gửi.
+    - Nếu iPhone còn chờ: cài 1.1 lên iPhone và làm phần iPhone của "Thử lại build mới" và "Thử trước". Sai gì thì tắt gói, báo LEAD, đừng gửi.
 19. Không có giá, hoặc mua thử hỏng: KHÔNG gửi, đặt lại `FOUNDER_PACK_ENABLED` = `off`, báo LEAD.
 20. Đạt hết: vào lại bản nháp → **Submit for Review**. Trạng thái chuyển sang **Waiting for Review**. Giữ gói bật suốt lúc Apple duyệt.
 
