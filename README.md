@@ -45,9 +45,10 @@ speed (`.mp4`, no sound).
   Ascendant form's moves. The lane is the same avalanche down a clear path.
 - `chapter-3-fire-ring`: the ring that closes in at the end.
 - `close-*`: 3×, some also in gray.
-- `low-medium-reduced.webp`: Low, Medium and Reduce motion, which keeps
-  today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
-  Dynamic Island's size, and a desktop.
+- `low-medium-reduced.webp`: High, Medium, Low and Reduce motion, which holds
+  the new picture still and fades it in and out.
+  `other-screens.webp`: a small phone, a phone with the Dynamic Island's size,
+  and a desktop.
 
 ## Tidelotl, every other attack: `tidelotl/`
 
@@ -66,9 +67,10 @@ recorded fight and instants, High, 844×390, today's body. Six moments
 - `ascendant-breaker-wall`, `ascendant-geysers`: the Ascendant form's moves.
 - `close-*`: 3×, some also in gray. `close-breaker-wall` shows the wall from
   below and from the side.
-- `low-medium-reduced.webp`: Low, Medium and Reduce motion, which keeps
-  today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
-  Dynamic Island's size, and a desktop.
+- `low-medium-reduced.webp`: High, Medium, Low and Reduce motion, which holds
+  the new picture still and fades it in and out.
+  `other-screens.webp`: a small phone, a phone with the Dynamic Island's size,
+  and a desktop.
 
 ## Inkpurr, every attack: `inkpurr/`
 
@@ -82,14 +84,19 @@ body. Six moments (`.webp`) and a clip at real speed (`.mp4`, no sound) of each.
 - `shadow-lunge`, `grasping-hands`, `lantern-snuff`, `creeping-curse`,
   `nightmare-pulse`: the ordinary attacks.
 - `new-chapter`, `defeat`: a bigger split; Inkpurr melts back into its pool.
-  The victory screen covers the defeat soon after it starts.
+  The victory screen comes about 2.4 s after the last hit, so the melt is seen;
+  the films leave that screen out.
+- `round-2-before-after`: 3×, the second round's changes: Nightfall's soft
+  light, claws without a violet outline, the ink cat at the head of the lunge.
+  The defeat is the same drawing in both.
 - `ascendant-nightfall`, `ascendant-shade-pounce`: the Ascendant form's moves.
   Nightfall covers the whole yard but the pools and the reach of lit lanterns,
   just where the rules say it is safe.
 - `close-*`: 3×, the two warnings also in gray.
-- `low-medium-reduced.webp`: Low, Medium and Reduce motion, which keeps
-  today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
-  Dynamic Island's size, and a desktop.
+- `low-medium-reduced.webp`: High, Medium, Low and Reduce motion, which holds
+  the new picture still and fades it in and out.
+  `round-2-small-phone.webp`: 667×375. `other-screens.webp`: the first round
+  at 852×393 and on a desktop, not filmed again since.
 
 ## Pilot, first round: two directions for a signature attack
 
