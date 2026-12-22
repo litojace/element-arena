@@ -264,6 +264,14 @@ Skippable, and it makes the bench scene hurt a little more for whoever saw it.
 | S2    | Win Trinket's show, and the lens goes home.             | Thắng buổi diễn của Trinket thì kính lúp được về nhà.   |
 | T8    | It won't turn down, and it won't say why.               | Nó không chịu giảm đèn, mà cũng không chịu nói tại sao. |
 
+### V17. Gilt has heard of you (arc, A5; agreed)
+
+One bubble in the comic where Gilt first speaks to you:
+
+| Who  | English                                                    | Tiếng Việt                |
+| ---- | ---------------------------------------------------------- | ------------------------- |
+| Gilt | You're the one who woke Snoozaku! Can I have an autograph? | (retold from the English) |
+
 ## Is it fun?
 
 **Lands:** almost every joke. Lumoth and the lamp, "somewhere else", "No

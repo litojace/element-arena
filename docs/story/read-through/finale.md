@@ -350,23 +350,24 @@ missed:
 | Crackle  | We're off.                                 | (retold from the English) |
 | Fizz     | NOT OFF-KEY! JUST OFF!                     | (retold from the English) |
 
-(Those four bubbles are new today and wait for account 2's yes.)
+(Agreed by account 2.)
 
 ### F19. New page: the Coliseum (account 2, changed today)
 
 The road, clear, and the Coliseum's open gates, very bright. You, Wombolder and
 Tidefin. Account 2's page has you say "…I forgot all about it.", but chapter 1
 now ends with your match in there (P15: "…One match." / "It was the whole village,
-all day long."). So the page remembers that day instead:
+all day long."). So the page remembers that day instead (agreed, with account 2's two first bubbles):
 
-| Who        | English                                                 | Tiếng Việt                |
-| ---------- | ------------------------------------------------------- | ------------------------- |
-| Wombolder  | Road's open. Cragmuff says it still owes you ONE match. | (retold from the English) |
-| your reply | It was the whole village.                               | (retold from the English) |
-| your reply | Race you there.                                         | (retold from the English) |
-| Tidefin    | Took you long enough. I'll wait. …I'm good at it now.   | (retold from the English) |
+| Who        | English                                               | Tiếng Việt                |
+| ---------- | ----------------------------------------------------- | ------------------------- |
+| Wombolder  | Road's open. The Coliseum's all yours.                | (retold from the English) |
+| Wombolder  | Cragmuff says you still get ONE match.                | (retold from the English) |
+| your reply | It was the whole village.                             | (retold from the English) |
+| your reply | Race you there.                                       | (retold from the English) |
+| Tidefin    | Took you long enough. I'll wait. …I'm good at it now. | (retold from the English) |
 
-(The first two bubbles wait for account 2's yes.) Then panel 22, the last page.
+Then panel 22, the last page.
 
 ## Why this fight
 

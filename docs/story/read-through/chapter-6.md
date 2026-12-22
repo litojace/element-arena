@@ -149,6 +149,14 @@ Lumoth was in chapter 5 until its last page.
 
 The phase does count to twelve in the code (`a-place-to-land.ts`).
 
+### W11. `opening`: Auntie Ladle has heard of you (arc, A5; agreed)
+
+Right after "The soup's cold too, dear. I'm calling it gazpacho.":
+
+| Who          | English                                     | Tiếng Việt                |
+| ------------ | ------------------------------------------- | ------------------------- |
+| Auntie Ladle | You're that Keeper person. You look hungry. | (retold from the English) |
+
 ## Is it fun?
 
 **Lands:** Pyranda, in every line. The gazpacho. "NO THANK YOU!".

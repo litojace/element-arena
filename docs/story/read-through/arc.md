@@ -17,8 +17,8 @@ sentence the script knows and the page never says.
 better, 1 withdrawn.
 
 > **Changed after account 2's check (22 Dec).** You never say yes to the hunt: A2
-> and chapter 6's W5 are withdrawn. Your mistake is keeping silent. A1, A3, A4 and
-> A5 are with account 2. The agreed English of chapters 1 to 4 is in the files
+> and chapter 6's W5 are withdrawn. Your mistake is keeping silent. A1, A4 and
+> A5 are agreed and in the chapter files. The agreed English of chapters 1 to 4 is in the files
 > `chapter-1-english.md` to `chapter-4-english.md`.
 
 ## The ten-second version

@@ -29,9 +29,6 @@ keeping silent is the player's mistake, and chapter 7 pays for it.
 Never change these; later chapters answer them: "It hid when I chewed.", "Loud.
 Wrong.", "And we stop it.", "…If I tell you, you'll do it wrong. I've seen it."
 
-**Waiting for account 2's yes, so not in the tables:** the danger (arc.md, A1),
-three bubbles just before Wombolder's "So it isn't any of the Keepers."
-
 ### Opening · Previously, page 1
 
 The seven small lights, three lit.
@@ -262,14 +259,17 @@ Dawn. The mortar whole, a plate of round mochi, Astrabun covered in flour.
 
 The nest at night, everybody round the mortar, mochi in hand. Four small pictures float over the table like dream bubbles: the mountain, the drained sea, the cats, the nest.
 
-| Key                             | Who       | English                                              | Mark  | Why                               |
-| ------------------------------- | --------- | ---------------------------------------------------- | ----- | --------------------------------- |
-| `story.ch4.evening.title`       | title     | The Wrong Note                                       | today |                                   |
-| `story.ch4.evening.notMountain` | Wombolder | Old Cragmuff said it wasn't the mountain.            | new   |                                   |
-| `story.ch4.evening.notSea`      | Tidefin   | Tidelotl said it wasn't the sea.                     | new   |                                   |
-| `story.ch4.evening.hidesBetter` | Mystowl   | Inkpurr said it hides better than a hundred cats.    | new   |                                   |
-| `story.ch4.evening.inMyMouth`   | Snoozaku  | And I had it in my mouth. Loud. Wrong. Then it hid.  | new   |                                   |
-| `story.ch4.evening.notAKeeper`  | Wombolder | So it isn't any of the Keepers. It's something else. | new   | the right clues, the wrong answer |
+| Key                              | Who       | English                                              | Mark   | Why                                             |
+| -------------------------------- | --------- | ---------------------------------------------------- | ------ | ----------------------------------------------- |
+| `story.ch4.evening.title`        | title     | The Wrong Note                                       | today  |                                                 |
+| `story.ch4.evening.notMountain`  | Wombolder | Old Cragmuff said it wasn't the mountain.            | new    |                                                 |
+| `story.ch4.evening.notSea`       | Tidefin   | Tidelotl said it wasn't the sea.                     | new    |                                                 |
+| `story.ch4.evening.hidesBetter`  | Mystowl   | Inkpurr said it hides better than a hundred cats.    | new    |                                                 |
+| `story.ch4.evening.inMyMouth`    | Snoozaku  | And I had it in my mouth. Loud. Wrong. Then it hid.  | new    |                                                 |
+| `story.ch4.evening.gettingWorse` | Tidefin   | And if it keeps getting worse?                       | new +2 | the danger (arc, A1)                            |
+| `story.ch4.evening.hearNothing`  | Auralynx  | Then one day you tussle somebody, and hear nothing.  | new +2 | the worst thing that could happen in this world |
+| `story.ch4.evening.nothingAtAll` | Wombolder | …Nothing? At all?                                    | new +2 | give it a full beat before the next bubble      |
+| `story.ch4.evening.notAKeeper`   | Wombolder | So it isn't any of the Keepers. It's something else. | new    | the right clues, the wrong answer               |
 
 ### The Wrong Note · it gets its name
 

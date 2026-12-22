@@ -28,9 +28,6 @@ A copy and an Echo are two things. A **copy** is Inkpurr, made by Inkpurr. An
 Inkpurr writes in small letters after the fight, and only there. Its copies
 share one sentence between them, so each piece must make sense alone.
 
-**Waiting for account 2's yes, so not in the tables:** Shadopus knows who you are
-(arc.md, A5), one bubble before "The copies want a game."
-
 ### Opening · Previously, page 1
 
 The seven small lights, two lit.
@@ -96,6 +93,7 @@ Duskveil, still dizzy, points up at a row of grinning cats on a wall.
 | `story.ch3.row.thisOne`   | Ash, to a hedge | It's this one. I'm almost sure.                                               | today    |                                                     |
 | `quips.shadopus.rock`     | Shadopus        | Was I that rock? Maybe. Maybe not.                                            | today    |                                                     |
 | `story.ch3.row.witnesses` | Shadopus        | I'm Shadopus. Eight arms, zero witnesses.                                     | new      | "Hi, witnesses." answers it at the end              |
+| `story.ch3.row.mountain`  | Shadopus        | You're the one who made a mountain sit down.                                  | new +2   | they have heard of you (arc, A5)                    |
 | `story.ch3.row.game`      | Shadopus        | The copies want a game. They swap everybody's faces. Guess which one you are. | reworded | the reason for T2: your fighter changes every round |
 
 ### After stage T2 · the gardener (new comic)
