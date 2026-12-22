@@ -137,6 +137,17 @@ describe("skins on a redesigned champion", () => {
     expect(facingLeft + facingRight).toBeCloseTo(200, 5);
   });
 
+  it("part Mystowl's wings from behind over a costume, not under a hat alone", () => {
+    polish("mystowl");
+    const wings = (skin: string) =>
+      creatureLayers("mystowl", "up", "normal", { skin }).layers.wings;
+    const parted = /scale\(\.8 1\)/;
+    for (const skin of ["hua-yun", "clockwork", "wayfarer", "oracle"])
+      expect(wings(`mystowl-${skin}`), skin).toMatch(parted);
+    for (const skin of ["scholar", "snowy"])
+      expect(wings(`mystowl-${skin}`), skin).not.toMatch(parted);
+  });
+
   it("float a halo clear above Lumoth's new fluff", () => {
     expect(haloHeight("lumoth", 36)).toBe(36);
     polish("lumoth");

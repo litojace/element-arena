@@ -192,6 +192,20 @@ const closedWing = (k: Kit, t: Tones, name: string) =>
       line("M100 128q6 7 12 1q6 6 12 0q5 5 10-1", t.fur.lit, 2.2, 0.65) +
       line("M100 141Q109 146 118 139Q128 145 142 138", t.down, 2.2, 0.85),
   );
+/**
+ * From behind over a costume: the wings hang at its sides, so the garment
+ * shows between them.
+ */
+const partedBack = (k: Kit, t: Tones) => {
+  const half = (name: string) =>
+    group(
+      closedWing(k, t, name) +
+        star(118, 158, 3.6, t.p.glow) +
+        star(131, 153, 2.6, "#ffffff"),
+      "translate(36 0) scale(.8 1) rotate(-5 118 116)",
+    );
+  return half("r") + mirrored(half("l"));
+};
 const cloakBack = (k: Kit, t: Tones) =>
   closedWing(k, t, "r") +
   mirrored(closedWing(k, t, "l")) +
@@ -251,6 +265,8 @@ export const mystowlPolished: Redesign = {
       marks: { down: bib(100), left: bib(82) },
     });
     const toe = (mix: number) => mixHex(palette.glow, palette.mid, mix);
+    // Every costume, and nothing else, takes the scarf off (SkinArt.replaces).
+    const dressed = replaced.includes("scarf");
     const crest = replaced.includes("flame") || back;
     return {
       layers: {
@@ -263,7 +279,9 @@ export const mystowlPolished: Redesign = {
         wings: side
           ? foldedWing(k, t)
           : back
-            ? cloakBack(k, t)
+            ? dressed
+              ? partedBack(k, t)
+              : cloakBack(k, t)
             : openWing(k, t, "r") + mirrored(openWing(k, t, "l")),
         earFar: side
           ? group(plumes(k, t, "n"), "translate(-6 0)")
