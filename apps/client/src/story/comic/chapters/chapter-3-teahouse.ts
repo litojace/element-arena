@@ -69,7 +69,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               who: "mystowl",
               pose: "idle",
               facing: "down",
-              spot: { x: 46, bottom: 20, height: 47 },
+              spot: { x: 46, bottom: 20, height: 45 },
             },
             {
               who: "oldPlum",
@@ -93,8 +93,8 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             {
               who: "mystowl",
               line: "quips.mystowl.spoilers",
-              left: 14,
-              right: 52,
+              left: 13,
+              right: 53,
               top: 3,
               at: 600,
             },
