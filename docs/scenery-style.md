@@ -46,6 +46,14 @@ Code to start from: `apps/client/src/lobby-dens/` (`paint-kit.ts`,
 - One sun direction per scene (the dens: upper left; the Vale: a low sun in
   the west). Lit faces turn to it, and shade falls away from it as one
   soft, warm, see-through layer (`shadowLayer`, one blur, never stacked).
+- **The Plaza's sun is straight overhead** (owner, 21 Dec: "Bóng của tất
+  cả vật thể của plaza m cho nó đi theo mặt trời chiếu từ trên xuống ...
+  Cho hợp với bóng của tướng"), so its things' shadows match the
+  champions' who walk among them: an ellipse centred under each thing, as
+  wide as what stands above it, as dark as a champion's
+  (`PLAZA_SHADOW_ALPHA` in `ground.ts`, one recipe: `GFX.shadow`), the same
+  by day and by night. No shade slants off to one side there. A thing's
+  own faces may still be lit from the upper left.
 - A sun or moon in a view stands on the side its light comes from. What
   hangs, hangs plumb from a fixing you can see; what stands rests on
   something; a trail lies behind what moves.

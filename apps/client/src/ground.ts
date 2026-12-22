@@ -34,6 +34,14 @@ import type { CharacterId } from "@arena/shared";
  */
 export const BATTLE_GROUND_FLAT = 18 / 48;
 /**
+ * How dark a shadow on the Plaza's ground is: a champion's (plaza-ground-
+ * marks.ts) and every still thing's and prop's (hub-art/gfx.ts `shadow`),
+ * one sun straight overhead for all of them (owner, 21 Dec: "Bóng của tất
+ * cả vật thể của plaza ... đi theo mặt trời chiếu từ trên xuống ... Cho hợp
+ * với bóng của tướng").
+ */
+export const PLAZA_SHADOW_ALPHA = 0.28;
+/**
  * Height over width of a champion's shadow and aura on the menus' stages:
  * flatter, as their camera looks at the champion from the front (owner's
  * choice, 29 Nov 2026).

@@ -108,10 +108,12 @@ describe("the story comic's painted scenery", () => {
             path.endsWith("story/world/trail/paint")
             ? []
             : importers(path);
-        return /\.ts$/.test(e.name) &&
-          /(from|import\()\s*["'][^"']*(scenery\/|\.\/)paint\//.test(
-            readFileSync(path, "utf8"),
-          )
+        // (A "./paint/" import counts only beside the scenery: the Plaza's
+        // painters are another folder of that name, plaza-painted.test.ts.)
+        const text = /\.ts$/.test(e.name) ? readFileSync(path, "utf8") : "";
+        return /(from|import\()\s*["'][^"']*scenery\/paint\//.test(text) ||
+          (path.includes("story/comic/scenery/") &&
+            /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]
           : [];
       });
