@@ -11,19 +11,19 @@ import {
   type Shot,
 } from "./fx-kits";
 import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
+import { RIPTIDE_WAVE } from "./ultimate-fx/riptide-wave";
 import { THUNDERSTORM } from "./ultimate-fx/thunderstorm";
 /**
  * The skill revolution's moves (docs/skill-revolution.md), wave A: River
- * Dash and the court-wide Riptide Wave (Tidefin), Ball Lightning's zaps
- * (Voltkit) and Wraith Hunt (Duskveil); Thunderstorm (Voltkit) and the
- * hanging Radiant Flare (Lumoth) are in ultimate-fx/. Every size comes from
+ * Dash (Tidefin), Ball Lightning's zaps (Voltkit) and Wraith Hunt (Duskveil);
+ * Riptide Wave (Tidefin), Thunderstorm (Voltkit) and the hanging Radiant
+ * Flare (Lumoth) are in ultimate-fx/. Every size comes from
  * the ability or the zone the server sent, so what players see is what can
- * hit them. Warnings (the wave's lane, the bolts' marks, the wraith itself)
+ * hit them. Warnings (the wraith itself)
  * are drawn inside `fx.essential`, so Low's glow budget never shrinks them.
  */
 const WHITE = 0xffffff;
 const FOAM = 0xe9fbff;
-const DEEP = 0x0b5f86;
 const GHOST = 0xc9b6ff;
 const SQ = 0.82;
 
@@ -91,289 +91,6 @@ const riverDash: NonNullable<FxKit["cast"]>[string] = (
 };
 
 // ───────────── Tidefin · Riptide Wave ─────────────
-function waveWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  _ax: number,
-  _ay: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    nx = -Math.sin(angle),
-    ny = Math.cos(angle),
-    len = Math.min(a.range, 520) * (0.4 + k * 0.6),
-    w = a.radius;
-  // Its true lane, as wide as the wall of water, filling in as it charges.
-  fx.floorSolid.fillStyle(color, 0.08 + k * 0.12);
-  fx.floorSolid.fillPoints(
-    [
-      { x: x + nx * w, y: y + ny * w },
-      {
-        x: x + Math.cos(angle) * len + nx * w,
-        y: y + Math.sin(angle) * len + ny * w,
-      },
-      {
-        x: x + Math.cos(angle) * len - nx * w,
-        y: y + Math.sin(angle) * len - ny * w,
-      },
-      { x: x - nx * w, y: y - ny * w },
-    ],
-    true,
-  );
-  fx.floor.lineStyle(3, FOAM, 0.3 + k * 0.5);
-  fx.floor.lineBetween(x + nx * w, y + ny * w, x - nx * w, y - ny * w);
-  fx.glow(x, y - 12, 30 + k * 40, color, 0.4 + k * 0.4);
-  if (fx.lavish) {
-    // Foam chevrons running down the lane: the way the wall will go.
-    for (let i = 0; i < 4; i++) {
-      const t = ((now / 700 + i / 4) % 1) * len,
-        cx = x + Math.cos(angle) * t,
-        cy = y + Math.sin(angle) * t,
-        back = 22,
-        half = w * 0.55;
-      fx.floor
-        .lineStyle(3, FOAM, (0.15 + k * 0.4) * (1 - t / Math.max(1, len)))
-        .lineBetween(
-          cx - Math.cos(angle) * back + nx * half,
-          cy - Math.sin(angle) * back + ny * half,
-          cx,
-          cy,
-        )
-        .lineBetween(
-          cx,
-          cy,
-          cx - Math.cos(angle) * back - nx * half,
-          cy - Math.sin(angle) * back - ny * half,
-        );
-    }
-  }
-}
-/** The wall of water: a curled crest across its whole width, at its front. */
-function riptideWave(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    w = z.radius,
-    c = z.color,
-    ang = z.angle ?? 0,
-    cos = Math.cos(ang),
-    sin = Math.sin(ang),
-    nx = -sin,
-    ny = cos,
-    k = lifeOf(z, progress),
-    front = a.range * k,
-    fx0 = z.x + cos * front,
-    fy0 = z.y + sin * front;
-  fx.essential(() => {
-    // The lane still ahead of it (it crosses the whole court): jump it.
-    const ahead = Math.min(a.range - front, 360);
-    if (ahead > 4) {
-      fx.floorSolid.fillStyle(c, 0.12);
-      fx.floorSolid.fillPoints(
-        [
-          { x: fx0 + nx * w, y: fy0 + ny * w },
-          { x: fx0 + cos * ahead + nx * w, y: fy0 + sin * ahead + ny * w },
-          { x: fx0 + cos * ahead - nx * w, y: fy0 + sin * ahead - ny * w },
-          { x: fx0 - nx * w, y: fy0 - ny * w },
-        ],
-        true,
-      );
-    }
-  });
-  // Wet floor behind it.
-  for (let i = 1; i <= 3; i++) {
-    const b = i * 46;
-    fx.floorSolid
-      .lineStyle(18 - i * 4, c, 0.22 - i * 0.05)
-      .lineBetween(
-        fx0 - cos * b + nx * w,
-        fy0 - sin * b + ny * w,
-        fx0 - cos * b - nx * w,
-        fy0 - sin * b - ny * w,
-      );
-  }
-  const crest = (back: number, lift: number) =>
-    Array.from({ length: 21 }, (_, i) => {
-      const s = i / 20 - 0.5,
-        bulge = Math.cos(s * Math.PI) * 14 - back,
-        chop = lift > 0 ? Math.sin(s * 17 + now / 90 + z.id) * 5 : 0;
-      return {
-        x: fx0 + cos * bulge + nx * s * 2 * w,
-        y:
-          fy0 +
-          sin * bulge +
-          ny * s * 2 * w -
-          lift * (0.6 + 0.4 * Math.cos(s * Math.PI)) -
-          chop,
-      };
-    });
-  const base = crest(46, 0),
-    top = crest(0, 40 + Math.sin(now / 80) * 3);
-  fx.solid
-    .fillStyle(DEEP, 0.8)
-    .fillPoints([...base, ...top.slice().reverse()], true);
-  fx.solid
-    .fillStyle(c, 0.95)
-    .fillPoints([...crest(34, 8), ...crest(4, 34).reverse()], true);
-  fx.solid.lineStyle(8, FOAM, 0.95).strokePoints(top, false);
-  if (fx.lavish) {
-    // White caps breaking along the crest, and spray flung off its lip.
-    const lip = crest(-6, 52 + Math.sin(now / 70) * 4);
-    fx.solid.lineStyle(4, WHITE, 0.75).strokePoints(lip, false);
-    for (let i = 1; i < 20; i += 2) {
-      const p = top[i],
-        flick = (Math.sin(now / 60 + i * 2.3 + z.id) + 1) / 2,
-        h = 10 + flick * 16;
-      fx.solid
-        .lineStyle(2, FOAM, 0.4 + flick * 0.4)
-        .lineBetween(p.x, p.y - 4, p.x + cos * (8 + flick * 10), p.y - h);
-    }
-    // The undertow: streaks dragged along the floor ahead of the wall.
-    for (let i = 0; i < 6; i++) {
-      const s = (i + 0.5) / 6 - 0.5,
-        run = ((now / 500 + hash(z.id + i)) % 1) * 90,
-        sx = fx0 + nx * s * 2 * w * 0.9 + cos * (20 + run),
-        sy = fy0 + ny * s * 2 * w * 0.9 + sin * (20 + run);
-      fx.floor
-        .lineStyle(3, FOAM, 0.35 * (1 - run / 90))
-        .lineBetween(sx, sy, sx + cos * 26, sy + sin * 26);
-    }
-  }
-  fx.glow(fx0, fy0 - 12, Math.min(w, 120), c, 0.3);
-  fx.trail(`rw${z.id}`, 0.03, () => {
-    const p = top[Math.floor(Math.random() * top.length)];
-    fx.burst({
-      x: p.x,
-      y: p.y + 30,
-      z: 30,
-      count: 2,
-      kind: "drop",
-      color: [FOAM, c],
-      angle: ang,
-      spread: 0.8,
-      speed: [40, 160],
-      up: [80, 200],
-      life: [0.35, 0.55],
-      size: [1.4, 2.4],
-      grav: 1100,
-    });
-  });
-}
-/** Slammed into a wall by the wave: a burst of spray. */
-function waveSlam(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  fx.burst({
-    x,
-    y: y + 10,
-    z: 16,
-    count: 26,
-    kind: "drop",
-    color: [color, FOAM],
-    speed: [120, 380],
-    up: [140, 360],
-    life: [0.45, 0.8],
-    size: [1.6, 3],
-    grav: 1100,
-  });
-  fx.decal({ kind: "wet", x, y: y + 10, r: 60, color, life: 3 });
-  fx.shake(160, 0.005);
-  shot(fx.reduced ? 160 : 360, (k) => {
-    fx.shockwave(x, y + 8, 70 * ease(k), k, FOAM, 8);
-    fx.glow(x, y, 50, color, 0.5 * (1 - k));
-    if (fx.lavish) {
-      // A column of spray thrown up the wall, falling back.
-      const h =
-        90 * Math.sin(Math.min(1, k * 1.4) * Math.PI * 0.5) * (1 - k * 0.4);
-      for (let i = -3; i <= 3; i++) {
-        const spread = i * 7 * (0.5 + k);
-        fx.g
-          .lineStyle(
-            4 - Math.abs(i) * 0.5,
-            i % 2 ? color : FOAM,
-            0.75 * (1 - k),
-          )
-          .lineBetween(
-            x + i * 3,
-            y + 6,
-            x + spread,
-            y + 6 - h * (1 - Math.abs(i) * 0.1),
-          );
-      }
-    }
-  });
-}
-const waveCast: NonNullable<FxKit["cast"]>[string] = (
-  scene,
-  _a,
-  x,
-  y,
-  _angle,
-  color,
-  shot,
-) => {
-  const fx = fxFor(scene);
-  fx.ultimate(color);
-  fx.shake(220, 0.004);
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 20,
-    kind: "drop",
-    color: [color, FOAM],
-    speed: [80, 260],
-    up: [120, 300],
-    life: [0.4, 0.8],
-    size: [1.6, 2.8],
-    grav: 1100,
-  });
-  // The sea answers: a spout bursts up under Tidefin.
-  fx.burst({
-    x,
-    y: y - 10,
-    z: 20,
-    count: 14,
-    kind: "drop",
-    color: [FOAM, WHITE, color],
-    angle: -Math.PI / 2,
-    spread: 0.5,
-    speed: [20, 90],
-    up: [360, 560],
-    life: [0.5, 0.8],
-    size: [1.6, 2.8],
-    grav: 1100,
-  });
-  shot(fx.reduced ? 160 : 520, (k) => {
-    fx.glow(x, y - 20, 46, FOAM, 0.55 * (1 - k));
-    if (!fx.lavish) return;
-    // Ripples racing out over the floor, and the spout's column.
-    for (let i = 0; i < 3; i++) {
-      const kk = Math.min(1, Math.max(0, k * 1.4 - i * 0.18)),
-        rr = 30 + kk * 120;
-      if (kk > 0 && kk < 1)
-        fx.floor
-          .lineStyle(4 - i, i % 2 ? color : FOAM, 0.6 * (1 - kk))
-          .strokeEllipse(x, y + 8, rr * 2, rr * 2 * SQ);
-    }
-    const h = 120 * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (1 - k);
-    fx.g
-      .fillStyle(color, 0.45 * (1 - k))
-      .fillTriangle(x - 16, y, x + 16, y, x, y - h);
-    fx.g.lineStyle(3, FOAM, 0.8 * (1 - k)).lineBetween(x, y, x, y - h);
-  });
-};
-
 // ───────────── Duskveil · Wraith Hunt ─────────────
 function wraithWindup(
   g: G,
@@ -1008,7 +725,7 @@ function blackIce(g: G, z: Zone, progress: number, now: number) {
 
 export const revolutionKit: FxKit = {
   zone: {
-    "riptide-wave": riptideWave,
+    "riptide-wave": RIPTIDE_WAVE.zone,
     thunderstorm: THUNDERSTORM.zone,
     "wraith-hunt": wraith,
     "radiant-flare": RADIANT_FLARE.lure,
@@ -1016,7 +733,7 @@ export const revolutionKit: FxKit = {
     "black-ice": blackIce,
   },
   windup: {
-    "riptide-wave": waveWindup,
+    "riptide-wave": RIPTIDE_WAVE.windup,
     thunderstorm: THUNDERSTORM.windup,
     "wraith-hunt": wraithWindup,
     "radiant-flare": RADIANT_FLARE.windup,
@@ -1026,13 +743,13 @@ export const revolutionKit: FxKit = {
   },
   cast: {
     "river-dash": riverDash,
-    "riptide-wave": waveCast,
+    "riptide-wave": RIPTIDE_WAVE.cast,
     thunderstorm: THUNDERSTORM.cast,
     "wraith-hunt": wraithCast,
     "radiant-flare": RADIANT_FLARE.cast,
   },
   impact: {
-    "riptide-wave": waveSlam,
+    "riptide-wave": RIPTIDE_WAVE.impact,
     "wraith-hunt": reap,
     "radiant-flare": RADIANT_FLARE.burst,
     overgrowth: gardenSnap,
