@@ -36,7 +36,7 @@ import {
 import {
   ASCENDANT_TIDELOTL as A,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   TIDEWYRM as T,
   isAscendant,
   type RaidAttack,
@@ -751,7 +751,7 @@ export class AscendantTidelotlArena extends AscendantTidelotlRules(
     const boss = this.boss();
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetTideReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

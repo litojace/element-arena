@@ -1,6 +1,7 @@
 import {
   basicInterval,
   CHARACTERS,
+  type Snapshot,
   EX,
   type Fighter,
   kitOf,
@@ -10,6 +11,7 @@ import {
   skillReady,
   ULT_SLOT,
 } from "../../../../packages/shared/src/index";
+import { stageKicker } from "../story/stage-label";
 import {
   bossClears,
   type RaidSlot,
@@ -133,6 +135,15 @@ export function bindBattleHud(deps: Deps) {
   } = deps);
   bindMatchOverlays(deps, renderBattle);
   bindKnockoutPause(renderBattle);
+}
+
+/** The desktop footer: where this is, and what kind of match. */
+function whereLine(s: Snapshot) {
+  if (s.story) return stageKicker(s.story.stageId, s.story.encore);
+  if (s.raid?.spire)
+    return `${HUD.spire} · ${t("match.hud.floor", { n: s.raid.spire.floor })}`;
+  const where = s.raid ? HUD.raid : arenaName(s.arena);
+  return `${where} · ${s.practice ? HUD.practiceKind : s.raid ? HUD.boss : HUD.online}`;
 }
 
 /** Last known "ultimate ready" state, for the ready sound. */
@@ -328,10 +339,7 @@ export function renderBattle() {
           roundsNeeded(state.mutators, state.introRounds),
         ),
   );
-  setHudText(
-    $("network"),
-    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : arenaName(state.arena)} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
-  );
+  setHudText($("network"), whereLine(state));
   const seconds = Math.ceil(state.remaining);
   setHudText(
     $("timer"),

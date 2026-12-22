@@ -41,7 +41,10 @@ describe("story room plans", () => {
           ).toBe(true);
         expect(plan.foes.every((f) => f.champion)).toBe(true);
         if (encore)
-          expect(plan.foes.every((f) => f.level === "hard")).toBe(true);
+          // Hard, but for a foe whose row says otherwise.
+          expect(plan.foes.map((f) => f.level)).toEqual(
+            s.foes.map((f) => f.encore ?? "hard"),
+          );
         expect(plan.allies.map((a) => a.champion)).toEqual(s.allies ?? []);
         expect(plan.allies.every((a) => a.level === STORY_ALLY.level)).toBe(
           true,
@@ -158,6 +161,52 @@ describe("rules chapters 2–7 need", () => {
     expect(
       storyCatalogProblems([{ ...STORY_CHAPTERS[0]!, stages: [mirror] }]),
     ).not.toContainEqual(expect.stringMatching(/champion/));
+  });
+
+  it("plays an Encore at its level, and a foe that names its own at that", () => {
+    const [first] = stage("c1-t1").foes;
+    const levels = (encore: boolean, own?: "normal") =>
+      storyRoomPlan(
+        {
+          ...stage("c1-t1"),
+          kind: "ffa",
+          foes: [first!, { ...first!, champion: "voltkit", encore: own }],
+        },
+        encore,
+      ).foes.map((f) => f.level);
+    expect(levels(true)).toEqual(["hard", "hard"]);
+    expect(levels(true, "normal")).toEqual(["hard", "normal"]);
+    // Only the Encore: the stage itself keeps the row's levels.
+    expect(levels(false, "normal")).toEqual(levels(false));
+  });
+
+  it("gives a foe its own health in the stage, never in its Encore", () => {
+    const [foe] = stage("c1-t1").foes;
+    const plan = (health: number | undefined, encore = false) =>
+      storyRoomPlan({ ...stage("c1-t1"), foes: [{ ...foe!, health }] }, encore)
+        .foes[0]!;
+    expect(plan(0.65).health).toBe(0.65);
+    expect(plan(0.65, true)).not.toHaveProperty("health");
+    expect(plan(undefined)).not.toHaveProperty("health");
+    for (const wrong of [0, 0.39, 2.1, 65, NaN])
+      expect(() => plan(wrong)).toThrow(/health is 0.4 to 2 times/);
+  });
+
+  it("gives a foe its Encore's own health there, never in the stage", () => {
+    const [foe] = stage("c1-t1").foes;
+    const plan = (own: Partial<typeof foe>, encore: boolean) =>
+      storyRoomPlan({ ...stage("c1-t1"), foes: [{ ...foe!, ...own }] }, encore)
+        .foes[0]!;
+    expect(plan({ encoreHealth: 1.1 }, true).health).toBe(1.1);
+    expect(plan({ encoreHealth: 1.1 }, false)).not.toHaveProperty("health");
+    const both = { health: 0.65, encoreHealth: 1.1 };
+    expect(plan(both, false).health).toBe(0.65);
+    expect(plan(both, true).health).toBe(1.1);
+    // Refused in either room, so a wrong row never waits for its Encore.
+    for (const encore of [false, true])
+      expect(() => plan({ encoreHealth: 2.1 }, encore)).toThrow(
+        /health is 0.4 to 2 times/,
+      );
   });
 
   it("has no Encore room for a stage without one", () => {

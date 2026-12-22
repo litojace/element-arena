@@ -37,7 +37,7 @@ On a landscape phone (touch, at most 600 CSS px tall; tablets keep the overview)
   they are the candidates for an off-screen marker (below).
 - **Snoozaku's dreams are the raids' one exception** (`raidDreaming`: a running
   dream, or a Dream Sequence, Twin Dream or Dream Tide warning). For the 9
-  to 14 s a dream lasts the phone shows the whole court, gliding out once and
+  to 13 s a dream lasts the phone shows the whole court, gliding out once and
   back in once (about 2 s each, `DREAM_GLIDE_MS`): the rune pads, the eclipse icon and the dream panel were laid
   out to be read in that view, clear of the touch controls
   (`tests/visual/ascendant-snoozaku.spec.ts`). Leaning the steady view toward
