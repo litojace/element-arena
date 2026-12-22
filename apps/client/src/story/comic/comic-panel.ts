@@ -76,6 +76,14 @@ function placed(
   return copy;
 }
 
+/** How far a floating thing rises, in percent of the panel's height. */
+const FLOAT = 1.1;
+/** Set a thing afloat: every one rises alike, whatever its own height. */
+function setAfloat(node: HTMLElement, { height }: PanelSpot) {
+  node.classList.add("is-afloat");
+  node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
+}
+
 function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
@@ -89,12 +97,18 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
         "--size": `${a.spot.height}%`,
       }),
     );
-  out.at(-1)?.setAttribute("data-who", a.who);
+  const shade = out.at(-1);
+  shade?.setAttribute("data-who", a.who);
+  if (shade && a.dashOff) {
+    shade.classList.add("is-leaving");
+    shade.style.setProperty("--until", `${a.dashOff.at}ms`);
+  }
   if (painted) {
     const figure = placed(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     figure.dataset.pose = a.pose;
+    if (a.afloat) setAfloat(figure, a.spot);
     out.push(figure);
   }
   if (a.tag) {
@@ -125,6 +139,7 @@ function prop(p: ComicProp, cast: PanelCast): HTMLElement[] {
   if (p.motion) classes.push(`is-${p.motion.kind}`);
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
+  if (p.afloat) setAfloat(picture, p.spot);
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
   if (!p.words) return [picture];
   // Words ride on the picture: one box the picture fills moves them both.

@@ -10,6 +10,8 @@
  *
  * heights-deck is that airship's own deck, over the same sky: the wheel,
  * the mast, the coil of rope you sleep on, the balloon's belly on top.
+ * heights-dock is Pillow Port's dock at standing height, its end under the
+ * moon; Auralynx's stone across the gap is a prop, heights-perch.
  */
 import type { Backdrop } from "./backdrop";
 
@@ -19,6 +21,15 @@ export const HEIGHTS_BACKDROPS = {
       far: [{ picture: "heights-far" }],
       mid: [{ picture: "heights-mid" }],
       near: [{ picture: "heights-rail", anchor: "left" }],
+    },
+    ground: "painted",
+    light: "dusk",
+    sun: "left",
+  },
+  "heights-dock": {
+    layers: {
+      far: [{ picture: "heights-far" }],
+      mid: [{ picture: "heights-dock" }],
     },
     ground: "painted",
     light: "dusk",

@@ -93,12 +93,20 @@ export interface ComicActor {
    */
   mood?: Mood;
   moods?: { at: number; mood: Mood }[];
+  /** It rises and sinks slowly, as PropPlace.afloat does: who sits on a floating thing. */
+  afloat?: boolean;
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
   /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
   fall?: { at: number; ms: number };
+  /**
+   * Dashing off, `to` percent of the panel to the side, faster and faster,
+   * faded out by the end. Its still, and Reduce motion, keep it: its words
+   * are still on the page, pointing at it.
+   */
+  dashOff?: { at: number; ms: number; to: number };
 }
 
 export interface ComicBubble {
@@ -149,6 +157,8 @@ interface PropPlace {
   tilt?: number;
   /** Out of focus, behind a close-up. */
   soft?: boolean;
+  /** It floats: it rises and sinks slowly by a set part of the panel, so whoever sits on it, afloat too, keeps their seat. */
+  afloat?: boolean;
 }
 
 /** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */

@@ -298,6 +298,22 @@
   }
 }
 
+/* Afloat: a stone in the air and who sits on it, up and down as one. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  :is(.sc-actor, .sc-prop).is-afloat {
+  animation: sc-afloat 2.6s ease-in-out 4 alternate both;
+}
+@keyframes sc-afloat {
+  from {
+    translate: -50% 0;
+  }
+  to {
+    translate: -50% var(--rise);
+  }
+}
+
 /* A sleep bubble: it swells and shrinks from the nose it hangs at. */
 :root[data-ui="poster"]
   .story-comic.is-moving

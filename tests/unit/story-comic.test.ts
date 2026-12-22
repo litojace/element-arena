@@ -342,6 +342,24 @@ describe("a panel playing (motion comic)", () => {
     expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
   });
 
+  it("dashes a figure off, faster and faster, and keeps it with Reduce motion", () => {
+    const runner: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 20, height: 30 },
+      dashOff: { at: 1000, ms: 400, to: 60 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(runner, ms, ms - 16, heldMove, still);
+    expect(at(999)).toMatchObject({ dx: 0, alpha: 1, speed: 0 });
+    expect(at(1200).alpha).toBe(1);
+    expect(at(1400).dx - at(1200).dx).toBeGreaterThan(at(1200).dx * 2);
+    expect(at(1400)).toMatchObject({ dx: 0.6, alpha: 0 });
+    expect(at(9000)).toMatchObject({ dx: 0.6, alpha: 0 });
+    // Its words still point at it: it never leaves.
+    expect(at(9000, true)).toMatchObject({ dx: 0, alpha: 1 });
+  });
+
   it("counts a camera that starts late, and a fall, as motion to wait for", () => {
     const panel: ComicPanel = {
       backdrop: "heights-deck",

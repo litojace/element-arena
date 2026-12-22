@@ -47,7 +47,11 @@ export interface FormLook {
 /** The grain at a point: mottled plaster and cloth, or wood's long fibres. */
 function grainAt(x: number, y: number, seed: number, wood?: FormLook["wood"]) {
   if (wood === undefined) return fbm(x / 26, y / 22, seed, 3) - 0.5;
-  const [along, across] = wood === "upright" ? [y, x] : [x, y - x * wood];
+  const steep = wood === "upright" ? 0 : Math.hypot(1, wood);
+  const [along, across] =
+    wood === "upright"
+      ? [y, x]
+      : [(x + y * wood) / steep, (y - x * wood) / steep];
   const wander = fbm(along / 150, across / 40, seed + 1, 2) * 4;
   return (fbm(along / 190, (across + wander) / 3.2, seed, 3) - 0.5) * 0.9;
 }
