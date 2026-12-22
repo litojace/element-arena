@@ -16,9 +16,9 @@ export const storyC3ToTranslate = {
     "It's gone wrong. Two are back in tune. Five to go.",
   // Opening · Previously, page 2
   "story.ch3.previously":
-    "Last time: the tide came home. An old note said: ask the gardener.",
+    "Last time: the tide came home. An old note said a gardener once fixed the Hum.",
   "story.ch3.before.rowed":
-    "We rowed to the gardens. And the gardens went dark.",
+    "The gardens across the water went dark. You rowed over to find the gardener.",
   // Opening · the jetty
   "story.ch3.opening.place":
     "Inkwell Gardens. Every lantern is out. And there are far too many cats.",
@@ -45,7 +45,7 @@ export const storyC3ToTranslate = {
     "Fix the Hum? I can't fix a wheelbarrow. You want the old one.",
   "story.ch3.gardener.forgets": "It plants things, then forgets where.",
   "story.ch3.gardener.favorite":
-    "I made these cats for Inkpurr. It can't tell its favorite anymore.",
+    "I made these cats for Inkpurr. It can't tell which is its favorite anymore.",
   // After stage T2 · Smudged
   "story.ch3.maze.smudging": "Look at that copy. It's smudging at the edges.",
   "story.ch3.maze.notFun": "I hide for fun. Inkpurr isn't having fun.",
@@ -72,7 +72,7 @@ export const storyC3ToTranslate = {
     "Let's ask those two to leave. Quietly. No ultimates.",
   // After stage T5 · one hint
   "story.ch3.teahouse.hint":
-    "Lovely and quiet. So, one hint: bring a light. See who has a shadow.",
+    "Nice and quiet. So, one hint: bring a light. See who has a shadow.",
   // Before side stage S2 · Left Behind
   "story.ch3.workshop.yours": "Is that your shadow? You left it here.",
   "story.ch3.workshop.wantsATussle":

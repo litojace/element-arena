@@ -5,7 +5,7 @@
  */
 import type { Comic } from "../comic-types";
 
-/** When the copy sees them looking, and slips away. */
+/** When the copy sees them looking. It stays: the words are about it. */
 const NOTICED = 2800;
 
 export const CHAPTER_3_MAZE: Comic = {
@@ -37,8 +37,6 @@ export const CHAPTER_3_MAZE: Comic = {
               picture: "gardens-smudge",
               front: true,
               spot: { x: 38.5, bottom: -2, height: 50 },
-              until: NOTICED + 300,
-              over: 900,
             },
           ],
           actors: [
@@ -48,7 +46,6 @@ export const CHAPTER_3_MAZE: Comic = {
               facing: "down",
               mood: "happy",
               moods: [{ at: NOTICED, mood: "hurt" }],
-              leaves: { at: NOTICED + 300, ms: 900 },
               spot: { x: 27, bottom: -6, height: 78 },
             },
             {

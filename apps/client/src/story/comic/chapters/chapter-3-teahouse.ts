@@ -270,7 +270,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           sounds: [
             {
               text: "LA LAAA",
-              x: 79.5,
+              x: 77.5,
               bottom: 60,
               tilt: 7,
               size: "loud",
@@ -297,16 +297,16 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             {
               who: "mystowl",
               line: "story.ch3.teahouse.hush",
-              left: 29,
-              right: 49,
+              left: 28,
+              right: 52,
               top: 10,
               at: 1700,
             },
             {
               who: "oldPlum",
               line: "story.ch3.teahouse.nineDays",
-              left: 52,
-              right: 22,
+              left: 49,
+              right: 25,
               top: 5,
               at: 3000,
             },
