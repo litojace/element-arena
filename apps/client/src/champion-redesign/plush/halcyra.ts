@@ -12,6 +12,7 @@ import {
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { feather, talons } from "./feathers";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
@@ -273,6 +274,12 @@ const wing = (
         )[view].map(([x, y, r]) => [mirror ? 200 - x : x, y, r]),
       ),
   );
+/** Over a costume: swung out from the shoulder, and back in profile. */
+const OPEN = {
+  left: "translate(-8 0) rotate(12 82 124)",
+  right: "translate(8 0) rotate(-12 118 124)",
+  side: "translate(9 0) rotate(-14 104 124)",
+};
 const tail = (t: Tones, x: number, turn: number) =>
   [-20, 20, 0]
     .map((spread) =>
@@ -295,6 +302,8 @@ export const halcyraPolished: Redesign = {
     accent: "#ff9a4a",
   },
   ...PAWS,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   pivots: jointsOf({
     arm: [120, 125],
     tail: [120, 157],
@@ -334,15 +343,25 @@ export const halcyraPolished: Redesign = {
     const toe = (mix: number) => mixHex(t.chest, "#a8401c", mix * 1.4);
     const bare = replaced.includes("flame");
     // Over a costume (which takes the scarf off: SkinArt.replaces) the wings
-    // hang further apart behind, so the garment shows between them.
-    const apart = replaced.includes("scarf") ? 9 : 0;
+    // hang apart, so the garment shows between them.
+    const dressed = replaced.includes("scarf");
+    const apart = dressed ? 9 : 0;
+    const swung = (art: string, turn: string) =>
+      dressed ? group(art, turn) : art;
     return {
       layers: {
         body,
         legL: talons(toe, side ? 90 : 87),
         legR: talons(toe, side ? 109 : 113),
-        armL: back || side ? "" : wing(k, t, "front", "wingL", true),
-        armR: back ? "" : wing(k, t, side ? "side" : "front", "wingR"),
+        armL:
+          back || side
+            ? ""
+            : swung(wing(k, t, "front", "wingL", true), OPEN.left),
+        armR: back
+          ? ""
+          : side
+            ? swung(wing(k, t, "side", "wingR"), OPEN.side)
+            : swung(wing(k, t, "front", "wingR"), OPEN.right),
         wings: back
           ? group(wing(k, t, "back", "wingL", true), `translate(${-apart} 0)`) +
             group(wing(k, t, "back", "wingR"), `translate(${apart} 0)`)

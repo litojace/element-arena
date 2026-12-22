@@ -2,6 +2,7 @@ import { mixHex } from "../../champion-markings";
 import { definitions, flat, group, line, mirrored, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { feather, talons } from "./feathers";
 import { crystal, star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
@@ -134,6 +135,12 @@ const diadem = (t: Tones) =>
     ' stroke-width="1.8"',
   ) + crystal([100, 57], [6.6, 10.6], t.gem);
 
+/** Skins whose cap or hat comes down over the diadem: it would poke through. */
+const UNDER_A_BRIM: ReadonlySet<string> = new Set([
+  "mystowl-scholar",
+  "mystowl-witchs-familiar",
+]);
+
 // ---------------------------------------------------------------------- Cloak
 const NIGHT = [
   [0, 0, 3.6],
@@ -241,12 +248,14 @@ export const mystowlPolished: Redesign = {
     glow: "#9ff7ff",
     accent: "#ffd6f0",
   },
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   pivots: jointsOf({
     tail: [122, 157],
     side: { tail: [128, 157] },
     backTail: [100, 157],
   }),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -267,7 +276,8 @@ export const mystowlPolished: Redesign = {
     const toe = (mix: number) => mixHex(palette.glow, palette.mid, mix);
     // Every costume, and nothing else, takes the scarf off (SkinArt.replaces).
     const dressed = replaced.includes("scarf");
-    const crest = replaced.includes("flame") || back;
+    const crest =
+      replaced.includes("flame") || back || UNDER_A_BRIM.has(skin ?? "");
     return {
       layers: {
         body,

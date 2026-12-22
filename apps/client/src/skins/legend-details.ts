@@ -69,15 +69,18 @@ export function inMalletFrame(
 export function lanternSpot(k: { side: number }) {
   return { x: k.side > 0 ? 31.5 : 168.5, y: 126 };
 }
+/** Today's in profile, facing left. */
+const TODAYS_BLADE = { hilt: [93, 152], tip: [101, 106] } as const;
 /**
  * Tidefin's fin-blade, held point-up in the right hand: its hilt and tip on
- * the arm part (front, and profile drawn for the right-facing view and
- * mirrored for the left). Not seen from behind.
+ * the arm part (front, and profile drawn for the left-facing view and
+ * mirrored for the right). Not seen from behind.
  */
 export function bladeLine(k: { back: boolean; side: number }) {
   if (k.side) {
-    const m = (x: number) => (k.side < 0 ? 200 - x : x);
-    return { hx: m(107), hy: 152, tx: m(99), ty: 106 };
+    const m = (x: number) => (k.side < 0 ? x : 200 - x);
+    const { hilt, tip } = redesignOf("tidefin")?.sideBlade ?? TODAYS_BLADE;
+    return { hx: m(hilt[0]), hy: hilt[1], tx: m(tip[0]), ty: tip[1] };
   }
   return { hx: 134, hy: 153, tx: 151, ty: 92 };
 }
@@ -122,7 +125,9 @@ export function poleInHand(
         ? "right"
         : "down";
   const own = (x: number) => (k.back ? 200 - x : x);
-  const { paw, top } = TIDEFIN_HELD[view];
+  const { paw } = TIDEFIN_HELD[view];
+  const top =
+    (k.back && redesignOf("tidefin")?.rearPole) || TIDEFIN_HELD[view].top;
   const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
   // The stick runs on through the fist a little, so its butt shows below.
   const len = Math.hypot(gx - x, gy - y);

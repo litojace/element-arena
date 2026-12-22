@@ -1,0 +1,64 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import { bladeLine } from "../../apps/client/src/skins/legend-details";
+
+const DRESSED = ["halcyra", "mystowl", "tidefin"] as const;
+const drawn = (
+  id: (typeof DRESSED)[number],
+  dir: "down" | "left",
+  skin?: string,
+) =>
+  creatureSvgRenderer(
+    id,
+    dir,
+    "normal",
+    skin ? { skin: `${id}-${skin}` } : undefined,
+  );
+
+afterEach(() => {
+  for (const id of DRESSED) useRedesign(id, null);
+});
+
+describe("a redesigned champion in a costume", () => {
+  it("opens Halcyra's wings over the garment, not over its own chest", () => {
+    useRedesign("halcyra", POLISHED.halcyra!);
+    for (const dir of ["down", "left"] as const) {
+      expect(drawn("halcyra", dir)("armR"), dir).not.toContain("rotate(");
+      expect(drawn("halcyra", dir, "hon-viet")("armR"), dir).toContain(
+        "rotate(",
+      );
+    }
+  });
+
+  it("leaves Mystowl's diadem off under a cap or a pointed hat", () => {
+    useRedesign("mystowl", POLISHED.mystowl!);
+    const moon = "M85 57Q86 73";
+    expect(drawn("mystowl", "down")("flame")).toContain(moon);
+    for (const skin of ["scholar", "witchs-familiar"])
+      expect(drawn("mystowl", "down", skin)("flame"), skin).not.toContain(moon);
+  });
+
+  it("puts a skin's sword in Tidefin's paw in profile, the same both ways", () => {
+    useRedesign("tidefin", POLISHED.tidefin!);
+    // The fist in the finished picture, facing left (base.ts, GRIP).
+    const paw = [114, 150.5];
+    const left = bladeLine({ back: false, side: -1 });
+    expect(Math.hypot(left.hx - paw[0], left.hy - paw[1])).toBeLessThan(3);
+    // It leans back over the tail, out from under the head.
+    expect(left.tx).toBeGreaterThan(left.hx + 20);
+    const right = bladeLine({ back: false, side: 1 });
+    expect([right.hx, right.tx]).toEqual([200 - left.hx, 200 - left.tx]);
+  });
+
+  it("holds a toy on a stick out past Tidefin's tail from behind", () => {
+    useRedesign("tidefin", POLISHED.tidefin!);
+    const [x] = POLISHED.tidefin!.rearPole!;
+    const arm = creatureSvgRenderer("tidefin", "up", "normal", {
+      skin: "tidefin-wa-no-kokoro",
+    })("armR");
+    // The arm is drawn mirrored from behind: its own x is 200 - x.
+    expect(arm).toMatch(new RegExp(`L${200 - x} \\d`));
+  });
+});

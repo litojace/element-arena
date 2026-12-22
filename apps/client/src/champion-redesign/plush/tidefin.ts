@@ -6,6 +6,7 @@ import { matte, metal } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -286,9 +287,15 @@ export const tidefinPolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   propArm: { front: 0.15, side: 0, swing: 0.5, sideRange: [0.4, 0.12] },
+  // Leaning back over the tail, as its own does.
+  sideBlade: { hilt: [114, 151], tip: [144, 116] },
+  // Between the low gill and the tail's fin, clear of both.
+  rearPole: [20, 128],
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -305,6 +312,7 @@ export const tidefinPolished: Redesign = {
         ...bodyOf(k, dir, {
           fur: t.fur,
           belly: t.belly,
+          sleeve,
           held,
           marks: {
             up: [
@@ -318,7 +326,7 @@ export const tidefinPolished: Redesign = {
           },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.belly })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
         tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
         scarf: sash(k, t, dir),
         earFar: side ? topGill(k, t, 128, "n") : pair(topGill),

@@ -17,6 +17,7 @@ import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { RAISED_WRIST, raisedArms } from "./raised-arm";
 
 /**
@@ -248,8 +249,10 @@ export const cindrakePolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
@@ -267,6 +270,7 @@ export const cindrakePolished: Redesign = {
         ...bodyOf(k, dir, {
           fur: t.fur,
           belly: t.belly,
+          sleeve,
           marks: { down: scales(100), left: scales(78), up: plates(k, t) },
           onArm: {
             left: back ? "" : bracer(k, t, 81, 147, -58),
@@ -277,6 +281,7 @@ export const cindrakePolished: Redesign = {
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
+            sleeve,
             worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
           })),
         tail: tail(k, t, back),

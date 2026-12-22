@@ -8,6 +8,7 @@ import { matte } from "./materials";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -255,8 +256,10 @@ export const terradonPolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [122, 159] }),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -274,6 +277,7 @@ export const terradonPolished: Redesign = {
         ...bodyOf(k, dir, {
           fur: t.fur,
           belly: t.belly,
+          sleeve,
           marks: { down: plastron(100), left: plastron(80) },
           onArm: {
             left: back ? "" : pauldron(k, t, 75, 126, "stoneL"),
@@ -285,6 +289,7 @@ export const terradonPolished: Redesign = {
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
+            sleeve,
             worn: back ? "" : pauldron(k, t, 0, 0, "stone"),
           })),
         tail: back

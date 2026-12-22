@@ -24,8 +24,9 @@ const WIDE: ReadonlySet<ModernTheme> = new Set<ModernTheme>([
 const OWN: Partial<
   Record<`${ModernTheme}:${CharacterId}`, Partial<Sleeve> | null>
 > = {
-  // A wrestler's bare arms.
+  // A wrestler's bare arms, a basketball jersey.
   "mex:coilemur": null,
+  "campus:terradon": null,
 };
 
 /** Below this a cloth is dark: lines and folds no longer part its pieces. */

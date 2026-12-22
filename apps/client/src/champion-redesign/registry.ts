@@ -101,6 +101,13 @@ export interface Redesign {
    * for the skins that put their own emblem there (skins/legend-details.ts).
    */
   propHead?: Record<RedesignView, readonly [number, number]>;
+  /** The blade in its near paw in profile, facing left: a skin's own replaces it. */
+  sideBlade?: {
+    hilt: readonly [number, number];
+    tip: readonly [number, number];
+  };
+  /** Seen from behind, where what it holds on a stick shows past its body. */
+  rearPole?: readonly [number, number];
   /**
    * Where the skins' cuffs or small held things go, in the finished picture's
    * units: the right arm's, which the left one mirrors.

@@ -1,3 +1,4 @@
+import { redesignOf } from "../champion-redesign/registry";
 import { antennaRoots } from "./antenna-hang";
 import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
@@ -454,7 +455,8 @@ export const HUA: Record<CharacterId, Design> = {
   // round red lantern on each antenna lit within, and tangyuan (sweet rice
   // balls) in a little bowl at the chest that glow warm.
   lumoth(k) {
-    const coat = "#e8823a";
+    // On a redesigned body the jacket is large: a shade the fur is not.
+    const coat = redesignOf("lumoth") ? "#b8401f" : "#e8823a";
     const plum = (x: number, y: number) =>
       [0, 1, 2, 3, 4]
         .map((i) => {
@@ -518,7 +520,8 @@ export const HUA: Record<CharacterId, Design> = {
       backUnder(
         k,
         robe,
-        cloud(k, k.C, k.T + 16, 5, GOLD) + cloud(k, k.C - 4, k.B + k.hem - 6, 4, GOLD),
+        cloud(k, k.C, k.T + 16, 5, GOLD) +
+          cloud(k, k.C - 4, k.B + k.hem - 6, 4, GOLD),
       );
     else {
       k.put(
@@ -526,7 +529,8 @@ export const HUA: Record<CharacterId, Design> = {
         torso(
           k,
           robe,
-          mandarin(k, GOLD, GOLD) + cloud(k, k.L + 10, k.B + k.hem - 6, 4, GOLD),
+          mandarin(k, GOLD, GOLD) +
+            cloud(k, k.L + 10, k.B + k.hem - 6, 4, GOLD),
         ),
       );
       const sleeve = (x: number, s: number) =>

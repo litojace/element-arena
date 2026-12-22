@@ -139,7 +139,7 @@ export function bodyOf(
     : "";
   const shade = underHead(k, fur.deep);
   const { armL = "", armR = "" }: Layers = sleeve
-    ? restingSleeves(k, dir, sleeve)
+    ? restingSleeves(k, dir, sleeve, !!held)
     : {};
   if (dir === "left")
     return {
