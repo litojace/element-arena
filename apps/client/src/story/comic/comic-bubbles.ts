@@ -24,8 +24,16 @@ export const BUBBLE_MAX_SHARE = 0.68;
 const BUBBLE_MAX_FLOOR = 200;
 /** Clear px between the panel's top edge and a bubble's name tag. */
 const TAG_ROOM = 4;
-/** The tail's root stays this far inside the bubble's ends, in px. */
-const TAIL_ROOM = 18;
+/** A bubble is at least this much wider than its name tag, each side, px. */
+const TAG_SIDE = 18;
+/** The bubble's and its tail's ink edge, px (story.css, .sc-bubble). */
+export const BUBBLE_INK = 3;
+/** How far up into the bubble a tail's paper starts, px (story.css). */
+export const TAIL_OVERLAP = 2;
+/** Half the widest a tail's root gets, px. */
+const TAIL_HALF = 18;
+/** The root's middle stays this far from a corner, which so stays whole. */
+const TAIL_ROOM = TAIL_HALF + 2 * BUBBLE_INK;
 /** The tail's tip stops this far short of its speaker's head, in px. */
 export const TAIL_GAP = 8;
 /** The tail's height, in px, never shorter or longer than this. */
@@ -169,7 +177,7 @@ export function fitBubble(bubble: HTMLElement) {
   const tag = bubble.querySelector<HTMLElement>(".sc-who");
   bubble.style.left = "0px";
   bubble.style.maxWidth = `${Math.min(slotWidth, Math.max(panelWidth * BUBBLE_MAX_SHARE, BUBBLE_MAX_FLOOR))}px`;
-  bubble.style.minWidth = `${Math.min(slotWidth, (tag?.offsetWidth ?? 0) + 2 * TAIL_ROOM)}px`;
+  bubble.style.minWidth = `${Math.min(slotWidth, (tag?.offsetWidth ?? 0) + 2 * TAG_SIDE)}px`;
   bubble.style.width = "";
   // Its name tag hangs over its top edge: never past the panel's.
   const over = TAG_ROOM - (tag?.offsetTop ?? 0) - slot.offsetTop;
@@ -190,11 +198,39 @@ export function fitBubble(bubble: HTMLElement) {
 function aimTail(bubble: HTMLElement, head: { x: number; y: number }) {
   const box = boxOf(bubble);
   const { root, length, skew } = tailToward(box, head);
-  bubble.style.setProperty("--tail", `${root - box.left}px`);
-  bubble.style.setProperty("--tail-len", `${length}px`);
-  bubble.style.setProperty("--tail-slant", `${skew}deg`);
   // A longer tail gets a wider root, so it never turns into a needle.
-  bubble.style.setProperty("--tail-w", `${clamp(length * 0.3, 12, 18)}px`);
+  const half = clamp(length * 0.3, 12, TAIL_HALF);
+  const paper = tailPaper(length, half, skew);
+  const px = (name: string, value: number) =>
+    bubble.style.setProperty(name, `${value}px`);
+  // CSS places it from inside the bubble's border.
+  px("--tail", root - box.left - BUBBLE_INK);
+  px("--tail-len", length);
+  px("--tail-w", half);
+  px("--tail-paper", paper.shift);
+  px("--tail-paper-len", paper.length);
+  px("--tail-paper-w", paper.half);
+  bubble.style.setProperty("--tail-slant", `${skew}deg`);
+}
+
+/**
+ * The paper inside a tail: the ink triangle `length` tall on a root `half`
+ * wide each side, leaning `skew` degrees, drawn in by BUBBLE_INK on both its
+ * sides, so both edges are as thick as the bubble's however it leans. It
+ * starts TAIL_OVERLAP above the root, inside the bubble: no seam shows.
+ */
+export function tailPaper(length: number, half: number, skew: number) {
+  const slope = Math.tan((skew * Math.PI) / 180);
+  // How wide each ink edge is along the root.
+  const left = BUBBLE_INK * Math.hypot(1, slope + half / length);
+  const right = BUBBLE_INK * Math.hypot(1, slope - half / length);
+  const scale = 1 - (left + right) / (2 * half) + TAIL_OVERLAP / length;
+  return {
+    /** Its root's middle from the ink's, px to the right. */
+    shift: (left - right) / 2 - TAIL_OVERLAP * slope,
+    half: half * scale,
+    length: length * scale,
+  };
 }
 
 /** A bubble's tail: where it leaves the bottom edge, how tall, its skew. */

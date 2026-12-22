@@ -643,4 +643,43 @@ describe("a bubble's tail", () => {
     expect(tailToward(box, { x: 150, y: 140 }).skew).toBeLessThan(0);
     expect(tailToward(box, { x: 420, y: 140 }).skew).toBeGreaterThan(0);
   });
+
+  // Coach Cocoa's bubble, 22 Dec: the tail ate the bubble's corner, and one
+  // of its ink edges was half as thick as the other.
+  it("keeps the bubble's corner, and its two ink edges the border's width", async () => {
+    const { tailToward, tailPaper, BUBBLE_INK, TAIL_OVERLAP } =
+      await import("../../apps/client/src/story/comic/comic-bubbles");
+    const box = { left: 200, top: 20, width: 160, height: 50 };
+    const widest = 18;
+    for (const x of [0, 150, 280, 420, 900]) {
+      const { root } = tailToward(box, { x, y: 140 });
+      expect(root - widest, `${x}`).toBeGreaterThan(box.left + BUBBLE_INK);
+      expect(root + widest, `${x}`).toBeLessThan(
+        box.left + box.width - BUBBLE_INK,
+      );
+    }
+    for (const [length, half, skew] of [
+      [10, 12, 0],
+      [72, 18, 30],
+      [60, 18, -30],
+      [40, 12, 62],
+    ] as const) {
+      const at = `${length} px at ${skew}°`;
+      const slope = Math.tan((skew * Math.PI) / 180);
+      const paper = tailPaper(length, half, skew);
+      const tip = {
+        x: paper.shift + paper.length * slope,
+        y: paper.length - TAIL_OVERLAP,
+      };
+      // Its tip is as far from the line of each ink side.
+      for (const side of [-1, 1]) {
+        const [dx, dy] = [length * slope - side * half, length];
+        const off =
+          Math.abs((tip.x - side * half) * dy - tip.y * dx) /
+          Math.hypot(dx, dy);
+        expect(off, `${at}, side ${side}`).toBeCloseTo(BUBBLE_INK, 5);
+      }
+      expect(paper.half / paper.length, at).toBeCloseTo(half / length, 5);
+    }
+  });
 });

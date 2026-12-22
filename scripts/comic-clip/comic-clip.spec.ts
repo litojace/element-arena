@@ -143,7 +143,9 @@ for (const id of COMICS)
             clip: box ?? undefined,
           });
         await step(page);
-        if (!(await page.locator(".story-comic").count())) break;
+        // Closing, it fades to what is under it: not part of the comic.
+        if (!(await page.locator(".story-comic:not(.is-closing)").count()))
+          break;
         const reply = page.locator(".sc-replies:not([hidden]) .sc-reply");
         if ((await reply.count()) && ++asked % REPLY_AFTER === 0)
           await reply.first().evaluate((b: HTMLElement) => b.click());

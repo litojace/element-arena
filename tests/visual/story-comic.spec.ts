@@ -246,11 +246,14 @@ function comicProblems(page: Page, inset: Insets | undefined) {
         // runs into its speaker's head (the top of the figure), and its tip
         // stops short of it.
         const style = getComputedStyle(bubble);
-        const tail = parseFloat(style.getPropertyValue("--tail"));
+        // (Placed from inside the bubble's border.)
+        const tail =
+          parseFloat(style.getPropertyValue("--tail")) + bubble.clientLeft;
         const length = parseFloat(style.getPropertyValue("--tail-len"));
         const lean =
           (parseFloat(style.getPropertyValue("--tail-slant")) * Math.PI) / 180;
-        if (!(tail >= 12 && tail <= r.width - 12))
+        const half = parseFloat(style.getPropertyValue("--tail-w"));
+        if (!(tail - half >= 3 && tail + half <= r.width - 3))
           out.push(`bubble tail out of its body (${tail}): ${words(text)}`);
         const figure = panel.querySelector<HTMLElement>(
           `.sc-actor[data-who="${bubble.dataset.who}"]`,

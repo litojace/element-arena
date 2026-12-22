@@ -308,8 +308,9 @@
   content: "";
   position: absolute;
   left: var(--tail, 30%);
-  border-style: solid;
-  border-color: transparent;
+  /* A triangle, root up. Not one of borders: Chrome rounds their widths
+     down to whole pixels, and one ink edge came out thicker. */
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   /* Slants toward a speaker past the bubble's end, from its root. */
   transform: skewX(var(--tail-slant, 0deg));
   transform-origin: 50% 0;
@@ -317,16 +318,18 @@
 :root[data-ui="poster"] .story-comic .sc-bubble::before {
   top: 100%;
   margin-left: calc(-1 * var(--tail-w, 12px));
-  border-width: var(--tail-len, 14px) var(--tail-w, 12px) 0;
-  border-top-color: var(--ink);
+  width: calc(2 * var(--tail-w, 12px));
+  height: var(--tail-len, 14px);
+  background: var(--ink);
 }
 :root[data-ui="poster"] .story-comic .sc-bubble::after {
-  /* Over the bubble's bottom border, so the tail opens into the bubble. */
-  top: calc(100% - 3px);
-  margin-left: calc(4px - var(--tail-w, 12px));
-  border-width: calc(var(--tail-len, 14px) - 3px)
-    calc(var(--tail-w, 12px) - 4px) 0;
-  border-top-color: var(--paper);
+  /* From inside the bubble (TAIL_OVERLAP), over its bottom border, so the
+     tail opens into it (tailPaper, comic-bubbles.ts). */
+  top: calc(100% - 2px);
+  margin-left: calc(var(--tail-paper, 0px) - var(--tail-paper-w, 8px));
+  width: calc(2 * var(--tail-paper-w, 8px));
+  height: var(--tail-paper-len, 9px);
+  background: var(--paper);
 }
 /* A later bubble from the same speaker: no tail, a link to the one before. */
 :root[data-ui="poster"] .story-comic .sc-bubble.is-follow::before,
