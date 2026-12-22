@@ -9,6 +9,7 @@ import { COLUMNS_BACKDROPS } from "./columns";
 import { GARDENS_BACKDROPS } from "./gardens";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { PLAIN_BACKDROPS } from "./plain";
+import { PROMENADE_BACKDROPS } from "./promenade";
 import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
@@ -21,6 +22,7 @@ export const BACKDROP_FILES = [
   GARDENS_BACKDROPS,
   HOLLOW_BACKDROPS,
   PLAIN_BACKDROPS,
+  PROMENADE_BACKDROPS,
   SQUARE_BACKDROPS,
   VALE_BACKDROPS,
   WELL_BACKDROPS,
@@ -33,6 +35,7 @@ const ALL = {
   ...GARDENS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
   ...PLAIN_BACKDROPS,
+  ...PROMENADE_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...WELL_BACKDROPS,

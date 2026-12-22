@@ -1,0 +1,80 @@
+/**
+ * Prism Promenade's pictures (docs/story-scenery.md; chapter 5's backdrops,
+ * docs/story/chapter-5.md on claude/story-design), painted by
+ * scripts/story-paint at the Vale's frame.
+ *
+ * - `promenade-far`, `promenade-wide`: a midnight as bright as noon: the
+ *   washed-out sky and the Sun Atrium, opaque; the glass-roofed boulevard;
+ * - `promenade-dusk-far`, `promenade-dusk`: the first real evening in
+ *   weeks, looking west: the sunset behind the arch, opaque; the boulevard,
+ *   its lamps out; `-near`, `-middle`, `-last`: what each group of its lamps
+ *   adds as it catches, laid in that order (night.ts);
+ * - `promenade-arch`: the arch's near column, the sunglasses stall leaning
+ *   on it; `promenade-counter`: the stall's counter, along a close shot;
+ * - `promenade-door`, `promenade-door-trinket`: two doorsteps, opaque;
+ * - `promenade-lamp`, `-glow`: the lamp Lumoth can't pass, and its light;
+ * - `promenade-photo`: the photo spot's gilt frame;
+ * - `promenade-night-far`, `promenade-night`: that night from the Atrium's
+ *   terrace: the stars and the peaks, opaque; the glass roof lit from
+ *   inside, the balustrade; `promenade-night-light`: one small light;
+ * - `-soft`: out of focus, behind a close shot.
+ */
+import { PROMENADE_BOXES } from "../promenade-places";
+import { FRAME } from "../vale-frame";
+import { paintLamplight, paintMoonlit } from "./night";
+import { closeLamp, doorstep, lampGlow, photoSpot } from "./promenade-close";
+import { archAndStall, counterTop } from "./promenade-stall";
+import { NIGHT_SCENE, highLight, nightFar } from "./promenade-terrace";
+import {
+  duskFar,
+  duskScene,
+  promenadeFar,
+  promenadeWide,
+} from "./promenade-wide";
+import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
+
+const whole = (paint: ScenePicture["paint"]): ScenePicture => ({
+  w: FRAME.w,
+  h: FRAME.h,
+  scale: DEN_SCALE,
+  paint,
+});
+
+/** Something drawn to its own box in the frame. */
+const inBox = (
+  { w, h }: { w: number; h: number },
+  paint: ScenePicture["paint"],
+): ScenePicture => ({ w, h, scale: DEN_SCALE, paint });
+
+export const PROMENADE_SET = {
+  id: "promenade",
+  pictures: {
+    "promenade-far": { ...whole(promenadeFar), opaque: true },
+    "promenade-wide": whole(promenadeWide),
+    "promenade-dusk-far": { ...whole(duskFar), opaque: true },
+    "promenade-dusk": whole((c) => paintMoonlit(c, duskScene("out"))),
+    "promenade-dusk-near": whole((c) => {
+      paintLamplight(c, duskScene("near"), "near");
+    }),
+    "promenade-dusk-middle": whole((c) => {
+      paintLamplight(c, duskScene("middle"), "middle");
+    }),
+    "promenade-dusk-last": whole((c) => {
+      paintLamplight(c, duskScene("last"), "last");
+    }),
+    "promenade-arch": inBox(PROMENADE_BOXES.arch, archAndStall),
+    "promenade-counter": inBox(PROMENADE_BOXES.counter, counterTop),
+    "promenade-door": { ...whole(doorstep("sunny")), opaque: true },
+    "promenade-door-trinket": { ...whole(doorstep("trinket")), opaque: true },
+    "promenade-lamp": inBox(PROMENADE_BOXES.lamp, closeLamp),
+    "promenade-lamp-glow": inBox(PROMENADE_BOXES.lampGlow, lampGlow),
+    "promenade-photo": inBox(PROMENADE_BOXES.photo, photoSpot),
+    "promenade-night-far": { ...whole(nightFar), opaque: true },
+    "promenade-night": whole((c) => paintMoonlit(c, NIGHT_SCENE)),
+    "promenade-night-light": inBox(PROMENADE_BOXES.highLight, highLight),
+  },
+  soft: {
+    "promenade-far-soft": { from: "promenade-far", blur: 14 },
+    "promenade-wide-soft": { from: "promenade-wide", blur: 9 },
+  },
+} satisfies ScenerySet;
