@@ -235,7 +235,7 @@ chosen when it is drawn, as do the five dens still to come.
 
 `habits/` holds a file for each body, `acts.ts` plays them. The sleeper
 breathes, the bather bobs and those in the air float all the time, by loops
-in CSS at their own pace; all of them blink. Tapped, it makes a face, moves, and says its line (`keepers.say.*`,
+in CSS at their own pace; whoever has kept still for 2 to 4 seconds blinks (`blinks.ts`), so nobody stands like a toy for 5. Tapped, it makes a face, moves, and says its line (`keepers.say.*`,
 six languages).
 
 The line is one solid bubble (`speech.ts`), over the party, beside, over or

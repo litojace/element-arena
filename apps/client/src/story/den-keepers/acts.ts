@@ -32,9 +32,9 @@ function momentsNow(keeper: HTMLElement) {
     : undefined;
 }
 
-/** What each does now, to stop it for a tap; and until when it has a face on. */
+/** What each does now, to stop it for a tap; and until when. */
 const playing = new WeakMap<HTMLElement, Map<Animation, HTMLElement>>();
-const faceUntil = new WeakMap<HTMLElement, number>();
+const movesUntil = new WeakMap<HTMLElement, number>();
 
 /** Its loop waits meanwhile (den-keepers.css): under an act it isn't seen, and
  * every running animation costs the Lobby something each frame. */
@@ -67,7 +67,7 @@ function run(
  */
 function play(keeper: HTMLElement, { moves, face }: KeeperAct) {
   const all = lasts({ moves, face });
-  if (face) faceUntil.set(keeper, performance.now() + (face.at ?? 0) + face.ms);
+  movesUntil.set(keeper, performance.now() + all);
   for (const move of face ? [...moves, faceMove(face)] : moves)
     for (const el of parts(keeper, move.parts))
       run(keeper, el, within(move.frames, move, all), { duration: all });
@@ -115,42 +115,13 @@ export function answer(keeper: HTMLElement, still: boolean, ms: number) {
   });
 }
 
-const pick = <T>(list: readonly T[]) =>
-  list[Math.floor(Math.random() * list.length)];
 const BLINK_MS = 220;
-
-/**
- * One of `keepers()` blinks every now and then, none while `resting()`.
- * Returns how to stop.
- */
-export function blinking(
-  keepers: () => readonly HTMLElement[],
-  resting: () => boolean,
-) {
-  let timer: ReturnType<typeof setTimeout>;
-  const next = () => {
-    timer = setTimeout(
-      () => {
-        const now = performance.now(),
-          awake = resting()
-            ? []
-            : keepers().filter(
-                (k) =>
-                  momentsNow(k)?.blinks.length &&
-                  now >= (faceUntil.get(k) ?? 0),
-              );
-        if (awake.length) {
-          const keeper = pick(awake);
-          play(keeper, {
-            face: { parts: momentsNow(keeper)!.blinks, ms: BLINK_MS },
-            moves: [],
-          });
-        }
-        next();
-      },
-      700 + Math.random() * 1000,
-    );
-  };
-  next();
-  return () => clearTimeout(timer);
+/** Closed eyes for a moment, if it has any to close as it looks now. */
+export function blink(keeper: HTMLElement) {
+  const parts = momentsNow(keeper)?.blinks;
+  if (parts?.length) play(keeper, { face: { parts, ms: BLINK_MS }, moves: [] });
 }
+/** At its place with eyes to close, and nothing moves in it but its loop. */
+export const standsStill = (keeper: HTMLElement) =>
+  !!momentsNow(keeper)?.blinks.length &&
+  performance.now() >= (movesUntil.get(keeper) ?? 0);

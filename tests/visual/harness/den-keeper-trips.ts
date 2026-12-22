@@ -78,6 +78,22 @@ export function send(places: readonly Place[]) {
   });
 }
 export const isThere = () => arrived;
+/** Off through these places, and held on its way once it covers `spot`. */
+export async function sendAndHoldOver(
+  places: readonly Place[],
+  spot: { x: number; y: number },
+) {
+  const mine = puppet!;
+  send(places);
+  for (;;) {
+    const [l, t, r, b] = drawn().box;
+    if (l < spot.x && spot.x < r && t < spot.y && spot.y < b) break;
+    if (arrived)
+      throw new Error(`${mine.id} never passed ${JSON.stringify(spot)}`);
+    await new Promise(requestAnimationFrame);
+  }
+  mine.hold("test");
+}
 
 const boxOf = (parts: readonly Element[]): Drawn["box"] => {
   const rects = parts
