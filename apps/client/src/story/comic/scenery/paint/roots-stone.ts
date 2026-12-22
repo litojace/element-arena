@@ -366,7 +366,7 @@ export function held(c: Ctx, stone: () => void) {
   const inFront = spine.map(({ part }) => ahead[Math.ceil(part) - 2] ?? false);
   spine.forEach((s, i) => {
     // Its shade on the stone, on the side away from the light.
-    if (inFront[i] && Math.abs(s.x - MID) < half(s.y) - 14)
+    if (inFront[i] && Math.abs(s.x - MID) < half(s.y) - 32)
       bloom(c, s.x, s.y - 20, 30, 24, ROOTS.slateDeep, 0.07);
   });
   let from = -1;
