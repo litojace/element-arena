@@ -69,8 +69,8 @@ const topGill = (k: Kit, t: Tones, x: number, name: string) =>
   gill(k, t, `${name}0`, [x - 19, 69], -29, 44);
 /** The two lower gills, rooted on the cheek's edge. */
 const lowGills = (k: Kit, t: Tones, x: number, name: string) =>
-  gill(k, t, `${name}2`, [x - 7, 105], 21, 29.5) +
-  gill(k, t, `${name}1`, [x - 3.4, 88], -7, 24.5);
+  gill(k, t, `${name}2`, [x - 9, 108.4], 24, 28) +
+  gill(k, t, `${name}1`, [x - 5, 96.2], 5, 23);
 /**
  * All three from the front and the back: behind the head, its outline over
  * their roots, so that nothing lies on the face.
@@ -106,6 +106,22 @@ const shell = (k: Kit, t: Tones, x: number, y: number) =>
     1.4,
     0.6,
   );
+/**
+ * In profile the knot's tails stream back between the gills, so that no gill
+ * lies over them (owner, 22 Dec).
+ */
+const streaming = (cloth: string) =>
+  `<g data-ribbon="">${
+    path(
+      "M137 78Q145 79 152 86.5Q145.5 89 140.5 85.6Q137 83 135.6 80.4Z",
+      cloth,
+    ) +
+    path(
+      "M137 76Q145 67.6 155 69.4Q153.4 75 148 77.8Q142 80 137 79.6Z",
+      cloth,
+    ) +
+    oval(136, 78.4, 5, 4.4, cloth)
+  }</g>`;
 /** The bandana; its knot and two tails hang behind. */
 const bandana = (k: Kit, t: Tones, dir: RedesignView) => {
   const cloth = matte(k, "cloth", [0, 62, 0, 92], t.p.accent, "#0b1130");
@@ -125,7 +141,7 @@ const bandana = (k: Kit, t: Tones, dir: RedesignView) => {
     return (
       path(BAND.left, cloth) +
       hem("M61.6 78Q98 60.6 134.6 79.4") +
-      group(tails(134, 79), "translate(26.8 15.8) scale(.8)") +
+      streaming(cloth) +
       shell(k, t, 73, 69.4)
     );
   if (dir === "up")

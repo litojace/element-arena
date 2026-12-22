@@ -28,6 +28,8 @@
  * ULT_READY=1 keeps the filmed champion's ultimate ready, so its fighting face
  * (the lowered brow) is on for the whole clip.
  *
+ * CHAMPIONS=cindrake:goldmend films one in a skin, at its last stage.
+ *
  * REDESIGN=polished (direction A) or sketch films the demo's redesigned
  * champions (apps/client/src/champion-redesign) in place of the game's own.
  */
@@ -112,10 +114,12 @@ test("ultimate clips", async ({ browser }) => {
   await pushUntilBattle(page);
   mkdirSync(OUT, { recursive: true });
 
-  for (const champion of CHAMPIONS) {
+  for (const filmed of CHAMPIONS) {
+    const [champion, skin] = filmed.split(":"),
+      name = skin ? `${champion}-${skin}` : champion;
     // The arena, driven by the frame steps below rather than a timer.
     await page.evaluate(
-      async ([champion, start, court, ultReady]) => {
+      async ([champion, start, court, ultReady, skin]) => {
         const w = window as any;
         const m = await import("/rooms.ts");
         const a = new m.Arena("PVP123", "duel");
@@ -128,6 +132,10 @@ test("ultimate clips", async ({ browser }) => {
           champion === "voltkit" ? "cindrake" : "voltkit",
         );
         if (court) a.fixedCourt = court;
+        if (skin)
+          a.players[0].championLooks = {
+            [champion]: { skin: `${champion}-${skin}`, stage: 3 },
+          };
         a.start();
         a.phase = "playing";
         a.deadline = a.time + 185;
@@ -183,7 +191,7 @@ test("ultimate clips", async ({ browser }) => {
           w.__push();
         };
       },
-      [champion, START, COURT, ULT_READY] as const,
+      [champion, START, COURT, ULT_READY, skin] as const,
     );
     // The new fighter's art loads (real time: not filmed).
     for (let i = 0; i < 40; i++) {
@@ -193,7 +201,7 @@ test("ultimate clips", async ({ browser }) => {
     await page.waitForTimeout(1500);
     // From here time moves only in frame steps.
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-    const dir = join(OUT, `${champion}-frames`);
+    const dir = join(OUT, `${name}-frames`);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     await page.evaluate(() => {
@@ -254,7 +262,7 @@ test("ultimate clips", async ({ browser }) => {
     }
     if (SEQUENCE.length)
       writeFileSync(
-        join(OUT, `${champion}-casts.json`),
+        join(OUT, `${name}-casts.json`),
         JSON.stringify(
           {
             fps: FPS,
@@ -265,7 +273,7 @@ test("ultimate clips", async ({ browser }) => {
           2,
         ),
       );
-    const clip = join(OUT, `${champion}.mp4`);
+    const clip = join(OUT, `${name}.mp4`);
     execFileSync(FFMPEG, [
       "-y",
       "-loglevel",
