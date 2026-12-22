@@ -5,6 +5,8 @@ import c7 from "./c7-ja";
 import c2 from "./c2-ja";
 import c3 from "./c3-ja";
 import c4 from "./c4-ja";
+import { storyC1Why } from "./c1-why";
+import { storyC7Why } from "./c7-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -13,6 +15,8 @@ const lines: Lines<typeof story> = {
   ...c2,
   ...c3,
   ...c4,
+  ...storyC1Why,
+  ...storyC7Why,
 
   "story.comic.label": "ストーリー",
   "story.comic.skip": "スキップ",
@@ -120,7 +124,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "敵{n}人を{s}秒以内に続けて倒す",
   "story.goal.roundElements": "{n}種類の属性でラウンドに勝つ",
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
-  "story.goal.escortAbove.fawnfare": "FawnfareのHPをずっと{pct}%超に保つ",
+  "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
   "story.goal.championOf": "{names}で勝つ",
 };

@@ -5,6 +5,8 @@ import c7 from "./c7-vi";
 import c2 from "./c2-vi";
 import c3 from "./c3-vi";
 import c4 from "./c4-vi";
+import { storyC1Why } from "./c1-why";
+import { storyC7Why } from "./c7-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -13,6 +15,8 @@ const lines: Lines<typeof story> = {
   ...c2,
   ...c3,
   ...c4,
+  ...storyC1Why,
+  ...storyC7Why,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
@@ -121,7 +125,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ Fawnfare luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ nó luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.championOf": "Thắng bằng {names}",
 };

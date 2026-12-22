@@ -5,6 +5,8 @@ import c7 from "./c7-es";
 import c2 from "./c2-es";
 import c3 from "./c3-es";
 import c4 from "./c4-es";
+import { storyC1Why } from "./c1-why";
+import { storyC7Why } from "./c7-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -13,6 +15,8 @@ const lines: Lines<typeof story> = {
   ...c2,
   ...c3,
   ...c4,
+  ...storyC1Why,
+  ...storyC7Why,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",
@@ -131,7 +135,7 @@ const lines: Lines<typeof story> = {
     "Noquea a {n} rivales con {s} s de diferencia como mucho",
   "story.goal.roundElements": "Gana rondas con {n} elementos distintos",
   "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
-  "story.goal.escortAbove.fawnfare": "Que Fawnfare no baje del {pct}% de vida",
+  "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.championOf": "Gana con {names}",
 };

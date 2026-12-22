@@ -81,6 +81,8 @@ interface Playing {
   host: HTMLElement;
   cast: Performer[];
   start: number;
+  /** Its last frame's time: a frame stamped before it is passed over. */
+  now: number;
   width: number;
   height: number;
   /** As close as the panel's camera comes. */
@@ -305,6 +307,7 @@ export class ComicRigGame {
     this.stop();
     const { game } = this;
     const rect = host.getBoundingClientRect();
+    const start = performance.now();
     const playing: Playing = {
       host,
       // Each in front of the one listed before it.
@@ -314,7 +317,8 @@ export class ComicRigGame {
         whole: this.whole(c.actor, i),
         last: -1,
       })),
-      start: performance.now(),
+      start,
+      now: start,
       width: rect.width,
       height: rect.height,
       closest,
@@ -396,7 +400,10 @@ export class ComicRigGame {
   /** One frame of the playing panel (the scene's update). */
   private frame(now: number) {
     const p = this.playing;
-    if (!p) return;
+    // Waking the loop draws a frame at once, and the browser stamps the next
+    // with a moment before it: a move played from before its start has no pose.
+    if (!p || now < p.now) return;
+    p.now = now;
     const ms = now - p.start;
     for (const c of p.cast) {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
