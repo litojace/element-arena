@@ -33,3 +33,8 @@ its sparks fade in"):
 **Flashing, measured** (`tools/flash.py`): the quick changes of light are the winner
 hopping (the same in the "before" films) and things moving past. No effect
 blinks.
+
+**Endings (22 Dec, 2:55 PM PT).** Disco's lights go out row by row from the
+back, then the floor fades where it lies; it no longer shrinks to a tile. The
+snow globe's foot and the two firework tubes sink into the floor whole instead
+of being squashed or shrunk. The other five were right as they were.
