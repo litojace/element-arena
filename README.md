@@ -36,4 +36,8 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 
 - `20-cold-read/cr-1.png` to `cr-4.png`: the 22 new and changed pages, English beside Vietnamese, each labelled.
 - `20-cold-read/all-vi-1.jpg` and on: every page of chapter 1 in Vietnamese, in story order (left to right, top to bottom).
-- `20-cold-read/holding-zoom.png`: Cragmuff holding the mountain, 2x. `20-cold-read/cragmuff-sit-all-sides.png`: top row standing, then sitting from the front and the right; bottom row sitting from the left and the back, then standing again.
+- `20-cold-read/fix-1-holding-3x.png`: Cragmuff holding the mountain against a pillar, 667x375 at 3x, as it plays and facing left. `fix-1-strip-vi-0.2s.jpg`: that page in Vietnamese at 844x390, a frame every 0.2 s.
+- `20-cold-read/fix-2-card-3x.png`: the children's card in your paws, then leaning on a snapped column. `fix-2-card-every-champion.jpg`: all 18 champions holding it.
+- `20-cold-read/raid-cragmuff-now.png`: the raid's Cragmuff on this branch, front, right, back and left: standing, walking, Ground Slam winding up, Ground Slam landing.
+- (`cr-*.png` and `all-vi-*.jpg` still show those three pages as they were before these fixes.)
+- `20-cold-read/cragmuff-sit-all-sides.png`: top row standing, then sitting from the front and the right; bottom row sitting from the left and the back, then standing again.
