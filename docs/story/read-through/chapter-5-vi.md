@@ -21,7 +21,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _same_ | Đại Lộ Lăng Kính. Đang nửa đêm. Mà chưa ai báo cho ánh sáng biết. |
+| caption | Đại Lộ Lăng Kính. Đang nửa đêm. Mà chưa ai báo cho ánh sáng biết. | Đại Lộ Lăng Kính. Nửa đêm rồi. Mà hình như chưa ai báo cho ánh sáng biết. |
 
 ### Opening · before stage T1 · welcome
 
@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | “Bắt đầu từ chỗ cả tháng nay không ai ngủ được.” Đúng chỗ rồi. | Auralynx dặn tìm nơi mấy tuần nay không ai ngủ được. Vậy đúng chỗ này rồi. |
-| Tidefin | _same_ | Kính râm. Lúc nửa đêm. Chắc ở đây có ai thấy gì đó. |
+| Tidefin | Kính râm. Lúc nửa đêm. Chắc ở đây có ai thấy gì đó. | Đeo kính râm lúc nửa đêm. Chắc chắn ở đây có ai đã thấy gì đó. |
 
 ### Opening · before stage T1 · ask-the-light
 
@@ -49,7 +49,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _(new)_ | Với lại đài phun nước vẫn còn lỡ nhịp. Phải có ai về canh chừng nó chứ. |
-| Tidefin | Mình về chung. …Đi theo tốc độ của bạn. | Mình về cùng bạn. …Đi chậm như bạn cũng được. |
+| Tidefin | Mình về chung. …Đi theo tốc độ của bạn. | Mình về cùng bạn. …Đi chậm cỡ bạn cũng được. |
 
 ### Opening · before stage T1 · madame-sunny
 
@@ -64,7 +64,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Madame Sunny | Cái đêm cầu vồng hóa xám, Prismell vặn đèn lên hết cỡ. | Một đêm nọ, Prismell tự bật sáng hết cỡ. Không ai biết vì sao. |
-| Madame Sunny | Từ đó nó hổng chớp mắt. Tụi này cũng vậy. | Từ đó tới giờ, Prismell chưa chớp mắt lần nào. Ở đây cũng chẳng ai chớp. |
+| Madame Sunny | Từ đó nó hổng chớp mắt. Tụi này cũng vậy. | Từ đó tới giờ, Prismell chưa chợp mắt. Ở đây cũng chẳng ai chợp mắt được. |
 | Madame Sunny | _(new)_ | Con thử hỏi xem. Nếu con tới gần được mà vẫn mở mắt nổi. |
 
 ### Opening · before stage T1 · a-lamp
@@ -157,7 +157,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| your reply | _(new)_ | Còn bạn thì đi ngang nổi không? |
+| your reply | _(new)_ | Còn bạn, thấy gương mà đi tiếp nổi không? |
 | your reply | _(new)_ | Có mấy đứa? |
 | Lumoth | _(new)_ | …Ồ, cái gương. |
 
@@ -180,7 +180,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Madame Sunny | _(new)_ | Đêm đó, cầu vồng trên tường hóa xám. Xám hết. Chỉ trong một giây. |
+| Madame Sunny | _(new)_ | Đêm đó, cầu vồng của Prismell trên tường hóa xám. Xám hết. Đúng một giây. |
 | Madame Sunny | _(new)_ | Ai cũng thấy. Mà không ai nói gì. Cứ tưởng im lặng là tử tế. |
 
 ### Mirrors · after stage T3 · street-is-full
@@ -194,7 +194,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Gilt | _(new)_ | Bạn là người đã đánh thức Snoozaku nè! Cho mình xin chữ ký được không? |
+| Gilt | _(new)_ | Bạn là người đánh thức Snoozaku đúng không? Cho mình xin chữ ký nha! |
 
 ### Photo · before stage T4 · ta-daa
 
@@ -210,13 +210,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Gilt | _(new)_ | Cuộn phim còn đúng một tấm! Xin mời ngôi sao của Đại Lộ! |
 | Halcyra | _(new)_ | Là mình chứ ai. |
-| Lumoth | _(new)_ | Đèn flash cũng là ĐÈN! Mình muốn chụp nữa! |
+| Lumoth | _(new)_ | Đèn flash cũng là ĐÈN! Mình cũng muốn chụp! |
 
 ### Photo · before stage T4 · last-one-standing
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Sunbara | _(new)_ | Nói luôn, đứa đó là Echo. Mình ở đằng này nè. |
+| Sunbara | _(new)_ | Khoan, đứa đó là Echo. Mình ở đằng này nè. |
 | Halcyra | _(new)_ | AI cũng chen vô hình của mình. Được. Ai trụ lại cuối cùng thì được chụp. |
 
 ### Picture · after stage T4 · all-white
@@ -231,7 +231,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Halcyra | _(new)_ | Prismell mà không giảm sáng thì khỏi chụp được tấm NÀO hết. |
-| Halcyra | _(new)_ | Còn bạn. Bạn đứng ngay giữa cảnh của MÌNH. Một lần. Mình đếm đó. |
+| Halcyra | _(new)_ | Còn bạn. Bạn đứng ngay giữa sân khấu của MÌNH. Lần một. Mình đếm đó. |
 
 ### Picture · after stage T4 · doing-you
 
@@ -258,7 +258,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | Thôi được. Bạn là nhân vật chính. Hai lần rồi đó. | Bạn đánh thắng Echo của mình. Trước mặt mọi người. Hai lần rồi đó. |
+| Halcyra | Thôi được. Bạn là nhân vật chính. Hai lần rồi đó. | Bạn thắng Echo của mình, trước mặt mọi người. Giành sân khấu lần hai đó. |
 | Halcyra | _(new)_ | Thôi được. Hôm nay, bạn là nhân vật chính. |
 
 ### Court · after stage T5 · me-a-bit
@@ -299,7 +299,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | your reply | _(new)_ | Mình thấy cầu vồng có một sọc xám. |
-| your reply | _(new)_ | Vết bẩn kiểu gì? |
+| your reply | _(new)_ | Vết bẩn gì vậy? |
 
 ### Shade · after stage T6 · a-gray-one
 
@@ -318,14 +318,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | Cái đó của mình. Mình đánh bóng bằng nó. | Thấu kính đó là của mình. Mình dùng nó để đánh bóng mỏ. |
+| Halcyra | Cái đó của mình. Mình đánh bóng bằng nó. | Thấu kính đó là của mình. Mình soi bằng nó lúc đánh bóng mỏ. |
 | Trinket | Ai lượm được thì của người đó. Trừ khi có diễn. | Ai nhặt được thì giữ! Mình là Trinket mà, cái gì lấp lánh là mình giữ. |
 
 ### Doorstep · before side stage S2 · a-show
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Trinket | _(new)_ | Trừ khi… có biểu diễn. Mấy tuần rồi mình chưa được xem buổi nào. |
+| Trinket | _(new)_ | Trừ khi… diễn cho mình xem. Mấy tuần rồi mình chưa được xem buổi nào. |
 | Trinket | _(new)_ | Diễu hành hóa trang! Mỗi hiệp, ai cũng hóa thành người khác! |
 
 ### Doorstep · before side stage S2 · how-many
@@ -339,13 +339,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Trinket | _(new)_ | Diễn hay nhất mấy tuần nay! Trả bạn nè, hứa là hứa. Nhưng kính râm mình giữ. |
+| Trinket | _(new)_ | Diễn hay nhất mấy tuần nay! Nè, trả thấu kính. Nhưng kính râm mình giữ. |
 
 ### Window · after side stage S2 · the-kingfisher
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | _(new)_ | Thấy ô kính kia không? Chim bói cá đó là mình. Tự tay Prismell mài kính đấy. |
+| Halcyra | _(new)_ | Thấy ô kính kia không? Chim bói cá đó là mình. Tự tay Prismell mài kính đó. |
 | Halcyra | _(new)_ | Thấu kính này cũng là Prismell cho. Còn dặn: người ta đã nhìn thì cứ tỏa sáng. |
 
 ### Window · after side stage S2 · obviously
@@ -358,7 +358,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Sir Gleam | _(new)_ | Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Thấy bốn vị. Với cả đống đốm sáng. |
+| Sir Gleam | _(new)_ | Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Thấy bốn vị. Và rất nhiều đốm. |
 | Lumoth | _(new)_ | Tụi mình ở đằng này mà. |
 
 ### Atrium · before stage T8 · it-sounded-sad
@@ -366,7 +366,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Sir Gleam | _(new)_ | Prismell dặn không tiếp khách. …Giọng nghe buồn lắm. |
-| Sir Gleam | _(new)_ | Nên ta chưa thấy ai hết. Mà đúng là ta có thấy được ai đâu. |
+| Sir Gleam | _(new)_ | Nên coi như ta không thấy ai. Mà đúng là ta có thấy được ai đâu. |
 
 ### Atrium · before stage T8 · no-shadows
 
@@ -467,7 +467,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | _(new)_ | Vậy đó chính là nốt sai. Nó làm Prismell hóa xám. |
+| Halcyra | _(new)_ | Đó chính là nốt sai. Nó làm Prismell hóa xám. |
 | Halcyra | Vậy thì mình tìm ra nó. Trước ai hết. | Vậy thì mình đi tìm nó. Trước khi nó làm hỏng thêm thứ gì. |
 
 ### Dusk · after stage T8 · bedtime
@@ -475,20 +475,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Flash | _(new)_ | Kính râm bỏ vô giỏ nha! Tiệc vui nhất từ trước tới giờ. Đi ngủ thôi! |
-| Madame Sunny | _(new)_ | Ôi, dễ chịu ghê. Bà quên mất là còn có bên trái. |
+| Madame Sunny | _(new)_ | Ôi, quay cổ được rồi, dễ chịu ghê. Bà quên mất là còn có bên trái. |
 
 ### Dusk · after stage T8 · we-saw
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Madame Sunny | _(new)_ | Đêm đó ai cũng thấy, Prismell à. Lẽ ra phải nói với bạn. Đẹp lắm mà. |
+| Madame Sunny | _(new)_ | Đêm đó ai cũng thấy, con à. Lẽ ra phải nói với con. Màu xám đẹp lắm mà. |
 | Prismell | _(new)_ | …Sao không NÓI sớm, cưng ơi. |
 
 ### Dusk · after stage T8 · ive-got-you
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Waltz | _(new)_ | Tối rồi. Không phải mình sợ đâu. Nói là tối vậy thôi. |
+| Waltz | _(new)_ | Tối rồi. Mình không có sợ đâu. Mình chỉ nói là tối vậy thôi. |
 | Lumoth | _same_ | Sợ tối hả? Có mình đây rồi. |
 
 ### Dusk · after stage T8 · same-polish
@@ -503,13 +503,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Halcyra | _(new)_ | …Cảm ơn. Vì đã dạy mình đánh bóng mỏ. |
-| Prismell | _same_ | …Đỉnh. |
+| Prismell | …Đỉnh. | …Đỉnh ghê. |
 
 ### Dusk · after stage T8 · one-photo-please
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Gilt | _(new)_ | Prismell ơi? Bạn có thể… cho tụi mình… chụp một tấm được không? |
+| Gilt | _(new)_ | Prismell ơi? Cho tụi mình… nếu được thì… chụp chung một tấm nha? |
 | Prismell | _(new)_ | Cưng à. …MỘT tấm thôi. |
 
 ### Dusk · after stage T8 · the-photo
@@ -523,13 +523,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | lettering | _same_ | SON~ |
-| caption | _same_ | Trời tối. Ai cũng khen chưa thấy cái tối nào đẹp vậy. |
+| caption | Trời tối. Ai cũng khen chưa thấy cái tối nào đẹp vậy. | Trời tối. Ai cũng nói chưa thấy đêm nào có màu đẹp như vậy. |
 
 ### Night · after stage T8 · didnt-see
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Prismell | _(new)_ | Ta không thấy nó chạy đi đâu, cưng à. Đèn của ta làm ta chói mắt. |
+| Prismell | _(new)_ | Ta không thấy nốt sai đi đâu, cưng à. Đèn của ta làm chính ta chói mắt. |
 | Prismell | Hỏi kẻ thấy hết mọi thứ từ trên cao kia. | Hỏi người trên cao kia đi. Ở đó nhìn thấy hết mọi thứ. |
 
 ### Night · after stage T8 · up-there
@@ -576,7 +576,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Tidefin | Vờn trận nào cũng để lại một con. Tụi mình vờn nhiều lắm rồi. | Trận giao lưu nào cũng để lại một đứa. Mà mình giao lưu nhiều lắm rồi. |
+| Tidefin | Vờn trận nào cũng để lại một con. Tụi mình vờn nhiều lắm rồi. | Trận giao lưu nào cũng để lại một Echo. Mà tụi mình giao lưu nhiều lắm rồi. |
 | Wombolder | _(new)_ | Nó không muốn đánh. Nó đang lắng nghe. |
 | Tidefin | _(new)_ | Nghe gì? |
 
@@ -584,7 +584,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | …Không biết nữa. Đài phun nước ngừng, rồi nó trông buồn lắm. |
+| Wombolder | _(new)_ | …Không biết nữa. Đài phun nước ngừng một cái là mặt nó buồn hiu. |
 | Tidefin | _(new)_ | Đài phun nước cứ ngừng hoài. Càng ngày càng nặng. |
 
 ### Night · after stage T8 · next
@@ -610,6 +610,6 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption in the fight | Nó không chịu dịu. Mang ánh sáng của nó tới tấm kính. | Prismell không dừng được. Chuyền ánh sáng cho nhau, tới ô cửa kính lớn! |
-| Notebook | _(new)_ | Prismell tỏa sáng chói để không ai thấy sọc xám. Mà sọc đó đẹp lắm. |
+| caption in the fight | Nó không chịu dịu. Mang ánh sáng của nó tới tấm kính. | Prismell không tự dừng được. Chuyền ánh sáng cho nhau, tới ô kính lớn! |
+| Notebook | _(new)_ | Prismell sáng chói lên để không ai thấy sọc xám. Mà sọc đó đẹp lắm. |
 | Notebook | _(new)_ | Đêm đó, Prismell nghe có thứ hát lệch tông. Rọi đèn vào thì nó im bặt. |

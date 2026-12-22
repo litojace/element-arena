@@ -122,8 +122,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Mossloth | _same_ | Despiértame para la partida… o la otra. | _same_ | 开打再叫我…或者下一局再叫。 |
 | Tidefin | _(new)_ | Trae un papelito: “Me debes un amistoso. Terradon”. | _(new)_ | 上面别着张纸条：“你还欠我一场切磋。Terradon” |
+| Mossloth | _same_ | Despiértame para la partida… o la otra. | _same_ | 开打再叫我…或者下一局再叫。 |
 | Tidefin | La marea se está comiendo tus plantitas. | Además, la marea se está comiendo tus plantitas. | 潮水要把你的小苗吞掉啦。 | 还有，潮水要把你的小苗吞掉啦。 |
 | Mossloth | _same_ | Se arreglará solo. Las cosas crecen. | _same_ | 会自己好起来的……该长的总会长…… |
 | Tidefin | _(new)_ | Hay dos Ecos entre los juncos. Creo que el amistoso vino solo. | _(new)_ | 芦苇丛里有两个回响。看来，那场切磋自己找上门了。 |

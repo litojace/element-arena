@@ -122,8 +122,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Mossloth | _same_ | Wake me for the match… or the one after. |
 | Tidefin | _(new)_ | There's a note on it. “You owe me a tussle. Terradon.” |
+| Mossloth | _same_ | Wake me for the match… or the one after. |
 | Tidefin | The tide's eating your seedlings. | Also, the tide's eating your seedlings. |
 | Mossloth | _same_ | It'll sort itself out. Things grow. |
 | Tidefin | _(new)_ | Two Echoes in the reeds. I think that tussle came by itself. |

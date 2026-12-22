@@ -298,3 +298,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Notebook | _(new)_ | Inkpurr trốn giữa đám bản sao tới mức lạc mất chính mình. Giờ đã tìm lại được. |
 | Notebook | _(new)_ | Có thứ còn trốn giỏi hơn nữa. Và Mystowl biết nhiều hơn những gì đã nói. |
+
+### Titles over pages of their own
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| title | _(new)_ | Người Làm Vườn |
+| title | _(new)_ | Một Gợi Ý |
+| title | _(new)_ | Gắn Lại Rồi |
+| title | _(new)_ | Đứa Đáng Sợ |
+| title | _(new)_ | Suốt Từ Đầu Tới Cuối |
+| title | _(new)_ | Vẫn Còn Đợi |
+
+### The Encore, one line on its card
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| card | _(new)_ | Inkpurr đánh đau hơn 60%. |

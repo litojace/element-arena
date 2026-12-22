@@ -21,7 +21,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | Paseo Prisma. Es medianoche. Nadie le avisó a la luz. | _same_ | 棱镜大道。现在是半夜。没人通知这道光。 |
+| caption | _same_ | Paseo Prisma. Es medianoche. Nadie le avisó a la luz. | 棱镜大道。现在是半夜。没人通知这道光。 | 棱镜大道。现在是半夜。这道光好像还不知道。 |
 
 ### Opening · before stage T1 · welcome
 
@@ -34,21 +34,21 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | “Por donde nadie ha dormido en semanas.” Pues aquí es. | Auralynx dijo: por donde nadie ha dormido en semanas. Pues aquí es. | “从好几个星期没人睡着的地方开始。”嗯，就是这儿了。 | Auralynx说，从好几个星期没人睡着的地方开始。嗯，就是这儿了。 |
-| Tidefin | _same_ | Lentes de sol. A medianoche. Aquí alguien vio algo. | _same_ | 墨镜。大半夜的。这儿肯定有人看见了什么。 |
+| Wombolder | “Por donde nadie ha dormido en semanas.” Pues aquí es. | Auralynx dijo que empezáramos por donde nadie duerme. Pues aquí es. | “从好几个星期没人睡着的地方开始。”嗯，就是这儿了。 | Auralynx说，先去好几个星期没人睡着的地方。嗯，就是这儿了。 |
+| Tidefin | Lentes de sol. A medianoche. Aquí alguien vio algo. | Lentes de sol a medianoche. Aquí alguien tuvo que ver algo. | _same_ | 墨镜。大半夜的。这儿肯定有人看见了什么。 |
 
 ### Opening · before stage T1 · ask-the-light
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Tidefin | _(new)_ | Una luz tan grande lo ve todo. Hay que preguntarle por la nota equivocada. | _(new)_ | 这么大的光，肯定什么都看得见。去问问它错音的事吧。 |
-| Wombolder | Mucha luz para quien vive cavando. Me voy a casa a vigilar la fuente. | Pregúntale tú. Para quien cava es demasiada luz. No me veo ni las patas. | 对挖土的来说太亮了。我回家去守着喷泉。 | 你去问吧。我一个挖土的，哪受得了这么亮。连自己的爪子都看不见。 |
+| Wombolder | Mucha luz para quien vive cavando. Me voy a casa a vigilar la fuente. | Pregúntale tú. Vivo cavando: con tanta luz no me veo ni las patas. | 对挖土的来说太亮了。我回家去守着喷泉。 | 你去问吧。我一个挖土的，哪受得了这么亮。连自己的爪子都看不见。 |
 
 ### Opening · before stage T1 · at-your-speed
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _(new)_ | Y la fuente sigue perdiendo el compás. Alguien tiene que volver a vigilarla. | _(new)_ | 再说，喷泉还在漏拍呢。总得有人回去守着。 |
+| Wombolder | _(new)_ | Y la fuente sigue perdiendo compases. Alguien tiene que volver a vigilarla. | _(new)_ | 再说，喷泉还在漏拍呢。总得有人回去守着。 |
 | Tidefin | _same_ | Voy contigo. …A tu velocidad. | _same_ | 我陪你回去。……按你的速度。 |
 
 ### Opening · before stage T1 · madame-sunny
@@ -64,7 +64,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Madame Sunny | La noche en que los arcoíris salieron grises, Prismell subió su luz a tope. | Una noche subió su luz al máximo. Nadie sabe por qué. | 彩虹变灰的那一夜，Prismell把光开到了最大。 | 有天夜里，它突然把光开到了最大。谁也不知道为什么。 |
-| Madame Sunny | Desde entonces no parpadea. Aquí tampoco. | Desde entonces no parpadea. Nosotros tampoco. | _same_ | 从那以后它没眨过眼。我们也没有。 |
+| Madame Sunny | Desde entonces no parpadea. Aquí tampoco. | Desde entonces no pega un ojo. Nosotros tampoco. | 从那以后它没眨过眼。我们也没有。 | 从那以后，它就没合过眼。我们也没有。 |
 | Madame Sunny | _(new)_ | Podrías preguntarle. Si logras acercarte con los ojos abiertos. | _(new)_ | 你可以去问它。只要你能睁着眼走到它跟前。 |
 
 ### Opening · before stage T1 · a-lamp
@@ -84,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | Tú también brillas. A las caras nuevas les toca una ronda, ¿no? Sí. | ¡Tú también brillas! ¿Vas a la luz grande? ¡Yo también! Me sé el camino. | 你也亮闪闪的。新来的都得先过两招，对吧？对。 | 你也亮闪闪的！你要去那道大光那儿？我也是！我认路。 |
+| Lumoth | Tú también brillas. A las caras nuevas les toca una ronda, ¿no? Sí. | ¡Tú también brillas! ¿Vas a la luz grande? ¡Yo también! Me sé el camino. | 你也亮闪闪的。新来的都得先过两招，对吧？对。 | 你也亮闪闪的！你要去找那道大光？我也是！我认路。 |
 | Lumoth | _(new)_ | A las caras nuevas les toca primero un amistoso, ¿no? Sí. | _(new)_ | 新来的都得先切磋一场，对吧？对。 |
 | Lumoth | _(new)_ | Así oigo con quién vuelo. | _(new)_ | 这样我才听得出，跟我一起飞的是谁。 |
 
@@ -120,8 +120,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Sunbara | _(new)_ | No duermo. Es que no me preocupo. | _(new)_ | 我醒着呢。只是不担心而已。 |
-| Lumoth | _(new)_ | Yo sí, un poco. Con tanta luz, cada golpe arde más. | _(new)_ | 我有点担心。光这么强，挨打会更疼。 |
+| Sunbara | _(new)_ | No duermo. Es que no me preocupo. | _(new)_ | 我醒着呢。就是不担心。 |
+| Lumoth | _(new)_ | Yo sí, un poco. Con tanta luz, cada golpe arde más. | _(new)_ | 我有点担心。光这么强，中招会更疼。 |
 
 ### Pond · after stage T2 · friend
 
@@ -136,13 +136,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Lumoth | _(new)_ | ¿Y tus lentes de sol? | _(new)_ | 你的墨镜呢？ |
 | Sunbara | _same_ | Todos se esconden de la luz. | _same_ | 大家都躲着这道光。 |
-| Sunbara | _same_ | Yo creo que la luz se siente sola. | _same_ | 我觉得，是这道光很孤单。 |
+| Sunbara | _same_ | Yo creo que la luz se siente sola. | 我觉得，是这道光很孤单。 | 我觉得，它一定很孤单。 |
 
 ### Pond · after stage T2 · the-plan
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Sunbara | _(new)_ | Voy con ustedes. Quiero sentarme un rato a su lado. | _(new)_ | 我也去。我想到它旁边坐一会儿。 |
+| Sunbara | _(new)_ | Voy con ustedes. Quiero sentarme un rato al lado de esa luz. | _(new)_ | 我也去。我想到它旁边坐一会儿。 |
 | Lumoth | _(new)_ | ¿Ese es todo tu plan? | _(new)_ | 你的计划就这样？ |
 | Sunbara | _(new)_ | Es un buen plan. Voy a llevar un yuzu. | _(new)_ | 这计划挺好的。我还带个柚子。 |
 
@@ -151,7 +151,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _(new)_ | De aquí en adelante, la luz es un muro. Si giras los espejos, se desvía. | _(new)_ | 再往前，光就像一堵墙。转动花园里的镜子，光就会拐弯。 |
-| Lumoth | _(new)_ | Un problema: mis Ecos no pueden pasar frente a un espejo. Siguen todos ahí. | _(new)_ | 有个问题。我的回响一见镜子就走不动。现在全都还在里面。 |
+| Lumoth | _(new)_ | Un problema: mis Ecos no pueden ver un espejo sin pararse. Siguen todos ahí. | _(new)_ | 有个问题。我的回响一见镜子就走不动。现在全都还在里面。 |
 
 ### Pond · after stage T2 · ooh-a-mirror
 
@@ -180,7 +180,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Madame Sunny | _(new)_ | Esa noche, el arcoíris de la pared se puso gris. Todo. Un segundo. | _(new)_ | 那天夜里，墙上的彩虹变灰了。整道都是。就一秒钟。 |
+| Madame Sunny | _(new)_ | Esa noche, el arcoíris de Prismell se puso gris. Entero. Por un segundo. | _(new)_ | 那天夜里，Prismell照在墙上的彩虹灰了。整条都灰了，就一秒。 |
 | Madame Sunny | _(new)_ | Todos lo vimos. Nadie dijo nada. Creíamos que era lo más amable. | _(new)_ | 大家都看见了，却谁也没说。我们还以为这样是体贴。 |
 
 ### Mirrors · after stage T3 · street-is-full
@@ -210,34 +210,34 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Gilt | _(new)_ | ¡Queda una sola foto en el rollo! ¡Que pase la estrella del Paseo! | _(new)_ | 胶卷只剩一张了！有请大道上最亮的明星！ |
 | Halcyra | _(new)_ | O sea, yo. | _(new)_ | 那就是我了。 |
-| Lumoth | _(new)_ | ¡El flash es una LÁMPARA! ¡Yo quiero salir! | _(new)_ | 闪光灯也是灯！我也要拍！ |
+| Lumoth | _(new)_ | ¡El flash es una LÁMPARA! ¡Yo quiero salir en la foto! | _(new)_ | 闪光灯也是灯！我也要拍！ |
 
 ### Photo · before stage T4 · last-one-standing
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Sunbara | _(new)_ | Por cierto, ese es un Eco. Yo estoy acá. | _(new)_ | 顺便说一声，那个是回响。我在这边。 |
-| Halcyra | _(new)_ | TODOS se metieron en mi foto. Bien. Quien quede en pie al final, sale. | _(new)_ | 你们全挤进我的镜头了。行吧。谁站到最后，就拍谁。 |
+| Halcyra | _(new)_ | TODOS se metieron en mi foto. Bien. Sale en ella quien quede en pie. | _(new)_ | 你们全挤进我的镜头了。行吧。谁站到最后，就拍谁。 |
 
 ### Picture · after stage T4 · all-white
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Gilt | _(new)_ | Ya sale… ya sale… Salió… toda blanca. | _(new)_ | 出来了……出来了……怎么……全是白的。 |
-| Lumoth | _(new)_ | Qué bien salí. | _(new)_ | 我拍得真好看。 |
+| Lumoth | _(new)_ | Qué bien salí. | _(new)_ | 我真上镜。 |
 
 ### Picture · after stage T4 · thats-once
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _(new)_ | Ni UNA foto se puede tomar hasta que Prismell baje esa luz. | _(new)_ | Prismell不把光调暗，我们一张照片都拍不成。 |
-| Halcyra | _(new)_ | Y tú. Te paraste en medio de MI escena. Va una. Las estoy contando. | _(new)_ | 还有你。居然站在“我的”镜头正中间。第一次。我数着呢。 |
+| Halcyra | _(new)_ | Y tú. Te robaste MI escena. Va una. Las estoy contando. | _(new)_ | 还有你，居然站在我的镜头正中间。第一次抢我风头。我记着呢。 |
 
 ### Picture · after stage T4 · doing-you
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Sunbara | _(new)_ | ¿Halcyra? Alguien de allá te está imitando. Y con luces más grandes. | _(new)_ | Halcyra？那边有个家伙在学你。灯光还更大。 |
+| Sunbara | _(new)_ | ¿Halcyra? Alguien de allá te está imitando. Y con luces más grandes. | _(new)_ | Halcyra？那边有个家伙在学你。光比你的还亮。 |
 | Halcyra | _(new)_ | ¿Un Eco MÍO? ¿Con los rayos de Prismell? ¡¿Sin pedir permiso?! | _(new)_ | 我的回响？还用着Prismell的光束？问都不问一声？！ |
 
 ### Picture · after stage T4 · they-pick-things-up
@@ -258,7 +258,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | Está bien. Fuiste protagonista. Ya van dos veces. | Le ganaste a mi propio Eco. Delante de todos. Van dos. | 好吧。主角是你。都第二次了。 | 你打赢了我的回响。当着大家的面。第二次了。 |
+| Halcyra | Está bien. Fuiste protagonista. Ya van dos veces. | Le ganaste a mi Eco. Delante de todos. Otra escena robada. Van dos. | 好吧。主角是你。都第二次了。 | 你打赢了我的回响，还当着大家的面。第二次抢我风头了。 |
 | Halcyra | _(new)_ | Está bien. Hoy, el papel protagónico es tuyo. | _(new)_ | 行吧。今天，主角是你。 |
 
 ### Court · after stage T5 · me-a-bit
@@ -292,7 +292,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _same_ | Eso solo se hace por miedo a que se note una mancha. | _same_ | 要不是怕被看见一点污渍，谁会这么做。 |
+| Halcyra | Eso solo se hace por miedo a que se note una mancha. | Tanto pulir solo se explica por miedo a que se note una mancha. | 要不是怕被看见一点污渍，谁会这么做。 | 除非是怕被看见一点点污渍，不然谁会这样。 |
 
 ### Shade · after stage T6 · you-saw-it
 
@@ -306,19 +306,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _(new)_ | ¡Una gris! ¡La franja del seto! ¡ESA era la mancha! | _(new)_ | 灰色的！树篱上那道灰！那就是污渍！ |
-| Halcyra | _(new)_ | …No está presumiendo. Lo hace para que nadie pueda mirar. | _(new)_ | ……它不是在炫耀。它是想让谁都看不清。 |
+| Halcyra | _(new)_ | …No brilla para presumir. Brilla para que nadie pueda mirar. | _(new)_ | ……它不是在炫耀。它是想让谁都看不清。 |
 
 ### Shade · after stage T6 · come-on
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _(new)_ | Y dejé que lo hiciera a solas. Por semanas. …Vamos. | _(new)_ | 我却让它独自撑着。好几个星期。……走吧。 |
+| Halcyra | _(new)_ | Y dejé a Prismell en esto a solas. Por semanas. …Vamos. | _(new)_ | 我却让它独自撑着。好几个星期。……走吧。 |
 
 ### Doorstep · before side stage S2 · my-lens
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | Eso es mío. Con eso me pulo el pico. | Esa lente es mía. Con ella me pulo el pico. | 那是我的。抛光要用的。 | 那块镜片是我的。我给喙抛光要用。 |
+| Halcyra | Eso es mío. Con eso me pulo el pico. | Esa lente es mía. Con ella me reviso el pico al pulirlo. | 那是我的。抛光要用的。 | 那块镜片是我的。我抛光喙的时候，要用它照着看。 |
 | Trinket | Quien lo encuentra se lo queda. Salvo que haya show. | ¡Quien lo encuentra se lo queda! Soy Trinket, y me quedo con lo que brilla. | 谁捡到归谁。除非有表演看。 | 谁捡到归谁！我是Trinket，亮晶晶的都归我。 |
 
 ### Doorstep · before side stage S2 · a-show
@@ -326,39 +326,39 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Trinket | _(new)_ | A menos que… haya función. Hace semanas que no veo ninguna. | _(new)_ | 除非……有表演看。我都好几个星期没看过表演了。 |
-| Trinket | _(new)_ | ¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo! | _(new)_ | 变装游行！每一回合，大家都变成别人！ |
+| Trinket | _(new)_ | ¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo! | _(new)_ | 换装游行！每一回合，大家都变成别人！ |
 
 ### Doorstep · before side stage S2 · how-many
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _same_ | …¿Cuántos trajes? | _same_ | ……要换几套衣服？ |
-| Trinket | _(new)_ | TODOS. | _(new)_ | 全部。 |
+| Trinket | _(new)_ | TODOS. | _(new)_ | 每一套。 |
 
 ### Window · after side stage S2 · a-deal
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Trinket | _(new)_ | ¡La mejor función en semanas! Un trato es un trato. Pero me quedo los lentes. | _(new)_ | 几周来最棒的表演！说话算话。不过墨镜我留下了。 |
+| Trinket | _(new)_ | ¡La mejor función en semanas! Toma. Pero me quedo tus lentes de sol. | _(new)_ | 几个星期来最棒的表演！说话算话。不过墨镜归我了。 |
 
 ### Window · after side stage S2 · the-kingfisher
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _(new)_ | ¿Ves ese vitral? El martín pescador soy yo. Prismell mismo pulió el vidrio. | _(new)_ | 看见那扇窗了吗？上面的翠鸟就是我。玻璃是Prismell亲自磨的。 |
-| Halcyra | _(new)_ | También me dio esta lente. Me dijo: si te van a mirar, brilla. | _(new)_ | 这块镜片也是它送的。它说：既然大家要看你，那就闪亮给他们看。 |
+| Halcyra | _(new)_ | ¿Ves ese vitral? El martín pescador soy yo. El vidrio lo pulió Prismell. | _(new)_ | 看见那扇窗了吗？上面的翠鸟就是我。玻璃是Prismell亲自磨的。 |
+| Halcyra | _(new)_ | También me dio esta lente. Me dijo: si te van a mirar, brilla. | _(new)_ | 这块镜片也是它送的。它说：既然大家都看着你，那就亮给他们看。 |
 
 ### Window · after side stage S2 · obviously
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _(new)_ | Ese día no le di las gracias. Le dije “obvio”. | _(new)_ | 那天我没说谢谢。我说的是“那当然”。 |
+| Halcyra | _(new)_ | Ese día no le di las gracias. Le dije “obvio”. | _(new)_ | 那天我没说谢谢。我只说了句“那当然”。 |
 
 ### Atrium · before stage T8 · sir-gleam
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Sir Gleam | _(new)_ | ¡Alto! Llevo semanas cuidando esta luz. Veo a cuatro. Y muchas lucecitas. | _(new)_ | 站住！我守着这道光好几周了。我看见四位。还有好多光斑。 |
+| Sir Gleam | _(new)_ | ¡Alto! Llevo semanas cuidando esta luz. Veo a cuatro. Y muchas lucecitas. | _(new)_ | 站住！我守着这道光好几个星期了。我看见四位，还有好多光斑。 |
 | Lumoth | _(new)_ | Estamos acá. | _(new)_ | 我们在这边。 |
 
 ### Atrium · before stage T8 · it-sounded-sad
@@ -366,7 +366,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Sir Gleam | _(new)_ | Prismell no quiere visitas. …Sonaba triste. | _(new)_ | 它说不见客。……声音听着很难过。 |
-| Sir Gleam | _(new)_ | Así que no vi a nadie. La verdad, no veo nada. | _(new)_ | 所以，我没看见你们。反正我谁都看不见。 |
+| Sir Gleam | _(new)_ | Así que pasen: no vi a nadie. La verdad, no veo nada. | _(new)_ | 所以，我没看见你们。反正我谁都看不见。 |
 
 ### Atrium · before stage T8 · no-shadows
 
@@ -387,7 +387,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Prismell | _same_ | Cariño. Nada de fotos. | _same_ | 亲爱的。禁止拍照。 |
-| Prismell | _same_ | Y tú eres… quien está en MI luz. | _same_ | 而你是……站在“我的”光里的那位。 |
+| Prismell | Y tú eres… quien está en MI luz. | Y tú… estás justo en medio de MI luz. | 而你是……站在“我的”光里的那位。 | 而你……居然站在我的光里。 |
 
 ### Atrium · before stage T8 · turn-it-down
 
@@ -407,7 +407,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _(new)_ | No nos va a decir. Entonces, un amistoso. Así se oye a alguien. | _(new)_ | 它不肯说。那就切磋吧。这样才能听见对方。 |
+| Halcyra | _(new)_ | No nos va a decir. Entonces, un amistoso. Así se oyen las notas. | _(new)_ | 它不肯说。那就切磋吧。这样才能听见对方。 |
 | Halcyra | _same_ | Lumoth. Enfoque. | _same_ | Lumoth。专心。 |
 | Lumoth | _(new)_ | ¡Si ya me enfoqué! En la luz. Ese es el problema. | _(new)_ | 我很专心啊。就是太专心看它了。 |
 
@@ -452,8 +452,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Prismell | Esa noche, algo cantó. Desafinado. | Esa noche, cariño, oí cantar a algo. Desafinaba. | 那一晚，有什么在唱歌。唱走了调。 | 那天夜里，亲爱的，我听见有什么在唱歌。跑调的。 |
-| Prismell | _(new)_ | Ahí se fueron mis colores. Le apunté con mi luz y se calló. | _(new)_ | 就是那时，我的颜色没了。我拿光一照，它就不出声了。 |
+| Prismell | Esa noche, algo cantó. Desafinado. | Esa noche, cariño, oí algo que cantaba. Desafinaba. | 那一晚，有什么在唱歌。唱走了调。 | 那天夜里，亲爱的，我听见有个声音在唱歌。还跑了调。 |
+| Prismell | _(new)_ | Al oírlo, se me fueron los colores. Le apunté con mi luz y se calló. | _(new)_ | 就是那时，我的颜色没了。我拿光一照，它就不出声了。 |
 | Prismell | _same_ | Lo que se esconde de un reflector no trama nada bueno. | _same_ | 连聚光灯都躲的，准没安好心。 |
 
 ### Gray · after stage T8 · you-hid-too
@@ -468,14 +468,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _(new)_ | Entonces esa es la nota equivocada. Dejó gris a Prismell. | _(new)_ | 原来那就是错音。是它让Prismell变灰的。 |
-| Halcyra | Entonces hay que encontrarlo. Antes que nadie. | Entonces hay que encontrarla. Antes de que arruine algo más. | 那我们去找到它。抢在最前面。 | 那就去找到它。别等它再毁掉别的。 |
+| Halcyra | Entonces hay que encontrarlo. Antes que nadie. | Hay que encontrarla. Antes de que arruine algo más. | 那我们去找到它。抢在最前面。 | 那就去找到它。别让它再毁掉别的。 |
 
 ### Dusk · after stage T8 · bedtime
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Flash | _(new)_ | ¡Lentes en la canasta, por favor! La mejor fiesta de todas. ¡A dormir! | _(new)_ | 墨镜请放篮子里！史上最棒的派对。快去睡觉！ |
-| Madame Sunny | _(new)_ | Ay, qué alivio. Ya se me había olvidado que existía la izquierda. | _(new)_ | 哎呀，舒服多了。我都忘了还有左边。 |
+| Madame Sunny | _(new)_ | Ay, qué alivio. Se me había olvidado que se puede mirar a la izquierda. | _(new)_ | 哎呀，舒服多了。我都忘了自己还能往左转。 |
 
 ### Dusk · after stage T8 · we-saw
 
@@ -495,8 +495,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _same_ | ¿El mismo pulidor? | _same_ | 用的是同款抛光膏？ |
-| Prismell | _same_ | El mismo, cariño. | _same_ | 同款，亲爱的。 |
+| Halcyra | ¿El mismo pulidor? | ¿La misma cera? | _same_ | 用的是同款抛光膏？ |
+| Prismell | El mismo, cariño. | La misma, cariño. | _same_ | 同款，亲爱的。 |
 
 ### Dusk · after stage T8 · thank-you
 
@@ -523,20 +523,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | lettering | _same_ | SOL~ | _same_ | SOL~ |
-| caption | _same_ | Oscureció. Todos dijeron que la oscuridad tenía un color precioso. | _same_ | 天黑了。大家都说，这个黑的颜色真好看。 |
+| caption | Oscureció. Todos dijeron que la oscuridad tenía un color precioso. | Oscureció. Todos dijeron que la noche tenía un color precioso. | 天黑了。大家都说，这个黑的颜色真好看。 | 天黑了。大家都说，黑也是种好看的颜色。 |
 
 ### Night · after stage T8 · didnt-see
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Prismell | _(new)_ | No vi adónde se fue, cariño. Me encandilaba mi propia luz. | _(new)_ | 我没看见它去了哪儿，亲爱的。我自己的光太晃眼了。 |
-| Prismell | _same_ | Pregúntale a quien lo ve todo desde allá arriba. | _same_ | 去问那个在高处什么都看得见的吧。 |
+| Prismell | _(new)_ | No vi adónde se fue esa nota, cariño. Me encandilaba mi propia luz. | _(new)_ | 那个错音去了哪儿，我没看见，亲爱的。我自己的光太晃眼了。 |
+| Prismell | _same_ | Pregúntale a quien lo ve todo desde allá arriba. | 去问那个在高处什么都看得见的吧。 | 去问问高处那位吧，它什么都看得见。 |
 
 ### Night · after stage T8 · up-there
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Prismell | _same_ | Hace semanas que no baja. | _same_ | 它已经好几个星期没下来了。 |
+| Prismell | Hace semanas que no baja. | Hace semanas que no baja de ahí. | _same_ | 它已经好几个星期没下来了。 |
 
 ### Night · after stage T8 · go-to-bed
 
@@ -548,7 +548,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Sunbara | _(new)_ | Nos vemos. Sigue siendo sin devolución. | _(new)_ | 再见，朋友。还是不退不换哦。 |
+| Sunbara | _(new)_ | Nos vemos. Y recuerda: sin devolución. | _(new)_ | 再见，朋友。还是不退不换哦。 |
 | Halcyra | _(new)_ | Me quedo un tiempo. Alguien tiene que mandar a dormir a la estrella. | _(new)_ | 我再待一阵子。总得有人催这位明星去睡觉。 |
 | Halcyra | _(new)_ | Pero si encuentras la nota equivocada, llámame. Alcance me sobra. | _(new)_ | 不过找到那个错音，记得叫我。我的射程够远。 |
 
@@ -557,7 +557,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _(new)_ | Esa luz no tiene a nadie allá arriba. En la oscuridad. | _(new)_ | 那点光，孤零零地挂在上面。四周黑漆漆的。 |
-| Lumoth | _(new)_ | …Me adelanto. Alguien debería hacerle compañía. | _(new)_ | ……我先走一步。总得有人去陪陪它。 |
+| Lumoth | _(new)_ | …Me adelanto. Alguien debería hacerle compañía. | _(new)_ | ……我先飞过去了。总得有人去陪陪它。 |
 
 ### Night · after stage T8 · home
 
@@ -569,14 +569,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | Llegó caminando desde las afueras. | Llegó caminando desde las afueras. Sin nadie más. | 它是从镇子边上走过来的。 | 它从镇子边上走进来的。就它自己。 |
+| Tidefin | Llegó caminando desde las afueras. | Llegó a pie desde las afueras. Sin compañía. | 它是从镇子边上走过来的。 | 它从镇子边上走进来的。就它自己。 |
 | Wombolder | _same_ | …Tenía tu cara. | _same_ | ……它长着你的脸。 |
 
 ### Night · after stage T8 · listening
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | Cada ronda deja uno. Y ya van muchas. | Cada amistoso deja uno. Y ya van muchos. | 每过一次招，就会留下一个。咱们过了好多招。 | 每切磋一场就会留下一个。咱们切磋过好多场了。 |
+| Tidefin | Cada ronda deja uno. Y ya van muchas. | Es un Eco. Cada amistoso deja uno, y ya van muchos. | 每过一次招，就会留下一个。咱们过了好多招。 | 每切磋一场，就会留下一个回响。咱们都切磋好多场了。 |
 | Wombolder | _(new)_ | No quería pelear. Estaba escuchando. | _(new)_ | 它不想打架。它在听。 |
 | Tidefin | _(new)_ | ¿Qué cosa? | _(new)_ | 听什么？ |
 
@@ -584,7 +584,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _(new)_ | …No sé. La fuente se detuvo, y puso cara triste. | _(new)_ | ……不知道。喷泉停了，它看上去很难过。 |
+| Wombolder | _(new)_ | …No sé. Se detuvo la fuente, y ese Eco puso cara triste. | _(new)_ | ……不知道。喷泉一停，它就一脸难过。 |
 | Tidefin | _(new)_ | La fuente se detiene a cada rato. Va de mal en peor. | _(new)_ | 喷泉老是停。越来越严重了。 |
 
 ### Night · after stage T8 · next
@@ -597,19 +597,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| card | _(new)_ | Lumoth cree que eres una lámpara. Salúdense como siempre. | _(new)_ | Lumoth以为你是盏灯。用老办法打个招呼吧。 |
+| card | _(new)_ | Lumoth cree que eres una lámpara. Salúdense con un amistoso. | _(new)_ | Lumoth以为你是盏灯。切磋一场，打个招呼吧。 |
 | card | _(new)_ | Dos Ecos quieren el estanque de Sunbara. Sunbara, sin apuro. | _(new)_ | 两个回响想抢Sunbara的池塘。Sunbara一点也不急。 |
 | card | _(new)_ | Gira los espejos. Cuidado con los Ecos que los adoran. | _(new)_ | 转动镜子。小心那些迷上镜子的回响。 |
-| card | _(new)_ | Queda una foto. Quien quede en pie al final, sale en ella. | _(new)_ | 只剩一张照片。谁站到最后，就拍谁。 |
+| card | _(new)_ | Queda una foto en el rollo. Sale quien quede en pie al final. | _(new)_ | 胶卷只剩一张。谁站到最后，就拍谁。 |
 | card | _(new)_ | Un Eco tomó la cara de Halcyra y los rayos de Prismell. | _(new)_ | 有个回响学了Halcyra的样子，还会用Prismell的光束。 |
-| card | _(new)_ | Halcyra quiere saber con quién va a entrar. | _(new)_ | Halcyra想知道，要跟自己一起进去的是谁。 |
-| card | _(new)_ | Gana el desfile de Trinket y la lente vuelve con Halcyra. | _(new)_ | 赢下Trinket的变装游行，拿回Halcyra的镜片。 |
-| card | _(new)_ | No quiere bajar la luz, y no quiere decir por qué. | _(new)_ | Prismell不肯调暗，也不肯说为什么。 |
+| card | _(new)_ | Halcyra quiere saber con quién va a ver a Prismell. | _(new)_ | Halcyra想知道，要跟自己一起进去的是谁。 |
+| card | _(new)_ | Gana el desfile de Trinket y la lente vuelve con Halcyra. | _(new)_ | 赢下Trinket的换装游行，拿回Halcyra的镜片。 |
+| card | _(new)_ | Prismell no quiere bajar la luz ni decir por qué. | _(new)_ | Prismell不肯调暗，也不肯说为什么。 |
 
 ### In the Keeper's fight, and the Notebook
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption in the fight | No quiere apagarse. Lleva su luz al vitral. | No puede parar. ¡Pasen su luz entre amigos hasta el ventanal! | 它不肯暗下来。把它的光带到彩窗那里。 | 它停不下来。把它的光一个传一个，传到大窗户那儿！ |
-| Notebook | _(new)_ | Prismell brilló tanto que nadie podía ver su franja gris. Y es preciosa. | _(new)_ | Prismell亮得谁也看不见它那道灰。其实那道灰很好看。 |
-| Notebook | _(new)_ | Esa noche oyó cantar a algo que desafinaba. Le apuntó su luz y se calló. | _(new)_ | 那晚，它听见有什么在跑调地唱。拿光一照，就没声了。 |
+| caption in the fight | No quiere apagarse. Lleva su luz al vitral. | ¡Prismell no puede parar! Pasen la luz de mano en mano hasta el vitral. | 它不肯暗下来。把它的光带到彩窗那里。 | Prismell停不下来！大家接力，把它的光传到大窗户那儿！ |
+| Notebook | _(new)_ | Prismell brilló muchísimo para esconder su franja gris. Y es preciosa. | _(new)_ | Prismell把光开到最大，好让谁都看不见那道灰。其实那道灰很好看。 |
+| Notebook | _(new)_ | Esa noche oyó algo que cantaba y desafinaba. Le apuntó su luz y se calló. | _(new)_ | 那晚，Prismell听见有个声音唱跑了调。拿光一照，就没声了。 |

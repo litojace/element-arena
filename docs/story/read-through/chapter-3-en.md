@@ -298,3 +298,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Notebook | _(new)_ | Inkpurr hid in its own copies till it lost itself. We found it. |
 | Notebook | _(new)_ | Something out there hides even better. And Mystowl knows more than it says. |
+
+### Titles over pages of their own
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| title | _(new)_ | The Gardener |
+| title | _(new)_ | One Hint |
+| title | _(new)_ | Back On |
+| title | _(new)_ | The Scary One |
+| title | _(new)_ | The Whole Time |
+| title | _(new)_ | Still Waiting |
+
+### The Encore, one line on its card
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| card | _(new)_ | Inkpurr hits 60% harder. |

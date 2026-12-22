@@ -330,13 +330,6 @@ zh: 然后真的没人来了。只剩它自己。一点都不酷。
 ja: それで本当に誰も来ない。ひとりぼっち。クールじゃないよね。
 ko: 그럼 정말 아무도 안 와요. 혼자 남고요. 하나도 안 멋져요.
 == Before side stage S1 · the reeds
-= quips.mossloth.wakeMe | Mossloth
-en: Wake me for the match… or the one after.
-vi: Tới trận kêu mình dậy… hoặc trận sau nữa.
-es: Despiértame para la partida… o la otra.
-zh: 开打再叫我…或者下一局再叫。
-ja: 試合になったら起こして…次のでもいい…
-ko: 매치 되면 깨워요… 아니면 다음 판에…
 = +story.ch2.reeds.theNote | Tidefin
 en: There's a note on it. “You owe me a tussle. Terradon.”
 vi: Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.”
@@ -344,6 +337,13 @@ es: Trae un papelito: “Me debes un amistoso. Terradon”.
 zh: 上面别着张纸条：“你还欠我一场切磋。Terradon”
 ja: メモが留めてある。「手合わせの約束、まだじゃぞ。Terradon」
 ko: 쪽지가 붙어 있네요. “나한테 대련 한판 빚졌네. Terradon.”
+= quips.mossloth.wakeMe | Mossloth
+en: Wake me for the match… or the one after.
+vi: Tới trận kêu mình dậy… hoặc trận sau nữa.
+es: Despiértame para la partida… o la otra.
+zh: 开打再叫我…或者下一局再叫。
+ja: 試合になったら起こして…次のでもいい…
+ko: 매치 되면 깨워요… 아니면 다음 판에…
 = story.ch2.reeds.seedlings | Tidefin
 en: Also, the tide's eating your seedlings.
 vi: Với lại, nước đang nuốt mấy cây con của bạn kìa.

@@ -122,8 +122,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Mossloth | _same_ | Tới trận kêu mình dậy… hoặc trận sau nữa. |
 | Tidefin | _(new)_ | Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.” |
+| Mossloth | _same_ | Tới trận kêu mình dậy… hoặc trận sau nữa. |
 | Tidefin | Nước đang nuốt mấy chậu mầm kìa. | Với lại, nước đang nuốt mấy cây con của bạn kìa. |
 | Mossloth | Rồi nó tự ổn thôi. Cây thì lớn mà. | Rồi nó tự ổn thôi. Cái gì rồi cũng lớn lên mà. |
 | Tidefin | _(new)_ | Có hai đứa Echo trong bụi sậy. Chắc trận giao lưu tự tìm tới rồi. |

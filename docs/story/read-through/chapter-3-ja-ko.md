@@ -298,3 +298,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Notebook | _(new)_ | Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、見つけた。 | _(new)_ | Inkpurr는 분신 속에 숨다가 자기를 잃어버렸어요. 우리가 찾아냈어요. |
 | Notebook | _(new)_ | もっとうまく隠れている何かがある。そしてMystowlは、まだ何か知っている。 | _(new)_ | 더 잘 숨는 무언가가 있어요. 그리고 Mystowl은 뭔가 더 알고 있어요. |
+
+### Titles over pages of their own
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| title | _(new)_ | 庭師 | _(new)_ | 정원사 |
+| title | _(new)_ | ヒントをひとつ | _(new)_ | 힌트 하나 |
+| title | _(new)_ | 元どおり | _(new)_ | 다시 붙었다 |
+| title | _(new)_ | こわいほう | _(new)_ | 무서운 쪽 |
+| title | _(new)_ | ずっと | _(new)_ | 끝까지 |
+| title | _(new)_ | まだ待ってる | _(new)_ | 아직 기다리는 중 |
+
+### The Encore, one line on its card
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| card | _(new)_ | Inkpurrの攻撃が60%増しで痛い。 | _(new)_ | Inkpurr의 공격이 60% 더 아파요. |

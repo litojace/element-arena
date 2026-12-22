@@ -298,3 +298,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Notebook | _(new)_ | Inkpurr se escondió entre sus copias hasta perderse. Lo encontramos. | _(new)_ | Inkpurr躲在自己的分身里，把自己也弄丢了。我们找到了它。 |
 | Notebook | _(new)_ | Algo se esconde todavía mejor. Y Mystowl sabe más de lo que dice. | _(new)_ | 有个东西比它还会躲。而且，Mystowl知道的比说的多。 |
+
+### Titles over pages of their own
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| title | _(new)_ | El jardinero | _(new)_ | 园丁 |
+| title | _(new)_ | Una pista | _(new)_ | 一个提示 |
+| title | _(new)_ | En su lugar | _(new)_ | 装回去了 |
+| title | _(new)_ | El que sí da miedo | _(new)_ | 吓人的那个 |
+| title | _(new)_ | Todo el tiempo | _(new)_ | 从头到尾 |
+| title | _(new)_ | Sigue esperando | _(new)_ | 还在等 |
+
+### The Encore, one line on its card
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| card | _(new)_ | Inkpurr pega un 60% más fuerte. | _(new)_ | Inkpurr 的每一击伤害都多 60%。 |
