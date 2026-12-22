@@ -133,7 +133,7 @@ export class AudioManager {
   private recording?: AudioBufferSourceNode;
   /** The recordings, fetched and decoded as they are about to play. */
   tracks = new MusicLibrary();
-  /** The recorded sound effects (the story's), decoded at launch. */
+  /** The recorded sound effects (the story's), as screens ask for them. */
   sounds = new SoundLibrary();
   /** The champions' recorded skill sounds, a match's at a time. */
   skills = new SkillAudio({
@@ -149,6 +149,8 @@ export class AudioManager {
   });
   /** The court's hazards, before they strike. */
   private hazards = new HazardAudio(this.game);
+  /** Those asked for so far (prepareSounds). */
+  private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -188,7 +190,7 @@ export class AudioManager {
   private warm() {
     const ctx = this.context;
     if (this.music <= 0) {
-      if (ctx) void this.warmSounds(ctx);
+      void this.warmGame();
       return;
     }
     if (!ctx) {
@@ -196,23 +198,41 @@ export class AudioManager {
         void this.tracks.fetch(theme).catch(() => {});
       return;
     }
-    // The recorded sounds come after the Lobby's song, before the others:
-    // one decode at a time (iOS's WebKit has crashed decoding several at
-    // once, music-files.ts).
+    // The fight's and the menus' sounds come after the Lobby's song, before
+    // the others.
     void this.tracks
       .load(ctx, "lobby")
-      .then(() => this.warmSounds(ctx))
+      .then(() => this.warmGame())
       .then(() => {
         // (A Lobby's song that failed is asked for again by begin.)
         for (const theme of WARM_ORDER)
           if (theme !== "lobby") void this.tracks.load(ctx, theme);
       });
   }
-  /** Fetch and decode the recorded sounds (once), unless the effects are off. */
-  private async warmSounds(ctx: AudioContext) {
-    if (this.effects <= 0) return;
-    await this.sounds.load(ctx);
-    await this.game.want(ctx);
+  /**
+   * Fetch and decode the fight's and the menus' recorded sounds (once), and
+   * the raid boss's while it is wanted, unless the effects are off.
+   */
+  private async warmGame() {
+    if (this.context && this.effects > 0) await this.game.again(this.context);
+  }
+  /**
+   * Fetch and decode the recorded sounds a screen is about to play, before
+   * it shows; resolves once each is decoded or isn't coming. With the
+   * effects off, or no audio context yet, they load when that changes.
+   */
+  prepareSounds(ids: readonly SoundId[]) {
+    for (const id of ids) this.wantedSounds.add(id);
+    return this.loadSounds(ids);
+  }
+  /** Those sounds are decoded, or not coming (nothing to wait for). */
+  soundsPrepared(ids: readonly SoundId[]) {
+    return this.effects <= 0 || !this.context || this.sounds.settled(ids);
+  }
+  private loadSounds(ids: Iterable<SoundId> = this.wantedSounds) {
+    return this.context && this.effects > 0
+      ? this.sounds.load(this.context, [...ids])
+      : Promise.resolve();
   }
   /** The themes whose recordings are decoded (for the visual tests). */
   decoded() {
@@ -588,6 +608,7 @@ export class AudioManager {
       const data = this.noise.getChannelData(0);
       for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
       this.begin();
+      void this.loadSounds();
     }
     this.updateMusicGain();
   }
@@ -895,7 +916,8 @@ export class AudioManager {
         this.resumeMusic();
       }
     } else {
-      if (value > 0 && this.context) void this.warmSounds(this.context);
+      void this.loadSounds();
+      void this.warmGame();
       if (this.sfxBus && this.context)
         this.sfxBus.gain.setTargetAtTime(
           value * SFX_GAIN,

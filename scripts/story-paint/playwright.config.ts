@@ -9,7 +9,8 @@ import visual from "../../tests/visual/playwright.config";
  *
  *   npx playwright test --config scripts/story-paint/playwright.config.ts
  *
- * `SCENERY=vale-far,vale-mid` paints some (and leaves the hash alone).
+ * `PLACES=vale` paints one place (paint/sets.ts); `SCENERY=vale-far,vale-mid`
+ * paints some pictures (and leaves the hash alone).
  */
 export default defineConfig({
   ...visual,

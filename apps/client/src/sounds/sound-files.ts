@@ -1,16 +1,7 @@
-import burstUrl from "./story-burst.m4a";
-import breezeUrl from "./story-breeze.m4a";
-import humUrl from "./story-hum.m4a";
-import patterUrl from "./story-patter.m4a";
-import popUrl from "./story-pop.m4a";
-import snoreUrl from "./story-snore.m4a";
-import sourUrl from "./story-sour.m4a";
-import turnUrl from "./story-turn.m4a";
-import star1Url from "./star-1.m4a";
-import star2Url from "./star-2.m4a";
-import star3Url from "./star-3.m4a";
-import starFlyUrl from "./star-fly.m4a";
-import starsAllUrl from "./stars-all.m4a";
+import { STAR_SOUNDS } from "./files/stars";
+import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import type { SoundFile } from "./files/sound-file";
+import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
 
@@ -19,50 +10,22 @@ import type { CueId } from "../sfx-recipes";
  * first): short CC0 recordings, cut and levelled (sounds/CREDITS.md has
  * each one's source, author and licence, and how it was cut). They play
  * through the effects bus like the synthesized effects (audio.ts `sfx`),
- * so the Effects slider and mute apply. All are fetched and decoded at
- * launch, a few kilobytes each, so none loads when it is due; a sound
- * whose file can't be had plays its synthesized recipe instead.
+ * so the Effects slider and mute apply. None loads at launch: the screen
+ * that plays some asks for them before it shows (audio.ts prepareSounds: a
+ * comic its own, a story stage its stars'), so none loads when it is due;
+ * a sound whose file can't be had plays its synthesized recipe instead. New
+ * ones are a set of their own in files/ and one line here.
  */
-export type SoundId =
-  | "story-hum"
-  | "story-sour"
-  | "story-breeze"
-  | "story-snore"
-  | "story-burst"
-  | "story-patter"
-  | "story-turn"
-  | "story-pop"
-  | "star-1"
-  | "star-2"
-  | "star-3"
-  | "star-fly"
-  | "stars-all";
+const ALL = {
+  ...STORY_COMIC_SOUNDS,
+  ...STAR_SOUNDS,
+} satisfies Record<string, SoundFile>;
 
-export interface SoundFile {
-  url: string;
-  /**
-   * Its level on the effects bus, against the recipe it stands in for:
-   * the files peak at -1 dBFS, and this brings each one's loudest 50 ms to
-   * its recipe's (measured as docs/music.md does; PR #1505).
-   */
-  gain: number;
-}
+/** The files, apart, so a test can see no two use one name. */
+export const SOUND_SETS = [STORY_COMIC_SOUNDS, STAR_SOUNDS] as const;
 
-export const SOUND_FILES: Record<SoundId, SoundFile> = {
-  "story-hum": { url: humUrl, gain: 0.1 },
-  "story-sour": { url: sourUrl, gain: 0.1 },
-  "story-breeze": { url: breezeUrl, gain: 0.059 },
-  "story-snore": { url: snoreUrl, gain: 0.126 },
-  "story-burst": { url: burstUrl, gain: 0.282 },
-  "story-patter": { url: patterUrl, gain: 0.082 },
-  "story-turn": { url: turnUrl, gain: 0.299 },
-  "story-pop": { url: popUrl, gain: 0.401 },
-  "star-1": { url: star1Url, gain: 0.653 },
-  "star-2": { url: star2Url, gain: 0.728 },
-  "star-3": { url: star3Url, gain: 0.94 },
-  "star-fly": { url: starFlyUrl, gain: 0.071 },
-  "stars-all": { url: starsAllUrl, gain: 1.246 },
-};
+export type SoundId = keyof typeof ALL;
+export const SOUND_FILES: Readonly<Record<SoundId, SoundFile>> = ALL;
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */
 export const CUE_SOUNDS: Partial<Record<CueId, SoundId>> = {
@@ -78,15 +41,20 @@ export type SoundFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
 const fetchBytes: SoundFetcher = async (url) => readSong(await fetch(url));
 
 /**
- * The recordings, fetched and decoded once, all at launch (audio.ts
- * `start`). A buffer plays in any audio context, so a context made again
- * after the app comes back from the background keeps them. One whose
- * download or decode failed is not asked for again: its recipe plays.
+ * The recordings, fetched and decoded as a screen asks for them
+ * (audio.ts prepareSounds), each once. A buffer plays in any audio
+ * context, so a context made again after the app comes back from the
+ * background keeps them. One whose download or decode failed plays its
+ * recipe, and is tried again the next time a screen asks for it.
  */
 export class SoundLibrary {
   private buffers = new Map<SoundId, AudioBuffer>();
-  private loading?: Promise<void>;
-  constructor(private fetcher: SoundFetcher = fetchBytes) {}
+  private loading = new Map<SoundId, Promise<void>>();
+  private failed = new Set<SoundId>();
+  constructor(
+    private fetcher: SoundFetcher = fetchBytes,
+    private line: DecodeLine = DECODES,
+  ) {}
   /** The decoded recording, if it is ready. */
   ready(id: SoundId) {
     return this.buffers.get(id);
@@ -95,20 +63,40 @@ export class SoundLibrary {
   decoded() {
     return [...this.buffers.keys()];
   }
-  /** Fetch and decode every sound, one after another; once. */
-  load(context: BaseAudioContext) {
-    if (!this.fetcher) return Promise.resolve();
-    this.loading ??= (async () => {
-      for (const id of Object.keys(SOUND_FILES) as SoundId[]) {
-        try {
-          const bytes = await this.fetcher!(SOUND_FILES[id].url);
-          this.buffers.set(id, await decode(context, bytes));
-        } catch (error) {
-          // Said in the console (Safari's Web Inspector on an iPhone).
-          console.warn(`Sound: ${id} not loaded, its recipe plays`, error);
-        }
-      }
-    })();
-    return this.loading;
+  /** Nothing more to wait for: each is decoded, or isn't coming this time. */
+  settled(ids: readonly SoundId[]) {
+    return ids.every(
+      (id) =>
+        !this.fetcher ||
+        !SOUND_FILES[id].url ||
+        this.buffers.has(id) ||
+        this.failed.has(id),
+    );
+  }
+  /** Fetch and decode `ids`; resolves once each is settled. */
+  async load(context: BaseAudioContext, ids: readonly SoundId[]) {
+    await Promise.all(ids.map((id) => this.loadOne(context, id)));
+  }
+  private loadOne(context: BaseAudioContext, id: SoundId): Promise<void> {
+    const { fetcher } = this;
+    const { url } = SOUND_FILES[id];
+    // (No address: left out of this build, build-tools/story-cut.ts.)
+    if (!fetcher || !url || this.buffers.has(id)) return Promise.resolve();
+    const underWay = this.loading.get(id);
+    if (underWay) return underWay;
+    const load = fetcher(url)
+      .then((bytes) => this.line.run(() => decode(context, bytes)))
+      .then((buffer) => {
+        this.failed.delete(id);
+        this.buffers.set(id, buffer);
+      })
+      .catch((error: unknown) => {
+        this.failed.add(id);
+        // Said in the console (Safari's Web Inspector on an iPhone).
+        console.warn(`Sound: ${id} not loaded, its recipe plays`, error);
+      })
+      .finally(() => this.loading.delete(id));
+    this.loading.set(id, load);
+    return load;
   }
 }

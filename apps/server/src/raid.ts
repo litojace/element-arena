@@ -516,8 +516,17 @@ export class RaidArena extends Arena {
       Math.max(0, target.hp - this.raid.maxHp * this.storyPhase.at),
     );
   }
+  /** Inside a reflected hit (it is not reflected again). */
+  private reflecting = false;
+  /** A raid's reflection is a hit of its own: armour, chapters and threat count. */
   override reflectDamage(source: Fighter, target: Fighter, amount: number) {
-    this.damage(source, amount * 0.3, target.id);
+    if (this.reflecting) return;
+    this.reflecting = true;
+    try {
+      this.damage(source, amount * 0.3, target.id);
+    } finally {
+      this.reflecting = false;
+    }
   }
   override status(p: Fighter, kind: StatusKind, duration: number, by?: string) {
     if (
