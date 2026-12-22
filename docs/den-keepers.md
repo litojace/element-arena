@@ -255,16 +255,15 @@ when three are in (`story/den-keepers/prize.ts`).
 ## What they cost the Lobby
 
 22 Dec, a cloud container with software graphics, 667×375 at 2x, the page's
-main thread slowed 4 times; one page, each state six times in turn, medians
+main thread slowed 4 times; one page, each state eight times in turn, medians
 (frames a second, ms of main-thread work a frame):
 
-| Den        | None       | Three      | Seven      |
-| ---------- | ---------- | ---------- | ---------- |
-| Clubhouse  | 50.5, 19.9 | 47.4, 21.3 | 46.1, 22.1 |
-| Snow cabin | 55.7, 18.0 | 54.2, 18.7 | 52.0, 19.5 |
-| Space deck | 55.2, 18.3 | 55.7, 18.1 | 53.0, 19.0 |
+| Den       | None       | Three      | Seven      |
+| --------- | ---------- | ---------- | ---------- |
+| Clubhouse | 49.4, 20.4 | 46.6, 21.6 | 48.4, 20.7 |
 
-That is about 0.2 to 0.5 ms a frame unslowed, for seven. When all seven moved
-at once and each painted part had its own light filter it was 42, 34 and 39
-frames a second; the two at a time and one filter a figure are why.
+The gap between three and seven is noise: an earlier run the same day had
+51.4, 50.6 and 49.3 frames a second. Seven cost about one to two frames a
+second there, since two at most move at once however many are in. The other
+dens are measured when Keepers live in them.
 Not measured on a real phone.
