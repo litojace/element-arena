@@ -20,7 +20,13 @@ type Turn = Inside | OnSeam;
 /** A place along the strip: `x` (a share of the width) in shot `shot`. */
 type Place = { shot: number; x: number };
 /** A stretch of road: its crests and troughs in turn, drawn only between `from` and `to`. */
-type Stretch = { turns: Turn[]; from?: Place; to?: Place };
+type Stretch = {
+  turns: Turn[];
+  from?: Place;
+  to?: Place;
+  /** Its right end is in sight, a round tip; every other end hides behind a sign. */
+  loose?: true;
+};
 
 const at = (shot: number, x: number, y: number): Inside => ({ shot, x, y });
 const seam = (k: number, y: number): OnSeam => ({ seam: k, y });
@@ -68,6 +74,7 @@ export const ROAD: Record<"iphone" | "ipad", Stretch[]> = {
       ],
       from: { shot: 7, x: 0.905 }, // behind the heart
       to: { shot: 10, x: 0.86 },
+      loose: true,
     },
   ],
   ipad: [
@@ -96,7 +103,9 @@ export const ROAD: Record<"iphone" | "ipad", Stretch[]> = {
         at(10, 0.64, 0.8),
         at(10, 1.1, 0.45),
       ],
+      from: { shot: 1, x: 0.81 },
       to: { shot: 10, x: 0.9 },
+      loose: true,
     },
   ],
 };
@@ -132,8 +141,16 @@ export function roadRuns(c: Size) {
       x0: run.from ? alongStrip(c, run.from) : p[0].x,
       x1: run.to ? alongStrip(c, run.to) : p[p.length - 1].x,
       y: wave(p),
+      loose: run.loose ?? false,
     };
   });
+}
+
+/** The road's ends that must not show, in the strip's px (road-ends.ts checks them). */
+export function hiddenEnds(c: Size): Point[] {
+  return roadRuns(c).flatMap((r) =>
+    (r.loose ? [r.x0] : [r.x0, r.x1]).map((x) => ({ x, y: r.y(x) })),
+  );
 }
 
 /** The road's height at x (the strip's px), or null where it has none. */

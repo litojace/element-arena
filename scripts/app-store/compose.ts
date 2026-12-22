@@ -42,6 +42,7 @@ import {
   clearOfSeams,
 } from "./figures";
 import { road } from "./road";
+import { addSign, checkRoadEnds, clearSigns } from "./road-ends";
 
 export { token };
 
@@ -209,6 +210,9 @@ export function headline(
   return `<div style="position:absolute;top:${px(o.y * c.height)};${anchor};display:flex;flex-direction:column;align-items:${align === "left" ? "flex-start" : align === "right" ? "flex-end" : "center"};gap:${px(0.9 * c.u)};z-index:${o.z ?? 9}">${kick}<h1 style="margin:0;white-space:pre;text-align:${align};font:400 ${px(size)}/1.04 Anton, Impact, sans-serif;text-transform:uppercase;letter-spacing:.01em;color:${PAPER};-webkit-text-stroke:${px(size * 0.08)} ${INK};paint-order:stroke fill;text-shadow:${px(size * 0.055)} ${px(size * 0.065)} 0 ${INK}">${o.text}</h1></div>`;
 }
 
+/** A sticker's and a bubble's solid drop shadow, in u. */
+const DROP = { x: 0.7, y: 0.8 };
+
 /** A sticker: a word on a tilted badge. NEW takes the game's "new" colour. */
 export function sticker(
   c: Ctx,
@@ -237,7 +241,16 @@ export function sticker(
   keepClear(c, `"${text}" sticker`, box);
   label(c, `"${text}" sticker`, box);
   clearOfSeams(c, `"${text}" sticker`, box);
-  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:translate(-50%,-50%) rotate(${o.rot ?? -8}deg);font:400 ${px(size)}/1 Anton, sans-serif;text-transform:uppercase;letter-spacing:.05em;color:${INK};background:${bg};padding:${px(size * 0.3)} ${px(size * 0.5)} ${px(size * 0.22)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size * 0.25)};box-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}</div>`;
+  addSign({
+    name: `"${text}" sticker`,
+    x: o.x * c.width,
+    y: o.y * c.height,
+    w: (text.length * 0.42 + 1) * size,
+    h: size * 1.52 + c.u,
+    rot: o.rot ?? -8,
+    drop: { x: DROP.x * c.u, y: DROP.y * c.u },
+  });
+  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:translate(-50%,-50%) rotate(${o.rot ?? -8}deg);font:400 ${px(size)}/1 Anton, sans-serif;text-transform:uppercase;letter-spacing:.05em;color:${INK};background:${bg};padding:${px(size * 0.3)} ${px(size * 0.5)} ${px(size * 0.22)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size * 0.25)};box-shadow:${px(DROP.x * c.u)} ${px(DROP.y * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}</div>`;
 }
 
 /** A burst of rays (an SVG star), centred at (x, y), r in u. */
@@ -288,7 +301,18 @@ function bubble(
   };
   keepClear(c, `"${text}" bubble`, box);
   clearOfSeams(c, `"${text}" bubble`, box);
-  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:rotate(${o.rot ?? 0}deg);font:800 ${px(size)}/1 Archivo, sans-serif;color:${INK};background:${PAPER};padding:${px(size * 0.45)} ${px(size * 0.7)} ${px(size * 0.35)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size)};box-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}<span style="position:absolute;${tail}:${px(size * 0.9)};bottom:${px(-size * 0.62)};width:${px(size * 0.7)};height:${px(size * 0.7)};background:${PAPER};border-right:${px(0.5 * c.u)} solid ${INK};border-bottom:${px(0.5 * c.u)} solid ${INK};transform:rotate(${tail === "left" ? 45 : 45}deg)"></span></div>`;
+  const w = (text.length * 0.42 + 1.4) * size;
+  const h = size * 1.8 + c.u;
+  addSign({
+    name: `"${text}" bubble`,
+    x: box.x0 + w / 2,
+    y: box.y0 + h / 2,
+    w,
+    h,
+    rot: o.rot ?? 0,
+    drop: { x: DROP.x * c.u, y: DROP.y * c.u },
+  });
+  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:rotate(${o.rot ?? 0}deg);font:800 ${px(size)}/1 Archivo, sans-serif;color:${INK};background:${PAPER};padding:${px(size * 0.45)} ${px(size * 0.7)} ${px(size * 0.35)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size)};box-shadow:${px(DROP.x * c.u)} ${px(DROP.y * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}<span style="position:absolute;${tail}:${px(size * 0.9)};bottom:${px(-size * 0.62)};width:${px(size * 0.7)};height:${px(size * 0.7)};background:${PAPER};border-right:${px(0.5 * c.u)} solid ${INK};border-bottom:${px(0.5 * c.u)} solid ${INK};transform:rotate(${tail === "left" ? 45 : 45}deg)"></span></div>`;
 }
 
 /**
@@ -350,6 +374,19 @@ function token2(
     x1: o.x * c.width + s / 2,
     y0: o.y * c.height - s / 2,
     y1: o.y * c.height + s / 2,
+  });
+  // The box that fits inside a heart's curves, from the notch at its top (11
+  // of 100, with its edge) down to 70; a star's middle is as wide.
+  const rot = o.rot ?? 0;
+  const a = (rot * Math.PI) / 180;
+  const up = 0.095 * s;
+  addSign({
+    name: kind,
+    x: o.x * c.width + up * Math.sin(a),
+    y: o.y * c.height - up * Math.cos(a),
+    w: s * 0.55,
+    h: s * 0.59,
+    rot,
   });
   return `<svg viewBox="0 0 100 100" style="position:absolute;left:${px(o.x * c.width - s / 2)};top:${px(o.y * c.height - s / 2)};width:${px(s)};height:${px(s)};transform:rotate(${o.rot ?? 0}deg);overflow:visible;filter:drop-shadow(${px(0.6 * c.u)} ${px(0.7 * c.u)} 0 ${INK});z-index:10"><path d="${path}" fill="${o.fill}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></svg>`;
 }
@@ -1538,9 +1575,11 @@ const ROULETTE_SPIN: (Pick<
 /** One upload: the panorama slice, the shot's own composition, and over its backdrop the road and the seams' medallions. */
 export function page(c: Ctx) {
   startShot(c);
+  clearSigns();
   const colors = SHOTS.map((s) => s.color);
   const shot = SHOTS[c.index].compose(c);
   finishShot(c);
+  checkRoadEnds(c);
   return `<!doctype html><meta charset="utf-8"><style>
     ${FONT_FACES}
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
