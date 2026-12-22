@@ -4,6 +4,7 @@
  */
 import type { Browser, Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { openLobby, skipTour } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
@@ -64,10 +65,13 @@ export async function openAt(
   if (size.island) await setInsets(page, ISLAND);
   return { context, page, errors };
 }
-export const inDen = (page: Page) =>
-  page
+/** Who is in the den, in the roster's order: they come in as they find places. */
+export const inDen = async (page: Page) => {
+  const there = await page
     .locator("#lobby-keepers .dk")
     .evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.keeper));
+  return DEN_KEEPER_IDS.filter((id) => there.includes(id));
+};
 export const party = (
   page: Page,
   seats: number,

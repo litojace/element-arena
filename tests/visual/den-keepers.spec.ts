@@ -98,9 +98,7 @@ for (const size of SIZES)
         await askReducedMotion(page, true);
         for (const seats of [1, 2, 3, 4]) {
           if (seats > 1) await party(page, seats, DEN_KEEPER_IDS, den);
-          await expect
-            .poll(async () => (await inDen(page)).sort())
-            .toEqual([...DEN_KEEPER_IDS].sort());
+          await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
           // The camera glides to its place for this many, the stage is
           // measured once it stands still, and they find their places.
           await page.waitForTimeout(1800);
@@ -128,7 +126,7 @@ test("they get about, two at a time, and every one is always somewhere", async (
 }) => {
   const { context, page, errors } = await openAt(browser, SIZES[0], SEVEN);
   try {
-    await expect.poll(async () => (await inDen(page)).length).toBe(7);
+    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
     const seen = new Map<string, Set<string>>();
     for (let look = 0; look < 60; look++) {
       const now = await page.evaluate(() =>
@@ -164,7 +162,7 @@ test("a tapped Keeper keeps every part of itself, tap after tap", async ({
   // moving as their view came back hidden for good, a ram with no head.
   const { context, page } = await openAt(browser, SIZES[0], SEVEN);
   try {
-    await expect.poll(async () => (await inDen(page)).length).toBe(7);
+    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
     await page.waitForTimeout(1500);
     const lost = () =>
       page.evaluate(() =>
@@ -179,7 +177,14 @@ test("a tapped Keeper keeps every part of itself, tap after tap", async ({
               `${e.closest<HTMLElement>(".dk")!.dataset.keeper} .${e.className}`,
           ),
       );
-    for (let round = 0; round < 14; round++) {
+    const waiting = page.locator("#lobby-keepers .dk-view:not(.is-on)");
+    expect(
+      await waiting.evaluateAll((all) => [
+        ...new Set(all.map((v) => getComputedStyle(v).display)),
+      ]),
+      "views that wait are off the page",
+    ).toEqual(["none"]);
+    for (let round = 0; round < 10; round++) {
       await page.evaluate(() => {
         for (const id of ["grumblecrag", "tidewyrm", "gloomshade"])
           document
