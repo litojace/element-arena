@@ -21,6 +21,12 @@ import type {
   Figure,
   PanelMap,
 } from "../../apps/client/src/story/comic/bubbles/panel-map";
+import { nudged } from "../../apps/client/src/story/comic/bubbles/nudge";
+import {
+  aloneCost,
+  judge,
+  trialsOf,
+} from "../../apps/client/src/story/comic/bubbles/place-costs";
 import { place } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
@@ -297,6 +303,21 @@ describe("where bubbles go", () => {
         expect(next.x).toBeGreaterThan(bubble.x);
       }
     });
+  });
+
+  // Chapter 4's evening in Japanese, 22 Dec: the search kept no better place.
+  it("moves a bubble the last few px off somebody's head", () => {
+    const said = speech(map, 0, LINES[0]);
+    const [fit] = trialsOf(said);
+    const body = { x: 180, y: 150 - 34 - fit.b + 12, a: fit.a, b: fit.b };
+    const cost = aloneCost(body, fit, said, true, map);
+    const start = { ways: [{ body, fit, cost }], cost };
+    const covers = (oval: Oval) =>
+      map.figures[0].head.some((p) => holds(oval, p));
+    expect(covers(body)).toBe(true);
+    const { bubbles, cost: after } = nudged(start, [said], map);
+    expect(covers(bubbles[0])).toBe(false);
+    expect(after).toBeLessThan(judge(start, [said], map).cost);
   });
 
   // Chapter 4's dreamer, 22 Dec: the tail stopped far above her head.

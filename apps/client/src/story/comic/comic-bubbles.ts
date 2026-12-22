@@ -7,8 +7,8 @@
  * - panel-bubbles.ts: the markup, built with the panel;
  * - panel-map.ts: what the panel shows, so nothing that matters is covered;
  * - line-breaks.ts, body-fit.ts: the words' lines and the oval round them;
- * - tail.ts, placement.ts: where each goes and how its tail reaches who
- *   speaks;
+ * - placement.ts, place-costs.ts, nudge.ts: where each goes;
+ * - tail.ts: how its tail reaches who speaks;
  * - voices.ts, outline.ts, draw-bubbles.ts: the drawing.
  *
  * A page's bubbles are placed once, before it shows, for its size and its

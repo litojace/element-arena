@@ -8,6 +8,7 @@
  * the whole that costs least wins. What places cost: place-costs.ts.
  */
 import { holds, stepAt, type Oval } from "./oval";
+import { nudged } from "./nudge";
 import type { PanelMap } from "./panel-map";
 import {
   aloneCost,
@@ -196,8 +197,10 @@ export function place(speeches: Speech[], map: PanelMap): Placement {
     }
     starts = keepBest(next, carriedOn);
   });
-  const judged = starts
-    .slice(0, KEPT.free)
-    .map((start) => judge(start, speeches, map));
-  return judged.reduce((best, one) => (one.cost < best.cost ? one : best));
+  let best = { start: starts[0], cost: Infinity };
+  for (const start of starts.slice(0, KEPT.free)) {
+    const { cost } = judge(start, speeches, map);
+    if (cost < best.cost) best = { start, cost };
+  }
+  return nudged(best.start, speeches, map);
 }

@@ -29,7 +29,7 @@ const NAME_ROOM = 14;
 /** One line's ways: what it costs, whatever else is said. */
 export interface Way {
   body: Oval;
-  fit: Fit;
+  fit: Trial;
   cost: number;
 }
 export interface Start {
@@ -97,7 +97,7 @@ function tailCost(
       Math.max(0, far - 27) * 0.4 +
       // (Across half the panel, nobody follows it.)
       Math.max(0, far - 75) * 2.5 +
-      Math.max(0, 13 - far) * 6 +
+      Math.max(0, 13 - far) * 12 +
       (tip.y < body.y ? 40 : 0);
   } else cost = Math.max(0, length - 40) * 0.4;
   return cost + crossings(tail, goal, map) * 20;
