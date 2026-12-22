@@ -16,7 +16,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _(new)_ | La vez pasada: Lumiwick te dijo solo a ti dónde se esconde la nota equivocada. | _(new)_ | 上回：Lumiwick把错音的藏身处告诉了你，只告诉了你。 |
-| caption | _(new)_ | Y al norte, el cielo empezó a discutir. | _(new)_ | 接着，北边的天空吵起架来了。 |
+| caption | _(new)_ | Y al norte, el cielo se puso a discutir. | _(new)_ | 接着，北边的天空吵起架来了。 |
 
 ### Before stage T1 · Two Hearts, One Storm · town
 
@@ -112,7 +112,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Coilemur | _same_ | No soy yo. La tormenta me cargó la cola. No puedo soltar. | 不怪我。风暴给我的尾巴充了电。松不开。 | 不怪我。风暴给我的尾巴充了电，松不开。 |
-| Voltkit | _(new)_ | O sea: dejan de discutir, se acaba la tormenta y tu cola me suelta. | _(new)_ | 那就是风暴停了，尾巴才松。它俩不吵了，风暴才停。 |
+| Voltkit | _(new)_ | O sea: si los Gemelos hacen las paces, se va la tormenta y tu cola me suelta. | _(new)_ | 那就是风暴停了，尾巴才松。它俩不吵了，风暴才停。 |
 | Voltkit | _(new)_ | Está bien. Vamos en grupo, los tres. ¡Rápido! | _(new)_ | 行吧。一起走。我们三个。快！ |
 
 ### After stage T1 · Attached · surge-coming
@@ -121,7 +121,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Voltkit | _(new)_ | Se me erizó el pelo. Eso nunca es buena señal. | _(new)_ | 我的毛全竖起来了。准没好事。 |
 | Coilemur | _(new)_ | ¡Una descarga! Despierta a los Ecos: las copias que dejan los amistosos. | _(new)_ | 电涌来了！它会唤醒回响，就是切磋后留下的那些分身。 |
-| Coilemur | _(new)_ | Despiertan todos. Con carga completa. ¡Y es todos contra todos! | _(new)_ | 全醒了，还个个满电。各打各的！ |
+| Coilemur | _(new)_ | Despiertan todos. Con carga completa. ¡Y es todos contra todos! | _(new)_ | 全醒了，还个个满电。谁跟谁都不是一伙的！ |
 
 ### After stage T2 · Listen · out
 
@@ -169,13 +169,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Voltkit | _(new)_ | Siete notas. Nueve elementos. Faltan dos. …¿Nadie más lo nota? | _(new)_ | 七个音。九种元素。少了两个。……就我觉得怪吗？ |
+| Voltkit | _(new)_ | Siete notas para nueve elementos. Faltan dos. …¿Nadie más lo nota? | _(new)_ | 元素有九种，音却只有七个。少了两个。……就我觉得怪吗？ |
 
 ### After stage T2 · Listen · missing-word
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | Y aun con todas, el Son es una frase a la que le falta la última palabra. | _(new)_ | 就算七个音都响，共鸣还是像一句话少了最后一个词。 |
+| Auralynx | _(new)_ | Y aun con las siete, el Son es una frase a la que le falta la última palabra. | _(new)_ | 就算七个音都响，共鸣还是像一句话少了最后一个词。 |
 | Voltkit | _(new)_ | ¡¿Y cuál es esa palabra?! | _(new)_ | 那到底是哪个词？！ |
 | Auralynx | _(new)_ | …Esperaba que tú supieras. | _(new)_ | ……我还指望你知道呢。 |
 
@@ -218,14 +218,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | La fuente de casa sigue perdiendo el compás. Y cada vez peor. | _(new)_ | 家那边的喷泉老是漏拍。越来越严重了。 |
-| Tidefin | _(new)_ | Y les preguntamos a los jardineros del camino. Ninguno arregló el Son. | _(new)_ | 一路上的园丁我们都问过了。没人修过什么共鸣。 |
+| Tidefin | _(new)_ | En el camino preguntamos a cada jardinero. Ninguno había arreglado el Son. | _(new)_ | 一路上遇到园丁我们就问。谁都没修过共鸣。 |
 
 ### After stage T4 · The Tram · asleep
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | Uno estaba durmiendo. Despertarlo era de mala educación. | _(new)_ | 有一位在睡觉。我们不好意思吵醒人家。 |
-| Tidefin | _(new)_ | Y vinimos a ayudar. Son los últimos Guardianes. Luego, la nota equivocada. | _(new)_ | 所以我们来帮忙。这是最后的守音兽，之后就只剩那个错音了。 |
+| Tidefin | _(new)_ | Así que vinimos a ayudar. Faltan los Gemelos y luego, la nota equivocada. | _(new)_ | 所以我们来帮忙。双子是最后的守音兽，之后就只剩那个错音了。 |
 
 ### After stage T4 · The Tram · find-it
 
@@ -331,7 +331,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Superpup | _(new)_ | Estoy bien. Estoy cuidando este farol. | _(new)_ | 我没事。我在守着这盏灯。 |
-| Superpup | _(new)_ | El patio atrae todo por el juego que jugaban aquí Fizz y Crackle. | _(new)_ | 整个磁铁场都吸来吸去的，是Fizz和Crackle玩游戏弄的。 |
+| Superpup | _(new)_ | De tanto jugar aquí, Fizz y Crackle dejaron el patio hecho un imán. | _(new)_ | 整个磁铁场都吸来吸去的，是Fizz和Crackle玩游戏弄的。 |
 
 ### After stage T5 · Two Whole Minutes · catch
 
@@ -361,7 +361,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Voltkit | _(new)_ | O sea, ¿un amistoso con los dos, y darles justo en el mismo compás? | _(new)_ | 那我们就跟它们俩一起切磋，踩准同一拍？ |
+| Voltkit | _(new)_ | O sea, ¿un amistoso con los dos, y darles justo en el mismo compás? | _(new)_ | 那我们跟它们俩切磋，还得在同一拍打中它们俩？ |
 | Coilemur | _(new)_ | Y por fin sonarán a la vez. Eso espero. | _(new)_ | 这样它们总算能一起响了。希望吧。 |
 
 ### After stage T6 · A Beat · the-climb
@@ -390,7 +390,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | _(new)_ | Ya no pueden más del cansancio. ¿Por qué no sueltan un segundo? | _(new)_ | 你们俩都累坏了。为什么不松开歇一会儿？ |
+| Coilemur | _(new)_ | Ya no pueden más del cansancio. ¿Por qué no sueltan la cinta un segundo? | _(new)_ | 你们俩都累坏了。为什么不松开歇一会儿？ |
 | Fizz | _(new)_ | ¡¿Y perder nuestra nota?! ¡Que suelte primero Crackle! | _(new)_ | 那我们的音不就没了？！要松也是Crackle先松！ |
 | Crackle | _(new)_ | …Suelta tú primero. | _(new)_ | ……你先松。 |
 
@@ -398,7 +398,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | Si cualquiera de los dos suelta, se rompe. | Si cualquiera de los dos suelta, la cinta se rompe. | 你们谁一松手，它就断了。 | 你们谁一松手，这条带子就断了。 |
+| Coilemur | Si cualquiera de los dos suelta, se rompe. | Ah, no… Si cualquiera de los dos suelta, la cinta se rompe. | 你们谁一松手，它就断了。 | 啊，不行。你们谁一松手，这条带子就断了。 |
 | Fizz and Crackle | _same_ | YA SABEMOS. | _same_ | 知道啦。 |
 
 ### Before stage T8 · We Know · tussle-first
@@ -426,8 +426,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Fizz | _same_ | No tirábamos para separarnos. | _same_ | 原来我们不是在往两边拉。 |
-| Crackle | _same_ | Los dos tirábamos hacia la nota que sigue. | 我们都在朝下一个音使劲。 | 我们是一起朝下一个音拉。 |
+| Fizz | No tirábamos para separarnos. | No queríamos separarnos. | _same_ | 原来我们不是在往两边拉。 |
+| Crackle | Los dos tirábamos hacia la nota que sigue. | Los dos íbamos hacia la nota que sigue. | 我们都在朝下一个音使劲。 | 我们是一起朝下一个音拉。 |
 
 ### After stage T8 · The Next Note · rang-first
 
@@ -470,7 +470,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | title | _(new)_ | La última nota | _(new)_ | 最后一个音 |
-| Fizz | _(new)_ | Otra cosa. Somos la última nota. Después no debería sonar nada. | _(new)_ | 还有件事。我们是最后一个音，后面不该再有音了。 |
+| Fizz | _(new)_ | Otra cosa. Se supone que somos la última nota. Después no debería sonar nada. | _(new)_ | 还有件事。我们是最后一个音。按理说，后面不该再有音了。 |
 | Fizz | _(new)_ | Pero cada vez que sonaba uno de los dos, algo contestaba. Y desafinaba. | _(new)_ | 可我们谁一响，就有什么东西应一声。还跑调。 |
 
 ### After stage T8 · The Last Note · each-other
@@ -503,7 +503,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Voltkit | _(new)_ | ¡¿QUÉ fue ESO?! | _(new)_ | 刚才那是什么？！ |
-| Auralynx | _(new)_ | …Es esa. La nota equivocada. | _(new)_ | ……就是它。那个错音。 |
+| Auralynx | _(new)_ | …Eso fue la nota equivocada. | _(new)_ | ……就是它。那个错音。 |
 
 ### After stage T8 · The Last Note · told-you
 
@@ -539,7 +539,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | ¿Y dónde está? | _(new)_ | 那它在哪儿？ |
-| Auralynx | _(new)_ | Allá abajo. De vuelta por el camino que nos trajo hasta aquí. | _(new)_ | 在下面。沿着我们来时的路往回走。 |
+| Auralynx | _(new)_ | Allá abajo. De vuelta por el camino que nos trajo hasta aquí. | _(new)_ | 在下面很远的地方。沿着我们来时的路往回走。 |
 
 ### After stage T8 · The Last Note · the-hunt
 
@@ -580,7 +580,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | fight line | Golpéalos juntos. En el mismo instante. | Golpéalos a la vez. En el mismo instante. | 同时打它们俩。就在同一刻。 | 同时打中它们俩。就在同一刻。 |
-| fight line | Coilemur: Crackle es para mí. Fizz, para ti. Cuando brille. | Coilemur: Crackle es para mí. Fizz, para ti. Pega cuando brille. | _same_ | Coilemur：Crackle归我，Fizz归你。最亮的时候打。 |
+| fight line | Coilemur: Crackle es para mí. Fizz, para ti. Cuando brille. | Coilemur: Crackle es para mí. Fizz, para ti. Pega cuando brillen. | _same_ | Coilemur：Crackle归我，Fizz归你。最亮的时候打。 |
 | fight line | _same_ | Voltkit: ¡Tres, dos, uno, zap! | _same_ | Voltkit：三、二、一，滋！ |
 | fight line | Voltkit: ¡Muy rápido! Y mira que lo digo YO. | Voltkit: ¡Demasiado pronto! Y mira que lo digo YO. | Voltkit：太快啦！连我都说快。 | Voltkit：太快啦！连我都嫌快。 |
 | fight line | _same_ | Coilemur: …La próxima. Conmigo. | _same_ | Coilemur：……下一拍。跟我一起。 |

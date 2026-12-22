@@ -169,7 +169,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Voltkit | _(new)_ | Bảy nốt nhạc. Chín nguyên tố. Thiếu mất hai. …Không ai thấy lạ hết hả? |
+| Voltkit | _(new)_ | Bảy nốt nhạc, mà có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hết hả? |
 
 ### After stage T2 · Listen · missing-word
 
@@ -217,15 +217,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Đài phun nước ở nhà cứ lỡ nhịp hoài. Càng lúc càng nặng. |
-| Tidefin | _(new)_ | Tụi mình hỏi hết mấy người làm vườn dọc đường. Chưa ai từng sửa Tiếng Ngân. |
+| Wombolder | _(new)_ | Đài phun nước ở nhà cứ lỡ nhịp hoài. Càng ngày càng tệ. |
+| Tidefin | _(new)_ | Dọc đường gặp ai làm vườn, tụi mình cũng hỏi. Chưa ai từng sửa Tiếng Ngân. |
 
 ### After stage T4 · The Tram · asleep
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Có một người đang ngủ. Tụi tui ngại gọi dậy. |
-| Tidefin | _(new)_ | Nên tụi mình tới giúp. Đây là Thú Giữ Nốt cuối. Sau đó chỉ còn nốt sai thôi. |
+| Wombolder | _(new)_ | Có một người làm vườn đang ngủ. Tụi tui ngại gọi dậy. |
+| Tidefin | _(new)_ | Nên tụi mình tới giúp. Xong Cặp Song Sinh là chỉ còn nốt sai thôi. |
 
 ### After stage T4 · The Tram · find-it
 
@@ -383,8 +383,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Fizz | Có khách! Nói giùm Crackle là nó lệch tông đi! | Có khách! Nói giùm Crackle là Crackle lệch tông đi! |
-| Crackle | _(new)_ | …Haizz. Nói giùm Fizz là chính Fizz mới lệch tông. |
+| Fizz | Có khách! Nói giùm Crackle là nó lệch tông đi! | Có khách! Bảo Crackle giùm ta: chính Crackle mới lệch tông đó! |
+| Crackle | _(new)_ | …Haizz. Bảo Fizz giùm ta: chính Fizz mới lệch tông. |
 
 ### Before stage T8 · We Know · why-not-let-go
 
@@ -398,7 +398,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coilemur | Một trong hai buông ra là nó đứt đó. | Một trong hai buông ra là dải sét này đứt đó. |
+| Coilemur | Một trong hai buông ra là nó đứt đó. | Khoan, không được. Một trong hai buông ra là dải sét này đứt đó. |
 | Fizz and Crackle | _same_ | BIẾT RỒI. |
 
 ### Before stage T8 · We Know · tussle-first
@@ -427,7 +427,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Fizz | Thì ra đâu phải kéo nhau ra. | Thì ra bọn ta đâu có giằng co với nhau. |
-| Crackle | Hai đứa ta cùng ráng rướn tới nốt kế tiếp. | Cả hai đều đang với tới nốt kế tiếp. |
+| Crackle | Hai đứa ta cùng ráng rướn tới nốt kế tiếp. | Cả hai đều đang cố với tới nốt kế tiếp. |
 
 ### After stage T8 · The Next Note · rang-first
 
@@ -470,7 +470,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _(new)_ | Nốt Cuối Cùng |
-| Fizz | _(new)_ | Còn một chuyện. Bọn ta là nốt cuối. Sau bọn ta đâu còn nốt nào nữa. |
+| Fizz | _(new)_ | Còn một chuyện. Bọn ta là nốt cuối. Đáng lẽ sau bọn ta đâu còn nốt nào. |
 | Fizz | _(new)_ | Vậy mà hễ một trong hai đứa ngân lên là có gì đó đáp lại. Lệch tông. |
 
 ### After stage T8 · The Last Note · each-other
@@ -496,7 +496,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Ai cũng chờ nốt tiếp theo. Mà không phải nốt này. | Ai cũng chờ nốt kế tiếp. Nhưng nốt vừa vang lên không phải nốt đó. |
+| caption | Ai cũng chờ nốt tiếp theo. Mà không phải nốt này. | Ai cũng chờ nốt kế tiếp. Nhưng nốt đáp lại thì không phải nốt đó. |
 
 ### After stage T8 · The Last Note · the-wrong-note
 
@@ -539,7 +539,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _(new)_ | Vậy nó ở đâu? |
-| Auralynx | _(new)_ | Dưới kia. Ngược lại con đường mà tụi mình đã đi. |
+| Auralynx | _(new)_ | Ở dưới kia. Đi ngược lại con đường tụi mình đã tới. |
 
 ### After stage T8 · The Last Note · the-hunt
 

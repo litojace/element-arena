@@ -35,13 +35,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | 「何週間も、だれも眠れてないところから。」うん、ここだな。 | Auralynxは「何週間も誰も眠れてない所から探して」って。うん、ここだな。 | “몇 주째 아무도 못 잔 곳부터요.” 음. 제대로 왔네요. | Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네. |
-| Tidefin | サングラス。真夜中に。ここのだれかが、何か見たんだ。 | 真夜中にサングラスなんて。きっとここの誰かが、何か見てるよ。 | 선글라스요. 한밤중에. 여기 누가 뭔가 봤네요. | 한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요. |
+| Tidefin | サングラス。真夜中に。ここのだれかが、何か見たんだ。 | 真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。 | 선글라스요. 한밤중에. 여기 누가 뭔가 봤네요. | 한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요. |
 
 ### Opening · before stage T1 · ask-the-light
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | _(new)_ | あんなに大きな光なら、何でも見えてるはず。まちがった音のこと、聞こう。 | _(new)_ | 저렇게 큰 빛이라면 다 봤을 거예요. 틀린 음을 봤는지 물어봐요. |
+| Tidefin | _(new)_ | あんなに大きな光なら、何でも見えてるはず。まちがった音のこと、聞こう。 | _(new)_ | 저렇게 큰 빛이면 뭐든 다 보이겠죠. 틀린 음에 대해 물어봐요. |
 | Wombolder | 穴掘りには明るすぎる。帰って、噴水を見張ってるよ。 | きみが聞いてきて。オレの目にはまぶしすぎる。自分の手も見えないよ。 | 땅 파는 저한텐 너무 밝아요. 집에 가서 분수 지켜볼게요. | 네가 물어봐. 땅 파는 나한텐 너무 밝아. 내 앞발도 안 보여. |
 
 ### Opening · before stage T1 · at-your-speed
@@ -121,7 +121,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Sunbara | _(new)_ | 起きてるよ。心配してないだけ。 | _(new)_ | 깨어 있어요. 그냥 걱정이 안 될 뿐이에요. |
-| Lumoth | _(new)_ | こっちは、ちょっと心配。光がこんなに強いと、攻撃がいつもより痛いの。 | _(new)_ | 전 좀 걱정돼요. 빛이 이렇게 세면 공격이 더 아프거든요. |
+| Lumoth | _(new)_ | こっちは、ちょっと心配。光がこんなに強いと、当たった時すごく痛いの。 | _(new)_ | 전 좀 걱정돼요. 빛이 이렇게 세면 공격이 더 아프거든요. |
 
 ### Pond · after stage T2 · friend
 
@@ -135,7 +135,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _(new)_ | サングラスは？ | _(new)_ | 선글라스는요? |
-| Sunbara | _same_ | みんな、光から隠れてるの。 | _same_ | 다들 빛을 피해서 숨어요. |
+| Sunbara | みんな、光から隠れてるの。 | いらない。みんな、あの光から隠れてばっかりだね。 | 다들 빛을 피해서 숨어요. | 안 써요. 다들 저 빛을 피해 숨기만 하잖아요. |
 | Sunbara | _same_ | 光は、さみしいんだと思うな。 | 제 생각엔 빛이 외로운 것 같아요. | 전 저 빛이 외로운 것 같아요. |
 
 ### Pond · after stage T2 · the-plan
@@ -151,7 +151,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _(new)_ | ここから先は光の壁。庭の鏡を回せば、光が曲がるよ。 | _(new)_ | 여기부터는 빛이 벽이에요. 정원 거울을 돌리면 빛이 꺾여요. |
-| Lumoth | _(new)_ | ひとつ問題。わたしのエコー、鏡に見とれて動かないの。みんなまだ中にいる。 | _(new)_ | 문제가 하나 있어요. 제 에코들이 거울에 홀려서 아직 다 저 안에 있어요. |
+| Lumoth | _(new)_ | ひとつ問題。わたしのエコーたち、鏡に見とれて、みんなまだ中にいるの。 | _(new)_ | 문제가 하나 있어요. 제 에코들이 거울에 홀려서 아직 다 저 안에 있어요. |
 
 ### Pond · after stage T2 · ooh-a-mirror
 
@@ -173,7 +173,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Madame Sunny | _same_ | しーっ、いい子ね。その話はしないの。 | _same_ | 쉿, 꽃잎아. 그 얘기는 안 하는 거예요. |
-| Waltz | _(new)_ | 光を弱めない理由は、誰も知らないって言ってたのに。 | _(new)_ | 왜 빛을 안 줄이는지 아무도 모른다면서요. |
+| Waltz | _(new)_ | でも、光を弱めないわけは誰も知らないって、言ってたよね。 | _(new)_ | Prismell이 왜 빛을 안 줄이는지 아무도 모른다면서요. |
 | Madame Sunny | _(new)_ | …誰も、本人に聞かなかったのよ。 | _(new)_ | …아무도 Prismell한테 안 물어봤거든요, 꽃잎아. |
 
 ### Mirrors · after stage T3 · being-kind
@@ -217,7 +217,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Sunbara | _(new)_ | ちなみに、それ、エコーだよ。本物はこっち。 | _(new)_ | 참고로 걔는 에코예요. 전 여기 있어요. |
-| Halcyra | _(new)_ | 全員、写りこんでるよ。いいよ。最後まで立ってた子が写るってことで。 | _(new)_ | 다들 제 사진에 끼어들었네요. 좋아요. 끝까지 서 있는 쪽이 찍혀요. |
+| Halcyra | _(new)_ | 全員、写りこんでるよ。じゃあ勝負だ。最後まで立ってた子が写る。 | _(new)_ | 다들 제 사진에 끼어들었네요. 좋아요. 끝까지 서 있는 쪽이 찍혀요. |
 
 ### Picture · after stage T4 · all-white
 
@@ -231,7 +231,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _(new)_ | Prismellが光を弱めてくれないと、写真一枚撮れやしない。 | _(new)_ | Prismell이 저 빛을 줄이기 전엔 사진 한 장 못 찍어요. |
-| Halcyra | _(new)_ | それと、きみ。わたしの見せ場を取ったね。一回目。数えてるから。 | _(new)_ | 그리고 그쪽. 제 장면을 뺏었죠. 한 번이에요. 세고 있어요. |
+| Halcyra | _(new)_ | それと、きみ。わたしの見せ場を取ったね。一回目。数えてるから。 | _(new)_ | 그리고 그쪽. 제 주인공 자리를 뺏었죠. 한 번이에요. 세고 있어요. |
 
 ### Picture · after stage T4 · doing-you
 
@@ -258,7 +258,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | わかったよ。主役はきみだった。これで二回目。 | わたしのエコーに勝ったね。みんなの前で。見せ場を取ったの、二回目だよ。 | 좋아요. 주인공 인정. 벌써 두 번째네요. | 제 에코를 이겼네요. 다들 보는 앞에서. 장면 뺏은 게 두 번째예요. |
+| Halcyra | わかったよ。主役はきみだった。これで二回目。 | わたしのエコーに勝ったね。みんなの前で。見せ場を取ったの、二回目だよ。 | 좋아요. 주인공 인정. 벌써 두 번째네요. | 제 에코를 이겼네요. 다들 보는 앞에서. 주인공 자리 뺏은 게 두 번째예요. |
 | Halcyra | _(new)_ | いいよ。今日の主役は、きみだ。 | _(new)_ | 좋아요. 오늘은 그쪽이 주인공이에요. |
 
 ### Court · after stage T5 · me-a-bit
@@ -272,8 +272,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _(new)_ | わたしもPrismellに会いに行く。その前に、きみがどんな子か知りたい。 | _(new)_ | 저도 Prismell을 보러 가요. 누구랑 같이 들어가는지 알고 싶어요. |
-| Halcyra | ないない。そこのきみ。決闘しよう。うんと遠くから。 | だから決闘しよう。わたしのやり方で。うんと遠くから。 | 아니거든요. 그리고 거기요. 저랑 1대1 해요. 아주 멀리서요. | 그러니까 저랑 일대일로 해요. 제 방식으로. 아주 멀리서요. |
+| Halcyra | _(new)_ | わたしもPrismellに会いに行く。その前に、きみがどんな子か知りたい。 | _(new)_ | 저도 Prismell을 보러 가요. 그 전에 그쪽이 누군지 알고 싶어요. |
+| Halcyra | ないない。そこのきみ。決闘しよう。うんと遠くから。 | だから手合わせしよう。わたしのやり方で。うんと遠くから。 | 아니거든요. 그리고 거기요. 저랑 1대1 해요. 아주 멀리서요. | 그러니까 저랑 일대일로 대련해요. 제 방식으로, 아주 멀리서요. |
 
 ### Shade · after stage T6 · bench
 
@@ -292,7 +292,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _same_ | そこまでするのは、くもりひとつがこわいからだよ。 | _same_ | 얼룩 하나가 무섭지 않고서야 아무도 그렇게까지 안 해요. |
+| Halcyra | _same_ | そこまでするのは、くもりひとつがこわいからだよ。 | 얼룩 하나가 무섭지 않고서야 아무도 그렇게까지 안 해요. | 그렇게까지 닦는 건, 얼룩 하나라도 들킬까 봐 무서운 거예요. |
 
 ### Shade · after stage T6 · you-saw-it
 
@@ -325,14 +325,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Trinket | _(new)_ | でも…ショーがあるなら別。もう何週間も見てないんだ。 | _(new)_ | 공연을 보여 주면 또 모르죠. 몇 주째 한 편도 못 봤거든요. |
+| Trinket | _(new)_ | でも…ショーを見せてくれるなら返すよ。もう何週間も見てないんだ。 | _(new)_ | 공연을 보여 주면 또 모르죠. 몇 주째 한 편도 못 봤거든요. |
 | Trinket | _(new)_ | 仮装パレード！ラウンドごとに、みんな別の誰かになるの！ | _(new)_ | 의상 퍼레이드요! 라운드마다 옷을 갈아입고 딴 인물이 되는 거예요! |
 
 ### Doorstep · before side stage S2 · how-many
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _same_ | …衣装は何着？ | _same_ | …의상은 몇 벌인데요? |
+| Halcyra | …衣装は何着？ | …衣装は、どれを着るの？ | _same_ | …의상은 몇 벌인데요? |
 | Trinket | _(new)_ | ぜんぶ。 | _(new)_ | 전부 다요. |
 
 ### Window · after side stage S2 · a-deal
@@ -453,7 +453,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Prismell | あの夜、何かが歌ってた。音をはずして。 | あの夜ね、ダーリン、何かが歌うのが聞こえたの。ずれた音で。 | 그날 밤, 뭔가가 노래했어요. 음이 어긋난 채로. | 그날 밤에요, 자기, 뭔가 노래하는 소리를 들었어요. 음이 어긋났죠. |
-| Prismell | _(new)_ | その時、私の色が消えたの。光を向けたら、歌はぴたりとやんだわ。 | _(new)_ | 그때 제 색이 사라졌어요. 빛을 비췄더니, 뚝 그치더라고요. |
+| Prismell | _(new)_ | その時、私の色が消えたの。光を向けたら、歌はぴたりとやんだわ。 | _(new)_ | 그때 제 색이 사라졌어요. 빛을 비추니까 노래도 뚝 그쳤고요. |
 | Prismell | _same_ | スポットライトから隠れるなんて、ろくなものじゃないわ。 | _same_ | 스포트라이트를 피하는 건 뭔가 꿍꿍이가 있는 거예요. |
 
 ### Gray · after stage T8 · you-hid-too
@@ -467,7 +467,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _(new)_ | それが、まちがった音だ。Prismellを灰色にした犯人。 | _(new)_ | 그게 틀린 음이네요. Prismell을 회색으로 만든 거예요. |
+| Halcyra | _(new)_ | あの夜の歌が、まちがった音だ。Prismellを灰色にした犯人だよ。 | _(new)_ | 그게 틀린 음이네요. Prismell을 회색으로 만든 거예요. |
 | Halcyra | じゃあ、見つける。だれよりも先に。 | なら、見つけよう。ほかの何かを台なしにされる前に。 | 그럼 우리가 찾아요. 제일 먼저요. | 그럼 우리가 찾아내요. 또 뭘 망치기 전에요. |
 
 ### Dusk · after stage T8 · bedtime
@@ -503,7 +503,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _(new)_ | …ありがとう。くちばしのこと。 | _(new)_ | …고마워요. 부리 말이에요. |
-| Prismell | _same_ | …伝説。 | _same_ | …레전드. |
+| Prismell | …伝説。 | …伝説ね。 | _same_ | …레전드. |
 
 ### Dusk · after stage T8 · one-photo-please
 
@@ -522,7 +522,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| lettering | _same_ | ソ～ | _same_ | 솔~ |
+| lettering | ソ～ | ソ〜 | _same_ | 솔~ |
 | caption | 日が暮れた。きれいな色の暗さだねと、みんなが言った。 | 日が暮れた。暗い色もきれいだねと、みんなが言った。 | _same_ | 어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요. |
 
 ### Night · after stage T8 · didnt-see
@@ -550,7 +550,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Sunbara | _(new)_ | またね、友だち。まだまだ返品不可だよ。 | _(new)_ | 잘 가요, 친구. 여전히 반품 불가예요. |
 | Halcyra | _(new)_ | しばらく残るよ。スターを寝かしつける係がいるからね。 | _(new)_ | 전 좀 더 있을게요. 누군가는 스타를 재워야죠. |
-| Halcyra | _(new)_ | でも、まちがった音を見つけたら呼んで。射程なら、任せて。 | _(new)_ | 대신 틀린 음을 찾으면 불러요. 멀리 닿는 건 자신 있거든요. |
+| Halcyra | _(new)_ | でも、まちがった音を見つけたら呼んで。射程なら、任せて。 | _(new)_ | 대신 틀린 음을 찾으면 불러요. 아무리 멀어도 닿으니까요. |
 
 ### Night · after stage T8 · all-by-itself
 
@@ -569,7 +569,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | 町のはずれから歩いてきたんだ。 | 町のはずれから、誰か歩いてきたんだ。ひとりで。 | 마을 끝에서 걸어 들어왔어요. | 마을 끝에서 걸어 들어왔어요. 혼자서요. |
+| Tidefin | 町のはずれから歩いてきたんだ。 | 町のはずれから、誰か歩いてきたんだ。ひとりで。 | 마을 끝에서 걸어 들어왔어요. | 아까 누가 마을 끝에서 걸어 들어왔어요. 혼자서요. |
 | Wombolder | _same_ | …きみの顔をしてた。 | …그쪽이랑 얼굴이 똑같았어요. | …너랑 얼굴이 똑같았어. |
 
 ### Night · after stage T8 · listening
@@ -577,7 +577,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Tidefin | 一勝負するたび、ひとつ残る。いっぱいやったからね。 | 手合わせのたびに、エコーがひとり残る。いっぱいやったからね。 | 한판 할 때마다 하나씩 남아요. 우린 많이 했고요. | 대련할 때마다 에코가 하나씩 남잖아요. 우린 많이 했고요. |
-| Wombolder | _(new)_ | 戦う気はなかった。何かを聞いてたんだ。 | _(new)_ | 걘 싸우러 온 게 아니었어. 뭔가 듣고 있더라고. |
+| Wombolder | _(new)_ | あいつ、戦う気はなさそうだった。じっと何かを聞いてたんだ。 | _(new)_ | 걘 싸우러 온 게 아니었어. 뭔가 듣고 있더라고. |
 | Tidefin | _(new)_ | 何を？ | _(new)_ | 뭘요? |
 
 ### Night · after stage T8 · looked-sad
@@ -602,7 +602,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | 鏡を回そう。鏡に夢中のエコーには気をつけて。 | _(new)_ | 거울을 돌려요. 거울에 푹 빠진 에코들을 조심해요. |
 | card | _(new)_ | フィルムはあと一枚。最後まで立ってた子が写る。 | _(new)_ | 사진은 한 장 남았어요. 끝까지 서 있는 쪽이 찍혀요. |
 | card | _(new)_ | Halcyraそっくりのエコーが、Prismellの光線を使ってる。 | _(new)_ | Halcyra를 꼭 닮은 에코가 Prismell의 빛줄기까지 써요. |
-| card | _(new)_ | Prismellに会う前に、Halcyraはきみのことを知りたい。 | _(new)_ | Halcyra는 누구랑 같이 들어가는지 알고 싶대요. |
+| card | _(new)_ | Prismellに会う前に、Halcyraはきみのことを知りたい。 | _(new)_ | Prismell을 만나기 전에, Halcyra는 나를 알고 싶대요. |
 | card | _(new)_ | Trinketのパレードで勝って、Halcyraのレンズを取り戻そう。 | _(new)_ | Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요. |
 | card | _(new)_ | Prismellは光を弱めない。わけも言わない。 | _(new)_ | Prismell은 빛을 줄이지도, 이유를 말하지도 않아요. |
 
@@ -610,6 +610,6 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption in the fight | 光が弱まらない。その光をガラスまで運ぼう。 | Prismellは自分で止まれない。光を仲間でつないで、大きな窓へ！ | 빛이 약해지지 않아. 그 빛을 유리창까지 옮겨 줘. | Prismell은 혼자 못 멈춰요. 빛을 서로 이어서 큰 창문까지 보내요! |
+| caption in the fight | 光が弱まらない。その光をガラスまで運ぼう。 | Prismellは自分で止まれない。光を仲間でつないで、大きな窓へ！ | 빛이 약해지지 않아. 그 빛을 유리창까지 옮겨 줘. | Prismell은 혼자 못 멈춰요. 친구끼리 빛을 이어서 큰 창문까지! |
 | Notebook | _(new)_ | Prismellは、灰色のすじを隠したくて光っていた。とてもきれいなのに。 | _(new)_ | Prismell은 눈부신 빛으로 회색 줄을 가렸어요. 참 예쁜데 말이에요. |
 | Notebook | _(new)_ | あの夜、Prismellはずれた歌声を聞いた。光を向けると、ぴたりと黙った。 | _(new)_ | 그날 밤 Prismell은 어긋난 노랫소리를 들었어요. 빛을 비추자 뚝 그쳤고요. |

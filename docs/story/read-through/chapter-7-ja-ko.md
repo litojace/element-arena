@@ -141,8 +141,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | _same_ | ぎゅっとつかみすぎて、おたがいの顔が見えてない。 | _same_ | 너무 꽉 붙잡아서 서로가 안 보이나 봐요. |
-| Voltkit | _same_ | …うん。変なの。そんなことする人いる？ | …네. 이상하네요. 누가 그래요. | …네. 이상하네요. 누가 그렇게까지 해요. |
+| Coilemur | _same_ | ぎゅっとつかみすぎて、おたがいの顔が見えてない。 | 너무 꽉 붙잡아서 서로가 안 보이나 봐요. | 둘이 너무 꽉 붙잡아서, 서로가 안 보이나 봐요. |
+| Voltkit | _same_ | …うん。変なの。そんなことする人いる？ | …네. 이상하네요. 누가 그래요. | …네. 이상하네요. 누가 그렇게까지 꽉 붙잡아요? |
 | Coilemur | _(new)_ | …さあね。 | _(new)_ | …글쎄요. |
 
 ### After stage T2 · Listen · on-the-transformer
@@ -163,19 +163,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Auralynx | _(new)_ | 雷を聞いて。ふたつ鳴ってる。でも、一度もそろわない。 | _(new)_ | 천둥을 들어 봐요. 두 번 울려요. 동시에 울린 적이 없어요. |
-| Auralynx | _(new)_ | あれは七つの音の、最後のひとつ。ふたりそろって鳴らないと、響かない。 | _(new)_ | 일곱 음 중 마지막 음이에요. 둘이 함께 울려야만 소리가 나요. |
+| Auralynx | _(new)_ | あれは七つの音の、最後のひとつ。ふたりそろって鳴らないと、響かない。 | _(new)_ | 저게 일곱 음 중 마지막이에요. 둘이 함께 울려야만 소리가 나요. |
 
 ### After stage T2 · Listen · two-short
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Voltkit | _(new)_ | 音は七つ。属性は九つ。ふたつ足りない。…変だと思うの、自分だけ？ | _(new)_ | 음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요? |
+| Voltkit | _(new)_ | 属性は九つあるのに、音は七つ。ふたつ足りない。…変だよね？ | _(new)_ | 음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요? |
 
 ### After stage T2 · Listen · missing-word
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | 七つそろっても、ひびきは、最後のひとことが抜けた文みたいなんだ。 | _(new)_ | 일곱이 다 울려도, 울림은 마지막 단어가 빠진 문장 같아요. |
+| Auralynx | _(new)_ | 七つそろっても、ひびきはまだ、最後のひとことが出てこない感じなんだ。 | _(new)_ | 일곱이 다 울려도, 울림은 마지막 단어가 빠진 문장 같아요. |
 | Voltkit | _(new)_ | で、そのひとことって何？！ | _(new)_ | 그래서 그 단어가 뭔데요?! |
 | Auralynx | _(new)_ | …きみなら知ってるかと思って。 | _(new)_ | …그쪽이 알 줄 알았어요. |
 
@@ -218,20 +218,20 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | うちの噴水、ずっと拍をとばしてる。どんどんひどくなってるんだ。 | _(new)_ | 집 앞 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어. |
-| Tidefin | _(new)_ | 途中で会った庭師みんなに聞いたけど、ひびきを直した人はいなかった。 | _(new)_ | 오는 길에 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없대요. |
+| Tidefin | _(new)_ | 会った庭師みんなに聞いたけど、昔ひびきを直した人は、いなかったよ。 | _(new)_ | 오는 길에 만난 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없었어요. |
 
 ### After stage T4 · The Tram · asleep
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | ひとりは寝てた。起こしたら悪いだろ。 | _(new)_ | 한 명은 자고 있더라. 깨우면 실례잖아. |
-| Tidefin | _(new)_ | それで、手伝いに来たんだ。これが最後のキーパー。あとは、まちがった音だけ。 | _(new)_ | 그래서 도우러 왔어요. 쌍둥이가 마지막 키퍼고, 이제 틀린 음만 남아요. |
+| Tidefin | _(new)_ | だから、手伝いに来たんだ。双子が最後のキーパー。あとは、まちがった音だけ。 | _(new)_ | 그래서 도우러 왔어요. 쌍둥이가 마지막 키퍼예요. 그다음엔 틀린 음뿐이에요. |
 
 ### After stage T4 · The Tram · find-it
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _(new)_ | まちがった音な。見つけて、止めて、オレは歩いて帰る。 | _(new)_ | 틀린 음. 찾아서, 멈추게 하고, 난 집까지 걸어갈래. |
+| Wombolder | _(new)_ | まちがった音な。見つけて、止めて、オレは歩いて帰る。 | _(new)_ | 틀린 음만 찾아서 멈추면, 난 집에 갈 거야. 걸어서. |
 
 ### After stage T4 · The Tram · secret
 
@@ -260,14 +260,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | _(new)_ | あのエコー、しっぽはこっちと同じ。技は双子のだ。 | _(new)_ | 저 에코, 제 꼬리가 달렸어요. 쌍둥이 기술도 쓰고요. |
+| Coilemur | _(new)_ | あのエコー、このしっぽとそっくりだ。しかも、双子の技を使ってる。 | _(new)_ | 저 에코, 꼬리가 저랑 똑같아요. 쌍둥이 기술도 쓰고요. |
 | Coilemur | _(new)_ | 双子の真下に、長くいすぎたんだ。 | _(new)_ | 쌍둥이 밑에 너무 오래 서 있었나 봐요. |
 
 ### Before stage T5 · Plus and Minus · the-marks
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | _(new)_ | みんなにプラスかマイナスの印をつけるんだ。…Voltkit？こっちと同じ印だね。 | _(new)_ | 저 에코가 플러스나 마이너스 표식을 붙여요. …Voltkit? 우린 같네요. |
+| Coilemur | _(new)_ | あいつ、みんなにプラスかマイナスの印をつけるんだ。…Voltkit？同じ印だね。 | _(new)_ | 저 에코가 플러스나 마이너스 표식을 붙여요. …Voltkit? 우린 같네요. |
 
 ### Before stage T5 · Plus and Minus · sproing
 
@@ -294,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Spike | _same_ | 昔から八つなんだ。聞かないで。 | _same_ | 원래부터 여덟 개였어요. 저한테 묻지 마요. |
+| Spike | 昔から八つなんだ。聞かないで。 | 昔から八つなんだ。わけは聞かないで。 | _same_ | 원래부터 여덟 개였어요. 저한테 묻지 마요. |
 | Amp | _(new)_ | 誰もすわらない席だよ。それでも毎晩、ほこりは払ってる。 | _(new)_ | 거긴 아무도 안 앉아요. 그래도 매일 밤 먼지를 털어요. |
 
 ### Before side stage S2 · Sound Check · front-row
@@ -302,7 +302,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Amp | _(new)_ | うわ。最前列、エコーだらけだ。 | _(new)_ | 어. 맨 앞줄이 전부 에코예요. |
-| Spike | _(new)_ | ほら、大画面に映ってるよ！動きは大きく！会場をわかせて！ | _(new)_ | 큰 화면에 나오고 있어요! 더 크게 움직여요! 관객을 사로잡아요! |
+| Spike | _(new)_ | ほら、大画面に映ってるよ！動きは大きく！会場をわかせて！ | _(new)_ | 그쪽이 큰 화면에 나와요! 더 크게 움직여요! 관객을 사로잡아요! |
 
 ### After side stage S2 · One Clean Chord · one-chord
 
@@ -346,7 +346,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Coilemur | _(new)_ | あのレバーで、リングへの階段に明かりがつく。守ってるのはエコー隊長ふたり。 | _(new)_ | 저 레버를 당기면 링으로 가는 계단이 켜져요. 에코 대장 둘이 지키고 있어요. |
 | Coilemur | _(new)_ | きみとふたりで行こう。同時に倒せたら、もっといい。 | _(new)_ | 저랑 둘이 가요. 동시에 쓰러뜨리면 더 좋고요. |
-| Voltkit | _(new)_ | ここにいるよ。どうせ動けないし。 | _(new)_ | 전 바로 여기 있을게요. 어차피 못 떨어지니까요. |
+| Voltkit | _(new)_ | ここで待ってるよ。どうせ、しっぽから離れられないし。 | _(new)_ | 전 바로 여기 있을게요. 어차피 못 떨어지니까요. |
 
 ### After stage T6 · A Beat · a-beat
 
@@ -375,7 +375,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | 知ってる | _same_ | 알아 |
+| title | 知ってる | わかってる | _same_ | 알아 |
 | Voltkit | _(new)_ | ふう！階段、多すぎ！ | _(new)_ | 휴! 계단이 너무 많아요! |
 | Coilemur | _(new)_ | 運ばれてただけでしょ。 | _(new)_ | 제가 데리고 올라왔잖아요. |
 
@@ -398,7 +398,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | どっちかがはなしたら、切れちゃうよ。 | どっちかが離したら、リボンが切れちゃうよ。 | 둘 중 하나라도 놓으면 끊어져요. | 둘 중 하나라도 놓으면, 리본이 끊어져요. |
+| Coilemur | どっちかがはなしたら、切れちゃうよ。 | …あ、だめだ。どっちかが離したら、リボンが切れちゃう。 | 둘 중 하나라도 놓으면 끊어져요. | 아, 안 되겠네요. 둘 중 하나라도 놓으면, 리본이 끊어져요. |
 | Fizz and Crackle | 知ってる。 | わかってるよ！ | 우리도 알아. | 우리도 안다고! |
 
 ### Before stage T8 · We Know · tussle-first
@@ -443,7 +443,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Coilemur | _(new)_ | 嵐がやんだ。しっぽも離れたよ。 | _(new)_ | 폭풍이 그쳤어요. 꼬리도 풀렸고요. |
 | Coilemur | _(new)_ | …もう行っていいよ。 | _(new)_ | …이제 가도 돼요. |
-| Voltkit | _same_ | …ここでいい。 | _same_ | …전 여기가 좋아요. |
+| Voltkit | …ここでいい。 | …ここがいい。 | _same_ | …전 여기가 좋아요. |
 
 ### After stage T8 · The Next Note · play-catch
 
@@ -470,7 +470,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | title | _(new)_ | 最後の音 | _(new)_ | 마지막 음 |
-| Fizz | _(new)_ | もうひとつ、話がある。ふたりの音は、最後の音。あとには何も続かないはず。 | _(new)_ | 할 말이 더 있어. 우린 마지막 음이야. 뒤엔 아무 음도 없어야 해. |
+| Fizz | _(new)_ | そうだ、もうひとつ。ふたりの音は、最後の音。あとには何も続かないはず。 | _(new)_ | 할 말이 더 있어. 우린 마지막 음이야. 원래 뒤엔 아무 음도 없어야 해. |
 | Fizz | _(new)_ | なのに、どっちかが鳴ると、何かが返事をした。ずれた音で。 | _(new)_ | 근데 우리 중 하나가 울릴 때마다 뭔가가 대답했어. 어긋난 소리로. |
 
 ### After stage T8 · The Last Note · each-other
@@ -546,7 +546,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Cindrake | _same_ | じゃあ、消しに行こう。 | _same_ | 그럼 끄러 가요. |
-| Tidefin | _(new)_ | 急いで！…いや。今度は、先に行くのはなし。みんなで行こう。 | _(new)_ | 빨리요! …아니, 이번엔 아무도 먼저 안 가요. 다 같이 가요. |
+| Tidefin | _(new)_ | 急ごう！…いや。今度は、先に行くのはなし。みんなで行こう。 | _(new)_ | 빨리요! …아니, 이번엔 아무도 먼저 안 가요. 다 같이 가요. |
 
 ### After stage T8 · The Last Note · promise
 
@@ -580,7 +580,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | fight line | 二人を同時に打とう。ぴったり同じ瞬間に。 | 双子に同時に当てよう。ぴったり同じ瞬間に。 | 둘을 함께 쳐요. 똑같은 순간에. | 둘을 동시에 쳐요. 똑같은 순간에. |
-| fight line | Coilemur：Crackleはこっち。Fizzは任せた。いちばん光ったらね。 | Coilemur：Fizzは任せた。Crackleはこっち。いちばん光った時にね。 | Coilemur: Crackle은 제가, Fizz는 당신이. 제일 빛날 때요. | Coilemur: Crackle은 제가, Fizz는 그쪽이. 제일 빛날 때 쳐요. |
+| fight line | Coilemur：Crackleはこっち。Fizzは任せた。いちばん光ったらね。 | Coilemur：Fizzはまかせた。Crackleはこっち。いちばん光った時にね。 | Coilemur: Crackle은 제가, Fizz는 당신이. 제일 빛날 때요. | Coilemur: Crackle은 제가, Fizz는 그쪽이. 제일 빛날 때 쳐요. |
 | fight line | _same_ | Voltkit：3、2、1、ビリッ！ | _same_ | Voltkit: 셋, 둘, 하나, 찌릿! |
 | fight line | Voltkit：早すぎ！このVoltkitが言うんだよ？ | Voltkit：早すぎ！このVoltkitが言うんだから、相当だよ！ | _same_ | Voltkit: 너무 빨라요! 제가 이런 말을 다 하네요. |
 | fight line | _same_ | Coilemur：…次だよ。いっしょに。 | Coilemur: …다음 박자예요. 저랑 같이. | Coilemur: …다음 박자에 쳐요. 저랑 같이. |

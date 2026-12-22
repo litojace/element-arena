@@ -774,7 +774,7 @@ ja: 誰かが、わけを聞きに行かなきゃ。
 ko: 누군가는 이유를 물어봐야죠.
 = +story.ch1.goodbye.beachTrip | your reply
 en: So… free beach trip?
-vi: Vậy là… được đi biển miễn phí hả?
+vi: Vậy là… đi biển miễn phí hả?
 es: Entonces… ¿viaje gratis a la playa?
 zh: 所以……免费海边游？
 ja: つまり…タダで海に行ける？

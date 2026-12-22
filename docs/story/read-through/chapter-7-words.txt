@@ -33,7 +33,7 @@ ko: 지난 이야기: 틀린 음이 숨은 곳을, Lumiwick이 나한테만 알�
 = +story.ch7.previously.skyFight | caption
 en: Then, to the north, the sky picked a fight.
 vi: Rồi ở phía bắc, bầu trời bắt đầu cãi nhau.
-es: Y al norte, el cielo empezó a discutir.
+es: Y al norte, el cielo se puso a discutir.
 zh: 接着，北边的天空吵起架来了。
 ja: そして、北のほうで、空がけんかを始めた。
 ko: 그리고 북쪽에서, 하늘이 말다툼을 시작했어요.
@@ -229,7 +229,7 @@ ko: 제 탓 아니에요. 폭풍 때문에 꼬리가 충전돼서 못 놔요.
 = +story.ch7.roof.whenTheyDo | Voltkit
 en: So it lets go when the storm stops. And the storm stops when they do.
 vi: Vậy bão tan thì đuôi mới buông. Mà hai đứa kia hết cãi thì bão mới tan.
-es: O sea: dejan de discutir, se acaba la tormenta y tu cola me suelta.
+es: O sea: si los Gemelos hacen las paces, se va la tormenta y tu cola me suelta.
 zh: 那就是风暴停了，尾巴才松。它俩不吵了，风暴才停。
 ja: じゃあ、嵐がやめば離れる。嵐は、双子がけんかをやめればやむ。
 ko: 그럼 폭풍이 그쳐야 떨어지네요. 폭풍은 쌍둥이가 그만 싸워야 그치고요.
@@ -259,7 +259,7 @@ ko: 전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 �
 en: All of them. Fully charged. Every one for itself!
 vi: Dậy hết luôn. Sạc đầy điện. Mạnh ai nấy đánh!
 es: Despiertan todos. Con carga completa. ¡Y es todos contra todos!
-zh: 全醒了，还个个满电。各打各的！
+zh: 全醒了，还个个满电。谁跟谁都不是一伙的！
 ja: 全部起きちゃう。しかもフル充電。まわりはみんな敵だよ！
 ko: 전부 다 깨어나요. 그것도 완전 충전돼서요. 사방이 적이에요!
 == After stage T2 · Listen · out
@@ -299,14 +299,14 @@ vi: Hai đứa nó níu nhau chặt tới mức không nhìn thấy nhau luôn.
 es: Se aferran tan fuerte que no alcanzan a verse.
 zh: 它们把对方抓得太紧，紧到看不见对方了。
 ja: ぎゅっとつかみすぎて、おたがいの顔が見えてない。
-ko: 너무 꽉 붙잡아서 서로가 안 보이나 봐요.
+ko: 둘이 너무 꽉 붙잡아서, 서로가 안 보이나 봐요.
 = story.ch7.listen.whoDoesThat | Voltkit
 en: …Yeah. Weird. Who does that.
 vi: …Ừ. Kỳ ghê. Ai mà lại làm vậy chứ?
 es: …Sí. Qué raro. ¿Quién hace eso?
 zh: ……嗯。真怪。谁会那样啊。
 ja: …うん。変なの。そんなことする人いる？
-ko: …네. 이상하네요. 누가 그렇게까지 해요.
+ko: …네. 이상하네요. 누가 그렇게까지 꽉 붙잡아요?
 = +story.ch7.listen.noIdea | Coilemur
 en: …No idea.
 vi: …Mình cũng không biết nữa.
@@ -351,22 +351,22 @@ vi: Đó là nốt cuối trong bảy nốt. Hai đứa cùng ngân thì nốt �
 es: Los Gemelos son la última de las siete notas. Solo suena si van a la vez.
 zh: 那是七个音里的最后一个。要它们俩一起响，这个音才响得起来。
 ja: あれは七つの音の、最後のひとつ。ふたりそろって鳴らないと、響かない。
-ko: 일곱 음 중 마지막 음이에요. 둘이 함께 울려야만 소리가 나요.
+ko: 저게 일곱 음 중 마지막이에요. 둘이 함께 울려야만 소리가 나요.
 == After stage T2 · Listen · two-short
 = +story.ch7.listen.twoShort | Voltkit
 en: Seven notes. Nine elements. That's two short. …Is it just me?
-vi: Bảy nốt nhạc. Chín nguyên tố. Thiếu mất hai. …Không ai thấy lạ hết hả?
-es: Siete notas. Nueve elementos. Faltan dos. …¿Nadie más lo nota?
-zh: 七个音。九种元素。少了两个。……就我觉得怪吗？
-ja: 音は七つ。属性は九つ。ふたつ足りない。…変だと思うの、自分だけ？
+vi: Bảy nốt nhạc, mà có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hết hả?
+es: Siete notas para nueve elementos. Faltan dos. …¿Nadie más lo nota?
+zh: 元素有九种，音却只有七个。少了两个。……就我觉得怪吗？
+ja: 属性は九つあるのに、音は七つ。ふたつ足りない。…変だよね？
 ko: 음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요?
 == After stage T2 · Listen · missing-word
 = +story.ch7.listen.lastWord | Auralynx
 en: And even then, the Hum's a sentence missing its last word.
 vi: Mà có đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.
-es: Y aun con todas, el Son es una frase a la que le falta la última palabra.
+es: Y aun con las siete, el Son es una frase a la que le falta la última palabra.
 zh: 就算七个音都响，共鸣还是像一句话少了最后一个词。
-ja: 七つそろっても、ひびきは、最後のひとことが抜けた文みたいなんだ。
+ja: 七つそろっても、ひびきはまだ、最後のひとことが出てこない感じなんだ。
 ko: 일곱이 다 울려도, 울림은 마지막 단어가 빠진 문장 같아요.
 = +story.ch7.listen.whatWord | Voltkit
 en: So what's the word?!
@@ -453,33 +453,33 @@ ko: 딱 한 정거장이었어요. 달팽이가 우릴 앞질렀고요.
 == After stage T4 · The Tram · why-they-came
 = +story.ch7.tram.gettingWorse | Wombolder
 en: The fountain at home keeps skipping. It's getting worse.
-vi: Đài phun nước ở nhà cứ lỡ nhịp hoài. Càng lúc càng nặng.
+vi: Đài phun nước ở nhà cứ lỡ nhịp hoài. Càng ngày càng tệ.
 es: La fuente de casa sigue perdiendo el compás. Y cada vez peor.
 zh: 家那边的喷泉老是漏拍。越来越严重了。
 ja: うちの噴水、ずっと拍をとばしてる。どんどんひどくなってるんだ。
 ko: 집 앞 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어.
 = +story.ch7.tram.everyGardener | Tidefin
 en: And we asked every gardener on the way. Nobody fixed any Hum.
-vi: Tụi mình hỏi hết mấy người làm vườn dọc đường. Chưa ai từng sửa Tiếng Ngân.
-es: Y les preguntamos a los jardineros del camino. Ninguno arregló el Son.
-zh: 一路上的园丁我们都问过了。没人修过什么共鸣。
-ja: 途中で会った庭師みんなに聞いたけど、ひびきを直した人はいなかった。
-ko: 오는 길에 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없대요.
+vi: Dọc đường gặp ai làm vườn, tụi mình cũng hỏi. Chưa ai từng sửa Tiếng Ngân.
+es: En el camino preguntamos a cada jardinero. Ninguno había arreglado el Son.
+zh: 一路上遇到园丁我们就问。谁都没修过共鸣。
+ja: 会った庭師みんなに聞いたけど、昔ひびきを直した人は、いなかったよ。
+ko: 오는 길에 만난 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없었어요.
 == After stage T4 · The Tram · asleep
 = +story.ch7.tram.oneAsleep | Wombolder
 en: One was asleep. We didn't want to be rude.
-vi: Có một người đang ngủ. Tụi tui ngại gọi dậy.
+vi: Có một người làm vườn đang ngủ. Tụi tui ngại gọi dậy.
 es: Uno estaba durmiendo. Despertarlo era de mala educación.
 zh: 有一位在睡觉。我们不好意思吵醒人家。
 ja: ひとりは寝てた。起こしたら悪いだろ。
 ko: 한 명은 자고 있더라. 깨우면 실례잖아.
 = +story.ch7.tram.lastKeeper | Tidefin
 en: So we came to help. This is the last Keeper. Then it's just the wrong note.
-vi: Nên tụi mình tới giúp. Đây là Thú Giữ Nốt cuối. Sau đó chỉ còn nốt sai thôi.
-es: Y vinimos a ayudar. Son los últimos Guardianes. Luego, la nota equivocada.
-zh: 所以我们来帮忙。这是最后的守音兽，之后就只剩那个错音了。
-ja: それで、手伝いに来たんだ。これが最後のキーパー。あとは、まちがった音だけ。
-ko: 그래서 도우러 왔어요. 쌍둥이가 마지막 키퍼고, 이제 틀린 음만 남아요.
+vi: Nên tụi mình tới giúp. Xong Cặp Song Sinh là chỉ còn nốt sai thôi.
+es: Así que vinimos a ayudar. Faltan los Gemelos y luego, la nota equivocada.
+zh: 所以我们来帮忙。双子是最后的守音兽，之后就只剩那个错音了。
+ja: だから、手伝いに来たんだ。双子が最後のキーパー。あとは、まちがった音だけ。
+ko: 그래서 도우러 왔어요. 쌍둥이가 마지막 키퍼예요. 그다음엔 틀린 음뿐이에요.
 == After stage T4 · The Tram · find-it
 = +story.ch7.tram.findIt | Wombolder
 en: The wrong note. We find it, we stop it, and I'm walking home.
@@ -487,7 +487,7 @@ vi: Nốt sai đó. Tìm ra nó, ngăn nó lại, rồi tui về nhà. Đi bộ.
 es: La nota equivocada. La encontramos, la detenemos y yo vuelvo a casa a pie.
 zh: 那个错音。找到它，让它停下，然后我走路回家。
 ja: まちがった音な。見つけて、止めて、オレは歩いて帰る。
-ko: 틀린 음. 찾아서, 멈추게 하고, 난 집까지 걸어갈래.
+ko: 틀린 음만 찾아서 멈추면, 난 집에 갈 거야. 걸어서.
 == After stage T4 · The Tram · secret
 = +story.ch7.tram.nobodyKnows | Tidefin
 en: Nobody knows where it hides, though. …Right?
@@ -553,8 +553,8 @@ en: That Echo has my tail. And the Twins' trick.
 vi: Echo đó có cái đuôi của mình. Và chiêu của Cặp Song Sinh.
 es: Ese Eco tiene mi misma cola. Y el truco de los Gemelos.
 zh: 那个回响有我的尾巴，还会双子的招数。
-ja: あのエコー、しっぽはこっちと同じ。技は双子のだ。
-ko: 저 에코, 제 꼬리가 달렸어요. 쌍둥이 기술도 쓰고요.
+ja: あのエコー、このしっぽとそっくりだ。しかも、双子の技を使ってる。
+ko: 저 에코, 꼬리가 저랑 똑같아요. 쌍둥이 기술도 쓰고요.
 = +story.ch7.marks.tooLong | Coilemur
 en: It stood under the Twins too long.
 vi: Chắc nó đứng bên dưới Cặp Song Sinh lâu quá.
@@ -568,7 +568,7 @@ en: It marks everyone plus or minus. …Voltkit? We match.
 vi: Nó đánh dấu ai cũng thành dương hoặc âm. …Voltkit? Mình với bạn cùng dấu.
 es: Nos pone un signo: positivo o negativo. …¿Voltkit? Nos tocó el mismo.
 zh: 它给每个人标上正或负。……Voltkit？我们俩标的一样。
-ja: みんなにプラスかマイナスの印をつけるんだ。…Voltkit？こっちと同じ印だね。
+ja: あいつ、みんなにプラスかマイナスの印をつけるんだ。…Voltkit？同じ印だね。
 ko: 저 에코가 플러스나 마이너스 표식을 붙여요. …Voltkit? 우린 같네요.
 == Before stage T5 · Plus and Minus · sproing
 = +story.ch7.marks.free | Voltkit
@@ -621,7 +621,7 @@ en: We've always had eight. Don't ask me.
 vi: Xưa giờ vẫn là tám ghế. Đừng hỏi mình.
 es: Siempre hubo ocho. A mí no me preguntes.
 zh: 一直都是八把。别问我。
-ja: 昔から八つなんだ。聞かないで。
+ja: 昔から八つなんだ。わけは聞かないで。
 ko: 원래부터 여덟 개였어요. 저한테 묻지 마요.
 = +story.ch7.band.weDustIt | Amp
 en: Nobody sits there. We dust it every night anyway.
@@ -644,7 +644,7 @@ vi: Bạn lên màn hình lớn rồi! Làm cho thật hoành tráng đi! Cho kh
 es: ¡Sales en la pantalla gigante! ¡Muévete a lo grande! ¡Conquista al público!
 zh: 朋友，你上大屏幕了！拿出气势来！让全场为你欢呼！
 ja: ほら、大画面に映ってるよ！動きは大きく！会場をわかせて！
-ko: 큰 화면에 나오고 있어요! 더 크게 움직여요! 관객을 사로잡아요!
+ko: 그쪽이 큰 화면에 나와요! 더 크게 움직여요! 관객을 사로잡아요!
 == After side stage S2 · One Clean Chord · one-chord
 = +story.ch7.bandAfter.title | title
 en: One Clean Chord
@@ -708,7 +708,7 @@ ko: 전 괜찮아요. 이 등불을 지키는 중이에요.
 = +story.ch7.yard.theirGame | Superpup
 en: The whole yard's sticky, because of Fizz and Crackle's game.
 vi: Bãi này cái gì cũng dính là tại trò chơi hồi trước của Fizz với Crackle đó.
-es: El patio atrae todo por el juego que jugaban aquí Fizz y Crackle.
+es: De tanto jugar aquí, Fizz y Crackle dejaron el patio hecho un imán.
 zh: 整个磁铁场都吸来吸去的，是Fizz和Crackle玩游戏弄的。
 ja: ここが何でもくっつくのは、FizzとCrackleの遊びのせいだよ。
 ko: 여기 쇠붙이가 다 달라붙는 건, Fizz랑 Crackle이 놀던 데라서예요.
@@ -747,7 +747,7 @@ en: I'll be right here. Obviously.
 vi: Mình ở ngay đây. Chứ còn đi đâu được.
 es: Yo me quedo justo aquí. Obviamente.
 zh: 我就待在这儿。还能去哪儿。
-ja: ここにいるよ。どうせ動けないし。
+ja: ここで待ってるよ。どうせ、しっぽから離れられないし。
 ko: 전 바로 여기 있을게요. 어차피 못 떨어지니까요.
 == After stage T6 · A Beat · a-beat
 = story.ch7.beat.title | title
@@ -783,7 +783,7 @@ ko: 승패가 아니라, 박자요.
 en: So we tussle them both, on the very same beat?
 vi: Vậy mình giao lưu với cả hai, đánh trúng hai đứa trong cùng một nhịp hả?
 es: O sea, ¿un amistoso con los dos, y darles justo en el mismo compás?
-zh: 那我们就跟它们俩一起切磋，踩准同一拍？
+zh: 那我们跟它们俩切磋，还得在同一拍打中它们俩？
 ja: じゃあ、双子と手合わせする？ふたり同時に、同じ拍で？
 ko: 그럼 쌍둥이 둘 다랑 대련해요? 똑같은 박자에?
 = +story.ch7.beat.iHope | Coilemur
@@ -814,7 +814,7 @@ en: We Know
 vi: Biết Rồi
 es: Ya sabemos
 zh: 知道啦
-ja: 知ってる
+ja: わかってる
 ko: 알아
 = +story.ch7.ring.soManyStairs | Voltkit
 en: Phew! So many stairs!
@@ -833,14 +833,14 @@ ko: 제가 데리고 올라왔잖아요.
 == Before stage T8 · We Know · visitors
 = story.ch7.ring.visitors | Fizz
 en: Visitors! Tell Crackle it's off-key!
-vi: Có khách! Nói giùm Crackle là Crackle lệch tông đi!
+vi: Có khách! Bảo Crackle giùm ta: chính Crackle mới lệch tông đó!
 es: ¡Visitas! ¡Díganle a Crackle que desafina!
 zh: 有客人！快告诉Crackle，它跑调了！
 ja: お客さんだ！Crackleに言ってやって、ずれてるって！
 ko: 손님이다! Crackle한테 음이 어긋났다고 말해 줘!
 = +story.ch7.ring.tellFizz | Crackle
 en: …Haaah. Tell Fizz it's Fizz.
-vi: …Haizz. Nói giùm Fizz là chính Fizz mới lệch tông.
+vi: …Haizz. Bảo Fizz giùm ta: chính Fizz mới lệch tông.
 es: …Uuuf. Díganle a Fizz que quien desafina es Fizz.
 zh: ……唉——告诉Fizz，跑调的是Fizz。
 ja: …はあー。Fizzに言って。ずれてるのはFizzだって。
@@ -849,7 +849,7 @@ ko: …하아아. Fizz한테 전해. 어긋난 건 Fizz라고.
 = +story.ch7.ring.soTired | Coilemur
 en: You're both so tired. Why not let go for a second?
 vi: Hai bạn mệt lắm rồi. Sao không buông ra một chút?
-es: Ya no pueden más del cansancio. ¿Por qué no sueltan un segundo?
+es: Ya no pueden más del cansancio. ¿Por qué no sueltan la cinta un segundo?
 zh: 你们俩都累坏了。为什么不松开歇一会儿？
 ja: ふたりとも、くたくただね。ちょっとだけ、手を離したら？
 ko: 둘 다 너무 지쳐 보여요. 잠깐 놓는 게 어때요?
@@ -870,11 +870,11 @@ ko: …네가 먼저 놔.
 == Before stage T8 · We Know · we-know
 = story.ch7.ring.itSnaps | Coilemur
 en: If either of you lets go, it snaps.
-vi: Một trong hai buông ra là dải sét này đứt đó.
-es: Si cualquiera de los dos suelta, la cinta se rompe.
-zh: 你们谁一松手，这条带子就断了。
-ja: どっちかが離したら、リボンが切れちゃうよ。
-ko: 둘 중 하나라도 놓으면, 리본이 끊어져요.
+vi: Khoan, không được. Một trong hai buông ra là dải sét này đứt đó.
+es: Ah, no… Si cualquiera de los dos suelta, la cinta se rompe.
+zh: 啊，不行。你们谁一松手，这条带子就断了。
+ja: …あ、だめだ。どっちかが離したら、リボンが切れちゃう。
+ko: 아, 안 되겠네요. 둘 중 하나라도 놓으면, 리본이 끊어져요.
 = story.ch7.ring.weKnow | Fizz and Crackle
 en: WE KNOW.
 vi: BIẾT RỒI.
@@ -931,14 +931,14 @@ ko: …너도 안 어긋났어.
 = story.ch7.answer.notApart | Fizz
 en: We weren't pulling apart.
 vi: Thì ra bọn ta đâu có giằng co với nhau.
-es: No tirábamos para separarnos.
+es: No queríamos separarnos.
 zh: 原来我们不是在往两边拉。
 ja: 引っぱり合ってたんじゃ、なかったんだ。
 ko: 우리, 서로 떨어지려던 게 아니었어.
 = story.ch7.answer.nextNote | Crackle
 en: We were both pulling toward the next note.
-vi: Cả hai đều đang với tới nốt kế tiếp.
-es: Los dos tirábamos hacia la nota que sigue.
+vi: Cả hai đều đang cố với tới nốt kế tiếp.
+es: Los dos íbamos hacia la nota que sigue.
 zh: 我们是一起朝下一个音拉。
 ja: ふたりとも、次の音のほうへ引っぱってたんだ。
 ko: 둘 다 다음 음 쪽으로 당기고 있었네.
@@ -984,7 +984,7 @@ en: …I'm good here.
 vi: …Thôi, mình ở đây cũng được.
 es: …Aquí estoy bien.
 zh: ……我待在这儿挺好。
-ja: …ここでいい。
+ja: …ここがいい。
 ko: …전 여기가 좋아요.
 == After stage T8 · The Next Note · play-catch
 = +story.ch7.answer.catch | Fizz
@@ -1034,11 +1034,11 @@ ja: 最後の音
 ko: 마지막 음
 = +story.ch7.lastNote.nothingAfter | Fizz
 en: One more thing. We're the last note. Nothing should come after us.
-vi: Còn một chuyện. Bọn ta là nốt cuối. Sau bọn ta đâu còn nốt nào nữa.
-es: Otra cosa. Somos la última nota. Después no debería sonar nada.
-zh: 还有件事。我们是最后一个音，后面不该再有音了。
-ja: もうひとつ、話がある。ふたりの音は、最後の音。あとには何も続かないはず。
-ko: 할 말이 더 있어. 우린 마지막 음이야. 뒤엔 아무 음도 없어야 해.
+vi: Còn một chuyện. Bọn ta là nốt cuối. Đáng lẽ sau bọn ta đâu còn nốt nào.
+es: Otra cosa. Se supone que somos la última nota. Después no debería sonar nada.
+zh: 还有件事。我们是最后一个音。按理说，后面不该再有音了。
+ja: そうだ、もうひとつ。ふたりの音は、最後の音。あとには何も続かないはず。
+ko: 할 말이 더 있어. 우린 마지막 음이야. 원래 뒤엔 아무 음도 없어야 해.
 = +story.ch7.lastNote.somethingAnswered | Fizz
 en: But whenever one of us rang, something answered. Off-key.
 vi: Vậy mà hễ một trong hai đứa ngân lên là có gì đó đáp lại. Lệch tông.
@@ -1080,7 +1080,7 @@ ko: 시~
 == After stage T8 · The Last Note · wasnt-it
 = story.ch7.lastNote.wasntIt | caption
 en: Everyone was waiting for the next note. This wasn't it.
-vi: Ai cũng chờ nốt kế tiếp. Nhưng nốt vừa vang lên không phải nốt đó.
+vi: Ai cũng chờ nốt kế tiếp. Nhưng nốt đáp lại thì không phải nốt đó.
 es: Todos esperaban la nota que sigue. La que sonó no era esa.
 zh: 大家都在等下一个音。可来的不是那个音。
 ja: だれもが次の音を待っていた。でも、来たのはちがう音だった。
@@ -1096,7 +1096,7 @@ ko: 방금 그거 뭐예요?!
 = +story.ch7.lastNote.thatsIt | Auralynx
 en: …That's it. The wrong note.
 vi: …Là nó đó. Nốt sai.
-es: …Es esa. La nota equivocada.
+es: …Eso fue la nota equivocada.
 zh: ……就是它。那个错音。
 ja: …あれだ。まちがった音。
 ko: …저거예요. 틀린 음.
@@ -1177,9 +1177,9 @@ ja: で、どこにいるんだ？
 ko: 그래서 어디 있는데?
 = +story.ch7.lastNote.downThere | Auralynx
 en: Down there. Back along the road we all came by.
-vi: Dưới kia. Ngược lại con đường mà tụi mình đã đi.
+vi: Ở dưới kia. Đi ngược lại con đường tụi mình đã tới.
 es: Allá abajo. De vuelta por el camino que nos trajo hasta aquí.
-zh: 在下面。沿着我们来时的路往回走。
+zh: 在下面很远的地方。沿着我们来时的路往回走。
 ja: ずっと下のほう。みんなが来た道を、戻った先だよ。
 ko: 저 아래요. 우리가 걸어온 길을 되돌아가면 있어요.
 == After stage T8 · The Last Note · the-hunt
@@ -1195,7 +1195,7 @@ en: Fast! …No. This time, nobody runs ahead. We all go.
 vi: Nhanh lên! …Khoan. Lần này đừng ai chạy trước. Mình đi cùng nhau.
 es: ¡Rápido! …No. Esta vez nadie se adelanta. Vamos en grupo.
 zh: 快！……不。这次谁也别跑在前头。大家一起走。
-ja: 急いで！…いや。今度は、先に行くのはなし。みんなで行こう。
+ja: 急ごう！…いや。今度は、先に行くのはなし。みんなで行こう。
 ko: 빨리요! …아니, 이번엔 아무도 먼저 안 가요. 다 같이 가요.
 == After stage T8 · The Last Note · promise
 = +story.ch7.lastNote.wait | Pyranda
@@ -1261,9 +1261,9 @@ ko: 둘을 동시에 쳐요. 똑같은 순간에.
 = story.line.c7YoursIsFizz | fight line
 en: Coilemur: Crackle's mine. Fizz is yours. On the glow.
 vi: Coilemur: Mình lo Crackle, bạn lo Fizz. Lúc sáng nhất thì đánh!
-es: Coilemur: Crackle es para mí. Fizz, para ti. Pega cuando brille.
+es: Coilemur: Crackle es para mí. Fizz, para ti. Pega cuando brillen.
 zh: Coilemur：Crackle归我，Fizz归你。最亮的时候打。
-ja: Coilemur：Fizzは任せた。Crackleはこっち。いちばん光った時にね。
+ja: Coilemur：Fizzはまかせた。Crackleはこっち。いちばん光った時にね。
 ko: Coilemur: Crackle은 제가, Fizz는 그쪽이. 제일 빛날 때 쳐요.
 = story.line.c7Count | fight line
 en: Voltkit: Three, two, one, zap!

@@ -258,7 +258,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _(new)_ | Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà. |
 | Terradon | _(new)_ | Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ. |
 | your reply | _(new)_ | Phải có người đi hỏi vì sao chứ. |
-| your reply | _(new)_ | Vậy là… được đi biển miễn phí hả? |
+| your reply | _(new)_ | Vậy là… đi biển miễn phí hả? |
 
 ### For One Day · last pages
 
