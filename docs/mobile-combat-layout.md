@@ -54,11 +54,14 @@ centre, in mm, from the glass's edge level with the basic attack's foot:
 | iPad 13 1376×1032 (132)      | 12.3 → 15.0 | 2.5 → 4.1 | 46 → 59 | 46 → 58  | 43 → 54 | 41 → 53 |
 
 The bound is 60 mm, an estimate and not a measured limit: a thumb of about
-100 ± 10 mm from its base (a published tablet study's sample), a small one
+100 ± 10 mm from its base (one published study's sample), a small one
 about 83 mm, with its base some 20–25 mm outside the glass. A fold's px per
-inch are its panel's divided by its usual pixel ratio. The boss's two buttons
-(Turn mirror, Look away) stay outside that arc, as before: their centre goes
-from 58 to 74 mm on an iPad 13.
+inch are its panel's divided by its usual pixel ratio.
+
+The boss's two buttons (Turn mirror, Look away) sit outside the cluster, so
+they move out with it: Look away goes from 51 to 58 mm on a Pixel Fold and
+from 45 to 53 on an iPad mini, but from 56 to 68 on an iPad 11 and from 56 to
+71 on an iPad 13, past the 60 mm above.
 
 **The screen can change mid-fight** (a fold opened, an iPad turned, a Split
 View dragged): the controls are laid out again once, and fingers keep what
