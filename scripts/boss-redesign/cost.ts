@@ -28,14 +28,17 @@ for (const boss of bosses.split(",")) {
         (seen[look] ??= []).push(cost);
       });
   for (const look of LOOKS) {
-    const of = (key: Exclude<keyof Cost, "parts">) =>
+    const of = (key: Exclude<keyof Cost, "parts" | "facings">) =>
       middle(seen[look].map((c) => c[key]));
     console.log(
       `${boss} ${look || "today"}: page ${of("pageMb").toFixed(2)} MB, painted in ${of("paintMs").toFixed(0)} ms, ` +
         `${of("images")} images, ${(of("coveredPx") / 1000).toFixed(0)}k px, frame ${of("frameMs").toFixed(2)} ms ` +
         `(${seen[look].map((c) => c.frameMs.toFixed(2)).join(" ")})`,
     );
-    const [{ parts }] = seen[look];
+    const [{ facings, parts }] = seen[look];
+    console.log(
+      `  each facing: ${facings.map((px) => `${(px / 1000).toFixed(1)}k`).join(" ")}`,
+    );
     console.log(
       `  ${Object.entries(parts)
         .map(([name, px]) => `${name} ${(px / 1000).toFixed(1)}k`)

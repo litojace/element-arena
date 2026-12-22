@@ -14,7 +14,8 @@ import {
   type Ctx,
 } from "../kit/brush";
 import { vec, type Pt, type View } from "../kit/view";
-import { muzzleAt, seenWidth, type HeadShape } from "./head";
+import { seenWidth, type HeadShape } from "./head";
+import { muzzleAt, noseAt } from "./muzzle";
 import type { Materials } from "./palette";
 
 export const EXPRESSIONS = [
@@ -303,12 +304,14 @@ export function paintMouth(
   const at = muzzleAt(h, view),
     side = Math.sin(view.yaw),
     x = at.x + side * 0.5,
-    y = at.y + at.ry * 0.34,
+    y = at.y + at.ry * 0.32,
+    nose = noseAt(at, view),
+    half = 11.5 - 3.1 * side,
     // Turned away, the far half of the mouth is shorter.
-    X = (u: number) => x + u * (u > 0 ? 8.4 - 5.4 * side : 8.4);
+    X = (u: number) => x + u * (u > 0 ? half * (1 - 0.72 * side) : half);
   const mark = new Path2D();
   const philtrum = through([
-    { x: x + side * 2.5, y: y - 6 },
+    { x: nose.x - side * 2, y: nose.y + nose.foot + 0.8 },
     { x: x + side * 1.5, y: y - 1 },
   ]);
   if (mouth === "roar") {

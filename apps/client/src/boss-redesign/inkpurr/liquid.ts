@@ -53,7 +53,7 @@ export function lightEdges(
   const h = b.y1 - b.y0;
   inside(ctx, shape, () => {
     for (const [grow, strong] of [
-      [2.6, 0.3],
+      [3.2, 0.42],
       [1, 0.95],
     ]) {
       ctx.strokeStyle = linear(
@@ -62,10 +62,10 @@ export function lightEdges(
         { x: b.x1, y: b.y1 },
         [
           [0, alpha(m.cool, strong)],
-          [0.3, alpha(m.cool, strong * 0.55)],
-          [0.5, alpha(m.warm, strong * 0.45)],
-          [0.8, alpha(m.warm, strong)],
-          [1, alpha(m.warm, strong * 0.8)],
+          [0.24, alpha(m.cool, strong * 0.5)],
+          [0.4, alpha(m.warm, strong * 0.65)],
+          [0.66, alpha(m.warm, strong)],
+          [1, alpha(m.warm, strong)],
         ],
       );
       ctx.lineWidth = width * grow * 2;

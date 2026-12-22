@@ -9,7 +9,7 @@ const MEASURES: Measures = {
   materials: RAID,
   coat: {
     center: vec(0, 102, -10),
-    size: vec(74, 47, 84),
+    size: vec(71, 46, 80),
     lock: 50,
     rows: 7,
     sweep: 0.55,
@@ -55,7 +55,7 @@ const MEASURES: Measures = {
     BR: vec(-33, 46, -56),
   },
   core: vec(0, 66, 82),
-  tuft: 1.22,
+  tuft: 1.15,
   tail: 30,
 };
 

@@ -14,7 +14,8 @@ export interface Cost {
   /** Images shown, the most in any facing, and the pixels they cover. */
   images: number;
   coveredPx: number;
-  /** Each piece's pixels from the front. */
+  /** Every facing's pixels, and each piece's in the costliest one. */
+  facings: number[];
   parts: Record<string, number>;
   /** The middle frame's time, drawing included. */
   frameMs: number;
@@ -66,7 +67,8 @@ export async function measure(boss: RaidBossId, look: string): Promise<Cost> {
     images = 0,
     coveredPx = 0,
     paintMs = 0;
-  const parts: Cost["parts"] = {},
+  let parts: Cost["parts"] = {};
+  const facings: number[] = [],
     pixels = (i: Phaser.GameObjects.Image) =>
       Math.abs(i.displayWidth * i.displayHeight) * SCREEN.zoom ** 2;
   paint = () => {
@@ -87,12 +89,15 @@ export async function measure(boss: RaidBossId, look: string): Promise<Cost> {
     else times.push(took);
     const shown = scene.children.list.flatMap(shownParts);
     images = Math.max(images, shown.length);
-    coveredPx = Math.max(
-      coveredPx,
-      shown.reduce((sum, i) => sum + pixels(i), 0),
-    );
-    if (n === 0)
-      for (const i of shown) parts[i.frame.name] = Math.round(pixels(i));
+    // Once it has turned all the way, at the end of its stay there.
+    if (n % 20 !== 19) continue;
+    const covers = shown.reduce((sum, i) => sum + pixels(i), 0);
+    facings.push(Math.round(covers));
+    if (covers <= coveredPx) continue;
+    coveredPx = covers;
+    parts = {};
+    for (const i of shown)
+      parts[i.frame.name] = (parts[i.frame.name] ?? 0) + Math.round(pixels(i));
   }
   const pageMb = scene.textures
     .getTextureKeys()
@@ -106,6 +111,7 @@ export async function measure(boss: RaidBossId, look: string): Promise<Cost> {
     pageMb,
     images,
     coveredPx,
+    facings,
     parts,
     frameMs: times[times.length >> 1],
   };

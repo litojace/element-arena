@@ -262,14 +262,28 @@ export function cragmuffPieces(d: Measures): PieceSpec[] {
     q: number,
     paint: PieceSpec["paint"],
     lined = true,
-  ) => out.push({ name, box, q, paint, outline: lined ? outline : undefined });
+    under?: PieceSpec["under"],
+  ) =>
+    out.push({
+      name,
+      box,
+      q,
+      paint,
+      under,
+      outline: lined ? outline : undefined,
+    });
   const views = [0, 1, 2, 3, 4];
   for (const v of views) {
     add(`body_${v}`, [-190, -260, 190, 60], QUALITY.body, (c) =>
       paintBody(c, v, d),
     );
-    add(`legs4_${v}`, [-170, -110, 170, 80], QUALITY.legs, (c) =>
-      paintStanding(c, v, d),
+    add(
+      `legs4_${v}`,
+      [-170, -110, 170, 80],
+      QUALITY.legs,
+      (c) => paintStanding(c, v, d),
+      true,
+      [`body_${v}`],
     );
     for (const far of [0, 1])
       add(
@@ -299,6 +313,14 @@ export function cragmuffPieces(d: Measures): PieceSpec[] {
             for (const coil of coils)
               paintHorn(c, coil, d.horn, m, d.grow[phase - 1]);
           },
+          true,
+          // The far horn, behind the head and the near one.
+          part === "back"
+            ? [
+                `head_${v}`,
+                ...(d.coils[v].front.length ? [`hornsF_${v}_${phase}`] : []),
+              ]
+            : undefined,
         );
       }
   }

@@ -3,17 +3,16 @@
 import { alpha, tone } from "../kit/color";
 import {
   blob,
-  dot,
   inside,
   line,
   linear,
   ribbon,
-  through,
   wash,
   type Ctx,
 } from "../kit/brush";
 import { vec, type Pt, type View } from "../kit/view";
 import { paintCoat } from "./coat";
+import { paintMuzzle } from "./muzzle";
 import type { Materials } from "./palette";
 
 export interface HeadShape {
@@ -45,18 +44,6 @@ function faceShape(h: HeadShape, yaw: number) {
   }
   return blob(points);
 }
-/** The muzzle's middle and size in a view. */
-export function muzzleAt(h: HeadShape, view: View) {
-  const side = Math.abs(Math.sin(view.yaw));
-  const tip = view.at(vec(0, 0, h.z * 0.93));
-  return {
-    x: tip.x - side ** 4 * 1.5,
-    y: h.y * 0.36,
-    rx: 21 - 7 * side,
-    ry: 16,
-  };
-}
-
 function paintEar(
   ctx: Ctx,
   view: View,
@@ -67,6 +54,8 @@ function paintEar(
   const root = view.at(vec(side * h.x * 0.86, 0, -h.z * 0.25)),
     tip = view.at(vec(side * (h.x + 27), 0, -h.z * 0.1)),
     y = -h.y * 0.12;
+  // End-on it is only a sliver in the eye of its horn.
+  if (Math.abs(tip.x - root.x) < 14) return;
   const bend = { x: (root.x + tip.x) / 2, y: y - 2 };
   const ear = ribbon([
     { x: root.x, y, w: 5 },
@@ -147,62 +136,4 @@ export function paintHead(ctx: Ctx, view: View, h: HeadShape, m: Materials) {
   });
   line(ctx, shape, m.line, 1.6);
   if (Math.sin(view.yaw) > 0.1) paintEar(ctx, view, h, ears[1].side, m);
-}
-
-function paintMuzzle(ctx: Ctx, view: View, h: HeadShape, m: Materials) {
-  const { x, y, rx, ry } = muzzleAt(h, view);
-  wash(
-    ctx,
-    x + 2,
-    y + ry * 0.75,
-    rx * 1.12,
-    ry * 0.8,
-    tone(m.face, 0.14, 0.5),
-    tone(m.face, 0.14, 0),
-  );
-  dot(
-    ctx,
-    x,
-    y,
-    rx,
-    ry,
-    linear(
-      ctx,
-      { x: x - rx * 0.6, y: y - ry },
-      { x: x + rx * 0.5, y: y + ry },
-      [
-        [0, tone(m.face, 1)],
-        [0.55, tone(m.face, 0.9)],
-        [1, tone(m.face, 0.66)],
-      ],
-    ),
-  );
-  // The nose: a soft rounded triangle with a wet light on it.
-  const ny = y - ry * 0.52,
-    side = Math.sin(view.yaw),
-    nx = x + side * 5,
-    nw = 6.6 - 2.4 * side;
-  const nose = blob([
-    { x: nx - nw, y: ny - 3.4 },
-    { x: nx, y: ny - 4.4 },
-    { x: nx + nw, y: ny - 3.4 },
-    { x: nx + nw * 0.7, y: ny + 1.6 },
-    { x: nx, y: ny + 5.2 },
-    { x: nx - nw * 0.7, y: ny + 1.6 },
-  ]);
-  ctx.fillStyle = linear(ctx, { x: nx, y: ny - 4 }, { x: nx, y: ny + 5 }, [
-    [0, m.nose],
-    [1, tone(m.face, 0.3)],
-  ]);
-  ctx.fill(nose);
-  line(ctx, nose, alpha(m.ink, 0.75), 1.1);
-  line(
-    ctx,
-    through([
-      { x: nx - nw * 0.5, y: ny - 2.3 },
-      { x: nx - nw * 0.1, y: ny - 2.8 },
-    ]),
-    "rgba(255,244,232,0.9)",
-    1.5,
-  );
 }

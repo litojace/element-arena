@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import {
+  cellsOf,
+  type AlphaMap,
+} from "../../apps/client/src/boss-redesign/kit/cells";
+import {
+  hiddenBy,
+  reachRound,
+} from "../../apps/client/src/boss-redesign/kit/hidden";
+import { withCells } from "../../apps/client/src/boss-redesign/kit/split";
+
+/** A picture from rows of text: # is painted. */
+const picture = (...rows: string[]): AlphaMap => ({
+  w: rows[0].length,
+  h: rows.length,
+  at: Uint8Array.from(rows.join(""), (c) => (c === "#" ? 255 : 0)),
+});
+const solid = (w: number, h: number) =>
+  picture(...Array.from({ length: h }, () => "#".repeat(w)));
+
+describe("a boss piece's cells", () => {
+  it("is one tight box while a cut saves too little", () => {
+    const art = picture("......", ".##.#.", ".#..#.", "......");
+    expect(cellsOf(art, 100)).toEqual([{ x: 1, y: 1, w: 4, h: 2 }]);
+    expect(cellsOf(picture("..", ".."), 1)).toEqual([]);
+  });
+
+  it("cuts a pair apart and leaves the gap out", () => {
+    const art = picture("##......##", "##......##");
+    expect(cellsOf(art, 4)).toEqual([
+      { x: 0, y: 0, w: 2, h: 2 },
+      { x: 8, y: 0, w: 2, h: 2 },
+    ]);
+  });
+
+  it("cuts a bent piece edge to edge, losing and doubling no pixel", () => {
+    const art = picture("##....", "##....", "##....", "######", "######");
+    const cells = cellsOf(art, 4);
+    expect(cells).toHaveLength(2);
+    const times = new Uint8Array(art.w * art.h);
+    for (const c of cells)
+      for (let y = c.y; y < c.y + c.h; y++)
+        for (let x = c.x; x < c.x + c.w; x++) times[y * art.w + x]++;
+    expect([...times]).toEqual([...art.at].map((a) => (a ? 1 : 0)));
+  });
+});
+
+describe("what a boss piece never shows", () => {
+  it("is what lies well inside its cover, never the cover's edge", () => {
+    const hidden = hiddenBy(solid(5, 5), 1);
+    const inside = hidden.flatMap((is, i) =>
+      is ? [[i % 5, Math.floor(i / 5)]] : [],
+    );
+    expect(inside).toHaveLength(9);
+    expect(inside.flat().every((v) => v >= 1 && v <= 3)).toBe(true);
+  });
+
+  it("is nothing under a soft cover", () => {
+    const soft = solid(5, 5);
+    soft.at.fill(200);
+    expect(hiddenBy(soft, 1)).not.toContain(true);
+  });
+
+  it("reaches from a joint to the cover's nearest edge", () => {
+    const cover = picture("......", ".####.", ".####.", ".####.", "......");
+    expect(reachRound(cover, 3, 2)).toBe(2);
+    expect(reachRound(cover, 0, 0)).toBe(0);
+    expect(reachRound(solid(9, 9), 20, 4)).toBe(0);
+  });
+});
+
+describe("placing a piece in several cells", () => {
+  const placed = [
+    { key: "tail", piece: "tail_2", x: 4, rot: 0.3 },
+    { key: "body", piece: "body_2", x: 0, rot: 0 },
+  ];
+  it("moves them as one, right after each other", () => {
+    expect(withCells(placed, { tail_2: ["tail_2~1"] })).toEqual([
+      placed[0],
+      { key: "tail~1", piece: "tail_2~1", x: 4, rot: 0.3 },
+      placed[1],
+    ]);
+  });
+  it("leaves today's bosses' placements alone", () => {
+    expect(withCells(placed)).toBe(placed);
+  });
+});

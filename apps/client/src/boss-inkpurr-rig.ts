@@ -19,10 +19,10 @@ import {
   inkTurn,
   paintInkAtlas,
   type InkCue,
-  type InkFrame,
 } from "./boss-inkpurr";
 import { paintedInkAtlas } from "./boss-inkpurr-paint";
 import { paintAtlas as paintPieces } from "./boss-redesign/kit/atlas";
+import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
 
 export interface InkpurrLook extends Omit<InkCue, "clock"> {
@@ -59,11 +59,15 @@ interface Rig {
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const INK_ATLAS = "inkpurr-atlas";
-/** Each scene's pieces, by their texture. */
-const frames = new WeakMap<
-  Phaser.Scene,
-  Map<string, Record<string, InkFrame>>
->();
+/** A painted page: its pieces, and those in several cells. */
+interface Page extends Pick<
+  ReturnType<typeof paintInkAtlas>,
+  "canvas" | "frames"
+> {
+  splits?: Splits;
+}
+/** Each scene's pages, by their texture. */
+const pages = new WeakMap<Phaser.Scene, Map<string, Omit<Page, "canvas">>>();
 
 /** Draw the atlas now (when the battle scene is created), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene) => {
@@ -76,10 +80,7 @@ const prepaintKey = () =>
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
 export const prepaintAtlas = () => keepPrepainted(prepaintKey(), inkAtlas);
 /** A redesign's page; else the last battle's if it's still in memory (a rematch), or a new one. */
-const inkAtlas = (): Pick<
-  ReturnType<typeof paintInkAtlas>,
-  "canvas" | "frames"
-> => {
+const inkAtlas = (): Page => {
   const drawn = design();
   return drawn
     ? paintPieces(drawn.pieces())
@@ -87,17 +88,17 @@ const inkAtlas = (): Pick<
 };
 function atlas(scene: Phaser.Scene) {
   const key = [INK_ATLAS, design()?.name].filter(Boolean).join("-");
-  const known = frames.get(scene)?.get(key);
-  if (known && scene.textures.exists(key)) return { key, frames: known };
+  const known = pages.get(scene)?.get(key);
+  if (known && scene.textures.exists(key)) return { key, ...known };
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const built = takePrepainted(prepaintKey(), inkAtlas);
   // A plain image source (canvas-texture.ts): no pixel read-back each frame.
   const texture = addCanvasTexture(scene.textures, key, built.canvas);
   for (const [name, f] of Object.entries(built.frames))
     texture?.add(name, 0, f.x, f.y, f.w, f.h);
-  const sheets = frames.get(scene) ?? new Map();
-  frames.set(scene, sheets.set(key, built.frames));
-  return { key, frames: built.frames };
+  const page = { frames: built.frames, splits: built.splits };
+  pages.set(scene, (pages.get(scene) ?? new Map()).set(key, page));
+  return { key, ...page };
 }
 
 /**
@@ -113,7 +114,7 @@ export function paintInkpurr(
 ) {
   const scene = g.scene;
   if (!scene?.sys?.isActive?.()) return false;
-  const { key: sheet, frames: F } = atlas(scene);
+  const { key: sheet, frames: F, splits } = atlas(scene);
   let group = rigs.get(g);
   if (!group) {
     group = new Map();
@@ -162,7 +163,7 @@ export function paintInkpurr(
           ? 0xc8b6ff
           : 0xffffff;
   const seen = new Set<string>();
-  for (const p of placed.placements) {
+  for (const p of withCells(placed.placements, splits)) {
     const f = F[p.piece];
     if (!f) continue;
     let img = rig.images.get(p.key);

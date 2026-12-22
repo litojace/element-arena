@@ -222,13 +222,13 @@ function paintPuddle(ctx: Ctx, m: Materials) {
         0.05 * Math.sin(a * 3 + 1) +
         0.045 * Math.sin(a * 5 + 0.4) +
         0.02 * Math.sin(a * lobes * 0.5),
-      p = { x: Math.cos(a) * 62 * k, y: Math.sin(a) * 19 * k };
+      p = { x: Math.cos(a) * 56 * k, y: Math.sin(a) * 17 * k };
     if (i) pool.lineTo(p.x, p.y);
     else pool.moveTo(p.x, p.y);
   }
   pool.closePath();
-  const b = { x0: -62, y0: -19, x1: 62, y1: 19 };
-  ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 64, [
+  const b = { x0: -56, y0: -17, x1: 56, y1: 17 };
+  ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 58, [
     [0, tone(m.ink, 0.02)],
     [0.55, tone(m.ink, 0.12)],
     [1, tone(m.ink, 0.4)],
@@ -321,16 +321,14 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
     q: number,
     paint: PieceSpec["paint"],
     lined = true,
-    fades?: PieceSpec["fades"],
-    keep?: PieceSpec["keep"],
+    joint: Pick<PieceSpec, "fades" | "keep" | "hangs"> = {},
   ) =>
     out.push({
       name,
       box,
       q,
       paint,
-      fades,
-      keep,
+      ...joint,
       outline: lined ? outline : undefined,
     });
   for (const v of [0, 1, 2, 3, 4]) {
@@ -352,7 +350,9 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
       (c) => paintTail(c, V, d.tail, m),
       true,
       // From behind it grows out of the back; else the body hides its root.
-      v < 3 ? undefined : [{ x: 0, y: 0, r: d.tail.thick[0] * 1.7 }],
+      v < 3
+        ? { hangs: { behind: `body_${v}`, at: V.at(d.tail.root) } }
+        : { fades: [{ x: 0, y: 0, r: d.tail.thick[0] * 1.7 }] },
     );
     for (const side of SIDES) {
       add(
@@ -362,7 +362,7 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
         (c) =>
           paintEar(c, earTip(d, v, side), d.ear.half, innerEar(v, side), m),
         true,
-        earFades(d.ear.half),
+        { fades: earFades(d.ear.half) },
       );
       // Front and back: the right paw is the left one mirrored.
       if ((v === 0 || v === 4) && side === "R") continue;
@@ -377,8 +377,12 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
             (c) => paintArm(c, V, curve, m),
             true,
             // It grows out of the flank; the paw itself stays whole.
-            [{ x: 0, y: 0, r: Math.hypot(paw.x, paw.y) < 26 ? 48 : 27 }],
-            { x: paw.x, y: paw.y, r: PAW + LINE + 1 },
+            {
+              fades: [
+                { x: 0, y: 0, r: Math.hypot(paw.x, paw.y) < 26 ? 48 : 27 },
+              ],
+              keep: { x: paw.x, y: paw.y, r: PAW + LINE + 1 },
+            },
           );
         });
     }
@@ -389,9 +393,11 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
         QUALITY.drip,
         (c) => paintDrips(c, v, phase, d),
         true,
-        dripsIn(v, phase, d).flatMap(({ at }) =>
-          [-6, 6].map((dx) => ({ x: at.x + dx, y: at.y - 5, r: 14 })),
-        ),
+        {
+          fades: dripsIn(v, phase, d).flatMap(({ at }) =>
+            [-6, 6].map((dx) => ({ x: at.x + dx, y: at.y - 5, r: 14 })),
+          ),
+        },
       );
   }
   for (const v of [0, 1, 2]) {

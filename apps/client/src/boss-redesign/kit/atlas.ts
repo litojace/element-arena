@@ -3,6 +3,9 @@
 // laid on the page. A frame of the fight only places images from it.
 import { canvas2d } from "../../app/canvas2d";
 import { wash, type Ctx } from "./brush";
+import { cellsOf, type AlphaMap } from "./cells";
+import { hiddenBy, reachRound } from "./hidden";
+import { cellName, type Splits } from "./split";
 
 /** A round place on a piece, in its units. */
 export interface Spot {
@@ -22,6 +25,10 @@ export interface PieceSpec {
   outline?: { color: string; width: number };
   /** Where it melts into the piece it grows from, outline and all. */
   fades?: Spot[];
+  /** Pieces fixed over it, moving with it: what they always hide is left out. */
+  under?: string[];
+  /** The piece it swings behind, and where on that one its joint is. */
+  hangs?: { behind: string; at: { x: number; y: number } };
   /** Never melted, though a fade reaches it: a paw held close to its joint. */
   keep?: Spot;
 }
@@ -38,12 +45,20 @@ export interface Frame {
 export interface Atlas {
   canvas: HTMLCanvasElement;
   frames: Record<string, Frame>;
+  /** The pieces in more than one cell. */
+  splits: Splits;
 }
 
 const PAGE_WIDTH = 2048;
 const PAD = 8;
-/** Empty pixels between cells, so no cell's edge filters into the next. */
-const GAP = 2;
+/** The piece's own pixels kept round each cell, for its edges to filter into. */
+const RIM = 1;
+/** Another cell is worth it for this many square units less to blend. */
+const WORTH = 1300;
+/** How far inside a cover's edge a piece still goes on under it (units). */
+const TUCK = 3;
+/** A swinging piece's root is left out this far of the way to its cover's edge: a squash brings the edge nearer. */
+const ROOT = 0.72;
 
 const surface = (w: number, h: number, what: string) => {
   const canvas = document.createElement("canvas");
@@ -92,31 +107,28 @@ function melt(ctx: Ctx, fades: Spot[], keep?: Spot) {
     wash(ctx, x, y, r, r, "rgba(0,0,0,1)", "rgba(0,0,0,0)");
 }
 
-/** The smallest cell that holds every painted pixel. */
-function trim(canvas: HTMLCanvasElement, name: string) {
-  const { width: w, height: h } = canvas;
-  const data = canvas2d(canvas, `${name}: to trim`, {
-    willReadFrequently: true,
-  }).getImageData(0, 0, w, h).data;
-  let x0 = w,
-    y0 = h,
-    x1 = -1,
-    y1 = -1;
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++)
-      if (data[(y * w + x) * 4 + 3] > 3) {
-        x0 = Math.min(x0, x);
-        x1 = Math.max(x1, x);
-        y0 = Math.min(y0, y);
-        y1 = y;
-      }
-  if (x1 < 0) throw Error(`boss piece "${name}" painted nothing`);
-  if (x0 === 0 || y0 === 0 || x1 === w - 1 || y1 === h - 1)
-    throw Error(`boss piece "${name}" is cut by its box`);
-  return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+const pixelsOf = (canvas: HTMLCanvasElement, why: string) =>
+  canvas2d(canvas, why, { willReadFrequently: true }).getImageData(
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+function alphaOf(canvas: HTMLCanvasElement, name: string): AlphaMap {
+  const { width: w, height: h, data } = pixelsOf(canvas, `${name}: its alpha`);
+  return {
+    w,
+    h,
+    at: Uint8Array.from({ length: w * h }, (_, i) => data[i * 4 + 3]),
+  };
 }
 
-function paintPiece(spec: PieceSpec) {
+/** A piece on its own canvas. */
+interface Painted {
+  spec: PieceSpec;
+  art: HTMLCanvasElement;
+}
+function paintPiece(spec: PieceSpec): Painted {
   const { name, box, q } = spec;
   const w = Math.ceil((box[2] - box[0]) * q) + PAD * 2,
     h = Math.ceil((box[3] - box[1]) * q) + PAD * 2;
@@ -130,15 +142,85 @@ function paintPiece(spec: PieceSpec) {
     over.setTransform(q, 0, 0, q, PAD - box[0] * q, PAD - box[1] * q);
     melt(over, spec.fades, spec.keep);
   }
-  const cell = trim(art, name);
-  return {
-    name,
+  return { spec, art };
+}
+
+/** Leave out what the pieces fixed over this one always hide. */
+function wipeHidden({ spec, art }: Painted, painted: Map<string, Painted>) {
+  if (!spec.under) return;
+  const { name, box, q } = spec;
+  const cover = surface(art.width, art.height, `${name}: what covers it`);
+  for (const over of spec.under) {
+    const it = painted.get(over);
+    if (!it)
+      throw Error(`boss piece "${name}" is under "${over}": not painted`);
+    const k = q / it.spec.q;
+    cover.ctx.setTransform(
+      k,
+      0,
+      0,
+      k,
+      PAD - PAD * k + (it.spec.box[0] - box[0]) * q,
+      PAD - PAD * k + (it.spec.box[1] - box[1]) * q,
+    );
+    cover.ctx.drawImage(it.art, 0, 0);
+  }
+  const hidden = hiddenBy(alphaOf(cover.canvas, name), Math.ceil(TUCK * q)),
+    ctx = canvas2d(art, `${name}: what it shows`),
+    pixels = pixelsOf(art, `${name}: what it shows`);
+  hidden.forEach((is, i) => is && (pixels.data[i * 4 + 3] = 0));
+  ctx.putImageData(pixels, 0, 0);
+}
+
+/** Leave out a swinging piece's root: round its joint, it never swings out. */
+function wipeRoot({ spec, art }: Painted, painted: Map<string, Painted>) {
+  if (!spec.hangs) return;
+  const { behind, at } = spec.hangs,
+    cover = painted.get(behind);
+  if (!cover)
+    throw Error(
+      `boss piece "${spec.name}" hangs behind "${behind}": not painted`,
+    );
+  const { box, q } = cover.spec,
+    reach = reachRound(
+      alphaOf(cover.art, behind),
+      PAD + (at.x - box[0]) * q,
+      PAD + (at.y - box[1]) * q,
+    );
+  const ctx = canvas2d(art, `${spec.name}: its root`);
+  ctx.setTransform(
+    spec.q,
+    0,
+    0,
+    spec.q,
+    PAD - spec.box[0] * spec.q,
+    PAD - spec.box[1] * spec.q,
+  );
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(0, 0, (reach / q) * ROOT, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** The piece's cells, where its joint is in each. */
+function cut({ spec: { name, box, q }, art }: Painted) {
+  const map = alphaOf(art, name),
+    cells = cellsOf(map, WORTH * q * q);
+  if (!cells.length) throw Error(`boss piece "${name}" painted nothing`);
+  if (
+    cells.some(
+      ({ x, y, w, h }) => !x || !y || x + w === map.w || y + h === map.h,
+    )
+  )
+    throw Error(`boss piece "${name}" is cut by its box`);
+  return cells.map((cell, n) => ({
+    name: cellName(name, n),
     art,
     cell,
     q,
     ox: (PAD - box[0] * q - cell.x) / q,
     oy: (PAD - box[1] * q - cell.y) / q,
-  };
+  }));
 }
 
 /** Where each cell goes: tallest first, each at the lowest free spot. */
@@ -151,7 +233,7 @@ function pack(cells: { w: number; h: number }[]) {
     .map((_, i) => i)
     .sort((a, b) => cells[b].h - cells[a].h || cells[b].w - cells[a].w);
   for (const i of order) {
-    const span = Math.ceil((cells[i].w + GAP) / COLUMN);
+    const span = Math.ceil((cells[i].w + RIM * 2) / COLUMN);
     if (span > columns)
       throw Error(`boss piece ${cells[i].w} px wide is wider than the page`);
     let best = { x: 0, y: Infinity };
@@ -159,22 +241,48 @@ function pack(cells: { w: number; h: number }[]) {
       const y = Math.max(...skyline.subarray(c, c + span));
       if (y < best.y) best = { x: c, y };
     }
-    skyline.fill(best.y + cells[i].h + GAP, best.x, best.x + span);
-    spots[i] = { x: best.x * COLUMN, y: best.y };
+    skyline.fill(best.y + cells[i].h + RIM * 2, best.x, best.x + span);
+    spots[i] = { x: best.x * COLUMN + RIM, y: best.y + RIM };
   }
   return { spots, height: Math.max(...skyline) };
 }
 
 export function paintAtlas(specs: PieceSpec[]): Atlas {
-  const pieces = specs.map(paintPiece);
-  const { spots, height } = pack(pieces.map((p) => p.cell));
+  const painted = new Map<string, Painted>();
+  for (const spec of specs) {
+    if (painted.has(spec.name))
+      throw Error(`boss piece "${spec.name}" is painted twice`);
+    painted.set(spec.name, paintPiece(spec));
+  }
+  // A cover that was wiped itself hides a little less: never too much.
+  for (const piece of painted.values()) {
+    wipeHidden(piece, painted);
+    wipeRoot(piece, painted);
+  }
+  const cells = [...painted.values()].map(cut);
+  const all = cells.flat(),
+    { spots, height } = pack(all.map((c) => c.cell));
   const { canvas, ctx } = surface(PAGE_WIDTH, height, "a boss's atlas page");
   const frames: Atlas["frames"] = {};
-  pieces.forEach(({ name, art, cell, q, ox, oy }, i) => {
-    const { x, y } = spots[i];
-    ctx.drawImage(art, cell.x, cell.y, cell.w, cell.h, x, y, cell.w, cell.h);
-    if (frames[name]) throw Error(`boss piece "${name}" is painted twice`);
+  all.forEach(({ name, art, cell, q, ox, oy }, i) => {
+    const { x, y } = spots[i],
+      w = cell.w + RIM * 2,
+      h = cell.h + RIM * 2;
+    ctx.drawImage(
+      art,
+      cell.x - RIM,
+      cell.y - RIM,
+      w,
+      h,
+      x - RIM,
+      y - RIM,
+      w,
+      h,
+    );
     frames[name] = { x, y, w: cell.w, h: cell.h, q, ox, oy };
   });
-  return { canvas, frames };
+  const splits: Splits = {};
+  for (const [first, ...rest] of cells)
+    if (rest.length) splits[first.name] = rest.map((c) => c.name);
+  return { canvas, frames, splits };
 }
