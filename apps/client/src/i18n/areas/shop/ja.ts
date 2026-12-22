@@ -10,7 +10,6 @@ const lines: Lines<typeof shop> = {
   "shop.preview.kind.aura": "オーラ",
   "shop.preview.kind.entrance": "登場演出",
   "shop.preview.kind.victory": "フィナーレ",
-  "shop.preview.kind.knockout": "KO演出",
   "shop.preview.kind.title": "称号",
   "shop.preview.kind.item": "アイテム",
   "shop.preview.newLook": "{champion}の新しい見た目",
@@ -1186,12 +1185,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小道の果て登場",
   "shop.reward.trails-end-entrance.text":
     "岩がドスンと落ちて、もふもふの羊毛に弾け、琥珀の火花が散る。ストーンウール谷の星を全部集めた証",
-  "shop.reward.woolly-boulder-finish": "もふもふ岩のKO演出",
-  "shop.reward.woolly-boulder-finish.text":
-    "KOすると、もふもふの岩が降ってくる。ほとんど毛なのに、Cragmuffは山だと言い張る",
-  "shop.reward.royal-bubble-finish": "ロイヤルバブルのKO演出",
-  "shop.reward.royal-bubble-finish.text":
-    "KOすると、王の命令で泡が相手を持ち上げて、ぽんっと割れる。Tidelotlいわくパレード",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",

@@ -21,7 +21,7 @@ test("the finishes' sounds sit at their recipes' level, under the knockout's hit
       src("apps/client/src/sounds/sound-files.ts")
     );
     const { FINISH_RECIPES } = await import(
-      src("apps/client/src/knockout-sounds.ts")
+      src("apps/client/src/sounds/knockout-sounds.ts")
     );
     const { hitRecipe } = await import(src("apps/client/src/sfx-recipes.ts"));
     const recipeDb = async (recipe: unknown) =>

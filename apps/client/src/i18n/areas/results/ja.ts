@@ -71,7 +71,6 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "オーラ",
   "results.slot.entrance": "登場演出",
   "results.slot.victory": "勝利ポーズ",
-  "results.slot.knockout": "KO演出",
   "results.slot.coins": "コイン",
   "results.slot.shards": "虚空のカケラ",
   "results.reveal.bossRaids": "ボスレイド",

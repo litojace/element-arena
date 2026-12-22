@@ -166,12 +166,10 @@ const lines: Lines<typeof fighters> = {
   "fighters.slot.entrance": "Entrada",
   "fighters.slot.victory": "Victoria",
   "fighters.slot.frame": "Marco",
-  "fighters.slot.knockout": "Remate",
   "fighters.slot.none.aura": "Sin aura",
   "fighters.slot.none.entrance": "Sin entrada",
   "fighters.slot.none.victory": "Sin victoria",
   "fighters.slot.none.frame": "Sin marco",
-  "fighters.slot.none.knockout": "Sin remate",
   "fighters.slot.more.champion": "{n} skins más de {fighter}",
   "fighters.slot.more.aura": "{n} auras más",
   "fighters.slot.more.entrance": "{n} entradas más",
@@ -333,8 +331,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.emptyRaid":
     "Compra piezas en la Tienda o gánalas a los jefes de raid.",
   "fighters.wardrobe.empty": "Compra piezas en la Tienda para ponértelas aquí.",
-  "fighters.wardrobe.emptyStory":
-    "Gánalo en el modo Historia: con todas las estrellas de un capítulo llega el remate de su Guardián.",
 
   "fighters.cart.aria.one": "Carrito: {n} artículo, {coins} monedas",
   "fighters.cart.aria.other": "Carrito: {n} artículos, {coins} monedas",

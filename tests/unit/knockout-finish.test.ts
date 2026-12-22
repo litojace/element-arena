@@ -16,11 +16,12 @@ import {
   KnockoutFinishes,
   finishFor,
 } from "../../apps/client/src/battle/knockout-finish";
+import { circleRound } from "../../apps/client/src/animation/ink-circle";
 import type { Fx } from "../../apps/client/src/fx-engine";
 import {
   FINISH_RECIPES,
   finishCall,
-} from "../../apps/client/src/knockout-sounds";
+} from "../../apps/client/src/sounds/knockout-sounds";
 import {
   GROUND_REACH,
   KNOCKOUT_FINISHES,
@@ -162,7 +163,15 @@ describe("whose finish plays", () => {
 });
 
 describe("playing one", () => {
-  const at = { x: 400, y: 300, feetY: 330, scale: 0.7, depth: 2.03, hp: 0 };
+  const at = {
+    x: 400,
+    y: 300,
+    feetY: 330,
+    scale: 0.7,
+    depth: 2.03,
+    hp: 0,
+    rig: { inkCircle: () => ({ x: 9, y: -8, r: 50 }) },
+  };
   function stage(phase: string, reduced = false) {
     const layers: any[] = [];
     const fx = {
@@ -198,8 +207,8 @@ describe("playing one", () => {
     expect(shows.lift("a", 1700, false)).toBe(0);
     shows.draw(fx, "b", at, 2100);
     expect(play.mock.calls.map((c) => c[0])).toEqual([
-      "finish-bubble",
-      "finish-pop",
+      "story-finish-bubble",
+      "story-finish-pop",
     ]);
     // Over: nothing more is drawn or held.
     const before = layers.length;
@@ -219,7 +228,7 @@ describe("playing one", () => {
   });
   it("Reduce motion: one held picture that fades in and out", () => {
     const { shows, fx, layers } = stage("intermission", true);
-    for (const now of [1010, 1600, 1900, 2500]) shows.draw(fx, "b", at, now);
+    for (const now of [1010, 1500, 1700, 2310]) shows.draw(fx, "b", at, now);
     const [a, , b, , c, , d] = layers;
     expect(b.drawn).toEqual(c.drawn);
     expect(a.alpha).toBeLessThan(0.1);
@@ -295,11 +304,78 @@ describe.each(FINISHES)("%s", (id, finish) => {
   });
 });
 
+describe("a finish's show", () => {
+  it.each(FINISHES)("%s has said it all when the next screen comes", (_, f) => {
+    // 1.1 s after the knockout, of which the hit's own freeze takes a tenth.
+    for (const c of f.cues) expect(c.at).toBeLessThan(0.9);
+    expect(f.length).toBeGreaterThan(1.1);
+  });
+  it("Tidelotl's bubble holds everything the fallen fighter draws", () => {
+    const bubble = KNOCKOUT_FINISHES["royal-bubble-finish"];
+    // The smallest champion, the biggest, and one in a winged costume.
+    for (const body of [
+      { x: 14, y: -34, r: 37 },
+      { x: 18, y: -26, r: 56 },
+      { x: -11, y: -40, r: 80 },
+    ])
+      for (let t = 0.25; t < 0.8; t += 0.02) {
+        const { g, drawn } = recorder();
+        bubble.full(recorder().g, g, t, true, body);
+        // The water itself: the widest filled shape.
+        const skin = drawn
+          .filter((d) => d.filled)
+          .reduce((a, b) => (b.rx > a.rx ? b : a));
+        const y = body.y - bubble.lift!(t);
+        const off = Math.hypot(skin.x - body.x, skin.y - y);
+        expect(
+          Math.min(skin.rx, skin.ry) - off,
+          `${body.r} at ${t}`,
+        ).toBeGreaterThan(body.r + 2);
+      }
+  });
+  it("its crown comes once the last hit's number has all but faded", () => {
+    const bubble = KNOCKOUT_FINISHES["royal-bubble-finish"];
+    const above = (t: number) => {
+      const { g, drawn } = recorder();
+      bubble.full(recorder().g, g, t, true, { x: 0, y: -30, r: 45 });
+      const top = -30 - bubble.lift!(t) - 45 - 8;
+      return drawn.some((d) => d.y + d.ry < top && d.alpha > 0.05);
+    };
+    expect(above(0.5)).toBe(false);
+    expect(above(0.75)).toBe(true);
+  });
+});
+
+describe("the circle round a posed fighter", () => {
+  it("holds its parts, turned as they are", () => {
+    const box = {
+      x: 0,
+      y: 0,
+      left: -10,
+      top: -30,
+      width: 20,
+      height: 60,
+      turn: 0,
+    };
+    const up = circleRound([box]),
+      lying = circleRound([{ ...box, turn: Math.PI / 2 }]);
+    expect(up.r).toBeCloseTo(lying.r);
+    expect(up.r).toBeGreaterThanOrEqual(30);
+    expect(up.r).toBeLessThan(33);
+    const two = circleRound([box, { ...box, x: 100 }]);
+    expect(two.x).toBeCloseTo(50, 0);
+    expect(two.r).toBeGreaterThan(58);
+  });
+  it("is nothing for a fighter that draws nothing", () => {
+    expect(circleRound([])).toEqual({ x: 0, y: 0, r: 0 });
+  });
+});
+
 it("a finish's sound: quieter while others fight, and from its side", () => {
   const spot = { x: 1400, y: 450 },
     ear = { me: "a", x: 400, y: 450 };
-  const full = finishCall("finish-pop", spot, ear, false),
-    small = finishCall("finish-pop", spot, ear, true);
+  const full = finishCall("story-finish-pop", spot, ear, false),
+    small = finishCall("story-finish-pop", spot, ear, true);
   expect(small.volume).toBeLessThan(full.volume);
   expect(small.priority).toBe(1);
   expect(full.pan).toBeGreaterThan(0);

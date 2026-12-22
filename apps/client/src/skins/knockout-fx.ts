@@ -147,21 +147,22 @@ const CRACKS: readonly (readonly [number, number][])[] = [
   [[0.97, -0.24], [0.66, -0.12], [0.52, 0.1], [0.28, 0.06], HEART],
   [[-0.46, 0.94], [-0.3, 0.62], [-0.36, 0.42], [-0.1, 0.34], HEART],
 ].map((c) => c.map(([x, y]) => [x, y] as [number, number]));
-/** Its wool cap's balls: x, y, size (shares of the half width). */
+/** Its wool cap's balls, over the top third, hanging lower on one side:
+ * x, y, size (shares of the half width). */
 const CAP: readonly [number, number, number][] = [
-  [-0.78, -0.42, 0.25],
-  [-0.5, -0.36, 0.23],
-  [-0.2, -0.3, 0.25],
-  [0.12, -0.34, 0.24],
-  [0.44, -0.32, 0.25],
-  [0.76, -0.42, 0.25],
-  [-0.68, -0.76, 0.27],
-  [-0.32, -1, 0.31],
-  [0.1, -1.06, 0.33],
-  [0.48, -0.94, 0.3],
-  [0.74, -0.7, 0.25],
-  [-0.2, -0.68, 0.34],
-  [0.24, -0.68, 0.34],
+  [-0.7, -0.62, 0.21],
+  [-0.46, -0.5, 0.2],
+  [-0.2, -0.64, 0.2],
+  [0.06, -0.7, 0.2],
+  [0.32, -0.6, 0.21],
+  [0.56, -0.42, 0.2],
+  [0.76, -0.56, 0.19],
+  [-0.56, -0.86, 0.23],
+  [-0.24, -1, 0.26],
+  [0.12, -1.04, 0.28],
+  [0.46, -0.92, 0.26],
+  [0.68, -0.74, 0.2],
+  [0.2, -0.82, 0.26],
 ];
 
 /** Points in a boulder of half width `w` and half height `h` at (x, y). */
@@ -187,9 +188,14 @@ function boulder(
   g.fillStyle(STONE, 1).fillPoints(rock, true);
   // Its flat faces: light on the upper left, shade underneath.
   g.fillStyle(STONE_LIGHT, 1).fillPoints(
-    [ROCK[0], ROCK[1], ROCK[2], [-0.3, -0.5], [-0.42, -0.02], [-0.72, 0.2]].map(
-      (p) => at(p as [number, number]),
-    ),
+    [
+      ROCK[0],
+      ROCK[1],
+      ROCK[2],
+      [-0.1, -0.6],
+      [-0.16, -0.08],
+      [-0.62, 0.14],
+    ].map((p) => at(p as [number, number])),
     true,
   );
   g.fillStyle(STONE_DARK, 1).fillPoints(
@@ -246,42 +252,61 @@ function boulder(
   if (!rich) return;
   g.lineStyle(1.5, WOOL_SHADE, 1);
   for (const [u, v] of [
-    [-0.4, -0.86],
-    [0.2, -0.98],
-    [0.56, -0.62],
-    [-0.08, -0.52],
-    [-0.62, -0.5],
+    [-0.42, -0.84],
+    [0.12, -1.02],
+    [0.5, -0.76],
+    [0.02, -0.76],
   ]) {
     const p = at([u, v]);
     g.beginPath()
-      .arc(p.x, p.y, w * 0.09, 0.4, Math.PI * 1.5)
+      .arc(p.x, p.y, w * 0.08, 0.4, Math.PI * 1.5)
       .strokePath();
   }
 }
 
+/** A shape with its corners cut by `cut` of each side (0: as it was). */
+function chipped(pts: readonly Pt[], cut: number): Pt[] {
+  return pts.flatMap((p, i) =>
+    [pts[(i + pts.length - 1) % pts.length], pts[(i + 1) % pts.length]].map(
+      (q) => ({ x: p.x + (q.x - p.x) * cut, y: p.y + (q.y - p.y) * cut }),
+    ),
+  );
+}
+
 /** The bare stone coming apart: `k` 0 (whole) → 1 (gone). */
 function rubble(g: G, x: number, y: number, w: number, h: number, k: number) {
-  const size = 1 - easeIn(k);
+  // Pieces shrink to lumps as they part, and lie a moment before they go.
+  const size = (1 - 0.48 * easeOut(span(k, 0, 0.45))) * (1 - span(k, 0.7, 1));
   if (size < 0.06) return;
   const at = placed(0, 0, w, h);
   CHUNKS.forEach((corners, i) => {
     const pts = [HEART, ...corners.map((c) => ROCK[c])].map(at);
     const cx = pts.reduce((n, p) => n + p.x, 0) / pts.length,
       cy = pts.reduce((n, p) => n + p.y, 0) / pts.length;
-    const out = easeOut(k),
-      turn = (cx < 0 ? -1 : 1) * out * (0.5 + hash(i) * 0.6),
+    const out = easeOut(span(k, 0, 0.7)),
+      side = cx < 0 ? -1 : 1,
+      turn = side * out * (0.7 + hash(i) * 1.1),
       c = Math.cos(turn),
       s = Math.sin(turn);
-    // Out to its side, up a little, then down to the ground.
-    const px = x + cx * (1 + 0.75 * out),
-      py = y + cy * (1 - out) + (h * 0.8 * out - Math.sin(k * Math.PI) * 15);
-    const shape = pts.map((p) => {
-      const u = (p.x - cx) * size,
-        v = (p.y - cy) * size;
-      return { x: px + u * c - v * s, y: py + u * s + v * c };
-    });
-    g.fillStyle([STONE_LIGHT, STONE, STONE_DARK, STONE_DARK, STONE][i], 1);
+    // Out to its side in a low arc, down onto the ground.
+    const far = w * (0.72 + 0.42 * hash(i + 4)),
+      px = x + cx + (side * far * 1.15 - cx) * out,
+      py =
+        y +
+        cy * (1 - out) +
+        h * (0.62 + 0.3 * hash(i + 2)) * out -
+        Math.sin(out * Math.PI) * 24;
+    const lump = (scale: number, dx: number, dy: number) =>
+      chipped(pts, 0.28 * span(k, 0, 0.3)).map((p) => {
+        const u = (p.x - cx) * size * scale + dx,
+          v = (p.y - cy) * size * scale + dy;
+        return { x: px + u * c - v * s, y: py + u * s + v * c };
+      });
+    g.fillStyle(i === 0 ? STONE : STONE_DARK, 1);
+    const shape = lump(1, 0, 0);
     g.fillPoints(shape, true);
+    g.fillStyle(i === 0 ? STONE_LIGHT : STONE, 1);
+    g.fillPoints(lump(0.68, -w * 0.05 * size, -w * 0.06 * size), true);
     g.lineStyle(2.2 * size + 0.2, INK, 1).strokePoints(shape, true, true);
   });
 }
@@ -310,12 +335,12 @@ const woollyBoulder: KnockoutFinish = {
   length: 1.35,
   still: 0.4,
   reach: { w: 118, h: 98, feet: 0.84 },
-  cues: [{ at: LAND, sound: "finish-boulder" }],
+  cues: [{ at: LAND, sound: "story-finish-boulder" }],
   full(behind, front, t, rich, body = USUAL) {
     const x = body.x,
       fit = Math.max(0.9, Math.min(1.5, body.r / USUAL.r)),
       w = BOULDER * fit,
-      h = w * 0.86;
+      h = w * 0.92;
     // Its shadow gathers under it as it drops.
     const near = span(t, 0, LAND);
     const gone = span(t, BURST, BURST + 0.2);
@@ -323,23 +348,19 @@ const woollyBoulder: KnockoutFinish = {
       .fillStyle(0x1b120c, 0.34 * near * (1 - gone))
       .fillEllipse(x, 2, w * (0.8 + 1.5 * near), w * (0.8 + 1.5 * near) * 0.36);
     // Dust thrown out along the ground: a hard landing.
-    const dust = span(t, LAND, LAND + 0.45);
+    const dust = span(t, LAND, LAND + 0.5);
     if (dust > 0 && dust < 1)
       for (const side of [-1, 1])
-        for (let i = 0; i < (rich ? 5 : 2); i++) {
-          const far = w * 0.8 + (18 + i * 10) * easeOut(dust),
-            size = (15 - i * 1.6) * (0.55 + 0.6 * easeOut(dust));
-          (i % 2 ? behind : front)
+        for (let i = 0; i < (rich ? 6 : 3); i++) {
+          const far = w * (0.72 + 0.09 * i) + (20 + i * 8) * easeOut(dust),
+            size = (20 - i * 1.9) * (0.5 + 0.6 * easeOut(dust)),
+            up = (2 + ((i * 7) % 5) * 5) * easeOut(dust);
+          (i % 3 === 1 ? behind : front)
             .fillStyle(
-              i % 2 ? 0xbfa988 : 0xe0cdab,
-              0.7 * (1 - dust) * span(dust, 0, 0.1),
+              i % 2 ? 0xc9b694 : 0xeadcc0,
+              0.85 * (1 - easeIn(dust)) * span(dust, 0, 0.08),
             )
-            .fillEllipse(
-              x + side * far,
-              3 - (3 + (i % 3) * 7) * easeOut(dust),
-              size * 1.5,
-              size,
-            );
+            .fillEllipse(x + side * far, 4 - up, size * 1.35, size);
         }
     // The jolt: short strokes kicked up at either side, gone at once.
     const jolt = span(t, LAND, LAND + 0.16);
@@ -407,14 +428,14 @@ const woollyBoulder: KnockoutFinish = {
     });
     if (rich)
       // A few light ones drift down last.
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 4; i++) {
         const k = span(t, BURST, 1.2),
-          side = (i - 2) * 19 * fit;
+          side = (i - 1.5) * 23 * fit;
         tuft(
           front,
           x + side * easeOut(k) + Math.sin(t * 7 + i * 2) * 4,
-          -48 * fit -
-            34 * easeOut(span(k, 0, 0.4)) * (0.6 + hash(i + 9) * 0.5) +
+          -40 * fit -
+            60 * easeOut(span(k, 0, 0.45)) * (0.15 + hash(i + 9) * 0.85) +
             74 * k * k,
           (3.4 + hash(i + 3) * 1.8) * (1 - easeIn(k)),
           i,
@@ -423,7 +444,7 @@ const woollyBoulder: KnockoutFinish = {
       }
   },
   groundLength: 1.1,
-  groundCues: [{ at: 0.05, sound: "finish-boulder" }],
+  groundCues: [{ at: 0.05, sound: "story-finish-boulder" }],
   ground(g, t, rich) {
     // Tufts of wool puff out from under them and lie scattered.
     const end = 1 - easeIn(span(t, 0.75, 1.1));
@@ -494,10 +515,10 @@ function crown(g: G, x: number, y: number, s: number, turn: number, a: number) {
 
 /** It has closed round them here (s), and pops here. */
 const CLOSED = 0.2,
-  POP = 0.88;
+  POP = 0.82;
 /** The crown comes down on it here: once the last hit's number has faded
  * (0.65 s, battle/scene-events.ts), which floats up right where it sits. */
-const CROWNED = [0.44, 0.62] as const;
+const CROWNED = [0.55, 0.66] as const;
 /** The bubble's skin stands this far off the fighter in it. */
 const ROOM = 6;
 /** How high the royal order lifts them, in units: a hand. */
@@ -509,13 +530,13 @@ const bubbleLift = (t: number) =>
     : HAND * (1 - easeIn(span(t, POP, POP + 0.16)));
 /** The crown of droplets: where each stands over them as it forms. */
 const CROWN_DROPS: [number, number][] = [
-  [-27, -16],
-  [-18, -30],
-  [-9, -22],
-  [0, -38],
-  [9, -22],
-  [18, -30],
-  [27, -16],
+  [-32, -34],
+  [-22, -52],
+  [-11, -42],
+  [0, -62],
+  [11, -42],
+  [22, -52],
+  [32, -34],
 ];
 const royalBubble: KnockoutFinish = {
   length: 1.35,
@@ -523,8 +544,8 @@ const royalBubble: KnockoutFinish = {
   reach: { w: 126, h: 146, feet: 0.94 },
   lift: bubbleLift,
   cues: [
-    { at: 0.02, sound: "finish-bubble" },
-    { at: POP, sound: "finish-pop" },
+    { at: 0.02, sound: "story-finish-bubble" },
+    { at: POP, sound: "story-finish-pop" },
   ],
   full(behind, front, t, rich, body = USUAL) {
     const cx = body.x,
@@ -587,7 +608,7 @@ const royalBubble: KnockoutFinish = {
       crown(
         front,
         cx,
-        cy - ry - 2 - (1 - easeIn(down)) * 20,
+        cy - ry - 2 - (1 - easeIn(down)) * 13,
         on,
         wob * 2,
         clamp01(on),
@@ -612,7 +633,7 @@ const royalBubble: KnockoutFinish = {
       }
     // Its droplets make one last crown over them, then fall as rain.
     const form = easeOut(span(t, POP, POP + 0.14)),
-      fall = easeIn(span(t, POP + 0.2, 1.35)),
+      fall = easeIn(span(t, POP + 0.24, 1.35)),
       a = 1 - span(t, 1.18, 1.35);
     CROWN_DROPS.forEach(([dx, dy], i) => {
       const y = top + dy * form + fall * (46 + hash(i) * 14);
@@ -620,7 +641,7 @@ const royalBubble: KnockoutFinish = {
         front,
         cx + dx * (0.4 + 0.6 * form),
         y,
-        (i % 2 ? 3.6 : 2.8) * (0.5 + 0.5 * form),
+        (i % 2 ? 4.4 : 3.4) * (0.5 + 0.5 * form),
         -Math.PI / 2,
         a * clamp01(form * 3),
       );
@@ -637,7 +658,7 @@ const royalBubble: KnockoutFinish = {
     );
   },
   groundLength: 1.1,
-  groundCues: [{ at: 0.45, sound: "finish-pop" }],
+  groundCues: [{ at: 0.45, sound: "story-finish-pop" }],
   ground(g, t, rich) {
     // A few little bubbles come up beside them, one after another, and pop
     // into drops. Small and uneven on purpose: one big round bubble on the

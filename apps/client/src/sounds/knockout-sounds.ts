@@ -1,16 +1,16 @@
 /**
  * The knockout finishes' sounds (skins/knockout-fx.ts says when each plays):
- * recordings (sounds/sound-files.ts), each with the recipe that plays where
+ * recordings (sound-files.ts), each with the recipe that plays where
  * its file can't be had. They sit under the knockout's own hit.
  */
-import { heardFrom, type SoundCall, type SoundView } from "./battle-sounds";
-import type { SfxRecipe } from "./sfx";
-import { fromDb } from "./sfx-recipes";
-import type { FinishSoundId } from "./sounds/sound-files";
+import { heardFrom, type SoundCall, type SoundView } from "../battle-sounds";
+import type { SfxRecipe } from "../sfx";
+import { fromDb } from "../sfx-recipes";
+import type { FinishSoundId } from "./sound-files";
 
 export const FINISH_RECIPES: Record<FinishSoundId, SfxRecipe> = {
   // A dull thump with cloth over it.
-  "finish-boulder": {
+  "story-finish-boulder": {
     gain: fromDb(11.4),
     layers: [
       { tone: "sine", from: 170, to: 55, length: 0.28, level: 0.4 },
@@ -24,7 +24,7 @@ export const FINISH_RECIPES: Record<FinishSoundId, SfxRecipe> = {
     ],
   },
   // A round bubble coming up.
-  "finish-bubble": {
+  "story-finish-bubble": {
     gain: fromDb(-1),
     layers: [
       {
@@ -38,7 +38,7 @@ export const FINISH_RECIPES: Record<FinishSoundId, SfxRecipe> = {
     ],
   },
   // It pops.
-  "finish-pop": {
+  "story-finish-pop": {
     gain: fromDb(6.3),
     layers: [
       {

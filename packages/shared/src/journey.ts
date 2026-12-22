@@ -419,7 +419,7 @@ export const STORY_ENTRANCE = rewardItem(
 export const KEEPER_KNOCKOUT = {
   cragmuff: rewardItem(
     "woolly-boulder-finish",
-    "Woolly Boulder finish",
+    "Woolly Boulder",
     "knockout",
     "Knock someone out and a woolly boulder drops in. It's mostly fluff. Cragmuff insists it's a mountain",
     "#d9a35b",
@@ -427,7 +427,7 @@ export const KEEPER_KNOCKOUT = {
   ),
   tidelotl: rewardItem(
     "royal-bubble-finish",
-    "Royal Bubble finish",
+    "Royal Bubble",
     "knockout",
     "Knock someone out and a bubble lifts them up by royal order, then pops. Tidelotl calls it a parade",
     "#4fc3e8",

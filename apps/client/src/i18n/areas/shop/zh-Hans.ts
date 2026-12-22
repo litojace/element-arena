@@ -10,7 +10,6 @@ const lines: Lines<typeof shop> = {
   "shop.preview.kind.aura": "光环",
   "shop.preview.kind.entrance": "登场",
   "shop.preview.kind.victory": "终结特效",
-  "shop.preview.kind.knockout": "击倒特效",
   "shop.preview.kind.title": "称号",
   "shop.preview.kind.item": "物品",
   "shop.preview.newLook": "{champion}的新造型",
@@ -1112,12 +1111,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
     "一块巨石“咚”地落下，炸成蓬松羊毛，溅出琥珀火花。石绒谷的星星全拿满，一看就懂",
-  "shop.reward.woolly-boulder-finish": "毛绒巨石击倒特效",
-  "shop.reward.woolly-boulder-finish.text":
-    "击倒对手，就有一块毛绒巨石掉下来。其实全是绒毛，但 Cragmuff 坚称那是一座山",
-  "shop.reward.royal-bubble-finish": "皇家泡泡击倒特效",
-  "shop.reward.royal-bubble-finish.text":
-    "击倒对手，泡泡就奉旨把 TA 托起来，然后啵地破掉。Tidelotl 管这叫游行",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

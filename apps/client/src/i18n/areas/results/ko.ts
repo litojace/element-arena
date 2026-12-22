@@ -72,7 +72,6 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "오라",
   "results.slot.entrance": "등장 효과",
   "results.slot.victory": "승리 포즈",
-  "results.slot.knockout": "KO 연출",
   "results.slot.coins": "코인",
   "results.slot.shards": "공허의 조각",
   "results.reveal.bossRaids": "보스 레이드",

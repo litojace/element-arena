@@ -21,7 +21,6 @@ export const shop = {
   "shop.preview.kind.aura": "Aura",
   "shop.preview.kind.entrance": "Entrance",
   "shop.preview.kind.victory": "Finale",
-  "shop.preview.kind.knockout": "Knockout finish",
   "shop.preview.kind.title": "Title",
   "shop.preview.kind.item": "Item",
   "shop.preview.newLook": "A fresh look for {champion}",
@@ -1246,12 +1245,6 @@ export const shop = {
   "shop.reward.trails-end-entrance": "Trail's End entrance",
   "shop.reward.trails-end-entrance.text":
     "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
-  "shop.reward.woolly-boulder-finish": "Woolly Boulder finish",
-  "shop.reward.woolly-boulder-finish.text":
-    "Knock someone out and a woolly boulder drops in. It's mostly fluff. Cragmuff insists it's a mountain",
-  "shop.reward.royal-bubble-finish": "Royal Bubble finish",
-  "shop.reward.royal-bubble-finish.text":
-    "Knock someone out and a bubble lifts them up by royal order, then pops. Tidelotl calls it a parade",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

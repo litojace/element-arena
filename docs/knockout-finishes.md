@@ -5,10 +5,10 @@ when you knock an opponent out, about a second plays over them in the style
 of a chapter's Keeper. Everyone in the match sees it. Looks only: no power,
 never sold in the Shop.
 
-| Finish                | Keeper   | Where it comes from      | What plays                                                                      |
-| --------------------- | -------- | ------------------------ | ------------------------------------------------------------------------------- |
-| Woolly Boulder finish | Cragmuff | Chapter 1, 24-star chest | A woolly boulder drops with a thud, bursts, and leaves them lying in its fluff  |
-| Royal Bubble finish   | Tidelotl | Chapter 2 (not out yet)  | A bubble closes round them, lifts them a hand high under a tiny crown, and pops |
+| Finish         | Keeper   | Where it comes from      | What plays                                                                                                       |
+| -------------- | -------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Woolly Boulder | Cragmuff | Chapter 1, 24-star chest | A gray boulder in a wool cap drops with a thud, breaks along its cracks, and leaves them lying in a nest of wool |
+| Royal Bubble   | Tidelotl | Chapter 2 (not out yet)  | A bubble closes round them, lifts them a hand high under a tiny crown, and pops                                  |
 
 ## When it plays
 
@@ -26,10 +26,16 @@ the Spire, Story stages in those rooms included.
   the footprint).
 
 It never slows, delays or moves anything: no camera, no timer, no input. The
-break between rounds and the results come in when they always did, on the
-knockout itself: with upgrades to pick, the break dims the court and its cards
-cover the middle, and the results cover it whole.
+break between rounds and the results wait 1.1 s after any knockout that ends
+the round, finish or not ([knockout-pause.md](knockout-pause.md)); a finish is
+drawn to have said what it has to say by then, and its last bits fade under
+the screen coming in. The hit's own freeze (about 0.1 s) counts in that time.
 
+- **It fits who it plays over.** `inkCircle` (the rig) gives the circle round
+  the fallen fighter as it lies, costume included; the bubble is centred on it
+  and stands 6 units off it, and the boulder grows with it.
+- **The last hit's number** floats up over the fighter for 0.65 s, so nothing
+  that matters is drawn there before it has faded (Tidelotl's crown).
 - **Low graphics:** fewer pieces (`rich` false).
 - **Reduce motion:** one held picture that fades in and out.
 - **Older apps** don't know the slot: the server sends the worn finish in
@@ -46,25 +52,20 @@ it once you own a finish, and to everyone once Story mode is out
 
 1. Its item in `journey.ts` (`KEEPER_KNOCKOUT`), with a migration for its row
    in `arena_shop_items` and its words in six languages.
-2. Its drawing in `skins/knockout-fx.ts`: a pure function of time, plain
+2. Its words in `i18n/areas/story/` and its recordings named `story-finish-*`,
+   so the iPhone app leaves them out with the story's while Story mode is off.
+3. Its drawing in `skins/knockout-fx.ts`: a pure function of time, plain
    Graphics calls only (no texture, no glow sprite), so a fight makes nothing
    and the Wardrobe and the tiles draw the same picture.
-3. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, and a
+4. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, and a
    recipe in `knockout-sounds.ts`. `tests/visual/finish-sounds.spec.ts` holds
    them at their recipe's level and under the knockout's own hit.
-4. Its place in a chapter's chest.
-5. Clips: `scripts/finish-video/` (README there). Look at them frame by frame,
+5. Its place in a chapter's chest.
+6. Clips: `scripts/finish-video/` (README there). Look at them frame by frame,
    zoomed.
 
 ## Is the fallen fighter on your screen?
 
-`scripts/finish-video/ko-in-view.ts` plays bot duels on the real courts with
-the game's follow camera on the winner, at 844×390 (22 Dec 2026, the
-human-like bot):
-
-| Duels                                              | Rounds a knockout ended | On screen | On screen, clear of the touch controls |
-| -------------------------------------------------- | ----------------------: | --------: | -------------------------------------: |
-| Every pairing                                      |                     614 |       87% |                                    71% |
-| Long range against long range (basic reaches 600+) |                     518 |       63% |                                    25% |
-
-The fallen player always sees it: their own camera is on them.
+`scripts/finish-video/ko-in-view.ts` measures it with bot duels; the numbers
+are in [knockout-pause.md](knockout-pause.md). The fallen player always sees
+it: their own camera is on them.

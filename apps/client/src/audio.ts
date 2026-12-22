@@ -29,7 +29,7 @@ import {
   type SoundCall,
   type SoundView,
 } from "./battle-sounds";
-import { finishCall } from "./knockout-sounds";
+import { finishCall } from "./sounds/knockout-sounds";
 // The soundtrack's recordings (music-files.ts), quiet until one is decoded,
 // and synthesized combat effects (sfx-recipes.ts).
 /**

@@ -110,7 +110,9 @@ for (const scene of SCENES)
         w.__arena = a;
         w.__tick = () => {
           a.tick();
-          w.__snap = m.packSnapshot(a.snapshot());
+          // A copy, as the wire gives: the arena's own events list would grow
+          // inside the snapshot before.
+          w.__snap = structuredClone(m.packSnapshot(a.snapshot()));
           w.__push();
         };
         w.__ko = () => {

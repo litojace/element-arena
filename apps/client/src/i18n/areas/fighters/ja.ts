@@ -165,12 +165,10 @@ const lines: Lines<typeof fighters> = {
   "fighters.slot.entrance": "登場",
   "fighters.slot.victory": "勝利",
   "fighters.slot.frame": "フレーム",
-  "fighters.slot.knockout": "KO",
   "fighters.slot.none.aura": "オーラなし",
   "fighters.slot.none.entrance": "登場なし",
   "fighters.slot.none.victory": "勝利ポーズなし",
   "fighters.slot.none.frame": "フレームなし",
-  "fighters.slot.none.knockout": "KO演出なし",
   "fighters.slot.more.champion": "{fighter}のスキンあと{n}個",
   "fighters.slot.more.aura": "オーラあと{n}個",
   "fighters.slot.more.entrance": "登場あと{n}個",
@@ -329,8 +327,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.emptyRaid":
     "ショップで買うか、レイドボスから手に入れてね。",
   "fighters.wardrobe.empty": "ショップで買うとここで着られるよ。",
-  "fighters.wardrobe.emptyStory":
-    "ストーリーモードで手に入る。章の星を全部集めると、その章のキーパーのKO演出がもらえる。",
 
   "fighters.cart.aria.one": "カート：{n}個、{coins}コイン",
   "fighters.cart.aria.other": "カート：{n}個、{coins}コイン",

@@ -10,7 +10,6 @@ const lines: Lines<typeof shop> = {
   "shop.preview.kind.aura": "Aura",
   "shop.preview.kind.entrance": "Entrada",
   "shop.preview.kind.victory": "Final",
-  "shop.preview.kind.knockout": "Remate KO",
   "shop.preview.kind.title": "Título",
   "shop.preview.kind.item": "Objeto",
   "shop.preview.newLook": "Un look nuevo para {champion}",
@@ -1250,12 +1249,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
     "Una roca cae de golpe, estalla en lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
-  "shop.reward.woolly-boulder-finish": "Remate Roca Lanuda",
-  "shop.reward.woolly-boulder-finish.text":
-    "Deja KO a alguien y le cae una roca lanuda. Es casi todo pelusa, pero Cragmuff jura que es una montaña",
-  "shop.reward.royal-bubble-finish": "Remate Burbuja Real",
-  "shop.reward.royal-bubble-finish.text":
-    "Deja KO a alguien y una burbuja lo eleva por orden real, y luego hace pop. Tidelotl lo llama desfile",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",

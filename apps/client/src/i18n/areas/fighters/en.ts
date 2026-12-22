@@ -170,12 +170,10 @@ export const fighters = {
   "fighters.slot.entrance": "Entrance",
   "fighters.slot.victory": "Victory",
   "fighters.slot.frame": "Frame",
-  "fighters.slot.knockout": "Knockout",
   "fighters.slot.none.aura": "No aura",
   "fighters.slot.none.entrance": "No entrance",
   "fighters.slot.none.victory": "No victory",
   "fighters.slot.none.frame": "No frame",
-  "fighters.slot.none.knockout": "No finish",
   "fighters.slot.more.champion": "{n} more {fighter} skins",
   "fighters.slot.more.aura": "{n} more auras",
   "fighters.slot.more.entrance": "{n} more entrances",
@@ -338,8 +336,6 @@ export const fighters = {
   "fighters.wardrobe.emptyRaid":
     "Buy pieces in the Shop or earn them from raid bosses.",
   "fighters.wardrobe.empty": "Buy pieces in the Shop to wear them here.",
-  "fighters.wardrobe.emptyStory":
-    "Win one in Story mode: every star of a chapter brings its Keeper's finish.",
 
   "fighters.cart.aria.one": "Cart: {n} item, {coins} coins",
   "fighters.cart.aria.other": "Cart: {n} items, {coins} coins",

@@ -72,8 +72,8 @@ revoke all on function public.arena_raid_progress() from public, anon;
 grant execute on function public.arena_raid_progress() to authenticated;
 
 insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, price, active) values
-  ('woolly-boulder-finish', 'look', 'knockout', 'Woolly Boulder finish', 'legendary', null, 0, false),
-  ('royal-bubble-finish', 'look', 'knockout', 'Royal Bubble finish', 'legendary', null, 0, false)
+  ('woolly-boulder-finish', 'look', 'knockout', 'Woolly Boulder', 'legendary', null, 0, false),
+  ('royal-bubble-finish', 'look', 'knockout', 'Royal Bubble', 'legendary', null, 0, false)
 on conflict (id) do update set kind = excluded.kind, slot = excluded.slot, name = excluded.name,
   rarity = excluded.rarity, collection = null, price = 0, active = false;
 

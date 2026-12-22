@@ -1,8 +1,8 @@
 import burstUrl from "./story-burst.m4a";
 import breezeUrl from "./story-breeze.m4a";
-import finishBoulderUrl from "./finish-boulder.m4a";
-import finishBubbleUrl from "./finish-bubble.m4a";
-import finishPopUrl from "./finish-pop.m4a";
+import finishBoulderUrl from "./story-finish-boulder.m4a";
+import finishBubbleUrl from "./story-finish-bubble.m4a";
+import finishPopUrl from "./story-finish-pop.m4a";
 import humUrl from "./story-hum.m4a";
 import patterUrl from "./story-patter.m4a";
 import popUrl from "./story-pop.m4a";
@@ -42,7 +42,8 @@ export type SoundId =
   | "stars-all"
   | FinishSoundId;
 /** The knockout finishes' (knockout-sounds.ts). */
-export type FinishSoundId = "finish-boulder" | "finish-bubble" | "finish-pop";
+export type FinishSoundId =
+  "story-finish-boulder" | "story-finish-bubble" | "story-finish-pop";
 
 export interface SoundFile {
   url: string;
@@ -68,9 +69,9 @@ export const SOUND_FILES: Record<SoundId, SoundFile> = {
   "star-3": { url: star3Url, gain: 0.94 },
   "star-fly": { url: starFlyUrl, gain: 0.071 },
   "stars-all": { url: starsAllUrl, gain: 1.246 },
-  "finish-boulder": { url: finishBoulderUrl, gain: 0.692 },
-  "finish-bubble": { url: finishBubbleUrl, gain: 0.248 },
-  "finish-pop": { url: finishPopUrl, gain: 0.295 },
+  "story-finish-boulder": { url: finishBoulderUrl, gain: 0.692 },
+  "story-finish-bubble": { url: finishBubbleUrl, gain: 0.248 },
+  "story-finish-pop": { url: finishPopUrl, gain: 0.295 },
 };
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */

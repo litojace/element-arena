@@ -165,12 +165,10 @@ const lines: Lines<typeof fighters> = {
   "fighters.slot.entrance": "입장",
   "fighters.slot.victory": "승리",
   "fighters.slot.frame": "프레임",
-  "fighters.slot.knockout": "KO",
   "fighters.slot.none.aura": "오라 없음",
   "fighters.slot.none.entrance": "입장 없음",
   "fighters.slot.none.victory": "승리 연출 없음",
   "fighters.slot.none.frame": "프레임 없음",
-  "fighters.slot.none.knockout": "KO 연출 없음",
   "fighters.slot.more.champion": "{fighter} 스킨 {n}개 더",
   "fighters.slot.more.aura": "오라 {n}개 더",
   "fighters.slot.more.entrance": "입장 {n}개 더",
@@ -328,8 +326,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.owned": "{n}개 보유",
   "fighters.wardrobe.emptyRaid": "상점에서 사거나 레이드 보스에게서 얻어요.",
   "fighters.wardrobe.empty": "상점에서 사면 여기서 입을 수 있어요.",
-  "fighters.wardrobe.emptyStory":
-    "스토리 모드에서 얻어요. 챕터의 별을 전부 모으면 그 키퍼의 KO 연출이 와요.",
 
   "fighters.cart.aria.one": "장바구니: {n}개, {coins}코인",
   "fighters.cart.aria.other": "장바구니: {n}개, {coins}코인",

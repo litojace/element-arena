@@ -10,7 +10,6 @@ const lines: Lines<typeof shop> = {
   "shop.preview.kind.aura": "오라",
   "shop.preview.kind.entrance": "등장",
   "shop.preview.kind.victory": "피날레",
-  "shop.preview.kind.knockout": "KO 연출",
   "shop.preview.kind.title": "칭호",
   "shop.preview.kind.item": "아이템",
   "shop.preview.newLook": "{champion}의 새로운 룩",
@@ -1165,12 +1164,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "오솔길 끝 등장",
   "shop.reward.trails-end-entrance.text":
     "바위가 쿵 떨어져 복슬복슬한 양털로 터지고 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
-  "shop.reward.woolly-boulder-finish": "복슬 바위 KO 연출",
-  "shop.reward.woolly-boulder-finish.text":
-    "KO시키면 복슬복슬한 바위가 떨어져요. 거의 다 털인데 Cragmuff는 산이라고 우겨요",
-  "shop.reward.royal-bubble-finish": "로열 버블 KO 연출",
-  "shop.reward.royal-bubble-finish.text":
-    "KO시키면 왕명에 따라 거품이 상대를 들어 올리고 퐁 터져요. Tidelotl은 퍼레이드래요",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",
