@@ -53,6 +53,7 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { redesignOf } from "../champion-redesign/registry";
+import { headBack } from "../skins/head-seat";
 import {
   floorTail,
   reachLimbs,
@@ -1830,6 +1831,7 @@ export class FighterRig {
         y,
         headX: top.x,
         headY: top.y,
+        headBack: headBack(this.character),
         standing:
           this.groundPointY(y) - this.headPointAtRest(dir, y, HEAD_TOP_ART),
         sc,

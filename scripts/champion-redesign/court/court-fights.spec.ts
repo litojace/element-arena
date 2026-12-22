@@ -57,7 +57,12 @@ for (const fight of [...FIGHTS, SKINNED, ...GOLDMEND])
               });
           }
         },
-        { prepare: (page) => page.clock.install() },
+        {
+          // As the game crops its own: whole-canvas art is still loading
+          // its light layers when the pictures are taken.
+          crops: await measureCrops(browser, looksOf(fight)),
+          prepare: (page) => page.clock.install(),
+        },
       );
     });
 

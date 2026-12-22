@@ -3,8 +3,8 @@ import type { Facing } from "../animation/controller";
 import { REDESIGN_HEAD_SHAPE } from "../champion-redesign/head-shape";
 import { redesignOf } from "../champion-redesign/registry";
 import { PROFILE_HEAD_WIDTH } from "../creature-profile";
-import { layerX, outlineSpan } from "./head-fit";
-import { HEAD_SHAPE, type HeadOutline } from "./head-shape";
+import { layerX, outlineBottom, outlineSpan } from "./head-fit";
+import { HEAD_ROW_STEP, HEAD_SHAPE, type HeadOutline } from "./head-shape";
 import { HEAD } from "./skin-art";
 
 /** How far below its top a skull's middle is taken: about where a band sits. */
@@ -41,4 +41,31 @@ export function headSeat(id: CharacterId, dir: Facing) {
         : seat.cx + (middle(now) - middle(was)) / widened,
     top: seat.top + now.top - was.top,
   };
+}
+
+/** How far back a head reaches in profile (it faces left: its right edge). */
+function backEdge(o: HeadOutline) {
+  let edge = 0;
+  for (let y = o.top; y <= outlineBottom(o); y += HEAD_ROW_STEP)
+    edge = Math.max(edge, outlineSpan(o, y)[1]);
+  return edge;
+}
+const grown = new Map<CharacterId, number>();
+/**
+ * How much further back a redesigned head reaches than today's, in rig units
+ * (half an art unit): what turns behind the back keeps that much more room,
+ * so it covers no more of the head, or of the halo over it (seal-place.ts).
+ */
+export function headBack(id: CharacterId) {
+  if (!redesignOf(id)) return 0;
+  let more = grown.get(id);
+  if (more === undefined) {
+    more =
+      Math.max(
+        0,
+        backEdge(REDESIGN_HEAD_SHAPE[id].left) - backEdge(HEAD_SHAPE[id].left),
+      ) / 2;
+    grown.set(id, more);
+  }
+  return more;
 }

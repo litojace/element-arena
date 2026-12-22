@@ -128,6 +128,10 @@ today's shows, in every view and stage, with the halo over every part of the hea
   (`skins/svg-points.ts`) applies every group's transform. Today's drawings still read the
   outermost one only, which is why facing right some of their pieces sit on the wrong
   side; that is main's to fix.
+- The wheel behind the back is drawn live, not part of the art, so no sheet shows it: look
+  in a fight, in profile. It stands back as far as the new head reaches further back
+  (`headBack`, `skins/head-seat.ts`), or it covers one end of the halo. The Void Knights'
+  seal shares the place.
 - Tools: `goldmend-sheet.ts` (one champion, three stages, today above new),
   `COST_SKIN=goldmend cost.ts`, `court-fights.spec.ts -g "cost goldmend"`.
 

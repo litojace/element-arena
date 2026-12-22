@@ -11,6 +11,13 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
+import { haloCentre } from "../../apps/client/src/skins/goldmend-fx";
+import { headBack } from "../../apps/client/src/skins/head-seat";
+import {
+  SEAL_ACROSS,
+  sealAcross,
+} from "../../apps/client/src/skins/seal-place";
+import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { mainShape, svgPoints } from "../../apps/client/src/skins/svg-points";
 
 /**
@@ -124,6 +131,28 @@ describe("a redesigned champion's Goldmend", () => {
       ys = moonOf(3).map(([, y]) => y);
     expect(+cx).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 0);
     expect(+cy).toBeCloseTo((Math.min(...ys) + Math.max(...ys)) / 2, 0);
+  });
+});
+
+describe("the wheel behind a redesigned back", () => {
+  it("stands back as far as the head grew, and nowhere else today", () => {
+    expect(headBack("glacelle")).toBe(0);
+    useRedesign("glacelle", POLISHED.glacelle!);
+    const more = headBack("glacelle");
+    expect(more).toBeGreaterThan(3);
+    expect(sealAcross({ headBack: more })).toBe(SEAL_ACROSS + more);
+    expect(sealAcross({})).toBe(SEAL_ACROSS);
+    const at = { headX: 200, headY: 60, y: 300, sc: 1 } as FxContext;
+    // Behind it whichever way it faces, and still centered from the front.
+    for (const [angle, side] of [
+      [0, -1],
+      [Math.PI, 1],
+      [Math.PI / 2, 0],
+    ])
+      expect(
+        haloCentre({ ...at, angle, headBack: more }).x -
+          haloCentre({ ...at, angle }).x,
+      ).toBeCloseTo(side * more);
   });
 });
 
