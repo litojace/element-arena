@@ -11,7 +11,15 @@ import { COILWORKS_STREET_SET } from "./coilworks-street";
 import { CONDUCTOR_RING_SET } from "./conductor-ring";
 import { NEON_ROOF_SET } from "./neon-roof";
 import { SWITCHYARD_SET } from "./switchyard";
+import { ARENA_SET } from "./arena";
+import { CAMP_SET } from "./camp";
+import { COLUMNS_SET } from "./columns";
+import { GARDENS_SET } from "./gardens";
+import { HOLLOW_SET } from "./hollow";
+import { SHALLOWS_SET } from "./shallows";
+import { SQUARE_SET } from "./square";
 import { VALE_SET } from "./vale";
+import { WELL_SET } from "./well";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
@@ -22,4 +30,12 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   NEON_ROOF_SET,
   SWITCHYARD_SET,
   CONDUCTOR_RING_SET,
+  COLUMNS_SET,
+  CAMP_SET,
+  HOLLOW_SET,
+  WELL_SET,
+  ARENA_SET,
+  SHALLOWS_SET,
+  SQUARE_SET,
+  GARDENS_SET,
 ];

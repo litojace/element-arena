@@ -1,0 +1,152 @@
+/**
+ * Inkwell Gardens, where it is always night (chapter 3; painted by
+ * scenery/paint/gardens.ts):
+ *
+ * - far: the night sky, the crescent moon, the hills beyond the Yard;
+ * - middle: the garden from the water: the jetty and the quay where the
+ *   cast stands, the teahouse, the hedge maze, the pond, up to the Lantern
+ *   Yard's wall. Its lanterns are out; each group's light is a picture over
+ *   the unlit one.
+ *
+ * Teahouse Row is the same: its sky, its street, what the copies have moved
+ * (gone once the lanterns are lit), its lights.
+ *
+ * The teahouse is indoors, one opaque picture with its lamp burning. The
+ * Lantern Yard is the raid's court from inside its gate: its sky, the yard,
+ * its four posts' light, the copies on its wall, Duskveil's lantern.
+ *
+ * A close shot shows each out of focus (painted so).
+ */
+import {
+  COPIES,
+  CROWD_BOX,
+  copyBox,
+  copyPicture,
+} from "../scenery/gardens-copies";
+import {
+  ROW_LIGHTS,
+  ROW_STRAYS,
+  WIDE_LIGHTS,
+  YARD_LIGHTS,
+} from "../scenery/gardens-lights";
+import type { Backdrop, ScenePiece } from "./backdrop";
+
+const SKY: ScenePiece[] = [{ picture: "gardens-far" }];
+const ROW_SKY: ScenePiece[] = [{ picture: "gardens-row-far" }];
+
+const YARD_SKY: ScenePiece[] = [{ picture: "gardens-yard-far" }];
+
+/** Inkpurr's copies, their grins coming in one by one. */
+const GRINS: ScenePiece[] = COPIES.map((place, i) => ({
+  picture: copyPicture(i),
+  box: copyBox(place),
+  at: place.at,
+}));
+
+export const GARDENS_BACKDROPS = {
+  "gardens-wide": {
+    layers: { far: SKY, mid: [{ picture: "gardens-wide" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-wide-copies": {
+    layers: { far: SKY, mid: [{ picture: "gardens-wide" }, ...GRINS] },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-wide-lit": {
+    layers: {
+      far: SKY,
+      mid: [
+        { picture: "gardens-wide" },
+        { picture: "gardens-wide-near", box: WIDE_LIGHTS.near },
+        { picture: "gardens-wide-middle", box: WIDE_LIGHTS.middle },
+        { picture: "gardens-wide-last", box: WIDE_LIGHTS.far },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-wide-close": {
+    layers: {
+      far: [{ picture: "gardens-far-soft" }],
+      mid: [{ picture: "gardens-wide-soft" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-row": {
+    layers: {
+      far: ROW_SKY,
+      mid: [
+        { picture: "gardens-row" },
+        { picture: "gardens-row-strays", box: ROW_STRAYS },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-row-lit": {
+    layers: {
+      far: ROW_SKY,
+      mid: [
+        { picture: "gardens-row" },
+        { picture: "gardens-row-lit", box: ROW_LIGHTS },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-row-close": {
+    layers: {
+      far: [{ picture: "gardens-row-far-soft" }],
+      mid: [{ picture: "gardens-row-soft" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** One warm lamp: painted with its light, like the lit lanterns. */
+  "gardens-teahouse": {
+    layers: { mid: [{ picture: "gardens-teahouse" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  "gardens-teahouse-close": {
+    layers: { mid: [{ picture: "gardens-teahouse-soft" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The four posts lit, every copy on the wall. */
+  "gardens-yard-crowd": {
+    layers: {
+      far: YARD_SKY,
+      mid: [
+        { picture: "gardens-yard" },
+        { picture: "gardens-yard-posts", box: YARD_LIGHTS.posts },
+        { picture: "gardens-yard-crowd", box: CROWD_BOX },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** After the fight: only Duskveil's lantern, hung on a post. */
+  "gardens-yard-hung": {
+    layers: {
+      far: YARD_SKY,
+      mid: [
+        { picture: "gardens-yard" },
+        { picture: "gardens-yard-hung", box: YARD_LIGHTS.hung },
+        { picture: "gardens-yard-hung-own", box: YARD_LIGHTS.lantern },
+        // Its flame turns from its own teal to amber as it hangs there.
+        {
+          picture: "gardens-yard-hung-warm",
+          box: YARD_LIGHTS.lantern,
+          at: 600,
+          over: 1000,
+        },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+} satisfies Record<string, Backdrop>;

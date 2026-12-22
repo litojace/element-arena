@@ -20,6 +20,10 @@ import { storyC7 } from "./c7-en";
 export const story = {
   ...storyC1,
   ...storyC7,
+import { storyC2 } from "./c2-en";
+import { storyC3 } from "./c3-en";
+  ...storyC2,
+  ...storyC3,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",

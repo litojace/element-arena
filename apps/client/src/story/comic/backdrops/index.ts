@@ -8,7 +8,15 @@ import { CONDUCTOR_RING_BACKDROPS } from "./conductor-ring";
 import { NEON_ROOF_BACKDROPS } from "./neon-roof";
 import { PLAIN_BACKDROPS } from "./plain";
 import { SWITCHYARD_BACKDROPS } from "./switchyard";
+import { ARENA_BACKDROPS } from "./arena";
+import { CAMP_BACKDROPS } from "./camp";
+import { COLUMNS_BACKDROPS } from "./columns";
+import { GARDENS_BACKDROPS } from "./gardens";
+import { HOLLOW_BACKDROPS } from "./hollow";
+import { SHALLOWS_BACKDROPS } from "./shallows";
+import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
+import { WELL_BACKDROPS } from "./well";
 
 /** The files, apart, so a test can see no two use one name. */
 export const BACKDROP_FILES = [
@@ -18,15 +26,31 @@ export const BACKDROP_FILES = [
   NEON_ROOF_BACKDROPS,
   SWITCHYARD_BACKDROPS,
   CONDUCTOR_RING_BACKDROPS,
+  ARENA_BACKDROPS,
+  CAMP_BACKDROPS,
+  COLUMNS_BACKDROPS,
+  GARDENS_BACKDROPS,
+  HOLLOW_BACKDROPS,
+  SHALLOWS_BACKDROPS,
+  SQUARE_BACKDROPS,
+  WELL_BACKDROPS,
 ] as const;
 
 const ALL = {
+  ...ARENA_BACKDROPS,
+  ...CAMP_BACKDROPS,
+  ...COLUMNS_BACKDROPS,
+  ...GARDENS_BACKDROPS,
+  ...HOLLOW_BACKDROPS,
   ...PLAIN_BACKDROPS,
+  ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...COILWORKS_BACKDROPS,
   ...NEON_ROOF_BACKDROPS,
   ...SWITCHYARD_BACKDROPS,
   ...CONDUCTOR_RING_BACKDROPS,
+  ...SHALLOWS_BACKDROPS,
+  ...WELL_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;

@@ -2,11 +2,15 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ko";
 import c7 from "./c7-ko";
+import c2 from "./c2-ko";
+import c3 from "./c3-ko";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c7,
+  ...c2,
+  ...c3,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
