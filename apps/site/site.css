@@ -2592,7 +2592,7 @@ a.btn-play:focus-visible::before {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Play in the browser and Join the iPhone beta: one column, one width (the
+/* Play in the browser and Get the app: one column, one width (the
    wider label's), so they read as one set. */
 .app .cta {
   display: grid;
@@ -2700,8 +2700,22 @@ a.btn-play:focus-visible::before {
   color: var(--dim);
   font-size: 0.95rem;
 }
-/* The iPhone beta's card carries the game's own app icon (never Apple's
-   logo: Apple's marketing guidelines).
+/* A name stays whole on one line. A phone held sideways puts two narrow
+   cards side by side, where the full size ran ANDROID past its card. */
+.store-n {
+  white-space: nowrap;
+}
+@media (min-width: 700px) and (max-height: 500px) {
+  .store-n {
+    font-size: 1.3rem;
+  }
+}
+/* Apple's names are never set in capitals (Apple's marketing guidelines). */
+.store-n.is-apple {
+  text-transform: none;
+}
+/* Each card carries the game's own app icon (never Apple's logo: Apple's
+   marketing guidelines).
    The icon sits beside the name, under the sticker; the line under them runs
    the card's full width, so a narrow card keeps it to two lines. */
 .store.has-icon {
@@ -4246,7 +4260,7 @@ button.btn-play:disabled {
   }
 }
 
-/* ---------- /iphone/: the iPhone beta's short link ---------- */
+/* ---------- /iphone/: the App Store's short link ---------- */
 .go-page {
   display: grid;
   gap: 16px;
