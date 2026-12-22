@@ -156,17 +156,28 @@ export const STICKER_ART: Record<string, StickerArt> = {
       keeper(
         c,
         "tidewyrm",
-        { expr: "smug", mouth: "smirk", legF: "stand", legB: "stand", h: 54 },
+        {
+          expr: "closed",
+          mouth: "grin",
+          legF: "stand",
+          legB: "stand",
+          h: 54,
+          // Chin up, a little to one side.
+          hrot: 0.12,
+          hdy: -10,
+        },
         0,
-        { x: 128, y: 214, scale: 0.82 },
+        { x: 126, y: 222, scale: 0.77 },
       );
+      marks.star(c, 212, 40, 20, 0.2);
     },
   },
   "c2-oops": {
     poses: [{ champion: "glacelle", pose: "idle", at: 0.3, mood: "happy" }],
     draw(c, [moth]) {
-      champion(c, moth, { x: 124, top: 20, w: 252, bust: 240 });
-      marks.drop(c, 206, 66, 20, 0.25);
+      // Whole: her body is small under so round a head.
+      champion(c, moth, { x: 122, top: 10, w: 172 });
+      marks.drop(c, 206, 50, 21, 0.25);
     },
   },
   "c2-stay": {

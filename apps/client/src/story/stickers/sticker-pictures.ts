@@ -15,6 +15,12 @@ const URLS = import.meta.glob<string>("./painted/*.webp", {
 export const stickerUrl = (id: string): string | null =>
   URLS[`./painted/${id}.webp`] || null;
 
+/** Every sticker this build has. */
+export const stickerIds = (): string[] =>
+  Object.keys(URLS)
+    .map((path) => path.replace(/^\.\/painted\/|\.webp$/g, ""))
+    .filter(stickerUrl);
+
 /** Pictures by id, asked for once and kept: decoded, or failed. */
 const pictures = new Map<string, HTMLImageElement>();
 const settled = new Set<string>();
@@ -45,9 +51,7 @@ export function stickerPicture(id: string): HTMLImageElement | null {
  * anyone in it may send one you don't own. A failed download counts as in.
  */
 export function stickersWarm(): boolean {
-  const ids = Object.keys(URLS)
-    .map((path) => path.replace(/^\.\/painted\/|\.webp$/g, ""))
-    .filter(stickerUrl);
+  const ids = stickerIds();
   for (const id of ids) stickerPicture(id);
   return ids.every((id) => settled.has(id));
 }

@@ -5,6 +5,7 @@
  * they pick, the newest pack's.
  */
 import {
+  newestFirst,
   STICKER_PICKS,
   type Sticker,
 } from "../../../../../packages/shared/src/stickers";
@@ -28,7 +29,7 @@ function read(): string[] | null {
 /** The stickers at hand, of those this player owns and this build shows. */
 export function pickedStickers(owned: readonly Sticker[]): Sticker[] {
   const shown = owned.filter((s) => stickerUrl(s.id));
-  if (!picks) return shown.slice(-STICKER_PICKS);
+  if (!picks) return newestFirst(shown).slice(0, STICKER_PICKS);
   return picks.flatMap((id) => shown.find((s) => s.id === id) ?? []);
 }
 

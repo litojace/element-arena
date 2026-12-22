@@ -123,6 +123,12 @@ export const stickersOwned = (owned: readonly string[]): Sticker[] =>
     ...p.stickers,
   ]);
 
+/** The same stickers, the newest chapter's pack first, each pack in order. */
+export const newestFirst = (stickers: readonly Sticker[]): Sticker[] =>
+  [...STICKER_PACKS]
+    .reverse()
+    .flatMap((p) => p.stickers.filter((s) => stickers.includes(s)));
+
 /** What a quick line says: a preset line, or a sticker over its stand-in. */
 export interface QuickSaid {
   quick: ChatQuick;

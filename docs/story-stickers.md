@@ -48,20 +48,25 @@ A chapter whose data lands gives its pack in its first chest:
 
 ## Where they show
 
-- **A battle** (`chat/battle-chat.ts`): four in a row over the calls. In a
-  raid on a phone they sit two by two beside the calls, so the menu stays
-  clear of the joystick and Dash. 44 px over a nameplate, so none hides a
-  fighter standing above, and 30 px in the feed.
+- **A battle's menu** (`chat/battle-chat.ts`): the first row, in the emotes'
+  place, so it keeps the three rows it has without stickers: nobody may lose
+  a fight to a menu. In a raid on a phone they sit two by two beside the
+  calls, so the menu stays clear of the joystick and Dash.
+- **Over a fighter's head** (`battle/sticker-pops.ts`): 44 px on the
+  nameplate for 2 s, fading in and out. Drawn in the arena, over the floor
+  and under every fighter, warning and effect, so it never hides one. In the
+  feed, 30 px.
 - **Chat** (`chat/sticker-tray.ts`): a chip leads the quick row and opens the
-  tray of every sticker owned. "Pick 4 for battle" chooses the four at hand;
+  tray of every sticker owned, the newest chapter first. "Pick 4 for battle" chooses the four at hand;
   a fifth pick replaces the oldest (`sticker-picks.ts`, kept on the device).
   Until you pick, they are the newest chapter's.
 - **The Plaza**: the same four under the emote wheel, and 64 px over a head.
 - **As a prize**: the pack shows its four faces on the chest's card, the
   results and the preview.
 
-The pictures are loaded behind a match's loading screen (`stickersWarm`, in
-`matchWarm`): a rival's sticker may be one you don't own.
+The pictures and their textures are made behind a match's loading screen
+(`StickerPops.warm`, in `matchWarm`): a rival's sticker may be one you don't
+own.
 
 ## Drawing one
 

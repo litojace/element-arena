@@ -3,10 +3,14 @@
  * the quick row opens it over the row. A tap sends the sticker. With "Pick 4
  * for battle" on, a tap picks or drops it instead: the picks are the ones in
  * a battle's quick chat and on the Plaza's wheel (sticker-picks.ts). A
- * player with no stickers has neither the chip nor the tray.
+ * player with no stickers has neither the chip nor the tray. The newest
+ * chapter's come first; picking starts with the ones already picked.
  */
-import { STICKER_PICKS } from "../../../../packages/shared/src/stickers";
-import type { Sticker } from "../../../../packages/shared/src/stickers";
+import {
+  newestFirst,
+  STICKER_PICKS,
+  type Sticker,
+} from "../../../../packages/shared/src/stickers";
 import { t } from "../i18n";
 import { esc } from "../ui/components";
 import { stickerUrl } from "../story/stickers/sticker-pictures";
@@ -23,8 +27,12 @@ export interface StickerTray {
 }
 
 export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
+  /** The player's stickers, newest chapter first. */
   let owned: readonly Sticker[] = [];
   let picking = false;
+  /** While picking: those picked when it began, then the rest. The order
+   * holds until it ends, so none moves from under a finger. */
+  let choices: readonly Sticker[] = [];
 
   const chip = document.createElement("button");
   chip.type = "button";
@@ -39,7 +47,10 @@ export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
 
   function render() {
     const picked = pickedStickers(owned).map((s) => s.id);
-    element.innerHTML = `<header><b>${esc(picking ? t("storystickers.picked", { n: picked.length, max: STICKER_PICKS }) : t("storystickers.title"))}</b><button type="button" class="chat-sticker-pick" aria-pressed="${picking}">${esc(picking ? t("storystickers.done") : t("storystickers.pick"))}</button></header><div class="chat-sticker-grid">${owned
+    element.innerHTML = `<header><b>${esc(picking ? t("storystickers.picked", { n: picked.length, max: STICKER_PICKS }) : t("storystickers.title"))}</b><button type="button" class="chat-sticker-pick" aria-pressed="${picking}">${esc(picking ? t("storystickers.done") : t("storystickers.pick"))}</button></header><div class="chat-sticker-grid">${(picking
+      ? choices
+      : owned
+    )
       .map(
         ({ id }) =>
           `<button type="button" data-sticker="${id}" aria-label="${esc(stickerName(id))}"${picking ? ` aria-pressed="${picked.includes(id)}"` : ""}>${stickerMarkup(id)}</button>`,
@@ -56,8 +67,13 @@ export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
   chip.addEventListener("click", () => setOpen(element.hidden));
   element.addEventListener("click", (e) => {
     const pressed = e.target as HTMLElement;
-    if (pressed.closest(".chat-sticker-pick")) picking = !picking;
-    else {
+    if (pressed.closest(".chat-sticker-pick")) {
+      picking = !picking;
+      const picked = pickedStickers(owned);
+      choices = [...picked, ...owned.filter((s) => !picked.includes(s))];
+      render();
+      return;
+    } else {
       const id =
         pressed.closest<HTMLElement>("[data-sticker]")?.dataset.sticker;
       const sticker = owned.find((s) => s.id === id);
@@ -75,7 +91,7 @@ export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
     chip,
     element,
     sync(all, usable) {
-      const now = all.filter((s) => stickerUrl(s.id));
+      const now = newestFirst(all).filter((s) => stickerUrl(s.id));
       const changed =
         now.map((s) => s.id).join() !== owned.map((s) => s.id).join();
       owned = now;
