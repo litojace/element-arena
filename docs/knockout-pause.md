@@ -34,7 +34,7 @@ on the winner at 844×390, at the knockout (22 Dec 2026):
 
 | Duels                                      | Rounds | On screen | Clear of the touch controls, before | Clear of everything, now |
 | ------------------------------------------ | ------ | --------- | ----------------------------------- | ------------------------ |
-| Every pairing                              | ALLROW |
+| Every pairing                              | 614    | 87%       | 71%                                 | 85%                      |
 | Long range against long range (600 and up) | 343    | 63%       | 24%                                 | 60%                      |
 
 "Clear of everything" leaves out those behind the score. Bots, not people's
