@@ -318,8 +318,8 @@ export const CHAPTER_7_TRAM: Comic = {
           ms: 6400,
           cues: [{ at: 200, cue: "rain", volume: 0.35 }],
           camera: {
-            from: { x: 0, y: 0, zoom: 1.06 },
-            to: { x: 0, y: 0, zoom: 1.09 },
+            from: { x: 0, y: 0, zoom: 1.05 },
+            to: { x: 0, y: 0, zoom: 1.07 },
             ms: 6400,
           },
           props: [
