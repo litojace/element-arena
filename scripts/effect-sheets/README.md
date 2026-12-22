@@ -28,3 +28,24 @@ python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
   distance the ultimate reaches. `SKIN=<collection>` dresses every caster.
 - Options: `ONLY=<id,id>`, `COURT=<arena id>`, `GRAPHICS=low|medium|high`,
   `MOTION=reduced`, `WORKERS` (default 3).
+
+## Clips
+
+`clips.spec.ts` films one effect frame by frame, and `clip.py` puts two films
+(main's and the branch's, say) side by side, with the game's own sound:
+
+```bash
+PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/new FILM_SECONDS=3.8 $RUN clips.spec
+# main's: the harness of a worktree of main, on another port
+PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/old FILM_SECONDS=3.8 \
+  VISUAL_PORT=4180 $RUN clips.spec
+ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 npx playwright test \
+  --config scripts/pvp-video/playwright.config.ts audio.spec.ts
+python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
+  --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
+```
+
+`PIECE` is `entrance:<id>`, `victory:<id>` or `ultimate:<champion>`. `PRIME=<slot>`
+casts a skill just before the ultimate (Lumoth's Kindle is 2),
+`BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
+puts the first one there, a court's edge for example.

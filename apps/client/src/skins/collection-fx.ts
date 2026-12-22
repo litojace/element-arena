@@ -1277,6 +1277,22 @@ export const victoryReach = (id: string): EntranceReach =>
   SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
 /** The moment a finale's catalogue tile shows, if it names its own. */
 export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTORIES[id]?.still;
+/**
+ * Half the width of the scene a look plays as `action`, in entrance units:
+ * a stage narrower than that zooms out. 0 for what fits the usual frame.
+ */
+export function sceneHalfWidth(
+  action: string,
+  look: { entrance?: string | null; victory?: string | null },
+) {
+  const scene =
+    action === "entrance"
+      ? DRAWN_ENTRANCES[look.entrance ?? ""]
+      : action === "victory"
+        ? SIGNATURE_VICTORIES[look.victory ?? ""]
+        : undefined;
+  return (scene?.reach.w ?? 0) / 2;
+}
 /** Whether a finale is a scene of its own, without the shared sparkles. */
 export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;
 /** Draw an entrance's drawn part. False when it has none or has played. */
