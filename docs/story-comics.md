@@ -142,7 +142,10 @@ lantern hangs on a post).
 `asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
 on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
 a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
-for all, so a silhouette of "you" may wave.
+for all, so a silhouette of "you" may wave. `lamp` is where a lamp
+behind a figure stands, in percent of the panel: the figure throws a soft
+shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
+that stays where it stands.
 
 A figure that needs more room round it than a champion does (a long cast
 shadow) says so in its guest's `room`: every still is painted on one sheet
