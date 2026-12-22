@@ -56,6 +56,9 @@ jets of water in the notes' colors, and after the whole scale a crown of drops.
 All of it fades in and out. The camera looks up a little during the whole
 show, so a phone's header doesn't cover the jets.
 
+After dark, ringing notes light the ground round the fountain (`light`), so
+rings, marks and jets keep their colors.
+
 Graphics Low drops the glow and the loose drops. With Reduce motion nothing
 leaps: each note's mark lights in its place and fades, and the camera stays.
 
@@ -71,4 +74,5 @@ show.
 
 `tests/unit/keeper-notes.test.ts` (the scale, the rules, the score),
 `tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real
-server), `tests/visual/keeper-notes.spec.ts` (the keys at each size, the show).
+server), `tests/visual/keeper-notes.spec.ts` (the keys at each size, the show,
+the light at night).

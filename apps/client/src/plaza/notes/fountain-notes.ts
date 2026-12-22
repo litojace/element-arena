@@ -252,6 +252,9 @@ export function createFountainNotes(o: FountainNotesOptions) {
      * show, so its jets clear a phone's header. The camera eases there.
      */
     lift: () => (show?.whole && !o.reduced && loudness() > 0.95 ? 75 : 0),
+    /** How far (0..1) ringing notes lift the night round the fountain, so
+     * their colours read after dark; it comes and goes as the marks do. */
+    light: () => 0.85 * marks,
     /** On the ground, under everyone. */
     drawGround(g: CanvasRenderingContext2D) {
       const now = clock();

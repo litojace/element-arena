@@ -81,6 +81,22 @@ const friendPlays = (page: Page, ids: readonly KeeperNoteId[]) =>
     }
   }, ids);
 
+/** How light (0..255) the Plaza's canvas is over the ground by the basin. */
+const groundLight = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#pz-cv")!,
+      copy = document.createElement("canvas");
+    copy.width = copy.height = 32;
+    const g = copy.getContext("2d")!,
+      { width: w, height: h } = canvas;
+    g.drawImage(canvas, w * 0.3, h * 0.3, w * 0.4, h * 0.4, 0, 0, 32, 32);
+    const px = g.getImageData(0, 0, 32, 32).data;
+    let sum = 0;
+    for (let i = 0; i < px.length; i += 4)
+      sum += (px[i]! + px[i + 1]! + px[i + 2]!) / 3;
+    return sum / (32 * 32);
+  });
+
 for (const size of SIZES)
   test(`the keys, a friend and the whole scale at ${label(size)}`, async ({
     browser,
@@ -177,6 +193,25 @@ test("without a note there is no button, and others' notes still ring", async ({
       .toEqual(["do", "mi"]);
     await expect(page.locator("#pz-interact")).toBeHidden();
     await expect(page.locator(".pz-notes")).toBeHidden();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("at night the notes light the ground round the fountain", async ({
+  browser,
+}, info) => {
+  const { context, page, errors } = await opened(browser, SIZES[2], []);
+  try {
+    await page.evaluate(() => (window as any).__plaza.setTod(0.95));
+    await page.waitForTimeout(1500);
+    const before = await groundLight(page);
+    await friendPlays(page, ["do", "mi", "sol"]);
+    await expect
+      .poll(() => groundLight(page), { message: `it was ${before}` })
+      .toBeGreaterThan(before * 1.15);
+    await snap(page, info, "notes-night-852x393-island-en");
     expect(errors).toEqual([]);
   } finally {
     await context.close();

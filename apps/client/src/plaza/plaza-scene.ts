@@ -3380,6 +3380,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     L((LED.x0 + LED.x1) / 2, LED.y1 + 40, 380, 0.35, 0.6);
     L(CAFE.x, CAFE.y - 30, 220, 0.5, 0.7);
     L(FOUNT.x, FOUNT.y - 10, 230, 0.3, 0.7);
+    L(FOUNT.x, FOUNT.y, 380, notes.light(), 0.8);
     for (const h of HOUSES)
       for (const [wx, wy, ww, wh] of h.spr.win ?? [])
         L(h.x + (wx + ww / 2) * HK, h.y + (wy + wh) * HK, 100, 0.4, 0.8);
