@@ -496,10 +496,8 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       return true;
     case "rainbow-entrance":
       // The arch itself draws over the greeting (DRAWN_ENTRANCES): this is
-      // the fighter's arrival under it, a rainbow ripple over the floor and
-      // stars in every band's colour fountaining up round the body.
-      floorShock(emit, x, y, sc, { life: 0.5, size: 5 * sc, color: RAINBOW[0] });
-      floorShock(emit, x, y, sc, { life: 0.62, size: 9 * sc, color: RAINBOW[5] });
+      // the fighter's arrival under it, stars in every band's colour
+      // fountaining up round the body.
       for (let i = 0; i < 12; i++) {
         const side = i % 2 ? 1 : -1,
           a = -Math.PI / 2 + side * (0.35 + (i >> 1) * 0.13);
@@ -648,6 +646,8 @@ export function fitEntrance(own: FxParticle[], extra: FxParticle[], budget = ENT
   const nO = Math.min(restO.length, Math.max(Math.ceil(room * 0.6), room - restE.length));
   return [...keepO, ...spread(restO, nO), ...keepE, ...spread(restE, Math.min(restE.length, room - nO))];
 }
+/** Entrances whole without their rarity's shared ring, beam and star burst. */
+const OWN_ARRIVAL = new Set(["rainbow-entrance"]);
 /** A one-off burst when the round greeting starts, plus its rarity flourish. */
 export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number, flourishOnly = false) {
   // A signature entrance is all drawn: no burst, no shared flourish.
@@ -657,7 +657,7 @@ export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: nu
   const own: FxParticle[] = [],
     extra: FxParticle[] = [];
   const known = flourishOnly || baseEntrance((p) => own.push({ glow: true, ...p }), id, x, y, sc);
-  if (known) entranceFlourish((p) => extra.push({ glow: true, ...p }), id, x, y, sc);
+  if (known && !OWN_ARRIVAL.has(id)) entranceFlourish((p) => extra.push({ glow: true, ...p }), id, x, y, sc);
   for (const p of fitEntrance(own, extra)) emit0(p);
   return known;
 }
