@@ -1,3 +1,4 @@
+import { headSpan } from "./head-fit";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
@@ -66,6 +67,16 @@ export function cutBox(d: string) {
 const isBulky = (id: CharacterId) => ["terradon", "wombolder", "pangrove", "mossloth"].includes(id);
 /** How far inside a wide body's edge its furisode drapes hang from. */
 const DRAPE_IN = 14;
+/**
+ * Redesigned champions whose far furisode drape hangs behind the body in
+ * profile: their far arm shows no sleeve for it to belong to.
+ */
+const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle"]);
+const tuckIn = (id: CharacterId) => (redesignOf(id) && TUCKED.has(id) ? DRAPE_IN : 0);
+/** How far inside the head's edge a hairpin's blossom sits. */
+const PIN_IN = 3;
+/** How much closer a pack sits to it in profile: its back slopes away under the head. */
+const PACK_IN = 11;
 /** The cloth of a Rare robe and the edge of its sleeves; the field jacket has none. */
 export function rareCloth(collection: RareCollection, id: CharacterId) {
   if (collection === "moonlit-tea") return { cloth: isBulky(id) ? "#5b7d58" : "#45528a", trim: "#f2a6bf" };
@@ -176,8 +187,14 @@ export function rareFashion(
         );
       } else if (side) {
         // Pack on the back, bedroll on top of it; the jacket hides its front.
-        const px = C - side * (W + 6);
+        // Against a wide body's fur, its strap over the shoulder.
+        const snug = redesignOf(id)?.girth ? PACK_IN : 0;
+        const px = C - side * (W + 6 - snug);
         put("body", rect(px - 8, T - 2, 16, B - T - 6, 5, "#8a6038") + roll(px - 9, px + 9, T - 7) + rect(px - side * 2 - 3, T + 8, 6, 9, 2, "#7a5530"), true);
+        if (snug) {
+          const strap = `M${C - side * (W - 9)} ${T + 9}Q${C - side * 14} ${T - 3} ${C + side * 6} ${T + 5}Q${C + side * 15} ${T + 14} ${C + side * 13} ${T + 25}`;
+          put("body", line(strap, ink, 5.4) + line(strap, leather, 3.4) + line(strap, "#a3714a", 1));
+        }
       } else {
         put("body", roll(head.cx - 55, head.cx + 55, T - 6) + rect(L - 5, T - 4, 7, 22, 3, "#8a6038") + rect(R - 2, T - 4, 7, 22, 3, "#8a6038"), true);
       }
@@ -229,7 +246,7 @@ export function rareFashion(
         path(`M${x} ${T + 6}q${s * 9} 0 ${s * 14} 4l${s * 3} 19q${s * 1} 7 ${-s * 7} 8l${-s * 8} 0q${-s * 4} 0 ${-s * 4} -5Z`, silk) +
         path(`M${x + s * 3} ${T + 27}q${s * 8} 1 ${s * 13} -1q${s * 1} 6 ${-s * 6} 8l${-s * 6} 0q${-s * 2} 0 ${-s * 1} -7Z`, lining, ink, 0.6) +
         line(`M${x + s * 6} ${T + 12}l${s * 3} 12`, "#33406e", 0.8);
-      if (side) put("body", sleeve(C + side * (W - 9), side), true);
+      if (side) put("body", sleeve(C + side * (W - 9 - tuckIn(id)), side), true);
       else {
         // A wide body's arms hang further in than its garment's edge.
         const girth = redesignOf(id)?.girth;
@@ -250,8 +267,10 @@ export function rareFashion(
       // Kanzashi: a cluster of blossoms at the side of the head with dangling
       // strands of petals.
       const ks = side ? -side : 1;
-      const kx = head.cx + ks * (side ? 18 : 30),
-        ky = Math.max(10, head.top) + (back ? 16 : 14);
+      const ky = Math.max(10, head.top) + (back ? 16 : 14),
+        // Pinned to the head, however narrow a hood is there.
+        edge = redesignOf(id) && !side ? headSpan({ id, side, back }, ky)[1] - PIN_IN : Infinity,
+        kx = Math.min(head.cx + ks * (side ? 18 : 30), edge);
       const blossom = (x: number, y: number, r: number, c: string) =>
         [0, 1, 2, 3, 4].map((i) => circle(x + Math.cos(i * 1.256 - 1.57) * r * 0.62, y + Math.sin(i * 1.256 - 1.57) * r * 0.62, r * 0.55, c, ink, 0.5)).join("") + circle(x, y, r * 0.3, cord, "none");
       put(

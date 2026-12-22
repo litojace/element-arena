@@ -9,10 +9,12 @@ import {
   oval,
   path,
 } from "../kit";
+import { mosslothSleeves } from "../mossloth-dress";
 import { flower, leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, claws, furOf, glossyNose, headOf } from "./base";
 import { moss } from "./garden";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { matte, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
@@ -253,10 +255,12 @@ export const mosslothPolished: Redesign = {
     accent: "#ff9cc2",
   },
   ...PAWS,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   // A sloth's arms are long already.
   armReach: { slide: 4, length: 1.1 },
   pivots: jointsOf({ arm: [118, 128] }),
-  draw({ dir, eye, prefix, palette, replaced }) {
+  draw({ dir, eye, prefix, palette, replaced, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -268,6 +272,7 @@ export const mosslothPolished: Redesign = {
       fur: t.fur,
       belly: t.belly,
     });
+    const dressed = sleeve && mosslothSleeves(k, dir, sleeve);
     return {
       layers: {
         body,
@@ -282,11 +287,14 @@ export const mosslothPolished: Redesign = {
               "armL",
               mirroredPath(ARM.front),
               mirroredStrokes(strokes),
-            ),
-        armR: side
-          ? hooks(HOOKS.side) +
-            arm(k, t, "armR", ARM.side, "M97 133q-3 4-3 8M91 149q-2 4-2 7")
-          : hooks(HOOKS.front) + arm(k, t, "armR", ARM.front, strokes),
+            ) +
+            (dressed?.armL ?? ""),
+        armR:
+          (side
+            ? hooks(HOOKS.side) +
+              arm(k, t, "armR", ARM.side, "M97 133q-3 4-3 8M91 149q-2 4-2 7")
+            : hooks(HOOKS.front) + arm(k, t, "armR", ARM.front, strokes)) +
+          (dressed?.armR ?? ""),
         wings: garden(k, t, dir),
         ears: side ? ear(t, 124) : ear(t, 57) + ear(t, 143),
         earFar: "",

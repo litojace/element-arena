@@ -1,3 +1,5 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { haloHeight } from "./halo-height";
 import { capeInProfile } from "./hero-cape";
 import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
@@ -108,8 +110,8 @@ export const HERO: Partial<Record<CharacterId, Design>> = {
     cape(k, "#1b1630", teal);
     if (!k.back) {
       suit(k, "#2a2244", teal, em);
-      // The cape's lit edge, down both sides.
-      k.put("body", [0, 1, 2].map((i) => k.lume("chase", k.circle(k.C - k.W - 5 - i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0) + k.circle(k.C + k.W + 5 + i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0), i, teal)).join(""), true);
+      // The cape's lit edge, down both sides; in profile a redesigned body's falls down the back.
+      if (!capeInProfile(k)) k.put("body", [0, 1, 2].map((i) => k.lume("chase", k.circle(k.C - k.W - 5 - i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0) + k.circle(k.C + k.W + 5 + i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0), i, teal)).join(""), true);
     }
   },
   // Magnetail: a horseshoe-magnet emblem, coil stripes round the suit lit in
@@ -273,8 +275,9 @@ export const HERO: Partial<Record<CharacterId, Design>> = {
     const chain = k.path(`M${k.L + 4} ${k.B - 8}Q${k.L + 10} ${k.B - 2} ${k.L + 16} ${k.B - 8}`, "none", brass, 0.9) + k.circle(k.L + 4, k.B - 6, 2.4, brass, k.ink, 0.4);
     cape(k, "#5a6e3a", brass);
     if (!k.back) suit(k, "#3a5a3a", brass, clock, chain);
+    // Its teeth reach lower than a plain halo's ring.
     const x = k.hx + k.side * 2,
-      y = k.ht - 8;
+      y = haloHeight(k.id, k.ht - 8) - (redesignOf(k.id) ? 3 : 0);
     const teeth = Array.from({ length: 10 }, (_, i) => {
       const a = (i / 10) * Math.PI * 2;
       return `M${x + Math.cos(a) * 16} ${y + Math.sin(a) * 8}L${x + Math.cos(a) * 21} ${y + Math.sin(a) * 10.5}`;

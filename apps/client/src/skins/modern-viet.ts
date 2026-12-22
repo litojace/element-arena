@@ -1,3 +1,4 @@
+import { asideOnBack } from "./aside-on-back";
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns, lanternThread } from "./antenna-hang";
@@ -58,7 +59,7 @@ export function guiSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
 /** Mossloth's scroll on its back (Hồn Việt): its top roller's middle, over the shoulder. */
 export function scrollSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C, y: k.T - 4, s };
+  if (k.back) return { x: k.C - asideOnBack(k), y: k.T - 4, s };
   const y = k.T - 30;
   return { x: overShoulder(k, { side: 22, front: 46 }, s, y + 10, 6), y, s };
 }

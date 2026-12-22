@@ -1,4 +1,6 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { asideOnBack } from "./aside-on-back";
 import { fullHeadwear, type FullHeadwear } from "./full-headwear";
 import { strapEnd, tiedRound } from "./head-stretch";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
@@ -21,6 +23,8 @@ interface Racer {
   head: Head;
   /** Headwear sits this much higher, where the eyes are high on the head. */
   lift?: number;
+  /** This much lower on a redesigned head, where it is wide enough to hold it. */
+  lower?: number;
 }
 export const RACERS: Record<CharacterId, Racer> = {
   voltkit: { suit: "#2f6fe0", stripe: "#ffd23f", glow: "#fff3a8", number: "7", head: "cap" },
@@ -30,7 +34,7 @@ export const RACERS: Record<CharacterId, Racer> = {
   lumoth: { suit: "#1f2a44", stripe: "#7dff8a", glow: "#7dff8a", number: "9", head: "goggles" },
   mystowl: { suit: "#5a2f8a", stripe: "#ffd23f", glow: "#ffe08a", number: "22", head: "goggles" },
   terradon: { suit: "#5f6e36", stripe: "#ff9a2e", glow: "#ffd27a", number: "4", head: "goggles" },
-  duskveil: { suit: "#22222e", stripe: "#8ff5e6", glow: "#8ff5e6", number: "13", head: "goggles" },
+  duskveil: { suit: "#22222e", stripe: "#8ff5e6", glow: "#8ff5e6", number: "13", head: "goggles", lower: 13 },
   coilemur: { suit: "#ff8a1f", stripe: "#1f2a44", glow: "#7ff3ff", number: "8", head: "helmet" },
   pyranda: { suit: "#c8402f", stripe: "#f2e2a8", glow: "#ffd23f", number: "5", head: "cap" },
   glacelle: { suit: "#7fc8ff", stripe: "#ffffff", glow: "#e6fbff", number: "10", head: "helmet" },
@@ -129,8 +133,10 @@ function design(id: CharacterId): Design {
       const trait = BACK_TRAIT[id];
       if (trait?.kind === "shell" || trait?.kind === "rock") {
         const [, y0, , y1] = trait.box;
-        k.put("scarf", k.rect(k.C - 4, y0 + 8, 8, y1 - y0 - 16, 2, r.stripe, k.ink, 0.6) + board(k.C, y0 + (y1 - y0) * 0.45, 13));
-      } else k.put("scarf", trait ? board(k.C, k.T + 9, 10) : board(k.C, k.T + 20, 15));
+        const aside = asideOnBack(k),
+          middle = y0 + (y1 - y0) * 0.45;
+        k.put("scarf", aside ? board(k.C - aside, middle, 8.4) : k.rect(k.C - 4, y0 + 8, 8, y1 - y0 - 16, 2, r.stripe, k.ink, 0.6) + board(k.C, middle, 13));
+      } else k.put("scarf", trait ? board(k.C - asideOnBack(k), k.T + 9, 10) : board(k.C, k.T + 20, 15));
     } else {
       const c = cx(k);
       k.put("body", torso(k, r.suit,
@@ -142,7 +148,7 @@ function design(id: CharacterId): Design {
           board(c + (k.side ? k.side * 4 : 0), k.T + 17, k.side ? 9 : 11)));
     }
     const x = hx(k),
-      y = k.ht + 14 - (r.lift ?? 0);
+      y = k.ht + 14 - (r.lift ?? 0) + (redesignOf(id) ? (r.lower ?? 0) : 0);
     switch (r.head) {
       case "helmet": {
         const full = fullHeadwear(k);

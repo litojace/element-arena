@@ -3,12 +3,14 @@ import { redesignOf } from "../champion-redesign/registry";
 
 /**
  * The top of what stands on a redesigned champion's head where a halo floats
- * (Lumoth's cloud of fluff, Mystowl's gem), in the finished picture: higher than today's.
+ * (Lumoth's cloud of fluff, Mystowl's gem; under a sprout, which a halo rings), in the finished picture: higher than today's.
  */
 const CREST_TOP: Partial<Record<CharacterId, number>> = {
   coilemur: 30,
   lumoth: 22,
   mystowl: 34,
+  mossloth: 36,
+  pangrove: 38,
   wombolder: 27,
 };
 /** From a halo's middle down past its lowest star, and a little air. */

@@ -8,7 +8,8 @@ import type { Spine } from "./materials";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
-import { RAISED_CLAWS, raisedArms } from "./raised-arm";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { IN_PAWS, RAISED_CLAWS, raisedArms } from "./raised-arm";
 
 /**
  * Pangrove, polished: the pangolin whose coat is living leaves. They lie in
@@ -277,9 +278,12 @@ export const pangrovePolished: Redesign = {
     accent: "#3f9350",
   },
   ...PAWS,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
   raisedArms: true,
+  armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [116, 152] }),
-  draw({ dir, eye, prefix, palette, replaced, arms }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -289,6 +293,7 @@ export const pangrovePolished: Redesign = {
     return {
       layers: {
         ...bodyOf(k, dir, {
+          sleeve,
           fur: t.fur,
           belly: t.belly,
           onArm: {
@@ -301,6 +306,7 @@ export const pangrovePolished: Redesign = {
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
+            sleeve,
             under: dig(RAISED_CLAWS),
           })),
         tail: tail(k, t),

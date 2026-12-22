@@ -1,4 +1,4 @@
-import { capeHem } from "./hero-cape";
+import { capeHem, capeInProfile } from "./hero-cape";
 import { addDetails, putInMalletPaw, type Details } from "./legend-details";
 import type { Kit } from "./modern-designs";
 
@@ -417,9 +417,18 @@ const CAMPUS: Details = {
   },
   // Drama Club Lead: a velvet cape lined in stage-curtain red, tasselled.
   duskveil(k) {
+    const red = "#b8202e",
+      gold = "#ffd23f",
+      hem = capeHem(k),
+      down = capeInProfile(k);
+    if (hem && down) {
+      const fringe = [0, 1, 2, 3, 4].map((i) => `M${(hem.from + ((hem.to - hem.from) * i) / 4).toFixed(1)} ${hem.y + 5}v4`).join("");
+      k.put("body", k.path(down, red, k.ink, 1.1) + k.line(fringe, gold, 1.6), true);
+      return;
+    }
     const cape = (x0: number, x1: number) =>
-      k.path(`M${x0} ${k.T - 2}Q${(x0 + x1) / 2} ${k.T - 6} ${x1} ${k.T - 2}L${x1 + 8} ${k.B + 12}Q${(x0 + x1) / 2} ${k.B + 18} ${x0 - 8} ${k.B + 12}Z`, "#b8202e", k.ink, 1.1) +
-      [0, 1, 2, 3, 4].map((i) => k.path(`M${x0 - 6 + i * ((x1 - x0 + 12) / 4)} ${k.B + 12 + Math.sin((i / 4) * Math.PI) * 5}v4`, "none", "#ffd23f", 1.6)).join("");
+      k.path(`M${x0} ${k.T - 2}Q${(x0 + x1) / 2} ${k.T - 6} ${x1} ${k.T - 2}L${x1 + 8} ${k.B + 12}Q${(x0 + x1) / 2} ${k.B + 18} ${x0 - 8} ${k.B + 12}Z`, red, k.ink, 1.1) +
+      [0, 1, 2, 3, 4].map((i) => k.path(`M${x0 - 6 + i * ((x1 - x0 + 12) / 4)} ${k.B + 12 + Math.sin((i / 4) * Math.PI) * 5}v4`, "none", gold, 1.6)).join("");
     if (k.back) k.put("scarf", cape(k.C - k.W - 2, k.C + k.W + 2));
     else k.put("body", k.side ? cape(k.C - k.side * 4 - 12, k.C - k.side * 4 + 12) : cape(k.C - k.W - 6, k.C + k.W + 6), true);
   },

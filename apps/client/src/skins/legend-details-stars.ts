@@ -1,3 +1,4 @@
+import { redesignOf } from "../champion-redesign/registry";
 import { putInPaw } from "./arm-seat";
 import {
   legendDetails,
@@ -736,15 +737,17 @@ const DETAILS: Details = {
           ),
       )
       .join("");
-    k.put(
-      "flame",
-      `<g transform="translate(0 -12)">` +
-        gloss +
-        decals +
-        rim +
-        snaps +
-        "</g>",
-    );
+    // A redesigned head's helmet has its own (football-helmet.ts).
+    if (!redesignOf(k.id))
+      k.put(
+        "flame",
+        `<g transform="translate(0 -12)">` +
+          gloss +
+          decals +
+          rim +
+          snaps +
+          "</g>",
+      );
     // The football, tucked at the right side.
     const c = k.C + k.side * 3;
     const side = onRight(k, 15);
@@ -1254,23 +1257,25 @@ const DETAILS: Details = {
     };
     if (k.back) {
       // The hood, up over the back of the head, its ruff showing round it.
-      k.put(
-        "flame",
-        k.path(
-          `M${k.hx - 48} ${k.ht + 54}Q${k.hx - 54} ${k.ht - 2} ${k.hx} ${k.ht - 4}Q${k.hx + 54} ${k.ht - 2} ${k.hx + 48} ${k.ht + 54}Q${k.hx} ${k.ht + 64} ${k.hx - 48} ${k.ht + 54}Z`,
-          parka,
-          k.ink,
-          1.1,
-        ) +
-          k.line(`M${k.hx} ${k.ht - 3}V${k.ht + 60}`, "#1f4a70", 1.2) +
-          k
-            .line(
-              `M${k.hx - 48} ${k.ht + 54}Q${k.hx - 54} ${k.ht - 2} ${k.hx} ${k.ht - 4}Q${k.hx + 54} ${k.ht - 2} ${k.hx + 48} ${k.ht + 54}`,
-              fur,
-              2.4,
-            )
-            .replace("/>", ' stroke-dasharray="3 1.6"/>'),
-      );
+      // A redesigned head's is in parka-hood.ts.
+      if (!redesignOf(k.id))
+        k.put(
+          "flame",
+          k.path(
+            `M${k.hx - 48} ${k.ht + 54}Q${k.hx - 54} ${k.ht - 2} ${k.hx} ${k.ht - 4}Q${k.hx + 54} ${k.ht - 2} ${k.hx + 48} ${k.ht + 54}Q${k.hx} ${k.ht + 64} ${k.hx - 48} ${k.ht + 54}Z`,
+            parka,
+            k.ink,
+            1.1,
+          ) +
+            k.line(`M${k.hx} ${k.ht - 3}V${k.ht + 60}`, "#1f4a70", 1.2) +
+            k
+              .line(
+                `M${k.hx - 48} ${k.ht + 54}Q${k.hx - 54} ${k.ht - 2} ${k.hx} ${k.ht - 4}Q${k.hx + 54} ${k.ht - 2} ${k.hx + 48} ${k.ht + 54}`,
+                fur,
+                2.4,
+              )
+              .replace("/>", ' stroke-dasharray="3 1.6"/>'),
+        );
       return;
     }
     // Tufts round the outside of the ruff, dark-tipped like a wolf's.
@@ -1296,7 +1301,8 @@ const DETAILS: Details = {
         0.4,
       );
     }).join("");
-    k.put("flame", tufts + beads);
+    // In profile a redesigned head's hood has its own (parka-hood.ts).
+    if (!(k.side && redesignOf(k.id))) k.put("flame", tufts + beads);
     // On the parka: horn toggles down the front and the glowing snowflake.
     const c = k.C + k.side * 3;
     const toggles = [k.T + 28, k.T + 36]

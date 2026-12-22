@@ -15,6 +15,9 @@ const DRESSED = [
   "sunbara",
   "shadopus",
   "astrabun",
+  "pangrove",
+  "mossloth",
+  "duskveil",
 ] as const;
 const drawn = (
   id: (typeof DRESSED)[number],
@@ -73,9 +76,15 @@ describe("a redesigned champion in a costume", () => {
     expect(arm).toMatch(new RegExp(`L${200 - x} \\d`));
   });
 
-  it("sews sleeves on Sunbara's own paws and on Shadopus's tentacles", () => {
+  it("sews sleeves on every arm a costume dresses, whatever its shape", () => {
     const paths = (svg: string) => svg.match(/<path/g)?.length ?? 0;
-    for (const id of ["sunbara", "shadopus"] as const) {
+    for (const id of [
+      "sunbara",
+      "shadopus",
+      "pangrove",
+      "mossloth",
+      "duskveil",
+    ] as const) {
       useRedesign(id, POLISHED[id]!);
       for (const dir of ["down", "left"] as const)
         expect(

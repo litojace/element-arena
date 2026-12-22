@@ -1,6 +1,8 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaRoots } from "./antenna-hang";
 import { putInPaw } from "./arm-seat";
+import { tiedRound } from "./head-stretch";
+import { brimVeil } from "./hat-veil";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -696,11 +698,13 @@ export const HUA: Record<CharacterId, Design> = {
       top = k.ht + 26;
     k.put(
       "flame",
-      k.path(
-        `M${x - 22} ${top + 4}Q${x} ${top - 8} ${x + 22} ${top + 4}L${x + 20} ${top + 9}Q${x} ${top - 2} ${x - 20} ${top + 9}Z`,
-        INK,
-        k.ink,
-        0.8,
+      tiedRound(k, top + 6, [x - 21, x + 21]).fit(
+        k.path(
+          `M${x - 22} ${top + 4}Q${x} ${top - 8} ${x + 22} ${top + 4}L${x + 20} ${top + 9}Q${x} ${top - 2} ${x - 20} ${top + 9}Z`,
+          INK,
+          k.ink,
+          0.8,
+        ),
       ),
     );
     oilLamp(k);
@@ -1156,21 +1160,23 @@ export const HUA: Record<CharacterId, Design> = {
         "#a8884a",
         0.7,
       );
-    const veil = k.back
-      ? k.path(
-          `M${f(x - w + 6)} ${f(y + 2)}L${f(x - w + 4)} ${f(y + 30)}Q${x} ${f(y + 34)} ${f(x + w - 4)} ${f(y + 30)}L${f(x + w - 6)} ${f(y + 2)}Z`,
-          "#ffffff55",
-          "#ffffff99",
-          0.6,
-        )
-      : k.side
+    const veil =
+      brimVeil(k, cone) ??
+      (k.back
         ? k.path(
-            `M${f(x - k.side * (w - 4))} ${f(y + 1)}L${f(x - k.side * (w - 6))} ${f(y + 30)}L${f(x - k.side * 16)} ${f(y + 30)}L${f(x - k.side * 14)} ${f(y + 5)}Z`,
-            "#ffffff44",
-            "#ffffff88",
+            `M${f(x - w + 6)} ${f(y + 2)}L${f(x - w + 4)} ${f(y + 30)}Q${x} ${f(y + 34)} ${f(x + w - 4)} ${f(y + 30)}L${f(x + w - 6)} ${f(y + 2)}Z`,
+            "#ffffff55",
+            "#ffffff99",
             0.6,
           )
-        : "";
+        : k.side
+          ? k.path(
+              `M${f(x - k.side * (w - 4))} ${f(y + 1)}L${f(x - k.side * (w - 6))} ${f(y + 30)}L${f(x - k.side * 16)} ${f(y + 30)}L${f(x - k.side * 14)} ${f(y + 5)}Z`,
+              "#ffffff44",
+              "#ffffff88",
+              0.6,
+            )
+          : "");
     k.put("flame", cone.drape(veil) + cone.wrap(hat));
   },
   // Caicha, the tea picker of the terraces: an amber jacket with a green

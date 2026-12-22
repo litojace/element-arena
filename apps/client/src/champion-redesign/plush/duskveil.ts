@@ -1,4 +1,5 @@
 import { mixHex } from "../../champion-markings";
+import { duskveilSleeves } from "../duskveil-dress";
 import { lantern, litEye } from "../duskveil-light";
 import { definitions, dot, flat, group, line, path } from "../kit";
 import { sided } from "../limbs";
@@ -276,15 +277,19 @@ export const duskveilPolished: Redesign = {
         /(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,
         (_, x, y) => `${+(Number(x) - 21).toFixed(1)} ${y}`,
       );
+    const dressed = ctx.sleeve && duskveilSleeves(k, dir, ctx.sleeve);
     return {
       layers: {
         legL: "",
         legR: "",
         body: robe(k, t, dir),
-        armL: side ? "" : sleeve(k, t, "sleeveL", sided(-1), 60),
-        armR: side
-          ? sleeve(k, t, "sleeveN", near, 119)
-          : sleeve(k, t, "sleeveR", sided(1), 140),
+        armL: side
+          ? ""
+          : sleeve(k, t, "sleeveL", sided(-1), 60) + (dressed?.armL ?? ""),
+        armR:
+          (side
+            ? sleeve(k, t, "sleeveN", near, 119)
+            : sleeve(k, t, "sleeveR", sided(1), 140)) + (dressed?.armR ?? ""),
         scarf: mantle(k, t, dir),
         tail: crook(
           k,

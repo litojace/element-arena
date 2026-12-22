@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, headStrap, onPole, torso, type Design, type Kit } from "./modern-designs";
+import { redesignOf } from "../champion-redesign/registry";
 import { hatOn } from "./head-fit";
 import { tiedBand } from "./tied-band";
 
@@ -217,8 +218,10 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     const x = k.hx + k.side * 2,
       y = k.ht + 16;
     const w = k.side ? 44 : 50;
+    // How far out the weave's lines run at a share of its height: to its edge, which rounds in to the crown.
+    const weave = (u: number) => (redesignOf(k.id) ? 0.97 - (1 - Math.sqrt(1 - u)) ** 2 : 0.9);
     k.put("flame", k.path(`M${x - w} ${y + 2}Q${x - w} ${k.ht - 14} ${x} ${k.ht - 14}Q${x + w} ${k.ht - 14} ${x + w} ${y + 2}Q${x} ${y - 6} ${x - w} ${y + 2}Z`, tweed) +
-      [0.3, 0.55, 0.8].map((u) => k.line(`M${x - w * 0.9} ${y - (y - k.ht + 14) * u}Q${x} ${y - (y - k.ht + 14) * u - 6} ${x + w * 0.9} ${y - (y - k.ht + 14) * u}`, "#5a4a2c", 0.8)).join("") +
+      [0.3, 0.55, 0.8].map((u) => k.line(`M${x - w * weave(u)} ${y - (y - k.ht + 14) * u}Q${x} ${y - (y - k.ht + 14) * u - 6} ${x + w * weave(u)} ${y - (y - k.ht + 14) * u}`, "#5a4a2c", 0.8)).join("") +
       k.path(`M${x - 8} ${y - 2}Q${x} ${y + 6} ${x + 8} ${y - 2}Z`, "#6a5a3a"));
   },
   // Marching Band: a shako with a plume and a drum at the front whose rim
