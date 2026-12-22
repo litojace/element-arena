@@ -12,14 +12,14 @@ import type { ComicActor, ComicPage, Facing } from "../comic-types";
  */
 const HOLDING: readonly (readonly [CharacterId, x: number, bottom: number])[] =
   [
-    ["cindrake", 27.5, 24],
-    ["glacelle", 30.5, 27],
-    ["voltkit", 38, 33],
-    ["mystowl", 41.5, 34],
-    ["sunbara", 59, 34],
-    ["duskveil", 62.5, 33],
-    ["tidefin", 70, 27],
-    ["astrabun", 73, 24],
+    ["cindrake", 31, 24],
+    ["glacelle", 34, 28],
+    ["voltkit", 39.5, 33],
+    ["mystowl", 43, 34],
+    ["sunbara", 56, 35],
+    ["duskveil", 59, 34],
+    ["tidefin", 62, 33],
+    ["astrabun", 65, 31],
   ];
 const holding = (looks?: Facing): ComicActor[] =>
   HOLDING.map(([who, x, bottom]) => ({
@@ -33,10 +33,25 @@ const holding = (looks?: Facing): ComicActor[] =>
 
 /** Tidelotl's decree, and the Keepers obeying it, one after another. */
 const DECREE = 700;
-const TURNS = [2300, 2600, 2900, 3200, 3500] as const;
+const TURNS = [2300, 2800, 3300] as const;
 const turnsAway = (nth: number): ComicActor["turns"] => [
   { at: TURNS[nth], facing: "up" },
 ];
+
+/** The Twins, their backs turned already: stills beyond the near ones. */
+const TWINS_AWAY: readonly ComicActor[] = (
+  [
+    ["fizz", 57, 31],
+    ["crackle", 53, 32],
+  ] as const
+).map(([who, x, bottom]) => ({
+  who,
+  pose: "idle",
+  facing: "up",
+  layer: "mid",
+  noShadow: true,
+  spot: { x, bottom, height: 19 },
+}));
 
 /** Its shadow goes over the small one like a blanket. */
 const BLANKET = { at: 4300, over: 900 };
@@ -76,26 +91,25 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             who: "cragmuff",
             pose: "idle",
             facing: "right",
-            lean: 0,
-            spot: { x: 13, bottom: 6, height: 42 },
+            spot: { x: 10, bottom: 8, height: 42 },
           },
           {
             who: "tidelotl",
             pose: "idle",
             facing: "right",
-            spot: { x: 30, bottom: 2, height: 33 },
+            spot: { x: 28, bottom: 6, height: 33 },
           },
           {
             who: "prismell",
             pose: "idle",
             facing: "left",
-            spot: { x: 86, bottom: 12, height: 40 },
+            spot: { x: 90, bottom: 14, height: 38 },
           },
           {
             who: "crackle",
             pose: "idle",
             facing: "left",
-            spot: { x: 71, bottom: 4, height: 30 },
+            spot: { x: 77, bottom: 7, height: 28 },
           },
           {
             // A huge breath; nothing; and round behind you.
@@ -105,23 +119,23 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             mood: "focus",
             moods: [{ at: 3700, mood: "hurt" }],
             turns: [{ at: 3800, facing: "right" }],
-            legs: [{ at: 3800, ms: 700, to: { x: 10 }, gait: "run" }],
-            spot: { x: 45, bottom: 13, height: 25 },
+            legs: [{ at: 3800, ms: 700, to: { x: 14 }, gait: "run" }],
+            spot: { x: 45, bottom: 12, height: 25 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
-            spot: { x: 52.5, bottom: 9, height: 38 },
+            spot: { x: 56, bottom: 9, height: 38 },
           },
         ],
         bubbles: [
           {
             who: "crackle",
             line: "story.finale.itsShy",
-            left: 64,
-            right: 18,
-            top: 24,
+            left: 72,
+            right: 9,
+            top: 18,
             at: 5400,
           },
         ],
@@ -146,7 +160,9 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           },
         ],
         actors: [
-          ...holding("up"),
+          // (Glacelle would stand under Tidelotl's words.)
+          ...holding("up").filter(({ who }) => who !== "glacelle"),
+          ...TWINS_AWAY,
           {
             who: "cragmuff",
             pose: "idle",
@@ -155,17 +171,17 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             spot: { x: 12, bottom: 8, height: 42 },
           },
           {
+            // Not looking: asleep. (Its close art has no back.)
             who: "snoozaku",
-            pose: "idle",
-            facing: "left",
-            turns: turnsAway(2),
+            pose: "sit",
+            facing: "right",
             spot: { x: 88, bottom: 14, height: 36 },
           },
           {
             who: "lumiwick",
             pose: "idle",
             facing: "left",
-            turns: turnsAway(3),
+            turns: turnsAway(1),
             floats: 6,
             spot: { x: 74, bottom: 20, height: 36 },
           },
@@ -183,8 +199,8 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             facing: "right",
             mood: "focus",
             beats: [{ at: DECREE, pose: "basic" }],
-            turns: turnsAway(4),
-            spot: { x: 28, bottom: 3, height: 38 },
+            turns: turnsAway(2),
+            spot: { x: 28, bottom: 6, height: 37 },
           },
           {
             who: "fawnfare",

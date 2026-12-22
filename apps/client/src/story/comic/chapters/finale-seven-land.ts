@@ -190,7 +190,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         ],
         puffs: [
           { of: "dust", x: 13, bottom: 8, size: 26, at: lands(0), ms: 1300 },
-          { of: "dust", x: 93, bottom: 25, size: 16, at: lands(6), ms: 1000 },
+          { of: "dust", x: 89, bottom: 26, size: 16, at: lands(6), ms: 1000 },
         ],
         actors: [
           {
@@ -240,14 +240,14 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             facing: "left",
             mood: "happy",
             ...dropped(6),
-            spot: { x: 88, bottom: 25, height: 22 },
+            spot: { x: 84.5, bottom: 27, height: 21 },
           },
           {
             who: "crackle",
             pose: "idle",
             facing: "left",
             ...dropped(6),
-            spot: { x: 95, bottom: 23, height: 22 },
+            spot: { x: 92.5, bottom: 25, height: 21 },
           },
           {
             // Straight through the wall.
@@ -432,7 +432,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         // F7 · why seven Keepers play one note each, and why it is you.
         backdrop: "root-cavern",
         width: 1,
-        ms: 11400,
+        ms: 8000,
         lamp: { from: 0.9 },
         actors: [
           {
@@ -451,7 +451,6 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             who: "you",
             pose: "idle",
             facing: "right",
-            turns: [{ at: 8000, facing: "left" }],
             spot: { x: 44, bottom: 8, height: 46 },
           },
           {
@@ -494,13 +493,52 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             top: 22,
             at: 5600,
           },
+        ],
+      },
+    ],
+  },
+  {
+    id: "walk-it-through",
+    panels: [
+      {
+        // Its nose down to you: it has to be the one who danced with them all.
+        backdrop: "root-cavern",
+        width: 1,
+        ms: 5600,
+        lamp: { from: 0.95 },
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.03 },
+          to: { x: 0, y: 0, zoom: 1.1 },
+          ms: 5000,
+        },
+        actors: [
+          {
+            who: "cragmuff",
+            pose: "idle",
+            facing: "right",
+            spot: { x: 26, bottom: 5, height: 74 },
+          },
+          {
+            who: "fawnfare",
+            pose: "idle",
+            facing: "left",
+            spot: { x: 75, bottom: 10, height: 32 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "left",
+            spot: { x: 65, bottom: 6, height: 56 },
+          },
+        ],
+        bubbles: [
           {
             who: "cragmuff",
             line: "story.finale.walkItThrough",
-            left: 22,
-            right: 46,
-            top: 25,
-            at: 8000,
+            left: 44,
+            right: 18,
+            top: 5,
+            at: 700,
           },
         ],
       },

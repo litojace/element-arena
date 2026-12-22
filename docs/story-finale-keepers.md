@@ -22,3 +22,8 @@ Lumiwick's its face, as the bubbles ask; the Twins talk in ordinary bubbles, as
 in chapter 7. Inkpurr's copies and the Twins' ribbon are left out: no page here
 draws them. `PoseOrder.tilt`, `PoseOrder.edged` and `tiltOf` are what those
 rigs read; the actors' own `tilt` and `edged` come with chapters 4, 6 and 7.
+
+Snoozaku and Prismell have no back in their close art (`CLOSE_NEEDS`,
+`paintPrismellClose`): facing `up`, Snoozaku draws nothing (the whole comic is
+then left without its cast) and Prismell loses its shell. Keep them sideways or
+to the front.
