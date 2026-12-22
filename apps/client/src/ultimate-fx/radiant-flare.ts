@@ -454,11 +454,12 @@ function burstOpen(
       gone = Math.min(1, (1 - k) * 2.2);
     fx.glow(x, y - 30, 56, WHITE, 0.6 * Math.max(0, 1 - k / 0.16));
     fx.glow(x, y, r * 0.9, GOLD, 0.35 * (1 - k), true);
+    // All it hits lights up at the hit: the wings unfold inside it.
     fx.essential(() => {
       fx.floorSolid
         .fillStyle(GOLD, 0.3 * gone)
-        .fillEllipse(x, y, r * 2 * out, r * 2 * SQ * out);
-      floorEdge(fx, x, y, r * out, 6, SUN, gone);
+        .fillEllipse(x, y, r * 2, r * 2 * SQ);
+      floorEdge(fx, x, y, r, 6, SUN, gone);
     });
     mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
     if (!fx.lavish) return;
