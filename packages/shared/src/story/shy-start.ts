@@ -11,9 +11,10 @@ export const SHY_START = {
   /**
    * It waits near the middle, and you come in below it: just right of the
    * rune ring's middle, where the stage's standing stones (the Spire court
-   * "gates") leave a clear way up the whole floor.
+   * "gates") leave a clear way up the whole floor, and room beside you for
+   * all of it on either side.
    */
-  start: { x: 900, y: 440 },
+  start: { x: 862, y: 440 },
   apart: 270,
   /** You walk towards it from this speed on (px/s): a drift doesn't scare it. */
   notice: 25,

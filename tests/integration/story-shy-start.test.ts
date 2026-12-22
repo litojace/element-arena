@@ -15,6 +15,7 @@ import {
 } from "../../packages/shared/src/spire-court";
 import { SHY_START as S } from "../../packages/shared/src/story/shy-start";
 import { ShyStart } from "../../apps/server/src/story/shy/shy-start";
+import { BesideWalk } from "../../apps/server/src/story/walk-beside";
 
 const DT = 1 / RULES.tick;
 const body = () =>
@@ -199,6 +200,41 @@ describe("Fawnfare in the first seconds of Shh", () => {
         }
     }
   }, 60_000);
+
+  it("stands clear of the standing stones, tail and all", () => {
+    const gates = SPIRE_COURT_LAYOUTS.gates.blocks;
+    // Where the walk up from the start ends, and right beside a stone.
+    for (const x of [S.start.x, 900]) {
+      useObstacles([SPIRE_STAIRS, ...gates]);
+      const s = scene();
+      Object.assign(s.me, { x, y: 440 });
+      Object.assign(s.fawn, { x, y: 250 });
+      until(s, "look");
+      // Its back half reaches this far out behind it.
+      expect(blocked(s.fawn.x, s.fawn.y, 46), `you at ${x}`).toBe(false);
+      expect(Math.abs(s.apart() - S.heel)).toBeLessThan(1);
+    }
+  });
+
+  it("keeps to one side where neither has room", () => {
+    // A lane it can't stand beside you in, on either side.
+    useObstacles([
+      { x: 700, y: 0, w: 60, h: RULES.height },
+      { x: 880, y: 0, w: 60, h: RULES.height },
+    ]);
+    const walk = new BesideWalk(S.heel),
+      at = { x: 820, y: 300 };
+    let turns = 0,
+      was = 0;
+    for (let i = 0; i < 60; i++) {
+      const x = at.x;
+      walk.step(at, { x: 820, y: 500 }, 5);
+      const way = Math.sign(Math.round((at.x - x) * 10));
+      if (way && was && way !== was) turns++;
+      if (way) was = way;
+    }
+    expect(turns).toBe(0);
+  });
 
   it("never backs into a wall, cornered or not", () => {
     const s = scene();
