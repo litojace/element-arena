@@ -30,6 +30,25 @@ recorded fight and instants, High, 844×390. The bosses' bodies are today's.
 
 The charge is as in `pilot/cragmuff-mountain-charge/`.
 
+## Cragmuff, every other attack: `cragmuff/`
+
+Today on the left, the new one on the right: the same recorded fight and
+instants, High, 844×390. The bosses' bodies are today's. Each attack has six
+moments (`.webp`, seconds from the strike on the left) and a clip at real
+speed (`.mp4`, no sound).
+
+- `rock-volley`, `falling-debris`, `eruption`, `shared-meteor`: the ordinary
+  attacks.
+- `new-chapter`, `defeat`: the court cracks as Cragmuff changes phase; its
+  fall. The victory screen covers the fall soon after it starts.
+- `ascendant-avalanche`, `ascendant-magma-lane`, `ascendant-twin-slam`: the
+  Ascendant form's moves. The lane is the same avalanche down a clear path.
+- `chapter-3-fire-ring`: the ring that closes in at the end.
+- `close-*`: 3×, some also in gray.
+- `low-medium-reduced.webp`: Low, Medium and Reduce motion, which keeps
+  today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
+  Dynamic Island's size, and a desktop.
+
 ## Pilot, first round: two directions for a signature attack
 
 Left to right: today, A, B. The same recorded fight and the same instants, in
