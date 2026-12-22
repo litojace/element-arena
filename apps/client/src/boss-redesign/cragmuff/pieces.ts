@@ -2,33 +2,29 @@
 // the ones boss-cragmuff.ts places.
 import type { PieceSpec } from "../kit/atlas";
 import { tone } from "../kit/color";
-import {
-  blob,
-  line,
-  linear,
-  radial,
-  through,
-  wash,
-  type Ctx,
-} from "../kit/brush";
-import { paintCrystal } from "../kit/crystal";
+import { line, radial, through, type Ctx } from "../kit/brush";
 import { paintLock } from "../kit/lock";
+import { paintStar } from "../kit/star";
 import { faceViewAt, vec, VIEWS, type Vec } from "../kit/view";
+import type { CragmuffLookId } from "../../boss-cragmuff";
 import { paintCoat, type Coat } from "./coat";
+import { paintCrest } from "./crest";
 import { EXPRESSIONS, MOUTHS, paintEyes, paintMouth } from "./face";
 import { paintHead, type HeadShape } from "./head";
 import { paintHorn, type Coil, type HornShape } from "./horns";
 import { paintLeg, type LegShape } from "./legs";
+import { rearing } from "./rear";
+import { paintRock } from "./rock";
+import {
+  paintBursts,
+  paintSeam,
+  paintShards,
+  type Burst,
+  type Shard,
+} from "./shards";
 import { paintTuft } from "./tuft";
 import type { Materials } from "./palette";
 
-/** A crystal on the back: its root, which way it leans, its size. */
-export interface Shard {
-  root: Vec;
-  grows: Vec;
-  length: number;
-  width: number;
-}
 /** What makes one design: its proportions. */
 export interface Measures {
   materials: Materials;
@@ -49,6 +45,8 @@ export interface Measures {
   tail: number;
   /** Crystals along the back, growing out through the wool. */
   ridge?: Shard[];
+  /** What breaks out of the coat in the later chapters. */
+  bursts?: Burst[];
 }
 
 const LINE = 2.3;
@@ -74,39 +72,6 @@ function paintStanding(ctx: Ctx, view: number, d: Measures) {
     });
 }
 
-/** Closed: a crescent of light where two locks part over the core. */
-function paintSeam(
-  ctx: Ctx,
-  x: number,
-  y: number,
-  narrow: number,
-  m: Materials,
-) {
-  wash(
-    ctx,
-    x,
-    y,
-    24 * narrow,
-    27,
-    tone(m.amber, 0.72, 0.55),
-    tone(m.amber, 0.72, 0),
-  );
-  const cut = blob([
-    { x: x - 2 * narrow, y: y - 19 },
-    { x: x + 8 * narrow, y: y - 7 },
-    { x: x + 6 * narrow, y: y + 8 },
-    { x: x - 8 * narrow, y: y + 18 },
-    { x: x + 0.5 * narrow, y: y + 7 },
-    { x: x + 2 * narrow, y: y - 6 },
-  ]);
-  ctx.fillStyle = linear(ctx, { x, y: y - 17 }, { x, y: y + 17 }, [
-    [0, tone(m.amber, 0.72)],
-    [0.5, tone(m.amber, 1)],
-    [1, tone(m.amber, 0.62)],
-  ]);
-  ctx.fill(cut);
-  line(ctx, cut, tone(m.amber, 0.14, 0.9), 1.6);
-}
 /** Open: the amber heart itself, cut in facets. */
 function paintCore(ctx: Ctx, m: Materials) {
   const ring = (r: number, turn = 0) =>
@@ -150,36 +115,16 @@ function paintCore(ctx: Ctx, m: Materials) {
 }
 
 function paintRidge(ctx: Ctx, view: number, d: Measures) {
-  const V = VIEWS[view],
-    m = d.materials;
-  (d.ridge ?? [])
-    .map((s) => ({ s, at: V.at(s.root), way: V.turn(s.grows) }))
-    .sort((a, b) => a.at.z - b.at.z)
-    .forEach(({ s, at, way }) => {
-      const angle = Math.atan2(-way.y, way.x),
-        wool = d.coat.wool?.(s.root) ?? m.fleece;
-      paintCrystal(
-        ctx,
-        { root: at, angle, length: s.length, width: s.width },
-        m.amber,
-        m.line,
-      );
-      if (view >= 2)
-        for (const side of [-1, 1])
-          paintLock(
-            ctx,
-            {
-              at: { x: at.x + side * s.width * 0.1, y: at.y - 9 },
-              angle: Math.PI / 2 + side * -0.75,
-              length: s.width * 1.25,
-              width: s.width * 0.95,
-              curl: side * -0.6,
-              light: 0.62 - side * 0.06,
-            },
-            wool,
-            m.shade,
-          );
-    });
+  const m = d.materials;
+  paintShards(
+    ctx,
+    VIEWS[view],
+    d.ridge ?? [],
+    m,
+    view >= 2
+      ? ({ root }) => ({ wool: d.coat.wool?.(root) ?? m.fleece, light: 0.62 })
+      : undefined,
+  );
 }
 
 function paintBody(ctx: Ctx, view: number, d: Measures) {
@@ -191,7 +136,57 @@ function paintBody(ctx: Ctx, view: number, d: Measures) {
   if (view >= 2) paintRidge(ctx, view, d);
   if (view > 2) return;
   const at = V.at(d.core);
-  paintSeam(ctx, at.x, at.y, view === 2 ? 0.6 : 1, m);
+  paintSeam(ctx, at.x, at.y, view === 2 ? 0.6 : 1, m, 1, true);
+}
+
+/** Seen from ahead, how much higher the tucked forelegs are held. */
+const RAISED = 20;
+/** Up on its hind legs: the forelegs tucked, the chest and its core shown. */
+function paintRearing(ctx: Ctx, view: number, d: Measures) {
+  const V = VIEWS[view],
+    m = d.materials,
+    tilt = rearing(d.hips.BL);
+  // From ahead the forelegs are in front of the chest.
+  const before = (hip: Hip) => view === 0 && hip[0] === "F";
+  const leg = (hip: Hip) => {
+    const fore = hip[0] === "F",
+      p = V.at(fore ? tilt.at(d.hips[hip]) : d.hips[hip]);
+    ctx.save();
+    ctx.translate(p.x, p.y - (before(hip) ? RAISED : 0));
+    if (fore) {
+      // Reaching forward: across the screen from the side, at us from ahead.
+      ctx.rotate(-Math.sin(V.yaw) * 1.05);
+      ctx.scale(1, 0.86);
+    }
+    paintLeg(ctx, view, isFar(d, view, hip), d.leg, m);
+    ctx.restore();
+    return p;
+  };
+  const byDepth = [...HIPS].sort(
+    (a, b) => V.at(d.hips[a]).z - V.at(d.hips[b]).z,
+  );
+  byDepth.filter((hip) => !before(hip)).forEach(leg);
+  paintCoat(ctx, V, d.coat, m, tilt);
+  for (const hip of byDepth.filter(before)) {
+    const p = leg(hip);
+    for (const side of [-1, 1])
+      paintLock(
+        ctx,
+        {
+          at: { x: p.x + side * 5, y: p.y - RAISED - 17 },
+          angle: Math.PI / 2 - side * 0.35,
+          length: 30,
+          width: 25,
+          curl: -side * 0.5,
+          light: p.x < 0 ? 0.62 : 0.42,
+        },
+        m.fleece,
+        m.shade,
+      );
+  }
+  if (view > 2) return;
+  const at = V.at(tilt.at(d.core));
+  paintSeam(ctx, at.x, at.y, view === 2 ? 0.6 : 1, m, 1, true);
 }
 
 /** A round woolly tail: a small coat of its own. (0, 0) is its middle. */
@@ -209,21 +204,28 @@ const paintTail = (ctx: Ctx, view: number, d: Measures) =>
     },
     d.materials,
   );
-/** Half of the fleece curtain over the core; it slides aside to open. */
-function paintFlap(ctx: Ctx, side: -1 | 1, m: Materials) {
-  for (const [y, light] of [
-    [4, 0.5],
-    [-12, 0.62],
+/**
+ * Half of the fleece curtain over the core, drawn aside to open. The rig
+ * slides both the same way in every view; `turn` (0 from ahead, 1 from the
+ * side) brings them in to where the chest really ends.
+ */
+function paintFlap(ctx: Ctx, side: -1 | 1, turn: number, m: Materials) {
+  const narrow = 1 - 0.4 * turn,
+    inward = side > 0 ? -5 * turn : 0;
+  for (const [x, y, lean, light] of [
+    [5, -15, 0.75, 0.66],
+    [2, -9, 0.35, 0.56],
+    [4, 1, 0.62, 0.46],
   ])
     paintLock(
       ctx,
       {
-        at: { x: side * 3, y: y - 6 },
-        angle: Math.PI / 2 - side * 0.5,
-        length: 25,
-        width: 19,
-        curl: -side * 0.7,
-        light: light - side * 0.06,
+        at: { x: side * x * narrow + inward, y },
+        angle: Math.PI / 2 - side * lean * narrow,
+        length: 27,
+        width: 17 * narrow,
+        curl: -side * 0.75,
+        light: light - side * 0.07,
       },
       m.fleece,
       m.shade,
@@ -245,17 +247,26 @@ const QUALITY = {
   head: 1.2,
   face: 1.7,
   horn: 1,
-  hornDim: 0.45,
+  dim: 0.45,
   loose: 1.25,
   core: 1.8,
   glow: 0.8,
+  over: 0.8,
+  crest: 1.1,
+  small: 1.4,
 };
 
-export function cragmuffPieces(d: Measures): PieceSpec[] {
+/** Ascendant, it is a chapter ahead: the magma shows from the first. */
+export function cragmuffPieces(
+  d: Measures,
+  look: CragmuffLookId = "raid",
+): PieceSpec[] {
   const m = d.materials,
     out: PieceSpec[] = [],
     outline = { color: m.line, width: LINE },
-    faces = d.faceYaw.map(faceViewAt);
+    faces = d.faceYaw.map(faceViewAt),
+    ascendant = look === "ascendant",
+    dim = { ...m, amber: m.dim };
   const add = (
     name: string,
     box: PieceSpec["box"],
@@ -277,6 +288,52 @@ export function cragmuffPieces(d: Measures): PieceSpec[] {
     add(`body_${v}`, [-190, -260, 190, 60], QUALITY.body, (c) =>
       paintBody(c, v, d),
     );
+    add(`bodyR_${v}`, [-190, -290, 210, 80], QUALITY.body, (c) =>
+      paintRearing(c, v, d),
+    );
+    if (d.bursts)
+      for (const phase of ascendant ? [1, 2, 3] : [2, 3])
+        add(
+          `over_${v}_${phase}`,
+          [-190, -290, 190, 60],
+          QUALITY.over,
+          (c) =>
+            paintBursts(
+              c,
+              VIEWS[v],
+              d.coat,
+              d.bursts!,
+              phase + (ascendant ? 1 : 0),
+              m,
+            ),
+          false,
+        );
+    // It falls only in the last chapter: there the crystals go dark.
+    if (d.bursts)
+      add(
+        `overd_${v}_3`,
+        [-190, -290, 190, 60],
+        QUALITY.dim,
+        (c) =>
+          paintBursts(
+            c,
+            VIEWS[v],
+            d.coat,
+            // The seams just go out: the wool below has none.
+            d.bursts!.filter((b) => b.crystal),
+            3,
+            dim,
+          ),
+        false,
+      );
+    if (ascendant)
+      add(`crest_${v}`, [-90, -140, 90, 20], QUALITY.crest, (c) =>
+        paintCrest(c, faces[v], d.head, m),
+      );
+    if (ascendant)
+      add(`crestd_${v}`, [-90, -140, 90, 20], QUALITY.dim, (c) =>
+        paintCrest(c, faces[v], d.head, dim),
+      );
     add(
       `legs4_${v}`,
       [-170, -110, 170, 80],
@@ -306,22 +363,29 @@ export function cragmuffPieces(d: Measures): PieceSpec[] {
       for (const part of ["back", "front"] as const) {
         const coils = d.coils[v][part];
         if (!coils.length) continue;
-        add(
-          `horns${part === "back" ? "B" : "F"}_${v}_${phase}`,
-          [-200, -190, 200, 170],
-          QUALITY.horn,
-          (c) => {
-            for (const coil of coils)
-              paintHorn(c, coil, d.horn, m, d.grow[phase - 1]);
-          },
-          true,
-          // The far horn, behind the head and the near one.
+        const name = part === "back" ? "hornsB" : "hornsF";
+        const horns = (lit: Materials) => (c: Ctx) => {
+          for (const coil of coils)
+            paintHorn(c, coil, d.horn, lit, d.grow[phase - 1]);
+        };
+        // The far horn, behind the head and the near one.
+        const under =
           part === "back"
             ? [
                 `head_${v}`,
                 ...(d.coils[v].front.length ? [`hornsF_${v}_${phase}`] : []),
               ]
-            : undefined,
+            : undefined;
+        const box: PieceSpec["box"] = [-200, -190, 200, 170];
+        add(`${name}_${v}_${phase}`, box, QUALITY.horn, horns(m), true, under);
+        // Its light gone out: laid over the lit one as it fades.
+        add(
+          `${name}d_${v}_${phase}`,
+          box,
+          QUALITY.dim,
+          horns(dim),
+          true,
+          under,
         );
       }
   }
@@ -343,36 +407,25 @@ export function cragmuffPieces(d: Measures): PieceSpec[] {
         false,
       );
     add(`flap_${v}_L`, [-50, -50, 50, 50], QUALITY.loose, (c) =>
-      paintFlap(c, -1, m),
+      paintFlap(c, -1, Math.sin(VIEWS[v].yaw), m),
     );
     add(`flap_${v}_R`, [-50, -50, 50, 50], QUALITY.loose, (c) =>
-      paintFlap(c, 1, m),
+      paintFlap(c, 1, Math.sin(VIEWS[v].yaw), m),
     );
   }
   add("gem_open", [-24, -26, 24, 26], QUALITY.core, (c) => paintCore(c, m));
-  add(
-    "glow_amber",
-    [-34, -34, 34, 34],
-    QUALITY.glow,
-    (c) =>
-      paintGlow(c, [
-        [0, "rgba(255,226,140,1)"],
-        [0.3, "rgba(255,160,50,0.6)"],
-        [1, "rgba(255,100,20,0)"],
-      ]),
-    false,
-  );
-  add(
-    "glow_hot",
-    [-34, -34, 34, 34],
-    QUALITY.glow,
-    (c) =>
-      paintGlow(c, [
-        [0, "rgba(255,255,235,1)"],
-        [0.25, "rgba(255,220,120,0.75)"],
-        [1, "rgba(255,140,30,0)"],
-      ]),
-    false,
-  );
+  for (const glow of ["amber", "hot"] as const)
+    add(
+      `glow_${glow}`,
+      [-34, -34, 34, 34],
+      QUALITY.glow,
+      (c) => paintGlow(c, m.glow[glow]),
+      false,
+    );
+  for (const n of [0, 1, 2, 3])
+    add(`rock_${n}`, [-20, -20, 20, 20], QUALITY.small, (c) =>
+      paintRock(c, n, m),
+    );
+  add("star", [-15, -15, 15, 15], QUALITY.small, (c) => paintStar(c, m.star));
   return out;
 }

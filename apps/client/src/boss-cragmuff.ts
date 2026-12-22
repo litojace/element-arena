@@ -448,12 +448,26 @@ export function cragmuffPlacements(
       if (!piece || j.on !== on || j.behind[v] !== under) return [];
       const turn =
         j.sway * sway - j.give * (on === "head" ? P.head : P.brot + ang) * ps;
-      const m = mul(from, mul(T(j.at[v].x, j.at[v].y), R(turn)));
+      const at = (rearOn && j.atRear ? j.atRear : j.at)[v];
+      const m = mul(from, mul(T(at.x, at.y), R(turn)));
       return [place(j.key, piece, m)];
     });
+  // crystals lose their light in defeat: off a dark piece, if there is one
+  const crystals = (
+    key: "over" | "crest",
+    which: string,
+    m: M,
+    fainter: number,
+    hasDark: boolean,
+  ) => {
+    const lit = `${key}_${which}`;
+    if (!build.darkens || !hasDark || P.dim < 0.01)
+      return [place(key, lit, m, 1 - P.dim * fainter)];
+    const dark = place(`${key}d`, `${key}d_${which}`, m);
+    return P.dim > 0.99 ? [dark] : [dark, place(key, lit, m, 1 - P.dim)];
+  };
   out.push(...hang("body", true, body));
   out.push(place("body", rearOn ? `bodyR_${v}` : `body_${v}`, body));
-  out.push(...hang("body", false, body));
   if (rearOn)
     for (const k of ["BL", "BR"] as const)
       hooves.push(ap(body, A[k].x, A[k].y + legLength));
@@ -469,8 +483,9 @@ export function cragmuffPlacements(
           ),
         )
       : body;
-    out.push(place("over", `over_${v}_${phase}`, m, 1 - P.dim * 0.5));
+    out.push(...crystals("over", `${v}_${phase}`, m, 0.5, phase === 3));
   }
+  out.push(...hang("body", false, body));
   if (P.rocks > 0.02)
     for (const [i, r] of build.lodged[v].entries())
       if (r.c > 0.1)
@@ -539,10 +554,9 @@ export function cragmuffPlacements(
   headItems.push(place("head", `head_${v}`, head));
   if (!faceOver) face();
   horns("F");
-  headItems.push(...hang("head", false, head));
   // Ascendant: the crest of crystals on its crown (dims with the horns)
-  if (ascendant)
-    headItems.push(place("crest", `crest_${v}`, head, 1 - P.dim * 0.6));
+  if (ascendant) headItems.push(...crystals("crest", `${v}`, head, 0.6, true));
+  headItems.push(...hang("head", false, head));
   if (faceOver) face();
   // from behind the head is behind the body
   if (v >= 3) out.unshift(...headItems);
@@ -588,7 +602,10 @@ export function cragmuffPlacements(
           "star" + i,
           "star",
           mul(
-            T(hc.x + Math.cos(a) * 34, hc.y - 44 + Math.sin(a) * 8),
+            T(
+              hc.x + Math.cos(a) * build.dizzy.wide,
+              hc.y - build.dizzy.up + Math.sin(a) * 8,
+            ),
             mul(R(a), S(0.75, 0.75)),
           ),
         ),

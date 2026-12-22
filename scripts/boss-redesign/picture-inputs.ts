@@ -27,6 +27,13 @@ export const SHIPPED: ShippedPage[] = [
     folder: "cragmuff",
   },
   {
+    page: "cragmuff-a-ascendant",
+    boss: "grumblecrag",
+    design: "a",
+    look: "ascendant",
+    folder: "cragmuff",
+  },
+  {
     page: "inkpurr-a",
     boss: "gloomshade",
     design: "a",

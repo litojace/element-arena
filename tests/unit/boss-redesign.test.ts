@@ -13,9 +13,14 @@ import {
   useBossRedesign,
 } from "../../apps/client/src/boss-redesign/registry";
 
+import {
+  AT_REST,
+  MOVES,
+} from "../../scripts/boss-redesign/page/cragmuff-moves";
+
 const FACINGS = [0, 1, 2, 3, 4, 5, 6, 7];
 /** From the front no horn is behind the head, from the back none before it. */
-const EMPTY = /^horns(B_0|F_4)_/;
+const EMPTY = /^horns(Bd?_0|Fd?_4)_/;
 const inkCue = {
   clock: 0.6,
   phase: 1,
@@ -97,6 +102,42 @@ describe("the bosses' redesign", () => {
         .map((p) => p.piece)
         .filter((piece) => !painted.has(piece) && !EMPTY.test(piece));
       expect([...new Set(missing)]).toEqual([]);
+    },
+  );
+
+  it.each(["raid", "ascendant"] as const)(
+    "paints every piece Cragmuff A moves with, in every chapter (%s)",
+    (look) => {
+      const painted = new Set(CRAGMUFF_A.pieces(look).map((p) => p.name));
+      const missing = new Set<string>();
+      for (const [name, move] of Object.entries(MOVES))
+        for (const phase of [1, 2, 3] as const)
+          // It falls only in the last chapter.
+          for (let t = 0; t < move.seconds; t += 0.1) {
+            if (name === "defeat" && phase < 3) continue;
+            const pose = cragmuffPose({
+              ...AT_REST,
+              exposed: phase === 3,
+              ...move.cue(t),
+              time: 1 + t,
+              phase,
+            });
+            for (const facing of FACINGS) {
+              const { images, glows } = cragmuffPlacements(
+                pose,
+                facing,
+                phase,
+                1 + t,
+                false,
+                look,
+                CRAGMUFF_A.build,
+              );
+              for (const { piece } of [...images, ...glows])
+                if (!painted.has(piece) && !EMPTY.test(piece))
+                  missing.add(`${name}: ${piece}`);
+            }
+          }
+      expect([...missing]).toEqual([]);
     },
   );
 });

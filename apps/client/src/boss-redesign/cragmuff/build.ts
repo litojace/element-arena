@@ -4,9 +4,8 @@ import type { CragmuffAnchor, CragmuffBuild } from "./skeleton";
 import { faceViewAt, unit, vec, VIEWS, type Vec } from "../kit/view";
 import { eyesAt } from "./face";
 import type { Measures } from "./pieces";
+import { REAR, rearing } from "./rear";
 
-/** The rearing pose: nose up about the hind hips. */
-const REAR = 0.6;
 /** Stones stuck in the fleece while the volley winds up: a direction, a stone. */
 const LODGED: [Vec, number][] = [
   [vec(0.7, 0.2, 0.55), 0],
@@ -19,16 +18,7 @@ const LODGED: [Vec, number][] = [
 
 export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
   const { center, size } = d.coat,
-    pivot = vec(0, d.hips.BL.y, d.hips.BL.z);
-  const reared = (p: Vec) => {
-    const y = p.y - pivot.y,
-      z = p.z - pivot.z;
-    return vec(
-      p.x,
-      pivot.y + y * Math.cos(REAR) + z * Math.sin(REAR),
-      pivot.z + z * Math.cos(REAR) - y * Math.sin(REAR),
-    );
-  };
+    reared = rearing(d.hips.BL).at;
   // The head's height is the same in every view, so its eyes keep one line.
   const headY = VIEWS[2].at(head).y;
   return {
@@ -76,6 +66,9 @@ export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
         })),
       ),
     ),
+    darkens: true,
+    // Clear over the topknot.
+    dizzy: { up: d.head.y + 36 * d.tuft, wide: d.head.x * 0.8 },
     eyes: [0, 1, 2].map((v) => eyesAt(d.head, faceViewAt(d.faceYaw[v]))),
     joints: [
       {
@@ -84,6 +77,7 @@ export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
         piece: (v) => (v < 2 ? null : `tail_${v}`),
         on: "body",
         at: VIEWS.map((V) => V.at(tail)),
+        atRear: VIEWS.map((V) => V.at(reared(tail))),
         behind: [true, true, true, false, false],
         sway: 0.1,
         give: 0.8,

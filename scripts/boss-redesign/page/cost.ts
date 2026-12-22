@@ -1,6 +1,7 @@
 // In the harness page: what one boss costs a frame, and its painted page,
 // drawn by the battle's own painter at a phone's size.
 import Phaser from "phaser";
+import type { RaidWarning } from "../../../packages/shared/src/raid";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
 import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
@@ -25,6 +26,25 @@ const SCREEN = { width: 1688, height: 780, zoom: 1.32 };
 const FRAMES = 160;
 const ATLAS = /^(cragmuff|inkpurr)-atlas/;
 
+/** What it is doing while it is measured. */
+export interface Moment {
+  phase: 1 | 2 | 3;
+  variant?: "ascendant";
+  /** An attack it is halfway into winding up. */
+  windUp?: RaidWarning["kind"];
+}
+/** The attack's warning, always half its time ago and half to go. */
+const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
+  id: 1,
+  kind,
+  x: 0,
+  y: 0,
+  tx: 0,
+  ty: 0,
+  radius: 100,
+  startedAt: time - 0.7,
+  at: time + 0.7,
+});
 /** The boss's own images that are shown (its arena's effects left out). */
 function shownParts(o: any): Phaser.GameObjects.Image[] {
   if (!o.visible) return [];
@@ -36,6 +56,7 @@ export async function measure(
   boss: RaidBossId,
   look: string,
   shipped = false,
+  { phase, variant, windUp }: Moment = { phase: 1 },
 ): Promise<Cost> {
   showDesign(look, shipped);
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
@@ -50,7 +71,7 @@ export async function measure(
     scene: {
       preload(this: Phaser.Scene) {
         queueBossSpellArt(this);
-        queueBossPage(this, boss);
+        queueBossPage(this, boss, variant);
       },
       create(this: Phaser.Scene) {
         scene = this;
@@ -61,12 +82,13 @@ export async function measure(
   });
   await loaded;
   game.loop.sleep();
-  const state = atRest({ boss, turn: 0 }),
+  const state = atRest({ boss, turn: 0, phase }),
     self = state.players.find((p) => p.raidBoss)!,
     g = scene.add
       .graphics()
       .setPosition(SCREEN.width / 2, SCREEN.height * 0.6)
       .setScale(SCREEN.zoom);
+  if (variant) state.raid!.variant = variant;
   const gl = (game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl,
     pixel = new Uint8Array(4),
     times: number[] = [];
@@ -81,6 +103,7 @@ export async function measure(
   paint = () => {
     g.clear();
     state.time = clock;
+    if (windUp) state.raid!.warnings = [halfway(windUp, clock)];
     painters[boss](g, state, false, clock);
   };
   for (let n = 0; n < FRAMES; n++) {

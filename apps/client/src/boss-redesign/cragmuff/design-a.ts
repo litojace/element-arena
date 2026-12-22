@@ -3,7 +3,7 @@ import { shippedPage } from "../kit/shipped";
 import { DEG, vec } from "../kit/view";
 import { buildOf } from "./build";
 import type { CragmuffDesign } from "./design";
-import { RAID } from "./palette";
+import { ASCENDANT, RAID } from "./palette";
 import { cragmuffPieces, type Measures } from "./pieces";
 
 const MEASURES: Measures = {
@@ -55,14 +55,36 @@ const MEASURES: Measures = {
     BL: vec(33, 46, -56),
     BR: vec(-33, 46, -56),
   },
-  core: vec(0, 66, 82),
+  core: vec(0, 70, 65),
   tuft: 1.15,
   tail: 30,
+  bursts: [
+    { from: 2, toward: vec(0.62, 0.72, -0.15), crystal: [44, 24] },
+    { from: 2, toward: vec(-0.55, 0.78, -0.35), crystal: [50, 26] },
+    { from: 2, toward: vec(0.85, 0.1, 0.2), seam: 0.95 },
+    { from: 2, toward: vec(-0.88, 0.05, -0.05), seam: 1 },
+    { from: 2, toward: vec(0.3, 0.25, -0.9), seam: 0.95 },
+    { from: 3, toward: vec(0.08, 0.92, -0.6), crystal: [74, 31] },
+    { from: 3, toward: vec(0.8, 0.42, -0.6), crystal: [42, 23] },
+    { from: 3, toward: vec(-0.82, 0.4, 0.15), crystal: [40, 22] },
+    { from: 3, toward: vec(0.8, -0.3, -0.4), seam: 0.9 },
+    { from: 3, toward: vec(-0.72, -0.28, -0.6), seam: 0.95 },
+    { from: 2, toward: vec(-0.66, -0.1, 0.72), seam: 0.75 },
+    { from: 2, toward: vec(0.68, -0.05, 0.74), seam: 0.75 },
+    { from: 3, toward: vec(-0.35, 0, -0.95), seam: 1 },
+  ],
 };
 
 export const CRAGMUFF_A: CragmuffDesign = {
   name: "a",
   build: buildOf(MEASURES, vec(0, 128, 88), vec(0, 102, -98)),
-  pieces: () => cragmuffPieces(MEASURES),
-  pictures: { raid: shippedPage("cragmuff-a-raid") },
+  pieces: (look) =>
+    cragmuffPieces(
+      look === "ascendant" ? { ...MEASURES, materials: ASCENDANT } : MEASURES,
+      look,
+    ),
+  pictures: {
+    raid: shippedPage("cragmuff-a-raid"),
+    ascendant: shippedPage("cragmuff-a-ascendant"),
+  },
 };

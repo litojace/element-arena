@@ -1,10 +1,17 @@
 // What each boss costs, today's against its redesigns, turn about so a busy
 // machine slows all alike.
-//   npx tsx scripts/boss-redesign/cost.ts <boss,boss,…> [rounds]
+//   npx tsx scripts/boss-redesign/cost.ts <boss,boss,…> [rounds] [phase[:ascendant][:wind-up]]
+// e.g. "3" for the last chapter, "2:slam" winding up a slam in the second.
 import { openBlank, withPage } from "./browser";
-import type { Cost } from "./page/cost";
+import type { Cost, Moment } from "./page/cost";
 
-const [, , bosses, rounds = "3"] = process.argv;
+const [, , bosses, rounds = "3", when = "1"] = process.argv;
+const [phase, ...rest] = when.split(":");
+const moment: Moment = {
+  phase: Number(phase) as Moment["phase"],
+  variant: rest.includes("ascendant") ? "ascendant" : undefined,
+  windUp: rest.find((word) => word !== "ascendant") as Moment["windUp"],
+};
 /** Each way of drawing it: today's, a design painted on the spot, or loaded. */
 const WAYS = [
   { name: "today", look: "" },
@@ -22,13 +29,13 @@ for (const boss of bosses.split(",")) {
       await withPage({ width: 1688, height: 780 }, async (page) => {
         await openBlank(page);
         const cost = await page.evaluate(
-          async ({ root, boss, look, shipped }) => {
+          async ({ root, boss, look, shipped, moment }) => {
             const { measure } = await import(
               `/@fs${root}/scripts/boss-redesign/page/cost.ts`
             );
-            return (await measure(boss, look, shipped)) as Cost;
+            return (await measure(boss, look, shipped, moment)) as Cost;
           },
-          { root: process.cwd(), boss, look, shipped },
+          { root: process.cwd(), boss, look, shipped, moment },
         );
         (seen[name] ??= []).push(cost);
       });

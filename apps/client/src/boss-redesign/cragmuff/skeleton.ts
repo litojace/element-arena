@@ -27,6 +27,8 @@ export interface CragmuffJoint {
   on: "head" | "body";
   /** Where it hangs in each view, from the head's middle or the floor point. */
   at: Pt[];
+  /** Where it hangs while the boss is up on its hind legs, if that differs. */
+  atRear?: Pt[];
   /** Drawn before the part it hangs from in these views, else after it. */
   behind: boolean[];
   /** How far it swings at rest and with the pose (radians). */
@@ -49,6 +51,13 @@ export interface CragmuffBuild {
   /** The eyes from the head's middle (front, ¾, side). */
   eyes: Pt[][];
   joints: CragmuffJoint[];
+  /**
+   * Its crystals have a dark piece (`overd`, `crestd`) that the lit one fades
+   * off in defeat; without, the lit one only turns fainter.
+   */
+  darkens?: boolean;
+  /** Its ring of dizzy stars: how far over the head's middle, how wide. */
+  dizzy: { up: number; wide: number };
 }
 
 export const TODAY: CragmuffBuild = {
@@ -61,4 +70,5 @@ export const TODAY: CragmuffBuild = {
   hornGlow: HORNC,
   eyes: EYEP,
   joints: [],
+  dizzy: { up: 44, wide: 34 },
 };

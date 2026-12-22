@@ -24,6 +24,7 @@ describe("the redesigned bosses' pictures", () => {
   it("hold every piece their design draws", () => {
     const pages = [
       [CRAGMUFF_A.pictures?.raid, CRAGMUFF_A.pieces("raid")],
+      [CRAGMUFF_A.pictures?.ascendant, CRAGMUFF_A.pieces("ascendant")],
       [INKPURR_A.picture, INKPURR_A.pieces()],
     ] as const;
     for (const [picture, pieces] of pages)

@@ -6,6 +6,7 @@ import { blob, type Ctx } from "../kit/brush";
 import { paintLock, type Lock } from "../kit/lock";
 import { add, unit, vec, type Pt, type Vec, type View } from "../kit/view";
 import type { Materials } from "./palette";
+import type { Tilt } from "./rear";
 
 export interface Coat {
   center: Vec;
@@ -88,7 +89,7 @@ export function layCoat(coat: Coat): Placed[] {
 }
 
 /** How light a lock is: its place in the light, darker towards the belly. */
-const lightOf = (view: View, n: Vec) =>
+export const lightOf = (view: View, n: Vec) =>
   clamp(0.16 + 0.68 * view.light(n) + 0.08 * Math.min(0, n.y));
 
 function screenLock(view: View, l: Placed, long = 1): Lock {
@@ -116,8 +117,19 @@ function screenLock(view: View, l: Placed, long = 1): Lock {
   };
 }
 
-export function paintCoat(ctx: Ctx, view: View, coat: Coat, m: Materials) {
-  const seen = layCoat(coat).map((l) => ({
+export function paintCoat(
+  ctx: Ctx,
+  view: View,
+  coat: Coat,
+  m: Materials,
+  tilt?: Tilt,
+) {
+  const locks = layCoat(coat).map((l) =>
+    tilt
+      ? { ...l, p: tilt.at(l.p), n: tilt.turn(l.n), hang: tilt.turn(l.hang) }
+      : l,
+  );
+  const seen = locks.map((l) => ({
     l,
     facing: view.turn(l.n).z,
     depth: view.at(l.p).z,
