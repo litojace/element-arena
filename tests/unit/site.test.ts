@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -9,6 +10,7 @@ import {
 } from "../../packages/shared/src/raid";
 import { APP_STORE_ID, APP_STORE_URL } from "../../apps/server/src/app-store";
 import { siteChampions } from "../../apps/site/tools/champion-data";
+import { APPLE_CREDIT } from "../../apps/site/tools/site-locales";
 import { skillIconFile } from "../../apps/site/tools/skill-icons";
 import {
   ORB_SHOWER,
@@ -81,6 +83,36 @@ describe("website", () => {
     expect(refs.length).toBeGreaterThan(40);
     for (const r of refs)
       expect(existsSync(path.join(SITE, r.replace(/^\//, ""))), r).toBe(true);
+  });
+
+  // Apple's artwork licence: the files exactly as Apple gave them (the
+  // owner's download, 21 Dec 2026), never edited, recolored or redrawn. A
+  // new download from Apple brings new sums.
+  it("shows Apple's own badge, unchanged, once a page, with the credit line", () => {
+    const APPLE_BADGES = {
+      en: "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f",
+      es: "f5c911a6fb1861e0ba1007be5aa84162e8bc13ab6eebf953723ea3b282817be9",
+      ja: "988fe0a48015c5a56dac88172487a1f5cda96340b34d80fd94312d02e9f67865",
+      ko: "fc82d5344d0f2919a7ae697e677fc9c62872f1ee47bd70e24a581245423de9c1",
+      vi: "2389eefe10dfd8fbe777ef22814458620e88d23a25696159272aca23c70ebbc3",
+      "zh-Hans":
+        "65191b2d1182a194e510b27c9985b1367b60ed6ef565f86fc492f585a27bc932",
+    };
+    for (const [lang, sum] of Object.entries(APPLE_BADGES)) {
+      const file = readFileSync(
+        path.join(SITE, `badges/app-store-${lang}.svg`),
+      );
+      expect(createHash("sha256").update(file).digest("hex"), lang).toBe(sum);
+      const home = readFileSync(
+        path.join(SITE, lang === "en" ? "" : lang, "index.html"),
+        "utf8",
+      );
+      const shown = [...home.matchAll(/src="([^"]*badges\/[^"]+)"/g)];
+      expect(shown.map((m) => m[1])).toEqual([
+        `${lang === "en" ? "" : "../"}badges/app-store-${lang}.svg`,
+      ]);
+      expect(home.replace(/\s+/g, " ").split(APPLE_CREDIT)).toHaveLength(2);
+    }
   });
 
   it("every Play button leads into the game", () => {
