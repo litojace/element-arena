@@ -64,7 +64,7 @@ export interface SkillRun {
 const round = (s: number) => Math.round(s * 100) / 100;
 
 /** How far in front the enemy stands in the "hits" scene (px). */
-function gapFor(a: Ability) {
+export function gapFor(a: Ability) {
   if (["melee", "clamp", "throw", "pound"].includes(a.kind)) return 100;
   if (a.kind === "cone" || a.kind === "taunt") return 150;
   // Live Wire yanks an enemy past `yank.at` back at once: stand inside it.

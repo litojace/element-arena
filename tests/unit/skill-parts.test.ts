@@ -27,6 +27,14 @@ const START = 0.05,
 const PRESSES: Press[] = ["basic", 0, 1, 2, 3];
 const CHAMPIONS = Object.keys(CHAMPION_SOUNDS) as CharacterId[];
 
+/** What a bed can last as long as (skill-timing.ts's names). */
+const LASTS = ["zone", "storm", "airborne", "breath", "link", "decoy", "clamp"];
+/** Shorter than this (s: Magma Leap's hop), the cast's own sound covers it. */
+const BRIEF = 0.4;
+/** A link and a clamp need somebody to hold on to. */
+const sceneOf = (a: { tether?: unknown; kind: string }): Scene =>
+  a.tether || a.kind === "clamp" ? "hits" : "alone";
+
 /** Run a skill and note each cue, and the bed as it comes and goes. */
 function heard(
   id: CharacterId,
@@ -92,7 +100,7 @@ for (const id of CHAMPIONS)
       const ability = press === "basic" ? c.basic : c.skills[press];
       const kit = sounds.skills[ability.id];
       it(`${ability.name}: every part when it happens, as often as it does`, () => {
-        const { run, cues, beds } = heard(id, press, "alone");
+        const { run, cues, beds } = heard(id, press, sceneOf(ability));
         const cast = run.events.find((e) => e.kind === "cast")!.at;
         near(times(cues, "cast"), [cast], START);
         // A wind-up has its own sound, from the press.
@@ -110,12 +118,10 @@ for (const id of CHAMPIONS)
         }
 
         // What lasts is held to its end; a trap waits in silence.
-        const lasting = run.spans.filter((s) =>
-          ["zone", "storm", "airborne"].includes(s.what),
-        );
+        const lasting = run.spans.filter((s) => LASTS.includes(s.what));
         const end = Math.max(0, ...lasting.map((s) => s.to));
         const holds =
-          !ability.seed && pulses.length !== 1 && lasting.length > 0;
+          !ability.seed && pulses.length !== 1 && end > cast + BRIEF;
         const blasts = kit.shots?.tick?.pick === "nth" && !kit.bed;
         expect(!!kit.bed).toBe(holds && !blasts);
         if (kit.bed) {
@@ -141,23 +147,46 @@ for (const id of CHAMPIONS)
             .map((e) => e.at);
           expect(hits.length).toBeGreaterThan(0);
           near(times(cues, "hit"), hits, START);
+          // Counted hits step up from the first to the last.
+          if (kit.shots!.hit!.pick === "nth") {
+            expect(kit.shots!.hit!.clips).toHaveLength(hits.length);
+            const nth = cues.filter((c) => c.part === "hit").map((c) => c.nth);
+            expect(nth).toEqual(hits.map((_, i) => i));
+          }
+        });
+
+      if (kit.shots?.burst && !ability.seed)
+        it(`${ability.name}: a sound as it goes off`, () => {
+          const { run, cues } = heard(id, press, "hits");
+          const bursts = run.events
+            .filter((e) => e.kind === "burst" && e.abilityId === ability.id)
+            .map((e) => e.at);
+          near(times(cues, "burst"), bursts, START);
         });
 
       if (kit.bed)
         it(`${ability.name}: cut short, its bed goes at once and quietly`, () => {
-          const roundEnd = heard(id, press, "alone", undefined, (s, at) =>
-            at >= CUT_AT ? { ...s, phase: "round-end" } : s,
+          const scene = sceneOf(ability);
+          // Before a short one (Crest Flare) is over by itself.
+          const bed = heard(id, press, scene).beds[0];
+          const cutAt = Math.min(CUT_AT, (bed.from + bed.to) / 2);
+          const roundEnd = heard(id, press, scene, undefined, (s, at) =>
+            at >= cutAt ? { ...s, phase: "round-end" } : s,
           );
-          near([roundEnd.beds[0].to], [CUT_AT], STOP);
+          near([roundEnd.beds[0].to], [cutAt], STOP);
           expect(times(roundEnd.cues, "end")).toEqual([]);
           // Knocked out: it lasts as long as the simulation keeps it.
-          const { run, beds, cues } = heard(id, press, "alone", "death");
+          const { run, beds, cues } = heard(id, press, scene, "death");
           const pieces = run.spans.filter((s) =>
-            ["zone", "airborne"].includes(s.what),
+            LASTS.filter((what) => what !== "storm").includes(s.what),
           );
-          const over = Math.max(CUT_AT, ...pieces.map((s) => s.to));
+          const over = Math.max(
+            Math.min(CUT_AT, bed.to),
+            ...pieces.map((s) => s.to),
+          );
           near([beds.at(-1)!.to], [over], STOP);
-          if (over <= CUT_AT + TICK) expect(times(cues, "end")).toEqual([]);
+          if (bed.to > CUT_AT && over <= CUT_AT + TICK)
+            expect(times(cues, "end")).toEqual([]);
         });
     }
   });
@@ -178,6 +207,12 @@ describe("a skill's parts", () => {
     const { clips } = CHAMPION_SOUNDS.pyranda!.sheet;
     const flight = times(cues, "tick")[0] - times(cues, "cast")[0];
     expect(Math.abs(clips["mortar-launch"].length - flight)).toBeLessThan(0.1);
+  });
+  it("Frost Bloom's petals open until it freezes", () => {
+    const { cues } = heard("glacelle", 1, "alone");
+    const { clips } = CHAMPION_SOUNDS.glacelle!.sheet;
+    const opens = times(cues, "tick")[0] - times(cues, "cast")[0];
+    expect(Math.abs(clips["bloom-open"].length - opens)).toBeLessThan(0.05);
   });
   it("Lazy Swap with nobody in reach only reaches", () => {
     const alone = heard("mossloth", 2, "alone"),

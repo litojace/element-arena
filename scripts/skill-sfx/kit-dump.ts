@@ -7,7 +7,8 @@
  *
  * `skills` in the dump says where each one starts and ends (s), for the
  * captions and cuts (kit-clip.ts). The rival does what each skill needs to be
- * heard whole: steps on the seed once it has grown, shoots into the curtain.
+ * heard whole: stands in reach, steps on the seed once it has grown, shoots
+ * into the curtain, runs until the wire snaps back.
  */
 import { writeFileSync } from "node:fs";
 import {
@@ -21,6 +22,7 @@ import {
   type Fighter,
 } from "../../packages/shared/src/index";
 import { Arena } from "../../apps/server/src/simulation";
+import { gapFor } from "./skill-timing";
 
 const DT = 1 / RULES.tick;
 /** Seconds before a skill is pressed, and after it is over. */
@@ -59,7 +61,11 @@ function rivalMoves(a: Ability): {
     };
   if (a.screen)
     return { moves: [0.5, 1.1, 1.7].map((at) => ({ at, shoots: true })) };
-  return { moves: [] };
+  // In reach, and in time out of it: the wire snaps back.
+  const stands = { x: HERE.x + Math.min(300, gapFor(a)), y: HERE.y };
+  if (a.tether?.yank)
+    return { stands, moves: [{ at: 1.6, walkTo: { x: 760, y: HERE.y } }] };
+  return { stands, moves: [] };
 }
 
 const [champion, out] = process.argv.slice(2) as [CharacterId, string];
@@ -115,7 +121,8 @@ const wait = (s: number) => {
 const underWay = () =>
   arena.zones.length > 0 ||
   arena.projectiles.length > 0 ||
-  !!me.charge ||
+  !!(me.charge || me.channel || me.tether || me.clone) ||
+  rival.statuses.some((s) => s.kind === "clamp") ||
   me.jumpUntil > arena.time;
 
 for (const slot of ["basic", 0, 1, 2, ULT_SLOT] as const) {
