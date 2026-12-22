@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { astrabunPolished } from "../../apps/client/src/champion-redesign/plush/astrabun";
+import { duskveilPolished } from "../../apps/client/src/champion-redesign/plush/duskveil";
 import { tidefinPolished } from "../../apps/client/src/champion-redesign/plush/tidefin";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvg } from "../../apps/client/src/creature-design";
@@ -18,6 +19,7 @@ describe("a redesigned champion's held piece", () => {
   it.each([
     ["astrabun", astrabunPolished],
     ["tidefin", tidefinPolished],
+    ["duskveil", duskveilPolished],
   ] as const)("%s: comes off whole in every view", (id, design) => {
     useRedesign(id, design);
     try {

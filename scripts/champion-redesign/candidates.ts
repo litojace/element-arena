@@ -12,6 +12,11 @@ import { pyrandaPolished } from "../../apps/client/src/champion-redesign/plush/p
 import { terradonPolished } from "../../apps/client/src/champion-redesign/plush/terradon";
 import { tidefinPolished } from "../../apps/client/src/champion-redesign/plush/tidefin";
 import { voltkitPolished } from "../../apps/client/src/champion-redesign/plush/voltkit";
+import { auralynxPolished } from "../../apps/client/src/champion-redesign/plush/auralynx";
+import { duskveilPolished } from "../../apps/client/src/champion-redesign/plush/duskveil";
+import { glacellePolished } from "../../apps/client/src/champion-redesign/plush/glacelle";
+import { lumothPolished } from "../../apps/client/src/champion-redesign/plush/lumoth";
+import { mystowlPolished } from "../../apps/client/src/champion-redesign/plush/mystowl";
 import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
 
 /** Direction A, the chosen one, by champion: what each version is called. */
@@ -28,6 +33,11 @@ export const POLISHED: Partial<
   tidefin: { A: tidefinPolished },
   terradon: { A: terradonPolished },
   astrabun: { A: astrabunPolished },
+  auralynx: { A: auralynxPolished },
+  lumoth: { A: lumothPolished },
+  mystowl: { A: mystowlPolished },
+  duskveil: { A: duskveilPolished },
+  glacelle: { A: glacellePolished },
 };
 
 /** A champion's drawings by name; null is today's. */

@@ -2,6 +2,7 @@
 // textures cover (art units², all parts, four views) and the size of the
 // SVG behind them.
 //   npx tsx scripts/champion-redesign/cost.ts [champion...]
+// COST_PARTS=1 also prints which parts take the area.
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { partsFor } from "../../apps/client/src/animation/assets";
@@ -18,22 +19,25 @@ const DIRS: Facing[] = ["down", "left", "right", "up"];
 
 function drawings(id: CharacterId, design: Redesign | null) {
   useRedesign(id, design);
-  const svgs = DIRS.flatMap((dir) => {
+  const drawn = DIRS.flatMap((dir) => {
     const render = creatureSvgRenderer(id, dir, "normal", null);
-    return partsFor(id).map((part) => render(part, `${X} ${Y} ${W} ${H}`));
+    return partsFor(id).map((part) => ({
+      name: `${dir}.${part}`,
+      svg: render(part, `${X} ${Y} ${W} ${H}`),
+    }));
   });
   useRedesign(id, null);
-  return svgs;
+  return drawn;
 }
 
 await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
-  /** The box each drawing's ink fills, as an area. */
-  const area = (svgs: string[]) =>
+  /** The box each drawing's ink fills, as areas. */
+  const areas = (svgs: string[]) =>
     page.evaluate(
       async ([svgs, W, H]) => {
         const canvas = new OffscreenCanvas(W, H),
           g = canvas.getContext("2d", { willReadFrequently: true })!;
-        let total = 0;
+        const boxes: number[] = [];
         for (const svg of svgs) {
           const image = new Image(W, H);
           image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -51,9 +55,9 @@ await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
               y0 = Math.min(y0, y);
               y1 = Math.max(y1, y + 1);
             }
-          if (x1 > x0) total += (x1 - x0) * (y1 - y0);
+          boxes.push(x1 > x0 ? (x1 - x0) * (y1 - y0) : 0);
         }
-        return total;
+        return boxes;
       },
       [svgs, W, H] as const,
     );
@@ -61,9 +65,21 @@ await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
     ? process.argv.slice(2)
     : Object.keys(CHARACTERS)) as CharacterId[]) {
     for (const [label, d] of candidates(id)) {
-      const svgs = drawings(id, d);
+      const drawn = drawings(id, d);
+      const svgs = drawn.map(({ svg }) => svg);
       const kb = svgs.reduce((n, s) => n + s.length, 0) / 1024;
-      console.log(id, label, await area(svgs), `${kb.toFixed(0)} KB of SVG`);
+      const boxes = await areas(svgs);
+      const total = boxes.reduce((a, b) => a + b, 0);
+      console.log(id, label, total, `${kb.toFixed(0)} KB of SVG`);
+      if (process.env.COST_PARTS)
+        console.log(
+          "  " +
+            drawn
+              .map(({ name }, i) => [name, boxes[i]] as const)
+              .filter(([, box]) => box > 2500)
+              .map((entry) => entry.join(" "))
+              .join(", "),
+        );
     }
   }
 });

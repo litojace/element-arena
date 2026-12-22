@@ -1,5 +1,5 @@
 import { mixHex } from "../../champion-markings";
-import { alongSpine, line, smooth, type Pt } from "../kit";
+import { alongSpine, flat, group, line, path, smooth, type Pt } from "../kit";
 import type { Kit } from "./soft";
 
 /**
@@ -73,3 +73,38 @@ export const fire = (
       [1, ember],
     ],
   );
+
+/** A star of four soft points. */
+export const star = (x: number, y: number, r: number, fill: string) => {
+  const w = +(r * 0.2).toFixed(2);
+  return flat(
+    `M${x} ${y - r}Q${x + w} ${y - w} ${x + r} ${y}Q${x + w} ${y + w} ${x} ${y + r}Q${x - w} ${y + w} ${x - r} ${y}Q${x - w} ${y - w} ${x} ${y - r}Z`,
+    fill,
+  );
+};
+
+/** A cut crystal: a bright face to the light, a deep one away from it. */
+export const crystal = (
+  [x, y]: readonly [number, number],
+  [w, h]: readonly [number, number],
+  [ice, deep]: readonly [string, string],
+  turn = 0,
+  stroke = 1.8,
+) => {
+  const waist = +(-h * 0.22).toFixed(2);
+  return group(
+    path(
+      `M0 ${-h}L${w} ${waist}L0 ${h}L${-w} ${waist}Z`,
+      ice,
+      ` stroke-width="${stroke}"`,
+    ) +
+      flat(`M0 ${-h}L0 ${h}L${w} ${waist}Z`, deep, 0.5) +
+      flat(`M0 ${h}L${w} ${waist}L0 ${waist * 0.2}Z`, deep, 0.6) +
+      flat(
+        `M${-w * 0.16} ${-h * 0.72}L${-w * 0.7} ${waist}L${-w * 0.16} ${h * 0.1}Z`,
+        "#ffffff",
+        0.85,
+      ),
+    `translate(${x} ${y})${turn ? ` rotate(${turn})` : ""}`,
+  );
+};

@@ -5,9 +5,9 @@ Where the work stands, for whoever picks it up. Rules:
 
 - **Now:** direction **A**, today's champions polished: the owner's choice on 22 Dec
   for Pyranda and Coilemur (B, "cuter", was dropped). Sunbara and Pyranda are
-  **locked**. Coilemur A is redrawn in silver, waiting for a word. Group one of
-  the other fifteen is drawn from today's bodies: Voltkit, Cindrake, Tidefin,
-  Terradon, Astrabun. Next: Auralynx, Lumoth, Mystowl, Duskveil, Glacelle; then
+  **locked**. Coilemur A is redrawn in silver, waiting for a word. Groups one
+  and two of the other fifteen are drawn from today's bodies: Voltkit, Cindrake,
+  Tidefin, Terradon, Astrabun; Auralynx, Lumoth, Mystowl, Duskveil, Glacelle. Next:
   Halcyra, Wombolder, Shadopus, Pangrove, Mossloth. The first 18 sketches are shelved.
 - Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
   none is registered. No animation, no PR, nothing on main; `[skip ci]` on every push.
@@ -28,18 +28,27 @@ Where the work stands, for whoever picks it up. Rules:
 Width in game units, from the front (limit 48). Area limit 144,851. "Skins" is a
 first look at all 28 on a small sheet (`all-skins.ts`), not a measured count.
 
-| Champion | Width | Area, today → A   | SVG KB, today → A | Skins to refit | What goes wrong                                                     |
-| -------- | ----- | ----------------- | ----------------- | -------------- | ------------------------------------------------------------------- |
-| Pyranda  | 47    | 111,321 → 121,330 | 80 → 60           | about 12       | One fix: skins swap the worry drop (leaf, heart), A always draws it |
-| Coilemur | 47    | 118,612 → 119,771 | 83 → 71           | about 1        | Goldmend's ear ornament lands on the eye                            |
-| Voltkit  | 47    | 126,082 → 139,907 | 83 → 80           | about 1        | Goldmend's gilded wings are lost                                    |
-| Cindrake | 45    | 131,845 → 141,826 | 85 → 80           | about 2        | The two Mythicals' horns, wings and tail                            |
-| Tidefin  | 47    | 132,794 → 140,130 | 82 → 80           | about 1        | Goldmend's gilded gills are lost                                    |
-| Terradon | 35    | 93,755 → 95,920   | 89 → 63           | about 2        | Goldmend's shell wheel; Bonsai's tree over the sprout's flower      |
-| Astrabun | 41    | 104,071 → 108,577 | 86 → 58           | about 6        | One fix: the emblem on the mallet sits higher than the new mallet   |
+| Champion | Width | Area, today → A   | SVG KB, today → A | Skins to refit | What goes wrong                                                                           |
+| -------- | ----- | ----------------- | ----------------- | -------------- | ----------------------------------------------------------------------------------------- |
+| Pyranda  | 47    | 111,321 → 121,330 | 80 → 60           | about 12       | One fix: skins swap the worry drop (leaf, heart), A always draws it                       |
+| Coilemur | 47    | 118,612 → 119,771 | 83 → 71           | about 1        | Goldmend's ear ornament lands on the eye                                                  |
+| Voltkit  | 47    | 126,082 → 139,907 | 83 → 80           | about 1        | Goldmend's gilded wings are lost                                                          |
+| Cindrake | 45    | 131,845 → 141,826 | 85 → 80           | about 2        | The two Mythicals' horns, wings and tail                                                  |
+| Tidefin  | 47    | 132,794 → 140,130 | 82 → 80           | about 1        | Goldmend's gilded gills are lost                                                          |
+| Terradon | 35    | 93,755 → 95,920   | 89 → 63           | about 2        | Goldmend's shell wheel; Bonsai's tree over the sprout's flower                            |
+| Astrabun | 41    | 104,071 → 108,577 | 86 → 58           | about 6        | One fix: the emblem on the mallet sits higher than the new mallet                         |
+| Auralynx | 44    | 142,590 → 143,972 | 90 → 86           | about 1        | Goldmend's gilded stars are lost from the ring                                            |
+| Lumoth   | 46    | 144,851 → 143,190 | 89 → 85           | about 2        | Goldmend's gilded wings are lost; the fuller fluff covers the front of the Abyssal helmet |
+| Mystowl  | 47    | 109,441 → 105,996 | 110 → 59          | about 3        | Goldmend's cloak is lost; the crescent shows under the Scholar's and the Witch's hats     |
+| Duskveil | 45    | 107,513 → 115,176 | 72 → 49           | about 3        | The moon on the back of the hood meets a hat, a cord and an umbrella                      |
+| Glacelle | 42    | 106,796 → 125,658 | 128 → 60          | about 2        | The snow cap sits over Nova Vanguard's tiara; Goldmend's feather fins                     |
 
 - Cindrake is drawn twice, with a flame at the tail's end and with a rock spade
   there (131 units wide, area 137,682): the owner picks.
+- Lumoth is 160 art units wide today and Mystowl 156, over the limit of 140: A brings
+  them to 134 and 136, so Lumoth's wings and Mystowl's plumes are shorter.
+- Auralynx's cheek ruff is drawn with the head and marked `HEAD_MARK`: no part of the
+  outline a hat is fitted to, and the ears' texture stays small.
 - Tidefin's gills are shorter than today's: today it is 200 art units wide, and the
   limit is 140. They fan up instead.
 - Colors come from the palette, never fixed: a fixed shell brown and flame red

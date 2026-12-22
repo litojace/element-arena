@@ -2,7 +2,7 @@ import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, group, line, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf, napeTicks } from "./base";
-import { matte, metal } from "./materials";
+import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
 
 /**
@@ -174,13 +174,9 @@ const stars = (t: Tones) => {
   return (
     line(`M${at.map((p) => p.join(" ")).join("L")}`, t.p.accent, 1.5, 0.5) +
     at
-      .map(([x, y], i) => {
-        const r = i % 2 ? 4.4 : 3.4;
-        return flat(
-          `M${x} ${y - r}Q${x + 0.8} ${y - 0.8} ${x + r} ${y}Q${x + 0.8} ${y + 0.8} ${x} ${y + r}Q${x - 0.8} ${y + 0.8} ${x - r} ${y}Q${x - 0.8} ${y - 0.8} ${x} ${y - r}Z`,
-          mixHex(GOLD, "#ffffff", 0.25),
-        );
-      })
+      .map(([x, y], i) =>
+        star(x, y, i % 2 ? 4.4 : 3.4, mixHex(GOLD, "#ffffff", 0.25)),
+      )
       .join("")
   );
 };

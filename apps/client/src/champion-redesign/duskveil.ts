@@ -1,5 +1,6 @@
 import { mixHex } from "../champion-markings";
-import { definitions, dot, flat, line, path, ribbon } from "./kit";
+import { definitions, flat, line, path, ribbon } from "./kit";
+import { lampTones, lantern, litEye } from "./duskveil-light";
 import { sided } from "./limbs";
 import type { Layers, Redesign, RedesignContext } from "./registry";
 
@@ -20,8 +21,7 @@ function tonesOf({ palette: p, solid }: RedesignContext) {
     shade: mixHex(p.mid, p.dark, 0.45),
     deep: mixHex(p.mid, p.dark, 0.72),
     void: mixHex(p.accent, "#000000", 0.25),
-    metal: mixHex(p.dark, p.light, 0.16),
-    metalLit: mixHex(p.dark, p.light, 0.55),
+    ...lampTones(p),
     /** How much of the hem is left. */
     hem: solid ? 1 : 0.12,
   };
@@ -37,62 +37,6 @@ const cloth = (k: Kit, t: Tones, name: string, y0: number, y1: number) =>
       [1, t.deep],
     ],
   );
-
-// -------------------------------------------------------------------- Lantern
-/** The lamp, hung by its ring from (x, y): iron, glass and a cold flame. */
-function lantern(k: Kit, t: Tones, x: number, y: number) {
-  const at = (dx: number, dy: number) =>
-    `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`;
-  const glow = k.radial(
-    "lamp",
-    [x, y + 21, 26],
-    [
-      [0, t.p.glow, 0.85],
-      [0.5, t.p.glow, 0.3],
-      [1, t.p.glow, 0],
-    ],
-  );
-  return (
-    // The glow goes with the lamp when a skin hangs its own.
-    `<g data-held="1">${
-      dot(x, y + 21, 26, 26, glow) +
-      path(
-        `M${at(-3, 5)}Q${at(-5, -1)} ${at(0, -1)}Q${at(5, -1)} ${at(3, 5)}`,
-        "none",
-      ) +
-      path(
-        `M${at(-7.6, 11)}H${(x + 7.6).toFixed(1)}L${at(9.4, 31)}H${(x - 9.4).toFixed(1)}Z`,
-        k.radial(
-          "glass",
-          [x, y + 23, 13],
-          [
-            [0, "#ffffff"],
-            [0.45, mixHex(t.p.glow, "#ffffff", 0.4)],
-            [1, t.p.glow],
-          ],
-        ),
-      ) +
-      flat(
-        `M${at(0, 14)}Q${at(5.4, 21)} ${at(3.4, 27)}Q${at(0, 31)} ${at(-3.4, 27)}Q${at(-5, 22)} ${at(-1.4, 20)}Q${at(-1, 17)} ${at(0, 14)}Z`,
-        "#ffffff",
-      ) +
-      line(
-        `M${at(-4.2, 11)}L${at(-5, 31)}M${at(4.2, 11)}L${at(5, 31)}`,
-        t.metal,
-        1.6,
-      ) +
-      path(
-        `M${at(-10, 12)}L${at(-4, 4.6)}H${(x + 4).toFixed(1)}L${at(10, 12)}Z`,
-        t.metal,
-      ) +
-      path(
-        `M${at(-11, 30.6)}H${(x + 11).toFixed(1)}L${at(8.6, 35.6)}H${(x - 8.6).toFixed(1)}Z`,
-        t.metal,
-      ) +
-      line(`M${at(-6, 10)}L${at(-2.6, 6.4)}`, t.metalLit, 1.6)
-    }</g>`
-  );
-}
 
 // ----------------------------------------------------------------------- Hood
 const CROOK: Spine = [
@@ -178,42 +122,6 @@ const headBack = (k: Kit, t: Tones) =>
       ) +
       line("M96 74h8M96 86h8M96 98h8", t.lit, 2, 0.6),
   );
-/** A lit eye in the dark; a mood is drawn in ink across its light. */
-const litEye = (
-  k: Kit,
-  { eye, mood, palette: p }: RedesignContext,
-  x: number,
-) => {
-  const open = mood === "normal" || mood === "focus";
-  return (
-    dot(
-      x,
-      93,
-      17,
-      18,
-      k.radial(
-        `eye${x}`,
-        [x, 93, 18],
-        [
-          [0, p.glow, 0.7],
-          [1, p.glow, 0],
-        ],
-      ),
-    ) +
-    (open
-      ? dot(
-          x,
-          mood === "focus" ? 95 : 93,
-          8.4,
-          mood === "focus" ? 7 : 11,
-          p.glow,
-        ) +
-        dot(x, 96, 5, 6, mixHex(p.glow, "#ffffff", 0.55)) +
-        dot(x - 2.8, 88.6, 2.8, 3.4, "#ffffff")
-      : dot(x, 94, 12, 11, p.glow) + eye(x, p.glow, 7, 8))
-  );
-};
-
 // ----------------------------------------------------------------------- Body
 /** Cloth that gives out: its color and its line fade together. */
 function robe(k: Kit, t: Tones, d: string, folds: string) {
@@ -296,7 +204,7 @@ export const duskveilRedesign: Redesign = {
         ),
         head: headSide(k, t),
         eyes: litEye(k, ctx, 74),
-        ears: lantern(k, t, 152, 25),
+        ears: lantern(k, t.p, 152, 25),
       };
     } else {
       const back = dir === "up",
@@ -314,7 +222,7 @@ export const duskveilRedesign: Redesign = {
         earFar: crook(k, t, at),
         head: back ? headBack(k, t) : headFront(k, t),
         eyes: back ? "" : litEye(k, ctx, 86) + litEye(k, ctx, 114),
-        ears: lantern(k, t, back ? 50 : 150, 25),
+        ears: lantern(k, t.p, back ? 50 : 150, 25),
       };
     }
     return { layers, defs: k.take() };

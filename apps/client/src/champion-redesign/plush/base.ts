@@ -130,3 +130,37 @@ export function bodyOf(
     armR: inHand + limb(held ? GRIP.front : arm.front) + (onArm.right ?? ""),
   };
 }
+
+/** A fluffy collar in soft locks, over the neck: worn as the scarf. */
+const COLLAR = {
+  front:
+    "M69 115Q100 106 131 115Q141 121 134 127Q134 134 124 132Q120 140 110 135Q100 142 90 135Q80 140 76 132Q66 134 66 127Q59 121 69 115Z",
+  side: "M74 115Q101 107 127 115Q136 121 130 127Q129 134 120 132Q115 139 106 135Q97 141 88 135Q79 138 76 131Q68 131 69 125Q66 119 74 115Z",
+};
+export const collar = (
+  k: Kit,
+  dir: RedesignView,
+  [lit, shade]: readonly [string, string],
+  worn = "",
+) => {
+  const d = dir === "left" ? COLLAR.side : COLLAR.front;
+  return k.form(
+    d,
+    k.linear(
+      "collar",
+      [0, 110, 0, 140],
+      [
+        [0, shade],
+        [0.4, lit],
+        [0.8, lit],
+        [1, shade],
+      ],
+    ),
+    line(
+      "M80 129q2.6 3.6 6 4M94 131q3 4 7 4M112 131q3.6 2 7-1",
+      shade,
+      2,
+      0.8,
+    ) + worn,
+  );
+};
