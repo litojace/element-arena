@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
+import type { Part } from "./animation/assets";
 /**
  * Per-fighter effect kits. Each element module fills in the moves it draws;
  * skill-effects.ts looks a move up here first and falls back to its classic
@@ -13,9 +14,11 @@ export type Shot = (ms: number, draw: (k: number) => void) => void;
  * Calls `draw(k)` now and on every frame after for `ms`, with k going 0 → 1,
  * then `done`. A tween's first frame only starts it (Phaser calls `onStart`,
  * not `onUpdate`), and the engine wipes its layers each frame, so that frame
- * is drawn here too: without it every effect blinks off for a frame. Begun
- * from inside another tween, that is still the frame it was first drawn in,
- * and it isn't drawn twice: what light goes through would show darker.
+ * is drawn here too: without it every effect blinks off for a frame.
+ *
+ * Begun from inside another tween (what an effect leaves when it ends), its
+ * own tween starts in this very frame, and that draws it: drawing it now as
+ * well would show it twice as dark for one frame.
  */
 export function drawEachFrame(
   scene: Phaser.Scene,
@@ -23,16 +26,12 @@ export function drawEachFrame(
   draw: (k: number) => void,
   done: () => void = () => undefined,
 ) {
-  const frame = () => scene.game.loop.frame,
-    began = frame();
-  draw(0);
+  if (scene.tweens.processing !== true) draw(0);
   scene.tweens.addCounter({
     from: 0,
     to: 1,
     duration: ms,
-    onStart: () => {
-      if (frame() !== began) draw(0);
-    },
+    onStart: () => draw(0),
     onUpdate: (tween) => draw(tween.getValue() ?? 1),
     onComplete: done,
   });
@@ -42,8 +41,25 @@ export const shotOn =
   (scene: Phaser.Scene): Shot =>
   (ms, draw) =>
     drawEachFrame(scene, ms, draw);
+type Point = { x: number; y: number };
+/** Where a landmark of a fighter's art is drawn now (FighterRig.partPoint). */
+export type PartPoint = (
+  id: string,
+  part: Part,
+  ax: number,
+  ay: number,
+) => Point | undefined;
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
-export type Follow = () => { x: number; y: number } | undefined;
+export interface Follow {
+  (): Point | undefined;
+  /**
+   * Where a landmark of its art is drawn now: (ax, ay) on the front art's
+   * 200×190 canvas, turned and posed with it. An effect that leaves a paw or
+   * a tail starts here, never at a guessed offset. Undefined while the art
+   * loads: fall back to the body.
+   */
+  part?: (part: Part, ax: number, ay: number) => Point | undefined;
+}
 export interface FxKit {
   projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;
   zone?: Record<string, (g: G, z: Zone, progress: number, now: number) => void>;
@@ -60,6 +76,7 @@ export interface FxKit {
       color: number,
       k: number,
       now: number,
+      at?: Follow,
     ) => void
   >;
   channel?: Record<
@@ -72,6 +89,7 @@ export interface FxKit {
       angle: number,
       color: number,
       now: number,
+      at?: Follow,
     ) => void
   >;
   cast?: Record<
