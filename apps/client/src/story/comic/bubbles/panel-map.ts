@@ -4,6 +4,7 @@
  * it is to cover each. Read from the panel as it stands once its camera has
  * come to rest (at-rest.ts).
  */
+import type { FaceSpot } from "../cast/guest";
 import { SOLID_ALPHA } from "../figure-box";
 import type { Point } from "./oval";
 
@@ -11,12 +12,18 @@ import type { Point } from "./oval";
 const CELL = 4;
 /** How bad covering a px² is, by what is there. */
 const WEIGHT = { words: 1.4, face: 1, body: 0.3, thing: 0.12 };
-/** A figure's head: this share of it, from its crown down. */
-const HEAD_SHARE = 0.46;
-/** Its mouth: about this far down its head. */
-const MOUTH_SHARE = 0.72;
-/** Upside down (data-over), its face is here, from its top. */
-const OVER = { from: 0.45, to: 0.75, mouth: 0.6 };
+/**
+ * A figure's head, in shares of its height from its ears' tips down: the
+ * champions' chins are at 0.49 to 0.75 (skins/head-shape.ts), so all but
+ * the lowest are whole in this.
+ */
+const HEAD = { from: 0, to: 0.72, mouth: 0.6 };
+/** Upside down (data-over): the same, from its feet. */
+const OVER = {
+  from: 1 - HEAD.to,
+  to: 1 - HEAD.from,
+  mouth: 1 - HEAD.mouth,
+};
 /** Clear px round lettering. */
 const WORDS_ROOM = 2;
 
@@ -25,9 +32,13 @@ export interface Figure {
   /** Its place among the panel's actors, where the panel says. */
   actor: number | undefined;
   mouth: Point;
+  /** High on its head: where a tail goes when someone is before its mouth. */
+  brow: Point;
+  /** A thing: covering it, or crossing it with a tail, hides nobody. */
+  faceless: boolean;
   /** Its head's squares, by their middles. */
   head: readonly Point[];
-  /** Whether it is there at a point. */
+  /** Whether a tail coming for it has reached it at a point. */
   covers(p: Point): boolean;
 }
 
@@ -145,18 +156,30 @@ function rowsOf(solid: Solid, { across, down }: Grid) {
   return { first, last };
 }
 
-/** The rows its head takes, and its mouth's, upside down or not. */
-function headRows(canvas: HTMLCanvasElement, top: number, tall: number) {
-  if (canvas.dataset.over !== undefined)
+/** Where its head is, and how far down the figure its mouth. */
+function headIn(
+  { dataset }: HTMLCanvasElement,
+  { left, right, top, bottom }: FaceSpot,
+): FaceSpot & { mouth: number } {
+  const across = (share: number) => left + (right - left) * share;
+  const down = (share: number) => top + (bottom - top) * share;
+  if (dataset.face) {
+    const face = JSON.parse(dataset.face) as FaceSpot;
     return {
-      from: top + tall * OVER.from,
-      to: top + tall * OVER.to,
-      mouth: top + tall * OVER.mouth,
+      left: across(face.left),
+      right: across(face.right),
+      top: down(face.top),
+      bottom: down(face.bottom),
+      mouth: down((face.top + face.bottom) / 2),
     };
+  }
+  const head = dataset.over === undefined ? HEAD : OVER;
   return {
-    from: top,
-    to: top + tall * HEAD_SHARE,
-    mouth: top + tall * HEAD_SHARE * MOUTH_SHARE,
+    left,
+    right,
+    top: down(head.from),
+    bottom: down(head.to),
+    mouth: down(head.mouth),
   };
 }
 
@@ -173,37 +196,47 @@ function figureOf(
 ): Figure | undefined {
   const { first, last } = rowsOf(solid, grid);
   if (last <= first) return undefined;
-  // One cut off by the panel's foot is taller than what shows.
-  const foot = Math.max(last, (at.top + at.height * 0.97) / CELL);
-  const rows = headRows(canvas, first, foot - first);
-  const columns: number[] = [];
-  const cells: [number, number][] = [];
+  const filled: [number, number][] = [];
   for (let y = first; y <= last; y++)
-    for (let x = 0; x < grid.across; x++) {
-      if (!solid(x, y)) continue;
-      const inHead = y >= rows.from && y <= rows.to;
-      if (inHead) {
-        columns.push(x);
-        cells.push([x, y]);
-      }
-      grid.mark(x, y, WEIGHT.body);
-    }
+    for (let x = 0; x < grid.across; x++) if (solid(x, y)) filled.push([x, y]);
+  const faceless = canvas.dataset.faceless !== undefined;
+  for (const [x, y] of filled)
+    grid.mark(x, y, faceless ? WEIGHT.thing : WEIGHT.body);
+  const box = headIn(canvas, {
+    left: Math.min(...filled.map(([x]) => x)),
+    right: Math.max(...filled.map(([x]) => x)),
+    top: first,
+    // One cut off by the panel's foot is taller than what shows.
+    bottom: Math.max(last, (at.top + at.height * 0.97) / CELL),
+  });
+  const cells = filled.filter(
+    ([x, y]) =>
+      x >= box.left && x <= box.right && y >= box.top && y <= box.bottom,
+  );
   if (!cells.length) return undefined;
   // Its head, not a lantern held up beside it: most of those squares.
-  columns.sort((a, b) => a - b);
+  const columns = cells.map(([x]) => x).sort((a, b) => a - b);
   const share = (s: number) => columns[Math.floor((columns.length - 1) * s)];
   const [left, right] = [share(0.04), share(0.96)];
   const head = cells.filter(([x]) => x >= left && x <= right);
-  for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
+  if (!faceless) for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
+  // A face low on a figure is pointed at over the rest of it (a turtle's,
+  // under its shell); any other tail stops at the figure's edge.
+  const faces = new Set(head.map(([x, y]) => y * grid.across + x));
+  const reached: Solid = canvas.dataset.face
+    ? (x, y) => faces.has(y * grid.across + x)
+    : solid;
   return {
     who: canvas.dataset.who ?? "",
     actor:
       canvas.dataset.actor === undefined
         ? undefined
         : Number(canvas.dataset.actor),
-    mouth: middleOf(share(0.5), rows.mouth),
+    faceless,
+    mouth: middleOf(share(0.5), box.mouth),
+    brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
     head: head.map(([x, y]) => middleOf(x, y)),
-    covers: (p) => solid(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
+    covers: (p) => reached(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
   };
 }
 

@@ -12,7 +12,14 @@ import { fitsOf, type Fit } from "./body-fit";
 import { apart, holds, spanAt, stepAt, type Oval } from "./oval";
 import type { PanelMap } from "./panel-map";
 import type { Bubble, Speech } from "./speech";
-import { alongTail, tailTo, toHead, type Tail } from "./tail";
+import {
+  alongTail,
+  crossings,
+  othersThan,
+  tailTo,
+  toHead,
+  type Tail,
+} from "./tail";
 import { melts, VOICE_LOOKS } from "./voices";
 
 /** Clear px, at 12 px letters: from the panel's edge, */
@@ -76,20 +83,37 @@ const trialsOf = (speech: Speech): Trial[] =>
 const reachOf = (speech: Speech) => VOICE_LOOKS[speech.voice].reach;
 const tailsOf = (body: Oval, speech: Speech, map: PanelMap) =>
   speech.goals.map((goal) =>
-    tailTo(body, goal, VOICE_LOOKS[speech.voice].tail, speech.unit, map),
+    tailTo(
+      body,
+      goal,
+      { ...VOICE_LOOKS[speech.voice].tail, shared: speech.goals.length > 1 },
+      speech.unit,
+      map,
+    ),
   );
 
-/** What a tail costs by its way: too short, too long, going up. */
-function tailCost(tail: Tail, body: Oval, unit: number, inside: boolean) {
+/** What a tail costs by its way: too short, too long, going up, across
+ *  someone else. */
+function tailCost(
+  tail: Tail,
+  goal: Speech["goals"][number],
+  body: Oval,
+  unit: number,
+  map: PanelMap,
+) {
   const { root, tip, clear } = tail;
   const length = Math.hypot(tip.x - root.x, tip.y - root.y) / unit;
-  if (!inside) return Math.max(0, length - 40) * 0.4;
-  const far = clear / unit;
-  return (
-    Math.max(0, far - 27) * 0.4 +
-    Math.max(0, 13 - far) * 6 +
-    (tip.y < body.y ? 40 : 0)
-  );
+  let cost = 0;
+  if ("figure" in goal) {
+    const far = clear / unit;
+    cost =
+      Math.max(0, far - 27) * 0.4 +
+      // (Across half the panel, nobody follows it.)
+      Math.max(0, far - 55) * 2.5 +
+      Math.max(0, 13 - far) * 6 +
+      (tip.y < body.y ? 40 : 0);
+  } else cost = Math.max(0, length - 40) * 0.4;
+  return cost + crossings(tail, goal, map) * 12;
 }
 
 /** A place past the panel's edge: only where there is no other. */
@@ -131,7 +155,7 @@ function aloneCost(
   if (hasTail && cost < 160)
     tailsOf(body, speech, map).forEach((tail, i) => {
       const goal = speech.goals[i];
-      cost += tailCost(tail, body, unit, "figure" in goal);
+      cost += tailCost(tail, goal, body, unit, map);
       if ("figure" in goal)
         cost +=
           (Math.max(0, Math.abs(x - goal.figure.mouth.x) - a) * 0.15) / unit;
@@ -142,7 +166,6 @@ function aloneCost(
 /** What standing among the ones before it costs a body. */
 function amongCost(body: Oval, speech: Speech, start: Start, all: Speech[]) {
   const { unit } = speech;
-  const order = (o: Oval) => o.y + o.x * 0.3;
   let cost = 0;
   start.ways.forEach(({ body: other }, i) => {
     const joined = speech.follows && i === start.ways.length - 1;
@@ -154,10 +177,13 @@ function amongCost(body: Oval, speech: Speech, start: Start, all: Speech[]) {
         (speech.named ? NAME_ROOM * 0.7 : 0);
       if (clear < BETWEEN) cost += (BETWEEN - clear) * 12;
     }
-    // Read left to right, then down: a later one never comes before.
-    const late = order(other) - order(body);
-    if (late > 0) cost += 12 + late * 0.9;
-    if (body.y < other.y - 10 * unit && body.x < other.x) cost += 40;
+    // Read across, then down: the next is to the right at about the same
+    // height, or lower by half a bubble at least.
+    const from =
+      body.x > other.x + other.a * 0.3
+        ? other.y - other.b * 0.6
+        : other.y + other.b;
+    if (body.y < from) cost += 25 + ((from - body.y) * 2) / unit;
   });
   return cost;
 }
@@ -211,29 +237,62 @@ function differing<T>(
   return out;
 }
 
+/** Whether a bubble laid over another one hides any of its words. */
+function hidesWords(
+  over: Oval,
+  { body, fit, speech }: Way & { speech: Speech },
+) {
+  const { widths } = fit.words;
+  return widths.some((width, i) => {
+    const middle = body.y + (i - (widths.length - 1) / 2) * speech.lineHeight;
+    return [-1, 1].some((side) =>
+      [-0.4, 0, 0.4].some((share) =>
+        holds(
+          over,
+          {
+            x: body.x + (side * width) / 2,
+            y: middle + share * speech.lineHeight,
+          },
+          4 * speech.unit,
+        ),
+      ),
+    );
+  });
+}
+
 /** The ways a line may carry on from the one before, joined to it. */
 function carriedWays(
   speech: Speech,
-  before: { body: Oval; speech: Speech },
+  before: Way & { speech: Speech },
   fits: readonly Trial[],
   hasTail: boolean,
   map: PanelMap,
 ): Way[] {
   const melted = melts(before.speech.voice, speech.voice);
-  const overlap =
-    (melted
-      ? OVERLAP.melted
-      : OVERLAP.lapped + Math.max(0, reachOf(before.speech) - 5)) * speech.unit;
+  // Over a shout, as deep as its spikes, or, for its words' sake, less.
+  const overlaps = melted
+    ? [OVERLAP.melted]
+    : [
+        OVERLAP.lapped + Math.max(0, reachOf(before.speech) - 5),
+        OVERLAP.lapped,
+      ];
   return fits.flatMap((fit) =>
-    CARRY_ON.map((angle) => {
-      const at = stepAt(before.body, fit, angle, -overlap);
-      const body = { ...at, a: fit.a, b: fit.b };
-      // Straight under the other, the two are a stack of boxes.
-      const stacked = Math.abs(Math.cos(angle)) < 0.2 ? 6 : 0;
-      const cost =
-        aloneCost(body, fit, speech, hasTail, map) + fit.cost + stacked;
-      return { body, fit, cost };
-    }),
+    CARRY_ON.flatMap((angle) =>
+      overlaps.map((overlap, less) => {
+        const at = stepAt(before.body, fit, angle, -overlap * speech.unit);
+        const body = { ...at, a: fit.a, b: fit.b };
+        // Straight under the other, the two are a stack of boxes.
+        const stacked = Math.abs(Math.cos(angle)) < 0.2 ? 6 : 0;
+        const hides = !melted && hidesWords(body, before) ? 250 : 0;
+        const cost =
+          aloneCost(body, fit, speech, hasTail, map) +
+          fit.cost +
+          stacked +
+          less * 4 +
+          hides;
+        return { body, fit, cost };
+      }),
+    ),
   );
 }
 
@@ -263,23 +322,23 @@ function tailTrouble(
 ) {
   const own = "figure" in goal ? goal.figure : undefined;
   const { unit } = bubble.speech;
+  const rivals = othersThan(own, map);
   let crossed = 0;
   let unsure = 0;
   const way = alongTail(tail);
   for (const p of way) {
     if (others.some((o) => holds(o, p, 2 * unit))) crossed += 30;
-    for (const figure of map.figures)
-      if (figure !== own && toHead(p, figure) < 4 * unit) crossed += 20;
+    for (const figure of rivals)
+      if (toHead(p, figure) < 4 * unit) crossed += 20;
   }
   if (own) {
     const near = toHead(tail.tip, own);
     unsure = Math.max(0, near / unit - 22);
-    for (const figure of map.figures)
-      if (figure !== own)
-        unsure = Math.max(
-          unsure,
-          (near * 1.25 - toHead(tail.tip, figure)) / unit,
-        );
+    for (const figure of rivals)
+      unsure = Math.max(
+        unsure,
+        (near * 1.25 - toHead(tail.tip, figure)) / unit,
+      );
   }
   return { crossed, unsure };
 }
@@ -316,7 +375,9 @@ function judge(start: Start, speeches: Speech[], map: PanelMap) {
         others,
         map,
       );
-      cost += trouble.crossed + trouble.unsure * 4;
+      // (Two in one breath can't both have it near: their names say it.)
+      cost += trouble.crossed;
+      if (bubble.tails.length === 1) cost += trouble.unsure * 4;
       doubt = Math.max(doubt, trouble.unsure);
     });
     return doubt > 0;
@@ -339,7 +400,7 @@ export function place(speeches: Speech[], map: PanelMap): Placement {
         speech.follows && before
           ? carriedWays(
               speech,
-              { body: before.body, speech: speeches[i - 1] },
+              { ...before, speech: speeches[i - 1] },
               fits,
               hasTail,
               map,

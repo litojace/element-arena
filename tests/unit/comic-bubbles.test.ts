@@ -23,7 +23,11 @@ import type {
 } from "../../apps/client/src/story/comic/bubbles/panel-map";
 import { place } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
-import { toHead } from "../../apps/client/src/story/comic/bubbles/tail";
+import {
+  crossings,
+  tailTo,
+  toHead,
+} from "../../apps/client/src/story/comic/bubbles/tail";
 import {
   melts,
   VOICE_LOOKS,
@@ -215,7 +219,9 @@ function panelWith(
     return {
       who,
       actor,
+      faceless: false,
       mouth: { x, y: y + r * 0.4 },
+      brow: { x, y: y - r * 0.5 },
       head,
       covers: (p) =>
         inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70),
@@ -338,6 +344,45 @@ describe("where bubbles go", () => {
     bubbles[0].tails.forEach((tail, i) =>
       expect(toHead(tail.tip, map.figures[i])).toBeLessThan(26),
     );
+  });
+
+  // Fizz and Crackle at two ends of a panel, chapter 7, 22 Dec: one long
+  // tail ran across Coilemur, who stood between them.
+  it("points at two who stand far apart, and names them", () => {
+    const goals = [{ figure: map.figures[0] }, { figure: map.figures[2] }];
+    const { bubbles, unsure } = place(
+      [speech(map, 0, LINES[2], { goals })],
+      map,
+    );
+    const [{ tails }] = bubbles;
+    for (const { root, tip } of tails)
+      expect(Math.hypot(tip.x - root.x, tip.y - root.y)).toBeLessThan(30);
+    expect(tails[0].tip.x).toBeLessThan(tails[0].root.x);
+    expect(tails[1].tip.x).toBeGreaterThan(tails[1].root.x);
+    expect(unsure).toEqual([true]);
+  });
+
+  // Duskveil behind a copy's ear, chapter 3's "Boo!", 22 Dec.
+  it("sends a tail over someone in the way of the mouth", () => {
+    const behind = panelWith([
+      { who: "speaker", x: 200, y: 110 },
+      { who: "between", x: 290, y: 135, r: 18 },
+    ]);
+    const goal = { figure: behind.figures[0] };
+    const body = { x: 430, y: 92, a: 60, b: 30 };
+    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
+    const tail = tailTo(body, goal, look, 1, behind);
+    expect(crossings(tail, goal, behind)).toBe(0);
+  });
+
+  // Fizz's shout, chapter 7, 22 Dec: from its foot the tail hooked back up.
+  it("starts from its side for a speaker beside it", () => {
+    const beside = panelWith([{ who: "a", x: 120, y: 130 }]);
+    const body = { x: 320, y: 100, a: 90, b: 40 };
+    const look = { ...VOICE_LOOKS.shout.tail, shared: false };
+    const goal = { figure: beside.figures[0] };
+    const { root } = tailTo(body, goal, look, 1, beside);
+    expect(root.x).toBeLessThan(body.x - body.a * 0.8);
   });
 
   it("finds a place even where there is no room", () => {

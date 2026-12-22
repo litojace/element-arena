@@ -13,7 +13,7 @@
  * Reduce motion turns it off in one place.
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { girthOf } from "./cast";
+import { faceOf, girthOf, isFaceless } from "./cast";
 import { t } from "../../i18n";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
@@ -54,6 +54,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
+    const face = faceOf(a.who, a.facing);
+    if (face) figure.dataset.face = JSON.stringify(face);
+    if (isFaceless(a.who)) figure.dataset.faceless = "";
     figure.dataset.pose = a.pose;
     out.push(figure);
   }

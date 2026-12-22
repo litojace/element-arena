@@ -17,7 +17,6 @@ export function bubbleProblems(page: Page) {
     /** All lengths below grow with the letters: 12 px on a phone. */
     const unitOf = (words: Element) =>
       parseFloat(getComputedStyle(words).fontSize) / 12;
-    const head = { share: 0.46, face: 0.6 };
 
     /** A figure's head on the panel, px by px, from its own pixels. */
     const headOf = (figure: HTMLCanvasElement, panel: HTMLElement) => {
@@ -49,17 +48,42 @@ export function bubbleProblems(page: Page) {
       if (crown < 0) return undefined;
       const foot = Math.max(rows.findLastIndex(real), top + at.height * 0.96);
       const over = figure.dataset.over !== undefined;
-      const from = crown + (over ? (foot - crown) * 0.45 : 0);
-      const to = crown + (foot - crown) * (over ? 0.75 : head.share);
+      const { face } = figure.dataset;
+      const spot = face
+        ? (JSON.parse(face) as Record<
+            "top" | "bottom" | "left" | "right",
+            number
+          >)
+        : {
+            // (A champion's chin: skins/head-shape.ts, 0.49 to 0.75 of it.)
+            top: over ? 0.28 : 0,
+            bottom: over ? 1 : 0.72,
+            left: 0,
+            right: 1,
+          };
+      const from = crown + (foot - crown) * spot.top;
+      const to = crown + (foot - crown) * spot.bottom;
+      const every = rows.flat();
+      const first = Math.min(...every),
+        wide = Math.max(...every) - first;
       const all = rows.flatMap((r, y) =>
-        y >= from && y <= to ? r.map((x) => ({ x, y })) : [],
+        y >= from && y <= to
+          ? r
+              .filter(
+                (x) =>
+                  x >= first + wide * spot.left &&
+                  x <= first + wide * spot.right,
+              )
+              .map((x) => ({ x, y }))
+          : [],
       );
+      if (!all.length) return undefined;
       // Not the lantern held up beside it.
       const across = all.map((p) => p.x).sort((a, b) => a - b);
       const left = across[Math.floor(across.length * 0.04)],
         right = across[Math.floor((across.length - 1) * 0.96)];
       const middle = (left + right) / 2,
-        half = ((right - left) / 2) * head.face;
+        half = ((right - left) / 2) * 0.6;
       const points = all.filter((p) => p.x >= left && p.x <= right);
       return {
         who: figure.dataset.who!,
@@ -68,7 +92,10 @@ export function bubbleProblems(page: Page) {
         // Its eyes and mouth are here, whatever it wears on top.
         face: points.filter(
           (p) =>
-            Math.abs(p.x - middle) <= half && p.y >= from + (to - from) * 0.35,
+            Math.abs(p.x - middle) <= half &&
+            (over
+              ? p.y <= to - (to - from) * 0.42
+              : p.y >= from + (to - from) * (face ? 0.2 : 0.42)),
         ),
       };
     };
@@ -99,6 +126,7 @@ export function bubbleProblems(page: Page) {
         .filter(
           (f) =>
             !f.classList.contains("is-silhouette") &&
+            f.dataset.faceless === undefined &&
             Number(f.style.opacity || 1) >= 0.1,
         )
         .map((f) => headOf(f, panel))
@@ -112,12 +140,16 @@ export function bubbleProblems(page: Page) {
             `.sc-part.is-paper[data-index="${node.dataset.index}"]`,
           ),
         ];
-        const paths = parts.flatMap((p) => [
-          ...p.querySelectorAll<SVGPathElement>("path"),
-        ]);
-        const tails = [
-          ...(parts.at(-1)?.querySelectorAll<SVGPathElement>(".sc-tail") ?? []),
-        ];
+        // (The first of two joined has handed its tail on by now.)
+        const paths = parts
+          .flatMap((p) => [...p.querySelectorAll<SVGPathElement>("path")])
+          .filter((p) => Number(getComputedStyle(p).opacity) > 0.05);
+        const tails = parts.at(-1)
+          ? paths.filter(
+              (p) =>
+                p.classList.contains("sc-tail") && parts.at(-1)!.contains(p),
+            )
+          : [];
         const bodies = paths.filter((p) => !p.classList.contains("sc-tail"));
         const box = bodies[0]?.getBBox();
         const middle = box && {
@@ -224,25 +256,37 @@ export function bubbleProblems(page: Page) {
         }
         for (const [j, other] of drawn.entries()) {
           if (j === i || !other.box) continue;
-          for (const l of other.lines)
-            if (over(l).some(b.paper)) problem(`covers "${other.text}"`);
-          if (other.name && over(other.name).some(b.paper))
-            problem(`covers the name over "${other.text}"`);
           const joined =
             (j === i + 1 && other.follows) || (j === i - 1 && b.follows);
+          // Two joined share one paper, so only their words must not meet;
+          // a shout keeps its own edge, and the next one lies over it.
+          const shared =
+            joined &&
+            (j > i || ![b, other].some((c) => c.node.matches(".is-shout")));
+          const onIt = shared
+            ? (p: Point) => b.lines.some((r) => holds(r)(p))
+            : b.paper;
+          if (other.lines.some((l) => over(l).some(onIt)))
+            problem(`covers "${other.text}"`);
+          if (other.name && over(other.name).some(b.paper))
+            problem(`covers the name over "${other.text}"`);
           if (
             j > i &&
             !joined &&
             over(b.box as DOMRect).some((p) => b.paper(p) && other.paper(p))
           )
             problem(`overlaps "${other.text}"`);
-          // Read across, then down: a later one is never up and to the left.
-          if (
-            j > i &&
-            other.middle!.y < b.middle.y - 8 * b.unit &&
-            other.middle!.x < b.middle.x
-          )
-            problem(`is read after "${other.text}", said later`);
+          // Read across, then down: a later one is to the right at about
+          // the same height, or lower.
+          const later = other.middle!;
+          const from =
+            later.x > b.middle.x
+              ? b.middle.y - b.box.height * 0.5
+              : b.middle.y + (joined ? 0 : b.box.height * 0.4);
+          if (j > i && later.y < from)
+            problem(
+              `is followed by "${other.text}" ${Math.round(from - later.y)} px too high to be read after it`,
+            );
         }
 
         // Its tail: on the last of a speaker's joined bubbles alone.
@@ -254,9 +298,7 @@ export function bubbleProblems(page: Page) {
           ),
           ...(other ? [heads.find((h) => h.who === other)] : []),
         ];
-        const tails = b.tails.filter(
-          (t) => Number(getComputedStyle(t).opacity) > 0.05,
-        );
+        const { tails } = b;
         if (tails.length !== (last ? speakers.length : 0))
           problem(`has ${tails.length} tails`);
         for (const [t, tail] of tails.entries()) {
@@ -284,6 +326,8 @@ export function bubbleProblems(page: Page) {
             continue;
           }
           const near = awayFrom(tip, own.points);
+          const reach = length / 2 / b.unit;
+          if (reach > 95) problem(`has a tail ${Math.round(reach)} px long`);
           for (const h of heads) {
             if (h === own) continue;
             const theirs = awayFrom(tip, h.points);
@@ -298,7 +342,11 @@ export function bubbleProblems(page: Page) {
             )
               problem(`has its tail across ${h.who}`);
           }
-          if (near > 24 * b.unit)
+          // Two in one breath stand apart: a tail points at each, under
+          // both their names.
+          const points =
+            !!other && !!b.name && near < awayFrom(b.middle, own.points);
+          if (near > 24 * b.unit && !points)
             problem(`has its tail end ${Math.round(near)} px from ${own.who}`);
           if (own.face.some((p) => tail.isPointInFill(new DOMPoint(p.x, p.y))))
             problem(`has its tail in ${own.who}'s face`);

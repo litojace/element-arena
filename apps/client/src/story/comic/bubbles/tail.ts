@@ -15,6 +15,9 @@ const GAP = 5;
 const SHORTEST = 8;
 /** and how far from its speaker one may stop before it grows longer. */
 const NEAR = 10;
+/** Of two who speak in one breath each has a tail this long at most: it
+ *  points their way, whoever stands between. */
+const SHARED = 26;
 /** How far past the panel's edge one from outside goes. */
 const PAST_EDGE = 8;
 
@@ -38,7 +41,11 @@ const goesOut = (body: Oval, edge: PanelEdge, { width, height }: PanelMap) => {
 /** Where on the rim a tail to `goal` starts. */
 function rootOf(body: Oval, goal: Point): Point {
   const over = goal.x - body.x;
-  if (goal.y <= body.y + body.b * 0.6)
+  const under = goal.y - (body.y + body.b);
+  // Beside it more than under it: from its side, straight to them. (From its
+  // foot it would hook back up.)
+  const beside = (Math.abs(over) - body.a * 0.6) * 0.7;
+  if (goal.y <= body.y + body.b * 0.6 || under < beside)
     return rimAt(body, Math.atan2(goal.y - body.y, over));
   // From its foot, a little nearer its middle than the speaker is, and off
   // the very middle: a curve swinging over to them, never a spike.
@@ -58,14 +65,50 @@ function clearWay(root: Point, way: Point, far: number, figure: Figure) {
   return far;
 }
 
+/** Everyone with a face but one. */
+export const othersThan = (own: Figure | undefined, map: PanelMap) =>
+  map.figures.filter((f) => f !== own && !f.faceless);
+
+/** At how many of a few points along it a tail is on someone else. */
+export function crossings(tail: Tail, goal: TailGoal, map: PanelMap) {
+  const others = othersThan("figure" in goal ? goal.figure : undefined, map);
+  if (!others.length) return 0;
+  return alongTail(tail, 4).filter((p) => others.some((f) => f.covers(p)))
+    .length;
+}
+
+/** The look of a voice's tail, and whether two share the bubble. */
+interface TailLook {
+  half: number;
+  longest: number;
+  shared: boolean;
+}
+
+/** A bubble's tail to its speaker: to the mouth, or, with someone else in
+ *  the way there, higher on the head. */
 export function tailTo(
   body: Oval,
-  to: TailGoal,
-  { half, longest }: { half: number; longest: number },
+  goal: TailGoal,
+  look: TailLook,
   unit: number,
   map: PanelMap,
 ): Tail {
-  const goal = "figure" in to ? to.figure.mouth : goesOut(body, to.edge, map);
+  if ("edge" in goal)
+    return tailAt(body, goal, goesOut(body, goal.edge, map), look, unit);
+  const tail = tailAt(body, goal, goal.figure.mouth, look, unit);
+  const crossed = crossings(tail, goal, map);
+  if (!crossed) return tail;
+  const higher = tailAt(body, goal, goal.figure.brow, look, unit);
+  return crossings(higher, goal, map) < crossed ? higher : tail;
+}
+
+function tailAt(
+  body: Oval,
+  to: TailGoal,
+  goal: Point,
+  { half, longest, shared }: TailLook,
+  unit: number,
+): Tail {
   const root = rootOf(body, goal);
   const far = Math.hypot(goal.x - root.x, goal.y - root.y) || 1;
   const way = { x: (goal.x - root.x) / far, y: (goal.y - root.y) / far };
@@ -76,7 +119,9 @@ export function tailTo(
     const room = clear - GAP * unit;
     length = Math.max(
       SHORTEST * unit,
-      Math.min(room, Math.max(longest * unit, room - NEAR * unit)),
+      shared
+        ? Math.min(room, SHARED * unit)
+        : Math.min(room, Math.max(longest * unit, room - NEAR * unit)),
     );
   }
   const tip = { x: root.x + way.x * length, y: root.y + way.y * length };

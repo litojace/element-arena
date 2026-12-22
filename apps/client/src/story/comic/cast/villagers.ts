@@ -3,11 +3,13 @@
  * look of the Shop's, drawn and moved by the pets' own rig.
  */
 import type { Guest } from "./guest";
+import { petFace } from "./pet-face";
 
 /** A villager who wears the look `skin` (packages/shared pets.ts). */
 const villager = (name: string, element: string, skin: string): Guest => ({
   name,
   element,
+  face: petFace(skin),
   prepare: async () => (await import("./pet-guest-rig")).preparePet(skin),
 });
 
