@@ -66,6 +66,14 @@ const SCENES: Scene[] = [
     pings: { me: "stack", p2: "stack", p3: "bait" },
   },
 ];
+/** Kai up at the court's top on Prismell: his name is behind the line. */
+const BEHIND_LINE: Scene = {
+  name: "behind-line",
+  me: { x: 700, y: 560 },
+  kai: { x: 800, y: 140 },
+  rae: { x: 1000, y: 560 },
+  pings: { p2: "stack" },
+};
 
 /** The fake raid's snapshot `n` more times, a beat apart. */
 async function beats(page: Page, n: number) {
@@ -269,6 +277,36 @@ for (const size of SIZES)
       });
       await expect(page.locator(".raid-ping")).toHaveCount(0);
       await expect(page.locator(".battle-nameplate.has-ping")).toHaveCount(0);
+
+      // A name behind the line under the boss bar fades (callout-cover.ts);
+      // its raider's signal keeps its full strength, below the line.
+      await page.evaluate(() => {
+        document.querySelector(".chat-bubble")?.remove();
+        const w = window as any;
+        w.__room("raid", { boss: "prismatail" });
+        w.__push();
+      });
+      await stage(page, {
+        ...BEHIND_LINE,
+        kai: { x: 800, y: size.phone ? 140 : 60 },
+      });
+      try {
+        await expect
+          .poll(
+            async () => {
+              await beats(page, 1);
+              const faded = await page
+                .locator('.battle-nameplate[data-fighter="p2"]')
+                .evaluate((e) => Number(getComputedStyle(e).opacity) <= 0.3);
+              const { shown, problems } = await signals(page);
+              return { faded, shown, problems };
+            },
+            { timeout: 20_000, message: "behind the line: signal and faults" },
+          )
+          .toEqual({ faded: true, shown: BEHIND_LINE.pings, problems: [] });
+      } finally {
+        await snap(page, info, `raid-ping-${size.name}-behind-line`);
+      }
       expect(errors).toEqual([]);
     } finally {
       await context.close();
