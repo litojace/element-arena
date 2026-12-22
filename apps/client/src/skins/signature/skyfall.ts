@@ -183,12 +183,12 @@ function night(g: G, s: Stage, d: Drape, alpha: number, plain: boolean) {
     g.fillStyle(0xffffff, alpha * (0.6 + 0.35 * Math.sin(d.t * 4 + i * 1.7)));
     g.fillCircle(p.x, p.y, mix(0.9, 1.7, hash(i)) * s.u);
   }
-  const pole = s.at({ x: 0, y: -139 }),
+  const pole = s.at({ x: -41, y: -51 }),
     shine = d.open * (0.94 + 0.06 * Math.sin(d.t * 5));
   g.fillStyle(0x8fe9ff, 0.22 * alpha * d.open)
-    .fillCircle(pole.x, pole.y, 19 * shine * s.u)
-    .fillCircle(pole.x, pole.y, 12 * shine * s.u);
-  cutStar(g, pole.x, pole.y, 19 * shine * s.u, STAR, alpha * d.open);
+    .fillCircle(pole.x, pole.y, 15 * shine * s.u)
+    .fillCircle(pole.x, pole.y, 9.5 * shine * s.u);
+  cutStar(g, pole.x, pole.y, 11 * shine * s.u, STAR, alpha * d.open);
 }
 
 /** The hems' light on the floor: a streak under every fold, running to us. */
@@ -232,7 +232,7 @@ export const SKYFALL: DrawnEntrance = {
   reach: { w: 336, h: 236, feet: 0.73 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
-      stay = 1 - easeIn(span(t, 1.75, LENGTH)),
+      stay = Math.min(1, t * 9) * (1 - easeIn(span(t, 1.75, LENGTH))),
       open = smoothstep(0.5, 0.95, t),
       drop = span(t, 0, 0.45),
       lift = span(t, 1.82, LENGTH),
