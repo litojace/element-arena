@@ -78,6 +78,8 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       wide = half * (1 + 0.3 * flat),
       wood = 1 - smoothstep(0.26, 0.38, t),
       raised = RAISED * (1 - down) + LIFTED * ease(up),
+      // Overhead it is behind the rabbit too, wherever the blow is aimed.
+      overhead = Math.min(behind, now.y + FEET - 12),
       long = reach - PAWS,
       /** Where a point of the swing is, `far` px from the paws. */
       on = (way: number, far: number) => ({
@@ -139,7 +141,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     // The way it came down hangs a moment longer: the fall is a quick one.
     if (!fx.reduced)
       flourTrail(
-        fx.stand(behind),
+        fx.stand(overhead),
         on,
         RAISED * (1 - smoothstep(LANDS, LIFTS, t)),
         RAISED * (1 - down),
@@ -147,7 +149,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         1 - smoothstep(LANDS, LIFTS, t),
       );
     mallet(
-      fx.stand(behind),
+      fx.stand(raised > 0.5 ? overhead : behind),
       {
         x: now.x + Math.cos(angle) * PAWS,
         y: now.y + Math.sin(angle) * PAWS + 6,
