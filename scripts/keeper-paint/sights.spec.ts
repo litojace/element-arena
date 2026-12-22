@@ -88,6 +88,7 @@ test("measure the stages", async ({ browser }) => {
       sights[`${width}x${height}/${seats}`] = {
         view: whole(sight.view),
         fighters: sight.fighters.map(whole),
+        heads: sight.heads.map(whole),
         controls: sight.controls.map(whole),
       };
     }

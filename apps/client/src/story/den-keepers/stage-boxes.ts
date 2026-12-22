@@ -16,6 +16,8 @@ const NAMES = "#lobby-fighter-tag";
 
 /** A fighter's own body in its picture: the middle of it. */
 const BESIDE = 0.22;
+/** Its head and ears: wider, down to about its chin. */
+const HEAD = { beside: 0.16, down: 0.45 };
 
 /** The slanted slab under the rail, as steps: [left, top, right, bottom], px. */
 function slabSteps(stage: HTMLElement, steps = 6) {
@@ -56,11 +58,19 @@ export function measureSight(
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 1 && r.height > 1)
       .map(inDen);
+  const fighters = boxes(FIGHTERS);
+  const slimmer = ([x0, y0, x1, y1]: Box, by: number): Box => [
+    x0 + (x1 - x0) * by,
+    y0,
+    x1 - (x1 - x0) * by,
+    y1,
+  ];
   return {
     view: [x(all.left), y(all.top), x(all.right), y(all.bottom)],
-    fighters: boxes(FIGHTERS).map(([x0, y0, x1, y1]) => {
-      const in_ = (x1 - x0) * BESIDE;
-      return [x0 + in_, y0, x1 - in_, y1];
+    fighters: fighters.map((f) => slimmer(f, BESIDE)),
+    heads: fighters.map((f) => {
+      const [x0, y0, x1, y1] = slimmer(f, HEAD.beside);
+      return [x0, y0, x1, y0 + (y1 - y0) * HEAD.down];
     }),
     controls: [
       // The rail by its slab, which is wider and slants.
@@ -71,6 +81,7 @@ export function measureSight(
 }
 /** Whether two looks at the stage are the same to within a few units. */
 export const sameSight = (a: Sight, b: Sight) => {
+  // The heads move with the bodies.
   const flat = ({ view, fighters, controls }: Sight) =>
     [view, ...fighters, ...controls].flat();
   const p = flat(a),

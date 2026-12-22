@@ -10,6 +10,8 @@ export interface Sight {
   view: Box;
   /** Bodies, not their tap boxes: someone resting behind one isn't seen. */
   fighters: readonly Box[];
+  /** Each one's head and ears, wider than its body: same order. */
+  heads: readonly Box[];
   /** Controls, cards and names. */
   controls: readonly Box[];
 }
@@ -55,6 +57,10 @@ export function hidden(sight: Sight, box: Box): number {
     (pressed ? 10 : 0)
   );
 }
+/** How much of it is behind heads and ears: allowed, but better not. */
+export const behindHeads = (sight: Sight, box: Box) =>
+  sight.heads.reduce((sum, h) => sum + covered(box, h), 0);
+
 /** Whether one may rest there on this stage. */
 export const inSight = (sight: Sight, box: Box) => hidden(sight, box) < 1;
 /**

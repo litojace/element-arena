@@ -9,7 +9,7 @@ import type { RaidBossId } from "../../../../../../packages/shared/src/raid-rost
 import { overlap } from "../rooms/fits";
 import { slotsOf, type AtHand, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
-import { hidden, inSight, type Sight } from "../sight";
+import { behindHeads, hidden, inSight, type Sight } from "../sight";
 import { UP } from "../moves/gaits";
 import { pathTo, type Leg, type Track } from "../moves/paths";
 import {
@@ -157,6 +157,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       random() * 0.12 -
       Math.max(0, crowd - 1) * 0.35 -
       hidden(seen, slot.box) * 0.3 -
+      behindHeads(seen, slot.box) * 1.5 -
       (UP[life.id] && slot.surface.kind === "floor" ? LEAVES_FLOOR : 0) -
       (life.upset ? -away / 700 : away / 2600) -
       (slot.has.some((h) => life.lately.includes(h.of)) ? 0.5 : 0)
