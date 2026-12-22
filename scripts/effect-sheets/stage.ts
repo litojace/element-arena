@@ -1,0 +1,164 @@
+/**
+ * A real match on the visual harness whose clock moves only in steps, for
+ * stills of effects at exact moments (README.md).
+ */
+import type { Browser, Page } from "@playwright/test";
+import {
+  createRoom,
+  exposeBattleGame,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+} from "../../tests/visual/helpers";
+
+export const FPS = 30;
+const VIEW = {
+  width: Number(process.env.WIDTH) || 844,
+  height: Number(process.env.HEIGHT) || 390,
+};
+/** Everything over the court but the fighters' own plates. */
+const HIDE_HUD = `#arena-overlay, #battle-hud, #hud, .battle-hud, #touch-controls, #controls { visibility: hidden !important; }`;
+
+export interface Seat {
+  id: string;
+  champion: string;
+  /** Where it stands, from the first fighter. */
+  dx: number;
+  dy: number;
+  look?: Record<string, string>;
+  skin?: string;
+  /** Its side (default 0). */
+  team?: 0 | 1;
+}
+
+export async function openMatch(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({
+    viewport: VIEW,
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
+  await page.addInitScript(
+    ([graphics, reduced]) => {
+      localStorage.setItem("ea-graphics", graphics as string);
+      if (reduced) localStorage.setItem("ea-reduce-motion", "on");
+    },
+    [process.env.GRAPHICS ?? "high", process.env.MOTION === "reduced"] as const,
+  );
+  await exposeBattleGame(page, "__battle");
+  await page.clock.install();
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "teams", phase: "playing" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await page.addStyleTag({ content: HIDE_HUD });
+  return page;
+}
+
+/** One frame: the arena's tick, then the game's. */
+export async function step(page: Page, frames = 1) {
+  for (let i = 0; i < frames; i++) {
+    await page.evaluate(() => (window as any).__tick());
+    await page.clock.runFor(1000 / FPS);
+  }
+}
+
+/**
+ * Seat a new match of teams. All on side 0 unless a seat says otherwise, so
+ * all of them celebrate a won round.
+ */
+export async function seat(
+  page: Page,
+  seats: Seat[],
+  { court = "classic", at = [640, 470] } = {},
+) {
+  await page.evaluate(
+    async ({ seats, court, at }) => {
+      const w = window as any;
+      const m = await import("/rooms.ts" as string);
+      const a = new m.Arena("PVP123", "teams");
+      // Carry on the event numbering (the client skips events it has passed).
+      a.serial = w.__arena?.serial ?? 0;
+      for (const s of seats) a.add(s.id, s.id, s.champion);
+      a.start();
+      a.arenaId = court;
+      a.phase = "playing";
+      a.deadline = a.time + 185;
+      a.players.forEach((p: any, i: number) => {
+        const s = seats[i];
+        p.x = at[0] + s.dx;
+        p.y = at[1] + s.dy;
+        p.team = s.team ?? 0;
+        if (s.look) p.raidLook = s.look;
+        if (s.skin)
+          p.championLooks = { [s.champion]: { skin: s.skin, stage: 3 } };
+      });
+      w.__arena = a;
+      w.__ultimate = false;
+      w.__tick = () => {
+        // The first fighter's ultimate, aimed at the second.
+        const [me, target] = a.players;
+        if (w.__ultimate) {
+          w.__ultimate = false;
+          me.ult = 100;
+          a.submit(me, {
+            ...m.blankInput(),
+            seq: me.ack + 1,
+            aimX: target.x,
+            aimY: target.y,
+            skill: m.ULT_SLOT,
+          });
+        }
+        for (const p of a.players) p.hp = Math.max(p.hp, 100);
+        a.tick();
+        w.__snap = structuredClone(m.packSnapshot(a.snapshot()));
+        w.__push();
+      };
+    },
+    { seats, court, at },
+  );
+  // The fighters' art loads in real time.
+  for (let i = 0; i < 3; i++) {
+    await step(page, 8);
+    await page.waitForTimeout(700);
+  }
+  // From here time moves only in steps; the camera comes to rest first.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  await step(page, 45);
+}
+
+/** Start a phase of the round: its greeting or its celebration. */
+export const startPhase = (page: Page, phase: "countdown" | "intermission") =>
+  page.evaluate((phase) => {
+    const a = (window as any).__arena;
+    a.phase = phase;
+    a.deadline = a.time + 30;
+    if (phase === "intermission") a.roundWinnerTeam = 0;
+  }, phase);
+
+/** The first fighter casts its ultimate at the second on the next frame. */
+export const castUltimate = (page: Page) =>
+  page.evaluate(() => void ((window as any).__ultimate = true));
+
+/** Where a fighter's feet are on the page, and page pixels per world unit. */
+export const onPage = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const w = window as any;
+    const p = w.__arena.players.find((p: any) => p.id === id);
+    const cam = w.__battle.scene.scenes
+      .map((s: any) => s.cameras?.main)
+      .find(Boolean);
+    const box = w.__battle.canvas.getBoundingClientRect();
+    const v = cam.worldView;
+    return {
+      x: box.x + ((p.x - v.x) / v.width) * box.width,
+      y: box.y + ((p.y - v.y) / v.height) * box.height,
+      unit: box.width / v.width,
+      unitY: box.height / v.height,
+    };
+  }, id);
