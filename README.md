@@ -23,3 +23,10 @@ Every stage's card on the map, and T7's results, at 667x375, on a trial merge of
 ## 10-desktop
 
 The comics' pages at 1440x900 in Vietnamese, and panel 1 with Reduce motion on (667x375). The opening's "Boo!" page, the maze and "hides better" are left out: a still catches them mid-move, so see their clips.
+
+## 11-after-lead
+The fixes after LEAD's look (22 Dec, 13:11 UTC), at 667x375, 2x, from the game (`claude/story-chapter-3` at 547ebf14c).
+- `before-after-vi.jpg`: the spilt cup; panels 10, 11, 12 and the end of 13a, before and after.
+- `cup-zoomed.png`: the cup's painting itself.
+- `ch3.shadow--thats-you-{en,vi,es}-667.png`: panel 11, final framing.
+- `ch3.yawn-vi-667x375.mp4`: the cup tipping over, moving. (Old bubbles: the films are taken again with the manga ones.)
