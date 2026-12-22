@@ -8,8 +8,13 @@
  * comic-panel.ts), as close to its speaker as that area allows. Its tail
  * leaves the bottom edge at the end nearest the speaker and aims straight
  * at the speaker's head, measured where the reader sees it, stopping a
- * small even gap short of it. A later bubble from the same speaker in one
- * panel has no tail; a short link joins it to the one before.
+ * small even gap short of it.
+ *
+ * Two bubbles in a row by one speaker are one: the first has the name, the
+ * last has the tail (the first's fades as the next comes in). Beside each
+ * other, their tops are in line and a short link joins them; the later
+ * one under the earlier sits right against it, on its bottom edge. So a
+ * later one's `top` in the data is only a hint.
  *
  * Measured once the comic is on the page, again when the fonts are in and
  * whenever its size changes (a comic, not a fight: reading layout here is
@@ -22,8 +27,20 @@ import { fitLettering } from "./comic-lettering";
 export const BUBBLE_MAX_SHARE = 0.68;
 /** Nor shrinks its widest allowed line under this, in px. */
 const BUBBLE_MAX_FLOOR = 200;
-/** The tail's root stays this far inside the bubble's ends, in px. */
-const TAIL_ROOM = 18;
+/** Clear px between the panel's top edge and a bubble's name tag. */
+const TAG_ROOM = 4;
+/** A bubble is at least this much wider than its name tag, each side, px. */
+const TAG_SIDE = 18;
+/** The bubble's and its tail's ink edge, px (story.css, .sc-bubble). */
+export const BUBBLE_INK = 3;
+/** How far up into the bubble a tail's paper starts, px (story.css). */
+export const TAIL_OVERLAP = 2;
+/** Half the widest a tail's root gets, px. */
+const TAIL_HALF = 18;
+/** The root's middle stays this far from a corner, which so stays whole. */
+const TAIL_ROOM = TAIL_HALF + 2 * BUBBLE_INK;
+/** The narrowest bubble with room for a tail, px. */
+const BUBBLE_MIN = 2 * TAIL_ROOM + 12;
 /** The tail's tip stops this far short of its speaker's head, in px. */
 export const TAIL_GAP = 8;
 /** The tail's height, in px, never shorter or longer than this. */
@@ -82,11 +99,41 @@ export function solidTop(canvas: HTMLCanvasElement): number {
 /** A box in the panel's own pixels (its padding box). */
 export type Box = { left: number; top: number; width: number; height: number };
 
+/** A camera's shot, as a panel's style holds it (percent, percent, times). */
+export type Shot = { x: number; y: number; zoom: number };
+
+/**
+ * Where a point of the picture (px from the panel's top left, before the
+ * camera) shows on a panel of `width` by `height` px at `shot`: the camera
+ * zooms about the panel's middle, then slides (story.css, .sc-shot).
+ */
+export const throughCamera = (
+  point: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+  shot: Shot,
+) => ({
+  x: width / 2 + (point.x - width / 2) * shot.zoom + (shot.x / 100) * width,
+  y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
+});
+
+/** Where the panel's camera comes to rest. */
+function restingShot(panel: HTMLElement): Shot {
+  const read = (name: string, or: number) => {
+    const value = Number.parseFloat(panel.style.getPropertyValue(name));
+    return Number.isFinite(value) ? value : or;
+  };
+  return {
+    x: read("--cam-x1", 0),
+    y: read("--cam-y1", 0),
+    zoom: read("--cam-z1", 1),
+  };
+}
+
 /**
  * Where a bubble's speaker's head is, in the panel's pixels: the top of its
- * figure as the reader sees it (the camera's last frame, which is where a
- * panel rests), or the data's x at the panel's middle when the speaker
- * isn't in the panel.
+ * figure once the camera has come to rest (where the reader's eye does,
+ * whatever moment this is measured at), or the data's x at the panel's
+ * middle when the speaker isn't in the panel.
  */
 function headOf(
   bubble: HTMLElement,
@@ -96,25 +143,22 @@ function headOf(
   const figure = who
     ? panel.querySelector<HTMLElement>(`.sc-actor[data-who="${who}"]`)
     : null;
-  const frame = panel.getBoundingClientRect();
-  const originX = frame.left + panel.clientLeft;
-  const originY = frame.top + panel.clientTop;
-  if (figure) {
-    const r = figure.getBoundingClientRect();
-    if (r.width && r.height)
-      return {
-        x: r.left + r.width / 2 - originX,
-        y:
-          r.top +
-          r.height *
-            ((figure instanceof HTMLCanvasElement ? solidTop(figure) : 0) +
-              HEAD_AIM) -
-          originY,
-      };
+  const size = { width: panel.clientWidth, height: panel.clientHeight };
+  if (figure?.offsetWidth && figure.offsetHeight) {
+    const top = figure instanceof HTMLCanvasElement ? solidTop(figure) : 0;
+    return throughCamera(
+      {
+        // Its left edge is its middle: story.css slides it back by half.
+        x: figure.offsetLeft,
+        y: figure.offsetTop + figure.offsetHeight * (top + HEAD_AIM),
+      },
+      size,
+      restingShot(panel),
+    );
   }
   return {
-    x: (Number(bubble.dataset.to) / 100) * panel.clientWidth,
-    y: panel.clientHeight / 2,
+    x: (Number(bubble.dataset.to) / 100) * size.width,
+    y: size.height / 2,
   };
 }
 
@@ -129,7 +173,22 @@ function boxOf(bubble: HTMLElement): Box {
   };
 }
 
-/** Fit one bubble to its words, near its speaker, its tail at them. */
+/** The bubble another follows on from (one speaker, two in a row). */
+const bubbleBefore = (bubble: HTMLElement, panel: HTMLElement) =>
+  bubble.classList.contains("is-follow")
+    ? panel.querySelector<HTMLElement>(
+        `.sc-bubble[data-index="${Number(bubble.dataset.index) - 1}"]`,
+      )
+    : null;
+
+/** Whether two boxes are one over the other, not side by side. */
+export const isStacked = (a: Box, b: Box) =>
+  a.left < b.left + b.width && b.left < a.left + a.width;
+
+/**
+ * Fit one bubble to its words, near its speaker, its tail at them. One
+ * that follows on is fitted after the one before it (the page's order).
+ */
 export function fitBubble(bubble: HTMLElement) {
   const slot = bubble.parentElement;
   const panel = bubble.closest<HTMLElement>(".sc-panel");
@@ -140,13 +199,26 @@ export function fitBubble(bubble: HTMLElement) {
   const tag = bubble.querySelector<HTMLElement>(".sc-who");
   bubble.style.left = "0px";
   bubble.style.maxWidth = `${Math.min(slotWidth, Math.max(panelWidth * BUBBLE_MAX_SHARE, BUBBLE_MAX_FLOOR))}px`;
-  bubble.style.minWidth = `${Math.min(slotWidth, (tag?.offsetWidth ?? 0) + 2 * TAIL_ROOM)}px`;
+  bubble.style.minWidth = `${Math.min(slotWidth, Math.max(BUBBLE_MIN, (tag?.offsetWidth ?? 0) + 2 * TAG_SIDE))}px`;
   bubble.style.width = "";
+  // Its name tag hangs over its top edge: never past the panel's.
+  const over = TAG_ROOM - (tag?.offsetTop ?? 0) - slot.offsetTop;
+  bubble.style.marginTop = tag && over > 0 ? `${over}px` : "";
   const width = hugLines(bubble);
   const head = headOf(bubble, panel);
   const headInSlot = head.x - slot.offsetLeft;
   const left = clamp(headInSlot - width / 2, 0, slotWidth - width);
   bubble.style.left = `${left}px`;
+  const before = bubbleBefore(bubble, panel);
+  if (before) {
+    const first = boxOf(before);
+    // Right under the one before, sharing its bottom edge, or beside it,
+    // their tops in line.
+    const top = isStacked(first, boxOf(bubble))
+      ? first.top + first.height - BUBBLE_INK
+      : first.top;
+    bubble.style.marginTop = `${top - slot.offsetTop}px`;
+  }
   aimTail(bubble, head);
 }
 
@@ -158,11 +230,39 @@ export function fitBubble(bubble: HTMLElement) {
 function aimTail(bubble: HTMLElement, head: { x: number; y: number }) {
   const box = boxOf(bubble);
   const { root, length, skew } = tailToward(box, head);
-  bubble.style.setProperty("--tail", `${root - box.left}px`);
-  bubble.style.setProperty("--tail-len", `${length}px`);
-  bubble.style.setProperty("--tail-slant", `${skew}deg`);
   // A longer tail gets a wider root, so it never turns into a needle.
-  bubble.style.setProperty("--tail-w", `${clamp(length * 0.3, 12, 18)}px`);
+  const half = clamp(length * 0.3, 12, TAIL_HALF);
+  const paper = tailPaper(length, half, skew);
+  const px = (name: string, value: number) =>
+    bubble.style.setProperty(name, `${value}px`);
+  // CSS places it from inside the bubble's border.
+  px("--tail", root - box.left - BUBBLE_INK);
+  px("--tail-len", length);
+  px("--tail-w", half);
+  px("--tail-paper", paper.shift);
+  px("--tail-paper-len", paper.length);
+  px("--tail-paper-w", paper.half);
+  bubble.style.setProperty("--tail-slant", `${skew}deg`);
+}
+
+/**
+ * The paper inside a tail: the ink triangle `length` tall on a root `half`
+ * wide each side, leaning `skew` degrees, drawn in by BUBBLE_INK on both its
+ * sides, so both edges are as thick as the bubble's however it leans. It
+ * starts TAIL_OVERLAP above the root, inside the bubble: no seam shows.
+ */
+export function tailPaper(length: number, half: number, skew: number) {
+  const slope = Math.tan((skew * Math.PI) / 180);
+  // How wide each ink edge is along the root.
+  const left = BUBBLE_INK * Math.hypot(1, slope + half / length);
+  const right = BUBBLE_INK * Math.hypot(1, slope - half / length);
+  const scale = 1 - (left + right) / (2 * half) + TAIL_OVERLAP / length;
+  return {
+    /** Its root's middle from the ink's, px to the right. */
+    shift: (left - right) / 2 - TAIL_OVERLAP * slope,
+    half: half * scale,
+    length: length * scale,
+  };
 }
 
 /** A bubble's tail: where it leaves the bottom edge, how tall, its skew. */
@@ -201,8 +301,9 @@ export function tailToward(
     MAX_LEAN,
   );
   const reach = Math.hypot(dx, Math.max(dy, 0)) - TAIL_GAP;
+  // At the lean's limit it no longer aims at the head: never past its top.
   const length = clamp(
-    reach * Math.cos((lean * Math.PI) / 180),
+    Math.min(reach * Math.cos((lean * Math.PI) / 180), dy - TAIL_GAP / 2),
     TAIL_MIN,
     TAIL_MAX,
   );
@@ -210,8 +311,8 @@ export function tailToward(
 }
 
 /**
- * A later bubble from the same speaker in one panel has no tail: a short
- * link joins it to the bubble before it, as comics do.
+ * A bubble beside the one it follows on from is joined to it by a short
+ * link; one right under it shares its edge and needs none.
  */
 function placeLink(link: HTMLElement) {
   const panel = link.closest<HTMLElement>(".sc-panel");
@@ -223,28 +324,14 @@ function placeLink(link: HTMLElement) {
   if (!a || !b) return;
   const p = boxOf(a),
     q = boxOf(b);
+  link.hidden = isStacked(p, q);
+  if (link.hidden) return;
   const [first, second] = p.left <= q.left ? [p, q] : [q, p];
-  const sideBySide = first.left + first.width <= second.left;
-  link.classList.toggle("is-down", !sideBySide);
-  if (sideBySide) {
-    const top = Math.max(first.top, second.top);
-    const bottom = Math.min(
-      first.top + first.height,
-      second.top + second.height,
-    );
-    link.style.left = `${first.left + first.width - 3}px`;
-    link.style.width = `${second.left - first.left - first.width + 6}px`;
-    link.style.top = `${(top + bottom) / 2}px`;
-    link.style.height = "";
-  } else {
-    const [upper, lower] = p.top <= q.top ? [p, q] : [q, p];
-    const l = Math.max(upper.left, lower.left);
-    const r = Math.min(upper.left + upper.width, lower.left + lower.width);
-    link.style.left = `${(l + r) / 2}px`;
-    link.style.top = `${upper.top + upper.height - 3}px`;
-    link.style.height = `${lower.top - upper.top - upper.height + 6}px`;
-    link.style.width = "";
-  }
+  const top = Math.max(first.top, second.top);
+  const bottom = Math.min(first.top + first.height, second.top + second.height);
+  link.style.left = `${first.left + first.width - BUBBLE_INK}px`;
+  link.style.width = `${second.left - first.left - first.width + 2 * BUBBLE_INK}px`;
+  link.style.top = `${(top + bottom) / 2}px`;
 }
 
 /**

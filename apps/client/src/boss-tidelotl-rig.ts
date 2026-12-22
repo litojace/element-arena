@@ -33,6 +33,7 @@ import {
   type LotlLookId,
   type LotlPiece,
   type LotlPlacement,
+  type LotlPose,
   type LotlWater,
 } from "./boss-tidelotl";
 
@@ -57,6 +58,8 @@ export interface TidelotlLook extends Omit<LotlCue, "clock"> {
   wet: (x: number, y: number) => boolean;
   /** The raid's look, or Ascendant Tidelotl's. */
   look?: LotlLookId;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<LotlPose>;
 }
 
 // ── the atlases ──
@@ -450,7 +453,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       ? 8 * clamp(o.castAge / 0.6) ** 0.8
       : 0;
   const facing = rig.facing + (rig.spin % 8) + sweep;
-  const P = tidelotlPose({ ...o, clock: o.clock });
+  const P = { ...tidelotlPose({ ...o, clock: o.clock }), ...o.pose };
   const wet = !o.stranded && o.wet(o.x, o.y);
   const layout = tidelotlPlacements(
     P,

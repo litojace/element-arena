@@ -4,12 +4,16 @@
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CRAGMUFF_GUEST } from "./cragmuff";
+import { DRIFTDOCK } from "./driftdock";
 import type { Guest } from "./guest";
+import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
   ...VILLAGERS,
+  ...TIDELOTL_GUEST,
+  ...DRIFTDOCK,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */
@@ -17,6 +21,13 @@ export type ComicSpeaker = CharacterId | GuestId;
 
 export const isGuest = (who: string): who is GuestId =>
   Object.prototype.hasOwnProperty.call(GUESTS, who);
+
+/** How much wider than a champion someone stands (cast/guest.ts). */
+export function girthOf(who: string): number {
+  if (!isGuest(who)) return 1;
+  const { girth = 1 }: Guest = GUESTS[who];
+  return girth;
+}
 
 /** A speaker's name and element (lowercase), for its name tag. */
 export function speakerTag(who: ComicSpeaker): {

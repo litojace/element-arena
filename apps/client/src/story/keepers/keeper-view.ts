@@ -24,6 +24,15 @@ export interface AnswerFrom extends Point {
   id?: string;
 }
 
+/** Where a name plate's fighter and you are drawn on the court. */
+export interface PlateSpot {
+  fighter: Point;
+  /** You, unless the plate is your own. */
+  me?: Point;
+  /** How much of the court a pixel of a plate covers. */
+  px: number;
+}
+
 export interface KeeperView {
   /** The boss bar's title while it holds, with `{title}` ("{title} · HOLDING"). */
   holding: MessageKey;
@@ -33,11 +42,12 @@ export interface KeeperView {
    */
   cue?: (state: Snapshot, myId: string) => string | undefined;
   /**
-   * How much of an ally's name plate shows (0–1), for a phase whose court is
-   * too full for all of them (their health is in the HUD's corner too).
-   * `px`: how much of the court a plate's pixel covers.
+   * How far over the Keeper's feet the phase draws what players must read
+   * (px): a phone's camera keeps it below the HUD while you still fit.
    */
-  allyPlate?: (state: Snapshot, ally: Point, me: Point, px: number) => number;
+  headroom?: (raid: RaidState) => number | undefined;
+  /** How much of a fighter's name plate shows (0 to 1; none: all of it). */
+  plate?: (state: Snapshot, id: string, on: PlateSpot) => number | undefined;
   /** Where the answer arrow points from `from` (you), or none. */
   answer?: (
     raid: RaidState,

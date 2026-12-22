@@ -2,8 +2,9 @@
  * Pillarfoot's dry well, seen from over its rim (chapter 1, panels 8 and
  * 16). `well-dry`: its shaft of old stones going down to a dry bed, where
  * Acorn sits; `well-full`: the same well the next morning, brimming with
- * seawater. Each has its lip as a picture of its own (`…-lip`), in front of
- * the cast: at the bottom of the shaft, or leaning over the far side. Also
+ * seawater. In front of the cast, as a picture of its own: the dry well's
+ * lip (`well-dry-lip`: Acorn is at the bottom of the shaft), or the whole
+ * brimming well (`well-full-lip`: they stand behind it, leaning over). Also
  * `well-bucket`, dripping on its rope, and `well-bubble`, the royal
  * bubble with a scroll in it. The scroll is blank: its words are lettered
  * over it in the player's language (docs/scenery-style.md, 5).
@@ -30,6 +31,7 @@ import {
 } from "./brush";
 import { timber } from "./camp-props";
 import { VALE } from "./palette";
+import { SEA, bubbleFilm, bubbleShine, royalSeal } from "./royal-letter";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { masonryAt } from "./stonework";
 import { grassAt } from "./vale-ground";
@@ -59,8 +61,9 @@ const DRY: WellView = {
   lip: 150,
 };
 const FULL: WellView = {
-  mouth: { y: H * 0.74, rx: 1010, ry: 400 },
-  bed: { y: H * 0.765, rx: 985, ry: 384 },
+  // Low in the frame: its far rim leaves room for who leans over it.
+  mouth: { y: H * 0.9, rx: 1010, ry: 340 },
+  bed: { y: H * 0.925, rx: 985, ry: 325 },
   lip: 130,
 };
 
@@ -187,13 +190,6 @@ function dryBed(c: Ctx, o: Oval) {
   bloom(c, CX, o.y, o.rx * 0.9, o.ry * 1.1, VALE.sunCore, 0.34);
 }
 
-const SEA = {
-  deep: [22, 92, 116] as RGB,
-  mid: [48, 150, 162] as RGB,
-  lit: [142, 220, 208] as RGB,
-  foam: [240, 252, 246] as RGB,
-};
-
 /** Seawater to the brim: light in a net on it, foam where it laps stone. */
 function sea(c: Ctx, o: Oval) {
   c.beginPath();
@@ -240,6 +236,16 @@ function sea(c: Ctx, o: Oval) {
     c.stroke();
   }
 }
+
+/** The whole well, its lip round its brim, in front of who stands behind. */
+const brimming = (view: WellView) => {
+  const stones = lip(view);
+  return (c: Ctx) => {
+    shaft(c, view, true);
+    sea(c, view.bed);
+    stones(c);
+  };
+};
 
 /** The lip: one ring of big worn stones, seen from above. */
 function lip(view: WellView) {
@@ -314,20 +320,8 @@ const BUBBLE = { w: 640, h: 560 } as const;
 function bubble(c: Ctx) {
   const x = BUBBLE.w / 2,
     y = BUBBLE.h / 2;
-  const rx = 304,
-    ry = 266;
-  const film = (k = 1) => {
-    c.beginPath();
-    c.ellipse(x, y, rx * k, ry * k, 0, 0, Math.PI * 2);
-  };
-  film();
-  const g = c.createRadialGradient(x - 60, y - 70, 60, x, y, rx);
-  g.addColorStop(0, "rgba(255,255,255,.10)");
-  g.addColorStop(0.72, "rgba(176,236,236,.26)");
-  g.addColorStop(0.93, "rgba(214,190,246,.46)");
-  g.addColorStop(1, "rgba(255,246,214,.75)");
-  c.fillStyle = g;
-  c.fill();
+  const film = { x, y, rx: 304, ry: 266 };
+  bubbleFilm(c, film);
   // The scroll, unrolled: a sheet between two curls.
   const top = y - 118,
     foot = y + 104,
@@ -373,57 +367,8 @@ function bubble(c: Ctx) {
     c.fill();
     ink(c, 2.6, 0.85);
   }
-  // The seal: teal wax, a little crown of coral pressed in it.
-  const sy = foot + 34;
-  c.beginPath();
-  for (let k = 0; k <= 40; k++) {
-    const a = (k / 40) * Math.PI * 2;
-    const rr = 45 + Math.sin(a * 7) * 3.4 + Math.sin(a * 3 + 1) * 2;
-    c.lineTo(x + Math.cos(a) * rr, sy + Math.sin(a) * rr);
-  }
-  c.closePath();
-  const wax = c.createRadialGradient(x - 14, sy - 16, 4, x, sy, 48);
-  wax.addColorStop(0, css(SEA.lit));
-  wax.addColorStop(0.5, css(SEA.mid));
-  wax.addColorStop(1, css(SEA.deep));
-  c.fillStyle = wax;
-  c.fill();
-  ink(c, 2.8, 0.85);
-  trace(c, [
-    [x - 24, sy + 15],
-    [x - 27, sy - 13],
-    [x - 12, sy + 1],
-    [x, sy - 21],
-    [x + 12, sy + 1],
-    [x + 27, sy - 13],
-    [x + 24, sy + 15],
-  ]);
-  c.fillStyle = css([255, 206, 178]);
-  c.fill();
-  ink(c, 2.2, 0.85);
-  // The film's shine, over all of it.
-  film();
-  c.lineWidth = pen(3.4);
-  c.strokeStyle = css([72, 118, 142], 0.85);
-  c.stroke();
-  film(0.965);
-  c.lineWidth = pen(5);
-  c.strokeStyle = "rgba(255,255,255,.4)";
-  c.stroke();
-  c.lineCap = "round";
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.87, ry * 0.87, 0, Math.PI * 1.12, Math.PI * 1.36);
-  c.lineWidth = pen(25.3);
-  c.strokeStyle = "rgba(255,255,255,.82)";
-  c.stroke();
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.87, ry * 0.87, 0, Math.PI * 1.41, Math.PI * 1.44);
-  c.stroke();
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.89, ry * 0.89, 0, Math.PI * 0.2, Math.PI * 0.36);
-  c.lineWidth = pen(12);
-  c.strokeStyle = "rgba(255,255,255,.5)";
-  c.stroke();
+  royalSeal(c, x, foot + 34);
+  bubbleShine(c, film);
 }
 
 const BUCKET = { w: 300, h: 620 } as const;
@@ -564,7 +509,7 @@ export const WELL_SET = {
     "well-dry": { ...big, opaque: true, paint: wholeWell(DRY, false) },
     "well-dry-lip": { ...big, paint: lip(DRY) },
     "well-full": { ...big, opaque: true, paint: wholeWell(FULL, true) },
-    "well-full-lip": { ...big, paint: lip(FULL) },
+    "well-full-lip": { ...big, paint: brimming(FULL) },
     "well-bubble": { ...BUBBLE, scale: DEN_SCALE, paint: bubble },
     "well-bucket": { ...BUCKET, scale: DEN_SCALE, paint: bucket },
   },

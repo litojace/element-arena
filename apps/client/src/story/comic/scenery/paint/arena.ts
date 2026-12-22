@@ -29,9 +29,12 @@ import { column, fallenDrum, masonryAt } from "./stonework";
 import { pebble, rock } from "./vale-props";
 
 const { w: W, h: H } = FRAME;
-/** Heights: the rim of the seats, the wall's top, its foot on the sand. */
-const RIM = H * 0.12,
-  WALL_TOP = H * 0.34,
+/**
+ * Heights: the rim of the seats, low enough that a caption stands on clear
+ * sky, the wall's top, its foot on the sand.
+ */
+const RIM = H * 0.2,
+  WALL_TOP = H * 0.37,
   WALL_FOOT = H * 0.7;
 
 /** What one time of day does to the place. */

@@ -123,13 +123,52 @@
   }
 }
 
-/* A picture that comes in at its moment (backdrop.ts `at`): a lantern
-   catches, a grin shows in the dark. */
+/* ── a picture that comes, slides in or goes at its moment
+   (story/comic/timed-picture.ts): its wrapper, the size of its layer or of
+   the camera, does it. Still (Reduce motion): what goes is gone, unless its
+   going is the story (is-always), which is then a slower fade. ── */
+:root[data-ui="poster"] .story-comic .sc-timed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 :root[data-ui="poster"]
-  .story-comic.is-moving
+  .story-comic:not(.is-moving)
+  .sc-timed.is-going:not(.is-always) {
+  opacity: 0;
+}
+/* What a picture doesn't do is "none" in its list. */
+:root[data-ui="poster"] .story-comic .sc-timed.is-coming {
+  --does-come: sc-fade var(--fade) ease-in-out var(--come) both;
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-going {
+  --does-go: sc-fade-out var(--fade) ease-in-out var(--go) forwards;
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-sliding {
+  --does-slide: sc-slide-in var(--slide-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
+    var(--slide-at) both;
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-timed {
+  --fade: var(--over, 600ms);
+  animation:
+    var(--does-come, none), var(--does-go, none), var(--does-slide, none);
+}
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
   .sc-panel.is-shown
-  .sc-scene.is-catching {
-  animation: sc-fade var(--over, 600ms) ease-in-out var(--at) both;
+  .sc-timed.is-always {
+  --fade: calc(var(--over, 600ms) * 1.6);
+  animation: var(--does-come, none), var(--does-go, none);
+}
+@keyframes sc-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sc-slide-in {
+  from {
+    translate: var(--slide-x) var(--slide-y);
+  }
 }
 
 /* ── the light a place stands in (backdrops/ `light`), thin over its cast
@@ -155,10 +194,24 @@
   filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
     saturate(1.4);
 }
+/* A still of an earlier panel (previously.ts): cooler, a little darker, and
+   it comes up slowly out of the dark. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-memory {
+  background: var(--ink);
+}
+:root[data-ui="poster"] .story-comic .is-memory .sc-shake {
+  filter: brightness(0.66) saturate(0.7) hue-rotate(8deg);
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-memory.is-shown
+  .sc-shake {
+  animation: sc-fade 600ms ease-in-out both;
+}
 /* The narrator's words on a dark place: cream with the ink edge. */
 :root[data-ui="poster"]
   .story-comic
-  :is(.is-light-dim, .is-light-night, .is-light-moon)
+  :is(.is-light-dim, .is-light-night, .is-light-moon, .is-black, .is-memory)
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);
@@ -274,4 +327,40 @@
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-lettered {
   animation: sc-fade 500ms ease-out var(--at) both;
+}
+
+/* ── a puff of steam or dust: it swells, drifts and fades, once. With
+   Reduce motion there is none (it is only motion). ── */
+:root[data-ui="poster"] .story-comic .sc-puff {
+  position: absolute;
+  aspect-ratio: 1.7 / 1;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side at 28% 62%, var(--puff) 30%, transparent),
+    radial-gradient(closest-side at 52% 44%, var(--puff) 34%, transparent),
+    radial-gradient(closest-side at 76% 64%, var(--puff) 26%, transparent);
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-steam {
+  --puff: rgba(255, 252, 244, 0.86);
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-dust {
+  --puff: rgba(222, 200, 158, 0.72);
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-puff {
+  animation: sc-puff var(--ms) ease-out var(--at) both;
+}
+@keyframes sc-puff {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  22% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--blow), -22%) scale(1.3);
+  }
 }

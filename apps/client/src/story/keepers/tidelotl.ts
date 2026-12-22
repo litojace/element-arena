@@ -20,6 +20,11 @@ import type { AnswerFrom, KeeperView } from "./keeper-view";
 /** The lost goes after which the answer arrow shows. */
 export const RESCUE_ARROW_AFTER = 1;
 
+/** Over the king's feet to the top of its pips (tidelotl-fx.ts, KING_BUBBLE), with a little air. */
+export const KING_HEADROOM = 128;
+/** Kept over the foam line: its own foam, and a friend's name plate by it. */
+const LINE_AIR = 20;
+
 /** The king's bubble, while your own pips on it aren't all lit. */
 function yourKing(raid: RaidState, myId: string) {
   const king = raid.story?.rescue?.king;
@@ -50,9 +55,46 @@ function cue({ raid, players }: Snapshot, myId: string) {
   return yourKing(raid, myId) && t("story.keeper.kingsBubble");
 }
 
+/** While the sea is out: the king's pips and the foam line it must not cross, both in view. */
+function headroom(raid: RaidState) {
+  const { sea, king } = raid.story?.rescue ?? {};
+  if (!sea?.out || raid.story?.rescue?.islandAt !== undefined) return undefined;
+  const { y } = king ?? NOBODY_LEAVES.mosaic;
+  return Math.max(KING_HEADROOM, y - NOBODY_LEAVES.reefY + LINE_AIR);
+}
+
+/** A sealed friend's name: gone this soon (s); back within this of its spot and this clear of the other's (px). */
+const NAME = { goes: 0.2, near: 70, clear: 110, back: 50 };
+
+/**
+ * The friends' bubbles cross each other and pass under the boss bar as they
+ * roll to their spots, so their names wait until they are nearly there.
+ */
+export function friendsPlate({ raid, time }: Snapshot, id: string) {
+  const prison =
+    raid?.story?.rescue &&
+    raid.prisons?.find(({ playerId }) => playerId === id);
+  if (!prison) return undefined;
+  const goes = 1 - (time - prison.startedAt) / NAME.goes;
+  const away = Math.min(
+    ...NOBODY_LEAVES.friends.spots.map((s) =>
+      Math.hypot(s.x - prison.x, s.y - prison.y),
+    ),
+  );
+  const apart = Math.min(
+    ...raid.prisons!.map((other) =>
+      other === prison ? Infinity : Math.abs(other.x - prison.x),
+    ),
+  );
+  const back = Math.min(NAME.near - away, apart - NAME.clear) / NAME.back;
+  return Math.round(100 * Math.max(0, Math.min(1, Math.max(goes, back)))) / 100;
+}
+
 export const TIDELOTL_VIEW: KeeperView = {
   holding: "story.keeper.panicking",
   cue,
+  headroom,
+  plate: friendsPlate,
   answer: (raid, from) =>
     (raid.story?.tries ?? 0) < RESCUE_ARROW_AFTER
       ? undefined

@@ -229,13 +229,20 @@ describe("Nobody Leaves", () => {
     const { arena, me, wait, rescue, tidefin, prisonOf } = room;
     expect(arena.sealed).not.toContain("me");
     const king = rescue().king!.y,
-      friend = prisonOf(tidefin)!.y;
+      toSpot = () =>
+        Math.min(
+          ...N.friends.spots.map((at) =>
+            Math.hypot(
+              at.x - prisonOf(tidefin)!.x,
+              at.y - prisonOf(tidefin)!.y,
+            ),
+          ),
+        ),
+      friend = toSpot();
     wait(2);
     expect(rescue().king!.y).toBeLessThan(king - 10);
     expect(arena.boss()!.y).toBe(rescue().king!.y);
-    expect(Math.abs(prisonOf(tidefin)!.y - N.friendsY)).toBeLessThan(
-      Math.abs(friend - N.friendsY) || 1,
-    );
+    expect(toSpot()).toBeLessThan(friend || 1);
     expect(me.hp).toBeGreaterThan(0);
   });
 
@@ -287,9 +294,24 @@ describe("Nobody Leaves", () => {
   it("isn't yours alone either: your hits light three pips, no more", () => {
     kingSealed(room);
     const { arena, me, swingAt, rescue, wait } = room;
+    // Past you the friends' bubbles may roll at first, and take a hit.
+    wait(8);
     wait(6, () => swingAt(me, rescue().king!));
     expect(rescue().king!.pips).toEqual({ me: N.king.pipsEach });
     expect(arena.raid.story!.done).toBe(3);
+  });
+
+  it("no swing at the king reaches a friend's bubble: each waits on its own side", () => {
+    kingSealed(room);
+    const { wait, tidefin, glacelle, prisonOf } = room;
+    wait(8);
+    const at = [tidefin, glacelle].map((p) => prisonOf(p)!);
+    expect(at.map((q) => Math.round(q.y))).toEqual(
+      N.friends.spots.map((q) => q.y),
+    );
+    expect(at.map((q) => Math.round(q.x)).sort((a, b) => a - b)).toEqual(
+      N.friends.spots.map((q) => q.x),
+    );
   });
 
   it("each friend you pop out says so", () => {

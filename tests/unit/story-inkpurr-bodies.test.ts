@@ -83,7 +83,7 @@ describe("Inkpurr hiding", () => {
 
 describe("the names in the dark", () => {
   const plate = (ally: { x: number; y: number }, lightX = 200) =>
-    INKPURR_VIEW.allyPlate!(
+    INKPURR_VIEW.plate!(
       {
         players: [{ id: "boss", x: 876, y: 192 }],
         raid: {
@@ -91,10 +91,9 @@ describe("the names in the dark", () => {
           story: { holding: true, tries: 0, lantern: { x: lightX, y: 232 } },
         },
       } as never,
-      ally,
-      { x: 780, y: 270 },
-      1.5,
-    );
+      "ally",
+      { fighter: ally, me: { x: 780, y: 270 }, px: 1.5 },
+    )!;
 
   it("shows an ally's only clear of yours", () => {
     expect(plate({ x: 800, y: 290 })).toBe(0);

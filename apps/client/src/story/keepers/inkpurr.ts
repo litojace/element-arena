@@ -18,7 +18,7 @@ import type { Snapshot } from "@arena/shared";
 import { GLOOMSHADE } from "../../../../../packages/shared/src/raid";
 import { smoothstep } from "../../animation/fade-curves";
 import { t } from "../../i18n";
-import type { KeeperView } from "./keeper-view";
+import type { KeeperView, PlateSpot } from "./keeper-view";
 
 /** The lost goes after which the answer arrow shows. */
 export const LANTERN_ARROW_AFTER = 1;
@@ -73,12 +73,12 @@ const PLATE = { x: 46, y: 27, over: 68 };
 const apart = (dx: number, dy: number, halfX: number, halfY: number) =>
   smoothstep(0.95, 1.2, Math.max(Math.abs(dx) / halfX, Math.abs(dy) / halfY));
 
-function allyPlate(
+function plate(
   { raid, players }: Snapshot,
-  ally: Point,
-  me: Point,
-  px: number,
+  _id: string,
+  { fighter: ally, me, px }: PlateSpot,
 ) {
+  if (!me) return undefined;
   const halfX = PLATE.x * px,
     halfY = PLATE.y * px;
   const clear = apart(ally.x - me.x, ally.y - me.y, 2 * halfX, 2 * halfY);
@@ -103,7 +103,7 @@ function allyPlate(
 export const INKPURR_VIEW: KeeperView = {
   holding: "story.keeper.hiding",
   cue,
-  allyPlate,
+  plate,
   answer: ({ story }, from) => {
     const lantern = story?.lantern;
     if (!lantern || lantern.hung || lantern.held === from.id) return undefined;

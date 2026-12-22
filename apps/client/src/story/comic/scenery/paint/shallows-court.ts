@@ -94,16 +94,21 @@ const LANDING = {
   sky: SHALLOWS.duskSun,
 };
 
-/** What stands in the water with the sun behind it, lit along one side. */
+/**
+ * What stands in the water with the sun behind it, lit along one side.
+ * `top` is the light at its top: the sky's glow, or the shade of its foot
+ * for what turns a broad face to us, away from the sun.
+ */
 function againstSun(
   c: Ctx,
   foot: (x: number) => number,
   rim: number,
   paint: (c: Ctx) => void,
+  top = SHALLOWS.backLight,
 ) {
   standIn(c, foot, 0.42, (s) => {
     paint(s);
-    relight(s, HY - 260, HY + 180, SHALLOWS.backLight, SHALLOWS.backShade);
+    relight(s, HY - 260, HY + 180, top, SHALLOWS.backShade);
     rimLight(s, { dx: rim, dy: 1.5, col: SHALLOWS.duskSun, a: 0.7 });
   });
 }
@@ -134,6 +139,7 @@ function throne(c: Ctx) {
       const [h, z] = stairTop(PLINTH);
       idolHead(s, ...project(PLINTH.x, h, z), 176, 0);
     },
+    SHALLOWS.backShade,
   );
   const [middle] = project(PLINTH.x, 0, PLINTH.z);
   lapping(c, middle, foot, 780, SHALLOWS.duskSun);

@@ -26,7 +26,11 @@ export function raidCameraView(
 export const RAID_BOSS_PULL = 0.35;
 /** The raider stays inside this share of the visible half-width/height. */
 const RAIDER_MARGIN = 0.62;
+/** The same up and down, while the boss wears something you must read (headroom). */
+const RAIDER_MARGIN_READING = 0.8;
 type Point = { x: number; y: number };
+/** The boss, and how far over its feet something must stay readable (world px; none: 0). */
+export type RaidCameraBoss = Point & { headroom?: number };
 const clamp = (n: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, n));
 
@@ -215,7 +219,7 @@ export function raidFollowCentre(
   zoom: number,
   raider: Point,
   ahead: Point,
-  boss?: Point,
+  boss?: RaidCameraBoss,
   sides: ControlSides = NO_SIDES,
   threats: readonly Point[] = [],
 ): Point {
@@ -245,11 +249,11 @@ export function raidFollowCentre(
     if (Math.max(lo, blo) <= Math.min(hi, bhi)) vx = clamp(vx, blo, bhi);
   }
   vx = lo <= hi ? clamp(vx, lo, hi) : raider.x;
-  vy = clamp(
-    vy,
-    raider.y - halfVis * RAIDER_MARGIN,
-    raider.y + halfVis * RAIDER_MARGIN,
-  );
+  // What a story's Keeper wears over its head, below the HUD.
+  if (boss?.headroom) vy = Math.min(vy, boss.y - boss.headroom + halfVis);
+  const reach =
+    halfVis * (boss?.headroom ? RAIDER_MARGIN_READING : RAIDER_MARGIN);
+  vy = clamp(vy, raider.y - reach, raider.y + reach);
   return clampCentre(
     { x: vx, y: vy - lift },
     zoom,
@@ -294,7 +298,7 @@ export class RaidCamera {
     hudBottom: number,
     follow: boolean,
     focus: RaidCameraFocus | undefined,
-    boss: Point | undefined,
+    boss: RaidCameraBoss | undefined,
     key: string,
     /** Milliseconds since the last frame. */
     delta: number,

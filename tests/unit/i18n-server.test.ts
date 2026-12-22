@@ -150,6 +150,8 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "APPLE_APP_APPLE_ID is needed for Production receipts",
   /^Google token: /,
   /^Play (purchase|acknowledge|voided purchases): HTTP /,
+  // A developer's mistake: a Keeper's phase given another boss's room.
+  /^Tidelotl's story needs its own raid room/,
   // Only an app out of step with the server sends these.
   "Instructions are not awaiting confirmation.",
 ];

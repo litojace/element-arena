@@ -29,8 +29,18 @@ export const NOBODY_LEAVES = {
   king: { radius: TIDEWYRM.prison.radius * 2, pipsEach: 3 },
   /** The dashed line of foam the king's bubble must not cross. */
   reefY: 200,
-  /** The friends' bubbles stop short of it, their name plates clear of a phone's HUD. */
-  friendsY: 265,
+  /**
+   * The friends' bubbles roll (px/s) to a spot each on either side of the
+   * king's way and wait there: never in one swing with it, and short of the
+   * line, their name plates clear of a phone's HUD.
+   */
+  friends: {
+    roll: 240,
+    spots: [
+      { x: TIDEWYRM.home.x - 260, y: 330 },
+      { x: TIDEWYRM.home.x + 260, y: 330 },
+    ],
+  },
   /** How long the king's bubble takes to get there (s); an Encore's is faster. */
   drift: 25,
   encoreDrift: 1.2,

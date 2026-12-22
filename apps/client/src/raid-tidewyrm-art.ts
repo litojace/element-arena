@@ -11,7 +11,12 @@ import {
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
 import { inCompany } from "../../../packages/shared/src/raid-company";
-import { drawPops, popBubble, soapBubble, type Pop } from "./battle/tide-bubbles-art";
+import {
+  drawPops,
+  popBubble,
+  soapBubble,
+  type Pop,
+} from "./world-art/tide-bubbles";
 import {
   highAndDry,
   seaLevel,
