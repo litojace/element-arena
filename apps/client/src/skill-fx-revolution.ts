@@ -13,9 +13,10 @@ import {
 import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
 import { RIPTIDE_WAVE } from "./ultimate-fx/riptide-wave";
 import { THUNDERSTORM } from "./ultimate-fx/thunderstorm";
+import { WRAITH_HUNT } from "./ultimate-fx/wraith-hunt";
 /**
  * The skill revolution's moves (docs/skill-revolution.md), wave A: River
- * Dash (Tidefin), Ball Lightning's zaps (Voltkit) and Wraith Hunt (Duskveil);
+ * Dash (Tidefin), and Ball Lightning's zaps (Voltkit);
  * Riptide Wave (Tidefin), Thunderstorm (Voltkit) and the hanging Radiant
  * Flare (Lumoth) are in ultimate-fx/. Every size comes from
  * the ability or the zone the server sent, so what players see is what can
@@ -24,7 +25,6 @@ import { THUNDERSTORM } from "./ultimate-fx/thunderstorm";
  */
 const WHITE = 0xffffff;
 const FOAM = 0xe9fbff;
-const GHOST = 0xc9b6ff;
 const SQ = 0.82;
 
 // ───────────── Tidefin · River Dash ─────────────
@@ -89,273 +89,6 @@ const riverDash: NonNullable<FxKit["cast"]>[string] = (
     );
   });
 };
-
-// ───────────── Tidefin · Riptide Wave ─────────────
-// ───────────── Duskveil · Wraith Hunt ─────────────
-function wraithWindup(
-  g: G,
-  _a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  _ax: number,
-  _ay: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene);
-  fx.glow(x, y - 34, 18 + k * 34, color, 0.4 + k * 0.5);
-  fx.glow(x, y - 34, 8 + k * 12, GHOST, 0.6);
-  fx.floorSolid
-    .fillStyle(0x0b0618, 0.2 + k * 0.25)
-    .fillEllipse(x, y + 8, 90 + k * 40, 40 + k * 18);
-  if (fx.lavish) {
-    // A summoning ring of ticks, turning and closing as it charges.
-    const rr = 70 - k * 18,
-      turn = now / 500;
-    for (let i = 0; i < 8; i++) {
-      const a = turn + (i * TAU) / 8;
-      fx.floor
-        .lineStyle(2, GHOST, 0.25 + k * 0.5)
-        .lineBetween(
-          x + Math.cos(a) * rr,
-          y + 8 + Math.sin(a) * rr * 0.45,
-          x + Math.cos(a + 0.25) * rr,
-          y + 8 + Math.sin(a + 0.25) * rr * 0.45,
-        );
-    }
-  }
-}
-const wraithCast: NonNullable<FxKit["cast"]>[string] = (
-  scene,
-  _a,
-  x,
-  y,
-  _angle,
-  color,
-  shot,
-) => {
-  const fx = fxFor(scene);
-  fx.ultimate(color, 900, true);
-  fx.burst({
-    x,
-    y: y - 30,
-    z: 30,
-    count: 16,
-    kind: "smoke",
-    color: [0x1a1030, color],
-    speed: [30, 120],
-    up: [20, 80],
-    life: [0.6, 1.1],
-    size: [8, 14],
-  });
-  // Souls torn loose rise around Duskveil as the wraith is called.
-  fx.burst({
-    x,
-    y: y - 10,
-    z: 10,
-    count: 12,
-    kind: "mote",
-    color: [GHOST, 0x7dffe1],
-    speed: [20, 70],
-    up: [120, 260],
-    life: [0.7, 1.1],
-    size: [1.2, 2.2],
-    drag: 1.8,
-  });
-  shot(fx.reduced ? 200 : 620, (k) => {
-    fx.glow(x, y - 30, 40, GHOST, 0.5 * (1 - k));
-    if (!fx.lavish) return;
-    // A sigil burns into the floor: a ring, a star, fading.
-    const rr = 54 + k * 26,
-      a0 = k * 1.2,
-      fade = 1 - k;
-    fx.floor
-      .lineStyle(3, GHOST, 0.7 * fade)
-      .strokeEllipse(x, y + 8, rr * 2, rr * 2 * SQ);
-    const pts = Array.from({ length: 5 }, (_, i) => {
-      const a = a0 + (i * 2 * TAU) / 5 - Math.PI / 2;
-      return { x: x + Math.cos(a) * rr, y: y + 8 + Math.sin(a) * rr * SQ };
-    });
-    fx.floor.lineStyle(2, color, 0.6 * fade).strokePoints(pts, true);
-    // Wisps curling up out of it.
-    for (let i = 0; i < 5; i++) {
-      const a = (i * TAU) / 5 + a0,
-        bx = x + Math.cos(a) * rr * 0.8,
-        by = y + 8 + Math.sin(a) * rr * 0.8 * SQ,
-        h = 30 + k * 50;
-      fx.g.lineStyle(2, GHOST, 0.55 * fade).strokePoints(
-        [
-          { x: bx, y: by },
-          { x: bx + Math.sin(k * 6 + i) * 8, y: by - h * 0.5 },
-          { x: bx - Math.sin(k * 6 + i) * 6, y: by - h },
-        ],
-        false,
-      );
-    }
-  });
-};
-/** The wraith: a hooded shape trailing wisps, its eyes on its prey. */
-function wraith(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    c = z.color,
-    r = z.radius,
-    k = lifeOf(z, progress),
-    fade = k > 0.9 ? (1 - k) / 0.1 : Math.min(1, k * 6),
-    bob = Math.sin(now / 160 + z.id) * 5,
-    x = z.x,
-    y = z.y - 30 + bob;
-  fx.essential(() => {
-    // Its reach on the floor: what touches it is hit.
-    fx.floorSolid
-      .fillStyle(0x0b0618, 0.35 * fade)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    fx.floor
-      .lineStyle(2, c, 0.6 * fade)
-      .strokeEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    fx.glow(x, y, r * 1.1, c, 0.35 * fade);
-  });
-  // Body: a hood narrowing into a ragged tail.
-  const sway = Math.sin(now / 220 + z.id) * 6;
-  const body = [
-    { x: x - 20, y: y - 6 },
-    { x: x - 14, y: y - 26 },
-    { x, y: y - 34 },
-    { x: x + 14, y: y - 26 },
-    { x: x + 20, y: y - 6 },
-    { x: x + 16 + sway, y: y + 16 },
-    { x: x + 6 + sway * 1.4, y: y + 30 },
-    { x: x - 2 + sway * 1.8, y: y + 22 },
-    { x: x - 10 + sway * 1.4, y: y + 32 },
-    { x: x - 18 + sway, y: y + 14 },
-  ];
-  if (fx.lavish) {
-    // Afterimages: two fainter copies of the hood, drifting behind.
-    for (let j = 1; j <= 2; j++) {
-      const ox = Math.sin(now / 260 + z.id - j * 0.7) * 10 * j,
-        oy = 6 * j;
-      fx.g.lineStyle(2, GHOST, (0.32 - j * 0.1) * fade).strokePoints(
-        body.map((p) => ({ x: p.x + ox, y: p.y + oy })),
-        true,
-      );
-    }
-    // Three soul flames circling it, and claws of shadow raking the floor.
-    for (let i = 0; i < 3; i++) {
-      const a = now / 380 + (i * TAU) / 3 + z.id,
-        sx = x + Math.cos(a) * (r * 0.8),
-        sy = y + 6 + Math.sin(a) * r * 0.35;
-      fx.g
-        .fillStyle(0x7dffe1, 0.75 * fade)
-        .fillTriangle(sx - 4, sy, sx + 4, sy, sx, sy - 12)
-        .fillCircle(sx, sy, 4);
-    }
-    for (let i = -1; i <= 1; i++) {
-      const rake = (((now / 300 + i * 0.3 + z.id) % 1) + 1) % 1;
-      fx.floor
-        .lineStyle(3, c, 0.45 * fade * (1 - rake))
-        .lineBetween(
-          z.x + i * 12 - r * 0.5 * rake,
-          z.y + 4 + i * 4,
-          z.x + i * 12 - r * 0.5 * rake - 22,
-          z.y + 10 + i * 6,
-        );
-    }
-  }
-  fx.solid.fillStyle(0x140b26, 0.82 * fade).fillPoints(body, true);
-  fx.solid.lineStyle(2, GHOST, 0.7 * fade).strokePoints(body, true);
-  // Eyes.
-  fx.g
-    .fillStyle(0x7dffe1, fade)
-    .fillCircle(x - 6, y - 14, 3)
-    .fillCircle(x + 6, y - 14, 3);
-  fx.glow(x, y - 14, 14, 0x7dffe1, 0.5 * fade);
-  fx.trail(`wr${z.id}`, 0.06, () =>
-    fx.burst({
-      x: x + (Math.random() - 0.5) * 20,
-      y: y + 24,
-      z: 20,
-      count: 1,
-      kind: "smoke",
-      color: [0x1a1030, c],
-      speed: [10, 40],
-      up: [10, 30],
-      life: [0.5, 0.8],
-      size: [6, 10],
-    }),
-  );
-}
-/** Reaped: the wraith takes its prey. */
-function reap(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  fx.burst({
-    x,
-    y: y - 20,
-    z: 20,
-    count: 20,
-    kind: "smoke",
-    color: [0x0b0618, color],
-    speed: [40, 160],
-    up: [40, 140],
-    life: [0.6, 1],
-    size: [8, 14],
-  });
-  fx.shake(200, 0.005);
-  fx.burst({
-    x,
-    y: y - 20,
-    z: 20,
-    count: 12,
-    kind: "mote",
-    color: [GHOST, 0x7dffe1, WHITE],
-    speed: [60, 200],
-    up: [80, 220],
-    life: [0.5, 0.9],
-    size: [1.2, 2.2],
-    drag: 1.6,
-  });
-  shot(fx.reduced ? 200 : 520, (k) => {
-    fx.glow(x, y - 20, 70 * (1 - k * 0.5), color, 0.7 * (1 - k));
-    fx.shockwave(x, y, 90 * ease(k), k, GHOST, 8);
-    if (!fx.lavish) return;
-    // The scythe's sweep: a pale crescent slashing across, then gone.
-    if (k < 0.45) {
-      const t = k / 0.45,
-        a0 = -2.6 + t * 2.2,
-        pts = (rr: number) =>
-          Array.from({ length: 9 }, (_, i) => {
-            const a = a0 + (i / 8) * 1.6;
-            return {
-              x: x + Math.cos(a) * rr,
-              y: y - 24 + Math.sin(a) * rr * 0.7,
-            };
-          });
-      fx.g.lineStyle(6, GHOST, 0.85 * (1 - t)).strokePoints(pts(64), false);
-      fx.g.lineStyle(2, WHITE, 0.9 * (1 - t)).strokePoints(pts(58), false);
-    }
-    // Spectral hands claw up from the floor round the prey.
-    for (let i = 0; i < 6; i++) {
-      const a = (i * TAU) / 6 + 0.3,
-        bx = x + Math.cos(a) * 46,
-        by = y + Math.sin(a) * 46 * SQ,
-        h = 34 * Math.sin(Math.min(1, k * 2) * Math.PI);
-      if (h <= 1) continue;
-      fx.g
-        .fillStyle(0x140b26, 0.7 * (1 - k))
-        .fillTriangle(bx - 6, by, bx + 6, by, bx + Math.cos(a) * -6, by - h);
-      fx.g
-        .lineStyle(2, GHOST, 0.7 * (1 - k))
-        .lineBetween(bx, by, bx + Math.cos(a) * -6, by - h);
-    }
-  });
-}
 
 // ───────────── Wave B ─────────────
 const MOCHI = 0xfff7ef;
@@ -727,7 +460,7 @@ export const revolutionKit: FxKit = {
   zone: {
     "riptide-wave": RIPTIDE_WAVE.zone,
     thunderstorm: THUNDERSTORM.zone,
-    "wraith-hunt": wraith,
+    "wraith-hunt": WRAITH_HUNT.zone,
     "radiant-flare": RADIANT_FLARE.lure,
     overgrowth: garden,
     "black-ice": blackIce,
@@ -735,7 +468,7 @@ export const revolutionKit: FxKit = {
   windup: {
     "riptide-wave": RIPTIDE_WAVE.windup,
     thunderstorm: THUNDERSTORM.windup,
-    "wraith-hunt": wraithWindup,
+    "wraith-hunt": WRAITH_HUNT.windup,
     "radiant-flare": RADIANT_FLARE.windup,
     "chestnut-storm": creepWindup,
     overgrowth: gardenWindup,
@@ -745,12 +478,12 @@ export const revolutionKit: FxKit = {
     "river-dash": riverDash,
     "riptide-wave": RIPTIDE_WAVE.cast,
     thunderstorm: THUNDERSTORM.cast,
-    "wraith-hunt": wraithCast,
+    "wraith-hunt": WRAITH_HUNT.cast,
     "radiant-flare": RADIANT_FLARE.cast,
   },
   impact: {
     "riptide-wave": RIPTIDE_WAVE.impact,
-    "wraith-hunt": reap,
+    "wraith-hunt": WRAITH_HUNT.impact,
     "radiant-flare": RADIANT_FLARE.burst,
     overgrowth: gardenSnap,
     "sticky-mochi": mochiSplat,
