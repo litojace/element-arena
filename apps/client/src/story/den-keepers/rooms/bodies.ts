@@ -1,0 +1,79 @@
+/**
+ * How much room each small Keeper takes and how it gets about
+ * (docs/den-keepers.md, "Who can be where"). In den units at the wall's
+ * foot, from its painted sheet: `w` and `h` as painted, `d` the depth of
+ * what it stands on.
+ */
+import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { SurfaceKind } from "./types";
+
+export interface KeeperBody {
+  /** What touches the surface: width and depth. */
+  foot: { w: number; d: number };
+  /** Its whole picture, for walls, air and headroom. */
+  w: number;
+  h: number;
+  /** What it can be on by nature. */
+  on: readonly SurfaceKind[];
+  /** The highest top it gets onto (units over the floor). */
+  climbs: number;
+}
+
+const ANY_HEIGHT = Infinity;
+
+export const BODIES: Record<RaidBossId, KeeperBody> = {
+  // Heavy, on four hooves: the floor and deep low tops.
+  grumblecrag: {
+    foot: { w: 76, d: 50 },
+    w: 108,
+    h: 95,
+    on: ["floor", "top"],
+    climbs: 45,
+  },
+  // Its tub is round, as deep as it is wide, and too heavy to lift.
+  tidewyrm: {
+    foot: { w: 100, d: 100 },
+    w: 104,
+    h: 96,
+    on: ["floor"],
+    climbs: 0,
+  },
+  // Liquid: melts, flows up a wall as a flat stain, whole again on a top.
+  gloomshade: {
+    foot: { w: 56, d: 44 },
+    w: 76,
+    h: 83,
+    on: ["floor", "top", "wall", "glass", "inside"],
+    climbs: ANY_HEIGHT,
+  },
+  // Asleep, on the pillow it brings.
+  somnara: {
+    foot: { w: 110, d: 70 },
+    w: 110,
+    h: 104,
+    on: ["floor", "top"],
+    climbs: 90,
+  },
+  // A snail: its whole foot on whatever it is on.
+  prismatail: {
+    foot: { w: 80, d: 36 },
+    w: 95,
+    h: 95,
+    on: ["floor", "top", "wall", "glass"],
+    climbs: ANY_HEIGHT,
+  },
+  emberwing: {
+    foot: { w: 60, d: 60 },
+    w: 80,
+    h: 85,
+    on: ["air"],
+    climbs: ANY_HEIGHT,
+  },
+  "storm-twins": {
+    foot: { w: 112, d: 50 },
+    w: 112,
+    h: 94,
+    on: ["air"],
+    climbs: ANY_HEIGHT,
+  },
+};

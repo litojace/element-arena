@@ -1,0 +1,85 @@
+/**
+ * Whether a Keeper can really be on a surface, and if not, why
+ * (docs/den-keepers.md, "The room map"). Pure: the maps' own test and the
+ * places a Keeper may choose both ask here.
+ */
+import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import { BODIES } from "./bodies";
+import type { Box, RoomMap, RoomObject, Span, Surface } from "./types";
+
+/** Where the wall meets the floor in every den. */
+export const WALL_FOOT = 460;
+/**
+ * How far the painter's eye stands from the wall, in units: what makes the
+ * dens' oval rugs round.
+ */
+const EYE_AWAY = 1300;
+
+/** How deep into the room a point of the floor at `y` is, from the wall. */
+export const floorDepth = (eye: number, y: number) =>
+  EYE_AWAY * (1 - (WALL_FOOT - eye) / (y - eye));
+
+export const overlap = (a: Box, b: Box) =>
+  a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+export const widest = (spans: readonly Span[]) =>
+  Math.max(0, ...spans.map(([a, b]) => b - a));
+
+/** A band along the whole wall (a trim, a beam): the wall itself, to look at. */
+export const isBand = (o: RoomObject) => o.box[2] - o.box[0] > 1200;
+/** Things nobody may lie across, whatever they rest on. */
+const across = (o: RoomObject) =>
+  !isBand(o) && (o.layer === "hung" || o.layer === "flat");
+
+/** Why this Keeper can't be on this surface; null when it can. */
+export function refusal(id: RaidBossId, s: Surface): string | null {
+  const body = BODIES[id];
+  if (!body.on.includes(s.kind)) return `not by nature (${s.kind})`;
+  const [x0, y0, x1, y1] = s.box;
+  if (s.kind === "floor" || s.kind === "top") {
+    if (s.depth < body.foot.d)
+      return `too shallow: ${s.depth} deep, needs ${body.foot.d}`;
+    const room = widest(s.free ?? [[x0, x1]]);
+    if (room < body.foot.w)
+      return `no free place: ${room} wide, needs ${body.foot.w}`;
+    if (s.headroom !== undefined && s.headroom < body.h)
+      return `too low: ${s.headroom} over it, needs ${body.h}`;
+    if (s.kind === "top" && WALL_FOOT - y0 > body.climbs)
+      return `too high: ${WALL_FOOT - y0} up, gets to ${body.climbs}`;
+    return null;
+  }
+  // Ink takes the shape of what it is in, or lies flat.
+  if (id === "gloomshade") return null;
+  if (x1 - x0 < body.w || y1 - y0 < body.h)
+    return `too small: ${x1 - x0} by ${y1 - y0}, needs ${body.w} by ${body.h}`;
+  return null;
+}
+
+/**
+ * Why this Keeper can't rest with the middle of its foot at (x, y) on this
+ * surface; null when it can. What `refusal` says of the surface as a whole,
+ * and that nothing on the wall or hanging before it is lain across.
+ */
+export function restRefusal(
+  id: RaidBossId,
+  room: RoomMap,
+  surface: Surface,
+  x: number,
+  y: number,
+): string | null {
+  const whole = refusal(id, surface);
+  if (whole) return whole;
+  const { foot, w, h } = BODIES[id];
+  if (
+    surface.free &&
+    !surface.free.some(([a, b]) => x - foot.w / 2 >= a && x + foot.w / 2 <= b)
+  )
+    return `something stands at ${x}`;
+  const lies: Box = [x - w / 2, y - h, x + w / 2, y];
+  // On the floor it stands well out from the wall, in front of what hangs there.
+  if (surface.kind === "floor") return null;
+  // The one in front, where several are.
+  const under = [...room.objects]
+    .reverse()
+    .find((o) => across(o) && o.id !== surface.on && overlap(lies, o.box));
+  return under ? `lies across: ${under.name}` : null;
+}
