@@ -140,8 +140,6 @@ export const GARDENS_SET = {
   },
   soft: {
     "gardens-far-soft": { from: "gardens-far", blur: 14 },
-    "gardens-row-far-soft": { from: "gardens-row-far", blur: 14 },
-    "gardens-row-soft": { from: "gardens-row", blur: 9 },
     "gardens-teahouse-soft": { from: "gardens-teahouse", blur: 9 },
     "gardens-wide-soft": { from: "gardens-wide", blur: 9 },
   },

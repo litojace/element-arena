@@ -48,26 +48,8 @@ const GRINS: ScenePiece[] = COPIES.map((place, i) => ({
 }));
 
 export const GARDENS_BACKDROPS = {
-  "gardens-wide": {
-    layers: { far: SKY, mid: [{ picture: "gardens-wide" }] },
-    ground: "painted",
-    light: "moon",
-  },
   "gardens-wide-copies": {
     layers: { far: SKY, mid: [{ picture: "gardens-wide" }, ...GRINS] },
-    ground: "painted",
-    light: "moon",
-  },
-  "gardens-wide-lit": {
-    layers: {
-      far: SKY,
-      mid: [
-        { picture: "gardens-wide" },
-        { picture: "gardens-wide-near", box: WIDE_LIGHTS.near },
-        { picture: "gardens-wide-middle", box: WIDE_LIGHTS.middle },
-        { picture: "gardens-wide-last", box: WIDE_LIGHTS.far },
-      ],
-    },
     ground: "painted",
     light: "moon",
   },
@@ -129,17 +111,6 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
-  "gardens-row": {
-    layers: {
-      far: ROW_SKY,
-      mid: [
-        { picture: "gardens-row" },
-        { picture: "gardens-row-strays", box: ROW_STRAYS },
-      ],
-    },
-    ground: "painted",
-    light: "moon",
-  },
   /** Duskveil's lantern set down in the street, its light on what's near. */
   "gardens-row-lamp": {
     layers: {
@@ -166,17 +137,6 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
-  "gardens-row-lit": {
-    layers: {
-      far: ROW_SKY,
-      mid: [
-        { picture: "gardens-row" },
-        { picture: "gardens-row-lit", box: ROW_LIGHTS },
-      ],
-    },
-    ground: "painted",
-    light: "moon",
-  },
   /** Lit, with a bank of dusk coming in over the roofs from the north. */
   "gardens-row-dusk": {
     layers: {
@@ -188,14 +148,6 @@ export const GARDENS_BACKDROPS = {
         { picture: "gardens-row" },
         { picture: "gardens-row-lit", box: ROW_LIGHTS },
       ],
-    },
-    ground: "painted",
-    light: "moon",
-  },
-  "gardens-row-close": {
-    layers: {
-      far: [{ picture: "gardens-row-far-soft" }],
-      mid: [{ picture: "gardens-row-soft" }],
     },
     ground: "painted",
     light: "moon",
