@@ -42,7 +42,7 @@ export const CHAPTER_6_OPENING: Comic = {
           ms: 5000,
           // From the village up its slope to the one small light over it.
           camera: {
-            from: { x: 0, y: -14, zoom: 1.5 },
+            from: { x: 0, y: -8, zoom: 1.4 },
             to: { x: 0, y: 6, zoom: 1.14 },
             ms: 4600,
           },
