@@ -13,7 +13,11 @@ suggestions: the session that builds them decides.
 yet:** R1 to R7 and R10, the star goals G1 to G11, and a phase that can be lost and
 starts again (`phaseInGoes`). How a row asks for each is in that branch's
 `docs/story-server.md`; where its names and numbers differ from this page, it
-is right. Still missing: R8, R9, R11, G12, G13, and drawing an escort on the court.
+is right.
+
+**And on `claude/story-finale` (08f7651, 22 Dec), not on main yet:** R9, R11 (`STAGE_OPENINGS`, from the kit, with chapter 1's line in it; the finale's five openings aren't written yet), G13 with a second goal, `lands-under
+{ seconds }` (the stage's clock at the hit), and Fawnfare drawn on the court.
+Still missing: R8 and G12, the Octave.
 
 Trimmed to eight stages a chapter, the seven chapters ask for **eleven new
 star goals**, and the finale two more (the ones written before the trim asked for more than thirty):

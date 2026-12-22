@@ -12,6 +12,10 @@ Design only, in the shape of [07-chapter-template.md](07-chapter-template.md).
 player's to sound, every stage stands without its comic, every Keeper and
 champion has a moment, and the new prizes are in.
 
+**As built, 22 Dec:** "Shh", First Tussle and panel 17 follow the finale
+session's branch, `claude/story-finale` (08f7651), read in its code. Not on
+main yet. The Octave isn't built.
+
 Rewards are [05-rewards.md](05-rewards.md)'s; numbers for fights (health,
 speeds, timers) are starting points, to be measured with the balance bots
 (`scripts/balance/story-stages.ts`) and on a phone before the finale ships.
@@ -84,7 +88,7 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
   { id: "finale-t5", trail: "main", follows: null, kind: "first-tussle",
     place: { spireZone: 1 },
     foes: [],
-    goals: [{ kind: "clear" }, { kind: "under", seconds: 10 },
+    goals: [{ kind: "clear" }, { kind: "lands-under", seconds: 10 },
       { kind: "bump-back", seconds: 0.5 }],
     after: ["finale-t4"], encore: null, firstClear: TUSSLE, since: SINCE }, // R9, G13
 ], chests: [
@@ -118,7 +122,7 @@ three close the list: with them all eighteen champions have both deeds.
 | T2    | everything                                                                                        | nothing                                                                                                                  |
 | T3    | waves, `no-ultimate`                                                                              | Cindrake and Auralynx beside you (R1); Fawnfare as the `escort` (R4); an Echo of you (R6); `escort-above` (G9)           |
 | T4    | `under`; the raids' own Shared Meteor, prison, lantern, runes, relay, braziers                    | the medley room (R8); `notes-missed` (G12)                                                                               |
-| T5    | `under`; Fawnfare's rig and its headbutt pose                                                     | First Tussle's room (R9); `bump-back` (G13)                                                                              |
+| T5    | Fawnfare's rig and its headbutt pose                                                              | First Tussle's room (R9); `bump-back` and `lands-under` (G13)                                                            |
 | All   | `keeper: null` (a chapter may have none); a comic says whether it was skipped (`comic-screen.ts`) | a stage with no Encore: `StoryStage.encore` is required today (R10); an opening for a player who skipped the comic (R11) |
 
 **The Octave** (section 8 has the why): seven spots on a ring of 230 px
@@ -139,13 +143,15 @@ A miss: a sour hum, 1 s, and that note again. The second miss at one note
 widens it (a radius by a third, a time by half). Nothing in the room hurts
 you and the stage can't be lost.
 
-**First Tussle** (section 8): Fawnfare starts 360 px from you, at the first
+**First Tussle** (section 8): Fawnfare starts 280 px from you, at the first
 spot (800, 220). Hello, 1 s. Then trots to you at 170 px/s (the slowest
-champion runs 222), stops 70 px away, wobbles for 0.6 s, headbutts (0.7 s,
-contact at 0.45 s, reach 60 px, 1 damage). A miss: it sits for 0.8 s,
+champion runs 222), stops 70 px away at your side, wobbles for 0.6 s, headbutts (0.7 s,
+contact at 0.45 s, 44 px between you as it touches, 1 damage). A chase of 5 s
+without reaching you counts as a miss. A miss: it sits for 0.8 s,
 shakes its head, comes again, 15 px/s faster each time. From the fourth try
 it can't miss. Your damage to it stops at 1 health of 100: it sits down
-dizzy, laughs, and is up in 1.5 s with 50. No status sticks to it. The stage
+dizzy, laughs, and is up in 1.5 s with 50. No status sticks to it. Its numbers:
+`FIRST_TUSSLE` (`packages/shared/src/story/first-tussle.ts`). The stage
 clock stops at the hit. Then the room **waits for you**: the eighth button is
 the only one lit, and your bump back sounds the note and wins the stage.
 
@@ -352,8 +358,8 @@ loses a second or two, not the mood. Whoever read the comic goes straight in.
 - **One thing this needs from chapter 1:** a player who skipped the season's
   first comic never heard the line this pays off. Chapter 1's T1 should open
   the same way: Wombolder, before the bell, "You're new. New ones get a
-  tussle. It's manners.", the same key. It is not in chapter 1 today; LEAD gave it to
-  chapter 1's comic session on 22 Dec, and R11 to the kit.
+  tussle. It's manners.", the same key. It is the first row of
+  `STAGE_OPENINGS` (R11), not on main yet.
 
 ### The first seconds of "Shh": it backs away from you
 
@@ -362,10 +368,20 @@ Fawnfare in the middle, and you.
 
 - **Walk towards it, and it backs away**, hooves over its mouth, at your
   own speed, and its light dims with each of your steps. Nobody comments.
+- **Cast or dash before it trusts you, and it flinches**: one hop back of
+  80 px, its light down a quarter. Nothing hurts it.
 - **Stand still for one second**, and the light comes up again. It takes one
-  hoof down. It walks to **you**, and stops at your heel. From then on it
+  hoof down (0.7 s), walks to **you**, and stops at your heel. From then on it
   follows.
-- The first wave comes when it has come to you, or after 8 s.
+- **After 8 s it stops waiting for that**, and comes whatever you do; by 13 s
+  it has come.
+- **Cindrake and Auralynx stand and watch.** The camera is close on the two of
+  you.
+- **Then you look at each other for 1 s**, the camera eases out over 1.35 s,
+  and only then the first Echoes. It has its small health bar from here.
+
+Its numbers: `SHY_START` (`packages/shared/src/story/shy-start.ts`). It waits
+at (900, 440), clear of the standing stones.
 
 So the player learns with their own thumb what the party looked like from
 down there, and what to do about it, before a word of help. It is also the
@@ -465,22 +481,24 @@ answering it. First the button you don't press; then the one only you can.
 
 **Fawnfare's behavior**, step by step:
 
-| Step       | It does                                                                                                                                    | Numbers                                   | Pose, expression        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ----------------------- |
-| Hello      | Stands at the gap in the ring, looks at Halcyra (who nods), looks at you                                                                   | 1 s                                       | stand, curious          |
-| Trot       | Comes straight at you, legs not agreeing; turns to follow you                                                                              | 170 px/s, +15 each miss, never over 215   | walk, determined        |
-| Wobble     | Stops short. Aims. Shuts its eyes (Halcyra, from the side: "Open.")                                                                        | at 70 px, 0.6 s                           | stand, determined       |
-| Headbutt   | The one move                                                                                                                               | 0.7 s, contact at 0.45 s, 60 px, 1 damage | headbutt, determined    |
-| Miss       | Goes past you and sits down, surprised                                                                                                     | 0.8 s                                     | sit, curious            |
-| You hit it | Giggles; a big hit makes it slide a little                                                                                                 | pushed at most 40 px                      | walk, happy             |
-| Dizzy      | At 1 health sits down, stars round its fork, laughing, then up again                                                                       | 1.5 s; back to 50 health                  | sit, happy              |
-| **bonk.**  | The hit lands, and everything stops: Fawnfare's fork against your middle, looking up. The seven notes hang, and the gap in the ring lights | no limit: it waits for you                | headbutt, held; curious |
-| **DO!**    | You bump back. The note rings out, and its coat turns from newborn to `tuned`                                                              | at your press; the coat takes 1 s         | headbutt, then happy    |
+| Step       | It does                                                                                                                                    | Numbers                                                                     | Pose, expression        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------- |
+| Hello      | Stands at the gap in the ring, looks at Halcyra (who nods), looks at you                                                                   | 1 s                                                                         | stand, curious          |
+| Trot       | Comes to your side, not your front, so both faces and the hit are seen whole; legs not agreeing                                            | 170 px/s, +15 each miss, never over 215; 5 s without reaching you is a miss | walk, determined        |
+| Wobble     | Stops short. Digs its hooves in: nothing pushes it now. Aims. Shuts its eyes (Halcyra, from the side: "Open.")                             | at 70 px, 0.6 s                                                             | stand, determined       |
+| Headbutt   | The one move                                                                                                                               | 0.7 s, contact at 0.45 s, 44 px, 1 damage                                   | headbutt, determined    |
+| Miss       | Goes past you and sits down, surprised                                                                                                     | 0.8 s                                                                       | sit, curious            |
+| You hit it | Giggles; a big hit makes it slide a little                                                                                                 | pushed at most 40 px                                                        | walk, happy             |
+| Dizzy      | At 1 health sits down, stars round its fork, laughing, then up again                                                                       | 1.5 s; back to 50 health                                                    | sit, happy              |
+| **bonk.**  | The hit lands, and everything stops: Fawnfare's fork against your middle, looking up. The seven notes hang, and the gap in the ring lights | no limit: it waits for you                                                  | headbutt, held; curious |
+| **DO!**    | You bump back. The note rings out, and its coat turns from newborn to `tuned`                                                              | at your press; the coat takes 1 s                                           | headbutt, then happy    |
 
 - **The last note is yours.** Since "The Octave" the skill buttons have been
   the seven notes, with a cream "?" on the ultimate's. When the hit lands,
   that eighth button is the only one lit, and it reads **DO** (vi **ĐÔ**).
-  Press it, or your basic: your champion leans down and bumps back, once,
+  You can't walk off:
+  you are held, eye to eye, and the camera comes closer. Press it, or your
+  basic (either counts for the third star): your champion leans down and bumps back, once,
   gently, and _that_ is the sound. A basic already on its way when the hit
   lands counts as the press.
 - **Nobody plays it for you.** No timer. After 4 s the button breathes. After
@@ -492,7 +510,7 @@ answering it. First the button you don't press; then the one only you can.
   room plays the coat, the green and the last chord itself.
 - **It can't be beaten and you can't lose.** There is no timer on the
   screen. Your health bar is there so the player sees the one point go.
-- **If you run,** it follows. From the fourth try it always reaches you:
+- **If you run,** it follows, and a chase of 5 s counts as a miss. From the fourth try it always reaches you:
   the room walks it in. If you stand still from the start, it lands in about
   3.8 s.
 - **What the others say**, only if it is needed: after the first miss,
@@ -501,8 +519,8 @@ answering it. First the button you don't press; then the one only you can.
   được mà. Phép lịch sự đó."). Nobody scolds you for hitting it: that is
   manners too.
 - **The stars.** ★★: the hit lands within ten seconds of the bell, which
-  leaves room for one dodge. ★★★: **bump back**. A basic of yours lands on
-  it within half a second of its headbutt landing on you, before or after.
+  leaves room for one dodge. ★★★: **bump back**. A basic of yours, or
+  your answer on the eighth button, comes within half a second of its headbutt landing on you; a basic may also come that much before.
   The server judges by the time you swung, so a bolt still in the air
   counts; the slowest basic comes every 0.6 s, so the full second always has
   room for one. You always bump back in the end; the star is for doing it as
@@ -882,7 +900,8 @@ back as one. Its coat is turning as we watch: `newborn` to `tuned`, leaves
 opening from the fork to the tail.
 Motion: the page opens on the instant the player pressed, in the light of it,
 with the note already sounding. **bonk.** is on it from the start, small,
-lower case, with a full stop. 0 s: **DO!** (vi **ĐÔ!**), the largest lettering of the story, green
+lower case, with a full stop, and leaves by about 2 s, so **DO!** is the
+page's last word. In this panel only, the fork is gold and a little longer. 0 s: **DO!** (vi **ĐÔ!**), the largest lettering of the story, green
 for the first time, on a scale ramp of 0.4 s with a long fade; the page's
 frame fills with the same green. Light shake with it. Sound: the seven held
 notes; and the eighth, on top, the player's own, carried over from the room
