@@ -433,7 +433,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.splitLightAll":
     "¡Luz Dividida: conecta las dos rutas en 3 segundos!",
   "raid.cue.relay":
-    "Relevo tragaluz → jugador → espejos → corazón. Golpea los espejos para girarlos.",
+    "Relevo tragaluz → jugador → espejos → corazón. Pulsa Girar espejo para girarlos.",
   "raid.cue.chargeLocked": "¡Embestida fijada: despeja el carril!",
   "raid.cue.chargeYouTeach": "¡Vas tú: lleva la embestida contra un pilar!",
   "raid.cue.chargeYou": "¡Vas tú: atrae la embestida!",
@@ -682,7 +682,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.tip.emberwing":
     "Enciende los tres braseros a la vez para derribar a Lumiwick. En solitario las llamas duran más. Separaos con las Marcas de Calor y guarda las Definitivas para el corazón abierto.",
   "raid.tip.prismatail":
-    "Ponte en el anillo del tragaluz, conecta con los postes espejo y golpea un espejo para girar su flecha. Guarda las Definitivas para el corazón abierto.",
+    "Ponte en el anillo del tragaluz, conecta con los postes espejo y pulsa Girar espejo para girar sus flechas. Guarda las Definitivas para el corazón abierto.",
   "raid.tip.somnara":
     "Avisa las runas y pisa sus plataformas en orden. Salta los anillos y revienta las Burbujas de Sueño antes de que tres cargas de Modorra te duerman.",
   "raid.tip.gloomshade.later":

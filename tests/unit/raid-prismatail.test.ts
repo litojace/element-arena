@@ -373,16 +373,123 @@ describe("Prismatail attack fairness and champion tricks", () => {
     expect(p.hp).toBe(CHARACTERS.duskveil.health);
     expect(a.raid.message).toContain("swallowed");
   });
-  it("ordinary attacks rotate a mirror 45° with a cooldown", () => {
-    const a = setup(),
-      m = a.raid.mirrors![0],
-      p = a.heroes()[0];
-    Object.assign(p, { x: m.x - 90, y: m.y, angle: 0 });
-    const before = m.angle;
-    a.cast(p, { ...CHARACTERS.voltkit.basic, kind: "beam", range: 150 });
-    expect(m.angle - before).toBeCloseTo(Math.PI / 4);
-    a.cast(p, { ...CHARACTERS.voltkit.basic, kind: "beam", range: 150 });
-    expect(m.angle - before).toBeCloseTo(Math.PI / 4);
+  describe("only Turn mirror turns a mirror", () => {
+    /** A raider left of the first mirror, facing it, with the boss away. */
+    const beside = (id: CharacterId, away = 90) => {
+      const a = setup(1, 1, 1, [id]),
+        m = a.raid.mirrors![0],
+        p = a.heroes()[0];
+      Object.assign(p, { x: m.x - away, y: m.y, angle: 0, vx: 0, vy: 0 });
+      Object.assign(a.boss()!, { x: 1200, y: 450 });
+      return { a, m, p };
+    };
+    let seq = 0;
+    /** What every app sends while Turn mirror is pressed. */
+    const press = (m: { x: number; y: number }) => ({
+      ...blankInput(),
+      seq: ++seq,
+      aimX: m.x,
+      aimY: m.y,
+      basic: true,
+    });
+    const angles = (a: PrismatailArena) => a.raid.mirrors!.map((m) => m.angle);
+    const ids = Object.keys(CHARACTERS) as CharacterId[];
+
+    it.each(ids)("%s: no basic attack or skill does", (id) => {
+      for (const slot of [-1, 0, 1, 2, 3]) {
+        const { a, m, p } = beside(id),
+          before = angles(a);
+        let acted = false;
+        for (let t = 0; t < 60; t++) {
+          // Just past the mirror's center: an attack straight through it.
+          a.submit(a.heroes()[0], {
+            ...press(m),
+            aimX: m.x + 3,
+            basic: slot < 0,
+            skill: slot,
+          });
+          p.ult = 100;
+          p.cooldowns = p.cooldowns.map(() => 0);
+          a.tick();
+          acted ||= slot < 0 ? p.basicAt > 0 : p.stats.skills > 0;
+          for (const other of a.raid.mirrors!) delete other.scrambleAt;
+        }
+        expect(acted, `slot ${slot} was used`).toBe(true);
+        expect(angles(a), `slot ${slot}`).toEqual(before);
+      }
+    });
+    it("a skill aimed at a mirror's exact center doesn't either", () => {
+      const { a, m } = beside("voltkit"),
+        before = angles(a);
+      for (let t = 0; t < 30; t++) {
+        a.submit(a.heroes()[0], { ...press(m), basic: false, skill: 0 });
+        a.tick();
+      }
+      expect(angles(a)).toEqual(before);
+    });
+    it.each(ids)("%s: the button turns the mirror it names 45°", (id) => {
+      const { a, m } = beside(id, P.turn.reach),
+        others = angles(a).slice(1),
+        before = m.angle;
+      a.submit(a.heroes()[0], press(m));
+      a.tick();
+      expect(m.angle - before).toBeCloseTo(Math.PI / 4);
+      expect(angles(a).slice(1)).toEqual(others);
+    });
+    it("the button works while the basic attack is still cooling down", () => {
+      const { a, m, p } = beside("voltkit"),
+        before = m.angle;
+      p.basicAt = a.time + 5;
+      a.submit(p, press(m));
+      a.tick();
+      expect(m.angle - before).toBeCloseTo(Math.PI / 4);
+    });
+    it("a stunned raider turns nothing", () => {
+      const { a, m, p } = beside("voltkit"),
+        before = angles(a);
+      p.statuses.push({
+        kind: "stun",
+        until: a.time + 5,
+        nextTick: Infinity,
+      } as (typeof p.statuses)[number]);
+      a.submit(p, press(m));
+      a.tick();
+      expect(angles(a)).toEqual(before);
+    });
+    it("out of the button's reach it turns nothing", () => {
+      const { a, m } = beside("voltkit", P.turn.reach + 60),
+        before = angles(a);
+      a.submit(a.heroes()[0], press(m));
+      run(a, 0.5);
+      expect(angles(a)).toEqual(before);
+    });
+    it("one press turns one step however slow the connection, and the next press one more", () => {
+      const { a, m } = beside("voltkit"),
+        before = m.angle;
+      const send = (seconds: number, input: () => ReturnType<typeof press>) => {
+        for (let t = 0; t < seconds * 30; t++) {
+          a.submit(a.heroes()[0], input());
+          a.tick();
+        }
+      };
+      send(1.3, () => press(m));
+      expect(m.angle - before).toBeCloseTo(Math.PI / 4);
+      send(0.1, () => ({ ...press(m), aimX: 1200, basic: false }));
+      send(0.4, () => press(m));
+      expect(m.angle - before).toBeCloseTo(Math.PI / 2);
+    });
+    it("a shot flies on past a mirror", () => {
+      const { a, m } = beside("voltkit"),
+        shot = CHARACTERS.voltkit.basic;
+      let past = false;
+      for (let t = 0; t < 60 && !past; t++) {
+        a.submit(a.heroes()[0], { ...press(m), aimX: m.x + 300 });
+        a.tick();
+        past = a.projectiles.some((s) => s.owner === "p0" && s.x > m.x + 40);
+      }
+      expect(shot.kind).toBe("projectile");
+      expect(past).toBe(true);
+    });
   });
   it("bots turn away from Glare and aim for separate relay spots", () => {
     const a = setup(2, 3),
@@ -421,7 +528,7 @@ describe("Prismatail attack fairness and champion tricks", () => {
 });
 
 describe("Prismatail stand-ins and long encounters", () => {
-  it("repairs a misaligned mirror by attacking it and completes a solo relay", () => {
+  it("repairs a misaligned mirror and completes a solo relay", () => {
     const a = setup();
     a.raid.mirrors![0].angle = Math.PI / 4;
     a.standIn("p0");

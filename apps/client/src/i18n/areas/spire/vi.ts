@@ -294,7 +294,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "Prismell Thức Tỉnh",
   "spire.zone.5.guide": "Raid của Prismell, từng bước",
   "spire.zone.5.bossLead":
-    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, đánh vào gương để xoay nó, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời ô cửa trời (chuyền lại từ ô cửa mới), Lăng Kính Bóng chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn.",
+    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, bấm Xoay gương để xoay gương, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời ô cửa trời (chuyền lại từ ô cửa mới), Lăng Kính Bóng chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn.",
   "spire.zone.5.bossReads":
     "Vầng hào quang khép lại đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một Giáo Lăng Kính, Giáo Lăng Kính có thể uốn thành Vòng Nghiền (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.6.name": "Thiên Đài",

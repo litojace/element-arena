@@ -39,6 +39,11 @@ export const PRISMATAIL = {
    * chapter, 2 later) flash for `warn` seconds and turn back 2 or 3 steps.
    */
   scramble: { warn: 1.5, mirrors: [1, 2, 2], turns: [2, 3] },
+  /**
+   * Turn mirror: how near a mirror it works (px), and how long (s) one press
+   * still being sent can't turn its mirror again (apps send one for up to 1.4 s).
+   */
+  turn: { reach: 145, press: 1.5 },
   lance: { delay: 1.1, width: 26, damage: 25 },
   fan: { delay: 1.45, radius: 650, damage: 24 },
   /** Glare's wind-up (×0.88 on ★★★: about 1.6 s) and the blindness after. */
@@ -52,10 +57,20 @@ export const prismRelayHold = (phase: number, partySize: number) =>
     : phase >= 3
       ? PRISMATAIL.hold.soloFinal
       : PRISMATAIL.hold.solo;
+/** How far Glare has wound up (0 to 1) when its eye and Look away turn red. */
+export const GLARE_LATE = 0.66;
 export const PRISM_COLORS = [
   0xff899e, 0xffd778, 0x9aefb5, 0x80e1ff, 0xa5adff, 0xe5a0ff, 0xffb784,
   0xc4f8ef,
 ];
+/** Whether a raider can turn this mirror with Turn mirror (`slack`: px more). */
+export const prismMirrorNear = (
+  mirror: LightPoint,
+  raider: LightPoint,
+  slack = 0,
+) =>
+  Math.hypot(mirror.x - raider.x, mirror.y - raider.y) <=
+  PRISMATAIL.turn.reach + slack;
 export const angleDifference = (a: number, b: number) =>
   Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 /** Mirrors point in eight visible directions; tolerance includes the width of the beam. */

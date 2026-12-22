@@ -100,6 +100,113 @@
 :root[data-ui="poster"] .battle-nameplate {
   transition: opacity 0.16s linear;
 }
+/* Each has one colour, at rest and lit: Turn mirror the blue of a thing you
+   stand next to and use (the Plaza's), Look away the amber of a warning, as
+   Glare's own eye. At rest an ink disc with the colour on its ring; lit, the
+   colour fills it. */
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  [data-prism-turn] {
+  --prism-act: var(--pz-act);
+}
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  [data-prism-away] {
+  --prism-act: var(--sev-warn);
+}
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  button {
+  --prism-ink: var(--ink);
+  border: 2px solid var(--ink);
+  background: var(--prism-act);
+  box-shadow:
+    inset 0 0 0 2px var(--paper),
+    2px 3px 0 rgba(0, 0, 0, 0.4);
+  color: var(--paper);
+}
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  button:not([data-ready]) {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 82%, transparent) padding-box;
+  box-shadow: inset 0 0 0 2.5px var(--prism-act);
+}
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  [data-prism-away]:not([data-ready]) {
+  --shown: 100%;
+}
+/* Glare winding up: its ring fills in gold on an ink track, and for the last
+   of it the button turns red with the boss's eye. */
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  [data-prism-away][data-late] {
+  --prism-act: var(--hot-fill);
+}
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  [data-prism-away][data-ready] {
+  animation-name: prism-call;
+}
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  [data-prism-away][data-ready]::before {
+  inset: -3px;
+  background: conic-gradient(
+    var(--gold) calc(var(--charge, 0) * 360deg),
+    var(--ink) 0
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6px),
+    #000 calc(100% - 5px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6px),
+    #000 calc(100% - 5px)
+  );
+}
+/* Under the thumb: pushed in and cream (chosen), its color on the ring. */
+:root[data-ui="poster"]
+  body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  button:is(:active, [aria-pressed="true"]) {
+  transform: scale(0.92);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 4px var(--prism-act);
+  animation: none;
+}
+@keyframes prism-call {
+  from {
+    box-shadow:
+      inset 0 0 0 4px var(--paper),
+      0 0 0 3px transparent;
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 5px var(--paper),
+      0 0 16px 6px var(--prism-act);
+  }
+}
 /* The joystick's knob keeps its gold (the thing under your thumb) with an
    ink rim and a hard drop in place of the glow. */
 :root[data-ui="poster"] body.battle-active .joystick-knob {
