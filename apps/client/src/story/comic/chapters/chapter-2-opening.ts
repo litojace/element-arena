@@ -23,8 +23,8 @@ export const CHAPTER_2_OPENING: Comic = {
           // From the Wreck across the Flats to Driftdock; the ladder's
           // head, nearest, slides most.
           camera: {
-            from: { x: 4, y: 0, zoom: 1.09 },
-            to: { x: -4, y: 0, zoom: 1.09 },
+            from: { x: 5, y: 0, zoom: 1.11 },
+            to: { x: -5, y: 0, zoom: 1.11 },
             ms: 3000,
           },
           actors: [

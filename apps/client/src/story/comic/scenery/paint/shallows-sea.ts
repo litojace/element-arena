@@ -45,30 +45,55 @@ export function shallowsSky(c: Ctx) {
     const n = fbm(x / 520, y / 120, 17, 3) - 0.5;
     return [255, 250, 240, Math.max(0, n) * 60];
   });
-  // Far cloud resting along the sea's edge, pale with distance.
-  const r = rng(52);
-  for (let x = -60; x < W + 100; x += 62 + r() * 80) {
-    const lift = fbm(x / 520, 0.4, 53, 2);
-    if (lift < 0.42) continue;
-    cumulus(
-      c,
-      x,
-      HY - 34 - r() * 10 - lift * 34,
-      24 + lift * 44,
-      500 + Math.round(x),
-      {
-        lit: mix(SHALLOWS.cloudLit, SHALLOWS.haze, 0.22),
-        shade: mix(SHALLOWS.cloudShade, SHALLOWS.haze, 0.45),
-        belly: mix(SHALLOWS.cloudBelly, SHALLOWS.haze, 0.5),
-      },
-    );
-  }
+  farClouds(c);
   // The air over the water, so the clouds' feet melt into it.
   const mist = c.createLinearGradient(0, HY - 90, 0, HY);
   mist.addColorStop(0, css(SHALLOWS.skyLow, 0));
   mist.addColorStop(1, css(SHALLOWS.skyLow, 0.75));
   c.fillStyle = mist;
   c.fillRect(0, HY - 90, W, 92);
+}
+
+/**
+ * Far cloud standing along the sea's edge, pale with distance: a few banks
+ * placed by hand, each its own build (a tower with one low shoulder, a long
+ * flat raft, two heads), so none reads as another's copy. Each puff: across
+ * the width (0..1), above the horizon, size, width and height of itself.
+ */
+const FAR_BANKS: readonly (readonly [
+  x: number,
+  up: number,
+  size: number,
+  wide: number,
+  tall: number,
+])[] = [
+  // A tower leaning on a low shoulder, by the Wreck.
+  [0.045, 52, 46, 1.5, 0.9],
+  [0.07, 74, 40, -0.9, 1.5],
+  [0.23, 40, 30, 2.3, 0.7],
+  // One long raft with a single head off its middle.
+  [0.36, 38, 34, 3.1, 0.62],
+  [0.385, 62, 34, -1.1, 1.15],
+  // Small, alone.
+  [0.462, 36, 20, 1.5, 0.8],
+  // Past the idol: two heads, the farther one lower.
+  [0.606, 46, 32, -1.7, 0.95],
+  [0.628, 38, 24, 1.8, 0.8],
+  [0.8, 60, 48, 1.7, 1.1],
+  [0.88, 40, 30, -2.4, 0.7],
+];
+function farClouds(c: Ctx) {
+  FAR_BANKS.forEach(([x, up, size, wide, tall], i) => {
+    c.save();
+    c.translate(x * W, HY - up);
+    c.scale(wide, tall);
+    cumulus(c, 0, 0, size, 500 + i * 29, {
+      lit: mix(SHALLOWS.cloudLit, SHALLOWS.haze, 0.22),
+      shade: mix(SHALLOWS.cloudShade, SHALLOWS.haze, 0.45),
+      belly: mix(SHALLOWS.cloudBelly, SHALLOWS.haze, 0.5),
+    });
+    c.restore();
+  });
 }
 
 /** The near cotton clouds, a picture of their own that drifts. */

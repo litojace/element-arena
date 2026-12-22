@@ -134,6 +134,16 @@ export interface House {
   /** A blank hanging sign on the end that faces us. */
   sign?: boolean;
   lamp?: number;
+  /** The rowboat the flood left on its ridge, `at` across the roof. */
+  boat?: Rowboat & { at: number; size: number };
+}
+
+export interface Rowboat {
+  band: RGB;
+  tilt: number;
+  seed: number;
+  /** An oar laid over its side. */
+  oar?: boolean;
 }
 
 /** A window: frame, four panes holding the sky, shutters, a full sill box. */
@@ -667,6 +677,11 @@ export function stiltHouse(c: Ctx, o: House) {
     ],
     { seed: o.seed + 14, width: 11, line: 2 },
   );
+  if (o.boat) {
+    const at = lerp(r0, r1, o.boat.at);
+    const slope: Pts = [r0, r1, [ox1, eave + drop], [ox0, eave + drop]];
+    parkedBoat(c, at[0], at[1] - 6, o.boat, slope);
+  }
   // The sign on its bracket, over the end wall, clear of the door.
   if (o.sign) hangingSign(c, near + (right ? -46 : 46), eave + 34, wall * 0.29);
   if (o.lamp !== undefined) lantern(c, x0 + w * o.lamp, eave + 16, wall * 0.24);
@@ -675,16 +690,9 @@ export function stiltHouse(c: Ctx, o: House) {
 /**
  * A rowboat seen from the side and from below its rail (it sits on a roof,
  * over the eye's height, so nothing of its inside shows), keel at (x, y),
- * `s` long: three lapped strakes, a painted band, an oar's blade past the
- * stern.
+ * `s` long: three lapped strakes, a painted band.
  */
-export function rowboat(
-  c: Ctx,
-  x: number,
-  y: number,
-  s: number,
-  o: { band: RGB; tilt: number; seed: number; oar?: boolean },
-) {
+export function rowboat(c: Ctx, x: number, y: number, s: number, o: Rowboat) {
   c.save();
   c.translate(x, y);
   c.rotate(o.tilt);
@@ -707,22 +715,6 @@ export function rowboat(
     }
     c.closePath();
   };
-  if (o.oar) {
-    c.save();
-    c.translate(s * 0.1, sheer(0.6) - h * 0.05);
-    c.rotate(-0.2);
-    c.beginPath();
-    c.roundRect(-s * 0.3, -h * 0.045, s * 0.58, h * 0.09, h * 0.04);
-    c.fillStyle = css(SHALLOWS.woodLit);
-    c.fill();
-    ink(c, 1.8, 0.8);
-    c.beginPath();
-    c.ellipse(s * 0.36, 0, s * 0.1, h * 0.13, 0, 0, Math.PI * 2);
-    c.fillStyle = css(o.band);
-    c.fill();
-    ink(c, 1.8, 0.8);
-    c.restore();
-  }
   const rows: readonly [number, number, RGB][] = [
     [0, 0.34, o.band],
     [0.32, 0.68, SHALLOWS.woodLit],
@@ -755,38 +747,71 @@ export function rowboat(
     else c.moveTo(px, sheer(u));
   }
   ink(c, Math.max(3, s * 0.03), 0.85);
+  if (o.oar) oarOver(c, s * 0.12, sheer(0.62), h);
   c.restore();
 }
 
 /**
- * A boat parked across a roof's ridge by the flood: two wooden chocks
- * under its bilges, its shade on the shingles.
+ * An oar laid over a boat's side at (x, y) on its rail: the grip up inside,
+ * the blade down outside, whole and in front of the hull. `h` is the hull's
+ * height.
  */
-export function parkedBoat(
+function oarOver(c: Ctx, x: number, y: number, h: number) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(0.42);
+  c.beginPath();
+  c.roundRect(-h * 1.05, -h * 0.05, h * 1.7, h * 0.1, h * 0.05);
+  c.fillStyle = css(SHALLOWS.woodLit);
+  c.fill();
+  ink(c, 1.8, 0.85);
+  c.beginPath();
+  c.moveTo(h * 0.5, -h * 0.06);
+  c.quadraticCurveTo(h * 0.72, -h * 0.17, h * 1.16, -h * 0.13);
+  c.quadraticCurveTo(h * 1.24, 0, h * 1.16, h * 0.13);
+  c.quadraticCurveTo(h * 0.72, h * 0.17, h * 0.5, h * 0.06);
+  c.closePath();
+  c.fillStyle = css(SHALLOWS.paintCream);
+  c.fill();
+  ink(c, 1.8, 0.85);
+  c.restore();
+}
+
+/**
+ * A boat parked along a roof's ridge by the flood, the ridge's top at
+ * (x, ridge): two wooden chocks under its bilges, its shade on the `slope`
+ * that faces us and nowhere else.
+ */
+function parkedBoat(
   c: Ctx,
   x: number,
   ridge: number,
-  s: number,
-  o: { band: RGB; tilt: number; seed: number; oar?: boolean },
+  o: NonNullable<House["boat"]>,
+  slope: Pts,
 ) {
+  const s = o.size;
+  c.save();
+  trace(c, slope);
+  c.clip();
   castShade(
     c,
     (g) => {
       g.beginPath();
-      g.ellipse(x + s * 0.09, ridge + 14, s * 0.4, 12, 0, 0, Math.PI * 2);
+      g.ellipse(x + s * 0.09, ridge + 22, s * 0.42, 15, 0, 0, Math.PI * 2);
       g.fill();
     },
     7,
   );
-  rowboat(c, x, ridge + 5, s, o);
+  c.restore();
+  rowboat(c, x, ridge - 1, s, o);
   for (const side of [-1, 1])
     boards(
       c,
       [
-        [x + side * s * 0.2 - 10, ridge - s * 0.035],
-        [x + side * s * 0.2 + 10, ridge - s * 0.035],
-        [x + side * s * 0.2 + 15, ridge + 7],
-        [x + side * s * 0.2 - 15, ridge + 7],
+        [x + side * s * 0.2 - 10, ridge - s * 0.055],
+        [x + side * s * 0.2 + 10, ridge - s * 0.055],
+        [x + side * s * 0.2 + 15, ridge + 2],
+        [x + side * s * 0.2 - 15, ridge + 2],
       ],
       { seed: o.seed + 3, width: 9, line: 2 },
     );

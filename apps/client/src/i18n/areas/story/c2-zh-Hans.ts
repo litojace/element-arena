@@ -51,7 +51,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.oneMoreGo": "奉王命：再来一次。",
   "story.ch2.tide.note": "RE~",
   "story.ch2.tide.rightOnTime": "那天潮水准时来了。大家也是。",
-  "story.ch2.night.noteToSelf": "写给自己。上次嗡鸣走调，是园丁修好的。去问—",
+  "story.ch2.night.noteToSelf": "写给自己。上次共鸣走调，是园丁修好的。去问—",
   "story.ch2.night.likeItNaps": "这是Terradon的字。写字跟打盹似的。",
   "story.ch2.night.bothWays": "井是两头通的嘛。",
   "story.ch2.night.wentDark": "水的那一边，墨池花园暗了下去。灯笼一盏接一盏。",

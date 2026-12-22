@@ -61,7 +61,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.rightOnTime":
     "その日、潮は時間ぴったりだった。ほかのみんなも。",
   "story.ch2.night.noteToSelf":
-    "自分へのメモ。前に「うなり」がずれたとき、庭師が直した。聞く相手は—",
+    "自分へのメモ。前に「ひびき」がずれたとき、庭師が直した。聞く相手は—",
   "story.ch2.night.likeItNaps":
     "Terradonの字だ。昼寝みたいな字を書くんだよね。",
   "story.ch2.night.bothWays": "井戸はどっち向きにも流れるからね。",
