@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
+import {
+  ARCADE_EVENTS,
+  arcadeCourtFor,
+} from "../../packages/shared/src/arcade";
+import { CROWN, RULES, type MutatorId } from "../../packages/shared/src/index";
 import { SPIRE_ZONES } from "../../packages/shared/src/spire";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
 import {
   STORY_CHAPTERS,
+  storyCatalogProblems,
   storyStage,
 } from "../../packages/shared/src/story/catalog";
 import {
@@ -13,6 +18,7 @@ import {
 } from "../../packages/shared/src/story/room-plan";
 import { storySpireFloor } from "../../packages/shared/src/story/spire-floor";
 import type { StoryStage } from "../../packages/shared/src/story/types";
+import { testStage } from "../helpers/story-room";
 
 const stage = (id: string) => storyStage(id)!.stage;
 const every = STORY_CHAPTERS.flatMap((c) => c.stages);
@@ -139,6 +145,70 @@ describe("story room plans", () => {
     expect(() =>
       storyRoomPlan({ ...stage("c1-t3"), place: { court: "classic" } }, false),
     ).toThrow(/Spire/);
+  });
+});
+
+describe("rules chapters 2–7 need", () => {
+  it("makes a foe the player's own champion, whoever they picked", () => {
+    const mirror = testStage({ foes: [{ champion: "you", level: "hard" }] });
+    for (const pick of ["tidefin", "lumoth"] as const)
+      expect(storyRoomPlan(mirror, false, 3, pick).foes[0].champion).toBe(pick);
+    expect(() => storyRoomPlan(mirror, false, 3)).toThrow(/pick/);
+    expect(
+      storyCatalogProblems([{ ...STORY_CHAPTERS[0]!, stages: [mirror] }]),
+    ).not.toContainEqual(expect.stringMatching(/champion/));
+  });
+
+  it("has no Encore room for a stage without one", () => {
+    const once = { ...stage("c1-t1"), encore: null };
+    expect(storyRoomPlan(once, false).encore).toBe(false);
+    expect(() => storyRoomPlan(once, true)).toThrow(/has no Encore/);
+  });
+
+  it("carries a captain into a match room, and refuses one in a Spire room", () => {
+    const foes = [
+      { champion: "voltkit", level: "normal", echo: true, captain: true },
+      { champion: "auralynx", level: "normal", echo: true },
+    ] as const;
+    const teams = testStage({ kind: "teams", allies: ["coilemur"], foes });
+    expect(storyRoomPlan(teams, false).foes.map((f) => f.captain)).toEqual([
+      true,
+      undefined,
+    ]);
+    const waves = testStage({ kind: "waves", place: { spireZone: 7 }, foes });
+    expect(() => storyRoomPlan(waves, false)).toThrow(/captain/);
+  });
+
+  it("gives a Spire room the rules that change its fight, and refuses the rest", () => {
+    const waves = (id: MutatorId) =>
+      testStage({
+        kind: "waves",
+        place: { spireZone: 2 },
+        rules: [{ kind: "mutator", id }],
+      });
+    for (const id of ["speed", "orbs", "turbo", "glass"] as const)
+      expect(storyRoomPlan(waves(id), false).mutators).toEqual([id]);
+    for (const id of ["rush", "crown", "quick", "random"] as const)
+      expect(() => storyRoomPlan(waves(id), false)).toThrow(/does nothing/);
+  });
+
+  it("plays Crown Chase on the Sky Terrace, its hill clear of the court's edge", () => {
+    const chase = testStage({
+      kind: "ffa",
+      place: { court: "sky-terrace" },
+      rules: [{ kind: "arcade", event: "crown-chase" }],
+    });
+    expect(storyRoomPlan(chase, false)).toMatchObject({
+      room: "arcade",
+      court: "sky-terrace",
+      mutators: ["crown"],
+    });
+    const path = arcadeCourtFor("crown-chase", "sky-terrace")!.hillPath!;
+    expect(path.length).toBeGreaterThan(1);
+    for (const { x, y } of path) {
+      expect(Math.min(x, RULES.width - x)).toBeGreaterThan(CROWN.radius);
+      expect(Math.min(y, RULES.height - y)).toBeGreaterThan(CROWN.radius);
+    }
   });
 });
 

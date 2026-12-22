@@ -58,7 +58,7 @@ import {
 import { showRewardReveal, takeNewRewards } from "../reward-reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
-import { storyNoUltimate } from "../story/story-rules";
+import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 
@@ -191,7 +191,7 @@ export function renderBattle() {
       ? [me, ...state.players.filter((p) => p !== me)]
       : state.raid?.spire
         ? // A climb's Echoes come and go: the names are the climbers'.
-          state.players.filter((p) => !p.echo)
+          state.players.filter((p) => !p.echo && !p.body)
         : state.players;
   // One score badge (names, rounds, the clock) for PvP and Practice alike:
   // health is over each fighter, and no one sees an opponent's ultimate
@@ -425,7 +425,7 @@ export function renderBattle() {
           $(`ability-${i}`),
           "title",
           noUlt
-            ? `${hudTitle(a)} · ${t("story.rule.noUltimate")}`
+            ? `${hudTitle(a)} · ${noUltimateLine(state)}`
             : ready
               ? hudTitle(a)
               : `${hudTitle(a)} ${HUD.exTitle}`,
@@ -434,7 +434,7 @@ export function renderBattle() {
           setHudAttribute(
             $(`ability-${i}`),
             "aria-label",
-            `${hudTitle(a)} · ${t("story.rule.noUltimate")}`,
+            `${hudTitle(a)} · ${noUltimateLine(state)}`,
           );
         return;
       }
