@@ -5,7 +5,7 @@
 import type { Guest } from "./guest";
 
 /** A villager who wears the look `skin` (packages/shared pets.ts). */
-const villager = (name: string, element: string, skin: string): Guest => ({
+export const villager = (name: string, element: string, skin: string): Guest => ({
   name,
   element,
   prepare: async () => (await import("./pet-guest-rig")).preparePet(skin),

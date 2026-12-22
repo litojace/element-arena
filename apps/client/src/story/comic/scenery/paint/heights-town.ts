@@ -692,7 +692,8 @@ export function dock(
     light,
     { line: 1.8, round: 0.4 },
   );
-  // Mooring posts with a turn of rope; a lamp at the end.
+  // Mooring posts with a turn of rope; a lamp by the
+  // town, clear of a ship that comes alongside.
   for (const t of [0.42, 0.72]) {
     const [px, py] = at(t, 0.12);
     post(c, px, py, 40, 13, light);
@@ -705,8 +706,8 @@ export function dock(
       c.stroke();
     }
   }
-  const [lx, ly] = at(0.96, 0.75);
-  streetLamp(c, lx, ly, 118, light, x1 < x0 ? -1 : 1);
+  const [lx, ly] = at(0.2, 0.1);
+  streetLamp(c, lx, ly, 108, light, x1 < x0 ? -1 : 1);
 }
 
 export function post(
@@ -741,4 +742,51 @@ export function post(
       },
     },
   );
+}
+
+/**
+ * A broom stood on its bristles at (x, y), `h` tall, its handle leaning
+ * `lean` across: whoever sweeps with it stands in front of it.
+ */
+export function broom(
+  c: Ctx,
+  x: number,
+  y: number,
+  h: number,
+  lean: number,
+  light: HeightsLight,
+) {
+  const neck = 0.3 * h;
+  const nx = x + lean * 0.3,
+    ny = y - neck;
+  c.beginPath();
+  c.moveTo(nx, ny);
+  c.lineTo(x + lean, y - h);
+  ink(c, 6.4, 0.75);
+  c.lineWidth = pen(4.4);
+  c.strokeStyle = css(lit(HEIGHTS.woodLit, 0.2, light));
+  c.stroke();
+  const w = h * 0.15;
+  form(
+    c,
+    (p) => {
+      p.beginPath();
+      p.moveTo(nx - w * 0.3, ny);
+      p.quadraticCurveTo(x - w * 0.9, y - neck * 0.5, x - w, y);
+      p.quadraticCurveTo(x, y + 3, x + w * 1.1, y - 1);
+      p.quadraticCurveTo(x + w * 0.9, y - neck * 0.5, nx + w * 0.3, ny);
+      p.closePath();
+    },
+    { x: x - w, y: ny, w: w * 2.1, h: neck + 3 },
+    HEIGHTS.rope,
+    light,
+    { line: 1.8, wood: "upright", grain: 1, seed: 51 },
+  );
+  // Its binding.
+  c.beginPath();
+  c.moveTo(nx - w * 0.42, ny + neck * 0.2);
+  c.lineTo(nx + w * 0.44, ny + neck * 0.2);
+  c.lineWidth = pen(3.4);
+  c.strokeStyle = css(lit(HEIGHTS.cloth.rose, -0.2, light));
+  c.stroke();
 }

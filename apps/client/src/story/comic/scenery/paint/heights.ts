@@ -31,6 +31,7 @@ import {
   type Stone,
 } from "./heights-stones";
 import {
+  broom,
   dock,
   house,
   houseShade,
@@ -56,6 +57,10 @@ const PORT: Stone = {
   ry: 58,
   depth: 190,
   seed: 11,
+  crystals: [
+    { at: 0.7, down: 0.3, shards: 4, size: 1.15, lean: 0.25 },
+    { at: 0.84, down: 0.18, shards: 2, size: 0.7, lean: -0.3 },
+  ],
 };
 const TERRACE: Stone = {
   x: W * 0.32,
@@ -72,6 +77,7 @@ const FIELD: Stone = {
   ry: 46,
   depth: 150,
   seed: 23,
+  crystals: [{ at: 0.36, down: 0.45, shards: 5, size: 1.05, lean: -0.18 }],
 };
 const HILL: Stone = {
   x: W * 0.722,
@@ -80,6 +86,7 @@ const HILL: Stone = {
   ry: 32,
   depth: 170,
   seed: 37,
+  crystals: [{ at: 0.63, down: 0.3, shards: 3, size: 1.25, lean: 0.32 }],
 };
 const NEST = { x: W * 0.566, y: 318, w: 430 };
 
@@ -197,6 +204,8 @@ function port(c: Ctx, light: HeightsLight) {
   meadow(c, PORT, 330, light, (_x, y) => y > PORT.y + 34);
   streetLamp(c, 1152, 668, 104, light, 1);
   streetLamp(c, 1350, 664, 100, light, -1);
+  // Zest's, mid-sweep (the comic stands Zest in front of it).
+  broom(c, 1574, 688, 104, 14, light);
   dock(c, [886, 676], [646, 742], 46, light);
   // Cloud round the feet of its posts.
   for (const [x, y, s] of [
@@ -278,9 +287,12 @@ function mid(c: Ctx, light: HeightsLight) {
   sheepField(c, light);
   ropeBridge(c, on(PORT, 0.95, 0.12), on(FIELD, -0.95, 0.05), 22, light, 1);
   // Cloud drawn up round the stones' hanging points.
-  wisp(c, PORT.x + 30, PORT.y + 232, 640, 71, light);
-  wisp(c, FIELD.x, FIELD.y + 178, 400, 72, light);
-  wisp(c, HILL.x, HILL.y + 200, 320, 73, light);
+  for (const [s, w, seed] of [
+    [PORT, 700, 71],
+    [FIELD, 460, 72],
+    [HILL, 360, 73],
+  ] as const)
+    wisp(c, s.x, s.y + s.ry + s.depth + 6, w, seed, light);
 }
 
 const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({

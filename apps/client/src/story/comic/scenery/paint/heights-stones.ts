@@ -33,6 +33,17 @@ export interface Stone {
   /** How far its rock hangs under the front edge. */
   depth: number;
   seed: number;
+  crystals?: readonly Crystal[];
+}
+/** A cluster of amethysts in a stone's rock. */
+export interface Crystal {
+  /** Where: along the front (0..1), and down the rock there (0..1). */
+  at: number;
+  down: number;
+  shards: number;
+  size: number;
+  /** Which way it grows, from upright, in radians. */
+  lean: number;
 }
 /** A spot on a stone's top: `u`, `v` from -1 to 1 across and back to front. */
 export const on = (s: Stone, u: number, v: number): [number, number] => [
@@ -57,12 +68,15 @@ function frontRim(s: Stone) {
     .slice(0, EDGE / 2 + 1)
     .reverse();
 }
-/** How far the rock hangs at `t` across the stone (0..1): roots of rock. */
+/** How far the rock hangs at `t` across the stone (0..1): roots of rock,
+ *  none past its `depth` (the clouds there hide every point). */
 function hang(s: Stone, t: number) {
   const body = Math.sin(Math.PI * clamp01(t)) ** 0.75;
   const spike = Math.abs(((t * 6.3 + hash01(s.seed) * 2) % 1) - 0.5) * 2;
   const n = fbm(t * 7, 2, s.seed + 3, 3);
-  return s.depth * body * (0.42 + 0.4 * n + 0.42 * spike * (0.5 + n));
+  return (
+    s.depth * body * Math.min(1, 0.42 + 0.4 * n + 0.42 * spike * (0.5 + n))
+  );
 }
 
 /** The stone: its rock, its turf, tufts over the lip, a crystal seam. */
@@ -172,31 +186,35 @@ function facets(
     }
 }
 
-/** A seam of small amethysts on the rock's face, with its own faint light. */
+/**
+ * Amethysts on the rock's face, with their own faint light. No two clusters
+ * are alike (LEAD, 22 Dec: one shape, twice on every stone, read as a
+ * stamp): each grows its own number of shards, its own size and lean, and
+ * many a stone has only one.
+ */
 function crystals(
   c: Ctx,
   s: Stone,
   front: [number, number][],
   light: HeightsLight,
 ) {
-  const r = rng(s.seed + 40);
-  const spots =
-    s.rx > 200 ? [0.3 + r() * 0.16, 0.54 + r() * 0.14] : [0.4 + r() * 0.2];
-  for (const t of spots) {
-    const [x, y] = front[Math.round(t * (front.length - 1))];
-    const cy = y + 16 + hang(s, t) * (0.16 + r() * 0.22);
-    blob(c, x, cy, 54, 38, HEIGHTS.crystal, 0.34);
-    // A cluster growing out of the face: tall in the middle, leaning out.
-    for (const [k, h] of [
-      [-2, 14],
-      [2, 13],
-      [-1, 22],
-      [1, 20],
-      [0, 30],
-    ]) {
-      const a = k * 0.34,
-        w = 4.6,
-        bx = x + k * 5;
+  for (const { at, down, shards, size, lean } of s.crystals ?? []) {
+    const [x, y] = front[Math.round(at * (front.length - 1))];
+    const cy = y + 16 + hang(s, at) * down;
+    const r = rng(s.seed + Math.round(at * 100));
+    blob(c, x, cy, 50 * size, 36 * size, HEIGHTS.crystal, 0.34);
+    // Tall by its middle, shorter to the sides; the outer ones first.
+    const grown = Array.from({ length: shards }, (_, i) => {
+      const k = i - (shards - 1) / 2;
+      return {
+        k,
+        a: lean + k * (0.26 + r() * 0.16),
+        h: size * (31 - Math.abs(k) * 6 - r() * 9),
+        w: size * (3.6 + r() * 2.2),
+      };
+    }).sort((p, q) => Math.abs(q.k) - Math.abs(p.k));
+    for (const { k, a, h, w } of grown) {
+      const bx = x + k * 5.5 * size;
       const dir = [Math.sin(a), -Math.cos(a)],
         across = [dir[1], -dir[0]];
       const p = (d: number, v: number): [number, number] => [
