@@ -34,3 +34,14 @@ and 1440x900 too. `*-changed.jpg`: the nine pages, in the order of the notes.
 `667-dawn-three-ways.jpg`: the caption as it was, in cream (3.0 to 3.5, not
 enough), and in ink on the paler sky (chosen). `zoom-ampere-4x.jpg`: Old
 Ampere's crown on the iron foot of the tram's pole.
+
+## Round 8: the two picture fixes, and chapter 6's pictures looked back on
+
+`round-8/` has only the pages that changed (`claude/story-chapter-7` at
+6635f9e3), at 667x375 and 844x390, read left to right: The Tram 1 and 2 (Old
+Ampere's shell rests on the roof, with its shadow), Two Whole Minutes 2 and 3
+and both Listen pages (Coilemur's tail behind Voltkit), the two new
+"Previously" pages and "Lumiwick had whispered it" (chapter 6's own pictures),
+and three pages split from fuller ones so long languages fit (Auntie Rinse's
+third bubble, the Twins' look, the big screen). `zoom-ampere-4x.jpg` and
+`zoom-voltkit-3x.jpg` are nearest-neighbor crops.
