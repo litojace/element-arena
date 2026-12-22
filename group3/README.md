@@ -13,6 +13,7 @@ Glacelle (pale). Dark court: Neon Rooftop. One line per idea: [IDEAS.md](IDEAS.m
 | Still | What it shows |
 | --- | --- |
 | [stills.webp](stills.webp) | each at battle size and 3x |
+| [redrawn-fox.webp](redrawn-fox.webp), [redrawn-bird.webp](redrawn-bird.webp) | the fox and the firebird, first drawing beside the redrawn one, 3x |
 | `strip-*.webp` | the "after" every 0.2 s |
 | [two-at-once.webp](two-at-once.webp) | two players side by side with the same one |
 | [phones.webp](phones.webp) | 667×375 and 852×393 with the whole HUD (its number comes from the filming) |
