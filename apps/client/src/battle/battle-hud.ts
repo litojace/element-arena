@@ -58,8 +58,8 @@ import {
 import { showRewardReveal, takeNewRewards } from "../reward-reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
-import { storyNoUltimate } from "../story/story-rules";
 import { showEighthButton } from "../story/floor/eighth-button";
+import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 
@@ -430,7 +430,7 @@ export function renderBattle() {
           $(`ability-${i}`),
           "title",
           noUlt
-            ? `${hudTitle(a)} · ${t("story.rule.noUltimate")}`
+            ? `${hudTitle(a)} · ${noUltimateLine(state)}`
             : ready
               ? hudTitle(a)
               : `${hudTitle(a)} ${HUD.exTitle}`,
@@ -439,7 +439,7 @@ export function renderBattle() {
           setHudAttribute(
             $(`ability-${i}`),
             "aria-label",
-            `${hudTitle(a)} · ${t("story.rule.noUltimate")}`,
+            `${hudTitle(a)} · ${noUltimateLine(state)}`,
           );
         return;
       }

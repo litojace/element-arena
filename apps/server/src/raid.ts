@@ -199,6 +199,11 @@ export class RaidArena extends Arena {
   downCauses: Partial<Record<RaidAttack, number>> = {};
   /** Hits each raider took from the boss's attacks this run (a story star: story/story-run.ts). */
   attackHits: Record<string, number> = {};
+  /** Attacks each raider gave their own answer this run (a story star too). */
+  attackAnswers: Record<string, number> = {};
+  protected answered(id: string) {
+    this.attackAnswers[id] = (this.attackAnswers[id] ?? 0) + 1;
+  }
   protected pingAt = new Map<string, number>();
   /** Charges this run that hit a pillar, and ones that ran their course. */
   chargeBaits = 0;
@@ -323,6 +328,7 @@ export class RaidArena extends Arena {
     r.maxHp = this.bossMaxHp();
     this.downCauses = {};
     this.attackHits = {};
+    this.attackAnswers = {};
     r.story = this.storyPhase ? { holding: false, tries: 0 } : undefined;
     r.rites = {};
     r.offers = {};
