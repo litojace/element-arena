@@ -13,11 +13,13 @@ import { t } from "./i18n";
 import { shownSkillName } from "./skill-words";
 import { rumble } from "./game-feel";
 import { TouchClock } from "./touch-stamp";
+import { controlGrowth } from "./control-growth";
 import {
   TouchInputState,
   controlExtent,
   mobileLayout,
   safeViewport,
+  COMBAT_LAYOUT,
   DEFAULT_CONTROLS,
   type ControlPreferences,
   type TouchAction,
@@ -68,6 +70,8 @@ export class TouchControls {
   /** Called once the controls are laid out (resize): main.ts measures them. */
   onLayout: () => void = () => {};
   private geometry = { x: 0, y: 0, radius: 1 };
+  /** The stick's finger, where it last was (screen, CSS px). */
+  private thumb = { x: 0, y: 0 };
   private resetActions: () => void;
   /** Which touches carry another finger's old time (touch-stamp.ts). */
   private clock = new TouchClock();
@@ -240,18 +244,8 @@ export class TouchControls {
       )
         return;
       event.preventDefault();
-      const rect = this.stick.getBoundingClientRect();
-      const home = {
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      };
-      this.geometry = {
-        ...(at ?? home),
-        radius: this.preferences.joystickSize
-          ? Number.parseFloat(root.style.getPropertyValue("--joystick-size")) *
-            0.32
-          : 40,
-      };
+      const home = this.stickHome();
+      this.geometry = { ...(at ?? home), radius: this.stickRadius() };
       if (at) this.float(at.x - home.x, at.y - home.y);
       // Faint while no thumb is on it (owner 26 Nov 2026; docs/mobile-combat-layout.md).
       this.stick.classList.add("is-held");
@@ -349,10 +343,11 @@ export class TouchControls {
     onPageHide(() => this.reset());
     onVisibilityChange(() => this.reset());
     let resizeFrame = 0;
+    // A fold opened, an iPad turned, a Split View dragged: laid out again
+    // under the fingers, which keep what they hold.
     const resize = () => {
-      this.reset();
       cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(() => this.resize());
+      resizeFrame = requestAnimationFrame(() => this.layOut());
     };
     window.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("resize", resize);
@@ -366,11 +361,49 @@ export class TouchControls {
       0,
     );
   }
+  /** The stick's resting centre on the screen. */
+  private stickHome() {
+    const rect = this.stick.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  /** How far a thumb travels on the stick: a share of its size. */
+  private stickRadius() {
+    return (
+      Number.parseFloat(this.root.style.getPropertyValue("--joystick-size")) *
+      0.32
+    );
+  }
+  /**
+   * The controls were laid out again with a thumb on the stick: the stick
+   * stays under it at its new size, pushed as far as it was (the same
+   * direction and speed), instead of dropping the run.
+   */
+  private keepHeldStick() {
+    const id = this.input.joystickPointer;
+    if (id === null) return;
+    const radius = this.stickRadius(),
+      grown = radius / this.geometry.radius;
+    this.geometry = {
+      x: this.thumb.x - (this.thumb.x - this.geometry.x) * grown,
+      y: this.thumb.y - (this.thumb.y - this.geometry.y) * grown,
+      radius,
+    };
+    // Its home measured without its float, nor the ease back from one.
+    this.stick.classList.add("is-floating");
+    this.stick.style.transform = "";
+    const home = this.stickHome();
+    this.float(this.geometry.x - home.x, this.geometry.y - home.y);
+    this.moveStick(id);
+  }
   private move(event: PointerEvent) {
+    this.thumb = { x: event.clientX, y: event.clientY };
+    this.moveStick(event.pointerId);
+  }
+  private moveStick(id: number) {
     this.input.move(
-      event.pointerId,
-      event.clientX - this.geometry.x,
-      event.clientY - this.geometry.y,
+      id,
+      this.thumb.x - this.geometry.x,
+      this.thumb.y - this.geometry.y,
       this.geometry.radius,
     );
     this.knob.style.transform = `translate(${this.input.knobX}px,${this.input.knobY}px)`;
@@ -451,8 +484,13 @@ export class TouchControls {
         }
     }
   }
+  /** Lay the controls out afresh, with nothing held. */
   resize() {
     this.reset();
+    this.layOut();
+  }
+  /** Lay the controls out for the screen as it is now; fingers keep their hold. */
+  private layOut() {
     // Size the controls from the screen the game fills, not the visual
     // viewport alone: that shrinks while the on-screen keyboard is up or the
     // page is zoomed, and a battle that began then kept tiny controls (seen
@@ -469,19 +507,27 @@ export class TouchControls {
       ]),
     ) as { top: number; right: number; bottom: number; left: number };
     const viewport = safeViewport(width, height, insets);
+    const growth = controlGrowth(width, height);
     const layout = mobileLayout(
       viewport.width,
       width > height ? Math.max(180, viewport.height - 64) : viewport.height,
       this.preferences,
+      COMBAT_LAYOUT,
+      growth,
     );
     this.root.style.setProperty("--joystick-size", layout.joystick + "px");
+    // What is drawn on the buttons grows with them; the whole pad stands
+    // higher and further in where a bigger device is held (style.css).
+    this.root.style.setProperty("--control-scale", String(layout.scale));
+    this.root.style.setProperty("--control-lift", growth.lift + "px");
+    this.root.style.setProperty("--control-inset", growth.inset + "px");
     document.body.style.setProperty(
       "--movement-gutter",
-      layout.joystick + 32 + "px",
+      layout.joystick + 32 + growth.inset + "px",
     );
     document.body.style.setProperty(
       "--combat-gutter",
-      layout.width + 12 + "px",
+      layout.width + 12 + growth.inset + "px",
     );
     const bands = stadiumBands(viewport.height);
     document.body.classList.toggle("compact-landscape", layout.compact);
@@ -502,7 +548,7 @@ export class TouchControls {
     const rise = Math.max(0, layout.aim.size / 2 - layout.aim.y);
     document.body.style.setProperty(
       "--combat-cluster-height",
-      layout.height + rise + "px",
+      layout.height + rise + growth.lift + "px",
     );
     let context = cluster.querySelector<HTMLElement>(".touch-context");
     if (!context) {
@@ -542,6 +588,7 @@ export class TouchControls {
         height: target.size + "px",
       });
     }
+    this.keepHeldStick();
     this.onLayout();
   }
   /**

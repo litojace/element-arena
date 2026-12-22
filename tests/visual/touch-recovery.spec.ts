@@ -388,3 +388,45 @@ test("a touch anywhere free on the left half starts the joystick there", async (
   await expect(area).not.toHaveClass(/is-floating/);
   expect(errors).toEqual([]);
 });
+test("a fold opening or an iPad turning mid-fight keeps the held stick and button", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await mount(page);
+  await down(page, ".joystick-area", 61, true);
+  await down(page, '[data-action="attack"]', 62);
+  const size = () =>
+    page
+      .locator("#mobile-controls")
+      .evaluate((root) =>
+        parseFloat(root.style.getPropertyValue("--joystick-size")),
+      );
+  const held = await state(page),
+    phone = await size();
+  expect(held).toMatchObject({ id: 61, basic: true, held: 1 });
+  expect(held.dx).toBeGreaterThan(0.5);
+  for (const screen of [
+    { width: 841, height: 701 },
+    { width: 1376, height: 1032 },
+    { width: 844, height: 390 },
+  ]) {
+    await page.setViewportSize(screen);
+    if (screen.height > 390)
+      await expect.poll(size).toBeGreaterThan(phone * 1.05);
+    else await expect.poll(size).toBeCloseTo(phone, 3);
+    // The same run, at the same speed, and the attack still down.
+    const now = await state(page);
+    expect(now).toMatchObject({ id: 61, basic: true, held: 1 });
+    expect(now.dx).toBeCloseTo(held.dx, 6);
+    expect(now.dy).toBeCloseTo(held.dy, 6);
+  }
+  // The finger still steers it, and lets go of it.
+  await page.dispatchEvent("body", "pointerup", {
+    pointerId: 61,
+    pointerType: "touch",
+  });
+  expect(await state(page)).toMatchObject({ id: null, dx: 0, basic: true });
+  await expect(page.locator(".joystick-area")).not.toHaveClass(/is-floating/);
+  expect(await page.evaluate(() => (window as any).__resets)).toBe(0);
+  expect(errors).toEqual([]);
+});
