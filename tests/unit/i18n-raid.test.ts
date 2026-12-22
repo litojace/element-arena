@@ -14,7 +14,10 @@ import {
   raidPingLabel,
   type RaidPingKind,
 } from "../../packages/shared/src/raid";
-import { DREAM_RUNE_NAMES } from "../../packages/shared/src/raid-somnara";
+import {
+  DREAM_RUNE_NAMES,
+  SOMNARA,
+} from "../../packages/shared/src/raid-somnara";
 import {
   ASCENDANT_CRAGMUFF,
   ASCENDANT_INKPURR,
@@ -173,6 +176,29 @@ describe("raid lines follow the shared data", () => {
       expect(
         fill(en["raid.brief.ascendant"], { boss: RAID_BOSSES[id].name }),
       ).toBe(forms[id].name);
+  });
+
+  it("tells a lone raider the dream's real seconds", () => {
+    // The words said 14 for weeks after the code went to 13.
+    const solo = `${SOMNARA.sequence.soloSeconds} seconds`;
+    expect(RAID_ATTACKS["dream-sequence"].summary).toContain(solo);
+    expect(raidChapters("somnara")[1].detail).toContain(solo);
+  });
+
+  it("keeps the data's numbers in every language", () => {
+    // One way: a language may write "6" where English spells "Six".
+    const numbers = (line: string) =>
+      (line.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
+    const lost: string[] = [];
+    for (const [locale, lines] of Object.entries(MESSAGES)) {
+      const all = lines as Record<string, string>;
+      for (const [k, english] of Object.entries(raidData)) {
+        const said = numbers(all[k]);
+        for (const n of numbers(english))
+          if (!said.includes(n)) lost.push(`${locale} ${k}: no ${n}`);
+      }
+    }
+    expect(lost).toEqual([]);
   });
 
   it("keeps every boss's name in each language's boss lines", () => {

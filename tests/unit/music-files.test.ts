@@ -5,14 +5,15 @@ import { AudioManager } from "../../apps/client/src/audio";
 import {
   MUSIC_TRACKS,
   MusicLibrary,
-  WARM_ORDER,
+  warmOrder,
 } from "../../apps/client/src/music-files";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
+import { forgetPvpTurn, pvpSong } from "../../apps/client/src/music/pvp-song";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
 
-const BACKGROUNDS = ["lobby", "pvp", "raid", "spire"] as const;
+const BACKGROUNDS = ["lobby", "pvp", "pvp-alt", "raid", "spire"] as const;
 const RESULTS = ["victory", "defeat", "draw"] as const;
 
 describe("the recordings", () => {
@@ -147,6 +148,7 @@ async function flush() {
 }
 let page: EventTarget & { hidden: boolean };
 beforeEach(() => {
+  forgetPvpTurn();
   vi.useFakeTimers();
   contexts = [];
   decodable = true;
@@ -396,19 +398,19 @@ describe("playing the recordings", () => {
     expect(net.fetched("pvp")).toBe(0);
     await net.finish("lobby");
     expect(playing(ctx)).toEqual(["lobby"]);
-    for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
+    for (const theme of warmOrder()) expect(net.fetched(theme), theme).toBe(1);
     // The raid's and the Spire's wait for their rooms.
     expect(net.fetched("raid")).toBe(0);
     expect(net.fetched("spire")).toBe(0);
     expect(audio.idle).toBe(false);
-    for (const theme of WARM_ORDER.slice(1)) await net.finish(theme);
-    expect(order).toEqual([...WARM_ORDER]);
-    expect(audio.decoded().sort()).toEqual([...WARM_ORDER].sort());
+    for (const theme of warmOrder().slice(1)) await net.finish(theme);
+    expect(order).toEqual(warmOrder());
+    expect(audio.decoded().sort()).toEqual(warmOrder().sort());
     expect(audio.idle).toBe(true);
     // A duel then waits for nothing, and nothing is fetched again.
     expect(audio.prepared(matchMusic({} as Snapshot))).toBe(true);
     audio.prepare(matchMusic({} as Snapshot));
-    for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
+    for (const theme of warmOrder()) expect(net.fetched(theme), theme).toBe(1);
     // A raid room decodes its song, which takes the duel's place.
     const raid = matchMusic({ raid: {} } as unknown as Snapshot);
     expect(audio.prepared(raid)).toBe(false);
@@ -456,6 +458,46 @@ describe("playing the recordings", () => {
     // Back to the Lobby after the result: at full level again.
     audio.setTheme("lobby");
     expect(ramps()).toHaveLength(1);
+  });
+  it("plays PvP's songs in turns, one a match, and remembers whose turn it is", async () => {
+    const saved = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => void saved.set(key, value),
+    });
+    const { audio, net, ctx } = manager();
+    const duel = () => matchMusic({} as Snapshot)[0];
+    for (const theme of warmOrder()) await net.finish(theme);
+    audio.setTheme(duel());
+    expect(playing(ctx)).toContain("pvp");
+    // Dropping out mid-match and coming back: the same song.
+    audio.setTheme("lobby");
+    expect(duel()).toBe("pvp");
+    audio.setTheme(duel());
+    // The result: the match on screen keeps asking for its own song.
+    audio.setTheme("victory");
+    expect(duel()).toBe("pvp");
+    expect(net.fetched("pvp-alt")).toBe(0);
+    // Back in the hub: the other song, decoded before the next match.
+    audio.setTheme("lobby");
+    expect(duel()).toBe("pvp-alt");
+    expect(net.fetched("pvp-alt")).toBe(1);
+    await net.finish("pvp-alt");
+    expect(audio.prepared([duel()])).toBe(true);
+    expect(audio.decoded()).not.toContain("pvp");
+    audio.setTheme(duel());
+    expect(playing(ctx)).toContain("pvp-alt");
+    // The next visit goes on from there.
+    forgetPvpTurn();
+    expect(pvpSong()).toBe("pvp-alt");
+    audio.setTheme("draw");
+    audio.setTheme("lobby");
+    expect(duel()).toBe("pvp");
+    // A raid doesn't use up a turn.
+    audio.setTheme("raid");
+    audio.setTheme("victory");
+    audio.setTheme("lobby");
+    expect(duel()).toBe("pvp");
   });
   it("decodes at the context's own rate where the 32 kHz decode fails", async () => {
     vi.stubGlobal(

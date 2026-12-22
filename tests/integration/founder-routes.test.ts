@@ -14,7 +14,10 @@ import {
 import { takeBackVoided } from "../../apps/server/src/iap/google-voided";
 import type { VerifiedPurchase } from "../../apps/server/src/iap/purchase";
 import { ReceiptRefused } from "../../apps/server/src/iap/purchase";
-import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
+import {
+  FOUNDER_PACK,
+  FOUNDER_STATUS_PATH,
+} from "../../packages/shared/src/founder-pack";
 import { fakeAccounts } from "../helpers/accounts";
 import { TEST_ROOT_CA_B64 } from "../fixtures/iap-test-root";
 
@@ -164,17 +167,32 @@ const jws = (size = 40) => ({ jws: "h.".padEnd(size, "x") + ".s" });
 it("is off until the owner turns it on, and asks a login", async () => {
   const { token } = accounts.add(false);
   on = false;
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toEqual({
+    enabled: false,
+    owned: false,
+    canBuy: false,
+    accountToken: null,
+  });
+  expect((await call(FOUNDER_STATUS_PATH)).status).toBe(401);
+  on = true;
+  const status = await (await call(FOUNDER_STATUS_PATH, token)).json();
+  expect(status).toMatchObject({ enabled: true, owned: false, canBuy: true });
+  expect(status.accountToken).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+it("is not on sale for version 1.0, which shows a dead Buy without a price", async () => {
+  const { token } = accounts.add(false);
+  // What 1.0 asks: the bare path.
   expect(await (await call("/api/founder", token)).json()).toEqual({
     enabled: false,
     owned: false,
     canBuy: false,
     accountToken: null,
   });
-  expect((await call("/api/founder")).status).toBe(401);
-  on = true;
-  const status = await (await call("/api/founder", token)).json();
-  expect(status).toMatchObject({ enabled: true, owned: false, canBuy: true });
-  expect(status.accountToken).toMatch(/^[0-9a-f-]{36}$/);
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
+    enabled: true,
+    canBuy: true,
+  });
 });
 
 it("off by default: without the setting, nobody can buy", async () => {
@@ -182,7 +200,7 @@ it("off by default: without the setting, nobody can buy", async () => {
   delete process.env.FOUNDER_PACK_ENABLED;
   await start({ ...founder, enabled: undefined });
   const { token } = accounts.add(false);
-  expect(await (await call("/api/founder", token)).json()).toMatchObject({
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
     enabled: false,
     canBuy: false,
   });
@@ -191,7 +209,7 @@ it("off by default: without the setting, nobody can buy", async () => {
 it("guests can't buy: no account token for them", async () => {
   const { token, account } = accounts.add(false);
   account.guest = true;
-  expect(await (await call("/api/founder", token)).json()).toMatchObject({
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
     enabled: true,
     canBuy: false,
     accountToken: null,
@@ -201,8 +219,9 @@ it("guests can't buy: no account token for them", async () => {
 it("grants once, to the account the purchase carries, and a resend changes nothing", async () => {
   const buyer = accounts.add(false);
   const other = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", buyer.token)).json())
-    .accountToken;
+  const accountToken = (
+    await (await call(FOUNDER_STATUS_PATH, buyer.token)).json()
+  ).accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
   // Sent while another account is signed in: it still goes to the buyer,
   // and the other account is told it isn't theirs (a 409: the app finishes
@@ -225,7 +244,9 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   expect(await twice.json()).toEqual({ error: OTHER_ACCOUNT });
   expect(mem.coins.get(buyer.account.id)).toBe(6000);
   expect(mem.coins.get(other.account.id)).toBeUndefined();
-  expect(await (await call("/api/founder", buyer.token)).json()).toMatchObject({
+  expect(
+    await (await call(FOUNDER_STATUS_PATH, buyer.token)).json(),
+  ).toMatchObject({
     owned: true,
     canBuy: false,
   });
@@ -272,7 +293,7 @@ it("refuses an unknown token, another product, a refunded or unsigned receipt", 
 
 it("takes Apple's signed payloads past the 4 KB limit of other bodies", async () => {
   const { token } = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", token)).json())
+  const accountToken = (await (await call(FOUNDER_STATUS_PATH, token)).json())
     .accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
   expect((await call("/api/founder/apple", token, jws(12_000))).status).toBe(
@@ -282,7 +303,7 @@ it("takes Apple's signed payloads past the 4 KB limit of other bodies", async ()
 
 it("a refund notification takes the pack back, once, with no login", async () => {
   const { token, account } = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", token)).json())
+  const accountToken = (await (await call(FOUNDER_STATUS_PATH, token)).json())
     .accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
   await call("/api/founder/apple", token, jws());
@@ -291,7 +312,7 @@ it("a refund notification takes the pack back, once, with no login", async () =>
     (await call("/api/founder/apple/notifications", undefined, n)).status,
   ).toBe(200);
   expect(mem.coins.get(account.id)).toBe(0);
-  expect(await (await call("/api/founder", token)).json()).toMatchObject({
+  expect(await (await call(FOUNDER_STATUS_PATH, token)).json()).toMatchObject({
     owned: false,
   });
   expect(
@@ -391,7 +412,7 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
   });
   await start({ ...founder, google });
   const { token, account } = accounts.add(false);
-  const accountToken = (await (await call("/api/founder", token)).json())
+  const accountToken = (await (await call(FOUNDER_STATUS_PATH, token)).json())
     .accountToken;
   const state = { purchaseState: 2, account: accountToken, purchaseType: 0 };
   const acks = fakePlay(state);

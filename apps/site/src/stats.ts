@@ -61,11 +61,14 @@ const PAGE_NAMES: Record<string, string> = {
   "/account/": "Account",
   "/privacy/": "Privacy",
   "/support/": "Support",
+  // Its short link, and every tap on the badge or Get the app (visit.js).
+  "/iphone/": "To the App Store",
   "/(other)": "Other pages",
 };
 const SOURCE_NAMES: Record<string, string> = {
   direct: "Direct or an app",
   internal: "This site's other pages",
+  qr: "The home page's QR code",
   other: "Other",
 };
 

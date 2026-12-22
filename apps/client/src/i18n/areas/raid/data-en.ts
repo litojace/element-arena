@@ -252,7 +252,7 @@ export const raidData = {
     "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it's small.",
   "raid.attack.dream-sequence": "Dream Sequence",
   "raid.attack.dream-sequence.summary":
-    "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    "Read your private sequence and step on the pads in order. Solo gives you 13 seconds.",
   "raid.attack.dream-sequence.tip":
     "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
   "raid.attack.twin-dream": "Twin Dream",
@@ -381,7 +381,7 @@ export const raidData = {
   "raid.chapter.somnara.2.objective":
     "Remember the stars. Follow the Quiet Zone.",
   "raid.chapter.somnara.2.detail":
-    "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+    "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 13 seconds.",
   "raid.chapter.somnara.3": "Waking Dream",
   "raid.chapter.somnara.3.objective":
     "Call clearly. Solve the dream through the attacks.",
