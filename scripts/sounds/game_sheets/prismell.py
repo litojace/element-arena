@@ -1,19 +1,20 @@
 """Prismell, all glass. So far what its Spire captain borrows: lances."""
-from skill_sheet import Sheet, bell, noise, tone
+from skill_sheet import bell, noise, tone
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
+from .boss_sheet import BossSheet
 from .recordings import GLASS
 from .warning_shapes import grow, pulses
 
 
 def make(cut):
-    sheet = Sheet("prismell")
+    sheet = BossSheet("prismell")
     glass = lowpass(highpass(cut.load(GLASS + "6.ogg", 0, 0.7), 500), 7000)
     # Lane: a glass tapped faster and faster as the light runs up it.
     # (As long as the captain's wind-up; the raid's is 1.1 s.)
     n = 1.45
     tap = lambda k: bell(620 * (1 + 0.45 * k), 0.13, 0.4)
-    sheet.once("lance-warn", mix(
+    sheet.warning("lance", mix(
         (pulses(tap, n, 0.24, 0.06), 0, 0.7), (grow(tone(310, 620, n, 0.03, 1e6, "reed"), 0.25), 0, 0.16),
         (grow(noise(1200, 3000, n, 0.05, 1e6, to=1.3), 0.15), 0, 0.12),
     )[: int(n * SR)])

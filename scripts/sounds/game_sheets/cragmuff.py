@@ -6,10 +6,11 @@ Lane gallops faster and faster, Jump is one rise that snaps up, Circle is two
 knocks and then what is coming, Together a warm toll once a second."""
 import numpy as np
 
-from skill_sheet import Sheet, bell, noise, tone
+from skill_sheet import bell, noise, tone
 from skill_sheets.recordings import BANGS, BREAKING, CREATURES, SPELLS
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
+from .boss_sheet import BossSheet
 from .recordings import BOOM
 from .warning_shapes import double, falling, grow, quickening, snap_up, trembling
 
@@ -55,15 +56,15 @@ def gallop(stones, n, first, last):
 
 
 def warnings(sheet, stones):
-    sheet.once("charge-warn", gallop(stones, 1.52, 0.34, 0.07))
-    sheet.once("charge-back-warn", gallop(stones, 0.9, 0.2, 0.06))
+    sheet.warning("charge", gallop(stones, 1.52, 0.34, 0.07))
+    sheet.warning("charge-back", gallop(stones, 0.9, 0.2, 0.06))
     # Lane too, but a rattle of pebbles: a cone of them.
     n = 1.33
     rattle = [
         (speed(stones.pebbles[i % 4], 1.5 + 0.5 * at / n)[: int(0.09 * SR)], at, 0.6 + 0.4 * at / n)
         for i, at in enumerate(quickening(n, 0.2, 0.045))
     ]
-    sheet.once("volley-warn", mix(
+    sheet.warning("volley", mix(
         *[(fade(y, 0, 0.03), at, level) for y, at, level in rattle],
         (grow(tone(240, 620, n, 0.03, 1e6, "reed", (17, 0.03)), 0.35), 0, 0.05),
         (grow(stones.grind(n, 700, 1900, 1.6), 0.3), 0, 0.12),
@@ -71,28 +72,28 @@ def warnings(sheet, stones):
     # Jump: no beats at all, one breath in that snaps up where to leap.
     n = 1.25
     heave = snap_up(n, 170, 420, 620)
-    sheet.once("slam-warn", mix(
+    sheet.warning("slam", mix(
         (heave, 0, 0.42), (grow(noise(300, 1100, n, 0.05, 1e6, to=2.2), 0.25), 0, 0.3),
         (speed(stones.grumble, 1.1), 0, 0.35),
     ))
     # Circle, from above: knock-knock, and a rock whistles down.
     n = 1.38
-    sheet.once("debris-warn", mix(
+    sheet.warning("debris", mix(
         (stones.double_knock(1.15), 0, 0.9),
         (falling(n - 0.36, 1500, 520), 0.36, 0.34),
         *[(speed(stones.pebbles[i % 4], 1.7)[: int(0.12 * SR)], 0.45 + 0.21 * i, 0.22) for i in range(4)],
     ))
     # Circle, from below: knock-knock, and the ground shakes.
-    for name, n, start in (("eruption-warn", 1.25, 0.34), ("eruption-next-warn", 0.75, 0.3)):
+    for name, n, start in (("eruption", 1.25, 0.34), ("eruption-next", 0.75, 0.3)):
         m = n - start
         rumble = grow(trembling(tone(210, 260, m, 0.03, 1e6, "reed") * 0.5 + noise(240, 800, m, 0.03, 1e6) * 0.7), 0.45)
-        sheet.once(name, mix((stones.double_knock(0.8), 0, 0.9), (rumble, start, 0.55)))
+        sheet.warning(name, mix((stones.double_knock(0.8), 0, 0.9), (rumble, start, 0.55)))
     # Together: a warm toll each second, nearer each time.
     toll = mix(
         (bell(294, 0.95, 0.4), 0, 0.7), (bell(440, 0.8, 0.25), 0, 0.42), (speed(stones.hoof, 0.8), 0, 0.5),
     )
     fall = grow(noise(260, 900, 3.0, 0.4, 1e6, to=1.5), 0.15)
-    sheet.once("share-warn", mix((toll, 0, 0.75), (toll, 1.0, 0.87), (toll, 2.0, 1.0), (fall, 0, 0.16)))
+    sheet.warning("share", mix((toll, 0, 0.75), (toll, 1.0, 0.87), (toll, 2.0, 1.0), (fall, 0, 0.16)))
 
 
 def blows(sheet, stones):
@@ -145,7 +146,7 @@ def voices(sheet, stones):
 
 
 def make(cut):
-    sheet, stones = Sheet("cragmuff"), Stones(cut)
+    sheet, stones = BossSheet("cragmuff"), Stones(cut)
     warnings(sheet, stones)
     blows(sheet, stones)
     voices(sheet, stones)

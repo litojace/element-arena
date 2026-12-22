@@ -181,8 +181,9 @@ const scenes = {
   fight,
   teams,
   raid: () => raid(),
-  // Not filmed: enough hits on you to judge them by (moments.ts).
-  "raid-long": () => raid(150),
+  // Not filmed: enough hits on you to judge them by (moments.ts). One of a
+  // few SEEDs: a browser can't take a much longer one at once.
+  "raid-long": () => raid(50),
   ...BOSS_SCENES,
 };
 const make = scenes[which as keyof typeof scenes];
