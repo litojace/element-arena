@@ -27,15 +27,13 @@
  * song, cleared for promotion on 18 Dec: "Nhạc dùng được"), copied as is.
  * VIEWS=<folder> also writes each band layer as a PNG.
  */
-import { chromium, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
+import { chromium } from "@playwright/test";
 import {
   copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -43,12 +41,12 @@ import { fileURLToPath } from "node:url";
 import { fighters } from "../../apps/client/src/i18n/areas/fighters/en";
 import { hub } from "../../apps/client/src/i18n/areas/hub/en";
 import { spire } from "../../apps/client/src/i18n/areas/spire/en";
-import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 // The preview's own type: Poster's fonts plus Barlow for the wordmark's
 // tagline (#1077), read relative to the repo root.
 import { FONT_FACES } from "../app-store/fonts";
-import { COVER, GRID_CROP, outsideKeep, type Box } from "../tiktok/safe-zone";
+import { COVER, GRID_CROP } from "../tiktok/safe-zone";
 import { token } from "../tiktok/tokens";
+import { KEEP, probe, run, showChecked } from "./reel-page";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -85,13 +83,7 @@ const PICTURE = {
 const PICTURE_TOP = (COVER.height - PICTURE.height) / 2;
 const PICTURE_BOTTOM = PICTURE_TOP + PICTURE.height;
 
-/**
- * Where words may go (docs/instagram.md): inside the grid's 3:4 (y 240 to
- * 1680), clear of the Reel's buttons (the right 140 px, the bottom ~320 px)
- * and, since the cover is also the story, of the story's bars (the top
- * 260 px, the bottom 330 px). And never on the picture.
- */
-const KEEP = { left: 60, top: 270, right: 940, bottom: 1590 };
+/** The bands above and below the picture, inside KEEP and never on it. */
 const TOP_BAND = { ...KEEP, bottom: PICTURE_TOP - 16 };
 const BOTTOM_BAND = { ...KEEP, top: PICTURE_BOTTOM + 16 };
 
@@ -223,57 +215,6 @@ const coverPage = (frame: string) =>
     INK,
   );
 
-async function keptBoxes(p: Page) {
-  return p.$$eval("[data-keep]", (els) =>
-    els.map((el) => {
-      const r = el.getBoundingClientRect();
-      return {
-        what: (el as HTMLElement).dataset.keep!,
-        box: { x: r.x, y: r.y, width: r.width, height: r.height } as Box,
-      };
-    }),
-  );
-}
-
-/** Opens `html`, then stops if a kept box leaves `keep` or a letter falls
- * back to another font. */
-async function show(p: Page, name: string, html: string, keep = KEEP) {
-  const file = path.join(TMP, `${name}.html`);
-  writeFileSync(file, html);
-  await p.goto("file://" + file, { waitUntil: "load" });
-  await p.evaluate(() =>
-    Promise.all([
-      document.fonts.load("400 96px Anton", "A"),
-      document.fonts.load("800 30px Archivo", "A"),
-      document.fonts.load("800 30px Barlow", "A"),
-    ]).then(() => document.fonts.ready.then(() => undefined)),
-  );
-  const past = outsideKeep(name, await keptBoxes(p), keep);
-  if (past.length) throw new Error(past.join("\n"));
-  await assertNoFontFallback(p, `28-ipad-reel ${name}`);
-}
-
-const run = (cmd: string, args: string[]) =>
-  execFileSync(cmd, args, { stdio: ["ignore", "pipe", "inherit"] }).toString();
-
-function probe(file: string) {
-  const out = JSON.parse(
-    run("ffprobe", [
-      "-v",
-      "error",
-      "-show_entries",
-      "stream=codec_type,codec_name,profile,width,height,r_frame_rate,sample_rate,channels:format=duration",
-      "-of",
-      "json",
-      file,
-    ]),
-  );
-  return out as {
-    streams: Record<string, string | number>[];
-    format: { duration: string };
-  };
-}
-
 const src = probe(SRC);
 const v = src.streams.find((s) => s.codec_type === "video");
 if (
@@ -296,7 +237,7 @@ try {
   const p = await browser.newPage();
   await p.setViewportSize(COVER);
   const shoot = async (name: string, html: string, keep = KEEP) => {
-    await show(p, name, html, keep);
+    await showChecked(p, path.join(TMP, `${name}.html`), html, keep);
     const file = path.join(TMP, `${name}.png`);
     await p.screenshot({ path: file, omitBackground: true });
     return file;
@@ -327,7 +268,7 @@ try {
     frame,
   ]);
   mkdirSync(OUT_DIR, { recursive: true });
-  await show(p, "cover", coverPage(frame));
+  await showChecked(p, path.join(TMP, "cover.html"), coverPage(frame));
   await p.screenshot({ path: OUT_COVER, type: "jpeg", quality: 92 });
 
   const views = process.env.VIEWS && path.resolve(process.env.VIEWS);

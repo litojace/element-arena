@@ -85,7 +85,7 @@ test("fighters", async ({ browser }) => {
     // Every fighter as it comes: no skin the harness's account wears.
     await page.addInitScript(() => {
       const w = window as any;
-      w.__accountPatch = { ...w.__accountPatch, looks: {} };
+      w.__economyPatch = { ...w.__economyPatch, owned: [], looks: {} };
     });
     await page.clock.install();
     await openLobby(page);
