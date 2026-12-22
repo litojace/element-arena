@@ -325,9 +325,13 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
 };
 
 /**
- * How wide each hanging flare will burst, from its zone. The burst's event
- * names only the ability, at its usual size: a Kindled flare bursts wider.
+ * How far a flare's burst reaches. A snapshot names a zone's ability by id,
+ * so its burst comes at the usual size; the zone's own radius is the real
+ * one, and a Kindled flare draws in and bursts wider by the same share.
  */
+const burstOf = (z: Zone) =>
+  ((z.ability.explosion ?? 160) * z.radius) / z.ability.radius;
+/** How wide each hanging flare will burst: the burst's event says no size. */
 const hanging = new WeakMap<
   Phaser.Scene,
   { x: number; y: number; burst: number }[]
@@ -350,7 +354,7 @@ const burstAt = (scene: Phaser.Scene, a: Ability, x: number, y: number) =>
 function lure(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
     k = lifeOf(z, progress),
-    burst = z.ability.explosion ?? 160,
+    burst = burstOf(z),
     look = wingLook(z.color),
     tick = fx.reduced ? 0 : now;
   noteBurst(g.scene, z, burst);
