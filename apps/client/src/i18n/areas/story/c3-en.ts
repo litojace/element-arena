@@ -1,0 +1,81 @@
+/**
+ * Chapter 3's words (docs/story/chapter-3.md on claude/story-design): its
+ * comics, panel by panel. A bubble or caption is at most 80
+ * characters (en.ts). Its champions' Lobby lines are quips keys, not here.
+ */
+export const storyC3 = {
+  // The comic's masthead.
+  "story.ch3.kicker": "Chapter 3",
+  "story.ch3.title": "The One With the Shadow",
+  // Panel 0: previously.
+  "story.ch3.previously":
+    "Last time: the tide came home. Then a whole garden went dark.",
+  // Panels 1 to 3b: the jetty, the last flame, Duskveil.
+  "story.ch3.opening.place":
+    "Inkwell Gardens. Every lantern out. Not one copy of Inkpurr asleep.",
+  "story.ch3.opening.wait": "I'll wait with the boat.",
+  "story.ch3.opening.waiting": "…Waiting. Look at me. Waiting.",
+  "story.ch3.opening.lightsOut": "Lights out—",
+  "story.ch3.opening.nobody": "—so nobody—",
+  "story.ch3.opening.sees": "—sees.",
+  "story.ch3.opening.boo": "BOO!",
+  "story.ch3.opening.terrifying": "Terrifying.",
+  "story.ch3.opening.aww": "Aww.",
+  "story.ch3.opening.notAww": "Not “aww”! I'm the thing in the dark!",
+  "story.ch3.opening.beingNice": "Really? …You're being nice.",
+  "story.ch3.opening.tussle": "Tussle me. I'll show you scary.",
+  // Panel 4: Teahouse Row.
+  "story.ch3.row.moved":
+    "The copies moved everything. Nobody can find their own door.",
+  "story.ch3.row.thisOne": "It's this one. I'm almost sure.",
+  "story.ch3.row.game": "The copies want a game. Guess which one you are.",
+  // Panel 5: the maze.
+  "story.ch3.maze.smudging": "Look. That one's smudging.",
+  "story.ch3.maze.notFun": "I hide for fun. It isn't having fun.",
+  "story.ch3.maze.hide":
+    "So don't chase them. Hide. They come to you. Up on the roofs.",
+  // Panel 5a: Wick's door.
+  "story.ch3.wick.scared": "I'm the lamplighter. I'm scared of the dark.",
+  "story.ch3.wick.why": "That's why I'm the lamplighter.",
+  // Panel 6: the teahouse.
+  "story.ch3.teahouse.which": "Which match?",
+  "story.ch3.teahouse.hush": "Yes. Also, hush. Teahouse rules.",
+  // Panel 6a: the Workshop's wall.
+  "story.ch3.workshop.yours": "Is that yours? You left it here.",
+  "story.ch3.workshop.goodSide": "Rude. It has your good side.",
+  // Panel 7: the roof.
+  "story.ch3.roof.never": "Nobody's ever been scared of me. Not once.",
+  "story.ch3.roof.lost":
+    "I wanted to be the thing in the dark. Not the lost one.",
+  "story.ch3.roof.foundMe": "Your lantern found me first.",
+  "story.ch3.roof.bitScary": "You were a bit scary.",
+  "story.ch3.roof.oh": "…Oh.",
+  "story.ch3.roof.aBit": "A bit?!",
+  // Panels 8 and 9: the Lantern Yard.
+  "story.ch3.yard.welcome": "Welcome—",
+  "story.ch3.yard.toThe": "—to the—",
+  "story.ch3.yard.name": "—Lantern Yard.",
+  "story.ch3.yard.whichOne": "Which one of us did you want?",
+  "story.ch3.yard.booLetters": "BOO.",
+  "story.ch3.yard.boo": "Boo.",
+  "story.ch3.yard.aww": "…Aww.",
+  // Panels 10 to 12: the one with the shadow.
+  "story.ch3.shadow.whichWasI": "…which one was i?",
+  "story.ch3.shadow.copiesDont": "Copies don't have one of these.",
+  "story.ch3.shadow.thatsYou": "You do. That's you.",
+  "story.ch3.shadow.allAlong":
+    "It had a shadow all along. It needed someone to bring a light.",
+  "story.ch3.shadow.whatever": "Whatever it is—",
+  "story.ch3.shadow.hidesBetter": "—it hides better than us.",
+  "story.ch3.shadow.veryGood": "And we're very good.",
+  // Panel 13: the note.
+  "story.ch3.note.witnesses": "Eight arms. Eight lanterns. Hi, witnesses.",
+  "story.ch3.note.oneShadow":
+    "Every lantern lit. Everybody had exactly one shadow.",
+  // Panels 14 and 15: the cup, the yawn.
+  "story.ch3.yawn.notYet": "…Not yet.",
+  "story.ch3.yawn.bo": "Bo—",
+  "story.ch3.yawn.tea": "Your tea's ready, de—",
+  "story.ch3.yawn.sentence":
+    "A yawn rolled in from the clouds to the north. Nobody finished a sentence.",
+};

@@ -13,6 +13,11 @@ import { PLAZA_SET } from "./plaza";
 import { SQUARE_SET } from "./square";
 import { SHALLOWS_SET } from "./shallows";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
+import { GARDENS_SET } from "./gardens";
+import { MIRROR_GARDEN_SET } from "./mirror-garden";
+import { PROMENADE_SET } from "./promenade";
+import { SHADE_SET } from "./shade";
+import { SUN_ATRIUM_SET } from "./sun-atrium";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 
@@ -28,4 +33,9 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_SET,
   HEIGHTS_SET,
   TIDELOTL_SHAPE_SET,
+  GARDENS_SET,
+  PROMENADE_SET,
+  MIRROR_GARDEN_SET,
+  SHADE_SET,
+  SUN_ATRIUM_SET,
 ];
