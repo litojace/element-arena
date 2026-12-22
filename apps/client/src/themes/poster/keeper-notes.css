@@ -2,17 +2,16 @@
    fountain (plaza/notes/notes-bar.ts), and a note as a story prize. Each key
    is its Keeper's own color (--note, from KEEPER_NOTES), the words in ink. */
 
-/* Along the bottom, its right end clear of Dash and Jump: a little
-   xylophone, each bar a step shorter up the scale. */
+/* Along the bottom, its right end clear of Dash and Jump. */
 :root[data-ui="poster"] .plaza-layer .pz-notes {
   position: absolute;
   z-index: 6;
   left: 50%;
   /* Over the toast, which stands along a desktop's bottom edge. */
   bottom: calc(var(--hud-y-b) + 64px);
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
+  display: grid;
+  grid-template-columns: repeat(8, 44px);
+  align-items: center;
   transform: translateX(-50%);
   animation: pz-notes-in 0.18s ease-out;
 }
@@ -35,118 +34,370 @@
 :root[data-ui="poster"] .plaza-layer .is-playing-notes .pz-interact {
   display: none;
 }
+/* The tray they share. */
+:root[data-ui="poster"] .plaza-layer .pz-notes::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ink) 90%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--paper) 22%, transparent),
+    0 3px 10px rgb(0 0 0 / 28%);
+}
 :root[data-ui="poster"] .plaza-layer .pz-note {
   position: relative;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 1px;
   box-sizing: border-box;
   width: 44px;
-  height: 66px;
   padding: 0;
-  border: 2px solid var(--ink);
-  background: var(--note);
-  box-shadow: 0 3px 0 var(--ink);
+  border: 0;
+  background: none;
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;
-}
-:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(2) {
-  height: 64px;
-}
-:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(3) {
-  height: 62px;
-}
-:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(4) {
-  height: 60px;
-}
-:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(5) {
-  height: 58px;
-}
-:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(6) {
-  height: 56px;
-}
-:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(7) {
-  height: 54px;
-}
-:root[data-ui="poster"] .plaza-layer .pz-note:nth-child(8) {
-  height: 52px;
+  -webkit-tap-highlight-color: transparent;
 }
 :root[data-ui="poster"] .plaza-layer .pz-note b {
-  position: relative;
-  font: 400 calc(17px * var(--text-scale, 1)) / 1.3 var(--font-display);
+  position: absolute;
+  left: 0;
+  right: 0;
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.3 var(--font-body);
+  text-align: center;
 }
 /* The high DO: a dot over it, as sheet music writes an octave up. */
 :root[data-ui="poster"] .plaza-layer .pz-note b.is-high::before {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 100%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
+  bottom: 96%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
   border-radius: 50%;
   background: currentcolor;
 }
-/* Not won yet: ink, its color only on the edge along the bottom. */
 :root[data-ui="poster"] .plaza-layer .pz-note.is-locked {
-  background: var(--ink-2);
-  border-bottom: 5px solid var(--note);
-  color: color-mix(in srgb, var(--paper) 78%, transparent);
-}
-:root[data-ui="poster"] .plaza-layer .pz-note.is-locked b {
-  font-size: calc(14px * var(--text-scale, 1));
-}
-:root[data-ui="poster"] .plaza-layer .pz-note.is-locked svg {
-  width: 14px;
-  height: 14px;
+  color: var(--paper);
 }
 :root[data-ui="poster"] .plaza-layer .pz-note.is-locked b.is-high::before {
   display: none;
 }
-/* Ringing at the fountain now: a cream edge, as what is chosen. */
-:root[data-ui="poster"] .plaza-layer .pz-note::after {
+:root[data-ui="poster"] .plaza-layer .pz-note:active {
+  transform: translateY(2px);
+}
+:root[data-ui="poster"] .plaza-layer .pz-note:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 0;
+  border-radius: 8px;
+}
+/* The way out: small on the tray's corner, its touch area the full 44. */
+:root[data-ui="poster"] .plaza-layer .pz-notes .pz-notes-close {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .plaza-layer .pz-notes .pz-notes-close::before {
   content: "";
   position: absolute;
-  inset: 1px;
-  border: 3px solid var(--paper);
+  inset: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 45%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer .pz-notes .pz-notes-close svg {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+/* ---- Chimes: eight bars on two cords, each a step shorter up the scale. */
+:root[data-ui="poster"] .plaza-layer .pz-notes[data-look="chimes"] {
+  height: 76px;
+  padding: 0 7px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-notes[data-look="chimes"]::before {
+  inset: 0 -3px 0 5px;
+  border-radius: 12px;
+  /* Narrower at the high end, as the bars are. */
+  transform: perspective(900px) rotateY(9deg);
+}
+/* The two cords the bars lie on. */
+:root[data-ui="poster"] .plaza-layer .pz-notes[data-look="chimes"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 20px 3px;
+  border: solid color-mix(in srgb, var(--paper) 62%, transparent);
+  border-width: 1.5px 0;
+  transform: perspective(900px) rotateY(9deg);
+}
+:root[data-ui="poster"] .plaza-layer [data-look="chimes"] .pz-note {
+  height: calc(72px - 3.6px * var(--step));
+}
+:root[data-ui="poster"] .plaza-layer [data-look="chimes"] .pz-note::before {
+  content: "";
+  position: absolute;
+  inset: 0 4.5px;
+  border-radius: 7px;
+  background:
+    /* The pins that hold it, near each end. */
+    radial-gradient(
+      circle 1.9px at 50% 7px,
+      color-mix(in srgb, var(--note) 35%, var(--ink)) 90%,
+      transparent
+    ),
+    radial-gradient(
+      circle 1.9px at 50% calc(100% - 7px),
+      color-mix(in srgb, var(--note) 35%, var(--ink)) 90%,
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--note) 58%, white),
+      var(--note) 34%,
+      var(--note) 70%,
+      color-mix(in srgb, var(--note) 80%, var(--ink))
+    );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 75%),
+    inset 0 0 0 1px color-mix(in srgb, var(--note) 62%, var(--ink)),
+    0 2px 3px rgb(0 0 0 / 45%);
+}
+/* Struck, or ringing at the fountain: lit from within. */
+:root[data-ui="poster"] .plaza-layer [data-look="chimes"] .pz-note::after {
+  content: "";
+  position: absolute;
+  inset: 0 4.5px;
+  border-radius: 7px;
+  background: radial-gradient(
+    ellipse 80% 42% at 50% 50%,
+    rgb(255 255 255 / 55%),
+    rgb(255 255 255 / 0%)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--paper),
+    0 0 10px 2px color-mix(in srgb, var(--note) 75%, transparent);
   opacity: 0;
   transition: opacity 0.35s;
 }
-:root[data-ui="poster"] .plaza-layer .pz-note.is-ringing::after {
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="chimes"]
+  .pz-note.is-ringing::after,
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="chimes"]
+  .pz-note:active:not(.is-locked)::after {
   opacity: 1;
 }
-:root[data-ui="poster"] .plaza-layer .pz-note:focus-visible {
-  outline: 3px solid var(--paper);
-  outline-offset: 2px;
+:root[data-ui="poster"] .plaza-layer [data-look="chimes"] .pz-note b {
+  z-index: 1;
+  top: 50%;
+  transform: translateY(-50%);
 }
-:root[data-ui="poster"] .plaza-layer .pz-notes .pz-notes-close {
-  width: 44px;
-  height: 44px;
-  margin-left: 3px;
-  background: var(--ink);
-  color: var(--paper);
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="chimes"]
+  .pz-note.is-locked::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--note) 34%, var(--ink-3)),
+    color-mix(in srgb, var(--note) 20%, var(--ink-2))
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--note) 55%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer [data-look="chimes"] .pz-note.is-locked b {
+  top: calc(50% + 8px);
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="chimes"]
+  .pz-note.is-locked
+  svg {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 15px);
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="chimes"] .pz-notes-close {
+  top: -27px;
+  right: -13px;
 }
 
-/* Most phones: two rows of four, so the left thumb's corner stays free to
-   walk (a row of eight reached into it). */
-@media (max-width: 900px) {
-  :root[data-ui="poster"] .plaza-layer.phone .pz-notes {
-    display: grid;
-    grid-template-columns: repeat(5, 44px);
-    gap: 5px 3px;
+/* ---- Glass: a harp of water glasses in two close rows, low to high from
+   the left, the deeper the water the lower the note. */
+:root[data-ui="poster"] .plaza-layer .pz-notes[data-look="glass"] {
+  grid-template-columns: repeat(7, 38px) 44px;
+  align-items: end;
+  height: 96px;
+  padding: 0 6px 2px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-notes[data-look="glass"]::before {
+  inset: 30px 0 -4px;
+  border-radius: 20px;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .pz-note {
+  z-index: 1;
+  height: 48px;
+}
+/* The far row. */
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="glass"]
+  .pz-note:nth-child(even) {
+  z-index: 0;
+  margin-bottom: 46px;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl {
+  position: absolute;
+  inset: 0;
+  top: -8px;
+  width: 44px;
+  height: 56px;
+  overflow: visible;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl-body {
+  fill: rgb(255 255 255 / 20%);
+  stroke: color-mix(in srgb, var(--paper) 85%, transparent);
+  stroke-width: 1.1;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl-water {
+  fill: var(--note);
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl-deep {
+  fill: color-mix(in srgb, var(--note) 78%, var(--ink));
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl-top {
+  fill: color-mix(in srgb, var(--note) 48%, white);
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl-ripple {
+  fill: none;
+  stroke: white;
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl-rim {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.2;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .gl-shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 80%);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .pz-note::before {
+  content: "";
+  position: absolute;
+  inset: -4px -4px 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--note) 80%, white),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="glass"]
+  .pz-note.is-ringing::before,
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="glass"]
+  .pz-note:active:not(.is-locked)::before {
+  opacity: 0.85;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="glass"]
+  .pz-note.is-ringing
+  .gl-ripple,
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="glass"]
+  .pz-note:active
+  .gl-ripple {
+  opacity: 1;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .pz-note b {
+  bottom: 6px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="glass"]
+  .pz-note
+  b.is-high::before {
+  bottom: 88%;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .is-locked .gl-body {
+  fill: color-mix(in srgb, var(--note) 16%, rgb(58 58 66 / 90%));
+  stroke: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .is-locked .gl-rim {
+  stroke: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .is-locked .gl-shine {
+  opacity: 0.35;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  [data-look="glass"]
+  .is-locked
+  > svg:not(.gl) {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+}
+:root[data-ui="poster"] .plaza-layer [data-look="glass"] .pz-notes-close {
+  right: 0;
+  bottom: 0;
+}
+
+/* The smallest phones: the bars in two rows on the one tray, so the left
+   thumb's corner stays free to walk (a row of eight reaches into it). */
+@media (max-width: 720px) {
+  :root[data-ui="poster"] .plaza-layer.phone .pz-notes[data-look="chimes"] {
+    grid-template-columns: repeat(4, 44px);
+    height: 116px;
   }
-  :root[data-ui="poster"] .plaza-layer.phone .pz-notes .pz-note {
-    height: 46px;
+  :root[data-ui="poster"]
+    .plaza-layer.phone
+    .pz-notes[data-look="chimes"]::before,
+  :root[data-ui="poster"]
+    .plaza-layer.phone
+    .pz-notes[data-look="chimes"]::after {
+    inset: 0;
+    transform: none;
   }
-  :root[data-ui="poster"] .plaza-layer.phone .pz-note:nth-child(5) {
-    /* SOL starts the second row; the rest follow it. */
-    grid-column: 1;
+  :root[data-ui="poster"]
+    .plaza-layer.phone
+    .pz-notes[data-look="chimes"]::after {
+    inset: 0 3px;
+    border: 0;
+    --cord: color-mix(in srgb, var(--paper) 62%, transparent);
+    background:
+      linear-gradient(var(--cord), var(--cord)) 0 16px / 100% 1.5px no-repeat,
+      linear-gradient(var(--cord), var(--cord)) 0 41px / 100% 1.5px no-repeat,
+      linear-gradient(var(--cord), var(--cord)) 0 75px / 100% 1.5px no-repeat,
+      linear-gradient(var(--cord), var(--cord)) 0 99px / 100% 1.5px no-repeat;
   }
-  :root[data-ui="poster"] .plaza-layer.phone .pz-notes .pz-notes-close {
-    grid-area: 2 / 5;
-    margin: 0;
+  :root[data-ui="poster"] .plaza-layer.phone [data-look="chimes"] .pz-note {
+    height: calc(51px - 1.2px * var(--step));
   }
 }
 

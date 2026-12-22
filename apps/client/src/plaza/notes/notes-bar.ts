@@ -12,8 +12,15 @@ import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { esc, iconButton } from "../../ui/components";
+import { noteStyle } from "./note-look";
 
 export const noteName = (id: KeeperNoteId) => t(`storynotes.name.${id}`);
+
+/** …set as a word, not shouted: Do, Rê, ミ (on the notes and their keys). */
+export function spokenName(id: KeeperNoteId) {
+  const name = noteName(id);
+  return name.charAt(0) + name.slice(1).toLowerCase();
+}
 
 /** Whose a note is, and what wins it. */
 export function noteWonBy({ id, keeper }: KeeperNote) {
@@ -24,10 +31,26 @@ export function noteWonBy({ id, keeper }: KeeperNote) {
   });
 }
 
-function keyMarkup(note: KeeperNote, mine: boolean) {
+/**
+ * A tumbler of the glass harp: the deeper its water, the lower it sings
+ * (`step`: how far up the scale). Locked: dry and frosted.
+ */
+function glassSvg(step: number, mine: boolean) {
+  const top = 15 + step * 1.7,
+    // The glass narrows to its foot: half its width at a height.
+    half = (y: number) => 19 - ((y - 6) / 44) * 3.4,
+    wall = 1.7,
+    w = half(top) - wall,
+    foot = half(47) - wall;
+  const water = `<path class="gl-water" d="M${22 - w} ${top}L${22 - foot} 46Q${22 - foot + 0.6} 50.4 22 50.4T${22 + foot} 46L${22 + w} ${top}Z"/><path class="gl-deep" d="M${22 - foot - 0.4} 41L${22 - foot} 46Q${22 - foot + 0.6} 50.4 22 50.4T${22 + foot} 46L${22 + foot + 0.4} 41Q22 47.6 ${22 - foot - 0.4} 41Z"/><ellipse class="gl-top" cx="22" cy="${top}" rx="${w}" ry="3"/><ellipse class="gl-ripple" cx="22" cy="${top}" rx="${w * 0.56}" ry="1.5"/>`;
+  return `<svg class="gl" viewBox="0 0 44 56" aria-hidden="true"><path class="gl-body" d="M3 6L5.9 47Q6.6 53.4 22 53.4T38.1 47L41 6Z"/>${mine ? water : ""}<path class="gl-shine" d="M8.2 13L10 36"/><ellipse class="gl-rim" cx="22" cy="6" rx="19" ry="3.6"/></svg>`;
+}
+
+function keyMarkup(note: KeeperNote, step: number, mine: boolean) {
   const octave = note.semitone === 12 ? ' class="is-high"' : "";
   const label = mine ? noteName(note.id) : noteWonBy(note);
-  return `<button type="button" class="pz-note${mine ? "" : " is-locked"}" data-note="${note.id}" style="--note:${note.color}" aria-label="${esc(label)}">${mine ? "" : menuIcon("lock")}<b${octave}>${esc(noteName(note.id))}</b></button>`;
+  const glass = noteStyle() === "glass" ? glassSvg(step, mine) : "";
+  return `<button type="button" class="pz-note${mine ? "" : " is-locked"}" data-note="${note.id}" style="--note:${note.color};--step:${step}" aria-label="${esc(label)}">${glass}${mine ? "" : menuIcon("lock")}<b${octave}>${esc(spokenName(note.id))}</b></button>`;
 }
 
 /** Left between the keys and whoever stands over them (px). */
@@ -51,6 +74,7 @@ export function notesBar(
 ): NotesBar {
   const bar = document.createElement("div");
   bar.className = "pz-notes";
+  bar.dataset.look = noteStyle();
   bar.hidden = true;
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", t("storynotes.aria"));
@@ -78,7 +102,9 @@ export function notesBar(
     },
     show(mine) {
       bar.innerHTML =
-        KEEPER_NOTES.map((n) => keyMarkup(n, mine.has(n.id))).join("") +
+        KEEPER_NOTES.map((n, step) => keyMarkup(n, step, mine.has(n.id))).join(
+          "",
+        ) +
         iconButton("cancel", t("storynotes.close"), {
           class: "pz-notes-close",
           "data-notes-close": "",
@@ -93,10 +119,10 @@ export function notesBar(
     strike(id) {
       keyOf(id)?.animate(
         [
-          { transform: "translateY(4px)", filter: "brightness(1.25)" },
+          { transform: "translateY(3px)", filter: "brightness(1.18)" },
           { transform: "none", filter: "none" },
         ],
-        { duration: 260, easing: "ease-out" },
+        { duration: 420, easing: "ease-out" },
       );
     },
     ringing(notes) {
