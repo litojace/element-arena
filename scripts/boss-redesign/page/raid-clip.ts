@@ -29,8 +29,23 @@ export interface Scene {
   from: [number, number];
   raiders: [number, number][];
   beats: Beat[];
+  /** With `copies`: it drifts there and back between these seconds. */
+  drifts?: { to: [number, number]; leaves: number; returns: number };
+  /** Inkpurr's: these all through, and it stands where it's told too. */
+  copies?: [number, number][];
   /** Also filmed from near: this part of the phone's screen, three times as large. */
   near?: { x: number; y: number; width: number; height: number };
+}
+
+/** Units a second it drifts at. */
+const DRIFT = 110;
+function drifted({ from, drifts }: Scene, seconds: number): [number, number] {
+  if (!drifts) return from;
+  const { to, leaves, returns } = drifts,
+    way = Math.hypot(to[0] - from[0], to[1] - from[1]) / DRIFT,
+    along = (since: number) => Math.min(1, Math.max(0, since / way)),
+    k = along(seconds - leaves) - along(seconds - returns);
+  return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k];
 }
 
 /** Sets the arena up; returns what to call for each frame of the clip. */
@@ -52,12 +67,19 @@ export function playRaid(scene: Scene) {
   const left = [...scene.beats].sort((a, b) => a.at - b.at);
   let health = scene.health,
     seconds = -Infinity;
+  /** Where the script has them, wherever their own drifting took them. */
+  const holdBodies = () => {
+    if (!scene.copies) return;
+    [boss.x, boss.y] = drifted(scene, seconds);
+    arena.raid.decoys = scene.copies.map(([x, y], i) => ({ id: i + 1, x, y }));
+  };
   const tick = () => {
     if (arena.phase === "playing") {
       // Only the script attacks, and nobody falls.
       arena.nextAttack = arena.time + 1e6;
       arena.started = true;
       if (health > 0) boss.hp = arena.raid.maxHp * health;
+      holdBodies();
       arena.heroes().forEach((hero: any, i: number) => {
         [hero.x, hero.y] = scene.raiders[i];
         hero.hp = hero.maxHp ?? 100;
@@ -69,6 +91,7 @@ export function playRaid(scene: Scene) {
       }
     }
     arena.tick();
+    holdBodies();
     page.__snap = packSnapshot(arena.snapshot());
     page.__push();
   };

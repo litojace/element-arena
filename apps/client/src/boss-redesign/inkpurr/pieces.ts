@@ -126,8 +126,8 @@ function paintBody(ctx: Ctx, view: number, d: Measures) {
   lightEdges(ctx, shape, b, m, 2.7);
   // Inside the body: a light past its edge would be outlined with it.
   inside(ctx, shape, () => {
-    // From the front and behind, its ears stand where this one would fall.
-    if (view === 1 || view === 2)
+    // From any other side, an ear stands where this one would fall.
+    if (view === 2)
       gloss(
         ctx,
         { x: head.x - r * 0.5, y: head.y - r * 0.56 },

@@ -74,7 +74,7 @@ export interface Stance {
 export function runsNow(runs: InkRuns, s: Stance): Run[] {
   const paw = runs.paw;
   const hem = runs.hem[s.view]
-    .filter(({ from }) => from <= (s.crowd ? 1 : s.phase))
+    .filter(({ from }) => from <= (s.crowd ? Math.min(s.phase, 2) : s.phase))
     .map(({ at, lands }, i, all): Run => ({
       key: `run${i}`,
       at: s.hem(at),

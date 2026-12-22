@@ -43,7 +43,9 @@ const inkRuns = (chapter: string, health: number): Scene => ({
   seconds: 6,
   health,
   beats: [],
-  near: { x: 210, y: 60, width: 250, height: 200 },
+  copies: [],
+  drifts: { to: [900, 430], leaves: 2.4, returns: 4.4 },
+  near: { x: 315, y: 35, width: 225, height: 160 },
 });
 const CRAGMUFF = { boss: "grumblecrag", ...RUN_UP } as const;
 
@@ -98,6 +100,33 @@ export const SCENES: Record<string, Scene> = {
   "inkpurr-ink-1": inkRuns("first", 0.9),
   "inkpurr-ink-2": inkRuns("second", 0.55),
   "inkpurr-ink-3": inkRuns("last", 0.28),
+  "inkpurr-ink-copies": {
+    ...inkRuns("last", 0.28),
+    words: "The last chapter, copies out: only its shadow gives it away",
+    from: [430, 610],
+    raiders: [
+      [560, 780],
+      [700, 740],
+    ],
+    drifts: undefined,
+    near: { x: 250, y: 75, width: 225, height: 160 },
+    copies: [
+      [240, 620],
+      [620, 560],
+      [470, 400],
+    ],
+  },
+  "inkpurr-warnings": {
+    ...INKPURR,
+    words: "The last chapter: a curse, then a pulse",
+    seconds: 5,
+    health: 0.28,
+    copies: [],
+    beats: [
+      { at: 0.4, attack: "curse" },
+      { at: 2.6, attack: "pulse" },
+    ],
+  },
   "inkpurr-anger": { ...INKPURR, ...ANGER },
   "inkpurr-attacks": {
     ...INKPURR,

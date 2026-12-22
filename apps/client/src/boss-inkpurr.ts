@@ -691,7 +691,9 @@ export function inkPlacements(
       sy: pulse,
     });
   }
-  if (build.runs && !P.melt)
+  // It stops running as he melts.
+  const runs = 1 - smooth(0, 0.12, P.melt);
+  if (build.runs && runs)
     for (const run of runsNow(build.runs, {
       view: v,
       phase,
@@ -709,7 +711,7 @@ export function inkPlacements(
         put(s.key, s.piece, W, s.x, s.y, s.z, {
           sx: s.size,
           sy: s.size,
-          alpha: s.alpha,
+          alpha: s.alpha * runs,
         });
   // falling drips: one looping frame stretched to the gap (the real one only)
   if (!build.runs && !o.cheap && !P.melt && P.alpha > 0.3) {

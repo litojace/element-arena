@@ -284,6 +284,19 @@ describe("Inkpurr's running ink", () => {
     expect(new Set(frames[0].map((p) => p.piece)).size).toBe(1);
   });
 
+  it("fades as he melts", () => {
+    let before = 1;
+    for (let deadAge = 0; deadAge < 1.5; deadAge += 1 / 30) {
+      const at = Math.max(
+        0,
+        ...ink({ dead: true, deadAge, clock: 2 }).map((p) => p.alpha),
+      );
+      expect(before - at).toBeLessThan(0.35);
+      before = at;
+    }
+    expect(before).toBe(0);
+  });
+
   it("is the same on him and on every copy while they are out", () => {
     for (const phase of [1, 2, 3])
       for (let clock = 0; clock < 3; clock += 0.1)
