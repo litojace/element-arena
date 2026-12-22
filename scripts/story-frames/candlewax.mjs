@@ -79,23 +79,23 @@ export function candlewaxRing() {
     b += column(cuts[i], cuts[i + 1], 60 + (i % 3) * 0.8, C.rock[i % 3]);
   // Embers glowing through three cracks.
   for (const a of [36, 90, 146]) {
-    const d = `M${P(pt(51.6, a - 3), pt(54.6, a + 1.6), pt(56.6, a - 1), pt(60, a + 2.4))}`;
+    const d = `M${P(pt(51.4, a - 1.2), pt(54.4, a + 0.7), pt(56.8, a - 0.5), pt(59.6, a + 0.9))}M${P(pt(54.4, a + 0.7), pt(56.2, a + 3))}`;
     b += line(d, C.emberDeep, 2.6) + line(d, C.flameMid, 1.1);
   }
   return svg(b + wax());
 }
 
+const STUB =
+  "M-17 18C-18 13 -13 13.6 -11.4 10.6C-10 7.4 -9.4 3 -8 1.6Q0 -1.4 8 1.6C9.4 4 9 8 11 10C13 12.4 18 12.6 17 18Q0 21.4 -17 18Z";
 /** A candle's stub in its own wax, the flame leaning as if you moved. */
 export function candlewaxCrest() {
   return svg(
     `<defs><radialGradient id='h'><stop offset='.2' stop-color='${C.flameMid}' stop-opacity='.6'/><stop offset='1' stop-color='${C.flame}' stop-opacity='0'/></radialGradient></defs>` +
       `<circle cx='2' cy='-9' r='19' fill='url(#h)'/>` +
-      inked(
-        "M-17 18C-18 13 -13 13.6 -11.4 10.6C-10 7.4 -9.4 3 -8 1.6Q0 -1.4 8 1.6C9.4 4 9 8 11 10C13 12.4 18 12.6 17 18Q0 21.4 -17 18Z",
-        C.wax,
-        1.7,
-      ) +
+      inked(STUB, C.wax, 1.7) +
       `<path d='M8 1.6C9.4 4 9 8 11 10C13 12.4 18 12.6 17 18Q9 20 1 20C6 14 6.4 7 4.6 .6Z' fill='${C.waxShade}' opacity='.75'/>` +
+      // Its outline again, over the shade.
+      inked(STUB, "none", 1.7) +
       `<ellipse cy='1.6' rx='8' ry='2.5' fill='${C.waxShade}' stroke='${INK}' stroke-width='1.2'/>` +
       line("M-6.2 5C-6.8 8.6 -7.6 11.6 -9.6 13.4", C.waxLit, 1.8) +
       line("M0 1.4L.8 -3", INK, 2) +

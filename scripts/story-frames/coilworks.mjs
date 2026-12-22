@@ -103,46 +103,46 @@ export function coilworksRing() {
   return svg(b);
 }
 
-/** The plait: the yellow wire over the blue and under again, tied in copper. */
+/**
+ * The plait: the yellow wire over the blue, then under it, tied in copper,
+ * each end flying off as a bolt.
+ */
 export function coilworksCrest() {
-  // Two strands swap sides; the one in front changes at each crossing.
-  const x = (t, s) => s * 5.4 * Math.cos(t * Math.PI * 3);
-  const y = (t) => 13 - t * 27;
-  const strand = (s, from, to) => {
-    const p = [];
-    for (let i = 0; i <= 8; i++) {
-      const t = from + ((to - from) * i) / 8;
-      p.push([f(x(t, s)), f(y(t))]);
-    }
-    return `M${P(...p)}`;
+  const CROSSINGS = 2;
+  const FOOT = 13;
+  const TIE = -9;
+  const wireOf = (s) => (s < 0 ? [C.yellow, C.yellowLit] : [C.blue, C.blueLit]);
+  const draw = (d, s) => {
+    const [colour, lit] = wireOf(s);
+    return line(d, INK, 8.4) + line(d, colour, 5.8) + line(d, lit, 1.6);
   };
-  const wire = (s, from, to) => {
-    const [colour, lit] = s < 0 ? [C.yellow, C.yellowLit] : [C.blue, C.blueLit];
-    const d = strand(s, from, to);
-    return line(d, INK, 7) + line(d, colour, 4.6) + line(d, lit, 1.3);
-  };
-  let b = "";
-  // Ends come in from each half of the ring, and part at the top as sparks.
-  const lead = (s, colour, lit) => {
-    const d = `M${s * 19} 18C${s * 13} 11 ${s * 9} 17 ${s * 5.4} 13`;
-    return line(d, INK, 7) + line(d, colour, 4.6) + line(d, lit, 1.3);
-  };
-  b += lead(-1, C.yellow, C.yellowLit) + lead(1, C.blue, C.blueLit);
-  for (let k = 0; k < 6; k++) {
-    const [from, to] = [k / 6, (k + 1) / 6];
-    const front = Math.floor((k + 1) / 2) % 2 ? 1 : -1;
-    b += wire(-front, from, to) + wire(front, from, to);
+  /** Where strand `s` is at `t` (0 the foot, 1 the tie). */
+  const at = (t, s) => [
+    f(s * 5.6 * Math.cos(t * Math.PI * CROSSINGS)),
+    f(FOOT + (TIE - FOOT) * t),
+  ];
+  const strand = (s, from, to) =>
+    `M${P(...Array.from({ length: 9 }, (_, i) => at(from + ((to - from) * i) / 8, s)))}`;
+  // The feet, from each half of the ring.
+  // Dark behind the plait, so its gaps are clean.
+  let b = `<path d='M-6 -8H6L7 13H-7Z' fill='${INK}'/>`;
+  for (const s of [-1, 1])
+    b += draw(`M${s * 20} 18C${s * 14} 11 ${s * 10} 18 ${s * 5.6} ${FOOT}`, s);
+  // One crossing at a time: the strand in front is drawn second.
+  for (let k = 0; k < CROSSINGS; k++) {
+    const [from, to] = [k / CROSSINGS, (k + 1) / CROSSINGS];
+    const front = k % 2 ? 1 : -1;
+    b +=
+      draw(strand(-front, from, to), -front) +
+      draw(strand(front, from, to), front);
   }
-  // After three half-turns the yellow end is on the right: each ends in a bolt.
-  const bolt = (s, colour) =>
-    inked(
-      `M${s * 3.4} -13L${s * 9} -16.4L${s * 8} -19L${s * 16} -25L${s * 12.4} -18.6L${s * 14} -16.4L${s * 6.6} -11Z`,
-      colour,
-      1.4,
+  for (const s of [-1, 1])
+    b += inked(
+      `M${s * 1} -11L${s * 9} -17L${s * 6.6} -20L${s * 18} -28L${s * 14} -20.4L${s * 17} -17.6L${s * 7} -9Z`,
+      wireOf(s)[0],
+      1.6,
     );
-  b += bolt(1, C.yellow) + bolt(-1, C.blue);
-  b +=
-    inked("M-7.6 -14.6H7.6V-10H-7.6Z", C.copper, 1.4) +
-    line("M-5.6 -13H5.4", C.copperLit, 1.1);
+  b += inked("M-9.4 -12.4H9.4V-5.4H-9.4Z", C.copper, 1.6);
+  b += line("M-7 -10.6H6.6", C.copperLit, 1.3);
   return svg(b, "-30 -30 60 52");
 }

@@ -75,9 +75,10 @@ export function promenadeRing() {
       `<path d='M-3 -4.6H3L0 0Z' fill='${C.glass[2]}'/>` +
       `<path d='M7 0L3 4.6L0 0Z' fill='${C.glassDeep}' opacity='.6'/></g>`;
   }
-  // The rainbow stands on the ring at the upper right corner.
-  const [x, y] = pt(57, -41);
-  b += `<g transform='translate(${x} ${y}) rotate(18) scale(.76)'>${rainbow()}</g>`;
+  // The rainbow stands on the ring at the upper right corner, all of it
+  // outside the portrait's edge (which is drawn over anything inside r = 50).
+  const [x, y] = pt(62.5, -42);
+  b += `<g transform='translate(${x} ${y}) rotate(42) scale(.76)'>${rainbow()}</g>`;
   return svg(b);
 }
 
