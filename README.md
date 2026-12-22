@@ -12,3 +12,5 @@ Rows: stack, revive (the raider is down), bait, pair (two raiders side by side),
 `line-edge-before-after` (another PR, branch claude/raid-line-edge): the line under the boss bar on all seven floors, main and the PR, 2x crops at 667x375 and 844x390; last row Prismell at real size.
 
 `line-edge-spire-story` (2x crops, 667x375): the same line with the outline in Spire fights (a wave, an elite, Ascendant Prismell) and the Story (Vietnamese, Spanish).
+
+`badge-with-1-1-667` (667x375): the badge on top of the 1.1 release: the line is cream with an ink rim, and a name behind it fades while the badge keeps its strength. It replaces the look of the line in `line-under-bar-667`.
