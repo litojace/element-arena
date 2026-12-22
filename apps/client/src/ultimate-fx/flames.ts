@@ -1,8 +1,7 @@
-import { mixColour } from "../animation/colour-cycle";
 import type { G } from "../fx-kits";
 
 /**
- * Drawn flames for Cindrake's fire: solid tongues in three tones, dark at the
+ * Drawn flames for the fire ultimates: solid tongues in three tones, dark at the
  * edge and pale at the heart, that lick upward. Tools only.
  */
 export const FIRE = {
@@ -57,11 +56,4 @@ export function flameTongue(
   layer(FIRE.body, 0.76, 0.8);
   layer(FIRE.gold, 0.5, 0.56);
   if (tall > 22) layer(FIRE.pale, 0.26, 0.34);
-}
-
-/** Fire's colour from its edge (0) to its heart (1). */
-export function heat(k: number) {
-  if (k < 0.35) return mixColour(FIRE.deep, FIRE.body, k / 0.35);
-  if (k < 0.7) return mixColour(FIRE.body, FIRE.gold, (k - 0.35) / 0.35);
-  return mixColour(FIRE.gold, FIRE.pale, Math.min(1, (k - 0.7) / 0.3));
 }

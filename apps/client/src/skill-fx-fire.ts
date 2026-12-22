@@ -11,6 +11,7 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { CHESTNUT_STORM } from "./ultimate-fx/chestnut-storm";
 import { SUNFIRE_PILLAR } from "./ultimate-fx/sunfire-pillar";
 /**
  * Cindrake's kit: real flame (white-hot cores cooling to orange), embers that
@@ -558,19 +559,17 @@ function chestnutLob(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
-    storm = a.id === "chestnut-storm",
     coals = a.id === "hot-coals",
-    n = storm ? 5 : 1,
     tx = x - Math.cos(angle) * 18,
     ty = y - 22;
   fx.burst({
     x: tx,
     y,
     z: 22,
-    count: storm ? 18 : 7,
+    count: 7,
     kind: "flame",
     dotCore: true,
-    shareGlow: storm ? 2 : 1,
+    shareGlow: 1,
     color,
     angle: -Math.PI / 2,
     spread: 0.6,
@@ -580,7 +579,7 @@ function chestnutLob(
     size: [5, 9],
     drag: 3,
   });
-  smoke(fx, tx, y, storm ? 4 : 1);
+  smoke(fx, tx, y, 1);
   if (coals) {
     fx.burst({
       x: tx,
@@ -600,30 +599,11 @@ function chestnutLob(
     });
     return;
   }
-  if (storm) fx.shake(120, 0.003);
   shot(fx.reduced ? 160 : 380, (k) => {
-    fx.glow(tx, ty, (storm ? 50 : 30) * (1 - k * 0.5), color, 0.8 * (1 - k));
-    // The storm's launch: a ring of heat off the tail and flame streaks
-    // flaring up after the volley (High and Medium).
-    if (storm && fx.lavish) {
-      fx.shockwave(tx, y, 20 + 70 * ease(k), k, GOLD, 7);
-      for (let i = 0; i < 5; i++) {
-        const off = (i - 2) * 0.35,
-          h = ease(k) * 220,
-          bx = tx + Math.cos(angle + off) * k * 60,
-          by = ty - h + Math.sin(angle + off) * k * 26;
-        fx.g
-          .lineStyle(5 * (1 - k) + 1.5, i % 2 ? GOLD : HOT, 0.95 * (1 - k))
-          .lineBetween(bx, by, bx - Math.cos(angle + off) * 16, by + 46);
-      }
-    }
-    for (let i = 0; i < n; i++) {
-      const off = (i - (n - 1) / 2) * 0.35,
-        h = ease(k) * 260,
-        px = tx + Math.cos(angle + off) * k * 70,
-        py = ty - h + Math.sin(angle + off) * k * 30;
-      if (k < 0.9) chestnut(fx, px, py, 8, k * 12 + i, 1 - k * 0.5);
-    }
+    fx.glow(tx, ty, 30 * (1 - k * 0.5), color, 0.8 * (1 - k));
+    const px = tx + Math.cos(angle) * k * 70,
+      py = ty - ease(k) * 260 + Math.sin(angle) * k * 30;
+    if (k < 0.9) chestnut(fx, px, py, 8, k * 12, 1 - k * 0.5);
   });
 }
 
@@ -634,20 +614,15 @@ function chestnutBurst(
   y: number,
   r: number,
   color: number,
-  power: number,
-  glows = true,
-  /** Flames sharing one glow (see BurstOptions.shareGlow). */
-  share = 1,
 ) {
   const fx = fxFor(scene);
   fx.burst({
     x,
     y,
     z: 8,
-    count: Math.round(20 * power),
+    count: 20,
     kind: "flame",
     dotCore: true,
-    shareGlow: share,
     color,
     speed: [r * 0.8, r * 2.6],
     up: [40, 200],
@@ -659,7 +634,7 @@ function chestnutBurst(
     x,
     y,
     z: 12,
-    count: Math.round(8 * power),
+    count: 8,
     kind: "debris",
     color: [NUT, NUT_DARK, NUT_BASE],
     speed: [100, 260],
@@ -669,13 +644,10 @@ function chestnutBurst(
     grav: 1100,
     bounce: 0.3,
   });
-  // The small chestnuts of a creeping storm only flame and throw shell.
-  if (glows) embers(fx, x, y, Math.round(10 * power), color, 110);
-  if (glows) smoke(fx, x, y, Math.round(5 * power), [12, 20]);
+  embers(fx, x, y, 10, color, 110);
+  smoke(fx, x, y, 5, [12, 20]);
   fx.decal({ kind: "scorch", x, y, r: r * 0.65, color, life: 4 });
   shotOn(scene)(fx.reduced ? 200 : 480, (k) => {
-    if (!glows)
-      return fx.shockwave(x, y, r * ease(Math.min(1, k * 2)), k, GOLD, 6);
     fx.glow(x, y - 14, r * 0.7, HOT, 0.7 * Math.max(0, 1 - k / 0.15));
     fx.glow(x, y - 14, r, color, 0.55 * (1 - k));
     fx.glow(x, y, r * 1.2, color, 0.45 * (1 - k), true);
@@ -692,8 +664,6 @@ function landingMark(
   color: number,
   k: number,
   now: number,
-  /** The glow under the mark, as a share of its full size. */
-  glow = 1,
 ) {
   fx.floorSolid
     .fillStyle(color, 0.08 + k * 0.14)
@@ -713,7 +683,7 @@ function landingMark(
         y + Math.sin(a) * r * 1.02 * SQ,
       );
   }
-  fx.glow(x, y, r * (0.4 + k * 0.6) * glow, color, 0.2 + k * 0.35, true);
+  fx.glow(x, y, r * (0.4 + k * 0.6), color, 0.2 + k * 0.35, true);
 }
 /** A chestnut on its way down to (x, y), `k` 0 → 1 until it lands. */
 function falling(
@@ -757,7 +727,7 @@ function chestnutMortar(g: G, z: Zone, progress: number, now: number) {
     return;
   }
   fx.trail(`cm${z.id}`, 999, () => {
-    chestnutBurst(g.scene, z.x, z.y, r, c, 1);
+    chestnutBurst(g.scene, z.x, z.y, r, c);
     fx.shake(140, 0.004);
   });
   const k = (progress - land) / (1 - land);
@@ -976,128 +946,6 @@ function curtainCast(
   );
 }
 
-// ───────────── Chestnut Storm (ultimate) ─────────────
-function chestnutStorm(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    r = z.radius,
-    c = z.color,
-    land = Math.min(0.95, (a.tickDelay ?? 0.9) / Math.max(0.01, a.duration)),
-    // A creeping storm lands five blasts a moment apart, four or five on
-    // screen at once: each is a handful of chestnuts, not the whole storm.
-    creep = !!a.creep,
-    drops = Array.from({ length: creep ? 4 : 9 }, (_, i) => {
-      const ang = i ? (i * TAU) / 8 + hash(z.id + i) * 0.5 : 0,
-        d = i ? r * (0.45 + hash(z.id * 3 + i) * 0.4) : 0;
-      return { x: z.x + Math.cos(ang) * d, y: z.y + Math.sin(ang) * d * SQ };
-    });
-  if (progress < land) {
-    const k = progress / land;
-    // It glows for almost a second: the whole real area, heating up.
-    // Five marks glow at once in a creeping storm: each glows smaller (its
-    // rings still show the true area).
-    landingMark(fx, z.x, z.y, r, c, k, now, creep ? 0.6 : 1);
-    // Chevrons closing in on the mark as the chestnuts come down.
-    if (fx.lavish)
-      for (let i = 0; i < 3; i++) {
-        const a0 = (i * TAU) / 3 + Math.PI / 2,
-          d = r * (1.35 - k * 0.5),
-          px = z.x + Math.cos(a0) * d,
-          py = z.y + Math.sin(a0) * d * SQ,
-          s = 14;
-        fx.floor
-          .lineStyle(5, GOLD, 0.55 + k * 0.45)
-          .beginPath()
-          .moveTo(px + Math.cos(a0 + 2.4) * s, py + Math.sin(a0 + 2.4) * s * SQ)
-          .lineTo(px, py)
-          .lineTo(px + Math.cos(a0 - 2.4) * s, py + Math.sin(a0 - 2.4) * s * SQ)
-          .strokePath();
-      }
-    fx.floor
-      .lineStyle(6, c, 0.25 + k * 0.3)
-      .strokeEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    fx.trail(`csh${z.id}`, creep ? 0.14 : 0.05, () => {
-      const ang = Math.random() * TAU,
-        d = Math.sqrt(Math.random()) * r;
-      embers(
-        fx,
-        z.x + Math.cos(ang) * d,
-        z.y + Math.sin(ang) * d * SQ,
-        1,
-        c,
-        20,
-      );
-    });
-    drops.forEach((p, i) => {
-      const kk = Math.max(0, Math.min(1, (k - hash(i + 5) * 0.25) / 0.75));
-      if (kk > 0) falling(fx, p.x, p.y, kk, i ? 9 : 13, z.id + i * 7, c);
-    });
-    return;
-  }
-  // Impact: every chestnut lands at once.
-  fx.trail(`cs${z.id}`, 999, () => {
-    fx.ultimate(c, 900);
-    fx.shake(320, 0.008);
-    drops.forEach((p, i) =>
-      chestnutBurst(
-        g.scene,
-        p.x,
-        p.y,
-        i ? r * 0.38 : r * 0.55,
-        c,
-        creep ? (i ? 0.3 : 0.6) : i ? 0.45 : 1,
-        !creep || !i,
-        // Up to nine bursts at once, packed together: their glows overlap.
-        2,
-      ),
-    );
-    fx.decal({ kind: "molten", x: z.x, y: z.y, r: r * 0.5, color: c, life: 4 });
-    // Each blast: tongues of fire lick out over the ground and shell
-    // shards skid away (lines and fills, High and Medium).
-    if (fx.lavish)
-      shotOn(g.scene)(460, (k) => {
-        const reach = r * (0.7 + ease(k) * 0.85),
-          fade = 1 - k * k;
-        for (let i = 0; i < 8; i++) {
-          const a0 = (i * TAU) / 8 + hash(z.id + i) * 0.4,
-            w = 0.17,
-            len = reach * (0.75 + hash(z.id * 5 + i) * 0.35);
-          fx.floor
-            .fillStyle(i % 2 ? GOLD : HOT, 0.9 * fade)
-            .fillTriangle(
-              z.x + Math.cos(a0 - w) * r * 0.3,
-              z.y + Math.sin(a0 - w) * r * 0.3 * SQ,
-              z.x + Math.cos(a0 + w) * r * 0.3,
-              z.y + Math.sin(a0 + w) * r * 0.3 * SQ,
-              z.x + Math.cos(a0) * len,
-              z.y + Math.sin(a0) * len * SQ,
-            );
-        }
-        if (k < 0.15)
-          fx.floor
-            .fillStyle(HOT, 0.75 * (1 - k / 0.15))
-            .fillEllipse(z.x, z.y, r * 0.9, r * 0.9 * SQ);
-      });
-    if (creep) return;
-    shotOn(g.scene)(fx.reduced ? 260 : 820, (k) => {
-      fx.glow(z.x, z.y - 30, r * 1.1, HOT, 0.6 * Math.max(0, 1 - k / 0.12));
-      fx.glow(z.x, z.y, r * 1.3, c, 0.6 * (1 - k), true);
-      fx.shockwave(z.x, z.y, r * ease(Math.min(1, k * 1.6)), k, GOLD, 14);
-      if (k > 0.1)
-        fx.shockwave(
-          z.x,
-          z.y,
-          r * 1.15 * ease(Math.min(1, (k - 0.1) * 1.4)),
-          k,
-          c,
-          8,
-        );
-    });
-  });
-  const k = (progress - land) / (1 - land);
-  fx.glow(z.x, z.y, r, c, 0.4 * (1 - k), true);
-}
-
 export const fireKit: FxKit = {
   projectile: { "ember-lob": emberLob },
   zone: {
@@ -1105,7 +953,7 @@ export const fireKit: FxKit = {
     "sunfire-pillar": SUNFIRE_PILLAR.zone,
     "chestnut-mortar": chestnutMortar,
     "hot-coals": hotCoals,
-    "chestnut-storm": chestnutStorm,
+    "chestnut-storm": CHESTNUT_STORM.zone,
     "ember-curtain": emberCurtain,
   },
   windup: {
@@ -1118,7 +966,7 @@ export const fireKit: FxKit = {
     "ember-lob": magmaCast,
     "chestnut-mortar": chestnutLob,
     "hot-coals": chestnutLob,
-    "chestnut-storm": chestnutLob,
+    "chestnut-storm": CHESTNUT_STORM.cast,
     "ember-curtain": curtainCast,
     "sunfire-pillar": SUNFIRE_PILLAR.cast,
   },

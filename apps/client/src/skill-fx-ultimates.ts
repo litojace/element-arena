@@ -1,5 +1,5 @@
 import { fxFor } from "./fx-engine";
-import { TAU, hash, type FxKit } from "./fx-kits";
+import { TAU, type FxKit } from "./fx-kits";
 /**
  * Ultimate set pieces, layered on top of each fighter's kit. Every ultimate
  * gets a screen-wide "moment" and a signature beat of its own. Hit areas are
@@ -176,71 +176,6 @@ const whiteoutPhysics: ZoneFn = (g, z, progress) => {
     });
   });
 };
-/** Chestnut Storm: when it lands, shells shatter, fires flare, smoke columns. */
-const stormPhysics: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    r = z.radius,
-    strikeAt = (a.tickDelay ?? 0.35) / a.duration,
-    // A creeping storm's five blasts each throw a little.
-    creep = !!a.creep;
-  if (progress < strikeAt) return;
-  fx.trail(`cs-land${z.id}`, 999, () => {
-    ring(creep ? 3 : 7, (aa, i) => {
-      const d = r * (0.25 + hash(i * 3 + z.id) * 0.6),
-        px = z.x + Math.cos(aa + i) * d,
-        py = z.y + Math.sin(aa + i) * d * SQ;
-      fx.burst({
-        x: px,
-        y: py,
-        z: 8,
-        count: creep ? 3 : 6,
-        kind: "debris",
-        color: [0x7a4a24, 0x4a2c14, 0xc98b4a],
-        speed: [60, 200],
-        up: [200, 420],
-        life: [0.6, 1],
-        size: [2, 3.6],
-        grav: 1100,
-        bounce: 0.35,
-      });
-      fx.burst({
-        x: px,
-        y: py,
-        z: 10,
-        count: creep ? 3 : 5,
-        kind: "flame",
-        dotCore: true,
-        shareGlow: 2,
-        color: [0xff8a3d, 0xffd76a],
-        speed: [20, 80],
-        up: [40, 120],
-        life: [0.3, 0.6],
-        size: [8, 13],
-        drag: 3,
-      });
-    });
-    fx.shake(260, 0.008);
-  });
-  fx.trail(`cs-smoke${z.id}`, creep ? 0.3 : 0.1, () => {
-    const aa = Math.random() * TAU,
-      d = Math.random() * r * 0.8;
-    fx.burst({
-      x: z.x + Math.cos(aa) * d,
-      y: z.y + Math.sin(aa) * d * SQ,
-      z: 30,
-      count: 1,
-      kind: "smoke",
-      color: [0x4a4240, 0x5e5450],
-      speed: [5, 25],
-      up: [50, 90],
-      life: [1.2, 1.8],
-      size: [16, 26],
-      grav: -18,
-      drag: 1,
-    });
-  });
-};
 /** Landslide: dirt sprays from the burrow, then the eruption flings boulders. */
 const landslideDig: CastFn = (scene, _a, x, y, angle) => {
   const fx = fxFor(scene);
@@ -356,7 +291,6 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   // The physical side of every older ultimate.
   zone.electromagnet = then(zone.electromagnet, electromagnetPhysics);
   zone.whiteout = then(zone.whiteout, whiteoutPhysics);
-  zone["chestnut-storm"] = then(zone["chestnut-storm"], stormPhysics);
   cast.landslide = then(cast.landslide, landslideDig);
   impact.landslide = then(impact.landslide, landslidePhysics);
   beam["skyline-lance"] = then(beam["skyline-lance"], lancePhysics);

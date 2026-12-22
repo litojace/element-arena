@@ -10,6 +10,7 @@ import {
   type G,
   type Shot,
 } from "./fx-kits";
+import { CHESTNUT_STORM } from "./ultimate-fx/chestnut-storm";
 import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
 import { RIPTIDE_WAVE } from "./ultimate-fx/riptide-wave";
 import { THUNDERSTORM } from "./ultimate-fx/thunderstorm";
@@ -94,34 +95,6 @@ const riverDash: NonNullable<FxKit["cast"]>[string] = (
 const MOCHI = 0xfff7ef;
 const LEAF = 0x7fd36a;
 const VINE = 0x3f8f3a;
-/** Pyranda · Chestnut Storm: where each blast of the creeping storm will land. */
-function creepWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  _ax: number,
-  _ay: number,
-  color: number,
-  k: number,
-) {
-  const fx = fxFor(g.scene),
-    c = a.creep ?? { start: 160, step: 150, gap: 0.2 },
-    r = a.explosion ?? 105;
-  for (let i = 0; i < (a.count ?? 5); i++) {
-    const d = c.start + c.step * i,
-      px = x + Math.cos(angle) * d,
-      py = y + Math.sin(angle) * d,
-      kk = Math.max(0, Math.min(1, k * 1.6 - i * 0.12));
-    fx.floorSolid
-      .fillStyle(color, 0.05 + kk * 0.1)
-      .fillEllipse(px, py, r * 2, r * 2 * SQ);
-    fx.floor
-      .lineStyle(2, color, 0.25 + kk * 0.5)
-      .strokeEllipse(px, py, r * 2, r * 2 * SQ);
-  }
-}
 /** Mossloth · Overgrowth: where the garden will burst up. */
 function gardenWindup(
   g: G,
@@ -470,7 +443,7 @@ export const revolutionKit: FxKit = {
     thunderstorm: THUNDERSTORM.windup,
     "wraith-hunt": WRAITH_HUNT.windup,
     "radiant-flare": RADIANT_FLARE.windup,
-    "chestnut-storm": creepWindup,
+    "chestnut-storm": CHESTNUT_STORM.windup,
     overgrowth: gardenWindup,
     "black-ice": iceWindup,
   },
