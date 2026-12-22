@@ -129,22 +129,54 @@ export function drawSwell(stage: Stage, s: Swell, alpha: number) {
       );
       quad(g, a, b, strip);
     }
-    const [foot, , , lip, top] = a.pts,
-      size = clamp(a.up / 26) * (2.4 + 3.4 * own);
     // Water drawn up its face into the lip.
-    if (toward > -0.2 && own > 0.35)
-      g.lineStyle(1 + 1.6 * own, WATER.foam, 0.7 * alpha).lineBetween(
+    const [foot, , under] = a.pts;
+    if (toward > -0.2 && own > 0.55)
+      g.lineStyle(1 + 1.4 * own, WATER.foam, 0.6 * alpha).lineBetween(
         foot.x,
         foot.y,
-        a.pts[2].x,
-        a.pts[2].y,
+        under.x,
+        under.y,
       );
-    g.fillStyle(WATER.shallow, alpha)
-      .fillCircle(lip.x, lip.y + 1.6, size)
-      .fillStyle(WATER.foam, alpha)
-      .fillCircle(lip.x, lip.y, size)
-      .fillCircle(top.x, top.y, size * 0.8)
-      .fillCircle(foot.x, foot.y - 1, size * 0.8);
+    froth(stage, g, a, b, own, alpha);
+  }
+}
+/** Heaped foam along the lip from one slice to the next, a thin line at its foot. */
+function froth(
+  stage: Stage,
+  g: Phaser.GameObjects.Graphics,
+  a: Slice,
+  b: Slice,
+  own: number,
+  alpha: number,
+) {
+  const [foot, next] = [a.pts[0], b.pts[0]],
+    [lip, on] = [a.pts[LIP], b.pts[LIP]],
+    // Close enough that one heap runs into the next.
+    heaps = stage.low
+      ? 2
+      : Math.max(2, Math.ceil(Math.hypot(on.x - lip.x, on.y - lip.y) / 6));
+  g.lineStyle(2.4 * clamp(a.up / 20), WATER.foam, 0.8 * alpha).lineBetween(
+    foot.x,
+    foot.y,
+    next.x,
+    next.y,
+  );
+  for (const [colour, lower] of [
+    [WATER.shallow, 1.8],
+    [WATER.foam, 0],
+  ] as const) {
+    g.fillStyle(colour, alpha);
+    for (let i = 0; i < heaps; i++) {
+      const t = i / heaps,
+        lump = hash(own * 90 + i * 7),
+        size = clamp(mix(a.up, b.up, t) / 26) * (2.6 + 2.4 * lump);
+      g.fillCircle(
+        mix(lip.x, on.x, t),
+        mix(lip.y, on.y, t) - lump + lower,
+        size,
+      );
+    }
   }
 }
 /** One ring of water, whole, that runs over the floor and sinks into it (`u` 0 to 1). */

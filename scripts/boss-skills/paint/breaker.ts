@@ -1,6 +1,6 @@
 // The Breaker Wall: a wave that stands up between two of its calm lanes. Its
-// crest is a row of peaks leaning the way it goes, water runs up its face, it
-// foams along its foot, and it drops away into spray at both ends.
+// back is one round hump whose crest leans the way it goes, water runs up its
+// face, it foams along its foot, and it sinks away into spray at both ends.
 import type { Sculpture } from "./sculptor";
 import { INK, WATER } from "./water";
 
@@ -27,11 +27,11 @@ const float HALF=${LONG / 2}.,H0=${HIGH}.,FRONT=${HALF_DEEP}.,CREST=2.;
 vec3 local(vec3 p){return ${LOCAL[way]};}
 float moment(){return uT*TURN;}
 /** How much of it stands here: none at its two ends. */
-float stands(float x){float e=HALF-abs(x)+7.*sin(x*.12+moment());return smoothstep(-10.,84.,e);}
-/** Peaks of their own heights, that rise and sink a little. */
+float stands(float x){float e=(HALF-abs(x)+4.*sin(x*.05+moment()))/HALF;return sin(clamp(e*1.25,0.,1.)*1.5708);}
+/** One great round back, that swells and sinks a little. */
 float height(float x){
- float peak=.88+.10*sin(x*.062+1.+.5*sin(moment()))+.045*sin(x*.13+2.-moment())+.012*sin(x*.4+moment()*2.);
- return H0*mix(.10,peak,pow(stands(x),1.15));}
+ float peak=.93+.05*sin(x*.045+.8+.6*sin(moment()))+.02*sin(x*.1+2.-moment());
+ return H0*mix(.10,peak,pow(stands(x),1.3));}
 /** Its outline across: a long hollow back, a crest, a steep hollow face. */
 float across(float u){
  float back=clamp((u+FRONT)/(CREST+FRONT),0.,1.),face=clamp((FRONT-u)/(FRONT-CREST),0.,1.);
@@ -47,8 +47,8 @@ float map(vec3 w){vec3 p=local(w);
  d=smax(d,inside(p)+2.,3.);gId=1.;
  // The crest breaks: foam sits on it in lumps and hangs over the face.
  float lump=noise(vec3(p.x*.10,7.,uT*3.)),tall1=stands(p.x);
- float bead=length(vec2(p.y-CREST-lean(1.)*tall1-1.-3.*lump,(p.z-h+3.+3.*lump)*.8))-(3.5+8.*lump)*smoothstep(.0,.55,tall1);
- bead=max(bead-2.5*bubbles(p*1.5)+1.,abs(p.x)-HALF+8.);
+ float bead=length(vec2(p.y-CREST-lean(1.)*tall1-1.-3.*lump,(p.z-h+3.+3.*lump)*.8))-(4.5+4.*lump)*smoothstep(.0,.55,tall1);
+ bead=max(bead-1.4*bubbles(p*1.1)+.5,abs(p.x)-HALF+8.);
  if(bead*.7<d){d=bead*.7;gId=2.;}
  // Drops thrown ahead off the peaks, and up off both ends.
  for(int i=0;i<26;i++){float fi=float(i),fly=fract(h31(vec3(fi,2.,3.))+uT);
@@ -77,12 +77,12 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  float up=clamp(p.z/(H0*.88),0.,1.);
  float l=steps(clamp(mix(up,k,.35)*.92+.10*sin(p.x*.062+1.)+(face?0.:.12),0.,.999),5.);
  vec3 c=l<.5?mix(deep,SEA,l*2.):mix(SEA,glass,l*2.-1.);
- // Streaks of foam drawn up it into the crest, that run as it runs.
- float bend=p.x+9.*sin(k*2.2+p.x*.05),r=floor(bend/7.5),own=h31(vec3(r,4.,2.));
- float mid=abs(fract(bend/7.5)-.5)*2.,run=fract(k*1.3-uT+own);
- float wide=mix(.16,.62,k)*(.5+.8*own)*sin(run*3.14159);
- float streak=(1.-smoothstep(wide-.12,wide+.1,mid))*step(.28,own)*smoothstep(.04,.2,k);
- c=mix(c,FOAM,streak*(face?.92:.6));
+ // Streaks of foam drawn up it, in long curves that gather at the crest.
+ float bend=p.x*(1.-.3*k)+34.*sin(k*1.5)+5.*sin(p.x*.05+k*3.),r=floor(bend/15.),own=h31(vec3(r,4.,2.));
+ float mid=abs(fract(bend/15.)-.5)*2.,run=fract(k*.8-uT+own);
+ float wide=(.12+.2*own)*sin(run*3.14159);
+ float streak=(1.-smoothstep(wide-.06,wide+.06,mid))*step(.25,own)*smoothstep(.06,.25,k)*step(.02,wide);
+ c=mix(c,FOAM,streak*(face?.8:.55));
  c=mix(c,FOAM,smoothstep(.86,1.,k+.1*(own-.5))*.8);
  float net=bubbles(vec3(p.xy*.9,p.z*.6));
  c=mix(c,FOAM,(1.-smoothstep(.0,.34,k))*smoothstep(.42,.2,net)*.75);

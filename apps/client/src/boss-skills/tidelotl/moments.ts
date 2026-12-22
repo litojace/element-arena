@@ -36,8 +36,10 @@ function chapter(stage: Stage, m: Moment, y: number) {
       return {
         x: m.x + Math.cos(a) * far,
         y: y + Math.sin(a) * far * 0.85,
-        way: a,
-        long: 62,
+        // Little waves across the way they run, each bowed toward it.
+        way: a + Math.PI / 2,
+        long: 70,
+        bend: 12,
       };
     },
     0.5,

@@ -116,7 +116,7 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  // Every bubble of it: heaped in the middle, few and small at its ends.
  float d=1e3,own=1e3;vec2 near=vec2(0.);float size=1.;
  for(int i=0;i<64;i++){float fi=float(i),u=(h11(fi+1.)+h11(fi+90.))-1.;
-  float thin=1.-u*u,r=mix(.7,4.6,pow(h11(fi+30.),2.2))*(.35+.65*thin);
+  float thin=1.-u*u,r=mix(1.1,5.8,pow(h11(fi+30.),2.2))*(.35+.65*thin);
   vec2 c=vec2(u*57.,-9.*thin+4.5+(h11(fi+60.)-.5)*(3.+8.*thin));
   float e=length(p.xy-c)-r;d=smin(d,e,2.4);
   if(e<own){own=e;near=(p.xy-c)/r;size=r;}}
