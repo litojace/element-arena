@@ -19,6 +19,15 @@ export type G = Phaser.GameObjects.Graphics;
 export type Pt = { x: number; y: number };
 export const TAU = Math.PI * 2;
 
+/** The fallen fighter as it lies: the circle that holds it, how far it is
+ * drawn from that circle's middle (EDGE_STEPS even directions, the first to
+ * the right, then clockwise) and its own colour. */
+export interface Fallen extends InkCircle {
+  edge: readonly number[];
+  color: number;
+}
+export const EDGE_STEPS = 48;
+
 export interface KnockoutCue {
   /** Seconds after the knockout. */
   at: number;
@@ -49,10 +58,12 @@ export interface KnockoutFinish {
     front: G,
     t: number,
     rich: boolean,
-    body?: Readonly<InkCircle>,
+    body?: Readonly<Fallen>,
   ): void;
   /** How far off the ground the fallen fighter is held, in units. */
   lift?(t: number): number;
+  /** How dark the fallen fighter is drawn (0..1), their light blown out. */
+  dim?(t: number): number;
   cues: readonly KnockoutCue[];
   /** Seconds the small version takes. */
   groundLength: number;
@@ -67,7 +78,13 @@ export interface KnockoutFinish {
 }
 /** A fallen fighter of the usual size (they measure 37 to 56 across the
  * champions), lying where most do. */
-export const USUAL: Readonly<InkCircle> = { x: 6, y: -36, r: 46 };
+export const USUAL: Readonly<Fallen> = {
+  x: 6,
+  y: -36,
+  r: 46,
+  edge: Array.from({ length: EDGE_STEPS }, () => 36),
+  color: 0xe08a52,
+};
 /** The small version's half width: inside the ring under a fighter (36 px). */
 export const GROUND_REACH = 51;
 /**

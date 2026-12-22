@@ -52,7 +52,12 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
-import { circleRound, type InkCircle, type RotatedBox } from "./ink-circle";
+import {
+  circleRound,
+  reachRound,
+  type InkCircle,
+  type RotatedBox,
+} from "./ink-circle";
 import {
   drawAnyParticle,
   stepParticle,
@@ -330,6 +335,14 @@ export class FighterRig {
    * only light left out): what a bubble must hold (skins/knockout-fx.ts).
    */
   inkCircle(): InkCircle {
+    return circleRound(this.inkBoxes());
+  }
+  /** How far this pose's drawing reaches from a point (rig units from the
+   * root), in `steps` even directions (ink-circle.ts, reachRound). */
+  inkReach(from: { x: number; y: number }, steps: number) {
+    return reachRound(this.inkBoxes(), from, steps);
+  }
+  private inkBoxes() {
     const boxes: RotatedBox[] = [];
     for (const image of this.images.values())
       if (image.visible && image.width > 1)
@@ -342,7 +355,7 @@ export class FighterRig {
           height: image.height * image.scaleY,
           turn: image.rotation,
         });
-    return circleRound(boxes);
+    return boxes;
   }
   /**
    * The screen height of a point on the head (art height `art`) at rest: the

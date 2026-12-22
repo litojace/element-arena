@@ -30,18 +30,52 @@ const RIM: readonly [number, number][] = [
   [0, CORNER],
 ];
 
+/** A box's corners as drawn: cut, and turned about its joint. */
+function rimOf(b: RotatedBox) {
+  const c = Math.cos(b.turn),
+    s = Math.sin(b.turn);
+  return RIM.map(([u, v]) => {
+    const px = b.left + b.width * u,
+      py = b.top + b.height * v;
+    return { x: b.x + px * c - py * s, y: b.y + px * s + py * c };
+  });
+}
+
+/**
+ * How far the boxes reach from `from`, in `steps` even directions (the first
+ * to the right, then clockwise on screen): a pose's measured outline.
+ */
+export function reachRound(
+  boxes: readonly RotatedBox[],
+  from: { x: number; y: number },
+  steps: number,
+): number[] {
+  const rims = boxes.map(rimOf);
+  return Array.from({ length: steps }, (_, i) => {
+    const dx = Math.cos((i / steps) * Math.PI * 2),
+      dy = Math.sin((i / steps) * Math.PI * 2);
+    let far = 0;
+    for (const rim of rims)
+      rim.forEach((p, j) => {
+        // Where the ray from + t (dx, dy) crosses the side p → q.
+        const q = rim[(j + 1) % rim.length],
+          ex = q.x - p.x,
+          ey = q.y - p.y,
+          cross = dx * ey - dy * ex;
+        if (Math.abs(cross) < 1e-9) return;
+        const px = p.x - from.x,
+          py = p.y - from.y,
+          t = (px * ey - py * ex) / cross,
+          along = (px * dy - py * dx) / cross;
+        if (along >= 0 && along <= 1) far = Math.max(far, t);
+      });
+    return far;
+  });
+}
+
 /** The circle that holds every box, near the smallest there is. */
 export function circleRound(boxes: readonly RotatedBox[]): InkCircle {
-  const pts: { x: number; y: number }[] = [];
-  for (const b of boxes) {
-    const c = Math.cos(b.turn),
-      s = Math.sin(b.turn);
-    for (const [u, v] of RIM) {
-      const px = b.left + b.width * u,
-        py = b.top + b.height * v;
-      pts.push({ x: b.x + px * c - py * s, y: b.y + px * s + py * c });
-    }
-  }
+  const pts = boxes.flatMap(rimOf);
   if (!pts.length) return { x: 0, y: 0, r: 0 };
   // Ritter's circle: from two far points, grown to take in each one left out.
   const far = (p: { x: number; y: number }) =>

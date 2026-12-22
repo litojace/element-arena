@@ -8,11 +8,14 @@ import type {
   GameEvent,
   Snapshot,
 } from "../../../../packages/shared/src/index";
-import type { InkCircle } from "../animation/ink-circle";
 import { fadeInOut } from "../animation/fade-curves";
 import type { Fx } from "../fx-engine";
 import type { FinishSoundId } from "../sounds/sound-files";
-import type { KnockoutCue, KnockoutFinish } from "../skins/knockout/finish";
+import {
+  type KnockoutCue,
+  type KnockoutFinish,
+} from "../skins/knockout/finish";
+import { type PosedRig, dimFighter, fallenOf } from "../skins/knockout/fallen";
 import { KNOCKOUT_FINISHES, heldPictures } from "../skins/knockout-fx";
 
 /** Just behind or in front of a fighter: a tenth of a ground pixel. */
@@ -48,7 +51,9 @@ export interface FallenView {
   depth: number;
   hp: number;
   /** Its rig, for the room it takes up as it lies (from (x, y), lifted). */
-  rig: { inkCircle(): InkCircle };
+  rig: PosedRig;
+  /** The champion's own colour. */
+  color: number;
 }
 export type PlayCue = (
   sound: FinishSoundId,
@@ -140,7 +145,12 @@ export class KnockoutFinishes {
       ? heldPictures(finish, t / finish.length)
       : [{ at: t, alpha: 1 }];
     const whole = fx.reduced ? stillAlpha(t, finish) : 1,
-      body = fallenBody(at);
+      body = fallenOf(at.rig, (at.y - at.feetY) / at.scale, at.color);
+    const dark = pictures.reduce(
+      (sum, p) => sum + (finish.dim?.(p.at) ?? 0) * p.alpha,
+      0,
+    );
+    if (dark > 0) dimFighter(at.rig.root, dark * whole);
     for (const { at: moment, alpha } of pictures)
       finish.full(
         fx.layer(at.depth - HAIR, at.x, at.feetY, at.scale, alpha * whole),
@@ -150,11 +160,6 @@ export class KnockoutFinishes {
         body,
       );
   }
-}
-/** Its circle from the ground under it: where it lies when nothing lifts it. */
-function fallenBody(at: FallenView): InkCircle {
-  const c = at.rig.inkCircle();
-  return { x: c.x, y: c.y + (at.y - at.feetY) / at.scale, r: c.r };
 }
 /** The moment of the small version Reduce motion holds (s). */
 const GROUND_STILL = 0.42;

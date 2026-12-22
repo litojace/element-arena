@@ -1,134 +1,218 @@
 /* Lumiwick's knockout finish: Lights Out (the key moment, for approval). */
 
-import { USUAL, type KnockoutFinish, type Pt } from "./finish";
-import { arcOf, cloud, smoothLine, type Ball } from "./shapes";
+import { USUAL, type G, type KnockoutFinish, type Pt } from "./finish";
+import {
+  arcOf,
+  band,
+  cloud,
+  form,
+  groundShadow,
+  limb,
+  smoothLine,
+  type Ball,
+  type Tone,
+} from "./shapes";
 
-const INK = 0x3a1d18;
-const PAPER = 0xe8795a;
-const PAPER_LIGHT = 0xffb98a;
-const RIM = 0xb5342c;
-const GOLD = 0xffc85a;
-const SMOKE_INK = 0x5a4e5c;
-const SMOKE = { ink: SMOKE_INK, shade: 0xcfc6cf, light: 0xf6f1ee };
+const INK = 0x40170f;
+const PAPER: Tone = {
+  ink: INK,
+  dark: 0xd2502e,
+  base: 0xf68a55,
+  light: 0xffd9a0,
+};
+const RED: Tone = {
+  ink: INK,
+  dark: 0x9c2318,
+  base: 0xd8402b,
+  light: 0xff8a63,
+};
+const GOLD: Tone = {
+  ink: 0x5a3208,
+  dark: 0xdb8b22,
+  base: 0xffc64f,
+  light: 0xfff2b8,
+};
+const SMOKE: Tone = {
+  ink: 0x55495f,
+  dark: 0xbfb4c6,
+  base: 0xe9e3ee,
+  light: 0xffffff,
+};
+
+/** Her: a sky lantern, puffing her cheeks at whoever is on her right. */
+function lumiwick(g: G, x: number, y: number) {
+  const at = (u: number, v: number): Pt => ({ x: x + u, y: y + v });
+  groundShadow(g, x, 4, 40, 1.2);
+  for (const side of [-1, 1])
+    limb(
+      g,
+      smoothLine(
+        [
+          at(side * 13, 17),
+          at(side * 22, 21),
+          at(side * 26, 13),
+          at(side * 34, 17),
+        ],
+        6,
+      ),
+      (k) => 4.6 - 1.4 * k,
+      RED,
+      1.6,
+    );
+  // Tassel, flame, paper, rim.
+  limb(g, [at(0, 23), at(-1, 30), at(-3, 37)], (k) => 3 + 3 * k, RED, 1.6);
+  form(
+    g,
+    smoothLine(
+      [at(-4, -27), at(-5.4, -32), at(0, -40), at(4.6, -32), at(4, -27)],
+      5,
+    ),
+    GOLD,
+    1.8,
+  );
+  form(
+    g,
+    smoothLine(
+      [
+        at(-13, 15),
+        at(-20, 3),
+        at(-21.5, -9),
+        at(-15, -21),
+        at(0, -27),
+        at(15, -21),
+        at(21.5, -9),
+        at(20, 3),
+        at(13, 15),
+      ],
+      5,
+    ),
+    PAPER,
+    2.3,
+  );
+  g.lineStyle(1.3, RED.dark, 0.5);
+  g.strokePoints(arcOf(x, y - 5, 12, 21, 1.8, 4.5, 10));
+  g.strokePoints(arcOf(x + 3, y - 5, 14, 21, -1.35, -0.5, 6));
+  form(g, [at(-15, 14), at(15, 14), at(13.5, 22), at(-13.5, 22)], RED, 2);
+  g.lineStyle(1.7, GOLD.base, 1).lineBetween(x - 12, y + 18, x + 12, y + 18);
+  // Eyes on them, brows up, cheeks full, lips out.
+  for (const u of [-1, 12]) {
+    const e = at(u, -7);
+    g.fillStyle(INK, 1).fillEllipse(e.x, e.y, 7, 8.6);
+    g.fillStyle(GOLD.dark, 1).fillEllipse(e.x + 0.9, e.y + 0.8, 4, 5);
+    g.fillStyle(0xffffff, 1).fillCircle(e.x + 0.2, e.y + 0.2, 1.2);
+    // Lids half down: she has done this before.
+    g.fillStyle(PAPER.base, 1).fillRect(e.x - 4.4, e.y - 5.4, 9.2, 4.2);
+    g.lineStyle(2, INK, 1).lineBetween(e.x - 5, e.y - 1.4, e.x + 5, e.y - 1.8);
+    g.lineStyle(1.6, INK, 1).strokePoints(
+      arcOf(e.x + 0.4, e.y - 7, 3.8, 2.2, Math.PI + 0.4, Math.PI * 2 - 0.4, 5),
+    );
+  }
+  g.fillStyle(0xff5f70, 0.65).fillEllipse(x - 5, y + 1.6, 8, 4.8);
+  g.fillStyle(0xff5f70, 0.65).fillEllipse(x + 16, y + 1.6, 6.4, 4.8);
+  g.fillStyle(INK, 1).fillEllipse(x + 7.6, y + 4.4, 5, 5.4);
+  g.fillStyle(0x8f2f2a, 1).fillEllipse(x + 7.8, y + 4.6, 2.4, 2.8);
+}
 
 export const lightsOut: KnockoutFinish = {
   length: 1.35,
   still: 0.75,
-  reach: { w: 170, h: 170, feet: 0.9 },
+  reach: { w: 200, h: 116, feet: 0.88 },
   cues: [],
-  full(_behind, front, _t, _rich, body = USUAL) {
-    const k = body.r / USUAL.r,
-      x = body.x;
-    // The lantern hangs beside them, its candle just out.
-    const lx = x - 74 * k,
-      ly = -74 * k;
-    const at = (u: number, v: number): Pt => ({ x: lx + u, y: ly + v });
-    // Its ribbons.
-    for (const side of [-1, 1]) {
-      const r = smoothLine(
-        [
-          at(side * 17, 17),
-          at(side * 27, 22),
-          at(side * 30, 12),
-          at(side * 39, 17),
-        ],
-        6,
+  /** Their own light goes out: a warm dark, softly. */
+  dim: () => 0.72,
+  full(behind, front, _t, _rich, body = USUAL) {
+    const x = body.x,
+      lx = x - body.r - 30,
+      ly = -48;
+    lumiwick(front, lx, ly);
+    // Her breath, from her lips to them.
+    for (const [v, w, len] of [
+      [-6, 0.55, 21],
+      [0, 0.9, 28],
+      [7, 0.55, 22],
+    ])
+      front.fillStyle(0xffffff, 0.95).fillPoints(
+        band(
+          smoothLine(
+            [
+              { x: lx + 23, y: ly + 5 + v * 0.45 },
+              { x: lx + 23 + len * 0.5, y: ly + 4 + v },
+              { x: lx + 23 + len, y: ly + 7 + v * 1.3 },
+            ],
+            6,
+          ),
+          (k) => 5.4 * w * Math.sin(Math.PI * (0.12 + 0.86 * k)),
+        ),
+        true,
       );
-      front.lineStyle(7.4, INK, 1).strokePoints(r);
-      front.lineStyle(4, RIM, 1).strokePoints(r);
-    }
-    const paper = smoothLine(
+    // Where their light was: one ember, and the smoke that rises off it.
+    const up = body.edge[38] * 0.52,
+      wick = { x: x + up * 0.3, y: Math.max(-74, body.y - up) },
+      puff = { x: x + body.r + 23, y: -66 };
+    const smoke = smoothLine(
       [
-        at(-15, 18),
-        at(-24, 4),
-        at(-24, -12),
-        at(-14, -26),
-        at(0, -30),
-        at(14, -26),
-        at(24, -12),
-        at(24, 4),
-        at(15, 18),
+        wick,
+        { x: wick.x - 5, y: wick.y - 8 },
+        { x: wick.x + 4, y: Math.max(-89, wick.y - 17) },
+        { x: wick.x + 17, y: Math.max(-87, wick.y - 15) },
+        { x: (wick.x + puff.x) / 2 + 9, y: -73 },
+        { x: puff.x - 6, y: puff.y + 3 },
       ],
-      5,
+      8,
     );
-    front.fillStyle(PAPER, 1).fillPoints(paper, true);
-    front.fillStyle(PAPER_LIGHT, 0.75).fillEllipse(lx - 5, ly - 9, 26, 28);
-    front.lineStyle(1.5, RIM, 0.55);
-    front.strokePoints(arcOf(lx, ly - 5, 13, 25, 1.75, 4.55, 10));
-    front.strokePoints(arcOf(lx, ly - 5, 13, 25, -1.4, 1.4, 10));
-    front.lineStyle(2.6, INK, 1).strokePoints(paper, true, true);
-    const rim = [at(-17, 15), at(17, 15), at(15, 24), at(-15, 24)];
-    front.fillStyle(RIM, 1).fillPoints(rim, true);
-    front.lineStyle(2.4, INK, 1).strokePoints(rim, true, true);
-    front
-      .lineStyle(2, GOLD, 1)
-      .lineBetween(lx - 14, ly + 19.5, lx + 14, ly + 19.5);
-    // Her tassel.
-    front.lineStyle(7.6, INK, 1).lineBetween(lx, ly + 26, lx, ly + 38);
-    front.lineStyle(3.8, RIM, 1).lineBetween(lx, ly + 26, lx, ly + 37);
-    // Her face: one eye shut, cheeks round from the blow.
-    front.lineStyle(3, INK, 1);
-    front.strokePoints(arcOf(lx - 7, ly - 4, 4.6, 4, Math.PI, Math.PI * 2, 7));
-    front.fillStyle(INK, 1).fillEllipse(lx + 9, ly - 5, 6.6, 9);
-    front.fillStyle(0xffffff, 1).fillCircle(lx + 8, ly - 7.4, 1.7);
-    front.fillStyle(0xff8f86, 0.9).fillEllipse(lx - 12, ly + 4, 8, 5);
-    front.fillStyle(0xff8f86, 0.9).fillEllipse(lx + 16, ly + 4, 8, 5);
-    front.fillStyle(INK, 1).fillCircle(lx + 2.5, ly + 6, 3.4);
-    // Her wick, cold, and its smoke drifting over them...
-    front.fillStyle(INK, 1).fillEllipse(lx, ly - 33, 9, 6);
-    front.lineStyle(3, INK, 1).lineBetween(lx, ly - 33, lx + 1, ly - 41);
-    const px = x + 72 * k,
-      py = -70 * k;
-    const trail = smoothLine(
-      [
-        at(1, -43),
-        at(-4, -51),
-        at(8, -57),
-        { x: x - 34 * k, y: -112 * k },
-        { x: x + 4 * k, y: -98 * k },
-        { x: x + 34 * k, y: -106 * k },
-        { x: px - 12, y: py - 16 },
-      ],
-      7,
-    );
-    // Puffs, growing as they drift: smoke, never a pipe.
-    const puffs = trail
-      .filter((_, i) => i % 3 === 0)
-      .map((p, i, all): Ball => [p.x, p.y, 2.6 + (4.6 * i) / all.length]);
-    cloud(front, puffs, SMOKE, 1, 1.8);
-    // ...into a puff with her own smug face.
-    const puff: Ball[] = [
-      [-19, 4, 13],
-      [-10, -11, 14],
-      [8, -13, 14],
-      [21, 1, 13],
-      [10, 13, 13],
-      [-9, 13, 13],
-      [0, 0, 18],
+    // Thin at the wick and soft at its edges: smoke, not a pipe.
+    for (const [w, color, a] of [
+      [1.5, SMOKE.ink, 0.22],
+      [1.25, SMOKE.ink, 0.3],
+      [1, SMOKE.dark, 0.95],
+      [0.55, SMOKE.light, 0.9],
+    ] as const)
+      front.fillStyle(color, a).fillPoints(
+        band(smoke, (k) => (1.6 + 9.5 * k ** 1.4) * w),
+        true,
+      );
+    front.fillStyle(0xff7a2e, 0.35).fillCircle(wick.x, wick.y, 6);
+    front.fillStyle(INK, 1).fillCircle(wick.x, wick.y, 3.6);
+    front.fillStyle(0xffa347, 1).fillCircle(wick.x, wick.y, 2.3);
+    // It has curled into her own smug face.
+    const balls: Ball[] = [
+      [-14, 4, 10],
+      [-9, -8, 10.5],
+      [5, -11, 11],
+      [15, -1, 10.5],
+      [9, 10, 10],
+      [-5, 11, 10],
+      [0, 0, 14],
     ];
     cloud(
       front,
-      puff.map(([u, v, r]) => [px + u, py + v, r]),
+      balls.map(([u, v, r]) => [puff.x + u, puff.y + v, r]),
       SMOKE,
       1,
-      2.4,
+      2,
     );
-    front.lineStyle(3.2, INK, 1);
-    front.strokePoints(arcOf(px - 9, py - 5, 5, 4, 0.1, Math.PI - 0.1, 7));
-    front.strokePoints(arcOf(px + 9, py - 5, 5, 4, 0.1, Math.PI - 0.1, 7));
+    const { x: px, y: py } = puff;
+    front.fillStyle(SMOKE.base, 1).fillEllipse(px, py + 1, 32, 22);
+    front.lineStyle(2.3, SMOKE.ink, 1);
+    for (const u of [-7.5, 7.5]) {
+      front.strokePoints(
+        arcOf(px + u, py - 4.6, 4.4, 3.6, 0.05, Math.PI - 0.05, 7),
+      );
+      front.lineBetween(px + u - 5.2, py - 4.4, px + u + 5.2, py - 4.4);
+    }
     front.strokePoints(
       smoothLine(
         [
-          { x: px - 11, y: py + 6 },
-          { x: px - 2, y: py + 11 },
-          { x: px + 8, y: py + 8 },
-          { x: px + 14, y: py + 1 },
+          { x: px - 8, y: py + 5 },
+          { x: px - 1, y: py + 8.6 },
+          { x: px + 7, y: py + 6 },
+          { x: px + 11, y: py + 0.6 },
         ],
         5,
       ),
     );
-    front.fillStyle(0xffb3a6, 0.9).fillEllipse(px - 17, py + 3, 8, 4.6);
-    front.fillStyle(0xffb3a6, 0.9).fillEllipse(px + 18, py + 5, 7, 4.2);
+    front.fillStyle(0xf3a0a6, 0.75).fillEllipse(px - 13, py + 2.4, 6.4, 3.6);
+    front.fillStyle(0xf3a0a6, 0.75).fillEllipse(px + 15, py + 3, 5.4, 3.4);
   },
   groundLength: 1.1,
   ground() {},

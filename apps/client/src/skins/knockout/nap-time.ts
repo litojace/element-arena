@@ -1,130 +1,160 @@
 /* Snoozaku's knockout finish: Nap Time (the key moment, for approval). */
 
-import { USUAL, type KnockoutFinish } from "./finish";
-import { arcOf, cloud, smoothLine, star, type Ball } from "./shapes";
+import { USUAL, type KnockoutFinish, type Pt } from "./finish";
+import {
+  arcOf,
+  band,
+  cloud,
+  crescent,
+  form,
+  groundShadow,
+  smoothLine,
+  star,
+  type Ball,
+  type Tone,
+} from "./shapes";
 
-const INK = 0x3b2a5e;
-const PILLOW = { ink: INK, shade: 0xc9bdf0, light: 0xf4efff };
-const FLEECE = { ink: INK, shade: 0xe9d9c0, light: 0xfff6e6 };
-const QUILT = 0x6a55b8;
-const QUILT_DARK = 0x4f3d97;
-const GOLD = 0xffd65b;
+const INK = 0x33265a;
+const PILLOW: Tone = {
+  ink: INK,
+  dark: 0xb9abe6,
+  base: 0xe4dcfa,
+  light: 0xffffff,
+};
+const FLEECE: Tone = {
+  ink: INK,
+  dark: 0xe0cda8,
+  base: 0xfff3dc,
+  light: 0xffffff,
+};
+const QUILT: Tone = {
+  ink: INK,
+  dark: 0x47368c,
+  base: 0x6b57ba,
+  light: 0x9c8ae6,
+};
+const LINING: Tone = {
+  ink: INK,
+  dark: 0xa595e0,
+  base: 0xcdc1f5,
+  light: 0xf0eaff,
+};
+const GOLD: Tone = {
+  ink: 0x5a3c10,
+  dark: 0xe09c34,
+  base: 0xffd35a,
+  light: 0xfff2bd,
+};
+const RAISED = 15;
 
 export const napTime: KnockoutFinish = {
   length: 1.35,
   still: 0.6,
-  reach: { w: 150, h: 130, feet: 0.84 },
+  reach: { w: 140, h: 116, feet: 0.86 },
   cues: [],
-  /** Up on the pillow, so the quilt covers only their feet. */
-  lift: () => 23,
+  /** Up on the pillow. */
+  lift: () => RAISED,
   full(behind, front, _t, _rich, body = USUAL) {
     const x = body.x,
-      k = body.r / USUAL.r;
-    // A cloud for a pillow, all round under them.
+      // The room they really take, side to side.
+      wide = Math.max(34, Math.min(56, (body.edge[0] + body.edge[24]) / 2)),
+      k = wide / 40;
+    groundShadow(behind, x, 7, wide * 2.7, 1.7);
+    // The cloud pillow, pressed down in the middle by them.
     const pillow: Ball[] = [
-      [-58, -4, 15],
-      [-46, -20, 17],
-      [-30, -32, 18],
-      [30, -32, 18],
-      [47, -20, 17],
-      [58, -4, 15],
-      [0, -10, 34],
-      [-26, 0, 17],
-      [26, 0, 17],
+      [-41, -14, 11.5],
+      [-46, -3, 11],
+      [-30, -5, 14],
+      [-14, -1, 11],
+      [0, 0, 10.5],
+      [14, -1, 11],
+      [30, -5, 14],
+      [46, -3, 11],
+      [41, -14, 11.5],
     ];
     cloud(
       behind,
-      pillow.map(([u, v, r]) => [x + u * k, v * k, r * k]),
+      pillow.map(([u, v, r]) => [x + u * k, v, r]),
       PILLOW,
+      1,
+      2.1,
     );
-    // Snoozaku's own quilt, tucked over their lower half only.
-    const at = (u: number, v: number) => ({
-      x: x + u * k,
-      y: (v * 0.78 + 5) * k,
-    });
+    // His quilt, over them from the waist down: it rises where they do and
+    // falls to the pillow at both sides.
+    const top = Math.min(-20, body.y - RAISED + 24),
+      at = (u: number, v: number): Pt => ({ x: x + u * k, y: v });
+    const hem = smoothLine(
+      [
+        at(-42, -9),
+        at(-30, top + 7),
+        at(-13, top + 1),
+        at(4, top),
+        at(20, top + 3),
+        at(33, top + 9),
+        at(43, -8),
+      ],
+      6,
+    );
     const quilt = [
+      ...hem,
       ...smoothLine(
-        [at(-46, -14), at(-24, -23), at(4, -25), at(30, -22), at(48, -13)],
+        [
+          at(48, 5),
+          at(33, 8),
+          at(18, 5),
+          at(2, 10),
+          at(-15, 6),
+          at(-31, 9),
+          at(-47, 5),
+        ],
         6,
       ),
-      ...smoothLine(
-        [
-          at(56, 2),
-          at(50, 11),
-          at(28, 9),
-          at(8, 14),
-          at(-14, 9),
-          at(-34, 13),
-          at(-52, 8),
-          at(-53, 0),
-        ],
-        5,
-      ),
     ];
-    front.fillStyle(QUILT, 1).fillPoints(quilt, true);
-    front
-      .fillStyle(QUILT_DARK, 1)
-      .fillPoints(
-        [
-          ...smoothLine(
-            [at(-52, 3), at(-26, 4), at(4, 6), at(34, 3), at(55, 2)],
-            4,
-          ),
-          ...smoothLine(
-            [
-              at(50, 11),
-              at(28, 9),
-              at(8, 14),
-              at(-14, 9),
-              at(-34, 13),
-              at(-52, 8),
-            ],
-            4,
-          ),
-        ],
-        true,
-      );
-    front.lineStyle(2.6, INK, 1).strokePoints(quilt, true, true);
-    front.fillStyle(GOLD, 1);
-    for (const [u, v, r] of [
-      [-33, 3, 5],
-      [-7, 1, 6.2],
-      [19, 3, 5],
-      [40, 4, 3.8],
+    form(front, quilt, QUILT, 2.3);
+    // Where it folds over them.
+    front.lineStyle(1.7, INK, 0.5);
+    for (const fold of [
+      [at(-22, top + 9), at(-27, top + 18), at(-31, 6)],
+      [at(22, top + 9), at(27, top + 18), at(32, 5)],
+      [at(-3, top + 14), at(-1, top + 22), at(2, 8)],
     ])
-      front.fillPoints(star(x + u * k, v * k, r * k, 0.48), true);
-    const hem: Ball[] = [-46, -35, -23, -11, 2, 15, 27, 38, 48].map((u) => [
-      x + u * k,
-      (-14 + ((u - 2) / 48) ** 2 * 9) * k,
-      5.8 * k,
-    ]);
-    cloud(front, hem, FLEECE, 1, 1.7);
-    // One snore bubble, and the little moon off his nightcap over them.
-    const bx = x + 34 * k,
-      by = -88 * k;
-    front.fillStyle(0xcfe9ff, 0.5).fillCircle(bx, by, 17);
-    front.lineStyle(2.4, INK, 0.9).strokeCircle(bx, by, 17);
-    front
-      .lineStyle(3, 0xffffff, 0.95)
-      .strokePoints(arcOf(bx, by, 11, 11, 3.4, 4.5));
-    front.fillStyle(0xcfe9ff, 0.7).fillCircle(bx - 18, by + 19, 4.4);
-    front.lineStyle(1.8, INK, 0.8).strokeCircle(bx - 18, by + 19, 4.4);
-    const mx = x - 34 * k,
-      my = -98 * k;
-    const moon = [
-      ...arcOf(mx, my, 14, 14, 0.9, 5.1, 16),
-      ...arcOf(mx + 6.5, my - 2, 10.5, 10.5, 4.75, 1.25, 12),
-    ];
-    front.fillStyle(GOLD, 1).fillPoints(moon, true);
-    front.lineStyle(2.2, INK, 1).strokePoints(moon, true, true);
+      front.strokePoints(smoothLine(fold, 5));
     for (const [u, v, r] of [
-      [-6, -112, 5],
-      [-56, -80, 4],
-    ]) {
-      const s = star(x + u * k, v * k, r, 0.42);
-      front.fillStyle(GOLD, 1).fillPoints(s, true);
-      front.lineStyle(1.3, INK, 1).strokePoints(s, true, true);
-    }
+      [-13, top + 16, 5],
+      [11, top + 17, 5.6],
+      [-36, -3, 4],
+      [38, -2, 4],
+    ])
+      front
+        .fillStyle(GOLD.base, 1)
+        .fillPoints(star(x + u * k, v, r, 0.46), true);
+    // Turned down at the top.
+    const cuff = band(hem.slice(2, -2), (n) => 4 + 4.6 * Math.sin(n * Math.PI));
+    form(front, cuff, LINING, 1.9);
+    for (const side of [-1, 1])
+      cloud(
+        front,
+        [
+          [x + side * 48 * k - 2, 6, 4],
+          [x + side * 48 * k + 2, 6.4, 4],
+          [x + side * 48 * k, 3.4, 4],
+        ],
+        FLEECE,
+        1,
+        1.6,
+      );
+    // One snore bubble, and the moon off his cap.
+    const bx = x + Math.max(36, 29 * k),
+      by = -76;
+    front.fillStyle(0xbfe3ff, 0.5).fillCircle(bx, by, 14);
+    front.lineStyle(2.1, INK, 0.9).strokeCircle(bx, by, 14);
+    front
+      .lineStyle(2.8, 0xffffff, 0.95)
+      .strokePoints(arcOf(bx, by, 9.4, 9.4, 3.4, 4.5));
+    front.fillStyle(0xbfe3ff, 0.7).fillCircle(bx - 15, by + 15, 3.6);
+    front.lineStyle(1.6, INK, 0.85).strokeCircle(bx - 15, by + 15, 3.6);
+    form(front, crescent(x - 30 * k, -79, 11), GOLD, 1.8);
+    form(front, star(x - 7 * k, -87, 4.6, 0.46), GOLD, 1.3);
   },
   groundLength: 1.1,
   ground() {},

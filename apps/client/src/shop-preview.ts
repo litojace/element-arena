@@ -30,6 +30,7 @@ import { PreviewPerf, type PreviewPerfStats } from "./preview-perf";
 import type { AnimationPose, AnimationState } from "./animation/controller";
 import type { SkinLook } from "./creature-design";
 import { knockoutPreview } from "./skins/knockout-fx";
+import { dimFighter, fallenOf } from "./skins/knockout/fallen";
 import {
   SELECTION_PREVIEW,
   lobbyFraming,
@@ -933,14 +934,20 @@ export function mountShopPreview(
       for (const layer of [this.finishBehind, this.finishFront])
         layer.clear().setPosition(ground.x, ground.y).setScale(framing.scale);
       if (finish?.at != null) {
-        const ink = rig.inkCircle();
-        finish.finish.full(
+        const { finish: art, at } = finish;
+        art.full(
           this.finishBehind,
           this.finishFront,
-          finish.at,
+          at,
           !lowGraphics(),
-          { ...ink, y: ink.y + (y - ground.y) / framing.scale + held },
+          fallenOf(
+            rig,
+            (y - ground.y) / framing.scale + held,
+            CHARACTERS[rig.character].color,
+          ),
         );
+        const dark = art.dim?.(at) ?? 0;
+        if (dark > 0) dimFighter(rig.root, dark);
       }
       if (!drawn) {
         drawn = true;

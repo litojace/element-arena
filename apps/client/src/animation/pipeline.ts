@@ -10,13 +10,19 @@ import {
   type AnimationState,
 } from "./controller";
 import type { RigAsset } from "./assets";
-import { circleRound, type InkCircle } from "./ink-circle";
+import {
+  circleRound,
+  reachRound,
+  type InkCircle,
+  type RotatedBox,
+} from "./ink-circle";
 export interface FighterVisual {
   readonly character: CharacterId;
   readonly controller: AnimationController;
   readonly root: Phaser.GameObjects.Container;
   /** The circle round what it draws in this pose, from its root. */
   inkCircle(): InkCircle;
+  inkReach(from: { x: number; y: number }, steps: number): number[];
   trigger(
     state: AnimationState,
     now: number,
@@ -144,9 +150,15 @@ class FrameFighterVisual implements FighterVisual {
     );
   }
   inkCircle() {
+    return circleRound(this.inkBoxes());
+  }
+  inkReach(from: { x: number; y: number }, steps: number) {
+    return reachRound(this.inkBoxes(), from, steps);
+  }
+  private inkBoxes(): RotatedBox[] {
     const { x, y, displayWidth, displayHeight, originX, originY, rotation } =
       this.sprite;
-    return circleRound([
+    return [
       {
         x,
         y,
@@ -156,7 +168,7 @@ class FrameFighterVisual implements FighterVisual {
         height: displayHeight,
         turn: rotation,
       },
-    ]);
+    ];
   }
   trigger(
     state: AnimationState,

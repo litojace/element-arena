@@ -1,135 +1,205 @@
 /* The Storm Twins' knockout finish: Bad Hair Day (the key moment, for approval). */
 
 import { hash } from "../fx-timing";
-import { USUAL, type G, type KnockoutFinish, type Pt } from "./finish";
-import { arcOf, smoothLine } from "./shapes";
+import {
+  EDGE_STEPS,
+  TAU,
+  USUAL,
+  type Fallen,
+  type G,
+  type KnockoutFinish,
+  type Pt,
+} from "./finish";
+import {
+  arcOf,
+  band,
+  cloud,
+  form,
+  groundShadow,
+  limb,
+  smoothLine,
+  type Ball,
+  type Tone,
+} from "./shapes";
 
-const INK = 0x232a55;
-const PLUS = { body: 0xffc93f, light: 0xffefa6, dark: 0xd9912a };
-const MINUS = { body: 0x55b8ff, light: 0xc8efff, dark: 0x2f78d0 };
+const FIZZ: Tone = {
+  ink: 0x5d3208,
+  dark: 0xe48c1d,
+  base: 0xffc24a,
+  light: 0xfff0b4,
+};
+const CRACKLE: Tone = {
+  ink: 0x1a2a63,
+  dark: 0x2f78d0,
+  base: 0x63b6fb,
+  light: 0xd8f3ff,
+};
+/** Nothing rises past here: the name and the health bar are above. */
+const CEILING = -92;
 
-/** A twin: a little jelly with its sign over it. */
-function twin(g: G, x: number, y: number, c: typeof PLUS, plus: boolean) {
-  for (let i = 0; i < 4; i++) {
-    const u = (i - 1.5) * 8,
-      leg = smoothLine(
+/** One of the raid's two jellies, small: cloud top, bell, curled arms. */
+function twin(g: G, x: number, y: number, c: Tone, laughs: boolean) {
+  const side = laughs ? 1 : -1;
+  groundShadow(g, x, 3, 46, 1.3);
+  // Curled arms, the outer ones longest.
+  for (const [u, len, curl] of [
+    [-12, 21, -1],
+    [12, 21, 1],
+    [-6, 24, -1],
+    [6, 24, 1],
+    [0, 20, side],
+  ])
+    limb(
+      g,
+      smoothLine(
         [
-          { x: x + u, y: y + 3 },
-          { x: x + u * 1.2 + 3, y: y + 11 },
-          { x: x + u * 1.35 - 3, y: y + 18 },
-          { x: x + u * 1.5 + 2, y: y + 24 },
+          { x: x + u, y: y + 1 },
+          { x: x + u * 1.25, y: y + len * 0.5 },
+          { x: x + u * 1.3 + curl * 2, y: y + len * 0.86 },
+          { x: x + u * 1.3 + curl * 6.5, y: y + len },
+          { x: x + u * 1.3 + curl * 9, y: y + len * 0.8 },
+          { x: x + u * 1.3 + curl * 6.4, y: y + len * 0.68 },
         ],
         5,
-      );
-    g.lineStyle(6.4, INK, 1).strokePoints(leg);
-    g.lineStyle(3.2, i % 2 ? c.body : c.light, 1).strokePoints(leg);
-  }
-  const bell = [
-    ...arcOf(x, y, 20, 21, Math.PI, Math.PI * 2, 16),
-    { x: x + 20, y: y + 5 },
-    { x: x + 10, y: y + 2 },
-    { x: x + 3, y: y + 6 },
-    { x: x - 5, y: y + 2 },
-    { x: x - 13, y: y + 6 },
-    { x: x - 20, y: y + 4 },
+      ),
+      (k) => 5.4 - 2.8 * k,
+      c,
+      1.6,
+    );
+  // Its thundercloud of hair.
+  const hair: Ball[] = [
+    [x - 6, y - 26, 6.4],
+    [x + 6, y - 26, 6.2],
+    [x + 1, y - 31, 6.6],
+    [x + side * 7, y - 34, 4.4],
   ];
-  g.fillStyle(c.body, 1).fillPoints(bell, true);
-  g.fillStyle(c.light, 0.8).fillEllipse(x - 5, y - 12, 18, 9);
-  g.lineStyle(2.6, INK, 1).strokePoints(bell, true, true);
-  g.lineStyle(2.6, INK, 1);
-  for (const side of [-1, 1])
-    if (plus)
-      g.strokePoints(
-        arcOf(x + side * 7, y - 3, 3.4, 3.4, Math.PI, Math.PI * 2, 6),
-      );
-    else
-      g.lineBetween(
-        x + side * 7 - 3.6,
-        y - 4 - side * 1.4 * side,
-        x + side * 7 + 3.6,
-        y - 4,
-      );
-  g.strokePoints(
-    plus
-      ? arcOf(x, y - 1, 4, 3.6, 0.2, Math.PI - 0.2, 6)
-      : [
-          { x: x - 3, y: y + 1.4 },
-          { x: x + 3, y: y + 0.4 },
-        ],
-  );
-  // Its sign, over its head.
-  const sy = y - 33;
-  for (const [w, color] of [
-    [9, INK],
-    [4.8, c.light],
-  ] as const) {
-    g.lineStyle(w, color, 1);
-    const n = 8 + (w > 5 ? 2 : 0);
-    g.lineBetween(x - n, sy, x + n, sy);
-    if (plus) g.lineBetween(x, sy - n, x, sy + n);
+  cloud(g, hair, c, 1, 1.9);
+  // The bell, scalloped at its rim.
+  const bell = [
+    ...arcOf(x, y - 1, 21, 25, Math.PI, TAU, 22),
+    ...[1, 0, -1].flatMap((n) => arcOf(x + n * 14, y - 1, 7, 6, 0, Math.PI, 6)),
+  ];
+  form(g, bell, c, 2.2);
+  // The charge in it.
+  g.lineStyle(1.3, 0xffffff, 0.75);
+  g.strokePoints([
+    { x: x - side * 15, y: y - 5 },
+    { x: x - side * 11, y: y - 11 },
+    { x: x - side * 12.5, y: y - 15 },
+    { x: x - side * 7, y: y - 21 },
+  ]);
+  // Fizz laughs; his twin has seen better days.
+  const f = x + side * 2.5;
+  g.lineStyle(2.1, c.ink, 1);
+  for (const s of [-1, 1]) {
+    const ex = f + s * 7.4;
+    if (laughs) g.strokePoints(arcOf(ex, y - 7, 3.6, 3.8, Math.PI, TAU, 7));
+    else {
+      g.fillStyle(c.ink, 1).fillEllipse(ex, y - 7, 6.4, 6.4);
+      g.fillStyle(0xffffff, 1).fillCircle(ex - 0.8, y - 6.4, 1.2);
+      g.fillStyle(c.base, 1).fillRect(ex - 4, y - 11.4, 8, 4);
+      g.lineBetween(ex - 4.2, y - 7.6 + s * 0.9, ex + 4.2, y - 7.6 - s * 0.9);
+    }
+    g.fillStyle(0xff7d9c, 0.55).fillEllipse(ex + s * 2.4, y - 1.6, 6, 3);
   }
+  if (laughs) {
+    g.fillStyle(c.ink, 1).fillPoints(
+      arcOf(f, y - 4.4, 4.6, 6, 0, Math.PI, 9),
+      true,
+    );
+    g.fillStyle(0xff7d9c, 1).fillEllipse(f, y - 0.6, 4.4, 2.4);
+  } else
+    g.lineStyle(1.9, c.ink, 1).strokePoints(
+      arcOf(f, y + 1, 3.4, 2.6, Math.PI + 0.3, TAU - 0.3, 6),
+    );
 }
 
-/** A bolt from a to b. */
-function bolt(g: G, a: Pt, b: Pt, color: number, seed: number) {
-  const pts: Pt[] = [a];
-  for (let i = 1; i < 10; i++) {
-    const k = i / 10,
-      off = (i % 2 ? 1 : -1) * (1.5 + hash(seed + i) * 7);
-    pts.push({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k + off });
+/** The spark between them: one unbroken arc, gold at his end, blue at hers. */
+function spark(g: G, line: readonly Pt[]) {
+  const half = Math.ceil(line.length / 2);
+  for (const [w, a] of [
+    [11, 0.2],
+    [6.5, 0.45],
+    [3.4, 1],
+  ]) {
+    g.lineStyle(w, FIZZ.base, a).strokePoints(line.slice(0, half));
+    g.lineStyle(w, CRACKLE.base, a).strokePoints(line.slice(half - 1));
   }
-  pts.push(b);
-  g.lineStyle(5, INK, 0.85).strokePoints(pts);
-  g.lineStyle(2.4, color, 1).strokePoints(pts);
+  g.lineStyle(1.5, 0xffffff, 1).strokePoints([...line]);
+}
+
+/** Their own hair, on end: thin tufts out of their own outline. */
+function tufts(g: G, body: Readonly<Fallen>) {
+  const count = 16;
+  const blend = (a: number, b: number, k: number) =>
+    [16, 8, 0].reduce((n, s) => {
+      const u = (a >> s) & 255,
+        v = (b >> s) & 255;
+      return n | (Math.round(u + (v - u) * k) << s);
+    }, 0);
+  const own = body.color,
+    dark = blend(own, 0x2a1420, 0.62);
+  for (let i = 0; i < count; i++) {
+    // From one side over the top to the other, at uneven steps.
+    const w =
+        Math.PI *
+        (0.96 + (1.08 * (i + (hash(i + 3) - 0.5) * 0.7)) / (count - 1)),
+      c = Math.cos(w),
+      s = Math.sin(w),
+      step = Math.round((w / TAU) * EDGE_STEPS) % EDGE_STEPS,
+      root = body.edge[step] * 0.86,
+      long = 13 + hash(i) * 20 + (i % 3 ? 0 : 5),
+      // Pulled toward the nearer twin.
+      pull = Math.sign(c) * (7 + 8 * hash(i + 9));
+    const from = { x: body.x + c * root, y: body.y + s * root },
+      tip = {
+        x: from.x + c * long * 1.1 + pull,
+        y: Math.max(CEILING, from.y + s * long * 1.15),
+      },
+      bend = {
+        x: from.x + c * long * 0.55 - pull * 0.35,
+        y: from.y + s * long * 0.66,
+      };
+    const line = smoothLine([from, bend, tip], 6),
+      width = (k: number) => 7.4 * (1 - k) + 0.6;
+    g.fillStyle(dark, 1).fillPoints(
+      band(line, (k) => width(k) + 2.6 * (1 - k * 0.5)),
+      true,
+    );
+    g.fillStyle(own, 1).fillPoints(band(line, width), true);
+    g.fillStyle(c < 0 ? FIZZ.base : CRACKLE.base, 1).fillPoints(
+      band(line.slice(6), (k) => width(0.5 + 0.5 * k)),
+      true,
+    );
+  }
 }
 
 export const badHairDay: KnockoutFinish = {
   length: 1.35,
   still: 0.6,
-  reach: { w: 190, h: 140, feet: 0.86 },
+  reach: { w: 220, h: 116, feet: 0.88 },
   cues: [],
   full(behind, front, _t, _rich, body = USUAL) {
     const x = body.x,
-      y = body.y,
-      R = body.r;
-    // Every hair on end: tapered locks standing out all round them, their
-    // tips crackling gold and blue.
-    const locks = 15;
-    for (const pass of [0, 1, 2])
-      for (let i = 0; i < locks; i++) {
-        const w = Math.PI * (0.98 + (1.04 * i) / (locks - 1)),
-          far = R * (i % 2 ? 1.62 : 1.38) + hash(i) * 6,
-          kink = (i % 2 ? 1 : -1) * 0.07,
-          at = (r: number, turn: number): Pt => ({
-            x: x + Math.cos(w + turn) * r,
-            y: y + 6 + Math.sin(w + turn) * r,
-          });
-        const lock = (from: number, half: number): Pt[] => [
-          at(from, -half),
-          at((from + far) * 0.52, kink - half * 0.55),
-          at(far, 0),
-          at((from + far) * 0.52, kink + half * 0.55),
-          at(from, half),
-        ];
-        if (pass === 0)
-          behind
-            .lineStyle(5.2, INK, 1)
-            .strokePoints(lock(R * 0.86, 0.12), true, true);
-        else if (pass === 1)
-          behind
-            .fillStyle(i % 2 ? PLUS.body : MINUS.body, 1)
-            .fillPoints(lock(R * 0.86, 0.12), true);
-        else
-          behind
-            .fillStyle(i % 2 ? PLUS.light : MINUS.light, 1)
-            .fillPoints(lock(R * 0.92, 0.045), true);
-      }
-    // The two of them, pleased with it, a bolt between.
-    const lx = x - R - 36,
-      rx = x + R + 36;
-    bolt(front, { x: lx + 18, y: 1 }, { x: rx - 18, y: 1 }, PLUS.light, 3);
-    twin(front, lx, -26, PLUS, true);
-    twin(front, rx, -26, MINUS, false);
+      out = body.r + 34,
+      y = -30;
+    // From twin to twin, behind the fallen one.
+    const jag = Array.from({ length: 19 }, (_, i): Pt => {
+      const k = i / 18,
+        ends = Math.sin(k * Math.PI);
+      return {
+        x: x - out + 16 + (out - 16) * 2 * k,
+        y:
+          y -
+          8 -
+          44 * ends +
+          (i % 2 ? 1 : -1) * (2.4 + 3.4 * hash(i)) * Math.min(1, ends * 3),
+      };
+    });
+    spark(behind, jag);
+    tufts(behind, body);
+    twin(front, x - out, y, FIZZ, true);
+    twin(front, x + out, y, CRACKLE, false);
   },
   groundLength: 1.1,
   ground() {},
