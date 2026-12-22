@@ -11,14 +11,43 @@ import { data, saveSheet } from "./sheet-page";
 
 const [, , kind, shots, out, title, asked] = process.argv;
 const bosses = asked.split(",");
-/** Where the boss's middle is on the phone's screen (844 × 390). */
-const MIDDLE = { x: 440, y: 160 };
-/** The same up close, where the horns and tails fill the picture. */
-const CLOSE = { x: 446, y: 156 };
+interface Framing {
+  /** The boss's middle on the phone's screen (844 × 390). */
+  middle: Pt;
+  /** The same up close, where the horns and tails fill the picture. */
+  close: Pt;
+  /** How many times the phone's size it is shown up close. */
+  enlarged: number;
+}
+type Pt = { x: number; y: number };
+const FRAMING: Framing = {
+  middle: { x: 440, y: 160 },
+  close: { x: 446, y: 156 },
+  enlarged: 4,
+};
+/** The bosses that stand higher, wider or lower than that. */
+const FRAMED: Partial<Record<string, Framing>> = {
+  tidewyrm: {
+    middle: { x: 432, y: 140 },
+    close: { x: 452, y: 160 },
+    enlarged: 2.6,
+  },
+  somnara: {
+    middle: { x: 444, y: 134 },
+    close: { x: 441, y: 132 },
+    enlarged: 3.4,
+  },
+  prismatail: {
+    middle: { x: 440, y: 132 },
+    close: { x: 441, y: 141 },
+    enlarged: 3,
+  },
+};
+const framingOf = (boss: string) => FRAMED[boss] ?? FRAMING;
 
-/** The boss cut from the phone's screen; `scale`: the screenshot's own. */
-const raid = (file: string, scale: number, middle = MIDDLE) =>
-  `<i class="raid" style="background-image:url(${data(`${shots}/${file}.png`)});background-position:calc(50% - ${(middle.x - 422) * scale}px) calc(50% - ${(middle.y - 195) * scale}px)"></i>`;
+/** The boss cut from the phone's screen, shown at `scale` times its size. */
+const raid = (file: string, scale: number, middle: Pt) =>
+  `<i class="raid" style="background-image:url(${data(`${shots}/${file}.png`)});background-size:${844 * scale}px auto;background-position:calc(50% - ${(middle.x - 422) * scale}px) calc(50% - ${(middle.y - 195) * scale}px)"></i>`;
 /** One of the three views on a stand's strip. */
 const view = (file: string, at: number) =>
   `<i class="view" style="background-size:300% auto;background-image:url(${data(`${shots}/views/${file}.png`)});background-position:${at * 50}% 62%"></i>`;
@@ -38,23 +67,24 @@ const cast = (boss: string) => {
   ]
     .map(
       ([label, look]) =>
-        `<div class="row">${label}</div>${cell(380, raid(`raid/${boss}@1${look}`, 2))}${[0, 1, 2].map((at) => cell(380, view(boss + look, at))).join("")}`,
+        `<div class="row">${label}</div>${cell(380, raid(`raid/${boss}@1${look}`, 2, framingOf(boss).middle))}${[0, 1, 2].map((at) => cell(380, view(boss + look, at))).join("")}`,
     )
     .join("")}
   <div class="row">Painting</div>${cell(380, `<img class="painting" src="${data(`apps/client/src/art/raid-splash/${boss}.webp`)}">`)}
   </div>`;
 };
 const ladder = (boss: string) => {
-  const { name, ladder } = wordsOf(boss);
+  const { name, ladder } = wordsOf(boss),
+    rungs = RUNGS.filter((rung) => ladder[rung]);
   const row = (label: string, height: number, file: (rung: string) => string) =>
-    `<div class="row">${label}</div>${RUNGS.map((rung) => cell(height, file(rung))).join("")}`;
+    `<div class="row">${label}</div>${rungs.map((rung) => cell(height, file(rung))).join("")}`;
   return `<h2>${name}</h2>
-  <div class="grid" style="grid-template-columns:90px repeat(5,440px);margin:6px 0 40px">
-  <div></div>${heads(RUNGS.map((rung) => RUNG_NAMES[rung]))}
-  ${row("Today, at phone size", 340, (rung) => raid(`raid/${boss}@${rung}`, 2))}
-  ${row("New, at phone size", 340, (rung) => raid(`raid/${boss}@${rung}-a`, 2))}
-  ${row("New, enlarged", 560, (rung) => raid(`close/${boss}@${rung}-a`, 4, CLOSE))}
-  <div></div>${RUNGS.map((rung) => `<div class="words">${ladder[rung]}</div>`).join("")}
+  <div class="grid" style="grid-template-columns:90px repeat(${rungs.length},440px);margin:6px 0 40px">
+  <div></div>${heads(rungs.map((rung) => RUNG_NAMES[rung]))}
+  ${row("Today, at phone size", 340, (rung) => raid(`raid/${boss}@${rung}`, 2, framingOf(boss).middle))}
+  ${row("New, at phone size", 340, (rung) => raid(`raid/${boss}@${rung}-a`, 2, framingOf(boss).middle))}
+  ${row("New, enlarged", 560, (rung) => raid(`close/${boss}@${rung}-a`, framingOf(boss).enlarged, framingOf(boss).close))}
+  <div></div>${rungs.map((rung) => `<div class="words">${ladder[rung]}</div>`).join("")}
   </div>`;
 };
 const SHEETS: Record<
@@ -68,7 +98,7 @@ const SHEETS: Record<
   },
   ladder: {
     width: 2412,
-    lead: "All cut from real raids at 844 × 390. Top two rows: the phone's own pixels. Below: the same raid, twice as large.",
+    lead: "All cut from real raids at 844 × 390. Top two rows: the phone's own pixels. Below: the same raid, enlarged.",
     of: ladder,
   },
 };

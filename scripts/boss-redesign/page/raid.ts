@@ -55,6 +55,8 @@ export async function stageRaid({ boss, phase, form, copies }: BossForm) {
     arena.deadline = arena.time + 80;
     arena.raid.submerged = false;
     arena.raid.warnings = [];
+    // Awake: in a dream Snoozaku's face is asleep whatever its temper.
+    arena.raid.dream = undefined;
     if (copies)
       arena.raid.decoys = COPIES.slice(0, copies).map(([dx, dy], i) => ({
         id: i + 1,

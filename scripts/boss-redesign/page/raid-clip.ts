@@ -30,6 +30,8 @@ export interface Scene {
   from: [number, number];
   raiders: [number, number][];
   beats: Beat[];
+  /** Snoozaku's: no dream comes over it, so its temper shows. */
+  awake?: boolean;
   /** With `copies`: it drifts there and back between these seconds. */
   drifts?: { to: [number, number]; leaves: number; returns: number };
   /** Inkpurr's: these all through, and it stands where it's told too. */
@@ -82,6 +84,7 @@ export function playRaid(scene: Scene) {
       arena.started = true;
       if (health > 0) boss.hp = arena.raid.maxHp * health;
       holdBodies();
+      if (scene.awake) arena.raid.dream = undefined;
       arena.heroes().forEach((hero: any, i: number) => {
         [hero.x, hero.y] = scene.raiders[i];
         hero.hp = hero.maxHp ?? 100;

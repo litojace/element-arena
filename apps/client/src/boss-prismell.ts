@@ -481,6 +481,8 @@ export function prismellPlacements(
     put(p.key, p.piece, shellM, 0, 0, shellZ + (p.behind ? -0.02 : 0.05), {
       alpha: p.alpha * (1 - P.dim),
       tint: p.own ? undefined : hotTint,
+      sx: p.size ?? 1,
+      sy: p.size ?? 1,
     });
   // the heart in the coil's eye: shielded, or open and blazing
   const coreL = { x: A.core.x - A.shell.x, y: A.core.y - A.shell.y };

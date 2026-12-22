@@ -47,6 +47,17 @@ const inkRuns = (chapter: string, health: number): Scene => ({
   drifts: { to: [900, 430], leaves: 2.4, returns: 4.4 },
   near: { x: 315, y: 45, width: 225, height: 150 },
 });
+/** On open floor in the middle of its arena, the raiders in front of it. */
+const MIDDLE_FLOOR = {
+  from: [800, 440] as [number, number],
+  raiders: [
+    [770, 690],
+    [960, 660],
+  ] as [number, number][],
+};
+const TIDELOTL = { boss: "tidewyrm", ...MIDDLE_FLOOR } as const;
+const SNOOZAKU = { boss: "somnara", ...MIDDLE_FLOOR } as const;
+const PRISMELL = { boss: "prismatail", ...MIDDLE_FLOOR } as const;
 const CRAGMUFF = { boss: "grumblecrag", ...RUN_UP } as const;
 
 export const SCENES: Record<string, Scene> = {
@@ -148,6 +159,80 @@ export const SCENES: Record<string, Scene> = {
     beats: [
       { at: 0.4, attack: "curse" },
       { at: 3.6, attack: "pulse" },
+      { at: 7, health: 0 },
+    ],
+  },
+  "tidelotl-anger": { ...TIDELOTL, ...ANGER },
+  "tidelotl-attacks": {
+    ...TIDELOTL,
+    words: "A wave, bubbles, a tail slam, then a dive and back up",
+    seconds: 13,
+    health: 1,
+    beats: [
+      { at: 0.4, attack: "wave" },
+      { at: 3.4, attack: "bubbles" },
+      { at: 6, attack: "slam" },
+      { at: 8.6, attack: "dive" },
+    ],
+  },
+  "tidelotl-last-chapter": {
+    ...TIDELOTL,
+    words: "The last chapter: high tide, an undertow, and its defeat",
+    seconds: 12,
+    health: 0.3,
+    beats: [
+      { at: 0.4, attack: "hightide" },
+      { at: 4.4, attack: "undertow" },
+      { at: 8, health: 0 },
+    ],
+  },
+  "snoozaku-anger": { ...SNOOZAKU, ...ANGER, awake: true },
+  "snoozaku-attacks": {
+    ...SNOOZAKU,
+    words: "A lullaby, a trunk slam, dream bubbles, falling stars",
+    seconds: 12.5,
+    health: 1,
+    awake: true,
+    beats: [
+      { at: 0.4, attack: "lullaby" },
+      { at: 3.6, attack: "tail-splash" },
+      { at: 6.4, attack: "dream-bubbles" },
+      { at: 9.4, attack: "falling-stars" },
+    ],
+  },
+  "snoozaku-last-chapter": {
+    ...SNOOZAKU,
+    words: "The last chapter: falling stars, a thunder snore, and its defeat",
+    seconds: 11.5,
+    health: 0.3,
+    awake: true,
+    beats: [
+      { at: 0.4, attack: "falling-stars" },
+      { at: 3.6, attack: "whale-song" },
+      { at: 7.6, health: 0 },
+    ],
+  },
+  "prismell-anger": { ...PRISMELL, ...ANGER },
+  "prismell-attacks": {
+    ...PRISMELL,
+    words: "A lance of light, its fan, a crushing halo, a refraction",
+    seconds: 12.5,
+    health: 1,
+    beats: [
+      { at: 0.4, attack: "prism-lance" },
+      { at: 3.4, attack: "fan-display" },
+      { at: 6.4, attack: "halo-crush" },
+      { at: 9.4, attack: "refraction" },
+    ],
+  },
+  "prismell-last-chapter": {
+    ...PRISMELL,
+    words: "The last chapter: a glare, its fan, and its defeat",
+    seconds: 11,
+    health: 0.3,
+    beats: [
+      { at: 0.4, attack: "glare" },
+      { at: 3.6, attack: "fan-display" },
       { at: 7, health: 0 },
     ],
   },

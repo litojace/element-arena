@@ -35,6 +35,8 @@ export interface ShellPart {
   key: string;
   piece: string;
   alpha: number;
+  /** Of its painted size. */
+  size?: number;
   /** Before the shell, or behind it. */
   behind?: boolean;
   /** Its own light: Fan Display doesn't color it. */

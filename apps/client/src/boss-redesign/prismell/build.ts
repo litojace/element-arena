@@ -10,6 +10,8 @@ import type { PrismellBuild, ShellPart } from "./skeleton";
 import { TEMPER } from "./temper";
 
 const FACES = [0, 1, 2];
+/** The crest in the second chapter: its crystals only budding. */
+const BUDS = 0.87;
 
 export const BUILD: PrismellBuild = {
   at: VIEWS.map((V, view) => {
@@ -41,14 +43,16 @@ export const BUILD: PrismellBuild = {
       turned = P.turned ?? 1;
     // Fan Display: the slice that strikes fills the whole shell with its color.
     const clear = P.hot >= 0 ? P.hotGlow : 0;
-    if (phase === 3) {
+    if (phase > 1)
       out.push({
         key: "crest",
         piece: `crest_${view}`,
         // Laid down while it glares: the rays are the warning.
         alpha: turned * (1 - 0.75 * P.flash),
+        size: phase === 3 ? 1 : BUDS,
         behind: true,
       });
+    if (phase === 3) {
       // The new colors come up through the old ones as it roars.
       if (turned < 1)
         out.push({

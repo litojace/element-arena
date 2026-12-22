@@ -11,6 +11,8 @@ import { TEMPER } from "./temper";
 import { trunkTip } from "./trunk";
 
 const NONE = scaled(1);
+/** How much of its bristling fur stands up in the second chapter. */
+const HACKLES = 0.92;
 const part = (key: string, piece: string, alpha = 1): SnoozakuPart => ({
   key,
   piece,
@@ -59,10 +61,12 @@ export const BUILD: SnoozakuBuild = {
   }),
   behind(view, P, phase) {
     const out: SnoozakuPart[] = [];
-    if (phase === 3 && P.curl < 1)
-      out.push(
-        part("bristle", `bristle_${view}`, (P.turned ?? 1) * (1 - P.curl)),
-      );
+    // Its hackles: just showing in the second chapter, on end in the last.
+    if (phase > 1 && P.curl < 1)
+      out.push({
+        ...part("bristle", `bristle_${view}`, (P.turned ?? 1) * (1 - P.curl)),
+        m: scaled(phase === 3 ? 1 : HACKLES),
+      });
     if (view < 3) out.push(tail(view, P.wag ?? 0));
     return out;
   },

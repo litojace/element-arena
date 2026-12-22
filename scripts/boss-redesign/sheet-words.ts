@@ -15,7 +15,8 @@ export interface BossWords {
   name: string;
   /** What the new drawing brings from the painting. */
   design: string;
-  ladder: Record<Rung, string>;
+  /** A rung it has no drawing of its own for is left out. */
+  ladder: Partial<Record<Rung, string>>;
 }
 export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
   grumblecrag: {
@@ -43,6 +44,41 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       "3gilded": "The same temper in gold and plum.",
       "3ascendant":
         "The same temper in the Ascendant's night colors, with its ring.",
+    },
+  },
+  tidewyrm: {
+    name: "Tidelotl",
+    design:
+      "Wet turquoise skin with dark freckles and light playing over it, feathery coral gills, a cream belly, a pearl in a shell on its brow, a leaf-shaped tail fin.",
+    ladder: {
+      1: "A wide, easy smile.",
+      2: "A pout and one narrowed look. The gills lift and quiver, the skin darkens, drops leap from the water.",
+      3: "Slit pupils and a snarl. The gills flare to coral fire, the skin turns deep blue and its spots light up.",
+      "3gilded": "The same temper in gold.",
+      "3ascendant":
+        "The same temper in the Ascendant's deep-sea colors, with its coral crown.",
+    },
+  },
+  somnara: {
+    name: "Snoozaku",
+    design:
+      "Short violet fur in sunlight, a cream saddle, a trunk that grows from its brow, plump sleepy lids, a knitted nightcap of stars with a wool brim and pompom.",
+    ladder: {
+      1: "Half asleep, smiling.",
+      2: "One eye opens: somebody woke it. Its hackles rise and a dream cloud turns to storm.",
+      3: "Wide awake and cross: teeth bared, fur on end along its back, a constellation burning on its coat.",
+      "3gilded": "The same temper in gold.",
+    },
+  },
+  prismatail: {
+    name: "Prismell",
+    design:
+      "A shell of cut opal with gold seams and a crystal heart, pearly skin, a ruffled foot, purple glass beads on its feelers, big violet eyes.",
+    ladder: {
+      1: "Pleased with itself.",
+      2: "A pout, feelers back. The gold seams light up and crystals bud along the shell.",
+      3: "A tantrum: the shell burns hot pink and gold, and the crystals stand on end.",
+      "3gilded": "The same temper in gold.",
     },
   },
 };
