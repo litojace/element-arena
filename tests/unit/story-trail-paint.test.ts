@@ -38,14 +38,22 @@ const tsFiles = (dir: string): string[] =>
   );
 
 describe("the story trails' painted pictures", () => {
+  const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
+
   it("are of the painters, layout and chapters as they are now", () => {
-    const noted = JSON.parse(
-      readFileSync(PAINTED_DIR + "inputs.json", "utf8"),
-    ).inputs;
     expect(
-      noted,
+      noted.inputs,
       `A trail painter, the trail's layout or scenes, a chapter's stages, or a comic painter or den brush they borrow changed: paint again with \`${RUN}\` and commit story/world/trail/painted/`,
     ).toBe(inputsHash());
+  });
+
+  it("show the stops each trail has now", () => {
+    expect(
+      noted.stops,
+      `A chapter's stages, or its comics' places, changed: paint again with \`${RUN}\` and commit story/world/trail/painted/`,
+    ).toEqual(
+      Object.fromEntries(STORY_CHAPTERS.map((c) => [c.id, trailFrame(c).ids])),
+    );
   });
 
   it("ships a far layer and a ground for every chapter, and nothing else", () => {
