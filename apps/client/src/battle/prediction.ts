@@ -11,6 +11,7 @@ import {
   wallsAt,
 } from "../../../../packages/shared/src/index";
 import { arenaClock } from "./scene-draw";
+import { carryGale } from "../story/octave/gale-carry";
 import { predictFighter, stepRaidCarry } from "../predict-fighter";
 
 /*
@@ -39,4 +40,5 @@ export function prepareBattlePrediction() {
 export function predict(p: Fighter, input: Input, time: number) {
   const run = p === local ? stepRaidCarry(p, raidCarryNow, input, time) : input;
   predictFighter(p, run, time, !!state?.raid);
+  if (p === local && state) carryGale(p, state, time);
 }

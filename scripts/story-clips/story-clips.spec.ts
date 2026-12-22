@@ -47,6 +47,10 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
     hasTouch: true,
   });
   const page = await context.newPage();
+  // What the game's own frame loop catches and logs shows up only here.
+  page.on("console", (m) => {
+    if (m.type() === "error") console.log(`[page console] ${m.text()}`);
+  });
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await page.addInitScript(
     ([graphics, lang]) => {

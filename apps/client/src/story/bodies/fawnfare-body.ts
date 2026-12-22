@@ -2,7 +2,8 @@
  * Fawnfare in a fight: its rig (story/fawnfare/) at a champion's size, on a
  * champion's shadow. What it does comes from the room: First Tussle's steps
  * (fawnfare/tussle-look.ts), or what an escort does, the first seconds of
- * "Shh" before it (fawnfare/escort-look.ts).
+ * "Shh" before it (fawnfare/escort-look.ts); at your heel in the Octave, from
+ * how it moves (fawnfare/heel-look.ts).
  */
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
@@ -19,6 +20,7 @@ import {
 } from "../fawnfare/fawnfare-rig";
 import { drawShyLight } from "../fawnfare/shy-look";
 import { careLook, careStep, type CareStep } from "../fawnfare/escort-look";
+import { HeelLook } from "../fawnfare/heel-look";
 import { StepLine, type StepPose } from "../fawnfare/step-line";
 import { tussleLook } from "../fawnfare/tussle-look";
 import type { Facing } from "../fawnfare/placement";
@@ -39,6 +41,7 @@ type BodyLook = StepPose & { coat: number };
 interface Memo {
   tussle: StepLine<TussleStep>;
   care: StepLine<CareStep>;
+  heel: HeelLook;
   facing: Facing;
   /** When you last hit it (the room's time), and the last event read. */
   hitAt: number;
@@ -79,22 +82,25 @@ export const FAWNFARE_BODY: BodyDrawing = {
 };
 
 function remember(frame: BodyFrame) {
-  const { fx, state, body, angle } = frame;
+  const { fx, state, body, angle, x, y, time } = frame;
   let memo = memos.get(fx);
   if (!memo) {
     const lastEvent = state.events.at(-1)?.id ?? 0;
     memo = {
       tussle: new StepLine(),
       care: new StepLine(),
+      heel: new HeelLook(),
       facing: facingFor(angle),
       hitAt: -Infinity,
       lastEvent,
     };
     memos.set(fx, memo);
   }
-  const { tussle } = state.story ?? {};
+  const { tussle, octave } = state.story ?? {};
   if (tussle) memo.tussle.hear(tussle);
-  const care = careStep(state.story);
+  const care = octave
+    ? memo.heel.step(octave, x, y, time)
+    : careStep(state.story);
   if (care) memo.care.hear({ step: care.step, since: care.since });
   for (const e of state.events) {
     if (e.id <= memo.lastEvent) continue;
