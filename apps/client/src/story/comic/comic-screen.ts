@@ -81,7 +81,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
       ...page.panels.map((panel, i) =>
         buildPanel(
           panel,
-          { pose: (a) => stage.still(a), prop: (rock) => stage.prop(rock) },
+          { pose: (a) => stage.still(a), prop: (p) => stage.prop(p) },
           i,
         ),
       ),

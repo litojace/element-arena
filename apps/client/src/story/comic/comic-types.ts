@@ -113,14 +113,44 @@ export interface ComicSound {
   drift?: boolean;
 }
 
-export interface ComicProp {
-  /** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
-  rock: number;
+interface PropPlace {
   spot: PanelSpot;
   tilt?: number;
   /** Out of focus, behind a close-up. */
   soft?: boolean;
 }
+
+/** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
+export interface RockProp extends PropPlace {
+  rock: number;
+}
+
+/** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
+export interface PictureProp extends PropPlace {
+  picture: string;
+  /** In front of the cast (a bucket hanging near the eye). */
+  front?: boolean;
+  /**
+   * It moves from `at` ms on, once or a few times, then rests: a dummy
+   * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
+   * on the water, a bucket swings on its rope (story-scenery.css).
+   */
+  motion?: { kind: "wobble" | "shiver" | "bob" | "swing"; at: number };
+  /**
+   * Words lettered on it in the player's language (a scroll): the box they
+   * fill, in percent of the picture, and when they fade in.
+   */
+  words?: {
+    line: MessageKey;
+    at: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+}
+
+export type ComicProp = RockProp | PictureProp;
 
 /** Where the camera looks: a pan in percent of the panel, and a zoom. */
 export interface CameraShot {

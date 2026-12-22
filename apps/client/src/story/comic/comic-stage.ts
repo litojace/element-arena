@@ -25,10 +25,10 @@ import {
   layerPieces,
   layersOf,
   loadScenery,
-  paintedRock,
+  paintedProp,
 } from "./comic-backdrops";
 import { finalMood, finalPose } from "./comic-timing";
-import type { Comic, ComicActor, ComicPanel } from "./comic-types";
+import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
 export interface ComicYou {
@@ -59,8 +59,8 @@ export class ComicStage {
     private readonly scenery: ReadonlyMap<string, HTMLImageElement>,
   ) {}
 
-  /** Painted rocks drawn as canvases for the panels, by rock (prop()). */
-  private readonly props = new Map<number, HTMLCanvasElement>();
+  /** Painted props drawn as canvases for the panels, by picture (prop()). */
+  private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
 
   /** Whether panels play their live rigs. */
   get live() {
@@ -111,21 +111,20 @@ export class ComicStage {
   }
 
   /**
-   * A panel rock's painted picture (scenery/props.ts) as a canvas, if it
-   * has one: a panel copies it where the rock stands (comic-panel.ts
-   * placed), as it does the kit's sprite. Drawn from the decoded picture
-   * once, when first asked.
+   * A panel prop's painted picture as a canvas, if it has one: a panel
+   * copies it where the prop stands (comic-panel.ts placed), as it does the
+   * kit's sprite. Drawn from the decoded picture once, when first asked.
    */
-  prop(rock: number): HTMLCanvasElement | undefined {
-    const known = this.props.get(rock);
-    if (known) return known;
-    const picture = paintedRock(rock, this.scenery);
+  prop(prop: ComicProp): HTMLCanvasElement | undefined {
+    const picture = paintedProp(prop, this.scenery);
     if (!picture) return undefined;
+    const known = this.props.get(picture);
+    if (known) return known;
     const canvas = document.createElement("canvas");
     canvas.width = picture.naturalWidth;
     canvas.height = picture.naturalHeight;
     canvas.getContext("2d")?.drawImage(picture, 0, 0);
-    this.props.set(rock, canvas);
+    this.props.set(picture, canvas);
     return canvas;
   }
 

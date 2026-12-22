@@ -23,6 +23,9 @@ export function comicLines(comic: Comic): MessageKey[] {
       ...(panel.sounds ?? []).flatMap((s) =>
         typeof s.text === "string" ? [] : [s.text.line],
       ),
+      ...(panel.props ?? []).flatMap((p) =>
+        "picture" in p && p.words ? [p.words.line] : [],
+      ),
     ]),
     ...(page.replies ?? []).map((r) => r.line),
   ]);
