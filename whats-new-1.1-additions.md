@@ -1,9 +1,9 @@
-# What's New 1.1: draft lines to add
+# What's New 1.1: the seven added lines
 
-Draft for the owner to approve. All seven pieces are in the build being
-tested (#1597, commit f99548888). `whats-new-1.1-proposed.txt` is the approved
-text plus these lines; `reviewer-notes-1.1-proposed.txt` is the approved notes
-plus one sentence. If a piece leaves the build, its line goes too.
+Approved by the owner on 22 Dec 2026 (PT). The full texts are
+`whats-new-1.1.txt` and `reviewer-notes-1.1.txt`; this table keeps the
+Vietnamese meaning and the piece each line depends on. If a piece leaves the
+build, its line goes too.
 
 | # | Line (English) | Tiếng Việt (để duyệt) | Depends on |
 | - | --- | --- | --- |
