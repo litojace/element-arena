@@ -10,6 +10,7 @@ const lines: Lines<typeof shop> = {
   "shop.preview.kind.aura": "Hào quang",
   "shop.preview.kind.entrance": "Ra sân",
   "shop.preview.kind.victory": "Kết màn",
+  "shop.preview.kind.knockout": "Chiêu tiễn KO",
   "shop.preview.kind.title": "Danh hiệu",
   "shop.preview.kind.item": "Vật phẩm",
   "shop.preview.newLook": "Diện mạo mới cho {champion}",
@@ -1212,6 +1213,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
   "shop.reward.trails-end-entrance.text":
     "Một tảng đá rơi bịch xuống, bung ra thành len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
+  "shop.reward.woolly-boulder-finish": "Chiêu tiễn Tảng Đá Len Xù",
+  "shop.reward.woolly-boulder-finish.text":
+    "Hạ gục ai là có tảng đá len xù rơi xuống người đó. Toàn bông thôi, mà Cragmuff cứ khăng khăng là núi",
+  "shop.reward.royal-bubble-finish": "Chiêu tiễn Bong Bóng Hoàng Gia",
+  "shop.reward.royal-bubble-finish.text":
+    "Hạ gục ai là bong bóng nhấc bổng người đó lên theo lệnh vua, rồi nổ cái bóc. Tidelotl gọi đó là diễu hành",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

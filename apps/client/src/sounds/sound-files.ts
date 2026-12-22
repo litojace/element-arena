@@ -1,5 +1,8 @@
 import burstUrl from "./story-burst.m4a";
 import breezeUrl from "./story-breeze.m4a";
+import finishBoulderUrl from "./finish-boulder.m4a";
+import finishBubbleUrl from "./finish-bubble.m4a";
+import finishPopUrl from "./finish-pop.m4a";
 import humUrl from "./story-hum.m4a";
 import patterUrl from "./story-patter.m4a";
 import popUrl from "./story-pop.m4a";
@@ -16,7 +19,7 @@ import type { CueId } from "../sfx-recipes";
 
 /**
  * Recorded sounds (owner, 21 Dec: the story's sounds more real, the story
- * first): short CC0 recordings, cut and levelled (sounds/CREDITS.md has
+ * first; the knockout finishes' since): short CC0 recordings, cut and levelled (sounds/CREDITS.md has
  * each one's source, author and licence, and how it was cut). They play
  * through the effects bus like the synthesized effects (audio.ts `sfx`),
  * so the Effects slider and mute apply. All are fetched and decoded at
@@ -36,7 +39,10 @@ export type SoundId =
   | "star-2"
   | "star-3"
   | "star-fly"
-  | "stars-all";
+  | "stars-all"
+  | FinishSoundId;
+/** The knockout finishes' (knockout-sounds.ts). */
+export type FinishSoundId = "finish-boulder" | "finish-bubble" | "finish-pop";
 
 export interface SoundFile {
   url: string;
@@ -62,6 +68,9 @@ export const SOUND_FILES: Record<SoundId, SoundFile> = {
   "star-3": { url: star3Url, gain: 0.94 },
   "star-fly": { url: starFlyUrl, gain: 0.071 },
   "stars-all": { url: starsAllUrl, gain: 1.246 },
+  "finish-boulder": { url: finishBoulderUrl, gain: 0.692 },
+  "finish-bubble": { url: finishBubbleUrl, gain: 0.248 },
+  "finish-pop": { url: finishPopUrl, gain: 0.295 },
 };
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */

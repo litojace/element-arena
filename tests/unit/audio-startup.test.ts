@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
@@ -428,7 +429,9 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   // Decoded at launch, after the Lobby's song: every recording.
   await flush();
   await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  expect(audio.sounds.decoded()).toHaveLength(
+    Object.keys(SOUND_FILES).length,
+  );
   const oscillators = ctx.oscillators.length;
   ctx.currentTime = 5;
   audio.cue("star-2");
@@ -458,5 +461,7 @@ it("leaves the recordings alone with the effects off, and fetches them when they
   audio.set("effects", 0.6);
   await flush();
   await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  expect(audio.sounds.decoded()).toHaveLength(
+    Object.keys(SOUND_FILES).length,
+  );
 });

@@ -72,6 +72,7 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "Aura",
   "results.slot.entrance": "Entrada",
   "results.slot.victory": "Pose de victoria",
+  "results.slot.knockout": "Remate KO",
   "results.slot.coins": "Monedas",
   "results.slot.shards": "Fragmentos del Vacío",
   "results.reveal.bossRaids": "Raids de jefes",

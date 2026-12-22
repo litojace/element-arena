@@ -29,6 +29,7 @@ import { t } from "./i18n";
 import { PreviewPerf, type PreviewPerfStats } from "./preview-perf";
 import type { AnimationPose, AnimationState } from "./animation/controller";
 import type { SkinLook } from "./creature-design";
+import { knockoutPreview } from "./skins/knockout-fx";
 import {
   SELECTION_PREVIEW,
   lobbyFraming,
@@ -663,6 +664,9 @@ export function mountShopPreview(
     private aura!: Phaser.GameObjects.Graphics;
     /** The aura's near items, over the fighter. */
     private auraFront!: Phaser.GameObjects.Graphics;
+    /** A knockout finish's layers, behind and over the fighter. */
+    private finishBehind!: Phaser.GameObjects.Graphics;
+    private finishFront!: Phaser.GameObjects.Graphics;
     private loading = false;
     private selection = -1;
     create() {
@@ -680,6 +684,8 @@ export function mountShopPreview(
         .graphics()
         .setDepth(4)
         .setScale(previewAuraScale(framing));
+      this.finishBehind = this.add.graphics().setDepth(1);
+      this.finishFront = this.add.graphics().setDepth(4);
       this.game.canvas.setAttribute("aria-hidden", "true");
       resizeStage();
       // Selection may have changed while Phaser was booting.
@@ -857,10 +863,16 @@ export function mountShopPreview(
       // Raised or lowered onto the stage's floor line (fighter-art.ts
       // stageLift), as its still art is: the rig draws an art unit at half
       // the framing's scale.
+      const finish =
+        action === "knockout" && look.knockout
+          ? knockoutPreview(look.knockout, t, paused)
+          : null;
+      const held =
+        finish?.at != null ? (finish.finish.lift?.(finish.at) ?? 0) : 0;
       const { x } = framing,
-        y = framing.y - (raise() * framing.scale) / 2;
+        y = framing.y - (raise() * framing.scale) / 2 - held * framing.scale;
       const pose: AnimationPose = {
-        hp: 100,
+        hp: finish?.down ? 0 : 100,
         speed: 0,
         angle: Math.PI / 2,
         dash: false,
@@ -910,6 +922,15 @@ export function mountShopPreview(
           this.auraFront,
           flat,
           lift,
+        );
+      for (const layer of [this.finishBehind, this.finishFront])
+        layer.clear().setPosition(ground.x, ground.y).setScale(framing.scale);
+      if (finish?.at != null)
+        finish.finish.full(
+          this.finishBehind,
+          this.finishFront,
+          finish.at,
+          !lowGraphics(),
         );
       // Skin rings (Mythical Awakening) lie on the same floor as the aura.
       rig.groundFlat = flat;

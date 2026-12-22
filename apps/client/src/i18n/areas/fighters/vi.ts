@@ -166,10 +166,12 @@ const lines: Lines<typeof fighters> = {
   "fighters.slot.entrance": "Xuất trận",
   "fighters.slot.victory": "Chiến thắng",
   "fighters.slot.frame": "Khung",
+  "fighters.slot.knockout": "Hạ gục",
   "fighters.slot.none.aura": "Không hào quang",
   "fighters.slot.none.entrance": "Không xuất trận",
   "fighters.slot.none.victory": "Không ăn mừng",
   "fighters.slot.none.frame": "Không khung",
+  "fighters.slot.none.knockout": "Không chiêu tiễn",
   "fighters.slot.more.champion": "Thêm {n} skin {fighter}",
   "fighters.slot.more.aura": "Thêm {n} hào quang",
   "fighters.slot.more.entrance": "Thêm {n} kiểu xuất trận",
@@ -330,6 +332,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.owned": "Có {n}",
   "fighters.wardrobe.emptyRaid": "Mua đồ ở Shop hoặc kiếm từ boss raid nha.",
   "fighters.wardrobe.empty": "Mua đồ ở Shop rồi mặc ở đây nha.",
+  "fighters.wardrobe.emptyStory":
+    "Kiếm trong chế độ Cốt truyện: đủ sao một chương là có chiêu tiễn của Người Giữ chương đó.",
 
   "fighters.cart.aria.one": "Giỏ: {n} món, {coins} xu",
   "fighters.cart.aria.other": "Giỏ: {n} món, {coins} xu",

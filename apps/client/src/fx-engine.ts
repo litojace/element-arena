@@ -106,6 +106,13 @@ export interface BurstOptions {
   fixed?: boolean;
 }
 const MAX_PARTICLES = 700;
+/** Layers kept ready for Fx.layer (a finish draws on two at most). */
+const READY_LAYERS = 4;
+/**
+ * Under everything a fight draws on the ground: ArenaScene's danger zones,
+ * shadows and rings are at 0, the floor's picture at -10.
+ */
+export const GROUND_DEPTH = -1;
 /** Frames the warm-up dot is drawn in (Fx.prewarm). */
 export const FX_WARM_FRAMES = 3;
 const TAU = Math.PI * 2;
@@ -229,6 +236,9 @@ export class Fx {
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
+  /** Plain layers at a depth of the caller's, for this frame (see layer). */
+  private readonly layers: Phaser.GameObjects.Graphics[] = [];
+  private usedLayers = 0;
   private readonly particles: Particle[] = [];
   private readonly decals: Decal[] = [];
   private readonly lastEmit = new Map<string | number, number>();
@@ -292,6 +302,8 @@ export class Fx {
       softDepth: 3.55,
     };
     this.current = this.top;
+    // Two knockout finishes' worth, made now so none is made in a fight.
+    for (let i = 0; i < READY_LAYERS; i++) this.addLayer();
     const ev = scene.events;
     ev.on(PRE_UPDATE, this.begin, this);
     ev.on(POST_UPDATE, this.end, this);
@@ -325,6 +337,8 @@ export class Fx {
     this.used = 0;
     this.usedFloor = 0;
     this.usedSoft = 0;
+    for (let i = 0; i < this.usedLayers; i++) this.layers[i].clear();
+    this.usedLayers = 0;
     this.work = emptyStats();
     this.decorArea = 0;
     this.decor.length = 0;
@@ -380,6 +394,22 @@ export class Fx {
       this.bands.set(edge, band);
     }
     this.current = band;
+  }
+
+  private addLayer() {
+    const g = battleCurves(this.scene.add.graphics());
+    this.layers.push(g);
+    return g;
+  }
+  /**
+   * A normal-blend layer of its own at `depth` for this frame, everything on
+   * it at `alpha`: for a drawing that sorts with the fighters, or lies under
+   * the danger zones (GROUND_DEPTH). Its origin is (x, y), one unit `scale`.
+   */
+  layer(depth: number, x: number, y: number, scale: number, alpha = 1) {
+    const g = this.layers[this.usedLayers] ?? this.addLayer();
+    this.usedLayers++;
+    return g.setDepth(depth).setPosition(x, y).setScale(scale).setAlpha(alpha);
   }
 
   private end() {
@@ -470,6 +500,7 @@ export class Fx {
       this.decalLayer,
       this.floor,
       this.floorSolid,
+      ...this.layers,
       ...(this.vignette ? [this.vignette] : []),
       ...(this.wash ? [this.wash] : []),
       ...(this.flashFill ? [this.flashFill] : []),

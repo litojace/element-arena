@@ -8,6 +8,7 @@ import {
   CUE_SOUNDS,
   SOUND_FILES,
   SoundLibrary,
+  type FinishSoundId,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
 import { COMIC_RECORDINGS } from "../../apps/client/src/story/comic/comic-sounds";
@@ -26,8 +27,10 @@ const STAR_CUES = ["star-1", "star-2", "star-3", "star-fly", "stars-all"];
  * in full (PR #1505, 21 Dec). The recipes' noise makes them vary by about
  * a decibel from one rendering to the next.
  */
+/** The finishes' are measured live: tests/visual/finish-sounds.spec.ts. */
+type StorySoundId = Exclude<SoundId, FinishSoundId>;
 const MEASURED: Record<
-  SoundId,
+  StorySoundId,
   { phone: number; full: number; recipePhone: number; recipeFull: number }
 > = {
   "story-hum": {
@@ -111,7 +114,8 @@ const MEASURED: Record<
 };
 const db = (gain: number) => 20 * Math.log10(gain);
 /** A recording's level in the game, through a phone's range. */
-const phone = (id: SoundId) => MEASURED[id].phone + db(SOUND_FILES[id].gain);
+const phone = (id: StorySoundId) =>
+  MEASURED[id].phone + db(SOUND_FILES[id].gain);
 
 describe("the story's recorded sounds", () => {
   it("names a recording for every cue the story plays", () => {
@@ -147,7 +151,7 @@ describe("the story's recorded sounds", () => {
   });
 
   it("plays each at its recipe's level, the hum under the KRUMP", () => {
-    for (const id of Object.keys(SOUND_FILES) as SoundId[]) {
+    for (const id of Object.keys(MEASURED) as StorySoundId[]) {
       const m = MEASURED[id];
       const gain = db(SOUND_FILES[id].gain);
       if (id === "story-hum" || id === "story-sour") {

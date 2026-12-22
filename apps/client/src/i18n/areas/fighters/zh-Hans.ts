@@ -165,10 +165,12 @@ const lines: Lines<typeof fighters> = {
   "fighters.slot.entrance": "入场",
   "fighters.slot.victory": "胜利",
   "fighters.slot.frame": "头像框",
+  "fighters.slot.knockout": "击倒",
   "fighters.slot.none.aura": "无光环",
   "fighters.slot.none.entrance": "无入场",
   "fighters.slot.none.victory": "无胜利动作",
   "fighters.slot.none.frame": "无头像框",
+  "fighters.slot.none.knockout": "无击倒特效",
   "fighters.slot.more.champion": "还有 {n} 款{fighter}皮肤",
   "fighters.slot.more.aura": "还有 {n} 款光环",
   "fighters.slot.more.entrance": "还有 {n} 款入场",
@@ -323,6 +325,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.owned": "已拥有 {n}",
   "fighters.wardrobe.emptyRaid": "去商店购买，或打团本Boss获得。",
   "fighters.wardrobe.empty": "在商店买了就能在这里穿啦。",
+  "fighters.wardrobe.emptyStory":
+    "在故事模式里赢取：集齐一章的全部星星，就能拿到那位守护者的击倒特效。",
 
   "fighters.cart.aria.one": "购物车：{n} 件，{coins} 金币",
   "fighters.cart.aria.other": "购物车：{n} 件，{coins} 金币",

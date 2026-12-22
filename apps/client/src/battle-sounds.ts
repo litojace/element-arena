@@ -65,17 +65,23 @@ export function ownCastCall(abilityId: string, me: string): SoundCall | null {
   };
 }
 
+/** Where a spot on the court is heard: its pan, and 1 (here) to 0.5 (far). */
+export function heardFrom(spot: { x: number; y: number }, view: SoundView) {
+  const dx = spot.x - (view.x ?? MIDDLE.x),
+    dy = spot.y - (view.y ?? MIDDLE.y);
+  return {
+    pan: Math.max(-1, Math.min(1, dx / 700)) * 0.6,
+    near: 1 - Math.min(1, Math.hypot(dx, dy) / 1400) * 0.5,
+  };
+}
+
 /** The sound of a battle event for this player, or null for silence. */
 export function eventSound(
   event: GameEvent,
   view: SoundView,
 ): SoundCall | null {
   const mine = !!view.me && event.owner === view.me;
-  const from = { x: view.x ?? MIDDLE.x, y: view.y ?? MIDDLE.y };
-  const dx = event.x - from.x,
-    dy = event.y - from.y;
-  const pan = Math.max(-1, Math.min(1, dx / 700)) * 0.6;
-  const near = 1 - Math.min(1, Math.hypot(dx, dy) / 1400) * 0.5;
+  const { pan, near } = heardFrom(event, view);
   const call = (
     recipe: SfxRecipe,
     key: string,

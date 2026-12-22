@@ -1,0 +1,305 @@
+// Knockout finishes (docs/knockout-finishes.md): whose plays and when, that
+// every one ships with its art and sounds, stays in its bounds, comes in and
+// out without a jump, and that the small version can't pass for a danger
+// zone (no wide even disc or ring).
+import { describe, expect, it, vi } from "vitest";
+import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+import {
+  KEEPER_KNOCKOUT,
+  STORY_KNOCKOUTS,
+} from "../../packages/shared/src/journey";
+import { RAID_SLOTS, WORN_SLOTS } from "../../packages/shared/src/raid";
+import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { CHAPTER_1 } from "../../packages/shared/src/story/chapters/c1";
+import {
+  KnockoutFinishes,
+  finishFor,
+} from "../../apps/client/src/battle/knockout-finish";
+import { GROUND_DEPTH, type Fx } from "../../apps/client/src/fx-engine";
+import {
+  FINISH_RECIPES,
+  finishCall,
+} from "../../apps/client/src/knockout-sounds";
+import {
+  GROUND_REACH,
+  KNOCKOUT_FINISHES,
+  knockoutPreview,
+} from "../../apps/client/src/skins/knockout-fx";
+
+interface Drawn {
+  x: number;
+  y: number;
+  /** Half width and half height. */
+  rx: number;
+  ry: number;
+  alpha: number;
+  filled: boolean;
+}
+/** A Graphics that notes every shape's bounds. */
+function recorder() {
+  const drawn: Drawn[] = [];
+  let fill = 1,
+    line = 1;
+  const add = (x: number, y: number, rx: number, ry: number, f: boolean) => {
+    for (const n of [x, y, rx, ry, fill, line])
+      if (!Number.isFinite(n)) throw new Error(`not finite: ${[x, y, rx, ry]}`);
+    drawn.push({ x, y, rx, ry, alpha: f ? fill : line, filled: f });
+  };
+  const points = (pts: { x: number; y: number }[], f: boolean) => {
+    const xs = pts.map((p) => p.x),
+      ys = pts.map((p) => p.y);
+    const [l, r] = [Math.min(...xs), Math.max(...xs)],
+      [t, b] = [Math.min(...ys), Math.max(...ys)];
+    add((l + r) / 2, (t + b) / 2, (r - l) / 2, (b - t) / 2, f);
+  };
+  const g: any = {
+    fillStyle: (_: number, a = 1) => ((fill = a), g),
+    lineStyle: (_w: number, _c: number, a = 1) => ((line = a), g),
+    fillCircle: (x: number, y: number, r: number) => (add(x, y, r, r, true), g),
+    strokeCircle: (x: number, y: number, r: number) => (
+      add(x, y, r, r, false),
+      g
+    ),
+    fillEllipse: (x: number, y: number, w: number, h: number) => (
+      add(x, y, w / 2, h / 2, true),
+      g
+    ),
+    strokeEllipse: (x: number, y: number, w: number, h: number) => (
+      add(x, y, w / 2, h / 2, false),
+      g
+    ),
+    fillPoints: (p: any) => (points(p, true), g),
+    strokePoints: (p: any) => (points(p, false), g),
+    lineBetween: (a: number, b: number, c: number, d: number) => (
+      points(
+        [
+          { x: a, y: b },
+          { x: c, y: d },
+        ],
+        false,
+      ),
+      g
+    ),
+    beginPath: () => g,
+    arc: (x: number, y: number, r: number) => (add(x, y, r, r, false), g),
+    strokePath: () => g,
+  };
+  return { g, drawn };
+}
+const FINISHES = Object.entries(KNOCKOUT_FINISHES);
+const fighter = (id: string, knockout?: string) => ({
+  id,
+  raidLook: knockout ? { knockout } : undefined,
+});
+const ko = (over: object = {}) =>
+  ({
+    id: 1,
+    kind: "hit",
+    x: 100,
+    y: 200,
+    color: 0,
+    ko: true,
+    target: "b",
+    source: "a",
+    ...over,
+  }) as any;
+const state = (over: object = {}) =>
+  ({
+    phase: "intermission",
+    players: [
+      fighter("a", "royal-bubble-finish"),
+      fighter("b", "woolly-boulder-finish"),
+    ],
+    ...over,
+  }) as any;
+
+describe("the finishes' items", () => {
+  it("have a slot of their own, are Legendary, and are never on sale", () => {
+    expect(RAID_SLOTS).toContain("knockout");
+    expect(WORN_SLOTS).toContain("knockout");
+    for (const item of STORY_KNOCKOUTS) {
+      expect(item.slot).toBe("knockout");
+      expect(cosmeticTier(item.id)).toBe("legendary");
+      expect(LOOK_ITEMS.some((i) => i.id === item.id)).toBe(false);
+    }
+  });
+  it("each have their art, and no art is without its item", () => {
+    expect(FINISHES.map(([id]) => id).sort()).toEqual(
+      STORY_KNOCKOUTS.map((i) => i.id).sort(),
+    );
+  });
+  it("Cragmuff's comes with every star of chapter 1", () => {
+    const last = CHAPTER_1.chests.at(-1)!;
+    expect(last.stars).toBe(24);
+    expect(last.reward.items?.map((i) => i.id)).toContain(
+      KEEPER_KNOCKOUT.cragmuff.id,
+    );
+  });
+});
+
+describe("whose finish plays", () => {
+  it("the one worn by whoever is credited, not the fallen one's", () => {
+    expect(finishFor(ko(), state())).toBe(
+      KNOCKOUT_FINISHES["royal-bubble-finish"],
+    );
+  });
+  it.each([
+    ["a hit that knocks no one out", ko({ ko: false }), state()],
+    ["a knockout nobody is credited with", ko({ source: undefined }), state()],
+    ["the closing ring", ko({ source: "ring" }), state()],
+    ["your own doing", ko({ source: "b" }), state()],
+    ["a raid or the Spire", ko(), state({ raid: {} })],
+    ["none worn", ko(), state({ players: [fighter("a"), fighter("b")] })],
+    [
+      "one this app doesn't know",
+      ko(),
+      state({ players: [fighter("a", "later-finish")] }),
+    ],
+  ])("none for %s", (_, event, s) => {
+    expect(finishFor(event, s)).toBeNull();
+  });
+});
+
+describe("playing one", () => {
+  const at = { x: 400, y: 300, feetY: 330, scale: 0.7, depth: 2.03, hp: 0 };
+  function stage(phase: string, reduced = false) {
+    const layers: any[] = [];
+    const fx = {
+      reduced,
+      lavish: !reduced,
+      layer: (
+        depth: number,
+        x: number,
+        y: number,
+        scale: number,
+        alpha = 1,
+      ) => {
+        const r = recorder();
+        layers.push({ depth, x, y, scale, alpha, drawn: r.drawn });
+        return r.g;
+      },
+    } as unknown as Fx;
+    const play = vi.fn();
+    const shows = new KnockoutFinishes(play);
+    shows.note(ko(), state({ phase }), 1000);
+    return { shows, fx, play, layers };
+  }
+  it("a round's end: the full show, sorted right at the fallen fighter", () => {
+    const { shows, fx, play, layers } = stage("intermission");
+    shows.draw(fx, "b", at, 1500);
+    expect(layers).toHaveLength(2);
+    for (const l of layers) {
+      expect(l).toMatchObject({ x: 400, y: 330 });
+      // Within one ground pixel: fighters in front stay in front.
+      expect(Math.abs(l.depth - at.depth)).toBeLessThan(1 / 10_000);
+    }
+    expect(shows.lift("b", 1700, false)).toBeGreaterThan(10);
+    expect(shows.lift("a", 1700, false)).toBe(0);
+    shows.draw(fx, "b", at, 2100);
+    expect(play.mock.calls.map((c) => c[0])).toEqual([
+      "finish-bubble",
+      "finish-pop",
+    ]);
+    // Over: nothing more is drawn or held.
+    const before = layers.length;
+    shows.draw(fx, "b", at, 3000);
+    shows.draw(fx, "b", at, 1500);
+    expect(layers).toHaveLength(before);
+    expect(shows.lift("b", 1700, false)).toBe(0);
+  });
+  it("others still fighting: the small one, under the danger zones, and no lift", () => {
+    const { shows, fx, layers } = stage("playing");
+    shows.draw(fx, "b", at, 1300);
+    expect(layers).toHaveLength(1);
+    // Where they fell, not where they are now; zones are at depth 0.
+    expect(layers[0]).toMatchObject({ depth: GROUND_DEPTH, x: 100, y: 230 });
+    expect(GROUND_DEPTH).toBeLessThan(0);
+    expect(shows.lift("b", 1300, false)).toBe(0);
+  });
+  it("Reduce motion: one held picture that fades in and out", () => {
+    const { shows, fx, layers } = stage("intermission", true);
+    for (const now of [1010, 1600, 1900, 2500]) shows.draw(fx, "b", at, now);
+    const [a, , b, , c, , d] = layers;
+    expect(b.drawn).toEqual(c.drawn);
+    expect(a.alpha).toBeLessThan(0.1);
+    expect(b.alpha).toBe(1);
+    expect(d.alpha).toBeLessThan(0.2);
+  });
+  it("ends when the fallen fighter is up again (the next round)", () => {
+    const { shows, fx, layers } = stage("intermission");
+    shows.draw(fx, "b", { ...at, hp: 100 }, 1500);
+    expect(layers).toHaveLength(0);
+  });
+});
+
+describe.each(FINISHES)("%s", (id, finish) => {
+  const times = (length: number) =>
+    Array.from({ length: Math.ceil(length * 60) }, (_, i) => i / 60);
+  it("is about a second long, its sounds inside it", () => {
+    expect(finish.length).toBeLessThanOrEqual(1.6);
+    expect(finish.groundLength).toBeLessThanOrEqual(1.2);
+    for (const c of finish.cues) expect(c.at).toBeLessThan(finish.length);
+    for (const c of finish.groundCues)
+      expect(c.at).toBeLessThan(finish.groundLength);
+    for (const c of [...finish.cues, ...finish.groundCues])
+      expect(FINISH_RECIPES[c.sound]).toBeDefined();
+  });
+  it("draws finite shapes, with fewer at Low", () => {
+    let rich = 0,
+      low = 0;
+    for (const t of times(finish.length)) {
+      const a = recorder(),
+        b = recorder();
+      finish.full(a.g, a.g, t, true);
+      finish.full(b.g, b.g, t, false);
+      rich += a.drawn.length;
+      low += b.drawn.length;
+      expect(a.drawn.length, `${id} at ${t}`).toBeLessThan(260);
+    }
+    expect(low).toBeLessThan(rich);
+  });
+  it("leaves nothing standing at its end", () => {
+    for (const draw of [
+      (g: any) => finish.full(g, g, finish.length - 0.001, true),
+      (g: any) => finish.ground(g, finish.groundLength - 0.001, true),
+    ]) {
+      const { g, drawn } = recorder();
+      draw(g);
+      for (const d of drawn)
+        expect(d.alpha * Math.min(d.rx, d.ry)).toBeLessThan(1.5);
+    }
+    if (finish.lift) expect(finish.lift(finish.length)).toBeCloseTo(0);
+  });
+  it("keeps the small one inside the fallen fighter's footprint, of small pieces only", () => {
+    for (const t of times(finish.groundLength)) {
+      const { g, drawn } = recorder();
+      finish.ground(g, t, true);
+      for (const d of drawn) {
+        expect(Math.abs(d.x) + d.rx, `${t}`).toBeLessThanOrEqual(GROUND_REACH);
+        // A zone or a safe spot is one wide even shape.
+        expect(d.rx, `${t}`).toBeLessThan(GROUND_REACH / 3);
+      }
+    }
+  });
+  it("shows on the Wardrobe's stage, held still when paused", () => {
+    expect(knockoutPreview(id, 0, false)).toMatchObject({
+      down: false,
+      at: null,
+    });
+    expect(knockoutPreview(id, 1, false)).toMatchObject({ down: true });
+    expect(knockoutPreview(id, 0, true)).toMatchObject({
+      down: true,
+      at: finish.still,
+    });
+  });
+});
+
+it("a finish's sound: quieter while others fight, and from its side", () => {
+  const spot = { x: 1400, y: 450 },
+    ear = { me: "a", x: 400, y: 450 };
+  const full = finishCall("finish-pop", spot, ear, false),
+    small = finishCall("finish-pop", spot, ear, true);
+  expect(small.volume).toBeLessThan(full.volume);
+  expect(small.priority).toBe(1);
+  expect(full.pan).toBeGreaterThan(0);
+});

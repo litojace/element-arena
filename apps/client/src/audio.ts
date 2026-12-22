@@ -18,6 +18,7 @@ import {
   CUE_SOUNDS,
   SoundLibrary,
   SOUND_FILES,
+  type FinishSoundId,
   type SoundId,
 } from "./sounds/sound-files";
 import type { CueId } from "./sfx-recipes";
@@ -28,6 +29,7 @@ import {
   type SoundCall,
   type SoundView,
 } from "./battle-sounds";
+import { finishCall } from "./knockout-sounds";
 // The soundtrack's recordings (music-files.ts), quiet until one is decoded,
 // and synthesized combat effects (sfx-recipes.ts).
 /**
@@ -600,6 +602,15 @@ export class AudioManager {
   /** A battle event's sound (cast, hit, knockout, orb, hazard...). */
   event(event: GameEvent, view: SoundView) {
     this.sfx(eventSound(event, view));
+  }
+  /** A knockout finish's sound, where it plays (battle/knockout-finish.ts). */
+  finish(
+    sound: FinishSoundId,
+    spot: { x: number; y: number },
+    view: SoundView,
+    small: boolean,
+  ) {
+    this.sfx(finishCall(sound, spot, view, small), sound);
   }
   private countdownSecond = 0;
   /** A tick on each second of the countdown, and "Fight" when it ends. */

@@ -1,0 +1,145 @@
+/**
+ * Plays a knockout finish (skins/knockout-fx.ts) over the fighter who was
+ * just knocked out: the finish worn by whoever the server credits with the
+ * knockout. Drawing only, through the effects engine's layers: it never
+ * touches the fight, its timing or the camera (docs/knockout-finishes.md).
+ */
+import type {
+  GameEvent,
+  Snapshot,
+} from "../../../../packages/shared/src/index";
+import { fadeInOut } from "../animation/fade-curves";
+import { GROUND_DEPTH, type Fx } from "../fx-engine";
+import type { FinishSoundId } from "../sounds/sound-files";
+import {
+  KNOCKOUT_FINISHES,
+  type KnockoutCue,
+  type KnockoutFinish,
+} from "../skins/knockout-fx";
+
+/** Just behind or in front of a fighter: a tenth of a ground pixel. */
+const HAIR = 1e-5;
+/** Reduce motion: the held picture's fades, as shares of its time. */
+const STILL_FADE = 0.2;
+
+interface Show {
+  finish: KnockoutFinish;
+  /** The full show (the knockout ended the round), or the small one. */
+  full: boolean;
+  start: number;
+  /** Where they fell (the small version stays there). */
+  x: number;
+  y: number;
+  /** Cues still to play. */
+  cues: KnockoutCue[];
+}
+/** The fallen fighter as the scene draws it this frame. */
+export interface FallenView {
+  x: number;
+  y: number;
+  /** The ground under its feet. */
+  feetY: number;
+  /** Screen units per rig unit. */
+  scale: number;
+  depth: number;
+  hp: number;
+}
+export type PlayCue = (
+  sound: FinishSoundId,
+  spot: { x: number; y: number },
+  small: boolean,
+) => void;
+
+/**
+ * The finish a hit's knockout plays, or null: none for a knockout nobody
+ * else is credited with (the closing ring, overtime), and none in raids and
+ * the Spire (the Story's stages in those rooms included), where a boss's
+ * fall has its own ending.
+ */
+export function finishFor(
+  event: GameEvent,
+  state: Pick<Snapshot, "players" | "raid"> | null | undefined,
+): KnockoutFinish | null {
+  if (event.kind !== "hit" || !event.ko || !event.target || !state) return null;
+  if (state.raid || !event.source || event.source === event.target) return null;
+  const by = state.players.find((p) => p.id === event.source);
+  const worn = by?.raidLook?.knockout;
+  return (worn && KNOCKOUT_FINISHES[worn]) || null;
+}
+
+export class KnockoutFinishes {
+  /** The show over each fallen fighter, by its id. */
+  private readonly shows = new Map<string, Show>();
+
+  constructor(private readonly play: PlayCue) {}
+
+  /** A battle event: starts a show if it is a knockout with a finish. */
+  note(event: GameEvent, state: Snapshot | null | undefined, now: number) {
+    const finish = finishFor(event, state);
+    if (!finish) return;
+    const full = state!.phase !== "playing";
+    this.shows.set(event.target!, {
+      finish,
+      full,
+      start: now,
+      x: event.x,
+      y: event.y,
+      cues: [...(full ? finish.cues : finish.groundCues)],
+    });
+  }
+  clear() {
+    this.shows.clear();
+  }
+  /** How far a show holds this fighter off the ground now, in rig units. */
+  lift(id: string, now: number, reduced: boolean) {
+    const show = this.shows.get(id);
+    if (!show?.full || !show.finish.lift) return 0;
+    const t = (now - show.start) / 1000;
+    if (t >= show.finish.length) return 0;
+    if (!reduced) return show.finish.lift(t);
+    return show.finish.lift(show.finish.still) * stillAlpha(t, show.finish);
+  }
+  /** This frame of the show over fighter `id`, if there is one. */
+  draw(fx: Fx, id: string, at: FallenView, now: number) {
+    const show = this.shows.get(id);
+    if (!show) return;
+    const { finish, full } = show;
+    const t = (now - show.start) / 1000;
+    // Up again (a new round): what is left of a full show has no one to
+    // play over.
+    if (
+      t >= (full ? finish.length : finish.groundLength) ||
+      (full && at.hp > 0)
+    ) {
+      this.shows.delete(id);
+      return;
+    }
+    while (show.cues.length && show.cues[0].at <= t)
+      this.play(show.cues.shift()!.sound, full ? at : show, !full);
+    const rich = fx.lavish;
+    if (!full) {
+      const alpha = fx.reduced
+        ? fadeInOut(t / finish.groundLength, 0.2, 0.3)
+        : 1;
+      // The small version stays where they fell.
+      const feet = show.y + (at.feetY - at.y);
+      finish.ground(
+        fx.layer(GROUND_DEPTH, show.x, feet, at.scale, alpha),
+        fx.reduced ? GROUND_STILL : t,
+        rich,
+      );
+      return;
+    }
+    const alpha = fx.reduced ? stillAlpha(t, finish) : 1;
+    finish.full(
+      fx.layer(at.depth - HAIR, at.x, at.feetY, at.scale, alpha),
+      fx.layer(at.depth + HAIR, at.x, at.feetY, at.scale, alpha),
+      fx.reduced ? finish.still : t,
+      rich,
+    );
+  }
+}
+/** The moment of the small version Reduce motion holds (s). */
+const GROUND_STILL = 0.42;
+const stillAlpha = (t: number, finish: KnockoutFinish) =>
+  fadeInOut(t / finish.length, STILL_FADE, STILL_FADE);
