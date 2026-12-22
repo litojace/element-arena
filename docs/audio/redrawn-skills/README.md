@@ -44,14 +44,59 @@ picture already has its sound, on time:
 - **Frost Breath:** the blowing stops with the breath, then `breath-end` fades
   with the last of the fog.
 
-## The joined clip
+## Coilemur: no change so far
 
-`terradon-voltkit-tidefin.mp4` (26.4 s): the four moves that change, each with
-the approved sound, then the new one.
+Picture: `claude/skills-upgrade-a` at eeb6e0ec2. **Static Clamp** waits for
+its bigger burst.
+
+- **Magnet Lash:** the clank and pull are its loudest moment, on the hit.
+- **Coil Swipe:** each swipe has its buzz and clank.
+- **Live Wire:** a jolt at each shock; `wire-off` twangs as the wire parts.
+
+## Wombolder (`wombolder.patch`)
+
+Picture: `claude/skills-upgrade-c` at f043dc463.
+
+- **Rump Bump:** the bank of earth it shoves out crumbles 0.12 s on.
+- **Burrow Rush:** on a hit, the earth it pushed breaks off and its clods land
+  0.15 to 0.35 s after the bump. A rush that meets nobody is as before.
+- **Bush Boomerang, Grudge Thump:** no change. The whir, the turn, the catch
+  and the two stamps fall on their pictures.
+
+## Auralynx (`auralynx.patch`)
+
+Picture: `claude/skills-upgrade-b` at 60c101f44 (the light's bands got softer
+ends since, at 4738984f9; nothing moved).
+
+- **Prism Shot:** the prism breaks wherever it lands, on somebody or not, with
+  its colours ringing. A miss had no landing sound.
+- **Shatter Paw:** the crystal paw breaks up 0.2 s after it lands.
+- **Prism Jab, Facet Guard:** no change. The guard folds as its crystals sink.
+
+## Astrabun: no change
+
+Picture: `claude/skills-upgrade-b` at 60c101f44.
+
+- **Mochi Pound:** the mallet is drawn landing 0.07 s (two frames) after the
+  press; the damage, the damage number and the knock are at the press. The
+  knock stays there, with the damage: a phone plays sound a little late, so a
+  later knock would trail the mallet.
+- **Mallet Bop, Sticky Mochi:** the knock and the splat are on the hit; the
+  mochi that holds only fades.
+- **Moon Hop** was not filmed: its change is look only, at the same timing.
+
+## The joined clips
+
+Each move with the approved sound, then the new one:
+
+- `terradon-voltkit-tidefin.mp4` (26.4 s): four moves.
+- `wombolder-auralynx.mp4` (17 s): four moves, Prism Shot on a hit and on a
+  miss.
 
 ## Applying the patches
 
-`git am` on `claude/for-1-1-sounds` (checked at 84ba07ef0), in this order:
+`git am` on `claude/for-1-1-sounds` (checked at f581e3f38), in this order:
 `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
-then in `redrawn-skills/`: `terradon.patch`, `voltkit.patch`, `tidefin.patch`.
-Each of those in `redrawn-skills/` also goes on alone.
+then in `redrawn-skills/`: `terradon.patch`, `voltkit.patch`, `tidefin.patch`,
+`wombolder.patch`, `auralynx.patch`. Each of those in `redrawn-skills/` also
+goes on alone.
