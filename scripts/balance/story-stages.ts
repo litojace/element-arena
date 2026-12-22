@@ -15,15 +15,19 @@
  * STORY_ALLY_OVERRIDE (JSON, e.g. {"targetWeight":0.2}) tries other numbers
  * for the ally rule (packages/shared/src/story/allies.ts) in this run, and
  * STORY_KEEPER_OVERRIDE (e.g. {"health":1.5}) for the Keeper stage's;
+ * STORY_ESCORT_OVERRIDE (e.g. {"fawnfare":{"health":200}}) for who is guarded;
  * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
  * {"c1-t3":{"foes":[…]}}) tries other rows for a stage.
  */
 import { FIGHTER_IDS } from "../../packages/shared/src/index.ts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog.ts";
+import type { StoryChapter } from "../../packages/shared/src/story/types.ts";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale.ts";
 import {
   STORY_ALLY,
   STORY_KEEPER,
 } from "../../packages/shared/src/story/allies.ts";
+import { STORY_ESCORTS } from "../../packages/shared/src/story/escort.ts";
 import { storyRoomPlan } from "../../packages/shared/src/story/room-plan.ts";
 import { BotBrain, type BotLevel } from "../../apps/server/src/bot.ts";
 import {
@@ -31,6 +35,8 @@ import {
   seatStory,
   storyRoomBuilt,
 } from "../../apps/server/src/story/story-room.ts";
+
+(STORY_CHAPTERS as StoryChapter[]).push(FINALE_CHAPTER);
 
 const level = process.argv[2] as BotLevel;
 const games = +(process.argv[3] ?? 40);
@@ -44,6 +50,12 @@ Object.assign(
   STORY_KEEPER,
   JSON.parse(process.env.STORY_KEEPER_OVERRIDE ?? "{}"),
 );
+const escorts = JSON.parse(process.env.STORY_ESCORT_OVERRIDE ?? "{}") as Record<
+  string,
+  object
+>;
+for (const [id, row] of Object.entries(STORY_ESCORTS))
+  Object.assign(row, escorts[id]);
 const rows = JSON.parse(process.env.STORY_STAGE_OVERRIDE ?? "{}") as Record<
   string,
   object
@@ -54,7 +66,7 @@ for (const chapter of STORY_CHAPTERS)
 
 for (const chapter of STORY_CHAPTERS)
   for (const stage of chapter.stages) {
-    if (only && !only.includes(stage.id)) continue;
+    if (only ? !only.includes(stage.id) : chapter === FINALE_CHAPTER) continue;
     const probe = storyRoomPlan(stage, encore, 0, FIGHTER_IDS[0]);
     if (!storyRoomBuilt(probe)) continue;
     let wins = 0,
