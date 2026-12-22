@@ -21,7 +21,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROUND = resolve(process.env.ROUND ?? "skill-sfx/kit.json");
 const OUT = resolve(process.env.OUT ?? "skill-sfx");
 const MUSIC = !!process.env.MUSIC;
-/** ONLY=today (in a checkout of main, say) or ONLY=new: that file alone. */
+/** ONLY=today (in a checkout of main, say) ONLY=new, or ONLY=game
+ * (the game's other sounds with today's skills): that file alone. */
 const ONLY = process.env.ONLY;
 const VERSIONS = ONLY ? [ONLY] : ["today", "new"];
 const BEDS = process.env.BEDS?.split(",").map(Number);
