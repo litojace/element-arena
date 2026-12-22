@@ -55,6 +55,14 @@ const MIDDLE_FLOOR = {
     [960, 660],
   ] as [number, number][],
 };
+/** It keeps its place, its face to raiders on its lower right. */
+const FACE_TO_FACE = {
+  stays: true,
+  raiders: [
+    [960, 600],
+    [800, 690],
+  ] as [number, number][],
+};
 const TIDELOTL = { boss: "tidewyrm", ...MIDDLE_FLOOR } as const;
 const SNOOZAKU = { boss: "somnara", ...MIDDLE_FLOOR } as const;
 const PRISMELL = { boss: "prismatail", ...MIDDLE_FLOOR } as const;
@@ -164,7 +172,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
-  "tidelotl-anger": { ...TIDELOTL, ...ANGER, stays: true },
+  "tidelotl-anger": { ...TIDELOTL, ...ANGER, ...FACE_TO_FACE },
   "tidelotl-attacks": {
     ...TIDELOTL,
     words: "A wave, bubbles, a tail slam, then a dive and back up",
@@ -188,7 +196,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 8, health: 0 },
     ],
   },
-  "snoozaku-anger": { ...SNOOZAKU, ...ANGER, awake: true, stays: true },
+  "snoozaku-anger": { ...SNOOZAKU, ...ANGER, awake: true, ...FACE_TO_FACE },
   "snoozaku-attacks": {
     ...SNOOZAKU,
     words: "A lullaby, a trunk slam, dream bubbles, falling stars",
@@ -214,7 +222,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 7.6, health: 0 },
     ],
   },
-  "prismell-anger": { ...PRISMELL, ...ANGER, stays: true },
+  "prismell-anger": { ...PRISMELL, ...ANGER, ...FACE_TO_FACE },
   "prismell-attacks": {
     ...PRISMELL,
     words: "A lance of light, its fan, a crushing halo, a refraction",
@@ -238,7 +246,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
-  "lumiwick-anger": { ...LUMIWICK, ...ANGER, stays: true },
+  "lumiwick-anger": { ...LUMIWICK, ...ANGER, ...FACE_TO_FACE },
   "lumiwick-attacks": {
     ...LUMIWICK,
     words: "A dive, embers falling, a gust, a ring of flame",
