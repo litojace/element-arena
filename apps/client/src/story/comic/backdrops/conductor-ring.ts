@@ -14,6 +14,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
       near: [{ picture: "ring-lever", anchor: "left" }],
     },
     ground: "painted",
+    light: "moon",
   },
   /** The top while the Twins argue: every coil live. */
   "ring-storm": {
@@ -23,6 +24,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
       near: [{ picture: "ring-coil", anchor: "left" }],
     },
     ground: "painted",
+    light: "moon",
   },
   /** The top after it, over the barrier's copper cap. */
   "ring-clear": {
@@ -32,6 +34,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
       near: [{ picture: "ring-cap" }],
     },
     ground: "painted",
+    light: "moon",
   },
   /** The same, by a coil that has gone silent. */
   "ring-silent": {
@@ -41,15 +44,18 @@ export const CONDUCTOR_RING_BACKDROPS = {
       near: [{ picture: "ring-coil-still", anchor: "left" }],
     },
     ground: "painted",
+    light: "moon",
   },
   /** Close on a face or the ribbon: only its sky, out of focus. */
   "ring-storm-close": {
     layers: { far: [{ picture: "coilworks-far-soft" }] },
     ground: "none",
+    light: "moon",
   },
   "ring-clear-close": {
     layers: { far: [{ picture: "coilworks-far-clear-soft" }] },
     ground: "none",
+    light: "moon",
   },
   /** The south stair at dawn, the long road beyond it. */
   "ring-stair": {
@@ -59,5 +65,6 @@ export const CONDUCTOR_RING_BACKDROPS = {
       near: [{ picture: "ring-cap" }],
     },
     ground: "painted",
+    light: "moon",
   },
 } satisfies Record<string, Backdrop>;

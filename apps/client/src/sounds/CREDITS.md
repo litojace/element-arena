@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapters 2 and 4, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapters 2, 3, 4 and 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -74,6 +74,24 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-muffled.m4a` | Voices, too muffled to be words | `crowd_shouting.ogg`, 1–3.2 s, 3 semitones down, only what is under about 400 Hz | StarNinjas | <https://opengameart.org/content/crowd-shoutingspeaking-ambience> | CC0 |
 | `story-gasp.m4a` | A breath, drawn in and held | `breath_02.ogg` (from `80-CC0-creature-sfx-2.zip`), 0–0.3 s | rubberduck | <https://opengameart.org/content/80-cc0-creture-sfx-2> | CC0 |
 | `story-fountain.m4a` | The Plaza's fountain (chapters 4, 5, 7 and the finale) | `sfx100v2_loop_water_02.ogg` (from `sfx_100_v2.zip`), 2.3–5 s | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-thunder.m4a` | Fizz's thunder: a sharp clap (chapter 7) | `rain-thunder.ogg`, 22.42–24.9 s, without its lowest rumble | WuxiaScrub | <https://opengameart.org/content/rain-long-thunder> | CC0 |
+| `story-grumble.m4a` | Crackle's thunder: a low roll | `sfx100v2_thunder_01.ogg` (from `sfx_100_v2.zip`), 0.55–4.5 s, run 1.25 times as fast | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-current.m4a` | Current in a wire and a transformer | `machine_02.ogg` (from `sfx_loops.zip`), five turns, without its highs | rubberduck | <https://opengameart.org/content/30-cc0-sfx-loops> | CC0 |
+| `story-static.m4a` | A sock's tiny spark | `spark.wav`, 0.115–0.2 s | BMacZero | <https://opengameart.org/content/electricity-sound-effects-0> | CC0 |
+| `story-clang.m4a` | Voltkit meeting the tail | `bong1.wav`, with `metal_hit_01.ogg` (from `100-CC0-wood-metal-SFX.zip`) at its start | BMacZero (iron); rubberduck (knock) | <https://opengameart.org/content/metal-impact-sounds>, <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
+| `story-buzz.m4a` | The current holding them together | `continuousspark.wav`, six turns, without its highs | BMacZero | <https://opengameart.org/content/electricity-sound-effects-0> | CC0 |
+| `story-power-down.m4a` | The town going dark | `powerdown.wav` | faxcorp | <https://opengameart.org/content/electricity-game-sound-pack> | CC0 |
+| `story-tram-bell.m4a` | The tram's bell | `bell_ding1.wav`, run 1.5 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
+| `story-fray.m4a` | The ribbon fraying | `spark.wav`, eight times, 0.8 to 1.7 times as fast | BMacZero | <https://opengameart.org/content/electricity-sound-effects-0> | CC0 |
+| `story-lever.m4a` | Switch three's lever | `clank1.wav`, 0.05–0.5 s, run at 0.75, then `thud3.wav` at 0.8 | BMacZero | <https://opengameart.org/content/mechanical-sounds>, <https://opengameart.org/content/metal-impact-sounds> | CC0 |
+| `story-tail-slide.m4a` | A long tail reeled in over a roof | `saw.ogg` (from `sfx_loops.zip`), 0.49–0.74 s, three times, at about half speed, without its highs | rubberduck | <https://opengameart.org/content/30-cc0-sfx-loops> | CC0 |
+| `story-rain.m4a` | Rain on the town | `1.ogg` (from `Rain OGG.zip`), 2–5.2 s | Ylmir | <https://opengameart.org/content/rain-loopable> | CC0 |
+| `story-rain-ends.m4a` | The rain stopping | `1.ogg` (from `Rain OGG.zip`), 8–11.6 s | Ylmir | <https://opengameart.org/content/rain-loopable> | CC0 |
+| `story-guitar.m4a` | Amp's chord, and the stage's, a second late | `guitar-1.wav`, 1–2.6 s | AntumDeluge | <https://opengameart.org/content/guitar-0> | CC0 |
+| `story-band.m4a` | The band, a little out of time, then in time | `guitar-1.wav`, 0.36–1 s, over `kick0.ogg`, `snare0.ogg` and `shaker.ogg` (from `52_cc0_drums_and_synths_.zip`) | AntumDeluge (guitar); fvcalderan (drums) | <https://opengameart.org/content/guitar-0>, <https://opengameart.org/content/52-cc0-drums-and-synths> | CC0 |
+| `story-two-throats.m4a` | The twins' one note, together | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to B5, over `ghostly_humming.ogg`, 5.85–7.03 s and 35.05–36.2 s, stretched and held at B4 | StarNinjas (bell); Nocturnal_Vanguard (voices) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-answer.m4a` | The answer to the Keepers' TI: the small hum's voice, a little flat | `ghostly_humming.ogg`, 1.1–2.9 s (as `story-mm.m4a`), stretched, led up from A4 to 35 cents under C5 | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-answer-far.m4a` | The answer's end, heard from far off | The last 0.9 s of the same, without its lows | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 
 ## How they were made
 
@@ -90,6 +108,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4) and `cut-shared-notes.py` (the notes every chapter tunes); all but the first share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); all but the first share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

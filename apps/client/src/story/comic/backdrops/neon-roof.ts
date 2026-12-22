@@ -12,6 +12,7 @@ export const NEON_ROOF_BACKDROPS = {
       near: [{ picture: "coilworks-rain" }],
     },
     ground: "painted",
+    light: "moon",
   },
   "neon-roof-close": {
     layers: {
@@ -19,5 +20,6 @@ export const NEON_ROOF_BACKDROPS = {
       mid: [{ picture: "neon-roof-soft" }],
     },
     ground: "painted",
+    light: "moon",
   },
 } satisfies Record<string, Backdrop>;

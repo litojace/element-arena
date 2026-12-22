@@ -15,6 +15,7 @@ export const SWITCHYARD_BACKDROPS = {
       near: [{ picture: "coilworks-rain" }],
     },
     ground: "painted",
+    light: "moon",
   },
   "magnet-yard": {
     layers: {
@@ -26,5 +27,6 @@ export const SWITCHYARD_BACKDROPS = {
       ],
     },
     ground: "painted",
+    light: "moon",
   },
 } satisfies Record<string, Backdrop>;

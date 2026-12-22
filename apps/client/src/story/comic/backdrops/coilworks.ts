@@ -17,6 +17,7 @@ const wide = (town: string, far: string): Backdrop => ({
     near: [{ picture: "coilworks-wire" }],
   },
   ground: "painted",
+  light: "moon",
 });
 
 export const COILWORKS_BACKDROPS = {
@@ -32,6 +33,7 @@ export const COILWORKS_BACKDROPS = {
       near: [{ picture: "coilworks-basket", anchor: "left" }],
     },
     ground: "painted",
+    light: "moon",
   },
   "coilworks-street-close": {
     layers: {
@@ -39,11 +41,13 @@ export const COILWORKS_BACKDROPS = {
       mid: [{ picture: "coilworks-street-soft" }],
     },
     ground: "painted",
+    light: "moon",
   },
   /** Up from the street: the rooftops, the Ring and the storm over them. */
   "coilworks-sky": {
     layers: { far: STORM, mid: [{ picture: "coilworks-rooftops" }] },
     ground: "none",
+    light: "moon",
   },
   /** The tram stop, its near rail across the foot of the frame. */
   "coilworks-stop": {
@@ -53,10 +57,12 @@ export const COILWORKS_BACKDROPS = {
       near: [{ picture: "coilworks-rail" }],
     },
     ground: "painted",
+    light: "moon",
   },
   /** The works floor: the band's eight chairs, one empty. */
   "coilworks-floor": {
     layers: { mid: [{ picture: "coilworks-floor" }] },
     ground: "painted",
+    light: "moon",
   },
 } satisfies Record<string, Backdrop>;
