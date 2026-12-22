@@ -18,7 +18,7 @@ Read, in this order:
    reopen them**: you play as yourself, in your own champion and skin; the
    tone is funny with heart; Fawnfare's name; the Vietnamese names (Nốt
    Thứ Tám, Thú Giữ Nốt, Tiếng Ngân, lệch tông, vờn) and the seven region
-   names; 9,440 coins; the Mythical-tier aura and entrance as the prize;
+   names; 9,440 coins (9,300 since the trim, 05-rewards.md); the Mythical-tier aura and entrance as the prize;
    `--mode-story` green; level 7. And three from 18 Dec:
    - **The story and its pictures are detailed, beautiful, gripping and
      professional** (owner, 11:25 AM PT: "làm cho người chơi cứ muốn chơi
@@ -35,7 +35,7 @@ Read, in this order:
 3. [01-world-bible.md](01-world-bible.md): the world, your Keeper, your
    champions' arcs.
 4. Your chapter's page in [02-chapters.md](02-chapters.md): its region,
-   leads, the Keeper's fear, its ten stages, its story phase, its place in
+   leads, the Keeper's fear, its eight stages, its story phase, its place in
    the hunt, its clue, its moment and its cliffhanger, and the mystery
    thread table ("The mystery thread": which questions your chapter opens
    and which it answers). That page is the brief. Keep its stage kinds and
@@ -63,6 +63,16 @@ Write the commit you checked against at the top.
 
 ## The document, section by section
 
+**Since 22 Dec** (the trim, as chapter 1's): eight stages and 24 stars a
+chapter, about 14–16 main panels, and three things every chapter has that
+[chapter-2.md](chapter-2.md) shows filled in: the **build list** right
+under the header (the rows as data, what each stage needs that main has or
+hasn't, the phase's numbers, the allies' hints, the comic's cast, backdrops
+and sounds; missing pieces by their number in
+[08-missing-rules.md](08-missing-rules.md)), the **"Previously"** panel,
+and the black frame **"In the dark"** after the Keeper's note (02, "The
+hunt").
+
 Use these headings, in this order. Lengths are what chapter 1 needed.
 
 ### 0. Header
@@ -81,7 +91,7 @@ The Keeper's raid id is the old name (`tidewyrm` is Tidelotl: CLAUDE.md,
 
 ### 1. The chapter as a stage list
 
-The form that ships first. A short table: the ten stages in trail order,
+The form that ships first. A short table: the eight stages in trail order,
 the comic between each pair (panel numbers from section 10), and which
 trail stage opens each side stage.
 
@@ -123,7 +133,7 @@ A table: **Who · Drawn as · Where · Personality**.
 
 ### 4. Main quests
 
-Eight, one per trail stage: **# · Quest · Steps · Stage · Opens**. A main
+Eight; a quest whose stage the trim cut stays as walking and talk: **# · Quest · Steps · Stage · Opens**. A main
 quest pays through its stage; talking and walking steps pay nothing.
 Steps are of the kinds `quests.ts` will hold: `talk`, `reach`, `find`,
 `carry`, `stage` (04-systems.md, section 1).
@@ -151,7 +161,7 @@ muted). Two or three need a Plaza toy (a dash-jump, a pad) to reach.
 
 ### 7. The stages
 
-Ten rows, the 02 page's stages filled in:
+Eight rows, the 02 page's stages filled in:
 
 | Stage | Name | Kind | Court | The fight | Rule | ★ 2 (skill) | ★ 3 (story) |
 | ----- | ---- | ---- | ----- | --------- | ---- | ----------- | ----------- |
@@ -161,7 +171,7 @@ Ten rows, the 02 page's stages filled in:
   is beside you, and how it is won (first to two rounds, three waves,
   hold for 12 s).
 - **Kinds:** `duel`, `teams`, `ffa`, `waves`, `elite`, `keeper`
-  (02-chapters.md). At most two one-on-one stages (T1 and T6).
+  (02-chapters.md). At most two one-on-one stages.
 - **Rules:** only from the budget in 02-chapters.md, and no rule twice in
   one chapter. Orb Rush and Crown Hill stages say that their bots take the
   objective hint (04-systems.md, section 3); arcade rules off the
@@ -305,14 +315,15 @@ it is in six languages, in the player's own skin, and light.
 
 | Part                  | Panels | Must have                                                                                       |
 | --------------------- | -----: | ----------------------------------------------------------------------------------------------- |
-| Opening, before T1    |    5–8 | panel 1 is the **establishing shot**: the region wide, its landmark and its trouble in one view |
+| Opening, before T1    |    3–4 | panel 1 is the **establishing shot**: the region wide, its landmark and its trouble in one view |
 | Between two stages    |    1–3 | each moves the plot or a character on; never only a joke                                        |
-| The Keeper, before T8 |    2–3 | the Keeper's first full appearance, full width                                                  |
-| The Keeper, after T8  |    4–6 | one **quiet panel**, no joke, no lettered sound                                                 |
-| Closing               |    2–3 | the Keeper's note lettered                                                                      |
-| Cliffhanger           |    1–3 | section 9, part 4; then the next-chapter card                                                   |
+| The Keeper, before T8 |    1–2 | the Keeper's first full appearance, full width                                                  |
+| The Keeper, after T8  |    2–4 | one **quiet panel**, no joke, no lettered sound                                                 |
+| Closing               |      1 | the Keeper's note lettered                                                                      |
+| Cliffhanger           |    1–2 | section 9, part 4; then the next-chapter card                                                   |
 
-About 18–25 panels a chapter. Lengths: the opening plays in under 60 s,
+About 14–16 main panels a chapter, with the replies and the side stops'
+set-ups besides. Lengths: the opening plays in under 60 s,
 a between-stages beat under 15 s, the after-T8 and closing parts under
 90 s together, at a reading pace (a player who taps on goes faster).
 
@@ -455,7 +466,7 @@ could not check.
 ## Before you hand it in
 
 - [ ] Every section above, in order.
-- [ ] The ten stages match 02's page in kind and rule, and the rule
+- [ ] The eight stages match 02's page in kind and rule, and the rule
       budget holds; at most two one-on-one stages.
 - [ ] Every star goal is a fact the server counts.
 - [ ] The story phase can be lost (except chapter 1's), restarts at the

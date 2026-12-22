@@ -20,8 +20,8 @@ pass are checked on origin/main `d774f6f` (18 Dec, 8:18 AM PT).
 ## The chapter as a stage list
 
 The form that reaches players first ([04-systems.md](04-systems.md),
-"Order", step 6): the chapter's card on the world map opens a trail of ten
-stops, with the comic between them (panel numbers from "Sample panels",
+"Order", step 6): the chapter's card on the world map opens a trail of
+eight stops, with the comic between them (panel numbers from "Sample panels",
 below). What a main quest does in the region (poke the boulder, follow
 Wombolder into the Dig) is a panel here.
 
@@ -289,7 +289,7 @@ Notes:
   T4's foes are role Echoes.
 - **Encore** (after a stage's third star): every bot at Hard; Cragmuff at
   the Encore setting of the party rule (section 3a: a party of two
-  people's health and rhythm, no self-revive). No coins; the chapter's ten
+  people's health and rhythm, no self-revive). No coins; the chapter's eight
   Encores ring its stamp ([02-chapters.md](02-chapters.md), "Encore").
 - Picking a fighter: the pick room, as for any match. Pets come along, and
   their powers work, as in every fight where no enemy is a person
@@ -823,18 +823,19 @@ settled (02-chapters.md); everything else is a working name.
 
 From [05-rewards.md](05-rewards.md), which has the reasons:
 
-| For                                      | Coins     | Also                                                                                             |
-| ---------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
-| First clear of T1–T5 and T7 (six stages) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                         |
-| First clear of T8                        | 150       | 200 XP; 8 shards; the title **Cragmuff's Bestie** (vi: Bestie của Cragmuff); the chapter's stamp |
-| First clear of S2                        | 50        | 100 XP; 2 shards                                                                                 |
-| The four side quests                     | 30 each   | 20 XP each; a Notebook page each                                                                 |
-| All eight amber chips                    | 60        | the page "Amber"                                                                                 |
-| Star chest, 8 stars                      | 80        |                                                                                                  |
-| Star chest, 16 stars                     | 120       | the portrait frame **Stonewool** (Epic)                                                          |
-| Star chest, 24 stars                     | 200       | the chapter's stamp turns gold                                                                   |
-| **The chapter, everything done**         | **1,080** | 980 XP, 22 shards, a title, a frame, five Notebook pages                                         |
-| Friendship: Wombolder and Terradon       |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                    |
+| For                                      | Coins     | Also                                                                                                                       |
+| ---------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| First clear of T1–T5 and T7 (six stages) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                                                   |
+| First clear of T8                        | 150       | 200 XP; 8 shards; the title **Cragmuff's Bestie** (vi: Bestie của Cragmuff); the chapter's stamp                           |
+| First clear of S2                        | 50        | 100 XP; 2 shards                                                                                                           |
+| The four side quests                     | 30 each   | 20 XP each; a Notebook page each                                                                                           |
+| All eight amber chips                    | 60        | the page "Amber"                                                                                                           |
+| Star chest, 6 stars                      | 60        |                                                                                                                            |
+| Star chest, 12 stars                     | 100       | the **Stonewool frame** (Epic)                                                                                             |
+| Star chest, 18 stars                     | 140       | 10 shards                                                                                                                  |
+| Star chest, 24 stars                     | 200       | the **Trail's End entrance** (Legendary); the chapter's stamp turns gold                                                   |
+| **The chapter, everything done**         | **1,180** | 980 XP, 32 shards, a title, a frame, an entrance, five Notebook pages; 1,000 coins and 900 XP of it in the stage-list form |
+| Friendship: Wombolder and Terradon       |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                                              |
 
 Each is paid once per account, ever. A replay pays what a bot match pays
 (25 XP) and can add stars. Encores pay no coins and no extra XP: the
@@ -843,22 +844,12 @@ title **Perfect Pitch** and the frame **Encore**
 ([05-rewards.md](05-rewards.md)). In the stage-list form, the side quests'
 120 coins and the chips' 60 wait for the region.
 
-**The trim's rewards** (21 Dec; CLAUDE.md, "Rewards"). Cutting T6 and S1
-takes 120 first-clear coins (70 and 50), 200 XP and 4 shards off the
-chapter: 1,080 coins all told, 900 from its stages and chests in the
-stage-list form. That is fine:
-
-- The coins were paid for two stages that are no longer there: each
-  remaining stage pays what it did (50, the Keeper 150), so the chapter
-  pays about the same per stage played (how long each stage takes is not
-  measured yet, below).
-- The star chests keep their coins (80, 120, 200) and the same share of
-  the stars as main's 10/20/30 of 30 (33/67/100%): 8, 16 and 24 of 24.
-  The top chest stays a mastery goal, every star, as it was by design
-  (LEAD's decision, 21 Dec).
-- 1,080 coins is about a fifth of a Legendary skin (5,500), and the
-  title, the frame and the stamp only this chapter gives are unchanged.
-- Farming: every amount is paid once per account, ever, as before.
+**The trim's rewards.** Cutting T6 and S1 took 120 first-clear coins, 200
+XP and 4 shards off the chapter. Main then moved the chests from 8/16/24
+stars to 6/12/18/24 and put the shards and the entrance in them
+(docs/story-rewards.md on main, which has the reasons and the measured
+fight times); this table is main's (`chapters/c1.ts`, checked at `3637f73`,
+22 Dec).
 
 XP rose in the second pass (the review's point 15: a story stage paid less
 XP a minute than a lost PvP match); coins are unchanged.
@@ -883,9 +874,8 @@ stages (T1, T2, T4, T5, T6, S2), as the review's reviewer counted. The
 trim below brings it down.
 
 **The trim** (LEAD's OK, 21 Dec) is in this file: T6 and S1 cut, T4's
-foes role Echoes, 14 panels, chests at 8/16/24. The stage rows on main (`chapters/c1.ts`) follow once PR #1503
-merges, since one of its tests opens T6; the story tables hold no
-player's rows yet (checked 21 Dec), so no migration is needed.
+foes role Echoes, 14 panels. The stage rows on main (`chapters/c1.ts`)
+have it too, with the chests at 6/12/18/24.
 
 ## What was checked, and what was not
 

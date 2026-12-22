@@ -29,17 +29,17 @@ Còn hệ Hào quang không có Thú Giữ Nốt vì nó không phải một n�
 tiếng ngân khi hai nốt gặp nhau, tức là do chính những ai vờn nhau tạo ra.
 Game đã có sẵn manh mối: pet Sproutling "ngân nga hồi máu cho bạn".
 
-**Mỗi chương** (30–45 phút): 10 màn có sao (8 màn chính, 2 màn phụ) và
+**Mỗi chương** (khoảng 20–30 phút lần đầu, ước tính): 8 màn có sao và
 truyện tranh ngắn bỏ qua được; sau này thêm một vùng đi bộ tự do bằng
 công nghệ Plaza, 4 nhiệm vụ phụ và 8 món sưu tầm. Màn boss là chính trận
 raid của boss đó, bạn với hai tướng đồng hành, thêm một pha chỉ có trong
 cốt truyện, nơi cơ chế quen thuộc của raid đổi ý nghĩa (chương 1: thiên
 thạch chung rơi xuống đầu Cragmuff, và bạn chọn bước vào đứng cùng nó).
 
-**Phần thưởng** (chỉ xu, mảnh và đồ trang trí, không có sức mạnh): 9.440
-xu cho toàn bộ, trả một lần (8.400 cho bảy chương), 198 mảnh Hư Không
+**Phần thưởng** (chỉ xu, mảnh và đồ trang trí, không có sức mạnh): 9.300
+xu cho toàn bộ, trả một lần (8.260 cho bảy chương), 240 mảnh Hư Không
 cho tướng bạn dùng, mỗi chương một danh hiệu "Bestie của <boss>", một
-khung avatar và một con dấu; den mới ở giữa truyện; hào quang và màn ra
+khung avatar, một màn ra sân Huyền thoại và một con dấu; den mới ở giữa truyện; hào quang và màn ra
 sân Thần thoại khi xong. Chơi lại không được thêm xu.
 
 **Đã chốt** (chủ game trả lời trong session của LEAD ngày 17/12, LEAD
@@ -136,18 +136,27 @@ câu chửi, "Đố" là câu đố; bạn đọc tiếng Việt, muốn đổi 
 "Trận Vờn Đầu Tiên" có sao không thể trượt, giữ đủ 225 sao; tình bạn với
 tướng do server quyết, theo màn đã qua. Không có gì cần bạn quyết ngay.
 
+**Rút gọn (22/12).** Mỗi chương còn 8 màn, 24 sao (rương ở 6, 12, 18, 24
+sao), khoảng 14–16 khung truyện chính, theo đúng cách chương 1 đã rút trên
+main. Bỏ hai màn yếu nhất mỗi chương; lý do ghi trong từng chương. Tổng xu
+từ 9.440 còn 9.300, mảnh từ 198 lên 240, thêm một màn ra sân mỗi chương.
+Cả truyện có 183 sao. Mỗi chương có thêm khung "Tập trước", và một khung
+đen "Trong bóng tối" mà chỉ người chơi thấy.
+
 ## The documents
 
-| File                                             | What it is                                                                                                                                                                                                                                      |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [01-world-bible.md](01-world-bible.md)           | The world, why the elements are out of tune, each Keeper's trouble and how it is put right, the eighteen champions' arcs, the twist, the decisions for the owner                                                                                |
-| [02-chapters.md](02-chapters.md)                 | Seven chapters and the finale, a page each: region, arc, stages, the Keeper's story phase                                                                                                                                                       |
-| [03-chapter-1.md](03-chapter-1.md)               | Chapter 1 in full: the map, eight main and four side quests, who lives there, ten stages with rules and star goals, seventeen motion-comic panels with drawing and motion notes in English and Vietnamese, the cliffhanger, "Hold the Mountain" |
-| [04-systems.md](04-systems.md)                   | What has to be built, on which existing modules, how big, in what order, and the risks                                                                                                                                                          |
-| [05-rewards.md](05-rewards.md)                   | The rewards table, the comparison with what the game pays today, what farming could get, a leaner option                                                                                                                                        |
-| [06-review.md](06-review.md)                     | Account 1's review of the first pass (19 points, top five); the second pass takes the top five and most of the rest                                                                                                                             |
-| [07-chapter-template.md](07-chapter-template.md) | The shape every chapter document follows, for writing chapters 2–7 and the finale                                                                                                                                                               |
-| [mockups/](mockups/README.md)                    | Four pictures for approval, each in English and Vietnamese, with the design check and the zooms                                                                                                                                                 |
+| File                                                   | What it is                                                                                                                                                                                                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01-world-bible.md](01-world-bible.md)                 | The world, why the elements are out of tune, each Keeper's trouble and how it is put right, the eighteen champions' arcs, the twist, the decisions for the owner                                                                            |
+| [02-chapters.md](02-chapters.md)                       | Seven chapters and the finale, a page each: region, arc, stages, the Keeper's story phase                                                                                                                                                   |
+| [03-chapter-1.md](03-chapter-1.md)                     | Chapter 1 in full: the map, eight main and four side quests, who lives there, eight stages with rules and star goals, its motion-comic panels with drawing and motion notes in English and Vietnamese, the cliffhanger, "Hold the Mountain" |
+| [04-systems.md](04-systems.md)                         | What has to be built, on which existing modules, how big, in what order, and the risks                                                                                                                                                      |
+| [05-rewards.md](05-rewards.md)                         | The rewards table, the comparison with what the game pays today, what farming could get, a leaner option                                                                                                                                    |
+| [06-review.md](06-review.md)                           | Account 1's review of the first pass (19 points, top five); the second pass takes the top five and most of the rest                                                                                                                         |
+| [07-chapter-template.md](07-chapter-template.md)       | The shape every chapter document follows, for writing chapters 2–7 and the finale                                                                                                                                                           |
+| [08-missing-rules.md](08-missing-rules.md)             | What chapters 2–7 and the finale need that main doesn't have: rooms, star goals, Keeper phases, comic pieces, each numbered                                                                                                                 |
+| [chapter-2.md](chapter-2.md) … chapter-7.md, finale.md | Each chapter in full, with a one-page build list at the top (added one at a time from 22 Dec)                                                                                                                                               |
+| [mockups/](mockups/README.md)                          | Four pictures for approval, each in English and Vietnamese, with the design check and the zooms                                                                                                                                             |
 
 ## The pictures
 

@@ -557,14 +557,14 @@ gold kicker "STORY" and the title, and in the masthead's middle a switch:
 The map itself: one painted picture of the eight regions round the Spire,
 each a medallion in its Keeper's color (the roster colors:
 `RAID_BOSSES[id].color`) with the Keeper's splash portrait
-(`art/raid-splash/`), its stars (n/30), and a lock that says what opens
+(`art/raid-splash/`), its stars (n/24), and a lock that says what opens
 it. Two pairs of roster colors are close (Inkpurr `#9c7bff` and Snoozaku
 `#c9a3ff`; Prismell `#ffe27a` and the Storm Twins `#ffd65b`), so each
 medallion, Spire band and fountain jet also carries its note's letter
 (DO … TI): a second sign that keeps rule 3 (one thing, one color) and
 teaches the scale before the finale. The build checks the yellow
 medallions beside the gold Continue. In the stage-list form (step 5), a
-selected region opens its trail of ten stops, with the comic between. The selected region's card: the chapter's title, its leads, "Continue"
+selected region opens its trail of eight stops, with the comic between. The selected region's card: the chapter's title, its leads, "Continue"
 in gold. A mock:
 [mockups/03-world-map-en.webp](mockups/03-world-map-en.webp).
 
@@ -705,7 +705,7 @@ open.
 Rough total to chapter 1 in players' hands as a stage list: 22–30 PRs
 (steps 0.5–6, counting the ally AI, the party rule and the version
 gating). The walk kit and the first region are another 12–18. After that a
-chapter is about 250 lines of words in six languages, ten stage rows, its
+chapter is about 250 lines of words in six languages, eight stage rows, its
 Keeper's phase and story hint, a few items of art, an App Store release,
 and later a map.
 
@@ -728,7 +728,7 @@ and later a map.
 - **Art that doesn't exist:** eight region maps (in the Plaza's kit, plus
   each region's own props), Fawnfare, a den, nine frames, three pet looks,
   two Mythical-tier Look pieces. Costed in section 10.
-- **Balance.** Ten stages a chapter against bots, for new players and for
+- **Balance.** Eight stages a chapter against bots, for new players and for
   third stars. Each chapter needs its runs with the Expert, human-like and
   Hard bots.
 - **Scope.** If the owner wants it smaller: chapters 1–3 and a cliffhanger
