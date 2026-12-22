@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   checkEveryPage,
@@ -30,6 +31,12 @@ const RUNS: { lang: Locale; size: Size }[] = [
   { lang: "es", size: { width: 1440, height: 900, phone: false } },
 ];
 
+/** The replies to pick to read every page: one a page follows, or the first. */
+function repliesToRead(comic: Comic): (string | undefined)[] {
+  const followed = comic.pages.flatMap((p) => p.after ?? []);
+  return followed.length ? followed : [undefined];
+}
+
 for (const [chapter, ids] of CHAPTERS)
   for (const { lang, size } of RUNS)
     test(`${chapter}'s other comics read whole in ${lang} at ${label(size)}`, async ({
@@ -44,15 +51,22 @@ for (const [chapter, ids] of CHAPTERS)
       );
       try {
         for (const [i, id] of ids.entries()) {
-          if (i) await openOver(page, id);
-          const pages = await checkEveryPage(
-            page,
-            `${id}-${lang}-${label(size)}`,
-            size,
-            { info },
-          );
           const comic = COMICS.find((c) => c.id === id)!;
-          expect(pages, id).toEqual(comic.pages.map((p) => p.id));
+          // Once for each reply that a page follows, so all are read.
+          const read = new Set<string>();
+          for (const [j, reply] of repliesToRead(comic).entries()) {
+            if (i || j) await openOver(page, id);
+            const pages = await checkEveryPage(
+              page,
+              `${id}-${lang}-${label(size)}${reply ? `-${reply}` : ""}`,
+              size,
+              { info, reply },
+            );
+            pages.forEach((p) => read.add(p));
+          }
+          expect([...read].sort(), id).toEqual(
+            comic.pages.map((p) => p.id).sort(),
+          );
         }
         expect(errors).toEqual([]);
       } finally {

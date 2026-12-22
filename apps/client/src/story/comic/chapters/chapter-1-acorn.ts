@@ -87,8 +87,8 @@ export const CHAPTER_1_ACORN: Comic = {
           ms: 4200,
           cues: [{ at: 600, cue: "mm", volume: 1.8 }],
           camera: {
-            from: { x: 0, y: 3, zoom: 1.14 },
-            to: { x: 0, y: 1, zoom: 1.2 },
+            from: { x: 0, y: 6, zoom: 1.14 },
+            to: { x: 0, y: 4, zoom: 1.2 },
             ms: 4200,
           },
           actors: [
@@ -99,7 +99,7 @@ export const CHAPTER_1_ACORN: Comic = {
               moods: [{ at: 1500, mood: "normal" }],
               beats: [{ at: 3000, pose: "blink" }],
               noShadow: true,
-              spot: { x: 50, bottom: 53, height: 27 },
+              spot: { x: 50, bottom: 53, height: 25 },
             },
           ],
           sounds: [

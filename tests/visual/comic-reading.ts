@@ -509,7 +509,12 @@ export function shadowProblems(page: Page) {
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
-      if (!shade) return out.push(`panel ${i}: no shadow under you`);
+      if (!shade) {
+        // A panel with no shadow at all means it: its ground tips.
+        if (panel.querySelector(".sc-shade"))
+          out.push(`panel ${i}: no shadow under you`);
+        return;
+      }
       const s = shade.getBoundingClientRect();
       const dx = s.x + s.width / 2 - body.middle;
       const dy = s.y + s.height / 2 - body.foot;

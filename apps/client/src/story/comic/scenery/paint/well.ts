@@ -77,8 +77,13 @@ const oval = (c: Ctx, o: Oval, grow = 0) =>
 const reach = (o: Oval, x: number, y: number) =>
   Math.hypot((x - CX) / o.rx, (y - o.y) / o.ry);
 
-/** The square's worn ground round the well: cobbles sunk in grass. */
+/**
+ * The square's worn ground round the well: cobbles sunk in grass. Farther
+ * off, up the frame, the light flattens it and its joints fade, so a caption
+ * reads there.
+ */
 function ground(c: Ctx) {
+  const base = mix(VALE.stone, VALE.road, 0.35);
   c.beginPath();
   c.rect(0, 0, W, H);
   grain(c, { x: 0, y: 0, w: W, h: H }, 2, (x, y) => {
@@ -86,12 +91,13 @@ function ground(c: Ctx) {
       course: 74,
       block: 96,
       seed: 61,
-      base: mix(VALE.stone, VALE.road, 0.35),
+      base,
       moss: 0.45,
     });
     const grass = grassAt(x, y, 62, 17, 0);
     const over = clamp01((fbm(x / 210, y / 130, 63, 3) - 0.43) * 6);
-    return [...mix(stones, grass, over), 255];
+    const far = clamp01(1.45 - y / (H * 0.2)) * 0.72;
+    return [...mix(mix(stones, grass, over), tone(base, 0.18), far), 255];
   });
   const r = rng(64);
   for (let i = 0; i < 70; i++)
