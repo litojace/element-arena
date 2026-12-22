@@ -110,7 +110,7 @@ export const CHAPTER_3_ROW: Comic = {
               line: "story.ch3.row.moved",
               left: 2,
               right: 66,
-              top: 12,
+              top: 4,
               at: 600,
             },
             {
@@ -118,7 +118,7 @@ export const CHAPTER_3_ROW: Comic = {
               line: "story.ch3.row.thisOne",
               left: 37,
               right: 39,
-              top: 34,
+              top: 17,
               at: 2200,
             },
             {
@@ -126,7 +126,7 @@ export const CHAPTER_3_ROW: Comic = {
               line: "quips.shadopus.rock",
               left: 64,
               right: 2,
-              top: 3,
+              top: 12,
               at: 4200,
             },
             {

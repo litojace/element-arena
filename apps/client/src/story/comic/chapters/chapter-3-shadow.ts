@@ -270,7 +270,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               text: { line: "story.ch3.note.mi" },
               x: 31,
-              bottom: 45,
+              bottom: 41,
               tilt: -5,
               size: "loud",
               at: 2800,

@@ -103,7 +103,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               line: "story.ch3.teahouse.which",
               left: 78,
               right: 2,
-              top: 27,
+              top: 3,
               at: 1800,
             },
             {
@@ -111,7 +111,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               line: "story.ch3.teahouse.hush",
               left: 50,
               right: 24,
-              top: 9,
+              top: 15,
               at: 3000,
             },
           ],
