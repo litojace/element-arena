@@ -1,0 +1,105 @@
+// A film of one champion on the game's own rig, seen from several sides at
+// once: the same rigs live through every step, a frame at a time, so springs,
+// particles and the change from one move to the next are a player's.
+import Phaser from "phaser";
+import { WORLD_ART } from "../../../packages/shared/src/world-art";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { FighterRig } from "../../../apps/client/src/animation/rig";
+import { rigAssets } from "../../../apps/client/src/animation/assets";
+import type { AnimationState } from "../../../apps/client/src/animation/controller";
+import { ANGLE } from "./champion-moves";
+
+export interface FilmStep {
+  /** What it does: a pose it keeps, or a cast it makes once. */
+  move: "idle" | "walk" | "wave" | "victory" | AnimationState;
+  seconds: number;
+  /** How long a cast's own movement lasts (ms). */
+  castMs?: number;
+}
+export interface FilmLook {
+  /** One view's width and height, and the fighter's scale in it. */
+  cell: { width: number; height: number };
+  scale: number;
+  background: string;
+  ground: number;
+}
+const POSES = new Set<FilmStep["move"]>(["idle", "walk", "wave", "victory"]);
+const WALK_SPEED = 190;
+const START = 5000;
+
+export function rigFilm(
+  id: CharacterId,
+  dirs: (keyof typeof ANGLE)[],
+  steps: FilmStep[],
+  { cell, scale, background, ground }: FilmLook,
+) {
+  const rigs: FighterRig[] = [];
+  /** Where the fighter stands, and the origin the rig is placed by. */
+  const floor = cell.height * 0.9,
+    origin = floor - WORLD_ART.fighterFeet * scale;
+  let ready!: () => void;
+  const loaded = new Promise<void>((resolve) => (ready = resolve));
+  class Film extends Phaser.Scene {
+    preload() {
+      for (const a of rigAssets(id, null))
+        this.load.svg(a.key, a.url, { width: a.width, height: a.height });
+    }
+    create() {
+      this.add
+        .rectangle(0, floor, cell.width * dirs.length, 3, ground)
+        .setOrigin(0, 0.5);
+      for (const _ of dirs)
+        rigs.push(new FighterRig(this, id, rigAssets(id, null)));
+      ready();
+    }
+  }
+  const game = new Phaser.Game({
+    type: Phaser.WEBGL,
+    width: cell.width * dirs.length,
+    height: cell.height,
+    backgroundColor: background,
+    scene: [Film],
+    banner: false,
+    render: { preserveDrawingBuffer: true },
+    audio: { noAudio: true },
+  });
+  let at = 0,
+    current = -1;
+  return {
+    loaded: loaded.then(() => game.loop.sleep()),
+    /** Moves the film on by one frame and returns it as a PNG. */
+    next(fps: number) {
+      let from = 0;
+      const index = steps.findIndex(({ seconds }) => (from += seconds) > at);
+      const step = steps[index] ?? steps[steps.length - 1];
+      const now = START + at * 1000;
+      if (index !== current && index >= 0) {
+        current = index;
+        if (!POSES.has(step.move))
+          for (const rig of rigs)
+            rig.trigger(step.move as AnimationState, now, step.castMs ?? 500);
+      }
+      rigs.forEach((rig, i) => {
+        rig.root.setScale(scale);
+        rig.render(
+          {
+            hp: CHARACTERS[id].health,
+            speed: step.move === "walk" ? WALK_SPEED : 0,
+            angle: ANGLE[dirs[i]],
+            dash: false,
+            jump: false,
+            skin: null,
+            greet: step.move === "wave",
+            victory: step.move === "victory",
+          },
+          cell.width * (i + 0.5),
+          origin,
+          now,
+        );
+      });
+      game.step(now, 1000 / fps);
+      at += 1 / fps;
+      return game.canvas.toDataURL();
+    },
+  };
+}

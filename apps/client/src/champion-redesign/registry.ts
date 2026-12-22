@@ -46,6 +46,11 @@ export interface Redesign {
   ) => number;
   /** A raised arm: how far its shoulder slides (rig units), and its length. */
   armReach?: { slide: number; length: number };
+  /**
+   * The most a tail turns down toward the floor (radians), for a fat tail that
+   * lies low and would sink into it.
+   */
+  tailDrop?: number;
   /** How the arm with an upright prop is held (rig.ts, UPRIGHT_PROP_ARM). */
   propArm?: { front: number; side: number; swing: number; sideSwing?: number };
   /** The body's own garment pattern, where the old cut no longer fits it. */

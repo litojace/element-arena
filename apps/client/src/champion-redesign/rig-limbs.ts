@@ -58,3 +58,16 @@ export function reachLimbs(
     limb.scaleY *= 1 + (armReach.length - 1) * eased;
   }
 }
+
+/** A low tail swings down only as far as the floor, easing toward it. */
+export function floorTail(
+  { tailDrop }: Redesign,
+  tail: Pick<Limb, "rotation">,
+  dir: Facing,
+) {
+  if (!tailDrop) return;
+  // From behind the tail lies on the other side: down is the other way.
+  const down = dir === "up" ? -1 : 1;
+  const turn = tail.rotation * down;
+  if (turn > 0) tail.rotation = down * tailDrop * Math.tanh(turn / tailDrop);
+}

@@ -39,6 +39,8 @@ import { PAWS } from "./limb-motion";
 type Tones = ReturnType<typeof tonesOf>;
 const BLUSH = "#ff8fa6";
 const TONGUE = "#ff7d9c";
+/** The toy magnet's shaded side: a deeper red, never brown. */
+const MAGNET_SHADE = "#a3122a";
 
 function tonesOf({ palette: p, replaced }: RedesignContext) {
   const fur: Fur = {
@@ -125,25 +127,40 @@ const spark = (x: number, y: number, r: number, fill: string) =>
     fill,
     ' stroke-width="1.5"',
   );
+/** The spark arcs from one end of the horseshoe to the other. */
+const arc = (from: number, to: number, y: number, t: Tones) => {
+  const w = to - from;
+  const bolt = `M${from} ${y - 2}L${from + w * 0.3} ${y + 3.4}L${from + w * 0.42} ${y - 1.6}L${from + w * 0.62} ${y + 2.6}L${from + w * 0.72} ${y - 3}L${to} ${y + 1}`;
+  return (
+    line(bolt, t.p.dark, 5.4) +
+    line(bolt, t.p.glow, 3) +
+    line(bolt, "#fffdf0", 1.2)
+  );
+};
 /** The tail: a steel horseshoe wound with fat copper rings. */
 function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   const [tip] = alongSpine(spine, 1, [1, 1]);
   const half = tip.half;
   // The spark hangs in the horseshoe's mouth, between its two ends.
   const [leg] = alongSpine(spine, 1, [0.42, 0.42]);
-  const gap = { x: (tip.x - half + leg.x + leg.half) / 2, y: tip.y + 5 };
+  const gap = {
+    from: leg.x + leg.half - 1.5,
+    to: tip.x - half + 1.5,
+    y: tip.y,
+  };
+  const middle = (gap.from + gap.to) / 2;
   const step = 0.8 / turns;
   const rings = bars(alongSpine(spine, turns, [0.13, 0.13 + 0.8 - step]), 0.5);
   const light = k.radial(
     "lamp",
-    [gap.x, gap.y, 24],
+    [middle, gap.y, 24],
     [
       [0, t.p.glow, 0.75],
       [1, t.p.glow, 0],
     ],
   );
   return (
-    dot(gap.x, gap.y, 24, 24, light) +
+    dot(middle, gap.y, 24, 24, light) +
     k.form(
       ribbon(spine),
       t.steel,
@@ -152,8 +169,9 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
         rounded(spine, half, t.p.dark),
       { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
     ) +
-    spark(gap.x, gap.y, 7.4, t.p.glow) +
-    dot(gap.x, gap.y, 2.6, 2.6, "#fffdf0")
+    arc(gap.from, gap.to, gap.y, t) +
+    spark(middle, gap.y, 6, t.p.glow) +
+    dot(middle, gap.y, 2.2, 2.2, "#fffdf0")
   );
 }
 
@@ -291,7 +309,13 @@ const headBack = (k: Kit, t: Tones, b: Build, top: number) =>
 const clip = (k: Kit, t: Tones, x: number, y: number) =>
   path(
     `M${x - 11} ${y + 9}V${y - 1}Q${x - 11} ${y - 12} ${x} ${y - 12}Q${x + 11} ${y - 12} ${x + 11} ${y - 1}V${y + 9}H${x + 4.6}V${y}Q${x + 4.6} ${y - 5} ${x} ${y - 5}Q${x - 4.6} ${y - 5} ${x - 4.6} ${y}V${y + 9}Z`,
-    metal(k, "magnet", [x - 11, y - 12, x + 11, y + 6], "#e8473f", t.p.dark),
+    metal(
+      k,
+      "magnet",
+      [x - 11, y - 12, x + 11, y + 6],
+      "#e8473f",
+      MAGNET_SHADE,
+    ),
     ' stroke-width="1.8"',
   ) +
   flat(

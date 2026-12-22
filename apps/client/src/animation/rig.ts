@@ -51,7 +51,11 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { redesignOf } from "../champion-redesign/registry";
-import { reachLimbs, swingLimbs } from "../champion-redesign/rig-limbs";
+import {
+  floorTail,
+  reachLimbs,
+  swingLimbs,
+} from "../champion-redesign/rig-limbs";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import {
@@ -1124,6 +1128,7 @@ export class FighterRig {
         image.rotation = s.a;
       }
     } else if (reduced) this.springs.clear();
+    if (redesign) floorTail(redesign, tail, dir);
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     // Mountainborn entrance: a burst of pebbles as the round's greeting starts.

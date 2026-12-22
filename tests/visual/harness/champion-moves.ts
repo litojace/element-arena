@@ -19,7 +19,12 @@ export interface Strip {
   /** How long a triggered state lasts (ms). */
   ms?: number;
 }
-const ANGLE = { down: Math.PI / 2, right: 0, left: Math.PI, up: -Math.PI / 2 };
+export const ANGLE = {
+  down: Math.PI / 2,
+  right: 0,
+  left: Math.PI,
+  up: -Math.PI / 2,
+};
 
 export function championMoves(
   strips: Strip[],
