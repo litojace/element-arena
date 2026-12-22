@@ -31,7 +31,8 @@ const ticks = (t: Tones, d: string) => line(d, t.deep, 1.7, 0.42);
 // ----------------------------------------------------------------------- Sun
 /** The yuzu: a fruit that is a sun, short soft rays all round it. */
 function sun(k: Kit, t: Tones, x = 100) {
-  const y = 37,
+  // It rests on the crown: no ray under it, and its foot on the fur.
+  const y = 41.5,
     r = 14;
   const glow = k.radial(
     "sun",
@@ -59,7 +60,9 @@ function sun(k: Kit, t: Tones, x = 100) {
   const corona = [...Array(count).keys()]
     .map((i) => {
       const a = i * step - Math.PI / 2;
-      const p = (off: number, rad: number) => at(r + rad, a + off);
+      const under = Math.sin(a) > 0.7;
+      const p = (off: number, rad: number) =>
+        at(r + (under ? 0 : rad), a + off);
       return `${i ? "L" : "M"}${p(-step / 2, 2.6)}Q${p(-0.17, 3.4)} ${p(-0.12, 7)}Q${p(-0.07, 10.6)} ${p(0, 10.6)}Q${p(0.07, 10.6)} ${p(0.12, 7)}Q${p(0.17, 3.4)} ${p(step / 2, 2.6)}`;
     })
     .join("");
@@ -93,23 +96,27 @@ function sun(k: Kit, t: Tones, x = 100) {
     )
   );
 }
-/** The sun's light where it falls on the crown. */
+/** The sun's light on the coat, falling off with the distance from it. */
+const sunlit = (t: Tones) => mixHex(t.p.glow, "#ffffff", 0.45);
+/**
+ * Where it falls on the head: a pool on the crown that ends in locks of fur,
+ * and the small dark spot where the fruit sits.
+ */
 const crownLight = (k: Kit, t: Tones, x: number) =>
-  dot(
-    x,
-    50,
-    40,
-    22,
+  flat(
+    `M${x - 52} 40H${x + 52}V74L${x + 45} 86L${x + 40} 75L${x + 32} 84L${x + 26} 73L${x + 17} 80L${x + 9} 71L${x} 77L${x - 9} 71L${x - 17} 80L${x - 26} 73L${x - 32} 84L${x - 40} 75L${x - 45} 86L${x - 52} 74Z`,
     k.radial(
       "crown",
-      [x, 48, 38],
+      [x, 46, 54],
       [
-        [0, "#ffffff", 0.95],
-        [0.35, mixHex(t.p.glow, "#ffffff", 0.45), 0.8],
-        [1, t.p.glow, 0],
+        [0, "#ffffff", 0.98],
+        [0.45, sunlit(t), 0.85],
+        [1, t.p.glow, 0.12],
       ],
     ),
-  );
+  ) + dot(x, 56.5, 11, 3.2, t.ember, 0.55);
+/** Where it catches the shoulders and the rump below. */
+const shoulderLight = (t: Tones, d: string) => flat(d, sunlit(t), 0.62);
 /** The coat, from the light at the crown down. */
 const headFur = (k: Kit, t: Tones) =>
   k.linear(
@@ -162,7 +169,7 @@ function ear(k: Kit, t: Tones, x: number, y: number, out: number) {
 function headFront(k: Kit, t: Tones) {
   // Taller than it is round, widest at the jaw, in full cheeks.
   const d =
-    "M75 58.5Q87 54.5 100 54.5Q113 54.5 125 58.5Q139 63 141.5 80Q143 92 147 101Q150 110 143 115Q126 126 100 126Q74 126 57 115Q50 110 53 101Q57 92 58.5 80Q61 63 75 58.5Z";
+    "M75 58.5Q87 54.5 100 54.5Q113 54.5 125 58.5Q139 63 141.5 80Q143 92 148 101Q153 109 149.5 114.5Q147 114 145.5 112.5Q146.5 118.5 141 120Q138 119.5 136 117.5Q122 126 100 126Q78 126 64 117.5Q62 119.5 59 120Q53.5 118.5 54.5 112.5Q53 114 50.5 114.5Q47 109 52 101Q57 92 58.5 80Q61 63 75 58.5Z";
   const snout =
     "M82 85Q100 79 118 85Q121 93 129 100Q137 107 133 117Q124 131 100 131Q76 131 67 117Q63 107 71 100Q79 93 82 85Z";
   return (
@@ -204,7 +211,7 @@ function headSide(k: Kit, t: Tones) {
   // The profile that says capybara: a flat brow running into a deep,
   // square-ended snout.
   const d =
-    "M129 88Q130 62 110 56.5Q96 53.5 82 59L58 73Q46 78 44.5 88L43 104Q43 115 52 119Q74 127 100 124.5Q114 123 121 116Q129 108 129.5 98Q129.5 94 129 88Z";
+    "M129 88Q130 62 110 56.5Q96 53.5 82 59L58 73Q46 78 44.5 88L43 104Q43 115 52 119Q74 127 100 124.5Q111 123.5 118 119.5Q121 122 125 121.5Q128 118 126.5 113.5Q129.5 114.5 132 113Q134 107 129.5 100Q129.8 94 129 88Z";
   return (
     k.form(
       d,
@@ -227,7 +234,7 @@ function headSide(k: Kit, t: Tones) {
 }
 const headBack = (k: Kit, t: Tones) =>
   k.form(
-    "M75 58.5Q87 54.5 100 54.5Q113 54.5 125 58.5Q139 63 141.5 80Q143 92 147 101Q150 110 143 115Q126 124.5 100 124.5Q74 124.5 57 115Q50 110 53 101Q57 92 58.5 80Q61 63 75 58.5Z",
+    "M75 58.5Q87 54.5 100 54.5Q113 54.5 125 58.5Q139 63 141.5 80Q143 92 148 101Q153 109 149.5 114.5Q147 114 145.5 112.5Q146.5 118.5 141 120Q138 119.5 136 117.5Q122 124.5 100 124.5Q78 124.5 64 117.5Q62 119.5 59 120Q53.5 118.5 54.5 112.5Q53 114 50.5 114.5Q47 109 52 101Q57 92 58.5 80Q61 63 75 58.5Z",
     headFur(k, t),
     crownLight(k, t, 100) +
       flat("M50 104Q100 130 150 104V130H50Z", t.ember, 0.45) +
@@ -267,7 +274,12 @@ function pawFront(k: Kit, t: Tones, out: number) {
         `M${X(22)} 112H${X(54)}V124Q${X(40)} 130 ${X(22)} 126Z`,
         t.ember,
         0.35,
-      ) + ticks(t, `M${X(39)} 134l${-out} 5M${X(35)} 143l${-out} 4`),
+      ) +
+        shoulderLight(
+          t,
+          `M${X(38)} 114L${X(56)} 124L${X(50)} 146L${X(45)} 134L${X(42)} 141L${X(38)} 128L${X(34)} 132Z`,
+        ) +
+        ticks(t, `M${X(39)} 134l${-out} 5M${X(35)} 143l${-out} 4`),
     ) +
     line(
       `M${X(12.5)} 148h${out * 4.5}M${X(13.5)} 152.5h${out * 4.5}`,
@@ -316,11 +328,15 @@ export const sunbaraRedesign: Redesign = {
         body:
           // The barrel: deep in the belly, round in the rump.
           k.form(
-            "M80 114Q104 104 126 112Q146 122 149 144Q149 164 134 170Q106 177 80 170Q64 162 66 144Q68 124 80 114Z",
+            "M80 114Q104 104 126 112Q142 119 147 133Q153.5 139 153 146Q150.5 147 148.5 146Q156 153 154 161Q151 161.5 148.5 159.5Q151 168 144 171.5Q140 171 137.5 168.5Q106 177 80 170Q64 162 66 144Q68 124 80 114Z",
             coatFur(k, t),
             dot(80, 150, 22, 25, t.snout, 0.92) +
               flat("M60 104H152V122Q104 140 60 124Z", t.ember, 0.4) +
               flat("M150 128Q140 164 96 176H156Z", t.ember, 0.5) +
+              shoulderLight(
+                t,
+                "M124 106Q148 114 158 142L148 141L145 147L140 135L134 140L130 127L124 130Z",
+              ) +
               ticks(
                 t,
                 "M124 130l-2 5M136 140l-2 5M122 148l-2 5M134 156l-3 4M114 160l-2 4",
@@ -351,7 +367,7 @@ export const sunbaraRedesign: Redesign = {
         legL: foot(k, t, 79),
         legR: foot(k, t, 121),
         body: k.form(
-          "M68 116Q100 104 132 116Q148 128 149 148Q149 163 137 169Q100 177 63 169Q51 163 51 148Q52 128 68 116Z",
+          "M68 116Q100 104 132 116Q148 127 150.5 144Q156 153 153.5 160.5Q150.5 160.5 148.5 158.5Q151 167 145 171Q141 171 138.5 168.5Q100 177 61.5 168.5Q59 171 55 171Q49 167 51.5 158.5Q49.5 160.5 46.5 160.5Q44 153 49.5 144Q52 127 68 116Z",
           coatFur(k, t),
           (back
             ? ticks(
@@ -359,7 +375,12 @@ export const sunbaraRedesign: Redesign = {
                 "M76 138l1 5M100 136v5M124 138l-1 5M66 150l1.5 5M88 150l.5 5M112 150l-.5 5M134 150l-1.5 5M78 162l1 4M100 161v4M122 162l-1 4",
               )
             : dot(100, 152, 29, 25, t.snout, 0.94)) +
-            flat("M46 104H154V121Q100 142 46 121Z", t.ember, 0.4) +
+            (back
+              ? shoulderLight(
+                  t,
+                  "M60 110H140L142 132L134 141L127 131L118 143L109 133L100 145L91 133L82 143L73 131L66 141L58 132Z",
+                )
+              : flat("M46 104H154V121Q100 142 46 121Z", t.ember, 0.4)) +
             flat("M150 124Q146 164 100 174H160Z", t.ember, 0.35),
         ),
         armL: back ? pawBack(k, t, -1) : pawFront(k, t, -1),
@@ -408,6 +429,9 @@ function pawBack(k: Kit, t: Tones, out: number) {
   return k.form(
     `M${X(28)} 118Q${X(48)} 120 ${X(52)} 140Q${X(52)} 152 ${X(43)} 154Q${X(32)} 154 ${X(28)} 142Z`,
     coatFur(k, t),
-    ticks(t, `M${X(42)} 134l${out} 5M${X(38)} 144l${out} 4`),
+    shoulderLight(
+      t,
+      `M${X(26)} 112L${X(58)} 116L${X(56)} 146L${X(48)} 133L${X(44)} 142L${X(39)} 129L${X(34)} 136L${X(26)} 126Z`,
+    ) + ticks(t, `M${X(42)} 134l${out} 5M${X(38)} 144l${out} 4`),
   );
 }

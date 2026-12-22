@@ -1,349 +1,14 @@
 import { mixHex } from "../champion-markings";
-import {
-  definitions,
-  dot,
-  flat,
-  group,
-  line,
-  mirrored,
-  path,
-  stone,
-  type Pt,
-} from "./kit";
-import type { Layers, Redesign, RedesignContext } from "./registry";
+import { definitions, dot, flat, group, line, mirrored, path } from "./kit";
+import type { Layers, Redesign } from "./registry";
+import { flower, mountainFront, mountainSide, rim } from "./terradon-mountain";
+import { tonesOf, type Kit, type Tones } from "./terradon-tones";
 
 /**
  * Terradon, the tortoise that carries a mountain. One idea: the shell IS the
- * landscape. A tortoise's shell rim runs round it, the peaks rise from
- * inside the rim, and its sprout grows in the valley between them. Skin is
- * pale sand so the sleepy face stands off the dark rock.
+ * landscape (terradon-mountain.ts). Skin is pale sand so the sleepy face
+ * stands off the dark rock.
  */
-type Kit = ReturnType<typeof definitions>;
-type Tones = ReturnType<typeof tonesOf>;
-
-/** Every tone comes from the palette worn, so a skin recolors all of it. */
-function tonesOf({ palette: p }: RedesignContext) {
-  const rock = mixHex(mixHex(p.mid, p.dark, 0.5), "#7d5557", 0.3);
-  return {
-    p,
-    rock,
-    rockLight: mixHex(rock, p.light, 0.42),
-    rockDark: mixHex(rock, p.dark, 0.55),
-    snow: mixHex("#ffffff", p.light, 0.18),
-    snowShade: mixHex(mixHex("#ffffff", p.mid, 0.3), "#8fa6cf", 0.4),
-    moss: mixHex(p.glow, p.dark, 0.2),
-    mossLight: mixHex(p.glow, "#ffffff", 0.3),
-    mossDark: mixHex(p.glow, p.dark, 0.48),
-    skinShade: mixHex(p.mid, p.dark, 0.32),
-    horn: mixHex(p.light, "#ffffff", 0.4),
-  };
-}
-
-// ------------------------------------------------------------------ Mountain
-/** Rock, light from the upper left, over the height of the mountain. */
-const rockFill = (k: Kit, t: Tones) =>
-  k.linear(
-    "rock",
-    [40, -10, 130, 170],
-    [
-      [0, t.rockLight],
-      [0.45, t.rock],
-      [1, t.rockDark],
-    ],
-  );
-
-/** One flower of the meadow. */
-const flower = (x: number, y: number, petal: string, r = 2.6) =>
-  [0, 1, 2, 3, 4]
-    .map((i) => {
-      const a = (i * 2 * Math.PI) / 5;
-      return dot(
-        x + Math.cos(a) * r,
-        y + Math.sin(a) * r,
-        r * 0.86,
-        r * 0.86,
-        petal,
-      );
-    })
-    .join("") + dot(x, y, r * 0.62, r * 0.62, "#fff3a0");
-
-/**
- * The foot of the mountain is a tortoise's shell again: a row of big plates,
- * each `[center x, half width]`, moss hanging over their tops.
- */
-function scutes(
-  k: Kit,
-  t: Tones,
-  plates: readonly (readonly [number, number])[],
-  down = 0,
-) {
-  const fill = k.linear(
-    "scute",
-    [60, 108, 90, 164],
-    [
-      [0, mixHex(t.rockLight, t.p.light, 0.12)],
-      [1, t.rock],
-    ],
-  );
-  const edge = ` stroke="${t.rockDark}" stroke-width="2.4"`;
-  return plates
-    .map(([x, w]) => {
-      const y = 106 + down;
-      return (
-        path(
-          stone(
-            [
-              [x - w * 0.55, y],
-              [x + w * 0.55, y],
-              [x + w, y + 24],
-              [x + w * 0.6, y + 52],
-              [x - w * 0.6, y + 52],
-              [x - w, y + 24],
-            ],
-            5,
-          ),
-          fill,
-          edge,
-        ) +
-        line(
-          `M${x - w * 0.62} ${y + 24}L${x - w * 0.36} ${y + 38}M${x - w * 0.62} ${y + 24}L${x - w * 0.42} ${y + 14}`,
-          t.p.light,
-          2,
-          0.5,
-        )
-      );
-    })
-    .join("");
-}
-
-/** The mountain as the front sees it: the tall peak on the viewer's left. */
-function mountainFront(k: Kit, t: Tones, name: string) {
-  const edge: Pt[] = [
-    [30, 150],
-    [10, 128],
-    [11, 104],
-    [20, 84],
-    [24, 62],
-    [34, 40],
-    [38, 18],
-    [50, -4],
-    [58, -26],
-    [68, -36],
-    [78, -20],
-    [86, 2],
-    [96, 11],
-    [108, 16],
-    [122, 18],
-    [136, 24],
-    [149, 38],
-    [158, 29],
-    [167, 42],
-    [170, 60],
-    [178, 82],
-    [188, 102],
-    [190, 128],
-    [170, 150],
-  ];
-  const art =
-    // The far slopes, in shade.
-    flat(
-      "M68 -40L80 -20L88 2L98 10L124 20L112 56L120 120H74L70 74L80 48L70 26L74 4Z",
-      t.rockDark,
-      0.62,
-    ) +
-    flat(
-      "M158 26L168 42L171 60L180 82L192 104V130L168 116L162 86L150 66L156 50L152 40Z",
-      t.rockDark,
-      0.62,
-    ) +
-    // The lit planes that face the sun.
-    flat(
-      "M68 -40L48 -4L36 20L22 62L32 70L44 46L52 52L60 24L66 -2Z",
-      t.rockLight,
-      0.8,
-    ) +
-    flat(
-      "M158 27L147 38L140 58L146 68L153 54L162 64L161 44Z",
-      t.rockLight,
-      0.75,
-    ) +
-    // Ledges: the strata show where the rock breaks.
-    line(
-      "M26 66L42 70L54 62M20 86L40 88M72 60L86 64M152 80L168 78M108 52L126 56L136 48M84 26L96 30",
-      t.rockDark,
-      1.8,
-      0.55,
-    ) +
-    // Snow, and the shaded half of it.
-    flat(
-      "M68 -42L34 26L43 17L49 27L57 13L64 26L71 12L78 21L84 12L98 20L82 -14Z",
-      t.snow,
-    ) +
-    flat(
-      "M68 -42L74 -10L68 10L64 26L71 12L78 21L84 12L98 20L82 -14Z",
-      t.snowShade,
-      0.75,
-    ) +
-    scutes(k, t, [
-      [24, 15],
-      [57, 20],
-      [100, 25],
-      [143, 20],
-      [176, 15],
-    ]) +
-    // The meadow hangs over their tops, from the foot of the rock.
-    flat(
-      "M0 118Q4 96 18 88Q24 74 36 80Q46 72 56 82Q76 72 100 80Q124 72 144 82Q154 72 164 80Q178 76 182 90Q196 98 200 118L192 124L176 116L160 126L142 118L122 128L100 120L78 128L58 118L40 126L24 116L8 124Z",
-      t.mossDark,
-    ) +
-    flat(
-      "M0 112Q8 100 22 96Q30 84 42 90Q54 82 66 92Q84 84 100 91Q116 84 134 92Q150 82 162 90Q176 86 180 100Q192 104 200 112Q196 120 190 116Q184 108 176 111Q168 124 160 121Q154 110 143 113Q134 126 122 123Q112 112 100 115Q88 112 78 123Q66 126 57 113Q46 110 40 121Q32 124 24 111Q16 108 10 116Q4 120 0 112Z",
-      t.moss,
-    ) +
-    flat(
-      "M12 106Q18 100 30 98Q38 92 46 97Q34 99 28 105ZM74 97Q88 90 98 96Q86 97 80 102ZM150 95Q164 90 172 98Q166 98 160 101ZM112 97Q122 91 130 96Q122 97 118 101Z",
-      t.mossLight,
-      0.85,
-    ) +
-    flower(27, 105, "#ffb3d1", 2.8) +
-    flower(171, 106, "#ffffff", 2.8);
-  return k
-    .form(stone(edge, 6), rockFill(k, t), art, {
-      extra: ` data-mark="lobe"`,
-    })
-    .replace("<path", `<path data-view="${name}"`);
-}
-
-/**
- * The shell's rim: the ring of plates a tortoise's shell ends in, each worn
- * round at its outer edge. An ellipse, from angle `from` to `to` (radians).
- */
-function rim(
-  k: Kit,
-  t: Tones,
-  [cx, cy, rx, ry]: readonly [number, number, number, number],
-  thick: readonly [number, number],
-  plates: number,
-  from = 0,
-  to = Math.PI * 2,
-) {
-  const fill = k.linear(
-    "rim",
-    [cx - rx, cy - ry, cx + rx * 0.5, cy + ry],
-    [
-      [0, mixHex(t.rockLight, t.p.light, 0.45)],
-      [0.55, mixHex(t.rockLight, t.p.mid, 0.4)],
-      [1, mixHex(t.rockLight, t.rock, 0.45)],
-    ],
-  );
-  const at = (a: number, out: number) =>
-    `${(cx + Math.cos(a) * (rx + out * thick[0])).toFixed(1)} ${(cy + Math.sin(a) * (ry + out * thick[1])).toFixed(1)}`;
-  const step = (to - from) / plates;
-  let art = "";
-  for (let i = 0; i < plates; i++) {
-    const a = from + i * step,
-      b = a + step,
-      m = (a + b) / 2;
-    art +=
-      path(
-        `M${at(a, -1)}L${at(a, 0.72)}Q${at(m, 1.5)} ${at(b, 0.72)}L${at(b, -1)}Q${at(m, -1.1)} ${at(a, -1)}Z`,
-        fill,
-      ) +
-      line(
-        `M${at(a + step * 0.24, 0.35)}Q${at(m, 0.72)} ${at(b - step * 0.24, 0.35)}`,
-        t.p.light,
-        1.5,
-        0.55,
-      );
-  }
-  return art;
-}
-
-/**
- * The mountain in profile, facing left: a low shoulder toward the neck, the
- * summit over the hip, the slope running down its back to the rim.
- */
-function mountainSide(k: Kit, t: Tones) {
-  const edge: Pt[] = [
-    [98, 96],
-    [101, 66],
-    [110, 46],
-    [118, 34],
-    [126, 24],
-    [134, 0],
-    [142, -20],
-    [151, -34],
-    [161, -18],
-    [166, 4],
-    [175, 24],
-    [178, 50],
-    [187, 72],
-    [190, 92],
-    [198, 110],
-    [196, 134],
-    [180, 154],
-    [150, 166],
-    [118, 168],
-    [104, 140],
-  ];
-  const art =
-    // The back slope, in shade.
-    flat(
-      "M151 -40L163 -18L168 4L177 24L180 50L189 72L204 110V130L182 118L174 88L160 64L166 44L156 22L158 0Z",
-      t.rockDark,
-      0.6,
-    ) +
-    // The lit planes, and the shoulder toward the neck.
-    flat(
-      "M151 -40L140 -20L132 2L124 26L128 56L138 44L144 50L150 22L153 -4Z",
-      t.rockLight,
-      0.7,
-    ) +
-    flat("M118 32L108 46L100 66V84L112 74L120 52Z", t.rockLight, 0.7) +
-    line(
-      "M132 74L148 72M162 66L178 66M108 78L122 82M164 30L174 30",
-      t.rockDark,
-      1.8,
-      0.55,
-    ) +
-    flat(
-      "M151 -40L124 26L132 17L138 26L146 12L152 25L159 12L165 21L171 14L180 24L166 -10Z",
-      t.snow,
-    ) +
-    flat(
-      "M151 -40L157 -8L154 10L152 25L159 12L165 21L171 14L180 24L166 -10Z",
-      t.snowShade,
-      0.75,
-    ) +
-    scutes(
-      k,
-      t,
-      [
-        [122, 14],
-        [150, 19],
-        [181, 16],
-      ],
-      8,
-    ) +
-    flat(
-      "M90 100Q108 84 124 92Q138 80 152 90Q166 80 178 90Q196 98 204 122L192 134L176 124L158 136L140 126L122 134L90 128Z",
-      t.mossDark,
-    ) +
-    flat(
-      "M90 110Q108 94 124 101Q138 90 152 100Q166 91 178 100Q194 106 204 118Q198 130 190 126Q184 118 176 121Q168 134 158 131Q152 120 142 124Q134 132 124 128Q112 120 90 126Z",
-      t.moss,
-    ) +
-    flat(
-      "M130 104Q140 97 150 103Q142 104 138 109Q130 109 124 111ZM164 101Q174 98 180 106Q172 104 166 107Z",
-      t.mossLight,
-      0.85,
-    ) +
-    flower(171, 112, "#ffffff", 2.8);
-  return k.form(stone(edge, 6), rockFill(k, t), art, {
-    extra: ` data-mark="lobe"`,
-  });
-}
-
 // ---------------------------------------------------------------------- Body
 /** Belly plates: warm horn, split down the middle and across. */
 function plastron(k: Kit, t: Tones, d: string, seams: string, shadow: string) {
@@ -574,7 +239,7 @@ export const terradonRedesign: Redesign = {
           rim(
             k,
             t,
-            [136, 132, 14, 34],
+            [131, 132, 12, 34],
             [6, 6],
             7,
             Math.PI * 0.42,
@@ -610,8 +275,8 @@ export const terradonRedesign: Redesign = {
         head: headBack(k, t),
         // From behind, all of it: the mountain, and the rim round its foot.
         wings:
-          mirrored(mountainFront(k, t, "back")) +
-          rim(k, t, [100, 128, 82, 30], [8, 7], 9, -0.12, Math.PI + 0.12),
+          mirrored(mountainFront(k, t, "back", true)) +
+          rim(k, t, [100, 128, 72, 28], [8, 7], 9, -0.12, Math.PI + 0.12),
         flame: sprout(k, t),
       };
     } else {
@@ -619,7 +284,7 @@ export const terradonRedesign: Redesign = {
         tail: "",
         wings:
           mountainFront(k, t, "front") +
-          rim(k, t, [100, 124, 81, 34], [8, 7], 12, -0.3, Math.PI + 0.3),
+          rim(k, t, [100, 124, 71, 32], [8, 7], 12, -0.3, Math.PI + 0.3),
         legL: leg(k, t, 85),
         legR: leg(k, t, 115),
         body: plastron(

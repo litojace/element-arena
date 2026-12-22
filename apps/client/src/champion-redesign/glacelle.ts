@@ -268,8 +268,8 @@ function tail(
   );
 }
 /**
- * One wing: a broad sleeve of thin ice, three soft lobes along its trailing
- * edge, clear at the root so it grows out of the body instead of sitting on
+ * One wing: a sea angel's swimming fin, a single smooth paddle of thin ice
+ * (never lobes or feathers), clear at the root so it grows out of the body instead of sitting on
  * it. Drawn for the viewer's right; the other is its mirror.
  */
 function wing(k: Kit, t: Tones, name: string, dim = false) {
@@ -285,22 +285,23 @@ function wing(k: Kit, t: Tones, name: string, dim = false) {
     ],
   );
   const d =
-    "M112 122Q132 104 156 93Q178 84 194 86Q206 90 203 102Q199 113 185 116Q187 125 176 130Q167 133 159 129Q155 138 142 139Q124 140 112 134Q108 128 112 122Z";
+    "M112 121Q134 106 160 92Q184 80 199 83Q210 87 205 101Q196 122 172 132Q144 142 112 134Q108 128 112 121Z";
   const open =
-    "M121 114.6Q137 101 156 93Q178 84 194 86Q206 90 203 102Q199 113 185 116Q187 125 176 130Q167 133 159 129Q155 138 142 139Q131 139.6 122 137.4";
+    "M121 114.8Q139 103 160 92Q184 80 199 83Q210 87 205 101Q196 122 172 132Q147 140.6 122 136.6";
   return k.form(
     d,
     fill,
-    // Folds between the lobes, and the light along the leading edge.
-    flat("M124 121Q152 112 185 116L176 130Q150 122 124 127Z", t.blue, 0.2) +
-      flat("M124 128Q142 125 159 129L142 141Q130 139 124 136Z", t.blue, 0.26) +
+    // The sheet of ice bends once along its length; rays run through it.
+    flat("M118 126Q160 116 204 92Q204 126 160 140L118 138Z", t.blue, 0.24) +
+      flat("M150 119L176 107L166 137L146 140Z", "#ffffff", 0.28) +
+      flat("M186 101L200 92L196 114L180 126Z", "#ffffff", 0.34) +
       line(
-        "M132 118Q158 105 190 99M134 126Q152 120 172 122M130 132Q138 130 146 132",
+        "M126 125Q164 112 198 90M128 130Q158 126 186 116",
         "#ffffff",
-        1.9,
-        0.9,
+        1.6,
+        0.75,
       ) +
-      line("M130 109Q156 93 190 90", "#ffffff", 3.4, 0.8),
+      line("M130 111Q160 93 194 88", "#ffffff", 3.4, 0.85),
     { outline: open },
   );
 }
