@@ -12,6 +12,8 @@ import {
   waitHubCoverGone,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { levelThreshold } from "../../packages/shared/src/journey";
 import tree, {
   TREE_BRANCH,
   TREE_HOLLOW,
@@ -58,6 +60,7 @@ async function openAt(
   browser: import("@playwright/test").Browser,
   size: (typeof SIZES)[number],
   dens?: { den: string; owned: string[] },
+  account: { xp?: number; balance?: number; lang?: Locale } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -69,6 +72,29 @@ async function openAt(
     await page.addInitScript((dens) => {
       (window as any).__dens = dens;
     }, dens);
+  await page.addInitScript(({ xp, balance, lang }) => {
+    if (lang) localStorage.setItem("ea-locale", lang);
+    if (xp === undefined && balance === undefined) return;
+    (window as any).__economyPatch = {
+      ...(balance === undefined ? {} : { balance }),
+      ...(xp === undefined
+        ? {}
+        : {
+            journey: {
+              xp,
+              recent: [],
+              season: {
+                id: "2026-10",
+                xp: 0,
+                week: "2026-W43",
+                goals: {},
+                completed: [],
+              },
+              unlocked: [],
+            },
+          }),
+    };
+  }, account);
   const errors = await openLobby(page);
   if (size.inset)
     await page.evaluate((inset) => {
@@ -108,7 +134,10 @@ for (const size of SIZES) {
   test(`the den stands behind the stage, its icon beside the Lobby's tab opens the picker (${name})`, async ({
     browser,
   }, info) => {
-    const { context, page, errors } = await openAt(browser, size);
+    // Coins for the Rooftop (2,500) but 160 short of the Space Deck.
+    const { context, page, errors } = await openAt(browser, size, undefined, {
+      balance: 3340,
+    });
     try {
       await expect.poll(() => shownDen(page)).toBe("club");
       // The den's icon, first in the top bar's switch beside the Lobby's
@@ -172,7 +201,7 @@ for (const size of SIZES) {
             ),
           ),
       ).toEqual(Array(8).fill(640));
-      // The harness player is level 12 with 2,340 coins.
+      // The harness player is level 12.
       expect(
         await tiles.evaluateAll((all) =>
           all.map((t) => [
@@ -186,7 +215,7 @@ for (const size of SIZES) {
         ["tree", "is-open"],
         ["dojo", "is-open"],
         ["beach", "is-level"],
-        ["cabin", "is-coins"],
+        ["cabin", "is-level"],
         ["roof", "is-coins"],
         ["space", "is-coins"],
       ]);
@@ -257,14 +286,14 @@ for (const size of SIZES) {
       // A level ahead says which; coins short says how many.
       await sheet.locator('[data-den="beach"]').click();
       await expect(page.locator("#toast")).toContainText("15");
-      await sheet.locator('[data-den="roof"]').click();
+      await sheet.locator('[data-den="space"]').click();
       await expect(page.locator("#toast")).toContainText("160");
       expect(
         await page.evaluate(() => (window as any).__denCalls),
       ).toHaveLength(1);
 
       // Buying: the confirm with the den's picture, price and what's left.
-      await sheet.locator('[data-den="cabin"]').click();
+      await sheet.locator('[data-den="roof"]').click();
       const confirm = page.locator("[data-ui-confirm] .ui-modal");
       await expect(confirm).toBeVisible();
       await settle(page);
@@ -274,16 +303,16 @@ for (const size of SIZES) {
           .locator(".den-thumb > img")
           .evaluate((img: HTMLImageElement) => img.naturalWidth),
       ).toBe(640);
-      await expect(confirm).toContainText("1,500");
+      await expect(confirm).toContainText("2,500");
       await expect(confirm).toContainText("840");
       await snap(page, info, `lobby-den-buy-${name}`);
       await confirm.locator("[data-ui-confirm-ok]").click();
-      await expect.poll(() => shownDen(page)).toBe("cabin");
-      await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);
+      await expect.poll(() => shownDen(page)).toBe("roof");
+      await expect(sheet.locator('[data-den="roof"]')).toHaveClass(/is-use/);
       expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([
         "/api/account/den:tree",
-        "/api/account/den/buy:cabin",
-        "/api/account/den:cabin",
+        "/api/account/den/buy:roof",
+        "/api/account/den:roof",
       ]);
       expect(errors).toEqual([]);
     } finally {
@@ -595,6 +624,96 @@ test("on the Plaza the den icon folds away, and comes back with the Lobby", asyn
     await context.close();
   }
 });
+
+// The Snow Cabin opens at level 15, as the Beach Hut does (owner, 22 Dec
+// 2026: "free cho người chơi nhưng yêu cầu lv 15 như bãi biển").
+for (const [size, lang] of [
+  [SIZES[0], "vi"],
+  [SIZES[0], "es"],
+  [SIZES[1], "en"],
+  [SIZES[3], "en"],
+] as const) {
+  const name = `${lang}-${size.width}x${size.height}`;
+  const words = MESSAGES[lang];
+  const LEVEL_DENS = ["beach", "cabin"] as const;
+
+  test(`the Snow Cabin is locked under level 15, like the Beach Hut (${name})`, async ({
+    browser,
+  }, info) => {
+    const { context, page, errors } = await openAt(browser, size, undefined, {
+      xp: levelThreshold(15) - 1,
+      balance: 9000,
+      lang,
+    });
+    try {
+      await page.locator("#hub-den").click();
+      const sheet = page.locator("#den-picker");
+      await expect(sheet).toBeVisible();
+      await settle(page);
+      for (const den of LEVEL_DENS) {
+        const tile = sheet.locator(`[data-den="${den}"]`);
+        await expect(tile).toHaveClass(/is-level/);
+        await expect(tile.locator(".den-tile-tag")).toHaveText(
+          words["hub.den.level"].replace("{level}", "15"),
+        );
+      }
+      await sheet.locator('[data-den="cabin"]').scrollIntoViewIfNeeded();
+      await expectMarksWhole(page, `lobby-den-cabin-locked-${name}`);
+      await snap(page, info, `lobby-den-cabin-locked-${name}`);
+      // Coins don't open it: a tap says the level, and nothing is asked.
+      await sheet.locator('[data-den="cabin"]').click();
+      await expect(page.locator("#toast")).toContainText(
+        words["hub.den.reachLevel"].replace("{level}", "15"),
+      );
+      await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
+      expect(
+        await page.evaluate(() => (window as any).__denCalls ?? []),
+      ).toEqual([]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`the Snow Cabin is free at level 15, and yours to stand in (${name})`, async ({
+    browser,
+  }, info) => {
+    // As the server answers at level 15: `owned` lists the dens your level
+    // opens too (for apps built when the Snow Cabin cost coins).
+    const { context, page, errors } = await openAt(
+      browser,
+      size,
+      { den: "club", owned: ["dojo", "beach", "cabin"] },
+      { xp: levelThreshold(15), balance: 0, lang },
+    );
+    try {
+      await page.locator("#hub-den").click();
+      const sheet = page.locator("#den-picker");
+      await expect(sheet).toBeVisible();
+      await settle(page);
+      for (const den of LEVEL_DENS) {
+        const tile = sheet.locator(`[data-den="${den}"]`);
+        await expect(tile).toHaveClass(/is-open/);
+        await expect(tile.locator(".den-tile-tag")).toHaveText(
+          words["hub.den.free"],
+        );
+      }
+      await sheet.locator('[data-den="cabin"]').scrollIntoViewIfNeeded();
+      await snap(page, info, `lobby-den-cabin-open-${name}`);
+      await sheet.locator('[data-den="cabin"]').click();
+      await expect.poll(() => shownDen(page)).toBe("cabin");
+      await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__denCalls))
+        .toEqual(["/api/account/den:cabin"]);
+      await expectMarksWhole(page, `lobby-den-cabin-chosen-${name}`);
+      await snap(page, info, `lobby-den-cabin-chosen-${name}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
 
 for (const lang of ["es", "vi"]) {
   test(`the picker reads in full in the longest languages (${lang}, 667x375)`, async ({
