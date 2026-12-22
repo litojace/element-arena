@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
@@ -34,6 +34,21 @@ const LONGEST: Partial<Record<Locale, string>> = {
 };
 /** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper. */
 const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8"];
+/** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5"];
+
+/** The briefing's first line, and on how many lines it stands. */
+const firstLine = (page: Page) =>
+  page
+    .locator(
+      "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)",
+    )
+    .evaluate((e) => {
+      const words = document.createRange();
+      words.selectNodeContents(e);
+      const tops = [...words.getClientRects()].map((r) => Math.round(r.top));
+      return { said: e.textContent, lines: new Set(tops).size };
+    });
 
 /** Every stage says `line` (harness/story-why-lines.ts). */
 const sayWhy = (page: Page, line: string) =>
@@ -121,6 +136,15 @@ for (const size of SIZES)
         const name = `why-${stageId}-${lang}-${size.name}`;
         await snap(page, info, name);
         expect(await revealCut(page)).toEqual([]);
+        // The same first line in every kind of room, ending in its name.
+        const { said, lines } = await firstLine(page);
+        const words = MESSAGES[lang];
+        expect(said).toContain(words["story.result.kicker"].split(" · ")[0]!);
+        const stageName = words[`story.name.${stageId}` as "story.name.c1-t1"];
+        expect(said!.endsWith(` · ${stageName}`), said!).toBe(true);
+        expect(lines).toBe(1);
+        if (REVEALS.includes(stageId))
+          await expect(page.locator(".story-stars li")).toHaveCount(3);
         // A story room has no rating, and its Keeper goes by its name.
         await expect(page.locator("#arena-overlay")).not.toContainText(
           NO_RATING[lang],

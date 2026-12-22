@@ -5,6 +5,14 @@ import type { storyC1 } from "./c1-en";
 const lines: Lines<typeof storyC1> = {
   "story.ch1.kicker": "第1章",
   "story.ch1.title": "大山从不开口求人",
+  "story.name.c1-t1": "嗨。",
+  "story.name.c1-t2": "别吵醒大山",
+  "story.name.c1-t3": "石柱间的回响",
+  "story.name.c1-t4": "老手",
+  "story.name.c1-t5": "落石快跑",
+  "story.name.c1-t7": "敲门",
+  "story.name.c1-t8": "大山从不开口求人",
+  "story.name.c1-s2": "不败的屁股",
   "story.ch1.opening.place": "石绒谷。",
   "story.ch1.opening.came":
     "你是冲着斗技场来的。路被堵住了。堵路的是一块石头。",

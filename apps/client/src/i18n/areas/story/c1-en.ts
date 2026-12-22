@@ -8,6 +8,15 @@
 export const storyC1 = {
   "story.ch1.kicker": "Chapter 1",
   "story.ch1.title": "A Mountain Doesn't Ask",
+  // The stages' names, at the end of a briefing's first line (stage-label.ts).
+  "story.name.c1-t1": "Hi.",
+  "story.name.c1-t2": "Don't Wake the Mountain",
+  "story.name.c1-t3": "Echoes in the Columns",
+  "story.name.c1-t4": "Old Hands",
+  "story.name.c1-t5": "Rockfall Run",
+  "story.name.c1-t7": "Knock",
+  "story.name.c1-t8": "A Mountain Doesn't Ask",
+  "story.name.c1-s2": "The Undefeated Rump",
   "story.ch1.opening.place": "Stonewool Vale.",
   "story.ch1.opening.came":
     "You came for the Coliseum. The road's shut. By a rock.",

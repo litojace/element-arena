@@ -5,6 +5,14 @@ import type { storyC1 } from "./c1-en";
 const lines: Lines<typeof storyC1> = {
   "story.ch1.kicker": "1장",
   "story.ch1.title": "산은 부탁하지 않아요",
+  "story.name.c1-t1": "안녕.",
+  "story.name.c1-t2": "산을 깨우지 마",
+  "story.name.c1-t3": "기둥 사이의 에코",
+  "story.name.c1-t4": "노련한 솜씨",
+  "story.name.c1-t5": "낙석 달리기",
+  "story.name.c1-t7": "똑똑",
+  "story.name.c1-t8": "산은 부탁하지 않아요",
+  "story.name.c1-s2": "무패의 엉덩이",
   "story.ch1.opening.place": "돌양털 골짜기.",
   "story.ch1.opening.came":
     "콜로세움 보러 왔는데 길이 막혔어요. 바위 하나 때문에요.",
