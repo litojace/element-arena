@@ -1,9 +1,22 @@
 # Match reports
 
-Newest report: 2026-12-21 16:51 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-22 02:52 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-22 02:52**, voltkit against auralynx (bot, easy) (match `snwffe`):
+  - slow connection: ping 105 ms, slowest 5% 410 ms. The player's network: compare other players at the same time before changing the game.
+  - 13.6 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 53 voltkit auralynx`.
+  - 7 hit(s) landed while you were drawn over 24 px away (largest 142 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - the phone sent 31.55 inputs a second, not 30: its input clock (the scene's accumulator in main.ts) drifted or lost time.
+  - 35 of the player's inputs were folded into another's step (steps lost, each a jump): more inputs than ticks. See Arena.drainInputs and docs/network-performance.md, section 16.
+  - Wi-Fi held the phone's inputs 150.4 times a minute (up to 18 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-22 02:51**, voltkit against auralynx (bot, easy) (match `4dsvqp`):
+  - slow connection: ping 89 ms, slowest 5% 154 ms. The player's network: compare other players at the same time before changing the game.
+  - Wi-Fi held the phone's inputs 188.4 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-22 02:50**, voltkit against auralynx (bot, easy) (match `jr4q2e`):
+  - drawing slow: 59.9 fps, 7.8% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
+  - Wi-Fi held the phone's inputs 121.7 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-21 16:51**, voltkit against glacelle (bot, easy) (match `dyj8qx`):
   - Wi-Fi held the phone's inputs 99.3 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-21 16:50**, voltkit against glacelle (bot, easy) (match `o8lv31`):
@@ -144,19 +157,14 @@ Newest report: 2026-12-21 16:51 UTC. From the game server's log (`scripts/perf/e
 - **2026-12-11 01:59**, shadopus against pyranda (match `ort82o`):
   - 2 hit(s) landed while you were drawn over 24 px away (largest 69 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 26.2 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-11 01:57**, shadopus against pyranda (match `h1xnwv`):
-  - 3 hit(s) landed while you were drawn over 24 px away (largest 94 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-- **2026-12-11 01:57**, pyranda against shadopus (match `h1xnwv`):
-  - 19.5 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 27 pyranda shadopus`.
-  - 2 hit(s) landed while you were drawn over 24 px away (largest 397 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 13.7 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-11 01:54**, shadopus against pyranda (match `q4u8oa`):
-  - 3 hit(s) landed while you were drawn over 24 px away (largest 153 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 02:52 | `snwffe` | duel vs bot | voltkit | auralynx (bot, easy) | 105 ms 🟡 (410) | 136 ms | 0.7% | 38.5/min (max 228 px), ⚠️ 13.6 unexplained | ⚠️ 7 (max 142 px) | 147 ms | 59.9 | 1.2% | low (auto) | android, 8 cores, 8 GB, 60 Hz | a1d5493 |
+| 2026-12-22 02:51 | `4dsvqp` | duel vs bot | voltkit | auralynx (bot, easy) | 89 ms 🟡 (154) | 116 ms | 0.7% | 26.2/min (max 12 px) | 0 | 135 ms | 59.9 | 1.3% | low (auto) | android, 8 cores, 8 GB, 60 Hz | a1d5493 |
+| 2026-12-22 02:50 | `jr4q2e` | duel vs bot | voltkit | auralynx (bot, easy) | 105 ms 🟡 (129) | 97 ms | 0.0% | 15.2/min (max 181 px) | 0 | 124 ms | 59.9 | 7.8% | low (auto) | android, 8 cores, 8 GB, 60 Hz | a1d5493 |
 | 2026-12-21 16:51 | `dyj8qx` | duel vs bot | voltkit | glacelle (bot, easy) | 83 ms 🟡 (95) | 101 ms | 0.2% | 24.8/min (max 36 px) | 0 | 125 ms | 59.9 | 0.9% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 56c8fef |
 | 2026-12-21 16:50 | `o8lv31` | duel vs bot | voltkit | glacelle (bot, easy) | 86 ms 🟡 (295) | 119 ms | 0.6% | 75.6/min (max 356 px), ⚠️ 37.8 unexplained | ⚠️ 9 (max 514 px) | 116 ms | 59.5 | 1.0% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 56c8fef |
 | 2026-12-21 16:48 | `5z1taj` | duel vs bot | voltkit | glacelle (bot, easy) | 84 ms 🟡 (96) | 100 ms | 0.1% | 21.8/min (max 44 px) | 0 | 113 ms | 58.8 | 2.5% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 56c8fef |
@@ -204,14 +212,12 @@ Newest report: 2026-12-21 16:51 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-11 02:02 | `xh26pa` | duel | astrabun | pyranda | 47 ms 🟢 (63) | 54 ms | 0.0% | 44.2/min (max 269 px) | ⚠️ 2 (max 239 px) | 65 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
 | 2026-12-11 01:59 | `ort82o` | duel | pyranda | shadopus | 53 ms 🟢 (55) | 53 ms | 0.0% | 26.2/min (max 123 px), ⚠️ 9.2 unexplained | ⚠️ 2 (max 124 px) | 64 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
 | 2026-12-11 01:59 | `ort82o` | duel | shadopus | pyranda | 47 ms 🟢 (55) | 56 ms | 0.7% | 29/min (max 150 px) | ⚠️ 2 (max 69 px) | 68 ms | 59.9 | 0.0% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
-| 2026-12-11 01:57 | `h1xnwv` | duel | shadopus | pyranda | 45 ms 🟢 (49) | 52 ms | 0.0% | 33.3/min (max 151 px) | ⚠️ 3 (max 94 px) | 65 ms | 59.9 | 0.0% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
-| 2026-12-11 01:57 | `h1xnwv` | duel | pyranda | shadopus | 53 ms 🟢 (72) | 59 ms | 0.1% | 45.4/min (max 380 px), ⚠️ 19.5 unexplained | ⚠️ 2 (max 397 px) | 64 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
-| 2026-12-11 01:54 | `q4u8oa` | duel | shadopus | pyranda | 46 ms 🟢 (49) | 53 ms | 0.0% | 23.8/min (max 150 px) | ⚠️ 3 (max 153 px) | 67 ms | 59.9 | 0.0% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 | 3 | 3 | 105 ms | 105 ms | 116 ms | 26.2 | 135 ms | 59.9 | 1.3% | 0 |
 | 2026-12-21 | 14 | 14 | 113 ms | 186 ms | 122 ms | 28.8 | 147 ms | 59.9 | 1.4% | 1 ping timeout |
 | 2026-12-20 | 9 | 7 | 71 ms | 86 ms | 96 ms | 23.6 | 106 ms | 59.9 | 0.2% | 1 client namespace disconnect |
 | 2026-12-17 | 8 | 8 | 62 ms | 82 ms | 77 ms | 37.9 | 97 ms | 58.8 | 0.0% | 1 client namespace disconnect, 1 transport close |
