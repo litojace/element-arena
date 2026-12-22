@@ -69,7 +69,11 @@ export const storyC4 = {
   "story.ch4.field.smallAgain":
     "Phew. Small again. I couldn't hop. I just… thudded.",
   // S1's own stop (panel 6a): the lost dreams.
+  "story.ch4.captain.wayUp":
+    "The way up goes through the Observatory. Come on!",
   "story.ch4.edge.title": "Don't Look Down",
+  "story.ch4.edge.dew":
+    "At the edge of town, Dew looks after everyone's good dreams.",
   "story.ch4.edge.goodDreams": "The good dreams are—",
   "story.ch4.edge.gettingAway": "—getting away. So sorry. I'm usually up.",
   "story.ch4.edge.echoesToo":
@@ -92,6 +96,8 @@ export const storyC4 = {
     "I know what you'll do next, too. Prove me wrong. Please.",
   // After T6 (panel 8): the bridge, the mortar.
   "story.ch4.bridge.title": "Didn't See That Coming",
+  "story.ch4.bridge.lastBridge":
+    "That night, on the last bridge before Snoozaku's nest.",
   "story.ch4.bridge.didntSee": "I didn't see that coming. Annoying. Wonderful.",
   "story.ch4.bridge.whosTheGardener": "Who's the gardener?",
   "story.ch4.bridge.whatDidYouSee": "What did you see in the tea?",
@@ -110,6 +116,8 @@ export const storyC4 = {
     "And nobody's ever brought Snoozaku anything nice.",
   "story.ch4.bridge.guardMortar":
     "So I'm making mochi. All night. Will you guard my mortar?",
+  "story.ch4.bridge.nightmares":
+    "I foresee nightmares. They smelled the mochi. All of them.",
   "story.ch4.bridge.done": "Done! I sat still ALL NIGHT. Don't tell anyone.",
   // Before T8 (panels 9 to 10a): the Nest, the Dreamer, your reply.
   "story.ch4.nest.title": "One More Bad Dream",

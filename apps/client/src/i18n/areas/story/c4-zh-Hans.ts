@@ -46,7 +46,9 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "清醒过头",
   "story.ch4.field.smallAgain":
     "呼，变回小个子了。刚才我跳不起来，只能……咚咚咚地走。",
+  "story.ch4.captain.wayUp": "上去的路要穿过天文台。走吧！",
   "story.ch4.edge.title": "别往下看",
+  "story.ch4.edge.dew": "在镇子的边上，Dew照看着大家的好梦。",
   "story.ch4.edge.goodDreams": "那些好梦都——",
   "story.ch4.edge.gettingAway": "——飘走了。对不起。我平时起得很早的。",
   "story.ch4.edge.echoesToo": "而且回响正在追它们。能帮我把好梦带回来吗？",
@@ -63,6 +65,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.proveMeWrong":
     "你接下来要做什么，我也知道。让我猜错一次吧。拜托。",
   "story.ch4.bridge.title": "这个没料到",
+  "story.ch4.bridge.lastBridge": "当晚，在通往Snoozaku小窝的最后一座桥上。",
   "story.ch4.bridge.didntSee": "这个我没预见到。真气人。真棒。",
   "story.ch4.bridge.whosTheGardener": "园丁是谁？",
   "story.ch4.bridge.whatDidYouSee": "你在茶里看见了什么？",
@@ -75,6 +78,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.toMakeMochi": "可是做麻糬，就得坐得住。",
   "story.ch4.bridge.anythingNice": "而且，从来没有谁给Snoozaku带过好吃的。",
   "story.ch4.bridge.guardMortar": "所以我要捣麻糬，捣一整晚。帮我守着石臼？",
+  "story.ch4.bridge.nightmares": "我预见到噩梦了。它们闻到麻糬了。全都闻到了。",
   "story.ch4.bridge.done": "做好了！我坐了整整一晚！别告诉别人。",
   "story.ch4.nest.title": "再来一个噩梦",
   "story.ch4.nest.oneMore": "唔……再来一个……噩梦……",

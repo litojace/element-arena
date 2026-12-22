@@ -53,7 +53,9 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "ぱっちり",
   "story.ch4.field.smallAgain":
     "ふう、小さくなった。さっきは跳ねられなくて、ただ…ドスンって。",
+  "story.ch4.captain.wayUp": "上への道は、天文台の中だよ。行こう！",
   "story.ch4.edge.title": "下は見ないで",
+  "story.ch4.edge.dew": "町のはずれで、Dewはみんなのいい夢の番をしている。",
   "story.ch4.edge.goodDreams": "いい夢がみんな—",
   "story.ch4.edge.gettingAway": "—逃げちゃう。ごめんね。いつもは早起きなの。",
   "story.ch4.edge.echoesToo":
@@ -75,6 +77,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.proveMeWrong":
     "次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。",
   "story.ch4.bridge.title": "これは見えなかった",
+  "story.ch4.bridge.lastBridge": "その夜。Snoozakuの巣の手前、最後の橋の上。",
   "story.ch4.bridge.didntSee": "今のは見えなかった。くやしい。すばらしい。",
   "story.ch4.bridge.whosTheGardener": "庭師って、誰？",
   "story.ch4.bridge.whatDidYouSee": "お茶の中に、何が見えたの？",
@@ -92,6 +95,8 @@ const lines: Lines<typeof storyC4> = {
     "それに、Snoozakuにいいものをあげた子、今まで誰もいないの。",
   "story.ch4.bridge.guardMortar":
     "だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？",
+  "story.ch4.bridge.nightmares":
+    "悪い夢が来るのが見える。おもちの匂いに気づいた。ぜんぶ。",
   "story.ch4.bridge.done":
     "できた！ひと晩じゅう、じっとしてたんだよ！誰にも言わないでね。",
   "story.ch4.nest.title": "悪い夢、もうひとつ",

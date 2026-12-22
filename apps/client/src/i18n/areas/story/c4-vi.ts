@@ -56,7 +56,10 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "Tỉnh Như Sáo",
   "story.ch4.field.smallAgain":
     "Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó.",
+  "story.ch4.captain.wayUp": "Đường lên đi xuyên qua đài thiên văn. Đi nào!",
   "story.ch4.edge.title": "Đừng Nhìn Xuống",
+  "story.ch4.edge.dew":
+    "Ở rìa thị trấn, Dew trông giữ giấc mơ đẹp của mọi người.",
   "story.ch4.edge.goodDreams": "Mấy giấc mơ đẹp—",
   "story.ch4.edge.gettingAway":
     "—bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên.",
@@ -77,6 +80,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.proveMeWrong":
     "Bạn sắp làm gì mình cũng biết luôn. Chứng minh là mình sai đi. Làm ơn.",
   "story.ch4.bridge.title": "Cái Này Thì Không Thấy Trước",
+  "story.ch4.bridge.lastBridge":
+    "Đêm đó, trên cây cầu cuối cùng trước tổ của Snoozaku.",
   "story.ch4.bridge.didntSee":
     "Cú đó mình không thấy trước. Bực ghê. Mà tuyệt ghê.",
   "story.ch4.bridge.whosTheGardener": "Người làm vườn là ai?",
@@ -97,6 +102,8 @@ const lines: Lines<typeof storyC4> = {
     "Mà chưa ai mang cho Snoozaku món gì ngon hết.",
   "story.ch4.bridge.guardMortar":
     "Nên mình sẽ giã mochi. Suốt đêm. Bạn canh cối giùm mình nha?",
+  "story.ch4.bridge.nightmares":
+    "Mình thấy trước ác mộng. Tụi nó ngửi thấy mùi mochi. Cả bầy.",
   "story.ch4.bridge.done":
     "Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.",
   "story.ch4.nest.title": "Thêm Một Ác Mộng",

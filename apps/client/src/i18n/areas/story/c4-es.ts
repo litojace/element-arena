@@ -56,7 +56,11 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "Bien despierto",
   "story.ch4.field.smallAgain":
     "Uf. Tamaño normal. No podía saltar. Solo hacía… pum.",
+  "story.ch4.captain.wayUp":
+    "Para subir hay que cruzar el observatorio. ¡Vamos!",
   "story.ch4.edge.title": "No mires abajo",
+  "story.ch4.edge.dew":
+    "Al borde del pueblo, Dew cuida los sueños bonitos de todos.",
   "story.ch4.edge.goodDreams": "Los sueños bonitos se—",
   "story.ch4.edge.gettingAway": "—están escapando. Perdón. Yo siempre madrugo.",
   "story.ch4.edge.echoesToo":
@@ -77,6 +81,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.proveMeWrong":
     "También sé lo que harás ahora. Demuéstrame que no. Por favor.",
   "story.ch4.bridge.title": "Eso no lo vio venir",
+  "story.ch4.bridge.lastBridge":
+    "Esa noche, en el último puente antes del nido de Snoozaku.",
   "story.ch4.bridge.didntSee":
     "Eso no lo vi venir. Qué fastidio. Qué maravilla.",
   "story.ch4.bridge.whosTheGardener": "¿Quién es el jardinero?",
@@ -95,6 +101,7 @@ const lines: Lines<typeof storyC4> = {
     "Y nadie le ha llevado nunca nada rico a Snoozaku.",
   "story.ch4.bridge.guardMortar":
     "Así que voy a hacer mochi. Toda la noche. ¿Me cuidas el mortero?",
+  "story.ch4.bridge.nightmares": "Preveo pesadillas. Olieron el mochi. Todas.",
   "story.ch4.bridge.done":
     "¡Listo! No me moví en TODA LA NOCHE. No le cuentes a nadie.",
   "story.ch4.nest.title": "Una pesadilla más",

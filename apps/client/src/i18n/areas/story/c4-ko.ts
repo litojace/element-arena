@@ -53,7 +53,9 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "말똥말똥",
   "story.ch4.field.smallAgain":
     "휴, 다시 작아졌다. 아깐 뛰질 못하고 그냥… 쿵쿵거렸어요.",
+  "story.ch4.captain.wayUp": "올라가는 길은 천문대를 지나가요. 가요!",
   "story.ch4.edge.title": "아래 보지 마요",
+  "story.ch4.edge.dew": "마을 끝에서 Dew가 모두의 좋은 꿈을 돌봐요.",
   "story.ch4.edge.goodDreams": "좋은 꿈들이—",
   "story.ch4.edge.gettingAway":
     "—도망가요. 미안해요. 원래는 일찍 일어나는데요.",
@@ -75,6 +77,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.proveMeWrong":
     "그쪽이 다음에 뭘 할지도 알아요. 제가 틀렸다는 걸 보여 줘요. 제발요.",
   "story.ch4.bridge.title": "이건 못 봤어요",
+  "story.ch4.bridge.lastBridge": "그날 밤, Snoozaku의 둥지로 가는 마지막 다리.",
   "story.ch4.bridge.didntSee": "그건 못 내다봤어요. 분해요. 근데 멋져요.",
   "story.ch4.bridge.whosTheGardener": "정원사는 누구예요?",
   "story.ch4.bridge.whatDidYouSee": "찻잔 속에서 뭘 봤어요?",
@@ -94,6 +97,7 @@ const lines: Lines<typeof storyC4> = {
     "그리고 아무도 Snoozaku한테 좋은 걸 갖다준 적이 없어요.",
   "story.ch4.bridge.guardMortar":
     "그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요?",
+  "story.ch4.bridge.nightmares": "악몽이 와요. 떡 냄새를 맡았어요. 전부 다요.",
   "story.ch4.bridge.done":
     "다 됐다! 밤새 가만히 있었어요! 아무한테도 말하지 마요.",
   "story.ch4.nest.title": "악몽 하나만 더",

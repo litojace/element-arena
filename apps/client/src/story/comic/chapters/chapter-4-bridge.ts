@@ -59,6 +59,25 @@ const youByIt: ComicActor = {
   ...you,
   spot: { x: 71.6, bottom: 21, height: 24 },
 };
+/** Nightmares up out of the clouds, one after another, and they stay. */
+const nightmare = (
+  x: number,
+  bottom: number,
+  height: number,
+  at: number,
+): PictureProp => ({
+  picture: "heights-nightmare-small",
+  spot: { x, bottom, height },
+  afloat: true,
+  at,
+  over: 700,
+  slide: { from: { x: -1.5, y: 9 }, at, ms: 1300, asLeg: true },
+});
+const NIGHTMARES = [
+  nightmare(56.5, 27, 13, 300),
+  nightmare(61, 39, 15, 1100),
+  nightmare(65.5, 28, 12, 1900),
+];
 const UNDER_THE_MOON = { x: -20, y: 4.5, zoom: 1.4 };
 
 export const CHAPTER_4_BRIDGE: Comic = {
@@ -89,6 +108,8 @@ export const CHAPTER_4_BRIDGE: Comic = {
             },
             alone,
           ],
+          caption: "story.ch4.bridge.lastBridge",
+          captionAt: 100,
           bubbles: [
             {
               who: "mystowl",
@@ -300,6 +321,51 @@ export const CHAPTER_4_BRIDGE: Comic = {
               right: 8,
               top: 17,
               at: 2300,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What it is guarded from: they come up out of the clouds, by the
+      // bridge, and Mystowl saw them first.
+      id: "they-smelled-it",
+      panels: [
+        {
+          backdrop: "heights-bridge",
+          width: 1,
+          ms: 5000,
+          cues: [
+            { at: 200, cue: "breeze" },
+            { at: 3000, cue: "pound", volume: 0.7 },
+          ],
+          camera: {
+            from: { x: -20, y: 5, zoom: 1.4 },
+            to: OVER_THE_BRIDGE,
+            ms: 2200,
+          },
+          actors: [
+            { ...mystowl, moods: [{ at: 400, mood: "focus" }] },
+            { ...youByIt, facing: "left" },
+            { ...alone, facing: "down", pounds: [3000] },
+          ],
+          props: [
+            ...NIGHTMARES,
+            itsLog,
+            {
+              picture: "heights-mortar-struck",
+              spot: MORTAR_SPOT,
+              struck: { picture: "heights-mochi-heap", at: [3000], foot: 41 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "mystowl",
+              line: "story.ch4.bridge.nightmares",
+              left: 30,
+              right: 34,
+              top: 5,
+              at: 900,
             },
           ],
         },
