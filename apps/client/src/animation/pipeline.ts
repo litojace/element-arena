@@ -14,6 +14,7 @@ import {
   circleRound,
   reachRound,
   type InkCircle,
+  type PosedHead,
   type RotatedBox,
 } from "./ink-circle";
 export interface FighterVisual {
@@ -23,6 +24,8 @@ export interface FighterVisual {
   /** The circle round what it draws in this pose, from its root. */
   inkCircle(): InkCircle;
   inkReach(from: { x: number; y: number }, steps: number): number[];
+  /** Its head in this pose, from its root. */
+  inkHead(): PosedHead;
   trigger(
     state: AnimationState,
     now: number,
@@ -154,6 +157,17 @@ class FrameFighterVisual implements FighterVisual {
   }
   inkReach(from: { x: number; y: number }, steps: number) {
     return reachRound(this.inkBoxes(), from, steps);
+  }
+  /** A picture frame has no head part: about where one is. */
+  inkHead() {
+    const { x, y, r } = this.inkCircle();
+    return {
+      x,
+      y: y - r * 0.4,
+      r: r * 0.5,
+      mouth: { x, y: y - r * 0.2 },
+      turn: this.sprite.rotation,
+    };
   }
   private inkBoxes(): RotatedBox[] {
     const { x, y, displayWidth, displayHeight, originX, originY, rotation } =

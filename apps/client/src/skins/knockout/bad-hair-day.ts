@@ -1,8 +1,9 @@
-/* The Storm Twins' knockout finish: Bad Hair Day (the key moment, for approval). */
+/* The Storm Twins' knockout finish: Bad Hair Day. */
 
-import { hash } from "../fx-timing";
+import { easeOut, hash, life, pop, smooth, span } from "../fx-timing";
 import {
   EDGE_STEPS,
+  STREWN,
   TAU,
   USUAL,
   type Fallen,
@@ -10,6 +11,7 @@ import {
   type KnockoutFinish,
   type Pt,
 } from "./finish";
+import { posed } from "./posed";
 import {
   arcOf,
   band,
@@ -18,6 +20,7 @@ import {
   groundShadow,
   limb,
   smoothLine,
+  star,
   type Ball,
   type Tone,
 } from "./shapes";
@@ -40,7 +43,6 @@ const CEILING = -92;
 /** One of the raid's two jellies, small: cloud top, bell, curled arms. */
 function twin(g: G, x: number, y: number, c: Tone, laughs: boolean) {
   const side = laughs ? 1 : -1;
-  groundShadow(g, x, 3, 46, 1.3);
   // Curled arms, the outer ones longest.
   for (const [u, len, curl] of [
     [-12, 21, -1],
@@ -114,98 +116,248 @@ function twin(g: G, x: number, y: number, c: Tone, laughs: boolean) {
     );
 }
 
-/** The spark between them: one unbroken arc, gold at his end, blue at hers. */
-function spark(g: G, line: readonly Pt[]) {
-  const half = Math.ceil(line.length / 2);
-  for (const [w, a] of [
+/** The spark between them: one unbroken arc, gold at his end, blue at hers.
+ * `drawn`: how much of it there is, from him; `a`: how bright. */
+function spark(g: G, line: readonly Pt[], drawn: number, a: number) {
+  const half = Math.ceil(line.length / 2),
+    n = Math.max(2, Math.ceil(line.length * drawn)),
+    his = line.slice(0, Math.min(half, n)),
+    hers = line.slice(half - 1, n);
+  for (const [w, alpha] of [
     [11, 0.2],
     [6.5, 0.45],
     [3.4, 1],
   ]) {
-    g.lineStyle(w, FIZZ.base, a).strokePoints(line.slice(0, half));
-    g.lineStyle(w, CRACKLE.base, a).strokePoints(line.slice(half - 1));
+    g.lineStyle(w, FIZZ.base, alpha * a).strokePoints(his);
+    if (hers.length > 1)
+      g.lineStyle(w, CRACKLE.base, alpha * a).strokePoints(hers);
   }
-  g.lineStyle(1.5, 0xffffff, 1).strokePoints([...line]);
+  g.lineStyle(1.5, 0xffffff, a).strokePoints(line.slice(0, n));
 }
 
-/** Their own hair, on end: thin tufts out of their own outline. */
-function tufts(g: G, body: Readonly<Fallen>) {
-  const count = 16;
-  const blend = (a: number, b: number, k: number) =>
-    [16, 8, 0].reduce((n, s) => {
-      const u = (a >> s) & 255,
-        v = (b >> s) & 255;
-      return n | (Math.round(u + (v - u) * k) << s);
-    }, 0);
-  const own = body.color,
-    dark = blend(own, 0x2a1420, 0.62);
-  for (let i = 0; i < count; i++) {
+/** `a` turned toward `b` by `k`, channel by channel. */
+const blend = (a: number, b: number, k: number) =>
+  [16, 8, 0].reduce((n, s) => {
+    const u = (a >> s) & 255,
+      v = (b >> s) & 255;
+    return n | (Math.round(u + (v - u) * k) << s);
+  }, 0);
+/** How light a colour is, 0..1. */
+const lightness = (c: number) =>
+  (0.3 * ((c >> 16) & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255)) / 255;
+
+/** Tufts of hair, and how much longer the ones on top are. */
+const TUFTS = 16,
+  TOP = 1.0,
+  SIDE = 0.5;
+
+/** Their own hair, on end: thin tufts out of their own outline. `stands`:
+ * how far tuft `i` stands, 0..1 (a little past as it springs up). `t` lets
+ * it quiver. */
+function tufts(
+  g: G,
+  body: Readonly<Fallen>,
+  stands: (i: number) => number,
+  t: number,
+  a: number,
+) {
+  // A dark coat is lifted so its hair keeps an edge and a light side.
+  const deep = Math.max(0, 0.34 - lightness(body.color)),
+    own = blend(body.color, 0xffffff, deep * 0.9),
+    dark = blend(body.color, 0x1c0e16, 0.66),
+    lit = blend(own, 0xffffff, 0.45);
+  for (let i = 0; i < TUFTS; i++) {
+    const up = stands(i);
+    if (up <= 0.02) continue;
     // From one side over the top to the other, at uneven steps.
     const w =
         Math.PI *
-        (0.96 + (1.08 * (i + (hash(i + 3) - 0.5) * 0.7)) / (count - 1)),
+        (0.96 + (1.08 * (i + (hash(i + 3) - 0.5) * 0.7)) / (TUFTS - 1)),
       c = Math.cos(w),
       s = Math.sin(w),
       step = Math.round((w / TAU) * EDGE_STEPS) % EDGE_STEPS,
-      root = body.edge[step] * 0.6,
-      long = 13 + hash(i) * 20 + (i % 3 ? 0 : 5),
-      // Pulled toward the nearer twin.
-      pull = Math.sign(c) * (7 + 8 * hash(i + 9));
+      reach = body.edge[step],
+      root = reach * 0.6,
+      long =
+        (13 + hash(i) * 20 + (i % 3 ? 0 : 5)) *
+        (SIDE + (TOP - SIDE) * smooth(span(-s, 0.25, 0.8))),
+      // Pulled toward the nearer twin: least at the sides, which would touch.
+      pull =
+        Math.sign(c) * (7 + 8 * hash(i + 9)) * span(-s, 0.05, 0.6) +
+        Math.sin(t * 17 + i * 2.1) * 0.9;
     const from = { x: body.x + c * root, y: body.y + s * root },
-      tip = {
-        x: from.x + c * (long * 1.1 + body.edge[step] * 0.26) + pull,
+      out = (along: number, more: number, k: number): Pt => ({
+        x: from.x + c * (long * along + reach * more) * up + pull * k * up,
         y: Math.max(
           CEILING,
-          from.y + s * (long * 1.15 + body.edge[step] * 0.26),
+          from.y + s * (long * along * 1.08 + reach * more) * up,
         ),
-      },
-      bend = {
-        x: from.x + c * (long * 0.55 + body.edge[step] * 0.2) - pull * 0.35,
-        y: from.y + s * (long * 0.66 + body.edge[step] * 0.2),
-      };
-    const line = smoothLine([from, bend, tip], 6),
+      });
+    const bend = out(0.55, 0.2, -0.35),
+      tip = out(1.1, 0.26, 1),
+      // Some curl over at the end; some split in two.
+      kind = i % 4,
+      turn = Math.sign(c || 1),
+      line = smoothLine(
+        kind === 1
+          ? [
+              from,
+              bend,
+              tip,
+              { x: tip.x + turn * 4.6 * up, y: tip.y + 1.4 * up },
+              { x: tip.x + turn * 4.8 * up, y: tip.y + 5.6 * up },
+            ]
+          : [from, bend, tip],
+        6,
+      ),
       // Thin at the root too, inside them: no tuft shows a cut end.
-      width = (k: number) => 8.4 * Math.min(1, 0.12 + k * 3.2) * (1 - k) + 0.5;
-    g.fillStyle(dark, 1).fillPoints(
-      band(line, (k) => width(k) + 2.6 * (1 - k * 0.5)),
-      true,
-    );
-    g.fillStyle(own, 1).fillPoints(band(line, width), true);
-    g.fillStyle(c < 0 ? FIZZ.base : CRACKLE.base, 1).fillPoints(
-      band(line.slice(6), (k) => width(0.5 + 0.5 * k)),
-      true,
-    );
+      width = (k: number) =>
+        8.4 * Math.min(1, 0.12 + k * 3.2) * (1 - k * 0.94) * Math.min(1, up);
+    const strands = [line];
+    if (kind === 3)
+      strands.push(
+        smoothLine([bend, { x: tip.x - turn * 6 * up, y: tip.y + 5 * up }], 6),
+      );
+    for (const [n, strand] of strands.entries()) {
+      const wide = n ? (k: number) => width(0.5 + 0.5 * k) : width,
+        // Where its tip's colour starts.
+        end = n ? 3 : Math.floor(strand.length * 0.52);
+      g.fillStyle(dark, a).fillPoints(
+        band(strand, (k) => wide(k) + 2.6 * (1 - k * 0.5)),
+        true,
+      );
+      g.fillStyle(own, a).fillPoints(band(strand, wide), true);
+      if (!n)
+        g.fillStyle(lit, 0.6 * a).fillPoints(
+          band(
+            strand
+              .slice(1, end + 1)
+              .map((p) => ({ x: p.x - 0.9, y: p.y - 0.5 })),
+            (k) => 1.7 * Math.sin(Math.PI * (0.1 + 0.85 * k)) * Math.min(1, up),
+          ),
+          true,
+        );
+      g.fillStyle(c < 0 ? FIZZ.base : CRACKLE.base, a).fillPoints(
+        band(strand.slice(end), (k) => {
+          const from = end / (strand.length - 1);
+          return wide(from + (1 - from) * k);
+        }),
+        true,
+      );
+    }
   }
 }
 
+/** What happens when (s): the twins come in, the spark crosses, their hair
+ * springs up, the spark dies, the hair settles, the twins go. */
+const IN = [0, 0.18] as const,
+  CROSS = [0.2, 0.32] as const,
+  SPENT = [0.62, 0.78] as const,
+  SETTLE = [0.86, 1.03] as const,
+  OVER = [0.9, 1.05] as const;
+
 export const badHairDay: KnockoutFinish = {
-  length: 1.35,
-  still: 0.6,
+  length: 1.1,
+  still: 0.56,
   reach: { w: 220, h: 116, feet: 0.88 },
-  cues: [],
-  full(behind, front, _t, _rich, body = USUAL) {
+  cues: [{ at: CROSS[0], sound: "story-finish-zap" }],
+  full(behind, front, t, rich, body = USUAL) {
     const x = body.x,
       out = body.r + 34,
-      y = -30;
-    // From twin to twin, behind the fallen one.
-    const jag = Array.from({ length: 19 }, (_, i): Pt => {
-      const k = i / 18,
-        ends = Math.sin(k * Math.PI);
-      return {
-        x: x - out + 16 + (out - 16) * 2 * k,
-        y:
-          y -
-          8 -
-          44 * ends +
-          (i % 2 ? 1 : -1) * (2.4 + 3.4 * hash(i)) * Math.min(1, ends * 3),
-      };
-    });
-    spark(behind, jag);
-    tufts(behind, body);
-    twin(front, x - out, y, FIZZ, true);
-    twin(front, x + out, y, CRACKLE, false);
+      y = -30,
+      a = smooth(span(t, ...IN)) * (1 - smooth(span(t, ...OVER)));
+    if (a <= 0) return;
+    // From twin to twin, behind the fallen one. Its kinks wander slowly: it
+    // never jumps from one shape to another, so it never flickers.
+    const drawn = span(t, ...CROSS);
+    if (drawn > 0 && t < SPENT[1]) {
+      const jag = Array.from({ length: 19 }, (_, i): Pt => {
+        const k = i / 18,
+          ends = Math.sin(k * Math.PI),
+          kink = 2.4 + 3.4 * hash(i) + Math.sin(t * 9 + i * 1.7) * 1.3;
+        return {
+          x: x - out + 16 + (out - 16) * 2 * k,
+          y:
+            y - 8 - 44 * ends + (i % 2 ? 1 : -1) * kink * Math.min(1, ends * 3),
+        };
+      });
+      spark(behind, jag, drawn, 1 - smooth(span(t, ...SPENT)));
+    }
+    // It stands up from the middle outward, and settles the same way.
+    const settle = smooth(span(t, ...SETTLE));
+    tufts(
+      behind,
+      body,
+      (i) => {
+        const at = 0.27 + Math.abs(i - (TUFTS - 1) / 2) * 0.012;
+        return pop(span(t, at, at + 0.2)) * (1 - settle);
+      },
+      t,
+      span(t, 0.26, 0.32) * (1 - span(settle, 0.6, 1)),
+    );
+    for (const side of [-1, 1]) {
+      const tx = x + side * out,
+        // He shakes with laughter; she holds still.
+        shake = side < 0 ? Math.sin(t * 26) * 0.8 * span(t, 0.4, 0.5) : 0;
+      groundShadow(behind, tx, 3, 46, 1.3 * a);
+      twin(
+        posed(front, {
+          about: { x: tx, y },
+          dx: side * 12 * (1 - easeOut(span(t, ...IN))),
+          dy: Math.sin(t * 6 + side) * 1.4 + shake,
+          // Each draws itself together as the spark leaves it.
+          sx: 1 + 0.07 * life(t, 0.12, 0.2, 0.2, 0.3),
+          sy: 1 - 0.07 * life(t, 0.12, 0.2, 0.2, 0.3),
+          a,
+        }),
+        tx,
+        y,
+        side < 0 ? FIZZ : CRACKLE,
+        side < 0,
+      );
+    }
+    if (!rich) return;
+    // Specks of static drift off the hair as it settles.
+    for (let i = 0; i < 5; i++) {
+      const k = span(t, 0.5 + i * 0.04, 0.86 + i * 0.035);
+      if (k <= 0 || k >= 1) continue;
+      const w = Math.PI * (1.2 + 0.15 * i);
+      front
+        .fillStyle(i % 2 ? CRACKLE.light : FIZZ.light, life(k, 0, 0.25, 0.5, 1))
+        .fillPoints(
+          star(
+            x + Math.cos(w) * (body.r + 4 + 8 * k),
+            Math.max(CEILING + 4, body.y + Math.sin(w) * (body.r + 8 * k)),
+            3,
+            0.3,
+            4,
+          ),
+          true,
+        );
+    }
   },
   groundLength: 1.1,
-  ground() {},
-  groundCues: [],
+  groundCues: [{ at: 0.06, sound: "story-finish-zap" }],
+  /** Small sparks run along the floor round them, one after another. */
+  ground(g, t, rich) {
+    STREWN.forEach(([x, y, size], i) => {
+      if (!rich && i > 3) return;
+      const born = i * 0.07,
+        a = life(t, born, born + 0.1, born + 0.32, born + 0.56);
+      if (a <= 0) return;
+      const tone = i % 2 ? CRACKLE : FIZZ,
+        r = size * (0.7 + 0.3 * easeOut(span(t, born, born + 0.2)));
+      const bolt = [
+        { x: x - r * 0.1, y: y - r },
+        { x: x + r * 0.62, y: y - r },
+        { x: x + r * 0.2, y: y - r * 0.2 },
+        { x: x + r * 0.7, y: y - r * 0.2 },
+        { x: x - r * 0.4, y: y + r },
+        { x: x - r * 0.1, y: y + r * 0.1 },
+        { x: x - r * 0.6, y: y + r * 0.1 },
+      ];
+      g.fillStyle(tone.base, a).fillPoints(bolt, true);
+      g.lineStyle(1.3, tone.ink, a).strokePoints(bolt, true, true);
+    });
+  },
 };

@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import type { InkCircle } from "../../animation/ink-circle";
+import type { InkCircle, PosedHead } from "../../animation/ink-circle";
 import type { FinishSoundId } from "../../sounds/sound-files";
 
 /**
@@ -21,9 +21,11 @@ export const TAU = Math.PI * 2;
 
 /** The fallen fighter as it lies: the circle that holds it, how far it is
  * drawn from that circle's middle (EDGE_STEPS even directions, the first to
- * the right, then clockwise) and its own colour. */
+ * the right, then clockwise), its head (they fall with it to one side) and
+ * its own colour. */
 export interface Fallen extends InkCircle {
   edge: readonly number[];
+  head: PosedHead;
   color: number;
 }
 export const EDGE_STEPS = 48;
@@ -83,6 +85,7 @@ export const USUAL: Readonly<Fallen> = {
   y: -36,
   r: 46,
   edge: Array.from({ length: EDGE_STEPS }, () => 36),
+  head: { x: 16, y: -28, r: 26, turn: 0.7, mouth: { x: 2, y: -14 } },
   color: 0xe08a52,
 };
 /** The small version's half width: inside the ring under a fighter (36 px). */

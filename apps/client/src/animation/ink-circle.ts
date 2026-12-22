@@ -4,6 +4,12 @@ export interface InkCircle {
   y: number;
   r: number;
 }
+/** A posed fighter's head: the circle round it, where its mouth is and how
+ * far it has turned (rad, clockwise). */
+export interface PosedHead extends InkCircle {
+  mouth: { x: number; y: number };
+  turn: number;
+}
 /** A part's picture: its joint, its box round the joint, its turn (rad). */
 export interface RotatedBox {
   x: number;

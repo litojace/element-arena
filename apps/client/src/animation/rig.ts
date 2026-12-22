@@ -56,6 +56,7 @@ import {
   circleRound,
   reachRound,
   type InkCircle,
+  type PosedHead,
   type RotatedBox,
 } from "./ink-circle";
 import {
@@ -126,6 +127,8 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/** The mouth in art units, seen from the front and from its side. */
+const MOUTH = { front: [100, 106], side: [62, 104] } as const;
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
@@ -209,6 +212,17 @@ export function addParticle<T extends { held?: boolean }>(
   }
   list.push(p);
 }
+
+/** A part's picture as a box round its joint (ink-circle.ts). */
+const inkBox = (image: Phaser.GameObjects.Image): RotatedBox => ({
+  x: image.x,
+  y: image.y,
+  left: -image.originX * image.width * image.scaleX,
+  top: -image.originY * image.height * image.scaleY,
+  width: image.width * image.scaleX,
+  height: image.height * image.scaleY,
+  turn: image.rotation,
+});
 
 export class FighterRig {
   readonly controller = new AnimationController();
@@ -342,20 +356,39 @@ export class FighterRig {
   inkReach(from: { x: number; y: number }, steps: number) {
     return reachRound(this.inkBoxes(), from, steps);
   }
+  /** Its head in this pose, in rig units from the root (from behind, the
+   * mouth is where it would be in front). */
+  inkHead(): PosedHead {
+    const [mx, my] =
+      this.dir === "down" || this.dir === "up"
+        ? MOUTH.front
+        : profileEmissionPoint(this.character, this.dir, "head", ...MOUTH.side);
+    const image = this.images.get("head")!;
+    return {
+      ...circleRound([inkBox(image)]),
+      turn: image.rotation,
+      mouth: this.posedPoint("head", rigPoint("head", mx, my)),
+    };
+  }
   private inkBoxes() {
     const boxes: RotatedBox[] = [];
     for (const image of this.images.values())
-      if (image.visible && image.width > 1)
-        boxes.push({
-          x: image.x,
-          y: image.y,
-          left: -image.originX * image.width * image.scaleX,
-          top: -image.originY * image.height * image.scaleY,
-          width: image.width * image.scaleX,
-          height: image.height * image.scaleY,
-          turn: image.rotation,
-        });
+      if (image.visible && image.width > 1) boxes.push(inkBox(image));
     return boxes;
+  }
+  /** Where a point of a part's art is in this pose, in rig units from the
+   * root. */
+  private posedPoint(part: Part, p: { x: number; y: number }) {
+    const asset = this.layer(this.dir, part)!,
+      image = this.images.get(part)!;
+    const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
+      dy = ((p.y - asset.y) * image.scaleY) / 0.5;
+    const cos = Math.cos(image.rotation),
+      sin = Math.sin(image.rotation);
+    return {
+      x: image.x + dx * cos - dy * sin,
+      y: image.y + dx * sin + dy * cos,
+    };
   }
   /**
    * The screen height of a point on the head (art height `art`) at rest: the
@@ -1643,15 +1676,10 @@ export class FighterRig {
       : undefined;
     const sc = this.baseX;
     const screenPoint = (part: Part, p: { x: number; y: number }) => {
-      const asset = this.layer(dir, part)!;
-      const image = this.images.get(part)!;
-      const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
-        dy = ((p.y - asset.y) * image.scaleY) / 0.5;
-      const cos = Math.cos(image.rotation),
-        sin = Math.sin(image.rotation);
+      const posed = this.posedPoint(part, p);
       return {
-        x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
-        y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
+        x: this.root.x + posed.x * this.root.scaleX,
+        y: this.root.y + posed.y * this.root.scaleY,
       };
     };
     const at = (part: Part, ax: number, ay: number) => {

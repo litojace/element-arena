@@ -1,16 +1,22 @@
 /* Snoozaku's knockout finish: Nap Time (the key moment, for approval). */
 
-import { USUAL, type KnockoutFinish, type Pt } from "./finish";
+import {
+  EDGE_STEPS,
+  TAU,
+  USUAL,
+  type Fallen,
+  type G,
+  type KnockoutFinish,
+  type Pt,
+} from "./finish";
 import {
   arcOf,
   band,
-  cloud,
   crescent,
   form,
   groundShadow,
   smoothLine,
   star,
-  type Ball,
   type Tone,
 } from "./shapes";
 
@@ -19,12 +25,6 @@ const PILLOW: Tone = {
   ink: INK,
   dark: 0xb9abe6,
   base: 0xe4dcfa,
-  light: 0xffffff,
-};
-const FLEECE: Tone = {
-  ink: INK,
-  dark: 0xe0cda8,
-  base: 0xfff3dc,
   light: 0xffffff,
 };
 const QUILT: Tone = {
@@ -45,116 +45,185 @@ const GOLD: Tone = {
   base: 0xffd35a,
   light: 0xfff2bd,
 };
-const RAISED = 15;
+/** Which side the head lies to: 1 right, -1 left. */
+const headSide = (body: Readonly<Fallen>) =>
+  Math.sin(body.head.turn) < 0 ? -1 : 1;
+
+/**
+ * His quilt over the fallen one's body, from the neck to past the feet: it
+ * swells over them, lies flat beyond them, and its hem rests on the floor in
+ * soft folds. A tail or a wing stays out of it. `h`: the head's side.
+ */
+function quilt(g: G, body: Readonly<Fallen>, h: number, floor: number) {
+  const at = (u: number, y: number): Pt => ({ x: h * u, y });
+  const { head } = body,
+    // Their usual reach, without what sticks out.
+    usual = [...body.edge].sort((a, b) => a - b)[EDGE_STEPS / 2],
+    n = h * head.x - head.r * 0.58,
+    feet = Math.min(h * body.x - usual * 0.9, n - 26),
+    foot = feet - 30,
+    peak = head.y - head.r * 0.2,
+    tall = floor - peak,
+    wide = n + 1 - foot;
+  const line = smoothLine(
+    [
+      at(foot, floor + 1),
+      at(foot + 5, floor - 9),
+      at(feet - 4, floor - tall * 0.46),
+      at(feet + (n - feet) * 0.36, floor - tall * 0.88),
+      at(n - 13, peak),
+      at(n, peak),
+    ],
+    6,
+  );
+  // Its near edge lies across them, over the bulge and onto the floor.
+  const across = smoothLine(
+    [
+      at(n, peak),
+      at(n + 7, peak + tall * 0.34),
+      at(n + 9, peak + tall * 0.75),
+      at(n + 6, floor + 10),
+      at(n + 1, floor + 17),
+    ],
+    6,
+  );
+  const hem = smoothLine(
+    [
+      at(n + 1, floor + 17),
+      at(foot + wide * 0.82, floor + 14.4),
+      at(foot + wide * 0.64, floor + 18.4),
+      at(foot + wide * 0.44, floor + 14.6),
+      at(foot + wide * 0.25, floor + 17),
+      at(foot + 4, floor + 12.6),
+      at(foot - 1, floor + 7),
+      at(foot, floor + 1),
+    ],
+    5,
+  );
+  groundShadow(g, h * (foot + wide / 2), floor + 11, wide * 1.2, 1.3);
+  // A gold bobble on a thread at each corner on the floor.
+  for (const [u, side] of [
+    [foot + 3, -1],
+    [n, 1],
+  ]) {
+    g.lineStyle(1.6, GOLD.ink, 1).lineBetween(
+      h * u,
+      floor + 13,
+      h * (u + side * 4),
+      floor + 17,
+    );
+    form(
+      g,
+      arcOf(h * (u + side * 5.6), floor + 18, 2.9, 2.7, 0, TAU, 10),
+      GOLD,
+      1.3,
+    );
+  }
+  form(g, [...line, ...across, ...hem], QUILT, 2.3);
+  // Stitched in patches, that follow what is under it: `k` from the feet to
+  // the neck, `v` from its far edge to its near one.
+  const patch = (k: number, v: number): Pt => {
+    const u = foot + wide * k,
+      p = line.reduce((a, b) =>
+        Math.abs(h * b.x - u) < Math.abs(h * a.x - u) ? b : a,
+      );
+    return at(u + 7 * k * v * (1 - v) * 4, p.y + (floor + 15 - p.y) * v);
+  };
+  g.lineStyle(1.5, LINING.base, 0.6);
+  for (const k of [0.27, 0.52, 0.76])
+    g.strokePoints(
+      smoothLine(
+        [0.06, 0.35, 0.65, 0.96].map((v) => patch(k, v)),
+        4,
+      ),
+    );
+  for (const v of [0.38, 0.7])
+    g.strokePoints(
+      smoothLine(
+        [0.05, 0.28, 0.52, 0.76, 0.94].map((k) => patch(k, v)),
+        4,
+      ),
+    );
+  g.fillStyle(GOLD.base, 1);
+  for (const [k, v, r] of [
+    [0.4, 0.55, 5],
+    [0.16, 0.53, 3.8],
+    [0.62, 0.84, 4],
+  ]) {
+    const p = patch(k, v);
+    g.fillPoints(star(p.x, p.y, r, 0.46), true);
+  }
+  // Turned back at the neck.
+  form(
+    g,
+    band(across, (k) => 6 + 3.4 * Math.sin(k * Math.PI)),
+    LINING,
+    1.9,
+  );
+}
 
 export const napTime: KnockoutFinish = {
   length: 1.35,
   still: 0.6,
-  reach: { w: 140, h: 116, feet: 0.86 },
+  reach: { w: 150, h: 116, feet: 0.82 },
   cues: [],
-  /** Up on the pillow. */
-  lift: () => RAISED,
   full(behind, front, _t, _rich, body = USUAL) {
-    const x = body.x,
-      // The room they really take, side to side.
-      wide = Math.max(34, Math.min(56, (body.edge[0] + body.edge[24]) / 2)),
-      k = wide / 40;
-    groundShadow(behind, x, 7, wide * 2.7, 1.7);
-    // The cloud pillow, pressed down in the middle by them.
-    const pillow: Ball[] = [
-      [-41, -14, 11.5],
-      [-46, -3, 11],
-      [-30, -7, 14],
-      [-14, -7, 11],
-      [0, -6, 10.5],
-      [14, -7, 11],
-      [30, -7, 14],
-      [46, -3, 11],
-      [41, -14, 11.5],
-    ];
-    cloud(
+    const { head } = body,
+      h = headSide(body),
+      floor = Math.max(2, head.y + head.r * 0.72);
+    // One pillow, under the head only: its corners up round the dent.
+    const w = head.r * 0.76 + 8,
+      px = head.x + h * head.r * 0.34,
+      at = (u: number, v: number): Pt => ({ x: px + h * u * w, y: floor + v });
+    groundShadow(behind, px, floor + 9, w * 2.5, 1.5);
+    form(
       behind,
-      pillow.map(([u, v, r]) => [x + u * k, v, r]),
-      PILLOW,
-      1,
-      2.1,
-    );
-    // His quilt, over them from the waist down: it rises where they do and
-    // falls to the pillow at both sides.
-    const top = Math.min(-20, body.y - RAISED + 24),
-      at = (u: number, v: number): Pt => ({ x: x + u * k, y: v });
-    const hem = smoothLine(
-      [
-        at(-42, -9),
-        at(-30, top + 7),
-        at(-13, top + 1),
-        at(4, top),
-        at(20, top + 3),
-        at(33, top + 9),
-        at(43, -8),
-      ],
-      6,
-    );
-    const quilt = [
-      ...hem,
-      ...smoothLine(
+      smoothLine(
         [
-          at(48, 5),
-          at(33, 12),
-          at(18, 9),
-          at(2, 13),
-          at(-15, 9),
-          at(-31, 12),
-          at(-47, 5),
+          at(-0.96, -12),
+          at(-0.6, -11),
+          at(0, -8),
+          at(0.5, -12),
+          at(0.8, -16),
+          at(1, -13),
+          at(1.04, -2),
+          at(1.02, 8),
+          at(0.84, 12.6),
+          at(0.3, 12),
+          at(-0.4, 12.6),
+          at(-0.94, 12),
+          at(-1.02, 0),
+          at(-0.96, -12),
         ],
         6,
       ),
-    ];
-    form(front, quilt, QUILT, 2.3);
-    // Where it folds over them.
-    front.lineStyle(1.7, INK, 0.5);
-    for (const fold of [
-      [at(-22, top + 9), at(-27, top + 18), at(-31, 6)],
-      [at(22, top + 9), at(27, top + 18), at(32, 5)],
-      [at(-3, top + 14), at(-1, top + 22), at(2, 8)],
-    ])
-      front.strokePoints(smoothLine(fold, 5));
-    for (const [u, v, r] of [
-      [-13, top + 16, 5],
-      [11, top + 17, 5.6],
-      [-36, -3, 4],
-      [38, -2, 4],
-    ])
-      front
-        .fillStyle(GOLD.base, 1)
-        .fillPoints(star(x + u * k, v, r, 0.46), true);
-    // Turned down at the top.
-    const cuff = band(hem.slice(2, -2), (n) => 4 + 4.6 * Math.sin(n * Math.PI));
-    form(front, cuff, LINING, 1.9);
-    for (const side of [-1, 1])
-      cloud(
-        front,
-        [
-          [x + side * 48 * k - 2, 6, 4],
-          [x + side * 48 * k + 2, 6.4, 4],
-          [x + side * 48 * k, 3.4, 4],
-        ],
-        FLEECE,
-        1,
-        1.6,
-      );
-    // One snore bubble, and the moon off his cap.
-    const bx = x + Math.max(36, 29 * k),
-      by = -76;
-    front.fillStyle(0xbfe3ff, 0.5).fillCircle(bx, by, 14);
-    front.lineStyle(2.1, INK, 0.9).strokeCircle(bx, by, 14);
+      PILLOW,
+      2.1,
+    );
+    // Creases where it gives under them.
+    behind.lineStyle(1.5, INK, 0.35);
+    behind.strokePoints(smoothLine([at(0.9, -13), at(0.74, -7), at(0.6, -4)]));
+    behind.strokePoints(smoothLine([at(0.92, 9), at(0.7, 6), at(0.5, 6.4)]));
+    quilt(front, body, h, floor);
+    // One snore bubble out of the mouth: the floor shows through it.
+    const { mouth } = head,
+      r = 11,
+      by = mouth.y - 10,
+      bx = mouth.x - h * 12;
+    front.fillStyle(0xe8f8ff, 0.16).fillCircle(bx, by, r);
+    front.lineStyle(2.6, 0x4f9fcc, 0.55).strokeCircle(bx, by, r);
+    front.lineStyle(1.5, 0xc4ecff, 1).strokeCircle(bx, by, r);
     front
-      .lineStyle(2.8, 0xffffff, 0.95)
-      .strokePoints(arcOf(bx, by, 9.4, 9.4, 3.4, 4.5));
-    front.fillStyle(0xbfe3ff, 0.7).fillCircle(bx - 15, by + 15, 3.6);
-    front.lineStyle(1.6, INK, 0.85).strokeCircle(bx - 15, by + 15, 3.6);
-    form(front, crescent(x - Math.max(42, 38 * k), -78, 10), GOLD, 1.8);
-    form(front, star(x - 7 * k, -87, 4.6, 0.46), GOLD, 1.3);
+      .lineStyle(2.4, 0xffffff, 0.95)
+      .strokePoints(arcOf(bx, by, r * 0.68, r * 0.68, 3.5, 4.5));
+    front
+      .fillStyle(0xffffff, 0.9)
+      .fillCircle(bx + r * 0.42, by + r * 0.46, 1.4);
+    front.lineStyle(1.3, 0x8fd0f2, 1).strokeCircle(mouth.x, mouth.y, 2.4);
+    // The moon off his cap, and a star.
+    const up = Math.max(-86, head.y - head.r - 20);
+    form(front, crescent(head.x + h * 6, up, 9.5), GOLD, 1.8);
+    form(front, star(head.x - h * 16, up - 3, 4.4, 0.46), GOLD, 1.3);
   },
   groundLength: 1.1,
   ground() {},

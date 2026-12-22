@@ -3,7 +3,7 @@
  * (shop-preview.ts). */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
-import type { InkCircle } from "../../animation/ink-circle";
+import type { InkCircle, PosedHead } from "../../animation/ink-circle";
 import { type SkinLook, paletteFor } from "../../creature-design";
 import { hexToNumber } from "../skin-art";
 import { EDGE_STEPS, type Fallen } from "./finish";
@@ -13,6 +13,7 @@ export interface PosedRig {
   readonly character: CharacterId;
   inkCircle(): InkCircle;
   inkReach(from: { x: number; y: number }, steps: number): number[];
+  inkHead(): PosedHead;
   root: Phaser.GameObjects.Container;
 }
 
@@ -23,10 +24,16 @@ export function fallenOf(
   down: number,
   look: SkinLook | null | undefined,
 ): Fallen {
-  const c = rig.inkCircle();
+  const c = rig.inkCircle(),
+    head = rig.inkHead();
   return {
     ...c,
     y: c.y + down,
+    head: {
+      ...head,
+      y: head.y + down,
+      mouth: { x: head.mouth.x, y: head.mouth.y + down },
+    },
     edge: rig.inkReach(c, EDGE_STEPS),
     color: hexToNumber(paletteFor(rig.character, look).mid),
   };
