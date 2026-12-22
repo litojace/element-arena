@@ -106,7 +106,7 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot) => {
     }),
     // "More damage at long range": stouter, and more of it breaks.
     far = Math.min(1, long / Math.max(1, a.range)),
-    half = a.radius * (0.3 + 0.16 * far),
+    half = a.radius * (0.5 + 0.2 * far),
     start = Math.min(30, long * 0.4),
     tones = beakTones(color),
     layer = Math.min(y, ty) + FEET - 8,
@@ -145,7 +145,7 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot) => {
         fx.stand(p.y + LIFT + FEET - 8),
         { x: p.x, y: p.y + falls },
         angle + (own - 0.5) * 9 * age,
-        Math.min(34, ((long - start) / pieces) * 0.8) * (1 - 0.3 * k),
+        Math.min(42, ((long - start) / pieces) * 0.8) * (1 - 0.3 * k),
         half * 1.15,
         own * 2 - 1,
         tones,

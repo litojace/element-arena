@@ -7,7 +7,7 @@ import { PLUME, flutter, plume } from "../../fx-bits/feather";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
-import { floorRing, footShade, type Pt } from "../../ultimate-fx/solids";
+import { footShade, type Pt } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
 import { beakTones, loose } from "./nib";
 
@@ -111,16 +111,14 @@ function drawPin(fx: Fx, { held, age, gone }: Moment<Pinned>) {
     // It leans away from them, and falls over as it lets go.
     rot = Math.PI / 2 + 0.3 + shiver + 0.9 * gone * gone,
     back = fx.stand(foot.y - 6);
+  // A true circle, not the floor's squashed one: it is as far as they can
+  // really walk from the pin, any way.
   fx.essential(() => {
-    floorRing(fx.floorSolid, from, reach, 4.5, PLUME.ink, 0.5 * comes * alpha);
-    floorRing(
-      fx.floorSolid,
-      from,
-      reach,
-      2.2,
-      mixColour(color, PLUME.pale, 0.4),
-      comes * alpha,
-    );
+    fx.floorSolid
+      .lineStyle(4.5, PLUME.ink, 0.5 * comes * alpha)
+      .strokeCircle(from.x, from.y, reach)
+      .lineStyle(2.2, mixColour(color, PLUME.pale, 0.4), comes * alpha)
+      .strokeCircle(from.x, from.y, reach);
   });
   footShade(fx, foot.x, foot.y, 18, comes * alpha);
   heavyQuill(
