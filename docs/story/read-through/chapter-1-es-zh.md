@@ -21,7 +21,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | Valle Lanapiedra. | _same_ | 石绒谷。 |
+| caption | _same_ | Valle Lanapiedra. | 石绒谷。 | 岩绒谷。 |
 
 ### Opening · page 2, the rock (P1)
 
@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | Cavé un túnel solo para saludar. Hola. | _same_ | 挖了条隧道来打招呼。嗨。 |
+| Wombolder | _same_ | Cavé un túnel solo para saludar. Hola. | 挖了条隧道来打招呼。嗨。 | 我专门挖了条地道来跟你打招呼。嗨！ |
 | Wombolder | Cara nueva, ¿eh? A las caras nuevas les toca una ronda. Son modales. | Cara nueva. A las caras nuevas les toca un amistoso. Es de buena educación. | 新面孔啊。新来的都得先过两招，这是规矩。 | 新来的呀。新来的都要先切磋一场。这是礼貌。 |
 
 ### Opening · page 3a, your reply

@@ -24,7 +24,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | lettering | _same_ | HÙ! |
-| Duskveil | _same_ | Hù! …Có sợ hông? Nói thiệt đi. |
+| Duskveil | Hù! …Có sợ hông? Nói thiệt đi. | Hù! …Có sợ không? Nói thật đi. |
 | your reply | Sợ xỉu. | Sợ muốn xỉu. |
 | your reply | _same_ | Dễ thương ghê. |
 | Duskveil | Thiệt hông? …Bạn nói cho vui thôi. | Thật không? …Bạn nói cho mình vui thôi. |

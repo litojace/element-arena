@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | あいさつのためにトンネル掘った。よっ。 | _same_ | 인사하려고 땅굴 팠어요. 안녕. |
+| Wombolder | あいさつのためにトンネル掘った。よっ。 | よっ！あいさつしたくて、トンネル掘ってきた。 | 인사하려고 땅굴 팠어요. 안녕. | 인사하려고 땅굴 파고 등장! 안녕! |
 | Wombolder | 見ない顔だね。新入りはまず一勝負。礼儀だよ。 | 新顔だね。はじめましては、まず手合わせ。それが礼儀だよ。 | 처음 보는 얼굴이네요. 신입은 한판 붙는 게 예의예요. | 새로 왔구나. 새로 오면 대련 한판. 그게 예의야. |
 
 ### Opening · page 3a, your reply

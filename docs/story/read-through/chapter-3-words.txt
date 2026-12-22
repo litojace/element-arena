@@ -54,7 +54,7 @@ ja: ばあっ！
 ko: 왁!
 = quips.duskveil.boo | Duskveil
 en: Boo! …Did that work? Be honest.
-vi: Hù! …Có sợ hông? Nói thiệt đi.
+vi: Hù! …Có sợ không? Nói thật đi.
 es: ¡Bu! …¿Funcionó? Di la verdad.
 zh: 哇！…吓到没？说实话。
 ja: ばあっ！…こわかった？正直に。

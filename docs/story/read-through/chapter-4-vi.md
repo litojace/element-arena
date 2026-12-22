@@ -13,7 +13,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Astrabun | Mình đáp ngay trên đầu. Lần nào cũng vậy. | Lần nào mình cũng đáp ngay trúng đầu người ta. |
+| Astrabun | Mình đáp ngay trên đầu. Lần nào cũng vậy. | Lần nào mình cũng đáp trúng ngay đầu người ta. |
 | Astrabun | Ê! Bạn tỉnh rồi! Mấy ngày nay hổng ai tỉnh hết. | Chào! Bạn tỉnh rồi! Mấy ngày nay chẳng có ai tỉnh cả. |
 | Astrabun | _(new)_ | Kia là Skye. Skye vừa ngủ vừa lái. Bay ngang qua thì vớt bạn lên luôn. |
 | the logbook | _(new)_ | Ai cũng ngủ… Mình vẫn bay… Hạ cánh êm… |
@@ -63,7 +63,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Astrabun | _(new)_ | Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… ình bước đó. |
+| Astrabun | _(new)_ | Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó. |
 
 ### Before side stage S1 · Don't Look Down
 
@@ -79,7 +79,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Dew | _(new)_ | Đủ cả năm! Cái này là giấc mơ của mình nè. Mơ thấy cái lưới to hơn. |
+| Dew | _(new)_ | Đủ năm cái rồi! Cái này là giấc mơ của mình nè. Mơ thấy cái lưới to hơn. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -153,7 +153,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _same_ | Để mình dẫn. |
 | your reply | _same_ | Sao lại là mình? |
 | Mystowl | _(new)_ | Mình mà dẫn thì lộ hết cái kết. Còn Astrabun đâu biết đi thẳng. |
-| Mystowl | _(new)_ | Còn bạn thì cứ đi tới. Phiền ghê. Mà hoàn hảo ghê. |
+| Mystowl | _(new)_ | Còn bạn thì cứ thế mà đi tới. Phiền ghê. Mà vậy mới hay. |
 
 ### After stage T8 · Anyone Else Hungry?
 
@@ -202,7 +202,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Nốt Sai |
 | Wombolder | _(new)_ | Bác Cragmuff nói không phải tại ngọn núi. |
 | Tidefin | _(new)_ | Tidelotl nói không phải tại biển. |
-| Mystowl | _(new)_ | Inkpurr nói nó trốn giỏi hơn cả trăm con mèo. |
+| Mystowl | _(new)_ | Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo. |
 | Snoozaku | _(new)_ | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. |
 | Wombolder | _(new)_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
 
@@ -219,7 +219,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Tidefin | _(new)_ | Mystowl? Bạn cũng tham gia chứ? |
+| Tidefin | _(new)_ | Mystowl? Bạn cũng đi chứ? |
 | Mystowl | _(new)_ | …Mình sẽ đi. Cũng nên có người đi. |
 
 ### Where to start
@@ -246,7 +246,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | screen reader | _same_ | một cục mochi |
 | Snoozaku | Snoozaku: ưm… nhiều quá… toàn mơ dữ… | Snoozaku: ưm… nhiều quá… toàn ác mộng… |
 | Mystowl | Mystowl: Giấc mơ riêng của nó đó. Mình nhìn vô hổng được. | Mystowl: Đó là giấc mơ riêng của Snoozaku. Mình không nhìn vào được. |
-| Astrabun | Astrabun: Lại! Mình giã to hơn nữa. | Astrabun: Lần nữa! Mình giã to hơn đây. |
+| Astrabun | Astrabun: Lại! Mình giã to hơn nữa. | Astrabun: Lần nữa! Lần này mình giã mạnh hơn. |
 | caption | _same_ | Snoozaku tỉnh giấc. |
 | Mystowl | _same_ | Mystowl: Thấy rồi. Trái là phải. Phải là… ừ. |
 | Astrabun | _same_ | Astrabun: Đây. Kia. Sau lưng bạn. |

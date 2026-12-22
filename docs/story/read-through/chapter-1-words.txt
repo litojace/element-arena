@@ -69,7 +69,7 @@ ko: 하루만
 en: Stonewool Vale.
 vi: Thung Lũng Len Đá.
 es: Valle Lanapiedra.
-zh: 石绒谷。
+zh: 岩绒谷。
 ja: ストーンウール谷。
 ko: 돌양털 골짜기.
 == Opening · page 2, the rock (P1)
@@ -99,9 +99,9 @@ ko: 음… 5분만 더… 아니 50분…
 en: Dug a tunnel just to say hi. Hi.
 vi: Tui đào nguyên cái hầm để chào bạn. Chào.
 es: Cavé un túnel solo para saludar. Hola.
-zh: 挖了条隧道来打招呼。嗨。
-ja: あいさつのためにトンネル掘った。よっ。
-ko: 인사하려고 땅굴 팠어요. 안녕.
+zh: 我专门挖了条地道来跟你打招呼。嗨！
+ja: よっ！あいさつしたくて、トンネル掘ってきた。
+ko: 인사하려고 땅굴 파고 등장! 안녕!
 = story.ch1.opening.newOnes | Wombolder
 en: You're new. New ones get a tussle. It's manners.
 vi: Bạn mới tới. Mới tới thì phải giao lưu một trận. Phép lịch sự mà.

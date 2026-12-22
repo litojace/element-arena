@@ -13,7 +13,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Astrabun | _same_ | いつも真上に着地。毎回ね。 | _same_ | 매번 정확히 머리 위로 착지해요. |
+| Astrabun | いつも真上に着地。毎回ね。 | きみの真上に着地しちゃった。いつもこうなの。 | 매번 정확히 머리 위로 착지해요. | 저는 뛰면 꼭 누구 머리 위에 착지해요. |
 | Astrabun | やあ！起きた！ここ何日も、だれも起きてないんだよ。 | やあ！起きた！ここ何日も、誰も起きてないんだよ。 | _same_ | 안녕! 깼네요! 며칠째 아무도 안 깼거든요. |
 | Astrabun | _(new)_ | あれはSkye。眠りながら飛ぶの。通りがかりに、きみをすくい上げたんだ。 | _(new)_ | 저쪽은 Skye예요. 자면서 날아요. 지나가다가 건져 올렸대요. |
 | the logbook | _(new)_ | みんな寝てた…飛んだ…着陸、問題なし… | _(new)_ | 다들 잤음… 나는 날았음… 착륙 잘함… |
@@ -22,7 +22,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | Auralynxだよ。寝てない、瞑想中。思うより、うるさいんだ。 | _(new)_ | 저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 생각보다 시끄러워요. |
+| Auralynx | _(new)_ | Auralynxだよ。寝てない、瞑想中。瞑想って、思ったよりうるさいんだよ。 | _(new)_ | 저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 생각보다 시끄러워요. |
 | Auralynx | _same_ | Snoozakuがあくびした。みんなの悪い夢を、ずっと食べてるんだ。 | _same_ | Snoozaku가 하품했어요. 모두의 악몽을 먹고 있거든요. |
 | Auralynx | 「ひびき」がずれてから、悪夢だらけ。満腹で起きられない。 | ひびきがずれてから、悪い夢だらけ。おなかいっぱいで起きられないの。 | 울림이 어긋난 뒤로 악몽이 너무 많아요. 배불러서 못 일어나요. | 울림이 어긋난 뒤로 악몽이 너무 많아요. 너무 배불러서 못 일어나요. |
 | Auralynx | _(new)_ | ここのキーパーだよ。あの子が起きないと、誰も起きない。上へ行って起こして。 | _(new)_ | 우리 키퍼예요. 걔가 못 깨면 아무도 못 깨요. 올라가서 깨워 줘요. |
@@ -33,7 +33,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Astrabun | _(new)_ | 上への道なら知ってる！なんでいつも跳ねてるかって？長い話なの。 | _(new)_ | 올라가는 길은 제가 알아요! 왜 맨날 뛰냐고요? 얘기가 길어요. |
-| Astrabun | _same_ | それはさておき！まばたきしたら消えてる。文字どおり。 | _same_ | 아무튼요! 눈 깜빡하면 사라져요. 진짜로요. |
+| Astrabun | それはさておき！まばたきしたら消えてる。文字どおり。 | それはさておき！まばたきしたら、もういないよ。ほんとに！ | _same_ | 아무튼요! 눈 깜빡하면 사라져요. 진짜로요. |
 | Astrabun | _same_ | つかまえたら教えてあげる！ | _same_ | 저 잡으면 설명해 줄게요! |
 
 ### After stage T1 · It Leaked
@@ -73,7 +73,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Dew | _same_ | いい夢がみんな— | _same_ | 좋은 꿈들이— |
 | Dew | _same_ | —逃げちゃう。ごめんね。いつもは早起きなの。 | _same_ | —도망가요. 미안해요. 원래는 일찍 일어나는데요. |
 | Dew | _(new)_ | しかもエコーが追いかけてるの。連れ戻してきてくれる？ | _(new)_ | 게다가 에코들이 쫓고 있어요. 데려와 줄 수 있어요? |
-| Astrabun | _same_ | 下は見ないで。こっちはいつも見ちゃうけど。 | _same_ | 아래 보지 마요. 저는 맨날 보지만요. |
+| Astrabun | 下は見ないで。こっちはいつも見ちゃうけど。 | 下は見ないで。…って言いながら、いつも見ちゃうんだけど。 | _same_ | 아래 보지 마요. 저는 맨날 보지만요. |
 
 ### After side stage S1
 
@@ -86,7 +86,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | the Echo | _(new)_ | 星が見える。きみの上に。三秒後。 | _(new)_ | 별이 보여요. 그쪽 머리 위에. 3초 뒤에. |
-| Astrabun | _(new)_ | 起きてるときのMystowlって、あんな感じ？ | _(new)_ | Mystowl은 깨어 있으면 저래요? |
+| Astrabun | _(new)_ | 起きてるときのMystowlって、あんな感じ？ | _(new)_ | Mystowl이 깨어 있으면 저런 모습이군요. |
 | Astrabun | _(new)_ | あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！ | _(new)_ | 저건 에코예요. Snoozaku의 별똥별을 배웠네요. 계속 움직여요! |
 
 ### After stage T5 · Nice View
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _same_ | いい眺め | _same_ | 경치 좋네요 |
 | Astrabun | _same_ | …へえ。いい眺め。 | _same_ | …와. 경치 좋네요. |
-| Astrabun | _(new)_ | もう一本の杵、あそこに置いてきちゃった。 | _(new)_ | 제 다른 절굿공이, 저기 두고 왔어요. |
+| Astrabun | _(new)_ | もう一本の杵、あそこに置いてきちゃった。 | _(new)_ | 절굿공이가 하나 더 있는데, 저기 두고 왔어요. |
 | Astrabun | _same_ | それはさておき！ | _same_ | 아무튼요! |
 
 ### After stage T5 · prove me wrong
@@ -103,7 +103,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Mystowl | あれはわたし。何でもお見通し。自分でもうっとうしい。 | あれが、何でもお見通しのわたし。自分でもうっとうしい。 | 그거 저였어요. 뭐든 다 보는 저요. 제가 봐도 얄미워요. | 그게 저예요. 뭐든 다 보는 저요. 제가 봐도 얄밉네요. |
-| Mystowl | _same_ | 次にきみが何をするかも知ってる。はずれだって見せて。お願い。 | _same_ | 다음에 뭘 할지도 알아요. 제가 틀렸다고 보여 줘요. 제발요. |
+| Mystowl | 次にきみが何をするかも知ってる。はずれだって見せて。お願い。 | 次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。 | 다음에 뭘 할지도 알아요. 제가 틀렸다고 보여 줘요. 제발요. | 그쪽이 다음에 뭘 할지도 알아요. 제가 틀렸다는 걸 보여 줘요. 제발요. |
 
 ### After stage T6 · Didn't See That Coming
 
@@ -115,7 +115,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _(new)_ | お茶の中に、何が見えたの？ | _(new)_ | 차 속에서 뭘 봤어요? |
 | Mystowl | _(new)_ | …ぐう。 | _(new)_ | …쿨쿨. |
 | your reply | _(new)_ | 寝てないよね。 | _(new)_ | 안 자잖아요. |
-| Mystowl | _(new)_ | …教えたら、きみはまちがえる。もう見たんだ。 | _(new)_ | …말해 주면 잘못하게 돼요. 제가 봤거든요. |
+| Mystowl | _(new)_ | …教えたら、きみはまちがえる。もう見たんだ。 | _(new)_ | …말해 주면 그쪽이 일을 그르쳐요. 제가 봤거든요. |
 | Mystowl | あの子がなぜいつも跳んで逃げるのかも、見えない。聞いてきて。 | Astrabunがなぜいつも跳んでいくのか、見えないんだ。聞いてきて。 | 쟤가 왜 자꾸 뛰어가 버리는지도 안 보여요. 가서 물어봐 줘요. | Astrabun이 왜 자꾸 뛰어가 버리는지는 안 보여요. 가서 물어봐요. |
 
 ### After stage T6 · guard my mortar
@@ -148,7 +148,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Mystowl | だれかが夢の中を歩けば、目を覚ます。 | 誰かが夢の中を歩けば、目を覚ます。 | _same_ | 누가 그 꿈속을 지나가면 깨어나요. |
-| Mystowl | わたしには中が見えない。きみがドリーマーだ。 | あの夢の中は見えない。だから、先頭はきみ。きみがドリーマーだ。 | 저는 안이 안 보여요. 이번엔 직접 꿈꾸는 자가 돼 줘요. | 저 꿈속은 저도 안 보여요. 그러니 앞장서요. 이번엔 꿈꾸는 자예요. |
+| Mystowl | わたしには中が見えない。きみがドリーマーだ。 | あの夢の中は見えない。だから、先頭はきみ。きみがドリーマーだ。 | 저는 안이 안 보여요. 이번엔 직접 꿈꾸는 자가 돼 줘요. | 저 꿈속은 저도 안 보여요. 그러니 앞장서요. 이번엔 그쪽이 꿈꾸는 자예요. |
 | Astrabun | _same_ | おもち、持ってくね！ | _same_ | 떡은 제가 들고 갈게요! |
 | your reply | _same_ | 先頭はまかせて。 | _same_ | 제가 앞장설게요. |
 | your reply | _same_ | なんで自分が？ | _same_ | 왜 저예요? |
@@ -169,7 +169,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Astrabun | _same_ | 食べてみて。おもちだよ。 | _same_ | 이거 먹어 봐요. 떡이에요. |
 | Astrabun | _same_ | べつに意味はないよ。ただ、おいしいだけ。 | _same_ | 별 뜻은 없어요. 그냥 맛있는 거예요. |
-| caption | _same_ | 悪夢ではないものを食べたのは、何週間ぶりのことだった。 | _same_ | 몇 주 만에 처음으로, 악몽이 아닌 걸 먹었어요. |
+| caption | 悪夢ではないものを食べたのは、何週間ぶりのことだった。 | 悪い夢じゃないものを食べるのは、何週間ぶりだろう。 | _same_ | 몇 주 만에 처음으로, 악몽이 아닌 걸 먹었어요. |
 
 ### After stage T8 · the one it can't shake
 
@@ -202,7 +202,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | まちがった音 | _same_ | 틀린 음 |
 | Wombolder | _(new)_ | Cragmuffは、山のせいじゃないって言ってた。 | _(new)_ | Cragmuff는 산 때문이 아니랬어. |
 | Tidefin | _(new)_ | Tidelotlは、海のせいじゃないって。 | _(new)_ | Tidelotl은 바다 때문이 아니랬어요. |
-| Mystowl | _(new)_ | Inkpurrは、猫百匹より隠れるのがうまいって。 | _(new)_ | Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요. |
+| Mystowl | _(new)_ | Inkpurrが言うには、それは猫百匹より隠れるのがうまい。 | _(new)_ | Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요. |
 | Snoozaku | _(new)_ | 口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。 | _(new)_ | 제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠. |
 | Wombolder | _(new)_ | じゃあ、キーパーの誰でもない。別の何かだ。 | _(new)_ | 그럼 키퍼들은 아니네. 뭔가 다른 거야. |
 
@@ -210,7 +210,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | じゃあ、何かが「ひびき」を狂わせてるんだ。見つけるぞ。 | 何かがうろついて、ひびきを狂わせてる。だから、見つける。 | 그럼 뭔가가 울림을 망치고 있는 거네요. 우리가 찾아요. | 뭔가가 돌아다니면서 울림을 망치고 있어. 그러니 우리가 찾자. |
+| Wombolder | じゃあ、何かが「ひびき」を狂わせてるんだ。見つけるぞ。 | 何かがうろついて、ひびきをずらしてる。だから、見つける。 | 그럼 뭔가가 울림을 망치고 있는 거네요. 우리가 찾아요. | 뭔가가 돌아다니면서 울림을 망치고 있어. 그러니 우리가 찾자. |
 | Tidefin | そして、黙らせる。 | そして、止める。 | _same_ | 그리고 멈추게 해요. |
 | Auralynx | 外のどこかに、まちがった音がある。 | どんな歌にも音がある。外のどこかに、まちがったのがひとつ。 | 저 밖 어딘가에 틀린 음이 있어요. | 노래에는 음이 있죠. 저 밖 어딘가에 틀린 게 하나 있어요. |
 | Astrabun | _same_ | …まちがった音。 | _same_ | …틀린 음. |
@@ -228,13 +228,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | で、どこから始める？ | 그럼 어디서부터 시작하죠? | 그럼 어디서부터 시작하지? |
 | Auralynx | 何週間も、だれも眠れてないところから。 | 何週間も、誰も眠れてないところから。 | _same_ | 몇 주째 아무도 못 잔 곳부터요. |
-| Wombolder | _(new)_ | …今、真夜中だよね。なんであっちは晴れてるんだ？ | _(new)_ | …지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해? |
+| Wombolder | _(new)_ | …今、真夜中だよね。なんであっちだけ、お日さまが出てるんだ？ | _(new)_ | …지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해? |
 
 ### Home
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 何ひとつ狂ったことのない、わが家の広場で、噴水が一拍とばした。 | _same_ | 아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요. |
+| caption | 何ひとつ狂ったことのない、わが家の広場で、噴水が一拍とばした。 | 何ひとつ狂ったことのない、いつもの広場で、噴水が一拍とばした。 | _same_ | 아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요. |
 | caption | _same_ | 第5章 · 主役オーラ全開 · 近日公開 | _same_ | 5장 · 주인공은 나야 나 · 곧 공개 |
 
 ### The Keeper fight (stage T8), read while dodging
@@ -247,7 +247,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Snoozaku | _same_ | Snoozaku：んむ… 多すぎる… 悪い夢が… | _same_ | Snoozaku: 음… 너무 많아… 악몽이… |
 | Mystowl | _same_ | Mystowl：あれは、あの子だけの夢。中は見えない。 | _same_ | Mystowl: 저건 혼자만의 꿈이에요. 안이 안 보여요. |
 | Astrabun | _same_ | Astrabun：もう一回！もっと大きな音でつくよ。 | _same_ | Astrabun: 다시! 더 크게 찧을게요. |
-| caption | _same_ | Snoozakuが目を覚ました。 | _same_ | Snoozaku가 눈을 뜬다. |
+| caption | _same_ | Snoozakuが目を覚ました。 | Snoozaku가 눈을 뜬다. | Snoozaku가 눈을 떠요. |
 | Mystowl | _same_ | Mystowl：見えた。右は左。左は…うん。 | _same_ | Mystowl: 봤어요. 왼쪽이 오른쪽, 오른쪽은… 네. |
 | Astrabun | _same_ | Astrabun：ここ。そこ。きみのうしろ。 | _same_ | Astrabun: 여기. 저기. 뒤에요. |
 
@@ -268,5 +268,5 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Notebook | _(new)_ | 四体のキーパーがみんな「自分じゃない」と言った。なら、別の何かだ。 | _(new)_ | 키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요. |
-| Notebook | _(new)_ | それを「まちがった音」と呼ぶ。見つけに行く。Mystowlは、黙ってしまった。 | _(new)_ | 그걸 틀린 음이라고 불러요. 찾으러 갈 거예요. Mystowl은 말이 없어졌어요. |
+| Notebook | _(new)_ | キーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。 | _(new)_ | 키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요. |
+| Notebook | _(new)_ | それを「まちがった音」と呼ぶ。見つけに行く。Mystowlは、黙ってしまった。 | _(new)_ | 그걸 틀린 음이라고 부르기로 했어요. 찾으러 갈 거예요. Mystowl은 말이 없어졌어요. |
