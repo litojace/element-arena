@@ -6,6 +6,7 @@ import {
   placeGlasses,
   withGlasses,
 } from "../../apps/client/src/story/comic/cast/sunglasses";
+import { withThing } from "../../apps/client/src/story/comic/cast/thing-in-hand";
 import type { ComicRig } from "../../apps/client/src/story/comic/cast/guest";
 import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
 import {
@@ -161,5 +162,30 @@ describe("sunglasses in a comic", () => {
       const seen = images.filter((i) => i.shown).map((i) => i.key);
       expect(seen, facing).toEqual([`comic-${glassesPicture("gold", view)}`]);
     }
+  });
+
+  // Before c5-t4, 22 Dec: Gilt ran up with a pen in its mouth, bare-eyed.
+  it("stay on a figure that holds something", () => {
+    const place = { x: 1, y: 2, rotation: 0, width: 40 };
+    const crown = { x: 3, y: 4 };
+    const rig = {
+      render() {},
+      trigger() {},
+      destroy() {},
+      glassesOn: () => [place],
+      crownOn: () => crown,
+    } as unknown as ComicRig;
+    const image: unknown = new Proxy({}, { get: () => () => image });
+    const scene = {
+      textures: { exists: () => true },
+      add: { image: () => image },
+    };
+    const holding = withThing(
+      () => rig,
+      { picture: "photo-pen", x: 27, up: 24, width: 32 },
+      { width: 100, height: 40 } as HTMLCanvasElement,
+    )(scene as never, 0, {} as PoseOrder);
+    expect(holding.glassesOn?.()).toEqual([place]);
+    expect(holding.crownOn?.()).toEqual(crown);
   });
 });
