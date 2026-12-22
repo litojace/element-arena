@@ -4,7 +4,7 @@
  * court's own shape (world-art/sky-terrace.ts), from the village's side.
  */
 import { css, fbm, grain, hash01, ink, trace, type Ctx } from "./brush";
-import { PEAKS, aired, type PeaksLight } from "./peaks-light";
+import { PEAKS, aired, peaksShade, type PeaksLight } from "./peaks-light";
 import { columnsAt, steps } from "./peaks-rock";
 import { blocksAt, fadeAcross } from "./peaks-houses";
 
@@ -83,23 +83,71 @@ export function brazier(
   c.fillStyle = css(aired(light, PEAKS.basaltDeep, 0.04, far));
   c.fill();
   inked(0.85);
-  // Cold charcoal in it.
-  for (let i = 0; i < 5; i++) {
-    const u = (i - 2) / 2;
-    c.beginPath();
-    c.arc(
-      x + u * bw * 0.3,
-      by - h * (0.262 + (1 - u * u) * 0.02),
-      bw * 0.085,
-      0,
-      Math.PI * 2,
+  // Cold charcoal in it, heaped to the middle, back lumps first.
+  for (const [u, up] of [
+    [-0.3, 0.03],
+    [0.06, 0.05],
+    [0.36, 0.028],
+    [-0.62, 0.006],
+    [-0.14, 0.012],
+    [0.24, 0.008],
+    [0.64, 0.004],
+  ])
+    coal(
+      c,
+      x + u * bw * 0.4,
+      by - h * (0.258 + up),
+      bw * (0.082 + hash01(u * 50, seed) * 0.03),
+      seed + u * 90,
+      light,
+      far,
     );
+}
+
+/** One lump of cold charcoal, `r` across its half: broken faces, ash on top. */
+function coal(
+  c: Ctx,
+  x: number,
+  y: number,
+  r: number,
+  seed: number,
+  light: PeaksLight,
+  far: number,
+) {
+  const n = 7;
+  const rim = Array.from({ length: n }, (_, i): [number, number] => {
+    const a = ((i + hash01(i, seed) * 0.5) / n) * Math.PI * 2;
+    const d = r * (0.84 + hash01(i, seed + 1) * 0.34);
+    return [x + Math.cos(a) * d, y + Math.sin(a) * d * 0.78];
+  });
+  const crest: [number, number] = [x - r * 0.14, y - r * 0.2];
+  rim.forEach((a, i) => {
+    const b = rim[(i + 1) % n];
+    const mx = (a[0] + b[0]) / 2 - x,
+      my = (a[1] + b[1]) / 2 - y;
+    const lit = -(mx * 0.7 + my) / r;
+    trace(c, [a, b, crest]);
     c.fillStyle = css(
-      aired(light, PEAKS.basaltShade, i < 2 ? 0.22 : -0.1, far),
+      aired(light, lit > 0.7 ? PEAKS.ash : PEAKS.basalt, lit * 0.3 - 0.4, far),
     );
     c.fill();
-    ink(c, Math.min(1.6, line), 0.6 * (1 - far));
-  }
+  });
+  trace(c, rim);
+  ink(c, Math.min(2, 0.8 + r / 14), 0.7 * (1 - far));
+}
+
+/** The shade a brazier `h` tall throws where it stands, away from the west. */
+export function brazierShade(c: Ctx, x: number, y: number, h: number) {
+  peaksShade(
+    c,
+    (g) => {
+      g.beginPath();
+      g.ellipse(x + h * 0.2, y, h * 0.44, h * 0.075, 0, 0, Math.PI * 2);
+      g.fill();
+    },
+    0.55,
+    5,
+  );
 }
 
 /** The whole Terrace on its cliff: the parapet's line at y, `w` wide. */

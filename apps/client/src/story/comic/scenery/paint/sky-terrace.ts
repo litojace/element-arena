@@ -36,9 +36,9 @@ import {
 } from "./peaks-light";
 import { bench, type Bench } from "./peaks-rock";
 import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
-import { brazier } from "./peaks-terrace";
+import { brazier, brazierShade } from "./peaks-terrace";
 import { candleGroup } from "./peaks-wax";
-import { fireColumn } from "./sky-terrace-fire";
+import { fireColumn, fireGlow } from "./sky-terrace-fire";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -158,16 +158,7 @@ const standing = ([gx, gz]: readonly [number, number]) => {
 function braziers(c: Ctx, light: PeaksLight) {
   FIRES.forEach((f, i) => {
     const { x, y, h } = standing(f);
-    peaksShade(
-      c,
-      (g) => {
-        g.beginPath();
-        g.ellipse(x + h * 0.2, y, h * 0.44, h * 0.075, 0, 0, Math.PI * 2);
-        g.fill();
-      },
-      0.55,
-      5,
-    );
+    brazierShade(c, x, y, h);
     brazier(c, x, y, h, 711 + i, light);
   });
 }
@@ -292,14 +283,26 @@ function mid(c: Ctx, light: PeaksLight) {
   veil(c, 0, W, 810, H, light.shade, 0, 0.4);
 }
 
-/** Three tall columns of fire, and what they throw on the floor. */
-function fires(c: Ctx) {
-  for (const [i, f] of FIRES.entries()) {
-    const { x, y, h } = standing(f);
-    bloom(c, x, y + h * 0.06, h * 2.6, h * 0.42, PEAKS.lava, 0.5);
-    fireColumn(c, x, y - h * 0.9, h * 0.54, h * 2.9, 751 + i * 7);
-  }
-}
+/** The three columns of fire: where each stands in its bowl, and its size. */
+const COLUMNS = FIRES.map((f, i) => {
+  const { x, y, h } = standing(f);
+  return {
+    x,
+    y: y - h * 0.9,
+    w: h * 0.54,
+    h: h * 2.9,
+    floor: y,
+    seed: 751 + i * 7,
+  };
+});
+const fires = (c: Ctx) =>
+  COLUMNS.forEach((f) => fireColumn(c, f.x, f.y, f.w, f.h, f.seed));
+/** Their light: round them, and in pools on the floor. */
+const fireLight = (c: Ctx) =>
+  COLUMNS.forEach((f) => {
+    fireGlow(c, f.x, f.y, f.w, f.h);
+    bloom(c, f.x, f.floor + 8, f.w * 4.8, f.w * 0.78, PEAKS.lava, 0.55);
+  });
 
 /** The terrace's edge: the parapet close by, the village's roofs far below. */
 function edge(c: Ctx, light: PeaksLight) {
@@ -344,7 +347,7 @@ function edge(c: Ctx, light: PeaksLight) {
 /** The stair's last pier, close by the eye: an empty brazier on it. */
 const PIER = { w: 560, h: 900 } as const;
 function nearPier(c: Ctx, light: PeaksLight) {
-  brazier(c, 236, 1010, 860, 761, light);
+  brazier(c, 270, 1010, 860, 761, light);
 }
 
 const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
@@ -363,6 +366,7 @@ export const SKY_TERRACE_SET = {
     "sky-terrace-night-far": big((c) => far(c, NIGHT), true),
     "sky-terrace-night": big((c) => mid(c, NIGHT)),
     "sky-terrace-fires": big(fires),
+    "sky-terrace-glow": big(fireLight),
     "sky-terrace-edge": big((c) => edge(c, NIGHT)),
     "sky-terrace-pier": { ...PIER, paint: (c) => nearPier(c, DUSK) },
   },

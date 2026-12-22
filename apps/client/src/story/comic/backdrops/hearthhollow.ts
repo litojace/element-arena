@@ -5,12 +5,28 @@
  * every window and lantern alight, by night. Then its close places: the
  * soup kitchen, the woodpile by the first house, the Chestnut Grove above.
  * And its sky: up between the chimneys (panel 3), and the festival with a
- * storm on the northern horizon (panel 18), whose two forks are props.
+ * storm on the northern horizon (panel 18), then each of its two forks.
  */
 import type { Backdrop } from "./backdrop";
 
 const SKY = [{ picture: "hearthhollow-far" }] as const;
 const DUSK = [{ picture: "hearthhollow-dusk" }] as const;
+
+/** The festival by night, under whatever else stands in its sky. */
+const festival = (...sky: string[]): Backdrop => ({
+  layers: {
+    far: ["hearthhollow-night-far", ...sky].map((picture) => ({ picture })),
+    mid: [
+      { picture: "hearthhollow-night-mid" },
+      { picture: "hearthhollow-lanterns" },
+      { picture: "hearthhollow-lights", motion: "breathe" },
+    ],
+  },
+  ground: "painted",
+  light: "dim",
+});
+/** The storm to its north, and one of its forks when it strikes. */
+const storm = (...fork: string[]) => festival("hearthhollow-storm", ...fork);
 
 export const HEARTHHOLLOW_BACKDROPS = {
   hearthhollow: {
@@ -29,33 +45,10 @@ export const HEARTHHOLLOW_BACKDROPS = {
     ground: "painted",
     light: "late",
   },
-  "hearthhollow-festival": {
-    layers: {
-      far: [{ picture: "hearthhollow-night-far" }],
-      mid: [
-        { picture: "hearthhollow-night-mid" },
-        { picture: "hearthhollow-lanterns" },
-        { picture: "hearthhollow-lights", motion: "breathe" },
-      ],
-    },
-    ground: "painted",
-    light: "dim",
-  },
-  "hearthhollow-storm": {
-    layers: {
-      far: [
-        { picture: "hearthhollow-night-far" },
-        { picture: "hearthhollow-storm" },
-      ],
-      mid: [
-        { picture: "hearthhollow-night-mid" },
-        { picture: "hearthhollow-lanterns" },
-        { picture: "hearthhollow-lights", motion: "breathe" },
-      ],
-    },
-    ground: "painted",
-    light: "dim",
-  },
+  "hearthhollow-festival": festival(),
+  "hearthhollow-storm": storm(),
+  "hearthhollow-storm-gold": storm("hearthhollow-fork-gold"),
+  "hearthhollow-storm-blue": storm("hearthhollow-fork-blue"),
   "hearthhollow-chimneys": {
     layers: {
       far: [{ picture: "hearthhollow-sky-up" }],

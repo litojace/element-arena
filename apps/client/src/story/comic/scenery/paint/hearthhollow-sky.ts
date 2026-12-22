@@ -173,10 +173,21 @@ function stormWall(c: Ctx) {
   });
 }
 
-/** One fork, its foot far off on the horizon: a trunk and its branches. */
-const FORK = { w: 300, h: 380 } as const;
-function fork(c: Ctx, seed: number, glow: RGB) {
-  const { w, h } = FORK;
+/** The two forks: far off, in the gaps between the village's roofs. */
+const FORKS = {
+  gold: { x: 1376, y: 150, seed: 931, glow: hex("#ffd65b") },
+  blue: { x: 2196, y: 150, seed: 947, glow: hex("#7fb6ff") },
+} as const;
+
+/** One fork, out of the cloud and down behind the roofs. */
+function fork(
+  c: Ctx,
+  { x: left, y: head, seed, glow }: (typeof FORKS)[keyof typeof FORKS],
+) {
+  const w = 300,
+    h = 400;
+  c.save();
+  c.translate(left - w / 2, head);
   type Arm = { pts: [number, number][]; k: number };
   const run = (
     x: number,
@@ -216,12 +227,12 @@ function fork(c: Ctx, seed: number, glow: RGB) {
       ),
     ];
   });
-  bloom(c, w / 2, h * 0.42, w * 0.48, h * 0.4, glow, 0.3);
+  bloom(c, w / 2, h * 0.3, w * 0.9, h * 0.6, glow, 0.42);
   // The glow, then the white heart, thinner to each end.
   for (const [wide, a, col] of [
-    [17, 0.2, glow],
-    [8.5, 0.7, glow],
-    [3.6, 1, mix(glow, [255, 255, 255], 0.8)],
+    [30, 0.2, glow],
+    [15, 0.7, glow],
+    [6.6, 1, mix(glow, [255, 255, 255], 0.8)],
   ] as const)
     for (const { pts, k } of [...arms, trunk])
       for (let i = 1; i < pts.length; i++) {
@@ -233,6 +244,7 @@ function fork(c: Ctx, seed: number, glow: RGB) {
         c.strokeStyle = css(col, a);
         c.stroke();
       }
+  c.restore();
 }
 
 const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
@@ -249,13 +261,7 @@ export const HEARTHHOLLOW_SKY_SET = {
     "hearthhollow-sky-up": big((c) => sky(c, DUSK), true),
     "hearthhollow-sky-roofs": big((c) => roofs(c, DUSK)),
     "hearthhollow-storm": big(stormWall),
-    "hearthhollow-fork-gold": {
-      ...FORK,
-      paint: (c) => fork(c, 931, hex("#ffd65b")),
-    },
-    "hearthhollow-fork-blue": {
-      ...FORK,
-      paint: (c) => fork(c, 947, hex("#7fb6ff")),
-    },
+    "hearthhollow-fork-gold": big((c) => fork(c, FORKS.gold)),
+    "hearthhollow-fork-blue": big((c) => fork(c, FORKS.blue)),
   },
 } satisfies ScenerySet;

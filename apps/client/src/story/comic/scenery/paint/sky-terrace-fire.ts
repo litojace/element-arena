@@ -43,12 +43,11 @@ export function fireColumn(
   h: number,
   seed: number,
 ) {
-  bloom(c, x, y - h * 0.42, w * 2.6, h * 0.86, PEAKS.lava, 0.42);
   const rising = (foot: RGB, tip: RGB, tall: number, a: number) => {
     const g = c.createLinearGradient(0, y, 0, y - tall);
     g.addColorStop(0, css(foot, a));
     g.addColorStop(0.6, css(mix(foot, tip, 0.6), a));
-    g.addColorStop(1, css(tip, a * 0.55));
+    g.addColorStop(1, css(tip, a * 0.8));
     return g;
   };
   const { lavaDeep, lava, flame, lavaCore } = PEAKS;
@@ -68,7 +67,7 @@ export function fireColumn(
         sway: w * 0.2,
         seed: seed + dx * 10,
       },
-      rising(lava, lavaDeep, h * tall, 0.86),
+      rising(lava, lavaDeep, h * tall, 1),
     );
   for (const [k, tall, foot, tip] of [
     [0.94, 1, lava, lavaDeep],
@@ -78,7 +77,7 @@ export function fireColumn(
     tongue(
       c,
       { x, y, w: w * k, h: h * tall, sway: w * 0.17, seed },
-      rising(foot, tip, h * tall, 0.94),
+      rising(foot, tip, h * tall, 1),
     );
   // Sparks let go of the tip.
   for (let i = 0; i < 9; i++) {
@@ -94,5 +93,10 @@ export function fireColumn(
     c.fillStyle = css(flame, 0.95 - u * 0.4);
     c.fill();
   }
-  bloom(c, x, y - h * 0.12, w * 0.6, h * 0.24, lavaCore, 0.5);
+}
+
+/** What a column throws round itself: a picture of its own, so it breathes. */
+export function fireGlow(c: Ctx, x: number, y: number, w: number, h: number) {
+  bloom(c, x, y - h * 0.42, w * 2.6, h * 0.86, PEAKS.lava, 0.5);
+  bloom(c, x, y - h * 0.16, w * 0.7, h * 0.3, PEAKS.lavaCore, 0.55);
 }

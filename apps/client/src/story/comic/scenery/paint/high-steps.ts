@@ -28,7 +28,7 @@ import { DUSK, PEAKS, aired, peaksShade, type PeaksLight } from "./peaks-light";
 import { festivalPole } from "./peaks-props";
 import { bench, boulder, obsidian, type Bench } from "./peaks-rock";
 import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
-import { brazier, terraceFromBelow } from "./peaks-terrace";
+import { brazier, brazierShade, terraceFromBelow } from "./peaks-terrace";
 import { candleGroup } from "./peaks-wax";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
@@ -211,7 +211,7 @@ const stepAt = (i: number) => {
     rise: 56 * near,
     tread: 30 * near,
     foot: 832 - sum * 86,
-    half: 760 + near * 560,
+    half: 500 + near * 330,
   };
 };
 const STEPS = 9;
@@ -227,7 +227,7 @@ function stair(c: Ctx, light: PeaksLight) {
       [3620, 368],
     ],
     top: 16,
-    wall: 330,
+    wall: 372,
     col: 56,
     seed: 851,
     far: 0.03,
@@ -244,11 +244,13 @@ function stair(c: Ctx, light: PeaksLight) {
   });
   for (let i = STEPS - 1; i >= 0; i--) step(c, i, light);
   for (const e of [-1, 1] as const) {
-    brazier(c, W / 2 + e * 1240, 846, 400, 861 + e, light);
-    brazier(c, W / 2 + e * 1130, HEAD - 2, 210, 864 + e, light, 0.03);
+    brazierShade(c, W / 2 + e * 950, 846, 360);
+    brazier(c, W / 2 + e * 950, 850, 360, 861 + e, light);
+    brazierShade(c, W / 2 + e * 735, HEAD - 3, 190);
+    brazier(c, W / 2 + e * 735, HEAD - 2, 190, 864 + e, light, 0.03);
   }
-  candleGroup(c, 380, 800, 220, 871, light);
-  candleGroup(c, 3240, 806, 200, 872, light);
+  candleGroup(c, 640, 760, 190, 871, light);
+  candleGroup(c, 3010, 764, 170, 872, light);
   const r = rng(873);
   for (let i = 0; i < 22; i++)
     boulder(c, r() * W, 850 + r() * 44, 4 + r() * r() * 14, 874 + i, light);
