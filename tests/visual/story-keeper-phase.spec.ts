@@ -578,7 +578,7 @@ for (const lang of ["es", "vi"] as const)
         // title: LEAD's review, 19 Dec), below the lower pillars.
         await page.evaluate(() => {
           const k = (window as any).__keeper;
-          k.arena.raid.message = "Wombolder: Pillar! Mine!";
+          k.arena.raid.message = "Wombolder: That pillar's mine!";
           k.step(0.2);
           const [me, a, b] = k.arena.heroes();
           Object.assign(me, { x: 620, y: 720, vx: 0, vy: 0 });

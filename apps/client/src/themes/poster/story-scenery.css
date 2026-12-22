@@ -210,6 +210,10 @@
 :root[data-ui="poster"] .story-comic .sc-timed.is-leg {
   --slide-ease: cubic-bezier(0.3333, 0, 0.6667, 1);
 }
+/* Dropped: it starts from rest and only gains speed. */
+:root[data-ui="poster"] .story-comic .sc-timed.is-falling {
+  --slide-ease: cubic-bezier(0.55, 0, 0.95, 0.55);
+}
 :root[data-ui="poster"] .story-comic .sc-timed.is-growing {
   transform-origin: var(--grow-about);
   --does-grow: sc-grow-in var(--grow-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
@@ -399,9 +403,58 @@
     transform: none;
   }
 }
+/* Pebbles on a road that hums: three hops, each lower. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-hop {
+  animation: sc-prop-hop 1.5s ease-out var(--at) both;
+}
+@keyframes sc-prop-hop {
+  0%,
+  34%,
+  67% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  15% {
+    transform: translateY(-85%) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  50% {
+    transform: translateY(-55%) rotate(2deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  82% {
+    transform: translateY(-28%) rotate(-1deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* A column goes over, from upright to its tilt, as gently as an actor's leg
+   (comic-timing.ts), so who stands on it goes with it. */
+:root[data-ui="poster"] .story-comic .sc-prop.is-tip {
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-tip {
+  animation: sc-prop-tip 1.6s cubic-bezier(0.3333, 0, 0.6667, 1) var(--at) both;
+}
+@keyframes sc-prop-tip {
+  0% {
+    transform: rotate(calc(-1 * var(--tilt)));
+  }
+  100% {
+    transform: none;
+  }
+}
 
 /* Words lettered on a thing, ink on its own paper, filling their box
-   (comic-bubbles.ts fitLettering sizes them). */
+   (comic-lettering.ts fitLettering sizes them). */
 :root[data-ui="poster"] .story-comic .sc-prop-art {
   display: block;
   width: 100%;

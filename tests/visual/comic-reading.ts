@@ -14,6 +14,7 @@ import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { bubbleProblems } from "./comic-bubble-problems";
 
 export type Size = {
   width: number;
@@ -154,7 +155,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       out.push(`replies differ in width: ${replies.map((r) => r.width)}`);
     // How far down a painted figure its crown is: the first row with a
     // real run of solid pixels (sparkles drawn around a figure are a few
-    // pixels across, as comic-bubbles.ts reads it).
+    // pixels across).
     const crownShare = (canvas: HTMLCanvasElement) => {
       const { width, height } = canvas;
       const pixels = canvas
@@ -168,244 +169,10 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       }
       return 0;
     };
-    /** A figure's face: the middle of its top, from its crown down. */
-    const faceOf = (f: HTMLCanvasElement) => {
-      const at = R(f);
-      const top = at.top + at.height * crownShare(f);
-      return new DOMRect(
-        at.left + at.width * 0.2,
-        top,
-        at.width * 0.6,
-        (at.bottom - top) * 0.4,
-      );
-    };
-    /** All a drifting sound passes over, from its animation's own frames. */
-    const driftOf = (sfx: HTMLElement) => {
-      const drift = sfx
-        .getAnimations()
-        .find((a) => (a as CSSAnimation).animationName === "sc-drift");
-      if (!drift) return R(sfx);
-      const { delay = 0, duration = 0 } = drift.effect!.getTiming();
-      const was = drift.currentTime;
-      const boxes = [0.16, 0.6, 0.9].map((share) => {
-        drift.currentTime = delay + Number(duration) * share;
-        return R(sfx);
-      });
-      drift.currentTime = was;
-      const left = Math.min(...boxes.map((b) => b.left));
-      const top = Math.min(...boxes.map((b) => b.top));
-      return new DOMRect(
-        left,
-        top,
-        Math.max(...boxes.map((b) => b.right)) - left,
-        Math.max(...boxes.map((b) => b.bottom)) - top,
-      );
-    };
     for (const panel of root.querySelectorAll(
       ".sc-page.is-current .sc-panel",
     )) {
       const box = R(panel);
-      const bubbles = [...panel.querySelectorAll(".sc-bubble")];
-      const meet = (a: DOMRect, c: DOMRect) =>
-        a.left < c.right &&
-        c.left < a.right &&
-        a.top < c.bottom &&
-        c.top < a.bottom;
-      for (const b of bubbles) {
-        const r = R(b);
-        const tag = b.querySelector(".sc-who");
-        const text = b.querySelector(".sc-words")!;
-        const lines = Math.round(
-          R(text).height / parseFloat(getComputedStyle(text).lineHeight),
-        );
-        if (!within(r, box) || (tag && !within(R(tag), box)))
-          out.push(`bubble leaves its panel: ${words(text)}`);
-        if (lines > 3)
-          out.push(`bubble over three lines (${lines}): ${words(text)}`);
-        if (text.scrollWidth > text.clientWidth + 1)
-          out.push(`bubble words cut: ${words(text)}`);
-        // Hugs its words (owner, 19 Dec): no wider than about two thirds
-        // of its panel, no room left at its lines' end past the name
-        // tag's own width, its tail inside it, pointing at its speaker.
-        const bubble = b as HTMLElement;
-        const panelEl = panel as HTMLElement;
-        if (r.width > Math.max(panelEl.clientWidth * 0.7, 202) + 1)
-          out.push(`bubble too wide (${Math.round(r.width)}): ${words(text)}`);
-        const range = document.createRange();
-        range.selectNodeContents(text);
-        const lineRects = Array.from(range.getClientRects());
-        const line =
-          Math.max(...lineRects.map((l) => l.right)) -
-          Math.min(...lineRects.map((l) => l.left));
-        const room = text.clientWidth - line;
-        const atFloor =
-          Math.abs(r.width - parseFloat(bubble.style.minWidth)) < 1.5;
-        if (room > 4 && !atFloor)
-          out.push(
-            `bubble ${Math.round(room)} px wider than its words: ${words(text)}`,
-          );
-        // Two in a row by one speaker are one: the first has the name, the
-        // last the tail; a link joins them side by side, or the later one
-        // sits on the earlier one's bottom edge.
-        const follows = bubble.classList.contains("is-follow");
-        if (follows === Boolean(tag))
-          out.push(`${follows ? "a second" : "no"} name tag: ${words(text)}`);
-        if (follows) {
-          const link = [
-            ...panel.querySelectorAll<HTMLElement>(".sc-bubble-link"),
-          ].find((l) => l.dataset.join?.endsWith(`,${bubble.dataset.index}`));
-          const before = panel.querySelector(
-            `.sc-bubble[data-index="${Number(bubble.dataset.index) - 1}"]`,
-          );
-          const touches = (x: DOMRect, y: DOMRect) =>
-            x.left <= y.right &&
-            y.left <= x.right &&
-            x.top <= y.bottom &&
-            y.top <= x.bottom;
-          const joined =
-            before &&
-            (link && !link.hidden
-              ? touches(R(link), r) &&
-                touches(R(link), R(before)) &&
-                Math.abs(R(before).top - r.top) < 1
-              : Math.abs(R(before).bottom - r.top - 3) < 1);
-          if (!joined) out.push(`follow-on bubble not joined: ${words(text)}`);
-        }
-        // Said on under it by its speaker after an answer, it gave its tail
-        // to those words (comic-bubbles.ts, clearEarlier).
-        const handedOn =
-          bubble.classList.contains("is-followed") ||
-          bubble.classList.contains("is-resumed");
-        const tailShows =
-          Number(getComputedStyle(bubble, "::before").opacity) > 0.05;
-        if (tailShows === handedOn)
-          out.push(
-            `${tailShows ? "a tail too many" : "no tail"}: ${words(text)}`,
-          );
-        if (!tailShows) continue;
-        // The tail, from its root on the bottom edge along its real lean,
-        // runs into its speaker's head (the top of the figure), and its tip
-        // stops short of it.
-        const style = getComputedStyle(bubble);
-        // (Placed from inside the bubble's border.)
-        const tail =
-          parseFloat(style.getPropertyValue("--tail")) + bubble.clientLeft;
-        const length = parseFloat(style.getPropertyValue("--tail-len"));
-        const lean =
-          (parseFloat(style.getPropertyValue("--tail-slant")) * Math.PI) / 180;
-        const half = parseFloat(style.getPropertyValue("--tail-w"));
-        if (!(tail - half >= 3 && tail + half <= r.width - 3))
-          out.push(`bubble tail out of its body (${tail}): ${words(text)}`);
-        // It crosses no other bubble, name tag or face.
-        const inTheWay = [
-          ...bubbles
-            .filter((other) => other !== b)
-            .flatMap((other) => [other, other.querySelector(".sc-who")])
-            .filter((e) => e !== null)
-            .map((e) => ({ name: words(e), at: R(e) })),
-          ...[...panel.querySelectorAll<HTMLCanvasElement>(".sc-actor")]
-            .filter((f) => f.dataset.who !== bubble.dataset.who)
-            .map((f) => ({ name: `${f.dataset.who}'s face`, at: faceOf(f) })),
-        ];
-        for (const { name, at } of inTheWay)
-          for (let d = 1; d <= length; d++) {
-            const middle = r.left + tail + d * Math.tan(lean);
-            const wide = half * (1 - d / length);
-            if (
-              meet(new DOMRect(middle - wide, r.bottom + d, 2 * wide, 1), at)
-            ) {
-              out.push(`bubble tail crosses ${name}: ${words(text)}`);
-              break;
-            }
-          }
-        const figure = panel.querySelector<HTMLElement>(
-          `.sc-actor[data-who="${bubble.dataset.who}"]`,
-        );
-        // Every bubble names its speaker; one standing in the panel is
-        // aimed at (a speaker off-panel has no figure to reach).
-        if (!bubble.dataset.who) {
-          out.push(`bubble without a speaker: ${words(text)}`);
-          continue;
-        }
-        if (!figure) continue;
-        // The head: from the figure's crown (its cut-out keeps sparkles and
-        // soft pixels above it), the top 40% of what is left.
-        const f = R(figure);
-        const canvas = figure as unknown as HTMLCanvasElement;
-        const crown = f.top + f.height * crownShare(canvas);
-        const head = {
-          left: f.left,
-          right: f.right,
-          top: crown,
-          bottom: crown + (f.bottom - crown) * 0.4,
-        };
-        const away = (x: number, y: number) =>
-          Math.hypot(
-            Math.max(head.left - x, 0, x - head.right),
-            Math.max(head.top - y, 0, y - head.bottom),
-          );
-        let nearest = Infinity;
-        for (let d = 0; d < 600; d += 2)
-          nearest = Math.min(
-            nearest,
-            away(r.left + tail + d * Math.tan(lean), r.bottom + d),
-          );
-        if (nearest > 10)
-          out.push(
-            `bubble tail misses its speaker by ${Math.round(nearest)} px: ${words(text)}`,
-          );
-        const tip = {
-          x: r.left + tail + length * Math.tan(lean),
-          y: r.bottom + length,
-        };
-        if (away(tip.x, tip.y) === 0 && tip.y > head.top + 4)
-          out.push(
-            `bubble tail stabs into its speaker (tip ${Math.round(tip.y - head.top)} px past the crown, bubble bottom ${Math.round(r.bottom - head.top)}, length ${Math.round(length)}): ${words(text)}`,
-          );
-      }
-      for (let i = 0; i < bubbles.length; i++)
-        for (let j = i + 1; j < bubbles.length; j++) {
-          const a = R(bubbles[i]),
-            c = R(bubbles[j]);
-          // (A joined one under the other shares its 3 px edge.)
-          const edge = bubbles[j].classList.contains("is-follow") ? 3.5 : 0;
-          if (meet(a, new DOMRect(c.x, c.y + edge, c.width, c.height - edge)))
-            out.push(
-              `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
-            );
-        }
-      // They read in the order they are said: the next speaker's is lower,
-      // or to the right at about the same height (chapter 2's marsh had the
-      // answer first, 22 Dec).
-      for (let i = 1; i < bubbles.length; i++) {
-        const [said, next] = [bubbles[i - 1], bubbles[i]] as HTMLElement[];
-        if (said.dataset.who === next.dataset.who) continue;
-        const a = R(said),
-          c = R(next);
-        const lower = c.top - a.top;
-        const inOrder =
-          lower >= a.height / 2 || (lower > -a.height / 2 && c.left >= a.right);
-        if (!inOrder)
-          out.push(
-            `read before what it answers: ${words(next)} / ${words(said)}`,
-          );
-      }
-      // A bubble never covers anyone's head: the middle of the figure, from
-      // its crown down.
-      for (const fig of panel.querySelectorAll<HTMLCanvasElement>(".sc-actor"))
-        for (const b of bubbles) {
-          const f = R(fig),
-            r = R(b);
-          const crown = f.top + f.height * crownShare(fig);
-          const over = Math.min(r.bottom, f.bottom) - Math.max(r.top, crown);
-          const across =
-            Math.min(r.right, f.left + f.width * 0.75) -
-            Math.max(r.left, f.left + f.width * 0.25);
-          if (over > 4 && across > 4)
-            out.push(
-              `bubble over ${fig.dataset.who}'s head (${Math.round(across)}x${Math.round(over)}): ${words(b)}`,
-            );
-        }
       // Lettered sound never covers a figure (its final pose's still; a
       // little overlap at the boxes' padded corners is allowed).
       // (A soft snore floats by its sleeper's head on purpose.)
@@ -428,43 +195,6 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
           if (w > 8 && h > 8)
             out.push(
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
-            );
-        }
-      // A soft one never drifts over a face, from where it starts to where
-      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
-      for (const sfx of panel.querySelectorAll<HTMLElement>(
-        ".sc-sound.is-drift",
-      )) {
-        const path = driftOf(sfx);
-        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
-          ".sc-actor",
-        )) {
-          const at = faceOf(fig);
-          const w =
-            Math.min(path.right, at.right) - Math.max(path.left, at.left);
-          const h =
-            Math.min(path.bottom, at.bottom) - Math.max(path.top, at.top);
-          if (w > 4 && h > 4)
-            out.push(
-              `sound drifts over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
-            );
-        }
-      }
-      // Lettered sound (KRUMP!) is never under a bubble.
-      for (const sfx of panel.querySelectorAll(".sc-sound"))
-        for (const b of bubbles) {
-          // A snore's Zzz has drifted off and faded by now.
-          if (parseFloat(getComputedStyle(sfx).opacity) < 0.05) continue;
-          const a = R(sfx),
-            d = R(b);
-          if (
-            a.left < d.right &&
-            d.left < a.right &&
-            a.top < d.bottom &&
-            d.top < a.bottom
-          )
-            out.push(
-              `sound under a bubble: ${words(sfx)} (${Math.round(Math.min(a.right, d.right) - Math.max(a.left, d.left))}x${Math.round(Math.min(a.bottom, d.bottom) - Math.max(a.top, d.top))} of ${Math.round(a.width)}x${Math.round(a.height)})`,
             );
         }
       // "You" under your fighter: its top clear of the feet, and over the
@@ -504,21 +234,6 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
         if (!within(R(c), box))
           out.push(`words leave their panel: ${words(c)}`);
-        // A bubble's name tag sits above its box: it counts as the bubble.
-        for (const b of bubbles.flatMap((b) => [
-          b,
-          b.querySelector(".sc-who") ?? b,
-        ])) {
-          const a = R(c),
-            d = R(b);
-          if (
-            a.left < d.right &&
-            d.left < a.right &&
-            a.top < d.bottom &&
-            d.top < a.bottom
-          )
-            out.push(`words under a bubble: ${words(c)}`);
-        }
       }
       for (const a of panel.querySelectorAll<HTMLCanvasElement>(".sc-actor"))
         if (!a.width || !a.height)
@@ -571,7 +286,12 @@ export function shadowProblems(page: Page) {
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
-      if (!shade) return out.push(`panel ${i}: no shadow under you`);
+      if (!shade) {
+        // A panel with no shadow at all means it: its ground tips.
+        if (panel.querySelector(".sc-shade"))
+          out.push(`panel ${i}: no shadow under you`);
+        return;
+      }
       const s = shade.getBoundingClientRect();
       const dx = s.x + s.width / 2 - body.middle;
       const dy = s.y + s.height / 2 - body.foot;
@@ -601,6 +321,7 @@ async function restingShadows(page: Page) {
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
+  ...(await bubbleProblems(page)),
   ...(await restingShadows(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];

@@ -13,7 +13,15 @@ import type {
   ComicProp,
 } from "./comic-types";
 import type { ComicCue } from "./cues";
-import { cameraOf, finalMood, finalPose, inHand } from "./comic-timing";
+import {
+  alphaAt,
+  cameraOf,
+  finalFacing,
+  finalMood,
+  finalPose,
+  inHand,
+  wayAt,
+} from "./comic-timing";
 
 export interface Recap {
   /** What happened and what is open, in the narrator's voice. */
@@ -34,21 +42,35 @@ const CAPTION_AT = 800;
 const LINE_MS = 1800;
 
 /**
- * A figure as its panel left it: its last pose and face, at its place. All
- * that it is stays (a field added later too); what moves it in its panel,
- * and the "You" tag, go.
+ * A figure as its panel left it: its last pose and face, looking its last
+ * way, where its legs took it. All that it is stays (a field added later
+ * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, tag, crest, has, ...stays } =
+  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
     actor;
+  const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
+  const { x, up } = wayAt(actor, Infinity);
+  const { spot } = actor;
   return {
     ...stays,
     has: has && inHand(has) ? { ...has, from: undefined } : undefined,
     pose: finalPose(actor),
     mood: finalMood(actor),
+    facing: finalFacing(actor),
+    spot: { ...spot, x: spot.x + x, bottom: spot.bottom + up },
+    asleep: asleep && true,
     crest: crest && { lean: crest.lean },
+    bears: bears && {},
   };
 }
+
+/** Whether it is still in the panel at its end: it may have left. */
+const stayed = (actor: ComicActor) => alphaAt(actor, Infinity) > 0;
+
+/** Whether a thing is still there at its panel's end: it may have faded. */
+const lasted = (prop: ComicProp) =>
+  !("picture" in prop) || prop.until === undefined;
 
 /** A thing in the panel at rest; what is written on it goes, or was there
  *  all along. */
@@ -70,8 +92,8 @@ function memoryOf(panel: ComicPanel, written = false): ComicPanel {
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },
-    props: panel.props?.map((prop) => atRest(prop, written)),
-    actors: panel.actors.map(ended),
+    props: panel.props?.filter(lasted).map((prop) => atRest(prop, written)),
+    actors: panel.actors.filter(stayed).map(ended),
   };
 }
 

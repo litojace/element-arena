@@ -30,10 +30,11 @@ import {
   liveDensity,
   partShare,
   poseKey,
+  uniquePoses,
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
-import { GUESTS, isGuest } from "./cast";
+import { GUESTS, isGuest, roomOf } from "./cast";
 import { championAssets, championRig, facingAssets } from "./cast/champion";
 import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
@@ -42,7 +43,22 @@ import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
-import { ROOM, layOutStills, splitSheets } from "./still-sheet";
+import { layOutStills, splitSheets } from "./still-sheet";
+
+/** What stands in front of a panel's cast. */
+const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light";
+
+/**
+ * The first thing of the panel's camera layer in front of its cast. One that
+ * comes or slides is inside a wrapper (timed-picture.ts): then that. (A prop
+ * in front within a scenery layer is behind the cast with that layer.)
+ */
+const firstInFront = (host: HTMLElement) =>
+  Array.from(host.children).find(
+    (n) =>
+      n.matches(IN_FRONT) ||
+      (n.matches(".sc-timed") && n.querySelector(IN_FRONT)),
+  ) ?? null;
 
 /** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
@@ -65,6 +81,8 @@ interface Playing {
   host: HTMLElement;
   cast: Performer[];
   start: number;
+  /** Its last frame's time: a frame stamped before it is passed over. */
+  now: number;
   width: number;
   height: number;
   /** As close as the panel's camera comes. */
@@ -127,11 +145,8 @@ export class ComicRigGame {
   /** Boot, and load every order's rig parts (once, as pixels). */
   static async boot(orders: readonly PoseOrder[], zoom: number) {
     const Phaser: typeof PhaserLib = await loadPhaser();
-    const each = (list: readonly PoseOrder[]) => [
-      ...new Map(list.map((o) => [poseKey(o), o])).values(),
-    ];
-    const unique = each(orders);
-    const ownLooks = each(unique.filter((o) => o.skin).map(inOwnLook));
+    const unique = uniquePoses(orders);
+    const ownLooks = uniquePoses(unique.filter((o) => o.skin).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -216,11 +231,17 @@ export class ComicRigGame {
   }
 
   /** Lets the figure at `index` fade or turn over as one, if it ever does. */
-  private whole({ echo, comes, leaves, turned }: ComicActor, index: number) {
-    if (!echo && !comes && !leaves && !turned) return undefined;
+  private whole(a: ComicActor, index: number) {
+    if (!a.echo && !a.comes && !a.leaves && !a.silhouette && !a.turned)
+      return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
-    return new WholeFigure(this.scene, middle - half, middle + half);
+    return new WholeFigure(
+      this.scene,
+      middle - half,
+      middle + half,
+      a.silhouette,
+    );
   }
 
   /** Every pose's still picture, by its key. */
@@ -236,7 +257,7 @@ export class ComicRigGame {
   /** Poses painted `zoom` px a rig unit, by their keys: a frame a sheet. */
   private paint(orders: readonly PoseOrder[], zoom: number) {
     return new Map(
-      splitSheets(orders, () => ROOM, zoom).flatMap((sheet) =>
+      splitSheets(orders, roomOf, zoom).flatMap((sheet) =>
         this.paintSheet(sheet, zoom),
       ),
     );
@@ -248,7 +269,7 @@ export class ComicRigGame {
     zoom: number,
   ): [string, PaintedPose][] {
     const { game, scene } = this;
-    const { cells, width, height } = layOutStills(unique.map(() => ROOM));
+    const { cells, width, height } = layOutStills(unique.map(roomOf));
     game.scale.resize(width * zoom, height * zoom);
     scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     const rigs = unique.map((o, i) => this.rig(o, i));
@@ -287,6 +308,7 @@ export class ComicRigGame {
     this.stop();
     const { game } = this;
     const rect = host.getBoundingClientRect();
+    const start = performance.now();
     const playing: Playing = {
       host,
       // Each in front of the one listed before it.
@@ -296,7 +318,8 @@ export class ComicRigGame {
         whole: this.whole(c.actor, i),
         last: -1,
       })),
-      start: performance.now(),
+      start,
+      now: start,
       width: rect.width,
       height: rect.height,
       closest,
@@ -308,14 +331,8 @@ export class ComicRigGame {
     game.canvas.setAttribute("aria-hidden", "true");
     // Over the backdrop and the stills, under the near layer (a tuft, dirt
     // flying past), the front props and the scene's light, which stay in
-    // front of the cast. (The host's own: a prop in front within the middle
-    // layer is behind the cast with that layer.)
-    host.insertBefore(
-      game.canvas,
-      host.querySelector(
-        ":scope > .sc-layer.is-near, :scope > .is-front, :scope > .sc-light",
-      ),
-    );
+    // front of the cast.
+    host.insertBefore(game.canvas, firstInFront(host));
     this.fit();
     playing.watch.observe(host);
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {
@@ -372,7 +389,10 @@ export class ComicRigGame {
   /** One frame of the playing panel (the scene's update). */
   private frame(now: number) {
     const p = this.playing;
-    if (!p) return;
+    // Waking the loop draws a frame at once, and the browser stamps the next
+    // with a moment before it: a move played from before its start has no pose.
+    if (!p || now < p.now) return;
+    p.now = now;
     const ms = now - p.start;
     for (const c of p.cast) {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
@@ -401,6 +421,8 @@ export class ComicRigGame {
           mood: f.mood,
           crest: f.crest,
           ms,
+          bears: f.bears,
+          asleep: f.asleep,
         },
         x,
         y,

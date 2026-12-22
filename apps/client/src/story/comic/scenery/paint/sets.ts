@@ -5,6 +5,7 @@
  */
 import type { ScenerySet } from "./scene-picture";
 import { HUM_SET } from "./hum-lights";
+import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { SHALLOWS_SET } from "./shallows";
 import { SHALLOWS_COURT_SET } from "./shallows-court";
 import { SHALLOWS_DOCK_SET } from "./shallows-dock";
@@ -16,11 +17,23 @@ import { SHALLOWS_PRACTICE_SET } from "./shallows-practice";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
+import { BELONGINGS_SET } from "./belongings";
+import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
+import { CANYON_SET } from "./canyon";
+import { CARD_SET } from "./card";
 import { COLUMNS_SET } from "./columns";
+import { CROWD_SET } from "./crowd";
+import { DUSK_WELL_SET } from "./dusk-well";
+import { GATE_SET } from "./gate";
+import { HEIGHTS_SET } from "./heights";
+import { HOLES_SET } from "./holes";
 import { HOLLOW_SET } from "./hollow";
+import { PEBBLES_SET } from "./pebbles";
+import { RUBBLE_SET } from "./rubble";
+import { SHUTTERS_SET } from "./shutters";
+import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
-import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
@@ -43,7 +56,20 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   WELL_SET,
   ARENA_SET,
   SQUARE_SET,
-  INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
   HUM_SET,
+  INKPURR_SHAPE_SET,
+  BELONGINGS_SET,
+  BOARD_SET,
+  CANYON_SET,
+  CARD_SET,
+  CROWD_SET,
+  DUSK_WELL_SET,
+  GATE_SET,
+  HEIGHTS_SET,
+  HOLES_SET,
+  PEBBLES_SET,
+  RUBBLE_SET,
+  SHUTTERS_SET,
+  SPIRE_VIEW_SET,
 ];

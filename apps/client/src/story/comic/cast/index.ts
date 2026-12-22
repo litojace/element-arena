@@ -6,15 +6,17 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
-import type { Guest } from "./guest";
+import type { FaceSpot, Guest } from "./guest";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
+import type { Facing } from "../comic-types";
+import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
-  ...VILLAGERS,
   ...TIDELOTL_GUEST,
   ...DRIFTDOCK,
+  ...VILLAGERS,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */
@@ -23,11 +25,55 @@ export type ComicSpeaker = CharacterId | GuestId;
 export const isGuest = (who: string): who is GuestId =>
   Object.prototype.hasOwnProperty.call(GUESTS, who);
 
+/** The room a still of an actor is painted in (still-sheet.ts). */
+export const roomOf = ({ who }: { who: ComicSpeaker }): Room => ({
+  ...ROOM,
+  ...(isGuest(who) ? (GUESTS[who] as Guest).room : undefined),
+});
+
 /** How much wider than a champion someone stands (cast/guest.ts). */
 export function girthOf(who: string): number {
   if (!isGuest(who)) return 1;
   const { girth = 1 }: Guest = GUESTS[who];
   return girth;
+}
+
+/** Whether someone is a Keeper (cast/guest.ts). */
+export function isKeeper(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { keeper }: Guest = GUESTS[who];
+  return keeper === true;
+}
+
+/** Whether someone is a thing, with no face (cast/guest.ts). */
+export function isFaceless(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { faceless }: Guest = GUESTS[who];
+  return faceless === true;
+}
+
+/** Where someone's face is, seen this way, unless it is at their top. */
+export function faceOf(
+  who: string,
+  facing: Facing | undefined,
+): FaceSpot | undefined {
+  if (!isGuest(who) || facing === "up") return undefined;
+  const { face }: Guest = GUESTS[who];
+  if (!face || facing === "down") return face?.front;
+  const { left, right, ...rows } = face.side;
+  return facing === "left"
+    ? face.side
+    : { ...rows, left: 1 - right, right: 1 - left };
+}
+
+/**
+ * How far right of the middle of `who`'s picture its shadow lies, as a share
+ * of the shadow's width, so it is under the feet (Guest.feetBehind).
+ */
+export function shadowAside(who: string, facing?: Facing): number {
+  if (!isGuest(who)) return 0;
+  const { feetBehind = 0 }: Guest = GUESTS[who];
+  return facing === "right" ? -feetBehind : facing === "left" ? feetBehind : 0;
 }
 
 /** A speaker's name and element (lowercase), for its name tag. */

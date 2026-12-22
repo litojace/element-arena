@@ -54,3 +54,68 @@ for (const { id } of COMICS)
     }, SRC);
     expect(reaching).toEqual([]);
   });
+
+// Waking the game draws a frame at once, and the browser stamps the frame
+// after it with a moment earlier: a panel's clock ran back as it opened, and
+// Halcyra's head, looking about from before its cheer began, stayed in the
+// panel's corner to the end (chapter 5's photo spot, 22 Dec).
+test("a frame stamped before the last one leaves every figure whole", async ({
+  page,
+}) => {
+  /** What is drawn: a figure's parts lie in containers. */
+  interface Drawn {
+    x: number;
+    y: number;
+    rotation: number;
+    texture?: { key: string };
+    list?: Drawn[];
+  }
+  /** The live game inside the stage, which hands it to nobody. */
+  interface Live {
+    playing: { start: number };
+    game: { step(now: number, delta: number): void };
+    scene: { children: { list: Drawn[] } };
+  }
+  await page.goto("/");
+  const lost = await page.evaluate(
+    async ({ src, you }) => {
+      const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
+        import(/* @vite-ignore */ `/@fs${src}chapters/chapter-1-opening.ts`),
+        import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+      ]);
+      const cheer = {
+        ...CHAPTER_1_OPENING.pages[0].panels[0],
+        actors: [
+          {
+            who: "halcyra",
+            pose: "victory",
+            spot: { x: 50, bottom: 10, height: 40 },
+          },
+        ],
+      };
+      const stage = await ComicStage.open(
+        { ...CHAPTER_1_OPENING, pages: [{ id: "cheer", panels: [cheer] }] },
+        you,
+      );
+      const { rigs } = stage as unknown as { rigs?: Live };
+      if (!rigs) throw new Error("the cheer: its cast didn't paint");
+      const node = document.createElement("div");
+      node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
+      document.body.append(node);
+      stage.play(cheer, node, false);
+      const { start } = rigs.playing;
+      for (const ms of [10, -60, 20, 40]) rigs.game.step(start + ms, 16);
+      const drawn = [...rigs.scene.children.list];
+      const found: string[] = [];
+      for (const thing of drawn) {
+        drawn.push(...(thing.list ?? []));
+        if (![thing.x, thing.y, thing.rotation].every(Number.isFinite))
+          found.push(thing.texture?.key ?? "a drawing");
+      }
+      stage.close();
+      return found;
+    },
+    { src: SRC, you: YOU },
+  );
+  expect(lost).toEqual([]);
+});

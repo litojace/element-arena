@@ -107,6 +107,11 @@ export interface ComicActor {
   has?: ThingInHand;
   spot: PanelSpot;
   /**
+   * Asleep on its feet, its eyes closed; nodding off in the panel, from `at`
+   * ms on. Champions and pets (cast/closed-eyes.ts).
+   */
+  asleep?: true | { at: number };
+  /**
    * It belongs to the scenery: it stands in this layer's picture, its spot
    * in percent of that picture (its first one), so it keeps its place in
    * the scene (on a street, on a crate) at every panel shape and moves
@@ -142,8 +147,20 @@ export interface ComicActor {
    * sprout, pointing). Champions only.
    */
   crest?: { lean: number; tugs?: number[] };
+  /**
+   * It bears something up: its forehead to the ground, straining, shaking
+   * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
+   * for that long, and goes back down. Only guests drawn for it.
+   */
+  bears?: { lifts?: { at: number; ms: number }[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
+  /**
+   * A lamp behind it, `lamp` percent across the panel: the figure throws its
+   * own shape along the ground, away from it (cast-shadow.ts). Only for one
+   * that stays where it stands.
+   */
+  lamp?: number;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.
@@ -168,24 +185,53 @@ export interface ComicActor {
   leaves?: { at: number; ms: number };
   /** An off-key Echo: see-through, as one figure. */
   echo?: boolean;
+  /** Only its shape, dark: a shadow on a wall that moves by itself. */
+  silhouette?: boolean;
 }
 
+/**
+ * How a line is said, shown by its bubble (bubbles/voices.ts): plain speech,
+ * a shout's burst, a whisper's broken line, a small voice (shy, shaky, a
+ * sigh) in a thinner one, or a Keeper's double line.
+ */
+export type BubbleVoice = "speech" | "shout" | "whisper" | "small" | "grand";
+
+/** A side of the panel. */
+export type PanelEdge = "top" | "bottom" | "left" | "right";
+
 export interface ComicBubble {
-  /** Who speaks: its name tag takes its element's colour. */
+  /** Who speaks. */
   who: ComicSpeaker;
+  /**
+   * Which of the panel's actors it is, by its place in their list, where
+   * several are the same one (Inkpurr's copies, a word each).
+   */
+  from?: number;
+  /** Who says it with them, in one breath: the bubble has a tail to each. */
+  with?: ComicSpeaker;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
+  /** How it is said. Without it: speech, or grand for a Keeper. */
+  voice?: BubbleVoice;
   /**
-   * The area it may take: left and right edges and top, in percent of the
-   * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts). Two in a row by
-   * one speaker are joined: the second's `top` then follows the first's.
+   * Its speaker is outside the panel, past this edge: its tail leaves by it.
+   * (Without it, someone who isn't in the panel is past the nearer side.)
+   */
+  offstage?: PanelEdge;
+  /**
+   * About where it goes: left and right edges and top, in percent of the
+   * panel. A wish, not a box: the bubble is shaped round its words and
+   * placed near here where it covers no face, its tail at its speaker
+   * (bubbles/placement.ts). One speaker's second in a row is joined to the
+   * first wherever that is.
    */
   left: number;
   right: number;
   top: number;
   /** When it pops in, ms from the panel's start (with motion). */
   at?: number;
+  /** When it goes again, ms, while its panel plays on. */
+  until?: number;
 }
 
 /**
@@ -204,10 +250,15 @@ export interface ComicSound {
   size: "loud" | "soft";
   /** When it lands, ms from the panel's start. */
   at?: number;
-  /** It drifts up and fades after landing (a hum, a snore), once. */
-  drift?: boolean;
+  /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
+  tinted?: boolean;
+  /** It drifts up and fades after landing (a hum, a snore), once; or down,
+   *  smaller and smaller (a hum into a well). */
+  drift?: boolean | "down";
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
 }
 
 interface PropPlace {
@@ -230,9 +281,13 @@ export interface PictureProp extends PropPlace, PictureTiming {
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope (story-scenery.css).
+   * on the water, a bucket swings on its rope, pebbles hop on ground that
+   * hums, a column tips over to its `tilt` (story-scenery.css).
    */
-  motion?: { kind: "wobble" | "shiver" | "bob" | "swing"; at: number };
+  motion?: {
+    kind: "wobble" | "shiver" | "bob" | "swing" | "hop" | "tip";
+    at: number;
+  };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.
@@ -293,10 +348,16 @@ export interface ComicPanel {
   ms: number;
   /**
    * Its sound cues (cues/), each at `at` ms, `volume` of its own
-   * (a faint snore), or tuned (comic-sounds.ts). The screen adds a swish as
-   * it comes in and a pop per bubble.
+   * (a faint snore), or tuned (comic-sounds.ts). `ofMotion`: the sound of
+   * something on its way (oars), silent when Reduce motion shows it there
+   * already. The screen adds a swish as it comes in and a pop per bubble.
    */
-  cues?: ({ at: number; cue: ComicCue; volume?: number } & CueTuning)[];
+  cues?: ({
+    at: number;
+    cue: ComicCue;
+    volume?: number;
+    ofMotion?: true;
+  } & CueTuning)[];
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of

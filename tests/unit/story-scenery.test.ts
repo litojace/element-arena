@@ -17,11 +17,10 @@ import {
   BACKDROPS,
   BACKDROP_FILES,
 } from "../../apps/client/src/story/comic/backdrops";
+import { GUESTS, type GuestId } from "../../apps/client/src/story/comic/cast";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
-import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
-import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
@@ -103,15 +102,8 @@ describe("the story comic's painted scenery", () => {
 
   it("shows every picture that is painted", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
-    // picture is in a backdrop, in a panel of some comic, in a hand, or
-    // always with someone who is in one (the Captain's teacup).
-    const held = COMICS.flatMap(({ pages }) => pages)
-      .flatMap(({ panels }) => panels)
-      .flatMap(({ actors }) => actors)
-      .flatMap(({ who, has }) => [
-        ...(has ? [has.picture] : []),
-        ...(isGuest(who) ? ((GUESTS[who] as Guest).pictures ?? []) : []),
-      ]);
+    // picture is in a backdrop, in a panel of some comic, or in the hands of
+    // somebody in one (a snack bundle, a guard's spear).
     const shown = new Set([
       ...Object.values(BACKDROPS).flatMap(({ layers }) =>
         Object.values(layers).flatMap((pieces) =>
@@ -119,7 +111,12 @@ describe("the story comic's painted scenery", () => {
         ),
       ),
       ...COMICS.flatMap(propPicturesFor),
-      ...held,
+      ...COMICS.flatMap((c) =>
+        c.pages.flatMap((page) => page.panels.flatMap((p) => p.actors)),
+      ).flatMap((a) => [
+        ...(a.has ? [a.has.picture] : []),
+        ...(a.who in GUESTS ? (GUESTS[a.who as GuestId].pictures ?? []) : []),
+      ]),
     ]);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });
@@ -130,7 +127,7 @@ describe("the story comic's painted scenery", () => {
       CLIENT + "themes/poster/story-scenery.css",
       "utf8",
     );
-    for (const kind of ["wobble", "shiver", "swing"]) {
+    for (const kind of ["wobble", "shiver", "swing", "hop", "tip"]) {
       const [, frames = ""] =
         css.match(
           new RegExp(`@keyframes sc-prop-${kind} \\{([\\s\\S]*?)\\n\\}`),
