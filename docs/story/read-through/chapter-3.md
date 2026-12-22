@@ -4,6 +4,10 @@
 > decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
 > that street slang goes. The languages session retells every line from the
 > English (`vietnamese.md` on `claude/story-languages`).
+>
+> **The agreed English is in [chapter-3-english.md](chapter-3-english.md), every
+> line.** The tables below are the first proposal, kept for the pictures and the
+> reasons.
 
 Read on 22 Dec 2026 from `claude/story-chapter-3` (849de09), its clips in
 Vietnamese (`claude/story-chapter-3-shots`, a0f2d27) and the script
@@ -252,12 +256,12 @@ Mystowl is alone, and the picture shows it: an empty tearoom, everybody else
 asleep outside. Nobody hears this. One bubble before "…Not yet.", while its
 three eyes open:
 
-| Who     | English                   | Tiếng Việt                         |
-| ------- | ------------------------- | ---------------------------------- |
-| Mystowl | …Oh. THAT's the gardener. | …Ồ. Người làm vườn là NGƯỜI ĐÓ hả. |
-| Mystowl | …Not yet.                 | …Chưa phải lúc.                    |
+| Who     | English                                      | Tiếng Việt                |
+| ------- | -------------------------------------------- | ------------------------- |
+| Mystowl | …Oh. There you are. **(changed: account 2)** | (retold from the English) |
+| Mystowl | …Not yet.                                    | …Chưa phải lúc.           |
 
-Now "Not yet" is a promise: it knows, and we want it to tell.
+Now "Not yet" is a promise: it knows, and we want it to tell. What it sees in the cup is the one who hides, so it is also the first gentle word anybody has for it.
 
 ## Why this fight
 
@@ -301,7 +305,7 @@ understand, and it is the only Keeper of the first four whose reason isn't told.
 
 ## For the Notebook: "So far"
 
-| Who      | English                                                                | Tiếng Việt                                                                |
-| -------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Notebook | Inkpurr hid in its own copies till it lost itself. We found it.        | Inkpurr trốn trong đám bản sao tới lạc mất mình. Tụi mình tìm ra rồi.     |
-| Notebook | Something out there hides even better. And Mystowl knows the gardener. | Ngoài kia có thứ trốn còn giỏi hơn. Và Mystowl biết người làm vườn là ai. |
+| Who      | English                                                                                              | Tiếng Việt                                                            |
+| -------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Notebook | Inkpurr hid in its own copies till it lost itself. We found it.                                      | Inkpurr trốn trong đám bản sao tới lạc mất mình. Tụi mình tìm ra rồi. |
+| Notebook | Something out there hides even better. And Mystowl knows more than it says. **(changed: account 2)** | (retold from the English)                                             |
